@@ -84,7 +84,7 @@
           </thead>
           <tbody>
             <tr v-for="row in worstImClaimRows(family)" :key="row.id">
-              <td data-label="Barrio">{{ row.name }}</td>
+              <td data-label="">{{ row.name }}</td>
               <td data-label="Cada 1.000 clientes" class="text-right">
                 {{ formatClaimRate(row.rate) }}
               </td>
@@ -104,7 +104,7 @@
           </thead>
           <tbody>
             <tr v-for="row in bestImClaimRows(family)" :key="row.id">
-              <td data-label="Barrio">{{ row.name }}</td>
+              <td data-label="">{{ row.name }}</td>
               <td data-label="Cada 1.000 clientes" class="text-right">
                 {{ formatClaimRate(row.rate) }}
               </td>
@@ -172,20 +172,18 @@
         otra cosa y lo atiende UTE; el agua, OSE. Si del otro lado hay una empresa y no un servicio
         municipal, el organismo que te corresponde cambia.
       </p>
-      <div class="d-flex flex-wrap ga-3">
-        <VBtn :to="localePath('/a-quien-le-reclamo-uruguay')" color="primary" variant="flat">
-          A quién le reclamo
-        </VBtn>
-        <VBtn :to="localePath('/cortes-de-luz-por-barrio-uruguay')" variant="outlined">
+      <RowList>
+        <RowItem :to="localePath('/a-quien-le-reclamo-uruguay')"> A quién le reclamo </RowItem>
+        <RowItem :to="localePath('/cortes-de-luz-por-barrio-uruguay')">
           Cortes de luz por barrio
-        </VBtn>
-        <VBtn :to="localePath('/cortes-de-agua-por-barrio-uruguay')" variant="outlined">
+        </RowItem>
+        <RowItem :to="localePath('/cortes-de-agua-por-barrio-uruguay')">
           Cortes de agua por barrio
-        </VBtn>
-        <VBtn :to="localePath('/barrios-alquileres-uruguay')" variant="text">
+        </RowItem>
+        <RowItem :to="localePath('/barrios-alquileres-uruguay')">
           Comparar barrios para alquilar
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <section id="fuentes">
@@ -338,7 +336,7 @@ useHead(() => ({
 }
 .method-card {
   border: 1px solid rgba(var(--v-border-color), 0.16);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 .method-list {
   padding-left: 1.1rem;

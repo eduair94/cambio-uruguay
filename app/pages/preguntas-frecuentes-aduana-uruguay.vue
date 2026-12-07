@@ -58,7 +58,7 @@
     <VAlert type="info" variant="tonal" density="comfortable" class="mb-6">
       <strong>Actualización importante:</strong> Aduanas ya
       <a
-        href="https://www.aduanas.gub.uy/innovaportal/v/28221/1/innova.front/"
+        :href="ADUANA_FAQ_SOURCES['dna-franquicia']!.url"
         target="_blank"
         rel="noopener noreferrer"
       >
@@ -136,7 +136,7 @@
             >
           </div>
 
-          <VExpansionPanels multiple class="faq-panels">
+          <VExpansionPanels variant="default" multiple class="faq-panels">
             <VExpansionPanel
               v-for="faq in group.items"
               :id="`pregunta-${faq.id}`"
@@ -193,13 +193,15 @@
         </section>
       </template>
 
-      <VAlert v-else type="info" variant="tonal" class="my-10">
-        No encontramos una pregunta con esos términos. Probá una palabra más general o
-        <VBtn variant="text" size="small" class="ml-1" @click="clearFilters">
-          limpiar filtros
-        </VBtn>
-        .
-      </VAlert>
+      <EmptyResults
+        v-else
+        title="Ninguna pregunta con esos términos"
+        clearable
+        class="my-10"
+        @clear="clearFilters"
+      >
+        Probá con una palabra más general.
+      </EmptyResults>
 
       <section class="source-index mt-12" aria-labelledby="fuentes-title">
         <div class="source-index__heading">
@@ -385,7 +387,7 @@ useHead(() => ({
 }
 
 .faq-kicker {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -480,7 +482,7 @@ useHead(() => ({
 .result-count {
   flex: 0 0 auto;
   padding-top: 3px;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.82rem;
   font-weight: 800;
 }
@@ -579,7 +581,7 @@ useHead(() => ({
 
 .related-link:hover,
 .source-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .related-link:focus-visible,
@@ -615,7 +617,7 @@ useHead(() => ({
 
 .source-index__list a:hover span {
   color: rgb(var(--v-theme-link));
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .source-index__list small {

@@ -306,7 +306,7 @@ useHead(() => ({
 }
 
 .channel-name:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .channel-count {

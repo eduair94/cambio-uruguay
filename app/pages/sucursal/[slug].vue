@@ -21,7 +21,7 @@
           </header>
 
           <!-- NAP card: the data that makes this page worth its own URL -->
-          <VCard variant="flat" class="branch-card pa-5 mb-6">
+          <VCard variant="flat" class="cu-panel pa-5 mb-6">
             <VRow>
               <VCol cols="12" sm="6">
                 <div class="branch-field">
@@ -30,13 +30,18 @@
                 </div>
                 <div class="branch-field">
                   <span class="branch-label">Departamento</span>
-                  <NuxtLink :to="localePath(`/dolar/${branch.deptSlugValue}`)" class="branch-link">
+                  <NuxtLink
+                    :to="localePath(`/dolar/${branch.deptSlugValue}`)"
+                    class="branch-link cu-link"
+                  >
                     {{ branch.deptLabel }}
                   </NuxtLink>
                 </div>
                 <div v-if="branch.phoneLabel" class="branch-field">
                   <span class="branch-label">Teléfono</span>
-                  <a v-if="telLink" :href="telLink" class="branch-link">{{ branch.phoneLabel }}</a>
+                  <a v-if="telLink" :href="telLink" class="branch-link cu-link">{{
+                    branch.phoneLabel
+                  }}</a>
                   <span v-else class="branch-value">{{ branch.phoneLabel }}</span>
                 </div>
               </VCol>
@@ -47,7 +52,7 @@
                 </div>
                 <div class="branch-field">
                   <span class="branch-label">Casa de cambio</span>
-                  <NuxtLink :to="localePath(`/casa/${branch.origin}`)" class="branch-link">
+                  <NuxtLink :to="localePath(`/casa/${branch.origin}`)" class="branch-link cu-link">
                     {{ branch.casaName }}
                   </NuxtLink>
                 </div>
@@ -57,7 +62,7 @@
                     :href="casa.website"
                     target="_blank"
                     rel="noopener noreferrer nofollow"
-                    class="branch-link"
+                    class="branch-link cu-link"
                     >{{ websiteHost }}</a
                   >
                 </div>
@@ -65,7 +70,7 @@
             </VRow>
             <BranchDataSources :sources="branch.fieldSources" />
 
-            <div class="d-flex flex-wrap ga-2 mt-4">
+            <div class="d-flex flex-wrap ga-2 mt-4 cu-actions">
               <VBtn
                 v-if="mapsHref"
                 :href="mapsHref"
@@ -99,22 +104,20 @@
               Los feriados y las vísperas pueden alterarlo: si vas por algo puntual, conviene
               confirmar por teléfono.
             </p>
-            <div class="table-scroll">
-              <table class="branch-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Día</th>
-                    <th>Atención</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="row in weekly" :key="row.day">
-                    <td>{{ row.day }}</td>
-                    <td data-label="Atención">{{ row.hours }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="branch-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Día</th>
+                  <th>Atención</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in weekly" :key="row.day">
+                  <td>{{ row.day }}</td>
+                  <td data-label="Atención">{{ row.hours }}</td>
+                </tr>
+              </tbody>
+            </VTable>
           </section>
 
           <!-- Today's quotes for this casa -->
@@ -127,26 +130,24 @@
               sucursal: salvo aviso en el local, estos son los valores que te aplican en
               {{ branch.addressLabel || branch.deptLabel }}.
             </p>
-            <div v-if="rates.length" class="table-scroll">
-              <table class="branch-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Moneda</th>
-                    <th>Compra</th>
-                    <th>Venta</th>
-                    <th>Tipo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="rate in rates" :key="`${rate.code}-${rate.type}`">
-                    <td>{{ rate.name }}</td>
-                    <td data-label="Compra">{{ formatMoney(rate.buy) }}</td>
-                    <td data-label="Venta">{{ formatMoney(rate.sell) }}</td>
-                    <td data-label="Tipo">{{ rate.type || 'Billete' }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable v-if="rates.length" class="branch-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Moneda</th>
+                  <th>Compra</th>
+                  <th>Venta</th>
+                  <th>Tipo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="rate in rates" :key="`${rate.code}-${rate.type}`">
+                  <td>{{ rate.name }}</td>
+                  <td data-label="Compra">{{ formatMoney(rate.buy) }}</td>
+                  <td data-label="Venta">{{ formatMoney(rate.sell) }}</td>
+                  <td data-label="Tipo">{{ rate.type || 'Billete' }}</td>
+                </tr>
+              </tbody>
+            </VTable>
             <VAlert v-else type="info" variant="tonal" density="comfortable" class="mt-2">
               Esta casa no publica cotizaciones en el momento de generar la página. Mirá la
               comparativa completa para ver quién sí lo hace hoy.
@@ -245,7 +246,7 @@
             </VList>
           </section>
 
-          <VCard variant="flat" class="branch-related pa-5">
+          <VCard variant="flat" class="cu-panel pa-5">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
@@ -561,13 +562,6 @@ useHead({
   color: rgba(var(--v-theme-on-surface), 0.86);
 }
 
-.branch-card,
-.branch-related {
-  background: rgba(var(--v-theme-on-surface), 0.03);
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  border-radius: 12px;
-}
-
 .branch-field {
   display: flex;
   flex-direction: column;
@@ -586,39 +580,15 @@ useHead({
 }
 .branch-link {
   font-size: 0.98rem;
-  font-weight: 600;
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
 }
 .branch-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .branch-list {
   background: transparent;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-.branch-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-}
-.branch-table th,
-.branch-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
-}
-.branch-table thead th {
-  font-weight: 700;
-  font-size: 0.76rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
-}
 .branch-table tbody td:first-child {
   font-weight: 600;
 }

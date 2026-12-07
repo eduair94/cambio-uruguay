@@ -8,7 +8,7 @@
     </div>
 
     <!-- ══ HERO ══ -->
-    <VCard class="overflow-hidden mb-5" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
       <div class="hero pa-6 pa-md-8">
         <p class="hero-eyebrow">Formalizar tu emprendimiento</p>
         <h1 class="hero-title">¿Qué tipo de empresa me conviene abrir en Uruguay?</h1>
@@ -34,15 +34,15 @@
 
     <VCard variant="flat" class="section-card pa-4 pa-sm-6 mb-6">
       <!-- Facturación -->
-      <div class="q-title">1 · ¿Cuánto pensás facturar por año?</div>
+      <div class="q-title cu-eyebrow">1 · ¿Cuánto pensás facturar por año?</div>
       <VRow class="align-center mb-1">
         <VCol cols="12" sm="4" md="3">
           <VBtnToggle
             v-model="currency"
             mandatory
-            density="comfortable"
             color="primary"
-            class="q-toggle"
+            class="cu-btn-grid"
+            style="--cu-btn-grid-min: 5rem"
           >
             <VBtn value="UYU">Pesos</VBtn>
             <VBtn value="USD">Dólares</VBtn>
@@ -77,14 +77,8 @@
       </VRow>
 
       <!-- Qué vendés -->
-      <div class="q-title mt-5">2 · ¿Qué vendés?</div>
-      <VBtnToggle
-        v-model="sells"
-        mandatory
-        density="comfortable"
-        color="primary"
-        class="q-toggle q-toggle--wrap"
-      >
+      <div class="q-title cu-eyebrow mt-5">2 · ¿Qué vendés?</div>
+      <VBtnToggle v-model="sells" mandatory color="primary" class="cu-btn-grid">
         <VBtn value="bienes">Bienes</VBtn>
         <VBtn value="servicios" data-testid="sells-servicios">Servicios personales</VBtn>
         <VBtn value="ambos">Ambos</VBtn>
@@ -96,14 +90,8 @@
       </p>
 
       <!-- Clientes -->
-      <div class="q-title mt-5">3 · ¿Quiénes te compran?</div>
-      <VBtnToggle
-        v-model="clients"
-        mandatory
-        density="comfortable"
-        color="primary"
-        class="q-toggle q-toggle--wrap"
-      >
+      <div class="q-title cu-eyebrow mt-5">3 · ¿Quiénes te compran?</div>
+      <VBtnToggle v-model="clients" mandatory color="primary" class="cu-btn-grid">
         <VBtn value="consumidor-final">Consumidor final</VBtn>
         <VBtn value="empresas">Empresas</VBtn>
         <VBtn value="exterior">Exterior</VBtn>
@@ -121,7 +109,7 @@
         tienen nada que decir.
       -->
       <div v-if="sellsServicios" class="soft-block mt-4 pa-4">
-        <div class="q-title q-title--sub mb-2">
+        <div class="q-title cu-eyebrow q-title--sub mb-2">
           <VIcon start size="small" color="primary">mdi-code-braces</VIcon>
           Sobre tu actividad — puede cambiarte de impuesto, no solo de precio
         </div>
@@ -192,14 +180,8 @@
       </div>
 
       <!-- Cuántos son -->
-      <div class="q-title mt-5">4 · ¿Cuántos son?</div>
-      <VBtnToggle
-        v-model="people"
-        mandatory
-        density="comfortable"
-        color="primary"
-        class="q-toggle q-toggle--wrap"
-      >
+      <div class="q-title cu-eyebrow mt-5">4 · ¿Cuántos son?</div>
+      <VBtnToggle v-model="people" mandatory color="primary" class="cu-btn-grid">
         <VBtn value="solo">Solo/a</VBtn>
         <VBtn value="conyuge">Con cónyuge o concubino/a</VBtn>
         <VBtn value="socios">2 o más socios</VBtn>
@@ -249,13 +231,13 @@
       </VRow>
 
       <!-- Empleados -->
-      <div class="q-title mt-5">5 · ¿Empleados?</div>
+      <div class="q-title cu-eyebrow mt-5">5 · ¿Empleados?</div>
       <VBtnToggle
         v-model="employees"
         mandatory
-        density="comfortable"
         color="primary"
-        class="q-toggle q-toggle--wrap"
+        class="cu-btn-grid"
+        style="--cu-btn-grid-min: 6rem"
       >
         <VBtn :value="0">Ninguno</VBtn>
         <VBtn :value="1">1</VBtn>
@@ -263,7 +245,7 @@
       </VBtnToggle>
 
       <!-- Responsabilidad -->
-      <div class="q-title mt-5">6 · ¿Necesitás proteger tu patrimonio personal?</div>
+      <div class="q-title cu-eyebrow mt-5">6 · ¿Necesitás proteger tu patrimonio personal?</div>
       <VSwitch
         v-model="needsLimitedLiability"
         color="primary"
@@ -273,7 +255,7 @@
       />
 
       <!-- ── Ajustes finos ── -->
-      <VExpansionPanels class="mt-5 fine-panels">
+      <VExpansionPanels variant="default" class="mt-5 fine-panels">
         <VExpansionPanel>
           <VExpansionPanelTitle>
             <VIcon start size="small" color="primary">mdi-tune-variant</VIcon>
@@ -630,7 +612,7 @@
         </div>
 
         <!-- Razones legales, cada una con su norma. -->
-        <ul v-if="r.reasons.length" class="reasons">
+        <ul v-if="r.reasons.length" class="reasons cu-list-reset">
           <li v-for="(reason, i) in r.reasons" :key="i">
             <VIcon
               size="14"
@@ -673,43 +655,27 @@
       La columna “costo mensual” se recalcula con los datos que cargaste arriba.
     </p>
 
+    <!-- VDataTable: por debajo de 960 px cada régimen es una tarjeta con el rótulo de cada
+         columna (antes, 8 columnas con un ancho mínimo de 1050 px se deslizaban de costado). En
+         la pantalla ancha ordena por costo: la fila lleva el número y el slot lo escribe. -->
     <VCard variant="flat" class="section-card mb-6">
-      <div class="table-scroll">
-        <VTable density="comfortable" class="cmp-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Régimen</th>
-              <th>Tope de ingresos</th>
-              <th>Costo mensual (tu caso)</th>
-              <th>Responsabilidad</th>
-              <th>¿Monotributo?</th>
-              <th>¿Literal E?</th>
-              <th>Dividendos</th>
-              <th>Costo de apertura</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in comparison" :key="row.id">
-              <td class="font-weight-bold" data-label="">{{ row.name }}</td>
-              <td data-label="Tope de ingresos">{{ row.tope }}</td>
-              <td :class="row.costClass" data-label="Costo mensual (tu caso)">{{ row.cost }}</td>
-              <td data-label="Responsabilidad">
-                <VChip
-                  size="x-small"
-                  variant="tonal"
-                  :color="row.liability === 'limitada' ? 'success' : 'warning'"
-                >
-                  {{ row.liability }}
-                </VChip>
-              </td>
-              <td data-label="¿Monotributo?">{{ row.mono }}</td>
-              <td data-label="¿Literal E?">{{ row.litE }}</td>
-              <td data-label="Dividendos">{{ row.dividendos }}</td>
-              <td data-label="Costo de apertura">{{ row.apertura }}</td>
-            </tr>
-          </tbody>
-        </VTable>
-      </div>
+      <DataTableTools :tools="false" :headers="CMP_HEADERS" :items="comparison" class="cmp-table">
+        <template #item.name="{ item }">
+          <span class="font-weight-bold">{{ item.name }}</span>
+        </template>
+        <template #item.costMonthly="{ item }">
+          <span :class="item.costClass">{{ item.cost }}</span>
+        </template>
+        <template #item.liability="{ item }">
+          <VChip
+            size="x-small"
+            variant="tonal"
+            :color="item.liability === 'limitada' ? 'success' : 'warning'"
+          >
+            {{ item.liability }}
+          </VChip>
+        </template>
+      </DataTableTools>
     </VCard>
 
     <!-- ══ 6. LOS DOS HALLAZGOS ══ -->
@@ -869,17 +835,20 @@
           </div>
           <p class="text-body-2 mb-3">{{ reg.short }}</p>
 
-          <div v-if="reg.lockout" class="lockout-box mb-3">
-            <div class="text-overline mb-1">
-              <VIcon size="14" color="warning" class="mr-1">mdi-lock-clock</VIcon>
-              Cerrojo de salida — {{ reg.lockout.years }} años
-            </div>
+          <VAlert
+            v-if="reg.lockout"
+            type="warning"
+            icon="mdi-lock-clock"
+            density="compact"
+            class="lockout-box mb-3"
+          >
+            <div class="text-overline mb-1">Cerrojo de salida — {{ reg.lockout.years }} años</div>
             <p class="text-body-2 mb-1">{{ reg.lockout.text }}</p>
             <a :href="reg.lockout.url" target="_blank" rel="noopener noreferrer" class="norm-link">
               {{ reg.lockout.norm }}
               <VIcon size="12">mdi-open-in-new</VIcon>
             </a>
-          </div>
+          </VAlert>
 
           <div class="text-overline text-medium-emphasis mb-1">Fuentes</div>
           <ul class="sources-list mb-0">
@@ -1175,7 +1144,7 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- ══ 11. FAQ ══ -->
     <h2 class="section-heading mb-3">Preguntas frecuentes</h2>
-    <VExpansionPanels class="mb-6 faq-panels">
+    <VExpansionPanels variant="default" class="mb-6 faq-panels">
       <VExpansionPanel v-for="(f, i) in faq" :key="i">
         <VExpansionPanelTitle>{{ f.q }}</VExpansionPanelTitle>
         <VExpansionPanelText>
@@ -1646,11 +1615,29 @@ const sinTopeIrpf = computed(
     `Sin tope propio, pero sobre ${uiLabel(FIGURES.topeIrpfIraePreceptivoUi.value)} UI de rentas del ejercicio el IRAE es PRECEPTIVO desde el primer mes del ejercicio siguiente (Dto. 150/007 art. 7): este régimen se termina`
 )
 
+const CMP_HEADERS = [
+  { title: 'Régimen', key: 'name', cellProps: { class: 'cu-cell-title' } },
+  {
+    title: 'Tope de ingresos',
+    key: 'tope',
+    sortable: false,
+    cellProps: { class: 'cu-cell-prose' },
+  },
+  { title: 'Costo mensual (tu caso)', key: 'costMonthly' },
+  { title: 'Responsabilidad', key: 'liability' },
+  { title: '¿Monotributo?', key: 'mono', sortable: false, cellProps: { class: 'cu-cell-prose' } },
+  { title: '¿Literal E?', key: 'litE', sortable: false, cellProps: { class: 'cu-cell-prose' } },
+  { title: 'Dividendos', key: 'dividendos', sortable: false },
+  { title: 'Costo de apertura', key: 'apertura', sortable: false },
+]
+
 interface CmpRow {
   id: RegimeId
   name: string
   tope: string
   cost: string
+  /** El costo mensual como número, para que la columna ordene; null si no hay precio. */
+  costMonthly: number | null
   costClass: string
   liability: string
   mono: string
@@ -1679,7 +1666,15 @@ const comparison = computed<CmpRow[]>(() =>
             : 'No calculable'
     const costClass = r?.status === 'excluido' ? 'cell-out' : priced ? 'cell-price' : 'cell-unknown'
 
-    const base = { id: reg.id, name: reg.name, cost, costClass, liability: reg.liability }
+    const costMonthly = priced ? (r?.cost?.totalMonthly ?? null) : null
+    const base = {
+      id: reg.id,
+      name: reg.name,
+      cost,
+      costMonthly,
+      costClass,
+      liability: reg.liability,
+    }
 
     switch (reg.id) {
       case 'monotributo-social':
@@ -2216,8 +2211,6 @@ useHead(() => ({
   font-size: 1.25rem;
   font-weight: 800;
   letter-spacing: -0.01em;
-  border-left: 3px solid rgb(var(--v-theme-primary));
-  padding-left: 10px;
 }
 .section-card,
 .regime-card,
@@ -2232,21 +2225,10 @@ useHead(() => ({
 /* ── Wizard ── */
 .q-title {
   font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
   margin-bottom: 8px;
 }
 .v-theme--light .q-title {
   color: #0d47a1;
-}
-.q-toggle {
-  flex-wrap: wrap;
-  height: auto !important;
-}
-.q-toggle--wrap :deep(.v-btn) {
-  height: 40px;
 }
 .q-hint {
   font-size: 0.82rem;
@@ -2332,7 +2314,7 @@ useHead(() => ({
 .cost-box--main {
   background: rgba(var(--v-theme-primary), 0.12);
   border-color: rgba(var(--v-theme-primary), 0.5);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .v-theme--light .cost-box--main {
   color: #0d47a1;
@@ -2372,18 +2354,6 @@ useHead(() => ({
 /* ── Descartes ── */
 .ruled-card--excluido {
   opacity: 0.92;
-  border-left: 3px solid rgb(var(--v-theme-error));
-}
-.ruled-card--dudoso {
-  border-left: 3px solid rgb(var(--v-theme-warning));
-}
-.ruled-card--elegible {
-  border-left: 3px solid rgb(var(--v-theme-success));
-}
-.reasons {
-  list-style: none;
-  padding: 0;
-  margin: 0;
 }
 .reasons li {
   font-size: 0.86rem;
@@ -2396,14 +2366,14 @@ useHead(() => ({
   opacity: 0.9;
 }
 .norm-link {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 600;
   font-size: 0.8rem;
   white-space: nowrap;
   text-decoration: none;
 }
 .norm-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .v-theme--light .norm-link {
   color: #0d47a1;
@@ -2413,28 +2383,11 @@ useHead(() => ({
 .table-scroll {
   overflow-x: auto;
 }
-.cmp-table {
-  min-width: 1050px;
-}
-.cmp-table th {
-  font-size: 0.75rem !important;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-weight: 800 !important;
-  white-space: nowrap;
-}
-.cmp-table td {
-  font-size: 0.82rem;
-  line-height: 1.5;
-  vertical-align: top;
-  padding-top: 10px !important;
-  padding-bottom: 10px !important;
-}
 .cell-price {
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .v-theme--light .cell-price {
   color: #0d47a1;
@@ -2445,10 +2398,6 @@ useHead(() => ({
 }
 .cell-out {
   opacity: 0.65;
-}
-.mini-table td,
-.mini-table th {
-  font-size: 0.8rem;
 }
 
 /* ── Hallazgos ── */
@@ -2467,12 +2416,6 @@ useHead(() => ({
 }
 
 /* ── Régimen ── */
-.lockout-box {
-  border-left: 3px solid rgba(var(--v-theme-warning), 0.8);
-  background: rgba(var(--v-theme-warning), 0.08);
-  border-radius: 0 8px 8px 0;
-  padding: 10px 12px;
-}
 .lockout-box .text-body-2 {
   font-size: 0.83rem;
   line-height: 1.55;
@@ -2579,7 +2522,7 @@ useHead(() => ({
   margin-bottom: 6px;
 }
 .sources-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 600;
 }
 .v-theme--light .sources-list a,

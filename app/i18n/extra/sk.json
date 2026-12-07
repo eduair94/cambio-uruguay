@@ -260,7 +260,10 @@
     "regulatedAria": "Sadzby sú založené na oficiálnom registri Centrálnej banky Uruguaja (BCU).",
     "houses": "Viac ako 40 výmenných domov",
     "updated": "Aktualizované každých 10 minút",
-    "reviews": "Recenzie Trustpilotu"
+    "reviews": "Recenzie Trustpilotu",
+    "since": "Online od {year}",
+    "sinceAria": "Kópie stránky uložené v internetovom archíve od {date}",
+    "updatedAria": "Pozrite si, kedy bol každý dom naposledy aktualizovaný"
   },
   "a11y": {
     "swap": "Výmena mien",
@@ -372,7 +375,7 @@
     "nav": "Správy",
     "title": "Správy o uruguajskom dolári",
     "metaTitle": "Správy o uruguajskom dolári dnes",
-    "metaDescription": "Najnovšie správy o kurze amerického dolára a ekonomike Uruguaja, aktualizované počas celého dňa. Potom porovnajte kurzy vo viac ako 40 zmenárňach.",
+    "metaDescription": "Až 12 titulkov v hodnote dolára, každý s jeho médiom a časom vydania, opakovane čítaných každých 30 minút, plus súhrn s umelou inteligenciou a aktuálna sadzba.",
     "intro": "Sledujte najnovšie správy o dolári, uruguajskom pese a ekonomike krajiny. Zhromažďujeme titulky z hlavných médií, aby ste pred nákupom alebo predajom pochopili kontext a potom porovnali aktuálny výmenný kurz.",
     "updatedAuto": "Aktualizované automaticky počas celého dňa",
     "readMore": "Prečítajte si pri zdroji",
@@ -389,7 +392,7 @@
     "nav": "Ekonomika",
     "title": "Správy o uruguajskej ekonomike",
     "metaTitle": "Správy z uruguajskej ekonomiky dnes",
-    "metaDescription": "Najnovšie správy z uruguajskej ekonomiky podľa tém – inflácia, pracovné miesta a mzdy, spoločnosti, centrálna banka, zahraničný obchod a fiškálna politika – zozbierané z hlavných médií spolu s prehľadom vygenerovaným umelou inteligenciou.",
+    "metaDescription": "Až 36 titulkov v šiestich oblastiach – index spotrebiteľských cien, pracovné miesta, spoločnosti, centrálna banka, obchod a fiškálne záležitosti –, každý s vlastným médiom a časom, opakovane čítaných každých 30 minút.",
     "intro": "Sledujte uruguajskú ekonomiku na jednom mieste: zhromažďujeme titulky z hlavných médií podľa témy – inflácia, pracovné miesta a mzdy, spoločnosti, centrálna banka, zahraničný obchod a fiškálna politika – plus prehľad o umelej inteligencii, ktorý zhŕňa uplynulý deň.",
     "updatedAuto": "Aktualizované automaticky počas celého dňa",
     "readMore": "Prečítajte si pri zdroji",
@@ -490,33 +493,45 @@
     "cta": "Porovnajte sadzby"
   },
   "tour": {
-    "start": "Vydajte sa na prehliadku",
+    "start": "Ako to funguje? (30 s)",
     "next": "Ďalej",
     "prev": "Späť",
     "done_btn": "Hotovo",
     "welcome": {
-      "title": "Vitajte na Cambio Uruguay",
-      "desc": "30-sekundová ukážka, ako získať najlepší výmenný kurz. Môžete ju kedykoľvek zatvoriť."
-    },
-    "converter": {
-      "title": "Živý konvertor",
-      "desc": "Preveďte dolár a viac ako 14 mien podľa dnešného skutočného kurzu."
-    },
-    "recommend": {
-      "title": "Kde sa prezliecť?",
-      "desc": "Povieme vám, ktorá zmenáreň sa za vaše peniaze oplatí najlepšie."
-    },
-    "promo": {
-      "title": "Pozrite sa, ako to funguje",
-      "desc": "Rýchly pohľad na to, prečo sa oplatí porovnávať pred zmenou."
-    },
-    "theme": {
-      "title": "Svetlé alebo tmavé",
-      "desc": "Tu si môžete zmeniť tému podľa svojich predstáv."
+      "title": "Ako nájsť najlepšiu sadzbu",
+      "desc": "Prehliadka prevodníka za menej ako minútu. Zatvorte ho, kedykoľvek budete chcieť."
     },
     "done": {
-      "title": "Pripravení na záchranu!",
-      "desc": "Preskúmajte porovnávač, nástroje a mapu z ponuky. Prajeme príjemnú výmenu!"
+      "title": "Hotovo!",
+      "desc": "Ak ho chcete znova vidieť, tlačidlo sa nachádza nad konvertorom. Prajem vám príjemnú výmenu!"
+    },
+    "amount": {
+      "title": "Koľko vymieňate?",
+      "desc": "Zadajte sumu alebo klepnite na skratku. Výsledok sa aktualizuje počas písania: nie je potrebné nič stlačiť."
+    },
+    "currencies": {
+      "title": "Do ktorej meny, do ktorej",
+      "desc": "Vyberte „Od“ a „Do“. Okrúhle tlačidlo medzi nimi ich prepína: z nákupu dolárov na ich predaj."
+    },
+    "house": {
+      "title": "Konkrétny dom?",
+      "desc": "Ak chcete zobraziť najlepší kurz na trhu, vyberte možnosť „Najlepší“ alebo si vyberte svoju banku či zmenáreň a pozrite si ich vlastný."
+    },
+    "result": {
+      "title": "Výsledok",
+      "desc": "Čo dostanete pri tejto sadzbe. Šípky v strede obracajú otázku: koľko potrebujete, aby ste dostali túto sumu."
+    },
+    "filters": {
+      "title": "Kde si môžete vymeniť",
+      "desc": "Online vyžaduje účet v danej banke alebo fintech spoločnosti; osobne je to pri pulte, účet nie je potrebný. Vyberte si svoje oddelenie, aby ste videli iba to, čo je vo vašej blízkosti."
+    },
+    "ranking": {
+      "title": "Kde sa to oplatí",
+      "desc": "Domy, ktoré platia najviac, a tie, ktoré sa predávajú najlacnejšie, s ohľadom na to, čo za každý z nich zaplatíte alebo dostanete. Klepnutím na jeden z nich zobrazíte jeho históriu."
+    },
+    "frozen": {
+      "title": "Zmrazené ceny",
+      "desc": "Žltý odznak s počtom dní označuje dom, ktorý zverejnil rovnakú cenu tak dlho: cena môže byť zastaraná. Toto tlačidlo ich vyradí z rebríčka."
     }
   },
   "howItWorks": "Ako to funguje?",
@@ -624,6 +639,9 @@
   "intradayApi": {
     "nav": "Vnútrodenné API"
   },
+  "showcase": {
+    "nav": "Kto používa naše údaje"
+  },
   "openData": {
     "nav": "Otvorené dáta"
   },
@@ -675,8 +693,8 @@
     "nav": "Pripojiť",
     "title": "Spojte sa so Cambio Uruguay",
     "subtitle": "Všetky spôsoby, ako využiť naše výmenné kurzy: web, API, asistenti AI, Telegram, Discord a newsletter.",
-    "metaTitle": "Spojte sa so Cambio Uruguay: API, MCP, Telegram, Discord a RSS",
-    "metaDescription": "8 kanálov na kontrolu kurzu uruguajského dolára, nech ste kdekoľvek: webová stránka, verejné OpenAPI, server MCP pre Claude a Cursor, bot a kanál Telegram, Discord, newsletter a RSS kanál blogu.",
+    "metaTitle": "Dolár cez API, MCP, Telegram a RSS",
+    "metaDescription": "8 kanálov na kontrolu uruguajského dolára: webová stránka, OpenAPI, MCP server pre Claude a Cursor, Telegram bot a kanál, Discord, newsletter a RSS.",
     "web": "Webová stránka",
     "webText": "Aktuálne výmenné kurzy a nástroje vo vašom prehliadači.",
     "api": "Verejné API",
@@ -825,7 +843,7 @@
     "homeTitle": "Dolár dnes v Uruguaji: porovnajte viac ako 40 kurzov",
     "homeTitleLive": "Dolár v Uruguaji dnes: od $U {sell}",
     "homeDescriptionLive": "Dolár v Uruguaji dnes: kúpte od $U {sell} alebo predajte až do $U {buy} v zmenárňach {count}, aktualizované každých 10 minút. Tiež euro, real a argentínske peso.",
-    "homeDescription": "Výmenný kurz dolára v Uruguaji sa dnes aktualizuje každých 10 minút. Porovnajte nákupné a predajné ceny z viac ako 40 zmenární. Nájdite najlepšie kurzy USD, EUR, BRL a ARS v Montevideu a celom Uruguaji.",
+    "homeDescription": "Dolár v Uruguaji dnes: kupujte a predávajte vo viac ako 40 zmenárňach v Montevideu a vnútrozemí, každých 10 minút. Tiež eurá, realy a argentínske peso.",
     "homeKeywords": "kurz dolára Uruguaj, USD voči UYU, zmenáreň Uruguaj, zmenárne Uruguaj, kúpiť doláre Uruguaj, predať doláre Uruguaj, kurz dolára Montevideo, kurz BROU, najlepší výmenný kurz Uruguaj",
     "advancedTitle": "Pokročilé porovnanie dolárov v Uruguaji",
     "advancedDescription": "Pokročilý pohľad na uruguajský porovnávač kurzov: filtrujte domy a meny, pozrite si mapu pobočiek a nájdite najlepší kurz USD, EUR a BRL v reálnom čase.",
@@ -1088,7 +1106,7 @@
   "guias": {
     "nav": "Sprievodcovia",
     "tag": "PRÍRUČKY",
-    "h1": "Sprievodcovia po dolári a výmene mien v Uruguaji",
+    "h1": "Sprievodcovia peniazmi, papierovačkami a právami v Uruguaji",
     "intro": "Jasné a praktické príručky na pochopenie uruguajského menového trhu: ako kúpiť doláre za najlepšiu cenu, čo znamenajú rôzne typy kurzov a kedy je najlepšie si menu zameniť.",
     "metaTitle": "Sprievodcovia dolármi a zmenárňami",
     "metaDescription": "Viac ako 150 sprievodcov o dolári, bankách, BPS, DGI, prenájme a dovoze v Uruguaji: čo hovorí pravidlo, koľko to stojí a aký postup potrebujete.",
@@ -1102,12 +1120,36 @@
     "linkMontevideo": "Dolár v Montevideu",
     "ctaTitle": "Nájdite najlepšiu cenu teraz",
     "ctaText": "Porovnajte kurz dolára vo viac ako 40 zmenárňach a rozhodujte sa na základe údajov, nie na základe predstáv.",
-    "ctaButton": "Zobraziť ceny"
+    "ctaButton": "Zobraziť ceny",
+    "lead": "Sprievodcovia {n} s oficiálnymi zdrojmi.",
+    "leadMore": "Vyhľadávajte podľa slova, vyberte si tému alebo začnite s najčítanejším.",
+    "searchLabel": "Vyhľadať sprievodcu",
+    "searchPlaceholder": "aguinaldo, Shein, predpis…",
+    "themeLabel": "Téma",
+    "allThemes": "Všetky",
+    "allThemesCount": "Všetky témy ({n})",
+    "newTitle": "Nové a aktualizované",
+    "countOne": "1 sprievodca",
+    "countMany": "Sprievodcovia {n}",
+    "countTheme": "{count} na {theme}",
+    "countSearch": "{count} pre „{q}“",
+    "sortLabel": "Objednávka",
+    "sortRead": "Najčítanejšie",
+    "sortRecent": "Najnovšie",
+    "readNote": "Najprv tie, ktoré čítali najviac z Uruguaja za posledných 28 dní (k {date}); tie, ktoré zatiaľ neboli navštevované, nasledujú podľa dátumu.",
+    "readNoteLink": "Pozrite si najnavštevovanejšie stránky",
+    "recentNote": "Od najnovších po najstaršie.",
+    "themePage": "Pozrite si stránku s témou",
+    "emptyTitle": "V žiadnom sprievodcovi sa nespomína „{q}“",
+    "emptyText": "Skúste iné slovo alebo kratšie. Ak ide o konkrétnu otázku, asistent na ňu odpovie s údajmi z celej lokality.",
+    "askAi": "Opýtajte sa umelej inteligencie",
+    "searchSite": "Vyhľadať na celej stránke",
+    "clearSearch": "Vymazať vyhľadávanie"
   },
   "platformComparison": {
     "nav": "Porovnajte platformy",
     "metaTitle": "Cambio Uruguay vs DólarAhora vs Dólar Uruguaj (2026)",
-    "metaDescription": "Overené porovnanie platforiem pre výmenné kurzy v Uruguaji: pokrytie, frekvencia aktualizácií, meny, analytika, upozornenia, nástroje a prístup pre vývojárov.",
+    "metaDescription": "Cambio Uruguay, DólarAhora, Dólar Uruguay a cotizacion.uy podľa 16 kritérií, pričom za každým z nich stojí 18 verejných zdrojov a kde víťazia súperi.",
     "eyebrow": "OVERENÉ POROVNANIE · URUGUAJ",
     "title": "Ktorú platformu pre výmenné kurzy by ste mali použiť?",
     "subtitle": "Porovnali sme Cambio Uruguay, DólarAhora.uy, Dólar Uruguay a cotizacion.uy s použitím verejne dostupných informácií. Záver je jasný, ale zároveň ukazujeme, kde je iná možnosť lepšia.",
@@ -1283,7 +1325,7 @@
     "h1": "O Cambio Uruguay: metodika a zdroje",
     "intro": "Ako pracujeme, odkiaľ pochádzajú údaje a kto stojí za porovnávačom kurzov uruguajského dolára.",
     "metaTitle": "O Cambio Uruguay: metodológia, zdroje a tím",
-    "metaDescription": "Naučte sa metodiku Cambio Uruguay: údaje z Centrálnej banky Uruguaja (BCU) a viac ako 40 zmenární, aktualizované približne každých 10 minút. Nezávislé, bezplatné a transparentné.",
+    "metaDescription": "Odkiaľ pochádzajú údaje: zmenárne BCU a viac ako 40 každých približne 10 minút a čo znamená každý typ kotácie (hotovosť, kábel, prevod a medzibankový prevod).",
     "lastUpdated": "Naposledy aktualizované: {date}",
     "whatTitle": "Čo je Cambio Uruguay?",
     "dataTitle": "Ako získavame údaje",
@@ -1296,6 +1338,7 @@
     "freqTitle": "Ako často sa aktualizuje",
     "sourcesTitle": "Zdroje",
     "authorTitle": "Kto za tým stojí",
+    "archiveTitle": "Ako dlho sme online",
     "independenceTitle": "Nezávislosť a voľný prístup",
     "disclaimerTitle": "Toto nie je finančné poradenstvo",
     "disclaimerText": "Informácie na Cambio Uruguay sú informačné a vzdelávacie. Nepredstavujú finančné, daňové ani investičné poradenstvo, ani odporúčanie na nákup alebo predaj meny. Pred začatím transakcie si vždy overte kurz a podmienky priamo u zmenárne.",
@@ -1342,8 +1385,14 @@
     "resetSent": "Poslali sme vám e-mail na obnovenie hesla.",
     "magicSent": "Poslali sme vám prihlasovací odkaz. Skontrolujte si e-mail.",
     "verifySent": "Účet bol vytvorený. Overte si svoj e-mail a dokončite registráciu.",
-    "tabPassword": "E-mail a heslo",
+    "tabPassword": "Heslo",
     "tabMagic": "Odkaz na e-mail",
+    "googlePending": "Pripájanie ku Googlu…",
+    "googlePendingHint": "Dokončite v okne Google. Keď sa vrátite, budete už prihlásení.",
+    "showPassword": "Zobraziť heslo",
+    "hidePassword": "Skryť heslo",
+    "popupBlocked": "Váš prehliadač zablokoval okno Google. Povoľte kontextové okná pre túto stránku a znova klepnite na „Pokračovať s Google“ alebo sa prihláste pomocou svojho e-mailu.",
+    "storageBlocked": "Váš prehliadač blokuje prihlásenie od Googlu (toto robí Brave Shields alebo súkromný režim). Vypnite ochranu pre túto stránku alebo sa prihláste pomocou svojho e-mailu.",
     "error": "Nepodarilo sa dokončiť. Skontrolujte si údaje a skúste to znova."
   },
   "account": {
@@ -1398,15 +1447,15 @@
     "useCode": "alebo odkaz s kódom"
   },
   "dolarRecords": {
-    "title": "Dolár v Uruguaji: maximá, minimá a historické údaje",
-    "subtitle": "Záznamy a priemery oficiálneho kurzu dolára.",
-    "max": "Historické maximum",
-    "min": "Historické minimum",
+    "title": "Najvyšší a najnižší kurz dolára za posledných 6 mesiacov",
+    "subtitle": "Oficiálny kurz hotovostného dolára za posledných 6 mesiacov.",
+    "max": "Obdobie maxima",
+    "min": "Nízka hodnota obdobia",
     "yearAgo": "Pred 1 rokom",
     "monthlyAvg": "Priemer za obdobie",
-    "noData": "Zatiaľ nie sú k dispozícii žiadne historické údaje.",
-    "metaTitle": "Dolár v Uruguaji: maximá, minimá a historické údaje",
-    "metaDescription": "Historické maximum a minimum dolára v Uruguaji, hodnota spred jedného roka a priemer za dané obdobie, na základe oficiálneho kurzu BCU.",
+    "noData": "Zatiaľ nie sú k dispozícii žiadne údaje za dané obdobie.",
+    "metaTitle": "Najvyšší a najnižší kurz dolára za 6 mesiacov",
+    "metaDescription": "Najvyššia a najnižšia hodnota dolára za posledných 6 mesiacov, každá s dátumom, plus priemer za dané obdobie, z kurzu hotovostného dolára zverejneného BCU.",
     "seeMoreIntro": "Skontrolujte",
     "seeToday": "kurz dolára dnes",
     "seeMoreOr": "alebo",
@@ -1423,8 +1472,11 @@
     "title": "Koľko ušetríte porovnaním?",
     "amount": "Suma v dolároch",
     "saving": "Ušetríte",
-    "vsAvg": "výber najlepšieho domu oproti priemeru na trhu",
-    "noData": "Načítavajú sa sadzby…"
+    "noData": "Načítavajú sa sadzby…",
+    "presets": "Rýchle sumy",
+    "pct": "{pct} % pod priemerom",
+    "bestLine": "Pri {house}, {rate} za dolár",
+    "avgLine": "V priemere domov {count} ({rate})"
   },
   "dolarHoy": {
     "nav": "Dolár dnes",
@@ -1596,7 +1648,8 @@
       "antesDeSenar": "Má auto dlhy?",
       "bancoOCasa": "Je banka lacnejšia?",
       "giro": "Kde si vyzdvihnete prevod?",
-      "queConviene": "Ktorý sa oplatí?"
+      "queConviene": "Ktorý sa oplatí?",
+      "subenOBajan": "Idú ceny hore alebo dole?"
     },
     "enlaces": {
       "oportunidadesCompra": "Domy na predaj pod porovnateľnými cenami"
@@ -1732,6 +1785,7 @@
     "coeficienteReajusteAlquileres": "Koeficient úpravy nájomného",
     "cobrarEnDolares": "Platené v dolároch, výdavky v pesos",
     "comisionesTransferencia": "Poplatky za bankový prevod v Uruguaji",
+    "cambiarDolaresItauPrex": "Výmena dolárov: z Itaú do Prex",
     "clonacionTarjetas": "Klonovanie kariet v Uruguaji: čo vás chráni",
     "declaracionIrpf": "Podanie daňového priznania IRPF",
     "creditoFiscalAlquiler": "Daňový bonus na nájomné (IRPF)",
@@ -1743,6 +1797,7 @@
     "cuantoMePagan": "Vaša zákonná minimálna mzda",
     "vivirCon25000": "Dá sa vyžiť z 25 000 pesos?",
     "vivirSalarioMinimo": "Život z minimálnej mzdy",
+    "salarioReal": "Reálne mzdy verzus inflácia",
     "trabajoEnNegro": "Nahlásiť nelegálnu prácu",
     "cobroNoAutorizado": "Poplatok, ktorý som nikdy neschválil",
     "aQuienLeReclamo": "Kde podať sťažnosť",
@@ -1755,6 +1810,7 @@
     "tiendasOnline": "Internetové obchody v Uruguaji",
     "ciberlunes": "Kybernetický pondelok a Čierny piatok v Uruguaji",
     "cambiosDePrecio": "Zmeny cien",
+    "termometroMercado": "Teplomer na trhu",
     "dolarBlue": "Modrý dolár dnes",
     "cotizacionesRegion": "Regionálne výmenné kurzy",
     "brasilRuta": "Doláre alebo realy pre Brazíliu?",
@@ -1765,6 +1821,7 @@
     "nearby": "V mojom okolí",
     "remittancePickup": "Vyzdvihnutie prevodu zo zahraničia",
     "weekendOpen": "Otvorené cez víkendy",
+    "casasInterior": "Pobočky mimo Montevidea",
     "cotizacionBcu": "Úroková sadzba centrálnej banky",
     "feriadosCorrimiento": "Sviatky presunuté na pondelok",
     "feriadosDelAnio": "Sviatky a predĺžené víkendy v roku 2027",
@@ -1783,6 +1840,7 @@
     "saludFinanciera": "Finančné zdravie",
     "apps": "Aplikácie pre peniaze",
     "appsUtiles": "Užitočné aplikácie",
+    "cuantoCuestaUnEmpleado": "Koľko stojí zamestnanec",
     "appsHechasEnUruguay": "Aplikácie vyrobené v Uruguaji",
     "redditTopics": "Témy o peniazoch na Reddite",
     "tendencias": "Čo dnes Uruguaj hľadá",
@@ -1811,6 +1869,7 @@
     "monopatines": "Ceny elektrických kolobežiek",
     "bicicletasElectricas": "Ceny elektrických bicyklov",
     "productosVida": "Produkty, ktoré menia život",
+    "emprendimientosInstagram": "Uruguajské obchody na Instagrame",
     "derechosConsumidor": "Kúpil som online a nebol doručený",
     "estafas": "Bol som podvedený: čo robiť",
     "aduanaFaq": "Colné a dovozné otázky",
@@ -1819,6 +1878,8 @@
     "importarCategorias": "Import podľa kategórie (koľko sa platí za každú položku)",
     "impuestoTemu": "Daň Temu (nákupy v zahraničí)",
     "buscarConIa": "Vyhľadávajte požičovne, autá alebo produkty pomocou umelej inteligencie",
+    "mcpIneUruguay": "Štatistiky INE pre vašu AI (MCP)",
+    "odooTipoDeCambio": "Výmenné kurzy v Odoo",
     "asistenteIa": "Asistent s umelou inteligenciou (zadarmo)",
     "franquiciaAduana": "Colná úľava (platím DPH?)",
     "recibirRegalos": "Prijímanie darov zo zahraničia",
@@ -1844,9 +1905,11 @@
     "tarjetasSocio": "Výhody členstva",
     "tarjetas": "Kreditné karty (zoznam úrovní)",
     "tarjetasDebito": "Debetné karty (zoznam úrovní)",
+    "tarjetasSinRecibo": "Karty bez výplatnej pásky",
     "limiteEfectivo": "Limit platieb v hotovosti (zákon 19 210)",
     "cheques": "Šeky: termíny a vrátenie",
     "cuentaRemunerada": "Úročené účty (výnos z nečinného zostatku)",
+    "dolaresAPesosRinden": "Mali by ste si vymeniť doláre za pesos, aby ste dosiahli výnos?",
     "letrasRegulacionMonetaria": "Návrhy zákonov o menovej regulácii BCU (LRM)",
     "pagarTodoConCredito": "Mali by ste všetko platiť na kreditnú kartu?",
     "millaItau": "Akú hodnotu má míľa Itaú?",
@@ -1891,17 +1954,27 @@
     "teletrabajo": "Zákon o práci na diaľku (Uruguaj)",
     "usedCarRisks": "Autá s dlhom alebo poškodením po havárii",
     "usedCarMarketReport": "Správa o trhu s ojazdenými vozidlami",
+    "motoMarketReport": "Správa o trhu s ojazdenými motocyklami",
     "usedCarValuation": "Akú hodnotu má moje auto?",
+    "patenteCalculator": "Kalkulačka dane z vozidiel",
+    "valuationComparison": "Porovnanie nástrojov na oceňovanie automobilov",
     "usedCarAdvisor": "Ktoré ojazdené auto kúpiť?",
     "usedCarCompare": "Porovnajte ojazdené autá",
     "latinNcap": "Hviezdy bezpečnosti Latin NCAP",
     "sellUsedCar": "Predajte svoje auto",
     "comparadorTransporte": "Auto, motorka alebo autobus: čo sa oplatí",
     "motosUsadas": "Ceny ojazdených motocyklov",
+    "motoValuation": "Akú hodnotu má moja motorka?",
+    "cortadorasCesped": "Kosačky na trávu",
+    "computadorasUsadas": "Použité počítače",
+    "preciosComponentesPc": "Ceny komponentov PC",
+    "oportunidadesComputadoras": "Výhodné použité počítače",
+    "preciosNotebooks": "Ceny použitých notebookov",
     "paginasMasVisitadas": "Najnavštevovanejšie stránky",
     "origenDelTrafico": "Odkiaľ pochádzajú návštevníci",
     "fondoDeSolidaridad": "Fondo de Solidaridad (odvod pre absolventov)",
-    "iass": "IASS (daň z príjmu z dôchodku)"
+    "iass": "IASS (daň z príjmu z dôchodku)",
+    "trabajoZafral": "Sezónna (zafral) práca"
   },
   "sitemapPage": {
     "h1": "Mapa stránok Cambio Uruguay",
@@ -1975,7 +2048,7 @@
     "sell": "Predať",
     "empty": "Týmto filtrom zatiaľ nezodpovedajú žiadne zmeny.",
     "error": "Nepodarilo sa nám obnoviť najnovšie zmeny. Skúsime to automaticky znova.",
-    "metaTitle": "Najnovšie zmeny kurzov v Uruguaji, aktuálne",
+    "metaTitle": "Najnovšie zmeny výmenných kurzov, aktuálne",
     "metaDescription": "Sledujte skutočné zmeny kurzov nákupu a predaja z bánk a zmenární v Uruguaji, ktoré sa automaticky aktualizujú."
   },
   "rateAnalytics": {
@@ -2053,7 +2126,7 @@
     "housesCount": "domy",
     "empty": "Pre túto kombináciu filtrov nie sú k dispozícii žiadne série.",
     "error": "Nepodarilo sa načítať analytické údaje. Skontrolujte filtre a skúste to znova.",
-    "metaTitle": "Analýza dolára a hodinové výmenné kurzy v Uruguaji",
+    "metaTitle": "Analýza dolára: hodinové výmenné kurzy",
     "metaDescription": "Analyzujte hodinové a dobové výmenné kurzy, porovnávajte domy podľa oddelení a vypočítajte, ako sa vyvíja vaša kúpna sila."
   },
   "chairMarket": {
@@ -2083,6 +2156,7 @@
     "ratingCount": "Názory {count}",
     "noRating": "Nedostatok recenzií",
     "ratingAria": "{stars} z 5 hviezdičiek podľa názorov {count}",
+    "fewOpinions": "Názory na {count}: príliš málo na to, aby sa dalo hodnotenie",
     "sourcesTitle": "Odkiaľ pochádzajú tieto ceny",
     "sourcesNote": "Ceny sa denne odčítavajú z každého obchodu a trhoviska. Pre porovnanie sa ceny zverejnené v dolároch prepočítavajú na pesos podľa referenčného kurzu dňa (1 USD = $ {rate}); pôvodná cena sa vždy zobrazuje na stránke stoličky.",
     "sourceName": "Zdroj",
@@ -2127,8 +2201,8 @@
       "any": "Akékoľvek",
       "from": "Od {stars} ★"
     },
-    "metaTitle": "Ceny kancelárskych stoličiek v Uruguaji: denné porovnanie cien",
-    "metaDescription": "Každá kancelárska stolička v akcii v Uruguaji je v jednom stole: Mercado Libre, uruguajské obchody a Marketplace, pričom každá platforma je uvedená nacenená vedľa ostatných a na stoličku je jeden rad.",
+    "metaTitle": "Ceny kancelárskych stoličiek, aktualizované denne",
+    "metaDescription": "Jeden rad na stoličku s cenou každej platformy uvedenou vedľa ostatných: Mercado Libre, uruguajské obchody a Marketplace, nové aj použité, každý deň sa znova prečítajú.",
     "breadcrumb": "Ceny",
     "ogSubtitle": "Stoličky {products} a ponuky {offers}, čítajte si ich znova každý deň",
     "shareText": "Porovnanie cien kancelárskych stoličiek pre Uruguaj",
@@ -2368,8 +2442,8 @@
     "moreReddit": "Preskúmajte ďalšie údaje z Redditu",
     "ogTitle": "Stoličky k stolu podľa r/CharruaDevs",
     "ogSubtitle": "Zoznam úrovní so skutočnými komentármi, veľkosťou vzorky a otvorenou metódou",
-    "metaTitle": "Najlepšie stolové stoličky v Uruguaji podľa r/CharruaDevs",
-    "metaDescription": "Najlepšie stolové stoličky v Uruguaji z príspevkov, komentárov a odpovedí na r/CharruaDevs s výhodami, nevýhodami, miestnymi cenami a kalkulačkou rozpočtu.",
+    "metaTitle": "Najlepšie kancelárske stoličky: rebríček r/CharruaDevs",
+    "metaDescription": "Poradie kancelárskych stoličiek zostavené z komentárov r/CharruaDevs: úrovne S až D, uvedené výhody a nevýhody, miestne ceny a žiadne partnerské odkazy nikde.",
     "directory": {
       "kicker": "Cenník",
       "title": "A ak už poznáte tú stoličku, pozrite sa, koľko dnes stojí",
@@ -2411,6 +2485,7 @@
     "eyebrow": "Transparentnosť",
     "title": "Odpovede na otázky na Reddite",
     "subtitle": "Prevádzkujeme účet, ktorý odpovedá na otázky týkajúce sa peňazí na uruguajských subredditoch, pričom uvádza stránku, z ktorej jednotlivé čísla pochádzajú. Tu je všetko, čo sa o nich hovorilo: na čo odpovedalo, na čo nie a ako každá odpoveď prišla.",
+    "metaDescription": "Kompletný zoznam botov: aký podiel vlákien odpovedal, koľko komentárov prežilo, ich priemerné skóre a prečo ostatné preskočil.",
     "account": "Účet",
     "updated": "Aktualizované",
     "since": "Odkedy",
@@ -2447,6 +2522,12 @@
       "alive": "Naživo",
       "openThread": "Otvoriť na Reddite",
       "none": "Zatiaľ nič neodpovedalo."
+    },
+    "drafts": {
+      "title": "Čo by to odpovedalo",
+      "subtitle": "Odpovede, ktoré bot napísal a ktoré prešli každou kontrolou – údaje o zdrojoch, recenzent potvrdzujúci odpoveď na otázku, živý odkaz – ale nikdy neboli odoslané: účet nesmie uverejňovať príspevky na Reddite. Text je presne taký, aký by bol zverejnený, len neupravený.",
+      "badge": "Neodoslané",
+      "more": "Zobraziť viac {n}"
     },
     "subs": {
       "title": "Kde to odpovedá"
@@ -2605,5 +2686,12 @@
   "sucursalesHeading": "{origin} v {location}: pobočky a otváracie hodiny",
   "sucursalesHeadingAll": "{origin}: pobočky a otváracie hodiny v Uruguaji",
   "sucursalesCountSource": "Pobočky {count} podľa registra BCU",
-  "sucursalesBcuLink": "pozrite si inštitúciu na BCU"
+  "sucursalesBcuLink": "pozrite si inštitúciu na BCU",
+  "converterLive": {
+    "hint": "Výsledok sa aktualizuje sám",
+    "cta": "Pozrite sa, kde sa to oplatí"
+  },
+  "frozenFilter": {
+    "label": "Skryť zmrazené ceny"
+  }
 }

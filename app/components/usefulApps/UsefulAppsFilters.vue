@@ -14,17 +14,18 @@
       @update:model-value="onQuery"
     />
 
-    <button
-      type="button"
-      class="ua-filters__toggle"
+    <VBtn
+      variant="outlined"
+      color="link"
+      prepend-icon="mdi-tune-variant"
+      :append-icon="open ? 'mdi-chevron-up' : 'mdi-chevron-down'"
+      class="ua-filters__toggle d-md-none"
       :aria-expanded="open ? 'true' : 'false'"
       aria-controls="ua-more-filters"
       @click="open = !open"
     >
-      <VIcon size="20" aria-hidden="true">mdi-tune-variant</VIcon>
       Más filtros<span v-if="moreCount"> ({{ moreCount }})</span>
-      <VIcon class="ua-filters__chevron" size="20" aria-hidden="true">mdi-chevron-down</VIcon>
-    </button>
+    </VBtn>
 
     <div id="ua-more-filters" class="ua-filters__more" :class="{ 'ua-filters__more--open': open }">
       <div class="ua-filter ua-filter--tipo">
@@ -182,21 +183,7 @@ function onOrden(value: unknown) {
   margin-top: 16px;
 }
 .ua-filters__toggle {
-  display: none;
-  gap: 8px;
-  align-items: center;
   justify-self: start;
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid rgba(var(--v-border-color), 0.25);
-  border-radius: 8px;
-  background: rgb(var(--v-theme-surface));
-  color: rgb(var(--v-theme-link));
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-.ua-filters__toggle[aria-expanded='true'] .ua-filters__chevron {
-  transform: rotate(180deg);
 }
 .ua-filters__more {
   display: flex;
@@ -233,9 +220,6 @@ function onOrden(value: unknown) {
   max-width: 260px;
 }
 @media (max-width: 959px) {
-  .ua-filters__toggle {
-    display: inline-flex;
-  }
   .ua-filters__more {
     display: none;
   }

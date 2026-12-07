@@ -6,7 +6,7 @@
     <!-- Header -->
     <v-row>
       <v-col cols="12">
-        <v-card class="overflow-hidden" elevation="8">
+        <v-card variant="elevated" class="overflow-hidden" elevation="8">
           <div class="bg-gradient-frontera pa-6 on-dark">
             <div class="d-flex align-center ga-4 flex-wrap">
               <v-avatar size="56" class="d-none d-md-flex bg-white">
@@ -76,19 +76,19 @@
     </v-row>
 
     <!-- Loading -->
-    <v-row v-if="pending">
-      <v-col cols="12" class="text-center py-10">
-        <v-progress-circular indeterminate color="primary" size="64" />
-        <p class="mt-4 text-h6">{{ $t('frontera.loading') }}</p>
-      </v-col>
-    </v-row>
+    <LoadingState
+      v-if="pending"
+      variant="block"
+      min-height="240px"
+      :label="$t('frontera.loading')"
+    />
 
     <!-- Quotes table -->
     <template v-else>
       <v-row class="mt-2">
         <v-col cols="12">
-          <v-card>
-            <v-card-title class="d-flex align-center py-3">
+          <v-card variant="elevated">
+            <v-card-title class="d-flex align-center py-3 text-wrap">
               <v-icon start>mdi-table</v-icon>
               {{
                 $t('frontera.tableTitle', {
@@ -98,15 +98,12 @@
               }}
             </v-card-title>
 
-            <VDataTable
+            <DataTableTools
               v-if="quotes.length"
+              :noun="$i18n.locale === 'en' ? 'exchange houses' : 'casas'"
               :headers="headers"
               :items="quotes"
-              :mobile="smAndDown"
-              hide-default-footer
-              :items-per-page="-1"
               density="compact"
-              class="elevation-1"
               data-testid="frontera-quotes"
             >
               <template #item.name="{ item }">
@@ -146,11 +143,11 @@
                 <span class="d-sr-only">{{ actionsHeaderLabel(locale) }}</span>
               </template>
               <template #item.actions="{ item }">
-                <div class="d-flex ga-1 justify-end flex-wrap">
+                <div class="cu-table-actions">
                   <v-btn
                     :to="localePath(`/casa/${item.origin}`)"
-                    color="primary"
-                    variant="tonal"
+                    color="link"
+                    variant="text"
                     size="small"
                   >
                     <v-icon start size="small">mdi-bank</v-icon>
@@ -158,7 +155,7 @@
                   </v-btn>
                   <v-btn
                     :to="localePath(`/sucursales/${item.origin}`)"
-                    color="secondary"
+                    color="link"
                     variant="text"
                     size="small"
                   >
@@ -167,7 +164,7 @@
                   </v-btn>
                 </div>
               </template>
-            </VDataTable>
+            </DataTableTools>
 
             <!-- No quotes -->
             <v-card-text v-else class="text-center pa-8" data-testid="frontera-empty">
@@ -189,8 +186,8 @@
       <!-- Border context: unique SEO copy so each frontera page is substantive -->
       <v-row class="mt-2">
         <v-col cols="12">
-          <v-card>
-            <v-card-title class="d-flex align-center py-3">
+          <v-card variant="elevated">
+            <v-card-title class="d-flex align-center py-3 text-wrap">
               <v-icon start>mdi-information-outline</v-icon>
               {{
                 $t('frontera.aboutTitle', {
@@ -216,7 +213,7 @@
             <p class="text-body-2 text-grey-lighten-1 mb-4">
               {{ $t('frontera.ctaText') }}
             </p>
-            <div class="d-flex justify-center flex-wrap ga-2">
+            <div class="d-flex justify-center flex-wrap ga-2 cu-actions">
               <v-btn
                 :to="localePath(`/cotizacion/${route_.currencySlug}`)"
                 color="primary"
@@ -241,8 +238,8 @@
       <!-- Internal linking: sibling frontera pages for the same currency -->
       <v-row v-if="siblingRoutes.length" class="mt-2">
         <v-col cols="12">
-          <v-card>
-            <v-card-title class="d-flex align-center py-3">
+          <v-card variant="elevated">
+            <v-card-title class="d-flex align-center py-3 text-wrap">
               <v-icon start>mdi-bridge</v-icon>
               {{ $t('frontera.otherBorders', { currency: currencyName }) }}
             </v-card-title>
@@ -267,11 +264,9 @@
 </template>
 
 <script setup lang="ts">
-import { VDataTable } from 'vuetify/components'
 import { useSeoMeta } from '#imports'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useDisplay } from 'vuetify'
 import type { ExchangeRate } from '~/types/api'
 import { actionsHeaderLabel } from '~/utils/a11yLabels'
 import { currencyDisplayName, type CurrencyLang, type CurrencyQuote } from '~/utils/currencyPages'
@@ -300,7 +295,6 @@ definePageMeta({
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const route = useRoute()
-const { smAndDown } = useDisplay()
 const { getProcessedExchangeData } = useApiService()
 
 // Resolved curated route (validated by the guard above; the fallback keeps types

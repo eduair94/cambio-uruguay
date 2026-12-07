@@ -13,10 +13,10 @@
     </div>
 
     <!-- Hero -->
-    <VCard class="overflow-hidden mb-5" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
       <div class="hero on-dark pa-6 pa-md-8">
         <p class="hero-eyebrow">Vivienda · Estudiantes · Relevado en agosto de 2026</p>
-        <h1 class="hero-title">Pensiones y residencias estudiantiles en Uruguay</h1>
+        <h1 class="hero-title cu-page-title">Pensiones y residencias estudiantiles en Uruguay</h1>
         <p class="hero-lead">
           Cuánto sale de verdad una pieza en Montevideo, qué conseguís con tu presupuesto y —lo que
           casi nadie te dice— las
@@ -193,7 +193,7 @@
     </p>
 
     <div class="table-wrap mb-3">
-      <table class="cu-table cu-mobile-cards">
+      <VTable class="cu-mobile-cards">
         <thead>
           <tr>
             <th>Tipo de plaza</th>
@@ -214,7 +214,7 @@
             <td data-label="Qué mirar" class="text-body-2">{{ band.detail }}</td>
           </tr>
         </tbody>
-      </table>
+      </VTable>
     </div>
 
     <VAlert type="info" variant="tonal" density="comfortable" class="mb-2">
@@ -265,37 +265,22 @@
     </p>
 
     <div class="table-wrap mb-2">
-      <table class="cu-table cu-mobile-cards cu-roomy">
-        <thead>
-          <tr>
-            <th>Departamento</th>
-            <th>Dónde hay plazas</th>
-            <th>Qué es</th>
-            <th>Inscripción</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="hogar in STUDENT_HOGARES" :key="hogar.department">
-            <td data-label="Departamento">
-              <a :href="hogar.url" target="_blank" rel="noopener noreferrer">
-                {{ hogar.department }}
-              </a>
-              <VChip
-                v-if="!hogar.verified"
-                size="x-small"
-                variant="tonal"
-                color="warning"
-                class="ml-1"
-              >
-                a confirmar
-              </VChip>
-            </td>
-            <td data-label="Dónde hay plazas">{{ hogar.where }}</td>
-            <td data-label="Qué es" class="text-body-2">{{ hogar.detail }}</td>
-            <td data-label="Inscripción" class="text-body-2">{{ hogar.window }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <DataTableTools
+        :headers="hogarHeaders"
+        noun="hogares"
+        noun-gender="m"
+        :items="STUDENT_HOGARES"
+        class="cu-roomy"
+      >
+        <template #item.department="{ item: hogar }">
+          <a :href="hogar.url" target="_blank" rel="noopener noreferrer">
+            {{ hogar.department }}
+          </a>
+          <VChip v-if="!hogar.verified" size="x-small" variant="tonal" color="warning" class="ml-1">
+            a confirmar
+          </VChip>
+        </template>
+      </DataTableTools>
     </div>
 
     <!-- Pension vs rent -->
@@ -306,7 +291,7 @@
     </p>
 
     <div class="table-wrap mb-3">
-      <table class="cu-table cu-mobile-cards">
+      <VTable class="cu-mobile-cards">
         <thead>
           <tr>
             <th />
@@ -316,14 +301,14 @@
         </thead>
         <tbody>
           <tr v-for="row in STUDENT_HOUSING_VS_RENT" :key="row.topic">
-            <td data-label="Tema">
+            <td data-label="">
               <strong>{{ row.topic }}</strong>
             </td>
             <td data-label="Pensión o residencia">{{ row.pension }}</td>
             <td data-label="Alquiler">{{ row.alquiler }}</td>
           </tr>
         </tbody>
-      </table>
+      </VTable>
     </div>
 
     <VAlert type="info" variant="tonal" density="comfortable" class="mb-2">
@@ -457,8 +442,31 @@ import {
   STUDENT_HOUSING_VS_RENT,
   type StudentHousingFit,
   type StudentHousingInput,
+  type StudentHogar,
   type StudentHousingRouteKind,
 } from '~/utils/studentHousing'
+import type { DataTableToolsHeader } from '~/utils/tableTools'
+
+const hogarHeaders: DataTableToolsHeader<StudentHogar>[] = [
+  {
+    title: 'Departamento',
+    key: 'department',
+    text: hogar => (hogar.verified ? hogar.department : `${hogar.department} a confirmar`),
+  },
+  { title: 'Dónde hay plazas', key: 'where' },
+  {
+    title: 'Qué es',
+    key: 'detail',
+    sortable: false,
+    cellProps: { class: 'text-body-2 cu-cell-prose' },
+  },
+  {
+    title: 'Inscripción',
+    key: 'window',
+    sortable: false,
+    cellProps: { class: 'text-body-2 cu-cell-prose' },
+  },
+]
 
 const localePath = useLocalePath()
 
@@ -656,12 +664,7 @@ useHead(() => ({
 }
 .hero-title {
   color: #fff;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
   margin-bottom: 0.75rem;
-  text-wrap: balance;
 }
 .hero-lead {
   color: rgba(255, 255, 255, 0.9);
@@ -728,34 +731,18 @@ useHead(() => ({
 }
 .free-cost {
   font-weight: 700;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .rule-article {
   font-size: 0.6875rem;
   opacity: 0.6;
   white-space: nowrap;
 }
-.table-wrap {
-  overflow-x: auto;
-}
-.cu-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-.cu-table th,
-.cu-table td {
-  text-align: left;
-  padding: 0.6rem 0.75rem;
-  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+/* Las tres tablas son VTable con tarjetas en el teléfono (responsive-tables.css); el relleno y las
+   líneas son los de la biblioteca. La de hogares (cuatro columnas de texto, 722 px a 740) sigue en
+   tarjetas hasta 960 px: cu-stack-md. */
+.table-wrap :deep(td) {
   vertical-align: top;
-}
-.cu-table th {
-  font-weight: 700;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  opacity: 0.7;
 }
 .source-list {
   font-size: 0.8125rem;

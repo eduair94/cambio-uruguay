@@ -5,14 +5,14 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Cobrás en dólares y gastás en pesos: ¿dejás que convierta el banco?
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         Es la pregunta de todo el que cobra afuera y vive acá, y casi nunca se responde con números.
         Hay dos costos escondidos y van en direcciones opuestas: el
         <strong>tipo de cambio al que te liquida el banco</strong> cuando pagás con la tarjeta, y
         los <strong>{{ IVA_DEBITO_PUNTOS }} puntos de IVA</strong> que solo te da el débito.
       </p>
 
-      <VCard class="honest-card pa-5 pa-md-6" variant="flat">
+      <VCard class="cu-panel pa-5 pa-md-6" variant="flat">
         <div class="text-overline mb-2">Antes que nada, una aclaración</div>
         <p class="mb-0">
           No vas a encontrar acá una tabla con el spread de cada banco. Ninguno lo publica de forma
@@ -33,7 +33,7 @@
 
       <VRow class="mb-5">
         <VCol v-for="(s, i) in MEASURE_STEPS" :key="i" cols="12" md="4">
-          <VCard variant="flat" class="step-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <VIcon :icon="s.icon" color="primary" class="mb-2" />
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ s.title }}</h3>
             <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
@@ -43,7 +43,7 @@
 
       <VRow>
         <VCol cols="12" md="5">
-          <VCard variant="flat" class="form-card pa-5">
+          <VCard variant="flat" class="cu-panel pa-5">
             <VTextField
               v-model.number="measure.uyuCharged"
               type="number"
@@ -68,7 +68,10 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="7">
-          <VCard variant="flat" class="verdict-card pa-5 h-100 d-flex flex-column justify-center">
+          <VCard
+            variant="flat"
+            class="cu-panel verdict-card pa-5 h-100 d-flex flex-column justify-center"
+          >
             <template v-if="measured !== null">
               <div class="text-overline mb-1">Tu tipo de cambio</div>
               <p class="big-n mb-2">$ {{ measured }}</p>
@@ -103,7 +106,7 @@
 
       <VRow>
         <VCol cols="12" md="5">
-          <VCard variant="flat" class="form-card pa-5">
+          <VCard variant="flat" class="cu-panel pa-5">
             <VTextField
               v-model.number="form.monthlySpendUyu"
               type="number"
@@ -143,7 +146,11 @@
         </VCol>
 
         <VCol cols="12" md="7">
-          <VCard variant="flat" class="verdict-card pa-5 mb-4" :class="{ 'is-win': saves }">
+          <VCard
+            variant="flat"
+            class="cu-panel verdict-card pa-5 mb-4"
+            :class="{ 'is-win': saves }"
+          >
             <div class="text-overline mb-2">Tu resultado</div>
             <p class="text-h6 font-weight-bold mb-2">
               <template v-if="saves">
@@ -157,7 +164,7 @@
             <p class="mb-0 text-medium-emphasis">{{ verdict.best.why }}</p>
           </VCard>
 
-          <VCard variant="flat" class="results-card pa-0">
+          <VCard variant="flat" class="cu-panel results-card pa-0">
             <VTable class="cu-mobile-cards" density="comfortable">
               <thead>
                 <tr>
@@ -197,7 +204,7 @@
     <!-- IVA -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">El detalle que casi todos calculan mal</h2>
-      <VCard variant="flat" class="highlight-card pa-5 pa-md-6">
+      <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6">
         <p class="mb-2">
           La Ley 19.210 le saca {{ IVA_DEBITO_PUNTOS }} puntos de IVA a las compras con débito o
           dinero electrónico. Pero <strong>dos puntos sobre 22 no son «2 % más barato»</strong>:
@@ -232,18 +239,16 @@
     <!-- Related -->
     <section>
       <h2 class="text-h6 font-weight-bold mb-3">Para conseguir el mejor tipo de cambio</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/')" variant="tonal" size="small">Comparador de cotizaciones</VBtn>
-        <VBtn :to="localePath('/mejor-casa-de-cambio')" variant="tonal" size="small">
-          Mejor casa de cambio
-        </VBtn>
-        <VBtn :to="localePath('/herramientas/calculadora-spread')" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath('/')">Comparador de cotizaciones</RowItem>
+        <RowItem :to="localePath('/mejor-casa-de-cambio')"> Mejor casa de cambio </RowItem>
+        <RowItem :to="localePath('/herramientas/calculadora-spread')">
           Calculadora de spread
-        </VBtn>
-        <VBtn :to="localePath('/tarjetas-de-debito-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/tarjetas-de-debito-uruguay')">
           Tarjetas de débito y sus comisiones
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
   </VContainer>
 </template>
@@ -355,35 +360,6 @@ useHead(() => ({
 .usd-page {
   max-width: 1180px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
-
-.honest-card,
-.form-card,
-.verdict-card,
-.results-card,
-.step-card,
-.highlight-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .honest-card,
-.v-theme--light .form-card,
-.v-theme--light .verdict-card,
-.v-theme--light .results-card,
-.v-theme--light .step-card,
-.v-theme--light .highlight-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
-}
 .verdict-card.is-win {
   border-color: rgba(var(--v-theme-success), 0.55);
 }
@@ -401,7 +377,7 @@ useHead(() => ({
   font-size: 1.25rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .results-card :deep(tr.is-best) {

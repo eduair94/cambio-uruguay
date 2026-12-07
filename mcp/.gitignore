@@ -1,4 +1,6 @@
 node_modules/
 dist/
+dist_staging/
+dist_prev/
 *.log
 .DS_Store

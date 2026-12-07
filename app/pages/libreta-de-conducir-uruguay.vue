@@ -227,17 +227,11 @@
     <!-- Relacionadas -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguí por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn
-          v-for="link in related"
-          :key="link.to"
-          :to="localePath(link.to)"
-          variant="tonal"
-          size="small"
-        >
-          {{ link.label }}
-        </VBtn>
-      </div>
+      <RowList>
+        <RowItem v-for="link in related" :key="link.to" :to="localePath(link.to)">{{
+          link.label
+        }}</RowItem>
+      </RowList>
     </section>
 
     <!-- Fuentes -->
@@ -461,7 +455,7 @@ useHead({
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.1;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .price-pesos,
@@ -489,7 +483,7 @@ useHead({
 .rule-quote {
   margin: 0 0 0.85rem;
   padding-left: 0.9rem;
-  border-left: 3px solid rgba(var(--v-theme-primary), 0.45);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   font-style: italic;
   line-height: 1.6;
   color: rgba(var(--v-theme-on-surface), 0.74);
@@ -508,6 +502,6 @@ useHead({
 .sources-list a,
 .rule-source a,
 .extra-concept a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 </style>

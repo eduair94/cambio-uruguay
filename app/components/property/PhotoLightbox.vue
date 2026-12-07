@@ -24,9 +24,7 @@
     referrer-policy="no-referrer"
   >
     <template #status>
-      <p v-if="pending" class="property-lightbox__status" role="status">
-        {{ $t('photoViewer.loading') }}
-      </p>
+      <LoadingState v-if="pending" :label="$t('photoViewer.loading')" />
     </template>
     <template #credit="{ photo }">
       <a :href="photo.sourceUrl" target="_blank" rel="noopener noreferrer nofollow">
@@ -111,10 +109,4 @@ watch(
 )
 </script>
 
-<style scoped>
-.property-lightbox__status {
-  margin: 0;
-  font-size: 0.75rem;
-  opacity: 0.72;
-}
-</style>
+<style scoped></style>

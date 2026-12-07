@@ -49,13 +49,13 @@ const KIND_ICON: Record<SourceKind, string> = {
 }
 
 .source-chip:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 /* Norma: el respaldo más fuerte. */
 .source-chip--norma {
   background: rgba(var(--v-theme-primary), 0.12);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   border-color: rgba(var(--v-theme-primary), 0.25);
 }
 

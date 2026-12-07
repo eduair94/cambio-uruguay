@@ -157,3 +157,26 @@ export function cardProgramPagePath(id: string): string | undefined {
 export function debitCardPagePath(id: string): string | undefined {
   return entityPagePath('tarjetas-de-debito', id)
 }
+
+// «Cómo sacar la tarjeta X»: one guide per card that has a ficha, at the ficha's own slug
+// (/como-sacar-tarjeta/<slug>). The two families share one URL space, so their slugs must not
+// collide; `tests/unit/cardGuides.test.ts` checks it. The guide copy lives server side
+// (server/utils/cardGuides.ts); this map is all the route guard, the sitemap and the fichas need.
+
+/** The hub that lists every guide. */
+export const CARD_GUIDE_INDEX = '/como-sacar-tarjeta'
+
+/** `/como-sacar-tarjeta/<slug>`. */
+export function cardGuidePath(slug: string): string {
+  return `${CARD_GUIDE_INDEX}/${slug}`
+}
+
+/** Every guide slug: the debit cards first, then the credit programmes, in catalogue order. */
+export function cardGuideSlugs(): string[] {
+  return [...entityPageSlugs('tarjetas-de-debito'), ...entityPageSlugs('tarjetas-de-credito')]
+}
+
+/** Whether a slug has a guide: the route guard's 404. */
+export function isCardGuideSlug(slug: string): boolean {
+  return cardGuideSlugs().includes(slug)
+}

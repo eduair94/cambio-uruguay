@@ -25,7 +25,7 @@
               {{ t('guias.updated', { date: updatedDisplay }) }}
               · {{ t('guias.byAuthor') }}
               <a
-                class="guide-link"
+                class="guide-link cu-link"
                 href="https://www.linkedin.com/in/eduardo-airaudo/"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -33,6 +33,15 @@
               >
             </p>
           </header>
+
+          <!-- La herramienta de la guía (hoy sólo la calculadora de jubilaciones). Va en el HTML de
+               todos y critical.css la muestra sólo en el brazo `b` del experimento A/B
+               `jubilaciones` (utils/abTests.ts): mostrarla al hidratar movería la página. -->
+          <GuidesJubilacionesEstimator
+            v-if="guide.widget === 'aumento-jubilaciones'"
+            class="ab-jubilaciones mb-6"
+            :minimum-anchor="minimumAnchor"
+          />
 
           <VDivider class="mb-6" />
 
@@ -48,28 +57,26 @@
                   {{ section.heading }}
                 </h2>
                 <p class="text-body-1 text-grey-lighten-1 guide-prose">{{ section.body }}</p>
-                <div v-if="section.table" class="table-scroll mt-3">
-                  <table class="guide-table cu-mobile-cards">
-                    <thead>
-                      <tr>
-                        <th v-for="(header, hi) in section.table.headers" :key="hi">
-                          {{ header }}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr v-for="(row, ri) in section.table.rows" :key="ri">
-                        <td
-                          v-for="(cell, ci) in row"
-                          :key="ci"
-                          :data-label="ci === 0 ? '' : section.table.headers[ci]"
-                        >
-                          {{ cell }}
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
+                <VTable v-if="section.table" class="guide-table cu-mobile-cards mt-3">
+                  <thead>
+                    <tr>
+                      <th v-for="(header, hi) in section.table.headers" :key="hi">
+                        {{ header }}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="(row, ri) in section.table.rows" :key="ri">
+                      <td
+                        v-for="(cell, ci) in row"
+                        :key="ci"
+                        :data-label="ci === 0 ? '' : section.table.headers[ci]"
+                      >
+                        {{ cell }}
+                      </td>
+                    </tr>
+                  </tbody>
+                </VTable>
                 <!-- Contextual links: the tool/page this very section talks about, clickable where
                    the reader is reading about it (the body itself is plain text). -->
                 <div
@@ -91,14 +98,18 @@
                   </VChip>
                 </div>
               </section>
-              <!-- Native disclosure keeps the first answer visible and works before hydration. -->
-              <details v-if="i === 0 && contents.length > 1" class="guide-contents mb-6">
-                <summary>{{ readingT('guideReading.contents') }}</summary>
+              <!-- Collapsed contents keep the first answer visible; the list still ships in the
+                   server HTML (CollapsibleSection is eager) so the anchors are crawlable. -->
+              <CollapsibleSection
+                v-if="i === 0 && contents.length > 1"
+                class="guide-contents mb-6"
+                :title="readingT('guideReading.contents')"
+              >
                 <nav
                   :aria-label="readingT('guideReading.contents')"
                   data-link-area="guide_contents"
                 >
-                  <ul>
+                  <ul class="cu-list-reset">
                     <li v-for="(item, index) in contents" :key="item.id">
                       <a :href="`#${item.id}`" @click="trackSectionJump(item.kind, index)">
                         {{ item.label }}
@@ -106,7 +117,7 @@
                     </li>
                   </ul>
                 </nav>
-              </details>
+              </CollapsibleSection>
               <!-- La unidad editorial, DESPUÉS de la primera sección: la respuesta de la guía va
                    primero y el anuncio se ve antes de que el lector que ya tiene lo suyo se vaya.
                    Es una por guía (más el cierre del layout = el tope de `maxAdSlots('normal')`),
@@ -128,7 +139,7 @@
                 <p class="guide-next-label text-overline mb-0">
                   {{ readingT('guideReading.inlineNext') }}
                 </p>
-                <ul class="guide-next-list">
+                <ul class="guide-next-list cu-list-reset">
                   <li v-for="link in inlineNext.links" :key="link.to">
                     <NuxtLink :to="localePath(link.to)">
                       <span>{{ link.label }}</span>
@@ -156,12 +167,7 @@
             <h2 id="paso-a-paso" class="guide-anchor text-h5 font-weight-bold mb-3" tabindex="-1">
               {{ readingT('guideReading.steps') }}
             </h2>
-            <ol class="guide-steps-list">
-              <li v-for="(step, i) in guide.steps" :key="i" class="mb-3">
-                <span class="font-weight-bold">{{ step.name }}.</span>
-                <span class="text-grey-lighten-1">{{ ' ' + step.text }}</span>
-              </li>
-            </ol>
+            <StepList :steps="guide.steps.map(step => ({ title: step.name, text: step.text }))" />
           </section>
 
           <!-- FAQ (also emitted as FAQPage schema) -->
@@ -186,7 +192,11 @@
           </section>
 
           <!-- Sources: primary references for any legal figure stated above -->
-          <VCard v-if="guide.sources?.length" variant="flat" class="guide-sources mt-8 pa-5">
+          <VCard
+            v-if="guide.sources?.length"
+            variant="flat"
+            class="guide-sources cu-panel mt-8 pa-5"
+          >
             <h2
               id="fuentes"
               class="guide-anchor text-subtitle-1 font-weight-bold mb-3"
@@ -195,7 +205,7 @@
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               {{ readingT('guideReading.sources') }}
             </h2>
-            <ul class="guide-sources-list">
+            <ul class="guide-sources-list cu-sources-stack cu-links">
               <li v-for="(source, i) in guide.sources" :key="i">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer">{{
                   source.label
@@ -216,7 +226,7 @@
             <h2 id="seguir-leyendo" class="guide-anchor text-h6 font-weight-bold" tabindex="-1">
               {{ readingT('guideReading.next') }}
             </h2>
-            <ul v-if="nextSteps.length" class="guide-next-list">
+            <ul v-if="nextSteps.length" class="guide-next-list cu-list-reset">
               <li v-for="link in nextSteps" :key="link.to">
                 <NuxtLink :to="localePath(link.to)">
                   <span>{{ link.label }}</span>
@@ -231,6 +241,23 @@
               {{ readingT('guideReading.all') }}
             </NuxtLink>
           </nav>
+
+          <!-- The way out of the theme: what the site's readers open most, and the whole index.
+               Until 2026-12-03 a guide linked only inside its own theme. -->
+          <nav
+            v-if="mostRead.rows.length"
+            class="guide-next guide-most-read"
+            aria-labelledby="mas-leidas"
+            data-link-area="guide_most_read"
+          >
+            <h2 id="mas-leidas" class="text-h6 font-weight-bold">
+              {{ readingT('guideReading.mostRead') }}
+            </h2>
+            <GuideRowList :rows="mostRead.rows" show-theme />
+            <NuxtLink :to="localePath('/guias')" class="guide-topic-link">
+              {{ readingT('guideReading.allGuides', { n: mostRead.total }) }}
+            </NuxtLink>
+          </nav>
         </VCol>
       </VRow>
     </VContainer>
@@ -242,6 +269,7 @@ import { adDensityForPath } from '~/utils/ads'
 import { authorReference } from '~/utils/authorEntity'
 import { measurementContext, measurementPath } from '~/utils/engagementMeasurement'
 import { hubOfGuide } from '~/utils/guideHubs'
+import { NO_MOST_READ, type GuideMostRead } from '~/utils/guideIndex'
 import { getGuide, guideCanonicalPath, isGuideConsolidated } from '~/utils/guides'
 import { guideInlineNext, guideNextSteps, guideSectionIds } from '~/utils/guideReading'
 import { guideReadingMessages } from '~/utils/guideReadingMessages'
@@ -267,12 +295,22 @@ const guide = computed(() => getGuide(slug.value))
 const hub = computed(() => hubOfGuide(slug.value))
 const adsOn = computed(() => adDensityForPath(route.path) !== 'none')
 const sectionIds = computed(() => guideSectionIds(guide.value?.sections ?? []))
+/** Dónde explica la guía la jubilación mínima: la calculadora enlaza ahí a quien cobra cerca. */
+const minimumAnchor = computed(() => {
+  const index = (guide.value?.sections ?? []).findIndex(s => /m[ií]nima/i.test(s.heading))
+  return index >= 0 ? sectionIds.value[index] : undefined
+})
 const nextSteps = computed(() =>
   guide.value ? guideNextSteps(guide.value, hub.value?.resources) : []
 )
 const inlineNext = computed(() =>
   guide.value ? guideInlineNext(guide.value, nextSteps.value) : null
 )
+// The site's most-read guides, without this one. Empty without a read order: the block hides.
+const { data: mostRead } = await useFetch<GuideMostRead>('/api/guides-most-read', {
+  query: { exclude: slug },
+  default: () => NO_MOST_READ,
+})
 const contents = computed(() => {
   const current = guide.value
   if (!current) return []
@@ -466,35 +504,9 @@ useHead({
   min-height: 3.25rem;
 }
 
-.guide-steps-list {
-  padding-left: 1.25rem;
-  line-height: 1.7;
-}
-.guide-steps-list li {
-  padding-left: 0.25rem;
-}
-
-.table-scroll {
-  overflow-x: auto;
-}
-.guide-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
 .guide-table th,
 .guide-table td {
-  padding: 8px 10px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
   vertical-align: top;
-}
-.guide-table thead th {
-  font-weight: 700;
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 .guide-table tbody th:first-child,
 .guide-table tbody td:first-child {
@@ -502,38 +514,15 @@ useHead({
   white-space: nowrap;
 }
 
-.guide-link {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
-}
-
 .guide-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
-.guide-sources {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
 .guide-sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
   line-height: 1.5;
 }
-.guide-sources-list a {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
-}
 .guide-sources-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .source-publisher {
   color: rgba(var(--v-theme-on-surface), 0.6);
@@ -541,24 +530,6 @@ useHead({
 
 .guide-anchor {
   scroll-margin-top: 88px;
-}
-
-.guide-contents {
-  padding-block: 8px;
-  border-block: 1px solid rgba(var(--v-theme-on-surface), 0.16);
-}
-
-.guide-contents summary {
-  padding-block: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.guide-contents ul,
-.guide-next-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .guide-contents a,
@@ -569,13 +540,11 @@ useHead({
   padding-block: 10px;
   color: rgb(var(--v-theme-link));
   line-height: 1.5;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-decoration: var(--cu-link-line);
   overflow-wrap: anywhere;
 }
 
 .guide-contents a:focus-visible,
-.guide-contents summary:focus-visible,
 .guide-next a:focus-visible {
   outline: 2px solid rgb(var(--v-theme-link));
   outline-offset: 4px;
@@ -589,6 +558,11 @@ useHead({
 .guide-next h2 {
   margin-top: 0;
   margin-bottom: 12px;
+}
+
+/* Right under the theme's own list: one rule between the two, not two. */
+.guide-most-read {
+  border-top: 0;
 }
 
 /* La versión de adentro del artículo: la misma lista, sin título de sección. */

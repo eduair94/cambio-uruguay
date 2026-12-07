@@ -4,8 +4,9 @@
     :faq="faq"
     :sources="sources"
     seo-title="Calculadora de impuestos sobre inversiones | Cambio Uruguay"
+    seo-description="Cuánto IRPF pagás por un plazo fijo, un dividendo, un alquiler, la venta de acciones o un bróker del exterior, y tu rendimiento neto de impuestos."
   >
-    <VCard class="pa-4 pa-sm-6">
+    <VCard variant="elevated" class="pa-4 pa-sm-6">
       <VTabs v-model="tab" class="mb-4" grow>
         <VTab value="instrumento" data-testid="tab-instrumento">
           <VIcon start size="small">mdi-finance</VIcon>
@@ -567,12 +568,10 @@
           >
             <div class="d-flex align-center justify-space-between mb-2">
               <span class="text-overline text-grey">Renta {{ i + 1 }}</span>
-              <VBtn
-                icon="mdi-close"
-                variant="text"
-                size="x-small"
+              <RemoveBtn
+                label="Quitar esta renta"
                 :disabled="rows.length === 1"
-                aria-label="Quitar esta renta"
+                class="mr-n2"
                 @click="removeRow(row.id)"
               />
             </div>
@@ -890,6 +889,14 @@
         son de <strong>Categoría II</strong> (rentas del trabajo). Esta es la
         <strong>Categoría I</strong>: son dos liquidaciones distintas.
       </VAlert>
+
+      <!-- En video: un creador uruguayo que contesta lo mismo (utils/creatorVideos.ts) -->
+      <CreatorVideos
+        page="/herramientas/calculadora-impuestos-inversiones"
+        title="El costo completo de invertir, en video"
+        intro="El impuesto es una parte: un creador uruguayo suma las comisiones, las transferencias y los gastos que también reducen lo que te queda. Si te sirve, suscribite a su canal."
+        class="mt-6"
+      />
     </template>
 
     <template #disclaimer>

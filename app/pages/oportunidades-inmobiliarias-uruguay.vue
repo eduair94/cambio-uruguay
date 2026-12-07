@@ -43,7 +43,7 @@ MOBILE: Persistent filter access, a side drawer, and comparables expanded inside
         />
       </div>
     </header>
-    <nav class="opportunities__modes" :aria-label="budgetCopy.modes">
+    <nav class="opportunities__modes cu-listing" :aria-label="budgetCopy.modes">
       <NuxtLink
         :to="modeLink('rent')"
         :aria-current="!budgetMode && query.operation === 'rent' ? 'page' : undefined"
@@ -58,8 +58,8 @@ MOBILE: Persistent filter access, a side drawer, and comparables expanded inside
         budgetCopy.modeBudget
       }}</NuxtLink>
     </nav>
-    <RentalsBudgetRentals v-if="budgetMode" />
-    <div v-else class="opportunities__workspace">
+    <RentalsBudgetRentals v-if="budgetMode" class="cu-listing" />
+    <div v-else class="opportunities__workspace cu-listing">
       <aside class="opportunities__sidebar" :aria-label="t('filters')">
         <OpportunityFilters
           v-model:open="filtersOpen"
@@ -341,6 +341,8 @@ const { t, locale } = useI18n({ useScope: 'local', messages: propertyOpportunity
 const availability = useRentalAvailability()
 const availabilityCopy = computed(() => rentalAvailabilityCopy(locale.value))
 const localePath = useLocalePath()
+// Directorio: filtros + grilla con el ancho del marco (layouts/default.vue, `.container_custom--wide`).
+definePageMeta({ wide: true })
 const route = useRoute()
 const router = useRouter()
 const { smAndDown } = useDisplay()
@@ -658,7 +660,7 @@ useHead(() => ({
 
 <style scoped>
 .opportunities {
-  max-width: 1280px;
+  /* Sin tope propio: el ancho lo decide el marco del layout (`wide`, layouts/default.vue). */
   padding-bottom: 56px;
 }
 .opportunities__header {
@@ -797,6 +799,10 @@ useHead(() => ({
 }
 .opportunities__list {
   display: grid;
+  /* Una columna en el ancho de siempre (~594) y dos, del mismo tamaño, cuando el marco ancho del
+     layout (`wide`) da lugar; `start` para que abrir los comparables de una no estire a su vecina. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
+  align-items: start;
   gap: 20px;
 }
 .opportunities__results,
@@ -1049,6 +1055,42 @@ useHead(() => ({
   }
   .opportunities__pagination :deep(.v-btn) {
     padding-inline: 10px;
+  }
+}
+/* A 320 px el encabezado se llevaba la primera pantalla: título en tres renglones, la tercera
+   pestaña partida en dos y el estado de resultados en tres, y la comparación de la primera
+   oportunidad quedaba entera debajo del borde (320×820). Medido sobre producción con el texto de
+   las pruebas: título en dos renglones, pestañas en una fila y estado en dos («Análisis
+   actualizado:» mide 112 px en una columna de 118); ninguna etiqueta del orden se corta a 140 px. */
+@media (max-width: 360px) {
+  .opportunities h1 {
+    font-size: 1.25rem;
+    margin-bottom: 6px;
+  }
+  .opportunities__header p,
+  .opportunities__intro-links {
+    font-size: 0.8rem;
+  }
+  .opportunities__modes {
+    flex-wrap: nowrap;
+  }
+  /* Cada pestaña ocupa su texto y se achica sin partir una palabra: la larga («Alquileres
+     económicos») baja a dos renglones por su espacio. Con `flex: 1 1 auto` la larga se quedaba
+     en un renglón y a 320 px apretaba a las otras dos hasta cortar «Alquile-r» y «Compr-a»
+     (medido en producción el 2/12/2026; a 340 px ya no pasaba). */
+  .opportunities__modes a {
+    flex: 0 1 auto;
+    padding-inline: 8px;
+    font-size: 0.8rem;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  .opportunities__toolbar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 140px);
+    gap: 6px;
+  }
+  .opportunities__toolbar p {
+    font-size: 0.75rem;
   }
 }
 </style>

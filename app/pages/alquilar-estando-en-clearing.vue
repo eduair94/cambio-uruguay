@@ -13,10 +13,10 @@
     </div>
 
     <!-- Hero -->
-    <VCard class="overflow-hidden mb-5" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
       <div class="hero pa-6 pa-md-8">
         <p class="hero-eyebrow">Vivienda · Clearing · Verificado en {{ reviewedMonthLabel }}</p>
-        <h1 class="hero-title">{{ t('clearing.title') }}</h1>
+        <h1 class="hero-title cu-page-title">{{ t('clearing.title') }}</h1>
         <p class="hero-lead">
           “Nunca alquilé y estoy en el clearing por una deuda con la telefónica.” Se puede: lo que
           cambia es <strong>por qué puerta entrás</strong>. El seguro de alquiler es donde llega el
@@ -73,6 +73,8 @@
         </NuxtLink>
       </p>
     </section>
+
+    <RelatedInline class="mb-8" />
 
     <!-- Where does the debt sit -->
     <h2 class="section-heading mb-1">Primero: ¿dónde figura tu deuda?</h2>
@@ -430,7 +432,7 @@
         Adelantarte y ser claro pesa más que esconder la situación (que igual van a ver si corren un
         informe). La idea: reconocer el clearing y llegar con una propuesta de respaldo.
       </p>
-      <ul class="script-list">
+      <ul class="script-list cu-list-reset">
         <li v-for="line in script" :key="line">
           <VIcon color="success" size="20">mdi-check-circle-outline</VIcon>
           <span>{{ line }}</span>
@@ -472,7 +474,7 @@
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes ({{ lastReviewedLabel }})
       </h2>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list-reset">
         <li v-for="s in sources" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
           <span>{{ s.detail }}</span>
@@ -844,12 +846,7 @@ useHead(() => ({
 }
 .hero-title {
   color: #fff;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
   margin-bottom: 0.75rem;
-  text-wrap: balance;
 }
 .hero-lead {
   color: rgba(255, 255, 255, 0.9);
@@ -861,8 +858,6 @@ useHead(() => ({
   font-size: 1.25rem;
   font-weight: 800;
   letter-spacing: -0.01em;
-  border-left: 3px solid rgb(var(--v-theme-primary));
-  padding-left: 10px;
 }
 .section-card,
 .reg-card,
@@ -911,7 +906,7 @@ useHead(() => ({
   font-weight: 800;
   font-size: 0.85rem;
   background: rgba(var(--v-theme-primary), 0.16);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .v-theme--light .route-rank {
   color: #0d47a1;
@@ -945,17 +940,9 @@ useHead(() => ({
 }
 .answer-group {
   border: 1px solid rgba(var(--v-border-color), 0.16);
-  border-left-width: 4px;
   border-radius: 12px;
   padding: 14px 16px;
   min-width: 0;
-}
-.answer-group--no-miran,
-.answer-group--aceptan {
-  border-left-color: rgb(var(--v-theme-success));
-}
-.answer-group--rechazan {
-  border-left-color: rgb(var(--v-theme-error));
 }
 .answer-title {
   font-size: 0.95rem;
@@ -976,7 +963,7 @@ useHead(() => ({
 .source-link,
 .route-detail-source a {
   font-weight: 700;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .v-theme--light .answer-link,
 .v-theme--light .source-link,
@@ -1023,8 +1010,12 @@ useHead(() => ({
 .table-scroll th {
   white-space: nowrap;
 }
-.evaluates-cell {
-  min-width: 260px;
+/* Sólo en la tabla: apilada en tarjetas (por debajo de 600 px) el ancho mínimo de 260 px más el
+   relleno de la tarjeta empujaba la celda 3 px fuera de su marco a 360 px. */
+@media (min-width: 600px) {
+  .evaluates-cell {
+    min-width: 260px;
+  }
 }
 
 .pattern-grid {
@@ -1056,9 +1047,6 @@ useHead(() => ({
 }
 
 .script-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
   gap: 10px;
 }
@@ -1084,9 +1072,6 @@ useHead(() => ({
   display: flex;
   flex-direction: column;
   gap: 10px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
 }
 .sources-list li {
   display: flex;
@@ -1096,7 +1081,7 @@ useHead(() => ({
 }
 .sources-list a {
   font-weight: 700;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .v-theme--light .sources-list a {
   color: #0d47a1;

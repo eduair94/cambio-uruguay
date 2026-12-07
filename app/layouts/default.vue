@@ -111,7 +111,7 @@
               <div v-for="(column, ci) in megaMenuColumns" :key="ci" class="mega-menu__col">
                 <div v-for="section in column" :key="section.id" class="mega-menu__section">
                   <p class="mega-menu__heading">{{ $t(section.titleKey) }}</p>
-                  <ul class="mega-menu__list">
+                  <ul class="cu-list-reset">
                     <li v-for="entry in section.entries" :key="entry.to ?? entry.href">
                       <NuxtLink
                         v-if="entry.to"
@@ -180,6 +180,9 @@
         <!-- Hidden on phones: the drawer header carries its own ThemeToggle, and
              the 48px it costs here is what pushed the language menu off-screen. -->
         <ThemeToggle class="d-none d-sm-flex" />
+        <!-- «Quitar anuncios» on every page with ads, phones included: most of what a phone shows
+             is Auto Ads, which nothing of ours can sit next to (components/AdFreeHeaderButton.vue). -->
+        <AdFreeHeaderButton />
         <AccountMenu />
         <LanguageMenu />
       </div>
@@ -197,7 +200,10 @@
       <!-- `--rail` sólo cuando el riel de escritorio va a renderizar: sin el id de la unidad la
            clase no se aplica y la grilla no existe (una grilla vacía robaría 300 px a toda página
            de densidad normal y dejaría de colapsar los márgenes entre hijos). -->
-      <div class="container_custom" :class="{ 'container_custom--rail': railOn }">
+      <div
+        class="container_custom"
+        :class="{ 'container_custom--rail': railOn, 'container_custom--wide': wideOn }"
+      >
         <!-- La familia de la página (directorio, sus páginas y sus análisis), ARRIBA: el bloque del
              pie no alcanzaba en páginas de 15.000 px. Sale de utils/directorios.ts. -->
         <FamiliaNav />
@@ -229,19 +235,26 @@
                the same attention budget; the newsletter card (`NewsletterCapture`, long reads only)
                now lives inside it. -->
           <ReaderFollowUp />
+          <!-- El anuncio de cierre y la oferta de leer sin anuncios van en la MISMA columna que
+               lo de arriba: afuera quedaban 16 px más anchos por lado que el pedido de compartir
+               y que la página (reportado el 1/12/2026, «width inconsistente»). -->
+          <!-- The one ad every allowed route carries: after the content, before
+               the footer, never in the middle of a tool. Routes opt out through
+               `utils/ads.ts` or `definePageMeta({ ads: false })`; long articles
+               may add a single <AdSlot placement="in-article" /> of their own. -->
+          <!-- Home spends its one-unit budget in the page itself (pages/index.vue, after the rate
+               lookup and the nearby-casa finder): nobody scrolls the home page to its footer. -->
+          <ClientOnly v-if="normalizeAdPath(route.path) !== '/'">
+            <!-- The layout survives navigation. A new page needs its own lazy slot,
+                 including after an ad-free page or an unfilled response. Query and
+                 hash changes keep this instance: filtering is not a new page. -->
+            <AdSlot :key="route.path" placement="content-end" />
+            <!-- The offer to browse without ads, right AFTER the ad it removes: appearing or being
+                 closed, it never moves the ad (a moved ad under the pointer invites accidental
+                 clicks). components/AdFreeNudge.vue decides whether this viewer and page get it. -->
+            <LazyAdFreeNudge :key="`ad-free-${route.path}`" />
+          </ClientOnly>
         </div>
-        <!-- The one ad every allowed route carries: after the content, before
-             the footer, never in the middle of a tool. Routes opt out through
-             `utils/ads.ts` or `definePageMeta({ ads: false })`; long articles
-             may add a single <AdSlot placement="in-article" /> of their own. -->
-        <!-- Home spends its one-unit budget in the page itself (pages/index.vue, after the rate
-             lookup and the nearby-casa finder): nobody scrolls the home page to its footer. -->
-        <ClientOnly v-if="normalizeAdPath(route.path) !== '/'">
-          <!-- The layout survives navigation. A new page needs its own lazy slot,
-               including after an ad-free page or an unfilled response. Query and
-               hash changes keep this instance: filtering is not a new page. -->
-          <AdSlot :key="route.path" placement="content-end" />
-        </ClientOnly>
         <!-- El riel de escritorio: 300x600 fijo a la DERECHA de la columna de lectura, nunca
              adentro (DESIGN.md → "The Rail Is Not The Column Rule"). ÚLTIMO hijo de
              `.container_custom` a propósito: la grilla de abajo lo manda a la columna 2 y todo lo
@@ -270,9 +283,10 @@
 import { useLocalePath } from '#imports'
 import { useLoadingStore } from '~/stores/loading'
 import { normalizeAdPath } from '~/utils/ads'
-import { LOCALE_PREFIX_RE } from '~/utils/locales'
+import { isNavPathActive } from '~/utils/navActive'
 import { authorReference } from '~/utils/authorEntity'
 import { NAV_SECTIONS, type NavEntry, type NavSection } from '~/utils/siteNav'
+import { feedDiscoveryLinks } from '~/utils/publicFeeds'
 
 const route = useRoute()
 const router = useRouter()
@@ -284,6 +298,9 @@ const loadingStore = useLoadingStore()
 // hidratación); el <ClientOnly> envuelve sólo la unidad, como en newsletter/[fecha].vue.
 const { canRender: canRenderAd } = useAds()
 const railOn = computed(() => canRenderAd('sidebar'))
+// Los directorios declaran `definePageMeta({ wide: true })` y usan un marco de 2200 en vez de la
+// columna de 1280 (ver `.container_custom--wide`). Es de la ruta, así que SSR y cliente coinciden.
+const wideOn = computed(() => route.meta.wide === true)
 
 const formatNameRoute = () => {
   // Format the route name to be used in class names
@@ -337,15 +354,7 @@ watch(
 )
 
 // Methods
-const isActiveRoute = (path: string) => {
-  if (path === '/') {
-    // The home in any locale: `/`, `/es`, `/en`, `/fr`…
-    return (
-      route.path === '/' || route.path === '/es' || route.path.replace(LOCALE_PREFIX_RE, '') === ''
-    )
-  }
-  return route.path.startsWith(path)
-}
+const isActiveRoute = (path: string) => isNavPathActive(route.path, path)
 
 // Every navigation surface below is a projection of NAV_SECTIONS (app/utils/siteNav.ts):
 // the inline bar, the grouped "Más" menu, the mobile drawer and the footer. Add a
@@ -485,6 +494,12 @@ useHead(() => {
   }
 })
 
+// RSS autodiscovery: a `<link rel="alternate" type="application/rss+xml">` per public feed
+// (utils/publicFeeds.ts), on every page. It is what lets a reader, a browser extension or an
+// automation tool find the feeds when someone pastes ANY page of the site instead of the feed URL.
+// Static and absolute, so the edge-cached HTML is the same for everyone. See docs/app/RSS_FEEDS.md.
+useHead({ link: feedDiscoveryLinks() })
+
 // Head configuration
 //
 // SIN `preconnect` acá. Los cuatro que había servían para poco o para nada, y estaban en todas las
@@ -529,7 +544,9 @@ useSchemaOrg([
     name: 'Cambio Uruguay',
     alternateName: 'Cambio Uruguay - Cotización del Dólar',
     url: 'https://cambio-uruguay.com',
-    foundingDate: '2023',
+    // Decía '2023', pero Internet Archive tiene la portada funcionando el 2022-12-27 (la primera
+    // captura, utils/archiveHistory.ts; tests/unit/archiveHistory.test.ts ata las dos fechas).
+    foundingDate: '2022-12',
     description:
       'Plataforma líder en Uruguay para comparar cotizaciones del dólar y divisas en más de 40 casas de cambio en tiempo real.',
     areaServed: {
@@ -630,11 +647,14 @@ useSchemaOrg([
   }
 }
 
-/* App bar: subtle bottom hairline + slight blur for a modern, layered feel */
-.app-bar {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+/* With «Quitar anuncios» in the bar (components/AdFreeHeaderButton.vue) the bar has no slack left
+   at 360px: flex squeezed the logo to 108px and it touched the button (measured 2026-11-28, logo
+   right edge = action cluster left edge = 212px). 27vw leaves ~10px. Where :has() is missing they
+   just touch; nothing overflows. */
+@media (max-width: 419.98px) {
+  .app-bar:has(.ad-free-header-btn) .logo_image {
+    max-width: 27vw;
+  }
 }
 
 /* Navigation Button Styles — compact so the full bar fits from the lg
@@ -658,7 +678,7 @@ useSchemaOrg([
 }
 
 .nav-btn:hover {
-  background-color: rgba(255, 255, 255, 0.08) !important;
+  background-color: rgba(var(--v-theme-on-surface), 0.08) !important;
   transform: translateY(-1px);
 }
 
@@ -712,12 +732,6 @@ useSchemaOrg([
   letter-spacing: 0.07em;
   text-transform: uppercase;
   opacity: 0.55;
-}
-
-.mega-menu__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .mega-menu__link {
@@ -812,7 +826,7 @@ useSchemaOrg([
 
 .mega-menu__all:hover,
 .mega-menu__all:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .v-theme--light .mega-menu {
@@ -967,10 +981,25 @@ useSchemaOrg([
 .avanzado_main .container_custom {
   max-width: none;
 }
-/* Directorios con sidebar + grilla de tarjetas: el cap de 1280 deja media
-   pantalla vacía en monitores anchos. La página pone su propio tope. */
-.alquileres-uruguay_main .container_custom {
-  max-width: none;
+/* Directorios (`definePageMeta({ wide: true })`): filtros + grilla de resultados. Con el tope de
+   1280 un monitor de 2048 mostraba dos tarjetas por fila con 376 px vacíos de cada lado. El marco
+   sigue centrado y con tope, pero de 2200, y ADENTRO van la página y el riel juntos: pasado ese
+   ancho el aire queda igual a los dos lados, nunca la página a un lado y el anuncio contra el borde.
+   Lo que pasa adentro del marco (qué bloque usa el ancho y cuál es lectura) está en el bloque sin
+   scope de abajo, junto al riel.
+   El margen crece con la pantalla, como en cualquier listado a todo el ancho (Airbnb: 24, 40, 80):
+   del borde al contenido hay clamp(28px, 5vw, 80px) — 28 en el teléfono (el de todo el sitio), 55 a
+   1100, 72 a 1440 y 80 desde 1600. Con 28 fijos, a 2048 px la grilla quedaba pegada a los bordes.
+   `--frame-gutter` es la parte del marco; los otros 16 son del <VContainer> de la página. */
+.container_custom--wide {
+  --frame-gutter: clamp(12px, 5vw - 16px, 64px);
+  max-width: 2200px;
+  padding-inline: var(--frame-gutter);
+}
+/* Los bloques del final arrancan en el mismo borde que la página (el margen del marco + 16), no
+   centrados en una columna ancha: un solo borde izquierdo para todo. */
+.container_custom--wide .layout-tail {
+  margin-inline: 0;
 }
 /* Ampliaciones, "Seguí leyendo" y newsletter son lectura: conservan el ancho que tienen en
    cualquier ruta con tope (1280 menos el padding de 12 + 12) aunque la ruta lo haya liberado, y
@@ -1056,6 +1085,72 @@ useSchemaOrg([
        una fila y el sticky sólo viajaría la altura de esa fila. */
     grid-row: 1 / span 99;
     align-self: start;
+  }
+  /* En el marco de un directorio (`--wide`) el riel queda del borde derecho a la misma distancia
+     que el contenido del izquierdo (el margen del marco + los 16 del <VContainer> de la página):
+     con el margen del marco solo quedaba 16 px más cerca del borde. `.container_custom` repetido
+     para ganarle al padding con scope del layout sin depender del orden. */
+  .container_custom.container_custom--wide.container_custom--rail {
+    padding-inline-end: calc(var(--frame-gutter) + 16px);
+  }
+}
+
+/* Adentro del marco de un directorio (`--wide`, ver arriba). El <VContainer> de la página llena su
+   columna: Vuetify lo topa en 1000/1400 y varias páginas le ponían 1120 o 1280 propios, así que la
+   regla lleva `.container_custom` dos veces de especificidad para ganarles sin depender del orden.
+   Lo que usa el ancho es lo que la página marca `cu-listing` (filtros, grilla, barra de la lista);
+   todo lo demás es lectura y se queda en 1224, el ancho interior del pie del layout, alineado a la
+   izquierda con todo lo demás. Un párrafo suelto en esos bloques (la bajada del título, la entrada
+   de una sección) conserva los 56rem que tenía en la columna de 900. SIN scope por lo mismo que el
+   riel: el contenedor y sus hijos son de la página. */
+.container_custom.container_custom--wide > .v-container {
+  max-width: none;
+}
+.container_custom.container_custom--wide > .v-container > :not(.cu-listing) {
+  max-width: 1224px;
+}
+.container_custom.container_custom--wide > .v-container > :not(.cu-listing) > p {
+  max-width: 56rem;
+}
+/* A block the page marks `cu-prose` (critical.css) reads at the site's measure, 72ch, not at
+   those 56rem (~100 characters): the rule above out-specifies the utility. */
+.container_custom.container_custom--wide > .v-container > .cu-prose:not(.cu-listing) > p,
+.container_custom.container_custom--wide > .v-container.cu-prose > :not(.cu-listing) > p {
+  max-width: 72ch;
+}
+
+/* Reading column: the page uses the column the layout gives it (reported 2026-12-01 on
+   /tarjetas-de-debito-uruguay/oca-blue, «quedó súper chico»).
+   1. Vuetify caps `.v-container` by VIEWPORT (700/1000/1400/2000 px), not by the column it sits
+      in: between 1145 and 1544 px a page was 1000 px inside the 1256 px frame, its edges off from
+      the blocks the layout appends after it. The frame (`.container_custom`, 1280) already caps
+      the page, so the page container fills it.
+   2. ~50 pages wrap their content in ONE centred column sized for that full-width container
+      (`<VRow justify="center"><VCol md="10" lg="8|9">`). Next to the desktop rail the reading
+      column is ~900 px and those spans left 621–700 px with a strip of nothing beside the ad.
+      There a lone centred column takes the whole reading column, which is already a reading
+      width. Without the rail (1256 px) the same spans keep their 837–942 px.
+   In `vuetify-overrides` (after Vuetify's components, before its utilities): a page that sets its
+   own width on purpose still wins. SIN scope: the containers and columns are the page's.
+   `npm run audit:column` measures every template; tests/unit/readingColumn.test.ts keeps this. */
+@layer vuetify-overrides.cu-frame {
+  .container_custom > .v-container,
+  .container_custom > :not(.v-container) > .v-container {
+    max-width: none;
+  }
+  @media (min-width: 1280px) {
+    .container_custom--rail
+      > .v-container
+      > .v-row:is(.justify--center, .justify-center)
+      > .v-col:only-child,
+    .container_custom--rail
+      > :not(.v-container)
+      > .v-container
+      > .v-row:is(.justify--center, .justify-center)
+      > .v-col:only-child {
+      flex: 0 0 100%;
+      max-width: 100%;
+    }
   }
 }
 </style>

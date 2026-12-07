@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Facturar en Monotributo: talonario o factura electrónica
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         La duda llega siempre con la premisa dada vuelta: se supone que el papel es la obligación y
         que lo electrónico sería la salida barata. Es al revés. Si estás en
         <strong>Monotributo</strong> o en <strong>Monotributo Social MIDES</strong>, DGI te exceptúa
@@ -21,7 +21,7 @@
 
     <!-- Los dos caminos -->
     <section id="caminos" class="mb-12">
-      <h2 class="section-title">Los dos caminos, con sus costos reales</h2>
+      <h2 class="cu-section-title section-title">Los dos caminos, con sus costos reales</h2>
       <p class="section-intro">
         No compiten en igualdad de condiciones: uno es un gasto de imprenta que se repite cuando se
         te acaba el talonario, y el otro son dos gastos que no paran mientras seas emisor.
@@ -41,7 +41,7 @@
               </ul>
             </div>
 
-            <VRow class="block" dense>
+            <VRow class="block" density="compact">
               <VCol cols="12" sm="6">
                 <div class="block-label">A favor</div>
                 <ul class="tight-list">
@@ -66,7 +66,7 @@
 
     <!-- Calculadora -->
     <section id="calculadora" class="mb-12">
-      <h2 class="section-title">Cuánto te sale cada uno, con tus números</h2>
+      <h2 class="cu-section-title section-title">Cuánto te sale cada uno, con tus números</h2>
       <p class="section-intro">
         Ni las imprentas ni los facturadores publican tarifas: se cotiza caso por caso. Por eso acá
         no hay precios inventados de fondo — poné lo que te coticen a vos y la cuenta se hace sola.
@@ -245,7 +245,7 @@
 
     <!-- Montos 2026 -->
     <section id="montos-2026" class="mb-12">
-      <h2 class="section-title">Cuánto se paga por mes en 2026</h2>
+      <h2 class="cu-section-title section-title">Cuánto se paga por mes en 2026</h2>
       <p class="section-intro">
         La cuota no depende de cuánto facturás: depende de si sumás FONASA, si tenés cónyuge o
         concubino a cargo (sin FONASA propio), si hay hijos a cargo y —en la ley 19.942 y en el
@@ -254,8 +254,8 @@
       </p>
 
       <h3 class="card-title card-title--sm">Monotributo ley 19.942 (altas desde el 1/1/2021)</h3>
-      <div class="table-scroll mb-3">
-        <table class="rate-table cu-mobile-cards">
+      <div class="mb-3">
+        <VTable class="rate-table cu-mobile-cards">
           <thead>
             <tr>
               <th scope="col">Antigüedad de la empresa</th>
@@ -268,23 +268,23 @@
           </thead>
           <tbody>
             <tr v-for="t in LEY_19942_ROWS" :key="t.label">
-              <th scope="row">{{ t.label }}</th>
+              <td data-label="" class="rate-table__label">{{ t.label }}</td>
               <td data-label="Sin FONASA">{{ formatUYU(t.sinFonasa, 0) }}</td>
-              <td data-label="Con FONASA, sin cónyuge a cargo, sin hijos">
+              <td data-label="FONASA, sin cónyuge, sin hijos">
                 {{ formatUYU(t.conFonasaSinConyugeSinHijos, 0) }}
               </td>
-              <td data-label="Con FONASA, sin cónyuge a cargo, con hijos">
+              <td data-label="FONASA, sin cónyuge, con hijos">
                 {{ formatUYU(t.conFonasaSinConyuge, 0) }}
               </td>
-              <td data-label="Con FONASA, con cónyuge a cargo, sin hijos">
+              <td data-label="FONASA, con cónyuge, sin hijos">
                 {{ formatUYU(t.conFonasaConConyugeSinHijos, 0) }}
               </td>
-              <td data-label="Con FONASA, con cónyuge a cargo, con hijos">
+              <td data-label="FONASA, con cónyuge, con hijos">
                 {{ formatUYU(t.conFonasaConConyuge, 0) }}
               </td>
             </tr>
           </tbody>
-        </table>
+        </VTable>
       </div>
       <p class="table-note">
         «Sin FONASA» incluye
@@ -302,8 +302,8 @@
       </p>
 
       <h3 class="card-title card-title--sm mt-8">Sociedad de hecho, ley 19.942</h3>
-      <div class="table-scroll mb-3">
-        <table class="rate-table cu-mobile-cards">
+      <div class="mb-3">
+        <VTable class="rate-table cu-mobile-cards">
           <thead>
             <tr>
               <th scope="col">Socios</th>
@@ -314,13 +314,13 @@
           </thead>
           <tbody>
             <tr v-for="t in SOCIEDAD_ROWS" :key="t.label">
-              <th scope="row">{{ t.label }}</th>
+              <td data-label="" class="rate-table__label">{{ t.label }}</td>
               <td data-label="Meses 1 a 12 (25%)">{{ formatUYU(t.tramos[0], 0) }}</td>
               <td data-label="Meses 13 a 24 (50%)">{{ formatUYU(t.tramos[1], 0) }}</td>
               <td data-label="Desde el mes 25 (100%)">{{ formatUYU(t.tramos[2], 0) }}</td>
             </tr>
           </tbody>
-        </table>
+        </VTable>
       </div>
       <p class="table-note">
         Sólo aporte jubilatorio y FRL: los socios de una sociedad de hecho del monotributo común no
@@ -329,8 +329,8 @@
       </p>
 
       <h3 class="card-title card-title--sm mt-8">Monotributo Social MIDES (ley 18.874)</h3>
-      <div class="table-scroll mb-3">
-        <table class="rate-table cu-mobile-cards">
+      <div class="mb-3">
+        <VTable class="rate-table cu-mobile-cards">
           <thead>
             <tr>
               <th scope="col">Antigüedad de la empresa</th>
@@ -343,23 +343,23 @@
           </thead>
           <tbody>
             <tr v-for="t in MIDES_ROWS" :key="t.label">
-              <th scope="row">{{ t.label }}</th>
+              <td data-label="" class="rate-table__label">{{ t.label }}</td>
               <td data-label="Sin FONASA">{{ formatUYU(t.sinFonasa, 0) }}</td>
-              <td data-label="Con FONASA, sin cónyuge a cargo, sin hijos">
+              <td data-label="FONASA, sin cónyuge, sin hijos">
                 {{ formatUYU(t.sinConyugeSinHijos, 0) }}
               </td>
-              <td data-label="Con FONASA, sin cónyuge a cargo, con hijos">
+              <td data-label="FONASA, sin cónyuge, con hijos">
                 {{ formatUYU(t.sinConyugeConHijos, 0) }}
               </td>
-              <td data-label="Con FONASA, con cónyuge a cargo, sin hijos">
+              <td data-label="FONASA, con cónyuge, sin hijos">
                 {{ formatUYU(t.conConyugeSinHijos, 0) }}
               </td>
-              <td data-label="Con FONASA, con cónyuge a cargo, con hijos">
+              <td data-label="FONASA, con cónyuge, con hijos">
                 {{ formatUYU(t.conConyugeConHijos, 0) }}
               </td>
             </tr>
           </tbody>
-        </table>
+        </VTable>
       </div>
       <p class="table-note">
         El Mides tiene cuatro tramos, no tres: 25/50/75/100% del aporte, cada uno de 12 meses. La
@@ -385,7 +385,7 @@
 
     <!-- Qué pasa si… -->
     <section id="que-pasa-si" class="mb-12">
-      <h2 class="section-title">Qué pasa si…</h2>
+      <h2 class="cu-section-title section-title">Qué pasa si…</h2>
       <p class="section-intro">
         Lo que se pregunta cuando el monotributo ya está abierto: no facturé, me excedí en la
         facturación, debo cuotas (también las viejas), quiero sacar el FONASA o cambiar de
@@ -402,8 +402,8 @@
             <p class="caso-short">{{ c.short }}</p>
             <p v-for="(d, i) in c.detail" :key="i" class="caso-detail">{{ d }}</p>
 
-            <div v-if="c.table" class="table-scroll mt-4 mb-2">
-              <table class="rate-table cu-mobile-cards">
+            <div v-if="c.table" class="mt-4 mb-2">
+              <VTable class="rate-table cu-mobile-cards">
                 <thead>
                   <tr>
                     <th v-for="h in c.table.headers" :key="h" scope="col">{{ h }}</th>
@@ -411,17 +411,18 @@
                 </thead>
                 <tbody>
                   <tr v-for="(row, ri) in c.table.rows" :key="ri">
-                    <th scope="row">{{ row[0] }}</th>
+                    <td data-label="" class="rate-table__label">{{ row[0] }}</td>
                     <td
                       v-for="(cell, ci) in row.slice(1)"
                       :key="ci"
                       :data-label="c.table.headers[ci + 1]"
+                      :class="{ 'cu-cell-prose': cell.length > 40 }"
                     >
                       {{ cell }}
                     </td>
                   </tr>
                 </tbody>
-              </table>
+              </VTable>
             </div>
             <p v-if="c.table?.note" class="table-note">{{ c.table.note }}</p>
 
@@ -444,7 +445,7 @@
 
     <!-- Mitos -->
     <section class="mb-12">
-      <h2 class="section-title">Lo que se dice y lo que dice DGI</h2>
+      <h2 class="cu-section-title section-title">Lo que se dice y lo que dice DGI</h2>
       <p class="section-intro">
         Media internet uruguaya afirma que desde 2025 el talonario murió para todos. Esa frase, para
         un monotributista, es falsa — y es la que hace gastar de más.
@@ -464,25 +465,17 @@
 
     <!-- Paso a paso -->
     <section class="mb-12">
-      <h2 class="section-title">El trámite del talonario, en orden</h2>
+      <h2 class="cu-section-title section-title">El trámite del talonario, en orden</h2>
       <p class="section-intro">
         El orden importa por un detalle chico: la constancia que DGI emite para imprimir vale
         {{ FIGURES.constanciaVigenciaDias.value }} días. Comparar precios después de pedirla es la
         forma más común de tener que pedirla dos veces.
       </p>
-      <VRow>
-        <VCol v-for="s in TALONARIO_STEPS" :key="s.n" cols="12" md="6">
-          <SurfaceCard stretch>
-            <div class="d-flex align-start ga-4">
-              <div class="step-n">{{ s.n }}</div>
-              <div class="flex-grow-1" style="min-width: 0">
-                <h3 class="card-title card-title--sm">{{ s.title }}</h3>
-                <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
-              </div>
-            </div>
-          </SurfaceCard>
-        </VCol>
-      </VRow>
+      <StepList>
+        <StepListItem v-for="s in TALONARIO_STEPS" :key="s.n" :n="s.n" :title="s.title">
+          <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
+        </StepListItem>
+      </StepList>
 
       <SurfaceCard class="mt-6">
         <div class="block-label block-label--lg">El recuadro que no puede faltar</div>
@@ -504,7 +497,7 @@
 
     <!-- Palancas de costo -->
     <section class="mb-12">
-      <h2 class="section-title">Cómo bajar el precio de verdad</h2>
+      <h2 class="cu-section-title section-title">Cómo bajar el precio de verdad</h2>
       <p class="section-intro">
         Como el trámite ante DGI no cuesta nada, todo lo que pagás es precio de imprenta. Eso es una
         buena noticia: un precio se negocia, una tasa no.
@@ -574,7 +567,7 @@
 
     <!-- Contexto del régimen -->
     <section class="mb-12">
-      <h2 class="section-title">Para dimensionar el gasto</h2>
+      <h2 class="cu-section-title section-title">Para dimensionar el gasto</h2>
       <p class="section-intro">
         El talonario es un gasto de una vez; el aporte es todos los meses. En el Monotributo Social
         MIDES el aporte arranca al 25% y sube por tramos hasta el 100% recién a los
@@ -594,7 +587,7 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="mb-12">
-      <h2 class="section-title section-title--tight">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title section-title section-title--tight">Preguntas frecuentes</h2>
       <VExpansionPanels variant="accordion">
         <VExpansionPanel v-for="f in FAQ" :key="f.question">
           <VExpansionPanelTitle>
@@ -611,31 +604,20 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/que-empresa-abrir-uruguay')" variant="tonal" size="small">
-          Qué empresa abrir
-        </VBtn>
-        <VBtn :to="localePath('/contractor-en-uruguay')" variant="tonal" size="small">
-          Facturar al exterior
-        </VBtn>
-        <VBtn :to="localePath('/declaracion-de-irpf-uruguay')" variant="tonal" size="small">
-          Declaración de IRPF
-        </VBtn>
-        <VBtn
-          :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+      <RowList>
+        <RowItem :to="localePath('/que-empresa-abrir-uruguay')"> Qué empresa abrir </RowItem>
+        <RowItem :to="localePath('/contractor-en-uruguay')"> Facturar al exterior </RowItem>
+        <RowItem :to="localePath('/declaracion-de-irpf-uruguay')"> Declaración de IRPF </RowItem>
+        <RowItem :to="localePath('/tarjetas-sin-recibo-de-sueldo-uruguay')">
+          Tarjeta sin recibo de sueldo
+        </RowItem>
+        <RowItem :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')">
           ¿Prescriben las deudas con el Estado?
-        </VBtn>
-        <VBtn
-          :to="localePath('/temas/sueldo-trabajo-e-impuestos-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/temas/sueldo-trabajo-e-impuestos-uruguay')">
           Sueldo, trabajo e impuestos
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->
@@ -647,7 +629,7 @@
         respuestas de «Qué pasa si…» se verificaron aparte el {{ casosVerifiedAt }} contra BPS, DGI,
         MIDES e IMPO.
       </p>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list cu-sources">
         <li v-for="s in SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -869,29 +851,18 @@ useHead(() => ({
 /* El ritmo vertical lo declara la página, no la hoja del navegador: Vuetify 4 no resetea los
    bloques de texto y su `margin-block: 1em` gana por colapso a cualquier gap más chico.
    Ver DESIGN.md, "The Text Block Owns Its Top Margin Rule". */
-:where(.mono-invoicing-page) :where(p, h1, h2, h3, h4, ul, ol) {
-  margin-top: 0;
+@layer vuetify-overrides.cu-reset {
+  :where(.mono-invoicing-page) :where(p, h1, h2, h3, h4, ul, ol) {
+    margin-top: 0;
+  }
 }
 
 .mono-invoicing-page {
   max-width: 1180px;
 }
 
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
-
 /* Dos intervalos y nada más: 8px adentro de un grupo, 24px entre grupos. */
 .section-title {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
   letter-spacing: -0.01em;
   margin-bottom: 8px;
 }
@@ -955,29 +926,11 @@ useHead(() => ({
   margin-bottom: 12px;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-.rate-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
-.rate-table th,
-.rate-table td {
-  text-align: left;
-  vertical-align: top;
-  padding: 0.6rem 0.7rem;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.16);
-  line-height: 1.5;
-}
-.rate-table thead th {
+/* Las tablas de montos son VTable: el relleno, el borde y la tipografía son los de Vuetify. En el
+   teléfono se apilan en tarjetas (cu-mobile-cards); la celda de la fila (tramo o socios) encabeza
+   la tarjeta. */
+.rate-table__label {
   font-weight: 700;
-  white-space: nowrap;
-}
-.rate-table tbody th {
-  font-weight: 700;
-  white-space: nowrap;
 }
 .table-note {
   font-size: 0.85rem;
@@ -996,14 +949,6 @@ useHead(() => ({
 }
 .tight-list li + li {
   margin-top: 8px;
-}
-
-.step-n {
-  font-size: 1.35rem;
-  font-weight: 700;
-  line-height: 1.3;
-  color: rgb(var(--v-theme-primary));
-  font-variant-numeric: tabular-nums;
 }
 
 .myth-claim {
@@ -1091,12 +1036,6 @@ useHead(() => ({
 
 .source-link {
   font-size: 0.8rem;
-  text-decoration: underline;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
+  text-decoration: var(--cu-link-line);
 }
 </style>

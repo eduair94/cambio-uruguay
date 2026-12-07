@@ -89,7 +89,7 @@
         </thead>
         <tbody>
           <tr v-for="row in worst" :key="row.id">
-            <td data-label="Barrio o localidad">{{ row.name }}</td>
+            <td data-label="">{{ row.name }}</td>
             <td data-label="Departamento">{{ row.department }}</td>
             <td data-label="Sin luz al mes" class="text-right">
               {{ formatOutageMinutes(row.minutes) }}
@@ -111,7 +111,7 @@
         </thead>
         <tbody>
           <tr v-for="row in best" :key="row.id">
-            <td data-label="Barrio o localidad">{{ row.name }}</td>
+            <td data-label="">{{ row.name }}</td>
             <td data-label="Departamento">{{ row.department }}</td>
             <td data-label="Sin luz al mes" class="text-right">
               {{ formatOutageMinutes(row.minutes) }}
@@ -169,13 +169,11 @@
         caso por caso: se descuentan de la factura cuando el agrupamiento incumple. Eso está
         explicado en la página de la factura.
       </p>
-      <div class="d-flex flex-wrap ga-3">
-        <VBtn to="/factura-de-ute-uruguay" color="primary" variant="flat">
-          Cómo se arma la factura de UTE
-        </VBtn>
-        <VBtn to="/a-quien-le-reclamo-uruguay" variant="outlined">A quién le reclamo</VBtn>
-        <VBtn to="/barrios-alquileres-uruguay" variant="text">Comparar barrios para alquilar</VBtn>
-      </div>
+      <RowList>
+        <RowItem to="/factura-de-ute-uruguay"> Cómo se arma la factura de UTE </RowItem>
+        <RowItem to="/a-quien-le-reclamo-uruguay">A quién le reclamo</RowItem>
+        <RowItem to="/barrios-alquileres-uruguay">Comparar barrios para alquilar</RowItem>
+      </RowList>
     </section>
 
     <section id="fuentes">
@@ -323,7 +321,7 @@ useHead(() => ({
 }
 .method-card {
   border: 1px solid rgba(var(--v-border-color), 0.16);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 .method-list {
   padding-left: 1.1rem;
@@ -341,13 +339,5 @@ useHead(() => ({
 }
 .sources li {
   margin-top: 4px;
-}
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.cu-link:hover {
-  text-decoration: underline;
 }
 </style>

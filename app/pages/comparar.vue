@@ -3,7 +3,7 @@
     <!-- Header -->
     <v-row>
       <v-col cols="12">
-        <v-card class="overflow-hidden" elevation="8">
+        <v-card variant="elevated" class="overflow-hidden" elevation="8">
           <div class="bg-gradient-compare pa-4 on-dark">
             <div class="d-flex align-center ga-3 flex-wrap">
               <v-avatar size="56" class="d-none d-md-flex bg-white">
@@ -80,12 +80,12 @@
     </v-row>
 
     <!-- Loading -->
-    <v-row v-if="loading">
-      <v-col cols="12" class="text-center py-10">
-        <v-progress-circular indeterminate color="primary" size="64" />
-        <p class="mt-4 text-h6">{{ $t('compare.loading') }}</p>
-      </v-col>
-    </v-row>
+    <LoadingState
+      v-if="loading"
+      variant="block"
+      min-height="240px"
+      :label="$t('compare.loading')"
+    />
 
     <!-- Empty selection -->
     <v-row v-else-if="selectedOrigins.length === 0">
@@ -125,7 +125,7 @@
       <!-- Chart -->
       <v-row v-if="evolutions.series.length" class="mt-2">
         <v-col cols="12">
-          <v-card>
+          <v-card variant="elevated">
             <v-card-title class="d-flex align-center flex-wrap ga-2 py-3">
               <v-icon start>mdi-chart-line</v-icon>
               {{ $t('compare.chartTitle', { currency: selectedCurrency }) }}
@@ -186,23 +186,21 @@
       <!-- Summary table -->
       <v-row v-if="evolutions.series.length" class="mt-2">
         <v-col cols="12">
-          <v-card>
+          <v-card variant="elevated">
             <v-card-title class="py-3">
               <v-icon start>mdi-table</v-icon>
               {{ $t('compare.summary') }}
             </v-card-title>
-            <!-- Keep the tabular layout on every breakpoint and let it scroll
-                 horizontally on mobile — far more legible than stacked cards
-                 when comparing several houses column-by-column. -->
-            <div class="table-scroll">
-              <VDataTable
+            <!-- En el teléfono cada casa es una tarjeta con sus cuatro cifras rotuladas (el modo
+                 de teléfono que VDataTable trae por defecto en el sitio): la tabla no se desliza
+                 de costado. -->
+            <div>
+              <DataTableTools
+                :tools="false"
                 :headers="headers"
                 :items="summaryRows"
-                :mobile="false"
-                hide-default-footer
-                :items-per-page="-1"
                 density="compact"
-                class="elevation-1 summary-table"
+                class="summary-table"
                 data-testid="compare-summary"
               >
                 <template #item.house="{ item }">
@@ -229,7 +227,7 @@
                 <template #item.avg="{ item }">
                   {{ formatCurrency(item.avg) }}
                 </template>
-              </VDataTable>
+              </DataTableTools>
             </div>
           </v-card>
         </v-col>
@@ -249,7 +247,7 @@
 </template>
 
 <script setup lang="ts">
-import { VAutocomplete, VDataTable } from 'vuetify/components'
+import { VAutocomplete } from 'vuetify/components'
 import { useSeoMeta } from '#imports'
 import { format, parseISO } from 'date-fns'
 import { computed, ref, watch } from 'vue'
@@ -647,17 +645,6 @@ useHead(() => ({
 
 .range-group :deep(.v-slide-group__content) {
   padding-block: 4px;
-}
-
-/* Force the summary table to keep its columns and scroll sideways on mobile. */
-.table-scroll {
-  width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.summary-table {
-  min-width: 520px;
 }
 
 @media (max-width: 600px) {

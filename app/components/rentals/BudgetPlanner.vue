@@ -6,7 +6,10 @@ import type { RentalOffer } from '~/utils/rentals'
 
 const props = defineProps<{ offer: RentalOffer; usdUyu: number }>()
 const { t, locale } = useI18n({ useScope: 'local', messages: rentalPageMessages })
-const open = ref(false)
+// Un solo panel; `open` sólo alimenta el `data-cta` del encabezado.
+const PANEL = 'rental-budget'
+const panel = ref<string | null>(null)
+const open = computed(() => panel.value === PANEL)
 const values = ref<Record<'expenses' | 'services' | 'entry' | 'budget', string | number>>({
   expenses: '',
   services: '',
@@ -22,6 +25,17 @@ const rateMissing = computed(
   () =>
     !(props.usdUyu > 0) &&
     (props.offer.currency === 'USD' || props.offer.commonExpensesCurrency === 'USD')
+)
+// The planner's fields in their order; the common-expenses estimate only when the listing lacks it.
+const fields = computed(() =>
+  (
+    [
+      { key: 'expenses', label: 'estimatedExpenses' },
+      { key: 'services', label: 'services' },
+      { key: 'entry', label: 'entry' },
+      { key: 'budget', label: 'ownBudget' },
+    ] as const
+  ).filter(field => field.key !== 'expenses' || needsExpenses.value)
 )
 const amount = (value: string | number) => (String(value).trim() === '' ? null : Number(value))
 const invalid = (value: string | number) =>
@@ -50,112 +64,64 @@ watch(
 </script>
 
 <template>
-  <details
-    class="rental-budget"
-    data-testid="rental-budget"
-    @toggle="open = ($event.target as HTMLDetailsElement).open"
-  >
-    <!-- Mide quién lo abre, no quién lo cierra: el clic se lee antes de que el panel cambie. -->
-    <summary :data-cta="open ? undefined : 'rental-budget-open'">{{ t('planner') }}</summary>
-    <p>{{ t('plannerHint') }}</p>
-    <div class="rental-budget__inputs">
-      <label v-if="needsExpenses"
-        >{{ t('estimatedExpenses') }}
-        <input
-          v-model="values.expenses"
-          type="number"
-          inputmode="decimal"
-          min="0"
-          max="10000000"
-          step="any"
-          :aria-invalid="invalid(values.expenses)"
-          :aria-label="t('estimatedExpenses')"
-        />
-      </label>
-      <label
-        >{{ t('services') }}
-        <input
-          v-model="values.services"
-          type="number"
-          inputmode="decimal"
-          min="0"
-          max="10000000"
-          step="any"
-          :aria-invalid="invalid(values.services)"
-          :aria-label="t('services')"
-        />
-      </label>
-      <label
-        >{{ t('entry') }}
-        <input
-          v-model="values.entry"
-          type="number"
-          inputmode="decimal"
-          min="0"
-          max="10000000"
-          step="any"
-          :aria-invalid="invalid(values.entry)"
-          :aria-label="t('entry')"
-        />
-      </label>
-      <label
-        >{{ t('ownBudget') }}
-        <input
-          v-model="values.budget"
-          type="number"
-          inputmode="decimal"
-          min="0"
-          max="10000000"
-          step="any"
-          :aria-invalid="invalid(values.budget)"
-          :aria-label="t('ownBudget')"
-        />
-      </label>
-    </div>
-    <div class="rental-budget__result" aria-live="polite" aria-atomic="true">
-      <p v-if="hasInvalid" role="alert">{{ t('invalidAmount') }}</p>
-      <template v-else>
-        <dl>
-          <dt>{{ t('calculatedMonthly') }}</dt>
-          <dd>{{ result.monthly === null ? t('notPublished') : money(result.monthly) }}</dd>
-        </dl>
-        <p v-if="result.monthly === null">
-          {{ t(rateMissing ? 'rateUnavailable' : 'costUnknown') }}
-        </p>
-        <dl v-if="result.firstMonth !== null">
-          <dt>{{ t('calculatedEntry') }}</dt>
-          <dd>{{ money(result.firstMonth) }}</dd>
-        </dl>
-        <p v-if="result.remaining !== null" class="rental-budget__balance">
-          {{
-            t(result.remaining < 0 ? 'overBudget' : 'remaining', {
-              price: money(Math.abs(result.remaining)),
-            })
-          }}
-        </p>
-        <p v-if="result.estimatedExpenses">{{ t('estimatedHint') }}</p>
-      </template>
-    </div>
-  </details>
+  <!-- VExpansionPanels directo y no CollapsibleSection: el `data-cta` tiene que ir en el
+       encabezado (en la raíz contaría también los clics en los campos). -->
+  <VExpansionPanels v-model="panel" class="rental-budget" data-testid="rental-budget">
+    <VExpansionPanel :value="PANEL" eager>
+      <!-- Mide quién lo abre, no quién lo cierra: el plugin escucha en captura, así que el clic
+           se lee antes de que el panel cambie. -->
+      <VExpansionPanelTitle :data-cta="open ? undefined : 'rental-budget-open'">{{
+        t('planner')
+      }}</VExpansionPanelTitle>
+      <VExpansionPanelText>
+        <p>{{ t('plannerHint') }}</p>
+        <div class="rental-budget__inputs">
+          <VTextField
+            v-for="field in fields"
+            :key="field.key"
+            v-model.number="values[field.key]"
+            :label="t(field.label)"
+            persistent-placeholder
+            type="number"
+            inputmode="decimal"
+            min="0"
+            max="10000000"
+            step="any"
+            :error="invalid(values[field.key])"
+            :aria-invalid="invalid(values[field.key])"
+            hide-details
+          />
+        </div>
+        <div class="rental-budget__result" aria-live="polite" aria-atomic="true">
+          <p v-if="hasInvalid" role="alert">{{ t('invalidAmount') }}</p>
+          <template v-else>
+            <dl>
+              <dt>{{ t('calculatedMonthly') }}</dt>
+              <dd>{{ result.monthly === null ? t('notPublished') : money(result.monthly) }}</dd>
+            </dl>
+            <p v-if="result.monthly === null">
+              {{ t(rateMissing ? 'rateUnavailable' : 'costUnknown') }}
+            </p>
+            <dl v-if="result.firstMonth !== null">
+              <dt>{{ t('calculatedEntry') }}</dt>
+              <dd>{{ money(result.firstMonth) }}</dd>
+            </dl>
+            <p v-if="result.remaining !== null" class="rental-budget__balance">
+              {{
+                t(result.remaining < 0 ? 'overBudget' : 'remaining', {
+                  price: money(Math.abs(result.remaining)),
+                })
+              }}
+            </p>
+            <p v-if="result.estimatedExpenses">{{ t('estimatedHint') }}</p>
+          </template>
+        </div>
+      </VExpansionPanelText>
+    </VExpansionPanel>
+  </VExpansionPanels>
 </template>
 
 <style scoped>
-.rental-budget {
-  border-block: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  padding-block: 6px 16px;
-}
-.rental-budget summary {
-  cursor: pointer;
-  font-weight: 700;
-  font-size: 1.125rem;
-  min-height: 48px;
-  padding-block: 12px;
-}
-.rental-budget summary:focus-visible,
-.rental-budget input:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 3px;
-}
 .rental-budget p {
   margin: 12px 0;
   line-height: 1.6;
@@ -165,24 +131,6 @@ watch(
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px 20px;
   margin-block: 20px;
-}
-.rental-budget label {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: 0.9375rem;
-}
-.rental-budget input {
-  width: 100%;
-  min-height: 48px;
-  border: 1px solid rgba(var(--v-border-color), 0.5);
-  border-radius: 8px;
-  background: rgb(var(--v-theme-surface));
-  color: rgb(var(--v-theme-on-surface));
-  padding: 10px 12px;
-  font: inherit;
-  font-size: 16px;
-  margin-top: auto;
 }
 .rental-budget__result dl {
   display: flex;

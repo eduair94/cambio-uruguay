@@ -9,7 +9,7 @@
     </div>
 
     <!-- Hero -->
-    <VCard class="overflow-hidden mb-5 hero-card" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-5 hero-card" elevation="8">
       <div class="hero pa-6 pa-md-8 on-dark">
         <p class="hero-eyebrow">Tier list · se revisa sola todas las semanas</p>
         <h1 class="hero-title">
@@ -64,37 +64,54 @@
         se reordena.
       </p>
 
-      <div class="d-flex flex-wrap ga-2 mb-4">
-        <button
+      <!-- Perfiles: ninguno queda elegido si los criterios no coinciden con uno, así que el grupo no
+           es `mandatory` y tocar el elegido no lo apaga (onPreset lo ignora). -->
+      <VChipGroup
+        :model-value="activePresetId"
+        column
+        filter
+        selected-class="text-primary"
+        class="mb-3"
+        aria-label="Perfiles"
+        @update:model-value="onPreset"
+      >
+        <VChip
           v-for="p in LOAN_PROFILE_PRESETS"
           :key="p.id"
-          type="button"
-          class="preset-chip"
-          :class="{ 'preset-chip--on': activePresetId === p.id }"
+          :value="p.id"
+          variant="outlined"
+          :prepend-icon="p.icon"
+          role="button"
           :aria-pressed="activePresetId === p.id"
-          @click="applyPreset(p)"
         >
-          <VIcon size="16" class="mr-1">{{ p.icon }}</VIcon>
           {{ p.label }}
-        </button>
-      </div>
+        </VChip>
+      </VChipGroup>
 
-      <div class="criteria-grid mb-2">
-        <button
+      <!-- Criterios: el último prendido no se apaga (onDims ignora la lista vacía). -->
+      <VChipGroup
+        :model-value="activeDims"
+        multiple
+        column
+        filter
+        selected-class="text-primary"
+        class="mb-1"
+        aria-label="Criterios"
+        @update:model-value="onDims"
+      >
+        <VChip
           v-for="dim in LOAN_RUBRIC"
           :key="dim.id"
-          type="button"
-          class="crit-chip"
-          :class="{ 'crit-chip--off': !activeDims.includes(dim.id) }"
+          :value="dim.id"
+          variant="outlined"
+          :prepend-icon="dim.icon"
+          role="button"
           :aria-pressed="activeDims.includes(dim.id)"
-          :disabled="activeDims.length === 1 && activeDims.includes(dim.id)"
-          @click="toggleDim(dim.id)"
         >
-          <VIcon size="15" class="mr-1">{{ dim.icon }}</VIcon>
-          <span>{{ dim.short }}</span>
-          <span class="crit-weight">{{ dim.weight }}</span>
-        </button>
-      </div>
+          {{ dim.short }}
+          <span class="crit-weight ms-2">{{ dim.weight }}</span>
+        </VChip>
+      </VChipGroup>
 
       <p class="active-hint">
         <VIcon size="15" class="mr-1" color="primary">mdi-eye-outline</VIcon>
@@ -103,27 +120,41 @@
 
       <div class="d-flex flex-wrap align-center ga-2 mt-3">
         <span class="text-caption text-medium-emphasis mr-1">Mostrar:</span>
-        <button
-          v-for="opt in segmentOptions"
-          :key="opt.value"
-          type="button"
-          class="kind-chip"
-          :class="{ 'kind-chip--on': segmentFilter === opt.value }"
-          @click="segmentFilter = opt.value"
+        <VChipGroup
+          v-model="segmentFilter"
+          mandatory
+          column
+          filter
+          selected-class="text-primary"
+          aria-label="Mostrar"
         >
-          {{ opt.label }}
-        </button>
+          <VChip
+            v-for="opt in segmentOptions"
+            :key="opt.value"
+            :value="opt.value"
+            variant="outlined"
+          >
+            {{ opt.label }}
+          </VChip>
+        </VChipGroup>
         <VDivider vertical class="mx-1 d-none d-sm-block" />
-        <button
-          type="button"
-          class="kind-chip kind-chip--flag"
-          :class="{ 'kind-chip--on': onlyClearing }"
-          :aria-pressed="onlyClearing"
-          @click="onlyClearing = !onlyClearing"
+        <!-- Un interruptor de una sola opción: elegido = sólo los que prestan con clearing. -->
+        <VChipGroup
+          :model-value="onlyClearing ? 'clearing' : null"
+          filter
+          selected-class="text-primary"
+          @update:model-value="v => (onlyClearing = v === 'clearing')"
         >
-          <VIcon size="14" class="mr-1">mdi-account-alert-outline</VIcon>
-          Solo los que prestan con clearing
-        </button>
+          <VChip
+            value="clearing"
+            variant="outlined"
+            prepend-icon="mdi-account-alert-outline"
+            role="button"
+            :aria-pressed="onlyClearing"
+          >
+            Solo los que prestan con clearing
+          </VChip>
+        </VChipGroup>
       </div>
     </VCard>
 
@@ -181,7 +212,7 @@
     </VCard>
 
     <!-- Methodology -->
-    <VExpansionPanels class="mb-6 method-panels">
+    <VExpansionPanels variant="default" class="mb-6 method-panels">
       <VExpansionPanel>
         <VExpansionPanelTitle>
           <VIcon start color="primary" size="small">mdi-scale-balance</VIcon>
@@ -237,27 +268,30 @@
       </p>
 
       <VCard variant="flat" class="clearing-card pa-4 pa-sm-5 mb-4">
-        <VDataTable
+        <DataTableTools
+          :tools="false"
           :headers="clearingHeaders"
           :items="clearingRows"
-          :items-per-page="-1"
-          :mobile="smAndDown"
-          hide-default-footer
-          density="comfortable"
           class="clearing-table"
         >
           <template #item.name="{ item }">
-            <button type="button" class="linkish" @click="openFicha(item.id)">
+            <VBtn
+              variant="text"
+              size="small"
+              color="primary"
+              class="text-none cu-btn-flush"
+              @click="openFicha(item.id)"
+            >
               {{ item.name }}
-            </button>
+            </VBtn>
             <span class="d-block text-caption text-medium-emphasis">
               {{ SEGMENT_LABELS[item.segment] }}
             </span>
           </template>
           <template #item.clearing="{ item }">
-            <span class="clearing-pill" :class="`clearing-pill--${item.clearing}`">
+            <VChip size="small" variant="tonal" :color="CLEARING_TONES[item.clearing]">
               {{ CLEARING_LABELS[item.clearing] }}
-            </span>
+            </VChip>
           </template>
           <template #item.teaSort="{ item }">
             {{ teaLabel(item) }}
@@ -265,7 +299,7 @@
           <template #item.clearingNote="{ item }">
             <span class="text-body-2">{{ item.clearingNote }}</span>
           </template>
-        </VDataTable>
+        </DataTableTools>
       </VCard>
 
       <VAlert type="warning" variant="tonal" density="comfortable" class="mb-4" icon="mdi-alert">
@@ -381,7 +415,7 @@
           </thead>
           <tbody>
             <tr v-for="c in BCU_CATEGORIES" :key="c.id">
-              <td data-label="Categoría" class="font-weight-bold">{{ c.id }}</td>
+              <td data-label="" class="font-weight-bold">{{ c.id }}</td>
               <td data-label="Qué es">{{ c.label }}</td>
               <td data-label="Atraso">{{ c.days }}</td>
             </tr>
@@ -470,7 +504,7 @@
       Ordenadas según los criterios activos. Tocá uno del tablero para saltar a su ficha.
     </p>
 
-    <VExpansionPanels v-model="openId" class="fichas">
+    <VExpansionPanels v-model="openId" variant="default" class="fichas">
       <VExpansionPanel
         v-for="r in rankedFichas"
         :key="r.entity.id"
@@ -684,10 +718,10 @@
 </template>
 
 <script setup lang="ts">
-import { VDataTable } from 'vuetify/components'
 import {
   BCU_LABELS,
   CLEARING_LABELS,
+  CLEARING_TONES,
   LENDER_TIERLIST,
   LOAN_DIM_IDS,
   LOAN_PROFILE_PRESETS,
@@ -708,10 +742,8 @@ import {
 import { monoStyle, monogram, readableOn } from '~/utils/brandColors'
 import type { FaqItem } from '~/utils/faqAnswers'
 import { BCU_CAPS, BCU_IN_FORCE_SINCE, type BcuCapRow } from '~/utils/cashAdvance'
-import { useDisplay } from 'vuetify'
 
 const localePath = useLocalePath()
-const { smAndDown } = useDisplay()
 
 // --- weekly refreshed facts (SSR, so the board Google sees is the fresh one) ---
 // The route returns null when the snapshot row is missing or Mongo is down; `mergeLenderFacts`
@@ -753,18 +785,20 @@ const segmentOptions = [
   { value: 'fintech' as const, label: 'Fintech' },
 ]
 
-function toggleDim(id: LoanDimId) {
-  const i = activeDims.value.indexOf(id)
-  if (i === -1) {
-    activeDims.value = LOAN_DIM_IDS.filter(d => d === id || activeDims.value.includes(d))
-  } else if (activeDims.value.length > 1) {
-    activeDims.value = activeDims.value.filter(d => d !== id)
-  }
+// The chip group hands back the new selection: keep rubric order for a stable hint, and never
+// let the last criterion go (an empty board ranks nothing).
+function onDims(value: unknown) {
+  const picked: unknown[] = Array.isArray(value) ? value : []
+  const next = LOAN_DIM_IDS.filter(d => picked.includes(d))
+  if (next.length) activeDims.value = next
 }
-
 function applyPreset(p: LoanProfilePreset) {
   activeDims.value = [...p.dims]
   onlyClearing.value = !!p.onlyClearing
+}
+function onPreset(id: unknown) {
+  const preset = LOAN_PROFILE_PRESETS.find(p => p.id === id)
+  if (preset) applyPreset(preset)
 }
 
 const activePresetId = computed(() => matchPreset(activeDims.value, onlyClearing.value)?.id ?? null)
@@ -796,7 +830,7 @@ const clearingCount = computed(
 // with real numbers. The visible text still comes from `teaLabel()` via the item slot.
 const clearingHeaders = [
   { title: 'Prestamista', key: 'name', sortable: true },
-  { title: 'Política', key: 'clearing', sortable: true },
+  { title: 'Política', key: 'clearing', sortable: true, stack: 'prose', nowrap: true },
   { title: 'TEA publicada', key: 'teaSort', sortable: true },
   { title: 'Qué te van a pedir', key: 'clearingNote', sortable: false },
 ] as const
@@ -1315,6 +1349,7 @@ useHead(() => ({
 }
 
 .hero-badge {
+  /* on-dark */
   display: inline-flex;
   align-items: center;
   padding: 5px 11px;
@@ -1334,53 +1369,11 @@ useHead(() => ({
   border-radius: 16px;
 }
 
-.preset-chip,
-.crit-chip,
-.kind-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 12px;
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 999px;
-  background: rgba(var(--v-theme-surface), 0.6);
-  color: rgb(var(--v-theme-on-surface));
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    border-color 140ms ease,
-    background 140ms ease;
-}
-
-.preset-chip--on,
-.kind-chip--on {
-  border-color: rgb(var(--v-theme-primary));
-  background: rgba(var(--v-theme-primary), 0.14);
-  color: rgb(var(--v-theme-primary));
-}
-
-.criteria-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 8px;
-}
-
-.crit-chip {
-  justify-content: space-between;
-  width: 100%;
-  border-radius: 12px;
-}
-
-.crit-chip--off {
-  opacity: 0.42;
-}
-
 .crit-weight {
-  margin-left: auto;
   padding: 1px 7px;
   border-radius: 999px;
   background: rgba(var(--v-theme-primary), 0.14);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.75rem;
   font-weight: 800;
 }
@@ -1567,45 +1560,6 @@ useHead(() => ({
 }
 
 /* Clearing table -------------------------------------------------------- */
-.clearing-pill {
-  display: inline-block;
-  padding: 2px 9px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.clearing-pill--si {
-  background: rgba(16, 185, 129, 0.16);
-  color: #059669;
-}
-
-.clearing-pill--parcial {
-  background: rgba(234, 179, 8, 0.18);
-  color: #a16207;
-}
-
-.clearing-pill--no,
-.clearing-pill--desconocido {
-  background: rgba(148, 163, 184, 0.2);
-  color: #64748b;
-}
-
-.linkish {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: rgb(var(--v-theme-primary));
-  font: inherit;
-  cursor: pointer;
-  text-align: left;
-}
-
-.linkish:hover {
-  text-decoration: underline;
-}
-
 /* Fichas ---------------------------------------------------------------- */
 .section-heading {
   font-size: 1.25rem;
@@ -1750,12 +1704,12 @@ useHead(() => ({
 }
 
 .src-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
 }
 
 .src-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .src-list--page li {
@@ -1763,20 +1717,15 @@ useHead(() => ({
 }
 
 .loantier-link {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 600;
 }
 
 .check-title {
   margin-bottom: 4px;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.8rem;
   font-weight: 800;
-}
-
-.cat-table :deep(td),
-.cat-table :deep(th) {
-  font-size: 0.875rem;
 }
 
 /* FaqBlock ---------------------------------------------------------------

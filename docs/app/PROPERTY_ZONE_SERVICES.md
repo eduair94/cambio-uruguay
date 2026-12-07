@@ -164,6 +164,11 @@ mueve con el nivel del barrio.
 
 ## Denuncias, comercios y tarjetas (2026-09-19, segunda iteración)
 
+**Desde el 2026-12-03 el bloque está en las fichas** (`/alquileres/<key>` y
+`/venta-viviendas-uruguay/<key>`) y no en las tarjetas: el dueño aprobó una tarjeta de ~250 px en el
+teléfono (`components/property/Card.vue`). Una oportunidad sin ficha propia lo lleva al pie de sus
+comparables. Lo que sigue describe el bloque, que no cambió.
+
 A pedido del usuario las tarjetas de `/alquileres-uruguay` y `/oportunidades-inmobiliarias-uruguay`
 muestran **"Frente a los demás barrios"** (`components/rentals/ZoneBars.vue`): una fila por dato con
 una barra donde **llena siempre es mejor** (menos denuncias, cortes o reclamos; más comercios) y el

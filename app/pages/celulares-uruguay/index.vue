@@ -18,7 +18,7 @@ FIRST VIEWPORT: Migas, H1, cuántos modelos y vendedores hay y cuándo se leyó,
     />
 
     <header class="mb-6">
-      <h1 class="phones-title">
+      <h1 class="phones-title cu-page-title">
         Precio de celulares en Uruguay: iPhone, Samsung, Motorola y Xiaomi
       </h1>
       <p class="text-body-1 lead">
@@ -33,8 +33,8 @@ FIRST VIEWPORT: Migas, H1, cuántos modelos y vendedores hay y cuándo se leyó,
     </header>
 
     <!-- ── Filtros ────────────────────────────────────────────────────────── -->
-    <AssistantCta topic="celulares" class="mb-6" />
-    <section v-if="cards.length" class="filters mb-6">
+    <AssistantCta topic="celulares" class="cu-listing mb-6" />
+    <section v-if="cards.length" class="filters cu-listing mb-6">
       <div class="d-flex flex-wrap ga-2 mb-4">
         <VChip
           size="small"
@@ -83,10 +83,14 @@ FIRST VIEWPORT: Migas, H1, cuántos modelos y vendedores hay y cuándo se leyó,
       <p class="text-body-2 mb-3">
         {{ visibleCards.length }} de {{ cards.length }} modelos con estos filtros.
       </p>
-      <p v-if="!visibleCards.length" class="text-body-1 mb-6">
-        Ningún modelo entra en ese rango. Subí el precio máximo o probá otra marca.
-      </p>
-      <div v-else class="phone-grid mb-10">
+      <EmptyResults
+        v-if="!visibleCards.length"
+        title="Ningún modelo entra en ese rango"
+        class="mb-6"
+      >
+        Subí el precio máximo o probá otra marca.
+      </EmptyResults>
+      <div v-else class="phone-grid cu-listing mb-10">
         <!-- La unidad intermedia, como fila entera después del cuarto modelo (utils/ads.ts →
              FEED_AD_AFTER) y no arriba de las preguntas, que quedan debajo de ~95 modelos: la
              página daba 0,63 impresiones por vista (28 días al 30/10/2026). FaqSection va con
@@ -118,7 +122,9 @@ FIRST VIEWPORT: Migas, H1, cuántos modelos y vendedores hay y cuándo se leyó,
 
     <!-- ── ¿Conviene traerlo de EE.UU.? ───────────────────────────────────── -->
     <section class="hub-section" aria-labelledby="traer-eeuu-title">
-      <h2 id="traer-eeuu-title">¿Conviene traer el celular de Estados Unidos?</h2>
+      <h2 id="traer-eeuu-title" class="cu-section-title">
+        ¿Conviene traer el celular de Estados Unidos?
+      </h2>
       <p class="section-intro">
         Hay dos caminos sin ser un importador formal, y ninguno es gratis. Los dos suman, además, el
         certificado URSEC que exige traer un celular al país.
@@ -188,7 +194,7 @@ FIRST VIEWPORT: Migas, H1, cuántos modelos y vendedores hay y cuándo se leyó,
             </thead>
             <tbody>
               <tr v-for="row in importRows" :key="row.card.slug">
-                <td data-label="Modelo">
+                <td data-label="">
                   <NuxtLink
                     :to="localePath(`/celulares-uruguay/${row.card.slug}`)"
                     class="cel-link"
@@ -223,7 +229,7 @@ FIRST VIEWPORT: Migas, H1, cuántos modelos y vendedores hay y cuándo se leyó,
 
     <!-- ── Qué mirar al comprar ───────────────────────────────────────────── -->
     <section class="hub-section" aria-labelledby="mirar-title">
-      <h2 id="mirar-title">Qué mirar antes de comprar</h2>
+      <h2 id="mirar-title" class="cu-section-title">Qué mirar antes de comprar</h2>
       <ul class="guide-list">
         <li>
           <strong>Garantía oficial:</strong> la da el importador autorizado de la marca en Uruguay.
@@ -273,6 +279,8 @@ import {
   PHONE_US_PRICES_VERIFIED_AT,
 } from '~/utils/phoneUsPrices'
 
+// Directorio: filtros + grilla con el ancho del marco (layouts/default.vue, `.container_custom--wide`).
+definePageMeta({ wide: true })
 const localePath = useLocalePath()
 
 // Server-rendered: los precios tienen que estar en el HTML que lee el buscador, no llegar después
@@ -505,18 +513,10 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.phones-hub {
-  max-width: 1120px;
-}
 /* Rol Display de DESIGN.md (el idiom .hero-title), no text-h4: a 34 px fijos el título de 63
    caracteres ocupaba cinco líneas y 200 px a 390 px de ancho (medido 2026-09-22). */
 .phones-title {
   margin: 0 0 8px;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 .lead {
   max-width: 68ch;
@@ -605,7 +605,6 @@ useHead(() => ({
 }
 .hub-section h2 {
   margin: 0 0 8px;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
   line-height: 1.25;
 }
 .hub-section h3 {
@@ -615,7 +614,8 @@ useHead(() => ({
 .section-intro {
   max-width: 72ch;
   font-size: 0.95rem;
-  opacity: 0.9;
+  /* Ink, not opacity: `opacity` dimmed the links inside too, to 4.43:1 (axe, 2026-11-30). */
+  color: rgba(var(--v-theme-on-surface), 0.87);
 }
 .import-paths {
   display: grid;

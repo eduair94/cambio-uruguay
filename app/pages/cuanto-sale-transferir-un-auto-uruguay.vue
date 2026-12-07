@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         ¿Cuánto sale transferir un auto en Uruguay?
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         La transferencia se hace en la intendencia donde está empadronado el auto, y las listas de
         requisitos que publican las intendencias no coinciden. El precio, en cambio, es uno solo: la
         libreta nueva sale <strong>{{ pesos(CAR_TRANSFER_DIV_2026) }}</strong> en
@@ -16,7 +16,7 @@
         que dicen otro número son fichas viejas. Fuentes leídas el {{ verificado }}.
       </p>
 
-      <VCard class="answer-card pa-5 pa-md-6" variant="flat">
+      <VCard class="answer-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-car-key" color="primary" class="mr-3 mt-1" />
           <div>
@@ -44,7 +44,7 @@
         {{ pesos(CAR_TRANSFER_MODAL_FEE) }}, y las que dicen otro número son de 2025 o antes.
       </p>
 
-      <VCard class="answer-card pa-5 mb-6" variant="flat">
+      <VCard class="answer-card cu-surface pa-5 mb-6" variant="flat">
         <div class="text-overline mb-2">El importe nacional</div>
         <p class="note-text mb-2">
           {{ CAR_TRANSFER_DIV_2026_SOURCE.label }}: <q>{{ CAR_TRANSFER_DIV_2026_SOURCE.quote }}</q
@@ -61,36 +61,30 @@
         </a>
       </VCard>
 
-      <VTable class="transfer-table cu-mobile-cards" density="comfortable">
-        <thead>
-          <tr>
-            <th>Departamento</th>
-            <th class="text-right">Importe que publica</th>
-            <th>Qué cubre</th>
-            <th>Turno</th>
-            <th>Ficha actualizada</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="dept in CAR_TRANSFER_DEPARTMENTS" :key="dept.slug">
-            <td data-label="Departamento">
-              <span class="font-weight-medium">{{ dept.departamento }}</span>
-            </td>
-            <td data-label="Importe que publica" class="text-right text-no-wrap">
-              <VChip :color="dept.arancel === null ? 'grey' : 'info'" variant="tonal" size="small">
-                {{ dept.arancel === null ? 'No publica' : pesos(dept.arancel) }}
-              </VChip>
-            </td>
-            <td data-label="Qué cubre">{{ dept.arancelCubre }}</td>
-            <td data-label="Turno">{{ TURNO_LABEL[dept.turno] }}</td>
-            <td data-label="Ficha actualizada" class="text-no-wrap">
-              {{ fecha(dept.fichaUpdatedAt) }}
-            </td>
-          </tr>
-        </tbody>
-      </VTable>
+      <!-- Cinco columnas, una de prosa: a 640 px medía 677 px en 569 aun con los encabezados
+           partiendo renglón. La tabla se apila sola hasta 960 px y ordena con el menú. -->
+      <DataTableTools
+        :headers="departmentHeaders"
+        noun="departamentos"
+        noun-gender="m"
+        :items="CAR_TRANSFER_DEPARTMENTS"
+        class="transfer-table"
+      >
+        <template #item.departamento="{ item: dept }">
+          <span class="font-weight-medium">{{ dept.departamento }}</span>
+        </template>
+        <template #item.arancel="{ item: dept }">
+          <VChip :color="dept.arancel === null ? 'grey' : 'info'" variant="tonal" size="small">
+            {{ dept.arancel === null ? 'No publica' : pesos(dept.arancel) }}
+          </VChip>
+        </template>
+        <template #item.turno="{ item: dept }">{{ TURNO_LABEL[dept.turno] }}</template>
+        <template #item.fichaUpdatedAt="{ item: dept }">
+          {{ fecha(dept.fichaUpdatedAt) }}
+        </template>
+      </DataTableTools>
 
-      <VCard class="note-card pa-5 mt-6" variant="flat">
+      <VCard class="note-card cu-surface pa-5 mt-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-calendar-alert" color="warning" class="mr-3 mt-1" />
           <div>
@@ -110,37 +104,28 @@
         un veredicto: si vas a presentarte, la ficha de tu departamento manda.
       </p>
 
-      <VTable class="transfer-table cu-mobile-cards" density="comfortable">
-        <thead>
-          <tr>
-            <th>Requisito</th>
-            <th class="text-center">Fichas que lo piden</th>
-            <th>Departamentos</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="req in requisitoRows" :key="req.field">
-            <td data-label="Requisito">
-              <span class="font-weight-medium">{{ req.label }}</span>
-            </td>
-            <td data-label="Fichas que lo piden" class="text-center text-no-wrap">
-              <VChip
-                :color="req.count === cubiertos ? 'success' : 'info'"
-                variant="tonal"
-                size="small"
-              >
-                {{ req.count }} de {{ cubiertos }}
-              </VChip>
-            </td>
-            <td data-label="Departamentos">
-              {{ req.quienes }}
-              <span v-if="req.condicionales" class="text-medium-emphasis">
-                · en algún caso: {{ req.condicionales }}
-              </span>
-            </td>
-          </tr>
-        </tbody>
-      </VTable>
+      <DataTableTools
+        :headers="requisitoHeaders"
+        noun="requisitos"
+        noun-gender="m"
+        :items="requisitoRows"
+        class="transfer-table"
+      >
+        <template #item.label="{ item: req }">
+          <span class="font-weight-medium">{{ req.label }}</span>
+        </template>
+        <template #item.count="{ item: req }">
+          <VChip :color="req.count === cubiertos ? 'success' : 'info'" variant="tonal" size="small">
+            {{ req.count }} de {{ cubiertos }}
+          </VChip>
+        </template>
+        <template #item.quienes="{ item: req }">
+          {{ req.quienes }}
+          <span v-if="req.condicionales" class="text-medium-emphasis">
+            · en algún caso: {{ req.condicionales }}
+          </span>
+        </template>
+      </DataTableTools>
     </section>
 
     <!-- Lo propio de cada ficha -->
@@ -150,9 +135,9 @@
         Las sorpresas que cuestan un viaje de vuelta no están en la lista común: están acá.
       </p>
 
-      <VRow dense>
+      <VRow density="compact">
         <VCol v-for="dept in CAR_TRANSFER_DEPARTMENTS" :key="dept.slug" cols="12" md="6">
-          <VCard class="fact-card pa-4 h-100" variant="flat">
+          <VCard class="fact-card cu-surface pa-4 h-100" variant="flat">
             <div class="text-overline mb-1">{{ dept.departamento }}</div>
             <p class="note-text mb-2">{{ dept.particularidad }}</p>
             <a
@@ -174,7 +159,7 @@
       <h2 class="text-h5 font-weight-bold mb-2">
         Los {{ CAR_TRANSFER_NO_FICHA.length }} departamentos sin ficha en el catálogo nacional
       </h2>
-      <VCard class="unpublished-card pa-5" variant="flat">
+      <VCard class="unpublished-card cu-surface pa-5" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-file-remove-outline" color="grey" class="mr-3 mt-1" />
           <div>
@@ -214,9 +199,9 @@
         Preguntas que la gente hace y que contestaríamos de memoria. Las fuentes oficiales no las
         traen, así que acá no hay número.
       </p>
-      <VRow dense>
+      <VRow density="compact">
         <VCol v-for="item in CAR_TRANSFER_UNPUBLISHED" :key="item.topic" cols="12" md="6">
-          <VCard class="waiver-card pa-4 h-100" variant="flat">
+          <VCard class="waiver-card cu-surface pa-4 h-100" variant="flat">
             <div class="text-overline mb-1">{{ item.topic }}</div>
             <p class="waiver-text mb-0">{{ item.why }}</p>
           </VCard>
@@ -237,9 +222,9 @@
     <!-- Seguí leyendo -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Antes de firmar</h2>
-      <VRow dense>
+      <VRow density="compact">
         <VCol v-for="link in RELATED" :key="link.to" cols="12" sm="6" md="4">
-          <NuxtLink :to="localePath(link.to)" class="related-link d-block pa-4">
+          <NuxtLink :to="localePath(link.to)" class="related-link cu-surface d-block pa-4">
             <span class="font-weight-medium">{{ link.label }}</span>
           </NuxtLink>
         </VCol>
@@ -283,9 +268,11 @@ import {
   carTransferModalCount,
   carTransferRequisitoCount,
   carTransferUniversalRequisitos,
+  type CarTransferDepartment,
   type CarTransferRequisitos,
   type CarTransferTurno,
 } from '~/utils/carTransferFees'
+import type { DataTableToolsHeader } from '~/utils/tableTools'
 
 const localePath = useLocalePath()
 
@@ -329,6 +316,48 @@ const requisitoRows = CAR_TRANSFER_REQUISITO_LABELS.map(({ field, label }) => ({
   quienes: nombres(field, 'si') || '—',
   condicionales: nombres(field, 'condicional'),
 }))
+
+const departmentHeaders: DataTableToolsHeader<CarTransferDepartment>[] = [
+  { title: 'Departamento', key: 'departamento' },
+  {
+    title: 'Importe que publica',
+    key: 'arancel',
+    align: 'end',
+    cellProps: { class: 'text-no-wrap' },
+    text: dept => (dept.arancel === null ? 'No publica' : pesos(dept.arancel)),
+  },
+  {
+    title: 'Qué cubre',
+    key: 'arancelCubre',
+    sortable: false,
+    cellProps: { class: 'cu-cell-prose' },
+  },
+  { title: 'Turno', key: 'turno', text: dept => TURNO_LABEL[dept.turno] },
+  {
+    title: 'Ficha actualizada',
+    key: 'fichaUpdatedAt',
+    text: dept => fecha(dept.fichaUpdatedAt),
+    sortValue: dept => Date.parse(`${dept.fichaUpdatedAt}T00:00:00Z`),
+  },
+]
+
+const requisitoHeaders: DataTableToolsHeader<(typeof requisitoRows)[number]>[] = [
+  { title: 'Requisito', key: 'label' },
+  {
+    title: 'Fichas que lo piden',
+    key: 'count',
+    align: 'center',
+    cellProps: { class: 'text-no-wrap' },
+    text: req => `${req.count} de ${cubiertos}`,
+    sortValue: req => req.count,
+  },
+  {
+    title: 'Departamentos',
+    key: 'quienes',
+    text: req =>
+      req.condicionales ? `${req.quienes} · en algún caso: ${req.condicionales}` : req.quienes,
+  },
+]
 
 const RELATED = [
   { to: '/guias/transferir-un-auto-uruguay', label: 'Cómo transferir un auto, paso a paso' },
@@ -443,12 +472,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .sources-note {
   max-width: 72ch;
@@ -461,15 +484,6 @@ useHead(() => ({
   line-height: 1.6;
 }
 
-.answer-card,
-.note-card,
-.waiver-card,
-.fact-card,
-.unpublished-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 14px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .answer-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }
@@ -477,27 +491,23 @@ useHead(() => ({
   background: rgba(var(--v-theme-warning), 0.06);
 }
 
-.transfer-table :deep(th) {
-  white-space: nowrap;
-}
-.transfer-table :deep(td) {
+/* Los encabezados parten renglón: con `nowrap` la tabla de importes medía 690 px y se deslizaba de
+   costado entre 600 y 960 px (30/11/2026). */
+:deep(.transfer-table td) {
   vertical-align: top;
 }
 
 .ficha-link {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
 }
 .ficha-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .related-link {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
   color: inherit;
   text-decoration: none;
-  background: rgba(var(--v-theme-surface), 1);
 }
 .related-link:hover {
   border-color: rgba(var(--v-theme-primary), 0.5);
@@ -513,15 +523,15 @@ useHead(() => ({
   line-height: 1.5;
 }
 .sources-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
 }
 .sources-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .faq-panels {
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
 }
 </style>

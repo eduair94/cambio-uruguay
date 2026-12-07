@@ -14,7 +14,12 @@ FORM: Extension of the existing agency directory; no new visual identity or deco
     </header>
 
     <section aria-live="polite" :aria-busy="pending">
-      <p v-if="pending">{{ t('loading') }}</p>
+      <LoadingState
+        v-if="pending"
+        variant="skeleton"
+        type="list-item-two-line@4"
+        :label="t('loading')"
+      />
       <VAlert v-else-if="access === 'login'" type="info" variant="tonal">
         <p>{{ t('login') }}</p>
         <VBtn color="primary" @click="auth.openDialog()">{{ t('signIn') }}</VBtn>
@@ -31,6 +36,7 @@ FORM: Extension of the existing agency directory; no new visual identity or deco
         <form class="contacts-filters" role="search" @submit.prevent>
           <VTextField
             v-model="query"
+            density="default"
             :label="t('search')"
             type="search"
             variant="outlined"
@@ -39,6 +45,7 @@ FORM: Extension of the existing agency directory; no new visual identity or deco
           />
           <VSelect
             v-model="sector"
+            density="default"
             :label="t('sector')"
             :items="sectors"
             variant="outlined"
@@ -46,6 +53,7 @@ FORM: Extension of the existing agency directory; no new visual identity or deco
           />
           <VSelect
             v-model="platform"
+            density="default"
             :label="t('platform')"
             :items="platforms"
             variant="outlined"
@@ -65,7 +73,7 @@ FORM: Extension of the existing agency directory; no new visual identity or deco
             >{{ t('clear') }}</VBtn
           >
         </div>
-        <ul v-else class="contacts-list">
+        <ul v-else class="cu-list-reset">
           <li v-for="contact in filtered" :key="contact.id" class="contact-row">
             <div class="contact-identity">
               <p class="text-body-2 text-medium-emphasis">{{ t(contact.sector) }}</p>
@@ -255,11 +263,6 @@ onBeforeUnmount(() => {
 .contacts-count {
   margin: 20px 0 8px;
   font-weight: 600;
-}
-.contacts-list {
-  padding: 0;
-  margin: 0;
-  list-style: none;
 }
 .contact-row {
   display: grid;

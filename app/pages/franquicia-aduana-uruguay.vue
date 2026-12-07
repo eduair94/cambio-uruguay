@@ -2,7 +2,7 @@
   <VContainer class="page py-6 py-md-10">
     <!-- Hero -->
     <header class="hero mb-6">
-      <p class="eyebrow">Compras en el exterior · verificado el {{ LAST_RESEARCHED_LABEL }}</p>
+      <p class="cu-eyebrow">Compras en el exterior · verificado el {{ LAST_RESEARCHED_LABEL }}</p>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">¿Tu compra del exterior paga IVA?</h1>
       <p class="text-body-1 text-medium-emphasis mb-4">
         <template v-if="registryEnforced">
@@ -56,19 +56,12 @@
         <VRow>
           <VCol cols="12" sm="6">
             <div class="text-overline text-medium-emphasis mb-2">¿Dónde compraste?</div>
-            <VBtnToggle
-              v-model="origin"
-              color="primary"
-              mandatory
-              divided
-              variant="outlined"
-              class="w-100 mb-4"
-            >
-              <VBtn value="usa" class="flex-grow-1">
+            <VBtnToggle v-model="origin" color="primary" mandatory class="cu-btn-grid mb-4">
+              <VBtn value="usa">
                 <VIcon start>mdi-flag-variant</VIcon>
                 EE.UU.
               </VBtn>
-              <VBtn value="other" class="flex-grow-1">
+              <VBtn value="other">
                 <VIcon start>mdi-earth</VIcon>
                 Otro país
               </VBtn>
@@ -81,19 +74,17 @@
               v-model="channel"
               color="primary"
               mandatory
-              divided
-              variant="outlined"
-              class="w-100 mb-1 channel-toggle"
+              class="cu-btn-grid mb-1 channel-toggle"
             >
-              <VBtn value="courier" class="flex-grow-1">
+              <VBtn value="courier">
                 <VIcon start>mdi-truck-fast-outline</VIcon>
                 Courier privado
               </VBtn>
-              <VBtn value="postal-ems" class="flex-grow-1">
+              <VBtn value="postal-ems">
                 <VIcon start>mdi-email-fast-outline</VIcon>
                 Correo EMS <span class="d-none d-sm-inline">&nbsp;(exprés)</span>
               </VBtn>
-              <VBtn value="postal-simple" class="flex-grow-1">
+              <VBtn value="postal-simple">
                 <VIcon start>mdi-mailbox-outline</VIcon>
                 Correo no exprés
               </VBtn>
@@ -156,7 +147,7 @@
         </VRow>
 
         <!-- The verdict -->
-        <VAlert :type="verdictTone" variant="tonal" class="mt-4" :icon="verdictIcon" border="start">
+        <VAlert :type="verdictTone" variant="tonal" class="mt-4" :icon="verdictIcon">
           <p class="text-subtitle-1 font-weight-bold mb-1">{{ verdictTitle }}</p>
           <ul class="verdict-reasons">
             <li v-for="(r, i) in decision.reasons" :key="i">{{ r }}</li>
@@ -291,48 +282,45 @@
         envío. El problema es que hay páginas oficiales que todavía publican los números viejos.
       </p>
 
-      <div class="table-scroll">
-        <table class="channel-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Cómo llega</th>
-              <th>Cómo lo reconocés</th>
-              <th>Hasta 30/4/2026</th>
-              <th>Hoy</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Correo no exprés (PP, SIMPLE)</td>
-              <td class="cu-cell-prose" data-label="Cómo lo reconocés">
-                Dos letras + nueve números + dos letras: RJ284204981CN. Es el "envío gratis" de
-                AliExpress, Shein o Temu y el estándar de Etsy o eBay
-              </td>
-              <td data-label="Hasta 30/4/2026">Franquicia solo hasta US$ 50 por envío</td>
-              <td data-label="Hoy">
-                <strong>Sin tope por envío</strong> — US$ 800 al año, en 3 envíos
-              </td>
-            </tr>
-            <tr>
-              <td>Correo exprés (EMS)</td>
-              <td class="cu-cell-prose" data-label="Cómo lo reconocés">
-                Tracking que empieza con E: EC123456789US. Solo EMS y Casilla Mía
-              </td>
-              <td data-label="Hasta 30/4/2026">Franquicia solo hasta US$ 200 por envío</td>
-              <td data-label="Hoy"><strong>Sin tope por envío</strong> — el mismo régimen</td>
-            </tr>
-            <tr>
-              <td>Courier privado</td>
-              <td class="cu-cell-prose" data-label="Cómo lo reconocés">
-                Lo contratás vos: Tiendamia, Exur, USX, Gripper, Punto Mío, Aeropost, DHL, UPS,
-                FedEx
-              </td>
-              <td data-label="Hasta 30/4/2026">Era la vía "exprés": US$ 200 por envío</td>
-              <td data-label="Hoy"><strong>Sin tope por envío</strong> — el mismo régimen</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="channel-table cu-mobile-cards">
+        <thead>
+          <tr>
+            <th>Cómo llega</th>
+            <th>Cómo lo reconocés</th>
+            <th>Hasta 30/4/2026</th>
+            <th>Hoy</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Correo no exprés (PP, SIMPLE)</td>
+            <td class="cu-cell-prose" data-label="Cómo lo reconocés">
+              Dos letras + nueve números + dos letras: RJ284204981CN. Es el "envío gratis" de
+              AliExpress, Shein o Temu y el estándar de Etsy o eBay
+            </td>
+            <td data-label="Hasta 30/4/2026">Franquicia solo hasta US$ 50 por envío</td>
+            <td data-label="Hoy">
+              <strong>Sin tope por envío</strong> — US$ 800 al año, en 3 envíos
+            </td>
+          </tr>
+          <tr>
+            <td>Correo exprés (EMS)</td>
+            <td class="cu-cell-prose" data-label="Cómo lo reconocés">
+              Tracking que empieza con E: EC123456789US. Solo EMS y Casilla Mía
+            </td>
+            <td data-label="Hasta 30/4/2026">Franquicia solo hasta US$ 200 por envío</td>
+            <td data-label="Hoy"><strong>Sin tope por envío</strong> — el mismo régimen</td>
+          </tr>
+          <tr>
+            <td>Courier privado</td>
+            <td class="cu-cell-prose" data-label="Cómo lo reconocés">
+              Lo contratás vos: Tiendamia, Exur, USX, Gripper, Punto Mío, Aeropost, DHL, UPS, FedEx
+            </td>
+            <td data-label="Hasta 30/4/2026">Era la vía "exprés": US$ 200 por envío</td>
+            <td data-label="Hoy"><strong>Sin tope por envío</strong> — el mismo régimen</td>
+          </tr>
+        </tbody>
+      </VTable>
 
       <VAlert type="warning" variant="tonal" density="comfortable" class="mt-4" icon="mdi-alert">
         <p class="mb-2">
@@ -424,12 +412,11 @@
 
       <VCard variant="flat" class="traps pa-5 mb-4">
         <p class="text-subtitle-2 font-weight-bold mb-2">Paso a paso</p>
-        <ol class="trap-list">
-          <li>
-            <strong>Usuario gub.uy de nivel intermedio.</strong> El básico (autorregistrado) no
-            alcanza: la Resolución General 10/2026 de la Aduana (num. 3) exige "un nivel mínimo
-            intermedio o superior". Se sube por videollamada, con firma digital (cédula con chip y
-            lector) o de forma presencial, según el
+        <StepList>
+          <StepListItem :n="1" title="Usuario gub.uy de nivel intermedio.">
+            El básico (autorregistrado) no alcanza: la Resolución General 10/2026 de la Aduana (num.
+            3) exige "un nivel mínimo intermedio o superior". Se sube por videollamada, con firma
+            digital (cédula con chip y lector) o de forma presencial, según el
             <a
               href="https://www.aduanas.gub.uy/innovaportal/v/28449/1/innova.front/"
               target="_blank"
@@ -437,9 +424,8 @@
               >formulario de identidad digital de la DNA</a
             >
             (27/4/2026).
-          </li>
-          <li>
-            <strong>Entrá al formulario.</strong>
+          </StepListItem>
+          <StepListItem :n="2" title="Entrá al formulario.">
             <a
               href="https://luciakit.aduanas.gub.uy/LuciaKit/encomiendaspostales.aspx"
               target="_blank"
@@ -454,21 +440,19 @@
               rel="noopener noreferrer"
               >"Consulte franquicias utilizadas"</a
             >, el Comunicado COMEX 11/2026 y el pie de la página del Correo.
-          </li>
-          <li>
-            <strong>La primera vez, registrate.</strong> Nombre, nacimiento, mail, celular,
-            direcciones y tus medios de pago (banco o plataforma, sello, últimos cuatro dígitos,
-            tipo y vencimiento). Si sólo recibís obsequios familiares, los medios de pago se pueden
-            omitir (Comunicado 11/2026).
-          </li>
-          <li>
-            <strong>Ahí mismo ves tus envíos en uso de franquicia.</strong> Lo dice el chatbot Sara
-            de la DNA: "accedé al formulario de registro por única vez; si ya lo hiciste podés
-            consultar aquí mismo tus envíos en uso de franquicia". El atajo desde aduanas.gub.uy es
-            Sara → "Compras WEB" → "Identidad Digital Franquicias", botón que se titula "Formulario
-            de Identidad Digital - Consulta cantidad de Franquicias".
-          </li>
-        </ol>
+          </StepListItem>
+          <StepListItem :n="3" title="La primera vez, registrate.">
+            Nombre, nacimiento, mail, celular, direcciones y tus medios de pago (banco o plataforma,
+            sello, últimos cuatro dígitos, tipo y vencimiento). Si sólo recibís obsequios
+            familiares, los medios de pago se pueden omitir (Comunicado 11/2026).
+          </StepListItem>
+          <StepListItem :n="4" title="Ahí mismo ves tus envíos en uso de franquicia.">
+            Lo dice el chatbot Sara de la DNA: "accedé al formulario de registro por única vez; si
+            ya lo hiciste podés consultar aquí mismo tus envíos en uso de franquicia". El atajo
+            desde aduanas.gub.uy es Sara → "Compras WEB" → "Identidad Digital Franquicias", botón
+            que se titula "Formulario de Identidad Digital - Consulta cantidad de Franquicias".
+          </StepListItem>
+        </StepList>
         <p class="text-caption text-medium-emphasis mt-3 mb-0">
           Qué muestra exactamente la pantalla no lo pudimos ver: exige tu propia ID Uruguay. La DNA
           dice "cuántos envíos tiene registrados bajo el régimen de franquicia"; el Correo habla de
@@ -522,88 +506,86 @@
       <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">
         Cuándo cambian las franquicias y qué fecha cuenta
       </h3>
-      <div class="table-scroll">
-        <table class="channel-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Situación</th>
-              <th>Qué pasa</th>
-              <th>Dónde está escrito</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Llega el 1.º de enero</td>
-              <td class="cu-cell-prose" data-label="Qué pasa">
-                Volvés a tener 3 envíos y US$ 800. El saldo que no usaste no se acumula.
-              </td>
-              <td class="cu-cell-prose" data-label="Dónde está escrito">
-                Decreto 50/026, art. 4 lit. c ("por año civil"); guía del MEF del 24/4/2026: "Al
-                otro año se resetea en tres compras y 800 dólares".
-              </td>
-            </tr>
-            <tr>
-              <td>Cambió el régimen el 1.º de mayo de 2026</td>
-              <td class="cu-cell-prose" data-label="Qué pasa">
-                El contador no se reinició: para 2026 cuentan también los envíos hechos antes de
-                mayo con el régimen viejo. Quien usó los 3 antes de mayo no tiene franquicia hasta
-                enero de 2027.
-              </td>
-              <td class="cu-cell-prose" data-label="Dónde está escrito">
-                Decreto 50/026, art. 18; guía del MEF: "No, el contador no se resetea en mayo".
-              </td>
-            </tr>
-            <tr>
-              <td>Compraste en diciembre y el paquete se libera en enero</td>
-              <td class="cu-cell-prose" data-label="Qué pasa">
-                Gasta una franquicia del año nuevo. Cuenta la fecha de desaduanamiento,
-                "independientemente de la fecha en que realiza la compra". Si te quedaba una y el
-                envío no se libera antes de fin de año, esa se pierde.
-              </td>
-              <td class="cu-cell-prose" data-label="Dónde está escrito">
-                DNA, "Consulte franquicias utilizadas" y
-                <a
-                  href="https://www.aduanas.gub.uy/innovaportal/v/28227/1/innova.front/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  >"Tips para tus compras web"</a
-                >.
-              </td>
-            </tr>
-            <tr>
-              <td>Usaste los 3 envíos sin llegar a US$ 800</td>
-              <td class="cu-cell-prose" data-label="Qué pasa">
-                Esperás al año siguiente. El cuarto envío pasa solo a la prestación única (60 %,
-                mínimo US$ 20).
-              </td>
-              <td class="cu-cell-prose" data-label="Dónde está escrito">
-                Guía del MEF: "Tendrás que esperar hasta el próximo año para utilizar el beneficio".
-              </td>
-            </tr>
-            <tr>
-              <td>La Aduana te rechazó la franquicia en un envío</td>
-              <td class="cu-cell-prose" data-label="Qué pasa">
-                Ese envío paga el 60 %, pero no te gasta uno de los 3 ni descuenta de los US$ 800.
-              </td>
-              <td class="cu-cell-prose" data-label="Dónde está escrito">
-                Decreto 50/026, art. 15: "la operación no computará".
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="channel-table cu-mobile-cards">
+        <thead>
+          <tr>
+            <th>Situación</th>
+            <th>Qué pasa</th>
+            <th>Dónde está escrito</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Llega el 1.º de enero</td>
+            <td class="cu-cell-prose" data-label="Qué pasa">
+              Volvés a tener 3 envíos y US$ 800. El saldo que no usaste no se acumula.
+            </td>
+            <td class="cu-cell-prose" data-label="Dónde está escrito">
+              Decreto 50/026, art. 4 lit. c ("por año civil"); guía del MEF del 24/4/2026: "Al otro
+              año se resetea en tres compras y 800 dólares".
+            </td>
+          </tr>
+          <tr>
+            <td>Cambió el régimen el 1.º de mayo de 2026</td>
+            <td class="cu-cell-prose" data-label="Qué pasa">
+              El contador no se reinició: para 2026 cuentan también los envíos hechos antes de mayo
+              con el régimen viejo. Quien usó los 3 antes de mayo no tiene franquicia hasta enero de
+              2027.
+            </td>
+            <td class="cu-cell-prose" data-label="Dónde está escrito">
+              Decreto 50/026, art. 18; guía del MEF: "No, el contador no se resetea en mayo".
+            </td>
+          </tr>
+          <tr>
+            <td>Compraste en diciembre y el paquete se libera en enero</td>
+            <td class="cu-cell-prose" data-label="Qué pasa">
+              Gasta una franquicia del año nuevo. Cuenta la fecha de desaduanamiento,
+              "independientemente de la fecha en que realiza la compra". Si te quedaba una y el
+              envío no se libera antes de fin de año, esa se pierde.
+            </td>
+            <td class="cu-cell-prose" data-label="Dónde está escrito">
+              DNA, "Consulte franquicias utilizadas" y
+              <a
+                href="https://www.aduanas.gub.uy/innovaportal/v/28227/1/innova.front/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >"Tips para tus compras web"</a
+              >.
+            </td>
+          </tr>
+          <tr>
+            <td>Usaste los 3 envíos sin llegar a US$ 800</td>
+            <td class="cu-cell-prose" data-label="Qué pasa">
+              Esperás al año siguiente. El cuarto envío pasa solo a la prestación única (60 %,
+              mínimo US$ 20).
+            </td>
+            <td class="cu-cell-prose" data-label="Dónde está escrito">
+              Guía del MEF: "Tendrás que esperar hasta el próximo año para utilizar el beneficio".
+            </td>
+          </tr>
+          <tr>
+            <td>La Aduana te rechazó la franquicia en un envío</td>
+            <td class="cu-cell-prose" data-label="Qué pasa">
+              Ese envío paga el 60 %, pero no te gasta uno de los 3 ni descuenta de los US$ 800.
+            </td>
+            <td class="cu-cell-prose" data-label="Dónde está escrito">
+              Decreto 50/026, art. 15: "la operación no computará".
+            </td>
+          </tr>
+        </tbody>
+      </VTable>
 
       <p class="text-caption text-medium-emphasis mt-3 mb-0">
         <VIcon size="14" class="mr-1">mdi-calendar-alert</VIcon>
-        Si consultás en octubre o noviembre de 2026 y la compra es de EE.UU., hay dos fechas más en
-        juego, y salen de dos resoluciones distintas: desde el <strong>1/10/2026</strong> el
-        vendedor que emite la factura tiene que estar registrado ante la Aduana para que el envío de
-        hasta US$ 200 no pague IVA (RG 21/2026, que prorrogó hasta ahí la exigibilidad de la RG
-        09/2026); desde el <strong>3/11/2026</strong> rige además lo que la RG 26/2026 (num. 10)
-        difirió del numeral 13 del Anexo I de la RG 09/2026. La página "Régimen de Franquicia" de la
-        DNA redacta el 3 de noviembre como si fuera la fecha del requisito: es una imprecisión de
-        redacción de la DNA, no una contradicción entre normas. Todo lo de este bloque fue leído en
-        la DNA, IMPO y el MEF el 22 de setiembre de 2026.
+        La DNA confirma que el registro del emisor de la factura se exigirá desde el
+        <strong>1.º de febrero de 2027</strong> para exonerar el IVA en envíos elegibles de EE.UU.
+        de hasta US$ 200. Hasta entonces no se exige ese registro para la exoneración.
+        <a
+          href="https://www.aduanas.gub.uy/innovaportal/v/28219/9/innova.front/compras-web-y-envios.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Aviso vigente de Aduanas</a
+        >, consultado el 23 de noviembre de 2026.
       </p>
     </section>
 
@@ -623,7 +605,7 @@
             <VExpansionPanelTitle class="faq-q">{{ f.q }}</VExpansionPanelTitle>
             <VExpansionPanelText>
               <!-- eslint-disable-next-line vue/no-v-html -->
-              <div class="faq-a" v-html="f.a" />
+              <div class="faq-a cu-links" v-html="f.a" />
             </VExpansionPanelText>
           </VExpansionPanel>
         </VExpansionPanels>
@@ -639,7 +621,7 @@
       </VBtn>
     </section>
 
-    <!-- What changes on Oct 1 -->
+    <!-- Seller registry enforcement -->
     <section class="mb-8">
       <h2 class="section-heading mb-1">
         {{
@@ -654,16 +636,13 @@
           <strong>registrado ante la Aduana</strong>. Si no figura, no hay exoneración.
         </template>
         <template v-else>
-          Hoy, para no pagar IVA en una compra de EE.UU. de hasta US$
-          {{ USA_IVA_EXEMPTION_USD }}, alcanza con que la compra sea de EE.UU. Desde el
-          {{ ENFORCED_LABEL }} va a hacer falta, además, que el <strong>vendedor</strong> —el que
-          emite la factura, no el courier— esté <strong>registrado ante la Aduana</strong>: si no
-          figura, no hay exoneración.
+          Hoy, para exonerar el IVA en un envío de EE.UU. de hasta US$
+          {{ USA_IVA_EXEMPTION_USD }} que cumple los demás requisitos de la franquicia, todavía no
+          se exige el registro del emisor. Desde el {{ ENFORCED_LABEL }} va a hacer falta, además,
+          que el <strong>vendedor</strong> —el que emite la factura, no el courier— esté
+          <strong>registrado ante la Aduana</strong>: si no figura, no hay exoneración.
         </template>
-        La <em>validación automática</em> de LUCIA, en cambio, arranca el
-        <strong>3/11/2026</strong> (RG 26/2026 num. 10), así que hay 33 días en los que el requisito
-        rige sin que el sistema lo bloquee solo. El courier puede registrar al vendedor por vos y la
-        Aduana tiene que publicar la lista.
+        El courier puede solicitar el alta del vendedor y la Aduana publica la lista de registrados.
       </p>
 
       <VCard variant="flat" class="timeline pa-5">
@@ -685,14 +664,11 @@
         class="mt-4"
         icon="mdi-format-list-checks"
       >
-        <strong>Ya hay lista.</strong> La Aduana publica las empresas registradas: Xipron Inc
-        (Tiendamía), United States Xpress Inc, Grinbox Corp, Netbox Corp, Miami box latinoamérica
-        LLC y Eshop Miami INC. Si el emisor de tu factura no está entre ellas,
-        {{
-          registryEnforced ? 'el envío paga IVA' : `desde el ${ENFORCED_LABEL} el envío paga IVA`
-        }}.
+        <strong>Verificá quién emite la factura.</strong> Buscá su nombre en el registro oficial de
+        Aduanas y comprobá que figure como habilitado. Si la factura la emite un tercero, no alcanza
+        con que figure la plataforma donde compraste.
         <a
-          href="https://www.aduanas.gub.uy/innovaportal/v/28221/1/innova.front/"
+          href="https://www.aduanas.gub.uy/innovaportal/v/28221/15/innova.front/regimen-de-franquicia-vigente-desde-1%C2%BA-de-mayo-de-2026.html"
           target="_blank"
           rel="noopener noreferrer"
           >Ver la lista en la DNA</a
@@ -700,29 +676,8 @@
       </VAlert>
 
       <VAlert type="info" variant="tonal" density="comfortable" class="mt-4" icon="mdi-history">
-        <strong>Puede volver a moverse.</strong> Esta fecha ya se corrió dos veces (primero al
-        1/7/2026, después al 1/10/2026), y la propia resolución que la corrió admite que "resta aún
-        cumplir con varias etapas ineludibles". Vamos a actualizar esta página si se vuelve a
-        prorrogar.
-      </VAlert>
-
-      <VAlert
-        type="success"
-        variant="tonal"
-        density="comfortable"
-        class="mt-3"
-        icon="mdi-list-status"
-      >
-        <strong>La lista ya es pública.</strong> Al 26/07/2026 la Aduana publica: Xipron Inc
-        (Tiendamía), United States Xpress Inc, Grinbox Corp, Netbox Corp, Miami box latinoamérica
-        LLC y Eshop Miami INC.
-        <a
-          href="https://www.aduanas.gub.uy/innovaportal/v/28221/1/innova.front/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Revisá la lista oficial antes de comprar</a
-        >, porque puede cambiar.
+        <strong>La fecha fue prorrogada.</strong> El aviso vigente de la DNA fija el 1.º de febrero
+        de 2027. Consultá la fuente oficial antes de comprar por si hay otra modificación.
       </VAlert>
     </section>
 
@@ -732,7 +687,7 @@
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Las normas, sin intermediarios
       </h2>
-      <ul class="sources-list">
+      <ul class="sources-list cu-sources-stack">
         <li v-for="(s, i) in sources" :key="i">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -909,15 +864,9 @@ const timeline = [
   },
   {
     date: '25 de junio de 2026',
-    text: 'La Aduana prorroga —por segunda vez— la exigibilidad de ese requisito, ahora hasta el 1.º de octubre de 2026. Es la razón por la que hoy todavía no te preguntan por el vendedor.',
+    text: 'La Aduana prorroga —por segunda vez— la exigibilidad de ese requisito, ahora hasta el 1.º de octubre de 2026. Esa fecha fue prorrogada nuevamente.',
     norm: 'Resolución General 21/2026',
     url: 'https://www.aduanas.gub.uy/innovaportal/file/28613/1/rg-21-2026.pdf',
-  },
-  {
-    date: '1.º de octubre de 2026',
-    text: 'Empieza a exigirse el requisito de fondo: el emisor de cada factura del envío tiene que estar registrado. Si el envío trae facturas de varios vendedores y uno solo no figura, no hay exoneración para nada.',
-    norm: 'RG 09/2026, Anexo I num. 10 lit. a y num. 12 (exigible por RG 21/2026)',
-    url: 'https://www.aduanas.gub.uy/innovaportal/file/28428/1/resolucion-9_2026.pdf',
   },
   {
     date: '5 de octubre de 2026',
@@ -926,10 +875,10 @@ const timeline = [
     url: 'https://www.aduanas.gub.uy/innovaportal/file/28724/1/rg-26-2026-exoneracion-iva-encomiendas-postales.pdf',
   },
   {
-    date: '3 de noviembre de 2026',
-    text: 'Recién acá LUCIA empieza a validar sola los identificadores que declara el operador. O sea: entre el 1.º de octubre y esta fecha el requisito rige pero el bloqueo automático todavía no corre.',
-    norm: 'RG 26/2026, num. 10 (prorroga el num. 13 del Anexo I de la RG 09/2026)',
-    url: 'https://www.aduanas.gub.uy/innovaportal/file/28724/1/rg-26-2026-exoneracion-iva-encomiendas-postales.pdf',
+    date: '1.º de febrero de 2027',
+    text: 'Fecha de exigibilidad del registro del emisor para exonerar el IVA en envíos elegibles de EE.UU. de hasta US$ 200, según el aviso vigente de Aduanas consultado el 23/11/2026.',
+    norm: 'DNA — Envíos Postales Internacionales',
+    url: 'https://www.aduanas.gub.uy/innovaportal/v/28219/9/innova.front/compras-web-y-envios.html',
   },
 ]
 
@@ -966,7 +915,7 @@ const sources = [
   },
   {
     label: 'DNA — régimen vigente y lista pública de empresas extranjeras registradas',
-    url: 'https://www.aduanas.gub.uy/innovaportal/v/28221/1/innova.front/',
+    url: 'https://www.aduanas.gub.uy/innovaportal/v/28221/15/innova.front/regimen-de-franquicia-vigente-desde-1%C2%BA-de-mayo-de-2026.html',
   },
   {
     label:
@@ -1142,11 +1091,11 @@ const faqs = [
 const canonicalUrl = 'https://cambio-uruguay.com/franquicia-aduana-uruguay'
 const title = 'Franquicia aduana Uruguay: US$ 800 al año'
 const description =
-  'Franquicia de US$ 800 en 3 envíos, prestación única del 60 % (mínimo US$ 20) e IVA exonerado hasta US$ 200 de EE.UU. Qué cambia el 1.º de octubre de 2026.'
+  'Franquicia: US$ 800 en 3 envíos. IVA exonerado en compras elegibles de EE.UU. hasta US$ 200; registro del vendedor exigible desde el 1/2/2027.'
 
 defineOgImageComponent('Cambio', {
   title: '¿Tu compra del exterior paga IVA?',
-  subtitle: 'Franquicia, aduana y el cambio del 1/10/2026',
+  subtitle: 'Registro del vendedor desde el 1/2/2027',
   tag: 'ADUANA',
 })
 
@@ -1166,7 +1115,7 @@ useHead(() => ({
     {
       name: 'keywords',
       content:
-        'franquicia aduana uruguay, comprar en el exterior uruguay, iva compras exterior, courier uruguay impuestos, decreto 50/026, us$ 800 franquicia, tiendamia iva, aduana 1 de octubre 2026, cupon descuento aduana, descuento valor factura aduana, us 200 iva ee.uu., envio no expreso correo uruguayo, franquicia 50 dolares correo, ems casilla mia franquicia, declarar compra correo uruguayo, obsequio familiar aduana uruguay, cuantas franquicias me quedan, consultar franquicias aduana, franquicias uruguay consulta, cuando cambian las franquicias, franquicias uruguay 2026, luciakit aduanas',
+        'franquicia aduana uruguay, comprar en el exterior uruguay, iva compras exterior, courier uruguay impuestos, decreto 50/026, us$ 800 franquicia, tiendamia iva, aduana 1 de febrero 2027, cupon descuento aduana, descuento valor factura aduana, us 200 iva ee.uu., envio no expreso correo uruguayo, franquicia 50 dolares correo, ems casilla mia franquicia, declarar compra correo uruguayo, obsequio familiar aduana uruguay, cuantas franquicias me quedan, consultar franquicias aduana, franquicias uruguay consulta, cuando cambian las franquicias, franquicias uruguay 2026, luciakit aduanas',
     },
   ],
   script: [
@@ -1203,14 +1152,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.eyebrow {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
-  margin-bottom: 4px;
-}
 .section-heading {
   font-size: 1.25rem;
   font-weight: 800;
@@ -1229,31 +1170,12 @@ useHead(() => ({
   font-size: 0.88rem;
   line-height: 1.6;
 }
-.channel-toggle .v-btn {
-  font-size: 0.78rem;
-}
-.table-scroll {
-  overflow-x: auto;
-}
-.channel-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.88rem;
+.channel-toggle {
+  --cu-btn-grid-min: 12rem;
 }
 .channel-table th,
 .channel-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.14);
-  text-align: left;
   vertical-align: top;
-  line-height: 1.5;
-}
-.channel-table thead th {
-  font-weight: 700;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 .channel-table tbody td:first-child {
   font-weight: 700;
@@ -1283,7 +1205,7 @@ useHead(() => ({
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .tl-body p {
   font-size: 0.9rem;
@@ -1293,15 +1215,6 @@ useHead(() => ({
   font-size: 0.75rem;
   display: inline-flex;
   align-items: center;
-}
-.sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
 }
 @media (min-width: 601px) {
   .tl-row {
@@ -1326,14 +1239,8 @@ useHead(() => ({
   font-size: 0.9rem;
   line-height: 1.65;
 }
-.faq-a :deep(a),
-.faq-a a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
 .faq-a :deep(a):hover,
 .faq-a a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

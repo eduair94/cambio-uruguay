@@ -6,19 +6,21 @@ STORY: la serie por zona, tipo y dormitorios; cómo se mide; a dónde seguir; FA
 FORM: página de lectura con un explorador; el estado vive en la URL.
 -->
 <template>
-  <VContainer class="page py-6 py-md-10">
-    <header class="hero mb-6">
-      <p class="eyebrow">Alquileres · Uruguay</p>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
-        Cuánto se mueve el precio de los alquileres en Uruguay
-      </h1>
-      <p class="text-body-1 text-medium-emphasis mb-2">
+  <VContainer class="cu-prose page py-6 py-md-10">
+    <RentalsFamilyHeader
+      :trail="crumbTrail"
+      title="Cuánto se mueve el precio de los alquileres en Uruguay"
+    >
+      <p>
         Todos los días leemos los alquileres publicados en Mercado Libre, InfoCasas, El País,
         Casasweb y Facebook Marketplace y guardamos, por barrio, tipo de vivienda y dormitorios,
         cuánto se pide y cuánto cambió cada aviso contra su propio precio de hace una semana, un mes
         y tres meses.
       </p>
-    </header>
+    </RentalsFamilyHeader>
+
+    <!-- El veredicto de la serie nacional (termómetro del mercado); el explorador de abajo no cambia. -->
+    <MarketTrendVerdict :doc="trend" eyebrow="Alquileres en pesos · todo el país" class="mb-8" />
 
     <section class="page-section" aria-labelledby="serie-title">
       <h2 id="serie-title" class="section-heading mb-3">La serie, por zona, tipo y dormitorios</h2>
@@ -27,7 +29,7 @@ FORM: página de lectura con un explorador; el estado vive en la URL.
 
     <section class="page-section" aria-labelledby="como-title">
       <h2 id="como-title" class="section-heading mb-3">Cómo lo medimos</h2>
-      <ul class="method-list">
+      <ul class="method-list cu-prose">
         <li>
           <strong>Mediana pedida.</strong> Una observación por vivienda, aunque esté publicada en
           varios portales (tomamos la lectura más reciente, nunca la más barata). Se publica con
@@ -51,7 +53,7 @@ FORM: página de lectura con un explorador; el estado vive en la URL.
 
     <section class="page-section" aria-labelledby="seguir-title">
       <h2 id="seguir-title" class="section-heading mb-3">Para seguir</h2>
-      <ul class="method-list">
+      <ul class="method-list cu-prose">
         <!-- El directorio y sus páginas están en la barra "En esta sección": acá sólo lo que no. -->
         <li>
           <NuxtLink :to="localePath('/por-que-no-baja-el-alquiler-uruguay')"
@@ -76,14 +78,21 @@ FORM: página de lectura con un explorador; el estado vive en la URL.
 </template>
 
 <script setup lang="ts">
+import RentalsFamilyHeader from '~/components/rentals/FamilyHeader.vue'
+import { useRentalFamilyCrumbs } from '~/composables/useRentalFamilyCrumbs'
+import { rentalCrumbsSchema, type RentalCrumb } from '~/utils/rentalFamily'
 import {
   marketSeriesFaq,
   MARKET_PAIR_MINIMUM,
   MARKET_SAMPLE_MINIMUM,
   type MarketSeriesIndex,
 } from '~/utils/marketSeries'
+import { MARKET_TREND_NATIONAL_KEYS } from '~/utils/marketTrends'
 
 const localePath = useLocalePath()
+
+const trendOf = await useMarketTrends(() => [MARKET_TREND_NATIONAL_KEYS.alquiler])
+const trend = computed(() => trendOf(MARKET_TREND_NATIONAL_KEYS.alquiler))
 
 // Misma clave que el explorador: una sola petición, compartida.
 const { data } = await useFetch<{ index: MarketSeriesIndex | null }>('/api/market-series', {
@@ -113,6 +122,9 @@ useSeoMeta({
   twitterCard: 'summary_large_image',
 })
 
+const crumbTrail: RentalCrumb[] = [{ title: 'Evolución del precio' }]
+const crumbs = useRentalFamilyCrumbs(crumbTrail)
+
 useHead(() => ({
   link: [{ rel: 'canonical', href: canonicalUrl }],
   meta: [
@@ -127,21 +139,7 @@ useHead(() => ({
       type: 'application/ld+json',
       innerHTML: JSON.stringify({
         '@context': 'https://schema.org',
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: 'Cambio Uruguay',
-            item: 'https://cambio-uruguay.com/',
-          },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: 'Evolución del precio del alquiler',
-            item: canonicalUrl,
-          },
-        ],
+        ...rentalCrumbsSchema(crumbs.value, canonicalUrl),
       }),
     },
   ],
@@ -149,14 +147,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.eyebrow {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
-  margin-bottom: 4px;
-}
 .section-heading {
   font-size: 1.25rem;
   font-weight: 800;

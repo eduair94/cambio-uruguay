@@ -5,13 +5,13 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         ¿Cuánto me tienen que pagar como mínimo?
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         «¿Cuánto se gana?» no tiene respuesta oficial: los números de los hilos de salarios son
         autorreportes, útiles como referencia pero sin valor legal. La que sí tiene respuesta es
         <strong>cuánto te tienen que pagar como mínimo</strong>, y no es el Salario Mínimo Nacional.
       </p>
 
-      <VCard class="myth-card pa-5 pa-md-6" variant="flat">
+      <VCard class="myth-card cu-panel pa-5 pa-md-6" variant="flat">
         <div class="text-overline mb-2">La confusión que sale cara</div>
         <p class="mb-0">{{ WAGE_SMN_IS_NOT_YOUR_MINIMUM }}</p>
       </VCard>
@@ -26,7 +26,7 @@
       </p>
       <VRow>
         <VCol v-for="l in WAGE_LAYERS" :key="l.n" cols="12" md="4">
-          <VCard variant="flat" class="layer-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="layer-n">{{ l.n }}</div>
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ l.label }}</h3>
             <p class="mb-0 text-medium-emphasis">{{ l.detail }}</p>
@@ -43,26 +43,21 @@
         categorías y cambian en cada ronda. Una tabla acá sería dato viejo garantizado. Esto en
         cambio no caduca.
       </p>
-      <VRow>
-        <VCol v-for="s in WAGE_LOOKUP_STEPS" :key="s.n" cols="12" md="6">
-          <VCard variant="flat" class="step-card pa-5 h-100 d-flex flex-column">
-            <div class="step-n">{{ s.n }}</div>
-            <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ s.title }}</h3>
-            <p class="mb-3 text-medium-emphasis flex-grow-1">{{ s.detail }}</p>
-            <VBtn
-              v-if="s.url"
-              :href="s.url"
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="tonal"
-              size="small"
-              class="align-self-start"
-            >
-              Abrir en el MTSS
-            </VBtn>
-          </VCard>
-        </VCol>
-      </VRow>
+      <StepList>
+        <StepListItem v-for="s in WAGE_LOOKUP_STEPS" :key="s.n" :n="s.n" :title="s.title">
+          <p class="mb-3 text-medium-emphasis">{{ s.detail }}</p>
+          <VBtn
+            v-if="s.url"
+            :href="s.url"
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="tonal"
+            size="small"
+          >
+            Abrir en el MTSS
+          </VBtn>
+        </StepListItem>
+      </StepList>
     </section>
 
     <!-- Groups -->
@@ -75,7 +70,7 @@
         servicios profesionales están del 11 en adelante. No son todos los Consejos de Salarios del
         país: hay otros ámbitos —rural, doméstico, sector público— con su propia negociación.
       </p>
-      <VCard variant="flat" class="results-card pa-0">
+      <VCard variant="flat" class="cu-panel pa-0">
         <VTable class="cu-mobile-cards" density="comfortable">
           <tbody>
             <tr v-for="g in WAGE_INDUSTRY_GROUPS" :key="g.n">
@@ -94,7 +89,7 @@
         Es habitual que alguien cobre el mínimo correcto y no esté cobrando una prima que su
         convenio le da.
       </p>
-      <VCard variant="flat" class="beyond-card pa-5">
+      <VCard variant="flat" class="cu-panel pa-5">
         <ul class="mb-0 pl-4">
           <li v-for="(b, i) in WAGE_BEYOND_MINIMUM" :key="i" class="mb-2">{{ b }}</li>
         </ul>
@@ -123,32 +118,21 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn
-          :to="localePath('/guias/salario-minimo-uruguay-cuanto-es')"
-          variant="tonal"
-          size="small"
-        >
+      <RowList>
+        <RowItem :to="localePath('/guias/salario-minimo-uruguay-cuanto-es')">
           Cuánto es el Salario Mínimo Nacional
-        </VBtn>
-        <VBtn
-          :to="localePath('/guias/entender-tu-recibo-de-sueldo-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/guias/entender-tu-recibo-de-sueldo-uruguay')">
           Entender tu recibo de sueldo
-        </VBtn>
-        <VBtn
-          :to="localePath('/herramientas/calculadora-sueldo-liquido')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/herramientas/calculadora-sueldo-liquido')">
           Calculadora de sueldo líquido
-        </VBtn>
-        <VBtn :to="localePath('/contractor-en-uruguay')" variant="tonal" size="small">
-          Contractor o empleado
-        </VBtn>
-      </div>
+        </RowItem>
+        <RowItem :to="localePath('/salario-real-uruguay')">
+          ¿Los sueldos le ganan a la inflación?
+        </RowItem>
+        <RowItem :to="localePath('/contractor-en-uruguay')"> Contractor o empleado </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->
@@ -158,7 +142,7 @@
         Contrastado el {{ verifiedAt }}. Los laudos y sus importes los publica el MTSS y cambian en
         cada ronda: esta página explica cómo llegar al tuyo, no lo reemplaza.
       </p>
-      <ul class="sources-list">
+      <ul class="cu-list cu-sources">
         <li v-for="s in WAGE_SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -262,54 +246,20 @@ useHead(() => ({
 .wage-page {
   max-width: 1180px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
-
-.myth-card,
-.layer-card,
-.step-card,
-.results-card,
-.beyond-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .myth-card,
-.v-theme--light .layer-card,
-.v-theme--light .step-card,
-.v-theme--light .results-card,
-.v-theme--light .beyond-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
-}
 .myth-card {
   border-color: rgba(var(--v-theme-warning), 0.5);
 }
 
-.layer-n,
-.step-n {
+.layer-n {
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.2;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-variant-numeric: tabular-nums;
 }
 .group-n {
   font-variant-numeric: tabular-nums;
   opacity: 0.6;
   width: 1%;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

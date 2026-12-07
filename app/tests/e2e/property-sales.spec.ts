@@ -215,16 +215,28 @@ for (const width of [320, 390])
       expect(box.width).toBeGreaterThanOrEqual(44)
       expect(box.height).toBeGreaterThanOrEqual(44)
     }
-    await page.evaluate(() =>
+    await page.evaluate(() => {
+      // Linux Chrome has no Web Share API; the panel only offers it when both exist.
+      Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true })
       Object.defineProperty(navigator, 'share', {
         configurable: true,
         value: async (data: { url: string }) => {
           ;(window as any).__saleSharedUrl = data.url
         },
       })
-    )
+    })
+    // Since #318 (4c0d21a0) the trigger opens the shared panel (ShareButtons.vue) and native
+    // sharing is a button inside it. The shared link is the public one: the production origin
+    // with this page's path and filters, never the host the test runs on.
     await share.click()
-    expect(await page.evaluate(() => (window as any).__saleSharedUrl)).toBe(page.url())
+    const nativeShare = page.getByRole('button', { name: 'Compartir con una app', exact: true })
+    await nativeShare.click()
+    const current = new URL(page.url())
+    await expect
+      .poll(() => page.evaluate(() => (window as any).__saleSharedUrl))
+      .toBe(`https://cambio-uruguay.com${current.pathname}${current.search}`)
+    await page.keyboard.press('Escape')
+    await expect(nativeShare).toBeHidden()
     await page.evaluate(() => window.scrollTo(0, 1200))
     const trigger = page.getByTestId('sale-filter-trigger')
     await expect(trigger).toBeInViewport()
@@ -234,7 +246,11 @@ for (const width of [320, 390])
     await expect(dialog).toBeVisible()
     await expect(dialog.getByLabel('Tipo de vivienda', { exact: true })).toBeVisible()
     await expect(dialog.getByLabel('Dormitorios', { exact: true })).toBeVisible()
-    await expect(dialog.locator('details')).not.toHaveAttribute('open', '')
+    // «Características» arranca cerrado: es un panel de Vuetify, abierto cuando lleva
+    // `v-expansion-panel--active`.
+    await expect(dialog.locator('.sale-search__advanced .v-expansion-panel')).not.toHaveClass(
+      /v-expansion-panel--active/
+    )
     await expect(dialog.getByTestId('sale-filter-apply')).toBeInViewport()
     await dialog.getByLabel('Precio desde', { exact: true }).fill('200000')
     await dialog.getByLabel('Precio hasta', { exact: true }).fill('170000')
@@ -282,6 +298,36 @@ for (const width of [320, 390])
     ).toBeTruthy()
     await page.screenshot({ path: `../.sdd-property-sales-mobile-${width}.png`, fullPage: false })
   })
+// The map panel takes the shared property card (components/property/Card.vue): a row with the photo
+// on the left both on the phone and, below 1200 px, under the map. Until 2026-12-03 the panel kept
+// its own `.sale-card` grid rules, which beat the card's layout.
+for (const width of [390, 1100])
+  test(`map panel card at ${width}px is a row, photo beside the facts`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await setup(page, width < 960 ? 'dark' : 'light')
+    if (width < 960) await page.getByTestId('sale-view-trigger').click()
+    else await page.getByRole('button', { name: 'Mapa', exact: true }).click()
+    await page.locator('.casa-pin, .marker-cluster').first().waitFor({ state: 'visible' })
+    if (await page.locator('.marker-cluster').count())
+      await page.locator('.marker-cluster').first().click()
+    await page
+      .getByRole('button', {
+        name: 'U$S 150.000 · Apartamento de prueba 1 con terraza en Cordón',
+        exact: true,
+      })
+      .click()
+    const card = page.locator('.sale-map__panel .sale-card')
+    await expect(card).toBeVisible()
+    await card.scrollIntoViewIfNeeded()
+    const photo = (await card.locator('.property-card__photo').boundingBox())!
+    const main = (await card.locator('.property-card__main').boundingBox())!
+    expect(photo.x + photo.width).toBeLessThanOrEqual(main.x)
+    expect(Math.abs(photo.y - main.y)).toBeLessThan(24)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+    ).toBeTruthy()
+    await page.screenshot({ path: test.info().outputPath(`sale-map-card-${width}.png`) })
+  })
 test('desktop saved comparison, source costs, map point and zone navigation', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await setup(page, 'light')
@@ -296,12 +342,13 @@ test('desktop saved comparison, source costs, map point and zone navigation', as
     .nth(1)
     .getByRole('button', { name: 'Guardar aviso' })
     .click()
-  const visual = page.locator('[data-sale-key]').first().locator('.sale-card__visual')
-  const photo = visual.locator('.sale-card__photo')
+  const card = page.locator('[data-sale-key]').first()
+  const visual = card.locator('.property-card__photo')
+  const photo = visual.locator('.property-card__open')
   expect(
     Math.abs((await photo.boundingBox())!.width - (await visual.boundingBox())!.width)
   ).toBeLessThan(1)
-  const contrast = await visual.locator('.sale-card__save').evaluate(button => {
+  const contrast = await card.locator('.sale-card__save').evaluate(button => {
     const channels = (color: string) =>
       color
         .match(/[\d.]+/g)!
@@ -315,6 +362,7 @@ test('desktop saved comparison, source costs, map point and zone navigation', as
         })
         .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index]!, 0)
     const foreground = luminance(getComputedStyle(button.querySelector('.v-icon')!).color)
+    // Sobre la foto el botón es un círculo macizo de superficie: se mide contra su propio fondo.
     const background = luminance(getComputedStyle(button).backgroundColor)
     return (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05)
   })
@@ -361,11 +409,7 @@ test('individual page keeps own photos, costs and canonical; no catalogue mounte
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await setup(page)
-  await page
-    .locator('[data-sale-key]')
-    .first()
-    .getByRole('link', { name: 'Ver ficha', exact: true })
-    .click()
+  await page.locator('[data-sale-key]').first().locator('h3 a').click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(properties[0]!.title)
   await expect(page.locator('.sales-directory')).toHaveCount(0)
   await expect(page.locator('.sale-detail__facts')).toContainText('U$S 150.000')
@@ -458,4 +502,44 @@ test('mobile map opens visible own details; empty favourites stay empty and stor
       exact: true,
     })
   ).toBeFocused()
+})
+
+// Modo repaso (docs/app/MODO_REPASO.md): la foto de la tarjeta abre la vista rápida común; Guardar
+// usa los favoritos de siempre y Ocultar saca el aviso de la lista hasta devolverlo.
+test('la foto abre la vista rápida: guardar usa los favoritos, ocultar saca el aviso', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await setup(page, 'light')
+  const cards = page.locator('[data-sale-key]')
+  await cards.first().locator('.property-card__open').click()
+  const quickView = page.locator('.quick-view')
+  await expect(quickView).toBeVisible()
+  await expect(quickView.locator('.quick-view__title')).toHaveText(
+    'Apartamento de prueba 1 con terraza en Cordón'
+  )
+  await expect(quickView.locator('.quick-view__position')).toHaveText('Aviso 1 de 8')
+  await expect(page.getByTestId('quick-view-external')).toHaveAttribute(
+    'href',
+    /infocasas\.com\.uy/
+  )
+
+  const save = page.getByTestId('quick-view-save')
+  await save.click()
+  await expect(save).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByTestId('sale-saved-trigger')).toHaveAccessibleName('Guardados (1)', {
+    timeout: 10000,
+  })
+
+  await page.getByTestId('quick-view-hide').click()
+  await expect(quickView.locator('.quick-view__title')).toHaveText(
+    'Apartamento de prueba 2 con terraza en Cordón'
+  )
+  await page.getByTestId('quick-view-close').click()
+  await expect(quickView).toBeHidden()
+  await expect(page.locator('[data-sale-key]:visible')).toHaveCount(7)
+  await expect(page.getByTestId('hidden-notice')).toContainText('Ocultaste 1 aviso.')
+  await page.getByTestId('hidden-notice-open').click()
+  await page.getByTestId('hidden-notice-all').click()
+  await expect(page.locator('[data-sale-key]:visible')).toHaveCount(8)
 })

@@ -204,7 +204,7 @@ function onClick(creatorId: string, linkKind: 'video' | 'channel' | 'subscribe')
 
 .creator-videos__title a:hover,
 .creator-videos__title a:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .creator-videos__meta,
@@ -242,7 +242,7 @@ function onClick(creatorId: string, linkKind: 'video' | 'channel' | 'subscribe')
 
 .creator-videos__channel-name:hover,
 .creator-videos__channel-name:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 /* Renglón propio: un handle es una sola palabra larga y, al lado del nombre, se cortaba en la
@@ -263,6 +263,14 @@ function onClick(creatorId: string, linkKind: 'video' | 'channel' | 'subscribe')
 
 .creator-videos__subscribe {
   flex: 0 0 auto;
+}
+
+/* Dentro del artículo de una herramienta (`.tool-article :deep(a)` en ToolShell) todo `<a>` se
+   pinta con el color de enlace, y el botón —que es un `<a>`— quedaba azul sobre rojo, ilegible.
+   Tres clases para ganarle a esa regla sin `!important`. */
+.creator-videos .creator-videos__channel .creator-videos__subscribe {
+  color: #fff;
+  text-decoration: none;
 }
 
 .creator-videos__relationship {

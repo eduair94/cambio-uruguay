@@ -161,7 +161,7 @@
           >.
         </p>
 
-        <p v-if="loading" class="asesor__state">Buscando entre los avisos con ficha…</p>
+        <LoadingState v-if="loading" variant="block" label="Buscando entre los avisos con ficha…" />
         <p v-else-if="error || !candidatos.length" class="asesor__state">
           El asesor se está actualizando: todavía no tenemos fichas técnicas leídas de esta
           categoría. Mientras tanto, el directorio filtra por precio y marca.
@@ -245,8 +245,7 @@
       </div>
     </div>
 
-    <details class="asesor__rules">
-      <summary>Cómo lo calculamos</summary>
+    <CollapsibleSection class="asesor__rules" title="Cómo lo calculamos">
       <ul>
         <li v-if="categoria === 'heladera'">
           <strong>Litros:</strong> {{ EQUIPAR_ASESOR_LITROS_BASE }} L más
@@ -283,7 +282,7 @@
           dudoso. La ficha es lo que declara el vendedor: confirmalo en el aviso antes de comprar.
         </li>
       </ul>
-    </details>
+    </CollapsibleSection>
   </div>
 </template>
 

@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         ¿Cuándo se cobra el aguinaldo en Uruguay?
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         En 2026 el aguinaldo de diciembre se paga
         <strong>hasta el {{ AGUINALDO_2026_DECREE.decemberDeadline }}</strong
         >, que cae {{ AGUINALDO_2026_DECREE.decemberWeekday }}, por el
@@ -19,7 +19,7 @@
         vas del trabajo cobrás la parte proporcional, con cualquier antigüedad.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
+      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-calendar-alert" color="primary" class="mr-3 mt-1" />
           <div>
@@ -48,7 +48,7 @@
       </p>
 
       <div class="timeline">
-        <div v-for="m in AGUINALDO_MILESTONES" :key="m.key" class="milestone">
+        <div v-for="m in AGUINALDO_MILESTONES" :key="m.key" class="milestone cu-surface">
           <div class="milestone__head">
             <span class="milestone__badge">{{ m.key === 'primera' ? '1' : '2' }}</span>
             <div>
@@ -87,7 +87,7 @@
         </thead>
         <tbody>
           <tr v-for="row in AGUINALDO_2026_CALENDAR" :key="row.who">
-            <td data-label="Quién">
+            <td data-label="">
               <span class="font-weight-medium">{{ row.who }}</span>
             </td>
             <td data-label="Junio" class="cu-cell-prose text-caption text-medium-emphasis">
@@ -122,13 +122,13 @@
         cobra en efectivo o en la cuenta no integra la base, aunque cuente para otras cosas.
       </p>
 
-      <VCard variant="flat" class="formula-card pa-5 pa-md-6 mb-6">
-        <div class="formula">
-          <span class="term">total cobrado en dinero (12 meses)</span>
-          <span class="op">÷</span>
-          <span class="term is-law">12</span>
-          <span class="op">=</span>
-          <span class="term is-result">aguinaldo del período</span>
+      <VCard variant="flat" class="cu-surface pa-5 pa-md-6 mb-6">
+        <div class="cu-formula mb-3">
+          <span class="cu-term">total cobrado en dinero (12 meses)</span>
+          <span class="cu-formula-op">÷</span>
+          <span class="cu-term cu-term-law">12</span>
+          <span class="cu-formula-op">=</span>
+          <span class="cu-term cu-term-result">aguinaldo del período</span>
         </div>
         <p class="formula-note text-body-2 text-medium-emphasis mb-0">
           ¿Querés el número de tu caso? La
@@ -149,7 +149,7 @@
         </thead>
         <tbody>
           <tr v-for="rule in AGUINALDO_BASE_RULES" :key="rule.item">
-            <td data-label="Partida">
+            <td data-label="">
               <span class="font-weight-medium">{{ rule.item }}</span>
             </td>
             <td data-label="¿Integra?" class="text-no-wrap">
@@ -176,7 +176,7 @@
         existió sólo para el aguinaldo de 1960 (art. 6 de la misma ley). Con tres meses trabajados
         cobrás la doceava parte de esos tres meses.
       </p>
-      <VCard variant="flat" class="note-card pa-5">
+      <VCard variant="flat" class="note-card cu-surface pa-5">
         <p class="note-text mb-0">
           <VIcon icon="mdi-alert-circle-outline" color="warning" size="18" class="mr-1" />
           La única excepción es el <strong>despido por notoria mala conducta</strong>: en ese caso
@@ -203,7 +203,7 @@
         </thead>
         <tbody>
           <tr v-for="c in AGUINALDO_LATE_PAYMENT_CONSEQUENCES" :key="c.label">
-            <td data-label="Consecuencia">
+            <td data-label="">
               <span class="font-weight-medium">{{ c.label }}</span>
             </td>
             <td data-label="Detalle" class="cu-cell-prose text-caption text-medium-emphasis">
@@ -214,7 +214,7 @@
         </tbody>
       </VTable>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
+      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-office-building-marker-outline" color="primary" class="mr-3 mt-1" />
           <div>
@@ -244,11 +244,7 @@
       <p class="section-intro text-medium-emphasis mb-5">
         {{ AGUINALDO_UNREGISTERED.right }}
       </p>
-      <ol class="steps-list">
-        <li v-for="step in AGUINALDO_UNREGISTERED.steps" :key="step" class="text-body-2">
-          {{ step }}
-        </li>
-      </ol>
+      <StepList :steps="AGUINALDO_UNREGISTERED.steps" class="steps-list text-body-2" />
       <p class="section-intro text-body-2 text-medium-emphasis mb-0">
         Las tres puertas, con sus formularios y plazos, están en
         <NuxtLink :to="localePath('/denunciar-trabajo-en-negro-uruguay')"
@@ -269,13 +265,13 @@
       <p class="section-intro text-medium-emphasis mb-3">
         {{ AGUINALDO_CONSTRUCTION.lastEdition }}
       </p>
-      <VCard variant="flat" class="note-card pa-5 mb-3">
+      <VCard variant="flat" class="note-card cu-surface pa-5 mb-3">
         <p class="note-text mb-0">
           <VIcon icon="mdi-information-outline" color="warning" size="18" class="mr-1" />
           {{ AGUINALDO_CONSTRUCTION.notFondoSocial }}
         </p>
       </VCard>
-      <VCard variant="flat" class="note-card pa-5">
+      <VCard variant="flat" class="note-card cu-surface pa-5">
         <p class="note-text mb-0">
           <VIcon icon="mdi-file-document-outline" color="warning" size="18" class="mr-1" />
           {{ AGUINALDO_CONSTRUCTION.irpfNote }}
@@ -301,7 +297,7 @@
         </thead>
         <tbody>
           <tr v-for="l in AGUINALDO_LEAVE_CASES" :key="l.situation">
-            <td data-label="Situación">
+            <td data-label="">
               <span class="font-weight-medium">{{ l.situation }}</span>
             </td>
             <td
@@ -321,7 +317,7 @@
       <p class="section-intro text-medium-emphasis mb-3">
         {{ AGUINALDO_RETIREES.detail }} {{ AGUINALDO_RETIREES.benefit }}
       </p>
-      <VCard variant="flat" class="note-card pa-5">
+      <VCard variant="flat" class="note-card cu-surface pa-5">
         <p class="note-text mb-0">
           <VIcon icon="mdi-account-cash-outline" color="warning" size="18" class="mr-1" />
           {{ AGUINALDO_RETIREES.eligibility }}
@@ -351,40 +347,26 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/herramientas/calculadora-aguinaldo')" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath('/herramientas/calculadora-aguinaldo')">
           Calculadora de aguinaldo
-        </VBtn>
-        <VBtn
-          :to="localePath('/herramientas/calculadora-sueldo-liquido')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/herramientas/calculadora-sueldo-liquido')">
           Calculadora de sueldo líquido
-        </VBtn>
-        <VBtn :to="localePath('/seguro-de-paro-uruguay')" variant="tonal" size="small">
-          Seguro de paro
-        </VBtn>
-        <VBtn :to="localePath('/embargo-de-sueldo-uruguay')" variant="tonal" size="small">
-          Embargo de sueldo
-        </VBtn>
-        <VBtn :to="localePath('/cuanto-me-tienen-que-pagar-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/seguro-de-paro-uruguay')"> Seguro de paro </RowItem>
+        <RowItem :to="localePath('/embargo-de-sueldo-uruguay')"> Embargo de sueldo </RowItem>
+        <RowItem :to="localePath('/cuanto-me-tienen-que-pagar-uruguay')">
           Cuánto me tienen que pagar
-        </VBtn>
-        <VBtn :to="localePath('/denunciar-trabajo-en-negro-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/denunciar-trabajo-en-negro-uruguay')">
           Denunciar trabajo en negro
-        </VBtn>
-        <VBtn :to="localePath('/accidente-de-trabajo-uruguay')" variant="tonal" size="small">
-          Accidente de trabajo
-        </VBtn>
-        <VBtn
-          :to="localePath('/guias/aguinaldo-casos-especiales-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/accidente-de-trabajo-uruguay')"> Accidente de trabajo </RowItem>
+        <RowItem :to="localePath('/guias/aguinaldo-casos-especiales-uruguay')">
           Casos especiales del aguinaldo
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->
@@ -530,12 +512,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .formula-note,
 .sources-note {
@@ -549,14 +525,6 @@ useHead(() => ({
   margin-top: 0;
 }
 
-.warn-card,
-.formula-card,
-.note-card,
-.milestone {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 14px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .warn-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }
@@ -581,17 +549,17 @@ useHead(() => ({
   flex: 0 0 auto;
   width: 30px;
   height: 30px;
-  border-radius: 9px;
+  border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
   background: rgba(var(--v-theme-primary), 0.16);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .milestone__when {
   font-size: 0.95rem;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 600;
 }
 .milestone__source {
@@ -601,39 +569,15 @@ useHead(() => ({
   line-height: 1.55;
 }
 
-.formula {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.95rem;
-  margin-bottom: 12px;
-}
-.formula .term {
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.06);
-}
-.formula .term.is-law {
-  background: rgba(var(--v-theme-primary), 0.16);
-  font-weight: 600;
-}
-.formula .term.is-result {
-  background: rgba(22, 199, 132, 0.16);
-  font-weight: 600;
-}
-.formula .op {
-  opacity: 0.6;
-}
 .formula-note :deep(a),
 .formula-note a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 600;
   text-decoration: none;
 }
 .formula-note :deep(a:hover),
 .formula-note a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .base-table :deep(th) {
@@ -641,22 +585,15 @@ useHead(() => ({
 }
 
 .steps-list {
-  padding-left: 1.3rem;
-  margin-top: 0;
   margin-bottom: 16px;
-  max-width: 72ch;
-}
-.steps-list li {
-  margin-bottom: 8px;
-  line-height: 1.55;
 }
 .section-intro a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 600;
   text-decoration: none;
 }
 .section-intro a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .sources-list {
@@ -668,6 +605,6 @@ useHead(() => ({
   line-height: 1.5;
 }
 .sources-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 </style>

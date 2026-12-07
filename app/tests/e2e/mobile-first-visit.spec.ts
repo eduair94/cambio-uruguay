@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { usePublicCatalogue } from './support/publicCatalogue'
+import { expectCatalogueResults, usePublicCatalogue } from './support/publicCatalogue'
 
 test.use({
   extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' },
@@ -8,7 +8,8 @@ test.use({
 
 for (const width of [320, 390]) {
   test(`first visit stays usable without automatic promotions at ${width}px`, async ({ page }) => {
-    test.setTimeout(180000)
+    // Room for one slow catalogue read retried (support/publicCatalogue.ts) on top of the consent.
+    test.setTimeout(240_000)
     await page.setViewportSize({ width, height: 844 })
     const errors: string[] = []
     const chatRequests: string[] = []
@@ -36,7 +37,7 @@ for (const width of [320, 390]) {
       .locator('.v-field__input')
       .click()
     await page.getByRole('option', { name: 'Menor alquiler', exact: true }).click()
-    await expect(page.locator('.rental-card').first()).toBeVisible()
+    await expectCatalogueResults(page, '.rental-card')
 
     await page.clock.install()
     const captured = await page.evaluate(() => {

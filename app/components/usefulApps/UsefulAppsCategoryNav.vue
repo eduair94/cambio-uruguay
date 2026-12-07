@@ -1,11 +1,11 @@
 <template>
   <nav class="ua-tabs" aria-label="Categorías de apps">
     <!-- Pantalla ancha: todas las categorías a la vista, en pastillas que envuelven. -->
-    <ul class="ua-tabs__list">
+    <ul class="ua-tabs__list cu-list-reset">
       <li v-for="tab in tabs" :key="tab.id">
         <a
           :href="tab.href"
-          class="ua-tabs__pill"
+          class="ua-tabs__pill cu-link"
           :class="{ 'ua-tabs__pill--current': tab.id === current }"
           :aria-current="tab.id === current ? 'true' : undefined"
           @click="onSelect($event, tab.id)"
@@ -31,7 +31,7 @@
         </span>
         <VIcon class="ua-tabs__chevron" size="24" aria-hidden="true">mdi-chevron-down</VIcon>
       </summary>
-      <ul class="ua-tabs__menu-list">
+      <ul class="ua-tabs__menu-list cu-list-reset">
         <li v-for="tab in tabs" :key="tab.id">
           <a
             :href="tab.href"
@@ -91,9 +91,6 @@ function onSelect(event: MouseEvent, tab: UsefulAppsTab) {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .ua-tabs__pill {
   display: inline-flex;
@@ -104,11 +101,8 @@ function onSelect(event: MouseEvent, tab: UsefulAppsTab) {
   border: 1px solid rgba(var(--v-border-color), 0.25);
   border-radius: 999px;
   background: rgb(var(--v-theme-surface));
-  color: rgb(var(--v-theme-link));
   font-size: 0.875rem;
-  font-weight: 600;
   line-height: 1.3;
-  text-decoration: none;
   white-space: nowrap;
 }
 .ua-tabs__pill:hover {
@@ -151,7 +145,7 @@ function onSelect(event: MouseEvent, tab: UsefulAppsTab) {
   display: none;
 }
 .ua-tabs__summary-icon {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .ua-tabs__summary-text {
   display: flex;
@@ -177,9 +171,6 @@ function onSelect(event: MouseEvent, tab: UsefulAppsTab) {
   transform: rotate(180deg);
 }
 .ua-tabs__menu-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   border-top: 1px solid rgba(var(--v-border-color), 0.15);
 }
 .ua-tabs__menu-list > li + li {

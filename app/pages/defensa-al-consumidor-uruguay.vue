@@ -5,13 +5,13 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Defensa del Consumidor: qué puede hacer por vos y qué no
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         Casi todo el mundo llega al reclamo esperando que le devuelvan la plata, y no es lo que el
         organismo hace. Entender el límite cambia cómo se usa la herramienta — y hay
         <strong>dos palancas en la ley</strong> que casi nadie usa y que sí inclinan el caso.
       </p>
 
-      <VCard class="thesis-card pa-5 pa-md-6" variant="flat">
+      <VCard class="cu-panel thesis-card pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-scale-balance" color="primary" class="mr-3 mt-1" />
           <div>
@@ -20,7 +20,7 @@
             <p class="mb-0 text-body-2">
               Y a ese juez podés ir vos: hasta 100 UR, un reclamo de consumo tramita ante el Juzgado
               de Paz sin asistencia letrada obligatoria (Ley 18.507). Está en
-              <NuxtLink :to="localePath('/reclamar-sin-abogado-uruguay')" class="def-link">
+              <NuxtLink :to="localePath('/reclamar-sin-abogado-uruguay')" class="def-link cu-link">
                 reclamar sin abogado: hasta cuánto y por qué vía </NuxtLink
               >, con el tope en pesos de hoy, el timbre del 1 % y los plazos de la audiencia.
             </p>
@@ -36,7 +36,12 @@
         <VCol cols="12" md="6">
           <div class="text-overline mb-3">Puede</div>
           <div class="d-flex flex-column ga-3">
-            <VCard v-for="p in canDo" :key="p.title" variant="flat" class="power-card can pa-4">
+            <VCard
+              v-for="p in canDo"
+              :key="p.title"
+              variant="flat"
+              class="cu-panel power-card can pa-4"
+            >
               <div class="d-flex align-start">
                 <VIcon
                   icon="mdi-check-circle-outline"
@@ -60,7 +65,7 @@
               v-for="p in cannotDo"
               :key="p.title"
               variant="flat"
-              class="power-card cannot pa-4"
+              class="cu-panel power-card cannot pa-4"
             >
               <div class="d-flex align-start">
                 <VIcon
@@ -90,7 +95,7 @@
       </p>
       <VRow>
         <VCol v-for="l in DEFENSE_LEVERS" :key="l.title" cols="12" md="6">
-          <VCard variant="flat" class="lever-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel lever-card pa-5 h-100">
             <VIcon icon="mdi-arrow-decision-outline" color="primary" class="mb-2" />
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ l.title }}</h3>
             <p class="mb-3 text-medium-emphasis">{{ l.detail }}</p>
@@ -110,7 +115,7 @@
 
       <VRow class="mb-2">
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="warn-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel warn-card pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">
               No hay arrepentimiento en la tienda
             </h3>
@@ -118,7 +123,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="highlight-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel highlight-card pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">Pero lo que anunció, lo obliga</h3>
             <p class="mb-0">{{ IN_STORE_POLICY_RULE }}</p>
           </VCard>
@@ -127,7 +132,7 @@
 
       <VRow>
         <VCol v-for="r in STORE_RULES" :key="r.title" cols="12" md="6">
-          <VCard variant="flat" class="plain-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <VIcon :icon="r.icon" color="primary" class="mb-2" />
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ r.title }}</h3>
             <p class="mb-3 text-medium-emphasis">{{ r.detail }}</p>
@@ -144,10 +149,10 @@
     <!-- Abusive clauses -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">La letra chica que no vale</h2>
-      <VCard variant="flat" class="highlight-card pa-5 pa-md-6 mb-4">
+      <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6 mb-4">
         <p class="mb-0">{{ ABUSIVE_CLAUSE_RULE }}</p>
       </VCard>
-      <VCard variant="flat" class="plain-card pa-5">
+      <VCard variant="flat" class="cu-panel pa-5">
         <h3 class="text-subtitle-1 font-weight-bold mb-2">Ejemplos que enumera la ley</h3>
         <ul class="mb-0 pl-4 text-medium-emphasis">
           <li v-for="(c, i) in ABUSIVE_CLAUSE_EXAMPLES" :key="i">{{ c }}</li>
@@ -158,19 +163,13 @@
     <!-- Steps -->
     <section id="reclamo" class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Cómo se hace el reclamo</h2>
-      <VRow class="mb-4">
-        <VCol v-for="s in DEFENSE_STEPS" :key="s.n" cols="12" md="6">
-          <VCard variant="flat" class="step-card pa-5 h-100">
-            <div class="d-flex align-baseline mb-1">
-              <div class="step-n mr-3">{{ s.n }}</div>
-              <h3 class="text-subtitle-1 font-weight-bold mb-0">{{ s.title }}</h3>
-            </div>
-            <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
-          </VCard>
-        </VCol>
-      </VRow>
+      <StepList class="mb-4">
+        <StepListItem v-for="s in DEFENSE_STEPS" :key="s.n" :n="s.n" :title="s.title">
+          <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
+        </StepListItem>
+      </StepList>
 
-      <VCard variant="flat" class="tramite-card pa-5 pa-md-6">
+      <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
         <div class="text-overline mb-3">El trámite</div>
         <VTable density="compact" class="tramite-table mb-4">
           <tbody>
@@ -238,23 +237,15 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/derechos-consumidor-compras-online')" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath('/derechos-consumidor-compras-online')">
           Comprar online: tus derechos
-        </VBtn>
-        <VBtn :to="localePath('/reclamar-sin-abogado-uruguay')" variant="tonal" size="small">
-          Reclamar sin abogado
-        </VBtn>
-        <VBtn :to="localePath('/a-quien-le-reclamo-uruguay')" variant="tonal" size="small">
-          A quién le reclamo
-        </VBtn>
-        <VBtn :to="localePath('/estafas-uruguay')" variant="tonal" size="small">
-          Me estafaron
-        </VBtn>
-        <VBtn :to="localePath('/saldar-deudas-uruguay')" variant="tonal" size="small">
-          Saldar deudas
-        </VBtn>
-      </div>
+        </RowItem>
+        <RowItem :to="localePath('/reclamar-sin-abogado-uruguay')"> Reclamar sin abogado </RowItem>
+        <RowItem :to="localePath('/a-quien-le-reclamo-uruguay')"> A quién le reclamo </RowItem>
+        <RowItem :to="localePath('/estafas-uruguay')"> Me estafaron </RowItem>
+        <RowItem :to="localePath('/saldar-deudas-uruguay')"> Saldar deudas </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->
@@ -265,7 +256,7 @@
         y con las publicaciones del Ministerio de Economía y Finanzas. Es información de referencia,
         no asesoramiento legal.
       </p>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list cu-sources">
         <li v-for="s in DEFENSE_SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -383,50 +374,12 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.def-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
 .def-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .def-page {
   max-width: 1180px;
-}
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
-
-.thesis-card,
-.power-card,
-.lever-card,
-.warn-card,
-.highlight-card,
-.plain-card,
-.step-card,
-.tramite-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .thesis-card,
-.v-theme--light .power-card,
-.v-theme--light .lever-card,
-.v-theme--light .warn-card,
-.v-theme--light .highlight-card,
-.v-theme--light .plain-card,
-.v-theme--light .step-card,
-.v-theme--light .tramite-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
 }
 .thesis-card,
 .highlight-card {
@@ -443,25 +396,11 @@ useHead(() => ({
   border-color: rgba(var(--v-theme-primary), 0.3);
 }
 
-.step-n {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.2;
-  color: rgb(var(--v-theme-primary));
-  font-variant-numeric: tabular-nums;
-}
-
 .tramite-table :deep(td) {
   font-size: 0.875rem;
 }
 .tramite-table :deep(td:first-child) {
   color: rgba(var(--v-theme-on-surface), 0.7);
   width: 40%;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

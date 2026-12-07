@@ -18,7 +18,7 @@
     </header>
 
     <!-- Entradas -->
-    <VCard class="pa-4 pa-sm-6 mb-6">
+    <VCard variant="elevated" class="pa-4 pa-sm-6 mb-6">
       <div class="cv-section-title">Tu situación</div>
       <VRow class="mb-1">
         <VCol cols="12" md="4">
@@ -207,7 +207,7 @@
         >. Antes de repartir un ingreso que no cubre el piso, conviene revisar qué apoyos del Estado
         te corresponden: repartir un faltante no lo hace desaparecer.
       </p>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn size="small" color="primary" :to="localePath('/vivir-con-25000-pesos-uruguay')">
           Vivir con un ingreso bajo
         </VBtn>
@@ -327,6 +327,13 @@
         tabla: no es de hoy y no se hace pasar por de hoy.
       </p>
     </section>
+
+    <!-- En video: un creador uruguayo que contesta lo mismo (utils/creatorVideos.ts) -->
+    <CreatorVideos
+      page="/plan-de-vida-uruguay"
+      title="Programar el año con la plata, en video"
+      intro="Un creador uruguayo muestra cómo planificar el año financiero paso a paso para no improvisar. Si te sirve, suscribite a su canal."
+    />
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" class="mb-8" />
 

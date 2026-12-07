@@ -79,7 +79,7 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
               </thead>
               <tbody>
                 <tr v-for="row in rentRows" :key="row.bedrooms">
-                  <td data-label="Vivienda">
+                  <td data-label="">
                     {{ row.bedrooms }} {{ row.bedrooms === 1 ? 'dormitorio' : 'dormitorios' }}
                   </td>
                   <td data-label="Tope en UR">{{ row.maxUr }} UR</td>
@@ -508,13 +508,5 @@ useHead(() => ({
 .subsidy-table :deep(th) {
   font-weight: 700;
   white-space: nowrap;
-}
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.cu-link:hover {
-  text-decoration: underline;
 }
 </style>

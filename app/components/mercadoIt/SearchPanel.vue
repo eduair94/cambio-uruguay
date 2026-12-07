@@ -23,16 +23,18 @@
 
     <div class="presets">
       <span>Probá con</span>
-      <button
+      <VBtn
         v-for="p in PRESETS"
         :key="p"
-        type="button"
-        class="preset"
+        :variant="query.q === p ? 'tonal' : 'outlined'"
+        :color="query.q === p ? 'primary' : undefined"
         :aria-pressed="query.q === p"
+        size="small"
+        rounded="pill"
         @click="apply({ q: p, page: 1 })"
       >
         {{ p }}
-      </button>
+      </VBtn>
     </div>
 
     <div class="filters">
@@ -129,7 +131,7 @@
 
     <div class="status" aria-live="polite">
       <template v-if="error">El buscador no respondió. Probá de nuevo en un rato.</template>
-      <template v-else-if="!data">Buscando…</template>
+      <LoadingState v-else-if="!data" label="Buscando…" />
       <template v-else>
         <strong>{{ fmtInt(data.total) }}</strong> {{ data.total === 1 ? 'texto' : 'textos'
         }}{{ query.q ? ` con «${query.q}»` : '' }}
@@ -398,20 +400,6 @@ const feed = useInfiniteFeed<SearchResponse['items'][number]>({
   align-items: center;
   font-size: 0.85rem;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.preset {
-  font: inherit;
-  font-size: 0.85rem;
-  color: rgb(var(--v-theme-on-surface));
-  background: transparent;
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 999px;
-  padding: 2px 10px;
-  cursor: pointer;
-}
-.preset:hover,
-.preset[aria-pressed='true'] {
-  border-color: rgb(var(--v-theme-primary));
 }
 .filters {
   display: grid;

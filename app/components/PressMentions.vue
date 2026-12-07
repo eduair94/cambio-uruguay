@@ -83,7 +83,7 @@ function formatDate(iso: string): string {
         <span class="font-weight-bold text-body-2">{{ m.author }}</span>
         <span v-if="m.handle" class="text-caption text-medium-emphasis">@{{ m.handle }}</span>
         <VChip size="x-small" variant="outlined">{{ m.authorNote }}</VChip>
-        <span class="text-caption text-medium-emphasis ml-auto">
+        <span class="text-caption text-medium-emphasis cu-trail">
           <time :datetime="m.date">{{ formatDate(m.date) }}</time>
         </span>
       </div>
@@ -109,7 +109,7 @@ function formatDate(iso: string): string {
         {{ m.ourTake }}
       </p>
 
-      <div class="d-flex flex-wrap ga-2 mention-actions">
+      <div class="d-flex flex-wrap ga-2 mention-actions cu-actions">
         <VBtn
           :href="m.url"
           target="_blank"

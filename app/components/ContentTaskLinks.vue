@@ -46,8 +46,7 @@ function trackNavigation(destination: string) {
   color: rgb(var(--v-theme-link));
   font-weight: 600;
   line-height: 1.5;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-decoration: var(--cu-link-line);
 }
 
 .content-task-links a:focus-visible {

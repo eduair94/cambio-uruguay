@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Pensión alimenticia en Uruguay: cuánto es y cómo se fija
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         No hay porcentaje. El artículo 46 del Código de la Niñez y la Adolescencia manda que la
         prestación sea
         <strong
@@ -17,7 +17,7 @@
         cuando el tribunal no tiene información sobre los ingresos del obligado.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
+      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-scale-balance" color="primary" class="mr-3 mt-1" />
           <div>
@@ -34,6 +34,8 @@
       </VCard>
     </header>
 
+    <RelatedInline class="mb-10" />
+
     <!-- El piso del art. 46 -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">El único número que la ley escribe</h2>
@@ -44,7 +46,7 @@
         alimenticia universal mínima.
       </p>
 
-      <VCard variant="flat" class="floor-card pa-5 pa-md-6">
+      <VCard variant="flat" class="cu-surface pa-5 pa-md-6">
         <div class="floor-figure">
           <span class="floor-value">{{ money(floorUyu) }}</span>
           <span class="floor-unit">= {{ UNIVERSAL_FLOOR_BPC }} BPC por núcleo familiar</span>
@@ -73,7 +75,7 @@
 
       <VRow dense>
         <VCol v-for="item in SUPPORT_COVERS" :key="item.key" cols="12" sm="6" md="4">
-          <VCard variant="flat" class="item-card pa-4 h-100">
+          <VCard variant="flat" class="cu-surface pa-4 h-100">
             <p class="item-label font-weight-medium mb-2">{{ item.label }}</p>
             <p class="item-detail text-body-2 text-medium-emphasis mb-0">{{ item.detail }}</p>
           </VCard>
@@ -103,7 +105,7 @@
         </li>
       </ul>
 
-      <VCard variant="flat" class="age-card pa-5 mt-6">
+      <VCard variant="flat" class="cu-surface pa-5 mt-6">
         <div class="text-overline mb-2">Hasta cuándo se debe</div>
         <p class="age-text mb-0">
           Son acreedores los niños y adolescentes, y también los
@@ -133,7 +135,7 @@
         </thead>
         <tbody>
           <tr v-for="t in SUPPORT_TRAITS" :key="t.key">
-            <td data-label="Regla">
+            <td data-label="">
               <span class="font-weight-medium">{{ t.label }}</span>
             </td>
             <td data-label="Qué significa" class="text-body-2">{{ t.detail }}</td>
@@ -155,7 +157,7 @@
 
       <VRow dense>
         <VCol v-for="lever in NON_PAYMENT_LEVERS" :key="lever.key" cols="12" md="4">
-          <VCard variant="flat" class="lever-card pa-5 h-100 d-flex flex-column">
+          <VCard variant="flat" class="cu-surface pa-5 h-100 d-flex flex-column">
             <div class="text-overline mb-2">{{ lever.norm }}</div>
             <p class="lever-label font-weight-medium mb-2">{{ lever.label }}</p>
             <p class="lever-detail text-body-2 text-medium-emphasis mb-4">{{ lever.detail }}</p>
@@ -202,7 +204,7 @@
         </tbody>
       </VTable>
 
-      <VCard variant="flat" class="warn-card pa-5 pa-md-6 mt-6">
+      <VCard variant="flat" class="warn-card cu-surface pa-5 pa-md-6 mt-6">
         <div class="d-flex align-start">
           <VIcon icon="mdi-alert-outline" color="primary" class="mr-3 mt-1" />
           <div>
@@ -258,27 +260,15 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/embargo-de-sueldo-uruguay')" variant="tonal" size="small">
-          Embargo de sueldo
-        </VBtn>
-        <VBtn :to="localePath('/salir-del-clearing')" variant="tonal" size="small">
-          Salir del Clearing
-        </VBtn>
-        <VBtn
-          :to="localePath('/herramientas/calculadora-sueldo-liquido')"
-          variant="tonal"
-          size="small"
-        >
+      <RowList>
+        <RowItem :to="localePath('/embargo-de-sueldo-uruguay')"> Embargo de sueldo </RowItem>
+        <RowItem :to="localePath('/salir-del-clearing')"> Salir del Clearing </RowItem>
+        <RowItem :to="localePath('/herramientas/calculadora-sueldo-liquido')">
           Calculadora de sueldo líquido
-        </VBtn>
-        <VBtn :to="localePath('/indicadores/bpc')" variant="tonal" size="small">
-          Cuánto vale la BPC
-        </VBtn>
-        <VBtn :to="localePath('/a-quien-le-reclamo-uruguay')" variant="tonal" size="small">
-          A quién le reclamo
-        </VBtn>
-      </div>
+        </RowItem>
+        <RowItem :to="localePath('/indicadores/bpc')"> Cuánto vale la BPC </RowItem>
+        <RowItem :to="localePath('/a-quien-le-reclamo-uruguay')"> A quién le reclamo </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->
@@ -424,12 +414,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .sources-note {
   max-width: 72ch;
@@ -449,15 +433,6 @@ useHead(() => ({
   margin-top: 8px;
 }
 
-.warn-card,
-.item-card,
-.lever-card,
-.floor-card,
-.age-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 14px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .warn-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }
@@ -546,6 +521,6 @@ useHead(() => ({
   line-height: 1.5;
 }
 .sources-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 </style>

@@ -37,7 +37,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
             <VIcon icon="mdi-chair-rolling" size="64" />
           </div>
 
-          <ul v-if="product.images.length > 1" class="thumbs">
+          <ul v-if="product.images.length > 1" class="thumbs cu-list-reset">
             <li v-for="(image, index) in product.images.slice(0, 5)" :key="image.url">
               <button
                 type="button"
@@ -68,20 +68,20 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
           <h1>{{ product.name }}</h1>
 
           <div class="detail-rating">
-            <span class="stars" role="img" :aria-label="ratingAria">
-              <VIcon
-                v-for="(icon, index) in starIcons(product.stars)"
-                :key="index"
-                :icon="icon"
-                size="20"
-              />
+            <!-- Con pocas opiniones no hay nota: se dice cuántas son y qué dicen (el detalle de la
+                 fuente: "9 opiniones en r/CharruaDevs (8 a favor, 0 en contra)"). -->
+            <span v-if="!fewOpinions" class="stars" role="img" :aria-label="ratingAria">
+              <StarGlyphs :value="Math.round((shownStars(product) ?? 0) * 2) / 2" size="20" />
             </span>
-            <strong v-if="product.stars !== null">{{ product.stars.toFixed(1) }}</strong>
+            <strong v-if="shownStars(product) !== null">{{ product.stars!.toFixed(1) }}</strong>
             <span class="rating-count">
               {{
-                product.ratingCount
-                  ? t('chairMarket.ratingCount', { count: product.ratingCount })
-                  : t('chairMarket.noRating')
+                fewOpinions
+                  ? (product.ratingSignals[0]?.detail ??
+                    t('chairMarket.fewOpinions', { count: product.ratingCount }))
+                  : product.ratingCount
+                    ? t('chairMarket.ratingCount', { count: product.ratingCount })
+                    : t('chairMarket.noRating')
               }}
             </span>
             <a
@@ -151,7 +151,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
             <span>{{ t('chairDetail.offerCount', { count: group.offers.length }) }}</span>
           </h3>
 
-          <table class="offer-table cu-mobile-cards">
+          <VTable class="offer-table cu-mobile-cards">
             <thead>
               <tr>
                 <th scope="col">{{ t('chairDetail.seller') }}</th>
@@ -207,7 +207,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
                 </td>
               </tr>
             </tbody>
-          </table>
+          </VTable>
         </div>
 
         <p class="disclaimer">
@@ -310,7 +310,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
       >
         <h2 id="signals-title">{{ t('chairDetail.signalsTitle') }}</h2>
         <p class="block-lead">{{ t('chairDetail.signalsLead') }}</p>
-        <ul class="signal-list">
+        <ul class="signal-list cu-list-reset">
           <VCard
             v-for="signal in product.ratingSignals"
             :key="signal.source"
@@ -321,7 +321,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
           >
             <div class="signal-head">
               <strong>{{ t(`chairDetail.signal.${signal.source}`) }}</strong>
-              <span>{{ signal.stars.toFixed(1) }} ★</span>
+              <span v-if="!fewOpinions">{{ signal.stars.toFixed(1) }} ★</span>
               <span class="signal-weight">{{ Math.round(signal.weight * 100) }}%</span>
             </div>
             <p>{{ signal.detail }}</p>
@@ -376,19 +376,19 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
       <section v-if="product.specs.length" class="detail-block" aria-labelledby="specs-title">
         <h2 id="specs-title">{{ t('chairDetail.specsTitle') }}</h2>
         <p class="block-lead">{{ t('chairDetail.specsLead') }}</p>
-        <table class="spec-table cu-mobile-cards">
+        <VTable class="spec-table cu-mobile-cards">
           <tbody>
             <tr v-for="spec in product.specs" :key="spec.id">
               <th scope="row">{{ spec.label }}</th>
               <td :data-label="spec.label">{{ spec.value }}</td>
             </tr>
           </tbody>
-        </table>
+        </VTable>
       </section>
 
       <section v-if="product.reviews.length" class="detail-block" aria-labelledby="reviews-title">
         <h2 id="reviews-title">{{ t('chairDetail.reviewsTitle') }}</h2>
-        <ul class="review-list">
+        <ul class="review-list cu-list-reset">
           <VCard
             v-for="review in product.reviews"
             :key="review.sourceUrl"
@@ -413,7 +413,7 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
       <section v-if="related.length" class="detail-block" aria-labelledby="related-title">
         <h2 id="related-title">{{ t('chairDetail.relatedTitle') }}</h2>
         <p class="block-lead">{{ t('chairDetail.relatedLead') }}</p>
-        <ul class="related-grid">
+        <ul class="related-grid cu-list-reset">
           <li v-for="item in related" :key="item.slug" class="related-card">
             <NuxtLink :to="localePath(`/sillas-escritorio-uruguay/${item.slug}`)">
               <span class="related-card__media" aria-hidden="true">
@@ -428,9 +428,9 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
               </span>
               <span class="related-card__body">
                 <strong>{{ item.name }}</strong>
-                <span v-if="item.stars !== null" class="related-card__rating">
+                <span v-if="shownStars(item) !== null" class="related-card__rating">
                   <VIcon icon="mdi-star" size="14" />
-                  {{ item.stars.toFixed(1) }}
+                  {{ item.stars!.toFixed(1) }}
                   <span v-if="item.ratingCount">
                     {{ t('chairMarket.ratingCount', { count: item.ratingCount }) }}
                   </span>
@@ -465,7 +465,7 @@ import {
   formatChairPrice,
   offersByPlatform,
   priceTrend,
-  starIcons,
+  shownStars,
   type ChairCatalogMeta,
   type ChairCatalogOffer,
   type ChairCatalogProduct,
@@ -477,6 +477,7 @@ interface ChairDetailResponse {
   product: ChairCatalogProduct | null
   meta: ChairCatalogMeta | null
   related: ChairCatalogProduct[]
+  successor?: string
 }
 
 const { t, locale } = useI18n()
@@ -488,6 +489,14 @@ const chairDataKey = `chair-detail-${slug.value}`
 const { data, pending } = await useAsyncData<ChairDetailResponse>(chairDataKey, () =>
   $fetch(`/api/chairs/${slug.value}`)
 )
+
+// La tienda le cambió el título a la silla y el mismo producto quedó bajo otro slug: la URL vieja
+// pasa a la ficha viva con un 301, en vez de mostrar el precio de hace un mes como si fuera de hoy.
+if (data.value?.successor) {
+  await navigateTo(localePath(`/sillas-escritorio-uruguay/${data.value.successor}`), {
+    redirectCode: 301,
+  })
+}
 
 const product = computed(() => data.value?.product ?? null)
 const meta = computed(() => data.value?.meta ?? null)
@@ -521,13 +530,20 @@ const confidenceColor = computed(() =>
       : 'warning'
 )
 
+/** Rated, but on too few opinions to show the rating as a grade (`shownStars`). */
+const fewOpinions = computed(
+  () => !!product.value && product.value.stars !== null && shownStars(product.value) === null
+)
+
 const ratingAria = computed(() =>
   !product.value || product.value.stars === null
     ? t('chairMarket.noRating')
-    : t('chairMarket.ratingAria', {
-        stars: product.value.stars.toFixed(1),
-        count: product.value.ratingCount,
-      })
+    : fewOpinions.value
+      ? t('chairMarket.fewOpinions', { count: product.value.ratingCount })
+      : t('chairMarket.ratingAria', {
+          stars: product.value.stars.toFixed(1),
+          count: product.value.ratingCount,
+        })
 )
 
 // La nota de arriba es un compuesto de terceros: al lado van las fuentes que la arman, con enlace
@@ -749,9 +765,6 @@ useHead(() => ({
 .thumbs {
   display: flex;
   gap: 8px;
-  list-style: none;
-  padding: 0;
-  margin: 0;
 }
 
 .thumbs button {
@@ -867,7 +880,7 @@ useHead(() => ({
 }
 
 .price-panel__lead {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .detail-block {
@@ -904,27 +917,11 @@ useHead(() => ({
   opacity: 0.7;
 }
 
-.offer-table,
-.spec-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
 .offer-table th,
 .offer-table td,
 .spec-table th,
 .spec-table td {
-  text-align: left;
-  padding: 8px 10px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.14);
   vertical-align: top;
-}
-
-.offer-table thead th {
-  font-size: 0.75rem;
-  letter-spacing: 0.0333em;
-  text-transform: uppercase;
-  opacity: 0.72;
 }
 
 .offer-table tr.is-best {
@@ -967,7 +964,7 @@ useHead(() => ({
   display: block;
   width: 100%;
   height: 120px;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .sparkline-bound {
@@ -1037,9 +1034,6 @@ useHead(() => ({
 }
 
 .signal-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 14px;
@@ -1125,15 +1119,12 @@ useHead(() => ({
 }
 
 .reddit-evidence footer a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 600;
   text-decoration: none;
 }
 
 .review-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1155,9 +1146,6 @@ useHead(() => ({
 }
 
 .related-grid {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 14px;
@@ -1269,7 +1257,7 @@ useHead(() => ({
 
 .detail-foot a:hover,
 .detail-foot a:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 @media (max-width: 960px) {

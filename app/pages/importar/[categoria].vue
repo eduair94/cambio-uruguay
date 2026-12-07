@@ -14,7 +14,7 @@
           </div>
 
           <!-- Encabezado -->
-          <VCard class="overflow-hidden mb-6" elevation="8">
+          <VCard variant="elevated" class="overflow-hidden mb-6" elevation="8">
             <div class="bg-gradient-tool pa-6 on-dark">
               <div class="d-flex align-center ga-4 flex-wrap">
                 <VAvatar size="56" class="d-none d-md-flex bg-white">
@@ -98,35 +98,33 @@
           <!-- Tributo por tributo -->
           <section class="mb-8">
             <h2 class="text-h6 font-weight-bold mb-3">Impuestos, uno por uno</h2>
-            <div class="table-scroll">
-              <table class="category-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Tributo</th>
-                    <th>Esta categoría</th>
-                    <th>Por qué</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="line in category.taxes" :key="line.concept">
-                    <td>{{ line.concept }}</td>
-                    <td data-label="Esta categoría" class="font-weight-bold">{{ line.value }}</td>
-                    <td data-label="Por qué">
-                      {{ line.detail }}
-                      <a
-                        v-if="line.source"
-                        :href="line.source.url"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="category-link"
-                      >
-                        {{ line.source.label }}
-                      </a>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="category-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Tributo</th>
+                  <th>Esta categoría</th>
+                  <th>Por qué</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="line in category.taxes" :key="line.concept">
+                  <td>{{ line.concept }}</td>
+                  <td data-label="Esta categoría" class="font-weight-bold">{{ line.value }}</td>
+                  <td data-label="Por qué">
+                    {{ line.detail }}
+                    <a
+                      v-if="line.source"
+                      :href="line.source.url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="category-link cu-link"
+                    >
+                      {{ line.source.label }}
+                    </a>
+                  </td>
+                </tr>
+              </tbody>
+            </VTable>
           </section>
 
           <!-- Beneficios -->
@@ -149,7 +147,7 @@
                 :href="benefit.url"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-caption category-link"
+                class="text-caption category-link cu-link"
               >
                 {{ benefit.norm }}
               </a>
@@ -164,12 +162,9 @@
             <p class="text-body-2 text-grey-lighten-1 section-intro mb-4">
               {{ category.declare.intro }}
             </p>
-            <ol class="declare-steps">
-              <li v-for="(step, i) in category.declare.steps" :key="i" class="mb-3">
-                <span class="font-weight-bold">{{ step.name }}.</span>
-                <span class="text-grey-lighten-1">{{ ' ' + step.text }}</span>
-              </li>
-            </ol>
+            <StepList
+              :steps="category.declare.steps.map(step => ({ title: step.name, text: step.text }))"
+            />
             <VAlert
               v-if="category.declare.pitfalls.length"
               type="warning"
@@ -212,7 +207,7 @@
                 :href="proc.url"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-caption category-link"
+                class="text-caption category-link cu-link"
               >
                 Sitio del organismo
               </a>
@@ -228,7 +223,7 @@
           </section>
 
           <!-- Calculadora, precargada con esta categoría -->
-          <VCard class="cta-calc my-8 pa-6" variant="flat">
+          <VCard class="cu-callout my-8 pa-6" variant="flat">
             <h2 class="text-h6 font-weight-bold mb-2">Calculá tu envío</h2>
             <p class="text-body-2 text-grey-lighten-1 mb-4 cta-text">
               La calculadora aplica el tratamiento de esta categoría y compara los dos regímenes
@@ -259,7 +254,7 @@
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               Fuentes
             </h2>
-            <ul class="sources-list">
+            <ul class="sources-list cu-sources-stack cu-links">
               <li v-for="(source, i) in category.sources" :key="i">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer">{{
                   source.label
@@ -555,30 +550,9 @@ useHead({
   background: rgba(var(--v-theme-on-surface), 0.03);
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-
-.category-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
-
 .category-table th,
 .category-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
   vertical-align: top;
-}
-
-.category-table thead th {
-  font-weight: 700;
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 
 .category-table tbody td:first-child {
@@ -586,49 +560,25 @@ useHead({
   white-space: nowrap;
 }
 
-.declare-steps {
-  padding-left: 1.25rem;
-  line-height: 1.75;
-}
-
 .pitfall-list,
-.consideration-list,
-.sources-list {
+.consideration-list {
   padding-left: 1.1rem;
   line-height: 1.7;
   margin: 0;
 }
 
 .sources-list {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
-}
-
-.sources-list a,
-.category-link {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
+  line-height: 1.7;
 }
 
 .sources-list a:hover,
 .category-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .source-note {
   color: rgba(var(--v-theme-on-surface), 0.6);
   font-weight: 400;
-}
-
-.cta-calc {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
 }
 
 /* El título de la pregunta se apretaba en varias líneas (line-height de Vuetify). */

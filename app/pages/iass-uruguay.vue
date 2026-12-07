@@ -247,16 +247,11 @@
       </ul>
 
       <h3 class="text-subtitle-1 font-weight-bold mb-3">Seguir por acá</h3>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn
-          v-for="link in related"
-          :key="link.to"
-          :to="localePath(link.to)"
-          variant="tonal"
-          size="small"
-          >{{ link.label }}</VBtn
-        >
-      </div>
+      <RowList>
+        <RowItem v-for="link in related" :key="link.to" :to="localePath(link.to)">{{
+          link.label
+        }}</RowItem>
+      </RowList>
     </section>
   </VContainer>
 </template>
@@ -498,13 +493,5 @@ useHead(() => ({
 }
 .sources li {
   margin-bottom: 6px;
-}
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.cu-link:hover {
-  text-decoration: underline;
 }
 </style>

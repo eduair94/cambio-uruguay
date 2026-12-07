@@ -5,6 +5,7 @@ import { sanitizeMonitor } from '../../../../utils/competitorMonitor'
 import { requireUser } from '../../../utils/auth'
 import { connectDb } from '../../../utils/db'
 import { loadMonitorHouses } from '../../../utils/monitorHouses'
+import { retryUpsertRace } from '../../../utils/upsertRace'
 
 export default defineEventHandler(async event => {
   const { uid, email, emailVerified, anonymous } = await requireUser(event)
@@ -29,12 +30,14 @@ export default defineEventHandler(async event => {
   const parsed = sanitizeMonitor(body, new Set(houses.map(h => h.id)))
   if (parsed.ok === false) throw createError({ statusCode: 400, statusMessage: parsed.error })
   await connectDb()
-  await CompetitorMonitorModel.findOneAndUpdate(
-    { uid },
-    { $set: { ...parsed.value, email }, $setOnInsert: { trialStartedAt: new Date() } },
-    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
+  await retryUpsertRace(() =>
+    CompetitorMonitorModel.findOneAndUpdate(
+      { uid },
+      { $set: { ...parsed.value, email }, $setOnInsert: { trialStartedAt: new Date() } },
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
+    )
+      .lean()
+      .exec()
   )
-    .lean()
-    .exec()
   return { ok: true }
 })

@@ -107,15 +107,12 @@
               regularidad y el sorteo son del MVOT, y la factibilidad, el proyecto, la escritura y
               la obra son de la ANV. Saber a quién reclamarle es la mitad del trámite.
             </p>
-            <ol class="coop-steps">
-              <li v-for="step in steps" :key="step.id">
-                <div class="coop-step-title d-flex flex-wrap align-center ga-2">
-                  <span class="text-subtitle-2 font-weight-bold">{{ step.name }}</span>
-                  <VChip size="x-small" variant="tonal">{{ step.who }}</VChip>
-                </div>
+            <StepList class="coop-steps">
+              <StepListItem v-for="(step, i) in steps" :key="step.id" :n="i + 1" :title="step.name">
+                <VChip size="x-small" variant="tonal" class="coop-step-who">{{ step.who }}</VChip>
                 <p class="text-body-2 coop-step-body">{{ step.detail }}</p>
-              </li>
-            </ol>
+              </StepListItem>
+            </StepList>
             <VAlert type="info" variant="tonal" density="comfortable" class="mt-4">
               <p class="text-body-2 coop-alert">
                 <strong>Aprobar el anteproyecto no es tener el préstamo.</strong> Lo que da el
@@ -389,8 +386,7 @@ useHead(() => ({
 .coop-prose,
 .coop-alert,
 .coop-faq,
-.coop-card-title,
-.coop-step-title {
+.coop-card-title {
   margin-top: 0;
 }
 
@@ -422,15 +418,7 @@ useHead(() => ({
   margin-top: 0.6rem;
 }
 
-.coop-steps {
-  padding-left: 1.25rem;
-}
-
-.coop-steps li + li {
-  margin-top: 1rem;
-}
-
-.coop-step-title {
+.coop-step-who {
   margin-bottom: 0.25rem;
 }
 

@@ -265,11 +265,13 @@ for (const width of [320, 390])
     await expect(detail).toContainText('$ 20.000')
     await expect(detail).toContainText('$ 22.000')
     await expect(detail).toContainText('12 avisos comparables')
-    await expect(detail.locator('.evidence')).not.toHaveAttribute('open', '')
+    await expect(detail.locator('.evidence .v-expansion-panel')).not.toHaveClass(
+      /v-expansion-panel--active/
+    )
     await expect(detail.getByRole('button', { name: 'Elegir zona', exact: true })).toBeInViewport()
-    await detail.locator('.evidence > summary').click()
+    await detail.locator('.evidence .v-expansion-panel-title').click()
     await expect(detail.getByText('$ 22.000', { exact: true })).toBeVisible()
-    await detail.locator('.evidence > summary').click()
+    await detail.locator('.evidence .v-expansion-panel-title').click()
     await selectField(page, 'Precio', 'Promedio')
     await selectField(page, 'Ordenar por', 'Menor valor')
     await expect(page.locator('.zone-list > li').first()).toContainText('Atlántida')
@@ -365,11 +367,12 @@ test('390px: zone picker pins its tab bar flush under the header and opens the p
     scroller.scrollTop = scroller.scrollHeight
     const list = element.querySelector('.zone-list')!
     return {
-      travelled: resting - element.querySelector('.picker-header')!.getBoundingClientRect().bottom,
+      travelled:
+        resting - element.querySelector('.cu-dialog-header')!.getBoundingClientRect().bottom,
       scrolled: scroller.scrollTop,
       gap:
         bar.getBoundingClientRect().top -
-        element.querySelector('.picker-header')!.getBoundingClientRect().bottom,
+        element.querySelector('.cu-dialog-header')!.getBoundingClientRect().bottom,
       barWidth: bar.getBoundingClientRect().width,
       cardWidth: element.querySelector('.picker-card')!.getBoundingClientRect().width,
       nestedScroll: list.scrollHeight > list.clientHeight + 1,

@@ -45,26 +45,24 @@
               otorgantes, así que cada parte paga su {{ ITP_SELLER_RATE }} % y el escribano retiene
               los dos juntos.
             </p>
-            <div class="table-scroll">
-              <table class="itp-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Quién paga</th>
-                    <th>Tasa</th>
-                    <th>Cuándo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="row in rates" :key="row.id">
-                    <td data-label="Quién paga">
-                      <strong>{{ row.who }}</strong>
-                    </td>
-                    <td data-label="Tasa">{{ row.rate }} %</td>
-                    <td data-label="Cuándo">{{ row.when }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="itp-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Quién paga</th>
+                  <th>Tasa</th>
+                  <th>Cuándo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in rates" :key="row.id">
+                  <td data-label="Quién paga">
+                    <strong>{{ row.who }}</strong>
+                  </td>
+                  <td data-label="Tasa">{{ row.rate }} %</td>
+                  <td data-label="Cuándo">{{ row.when }}</td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-caption text-medium-emphasis itp-note">
               El escribano interviniente es <strong>agente de retención y percepción</strong>, y los
               Registros no inscriben el documento si no se presenta con el comprobante de pago.
@@ -159,11 +157,8 @@
               <p class="text-caption text-medium-emphasis itp-note">
                 Es sólo el ITP. El que vende tiene además el IRPF de la sección siguiente, y los
                 honorarios del escribano no están en ninguna de las dos cuentas: el total de gastos
-                del comprador está en
-                <NuxtLink
-                  :to="localePath('/guias/costos-de-escrituracion-uruguay')"
-                  class="cu-link"
-                >
+                del comprador está en class="cu-link"
+                <NuxtLink :to="localePath('/guias/costos-de-escrituracion-uruguay')">
                   la guía de costos de escrituración </NuxtLink
                 >.
               </p>
@@ -187,26 +182,24 @@
               <strong>se deduce</strong> en el criterio real, así que los dos impuestos no son
               independientes.
             </p>
-            <div class="table-scroll">
-              <table class="itp-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Criterio</th>
-                    <th>Quién puede usarlo</th>
-                    <th>Renta computable</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="criterion in criteria" :key="criterion.id">
-                    <td data-label="Criterio">
-                      <strong>{{ criterion.label }}</strong>
-                    </td>
-                    <td data-label="Quién puede usarlo">{{ criterion.eligibility }}</td>
-                    <td data-label="Renta computable">{{ criterion.computable }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="itp-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Criterio</th>
+                  <th>Quién puede usarlo</th>
+                  <th>Renta computable</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="criterion in criteria" :key="criterion.id">
+                  <td data-label="">
+                    <strong>{{ criterion.label }}</strong>
+                  </td>
+                  <td data-label="Quién puede usarlo">{{ criterion.eligibility }}</td>
+                  <td data-label="Renta computable">{{ criterion.computable }}</td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-body-2 itp-prose itp-note">
               Llevado a una sola cifra, el ficto termina siendo
               <strong>{{ fictoEffectiveLabel }} %</strong> del mayor entre el precio y el valor real
@@ -260,24 +253,22 @@
           <!-- 5. Plazos y trámite -->
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Cuándo se paga, y con qué formulario</h2>
-            <div class="table-scroll mb-4">
-              <table class="itp-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Acto</th>
-                    <th>Plazo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="row in deadlines" :key="row.id">
-                    <td data-label="Acto">{{ row.act }}</td>
-                    <td data-label="Plazo">
-                      <strong>{{ row.deadline }}</strong>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="itp-table cu-mobile-cards mb-4">
+              <thead>
+                <tr>
+                  <th>Acto</th>
+                  <th>Plazo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in deadlines" :key="row.id">
+                  <td data-label="">{{ row.act }}</td>
+                  <td data-label="Plazo">
+                    <strong>{{ row.deadline }}</strong>
+                  </td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-body-1 itp-prose">
               La declaración jurada va en el <strong>formulario {{ ITP_FORMS.urban }}</strong> si el
               inmueble es urbano o suburbano y en el <strong>{{ ITP_FORMS.rural }}</strong> si es
@@ -302,10 +293,8 @@
             <h2 class="text-h5 font-weight-bold mb-3">Seguir por acá</h2>
             <ul class="itp-list">
               <li>
-                <NuxtLink
-                  :to="localePath('/guias/costos-de-escrituracion-uruguay')"
-                  class="cu-link"
-                >
+                class="cu-link"
+                <NuxtLink :to="localePath('/guias/costos-de-escrituracion-uruguay')">
                   Costos de escrituración </NuxtLink
                 >: el paquete entero que paga el comprador el día de la firma, con los honorarios y
                 los certificados que acá quedan afuera.
@@ -584,25 +573,12 @@ useHead(() => ({
   margin-top: 0;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-
-.itp-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
 .itp-table th,
 .itp-table td {
-  padding: 10px 12px;
-  text-align: left;
   vertical-align: top;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.18);
 }
 
 .itp-table th {
-  font-weight: 700;
   white-space: nowrap;
 }
 

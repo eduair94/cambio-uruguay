@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Asignación familiar en Uruguay: cuánto es y quién la cobra
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         Hay <strong>dos prestaciones distintas con el mismo nombre</strong>. La contributiva
         (Decreto Ley 15.084) paga <strong>$ 1.347</strong> o <strong>$ 674</strong> por mes por hijo
         según los ingresos del hogar, y se deposita cada dos meses. La del
@@ -14,7 +14,7 @@
         con vigencia {{ ASIGNACION_FAMILIAR_VIGENCIA }}.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
+      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-swap-horizontal-bold" color="primary" class="mr-3 mt-1" />
           <div>
@@ -51,7 +51,7 @@
         </thead>
         <tbody>
           <tr v-for="f in COMPARACION" :key="f.key">
-            <td data-label="Concepto" class="font-weight-medium text-no-wrap">{{ f.label }}</td>
+            <td data-label="" class="font-weight-medium text-no-wrap">{{ f.label }}</td>
             <td data-label="Contributiva" class="text-body-2">{{ f.contributiva }}</td>
             <td data-label="Plan de Equidad" class="text-body-2">{{ f.equidad }}</td>
           </tr>
@@ -93,7 +93,7 @@
         </tbody>
       </VTable>
 
-      <VCard variant="flat" class="note-card pa-5 mt-6">
+      <VCard variant="flat" class="note-card cu-surface pa-5 mt-6">
         <p class="note-text mb-0">
           <VIcon icon="mdi-calendar-sync-outline" color="warning" size="18" class="mr-1" />
           <strong>El depósito viene cada dos meses.</strong> BPS define esta prestación como
@@ -122,20 +122,20 @@
         el resultado entre esa misma cantidad. El hogar cobra más con cada hijo; cada hijo, menos.
       </p>
 
-      <VCard variant="flat" class="formula-card pa-5 pa-md-6 mb-6">
-        <div class="formula">
-          <span class="term is-law">{{ pesos(EQUIDAD_BASE) }}</span>
-          <span class="op">×</span>
-          <span class="term">(cantidad de hijos)<sup>0,6</sup></span>
-          <span class="op">=</span>
-          <span class="term is-result">lo que cobra el hogar por mes</span>
+      <VCard variant="flat" class="formula-card cu-surface pa-5 pa-md-6 mb-6">
+        <div class="cu-formula mb-3">
+          <span class="cu-term cu-term-law">{{ pesos(EQUIDAD_BASE) }}</span>
+          <span class="cu-formula-op">×</span>
+          <span class="cu-term">(cantidad de hijos)<sup>0,6</sup></span>
+          <span class="cu-formula-op">=</span>
+          <span class="cu-term cu-term-result">lo que cobra el hogar por mes</span>
         </div>
-        <div class="formula">
-          <span class="term is-result">lo que cobra el hogar</span>
-          <span class="op">÷</span>
-          <span class="term">cantidad de hijos</span>
-          <span class="op">=</span>
-          <span class="term is-law">lo que le toca a cada uno</span>
+        <div class="cu-formula mb-3">
+          <span class="cu-term cu-term-result">lo que cobra el hogar</span>
+          <span class="cu-formula-op">÷</span>
+          <span class="cu-term">cantidad de hijos</span>
+          <span class="cu-formula-op">=</span>
+          <span class="cu-term cu-term-law">lo que le toca a cada uno</span>
         </div>
         <p class="formula-note text-body-2 text-medium-emphasis mb-0">
           El monto base es el «$ 700 de enero de 2008» del literal A), ajustado por IPC hasta
@@ -167,7 +167,7 @@
         </tbody>
       </VTable>
 
-      <VCard variant="flat" class="note-card pa-5 mt-6">
+      <VCard variant="flat" class="note-card cu-surface pa-5 mt-6">
         <p class="note-text mb-0">
           <VIcon icon="mdi-information-outline" color="warning" size="18" class="mr-1" />
           Esta tabla es la aritmética del art. 4 aplicada al valor base que publica BPS, no una
@@ -181,7 +181,7 @@
     <!-- Lo que no publicamos -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que esta página no te va a decir</h2>
-      <VCard variant="flat" class="warn-card pa-5 pa-md-6">
+      <VCard variant="flat" class="warn-card cu-surface pa-5 pa-md-6">
         <p class="callout-text mb-0">
           <strong>A partir de qué ingreso se considera «vulnerable» un hogar.</strong> El art. 2 de
           la Ley 18.227 no fija un número: manda determinarlo «conforme a criterios estadísticos»,
@@ -216,27 +216,19 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn
-          :to="localePath('/licencia-por-maternidad-y-paternidad-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+      <RowList>
+        <RowItem :to="localePath('/licencia-por-maternidad-y-paternidad-uruguay')">
           Licencia por maternidad y paternidad
-        </VBtn>
-        <VBtn :to="localePath('/salario-vacacional-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/salario-vacacional-uruguay')">
           Salario vacacional y licencia
-        </VBtn>
-        <VBtn :to="localePath('/embargo-de-sueldo-uruguay')" variant="tonal" size="small">
-          Embargo de sueldo
-        </VBtn>
-        <VBtn :to="localePath('/denunciar-trabajo-en-negro-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/embargo-de-sueldo-uruguay')"> Embargo de sueldo </RowItem>
+        <RowItem :to="localePath('/denunciar-trabajo-en-negro-uruguay')">
           Denunciar trabajo en negro
-        </VBtn>
-        <VBtn :to="localePath('/indicadores')" variant="tonal" size="small">
-          Valor de la BPC y la UI
-        </VBtn>
-      </div>
+        </RowItem>
+        <RowItem :to="localePath('/indicadores')"> Valor de la BPC y la UI </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->
@@ -389,12 +381,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .formula-note,
 .sources-note {
@@ -406,43 +392,11 @@ useHead(() => ({
   margin-top: 0;
 }
 
-.warn-card,
-.formula-card,
-.note-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 14px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .warn-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }
 .note-card {
   background: rgba(var(--v-theme-warning), 0.06);
-}
-
-.formula {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.95rem;
-  margin-bottom: 12px;
-}
-.formula .term {
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.06);
-}
-.formula .term.is-law {
-  background: rgba(var(--v-theme-primary), 0.16);
-  font-weight: 600;
-}
-.formula .term.is-result {
-  background: rgba(22, 199, 132, 0.16);
-  font-weight: 600;
-}
-.formula .op {
-  opacity: 0.6;
 }
 
 .comp-table :deep(th),
@@ -465,6 +419,6 @@ useHead(() => ({
   line-height: 1.5;
 }
 .sources-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 </style>

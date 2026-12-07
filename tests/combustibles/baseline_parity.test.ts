@@ -1,4 +1,4 @@
-// La app hornea las mismas 24 vigencias en app/server/utils/combustiblesFallback.ts para que la
+// La app hornea las mismas vigencias en app/server/utils/combustiblesFallback.ts para que la
 // página nunca quede en blanco. Misma técnica que tests/figures/baseline_parity.test.ts: leer el
 // archivo del app como texto, sin build cruzado.
 import fs from "fs";

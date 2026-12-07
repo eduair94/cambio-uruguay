@@ -4,6 +4,7 @@ import {
   nextMode,
   resolveTheme,
   DEFAULT_THEME_MODE,
+  THEME_PENDING_ATTR,
   THEME_STORAGE_KEY,
   type AppliedTheme,
   type ThemeMode,
@@ -14,6 +15,9 @@ import {
 const mode = ref<ThemeMode>(DEFAULT_THEME_MODE)
 const systemDark = ref(false) // SSR matches the light first-visit theme.
 let initialized = false
+// Until `init()`, the pre-paint script's dark mark (utils/theme.ts, THEME_PENDING_ATTR) is the
+// truth on the client: the head below must not stamp the light default back over it on hydration.
+const booted = ref(false)
 
 /**
  * Dark/light theme controller backed by Vuetify's theme + localStorage.
@@ -27,12 +31,17 @@ export function useThemeMode() {
   const track = useTrack()
 
   const applied = computed<AppliedTheme>(() => resolveTheme(mode.value, systemDark.value))
+  const pendingDark =
+    import.meta.client && document.documentElement.hasAttribute(THEME_PENDING_ATTR)
+  const headTheme = computed<AppliedTheme>(() =>
+    pendingDark && !booted.value ? 'dark' : applied.value
+  )
 
   // Also render the light CSS selectors on the server. Keep these attributes
   // reactive so navigating after choosing dark cannot restore the default.
   useHead(() => ({
-    htmlAttrs: { 'data-theme': applied.value },
-    meta: [{ name: 'theme-color', content: applied.value === 'dark' ? '#0a0e1a' : '#f6f7f9' }],
+    htmlAttrs: { 'data-theme': headTheme.value },
+    meta: [{ name: 'theme-color', content: headTheme.value === 'dark' ? '#0a0e1a' : '#f6f7f9' }],
   }))
 
   function apply() {
@@ -80,6 +89,9 @@ export function useThemeMode() {
       })
     }
     apply()
+    // Vuetify carries the real theme now: the pre-paint palette steps aside.
+    document.documentElement.removeAttribute(THEME_PENDING_ATTR)
+    booted.value = true
   }
 
   return { mode: readonly(mode), applied, setMode, cycle, init }

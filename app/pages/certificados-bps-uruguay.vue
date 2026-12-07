@@ -316,7 +316,7 @@ useHead(() => ({
 .cert-quote {
   margin: 0;
   padding-left: 0.9rem;
-  border-left: 3px solid rgba(var(--v-theme-primary), 0.5);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   font-style: italic;
   line-height: 1.6;
 }
@@ -338,7 +338,7 @@ useHead(() => ({
   font-size: 0.8rem;
   font-weight: 700;
   background: rgba(var(--v-theme-primary), 0.12);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .ops-text {
@@ -350,7 +350,7 @@ useHead(() => ({
   font-size: 2rem;
   font-weight: 800;
   line-height: 1.1;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .term-h {

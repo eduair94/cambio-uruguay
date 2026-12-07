@@ -9,7 +9,7 @@
     </div>
 
     <!-- Header -->
-    <VCard class="overflow-hidden mb-4" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-4" elevation="8">
       <div class="bg-gradient-salud pa-6 on-dark">
         <div class="d-flex align-center ga-4 flex-wrap">
           <VAvatar size="56" class="d-none d-md-flex bg-white">
@@ -46,7 +46,7 @@
       <VRow>
         <!-- Score panel (sticky on desktop) -->
         <VCol cols="12" md="4" order="0" order-md="1">
-          <VCard class="score-card pa-5 text-center" :style="scoreBorder">
+          <VCard variant="elevated" class="score-card pa-5 text-center" :style="scoreBorder">
             <VProgressCircular
               :model-value="result.score"
               :size="130"
@@ -114,7 +114,7 @@
                 <p v-if="pillar.id === 'ahorro'" class="text-caption text-grey-lighten-1 mt-1 mb-0">
                   Lo que rinde tu ahorro también paga IRPF: hasta 0,5% en un plazo fijo largo en
                   pesos, 12% en la mayoría de las rentas de capital. Mirá cuánto te toca en la
-                  <NuxtLink :to="localePath('/impuestos-inversiones-uruguay')" class="salud-link">
+                  <NuxtLink :to="localePath('/impuestos-inversiones-uruguay')" class="cu-link">
                     guía de impuestos sobre inversiones
                   </NuxtLink>
                   .
@@ -144,7 +144,7 @@
         </h3>
         <VRow>
           <VCol v-for="idea in group.items" :key="idea.id" cols="12" md="6">
-            <VCard class="idea-card pa-4 h-100" variant="flat">
+            <VCard class="cu-panel pa-4 h-100" variant="flat">
               <div class="d-flex align-start justify-space-between ga-2 mb-2">
                 <span class="text-subtitle-2 font-weight-bold">{{ idea.name }}</span>
                 <VChip
@@ -204,7 +204,7 @@
       </p>
 
       <!-- Live key figures (refreshed daily via Gemini; static baseline fallback) -->
-      <VCard variant="flat" class="salud-section pa-4 pa-sm-5 mb-3">
+      <VCard variant="flat" class="cu-panel pa-4 pa-sm-5 mb-3">
         <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-3">
           <span class="text-subtitle-2 font-weight-bold">
             <VIcon size="18" color="primary" class="mr-1">mdi-chart-timeline-variant</VIcon>
@@ -235,11 +235,11 @@
         </div>
         <p class="text-caption text-grey-lighten-1 mb-0 mt-3">
           Se actualizan solos a diario con datos oficiales. Para la UI, la UR y más, mirá
-          <NuxtLink :to="localePath('/indicadores')" class="salud-link">Indicadores</NuxtLink>.
+          <NuxtLink :to="localePath('/indicadores')" class="cu-link">Indicadores</NuxtLink>.
         </p>
       </VCard>
 
-      <VCard variant="flat" class="salud-section pa-4 pa-sm-5">
+      <VCard variant="flat" class="cu-panel pa-4 pa-sm-5">
         <div v-for="(f, i) in facts" :key="i" class="salud-fact">
           <p class="text-body-2 mb-1">{{ f.fact }}</p>
           <div class="d-flex align-center ga-2 flex-wrap">
@@ -252,7 +252,7 @@
               :href="f.sourceUrl"
               target="_blank"
               rel="noopener noreferrer"
-              class="salud-link text-caption"
+              class="cu-link text-caption"
             >
               {{ f.sourceLabel }}
               <VIcon size="12">mdi-open-in-new</VIcon>
@@ -272,7 +272,7 @@
         <VCol v-for="tool in calcTools" :key="tool.to" cols="6" md="3">
           <VCard
             :to="localePath(tool.to)"
-            class="calc-card pa-3 text-center h-100"
+            class="calc-card cu-panel pa-3 text-center h-100"
             hover
             variant="flat"
           >
@@ -302,7 +302,7 @@
       <VCol cols="12" md="4">
         <VCard
           :to="localePath('/inversiones-uruguay')"
-          class="cross-link pa-4 h-100"
+          class="cross-link cu-panel pa-4 h-100"
           hover
           variant="flat"
         >
@@ -317,7 +317,7 @@
       <VCol cols="12" md="4">
         <VCard
           :to="localePath('/economia-uruguay')"
-          class="cross-link pa-4 h-100"
+          class="cross-link cu-panel pa-4 h-100"
           hover
           variant="flat"
         >
@@ -331,7 +331,7 @@
       <VCol cols="12" md="4">
         <VCard
           :to="localePath('/saldar-deudas-uruguay')"
-          class="cross-link pa-4 h-100"
+          class="cross-link cu-panel pa-4 h-100"
           hover
           variant="flat"
         >
@@ -567,7 +567,7 @@ useHead(() => ({
   font-size: 1.25rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .salud-page {
@@ -579,22 +579,13 @@ useHead(() => ({
   line-height: 1.6;
 }
 
-.salud-section-title,
-.salud-group-title {
-  border-left: 3px solid rgb(var(--v-theme-primary));
-  padding-left: 10px;
-}
-
 /* Score panel */
 .score-card {
   position: sticky;
   top: 84px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 2px solid rgba(255, 255, 255, 0.12);
+  background: var(--cu-panel-fill);
+  border: 2px solid rgba(var(--v-border-color), 0.12);
   border-radius: 16px;
-}
-.v-theme--light .score-card {
-  background: rgba(0, 0, 0, 0.02);
 }
 .score-number {
   font-size: 2.2rem;
@@ -625,19 +616,6 @@ useHead(() => ({
 }
 
 /* Income idea cards */
-.idea-card,
-.salud-section,
-.calc-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-.v-theme--light .idea-card,
-.v-theme--light .salud-section,
-.v-theme--light .calc-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.08);
-}
 .calc-card {
   text-decoration: none;
   transition: transform 0.2s ease;
@@ -702,31 +680,17 @@ useHead(() => ({
   border-bottom-color: rgba(0, 0, 0, 0.06);
 }
 
-.salud-link,
 .calc-card p {
-  color: rgb(var(--v-theme-link));
+  color: inherit;
   font-weight: 600;
   text-decoration: none;
 }
-.salud-link:hover {
-  text-decoration: underline;
-}
-.calc-card p {
-  color: inherit;
-}
 
 .cross-link {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
   text-decoration: none;
   transition: transform 0.2s ease;
 }
 .cross-link:hover {
   transform: translateY(-2px);
-}
-.v-theme--light .cross-link {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.08);
 }
 </style>

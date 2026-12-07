@@ -5,20 +5,27 @@ import { requireUser } from '../../../utils/auth'
 import { connectDb } from '../../../utils/db'
 import { BankosUserCardsModel } from '../../../models/BankosUserCards'
 import { sanitizeCardIds } from '../../../../utils/bankos'
+import { retryUpsertRace } from '../../../utils/upsertRace'
 
 export default defineEventHandler(async event => {
   const { uid } = await requireUser(event)
   const body = await readBody(event)
   const cards = sanitizeCardIds(Array.isArray(body) ? body : body?.cards)
-  // `notify` is optional: a client that only syncs cards must not silently turn alerts off.
-  const notify = typeof body?.notify === 'boolean' ? { notify: body.notify } : {}
+  // Alert opt-ins are NOT written here any more (PUT /api/me/bankos-alerts owns them): a card sync
+  // from a tab that loaded before the opt-in would otherwise send `notify: false` and undo it.
   await connectDb()
-  const doc = await BankosUserCardsModel.findOneAndUpdate(
-    { uid },
-    { uid, cards, ...notify },
-    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
+  const doc = await retryUpsertRace(() =>
+    BankosUserCardsModel.findOneAndUpdate(
+      { uid },
+      { $set: { cards }, $setOnInsert: { uid } },
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
+    )
+      .lean()
+      .exec()
   )
-    .lean()
-    .exec()
-  return { uid, cards: sanitizeCardIds(doc?.cards), notify: !!doc?.notify }
+  return {
+    uid,
+    cards: sanitizeCardIds(doc?.cards),
+    notify: Boolean(doc?.notify || doc?.notifyPush || doc?.notifyEmail),
+  }
 })

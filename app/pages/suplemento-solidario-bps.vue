@@ -27,7 +27,7 @@
     </p>
     <VRow class="mb-2">
       <VCol cols="12" md="5">
-        <VCard variant="flat" class="calc-card pa-5">
+        <VCard variant="flat" class="calc-card cu-surface pa-5">
           <VTextField
             v-model.number="pension"
             type="number"
@@ -67,7 +67,7 @@
         </VCard>
       </VCol>
       <VCol cols="12" md="7">
-        <VCard variant="flat" class="result-card pa-5 h-100">
+        <VCard variant="flat" class="result-card cu-surface pa-5 h-100">
           <div class="text-overline mb-2">Suplemento estimado</div>
           <p class="text-h5 font-weight-bold mb-2">
             <template v-if="result === null">Completá los datos con números válidos.</template>
@@ -120,15 +120,11 @@
 
     <!-- Cómo se pide -->
     <h2 class="text-h6 font-weight-bold mb-4">Cómo se pide</h2>
-    <VRow class="mb-6">
-      <VCol v-for="(s, i) in APPLY_STEPS" :key="s.title" cols="12" md="4">
-        <VCard variant="flat" class="step-card pa-4 h-100">
-          <div class="step-n">{{ i + 1 }}</div>
-          <div class="text-subtitle-1 font-weight-bold mb-1">{{ s.title }}</div>
-          <p class="text-body-2 text-medium-emphasis mb-0">{{ s.detail }}</p>
-        </VCard>
-      </VCol>
-    </VRow>
+    <StepList class="mb-6">
+      <StepListItem v-for="(s, i) in APPLY_STEPS" :key="s.title" :n="i + 1" :title="s.title">
+        <p class="text-body-2 text-medium-emphasis mb-0">{{ s.detail }}</p>
+      </StepListItem>
+    </StepList>
 
     <!-- Referencias 2026 -->
     <h2 class="text-h6 font-weight-bold mb-2">Referencias 2026</h2>
@@ -136,19 +132,19 @@
       <VTable density="comfortable" class="cu-mobile-cards">
         <tbody>
           <tr>
-            <td data-label="Referencia">Jubilación mínima</td>
+            <td data-label="">Jubilación mínima</td>
             <td data-label="Valor" class="font-weight-medium">
               {{ formatUYU(JUBILACION_MINIMA_2026, 0) }}
             </td>
           </tr>
           <tr>
-            <td data-label="Referencia">Pensión a la vejez e invalidez</td>
+            <td data-label="">Pensión a la vejez e invalidez</td>
             <td data-label="Valor" class="font-weight-medium">
               {{ formatUYU(PENSION_VEJEZ_INVALIDEZ_2026, 0) }}
             </td>
           </tr>
           <tr>
-            <td data-label="Referencia">Aumento general de pasividades 2026</td>
+            <td data-label="">Aumento general de pasividades 2026</td>
             <td data-label="Valor" class="font-weight-medium">
               {{ formatNumber(AUMENTO_2026_PCT) }} % desde el {{ aumentoDesde }}
             </td>
@@ -319,14 +315,6 @@ useHead(() => ({
 .table-wrap {
   overflow-x: auto;
 }
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.cu-link:hover {
-  text-decoration: underline;
-}
 .sources {
   padding-left: 1.1rem;
   font-size: 0.9rem;
@@ -339,24 +327,6 @@ useHead(() => ({
   margin: 0 0 16px;
 }
 .plain-list li {
-  margin-bottom: 6px;
-}
-.calc-card,
-.result-card,
-.step-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
-}
-.step-card {
-  position: relative;
-  padding-top: 26px;
-}
-.step-n {
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: rgb(var(--v-theme-primary));
   margin-bottom: 6px;
 }
 </style>

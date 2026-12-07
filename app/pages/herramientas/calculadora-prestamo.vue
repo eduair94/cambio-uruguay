@@ -1,6 +1,11 @@
 <template>
-  <ToolShell slug="calculadora-prestamo" :faq="faq" content-layout="below">
-    <VCard class="pa-4 pa-sm-6">
+  <ToolShell
+    slug="calculadora-prestamo"
+    :faq="faq"
+    seo-title="Simulador de préstamos con cada prestamista | Cambio Uruguay"
+    content-layout="below"
+  >
+    <VCard variant="elevated" class="pa-4 pa-sm-6">
       <VRow class="g-input">
         <VCol cols="12" sm="6">
           <VTextField
@@ -331,8 +336,10 @@ const faq = computed(() => {
 <style scoped>
 /* El fondo y el borde del panel son los de .tool-info-box (ToolShell). Cada bloque de texto
    declara su propio margen superior (DESIGN.md, The Text Block Owns Its Top Margin Rule). */
-.lenders-panel :where(h2, h3, p, ul) {
-  margin-top: 0;
+@layer vuetify-overrides.cu-reset {
+  .lenders-panel :where(h2, h3, p, ul) {
+    margin-top: 0;
+  }
 }
 
 .lenders-title {

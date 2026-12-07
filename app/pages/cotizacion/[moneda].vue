@@ -6,7 +6,7 @@
     <!-- Header -->
     <v-row>
       <v-col cols="12">
-        <v-card class="overflow-hidden" elevation="8">
+        <v-card variant="elevated" class="overflow-hidden" elevation="8">
           <div class="bg-gradient-cotizacion pa-6 on-dark">
             <div class="d-flex align-center ga-4 flex-wrap">
               <v-avatar size="56" class="d-none d-md-flex bg-white">
@@ -65,32 +65,29 @@
     </v-row>
 
     <!-- Loading -->
-    <v-row v-if="pending">
-      <v-col cols="12" class="text-center py-10">
-        <v-progress-circular indeterminate color="primary" size="64" />
-        <p class="mt-4 text-h6">{{ $t('cotizacion.loading') }}</p>
-      </v-col>
-    </v-row>
+    <LoadingState
+      v-if="pending"
+      variant="block"
+      min-height="240px"
+      :label="$t('cotizacion.loading')"
+    />
 
     <!-- Quotes table -->
     <template v-else>
       <v-row class="mt-2">
         <v-col cols="12">
-          <v-card>
-            <v-card-title class="d-flex align-center py-3">
+          <v-card variant="elevated">
+            <v-card-title class="d-flex align-center py-3 text-wrap">
               <v-icon start>mdi-table</v-icon>
               {{ $t('cotizacion.tableTitle', { currency: currencyName, prep }) }}
             </v-card-title>
 
-            <VDataTable
+            <DataTableTools
               v-if="quotes.length"
+              :noun="$i18n.locale === 'en' ? 'exchange houses' : 'casas'"
               :headers="headers"
               :items="quotes"
-              :mobile="smAndDown"
-              hide-default-footer
-              :items-per-page="-1"
               density="compact"
-              class="elevation-1"
               data-testid="cotizacion-quotes"
             >
               <template #item.name="{ item }">
@@ -130,11 +127,11 @@
                 <span class="d-sr-only">{{ actionsHeaderLabel(locale) }}</span>
               </template>
               <template #item.actions="{ item }">
-                <div class="d-flex ga-1 justify-end flex-wrap">
+                <div class="cu-table-actions">
                   <v-btn
                     :to="localePath(`/casa/${item.origin}`)"
-                    color="primary"
-                    variant="tonal"
+                    color="link"
+                    variant="text"
                     size="small"
                   >
                     <v-icon start size="small">mdi-bank</v-icon>
@@ -142,7 +139,7 @@
                   </v-btn>
                   <v-btn
                     :to="localePath(canonicalRoutePath(`/historico/${item.origin}/${code}`))"
-                    color="secondary"
+                    color="link"
                     variant="text"
                     size="small"
                   >
@@ -151,7 +148,7 @@
                   </v-btn>
                 </div>
               </template>
-            </VDataTable>
+            </DataTableTools>
 
             <!-- No quotes -->
             <v-card-text v-else class="text-center pa-8" data-testid="cotizacion-empty">
@@ -165,11 +162,18 @@
         </v-col>
       </v-row>
 
+      <!-- Termómetro del mercado: dólar, euro, real y peso argentino; las demás no tienen serie. -->
+      <v-row v-if="trendRenders(trend)" class="mt-2">
+        <v-col cols="12">
+          <MarketTrendVerdict :doc="trend" :eyebrow="`${currencyName} · tendencia`" />
+        </v-col>
+      </v-row>
+
       <!-- Per-currency context: unique SEO copy so each page is substantive -->
       <v-row v-if="context" class="mt-2">
         <v-col cols="12">
-          <v-card>
-            <v-card-title class="d-flex align-center py-3">
+          <v-card variant="elevated">
+            <v-card-title class="d-flex align-center py-3 text-wrap">
               <v-icon start>mdi-information-outline</v-icon>
               {{ $t('cotizacion.aboutTitle', { currency: currencyName, prep }) }}
             </v-card-title>
@@ -183,8 +187,8 @@
       <!-- Live, data-grounded FAQ (majors only) with FAQPage schema -->
       <v-row v-if="currencyFaqs.length" class="mt-2">
         <v-col cols="12">
-          <v-card>
-            <v-card-title class="d-flex align-center py-3">
+          <v-card variant="elevated">
+            <v-card-title class="d-flex align-center py-3 text-wrap">
               <v-icon start>mdi-frequently-asked-questions</v-icon>
               {{ $t('cotizacion.faqTitle') }}
             </v-card-title>
@@ -205,8 +209,8 @@
       <!-- Gold only: price per gram by karat, derived from the per-ounce quote -->
       <v-row v-if="goldGrams.length" class="mt-2">
         <v-col cols="12">
-          <v-card>
-            <v-card-title class="d-flex align-center py-3">
+          <v-card variant="elevated">
+            <v-card-title class="d-flex align-center py-3 text-wrap">
               <v-icon start>mdi-gold</v-icon>
               Precio del oro por gramo en Uruguay
             </v-card-title>
@@ -241,14 +245,14 @@
       <!-- SEO copy + CTAs -->
       <v-row class="mt-2">
         <v-col cols="12">
-          <v-card class="cta-cotizacion pa-6 text-center" variant="flat">
+          <v-card class="cu-callout pa-6 text-center" variant="flat">
             <h2 class="text-h6 font-weight-bold mb-2 text-white">
               {{ $t('cotizacion.ctaTitle', { currency: currencyName, prep }) }}
             </h2>
             <p class="text-body-2 text-grey-lighten-1 mb-4">
               {{ $t('cotizacion.ctaText') }}
             </p>
-            <div class="d-flex justify-center flex-wrap ga-2">
+            <div class="d-flex justify-center flex-wrap ga-2 cu-actions">
               <v-btn :to="localePath('/')" color="primary" variant="elevated">
                 <v-icon start>mdi-chart-line</v-icon>
                 {{ $t('cotizacion.ctaButton') }}
@@ -265,8 +269,8 @@
       <!-- Internal linking: border departments where this currency is traded -->
       <v-row v-if="fronteraLinks.length" class="mt-2">
         <v-col cols="12">
-          <v-card>
-            <v-card-title class="d-flex align-center py-3">
+          <v-card variant="elevated">
+            <v-card-title class="d-flex align-center py-3 text-wrap">
               <v-icon start>mdi-bridge</v-icon>
               {{ $t('frontera.currencyLinksTitle', { currency: currencyName }) }}
             </v-card-title>
@@ -291,8 +295,8 @@
       <!-- Internal linking: other currencies -->
       <v-row v-if="relatedCurrencies.length" class="mt-2">
         <v-col cols="12">
-          <v-card>
-            <v-card-title class="d-flex align-center py-3">
+          <v-card variant="elevated">
+            <v-card-title class="d-flex align-center py-3 text-wrap">
               <v-icon start>mdi-cash-multiple</v-icon>
               {{ $t('cotizacion.otherCurrencies') }}
             </v-card-title>
@@ -317,11 +321,9 @@
 </template>
 
 <script setup lang="ts">
-import { VDataTable } from 'vuetify/components'
 import { useSeoMeta } from '#imports'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useDisplay } from 'vuetify'
 import type { ExchangeRate } from '~/types/api'
 import {
   currencyContext,
@@ -341,6 +343,7 @@ import { bestOf, pickDescription, pickTitle, seoRate } from '~/utils/liveRateSeo
 import { actionsHeaderLabel } from '~/utils/a11yLabels'
 import { currencyFaqIds, type FaqItem } from '~/utils/faqAnswers'
 import { fronteraRoutesForCode, type FronteraCode } from '~/utils/frontera'
+import { MARKET_TREND_FX_CODES, trendRenders } from '~/utils/marketTrends'
 
 // Validate the slug against the supported currency list BEFORE rendering. Running
 // in the route guard yields a real 404 status (on SSR and client navigation) and,
@@ -355,7 +358,6 @@ definePageMeta({
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const route = useRoute()
-const { smAndDown } = useDisplay()
 const { getProcessedExchangeData } = useApiService()
 
 // Resolved currency code for this slug (validated by the guard above; the `??`
@@ -394,6 +396,18 @@ const { data, pending } = await useAsyncData<CurrencyQuote[] | null>(
 if (!data.value) {
   throw createError({ statusCode: 404, statusMessage: 'Moneda no encontrada' })
 }
+
+// The trend verdict and the year percentile (`fx|<CODE>`, currency-market-trends). Only the four
+// quotes the job follows have a document; for the rest no request is made. The block is written in
+// Spanish only, so it shows on the Spanish locale only (not `lang`, which falls back to 'es' for
+// the other 35 locales): elsewhere nothing renders and nothing is fetched.
+const trendKey = computed(() =>
+  locale.value === 'es' && (MARKET_TREND_FX_CODES as readonly string[]).includes(code.value)
+    ? `fx|${code.value}`
+    : ''
+)
+const trendOf = await useMarketTrends(() => (trendKey.value ? [trendKey.value] : []))
+const trend = computed(() => (trendKey.value ? trendOf(trendKey.value) : null))
 
 const quotes = computed<CurrencyQuote[]>(() => data.value ?? [])
 const bestBuy = computed<CurrencyQuote | null>(() => quotes.value.find(q => q.bestBuy) ?? null)
@@ -457,8 +471,10 @@ const formatRate = (value: number | null): string => {
   })
 }
 
+// Canonical per locale (2026-11-30): the /en and /pt pages are whole vue-i18n translations, so
+// each one is the canonical of itself, and the route is localized (utils/localizedRoutes.ts).
 const canonicalUrl = computed(
-  () => `https://cambio-uruguay.com/cotizacion/${currencySlug(code.value)}`
+  () => `https://cambio-uruguay.com${localePath(`/cotizacion/${currencySlug(code.value)}`)}`
 )
 
 // Branded OG image for the currency page.
@@ -631,12 +647,5 @@ useHead({
 .cotizacion-context {
   max-width: 820px;
   line-height: 1.7;
-}
-
-/* Readable CTA on dark theme (avoid Vuetify outlined color tinting the text) */
-.cta-cotizacion {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
 }
 </style>

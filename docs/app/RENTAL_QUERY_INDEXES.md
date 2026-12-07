@@ -15,6 +15,7 @@ documents, filters, freshness rules, identity checks, comparable sets and pagina
 | `rental_key_es_v1` | `{ key: 1 }` | Detail lookup and the six selected similar properties |
 | `rental_advert_id_es_v1` | `{ 'offers.listingId': 1 }` | Initial identity candidate restriction |
 | `rental_cohort_es_v1` | `{ department: 1, neighborhood: 1, propertyType: 1, bedrooms: 1 }` | Same-area/type/bedroom comparable cohort |
+| `rental_agency_es_v1` | `{ 'offers.agency.key': 1 }` | Agency pages and `?agency=` directory (added 2026-12-01; the simple `offers.agency.key_1` in the schema cannot bound it under this collation) |
 
 The identity index is multikey because `offers` is an array. It does not infer identity or move
 the same-offer check earlier: `rentalPublicStages` removes expired offers and only then checks the

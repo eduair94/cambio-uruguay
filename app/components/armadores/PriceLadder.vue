@@ -18,14 +18,6 @@ const emit = defineEmits<{ select: [item: ArmadorItem | null] }>()
 const ceiling = computed(() => Math.max(1, ...props.reference.items.map(row => row.max)))
 const pct = (value: number): string => `${Math.round((value / ceiling.value) * 1000) / 10}%`
 const prestadores = (n: number): string => (n === 1 ? '1 prestador' : `${n} prestadores`)
-/** En el teléfono la escalera entera empuja el directorio una pantalla y media: cuatro filas y el resto a un toque. */
-const COLLAPSED = 4
-const opened = ref(false)
-// El mueble elegido nunca queda escondido detrás de "Ver todos".
-const expanded = computed(
-  () =>
-    opened.value || props.reference.items.findIndex(row => row.item === props.mueble) >= COLLAPSED
-)
 </script>
 
 <template>
@@ -38,11 +30,7 @@ const expanded = computed(
       </p>
     </div>
 
-    <ul
-      v-if="reference.items.length"
-      class="am-ladder__rows"
-      :class="{ 'am-ladder__rows--collapsed': !expanded }"
-    >
+    <ul v-if="reference.items.length" class="am-ladder__rows cu-list-reset">
       <li v-for="row in reference.items" :key="row.item">
         <button
           type="button"
@@ -66,20 +54,9 @@ const expanded = computed(
         </button>
       </li>
     </ul>
-    <VBtn
-      v-if="!expanded && reference.items.length > COLLAPSED"
-      variant="text"
-      color="primary"
-      size="small"
-      class="am-ladder__all cu-btn-flush"
-      append-icon="mdi-chevron-down"
-      @click="opened = true"
-    >
-      Ver los {{ reference.items.length }} muebles
-    </VBtn>
-    <p v-else-if="!reference.items.length" class="am-ladder__empty">
+    <p v-else class="am-ladder__empty">
       Todavía no hay tres prestadores con tarifa publicada para el mismo mueble: los precios de cada
-      uno están en su ficha, abajo.
+      uno están en su fila del directorio.
     </p>
 
     <p v-if="reference.adCard" class="am-ladder__ads">
@@ -93,8 +70,10 @@ const expanded = computed(
 </template>
 
 <style scoped>
-:where(.am-ladder) :where(p, h2, ul) {
-  margin-top: 0;
+@layer vuetify-overrides.cu-reset {
+  :where(.am-ladder) :where(p, h2, ul) {
+    margin-top: 0;
+  }
 }
 .am-ladder {
   display: grid;
@@ -122,9 +101,6 @@ const expanded = computed(
 .am-ladder__rows {
   display: grid;
   gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .am-ladder__row {
   display: grid;
@@ -196,16 +172,6 @@ const expanded = computed(
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
-}
-@media (max-width: 959px) {
-  .am-ladder__rows--collapsed > li:nth-child(n + 5) {
-    display: none;
-  }
-}
-@media (min-width: 960px) {
-  .am-ladder__all {
-    display: none;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .am-ladder__row {

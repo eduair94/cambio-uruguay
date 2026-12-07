@@ -175,34 +175,17 @@ const columns = async (page: Page, selector: string) =>
     .split(' ')
     .filter(Boolean).length
 const stored = (page: Page) => page.evaluate(() => localStorage.getItem('cu_rentals_layout'))
-const labelOffsets = (page: Page) =>
-  page
-    .locator('.rental-card')
-    .first()
-    .evaluate(card => {
-      const edge = card.getBoundingClientRect().left
-      const seller = card.querySelector('.rental-card__meta')
-      const content = card.querySelector('.availability-report__trigger .v-btn__content')
-      const text = content
-        ? [...content.childNodes].find(node => node.nodeType === 3 && node.textContent?.trim())
-        : null
-      let informe = -1
-      if (text) {
-        const range = document.createRange()
-        range.selectNodeContents(text)
-        informe = Math.round(range.getBoundingClientRect().left - edge)
-      }
-      return { anunciante: Math.round((seller?.getBoundingClientRect().left ?? 0) - edge), informe }
-    })
 const alignments = (page: Page) =>
   page
     .locator('.rental-card')
     .first()
     .evaluate(card =>
-      ['.rental-card__where', '.rental-card__price', 'h3', '.rental-card__specs'].map(selector => {
-        const element = card.querySelector(selector)
-        return element ? getComputedStyle(element).textAlign : 'ausente'
-      })
+      ['.property-card__place', '.rental-card__price', 'h3', '.property-card__facts'].map(
+        selector => {
+          const element = card.querySelector(selector)
+          return element ? getComputedStyle(element).textAlign : 'ausente'
+        }
+      )
     )
 
 test('el mosaico es lo que se sirve y la elección de vista sobrevive a la recarga', async ({
@@ -218,18 +201,12 @@ test('el mosaico es lo que se sirve y la elección de vista sobrevive a la recar
   // Zona, precio, titulo y ficha arrancan en el mismo borde, como en Mercado
   // Libre. Centrado se reporto dos veces y ninguna prueba lo habria visto.
   expect(await alignments(page)).toEqual(['start', 'start', 'start', 'start'])
-  // "Informar posible alquiler" arranca en la misma columna que el anunciante:
-  // el boton conserva su padding y la bandera cuelga en el margen. Se mide en el
-  // mosaico, donde el pie va apilado; en filas es un solo renglon a proposito y
-  // el anunciante y el boton quedan uno al lado del otro.
-  expect(await labelOffsets(page)).toEqual({ anunciante: 19, informe: 19 })
-
   // Filas: una sola columna de tarjetas y tres zonas dentro de cada una.
   await viewButton(page, 'Lista').click()
   await expect(grid(page)).toHaveClass(/rentals-grid--lista/)
   expect(await columns(page, '.rentals-grid')).toBe(1)
   expect(await columns(page, '.rental-card')).toBe(3)
-  await expect(page.locator('.rental-card__rail').first()).toBeVisible()
+  await expect(page.locator('.property-card__rail').first()).toBeVisible()
   expect(await alignments(page)).toEqual(['start', 'start', 'start', 'start'])
   expect(await stored(page)).toBe('lista')
 
@@ -247,32 +224,60 @@ test('el mosaico es lo que se sirve y la elección de vista sobrevive a la recar
   await expect(grid(page)).toHaveClass(/rentals-grid--mosaico/)
 })
 
-test('en la tarjeta compacta nada se pisa ni se sale del recorte', async ({ page }) => {
+test('en la tarjeta del teléfono nada se pisa ni se sale del recorte', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await setup(page)
 
-  const geometria = await page
-    .locator('.rental-card')
-    .first()
-    .evaluate(card => {
-      const edge = card.getBoundingClientRect()
-      const rect = (selector: string) => {
-        const element = card.querySelector(selector)
-        if (!element) return null
-        const box = element.getBoundingClientRect()
-        return { left: box.left - edge.left, right: box.right - edge.left }
-      }
-      return {
-        chapa: rect('.rental-card__zoom'),
-        guardar: rect('.rental-card__save'),
-        bandera: rect('.availability-report__trigger .v-icon'),
-      }
-    })
-
-  // La chapa de fotos y el corazon comparten una miniatura de 80-144 px.
-  expect(geometria.chapa!.right).toBeLessThanOrEqual(geometria.guardar!.left)
-  // La tarjeta recorta lo que se sale: la bandera tiene que quedar adentro.
-  expect(geometria.bandera!.left).toBeGreaterThan(0)
+  const card = page.locator('.rental-card').first()
+  // Foto primero desde el 4/12/2026: a lo ancho de la tarjeta y el texto debajo. Hasta el 3/12 era
+  // una tarjeta de 552 px; la fila compacta de ese día (≤ 300) dejaba la foto en 100 px al lado de
+  // siete renglones. Con la foto arriba la tarjeta no pasa de 520.
+  const photo = (await card.locator('.property-card__photo').boundingBox())!
+  expect(photo.width).toBeGreaterThanOrEqual((await card.boundingBox())!.width - 1)
+  expect((await card.boundingBox())!.height).toBeLessThanOrEqual(520)
+  // Guardar va sobre la foto, arriba a la derecha (4/12/2026, «como Airbnb»): 44 × 44, adentro de
+  // la foto, y tocarlo guarda sin abrir la ficha ni el visor.
+  const save = card
+    .locator('.property-card__photo-action')
+    .getByRole('button', { name: /^Guardar propiedad: / })
+  await expect(save).toHaveCount(1)
+  const heart = (await save.boundingBox())!
+  expect(heart.width).toBeGreaterThanOrEqual(44)
+  expect(heart.height).toBeGreaterThanOrEqual(44)
+  expect(heart.y).toBeGreaterThanOrEqual(photo.y)
+  expect(heart.y + heart.height).toBeLessThanOrEqual(photo.y + photo.height / 2)
+  expect(photo.x + photo.width - (heart.x + heart.width)).toBeLessThanOrEqual(12)
+  expect(photo.x + photo.width - (heart.x + heart.width)).toBeGreaterThanOrEqual(0)
+  const listUrl = page.url()
+  await save.click()
+  await expect(
+    card.locator('.property-card__photo-action').getByRole('button', { pressed: true })
+  ).toHaveCount(1)
+  expect(page.url()).toBe(listUrl)
+  // Ninguna marca sin color: portales, antigüedad y dueño directo van en el renglón suave.
+  await expect(
+    page.locator('.rental-card .property-card__mark:not(.is-good):not(.is-warn)')
+  ).toHaveCount(0)
+  // El pie: vista rápida, aviso original y más opciones, de 44 px y adentro de la tarjeta.
+  const edge = (await card.boundingBox())!
+  const actions = card.locator('.property-card__actions').locator('a, button')
+  await expect(actions).toHaveCount(3)
+  await expect(actions.first()).toHaveText('Vista rápida')
+  let end = 0
+  for (const action of await actions.all()) {
+    const box = (await action.boundingBox())!
+    expect(box.width).toBeGreaterThanOrEqual(44)
+    expect(box.height).toBeGreaterThanOrEqual(44)
+    expect(box.x).toBeGreaterThanOrEqual(end - 0.5)
+    end = box.x + box.width
+    expect(end).toBeLessThanOrEqual(edge.x + edge.width)
+  }
+  const original = card.locator('[data-cta="rental-card-offer"]')
+  await expect(original).toHaveAttribute('rel', 'noopener noreferrer nofollow')
+  await expect(original).toHaveAttribute('target', '_blank')
+  // Tocar la tarjeta fuera de los botones y de la foto abre la ficha.
+  await card.click({ position: { x: edge.width - 24, y: photo.height + 40 } })
+  await expect(page).toHaveURL(/\/alquileres\//)
 })
 
 test('un contenedor de auto ads no puede centrar la ficha', async ({ page }) => {
@@ -336,8 +341,8 @@ test('entre 960 y 1280 la fila deja los portales y el enlace al pie', async ({ p
   // Dos zonas: la foto a la izquierda, y el riel bajo la ficha, no como tercera columna.
   expect(await columns(page, '.rental-card')).toBe(2)
   const card = page.locator('.rental-card').first()
-  const main = await card.locator('.rental-card__main').boundingBox()
-  const rail = await card.locator('.rental-card__rail').boundingBox()
+  const main = await card.locator('.property-card__main').boundingBox()
+  const rail = await card.locator('.property-card__rail').boundingBox()
   expect(rail!.y).toBeGreaterThan(main!.y)
   expect(Math.round(rail!.x)).toBe(Math.round(main!.x))
 })

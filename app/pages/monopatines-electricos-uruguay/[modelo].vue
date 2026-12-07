@@ -43,7 +43,7 @@ FIRST VIEWPORT: migas, foto, H1, "nuevo desde" con vendedores, la franja de fich
           Precios vistos el {{ updated }}.
         </p>
         <MovilidadSpecStrip v-if="specsPublic" :specs="specsPublic" class="modelo-hero__strip" />
-        <div class="modelo-hero__actions">
+        <div class="modelo-hero__actions cu-actions">
           <VBtn color="primary" variant="flat" href="#ofertas">
             Ver {{ model.sellers === 1 ? 'la oferta' : `los ${model.sellers} vendedores` }}
           </VBtn>
@@ -64,7 +64,7 @@ FIRST VIEWPORT: migas, foto, H1, "nuevo desde" con vendedores, la franja de fich
 
     <!-- ── Ofertas ────────────────────────────────────────────────────────── -->
     <section id="ofertas" class="modelo-section" aria-labelledby="ofertas-title">
-      <h2 id="ofertas-title">Dónde comprarlo</h2>
+      <h2 id="ofertas-title" class="cu-section-title">Dónde comprarlo</h2>
       <p class="section-intro">
         Cada vendedor con su precio más bajo, el más barato primero, en Mercado Libre y en tiendas
         uruguayas; si publica el mismo modelo más de una vez, sus otras publicaciones quedan abajo.
@@ -131,7 +131,7 @@ FIRST VIEWPORT: migas, foto, H1, "nuevo desde" con vendedores, la franja de fich
 
     <!-- ── Ficha técnica ──────────────────────────────────────────────────── -->
     <section v-if="specRows.length" class="modelo-section" aria-labelledby="ficha-title">
-      <h2 id="ficha-title">Ficha técnica</h2>
+      <h2 id="ficha-title" class="cu-section-title">Ficha técnica</h2>
       <p class="section-intro">
         Lo que declaran las fichas de {{ model.fichas }} de sus {{ model.listings }} avisos: la
         tabla de características y la descripción de cada vendedor, nunca el título. Cuando los
@@ -150,7 +150,7 @@ FIRST VIEWPORT: migas, foto, H1, "nuevo desde" con vendedores, la franja de fich
 
     <!-- ── Cuánto rinde ───────────────────────────────────────────────────── -->
     <section v-if="rinde.length" class="modelo-section" aria-labelledby="rinde-title">
-      <h2 id="rinde-title">Cuánto rinde de verdad</h2>
+      <h2 id="rinde-title" class="cu-section-title">Cuánto rinde de verdad</h2>
       <ul class="facts">
         <li v-for="fact in rinde" :key="fact.key">
           <strong>{{ fact.head }}</strong> {{ fact.body }}
@@ -168,7 +168,7 @@ FIRST VIEWPORT: migas, foto, H1, "nuevo desde" con vendedores, la franja de fich
 
     <!-- ── Comparalo con ──────────────────────────────────────────────────── -->
     <section class="modelo-section" aria-labelledby="comparar-title">
-      <h2 id="comparar-title">Comparalo con</h2>
+      <h2 id="comparar-title" class="cu-section-title">Comparalo con</h2>
       <p v-if="siblings.length" class="section-intro">
         Modelos del mismo tipo con el precio más parecido. "Comparar" los pone lado a lado, fila por
         fila de la ficha.
@@ -204,7 +204,7 @@ FIRST VIEWPORT: migas, foto, H1, "nuevo desde" con vendedores, la franja de fich
     <FaqSection :items="faqItems" heading="Preguntas frecuentes" :expanded="true" />
 
     <section class="modelo-section" aria-labelledby="metodo-title">
-      <h2 id="metodo-title">De dónde salen estos datos</h2>
+      <h2 id="metodo-title" class="cu-section-title">De dónde salen estos datos</h2>
       <p class="section-intro">
         Juntamos los avisos de Mercado Libre y de las tiendas que nombran la misma marca y el mismo
         modelo; los que Mercado Libre agrupa en un mismo producto de su catálogo cuentan como el
@@ -512,7 +512,7 @@ useHead(() => {
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 /* Content Title: el nombre del modelo es contenido, no un rótulo nuestro (DESIGN.md). */
 .modelo-hero__title {
@@ -545,7 +545,6 @@ useHead(() => {
 }
 .modelo-section h2 {
   margin: 0;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
   line-height: 1.25;
 }
 .section-intro {

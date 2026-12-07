@@ -78,7 +78,7 @@ const SOURCE_LABELS: Record<FinderFact['source'], string> = {
         de la ficha de abajo; no tenemos afiliación con Bankos ni con los bancos. Lo que agregamos
         es el mapa, el filtro por día y el "cerca mío".
       </p>
-      <div class="d-flex flex-wrap ga-2 mt-2">
+      <div class="d-flex flex-wrap ga-2 mt-2 cu-actions">
         <VBtn :to="localePath('/descuentos-con-tarjeta-uruguay')" color="primary" size="small">
           <VIcon start size="small">mdi-map-marker-radius-outline</VIcon>
           Abrir el mapa de descuentos
@@ -152,7 +152,7 @@ const SOURCE_LABELS: Record<FinderFact['source'], string> = {
         </VCol>
       </VRow>
 
-      <div class="d-flex flex-wrap ga-2 mt-2">
+      <div class="d-flex flex-wrap ga-2 mt-2 cu-actions">
         <VBtn
           :href="primary.siteUrl"
           target="_blank"

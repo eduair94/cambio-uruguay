@@ -9,8 +9,8 @@
 <template>
   <div class="publicidad-page">
     <VContainer>
-      <header class="text-center pt-2 pb-6 py-md-12">
-        <VChip class="mb-4" color="primary" size="small" variant="tonal">
+      <header class="cu-page-head text-center pt-0 pb-6 py-md-12">
+        <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
           <VIcon start size="small">mdi-bullhorn-outline</VIcon>
           {{ t('publicidad.tag') }}
         </VChip>
@@ -254,7 +254,7 @@ useHead({
 
 .publicidad-link {
   color: inherit;
-  text-decoration: underline;
+  text-decoration: var(--cu-link-line);
   font-weight: 600;
 }
 
@@ -321,14 +321,14 @@ useHead({
 }
 
 .publicidad-contact__mail {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
   font-weight: 700;
   word-break: break-all;
 }
 
 .publicidad-contact__mail:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 @media (max-width: 599.98px) {

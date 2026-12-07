@@ -11,7 +11,7 @@
         >{{ t('buscarSucursal') }}</a
       >
     </template>
-    <v-card>
+    <v-card variant="elevated">
       <v-toolbar color="primary" theme="dark">
         <v-toolbar-title>
           <div class="d-flex align-center">
@@ -43,7 +43,7 @@
         rel="noopener noreferrer"
         >GOOGLE MAPS</v-btn
       >
-      <div v-if="!loaded" class="px-4 pt-3 text-h5">{{ t('cargando') }}...</div>
+      <LoadingState v-if="!loaded" variant="block" class="px-4" :label="`${t('cargando')}…`" />
       <div v-else-if="message">
         <p class="ma-0 pa-3 text-h5">
           {{ message }}
@@ -52,6 +52,7 @@
       <div v-else>
         <VDataTable
           v-model:sort-by="sortBy"
+          density="default"
           :mobile-breakpoint="1100"
           :headers="getHeaders()"
           :items="d"
@@ -211,6 +212,7 @@ const getHeaders = () => {
       sortable: false,
       width: 'auto',
       key: 'Nombre',
+      cellProps: { class: 'cu-cell-title' },
     },
     { title: t('departamento') as string, key: 'Departamento' },
     { title: t('localidad') as string, key: 'Localidad' },

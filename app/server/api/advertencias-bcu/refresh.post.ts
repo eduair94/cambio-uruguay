@@ -4,17 +4,13 @@
 //
 // Gated by the same shared secret as the Reddit refresh, read from runtimeConfig (NOT
 // process.env: pm2's runtime env is empty here, so a process.env gate would read undefined in
-// production and leave an endpoint that hits the BCU on every request wide open).
+// production and leave an endpoint that hits the BCU on every request wide open). Unset token ->
+// 503 (requireSharedToken fails closed).
 import { refreshBcuWarnings } from '../../utils/bcuWarningsStore'
+import { requireSharedToken } from '../../utils/requireSharedToken'
 
 export default defineEventHandler(async event => {
-  const required = useRuntimeConfig().redditRefreshToken as string | undefined
-  if (required) {
-    const provided = getHeader(event, 'x-reddit-token') || String(getQuery(event).token || '')
-    if (provided !== required) {
-      throw createError({ statusCode: 401, statusMessage: 'No autorizado' })
-    }
-  }
+  requireSharedToken(event, useRuntimeConfig().redditRefreshToken, 'x-reddit-token')
   const result = await refreshBcuWarnings()
   return { ok: result.ok, ...result }
 })

@@ -12,7 +12,7 @@
         :class="{ 'budget-filters--drawer': smAndDown }"
         @submit.prevent="apply"
       >
-        <header>
+        <header :class="{ 'cu-dialog-tone': smAndDown }">
           <h2 id="budget-filter-heading" ref="heading" tabindex="-1">{{ t('filters') }}</h2>
           <VBtn
             v-if="smAndDown"
@@ -380,7 +380,6 @@ let activator: HTMLElement | null = null,
   applied = false,
   facetRequest = 0
 const facetOverride = ref<RentalBudgetResponse['facets'] | null>(null)
-const viewport = ref<{ height: number; top: number } | null>(null)
 const money = (amount: number) => rentalMoney(amount, 'UYU', locale.value)
 const number = (amount: number) => new Intl.NumberFormat(locale.value).format(amount)
 const exchangeRate = (amount: number) =>
@@ -488,25 +487,16 @@ const chips = computed(() => {
     })
   return rows
 })
+// Pantalla completa en el teléfono, cajón de fin de línea en la tablet: la forma, la transición y
+// el arreglo del teclado son los de todos los directorios (composables/useFilterDrawer.ts).
+const { drawerProps } = useFilterDrawer(() => smAndDown.value && open.value)
 const dialogProps = computed(() =>
   smAndDown.value
     ? {
+        ...drawerProps.value,
         modelValue: open.value,
         id: 'budget-filter-dialog',
         'aria-labelledby': 'budget-filter-heading',
-        contentProps: {
-          style: {
-            width: 'min(420px, calc(100vw - 16px))',
-            maxWidth: 'calc(100vw - 16px)',
-            height: viewport.value ? `${viewport.value.height}px` : '100dvh',
-            maxHeight: '100%',
-            top: `${viewport.value?.top || 0}px`,
-            right: 0,
-            left: 'auto',
-            margin: 0,
-            overflow: 'hidden',
-          },
-        },
       }
     : { class: 'budget-sidebar' }
 )
@@ -596,38 +586,16 @@ async function loadDraftFacets() {
     if (id === facetRequest) facetOverride.value = { departments: [], neighborhoods: [] }
   }
 }
-function syncViewport() {
-  viewport.value = {
-    height: window.visualViewport?.height || innerHeight,
-    top: window.visualViewport?.offsetTop || 0,
-  }
-}
-function stopViewport() {
-  if (!import.meta.client) return
-  window.visualViewport?.removeEventListener('resize', syncViewport)
-  window.visualViewport?.removeEventListener('scroll', syncViewport)
-  window.removeEventListener('resize', syncViewport)
-}
 watch([query, open], () => {
   draft.value = { ...query.value }
   facetOverride.value = null
   facetRequest++
-})
-watch(open, value => {
-  stopViewport()
-  if (value) {
-    syncViewport()
-    window.visualViewport?.addEventListener('resize', syncViewport)
-    window.visualViewport?.addEventListener('scroll', syncViewport)
-    window.addEventListener('resize', syncViewport)
-  }
 })
 watch(smAndDown, value => {
   if (!value) open.value = false
 })
 onBeforeUnmount(() => {
   facetRequest++
-  stopViewport()
 })
 availability.watchChanges(async () => {
   await refresh()
@@ -771,6 +739,11 @@ availability.watchChanges(async () => {
 }
 .budget-list {
   display: grid;
+  /* Una columna en el ancho de siempre y dos, del mismo tamaño, cuando el marco ancho del layout
+     (`wide`, en /oportunidades-inmobiliarias-uruguay) da lugar; `start` para que una ficha alta no
+     estire a su vecina. FeedAd y FeedEdge ocupan la fila entera. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
+  align-items: start;
   gap: 16px;
 }
 .budget-card {
@@ -818,7 +791,7 @@ availability.watchChanges(async () => {
   text-decoration: none;
 }
 .budget-card h3 a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .budget-card__zone {
   margin: 0;

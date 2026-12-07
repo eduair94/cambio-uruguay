@@ -2,7 +2,7 @@
   <VContainer class="page py-6 py-md-10">
     <!-- Hero -->
     <header class="hero mb-6">
-      <p class="eyebrow">Transporte de valores · Ley 20.469, marzo de 2026</p>
+      <p class="cu-eyebrow">Transporte de valores · Ley 20.469, marzo de 2026</p>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
         ¿Cuánta plata podés entrar o sacar de Uruguay sin declarar?
       </h1>
@@ -43,6 +43,7 @@
             <div class="text-overline text-medium-emphasis mb-2">¿Es la primera vez?</div>
             <VBtnToggle
               v-model="repeatOffence"
+              density="default"
               color="primary"
               mandatory
               divided
@@ -61,7 +62,7 @@
           </VCol>
         </VRow>
 
-        <VAlert :type="verdictTone" variant="tonal" class="mt-4" :icon="verdictIcon" border="start">
+        <VAlert :type="verdictTone" variant="tonal" class="mt-4" :icon="verdictIcon">
           <p class="text-subtitle-1 font-weight-bold mb-1">{{ verdictTitle }}</p>
           <p class="mb-0 text-body-2">
             <template v-if="decision.mustDeclare">
@@ -140,24 +141,22 @@
         importan a alguien que cruza con plata.
       </p>
 
-      <div class="table-wrap">
-        <table class="cu-mobile-cards changes-table">
-          <thead>
-            <tr>
-              <th scope="col">Qué</th>
-              <th scope="col">Antes (texto de 2017)</th>
-              <th scope="col">Ahora (texto vigente)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="change in CHANGES_2026" :key="change.aspect">
-              <td data-label="Qué" class="font-weight-bold">{{ change.aspect }}</td>
-              <td data-label="Antes">{{ change.before }}</td>
-              <td data-label="Ahora">{{ change.after }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="cu-mobile-cards changes-table">
+        <thead>
+          <tr>
+            <th scope="col">Qué</th>
+            <th scope="col">Antes (texto de 2017)</th>
+            <th scope="col">Ahora (texto vigente)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="change in CHANGES_2026" :key="change.aspect">
+            <td data-label="" class="font-weight-bold">{{ change.aspect }}</td>
+            <td data-label="Antes">{{ change.before }}</td>
+            <td data-label="Ahora">{{ change.after }}</td>
+          </tr>
+        </tbody>
+      </VTable>
     </section>
 
     <!-- FAQ -->
@@ -196,7 +195,7 @@
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Las normas, sin intermediarios
       </h2>
-      <ul class="sources-list">
+      <ul class="cu-sources-stack">
         <li v-for="source in CASH_RULE_SOURCES" :key="source.url">
           <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
         </li>
@@ -395,14 +394,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.eyebrow {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
-  margin-bottom: 4px;
-}
 .section-heading {
   font-size: 1.25rem;
   font-weight: 800;
@@ -423,38 +414,17 @@ useHead(() => ({
   font-size: 0.9rem;
   line-height: 1.6;
 }
-.table-wrap {
-  overflow-x: auto;
-}
-.changes-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
 .changes-table th,
 .changes-table td {
-  text-align: left;
   vertical-align: top;
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.14);
 }
 .changes-table th {
-  font-weight: 800;
   white-space: nowrap;
 }
 .faq-panels {
   border: 1px solid rgba(var(--v-border-color), 0.14);
   border-radius: 12px;
   overflow: hidden;
-}
-.sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
 }
 /* Dos segmentos de ancho parejo que pueden encoger. Con `flex-grow-1` solo (grow sin
    shrink) los rótulos con ícono suman 336px en una columna de 285 y «Reincidencia»

@@ -21,7 +21,7 @@
 
     <header class="compare-header">
       <h1 class="text-h4 font-weight-bold">Comparar autos usados</h1>
-      <p class="lead">
+      <p class="cu-lead mb-0">
         Dos o tres modelos lado a lado con los avisos de hoy: qué se pide por cada año, a qué año
         llegás con tu plata, cuánto cuesta tenerlo y en qué gana cada uno.
         <template v-if="data">
@@ -43,15 +43,14 @@
           <span v-for="(column, index) in data.columns" :key="column.slug" class="bench__pill">
             <CarsCompareKeyMark :index="index" :size="12" />
             <span class="bench__pill-name">{{ column.brand }} {{ column.model }}</span>
-            <button
+            <VBtn
               v-if="data.columns.length > 1"
-              type="button"
-              class="bench__remove"
+              icon="mdi-close"
+              variant="text"
+              size="small"
               :aria-label="`Sacar ${column.brand} ${column.model} de la comparación`"
               @click="removeModel(column.slug)"
-            >
-              <VIcon icon="mdi-close" size="18" />
-            </button>
+            />
           </span>
           <VAutocomplete
             v-if="data.columns.length < CAR_COMPARE_MAX"
@@ -176,7 +175,9 @@
 
       <div v-if="result" :class="['compare-results', { 'is-refreshing': refreshing }]">
         <section class="compare-section" aria-labelledby="compare-verdict">
-          <h2 id="compare-verdict" class="compare-section__title">Cuál te conviene</h2>
+          <h2 id="compare-verdict" class="compare-section__title cu-section-title">
+            Cuál te conviene
+          </h2>
           <p class="compare-section__lead">
             {{ verdictLead }}
           </p>
@@ -193,7 +194,9 @@
         </section>
 
         <section class="compare-section" aria-labelledby="compare-chart">
-          <h2 id="compare-chart" class="compare-section__title">Lo que se pide por cada año</h2>
+          <h2 id="compare-chart" class="compare-section__title cu-section-title">
+            Lo que se pide por cada año
+          </h2>
           <p class="compare-section__lead">
             <template v-if="result.mode === 'plata'">
               La línea punteada es tu presupuesto: arrastrala o tocá el gráfico para moverla. Donde
@@ -219,7 +222,9 @@
 
         <section class="compare-section" aria-labelledby="compare-table">
           <div class="compare-section__bar">
-            <h2 id="compare-table" class="compare-section__title">Todo lado a lado</h2>
+            <h2 id="compare-table" class="compare-section__title cu-section-title">
+              Todo lado a lado
+            </h2>
             <VSwitch
               v-model="onlyDiff"
               label="Sólo lo que cambia"
@@ -239,7 +244,9 @@
       </div>
 
       <section class="compare-section compare-method" aria-labelledby="compare-method">
-        <h2 id="compare-method" class="compare-section__title">De dónde sale cada número</h2>
+        <h2 id="compare-method" class="compare-section__title cu-section-title">
+          De dónde sale cada número
+        </h2>
         <ul class="compare-method__list">
           <li>
             <strong>Los precios.</strong> La mediana de lo que piden los avisos vigentes del
@@ -273,12 +280,15 @@
         </ul>
         <p class="compare-method__limits">
           Lo que no podemos decirte: cuánto falla cada modelo (nadie lo publica en Uruguay), a qué
-          precio se cierra la venta ni cuánto sale un seguro contra todo riesgo.
+          precio se cierra la venta {{ CAR_INSURANCE_LIMIT }}
+          <NuxtLink :to="localePath(CARS_PATH)">directorio de autos usados</NuxtLink>.
         </p>
       </section>
 
       <section v-if="data.popular.length" class="compare-section" aria-labelledby="compare-popular">
-        <h2 id="compare-popular" class="compare-section__title">Comparaciones frecuentes</h2>
+        <h2 id="compare-popular" class="compare-section__title cu-section-title">
+          Comparaciones frecuentes
+        </h2>
         <p class="compare-section__lead">
           Los modelos con más avisos contra sus rivales: misma carrocería y precio parecido a igual
           año.
@@ -310,7 +320,7 @@
 <script setup lang="ts">
 import { VAutocomplete, VSlider } from 'vuetify/components'
 import { CAR_ADVISOR_DEFAULT_KM, CAR_ADVISOR_KM_STEPS } from '~/utils/carAdvisor'
-import { CAR_ADVISOR_PATH } from '~/utils/carAdvisorFigures'
+import { CAR_ADVISOR_PATH, CAR_INSURANCE_LIMIT } from '~/utils/carAdvisorFigures'
 import {
   CAR_COMPARE_FAQ,
   CAR_COMPARE_MAX,
@@ -617,11 +627,13 @@ useHead({
 }
 /* Sólo los bloques de la página: un selector descendiente acá se filtraba a los componentes hijos
    y le ganaba al margen de "Lo que resignás". */
-.compare-header > :is(h1, p),
-.compare-section > :is(h2, p, ul),
-.compare-section__bar > h2,
-.bench > p {
-  margin-top: 0;
+@layer vuetify-overrides.cu-reset {
+  .compare-header > :is(h1, p),
+  .compare-section > :is(h2, p, ul),
+  .compare-section__bar > h2,
+  .bench > p {
+    margin-top: 0;
+  }
 }
 .compare-header {
   max-width: 820px;
@@ -630,13 +642,6 @@ useHead({
 .compare-header h1 {
   margin-bottom: 8px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  margin-bottom: 0;
-  max-width: 72ch;
-}
-
 .bench {
   display: flex;
   flex-direction: column;
@@ -667,21 +672,6 @@ useHead({
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.bench__remove {
-  display: inline-grid;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  transition: background-color 150ms ease-out;
-}
-.bench__remove:hover {
-  background: rgba(var(--v-theme-on-surface), 0.08);
 }
 .bench__add {
   flex: 1 1 240px;
@@ -743,9 +733,6 @@ useHead({
   margin-top: 40px;
 }
 .compare-section__title {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
   letter-spacing: -0.01em;
   margin-bottom: 8px;
 }

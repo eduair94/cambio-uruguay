@@ -9,7 +9,7 @@
       cada uno aplica no lo publica nadie y se suma arriba de esto.
     </p>
 
-    <table class="wl-table cu-mobile-cards">
+    <VTable class="wl-table cu-mobile-cards">
       <thead>
         <tr>
           <th scope="col">Tarjeta</th>
@@ -25,7 +25,7 @@
           :class="{ 'wl-row-best': i === 0 }"
           data-testid="wl-card-row"
         >
-          <td data-label="Tarjeta">
+          <td data-label="">
             <div class="wl-card-cell">
               <span class="wl-card-name">{{ item.card.name }}</span>
               <VChip
@@ -55,7 +55,7 @@
           </td>
         </tr>
       </tbody>
-    </table>
+    </VTable>
 
     <p class="wl-foot">
       Cálculo con las comisiones publicadas por cada emisor, revisadas el
@@ -107,26 +107,11 @@ function formatRate(n: number): string {
   max-width: 68ch;
 }
 
-.wl-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
 .wl-table th {
-  text-align: left;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.0333em;
-  color: rgba(var(--v-theme-on-surface), 0.72);
-  padding: 8px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   white-space: nowrap;
 }
 
 .wl-table td {
-  padding: 12px;
-  font-size: 0.875rem;
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   vertical-align: top;
 }
 

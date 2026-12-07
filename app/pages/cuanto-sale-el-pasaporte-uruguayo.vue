@@ -3,7 +3,7 @@
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">PASAPORTE</VChip>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">¿Cuánto sale el pasaporte uruguayo?</h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         Renovarlo son <strong>{{ pesos(totalPasaporte(pares.renovacion.comun)) }}</strong> y sacarlo
         por primera vez, <strong>{{ pesos(totalPasaporte(pares.primera.comun)) }}</strong
         >, en los dos casos contando el Certificado de Antecedentes Judiciales que se paga junto con
@@ -11,7 +11,7 @@
         desde el {{ desde }} y valen igual para las tres vías de ciudadanía.
       </p>
 
-      <VCard class="answer-card pa-5 pa-md-6" variant="flat">
+      <VCard class="answer-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-passport" color="primary" class="mr-3 mt-1" />
           <div>
@@ -47,7 +47,7 @@
         </thead>
         <tbody>
           <tr v-for="fee in PASSPORT_FEES" :key="fee.key">
-            <td data-label="Trámite">
+            <td data-label="">
               <span class="font-weight-medium">{{ fee.label }}</span>
             </td>
             <td data-label="Arancel" class="text-right text-no-wrap">{{ pesos(fee.arancel) }}</td>
@@ -63,7 +63,7 @@
         </tbody>
       </VTable>
 
-      <VCard class="note-card pa-5 pa-md-6 mt-5" variant="flat">
+      <VCard class="note-card cu-surface pa-5 pa-md-6 mt-5" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-clock-fast" color="warning" class="mr-3 mt-1" />
           <div>
@@ -91,7 +91,7 @@
 
       <VRow>
         <VCol v-for="applicant in PASSPORT_APPLICANTS" :key="applicant.key" cols="12" md="4">
-          <VCard class="applicant-card pa-5 h-100" variant="flat">
+          <VCard class="applicant-card cu-surface pa-5 h-100" variant="flat">
             <div class="font-weight-bold mb-2">{{ applicant.label }}</div>
             <p class="applicant-text text-medium-emphasis mb-3">{{ applicant.quien }}</p>
             <a
@@ -137,7 +137,7 @@
         </thead>
         <tbody>
           <tr v-for="row in PASSPORT_DELIVERY" :key="row.key">
-            <td data-label="Sede">
+            <td data-label="">
               <span class="font-weight-medium">{{ row.sede }}</span>
             </td>
             <td data-label="Trámite" class="text-no-wrap">{{ row.tramite }}</td>
@@ -146,7 +146,7 @@
         </tbody>
       </VTable>
 
-      <VCard class="warn-card pa-5 pa-md-6 mt-5" variant="flat">
+      <VCard class="warn-card cu-surface pa-5 pa-md-6 mt-5" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-fire" color="error" class="mr-3 mt-1" />
           <div>
@@ -176,7 +176,7 @@
 
       <VRow>
         <VCol v-for="item in PASSPORT_UNPUBLISHED" :key="item.key" cols="12" md="6">
-          <VCard class="unpublished-card pa-5 h-100" variant="flat">
+          <VCard class="unpublished-card cu-surface pa-5 h-100" variant="flat">
             <div class="font-weight-bold mb-2">{{ item.pregunta }}</div>
             <p class="applicant-text text-medium-emphasis mb-0">{{ item.porQue }}</p>
           </VCard>
@@ -376,12 +376,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .sources-note {
   max-width: 72ch;
@@ -394,15 +388,6 @@ useHead(() => ({
   line-height: 1.6;
 }
 
-.answer-card,
-.note-card,
-.warn-card,
-.applicant-card,
-.unpublished-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 14px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .answer-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }
@@ -421,12 +406,12 @@ useHead(() => ({
 }
 
 .applicant-link {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 600;
   text-decoration: none;
 }
 .applicant-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .sources-list {
@@ -438,6 +423,6 @@ useHead(() => ({
   line-height: 1.5;
 }
 .sources-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 </style>

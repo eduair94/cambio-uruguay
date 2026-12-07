@@ -7,13 +7,9 @@ FORM: Market explorer and estimation worksheet (surface seed ab18f049, structure
 not decorative charts. On phones the chart rows recompose and the form stays in document flow.
 -->
 <template>
-  <VContainer class="rental-analysis">
-    <VBreadcrumbs :items="breadcrumbs" density="compact" class="px-0 py-1" />
-    <header class="rental-analysis__header">
-      <div>
-        <h1>{{ t('title') }}</h1>
-        <p class="rental-analysis__lead">{{ t('intro') }}</p>
-      </div>
+  <VContainer class="cu-prose rental-analysis">
+    <RentalsFamilyHeader :trail="crumbTrail" :title="t('title')">
+      <p>{{ t('intro') }}</p>
       <div class="rental-analysis__actions">
         <VBtn
           href="#mapa-alquileres"
@@ -27,7 +23,7 @@ not decorative charts. On phones the chart rows recompose and the form stays in 
           {{ t('estimate') }}
         </VBtn>
       </div>
-    </header>
+    </RentalsFamilyHeader>
     <!-- Sólo saltos dentro de esta página: el directorio está en la barra "En esta sección". -->
     <nav class="rental-analysis__links" :aria-label="t('breadcrumb')">
       <a href="#mapa-alquileres" @click.prevent="openMap">{{ t('mapLayers') }}</a>
@@ -45,36 +41,35 @@ not decorative charts. On phones the chart rows recompose and the form stays in 
         :aria-label="t('filters')"
         @submit.prevent="applyFilters"
       >
-        <label
-          >{{ t('department') }}
-          <select v-model="draft.department" name="department" data-testid="analysis-department">
-            <option value="">{{ t('allDepartments') }}</option>
-            <option v-for="department in departments" :key="department">{{ department }}</option>
-          </select>
-        </label>
-        <label
-          >{{ t('type') }}
-          <select v-model="draft.type" name="type">
-            <option value="all">{{ t('allTypes') }}</option>
-            <option value="apartamento">{{ t('apartamento') }}</option>
-            <option value="casa">{{ t('casa') }}</option>
-          </select>
-        </label>
-        <label
-          >{{ t('bedrooms') }}
-          <select v-model="draft.bedrooms" name="bedrooms">
-            <option :value="null">{{ t('allBedrooms') }}</option>
-            <option :value="0">{{ t('studio') }}</option>
-            <option v-for="n in 5" :key="n" :value="n">{{ n }}</option>
-          </select>
-        </label>
-        <label
-          >{{ t('currency') }}
-          <select v-model="draft.currency" name="currency">
-            <option value="UYU">{{ t('UYU') }}</option>
-            <option value="USD">{{ t('USD') }}</option>
-          </select>
-        </label>
+        <VSelect
+          v-model="draft.department"
+          :items="departmentItems"
+          :label="t('department')"
+          name="department"
+          data-testid="analysis-department"
+          hide-details
+        />
+        <VSelect
+          v-model="draft.type"
+          :items="typeItems"
+          :label="t('type')"
+          name="type"
+          hide-details
+        />
+        <VSelect
+          v-model="draft.bedrooms"
+          :items="bedroomItems"
+          :label="t('bedrooms')"
+          name="bedrooms"
+          hide-details
+        />
+        <VSelect
+          v-model="draft.currency"
+          :items="currencyItems"
+          :label="t('currency')"
+          name="currency"
+          hide-details
+        />
         <VBtn type="submit" color="primary" :loading="loading">{{ t('apply') }}</VBtn>
       </form>
       <div v-if="query.neighborhood" class="rental-analysis__scope">
@@ -92,10 +87,7 @@ not decorative charts. On phones the chart rows recompose and the form stays in 
         />
       </div>
       <div :aria-busy="loading" aria-live="polite" class="rental-analysis__results">
-        <div v-if="loading" class="rental-analysis__state" role="status">
-          <VProgressCircular indeterminate color="primary" size="24" />
-          <p>{{ t('loading') }}</p>
-        </div>
+        <LoadingState v-if="loading" variant="block" :label="t('loading')" />
         <div v-else-if="error" class="rental-analysis__state" role="alert">
           <h3>{{ t(staleCatalogue ? 'stale' : 'failed') }}</h3>
           <p v-if="staleCatalogue">{{ t('staleHint') }}</p>
@@ -118,28 +110,30 @@ not decorative charts. On phones the chart rows recompose and the form stays in 
             <div>
               <dt>{{ t('rentMedian') }}</dt>
               <dd>{{ money(data.summary.rent?.median) }}</dd>
-              <p v-if="data.summary.rent">
+              <dd v-if="data.summary.rent" class="rental-analysis__measure-note">
                 {{
                   t('middle', {
                     low: money(data.summary.rent.p25),
                     high: money(data.summary.rent.p75),
                   })
                 }}
-              </p>
+              </dd>
             </div>
             <div>
               <dt>{{ t('monthlyMedian') }}</dt>
               <dd>{{ money(data.summary.monthly?.median) }}</dd>
-              <p>
+              <dd class="rental-analysis__measure-note">
                 {{
                   expensesLabel(data.summary.expensesKnownCount, data.summary.expensesCoveragePct)
                 }}
-              </p>
+              </dd>
             </div>
             <div>
               <dt>{{ t('perM2') }}</dt>
               <dd>{{ money(data.summary.perM2.built?.median) }}</dd>
-              <p>{{ t('areaCount', { n: integer(data.summary.perM2.built?.count ?? 0) }) }}</p>
+              <dd class="rental-analysis__measure-note">
+                {{ t('areaCount', { n: integer(data.summary.perM2.built?.count ?? 0) }) }}
+              </dd>
             </div>
           </dl>
 
@@ -149,23 +143,23 @@ not decorative charts. On phones the chart rows recompose and the form stays in 
                 <h3 id="zone-title">{{ t('zoneTitle') }}</h3>
                 <p>{{ t('zoneHint') }}</p>
               </div>
-              <label class="rental-analysis__sort"
-                >{{ t('sort') }}
-                <select v-model="zoneSort">
-                  <option value="price">{{ t('sortPrice') }}</option>
-                  <option value="count">{{ t('sortCount') }}</option>
-                </select>
-              </label>
-            </div>
-            <label class="rental-analysis__zone-search">
-              <span>{{ t('findZone') }}</span>
-              <input
-                v-model="zoneSearch"
-                name="analysis-zone-search"
-                type="search"
-                :placeholder="t('zoneSearchHint')"
+              <VSelect
+                v-model="zoneSort"
+                :items="zoneSortItems"
+                :label="t('sort')"
+                class="rental-analysis__sort"
+                hide-details
               />
-            </label>
+            </div>
+            <VTextField
+              v-model="zoneSearch"
+              :label="t('findZone')"
+              :placeholder="t('zoneSearchHint')"
+              name="analysis-zone-search"
+              type="search"
+              class="rental-analysis__zone-search"
+              hide-details
+            />
             <p v-if="!zones.length" class="rental-analysis__note">{{ t('noZoneMatch') }}</p>
             <div class="rental-analysis__range-head" aria-hidden="true">
               <span>{{ t('zone') }}</span
@@ -247,8 +241,8 @@ not decorative charts. On phones the chart rows recompose and the form stays in 
             <section aria-labelledby="bedroom-title">
               <h3 id="bedroom-title">{{ t('bedroomTitle') }}</h3>
               <p>{{ t('bedroomHint') }}</p>
-              <table class="rental-analysis__bedrooms cu-mobile-cards">
-                <caption class="sr-only">
+              <VTable class="rental-analysis__bedrooms cu-mobile-cards">
+                <caption class="d-sr-only">
                   {{
                     t('bedroomTitle')
                   }}
@@ -276,7 +270,7 @@ not decorative charts. On phones the chart rows recompose and the form stays in 
                     </td>
                   </tr>
                 </tbody>
-              </table>
+              </VTable>
             </section>
           </div>
 
@@ -291,34 +285,38 @@ not decorative charts. On phones the chart rows recompose and the form stays in 
               <h3 id="income-title">{{ t('incomeTitle') }}</h3>
               <p>{{ t('incomeHint') }}</p>
               <div class="rental-analysis__income-fields">
-                <label
-                  >{{ t('income') }} ({{ query.currency }})<input
-                    v-model="income"
-                    type="number"
-                    inputmode="decimal"
-                    min="1"
-                    step="any"
-                    :aria-describedby="'analysis-income-currency'"
-                    data-testid="analysis-income"
-                /></label>
-                <label
-                  >{{ t('allocation') }} (%)<input
-                    v-model="allocation"
-                    type="number"
-                    inputmode="decimal"
-                    min="1"
-                    max="100"
-                    step="any"
-                /></label>
-                <label
-                  >{{ t('extraCosts') }} ({{ query.currency }})<input
-                    v-model="extraCosts"
-                    type="number"
-                    inputmode="decimal"
-                    min="0"
-                    step="any"
-                    data-testid="analysis-extra-costs"
-                /></label>
+                <VTextField
+                  v-model.number="income"
+                  :label="`${t('income')} (${query.currency})`"
+                  persistent-placeholder
+                  type="number"
+                  inputmode="decimal"
+                  min="1"
+                  step="any"
+                  aria-describedby="analysis-income-currency"
+                  data-testid="analysis-income"
+                  hide-details
+                />
+                <VTextField
+                  v-model.number="allocation"
+                  :label="`${t('allocation')} (%)`"
+                  type="number"
+                  inputmode="decimal"
+                  min="1"
+                  max="100"
+                  step="any"
+                  hide-details
+                />
+                <VTextField
+                  v-model.number="extraCosts"
+                  :label="`${t('extraCosts')} (${query.currency})`"
+                  type="number"
+                  inputmode="decimal"
+                  min="0"
+                  step="any"
+                  data-testid="analysis-extra-costs"
+                  hide-details
+                />
               </div>
               <p id="analysis-income-currency" class="rental-analysis__note">
                 {{ t('incomeCurrency', { currency: query.currency }) }}
@@ -445,6 +443,9 @@ import { withQuery } from 'ufo'
 import { rentalAnalysisMessages } from '~/utils/rentalAnalysisMessages'
 import { normalizeRentalAnalysisQuery, type RentalAnalysisResponse } from '~/utils/rentalAnalysis'
 import { rentalAnalysisIncome } from '~/utils/rentalAnalysisComparison'
+import RentalsFamilyHeader from '~/components/rentals/FamilyHeader.vue'
+import { useRentalFamilyCrumbs } from '~/composables/useRentalFamilyCrumbs'
+import { rentalCrumbsSchema, type RentalCrumb } from '~/utils/rentalFamily'
 
 const { t, locale } = useI18n({ useScope: 'local', messages: rentalAnalysisMessages })
 const localePath = useLocalePath()
@@ -549,6 +550,30 @@ const departments = computed(() =>
     a.localeCompare(b, 'es')
   )
 )
+// The filter options, in the order and with the value types the native selects had: department
+// and type are strings ('' = all), bedrooms a number with null for "all".
+const departmentItems = computed(() => [
+  { title: t('allDepartments'), value: '' },
+  ...departments.value.map(name => ({ title: name, value: name })),
+])
+const typeItems = computed(() => [
+  { title: t('allTypes'), value: 'all' },
+  { title: t('apartamento'), value: 'apartamento' },
+  { title: t('casa'), value: 'casa' },
+])
+const bedroomItems = computed(() => [
+  { title: t('allBedrooms'), value: null },
+  { title: t('studio'), value: 0 },
+  ...[1, 2, 3, 4, 5].map(n => ({ title: String(n), value: n })),
+])
+const currencyItems = computed(() => [
+  { title: t('UYU'), value: 'UYU' },
+  { title: t('USD'), value: 'USD' },
+])
+const zoneSortItems = computed(() => [
+  { title: t('sortPrice'), value: 'price' },
+  { title: t('sortCount'), value: 'count' },
+])
 const allZones = ref(false)
 const zoneSort = ref('price')
 const zoneSearch = ref('')
@@ -666,10 +691,8 @@ const directoryLink = computed(() =>
     },
   })
 )
-const breadcrumbs = computed(() => [
-  { title: 'Cambio Uruguay', to: localePath('/') },
-  { title: t('breadcrumb'), disabled: true },
-])
+const crumbTrail = computed<RentalCrumb[]>(() => [{ title: t('breadcrumb') }])
+const crumbs = useRentalFamilyCrumbs(crumbTrail)
 const canonical = computed(
   () => `https://cambio-uruguay.com${localePath('/analisis-alquileres-uruguay')}`
 )
@@ -711,17 +734,8 @@ useHead(() => ({
             breadcrumb: { '@id': `${canonical.value}#breadcrumbs` },
           },
           {
-            '@type': 'BreadcrumbList',
+            ...rentalCrumbsSchema(crumbs.value, canonical.value),
             '@id': `${canonical.value}#breadcrumbs`,
-            itemListElement: [
-              {
-                '@type': 'ListItem',
-                position: 1,
-                name: 'Cambio Uruguay',
-                item: `https://cambio-uruguay.com${localePath('/')}`,
-              },
-              { '@type': 'ListItem', position: 2, name: t('breadcrumb'), item: canonical.value },
-            ],
           },
         ],
       }).replace(/</g, '\\u003c'),
@@ -735,7 +749,6 @@ useHead(() => ({
   max-width: 1200px;
   padding-bottom: 56px;
 }
-.rental-analysis h1,
 .rental-analysis h2,
 .rental-analysis h3,
 .rental-analysis p,
@@ -743,13 +756,6 @@ useHead(() => ({
 .rental-analysis dd,
 .rental-analysis ul {
   margin: 0;
-}
-.rental-analysis h1 {
-  font-size: clamp(1.7rem, 3.6vw, 2.5rem);
-  line-height: 1.18;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 .rental-analysis h2 {
   font-size: clamp(1.4rem, 2.5vw, 1.8rem);
@@ -768,28 +774,14 @@ useHead(() => ({
 .rental-analysis a:not(.v-btn) {
   color: rgb(var(--v-theme-link));
 }
-.rental-analysis__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 32px;
-  margin-top: 20px;
-}
-.rental-analysis__header > div {
-  max-width: 770px;
-}
 .rental-analysis__actions {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 12px;
-  flex-shrink: 0;
+  margin-top: 8px;
 }
 #mapa-alquileres {
   scroll-margin-top: 100px;
-}
-.rental-analysis__lead {
-  margin-top: 16px !important;
-  font-size: 1.05rem;
 }
 .rental-analysis__links {
   display: flex;
@@ -816,30 +808,7 @@ useHead(() => ({
   background: rgb(var(--v-theme-surface));
   border: 1px solid rgba(var(--v-theme-on-surface), 0.16);
 }
-.rental-analysis label {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  min-width: 0;
-}
-.rental-analysis select,
-.rental-analysis input {
-  width: 100%;
-  min-height: 44px;
-  padding: 9px 12px;
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.4);
-  border-radius: 4px;
-  background: rgb(var(--v-theme-surface));
-  color: rgb(var(--v-theme-on-surface));
-  font: inherit;
-  font-weight: 400;
-}
-.rental-analysis select {
-  appearance: auto;
-}
-.rental-analysis :is(select, input, button, a):focus-visible {
+.rental-analysis :is(button, a):focus-visible {
   outline: 3px solid rgb(var(--v-theme-primary));
   outline-offset: 3px;
 }
@@ -889,9 +858,10 @@ useHead(() => ({
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.rental-analysis__measures p {
+.rental-analysis__measures .rental-analysis__measure-note {
   margin-top: 8px;
   font-size: 0.8rem;
+  font-weight: 400;
 }
 .rental-analysis__zones {
   margin-top: 32px;
@@ -964,8 +934,7 @@ useHead(() => ({
   padding: 0;
   cursor: pointer;
   text-align: left;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: var(--cu-link-line);
   color: rgb(var(--v-theme-link));
   min-height: 44px;
   font-size: 0.9rem;
@@ -1048,15 +1017,9 @@ useHead(() => ({
   background: rgb(var(--v-theme-link));
 }
 .rental-analysis__bedrooms {
-  width: 100%;
-  border-collapse: collapse;
   margin-top: 18px;
-  font-size: 0.8rem;
 }
 .rental-analysis__bedrooms :is(th, td) {
-  padding: 12px 8px;
-  text-align: left;
-  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.14);
   vertical-align: top;
 }
 .rental-analysis__income {
@@ -1117,22 +1080,7 @@ useHead(() => ({
 .rental-analysis__next > p {
   margin-top: 12px;
 }
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
 @media (max-width: 959px) {
-  .rental-analysis__header {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 20px;
-  }
   .rental-analysis__filters {
     grid-template-columns: 1fr 1fr;
   }
@@ -1149,6 +1097,12 @@ useHead(() => ({
     grid-template-columns: 1fr;
   }
 }
+/* Two selects side by side leave ~120px each on a 320px phone: their labels would be cut. */
+@media (max-width: 379px) {
+  .rental-analysis__filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (max-width: 599px) {
   .rental-analysis__market {
     margin-top: 32px;
@@ -1156,12 +1110,6 @@ useHead(() => ({
   .rental-analysis__filters {
     padding: 16px;
     gap: 14px 12px;
-  }
-  .rental-analysis__filters label {
-    font-size: 0.78rem;
-  }
-  .rental-analysis__filters select {
-    padding-inline: 8px;
   }
   .rental-analysis__measures {
     grid-template-columns: 1fr;

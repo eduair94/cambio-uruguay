@@ -1,8 +1,8 @@
 <template>
   <div class="glossary-hub">
     <VContainer>
-      <header class="text-center pt-2 pb-6 py-md-12">
-        <VChip class="mb-4" color="primary" size="small" variant="tonal">
+      <header class="cu-page-head text-center pt-0 pb-6 py-md-12">
+        <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
           <VIcon start size="small">mdi-book-alphabet</VIcon>
           GLOSARIO
         </VChip>
@@ -24,6 +24,7 @@
         <VRow>
           <VCol v-for="term in group.items" :key="term.slug" cols="12" sm="6" md="4">
             <VCard
+              variant="elevated"
               class="term-card h-100 d-flex flex-column"
               :to="localePath(`/glosario/${term.slug}`)"
               elevation="2"
@@ -38,12 +39,12 @@
         </VRow>
       </section>
 
-      <VCard class="cta-glossary my-8 pa-6 text-center" variant="flat">
+      <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
         <h2 class="text-h6 font-weight-bold mb-2 text-white">Pasá de la teoría a la práctica</h2>
         <p class="text-body-2 text-grey-lighten-1 mb-4">
           Compará la cotización del dólar o usá nuestras calculadoras financieras.
         </p>
-        <div class="d-flex justify-center flex-wrap ga-2">
+        <div class="d-flex justify-center flex-wrap ga-2 cu-actions">
           <VBtn :to="localePath('/')" color="primary" variant="elevated">
             <VIcon start>mdi-chart-line</VIcon>
             Ver cotizaciones
@@ -137,10 +138,5 @@ useHead({
 }
 .term-desc {
   line-height: 1.55;
-}
-.cta-glossary {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
 }
 </style>

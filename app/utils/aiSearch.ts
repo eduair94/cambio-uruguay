@@ -8,7 +8,7 @@ export const SKILL_SOURCE_URL =
   'https://github.com/eduair94/cambio-uruguay/tree/main/mcp/skills/buscador-uruguay'
 
 export interface AiToolset {
-  id: 'alquileres' | 'autos' | 'productos' | 'sitio' | 'cambio'
+  id: 'alquileres' | 'autos' | 'computadoras' | 'productos' | 'sitio' | 'cambio' | 'ine'
   title: string
   icon: string
   url: string
@@ -70,6 +70,30 @@ export const AI_TOOLSETS: readonly AiToolset[] = Object.freeze([
     ],
   },
   {
+    id: 'computadoras',
+    title: 'Computadoras usadas',
+    icon: 'mdi-laptop',
+    url: `${MCP_ENDPOINT}/computadoras`,
+    summary:
+      'Unas 4.400 computadoras y piezas usadas de Facebook Marketplace y Mercado Libre, ordenadas según para qué la querés y comparadas contra sus piezas y máquinas iguales.',
+    tools: [
+      {
+        name: 'recommend_used_computer',
+        what: 'cuál comprar según el uso (servidor, programar, estudiar, jugar…) y el presupuesto',
+      },
+      {
+        name: 'search_used_computers',
+        what: 'procesador, RAM, disco, placa de video, precio, departamento…',
+      },
+      {
+        name: 'find_computer_opportunities',
+        what: 'las que piden bastante menos que su referencia',
+      },
+      { name: 'get_used_computer', what: '¿está cara? pieza por pieza y contra iguales' },
+      { name: 'computer_part_prices', what: 'cuánto sale cada componente, nuevo y usado' },
+    ],
+  },
+  {
     id: 'productos',
     title: 'Productos y precios',
     icon: 'mdi-tag-search-outline',
@@ -114,7 +138,31 @@ export const AI_TOOLSETS: readonly AiToolset[] = Object.freeze([
       { name: 'daily_summary', what: 'resumen del mercado con IA' },
     ],
   },
+  {
+    id: 'ine',
+    title: 'Estadísticas del INE',
+    icon: 'mdi-chart-box-outline',
+    url: `${MCP_ENDPOINT}/ine`,
+    summary:
+      'Las cifras oficiales del INE —IPC, salarios, desempleo, ingresos, pobreza, alquileres, UI y UR, población— leídas de sus planillas, en cinco pasos y con la fuente de cada dato. Código abierto.',
+    tools: [
+      { name: 'ine_select_operation', what: 'paso 1: la operación estadística (IPC, IMS, ECH…)' },
+      { name: 'ine_select_multiple_tables', what: 'paso 2: la tabla, con período y variables' },
+      {
+        name: 'ine_select_multiple_table_groups',
+        what: 'paso 3: lee la planilla oficial y sus variables',
+      },
+      { name: 'ine_select_multiple_values', what: 'paso 4: los valores de cada variable' },
+      {
+        name: 'ine_select_multiple_table_data',
+        what: 'paso 5: los datos, con la planilla de origen',
+      },
+    ],
+  },
 ])
+
+/** How many tools the endpoint with everything serves. */
+export const AI_TOOL_COUNT = AI_TOOLSETS.reduce((sum, set) => sum + set.tools.length, 0)
 
 export interface AiConnector {
   id: string
@@ -213,7 +261,7 @@ export const AI_CONNECTORS: readonly AiConnector[] = Object.freeze([
 ])
 
 export interface AiPromptExample {
-  vertical: 'alquileres' | 'autos' | 'productos' | 'sitio'
+  vertical: 'alquileres' | 'autos' | 'computadoras' | 'productos' | 'sitio' | 'ine'
   text: string
 }
 
@@ -259,6 +307,14 @@ export const AI_PROMPT_EXAMPLES: readonly AiPromptExample[] = Object.freeze([
     text: 'Busco una bicicleta eléctrica usada. Mostrame los precios relevados y los enlaces a los avisos; si no hay opciones, decímelo.',
   },
   {
+    vertical: 'computadoras',
+    text: 'Quiero una compu usada para dejar prendida en casa como servidor, hasta US$ 400, con 16 GB de RAM o más. ¿Cuál me conviene y qué reviso antes de pagar?',
+  },
+  {
+    vertical: 'computadoras',
+    text: 'Tengo una notebook con 8 GB de RAM que anda lenta. ¿Me conviene ampliarla o comprar una usada por $15.000?',
+  },
+  {
     vertical: 'sitio',
     text: '¿Cuánto puedo traer por courier sin pagar impuestos, y qué pasa si me paso?',
   },
@@ -269,5 +325,13 @@ export const AI_PROMPT_EXAMPLES: readonly AiPromptExample[] = Object.freeze([
   {
     vertical: 'sitio',
     text: '¿Dónde me conviene cambiar dólares hoy, y cuánto me cobra el banco por una transferencia al exterior?',
+  },
+  {
+    vertical: 'ine',
+    text: '¿Cuál fue el desempleo en Montevideo y en el Interior el último mes, según el INE? Comparalo con hace un año.',
+  },
+  {
+    vertical: 'ine',
+    text: '¿Cuánto subió el IPC en los últimos 12 meses y cuánto el salario real? Dame las cifras con la planilla oficial.',
   },
 ])

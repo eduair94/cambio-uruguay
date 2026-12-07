@@ -1,5 +1,5 @@
 <template>
-  <VCard class="drivers-panel pa-5" elevation="4">
+  <VCard variant="elevated" class="drivers-panel pa-5" elevation="4">
     <h2 class="text-h6 font-weight-bold d-flex align-center ga-2 mb-1">
       <VIcon size="20" color="primary" icon="mdi-chart-timeline-variant" />
       {{ t('porQueDolar.driversTitle') }}
@@ -8,7 +8,7 @@
       {{ t('porQueDolar.driversHint') }}
     </p>
 
-    <ul class="driver-list">
+    <ul class="cu-list-reset">
       <li
         v-for="entry in ranked"
         :key="entry.key"
@@ -112,12 +112,6 @@ const sparkUp = (vals: number[]) =>
 </script>
 
 <style scoped>
-.driver-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
 .driver-row {
   padding-block: 14px;
 }

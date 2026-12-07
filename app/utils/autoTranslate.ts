@@ -66,10 +66,41 @@ export const AUTO_TRANSLATE_LOCALES: readonly string[] = Object.freeze([
 ])
 
 /**
- * Share of a page's Spanish text (by characters) that must have a translation before the
- * translated page stops pointing its canonical at the Spanish URL and enters the sitemap.
+ * Share of a page's Spanish text (by characters) that must have a translation before the page is
+ * served translated in that locale and offered in the language menu (and, in a locale of
+ * `CANONICAL_TRANSLATION_LOCALES`, stops pointing its canonical at the Spanish URL and enters the
+ * sitemap).
  */
 export const AUTO_TRANSLATE_THRESHOLD = 0.9
+
+/**
+ * The machine-translated locales whose pages may be canonical of themselves (hreflang, sitemap).
+ * Every other locale is still translated and still offered in the language menu, but its URL
+ * points the canonical at the Spanish page.
+ *
+ * WHY (2026-12-01). Google showed the translations to people searching IN SPANISH FROM URUGUAY:
+ * 55.697 of the site's Uruguayan impressions in 28 days (3–30/11, 7,6 %, up from 1–2 % in October
+ * to 5,5 % in the last week) went to /en, /hi, /ru, /vi… URLs, with 68 clicks — a CTR of 0,12 %
+ * against 0,28 % for the Spanish pages. For some pages the translation had replaced the Spanish
+ * result outright: /cuando-se-cobra-el-aguinaldo-uruguay 106 Spanish impressions and 913 Russian,
+ * /herramientas/conversor-de-monedas 302 and 2.498 Hindi, /guias/precio-del-oro-en-uruguay 41 and
+ * 2.261 English. A translated page keeps prices, names and numbers in Spanish, and hreflang is a
+ * hint: Google read them as the same page and sometimes picked the translation. Outside Uruguay
+ * the translations brought 114 clicks: 83 Portuguese from Brazil, 9 English and ~20 for the other
+ * 34 languages. Portuguese keeps its own canonical; English stays canonical only where it is
+ * written in vue-i18n (`isLocalizedRoute`), which never depended on the machine translation.
+ * Data: docs/seo/data/analisis-2026-12-01/ (gitignored).
+ */
+export const CANONICAL_TRANSLATION_LOCALES: readonly string[] = Object.freeze(['pt'])
+
+/** Whether the machine translation of a page into `locale` may be canonical of itself. */
+export function isCanonicalTranslation(locale: string, state: PageTranslationState): boolean {
+  return (
+    !state.embargoed &&
+    state.translated.includes(locale) &&
+    CANONICAL_TRANSLATION_LOCALES.includes(locale)
+  )
+}
 
 export function isAutoTranslateLocale(code: string | null | undefined): boolean {
   return !!code && AUTO_TRANSLATE_LOCALES.includes(code)
@@ -475,7 +506,8 @@ export function announcedLocales(path: string, state: PageTranslationState): str
  * hreflang: `/en/convertir/200-reales-a-pesos-uruguayos` took 1.610 impressions in 28 days for
  * Spanish queries ("200 reales a pesos uruguayos") with 0 clicks, `/en/couriers-uruguay/usx-cargo`
  * 2.184 with 0. English and Portuguese stay where the page is localized (`isLocalizedRoute`),
- * machine-translated into that locale, or written in vue-i18n with its canonical still pending
+ * machine-translated into a locale of `CANONICAL_TRANSLATION_LOCALES`, or written in vue-i18n with
+ * its canonical still pending
  * (`hasPendingI18nCanonical`). A page reserved by the change log keeps what it had, so no open
  * measurement window sees its head change. The language menu still offers /en and /pt everywhere
  * (`announcedLocales`): the chrome is translated and a reader may want it.
@@ -487,20 +519,20 @@ export function hreflangLocales(path: string, state: PageTranslationState): stri
       state.embargoed ||
       isLocalizedRoute(path) ||
       hasPendingI18nCanonical(path) ||
-      state.translated.includes(code)
+      isCanonicalTranslation(code, state)
     )
       out.push(code)
   }
   for (const code of EXTRA_LOCALE_CODES) {
-    if (hasExtraLocales(path) || (!state.embargoed && state.translated.includes(code)))
-      out.push(code)
+    if (hasExtraLocales(path) || isCanonicalTranslation(code, state)) out.push(code)
   }
   return out
 }
 
 /**
  * Where the canonical of `/<locale><path>` points:
- * - `self` when the page is translated into that locale (and not reserved);
+ * - `self` when the page is translated into a locale of `CANONICAL_TRANSLATION_LOCALES` (and not
+ *   reserved);
  * - `spanish` for an extra locale on a page that has neither a translation nor vue-i18n copy —
  *   every page answers in every locale (compact routes), and a French URL around a Spanish body
  *   must not claim to be a page of its own;
@@ -512,7 +544,7 @@ export function canonicalTarget(
   state: PageTranslationState
 ): 'self' | 'spanish' | 'keep' {
   if (locale === 'es') return 'keep'
-  if (!state.embargoed && state.translated.includes(locale)) return 'self'
+  if (isCanonicalTranslation(locale, state)) return 'self'
   if (EXTRA_LOCALE_CODES.includes(locale) && !hasExtraLocales(path)) return 'spanish'
   // English and Portuguese of a page that exists only as Spanish prose: the Spanish URL, whatever
   // the page declared. Almost every such page already said so; the few that built a canonical of
@@ -547,6 +579,9 @@ export function untranslatedRedirect(
   state: PageTranslationState
 ): string | null {
   if (!EXTRA_LOCALE_CODES.includes(locale)) return null
+  // Translated but reserved by the change log: rendered, translated, with the canonical to the
+  // Spanish page (`canonicalTarget`) and out of hreflang and sitemap until the window closes.
+  if (state.translated.includes(locale)) return null
   return canonicalTarget(locale, path, state) === 'spanish' ? path : null
 }
 

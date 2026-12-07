@@ -90,6 +90,16 @@ export async function listIssues(limit = 30, offset = 0): Promise<NewsletterIssu
   return issues.filter((i): i is NewsletterIssue => i !== null).map(toIssueSummary)
 }
 
+/**
+ * The newest `limit` issues in FULL (currencies and headlines included), newest first. Powers
+ * `/feeds/newsletter.xml`, whose items carry the day's rate table rather than only the card copy.
+ */
+export async function listFullIssues(limit = 30): Promise<NewsletterIssue[]> {
+  const dates = (await listIssueDates()).slice(0, limit)
+  const issues = await Promise.all(dates.map(d => getIssue(d)))
+  return issues.filter((i): i is NewsletterIssue => i !== null)
+}
+
 /** How many issues are archived in total (for the hub's pager). */
 export async function countIssues(): Promise<number> {
   return (await listIssueDates()).length

@@ -260,7 +260,10 @@
     "regulatedAria": "Az árfolyamok az Uruguayi Központi Bank (BCU) hivatalos nyilvántartásán alapulnak.",
     "houses": "40+ csereház",
     "updated": "10 percenként frissül",
-    "reviews": "Trustpilot-vélemények"
+    "reviews": "Trustpilot-vélemények",
+    "since": "Online {year} óta",
+    "sinceAria": "Az oldalnak az Internet Archive által {date} óta mentett másolatai",
+    "updatedAria": "Nézd meg, mikor frissült utoljára az egyes házak"
   },
   "a11y": {
     "swap": "Valuták cseréje",
@@ -372,7 +375,7 @@
     "nav": "Hír",
     "title": "Uruguayi dollár hírek",
     "metaTitle": "Uruguayi dollár hírek ma",
-    "metaDescription": "A legfrissebb hírek az amerikai dollár árfolyamáról és Uruguay gazdaságáról, napközben frissítve. Ezután hasonlítsa össze az árfolyamokat több mint 40 valutaváltó kínálatában.",
+    "metaDescription": "Akár 12 dolláros főcím, mindegyik a megjelenési helyével és a megjelenés órájával, 30 percenként újraolvasva, valamint egy mesterséges intelligencia által generált összefoglaló és az élő árfolyam is mellette.",
     "intro": "Kövesd a legfrissebb híreket a dollárról, az uruguayi pesóról és az ország gazdaságáról. A főbb médiumokból gyűjtöttük össze a főbb híreket, hogy megértsd a kontextust, mielőtt vásárolnál vagy eladnál, majd összehasonlíthasd az élő árfolyamot.",
     "updatedAuto": "Automatikusan frissül a nap folyamán",
     "readMore": "Olvasd el a forrásnál",
@@ -389,7 +392,7 @@
     "nav": "Gazdaság",
     "title": "Uruguayi gazdasági hírek",
     "metaTitle": "Uruguayi gazdasági hírek ma",
-    "metaDescription": "A legfrissebb uruguayi gazdasági hírek témák szerint – infláció, munkahelyek és bérek, vállalatok, jegybank, külkereskedelem és költségvetés – a főbb médiumoktól gyűjtött információk, mesterséges intelligencia által generált tájékoztatóval.",
+    "metaDescription": "Akár 36 főcím hat ütemben – fogyasztói árindex, munkahelyek, vállalatok, jegybank, kereskedelem és fiskális hírek –, mindegyiknek megvan a saját adási helye és időpontja, 30 percenként újraolvasva.",
     "intro": "Kövesd Uruguay gazdaságát egy helyen: a főbb médiumok híreit témakörönként gyűjtjük össze – infláció, munkahelyek és bérek, vállalatok, jegybank, külkereskedelem és költségvetés –, valamint egy mesterséges intelligencia által összeállított összefoglalót, amely összefoglalja a napot.",
     "updatedAuto": "Automatikusan frissül a nap folyamán",
     "readMore": "Olvasd el a forrásnál",
@@ -490,33 +493,45 @@
     "cta": "Árak összehasonlítása"
   },
   "tour": {
-    "start": "Túra megtekintése",
+    "start": "Hogyan működik? (30 másodperc)",
     "next": "Következő",
     "prev": "Vissza",
     "done_btn": "Kész",
     "welcome": {
-      "title": "Üdvözöljük a Cambio Uruguay-ben",
-      "desc": "30 másodperces útmutató a legjobb árfolyam eléréséhez. Bármikor bezárhatod."
-    },
-    "converter": {
-      "title": "Élő konverter",
-      "desc": "Váltsa át a dollárt és több mint 14 valutát a mai valós árfolyamon."
-    },
-    "recommend": {
-      "title": "Hol kell átöltözni?",
-      "desc": "Megmondjuk, melyik csereház fizeti a legjobban a pénzét."
-    },
-    "promo": {
-      "title": "Nézd meg, hogyan működik",
-      "desc": "Egy gyors áttekintés arról, hogy miért kifizetődő az összehasonlítás a változtatás előtt."
-    },
-    "theme": {
-      "title": "Világos vagy sötét",
-      "desc": "Váltsd át a témát az ízlésed szerint itt."
+      "title": "Hogyan találjuk meg a legjobb árat",
+      "desc": "Egy perc alatt végigsétálhatsz az átalakítón. Bármikor bezárhatod."
     },
     "done": {
-      "title": "Készen áll a mentésre!",
-      "desc": "Fedezze fel az összehasonlítót, az eszközöket és a térképet a menüből. Kellemes cserét!"
+      "title": "Kész!",
+      "desc": "Ha újra szeretnéd látni, a gomb a konverter felett van. Jó cserét!"
+    },
+    "amount": {
+      "title": "Mennyit cserélsz?",
+      "desc": "Írd be az összeget, vagy koppints egy parancsikonra. Az eredmény frissül gépelés közben: nincs mit megnyomni."
+    },
+    "currencies": {
+      "title": "Melyik valutába, melyikbe",
+      "desc": "Válassz a „Feladó” és a „Címzett” lehetőségek közül. A közöttük lévő kerek gomb felcseréli őket: dollár vételéről eladásra."
+    },
+    "house": {
+      "title": "Egy adott ház?",
+      "desc": "Hagyd a „A legjobb” opciót a piacon elérhető legjobb ár megtekintéséhez, vagy válaszd ki a bankod vagy pénzváltód ajánlatát."
+    },
+    "result": {
+      "title": "Az eredmény",
+      "desc": "Amit ezen az áron kapsz. A középső nyilak megfordítják a kérdést: mennyit kell kapnod ahhoz, hogy megkapd ezt az összeget."
+    },
+    "filters": {
+      "title": "Hol lehet váltani",
+      "desc": "Online számlát igényel az adott banknál vagy fintech cégnél; személyesen a pultnál nincs szükség számlára. Válaszd ki a részlegedet, hogy csak a hozzád legközelebb esőket lásd."
+    },
+    "ranking": {
+      "title": "Ahol megéri",
+      "desc": "A legtöbbet fizető és a legolcsóbban elkelt házak, azzal együtt, hogy mennyit fizet vagy kap az egyes házakért. Koppintson az egyikre az előzmények megtekintéséhez."
+    },
+    "frozen": {
+      "title": "Fagyasztott árak",
+      "desc": "A napokkal jelölt sárga jelvény olyan házat jelöl, amelynek ára már régóta ugyanaz: lehet, hogy elavult. Ez a gomb eltávolítja őket a rangsorból."
     }
   },
   "howItWorks": "Hogyan működik?",
@@ -624,6 +639,9 @@
   "intradayApi": {
     "nav": "Napközbeni API"
   },
+  "showcase": {
+    "nav": "Ki használja az adatainkat"
+  },
   "openData": {
     "nav": "Nyílt adatok"
   },
@@ -675,8 +693,8 @@
     "nav": "Csatlakozás",
     "title": "Kapcsolódj a Cambio Uruguay-hez",
     "subtitle": "Mindenféleképpen használhatod az árfolyamainkat: weben, API-n, AI asszisztenseken, Telegramon, Discordon és hírlevelen keresztül.",
-    "metaTitle": "Csatlakozz a Cambio Uruguay-hez: API, MCP, Telegram, Discord és RSS",
-    "metaDescription": "A 8 csatorna, ahol bárhol is vagy, nyomon követheted az uruguayi dollár árfolyamát: a weboldal, a nyilvános OpenAPI, Claude és Cursor MCP szervere, a Telegram bot és csatorna, a Discord, a hírlevél és a blog RSS-hírcsatornája.",
+    "metaTitle": "A dollár API, MCP, Telegram és RSS segítségével",
+    "metaDescription": "A 8 csatorna az uruguayi dollár ellenőrzésére: weboldal, OpenAPI, MCP szerver Claude-nak és Cursornak, Telegram bot és csatorna, Discord, hírlevél és RSS.",
     "web": "Weboldal",
     "webText": "Élő árfolyamok és eszközök a böngésződben.",
     "api": "Nyilvános API",
@@ -825,7 +843,7 @@
     "homeTitle": "Dollár ma Uruguayban: hasonlítsa össze több mint 40 árfolyamot",
     "homeTitleLive": "Dollár Uruguayban ma: $U {sell}-tól",
     "homeDescriptionLive": "Dollár Uruguayban ma: vásároljon $U {sell}-tól, vagy adjon el akár $U {buy}-ért a {count} tőzsdéken, 10 percenként frissítve. Valamint euró, real és argentin peso.",
-    "homeDescription": "A dollár árfolyama Uruguayban ma 10 percenként frissül. Hasonlítsa össze a vételi és eladási árakat több mint 40 tőzsdeház kínálatából. Találja meg a legjobb USD, EUR, BRL és ARS árfolyamokat Montevideóban és egész Uruguayban.",
+    "homeDescription": "Dollár Uruguayban ma: vétel és eladás több mint 40 tőzsdén Montevideóban és a régió belsejében, 10 percenként. Valamint euró, real és argentin peso.",
     "homeKeywords": "dollár árfolyam Uruguay, USD - UYU, valutaváltás Uruguay, pénzváltók Uruguay, dollár vásárlás Uruguay, dollár eladás Uruguay, dollárárfolyam Montevideo, BROU árfolyam, legjobb árfolyam Uruguay",
     "advancedTitle": "Speciális dollár-összehasonlítás Uruguayban",
     "advancedDescription": "Az uruguayi tőzsde összehasonlítójának részletes nézete: szűrhet házakat és valutákat, megtekintheti a fióktérképet, és valós időben megtalálhatja a legjobb USD, EUR és BRL árfolyamot.",
@@ -1088,7 +1106,7 @@
   "guias": {
     "nav": "Útmutatók",
     "tag": "ÚTMUTATÓK",
-    "h1": "Útmutatók a dollárról és a pénzváltásról Uruguayban",
+    "h1": "Útmutatók a pénzügyekhez, a papírmunkához és a jogokhoz Uruguayban",
     "intro": "Világos, gyakorlati útmutatók Uruguay devizapiacának megértéséhez: hogyan vásároljunk dollárt a legjobb áron, mit jelentenek a különböző árfolyamtípusok, és mikor a legjobb valutát váltani.",
     "metaTitle": "Dollár- és pénzváltó kalauzok",
     "metaDescription": "Több mint 150 útmutató a dollárról, bankokról, BPS-ről, DGI-ről, bérlésről és importról Uruguayban: mit mondanak a szabályok, mennyibe kerülnek, és milyen eljárásra van szükség.",
@@ -1102,12 +1120,36 @@
     "linkMontevideo": "Dollár Montevideóban",
     "ctaTitle": "Találd meg a legjobb árat most",
     "ctaText": "Hasonlítsa össze a dollár árfolyamát több mint 40 tőzsdeház között, és döntsön adatok, ne megérzések alapján.",
-    "ctaButton": "Árak megtekintése"
+    "ctaButton": "Árak megtekintése",
+    "lead": "{n} útmutatók hivatalos forrásokkal.",
+    "leadMore": "Keressen szó szerint, válasszon témát, vagy kezdje a legolvasottabbal.",
+    "searchLabel": "Útmutató keresése",
+    "searchPlaceholder": "aguinaldo, Shein, recept…",
+    "themeLabel": "Téma",
+    "allThemes": "Minden",
+    "allThemesCount": "Minden téma ({n})",
+    "newTitle": "Új és frissített",
+    "countOne": "1 kalauz",
+    "countMany": "{n} útmutatók",
+    "countTheme": "{count} a {theme}-n",
+    "countSearch": "{count} a „{q}” helyett",
+    "sortLabel": "Rendelés",
+    "sortRead": "Legtöbbet olvasott",
+    "sortRecent": "Legfrissebb",
+    "readNote": "Először azok, akik az elmúlt 28 napban a legtöbbet olvasták Uruguayból ({date} szerint); dátum szerint azok következnek, akik még nem látogattak meg.",
+    "readNoteLink": "Tekintse meg a leglátogatottabb oldalakat",
+    "recentNote": "A legújabbtól a legrégebbiig.",
+    "themePage": "Lásd a témaoldalt",
+    "emptyTitle": "Egyik kalauz sem említi a „{q}”-t",
+    "emptyText": "Próbálj ki egy másik szót, vagy egy rövidebbet. Ha konkrét kérdésről van szó, az asszisztens a teljes webhely adataival válaszol rá.",
+    "askAi": "Kérdezd meg a mesterséges intelligenciát",
+    "searchSite": "Keresés a teljes webhelyen",
+    "clearSearch": "Keresés törlése"
   },
   "platformComparison": {
     "nav": "Platformok összehasonlítása",
     "metaTitle": "Cambio Uruguay vs DólarAhora vs Dólar Uruguay (2026)",
-    "metaDescription": "Uruguayi árfolyamplatformok ellenőrzött összehasonlítása: lefedettség, frissítési gyakoriság, valuták, elemzések, riasztások, eszközök és fejlesztői hozzáférés.",
+    "metaDescription": "A Cambio Uruguay, a DólarAhora, a Dólar Uruguay és a cotizacion.uy 16 kritérium alapján, mindegyik mögött 18 nyilvános forrás áll, és ahol a riválisok nyernek.",
     "eyebrow": "ELLENŐRZÖTT ÖSSZEHASONLÍTÁS · URUGUAY",
     "title": "Melyik árfolyamplatformot érdemes használni?",
     "subtitle": "Összehasonlítottuk a Cambio Uruguay, a DólarAhora.uy, a Dólar Uruguay és a cotizacion.uy oldalakat nyilvános információk felhasználásával. A következtetés egyértelmű, de azt is megmutatjuk, hogy hol jobb egy másik lehetőség.",
@@ -1283,7 +1325,7 @@
     "h1": "A Cambio Uruguay-ről: módszertan és források",
     "intro": "Hogyan dolgozunk, honnan származnak az adatok, és ki áll Uruguay dollárárfolyam-összehasonlító rendszere mögött.",
     "metaTitle": "A Cambio Uruguay-ről: módszertan, források és csapat",
-    "metaDescription": "Ismerje meg a Cambio Uruguay módszertanát: az Uruguayi Központi Bank (BCU) és több mint 40 tőzsde adatai, nagyjából 10 percenként frissítve. Független, ingyenes és átlátható.",
+    "metaDescription": "Honnan származnak az adatok: a BCU és több mint 40 tőzsde ~10 percenként, és mit jelentenek az egyes árajánlatok (készpénz, kábeles, átutalásos és bankközi).",
     "lastUpdated": "Utolsó frissítés: {date}",
     "whatTitle": "Mi az a Cambio Uruguay?",
     "dataTitle": "Hogyan szerezzük meg az adatokat",
@@ -1296,6 +1338,7 @@
     "freqTitle": "Milyen gyakran frissül",
     "sourcesTitle": "Források",
     "authorTitle": "Ki áll mögötte",
+    "archiveTitle": "Mióta vagyunk online",
     "independenceTitle": "Függetlenség és szabad hozzáférés",
     "disclaimerTitle": "Ez nem pénzügyi tanácsadás",
     "disclaimerText": "A Cambio Uruguay-n található információk tájékoztató jellegűek és oktató jellegűek. Nem minősülnek pénzügyi, adózási vagy befektetési tanácsadásnak, illetve nem minősülnek valuta vételére vagy eladására vonatkozó ajánlásnak. A működés megkezdése előtt mindig ellenőrizze az árfolyamot és a feltételeket közvetlenül a tőzsdével.",
@@ -1342,8 +1385,14 @@
     "resetSent": "Elküldtünk egy jelszó-visszaállító e-mailt.",
     "magicSent": "Elküldtünk egy bejelentkezési linket. Nézd meg az e-mailjeidet.",
     "verifySent": "Fiók létrehozva. A regisztráció befejezéséhez igazolnia kell az e-mail címét.",
-    "tabPassword": "E-mail és jelszó",
+    "tabPassword": "Jelszó",
     "tabMagic": "E-mail link",
+    "googlePending": "Kapcsolódás a Google-hoz…",
+    "googlePendingHint": "Fejezd be a Google ablakban. Amikor visszatérsz, már bejelentkezve leszel.",
+    "showPassword": "Jelszó megjelenítése",
+    "hidePassword": "Jelszó elrejtése",
+    "popupBlocked": "A böngésződ blokkolta a Google ablakot. Engedélyezd az előugró ablakokat ezen az oldalon, és koppints újra a «Folytatás a Google-lal» gombra, vagy jelentkezz be az e-mail címeddel.",
+    "storageBlocked": "A böngésződ blokkolja a Google bejelentkezéshez szükséges adatokat (a Brave Shields vagy a privát mód teszi ezt). Kapcsold ki a védelmet ehhez az oldalhoz, vagy jelentkezz be az e-mail címeddel.",
     "error": "Nem sikerült befejezni. Ellenőrizze az adatait, és próbálja újra."
   },
   "account": {
@@ -1398,15 +1447,15 @@
     "useCode": "vagy linkelj egy kóddal"
   },
   "dolarRecords": {
-    "title": "Dollár Uruguayban: csúcsok, mélypontok és historikus adatok",
-    "subtitle": "A hivatalos dollárárfolyam feljegyzései és átlagai.",
-    "max": "Minden idők legmagasabbja",
-    "min": "Minden idők legalacsonyabb értéke",
+    "title": "A dollár árfolyamának csúcsai és mélypontjai az elmúlt 6 hónapban",
+    "subtitle": "A hivatalos készpénzdollár árfolyam az elmúlt 6 hónapban.",
+    "max": "Időszaki csúcs",
+    "min": "Alacsony időszak",
     "yearAgo": "1 évvel ezelőtt",
     "monthlyAvg": "Időszaki átlag",
-    "noData": "Még nincsenek elérhető historikus adatok.",
-    "metaTitle": "Dollár Uruguayban: csúcsok, mélypontok és historikus adatok",
-    "metaDescription": "Az uruguayi dollár minden idők legmagasabb és legalacsonyabb árfolyama, egy évvel ezelőtti érték és az időszak átlaga, a hivatalos BCU árfolyam alapján.",
+    "noData": "Az adott időszakra vonatkozóan még nincsenek adatok.",
+    "metaTitle": "A dollár árfolyama 6 hónap alatt a legmagasabb és legalacsonyabb szinten van.",
+    "metaDescription": "A dollár árfolyamának csúcs- és mélypontja az elmúlt 6 hónapban, mindegyik dátummal, plusz az időszak átlaga, a BCU által közzétett készpénzes dollárárfolyam alapján.",
     "seeMoreIntro": "Ellenőrizze a",
     "seeToday": "dollár árfolyam ma",
     "seeMoreOr": "vagy a",
@@ -1423,8 +1472,11 @@
     "title": "Mennyit spórolsz az összehasonlítással?",
     "amount": "Összeg dollárban",
     "saving": "Megtakarítasz",
-    "vsAvg": "A legjobb ház kiválasztása a piaci átlaggal szemben",
-    "noData": "Árak betöltése…"
+    "noData": "Árak betöltése…",
+    "presets": "Gyors összegek",
+    "pct": "{pct} %-kal az átlag alatt",
+    "bestLine": "{house}-ként, {rate} dolláronként",
+    "avgLine": "A {count} házak átlagánál ({rate})"
   },
   "dolarHoy": {
     "nav": "Dollár ma",
@@ -1596,7 +1648,8 @@
       "antesDeSenar": "Tartozik-e az autó?",
       "bancoOCasa": "Olcsóbb a bank?",
       "giro": "Hol lehet átvenni az átutalást?",
-      "queConviene": "Melyik térül meg?"
+      "queConviene": "Melyik térül meg?",
+      "subenOBajan": "Felfelé vagy lefelé mennek az árak?"
     },
     "enlaces": {
       "oportunidadesCompra": "Összehasonlítható ár alatt eladó házak"
@@ -1732,6 +1785,7 @@
     "coeficienteReajusteAlquileres": "Bérleti díj korrekciós együtthatója",
     "cobrarEnDolares": "Dollárban fizetve, pesóban költve",
     "comisionesTransferencia": "Banki átutalási díjak Uruguayban",
+    "cambiarDolaresItauPrex": "Dollárváltás: Itaúról Prexre",
     "clonacionTarjetas": "Kártyaklónozás Uruguayban: mi védi Önt?",
     "declaracionIrpf": "IRPF-bevallás benyújtása",
     "creditoFiscalAlquiler": "Bérleti díj adójóváírása (IRPF)",
@@ -1743,6 +1797,7 @@
     "cuantoMePagan": "A törvényes minimálbér",
     "vivirCon25000": "Can you live on 25,000 pesos?",
     "vivirSalarioMinimo": "Minimálbérből élni",
+    "salarioReal": "Reálbérek vs. infláció",
     "trabajoEnNegro": "Jelentse a be nem jelentett munkavégzést",
     "cobroNoAutorizado": "Egy soha nem engedélyezett terhelés",
     "aQuienLeReclamo": "Hol lehet panaszt benyújtani",
@@ -1755,6 +1810,7 @@
     "tiendasOnline": "Online áruházak Uruguayban",
     "ciberlunes": "CyberMonday és Black Friday Uruguayban",
     "cambiosDePrecio": "Árváltozások",
+    "termometroMercado": "Piaci hőmérő",
     "dolarBlue": "Kék dollár ma",
     "cotizacionesRegion": "Regionális árfolyamok",
     "brasilRuta": "Dollárban vagy realban Brazíliában?",
@@ -1765,6 +1821,7 @@
     "nearby": "Közelemben",
     "remittancePickup": "Átutalás felvétele külföldről",
     "weekendOpen": "Hétvégén nyitva",
+    "casasInterior": "Montevideón kívüli fióktelepek",
     "cotizacionBcu": "Központi banki kamatláb",
     "feriadosCorrimiento": "Az ünnepek hétfőre költöztek",
     "feriadosDelAnio": "2027-es ünnepnapok és hosszú hétvégék",
@@ -1783,6 +1840,7 @@
     "saludFinanciera": "Pénzügyi egészség",
     "apps": "Pénzügyi alkalmazások",
     "appsUtiles": "Hasznos alkalmazások",
+    "cuantoCuestaUnEmpleado": "Mennyibe kerül egy alkalmazott",
     "appsHechasEnUruguay": "Uruguayban készült alkalmazások",
     "redditTopics": "Pénzügyi témák a Redditen",
     "tendencias": "Mit keres ma Uruguay?",
@@ -1811,6 +1869,7 @@
     "monopatines": "Elektromos rollerek árai",
     "bicicletasElectricas": "Elektromos kerékpár árak",
     "productosVida": "Életet megváltoztató termékek",
+    "emprendimientosInstagram": "Uruguayi Instagram-üzletek",
     "derechosConsumidor": "Online vásároltam és nem szállították ki",
     "estafas": "Átvertek: mit tegyek?",
     "aduanaFaq": "Vám- és importkérdések",
@@ -1819,6 +1878,8 @@
     "importarCategorias": "Importálás kategóriák szerint (mennyibe kerül az egyes tételek ára)",
     "impuestoTemu": "Temu adó (külföldi vásárlások)",
     "buscarConIa": "Keressen bérelhető autókat, bérautókat vagy termékeket mesterséges intelligenciával",
+    "mcpIneUruguay": "INE statisztikák az AI-hoz (MCP)",
+    "odooTipoDeCambio": "Árfolyamok Odoo-ban",
     "asistenteIa": "AI asszisztens (ingyenes)",
     "franquiciaAduana": "Vámkedvezmény (fizetek ÁFA-t?)",
     "recibirRegalos": "Külföldről kapott ajándékok",
@@ -1844,9 +1905,11 @@
     "tarjetasSocio": "Tagsági juttatási kártyák",
     "tarjetas": "Hitelkártyák (szintlista)",
     "tarjetasDebito": "Betéti kártyák (szintlista)",
+    "tarjetasSinRecibo": "Fizetési jegyzék nélküli kártyák",
     "limiteEfectivo": "Készpénzfizetési limit (19.210. törvény)",
     "cheques": "Csekkek: határidők és visszapattanások",
     "cuentaRemunerada": "Kamatozó számlák (szabad egyenleg hozama)",
+    "dolaresAPesosRinden": "Érdemes dollárt pesóra váltani a hozam eléréséhez?",
     "letrasRegulacionMonetaria": "BCU monetáris szabályozási törvényjavaslatok (LRM)",
     "pagarTodoConCredito": "Mindent a hitelkártyára kell tenni?",
     "millaItau": "Mennyit ér egy Itaú mérföld?",
@@ -1891,17 +1954,27 @@
     "teletrabajo": "Távmunka törvénye (Uruguay)",
     "usedCarRisks": "Adósságokkal vagy baleseti károkkal küzdő autók",
     "usedCarMarketReport": "Használt autó piaci jelentés",
+    "motoMarketReport": "Használt motorkerékpár-piaci jelentés",
     "usedCarValuation": "Mennyit ér az autóm?",
+    "patenteCalculator": "Gépjárműadó-kalkulátor",
+    "valuationComparison": "Autóértékelési eszközök összehasonlítása",
     "usedCarAdvisor": "Milyen használt autót vegyek?",
     "usedCarCompare": "Használt autók összehasonlítása",
     "latinNcap": "Latin NCAP biztonsági sztárok",
     "sellUsedCar": "Adja el autóját",
     "comparadorTransporte": "Autó, motor vagy busz: mi kifizetődő?",
     "motosUsadas": "Használt motorkerékpár árak",
+    "motoValuation": "Mennyit ér a motorom?",
+    "cortadorasCesped": "Fűnyírók",
+    "computadorasUsadas": "Használt számítógépek",
+    "preciosComponentesPc": "PC-alkatrészek árai",
+    "oportunidadesComputadoras": "Használt számítógép-alkalmak",
+    "preciosNotebooks": "Használt laptopok árai",
     "paginasMasVisitadas": "Legtöbbet látogatott oldalak",
     "origenDelTrafico": "Honnan érkeznek a látogatók",
     "fondoDeSolidaridad": "Fondo de Solidaridad (diplomás illeték)",
-    "iass": "IASS (nyugdíjjövedelemadó)"
+    "iass": "IASS (nyugdíjjövedelemadó)",
+    "trabajoZafral": "Szezonális (zafrális) munka"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay oldaltérkép",
@@ -1975,7 +2048,7 @@
     "sell": "Elad",
     "empty": "Még nincsenek ezeknek a szűrőknek megfelelő módosítások.",
     "error": "Nem tudtuk frissíteni a legújabb módosításokat. Automatikusan újrapróbálkozunk.",
-    "metaTitle": "Legfrissebb árfolyamváltozások Uruguayban, élőben",
+    "metaTitle": "Legfrissebb árfolyamváltozások, élőben",
     "metaDescription": "Kövesse az uruguayi bankok és pénzváltók valós vételi és eladási árfolyamváltozásait, automatikusan frissülve."
   },
   "rateAnalytics": {
@@ -2053,7 +2126,7 @@
     "housesCount": "házak",
     "empty": "Ehhez a szűrőkombinációhoz nem állnak rendelkezésre sorozatok.",
     "error": "Nem sikerült betölteni az elemzéseket. Ellenőrizze a szűrőket, és próbálja újra.",
-    "metaTitle": "Dollárelemzések és óránkénti árfolyamok Uruguayban",
+    "metaTitle": "Dollárelemzés: óránkénti árfolyamok",
     "metaDescription": "Elemezze az óránkénti és időszaki árfolyamokat, hasonlítsa össze a házakat részlegenként, és számítsa ki, hogyan alakul a vásárlóereje."
   },
   "chairMarket": {
@@ -2083,6 +2156,7 @@
     "ratingCount": "{count} vélemények",
     "noRating": "Nincs elég értékelés",
     "ratingAria": "{stars} az 5 csillagból a {count} vélemények alapján",
+    "fewOpinions": "{count} vélemények: túl kevés ahhoz, hogy pontot adjunk neki",
     "sourcesTitle": "Honnan származnak ezek az árak",
     "sourcesNote": "Az árakat naponta olvassák le minden üzletből és piactérről. Az összehasonlításhoz a dollárban közzétett árakat a napi referenciaárfolyammal (1 USD = {rate} USD) átváltják pesóra; az eredeti ár mindig megjelenik a szék oldalán.",
     "sourceName": "Forrás",
@@ -2127,8 +2201,8 @@
       "any": "Bármilyen",
       "from": "{stars}-től ★"
     },
-    "metaTitle": "Írószékek árai Uruguayban: napi ár-összehasonlítás",
-    "metaDescription": "Minden Uruguayban akciós irodai szék egy asztalban: a Mercado Libre, az uruguayi üzletek és a Marketplace, minden platform ára a többi mellett van feltüntetve, székenként egy sorban.",
+    "metaTitle": "Írószékek árai, naponta frissítve",
+    "metaDescription": "Székenként egy sor, minden platform ára a többi mellett van feltüntetve: Mercado Libre, uruguayi üzletek és Marketplace, új és használt, minden nap újraolvasva.",
     "breadcrumb": "Árak",
     "ogSubtitle": "{products} székek és {offers} ajánlatok, minden nap újraolvasva",
     "shareText": "Írószék ár-összehasonlítás Uruguayban",
@@ -2368,8 +2442,8 @@
     "moreReddit": "Fedezzen fel további Reddit-adatokat",
     "ogTitle": "Asztali székek az r/CharruaDevs szerint",
     "ogSubtitle": "Réteglista valós megjegyzésekkel, minta méretével és egy nyílt módszerrel",
-    "metaTitle": "A legjobb asztali székek Uruguayban az r/CharruaDevs szerint",
-    "metaDescription": "A legjobb asztali székek Uruguayban az r/CharruaDevs bejegyzéseiből, hozzászólásaiból és válaszaiból, előnyökkel, hátrányokkal, helyi árakkal és egy költségvetés-kalkulátorral.",
+    "metaTitle": "Legjobb íróasztali székek: r/CharruaDevs rangsor",
+    "metaDescription": "Írószék rangsor az r/CharruaDevs hozzászólásai alapján: S-től D-ig terjedő szintek, felsorolt előnyök és hátrányok, helyi árak és sehol nincsenek affiliate linkek.",
     "directory": {
       "kicker": "Árjegyzék",
       "title": "És ha már ismered a széket, nézd meg, mennyibe kerül ma",
@@ -2411,6 +2485,7 @@
     "eyebrow": "Átláthatóság",
     "title": "Reddit kérdések megválaszolva",
     "subtitle": "Van egy fiókunk, ami pénzügyekkel kapcsolatos kérdésekre ad választ uruguayi subredditekben, és feltünteti az egyes adatok forrásoldalát. Itt mindent megtudhatunk: mit válaszolt, mit nem, és hogyan érkeztek meg a válaszok.",
+    "metaDescription": "A botok teljes főkönyve: a szálak hány százalékára válaszolt, hány hozzászólás maradt fenn, az átlagos pontszámuk, és miért hagyta ki a többit.",
     "account": "Fiók",
     "updated": "Frissítve",
     "since": "Mivel",
@@ -2447,6 +2522,12 @@
       "alive": "Élő",
       "openThread": "Megnyitás a Redditen",
       "none": "Még semmire sem érkezett válasz."
+    },
+    "drafts": {
+      "title": "Mit válaszolt volna",
+      "subtitle": "A bot által írt válaszok, amelyek minden ellenőrzésen megfeleltek – forrásadatok, egy véleményező megerősítése az oldal kérdésére, élő link –, de soha nem kerültek elküldésre: a fiók nem posztolhat a Redditen. A szöveg pontosan az, ami szerkesztetlenül kikerült volna.",
+      "badge": "Nincs elküldve",
+      "more": "Mutasd a {n} további részeit"
     },
     "subs": {
       "title": "Ahol válaszol"
@@ -2605,5 +2686,12 @@
   "sucursalesHeading": "{origin} {location}-ben: fiókok és nyitvatartási idők",
   "sucursalesHeadingAll": "{origin}: fiókok és nyitvatartási idők Uruguayban",
   "sucursalesCountSource": "{count} fióktelepek a BCU nyilvántartás szerint",
-  "sucursalesBcuLink": "lásd az intézményt a BCU-n"
+  "sucursalesBcuLink": "lásd az intézményt a BCU-n",
+  "converterLive": {
+    "hint": "Az eredmény magától frissül",
+    "cta": "Nézd meg, hol fizet"
+  },
+  "frozenFilter": {
+    "label": "Rögzített árak elrejtése"
+  }
 }

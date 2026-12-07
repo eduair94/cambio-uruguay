@@ -9,7 +9,16 @@ export interface ChairDetailResponse {
   meta: ChairCatalogMeta | null
   /** Chairs in the same category and price band, for "otras opciones". */
   related: ChairCatalogProduct[]
+  /**
+   * Live chair that took over this one's offers. Set only when this chair has not been seen for
+   * {@link STALE_DAYS} days: a store renamed the product, the identity changed, and the old URL
+   * would otherwise keep showing a month-old price as today's.
+   */
+  successor?: string
 }
+
+/** Same window as the directory and the sitemap. */
+const STALE_DAYS = 7
 
 /** One chair: every offer, its price history, the evidence behind its rating. */
 export default defineEventHandler(async (event): Promise<ChairDetailResponse> => {
@@ -34,10 +43,33 @@ export default defineEventHandler(async (event): Promise<ChairDetailResponse> =>
     if (!product) return { product: null, meta: (meta as any) ?? null, related: [] }
 
     const typed = product as unknown as ChairCatalogProduct
+    const cutoff = new Date(Date.now() - STALE_DAYS * 86_400_000).toISOString().slice(0, 10)
+
+    // American Mesh retitled "Silla oficina Smart 2 operativo aluminio" on 2/11/2026; the same store
+    // product (same offer id) now lives under another slug, and this one froze with its old price.
+    // The offer id is the store's own product id, so sharing one is the same thing on sale.
+    if ((typed.lastSeen || '') < cutoff) {
+      const offerIds = (typed.offers ?? []).map(offer => offer.id).filter(Boolean)
+      const successor = offerIds.length
+        ? ((await ChairCatalogProductModel.findOne({
+            slug: { $ne: slug },
+            lastSeen: { $gte: cutoff },
+            'offers.id': { $in: offerIds },
+          })
+            .select({ _id: 0, slug: 1 })
+            .lean()) as { slug?: string } | null)
+        : null
+      if (successor?.slug) {
+        return { product: null, meta: null, related: [], successor: successor.slug }
+      }
+    }
+
     const median = typed.price?.median ?? 0
     const related = median
       ? ((await ChairCatalogProductModel.find({
           slug: { $ne: slug },
+          // A chair nobody sells any more is not an option to buy instead.
+          lastSeen: { $gte: cutoff },
           category: typed.category,
           'price.median': { $gte: Math.round(median * 0.5), $lte: Math.round(median * 1.8) },
         })
@@ -50,6 +82,8 @@ export default defineEventHandler(async (event): Promise<ChairDetailResponse> =>
             category: 1,
             stars: 1,
             ratingCount: 1,
+            // Without it the related card cannot tell a grade from a handful of opinions.
+            confidence: 1,
             price: 1,
             sellers: 1,
             'images.url': 1,

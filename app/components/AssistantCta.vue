@@ -80,7 +80,7 @@ function onClick() {
   color: rgb(var(--v-theme-on-surface));
 }
 .assistant-cta__icon {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   flex: none;
 }
 .assistant-cta__body {
@@ -94,6 +94,7 @@ function onClick() {
   line-height: 1.4;
 }
 .assistant-cta__text {
+  max-width: 72ch;
   margin: 2px 0 0;
   font-size: 0.875rem;
   line-height: 1.5;

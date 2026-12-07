@@ -18,6 +18,8 @@
       </VAlert>
     </header>
 
+    <RelatedInline class="mb-8" />
+
     <section class="mb-9" aria-labelledby="quien-declara">
       <h2 id="quien-declara" class="section-heading mb-2">
         Primero: identificá quién trae el paquete
@@ -28,28 +30,26 @@
         operador presenta la información y paga a la DNA en tu nombre.
       </p>
 
-      <div class="table-scroll">
-        <table class="route-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Cómo llega</th>
-              <th>Dónde cargás los datos</th>
-              <th>Quién gestiona ante Aduanas</th>
-              <th>Qué tenés que mirar</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="route in routes" :key="route.name">
-              <td data-label="Cómo llega">
-                <strong>{{ route.name }}</strong>
-              </td>
-              <td data-label="Dónde cargás los datos">{{ route.form }}</td>
-              <td data-label="Quién gestiona ante Aduanas">{{ route.operator }}</td>
-              <td data-label="Qué tenés que mirar">{{ route.clue }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="route-table cu-mobile-cards">
+        <thead>
+          <tr>
+            <th>Cómo llega</th>
+            <th>Dónde cargás los datos</th>
+            <th>Quién gestiona ante Aduanas</th>
+            <th>Qué tenés que mirar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="route in routes" :key="route.name">
+            <td data-label="Cómo llega">
+              <strong>{{ route.name }}</strong>
+            </td>
+            <td data-label="Dónde cargás los datos">{{ route.form }}</td>
+            <td data-label="Quién gestiona ante Aduanas">{{ route.operator }}</td>
+            <td data-label="Qué tenés que mirar">{{ route.clue }}</td>
+          </tr>
+        </tbody>
+      </VTable>
     </section>
 
     <section id="correo-uruguayo" class="mb-9">
@@ -62,16 +62,18 @@
       </p>
 
       <VCard variant="flat" class="outlined-card pa-5 pa-md-6">
-        <ol class="steps">
-          <li v-for="step in postalSteps" :key="step.title">
-            <div>
-              <strong>{{ step.title }}</strong>
-              <!-- Content is a static, source-controlled catalog; it never contains user input. -->
-              <!-- eslint-disable-next-line vue/no-v-html -->
-              <p v-html="step.text" />
-            </div>
-          </li>
-        </ol>
+        <StepList class="steps">
+          <StepListItem
+            v-for="(step, i) in postalSteps"
+            :key="step.title"
+            :n="i + 1"
+            :title="step.title"
+          >
+            <!-- Content is a static, source-controlled catalog; it never contains user input. -->
+            <!-- eslint-disable-next-line vue/no-v-html -->
+            <p v-html="step.text" />
+          </StepListItem>
+        </StepList>
       </VCard>
 
       <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">
@@ -83,28 +85,26 @@
         impuestos: se suma al final, en la pantalla de pago.
       </p>
 
-      <div class="table-scroll">
-        <table class="route-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Cuándo declarás</th>
-              <th>Cargo base</th>
-              <th>Adicional</th>
-              <th>Ejemplo sobre US$ 20 de impuesto</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="fee in handlingFees" :key="fee.when">
-              <td data-label="Cuándo declarás">
-                <strong>{{ fee.when }}</strong>
-              </td>
-              <td data-label="Cargo base">{{ fee.base }}</td>
-              <td data-label="Adicional">{{ fee.extra }}</td>
-              <td data-label="Ejemplo sobre US$ 20 de impuesto">{{ fee.example }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="route-table cu-mobile-cards">
+        <thead>
+          <tr>
+            <th>Cuándo declarás</th>
+            <th>Cargo base</th>
+            <th>Adicional</th>
+            <th>Ejemplo sobre US$ 20 de impuesto</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="fee in handlingFees" :key="fee.when">
+            <td data-label="Cuándo declarás">
+              <strong>{{ fee.when }}</strong>
+            </td>
+            <td data-label="Cargo base">{{ fee.base }}</td>
+            <td data-label="Adicional">{{ fee.extra }}</td>
+            <td data-label="Ejemplo sobre US$ 20 de impuesto">{{ fee.example }}</td>
+          </tr>
+        </tbody>
+      </VTable>
 
       <VAlert type="info" variant="tonal" density="comfortable" class="mt-4">
         <div class="font-weight-bold mb-1">Por qué un paquete de US$ 19,15 termina en US$ 26</div>
@@ -124,16 +124,18 @@
         <h3 class="text-subtitle-1 font-weight-bold mb-2">
           Cómo pasarlo a franquicia antes de pagar
         </h3>
-        <ol class="steps">
-          <li v-for="step in fixToFranchise" :key="step.title">
-            <div>
-              <strong>{{ step.title }}</strong>
-              <!-- Content is a static, source-controlled catalog; it never contains user input. -->
-              <!-- eslint-disable-next-line vue/no-v-html -->
-              <p v-html="step.text" />
-            </div>
-          </li>
-        </ol>
+        <StepList class="steps">
+          <StepListItem
+            v-for="(step, i) in fixToFranchise"
+            :key="step.title"
+            :n="i + 1"
+            :title="step.title"
+          >
+            <!-- Content is a static, source-controlled catalog; it never contains user input. -->
+            <!-- eslint-disable-next-line vue/no-v-html -->
+            <p v-html="step.text" />
+          </StepListItem>
+        </StepList>
       </VCard>
 
       <VAlert type="warning" variant="tonal" density="comfortable" class="mt-3">
@@ -711,36 +713,11 @@ useHead(() => ({
   line-height: 1.3;
 }
 
-.table-scroll {
-  overflow-x: auto;
-  border: 1px solid rgba(var(--v-border-color), 0.16);
-  border-radius: 12px;
-}
-
-.route-table {
-  width: 100%;
-  min-width: 780px;
-  border-collapse: collapse;
-  font-size: 0.86rem;
-}
-
-.route-table th,
+/* Las dos tablas son VTable con tarjetas en el teléfono. Hasta el 30/11/2026 llevaban un
+   `min-width: 780px` que las hacía deslizarse de costado entre 600 y 960 px: cuatro columnas de
+   texto entran partiendo renglón. */
 .route-table td {
-  padding: 14px 16px;
-  text-align: left;
   vertical-align: top;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-}
-
-.route-table th {
-  background: rgba(var(--v-theme-primary), 0.08);
-  font-size: 0.75rem;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-
-.route-table tbody tr:last-child td {
-  border-bottom: 0;
 }
 
 .outlined-card {
@@ -748,36 +725,7 @@ useHead(() => ({
   border-radius: 16px;
 }
 
-.steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  counter-reset: declaration-step;
-  display: grid;
-  gap: 20px;
-}
-
-.steps li {
-  counter-increment: declaration-step;
-  display: grid;
-  grid-template-columns: 36px 1fr;
-  gap: 14px;
-}
-
-.steps li::before {
-  content: counter(declaration-step);
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: rgb(var(--v-theme-primary));
-  color: rgb(var(--v-theme-on-primary));
-  font-weight: 800;
-}
-
 .steps p {
-  margin: 4px 0 0;
   color: rgba(var(--v-theme-on-surface), 0.76);
   font-size: 0.88rem;
   line-height: 1.65;
@@ -808,7 +756,7 @@ useHead(() => ({
 }
 
 .platform-icon.managed {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   background: rgba(var(--v-theme-primary), 0.1);
 }
 
@@ -851,15 +799,6 @@ useHead(() => ({
 }
 
 @media (max-width: 599px) {
-  .table-scroll {
-    overflow: visible;
-    border: 0;
-  }
-
-  .route-table {
-    min-width: 0;
-  }
-
   .actions :deep(.v-btn) {
     width: 100%;
   }

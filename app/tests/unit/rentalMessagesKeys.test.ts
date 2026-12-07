@@ -9,7 +9,11 @@ import { rentalMessages } from '../../utils/rentalMessages'
 // announced itself to screen readers as "viewMode" — in all three languages, with the suite green.
 const consumers = [
   'pages/alquileres-uruguay.vue',
+  'components/rentals/ListingCard.vue',
+  'components/rentals/MapBar.vue',
   'components/rentals/MapPropertyDetail.vue',
+  'components/rentals/OfferList.vue',
+  'components/rentals/QuickView.vue',
   'components/rentals/ReferenceAddress.vue',
   'components/rentals/SearchFilters.vue',
 ]

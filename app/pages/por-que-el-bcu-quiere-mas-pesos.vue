@@ -10,7 +10,7 @@
     </VBtn>
 
     <!-- Hero -->
-    <VCard class="hero pa-6 pa-md-8 mb-6" rounded="xl">
+    <VCard variant="elevated" class="hero pa-6 pa-md-8 mb-6" rounded="xl">
       <div class="eyebrow mb-2">Análisis · actualizado el 12 de julio de 2026</div>
       <h1 class="hero-title mb-3">¿Por qué el BCU quiere que usemos más el peso?</h1>
       <p class="hero-lead mb-4">
@@ -18,7 +18,7 @@
         riesgos. Una respuesta al debate sobre el "bimonetarismo" uruguayo, con datos y sin asumir
         que el Banco Central tiene razón por definición.
       </p>
-      <div class="d-flex flex-wrap ga-3 mb-4">
+      <div class="d-flex flex-wrap ga-3 mb-4 cu-actions">
         <VBtn href="#respuesta" color="primary" rounded="pill">
           Ir a la respuesta
           <VIcon end icon="mdi-arrow-down" />
@@ -167,7 +167,7 @@
             :href="claim.source"
             target="_blank"
             rel="noopener noreferrer"
-            class="src-link"
+            class="src-link cu-link"
             >Fuente / contexto ↗</a
           >
         </VCard>
@@ -191,7 +191,7 @@
         </thead>
         <tbody>
           <tr v-for="risk in risks" :key="risk.name">
-            <td class="font-weight-medium" data-label="Riesgo">
+            <td class="font-weight-medium" data-label="">
               <VIcon :icon="risk.icon" color="warning" size="18" class="mr-1" />{{ risk.name }}
             </td>
             <td class="text-body-2 cu-cell-prose" data-label="Qué exigir para mitigarlo">
@@ -222,7 +222,7 @@
             :href="m.source"
             target="_blank"
             rel="noopener noreferrer"
-            class="src-link"
+            class="src-link cu-link"
             >{{ m.sourceLabel }} ↗</a
           >
         </VCard>
@@ -263,9 +263,13 @@
             <span class="src-num">{{ String(index + 1).padStart(2, '0') }}</span>
           </template>
           <VListItemTitle class="text-wrap">
-            <a :href="source.url" target="_blank" rel="noopener noreferrer" class="src-link">{{
-              source.title
-            }}</a>
+            <a
+              :href="source.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="src-link cu-link"
+              >{{ source.title }}</a
+            >
           </VListItemTitle>
           <VListItemSubtitle class="text-wrap">
             {{ source.publisher }} · {{ source.date }} — {{ source.use }}
@@ -618,7 +622,7 @@ defineOgImageComponent('Cambio', {
   letter-spacing: 0.08em;
   font-size: 0.75rem;
   font-weight: 700;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .hero-title {
   font-size: clamp(1.6rem, 4.5vw, 2.5rem);
@@ -633,27 +637,22 @@ defineOgImageComponent('Cambio', {
 .section-heading {
   font-size: 1.25rem;
   font-weight: 750;
-  border-left: 4px solid rgb(var(--v-theme-primary));
-  padding-left: 0.6rem;
   margin: 2.25rem 0 1rem;
 }
 .stat-num {
   font-size: clamp(1.25rem, 3vw, 1.7rem);
   font-weight: 800;
   line-height: 1.1;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .src-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
   font-size: 0.85rem;
-  text-decoration: none;
 }
 .src-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .src-num {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 800;
   font-size: 0.8rem;
   margin-right: 0.5rem;

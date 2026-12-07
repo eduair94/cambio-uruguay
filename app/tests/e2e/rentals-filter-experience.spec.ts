@@ -344,6 +344,28 @@ for (const mobile of [true, false]) {
     const originalUrl = page.url()
     const originalReads = state.reads.length
     let form = mobile ? await openFilters(page) : page.locator('.rental-search--sidebar')
+    if (!mobile) {
+      // The desktop rail leads with location and budget; the type sits further down the rail's own
+      // scroll area since the zones picker (b6aa1320) and the excluded neighbourhoods (#70) joined
+      // "Ubicación". A person scrolls the rail with the wheel, and the field must come into view.
+      const type = form.getByTestId('rental-filter-type')
+      const inView = () =>
+        type.evaluate(
+          element =>
+            new Promise<boolean>(resolve => {
+              const observer = new IntersectionObserver(([entry]) => {
+                observer.disconnect()
+                resolve(entry!.intersectionRatio > 0)
+              })
+              observer.observe(element)
+            })
+        )
+      await form.locator('.rental-search__scroll').hover()
+      await expect(async () => {
+        if (!(await inView())) await page.mouse.wheel(0, 200)
+        await expect(type).toBeInViewport({ timeout: 1_000 })
+      }).toPass({ timeout: 15_000 })
+    }
     await expect(form.getByTestId('rental-filter-type')).toBeInViewport()
     await chooseType(page, form, 'Viviendas')
     expect(page.url()).toBe(originalUrl)
@@ -656,6 +678,7 @@ test('desktop: shared and saved searches keep the filters and never the point', 
 
   // Saved like a shared link, filters only: the point is this tab's session, never stored.
   await tools.getByRole('button', { name: 'Guardar búsqueda', exact: true }).click()
+  await tools.getByRole('button', { name: /^Mis guardados \(/ }).click()
   const open = page.locator('#rental-saved .saved-search-open').first()
   await expect(open).toBeVisible()
   const stored = await page.evaluate(() => localStorage.getItem('cu_rentals_saved_v1') ?? '')
@@ -974,8 +997,9 @@ test('mobile advanced filters keep visible summaries, closed groups and cancella
   const committedUrl = page.url()
   const initialReads = state.reads.length
   let dialog = await openFilters(page)
-  await expect(dialog.locator('details[open]')).toHaveCount(0)
-  await expect(dialog.getByTestId('rental-costs-toggle')).toContainText('30000')
+  await expect(dialog.locator('.v-expansion-panel--active')).toHaveCount(0)
+  // Con separador de miles desde el 4/12/2026 («30.000», no «30000»).
+  await expect(dialog.getByTestId('rental-costs-toggle')).toContainText('30.000')
   await expect(dialog.getByTestId('rental-costs-toggle')).toContainText('Sin gastos comunes')
   await expect(dialog.getByTestId('rental-advanced-toggle')).toContainText('Admite mascotas')
   await expect(dialog.getByTestId('rental-advanced-toggle')).toContainText('40')
@@ -994,21 +1018,21 @@ test('mobile advanced filters keep visible summaries, closed groups and cancella
   expect(state.reads.length).toBe(initialReads)
 
   dialog = await openFilters(page)
-  await expect(dialog.locator('details[open]')).toHaveCount(0)
+  await expect(dialog.locator('.v-expansion-panel--active')).toHaveCount(0)
   await expect(dialog.getByTestId('rental-advanced-toggle')).toContainText('Admite mascotas')
   await dialog.getByTestId('rental-advanced-toggle').click()
   const maximum = dialog.getByTestId('rental-filter-areaMax').locator('input')
   await maximum.fill('-1')
   await dialog.getByTestId('rental-advanced-toggle').click()
   await dialog.getByTestId('rental-filters-apply').click()
-  await expect(dialog.locator('#rental-advanced')).toHaveAttribute('open', '')
+  await expect(dialog.locator('#rental-advanced')).toHaveClass(/v-expansion-panel--active/)
   await expect(maximum).toBeFocused()
   expect(page.url()).toBe(committedUrl)
   expect(state.reads.length).toBe(initialReads)
   await maximum.fill('0')
   await dialog.getByTestId('rental-advanced-toggle').click()
   await dialog.getByTestId('rental-filters-apply').click()
-  await expect(dialog.locator('#rental-advanced')).toHaveAttribute('open', '')
+  await expect(dialog.locator('#rental-advanced')).toHaveClass(/v-expansion-panel--active/)
   await expect(maximum).toBeFocused()
   expect(page.url()).toBe(committedUrl)
   expect(state.reads.length).toBe(initialReads)
@@ -1037,8 +1061,13 @@ for (const viewport of [
     const summary = section.locator('summary')
     await expect(section.locator('details')).not.toHaveAttribute('open')
     await reachable(summary)
+    // The list floats under the button: opening it moves nothing (it used to push the page 916 px).
+    const priceTop = (await page.locator('.rental-card__price').first().boundingBox())!.y
     await summary.click()
     await expect(section.locator('.familia-nav__menu a')).toHaveCount(familyLinks)
+    expect(
+      Math.abs((await page.locator('.rental-card__price').first().boundingBox())!.y - priceTop)
+    ).toBeLessThan(1)
     await expect(section.getByRole('link', { name: 'Análisis de alquileres' })).toHaveAttribute(
       'href',
       '/analisis-alquileres-uruguay'
@@ -1120,6 +1149,19 @@ for (const mobile of [true, false]) {
     if (mobile) expect(row!.y).toBeGreaterThanOrEqual(card!.y + card!.height - 1)
     else expect(row!.y + row!.height).toBeLessThanOrEqual(card!.y + 1)
     if (mobile) expect(row!.height).toBeLessThan(48)
+    // En el teléfono la fila se desplaza de costado sin barra: el borde derecho se desvanece para
+    // que se note que sigue (4/12/2026), y la página no gana scroll horizontal por eso.
+    if (mobile) {
+      const edge = await quick.evaluate(element => {
+        const style = getComputedStyle(element)
+        return {
+          overflows: element.scrollWidth > element.clientWidth,
+          mask:
+            style.getPropertyValue('mask-image') || style.getPropertyValue('-webkit-mask-image'),
+        }
+      })
+      if (edge.overflows) expect(edge.mask).toContain('gradient')
+    }
     await quick.getByText('Bajaron de precio', { exact: true }).click()
     await expect.poll(() => new URL(page.url()).searchParams.get('bajo')).toBe('1')
     await expect(quick.getByText('Bajaron de precio', { exact: true })).toHaveCount(0)

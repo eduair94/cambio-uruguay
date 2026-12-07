@@ -10,7 +10,7 @@
         :href="block.moreUrl"
         target="_blank"
         rel="noopener"
-        class="more"
+        class="more cu-link"
         data-link-area="assistant_cards"
       >
         Ver todos
@@ -61,6 +61,7 @@ const ICONS: Record<CardsBlock['vertical'], string> = {
   alquiler: 'mdi-home-city-outline',
   oportunidad: 'mdi-tag-outline',
   auto: 'mdi-car-outline',
+  computadora: 'mdi-laptop',
   producto: 'mdi-shopping-outline',
 }
 const icon = computed(() => ICONS[props.block.vertical])
@@ -152,14 +153,11 @@ onBeforeUnmount(() => observer?.disconnect())
   gap: 2px;
   padding: 8px;
   border-radius: 4px;
-  color: rgb(var(--v-theme-link));
   font-size: 0.875rem;
-  font-weight: 600;
-  text-decoration: none;
   white-space: nowrap;
 }
 .more:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .nav {
   display: flex;

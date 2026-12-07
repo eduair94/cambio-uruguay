@@ -13,7 +13,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
   <VContainer class="resale-page py-6 py-md-10">
     <!-- Hero -->
     <header class="hero mb-6">
-      <p class="eyebrow">Importar para revender · Agosto 2026</p>
+      <p class="cu-eyebrow">Importar para revender · Agosto 2026</p>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
         Importar para revender en Uruguay: ¿despachante, empresa y el 60%?
       </h1>
@@ -149,7 +149,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
           </div>
         </div>
 
-        <VAlert :type="verdictTone" variant="tonal" class="mt-5" :icon="verdictIcon" border="start">
+        <VAlert :type="verdictTone" variant="tonal" class="mt-5" :icon="verdictIcon">
           <p class="text-subtitle-1 font-weight-bold mb-1">{{ verdictTitle }}</p>
           <ul class="reason-list mb-0">
             <li v-for="(r, i) in decision.reasons" :key="i">{{ r }}</li>
@@ -163,7 +163,6 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
           variant="tonal"
           class="mt-3"
           icon="mdi-cancel"
-          border="start"
         >
           {{ b }}
         </VAlert>
@@ -180,7 +179,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
               <p class="text-caption text-medium-emphasis mb-3">
                 {{ money(comparison.simplified.effectivePct) }}% sobre la factura · sin despachante
               </p>
-              <ul class="cost-lines">
+              <ul class="cost-lines cu-list-reset">
                 <li v-for="(l, i) in comparison.simplified.lines" :key="i">
                   <span>{{ l.label }}</span>
                   <strong>US$ {{ money(l.amountUsd) }}</strong>
@@ -201,7 +200,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
               <p class="text-caption text-medium-emphasis mb-3">
                 {{ money(comparison.general.effectivePct) }}% sobre la factura · con despachante
               </p>
-              <ul class="cost-lines">
+              <ul class="cost-lines cu-list-reset">
                 <li v-for="(l, i) in comparison.general.lines" :key="i">
                   <span>{{ l.label }}</span>
                   <strong>US$ {{ money(l.amountUsd) }}</strong>
@@ -252,12 +251,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
         boleta que imprimir.
       </p>
       <VCard variant="flat" class="steps-card pa-5">
-        <ol class="steps-list">
-          <li v-for="(s, i) in PAYMENT_STEPS" :key="i">
-            <p class="step-title mb-1">{{ s.title }}</p>
-            <p class="step-body mb-0">{{ s.body }}</p>
-          </li>
-        </ol>
+        <StepList :steps="PAYMENT_STEPS.map(s => ({ title: s.title, text: s.body }))" />
       </VCard>
     </section>
 
@@ -269,17 +263,21 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
         <strong>vendés</strong>. Son dos obligaciones distintas y en ese orden.
       </p>
       <VCard variant="flat" class="steps-card pa-5">
-        <ol class="steps-list">
-          <li v-for="s in FORMALIZATION_STEPS" :key="s.id">
+        <StepList>
+          <StepListItem
+            v-for="(s, i) in FORMALIZATION_STEPS"
+            :key="s.id"
+            :n="i + 1"
+            :title="s.title"
+          >
             <p class="step-when mb-1">{{ s.when }}</p>
-            <p class="step-title mb-1">{{ s.title }}</p>
-            <p class="step-body mb-0">{{ s.body }}</p>
+            <p class="mb-0">{{ s.body }}</p>
             <NuxtLink v-if="s.to" :to="localePath(s.to)" class="step-link">
               Elegir el régimen que te corresponde
               <VIcon size="14">mdi-arrow-right</VIcon>
             </NuxtLink>
-          </li>
-        </ol>
+          </StepListItem>
+        </StepList>
       </VCard>
     </section>
 
@@ -363,7 +361,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Las fuentes, sin intermediarios
       </h2>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list-reset">
         <li v-for="s in sources" :key="s.id">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
           <span class="text-medium-emphasis"> — {{ s.authority }}</span>
@@ -611,14 +609,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.eyebrow {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
-  margin-bottom: 4px;
-}
 .section-heading {
   font-size: 1.25rem;
   font-weight: 800;
@@ -633,6 +623,7 @@ useHead(() => ({
   color: #fff;
 }
 .answer-mark {
+  /* on-dark */
   display: grid;
   place-items: center;
   width: 42px;
@@ -676,7 +667,7 @@ useHead(() => ({
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .cost-figure {
   font-size: 1.6rem;
@@ -684,9 +675,6 @@ useHead(() => ({
   font-variant-numeric: tabular-nums;
 }
 .cost-lines {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -699,27 +687,12 @@ useHead(() => ({
   border-top: 1px dashed rgba(var(--v-border-color), 0.2);
   padding-top: 6px;
 }
-.steps-list {
-  margin: 0;
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
 .step-when {
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
-}
-.step-title {
-  font-size: 0.98rem;
-  font-weight: 700;
-}
-.step-body {
-  font-size: 0.88rem;
-  line-height: 1.6;
+  color: var(--cu-primary-ink);
 }
 .step-link {
   display: inline-flex;
@@ -735,9 +708,6 @@ useHead(() => ({
   overflow: hidden;
 }
 .sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;

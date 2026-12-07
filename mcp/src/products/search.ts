@@ -286,6 +286,7 @@ export async function listDirectories(site: SiteApi): Promise<ToolOutput> {
     siteUrl: `${PUBLIC_SITE}${DIRECTORIES[key]?.path ?? "/directorios-uruguay"}`,
   }));
   const extra = [
+    { key: "computadoras", label: "Computadoras y piezas usadas", siteUrl: `${PUBLIC_SITE}/computadoras-usadas-uruguay` },
     { key: "equipar", label: "Equipar una casa (38 categorías, canastas)", siteUrl: `${PUBLIC_SITE}/equipar-casa-uruguay` },
     { key: "monopatines", label: "Monopatines eléctricos", siteUrl: `${PUBLIC_SITE}/monopatines-electricos-uruguay` },
     { key: "bicicletas-electricas", label: "Bicicletas eléctricas", siteUrl: `${PUBLIC_SITE}/bicicletas-electricas-uruguay` },

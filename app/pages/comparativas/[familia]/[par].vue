@@ -57,71 +57,67 @@
               {{ family.intro }} Una diferencia menor a {{ TIE_MARGIN }} puntos se cuenta como
               empate: el puntaje es un juicio de investigación, no una medición al decimal.
             </p>
-            <div class="table-scroll">
-              <table class="comparativa-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Eje (peso)</th>
-                    <th>{{ pair.a.shortName }}</th>
-                    <th>{{ pair.b.shortName }}</th>
-                    <th>Gana</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="row in comparison.rows" :key="row.dimension.id">
-                    <td>{{ row.dimension.label }} ({{ row.dimension.weight }}%)</td>
-                    <td :data-label="pair.a.shortName">{{ row.a }}</td>
-                    <td :data-label="pair.b.shortName">{{ row.b }}</td>
-                    <td data-label="Gana">
-                      {{
-                        row.winner === 'tie'
-                          ? 'Empate'
-                          : row.winner === 'a'
-                            ? pair.a.shortName
-                            : pair.b.shortName
-                      }}
-                    </td>
-                  </tr>
-                  <tr v-if="pair.a.overall !== null && pair.b.overall !== null" class="total-row">
-                    <td>Puntaje general</td>
-                    <td :data-label="pair.a.shortName">{{ Math.round(pair.a.overall) }}</td>
-                    <td :data-label="pair.b.shortName">{{ Math.round(pair.b.overall) }}</td>
-                    <td data-label="Gana">
-                      {{
-                        comparison.overallWinner === 'tie'
-                          ? 'Empate'
-                          : comparison.overallWinner === 'a'
-                            ? pair.a.shortName
-                            : pair.b.shortName
-                      }}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="comparativa-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Eje (peso)</th>
+                  <th>{{ pair.a.shortName }}</th>
+                  <th>{{ pair.b.shortName }}</th>
+                  <th>Gana</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in comparison.rows" :key="row.dimension.id">
+                  <td>{{ row.dimension.label }} ({{ row.dimension.weight }}%)</td>
+                  <td :data-label="pair.a.shortName">{{ row.a }}</td>
+                  <td :data-label="pair.b.shortName">{{ row.b }}</td>
+                  <td data-label="Gana">
+                    {{
+                      row.winner === 'tie'
+                        ? 'Empate'
+                        : row.winner === 'a'
+                          ? pair.a.shortName
+                          : pair.b.shortName
+                    }}
+                  </td>
+                </tr>
+                <tr v-if="pair.a.overall !== null && pair.b.overall !== null" class="total-row">
+                  <td>Puntaje general</td>
+                  <td :data-label="pair.a.shortName">{{ Math.round(pair.a.overall) }}</td>
+                  <td :data-label="pair.b.shortName">{{ Math.round(pair.b.overall) }}</td>
+                  <td data-label="Gana">
+                    {{
+                      comparison.overallWinner === 'tie'
+                        ? 'Empate'
+                        : comparison.overallWinner === 'a'
+                          ? pair.a.shortName
+                          : pair.b.shortName
+                    }}
+                  </td>
+                </tr>
+              </tbody>
+            </VTable>
           </section>
 
           <!-- Facts side by side -->
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Los datos, uno al lado del otro</h2>
-            <div class="table-scroll">
-              <table class="comparativa-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Dato</th>
-                    <th>{{ pair.a.shortName }}</th>
-                    <th>{{ pair.b.shortName }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="row in factRows" :key="row.label">
-                    <td>{{ row.label }}</td>
-                    <td :data-label="pair.a.shortName">{{ row.a }}</td>
-                    <td :data-label="pair.b.shortName">{{ row.b }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="comparativa-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Dato</th>
+                  <th>{{ pair.a.shortName }}</th>
+                  <th>{{ pair.b.shortName }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in factRows" :key="row.label">
+                  <td>{{ row.label }}</td>
+                  <td :data-label="pair.a.shortName">{{ row.a }}</td>
+                  <td :data-label="pair.b.shortName">{{ row.b }}</td>
+                </tr>
+              </tbody>
+            </VTable>
           </section>
 
           <!-- Pros and cons -->
@@ -129,7 +125,7 @@
             <h2 class="text-h5 font-weight-bold mb-3">A favor y en contra</h2>
             <VRow>
               <VCol v-for="side in sides" :key="side.slug" cols="12" md="6">
-                <VCard variant="flat" class="comparativa-card pa-4 h-100">
+                <VCard variant="flat" class="cu-panel pa-4 h-100">
                   <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ side.name }}</h3>
                   <p class="text-caption text-medium-emphasis mb-3">{{ side.subtitle }}</p>
                   <template v-if="side.pros.length">
@@ -161,12 +157,12 @@
           </section>
 
           <!-- Sources -->
-          <VCard v-if="sources.length" variant="flat" class="comparativa-card pa-5 mb-6">
+          <VCard v-if="sources.length" variant="flat" class="cu-panel pa-5 mb-6">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               Fuentes
             </h2>
-            <ul class="comparativa-sources">
+            <ul class="comparativa-sources cu-sources-stack cu-links">
               <li v-for="source in sources" :key="source.url">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer">{{
                   source.label
@@ -179,7 +175,7 @@
           </VCard>
 
           <!-- Other pairs -->
-          <VCard variant="flat" class="comparativa-card pa-5">
+          <VCard variant="flat" class="cu-panel pa-5">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">Otras comparaciones</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
@@ -388,12 +384,6 @@ useHead({
   color: rgba(var(--v-theme-on-surface), 0.86);
 }
 
-.comparativa-card {
-  background: rgba(var(--v-theme-on-surface), 0.03);
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  border-radius: 12px;
-}
-
 .comparativa-sublabel {
   font-size: 0.72rem;
   text-transform: uppercase;
@@ -412,48 +402,16 @@ useHead({
   margin-bottom: 0.35rem;
 }
 
-.comparativa-sources {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
-}
-.comparativa-sources a {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
-}
 .comparativa-sources a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .source-publisher {
   color: rgba(var(--v-theme-on-surface), 0.6);
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-.comparativa-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-}
 .comparativa-table th,
 .comparativa-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
   vertical-align: top;
-}
-.comparativa-table thead th {
-  font-weight: 700;
-  font-size: 0.76rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 .comparativa-table tbody td:first-child {
   font-weight: 600;

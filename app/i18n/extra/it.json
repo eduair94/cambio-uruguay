@@ -260,7 +260,10 @@
     "regulatedAria": "Tassi basati sul registro ufficiale della Banca Centrale dell'Uruguay (BCU).",
     "houses": "Oltre 40 case di scambio",
     "updated": "Aggiornato ogni 10 minuti",
-    "reviews": "Recensioni di Trustpilot"
+    "reviews": "Recensioni di Trustpilot",
+    "since": "Online da {year}",
+    "sinceAria": "Copie del sito salvate da Internet Archive dal {date}",
+    "updatedAria": "Scopri quando ogni casa è stata aggiornata l'ultima volta."
   },
   "a11y": {
     "swap": "Scambio di valute",
@@ -372,7 +375,7 @@
     "nav": "Notizia",
     "title": "Notizie sul dollaro uruguaiano",
     "metaTitle": "Notizie di oggi sul dollaro uruguaiano",
-    "metaDescription": "Ultime notizie sul tasso di cambio del dollaro statunitense e sull'economia uruguaiana, aggiornate durante tutta la giornata. Confronta i tassi di cambio di oltre 40 agenzie di cambio.",
+    "metaDescription": "Fino a 12 titoli da un dollaro, ciascuno con la sua testata e la data di pubblicazione, riletti ogni 30 minuti, oltre a un riepilogo generato dall'IA e alla quotazione in tempo reale.",
     "intro": "Segui le ultime notizie sul dollaro, sul peso uruguaiano e sull'economia del Paese. Raccogliamo i titoli principali dalle principali fonti di informazione per fornirti il contesto prima di acquistare o vendere, e poi confrontiamo il tasso di cambio in tempo reale.",
     "updatedAuto": "Aggiornato automaticamente durante la giornata.",
     "readMore": "Leggi alla fonte",
@@ -389,7 +392,7 @@
     "nav": "Economia",
     "title": "Notizie sull'economia dell'Uruguay",
     "metaTitle": "Notizie economiche dall'Uruguay oggi",
-    "metaDescription": "Le ultime notizie sull'economia uruguaiana, suddivise per argomento: inflazione, occupazione e salari, imprese, banca centrale, commercio estero e fiscalità, raccolte dalle principali fonti e integrate da un'intelligenza artificiale.",
+    "metaDescription": "Fino a 36 titoli suddivisi in sei aree tematiche (indice dei prezzi al consumo, occupazione, aziende, banca centrale, commercio e politica fiscale), ciascuno con la relativa fonte e orario, riletti ogni 30 minuti.",
     "intro": "Segui l'economia dell'Uruguay in un unico posto: raccogliamo i titoli delle principali testate giornalistiche per argomento (inflazione, occupazione e salari, aziende, banca centrale, commercio estero e fiscalità), oltre a un riepilogo giornaliero elaborato dall'intelligenza artificiale.",
     "updatedAuto": "Aggiornato automaticamente durante la giornata.",
     "readMore": "Leggi alla fonte",
@@ -490,33 +493,45 @@
     "cta": "Confronta le tariffe"
   },
   "tour": {
-    "start": "Fai un tour",
+    "start": "Come funziona? (30 s)",
     "next": "Prossimo",
     "prev": "Indietro",
     "done_btn": "Fatto",
     "welcome": {
-      "title": "Benvenuti su Cambio Uruguay",
-      "desc": "Un breve video di 30 secondi su come ottenere il miglior tasso di cambio. Puoi chiuderlo in qualsiasi momento."
-    },
-    "converter": {
-      "title": "Convertitore in tempo reale",
-      "desc": "Converti il dollaro e oltre 14 valute al tasso di cambio reale di oggi."
-    },
-    "recommend": {
-      "title": "Dove cambiare?",
-      "desc": "Ti diciamo quale piattaforma di cambio offre il miglior rendimento per il tuo denaro."
-    },
-    "promo": {
-      "title": "Scopri come funziona",
-      "desc": "Ecco perché confrontare i vari elementi prima di cambiare conviene."
-    },
-    "theme": {
-      "title": "Chiaro o scuro",
-      "desc": "Qui puoi cambiare il tema a tuo piacimento."
+      "title": "Come trovare la tariffa migliore",
+      "desc": "Una breve spiegazione del convertitore, in meno di un minuto. Puoi chiuderlo quando vuoi."
     },
     "done": {
-      "title": "Pronti a risparmiare!",
-      "desc": "Esplora il comparatore, gli strumenti e la mappa dal menu. Buono scambio!"
+      "title": "Fatto!",
+      "desc": "Per visualizzarlo di nuovo, il pulsante si trova sopra il convertitore. Buono scambio!"
+    },
+    "amount": {
+      "title": "Quanto stai scambiando?",
+      "desc": "Digita l'importo oppure premi una scorciatoia. Il risultato si aggiorna in tempo reale: non c'è bisogno di premere nulla."
+    },
+    "currencies": {
+      "title": "Quale valuta, in quale",
+      "desc": "Seleziona \"Da\" e \"A\". Il pulsante rotondo tra di essi li inverte: da acquisto a vendita di dollari."
+    },
+    "house": {
+      "title": "Una casa in particolare?",
+      "desc": "Lascia \"Il migliore\" per visualizzare il miglior tasso di cambio sul mercato, oppure seleziona la tua banca o istituto di cambio per visualizzare il suo."
+    },
+    "result": {
+      "title": "Il risultato",
+      "desc": "Ciò che si ottiene a quel tasso. Le frecce al centro ribaltano la domanda: quanto serve per ricevere quell'importo."
+    },
+    "filters": {
+      "title": "Dove puoi scambiare",
+      "desc": "Online è necessario avere un conto presso quella banca o fintech; di persona è sufficiente recarsi allo sportello, non è necessario avere un conto. Seleziona la tua filiale per visualizzare solo i punti vendita nelle tue vicinanze."
+    },
+    "ranking": {
+      "title": "Dove conviene",
+      "desc": "Le case che rendono di più e quelle che si vendono al prezzo più basso, con il relativo prezzo di acquisto o di vendita. Tocca una casa per visualizzarne la cronologia."
+    },
+    "frozen": {
+      "title": "Prezzi congelati",
+      "desc": "Il badge giallo con i giorni indica un immobile che ha pubblicato lo stesso prezzo per quel periodo: potrebbe essere obsoleto. Cliccando su questo pulsante, l'immobile verrà rimosso dalla classifica."
     }
   },
   "howItWorks": "Come funziona?",
@@ -624,6 +639,9 @@
   "intradayApi": {
     "nav": "API intraday"
   },
+  "showcase": {
+    "nav": "Chi utilizza i nostri dati"
+  },
   "openData": {
     "nav": "Dati aperti"
   },
@@ -675,8 +693,8 @@
     "nav": "Collegare",
     "title": "Connettiti con Cambio Uruguay",
     "subtitle": "Tutti i modi per utilizzare i nostri tassi di cambio: web, API, assistenti AI, Telegram, Discord e newsletter.",
-    "metaTitle": "Connettiti con Cambio Uruguay: API, MCP, Telegram, Discord e RSS",
-    "metaDescription": "Gli 8 canali per controllare i tassi di cambio del dollaro uruguaiano ovunque tu sia: il sito web, l'API pubblica OpenAPI, il server MCP per Claude e Cursor, il bot e il canale Telegram, Discord, la newsletter e il feed RSS del blog.",
+    "metaTitle": "Il dollaro tramite API, MCP, Telegram e RSS",
+    "metaDescription": "Gli 8 canali per controllare il dollaro uruguaiano: sito web, OpenAPI, server MCP per Claude e Cursor, bot e canale Telegram, Discord, newsletter e RSS.",
     "web": "Sito web",
     "webText": "Tassi di cambio in tempo reale e strumenti di valutazione direttamente nel tuo browser.",
     "api": "API pubblica",
@@ -824,8 +842,8 @@
   "seo": {
     "homeTitle": "Dollaro oggi in Uruguay: confronta oltre 40 tassi di cambio",
     "homeTitleLive": "Dollaro in Uruguay oggi: da $U {sell}",
-    "homeDescriptionLive": "Dollaro in Uruguay oggi: acquista a partire da $U {sell} o vendi fino a $U {buy} presso le case di cambio {count}, aggiornato ogni 10 minuti. Disponibili anche euro, real e peso argentino.",
-    "homeDescription": "Tasso di cambio del dollaro in Uruguay aggiornato ogni 10 minuti. Confronta i prezzi di acquisto e vendita di oltre 40 uffici di cambio. Trova i migliori tassi per USD, EUR, BRL e ARS a Montevideo e in tutto l'Uruguay.",
+    "homeDescriptionLive": "Dollaro in Uruguay oggi: acquista da $U {sell} o vendi fino a $U {buy} presso le case di cambio {count}, aggiornato ogni 10 minuti. Anche euro, real e peso argentino.",
+    "homeDescription": "Dollaro in Uruguay oggi: compra e vendi in oltre 40 uffici di cambio a Montevideo e nell'entroterra, ogni 10 minuti. Disponibili anche euro, real e pesos argentini.",
     "homeKeywords": "tasso di cambio del dollaro in Uruguay, USD in UYU, cambio valuta in Uruguay, uffici di cambio in Uruguay, comprare dollari in Uruguay, vendere dollari in Uruguay, tasso del dollaro a Montevideo, tasso di cambio BROU, miglior tasso di cambio in Uruguay",
     "advancedTitle": "Confronto avanzato del dollaro in Uruguay",
     "advancedDescription": "Panoramica avanzata del comparatore di cambi dell'Uruguay: filtra le banche e le valute, visualizza la mappa delle filiali e trova il miglior tasso di cambio per USD, EUR e BRL in tempo reale.",
@@ -1088,7 +1106,7 @@
   "guias": {
     "nav": "Guide",
     "tag": "GUIDE",
-    "h1": "Guide sul dollaro e sul cambio valuta in Uruguay",
+    "h1": "Guide su denaro, documenti e diritti in Uruguay",
     "intro": "Guide chiare e pratiche per comprendere il mercato valutario uruguaiano: come acquistare dollari al miglior prezzo, cosa significano i diversi tipi di quotazione e quando è più conveniente cambiare valuta.",
     "metaTitle": "Guide ai dollari e agli uffici di cambio",
     "metaDescription": "Oltre 150 guide su dollaro, banche, BPS, DGI, affitti e importazioni in Uruguay: cosa dice la normativa, quanto costa e quale procedura seguire.",
@@ -1102,12 +1120,36 @@
     "linkMontevideo": "Dollaro a Montevideo",
     "ctaTitle": "Trova subito il prezzo migliore",
     "ctaText": "Confronta il tasso di cambio del dollaro presso oltre 40 agenzie di cambio e prendi decisioni basate sui dati, non sull'intuito.",
-    "ctaButton": "Visualizza le tariffe"
+    "ctaButton": "Visualizza le tariffe",
+    "lead": "Guide {n} con fonti ufficiali.",
+    "leadMore": "Cerca per parola chiave, scegli un argomento o inizia dai più letti.",
+    "searchLabel": "Cerca una guida",
+    "searchPlaceholder": "aguinaldo, Shein, prescrizione…",
+    "themeLabel": "Argomento",
+    "allThemes": "Tutto",
+    "allThemesCount": "Tutti gli argomenti ({n})",
+    "newTitle": "Nuovo e aggiornato",
+    "countOne": "1 guida",
+    "countMany": "Guide {n}",
+    "countTheme": "{count} su {theme}",
+    "countSearch": "{count} per “{q}”",
+    "sortLabel": "Ordine",
+    "sortRead": "I più letti",
+    "sortRecent": "Più recente",
+    "readNote": "Innanzitutto, gli articoli più letti provenienti dall'Uruguay negli ultimi 28 giorni (a partire da {date}); seguono, in ordine cronologico, quelli che non hanno ancora ricevuto visite.",
+    "readNoteLink": "Visualizza le pagine più visitate",
+    "recentNote": "Dal più recente al più vecchio.",
+    "themePage": "Vedi la pagina dell'argomento",
+    "emptyTitle": "Nessuna guida menziona “{q}”",
+    "emptyText": "Prova con un'altra parola o con una più breve. Se si tratta di una domanda specifica, l'assistente risponderà con dati provenienti dall'intero sito.",
+    "askAi": "Chiedi all'IA",
+    "searchSite": "Cerca nell'intero sito",
+    "clearSearch": "Cancella la ricerca"
   },
   "platformComparison": {
     "nav": "Confronta le piattaforme",
     "metaTitle": "Cambio Uruguay vs DólarAhora vs Dólar Uruguay (2026)",
-    "metaDescription": "Un confronto verificato delle piattaforme di tassi di cambio dell'Uruguay: copertura, frequenza di aggiornamento, valute, analisi, avvisi, strumenti e accesso per gli sviluppatori.",
+    "metaDescription": "Cambio Uruguay, DólarAhora, Dólar Uruguay e cotizacion.uy in base a 16 criteri, con le 18 fonti pubbliche a supporto di ciascuno e dove i concorrenti vincono.",
     "eyebrow": "CONFRONTO VERIFICATO · URUGUAY",
     "title": "Quale piattaforma di cambio dovresti utilizzare?",
     "subtitle": "Abbiamo confrontato Cambio Uruguay, DólarAhora.uy, Dólar Uruguay e cotizacion.uy utilizzando informazioni pubbliche. La conclusione è chiara, ma mostriamo anche quando un'altra opzione è migliore.",
@@ -1283,7 +1325,7 @@
     "h1": "Informazioni su Cambio Uruguay: metodologia e fonti",
     "intro": "Come lavoriamo, da dove provengono i dati e chi si cela dietro il comparatore del tasso di cambio del dollaro uruguaiano.",
     "metaTitle": "Informazioni su Cambio Uruguay: metodologia, fonti e team",
-    "metaDescription": "Scopri la metodologia di Cambio Uruguay: dati provenienti dalla Banca Centrale dell'Uruguay (BCU) e da oltre 40 case di cambio, aggiornati all'incirca ogni 10 minuti. Indipendente, gratuito e trasparente.",
+    "metaDescription": "Da dove provengono i dati: BCU e oltre 40 case di cambio ogni ~10 minuti, e cosa significa ogni tipo di quotazione (contanti, bonifico, trasferimento e interbancario).",
     "lastUpdated": "Ultimo aggiornamento: {date}",
     "whatTitle": "Cos'è Cambio Uruguay?",
     "dataTitle": "Come otteniamo i dati",
@@ -1296,6 +1338,7 @@
     "freqTitle": "Con quale frequenza si aggiorna",
     "sourcesTitle": "Fonti",
     "authorTitle": "Chi c'è dietro?",
+    "archiveTitle": "Da quanto tempo siamo online",
     "independenceTitle": "Indipendenza e libero accesso",
     "disclaimerTitle": "Questo non costituisce una consulenza finanziaria.",
     "disclaimerText": "Le informazioni su Cambio Uruguay sono a scopo informativo ed educativo. Non costituiscono consulenza finanziaria, fiscale o di investimento, né una raccomandazione all'acquisto o alla vendita di valuta. Verificate sempre il tasso di cambio e le condizioni direttamente con la banca d'affari prima di effettuare qualsiasi operazione.",
@@ -1342,8 +1385,14 @@
     "resetSent": "Ti abbiamo inviato un'email per reimpostare la password.",
     "magicSent": "Ti abbiamo inviato un link per accedere. Controlla la tua email.",
     "verifySent": "Account creato. Verifica il tuo indirizzo email per completare la registrazione.",
-    "tabPassword": "Email e password",
+    "tabPassword": "Password",
     "tabMagic": "Collegamento e-mail",
+    "googlePending": "Connessione a Google…",
+    "googlePendingHint": "Termina nella finestra di Google. Quando tornerai, avrai già effettuato l'accesso.",
+    "showPassword": "Mostra password",
+    "hidePassword": "Nascondi password",
+    "popupBlocked": "Il tuo browser ha bloccato la finestra di Google. Consenti i pop-up per questo sito e tocca di nuovo «Continua con Google» oppure accedi con il tuo indirizzo email.",
+    "storageBlocked": "Il tuo browser blocca le informazioni necessarie a Google per l'accesso (Brave Shield o la modalità di navigazione privata lo fanno). Disattiva la protezione per questo sito oppure accedi con il tuo indirizzo email.",
     "error": "Impossibile completare l'operazione. Verifica i tuoi dati e riprova."
   },
   "account": {
@@ -1398,15 +1447,15 @@
     "useCode": "o collega con un codice"
   },
   "dolarRecords": {
-    "title": "Dollaro in Uruguay: massimi, minimi e dati storici",
-    "subtitle": "Dati storici e medie del tasso di cambio ufficiale del dollaro.",
-    "max": "Massimo storico",
-    "min": "Minimo storico",
+    "title": "Aumenti e ribassi del dollaro negli ultimi 6 mesi",
+    "subtitle": "Negli ultimi 6 mesi del tasso di cambio ufficiale del dollaro.",
+    "max": "Periodo alto",
+    "min": "Periodo basso",
     "yearAgo": "1 anno fa",
     "monthlyAvg": "Media del periodo",
-    "noData": "Al momento non sono disponibili dati storici.",
-    "metaTitle": "Dollaro in Uruguay: massimi, minimi e dati storici",
-    "metaDescription": "Massimo e minimo storico del dollaro in Uruguay, valore di un anno fa e media del periodo, basati sul tasso ufficiale della BCU.",
+    "noData": "Non sono ancora disponibili dati per questo periodo.",
+    "metaTitle": "Dollaro in rialzo e in ribasso negli ultimi 6 mesi",
+    "metaDescription": "Valori massimi e minimi del dollaro negli ultimi 6 mesi, ciascuno con la relativa data, più la media del periodo, ricavata dal tasso di cambio del dollaro pubblicato dallo BCU.",
     "seeMoreIntro": "Controlla",
     "seeToday": "tasso di cambio del dollaro oggi",
     "seeMoreOr": "o il",
@@ -1423,8 +1472,11 @@
     "title": "Quanto si risparmia confrontando i prezzi?",
     "amount": "Importo in dollari",
     "saving": "Risparmi",
-    "vsAvg": "scegliere la casa migliore rispetto alla media di mercato",
-    "noData": "Velocità di caricamento…"
+    "noData": "Velocità di caricamento…",
+    "presets": "Quantità rapide",
+    "pct": "{pct} % al di sotto della media",
+    "bestLine": "A {house}, {rate} per dollaro",
+    "avgLine": "In media, {count} case ({rate})"
   },
   "dolarHoy": {
     "nav": "Dollaro oggi",
@@ -1596,7 +1648,8 @@
       "antesDeSenar": "L'auto è gravata da debiti?",
       "bancoOCasa": "La banca è più economica?",
       "giro": "Dove si ritira il biglietto di trasferimento?",
-      "queConviene": "Quale conviene?"
+      "queConviene": "Quale conviene?",
+      "subenOBajan": "I prezzi aumenteranno o diminuiranno?"
     },
     "enlaces": {
       "oportunidadesCompra": "Case in vendita a prezzi inferiori rispetto a immobili simili"
@@ -1732,6 +1785,7 @@
     "coeficienteReajusteAlquileres": "Coefficiente di adeguamento dell'affitto",
     "cobrarEnDolares": "Pagato in dollari, spesa in pesos",
     "comisionesTransferencia": "Commissioni per i bonifici bancari in Uruguay",
+    "cambiarDolaresItauPrex": "Cambiare dollari: da Itaú a Prex",
     "clonacionTarjetas": "Clonazione di carte in Uruguay: cosa ti protegge",
     "declaracionIrpf": "Presentazione della dichiarazione IRPF",
     "creditoFiscalAlquiler": "Credito d'imposta sull'affitto (IRPF)",
@@ -1743,6 +1797,7 @@
     "cuantoMePagan": "Il tuo salario minimo legale",
     "vivirCon25000": "Riusciresti a vivere con 25.000 pesos?",
     "vivirSalarioMinimo": "Vivere con il salario minimo",
+    "salarioReal": "Salari reali contro inflazione",
     "trabajoEnNegro": "Segnalare il lavoro sommerso",
     "cobroNoAutorizado": "Un'accusa che non ho mai autorizzato",
     "aQuienLeReclamo": "Dove presentare un reclamo",
@@ -1755,6 +1810,7 @@
     "tiendasOnline": "Negozi online in Uruguay",
     "ciberlunes": "Cyber Monday e Black Friday in Uruguay",
     "cambiosDePrecio": "Variazioni di prezzo",
+    "termometroMercado": "Termometro di mercato",
     "dolarBlue": "Dollaro blu oggi",
     "cotizacionesRegion": "Tassi di cambio regionali",
     "brasilRuta": "Dollari o reais per il Brasile?",
@@ -1765,6 +1821,7 @@
     "nearby": "Vicino a me",
     "remittancePickup": "Ritira un trasferimento dall'estero",
     "weekendOpen": "Aperto nei fine settimana",
+    "casasInterior": "Filiali al di fuori di Montevideo",
     "cotizacionBcu": "Tasso della Banca Centrale",
     "feriadosCorrimiento": "Le festività sono state spostate al lunedì.",
     "feriadosDelAnio": "Festività e fine settimana lunghi del 2027",
@@ -1783,6 +1840,7 @@
     "saludFinanciera": "Salute finanziaria",
     "apps": "App per guadagnare soldi",
     "appsUtiles": "App utili",
+    "cuantoCuestaUnEmpleado": "Quanto costa un dipendente",
     "appsHechasEnUruguay": "Applicazioni create in Uruguay",
     "redditTopics": "Argomenti finanziari su Reddit",
     "tendencias": "Cosa sta cercando l'Uruguay oggi",
@@ -1811,6 +1869,7 @@
     "monopatines": "Prezzi degli scooter elettrici",
     "bicicletasElectricas": "Prezzi delle biciclette elettriche",
     "productosVida": "Prodotti che cambiano la vita",
+    "emprendimientosInstagram": "Negozi uruguaiani su Instagram",
     "derechosConsumidor": "Ho acquistato online ma non mi è stato consegnato.",
     "estafas": "Sono stato truffato: cosa fare?",
     "aduanaFaq": "Domande doganali e di importazione",
@@ -1819,6 +1878,8 @@
     "importarCategorias": "Importazione per categoria (quanto paga ogni articolo)",
     "impuestoTemu": "Tassa Temu (acquisti dall'estero)",
     "buscarConIa": "Cerca alloggi, auto o prodotti con l'intelligenza artificiale",
+    "mcpIneUruguay": "Statistiche INE per la tua IA (MCP)",
+    "odooTipoDeCambio": "Tassi di cambio in Odoo",
     "asistenteIa": "Assistente IA (gratuito)",
     "franquiciaAduana": "Detrazione doganale (devo pagare l'IVA?)",
     "recibirRegalos": "Ricevere regali dall'estero",
@@ -1844,9 +1905,11 @@
     "tarjetasSocio": "Carte vantaggi per i soci",
     "tarjetas": "Carte di credito (lista a livelli)",
     "tarjetasDebito": "Carte di debito (lista dei livelli)",
+    "tarjetasSinRecibo": "Carte senza busta paga",
     "limiteEfectivo": "Limite per i pagamenti in contanti (Legge 19.210)",
     "cheques": "Assegni: scadenze e mancati pagamenti",
     "cuentaRemunerada": "Conti fruttiferi (rendimento del saldo inattivo)",
+    "dolaresAPesosRinden": "Conviene convertire dollari in pesos per ottenere un rendimento?",
     "letrasRegulacionMonetaria": "BCU bollette di regolamentazione monetaria (LRM)",
     "pagarTodoConCredito": "Conviene pagare tutto con la carta di credito?",
     "millaItau": "Quanto vale un miglio Itaú?",
@@ -1891,17 +1954,27 @@
     "teletrabajo": "Legge sul lavoro a distanza (Uruguay)",
     "usedCarRisks": "Auto con debiti o danni da incidente",
     "usedCarMarketReport": "Rapporto sul mercato delle auto usate",
+    "motoMarketReport": "Rapporto sul mercato delle motociclette usate",
     "usedCarValuation": "Quanto vale la mia auto?",
+    "patenteCalculator": "Calcolatore della tassa di circolazione",
+    "valuationComparison": "Confronto tra strumenti di valutazione automobilistica",
     "usedCarAdvisor": "Quale auto usata acquistare?",
     "usedCarCompare": "Confronta le auto usate",
     "latinNcap": "Stelle della sicurezza NCAP latinoamericane",
     "sellUsedCar": "Vendi la tua auto",
     "comparadorTransporte": "Auto, moto o autobus: cosa conviene?",
     "motosUsadas": "Prezzi delle moto usate",
+    "motoValuation": "Quanto vale la mia moto?",
+    "cortadorasCesped": "Tosaerba",
+    "computadorasUsadas": "Computer usati",
+    "preciosComponentesPc": "Prezzi dei componenti PC",
+    "oportunidadesComputadoras": "Occasioni in computer usati",
+    "preciosNotebooks": "Prezzi dei portatili usati",
     "paginasMasVisitadas": "Pagine più visitate",
     "origenDelTrafico": "Da dove provengono i visitatori",
     "fondoDeSolidaridad": "Fondo de Solidaridad (prelievo di laurea)",
-    "iass": "IASS (imposta sul reddito da pensione)"
+    "iass": "IASS (imposta sul reddito da pensione)",
+    "trabajoZafral": "Lavoro stagionale (zafral)"
   },
   "sitemapPage": {
     "h1": "Mappa del sito Cambio Uruguay",
@@ -1975,7 +2048,7 @@
     "sell": "Vendere",
     "empty": "Al momento non sono state riscontrate modifiche corrispondenti a questi filtri.",
     "error": "Non è stato possibile aggiornare le ultime modifiche. Riproveremo automaticamente.",
-    "metaTitle": "Ultime variazioni del tasso di cambio in Uruguay, in tempo reale",
+    "metaTitle": "Ultime variazioni del tasso di cambio, in tempo reale",
     "metaDescription": "Segui le variazioni reali dei tassi di acquisto e vendita fornite da banche e borse valori in Uruguay, con aggiornamento automatico."
   },
   "rateAnalytics": {
@@ -2053,7 +2126,7 @@
     "housesCount": "case",
     "empty": "Per questa combinazione di filtri non sono disponibili serie specifiche.",
     "error": "Impossibile caricare i dati analitici. Controlla i filtri e riprova.",
-    "metaTitle": "Analisi del dollaro e tassi di cambio orari in Uruguay",
+    "metaTitle": "Analisi del dollaro: tassi di cambio orari",
     "metaDescription": "Analizza i tassi di cambio orari e periodici, confronta le case per quartiere e calcola come si evolve il tuo potere d'acquisto."
   },
   "chairMarket": {
@@ -2083,6 +2156,7 @@
     "ratingCount": "opinioni {count}",
     "noRating": "Non ci sono abbastanza recensioni",
     "ratingAria": "{stars} su 5 stelle da {count} opinioni",
+    "fewOpinions": "Opinioni su {count}: troppo poche per assegnare un punteggio",
     "sourcesTitle": "Da dove provengono questi prezzi",
     "sourcesNote": "I prezzi vengono rilevati quotidianamente da ogni negozio e marketplace. Per confrontarli, i prezzi pubblicati in dollari vengono convertiti in pesos utilizzando il tasso di cambio di riferimento del giorno (1 dollaro USA = {rate} dollari); il prezzo originale è sempre visualizzato nella pagina della sedia.",
     "sourceName": "Fonte",
@@ -2127,8 +2201,8 @@
       "any": "Qualunque",
       "from": "Da {stars} ★"
     },
-    "metaTitle": "Prezzi delle sedie da ufficio in Uruguay: un confronto giornaliero dei prezzi",
-    "metaDescription": "Tutte le sedie da ufficio in vendita in Uruguay in un'unica tabella: Mercado Libre, negozi uruguaiani e Marketplace, con ogni piattaforma prezzata accanto alle altre e una fila per sedia.",
+    "metaTitle": "Prezzi delle sedie da ufficio, aggiornati quotidianamente.",
+    "metaDescription": "Una fila per sedia, con ogni piattaforma prezzata accanto alle altre: Mercado Libre, negozi uruguaiani e mercato, nuovo e usato, da rileggere ogni giorno.",
     "breadcrumb": "Prezzi",
     "ogSubtitle": "Sedie {products} e offerte {offers}, rileggi ogni giorno",
     "shareText": "Confronto prezzi sedie da ufficio in Uruguay",
@@ -2368,8 +2442,8 @@
     "moreReddit": "Esplora altri dati di Reddit",
     "ogTitle": "Sedie da scrivania secondo r/CharruaDevs",
     "ogSubtitle": "Classificazione a livelli con commenti reali, dimensione del campione e metodo aperto",
-    "metaTitle": "Le migliori sedie da ufficio in Uruguay secondo r/CharruaDevs",
-    "metaDescription": "Le migliori sedie da ufficio in Uruguay, secondo i post, i commenti e le risposte di r/CharruaDevs, con pro, contro, prezzi locali e un calcolatore di budget.",
+    "metaTitle": "Le migliori sedie da ufficio: la classifica di r/CharruaDevs",
+    "metaDescription": "Classifica delle sedie da ufficio basata sui commenti di r/CharruaDevs: livelli da S a D, pro e contro citati, prezzi locali e nessun link di affiliazione.",
     "directory": {
       "kicker": "Listino prezzi",
       "title": "E se già conosci la sedia, scopri quanto costa oggi.",
@@ -2411,6 +2485,7 @@
     "eyebrow": "Trasparenza",
     "title": "Domande e risposte su Reddit",
     "subtitle": "Gestiamo un account che risponde a domande sul denaro nei subreddit uruguaiani, citando la pagina da cui proviene ogni cifra. Ecco tutto ciò che ha fatto: a cosa ha risposto, a cosa non ha risposto e come ogni risposta è stata accolta.",
+    "metaDescription": "Il registro completo del bot: la percentuale di discussioni a cui ha risposto, quanti commenti sono sopravvissuti, il loro punteggio medio e perché ha saltato gli altri.",
     "account": "Account",
     "updated": "Fatto",
     "since": "Da",
@@ -2447,6 +2522,12 @@
       "alive": "Vivere",
       "openThread": "Apri su Reddit",
       "none": "Nessuna risposta ancora."
+    },
+    "drafts": {
+      "title": "A cosa avrebbe risposto",
+      "subtitle": "Le risposte generate dal bot, che hanno superato tutti i controlli (dati verificati, conferma da parte di un revisore che la pagina risponde alla domanda, link funzionante), non sono mai state inviate: l'account non è autorizzato a pubblicare su Reddit. Il testo è esattamente quello che sarebbe stato pubblicato, senza modifiche.",
+      "badge": "Non inviato",
+      "more": "Mostra altro a {n}"
     },
     "subs": {
       "title": "Dove risponde"
@@ -2605,5 +2686,12 @@
   "sucursalesHeading": "{origin} in {location}: filiali e orari di apertura",
   "sucursalesHeadingAll": "{origin}: filiali e orari di apertura in Uruguay",
   "sucursalesCountSource": "Filiali {count} secondo il registro BCU",
-  "sucursalesBcuLink": "vedere l'istituzione alla BCU"
+  "sucursalesBcuLink": "vedere l'istituzione alla BCU",
+  "converterLive": {
+    "hint": "Il risultato si aggiorna automaticamente",
+    "cta": "Scopri dove conviene"
+  },
+  "frozenFilter": {
+    "label": "Nascondi i prezzi congelati"
+  }
 }

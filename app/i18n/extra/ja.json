@@ -260,7 +260,10 @@
     "regulatedAria": "ウルグアイ中央銀行（BCU）の公式登録に基づくレート",
     "houses": "40軒以上の交換所",
     "updated": "10分ごとに更新",
-    "reviews": "Trustpilotのレビュー"
+    "reviews": "Trustpilotのレビュー",
+    "since": "{year}よりオンライン",
+    "sinceAria": "インターネットアーカイブによって{date}以降保存されたサイトのコピー",
+    "updatedAria": "各住宅の最終更新日を確認する"
   },
   "a11y": {
     "swap": "通貨を交換する",
@@ -372,7 +375,7 @@
     "nav": "ニュース",
     "title": "ウルグアイ・ドルのニュース",
     "metaTitle": "ウルグアイ・ドルの最新ニュース",
-    "metaDescription": "米ドル為替レートとウルグアイ経済に関する最新ニュースを、一日を通して随時更新。さらに、40以上の両替所のレートを比較できます。",
+    "metaDescription": "最大12件の1ドル相当の見出しが、それぞれ掲載元と掲載日時とともに30分ごとに再表示され、AIによる要約とリアルタイムのレートも併せて表示されます。",
     "intro": "ドル、ウルグアイ・ペソ、そしてウルグアイ経済に関する最新ニュースをチェックしましょう。主要メディアのヘッドラインをまとめて掲載しているので、売買前に状況を把握し、リアルタイムの為替レートを比較できます。",
     "updatedAuto": "一日を通して自動的に更新されます",
     "readMore": "原文を読む",
@@ -389,7 +392,7 @@
     "nav": "経済",
     "title": "ウルグアイ経済ニュース",
     "metaTitle": "ウルグアイ経済ニュース速報",
-    "metaDescription": "ウルグアイの最新経済ニュースを、インフレ、雇用と賃金、企業、中央銀行、貿易、財政といったトピック別に、主要メディアから収集し、AIが作成した概要を添えてお届けします。",
+    "metaDescription": "消費者物価指数、雇用、企業、中央銀行、貿易、財政の6つの分野にわたる最大36のヘッドラインが、それぞれ報道機関と時間とともに30分ごとに再掲載されます。",
     "intro": "ウルグアイ経済の最新情報をまとめてお届けします。インフレ、雇用と賃金、企業、中央銀行、貿易、財政といった主要メディアの見出しをトピック別に集約し、さらにAIによるその日の要約も掲載しています。",
     "updatedAuto": "一日を通して自動的に更新されます",
     "readMore": "原文を読む",
@@ -490,33 +493,45 @@
     "cta": "料金を比較する"
   },
   "tour": {
-    "start": "ツアーに参加する",
+    "start": "仕組みは？（30秒）",
     "next": "次",
     "prev": "戻る",
     "done_btn": "終わり",
     "welcome": {
-      "title": "Cambio Uruguayへようこそ",
-      "desc": "最適な為替レートを得る方法を30秒で解説します。いつでも閉じることができます。"
-    },
-    "converter": {
-      "title": "ライブコンバーター",
-      "desc": "ドルと14種類以上の通貨を今日の実際の為替レートで換算します。"
-    },
-    "recommend": {
-      "title": "どこで着替えればいいですか？",
-      "desc": "お客様のお金に最も有利なレートで買い取ってくれる両替所をご紹介します。"
-    },
-    "promo": {
-      "title": "仕組みを見てみましょう",
-      "desc": "変更前に比較検討することがなぜ重要なのか、簡単に見ていきましょう。"
-    },
-    "theme": {
-      "title": "明るいか暗いか",
-      "desc": "テーマをお好みのものに変更できます。"
+      "title": "最適な料金を見つける方法",
+      "desc": "コンバーターの操作手順を1分以内でご紹介します。いつでも閉じることができます。"
     },
     "done": {
-      "title": "節約の準備はできましたか！",
-      "desc": "メニューから比較ツール、各種ツール、マップをご利用ください。楽しい交換を！"
+      "title": "終わり！",
+      "desc": "もう一度表示するには、コンバーターの上にあるボタンをクリックしてください。楽しい交換を！"
+    },
+    "amount": {
+      "title": "いくら両替するのですか？",
+      "desc": "金額を入力するか、ショートカットをタップしてください。入力すると結果が更新されるので、何も押す必要はありません。"
+    },
+    "currencies": {
+      "title": "どの通貨で、どの",
+      "desc": "「From」と「To」を選択してください。その間にある丸いボタンで、ドルの購入から売却へと切り替えることができます。"
+    },
+    "house": {
+      "title": "特定の家ですか？",
+      "desc": "「ベスト」を選択すると市場で最もお得なレートが表示されます。または、ご利用の銀行や両替所を選択すると、それぞれのレートが表示されます。"
+    },
+    "result": {
+      "title": "結果",
+      "desc": "そのレートで得られる金額。中央の矢印は、その金額を受け取るためにどれだけの金額が必要かという問いを反転させます。"
+    },
+    "filters": {
+      "title": "交換できる場所",
+      "desc": "オンラインの場合は、その銀行またはフィンテック企業のアカウントが必要です。対面の場合は窓口での手続きとなり、アカウントは不要です。お近くのサービスのみを表示するには、ご希望の部門を選択してください。"
+    },
+    "ranking": {
+      "title": "利益が出る場所",
+      "desc": "最も高値で売れる家と最も安値で売れる家、それぞれの購入価格と売却価格が表示されます。タップすると履歴が表示されます。"
+    },
+    "frozen": {
+      "title": "価格は据え置き",
+      "desc": "日数付きの黄色いバッジは、その日数分同じ価格を掲載している物件を示しています。価格が古い可能性があります。このボタンをクリックすると、ランキングから除外されます。"
     }
   },
   "howItWorks": "仕組みは？",
@@ -624,6 +639,9 @@
   "intradayApi": {
     "nav": "日中API"
   },
+  "showcase": {
+    "nav": "誰が私たちのデータを使用するのか"
+  },
   "openData": {
     "nav": "オープンデータ"
   },
@@ -675,8 +693,8 @@
     "nav": "接続する",
     "title": "Cambio Uruguayとつながる",
     "subtitle": "当社の為替レートは、ウェブ、API、AIアシスタント、Telegram、Discord、ニュースレターなど、あらゆる方法でご利用いただけます。",
-    "metaTitle": "Cambio Uruguayとつながる：API、MCP、Telegram、Discord、RSS",
-    "metaDescription": "ウルグアイのドルレートをどこにいても確認できる8つの方法：ウェブサイト、公開OpenAPI、ClaudeとCursor用のMCPサーバー、Telegramボットとチャンネル、Discord、ニュースレター、ブログのRSSフィード。",
+    "metaTitle": "API、MCP、Telegram、RSSによるドル相場",
+    "metaDescription": "ウルグアイ・ドルの為替レートを確認するための8つのチャネル：ウェブサイト、OpenAPI、ClaudeとCursor用のMCPサーバー、Telegramボットとチャンネル、Discord、ニュースレター、RSS。",
     "web": "Webサイト",
     "webText": "ブラウザ上でリアルタイムの為替レートとツールをご利用いただけます。",
     "api": "公開API",
@@ -825,7 +843,7 @@
     "homeTitle": "ウルグアイにおける今日のドル相場：40以上のレートを比較",
     "homeTitleLive": "本日のウルグアイのドル相場：$U {sell}",
     "homeDescriptionLive": "本日のウルグアイにおける米ドル相場：{sell}から購入可能、{count}の両替所で{buy}まで売却可能。10分ごとに更新されます。ユーロ、レアル、アルゼンチンペソも取り扱っています。",
-    "homeDescription": "ウルグアイの今日のドル為替レートは10分ごとに更新されます。40以上の両替所の売買価格を比較できます。モンテビデオおよびウルグアイ全土で、USD、EUR、BRL、ARSの最適なレートを見つけましょう。",
+    "homeDescription": "ウルグアイにおける今日のドル相場：モンテビデオおよび内陸部の40以上の両替所で、10分ごとに売買が可能です。ユーロ、レアル、アルゼンチンペソも取り扱っています。",
     "homeKeywords": "ウルグアイのドル為替レート、USDからUYUへの両替、ウルグアイの通貨両替、ウルグアイの両替所、ウルグアイでドルを買う、ウルグアイでドルを売る、モンテビデオのドルレート、BROU為替レート、ウルグアイのベスト為替レート",
     "advancedTitle": "ウルグアイにおける高度なドル比較",
     "advancedDescription": "ウルグアイの為替レート比較ツールの詳細表示：両替所や通貨を絞り込み、支店マップを表示し、リアルタイムで最適なUSD、EUR、BRLのレートを見つけましょう。",
@@ -1088,7 +1106,7 @@
   "guias": {
     "nav": "ガイド",
     "tag": "ガイド",
-    "h1": "ウルグアイにおけるドルと通貨両替に関するガイド",
+    "h1": "ウルグアイにおけるお金、書類手続き、権利に関するガイド",
     "intro": "ウルグアイの通貨市場を理解するための、分かりやすく実践的なガイド：ドルを最良の価格で購入する方法、さまざまなレート表示の意味、そして通貨を両替するのに最適なタイミングなど。",
     "metaTitle": "ドルと為替取引業者ガイド",
     "metaDescription": "ウルグアイにおけるドル、銀行、BPS、DGI、賃貸、輸入に関する150以上のガイド：規則の内容、費用、必要な手続きについて解説。",
@@ -1102,12 +1120,36 @@
     "linkMontevideo": "モンテビデオのドル",
     "ctaTitle": "今すぐ最安値を見つけよう",
     "ctaText": "40以上の両替所のドルレートを比較し、勘ではなくデータに基づいて判断しましょう。",
-    "ctaButton": "料金を見る"
+    "ctaButton": "料金を見る",
+    "lead": "公式情報源に基づく{n}ガイド。",
+    "leadMore": "キーワードで検索したり、トピックを選択したり、閲覧数の多い記事から始めたりするのも良いでしょう。",
+    "searchLabel": "ガイドを検索",
+    "searchPlaceholder": "アギナルド、シェイン、処方箋…",
+    "themeLabel": "トピック",
+    "allThemes": "全て",
+    "allThemesCount": "すべてのトピック（{n}）",
+    "newTitle": "新しく更新されました",
+    "countOne": "1 ガイド",
+    "countMany": "{n}ガイド",
+    "countTheme": "{count} on {theme}",
+    "countSearch": "{count}は「{q}」の略です。",
+    "sortLabel": "注文",
+    "sortRead": "最も読まれた記事",
+    "sortRecent": "最新",
+    "readNote": "まず、過去28日間（{date}時点）にウルグアイから最も多く閲覧された記事が続きます。その後、まだ閲覧されていない記事が日付順に続きます。",
+    "readNoteLink": "最もアクセス数の多いページを見る",
+    "recentNote": "新しい順から古い順へ。",
+    "themePage": "トピックページをご覧ください",
+    "emptyTitle": "どのガイドにも「{q}」という表記はありません",
+    "emptyText": "別の単語、もしくはもっと短い単語を試してみてください。具体的な質問であれば、アシスタントはサイト全体のデータに基づいて回答します。",
+    "askAi": "AIに質問する",
+    "searchSite": "サイト全体を検索",
+    "clearSearch": "検索をクリアする"
   },
   "platformComparison": {
     "nav": "プラットフォームを比較する",
     "metaTitle": "Cambio Uruguay vs ドルアホラ vs ドルウルグアイ (2026)",
-    "metaDescription": "ウルグアイの為替レートプラットフォームを検証済みで比較：対象範囲、更新頻度、通貨、分析機能、アラート機能、ツール、開発者アクセス。",
+    "metaDescription": "Cambio Uruguay、DólarAhora、Dólar Uruguay、cotizacion.uy を 16 の基準で比較し、それぞれの基準の背後にある 18 の公開情報源と、競合他社が勝った場所を示します。",
     "eyebrow": "検証済み比較 · ウルグアイ",
     "title": "どの為替レート比較サイトを利用すべきでしょうか？",
     "subtitle": "公開情報を用いて、Cambio Uruguay、DólarAhora.uy、Dólar Uruguay、cotizacion.uyを比較しました。結論は明らかですが、他の選択肢の方が優れている点も示しています。",
@@ -1283,7 +1325,7 @@
     "h1": "Cambio Uruguayについて：方法論と情報源",
     "intro": "私たちの仕組み、データの出所、そしてウルグアイのドル為替レート比較ツールの背後にいるのは誰なのか。",
     "metaTitle": "Cambio Uruguayについて：方法論、情報源、チーム",
-    "metaDescription": "Cambio Uruguayの仕組みを学びましょう。データはウルグアイ中央銀行（BCU）と40以上の取引所から提供され、約10分ごとに更新されます。独立性、自由度、透明性を兼ね備えています。",
+    "metaDescription": "データの取得元：BCUと40以上の取引所から約10分ごとに取得。各見積もりタイプ（現金、電信送金、振替、銀行間取引）の意味も記載。",
     "lastUpdated": "最終更新日: {date}",
     "whatTitle": "Cambio Uruguayとは何ですか？",
     "dataTitle": "データの入手方法",
@@ -1296,6 +1338,7 @@
     "freqTitle": "更新頻度",
     "sourcesTitle": "情報源",
     "authorTitle": "その背後にいるのは誰だ？",
+    "archiveTitle": "オンラインになってからどれくらい経ちますか？",
     "independenceTitle": "独立性と自由なアクセス",
     "disclaimerTitle": "これは金融アドバイスではありません",
     "disclaimerText": "Cambio Uruguayに掲載されている情報は、情報提供および教育目的のみであり、金融、税務、投資に関する助言、または通貨の売買を推奨するものではありません。取引を行う前に、必ず両替業者に直接レートと条件をご確認ください。",
@@ -1342,8 +1385,14 @@
     "resetSent": "パスワードリセット用のメールをお送りしました。",
     "magicSent": "ログインリンクをお送りしました。メールをご確認ください。",
     "verifySent": "アカウントが作成されました。登録を完了するには、メールアドレスを確認してください。",
-    "tabPassword": "メールアドレスとパスワード",
+    "tabPassword": "パスワード",
     "tabMagic": "メールリンク",
+    "googlePending": "Googleに接続中…",
+    "googlePendingHint": "Googleのウィンドウで作業を完了してください。戻ってきたら、すでにログイン状態になっています。",
+    "showPassword": "パスワードを表示",
+    "hidePassword": "パスワードを隠す",
+    "popupBlocked": "お使いのブラウザがGoogleウィンドウをブロックしました。このサイトのポップアップを許可して、「Googleで続行」をもう一度タップするか、メールアドレスでログインしてください。",
+    "storageBlocked": "お使いのブラウザが、Googleのログインに必要な情報をブロックしています（Brave Shieldsやプライベートモードなどが原因です）。このサイトの保護機能を無効にするか、メールアドレスでログインしてください。",
     "error": "完了できませんでした。入力内容をご確認の上、もう一度お試しください。"
   },
   "account": {
@@ -1398,15 +1447,15 @@
     "useCode": "またはコード付きリンク"
   },
   "dolarRecords": {
-    "title": "ウルグアイにおけるドル：高値、安値、および過去のデータ",
-    "subtitle": "公式ドル為替レートの記録と平均値。",
-    "max": "史上最高値",
-    "min": "史上最安値",
+    "title": "過去6ヶ月間のドル高値と安値",
+    "subtitle": "過去6か月間の公式現金ドルレート。",
+    "max": "期間最高",
+    "min": "期間最低",
     "yearAgo": "1年前",
     "monthlyAvg": "期間平均",
-    "noData": "現時点では過去のデータは入手できません。",
-    "metaTitle": "ウルグアイにおけるドル：高値、安値、および過去のデータ",
-    "metaDescription": "ウルグアイにおけるドルの史上最高値と最安値、1年前の値、および期間平均値（公式BCUレートに基づく）。",
+    "noData": "当該期間のデータはまだありません。",
+    "metaTitle": "過去6ヶ月間のドル高値と安値",
+    "metaDescription": "BCUが公表する現金ドルレートに基づき、過去6ヶ月間のドルの最高値と最安値（それぞれ日付付き）および期間平均値を示します。",
     "seeMoreIntro": "チェック",
     "seeToday": "本日のドル為替レート",
     "seeMoreOr": "または",
@@ -1423,8 +1472,11 @@
     "title": "比較することでどれくらい節約できますか？",
     "amount": "金額（ドル）",
     "saving": "保存します",
-    "vsAvg": "最適な住宅を選ぶ vs 市場平均",
-    "noData": "読み込み速度…"
+    "noData": "読み込み速度…",
+    "presets": "クイック金額",
+    "pct": "平均より{pct}％低い",
+    "bestLine": "{house}では、1ドルあたり{rate}",
+    "avgLine": "{count}世帯の平均（{rate}）"
   },
   "dolarHoy": {
     "nav": "今日のドル",
@@ -1596,7 +1648,8 @@
       "antesDeSenar": "その車にはローンが残っていますか？",
       "bancoOCasa": "銀行の方が安いですか？",
       "giro": "乗り換え券はどこで受け取れますか？",
-      "queConviene": "どちらが得策なのか？"
+      "queConviene": "どちらが得策なのか？",
+      "subenOBajan": "価格は上昇傾向にあるのか、それとも下降傾向にあるのか？"
     },
     "enlaces": {
       "oportunidadesCompra": "類似物件より低価格で販売中の住宅"
@@ -1732,6 +1785,7 @@
     "coeficienteReajusteAlquileres": "賃料調整係数",
     "cobrarEnDolares": "ドルで支払い、ペソで支出",
     "comisionesTransferencia": "ウルグアイの銀行送金手数料",
+    "cambiarDolaresItauPrex": "ドルの両替：ItaúからPrexへ",
     "clonacionTarjetas": "ウルグアイにおけるカードクローン：あなたを守るもの",
     "declaracionIrpf": "IRPF申告書の提出",
     "creditoFiscalAlquiler": "家賃税額控除（IRPF）",
@@ -1743,6 +1797,7 @@
     "cuantoMePagan": "あなたの法定最低賃金",
     "vivirCon25000": "Can you live on 25,000 pesos?",
     "vivirSalarioMinimo": "最低賃金で生活する",
+    "salarioReal": "実質賃金とインフレ率",
     "trabajoEnNegro": "申告していない労働を報告する",
     "cobroNoAutorizado": "私が承認していない請求",
     "aQuienLeReclamo": "苦情を申し立てる場所",
@@ -1755,6 +1810,7 @@
     "tiendasOnline": "ウルグアイのオンラインストア",
     "ciberlunes": "ウルグアイのサイバーマンデーとブラックフライデー",
     "cambiosDePrecio": "価格変更",
+    "termometroMercado": "市場温度計",
     "dolarBlue": "今日のブルーダラー",
     "cotizacionesRegion": "地域別為替レート",
     "brasilRuta": "ブラジルではドルとレアルのどちらが良いですか？",
@@ -1765,6 +1821,7 @@
     "nearby": "私の近く",
     "remittancePickup": "海外からの送金を受け取る",
     "weekendOpen": "週末営業",
+    "casasInterior": "モンテビデオ以外の支店",
     "cotizacionBcu": "中央銀行の金利",
     "feriadosCorrimiento": "祝日が月曜日に変更されました",
     "feriadosDelAnio": "2027年の祝日と連休",
@@ -1783,6 +1840,7 @@
     "saludFinanciera": "財務健全性",
     "apps": "マネーアプリ",
     "appsUtiles": "便利なアプリ",
+    "cuantoCuestaUnEmpleado": "従業員にかかる費用",
     "appsHechasEnUruguay": "ウルグアイで作られたアプリ",
     "redditTopics": "Redditのお金に関する話題",
     "tendencias": "ウルグアイが今日求めているもの",
@@ -1811,6 +1869,7 @@
     "monopatines": "電動スクーターの価格",
     "bicicletasElectricas": "電動自転車の価格",
     "productosVida": "人生を変える製品",
+    "emprendimientosInstagram": "ウルグアイのインスタグラムショップ",
     "derechosConsumidor": "オンラインで購入したが、届かなかった。",
     "estafas": "詐欺に遭いました：どうすればいいですか？",
     "aduanaFaq": "税関および輸入に関する質問",
@@ -1819,6 +1878,8 @@
     "importarCategorias": "カテゴリー別輸入（各アイテムの支払額）",
     "impuestoTemu": "テム税（海外購入）",
     "buscarConIa": "AIを使ってレンタカー、車、または商品を検索",
+    "mcpIneUruguay": "AI（MCP）に関するINE統計情報",
+    "odooTipoDeCambio": "Odooの為替レート",
     "asistenteIa": "AIアシスタント（無料）",
     "franquiciaAduana": "関税控除（VATは支払う必要がありますか？）",
     "recibirRegalos": "海外からの贈り物を受け取る",
@@ -1844,9 +1905,11 @@
     "tarjetasSocio": "会員特典カード",
     "tarjetas": "クレジットカード（ティアリスト）",
     "tarjetasDebito": "デビットカード（ティアリスト）",
+    "tarjetasSinRecibo": "給与明細のないカード",
     "limiteEfectivo": "現金支払限度額（法律第19,210号）",
     "cheques": "小切手：期限と不渡り",
     "cuentaRemunerada": "利息付き口座（遊休残高利回り）",
+    "dolaresAPesosRinden": "利回りを得るために、ドルをペソに両替すべきでしょうか？",
     "letrasRegulacionMonetaria": "BCU金融規制法案（LRM）",
     "pagarTodoConCredito": "すべてクレジットカードで支払うべきでしょうか？",
     "millaItau": "イタウの1マイルの価値はいくらですか？",
@@ -1891,17 +1954,27 @@
     "teletrabajo": "リモートワークに関する法律（ウルグアイ）",
     "usedCarRisks": "負債のある車や事故で損傷した車",
     "usedCarMarketReport": "中古車市場レポート",
+    "motoMarketReport": "中古バイク市場レポート",
     "usedCarValuation": "私の車の価値はいくらですか？",
+    "patenteCalculator": "自動車税計算機",
+    "valuationComparison": "自動車査定ツールの比較",
     "usedCarAdvisor": "どの中古車を買うべきか？",
     "usedCarCompare": "中古車を比較する",
     "latinNcap": "ラテンNCAP安全評価星",
     "sellUsedCar": "車を売る",
     "comparadorTransporte": "車、バイク、バス：どれが一番お得か",
     "motosUsadas": "中古バイクの価格",
+    "motoValuation": "私のバイクの価値はいくらですか？",
+    "cortadorasCesped": "芝刈り機",
+    "computadorasUsadas": "中古パソコン",
+    "preciosComponentesPc": "PCパーツの価格",
+    "oportunidadesComputadoras": "中古パソコンのお買い得",
+    "preciosNotebooks": "中古ノートPCの価格",
     "paginasMasVisitadas": "最もアクセス数の多いページ",
     "origenDelTrafico": "訪問者の出身地",
     "fondoDeSolidaridad": "Fondo de Solidaridad (卒業生納付金)",
-    "iass": "IASS（年金所得税）"
+    "iass": "IASS（年金所得税）",
+    "trabajoZafral": "季節労働（ザフラル）"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguayサイトマップ",
@@ -1975,7 +2048,7 @@
     "sell": "売る",
     "empty": "これらのフィルターに一致する変更はまだありません。",
     "error": "最新の変更を反映できませんでした。自動的に再試行します。",
-    "metaTitle": "ウルグアイの最新為替レート変動（ライブ）",
+    "metaTitle": "最新の為替レート変動（リアルタイム）",
     "metaDescription": "ウルグアイの銀行や両替所からのリアルタイムの売買レート変動を、自動的に更新してお届けします。"
   },
   "rateAnalytics": {
@@ -2053,7 +2126,7 @@
     "housesCount": "家",
     "empty": "このフィルターの組み合わせに対応するシリーズはありません。",
     "error": "分析データを読み込むことができませんでした。フィルターを確認して、もう一度お試しください。",
-    "metaTitle": "ウルグアイにおけるドル分析と時間ごとの為替レート",
+    "metaTitle": "ドル分析：時間ごとの為替レート",
     "metaDescription": "時間別および期間別の為替レートを分析し、地域別に住宅を比較して、購買力がどのように変化するかを計算します。"
   },
   "chairMarket": {
@@ -2083,6 +2156,7 @@
     "ratingCount": "{count}の意見",
     "noRating": "レビューが少なすぎます",
     "ratingAria": "{stars} 5つ星中 {count} のレビュー",
+    "fewOpinions": "{count}の意見：評価するには数が少なすぎる",
     "sourcesTitle": "これらの価格はどこから来るのか",
     "sourcesNote": "価格は各店舗およびマーケットプレイスから毎日読み取られます。比較のため、ドル建てで掲載されている価格は当日の基準レート（1米ドル＝{rate}）でペソに換算されます。元の価格は常に椅子のページに表示されます。",
     "sourceName": "ソース",
@@ -2127,8 +2201,8 @@
       "any": "どれでも",
       "from": "{stars}から★"
     },
-    "metaTitle": "ウルグアイのデスクチェアの価格：毎日の価格比較",
-    "metaDescription": "ウルグアイで販売されているすべてのデスクチェアを1つのテーブルに並べた。メルカド・リブレ、ウルグアイの商店、マーケットプレイスなど、各プラットフォームには価格が明記され、1列に1脚ずつ並べられている。",
+    "metaTitle": "デスクチェアの価格（毎日更新）",
+    "metaDescription": "椅子1脚につき1列、各プラットフォームは価格が並んで表示されています。メルカド・リブレ、ウルグアイの商店、マーケットプレイス、新品と中古品、毎日読み返せる内容です。",
     "breadcrumb": "価格",
     "ogSubtitle": "{products}チェアと{offers}オファー、毎日読み返してください",
     "shareText": "ウルグアイにおけるデスクチェアの価格比較",
@@ -2368,8 +2442,8 @@
     "moreReddit": "Redditのデータをもっと詳しく見てみよう",
     "ogTitle": "R/CharruaDevsによるデスクトップチェア",
     "ogSubtitle": "実際のコメント、サンプルサイズ、およびオープンな方法によるティアリスト",
-    "metaTitle": "R/CharruaDevsが選ぶウルグアイのおすすめデスクトップチェア",
-    "metaDescription": "R/CharruaDevs の投稿、コメント、返信から、ウルグアイでおすすめのデスクトップチェアをご紹介します。メリット、デメリット、現地価格、予算計算ツールも掲載しています。",
+    "metaTitle": "最高のデスクチェア：r/CharruaDevsランキング",
+    "metaDescription": "R/CharruaDevsのコメントに基づいて作成されたデスクチェアのランキング：SからDまでのティア、長所と短所、現地価格、アフィリエイトリンクは一切なし。",
     "directory": {
       "kicker": "価格表",
       "title": "もし既にその椅子をご存知なら、今日の価格をチェックしてみてください。",
@@ -2411,6 +2485,7 @@
     "eyebrow": "透明性",
     "title": "Redditの質問に回答します",
     "subtitle": "私たちはウルグアイのサブレディットでお金に関する質問に答えるアカウントを運営しており、それぞれの数字の出典元となるページを明記しています。以下は、そのアカウントが行ったことすべてです。回答した内容、回答しなかった内容、そしてそれぞれの回答がどのように受け止められたか。",
+    "metaDescription": "ボットの完全な記録：回答したスレッドの割合、残ったコメントの数、それらの平均スコア、そして残りのコメントをスキップした理由。",
     "account": "アカウント",
     "updated": "更新済み",
     "since": "以来",
@@ -2447,6 +2522,12 @@
       "alive": "ライブ",
       "openThread": "Redditで開く",
       "none": "まだ回答はありません。"
+    },
+    "drafts": {
+      "title": "それは何に答えるだろうか",
+      "subtitle": "ボットが作成した返信は、出典となる数値、ページが質問に回答していることを確認するレビュアー、有効なリンクなど、すべてのチェックを通過したが、実際には送信されなかった。なぜなら、そのアカウントはRedditへの投稿を許可されていないからだ。ここに掲載されている文章は、編集されずにそのまま送信されるはずだったものだ。",
+      "badge": "送信されませんでした",
+      "more": "{n}をもっと見る"
     },
     "subs": {
       "title": "答えは"
@@ -2605,5 +2686,12 @@
   "sucursalesHeading": "{location}の{origin}：支店と営業時間",
   "sucursalesHeadingAll": "{origin}：ウルグアイの支店と営業時間",
   "sucursalesCountSource": "BCUレジストリによると、{count}は分岐している。",
-  "sucursalesBcuLink": "BCUの機関をご覧ください"
+  "sucursalesBcuLink": "BCUの機関をご覧ください",
+  "converterLive": {
+    "hint": "結果は自動的に更新されます",
+    "cta": "どこで利益が得られるか見てみよう"
+  },
+  "frozenFilter": {
+    "label": "凍結価格を非表示にする"
+  }
 }

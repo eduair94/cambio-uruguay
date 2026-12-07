@@ -21,14 +21,14 @@
           <a
             v-if="hasPrices"
             :href="option.href"
-            class="vida-pill"
+            class="vida-pill cu-link"
             :class="{ 'vida-pill--current': option.current }"
             :aria-current="option.current ? 'true' : undefined"
             @click="onSelect($event, { hasta: option.value })"
           >
             <span v-if="option.value !== null" class="d-sr-only">Hasta </span>{{ option.label }}
           </a>
-          <span v-else class="vida-pill vida-pill--disabled" aria-disabled="true">
+          <span v-else class="vida-pill vida-pill--disabled cu-link" aria-disabled="true">
             {{ option.label }}
           </span>
         </li>
@@ -43,7 +43,7 @@
         <li v-for="option in types" :key="option.id">
           <span
             v-if="option.count === 0 && !option.current"
-            class="vida-pill vida-pill--disabled"
+            class="vida-pill vida-pill--disabled cu-link"
             aria-disabled="true"
           >
             <VIcon size="18" aria-hidden="true">{{ option.icon }}</VIcon>
@@ -53,7 +53,7 @@
           <a
             v-else
             :href="option.href"
-            class="vida-pill"
+            class="vida-pill cu-link"
             :class="{ 'vida-pill--current': option.current }"
             :aria-current="option.current ? 'true' : undefined"
             @click="onSelect($event, { tipo: option.value })"
@@ -193,8 +193,10 @@ function onSelect(event: MouseEvent, patch: Partial<ProductosVidaState>) {
 </script>
 
 <style scoped>
-:where(.vida-filters) :where(p, ul) {
-  margin: 0;
+@layer vuetify-overrides.cu-reset {
+  :where(.vida-filters) :where(p, ul) {
+    margin: 0;
+  }
 }
 .vida-filters__group + .vida-filters__group {
   margin-top: 16px;
@@ -221,12 +223,9 @@ function onSelect(event: MouseEvent, patch: Partial<ProductosVidaState>) {
   border: 1px solid rgba(var(--v-border-color), 0.25);
   border-radius: 999px;
   background: rgb(var(--v-theme-surface));
-  color: rgb(var(--v-theme-link));
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
   line-height: 1.3;
-  text-decoration: none;
   white-space: nowrap;
 }
 .vida-filters__pills--types .vida-pill {
@@ -283,7 +282,7 @@ function onSelect(event: MouseEvent, patch: Partial<ProductosVidaState>) {
   display: none;
 }
 .vida-menu__icon {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .vida-menu__current {
   flex: 1;

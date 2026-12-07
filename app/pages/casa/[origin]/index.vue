@@ -6,7 +6,7 @@
     <!-- Header -->
     <v-row>
       <v-col cols="12">
-        <v-card class="overflow-hidden" elevation="8">
+        <v-card variant="elevated" class="overflow-hidden" elevation="8">
           <div class="bg-gradient-casa pa-6 on-dark">
             <div class="d-flex align-center ga-4 flex-wrap">
               <v-avatar size="56" class="d-none d-md-flex bg-white">
@@ -97,32 +97,43 @@
     </nav>
 
     <!-- Loading -->
-    <v-row v-if="pending">
-      <v-col cols="12" class="text-center py-10">
-        <v-progress-circular indeterminate color="primary" size="64" />
-        <p class="mt-4 text-h6">{{ $t('casaPage.loading') }}</p>
-      </v-col>
-    </v-row>
+    <LoadingState
+      v-if="pending"
+      variant="block"
+      min-height="240px"
+      :label="$t('casaPage.loading')"
+    />
 
     <template v-else>
-      <!-- Rates table -->
+      <!-- Cómo se cambia en esta casa, ANTES de la tabla: el mismo bloque que la página de marca
+           y la de cada moneda (utils/casaHowItWorks.ts). -->
       <v-row class="mt-2">
         <v-col cols="12">
-          <v-card>
-            <v-card-title class="d-flex align-center py-3">
+          <CasaHowItWorks
+            :origin="origin"
+            :casa="casaName"
+            :rows="data.howRows"
+            history-anchor="cotizaciones"
+            :history-label="$t('casaPage.tableTitle', { casa: casaName })"
+          />
+        </v-col>
+      </v-row>
+
+      <!-- Rates table -->
+      <v-row id="cotizaciones" class="mt-2 casa-rates-row">
+        <v-col cols="12">
+          <v-card variant="elevated">
+            <v-card-title class="d-flex align-center py-3 text-wrap">
               <v-icon start>mdi-table</v-icon>
               {{ $t('casaPage.tableTitle', { casa: casaName }) }}
             </v-card-title>
 
-            <VDataTable
+            <DataTableTools
               v-if="rates.length"
+              :tools="false"
               :headers="headers"
               :items="rates"
-              :mobile="smAndDown"
-              hide-default-footer
-              :items-per-page="-1"
               density="compact"
-              class="elevation-1"
               data-testid="casa-rates"
             >
               <template #item.code="{ item }">
@@ -141,17 +152,19 @@
                 <span class="d-sr-only">{{ actionsHeaderLabel(locale) }}</span>
               </template>
               <template #item.actions="{ item }">
-                <v-btn
-                  :to="localePath(canonicalRoutePath(`/historico/${origin}/${item.code}`))"
-                  color="secondary"
-                  variant="text"
-                  size="small"
-                >
-                  <v-icon start size="small">mdi-chart-line</v-icon>
-                  {{ $t('casaPage.viewHistory') }}
-                </v-btn>
+                <div class="cu-table-actions">
+                  <v-btn
+                    :to="localePath(canonicalRoutePath(`/historico/${origin}/${item.code}`))"
+                    color="link"
+                    variant="text"
+                    size="small"
+                  >
+                    <v-icon start size="small">mdi-chart-line</v-icon>
+                    {{ $t('casaPage.viewHistory') }}
+                  </v-btn>
+                </div>
               </template>
-            </VDataTable>
+            </DataTableTools>
 
             <!-- La página de marca de la casa, con su nombre en el ancla: es la canónica de esta
                  ficha (utils/casaBrandPage.ts). -->
@@ -180,8 +193,8 @@
       <!-- Departments where the casa operates -->
       <v-row v-if="departments.length" class="mt-2">
         <v-col cols="12">
-          <v-card>
-            <v-card-title class="d-flex align-center py-3">
+          <v-card variant="elevated">
+            <v-card-title class="d-flex align-center py-3 text-wrap">
               <v-icon start>mdi-map-marker-multiple</v-icon>
               {{ $t('casaPage.departmentsTitle', { casa: casaName }) }}
             </v-card-title>
@@ -219,7 +232,7 @@
            publica, y contenido distinto en cada URL. -->
       <v-row v-if="records" class="mt-2">
         <v-col cols="12">
-          <v-card variant="flat" class="records-card pa-5 pa-md-6">
+          <v-card variant="flat" class="cu-panel pa-5 pa-md-6">
             <h2 class="text-h6 font-weight-bold mb-1">
               {{ $t('casaPage.recordsTitle', { casa: casaName }) }}
             </h2>
@@ -287,14 +300,14 @@
       <!-- SEO copy + comparator CTA -->
       <v-row class="mt-2">
         <v-col cols="12">
-          <v-card class="cta-casa pa-6 text-center" variant="flat">
+          <v-card class="cu-callout pa-6 text-center" variant="flat">
             <h2 class="text-h6 font-weight-bold mb-2 text-white">
               {{ $t('casaPage.ctaTitle', { casa: casaName }) }}
             </h2>
             <p class="text-body-2 text-grey-lighten-1 mb-4">
               {{ $t('casaPage.ctaText') }}
             </p>
-            <div class="d-flex justify-center flex-wrap ga-2">
+            <div class="d-flex justify-center flex-wrap ga-2 cu-actions">
               <v-btn :to="localePath('/comparar')" color="primary" variant="elevated">
                 <v-icon start>mdi-compare-horizontal</v-icon>
                 {{ $t('casaPage.ctaButton') }}
@@ -318,17 +331,16 @@
 </template>
 
 <script setup lang="ts">
-import { VDataTable } from 'vuetify/components'
 import { useSeoMeta } from '#imports'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useDisplay } from 'vuetify'
 import type { ExchangeRate } from '~/types/api'
 import { slugifyDepartment, type LocalDataMap } from '~/utils/departments'
 import { ratesForOrigin, type CasaRate } from '~/utils/currencyPages'
 import { pickOriginRate } from '~/utils/rateSource'
 import { mirrorOf, mirrorSourcePath } from '~/utils/rateMirrors'
 import { casaHubPath } from '~/utils/casaBrandPage'
+import type { HowItWorksRow } from '~/utils/casaHowItWorks'
 import { hreflangLinksFor } from '~/utils/historyCanonical'
 import { computePageRecords } from '~/utils/rateStats'
 import type { BranchPage } from '~/utils/branches'
@@ -365,7 +377,6 @@ const { t, locale } = useI18n()
 const { t: hubT } = useI18n({ useScope: 'local', messages: casaHubMessages })
 const localePath = useLocalePath()
 const route = useRoute()
-const { smAndDown } = useDisplay()
 const { getProcessedExchangeData } = useApiService()
 
 const origin = computed(() => String(route.params.origin ?? ''))
@@ -399,6 +410,12 @@ interface CasaPageData {
   usdToday: { buy: number; sell: number } | null
   /** Only available destination slugs cross into the hydration payload. */
   navigationIntents: CasaNavigationIntent[]
+  /**
+   * The casa's own dollar rows WITH their rate type, for the "Cómo cambiar" block. `rates` keeps
+   * one row per currency and drops the type, and the type is what says how a price is taken
+   * (counter, eBROU, transfer). Four scalars per row, a handful of rows.
+   */
+  howRows: HowItWorksRow[]
 }
 
 // Title-case an UPPERCASE department name for display (e.g. "CERRO LARGO" ->
@@ -460,6 +477,9 @@ const { data, pending } = await useAsyncData<CasaPageData | null>(
       departments,
       usdToday: usd ? { buy: usd.buy, sell: usd.sell } : null,
       navigationIntents,
+      howRows: rows
+        .filter(row => row.origin === casaOrigin && row.code === 'USD')
+        .map(row => ({ code: row.code, type: row.type, buy: row.buy, sell: row.sell })),
     }
   }
 )
@@ -692,6 +712,11 @@ useHead({
   margin-block: 0.5rem 1rem;
 }
 
+/* Destino del salto del bloque «Cómo cambiar»: queda debajo de la barra fija. */
+.casa-rates-row {
+  scroll-margin-top: 80px;
+}
+
 .casa-details-link {
   display: inline-flex;
   align-items: center;
@@ -699,30 +724,12 @@ useHead({
   max-width: 100%;
   color: rgb(var(--v-theme-link));
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: var(--cu-link-line);
   border-radius: 4px;
 }
 
 .casa-details-link:hover {
   text-decoration-thickness: 2px;
-}
-
-/* Readable CTA on dark theme (avoid Vuetify outlined color tinting the text) */
-.cta-casa {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
-}
-
-.records-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .records-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
 }
 
 .cu-records {

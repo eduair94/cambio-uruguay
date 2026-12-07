@@ -38,6 +38,7 @@
         <div class="text-overline text-medium-emphasis mb-2">¿Por dónde llega?</div>
         <VBtnToggle
           v-model="channel"
+          density="default"
           color="primary"
           mandatory
           variant="outlined"
@@ -60,6 +61,7 @@
         <div class="text-overline text-medium-emphasis mb-2">¿En qué momento estás?</div>
         <VBtnToggle
           v-model="stage"
+          density="default"
           color="primary"
           mandatory
           variant="outlined"
@@ -77,12 +79,9 @@
           variant="tonal"
           class="mt-4"
           :icon="VERDICT_ICON[answer.verdict]"
-          border="start"
         >
           <p class="text-subtitle-1 font-weight-bold mb-2">{{ answer.headline }}</p>
-          <ol v-if="answer.steps.length" class="answer-steps">
-            <li v-for="(step, i) in answer.steps" :key="i">{{ step }}</li>
-          </ol>
+          <StepList v-if="answer.steps.length" :steps="answer.steps" class="answer-steps" />
         </VAlert>
 
         <!-- Relojes corriendo -->
@@ -135,27 +134,25 @@
       <p class="text-body-2 text-medium-emphasis mb-4">
         Esto es lo que convierte una pregunta de logística en una de plata.
       </p>
-      <div class="table-scroll">
-        <table class="risk-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Si hacés esto</th>
-              <th>Qué se rompe</th>
-              <th>Cuánto cuesta</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="risk in ADDRESS_RISKS" :key="risk.id">
-              <td>{{ risk.action }}</td>
-              <td data-label="Qué se rompe">
-                {{ risk.consequence }}
-                <SourceChips :sources="risk.sources" class="mt-2" />
-              </td>
-              <td data-label="Cuánto cuesta">{{ risk.cost ?? 'No está publicado' }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="risk-table cu-mobile-cards">
+        <thead>
+          <tr>
+            <th>Si hacés esto</th>
+            <th>Qué se rompe</th>
+            <th>Cuánto cuesta</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="risk in ADDRESS_RISKS" :key="risk.id">
+            <td>{{ risk.action }}</td>
+            <td data-label="Qué se rompe">
+              {{ risk.consequence }}
+              <SourceChips :sources="risk.sources" class="mt-2" />
+            </td>
+            <td data-label="Cuánto cuesta">{{ risk.cost ?? 'No está publicado' }}</td>
+          </tr>
+        </tbody>
+      </VTable>
     </section>
 
     <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
@@ -180,7 +177,7 @@
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes
       </h2>
-      <ul class="sources-list">
+      <ul class="sources-list cu-sources-stack cu-links">
         <li v-for="(source, i) in pageSources" :key="i">
           <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
           <span class="source-kind"> — {{ SOURCE_KIND_LABEL[source.kind] }}</span>
@@ -373,7 +370,7 @@ useHead({
   letter-spacing: 0.08em;
   font-size: 0.75rem;
   font-weight: 700;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   margin-bottom: 4px;
 }
 
@@ -397,16 +394,6 @@ useHead({
   --cu-btn-grid-min: 12rem;
 }
 
-.answer-steps {
-  padding-left: 1.1rem;
-  line-height: 1.7;
-  margin: 0;
-}
-
-.answer-steps li + li {
-  margin-top: 6px;
-}
-
 .deadlines {
   display: flex;
   flex-direction: column;
@@ -419,30 +406,9 @@ useHead({
   line-height: 1.7;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-
-.risk-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
-
 .risk-table th,
 .risk-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
   vertical-align: top;
-}
-
-.risk-table thead th {
-  font-weight: 700;
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 
 .risk-table tbody td:first-child {
@@ -450,24 +416,11 @@ useHead({
 }
 
 .sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
   line-height: 1.5;
 }
 
-.sources-list a {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
-}
-
 .sources-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .source-kind {

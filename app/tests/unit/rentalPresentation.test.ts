@@ -6,11 +6,16 @@ import {
   rentalCardPhotoRefs,
   rentalDate,
   rentalHasLocation,
+  rentalMoney,
   rentalPhotos,
   rentalPropertyPath,
+  rentalRate,
   rentalReturnPath,
   rentalStreet,
+  rentalTight,
+  rentalTightList,
 } from '../../utils/rentalPresentation'
+import { rentalMessages } from '../../utils/rentalMessages'
 import { rentalPageMessages } from '../../utils/rentalPageMessages'
 import type { RentalListItem, RentalOffer, RentalPublicProperty } from '../../utils/rentals'
 
@@ -190,5 +195,50 @@ describe('rental decision details', () => {
         ).toEqual([...a.matchAll(/\{(\w+)\}/g)].map(match => match[1]).sort())
       }
     }
+  })
+})
+
+describe('textos de la tarjeta que no se parten donde no deben', () => {
+  const NBSP = String.fromCharCode(0xa0)
+  const JOINER = String.fromCharCode(0x2060)
+
+  it('pega el «$» a su número sin tocar rentalMoney, que va a títulos y textos de compartir', () => {
+    expect(rentalMoney(541)).toBe('$ 541')
+    expect(rentalTight(rentalMoney(541))).toBe(`$${NBSP}541`)
+    expect(rentalTight(rentalMoney(800, 'USD'))).toBe(`U$S${NBSP}800`)
+  })
+
+  it('arma el renglón de datos de modo que sólo pueda cortarse entre un dato y el siguiente', () => {
+    const line = rentalTightList(['Apartamento', false, '2 dormitorios', null, 0, '', '$ 541/m²'])
+    expect(line).toBe(`Apartamento${NBSP}· 2${NBSP}dormitorios${NBSP}· $${NBSP}541/m²`)
+    // Los únicos espacios que cortan son los que siguen a un «·».
+    expect(line.split(' ')).toEqual([
+      `Apartamento${NBSP}·`,
+      `2${NBSP}dormitorios${NBSP}·`,
+      `$${NBSP}541/m²`,
+    ])
+  })
+
+  it('el precio por m² no se corta después de la barra, en los tres idiomas', () => {
+    for (const lang of ['es', 'en', 'pt'] as const)
+      expect(rentalMessages[lang].pricePerM2, lang).toBe(`{price}/${JOINER}m²`)
+  })
+
+  it('escribe la cotización con la coma o el punto del idioma', () => {
+    expect(rentalRate(40.123)).toBe('40,12')
+    expect(rentalRate(40.1, 'en')).toBe('40.10')
+    expect(rentalRate(40.1, 'pt')).toBe('40,10')
+  })
+
+  it('la ficha y el panel del mapa usan el mismo arreglo, no una copia propia', () => {
+    const app = resolve(__dirname, '../..')
+    const page = readFileSync(resolve(app, 'pages/alquileres/[key].vue'), 'utf8')
+    const map = readFileSync(resolve(app, 'components/rentals/MapPropertyDetail.vue'), 'utf8')
+    const card = readFileSync(resolve(app, 'components/rentals/ListingCard.vue'), 'utf8')
+    expect(page).not.toContain('tightMoney')
+    expect(page).toContain('rentalTight(money(')
+    expect(map).toContain('rentalTight(rentalMoney(')
+    expect(map).not.toMatch(/new Intl\.NumberFormat|toFixed\(/)
+    expect(card).toContain('rentalTightList([')
   })
 })

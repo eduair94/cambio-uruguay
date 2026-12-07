@@ -17,7 +17,10 @@
               formulario que sí corresponde y qué plazos ya están corriendo. Incluye un texto de
               reclamo listo para completar y enviar.
             </p>
-            <nav :aria-label="t('navigation')" class="rec-navigation d-flex flex-wrap ga-2 mt-4">
+            <nav
+              :aria-label="t('navigation')"
+              class="rec-navigation d-flex flex-wrap ga-2 mt-4 cu-actions"
+            >
               <VBtn
                 href="#reclamo"
                 color="primary"
@@ -48,7 +51,7 @@
               todavía: dejás de ver el video y el video sigue arriba para todos los demás. Guardá
               esto primero. Si después lo borran, es lo único que vas a tener.
             </p>
-            <div v-for="item in evidence" :key="item.title" class="rec-tip mb-3">
+            <div v-for="item in evidence" :key="item.title" class="rec-tip cu-panel mb-3">
               <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ item.title }}</h3>
               <p class="text-body-2 rec-prose mb-0">{{ item.body }}</p>
             </div>
@@ -66,7 +69,7 @@
               <VCol v-for="item in cases" :key="item.id" cols="12" md="6">
                 <VCard
                   variant="flat"
-                  class="rec-case pa-4 h-100"
+                  class="rec-case cu-panel pa-4 h-100"
                   :class="{ 'is-selected': form.caseId === item.id }"
                   role="button"
                   tabindex="0"
@@ -92,7 +95,7 @@
               </VCol>
             </VRow>
 
-            <VCard v-if="selectedCase" variant="flat" class="rec-detail pa-4 mt-4">
+            <VCard v-if="selectedCase" variant="flat" class="cu-panel pa-4 mt-4">
               <VAlert
                 v-if="selectedCase.urgent"
                 type="error"
@@ -126,44 +129,42 @@
           <section id="plataformas" class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">{{ t('reportedNothingHeading') }}</h2>
             <p class="text-body-1 rec-prose mb-4">{{ t('reportedNothingAnswer') }}</p>
-            <div class="table-scroll">
-              <table class="rec-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Plataforma</th>
-                    <th>El botón de la app</th>
-                    <th>El formulario que corresponde</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="platform in platforms" :key="platform.id">
-                    <td>{{ platform.name }}</td>
-                    <td data-label="El botón de la app">{{ platform.inApp }}</td>
-                    <td data-label="El formulario que corresponde">
-                      <a
-                        :href="platform.formUrl"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="rec-link"
-                        :data-cta="`recording_form_${platform.id}`"
-                        :aria-label="`Formulario de privacidad de ${platform.name}`"
-                      >
-                        Formulario de privacidad
-                      </a>
-                      <span class="d-block text-caption text-medium-emphasis">
-                        Te pide: {{ platform.asks }}
-                      </span>
-                      <span
-                        v-if="platform.timeframe"
-                        class="d-block text-caption text-medium-emphasis mt-1"
-                      >
-                        {{ platform.timeframe }}
-                      </span>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="rec-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Plataforma</th>
+                  <th>El botón de la app</th>
+                  <th>El formulario que corresponde</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="platform in platforms" :key="platform.id">
+                  <td>{{ platform.name }}</td>
+                  <td data-label="El botón de la app">{{ platform.inApp }}</td>
+                  <td data-label="El formulario que corresponde">
+                    <a
+                      :href="platform.formUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="rec-link cu-link"
+                      :data-cta="`recording_form_${platform.id}`"
+                      :aria-label="`Formulario de privacidad de ${platform.name}`"
+                    >
+                      Formulario de privacidad
+                    </a>
+                    <span class="d-block text-caption text-medium-emphasis">
+                      Te pide: {{ platform.asks }}
+                    </span>
+                    <span
+                      v-if="platform.timeframe"
+                      class="d-block text-caption text-medium-emphasis mt-1"
+                    >
+                      {{ platform.timeframe }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-body-2 rec-prose mt-4 mb-0">{{ otherPlatforms }}</p>
             <VAlert type="info" variant="tonal" density="comfortable" class="mt-4">
               <p class="mb-0 text-body-2">
@@ -180,40 +181,33 @@
               El de arriba es el que más se pierde: tres meses alcanzan para discutir con un buzón
               de soporte y quedarse sin vía penal sin haberse enterado de que existía.
             </p>
-            <div class="table-scroll">
-              <table class="rec-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Qué corre</th>
-                    <th>Plazo</th>
-                    <th>Si se vence</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="(deadline, i) in deadlines" :key="i">
-                    <td>
-                      {{ deadline.what }}
-                      <span class="d-block text-caption text-medium-emphasis">
-                        {{ deadline.from }}
-                      </span>
-                    </td>
-                    <td data-label="Plazo" class="rec-term">{{ deadline.term }}</td>
-                    <td data-label="Si se vence">{{ deadline.expires }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="rec-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Qué corre</th>
+                  <th>Plazo</th>
+                  <th>Si se vence</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(deadline, i) in deadlines" :key="i">
+                  <td>
+                    {{ deadline.what }}
+                    <span class="d-block text-caption text-medium-emphasis">
+                      {{ deadline.from }}
+                    </span>
+                  </td>
+                  <td data-label="Plazo" class="rec-term">{{ deadline.term }}</td>
+                  <td data-label="Si se vence">{{ deadline.expires }}</td>
+                </tr>
+              </tbody>
+            </VTable>
           </section>
 
           <!-- 5. Paso a paso -->
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Paso a paso</h2>
-            <ol class="rec-steps">
-              <li v-for="(step, i) in steps" :key="i" class="mb-3">
-                <span class="font-weight-bold">{{ step.name }}.</span>
-                <span class="rec-prose">{{ ' ' + step.text }}</span>
-              </li>
-            </ol>
+            <StepList :steps="steps.map(step => ({ title: step.name, text: step.text }))" />
           </section>
 
           <!-- 6. El reclamo -->
@@ -224,7 +218,7 @@
               arriba. Lo que dejes vacío queda marcado como <code>[completar]</code>.
             </p>
 
-            <VCard variant="flat" class="rec-form pa-4 mb-4" data-clarity-mask="true">
+            <VCard variant="flat" class="rec-form cu-panel pa-4 mb-4" data-clarity-mask="true">
               <p class="text-subtitle-2 font-weight-bold mb-2">¿A quién se lo mandás?</p>
               <VBtnToggle
                 v-model="form.target"
@@ -329,7 +323,7 @@
               </ul>
             </VAlert>
 
-            <VCard variant="flat" class="rec-output pa-4">
+            <VCard variant="flat" class="cu-panel pa-4">
               <pre class="rec-text" data-clarity-mask="true">{{ requestText }}</pre>
               <div class="d-flex flex-wrap ga-2 mt-4">
                 <VBtn
@@ -361,49 +355,44 @@
           <!-- 7. Dónde se denuncia -->
           <section id="donde-denunciar" class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Dónde se denuncia si no lo bajan</h2>
-            <div class="table-scroll">
-              <table class="rec-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Organismo</th>
-                    <th>Para qué</th>
-                    <th>Cómo</th>
-                    <th>Costo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="channel in channels" :key="channel.id">
-                    <td>
-                      <a
-                        :href="channel.url"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="rec-link"
-                      >
-                        {{ channel.authority }}
-                      </a>
-                      <span
-                        v-if="channel.contact"
-                        class="d-block text-caption text-medium-emphasis"
-                      >
-                        {{ channel.contact }}
-                      </span>
-                    </td>
-                    <td data-label="Para qué">{{ channel.scope }}</td>
-                    <td data-label="Cómo">{{ channel.how }}</td>
-                    <td data-label="Costo">
-                      {{ channel.free ? 'Sin costo' : 'Con costo' }}
-                      <span
-                        v-if="channel.needsLawyer"
-                        class="d-block text-caption text-medium-emphasis"
-                      >
-                        Necesitás abogado
-                      </span>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="rec-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Organismo</th>
+                  <th>Para qué</th>
+                  <th>Cómo</th>
+                  <th>Costo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="channel in channels" :key="channel.id">
+                  <td>
+                    <a
+                      :href="channel.url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="rec-link cu-link"
+                    >
+                      {{ channel.authority }}
+                    </a>
+                    <span v-if="channel.contact" class="d-block text-caption text-medium-emphasis">
+                      {{ channel.contact }}
+                    </span>
+                  </td>
+                  <td data-label="Para qué">{{ channel.scope }}</td>
+                  <td data-label="Cómo">{{ channel.how }}</td>
+                  <td data-label="Costo">
+                    {{ channel.free ? 'Sin costo' : 'Con costo' }}
+                    <span
+                      v-if="channel.needsLawyer"
+                      class="d-block text-caption text-medium-emphasis"
+                    >
+                      Necesitás abogado
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </VTable>
           </section>
 
           <!-- 8. Lo que no va a pasar -->
@@ -412,7 +401,7 @@
             <p class="text-body-1 rec-prose mb-4">
               Cuatro expectativas que se caen, dichas ahora y no dentro de tres semanas.
             </p>
-            <div v-for="limit in limits" :key="limit.title" class="rec-tip mb-3">
+            <div v-for="limit in limits" :key="limit.title" class="rec-tip cu-panel mb-3">
               <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ limit.title }}</h3>
               <p class="text-body-2 rec-prose mb-0">{{ limit.body }}</p>
             </div>
@@ -435,12 +424,12 @@
           </section>
 
           <!-- 10. Fuentes -->
-          <VCard variant="flat" class="rec-sources pa-5 mb-6">
+          <VCard variant="flat" class="cu-panel pa-5 mb-6">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               Fuentes
             </h2>
-            <ul class="rec-sources-list">
+            <ul class="rec-sources-list cu-sources-stack cu-links">
               <li v-for="source in sources" :key="source.url">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer">{{
                   source.label
@@ -450,7 +439,7 @@
             </ul>
           </VCard>
 
-          <VCard variant="flat" class="rec-related pa-5">
+          <VCard variant="flat" class="cu-panel pa-5">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
@@ -682,25 +671,6 @@ useHead(() => ({
   color: rgba(var(--v-theme-on-surface), 0.86);
 }
 
-.rec-steps {
-  padding-left: 1.25rem;
-  line-height: 1.7;
-}
-.rec-steps li {
-  padding-left: 0.25rem;
-}
-
-.rec-tip,
-.rec-case,
-.rec-detail,
-.rec-form,
-.rec-output,
-.rec-sources,
-.rec-related {
-  background: rgba(var(--v-theme-on-surface), 0.03);
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  border-radius: 12px;
-}
 .rec-tip {
   padding: 14px 16px;
 }
@@ -775,27 +745,9 @@ useHead(() => ({
   min-height: 3.25rem;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-.rec-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-}
 .rec-table th,
 .rec-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
   vertical-align: top;
-}
-.rec-table thead th {
-  font-weight: 700;
-  font-size: 0.76rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 .rec-table tbody td:first-child {
   font-weight: 600;
@@ -805,25 +757,12 @@ useHead(() => ({
   font-weight: 700;
 }
 
-.rec-link,
-.rec-sources-list a {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
-}
 .rec-link:hover,
 .rec-sources-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .rec-sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
   line-height: 1.5;
 }
 .source-publisher {

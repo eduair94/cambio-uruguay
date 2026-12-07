@@ -172,9 +172,11 @@ phone moments before a decision.
 
 The implementation is Vuetify 4 running a restored Material 2 look: the v3 type ramp, elevation
 scale, and uppercase button/overline casing are pinned back in `app/assets/variables.scss` and
-`app/assets/css/legacy-vuetify.css`. Theme tokens come from a two-theme Vuetify definition
-(`app/plugins/vuetify.ts`); dark is the SSR default and `useThemeMode` swaps to the persisted or
-system preference after hydration.
+`app/assets/css/legacy-vuetify.css`. The site's Vuetify look lives in one blueprint,
+`app/utils/vuetifyBlueprint.ts`: the two themes and their tokens, the component defaults, the v3
+display thresholds and the icon set. `app/plugins/vuetify.ts` passes it as `blueprint` and keeps
+only what depends on the request (locale) or the bundle (registered components). Light is the SSR
+default and `useThemeMode` swaps to the persisted or system preference after hydration.
 
 **Key Characteristics:**
 
@@ -182,7 +184,10 @@ system preference after hydration.
 - Evidence and freshness stay close to every comparison or recommendation.
 - Color carries meaning; hierarchy comes from type, spacing, and tonal layering.
 - Responsive layouts recompose instead of merely shrinking.
-- Motion acknowledges state changes without delaying access to content.
+- Motion acknowledges state changes without delaying access to content; one authored moment (the
+  rate board) and soft, scripted arrivals everywhere else.
+- The only ornament is an engraving in the manner of a banknote vignette, printed in the theme's
+  link ink: never an aurora, a glass panel or a gradient headline.
 - Every token has a light-theme counterpart chosen for contrast, not for symmetry.
 
 ## Colors
@@ -217,7 +222,7 @@ reusing the dark one, because the same swatch cannot clear 4.5:1 on both `#0a0e1
 - **Sentiment Positive / Neutral / Negative** (`#35d07f`, `#7d8aa3`, `#ff655d`): the three-way
   opinion split on Reddit-mined pages. These are **fill** colors for distribution bars and dots. As
   text they must be mixed toward the surface ink — `color-mix(in srgb, var(--tone) 45%,
-  rgb(var(--v-theme-on-surface)))` — because the raw hues measure 2.0–2.9:1 on white.
+rgb(var(--v-theme-on-surface)))` — because the raw hues measure 2.0–2.9:1 on white.
 
 ### Neutral
 
@@ -257,14 +262,30 @@ large decorative color fields are reserved for authored feature surfaces.
 **The Paired Contrast Rule.** Every colored surface must be checked in both themes; permanent dark
 slabs use the shared `.on-dark` treatment.
 
-**The Link Token Rule.** Blue text below 16px uses `rgb(var(--v-theme-link))`. `--v-theme-primary`
+**The Link Token Rule.** Blue text below 16px uses `rgb(var(--v-theme-link))`. Inside a tonal alert the
+token is mixed 18% toward the surface ink (`critical.css`): on a tinted fill the bare token measured
+4.47:1. `--v-theme-primary`
 is for fills, strokes, and focus rings — as small text on a tinted panel it fails AA.
+When blue LETTERS are wanted (a step number on a tint, a badge, a rank) a page writes
+`color: var(--cu-primary-ink)`: Action Blue mixed toward the surface's own ink by a ratio set on
+each theme element (`--cu-ink-primary`, `critical.css`). `.text-primary` uses the same token, and
+`.text-error` its sibling ratio. Raw, they measured 3.76:1 and 3.65:1 on the navy surface (axe,
+2026-11-30); 231 page rules painted text with the raw token until that day, and
+`app/tests/unit/primaryInkToken.test.ts` keeps a new one out. `.text-disabled` is quiet text here, not a
+disabled control, and sits at 60 % of the ink.
+
+**The Status Ink Rule.** Amber, teal and green as small TEXT (a badge, a verdict, a warning line
+at 12–13px) are `var(--cu-warning-ink)`, `var(--cu-info-ink)` and `var(--cu-success-ink)`
+(`app/assets/css/tokens.css`): the theme hue in dark, a darker tone in light, where `#ff8f00`
+measured 2.28:1 and `#00897b` 4.31:1 on white. The token switches with the theme, so a page never
+writes a `.v-theme--light X { color: #9a5800 }` mirror again; five did until 2026-12-05. Fills,
+strokes and dots keep `rgb(var(--v-theme-warning))`.
 
 **The Map Ramp Is Data Rule.** The map shades, Map No Data and Map Ink are the only literals allowed
 outside the theme tokens, and only inside a map layer: they answer to the tile background, not to
 the light/dark surfaces. They never become text, chips, borders or panel fills, and a map that uses
 them always ships the legend that decodes them. The ramp lives twice today —
-`components/rentals/zones/Explorer.vue` and `utils/rentalAnalysisMap.ts` — and the two must stay
+`app/components/rentals/zones/Explorer.vue` and `app/utils/rentalAnalysisMap.ts` — and the two must stay
 identical; a third map imports one of them instead of pasting new hexes.
 
 **The Ramp Not Grey Rule.** Secondary text on a colored surface is tinted from that surface's own
@@ -286,14 +307,14 @@ font switching.
   thesis. This is the `.hero-title` idiom shared by the landing heroes; the tracking tightens as the
   size grows.
 - **Content Title** (300, `clamp(1.5rem, 3vw, 2.125rem)`, 1.14, -0.02em, `text-wrap: balance`): a
-  heading whose text is *content* rather than a written label — a product name, a full sentence, a
+  heading whose text is _content_ rather than a written label — a product name, a full sentence, a
   question. It is capped below Display because its length is not ours to control: the same rule at
   Display size turned a 62-character section heading into four lines and a quarter of the viewport.
   Pair it with a measure of 24–28ch so it breaks at two lines, never four.
 - **Headline** (700, `clamp(1.35rem, 3vw, 1.75rem)`, 1.2): major section openings inside a page.
 - **Title** (500, 1.25rem, 1.6): card, tool, and dialog titles. Matches Vuetify `text-h6`.
 - **Lead** (400, 1.075rem, 1.65, measure 72ch): the paragraph that answers the page's question
-  before any section does — the `.lead` under an `h1`. It is a *documented role, not drift*: the
+  before any section does — the `.lead` under an `h1`. It is a _documented role, not drift_: the
   same declaration appears verbatim on 18 pages, and it is deliberately the smallest step that
   still separates the opening paragraph from body copy. Flattening it to Body would erase that
   separation on all 18 at once, which is why the ramp records it instead. One per page.
@@ -323,7 +344,7 @@ needs a size to breathe at, and because 14 files had already converged on it.
 
 **A Glyph Is Not Type.** A single decorative glyph — an emoji, a medal, a tier letter — is sized
 like an icon, not off the ramp; `2rem` on `.cv-emoji`, `.podium-medal` and `.tier-letter` is
-deliberate and stays. The distinction is whether the character is *read as text*: a number in a
+deliberate and stays. The distinction is whether the character is _read as text_: a number in a
 card is, a 🥇 is not. Anything that is read as text uses a documented step.
 
 **The One Eyebrow Rule.** A kicker marks a section that earns one. An eyebrow above every block is
@@ -334,6 +355,14 @@ grammar nobody chose.
 Content sits in a single centred column: `.container_custom` caps the page at **1280px** with 12px of
 its own gutter (each page's `<VContainer>` adds the other 16px), and full-bleed routes (home, `/mapa`, `/sucursales`, `/avanzado`) opt out by route class
 rather than by page-local CSS. The app bar is fixed; `VMain` reserves 64px (56px under 768px).
+
+**The Page Fills Its Column Rule.** The page's `<VContainer>` fills the frame (Vuetify's
+per-viewport 1000/1400px cap is lifted in `app/layouts/default.vue`, «Reading column»), and next to the
+desktop ad rail a page's single centred column (`<VRow justify="center"><VCol md="10" lg="9">`)
+takes the whole ~900px reading column. A page that wants a narrower measure says so on purpose
+(`max-width: 72ch` on its prose), never through a grid span sized for a wider container — that left
+/tarjetas-de-debito-uruguay/oca-blue at 669 of 900px (2026-12-01). `npm run audit:column` measures
+every template.
 
 Breakpoints are pinned to the Vuetify 3 thresholds in **both** `useDisplay()` and
 `$grid-breakpoints` — xs 0, sm 600px, md 960px, lg 1280px, xl 1920px, xxl 2560px — so JS reflow and
@@ -347,9 +376,12 @@ single evenly-spaced list no matter how correct each label is.
 
 Desktop can support side rails, sticky markers, wide
 comparison regions, and dense controls; mobile reorders the same evidence into one readable column
-with 44px-or-larger interactive targets. Wide tables either use Vuetify's native `:mobile` mode or
-the `cu-mobile-cards` contract: put the class on the table, give every `<td>` a `data-label`, and
-below 600px each row stacks into a labelled card. A table whose cells run past one line adds
+with 44px-or-larger interactive targets. No table ever scrolls sideways on a phone — an owner rule
+since 2026-11-30, guarded by `app/tests/unit/tablesMobileContract.test.ts`: a table that slides hides
+columns and reads as broken. Wide tables use, in order of preference, `<DataTableTools>` (records: each row
+stacks into a record below 960px, and the server already renders it stacked) or the `cu-mobile-cards`
+contract (small or explanatory tables, CSS only): put the class on the table, give every `<td>` a
+`data-label`, and below 600px each row stacks into the same record. A table whose cells run past one line adds
 `cu-roomy` alongside it, which owns the ≥600px rhythm the card mode never covered.
 
 ### Named Rules
@@ -361,8 +393,9 @@ and sits in the same column on every route. A bare `<div>` or a `<v-row>` at the
 the 12px — and Vuetify 4's grid no longer hides that behind the v3 negative row margins — which is
 how 57 of 214 templates measured 12px on 2026-09-12 while the rest measured 28. Use `fluid` where
 width is information (charts, wide tables, the branches directory) so the 1200px cap does not crop
-them; the full-bleed exceptions stay on the route class, never on the page.
-`tests/unit/pageContainer.test.ts` reads the source; `npm run audit:gutters` reads the rendered
+them; the full-bleed exceptions stay on the route class, never on the page. Directories are the
+one exception a page declares, and only as a flag the layout reads (The Directory Frame Rule).
+`app/tests/unit/pageContainer.test.ts` reads the source; `npm run audit:gutters` reads the rendered
 result.
 
 **The Layout Owns The Top Rule.** The same 28px holds above the page: the layout's 12px plus a
@@ -376,12 +409,22 @@ zeroed and the next block's `margin-top` zeroed, with or without the family bar.
 day across the 47 pages that open with one, the crumb-to-title gap was 20, 24, 31, 32 or 40px:
 `VBreadcrumbs` renders a `<ul>` that keeps its 16px `margin-bottom` (The Text Block Owns Its Top
 Margin Rule), a direct `<h1>` adds 22.8 that collapse with it, and two headers brought 16–20 of
-their own. The one thing the rule cannot reach is a margin that collapses *through* the next
+their own. The one thing the rule cannot reach is a margin that collapses _through_ the next
 block — equipar's eyebrow carried 12px from `.equipar p` and surfaced above its `<header>` — and
 that is the page's to zero.
-The rule lives in `layouts/default.vue` next to `.container_custom` and is the sibling of the one
+The rule lives in `app/layouts/default.vue` next to `.container_custom` and is the sibling of the one
 `FamiliaNav.vue` applies after the family bar: when the bar renders it is the first child and owns
-the gap; when it does not, the layout does. `tests/unit/layoutTop.test.ts` reads the source.
+the gap; when it does not, the layout does. `app/tests/unit/layoutTop.test.ts` reads the source.
+
+**The Eyebrow Belongs To Its Title Rule.** The centred head that opens an index page — a chip, the
+`h1`, a lead — is one group, and on a phone it spends its height on content. Measured at 390px on
+`/contacto` (2026-11-30) the head took 250px for 147 of chip, title and lead: 39px separated the
+chip from the title it announces (its own 16 plus the 0.67em a browser gives an `h1`, which cannot
+collapse against an inline chip), and the lead's browser margin added 16 under the header's 24.
+`.cu-page-head` on that `<header>` (17 pages) zeroes the browser's margins below 960px, inside the
+reset layer, so the declared utilities are the only spacing left: nothing above the chip (the
+layout's 28px is the top), 12px from chip to title, 16 to the lead, 24 to what follows — 199px for
+the same content. From 960px the header's `py-md-*` sets a roomier scene and is not touched.
 
 **The Rail Is Not The Column Rule.** A desktop ad rail comes out of the 1280px cap; it never
 widens it. At lg the reading column already fills the cap edge to edge — there is no free gutter
@@ -401,18 +444,72 @@ including the margin collapsing between the container's children, which a grid s
 sticks at 80px (the 64px bar plus the 16px the page keeps under it), and that is acceptable only
 because it covers nothing: it lives in its own column. A rail whose unit goes unfilled leaves its
 column empty rather than reflowing the text to full width — a wider column mid-read is the
-layout shift the reserved box exists to prevent. `tests/unit/adRail.test.ts` reads the source.
+layout shift the reserved box exists to prevent. `app/tests/unit/adRail.test.ts` reads the source.
+
+**The Directory Frame Rule.** A directory — filters beside a grid of results — is the one page where
+width is the content: inside the 1280px cap with a rail, a 2048px monitor showed two cards per row
+and 376px of empty screen on each side (`/autos-usados-uruguay`, 2026-11-22). Such a page declares
+`definePageMeta({ wide: true })` and the layout swaps the cap for a **frame**: 2200px, centred, with
+the page AND the rail inside it. So spare width always lands evenly on both sides; never the page
+flush left with the ad flush right. Its margin grows with the screen, as on any full-width listing
+(Airbnb steps 24, 40, 80): `clamp(28px, 5vw, 80px)` from the edge to the content — 28 on a phone,
+the site's usual, 55 at 1100, 72 at 1440, 80 from 1600. A fixed 28 left the grid flush against both
+edges of a 2048 screen. With the rail, the right side adds the page container's 16 too, so the rail
+sits exactly as far from the edge as the content does on the left. Inside the frame there is one
+left edge for everything. What uses the width is what the page marks `cu-listing` (the filter grid,
+the results, a sticky list bar). Every other block is reading: it stays at 1224px (the tail's inner
+width) and is **left-aligned**, not centred in a wide column. A loose paragraph in it keeps the
+56rem it had in the 900px column. The tail aligns left with them. A child route that is reading (a
+listing's own page) sets `wide: false`, which wins over its parent's meta. Text pages never take
+the flag: a guide's measure is its design, and an editorial hub with a directory embedded halfway
+down stays capped. `app/tests/unit/wideDirectories.test.ts` reads the source.
 
 **The Min-Width Zero Rule.** Any grid or flex item that can contain an image, a long thread title,
 or a URL carries `min-width: 0`. Without it the item's min-content floor silently widens the whole
 row past the viewport — the single most common responsive defect in this codebase.
+
+**The Stack Reads From The Left Rule.** Right alignment belongs to a value that shares its line
+with a label, and to nothing else. The moment the second piece of a row drops below the first — a
+note under a card title, a value under its label, a date under a headline — it starts where the
+first piece starts. The defect is never authored: a row is written side by side
+(`justify-space-between`, `ml-auto`, `text-right`) and the phone wraps it, so the alignment that
+was right beside the title is wrong beneath it and no test sees the difference. Measured on
+2026-11-30, the card mode of `cu-mobile-cards` printed a chip on the left and its own note on the
+right inside one cell, because the cell carried `text-align: right` for the case where the value
+fits. Three tools, in this order: let `space-between` (not `text-align`) put the value on the
+right, so a wrapped value falls back to the start by itself; close a wrapping row with `.cu-trail`
+instead of `ml-auto`, which pushes the trailing piece only while it shares the line; and where a
+column really stacks at a breakpoint, use the responsive utility (`text-sm-right`), never the bare
+one. `npm run audit:stacked` reads the rendered page at 390px and exits 1 on any
+sub-text that sits under its title and still hugs the right edge.
+
+**The Long Table Has Tools Rule.** A table of comparable records that runs past a screen gets a
+way to find a row and to put the rows in the reader's order. On a phone each row stacks into a
+card of four or five lines, so eight rows are already two screens of scrolling to find the
+cheapest. `<DataTableTools>` is Vuetify's `VDataTable` with that bar on top: a search field, a
+filter with counts for each text column whose few values repeat (a menu on desktop, one bottom sheet
+on a phone), and sorting — a click on the header or, while the table is stacked (below 960px), the
+«Ordenar» button. The page
+hands it `headers` and `items` and draws each cell in the usual `#item.<key>` slot.
+Searching, filtering and sorting read what a cell SAYS, not the raw datum, so a column whose text
+on screen is not the bare value (a formatted price, a name built from two fields) states it with
+`text`, and one whose text does not say its value («instante») gives the number with
+`sortValue`. A value that is missing goes last whichever way the column is sorted: the reader
+sorts to see the cheapest or the dearest first, not what is absent.
+
+Until 2026-12-01 this was `<TableTools>`, a wrapper that read the rendered cells of a table
+written by hand. All 22 tables that used it were already a `v-for` over data, which is what let
+the library's own table take over: its header, its sort arrows and its stacked row are Vuetify's,
+styled once in the global layer, instead of a second implementation of each. It is for records,
+not for explanations: a table that walks through steps, a scale already in its order, or four rows
+gains nothing from a search box and stays a `<VTable>`.
 
 **The Table Row Is Not One Line Rule.** Vuetify's table densities are calibrated for a cell holding
 one line, and every comparison surface here holds two or three: a value plus its caption. At
 `comfortable` the 8px of vertical padding that separates two one-line rows has to separate two
 three-line rows, and the table renders as a grey slab — the arrangements comparativa shipped that
 way and read as compressed even though every individual value was right. `cu-roomy` (in
-`assets/css/responsive-tables.css`) is the shared fix: 14px above and below each cell, a 4px lead-in
+`app/assets/css/responsive-tables.css`) is the shared fix: 14px above and below each cell, a 4px lead-in
 between a value and its caption, and `vertical-align: top` so rows of unequal height still start on
 one baseline. Two things it deliberately does not do — flip a short caption's alignment away from
 the number it belongs to (that stays inherited; `cu-cell-prose` is the opt-in for text that actually
@@ -442,13 +539,13 @@ supposed to.
 `<h1>`–`<h6>`, lists, `<blockquote>` or `<pre>`, so every text block still carries the browser's
 `margin-block: 1em`. Between stacked siblings it collapses and looks deliberate; inside a padded box
 or a flex/grid item it cannot collapse, and against a smaller declared gap it simply wins. Both
-failures read as *our* spacing, which is why they survived on 20 pages: a callout title rendered
+failures read as _our_ spacing, which is why they survived on 20 pages: a callout title rendered
 16px below the icon it belongs beside, and an intro asking for 2px rendered at 14px.
 `critical.css` neutralises the `:first-child` case with a zero-specificity `:where()` rule, so any
 authored margin — including an `mt-*` utility — still wins. Everything else is on the author: a text
 block whose vertical position matters declares its own `margin-top`, and a page that wants the whole
 question closed resets `:is(p, h1, h2, h3, ul, ol, pre) { margin-top: 0 }` in its scoped block and
-declares each gap (see `pages/recibir-regalos-del-exterior-uruguay.vue`). Never read a gap off the
+declares each gap (see `app/pages/recibir-regalos-del-exterior-uruguay.vue`). Never read a gap off the
 screen and assume the CSS asked for it — `npm run audit:margins` reports every element still spaced
 by the browser rather than by us.
 
@@ -513,7 +610,11 @@ The scale is now literal: on 2026-08-11 the 111 declarations that still sat on t
 were snapped to it — 10px and 14px (both card and panel surfaces) to **12px**, 18px and 20px to
 **16px**. Before that sweep 14px alone accounted for 80 declarations across 49 files, which made
 "legacy midpoint" a description of the documentation rather than of the code. A new radius outside
-these four steps is drift; round to the nearest one instead of adding a fifth. Borders are
+these four steps is drift; round to the nearest one instead of adding a fifth. Prose alone did not
+hold it: by 2026-12-02 there were 62 off-scale declarations again (14px on 36, 10px on 14). They
+were snapped a second time and `app/tests/unit/radiusScale.test.ts` now fails on a new one. A
+pill is written `999px`, never half the element's height, and a radius under 4px is a mark (a bar
+segment, a legend swatch), not a surface. Borders are
 one-pixel, quiet, and theme-aware (`rgba(var(--v-border-color), var(--v-border-opacity))`), never a
 thick colored edge.
 
@@ -522,7 +623,186 @@ thick colored edge.
 **The No Side Tab Rule.** A card, list item, or callout never carries a colored border above 1px on
 one side. State goes in a labelled chip, not in a stripe.
 
+The rule was prose only until 2026-12-01, when the stripe sat in 93 declarations across 63 files —
+17 section titles shared the same blue bar, so a page that dropped it alone looked like the odd one.
+They went together, and `app/tests/unit/noSideTab.test.ts` now fails on a new one in any of its
+three shapes (a one-sided border of 2px or more, the same as `border-<side>-width`, or drawn as
+`box-shadow: inset 3px 0 0`), and on the library's own version of it, `<VAlert border="start">`:
+21 alerts carried that 8px bar and no stylesheet census could see them, because it is a prop. They
+turned up when the published pages were measured after the first sweep. A tonal alert already says
+what it is with its fill, its icon and its text. It does not see a bar drawn with `::before`; the one there was, on the
+tool pages' headings, went the same day. What takes the stripe's place depends on what it was
+saying:
+
+- **State** (fits / doubtful / excluded, yes / no, positive / negative): the word itself, in a
+  small tonal `VChip` with the semantic color. A reader who cannot tell red from green, or who
+  hears the page, got nothing from the stripe.
+- **A note or callout:** a full one-pixel border in the theme's border token, or nothing if the
+  box already has a fill. Never a radius squared on one side to seat a stripe.
+- **A quotation, a timeline spine, an indent marker:** the one-pixel hairline,
+  `rgba(var(--v-border-color), var(--v-border-opacity))`. A quote is recognised by its indent and
+  its line, not by the color of the line.
+- **A section title:** type only. Hierarchy comes from size and weight (Headline, Title).
+- **A hovered or selected row:** its tonal fill, which was already there under the stripe.
+
+## Engravings
+
+The site's one illustrative register: fine-line intaglio drawings of Montevideo and of the trade
+itself, in the manner of the vignette on a banknote. They replace the aurora glows, glass panels and
+icon tiles the home had accumulated, all of which this document already banned.
+
+- **The set** (`app/public/img/grabados/`): `rambla.webp` (the Rambla with the Palacio Salvo, 1534 × 400) and `rambla-800.webp` for phones; four step vignettes `paso-monedas`, `paso-monto`,
+  `paso-pizarra`, `paso-casa`; `plano-ciudad-vieja.webp` (the peninsula's grid with a compass rose);
+  `farol.webp` (a lamp of the Ciudad Vieja and a lost coin, on the error page); `balanza.webp` (a
+  balance scale on an exchange counter, coins in both pans, beside the home's "¿Cuánto ahorrás
+  comparando?" card, as a mask at 0.7); `archivo.webp` (a
+  library card-catalogue with one drawer of blank cards open and an hourglass on top, beside the
+  heading of `/acerca#trayectoria`); and the round trip of `/conviene-pasar-dolares-a-pesos-uruguay`,
+  one per station: `ida-vender.webp` (folded notes and a bell on an exchange counter),
+  `ida-rinde.webp` (a sapling growing from coins beside an hourglass) and `ida-volver.webp` (a
+  wallet with the notes tucked back in), printed as masks at 0.8 light / 0.55 dark like the home's
+  step vignettes, because they stand alone above their labels rather than behind text.
+- **`/mcp-ine-uruguay`** adds `ine-tabuladora.webp` (a nineteenth-century census tabulating
+  machine, the hero, a mask at 0.85 light / 0.7 dark beside the title), five step vignettes
+  `ine-paso-1`…`ine-paso-5` (catalogue tray and magnifier, open ledger, card drawer, balance scale,
+  quill drawing a curve; lazy `<img>` above their labels) and `guilloche.webp`, a banknote guilloche
+  rosette used only as a watermark: behind a drawing or cut by a panel's corner, never behind a
+  line of text, at 0.1–0.14 opacity.
+- **Empty results** (2026-12-03): five vignettes, one per kind of listing, printed by
+  `components/EmptyResults.vue` (the site's one "nothing matched" state) as a mask at 0.8 light /
+  0.55 dark: `vacio-autos.webp` (an empty parking space on a Ciudad Vieja street, a plane tree and a
+  lamp), `vacio-motos.webp` (a helmet alone on the Rambla's wall), `vacio-computadoras.webp` (a bare
+  desk under a lit lamp), `vacio-casa.webp` (an unfurnished room with light across the floor) and
+  `vacio-busqueda.webp` (a spyglass on a sill looking at an empty river horizon), the default.
+  The drawing says "nothing here"; the component's buttons say what to do about it: one per
+  filter in place, with how many results come back without it (`useRelaxCounts`).
+- **The one engraving that moves** (`app/public/videos/grabado-casas-de-cambio.mp4`, 6.25 s, no
+  audio, with its first frame as a lazy `.webp` poster): a street of the Ciudad Vieja with five
+  exchange houses, animated from a still made the same way. It is not ink-only, it keeps its paper
+  (`#f9ebdd`), so it is framed as a printed plate (a double Map Ink hairline at 4px radius) and, in
+  dark, printed in negative (`invert(1) hue-rotate(180deg)`). It plays once when it scrolls into
+  view and rests on its last frame, three people each at a different house; never a loop. A clip
+  only ships if no figure merges, appears or vanishes and no detail dissolves: the camera is locked
+  off because a moving one made the model invent what it uncovered
+  (`docs/superpowers/specs/2026-11-29-home-video-grabado-design.md`).
+- **Evidence is never drawn.** Where a page proves something with an image — the captures of the
+  site's archived copies in `/acerca#trayectoria` (`public/img/trayectoria/`) — the image is a
+  capture and only a capture, framed by a hairline. The engraving next to it is the ornament; no
+  generated or retouched picture stands in for the evidence.
+- **Ink only.** Every file is navy line work on full transparency (alpha = how dark the line is),
+  produced from a generated drawing by stripping its paper. They carry no text, digits, currency
+  signs, flags, portraits or denominations: an engraving that looks like a real banknote is a
+  liability, one that looks like the city is not.
+- **Two ways to print one.** Above the fold, as a CSS `mask-image` over `--engraving-ink` (Ink Blue
+  in light, Link Sky in dark) so one file serves both themes and nothing competes for the LCP; below
+  the fold, as a lazy `<img>`, navy on paper in light and `filter: brightness(0) invert(1)` at about
+  half opacity in dark.
+- **Never behind a line of text.** The hero's Rambla is cleared in the middle by a second, radial
+  mask; the plan in the nearby-finder card fades out toward the copy. Opacity stays between 0.14
+  and 0.3: the drawing is felt before it is looked at.
+- **Box in px.** An engraving is its own element whose top and height are pixels, never a share of
+  a section whose height depends on content (`app/tests/unit/homeHeroStability.test.ts`).
+
+**The Engraving Is The Ornament Rule.** A surface that wants character gets an engraving from this
+set, or a new one made the same way (same style sentence, ink extracted, under 100 KB). It does not
+get a gradient, a glow, a blurred panel, or an icon blown up to 48px.
+
+## Motion
+
+Motion runs on Motion (motion.dev): `animate` from `motion/mini`, which drives the browser's Web
+Animations API (compositor-run, interruptible, released when it ends). It is never in the entry
+chunk: the scroll triggers are the browser's own `IntersectionObserver`, and `motion/mini` is
+imported on demand (when something is primed, or once the app is idle for the page arrival). The vocabulary lives in `app/utils/motionPresets.ts`: two curves (`EASE_ARRIVE`
+`cubic-bezier(0.16, 1, 0.3, 1)` for arrivals, `EASE_FEEDBACK` `cubic-bezier(0.2, 0, 0, 1)` for
+feedback) and four durations (0.14 s feedback, 0.24 s state, 0.56 s arrival, 0.9 s the board).
+
+- **The focal moment, "la pizarra".** When today's dollar lands in the home's hero, its digits roll
+  into place right to left like the board of an exchange house (`app/utils/pizarraRoll.ts`). It runs
+  once, over the real text (painted transparent for under a second, never replaced), so what is
+  read, copied and announced is always the figure itself.
+- **Arrivals (`v-reveal`).** A block the reader scrolls down to settles 14px and fades in;
+  `v-reveal.children` does the same to a list, one item after another, the whole stagger capped at
+  0.4s. Nothing is hidden by CSS: an element on screen at mount, the server HTML, a failed script
+  and reduced motion all render as written (`app/plugins/reveal.ts`).
+- **Page arrival.** After a client-side navigation the page column goes from 35% to full opacity in
+  0.24s (`app/plugins/page-arrive.client.ts`). Opacity only: a transform would re-parent every
+  `position: fixed` child, and a leave animation or a View Transition would hold the old page while
+  slow directories resolve.
+- **Feedback.** A pressed button gives to `scale: 0.97` (its own property, so it composes with any
+  transform a page animates); interactive cards use Quiet Lift; a link's line is inked in
+  (Components → Links). All three live in `critical.css`.
+- **Reduced motion** skips every scripted movement and flattens CSS durations; the press feedback
+  is removed too. Nothing on the site needs to move to be understood.
+
+**The One Board Rule.** The rolling digits are the site's signature and appear once per page, on
+the figure the page exists to answer. A second board on the same screen turns a signature into a
+slot machine.
+
+## Writing Styles
+
+How this system is written down in code lives in `docs/app/ESTILOS.md`: values are tokens in
+`app/assets/css/tokens.css` (`--cu-radius-*`, `--cu-space-*`, `--cu-font-*`, and the theme-aware
+`--cu-ink-soft`, `--cu-panel-fill`, `--cu-panel-stroke`), and every piece the pages used to copy is one
+class in `app/assets/css/primitives.css` (`cu-panel`, `cu-lead`, `cu-callout`, `cu-eyebrow`…).
+
+### Named Rules
+
+**The Token Changes With The Theme Rule.** A colour that has a token is written once; a page never
+adds a `.v-theme--light X` mirror for it. The mirrors were where the two themes drifted apart: a light
+mirror with more specificity than the page's own accent rule hid the warning and highlight borders of
+a dozen guides in the light theme, and panels with no mirror at all drew white on white.
+
 ## Components
+
+### Find it before you write it
+
+**The Find It First Rule.** A recurring element is built once. Before writing CSS for a piece of a
+page, look it up in this index; if it is there, use it and add only the difference, under the page's
+own class, in its scoped style (one (0,2,0) rule beats the shared (0,1,0) one). If it is not there,
+follow the order in `docs/app/ESTILOS.md`: a Vuetify prop, a Vuetify utility, a `cu-*` primitive, a
+component, and only then scoped CSS. The same piece in a third file becomes shared in the same
+commit (a primitive in `app/assets/css/primitives.css` or a component), its copies migrate with it,
+and it gets a line here. Copies drift: on 2026-12-05 four directories carried the same listing card
+and one had already lost the rule that kept its source line at the foot.
+
+| The page needs                                   | Use                                                                         | Kept by                       |
+| ------------------------------------------------ | --------------------------------------------------------------------------- | ----------------------------- |
+| An editorial H1 / H2                             | `.cu-page-title` / `.cu-section-title`                                      | `stylePrimitives.test.ts`     |
+| A kicker over a title                            | `.cu-eyebrow`                                                               | `stylePrimitives.test.ts`     |
+| An opening paragraph                             | `.cu-lead` (with `.cu-ink-soft` in guides)                                  | `stylePrimitives.test.ts`     |
+| A quiet bordered box                             | `.cu-panel`                                                                 | `styleDebt.test.ts`           |
+| A tonal authored card                            | `<SurfaceCard>`; a plain card on the surface, `.cu-surface`                 | `styleDebt.test.ts`           |
+| A pointer to a related tool or page              | `.cu-callout`                                                               | `stylePrimitives.test.ts`     |
+| A large figure with its label and note           | `<StatTile>`                                                                | —                             |
+| Numbers in a table or breakdown                  | `.cu-num`                                                                   | `styleDebt.test.ts`           |
+| Sources at the foot                              | `.cu-sources` + `.cu-list`; chips that name the origin, `<SourceChips>`     | `styleDebt.test.ts`           |
+| Steps the reader follows                         | `<StepList>` / `<StepListItem>`                                             | `stepListVuetify.test.ts`     |
+| Something that folds (FAQ, method notes)         | `<CollapsibleSection>` / one `VExpansionPanels`                             | `collapsiblesVuetify.test.ts` |
+| A table of records                               | `<DataTableTools>`; a short one, `VTable`                                   | `nativeControls.test.ts`      |
+| Two to four things side by side                  | `<CompareTable>`                                                            | —                             |
+| Three or more links in a row                     | `<RowList>` + `<RowItem>`                                                   | `rowLists.test.ts`            |
+| A record the reader owns; an on/off state        | `<RecordCard>`; `<StateSwitch>`                                             | `rowLists.test.ts`            |
+| Removing something                               | `<RemoveBtn>`, `useUndo()` + `<UndoSnackbar>`, `<ConfirmRemoveDialog>`      | `rowLists.test.ts`            |
+| A call to action whose label may wrap            | `.cu-cta-btn`                                                               | —                             |
+| Several buttons together; a choice of options    | `cu-actions`; `VBtnToggle` + `cu-btn-grid`                                  | —                             |
+| Views of one thing (tabs)                        | `VTabs`; on a phone it wraps by itself, `.cu-tabs-scroll` keeps one line    | `tabsMobile.test.ts`          |
+| A popup, drawer or sheet                         | `<DialogHeader>`, and `useOverlayHistory(open)` when modal                  | `dialogHeader.test.ts`        |
+| A directory's filters                            | `directory/FilterPanel` on `useFilterDrawer`                                | `filterDrawer.test.ts`        |
+| A listing in a directory (autos, PCs, products)  | `.cu-listing-card`, with `--product` for products (The Listing Card)        | `listingCards.test.ts`        |
+| A property listing                               | `property/Card` (The Property Card)                                         | —                             |
+| One listing over its list                        | `directory/QuickView`                                                       | —                             |
+| A short note where a list would be               | `.cu-note`                                                                  | `stylePrimitives.test.ts`     |
+| A formula line (terms and operators)             | `.cu-formula` + `.cu-term` (`.cu-term-law`, `.cu-term-result`)              | `stylePrimitives.test.ts`     |
+| Price bands by variant (new / used)              | `equipar/VariantBands`                                                      | —                             |
+| A price-catalog page (header, sections, guide)   | `equipar/catalogPage.css` + `movilidad/hubPage.css`, as scoped src          | `catalogPageShell.test.ts`    |
+| No results; still loading                        | `<EmptyResults>`; `<LoadingState>`                                          | —                             |
+| A calculator or tool page                        | `<ToolShell>`                                                               | —                             |
+| Closing share row                                | `<ShareButtons>`                                                            | —                             |
+| A link with no line; a link that covers its card | `.cu-link` / `.cu-links`; `.cu-stretched-link`                              | `stylePrimitives.test.ts`     |
+| Small coloured text                              | `--cu-primary-ink`, `--cu-warning-ink`, `--cu-info-ink`, `--cu-success-ink` | `polishTargets.test.ts`       |
+
+Paths: components under `app/components/`, primitives in `app/assets/css/primitives.css`, tokens in
+`app/assets/css/tokens.css`, tests under `app/tests/unit/`.
 
 ### Buttons
 
@@ -537,36 +817,281 @@ one side. State goes in a labelled chip, not in a stripe.
   label — and a prepend icon, which sits in a negative margin — on the edge, and the control reads
   as cut off. A label that has to align with the paragraph above it uses `cu-btn-flush`
   (`legacy-vuetify.css`): the padding stays and a negative start margin moves the box.
-  `scripts/btn-overflow-audit.mjs` reports the breach as `FLUSH`.
+  `app/scripts/btn-overflow-audit.mjs` reports the breach as `FLUSH`.
+- **Disabled:** a filled button that is off is neutral (12% ink fill, 60% ink label), never a pale
+  Action Blue. One that is loading keeps its colour. Defined once in `legacy-vuetify.css`.
+- **Options (segmented control):** `<VBtnToggle color="primary" class="cu-btn-grid">`: one 1px frame at
+  8px radius, equal cells divided by a hairline, 44px tall, sentence case, the chosen one filled
+  (22% Action Blue) with link ink darkened to 4.5:1. It takes as many rows as it needs. A compact strip in a toolbar stays
+  a plain `VBtnToggle`, which wraps on its own; never add `flex-wrap` or a height to one by hand.
+
+- **A few actions together** (`cu-actions`, `app/assets/css/records.css`): on a phone every line of buttons
+  fills the width, so two stacked actions are the same size; wider, a plain wrapping row.
+
+### Deleting
+
+Red means losing something and nothing else: delete, revoke, unlink, empty. Closing a popup and
+taking off a filter stay neutral, so the red still warns. Owner's approval of the comp: 2026-12-03.
+
+- **The pair:** `danger` (`#d32f2f`, white text 4.98:1) fills; `danger-ink` (`#c62828` light, `#ef8a8a`
+  dark) is the word and the trash can. The orange `error` is for errors, never for a delete button.
+- **In a card:** the last cell of the foot, icon and word, `color="danger-ink"` (`RecordCard`).
+- **In a row or a card's corner:** `<RemoveBtn :label>`, the 44px trash can alone.
+- **What can come back is not asked about:** `useUndo()` + `<UndoSnackbar>`: it leaves the screen at
+  once, «Deshacer» for six seconds, and the server deletes when the notice closes. If it fails, the
+  item returns and says so.
+- **What cannot come back is:** `<ConfirmRemoveDialog>`, the only solid red. Never `window.confirm`.
+- `app/tests/unit/rowLists.test.ts` holds all of it.
+
+### Rows and record cards
+
+- **Three or more links in a row are a `<RowList>` of `<RowItem>`**, not stacked buttons of different
+  widths: one 1px frame at 12px, 48px rows, semibold ink and a chevron; in columns on a wide screen
+  with the last line always full (four go two and two). Never inside a card: two frames. Categories
+  and filters stay buttons: they are chosen, not read.
+- **Rows with their own controls** (a switch, a trash can) take `stack`: one per line at any width.
+- **`<RecordCard>`** is one record the reader owns: icon, name, status line, a switch at the end, the
+  facts, and a foot of equal 48px cells. Pausing is the switch, never a button. Two per line when they
+  fit (`record-grid`).
 
 ### Chips
 
 - **Style:** Pill-shaped, concise, and semantic; filled for selected states, quiet tonal treatments
   for metadata. Weight 600.
 - **State:** Never use hue alone — retain text, icon, or tier letter.
+- **Never clipped:** a chip keeps its width in a flex row and the text beside it wraps instead,
+  and a chip wider than its whole row wraps onto a second line (`legacy-vuetify.css`).
+  `npm run audit:chips` sweeps every template for a cut-off label.
+- **A wrapped chip still has room:** `padding-block: 0.25em` (inside every size's own height, so a
+  one-line chip is unchanged), corners at half the chip's own height (a pill on one line, a rounded
+  rectangle on two, never an oval) and a balanced split. Inside `text-no-wrap` it does not wrap.
+
+### Tabs
+
+A few views of one thing are a `VTabs` bar (`app/assets/css/tabs.css`). Owner, 2026-12-06: on a phone
+the scrolling bar was «sumamente incómodo» (five stages of /alquilar-en-uruguay, one visible between
+two arrows).
+
+- **Below 600px nothing is hidden:** a horizontal bar, and a `VChipGroup` without `column`, wraps
+  into rows instead of scrolling, and Vuetify's arrows never show. The tabs share each row; each one
+  carries a hairline so a bar of two or more rows still reads as one set, and the selected tab keeps
+  the slider. A bar that fits one line only gains the shared width.
+- **A bar that must stay on one line** on a phone (a long list nobody reads whole) takes
+  `cu-tabs-scroll`, and then needs `show-arrows` or another way to show there is more.
+- **Never a custom tab look per page:** the rules are `:where()`, so a page can adjust spacing, but
+  the wrap is the site's.
+
+### Tables
+
+One skin and one geometry for every table (`app/assets/css/responsive-tables.css`); every distance is a
+`--cu-table-*` token on the 4px grid. Owner's approval of the comp: 2026-12-03.
+
+- **One frame, drawn once:** 1px hairline, 12px radius, 16px gutter. `DataTableTools` and a standalone
+  `VTable` bring their own; a table edge to edge in an unpadded card uses the card's. A page never
+  adds a second border: two frames 0 to 4px apart read as a double line.
+- **The record table is `<DataTableTools>`** (`:tools="false"` when it is short): toolbar, rows and foot
+  share the gutter. A bare `VDataTable` is for a page with its own pagination or controls.
+- **The stacked record:** the name is the heading, the key figure sits beside it, short facts go two
+  by two with the label above, a sentence takes the whole width. Roles come from `stackRoles`; a
+  column overrules them with `stack`.
+- **A value is 24px, whatever it holds:** text is a 20px line with 2px above and below, a chip is
+  24px. Both start 4px under their label, so a chip never makes its row taller nor hangs lower than
+  the text beside it.
+- **Phones open with 10 rows** when there are more than 12; the rest is in the HTML and «Ver las N»
+  in the foot shows it. The foot has the count and a real button.
+- **Every cell has air above and below:** 12 / 12 / 8px by density with the 20px line, so one-line
+  rows are 44 / 44 / 36px and a cell that wraps never touches the dividers. `cu-roomy` adds the
+  generous rhythm for comparison tables.
+- **A figure nobody published is muted, not bold:** «No la publica» is not a rate.
+- **A column of sentences is not a table:** when most cells of a row are prose, each row is a
+  record card (name, then a label/value list) instead — /tarjetas-sin-recibo-de-sueldo-uruguay.
+
+### Ratings
+
+- **Stars are a figure, not a control:** a read-only rating is `<StarGlyphs>` inside a
+  `role="img"` wrapper whose `aria-label` says the number. `<VRating readonly>` renders a focusable
+  button per star inside that image (axe `nested-interactive`).
+
+### Links
+
+- **At rest:** the theme's link ink (The Link Token Rule). A link inside a sentence may carry a
+  quiet one-pixel line so it does not depend on colour alone; a link that stands on its own — a
+  card title, a source, a "see all" — carries none. When a page does want a line at rest it
+  writes `text-decoration: var(--cu-link-line)` (one pixel, the text's own colour at 40 %), never a
+  bare `underline`, whose shorthand resets the line to a thick full-colour bar.
+- **Icons:** a link's line never runs under its icons. Inside a link a `.v-icon` is an
+  inline-block, which a propagated line does not reach; Vuetify's own flex icon received it.
+- **Pointer:** a still hairline. One pixel thick, in the text's own colour at 72 %, 0.2em under
+  the baseline, there the moment the pointer arrives. No motion: until 2026-11-30 the line slid up
+  and faded in (`cu-ink-in`), and the owner found it ugly on every link of the site. A link already
+  underlined at rest just darkens its line. A link that stands on its own as a whole row (a list of
+  "Seguí leyendo") takes no line at all: the row tints and its arrow steps forward.
+- **Touch:** nothing sticks. `:hover` stays applied after a tap, which left the title of a card
+  underlined under the finger; on a screen without hover the line is not drawn at all and the
+  press answers with the browser's tap highlight, tinted Action Blue.
+- **Keyboard:** the same line plus the global 2px focus ring.
+
+**The Ink Line Rule.** No underline appears under the pointer (since 2026-12-01; the hover line
+was called horrible twice, first sliding in and then still). A page's hover rule still writes the
+token, `text-decoration: var(--cu-link-hover, underline)`, and the token is `none`, so the decision
+lives once in `critical.css`. A link that wears the hairline at rest keeps it under the pointer and
+inks it to 72 %, at once and without moving (`!important` declarations in the lowest cascade layer,
+so they sit above every declaration a page could write); on touch the answer is the Action Blue tap
+highlight. Before 2026-11-30 the site had 198 hover rules, one per page, each switching on a bare
+`underline`; `app/tests/unit/linkHoverToken.test.ts` fails on a new one. The same holds at rest with
+`--cu-link-line` and `app/tests/unit/linkRestToken.test.ts`, which also fails if a link's line is ever
+animated again.
 
 ### Cards / Containers
 
 - **Corner Style:** 16px for feature surfaces, 12px for cards and inner panels, 8px for compact
-  records.
+  records. A `VCard` is 12px without writing it (16px inside a dialog): the radius lives in
+  `@layer vuetify-overrides.cu-cards` in `critical.css` since 2026-12-03, because Vuetify's own
+  scale has no 12px step and a card that forgot to declare one kept the factory 4px (536 of
+  2,184 cards measured). A page writes a radius only when its card is NOT 12px.
 - **Background:** Navy Surface in dark mode, Paper Surface in light mode.
 - **Shadow Strategy:** Tonal by default, Quiet Lift for interactive cards.
 - **Border:** One-pixel low-contrast border when adjacent surfaces would otherwise merge.
 - **Internal Padding:** 16px compact, 24px standard, 32–40px for feature surfaces.
 
+**The Property Card** (`app/components/property/Card.vue`, owner's approval 2026-12-03) is the one
+card of rentals, sales and property opportunities. Below 960px it is a row of about 250px (photo 112 ×
+152, then place, price, title and facts; marks below; a foot with the source, the reading date and
+44px icons), except with `photo-first` (rentals since 2026-12-04): from 360 to 959px the photo
+spans the card at 4:3 and the text follows without a box. The title's link covers the card and
+opens the ficha, the arrow opens the original advert, secondary actions live in the three-dots
+menu. In rentals the photo opens the quick view instead of a photo viewer, and the foot starts
+with a «Vista rápida» text button (`#actions`: link ink, sentence case, 44px tall) in place of
+the old «Ver ficha, contacto y servicios» row: the card itself is already that link. Save sits on the photo, top right (`#photo-action`): a 44px solid surface circle with a
+hairline, the heart in `link`, outline when unsaved and filled when saved; without a photo it
+keeps that place on the "no photo" box. The price is written once. A warning that prevents a
+misreading (inferred currency, possible nightly price, winter rent, not an appraisal) is never
+folded. Colored marks are only what no portal can write (a price drop, the gap between portals);
+what the advert declares, how many portals carry it and how long it has been listed are soft text
+on the features line (`featureNotes`). Card text is set with no-break spaces where a line must not
+split (`rentalTight`): «$ 541/m²» breaks only between facts.
+
+**The Listing Card** (`app/assets/css/listing-cards.css`, 2026-12-05) is the card of every listing
+directory: autos, motos, used computers, lawn mowers, equipar la casa, scooters and e-bikes. Below
+600px it is a row (photo on the left, facts on the right, about five per screen); from 600px a card
+with the photo on top and the body growing to the card's height, so the source line (`__source`)
+sits at the foot of every card in a grid row. Pieces: `__photo`, `__nophoto`, `__body`, `__badges`,
+`__tag` (an outlined signal about the price: `--drop` teal ink, `--flag` amber ink, `--plain`; fixed
+8px radius, not a pill, because a long flag wraps onto three lines), `__pill` (filled, what the
+listing IS: `--new` blue, `--used` amber tint, `--plain`), `__title` (two lines), `__price` (1.25rem,
+700), `__move` (its own price since our first reading) and `__meta` (one muted line). **Two
+shapes:** vehicles use the base (a 116px 4:3 photo in the row, 3:2 in the card, regular title);
+products add `--product` on the article and on the photo, title and facts (a 104px square photo in
+the row, 4:3 in the card, because stores shoot a product on a square; a semibold title that names
+the product; facts that wrap). A directory adds only what sets it apart under its own class: autos'
+`car-card--row`, the computer's tabular price, equipar's list button. No other stylesheet writes a
+`.cu-listing-card` rule (`app/tests/unit/listingCards.test.ts`).
+
 ### Inputs / Fields
 
-- **Style:** Filled or outlined Vuetify fields with explicit labels; 48px tall.
+- **Style:** Outlined Vuetify fields with explicit labels, 48px tall. That is the default
+  (`variant: 'outlined'`, `density: 'comfortable'` in `app/utils/vuetifyDefaults.ts`), so a field
+  declares neither; the few filled ones say so.
 - **Focus:** Primary-color stroke plus the global focus-visible outline.
 - **Error / Disabled:** Semantic color plus readable copy; light-theme labels, hints, and messages
   are forced to `rgba(0, 0, 0, 0.6)` at full opacity so Vuetify's emphasis multiplier cannot wash
   them below AA.
 
+### Collapsibles
+
+- **Always Vuetify:** everything that folds is a `VExpansionPanel`. A single block is
+  `<CollapsibleSection>` (`app/components/CollapsibleSection.vue`: `title`/`#title`, `icon`,
+  `v-model:open`); a list (FAQ, method notes, several optional sections) is one `VExpansionPanels`
+  with a panel per item, `multiple` when several may stay open. No hand-made `<details>`: the only
+  ones left are three dropdown menus (`app/tests/unit/collapsiblesVuetify.test.ts`, `KEEP`).
+- **Look (global, `app/assets/css/collapsibles.css`):** thin low-contrast border,
+  12px corners, no shadow; semibold title at line-height 1.5, 52px tall open and closed; 20px side
+  padding (16px on phones). The accordion is one bordered box with dividers; separated variants
+  border each card. Pages do not restyle panels.
+- **Motion:** Vuetify's expand transition for the height and one chevron (`collapseIcon: '$expand'`)
+  that turns 180° in 250ms; none under `prefers-reduced-motion`.
+- **Content in the HTML:** `eager` (the `CollapsibleSection` default) so a closed panel's text still
+  ships in the server render. Accepted cost against `<details>`: no opening before hydration, and
+  the browser's find-in-page does not expand a closed panel.
+
+### Dialogs
+
+- **The header is its own surface:** a popup's header never shares the body's background (owner,
+  2026-12-03). Every dialog, drawer and sheet opens with `<DialogHeader>`
+  (`app/components/DialogHeader.vue`: `title`, `title-id`, `icon`, `close-label`, `back-label`); a
+  panel that lays out its own header takes `.cu-dialog-tone`. The tone is the surface mixed with
+  Action Blue, 22% in dark and 12% in light (`app/assets/css/dialogs.css`), quieter than the primary
+  button of the same dialog. `app/tests/unit/dialogHeader.test.ts` lists the few without one.
+- **One vertical:** title, text, rows and fields start at the same 20px on both sides; a trailing
+  switch, cross or chevron ends on it. 24px between sections, 8px from a heading to its content.
+- **One control per decision:** a channel is a row with its switch, not a checkbox plus a button; a
+  state that needs an action (blocked permission, unverified e-mail) shows it inside that row only.
+- **One job per view:** a panel that lists, picks and compares does it in steps (`Guardados`): the
+  checkboxes appear after «Comparar», and the comparison is its own step with a way back.
+- **Back closes the popup:** the browser's Back button or the phone's back gesture closes the
+  popup on top, never the page (2026-12-04; Baymard). A modal or full-screen popup (filter drawer,
+  saved items, alert, photo viewer, a sheet over the map) calls `useOverlayHistory(open)`
+  (`app/composables/useOverlayHistory.ts`) and sets `:close-on-back="false"`, so Vuetify's own
+  handler does not act twice. Closing it with the cross, Esc or by applying consumes its history
+  entry; a popup inside another one (zones inside filters, «Comparar» inside saved items) is one
+  more Back. Small anchored menus (VMenu, VSelect, ⋮, recent searches) do not use it.
+  `app/tests/unit/overlayHistoryAdoption.test.ts` keeps the list.
+- **Filters: a column on desktop, an end-side drawer on a tablet, full screen on a phone.** From
+  960px the filters are the directory's column. From 600 to 959px they open as a 420px drawer
+  from the end of the line (the right; the left in the right-to-left languages). Under 600px they
+  take the whole screen (Vuetify `fullscreen`, height of the visual viewport so the soft keyboard
+  never hides «Aplicar») and rise from the bottom in 240ms on the site's ease-out curve, with no
+  motion under `prefers-reduced-motion`. Measured on 4/12/2026 at 390px: 0 of 15 portals (Airbnb,
+  Booking, Zillow, Redfin, Idealista, ImmoScout24, QuintoAndar, ZonaProp, Argenprop, InfoCasas,
+  Mercado Libre…) use a side drawer on a phone; 13 use full screen or a sheet from the bottom. One
+  implementation: `app/composables/useFilterDrawer.ts` (shape, transition, visual viewport) and
+  `.cu-filter-drawer` in `app/assets/css/dialogs.css`; `app/tests/unit/filterDrawer.test.ts` keeps
+  every filter panel on it (rentals, the shared directory panel, sales, property opportunities and
+  the rental budget), so none can grow its own copy again.
+- **A full-screen map is still the search.** Whatever the page floats over a map (its bar, the
+  panel of the selected point) lives INSIDE the map's frame, through the `overlay` slot of
+  `app/components/map/LocationsMap.vue`, so it travels with the frame to full screen; a panel kept
+  beside the map stays under the full-screen layer (rentals until 2026-12-05: a point could be
+  tapped in full screen and nothing showed, and changing a filter meant leaving the map). In full
+  screen the map carries one bar, top-left, clear of the exit button: Filters (the page's own
+  panel, opened over the map at any width), how many listings are drawn, the applied filters as
+  removable chips, and the way to the list. It is a site surface with Quiet Lift, not a border: a
+  1px border is lost against the streets. Applying a filter keeps the visitor in full screen; Esc
+  and Back close what is on top first (the filters, then the point's panel, then full screen).
+- **A marker says its number.** On a map of things with a price the marker is a pill with the
+  price (`label` on the marker), in theme surface and ink over the light tiles, Action Blue when
+  selected and muted once opened; a mute dot makes the visitor tap every point to read it. Groups
+  are one tone with their count (`cluster-tone="brand"`), 44px or more: the library's
+  green/yellow/orange ramp paints the size of a group with a colour nothing decodes.
+
+**The Quick View** (`app/components/directory/QuickView.vue`, shared by cars and rentals) shows
+one listing over its list: full screen with a fixed foot on a phone, a 960px two-column dialog
+from 960px up (photos on a permanently dark column, which therefore carries its own inks). It has
+no URL of its own; Back closes it (`useOverlayHistory`) and focus returns to the card. Order is
+fixed: title, what prevents a misreading, the price (the one large figure, tabular), one
+comparison, the facts grid, then whatever the directory adds. Groups are separated by space, the
+facts grid is the only box, and the step to the full page is always visible in the foot. A
+directory adds content through the slot, never a second scroll or a card inside the dialog.
+
+### Step lists
+
+- **Always Vuetify:** a sequence the reader follows (how to apply, how to claim, what happens
+  next) is `<StepList>` on `VTimeline` (`app/components/StepList.vue`): data form
+  `:steps="[string | { title, text }]"`, or template form with `<StepListItem :n="1" title="…">`
+  for rich steps. No hand-made `<ol>` numbering, counters or number badges.
+- **Look:** a 24px Action Blue dot carrying the step number (0.8rem, 700, tabular), a 1px line in
+  the border token joining the dots, 12px from dot to text, 16px between steps, text at 72ch and
+  1.5. A step title is 700 at body size; `title-tag="h3"` keeps it in the heading outline without
+  changing its size. `dot-color="warning"` only beside text that says why.
+- **Still a list:** `role="list"` / `listitem`, and the number is text inside the dot.
+- **Not a step list:** rankings, sources, legends, live logs, rules without order and terms stay
+  `<ol>`, each named in `app/tests/unit/stepListVuetify.test.ts` (`KEEP`) with its reason.
+
 ### Navigation
 
 Medium-weight Open Sans, rounded active regions, short tonal transitions. Desktop exposes broad
 wayfinding in the app bar and mega menu; mobile consolidates the same source of truth into a drawer
-built from `utils/siteNav.ts`, so a route can never exist in one and be missing from the other. A
+built from `app/utils/siteNav.ts`, so a route can never exist in one and be missing from the other. A
 skip link is the first focusable element on every page.
 
 ### Permanently Dark Slab (`.on-dark`)
@@ -594,19 +1119,29 @@ the closing call to action rather than floating over the content.
 - **Do** keep source, freshness, and uncertainty adjacent to consequential rankings.
 - **Do** compose a distinct mobile reading order rather than scale down a desktop grid.
 - **Do** use shared Vuetify semantics and the existing theme tokens for controls and states.
+- **Do** let Vuetify carry the site's look: the defaults in `app/utils/vuetifyDefaults.ts` make a
+  bare `<VTextField>`, `<VCard>`, `<VAlert>`, `<VTable>` or `<VDataTable>` the site's own. A page
+  writes only the prop that sets it apart, and a hand-built `<select>`, `<input>`, `<button>` or
+  `<table>` is debt counted by `app/tests/unit/nativeControls.test.ts`.
 - **Do** preserve readable content and meaning when reduced motion is requested — the global
   `prefers-reduced-motion` block already flattens durations; do not fight it.
 - **Do** put `min-width: 0` on grid and flex items that can hold media or long unbroken strings.
-- **Do** register every new route in `utils/siteNav.ts` so nav, sitemap, search, and the command
+- **Do** register every new route in `app/utils/siteNav.ts` so nav, sitemap, search, and the command
   palette stay in agreement.
 
 ### Don't:
 
 - **Don't** add a second generic stylesheet or import `vuetify/styles`.
 - **Don't** use glass, glow, gradients, or icon tiles as substitutes for authored information.
+  When a surface needs character, it gets an engraving (see Engravings).
+- **Don't** hide server-rendered content with CSS to animate it in; scripted arrivals only prime
+  what is still below the fold.
 - **Don't** make permanently dark sections depend on dark-theme inheritance.
 - **Don't** hide a ranking's sample size or present AI prose as the underlying measurement.
 - **Don't** use `--v-theme-primary` for small blue text, or a raw sentiment hue for any text.
 - **Don't** invent a sixth radius step or a fifth micro type size for one surface.
 - **Don't** author a spacing value off the 4px grid (no 6px, 10px, 14px), and don't let two
   neighbouring elements each declare the gap between them.
+- **Don't** copy a shared piece's CSS into a page or component, or restyle it from a scoped rule
+  with its own `cu-*` name. Add a class of your own with only the difference (The Find It First
+  Rule).

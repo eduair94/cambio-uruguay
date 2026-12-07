@@ -12,6 +12,7 @@
     <div class="fit-fields">
       <VSelect
         v-model="model.kind"
+        density="default"
         :items="kinds"
         :label="t('kind')"
         variant="outlined"
@@ -38,17 +39,20 @@
         t('map')
       }}</VBtn>
     </template>
-    <details class="destination-options">
-      <summary>
-        <span>{{ t('travelOptions') }}</span
-        ><small
-          >{{ t('visitsSummary', { n: model.days }) }} · {{ t(model.mode) }} ·
-          {{ t('targetSummary', { km: model.targetKm }) }}</small
-        >
-      </summary>
+    <CollapsibleSection class="destination-options">
+      <template #title>
+        <span class="destination-options__title">
+          <span>{{ t('travelOptions') }}</span
+          ><small
+            >{{ t('visitsSummary', { n: model.days }) }} · {{ t(model.mode) }} ·
+            {{ t('targetSummary', { km: model.targetKm }) }}</small
+          >
+        </span>
+      </template>
       <div class="fit-fields">
         <VTextField
           v-model="model.label"
+          density="default"
           :label="t('placeName')"
           variant="outlined"
           hide-details
@@ -57,6 +61,7 @@
         />
         <VTextField
           v-model.number="model.days"
+          density="default"
           :label="t('days')"
           type="number"
           min="0"
@@ -67,6 +72,7 @@
         />
         <VSelect
           v-model="model.mode"
+          density="default"
           :items="modes"
           :label="t('mode')"
           variant="outlined"
@@ -74,6 +80,7 @@
         />
         <VTextField
           v-model.number="model.targetKm"
+          density="default"
           :label="t('target')"
           type="number"
           min="0.1"
@@ -84,15 +91,13 @@
         />
       </div>
       <p class="field-hint">{{ t('targetHint') }}</p>
-    </details>
+    </CollapsibleSection>
     <VDialog v-model="mapOpen" max-width="720" scrollable>
-      <VCard :title="t('map')" data-clarity-mask="true">
+      <VCard variant="elevated" data-clarity-mask="true">
+        <DialogHeader :title="t('map')" :close-label="t('cancel')" @close="mapOpen = false" />
         <VCardText>
           <RentalsFitPointMap v-if="mapOpen" @select="selectMap" />
         </VCardText>
-        <VCardActions
-          ><VBtn @click="mapOpen = false">{{ t('cancel') }}</VBtn></VCardActions
-        >
       </VCard>
     </VDialog>
   </section>
@@ -177,21 +182,16 @@ p {
 .destination-options {
   margin: 12px 0 0;
 }
-.destination-options summary {
-  min-height: 44px;
-  padding: 10px 0;
-  cursor: pointer;
-  font-weight: 600;
-}
-.destination-options summary small {
+.destination-options__title {
   display: block;
-  margin: 4px 0 0 16px;
+  min-width: 0;
+}
+.destination-options__title small {
+  display: block;
+  margin-top: 4px;
   font-size: 0.8rem;
   font-weight: 400;
   line-height: 1.5;
-}
-.destination-options[open] .fit-fields {
-  margin-top: 16px;
 }
 .field-hint {
   margin-top: 10px;

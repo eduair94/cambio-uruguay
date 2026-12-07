@@ -8,10 +8,10 @@
       /api/where-to-change and rendered as sanitized Markdown inside <ClientOnly>.
 -->
 <template>
-  <section class="where-to-change-section py-12" data-testid="where-to-change">
+  <section class="where-to-change-section py-8 py-sm-12" data-testid="where-to-change">
     <VContainer>
       <VRow justify="center">
-        <VCol cols="12" class="text-center mb-8">
+        <VCol cols="12" md="10" lg="8" class="mb-8">
           <h2 class="text-h4 font-weight-bold mb-4">
             {{ t('whereToChange.title') }}
           </h2>
@@ -23,7 +23,7 @@
 
       <VRow justify="center">
         <VCol cols="12" md="10" lg="8">
-          <VCard class="wtc-card pa-4 pa-md-6" elevation="4">
+          <VCard variant="elevated" class="wtc-card pa-4 pa-md-6" elevation="4">
             <!-- Controls -->
             <VRow class="mb-2" align="center">
               <VCol cols="12" sm="4">
@@ -70,10 +70,7 @@
             </VRow>
 
             <!-- Loading the live rates -->
-            <div v-if="loadingRates" class="text-center py-8">
-              <VProgressCircular indeterminate color="primary" size="48" class="mb-4" />
-              <p class="text-body-2 text-grey-lighten-1">{{ t('loading') }}...</p>
-            </div>
+            <LoadingState v-if="loadingRates" variant="block" :label="`${t('loading')}…`" />
 
             <!-- No data for this currency -->
             <VAlert
@@ -146,16 +143,7 @@
               <!-- AI prose recommendation (client-only, never blocks SSR) -->
               <ClientOnly>
                 <VDivider class="my-4" />
-                <div v-if="aiPending" class="d-flex align-center text-grey-lighten-1">
-                  <VProgressCircular
-                    indeterminate
-                    color="primary"
-                    size="20"
-                    width="2"
-                    class="mr-2"
-                  />
-                  <span class="text-body-2">{{ t('whereToChange.aiLoading') }}</span>
-                </div>
+                <LoadingState v-if="aiPending" :label="t('whereToChange.aiLoading')" />
                 <div v-else-if="renderedRecommendation" class="wtc-ai" data-testid="wtc-ai">
                   <div class="d-flex align-center mb-2">
                     <VIcon size="small" color="primary" class="mr-1">mdi-creation</VIcon>
@@ -326,13 +314,14 @@ watch([operation, currency], ([op, cur]) => {
 </script>
 
 <style scoped>
+/* Same band and surface as the AI section above it (AIInsights.vue). */
 .where-to-change-section {
-  background: #1a1a1a;
+  background: rgba(var(--v-theme-on-surface), 0.025);
+  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 
 .wtc-card {
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(10px);
+  background: rgb(var(--v-theme-surface));
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px;
 }
@@ -363,10 +352,6 @@ watch([operation, currency], ([op, cur]) => {
 /* Light theme: the card was authored for the dark home canvas (white-alpha
    overlays + light text). Re-skin to a white card on a light band so the
    theme-default dark text reads with full contrast. */
-.v-theme--light .where-to-change-section {
-  background: #eef2f8;
-}
-
 .v-theme--light .wtc-card {
   background: #ffffff;
   border-color: rgba(15, 23, 42, 0.1);

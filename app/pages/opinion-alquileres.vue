@@ -12,16 +12,18 @@
   <VContainer class="opinion">
     <div class="opinion__column">
       <template v-if="sent">
-        <h1 ref="thanksHeading" tabindex="-1" class="opinion__title">Gracias, ya llegó.</h1>
-        <p class="opinion__lead">
+        <h1 ref="thanksHeading" tabindex="-1" class="opinion__title cu-page-title">
+          Gracias, ya llegó.
+        </h1>
+        <p class="opinion__lead cu-lead">
           Leemos cada respuesta. Lo que más se repita es lo próximo que arreglamos en el buscador.
         </p>
         <VBtn :to="backLink" color="primary" class="mt-6">Volver a los alquileres</VBtn>
       </template>
 
       <template v-else>
-        <h1 class="opinion__title">Ayudanos a mejorar el buscador de alquileres</h1>
-        <p class="opinion__lead">
+        <h1 class="opinion__title cu-page-title">Ayudanos a mejorar el buscador de alquileres</h1>
+        <p class="opinion__lead cu-lead">
           Cinco preguntas, un minuto. Leemos todas las respuestas y con ellas decidimos qué arreglar
           primero.
         </p>
@@ -32,85 +34,12 @@
         </p>
 
         <form class="opinion__form" novalidate @submit.prevent="submit">
-          <fieldset
+          <SurveyQuestionField
             v-for="question in SURVEY_QUESTIONS"
             :key="question.id"
-            class="opinion__question"
-          >
-            <legend class="opinion__legend">
-              {{ question.title }}
-              <span v-if="question.hint" class="opinion__hint">{{ question.hint }}</span>
-            </legend>
-
-            <div
-              v-if="question.kind === 'single'"
-              class="opinion__options"
-              role="radiogroup"
-              :aria-label="question.title"
-            >
-              <label
-                v-for="option in question.options"
-                :key="option.value"
-                class="opinion__option"
-                :class="{ 'is-on': answers[question.id] === option.value }"
-              >
-                <input
-                  v-model="answers[question.id]"
-                  type="radio"
-                  :name="question.id"
-                  :value="option.value"
-                  class="opinion__input"
-                />
-                <span>{{ option.label }}</span>
-              </label>
-            </div>
-
-            <div v-else-if="question.kind === 'multi'" class="opinion__options">
-              <label
-                v-for="option in question.options"
-                :key="option.value"
-                class="opinion__option"
-                :class="{
-                  'is-on': picked(question.id).includes(option.value),
-                  'is-off': atMax(question) && !picked(question.id).includes(option.value),
-                }"
-              >
-                <input
-                  type="checkbox"
-                  :value="option.value"
-                  :checked="picked(question.id).includes(option.value)"
-                  :disabled="atMax(question) && !picked(question.id).includes(option.value)"
-                  class="opinion__input"
-                  @change="toggle(question.id, option.value)"
-                />
-                <span>{{ option.label }}</span>
-              </label>
-            </div>
-
-            <div v-else class="opinion__scale">
-              <div class="opinion__scale-row" role="radiogroup" :aria-label="question.title">
-                <label
-                  v-for="value in scaleValues(question.min, question.max)"
-                  :key="value"
-                  class="opinion__step"
-                  :class="{ 'is-on': answers[question.id] === value }"
-                >
-                  <input
-                    v-model="answers[question.id]"
-                    type="radio"
-                    :name="question.id"
-                    :value="value"
-                    class="opinion__input opinion__input--hidden"
-                  />
-                  <span>{{ value }}</span>
-                </label>
-              </div>
-              <div class="opinion__scale-ends" aria-hidden="true">
-                <span>{{ question.minLabel }}</span
-                ><span>{{ question.maxLabel }}</span>
-              </div>
-            </div>
-          </fieldset>
+            v-model="answers[question.id]"
+            :question="question"
+          />
 
           <fieldset class="opinion__question">
             <legend class="opinion__legend">
@@ -121,6 +50,7 @@
             </legend>
             <VTextarea
               v-model="comment"
+              density="default"
               label="Tu comentario"
               :counter="FEEDBACK_COMMENT_MAX"
               :maxlength="FEEDBACK_COMMENT_MAX"
@@ -131,6 +61,7 @@
             />
             <VTextField
               v-model="email"
+              density="default"
               type="email"
               label="Tu correo (opcional)"
               hint="Sólo si querés que te respondamos. No lo usamos para nada más."
@@ -148,7 +79,7 @@
             name="website"
             tabindex="-1"
             autocomplete="off"
-            class="opinion__trap"
+            class="cu-honeypot"
             aria-hidden="true"
           />
 
@@ -181,8 +112,8 @@ import {
   isFeedbackEmail,
   SURVEY_QUESTIONS,
   type FeedbackSurface,
-  type SurveyQuestion,
 } from '~/utils/rentalFeedback'
+import { isAnswered } from '~/utils/surveyAnswers'
 
 defineI18nRoute({ locales: ['es'] })
 
@@ -221,25 +152,8 @@ const failed = ref(false)
 const sent = ref(false)
 const thanksHeading = ref<HTMLElement | null>(null)
 
-const picked = (id: string): string[] =>
-  Array.isArray(answers[id]) ? (answers[id] as string[]) : []
-const atMax = (question: SurveyQuestion) =>
-  question.kind === 'multi' && !!question.max && picked(question.id).length >= question.max
-function toggle(id: string, value: string) {
-  const current = picked(id)
-  answers[id] = current.includes(value)
-    ? current.filter(item => item !== value)
-    : [...current, value]
-}
-const scaleValues = (min: number, max: number) =>
-  Array.from({ length: max - min + 1 }, (_, index) => min + index)
-
 const answered = computed(
-  () =>
-    SURVEY_QUESTIONS.filter(question => {
-      const value = answers[question.id]
-      return Array.isArray(value) ? value.length > 0 : value !== undefined && value !== ''
-    }).length
+  () => SURVEY_QUESTIONS.filter(question => isAnswered(answers[question.id])).length
 )
 const emailError = computed(() =>
   email.value.trim() && !isFeedbackEmail(email.value.trim().toLowerCase())
@@ -280,15 +194,10 @@ async function submit() {
 .opinion__column {
   max-width: 680px;
 }
-.opinion :is(h1, p, fieldset, legend) {
-  margin: 0;
-}
-.opinion__title {
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
+@layer vuetify-overrides.cu-reset {
+  .opinion :is(h1, p, fieldset, legend) {
+    margin: 0;
+  }
 }
 .opinion__title:focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));
@@ -296,9 +205,6 @@ async function submit() {
 }
 .opinion__lead {
   margin-top: 16px;
-  max-width: 72ch;
-  font-size: 1.075rem;
-  line-height: 1.65;
   color: rgba(var(--v-theme-on-surface), 0.76);
 }
 .opinion__note {
@@ -340,84 +246,6 @@ async function submit() {
   font-weight: 400;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
-.opinion__options {
-  display: grid;
-  gap: 8px;
-}
-.opinion__option {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  padding: 8px 16px;
-  border: 1px solid rgba(var(--v-border-color), 0.24);
-  border-radius: 8px;
-  background: rgb(var(--v-theme-surface));
-  font-size: 0.95rem;
-  line-height: 1.4;
-  cursor: pointer;
-  transition:
-    border-color 150ms ease-out,
-    background-color 150ms ease-out;
-}
-.opinion__option:hover {
-  border-color: rgb(var(--v-theme-primary));
-}
-.opinion__option.is-on {
-  border-color: rgb(var(--v-theme-primary));
-  background: rgba(var(--v-theme-primary), 0.1);
-}
-.opinion__option.is-off {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-.opinion__option:focus-within,
-.opinion__step:focus-within {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 2px;
-}
-.opinion__input {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: rgb(var(--v-theme-primary));
-}
-.opinion__input--hidden {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
-}
-.opinion__scale-row {
-  display: grid;
-  grid-template-columns: repeat(11, minmax(0, 1fr));
-  gap: 4px;
-}
-.opinion__step {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  border: 1px solid rgba(var(--v-border-color), 0.24);
-  border-radius: 8px;
-  background: rgb(var(--v-theme-surface));
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-}
-.opinion__step.is-on {
-  border-color: rgb(var(--v-theme-primary));
-  background: rgb(var(--v-theme-primary));
-  color: rgb(var(--v-theme-on-primary));
-}
-.opinion__scale-ends {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 8px;
-  font-size: 0.8rem;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
 .opinion__actions {
   display: flex;
   flex-wrap: wrap;
@@ -431,23 +259,5 @@ async function submit() {
 .opinion__error {
   font-size: 0.875rem;
   color: rgb(var(--v-theme-error));
-}
-.opinion__trap {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
-/* Eleven steps do not fit a phone in one row at 44px: six and five. */
-@media (max-width: 599px) {
-  .opinion__scale-row {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .opinion__option {
-    transition: none;
-  }
 }
 </style>

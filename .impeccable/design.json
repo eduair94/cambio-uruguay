@@ -257,6 +257,13 @@
       "description": "A hero or feature slab whose dark background does not flip with the theme. Tag the root .on-dark so the light-theme text remaps skip its subtree.",
       "html": "<section class=\"ds-slab on-dark\"><p class=\"ds-eyebrow\">r/CharruaDevs</p><h1>La silla que aguanta tu jornada</h1><p class=\"ds-slab__lead\">Analizamos conversaciones reales y medimos consenso, muestra y temas repetidos.</p></section>",
       "css": ".ds-slab { padding:clamp(28px,6vw,56px); border-radius:16px; background:linear-gradient(rgba(100,181,246,.045) 1px,transparent 1px) 0 0/100% 48px,#0a0e1a; color:#fff; font-family:'Open Sans',sans-serif; } .ds-slab h1 { margin:0; max-width:16ch; font-size:clamp(1.55rem,4.4vw,2.5rem); font-weight:800; line-height:1.1; letter-spacing:-.02em; text-wrap:balance; } .ds-slab__lead { max-width:65ch; margin:16px 0 0; color:#b3bdcc; line-height:1.68; } .ds-eyebrow { margin:0 0 8px; color:#64b5f6; font-size:.75rem; font-weight:700; letter-spacing:.18em; text-transform:uppercase; }"
+    },
+    {
+      "name": "Listing Card",
+      "kind": "card",
+      "description": "The classified directories' listing (autos, motos, computers, mowers): a row on phones, a card with the photo on top from 600px. One sheet, app/assets/css/listing-cards.css.",
+      "html": "<article class=\"ds-listing\"><span class=\"ds-listing__photo\"></span><div class=\"ds-listing__body\"><div><span class=\"ds-listing__tag ds-listing__tag--drop\">Bajó US$ 900</span></div><h3 class=\"ds-listing__title\">Volkswagen Gol 1.6 Trendline 2019</h3><p class=\"ds-listing__price\">US$ 11.900</p><p class=\"ds-listing__meta\">2019 · 84.000 km · Nafta</p><p class=\"ds-listing__meta\">Montevideo · Mercado Libre</p></div></article>",
+      "css": ".ds-listing { display:grid; grid-template-columns:116px minmax(0,1fr); gap:12px; align-items:start; max-width:360px; padding:12px; border:1px solid rgba(255,255,255,.12); border-radius:12px; background:#111827; color:#fff; font-family:'Open Sans',sans-serif; } .ds-listing__photo { display:block; aspect-ratio:4/3; border-radius:8px; background:rgba(255,255,255,.06); } .ds-listing__body { display:flex; flex-direction:column; gap:4px; min-width:0; } .ds-listing__tag { display:inline-block; font-size:.75rem; font-weight:600; line-height:1.3; border-radius:8px; padding:3px 10px; border:1px solid currentColor; } .ds-listing__tag--drop { color:#26a69a; } .ds-listing__title { margin:0; font-size:.875rem; font-weight:400; line-height:1.35; } .ds-listing__price { margin:4px 0 0; font-size:1.25rem; font-weight:700; line-height:1.25; } .ds-listing__meta { margin:0; font-size:.8rem; color:rgba(255,255,255,.7); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }"
     }
   ],
   "narrative": {

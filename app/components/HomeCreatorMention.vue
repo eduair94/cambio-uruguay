@@ -15,7 +15,7 @@
   <section
     v-if="creator && videos.length"
     v-reveal
-    class="creator-mention-section py-12"
+    class="creator-mention-section py-8 py-sm-12"
     aria-labelledby="creator-mention-title"
   >
     <VContainer>
@@ -54,7 +54,10 @@
 
       <!-- En el teléfono, una tira que se desliza (la tarjeta siguiente asoma): apilados, los tres
            videos medían más de dos pantallas antes de llegar a los botones. -->
-      <ul class="creator-mention__videos" :aria-label="t('videosLabel', { name: creator.name })">
+      <ul
+        class="creator-mention__videos cu-list-reset"
+        :aria-label="t('videosLabel', { name: creator.name })"
+      >
         <li v-for="v in videos" :key="v.videoId" class="creator-mention__slide">
           <article class="creator-mention__card">
             <VideosEmbed :video-id="v.videoId" :title="v.title" :thumbnail="videoThumbnail(v)" />
@@ -82,7 +85,7 @@
         </li>
       </ul>
 
-      <div class="creator-mention__actions d-flex justify-center flex-wrap ga-3 mt-6">
+      <div class="creator-mention__actions d-flex justify-center flex-wrap ga-3 mt-6 cu-actions">
         <VBtn
           :href="subscribeUrl(creator)"
           target="_blank"
@@ -137,10 +140,12 @@ import {
 } from '~/utils/creatorVideos'
 
 /**
- * Textual, tal como está en la descripción del video (leída el 13/11/2026). Es el título con el
- * que el creador presenta la referencia a Cambio Uruguay y el enlace que la sigue.
+ * Textual, tal como está en la descripción de «El costo oculto de invertir» (leída el 25/11/2026),
+ * que transcribe lo que dice en el video al recomendarnos. Si cambia el primer video de
+ * `HOME_CREATOR_FEATURE`, esta cita tiene que salir de ESE video.
  */
-const MENTION_QUOTE = 'Una referencia para quienes siguen el mundo de las finanzas y la inversión'
+const MENTION_QUOTE =
+  'Es un proyecto independiente que busca facilitarle a la gente el acceso a información económica y financiera.'
 
 const { t, locale } = useI18n({
   useScope: 'local',
@@ -271,9 +276,6 @@ function onClick(linkKind: 'mention' | 'video' | 'channel' | 'subscribe') {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 24px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .creator-mention__slide {
@@ -348,7 +350,7 @@ function onClick(linkKind: 'mention' | 'video' | 'channel' | 'subscribe') {
 
 .creator-mention__card-title a:hover,
 .creator-mention__card-title a:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .creator-mention__card-meta {

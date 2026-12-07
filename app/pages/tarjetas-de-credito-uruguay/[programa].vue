@@ -24,7 +24,21 @@
             </div>
             <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">{{ page.heading }}</h1>
             <p class="text-body-1 entity-lead mb-0">{{ page.lead }}</p>
-            <ShareButtons class="mt-4" :url="canonicalUrl" :text="page.heading" />
+            <!-- Las dos acciones de la ficha en una fila, a la misma altura (44 px, el alto de toque
+                 del botón de compartir); en el teléfono bajan una debajo de la otra si no entran. -->
+            <div class="d-flex flex-wrap align-center ga-3 mt-4">
+              <VBtn
+                :to="localePath(guidePath)"
+                color="primary"
+                variant="tonal"
+                size="small"
+                height="44"
+                append-icon="mdi-arrow-right"
+              >
+                Cómo sacarla
+              </VBtn>
+              <ShareButtons :url="canonicalUrl" :text="page.heading" />
+            </div>
           </header>
 
           <!-- Score: computed by the same rankedPrograms() the ranking renders -->
@@ -43,29 +57,27 @@
                 <p class="text-body-2 text-medium-emphasis mt-1 mb-0">{{ page.tierBlurb }}</p>
               </div>
             </div>
-            <div class="table-scroll">
-              <table class="entity-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Eje</th>
-                    <th class="num">Peso</th>
-                    <th class="num">Puntaje</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="row in page.scores" :key="row.id">
-                    <td data-label="" class="cu-cell-prose">
-                      <span class="font-weight-bold">{{ row.label }}</span>
-                      <span class="d-block text-caption text-medium-emphasis mt-1">
-                        {{ row.what }}
-                      </span>
-                    </td>
-                    <td class="num" data-label="Peso">{{ row.weight }}%</td>
-                    <td class="num" data-label="Puntaje">{{ row.score }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="entity-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Eje</th>
+                  <th class="num cu-num">Peso</th>
+                  <th class="num cu-num">Puntaje</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in page.scores" :key="row.id">
+                  <td data-label="" class="cu-cell-prose">
+                    <span class="font-weight-bold">{{ row.label }}</span>
+                    <span class="d-block text-caption text-medium-emphasis mt-1">
+                      {{ row.what }}
+                    </span>
+                  </td>
+                  <td class="num cu-num" data-label="Peso">{{ row.weight }}%</td>
+                  <td class="num cu-num" data-label="Puntaje">{{ row.score }}</td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-body-2 entity-prose mt-3 mb-0">{{ page.scoreSummary }}</p>
           </section>
 
@@ -94,7 +106,7 @@
             <h2 id="programa-pros" class="text-h5 font-weight-bold mb-3">A favor y en contra</h2>
             <VRow>
               <VCol cols="12" md="6">
-                <VCard variant="flat" class="entity-card pa-4 h-100">
+                <VCard variant="flat" class="entity-card cu-panel pa-4 h-100">
                   <p class="entity-sublabel mb-2">A favor</p>
                   <ul class="entity-bullets mb-0">
                     <li v-for="(item, i) in page.pros" :key="`p-${i}`">{{ item }}</li>
@@ -102,7 +114,7 @@
                 </VCard>
               </VCol>
               <VCol cols="12" md="6">
-                <VCard variant="flat" class="entity-card pa-4 h-100">
+                <VCard variant="flat" class="entity-card cu-panel pa-4 h-100">
                   <p class="entity-sublabel mb-2">En contra</p>
                   <ul class="entity-bullets mb-0">
                     <li v-for="(item, i) in page.cons" :key="`c-${i}`">{{ item }}</li>
@@ -115,7 +127,7 @@
             </p>
           </section>
 
-          <VCard v-if="page.discounts" variant="flat" class="entity-card pa-5 mb-8">
+          <VCard v-if="page.discounts" variant="flat" class="entity-card cu-panel pa-5 mb-8">
             <h2 class="text-subtitle-1 font-weight-bold mb-2">
               Dónde están los descuentos de {{ page.discounts.bankName }}
             </h2>
@@ -123,7 +135,7 @@
               El mapa entra con las tarjetas de crédito de {{ page.discounts.bankName }} ya elegidas
               y muestra qué comercios tienen descuento hoy.
             </p>
-            <div class="d-flex flex-wrap ga-2">
+            <div class="d-flex flex-wrap ga-2 cu-actions">
               <VBtn
                 :to="localePath(page.discounts.mapPath)"
                 color="primary"
@@ -178,7 +190,11 @@
             </h2>
             <VRow dense>
               <VCol v-for="link in page.siblings" :key="link.to" cols="12" sm="6">
-                <VCard :to="localePath(link.to)" variant="flat" class="entity-card pa-4 h-100">
+                <VCard
+                  :to="localePath(link.to)"
+                  variant="flat"
+                  class="entity-card cu-panel pa-4 h-100"
+                >
                   <p class="text-subtitle-1 font-weight-bold mb-0">{{ link.label }}</p>
                   <p v-if="link.hint" class="text-body-2 text-medium-emphasis mt-1 mb-0">
                     {{ link.hint }}
@@ -195,7 +211,7 @@
             expanded
           />
 
-          <VCard variant="flat" class="entity-card pa-5 mt-8 mb-6">
+          <VCard variant="flat" class="entity-card cu-panel pa-5 mt-8 mb-6">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí comparando</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
@@ -212,12 +228,12 @@
             </div>
           </VCard>
 
-          <VCard variant="flat" class="entity-card pa-5 mb-6">
+          <VCard variant="flat" class="entity-card cu-panel pa-5 mb-6">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               Fuentes
             </h2>
-            <ul v-if="page.sources.length" class="entity-link-list">
+            <ul v-if="page.sources.length" class="entity-link-list cu-list-reset cu-links">
               <li v-for="source in page.sources" :key="source.url">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer">
                   {{ source.label }}
@@ -248,7 +264,7 @@
 
 <script setup lang="ts">
 import { getCardProgramPage } from '~/utils/cardProgramPages'
-import { entityIdForSlug } from '~/utils/entityPageSlugs'
+import { cardGuidePath, entityIdForSlug } from '~/utils/entityPageSlugs'
 
 // The slug map is static and import-free, so the guard resolves it directly: an unknown programme
 // is a real 404 before anything renders, never an empty page answered with 200.
@@ -259,6 +275,9 @@ definePageMeta({
 
 const localePath = useLocalePath()
 const route = useRoute()
+
+// La guía «Cómo sacar la tarjeta» vive en el mismo slug que la ficha.
+const guidePath = computed(() => cardGuidePath(String(route.params.programa ?? '')))
 
 const page = computed(() => getCardProgramPage(String(route.params.programa ?? '')))
 
@@ -337,12 +356,6 @@ useHead({
   color: rgba(var(--v-theme-on-surface), 0.86);
 }
 
-.entity-card {
-  background: rgba(var(--v-theme-on-surface), 0.03);
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  border-radius: 12px;
-}
-
 .entity-score-head {
   display: flex;
   align-items: center;
@@ -407,49 +420,18 @@ useHead({
   margin-bottom: 0.35rem;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-.entity-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-}
 .entity-table th,
 .entity-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
   vertical-align: top;
-}
-.entity-table thead th {
-  font-weight: 700;
-  font-size: 0.76rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
-}
-.entity-table .num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .entity-link-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
   font-size: 0.88rem;
 }
-.entity-link-list a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
 .entity-link-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

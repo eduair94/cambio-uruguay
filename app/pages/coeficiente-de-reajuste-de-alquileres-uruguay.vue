@@ -1,17 +1,13 @@
 <template>
-  <div class="cra-page">
+  <div class="cu-prose cra-page">
     <VContainer>
       <VRow justify="center">
         <VCol cols="12" md="10" lg="8">
-          <header class="mb-6">
-            <VChip class="mb-3" color="primary" size="small" variant="tonal">
-              <VIcon start size="small">mdi-home-percent-outline</VIcon>
-              Alquiler
-            </VChip>
-            <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">
+          <RentalsFamilyHeader :trail="crumbTrail">
+            <template #title>
               Coeficiente de reajuste de alquileres: {{ latestPercent }} en {{ latest.label }}
-            </h1>
-            <p class="text-body-1 cra-lead">
+            </template>
+            <p>
               El aumento anual del alquiler no es el porcentaje que al propietario le parezca: la
               Ley de Arrendamientos manda multiplicar el alquiler por un coeficiente que el Poder
               Ejecutivo publica <strong>mes a mes</strong> en el Diario Oficial. Para los alquileres
@@ -20,15 +16,15 @@
               >, o sea <strong>{{ latestPercent }}</strong> de aumento.
             </p>
             <ShareButtons
-              class="mt-4"
+              class="mt-2"
               :url="canonicalUrl"
               text="El coeficiente legal de reajuste de alquileres, mes por mes y con su decreto"
             />
-            <p class="text-caption text-medium-emphasis mt-3">
+            <p class="text-caption text-medium-emphasis">
               Cada coeficiente se leyó en el artículo 4 de su propio decreto, en impo.com.uy, el
               {{ verifiedDisplay }}. Ninguna cifra de esta página se calcula acá.
             </p>
-          </header>
+          </RentalsFamilyHeader>
 
           <VDivider class="mb-6" />
 
@@ -44,7 +40,6 @@
                     type="number"
                     inputmode="numeric"
                     min="0"
-                    density="comfortable"
                     hide-details
                   />
                 </VCol>
@@ -55,7 +50,6 @@
                     item-title="title"
                     item-value="value"
                     label="Mes en que se actualiza"
-                    density="comfortable"
                     hide-details
                   />
                 </VCol>
@@ -173,34 +167,29 @@
               }}) y el más alto, el de {{ highest.label }} ({{ highestPercent }}). Cada fila es el
               artículo 4 de su decreto.
             </p>
-            <div class="table-scroll">
-              <table class="cu-mobile-cards cra-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Alquileres que se actualizan en</th>
-                    <th scope="col" class="text-end">Coeficiente</th>
-                    <th scope="col" class="text-end">Aumento</th>
-                    <th scope="col">Decreto</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="row in months" :key="row.month">
-                    <td data-label="Alquileres que se actualizan en">{{ row.label }}</td>
-                    <td data-label="Coeficiente" class="text-end">{{ row.coefficient }}</td>
-                    <td data-label="Aumento" class="text-end">{{ row.percent }}</td>
-                    <td data-label="Decreto">
-                      <a
-                        :href="row.decreeUrl"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="cu-link"
-                        >{{ row.decree }}</a
-                      >
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="cu-mobile-cards cra-table">
+              <thead>
+                <tr>
+                  <th scope="col">Alquileres que se actualizan en</th>
+                  <th scope="col" class="text-end">Coeficiente</th>
+                  <th scope="col" class="text-end">Aumento</th>
+                  <th scope="col">Decreto</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in months" :key="row.month">
+                  <td data-label="Alquileres que se actualizan en">{{ row.label }}</td>
+                  <td data-label="Coeficiente" class="text-end">{{ row.coefficient }}</td>
+                  <td data-label="Aumento" class="text-end">{{ row.percent }}</td>
+                  <td data-label="Decreto">
+                    class="cu-link"
+                    <a :href="row.decreeUrl" target="_blank" rel="noopener noreferrer">{{
+                      row.decree
+                    }}</a>
+                  </td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-body-2 text-medium-emphasis cra-prose">
               Lo que tu contrato aplica depende de su propia cláusula de reajuste: muchos pactan
               expresamente el IPC, la Unidad Indexada o la Unidad Reajustable. Este coeficiente es
@@ -232,11 +221,8 @@
               </li>
             </ul>
             <p class="text-body-2 cra-prose">
-              Qué mirar en la cláusula de reajuste antes de firmar está en
-              <NuxtLink
-                :to="localePath('/guias/que-revisar-antes-de-firmar-alquiler')"
-                class="cu-link"
-              >
+              Qué mirar en la cláusula de reajuste antes de firmar está en class="cu-link"
+              <NuxtLink :to="localePath('/guias/que-revisar-antes-de-firmar-alquiler')">
                 qué revisar antes de firmar </NuxtLink
               >. Cuánto vale hoy la unidad que muchos contratos pactan, en
               <NuxtLink :to="localePath('/indicadores/unidad-reajustable')" class="cu-link">
@@ -254,6 +240,9 @@
 </template>
 
 <script setup lang="ts">
+import RentalsFamilyHeader from '~/components/rentals/FamilyHeader.vue'
+import { useRentalFamilyCrumbs } from '~/composables/useRentalFamilyCrumbs'
+import { rentalCrumbsSchema, type RentalCrumb } from '~/utils/rentalFamily'
 import {
   LATEST_RENT_ADJUSTMENT,
   RENT_ADJUSTMENT_MONTHS,
@@ -391,6 +380,9 @@ useSeoMeta({
   twitterDescription: description,
 })
 
+const crumbTrail: RentalCrumb[] = [{ title: 'Coeficiente de reajuste' }]
+const crumbs = useRentalFamilyCrumbs(crumbTrail)
+
 useHead(() => ({
   link: [{ rel: 'canonical', href: canonicalUrl }],
   meta: [
@@ -406,29 +398,7 @@ useHead(() => ({
       innerHTML: JSON.stringify({
         '@context': 'https://schema.org',
         '@graph': [
-          {
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              {
-                '@type': 'ListItem',
-                position: 1,
-                name: 'Cambio Uruguay',
-                item: 'https://cambio-uruguay.com',
-              },
-              {
-                '@type': 'ListItem',
-                position: 2,
-                name: 'Alquilar en Uruguay',
-                item: 'https://cambio-uruguay.com/temas/alquiler-y-vivienda-uruguay',
-              },
-              {
-                '@type': 'ListItem',
-                position: 3,
-                name: 'Coeficiente de reajuste de alquileres',
-                item: canonicalUrl,
-              },
-            ],
-          },
+          rentalCrumbsSchema(crumbs.value, canonicalUrl),
           {
             '@type': 'FAQPage',
             mainEntity: faqs.map(faq => ({
@@ -447,12 +417,6 @@ useHead(() => ({
 <style scoped>
 /* Vuetify 4 no anula el margen de los bloques de texto, así que cada párrafo y cada lista declara
    el suyo: dentro de una caja con padding el 1em del navegador no colapsa y se ve como un hueco. */
-.cra-lead {
-  margin-top: 0;
-  margin-bottom: 0;
-  max-width: 68ch;
-}
-
 .cra-prose {
   margin-top: 16px;
   margin-bottom: 0;
@@ -474,25 +438,11 @@ useHead(() => ({
   margin-top: 8px;
 }
 
-.table-scroll {
-  margin-top: 16px;
-  overflow-x: auto;
-}
-
 .cra-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.cra-table th,
-.cra-table td {
-  padding: 8px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  text-align: left;
+  margin-top: 16px;
 }
 
 .cra-table th {
-  font-weight: 600;
   white-space: nowrap;
 }
 </style>

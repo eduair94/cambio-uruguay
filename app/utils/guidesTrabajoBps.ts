@@ -117,7 +117,15 @@ export const trabajoBpsGuides: readonly Guide[] = [
     description:
       'Si te despiden, renunciás o termina el seguro de paro, FONASA cubre hasta el último día de ese mes; tus hijos, 12 meses más. Qué opciones quedan en 2026.',
     tag: 'FONASA',
-    updatedAt: '2026-09-22',
+    // 2026-11-23: la segunda tanda del 19/10, publicada cuando cerró la ventana de la fila
+    // `fonasa-sin-trabajo-respuesta-en-el-titulo` (22/10). La pregunta del autocompletado
+    // «puedo comprar bonos fonasa si estoy cesante» pasa a ser la primera del FAQ, con las
+    // palabras con que se busca y la respuesta uruguaya completa (seguro de paro → último día
+    // del mes → ASSE o socio individual) antes de la aclaración chilena; el tope de ASSE en UR
+    // enlaza al valor del mes. Releídas el 19/10 y otra vez el 23/11/2026, con las mismas cifras:
+    // BPS 23321 (15/09/2025), BPS 4802 (actualizada el 28/09/2026), ASSE (62 UR más 2,5 UR por
+    // integrante) y el cuadro del MSP de julio de 2026 (cuota de 18 a 21 años, $ 3.513).
+    updatedAt: '2026-11-23',
     sections: [
       {
         heading: 'Respuesta corta: hasta el último día del mes',
@@ -181,6 +189,10 @@ export const trabajoBpsGuides: readonly Guide[] = [
           ],
         },
         links: [
+          {
+            label: 'Cuánto vale hoy la UR (para el tope de ASSE gratis)',
+            to: '/indicadores/unidad-reajustable',
+          },
           { label: 'Cambiar de mutualista o pasarte a ASSE', to: '/cambiar-de-mutualista-uruguay' },
           { label: 'Tickets y órdenes: cuánto cuestan', to: '/tickets-mutualistas-uruguay' },
         ],
@@ -221,6 +233,10 @@ export const trabajoBpsGuides: readonly Guide[] = [
     ],
     faqs: [
       {
+        q: '¿Puedo comprar bonos FONASA si estoy cesante?',
+        a: 'No: en Uruguay el FONASA no vende bonos ni admite la afiliación voluntaria de desempleados —no hay ninguna categoría así en la lista de beneficiarios del BPS ni en la Ley 18.211—. Lo que tenés depende de dónde estés parado. Si cobrás el seguro de paro, seguís con FONASA, porque del subsidio se descuenta el aporte. Si no, la cobertura llega hasta el último día del mes en que te desvinculaste o en que terminó el subsidio, según la pregunta frecuente del BPS actualizada el 15 de setiembre de 2025. Después, las salidas son ASSE —gratis si los ingresos del hogar no superan 62 UR más 2,5 UR por integrante, o pagando la Cuota ASSE— o quedarte en tu mutualista como socio individual. La única cuota que un particular le paga al FONASA es la de los hijos de 18 a 21 años, $ 3.513 por mes desde julio de 2026 según el cuadro del MSP. Los «bonos» de esa búsqueda son los Bonos de Atención de Salud del FONASA de Chile, que es otro sistema.',
+      },
+      {
         q: '¿Cuántos días duran los bonos de FONASA?',
         a: 'Esa pregunta es del FONASA de Chile: sus Bonos de Atención de Salud duran 30 días desde que se compran, según fonasa.gob.cl. En Uruguay el FONASA no emite bonos; lo que se paga en la mutualista son tickets y órdenes, con un tope de $ 880 por tasa moderadora fijado por decreto.',
       },
@@ -231,10 +247,6 @@ export const trabajoBpsGuides: readonly Guide[] = [
       {
         q: '¿Estando en seguro de paro sigo teniendo FONASA?',
         a: 'Sí. Mientras dura el subsidio mantenés la cobertura del SNIS y del propio subsidio se descuentan los aportes al FONASA. Por despido son 6 meses o 72 jornales, y los mayores de 50 años tienen hasta 6 meses más; por suspensión, 4 meses o 48 jornales. Pedilo dentro de los 30 días corridos desde el egreso.',
-      },
-      {
-        q: '¿Puedo comprar bonos o pagar FONASA por mi cuenta si estoy cesante?',
-        a: 'No. El FONASA uruguayo no vende bonos ni admite la afiliación voluntaria de desempleados: no hay ninguna categoría así en la lista de beneficiarios del BPS ni en la Ley 18.211. La única cuota que un particular le paga al FONASA es la de los hijos de 18 a 21 años, $ 3.513 por mes desde julio de 2026 según el cuadro del MSP. Las salidas son ASSE, gratis o con cuota, y la afiliación individual a una mutualista.',
       },
       {
         q: '¿Qué pasa con mis hijos y mi pareja cuando pierdo FONASA?',
@@ -252,13 +264,13 @@ export const trabajoBpsGuides: readonly Guide[] = [
     sources: [
       {
         label:
-          'Luego de finalizado el subsidio por desempleo, de ser despedido o renunciar, ¿por cuánto tiempo tendré cobertura Fonasa? — «hasta el último día del mes» (actualizado el 15/09/2025, leído el 22/09/2026)',
+          'Luego de finalizado el subsidio por desempleo, de ser despedido o renunciar, ¿por cuánto tiempo tendré cobertura Fonasa? — «hasta el último día del mes» (actualizado el 15/09/2025, releído el 23/11/2026)',
         url: 'https://www.bps.gub.uy/23321/luego-de-finalizado-mi-subsidio-por-desempleo-por-despido-de-ser-despedido_a-o-renunciar-por-cuanto-tiempo-tendre-cobertura-fonasa.html',
         publisher: 'BPS',
       },
       {
         label:
-          'Subsidio por desempleo por despido — cobertura del SNIS durante el amparo, duración, plazo de 30 días, topes 2026 (actualizado el 26/01/2026, leído el 22/09/2026)',
+          'Subsidio por desempleo por despido — cobertura del SNIS durante el amparo, duración, plazo de 30 días, topes 2026 (actualizado el 28/09/2026, releído el 23/11/2026 con las mismas cifras)',
         url: 'https://www.bps.gub.uy/4802/subsidio-por-desempleo-por-despido.html',
         publisher: 'BPS',
       },
@@ -613,73 +625,74 @@ export const trabajoBpsGuides: readonly Guide[] = [
   },
   {
     slug: 'canasta-fin-de-ano-bps-uruguay',
-    title: 'En 2025 la canasta del BPS fue de $ 3.151',
+    title: 'Canasta del BPS 2026: $ 3.293 desde el 2/12',
     description:
-      'El Decreto 264/025 la fijó en $ 3.151 y se pagó con las pasividades de noviembre. Depende de un decreto nuevo cada año: para 2026 no hay monto aún.',
+      'El BPS paga $ 3.293 desde el miércoles 2 de diciembre, con las pasividades de noviembre, a quien cobra hasta $ 21.888 y no tiene otros ingresos.',
     tag: 'JUBILADOS',
-    updatedAt: '2026-09-13',
+    updatedAt: '2026-11-22',
     sections: [
       {
-        heading: 'Qué es la canasta de fin de año y cuánto fue en 2025',
-        body: 'A pesar del nombre, no es una caja con comida: es plata. El BPS la define como "una partida monetaria que se abona una vez al año a pasivos que reúnen ciertas condiciones", y el Decreto 264/025 autorizó al BPS a otorgar en 2025 "un beneficio especial consistente en una Canasta de Fin de Año en dinero, cuyo valor será de $ 3.151". Según el BPS, se pagó a partir del martes 2 de diciembre de 2025, cuando se abonaban las pasividades de noviembre, y llegó por el mismo medio por el que cada beneficiario cobra habitualmente. El propio organismo estimó que 165.244 personas podían acceder, por un monto total de 520,7 millones de pesos. Conviene no confundirla con un aumento: no es una suba de la jubilación ni se repite todos los meses, es un pago único en el año que se agrega a la pasividad de noviembre. Y como se verá más abajo, ni siquiera está garantizado que exista el año siguiente con el mismo monto.',
+        heading: 'Qué es la canasta de fin de año y cuánto es en 2026',
+        body: 'A pesar del nombre, no es una caja con comida: es plata. El BPS la define como "una partida monetaria que se abona una vez al año a pasivos que reúnen ciertas condiciones". El 18 de noviembre de 2026 anunció la de este año: $ 3.293, que se pagan a partir del miércoles 2 de diciembre, junto con las pasividades de noviembre y por el mismo medio por el que cada beneficiario cobra habitualmente. El propio organismo estima que la van a recibir unas 165.816 personas, por un total de 546 millones de pesos. En 2025 había sido de $ 3.151, pagada también desde el 2 de diciembre. Conviene no confundirla con un aumento: no es una suba de la jubilación ni se repite todos los meses, es un pago único en el año que se agrega a la pasividad de noviembre.',
       },
       {
-        heading: 'Cada año depende de un decreto nuevo',
-        body: 'Esto es lo que casi nadie aclara y lo que explica por qué la pregunta vuelve cada fin de año. La canasta no está fijada de una vez para siempre: el Poder Ejecutivo la autoriza por decreto, con su monto y sus condiciones. El Decreto 345/023, de octubre de 2023, la autorizó para 2023 y para 2024; el Decreto 264/025, firmado el 25 de noviembre de 2025, la autorizó para 2025. Para 2026, el monto recién existe cuando se publica el decreto, así que cualquier cifra que veas circular antes es una estimación y no un dato. Los dos últimos decretos se firmaron el 26 de octubre de 2023 y el 25 de noviembre de 2025, y en 2025 el pago acompañó a las pasividades de noviembre. La tabla muestra las tres ediciones con su monto oficial.',
+        heading: 'Cada año se fija de nuevo',
+        body: 'Esto es lo que casi nadie aclara y lo que explica por qué la pregunta vuelve cada fin de año. La canasta no está fijada de una vez para siempre: su monto y sus condiciones se definen para cada edición. El Decreto 345/023, de octubre de 2023, la autorizó para 2023 y para 2024; el Decreto 264/025, firmado el 25 de noviembre de 2025, la autorizó para 2025. Para 2026 el BPS publicó el monto y las condiciones el 18 de noviembre, pero ni su anuncio ni su ficha citan un decreto nuevo: la ficha sigue nombrando como normativa los Decretos 345/023 y 264/025, y al 22 de noviembre de 2026 no encontramos en IMPO un decreto de este año. La tabla muestra las cuatro ediciones con su monto oficial.',
         table: {
-          headers: ['Año', 'Monto', 'Decreto'],
+          headers: ['Año', 'Monto', 'Fuente'],
           rows: [
             ['2023', '$ 2.868', 'Decreto 345/023'],
             ['2024', '$ 2.987', 'Decreto 345/023'],
             ['2025', '$ 3.151', 'Decreto 264/025'],
+            ['2026', '$ 3.293', 'Anuncio del BPS del 18/11/2026'],
           ],
         },
       },
       {
-        heading: 'El tope: cobrar hasta la jubilación mínima',
-        body: 'La condición de ingresos no es un número inventado para la ocasión: está atada a la jubilación mínima. El artículo 2 del Decreto 264/025 alcanza a quienes perciben "hasta el monto mínimo vigente de jubilación y pensión" al 31 de octubre de 2025, y el BPS lo tradujo a pesos: pasividades de hasta $ 20.458 por mes, equivalentes a 3,111 BPC. En la práctica, la canasta es para quien cobra la mínima, no para quien cobra un poco más: con una pasividad de $ 20.500, en 2025 ya quedabas afuera. Si la próxima edición repite esa regla, el tope en pesos se va a mover con la jubilación mínima de ese año, por eso el número de 2025 no sirve para decidir si te toca en 2026. Para los pensionistas la vara no es sólo su propia pasividad: el artículo 4 los deja afuera si el ingreso por integrante de su hogar supera ese mismo mínimo, y a los pensionistas por sobrevivencia el BPS les pidió acreditarlo con una declaración jurada de que el promedio de ingresos de su núcleo familiar no supera los $ 20.458.',
+        heading: 'El tope: $ 21.888 por mes en 2026',
+        body: 'La condición de ingresos no es un número inventado para la ocasión. En 2026 el BPS la fija en ingresos personales de hasta $ 21.888 nominales por mes, equivalentes a 3,1889 BPC, y los evalúa a setiembre. En 2025 el tope era otro: el artículo 2 del Decreto 264/025 alcanzaba a quienes percibían "hasta el monto mínimo vigente de jubilación y pensión" al 31 de octubre de 2025, que el BPS tradujo a $ 20.458 por mes (3,111 BPC). Por eso el número de un año no sirve para decidir si te toca al siguiente. En la práctica la canasta es para quien cobra cerca de la mínima: con una pasividad de $ 22.000, en 2026 quedás afuera. Para los pensionistas por sobrevivencia la vara no es sólo su propia pasividad: el promedio de ingresos de su núcleo familiar tampoco puede pasar de esos 3,1889 BPC.',
       },
       {
         heading: 'Quién queda afuera aunque cobre poco',
-        body: 'Cobrar la mínima no alcanza, porque las exclusiones pesan tanto como el tope. El artículo 3 del Decreto 264/025 deja afuera a los jubilados que perciban "otros ingresos de cualquier cuantía, naturaleza u origen público o privado", a los que no residen en el país y a los que, estando amparados a un convenio internacional o a una acumulación de servicios, tienen menos del 50 % de sus servicios en el BPS. "De cualquier cuantía" hay que leerlo literal: no importa que el otro ingreso sea chico, alcanza con que exista. El artículo 4 aplica la misma exclusión por otros ingresos a los pensionistas, que además tienen que tener 65 años o más, y el BPS incluyó a los pensionistas por sobrevivencia, vejez e invalidez y a los beneficiarios de Asistencia a la Vejez que eran mayores de 65 años al 31 de octubre de 2025. Si cobrás tu jubilación del BPS viviendo en otro país, esta partida no te alcanza, por la exclusión de los no residentes.',
+        body: 'Cobrar poco no alcanza, porque las exclusiones pesan tanto como el tope. Según la ficha del BPS de 2026, los jubilados y los pensionistas por sobrevivencia no pueden tener otros ingresos de ninguna naturaleza: no importa que el otro ingreso sea chico, alcanza con que exista. Hay una excepción que en 2026 está escrita: los pensionistas por vejez e invalidez sí pueden tener otros ingresos, siempre que la pensión y esos ingresos sumados no pasen de 3,1889 BPC ($ 21.888). Además hay que residir en Uruguay, los pensionistas tienen que tener 65 años o más (el anuncio pide ser mayor de 65 años al 30 de setiembre de 2026) y los jubilados que cobran por acumulación con otras cajas o por un convenio internacional tienen que tener más del 50 % de sus servicios en el BPS. También la reciben los beneficiarios de Asistencia a la Vejez del MIDES que cumplen las condiciones. Si cobrás tu jubilación del BPS viviendo en otro país, esta partida no te alcanza.',
       },
       {
         heading: '¿Hay que anotarse para cobrarla?',
-        body: 'En la edición 2025, según el BPS, la canasta se pagó por el medio en el que cada beneficiario cobra habitualmente sus prestaciones, junto con las pasividades de noviembre. La gestión que pidió el organismo fue una declaración jurada de los pensionistas por sobrevivencia, para acreditar que el ingreso promedio de su núcleo familiar no superaba los $ 20.458. El BPS le puso un plazo concreto para los que no la habían cobrado: "Los pensionistas por sobrevivencia que no cobran el beneficio deberán realizar la declaración jurada hasta el 5 de enero de 2026". Es decir que la declaración no era sólo un paso previo al pago: servía también para reclamar la canasta cuando no había llegado en diciembre. Si sos pensionista por sobrevivencia y no la cobraste, ese era el camino, y es lo primero que conviene averiguar cuando se publique la edición siguiente, porque cada decreto puede cambiar quién tiene que declarar y hasta cuándo.',
+        body: 'En 2026 el BPS no pide ningún trámite: ni su anuncio ni su ficha mencionan una inscripción o una declaración jurada, y el pago llega por el medio de cobro habitual junto con las pasividades de noviembre. En la edición 2025 sí hubo una gestión para un grupo: los pensionistas por sobrevivencia que no la cobraron tenían que presentar una declaración jurada del ingreso promedio de su núcleo familiar, con plazo hasta el 5 de enero de 2026. Si sos pensionista por sobrevivencia y en diciembre no te llega, lo primero es consultar en el BPS si ese mismo camino vuelve a estar abierto este año, porque el organismo no lo publicó para 2026.',
       },
       {
         heading: 'Cómo saber si te corresponde, en cinco preguntas',
-        body: 'Con las reglas de 2025 en la mano, la respuesta sale de cinco preguntas que podés contestar con tu recibo de pasividad. ¿Vivís en Uruguay? Si no, no corresponde. ¿Tu pasividad llega como mucho a la jubilación mínima vigente, que al 31 de octubre de 2025 era de $ 20.458? ¿Tenés algún otro ingreso, de cualquier monto y origen? Si lo tenés, quedás afuera. Si sos pensionista, ¿tenés 65 años o más? Y si tu jubilación se calculó sumando años de otro país o de otra caja, ¿más de la mitad de tus servicios están en el BPS? Si las cinco respuestas te dan a favor y aun así no la cobraste, lo que corresponde es consultar en el BPS con tu cédula y tu último recibo, porque la liquidación la hace el organismo con sus propios registros y ahí se ve qué dato te dejó afuera. Tené presente que la próxima edición puede traer otro monto y otras condiciones, porque cada decreto las fija de nuevo.',
+        body: 'Con las reglas de 2026 en la mano, la respuesta sale de cinco preguntas que podés contestar con tu recibo de pasividad. ¿Vivís en Uruguay? Si no, no corresponde. ¿Tus ingresos personales llegan como mucho a $ 21.888 nominales por mes? ¿Tenés algún otro ingreso? Si sos jubilado o pensionista por sobrevivencia, cualquier otro ingreso te deja afuera; si tu pensión es por vejez o invalidez, el otro ingreso se suma a la pensión y el total no puede pasar de $ 21.888. Si sos pensionista, ¿tenés 65 años o más? Y si tu jubilación se calculó sumando años de otro país o de otra caja, ¿más de la mitad de tus servicios están en el BPS? Si las cinco respuestas te dan a favor y aun así no la cobraste, lo que corresponde es consultar en el BPS con tu cédula y tu último recibo, porque la liquidación la hace el organismo con sus propios registros y ahí se ve qué dato te dejó afuera.',
       },
       {
         heading: 'No confundirla con la prima por edad',
-        body: 'Hay otra prestación del BPS para jubilados de pocos recursos que conviene separar de la canasta, porque tiene otra edad, otro tope y otro trámite. La prima por edad, según el BPS, es para "los jubilados mayores de 70 años de menores recursos", con un tope de ingresos de 3,7006 BPC, medido a enero del año en que se controlan los ingresos, y exige una declaración jurada de los ingresos nominales personales y del núcleo familiar. La canasta, en cambio, se mide contra la jubilación mínima, no pide una edad mínima a los jubilados y, en la edición 2025, sólo pidió declaración a los pensionistas por sobrevivencia. Cumplir las condiciones de una no garantiza la otra: son dos prestaciones distintas, cada una con su propio control. Si tenés más de 70 años y cobrás poco, vale la pena revisar las dos por separado con tu recibo en la mano.',
+        body: 'Hay otra prestación del BPS para jubilados de pocos recursos que conviene separar de la canasta, porque tiene otra edad, otro tope y otro trámite. La prima por edad, según el BPS, es para "los jubilados mayores de 70 años de menores recursos", con un tope de ingresos de 3,7006 BPC, medido a enero del año en que se controlan los ingresos, y exige una declaración jurada de los ingresos nominales personales y del núcleo familiar. La canasta, en cambio, se mide contra un tope cercano a la jubilación mínima ($ 21.888 en 2026), no pide una edad mínima a los jubilados y en 2026 no pide ningún trámite. Cumplir las condiciones de una no garantiza la otra: son dos prestaciones distintas, cada una con su propio control. Si tenés más de 70 años y cobrás poco, vale la pena revisar las dos por separado con tu recibo en la mano.',
       },
     ],
     faqs: [
       {
         q: '¿Cómo saber si me corresponde la canasta del BPS?',
-        a: 'Con las reglas de 2025: vivir en Uruguay, cobrar hasta la jubilación mínima ($ 20.458 ese año), no tener otros ingresos de ningún monto, tener 65 años o más si sos pensionista y, si tu jubilación suma años de otro país o caja, tener más de la mitad de los servicios en el BPS.',
+        a: 'Con las reglas de 2026: vivir en Uruguay, tener ingresos personales de hasta $ 21.888 nominales por mes, no tener otros ingresos (los pensionistas por vejez e invalidez pueden, si el total no pasa ese tope), tener 65 años o más si sos pensionista y, si tu jubilación suma años de otro país o caja, tener más de la mitad de los servicios en el BPS.',
       },
       {
-        q: '¿Cuándo pagan la canasta de fin de año?',
-        a: 'En 2025 se pagó a partir del martes 2 de diciembre, junto con las pasividades de noviembre. Para 2026 la fecha y el monto dependen de que se publique un decreto nuevo.',
+        q: '¿Cuándo pagan la canasta de fin de año 2026?',
+        a: 'A partir del miércoles 2 de diciembre de 2026, junto con las pasividades de noviembre y por el medio de cobro habitual, según el anuncio del BPS del 18 de noviembre.',
       },
       {
         q: '¿De cuánto es la canasta de fin de año?',
-        a: 'Fue de $ 3.151 en 2025 según el Decreto 264/025, y de $ 2.987 en 2024 y $ 2.868 en 2023 según el Decreto 345/023. El monto de cada año lo fija su decreto.',
+        a: 'En 2026 es de $ 3.293. Fue de $ 3.151 en 2025 (Decreto 264/025), de $ 2.987 en 2024 y de $ 2.868 en 2023 (Decreto 345/023).',
       },
       {
         q: '¿Hay que anotarse para cobrar la canasta?',
-        a: 'En 2025 se pagó por el medio de cobro habitual. La gestión que pidió el BPS fue una declaración jurada de los pensionistas por sobrevivencia, con plazo hasta el 5 de enero de 2026 para quienes no la habían cobrado.',
+        a: 'En 2026 no: el BPS no menciona ningún trámite y la paga por el medio de cobro habitual. En 2025 los pensionistas por sobrevivencia que no la cobraron tenían que presentar una declaración jurada hasta el 5 de enero de 2026.',
       },
       {
-        q: 'Cobro la mínima pero tengo otro ingreso, ¿me corresponde?',
-        a: 'Con las reglas de 2025, no. El Decreto 264/025 excluye tanto a los jubilados (artículo 3) como a los pensionistas (artículo 4) que perciben otros ingresos "de cualquier cuantía, naturaleza u origen público o privado".',
+        q: 'Cobro poco pero tengo otro ingreso, ¿me corresponde?',
+        a: 'Si sos jubilado o pensionista por sobrevivencia, no: el BPS exige no tener otros ingresos de ninguna naturaleza. Si tu pensión es por vejez o invalidez, sí puede corresponder, siempre que la pensión y el otro ingreso sumados no pasen de $ 21.888 (3,1889 BPC).',
       },
       {
         q: 'Vivo afuera y cobro la jubilación del BPS, ¿me corresponde?',
-        a: 'No. El Decreto 264/025 excluye expresamente a los jubilados no residentes en el país.',
+        a: 'No. Residir en Uruguay es una de las condiciones de la canasta.',
       },
     ],
     related: [
@@ -696,7 +709,13 @@ export const trabajoBpsGuides: readonly Guide[] = [
     sources: [
       {
         label:
-          'Canasta de fin de año — "una partida monetaria que se abona una vez al año a pasivos que reúnen ciertas condiciones"; residencia en Uruguay, ingresos menores a $ 20.458, pensionistas de 65 años o más, más del 50 % de servicios en el BPS en acumulación o convenio, $ 3.151 (valor 2025) y declaración jurada de pensionistas por sobrevivencia hasta el 5/1/2026 (actualizado el 04/12/2025)',
+          'Partida especial de fin de año para personas jubiladas y pensionistas — $ 3.293 a partir del miércoles 2 de diciembre de 2026 con las pasividades de noviembre, por el medio de cobro habitual; jubilados con pasividades de hasta $ 21.888 nominales y pensionistas mayores de 65 años al 30/09/2026; residir en Uruguay y no percibir otros ingresos; unas 165.816 personas por 546 millones de pesos (18/11/2026)',
+        url: 'https://www.bps.gub.uy/24782/partida-especial-de-fin-de-ano-para-personas-jubiladas-y-pensionistas.html',
+        publisher: 'BPS',
+      },
+      {
+        label:
+          'Canasta de fin de año — "una partida monetaria que se abona una vez al año a pasivos que reúnen ciertas condiciones"; $ 3.293 (valor 2026), ingresos personales menores a $ 21.888 (3,1889 BPC) evaluados a setiembre, residencia en Uruguay, pensionistas de 65 años o más, núcleo familiar de los pensionistas por sobrevivencia, otros ingresos permitidos a pensionistas por vejez e invalidez dentro del tope, más del 50 % de servicios en el BPS; normativa citada: Decretos 345/023 y 264/025 (actualizado el 18/11/2026)',
         url: 'https://www.bps.gub.uy/21733/canasta-de-fin-de-ano.html',
         publisher: 'BPS',
       },
@@ -734,7 +753,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
   },
   {
     slug: 'como-pedir-un-aumento-de-sueldo-uruguay',
-    title: 'Cómo pedir un aumento de sueldo en Uruguay',
+    title: 'Aumento de sueldo: primero mirá el laudo',
     description:
       'Primero el laudo: por debajo del mínimo de tu categoría se reclama, no se pide, y el retroactivo corre desde la vigencia del acta. Después, cómo negociar.',
     tag: 'AUMENTO',
@@ -2148,5 +2167,222 @@ export const trabajoBpsGuides: readonly Guide[] = [
       url: source.url,
       publisher: source.url.includes('impo.com.uy') ? 'IMPO' : 'BPS',
     })),
+  },
+  {
+    slug: 'acoso-laboral-uruguay',
+    title: 'Acoso laboral: denunciar no te paga nada',
+    description:
+      'El MTSS recibe la denuncia por acoso moral gratis, pero no paga: la plata sale del despido indirecto. Si el acoso es sexual, son 6 mensualidades.',
+    tag: 'ACOSO',
+    // 2026-11-28: «acoso laboral» no aparecía en NINGÚN archivo de `app/`. Lo que el sitio ya tenía
+    // eran los artículos 11 y 12 de la Ley 18.561 citados DENTRO de la guía de despido indirecto
+    // (`guidesReddit.ts`), o sea la cifra sin la pregunta: quien busca «acoso laboral» no busca
+    // despido indirecto. Y el hueco no era sólo de ruta: la distinción que decide todo —el trámite
+    // del MTSS cubre el acoso moral y es gratis, pero NO paga indemnización— no estaba escrita en
+    // ninguna página. Verificado el 2026-11-28 contra IMPO (Ley 18.561, arts. 2, 6, 11 y 12, y su
+    // título propio; Ley 19.849, artículo único) y gub.uy (el trámite «Denuncia de acoso y
+    // violencia en el trabajo» y la página de denuncias de la Inspección General del Trabajo).
+    // Deliberadamente NO se afirma que no exista una ley de acoso moral: se afirma lo que el art. 2
+    // exige («de naturaleza sexual»), que es lo que deja el maltrato no sexual fuera de ESA ley, y
+    // se nombra la norma vigente que sí lo abarca. Un proyecto en trámite no es una norma y no
+    // entra. Tampoco se describen las potestades sancionatorias de la Inspección, que no se
+    // verificaron en una fuente primaria.
+    updatedAt: '2026-11-28',
+    sections: [
+      {
+        heading: 'Para la ley son dos cosas distintas, y una sola tiene ley propia',
+        body: 'La norma que todo el mundo cita se llama, con su propio título, «Ley de acoso sexual. Prevención y sanción en el ámbito laboral y en las relaciones docente alumno»: es la Ley 18.561, del 11 de setiembre de 2009. Su artículo 2 define el acoso sexual como «todo comportamiento de naturaleza sexual» no deseado por la persona a quien va dirigido, cuando rechazarlo le perjudica el trabajo o cuando esa conducta le crea un ambiente intimidatorio, hostil o humillante; vale entre personas de igual o de distinto sexo. Esa exigencia de que la conducta sea de naturaleza sexual es exactamente lo que deja afuera de ESA ley al maltrato que no lo es: los gritos, el aislamiento, la sobrecarga como castigo, el vaciamiento de tareas. La norma vigente que abarca el acoso sin limitarlo a lo sexual es el Convenio 190 de la Organización Internacional del Trabajo, que Uruguay aprobó por la Ley 19.849 del 23 de diciembre de 2019, cuyo artículo único dice «Apruébase el Convenio Internacional del Trabajo sobre la violencia y el acoso, 2019 (núm. 190)». Por eso esta guía separa las dos preguntas: dónde se denuncia cada uno, y cuál de los dos tiene una cifra escrita.',
+      },
+      {
+        heading: 'La denuncia en el Ministerio de Trabajo cubre el acoso moral y no tiene costo',
+        body: 'El trámite se llama «Denuncia de acoso y violencia en el trabajo» y se presenta ante la Inspección General del Trabajo y de la Seguridad Social. Su propia página de gub.uy enumera, entre los casos que recibe, «violencia en el trabajo, acoso sexual, acoso moral, discriminación, represión sindical», con un «etc.» que deja la lista abierta: o sea que para denunciar el maltrato que no es sexual no hace falta esperar ninguna ley nueva, el canal ya lo nombra. Sobre el precio la página es de una línea: «No tiene costo». Se puede hacer en línea con usuario gub.uy o otra identidad electrónica, adjuntando los documentos, o en persona en la Oficina de Asesoramiento y Denuncias del Ministerio, que además asesora; en el interior, en las Oficinas de Trabajo. Dos cosas que conviene saber antes de arrancar: la denuncia por acoso no es anónima —la escrita «debe tener la firma del trabajador o la trabajadora afectada»— y el trámite es «independiente de todo trámite y/o procedimiento que sea necesario iniciar en el Poder Judicial», así que denunciar no consume ni reemplaza el juicio.',
+        table: {
+          headers: ['Qué', 'Dato', 'Fuente'],
+          rows: [
+            [
+              'Qué casos recibe',
+              'Violencia en el trabajo, acoso sexual, acoso moral, discriminación y represión sindical, entre otros',
+              'gub.uy, el trámite',
+            ],
+            ['Cuánto cuesta', 'No tiene costo', 'gub.uy, el trámite'],
+            [
+              'Anónima',
+              'No: la denuncia escrita lleva la firma de la persona afectada',
+              'gub.uy, el trámite',
+            ],
+            [
+              'Relación con el juicio',
+              'Independiente de todo trámite o procedimiento en el Poder Judicial',
+              'gub.uy, el trámite',
+            ],
+          ],
+        },
+      },
+      {
+        heading: 'Lo que la denuncia no hace: pagarte',
+        body: 'Es la confusión que más cuesta y la página del trámite la despeja sola: ese proceso no otorga compensación económica, ni por el daño ni por salarios o indemnizaciones que te deban. La Inspección recibe la denuncia, asesora e investiga; lo que no hace es liquidarte plata. Si lo que buscás es cobrar, la vía es otra y conviene saberlo antes de elegir: cuando el acoso es tan grave que te empuja a irte, la figura se llama despido indirecto, y lo que se cobra es la misma indemnización por despido que cobrarías si te hubieran echado, con una diferencia que no es menor: el incumplimiento lo tenés que probar vos. Las dos cosas pueden ir en paralelo, porque el trámite administrativo es independiente del judicial.',
+        links: [
+          {
+            label: 'Cuánto es la indemnización por despido',
+            to: '/indemnizacion-por-despido-uruguay',
+          },
+          {
+            label: 'Despido y liquidación: qué te corresponde',
+            to: '/guias/despido-y-liquidacion-uruguay',
+          },
+          { label: 'Cuánto me tienen que pagar', to: '/cuanto-me-tienen-que-pagar-uruguay' },
+        ],
+      },
+      {
+        heading: 'Si el acoso es sexual, la ley sí pone una cifra: seis mensualidades',
+        body: 'Acá la Ley 18.561 deja de describir y empieza a tasar. Su artículo 11 le da a la víctima de acoso sexual el derecho a reclamarle al responsable «una indemnización por daño moral mínima equivalente a seis mensualidades, de acuerdo con la última remuneración», y eso sin perjuicio de la denuncia administrativa o de la acción penal. Y le da una segunda puerta, que es una opción y no un acumulable con la primera: puede «optar por la indemnización prevista en el inciso precedente o por considerarse indirectamente despedido/a». Si elige lo segundo, ese despido «revestirá el carácter de abusivo» y habilita «una indemnización especial tarifada de seis mensualidades», que esta vez sí es «acumulable a la indemnización común». Dicho en plata: por el camino del despido indirecto se cobra la indemnización por despido de siempre más seis mensualidades tarifadas encima. La mensualidad se calcula sobre la última remuneración, así que el número no es fijo en pesos: lo fija tu propio recibo.',
+        table: {
+          headers: ['Opción del art. 11', 'Qué se cobra', 'Se suma a la indemnización común'],
+          rows: [
+            [
+              'Indemnización por daño moral',
+              'Mínimo equivalente a seis mensualidades, según la última remuneración',
+              'No: es una de las dos opciones',
+            ],
+            [
+              'Considerarse indirectamente despedido/a',
+              'Indemnización especial tarifada de seis mensualidades, por despido abusivo',
+              'Sí, la ley la declara acumulable',
+            ],
+          ],
+        },
+      },
+      {
+        heading: 'No te pueden despedir por denunciar, y hay un plazo de 180 días que te protege',
+        body: 'El artículo 12 de la Ley 18.561 es la parte que casi nadie conoce y la que más conviene tener a mano antes de denunciar. La persona afectada y quienes declararon como testigos no pueden ser despedidas ni sancionadas disciplinariamente por el empleador o jerarca. Y la ley invierte la carga de la prueba por un tiempo: «se presume —salvo prueba en contrario— que el despido o las sanciones obedecen a motivos de represalia cuando tengan lugar dentro del plazo de ciento ochenta días de interpuesta la denuncia de acoso en sede administrativa o judicial». Un despido así se califica de abusivo y paga la misma indemnización especial tarifada, «con la salvaguarda de la notoria mala conducta», que es el límite que la propia ley deja escrito. Práctico: la fecha en que presentás la denuncia es la que arranca el reloj, así que guardá el comprobante.',
+      },
+      {
+        heading: 'Qué está obligado a hacer tu empleador, esté o no la denuncia',
+        body: 'El artículo 6 pone cuatro obligaciones sobre el empleador o jerarca, y no dependen de que alguien denuncie. La primera es «adoptar las medidas que prevengan, desalienten y sancionen las conductas de acoso sexual». La segunda, «proteger la intimidad de las personas denunciantes o víctimas» y «mantener en reserva las actuaciones que se cumplan», incluida la identidad de quienes son llamados a declarar. La tercera, «instrumentar las medidas que protejan la integridad psico-física» de la víctima, desde la denuncia y también después de que el caso termine. La cuarta es de difusión: comunicarles a supervisores, representantes, trabajadores, clientes y proveedores —y al personal docente, no docente y a los estudiantes, donde corresponda— que existe una política institucional contra el acoso sexual. La ley está reglamentada por el Decreto 256/017, del 11 de setiembre de 2017. Si tu empresa no tiene nada de esto escrito, eso en sí mismo es un incumplimiento del artículo 6 y es parte de lo que se puede denunciar.',
+        table: {
+          headers: ['Obligación del art. 6', 'Qué significa'],
+          rows: [
+            [
+              'A) Prevenir y sancionar',
+              'Medidas que prevengan, desalienten y sancionen el acoso sexual',
+            ],
+            [
+              'B) Reserva',
+              'Proteger la intimidad de denunciantes y víctimas y mantener reservadas las actuaciones',
+            ],
+            [
+              'C) Integridad psico-física',
+              'Medidas que protejan a la víctima durante la investigación y después',
+            ],
+            [
+              'D) Difusión',
+              'Comunicar a su gente, clientes y proveedores que hay una política contra el acoso',
+            ],
+          ],
+        },
+      },
+      {
+        heading: 'La prueba, y un error que sale caro',
+        body: 'La denuncia se presenta con las pruebas que tengas y se puede adjuntar documentación al formulario en línea. Lo que casi siempre falta no es la prueba del hecho sino la del contexto: correos y mensajes donde se vea la orden, el cambio de tareas o el horario; testigos, que el artículo 12 protege expresamente; y la cronología escrita con fechas, que es lo más fácil de armar y lo primero que se pierde con el tiempo. Sobre grabar una conversación para probarlo, la respuesta no es obvia y depende de quién graba y de qué se hace después con el audio: el sitio tiene su propia página para eso y conviene leerla antes de apretar grabar, no después.',
+        links: [
+          {
+            label: 'Me grabaron sin consentimiento: qué hacer',
+            to: '/grabacion-sin-consentimiento-uruguay',
+          },
+          { label: 'Denunciar trabajo en negro', to: '/denunciar-trabajo-en-negro-uruguay' },
+        ],
+      },
+    ],
+    steps: [
+      {
+        name: 'Escribí la cronología y juntá la prueba',
+        text: 'Fechas, qué pasó, quién estaba delante y los mensajes o correos que lo muestren. Al formulario en línea se le adjunta documentación.',
+      },
+      {
+        name: 'Presentá la denuncia en la Inspección General del Trabajo',
+        text: 'En línea con usuario gub.uy o identidad electrónica, o en persona en la Oficina de Asesoramiento y Denuncias. No tiene costo y te identificás: no es anónima.',
+      },
+      {
+        name: 'Guardá el comprobante con su fecha',
+        text: 'Desde esa fecha corren los ciento ochenta días en que la ley presume represalia si te despiden o te sancionan.',
+      },
+      {
+        name: 'Si querés cobrar, abrí la vía laboral',
+        text: 'El trámite administrativo no otorga compensación económica y es independiente del juicio. La indemnización se reclama por la vía judicial, y el incumplimiento lo probás vos.',
+      },
+    ],
+    faqs: [
+      {
+        q: '¿Hay una ley de acoso laboral en Uruguay?',
+        a: 'Hay una ley de acoso SEXUAL en el trabajo, que es la Ley 18.561, y su artículo 2 exige que la conducta sea «de naturaleza sexual»: el maltrato que no lo es queda fuera de esa ley. La norma vigente que abarca el acoso sin limitarlo a lo sexual es el Convenio 190 de la OIT, aprobado por la Ley 19.849. Y en la práctica no te quedás sin canal: el propio trámite del Ministerio de Trabajo nombra el «acoso moral» entre los casos que recibe. Si tu caso es puntual, la Oficina de Asesoramiento y Denuncias asesora antes de que denuncies.',
+      },
+      {
+        q: '¿Cuánto sale denunciar acoso en el Ministerio de Trabajo?',
+        a: 'Nada. La página del trámite «Denuncia de acoso y violencia en el trabajo» dice «No tiene costo». Lo que sí pide es identificarte: en línea con usuario gub.uy o identidad electrónica, en persona con cédula, correo y teléfono, y la denuncia escrita con la firma de la persona afectada.',
+      },
+      {
+        q: '¿La denuncia en el Ministerio me paga la indemnización?',
+        a: 'No. La propia página del trámite aclara que ese proceso no otorga compensación económica por daños ni por salarios o indemnizaciones debidas, y que es independiente de lo que haya que iniciar en el Poder Judicial. Es la distinción más importante de esta guía: el Ministerio puede investigar a la empresa, pero la plata se reclama por la vía laboral.',
+      },
+      {
+        q: '¿Me pueden despedir si denuncio?',
+        a: 'El artículo 12 de la Ley 18.561 dice que la persona afectada y los testigos no pueden ser despedidos ni sancionados, y presume —salvo prueba en contrario— que el despido o la sanción son represalia si caen dentro de los ciento ochenta días de presentada la denuncia en sede administrativa o judicial. Ese despido se califica de abusivo y paga la indemnización especial tarifada, con la salvaguarda de la notoria mala conducta.',
+      },
+      {
+        q: 'Si el acoso fue sexual, ¿cuánto se cobra?',
+        a: 'El artículo 11 da dos opciones y hay que elegir una. Reclamar una indemnización por daño moral de un mínimo de seis mensualidades según la última remuneración, o considerarse indirectamente despedido/a: en ese caso el despido es abusivo y suma una indemnización especial tarifada de seis mensualidades que la ley declara acumulable a la indemnización común. Como se calculan sobre tu última remuneración, el monto en pesos sale de tu recibo.',
+      },
+      {
+        q: '¿Tiene que haber un protocolo en mi trabajo?',
+        a: 'El artículo 6 obliga al empleador o jerarca a adoptar medidas que prevengan, desalienten y sancionen el acoso sexual, a mantener en reserva las actuaciones, a proteger la integridad psico-física de la víctima y a difundir que existe una política institucional contra el acoso. La ley está reglamentada por el Decreto 256/017. Que no exista nada escrito es, en sí mismo, un incumplimiento de ese artículo.',
+      },
+    ],
+    related: [
+      { label: 'Indemnización por despido', to: '/indemnizacion-por-despido-uruguay' },
+      { label: 'Cuánto me tienen que pagar', to: '/cuanto-me-tienen-que-pagar-uruguay' },
+      { label: 'Trabajo no declarado', to: '/denunciar-trabajo-en-negro-uruguay' },
+      { label: 'Accidente de trabajo', to: '/accidente-de-trabajo-uruguay' },
+      { label: 'A quién le reclamo', to: '/a-quien-le-reclamo-uruguay' },
+    ],
+    sources: [
+      {
+        label: 'Ley 18.561, art. 2 — el acoso sexual es un comportamiento «de naturaleza sexual»',
+        url: 'https://www.impo.com.uy/bases/leyes/18561-2009/2',
+        publisher: 'IMPO',
+      },
+      {
+        label: 'Ley 18.561, art. 6 — las cuatro obligaciones del empleador',
+        url: 'https://www.impo.com.uy/bases/leyes/18561-2009/6',
+        publisher: 'IMPO',
+      },
+      {
+        label:
+          'Ley 18.561, art. 11 — daño moral mínimo de seis mensualidades, o despido indirecto con indemnización especial tarifada acumulable',
+        url: 'https://www.impo.com.uy/bases/leyes/18561-2009/11',
+        publisher: 'IMPO',
+      },
+      {
+        label:
+          'Ley 18.561, art. 12 — se presume represalia dentro de los ciento ochenta días de la denuncia',
+        url: 'https://www.impo.com.uy/bases/leyes/18561-2009/12',
+        publisher: 'IMPO',
+      },
+      {
+        label: 'Ley 19.849 — Uruguay aprueba el Convenio 190 de la OIT sobre violencia y acoso',
+        url: 'https://www.impo.com.uy/bases/leyes/19849-2019',
+        publisher: 'IMPO',
+      },
+      {
+        label:
+          'Denuncia de acoso y violencia en el trabajo — qué casos recibe, «No tiene costo» e independencia del juicio',
+        url: 'https://www.gub.uy/tramites/denuncia-acoso-violencia-trabajo',
+        publisher: 'gub.uy',
+      },
+      {
+        label: 'Denuncias y asesoramiento en la Inspección General del Trabajo',
+        url: 'https://www.gub.uy/ministerio-trabajo-seguridad-social/politicas-y-gestion/denuncias-laborales',
+        publisher: 'MTSS',
+      },
+    ],
   },
 ]

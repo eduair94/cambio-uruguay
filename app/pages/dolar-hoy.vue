@@ -2,7 +2,7 @@
   <VContainer class="py-6">
     <VRow justify="center">
       <VCol cols="12" md="9" lg="8">
-        <VCard class="overflow-hidden mb-5" elevation="8">
+        <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
           <div class="hero pa-6">
             <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
               {{ $t('dolarHoy.title') }}
@@ -14,7 +14,7 @@
           </div>
         </VCard>
 
-        <VCard class="pa-5 mb-5">
+        <VCard variant="elevated" class="pa-5 mb-5">
           <div v-if="pending" class="py-4">
             <VSkeletonLoader type="heading, text" class="bg-transparent" />
           </div>
@@ -37,7 +37,7 @@
                 :color="chipColor"
                 variant="tonal"
                 :prepend-icon="chipIcon"
-                class="ms-auto"
+                class="cu-trail"
               >
                 {{ changeLabel }}
               </VChip>
@@ -60,7 +60,7 @@
         <VCard class="pa-5" variant="flat">
           <p class="text-body-2 text-grey-lighten-1 mb-2">
             {{ $t('dolarHoy.footNote') }}
-            <NuxtLink :to="localePath('/cotizacion/dolar')" class="lnk">{{
+            <NuxtLink :to="localePath('/cotizacion/dolar')" class="cu-link">{{
               $t('dolarHoy.compareCta')
             }}</NuxtLink>
           </p>
@@ -71,7 +71,7 @@
                está pendiente, y un enlace que a veces no está en el HTML no es un enlace. -->
           <p class="text-body-2 text-grey-lighten-1 mb-0">
             {{ $t('dolarHoy.decideNote') }}
-            <NuxtLink :to="localePath('/guias/conviene-comprar-dolares-hoy')" class="lnk">{{
+            <NuxtLink :to="localePath('/guias/conviene-comprar-dolares-hoy')" class="cu-link">{{
               $t('dolarHoy.decideCta')
             }}</NuxtLink>
           </p>
@@ -185,10 +185,5 @@ useHead(() => ({
 }
 .spark-lg :deep(.sparkline) {
   height: 60px;
-}
-.lnk {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
 }
 </style>

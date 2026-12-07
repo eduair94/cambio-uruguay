@@ -9,6 +9,7 @@
 // budget.
 import { harvestFacebookMarketplace, type RetailFacebookDepth } from "./sources/facebook";
 import { harvestFenicioStore } from "./sources/fenicio";
+import { harvestSodimacStore } from "./sources/sodimac";
 import { harvestMercadoLibre } from "./sources/mercadolibre";
 import { harvestShopifyStore } from "./sources/shopify";
 import { harvestVtexStore } from "./sources/vtex";
@@ -85,6 +86,8 @@ const HARVESTERS: Record<
   shopify: harvestShopifyStore,
   woocommerce: harvestWooStore,
   vtex: harvestVtexStore,
+  sitemap: harvestFenicioStore,
+  sodimac: harvestSodimacStore,
 };
 
 const safely = async (task: () => Promise<RetailSourceResult>): Promise<RetailSourceResult> => {
@@ -142,7 +145,7 @@ export async function harvestRetail(options: HarvestOptions): Promise<RetailHarv
   }
 
   for (const store of stores) {
-    if (fast && store.adapter === "fenicio") {
+    if (fast && (store.adapter === "fenicio" || store.adapter === "sitemap")) {
       runs.push({
         key: store.key,
         label: store.name,

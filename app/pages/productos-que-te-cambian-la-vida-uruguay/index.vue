@@ -19,7 +19,7 @@ cliente y sólo cambia el atributo `hidden` de cada producto.
     />
 
     <header class="vida-header">
-      <h1 class="vida-title">Productos que te cambian la vida, según r/uruguay</h1>
+      <h1 class="vida-title cu-page-title">Productos que te cambian la vida, según r/uruguay</h1>
       <p class="vida-lead">{{ lead }}</p>
       <p class="vida-asof">
         Leímos
@@ -28,15 +28,16 @@ cliente y sólo cambia el atributo `hidden` de cada producto.
         </a>
         {{ asofTail }}
       </p>
-      <p
+      <VAlert
         v-if="pageNote"
+        :type="pageNote.warn ? 'warning' : 'info'"
+        :icon="pageNote.icon"
+        density="compact"
         role="status"
         class="vida-note"
-        :class="{ 'vida-note--warn': pageNote.warn }"
       >
-        <VIcon size="20" aria-hidden="true">{{ pageNote.icon }}</VIcon>
-        <span>{{ pageNote.text }}</span>
-      </p>
+        {{ pageNote.text }}
+      </VAlert>
     </header>
 
     <ProductosVidaFilters
@@ -52,7 +53,7 @@ cliente y sólo cambia el atributo `hidden` de cada producto.
 
     <section id="lista" class="vida-list-section" aria-labelledby="vida-lista-title">
       <h2 id="vida-lista-title" class="d-sr-only">La lista</h2>
-      <ol class="vida-list" role="list">
+      <ol class="vida-list cu-list-reset" role="list">
         <ProductosVidaProduct
           v-for="(row, index) in rows"
           :key="row.entry.slug"
@@ -91,7 +92,7 @@ cliente y sólo cambia el atributo `hidden` de cada producto.
     </section>
 
     <section class="vida-section" aria-labelledby="vida-sin-precio-title">
-      <h2 id="vida-sin-precio-title" class="vida-section__title">
+      <h2 id="vida-sin-precio-title" class="vida-section__title cu-section-title">
         Lo que también nombraron, sin precio
       </h2>
       <p class="vida-section__intro">
@@ -112,7 +113,9 @@ cliente y sólo cambia el atributo `hidden` de cada producto.
     </section>
 
     <section class="vida-section" aria-labelledby="vida-metodo-title">
-      <h2 id="vida-metodo-title" class="vida-section__title">Cómo armamos la lista</h2>
+      <h2 id="vida-metodo-title" class="vida-section__title cu-section-title">
+        Cómo armamos la lista
+      </h2>
       <p class="vida-section__intro">
         Leímos el {{ threadReadOn }}
         <a
@@ -425,8 +428,10 @@ useSchemaOrg([
 
 <style scoped>
 /* Reset en :where() (especificidad 0): con :is() le ganaba a los márgenes del propio autor. */
-:where(.vida-page) :where(p, h1, h2, h3, h4, ul, ol) {
-  margin-top: 0;
+@layer vuetify-overrides.cu-reset {
+  :where(.vida-page) :where(p, h1, h2, h3, h4, ul, ol) {
+    margin-top: 0;
+  }
 }
 .vida-page {
   max-width: 1120px;
@@ -434,11 +439,6 @@ useSchemaOrg([
 .vida-title {
   max-width: 24ch;
   margin-bottom: 12px;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 /* En el celular la bajada va en el paso de cuerpo secundario: con el tamaño de bajada eran cinco
    renglones antes de los filtros, y quien llega viene por la lista. Desde 600 px vuelve al suyo. */
@@ -485,20 +485,11 @@ useSchemaOrg([
 }
 /* Un aviso por página. El texto va en tinta sobre el tinte, nunca en ámbar. */
 .vida-note {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
   max-width: 72ch;
   margin-top: 12px;
   margin-bottom: 0;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-info), 0.1);
   font-size: 0.875rem;
   line-height: 1.45;
-}
-.vida-note--warn {
-  background: rgba(var(--v-theme-warning), 0.14);
 }
 .vida-block-filters {
   margin-top: 24px;
@@ -506,11 +497,6 @@ useSchemaOrg([
 .vida-list-section {
   margin-top: 16px;
   scroll-margin-top: 84px;
-}
-.vida-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 /* El repo no tiene un `[hidden] { display: none !important }` global, y el `[hidden]` del navegador
    pierde contra cualquier `display` de autor. */
@@ -550,9 +536,6 @@ useSchemaOrg([
 }
 .vida-section__title {
   margin-bottom: 8px;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
 }
 .vida-section__intro {
   max-width: 70ch;

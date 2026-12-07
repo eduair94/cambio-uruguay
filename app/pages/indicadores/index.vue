@@ -1,8 +1,8 @@
 <template>
   <div class="indicadores-hub">
     <VContainer>
-      <header class="text-center pt-2 pb-6 py-md-12">
-        <VChip class="mb-4" color="primary" size="small" variant="tonal">
+      <header class="cu-page-head text-center pt-0 pb-6 py-md-12">
+        <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
           <VIcon start size="small">mdi-finance</VIcon>
           INDICADORES
         </VChip>
@@ -67,7 +67,7 @@
         <p class="text-body-2 text-grey-lighten-1 mb-4">
           Mirá la cotización del dólar y otras monedas en las casas de cambio de Uruguay.
         </p>
-        <div class="d-flex justify-center flex-wrap ga-2">
+        <div class="d-flex justify-center flex-wrap ga-2 cu-actions">
           <VBtn :to="localePath('/cotizacion')" color="primary" variant="elevated">
             <VIcon start>mdi-cash-multiple</VIcon>
             Ver cotizaciones

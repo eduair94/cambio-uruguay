@@ -1,36 +1,30 @@
 <template>
-  <VContainer class="py-6 py-md-10">
-    <VBreadcrumbs :items="breadcrumbs" class="px-0 mb-2" />
-
-    <template v-if="!data">
-      <h1 class="text-h5 font-weight-bold mb-3">
-        {{
-          failureCode === 404
-            ? 'No hay precios de alquiler publicados para este barrio'
-            : 'No pudimos cargar los precios de este barrio'
-        }}
-      </h1>
-      <VBtn color="primary" :to="localePath(RENTALS_PATH)">Ir al directorio de alquileres</VBtn>
-    </template>
-
-    <template v-else>
-      <header class="mb-6">
-        <h1 class="text-h4 font-weight-bold mb-2">{{ heading }}</h1>
-        <p class="text-body-1 mb-1">{{ intro }}</p>
-        <p v-if="dataDate" class="text-body-2 text-medium-emphasis mb-0">
+  <VContainer class="cu-prose py-6 py-md-10">
+    <RentalsFamilyHeader :trail="crumbTrail" :title="data ? heading : failureTitle">
+      <template v-if="data" #default>
+        <p>{{ intro }}</p>
+        <p v-if="dataDate" class="text-body-2 text-medium-emphasis">
           Precios pedidos en avisos vigentes, actualizados el {{ dataDate }}. No son precios de
           contratos firmados.
         </p>
-        <VAlert
-          v-if="!data.indexable"
-          type="info"
-          variant="outlined"
-          density="compact"
-          class="mt-3"
-        >
+        <VAlert v-if="!data.indexable" type="info" variant="outlined" density="compact">
           Todavía hay pocos avisos o datos recientes de este barrio para publicar precios firmes.
         </VAlert>
-      </header>
+      </template>
+    </RentalsFamilyHeader>
+
+    <VBtn v-if="!data" color="primary" :to="localePath(RENTALS_PATH)">
+      Ir al directorio de alquileres
+    </VBtn>
+
+    <template v-else>
+      <!-- Sólo en un barrio indexable: con pocos datos la página ya avisa que no promete cifras. -->
+      <MarketTrendVerdict
+        v-if="data.indexable"
+        :doc="trendData?.trend"
+        :eyebrow="`Alquileres en ${data.neighborhood} · todas las viviendas`"
+        class="mb-8"
+      />
 
       <section v-for="group in tables" :key="group.type" class="mb-8">
         <h2 class="text-h6 mb-2">{{ group.title }}</h2>
@@ -197,6 +191,9 @@
 
 <script setup lang="ts">
 import { cardPhotoUrl } from '~/utils/photoSizes'
+import RentalsFamilyHeader from '~/components/rentals/FamilyHeader.vue'
+import { useRentalFamilyCrumbs } from '~/composables/useRentalFamilyCrumbs'
+import { rentalCrumbsSchema, type RentalCrumb } from '~/utils/rentalFamily'
 import type { RentalBarrioListing, RentalBarrioResponse } from '~/server/utils/rentalBarrio'
 import type { FaqItem } from '~/utils/faqAnswers'
 import {
@@ -217,6 +214,7 @@ import {
   rentalBarrioRankSentence,
   rentalBarrioTitle,
 } from '~/utils/rentalBarrioCopy'
+import { barrioTrendOpen, type MarketTrendPublicDoc } from '~/utils/marketTrends'
 import { rentalCatalogItemList } from '~/utils/rentalCatalogSeo'
 import { rentalMoney, rentalPropertyPath } from '~/utils/rentalPresentation'
 import type { RentalOfficialZone } from '~/utils/rentals'
@@ -259,6 +257,23 @@ const { data, error } = await useAsyncData<RentalBarrioResponse>(
       query: { department: department.value, barrio: barrio.value },
     })
 )
+// The barrio's rent trend. The endpoint resolves the barrio from the same snapshot (its raw
+// spellings never reach the client) and answers null for a page that is not indexable.
+const { data: trendData } = await useAsyncData<{ trend: MarketTrendPublicDoc | null }>(
+  () => `market-trend-barrio-${department.value}-${barrio.value}`,
+  async () => {
+    // Before MARKET_TRENDS_BARRIO_FROM the block does not exist (an open measurement window).
+    if (!data.value?.indexable || !barrioTrendOpen()) return { trend: null }
+    try {
+      return await $fetch<{ trend: MarketTrendPublicDoc | null }>('/api/market-trends/barrio', {
+        query: { department: department.value, barrio: barrio.value },
+      })
+    } catch {
+      return { trend: null }
+    }
+  },
+  { default: () => ({ trend: null }) }
+)
 const failureCode = computed(() => {
   const failure = error.value as { statusCode?: number; data?: { statusCode?: number } } | null
   return failure?.statusCode === 404 || failure?.data?.statusCode === 404 ? 404 : 503
@@ -294,13 +309,17 @@ const officialZone = computed<RentalOfficialZone | null>(() =>
     : null
 )
 
-const breadcrumbs = computed(() => [
-  { title: 'Inicio', to: localePath('/') },
-  { title: 'Alquileres', to: localePath(RENTALS_PATH) },
-  // No hay página por departamento (/alquiler/<departamento> no existe): un eslabón inventado
-  // promete una sección que no está. Con nombre compartido el departamento va en la última miga.
+// No hay página por departamento (/alquiler/<departamento> no existe): un eslabón inventado
+// promete una sección que no está. Con nombre compartido el departamento va en la última miga.
+const crumbTrail = computed<RentalCrumb[]>(() => [
   { title: data.value ? rentalBarrioPlace(data.value) : 'Barrio' },
 ])
+const crumbs = useRentalFamilyCrumbs(crumbTrail)
+const failureTitle = computed(() =>
+  failureCode.value === 404
+    ? 'No hay precios de alquiler publicados para este barrio'
+    : 'No pudimos cargar los precios de este barrio'
+)
 
 const tables = computed(() => {
   const cells = data.value?.cells ?? []
@@ -365,22 +384,7 @@ useHead(() => ({
           type: 'application/ld+json',
           innerHTML: JSON.stringify({
             '@context': 'https://schema.org',
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE}/` },
-              {
-                '@type': 'ListItem',
-                position: 2,
-                name: 'Alquileres',
-                item: `${SITE}${RENTALS_PATH}`,
-              },
-              {
-                '@type': 'ListItem',
-                position: 3,
-                name: rentalBarrioPlace(data.value),
-                item: canonical.value,
-              },
-            ],
+            ...rentalCrumbsSchema(crumbs.value, canonical.value, SITE),
           }),
         },
         // The cards this page renders, as the directory declares its own (rentalCatalogItemList).

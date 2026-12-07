@@ -84,6 +84,7 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         to: '/',
         labelKey: 'inicio',
         icon: 'mdi-home',
+        localized: true,
         priority: 1,
         changefreq: 'hourly',
         fresh: true,
@@ -176,6 +177,22 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'oca blue transferencia sin costo',
           'transferencias gratis ley 19210',
           'cambiar dolares en prex conviene',
+        ],
+      },
+      {
+        // El truco Itaú → Prex → cambiar → volver, con la cifra del día en el título: vivía en el
+        // segundo bloque de la página de comisiones, cuyo título habla de comisiones.
+        to: '/cambiar-dolares-itau-prex-uruguay',
+        labelKey: 'nav.cambiarDolaresItauPrex',
+        icon: 'mdi-swap-horizontal',
+        priority: 0.8,
+        changefreq: 'weekly',
+        fresh: true,
+        keywords: [
+          'pasar dolares de itau a prex',
+          'cambiar dolares en prex',
+          'prex itau transferencia gratis',
+          'donde cambiar dolares si tengo itau',
         ],
       },
       {
@@ -480,6 +497,23 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        to: '/casas-de-cambio-en-el-interior-uruguay',
+        localized: true,
+        labelKey: 'nav.casasInterior',
+        icon: 'mdi-map-marker-multiple',
+        priority: 0.8,
+        changefreq: 'weekly',
+        keywords: [
+          'casas de cambio en el interior',
+          'casas de cambio por departamento',
+          'cambio fuera de montevideo',
+          'casas de cambio en todo el pais',
+          'hay casa de cambio en mi departamento',
+          'cuantas sucursales tiene',
+          'cobertura sucursales',
+        ],
+      },
+      {
         to: '/feriados-que-se-corren-uruguay',
         labelKey: 'nav.feriadosCorrimiento',
         icon: 'mdi-calendar-star',
@@ -588,6 +622,7 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         to: '/cotizacion',
         labelKey: 'nav.cotizacion',
         icon: 'mdi-cash-multiple',
+        localized: true,
         priority: 0.8,
         changefreq: 'hourly',
         fresh: true,
@@ -600,7 +635,18 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         priority: 0.8,
         changefreq: 'daily',
         fresh: true,
-        keywords: ['indicadores', 'unidad indexada', 'ui', 'ur', 'bpc', 'inflacion'],
+        // «up» y «unidad previsional» desde el 2026-11-29, el día que la UP dejó de ser la única
+        // de las tres unidades que el BCU publica sin página propia en este sitio.
+        keywords: [
+          'indicadores',
+          'unidad indexada',
+          'ui',
+          'ur',
+          'up',
+          'unidad previsional',
+          'bpc',
+          'inflacion',
+        ],
       },
       {
         to: '/apps-economia-uruguay',
@@ -1109,6 +1155,32 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // El que no cobra sueldo en un banco (independiente, freelancer del exterior, estudiante,
+        // informal) llega preguntando si hay tarjeta "sin recibo". Va pegado al ranking de débito
+        // porque la mitad de la respuesta es ese ranking: qué débito sacás sin sueldo y cuántos
+        // descuentos valen con él. La otra mitad, el crédito con certificado, RUT o garantía.
+        to: '/tarjetas-sin-recibo-de-sueldo-uruguay',
+        labelKey: 'nav.tarjetasSinRecibo',
+        icon: 'mdi-card-account-details-star-outline',
+        priority: 0.7,
+        changefreq: 'monthly',
+        fresh: true,
+        keywords: [
+          'tarjeta sin recibo de sueldo',
+          'tarjeta de credito sin recibo de sueldo uruguay',
+          'tarjeta con beneficios sin sueldo',
+          'tarjeta para monotributista',
+          'tarjeta de credito independiente uruguay',
+          'tarjeta para freelancer uruguay',
+          'tarjeta para estudiantes uruguay',
+          'oca blue metros',
+          'cuenta bancaria sin sueldo',
+          'descuentos con debito',
+          'certificado de ingresos tarjeta',
+          'tarjeta solo con cedula',
+        ],
+      },
+      {
         to: '/limite-de-efectivo-uruguay',
         labelKey: 'nav.limiteEfectivo',
         icon: 'mdi-cash-lock',
@@ -1170,6 +1242,23 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'fondo de liquidez inmediata',
           'bind ahorro pesos',
           'plazo fijo vs rendimiento diario',
+        ],
+      },
+      {
+        to: '/conviene-pasar-dolares-a-pesos-uruguay',
+        labelKey: 'nav.dolaresAPesosRinden',
+        icon: 'mdi-swap-horizontal-circle-outline',
+        priority: 0.7,
+        changefreq: 'monthly',
+        keywords: [
+          'conviene pasar dolares a pesos',
+          'pasar dolares a pesos para que rindan',
+          'inversion violeta dolares',
+          'rendimientos mercado pago dolares',
+          'spread ida y vuelta dolar',
+          'dolar de equilibrio',
+          'calculadora rendimiento prex',
+          'carry trade uruguay',
         ],
       },
       {
@@ -1708,6 +1797,26 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // ¿Los sueldos le ganan a la inflación? Índice de salario real del INE (general, privado y
+        // público), leído todos los días por el job `currency-salario-real`.
+        to: '/salario-real-uruguay',
+        labelKey: 'nav.salarioReal',
+        icon: 'mdi-scale-balance',
+        priority: 0.8,
+        changefreq: 'weekly',
+        fresh: true,
+        keywords: [
+          'salario real uruguay',
+          'salario real',
+          'poder de compra uruguay',
+          'los sueldos le ganan a la inflacion',
+          'salarios e inflacion uruguay',
+          'indice medio de salarios',
+          'ims ine uruguay',
+          'cuanto subieron los salarios',
+        ],
+      },
+      {
         to: '/contractor-en-uruguay',
         labelKey: 'nav.contractorUy',
         icon: 'mdi-laptop-account',
@@ -1878,6 +1987,28 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'startups uruguay',
           'economia real',
           'invertir local',
+        ],
+      },
+      {
+        // La otra mitad de la cuenta de la calculadora de sueldo líquido: lo que paga el que paga.
+        // «aporte patronal» aparecía suelto en tres páginas y el número no estaba en ninguna; hay
+        // que sumar cuatro páginas del BPS para armarlo (utils/employerCost.ts).
+        to: '/cuanto-cuesta-un-empleado-uruguay',
+        labelKey: 'nav.cuantoCuestaUnEmpleado',
+        icon: 'mdi-account-hard-hat',
+        priority: 0.7,
+        changefreq: 'monthly',
+        keywords: [
+          'cuanto cuesta un empleado uruguay',
+          'costo de contratar un empleado uruguay',
+          'aportes patronales uruguay',
+          'aporte patronal bps',
+          'cuanto le cuesta al empleador un sueldo',
+          'costo laboral uruguay',
+          'fonasa patronal',
+          'fondo de reconversion laboral',
+          'fondo de garantia de creditos laborales',
+          'tomar un empleado en planilla',
         ],
       },
       {
@@ -2400,6 +2531,28 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // Va pegada a trabajo en negro y a accidente de trabajo porque es la otra mitad de lo que
+        // pregunta quien entra por una temporada: no cómo reclamar que no lo declaren, sino qué se
+        // le liquida cuando el contrato se termina en la fecha prevista.
+        to: '/trabajo-zafral-uruguay',
+        labelKey: 'nav.trabajoZafral',
+        icon: 'mdi-calendar-clock-outline',
+        priority: 0.8,
+        changefreq: 'monthly',
+        fresh: true,
+        keywords: [
+          'trabajo zafral',
+          'trabajo zafral uruguay',
+          'contrato zafral',
+          'trabajo de temporada uruguay',
+          'zafral cobra aguinaldo',
+          'zafral indemnizacion por despido',
+          'seguro de paro zafral',
+          'cuantos dias de licencia genera una temporada',
+          'trabajo por temporada en balneario',
+        ],
+      },
+      {
         to: '/denunciar-trabajo-en-negro-uruguay',
         labelKey: 'nav.trabajoEnNegro',
         icon: 'mdi-account-alert-outline',
@@ -2848,7 +3001,7 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'vendedor registrado aduana',
           'tiendamia iva',
           'exoneracion iva estados unidos',
-          '1 de octubre 2026 aduana',
+          '1 de febrero 2027 aduana',
         ],
       },
       {
@@ -4266,6 +4419,50 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'tasacion auto uruguay',
           'precio de mi auto usado',
           'valor de mi auto',
+          'tasador de autos',
+          'esta caro este auto',
+          'cuanto cuesta mantener un auto',
+        ],
+      },
+      {
+        // La patente del año con la fórmula del Texto Ordenado del SUCIVE: importe, cuotas y
+        // ahorro por pago contado, con el aforo que la persona sabe o el precio de mercado del
+        // modelo. Ver docs/app/TASADOR.md.
+        to: '/calculadora-de-patente-uruguay',
+        labelKey: 'nav.patenteCalculator',
+        icon: 'mdi-card-account-details-outline',
+        priority: 0.8,
+        changefreq: 'monthly',
+        fresh: true,
+        keywords: [
+          'calculadora de patente',
+          'calcular patente uruguay',
+          'patente 2027',
+          'cuanto pago de patente',
+          'patente de rodados',
+          'calculadora sucive',
+          'patente de mi auto',
+          'patente moto',
+          'descuento patente contado',
+        ],
+      },
+      {
+        // Los mismos autos y motos pasados por dos tasadores gratuitos (el del sitio y Usado
+        // Justo), con cada número fechado y de dónde sale cada diferencia. Foto del 2026-11-30,
+        // sin job. Ver docs/app/TASADOR_COMPARATIVA.md.
+        to: '/comparativa-tasadores-de-autos-uruguay',
+        labelKey: 'nav.valuationComparison',
+        icon: 'mdi-scale-balance',
+        priority: 0.6,
+        changefreq: 'monthly',
+        keywords: [
+          'comparativa tasadores de autos',
+          'usado justo',
+          'usado justo uruguay',
+          'tasador de autos cual es mejor',
+          'por que dan distinto los tasadores',
+          'patente con iva o sin iva',
+          'aforo sucive valor de mercado',
         ],
       },
       {
@@ -4700,6 +4897,43 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        to: '/emprendimientos-de-instagram-uruguay',
+        labelKey: 'nav.emprendimientosInstagram',
+        icon: 'mdi-instagram',
+        priority: 0.7,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'emprendimientos uruguayos instagram',
+          'emprendimientos instagram uruguay',
+          'tiendas de instagram uruguay',
+          'emprendimientos montevideo',
+          'tortas por encargo montevideo instagram',
+          'regalos originales uruguay',
+          'hecho en uruguay instagram',
+          'impresion 3d uruguay instagram',
+        ],
+      },
+      {
+        // El veredicto de cada serie (sube, baja, sin tendencia clara) y el informe mensual
+        // (`/termometro-del-mercado-uruguay/<AAAA-MM>`, DYNAMIC_ROUTE_KEYS). docs/app/MARKET_TRENDS.md.
+        to: '/termometro-del-mercado-uruguay',
+        labelKey: 'nav.termometroMercado',
+        icon: 'mdi-thermometer',
+        priority: 0.7,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'suben los alquileres uruguay',
+          'bajan los precios uruguay',
+          'tendencia precio alquileres',
+          'tendencia precio autos usados',
+          'va a subir el dolar uruguay',
+          'termometro del mercado',
+          'informe mensual de precios uruguay',
+        ],
+      },
+      {
         to: '/cambios-de-precio-uruguay',
         labelKey: 'nav.cambiosDePrecio',
         icon: 'mdi-swap-vertical',
@@ -4765,6 +4999,133 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'motos baratas montevideo',
           'comprar moto usada uruguay',
           'precio motos por modelo uruguay',
+        ],
+      },
+      {
+        // El informe del mercado de motos: el equivalente del de autos. El job ya calculaba el
+        // informe entero y el app leía un recorte (tres listas en el bloque del directorio); esta
+        // página publica las marcas, el motor, quién vende, la depreciación por modelo y los
+        // modelos de cada tramo de presupuesto. Mide OFERTA, no ventas.
+        to: '/motos-usadas-uruguay/mercado',
+        labelKey: 'nav.motoMarketReport',
+        icon: 'mdi-chart-box-outline',
+        priority: 0.8,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'mercado de motos usadas uruguay',
+          'precios motos usadas uruguay',
+          'que moto comprar uruguay',
+          'depreciacion motos uruguay',
+          'marcas de motos mas vendidas uruguay',
+          'informe mercado de motos',
+        ],
+      },
+      {
+        // El tasador de motos: cuánto se pide por una moto como la tuya (modelo, o marca y
+        // cilindrada), si lo que te piden está caro y lo que cuesta tenerla. Ver docs/app/TASADOR.md.
+        to: '/cuanto-vale-mi-moto-uruguay',
+        labelKey: 'nav.motoValuation',
+        icon: 'mdi-calculator-variant-outline',
+        priority: 0.8,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'cuanto vale mi moto',
+          'tasar moto usada',
+          'tasador de motos',
+          'valor de mi moto',
+          'precio de mi moto usada',
+          'esta cara esta moto',
+          'cuanto cuesta mantener una moto',
+        ],
+      },
+      {
+        // Computadoras y piezas usadas de Facebook Marketplace y Mercado Libre, cada PC comparada
+        // contra lo que salen hoy sus piezas (currency-computadoras). Va al lado de motos porque
+        // comparte la forma de directorio de avisos, no el tema.
+        to: '/computadoras-usadas-uruguay',
+        labelKey: 'nav.computadorasUsadas',
+        icon: 'mdi-laptop',
+        priority: 0.8,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'computadoras usadas uruguay',
+          'notebook usada uruguay',
+          'pc gamer usada uruguay',
+          'pc usada montevideo',
+          'placa de video usada uruguay',
+          'cuanto vale mi pc usada',
+        ],
+      },
+      {
+        // Tractores cortacésped, cortadoras de empuje y robots de Mercado Libre, Facebook
+        // Marketplace y tiendas de jardín (currency-cortacesped, 4/12/2026). Al lado de
+        // computadoras porque comparte la forma de directorio de avisos, no el tema.
+        to: '/cortadoras-de-cesped-uruguay',
+        labelKey: 'nav.cortadorasCesped',
+        icon: 'mdi-mower',
+        priority: 0.7,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'cortadora de cesped uruguay',
+          'cortadora de pasto uruguay',
+          'tractor cortacesped uruguay',
+          'tractor corta pasto usado',
+          'cortadora de cesped a nafta precio',
+          'robot cortacesped uruguay',
+        ],
+      },
+      {
+        // La tabla contra la que el directorio compara cada aviso, publicada sola: el precio de hoy
+        // de cada componente nuevo y usado, y cuánto sale armar unas PCs tipo.
+        to: '/precios-componentes-pc-uruguay',
+        labelKey: 'nav.preciosComponentesPc',
+        icon: 'mdi-chip',
+        priority: 0.7,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'precio placa de video uruguay',
+          'cuanto sale armar una pc uruguay',
+          'precio procesador uruguay',
+          'precio memoria ram uruguay',
+          'componentes de pc uruguay',
+          'armar pc gamer uruguay precio',
+        ],
+      },
+      {
+        // Las computadoras usadas que piden bastante menos que sus iguales o sus piezas, con la
+        // regla de las oportunidades de autos (24/11/2026).
+        to: '/oportunidades-computadoras-usadas-uruguay',
+        labelKey: 'nav.oportunidadesComputadoras',
+        icon: 'mdi-tag-arrow-down-outline',
+        priority: 0.7,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'notebook usada barata uruguay',
+          'oportunidades computadoras usadas',
+          'pc gamer barata uruguay',
+          'ofertas notebooks usadas montevideo',
+        ],
+      },
+      {
+        // Cuánto se pide por una notebook usada por marca, procesador, generación, RAM y chip de Mac.
+        to: '/precios-notebooks-usadas-uruguay',
+        labelKey: 'nav.preciosNotebooks',
+        icon: 'mdi-chart-box-outline',
+        priority: 0.7,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'precio notebook usada uruguay',
+          'cuanto sale una notebook usada',
+          'precio macbook usada uruguay',
+          'precio macbook air m1 uruguay',
+          'notebook i5 usada precio',
         ],
       },
       {
@@ -4871,6 +5232,44 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // El MCP de código abierto del INE (github.com/eduair94/ine-uruguay-mcp): copia del diseño
+        // del MCP del INE de España sobre las planillas del INE uruguayo. Demo en vivo de los cinco
+        // pasos contra mcp.cambio-uruguay.com/mcp/ine. Datos de la página en utils/ineMcp.ts.
+        to: '/mcp-ine-uruguay',
+        labelKey: 'nav.mcpIneUruguay',
+        icon: 'mdi-chart-box-outline',
+        priority: 0.6,
+        changefreq: 'monthly',
+        keywords: [
+          'mcp ine uruguay',
+          'api ine uruguay',
+          'estadisticas ine con ia',
+          'datos del ine para chatgpt',
+          'mcp estadisticas uruguay',
+          'ine uruguay datos abiertos',
+          'servidor mcp uruguay',
+        ],
+      },
+      {
+        // Módulo de Odoo (integrations/odoo/, probado en 16 a 19) que guarda cada día el tipo de
+        // cambio con la cotización del BROU o de una casa de cambio, desde la API pública; más un
+        // script XML-RPC para Odoo Online. Datos de la página en utils/odooRates.ts.
+        to: '/odoo-tipo-de-cambio-uruguay',
+        labelKey: 'nav.odooTipoDeCambio',
+        icon: 'mdi-swap-horizontal-circle-outline',
+        priority: 0.6,
+        changefreq: 'monthly',
+        keywords: [
+          'odoo tipo de cambio uruguay',
+          'odoo cotizacion dolar',
+          'actualizar tipo de cambio odoo',
+          'odoo brou',
+          'modulo odoo uruguay',
+          'odoo currency rate uruguay',
+          'erp tipo de cambio automatico',
+        ],
+      },
+      {
         // Chat en el navegador: un botón y el visitante entra a Puter con Google/Microsoft/Apple; la IA
         // se cobra a SU cuenta (cupo gratis mensual), nunca al sitio. Alternativa: su clave de Gemini.
         // Las tools salen del MCP (CORS).
@@ -4933,6 +5332,23 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'dataset',
           'mcp',
           'diario norte',
+        ],
+      },
+      {
+        to: '/quienes-usan-cambio-uruguay',
+        labelKey: 'showcase.nav',
+        icon: 'mdi-account-group-outline',
+        priority: 0.5,
+        changefreq: 'monthly',
+        keywords: [
+          'quién usa',
+          'casos de uso',
+          'widget cotización',
+          'cotización del día en mi web',
+          'iframe dólar',
+          'api cotizaciones',
+          'diario norte',
+          'el tema de hoy',
         ],
       },
       {
@@ -5201,6 +5617,9 @@ export const EXCLUDED_ROUTES: readonly string[] = Object.freeze([
   '/equipar-casa-uruguay/mi-lista',
   '/widget',
   '/cuenta',
+  // The ad-free donation: account plumbing, noindex, reached from the account menu and the
+  // donation card, never from the navigation.
+  '/cuenta/sin-publicidad',
   // The owner's Search Console dashboard: not content, not for readers, and its whole point is that
   // the queries it renders never become a public page.
   '/estadisticas-de-busqueda',
@@ -5212,6 +5631,9 @@ export const EXCLUDED_ROUTES: readonly string[] = Object.freeze([
   // final de los resultados, no es contenido para buscadores. Y su panel privado de lectura.
   '/opinion-alquileres',
   '/opiniones-alquileres',
+  // La opinión detallada del sitio (con capturas): se llega por un enlace que se comparte con
+  // quien dejó un comentario, noindex; no es contenido.
+  '/opinion-detallada',
   // Los hilos de Reddit para contestar: pública y para compartir por enlace, pero `noindex`. Es
   // casi entera texto de Reddit citado, y eso no tiene lugar en el menú ni en el sitemap.
   '/oportunidades-reddit',
@@ -5233,6 +5655,8 @@ export const EXCLUDED_ROUTES: readonly string[] = Object.freeze([
   // para "comparar autos usados" es /comparar-autos-usados-uruguay (modelos); se llega desde el
   // directorio, las tarjetas y cada ficha.
   '/autos-usados-uruguay/comparar',
+  // El de avisos de motos, igual (23/11/2026).
+  '/motos-usadas-uruguay/comparar',
 ])
 
 /**
@@ -5244,6 +5668,8 @@ export const UNLISTED_ROUTES: ReadonlyArray<{ to: string; priority: number; chan
   Object.freeze([
     { to: '/buscar', priority: 0.5, changefreq: 'monthly' },
     { to: '/reclamo-sodimac-compra-cancelada', priority: 0.7, changefreq: 'weekly' },
+    // El índice de las guías «Cómo sacar la tarjeta X»: lo alcanzan las fichas de cada tarjeta.
+    { to: '/como-sacar-tarjeta', priority: 0.6, changefreq: 'monthly' },
   ])
 
 /**
@@ -5261,6 +5687,10 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'venta-viviendas-uruguay/[key]': 'consumer',
   'autos-usados-uruguay/[key]': 'consumer',
   'motos-usadas-uruguay/[key]': 'consumer',
+  'motos-usadas-uruguay/aviso/[key]': 'consumer',
+  // La ficha de cada aviso de computadora o pieza usada (noindex, vence en días). Misma sección que
+  // su directorio.
+  'computadoras-usadas-uruguay/aviso/[slug]': 'consumer',
   'autos-usados-uruguay/precios/[slug]': 'consumer',
   'inmobiliarias-uruguay/[key]': 'consumer',
   'blog/[slug]': 'news',
@@ -5273,6 +5703,8 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'couriers-uruguay/[courier]': 'imports',
   'tarjetas-de-credito-uruguay/[programa]': 'banking',
   'tarjetas-de-debito-uruguay/[tarjeta]': 'banking',
+  // «Cómo sacar la tarjeta X»: una guía por ficha, en el mismo slug (utils/entityPageSlugs.ts).
+  'como-sacar-tarjeta/[tarjeta]': 'banking',
   'casas-de-cambio/[tipo]': 'houses',
   // Una página por institución del tarifario IAMC del MSP (/mutualista/casmu, /mutualista/comepa…).
   // Los slugs son los del propio archivo (utils/mutualistaPages.ts), el mismo mapa puro que leen el
@@ -5288,6 +5720,13 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   // Una ficha por tienda de /tiendas-online-uruguay. Los slugs son el registro curado de
   // utils/storeDirectory.ts; misma sección que el hub.
   'tiendas-online-uruguay/[tienda]': 'consumer',
+  // /emprendimientos-de-instagram-uruguay: una página por rubro de la taxonomía
+  // (utils/emprendimientos.ts) y una ficha por cuenta publicada (noindex). Misma sección que el hub.
+  // Una ficha por proyecto de /apps-hechas-en-uruguay (1/12/2026, colección `hechasenuyapps`);
+  // misma sección que el hub.
+  'apps-hechas-en-uruguay/[slug]': 'tools',
+  'emprendimientos-de-instagram-uruguay/[rubro]': 'consumer',
+  'emprendimientos-de-instagram-uruguay/cuenta/[handle]': 'consumer',
   // Una página por modelo de celular (marca+familia+almacenamiento) de /celulares-uruguay. El slug
   // es la propia `key` del modelo (classes/phones/identify.ts) y GET /api/phones/<slug> es la
   // misma fuente que decide si existe.
@@ -5304,6 +5743,10 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   // conviene" (>= 2 emisores). El corte vive en utils/bankosBrandPage.ts, compartido con el
   // sitemap y con la ruta de la API.
   'descuentos-con-tarjeta-uruguay/marca/[marca]': 'banking',
+  // Una página por LOCAL (~4.900): dirección aproximada, cómo llegar y otros descuentos cerca.
+  // `noindex, follow` y fuera del sitemap salvo que tenga contenido propio: marca con ficha
+  // aceptada y dirección (`locationPageIndexable`, utils/bankosSeo.ts, compartida con el sitemap).
+  'descuentos-con-tarjeta-uruguay/local/[local]': 'banking',
   'cotizacion/[moneda]': 'tools',
   'dolar/[departamento]': 'market',
   'frontera/[ruta]': 'houses',
@@ -5318,6 +5761,8 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'sucursales/[origin]/[[location]]': 'houses',
   'sillas-escritorio-uruguay/[slug]': 'news',
   'temas/[slug]': 'learn',
+  // El informe mensual congelado del termómetro del mercado; misma sección que su portada.
+  'termometro-del-mercado-uruguay/[mes]': 'consumer',
   'videos-de-economia-uruguay/[tema]': 'news',
 })
 

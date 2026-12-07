@@ -27,6 +27,7 @@ import {
   type PresentationFormat,
 } from '~/utils/presentationCanvas'
 import { encodePresentation, canEncodeFast } from '~/utils/presentationExport'
+import { saveBlob } from '~/utils/download'
 import { imageFocus, type PhotoFocus } from '~/utils/presentationFocus'
 import { renderPresentationMusic } from '~/utils/presentationMusic'
 import type { PropertyInsight } from '~/utils/propertyInsight'
@@ -426,14 +427,7 @@ const canSharePoster = computed(() => {
 })
 
 function saveFile(file: File) {
-  const url = URL.createObjectURL(file)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = file.name
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+  saveBlob(file, file.name)
 }
 
 function downloadPoster() {
@@ -699,6 +693,7 @@ onBeforeUnmount(() => {
 <template>
   <VCard
     ref="root"
+    variant="elevated"
     theme="dark"
     class="presentation"
     :class="`presentation--${format}`"
@@ -726,9 +721,8 @@ onBeforeUnmount(() => {
         :height="PRESENTATION_SIZE[format].height"
         @click="toggle"
       />
-      <div v-if="status === 'loading'" class="presentation__overlay" aria-live="polite">
-        <VProgressCircular indeterminate color="white" />
-        <span>Preparando la presentación…</span>
+      <div v-if="status === 'loading'" class="presentation__overlay">
+        <LoadingState on-dark label="Preparando la presentación…" />
       </div>
       <button
         v-else-if="status !== 'playing'"
@@ -900,12 +894,15 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <details v-if="transcript.length" class="presentation__transcript">
-      <summary>Transcripción</summary>
+    <CollapsibleSection
+      v-if="transcript.length"
+      class="presentation__transcript"
+      title="Transcripción"
+    >
       <ol>
         <li v-for="(line, index) in transcript" :key="index">{{ line }}</li>
       </ol>
-    </details>
+    </CollapsibleSection>
   </VCard>
 </template>
 
@@ -974,6 +971,7 @@ onBeforeUnmount(() => {
   padding: 10px 16px 0;
 }
 .presentation__segment {
+  /* on-dark */
   flex-basis: 0;
   height: 6px;
   padding: 0;
@@ -1016,6 +1014,7 @@ onBeforeUnmount(() => {
   opacity: 0.78;
 }
 .presentation__poster {
+  /* on-dark */
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1035,16 +1034,13 @@ onBeforeUnmount(() => {
   font-size: 0.875rem;
 }
 .presentation__transcript {
-  padding: 0 16px 16px;
-  font-size: 0.875rem;
-}
-.presentation__transcript summary {
-  cursor: pointer;
-  opacity: 0.85;
+  margin: 0 16px 16px;
+  width: auto;
 }
 .presentation__transcript ol {
-  margin: 8px 0 0;
+  margin: 0;
   padding-left: 20px;
+  font-size: 0.875rem;
   opacity: 0.88;
 }
 </style>

@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         ¿Cuánto sale la partida de nacimiento en Uruguay?
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         La pregunta ya no se contesta con un precio sino con una fecha. Si el nacimiento se
         inscribió <strong>desde el 1º de enero de 2022</strong>, la partida es digital y
         <strong>no tiene costo</strong>: se descarga en línea. Si es anterior, es manuscrita y sale
@@ -15,7 +15,7 @@
         {{ verificado }}.
       </p>
 
-      <VCard class="answer-card pa-5 pa-md-6" variant="flat">
+      <VCard class="answer-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-file-certificate-outline" color="primary" class="mr-3 mt-1" />
           <div>
@@ -54,7 +54,7 @@
         </thead>
         <tbody>
           <tr v-for="fee in PARTIDA_FEES" :key="fee.key">
-            <td data-label="Modalidad">
+            <td data-label="">
               <span class="font-weight-medium">{{ fee.label }}</span>
             </td>
             <td data-label="Costo" class="text-right text-no-wrap">
@@ -72,7 +72,7 @@
         </tbody>
       </VTable>
 
-      <VCard class="note-card pa-5 pa-md-6 mt-5" variant="flat">
+      <VCard class="note-card cu-surface pa-5 pa-md-6 mt-5" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-cash-clock" color="warning" class="mr-3 mt-1" />
           <div>
@@ -100,7 +100,7 @@
 
       <VRow>
         <VCol cols="12" md="6">
-          <VCard class="cut-card pa-5 h-100" variant="flat">
+          <VCard class="cut-card cu-surface pa-5 h-100" variant="flat">
             <div class="text-overline mb-2">Hecho ocurrido en Uruguay</div>
             <p class="cut-figure mb-2">Desde el 1/1/2022</p>
             <p class="waiver-text mb-0">
@@ -111,7 +111,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard class="cut-card pa-5 h-100" variant="flat">
+          <VCard class="cut-card cu-surface pa-5 h-100" variant="flat">
             <div class="text-overline mb-2">Hecho ocurrido en el extranjero</div>
             <p class="cut-figure mb-2">Inscripto desde {{ PARTIDA_FOREIGN_DIGITAL_SINCE_YEAR }}</p>
             <p class="waiver-text mb-0">
@@ -142,7 +142,7 @@
         </thead>
         <tbody>
           <tr v-for="row in PARTIDA_DEADLINES" :key="row.key">
-            <td data-label="Vía">
+            <td data-label="">
               <span class="font-weight-medium">{{ row.via }}</span>
             </td>
             <td data-label="Plazo">{{ row.plazo }}</td>
@@ -186,7 +186,7 @@
 
       <VRow>
         <VCol v-for="item in PARTIDA_APOSTILLA" :key="item.key" cols="12" md="6">
-          <VCard class="waiver-card pa-5 h-100" variant="flat">
+          <VCard class="cu-surface pa-5 h-100" variant="flat">
             <div class="d-flex align-center justify-space-between mb-3">
               <div class="font-weight-bold">{{ item.label }}</div>
               <VChip color="warning" variant="tonal" size="small">{{ pesos(item.arancel) }}</VChip>
@@ -206,7 +206,7 @@
 
       <VRow>
         <VCol v-for="fact in PARTIDA_FACTS" :key="fact.key" cols="12" md="6">
-          <VCard class="fact-card pa-5 h-100" variant="flat">
+          <VCard class="cu-surface pa-5 h-100" variant="flat">
             <div class="font-weight-bold mb-2">{{ fact.titulo }}</div>
             <p class="waiver-text text-medium-emphasis mb-0">{{ fact.detalle }}</p>
           </VCard>
@@ -224,7 +224,7 @@
 
       <VRow>
         <VCol v-for="item in PARTIDA_UNPUBLISHED" :key="item.key" cols="12" md="4">
-          <VCard class="unpublished-card pa-5 h-100" variant="flat">
+          <VCard class="cu-surface pa-5 h-100" variant="flat">
             <div class="font-weight-bold mb-2">{{ item.pregunta }}</div>
             <p class="waiver-text text-medium-emphasis mb-0">{{ item.porQue }}</p>
           </VCard>
@@ -425,12 +425,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .sources-note {
   max-width: 72ch;
@@ -447,19 +441,9 @@ useHead(() => ({
   font-size: 1.25rem;
   font-weight: 700;
   line-height: 1.3;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
-.answer-card,
-.note-card,
-.waiver-card,
-.cut-card,
-.fact-card,
-.unpublished-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 14px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .answer-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }
@@ -487,15 +471,15 @@ useHead(() => ({
   line-height: 1.5;
 }
 .sources-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
 }
 .sources-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .faq-panels {
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
 }
 </style>

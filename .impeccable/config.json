@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/rentals/fixtures/*.html"
+        ],
+        "createdAt": "2026-12-04T12:19:34.365Z",
+        "reason": "Copias de páginas de Mercado Libre y Casasweb guardadas como fixtures de los parsers; no son interfaz del sitio"
+      }
+    ]
+  }
+}

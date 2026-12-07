@@ -1,7 +1,7 @@
 <!-- Neighbourhood figures vs asking rent per m². Reads the analysis the zone job stores daily. -->
 <template>
   <section class="price-impact" :aria-labelledby="headingId" data-testid="rental-zone-impact">
-    <h2 :id="headingId">{{ t('title') }}</h2>
+    <h2 :id="headingId" class="cu-section-title">{{ t('title') }}</h2>
     <p v-if="!impact || !current" class="notice">{{ t('unavailable') }}</p>
     <template v-else>
       <p class="intro">
@@ -102,74 +102,82 @@
       <p v-if="!impact.attributes.some(item => item.attribute === 'luz')" class="meta">
         {{ t('powerPending') }}
       </p>
-      <details class="block">
-        <summary>{{ t('summary') }}</summary>
-        <table class="table">
-          <thead>
-            <tr>
-              <th scope="col">{{ t('attribute') }}</th>
-              <th scope="col">{{ t('effect') }}</th>
-              <th scope="col">{{ t('verdict') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="item in impact.attributes" :key="item.attribute">
-              <th scope="row">{{ t(`name_${item.attribute}`) }}</th>
-              <td>
-                {{ signed(item.pct) }} % ({{
-                  t('range', { low: signed(item.pctLow), high: signed(item.pctHigh) })
-                }})
-              </td>
-              <td>{{ verdictLabel(item.verdict) }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </details>
-      <details v-if="impact.joint" class="block">
-        <summary>{{ t('jointTitle') }}</summary>
-        <p class="meta">
-          {{
-            t('jointHint', { r2: decimal(impact.joint.r2, 2), zones: number(impact.joint.zones) })
-          }}
-        </p>
-        <table class="table">
-          <thead>
-            <tr>
-              <th scope="col">{{ t('attribute') }}</th>
-              <th scope="col">{{ t('perSd') }}</th>
-              <th scope="col">{{ t('interval') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="item in impact.joint.coefficients" :key="item.attribute">
-              <th scope="row">{{ t(`name_${item.attribute}`) }}</th>
-              <td>{{ signed(item.pctPerSd) }} %</td>
-              <td>{{ t('range', { low: signed(item.low), high: signed(item.high) }) }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </details>
-      <details class="block">
-        <summary>{{ t('tableTitle') }}</summary>
-        <table class="table">
-          <thead>
-            <tr>
-              <th scope="col">{{ t('zone') }}</th>
-              <th scope="col">{{ t(`name_${current.attribute}`) }}</th>
-              <th scope="col">{{ t('rentM2') }}</th>
-              <th scope="col">{{ t('listings') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="point in sortedPoints" :key="point.zone">
-              <th scope="row">{{ point.name }}</th>
-              <td>{{ decimal(point.x, 1) }}</td>
-              <td>$ {{ number(point.y) }}</td>
-              <td>{{ number(point.n) }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </details>
+      <VExpansionPanels class="blocks" multiple eager>
+        <VExpansionPanel value="summary">
+          <VExpansionPanelTitle>{{ t('summary') }}</VExpansionPanelTitle>
+          <VExpansionPanelText>
+            <VTable class="table cu-mobile-cards" density="compact">
+              <thead>
+                <tr>
+                  <th scope="col">{{ t('attribute') }}</th>
+                  <th scope="col">{{ t('effect') }}</th>
+                  <th scope="col">{{ t('verdict') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="item in impact.attributes" :key="item.attribute">
+                  <td data-label="" class="table__name">{{ t(`name_${item.attribute}`) }}</td>
+                  <td :data-label="t('effect')">
+                    {{ signed(item.pct) }} % ({{
+                      t('range', { low: signed(item.pctLow), high: signed(item.pctHigh) })
+                    }})
+                  </td>
+                  <td :data-label="t('verdict')">{{ verdictLabel(item.verdict) }}</td>
+                </tr>
+              </tbody>
+            </VTable>
+          </VExpansionPanelText>
+        </VExpansionPanel>
+        <VExpansionPanel v-if="impact.joint" value="joint">
+          <VExpansionPanelTitle>{{ t('jointTitle') }}</VExpansionPanelTitle>
+          <VExpansionPanelText>
+            <p class="meta">
+              {{
+                t('jointHint', {
+                  r2: decimal(impact.joint.r2, 2),
+                  zones: number(impact.joint.zones),
+                })
+              }}
+            </p>
+            <VTable class="table cu-mobile-cards" density="compact">
+              <thead>
+                <tr>
+                  <th scope="col">{{ t('attribute') }}</th>
+                  <th scope="col">{{ t('perSd') }}</th>
+                  <th scope="col">{{ t('interval') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="item in impact.joint.coefficients" :key="item.attribute">
+                  <td data-label="" class="table__name">{{ t(`name_${item.attribute}`) }}</td>
+                  <td :data-label="t('perSd')">{{ signed(item.pctPerSd) }} %</td>
+                  <td :data-label="t('interval')">
+                    {{ t('range', { low: signed(item.low), high: signed(item.high) }) }}
+                  </td>
+                </tr>
+              </tbody>
+            </VTable>
+          </VExpansionPanelText>
+        </VExpansionPanel>
+        <VExpansionPanel value="zones">
+          <VExpansionPanelTitle>{{ t('tableTitle') }}</VExpansionPanelTitle>
+          <VExpansionPanelText>
+            <!-- Una fila por barrio: tabla de registros. En el teléfono cada barrio se apila con sus
+             rótulos, y en pantallas anchas se ordena por cualquier columna. -->
+            <DataTableTools
+              :tools="false"
+              :headers="zoneHeaders"
+              :items="sortedPoints"
+              density="compact"
+              class="zones-table"
+            >
+              <template #item.x="{ item }">{{ decimal(item.x, 1) }}</template>
+              <template #item.y="{ item }">$ {{ number(item.y) }}</template>
+              <template #item.n="{ item }">{{ number(item.n) }}</template>
+            </DataTableTools>
+          </VExpansionPanelText>
+        </VExpansionPanel>
+      </VExpansionPanels>
       <p class="meta">{{ t('updated', { date: date(impact.generatedAt) }) }}</p>
     </template>
   </section>
@@ -219,6 +227,13 @@ const points = computed<Point[]>(() =>
   }))
 )
 const sortedPoints = computed(() => [...points.value].sort((a, b) => b.y - a.y))
+/** La tabla de barrios: las columnas llevan el número crudo, así que ordenan como números. */
+const zoneHeaders = computed(() => [
+  { title: t('zone'), key: 'name' },
+  { title: current.value ? t(`name_${current.value.attribute}`) : '', key: 'x' },
+  { title: t('rentM2'), key: 'y' },
+  { title: t('listings'), key: 'n' },
+])
 
 const W = 640,
   H = 360
@@ -336,13 +351,10 @@ function sentence(item: RentalZoneImpact['attributes'][number]) {
 .price-impact {
   margin-top: 32px;
 }
-:where(.price-impact) :where(h2, p) {
-  margin: 0;
-}
-h2 {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
+@layer vuetify-overrides.cu-reset {
+  :where(.price-impact) :where(h2, p) {
+    margin: 0;
+  }
 }
 .intro {
   margin-top: 8px !important;
@@ -417,35 +429,22 @@ svg {
   fill: rgb(var(--v-theme-on-surface));
   font-size: 12px;
 }
-.block {
+.blocks {
   margin-top: 12px;
-  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-.block summary {
-  cursor: pointer;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  font-weight: 600;
 }
 .table {
-  width: 100%;
   max-width: 760px;
-  border-collapse: collapse;
-  font-size: 0.875rem;
   margin-bottom: 8px;
 }
 .table th,
 .table td {
-  padding: 6px 8px;
-  text-align: left;
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   font-variant-numeric: tabular-nums;
 }
-.table thead th {
-  font-weight: 600;
-}
-.table tbody th {
+.table__name {
   font-weight: 500;
+}
+.zones-table {
+  max-width: 760px;
+  font-variant-numeric: tabular-nums;
 }
 </style>

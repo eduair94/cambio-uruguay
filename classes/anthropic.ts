@@ -18,8 +18,9 @@
 //     keeps going and bills a card, which is the opposite of the point. So every call's estimated
 //     cost is appended to `.anthropic-usage/<YYYY-MM>.jsonl` (label and dollars, never the key),
 //     shared by every cron process, and a key whose month reaches ANTHROPIC_KEY_MONTHLY_CAP_USD
-//     (default 25; 0 = no cap) is skipped until the month turns. Other projects spend the same
-//     keys, so this cap is this project's share, not the organisation's total.
+//     (default 25; 0 = no cap; one number or `label=usd` per key) is skipped until the month
+//     turns. Other projects spend the same keys, so this cap is this project's share, not the
+//     organisation's total — set it per label to "included credit − the other projects' caps".
 //
 //  2. A DEAD KEY IS LEARNED ONCE PER PROCESS. No credit left (402, or the 400 that says "credit
 //     balance is too low"), a spend cap reached, a revoked key (401) or a disabled organisation
@@ -59,9 +60,29 @@ export type ClaudeEffort = "low" | "medium" | "high";
 
 export interface ClaudeCallOptions {
   system?: string;
+  /**
+   * Mark the system prompt as a cache breakpoint. Worth it for a job that sends the same long
+   * instructions on every call within minutes (the photo jobs); a prefix under the model's minimum
+   * (512 tokens on Haiku 5.5) silently does not cache and costs nothing extra.
+   */
+  cacheSystem?: boolean;
+  /**
+   * Another Claude model for this one call (default ANTHROPIC_MODEL). For a job that must not depend
+   * on the router's default — the blind labelers of classes/photofacts compare Haiku against Opus and
+   * Sonnet. Billed and capped like every other call.
+   */
+  model?: string;
   maxTokens?: number;
   timeoutMs?: number;
   effort?: ClaudeEffort;
+}
+
+/** Tokens of one call, as the response's usage block reports them. */
+export interface ClaudeUsage {
+  input: number;
+  output: number;
+  cacheRead: number;
+  cacheWrite: number;
 }
 
 export interface ClaudeReply {
@@ -196,11 +217,32 @@ function label(key: string): string {
 const DEFAULT_MONTHLY_CAP_USD = 25;
 const LEDGER_REFRESH_MS = 5 * 60_000;
 
-function monthlyCapUsd(): number {
-  const raw = (process.env.ANTHROPIC_KEY_MONTHLY_CAP_USD ?? "").trim();
-  if (!raw) return DEFAULT_MONTHLY_CAP_USD;
-  const value = Number(raw);
-  return Number.isFinite(value) && value >= 0 ? value : DEFAULT_MONTHLY_CAP_USD;
+const asCap = (raw: string): number | null => {
+  const value = Number(raw.trim());
+  return raw.trim() && Number.isFinite(value) && value >= 0 ? value : null;
+};
+
+/**
+ * The cap for one label. `ANTHROPIC_KEY_MONTHLY_CAP_USD` is either one number for every key (`25`)
+ * or per label, with an optional bare number as the default for the rest (`a=110,b=10,c=10` or
+ * `30;a=110`). Per label because the plans differ (an Ultra organisation includes twice the credit
+ * of a Max one) and so does what the owner's other projects already reserve on each key: the only
+ * cap that guarantees an organisation never spends past its included credit is "plan − the other
+ * projects' caps", and that number is different for every key. Unparseable entries are ignored.
+ */
+function monthlyCapUsd(keyLabel: string): number {
+  let fallback = DEFAULT_MONTHLY_CAP_USD;
+  let mine: number | null = null;
+  for (const item of (process.env.ANTHROPIC_KEY_MONTHLY_CAP_USD ?? "").split(/[\s,;]+/)) {
+    if (!item) continue;
+    const eq = item.indexOf("=");
+    if (eq < 0) {
+      fallback = asCap(item) ?? fallback;
+    } else if (item.slice(0, eq).trim() === keyLabel) {
+      mine = asCap(item.slice(eq + 1)) ?? mine;
+    }
+  }
+  return mine ?? fallback;
 }
 
 const usageDir = (): string => process.env.ANTHROPIC_USAGE_DIR || path.join(process.cwd(), ".anthropic-usage");
@@ -272,9 +314,9 @@ function recordSpend(keyLabel: string, model: string, usd: number): void {
 }
 
 function overCap(key: string): boolean {
-  const cap = monthlyCapUsd();
-  if (cap <= 0) return false;
   const name = label(key);
+  const cap = monthlyCapUsd(name);
+  if (cap <= 0) return false;
   const spent = monthSpend().get(name) ?? 0;
   if (spent < cap) return false;
   if (!cappedWarned.has(name)) {
@@ -440,11 +482,23 @@ function baseParams(
   extraOutput: Partial<Anthropic.OutputConfig> = {}
 ): Anthropic.MessageStreamParams {
   return {
-    model: anthropicModel(),
+    model: opts.model?.trim() || anthropicModel(),
     max_tokens: opts.maxTokens ?? DEFAULT_MAX_TOKENS,
     messages: [{ role: "user", content }],
     output_config: { effort: effort(opts), ...extraOutput },
-    ...(opts.system ? { system: opts.system } : {}),
+    ...(opts.system
+      ? { system: opts.cacheSystem ? [{ type: "text" as const, text: opts.system, cache_control: { type: "ephemeral" as const } }] : opts.system }
+      : {}),
+  };
+}
+
+function usageOf(message: any): ClaudeUsage {
+  const used = message?.usage;
+  return {
+    input: Number(used?.input_tokens) || 0,
+    output: Number(used?.output_tokens) || 0,
+    cacheRead: Number(used?.cache_read_input_tokens) || 0,
+    cacheWrite: Number(used?.cache_creation_input_tokens) || 0,
   };
 }
 
@@ -578,7 +632,7 @@ export async function askClaudeWithImages(
   prompt: string,
   images: ReadonlyArray<{ data: Buffer; mimeType: string }>,
   opts: ClaudeCallOptions & { schema?: unknown } = {}
-): Promise<{ text: string; value?: unknown; model: string } | null> {
+): Promise<{ text: string; value?: unknown; model: string; usage: ClaudeUsage; costUsd: number } | null> {
   const mimes = images.map((image) => sniffImageMime(image.data));
   if (!images.length || mimes.some((mime) => !mime)) return null;
   const content: Anthropic.ContentBlockParam[] = [
@@ -594,17 +648,22 @@ export async function askClaudeWithImages(
   const text = textOf(res.message);
   if (!text) return null;
   const model = String(res.message?.model || anthropicModel());
-  if (!opts.schema) return { text, model };
+  const usage = usageOf(res.message);
+  const costUsd = estimateClaudeCostUsd(model, res.message?.usage);
+  if (!opts.schema) return { text, model, usage, costUsd };
   const value = parseJsonText(text);
-  return value === undefined ? null : { text, value, model };
+  return value === undefined ? null : { text, value, model, usage, costUsd };
 }
 
 // ── Web search, behind ANTHROPIC_GROUNDED=1 ─────────────────────────────────────────────────────
 //
-// Off by default, by the maintainer's decision of 2026-11-22: Claude bills $10 per 1,000 searches AND
-// bills the pages it reads as input tokens, which Gemini's grounding does not, so on these jobs a
-// dollar of credit buys 10–20 times less Gemini spend than on plain text. The adapter exists so the
-// switch is an env var, not a deploy.
+// Off unless the env says "1". On in production since 2026-11-22, by the maintainer's decision, for
+// QUALITY, not money: measured that day on the four figures jobs, Claude answered every question
+// with sources and read the BCU's new usury cap, while Gemini's grounded replies came back with no
+// sources and the previous quarter's figure. It costs more credit — $10 per 1,000 searches plus the
+// pages read as input tokens, about $0.04 a call against Gemini's free 1,500 searches a day — which
+// is why it rides on the per-label monthly cap (1b): a key that reaches it sends the search back to
+// Gemini, and the caps are set so no organisation spends past its included credit.
 
 /** `"1"` and nothing else, so a typo never starts spending on searches. */
 export function claudeGroundedEnabled(): boolean {

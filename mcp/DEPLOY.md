@@ -4,13 +4,27 @@ The MCP server runs as a pm2 process (`currency-mcp`, defined in the repo-root
 `ecosystem.config.js`) in HTTP mode, fronted by nginx at
 `https://mcp.cambio-uruguay.com/mcp`. Stateless and read-only.
 
+**Since 2026-12-03 a merge deploys it.** `.github/workflows/deploy.yml` runs the MCP tests when
+`mcp/` changes (job `MCP unit tests`), and `scripts/deploy-backend.sh` ends by calling
+`scripts/deploy-mcp.sh`: it builds into `mcp/dist_staging` only when the fingerprint of `mcp/`
+(its git tree + the Node version) differs from the one in the live `mcp/dist/.build-fingerprint`,
+swaps, reloads `currency-mcp` and checks `/health`; if it does not answer, the previous build goes
+back and the job goes red. `gh workflow run deploy.yml --ref main -f force=true` rebuilds anyway.
+
+What it cannot do for you: bump `ine-uruguay-mcp` inside its current range. `npm install` keeps a
+version the server's lockfile already satisfies, so a patch release needs
+`npm install ine-uruguay-mcp@^X.Y.Z` on the box once (then `git checkout -- mcp/package.json`).
+The steps below are the manual fallback and the first-time setup.
+
 ## 1. Build on the server
 
 ```bash
 ssh root@104.234.204.107 -p 2223
 cd /path/to/cambio-uruguay
 git pull
-cd mcp && npm ci && npm run build && cd ..
+# npm install, not npm ci: mcp/package-lock.json is gitignored, so a new dependency
+# (ine-uruguay-mcp, a github: dependency built on install) is never in the server's lock.
+cd mcp && npm install --no-audit --no-fund && npm run build && cd ..
 ```
 
 ## 2. Start / reload pm2
@@ -25,7 +39,7 @@ Verify locally on the box:
 
 ```bash
 curl -s http://localhost:8788/health      # → {"status":"ok","toolsets":[...]}
-# tools per toolset (29 at /mcp, 8 at /mcp/alquileres, 6 at /mcp/autos, 5 at /mcp/productos, 3 at /mcp/sitio):
+# tools per toolset (39 at /mcp, 8 at /mcp/alquileres, 6 at /mcp/autos, 5 at /mcp/computadoras, 5 at /mcp/productos, 3 at /mcp/sitio, 5 at /mcp/ine):
 curl -s -X POST http://localhost:8788/mcp/alquileres \
   -H "content-type: application/json" -H "accept: application/json, text/event-stream" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | grep -o '"name":"[a-z_]*"' | sort -u

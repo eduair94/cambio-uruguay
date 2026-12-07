@@ -1,12 +1,11 @@
 <template>
-  <details
+  <CollapsibleSection
     v-if="references.length"
-    ref="details"
+    v-model:open="isOpen"
     class="provider-reviews"
     :lang="locale"
-    @toggle="toggle"
+    :title="`${c.title} (${references.length})`"
   >
-    <summary>{{ c.title }} ({{ references.length }})</summary>
     <p class="review-note">{{ c.scope }}</p>
     <p v-if="references.some(reference => reference.live)" class="review-note">{{ c.liveHint }}</p>
     <div v-for="reference in references" :key="reference.key" class="review-source">
@@ -15,7 +14,7 @@
         <span lang="es">{{ reference.label }}</span>
       </p>
       <template v-if="reference.live">
-        <p v-if="loading[reference.key]" role="status" class="review-note">{{ c.loading }}</p>
+        <LoadingState v-if="loading[reference.key]" :label="c.loading" />
         <template v-else-if="results[reference.key]?.status === 'ok'">
           <p class="review-score">
             <strong>{{ number(results[reference.key]!.rating!, 1) }} / 5</strong>
@@ -93,7 +92,7 @@
       </div>
     </div>
     <p class="review-note">{{ c.caution }}</p>
-  </details>
+  </CollapsibleSection>
   <p v-else class="no-reviews" :lang="locale">{{ c.none }}</p>
 </template>
 
@@ -110,7 +109,8 @@ const references = computed(() =>
 )
 const results = ref<Record<string, MovingReviewsResult>>({})
 const loading = ref<Record<string, boolean>>({})
-const details = ref<HTMLDetailsElement>()
+/** The panel's open state (v-model of the CollapsibleSection). It only changes after hydration. */
+const isOpen = ref(false)
 let open = false
 let generation = 0
 const controllers = new Map<string, AbortController>()
@@ -122,13 +122,7 @@ function clear() {
   loading.value = {}
 }
 onBeforeUnmount(clear)
-onMounted(() => {
-  // A native details element can open while this row is still waiting for hydration.
-  void setOpen(Boolean(details.value?.open))
-})
-function toggle(event: Event) {
-  return setOpen((event.currentTarget as HTMLDetailsElement).open)
-}
+watch(isOpen, nextOpen => void setOpen(nextOpen))
 async function setOpen(nextOpen: boolean) {
   if (nextOpen === open) return
   open = nextOpen
@@ -144,7 +138,7 @@ async function setOpen(nextOpen: boolean) {
   }
 }
 async function load(reference: MovingReviewReference) {
-  if (!details.value?.open) return
+  if (!isOpen.value) return
   open = true
   if (loading.value[reference.key]) return
   const version = generation
@@ -220,15 +214,6 @@ function checkedDate(value: string) {
 <style scoped>
 .provider-reviews {
   margin-top: 16px;
-}
-.provider-reviews summary {
-  padding: 12px 0;
-  cursor: pointer;
-  font-weight: 600;
-}
-.provider-reviews summary:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 3px;
 }
 .review-source {
   padding: 16px 0;

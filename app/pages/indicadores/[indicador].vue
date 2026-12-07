@@ -3,7 +3,7 @@
     <!-- Header with the headline value -->
     <v-row>
       <v-col cols="12">
-        <v-card class="overflow-hidden" elevation="8">
+        <v-card variant="elevated" class="overflow-hidden" elevation="8">
           <div class="bg-gradient-indicador pa-6 on-dark">
             <div class="d-flex align-center ga-4 flex-wrap">
               <v-avatar size="56" class="d-none d-md-flex bg-white">
@@ -41,6 +41,13 @@
                 }}</a>
                 (IMPO), publicado el {{ isoDayLabelEs(indicator.legal.published) }}
               </div>
+              <div v-else-if="indicator.createdBy" class="text-caption text-grey indicador-note">
+                Creada por
+                <a :href="indicator.createdBy.url" target="_blank" rel="noopener noreferrer">{{
+                  indicator.createdBy.act
+                }}</a>
+                (IMPO), publicada el {{ isoDayLabelEs(indicator.createdBy.published) }}
+              </div>
               <v-spacer class="d-none d-sm-flex" />
               <ShareButtons :url="canonicalUrl" :text="`Valor de la ${indicator.name} hoy`" />
             </div>
@@ -52,7 +59,7 @@
     <!-- Two-way converter -->
     <v-row class="mt-2">
       <v-col cols="12">
-        <v-card>
+        <v-card variant="elevated">
           <v-card-title class="d-flex align-center py-3">
             <v-icon start>mdi-calculator-variant</v-icon>
             Conversor de {{ indicator.abbr }} a pesos
@@ -102,7 +109,7 @@
     <!-- Equivalence table + month-by-month series -->
     <v-row v-if="equivalences.length || hasHistory" class="mt-2">
       <v-col v-if="equivalences.length" cols="12" :md="hasHistory ? 6 : 12">
-        <v-card class="h-100">
+        <v-card variant="elevated" class="h-100">
           <v-card-title tag="h2" class="d-flex align-center py-3 text-h6">
             <v-icon start>mdi-table</v-icon>
             Cuánto son las {{ indicator.abbr }} en pesos
@@ -149,6 +156,21 @@
               >.
             </p>
             <p
+              v-else-if="indicator.code === 'UP'"
+              class="text-body-2 mt-3 mb-0 indicador-note"
+              data-testid="indicador-up-note"
+            >
+              La UP sigue a los salarios igual que la
+              <NuxtLink :to="localePath('/indicadores/unidad-reajustable')"
+                >Unidad Reajustable</NuxtLink
+              >, pero se mueve todos los días en vez de una vez por mes; la
+              <NuxtLink :to="localePath('/indicadores/unidad-indexada')">Unidad Indexada</NuxtLink>
+              sigue a la inflación. Las tres, lado a lado, en
+              <NuxtLink :to="localePath('/guias/ui-ur-bpc-diferencias')"
+                >UI, UR y BPC: diferencias</NuxtLink
+              >.
+            </p>
+            <p
               v-else-if="indicator.legal && publishedValue !== null"
               class="text-body-2 mt-3 mb-0 indicador-note"
               data-testid="indicador-bpc-uses"
@@ -168,45 +190,49 @@
         </v-card>
       </v-col>
       <v-col v-if="hasHistory" cols="12" :md="equivalences.length ? 6 : 12">
-        <v-card class="h-100">
+        <v-card variant="elevated" class="h-100">
           <v-card-title tag="h2" class="d-flex align-center py-3 text-h6">
             <v-icon start>mdi-chart-timeline-variant</v-icon>
             {{ indicator.abbr }} mes a mes
           </v-card-title>
           <v-card-text>
             <p v-if="yearChangeText" class="text-body-2 mb-3">{{ yearChangeText }}</p>
-            <!-- En un teléfono la tabla se desborda: el desplazamiento vive en este div enfocable
-                 para que se pueda mover con el teclado (axe scrollable-region-focusable). -->
-            <div
-              class="indicador-scroll"
-              tabindex="0"
-              role="region"
-              :aria-label="`${indicator.abbr} mes a mes`"
+            <!-- En un teléfono cada mes es una tarjeta (cu-mobile-cards): no hay nada que deslizar
+                 de costado, así que no hace falta una región con foco para desplazarla. -->
+            <VTable
+              density="compact"
+              class="cu-mobile-cards indicador-table"
+              data-testid="indicador-history"
             >
-              <VTable density="compact" class="indicador-table" data-testid="indicador-history">
-                <thead>
-                  <tr>
-                    <th scope="col">Mes</th>
-                    <th scope="col" class="text-right">
-                      {{ indicator.code === 'UI' ? 'Valor al cierre' : 'Valor' }}
-                    </th>
-                    <th scope="col" class="text-right">Variación</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="(m, i) in historyRows" :key="m.month">
-                    <td>
-                      {{ capitalize(monthLabelEs(m.month)) }}
-                      <span v-if="i === 0 && indicator.code === 'UI'" class="text-grey">
-                        (en curso)</span
-                      >
-                    </td>
-                    <td class="text-right">{{ formatPesos(m.value, indicator.decimals) }}</td>
-                    <td class="text-right">{{ formatChange(m.changePct) }}</td>
-                  </tr>
-                </tbody>
-              </VTable>
-            </div>
+              <thead>
+                <tr>
+                  <th scope="col">Mes</th>
+                  <th scope="col" class="text-right">
+                    {{ indicator.code === 'UI' ? 'Valor al cierre' : 'Valor' }}
+                  </th>
+                  <th scope="col" class="text-right">Variación</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(m, i) in historyRows" :key="m.month">
+                  <td data-label="">
+                    {{ capitalize(monthLabelEs(m.month)) }}
+                    <span v-if="i === 0 && indicator.code === 'UI'" class="text-grey">
+                      (en curso)</span
+                    >
+                  </td>
+                  <td
+                    :data-label="indicator.code === 'UI' ? 'Valor al cierre' : 'Valor'"
+                    class="text-right"
+                  >
+                    {{ formatPesos(m.value, indicator.decimals) }}
+                  </td>
+                  <td data-label="Variación" class="text-right">
+                    {{ formatChange(m.changePct) }}
+                  </td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-caption text-grey mt-2 mb-0">
               Serie del Banco Central del Uruguay. La variación compara con el mes anterior.
             </p>
@@ -218,15 +244,32 @@
     <!-- What it is -->
     <v-row class="mt-2">
       <v-col cols="12" md="7">
-        <v-card class="h-100">
+        <v-card variant="elevated" class="h-100">
           <v-card-title class="d-flex align-center py-3">
             <v-icon start>mdi-information-outline</v-icon>
             ¿Qué es la {{ indicator.name }}?
           </v-card-title>
           <v-card-text>
             <p class="text-body-1 indicador-prose mb-4">{{ indicator.whatItIs }}</p>
-            <h3 class="text-subtitle-1 font-weight-bold mb-2">¿Para qué se usa?</h3>
-            <v-list density="compact" class="bg-transparent pa-0">
+            <!-- Cuando ninguna norma dice en qué se usa la unidad, el título NO promete una
+                 respuesta y el cuerpo dice qué se leyó para saberlo. Ver `IndicatorUnknownUse`. -->
+            <h3 class="text-subtitle-1 font-weight-bold mb-2">
+              {{ indicator.useUnknown ? indicator.useUnknown.heading : '¿Para qué se usa?' }}
+            </h3>
+            <template v-if="indicator.useUnknown">
+              <p class="text-body-2 indicador-prose mb-3" data-testid="indicador-use-unknown">
+                {{ indicator.useUnknown.body }}
+              </p>
+              <p class="text-caption text-grey mb-1">
+                Lo que se revisó el {{ isoDayLabelEs(indicator.useUnknown.seenOn) }}:
+              </p>
+              <ul class="text-body-2 indicador-sources">
+                <li v-for="src in indicator.useUnknown.checked" :key="src.url">
+                  <a :href="src.url" target="_blank" rel="noopener noreferrer">{{ src.label }}</a>
+                </li>
+              </ul>
+            </template>
+            <v-list v-else density="compact" class="bg-transparent pa-0">
               <v-list-item
                 v-for="(use, i) in indicator.usedFor"
                 :key="i"
@@ -243,7 +286,7 @@
         </v-card>
       </v-col>
       <v-col cols="12" md="5">
-        <v-card class="h-100">
+        <v-card variant="elevated" class="h-100">
           <v-card-title class="d-flex align-center py-3">
             <v-icon start>mdi-update</v-icon>
             {{ indicator.legal ? '¿Desde cuándo rige?' : '¿Cómo se actualiza?' }}
@@ -283,7 +326,7 @@
     <!-- FAQ -->
     <v-row class="mt-2">
       <v-col cols="12">
-        <v-card>
+        <v-card variant="elevated">
           <v-card-title class="d-flex align-center py-3">
             <v-icon start>mdi-frequently-asked-questions</v-icon>
             Preguntas frecuentes sobre la {{ indicator.abbr }}
@@ -305,7 +348,7 @@
     <!-- Related links -->
     <v-row class="mt-2">
       <v-col cols="12">
-        <v-card>
+        <v-card variant="elevated">
           <v-card-title class="d-flex align-center py-3">
             <v-icon start>mdi-link-variant</v-icon>
             Seguí explorando
@@ -536,7 +579,9 @@ const liveFormatted = computed(() =>
     : formatPesos(publishedValue.value, indicator.value!.decimals)
 )
 
-const EXAMPLE_UNITS: Record<string, number> = { UI: 1000, UR: 10 }
+// La UP vale menos de dos pesos, así que 10 UP serían $ 18 y el ejemplo no diría nada: va 1.000,
+// el orden en el que cae un monto escrito en esta unidad.
+const EXAMPLE_UNITS: Record<string, number> = { UI: 1000, UR: 10, UP: 1000 }
 
 /**
  * The BPC's snippet (2026-10-19): "Valor de la BPC 2026: 1 BPC = $ 6.864" and, in the description,
@@ -675,14 +720,16 @@ useHead({
 .indicador-table {
   font-variant-numeric: tabular-nums;
 }
-.indicador-scroll {
-  overflow-x: auto;
-}
-.indicador-scroll :deep(.v-table__wrapper) {
-  overflow: visible;
-}
 .indicador-note a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
+}
+.indicador-sources {
+  margin-top: 0;
+  padding-left: 20px;
+  line-height: 1.7;
+}
+.indicador-sources a {
+  color: var(--cu-primary-ink);
 }
 .indicador-legal {
   margin: 0;

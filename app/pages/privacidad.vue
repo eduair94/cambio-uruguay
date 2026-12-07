@@ -2,8 +2,8 @@
 <template>
   <div class="legal-page">
     <VContainer>
-      <header class="text-center pt-2 pb-6 py-md-12">
-        <VChip class="mb-4" color="primary" size="small" variant="tonal">
+      <header class="cu-page-head text-center pt-0 pb-6 py-md-12">
+        <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
           <VIcon start size="small">mdi-shield-lock-outline</VIcon>
           {{ t('legal.privacyNav') }}
         </VChip>
@@ -34,7 +34,7 @@
               El responsable del sitio es el equipo de Cambio Uruguay. Para cualquier consulta sobre
               privacidad, o para ejercer los derechos de la sección 6, escribinos por correo:
               <!-- eslint-disable-next-line vue/max-attributes-per-line -->
-              <a class="legal-link" href="mailto:admin@cambio-uruguay.com"
+              <a class="legal-link cu-link" href="mailto:admin@cambio-uruguay.com"
                 >admin@cambio-uruguay.com</a
               >.
             </p>
@@ -52,6 +52,16 @@
                 analítica activas, Google Analytics une esos datos a un identificador al azar de tu
                 navegador (la cookie <code>_ga</code>) para contar visitantes distintos. No los
                 cruzamos con tu cuenta ni con tu correo.
+              </li>
+              <li>
+                <strong>Datos de un aporte (opcional):</strong> si hacés el aporte para navegar sin
+                anuncios, guardamos asociado a tu cuenta el monto, la moneda, la fecha, el medio de
+                pago, su estado y el identificador del pago que nos da Mercado Pago o PayPal, para
+                saber hasta cuándo tu cuenta no tiene anuncios y para poder devolvértelo. Los datos
+                de la tarjeta o de tu cuenta de pago los procesa el medio de pago y nunca llegan a
+                nosotros. En tu navegador queda una marca (<code>cu_adfree_v1</code>, en el
+                almacenamiento local) con hasta cuándo tu cuenta no tiene anuncios, para no esperar
+                al servidor en cada página.
               </li>
               <li><strong>Cookies y tecnologías similares:</strong> ver la sección 4.</li>
               <li>
@@ -73,6 +83,13 @@
                 ya está verificado. Cada envío trae un enlace para darte de baja: al darte de baja
                 dejamos de escribirte y guardamos la dirección marcada como dada de baja, para no
                 volver a suscribirla sin que lo pidas.
+              </li>
+              <li>
+                <strong>Avisos de un tema (opcional):</strong> si pedís que te avisemos cuando salga
+                un dato (por ejemplo, el aumento de las jubilaciones), guardamos tu correo, el tema
+                y el idioma. Te pedimos que lo confirmes desde el correo que te mandamos, te
+                escribimos sólo cuando sale ese dato y cada correo trae un enlace para darte de
+                baja. No te suscribe al newsletter.
               </li>
               <li>
                 <strong>Alertas de cotización (opcional):</strong> la moneda, la casa, el precio que
@@ -249,10 +266,11 @@
                 <strong>Contenido de otros sitios:</strong> las fotos de los avisos se cargan desde
                 los servidores de cada portal (Mercado Libre, Meta, TikTok, InfoCasas y las
                 tiendas); las miniaturas de los videos, desde YouTube, y su reproductor
-                (youtube-nocookie.com) recién cuando le das reproducir; las opiniones de la portada
-                vienen en un recuadro que carga fotos de Trustpilot; y la documentación de la API
-                usa tipografías de Scalar. Tu navegador les pide ese contenido directamente, así que
-                reciben tu IP.
+                (youtube-nocookie.com) recién cuando le das reproducir; el reproductor de TikTok de
+                los videos que comentan alquileres, también recién cuando le das reproducir; las
+                opiniones de la portada vienen en un recuadro que carga fotos de Trustpilot; y la
+                documentación de la API usa tipografías de Scalar. Tu navegador les pide ese
+                contenido directamente, así que reciben tu IP.
               </li>
             </ul>
             <p class="legal-prose text-body-1 text-grey-lighten-1 mt-3">
@@ -284,7 +302,7 @@
             <p class="legal-prose text-body-1 text-grey-lighten-1 mt-3">
               Más información sobre cómo Google usa los datos:
               <a
-                class="legal-link"
+                class="legal-link cu-link"
                 href="https://policies.google.com/technologies/partner-sites"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -292,7 +310,7 @@
                 policies.google.com/technologies/partner-sites </a
               >. Podés gestionar la personalización de anuncios en
               <a
-                class="legal-link"
+                class="legal-link cu-link"
                 href="https://www.google.com/settings/ads"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -353,7 +371,7 @@
                 <strong>Quién responde por esos datos:</strong> Microsoft los trata como
                 responsable, según su
                 <a
-                  class="legal-link"
+                  class="legal-link cu-link"
                   href="https://www.microsoft.com/privacy/privacystatement"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -422,7 +440,7 @@
                 los borremos (incluida tu cuenta entera). Si el pedido es sobre tu cuenta,
                 escribinos desde el correo con el que entrás, así comprobamos que es tuya:
                 <!-- eslint-disable-next-line vue/max-attributes-per-line -->
-                <a class="legal-link" href="mailto:admin@cambio-uruguay.com"
+                <a class="legal-link cu-link" href="mailto:admin@cambio-uruguay.com"
                   >admin@cambio-uruguay.com</a
                 >. Te respondemos dentro de los cinco días hábiles que fija la Ley 18.331.
               </li>
@@ -454,7 +472,8 @@
               propios países (Telegram, OpenStreetMap, MapTiler y Positionstack). Cuando usás una
               función opcional que depende de uno de ellos (entrar con Discord, vincular Telegram,
               el asistente con IA), el envío es el necesario para darte esa función, que pediste
-              vos.
+              vos. Si hacés un aporte, el pago lo procesan Mercado Pago (en la región) o PayPal (en
+              Estados Unidos).
             </p>
           </section>
 
@@ -493,7 +512,7 @@
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
 
-const LAST_UPDATED = '2026-11-08'
+const LAST_UPDATED = '2026-12-01'
 const rentalAlertPrivacy = computed(() => {
   if (locale.value.startsWith('en'))
     return 'Search alerts (rentals, homes for sale, used cars and motorcycles) are optional. We store your chosen filters, frequency, channels, whether you want price drops, your verified email address and delivery records to avoid repeating notifications. To detect price drops we keep the last and lowest price of each public listing, with no data about you. Push uses a device registration identifier. You can pause or delete an alert in your account; deleting it also removes its delivery history. Each email includes a link to unsubscribe from that alert’s emails independently of push notifications.'
@@ -581,12 +600,12 @@ useHead(() => ({
   margin: 0.5rem 0;
 }
 .legal-link {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
+  /* Algunos enlaces muestran la dirección entera (policies.google.com/technologies/partner-sites):
+     sin un punto de corte, a 360 px esa palabra única ensanchaba la página 14 px. */
+  overflow-wrap: anywhere;
 }
 .legal-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .legal-cta {
   background: rgba(var(--v-theme-primary), 0.1);

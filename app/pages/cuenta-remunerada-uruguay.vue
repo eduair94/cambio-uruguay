@@ -14,7 +14,7 @@
     </div>
 
     <!-- Hero -->
-    <VCard class="overflow-hidden mb-5 hero-card on-dark" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-5 hero-card on-dark" elevation="8">
       <div class="hero pa-6 pa-md-8">
         <p class="hero-eyebrow">Rendimiento del saldo · Agosto 2026</p>
         <h1 class="hero-title">
@@ -136,77 +136,74 @@
 
         <p class="text-body-2 mt-3 mb-3">{{ p.howItWorks }}</p>
 
-        <div class="table-scroll">
-          <table class="spec cu-mobile-cards">
-            <tbody>
-              <tr>
-                <th scope="row">Vehículo</th>
-                <td data-label="Vehículo">
-                  {{ p.fundName }} — administrado por {{ p.fundAdmin
-                  }}<template v-if="p.fundBroker">, distribuido por {{ p.fundBroker }}</template>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">Qué compra el fondo</th>
-                <td data-label="Qué compra el fondo">{{ p.investsIn }}</td>
-              </tr>
-              <tr>
-                <th scope="row">Moneda</th>
-                <td data-label="Moneda">{{ CURRENCY_LABELS[p.currency] }}</td>
-              </tr>
-              <tr>
-                <th scope="row">Mínimo</th>
-                <td data-label="Mínimo">
-                  <template v-if="p.minFirstUyu">
-                    ${{ fmtPesos(p.minFirstUyu) }} la primera vez;
-                    {{
-                      p.minAfterUyu ? `$${fmtPesos(p.minAfterUyu)} después` : 'sin mínimo después'
-                    }}
-                  </template>
-                  <template v-else>Sin mínimo</template>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">Lo que te cobran a vos</th>
-                <td data-label="Lo que te cobran a vos">{{ p.userFees }}</td>
-              </tr>
-              <tr>
-                <th scope="row">Comisión dentro del fondo</th>
-                <td data-label="Comisión dentro del fondo">
-                  <strong v-if="p.fundFeeMaxPct !== null" class="text-warning">
-                    Tope de {{ fmtNum(p.fundFeeMaxPct) }}% anual + IVA ({{
-                      fmtNum(feeWithIva(p.fundFeeMaxPct))
-                    }}% con IVA).
-                  </strong>
-                  {{ p.fundFeeNote }}
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">Tasa</th>
-                <td data-label="Tasa">{{ p.rateNote }}</td>
-              </tr>
-              <tr>
-                <th scope="row">Liquidez</th>
-                <td data-label="Liquidez">{{ p.liquidity }}</td>
-              </tr>
-              <tr>
-                <th scope="row">Impuestos</th>
-                <td data-label="Impuestos">{{ p.taxNote }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <VTable density="compact" class="spec spec--kv">
+          <tbody>
+            <tr>
+              <th scope="row">Vehículo</th>
+              <td data-label="Vehículo">
+                {{ p.fundName }} — administrado por {{ p.fundAdmin
+                }}<template v-if="p.fundBroker">, distribuido por {{ p.fundBroker }}</template>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Qué compra el fondo</th>
+              <td data-label="Qué compra el fondo">{{ p.investsIn }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Moneda</th>
+              <td data-label="Moneda">{{ CURRENCY_LABELS[p.currency] }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Mínimo</th>
+              <td data-label="Mínimo">
+                <template v-if="p.minInvestmentUyu">
+                  Sin carga mínima para activar; partidas de inversión desde ${{
+                    fmtPesos(p.minInvestmentUyu)
+                  }}
+                </template>
+                <template v-else>Sin mínimo</template>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Lo que te cobran a vos</th>
+              <td data-label="Lo que te cobran a vos">{{ p.userFees }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Comisión dentro del fondo</th>
+              <td data-label="Comisión dentro del fondo">
+                <strong v-if="p.fundFeeMaxPct !== null" class="text-warning">
+                  Tope de {{ fmtNum(p.fundFeeMaxPct) }}% anual + IVA ({{
+                    fmtNum(feeWithIva(p.fundFeeMaxPct))
+                  }}% con IVA).
+                </strong>
+                {{ p.fundFeeNote }}
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Tasa</th>
+              <td data-label="Tasa">{{ p.rateNote }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Liquidez</th>
+              <td data-label="Liquidez">{{ p.liquidity }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Impuestos</th>
+              <td data-label="Impuestos">{{ p.taxNote }}</td>
+            </tr>
+          </tbody>
+        </VTable>
 
-        <VRow class="mt-1" dense>
+        <VRow class="mt-1" density="compact">
           <VCol cols="12" sm="6">
-            <ul class="pros">
+            <ul class="pros cu-list-reset">
               <li v-for="(x, i) in p.pros" :key="i">
                 <VIcon size="14" color="success">mdi-check</VIcon>{{ x }}
               </li>
             </ul>
           </VCol>
           <VCol cols="12" sm="6">
-            <ul class="cons">
+            <ul class="cons cu-list-reset">
               <li v-for="(x, i) in p.cons" :key="i">
                 <VIcon size="14" color="error">mdi-close</VIcon>{{ x }}
               </li>
@@ -238,28 +235,34 @@
         mirar sin adivinar ningún número.
       </p>
 
-      <div class="table-scroll">
-        <table class="spec cu-mobile-cards">
-          <thead>
-            <tr>
-              <th scope="col">En qué</th>
-              <th scope="col">Prex · Inversión Violeta</th>
-              <th scope="col">Mercado Pago · Rendimientos</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="c in PICK_CRITERIA" :key="c.criterion">
-              <th scope="row">{{ c.criterion }}</th>
-              <td data-label="Prex" :class="{ 'pick-winner': c.winner === 'prex' }">
-                {{ c.prex }}
-              </td>
-              <td data-label="Mercado Pago" :class="{ 'pick-winner': c.winner === 'mercadopago' }">
-                {{ c.mercadoPago }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="spec cu-mobile-cards">
+        <thead>
+          <tr>
+            <th scope="col">En qué</th>
+            <th scope="col">Prex · Inversión Violeta</th>
+            <th scope="col">Mercado Pago · Rendimientos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="c in PICK_CRITERIA" :key="c.criterion">
+            <td data-label="" class="spec__key">{{ c.criterion }}</td>
+            <td
+              data-label="Prex"
+              class="cu-cell-prose"
+              :class="{ 'pick-winner': c.winner === 'prex' }"
+            >
+              {{ c.prex }}
+            </td>
+            <td
+              data-label="Mercado Pago"
+              class="cu-cell-prose"
+              :class="{ 'pick-winner': c.winner === 'mercadopago' }"
+            >
+              {{ c.mercadoPago }}
+            </td>
+          </tr>
+        </tbody>
+      </VTable>
 
       <VAlert type="info" variant="tonal" density="comfortable" class="mt-3 text-body-2">
         No hay un ganador porque falta el dato que decidiría: el rendimiento neto de comisión que
@@ -268,12 +271,12 @@
       </VAlert>
     </section>
 
-    <!-- La otra comparación que se hace mucho —Prex contra un fondo de liquidez—, en video, de un
-         creador uruguayo (utils/creatorVideos.ts) -->
+    <!-- Las cuentas entre sí y contra un fondo de liquidez, en video, de un creador uruguayo
+         (utils/creatorVideos.ts) -->
     <CreatorVideos
       page="/cuenta-remunerada-uruguay"
-      title="¿Y contra un fondo de liquidez? En video"
-      intro="Un creador uruguayo compara la cuenta remunerada de Prex con el Fondo Centenario de Liquidez de Gletir: costos, liquidez y qué mirar antes de elegir. Si te sirve, suscribite a su canal."
+      title="Las cuentas remuneradas, en video"
+      intro="Un creador uruguayo explica qué hay adentro de una cuenta remunerada (Itaú, Prex, Mercado Pago, Balance) y la compara con el Fondo Centenario de Liquidez de Gletir: rendimiento, costos y liquidez. Si te sirve, suscribite a su canal."
     />
 
     <!-- ¿Va a bajar? -->
@@ -343,7 +346,7 @@
         mitad de tu sueldo: poner el sueldo entero acá duplica el resultado.
       </p>
 
-      <VRow v-if="mode === 'quieto'" dense>
+      <VRow v-if="mode === 'quieto'" density="compact">
         <VCol cols="12" sm="6" md="3">
           <VTextField
             v-model.number="amount"
@@ -387,7 +390,7 @@
             v-model.number="feePct"
             type="number"
             min="0"
-            step="0.1"
+            step="0.001"
             label="Comisión anual (con IVA)"
             suffix="%"
             density="comfortable"
@@ -398,7 +401,7 @@
       </VRow>
 
       <template v-else>
-        <VRow dense>
+        <VRow density="compact">
           <VCol cols="12" sm="6" md="4">
             <VTextField
               v-model.number="avgBalance"
@@ -430,7 +433,7 @@
               v-model.number="feePct"
               type="number"
               min="0"
-              step="0.1"
+              step="0.001"
               label="Comisión anual (con IVA)"
               suffix="%"
               density="comfortable"
@@ -454,7 +457,7 @@
           </VBtn>
           <VExpandTransition>
             <div v-show="showEstimator" class="estimator pa-3 pa-sm-4 mt-2">
-              <VRow dense>
+              <VRow density="compact">
                 <VCol cols="6" md="3">
                   <VTextField
                     v-model.number="sueldo"
@@ -546,7 +549,9 @@
           <VIcon start size="small">mdi-percent-outline</VIcon>Sin comisión
         </VBtn>
         <VBtn variant="tonal" size="small" @click="loadScenario('tope')">
-          <VIcon start size="small">mdi-alert-outline</VIcon>Con el tope de 3% + IVA
+          <VIcon start size="small">mdi-alert-outline</VIcon>Tope BIND ({{
+            fmtNum(BIND_FEE_CAP_PCT)
+          }}% + IVA)
         </VBtn>
         <VBtn variant="tonal" size="small" @click="loadScenario('fondo')">
           <VIcon start size="small">mdi-bank-outline</VIcon>Fondo con comisión publicada (1,4%)
@@ -554,37 +559,37 @@
       </div>
 
       <div v-if="mode === 'quieto'" class="calc-result mt-4">
-        <table class="breakdown">
+        <VTable density="compact" class="breakdown">
           <tbody>
             <tr>
               <td>Rendimiento bruto en {{ fmtPlain(days) }} días</td>
-              <td class="num">$ {{ fmtPesos(result.grossUyu) }}</td>
+              <td class="num cu-num">$ {{ fmtPesos(result.grossUyu) }}</td>
             </tr>
             <tr>
               <td>
                 Comisión del fondo <span class="muted">({{ fmtNum(feePct) }}% anual)</span>
               </td>
-              <td class="num neg">− $ {{ fmtPesos(result.feeUyu) }}</td>
+              <td class="num cu-num neg">− $ {{ fmtPesos(result.feeUyu) }}</td>
             </tr>
             <tr class="subtotal">
               <td>Te queda acreditado</td>
-              <td class="num">$ {{ fmtPesos(result.netUyu) }}</td>
+              <td class="num cu-num">$ {{ fmtPesos(result.netUyu) }}</td>
             </tr>
             <tr>
               <td>
                 Lo que hacía falta solo para empatar
                 <span class="muted">(inflación {{ fmtNum(IPC_INTERANUAL_PCT) }}%)</span>
               </td>
-              <td class="num">$ {{ fmtPesos(result.breakEvenUyu) }}</td>
+              <td class="num cu-num">$ {{ fmtPesos(result.breakEvenUyu) }}</td>
             </tr>
             <tr class="total">
               <td>Poder de compra ganado</td>
-              <td class="num" :class="result.realUyu >= 0 ? 'pos' : 'neg'">
+              <td class="num cu-num" :class="result.realUyu >= 0 ? 'pos' : 'neg'">
                 {{ result.realUyu >= 0 ? '+' : '−' }} $ {{ fmtPesos(Math.abs(result.realUyu)) }}
               </td>
             </tr>
           </tbody>
-        </table>
+        </VTable>
         <div class="calc-headline mt-3">
           <div class="calc-pill" :class="{ 'calc-pill--neg': result.realRatePct < 0 }">
             <span class="calc-pill-num">{{ fmtNum(result.realRatePct) }}%</span>
@@ -600,42 +605,42 @@
       </div>
 
       <div v-else class="calc-result mt-4">
-        <table class="breakdown">
+        <VTable density="compact" class="breakdown">
           <tbody>
             <tr>
               <td>Rendimiento bruto del mes</td>
-              <td class="num">$ {{ fmtPesos(monthResult.grossUyu) }}</td>
+              <td class="num cu-num">$ {{ fmtPesos(monthResult.grossUyu) }}</td>
             </tr>
             <tr>
               <td>
                 Comisión del fondo <span class="muted">({{ fmtNum(feePct) }}% anual)</span>
               </td>
-              <td class="num neg">− $ {{ fmtPesos(monthResult.feeUyu) }}</td>
+              <td class="num cu-num neg">− $ {{ fmtPesos(monthResult.feeUyu) }}</td>
             </tr>
             <tr class="subtotal">
               <td>Te queda acreditado en el mes</td>
-              <td class="num">$ {{ fmtPesos(monthResult.netUyu) }}</td>
+              <td class="num cu-num">$ {{ fmtPesos(monthResult.netUyu) }}</td>
             </tr>
             <tr>
               <td>
                 Lo que hacía falta solo para empatar
                 <span class="muted">(inflación {{ fmtNum(IPC_INTERANUAL_PCT) }}%)</span>
               </td>
-              <td class="num">$ {{ fmtPesos(monthResult.breakEvenUyu) }}</td>
+              <td class="num cu-num">$ {{ fmtPesos(monthResult.breakEvenUyu) }}</td>
             </tr>
             <tr class="total">
               <td>Poder de compra ganado en el mes</td>
-              <td class="num" :class="monthResult.realUyu >= 0 ? 'pos' : 'neg'">
+              <td class="num cu-num" :class="monthResult.realUyu >= 0 ? 'pos' : 'neg'">
                 {{ monthResult.realUyu >= 0 ? '+' : '−' }} $
                 {{ fmtPesos(Math.abs(monthResult.realUyu)) }}
               </td>
             </tr>
             <tr class="year-row">
               <td>Un año entero con el mismo promedio</td>
-              <td class="num">$ {{ fmtPesos(yearResult.netUyu) }}</td>
+              <td class="num cu-num">$ {{ fmtPesos(yearResult.netUyu) }}</td>
             </tr>
           </tbody>
-        </table>
+        </VTable>
         <div class="calc-headline mt-3">
           <div class="calc-pill" :class="{ 'calc-pill--neg': monthResult.realRatePct < 0 }">
             <span class="calc-pill-num">{{ fmtNum(monthResult.realRatePct) }}%</span>
@@ -650,23 +655,11 @@
       </div>
 
       <VAlert
-        v-if="mode === 'promedio' && belowPrexMin"
-        type="info"
-        variant="tonal"
-        density="comfortable"
-        class="mt-4"
-        border="start"
-      >
-        {{ PREX_MIN_IS_FIRST_SUBSCRIPTION }} Mercado Pago no pide mínimo.
-      </VAlert>
-
-      <VAlert
         v-if="result.realRatePct < 0"
         type="warning"
         variant="tonal"
         density="comfortable"
         class="mt-4"
-        border="start"
       >
         Con esa comisión, el rendimiento no le gana a la inflación: la plata crece en pesos y encoge
         en poder de compra. Es exactamente por qué la comisión del fondo importa tanto cuando la
@@ -680,6 +673,13 @@
         >, en {{ fmtNum(TPM_PCT) }}% anual: el COPOM la dejó en ese nivel en su comunicado del
         {{ fmtDate(TPM_CONFIRMED) }}. Es la referencia del papel que compran estos fondos, no una
         tasa que alguien te prometa. No es asesoramiento financiero.
+      </p>
+      <p class="text-body-2 mt-3 mb-0">
+        ¿Tu plata está en dólares? Para que rinda la tenés que vender y, para recuperarla, comprarla
+        de vuelta: el spread de esa ida y vuelta se come varios meses de rendimiento.
+        <NuxtLink :to="localePath('/conviene-pasar-dolares-a-pesos-uruguay')"
+          >Calculá si te conviene pasar tus dólares a pesos</NuxtLink
+        >.
       </p>
     </VCard>
 
@@ -707,42 +707,40 @@
         La gracia de estos productos no es la tasa: es que rinden <em>sin</em> inmovilizar la plata.
         Un plazo fijo paga parecido, pero te la traba.
       </p>
-      <div class="table-scroll">
-        <table class="bench cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Dónde está la plata</th>
-              <th class="num">Tasa anual</th>
-              <th>¿Disponible hoy?</th>
-              <th>Detalle</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr class="bench-row--live">
-              <td data-label="Dónde está la plata">
-                <strong>Saldo de billetera con rendimiento</strong>
-              </td>
-              <td class="num" data-label="Tasa anual">Variable, sin publicar</td>
-              <td data-label="¿Disponible hoy?"><span class="yes">Sí</span></td>
-              <td data-label="Detalle">
-                Prex y Mercado Pago. Referencia: la TPM, {{ fmtNum(TPM_PCT) }}% anual.
-              </td>
-            </tr>
-            <tr v-for="b in BENCHMARKS" :key="b.id">
-              <td data-label="Dónde está la plata">{{ b.name }}</td>
-              <td class="num" data-label="Tasa anual">
-                <template v-if="b.ratePct === null">Variable, según el fondo</template>
-                <template v-else-if="b.ratePct === 0">0%</template>
-                <template v-else>{{ fmtNum(b.ratePct) }}%</template>
-              </td>
-              <td data-label="¿Disponible hoy?">
-                <span :class="b.liquid ? 'yes' : 'no'">{{ b.liquid ? 'Sí' : 'No' }}</span>
-              </td>
-              <td data-label="Detalle">{{ b.note }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="bench cu-mobile-cards">
+        <thead>
+          <tr>
+            <th>Dónde está la plata</th>
+            <th class="num">Tasa anual</th>
+            <th>¿Disponible hoy?</th>
+            <th>Detalle</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="bench-row--live">
+            <td data-label="Dónde está la plata">
+              <strong>Saldo de billetera con rendimiento</strong>
+            </td>
+            <td class="num" data-label="Tasa anual">Variable, sin publicar</td>
+            <td data-label="¿Disponible hoy?"><span class="yes">Sí</span></td>
+            <td data-label="Detalle">
+              Prex y Mercado Pago. Referencia: la TPM, {{ fmtNum(TPM_PCT) }}% anual.
+            </td>
+          </tr>
+          <tr v-for="b in BENCHMARKS" :key="b.id">
+            <td data-label="Dónde está la plata">{{ b.name }}</td>
+            <td class="num" data-label="Tasa anual">
+              <template v-if="b.ratePct === null">Variable, según el fondo</template>
+              <template v-else-if="b.ratePct === 0">0%</template>
+              <template v-else>{{ fmtNum(b.ratePct) }}%</template>
+            </td>
+            <td data-label="¿Disponible hoy?">
+              <span :class="b.liquid ? 'yes' : 'no'">{{ b.liquid ? 'Sí' : 'No' }}</span>
+            </td>
+            <td data-label="Detalle">{{ b.note }}</td>
+          </tr>
+        </tbody>
+      </VTable>
       <p class="text-caption text-disabled mt-2 mb-0">
         Tasas nominales anuales publicadas por cada institución. Verificadas el
         {{ YIELD_LAST_REVIEWED }}; cambian sin aviso.
@@ -752,7 +750,7 @@
     <!-- Fine print -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
       <h2 class="text-h6 font-weight-bold mb-3">La letra chica que sí importa</h2>
-      <ul class="tips">
+      <ul class="tips cu-list-reset">
         <li v-for="(t, i) in fineprint" :key="i">
           <VIcon size="18" color="primary" class="mr-2">{{ t.icon }}</VIcon>
           <span
@@ -780,26 +778,26 @@
     </VCard>
 
     <!-- Related -->
-    <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
+    <section class="mb-8">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/tarjetas-de-debito-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-credit-card-outline</VIcon>Tarjetas de débito (tier list)
-        </VBtn>
-        <VBtn :to="localePath('/inversiones-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-chart-areaspline</VIcon>Dónde invertir en Uruguay
-        </VBtn>
-        <VBtn :to="localePath('/impuestos-inversiones-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-file-percent-outline</VIcon>Impuestos de inversiones
-        </VBtn>
-        <VBtn :to="localePath('/mejores-bancos-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-bank-outline</VIcon>Mejores bancos
-        </VBtn>
-        <VBtn :to="localePath('/salud-financiera')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-heart-pulse</VIcon>Salud financiera
-        </VBtn>
-      </div>
-    </VCard>
+      <RowList>
+        <RowItem :to="localePath('/tarjetas-de-debito-uruguay')" icon="mdi-credit-card-outline">
+          Tarjetas de débito (tier list)
+        </RowItem>
+        <RowItem :to="localePath('/inversiones-uruguay')" icon="mdi-chart-areaspline">
+          Dónde invertir en Uruguay
+        </RowItem>
+        <RowItem :to="localePath('/impuestos-inversiones-uruguay')" icon="mdi-file-percent-outline">
+          Impuestos de inversiones
+        </RowItem>
+        <RowItem :to="localePath('/mejores-bancos-uruguay')" icon="mdi-bank-outline">
+          Mejores bancos
+        </RowItem>
+        <RowItem :to="localePath('/salud-financiera')" icon="mdi-heart-pulse">
+          Salud financiera
+        </RowItem>
+      </RowList>
+    </section>
 
     <!-- Sources -->
     <VCard variant="flat" class="pa-4 pa-sm-5">
@@ -825,13 +823,14 @@
 import {
   AVG_MONTH_DAYS,
   BENCHMARKS,
+  BIND_FEE_CAP_PCT,
+  BIND_FEE_CAP_WITH_IVA_PCT,
   COPOM_MEETINGS_2026,
   IPC_INTERANUAL_PCT,
   IPC_PERIOD,
   LEGAL_FACTS,
   NO_CUT_ANNOUNCED_AS_OF,
   PICK_CRITERIA,
-  PREX_MIN_IS_FIRST_SUBSCRIPTION,
   RATE_MYTHS,
   TPM_PCT,
   TPM_CONFIRMED,
@@ -841,7 +840,6 @@ import {
   estimateAverageBalance,
   estimateYield,
   feeWithIva,
-  getYieldProduct,
   liveProducts,
   type YieldCurrency,
 } from '~/utils/yieldAccounts'
@@ -925,21 +923,14 @@ const yearResult = computed(() =>
 )
 
 /**
- * Los $4.000 de Prex son la primera suscripción, no un piso a mantener: el
- * cartel aclara eso en vez de decirle a alguien que no califica.
- */
-const prexMinUyu = getYieldProduct('prex-inversion-violeta')?.minFirstUyu ?? 0
-const belowPrexMin = computed(() => prexMinUyu > 0 && (avgBalance.value || 0) < prexMinUyu)
-
-/**
  * Three presets, all at the policy rate, differing only in the commission — the
  * variable that decides whether the real return is positive. 1,4 % is the
- * published, IVA-included fee of BLZ Liquidez Pesos; 3,66 % is the ceiling the
- * BIND fund's rules allow.
+ * published, IVA-included fee of BLZ Liquidez Pesos; BIND uses the regulatory
+ * ceiling, not an effective commission.
  */
 function loadScenario(kind: 'sin' | 'tope' | 'fondo') {
   ratePct.value = TPM_PCT
-  feePct.value = kind === 'tope' ? feeWithIva(3) : kind === 'fondo' ? 1.4 : 0
+  feePct.value = kind === 'tope' ? BIND_FEE_CAP_WITH_IVA_PCT : kind === 'fondo' ? 1.4 : 0
 }
 
 // ── Static content ──
@@ -1168,7 +1159,7 @@ function fmtDate(iso: string): string {
 
 /* The law quote */
 .law-quote {
-  border-left: 4px solid rgb(var(--v-theme-primary));
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding: 0.75rem 0 0.75rem 1rem;
   margin: 0 0 1rem;
 }
@@ -1183,7 +1174,7 @@ function fmtDate(iso: string): string {
   opacity: 0.7;
 }
 .norm-quote {
-  border-left: 3px solid rgba(var(--v-theme-primary), 0.5);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding-left: 0.75rem;
   font-style: italic;
   font-size: 0.9rem;
@@ -1257,53 +1248,37 @@ function fmtDate(iso: string): string {
   opacity: 0.7;
   font-size: 0.9rem;
 }
-.table-scroll {
-  overflow-x: auto;
+/* Las tablas son VTable: relleno, bordes y tipografía de Vuetify. Acá sólo va la disposición. */
+.spec__key {
+  font-weight: 700;
 }
-.spec {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.88rem;
-}
-.spec th,
-.spec td {
-  text-align: left;
-  vertical-align: top;
-  padding: 0.6rem 0.7rem;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.16);
-  line-height: 1.55;
-}
-.spec th {
+/* La ficha es clave/valor sin encabezado: en la pantalla ancha la clave ocupa una columna fija, y en
+   el teléfono la clave va arriba de su valor y el valor usa el ancho entero (dos columnas en 300 px
+   dejaban la explicación en una tira de 15 caracteres). */
+.spec--kv th {
   width: 12rem;
   font-weight: 700;
-  white-space: nowrap;
+  vertical-align: top;
+}
+@media (max-width: 599.98px) {
+  .spec--kv tr,
+  .spec--kv th,
+  .spec--kv td {
+    display: block;
+    width: auto;
+  }
 }
 
 /* Calculator */
 .calc-card {
   border: 1px solid rgba(var(--v-border-color), 0.2);
-  border-radius: 14px;
-}
-.breakdown {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-}
-.breakdown td {
-  padding: 0.5rem 0.4rem;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.16);
-}
-.breakdown .num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  border-radius: 12px;
 }
 .breakdown .subtotal td,
 .breakdown .total td {
   font-weight: 700;
 }
 .breakdown .total td {
-  border-bottom: none;
   font-size: 1.02rem;
 }
 .breakdown .muted {
@@ -1349,9 +1324,7 @@ function fmtDate(iso: string): string {
   overflow: hidden;
 }
 .breakdown .year-row td {
-  border-bottom: none;
   border-top: 1px dashed rgba(var(--v-border-color), 0.4);
-  padding-top: 0.7rem;
   opacity: 0.85;
 }
 .estimator {
@@ -1386,31 +1359,17 @@ function fmtDate(iso: string): string {
 .estimator-num--key {
   font-size: 1.35rem;
   opacity: 1;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .estimator-arrow {
   opacity: 0.45;
 }
 
 /* Benchmarks */
-.bench {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.88rem;
-}
-.bench th,
-.bench td {
-  text-align: left;
-  vertical-align: top;
-  padding: 0.6rem 0.7rem;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.16);
-  line-height: 1.55;
-}
 .bench th.num,
 .bench td.num {
   text-align: right;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 .bench-row--live {
   background: rgba(var(--v-theme-primary), 0.06);
@@ -1427,9 +1386,6 @@ function fmtDate(iso: string): string {
 /* Shared bits */
 .pros,
 .cons {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   font-size: 0.88rem;
   line-height: 1.6;
 }
@@ -1439,11 +1395,6 @@ function fmtDate(iso: string): string {
   align-items: flex-start;
   gap: 0.4rem;
   margin-bottom: 0.2rem;
-}
-.tips {
-  list-style: none;
-  padding: 0;
-  margin: 0;
 }
 .tips li {
   display: flex;
@@ -1463,7 +1414,7 @@ function fmtDate(iso: string): string {
 }
 .src-link:hover {
   opacity: 1;
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .sources {
   padding-left: 1.1rem;

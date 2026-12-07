@@ -14,10 +14,12 @@
       No pudimos leer los descuentos en este momento. Probá de nuevo en unos minutos.
     </v-alert>
 
-    <div v-if="pending" class="text-center py-10">
-      <v-progress-circular indeterminate color="primary" />
-      <p class="text-caption mt-2">Analizando los descuentos vigentes…</p>
-    </div>
+    <LoadingState
+      v-if="pending"
+      variant="block"
+      min-height="200px"
+      label="Analizando los descuentos vigentes…"
+    />
 
     <template v-else-if="analysis">
       <!-- Headline numbers -->
@@ -130,15 +132,11 @@
           <h2 class="text-subtitle-1 font-weight-medium">Tabla comparativa</h2>
         </v-card-item>
         <v-card-text>
-          <VDataTable
+          <DataTableTools
+            :tools="false"
             :headers="bankHeaders"
             :items="analysis.banks"
-            :items-per-page="-1"
-            :mobile-breakpoint="960"
-            density="comfortable"
-            hide-default-footer
-            item-value="bankId"
-            :sort-by="[{ key: 'brands', order: 'desc' }]"
+            :initial-sort="[{ key: 'brands', order: 'desc' }]"
             class="bank-table"
           >
             <template #item.name="{ item }">
@@ -155,7 +153,7 @@
                 Ver locales
               </v-btn>
             </template>
-          </VDataTable>
+          </DataTableTools>
           <p class="text-caption text-medium-emphasis mt-2 mb-1">
             Cobertura = porcentaje de todas las marcas con descuento que cubre ese emisor. Una marca
             puede tener descuento con varios bancos, así que la suma supera el 100%.
@@ -189,7 +187,7 @@
             </thead>
             <tbody>
               <tr v-for="c in topCategories" :key="c.category">
-                <td data-label="Rubro">
+                <td data-label="">
                   <NuxtLink
                     :to="mapForCategory(c.category, c.ranking[0]?.bankId)"
                     class="bank-link"
@@ -232,7 +230,11 @@
             <li class="mb-1">
               <strong>Si pagás con débito:</strong> compará la columna Débito, no el total. Todos
               los descuentos sirven con crédito, pero la proporción que además vale con débito
-              cambia muchísimo entre emisores —de casi todas a ninguna.
+              cambia muchísimo entre emisores —de casi todas a ninguna. Si pagás con débito porque
+              no cobrás sueldo y no tenés crédito, mirá qué cuenta o prepaga te dan sin recibo:
+              <NuxtLink :to="localePath('/tarjetas-sin-recibo-de-sueldo-uruguay')"
+                >tarjetas sin recibo de sueldo</NuxtLink
+              >.
             </li>
             <li class="mb-1">
               <strong>Si tu gasto se concentra en un rubro</strong> (supermercado, gastronomía,
@@ -269,7 +271,6 @@
 </template>
 
 <script setup lang="ts">
-import { VDataTable } from 'vuetify/components'
 import { computed } from 'vue'
 import { useTheme } from 'vuetify'
 import { BANKOS_BANKS } from '~/utils/bankos'
@@ -483,7 +484,7 @@ useHead(() => ({
   text-decoration: none;
 }
 .bank-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .bank-dot {
   display: inline-block;

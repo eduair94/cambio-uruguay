@@ -4,7 +4,12 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { MEASURE_AUTOMATION_KEY, isAutomatedClient } from '../../utils/automatedClient'
+import {
+  INTERNAL_BROWSER_KEY,
+  MEASURE_AUTOMATION_KEY,
+  isAutomatedClient,
+  isMarkedInternal,
+} from '../../utils/automatedClient'
 
 const CHROME =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36'
@@ -56,10 +61,40 @@ describe('un navegador manejado por un programa no es una visita', () => {
     expect(MEASURE_AUTOMATION_KEY).toBe('cu_measure_automation')
   })
 
+  // 30/11/2026: ~4.000 visitas uruguayas que eran un Chrome nuestro por CDP, sin webdriver.
+  it('un navegador marcado como nuestro no es una visita, aunque parezca un Chrome cualquiera', () => {
+    expect(INTERNAL_BROWSER_KEY).toBe('cu_internal')
+    expect(isAutomatedClient({ webdriver: false, userAgent: CHROME }, false, true)).toBe(true)
+    expect(isAutomatedClient(undefined, false, true)).toBe(true)
+    // Una prueba que pide ver los hits manda sobre la marca.
+    expect(isAutomatedClient({ webdriver: false, userAgent: CHROME }, true, true)).toBe(false)
+    const storage = (value: string | null) => ({ getItem: () => value })
+    expect(isMarkedInternal(storage('1'))).toBe(true)
+    expect(isMarkedInternal(storage('0'))).toBe(false)
+    expect(isMarkedInternal(storage(null))).toBe(false)
+    expect(isMarkedInternal(undefined)).toBe(false)
+    expect(
+      isMarkedInternal({
+        getItem: () => {
+          throw new Error('blocked')
+        },
+      })
+    ).toBe(false)
+  })
+
+  it('Clarity tampoco graba a un navegador nuestro', () => {
+    const plugin = readFileSync(join(__dirname, '..', '..', 'plugins/clarity.client.ts'), 'utf8')
+    const guard = plugin.indexOf(
+      `if (window.localStorage?.getItem('${INTERNAL_BROWSER_KEY}') === '1') return`
+    )
+    expect(guard).toBeGreaterThan(-1)
+    expect(guard).toBeLessThan(plugin.indexOf('onNuxtReady('))
+  })
+
   it('el plugin lo decide antes de iniciar GA, en cualquier ruta', () => {
     const plugin = readFileSync(join(__dirname, '..', '..', 'plugins/gtag-init.client.ts'), 'utf8')
     const guard = plugin.indexOf(
-      'if (isAutomatedClient(window.navigator, measureAutomation)) return'
+      'if (isAutomatedClient(window.navigator, measureAutomation, internal)) return'
     )
     expect(guard).toBeGreaterThan(-1)
     expect(guard).toBeLessThan(plugin.indexOf('const { initialize } = useGtag()'))

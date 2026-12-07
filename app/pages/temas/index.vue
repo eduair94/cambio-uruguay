@@ -2,8 +2,8 @@
   <div class="temas-page">
     <VContainer>
       <!-- Header -->
-      <header class="text-center pt-2 pb-6 py-md-10">
-        <VChip class="mb-4" color="primary" size="small" variant="tonal">
+      <header class="cu-page-head text-center pt-0 pb-6 py-md-10">
+        <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
           <VIcon start size="small">mdi-shape-outline</VIcon>
           TEMAS
         </VChip>
@@ -22,6 +22,7 @@
       <VRow data-testid="temas-list">
         <VCol v-for="hub in guideHubs" :key="hub.slug" cols="12" sm="6" md="4">
           <VCard
+            variant="elevated"
             class="tema-card h-100 d-flex flex-column"
             :to="localePath(`/temas/${hub.slug}`)"
             elevation="3"
@@ -51,12 +52,12 @@
       </VRow>
 
       <!-- CTA -->
-      <VCard class="cta-temas my-8 pa-6 text-center" variant="flat">
+      <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
         <h2 class="text-h6 font-weight-bold mb-2 text-white">¿Preferís ver todas las guías?</h2>
         <p class="text-body-2 text-grey-lighten-1 mb-4">
           Accedé al listado completo de guías o compará las cotizaciones del dólar en el comparador.
         </p>
-        <div class="d-flex justify-center flex-wrap ga-3">
+        <div class="d-flex justify-center flex-wrap ga-3 cu-actions">
           <VBtn :to="localePath('/guias')" color="primary" variant="elevated">
             <VIcon start>mdi-book-open-variant</VIcon>
             Todas las guías
@@ -156,10 +157,5 @@ useHead({
 }
 .tema-desc {
   line-height: 1.6;
-}
-.cta-temas {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
 }
 </style>

@@ -10,8 +10,11 @@ import {
   feedPausePages,
   feedSpacerHeight,
   feedWindowPages,
+  persistFeedSnapshot,
   saveFeedSnapshot,
   takeFeedSnapshot,
+  takeStoredFeedSnapshot,
+  type FeedSnapshot,
   type FeedWindow,
   type ListMode,
 } from '~/utils/infiniteFeed'
@@ -50,6 +53,21 @@ if (typeof window !== 'undefined') {
   window.addEventListener('popstate', () => {
     lastPopstate = Date.now()
   })
+}
+
+/**
+ * El documento lo trajo el navegador de vuelta (recargar, "atrás" desde otro sitio, una pestaña
+ * que Chrome había descartado) y no un enlace: sólo entonces vale la ventana de `sessionStorage`.
+ * Una sola vez por documento, para el primer directorio que la pida.
+ */
+let documentRestorePending = true
+function documentWasRestored(): boolean {
+  if (!documentRestorePending) return false
+  documentRestorePending = false
+  if ((document as Document & { wasDiscarded?: boolean }).wasDiscarded) return true
+  const navigation = performance.getEntriesByType?.('navigation')[0] as
+    PerformanceNavigationTiming | undefined
+  return navigation?.type === 'reload' || navigation?.type === 'back_forward'
 }
 
 function range(from: number, to: number): number[] {
@@ -546,17 +564,17 @@ export function useInfiniteFeed<T>(options: InfiniteFeedOptions<T>) {
   )
   watch(active, on => {
     if (on) {
-      reset(options.items())
+      const scrollY = restoreStored()
+      if (scrollY === null) reset(options.items())
       attach()
+      // La posición, después de que la ventana rearmada se pintó con sus espaciadores.
+      if (scrollY !== null) nextTick(() => requestAnimationFrame(() => window.scrollTo(0, scrollY)))
     } else {
       deactivate()
     }
   })
 
-  function restore(): boolean {
-    if (Date.now() - lastPopstate > 3000) return false
-    const snapshot = takeFeedSnapshot<T>(options.id, options.resetKey(), options.page(), Date.now())
-    if (!snapshot) return false
+  function apply(snapshot: FeedSnapshot<T>) {
     reset(options.items())
     for (const [page, height] of snapshot.heights) heights.set(page, height)
     gap = snapshot.gap
@@ -568,7 +586,51 @@ export function useInfiniteFeed<T>(options: InfiniteFeedOptions<T>) {
     autoLoaded.value = snapshot.autoLoaded
     status.value = snapshot.last >= options.pageCount() ? 'done' : 'idle'
     spacers()
+  }
+
+  function restore(): boolean {
+    if (Date.now() - lastPopstate > 3000) return false
+    const snapshot = takeFeedSnapshot<T>(options.id, options.resetKey(), options.page(), Date.now())
+    if (!snapshot) return false
+    apply(snapshot)
     return true
+  }
+
+  /** La ventana de una pestaña recargada o descartada; devuelve dónde estaba la página. */
+  function restoreStored(): number | null {
+    if (!import.meta.client || !documentWasRestored()) return null
+    const snapshot = takeStoredFeedSnapshot<T>(
+      options.id,
+      options.resetKey(),
+      options.page(),
+      Date.now()
+    )
+    if (!snapshot) return null
+    apply(snapshot)
+    return snapshot.scrollY ?? null
+  }
+
+  function snapshot(): FeedSnapshot<T> {
+    return {
+      resetKey: baseKey,
+      startPage: base.value,
+      first: first.value,
+      last: last.value,
+      windowStart: windowStart.value,
+      windowEnd: windowEnd.value,
+      pages: [...pages.value],
+      heights: [...heights],
+      gap,
+      autoLoaded: autoLoaded.value,
+      savedAt: Date.now(),
+      scrollY: Math.round(window.scrollY),
+    }
+  }
+
+  /** Antes de que el navegador congele o descarte la pestaña: lo último que corre. */
+  function persist() {
+    if (document.visibilityState === 'visible') return
+    if (active.value && initialized && !awaitingItems) persistFeedSnapshot(options.id, snapshot())
   }
 
   // Navegación dentro del sitio (no hidratación): la preferencia ya se puede leer en el setup,
@@ -580,27 +642,17 @@ export function useInfiniteFeed<T>(options: InfiniteFeedOptions<T>) {
   }
 
   onMounted(() => {
+    document.addEventListener('visibilitychange', persist)
+    window.addEventListener('pagehide', persist)
     listMode.load()
     // En la hidratación el cambio de modo lo toma el `watch(active)`; acá sólo lo ya armado.
     if (active.value && initialized) attach()
   })
 
   onBeforeUnmount(() => {
-    if (active.value && initialized && !awaitingItems) {
-      saveFeedSnapshot(options.id, {
-        resetKey: baseKey,
-        startPage: base.value,
-        first: first.value,
-        last: last.value,
-        windowStart: windowStart.value,
-        windowEnd: windowEnd.value,
-        pages: [...pages.value],
-        heights: [...heights],
-        gap,
-        autoLoaded: autoLoaded.value,
-        savedAt: Date.now(),
-      })
-    }
+    document.removeEventListener('visibilitychange', persist)
+    window.removeEventListener('pagehide', persist)
+    if (active.value && initialized && !awaitingItems) saveFeedSnapshot(options.id, snapshot())
     deactivate()
   })
 
@@ -621,6 +673,13 @@ export function useInfiniteFeed<T>(options: InfiniteFeedOptions<T>) {
     atStart,
     canLoadPrevious,
     pageCount: computed(() => options.pageCount()),
+    /**
+     * Cuántos avisos hay antes del primero de `items` (las páginas anteriores): la vista rápida
+     * numera «3 de 120» con esto.
+     */
+    offset: computed(
+      () => ((active.value ? windowStart.value : options.page()) - 1) * options.perPage()
+    ),
     loadPrevious,
     resume,
     retry,

@@ -1,9 +1,9 @@
 <!-- eslint-disable vue/no-v-html -->
 <template>
-  <section class="ai-insights-section py-12">
+  <section class="ai-insights-section py-8 py-sm-12">
     <v-container>
       <v-row justify="center">
-        <v-col cols="12" class="text-center mb-8">
+        <v-col cols="12" md="10" lg="8" class="mb-8">
           <h2 class="text-h4 font-weight-bold mb-4">
             {{ t('ai.title') }}
           </h2>
@@ -15,7 +15,7 @@
 
       <v-row justify="center">
         <v-col cols="12" md="10" lg="8">
-          <v-card class="ai-card pa-4 pa-md-6" elevation="4">
+          <v-card variant="elevated" class="ai-card pa-4 pa-md-6" elevation="4">
             <!-- Quick Action Chips -->
             <div class="action-chips-grid mb-5">
               <v-chip
@@ -52,6 +52,7 @@
               <v-col cols="12" sm="10" md="8">
                 <v-text-field
                   v-model="customPrompt"
+                  maxlength="500"
                   :label="t('ai.customQuestion')"
                   :placeholder="t('ai.askPlaceholder')"
                   variant="outlined"
@@ -80,12 +81,7 @@
             </div>
 
             <!-- Loading state -->
-            <div v-if="loading" class="text-center py-8">
-              <v-progress-circular indeterminate color="primary" size="48" class="mb-4" />
-              <p class="text-body-2 text-grey-lighten-1">
-                {{ t('ai.generating') }}
-              </p>
-            </div>
+            <LoadingState v-if="loading" variant="block" :label="t('ai.generating')" />
 
             <!-- Error state -->
             <v-alert
@@ -310,13 +306,16 @@ defineExpose({ isAvailable })
 </script>
 
 <style scoped>
+/* The home's section band (pages/index.vue → .section-band): a flat tint of the canvas between
+   hairlines, and a solid surface for the card. It was a #1e1e1e grey slab and a blurred glass card,
+   neither from the palette. */
 .ai-insights-section {
-  background: #1e1e1e;
+  background: rgba(var(--v-theme-on-surface), 0.025);
+  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 
 .ai-card {
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(10px);
+  background: rgb(var(--v-theme-surface));
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px;
   transition:
@@ -334,11 +333,12 @@ defineExpose({ isAvailable })
   cursor: pointer;
 }
 
+/* Wrapping row, not a fixed 3-column grid: the grid sized each column to its chip's `auto`
+   width inside an 8-column card, and the longer labels ("Resumen del Mercado") were cut. */
 .action-chips-grid {
-  display: grid;
-  grid-template-columns: repeat(3, auto);
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  justify-content: center;
 }
 
 .action-chip:hover {
@@ -463,7 +463,7 @@ defineExpose({ isAvailable })
 
 /* Blockquotes */
 .insight-content :deep(blockquote) {
-  border-left: 3px solid #42a5f5;
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding-left: 0.75rem;
   margin: 0.5rem 0;
   color: rgba(255, 255, 255, 0.7);
@@ -505,10 +505,6 @@ defineExpose({ isAvailable })
 
 /* Responsive */
 @media (max-width: 600px) {
-  .action-chips-grid {
-    grid-template-columns: repeat(2, auto);
-  }
-
   .action-chip {
     font-size: 0.75rem;
   }
@@ -521,10 +517,6 @@ defineExpose({ isAvailable })
 /* Light theme: authored dark-first (fixed dark band + white-alpha cards + light
    text/markdown). Re-skin to a light band with white cards so the heading,
    default-variant chips and markdown body read with full contrast. */
-.v-theme--light .ai-insights-section {
-  background: #eef2f8;
-}
-
 .v-theme--light .ai-card {
   background: #ffffff;
   border-color: rgba(15, 23, 42, 0.1);
@@ -575,7 +567,6 @@ defineExpose({ isAvailable })
 }
 
 .v-theme--light .insight-content :deep(blockquote) {
-  border-left-color: #1565c0;
   color: rgba(15, 23, 42, 0.7);
 }
 

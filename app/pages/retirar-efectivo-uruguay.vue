@@ -9,7 +9,7 @@
     </div>
 
     <!-- Header -->
-    <VCard class="overflow-hidden mb-4" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-4" elevation="8">
       <div class="bg-gradient-withdraw pa-6 on-dark">
         <div class="d-flex align-center ga-4 flex-wrap">
           <VAvatar size="56" class="d-none d-md-flex bg-white">
@@ -30,7 +30,7 @@
     </VCard>
 
     <!-- TL;DR quick answer -->
-    <VCard class="withdraw-tldr pa-4 pa-sm-5 mb-4" variant="flat">
+    <VCard class="withdraw-tldr cu-panel pa-4 pa-sm-5 mb-4" variant="flat">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">
         <VIcon start size="small" color="primary">mdi-lightning-bolt</VIcon>{{ c.ui.tldrTitle }}
       </h2>
@@ -52,7 +52,7 @@
 
     <!-- Prose sections, with the network table and zone directory interleaved -->
     <template v-for="section in c.sections" :key="section.id">
-      <VCard variant="flat" class="withdraw-section mb-4 pa-5">
+      <VCard variant="flat" class="withdraw-section cu-panel mb-4 pa-5">
         <h2 :id="section.id" class="text-h6 font-weight-bold mb-3">{{ section.heading }}</h2>
         <p
           v-for="(p, i) in section.paragraphs"
@@ -83,10 +83,15 @@
       </VCard>
 
       <!-- ATM-network comparison table (right after the networks intro) -->
-      <VCard v-if="section.id === 'redes'" class="withdraw-section mb-4 pa-4 pa-sm-5">
-        <!-- Desktop: table -->
+      <VCard
+        v-if="section.id === 'redes'"
+        variant="elevated"
+        class="withdraw-section cu-panel mb-4 pa-4 pa-sm-5"
+      >
+        <!-- Desktop: table. Sólo se ve desde 960 px (abajo van las tarjetas a mano); lleva igual el
+             contrato cu-mobile-cards, así que si alguna vez se muestra angosta se apila sola. -->
         <div class="d-none d-md-block">
-          <VTable density="comfortable" class="withdraw-table">
+          <VTable density="comfortable" class="cu-mobile-cards withdraw-table">
             <thead>
               <tr>
                 <th>{{ c.ui.tableNetwork }}</th>
@@ -98,11 +103,15 @@
             </thead>
             <tbody>
               <tr v-for="row in c.networkRows" :key="row.network">
-                <td class="font-weight-medium">{{ row.network }}</td>
-                <td class="text-grey-lighten-1">{{ row.reach }}</td>
-                <td class="text-right">{{ row.usdPerTxn }}</td>
-                <td class="text-right">{{ row.uyuPerTxn }}</td>
-                <td class="text-grey-lighten-1">{{ row.note }}</td>
+                <td data-label="" class="font-weight-medium">{{ row.network }}</td>
+                <td :data-label="c.ui.tableReach" class="cu-cell-prose text-grey-lighten-1">
+                  {{ row.reach }}
+                </td>
+                <td :data-label="c.ui.tableUsd" class="text-right">{{ row.usdPerTxn }}</td>
+                <td :data-label="c.ui.tableUyu" class="text-right">{{ row.uyuPerTxn }}</td>
+                <td :data-label="c.ui.tableNote" class="cu-cell-prose text-grey-lighten-1">
+                  {{ row.note }}
+                </td>
               </tr>
             </tbody>
           </VTable>
@@ -121,12 +130,16 @@
       </VCard>
 
       <!-- Tourist-zone directory (after the DCC section, before casas de cambio) -->
-      <VCard v-if="section.id === 'dcc'" class="withdraw-section mb-4 pa-5">
+      <VCard
+        v-if="section.id === 'dcc'"
+        variant="elevated"
+        class="withdraw-section cu-panel mb-4 pa-5"
+      >
         <h2 class="text-h6 font-weight-bold mb-2">{{ c.ui.zonesTitle }}</h2>
         <p class="text-caption text-grey-lighten-1 mb-4">{{ c.ui.zonesIntro }}</p>
         <VRow>
           <VCol v-for="zone in c.zones" :key="zone.id" cols="12" md="6">
-            <div class="withdraw-zone">
+            <div class="withdraw-zone cu-panel">
               <div class="d-flex align-center ga-2 mb-1">
                 <VIcon size="20" color="primary">{{ zone.icon }}</VIcon>
                 <h3 class="text-subtitle-1 font-weight-bold">{{ zone.name }}</h3>
@@ -160,18 +173,17 @@
     </template>
 
     <!-- Step by step -->
-    <VCard variant="flat" class="withdraw-section mb-4 pa-5">
+    <VCard variant="flat" class="withdraw-section cu-panel mb-4 pa-5">
       <h2 class="text-h6 font-weight-bold mb-3">{{ c.ui.stepsTitle }}</h2>
-      <ol class="withdraw-steps">
-        <li v-for="(step, i) in c.steps" :key="i" class="mb-3">
-          <span class="font-weight-bold">{{ step.name }}.</span>
-          <span class="text-grey-lighten-1"> {{ step.text }}</span>
-        </li>
-      </ol>
+      <StepList>
+        <StepListItem v-for="(step, i) in c.steps" :key="i" :n="i + 1" :title="step.name">
+          <span class="text-grey-lighten-1">{{ step.text }}</span>
+        </StepListItem>
+      </StepList>
     </VCard>
 
     <!-- FAQ -->
-    <VCard variant="flat" class="withdraw-section mb-4 pa-5">
+    <VCard variant="flat" class="withdraw-section cu-panel mb-4 pa-5">
       <h2 class="text-h6 font-weight-bold mb-3">{{ c.ui.faqTitle }}</h2>
       <VExpansionPanels variant="accordion" class="withdraw-faq">
         <VExpansionPanel v-for="(item, i) in c.faq" :key="i">
@@ -182,24 +194,24 @@
     </VCard>
 
     <!-- CTA -->
-    <VCard class="cta-withdraw mb-4 pa-6 text-center" variant="flat">
+    <VCard class="cu-callout mb-4 pa-6 text-center" variant="flat">
       <h2 class="text-h6 font-weight-bold mb-2 text-white">{{ c.ui.ctaTitle }}</h2>
       <p class="text-body-2 text-grey-lighten-1 mb-4">{{ c.ui.ctaText }}</p>
-      <VBtn :to="localePath('/comparar')" color="primary" variant="elevated" class="cta-btn">
+      <VBtn :to="localePath('/comparar')" color="primary" variant="elevated" class="cu-cta-btn">
         <VIcon start>mdi-chart-multiple</VIcon>{{ c.ui.ctaButton }}
       </VBtn>
       <VBtn
         :to="{ path: localePath('/mapa'), query: { cash: '1' } }"
         color="teal"
         variant="tonal"
-        class="cta-btn mt-3"
+        class="cu-cta-btn mt-3"
       >
         <VIcon start>mdi-map-marker-radius</VIcon>{{ c.ui.mapButton }}
       </VBtn>
     </VCard>
 
     <!-- Related links -->
-    <VCard variant="flat" class="withdraw-section mb-4 pa-5">
+    <VCard variant="flat" class="withdraw-section cu-panel mb-4 pa-5">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">{{ c.ui.relatedTitle }}</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
@@ -217,11 +229,11 @@
     </VCard>
 
     <!-- Sources -->
-    <VCard variant="flat" class="withdraw-section pa-5">
+    <VCard variant="flat" class="withdraw-section cu-panel pa-5">
       <h2 class="text-subtitle-2 font-weight-bold mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>{{ c.ui.sourcesTitle }}
       </h2>
-      <ul class="withdraw-sources">
+      <ul class="withdraw-sources cu-links">
         <li v-for="(src, i) in sources" :key="i">
           <a :href="src.to" target="_blank" rel="noopener noreferrer">{{ src.label }}</a>
         </li>
@@ -405,13 +417,6 @@ useHead(() => ({
   line-height: 1.8;
 }
 
-.withdraw-section,
-.withdraw-tldr {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-
 .withdraw-tldr {
   background: rgba(22, 199, 132, 0.08);
   border-color: rgba(22, 199, 132, 0.25);
@@ -448,12 +453,12 @@ useHead(() => ({
 
 .withdraw-table :deep(td),
 .withdraw-table :deep(th) {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(var(--v-border-color), 0.06);
 }
 
 .withdraw-net-card {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(var(--v-theme-on-surface), 0.04);
+  border: 1px solid var(--cu-panel-stroke);
   border-radius: 12px;
   padding: 14px 16px;
 }
@@ -476,46 +481,10 @@ useHead(() => ({
 
 .withdraw-zone {
   height: 100%;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 12px;
   padding: 14px 16px;
 }
 
-.withdraw-steps {
-  padding-left: 1.25rem;
-  line-height: 1.7;
-}
-
-.withdraw-steps li {
-  padding-left: 0.25rem;
-}
-
-.withdraw-sources a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-
 .withdraw-sources a:hover {
-  text-decoration: underline;
-}
-
-.cta-withdraw {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
-}
-
-.cta-btn {
-  height: auto;
-  min-height: 44px;
-  max-width: 100%;
-  white-space: normal;
-}
-
-.cta-btn :deep(.v-btn__content) {
-  white-space: normal;
-  padding-block: 8px;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

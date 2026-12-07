@@ -14,7 +14,7 @@
     </div>
 
     <!-- Hero -->
-    <VCard class="overflow-hidden mb-5 hero-card on-dark" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-5 hero-card on-dark" elevation="8">
       <div class="hero pa-6 pa-md-8">
         <p class="hero-eyebrow">Millas Volar · Setiembre 2026</p>
         <h1 class="hero-title">
@@ -95,7 +95,7 @@
         pide y cuánto sale ese mismo pasaje en pesos. La división es el valor de tu milla. No el
         valor en abstracto: el que compra en el canje que vos harías.
       </p>
-      <VRow dense>
+      <VRow density="compact">
         <VCol cols="12" sm="6">
           <VTextField
             v-model.number="redemptionPrice"
@@ -171,7 +171,7 @@
         anualidad. Las dos cosas juntas suben mucho el umbral.
       </p>
 
-      <VRow dense>
+      <VRow density="compact">
         <VCol cols="12" sm="6" md="3">
           <VTextField
             v-model.number="monthlySpend"
@@ -239,15 +239,15 @@
       </VRow>
 
       <div class="calc-result mt-4">
-        <table class="breakdown">
+        <VTable density="compact" class="breakdown">
           <tbody>
             <tr>
               <td>Millas que juntás por mes</td>
-              <td class="num">{{ fmtPesos(result.milesPerMonth) }}</td>
+              <td class="num cu-num">{{ fmtPesos(result.milesPerMonth) }}</td>
             </tr>
             <tr>
               <td>En un año</td>
-              <td class="num">{{ fmtPesos(result.milesPerYear) }}</td>
+              <td class="num cu-num">{{ fmtPesos(result.milesPerYear) }}</td>
             </tr>
             <tr v-if="card === 'debito'">
               <td>
@@ -256,23 +256,23 @@
                   (${{ fmtPesos(result.averageIdleUyu) }} parados en el banco)
                 </span>
               </td>
-              <td class="num neg">− $ {{ fmtPesos(result.lostYieldUyu) }}</td>
+              <td class="num cu-num neg">− $ {{ fmtPesos(result.lostYieldUyu) }}</td>
             </tr>
             <tr v-if="card === 'credito'">
               <td>Rinde de más hasta el vencimiento</td>
-              <td class="num pos">+ $ {{ fmtPesos(result.floatGainUyu) }}</td>
+              <td class="num cu-num pos">+ $ {{ fmtPesos(result.floatGainUyu) }}</td>
             </tr>
             <tr v-if="result.ivaForgoneUyu > 0">
               <td>IVA que resignás <span class="muted">(2 puntos, sólo débito)</span></td>
-              <td class="num neg">− $ {{ fmtPesos(result.ivaForgoneUyu) }}</td>
+              <td class="num cu-num neg">− $ {{ fmtPesos(result.ivaForgoneUyu) }}</td>
             </tr>
             <tr v-if="result.cardFeeMonthlyUyu > 0">
               <td>Anualidad, prorrateada</td>
-              <td class="num neg">− $ {{ fmtPesos(result.cardFeeMonthlyUyu) }}</td>
+              <td class="num cu-num neg">− $ {{ fmtPesos(result.cardFeeMonthlyUyu) }}</td>
             </tr>
             <tr class="total">
               <td>Tu milla tiene que valer al menos</td>
-              <td class="num">
+              <td class="num cu-num">
                 {{
                   result.breakEvenMileValueUyu === null
                     ? '—'
@@ -282,18 +282,17 @@
             </tr>
             <tr v-if="result.netUyu !== null" class="year-row">
               <td>Con la milla a $ {{ fmtMile(mileValue) }}, te queda por mes</td>
-              <td class="num" :class="result.netUyu >= 0 ? 'pos' : 'neg'">
+              <td class="num cu-num" :class="result.netUyu >= 0 ? 'pos' : 'neg'">
                 {{ result.netUyu >= 0 ? '+' : '−' }} $ {{ fmtPesos(Math.abs(result.netUyu)) }}
               </td>
             </tr>
           </tbody>
-        </table>
+        </VTable>
 
         <VAlert
           :type="result.verdict === 'conviene' ? 'success' : 'warning'"
           variant="tonal"
           density="comfortable"
-          border="start"
           class="mt-4"
         >
           <template v-if="result.verdict === 'conviene'">
@@ -332,28 +331,26 @@
         → Itaú es gratis, así que moverla más seguido no cuesta nada y baja el umbral en proporción
         directa.
       </p>
-      <div class="table-scroll">
-        <table class="lever cu-mobile-cards">
-          <thead>
-            <tr>
-              <th scope="col">Cada cuánto pasás plata</th>
-              <th scope="col">Queda parado</th>
-              <th scope="col">Rendimiento perdido</th>
-              <th scope="col">Tu milla tiene que valer</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in leverRows" :key="row.label">
-              <td data-label="Cada cuánto pasás plata">{{ row.label }}</td>
-              <td data-label="Queda parado">$ {{ fmtPesos(row.idle) }}</td>
-              <td data-label="Rendimiento perdido">$ {{ fmtPesos(row.lost) }} / mes</td>
-              <td data-label="Tu milla tiene que valer">
-                <strong>${{ fmtMile(row.breakEven) }}</strong>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="lever cu-mobile-cards">
+        <thead>
+          <tr>
+            <th scope="col">Cada cuánto pasás plata</th>
+            <th scope="col">Queda parado</th>
+            <th scope="col">Rendimiento perdido</th>
+            <th scope="col">Tu milla tiene que valer</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in leverRows" :key="row.label">
+            <td data-label="Cada cuánto pasás plata">{{ row.label }}</td>
+            <td data-label="Queda parado">$ {{ fmtPesos(row.idle) }}</td>
+            <td data-label="Rendimiento perdido">$ {{ fmtPesos(row.lost) }} / mes</td>
+            <td data-label="Tu milla tiene que valer">
+              <strong>${{ fmtMile(row.breakEven) }}</strong>
+            </td>
+          </tr>
+        </tbody>
+      </VTable>
       <p class="text-caption text-medium-emphasis mt-3 mb-0">
         Sobre el gasto y el dólar que pusiste arriba. El límite práctico no es económico sino de
         paciencia: nadie transfiere antes de cada compra.
@@ -363,7 +360,7 @@
     <!-- Fine print -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
       <h2 class="text-h6 font-weight-bold mb-3">La letra chica que mueve la cuenta</h2>
-      <VRow dense>
+      <VRow density="compact">
         <VCol v-for="f in FINEPRINT" :key="f.title" cols="12" md="6">
           <div class="fine-item">
             <VIcon size="18" color="primary" class="mr-2">{{ f.icon }}</VIcon>
@@ -380,27 +377,26 @@
     <FaqSection :items="faqs" class="mb-5" />
 
     <!-- Related -->
-    <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
+    <section class="mb-8">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/cuenta-remunerada-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-chart-line</VIcon>Qué rinde tu saldo
-        </VBtn>
-        <VBtn
+      <RowList>
+        <RowItem :to="localePath('/cuenta-remunerada-uruguay')" icon="mdi-chart-line">
+          Qué rinde tu saldo
+        </RowItem>
+        <RowItem
           :to="localePath('/conviene-pagar-todo-con-credito-uruguay')"
-          variant="tonal"
-          size="small"
+          icon="mdi-credit-card-clock-outline"
         >
-          <VIcon start size="small">mdi-credit-card-clock-outline</VIcon>Pagar todo con crédito
-        </VBtn>
-        <VBtn :to="localePath('/tarjetas-de-credito-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-credit-card-outline</VIcon>Ranking de tarjetas
-        </VBtn>
-        <VBtn :to="localePath('/comisiones-de-transferencia-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-bank-transfer</VIcon>Comisiones de transferencia
-        </VBtn>
-      </div>
-    </VCard>
+          Pagar todo con crédito
+        </RowItem>
+        <RowItem :to="localePath('/tarjetas-de-credito-uruguay')" icon="mdi-credit-card-outline">
+          Ranking de tarjetas
+        </RowItem>
+        <RowItem :to="localePath('/comisiones-de-transferencia-uruguay')" icon="mdi-bank-transfer">
+          Comisiones de transferencia
+        </RowItem>
+      </RowList>
+    </section>
 
     <!-- Sources -->
     <VCard variant="flat" class="pa-4 pa-sm-5">
@@ -413,7 +409,7 @@
         del {{ fmtDate(ITAU_ANNUAL_FEE_UI_DATE) }}. Tarifarios y catálogos cambian: confirmá antes
         de decidir.
       </p>
-      <ul class="src-list">
+      <ul class="src-list cu-list-reset">
         <li v-for="s in SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer" class="src-link">
             <VIcon size="12">mdi-open-in-new</VIcon>{{ s.label }}
@@ -727,10 +723,11 @@ function fmtDate(iso: string): string {
   gap: 0.6rem;
 }
 .hero-spoiler {
+  /* on-dark */
   display: inline-flex;
   align-items: flex-start;
   padding: 0.5rem 0.8rem;
-  border-radius: 10px;
+  border-radius: 12px;
   background: rgba(255, 255, 255, 0.14);
   font-size: 0.86rem;
   line-height: 1.45;
@@ -775,7 +772,7 @@ function fmtDate(iso: string): string {
 /* Calculators */
 .calc-card {
   border: 1px solid rgba(var(--v-border-color), 0.2);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 .calc-modes {
   border-radius: 999px;
@@ -802,31 +799,14 @@ function fmtDate(iso: string): string {
   font-size: 1.6rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
-.breakdown {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-}
-.breakdown td {
-  padding: 0.5rem 0.4rem;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.16);
-}
-.breakdown .num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
+/* El desglose es un VTable compacto: el relleno y las líneas son los de la biblioteca. */
 .breakdown .total td {
   font-weight: 700;
-  font-size: 1.02rem;
-  border-bottom: none;
 }
 .breakdown .year-row td {
-  border-bottom: none;
   border-top: 1px dashed rgba(var(--v-border-color), 0.4);
-  padding-top: 0.7rem;
 }
 .breakdown .muted {
   opacity: 0.65;
@@ -839,26 +819,8 @@ function fmtDate(iso: string): string {
   color: rgb(var(--v-theme-error));
 }
 
-/* Lever table */
-.table-scroll {
-  overflow-x: auto;
-}
-.lever {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.88rem;
-}
-.lever th,
-.lever td {
-  text-align: left;
-  vertical-align: top;
-  padding: 0.6rem 0.7rem;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.16);
-}
-.lever th {
-  font-weight: 700;
-  white-space: nowrap;
-}
+/* Lever table: un VTable con tarjetas en el teléfono. Los encabezados parten renglón (con
+   `nowrap` medía 675 px y se deslizaba de costado entre 600 y 960 px, 30/11/2026). */
 
 /* Fine print */
 .fine-item {
@@ -868,11 +830,6 @@ function fmtDate(iso: string): string {
 }
 
 /* Sources */
-.src-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
 .src-list li {
   margin-bottom: 0.4rem;
 }
@@ -881,10 +838,10 @@ function fmtDate(iso: string): string {
   align-items: center;
   gap: 0.3rem;
   font-size: 0.85rem;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
 }
 .src-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

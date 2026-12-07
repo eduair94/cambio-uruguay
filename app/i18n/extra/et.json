@@ -260,7 +260,10 @@
     "regulatedAria": "Kursid põhinevad Uruguay keskpanga (BCU) ametlikul registril",
     "houses": "40+ vahetuskohta",
     "updated": "Uuendatakse iga 10 minuti järel",
-    "reviews": "Trustpiloti arvustused"
+    "reviews": "Trustpiloti arvustused",
+    "since": "Võrgus alates {year}-st",
+    "sinceAria": "Internet Archive'i poolt alates {date}-st salvestatud saidi koopiad",
+    "updatedAria": "Vaadake, millal iga maja viimati uuendati"
   },
   "a11y": {
     "swap": "Vaheta valuutasid",
@@ -372,7 +375,7 @@
     "nav": "Uudised",
     "title": "Uruguay dollari uudised",
     "metaTitle": "Uruguay dollari uudised täna",
-    "metaDescription": "Värskeimad uudised USA dollari vahetuskursi ja Uruguay majanduse kohta, mida uuendatakse kogu päeva jooksul. Seejärel võrrelge hindu enam kui 40 valuutavahetuspunktis.",
+    "metaDescription": "Kuni 12-dollarilised pealkirjad, igaühel koos väljundi ja ilmumisajaga, loetakse uuesti iga 30 minuti järel, lisaks tehisintellekti kokkuvõte ja reaalajas hind.",
     "intro": "Jälgige värskeimaid uudiseid dollari, Uruguay peeso ja riigi majanduse kohta. Kogume pealkirju peamistest väljaannetest, et saaksite enne ostmist või müümist kontekstist aru, ja seejärel võrdleme reaalajas vahetuskurssi.",
     "updatedAuto": "Uuendatakse automaatselt kogu päeva jooksul",
     "readMore": "Loe allikast",
@@ -389,7 +392,7 @@
     "nav": "Majandus",
     "title": "Uruguay majandusuudised",
     "metaTitle": "Uruguay majandusuudised täna",
-    "metaDescription": "Uruguay majanduse värskeimad uudised teemade kaupa – inflatsioon, töökohad ja palgad, ettevõtted, keskpank, väliskaubandus ja eelarve – kogutud suurematest väljaannetest koos tehisintellekti loodud lühiülevaatega.",
+    "metaDescription": "Kuni 36 pealkirja kuuel perioodil – tarbijahinnaindeks, töökohad, ettevõtted, keskpank, kaubandus ja fiskaal –, igaühel oma väljund ja aeg, loetakse uuesti iga 30 minuti järel.",
     "intro": "Jälgi Uruguay majandust ühest kohast: kogume peamiste väljaannete pealkirju teemade kaupa – inflatsioon, töökohad ja palgad, ettevõtted, keskpank, väliskaubandus ja eelarve – ning lisaks tehisintellekti lühiülevaate, mis päeva kokku võtab.",
     "updatedAuto": "Uuendatakse automaatselt kogu päeva jooksul",
     "readMore": "Loe allikast",
@@ -490,33 +493,45 @@
     "cta": "Võrdle hindu"
   },
   "tour": {
-    "start": "Tehke ringkäik",
+    "start": "Kuidas see töötab? (30 sekundit)",
     "next": "Järgmine",
     "prev": "Tagasi",
     "done_btn": "Valmis",
     "welcome": {
-      "title": "Tere tulemast Cambio Uruguay-i",
-      "desc": "30-sekundiline ringkäik parima vahetuskursi leidmiseks. Sulge see igal ajal."
-    },
-    "converter": {
-      "title": "Otseülekanne konverter",
-      "desc": "Konverteeri dollar ja 14+ valuutat tänase reaalkursi järgi."
-    },
-    "recommend": {
-      "title": "Kuhu vahetada?",
-      "desc": "Me ütleme teile, milline vahetuspunkt on teie raha eest parim."
-    },
-    "promo": {
-      "title": "Vaata, kuidas see töötab",
-      "desc": "Kiire pilk sellele, miks enne muudatuste tegemist võrdlemine tasub end ära."
-    },
-    "theme": {
-      "title": "Hele või tume",
-      "desc": "Vaheta teema siin oma maitse järgi."
+      "title": "Kuidas leida parim hind",
+      "desc": "Konverteri läbimine vähem kui minutiga. Sulgege see millal iganes soovite."
     },
     "done": {
-      "title": "Valmis salvestama!",
-      "desc": "Avastage menüüst võrdlusvahendit, tööriistu ja kaarti. Head vahetamist!"
+      "title": "Valmis!",
+      "desc": "Selle uuesti nägemiseks on nupp konverteri kohal. Head vahetamist!"
+    },
+    "amount": {
+      "title": "Kui palju sa vahetad?",
+      "desc": "Tippige summa või puudutage otseteed. Tulemus uueneb tippimise ajal: pole vaja midagi vajutada."
+    },
+    "currencies": {
+      "title": "Milline valuuta, millisesse",
+      "desc": "Vali „Alates“ ja „Kuhu“. Nende vahel olev ümmargune nupp vahetab neid: dollarite ostmiselt müümisele."
+    },
+    "house": {
+      "title": "Konkreetne maja?",
+      "desc": "Turu parima hinna nägemiseks jätke valik „Parim” või valige oma pank või valuutavahetuspunkt, et näha selle enda oma."
+    },
+    "result": {
+      "title": "Tulemus",
+      "desc": "Mida sa selle kursi juures saad. Keskel olevad nooled pööravad küsimuse ümber: kui palju sa selle summa saamiseks vajad."
+    },
+    "filters": {
+      "title": "Kus saab vahetada",
+      "desc": "Veebis on vaja pangas või finantstehnoloogiaettevõttes kontot; isiklikult letis pole kontot vaja. Valige oma osakond, et näha ainult seda, mis on teie lähedal."
+    },
+    "ranking": {
+      "title": "Kus see tasub end ära",
+      "desc": "Kõige kallimad ja kõige odavamad majad koos sellega, mida iga maja eest maksate või saate. Puudutage ühte, et näha selle ajalugu."
+    },
+    "frozen": {
+      "title": "Külmutatud hinnad",
+      "desc": "Kollane märk päevadega tähistab maja, mille hind on nii kaua olnud sama: see võib olla aegunud. See nupp eemaldab need edetabelist."
     }
   },
   "howItWorks": "Kuidas see toimib?",
@@ -624,6 +639,9 @@
   "intradayApi": {
     "nav": "Päevasisene API"
   },
+  "showcase": {
+    "nav": "Kes meie andmeid kasutab"
+  },
   "openData": {
     "nav": "Avaandmed"
   },
@@ -675,8 +693,8 @@
     "nav": "Ühenda",
     "title": "Võtke ühendust Cambio Uruguay-ga",
     "subtitle": "Kõikvõimalikud viisid meie vahetuskursside kasutamiseks: veeb, API, tehisintellekti assistendid, Telegram, Discord ja uudiskiri.",
-    "metaTitle": "Ühendu Cambio Uruguay-ga: API, MCP, Telegram, Discord ja RSS",
-    "metaDescription": "8 kanalit Uruguay dollari kurssi kontrollimiseks olenemata sellest, kus te juba olete: veebisait, avalik OpenAPI, Claude'i ja Cursori MCP-server, Telegrami bot ja kanal, Discord, uudiskiri ja ajaveebi RSS-voog.",
+    "metaTitle": "Dollar API, MCP, Telegrami ja RSS-i kaudu",
+    "metaDescription": "8 kanalit Uruguay dollari kontrollimiseks: veebisait, OpenAPI, Claude'i ja Cursori MCP-server, Telegrami bot ja kanal, Discord, uudiskiri ja RSS.",
     "web": "Veebisait",
     "webText": "Reaalajas vahetuskursid ja tööriistad teie brauseris.",
     "api": "Avalik API",
@@ -825,7 +843,7 @@
     "homeTitle": "Dollar täna Uruguays: võrdle enam kui 40 kurssi",
     "homeTitleLive": "Dollar Uruguays täna: alates $U {sell}",
     "homeDescriptionLive": "Dollar Uruguays täna: osta alates $U {sell} või müü kuni $U {buy} eest {count} vahetuspunktides, uuendatakse iga 10 minuti järel. Samuti euro, reaal ja Argentina peeso.",
-    "homeDescription": "Dollari vahetuskurss Uruguays uuendatakse iga 10 minuti järel. Võrdle ostu- ja müügihindu enam kui 40 valuutavahetuspunktis. Leia parimad USD, EUR, BRL ja ARS kursid Montevideos ja kogu Uruguays.",
+    "homeDescription": "Dollar Uruguays täna: osta ja müü enam kui 40 valuutavahetuspunktis Montevideos ja sisemaal iga 10 minuti järel. Samuti euro, reaal ja Argentina peeso.",
     "homeKeywords": "dollari vahetuskurss Uruguays, USD UYU-ks, valuutavahetus Uruguays, valuutavahetuspunktid Uruguays, osta dollareid Uruguays, müü dollareid Uruguays, dollari kurss Montevideos, BROU vahetuskurss, parim vahetuskurss Uruguays",
     "advancedTitle": "Täiustatud dollari võrdlus Uruguays",
     "advancedDescription": "Uruguay valuutavõrdlussüsteemi täpsem vaade: filtreeri maju ja valuutasid, vaata filiaalide kaarti ja leia reaalajas parim USD, EUR ja BRL kurss.",
@@ -1088,7 +1106,7 @@
   "guias": {
     "nav": "Juhendid",
     "tag": "JUHENDID",
-    "h1": "Juhendid dollari ja valuutavahetuse kohta Uruguays",
+    "h1": "Raha, paberimajanduse ja õiguste juhendid Uruguays",
     "intro": "Selged ja praktilised juhendid Uruguay valuutaturu mõistmiseks: kuidas osta dollareid parima hinnaga, mida tähendavad erinevad noteeringutüübid ja millal on kõige parem valuutat vahetada.",
     "metaTitle": "Dollari ja valuutavahetuspunktide juhendid",
     "metaDescription": "Üle 150 juhendi dollari, pankade, BPS, DGI, rentimise ja impordi kohta Uruguays: mida reegel ütleb, kui palju see maksab ja millist protseduuri vajate.",
@@ -1102,12 +1120,36 @@
     "linkMontevideo": "Dollar Montevideos",
     "ctaTitle": "Leia parim hind kohe",
     "ctaText": "Võrdle dollari kurssi enam kui 40 valuutavahetuspunktis ja langeta otsus andmete, mitte sisetunnetuse põhjal.",
-    "ctaButton": "Vaata hindu"
+    "ctaButton": "Vaata hindu",
+    "lead": "{n} juhendid ametlike allikatega.",
+    "leadMore": "Otsi sõna järgi, vali teema või alusta enimloetud tekstiga.",
+    "searchLabel": "Otsi juhendit",
+    "searchPlaceholder": "aguinaldo, Shein, retsept…",
+    "themeLabel": "Teema",
+    "allThemes": "Kõik",
+    "allThemesCount": "Kõik teemad ({n})",
+    "newTitle": "Uus ja uuendatud",
+    "countOne": "1 juhend",
+    "countMany": "{n} juhendid",
+    "countTheme": "{count} {theme} peal",
+    "countSearch": "{count} tähistab „{q}”",
+    "sortLabel": "Telli",
+    "sortRead": "Kõige loetum",
+    "sortRecent": "Kõige uuem",
+    "readNote": "Esmalt loevad Uruguayst viimase 28 päeva jooksul kõige rohkem ({date} seisuga) pärit materjale; kuupäeva järgi järgnevad need, kes pole veel ühtegi külastust teinud.",
+    "readNoteLink": "Vaadake enimkülastatud lehti",
+    "recentNote": "Uusimast vanimani.",
+    "themePage": "Vaata teemalehte",
+    "emptyTitle": "Ükski giid ei maini „{q}”",
+    "emptyText": "Proovi mõnda teist või lühemat sõna. Kui tegemist on konkreetse küsimusega, vastab assistent sellele kogu saidi andmetega.",
+    "askAi": "Küsi tehisintellektilt",
+    "searchSite": "Otsi kogu saidilt",
+    "clearSearch": "Tühjenda otsing"
   },
   "platformComparison": {
     "nav": "Võrdle platvorme",
     "metaTitle": "Cambio Uruguay vs DólarAhora vs Dólar Uruguay (2026)",
-    "metaDescription": "Uruguay vahetuskursiplatvormide kontrollitud võrdlus: ulatus, värskenduste sagedus, valuutad, analüütika, teated, tööriistad ja arendajatele juurdepääs.",
+    "metaDescription": "Cambio Uruguay, DólarAhora, Dólar Uruguay ja cotizacion.uy 16 kriteeriumi alusel, iga kriteeriumi taga 18 avalikku allikat ja konkurendid võidavad.",
     "eyebrow": "KONTROLLITUD VÕRDLUS · URUGUAY",
     "title": "Millist vahetuskursi platvormi peaksite kasutama?",
     "subtitle": "Võrdlesime Cambio Uruguay-i, DólarAhora.uy-d, Dólar Uruguay-d ja cotizacion.uy-d avaliku teabe põhjal. Järeldus on selge, kuid näitame ka, kus teine variant on parem.",
@@ -1283,7 +1325,7 @@
     "h1": "Cambio Uruguay kohta: metoodika ja allikad",
     "intro": "Kuidas me töötame, kust andmed pärinevad ja kes on Uruguay dollari kursi võrdlussüsteemi taga.",
     "metaTitle": "Cambio Uruguay kohta: metoodika, allikad ja meeskond",
-    "metaDescription": "Õpi tundma Cambio Uruguay metoodikat: andmed Uruguay keskpangalt (BCU) ja enam kui 40 valuutavahetuspunktilt, mida uuendatakse umbes iga 10 minuti järel. Sõltumatu, tasuta ja läbipaistev.",
+    "metaDescription": "Kust andmed pärinevad: BCU ja enam kui 40 vahetuspunkti iga ~10 minuti järel ning mida iga hinnapakkumise tüüp tähendab (sularaha, kaabel, ülekanne ja pankadevaheline).",
     "lastUpdated": "Viimati uuendatud: {date}",
     "whatTitle": "Mis on Cambio Uruguay?",
     "dataTitle": "Kuidas me andmeid saame",
@@ -1296,6 +1338,7 @@
     "freqTitle": "Kui tihti see uueneb",
     "sourcesTitle": "Allikad",
     "authorTitle": "Kes selle taga on",
+    "archiveTitle": "Kui kaua me oleme võrgus olnud",
     "independenceTitle": "Iseseisvus ja vaba juurdepääs",
     "disclaimerTitle": "See ei ole finantsnõuanne",
     "disclaimerText": "Cambio Uruguay-i teave on informatiivne ja hariv. See ei ole finants-, maksu- ega investeerimisnõuanne ega soovitus valuuta ostmiseks või müümiseks. Enne valuutavahetust kontrollige alati kurssi ja tingimusi otse valuutavahetuspunktiga.",
@@ -1342,8 +1385,14 @@
     "resetSent": "Saatsime teile parooli lähtestamise e-kirja.",
     "magicSent": "Saatsime teile sisselogimislingi. Kontrollige oma e-posti.",
     "verifySent": "Konto loodud. Registreerimise lõpetamiseks kinnitage oma e-posti aadress.",
-    "tabPassword": "Meiliaadress ja parool",
+    "tabPassword": "Parool",
     "tabMagic": "E-posti link",
+    "googlePending": "Ühendamine Google'iga…",
+    "googlePendingHint": "Lõpeta Google'i aknas. Tagasi tulles oled juba sisse logitud.",
+    "showPassword": "Näita parooli",
+    "hidePassword": "Peida parool",
+    "popupBlocked": "Teie brauser blokeeris Google'i akna. Lubage sellel saidil hüpikaknad ja puudutage uuesti nuppu „Jätka Google'iga” või logige sisse oma e-posti aadressiga.",
+    "storageBlocked": "Sinu brauser blokeerib Google'i sisselogimiseks vajalikud toimingud (seda teevad Brave Shields või privaatrežiim). Lülita selle saidi kaitse välja või logi sisse oma e-posti aadressiga.",
     "error": "Ei õnnestunud lõpule viia. Kontrollige oma andmeid ja proovige uuesti."
   },
   "account": {
@@ -1398,15 +1447,15 @@
     "useCode": "või link koodiga"
   },
   "dolarRecords": {
-    "title": "Dollar Uruguays: tõusud, mõõnad ja ajaloolised andmed",
-    "subtitle": "Dollari ametliku vahetuskursi andmed ja keskmised näitajad.",
-    "max": "Kõigi aegade kõrgeim",
-    "min": "Kõigi aegade madalaim tase",
+    "title": "Dollari kõrgeim ja madalaim kurss viimase 6 kuu jooksul",
+    "subtitle": "Viimase 6 kuu jooksul ametlik dollari sularaha kurss.",
+    "max": "Perioodi kõrgeim",
+    "min": "Perioodi madalseis",
     "yearAgo": "1 aasta tagasi",
     "monthlyAvg": "Perioodi keskmine",
-    "noData": "Ajaloolised andmed pole veel saadaval.",
-    "metaTitle": "Dollar Uruguays: tõusud, mõõnad ja ajaloolised andmed",
-    "metaDescription": "Dollari kõigi aegade kõrgeim ja madalaim kurss Uruguays, nii aasta tagasi kui ka perioodi keskmine, mis põhineb ametlikul BCU kursil.",
+    "noData": "Selle perioodi kohta andmed veel puuduvad.",
+    "metaTitle": "Dollari kõrgeim ja madalaim kurss 6 kuu jooksul",
+    "metaDescription": "Dollari kõrgeim ja madalaim kurss viimase 6 kuu jooksul koos kuupäevaga, millele lisandub perioodi keskmine, mis põhineb BCU avaldatud dollari sularahakursil.",
     "seeMoreIntro": "Kontrollige",
     "seeToday": "dollari vahetuskurss täna",
     "seeMoreOr": "või",
@@ -1423,8 +1472,11 @@
     "title": "Kui palju võrdlemisega kokku hoida saab?",
     "amount": "Summa dollarites",
     "saving": "Sa säästad",
-    "vsAvg": "parima maja valimine võrreldes turu keskmisega",
-    "noData": "Hindade laadimine…"
+    "noData": "Hindade laadimine…",
+    "presets": "Kiired summad",
+    "pct": "{pct} % alla keskmise",
+    "bestLine": "{house} juures on {rate} dollari kohta",
+    "avgLine": "{count} majade keskmisel tasemel ({rate})"
   },
   "dolarHoy": {
     "nav": "Dollar täna",
@@ -1596,7 +1648,8 @@
       "antesDeSenar": "Kas autol on võlad?",
       "bancoOCasa": "Kas pank on odavam?",
       "giro": "Kust te ülekande kätte saate?",
-      "queConviene": "Kumb neist tasub end ära?"
+      "queConviene": "Kumb neist tasub end ära?",
+      "subenOBajan": "Kas hinnad tõusevad või langevad?"
     },
     "enlaces": {
       "oportunidadesCompra": "Võrreldavatest hindadest madalama hinnaga müüdavad kodud"
@@ -1732,6 +1785,7 @@
     "coeficienteReajusteAlquileres": "Üüri korrigeerimise koefitsient",
     "cobrarEnDolares": "Makstud dollarites, kulutatud peesodes",
     "comisionesTransferencia": "Pangaülekande tasud Uruguays",
+    "cambiarDolaresItauPrex": "Dollarite vahetus: Itaúst Prexi",
     "clonacionTarjetas": "Kaardi kloonimine Uruguays: mis teid kaitseb",
     "declaracionIrpf": "IRPF-deklaratsiooni esitamine",
     "creditoFiscalAlquiler": "Üürimaksukrediit (IRPF)",
@@ -1743,6 +1797,7 @@
     "cuantoMePagan": "Teie seaduslik miinimumpalk",
     "vivirCon25000": "Kas 25 000 peesoga on võimalik ära elada?",
     "vivirSalarioMinimo": "Miinimumpalgast elamine",
+    "salarioReal": "Reaalpalk vs inflatsioon",
     "trabajoEnNegro": "Teata deklareerimata tööst",
     "cobroNoAutorizado": "Tasu, mida ma kunagi ei lubanud",
     "aQuienLeReclamo": "Kuhu kaebus esitada",
@@ -1755,6 +1810,7 @@
     "tiendasOnline": "Veebipoed Uruguays",
     "ciberlunes": "CyberMonday ja Black Friday Uruguays",
     "cambiosDePrecio": "Hinnamuutused",
+    "termometroMercado": "Turu termomeeter",
     "dolarBlue": "Sinine dollar täna",
     "cotizacionesRegion": "Piirkondlikud vahetuskursid",
     "brasilRuta": "Brasiilia eest dollareid või reaale?",
@@ -1765,6 +1821,7 @@
     "nearby": "Minu lähedal",
     "remittancePickup": "Välismaalt ülekande saamine",
     "weekendOpen": "Avatud nädalavahetustel",
+    "casasInterior": "Filiaalid väljaspool Montevideot",
     "cotizacionBcu": "Keskpanga intressimäär",
     "feriadosCorrimiento": "Pühad nihutati esmaspäevale",
     "feriadosDelAnio": "2027. aasta pühad ja pikad nädalavahetused",
@@ -1783,6 +1840,7 @@
     "saludFinanciera": "Finantsiline tervis",
     "apps": "Raharakendused",
     "appsUtiles": "Kasulikud rakendused",
+    "cuantoCuestaUnEmpleado": "Kui palju töötaja maksab",
     "appsHechasEnUruguay": "Uruguays loodud rakendused",
     "redditTopics": "Rahateemad Redditis",
     "tendencias": "Mida Uruguay tänapäeval otsib",
@@ -1811,6 +1869,7 @@
     "monopatines": "Elektriliste tõukerataste hinnad",
     "bicicletasElectricas": "Elektrijalgrataste hinnad",
     "productosVida": "Elu muutvad tooted",
+    "emprendimientosInstagram": "Uruguay Instagrami poed",
     "derechosConsumidor": "Ostsin veebist ja seda ei toimetatud kohale",
     "estafas": "Mind peteti: mida teha?",
     "aduanaFaq": "Tolli- ja impordiküsimused",
@@ -1819,6 +1878,8 @@
     "importarCategorias": "Importimine kategooriate kaupa (kui palju iga üksus maksab)",
     "impuestoTemu": "Temu maks (välismaised ostud)",
     "buscarConIa": "Otsi rendiautosid, autosid või tooteid tehisintellekti abil",
+    "mcpIneUruguay": "INE statistika teie tehisintellekti (MCP) jaoks",
+    "odooTipoDeCambio": "Vahetuskursid Odoos",
     "asistenteIa": "Tehisintellekti assistent (tasuta)",
     "franquiciaAduana": "Tollimaksuvabastus (kas ma maksan käibemaksu?)",
     "recibirRegalos": "Kingituste saamine välismaalt",
@@ -1844,9 +1905,11 @@
     "tarjetasSocio": "Liikmelisuse soodustuskaardid",
     "tarjetas": "Krediitkaardid (tasemete loend)",
     "tarjetasDebito": "Deebetkaardid (tasemete loend)",
+    "tarjetasSinRecibo": "Kaardid ilma palgatõendita",
     "limiteEfectivo": "Sularahamaksete limiit (seadus 19,210)",
     "cheques": "Tšekid: tähtajad ja tagasilöögid",
     "cuentaRemunerada": "Intressikandvad kontod (tühja jäägi tootlus)",
+    "dolaresAPesosRinden": "Kas peaksite tootluse teenimiseks dollareid peesode vastu vahetama?",
     "letrasRegulacionMonetaria": "BCU rahapoliitika reguleerimise seaduseelnõud (LRM)",
     "pagarTodoConCredito": "Kas peaksite kõik krediitkaardile panema?",
     "millaItau": "Kui palju on üks Itaú miil väärt?",
@@ -1891,17 +1954,27 @@
     "teletrabajo": "Kaugtöö seadus (Uruguay)",
     "usedCarRisks": "Võlgade või avariikahjustustega autod",
     "usedCarMarketReport": "Kasutatud autode turu aruanne",
+    "motoMarketReport": "Kasutatud mootorrataste turu aruanne",
     "usedCarValuation": "Kui palju mu auto väärt on?",
+    "patenteCalculator": "Sõidukimaksu kalkulaator",
+    "valuationComparison": "Autode hindamise tööriistade võrdlus",
     "usedCarAdvisor": "Millist kasutatud autot osta?",
     "usedCarCompare": "Võrdle kasutatud autosid",
     "latinNcap": "Ladina NCAP ohutusstaarid",
     "sellUsedCar": "Müü oma auto",
     "comparadorTransporte": "Auto, mootorratas või buss: mis tasub end ära",
     "motosUsadas": "Kasutatud mootorrataste hinnad",
+    "motoValuation": "Kui palju mu mootorratas väärt on?",
+    "cortadorasCesped": "Muruniidukid",
+    "computadorasUsadas": "Kasutatud arvutid",
+    "preciosComponentesPc": "Arvutikomponentide hinnad",
+    "oportunidadesComputadoras": "Kasutatud arvutite pakkumised",
+    "preciosNotebooks": "Kasutatud sülearvutite hinnad",
     "paginasMasVisitadas": "Kõige külastatumad lehed",
     "origenDelTrafico": "Kust külastajad tulevad",
     "fondoDeSolidaridad": "Fondo de Solidaridad (lõpetanute tasu)",
-    "iass": "IASS (pensionitulu maks)"
+    "iass": "IASS (pensionitulu maks)",
+    "trabajoZafral": "Hooajaline (zafraal) töö"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay saidikaart",
@@ -1975,7 +2048,7 @@
     "sell": "Müüa",
     "empty": "Nendele filtritele ei vasta veel ükski muudatus.",
     "error": "Me ei saanud viimaseid muudatusi värskendada. Proovime automaatselt uuesti.",
-    "metaTitle": "Viimased vahetuskursi muutused Uruguays, reaalajas",
+    "metaTitle": "Viimased vahetuskursi muutused reaalajas",
     "metaDescription": "Jälgige Uruguay pankade ja valuutavahetusasutuste tegelikke ostu- ja müügikursside muutusi, mida värskendatakse automaatselt."
   },
   "rateAnalytics": {
@@ -2053,7 +2126,7 @@
     "housesCount": "majad",
     "empty": "Selle filtrikombinatsiooni jaoks pole ühtegi seeriat saadaval.",
     "error": "Analüütikat ei õnnestunud laadida. Kontrollige filtreid ja proovige uuesti.",
-    "metaTitle": "Dollari analüüs ja tunnikursid Uruguays",
+    "metaTitle": "Dollari analüüs: tunnikursid",
     "metaDescription": "Analüüsi tunni- ja perioodipõhiseid vahetuskursse, võrdle maju osakondade kaupa ja arvuta, kuidas sinu ostujõud areneb."
   },
   "chairMarket": {
@@ -2083,6 +2156,7 @@
     "ratingCount": "{count} arvamused",
     "noRating": "Pole piisavalt arvustusi",
     "ratingAria": "{stars} 5 tärnist {count} arvamuste põhjal",
+    "fewOpinions": "{count} arvamused: liiga vähe, et sellele hinnangut anda",
     "sourcesTitle": "Kust need hinnad tulevad",
     "sourcesNote": "Hindu loetakse igast poest ja turuplatsilt iga päev. Nende võrdlemiseks konverteeritakse dollarites avaldatud hinnad peesodeks päeva võrdluskursi alusel (1 USA dollar = {rate} dollarit); algne hind on alati tooli lehel kuvatud.",
     "sourceName": "Allikas",
@@ -2127,8 +2201,8 @@
       "any": "Mistahes",
       "from": "Alates {stars}-st ★"
     },
-    "metaTitle": "Lauatoolide hinnad Uruguays: igapäevane hinnavõrdlus",
-    "metaDescription": "Kõik Uruguays müügil olevad lauatoolid on ühel laual: Mercado Libre, Uruguay kauplused ja Marketplace, kusjuures iga platvormi hind on teiste kõrval ja iga tooli kohta on eraldi rida.",
+    "metaTitle": "Lauatoolide hinnad, uuendatakse iga päev",
+    "metaDescription": "Üks rida tooli kohta, iga platvormi hind teiste kõrval: Mercado Libre, Uruguay poed ja Marketplace, uued ja kasutatud, iga päev uuesti loetud.",
     "breadcrumb": "Hinnad",
     "ogSubtitle": "{products} toolid ja {offers} pakkumised, loe iga päev uuesti",
     "shareText": "Lauatooli hinnavõrdlus Uruguays",
@@ -2368,8 +2442,8 @@
     "moreReddit": "Avastage rohkem Redditi andmeid",
     "ogTitle": "Lauatoolid vastavalt r/CharruaDevsile",
     "ogSubtitle": "Tasemete loend koos reaalsete kommentaaride, valimi suuruse ja avatud meetodiga",
-    "metaTitle": "Parimad lauatoolid Uruguays vastavalt r/CharruaDevsile",
-    "metaDescription": "Parimad lauatoolid Uruguays r/CharruaDevsi postituste, kommentaaride ja vastuste põhjal koos plusside, miinuste, kohalike hindade ja eelarvekalkulaatoriga.",
+    "metaTitle": "Parimad lauatoolid: r/CharruaDevs edetabel",
+    "metaDescription": "Lauatoolide edetabel on koostatud r/CharruaDevsi kommentaaride põhjal: tasemed S-st D-ni, plussid ja miinused, kohalikud hinnad ja partnerlinkide puudumine.",
     "directory": {
       "kicker": "Hinnakataloog",
       "title": "Ja kui sa juba tooli tunned, siis vaata, mis see täna maksab",
@@ -2411,6 +2485,7 @@
     "eyebrow": "Läbipaistvus",
     "title": "Redditi küsimused vastati",
     "subtitle": "Meil on konto, mis vastab rahaküsimustele Uruguay subredditides, viidates lehele, kust iga arv pärineb. Siin on kõik, mida see tegi: millele see vastas, millele mitte ja kuidas iga vastus maandus.",
+    "metaDescription": "Boti pearaamat tervikuna: kui suurele osale teemadest see vastas, kui palju kommentaare jäi ellu, nende keskmine skoor ja miks see ülejäänu vahele jättis.",
     "account": "Konto",
     "updated": "Uuendatud",
     "since": "Alates",
@@ -2447,6 +2522,12 @@
       "alive": "Otseülekanne",
       "openThread": "Ava Redditis",
       "none": "Midagi pole veel vastatud."
+    },
+    "drafts": {
+      "title": "Mida see oleks vastanud",
+      "subtitle": "Boti koostatud vastused, mis läbisid kõik kontrollid – allikaandmed, arvustaja kinnitus lehe vastuse kohta, reaalajas link –, kuid neid ei saadetud kunagi: kontol pole lubatud Redditis postitada. Tekst on täpselt see, mis oleks välja antud, muutmata kujul.",
+      "badge": "Pole saadetud",
+      "more": "Näita {n} rohkem"
     },
     "subs": {
       "title": "Kus see vastab"
@@ -2605,5 +2686,12 @@
   "sucursalesHeading": "{origin} {location}-s: filiaalid ja lahtiolekuajad",
   "sucursalesHeadingAll": "{origin}: filiaalid ja lahtiolekuajad Uruguays",
   "sucursalesCountSource": "{count} harud vastavalt BCU registrile",
-  "sucursalesBcuLink": "vaata asutust BCU-s"
+  "sucursalesBcuLink": "vaata asutust BCU-s",
+  "converterLive": {
+    "hint": "Tulemus uueneb iseenesest",
+    "cta": "Vaata, kus see tasub end ära"
+  },
+  "frozenFilter": {
+    "label": "Peida külmutatud hinnad"
+  }
 }

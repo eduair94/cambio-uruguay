@@ -260,7 +260,10 @@
     "regulatedAria": "利率基于乌拉圭中央银行（BCU）官方登记册。",
     "houses": "40多家外汇兑换机构",
     "updated": "每10分钟更新一次",
-    "reviews": "Trustpilot 评论"
+    "reviews": "Trustpilot 评论",
+    "since": "自 {year} 起上线",
+    "sinceAria": "自 {date} 以来，互联网档案馆保存了该网站的副本。",
+    "updatedAria": "查看每栋房屋上次更新时间"
   },
   "a11y": {
     "swap": "货币互换",
@@ -372,7 +375,7 @@
     "nav": "消息",
     "title": "乌拉圭美元新闻",
     "metaTitle": "今日乌拉圭美元新闻",
-    "metaDescription": "全天更新美元汇率和乌拉圭经济的最新消息。然后比较40多家外汇兑换机构的汇率。",
+    "metaDescription": "最多 12 条价值 1 美元的头条新闻，每条新闻都附有发布媒体和发布时间，每 30 分钟重新阅读一次，此外还有 AI 摘要和实时汇率。",
     "intro": "关注美元、乌拉圭比索以及该国经济的最新动态。我们汇总各大主流媒体的头条新闻，助您在买卖前了解背景信息，并比较实时汇率。",
     "updatedAuto": "全天自动更新",
     "readMore": "请阅读原文",
@@ -389,7 +392,7 @@
     "nav": "经济",
     "title": "乌拉圭经济新闻",
     "metaTitle": "今日乌拉圭经济新闻",
-    "metaDescription": "最新乌拉圭经济新闻按主题分类——通货膨胀、就业和工资、公司、中央银行、对外贸易和财政——来自主要媒体，并由人工智能生成简报。",
+    "metaDescription": "涵盖六大领域（消费者物价指数、就业、公司、央行、贸易和财政）的多达 36 条新闻标题，每条新闻都有其发布渠道和发布时间，每 30 分钟重新发布一次。",
     "intro": "关注乌拉圭经济动态：我们按主题汇总主要媒体的头条新闻——通货膨胀、就业和工资、公司、中央银行、对外贸易和财政——此外还有人工智能简报总结当日要闻。",
     "updatedAuto": "全天自动更新",
     "readMore": "请阅读原文",
@@ -490,33 +493,45 @@
     "cta": "比较价格"
   },
   "tour": {
-    "start": "参观",
+    "start": "它是如何运作的？（30秒）",
     "next": "下一个",
     "prev": "后退",
     "done_btn": "完毕",
     "welcome": {
-      "title": "欢迎来到 Cambio Uruguay",
-      "desc": "只需30秒，即可了解如何获得最佳汇率。随时可以关闭。"
-    },
-    "converter": {
-      "title": "实时转换器",
-      "desc": "按今日实际汇率兑换美元和 14 种以上货币。"
-    },
-    "recommend": {
-      "title": "在哪里换衣服？",
-      "desc": "我们会告诉你哪家外汇兑换机构的汇率最高。"
-    },
-    "promo": {
-      "title": "看看它是如何运作的",
-      "desc": "快速了解一下为什么在做出改变之前进行比较是值得的。"
-    },
-    "theme": {
-      "title": "浅色或深色",
-      "desc": "您可以在这里切换到您喜欢的主题。"
+      "title": "如何找到最优惠的价格",
+      "desc": "一分钟内即可了解转换器的使用方法。您可以随时关闭它。"
     },
     "done": {
-      "title": "准备存钱！",
-      "desc": "从菜单中探索比较器、工具和地图。祝您交易愉快！"
+      "title": "完毕！",
+      "desc": "想再次查看？按钮就在转换器上方。祝您兑换愉快！"
+    },
+    "amount": {
+      "title": "你们要兑换多少？",
+      "desc": "输入金额或点击快捷键。结果会随着您的输入实时更新，无需按任何按钮。"
+    },
+    "currencies": {
+      "title": "哪种货币，兑换成哪种货币？",
+      "desc": "选择“从”和“到”。它们之间的圆形按钮可以交换它们：从购买美元切换到出售美元。"
+    },
+    "house": {
+      "title": "某栋房子？",
+      "desc": "点击“最佳”查看市场上的最佳汇率，或者选择您的银行或兑换机构查看其自身汇率。"
+    },
+    "result": {
+      "title": "结果",
+      "desc": "按照这个利率你能得到什么。中间的箭头则反过来问：你需要多少才能得到这个数额。"
+    },
+    "filters": {
+      "title": "您可以在哪里兑换",
+      "desc": "在线办理需要在该银行或金融科技公司开设账户；到店办理则无需账户，只需前往柜台即可。选择您所在的部门，即可查看附近的办理点。"
+    },
+    "ranking": {
+      "title": "哪里有利可图",
+      "desc": "这里列出了收益最高的房屋和售价最低的房屋，以及每套房产的成交价和收益。点击即可查看其历史记录。"
+    },
+    "frozen": {
+      "title": "价格冻结",
+      "desc": "带有天数的黄色徽章表示该房屋的价格已连续显示该天数：价格可能已过时。点击此按钮可将其从排名中移除。"
     }
   },
   "howItWorks": "它是如何运作的？",
@@ -624,6 +639,9 @@
   "intradayApi": {
     "nav": "日内 API"
   },
+  "showcase": {
+    "nav": "谁在使用我们的数据"
+  },
   "openData": {
     "nav": "开放数据"
   },
@@ -675,8 +693,8 @@
     "nav": "连接",
     "title": "联系 Cambio Uruguay",
     "subtitle": "您可以通过多种方式使用我们的汇率：网页、API、AI 助手、Telegram、Discord 和新闻简报。",
-    "metaTitle": "联系 Cambio Uruguay：API、MCP、Telegram、Discord 和 RSS",
-    "metaDescription": "无论你身在何处，都可以通过以下 8 个渠道查看乌拉圭的美元汇率：网站、公共 OpenAPI、Claude 和 Cursor 的 MCP 服务器、Telegram 机器人和频道、Discord、新闻通讯和博客的 RSS 源。",
+    "metaTitle": "美元通过 API、MCP、Telegram 和 RSS 进行交易",
+    "metaDescription": "查询乌拉圭元汇率的 8 个渠道：网站、OpenAPI、Claude 和 Cursor 的 MCP 服务器、Telegram 机器人和频道、Discord、新闻通讯和 RSS。",
     "web": "网站",
     "webText": "在浏览器中使用实时汇率和工具。",
     "api": "公共 API",
@@ -824,8 +842,8 @@
   "seo": {
     "homeTitle": "今日美元兑乌拉圭汇率：比较 40 多个汇率",
     "homeTitleLive": "今日美元兑乌拉圭汇率：$U {sell}",
-    "homeDescriptionLive": "今日乌拉圭美元汇率：在 {count} 外汇兑换处，买入价低至 $U {sell}，卖出价最高可达 $U {buy}，汇率每 10 分钟更新一次。同时提供欧元、雷亚尔和阿根廷比索。",
-    "homeDescription": "今日乌拉圭美元汇率每10分钟更新一次。比较来自40多家兑换机构的买入价和卖出价。查找蒙得维的亚及乌拉圭全境最佳的美元、欧元、巴西雷亚尔和阿根廷比索汇率。",
+    "homeDescriptionLive": "今日乌拉圭美元汇率：在 {count} 兑换点购买美元，最低买入价为 $U {sell}；最高卖出价为 $U {buy}，汇率每 10 分钟更新一次。同时提供欧元、雷亚尔和阿根廷比索。",
+    "homeDescription": "今日乌拉圭美元汇率：蒙得维的亚及内陆地区超过40家兑换点，每10分钟即可进行美元买卖。同时提供欧元、雷亚尔和阿根廷比索兑换。",
     "homeKeywords": "美元兑乌拉圭汇率，USD兑UYU，乌拉圭货币兑换，乌拉圭兑换处，在乌拉圭买美元，在乌拉圭卖美元，蒙得维的亚美元汇率，BROU汇率，乌拉圭最佳汇率",
     "advancedTitle": "乌拉圭高级美元比较",
     "advancedDescription": "乌拉圭外汇比较器的高级视图：筛选银行和货币，查看分支机构地图，并实时查找最佳美元、欧元和巴西雷亚尔汇率。",
@@ -1088,7 +1106,7 @@
   "guias": {
     "nav": "指南",
     "tag": "指南",
-    "h1": "乌拉圭美元及货币兑换指南",
+    "h1": "乌拉圭的金钱、文书和权利指南",
     "intro": "清晰实用的指南，帮助您了解乌拉圭货币市场：如何以最优惠的价格购买美元，不同报价类型的含义，以及何时是兑换货币的最佳时机。",
     "metaTitle": "美元及外汇兑换机构指南",
     "metaDescription": "超过 150 篇关于乌拉圭美元、银行、BPS、DGI、租赁和进口的指南：规则是什么，费用是多少，以及你需要办理哪些手续。",
@@ -1102,12 +1120,36 @@
     "linkMontevideo": "蒙得维的亚的美元",
     "ctaTitle": "立即查找最优价格",
     "ctaText": "比较 40 多家外汇兑换机构的美元汇率，用数据而不是直觉做决定。",
-    "ctaButton": "查看价格"
+    "ctaButton": "查看价格",
+    "lead": "{n} 指南，提供官方来源信息。",
+    "leadMore": "按关键词搜索，选择主题或从阅读量最高的文章开始。",
+    "searchLabel": "搜索指南",
+    "searchPlaceholder": "阿吉纳尔多、谢因、处方……",
+    "themeLabel": "话题",
+    "allThemes": "全部",
+    "allThemesCount": "所有主题 ({n})",
+    "newTitle": "全新及更新",
+    "countOne": "1. 指南",
+    "countMany": "{n} 指南",
+    "countTheme": "{count} 在 {theme}",
+    "countSearch": "{count} 代表“{q}”",
+    "sortLabel": "命令",
+    "sortRead": "阅读最多",
+    "sortRecent": "最新",
+    "readNote": "首先是过去 28 天内（截至 {date}）来自乌拉圭阅读量最高的文章；接下来是尚未被访问过的文章，按日期排序。",
+    "readNoteLink": "查看访问量最高的页面",
+    "recentNote": "从最新到最旧。",
+    "themePage": "请参阅主题页面",
+    "emptyTitle": "没有指南提到“{q}”",
+    "emptyText": "尝试使用其他词语或更短的词语。如果是具体问题，助手会使用网站整体数据来回答。",
+    "askAi": "问问人工智能",
+    "searchSite": "搜索整个网站",
+    "clearSearch": "清除搜索"
   },
   "platformComparison": {
     "nav": "比较平台",
     "metaTitle": "Cambio Uruguay vs DólarAhora vs Dólar 乌拉圭 (2026)",
-    "metaDescription": "对乌拉圭汇率平台进行经过验证的比较：覆盖范围、更新频率、货币种类、分析、提醒、工具和开发者访问权限。",
+    "metaDescription": "Cambio Uruguay、DólarAhora、Dólar Uruguay 和 cotizacion.uy 在 16 项标准中，每项标准背后都有 18 个公共来源，竞争对手在这些标准中胜出。",
     "eyebrow": "经核实的比较 · 乌拉圭",
     "title": "应该使用哪个汇率平台？",
     "subtitle": "我们利用公开信息对 Cambio Uruguay、DólarAhora.uy、Dólar Uruguay 和 cotizacion.uy 进行了比较。结论显而易见，但我们也指出了其他更优的选择。",
@@ -1283,7 +1325,7 @@
     "h1": "关于 Cambio Uruguay：方法论和资料来源",
     "intro": "我们的工作方式、数据来源以及乌拉圭美元汇率比较器的幕后团队。",
     "metaTitle": "关于 Cambio Uruguay：方法论、资源和团队",
-    "metaDescription": "了解 Cambio Uruguay 的方法论：数据来自乌拉圭中央银行 (BCU) 和 40 多家外汇兑换机构，大约每 10 分钟更新一次。独立、免费、透明。",
+    "metaDescription": "数据来源：BCU 和 40 多家外汇兑换机构每 10 分钟左右更新一次，以及每种报价类型的含义（现金、电汇、转账和银行间）。",
     "lastUpdated": "最后更新时间：{date}",
     "whatTitle": "Cambio Uruguay是什么？",
     "dataTitle": "我们如何获取数据",
@@ -1296,6 +1338,7 @@
     "freqTitle": "更新频率",
     "sourcesTitle": "来源",
     "authorTitle": "谁是幕后黑手？",
+    "archiveTitle": "我们在线多久了？",
     "independenceTitle": "独立性和自由访问",
     "disclaimerTitle": "这并非财务建议",
     "disclaimerText": "Cambio Uruguay网站上的信息仅供参考和教育之用，不构成任何财务、税务或投资建议，也不构成买卖货币的推荐。操作前，请务必直接与兑换机构核实汇率和相关条款。",
@@ -1342,8 +1385,14 @@
     "resetSent": "我们已向您发送密码重置邮件。",
     "magicSent": "我们已向您发送登录链接，请查收您的电子邮件。",
     "verifySent": "账户已创建。请验证您的邮箱以完成注册。",
-    "tabPassword": "电子邮件和密码",
+    "tabPassword": "密码",
     "tabMagic": "电子邮件链接",
+    "googlePending": "正在连接 Google…",
+    "googlePendingHint": "请在谷歌窗口中完成操作。返回时，您将自动登录。",
+    "showPassword": "显示密码",
+    "hidePassword": "隐藏密码",
+    "popupBlocked": "您的浏览器阻止了 Google 窗口。请允许此网站弹出窗口，然后再次点击“使用 Google 继续”，或使用您的电子邮件登录。",
+    "storageBlocked": "您的浏览器阻止了 Google 请求登录所需的信息（Brave Shield 或隐私模式会这样做）。请关闭此网站的保护功能，或使用您的电子邮件登录。",
     "error": "交易失败。请检查您的信息并重试。"
   },
   "account": {
@@ -1398,15 +1447,15 @@
     "useCode": "或通过代码链接"
   },
   "dolarRecords": {
-    "title": "美元兑乌拉圭汇率：最高价、最低价及历史数据",
-    "subtitle": "官方美元汇率的记录和平均值。",
-    "max": "历史最高",
-    "min": "历史最低",
+    "title": "Dollar high and low over the last 6 months",
+    "subtitle": "过去 6 个月官方现金美元汇率。",
+    "max": "时期高峰",
+    "min": "低谷期",
     "yearAgo": "1年前",
     "monthlyAvg": "期间平均值",
-    "noData": "目前尚无历史数据可供参考。",
-    "metaTitle": "美元兑乌拉圭汇率：最高价、最低价及历史数据",
-    "metaDescription": "美元兑乌拉圭汇率的历史最高点和最低点，一年前的价值和期间平均值，基于 BCU 官方汇率。",
+    "noData": "目前尚无该时期的数据。",
+    "metaTitle": "Dollar high and low over 6 months",
+    "metaDescription": "过去 6 个月美元的最高价和最低价，以及每个最高价和最低价的日期，加上 BCU 公布的现金美元汇率的期间平均值。",
     "seeMoreIntro": "检查",
     "seeToday": "今日美元汇率",
     "seeMoreOr": "或者",
@@ -1423,8 +1472,11 @@
     "title": "通过比价可以节省多少钱？",
     "amount": "金额（美元）",
     "saving": "您保存",
-    "vsAvg": "选择最佳房屋与市场平均水平",
-    "noData": "装载率…"
+    "noData": "装载率…",
+    "presets": "快速数量",
+    "pct": "{pct} 低于平均值",
+    "bestLine": "每美元 {house} 或 {rate}",
+    "avgLine": "平均而言，{count} 栋房屋（{rate}）"
   },
   "dolarHoy": {
     "nav": "今日美元",
@@ -1596,7 +1648,8 @@
       "antesDeSenar": "这辆车有债务吗？",
       "bancoOCasa": "这家银行收费更便宜吗？",
       "giro": "在哪里领取转机卡？",
-      "queConviene": "哪种方法更划算？"
+      "queConviene": "哪种方法更划算？",
+      "subenOBajan": "价格是上涨还是下跌？"
     },
     "enlaces": {
       "oportunidadesCompra": "售价低于同类房屋的房源"
@@ -1732,6 +1785,7 @@
     "coeficienteReajusteAlquileres": "租金调整系数",
     "cobrarEnDolares": "以美元支付，以比索消费",
     "comisionesTransferencia": "乌拉圭银行转账费用",
+    "cambiarDolaresItauPrex": "兑换美元：从 Itaú 到 Prex",
     "clonacionTarjetas": "乌拉圭的银行卡克隆：如何保护您？",
     "declaracionIrpf": "提交您的IRPF申报表",
     "creditoFiscalAlquiler": "租金税收抵免（IRPF）",
@@ -1743,6 +1797,7 @@
     "cuantoMePagan": "你的法定最低工资",
     "vivirCon25000": "Can you live on 25,000 pesos?",
     "vivirSalarioMinimo": "靠最低工资生活",
+    "salarioReal": "实际工资与通货膨胀",
     "trabajoEnNegro": "报告未申报的工作",
     "cobroNoAutorizado": "一笔我从未授权的费用。",
     "aQuienLeReclamo": "应该向哪里投诉",
@@ -1755,6 +1810,7 @@
     "tiendasOnline": "乌拉圭的在线商店",
     "ciberlunes": "乌拉圭的“网络星期一”和“黑色星期五”",
     "cambiosDePrecio": "价格变动",
+    "termometroMercado": "市场温度计",
     "dolarBlue": "今天蓝美元",
     "cotizacionesRegion": "区域汇率",
     "brasilRuta": "对巴西来说，美元还是雷亚尔？",
@@ -1765,6 +1821,7 @@
     "nearby": "我附近",
     "remittancePickup": "从国外领取汇款",
     "weekendOpen": "周末营业",
+    "casasInterior": "蒙得维的亚以外的分店",
     "cotizacionBcu": "央行利率",
     "feriadosCorrimiento": "假期改到周一",
     "feriadosDelAnio": "2027 年的节假日和长周末",
@@ -1783,6 +1840,7 @@
     "saludFinanciera": "财务健康状况",
     "apps": "理财应用",
     "appsUtiles": "实用应用",
+    "cuantoCuestaUnEmpleado": "一名员工的成本是多少？",
     "appsHechasEnUruguay": "乌拉圭制造的应用程序",
     "redditTopics": "Reddit上的金钱话题",
     "tendencias": "乌拉圭今天在搜索什么",
@@ -1811,6 +1869,7 @@
     "monopatines": "电动滑板车价格",
     "bicicletasElectricas": "电动自行车价格",
     "productosVida": "改变人生的产品",
+    "emprendimientosInstagram": "乌拉圭 Instagram 商店",
     "derechosConsumidor": "我在网上买了东西，但是没收到。",
     "estafas": "我被骗了：该怎么办？",
     "aduanaFaq": "海关和进口问题",
@@ -1819,6 +1878,8 @@
     "importarCategorias": "按类别导入（每件商品的价格）",
     "impuestoTemu": "Temu税（海外购物）",
     "buscarConIa": "利用人工智能搜索租赁车辆、汽车或产品",
+    "mcpIneUruguay": "INE 统计数据适用于您的 AI (MCP)",
+    "odooTipoDeCambio": "Odoo中的汇率",
     "asistenteIa": "人工智能助手（免费）",
     "franquiciaAduana": "海关免税额（我需要缴纳增值税吗？）",
     "recibirRegalos": "收到来自国外的礼物",
@@ -1844,9 +1905,11 @@
     "tarjetasSocio": "会员福利卡",
     "tarjetas": "信用卡（分级列表）",
     "tarjetasDebito": "借记卡（等级列表）",
+    "tarjetasSinRecibo": "没有工资单的银行卡",
     "limiteEfectivo": "现金支付限额（第 19,210 号法律）",
     "cheques": "支票：截止日期和退票",
     "cuentaRemunerada": "计息账户（闲置余额收益）",
+    "dolaresAPesosRinden": "应该把美元兑换成比索来赚取收益吗？",
     "letrasRegulacionMonetaria": "BCU货币监管法案（LRM）",
     "pagarTodoConCredito": "应该所有消费都用信用卡吗？",
     "millaItau": "一伊塔乌英里值多少钱？",
@@ -1891,17 +1954,27 @@
     "teletrabajo": "远程办公法（乌拉圭）",
     "usedCarRisks": "有债务或事故损坏的车辆",
     "usedCarMarketReport": "二手车市场报告",
+    "motoMarketReport": "二手摩托车市场报告",
     "usedCarValuation": "我的车值多少钱？",
+    "patenteCalculator": "车辆税计算器",
+    "valuationComparison": "汽车估值工具对比",
     "usedCarAdvisor": "应该买哪辆二手车？",
     "usedCarCompare": "比较二手车",
     "latinNcap": "拉丁美洲 NCAP 安全星级",
     "sellUsedCar": "卖掉你的车",
     "comparadorTransporte": "汽车、摩托车还是公共汽车：哪种更划算？",
     "motosUsadas": "二手摩托车价格",
+    "motoValuation": "我的摩托车值多少钱？",
+    "cortadorasCesped": "割草机",
+    "computadorasUsadas": "二手电脑",
+    "preciosComponentesPc": "电脑配件价格",
+    "oportunidadesComputadoras": "二手电脑好价",
+    "preciosNotebooks": "二手笔记本价格",
     "paginasMasVisitadas": "访问量最高的页面",
     "origenDelTrafico": "游客来自哪里",
     "fondoDeSolidaridad": "Fondo de Solidaridad（毕业生税）",
-    "iass": "IASS（养老金所得税）"
+    "iass": "IASS（养老金所得税）",
+    "trabajoZafral": "季节性（zafral）工作"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay 网站地图",
@@ -1975,7 +2048,7 @@
     "sell": "卖",
     "empty": "目前还没有符合这些筛选条件的更改。",
     "error": "我们无法刷新最新更改。我们将自动重试。",
-    "metaTitle": "乌拉圭最新汇率实时变动",
+    "metaTitle": "最新汇率变动，实时更新",
     "metaDescription": "实时追踪乌拉圭银行和外汇兑换机构的买卖汇率变化，自动更新。"
   },
   "rateAnalytics": {
@@ -2053,7 +2126,7 @@
     "housesCount": "房屋",
     "empty": "此滤波器组合没有可用的系列产品。",
     "error": "分析数据加载失败。请检查筛选条件并重试。",
-    "metaTitle": "乌拉圭美元分析和每小时汇率",
+    "metaTitle": "美元分析：每小时汇率",
     "metaDescription": "分析每小时和每周期汇率，按部门比较房屋，并计算您的购买力如何变化。"
   },
   "chairMarket": {
@@ -2083,6 +2156,7 @@
     "ratingCount": "{count} 观点",
     "noRating": "评论数量不足",
     "ratingAria": "{stars} 星（满分 5 星），来自 {count} 的评价",
+    "fewOpinions": "{count} 的评论：数量太少，无法评分。",
     "sourcesTitle": "这些价格的来源",
     "sourcesNote": "我们每日从各商店和市场获取价格。为了便于比较，以美元标价的产品会根据当日参考汇率（1 美元 = {rate} 美元）转换为比索；椅子页面上始终显示原价。",
     "sourceName": "来源",
@@ -2127,8 +2201,8 @@
       "any": "任何",
       "from": "来自 {stars} ★"
     },
-    "metaTitle": "乌拉圭办公椅价格：每日价格比较",
-    "metaDescription": "一张表格列出了乌拉圭所有在售办公椅：Mercado Libre、乌拉圭商店和 Marketplace，每个平台的价格都与其他平台的价格并列，每排一把椅子。",
+    "metaTitle": "办公椅价格每日更新",
+    "metaDescription": "每排椅子，每个平台上的价格都与其他平台的价格并列：Mercado Libre、乌拉圭商店和市场，全新和二手，每天重新阅读。",
     "breadcrumb": "价格",
     "ogSubtitle": "{products} 椅子和 {offers} 优惠，每天重温",
     "shareText": "乌拉圭办公椅价格比较",
@@ -2368,8 +2442,8 @@
     "moreReddit": "探索更多 Reddit 数据",
     "ogTitle": "根据 r/CharruaDevs 的说法，桌面椅",
     "ogSubtitle": "包含真实评论、样本量和开放式方法的排名列表",
-    "metaTitle": "根据 r/CharruaDevs 的评价，乌拉圭最好的办公椅",
-    "metaDescription": "根据 r/CharruaDevs 的帖子、评论和回复，找出乌拉圭最好的桌面椅，并分析其优点、缺点、当地价格和预算计算器。",
+    "metaTitle": "最佳办公椅：r/CharruaDevs 排名",
+    "metaDescription": "根据 r/CharruaDevs 评论整理的办公椅排名：从 S 到 D 级，列出优缺点，本地价格，且不包含任何联盟链接。",
     "directory": {
       "kicker": "价格目录",
       "title": "如果您已经知道这款椅子，请查看它今天的售价。",
@@ -2411,6 +2485,7 @@
     "eyebrow": "透明度",
     "title": "Reddit 问题解答",
     "subtitle": "我们运营一个账号，专门回答乌拉圭Reddit子版块上的理财问题，并注明每个数字的出处页面。以下是该账号的全部工作内容：回答了哪些问题，没有回答哪些问题，以及每条回复的反馈情况。",
+    "metaDescription": "机器人的完整账簿：它回复了多少帖子，有多少评论被保留了下来，它们的平均得分，以及它为什么跳过了其余的帖子。",
     "account": "帐户",
     "updated": "更新",
     "since": "自从",
@@ -2447,6 +2522,12 @@
       "alive": "居住",
       "openThread": "在 Reddit 上打开",
       "none": "目前还没有答案。"
+    },
+    "drafts": {
+      "title": "它本可以回答什么",
+      "subtitle": "机器人撰写的回复通过了所有审核——数据来源可靠、审核员确认页面回答了问题、附有有效链接——但从未发送出去：该账户无权在Reddit上发帖。以下文本未经任何编辑，与原本要发送的文本完全一致。",
+      "badge": "未发送",
+      "more": "显示更多 {n}"
     },
     "subs": {
       "title": "答案在哪里"
@@ -2605,5 +2686,12 @@
   "sucursalesHeading": "{origin} 在 {location}：分店及营业时间",
   "sucursalesHeadingAll": "{origin}：乌拉圭各分店及营业时间",
   "sucursalesCountSource": "根据BCU注册信息，{count}是分支机构。",
-  "sucursalesBcuLink": "请访问BCU的机构。"
+  "sucursalesBcuLink": "请访问BCU的机构。",
+  "converterLive": {
+    "hint": "结果会自动更新。",
+    "cta": "看看哪里能赚钱。"
+  },
+  "frozenFilter": {
+    "label": "隐藏冻结价格"
+  }
 }

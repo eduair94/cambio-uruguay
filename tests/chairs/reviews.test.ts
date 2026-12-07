@@ -45,9 +45,16 @@ describe("factualVerdict", () => {
   });
 
   it("does not contradict a rating shown beside it", () => {
-    const verdict = factualVerdict(product({ stars: 4.6, ratingCount: 26457 }));
+    // 26.457 reviews from one source is "medium" confidence (combineChairRating), a shown grade.
+    const verdict = factualVerdict(product({ stars: 4.6, ratingCount: 26457, confidence: "medium" }));
     expect(verdict).not.toContain("no hay reseñas suficientes");
     expect(verdict).toContain("4.6");
     expect(verdict).toContain("26.457");
+  });
+
+  it("prints no grade when the page shows none (fewer than 10 opinions)", () => {
+    const verdict = factualVerdict(product({ stars: 3.9, ratingCount: 9, confidence: "low" }));
+    expect(verdict).not.toContain("3.9");
+    expect(verdict).toContain("Tiene 9 opiniones, todavía pocas para darle una nota.");
   });
 });

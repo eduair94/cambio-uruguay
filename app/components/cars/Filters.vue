@@ -1,5 +1,5 @@
 <template>
-  <CarsFilterPanel
+  <DirectoryFilterPanel
     :mobile="mobile"
     :open="open"
     :total="total"
@@ -41,6 +41,19 @@
       persistent-hint
       density="comfortable"
       variant="outlined"
+    />
+    <VSelect
+      v-model="draft.size"
+      :items="sizeItems"
+      label="Tamaño"
+      placeholder="Cualquier tamaño"
+      hint="Por el largo, entre los de su tipo. Sin medidas, el aviso no aparece"
+      persistent-hint
+      multiple
+      clearable
+      density="comfortable"
+      variant="outlined"
+      data-testid="car-filter-size"
     />
     <div class="car-filters__pair">
       <VTextField
@@ -86,36 +99,104 @@
       variant="outlined"
       hide-details
     />
+    <!-- El costo de tenerlo: con qué kilómetros y seguro se mira, y los dos topes. Abierto en la
+         columna de escritorio; en el cajón de mobile, cerrado salvo que ya haya uno puesto. -->
+    <CollapsibleSection
+      v-model:open="costOpen"
+      class="car-filters__group"
+      :eager="translatedBody || !mobile"
+    >
+      <template #title>
+        <span data-testid="car-filters-cost">
+          Costo de tenerlo
+          <span v-if="costCount" class="car-filters__count">({{ costCount }})</span>
+        </span>
+      </template>
+      <div class="car-filters__group-fields">
+        <VSelect
+          v-model="draft.costMax"
+          :items="costMonthItems"
+          label="Costo por mes, hasta"
+          density="comfortable"
+          variant="outlined"
+          hide-details
+          data-testid="car-filter-cost"
+        />
+        <VSelect
+          v-model="draft.patenteMax"
+          :items="patenteItems"
+          label="Patente por año, hasta"
+          density="comfortable"
+          variant="outlined"
+          hide-details
+          data-testid="car-filter-patente"
+        />
+        <VSelect
+          v-model="draft.costKm"
+          :items="costKmItems"
+          label="Kilómetros que hacés por año"
+          density="comfortable"
+          variant="outlined"
+          hide-details
+        />
+        <VSelect
+          v-model="draft.cover"
+          :items="coverItems"
+          label="Sumar seguro"
+          hint="Rango de lo que declaran los avisos según el precio del auto, no una cotización"
+          persistent-hint
+          density="comfortable"
+          variant="outlined"
+          data-testid="car-filter-cover"
+        />
+        <p class="text-caption text-medium-emphasis mb-0">
+          Incluye combustible, patente, SOA y mantenimiento. La patente sale de lo que declaran los
+          avisos del mismo modelo y año; con «≈», es una estimación.
+        </p>
+      </div>
+    </CollapsibleSection>
     <!--
       Marca, carrocería, año, precio y kilómetros son con los que se empieza. El resto vive acá
       adentro para que el cajón de mobile se pueda recorrer de una: son doce campos más y
       empujaban lo importante fuera de la primera pantalla. Se abre solo si ya hay alguno puesto,
       así un filtro vigente nunca queda escondido.
     -->
-    <details
-      class="car-filters__group"
-      :open="moreOpen"
-      @toggle="moreOpen = ($event.target as HTMLDetailsElement).open"
+    <!--
+      No se monta hasta la primera vez que se abre (`:eager`, que sólo vale con el cuerpo
+      traducido): eran doce controles de Vuetify, cerca de la mitad de los ~470 nodos que sumaba
+      abrir el cajón, y nadie los veía. Abierto una vez queda montado, así el panel se cierra con
+      su animación. Los valores no viven en los controles sino en `draft`, así que lo elegido acá
+      o lo que trae la URL se sigue aplicando con el grupo cerrado. En una página con el cuerpo
+      traducido por máquina se monta siempre (ver `translatedBody`).
+    -->
+    <CollapsibleSection
+      v-model:open="moreOpen"
+      class="car-filters__group car-filters__more"
+      :eager="translatedBody"
     >
-      <summary data-testid="car-filters-more">
-        Más filtros
-        <span v-if="moreCount" class="car-filters__count">({{ moreCount }})</span>
-      </summary>
-      <!--
-        Cerrado no se monta: eran doce controles de Vuetify, cerca de la mitad de los ~470 nodos
-        que sumaba abrir el cajón, y nadie los veía. Los valores no viven en los controles sino en
-        `draft`, así que lo elegido acá o lo que trae la URL se sigue aplicando con el grupo
-        cerrado. En una página con el cuerpo traducido por máquina se monta siempre (ver
-        `translatedBody`).
-      -->
-      <div v-if="moreOpen || translatedBody" class="car-filters__group-fields">
+      <template #title>
+        <span data-testid="car-filters-more">
+          Más filtros
+          <span v-if="moreCount" class="car-filters__count">({{ moreCount }})</span>
+        </span>
+      </template>
+      <div class="car-filters__group-fields">
+        <!-- Varios a la vez, como «Tipo» en alquileres: quien quiere un eléctrico casi siempre
+             mira también los híbridos. -->
         <VSelect
           v-model="draft.fuel"
           :items="fuelItems"
           label="Combustible"
+          placeholder="Cualquier combustible"
+          persistent-placeholder
+          multiple
+          chips
+          closable-chips
+          clearable
           density="comfortable"
           variant="outlined"
           hide-details
+          data-testid="car-filter-fuel"
         />
         <VSelect
           v-model="draft.l100Max"
@@ -207,11 +288,12 @@
           menciona, no que el auto esté libre.
         </p>
       </div>
-    </details>
-  </CarsFilterPanel>
+    </CollapsibleSection>
+  </DirectoryFilterPanel>
 </template>
 
 <script setup lang="ts">
+import { CAR_SIZES, CAR_SIZE_LABELS } from '~/utils/carSize'
 import {
   CAR_BODY_LABELS,
   CAR_COLORS,
@@ -231,6 +313,15 @@ import {
   type CarsQuery,
 } from '~/utils/cars'
 import { isAutoTranslateLocale } from '~/utils/autoTranslate'
+import {
+  CAR_COST_COVERS,
+  CAR_COST_COVER_LABELS,
+  CAR_COST_DEFAULT,
+  CAR_COST_KM,
+  CAR_COST_MONTH_STEPS,
+  CAR_PATENTE_STEPS,
+  formatCarUyu,
+} from '~/utils/carOwnership'
 
 const props = withDefaults(
   defineProps<{
@@ -241,6 +332,7 @@ const props = withDefaults(
       departments: CarFacet[]
       sources: CarFacet[]
       bodies: CarFacet[]
+      sizes?: CarFacet[]
     }
     /** En mobile los filtros son un cajón a pantalla completa; en desktop, la columna de siempre. */
     mobile?: boolean
@@ -261,9 +353,10 @@ const toDraft = (query: CarsQuery) => ({
   priceMax: query.priceMax?.toString() ?? '',
   kmMax: query.kmMax?.toString() ?? '',
   l100Max: query.l100Max?.toString() ?? '',
-  fuel: query.fuel as string,
+  fuel: [...query.fuel] as string[],
   transmission: query.transmission as string,
   body: query.body as string,
+  size: [...query.size] as string[],
   doors: query.doors?.toString() ?? '',
   color: query.color,
   department: query.department,
@@ -273,6 +366,10 @@ const toDraft = (query: CarsQuery) => ({
   opportunity: query.opportunity,
   noRisk: query.noRisk,
   sinceDays: query.sinceDays?.toString() ?? '',
+  costKm: String(query.costKm),
+  cover: query.cover as string,
+  costMax: query.costMax?.toString() ?? '',
+  patenteMax: query.patenteMax?.toString() ?? '',
 })
 const draft = reactive(toDraft(props.query))
 watch(
@@ -284,7 +381,7 @@ watch(
 const moreCount = computed(
   () =>
     [
-      draft.fuel,
+      draft.fuel.length,
       draft.l100Max,
       draft.transmission,
       draft.doors,
@@ -297,6 +394,16 @@ const moreCount = computed(
     [draft.priceDrop, draft.opportunity, draft.noRisk].filter(Boolean).length
 )
 const moreOpen = ref(moreCount.value > 0)
+const costCount = computed(
+  () =>
+    [
+      draft.costMax,
+      draft.patenteMax,
+      draft.cover !== CAR_COST_DEFAULT.cover,
+      draft.costKm !== String(CAR_COST_DEFAULT.km),
+    ].filter(Boolean).length
+)
+const costOpen = ref(!props.mobile || costCount.value > 0)
 watch(moreCount, count => {
   if (count > 0) moreOpen.value = true
 })
@@ -341,10 +448,12 @@ const bodyItems = computed(() => [
     ? facet(props.facets.bodies)
     : Object.entries(CAR_BODY_LABELS).map(([value, title]) => ({ title, value }))),
 ])
-const fuelItems = [
-  { title: 'Cualquier combustible', value: '' },
-  ...CAR_FUELS.map(value => ({ title: CAR_FUEL_LABELS[value], value })),
-]
+const sizeItems = computed(() =>
+  props.facets.sizes?.length
+    ? facet(props.facets.sizes)
+    : CAR_SIZES.map(value => ({ title: CAR_SIZE_LABELS[value], value }))
+)
+const fuelItems = CAR_FUELS.map(value => ({ title: CAR_FUEL_LABELS[value], value }))
 const consumptionItems = [
   { title: 'Cualquier consumo', value: '' },
   ...CAR_CONSUMPTION_STEPS.map(value => ({
@@ -352,6 +461,20 @@ const consumptionItems = [
     value: String(value),
   })),
 ]
+/** Los escalones, más el valor de la URL si alguien lo escribió a mano: un filtro vigente se ve. */
+const steps = (values: readonly number[], current: string, label: (value: number) => string) => [
+  { title: 'Sin tope', value: '' },
+  ...[...new Set([...values, ...(current ? [Number(current)] : [])])]
+    .sort((a, b) => a - b)
+    .map(value => ({ title: label(value), value: String(value) })),
+]
+const costMonthItems = computed(() => steps(CAR_COST_MONTH_STEPS, draft.costMax, formatCarUyu))
+const patenteItems = computed(() => steps(CAR_PATENTE_STEPS, draft.patenteMax, formatCarUyu))
+const costKmItems = CAR_COST_KM.map(value => ({
+  title: `${value.toLocaleString('es-UY')} km`,
+  value: String(value),
+}))
+const coverItems = CAR_COST_COVERS.map(value => ({ title: CAR_COST_COVER_LABELS[value], value }))
 const transmissionItems = [
   { title: 'Cualquier caja', value: '' },
   ...CAR_TRANSMISSIONS.map(value => ({ title: CAR_TRANSMISSION_LABELS[value], value })),
@@ -393,6 +516,9 @@ function apply() {
     normalizeCarsQuery({
       ...draft,
       q: draft.q ?? '',
+      // `clearable` deja null en una lista.
+      fuel: draft.fuel ?? [],
+      size: draft.size ?? [],
       priceDrop: draft.priceDrop ? '1' : '',
       opportunity: draft.opportunity ? '1' : '',
       noRisk: draft.noRisk ? '1' : '',
@@ -412,45 +538,7 @@ function clear() {
   gap: 8px;
 }
 .car-filters__group {
-  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   margin-top: 4px;
-}
-.car-filters__group > summary {
-  min-height: 48px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-block: 12px;
-  cursor: pointer;
-  font-weight: 700;
-  font-size: 0.875rem;
-  list-style: none;
-}
-.car-filters__group > summary::-webkit-details-marker {
-  display: none;
-}
-/* El signo de que esto abre y cierra. Gira cuando el grupo queda abierto. */
-.car-filters__group > summary::after {
-  content: '';
-  margin-left: auto;
-  width: 9px;
-  height: 9px;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-  transition: transform 150ms ease;
-}
-.car-filters__group[open] > summary::after {
-  transform: translateY(2px) rotate(225deg);
-}
-@media (prefers-reduced-motion: reduce) {
-  .car-filters__group > summary::after {
-    transition: none;
-  }
-}
-.car-filters__group > summary:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-link));
-  outline-offset: 2px;
 }
 .car-filters__count {
   font-weight: 400;

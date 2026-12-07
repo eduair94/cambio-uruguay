@@ -8,11 +8,11 @@
       @click="onSpaClick"
     >
       <!-- Pantalla ancha: todas las hermanas a la vista, en una fila de chips. -->
-      <ul class="familia-nav__list">
+      <ul class="familia-nav__list cu-list-reset">
         <li v-for="item in familia.items" :key="item.to">
           <span
             v-if="item.current"
-            class="familia-nav__item familia-nav__item--current"
+            class="familia-nav__item familia-nav__item--current cu-link"
             aria-current="page"
           >
             <VIcon size="18" aria-hidden="true">{{ item.icon }}</VIcon>
@@ -21,7 +21,7 @@
           <a
             v-else
             :href="localePath(item.to)"
-            class="familia-nav__item"
+            class="familia-nav__item cu-link"
             @click="trackClick(item.to, 'family_nav')"
           >
             <VIcon size="18" aria-hidden="true">{{ item.icon }}</VIcon>
@@ -39,7 +39,10 @@
           <span :id="`familia-grupo-${index}`" class="familia-nav__grupo-titulo">
             {{ t(grupo.labelKey) }}
           </span>
-          <ul class="familia-nav__grupo-list" :aria-labelledby="`familia-grupo-${index}`">
+          <ul
+            class="familia-nav__grupo-list cu-list-reset"
+            :aria-labelledby="`familia-grupo-${index}`"
+          >
             <li v-for="item in grupo.items" :key="item.to">
               <a
                 :href="destinoHref(item)"
@@ -53,8 +56,8 @@
         </div>
       </div>
 
-      <!-- Celular: la página actual y un menú que se despliega hacia abajo. -->
-      <details ref="menu" class="familia-nav__menu" @keydown.esc="cerrar(true)">
+      <!-- Celular: la página actual y un menú que flota debajo, sin mover la página. -->
+      <details ref="menu" class="familia-nav__menu" @keydown.esc="cerrar(true)" @toggle="alAbrir">
         <summary class="familia-nav__summary">
           <VIcon class="familia-nav__summary-icon" size="22" aria-hidden="true">
             {{ actual.icon }}
@@ -69,46 +72,51 @@
             mdi-chevron-down
           </VIcon>
         </summary>
-        <ul class="familia-nav__menu-list">
-          <li v-for="item in familia.items" :key="item.to">
-            <span
-              v-if="item.current"
-              class="familia-nav__row familia-nav__row--current"
-              aria-current="page"
-              @click="cerrar(false)"
-            >
-              <VIcon size="20" aria-hidden="true">{{ item.icon }}</VIcon>
-              <span class="familia-nav__row-label">{{ etiqueta(item) }}</span>
-              <VIcon size="20" aria-hidden="true">mdi-check</VIcon>
-            </span>
-            <a
-              v-else
-              :href="localePath(item.to)"
-              class="familia-nav__row"
-              @click="trackClick(item.to, 'family_nav_menu')"
-            >
-              <VIcon size="20" aria-hidden="true">{{ item.icon }}</VIcon>
-              <span class="familia-nav__row-label">{{ etiqueta(item) }}</span>
-            </a>
-          </li>
-        </ul>
-        <template v-for="(grupo, index) in familia.grupos" :key="grupo.labelKey">
-          <p :id="`familia-grupo-menu-${index}`" class="familia-nav__menu-titulo">
-            {{ t(grupo.labelKey) }}
-          </p>
-          <ul class="familia-nav__menu-list" :aria-labelledby="`familia-grupo-menu-${index}`">
-            <li v-for="item in grupo.items" :key="item.to">
+        <div class="familia-nav__panel" data-testid="familia-nav-panel">
+          <ul class="familia-nav__menu-list cu-list-reset">
+            <li v-for="item in familia.items" :key="item.to">
+              <span
+                v-if="item.current"
+                class="familia-nav__row familia-nav__row--current"
+                aria-current="page"
+                @click="cerrar(false)"
+              >
+                <VIcon size="20" aria-hidden="true">{{ item.icon }}</VIcon>
+                <span class="familia-nav__row-label">{{ etiqueta(item) }}</span>
+                <VIcon size="20" aria-hidden="true">mdi-check</VIcon>
+              </span>
               <a
-                :href="destinoHref(item)"
+                v-else
+                :href="localePath(item.to)"
                 class="familia-nav__row"
-                @click="trackClick(item.to, 'family_nav_menu_group')"
+                @click="trackClick(item.to, 'family_nav_menu')"
               >
                 <VIcon size="20" aria-hidden="true">{{ item.icon }}</VIcon>
                 <span class="familia-nav__row-label">{{ etiqueta(item) }}</span>
               </a>
             </li>
           </ul>
-        </template>
+          <template v-for="(grupo, index) in familia.grupos" :key="grupo.labelKey">
+            <p :id="`familia-grupo-menu-${index}`" class="familia-nav__menu-titulo">
+              {{ t(grupo.labelKey) }}
+            </p>
+            <ul
+              class="familia-nav__menu-list cu-list-reset"
+              :aria-labelledby="`familia-grupo-menu-${index}`"
+            >
+              <li v-for="item in grupo.items" :key="item.to">
+                <a
+                  :href="destinoHref(item)"
+                  class="familia-nav__row"
+                  @click="trackClick(item.to, 'family_nav_menu_group')"
+                >
+                  <VIcon size="20" aria-hidden="true">{{ item.icon }}</VIcon>
+                  <span class="familia-nav__row-label">{{ etiqueta(item) }}</span>
+                </a>
+              </li>
+            </ul>
+          </template>
+        </div>
       </details>
     </nav>
   </div>
@@ -167,6 +175,24 @@ watch(
   () => cerrar(false)
 )
 
+// Abierto, el panel llega hasta 16 px del borde de abajo de la pantalla (con su propio scroll) y se
+// cierra al tocar fuera de la barra. Antes de hidratar abre igual, con el alto del CSS.
+function alAbrir() {
+  const details = menu.value
+  if (!details) return
+  if (details.open) {
+    const bottom = details.querySelector('summary')!.getBoundingClientRect().bottom
+    details.style.setProperty('--familia-nav-alto', `${Math.max(240, innerHeight - bottom - 24)}px`)
+    document.addEventListener('pointerdown', fuera, true)
+  } else {
+    document.removeEventListener('pointerdown', fuera, true)
+  }
+}
+function fuera(event: PointerEvent) {
+  if (!menu.value?.contains(event.target as Node)) cerrar(false)
+}
+onBeforeUnmount(() => document.removeEventListener('pointerdown', fuera, true))
+
 function trackClick(destination: string, placement: string) {
   track('related_click', {
     content_path: route.path,
@@ -190,9 +216,6 @@ function trackClick(destination: string, placement: string) {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .familia-nav__item {
   display: inline-flex;
@@ -203,11 +226,8 @@ function trackClick(destination: string, placement: string) {
   border: 1px solid rgba(var(--v-border-color), 0.25);
   border-radius: 999px;
   background: rgb(var(--v-theme-surface));
-  color: rgb(var(--v-theme-link));
   font-size: 0.875rem;
-  font-weight: 600;
   line-height: 1.3;
-  text-decoration: none;
   white-space: nowrap;
 }
 .familia-nav__item:hover {
@@ -243,9 +263,6 @@ function trackClick(destination: string, placement: string) {
   display: flex;
   flex-wrap: wrap;
   gap: 0 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .familia-nav__grupo-titulo {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
@@ -259,9 +276,7 @@ function trackClick(destination: string, placement: string) {
   color: rgb(var(--v-theme-link));
   font-size: 0.875rem;
   font-weight: 500;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  text-decoration: var(--cu-link-line);
 }
 .familia-nav__link:hover {
   text-decoration-thickness: 2px;
@@ -271,13 +286,43 @@ function trackClick(destination: string, placement: string) {
   outline-offset: 2px;
 }
 
-/* El menú del celular. */
+/* El menú del celular. Abierto, la lista FLOTA debajo del botón (Overlay Depth de DESIGN.md) en
+   lugar de crecer dentro de la tarjeta: hasta el 2026-12-03 abría 916 px hacia abajo y sacaba el
+   título de la pantalla (comp aprobado ese día). Sigue siendo un <details>: los enlaces viajan en
+   el HTML y abre antes de hidratar. */
 .familia-nav__menu {
   display: none;
+  position: relative;
   border: 1px solid rgba(var(--v-border-color), 0.25);
   border-radius: 12px;
   background: rgb(var(--v-theme-surface));
-  overflow: hidden;
+}
+.familia-nav__menu[open] {
+  border-color: rgb(var(--v-theme-primary));
+}
+.familia-nav__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: -1px;
+  left: -1px;
+  z-index: 1003;
+  max-height: var(--familia-nav-alto, 60dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid rgba(var(--v-border-color), 0.15);
+  border-radius: 12px;
+  background: rgb(var(--v-theme-surface));
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32);
+}
+.familia-nav__menu[open] .familia-nav__panel {
+  animation: familia-nav-abre 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: top center;
+}
+@keyframes familia-nav-abre {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
 }
 .familia-nav__summary {
   display: flex;
@@ -293,7 +338,7 @@ function trackClick(destination: string, placement: string) {
   display: none;
 }
 .familia-nav__summary-icon {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .familia-nav__summary-text {
   display: flex;
@@ -323,10 +368,10 @@ function trackClick(destination: string, placement: string) {
   transform: rotate(180deg);
 }
 .familia-nav__menu-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   border-top: 1px solid rgba(var(--v-border-color), 0.15);
+}
+.familia-nav__panel > .familia-nav__menu-list:first-child {
+  border-top: 0;
 }
 .familia-nav__menu-list > li + li {
   border-top: 1px solid rgba(var(--v-border-color), 0.1);
@@ -365,11 +410,14 @@ function trackClick(destination: string, placement: string) {
   font-weight: 600;
 }
 .familia-nav__row--current .v-icon {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 @media (prefers-reduced-motion: reduce) {
   .familia-nav__chevron {
     transition: none;
+  }
+  .familia-nav__menu[open] .familia-nav__panel {
+    animation: none;
   }
 }
 

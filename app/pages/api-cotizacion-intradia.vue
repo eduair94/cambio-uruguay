@@ -13,7 +13,7 @@
         la <strong>apertura</strong>, el <strong>último valor</strong>, el <strong>máximo</strong>,
         el <strong>mínimo</strong> y la lista completa de cambios reales de cada casa de cambio.
       </p>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           color="white"
           variant="flat"
@@ -138,7 +138,7 @@
           <strong>Unidad Reguladora y de Control de Datos Personales</strong>, creada por el
           artículo 31 como órgano desconcentrado de AGESIC.
         </p>
-        <div class="d-flex flex-wrap ga-2">
+        <div class="d-flex flex-wrap ga-2 cu-actions">
           <VBtn
             size="small"
             variant="flat"
@@ -189,7 +189,7 @@
         </thead>
         <tbody>
           <tr v-for="param in PARAMS" :key="param.name">
-            <td data-label="Parámetro">
+            <td data-label="">
               <code>{{ param.name }}</code>
             </td>
             <td data-label="Por defecto">
@@ -210,7 +210,7 @@
         </thead>
         <tbody>
           <tr v-for="field in FIELDS" :key="field.name">
-            <td data-label="Campo">
+            <td data-label="">
               <code>{{ field.name }}</code>
             </td>
             <td data-label="Qué es">{{ field.what }}</td>
@@ -260,37 +260,21 @@
           </VCol>
         </VRow>
 
-        <VTable density="comfortable" class="cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Casa</th>
-              <th class="text-right">Apertura (venta)</th>
-              <th class="text-right">Último (venta)</th>
-              <th class="text-right">Mín · Máx</th>
-              <th class="text-right">Variación</th>
-              <th class="text-right">Cambios</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in movers" :key="`${row.origin}-${row.type}`">
-              <td data-label="Casa">
-                <span class="font-weight-medium">{{ row.houseName }}</span>
-                <span v-if="row.type" class="text-caption text-medium-emphasis">
-                  · {{ row.type }}</span
-                >
-              </td>
-              <td data-label="Apertura (venta)" class="text-right">{{ money(row.openSell) }}</td>
-              <td data-label="Último (venta)" class="text-right">{{ money(row.lastSell) }}</td>
-              <td data-label="Mín · Máx" class="text-right text-no-wrap">
-                {{ money(row.lowSell) }} · {{ money(row.highSell) }}
-              </td>
-              <td data-label="Variación" class="text-right">
-                <span :class="deltaClass(row.sellChange)">{{ delta(row.sellChange) }}</span>
-              </td>
-              <td data-label="Cambios" class="text-right">{{ row.changes }}</td>
-            </tr>
-          </tbody>
-        </VTable>
+        <!-- Seis columnas: no entra en un teléfono acostado, así que sigue en tarjetas hasta 960 px. -->
+        <DataTableTools :headers="moverHeaders" noun="casas" :items="movers">
+          <template #item.houseName="{ item: row }">
+            <span class="font-weight-medium">{{ row.houseName }}</span>
+            <span v-if="row.type" class="text-caption text-medium-emphasis"> · {{ row.type }}</span>
+          </template>
+          <template #item.openSell="{ item: row }">{{ money(row.openSell) }}</template>
+          <template #item.lastSell="{ item: row }">{{ money(row.lastSell) }}</template>
+          <template #item.range="{ item: row }">
+            {{ money(row.lowSell) }} · {{ money(row.highSell) }}
+          </template>
+          <template #item.sellChange="{ item: row }">
+            <span :class="deltaClass(row.sellChange)">{{ delta(row.sellChange) }}</span>
+          </template>
+        </DataTableTools>
         <p class="text-caption text-medium-emphasis mt-3 mb-0">
           Día {{ snapshot.date }} (America/Montevideo) · leído {{ readAt }} ·
           {{ snapshot.series.length }} cotizaciones públicas de {{ snapshot.code
@@ -360,6 +344,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { FaqItem } from '~/utils/faqAnswers'
+import type { DataTableToolsHeader } from '~/utils/tableTools'
 
 interface IntradaySeries {
   origin: string
@@ -426,6 +411,31 @@ const ranked = computed(() =>
 const DEMO_ROWS = 20
 const movers = computed(() => ranked.value.slice(0, DEMO_ROWS))
 const hiddenRows = computed(() => Math.max(0, ranked.value.length - DEMO_ROWS))
+
+const moverHeaders: DataTableToolsHeader<IntradaySeries>[] = [
+  {
+    title: 'Casa',
+    key: 'houseName',
+    text: row => (row.type ? `${row.houseName} · ${row.type}` : row.houseName),
+  },
+  { title: 'Apertura (venta)', key: 'openSell', align: 'end', text: row => money(row.openSell) },
+  { title: 'Último (venta)', key: 'lastSell', align: 'end', text: row => money(row.lastSell) },
+  {
+    title: 'Mín · Máx',
+    key: 'range',
+    align: 'end',
+    cellProps: { class: 'text-no-wrap' },
+    text: row => `${money(row.lowSell)} · ${money(row.highSell)}`,
+  },
+  {
+    title: 'Variación',
+    key: 'sellChange',
+    align: 'end',
+    text: row => delta(row.sellChange),
+    sortValue: row => row.sellChange,
+  },
+  { title: 'Cambios', key: 'changes', align: 'end' },
+]
 
 const summaryTiles = computed(() => {
   const totals = snapshot.value?.totals
@@ -783,6 +793,7 @@ useHead(() => ({
   color: rgba(244, 248, 255, 0.88);
 }
 .eyebrow {
+  /* on-dark */
   display: inline-flex;
   align-items: center;
   margin-top: 0;
@@ -796,6 +807,7 @@ useHead(() => ({
   text-transform: uppercase;
 }
 .hero code {
+  /* on-dark */
   background: rgba(255, 255, 255, 0.14);
   color: inherit;
 }
@@ -834,7 +846,7 @@ code {
   margin-top: 0;
   overflow-x: auto;
   padding: 16px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: rgba(128, 128, 128, 0.12);
   border: 1px solid rgba(128, 128, 128, 0.22);
   font-size: 0.82rem;

@@ -33,6 +33,7 @@ import {
   loadStoreSnapshot,
   saveMovilidadCatalog,
   saveMovilidadListings,
+  repairMovilidadListingsCurrency,
   loadFichaByListingId,
   saveStoreSnapshot,
   withHistory,
@@ -45,6 +46,7 @@ import { recordPricewatch } from "./classes/pricewatch/record";
 import { harvestRetail } from "./classes/retail/harvest";
 import { retailStores } from "./classes/retail/stores";
 import { applyUnitGuard } from "./classes/retail/unitGuard";
+import { applyFacebookCurrency, currencyInferred, facebookCurrencyReference } from "./classes/retail/fbCurrency";
 
 /**
  * How much of the shared retail harvester one run may spend.
@@ -143,9 +145,18 @@ export async function main(): Promise<void> {
     if (run) run.note += `, descartada en ${drop.spec} por unidad`;
   }
 
+  // Marketplace says UYU unless the seller picks otherwise: a title that says dollars is dollars, and a
+  // price that only makes sense in dollars is read as dollars, marked as deduced, and kept out of every
+  // band (classes/retail/fbCurrency.ts).
+  const fbCurrency = applyFacebookCurrency(guarded.listings, usdUyu);
+  if (fbCurrency.said || fbCurrency.inferred)
+    console.log(
+      `[movilidad] moneda de Marketplace: ${fbCurrency.said} en dólares por el título, ${fbCurrency.inferred} por el monto (deducidos, fuera de las bandas)`
+    );
+
   // Same merge as equipar's hourly run: fresh listings always win, a snapshot row older than 36 h is
   // ignored, and MercadoLibre/Marketplace never come from the snapshot.
-  let listings = guarded.listings;
+  let listings = fbCurrency.listings;
   if (fast && storeSnapshot) {
     const merged = mergeStoreSnapshot(listings, storeSnapshot.listings, Date.now());
     console.log(
@@ -156,7 +167,7 @@ export async function main(): Promise<void> {
     console.log("[movilidad] sin foto de tiendas de la diaria: se publica sólo lo leído en esta corrida");
   }
 
-  const items = buildEquiparCatalog({ listings, usdUyu, registry: MOVILIDAD_CATEGORIES });
+  const items = buildEquiparCatalog({ listings: listings.filter((listing) => !currencyInferred(listing)), usdUyu, registry: MOVILIDAD_CATEGORIES });
   const priced = items.filter((item) => item.newBand || item.usedBand);
 
   // A run that priced almost nothing against a real stored catalogue is an outage, not a market —
@@ -215,6 +226,15 @@ export async function main(): Promise<void> {
     );
   } catch (error) {
     console.error("[movilidad] no se pudo guardar el directorio de avisos", error);
+  }
+
+  // Lo guardado que esta corrida no volvió a leer: la misma regla de moneda, aplicada en el lugar
+  // (classes/retail/fbCurrency.ts). Try propio: no puede costar el directorio recién escrito.
+  try {
+    const repaired = await repairMovilidadListingsCurrency(facebookCurrencyReference(guarded.listings, usdUyu), usdUyu, today);
+    if (repaired) console.log(`[movilidad] moneda de Marketplace: ${repaired} avisos guardados pasados a dólares`);
+  } catch (error) {
+    console.error("[movilidad] no se pudo revisar la moneda de los avisos guardados", error);
   }
 
   // Own try/catch: a failure recording history must never cost the catalogue that was just saved.

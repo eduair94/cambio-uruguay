@@ -2,7 +2,7 @@
   <VContainer class="py-6">
     <VRow justify="center">
       <VCol cols="12" md="9" lg="8">
-        <VCard class="overflow-hidden mb-5" elevation="8">
+        <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
           <div class="hero pa-6">
             <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
               {{ t('porQueDolar.title') }}
@@ -21,7 +21,7 @@
           :headline-count="analysis?.headlines?.length ?? 0"
         />
 
-        <VCard class="pa-5 mb-5" elevation="4">
+        <VCard variant="elevated" class="pa-5 mb-5" elevation="4">
           <h2 class="text-h6 font-weight-bold d-flex align-center ga-2 mb-1">
             <VIcon size="20" color="primary" icon="mdi-chart-line" />
             {{ t('porQueDolar.chartTitle') }}
@@ -84,18 +84,24 @@
 
         <VCard class="pa-5" variant="flat">
           <p class="text-body-2 text-grey-lighten-1 mb-0 d-flex flex-wrap align-center ga-2">
-            <NuxtLink :to="localePath('/historico')" class="lnk">{{ $t('historico') }}</NuxtLink>
+            <NuxtLink :to="localePath('/historico')" class="lnk cu-link">{{
+              $t('historico')
+            }}</NuxtLink>
             <span aria-hidden="true">·</span>
-            <NuxtLink :to="localePath('/dolar-hoy')" class="lnk">{{ $t('dolarHoy.nav') }}</NuxtLink>
+            <NuxtLink :to="localePath('/dolar-hoy')" class="lnk cu-link">{{
+              $t('dolarHoy.nav')
+            }}</NuxtLink>
             <span aria-hidden="true">·</span>
-            <NuxtLink :to="localePath('/noticias')" class="lnk">{{ $t('noticias.nav') }}</NuxtLink>
+            <NuxtLink :to="localePath('/noticias')" class="lnk cu-link">{{
+              $t('noticias.nav')
+            }}</NuxtLink>
             <span aria-hidden="true">·</span>
             <!-- El lector que acaba de leer QUÉ mueve al dólar pregunta después si conviene
                  comprarlo hoy. La guía es la que encara esa decisión de OPORTUNIDAD (las vecinas
                  del racimo contestan otra cosa: `comprar-dolares-mejor-precio` es dónde, y
                  `conviene-ahorrar-en-dolares-uruguay` es el ahorro a largo plazo), y no recibía
                  ningún enlace desde el contenido de ninguna página. -->
-            <NuxtLink :to="localePath('/guias/conviene-comprar-dolares-hoy')" class="lnk">{{
+            <NuxtLink :to="localePath('/guias/conviene-comprar-dolares-hoy')" class="lnk cu-link">{{
               t('porQueDolar.decideLink')
             }}</NuxtLink>
           </p>
@@ -296,11 +302,5 @@ useHead(() => ({
 
 .legend-dot--down {
   background: #ea3943;
-}
-
-.lnk {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
 }
 </style>

@@ -42,9 +42,7 @@
     <ClientOnly>
       <AssistantChat class="mb-8" :initial-prompt="initialPrompt" :source-topic="sourceTopic" />
       <template #fallback>
-        <VCard variant="flat" class="pa-6 mb-8 text-center text-medium-emphasis">
-          Cargando el asistente…
-        </VCard>
+        <LoadingState variant="block" class="mb-8" label="Cargando el asistente…" />
       </template>
     </ClientOnly>
 
@@ -105,7 +103,7 @@ const FAQ = [
   },
   {
     q: '¿De dónde saca las respuestas?',
-    a: 'De cambio-uruguay.com: el texto de sus unas 3.300 páginas (guías, herramientas, glosario y fichas), las cotizaciones del día y los directorios de alquileres, autos y productos. Las páginas se releen cada noche y cada respuesta trae el link a la página de donde sale, para que la verifiques. Si el sitio no cubre algo, te lo dice.',
+    a: 'De cambio-uruguay.com: el texto de sus unas 3.300 páginas (guías, herramientas, glosario y fichas), las cotizaciones del día y los directorios de alquileres, autos, computadoras usadas y productos. Las páginas se releen cada noche y cada respuesta trae el link a la página de donde sale, para que la verifiques. Si el sitio no cubre algo, te lo dice.',
   },
   {
     q: '¿Qué pasa con lo que escribo?',
@@ -212,13 +210,5 @@ useHead(() => ({
 }
 .list li {
   margin-bottom: 6px;
-}
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.cu-link:hover {
-  text-decoration: underline;
 }
 </style>

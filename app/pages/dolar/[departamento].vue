@@ -6,7 +6,7 @@
     <!-- Header -->
     <v-row>
       <v-col cols="12">
-        <v-card class="overflow-hidden" elevation="8">
+        <v-card variant="elevated" class="overflow-hidden" elevation="8">
           <div class="bg-gradient-dolar pa-6 on-dark">
             <div class="d-flex align-center ga-4 flex-wrap">
               <v-avatar size="56" class="d-none d-md-flex bg-white">
@@ -38,32 +38,29 @@
     </v-row>
 
     <!-- Loading -->
-    <v-row v-if="pending">
-      <v-col cols="12" class="text-center py-10">
-        <v-progress-circular indeterminate color="primary" size="64" />
-        <p class="mt-4 text-h6">{{ $t('dolarDepto.loading') }}</p>
-      </v-col>
-    </v-row>
+    <LoadingState
+      v-if="pending"
+      variant="block"
+      min-height="240px"
+      :label="$t('dolarDepto.loading')"
+    />
 
     <!-- Houses table -->
     <template v-else>
       <v-row class="mt-2">
         <v-col cols="12">
-          <v-card>
-            <v-card-title class="d-flex align-center py-3">
+          <v-card variant="elevated">
+            <v-card-title class="d-flex align-center py-3 text-wrap">
               <v-icon start>mdi-table</v-icon>
               {{ $t('dolarDepto.tableTitle', { department: departmentTitle }) }}
             </v-card-title>
 
-            <VDataTable
+            <DataTableTools
               v-if="houses.length"
+              :noun="$i18n.locale === 'en' ? 'exchange houses' : 'casas'"
               :headers="headers"
               :items="houses"
-              :mobile="smAndDown"
-              hide-default-footer
-              :items-per-page="-1"
               density="compact"
-              class="elevation-1"
               data-testid="dolar-houses"
             >
               <template #item.name="{ item }">
@@ -81,17 +78,19 @@
                 <span class="d-sr-only">{{ actionsHeaderLabel(locale) }}</span>
               </template>
               <template #item.actions="{ item }">
-                <v-btn
-                  :to="localePath(`/sucursales/${item.origin}`)"
-                  color="primary"
-                  variant="tonal"
-                  size="small"
-                >
-                  <v-icon start size="small">mdi-map-marker</v-icon>
-                  {{ $t('dolarDepto.viewBranches') }}
-                </v-btn>
+                <div class="cu-table-actions">
+                  <v-btn
+                    :to="localePath(`/sucursales/${item.origin}`)"
+                    color="link"
+                    variant="text"
+                    size="small"
+                  >
+                    <v-icon start size="small">mdi-map-marker</v-icon>
+                    {{ $t('dolarDepto.viewBranches') }}
+                  </v-btn>
+                </div>
               </template>
-            </VDataTable>
+            </DataTableTools>
 
             <!-- No houses -->
             <v-card-text v-else class="text-center pa-8" data-testid="dolar-empty">
@@ -108,7 +107,7 @@
       <!-- SEO copy + comparator CTA -->
       <v-row class="mt-2">
         <v-col cols="12">
-          <v-card class="cta-dolar pa-6 text-center" variant="flat">
+          <v-card class="cu-callout pa-6 text-center" variant="flat">
             <h2 class="text-h6 font-weight-bold mb-2 text-white">
               {{ $t('dolarDepto.ctaTitle', { department: departmentTitle }) }}
             </h2>
@@ -126,8 +125,8 @@
       <!-- Internal linking: other departments -->
       <v-row v-if="relatedDepartments.length" class="mt-2">
         <v-col cols="12">
-          <v-card>
-            <v-card-title class="d-flex align-center py-3">
+          <v-card variant="elevated">
+            <v-card-title class="d-flex align-center py-3 text-wrap">
               <v-icon start>mdi-map-marker-multiple</v-icon>
               {{ $t('dolarDepto.otherDepartments') }}
             </v-card-title>
@@ -152,11 +151,9 @@
 </template>
 
 <script setup lang="ts">
-import { VDataTable } from 'vuetify/components'
 import { useSeoMeta } from '#imports'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useDisplay } from 'vuetify'
 import type { ExchangeRate } from '~/types/api'
 import {
   departmentFromSlug,
@@ -198,7 +195,6 @@ definePageMeta({
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const route = useRoute()
-const { smAndDown } = useDisplay()
 const { getProcessedExchangeData } = useApiService()
 
 const MAX_RELATED = 12
@@ -316,7 +312,11 @@ const formatRate = (value: number | null): string => {
   })
 }
 
-const canonicalUrl = computed(() => `https://cambio-uruguay.com/dolar/${slug.value}`)
+// Canonical per locale (2026-11-30): the /en and /pt pages are whole vue-i18n translations, so
+// each one is the canonical of itself, and the route is localized (utils/localizedRoutes.ts).
+const canonicalUrl = computed(
+  () => `https://cambio-uruguay.com${localePath(`/dolar/${slug.value}`)}`
+)
 
 // Branded OG image for the department page.
 defineOgImageComponent('Cambio', {
@@ -426,12 +426,5 @@ useHead({
 .dolar-intro {
   max-width: 760px;
   line-height: 1.6;
-}
-
-/* Readable CTA on dark theme (avoid Vuetify outlined color tinting the text) */
-.cta-dolar {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
 }
 </style>

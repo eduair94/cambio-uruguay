@@ -8,6 +8,7 @@ import {
   type RentalOffer,
   type RentalPublicProperty,
 } from './rentals'
+import { dateLocale } from './format'
 import { rentalSavedSafeUrl } from './rentalSaved'
 import { photoUrlExpired } from './photoSizes'
 import type { PropertyPhotoRef } from './photoViewer'
@@ -22,12 +23,49 @@ export function rentalNumberLocale(locale: string): string {
   return locale.startsWith('en') ? 'en-US' : locale.startsWith('pt') ? 'pt-BR' : 'es-UY'
 }
 
+export function rentalNumber(value: number, locale = 'es'): string {
+  return new Intl.NumberFormat(rentalNumberLocale(locale), { maximumFractionDigits: 0 }).format(
+    value
+  )
+}
+
 export function rentalMoney(
   value: number,
   currency: RentalCurrency = 'UYU',
   locale = 'es'
 ): string {
-  return `${currency === 'USD' ? 'U$S' : '$'} ${new Intl.NumberFormat(rentalNumberLocale(locale), { maximumFractionDigits: 0 }).format(value)}`
+  return `${currency === 'USD' ? 'U$S' : '$'} ${rentalNumber(value, locale)}`
+}
+
+/**
+ * Sólo para PRESENTAR: el mismo texto con espacios que no cortan, para que «$ 541» o «45 m²» nunca
+ * queden con el «$» al final de un renglón y el número en el siguiente (medido el 4/12/2026: 4 de
+ * 24 tarjetas a 390 px). `rentalMoney` sigue con el espacio común porque alimenta títulos, la
+ * descripción para buscadores y los textos de compartir, que no se dibujan en un renglón angosto.
+ */
+export function rentalTight(text: string): string {
+  return text.replace(/ /g, '\u00A0')
+}
+
+/**
+ * «Apartamento · 2 dormitorios · $ 541/m²» que sólo puede cortarse ENTRE datos: cada dato entero
+ * y el separador pegado al dato anterior, así un renglón nunca empieza con «·».
+ */
+export function rentalTightList(
+  parts: ReadonlyArray<string | false | null | undefined | 0>
+): string {
+  return parts
+    .filter((part): part is string => typeof part === 'string' && part.length > 0)
+    .map(rentalTight)
+    .join('\u00A0· ')
+}
+
+/** La cotización con sus dos decimales y la coma o el punto del idioma: «40,12», «40.12». */
+export function rentalRate(value: number, locale = 'es'): string {
+  return new Intl.NumberFormat(rentalNumberLocale(locale), {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value)
 }
 
 export function rentalDate(value: string | null | undefined, locale = 'es'): string | null {
@@ -40,6 +78,36 @@ export function rentalDate(value: string | null | undefined, locale = 'es'): str
     year: 'numeric',
     timeZone: /^\d{4}-\d{2}-\d{2}$/.test(value) ? 'UTC' : 'America/Montevideo',
   }).format(date)
+}
+
+/** Day, month and, unless the source only gives a day, the time: the directory's reading dates. */
+export function rentalReadingDate(value: string, locale = 'es'): string | null {
+  const date = new Date(value)
+  if (!Number.isFinite(date.getTime())) return null
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value)
+  return date.toLocaleString(dateLocale(locale), {
+    hourCycle: 'h23',
+    day: '2-digit',
+    month: '2-digit',
+    ...(dateOnly ? {} : { hour: '2-digit' as const, minute: '2-digit' as const }),
+    timeZone: dateOnly ? 'UTC' : 'America/Montevideo',
+  })
+}
+
+const TYPE_MESSAGES: Readonly<Record<string, string>> = {
+  vivienda: 'homes',
+  garaje: 'garage',
+  apartamento: 'apartment',
+  casa: 'house',
+  habitacion: 'room',
+  local: 'commercial',
+  oficina: 'office',
+  terreno: 'land',
+}
+
+/** The key of utils/rentalMessages.ts that names a property type of the directory. */
+export function rentalTypeMessage(type: string): string {
+  return TYPE_MESSAGES[type] || 'other'
 }
 
 /** Some feeds put the advert headline into the address field. Never repeat that as a street. */

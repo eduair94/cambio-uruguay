@@ -20,6 +20,8 @@ export const SITEMAP_NOINDEX_PATHS: readonly string[] = Object.freeze([
   '/offline',
   '/widget',
   '/cuenta',
+  // El aporte sin anuncios: plumbing de la cuenta, noindex (pages/cuenta/sin-publicidad.vue).
+  '/cuenta/sin-publicidad',
   '/estado',
   '/api-reference',
   '/estadisticas-de-busqueda',
@@ -27,6 +29,7 @@ export const SITEMAP_NOINDEX_PATHS: readonly string[] = Object.freeze([
   '/estadisticas-de-uso',
   '/opinion-alquileres',
   '/opiniones-alquileres',
+  '/opinion-detallada',
   '/oportunidades-reddit',
   '/descuentos-con-tarjeta-uruguay/cerca-de-mi',
   '/ranking-usuarios-charruadevs',
@@ -36,6 +39,8 @@ export const SITEMAP_NOINDEX_PATHS: readonly string[] = Object.freeze([
   '/bicicletas-electricas-uruguay/comparar',
   // Y el de avisos de autos (el hub indexable es /comparar-autos-usados-uruguay).
   '/autos-usados-uruguay/comparar',
+  // El de avisos de motos (23/11/2026): la misma herramienta, la selección la elige el lector.
+  '/motos-usadas-uruguay/comparar',
   // El panel privado de contactos comerciales (requireAdmin).
   '/contactos-comerciales',
 ])

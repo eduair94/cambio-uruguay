@@ -46,19 +46,10 @@
           <p class="vida-why">{{ entry.why }}</p>
 
           <div class="vida-product__more">
-            <details class="vida-tips">
-              <summary class="vida-tips__summary">
-                <span>Qué mirar antes de comprar</span>
-                <VIcon
-                  class="vida-tips__chevron"
-                  size="20"
-                  aria-hidden="true"
-                  icon="mdi-chevron-down"
-                />
-              </summary>
+            <CollapsibleSection class="vida-tips" title="Qué mirar antes de comprar">
               <p class="vida-tips__text">{{ entry.lookFor }}</p>
               <p v-if="entry.threadNote" class="vida-tips__text">{{ entry.threadNote }}</p>
-            </details>
+            </CollapsibleSection>
 
             <NuxtLink v-if="entry.related" :to="localePath(entry.related.to)" class="vida-related">
               <span>{{ entry.related.label }}</span>
@@ -247,8 +238,10 @@ function variantLabelOf(id: string): string | null {
 .vida-item[hidden] {
   display: none !important;
 }
-:where(.vida-product) :where(p, h3, h4, ul) {
-  margin: 0;
+@layer vuetify-overrides.cu-reset {
+  :where(.vida-product) :where(p, h3, h4, ul) {
+    margin: 0;
+  }
 }
 
 /* ---- La capa del hilo ---- */
@@ -325,38 +318,17 @@ function variantLabelOf(id: string): string | null {
   font-size: 1rem;
   line-height: 1.5;
 }
-/* «Qué mirar» y el directorio propio en un renglón cuando entran; si no, uno debajo del otro. */
+/* «Qué mirar» (un plegable a todo el ancho) y, debajo, el enlace al directorio propio. */
 .vida-product__more {
   display: flex;
   flex-wrap: wrap;
   column-gap: 24px;
+  row-gap: 8px;
   align-items: flex-start;
 }
 .vida-tips {
-  min-width: 0;
-}
-.vida-tips__summary {
-  display: inline-flex;
-  gap: 4px;
-  align-items: center;
-  min-height: 44px;
-  color: rgb(var(--v-theme-link));
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-  list-style: none;
-}
-.vida-tips__summary::-webkit-details-marker {
-  display: none;
-}
-.vida-tips__chevron {
-  transition: transform 200ms ease;
-}
-.vida-tips[open] {
   flex-basis: 100%;
-}
-.vida-tips[open] .vida-tips__chevron {
-  transform: rotate(180deg);
+  min-width: 0;
 }
 .vida-tips__text {
   max-width: 65ch;

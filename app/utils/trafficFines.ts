@@ -494,13 +494,14 @@ export const PATENTE_DEUDA_QUE_NECESITAS =
   'La consulta de deuda agrupa lo que debés por patente, convenios, peajes e infracciones. Para entrar hace falta la matrícula del vehículo (con letras) y el número de padrón; es gratis y no requiere crear usuario. No es la misma consulta que la del valor de la patente del ejercicio: esa calcula cuánto te toca pagar, ésta muestra lo que ya venció y no pagaste.'
 
 /**
- * Estado a una fecha, no un hecho permanente: se actualiza el día que el Congreso de Intendentes
- * vote los valores 2027. El patrón de años anteriores (2026 se aprobó el 14/11/2025) es la única
- * base para decir "todavía no": no hay un anuncio oficial que diga explícitamente que falta.
+ * Estado a una fecha, no un hecho permanente. El Congreso de Intendentes resolvió los valores 2027
+ * el 15/11/2026 (comunicado «Patente 2027»); lo que al 30/11/2026 seguía sin publicarse es el texto
+ * ordenado del ejercicio, y con él el dólar, el calendario y los eléctricos usados. Se actualiza
+ * cuando salga (el de 2026 se aprobó el 14/11/2025 y se publicó el 23/12/2025). Las cifras de las
+ * franjas viven en `patenteCalculator.ts#PATENTE_2027`, que es quien las calcula.
  */
 export const PATENTE_2027_STATUS =
-  'Los valores de patente para 2027 todavía no estaban publicados al 16 de setiembre de 2026. El patrón de los últimos ejercicios es que el Congreso de Intendentes los aprueba en noviembre del año anterior a que rijan (los de 2026 se aprobaron el 14 de noviembre de 2025), así que hasta que eso pase la referencia sigue siendo la tabla de 2026 de más arriba.'
-
+  'El Congreso de Intendentes resolvió la patente 2027 el 15 de noviembre de 2026: los vehículos con motor a combustión mantienen el valor de la patente 2026 en todas las categorías, sin ajustes, y los eléctricos 0 km pasan a pagar según su valor (3 % si vale menos de US$ 19.000 sin IVA, 4 % hasta US$ 25.000 y 5 % por encima). El texto ordenado de 2027, el dólar del ejercicio y el calendario de vencimientos todavía no estaban publicados al 30 de noviembre de 2026, así que para lo demás la referencia sigue siendo la tabla de 2026 de más arriba.'
 export interface PatentePaymentChannel {
   label: string
   detail: string

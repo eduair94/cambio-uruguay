@@ -10,20 +10,15 @@
     <p v-if="!analysis.query.department">{{ t('chooseDepartment') }}</p>
     <template v-else>
       <div class="rental-comparison__selectors">
-        <label v-for="(_, index) in 3" :key="index">
-          {{ t('choice', { n: index + 1 }) }}
-          <select v-model="selected[index]" :name="`comparison-zone-${index + 1}`">
-            <option value="">{{ t('none') }}</option>
-            <option
-              v-for="zone in choices"
-              :key="zone.name"
-              :value="zone.name"
-              :disabled="selected.includes(zone.name) && selected[index] !== zone.name"
-            >
-              {{ zone.name }}
-            </option>
-          </select>
-        </label>
+        <VAutocomplete
+          v-for="(_, index) in 3"
+          :key="index"
+          v-model="selected[index]"
+          :items="zoneItems(index)"
+          :label="t('choice', { n: index + 1 })"
+          :name="`comparison-zone-${index + 1}`"
+          hide-details
+        />
       </div>
       <div class="rental-comparison__columns">
         <article v-for="(row, index) in rows" :key="row.name" class="rental-comparison__area">
@@ -84,101 +79,122 @@
               <dd>{{ row.name }}</dd>
             </div>
           </dl>
-          <button type="button" class="rental-comparison__link" @click="$emit('explore', row.name)">
+          <VBtn variant="text" color="primary" class="mt-3" @click="$emit('explore', row.name)">
             {{ t('explore') }}
-          </button>
+          </VBtn>
         </article>
       </div>
       <p class="rental-comparison__meta">{{ t('basis') }}</p>
       <p v-if="allocation > 0 && allocation <= 100" class="rental-comparison__meta">
         {{ t('incomeNote', { extra: money(extraCosts) }) }}
       </p>
-      <p v-if="contextLoading" role="status">{{ t('loading') }}</p>
+      <LoadingState v-if="contextLoading" :label="t('loading')" />
       <div v-else-if="contextError" class="rental-comparison__notice">
         <p>{{ t('failed') }}</p>
-        <button type="button" class="rental-comparison__link" @click="refreshContext()">
+        <VBtn variant="text" color="primary" @click="refreshContext()">
           {{ t('retry') }}
-        </button>
+        </VBtn>
       </div>
       <template v-else-if="contextReady && rows.length">
-        <details class="rental-comparison__evidence" open>
-          <summary>{{ t('services') }}</summary>
-          <p>{{ t('serviceNote') }}</p>
-          <div class="rental-comparison__columns">
-            <article v-for="row in contextRows" :key="row.name">
-              <h4>{{ row.name }}</h4>
-              <template
-                v-if="row.context?.services && row.context.services.status !== 'unavailable'"
-              >
-                <p v-if="row.context.services.status === 'stale'" class="rental-comparison__notice">
-                  {{ t('stale') }}
-                </p>
-                <dl>
-                  <div v-for="category in services" :key="category">
-                    <dt>{{ t(category) }}</dt>
-                    <dd>{{ integer(row.context.services.counts[category]) }}</dd>
-                  </div>
-                </dl>
-                <p class="rental-comparison__meta">
-                  {{ t('date', { date: date(row.context.services.source.dataAsOf) }) }}
-                </p>
-                <a
-                  :href="row.context.services.source.url"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <span>{{ t('source') }}: OpenStreetMap / Geofabrik ↗</span>
-                </a>
-              </template>
-              <p v-else class="rental-comparison__meta">{{ t('unavailable') }}</p>
-            </article>
-          </div>
-        </details>
-        <details class="rental-comparison__evidence">
-          <summary>{{ t('crime') }}</summary>
-          <p>{{ t('crimeNote') }}</p>
-          <div class="rental-comparison__columns">
-            <article v-for="row in contextRows" :key="row.name">
-              <h4>{{ row.name }}</h4>
-              <template v-if="row.context?.crime && row.context.crime.status !== 'unavailable'">
-                <p class="rental-comparison__meta">
-                  {{ t('geography', { name: row.context.crime.geographyName }) }}
-                </p>
-                <p
-                  v-if="row.context.crime.geography === 'department'"
-                  class="rental-comparison__notice"
-                >
-                  {{ t('departmentCrime') }}
-                </p>
-                <p class="rental-comparison__meta">
-                  {{
-                    t('period', {
-                      from: date(row.context.crime.periodFrom),
-                      to: date(row.context.crime.periodTo),
-                    })
-                  }}
-                </p>
-                <p v-if="row.context.crime.status === 'stale'" class="rental-comparison__notice">
-                  {{ t('stale') }}
-                </p>
-                <dl>
-                  <div>
-                    <dt>{{ t('crimeTotal') }}</dt>
-                    <dd>{{ integer(row.context.crime.total) }}</dd>
-                  </div>
-                  <div v-for="offense in offenses" :key="offense">
-                    <dt>{{ t(offense) }}</dt>
-                    <dd>{{ integer(row.context.crime.byOffense[offense]) }}</dd>
-                  </div>
-                </dl>
-                <a :href="row.context.crime.source.url" target="_blank" rel="noopener noreferrer">
-                  <span>{{ row.context.crime.source.name }} ↗</span>
-                </a>
-              </template>
-              <p v-else class="rental-comparison__meta">{{ t('unavailable') }}</p>
-            </article>
-          </div>
-        </details>
+        <VExpansionPanels
+          v-model="evidencePanels"
+          class="rental-comparison__evidence-list"
+          multiple
+          eager
+        >
+          <VExpansionPanel value="services" class="rental-comparison__evidence">
+            <VExpansionPanelTitle>{{ t('services') }}</VExpansionPanelTitle>
+            <VExpansionPanelText>
+              <p>{{ t('serviceNote') }}</p>
+              <div class="rental-comparison__columns">
+                <article v-for="row in contextRows" :key="row.name">
+                  <h4>{{ row.name }}</h4>
+                  <template
+                    v-if="row.context?.services && row.context.services.status !== 'unavailable'"
+                  >
+                    <p
+                      v-if="row.context.services.status === 'stale'"
+                      class="rental-comparison__notice"
+                    >
+                      {{ t('stale') }}
+                    </p>
+                    <dl>
+                      <div v-for="category in services" :key="category">
+                        <dt>{{ t(category) }}</dt>
+                        <dd>{{ integer(row.context.services.counts[category]) }}</dd>
+                      </div>
+                    </dl>
+                    <p class="rental-comparison__meta">
+                      {{ t('date', { date: date(row.context.services.source.dataAsOf) }) }}
+                    </p>
+                    <a
+                      :href="row.context.services.source.url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span>{{ t('source') }}: OpenStreetMap / Geofabrik ↗</span>
+                    </a>
+                  </template>
+                  <p v-else class="rental-comparison__meta">{{ t('unavailable') }}</p>
+                </article>
+              </div>
+            </VExpansionPanelText>
+          </VExpansionPanel>
+          <VExpansionPanel value="crime" class="rental-comparison__evidence">
+            <VExpansionPanelTitle>{{ t('crime') }}</VExpansionPanelTitle>
+            <VExpansionPanelText>
+              <p>{{ t('crimeNote') }}</p>
+              <div class="rental-comparison__columns">
+                <article v-for="row in contextRows" :key="row.name">
+                  <h4>{{ row.name }}</h4>
+                  <template v-if="row.context?.crime && row.context.crime.status !== 'unavailable'">
+                    <p class="rental-comparison__meta">
+                      {{ t('geography', { name: row.context.crime.geographyName }) }}
+                    </p>
+                    <p
+                      v-if="row.context.crime.geography === 'department'"
+                      class="rental-comparison__notice"
+                    >
+                      {{ t('departmentCrime') }}
+                    </p>
+                    <p class="rental-comparison__meta">
+                      {{
+                        t('period', {
+                          from: date(row.context.crime.periodFrom),
+                          to: date(row.context.crime.periodTo),
+                        })
+                      }}
+                    </p>
+                    <p
+                      v-if="row.context.crime.status === 'stale'"
+                      class="rental-comparison__notice"
+                    >
+                      {{ t('stale') }}
+                    </p>
+                    <dl>
+                      <div>
+                        <dt>{{ t('crimeTotal') }}</dt>
+                        <dd>{{ integer(row.context.crime.total) }}</dd>
+                      </div>
+                      <div v-for="offense in offenses" :key="offense">
+                        <dt>{{ t(offense) }}</dt>
+                        <dd>{{ integer(row.context.crime.byOffense[offense]) }}</dd>
+                      </div>
+                    </dl>
+                    <a
+                      :href="row.context.crime.source.url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span>{{ row.context.crime.source.name }} ↗</span>
+                    </a>
+                  </template>
+                  <p v-else class="rental-comparison__meta">{{ t('unavailable') }}</p>
+                </article>
+              </div>
+            </VExpansionPanelText>
+          </VExpansionPanel>
+        </VExpansionPanels>
       </template>
       <NuxtLink :to="localePath('/barrios-alquileres-uruguay')">{{ t('map') }}</NuxtLink>
     </template>
@@ -187,6 +203,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { VAutocomplete } from 'vuetify/components'
 import type { RentalAnalysisResponse } from '~/utils/rentalAnalysis'
 import type { RentalZoneResponse, RentalZoneServiceCategory } from '~/utils/rentalZoneTypes'
 import {
@@ -204,6 +221,8 @@ defineEmits<{ explore: [name: string] }>()
 const { t, locale } = useI18n({ useScope: 'local', messages: rentalComparisonMessages })
 const localePath = useLocalePath()
 const selected = ref<string[]>(['', '', ''])
+// Servicios arranca abierto y denuncias cerrado; los dos pueden quedar abiertos a la vez.
+const evidencePanels = ref<string[]>(['services'])
 const choices = computed(() =>
   [...props.analysis.neighborhoods].sort((a, b) => a.name.localeCompare(b.name, locale.value))
 )
@@ -223,6 +242,18 @@ watch(
   },
   { immediate: true }
 )
+// Each picker lists every zone (a long list, so it can be searched), with the ones already picked
+// in the other two disabled; '' is "none", as in the native select it replaces.
+const zoneItems = (index: number) => [
+  { title: t('none'), value: '' },
+  ...choices.value.map(zone => ({
+    title: zone.name,
+    value: zone.name,
+    props: {
+      disabled: selected.value.includes(zone.name) && selected.value[index] !== zone.name,
+    },
+  })),
+]
 const rows = computed(() =>
   [...new Set(selected.value)].flatMap(name => {
     const row = props.analysis.neighborhoods.find(zone => zone.name === name)
@@ -311,8 +342,10 @@ const date = (value: string | null) =>
   padding-top: 28px;
   border-top: 1px solid rgba(var(--v-theme-on-surface), 0.18);
 }
-:where(.rental-comparison) :where(h3, h4, p, dl, dd) {
-  margin: 0;
+@layer vuetify-overrides.cu-reset {
+  :where(.rental-comparison) :where(h3, h4, p, dl, dd) {
+    margin: 0;
+  }
 }
 .rental-comparison h3 {
   font-size: 1.25rem;
@@ -326,7 +359,7 @@ const date = (value: string | null) =>
   margin-top: 10px;
   line-height: 1.6;
   font-size: 0.9rem;
-  max-width: 85ch;
+  max-width: 72ch;
 }
 .rental-comparison__selectors,
 .rental-comparison__columns {
@@ -334,24 +367,6 @@ const date = (value: string | null) =>
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
   margin-top: 20px;
-}
-.rental-comparison__selectors label {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: 0.88rem;
-  font-weight: 600;
-}
-.rental-comparison select {
-  appearance: auto;
-  width: 100%;
-  min-height: 44px;
-  padding: 8px 10px;
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.4);
-  border-radius: 4px;
-  background: rgb(var(--v-theme-surface));
-  color: rgb(var(--v-theme-on-surface));
-  font: inherit;
 }
 .rental-comparison__area {
   border-top: 1px solid rgba(var(--v-theme-on-surface), 0.2);
@@ -396,38 +411,21 @@ const date = (value: string | null) =>
   background: rgba(var(--v-theme-on-surface), 0.06);
   font-size: 0.82rem;
 }
-.rental-comparison :is(a, .rental-comparison__link) {
+.rental-comparison a {
   color: rgb(var(--v-theme-link));
   display: inline-block;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: var(--cu-link-line);
   font-size: 0.85rem;
   line-height: 1.6;
   margin-top: 14px;
   overflow-wrap: anywhere;
 }
-.rental-comparison__link {
-  border: 0;
-  background: transparent;
-  padding: 8px 0;
-  min-height: 44px;
-  cursor: pointer;
-}
-.rental-comparison :is(a, button, select, summary):focus-visible {
+.rental-comparison a:focus-visible {
   outline: 3px solid rgb(var(--v-theme-primary));
   outline-offset: 3px;
 }
-.rental-comparison__evidence {
-  padding: 18px 0;
+.rental-comparison__evidence-list {
   margin-top: 20px;
-  border-block: 1px solid rgba(var(--v-theme-on-surface), 0.18);
-}
-.rental-comparison summary {
-  cursor: pointer;
-  min-height: 44px;
-  align-content: center;
-  font-weight: 600;
-  line-height: 1.5;
 }
 @media (max-width: 700px) {
   .rental-comparison__selectors,

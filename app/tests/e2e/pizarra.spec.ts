@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 // /pizarra is the zero-friction board: it has to be readable the instant the
 // HTML lands, with no chrome, no third-party script and no JavaScript.
@@ -41,6 +41,22 @@ test('renders the board and the unfiltered market', async ({ page }) => {
  */
 const EDGE_INJECTED = new Set(['static.cloudflareinsights.com'])
 
+/**
+ * Since 14c38334 (#327) GA never starts for a browser driven by a program (`navigator.webdriver`,
+ * utils/automatedClient.ts), so under Playwright gtag stays off on EVERY route and both tests
+ * below would prove nothing about /pizarra. The page opts back in the way that file documents,
+ * which re-arms exactly the gate under test: the bare-route check in plugins/gtag-init.client.ts.
+ */
+async function measureThisBrowser(page: Page) {
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem('cu_measure_automation', '1')
+    } catch {
+      // No storage: GA stays off, and the home-page assertion below says so.
+    }
+  })
+}
+
 test('loads no third-party script and shows no cookie banner', async ({ page }) => {
   const thirdParty: string[] = []
   page.on('request', req => {
@@ -51,6 +67,7 @@ test('loads no third-party script and shows no cookie banner', async ({ page }) 
     }
   })
 
+  await measureThisBrowser(page)
   await page.goto('/pizarra')
   await expect(page.locator('h1')).toBeVisible({ timeout: 90_000 })
   // Clarity starts after 3s and gtag is deferred — give both their window
@@ -73,6 +90,7 @@ test('the rest of the site keeps its analytics', async ({ page }) => {
   const hosts: string[] = []
   page.on('request', req => hosts.push(new URL(req.url()).hostname))
 
+  await measureThisBrowser(page)
   await page.goto('/')
   await expect(page.locator('h1').first()).toBeVisible({ timeout: 90_000 })
   await page.waitForTimeout(9000)
@@ -139,10 +157,15 @@ test('the calculator scales the whole board and is shareable', async ({ page }) 
   const one = await readUsdSell()
   expect(one).toBeGreaterThan(0)
 
-  await page.locator('[data-testid="pizarra-amount"]').fill('100')
-  await page.locator('[data-testid="pizarra-calc"]').click()
-
-  await expect(page).toHaveURL(/c=100/, { timeout: 15_000 })
+  // Escribir y calcular, reintentando: si el clic llega antes de que la página hidrate, Vue le
+  // devuelve al campo el «1» de su modelo y el cálculo sale con 1 (pasaba una corrida de cada dos).
+  const amountField = page.locator('[data-testid="pizarra-amount"] input')
+  await expect(async () => {
+    await amountField.fill('100')
+    await expect(amountField).toHaveValue('100')
+    await page.locator('[data-testid="pizarra-calc"]').click()
+    await expect(page).toHaveURL(/c=100/, { timeout: 4_000 })
+  }).toPass({ timeout: 30_000 })
   await expect(async () => {
     expect(await readUsdSell()).toBeCloseTo(one * 100, 0)
   }).toPass({ timeout: 15_000 })

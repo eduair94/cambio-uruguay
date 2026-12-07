@@ -29,24 +29,21 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
     </header>
 
     <!-- ── La medida ──────────────────────────────────────────────────────── -->
-    <div class="size-switch" role="group" aria-label="Medida del sommier">
-      <span class="size-switch__label">Medida:</span>
-      <button
-        v-for="option in SOMMIER_SIZES"
-        :key="option.variant"
-        type="button"
-        class="size-switch__option"
-        :aria-pressed="variant === option.variant"
-        @click="variant = option.variant"
-      >
-        {{ option.short }}
-      </button>
+    <div class="size-switch">
+      <span id="medida-label" class="size-switch__label">Medida:</span>
+      <VBtnToggle v-model="variant" mandatory color="primary" aria-labelledby="medida-label">
+        <VBtn v-for="option in SOMMIER_SIZES" :key="option.variant" :value="option.variant">
+          {{ option.short }}
+        </VBtn>
+      </VBtnToggle>
     </div>
 
     <!-- ── Tres números ───────────────────────────────────────────────────── -->
     <section class="sommier-section" aria-labelledby="numeros-title">
-      <h2 id="numeros-title">La respuesta en tres números: {{ sizeLabel }}</h2>
-      <p v-if="!band" class="empty-note">
+      <h2 id="numeros-title" class="cu-section-title">
+        La respuesta en tres números: {{ sizeLabel }}
+      </h2>
+      <p v-if="!band" class="cu-note">
         Todavía no reunimos avisos suficientes de sommier de {{ sizeLabel }} para publicar una
         mediana ({{ minSample }} como mínimo). La página se completa sola con la próxima lectura de
         tiendas y Mercado Libre.
@@ -98,63 +95,54 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
 
     <!-- ── Qué compra cada tramo ──────────────────────────────────────────── -->
     <section id="tramos" class="sommier-section" aria-labelledby="tramos-title">
-      <h2 id="tramos-title">Qué compra cada tramo de precio</h2>
+      <h2 id="tramos-title" class="cu-section-title">Qué compra cada tramo de precio</h2>
       <p class="section-intro">
         En cada tramo contamos qué dice el título de cada aviso sobre lo que trae adentro. Si al
         subir de tramo crece la proporción de resortes pocket o de capas de confort, la plata está
         comprando construcción. Donde la proporción deja de cambiar, lo que sube es otra cosa: la
         marca, la altura, el respaldo o el nombre.
       </p>
-      <p v-if="!tramos.length" class="empty-note">
+      <p v-if="!tramos.length" class="cu-note">
         Todavía no hay avisos suficientes de {{ sizeLabel }} como para partirlos en tramos.
       </p>
       <template v-else>
-        <div class="table-wrap">
-          <table class="cu-mobile-cards tramo-table">
-            <thead>
-              <tr>
-                <th scope="col">Tramo</th>
-                <th scope="col">Precio</th>
-                <th scope="col">Avisos</th>
-                <th scope="col">Pocket</th>
-                <th scope="col">Bonnell u otros resortes</th>
-                <th scope="col">Espuma</th>
-                <th scope="col">No lo dice</th>
-                <th scope="col">Con capa de confort</th>
-                <th scope="col">Dice «ortopédico»</th>
-                <th scope="col">Con precio tachado</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="tramo in tramos" :key="tramo.key">
-                <td data-label="" class="tramo-name">{{ sommierTramoLabel(tramo) }}</td>
-                <td data-label="Precio" class="price">{{ sommierTramoRange(tramo) }}</td>
-                <td data-label="Avisos" class="num">{{ tramo.n }}</td>
-                <td data-label="Pocket" class="num">
-                  {{ sommierShare(tramo.cores.pocket, tramo.n) }}
-                </td>
-                <td data-label="Bonnell u otros resortes" class="num">
-                  {{ sommierShare(tramo.cores.bonnell + tramo.cores.resortes, tramo.n) }}
-                </td>
-                <td data-label="Espuma" class="num">
-                  {{ sommierShare(tramo.cores.espuma, tramo.n) }}
-                </td>
-                <td data-label="No lo dice" class="num">
-                  {{ sommierShare(tramo.cores['sin-dato'], tramo.n) }}
-                </td>
-                <td data-label="Con capa de confort" class="num">
-                  {{ sommierShare(tramo.comfort, tramo.n) }}
-                </td>
-                <td data-label="Dice «ortopédico»" class="num">
-                  {{ sommierShare(tramo.ortopedico, tramo.n) }}
-                </td>
-                <td data-label="Con precio tachado" class="num">
-                  {{ sommierShare(tramo.tachado, tramo.n) }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <!-- Diez columnas: por debajo de 960 px el VDataTable apila cada tramo con el rótulo de
+             cada columna (ninguna tabla se desliza de costado en el teléfono). -->
+        <DataTableTools
+          :tools="false"
+          :headers="tramoHeaders"
+          :items="tramoRows"
+          class="mt-4"
+          data-testid="sommier-tramos"
+        >
+          <template #item.order="{ item }">
+            <span class="tramo-name">{{ sommierTramoLabel(item.tramo) }}</span>
+          </template>
+          <template #item.from="{ item }">
+            <span class="price">{{ sommierTramoRange(item.tramo) }}</span>
+          </template>
+          <template #item.pocket="{ item }">
+            {{ sommierShare(item.tramo.cores.pocket, item.n) }}
+          </template>
+          <template #item.springs="{ item }">
+            {{ sommierShare(item.tramo.cores.bonnell + item.tramo.cores.resortes, item.n) }}
+          </template>
+          <template #item.espuma="{ item }">
+            {{ sommierShare(item.tramo.cores.espuma, item.n) }}
+          </template>
+          <template #item.sinDato="{ item }">
+            {{ sommierShare(item.tramo.cores['sin-dato'], item.n) }}
+          </template>
+          <template #item.comfort="{ item }">
+            {{ sommierShare(item.tramo.comfort, item.n) }}
+          </template>
+          <template #item.ortopedico="{ item }">
+            {{ sommierShare(item.tramo.ortopedico, item.n) }}
+          </template>
+          <template #item.tachado="{ item }">
+            {{ sommierShare(item.tramo.tachado, item.n) }}
+          </template>
+        </DataTableTools>
         <p class="table-note">
           {{ analysis.listings }} avisos nuevos de sommier de {{ sizeLabel }} vistos en los últimos
           {{ windowDays }} días. Los cortes de 25&nbsp;% y 75&nbsp;% son los de la banda publicada;
@@ -167,13 +155,15 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
 
     <!-- ── Lo que dice el título ──────────────────────────────────────────── -->
     <section class="sommier-section" aria-labelledby="nucleo-title">
-      <h2 id="nucleo-title">Lo que trae adentro, y lo que se paga por eso</h2>
+      <h2 id="nucleo-title" class="cu-section-title">
+        Lo que trae adentro, y lo que se paga por eso
+      </h2>
       <p class="section-intro">
         La mediana de cada tipo de núcleo, según lo que dice el aviso. Lo que no podemos ver es la
         calidad de cada uno: dos sommiers «pocket» pueden tener resortes muy distintos, y por eso la
         pregunta al vendedor es cuántos resortes y de qué calibre, o qué densidad tiene la espuma.
       </p>
-      <p v-if="!analysis.listings" class="empty-note">
+      <p v-if="!analysis.listings" class="cu-note">
         Todavía no hay avisos de sommier de {{ sizeLabel }} vistos en los últimos
         {{ windowDays }} días.
       </p>
@@ -209,37 +199,37 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
 
     <!-- ── Por noche ──────────────────────────────────────────────────────── -->
     <section id="por-noche" class="sommier-section" aria-labelledby="noche-title">
-      <h2 id="noche-title">¿Inversión o plata tirada? Repartilo por noche</h2>
+      <h2 id="noche-title" class="cu-section-title">
+        ¿Inversión o plata tirada? Repartilo por noche
+      </h2>
       <p class="section-intro">
         Un sommier se usa todas las noches durante años, y repartido así el salto entre un precio y
         otro cambia de tamaño. Los años son un horizonte para hacer la cuenta, no una vida útil: la
         que vale es la que el fabricante pone por escrito en la garantía, y ésa no la medimos.
       </p>
-      <div v-if="nightRows.length" class="table-wrap">
-        <table class="cu-mobile-cards night-table">
-          <thead>
-            <tr>
-              <th scope="col">Precio</th>
-              <th v-for="years in SOMMIER_YEARS" :key="years" scope="col">En {{ years }} años</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in nightRows" :key="row.key">
-              <td data-label="" class="tramo-name">
-                {{ row.label }}: <span class="price">{{ sommierMoney(row.price) }}</span>
-              </td>
-              <td
-                v-for="cell in row.cells"
-                :key="cell.years"
-                :data-label="`En ${cell.years} años`"
-                class="num"
-              >
-                {{ cell.text }} por noche
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable v-if="nightRows.length" class="cu-mobile-cards mt-4">
+        <thead>
+          <tr>
+            <th scope="col">Precio</th>
+            <th v-for="years in SOMMIER_YEARS" :key="years" scope="col">En {{ years }} años</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in nightRows" :key="row.key">
+            <td data-label="" class="tramo-name">
+              {{ row.label }}: <span class="price">{{ sommierMoney(row.price) }}</span>
+            </td>
+            <td
+              v-for="cell in row.cells"
+              :key="cell.years"
+              :data-label="`En ${cell.years} años`"
+              class="num"
+            >
+              {{ cell.text }} por noche
+            </td>
+          </tr>
+        </tbody>
+      </VTable>
       <p v-if="stepPerNight" class="section-intro">
         Pasar de la mediana a uno de los caros cuesta
         <strong>{{ stepPerNight }} más por noche</strong> en {{ STEP_YEARS }} años. Si eso compra un
@@ -249,21 +239,28 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
       <div class="calc">
         <h3>Con tu presupuesto</h3>
         <div class="calc-controls">
-          <label class="calc-field">
-            <span>Precio del sommier ($)</span>
-            <input
-              v-model="quoteInput"
-              type="number"
-              inputmode="numeric"
-              min="0"
-              step="500"
-              :placeholder="band ? String(band.median) : '30000'"
-            />
-          </label>
-          <label class="calc-field">
-            <span>Años que pensás usarlo</span>
-            <input v-model.number="yearsInput" type="number" inputmode="numeric" min="1" max="20" />
-          </label>
+          <VTextField
+            v-model="quoteInput"
+            label="Precio del sommier ($)"
+            type="number"
+            inputmode="numeric"
+            min="0"
+            step="500"
+            :placeholder="band ? String(band.median) : '30000'"
+            persistent-placeholder
+            hide-details
+            class="calc-field"
+          />
+          <VTextField
+            v-model.number="yearsInput"
+            label="Años que pensás usarlo"
+            type="number"
+            inputmode="numeric"
+            min="1"
+            max="20"
+            hide-details
+            class="calc-field"
+          />
         </div>
         <p v-if="calc" class="calc-result">
           {{ sommierMoney(calc.price) }} en {{ calc.years }} años son
@@ -276,7 +273,7 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
 
     <!-- ── El precio tachado ──────────────────────────────────────────────── -->
     <section id="tachado" class="sommier-section" aria-labelledby="tachado-title">
-      <h2 id="tachado-title">El precio tachado no es una referencia</h2>
+      <h2 id="tachado-title" class="cu-section-title">El precio tachado no es una referencia</h2>
       <p v-if="analysis.tachado" class="section-intro">
         De {{ analysis.tachado.total }} sommiers nuevos de {{ sizeLabel }},
         <strong>{{ analysis.tachado.withList }} muestran un precio tachado</strong>, con un
@@ -306,7 +303,7 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
 
     <!-- ── La base ────────────────────────────────────────────────────────── -->
     <section class="sommier-section" aria-labelledby="base-title">
-      <h2 id="base-title">¿Hace falta la base?</h2>
+      <h2 id="base-title" class="cu-section-title">¿Hace falta la base?</h2>
       <p class="section-intro">
         Lo que se siente al dormir es el colchón; la base le da altura y un apoyo parejo. Por eso,
         en el orden para equipar una casa vacía, el colchón es de lo primero y el sommier «puede
@@ -327,7 +324,7 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
 
     <!-- ── Usado ──────────────────────────────────────────────────────────── -->
     <section class="sommier-section" aria-labelledby="usado-title">
-      <h2 id="usado-title">Usado, no</h2>
+      <h2 id="usado-title" class="cu-section-title">Usado, no</h2>
       <p class="section-intro">
         Para equipar una casa vacía, buena parte se puede comprar usada; el colchón no, y el sommier
         tampoco, porque lo trae, y un colchón usado viene con lo que no se ve en la foto: chinches,
@@ -340,7 +337,7 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
 
     <!-- ── Seguí por acá ──────────────────────────────────────────────────── -->
     <section class="sommier-section" aria-labelledby="seguir-title">
-      <h2 id="seguir-title">Seguí por acá</h2>
+      <h2 id="seguir-title" class="cu-section-title">Seguí por acá</h2>
       <ul class="related-list">
         <li v-for="link in related" :key="link.to">
           <NuxtLink :to="localePath(link.to)" class="cat-link">{{ link.label }}</NuxtLink>
@@ -351,7 +348,7 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
 
     <!-- ── Método ─────────────────────────────────────────────────────────── -->
     <section class="sommier-section" aria-labelledby="metodo-title">
-      <h2 id="metodo-title">De dónde salen estos números</h2>
+      <h2 id="metodo-title" class="cu-section-title">De dónde salen estos números</h2>
       <p class="section-intro">
         De la misma lectura diaria de tiendas uruguayas y Mercado Libre que arma
         <NuxtLink :to="localePath('/equipar-casa-uruguay')">Equipar una casa</NuxtLink>. Un sommier
@@ -434,6 +431,42 @@ const band = computed(() => current.value?.band ?? null)
 const analysis = computed(() => current.value?.analysis ?? sommierAnalyze([], null))
 const tramos = computed(() => analysis.value.tramos)
 const premium = computed(() => sommierBasePremium(current.value))
+
+// ── Tramos: una fila por tramo con los números crudos, para que el VDataTable ordene por la
+// proporción y no por el texto; las celdas muestran `sommierShare` (un tramo chico, «—»). «Tramo»
+// ordena por su posición, de modo que volver a esa columna devuelve el orden de precio.
+const END = 'end' as const
+const tramoHeaders = [
+  { title: 'Tramo', key: 'order', cellProps: { class: 'cu-cell-title' } },
+  { title: 'Precio', key: 'from' },
+  { title: 'Avisos', key: 'n', align: END },
+  { title: 'Pocket', key: 'pocket', align: END },
+  { title: 'Bonnell u otros resortes', key: 'springs', align: END },
+  { title: 'Espuma', key: 'espuma', align: END },
+  { title: 'No lo dice', key: 'sinDato', align: END },
+  { title: 'Con capa de confort', key: 'comfort', align: END },
+  { title: 'Dice «ortopédico»', key: 'ortopedico', align: END },
+  { title: 'Con precio tachado', key: 'tachado', align: END },
+]
+const tramoRows = computed(() =>
+  tramos.value.map((tramo, order) => {
+    const ratio = (part: number) => (tramo.n >= minTramo ? part / tramo.n : -1)
+    return {
+      key: tramo.key,
+      tramo,
+      order,
+      from: tramo.from ?? 0,
+      n: tramo.n,
+      pocket: ratio(tramo.cores.pocket),
+      springs: ratio(tramo.cores.bonnell + tramo.cores.resortes),
+      espuma: ratio(tramo.cores.espuma),
+      sinDato: ratio(tramo.cores['sin-dato']),
+      comfort: ratio(tramo.comfort),
+      ortopedico: ratio(tramo.ortopedico),
+      tachado: ratio(tramo.tachado),
+    }
+  })
+)
 
 const topIsP90 = computed(
   () => !!band.value && analysis.value.p90 !== null && analysis.value.p90 > band.value.p75
@@ -662,7 +695,6 @@ useHead(() => ({
 }
 .sommier-section h2 {
   margin: 0;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
   line-height: 1.25;
 }
 .sommier-section h3 {
@@ -671,12 +703,6 @@ useHead(() => ({
 }
 .section-intro {
   max-width: 70ch;
-  font-size: 0.95rem;
-}
-.empty-note {
-  padding: 16px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.04);
   font-size: 0.95rem;
 }
 /* Enlaces: el azul de enlace del tema, que pasa AA en los dos modos (nunca primary). Los que van
@@ -707,7 +733,7 @@ useHead(() => ({
   font-weight: 600;
 }
 
-/* Selector de medida: botones de 44 px de alto, el mínimo cómodo para el pulgar. */
+/* Selector de medida: un VBtnToggle; el rótulo a su izquierda y, si no entra, el grupo abajo. */
 .size-switch {
   display: flex;
   flex-wrap: wrap;
@@ -718,21 +744,6 @@ useHead(() => ({
 .size-switch__label {
   font-size: 0.9rem;
   font-weight: 600;
-}
-.size-switch__option {
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid rgba(var(--v-border-color), 0.4);
-  border-radius: 999px;
-  background: rgb(var(--v-theme-surface));
-  color: rgb(var(--v-theme-on-surface));
-  font-size: 0.9rem;
-  cursor: pointer;
-}
-.size-switch__option[aria-pressed='true'] {
-  border-color: rgb(var(--v-theme-link));
-  box-shadow: inset 0 0 0 1px rgb(var(--v-theme-link));
-  font-weight: 700;
 }
 
 /* Tres números */
@@ -761,31 +772,7 @@ useHead(() => ({
   font-size: 0.9rem;
 }
 
-/* Tablas */
-.table-wrap {
-  margin-top: 16px;
-  overflow-x: auto;
-}
-.tramo-table,
-.night-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-.tramo-table th,
-.night-table th {
-  padding: 8px 10px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.4);
-  font-weight: 600;
-  text-align: left;
-  vertical-align: bottom;
-}
-.tramo-table td,
-.night-table td {
-  padding: 10px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.15);
-  vertical-align: top;
-}
+/* Tablas: la de tramos es un VDataTable y la de por noche un VTable, con el estilo de la biblioteca. */
 .tramo-name {
   font-weight: 600;
 }
@@ -828,21 +815,8 @@ useHead(() => ({
   margin-top: 12px;
 }
 .calc-field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 0.875rem;
-}
-.calc-field input {
-  min-height: 44px;
-  width: 12rem;
+  flex: 0 1 14rem;
   max-width: 100%;
-  padding: 0 12px;
-  border: 1px solid rgba(var(--v-border-color), 0.4);
-  border-radius: 8px;
-  background: rgb(var(--v-theme-surface));
-  color: rgb(var(--v-theme-on-surface));
-  font-size: 1rem;
 }
 .calc-result {
   font-size: 0.95rem;

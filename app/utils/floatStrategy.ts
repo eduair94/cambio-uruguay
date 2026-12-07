@@ -35,7 +35,7 @@
 // `ivaTarjeta.ts` y el rendimiento de `yieldAccounts.ts`.
 
 import { IVA_TASA_BASICA, ivaSavingOnTotal } from './ivaTarjeta'
-import { estimateYield } from './yieldAccounts'
+import { BIND_FEE_CAP_WITH_IVA_PCT, PREX_INVESTMENT_MIN_UYU, estimateYield } from './yieldAccounts'
 
 /** Fecha en la que se contrastaron los datos de este archivo contra sus fuentes. */
 export const FLOAT_STRATEGY_VERIFIED_AT = '2026-09-18'
@@ -213,8 +213,8 @@ export interface FloatRoute {
   quote: string
   /** Cuándo llega la plata, o que el emisor no lo publica. */
   settlement: string
-  /** Mínimo de la primera suscripción al fondo, en pesos. `null` si no pide. */
-  minFirstUyu: number | null
+  /** Mínimo por partida de inversión, en pesos. `null` si no pide. */
+  minInvestmentUyu: number | null
   /** Tope de comisión del fondo que el emisor publica, en % anual con IVA. `null` si no lo publica. */
   feeCeilingPct: number | null
   /** El riesgo propio de esta ruta. */
@@ -236,7 +236,7 @@ export const FLOAT_ROUTES: readonly FloatRoute[] = Object.freeze([
     quote: 'Las transferencias a Banco Itaú son GRATIS.',
     settlement:
       'La cartilla fija el precio pero no publica el plazo de acreditación, así que no lo afirmamos.',
-    minFirstUyu: 4000,
+    minInvestmentUyu: PREX_INVESTMENT_MIN_UYU,
     feeCeilingPct: null,
     caveat:
       'Es el único par gratis en las dos direcciones: Itaú tampoco cobra por mandar plata a Prex. Fuera de Itaú, la vuelta se paga entera.',
@@ -253,7 +253,7 @@ export const FLOAT_ROUTES: readonly FloatRoute[] = Object.freeze([
     quote: 'Transferencias a bancos de plaza: $ 45 IVA inc o USD 1,90 IVA inc.',
     settlement:
       'La cartilla fija el precio pero no publica el plazo de acreditación, así que no lo afirmamos.',
-    minFirstUyu: 4000,
+    minInvestmentUyu: PREX_INVESTMENT_MIN_UYU,
     feeCeilingPct: null,
     caveat:
       'Los $ 45 son por transferencia y salen de la ganancia: sobre un pago mensual de $ 40.000 se llevan cerca de un tercio de lo que el flote rinde.',
@@ -269,8 +269,8 @@ export const FLOAT_ROUTES: readonly FloatRoute[] = Object.freeze([
     transferCostUyu: 0,
     quote: 'Es gratis. El dinero se acredita dentro del siguiente día hábil a que pedís el retiro.',
     settlement: 'Dentro del siguiente día hábil al pedido de retiro.',
-    minFirstUyu: null,
-    feeCeilingPct: 3.66,
+    minInvestmentUyu: null,
+    feeCeilingPct: BIND_FEE_CAP_WITH_IVA_PCT,
     caveat:
       'No cobra y no ata a un banco, pero el día hábil de demora obliga a mover la plata antes del vencimiento: se pierde ese día de rendimiento y, si el vencimiento cae lunes, hay que resolverlo el viernes.',
     source: {

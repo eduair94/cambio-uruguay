@@ -1,0 +1,91 @@
+import { quickFacts, type QuickViewModel } from '~/utils/directoryQuickView'
+import type { PropertyPhotoRef } from '~/utils/photoViewer'
+import { propertyCardPlace } from '~/utils/propertyCard'
+import {
+  propertySaleMoney,
+  type PropertySaleAreaBasis,
+  type PropertySaleSummary,
+} from '~/utils/propertySales'
+import { propertySaleSourceName } from '~/utils/propertySalesMessages'
+
+/** El `t` de la página con `propertySalesMessages`, con plural como el de vue-i18n. */
+export type PropertySaleTranslate = (
+  key: string,
+  values?: Record<string, unknown>,
+  plural?: number
+) => string
+
+export interface PropertySaleQuickViewContext {
+  t: PropertySaleTranslate
+  locale: string
+  /** La superficie con que se compara en la lista: la del precio por m². */
+  areaBasis: PropertySaleAreaBasis
+  /** Las fotos: la portada de la lista y, cuando llega, la galería de la ficha. */
+  photos: readonly PropertyPhotoRef[]
+  /** La ficha, ya con el prefijo del idioma. */
+  detailTo: string
+}
+
+/**
+ * Un aviso de venta en la vista rápida de /venta-viviendas-uruguay (docs/app/MODO_REPASO.md). Lo
+ * mismo que dice la tarjeta, con nombre en cada dato: precio pedido y por m² de la superficie
+ * elegida, gastos comunes, dormitorios, baños, garaje y superficie. Las condiciones que obligan a
+ * mirar dos veces el precio (ocupada, reforma, proyecto) van arriba, como en la tarjeta: nunca se
+ * esconden. Descripción, equipamiento y mapa quedan en la ficha.
+ */
+export function propertySaleQuickView(
+  property: PropertySaleSummary,
+  { t, locale, areaBasis, photos, detailTo }: PropertySaleQuickViewContext
+): QuickViewModel {
+  const money = (amount: number, currency: PropertySaleSummary['price']['currency']) =>
+    propertySaleMoney(amount, currency, locale)
+  const area = property.areas[areaBasis]
+  const { bedrooms, bathrooms } = property
+  return {
+    title: property.title,
+    subtitle: propertyCardPlace(property.neighborhood, property.locality || property.department),
+    pictures: photos.map(photo => photo.url),
+    credits: photos.map(photo => t('photoCredit', { source: photo.sourceName })),
+    price: money(property.price.amount, property.price.currency),
+    priceLabel: t('price'),
+    priceNote: area
+      ? t('perArea', {
+          price: money(property.price.amount / area, property.price.currency),
+          basis: t(areaBasis),
+        })
+      : null,
+    notices: property.conditions.map(id => ({ type: 'warning' as const, text: t(id) })),
+    facts: quickFacts([
+      [t('type'), t(property.propertyType)],
+      [
+        t('bedrooms'),
+        bedrooms === 0 ? t('studio') : bedrooms && t('bedroomCount', { n: bedrooms }, bedrooms),
+      ],
+      [t('bathrooms'), bathrooms ? t('bathroomCount', { n: bathrooms }, bathrooms) : null],
+      [t('parkingSpaces'), property.parkingSpaces],
+      [t('area'), area ? `${area} m² · ${t(areaBasis)}` : t('areaUnknown')],
+      [
+        t('expenses'),
+        property.expenses
+          ? money(property.expenses.amount, property.expenses.currency)
+          : t('unknown'),
+      ],
+      [
+        t('seller'),
+        [property.sellerName, property.ownerDirect?.declared && t('owner')]
+          .filter(Boolean)
+          .join(' · '),
+      ],
+      [t('source'), propertySaleSourceName(property.source)],
+    ]),
+    detailTo,
+    externalHref: property.url || null,
+    externalLabel: t('original'),
+    externalRel: 'noopener noreferrer nofollow',
+    externalIcon: 'always',
+    noPhotoIcon: 'mdi-home-outline',
+    noPhotoLabel: t('noPhoto'),
+    // Las fotos son del portal que publicó el aviso: se ven, no se descargan.
+    downloadable: false,
+  }
+}

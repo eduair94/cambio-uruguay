@@ -70,6 +70,8 @@ const es = {
     suggest: 'Enviar una sugerencia',
     bug: 'Reportar un error',
     changelog: 'Lo que arreglamos',
+    seeAll: 'Ver las {n} páginas',
+    seeAllLabel: 'Ver las {n} páginas de {section} en el mapa del sitio',
   },
 }
 
@@ -143,6 +145,8 @@ const en: Messages = {
     suggest: 'Send a suggestion',
     bug: 'Report a bug',
     changelog: 'What we fixed',
+    seeAll: 'All {n} pages',
+    seeAllLabel: 'All {n} pages of {section} on the site map',
   },
 }
 
@@ -213,6 +217,8 @@ const pt: Messages = {
     suggest: 'Enviar uma sugestão',
     bug: 'Reportar um erro',
     changelog: 'O que corrigimos',
+    seeAll: 'Ver as {n} páginas',
+    seeAllLabel: 'Ver as {n} páginas de {section} no mapa do site',
   },
 }
 

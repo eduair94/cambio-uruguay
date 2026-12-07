@@ -260,7 +260,10 @@
     "regulatedAria": "Renter basert på det offisielle registeret til Uruguays sentralbank (BCU)",
     "houses": "40+ bytteboliger",
     "updated": "Oppdateres hvert 10. minutt",
-    "reviews": "Trustpilot-anmeldelser"
+    "reviews": "Trustpilot-anmeldelser",
+    "since": "På nett siden {year}",
+    "sinceAria": "Kopier av nettstedet lagret av Internet Archive siden {date}",
+    "updatedAria": "Se når hvert hus sist ble oppdatert"
   },
   "a11y": {
     "swap": "Bytt valutaer",
@@ -372,7 +375,7 @@
     "nav": "Nyheter",
     "title": "Nyheter om uruguayansk dollar",
     "metaTitle": "Nyheter fra Uruguay-dollar i dag",
-    "metaDescription": "Siste nytt om valutakursen for amerikanske dollar og økonomien i Uruguay, oppdatert gjennom dagen. Sammenlign deretter kursene på tvers av over 40 vekslingskontorer.",
+    "metaDescription": "Opptil 12 dollaroverskrifter, hver med sitt utløp og hvor lenge siden den ble publisert, lest på nytt hvert 30. minutt, pluss et AI-sammendrag og sanntidskursen ved siden av.",
     "intro": "Følg de siste nyhetene om dollaren, den uruguayanske pesoen og landets økonomi. Vi samler overskrifter fra de viktigste mediene, slik at du forstår konteksten før du kjøper eller selger, og deretter sammenligner vi valutakursen i sanntid.",
     "updatedAuto": "Oppdateres automatisk i løpet av dagen",
     "readMore": "Les ved kilden",
@@ -389,7 +392,7 @@
     "nav": "Økonomi",
     "title": "Nyheter om uruguays økonomi",
     "metaTitle": "Uruguays økonominyheter i dag",
-    "metaDescription": "De siste nyhetene om Uruguays økonomi etter emne – inflasjon, jobber og lønninger, selskaper, sentralbanken, utenrikshandel og finans – samlet fra store kilder, med en AI-generert briefing.",
+    "metaDescription": "Opptil 36 overskrifter på tvers av seks områder – KPI, jobber, selskaper, sentralbanken, handel og finans – hver med sitt utløp og tidspunkt, lest på nytt hvert 30. minutt.",
     "intro": "Følg Uruguays økonomi på ett sted: Vi samler overskrifter fra de viktigste mediene etter emne – inflasjon, jobber og lønninger, selskaper, sentralbanken, utenrikshandel og finans – pluss en AI-briefing som oppsummerer dagen.",
     "updatedAuto": "Oppdateres automatisk i løpet av dagen",
     "readMore": "Les ved kilden",
@@ -490,33 +493,45 @@
     "cta": "Sammenlign priser"
   },
   "tour": {
-    "start": "Ta en omvisning",
+    "start": "Hvordan fungerer det? (30 sekunder)",
     "next": "Neste",
     "prev": "Tilbake",
     "done_btn": "Ferdig",
     "welcome": {
-      "title": "Velkommen til Cambio Uruguay",
-      "desc": "En 30-sekunders omvisning i hvordan du får den beste valutakursen. Steng den når som helst."
-    },
-    "converter": {
-      "title": "Live-konverter",
-      "desc": "Konverter dollaren og 14+ valutaer til dagens reelle kurs."
-    },
-    "recommend": {
-      "title": "Hvor skal man bytte?",
-      "desc": "Vi forteller deg hvilket byttehus som gir deg best valuta for pengene."
-    },
-    "promo": {
-      "title": "Se hvordan det fungerer",
-      "desc": "En rask titt på hvorfor det lønner seg å sammenligne før du endrer."
-    },
-    "theme": {
-      "title": "Lys eller mørk",
-      "desc": "Bytt tema slik du liker det her."
+      "title": "Slik finner du den beste prisen",
+      "desc": "En gjennomgang av konverteren på under ett minutt. Lukk den når du vil."
     },
     "done": {
-      "title": "Klar til å lagre!",
-      "desc": "Utforsk sammenligningsverktøyet, verktøyene og kartet fra menyen. Lykke til med byttet!"
+      "title": "Ferdig!",
+      "desc": "For å se den igjen, er knappen over konverteren. Lykke til med byttet!"
+    },
+    "amount": {
+      "title": "Hvor mye bytter du?",
+      "desc": "Skriv inn beløpet eller trykk på en snarvei. Resultatet oppdateres mens du skriver: det er ingenting å trykke på."
+    },
+    "currencies": {
+      "title": "Hvilken valuta, til hvilken",
+      "desc": "Velg «Fra» og «Til». Den runde knappen mellom dem bytter mellom å kjøpe dollar og selge dem."
+    },
+    "house": {
+      "title": "Et bestemt hus?",
+      "desc": "La «Den beste» stå for å se den beste kursen på markedet, eller velg din bank eller vekslingskontor for å se sin egen."
+    },
+    "result": {
+      "title": "Resultatet",
+      "desc": "Hva du får med den satsen. Pilene i midten snur spørsmålet: hvor mye du trenger for å motta det beløpet."
+    },
+    "filters": {
+      "title": "Hvor du kan bytte",
+      "desc": "På nett krever det en konto i den banken eller fintech-tjenesten; personlig er det i skranken, ingen konto er nødvendig. Velg avdeling for å se bare hva som er i nærheten av deg."
+    },
+    "ranking": {
+      "title": "Der det lønner seg",
+      "desc": "Husene som betaler mest og de som selger billigst, med hva du betaler eller får for hver av dem. Trykk på ett for å se historikken."
+    },
+    "frozen": {
+      "title": "Frosne priser",
+      "desc": "Det gule merket med dager markerer et hus som har publisert samme pris så lenge: det kan være utdatert. Denne knappen fjerner dem fra rangeringen."
     }
   },
   "howItWorks": "Hvordan fungerer det?",
@@ -624,6 +639,9 @@
   "intradayApi": {
     "nav": "Intradag-API"
   },
+  "showcase": {
+    "nav": "Hvem bruker dataene våre"
+  },
   "openData": {
     "nav": "Åpne data"
   },
@@ -675,8 +693,8 @@
     "nav": "Koble til",
     "title": "Koble til Cambio Uruguay",
     "subtitle": "Alle måter å bruke valutakursene våre på: web, API, AI-assistenter, Telegram, Discord og nyhetsbrev.",
-    "metaTitle": "Koble til Cambio Uruguay: API, MCP, Telegram, Discord og RSS",
-    "metaDescription": "De 8 kanalene for å sjekke Uruguays dollarkurser uansett hvor du er: nettsiden, det offentlige OpenAPI-et, MCP-serveren for Claude og Cursor, Telegram-boten og -kanalen, Discord, nyhetsbrevet og bloggens RSS-feed.",
+    "metaTitle": "Dollaren via API, MCP, Telegram og RSS",
+    "metaDescription": "De 8 kanalene for å sjekke Uruguays dollar: nettside, OpenAPI, MCP-server for Claude og Cursor, Telegram-bot og -kanal, Discord, nyhetsbrev og RSS.",
     "web": "Nettsted",
     "webText": "Valutakurser og verktøy i sanntid i nettleseren din.",
     "api": "Offentlig API",
@@ -824,8 +842,8 @@
   "seo": {
     "homeTitle": "Dollar i Uruguay i dag: sammenlign 40+ kurser",
     "homeTitleLive": "Dollar i Uruguay i dag: fra $U {sell}",
-    "homeDescriptionLive": "Dollar i Uruguay i dag: kjøp fra $U {sell} eller selg for opptil $U {buy} på {count}-vekslingskontorer, oppdateres hvert 10. minutt. Også euro, real og argentinsk peso.",
-    "homeDescription": "Dollarkursen i Uruguay oppdateres hvert 10. minutt i dag. Sammenlign kjøps- og salgspriser fra over 40 vekslingskontorer. Finn de beste USD-, EUR-, BRL- og ARS-kursene i Montevideo og hele Uruguay.",
+    "homeDescriptionLive": "Dollar i Uruguay i dag: kjøp fra $U {sell} eller selg opptil $U {buy} på {count}-børser, oppdateres hvert 10. minutt. Også euro, real og argentinsk peso.",
+    "homeDescription": "Dollar i Uruguay i dag: kjøp og selg på over 40 vekslingskontorer i Montevideo og innlandet, hvert 10. minutt. Også euro, real og argentinsk peso.",
     "homeKeywords": "Dollarkurs Uruguay, USD til UYU, valutaveksling Uruguay, valutaveksling Uruguay, kjøp dollar Uruguay, selg dollar Uruguay, dollarkurs Montevideo, BROU valutakurs, beste valutakurs Uruguay",
     "advancedTitle": "Avansert dollarsammenligning i Uruguay",
     "advancedDescription": "Avansert visning av Uruguays valutasammenligner: filtrer hus og valutaer, se filialkartet og finn den beste USD-, EUR- og BRL-kursen i sanntid.",
@@ -1088,7 +1106,7 @@
   "guias": {
     "nav": "Guider",
     "tag": "GUIDER",
-    "h1": "Guider om dollar og valutaveksling i Uruguay",
+    "h1": "Guider til penger, papirarbeid og rettigheter i Uruguay",
     "intro": "Tydelige, praktiske guider for å forstå Uruguays valutamarked: hvordan kjøpe dollar til den beste prisen, hva de ulike tilbudstypene betyr, og når det er best å veksle valuta.",
     "metaTitle": "Guider til dollar- og vekslingshus",
     "metaDescription": "Over 150 guider om dollar, banker, BPS, DGI, leie og import i Uruguay: hva regelverket sier, hva det koster og hvilken prosedyre du trenger.",
@@ -1102,12 +1120,36 @@
     "linkMontevideo": "Dollar i Montevideo",
     "ctaTitle": "Finn den beste prisen nå",
     "ctaText": "Sammenlign dollarkursen på tvers av mer enn 40 vekslingshus og ta en avgjørelse basert på data, ikke antagelser.",
-    "ctaButton": "Se priser"
+    "ctaButton": "Se priser",
+    "lead": "{n}-guider med offisielle kilder.",
+    "leadMore": "Søk etter ord, velg et emne eller start med det mest leste.",
+    "searchLabel": "Søk etter en guide",
+    "searchPlaceholder": "aguinaldo, Shein, resept...",
+    "themeLabel": "Emne",
+    "allThemes": "Alle",
+    "allThemesCount": "Alle emner ({n})",
+    "newTitle": "Nytt og oppdatert",
+    "countOne": "1 guide",
+    "countMany": "{n}-guider",
+    "countTheme": "{count} på {theme}",
+    "countSearch": "{count} for «{q}»",
+    "sortLabel": "Bestille",
+    "sortRead": "Mest lest",
+    "sortRecent": "Nyeste",
+    "readNote": "Først de som er lest mest fra Uruguay de siste 28 dagene (per {date}); de uten besøk ennå, etterfulgt av dato.",
+    "readNoteLink": "Se de mest besøkte sidene",
+    "recentNote": "Fra nyeste til eldste.",
+    "themePage": "Se emnesiden",
+    "emptyTitle": "Ingen guide nevner «{q}»",
+    "emptyText": "Prøv et annet ord eller et kortere ord. Hvis det er et spesifikt spørsmål, svarer assistenten på det med data fra hele nettstedet.",
+    "askAi": "Spør AI-en",
+    "searchSite": "Søk på hele nettstedet",
+    "clearSearch": "Tøm søket"
   },
   "platformComparison": {
     "nav": "Sammenlign plattformer",
     "metaTitle": "Cambio Uruguay vs DólarAhora vs Dólar Uruguay (2026)",
-    "metaDescription": "En verifisert sammenligning av Uruguays valutakursplattformer: dekning, oppdateringsfrekvens, valutaer, analyser, varsler, verktøy og tilgang for utviklere.",
+    "metaDescription": "Cambio Uruguay, DólarAhora, Dólar Uruguay og cotizacion.uy på tvers av 16 kriterier, med de 18 offentlige kildene bak hvert enkelt og hvor rivalene vinner.",
     "eyebrow": "VERIFISERT SAMMENLIGNING · URUGUAY",
     "title": "Hvilken valutakursplattform bør du bruke?",
     "subtitle": "Vi sammenlignet Cambio Uruguay, DólarAhora.uy, Dólar Uruguay og cotizacion.uy ved hjelp av offentlig informasjon. Konklusjonen er klar, men vi viser også hvor et annet alternativ er bedre.",
@@ -1283,7 +1325,7 @@
     "h1": "Om Cambio Uruguay: metodikk og kilder",
     "intro": "Hvordan vi jobber, hvor dataene kommer fra, og hvem står bak Uruguays dollarkurssammenligner.",
     "metaTitle": "Om Cambio Uruguay: metodikk, kilder og team",
-    "metaDescription": "Lær metodikken til Cambio Uruguay: data fra Uruguays sentralbank (BCU) og over 40 børshus, oppdatert omtrent hvert 10. minutt. Uavhengig, gratis og transparent.",
+    "metaDescription": "Hvor dataene kommer fra: BCU og 40+ børser hvert ~10. minutt, og hva hver sitattype betyr (kontanter, kabel, overføring og interbank).",
     "lastUpdated": "Sist oppdatert: {date}",
     "whatTitle": "Hva er Cambio Uruguay?",
     "dataTitle": "Hvordan vi innhenter dataene",
@@ -1296,6 +1338,7 @@
     "freqTitle": "Hvor ofte den oppdateres",
     "sourcesTitle": "Kilder",
     "authorTitle": "Hvem står bak det",
+    "archiveTitle": "Hvor lenge har vi vært på nett",
     "independenceTitle": "Uavhengighet og fri tilgang",
     "disclaimerTitle": "Dette er ikke økonomisk rådgivning",
     "disclaimerText": "Informasjonen på Cambio Uruguay er informativ og pedagogisk. Den utgjør ikke økonomisk, skattemessig eller investeringsrådgivning, og heller ikke en anbefaling om å kjøpe eller selge valuta. Bekreft alltid kursen og betingelsene direkte med vekslingshuset før du bruker det.",
@@ -1342,8 +1385,14 @@
     "resetSent": "Vi sendte deg en e-post for tilbakestilling av passord.",
     "magicSent": "Vi sendte deg en påloggingslenke. Sjekk e-posten din.",
     "verifySent": "Konto opprettet. Bekreft e-postadressen din for å fullføre registreringen.",
-    "tabPassword": "E-post og passord",
+    "tabPassword": "Passord",
     "tabMagic": "E-postlenke",
+    "googlePending": "Kobler til Google …",
+    "googlePendingHint": "Fullfør i Google-vinduet. Når du kommer tilbake, er du allerede logget inn.",
+    "showPassword": "Vis passord",
+    "hidePassword": "Skjul passord",
+    "popupBlocked": "Nettleseren din blokkerte Google-vinduet. Tillat popup-vinduer for dette nettstedet og trykk på «Fortsett med Google» igjen, eller logg inn med e-postadressen din.",
+    "storageBlocked": "Nettleseren din blokkerer det Google trenger for å logge deg på (Brave Shields eller privat modus gjør dette). Slå av beskyttelsen for dette nettstedet, eller logg på med e-postadressen din.",
     "error": "Kunne ikke fullføre. Sjekk detaljene dine og prøv på nytt."
   },
   "account": {
@@ -1398,15 +1447,15 @@
     "useCode": "eller lenke med en kode"
   },
   "dolarRecords": {
-    "title": "Dollar i Uruguay: topper, bunner og historiske data",
-    "subtitle": "Registreringer og gjennomsnitt av den offisielle dollarkursen.",
-    "max": "Rekordhøyt",
-    "min": "All-time low",
+    "title": "Dollarkursen er høyest og lavest de siste 6 månedene",
+    "subtitle": "I løpet av de siste 6 månedene med den offisielle kontantkursen i dollar.",
+    "max": "Periode høy",
+    "min": "Periode lav",
     "yearAgo": "For 1 år siden",
     "monthlyAvg": "Periodegjennomsnitt",
-    "noData": "Ingen historiske data tilgjengelig ennå.",
-    "metaTitle": "Dollar i Uruguay: topper, bunner og historiske data",
-    "metaDescription": "Dollarens høyeste og laveste kurs noensinne i Uruguay, verdi fra ett år siden og gjennomsnittlig periode, basert på den offisielle BCU-kursen.",
+    "noData": "Ingen data for perioden ennå.",
+    "metaTitle": "Dollarens høyeste og laveste nivå over 6 måneder",
+    "metaDescription": "Dollarkursens høyeste og laveste kurs de siste 6 månedene, hver med sin dato, pluss gjennomsnittet for perioden, fra kontantkursen publisert av BCU.",
     "seeMoreIntro": "Sjekk",
     "seeToday": "dollarkursen i dag",
     "seeMoreOr": "eller den",
@@ -1423,8 +1472,11 @@
     "title": "Hvor mye sparer du ved å sammenligne?",
     "amount": "Beløp i dollar",
     "saving": "Du sparer",
-    "vsAvg": "å velge det beste huset kontra gjennomsnittet på markedet",
-    "noData": "Laster inn priser…"
+    "noData": "Laster inn priser…",
+    "presets": "Raske beløp",
+    "pct": "{pct} % under gjennomsnittet",
+    "bestLine": "Ved {house}, {rate} per dollar",
+    "avgLine": "Gjennomsnittet av {count}-hus ({rate})"
   },
   "dolarHoy": {
     "nav": "Dollar i dag",
@@ -1596,7 +1648,8 @@
       "antesDeSenar": "Har bilen gjeld?",
       "bancoOCasa": "Er banken billigere?",
       "giro": "Hvor henter man en transfer?",
-      "queConviene": "Hvilken lønner seg?"
+      "queConviene": "Hvilken lønner seg?",
+      "subenOBajan": "Går prisene opp eller ned?"
     },
     "enlaces": {
       "oportunidadesCompra": "Boliger til salgs under sammenlignbare priser"
@@ -1732,6 +1785,7 @@
     "coeficienteReajusteAlquileres": "Leiejusteringskoeffisient",
     "cobrarEnDolares": "Betalt i dollar, brukt i pesos",
     "comisionesTransferencia": "Bankoverføringsgebyrer i Uruguay",
+    "cambiarDolaresItauPrex": "Veksle dollar: fra Itaú til Prex",
     "clonacionTarjetas": "Kloning av kort i Uruguay: hva beskytter deg",
     "declaracionIrpf": "Innlevering av IRPF-meldingen din",
     "creditoFiscalAlquiler": "Leiefradrag (IRPF)",
@@ -1743,6 +1797,7 @@
     "cuantoMePagan": "Din lovbestemte minstelønn",
     "vivirCon25000": "Kan du leve på 25 000 pesos?",
     "vivirSalarioMinimo": "Å leve på minstelønn",
+    "salarioReal": "Reallønn vs. inflasjon",
     "trabajoEnNegro": "Rapporter svart arbeid",
     "cobroNoAutorizado": "En belastning jeg aldri autoriserte",
     "aQuienLeReclamo": "Hvor man kan sende inn en klage",
@@ -1755,6 +1810,7 @@
     "tiendasOnline": "Nettbutikker i Uruguay",
     "ciberlunes": "CyberMonday og Black Friday i Uruguay",
     "cambiosDePrecio": "Prisendringer",
+    "termometroMercado": "Markedstermometer",
     "dolarBlue": "Blå dollar i dag",
     "cotizacionesRegion": "Regionale valutakurser",
     "brasilRuta": "Dollar eller reais for Brasil?",
@@ -1765,6 +1821,7 @@
     "nearby": "Nær meg",
     "remittancePickup": "Hent en overføring fra utlandet",
     "weekendOpen": "Åpent i helgene",
+    "casasInterior": "Filialer utenfor Montevideo",
     "cotizacionBcu": "Sentralbankrente",
     "feriadosCorrimiento": "Ferier flyttet til mandag",
     "feriadosDelAnio": "Ferier og lange helger i 2027",
@@ -1783,6 +1840,7 @@
     "saludFinanciera": "Finansiell helse",
     "apps": "Pengeapper",
     "appsUtiles": "Nyttige apper",
+    "cuantoCuestaUnEmpleado": "Hva en ansatt koster",
     "appsHechasEnUruguay": "Apper laget i Uruguay",
     "redditTopics": "Pengetemaer på Reddit",
     "tendencias": "Hva Uruguay søker i dag",
@@ -1811,6 +1869,7 @@
     "monopatines": "Priser på elektriske sparkesykler",
     "bicicletasElectricas": "Priser på elektriske sykler",
     "productosVida": "Livsendrende produkter",
+    "emprendimientosInstagram": "Uruguayanske Instagram-butikker",
     "derechosConsumidor": "Jeg kjøpte på nett, og den ble ikke levert",
     "estafas": "Jeg ble svindlet: hva skal jeg gjøre",
     "aduanaFaq": "Toll- og importspørsmål",
@@ -1819,6 +1878,8 @@
     "importarCategorias": "Import etter kategori (hva hver vare betaler)",
     "impuestoTemu": "Temu-skatt (kjøp i utlandet)",
     "buscarConIa": "Søk etter utleiebiler, biler eller produkter med AI",
+    "mcpIneUruguay": "INE-statistikk for din AI (MCP)",
+    "odooTipoDeCambio": "Valutakurser i Odoo",
     "asistenteIa": "AI-assistent (gratis)",
     "franquiciaAduana": "Tollfradrag (betaler jeg mva.?)",
     "recibirRegalos": "Motta gaver fra utlandet",
@@ -1844,9 +1905,11 @@
     "tarjetasSocio": "Medlemsfordelskort",
     "tarjetas": "Kredittkort (nivåliste)",
     "tarjetasDebito": "Debetkort (nivåliste)",
+    "tarjetasSinRecibo": "Kort uten lønnsslipp",
     "limiteEfectivo": "Kontantbetalingsgrense (lov 19.210)",
     "cheques": "Sjekker: frister og returer",
     "cuentaRemunerada": "Rentebærende kontoer (avkastning på tomgangssaldo)",
+    "dolaresAPesosRinden": "Bør du veksle dollar til pesos for å oppnå avkastning?",
     "letrasRegulacionMonetaria": "BCUs pengereguleringslover (LRM)",
     "pagarTodoConCredito": "Bør du sette alt på kredittkortet?",
     "millaItau": "Hva er en Itaú-mil verdt?",
@@ -1891,17 +1954,27 @@
     "teletrabajo": "Lov om fjernarbeid (Uruguay)",
     "usedCarRisks": "Biler med gjeld eller kollisjonsskader",
     "usedCarMarketReport": "Rapport om bruktbilmarkedet",
+    "motoMarketReport": "Rapport om markedet for brukte motorsykler",
     "usedCarValuation": "Hva er bilen min verdt?",
+    "patenteCalculator": "Kjøretøyavgiftskalkulator",
+    "valuationComparison": "Bilvurderingsverktøy sammenlignet",
     "usedCarAdvisor": "Hvilken bruktbil skal man kjøpe?",
     "usedCarCompare": "Sammenlign brukte biler",
     "latinNcap": "Latin NCAP sikkerhetsstjerner",
     "sellUsedCar": "Selg bilen din",
     "comparadorTransporte": "Bil, motorsykkel eller buss: hva lønner seg",
     "motosUsadas": "Priser på brukte motorsykler",
+    "motoValuation": "Hva er motorsykkelen min verdt?",
+    "cortadorasCesped": "Gressklippere",
+    "computadorasUsadas": "Brukte datamaskiner",
+    "preciosComponentesPc": "Priser på PC-komponenter",
+    "oportunidadesComputadoras": "Gode kjøp på brukte datamaskiner",
+    "preciosNotebooks": "Priser på brukte bærbare",
     "paginasMasVisitadas": "Mest besøkte sider",
     "origenDelTrafico": "Hvor besøkende kommer fra",
     "fondoDeSolidaridad": "Fondo de Solidaridad (avgangsavgift)",
-    "iass": "IASS (pensjonsinntektsskatt)"
+    "iass": "IASS (pensjonsinntektsskatt)",
+    "trabajoZafral": "Sesongarbeid (zafralarbeid)"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay-nettstedkart",
@@ -1975,7 +2048,7 @@
     "sell": "Selge",
     "empty": "Ingen endringer samsvarer med disse filtrene ennå.",
     "error": "Vi kunne ikke oppdatere de siste endringene. Vi prøver på nytt automatisk.",
-    "metaTitle": "Siste valutakursendringer i Uruguay, live",
+    "metaTitle": "Siste valutakursendringer, live",
     "metaDescription": "Følg reelle kjøps- og salgskursendringer fra banker og børshus i Uruguay, oppdateres automatisk."
   },
   "rateAnalytics": {
@@ -2053,7 +2126,7 @@
     "housesCount": "hus",
     "empty": "Ingen serier er tilgjengelige for denne filterkombinasjonen.",
     "error": "Vi kunne ikke laste inn analyser. Sjekk filtrene og prøv på nytt.",
-    "metaTitle": "Dollaranalyse og timebaserte valutakurser i Uruguay",
+    "metaTitle": "Dollaranalyse: timekurser",
     "metaDescription": "Analyser time- og periodekurser, sammenlign boliger etter avdeling og beregn hvordan kjøpekraften din utvikler seg."
   },
   "chairMarket": {
@@ -2083,6 +2156,7 @@
     "ratingCount": "{count}-meninger",
     "noRating": "Ikke nok anmeldelser",
     "ratingAria": "{stars} av 5 stjerner fra {count}-anmeldelser",
+    "fewOpinions": "{count}-anmeldelser: for få til å gi det en poengsum",
     "sourcesTitle": "Hvor disse prisene kommer fra",
     "sourcesNote": "Prisene leses daglig fra hver butikk og markedsplass. For å sammenligne dem konverteres prisene publisert i dollar til pesos med dagens referansekurs (USD 1 = $ {rate}); den opprinnelige prisen vises alltid på stolsiden.",
     "sourceName": "Kilde",
@@ -2127,8 +2201,8 @@
       "any": "Noen",
       "from": "Fra {stars} ★"
     },
-    "metaTitle": "Priser på kontorstoler i Uruguay: en daglig prissammenligning",
-    "metaDescription": "Alle kontorstoler til salgs i Uruguay i ett bord: Mercado Libre, uruguayanske butikker og Marketplace, med hver plattform priset ved siden av de andre og én rad per stol.",
+    "metaTitle": "Priser på kontorstoler, oppdateres daglig",
+    "metaDescription": "Én rad per stol med hver plattform priset ved siden av de andre: Mercado Libre, uruguayanske butikker og Marketplace, nytt og brukt, leses om hver dag.",
     "breadcrumb": "Priser",
     "ogSubtitle": "{products}-stoler og {offers}-tilbud, les om hver dag",
     "shareText": "Prissammenligning av kontorstoler for Uruguay",
@@ -2368,8 +2442,8 @@
     "moreReddit": "Utforsk mer Reddit-data",
     "ogTitle": "Skrivebordsstoler ifølge r/CharruaDevs",
     "ogSubtitle": "Nivåliste med reelle kommentarer, utvalgsstørrelse og en åpen metode",
-    "metaTitle": "Beste skrivebordsstoler i Uruguay ifølge r/CharruaDevs",
-    "metaDescription": "Beste skrivebordsstoler i Uruguay fra r/CharruaDevs innlegg, kommentarer og svar, med fordeler, ulemper, lokale priser og en budsjettkalkulator.",
+    "metaTitle": "Beste kontorstoler: r/CharruaDevs rangering",
+    "metaDescription": "Rangering av kontorstoler bygget fra kommentarer fra r/CharruaDev: nivå S til D, oppgitte fordeler og ulemper, lokale priser og ingen tilknyttede lenker noe sted.",
     "directory": {
       "kicker": "Priskatalog",
       "title": "Og hvis du allerede kjenner stolen, se hva den koster i dag",
@@ -2411,6 +2485,7 @@
     "eyebrow": "Åpenhet",
     "title": "Reddit-spørsmål besvart",
     "subtitle": "Vi driver en konto som svarer på pengespørsmål i uruguayanske subreddits, og oppgir siden hvert tall kommer fra. Her er alt det gjorde: hva det svarte på, hva det ikke gjorde, og hvordan hvert svar havnet.",
+    "metaDescription": "Hele bot-oversikten: hvor stor andel tråder den besvarte, hvor mange kommentarer som overlevde, gjennomsnittspoengsummen deres og hvorfor den hoppet over resten.",
     "account": "Konto",
     "updated": "Oppdatert",
     "since": "Siden",
@@ -2447,6 +2522,12 @@
       "alive": "Bo",
       "openThread": "Åpne på Reddit",
       "none": "Ingenting er besvart ennå."
+    },
+    "drafts": {
+      "title": "Hva det ville ha svart",
+      "subtitle": "Svarene boten utarbeidet som bestod alle kontroller – innhentede tall, en anmelder som bekrefter at siden svarer på spørsmålet, en live-lenke – men som aldri ble sendt: kontoen har ikke lov til å legge ut på Reddit. Teksten er akkurat det som ville blitt sendt ut uten redigering.",
+      "badge": "Ikke sendt",
+      "more": "Vis {n} mer"
     },
     "subs": {
       "title": "Hvor den svarer"
@@ -2605,5 +2686,12 @@
   "sucursalesHeading": "{origin} i {location}: filialer og åpningstider",
   "sucursalesHeadingAll": "{origin}: filialer og åpningstider i Uruguay",
   "sucursalesCountSource": "{count}-grener i henhold til BCU-registeret",
-  "sucursalesBcuLink": "se institusjonen ved BCU"
+  "sucursalesBcuLink": "se institusjonen ved BCU",
+  "converterLive": {
+    "hint": "Resultatet oppdateres av seg selv",
+    "cta": "Se hvor det lønner seg"
+  },
+  "frozenFilter": {
+    "label": "Skjul frosne priser"
+  }
 }

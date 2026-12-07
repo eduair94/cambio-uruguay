@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Desalojo de un alquiler en Uruguay: los plazos, artículo por artículo
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         En Uruguay hay <strong>dos regímenes de desalojo con plazos distintos</strong>, y cuál te
         rige no lo decide la deuda: lo decide tu contrato. En el régimen sin garantía de la LUC el
         juez decreta el desalojo con <strong>{{ lucVacate }}</strong> y el Alguacil ejecuta el
@@ -120,7 +120,7 @@
         </thead>
         <tbody>
           <tr v-for="term in EXCEPTIONAL_CAUSE_TERMS" :key="term.label">
-            <td data-label="Causal">{{ term.label }}</td>
+            <td data-label="">{{ term.label }}</td>
             <td data-label="Plazo">
               <strong>{{ term.deadline }}</strong>
             </td>
@@ -156,23 +156,17 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/alquilar-en-uruguay')" variant="tonal" size="small">
-          Guía para alquilar
-        </VBtn>
-        <VBtn :to="localePath('/garantia-de-alquiler-uruguay')" variant="tonal" size="small">
-          Garantía de alquiler
-        </VBtn>
-        <VBtn :to="localePath('/deuda-de-gastos-comunes-uruguay')" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath('/alquilar-en-uruguay')"> Guía para alquilar </RowItem>
+        <RowItem :to="localePath('/garantia-de-alquiler-uruguay')"> Garantía de alquiler </RowItem>
+        <RowItem :to="localePath('/deuda-de-gastos-comunes-uruguay')">
           Deuda de gastos comunes
-        </VBtn>
-        <VBtn :to="localePath('/alquilar-estando-en-clearing')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/alquilar-estando-en-clearing')">
           Alquilar estando en el Clearing
-        </VBtn>
-        <VBtn :to="localePath('/alquileres-uruguay')" variant="tonal" size="small">
-          Alquileres disponibles
-        </VBtn>
-      </div>
+        </RowItem>
+        <RowItem :to="localePath('/alquileres-uruguay')"> Alquileres disponibles </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->
@@ -339,12 +333,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .sources-note {
   max-width: 72ch;
@@ -385,6 +373,6 @@ useHead(() => ({
 
 .step-table a,
 .sources-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 </style>

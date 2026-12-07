@@ -18,7 +18,7 @@
     </header>
 
     <!-- ── Formulario ─────────────────────────────────────────────────── -->
-    <VCard class="pa-4 pa-sm-6 mb-6">
+    <VCard variant="elevated" class="pa-4 pa-sm-6 mb-6">
       <div class="mp-section-title">Tus datos</div>
       <VRow class="mb-1">
         <VCol cols="12" sm="6" md="3">
@@ -182,7 +182,7 @@
     </VCard>
 
     <!-- ── Tus números ───────────────────────────────────────────────── -->
-    <VCard class="pa-4 pa-sm-6 mb-6">
+    <VCard variant="elevated" class="pa-4 pa-sm-6 mb-6">
       <h2 class="text-h5 font-weight-bold mb-1">Tus números</h2>
       <p class="text-body-2 text-medium-emphasis mp-para">
         Mifflin–St Jeor para el metabolismo basal, factor de actividad para el gasto total, y el
@@ -409,9 +409,7 @@
               </VCol>
               <VCol cols="12" md="7">
                 <div class="mp-sub">Pasos</div>
-                <ol class="mp-list">
-                  <li v-for="(step, s) in task.steps" :key="s">{{ step }}</li>
-                </ol>
+                <StepList class="mb-3" :steps="task.steps" />
                 <div class="mp-label">
                   <div class="mp-label-title">
                     <VIcon size="small" icon="mdi-tag-outline" /> Etiqueta del tupper
@@ -574,9 +572,7 @@
               </VCol>
               <VCol cols="12" md="7">
                 <div class="mp-sub">Pasos</div>
-                <ol class="mp-list">
-                  <li v-for="(step, s) in card.recipe.steps" :key="s">{{ step }}</li>
-                </ol>
+                <StepList class="mb-3" :steps="card.recipe.steps" />
                 <p class="text-body-2 mb-0">
                   <strong>Conservación:</strong>
                   <template v-if="card.recipe.batch">
@@ -1169,7 +1165,7 @@ useHead(() => ({
 }
 .mp-stat {
   border: 1px solid rgb(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 0.75rem 0.9rem;
   display: flex;
   flex-direction: column;
@@ -1205,7 +1201,7 @@ useHead(() => ({
   margin-top: 0.25rem;
 }
 .mp-boost {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .mp-task-title {
   display: flex;

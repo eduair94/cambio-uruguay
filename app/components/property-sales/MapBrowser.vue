@@ -11,10 +11,7 @@
       {{ t('error') }}
       <VBtn variant="text" @click="refresh()">{{ t('retry') }}</VBtn>
     </VAlert>
-    <div v-else-if="pending" class="sale-map__loading" role="status">
-      <VProgressCircular indeterminate color="primary" />
-      <span>{{ t('loading') }}</span>
-    </div>
+    <LoadingState v-else-if="pending" variant="block" min-height="250px" :label="t('loading')" />
     <template v-else-if="data">
       <div
         v-if="data.points.length || data.zones?.length"
@@ -46,10 +43,12 @@
             <h2>{{ t('facts') }}</h2>
             <VBtn icon="mdi-close" variant="text" :aria-label="t('close')" @click="closeDetail()" />
           </header>
-          <div v-if="detailPending" class="sale-map__loading" role="status">
-            <VProgressCircular indeterminate color="primary" />
-            {{ t('detailsLoading') }}
-          </div>
+          <LoadingState
+            v-if="detailPending"
+            variant="block"
+            min-height="250px"
+            :label="t('detailsLoading')"
+          />
           <VAlert
             v-else-if="detailError"
             type="error"
@@ -60,7 +59,12 @@
             <VBtn variant="text" @click="selectPoint(selected)">{{ t('retry') }}</VBtn>
           </VAlert>
           <template v-else-if="detail">
-            <PropertySalesListingCard :property="detail.property" :area-basis="query.areaBasis" />
+            <!-- Abajo de 1200 px el panel va a todo el ancho bajo el mapa: ahí la tarjeta es una fila. -->
+            <PropertySalesListingCard
+              :property="detail.property"
+              :area-basis="query.areaBasis"
+              :layout="width < 1200 ? 'row' : 'tile'"
+            />
             <p class="sale-map__precision">
               {{ t(detail.property.geo?.precision === 'approximate' ? 'approximate' : 'exact') }}
             </p>
@@ -101,6 +105,7 @@
   </section>
 </template>
 <script setup lang="ts">
+import { useDisplay } from 'vuetify'
 import {
   propertySalesQueryToParams,
   propertySaleMoney,
@@ -112,6 +117,7 @@ import { propertySalesMessages } from '~/utils/propertySalesMessages'
 const props = defineProps<{ query: PropertySalesQuery }>()
 const emit = defineEmits<{ list: []; zone: [zone: { department: string; neighborhood: string }] }>()
 const { t, locale } = useI18n({ useScope: 'local', messages: propertySalesMessages })
+const { width } = useDisplay()
 const LocationsMap = defineAsyncComponent(() => import('~/components/map/LocationsMap.vue'))
 const params = computed(() => propertySalesQueryToParams(props.query))
 const { data, pending, error, refresh } = await useAsyncData(
@@ -195,8 +201,10 @@ watch(params, () => closeDetail(false))
 onBeforeUnmount(() => controller?.abort())
 </script>
 <style scoped>
-:where(.sale-map) :where(p, h2) {
-  margin: 0;
+@layer vuetify-overrides.cu-reset {
+  :where(.sale-map) :where(p, h2) {
+    margin: 0;
+  }
 }
 .sale-map__count {
   font-size: 0.95rem;
@@ -210,7 +218,7 @@ onBeforeUnmount(() => controller?.abort())
 }
 .sale-map__layout {
   border: 1px solid rgba(var(--v-theme-on-surface), 0.13);
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
   isolation: isolate;
 }
@@ -236,14 +244,6 @@ onBeforeUnmount(() => controller?.abort())
 .sale-map h2 {
   font-size: 1.05rem;
 }
-.sale-map__loading {
-  min-height: 250px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
 .sale-map .sale-map__precision {
   font-size: 0.78rem;
   margin-top: 12px;
@@ -263,7 +263,7 @@ onBeforeUnmount(() => controller?.abort())
   font-size: 0.75rem;
   padding: 4px 8px;
   border: 1px solid rgba(var(--v-theme-on-surface), 0.15);
-  border-radius: 6px;
+  border-radius: 8px;
 }
 .sale-map__zones {
   margin-top: 24px;
@@ -293,18 +293,8 @@ onBeforeUnmount(() => controller?.abort())
     max-height: none;
     border-top: 1px solid rgba(var(--v-theme-on-surface), 0.15);
   }
-  .sale-map__panel :deep(.sale-card) {
-    display: grid;
-    grid-template-columns: minmax(180px, 0.8fr) 1fr;
-  }
-  .sale-map__panel :deep(.sale-card__photo) {
-    height: 100%;
-  }
 }
 @media (max-width: 599px) {
-  .sale-map__panel :deep(.sale-card) {
-    display: block;
-  }
   .sale-map__panel {
     padding: 10px;
   }

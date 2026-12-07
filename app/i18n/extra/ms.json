@@ -260,7 +260,10 @@
     "regulatedAria": "Kadar berdasarkan pendaftaran rasmi Bank Pusat Uruguay (BCU)",
     "houses": "40+ rumah pertukaran",
     "updated": "Dikemas kini setiap 10 minit",
-    "reviews": "Ulasan Trustpilot"
+    "reviews": "Ulasan Trustpilot",
+    "since": "Dalam talian sejak {year}",
+    "sinceAria": "Salinan laman web yang disimpan oleh Arkib Internet sejak {date}",
+    "updatedAria": "Lihat bila setiap rumah terakhir dikemas kini"
   },
   "a11y": {
     "swap": "Mata wang pertukaran",
@@ -372,7 +375,7 @@
     "nav": "Berita",
     "title": "Berita dolar Uruguay",
     "metaTitle": "Berita Dolar Uruguay Hari Ini",
-    "metaDescription": "Berita terkini tentang kadar pertukaran dolar AS dan ekonomi di Uruguay, dikemas kini sepanjang hari. Kemudian bandingkan kadar merentasi 40+ rumah pertukaran.",
+    "metaDescription": "Tajuk utama sehingga 12 dolar, setiap satu dengan salurannya dan berapa lama ia disiarkan, dibaca semula setiap 30 minit, serta ringkasan AI dan kadar langsung di sisinya.",
     "intro": "Ikuti berita terkini mengenai dolar, peso Uruguay dan ekonomi negara. Kami mengumpulkan tajuk utama daripada saluran utama supaya anda memahami konteksnya sebelum membeli atau menjual, dan kemudian membandingkan kadar pertukaran langsung.",
     "updatedAuto": "Dikemas kini secara automatik sepanjang hari",
     "readMore": "Baca di sumbernya",
@@ -389,7 +392,7 @@
     "nav": "Ekonomi",
     "title": "Berita ekonomi Uruguay",
     "metaTitle": "Berita Ekonomi Uruguay Hari Ini",
-    "metaDescription": "Berita ekonomi Uruguay terkini mengikut topik —inflasi, pekerjaan dan upah, syarikat, bank pusat, perdagangan luar negeri dan fiskal— dikumpulkan daripada saluran utama, dengan taklimat yang dijana AI.",
+    "metaDescription": "Sehingga 36 tajuk utama merentasi enam rentak — IHP, pekerjaan, syarikat, bank pusat, perdagangan dan fiskal—, setiap satu dengan saluran dan masanya, dibaca semula setiap 30 minit.",
     "intro": "Ikuti ekonomi Uruguay di satu tempat: kami mengumpulkan tajuk utama daripada saluran utama mengikut topik —inflasi, pekerjaan dan upah, syarikat, bank pusat, perdagangan luar negeri dan fiskal— serta taklimat AI yang merumuskan hari tersebut.",
     "updatedAuto": "Dikemas kini secara automatik sepanjang hari",
     "readMore": "Baca di sumbernya",
@@ -490,33 +493,45 @@
     "cta": "Bandingkan kadar"
   },
   "tour": {
-    "start": "Ikuti lawatan",
+    "start": "Bagaimanakah ia berfungsi? (30 saat)",
     "next": "Seterusnya",
     "prev": "Kembali",
     "done_btn": "Selesai",
     "welcome": {
-      "title": "Selamat datang ke Cambio Uruguay",
-      "desc": "Lawatan 30 saat tentang cara mendapatkan kadar pertukaran terbaik. Tutup pada bila-bila masa."
-    },
-    "converter": {
-      "title": "Penukar langsung",
-      "desc": "Tukar dolar dan 14+ mata wang pada kadar sebenar hari ini."
-    },
-    "recommend": {
-      "title": "Di mana hendak berubah?",
-      "desc": "Kami memberitahu anda rumah pertukaran mana yang membayar paling baik untuk wang anda."
-    },
-    "promo": {
-      "title": "Lihat bagaimana ia berfungsi",
-      "desc": "Melihat sekilas mengapa membandingkan sebelum anda berubah adalah bermanfaat."
-    },
-    "theme": {
-      "title": "Terang atau gelap",
-      "desc": "Tukar tema mengikut citarasa anda di sini."
+      "title": "Cara mencari kadar terbaik",
+      "desc": "Penunjuk jalan, dalam masa kurang seminit. Tutup bila-bila masa yang anda suka."
     },
     "done": {
-      "title": "Bersedia untuk menyimpan!",
-      "desc": "Terokai pembanding, alatan dan peta daripada menu. Selamat bertukar!"
+      "title": "Selesai!",
+      "desc": "Untuk melihatnya sekali lagi, butang tersebut berada di atas penukar. Selamat bertukar!"
+    },
+    "amount": {
+      "title": "Berapa banyak yang anda tukarkan?",
+      "desc": "Taip jumlah atau ketik pintasan. Hasilnya dikemas kini semasa anda menaip: tiada apa-apa untuk ditekan."
+    },
+    "currencies": {
+      "title": "Mata wang yang mana, ke dalam mata wang yang mana",
+      "desc": "Pilih \"Daripada\" dan \"Kepada\". Butang bulat di antara keduanya menukarnya: daripada membeli dolar kepada menjualnya."
+    },
+    "house": {
+      "title": "Sebuah rumah tertentu?",
+      "desc": "Tinggalkan \"Yang terbaik\" untuk melihat kadar terbaik di pasaran, atau pilih bank atau rumah pertukaran anda untuk melihat kadarnya sendiri."
+    },
+    "result": {
+      "title": "Hasilnya",
+      "desc": "Apa yang anda dapat pada kadar itu. Anak panah di tengah mengalihkan soalan: berapa banyak yang anda perlukan untuk menerima jumlah tersebut."
+    },
+    "filters": {
+      "title": "Di mana anda boleh bertukar",
+      "desc": "Dalam talian memerlukan akaun di bank atau fintech tersebut; kaunter boleh diakses secara bersemuka, tiada akaun diperlukan. Pilih jabatan anda untuk melihat hanya apa yang berdekatan dengan anda."
+    },
+    "ranking": {
+      "title": "Di mana ia membayar",
+      "desc": "Rumah-rumah yang membayar paling tinggi dan yang paling murah, dengan harga yang anda bayar atau dapat pada setiap satu. Ketik satu untuk melihat sejarahnya."
+    },
+    "frozen": {
+      "title": "Harga beku",
+      "desc": "Lencana kuning dengan hari menandakan rumah yang telah menerbitkan harga yang sama untuk tempoh tersebut: ia mungkin sudah ketinggalan zaman. Butang ini mengeluarkan mereka daripada kedudukan."
     }
   },
   "howItWorks": "Bagaimana ia berfungsi?",
@@ -624,6 +639,9 @@
   "intradayApi": {
     "nav": "API Dalam Hari"
   },
+  "showcase": {
+    "nav": "Siapa yang menggunakan data kami"
+  },
   "openData": {
     "nav": "Data terbuka"
   },
@@ -675,8 +693,8 @@
     "nav": "Sambungkan",
     "title": "Berhubung dengan Cambio Uruguay",
     "subtitle": "Setiap cara untuk menggunakan kadar pertukaran kami: web, API, pembantu AI, Telegram, Discord dan surat berita.",
-    "metaTitle": "Berhubung dengan Cambio Uruguay: API, MCP, Telegram, Discord dan RSS",
-    "metaDescription": "8 saluran untuk menyemak kadar dolar Uruguay di mana sahaja anda berada: laman web, OpenAPI awam, pelayan MCP untuk Claude dan Cursor, bot dan saluran Telegram, Discord, surat berita dan suapan RSS blog.",
+    "metaTitle": "Dolar mengikut API, MCP, Telegram dan RSS",
+    "metaDescription": "8 saluran untuk menyemak dolar Uruguay: laman web, OpenAPI, pelayan MCP untuk Claude dan Cursor, bot dan saluran Telegram, Discord, surat berita dan RSS.",
     "web": "Laman Web",
     "webText": "Kadar pertukaran langsung dan alatan dalam pelayar anda.",
     "api": "API Awam",
@@ -825,7 +843,7 @@
     "homeTitle": "Dolar hari ini di Uruguay: bandingkan 40+ kadar",
     "homeTitleLive": "Dolar dalam Uruguay hari ini: dari $U {sell}",
     "homeDescriptionLive": "Dolar di Uruguay hari ini: beli dari $U {sell} atau jual sehingga $U {buy} di rumah pertukaran {count}, dikemas kini setiap 10 minit. Juga euro, real dan peso Argentina.",
-    "homeDescription": "Kadar pertukaran dolar di Uruguay hari ini dikemas kini setiap 10 minit. Bandingkan harga beli dan jual daripada lebih 40 rumah pertukaran. Cari kadar USD, EUR, BRL dan ARS terbaik di Montevideo dan seluruh Uruguay.",
+    "homeDescription": "Dolar di Uruguay hari ini: beli dan jual di lebih 40 rumah pertukaran di Montevideo dan kawasan pedalaman, setiap 10 minit. Juga euro, real dan peso Argentina.",
     "homeKeywords": "kadar pertukaran dolar Uruguay, USD ke UYU, pertukaran mata wang Uruguay, rumah pertukaran Uruguay, beli dolar Uruguay, jual dolar Uruguay, kadar dolar Montevideo, kadar pertukaran BROU, kadar pertukaran terbaik Uruguay",
     "advancedTitle": "Perbandingan dolar lanjutan di Uruguay",
     "advancedDescription": "Paparan lanjutan pembanding pertukaran Uruguay: tapis rumah dan mata wang, lihat peta cawangan dan cari kadar USD, EUR dan BRL terbaik dalam masa nyata.",
@@ -1088,7 +1106,7 @@
   "guias": {
     "nav": "Panduan",
     "tag": "PANDUAN",
-    "h1": "Panduan mengenai dolar dan pertukaran mata wang di Uruguay",
+    "h1": "Panduan untuk wang, dokumen dan hak di Uruguay",
     "intro": "Panduan yang jelas dan praktikal untuk memahami pasaran mata wang Uruguay: cara membeli dolar pada harga terbaik, maksud jenis sebut harga yang berbeza dan bila masa terbaik untuk menukar mata wang.",
     "metaTitle": "Panduan rumah dolar dan pertukaran",
     "metaDescription": "Lebih 150 panduan mengenai dolar, bank, BPS, DGI, penyewaan dan import di Uruguay: apa yang dinyatakan dalam peraturan, kosnya dan prosedur yang anda perlukan.",
@@ -1102,12 +1120,36 @@
     "linkMontevideo": "Dolar di Montevideo",
     "ctaTitle": "Cari harga terbaik sekarang",
     "ctaText": "Bandingkan kadar dolar merentasi lebih 40 rumah pertukaran dan buat keputusan dengan data, bukan firasat.",
-    "ctaButton": "Lihat kadar"
+    "ctaButton": "Lihat kadar",
+    "lead": "Panduan {n} dengan sumber rasmi.",
+    "leadMore": "Cari mengikut perkataan, pilih topik atau mulakan dengan yang paling banyak dibaca.",
+    "searchLabel": "Cari panduan",
+    "searchPlaceholder": "aguinaldo, Shein, prescripción…",
+    "themeLabel": "Topik",
+    "allThemes": "Semua",
+    "allThemesCount": "Semua topik ({n})",
+    "newTitle": "Baharu dan dikemas kini",
+    "countOne": "1 panduan",
+    "countMany": "Panduan {n}",
+    "countTheme": "{count} pada {theme}",
+    "countSearch": "{count} untuk “{q}”",
+    "sortLabel": "Pesanan",
+    "sortRead": "Paling banyak dibaca",
+    "sortRecent": "Terkini",
+    "readNote": "Pertama, yang paling banyak dibaca dari Uruguay dalam tempoh 28 hari terakhir (sehingga {date}); yang belum dikunjungi lagi diikuti mengikut tarikh.",
+    "readNoteLink": "Lihat halaman yang paling kerap dilawati",
+    "recentNote": "Dari yang terbaru hingga yang terlama.",
+    "themePage": "Lihat halaman topik",
+    "emptyTitle": "Tiada panduan menyebut “{q}”",
+    "emptyText": "Cuba perkataan lain atau perkataan yang lebih pendek. Jika ia merupakan soalan khusus, pembantu akan menjawabnya dengan data daripada keseluruhan tapak.",
+    "askAi": "Tanya AI",
+    "searchSite": "Cari seluruh laman web",
+    "clearSearch": "Kosongkan carian"
   },
   "platformComparison": {
     "nav": "Bandingkan platform",
     "metaTitle": "Cambio Uruguay lwn DólarAhora lwn Dólar Uruguay (2026)",
-    "metaDescription": "Perbandingan platform kadar pertukaran Uruguay yang disahkan: liputan, kekerapan kemas kini, mata wang, analitik, makluman, alatan dan akses pembangun.",
+    "metaDescription": "Cambio Uruguay, DólarAhora, Dólar Uruguay dan cotizacion.uy merentasi 16 kriteria, dengan 18 sumber awam di belakang setiap satu dan di mana pesaing menang.",
     "eyebrow": "PERBANDINGAN YANG DISAHKAN · URUGUAY",
     "title": "Platform kadar pertukaran yang manakah patut anda gunakan?",
     "subtitle": "Kami membandingkan Cambio Uruguay, DólarAhora.uy, Dólar Uruguay dan cotizacion.uy menggunakan maklumat awam. Kesimpulannya jelas, tetapi kami juga menunjukkan di mana pilihan lain adalah lebih baik.",
@@ -1283,7 +1325,7 @@
     "h1": "Mengenai Cambio Uruguay: metodologi dan sumber",
     "intro": "Cara kami bekerja, dari mana data datang dan siapa yang bertanggungjawab di sebalik pembanding kadar dolar Uruguay.",
     "metaTitle": "Mengenai Cambio Uruguay: metodologi, sumber dan pasukan",
-    "metaDescription": "Pelajari metodologi Cambio Uruguay: data daripada Bank Pusat Uruguay (BCU) dan lebih 40 rumah pertukaran, dikemas kini kira-kira setiap 10 minit. Bebas, bebas dan telus.",
+    "metaDescription": "Dari mana data ini berasal: BCU dan 40+ rumah pertukaran setiap ~10 minit, dan maksud setiap jenis sebut harga (tunai, kabel, pemindahan dan antara bank).",
     "lastUpdated": "Kemas kini terakhir: {date}",
     "whatTitle": "Apakah Cambio Uruguay?",
     "dataTitle": "Cara kami mendapatkan data",
@@ -1296,6 +1338,7 @@
     "freqTitle": "Kekerapan ia dikemas kini",
     "sourcesTitle": "Sumber",
     "authorTitle": "Siapakah di sebaliknya",
+    "archiveTitle": "Berapa lama kita telah berada dalam talian",
     "independenceTitle": "Kemerdekaan dan akses percuma",
     "disclaimerTitle": "Ini bukan nasihat kewangan",
     "disclaimerText": "Maklumat mengenai Cambio Uruguay adalah bersifat maklumat dan pendidikan. Ia bukan merupakan nasihat kewangan, cukai atau pelaburan, mahupun cadangan untuk membeli atau menjual mata wang. Sentiasa sahkan kadar dan syarat secara langsung dengan rumah pertukaran sebelum beroperasi.",
@@ -1342,8 +1385,14 @@
     "resetSent": "Kami telah menghantar e-mel penetapan semula kata laluan kepada anda.",
     "magicSent": "Kami telah menghantar pautan log masuk kepada anda. Semak e-mel anda.",
     "verifySent": "Akaun telah dibuat. Sahkan e-mel anda untuk menyelesaikan pendaftaran.",
-    "tabPassword": "E-mel & kata laluan",
+    "tabPassword": "Kata Laluan",
     "tabMagic": "Pautan e-mel",
+    "googlePending": "Menyambung ke Google…",
+    "googlePendingHint": "Selesaikan dalam tetingkap Google. Apabila anda kembali, anda sudah pun log masuk.",
+    "showPassword": "Tunjukkan kata laluan",
+    "hidePassword": "Sembunyikan kata laluan",
+    "popupBlocked": "Pelayar anda menyekat tetingkap Google. Benarkan tetingkap timbul untuk tapak ini dan ketik «Teruskan dengan Google» sekali lagi atau log masuk dengan e-mel anda.",
+    "storageBlocked": "Pelayar anda menyekat apa yang Google perlukan untuk melog masuk anda (Brave Shields atau mod peribadi boleh melakukannya). Matikan perlindungan untuk tapak ini atau log masuk dengan e-mel anda.",
     "error": "Tidak dapat diselesaikan. Semak butiran anda dan cuba lagi."
   },
   "account": {
@@ -1398,15 +1447,15 @@
     "useCode": "atau pautkan dengan kod"
   },
   "dolarRecords": {
-    "title": "Dolar di Uruguay: paras tertinggi, paras terendah dan data sejarah",
-    "subtitle": "Rekod dan purata kadar pertukaran dolar rasmi.",
-    "max": "Tertinggi sepanjang masa",
-    "min": "Terendah sepanjang masa",
+    "title": "Dolar tinggi dan rendah sepanjang 6 bulan yang lalu",
+    "subtitle": "Sepanjang 6 bulan terakhir kadar dolar tunai rasmi.",
+    "max": "Tempoh tinggi",
+    "min": "Tempoh rendah",
     "yearAgo": "1 tahun yang lalu",
     "monthlyAvg": "Purata tempoh",
-    "noData": "Tiada data sejarah yang tersedia lagi.",
-    "metaTitle": "Dolar di Uruguay: paras tertinggi, paras terendah dan data sejarah",
-    "metaDescription": "Nilai tertinggi dan terendah sepanjang masa dolar di Uruguay, nilai dari setahun yang lalu dan purata tempoh, berdasarkan kadar rasmi BCU.",
+    "noData": "Tiada data untuk tempoh tersebut lagi.",
+    "metaTitle": "Dolar tinggi dan rendah dalam tempoh 6 bulan",
+    "metaDescription": "Tinggi dan rendah dolar sepanjang 6 bulan terakhir, setiap satu dengan tarikhnya, ditambah purata tempoh, daripada kadar dolar tunai yang diterbitkan oleh BCU.",
     "seeMoreIntro": "Semak",
     "seeToday": "kadar pertukaran dolar hari ini",
     "seeMoreOr": "atau",
@@ -1423,8 +1472,11 @@
     "title": "Berapa banyak yang anda jimat dengan membuat perbandingan?",
     "amount": "Jumlah dalam dolar",
     "saving": "Anda menyimpan",
-    "vsAvg": "memilih rumah terbaik berbanding purata pasaran",
-    "noData": "Kadar pemuatan…"
+    "noData": "Kadar pemuatan…",
+    "presets": "Jumlah cepat",
+    "pct": "{pct} % di bawah purata",
+    "bestLine": "Pada {house}, {rate} setiap dolar",
+    "avgLine": "Pada purata rumah {count} ({rate})"
   },
   "dolarHoy": {
     "nav": "Dolar hari ini",
@@ -1596,7 +1648,8 @@
       "antesDeSenar": "Adakah kereta itu membawa hutang?",
       "bancoOCasa": "Adakah bank lebih murah?",
       "giro": "Di mana anda mengambil pemindahan?",
-      "queConviene": "Yang mana satu yang berbaloi?"
+      "queConviene": "Yang mana satu yang berbaloi?",
+      "subenOBajan": "Adakah harga sedang naik atau turun?"
     },
     "enlaces": {
       "oportunidadesCompra": "Rumah untuk dijual di bawah harga setanding"
@@ -1732,6 +1785,7 @@
     "coeficienteReajusteAlquileres": "Pekali pelarasan sewa",
     "cobrarEnDolares": "Dibayar dalam dolar, perbelanjaan dalam peso",
     "comisionesTransferencia": "Yuran pemindahan bank di Uruguay",
+    "cambiarDolaresItauPrex": "Tukar dolar: dari Itaú ke Prex",
     "clonacionTarjetas": "Pengklonan kad di Uruguay: apa yang melindungi anda",
     "declaracionIrpf": "Memfailkan penyata IRPF anda",
     "creditoFiscalAlquiler": "Kredit cukai sewa (IRPF)",
@@ -1743,6 +1797,7 @@
     "cuantoMePagan": "Gaji minimum sah anda",
     "vivirCon25000": "Bolehkah anda hidup dengan 25,000 peso?",
     "vivirSalarioMinimo": "Hidup dengan gaji minimum",
+    "salarioReal": "Upah sebenar vs. inflasi",
     "trabajoEnNegro": "Laporkan kerja yang tidak diisytiharkan",
     "cobroNoAutorizado": "Satu tuduhan yang saya tidak pernah benarkan",
     "aQuienLeReclamo": "Di mana hendak membuat aduan",
@@ -1755,6 +1810,7 @@
     "tiendasOnline": "Kedai dalam talian di Uruguay",
     "ciberlunes": "CyberMonday dan Jumaat Hitam di Uruguay",
     "cambiosDePrecio": "Perubahan harga",
+    "termometroMercado": "Termometer pasaran",
     "dolarBlue": "Dolar biru hari ini",
     "cotizacionesRegion": "Kadar pertukaran serantau",
     "brasilRuta": "Dolar atau reais untuk Brazil?",
@@ -1765,6 +1821,7 @@
     "nearby": "Berhampiran saya",
     "remittancePickup": "Ambil pemindahan dari luar negara",
     "weekendOpen": "Buka pada hujung minggu",
+    "casasInterior": "Cawangan di luar Montevideo",
     "cotizacionBcu": "Kadar Bank Pusat",
     "feriadosCorrimiento": "Cuti dipindahkan ke Isnin",
     "feriadosDelAnio": "Cuti 2027 dan hujung minggu yang panjang",
@@ -1783,6 +1840,7 @@
     "saludFinanciera": "Kesihatan kewangan",
     "apps": "Aplikasi wang",
     "appsUtiles": "Aplikasi berguna",
+    "cuantoCuestaUnEmpleado": "Kos seorang pekerja",
     "appsHechasEnUruguay": "Aplikasi yang dibuat di Uruguay",
     "redditTopics": "Topik kewangan di Reddit",
     "tendencias": "Apa yang dicari oleh Uruguay hari ini",
@@ -1811,6 +1869,7 @@
     "monopatines": "Harga skuter elektrik",
     "bicicletasElectricas": "Harga basikal elektrik",
     "productosVida": "Produk yang mengubah hidup",
+    "emprendimientosInstagram": "Kedai Instagram Uruguay",
     "derechosConsumidor": "Saya beli dalam talian dan ia tidak dihantar",
     "estafas": "Saya telah ditipu: apa yang perlu dilakukan",
     "aduanaFaq": "Soalan kastam dan import",
@@ -1819,6 +1878,8 @@
     "importarCategorias": "Mengimport mengikut kategori (harga setiap item)",
     "impuestoTemu": "Cukai Temu (pembelian luar negara)",
     "buscarConIa": "Cari sewaan, kereta atau produk dengan AI",
+    "mcpIneUruguay": "Statistik INE untuk AI (MCP) anda",
+    "odooTipoDeCambio": "Kadar pertukaran dalam Odoo",
     "asistenteIa": "Pembantu AI (percuma)",
     "franquiciaAduana": "Elaun kastam (adakah saya membayar VAT?)",
     "recibirRegalos": "Menerima hadiah dari luar negara",
@@ -1844,9 +1905,11 @@
     "tarjetasSocio": "Kad faedah keahlian",
     "tarjetas": "Kad kredit (senarai peringkat)",
     "tarjetasDebito": "Kad debit (senarai peringkat)",
+    "tarjetasSinRecibo": "Kad tanpa slip gaji",
     "limiteEfectivo": "Had pembayaran tunai (Undang-undang 19,210)",
     "cheques": "Cek: tarikh akhir dan lantunan",
     "cuentaRemunerada": "Akaun berfaedah (hasil baki terbiar)",
+    "dolaresAPesosRinden": "Patutkah anda menukar dolar kepada peso untuk mendapatkan hasil?",
     "letrasRegulacionMonetaria": "Rang undang-undang peraturan monetari BCU (LRM)",
     "pagarTodoConCredito": "Patutkah anda meletakkan semuanya pada kad kredit?",
     "millaItau": "Berapakah nilai satu batu Itaú?",
@@ -1891,17 +1954,27 @@
     "teletrabajo": "Undang-undang kerja jarak jauh (Uruguay)",
     "usedCarRisks": "Kereta yang mengalami hutang atau kerosakan akibat kemalangan",
     "usedCarMarketReport": "Laporan pasaran kereta terpakai",
+    "motoMarketReport": "Laporan pasaran motosikal terpakai",
     "usedCarValuation": "Berapakah nilai kereta saya?",
+    "patenteCalculator": "Kalkulator cukai kenderaan",
+    "valuationComparison": "Alat penilaian kereta dibandingkan",
     "usedCarAdvisor": "Kereta terpakai yang mana satu nak beli?",
     "usedCarCompare": "Bandingkan kereta terpakai",
     "latinNcap": "Bintang keselamatan NCAP Latin",
     "sellUsedCar": "Jual kereta anda",
     "comparadorTransporte": "Kereta, motosikal atau bas: apa yang memberi manfaat",
     "motosUsadas": "Harga motosikal terpakai",
+    "motoValuation": "Berapakah nilai motosikal saya?",
+    "cortadorasCesped": "Mesin rumput",
+    "computadorasUsadas": "Komputer terpakai",
+    "preciosComponentesPc": "Harga komponen PC",
+    "oportunidadesComputadoras": "Peluang komputer terpakai",
+    "preciosNotebooks": "Harga komputer riba terpakai",
     "paginasMasVisitadas": "Halaman yang paling kerap dilawati",
     "origenDelTrafico": "Dari mana pelawat datang",
     "fondoDeSolidaridad": "Fondo de Solidaridad (levi siswazah)",
-    "iass": "IASS (cukai pendapatan pencen)"
+    "iass": "IASS (cukai pendapatan pencen)",
+    "trabajoZafral": "Kerja bermusim (zafral)"
   },
   "sitemapPage": {
     "h1": "Peta laman Cambio Uruguay",
@@ -1975,7 +2048,7 @@
     "sell": "Jual",
     "empty": "Tiada perubahan yang sepadan dengan penapis ini lagi.",
     "error": "Kami tidak dapat memuat semula perubahan terkini. Kami akan mencuba semula secara automatik.",
-    "metaTitle": "Perubahan kadar pertukaran terkini di Uruguay, secara langsung",
+    "metaTitle": "Perubahan kadar pertukaran terkini, secara langsung",
     "metaDescription": "Ikuti perubahan kadar jual beli sebenar daripada bank dan rumah pertukaran di Uruguay, yang dikemas kini secara automatik."
   },
   "rateAnalytics": {
@@ -2053,7 +2126,7 @@
     "housesCount": "rumah-rumah",
     "empty": "Tiada siri tersedia untuk kombinasi penapis ini.",
     "error": "Kami tidak dapat memuatkan analitik. Semak penapis dan cuba lagi.",
-    "metaTitle": "Analisis dolar dan kadar pertukaran setiap jam di Uruguay",
+    "metaTitle": "Analisis dolar: kadar pertukaran setiap jam",
     "metaDescription": "Analisis kadar pertukaran setiap jam dan tempoh, bandingkan rumah mengikut jabatan dan hitung bagaimana kuasa beli anda berkembang."
   },
   "chairMarket": {
@@ -2083,6 +2156,7 @@
     "ratingCount": "Pendapat {count}",
     "noRating": "Ulasan tidak mencukupi",
     "ratingAria": "{stars} daripada 5 bintang daripada pendapat {count}",
+    "fewOpinions": "Pendapat {count}: terlalu sedikit untuk memberikan skor",
     "sourcesTitle": "Dari mana datangnya harga-harga ini",
     "sourcesNote": "Harga dibaca setiap hari dari setiap kedai dan pasar. Untuk membandingkannya, harga yang diterbitkan dalam dolar ditukar kepada peso dengan kadar rujukan hari tersebut (US$ 1 = $ {rate}); harga asal sentiasa ditunjukkan pada halaman kerusi.",
     "sourceName": "Sumber",
@@ -2127,8 +2201,8 @@
       "any": "Mana-mana",
       "from": "Daripada {stars} ★"
     },
-    "metaTitle": "Harga kerusi meja di Uruguay: perbandingan harga harian",
-    "metaDescription": "Setiap kerusi meja dijual di Uruguay dalam satu meja: Mercado Libre, kedai Uruguay dan Marketplace, dengan setiap platform berharga bersebelahan dengan yang lain dan satu baris setiap kerusi.",
+    "metaTitle": "Harga kerusi meja, dikemas kini setiap hari",
+    "metaDescription": "Satu baris setiap kerusi dengan setiap platform berharga bersebelahan dengan yang lain: Mercado Libre, kedai Uruguay dan Marketplace, baharu dan terpakai, dibaca semula setiap hari.",
     "breadcrumb": "Harga",
     "ogSubtitle": "Kerusi {products} dan tawaran {offers}, dibaca semula setiap hari",
     "shareText": "Perbandingan harga kerusi meja untuk Uruguay",
@@ -2368,8 +2442,8 @@
     "moreReddit": "Terokai lebih banyak data Reddit",
     "ogTitle": "Kerusi meja mengikut r/CharruaDevs",
     "ogSubtitle": "Senarai peringkat dengan komen sebenar, saiz sampel dan kaedah terbuka",
-    "metaTitle": "Kerusi meja terbaik di Uruguay menurut r/CharruaDevs",
-    "metaDescription": "Kerusi meja terbaik di Uruguay daripada siaran, komen dan balasan r/CharruaDevs, dengan kebaikan, keburukan, harga tempatan dan kalkulator bajet.",
+    "metaTitle": "Kerusi meja terbaik: ranking r/CharruaDevs",
+    "metaDescription": "Kedudukan kerusi meja dibina daripada komen r/CharruaDevs: peringkat S hingga D, sebut harga kebaikan dan keburukan, harga tempatan dan tiada pautan afiliasi di mana-mana sahaja.",
     "directory": {
       "kicker": "Direktori harga",
       "title": "Dan jika anda sudah tahu kerusi itu, lihat berapa harganya hari ini",
@@ -2411,6 +2485,7 @@
     "eyebrow": "Ketelusan",
     "title": "Soalan Reddit dijawab",
     "subtitle": "Kami menjalankan akaun yang menjawab soalan kewangan dalam subreddit Uruguay, memetik halaman dari mana setiap angka berasal. Berikut adalah semua yang dilakukannya: apa yang dijawabnya, apa yang tidak dijawabnya, dan bagaimana setiap balasan diterima.",
+    "metaDescription": "Lejar bot sepenuhnya: bahagian thread yang dijawabnya, berapa banyak komen yang terselamat, skor purata mereka dan mengapa ia melangkau yang lain.",
     "account": "Akaun",
     "updated": "Dikemas kini",
     "since": "Sejak",
@@ -2447,6 +2522,12 @@
       "alive": "Langsung",
       "openThread": "Buka di Reddit",
       "none": "Tiada apa yang terjawab lagi."
+    },
+    "drafts": {
+      "title": "Apa yang akan dijawabnya",
+      "subtitle": "Balasan bot yang didraf yang lulus setiap semakan — mendapatkan angka yang diperoleh, pengulas yang mengesahkan halaman menjawab soalan, pautan langsung—tetapi tidak pernah dihantar: akaun tidak dibenarkan untuk menyiarkan di Reddit. Teks adalah tepat seperti yang sepatutnya dikeluarkan, tanpa disunting.",
+      "badge": "Tidak dihantar",
+      "more": "Tunjukkan {n} lagi"
     },
     "subs": {
       "title": "Di mana ia menjawab"
@@ -2605,5 +2686,12 @@
   "sucursalesHeading": "{origin} di {location}: cawangan dan waktu operasi",
   "sucursalesHeadingAll": "{origin}: cawangan dan waktu operasi di Uruguay",
   "sucursalesCountSource": "Cawangan {count} mengikut pendaftaran BCU",
-  "sucursalesBcuLink": "lihat institusi di BCU"
+  "sucursalesBcuLink": "lihat institusi di BCU",
+  "converterLive": {
+    "hint": "Keputusan dikemas kini dengan sendirinya",
+    "cta": "Lihat di mana ia membayar"
+  },
+  "frozenFilter": {
+    "label": "Sembunyikan harga beku"
+  }
 }

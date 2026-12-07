@@ -495,7 +495,7 @@
               </thead>
               <tbody>
                 <tr v-for="row in usuryRows" :key="row.id">
-                  <td data-label="Préstamo">{{ row.segment }}</td>
+                  <td data-label="">{{ row.segment }}</td>
                   <td data-label="Plazo">{{ row.plazo }}</td>
                   <td data-label="Tope legal">
                     <strong>{{ retireePct(row.capPct) }}</strong>
@@ -611,40 +611,24 @@
             <h2 id="herramientas-title" class="text-h6 font-weight-bold mb-3">
               Herramientas y páginas que siguen
             </h2>
-            <div class="d-flex flex-wrap ga-2">
-              <VBtn
-                :to="localePath('/herramientas/calculadora-prestamo')"
-                variant="tonal"
-                size="small"
-              >
+            <RowList>
+              <RowItem :to="localePath('/herramientas/calculadora-prestamo')">
                 Calculadora de préstamo
-              </VBtn>
-              <VBtn :to="localePath('/mejores-prestamos-uruguay')" variant="tonal" size="small">
-                Mejores préstamos
-              </VBtn>
-              <VBtn :to="localePath('/prestamos-uruguay')" variant="tonal" size="small">
-                Préstamos en Uruguay
-              </VBtn>
-              <VBtn :to="localePath('/ley-de-usura-uruguay')" variant="tonal" size="small">
-                Ley de usura
-              </VBtn>
-              <VBtn :to="localePath('/embargo-de-sueldo-uruguay')" variant="tonal" size="small">
+              </RowItem>
+              <RowItem :to="localePath('/mejores-prestamos-uruguay')"> Mejores préstamos </RowItem>
+              <RowItem :to="localePath('/prestamos-uruguay')"> Préstamos en Uruguay </RowItem>
+              <RowItem :to="localePath('/ley-de-usura-uruguay')"> Ley de usura </RowItem>
+              <RowItem :to="localePath('/embargo-de-sueldo-uruguay')">
                 Embargo de sueldo y pasividad
-              </VBtn>
-              <VBtn :to="localePath('/fecha-de-cobro-bps-uruguay')" variant="tonal" size="small">
+              </RowItem>
+              <RowItem :to="localePath('/fecha-de-cobro-bps-uruguay')">
                 Cuándo cobro en el BPS
-              </VBtn>
-              <VBtn :to="localePath('/saldar-deudas-uruguay')" variant="tonal" size="small">
-                Saldar deudas
-              </VBtn>
-              <VBtn
-                :to="localePath('/guias/cancelar-prestamo-antes-de-tiempo-uruguay')"
-                variant="tonal"
-                size="small"
-              >
+              </RowItem>
+              <RowItem :to="localePath('/saldar-deudas-uruguay')"> Saldar deudas </RowItem>
+              <RowItem :to="localePath('/guias/cancelar-prestamo-antes-de-tiempo-uruguay')">
                 Cancelar un préstamo antes de tiempo
-              </VBtn>
-            </div>
+              </RowItem>
+            </RowList>
           </section>
 
           <!-- 12. Fuentes -->

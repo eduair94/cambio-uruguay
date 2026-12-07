@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         {{ t('heading') }}
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         Para defenderte de una multa hay dos plazos de diez días — pero
         <strong>uno se cuenta en hábiles y el otro en corridos</strong>, y esa diferencia es la
         forma más común de quedarse sin instancia. Y del otro lado está la patente: cuánto se paga y
@@ -13,7 +13,10 @@
         empadronás no se elige.
       </p>
 
-      <nav :aria-label="t('navigation')" class="fines-navigation d-flex flex-wrap ga-2 mb-6">
+      <nav
+        :aria-label="t('navigation')"
+        class="fines-navigation d-flex flex-wrap ga-2 mb-6 cu-actions"
+      >
         <VBtn
           href="#circular-con-deuda"
           color="primary"
@@ -30,7 +33,7 @@
         <VBtn href="#reempadronar" variant="text">{{ t('registration') }}</VBtn>
       </nav>
 
-      <VCard class="trap-card pa-5 pa-md-6" variant="flat">
+      <VCard class="cu-panel trap-card pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-alert-outline" color="warning" class="mr-3 mt-1" />
           <div>
@@ -41,46 +44,38 @@
       </VCard>
     </header>
 
+    <RelatedInline class="mb-10" />
+
     <!-- Steps -->
     <section id="pasos" class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">El camino, paso a paso</h2>
-      <VRow>
-        <VCol v-for="s in FINE_STEPS" :key="s.n" cols="12" md="6">
-          <VCard
-            variant="flat"
-            class="step-card pa-5 h-100"
-            :class="{ 'has-deadline': s.deadline }"
+      <StepList>
+        <StepListItem v-for="s in FINE_STEPS" :key="s.n" :n="s.n" :title="s.title">
+          <VChip
+            v-if="s.deadline"
+            size="x-small"
+            variant="tonal"
+            :color="s.businessDays ? 'info' : 'warning'"
+            class="mb-2"
           >
-            <div class="d-flex align-baseline mb-1">
-              <div class="step-n mr-3">{{ s.n }}</div>
-              <h3 class="text-subtitle-1 font-weight-bold mb-0">{{ s.title }}</h3>
-            </div>
-            <VChip
-              v-if="s.deadline"
-              size="x-small"
-              variant="tonal"
-              :color="s.businessDays ? 'info' : 'warning'"
-              class="mb-2"
-            >
-              {{ s.deadline }}
-            </VChip>
-            <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
-          </VCard>
-        </VCol>
-      </VRow>
+            {{ s.deadline }}
+          </VChip>
+          <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
+        </StepListItem>
+      </StepList>
     </section>
 
     <!-- Prescription -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">¿Prescriben?</h2>
-      <VCard variant="flat" class="highlight-card pa-5 pa-md-6 mb-4">
+      <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6 mb-4">
         <p class="presc-n mb-1">{{ FINE_PRESCRIPTION_YEARS }} años</p>
         <p class="mb-0">{{ FINE_PRESCRIPTION_RULE }}</p>
       </VCard>
 
       <VRow>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="plain-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">Qué interrumpe el plazo</h3>
             <ul class="mb-0 pl-4 text-medium-emphasis">
               <li v-for="(c, i) in FINE_PRESCRIPTION_INTERRUPTS" :key="i">{{ c }}</li>
@@ -88,7 +83,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="warn-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel warn-card pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">Cuidado con este gesto</h3>
             <p class="mb-0">{{ FINE_RECOGNITION_WARNING }}</p>
           </VCard>
@@ -101,7 +96,7 @@
       <h2 class="text-h5 font-weight-bold mb-2">Si ya pagaste algo que no correspondía</h2>
       <VRow>
         <VCol v-for="r in FINE_REFUND_ROUTES" :key="r.label" cols="12" md="6">
-          <VCard variant="flat" class="plain-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ r.label }}</h3>
             <p class="mb-0 text-medium-emphasis">{{ r.detail }}</p>
           </VCard>
@@ -121,7 +116,7 @@
       <h2 class="text-h5 font-weight-bold mb-2">
         La patente en el SUCIVE: de dónde sale ese número
       </h2>
-      <VCard variant="flat" class="highlight-card pa-5 pa-md-6 mb-4">
+      <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6 mb-4">
         <div class="text-overline mb-2">El aforo</div>
         <p class="mb-0">{{ PATENTE_AFORO_RULE }}</p>
       </VCard>
@@ -129,7 +124,7 @@
       <h3 class="text-subtitle-1 font-weight-bold mb-2">
         Alícuotas {{ PATENTE_YEAR }}, por categoría
       </h3>
-      <VCard variant="flat" class="plain-card pa-0 mb-2">
+      <VCard variant="flat" class="cu-panel pa-0 mb-2">
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
             <tr>
@@ -141,7 +136,7 @@
           </thead>
           <tbody>
             <tr v-for="r in PATENTE_RATES" :key="r.vehicle">
-              <td data-label="Categoría">{{ r.category }}</td>
+              <td data-label="">{{ r.category }}</td>
               <td data-label="Vehículo" class="font-weight-medium">{{ r.vehicle }}</td>
               <td data-label="Alícuota">{{ r.rate }}</td>
               <td data-label="Sobre qué" class="text-medium-emphasis">{{ r.base }}</td>
@@ -160,7 +155,7 @@
 
       <VRow class="mb-2">
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="plain-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">
               Modelos viejos: bandas de valor fijo {{ PATENTE_YEAR }}
             </h3>
@@ -173,7 +168,7 @@
               </thead>
               <tbody>
                 <tr v-for="b in PATENTE_FIXED_BANDS" :key="b.years">
-                  <td data-label="Modelo">{{ b.years }}</td>
+                  <td data-label="">{{ b.years }}</td>
                   <td data-label="Patente anual" class="font-weight-medium">{{ b.amount }}</td>
                 </tr>
               </tbody>
@@ -182,7 +177,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="warn-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel warn-card pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">
               Motos: la escala por cilindrada que no existe
             </h3>
@@ -191,7 +186,7 @@
         </VCol>
       </VRow>
 
-      <VCard id="consulta-patente" variant="flat" class="plain-card pa-5">
+      <VCard id="consulta-patente" variant="flat" class="cu-panel pa-5">
         <h3 class="text-subtitle-1 font-weight-bold mb-2">Cuánto pagás y cuánto debés</h3>
         <p class="mb-3 text-medium-emphasis">
           El valor de patente y la deuda se consultan gratis con matrícula, padrón y gobierno
@@ -199,7 +194,13 @@
         </p>
         <p class="mb-3 text-medium-emphasis">{{ PATENTE_DEUDA_QUE_NECESITAS }}</p>
         <p class="mb-3 text-medium-emphasis">{{ PATENTE_2027_STATUS }}</p>
-        <div class="d-flex flex-wrap ga-2">
+        <p class="mb-3">
+          <NuxtLink :to="localePath('/calculadora-de-patente-uruguay')"
+            >Calculadora de patente</NuxtLink
+          >: el importe del año, cada cuota y cuánto se ahorra pagando contado, con el valor de tu
+          vehículo o estimándolo con el mercado.
+        </p>
+        <div class="d-flex flex-wrap ga-2 cu-actions">
           <VBtn
             :href="PATENTE_CONSULTA_URL"
             target="_blank"
@@ -229,7 +230,7 @@
       <h2 class="text-h5 font-weight-bold mb-4">Cuándo se paga y cuánto te descuentan</h2>
       <VRow>
         <VCol v-for="b in PATENTE_BONIFICACIONES" :key="b.label" cols="12" md="6">
-          <VCard variant="flat" class="highlight-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel highlight-card pa-5 h-100">
             <p class="presc-n mb-1">{{ b.pct }}</p>
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ b.label }}</h3>
             <p class="mb-0 text-medium-emphasis">{{ b.detail }}</p>
@@ -237,7 +238,7 @@
         </VCol>
       </VRow>
 
-      <VCard variant="flat" class="warn-card pa-5 mt-4 mb-4">
+      <VCard variant="flat" class="cu-panel warn-card pa-5 mt-4 mb-4">
         <h3 class="text-subtitle-1 font-weight-bold mb-2">No se acumulan</h3>
         <p class="mb-0">{{ PATENTE_BONIFICACION_TRAP }}</p>
       </VCard>
@@ -245,7 +246,7 @@
       <h3 class="text-subtitle-1 font-weight-bold mb-2">
         Calendario de vencimientos {{ PATENTE_YEAR }}
       </h3>
-      <VCard variant="flat" class="plain-card pa-0 mb-2">
+      <VCard variant="flat" class="cu-panel pa-0 mb-2">
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
             <tr>
@@ -267,7 +268,7 @@
     <!-- Medios de pago -->
     <section id="como-pagar" class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">Cómo se paga la patente</h2>
-      <VCard variant="flat" class="plain-card pa-0 mb-2">
+      <VCard variant="flat" class="cu-panel pa-0 mb-2">
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
             <tr>
@@ -277,13 +278,13 @@
           </thead>
           <tbody>
             <tr v-for="c in PATENTE_PAYMENT_CHANNELS" :key="c.label">
-              <td data-label="Canal" class="font-weight-medium">{{ c.label }}</td>
+              <td data-label="" class="font-weight-medium">{{ c.label }}</td>
               <td data-label="Cómo" class="text-medium-emphasis">{{ c.detail }}</td>
             </tr>
           </tbody>
         </VTable>
       </VCard>
-      <VCard variant="flat" class="warn-card pa-5 mt-4">
+      <VCard variant="flat" class="cu-panel warn-card pa-5 mt-4">
         <h3 class="text-subtitle-1 font-weight-bold mb-2">¿Y con tarjeta OCA?</h3>
         <p class="mb-0">{{ PATENTE_OCA_NOTE }}</p>
       </VCard>
@@ -295,7 +296,7 @@
       <p class="text-body-2 text-medium-emphasis mb-3">
         Para motos de 500 cc o más, la alícuota está fijada a nivel nacional:
       </p>
-      <VCard variant="flat" class="plain-card pa-0 mb-2">
+      <VCard variant="flat" class="cu-panel pa-0 mb-2">
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
             <tr>
@@ -306,7 +307,7 @@
           </thead>
           <tbody>
             <tr v-for="r in motoRates" :key="r.vehicle">
-              <td data-label="Moto" class="font-weight-medium">{{ r.vehicle }}</td>
+              <td data-label="" class="font-weight-medium">{{ r.vehicle }}</td>
               <td data-label="Alícuota">{{ r.rate }}</td>
               <td data-label="Sobre qué" class="text-medium-emphasis">{{ r.base }}</td>
             </tr>
@@ -336,7 +337,7 @@
         >
           {{ drivingFine.norm }}
         </a>
-        <div class="fines-navigation d-flex flex-wrap ga-2 mt-4">
+        <div class="fines-navigation d-flex flex-wrap ga-2 mt-4 cu-actions">
           <VBtn
             :href="PATENTE_DEUDA_URL"
             target="_blank"
@@ -353,7 +354,7 @@
       </div>
 
       <h3 class="text-subtitle-1 font-weight-bold mb-2">La multa por mora</h3>
-      <VCard variant="flat" class="plain-card pa-0 mb-2">
+      <VCard variant="flat" class="cu-panel pa-0 mb-2">
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
             <tr>
@@ -374,7 +375,7 @@
       <h3 class="text-subtitle-1 font-weight-bold mb-2">Y después, los bloqueos</h3>
       <VRow>
         <VCol v-for="c in otherConsequences" :key="c.label" cols="12" md="6">
-          <VCard variant="flat" class="step-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h4 class="text-subtitle-1 font-weight-bold mb-1">{{ c.label }}</h4>
             <p class="mb-2 text-medium-emphasis">{{ c.detail }}</p>
             <VChip size="x-small" variant="tonal" color="info">{{ c.norm }}</VChip>
@@ -382,7 +383,7 @@
         </VCol>
       </VRow>
 
-      <VCard variant="flat" class="warn-card pa-5 pa-md-6 mt-4 mb-4">
+      <VCard variant="flat" class="cu-panel warn-card pa-5 pa-md-6 mt-4 mb-4">
         <div class="d-flex align-start">
           <VIcon icon="mdi-help-circle-outline" color="warning" class="mr-3 mt-1" />
           <div>
@@ -392,7 +393,7 @@
         </div>
       </VCard>
 
-      <VCard variant="flat" class="highlight-card pa-5 pa-md-6">
+      <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6">
         <p class="presc-n mb-1">{{ PATENTE_PRESCRIPTION_YEARS }} años</p>
         <h3 class="text-subtitle-1 font-weight-bold mb-2">Prescripción de la patente</h3>
         <p class="mb-2">{{ PATENTE_PRESCRIPTION_RULE }}</p>
@@ -405,13 +406,13 @@
       <h2 class="text-h5 font-weight-bold mb-4">El convenio de pago del SUCIVE</h2>
       <VRow>
         <VCol v-for="c in CONVENIO_FACTS" :key="c.label" cols="12" md="6">
-          <VCard variant="flat" class="plain-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ c.label }}</h3>
             <p class="mb-0 text-medium-emphasis">{{ c.detail }}</p>
           </VCard>
         </VCol>
       </VRow>
-      <VCard variant="flat" class="warn-card pa-5 mt-4">
+      <VCard variant="flat" class="cu-panel warn-card pa-5 mt-4">
         <h3 class="text-subtitle-1 font-weight-bold mb-2">
           Antes de firmar, si mirás la prescripción
         </h3>
@@ -430,20 +431,20 @@
     <!-- Reempadronar -->
     <section id="reempadronar" class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">Reempadronar en otro departamento</h2>
-      <VCard variant="flat" class="highlight-card pa-5 pa-md-6 mb-4">
+      <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6 mb-4">
         <p class="mb-0">{{ REEMPADRONAR_RULE }}</p>
       </VCard>
 
       <VRow>
         <VCol v-for="r in REEMPADRONAR_FACTS" :key="r.label" cols="12" md="6">
-          <VCard variant="flat" class="plain-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ r.label }}</h3>
             <p class="mb-0 text-medium-emphasis">{{ r.detail }}</p>
           </VCard>
         </VCol>
       </VRow>
 
-      <VCard variant="flat" class="plain-card pa-5 mt-4">
+      <VCard variant="flat" class="cu-panel pa-5 mt-4">
         <h3 class="text-subtitle-1 font-weight-bold mb-2">Cuánto cuesta</h3>
         <p class="mb-3 text-medium-emphasis">{{ REEMPADRONAR_COST_NOTE }}</p>
         <VBtn
@@ -481,24 +482,18 @@
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">{{ t('relatedHeading') }}</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">{{ t('relatedIntro') }}</p>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn
-          :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')"
-          variant="tonal"
-          size="small"
-        >
-          {{ t('debtPrescription') }}
-        </VBtn>
-        <VBtn :to="localePath('/guias/costos-de-tener-auto-uruguay')" variant="tonal" size="small">
-          {{ t('carCosts') }}
-        </VBtn>
-        <VBtn :to="localePath('/guias/transferir-un-auto-uruguay')" variant="tonal" size="small">
-          {{ t('transferCar') }}
-        </VBtn>
-        <VBtn :to="localePath('/a-quien-le-reclamo-uruguay')" variant="tonal" size="small">
-          {{ t('findAuthority') }}
-        </VBtn>
-      </div>
+      <RowList>
+        <RowItem :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')">{{
+          t('debtPrescription')
+        }}</RowItem>
+        <RowItem :to="localePath('/guias/costos-de-tener-auto-uruguay')">{{
+          t('carCosts')
+        }}</RowItem>
+        <RowItem :to="localePath('/guias/transferir-un-auto-uruguay')">{{
+          t('transferCar')
+        }}</RowItem>
+        <RowItem :to="localePath('/a-quien-le-reclamo-uruguay')">{{ t('findAuthority') }}</RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->
@@ -513,7 +508,7 @@
         de los valores 2027 se contrastaron el {{ deudaVerifiedAt }} con sucive.gub.uy. Es
         información de referencia: lo que resuelve la intendencia es lo que vale.
       </p>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list cu-sources">
         <li v-for="s in FINES_SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -686,33 +681,7 @@ useHead(() => ({
   color: rgb(var(--v-theme-link));
   font-weight: 600;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
 
-.trap-card,
-.step-card,
-.highlight-card,
-.plain-card,
-.warn-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .trap-card,
-.v-theme--light .step-card,
-.v-theme--light .highlight-card,
-.v-theme--light .plain-card,
-.v-theme--light .warn-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
-}
 .trap-card,
 .warn-card {
   border-color: rgba(var(--v-theme-warning), 0.5);
@@ -720,22 +689,11 @@ useHead(() => ({
 .highlight-card {
   border-color: rgba(var(--v-theme-primary), 0.45);
 }
-.step-card.has-deadline {
-  border-color: rgba(var(--v-theme-primary), 0.3);
-}
-
-.step-n,
 .presc-n {
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.2;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-variant-numeric: tabular-nums;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

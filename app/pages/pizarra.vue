@@ -6,7 +6,7 @@
         <span class="pz-date" data-testid="pizarra-date">{{ boardDate }}</span>
       </header>
 
-      <h1 class="pz-title">{{ t('pizarra.h1') }}</h1>
+      <h1 class="pz-title cu-section-title">{{ t('pizarra.h1') }}</h1>
 
       <!-- The board. One screen, four currencies, nothing to click through. -->
       <section class="pz-board" :aria-label="t('pizarra.boardLabel')">
@@ -58,30 +58,32 @@
            submitting reloads with ?c=<amount> and the server renders the
            multiplied board. With JS on, the input updates it as you type. -->
       <form class="pz-calc" method="get" action="" @submit.prevent="applyAmount">
-        <label class="pz-calc-label" for="pz-amount">{{ t('pizarra.amountLabel') }}</label>
-        <input
+        <VTextField
           id="pz-amount"
           v-model="amountInput"
           class="pz-input"
+          :label="t('pizarra.amountLabel')"
           type="text"
           inputmode="decimal"
           name="c"
           autocomplete="off"
+          hide-details
           :aria-label="t('pizarra.amountLabel')"
           data-testid="pizarra-amount"
         />
-        <button class="pz-btn" type="submit" data-testid="pizarra-calc">
+        <VBtn color="primary" variant="flat" height="48" type="submit" data-testid="pizarra-calc">
           {{ t('pizarra.calc') }}
-        </button>
-        <button
+        </VBtn>
+        <VBtn
           v-if="amount !== 1"
-          class="pz-btn pz-btn--ghost"
+          variant="outlined"
+          height="48"
           type="button"
           data-testid="pizarra-reset"
           @click="resetAmount"
         >
           {{ t('pizarra.reset') }}
-        </button>
+        </VBtn>
       </form>
 
       <!-- What dolar.uy does not have: the whole market, nothing filtered. -->
@@ -99,7 +101,7 @@
             <span class="pz-count">{{ group.rows.length }}</span>
           </h3>
           <div class="pz-table-wrap">
-            <table class="pz-table" :data-testid="`pizarra-table-${group.code}`">
+            <VTable class="pz-table cu-mobile-cards" :data-testid="`pizarra-table-${group.code}`">
               <thead>
                 <tr>
                   <th scope="col">{{ t('pizarra.house') }}</th>
@@ -114,22 +116,32 @@
                   :key="`${r.origin}-${r.type}`"
                   data-testid="pizarra-quote"
                 >
-                  <td>
-                    <NuxtLink :to="localePath(`/casa/${r.origin}`)" class="pz-link">{{
+                  <td data-label="" class="pz-cell-name">
+                    <NuxtLink :to="localePath(`/casa/${r.origin}`)" class="pz-link cu-link">{{
                       r.name
                     }}</NuxtLink>
                   </td>
-                  <td class="pz-r" :class="{ 'pz-best': r.bestBuy }">{{ money(scale(r.buy)) }}</td>
-                  <td class="pz-r" :class="{ 'pz-best': r.bestSell }">
+                  <td
+                    :data-label="t('pizarra.buy')"
+                    class="pz-r pz-cell-buy"
+                    :class="{ 'pz-best': r.bestBuy }"
+                  >
+                    {{ money(scale(r.buy)) }}
+                  </td>
+                  <td
+                    :data-label="t('pizarra.sell')"
+                    class="pz-r pz-cell-sell"
+                    :class="{ 'pz-best': r.bestSell }"
+                  >
                     {{ money(scale(r.sell)) }}
                   </td>
-                  <td>
+                  <td data-label="" class="pz-cell-kind">
                     <span class="pz-tag" :class="`pz-tag--${r.kind}`">{{ kindLabel(r.kind) }}</span>
                     <span v-if="r.type" class="pz-type">{{ r.type }}</span>
                   </td>
                 </tr>
               </tbody>
-            </table>
+            </VTable>
           </div>
         </div>
       </section>
@@ -137,14 +149,16 @@
       <footer class="pz-foot">
         <p class="pz-legend">{{ t('pizarra.disclaimer') }}</p>
         <nav class="pz-links" :aria-label="t('pizarra.moreLabel')">
-          <NuxtLink :to="localePath('/')" class="pz-link">{{ t('pizarra.linkHome') }}</NuxtLink>
-          <NuxtLink :to="localePath('/casas-de-cambio')" class="pz-link">{{
+          <NuxtLink :to="localePath('/')" class="pz-link cu-link">{{
+            t('pizarra.linkHome')
+          }}</NuxtLink>
+          <NuxtLink :to="localePath('/casas-de-cambio')" class="pz-link cu-link">{{
             t('pizarra.linkCasas')
           }}</NuxtLink>
-          <NuxtLink :to="localePath('/historico')" class="pz-link">{{
+          <NuxtLink :to="localePath('/historico')" class="pz-link cu-link">{{
             t('pizarra.linkHistory')
           }}</NuxtLink>
-          <NuxtLink :to="localePath('/desarrolladores')" class="pz-link">{{
+          <NuxtLink :to="localePath('/desarrolladores')" class="pz-link cu-link">{{
             t('pizarra.linkApi')
           }}</NuxtLink>
         </nav>
@@ -353,10 +367,7 @@ useHead(() => ({
 
 /* Headline step from the DESIGN.md ramp. */
 .pz-title {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
   margin: 8px 0 16px;
-  line-height: 1.2;
   letter-spacing: -0.01em;
 }
 
@@ -442,7 +453,7 @@ useHead(() => ({
 }
 
 .pz-who:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .pz-legend {
@@ -460,46 +471,8 @@ useHead(() => ({
   margin: 16px 0 8px;
 }
 
-.pz-calc-label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--pz-soft);
-}
-
 .pz-input {
-  flex: 0 1 152px;
-  background: rgb(var(--v-theme-surface));
-  border: 1px solid var(--pz-line);
-  border-radius: 8px;
-  color: rgb(var(--v-theme-on-surface));
-  padding: 8px 16px;
-  font-size: 1rem;
-  font-variant-numeric: tabular-nums;
-  min-height: 44px;
-}
-
-.pz-input:focus-visible,
-.pz-btn:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-link));
-  outline-offset: 2px;
-}
-
-.pz-btn {
-  background: rgb(var(--v-theme-primary));
-  color: rgb(var(--v-theme-on-primary));
-  border: 0;
-  border-radius: 8px;
-  font-weight: 700;
-  padding: 8px 16px;
-  min-height: 44px;
-  cursor: pointer;
-  font-size: 1rem;
-}
-
-.pz-btn--ghost {
-  background: transparent;
-  color: var(--pz-soft);
-  border: 1px solid var(--pz-line);
+  flex: 0 1 160px;
 }
 
 .pz-full {
@@ -528,36 +501,19 @@ useHead(() => ({
   font-weight: 400;
 }
 
-.pz-table-wrap {
-  overflow-x: auto;
-  border: 1px solid var(--pz-line);
-  border-radius: 12px;
-}
-
-.pz-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 1rem;
-}
-
-.pz-table th,
-.pz-table td {
-  padding: 8px 16px;
-  border-bottom: 1px solid var(--pz-line);
+/* Sólo las cifras y la etiqueta quedan en un renglón; el nombre de la casa parte donde haga
+   falta, así la tabla entra en la pantalla. */
+.pz-table .pz-r,
+.pz-tag {
   white-space: nowrap;
-  text-align: left;
 }
 
-.pz-table th {
-  font-size: 0.75rem;
-  letter-spacing: 0.0333em;
-  text-transform: uppercase;
-  color: var(--pz-soft);
-  font-weight: 700;
-}
-
-.pz-table tr:last-child td {
-  border-bottom: 0;
+/* Desde 600 px vuelve a ser una tabla. Si en una pantalla intermedia no entra, se desplaza
+   dentro de su marco en vez de ensanchar la página; en el teléfono no hay nada que desplazar. */
+@media (min-width: 600px) {
+  .pz-table-wrap {
+    overflow-x: auto;
+  }
 }
 
 .pz-r {
@@ -572,14 +528,8 @@ useHead(() => ({
   font-weight: 700;
 }
 
-.pz-link {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
-}
-
 .pz-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 /* Label step, and the tag borders are tinted from the theme's own signal
@@ -632,6 +582,49 @@ useHead(() => ({
   gap: 16px;
   margin-top: 8px;
   font-size: 1rem;
+}
+
+/* Teléfono: ninguna tabla se desliza de costado. Cada casa es una tarjeta de dos renglones
+   (cu-mobile-cards): el nombre con su tipo, y debajo la compra y la venta con su rótulo. A 360 px
+   las cuatro columnas medían 596 px en una pantalla de 326. */
+@media (max-width: 599.98px) {
+  .pz-table.cu-mobile-cards tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'name kind'
+      'buy sell';
+    column-gap: 16px;
+    align-items: baseline;
+    row-gap: 8px;
+    padding: 12px 16px;
+  }
+
+  .pz-table.cu-mobile-cards tbody td {
+    text-align: start;
+  }
+
+  .pz-table .pz-cell-name {
+    grid-area: name;
+  }
+
+  .pz-table.cu-mobile-cards .pz-cell-kind {
+    grid-area: kind;
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+
+  .pz-table .pz-cell-buy {
+    grid-area: buy;
+  }
+
+  .pz-table .pz-cell-sell {
+    grid-area: sell;
+  }
+
+  .pz-type {
+    margin-left: 4px;
+  }
 }
 
 @media (max-width: 480px) {

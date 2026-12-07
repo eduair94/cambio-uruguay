@@ -13,7 +13,7 @@
 <template>
   <VContainer class="rent-np py-6">
     <!-- Hero -->
-    <VCard class="overflow-hidden mb-5" elevation="4">
+    <VCard variant="elevated" class="overflow-hidden mb-5" elevation="4">
       <div class="rent-np__hero on-dark pa-6 pa-md-8">
         <p class="rent-np__eyebrow mb-3">Alquiler · Trabajadores independientes</p>
         <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-3">
@@ -79,28 +79,26 @@
 
         <p class="text-body-2 mb-3">{{ o.verdictWhy }}</p>
 
-        <div class="table-scroll">
-          <table class="spec cu-mobile-cards">
-            <tbody>
-              <tr>
-                <th scope="row">Qué te piden</th>
-                <td data-label="Qué te piden">
-                  <ul class="req-list">
-                    <li v-for="r in o.requirements" :key="r">{{ r }}</li>
-                  </ul>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">Techo</th>
-                <td data-label="Techo">{{ o.ceiling }}</td>
-              </tr>
-              <tr>
-                <th scope="row">Costo</th>
-                <td data-label="Costo">{{ o.cost }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <VTable class="spec cu-mobile-cards">
+          <tbody>
+            <tr>
+              <th scope="row">Qué te piden</th>
+              <td data-label="Qué te piden">
+                <ul class="req-list">
+                  <li v-for="r in o.requirements" :key="r">{{ r }}</li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Techo</th>
+              <td data-label="Techo">{{ o.ceiling }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Costo</th>
+              <td data-label="Costo">{{ o.cost }}</td>
+            </tr>
+          </tbody>
+        </VTable>
 
         <div class="d-flex flex-wrap ga-3 mt-3">
           <a
@@ -134,14 +132,14 @@
       </p>
 
       <VCard variant="outlined" class="pa-4">
-        <ol class="steps">
-          <li v-for="(s, i) in FORMALITY_STEPS" :key="s.step">
-            <strong>{{ i + 1 }}. {{ s.step }}.</strong> {{ s.detail }}
+        <StepList>
+          <StepListItem v-for="(s, i) in FORMALITY_STEPS" :key="s.step" :n="i + 1" :title="s.step">
+            {{ s.detail }}
             <NuxtLink v-if="s.link" :to="localePath(s.link)" class="text-caption d-block mt-1">
               Ver cómo →
             </NuxtLink>
-          </li>
-        </ol>
+          </StepListItem>
+        </StepList>
       </VCard>
     </section>
 
@@ -190,6 +188,11 @@
         <li>
           <NuxtLink :to="localePath('/que-empresa-abrir-uruguay')">
             Qué empresa te conviene abrir
+          </NuxtLink>
+        </li>
+        <li>
+          <NuxtLink :to="localePath('/tarjetas-sin-recibo-de-sueldo-uruguay')">
+            Tarjetas con beneficios sin recibo de sueldo
           </NuxtLink>
         </li>
         <li>
@@ -311,20 +314,9 @@ useHead({
 .opt-card {
   border-radius: 12px;
 }
-.table-scroll {
-  overflow-x: auto;
-}
-.spec {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
 .spec th,
 .spec td {
-  padding: 0.5rem 0.6rem;
   vertical-align: top;
-  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  text-align: left;
 }
 .spec th {
   width: 34%;
@@ -334,15 +326,6 @@ useHead({
 .req-list {
   margin: 0;
   padding-left: 1rem;
-}
-.steps {
-  margin: 0;
-  padding-left: 1.1rem;
-  font-size: 0.95rem;
-  line-height: 1.7;
-}
-.steps li + li {
-  margin-top: 0.75rem;
 }
 .related {
   margin: 0;

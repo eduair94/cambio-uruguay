@@ -260,7 +260,10 @@
     "regulatedAria": "Cotizaciones basadas en el registro oficial del Banco Central del Uruguay (BCU)",
     "houses": "+40 casas de cambio",
     "updated": "Actualizado cada 10 min",
-    "reviews": "Reseñas en Trustpilot"
+    "reviews": "Reseñas en Trustpilot",
+    "since": "En línea desde {year}",
+    "sinceAria": "Copias del sitio guardadas por Internet Archive desde el {date}",
+    "updatedAria": "Ver cuándo actualizó cada casa"
   },
   "a11y": {
     "swap": "Intercambiar monedas",
@@ -372,7 +375,7 @@
     "nav": "Noticias",
     "title": "Noticias del dólar en Uruguay",
     "metaTitle": "Noticias del Dólar en Uruguay Hoy",
-    "metaDescription": "Últimas noticias sobre la cotización del dólar y la economía en Uruguay, actualizadas a lo largo del día. Compará luego las cotizaciones en más de 40 casas de cambio.",
+    "metaDescription": "Hasta 12 titulares del dólar, cada uno con su medio y cuánto hace que salió, releídos cada 30 minutos, más un resumen con IA y la cotización al lado.",
     "intro": "Seguí las últimas noticias sobre el dólar, el peso uruguayo y la economía del país. Reunimos los titulares de los principales medios para que entiendas el contexto antes de comprar o vender, y después compares la cotización en tiempo real.",
     "updatedAuto": "Actualizado automáticamente a lo largo del día",
     "readMore": "Leer en la fuente",
@@ -389,7 +392,7 @@
     "nav": "Economía",
     "title": "Noticias de economía de Uruguay",
     "metaTitle": "Noticias de Economía de Uruguay Hoy",
-    "metaDescription": "Últimas noticias de economía de Uruguay por área —inflación, empleo y salarios, empresas, Banco Central, comercio exterior y fiscal—, reunidas de los principales medios y con un informe generado por inteligencia artificial.",
+    "metaDescription": "Hasta 36 titulares en seis áreas —IPC, empleo, empresas, BCU, comercio exterior y fiscal—, cada uno con su medio y su hora, releídos cada 30 minutos.",
     "intro": "Seguí la economía uruguaya en un solo lugar: reunimos los titulares de los principales medios por área —inflación, empleo y salarios, empresas, Banco Central, comercio exterior y fiscal— y sumamos un informe con inteligencia artificial que resume el panorama del día.",
     "updatedAuto": "Actualizado automáticamente a lo largo del día",
     "readMore": "Leer en la fuente",
@@ -490,33 +493,45 @@
     "cta": "Comparar cotizaciones"
   },
   "tour": {
-    "start": "Ver tour guiado",
+    "start": "¿Cómo funciona? (30 s)",
     "next": "Siguiente",
     "prev": "Anterior",
     "done_btn": "Listo",
     "welcome": {
-      "title": "Bienvenido a Cambio Uruguay",
-      "desc": "Te muestro en 30 segundos cómo sacar el mejor cambio. Podés cerrar cuando quieras."
-    },
-    "converter": {
-      "title": "Conversor en vivo",
-      "desc": "Convertí entre el dólar y +14 monedas con la cotización real de hoy."
-    },
-    "recommend": {
-      "title": "¿Dónde cambiar?",
-      "desc": "Te decimos en qué casa de cambio conviene operar para ganar más por tu plata."
-    },
-    "promo": {
-      "title": "Mirá cómo funciona",
-      "desc": "Un vistazo rápido a por qué comparar antes de cambiar."
-    },
-    "theme": {
-      "title": "Claro u oscuro",
-      "desc": "Cambiá el tema a tu gusto desde acá."
+      "title": "Cómo encontrar el mejor cambio",
+      "desc": "Un recorrido por el conversor, en menos de un minuto. Podés cerrar cuando quieras."
     },
     "done": {
-      "title": "¡Listo para ahorrar!",
-      "desc": "Explorá el comparador, las herramientas y el mapa desde el menú. ¡Buen cambio!"
+      "title": "¡Listo!",
+      "desc": "Si querés volver a verlo, el botón está arriba del conversor. ¡Buen cambio!"
+    },
+    "amount": {
+      "title": "¿Cuánto cambiás?",
+      "desc": "Escribí el monto o tocá un atajo. El resultado se calcula mientras escribís: no hace falta apretar nada."
+    },
+    "currencies": {
+      "title": "Qué moneda y hacia cuál",
+      "desc": "Elegí «De» y «A». El botón redondo del medio las invierte: de comprar dólares pasás a venderlos."
+    },
+    "house": {
+      "title": "¿Una casa en particular?",
+      "desc": "Dejá «La mejor» para ver la mejor cotización del mercado, o elegí tu banco o casa de cambio para ver la suya."
+    },
+    "result": {
+      "title": "El resultado",
+      "desc": "Lo que recibís con esa cotización. Las flechas del medio dan vuelta la pregunta: cuánto necesitás para recibir ese monto."
+    },
+    "filters": {
+      "title": "Dónde podés cambiar",
+      "desc": "Online exige tener cuenta en ese banco o fintech; presencial es el mostrador, sin ser cliente. Elegí tu departamento para ver sólo lo que tenés cerca."
+    },
+    "ranking": {
+      "title": "Dónde conviene",
+      "desc": "Las casas que mejor pagan y las que más barato venden, con lo que pagás o recibís en cada una. Tocá una para ver su historia."
+    },
+    "frozen": {
+      "title": "Precios congelados",
+      "desc": "La marca amarilla con días señala una casa que publica el mismo precio hace ese tiempo: puede estar desactualizado. Este botón las saca del ranking."
     }
   },
   "howItWorks": "¿Cómo funciona?",
@@ -624,6 +639,9 @@
   "intradayApi": {
     "nav": "API intradía"
   },
+  "showcase": {
+    "nav": "Quién usa nuestros datos"
+  },
   "openData": {
     "nav": "Datos abiertos"
   },
@@ -675,8 +693,8 @@
     "nav": "Conectar",
     "title": "Conectá con Cambio Uruguay",
     "subtitle": "Todas las formas de usar nuestras cotizaciones: web, API, asistentes IA, Telegram, Discord y newsletter.",
-    "metaTitle": "Conectar con Cambio Uruguay: API, MCP, Telegram, Discord y RSS",
-    "metaDescription": "Los 8 canales para consultar el dólar en Uruguay desde donde ya estás: la web, la API pública con OpenAPI, el servidor MCP para Claude y Cursor, el bot y el canal de Telegram, Discord, la newsletter y el blog con RSS.",
+    "metaTitle": "El dólar por API, MCP, Telegram y RSS",
+    "metaDescription": "Los 8 canales para consultar el dólar: web, API con OpenAPI, servidor MCP para Claude y Cursor, bot y canal de Telegram, Discord, newsletter y RSS.",
     "web": "Sitio web",
     "webText": "Cotizaciones en vivo y herramientas en el navegador.",
     "api": "API pública",
@@ -824,8 +842,8 @@
   "seo": {
     "homeTitle": "Dólar hoy: comparar +40 casas de cambio",
     "homeTitleLive": "Dólar hoy en Uruguay: desde ${sell}",
-    "homeDescriptionLive": "Dólar hoy en Uruguay: se vende desde ${sell} y se compra hasta ${buy} en {count} casas de cambio. Pizarras cada 10 minutos; también euro, real y peso argentino.",
-    "homeDescription": "Cotización del dólar en Uruguay hoy actualizada cada 10 minutos. Compara precios de compra y venta en más de 40 casas de cambio. Encuentra la mejor cotización del dólar, euro, real y peso argentino en Montevideo y todo Uruguay.",
+    "homeDescriptionLive": "Dólar hoy en Uruguay: se vende desde ${sell} y se compra hasta ${buy} en {count} casas de cambio, cada 10 minutos. También euro, real y peso argentino.",
+    "homeDescription": "Dólar hoy en Uruguay: compra y venta de más de 40 casas de cambio de Montevideo y el interior, cada 10 minutos. También euro, real y peso argentino.",
     "homeKeywords": "cotización del dólar en uruguay, cotización dólar uruguay hoy, precio del dólar en uruguay, dólar en uruguay hoy, cambio de dólar en uruguay, casas de cambio uruguay, cotización del euro en uruguay, comprar dólares uruguay, vender dólares uruguay, tipo de cambio uruguay, dólar blue uruguay, cotización peso argentino uruguay, cambio de moneda montevideo, casas de cambio montevideo, cotización del real en uruguay, dólar BROU hoy",
     "advancedTitle": "Cotizaciones avanzadas del dólar en Uruguay",
     "advancedDescription": "Filtrá las casas de cambio y las monedas, mirá el mapa de sucursales y encontrá la mejor cotización del dólar de Uruguay en tiempo real.",
@@ -1088,7 +1106,7 @@
   "guias": {
     "nav": "Guías",
     "tag": "GUÍAS",
-    "h1": "Guías sobre el dólar y el cambio de divisas en Uruguay",
+    "h1": "Guías de plata, trámites y derechos en Uruguay",
     "intro": "Guías prácticas y claras para entender el mercado cambiario uruguayo: cómo comprar dólares al mejor precio, qué significan los distintos tipos de cotización y cuándo conviene cambiar divisas.",
     "metaTitle": "Guías del dólar y casas de cambio",
     "metaDescription": "Más de 150 guías sobre dólar, bancos, BPS, DGI, alquiler e importación en Uruguay: qué dice la norma, cuánto cuesta y qué trámite hay que hacer.",
@@ -1102,12 +1120,36 @@
     "linkMontevideo": "Dólar en Montevideo",
     "ctaTitle": "Encontrá el mejor precio ahora",
     "ctaText": "Compará la cotización del dólar en más de 40 casas de cambio y operá con datos, no con corazonadas.",
-    "ctaButton": "Ver cotizaciones"
+    "ctaButton": "Ver cotizaciones",
+    "lead": "{n} guías con fuentes oficiales.",
+    "leadMore": "Buscá por palabra, elegí un tema o empezá por las más leídas.",
+    "searchLabel": "Buscar una guía",
+    "searchPlaceholder": "aguinaldo, Shein, prescripción…",
+    "themeLabel": "Tema",
+    "allThemes": "Todas",
+    "allThemesCount": "Todos los temas ({n})",
+    "newTitle": "Nuevas y actualizadas",
+    "countOne": "1 guía",
+    "countMany": "{n} guías",
+    "countTheme": "{count} de {theme}",
+    "countSearch": "{count} para «{q}»",
+    "sortLabel": "Orden",
+    "sortRead": "Más leídas",
+    "sortRecent": "Más recientes",
+    "readNote": "Primero las que más se leyeron desde Uruguay en los últimos 28 días (al {date}); las que todavía no tienen visitas siguen por fecha.",
+    "readNoteLink": "Ver las páginas más visitadas",
+    "recentNote": "De la más reciente a la más vieja.",
+    "themePage": "Ver la página del tema",
+    "emptyTitle": "Ninguna guía habla de «{q}»",
+    "emptyText": "Probá con otra palabra o con una más corta. Si es una pregunta concreta, el asistente la contesta con datos de todo el sitio.",
+    "askAi": "Preguntarle a la IA",
+    "searchSite": "Buscar en todo el sitio",
+    "clearSearch": "Borrar la búsqueda"
   },
   "platformComparison": {
     "nav": "Comparar plataformas",
     "metaTitle": "Cambio Uruguay vs DólarAhora vs Dólar Uruguay (2026)",
-    "metaDescription": "Comparación verificada de plataformas de cotización del dólar en Uruguay: cobertura, actualización, monedas, analítica, alertas, herramientas y acceso para desarrolladores.",
+    "metaDescription": "Cambio Uruguay, DólarAhora, Dólar Uruguay y cotizacion.uy en 16 criterios, con las 18 fuentes públicas de cada dato y dónde gana cada competidor.",
     "eyebrow": "COMPARATIVA VERIFICADA · URUGUAY",
     "title": "¿Qué plataforma de cotizaciones te conviene?",
     "subtitle": "Comparamos Cambio Uruguay, DólarAhora.uy, Dólar Uruguay y cotizacion.uy con información pública. La conclusión es clara, pero también mostramos dónde otra opción es mejor.",
@@ -1283,7 +1325,7 @@
     "h1": "Sobre Cambio Uruguay: metodología y fuentes",
     "intro": "Cómo funcionamos, de dónde vienen los datos y quién está detrás del comparador de cotizaciones del dólar en Uruguay.",
     "metaTitle": "Sobre Cambio Uruguay: metodología, fuentes y equipo",
-    "metaDescription": "Conocé la metodología de Cambio Uruguay: datos del Banco Central del Uruguay (BCU) y más de 40 casas de cambio, actualizados cada ~10 minutos. Independiente, gratuito y transparente.",
+    "metaDescription": "De dónde salen los datos: el BCU y más de 40 casas de cambio cada ~10 minutos, y qué es cada cotización (billete, cable, transferencia e interbancario).",
     "lastUpdated": "Última actualización: {date}",
     "whatTitle": "¿Qué es Cambio Uruguay?",
     "dataTitle": "Cómo obtenemos los datos",
@@ -1296,6 +1338,7 @@
     "freqTitle": "Con qué frecuencia se actualiza",
     "sourcesTitle": "Fuentes",
     "authorTitle": "Quién está detrás",
+    "archiveTitle": "Desde cuándo funcionamos",
     "independenceTitle": "Independencia y gratuidad",
     "disclaimerTitle": "Esto no es asesoramiento financiero",
     "disclaimerText": "La información de Cambio Uruguay es de carácter informativo y educativo. No constituye asesoramiento financiero, fiscal ni de inversión, ni una recomendación de compra o venta de divisas. Verificá siempre la cotización y las condiciones directamente con la casa de cambio antes de operar.",
@@ -1342,8 +1385,14 @@
     "resetSent": "Te enviamos un correo para restablecer la contraseña.",
     "magicSent": "Te enviamos un enlace de acceso. Revisá tu correo.",
     "verifySent": "Cuenta creada. Verificá tu correo para completar el registro.",
-    "tabPassword": "Correo y contraseña",
+    "tabPassword": "Contraseña",
     "tabMagic": "Enlace por correo",
+    "googlePending": "Conectando con Google…",
+    "googlePendingHint": "Terminá en la ventana de Google. Cuando vuelvas, la sesión queda iniciada sola.",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "popupBlocked": "El navegador bloqueó la ventana de Google. Permití las ventanas emergentes de este sitio y volvé a tocar «Continuar con Google», o entrá con tu correo.",
+    "storageBlocked": "El navegador bloquea lo que Google necesita para iniciar sesión (pasa con Brave Shields o en modo privado). Desactivá la protección para este sitio o entrá con tu correo.",
     "error": "No se pudo completar. Verificá los datos e intentá de nuevo."
   },
   "account": {
@@ -1398,15 +1447,15 @@
     "useCode": "o vincular con un código"
   },
   "dolarRecords": {
-    "title": "Dólar en Uruguay: máximos, mínimos e históricos",
-    "subtitle": "Récords y promedios de la cotización oficial del dólar.",
-    "max": "Máximo histórico",
-    "min": "Mínimo histórico",
+    "title": "Máximo y mínimo del dólar en los últimos 6 meses",
+    "subtitle": "Sobre los últimos 6 meses de la cotización oficial del dólar billete.",
+    "max": "Máximo del período",
+    "min": "Mínimo del período",
     "yearAgo": "Hace 1 año",
     "monthlyAvg": "Promedio del período",
-    "noData": "Sin datos históricos por ahora.",
-    "metaTitle": "Dólar en Uruguay: máximos, mínimos e históricos",
-    "metaDescription": "Máximo y mínimo histórico del dólar en Uruguay, valor de hace un año y promedio del período, según la cotización oficial del BCU.",
+    "noData": "Sin datos del período por ahora.",
+    "metaTitle": "Máximo y mínimo del dólar en 6 meses",
+    "metaDescription": "Máximo y mínimo del dólar en los últimos 6 meses, con la fecha de cada uno, y el promedio del período, sobre el dólar billete que publica el BCU.",
     "seeMoreIntro": "Mirá la",
     "seeToday": "cotización del dólar hoy",
     "seeMoreOr": "o el",
@@ -1423,8 +1472,11 @@
     "title": "¿Cuánto ahorrás comparando?",
     "amount": "Monto en dólares",
     "saving": "Ahorrás",
-    "vsAvg": "eligiendo la mejor casa vs el promedio del mercado",
-    "noData": "Cargando cotizaciones…"
+    "noData": "Cargando cotizaciones…",
+    "presets": "Montos rápidos",
+    "pct": "{pct} % menos que el promedio",
+    "bestLine": "En {house}, a {rate} por dólar",
+    "avgLine": "Al promedio de {count} casas ({rate})"
   },
   "dolarHoy": {
     "nav": "Dólar hoy",
@@ -1596,7 +1648,8 @@
       "antesDeSenar": "¿El auto tiene deudas?",
       "bancoOCasa": "¿Conviene cambiar en el banco?",
       "giro": "¿Dónde cobrás un giro?",
-      "queConviene": "¿Cuál te conviene?"
+      "queConviene": "¿Cuál te conviene?",
+      "subenOBajan": "¿Suben o bajan los precios?"
     },
     "enlaces": {
       "oportunidadesCompra": "Oportunidades de compra"
@@ -1732,6 +1785,7 @@
     "coeficienteReajusteAlquileres": "Reajuste de alquileres",
     "cobrarEnDolares": "Cobrás en dólares, gastás en pesos",
     "comisionesTransferencia": "Comisiones de transferencia entre bancos",
+    "cambiarDolaresItauPrex": "Cambiar dólares: de Itaú a Prex",
     "clonacionTarjetas": "Cómo clonan una tarjeta en Uruguay",
     "declaracionIrpf": "Declaración de IRPF",
     "creditoFiscalAlquiler": "Crédito fiscal por alquiler",
@@ -1743,6 +1797,7 @@
     "cuantoMePagan": "Cuánto me tienen que pagar",
     "vivirCon25000": "¿Se puede vivir con 25.000?",
     "vivirSalarioMinimo": "Vivir con el salario mínimo",
+    "salarioReal": "Salario real: ¿le gana a la inflación?",
     "trabajoEnNegro": "Denunciar trabajo en negro",
     "cobroNoAutorizado": "Me cobran algo que no autoricé",
     "aQuienLeReclamo": "¿A quién le reclamo?",
@@ -1755,6 +1810,7 @@
     "tiendasOnline": "Tiendas online: opiniones y datos",
     "ciberlunes": "CyberLunes y Black Friday",
     "cambiosDePrecio": "Cambios de precio",
+    "termometroMercado": "Termómetro del mercado",
     "dolarBlue": "Dólar blue hoy",
     "cotizacionesRegion": "Cotizaciones de la región",
     "brasilRuta": "¿Dólares o reales para Brasil?",
@@ -1765,6 +1821,7 @@
     "nearby": "Cerca de mí",
     "remittancePickup": "Cobrar un giro del exterior",
     "weekendOpen": "Abiertas el fin de semana",
+    "casasInterior": "En el interior del país",
     "cotizacionBcu": "Cotización del BCU",
     "feriadosCorrimiento": "Feriados que se corren al lunes",
     "feriadosDelAnio": "Feriados 2027 y fines de semana largos",
@@ -1783,6 +1840,7 @@
     "saludFinanciera": "Salud financiera",
     "apps": "Apps de dinero",
     "appsUtiles": "Apps útiles",
+    "cuantoCuestaUnEmpleado": "Cuánto cuesta un empleado",
     "appsHechasEnUruguay": "Apps hechas en Uruguay",
     "redditTopics": "Temas de dinero en Reddit",
     "tendencias": "Lo que Uruguay busca hoy",
@@ -1811,6 +1869,7 @@
     "monopatines": "Precio de monopatines eléctricos",
     "bicicletasElectricas": "Precio de bicicletas eléctricas",
     "productosVida": "Productos que te cambian la vida",
+    "emprendimientosInstagram": "Emprendimientos de Instagram",
     "derechosConsumidor": "Compré online y no me entregan",
     "estafas": "Me estafaron: qué hacer",
     "aduanaFaq": "Preguntas de aduana e importación",
@@ -1819,6 +1878,8 @@
     "importarCategorias": "Importar por categoría (qué paga cada cosa)",
     "impuestoTemu": "Impuesto Temu (compras del exterior)",
     "buscarConIa": "Buscar alquiler, auto o productos con IA",
+    "mcpIneUruguay": "Estadísticas del INE para tu IA (MCP)",
+    "odooTipoDeCambio": "Tipo de cambio en Odoo",
     "asistenteIa": "Asistente con IA (gratis)",
     "franquiciaAduana": "Franquicia y aduana (¿pago IVA?)",
     "recibirRegalos": "Recibir regalos del exterior",
@@ -1844,9 +1905,11 @@
     "tarjetasSocio": "Tarjetas de socio y beneficios",
     "tarjetas": "Tarjetas de crédito (tier list)",
     "tarjetasDebito": "Tarjetas de débito (tier list)",
+    "tarjetasSinRecibo": "Tarjetas sin recibo de sueldo",
     "limiteEfectivo": "Límite de efectivo (Ley 19.210)",
     "cheques": "Cheques: plazos y rebotes",
     "cuentaRemunerada": "Cuenta remunerada: la plata que rinde sola",
+    "dolaresAPesosRinden": "¿Conviene pasar dólares a pesos para que rindan?",
     "letrasRegulacionMonetaria": "Letras de Regulación Monetaria (LRM)",
     "pagarTodoConCredito": "¿Conviene pagar todo con la tarjeta de crédito?",
     "millaItau": "¿Cuánto vale una milla de Itaú?",
@@ -1891,17 +1954,27 @@
     "teletrabajo": "Teletrabajo",
     "usedCarRisks": "Autos con deuda o chocados",
     "usedCarMarketReport": "Informe del mercado de autos",
+    "motoMarketReport": "Informe del mercado de motos",
     "usedCarValuation": "¿Cuánto vale mi auto?",
+    "patenteCalculator": "Calculadora de patente",
+    "valuationComparison": "Comparativa de tasadores de autos",
     "usedCarAdvisor": "¿Qué auto comprar?",
     "usedCarCompare": "Comparar autos usados",
     "latinNcap": "Latin NCAP: estrellas",
     "sellUsedCar": "Vender tu auto",
     "comparadorTransporte": "Conviene auto, moto u ómnibus",
     "motosUsadas": "Precio de motos usadas",
+    "motoValuation": "¿Cuánto vale mi moto?",
+    "cortadorasCesped": "Cortadoras de césped",
+    "computadorasUsadas": "Computadoras usadas",
+    "preciosComponentesPc": "Precios de componentes de PC",
+    "oportunidadesComputadoras": "Oportunidades en computadoras",
+    "preciosNotebooks": "Precio de notebooks usadas",
     "paginasMasVisitadas": "Páginas más visitadas",
     "origenDelTrafico": "De dónde viene la gente",
     "fondoDeSolidaridad": "Fondo de Solidaridad",
-    "iass": "IASS (jubilaciones)"
+    "iass": "IASS (jubilaciones)",
+    "trabajoZafral": "Trabajo zafral o de temporada"
   },
   "sitemapPage": {
     "h1": "Mapa del sitio de Cambio Uruguay",
@@ -1975,7 +2048,7 @@
     "sell": "Venta",
     "empty": "Todavía no hay cambios que coincidan con estos filtros.",
     "error": "No pudimos actualizar los últimos cambios. Reintentaremos automáticamente.",
-    "metaTitle": "Últimos cambios de cotización en Uruguay, en vivo",
+    "metaTitle": "Últimos cambios de cotización, en vivo",
     "metaDescription": "Seguí los cambios reales de compra y venta de monedas en bancos y casas de cambio de Uruguay, actualizados automáticamente."
   },
   "rateAnalytics": {
@@ -2053,7 +2126,7 @@
     "housesCount": "casas",
     "empty": "No hay series disponibles para esta combinación de filtros.",
     "error": "No pudimos cargar las analíticas. Revisá los filtros e intentá nuevamente.",
-    "metaTitle": "Analíticas del dólar y cotizaciones por hora en Uruguay",
+    "metaTitle": "Analítica del dólar: cotizaciones por hora",
     "metaDescription": "Analizá cotizaciones por hora y período, compará casas de cambio por departamento y calculá la evolución de tu poder de compra."
   },
   "chairMarket": {
@@ -2083,6 +2156,7 @@
     "ratingCount": "{count} opiniones",
     "noRating": "Sin reseñas suficientes",
     "ratingAria": "{stars} de 5 estrellas según {count} opiniones",
+    "fewOpinions": "{count} opiniones: pocas para darle una nota",
     "sourcesTitle": "De dónde salen estos precios",
     "sourcesNote": "Los precios se leen todos los días de cada tienda y marketplace. Para poder compararlos, los publicados en dólares se convierten a pesos con la cotización de referencia del día (US$ 1 = $ {rate}); el precio original siempre se muestra en la ficha.",
     "sourceName": "Fuente",
@@ -2127,8 +2201,8 @@
       "any": "Cualquiera",
       "from": "Desde {stars} ★"
     },
-    "metaTitle": "Precios de sillas de escritorio en Uruguay: comparador diario",
-    "metaDescription": "Todas las sillas de escritorio a la venta en Uruguay en una sola tabla: Mercado Libre, tiendas uruguayas y Marketplace, con el precio de cada plataforma al lado y una fila por silla.",
+    "metaTitle": "Precios de sillas de escritorio, al día",
+    "metaDescription": "Una fila por silla y el precio de cada plataforma al lado: Mercado Libre, tiendas uruguayas y Marketplace, nuevas y usadas, releídos todos los días.",
     "breadcrumb": "Precios",
     "ogSubtitle": "{products} sillas y {offers} ofertas, releídas todos los días",
     "shareText": "Comparador de precios de sillas de escritorio en Uruguay",
@@ -2368,8 +2442,8 @@
     "moreReddit": "Ver más datos de Reddit",
     "ogTitle": "Sillas de escritorio según r/CharruaDevs",
     "ogSubtitle": "Tier list con comentarios reales, muestra y método abierto",
-    "metaTitle": "Mejores sillas de escritorio en Uruguay según r/CharruaDevs",
-    "metaDescription": "Mejores sillas de escritorio en Uruguay según posts, comentarios y respuestas de r/CharruaDevs, con pros, contras, precios locales y calculadora de presupuesto.",
+    "metaTitle": "Mejores sillas de escritorio: r/CharruaDevs",
+    "metaDescription": "Ranking de sillas de escritorio con los comentarios de r/CharruaDevs: tier S a D, pros y contras citados, precios locales y cero enlaces de afiliados.",
     "directory": {
       "kicker": "Directorio de precios",
       "title": "Y si ya sabés qué silla querés, mirá cuánto sale hoy",
@@ -2411,6 +2485,7 @@
     "eyebrow": "Transparencia",
     "title": "Dudas de Reddit resueltas",
     "subtitle": "Tenemos una cuenta que contesta preguntas de plata en subreddits uruguayos, citando la página del sitio de donde sale cada dato. Acá está todo lo que hizo: qué contestó, qué no, y cómo cayó cada respuesta.",
+    "metaDescription": "El registro completo del bot: qué porcentaje de hilos contestó, cuántos comentarios sobrevivieron, su puntaje promedio y por qué descartó el resto.",
     "account": "Cuenta",
     "updated": "Actualizado",
     "since": "Desde",
@@ -2447,6 +2522,12 @@
       "alive": "Publicado",
       "openThread": "Ver en Reddit",
       "none": "Todavía no contestó ninguno."
+    },
+    "drafts": {
+      "title": "Lo que habría contestado",
+      "subtitle": "Respuestas que el bot redactó y que pasaron todos sus controles —cifras con fuente, un revisor que confirma que la página contesta lo que se preguntó, enlace vivo— pero que no se enviaron: la cuenta no está habilitada para publicar en Reddit. El texto es el que habría salido, sin editar.",
+      "badge": "No enviada",
+      "more": "Ver {n} más"
     },
     "subs": {
       "title": "Dónde contesta"
@@ -2605,5 +2686,12 @@
   "sucursalesHeading": "{origin} en {location}: sucursales y horarios",
   "sucursalesHeadingAll": "{origin}: sucursales y horarios en Uruguay",
   "sucursalesCountSource": "{count} sucursales según el padrón del BCU",
-  "sucursalesBcuLink": "ver la institución en el BCU"
+  "sucursalesBcuLink": "ver la institución en el BCU",
+  "converterLive": {
+    "hint": "El resultado se actualiza solo",
+    "cta": "Ver dónde conviene"
+  },
+  "frozenFilter": {
+    "label": "Ocultar precios congelados"
+  }
 }

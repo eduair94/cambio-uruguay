@@ -1,6 +1,22 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { pickOption } from './support/vuetifySelect'
 import { analyzeRentalMarket, type RentalAnalysisCatalogue } from '../../utils/rentalAnalysis'
 import type { RentalZoneBoundaryCollection, RentalZoneResponse } from '../../utils/rentalZoneTypes'
+
+/** The map's controls are VSelects: their input is the combobox, the option is in the menu. */
+async function choose(scope: Locator, label: string, option: string) {
+  // `has` is resolved inside each candidate, so the inner locator starts at the page, not at the
+  // scope (a scope-rooted one would look for the scope again inside the select and never match).
+  const combobox = scope.page().getByRole('combobox', { name: label, exact: true })
+  await openSelect(scope.locator('.v-select, .v-autocomplete').filter({ has: combobox }))
+  await pickOption(scope.page(), option)
+}
+
+/** Opens a VSelect from its arrow: the combobox input sits under the chosen text, which takes the
+ *  click (Playwright reports it as intercepted). */
+async function openSelect(select: Locator) {
+  await select.locator('.v-field__append-inner').click()
+}
 
 test.use({ serviceWorkers: 'block', extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' } })
 test.setTimeout(120_000)
@@ -162,7 +178,7 @@ async function prepare(
     undefined,
     { timeout: 90_000 }
   )
-  await expect(page.locator('.rental-analysis__state [role="status"]')).toHaveCount(0)
+  await expect(page.locator('.rental-analysis__results > .loading-state')).toHaveCount(0)
   return requests
 }
 
@@ -186,7 +202,7 @@ test('map loads on request and switches same-currency mean, median, services and
   await cordon.press('Enter')
   const detail = page.getByTestId('analysis-map-detail')
   await expect(detail.locator('.analysis-map__value')).toContainText('25.000')
-  await map.locator('select[name="analysis-map-statistic"]').selectOption('median')
+  await choose(map, 'Precio', 'Mediana')
   await expect(detail.locator('.analysis-map__value')).toContainText('20.000')
   await expect(map.locator('path[data-zone-id="test-2"]')).toHaveAttribute('fill', '#d4d9df')
   await detail.getByRole('button', { name: 'Cerrar el panel de la zona' }).click()
@@ -195,18 +211,18 @@ test('map loads on request and switches same-currency mean, median, services and
   await cordon.press('Enter')
   await map.getByRole('button', { name: 'Servicios', exact: true }).click()
   await expect(detail.locator('.analysis-map__value')).toHaveText('11')
-  await map.locator('select[name="analysis-map-service"]').selectOption('pharmacy')
+  await choose(map, 'Servicios registrados', 'Farmacias')
   await expect(detail.locator('.analysis-map__value')).toHaveText('33')
   await map.getByRole('button', { name: 'Denuncias de delitos', exact: true }).click()
   await expect(detail.locator('.analysis-map__value')).toHaveText('110')
-  await map.locator('select[name="analysis-map-offense"]').selectOption('hurto')
+  await choose(map, 'Denuncias que querés ver', 'Hurtos')
   await expect(detail.locator('.analysis-map__value')).toHaveText('60')
   await expect(map.locator('path[data-zone-id="test-1"]')).toHaveAttribute('fill', '#d4d9df')
   await expect(map).not.toContainText(/999[.,]999[.,]999/)
   await map.scrollIntoViewIfNeeded()
   await page.screenshot({ path: test.info().outputPath('analysis-map-desktop-crime.png') })
   await map.getByRole('button', { name: 'Precio de alquiler', exact: true }).click()
-  await map.locator('.analysis-map__list summary').click()
+  await map.locator('.analysis-map__list .v-expansion-panel-title').click()
   await expect(map.locator('tbody tr')).toHaveCount(3)
   await detail.getByRole('button', { name: 'Analizar los alquileres de este barrio' }).click()
   await expect(page).toHaveURL(/neighborhood=Cord/)
@@ -262,7 +278,7 @@ for (const [locale, title, services] of [
     await expect(map.getByRole('heading', { name: title })).toBeVisible()
     await expect(map.locator('path[data-zone-id]')).toHaveCount(3)
     await map.getByRole('button', { name: services, exact: true }).click()
-    await map.locator('.analysis-map__list summary').click()
+    await map.locator('.analysis-map__list .v-expansion-panel-title').click()
     await map.locator('tbody').getByRole('button', { name: 'Cordón', exact: true }).click()
     await expect(
       page.getByTestId('analysis-map-detail').locator('.analysis-map__value')

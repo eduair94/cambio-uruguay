@@ -73,13 +73,14 @@ test('choose cards here, keep them on reload, and refresh benefits without anoth
 
   await page.reload()
   const picker = page.locator('.cards-picker')
-  await expect(picker.locator('summary')).toHaveText('Tus tarjetas (1)')
-  await expect(picker).not.toHaveAttribute('open')
+  const pickerTitle = picker.locator('.v-expansion-panel-title')
+  await expect(pickerTitle).toHaveText('Tus tarjetas (1)')
+  await expect(pickerTitle).toHaveAttribute('aria-expanded', 'false')
   await page.getByRole('button', { name: 'Ver si tengo descuento acá', exact: true }).click()
   await expect(page.getByText('Sí, con tu Itaú débito', { exact: true })).toBeVisible()
   expect(cardRequests).toEqual(['itau_debit'])
 
-  await picker.locator('summary').click()
+  await pickerTitle.click()
   const credit = page.getByRole('button', { name: 'BROU Crédito', exact: true })
   await credit.focus()
   await page.keyboard.press('Space')
@@ -94,8 +95,8 @@ test('choose cards here, keep them on reload, and refresh benefits without anoth
   expect(await page.evaluate(() => (window as any).__nearbyGpsCalls)).toBe(1)
 
   await page.getByRole('button', { name: 'Quitar todas', exact: true }).click()
-  await expect(picker.locator('summary')).toHaveText('Elegí tus tarjetas')
-  await expect(picker).toHaveAttribute('open')
+  await expect(pickerTitle).toHaveText('Elegí tus tarjetas')
+  await expect(pickerTitle).toHaveAttribute('aria-expanded', 'true')
   await expect(page.getByText('Comercio de prueba', { exact: true })).not.toBeVisible()
   await expect
     .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('bankos_cards_v1') || '[]')))

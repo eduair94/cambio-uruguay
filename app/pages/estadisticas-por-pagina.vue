@@ -22,7 +22,12 @@
       sólo lo ven las cuentas de <code>NUXT_ADMIN_EMAILS</code>.
     </p>
 
-    <VAlert v-if="pending" type="info" variant="tonal" class="mb-4">Cargando…</VAlert>
+    <LoadingState
+      v-if="pending"
+      variant="block"
+      class="mb-4"
+      label="Cargando el ranking de páginas…"
+    />
 
     <VAlert v-else-if="forbidden" type="error" variant="tonal" class="mb-4">
       Esta cuenta no está en la lista de administradores.
@@ -296,7 +301,7 @@
         </thead>
         <tbody>
           <tr v-for="f in snapshot.families.slice(0, 40)" :key="f.family">
-            <td data-label="Familia" class="pr-subject">{{ f.family }}</td>
+            <td data-label="" class="pr-subject">{{ f.family }}</td>
             <td data-label="Tramo" class="text-caption">
               {{ f.tier }} <span class="text-medium-emphasis">×{{ f.multiplier }}</span>
             </td>

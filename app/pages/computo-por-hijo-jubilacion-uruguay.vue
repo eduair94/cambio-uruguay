@@ -42,6 +42,7 @@
                 <VCol cols="12" sm="6">
                   <VTextField
                     v-model="childrenInput"
+                    variant="filled"
                     label="Hijos nacidos con vida o adoptados"
                     type="number"
                     inputmode="numeric"
@@ -54,6 +55,7 @@
                 <VCol cols="12" sm="6">
                   <VTextField
                     v-model="severeInput"
+                    variant="filled"
                     label="De esos, con discapacidad severa"
                     type="number"
                     inputmode="numeric"
@@ -167,7 +169,7 @@
               </thead>
               <tbody>
                 <tr v-for="scheme in CREDIT_SCHEMES" :key="scheme.id">
-                  <td data-label="Caja">
+                  <td data-label="">
                     <strong>{{ scheme.name }}</strong>
                     <VChip
                       class="ml-2"

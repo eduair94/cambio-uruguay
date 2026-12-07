@@ -9,7 +9,7 @@
 <template>
   <VContainer class="loan-np py-6">
     <!-- Hero -->
-    <VCard class="overflow-hidden mb-5" elevation="4">
+    <VCard variant="elevated" class="overflow-hidden mb-5" elevation="4">
       <div class="loan-np__hero on-dark pa-6 pa-md-8">
         <p class="loan-np__eyebrow mb-3">Préstamos · Sin recibo de sueldo</p>
         <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-3">
@@ -26,6 +26,8 @@
         </p>
       </div>
     </VCard>
+
+    <RelatedInline class="mb-5" />
 
     <!-- Las tres puertas -->
     <section class="mb-6" aria-labelledby="puertas-title">
@@ -82,32 +84,21 @@
         referencia: la que te obliga es el costo total que figura en tu contrato.
         <template v-if="asOfLabel">Tasas revisadas el {{ asOfLabel }}.</template>
       </p>
-      <VCard variant="outlined">
-        <VTable class="cu-mobile-cards loan-np__table" density="comfortable">
-          <thead>
-            <tr>
-              <th>Institución</th>
-              <th>Tipo</th>
-              <th class="text-right">TEA publicada</th>
-              <th>Clearing</th>
-              <th>Banco Central</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="r in rows" :key="r.id">
-              <td data-label="Institución" class="font-weight-medium">
-                <a :href="r.sourceUrl" target="_blank" rel="noopener noreferrer nofollow">{{
-                  r.name
-                }}</a>
-              </td>
-              <td data-label="Tipo">{{ r.segmentLabel }}</td>
-              <td data-label="TEA publicada" class="text-right text-no-wrap">{{ r.teaLabel }}</td>
-              <td data-label="Clearing">{{ r.clearingLabel }}</td>
-              <td data-label="Banco Central">{{ r.bcuLabel }}</td>
-            </tr>
-          </tbody>
-        </VTable>
-      </VCard>
+      <DataTableTools
+        :headers="lenderHeaders"
+        :items="rows"
+        noun="instituciones"
+        label="las instituciones que prestan sin recibo"
+      >
+        <template #item.name="{ item: r }">
+          <a :href="r.sourceUrl" target="_blank" rel="noopener noreferrer nofollow">{{ r.name }}</a>
+        </template>
+        <template #item.clearingLabel="{ item: r }">
+          <VChip size="small" variant="tonal" :color="CLEARING_TONES[r.clearing]">
+            {{ r.clearingLabel }}
+          </VChip>
+        </template>
+      </DataTableTools>
       <p class="text-body-2 mt-3 mb-0">
         El tope legal para un préstamo en pesos de menos de 10.000 UI a menos de un año es
         <strong>{{ capLabel }}</strong
@@ -132,7 +123,7 @@
         evaluación. Leído en la página de cada una el {{ fmtDate(CLEARING_REVIEWED) }}.
       </p>
       <VCard variant="outlined" class="mb-3">
-        <VTable class="cu-mobile-cards loan-np__table" density="comfortable">
+        <VTable class="cu-mobile-cards cu-stack-md loan-np__table" density="comfortable">
           <thead>
             <tr>
               <th>Institución</th>
@@ -145,7 +136,7 @@
           </thead>
           <tbody>
             <tr v-for="l in CLEARING_LENDERS" :key="l.name">
-              <td data-label="Institución" class="font-weight-medium">
+              <td data-label="" class="font-weight-medium">
                 <a :href="l.sourceUrl" target="_blank" rel="noopener noreferrer nofollow">{{
                   l.name
                 }}</a>
@@ -153,10 +144,10 @@
               <td data-label="¿Pide recibo?" class="text-no-wrap">
                 {{ PAYSLIP_LABELS[l.recibo] }}
               </td>
-              <td data-label="Qué dice del clearing">{{ l.dice }}</td>
-              <td data-label="Qué pide">{{ l.pide }}</td>
-              <td data-label="Tasa y gastos">{{ l.tasa }}</td>
-              <td data-label="Montos y plazos">{{ l.montos }}</td>
+              <td data-label="Qué dice del clearing" class="cu-cell-prose">{{ l.dice }}</td>
+              <td data-label="Qué pide" class="cu-cell-prose">{{ l.pide }}</td>
+              <td data-label="Tasa y gastos" class="cu-cell-prose">{{ l.tasa }}</td>
+              <td data-label="Montos y plazos" class="cu-cell-prose">{{ l.montos }}</td>
             </tr>
           </tbody>
         </VTable>
@@ -202,7 +193,7 @@
         {{ fmtDate(SOLO_CEDULA_REVIEWED) }} (las filas releídas después llevan su fecha).
       </p>
       <VCard variant="outlined" class="mb-4">
-        <VTable class="cu-mobile-cards loan-np__table" density="comfortable">
+        <VTable class="cu-mobile-cards cu-stack-md loan-np__table" density="comfortable">
           <thead>
             <tr>
               <th>Institución</th>
@@ -215,7 +206,7 @@
           </thead>
           <tbody>
             <tr v-for="l in SOLO_CEDULA_LENDERS" :key="l.name">
-              <td data-label="Institución" class="font-weight-medium">
+              <td data-label="" class="font-weight-medium">
                 <a :href="l.sourceUrl" target="_blank" rel="noopener noreferrer nofollow">{{
                   l.name
                 }}</a>
@@ -223,71 +214,62 @@
               <td data-label="¿Sólo cédula?" class="text-no-wrap">
                 {{ SOLO_CEDULA_LABELS[l.soloCedula] }}
               </td>
-              <td data-label="Qué pide">{{ l.pide }}</td>
-              <td data-label="Clearing">{{ l.clearing }}</td>
-              <td data-label="Tasa y gastos">
+              <td data-label="Qué pide" class="cu-cell-prose">{{ l.pide }}</td>
+              <td data-label="Clearing" class="cu-cell-prose">{{ l.clearing }}</td>
+              <td data-label="Tasa y gastos" class="cu-cell-prose">
                 {{ l.tasa }}
                 <div v-if="l.readOn" class="text-caption text-medium-emphasis">
                   Releído el {{ fmtDate(l.readOn) }}.
                 </div>
               </td>
-              <td data-label="Montos y plazos">{{ l.montos }}</td>
+              <td data-label="Montos y plazos" class="cu-cell-prose">{{ l.montos }}</td>
             </tr>
           </tbody>
         </VTable>
       </VCard>
 
       <h3 class="text-subtitle-1 font-weight-bold mb-1">
-        Topes de usura vigentes (Ley 18.212, tabla del BCU)
+        Topes de usura por segmento (Ley 18.212, BCU)
       </h3>
       <p class="text-body-2 text-medium-emphasis mb-3">
-        Tasas medias del período <strong>{{ capsPeriodo }}</strong
-        >, vigentes desde el <strong>{{ capSince }}</strong
-        >. El BCU republica la tabla todos los meses sobre una ventana móvil de tres meses: las
-        cuatro filas de consumo en pesos sin autorización de descuento salen de la grilla que el
-        sitio lee del BCU; las de dólares, autorización de descuento, retención de haberes y crédito
-        de nómina son una lectura, hecha el {{ fmtDate(BCU_CAPS_READ_ON) }}, de la Comunicación
-        {{ BCU_CAPS_COMUNICACION }} del BCU ({{ fmtDate(BCU_CAPS_COMUNICACION_DATE) }}). Tope =
-        media más 55 %; con retención de haberes, más 30 %; crédito de nómina, más 20 %; mora, más
-        80 %.
+        El BCU publica los topes todos los meses. Cada fila indica su fecha de vigencia. Las filas
+        tomadas del PDF corresponden al período <strong>{{ BCU_CAPS_PERIOD }}</strong
+        >. Los valores marcados como referencia histórica no se deben tomar como topes actuales:
+        consultá la
+        <a
+          href="https://www.bcu.gub.uy/Servicios-Financieros-SSF/Paginas/Tasas-Medias.aspx"
+          target="_blank"
+          rel="noopener noreferrer"
+          >publicación más reciente del BCU</a
+        >. Tope = media más 55 %; con retención de haberes, más 30 %; crédito de nómina, más 20 %;
+        mora, más 80 %.
       </p>
-      <VCard variant="outlined" class="mb-3">
-        <VTable class="cu-mobile-cards loan-np__table" density="comfortable">
-          <thead>
-            <tr>
-              <th>Segmento</th>
-              <th>Plazo</th>
-              <th class="text-right">Tasa media</th>
-              <th class="text-right">Tope</th>
-              <th class="text-right">Tope de mora</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="c in caps" :key="c.id">
-              <td data-label="Segmento">
-                {{ c.segment }}
-                <span v-if="!c.live" class="text-caption text-medium-emphasis">
-                  (lectura del PDF)</span
-                >
-              </td>
-              <td data-label="Plazo">{{ c.plazo }}</td>
-              <td data-label="Tasa media" class="text-right text-no-wrap">
-                {{ usuryPct(c.meanPct) }}
-              </td>
-              <td data-label="Tope" class="text-right text-no-wrap font-weight-medium">
-                {{ usuryPct(c.capPct) }}
-              </td>
-              <td data-label="Tope de mora" class="text-right text-no-wrap">
-                {{ c.moraPct != null ? usuryPct(c.moraPct) : '—' }}
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
-      </VCard>
+      <DataTableTools
+        :headers="capHeaders"
+        :items="caps"
+        noun="topes"
+        noun-gender="m"
+        label="los topes del BCU"
+        class="mb-3"
+      >
+        <template #item.segment="{ item: c }">
+          {{ c.segment }}
+          <span class="text-caption text-medium-emphasis"> ({{ capRowDate(c) }})</span>
+        </template>
+        <template #item.meanPct="{ item: c }">
+          {{ usuryPct(c.meanPct) }}
+        </template>
+        <template #item.capPct="{ item: c }">
+          {{ usuryPct(c.capPct) }}
+        </template>
+        <template #item.moraPct="{ item: c }">
+          {{ c.moraPct != null ? usuryPct(c.moraPct) : '—' }}
+        </template>
+      </DataTableTools>
       <p class="text-caption text-medium-emphasis mb-4">
-        Fuente: BCU — Tasas medias de interés,
+        Fuente de las filas históricas: BCU — Tasas medias de interés,
         <a :href="BCU_CAPS_SOURCE_URL" target="_blank" rel="noopener noreferrer">comunicación</a>
-        {{ BCU_CAPS_COMUNICACION }} (PDF), visto el {{ fmtDate(BCU_CAPS_READ_ON) }}. En dólares el
+        {{ BCU_CAPS_COMUNICACION }} (PDF, {{ fmtDate(BCU_CAPS_COMUNICACION_DATE) }}). En dólares el
         BCU publica una sola celda de consumo, sin partir por tramo de UI ni por autorización de
         descuento.
       </p>
@@ -430,6 +412,11 @@
           >
         </li>
         <li>
+          <NuxtLink :to="localePath('/tarjetas-sin-recibo-de-sueldo-uruguay')"
+            >Tarjetas con beneficios sin recibo de sueldo</NuxtLink
+          >
+        </li>
+        <li>
           <NuxtLink :to="localePath('/guias/prestamo-a-sola-firma-uruguay')"
             >El préstamo a sola firma: cuándo conviene</NuxtLink
           >
@@ -470,6 +457,7 @@ import { indicatorFromSlug, liveIndicatorReading } from '~/utils/indicators'
 import {
   BCU_CAPS_COMUNICACION,
   BCU_CAPS_COMUNICACION_DATE,
+  BCU_CAPS_IN_FORCE_SINCE,
   BCU_CAPS_PERIOD,
   BCU_CAPS_READ_ON,
   BCU_CAPS_SOURCE_URL,
@@ -499,6 +487,7 @@ import {
   BROU_RATES_IN_FORCE_SINCE,
   BROU_SPREAD_CALIFICADOS_3,
 } from '~/utils/retireeLoans'
+import type { DataTableToolsHeader } from '~/utils/tableTools'
 import { usuryPct } from '~/utils/usuryCaps'
 
 const localePath = useLocalePath()
@@ -599,7 +588,54 @@ const capSince = computed(() => fmtDate(liveCaps.value?.vigenteDesde || BCU_IN_F
 // The full grid for the "sólo con cédula" section: live rows where the BCU feed has them, dated
 // PDF readings for the rows it does not carry (marked as such in the table).
 const caps = computed(() => mergeNoPayslipCaps(NOPAYSLIP_CAPS, liveCaps.value?.rows))
-const capsPeriodo = computed(() => liveCaps.value?.periodo || BCU_CAPS_PERIOD)
+const capRowDate = (row: (typeof caps.value)[number]): string => {
+  if (!row.live) return `Referencia histórica (PDF): desde el ${fmtDate(BCU_CAPS_IN_FORCE_SINCE)}`
+  const source = liveCaps.value?.live ? 'Grilla del BCU' : 'Referencia histórica (grilla)'
+  return `${source}: desde el ${capSince.value}`
+}
+const lenderHeaders: DataTableToolsHeader<(typeof rows.value)[number]>[] = [
+  { title: 'Institución', key: 'name', cellProps: { class: 'font-weight-medium' } },
+  { title: 'Tipo', key: 'segmentLabel', stack: 'sub' },
+  {
+    title: 'TEA publicada',
+    key: 'teaLabel',
+    stack: 'lead',
+    align: 'end',
+    cellProps: { class: 'text-no-wrap' },
+    sortValue: r => r.teaSort,
+  },
+  { title: 'Clearing', key: 'clearingLabel', stack: 'fact' },
+  { title: 'Banco Central', key: 'bcuLabel', stack: 'fact' },
+]
+const capHeaders: DataTableToolsHeader<(typeof caps.value)[number]>[] = [
+  {
+    title: 'Segmento',
+    key: 'segment',
+    text: c => `${c.segment} (${capRowDate(c)})`,
+  },
+  { title: 'Plazo', key: 'plazo' },
+  {
+    title: 'Tasa media',
+    key: 'meanPct',
+    align: 'end',
+    cellProps: { class: 'text-no-wrap' },
+    text: c => usuryPct(c.meanPct),
+  },
+  {
+    title: 'Tope',
+    key: 'capPct',
+    align: 'end',
+    cellProps: { class: 'text-no-wrap font-weight-medium' },
+    text: c => usuryPct(c.capPct),
+  },
+  {
+    title: 'Tope de mora',
+    key: 'moraPct',
+    align: 'end',
+    cellProps: { class: 'text-no-wrap' },
+    text: c => (c.moraPct != null ? usuryPct(c.moraPct) : '—'),
+  },
+]
 const soloCedulaNames = computed(() =>
   SOLO_CEDULA_LENDERS.filter(l => l.soloCedula === 'si')
     .map(l => l.name)
@@ -701,7 +737,9 @@ useHead({
   margin-left: 0.25rem;
   font-size: 0.8rem;
 }
-.loan-np__table {
+/* Dos de estas tablas las dibuja DataTableTools, cuya tabla no lleva el atributo de este scope:
+   el selector va dentro de :deep() para alcanzarla, y sigue alcanzando las VTable de la página. */
+:deep(.loan-np__table) {
   font-variant-numeric: tabular-nums;
 }
 .checklist,

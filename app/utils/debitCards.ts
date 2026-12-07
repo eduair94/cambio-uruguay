@@ -242,7 +242,7 @@ export const DEBIT_CARDS: readonly DebitCard[] = Object.freeze([
       available: true,
       label: 'Sí — Inversión Violeta (pesos)',
       detail:
-        'Desde el 30/3/2026, el saldo en PESOS puede generar rendimiento diario si activás Inversión Violeta: la plata se suscribe al Fondo de Liquidez Inmediata (VALO AFISA, distribuido por Gletir), que solo compra papel del BCU y del Estado. Pide $4.000 la primera vez y no cobra comisión al usuario. El saldo en DÓLARES no rinde.',
+        'Desde el 30/3/2026, el saldo en PESOS puede generar rendimiento diario si activás Inversión Violeta: la plata se suscribe al Fondo de Liquidez Inmediata (VALO AFISA, distribuido por Gletir), que solo compra papel del BCU y del Estado. No exige carga mínima para activar; los términos prevén partidas de inversión desde $100. No cobra comisión directa al usuario. El saldo en DÓLARES no rinde.',
       productId: 'prex-inversion-violeta',
     },
     fxSpreadNote:
@@ -292,7 +292,7 @@ export const DEBIT_CARDS: readonly DebitCard[] = Object.freeze([
         publisher: 'Prex',
       },
       {
-        label: 'Prex lanza Inversión Violeta (FLI, VALO AFISA, Gletir; mínimo $4.000)',
+        label: 'Prex lanza Inversión Violeta (FLI, VALO AFISA, Gletir)',
         url: 'https://www.forbesuruguay.com/money/prex-lanza-inversion-violeta-herramienta-permite-invertir-dinero-cuenta-tenerlo-disponible-vez-n88459',
         publisher: 'Forbes Uruguay',
       },

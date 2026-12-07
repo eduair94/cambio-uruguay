@@ -19,6 +19,9 @@ const UNMASKED_PRE: Record<string, string> = {
   'pages/datos-abiertos-uruguay.vue': 'curl commands, MCP URLs and the attribution snippet',
   'pages/empresas.vue': 'a curl example without a key',
   'pages/buscar-con-ia.vue': 'MCP client configuration snippets',
+  'pages/mcp-ine-uruguay.vue': 'MCP client configuration snippets for the INE endpoint',
+  'pages/odoo-tipo-de-cambio-uruguay.vue':
+    'the Odoo module source, the XML-RPC script and its command',
   'pages/derechos-consumidor-compras-online.vue':
     'a complaint template with [placeholders], from the chosen scenario',
   'pages/estafas-uruguay.vue': 'a complaint template with [placeholders], from the chosen scenario',
@@ -35,7 +38,7 @@ const MUST_MASK: Record<string, string[]> = {
   'components/LocationPopup.vue': ['location_map'],
   'components/account/ApiKeysPanel.vue': ['api-keys-panel__code', 'api-keys-panel__secret'],
   'components/AccountMenu.vue': ['account-avatar'],
-  'components/watchlist/WatchlistSetup.vue': ['wl-current', 'wl-origins'],
+  'components/watchlist/WatchlistSetup.vue': ['wl-current', 'wl-origins', 'wl-origin-picker'],
   'pages/precio/[slug].vue': ['precios-cercanos'],
   'pages/mapa.vue': ['mapa-cercanos'],
   'pages/casa-de-cambio-cerca-de-mi.vue': ['nearby-list'],
@@ -45,7 +48,7 @@ const MUST_MASK: Record<string, string[]> = {
   'pages/denunciar-ruidos-molestos-uruguay.vue': ['noise-form', 'noise-text'],
   'pages/grabacion-sin-consentimiento-uruguay.vue': ['rec-form', 'rec-text'],
   // Born only with a reference point (v-if), so the mask applies when the element is created.
-  'pages/alquileres-uruguay.vue': ['rental-card__distance'],
+  'components/rentals/ListingCard.vue': ['rental-card__distance'],
 }
 
 interface TemplateNode {

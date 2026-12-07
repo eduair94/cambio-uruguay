@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         ¿Qué feriados se corren al lunes en Uruguay?
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         Sólo <strong>tres</strong>: el <strong>19 de abril</strong>, el
         <strong>18 de mayo</strong> y el <strong>12 de octubre</strong>. Todos los demás —las ocho
         fechas del artículo 2 de la <strong>Ley 16.805</strong>, más Carnaval y Semana de Turismo—
@@ -13,7 +13,7 @@
         contrario en todos lados.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
+      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-scale-balance" color="primary" class="mr-3 mt-1" />
           <div>
@@ -49,7 +49,7 @@
           </thead>
           <tbody>
             <tr v-for="fila in anio.filas" :key="fila.key">
-              <td data-label="Feriado">
+              <td data-label="">
                 <span class="font-weight-medium">{{ fila.nombre }}</span>
               </td>
               <td data-label="Fecha de la ley" class="text-no-wrap">
@@ -74,7 +74,7 @@
         </VTable>
       </div>
 
-      <VCard variant="flat" class="note-card pa-5">
+      <VCard variant="flat" class="note-card cu-surface pa-5">
         <p class="note-text mb-0">
           <VIcon icon="mdi-alert-circle-outline" color="warning" size="18" class="mr-1" />
           <strong>El 18 de mayo no es inamovible.</strong> Se repite mucho porque existe la Ley
@@ -104,7 +104,7 @@
         </thead>
         <tbody>
           <tr v-for="f in FERIADOS_FIJOS" :key="f.key">
-            <td data-label="Feriado">
+            <td data-label="">
               <span class="font-weight-medium">{{ f.nombre }}</span>
             </td>
             <td data-label="Cuándo" class="text-no-wrap">{{ f.cuando }}</td>
@@ -117,7 +117,7 @@
         </tbody>
       </VTable>
 
-      <VCard variant="flat" class="pay-card pa-5 pa-md-6 mt-6">
+      <VCard variant="flat" class="pay-card cu-surface pa-5 pa-md-6 mt-6">
         <div class="text-overline mb-2">Qué quiere decir «feriado pago»</div>
         <p class="callout-text mb-0">
           En los cinco feriados pagos —1.º de enero, 1.º de mayo, 18 de julio, 25 de agosto y 25 de
@@ -143,21 +143,15 @@
           los feriados de 2027 y sus seis fines de semana largos </NuxtLink
         >.
       </p>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn
-          :to="localePath('/casas-de-cambio-abiertas-fin-de-semana')"
-          variant="tonal"
-          size="small"
-        >
+      <RowList>
+        <RowItem :to="localePath('/casas-de-cambio-abiertas-fin-de-semana')">
           Casas abiertas fin de semana
-        </VBtn>
-        <VBtn :to="localePath('/sucursal')" variant="tonal" size="small">
-          Horarios por sucursal
-        </VBtn>
-        <VBtn :to="localePath('/casa-de-cambio-cerca-de-mi')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/sucursal')"> Horarios por sucursal </RowItem>
+        <RowItem :to="localePath('/casa-de-cambio-cerca-de-mi')">
           Casa de cambio cerca mío
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
@@ -342,12 +336,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .sources-note {
   max-width: 72ch;
@@ -359,13 +347,6 @@ useHead(() => ({
   line-height: 1.6;
 }
 
-.warn-card,
-.note-card,
-.pay-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 14px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .warn-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }
@@ -382,7 +363,7 @@ useHead(() => ({
   letter-spacing: 0.04em;
   margin-top: 0;
   margin-bottom: 8px;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .feriados-table :deep(th) {
@@ -401,6 +382,6 @@ useHead(() => ({
   line-height: 1.5;
 }
 .sources-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 </style>

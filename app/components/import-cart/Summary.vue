@@ -1,5 +1,5 @@
 <template>
-  <VCard class="summary" elevation="4">
+  <VCard variant="elevated" class="summary" elevation="4">
     <VCardItem>
       <VCardTitle class="d-flex align-center text-subtitle-1">
         <VIcon start color="primary">mdi-receipt-text-outline</VIcon>

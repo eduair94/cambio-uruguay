@@ -5,10 +5,10 @@
   Deliberately no combined score: each row keeps its own source, period and meaning.
 
   Inside a results card the seven rows doubled the card's height and pushed the price out of view,
-  so the block is a native disclosure: closed it costs two lines and still names the best and the
-  worst figure, which is what a reader comparing cards actually uses. Native <details> keeps it
-  keyboard-operable and printable without a modal, which would interrupt a scan that needs no
-  protected focus. The open/closed choice is shared by every card on the page and remembered: a
+  so the block is a collapsible (CollapsibleSection, the site's standard panel): closed it costs
+  two lines and still names the best and the worst figure, which is what a reader comparing cards
+  actually uses. An inline panel keeps it keyboard-operable without a modal, which would interrupt
+  a scan that needs no protected focus. The open/closed choice is shared by every card on the page and remembered: a
   reader who opens one card wants the same rows on the next one, not seven more clicks.
 
   A named group, not a <section>: a page of cards carried one region per card, several with the
@@ -22,16 +22,15 @@
     :aria-label="t('region', { name: zone.name })"
     data-testid="rental-zone-bars"
   >
-    <details class="zone-bars__disclosure" :open="open" @toggle="onToggle">
-      <summary class="zone-bars__summary" data-testid="rental-zone-bars-toggle">
-        <span class="zone-bars__summary-text">
+    <CollapsibleSection class="zone-bars__disclosure" :open="open" @update:open="setOpen">
+      <template #title>
+        <span class="zone-bars__summary-text" data-testid="rental-zone-bars-toggle">
           <span class="zone-bars__heading">
             {{ sameName ? t('heading') : t('headingNamed', { name: zone.name }) }}
           </span>
           <span v-if="digest" class="zone-bars__digest">{{ digest }}</span>
         </span>
-        <VIcon class="zone-bars__chevron" size="18" aria-hidden="true">mdi-chevron-down</VIcon>
-      </summary>
+      </template>
       <ul class="zone-bars__rows">
         <li
           v-for="row in rows"
@@ -51,11 +50,10 @@
           <span class="d-sr-only">{{ row.aria }}</span>
         </li>
       </ul>
-      <details class="zone-bars__method">
-        <summary>{{ t('method') }}</summary>
+      <CollapsibleSection class="zone-bars__method" :title="t('method')">
         <p>{{ t('methodHint') }}</p>
-      </details>
-    </details>
+      </CollapsibleSection>
+    </CollapsibleSection>
   </div>
 </template>
 
@@ -105,8 +103,7 @@ onMounted(() => {
     // Storage blocked: the default still works.
   }
 })
-const onToggle = (event: Event) => {
-  const next = (event.target as HTMLDetailsElement).open
+const setOpen = (next: boolean) => {
   if (next === open.value) return
   open.value = next
   try {
@@ -197,30 +194,12 @@ const digest = computed(() => {
 <style scoped>
 .zone-bars {
   min-width: 0;
-  padding-top: 4px;
-  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
-:where(.zone-bars) :where(p, ul) {
-  margin: 0;
-  padding: 0;
-}
-.zone-bars__summary {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding-block: 4px;
-  border-radius: 4px;
-  cursor: pointer;
-  list-style: none;
-}
-.zone-bars__summary::-webkit-details-marker {
-  display: none;
-}
-.zone-bars__summary:hover .zone-bars__heading,
-.zone-bars__summary:hover .zone-bars__chevron {
-  color: rgb(var(--v-theme-link));
+@layer vuetify-overrides.cu-reset {
+  :where(.zone-bars) :where(p, ul) {
+    margin: 0;
+    padding: 0;
+  }
 }
 .zone-bars__summary-text {
   min-width: 0;
@@ -240,13 +219,6 @@ const digest = computed(() => {
   font-size: 0.75rem;
   line-height: 1.4;
   color: rgba(var(--v-theme-on-surface), 0.76);
-}
-.zone-bars__chevron {
-  color: rgba(var(--v-theme-on-surface), 0.76);
-  transition: transform 150ms ease;
-}
-.zone-bars__disclosure[open] .zone-bars__chevron {
-  transform: rotate(180deg);
 }
 /*
  * The list owns the columns and every row borrows them (subgrid), so all tracks share one width and
@@ -329,21 +301,8 @@ const digest = computed(() => {
   font-size: 0.75rem;
   line-height: 1.4;
 }
-.zone-bars__method summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  cursor: pointer;
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-}
 .zone-bars__method p {
   margin-top: 4px;
   color: rgba(var(--v-theme-on-surface), 0.76);
-}
-@media (max-width: 599px) {
-  .zone-bars__summary {
-    min-height: 44px;
-  }
 }
 </style>

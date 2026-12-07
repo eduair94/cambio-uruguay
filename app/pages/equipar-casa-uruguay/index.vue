@@ -30,7 +30,7 @@ planner is client state only and never persists.
       <h2 id="canastas-title">{{ c.quickTitle }}</h2>
       <p class="section-intro">{{ c.quickIntro }}</p>
 
-      <p v-if="!baskets.length" class="empty-note">{{ c.noPrices }}</p>
+      <p v-if="!baskets.length" class="cu-note">{{ c.noPrices }}</p>
 
       <div v-else class="basket-grid">
         <article v-for="basket in baskets" :key="basket.key" class="basket-card">
@@ -50,12 +50,12 @@ planner is client state only and never persists.
             The guard, on screen. A total that quietly skipped the fridge is LOWER than the truth
             and reads as a better deal, so what could not be priced travels with the number.
           -->
-          <p v-if="!basket.complete" class="basket-missing">
+          <VAlert v-if="!basket.complete" color="warning" density="compact" class="basket-missing">
             <strong>{{ c.basketPartial }}.</strong>
             {{
               c.basketMissing.replace('{items}', basket.missing.map(row => row.label).join(', '))
             }}
-          </p>
+          </VAlert>
           <p v-else class="basket-ok">{{ c.basketComplete }}</p>
         </article>
       </div>
@@ -77,7 +77,7 @@ planner is client state only and never persists.
           </div>
         </div>
 
-        <p v-if="!byTier[tier]?.length" class="empty-note">{{ c.noData }}</p>
+        <p v-if="!byTier[tier]?.length" class="cu-note">{{ c.noData }}</p>
 
         <!--
           One card per CATEGORY, not per variant row. The first version was a table with a row per
@@ -139,7 +139,7 @@ planner is client state only and never persists.
                       }}</span>
                     </template>
                     <template v-else>
-                      <span class="sr-only">{{ c.colNew }}: </span>
+                      <span class="d-sr-only">{{ c.colNew }}: </span>
                       <span class="muted">{{ c.noData }}</span>
                     </template>
                   </span>
@@ -156,7 +156,7 @@ planner is client state only and never persists.
                       }}</span>
                     </template>
                     <template v-else>
-                      <span class="sr-only">{{ c.colUsed }}: </span>
+                      <span class="d-sr-only">{{ c.colUsed }}: </span>
                       <span class="muted">{{ c.noUsedData }}</span>
                     </template>
                   </span>
@@ -191,33 +191,45 @@ planner is client state only and never persists.
       <p class="section-intro">{{ c.calcIntro }}</p>
 
       <div class="calc-controls">
-        <label class="calc-budget">
-          <span>{{ c.calcBudget }}</span>
-          <input v-model="budgetInput" type="number" inputmode="numeric" min="0" step="1000" />
-        </label>
-        <label class="calc-toggle">
-          <input v-model="acceptUsed" type="checkbox" />
-          <span>{{ c.calcAcceptUsed }}</span>
-        </label>
+        <VTextField
+          v-model.number="budgetInput"
+          class="calc-budget"
+          :label="c.calcBudget"
+          type="number"
+          inputmode="numeric"
+          min="0"
+          step="1000"
+          hide-details
+        />
+        <VCheckbox
+          v-model="acceptUsed"
+          class="calc-toggle"
+          :label="c.calcAcceptUsed"
+          color="primary"
+          hide-details
+        />
         <VBtn variant="text" :disabled="!budgetInput && !owned.length" @click="resetPlan">
           {{ c.reset }}
         </VBtn>
       </div>
 
-      <details v-if="items.length" class="owned">
-        <summary>{{ c.calcOwnedTitle }}</summary>
+      <CollapsibleSection v-if="items.length" class="owned" :title="c.calcOwnedTitle">
         <p class="owned-hint">{{ c.calcOwnedHint }}</p>
         <ul class="owned-list">
           <li v-for="category in categories" :key="category.key">
-            <label>
-              <input v-model="owned" type="checkbox" :value="category.key" />
-              <span>{{ category.label }}</span>
-            </label>
+            <VCheckbox
+              v-model="owned"
+              :value="category.key"
+              :label="category.label"
+              color="primary"
+              density="compact"
+              hide-details
+            />
           </li>
         </ul>
-      </details>
+      </CollapsibleSection>
 
-      <p v-if="!budget" class="empty-note">{{ c.calcEmpty }}</p>
+      <p v-if="!budget" class="cu-note">{{ c.calcEmpty }}</p>
 
       <div v-else class="plan">
         <p class="plan-headline">
@@ -244,9 +256,9 @@ planner is client state only and never persists.
             <span class="plan-price">{{ equiparMoney(line.totalUyu) }}</span>
           </li>
         </ol>
-        <p v-if="plan.cutAt" class="plan-cut">
+        <VAlert v-if="plan.cutAt" color="warning" density="compact" class="plan-cut">
           {{ c.calcCut.replace('{item}', plan.cutAt.item.categoryLabel) }}
-        </p>
+        </VAlert>
         <p class="plan-footer">
           <span v-if="plan.leftoverUyu > 0">{{
             c.calcLeftover.replace('{amount}', equiparMoney(plan.leftoverUyu))
@@ -285,15 +297,14 @@ planner is client state only and never persists.
       <h2 id="method-title">{{ c.methodTitle }}</h2>
       <p v-for="(paragraph, index) in c.method" :key="index" class="method-p">{{ paragraph }}</p>
 
-      <details v-if="runs.length" class="sources">
-        <summary>{{ c.sourcesLabel }}</summary>
-        <ul class="source-list">
+      <CollapsibleSection v-if="runs.length" class="sources" :title="c.sourcesLabel">
+        <ul class="source-list cu-list-reset">
           <li v-for="run in runs" :key="run.key" :class="{ failed: !run.ok }">
             <strong>{{ run.label }}</strong>
             <span>{{ run.listings }} · {{ run.note }}</span>
           </li>
         </ul>
-      </details>
+      </CollapsibleSection>
     </section>
 
     <FaqSection :items="faqItems" :heading="c.faqTitle" :expanded="true" />
@@ -634,7 +645,7 @@ useHead(() => ({
   color: #64b5f6;
 }
 .section-nav a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .equipar-section {
   margin-top: 40px;
@@ -646,12 +657,6 @@ useHead(() => ({
 .section-intro {
   max-width: 68ch;
   opacity: 0.85;
-}
-.empty-note {
-  padding: 16px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.04);
-  font-size: 0.95rem;
 }
 
 /* Canastas */
@@ -697,9 +702,6 @@ useHead(() => ({
 }
 .basket-missing {
   margin-top: 12px !important;
-  padding: 12px 16px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-warning), 0.12);
   font-size: 0.8rem;
 }
 .basket-ok {
@@ -808,9 +810,7 @@ useHead(() => ({
    underline, so the card does not turn into a wall of blue. */
 .cat-name__link {
   color: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+  text-decoration: var(--cu-link-line);
 }
 .cat-name__link:hover {
   text-decoration-thickness: 2px;
@@ -903,88 +903,38 @@ useHead(() => ({
   opacity: 0.66;
   font-size: 0.8rem;
 }
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
 
 /* Planner */
 .calc-controls {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 16px;
+  align-items: center;
+  gap: 8px 16px;
   margin-top: 18px;
 }
 .calc-budget {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 0.875rem;
-}
-.calc-budget input {
-  width: 190px;
-  padding: 8px 12px;
-  border: 1px solid rgba(var(--v-border-color), 0.4);
-  border-radius: 8px;
-  background: transparent;
-  color: inherit;
-  font-size: 1rem;
+  flex: 0 0 220px;
+  max-width: 100%;
 }
 .calc-toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  font-size: 0.875rem;
+  flex: 0 0 auto;
 }
 .owned {
   margin-top: 18px;
 }
-.owned summary {
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 0.95rem;
-}
 .owned-hint {
+  margin-top: 0;
   font-size: 0.875rem;
   opacity: 0.75;
 }
+/* Each row is a VCheckbox (compact = 32 px tall, the whole label is the target: WCAG 2.5.8). */
 .owned-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 6px 16px;
+  gap: 0 16px;
   margin: 10px 0 0;
   padding: 0;
   list-style: none;
-}
-/*
- * The label IS the target. A bare checkbox renders at 13x13 here, and there are thirty-four of
- * them: WCAG 2.5.8 asks for 24x24, and a list of tick boxes you mis-tap is worse than no list.
- * Making the whole row clickable costs nothing and gives every one of them 32px.
- */
-.owned-list label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 32px;
-  padding: 2px 0;
-  cursor: pointer;
-  font-size: 0.875rem;
-}
-.owned-list input,
-.calc-toggle input {
-  width: 18px;
-  height: 18px;
-  flex: 0 0 18px;
-  cursor: pointer;
 }
 .plan {
   margin-top: 20px;
@@ -1023,9 +973,6 @@ useHead(() => ({
   white-space: nowrap;
 }
 .plan-cut {
-  padding: 12px 16px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-warning), 0.14);
   font-size: 0.875rem;
 }
 .plan-footer {
@@ -1045,8 +992,7 @@ useHead(() => ({
 }
 .note-card {
   padding: 16px;
-  border-left: 3px solid rgb(var(--v-theme-primary));
-  border-radius: 0 12px 12px 0;
+  border-radius: 12px;
   background: rgba(var(--v-theme-on-surface), 0.04);
 }
 .note-card h3 {
@@ -1067,15 +1013,7 @@ useHead(() => ({
 .sources {
   margin-top: 18px;
 }
-.sources summary {
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 0.95rem;
-}
 .source-list {
-  margin: 10px 0 0;
-  padding: 0;
-  list-style: none;
   font-size: 0.8rem;
 }
 .source-list li {

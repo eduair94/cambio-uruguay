@@ -19,9 +19,7 @@
       </div>
     </header>
 
-    <div v-if="pending" class="text-center py-12">
-      <v-progress-circular indeterminate color="primary" size="48" />
-    </div>
+    <LoadingState v-if="pending" variant="block" min-height="240px" :label="`${t('cargando')}…`" />
 
     <v-alert v-else-if="error || !data" type="error" variant="tonal">
       {{ t('estado.loadError') }}
@@ -294,7 +292,7 @@ defineOgImageComponent('Cambio', {
   text-decoration: none;
 }
 .casa-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .estado-table :deep(th) {
   font-weight: 700;

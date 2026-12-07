@@ -14,7 +14,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
 <template>
   <VContainer class="page py-6 py-md-10">
     <header class="hero mb-6">
-      <p class="eyebrow">CyberLunes y Black Friday · Uruguay</p>
+      <p class="cu-eyebrow">CyberLunes y Black Friday · Uruguay</p>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
         CyberLunes y Black Friday 2026 en Uruguay: ¿el descuento es real?
       </h1>
@@ -98,7 +98,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
 
       <div v-if="pastEditions.length" class="past-editions">
         <p class="text-subtitle-2 font-weight-bold mb-2">Ediciones anteriores</p>
-        <ul class="past-list">
+        <ul class="past-list cu-list-reset">
           <li v-for="edition in pastEditions" :key="edition.id">
             <span class="past-label">{{ edition.label }}</span>
             <span class="past-dates">{{ priceEventRangeLabel(edition) }}</span>
@@ -129,9 +129,9 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
         Un descuento sólo se juzga contra el precio de antes, y ese día la tienda te muestra el
         suyo, tachado, no el que cobraba la semana anterior.
       </p>
-      <ol class="howto-list">
-        <li>
-          <strong>Antes, fijate el precio de hoy.</strong> Cada aviso de
+      <StepList class="howto-list">
+        <StepListItem :n="1" title="Antes, fijate el precio de hoy.">
+          Cada aviso de
           <NuxtLink :to="localePath('/celulares-uruguay')">celulares</NuxtLink>,
           <NuxtLink :to="localePath('/sillas-escritorio-uruguay')">sillas de escritorio</NuxtLink>,
           <NuxtLink :to="localePath('/monopatines-electricos-uruguay')">monopatines</NuxtLink>,
@@ -147,27 +147,27 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
           <NuxtLink :to="localePath('/cambios-de-precio-uruguay')">cambios de precio</NuxtLink>
           publica qué avisos subieron y cuáles bajaron en los últimos días, cada uno contra su
           propio precio anterior.
-        </li>
-        <li>
-          <strong>Si es algo para la casa, guardalo.</strong> «Agregar a mi lista» en ese buscador
-          lo lleva a <NuxtLink :to="localePath(EQUIPAR_LISTA_PATH)">tu lista</NuxtLink>; ese día,
-          «Actualizar precios» te dice si cambió de precio o si ya no está publicado.
-        </li>
-        <li>
-          <strong>Esos días, volvé acá.</strong> La tabla de bajas reales lista las ofertas que
-          quedaron al menos 10 % debajo de su propio mínimo de 60 días, y la de tiendas cuenta
-          cuántos precios tachados quedaron por encima de lo que registramos. Además de la corrida
-          de todos los días, mientras dura cada edición el cálculo se repite cada hora.
-        </li>
-        <li>
+        </StepListItem>
+        <StepListItem :n="2" title="Si es algo para la casa, guardalo.">
+          «Agregar a mi lista» en ese buscador lo lleva a
+          <NuxtLink :to="localePath(EQUIPAR_LISTA_PATH)">tu lista</NuxtLink>; ese día, «Actualizar
+          precios» te dice si cambió de precio o si ya no está publicado.
+        </StepListItem>
+        <StepListItem :n="3" title="Esos días, volvé acá.">
+          La tabla de bajas reales lista las ofertas que quedaron al menos 10 % debajo de su propio
+          mínimo de 60 días, y la de tiendas cuenta cuántos precios tachados quedaron por encima de
+          lo que registramos. Además de la corrida de todos los días, mientras dura cada edición el
+          cálculo se repite cada hora.
+        </StepListItem>
+        <StepListItem :n="4">
           <strong>Si vas a pagar con tarjeta,</strong> en
           <NuxtLink :to="localePath('/descuentos-con-tarjeta-uruguay')"
             >descuentos con tarjeta</NuxtLink
           >
           elegís las tuyas y ves las promociones vigentes; con la sesión iniciada, te avisamos
           cuando aparece un descuento nuevo para ellas.
-        </li>
-      </ol>
+        </StepListItem>
+      </StepList>
     </section>
 
     <!-- ── Cómo medimos ─────────────────────────────────────────────────── -->
@@ -265,7 +265,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
           </thead>
           <tbody>
             <tr v-for="row in dropRows" :key="row.listingId">
-              <td data-label="Producto">{{ row.title }}</td>
+              <td data-label="">{{ row.title }}</td>
               <td data-label="Tienda">{{ row.sellerName }}</td>
               <td
                 :data-label="isToday ? 'Precio de hoy' : `Precio del ${snapshotDayLabel}`"
@@ -335,7 +335,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
           </thead>
           <tbody>
             <tr v-for="seller in sellerRows" :key="seller.sellerKey">
-              <td data-label="Tienda">{{ seller.sellerName }}</td>
+              <td data-label="">{{ seller.sellerName }}</td>
               <td data-label="Con precio tachado" class="text-right">{{ seller.withListPrice }}</td>
               <td data-label="Por encima del historial" class="text-right">
                 {{ seller.inflated }}
@@ -391,7 +391,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
     <!-- ── Enlaces relacionados ─────────────────────────────────────────── -->
     <section class="page-section" aria-labelledby="relacionados-title">
       <h2 id="relacionados-title" class="section-heading mb-3">Seguí comparando</h2>
-      <ul class="related-list">
+      <ul class="related-list cu-list-reset">
         <li>
           <NuxtLink :to="localePath('/descuentos-con-tarjeta-uruguay')"
             >Descuentos con tarjeta</NuxtLink
@@ -680,14 +680,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.eyebrow {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
-  margin-bottom: 4px;
-}
 .section-heading {
   font-size: 1.25rem;
   font-weight: 800;
@@ -709,7 +701,7 @@ useHead(() => ({
 .source-link {
   color: rgb(var(--v-theme-link));
   font-size: 0.8rem;
-  text-decoration: underline;
+  text-decoration: var(--cu-link-line);
 }
 
 /* Las ediciones que faltan, debajo del titular. Cada <p> declara su propio margen: el reset de
@@ -742,19 +734,10 @@ useHead(() => ({
 }
 
 .howto-list {
-  margin: 0;
-  padding-left: 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
   font-size: 0.9rem;
-  line-height: 1.6;
 }
 
 .past-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -819,9 +802,6 @@ useHead(() => ({
 }
 
 .related-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 14px;

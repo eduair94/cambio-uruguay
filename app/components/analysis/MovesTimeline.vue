@@ -1,8 +1,8 @@
 <template>
-  <VCard class="moves-timeline pa-5" elevation="4">
+  <VCard variant="elevated" class="moves-timeline pa-5" elevation="4">
     <h2 class="text-h6 font-weight-bold mb-4">{{ t('porQueDolar.timelineTitle') }}</h2>
 
-    <ul class="timeline-list">
+    <ul class="cu-list-reset">
       <li
         v-for="move in ordered"
         :key="move.date"
@@ -48,7 +48,7 @@
             <a
               v-for="(headline, i) in move.headlines"
               :key="i"
-              :href="headline.link"
+              :href="safeHref(headline.link)"
               target="_blank"
               rel="noopener noreferrer"
               class="headline-link d-block text-body-2"
@@ -69,6 +69,7 @@
 <script setup lang="ts">
 import { format, parseISO } from 'date-fns'
 import { attributeMove, type DriverDayMove } from '~/utils/attribution'
+import { safeHref } from '~/utils/safeHref'
 
 const props = defineProps<{
   moves: {
@@ -111,12 +112,6 @@ const pctClass = (direction: 'up' | 'down' | 'flat') =>
 /* A true chronological rail: order is real information here (this is a
    timeline of dated events), unlike the plain bordered rows used for the
    ranked driver list elsewhere on this page. */
-.timeline-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
 .timeline-item {
   display: flex;
   gap: 14px;
@@ -124,7 +119,6 @@ const pctClass = (direction: 'up' | 'down' | 'flat') =>
 
 .timeline-item--selected .timeline-content {
   background: rgba(var(--v-theme-primary), 0.07);
-  box-shadow: inset 3px 0 0 rgb(var(--v-theme-primary));
 }
 
 .timeline-rail {
@@ -189,13 +183,13 @@ const pctClass = (direction: 'up' | 'down' | 'flat') =>
 }
 
 .headline-link {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
 }
 
 .headline-link:hover,
 .headline-link:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 @media (prefers-reduced-motion: reduce) {

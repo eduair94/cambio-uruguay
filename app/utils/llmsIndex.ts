@@ -25,6 +25,7 @@ import {
   type OpenDataEndpoint,
 } from './openData'
 import { toolPath, type Tool } from './tools'
+import type { PublicFeed } from './publicFeeds'
 
 /**
  * Cada cuánto se renueva cada directorio, en palabras y sin horas: la cadencia sale de los crons de
@@ -52,6 +53,13 @@ export const LLMS_DIRECTORIO_FRESHNESS: Readonly<Record<string, string>> = Objec
   equipar: 'una lectura completa por día y una parcial cada hora',
   // currency-productos-vida: Mercado Libre por el puente, a las :13 de cuatro horas del día.
   'productos-vida': 'cuatro lecturas de Mercado Libre por día; cada producto lleva su fecha',
+  // currency-computadoras (diaria, todas las búsquedas) + currency-computadoras-hourly (novedades).
+  computadoras:
+    'novedades cada hora y lectura completa de Facebook Marketplace y Mercado Libre una vez por día',
+  // currency-cortacesped: una corrida diaria de todas las fuentes.
+  cortacesped: 'una lectura completa de Mercado Libre, Facebook Marketplace y las tiendas por día',
+  // currency-emprendimientos: once corridas por día; cada cuenta publicada se relee cada pocos días.
+  emprendimientos: 'cuentas nuevas todos los días; cada cuenta se vuelve a leer cada pocos días',
   // currency-store-profiles (semanal) + currency-store-reddit (sólo Reddit, cada noche).
   tiendas: 'un perfil por semana, cada señal con su propia fecha',
   // currency-precios (diaria); la fecha de cada precio es la que informa el local al SIPC.
@@ -136,6 +144,10 @@ export interface LlmsIndexInput {
     Pick<OpenDataEndpoint, 'ruta' | 'titulo' | 'licencia' | 'ejemplo'>
   >
   mcpToolsets: ReadonlyArray<Pick<AiToolset, 'title' | 'url' | 'tools'>>
+  /** Los feeds RSS públicos (`utils/publicFeeds.ts`), con su ruta y cada cuánto traen algo. */
+  feeds: ReadonlyArray<Pick<PublicFeed, 'title' | 'path' | 'description' | 'cadence'>>
+  /** Ruta del OPML con todos los feeds. */
+  feedsOpmlPath: string
 }
 
 const API_DOCS_URL = 'https://api.cambio-uruguay.com/api-docs'
@@ -221,6 +233,11 @@ function renderDirectorios(site: string, directorios: readonly DirectorioEntry[]
       'Evolución del precio de los alquileres',
       `${site}/evolucion-precio-alquileres-uruguay`,
       'serie diaria por barrio, tipo y dormitorios, con el nivel y la variación de la misma oferta por separado. Se recalcula una vez por día.'
+    ),
+    item(
+      'Termómetro del mercado',
+      `${site}/termometro-del-mercado-uruguay`,
+      'si suben, bajan o no tienen tendencia clara los alquileres, las viviendas, los autos usados y las cotizaciones, serie por serie y con el método escrito; precios pedidos, no de cierre. Se recalcula una vez por día, y cada mes deja un informe congelado en /termometro-del-mercado-uruguay/<AAAA-MM>.'
     ),
     item(
       'Todos los directorios',
@@ -330,6 +347,29 @@ function renderDatosAbiertos(
       `${site}/buscar-con-ia`,
       'cómo conectar Claude, ChatGPT o un editor al servidor MCP.'
     ),
+    item(
+      'Agent Skill',
+      'https://github.com/eduair94/cambio-uruguay/tree/main/skills/cambio-uruguay',
+      'skill para Claude, Codex, Gemini CLI o Cursor con un script en Python sin clave ni dependencias: cotizaciones y la mejor casa de cambio, BCU, alquileres, autos, nafta y las guías del sitio. En Claude Code: /plugin marketplace add eduair94/cambio-uruguay; en otros agentes: npx skills add eduair94/cambio-uruguay; zip en https://github.com/eduair94/cambio-uruguay/releases/download/skill/cambio-uruguay-skill.zip.'
+    ),
+  ])
+}
+
+/** Los feeds RSS: para un agente o una automatización que quiere enterarse de lo nuevo sin sondear. */
+function renderFeeds(
+  site: string,
+  feeds: LlmsIndexInput['feeds'],
+  opmlPath: LlmsIndexInput['feedsOpmlPath']
+): string {
+  return section('Feeds RSS', [
+    ...feeds.map(feed =>
+      item(feed.title, `${site}${feed.path}`, `RSS 2.0, ${feed.cadence}. ${feed.description}`)
+    ),
+    item(
+      'Todos los feeds en OPML',
+      `${site}${opmlPath}`,
+      'para importarlos de una vez en un lector; cómo usarlos, en /desarrolladores.'
+    ),
   ])
 }
 
@@ -365,6 +405,7 @@ export function renderLlmsIndex(input: LlmsIndexInput): string {
     renderHerramientas(site, input.tools),
     renderGuias(site, input.guideCount),
     renderDatosAbiertos(site, input.openDataEndpoints, input.mcpToolsets),
+    renderFeeds(site, input.feeds, input.feedsOpmlPath),
     renderOptional(site),
   ].join('\n\n')}\n`
 }

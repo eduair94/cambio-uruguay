@@ -20,7 +20,7 @@
     </p>
 
     <!-- Los dos topes, en pesos de hoy -->
-    <VCard variant="flat" class="cap-card pa-5 pa-md-6 mb-6">
+    <VCard variant="flat" class="cu-surface pa-5 pa-md-6 mb-6">
       <div class="text-overline text-medium-emphasis mb-2">El tope, en pesos de hoy</div>
       <VRow>
         <VCol v-for="r in SMALL_CLAIM_ROUTES" :key="r.id" cols="12" sm="6">
@@ -62,7 +62,7 @@
         </thead>
         <tbody>
           <tr v-for="r in SMALL_CLAIM_ROUTES" :key="r.id">
-            <td data-label="Vía" class="font-weight-medium" style="min-width: 180px">
+            <td data-label="" class="font-weight-medium" style="min-width: 180px">
               {{ r.label }}
               <div class="text-caption text-medium-emphasis">{{ r.articulo }}</div>
             </td>
@@ -97,7 +97,7 @@
 
     <!-- El timbre -->
     <h2 class="text-h6 font-weight-bold mb-2">Cuánto sale: el timbre del 1 %</h2>
-    <VCard variant="flat" class="cap-card pa-4 pa-md-5 mb-6">
+    <VCard variant="flat" class="cu-surface pa-4 pa-md-5 mb-6">
       <VRow class="align-center">
         <VCol cols="12" sm="6">
           <VTextField
@@ -368,14 +368,6 @@ useHead(() => ({
 .table-wrap {
   overflow-x: auto;
 }
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.cu-link:hover {
-  text-decoration: underline;
-}
 .sources {
   padding-left: 1.1rem;
   font-size: 0.9rem;
@@ -390,10 +382,5 @@ useHead(() => ({
 .content-list li {
   font-size: 0.9rem;
   margin-bottom: 4px;
-}
-.cap-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
 }
 </style>

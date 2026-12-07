@@ -46,6 +46,7 @@
               <VCol cols="12" md="6">
                 <VAutocomplete
                   v-model="form.ownOrigin"
+                  variant="filled"
                   :items="houseItems"
                   label="Tu casa (opcional)"
                   hint="Sin casa propia, el monitor sólo avisa movimientos y el resumen"
@@ -57,6 +58,7 @@
               <VCol cols="12" md="6">
                 <VAutocomplete
                   v-model="form.competitors"
+                  variant="filled"
                   :items="competitorItems"
                   :label="`Competidores (hasta ${MAX_COMPETITORS})`"
                   multiple
@@ -81,6 +83,7 @@
               <VCol cols="12" md="6">
                 <VSelect
                   v-model="form.currencies"
+                  variant="filled"
                   :items="[...MONITOR_CURRENCIES]"
                   label="Monedas"
                   multiple
@@ -138,6 +141,7 @@
               <VCol cols="12" sm="6">
                 <VSelect
                   v-model="form.channels.email"
+                  variant="filled"
                   :items="emailItems"
                   label="Correo"
                   density="comfortable"
@@ -149,7 +153,7 @@
               <p class="text-body-2 mb-2">
                 Vinculá tu Telegram para recibir los avisos al momento:
               </p>
-              <AccountTelegramLink />
+              <RowList stack><AccountTelegramLink /></RowList>
             </div>
 
             <VAlert v-if="saveError" type="error" variant="tonal" density="compact" class="mt-4">{{

@@ -21,8 +21,15 @@ export function compileComponent(path: string, id: string): string {
   return compileScript(descriptor, { id, inlineTemplate: true }).content
 }
 
-/** Evalúa el módulo compilado con `vue` real y los globales que el test inyecta. */
-export function evaluateComponent(source: string, globals: Record<string, unknown> = {}) {
+/**
+ * Evalúa el módulo compilado con `vue` real y los globales que el test inyecta. `modules` son los
+ * imports explícitos del componente (`~/utils/…`) que el test deja pasar; cualquier otro falla.
+ */
+export function evaluateComponent(
+  source: string,
+  globals: Record<string, unknown> = {},
+  modules: Record<string, unknown> = {}
+) {
   const { outputText } = ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   })
@@ -30,6 +37,7 @@ export function evaluateComponent(source: string, globals: Record<string, unknow
     exports: {} as { default?: vue.Component },
     require: (name: string) => {
       if (name === 'vue') return vue
+      if (name in modules) return modules[name]
       throw new Error(`Unexpected import: ${name}`)
     },
     ...vue,

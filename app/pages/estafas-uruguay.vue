@@ -1,7 +1,7 @@
 <template>
   <VContainer class="page py-6 py-md-10">
     <header class="hero mb-6">
-      <p class="eyebrow">Fraude y medios de pago · Uruguay</p>
+      <p class="cu-eyebrow">Fraude y medios de pago · Uruguay</p>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
         Me estafaron: ¿qué me tienen que devolver?
       </h1>
@@ -130,10 +130,12 @@
 
       <ClientOnly>
         <template #default>
-          <VCard v-if="radarPending" variant="flat" class="ladder pa-6 d-flex align-center">
-            <VProgressCircular indeterminate size="22" width="2" color="primary" class="mr-3" />
-            <span class="text-body-2 text-medium-emphasis">Leyendo los reportes…</span>
-          </VCard>
+          <LoadingState
+            v-if="radarPending"
+            variant="skeleton"
+            type="article@3"
+            label="Leyendo los reportes…"
+          />
 
           <template v-else-if="radar.length">
             <div class="radar">
@@ -150,7 +152,7 @@
                   >
                     {{ p.recent }} en los últimos 90 días
                   </VChip>
-                  <span class="text-caption text-medium-emphasis ml-auto">
+                  <span class="text-caption text-medium-emphasis cu-trail">
                     {{ p.reports }} reportes en total
                   </span>
                 </div>
@@ -167,7 +169,7 @@
                   <span class="text-body-2">{{ p.defence }}</span>
                 </VAlert>
 
-                <ul v-if="p.quotes.length" class="pattern-quotes mb-3">
+                <ul v-if="p.quotes.length" class="pattern-quotes cu-list-reset">
                   <li v-for="(q, i) in p.quotes" :key="i">
                     <a :href="q.permalink" target="_blank" rel="noopener noreferrer nofollow">
                       “{{ q.text }}”
@@ -205,9 +207,7 @@
           </template>
         </template>
         <template #fallback>
-          <VCard variant="flat" class="ladder pa-6">
-            <span class="text-body-2 text-medium-emphasis">Cargando los reportes…</span>
-          </VCard>
+          <LoadingState variant="skeleton" type="article@3" label="Cargando los reportes…" />
         </template>
       </ClientOnly>
     </section>
@@ -262,13 +262,20 @@
       </VRow>
     </section>
 
+    <!-- En video: un creador uruguayo que contesta lo mismo (utils/creatorVideos.ts) -->
+    <CreatorVideos
+      page="/estafas-uruguay"
+      title="Una estafa contada por quien casi cae, en video"
+      intro="Un creador uruguayo recibió una llamada de alguien que se hacía pasar por Prex. Cuenta en qué momento dudó y qué detalle lo salvó: es el mismo libreto que usan con cualquier banco o billetera. Si te sirve, suscribite a su canal."
+    />
+
     <!-- Sources -->
     <VCard variant="flat" class="sources-card pa-5 mb-6">
       <h2 class="text-subtitle-2 font-weight-bold mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Las normas, sin intermediarios
       </h2>
-      <ul class="sources-list">
+      <ul class="sources-list cu-sources-stack">
         <li v-for="(s, i) in sources" :key="i">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -552,14 +559,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.eyebrow {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
-  margin-bottom: 4px;
-}
 .section-heading {
   font-size: 1.25rem;
   font-weight: 800;
@@ -609,15 +608,6 @@ useHead(() => ({
   border: 1px solid rgba(var(--v-border-color), 0.14);
   border-radius: 12px;
 }
-.verdict.v-success {
-  border-left: 3px solid #16a34a;
-}
-.verdict.v-warning {
-  border-left: 3px solid #ca8a04;
-}
-.verdict.v-error {
-  border-left: 3px solid #dc2626;
-}
 .verdict-answer {
   font-size: 0.95rem;
   line-height: 1.7;
@@ -657,9 +647,6 @@ useHead(() => ({
   opacity: 0.75;
   line-height: 1.6;
 }
-.gap-card--bad {
-  border-left: 3px solid rgba(220, 38, 38, 0.6);
-}
 .letter-text {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.78rem;
@@ -685,7 +672,7 @@ useHead(() => ({
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .step-title {
   font-size: 0.92rem;
@@ -700,15 +687,6 @@ useHead(() => ({
   font-size: 0.75rem;
   opacity: 0.6;
 }
-.sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
-}
 
 /* Live radar */
 .radar {
@@ -718,7 +696,6 @@ useHead(() => ({
 }
 .pattern {
   border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-left: 3px solid rgba(202, 138, 4, 0.75);
   border-radius: 12px;
 }
 .pattern-how {
@@ -727,9 +704,6 @@ useHead(() => ({
   opacity: 0.9;
 }
 .pattern-quotes {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;

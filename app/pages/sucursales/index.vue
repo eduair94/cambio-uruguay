@@ -3,7 +3,7 @@
     <!-- Header Section -->
     <v-row>
       <v-col cols="12">
-        <v-card class="overflow-hidden" elevation="8">
+        <v-card variant="elevated" class="overflow-hidden" elevation="8">
           <div class="bg-gradient-to-r from-blue-600 to-purple-600 pa-6 on-dark">
             <v-row align="center" no-gutters>
               <v-col cols="12" md="8">
@@ -26,12 +26,17 @@
                   color="rgba(255,255,255,0.2)"
                   text-color="white"
                   size="large"
-                  class="me-2 mb-2"
+                  class="hero-chip me-2 mb-2"
                 >
                   <v-icon start>mdi-bank</v-icon>
                   {{ totalOrigins }} {{ $t('sucursales.casasDeCambio') }}
                 </v-chip>
-                <v-chip color="rgba(255,255,255,0.2)" text-color="white" size="large" class="mb-2">
+                <v-chip
+                  color="rgba(255,255,255,0.2)"
+                  text-color="white"
+                  size="large"
+                  class="hero-chip mb-2"
+                >
                   <v-icon start>mdi-map-marker</v-icon>
                   {{ totalLocations }} {{ $t('sucursales.ubicaciones') }}
                 </v-chip>
@@ -98,17 +103,17 @@
     </v-row>
 
     <!-- Loading State -->
-    <v-row v-if="pending">
-      <v-col cols="12" class="text-center mt-5">
-        <v-progress-circular indeterminate color="primary" size="64" />
-        <p class="mt-4 text-h6">{{ $t('sucursales.cargandoDatos') }}</p>
-      </v-col>
-    </v-row>
+    <LoadingState
+      v-if="pending"
+      variant="block"
+      min-height="240px"
+      :label="$t('sucursales.cargandoDatos')"
+    />
 
     <!-- Error State -->
     <v-row v-else-if="error">
       <v-col cols="12">
-        <v-alert type="error" prominent class="ma-4">
+        <v-alert variant="flat" type="error" prominent class="ma-4">
           <h3>{{ $t('errorCargarDatos') }}</h3>
           <p>{{ error.message || error }}</p>
         </v-alert>
@@ -185,6 +190,7 @@
               lg="3"
             >
               <v-card
+                variant="elevated"
                 class="exchange-house-card"
                 elevation="4"
                 hover
@@ -588,6 +594,7 @@ useHead(() => ({
 }
 
 .bg-gradient-to-r::before {
+  /* on-dark */
   content: '';
   position: absolute;
   top: 0;
@@ -646,8 +653,9 @@ useHead(() => ({
   box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1) !important;
 }
 
-/* Glassmorphism effect for chips - simplified for performance */
-.v-chip {
+/* The two counters over the hero gradient: glass chips (only those: the cards keep their tonal chips). */
+.hero-chip {
+  /* on-dark */
   backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.2);
 }

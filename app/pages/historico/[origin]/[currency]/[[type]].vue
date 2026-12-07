@@ -1,544 +1,537 @@
 <template>
   <VContainer fluid>
-    <!-- Exchange House Information Section -->
-    <v-row v-if="evolutionData?.localData">
-      <v-col cols="12">
-        <v-card class="overflow-hidden" elevation="8">
-          <div class="bg-gradient-to-r from-blue-600 to-purple-600 pa-3 on-dark">
-            <v-row align="center" no-gutters>
-              <v-col cols="12" md="8">
-                <div class="d-flex align-top">
-                  <v-avatar size="56" class="d-none d-md-flex me-4 bg-white">
-                    <v-icon size="32" color="primary">mdi-bank</v-icon>
-                  </v-avatar>
-                  <div>
-                    <p class="cu-eyebrow text-grey-lighten-2 mb-1">
-                      📈 {{ $t('historicoCotizaciones') }}
-                    </p>
-                    <h1 class="text-h6 text-sm-h5 text-md-h4 font-weight-bold text-white">
-                      {{
-                        isBcu
-                          ? bcuText.detailHeading(currencyLabel)
-                          : $t('historical.heading', {
-                              currency: currencyLabel,
-                              origin: exchangeHouseName,
-                            })
-                      }}
-                    </h1>
-                    <div class="d-flex flex-wrap ga-2 align-center mt-1">
-                      <v-chip color="secondary" size="small" class="hero-chip">
-                        {{ route.params.currency }}
-                      </v-chip>
-                      <v-chip
-                        v-if="route.params.type"
-                        color="accent"
-                        size="small"
-                        class="hero-chip"
-                      >
-                        {{ (route.params.type as string).toUpperCase() }}
-                      </v-chip>
-                    </div>
-                    <div class="my-3">
-                      <CollapsibleChips
-                        :items="evolutionData.localData.departments"
-                        :max-visible="2"
-                        size="small"
-                        text-color="white"
-                        chip-class="me-1 mb-1"
-                        icon="mdi-map-marker"
-                        :icon-size="16"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </v-col>
-              <v-col cols="12" md="4" class="text-center text-md-right">
-                <div class="d-flex flex-row flex-wrap justify-start justify-md-end ga-2">
-                  <v-btn
-                    v-if="isBcu || evolutionData.localData.website"
-                    :href="isBcu ? BCU_HISTORY_SOURCE : evolutionData.localData.website"
-                    target="_blank"
-                    color="white"
-                    variant="outlined"
-                    size="small"
-                    class="text-decoration-none"
-                  >
-                    <v-icon start>mdi-web</v-icon>
-                    {{ isBcu ? bcuText.source : $t('sitioWeb') }}
-                  </v-btn>
-                  <v-btn
-                    v-if="!isBcu && evolutionData.localData.maps"
-                    :href="evolutionData.localData.maps"
-                    target="_blank"
-                    color="white"
-                    variant="outlined"
-                    size="small"
-                    class="text-decoration-none"
-                  >
-                    <v-icon start>mdi-map</v-icon>
-                    {{ $t('ubicacion') }}
-                  </v-btn>
-                  <v-btn
-                    v-if="!isBcu && evolutionData.localData.bcu"
-                    :href="evolutionData.localData.bcu"
-                    target="_blank"
-                    color="white"
-                    variant="outlined"
-                    size="small"
-                    class="text-decoration-none"
-                  >
-                    <v-icon start>mdi-shield-check</v-icon>
-                    BCU
-                  </v-btn>
-                </div>
-              </v-col>
-            </v-row>
-          </div>
+    <VAlert v-if="error && !loading" type="error" variant="flat" prominent class="mb-6">
+      <h3>{{ $t('errorCargarDatos') }}</h3>
+      <p>{{ error.message || error }}</p>
+      <VBtn color="error" variant="text" @click="refresh()">{{ $t('reintentar') }}</VBtn>
+    </VAlert>
+    <LoadingState
+      v-else-if="!evolutionData"
+      variant="block"
+      min-height="240px"
+      :label="$t('cargandoDatosHistoricos')"
+    />
 
-          <!-- The answer, in server-rendered plain text: the figure the search
-               query asked for, before any chart, selector or spinner. Suppressed
-               entirely when the payload is incomplete — a finance page states no
-               rate rather than a partial one. -->
-          <v-card-text v-if="answerFacts" class="cu-answer pa-4">
-            <p class="text-body-1 mb-0">
-              {{ answerSentence }}
-              <time :datetime="answerFacts.asOf" class="text-medium-emphasis">
-                {{
-                  isBcu
-                    ? `${bcuText.recordDate}: ${asOfDate}`
-                    : $t('historical.asOf', { date: asOfDate })
-                }}
-              </time>
-            </p>
+    <!-- Encabezado con el precio, y a su lado (debajo en el teléfono) las pestañas: Histórico, Cómo
+         cambiar y Sucursales. Las tres van enteras en el HTML del servidor (`eager`, `v-show`): lo
+         que no se ve igual se indexa. Cada contenedor de una pestaña lleva `data-history-tab`, que
+         es como un ancla (#historico, #como-cambiar-brou…) sabe cuál abrir. -->
+    <div v-if="evolutionData?.localData" class="cu-hist" @click="onAnchorClick">
+      <div class="cu-hist__grid">
+        <header class="cu-hist__head">
+          <h1 class="cu-hist__h1">
+            {{
+              isBcu
+                ? bcuText.detailHeading(currencyLabel)
+                : $t('historical.heading', {
+                    currency: currencyLabel,
+                    origin: exchangeHouseName,
+                  })
+            }}
+          </h1>
 
-            <!-- Records for THIS casa and THIS currency: facts no single-rate
-                 competitor can publish, and unique text per URL, which is what
-                 the near-identical templates lacked. -->
-            <p v-if="isBcu" class="text-body-2 text-medium-emphasis mt-2 mb-0">{{ bcuScope }}</p>
-            <dl v-if="periodRecords" class="cu-records mt-4 mb-0">
-              <div class="cu-record">
-                <dt>{{ $t('records.max') }}</dt>
-                <dd>
-                  ${{
-                    isBcu
-                      ? formatBcuNumber(periodRecords.max.value, locale)
-                      : formatRate(periodRecords.max.value, localeTag)
-                  }}
-                  <span class="text-medium-emphasis">
-                    · {{ formatDay(periodRecords.max.date) }}
-                  </span>
-                </dd>
+          <!-- Una casa con dos precios (BROU: pizarra y eBROU): se mira uno por vez, y todo lo de
+               la página —cifras, gráfico, récords, cambios y tabla— es de ése. -->
+          <VBtnToggle
+            v-if="series.length > 1"
+            v-model="pickedType"
+            color="primary"
+            class="cu-btn-grid"
+            mandatory
+            role="group"
+            :aria-label="tx('pickSeries')"
+            data-testid="history-series"
+          >
+            <VBtn
+              v-for="type in series"
+              :key="type"
+              :value="type"
+              :aria-pressed="type === activeType"
+            >
+              {{ seriesLabel(type) }}
+            </VBtn>
+          </VBtnToggle>
+          <p v-else-if="!isBcu && activeType" class="cu-hist__soft">
+            {{ seriesLabel(activeType) }}
+          </p>
+
+          <!-- The answer, in server-rendered plain text: the figure the search query asked for,
+               before any chart or selector. Suppressed entirely when the payload is incomplete: a
+               finance page states no rate rather than a partial one. -->
+          <template v-if="answerFacts && !isBcu">
+            <dl class="cu-hist__now" data-testid="history-now">
+              <div>
+                <dt>{{ tx('sellsAt') }}</dt>
+                <dd>$ {{ formatRate(answerFacts.sell, localeTag) }}</dd>
               </div>
-              <div class="cu-record">
-                <dt>{{ $t('records.min') }}</dt>
-                <dd>
-                  ${{
-                    isBcu
-                      ? formatBcuNumber(periodRecords.min.value, locale)
-                      : formatRate(periodRecords.min.value, localeTag)
-                  }}
-                  <span class="text-medium-emphasis">
-                    · {{ formatDay(periodRecords.min.date) }}
-                  </span>
-                </dd>
-              </div>
-              <div v-if="periodRecords.biggest" class="cu-record">
-                <dt>{{ $t('records.biggestMove') }}</dt>
-                <dd>
-                  {{ formatChangePct(periodRecords.biggest.pct, localeTag) }} %
-                  <span class="text-medium-emphasis">
-                    · {{ formatDay(periodRecords.biggest.date) }}
-                  </span>
-                </dd>
-              </div>
-              <div v-if="periodRecords.daysSinceHigh !== null" class="cu-record">
-                <dt>{{ $t('records.daysSinceHigh') }}</dt>
-                <dd>{{ $t('records.days', { days: periodRecords.daysSinceHigh }) }}</dd>
+              <div>
+                <dt>{{ tx('buysAt') }}</dt>
+                <dd>$ {{ formatRate(answerFacts.buy, localeTag) }}</dd>
               </div>
             </dl>
-            <p v-if="streakSentence" class="text-body-2 text-medium-emphasis mt-2 mb-0">
-              {{ streakSentence }}
+            <p class="cu-hist__soft" data-testid="history-move">
+              {{ moveSentence }}
+              <strong v-if="!quoteIsFromToday" class="cu-hist__stale">
+                {{ tx('stale', { date: asOfDate }) }}
+              </strong>
             </p>
+          </template>
 
-            <!-- Espejo de otra pizarra: en vez de repetir los récords de la fuente, se publica
-                 por qué no los hay. Texto único de esta URL, y el dato que el lector vino a
-                 buscar cuando compara cuatro casas con el mismo precio. -->
-            <VAlert
-              v-if="mirror"
-              type="info"
-              variant="tonal"
-              density="comfortable"
-              class="mt-4 mb-0"
-            >
-              <div class="font-weight-medium mb-1">
-                {{ $t('mirror.title', { source: mirror.sourceName }) }}
-              </div>
-              <p class="mb-2 text-body-2">
-                {{ $t('mirror.body', { casa: exchangeHouseName, source: mirror.sourceName }) }}
-              </p>
-              <VBtn
-                :to="localePath(mirrorSourcePath(mirror))"
-                size="small"
-                variant="tonal"
-                density="comfortable"
-              >
-                {{ $t('mirror.cta', { source: mirror.sourceName }) }}
+          <template v-if="isBcu">
+            <p v-if="answerFacts" class="mb-0">
+              {{ answerSentence }}
+              <time :datetime="answerFacts.asOf" class="cu-hist__soft">
+                {{ `${bcuText.recordDate}: ${asOfDate}` }}
+              </time>
+            </p>
+            <p v-else class="mb-0">{{ bcuText.empty }}</p>
+            <div class="d-flex flex-row flex-wrap ga-2">
+              <VBtn :href="BCU_HISTORY_SOURCE" target="_blank" variant="outlined">
+                <VIcon start>mdi-web</VIcon>
+                {{ bcuText.source }}
               </VBtn>
-            </VAlert>
-          </v-card-text>
+            </div>
+          </template>
+        </header>
 
-          <!-- Últimos cambios fechados de ESTA casa en ESTA moneda, en texto servido por el
-               servidor: lo único del bloque de respuesta que un competidor de una sola
-               cotización no puede publicar, y que hasta ahora sólo existía agregado para todo
-               el mercado en /ultimos-cambios. Se oculta entero sin datos: una lista vacía no
-               es una lista. -->
-          <v-card-text v-if="recentChangeRows.length" class="cu-changes pa-4 pt-0">
-            <h2 class="text-subtitle-1 font-weight-bold mb-1">
-              {{
-                $t('historical.recentChangesTitle', {
-                  origin: exchangeHouseName,
-                  currency: currencyLabel,
-                })
-              }}
-            </h2>
-            <p class="text-body-2 text-medium-emphasis mt-0 mb-2">
-              {{ $t('historical.recentChangesIntro', { origin: exchangeHouseName }) }}
-            </p>
-            <ol class="cu-changes__list mb-2">
-              <li v-for="row in recentChangeRows" :key="row.id" class="cu-change">
-                <time :datetime="row.observedAt" class="cu-change__day">{{ row.day }}</time>
-                <span v-if="row.type" class="cu-change__type">{{ row.type }}</span>
-                <span v-if="row.buyChanged" class="cu-change__move">
-                  {{ $t('rateChanges.buy') }}: ${{ row.previousBuy }}
-                  <v-icon size="14" aria-hidden="true">mdi-arrow-right</v-icon>
-                  ${{ row.buy }}
-                </span>
-                <span v-if="row.sellChanged" class="cu-change__move">
-                  {{ $t('rateChanges.sell') }}: ${{ row.previousSell }}
-                  <v-icon size="14" aria-hidden="true">mdi-arrow-right</v-icon>
-                  ${{ row.sell }}
-                </span>
-              </li>
-            </ol>
-            <NuxtLink :to="localePath('/ultimos-cambios')" class="cu-changes__all">
-              {{ $t('historical.recentChangesAll') }}
-            </NuxtLink>
-          </v-card-text>
+        <div class="cu-hist__main">
+          <VTabs
+            v-if="tabs.length > 1"
+            v-model="tab"
+            color="link"
+            grow
+            class="cu-hist__tabs"
+            :aria-label="tx('tabs.label')"
+          >
+            <VTab v-for="item in tabs" :key="item.value" :value="item.value">
+              {{ item.label }}
+            </VTab>
+          </VTabs>
 
-          <v-card-text v-if="isBcu" class="pa-4">
-            <p class="text-body-2 mb-2">{{ bcuExplanation }}</p>
-            <NuxtLink :to="localePath('/cotizacion-del-bcu')">{{
-              bcuText.methodologyLink
-            }}</NuxtLink>
-            <p v-if="!answerFacts" class="text-body-2 mt-3 mb-0">{{ bcuText.empty }}</p>
-          </v-card-text>
-
-          <!-- Additional Info Bar -->
-          <v-card-text v-if="!isBcu" class="bg-grey-lighten-5 pa-4">
-            <v-row align="center">
-              <v-col cols="12" md="6">
-                <div class="d-flex align-center">
-                  <v-icon color="success" class="me-2">mdi-check-circle</v-icon>
-                  <span class="text-body-2 font-weight-medium">
-                    {{ $t('institucionRegulada') }}
-                  </span>
-                </div>
-              </v-col>
-              <v-col cols="12" md="6" class="text-md-right">
-                <div class="d-flex align-center justify-start justify-md-end">
-                  <v-icon color="info" class="me-2">mdi-information</v-icon>
-                  <span class="text-body-2">
-                    {{ $t('datosHistoricosDisponibles') }}
-                  </span>
-                </div>
-              </v-col>
-            </v-row>
-          </v-card-text>
-        </v-card>
-      </v-col>
-    </v-row>
-
-    <!-- Period Selection -->
-    <v-row class="mb-4">
-      <v-col cols="12" md="6" offset-md="3">
-        <v-card>
-          <v-card-text>
-            <v-row align="center">
-              <v-col cols="12" sm="6">
-                <v-icon start color="primary">mdi-calendar-range</v-icon>
-                <span class="text-h6">Período de Análisis:</span>
-              </v-col>
-              <v-col cols="12" sm="6">
-                <v-select
+          <!-- Sin deslizar con el dedo (el gráfico usa ese gesto) y sin transición: los paneles miden
+               miles de píxeles distinto y animar el alto movía la página bajo el ancla. -->
+          <VTabsWindow v-model="tab" :touch="false">
+            <VTabsWindowItem
+              value="historico"
+              eager
+              :transition="false"
+              :reverse-transition="false"
+            >
+              <section
+                id="historico"
+                class="cu-hist__panel"
+                data-history-tab="historico"
+                :aria-label="tx('tabs.historico')"
+              >
+                <VBtnToggle
                   v-model="selectedPeriod"
-                  :items="periodOptions"
-                  item-title="text"
-                  item-value="value"
-                  variant="outlined"
-                  density="compact"
-                  :loading="loading"
-                  hide-details
-                  aria-label="Período de análisis"
+                  color="primary"
+                  class="cu-btn-grid cu-hist__periods"
+                  mandatory
+                  role="group"
+                  :aria-label="tx('period.label')"
+                  data-testid="history-period"
                   @update:model-value="onPeriodChange"
                 >
-                  <template #prepend-inner>
-                    <v-icon color="primary">mdi-clock-outline</v-icon>
-                  </template>
-                </v-select>
-              </v-col>
-            </v-row>
-          </v-card-text>
-        </v-card>
-      </v-col>
-    </v-row>
+                  <VBtn
+                    v-for="months in periodChoices(selectedPeriod)"
+                    :key="months"
+                    :value="months"
+                    :aria-pressed="months === selectedPeriod"
+                  >
+                    {{ periodLabel(months) }}
+                  </VBtn>
+                </VBtnToggle>
 
-    <!-- Loading State -->
-    <v-row v-if="loading">
-      <v-col cols="12" class="text-center">
-        <v-progress-circular indeterminate color="primary" size="64" />
-        <p class="mt-4 text-h6">{{ $t('cargandoDatosHistoricos') }}</p>
-      </v-col>
-    </v-row>
+                <h2 class="d-sr-only">{{ chartLabel }}</h2>
+                <!-- The name goes on the <canvas role="img"> that vue-chartjs renders, not on this
+                     wrapper: a named div around an unnamed img role is what axe flagged. -->
+                <div class="chart-container" :aria-busy="loading">
+                  <VProgressLinear v-if="loading" indeterminate color="link" absolute />
+                  <Line
+                    v-if="chartType === 'line'"
+                    :data="chartData"
+                    :options="chartOptions"
+                    :aria-label="chartLabel"
+                  />
+                  <Bar v-else :data="chartData" :options="chartOptions" :aria-label="chartLabel" />
+                </div>
+                <div class="cu-hist__under">
+                  <ul class="cu-hist__legend">
+                    <li v-for="dataset in chartData.datasets" :key="dataset.label">
+                      <span
+                        class="cu-hist__key"
+                        :style="{ backgroundColor: dataset.borderColor }"
+                        aria-hidden="true"
+                      />
+                      {{ dataset.label }}
+                    </li>
+                  </ul>
+                  <VBtnToggle
+                    v-model="chartType"
+                    mandatory
+                    density="default"
+                    color="primary"
+                    role="group"
+                    :aria-label="tx('chartType')"
+                    class="cu-trail"
+                  >
+                    <VBtn value="line" :aria-label="$t('chartTypeLine')">
+                      <VIcon>mdi-chart-line</VIcon>
+                    </VBtn>
+                    <VBtn value="bar" :aria-label="$t('chartTypeBar')">
+                      <VIcon>mdi-chart-bar</VIcon>
+                    </VBtn>
+                  </VBtnToggle>
+                </div>
 
-    <!-- Error State -->
-    <v-row v-else-if="error">
-      <v-col cols="12">
-        <v-alert type="error" prominent class="ma-4">
-          <h3>{{ $t('errorCargarDatos') }}</h3>
-          <p>{{ error.message || error }}</p>
-          <v-btn color="error" variant="text" @click="refresh">
-            {{ $t('reintentar') }}
-          </v-btn>
-        </v-alert>
-      </v-col>
-    </v-row>
+                <p v-if="answerFacts && !isBcu" class="cu-hist__answer">
+                  {{ answerSentence }}
+                  <time :datetime="answerFacts.asOf" class="cu-hist__soft">
+                    {{ $t('historical.asOf', { date: asOfDate }) }}
+                  </time>
+                </p>
 
-    <!-- Main Content -->
-    <div v-else-if="evolutionData">
-      <!-- BCU cards use the same single type as the chart, never aggregate API statistics. -->
-      <v-row v-if="isBcu && answerFacts" class="mb-6">
-        <v-col cols="12" md="6">
-          <v-card>
-            <v-card-text>
-              <p class="text-body-2 mb-2">{{ bcuText.latest }} · {{ bcuSeriesLabel }}</p>
-              <p class="text-h5 font-weight-bold mb-2">
-                {{ formatBcuReference(answerFacts, locale) }}
-              </p>
-              <p class="text-body-2 mb-0">{{ bcuText.unit(currencyName) }} · {{ asOfDate }}</p>
-            </v-card-text>
-          </v-card>
-        </v-col>
-        <v-col cols="12" md="6">
-          <v-card>
-            <v-card-text>
-              <p class="text-body-2 mb-2">{{ bcuText.observations }}</p>
-              <p class="text-h5 font-weight-bold mb-2">{{ bcuRows.length }}</p>
-              <p class="text-body-2 mb-0">{{ bcuScope }}</p>
-            </v-card-text>
-          </v-card>
-        </v-col>
-      </v-row>
-      <!-- Statistics Cards -->
-      <v-row v-if="!isBcu" class="mb-6">
-        <v-col cols="12" md="3" sm="6">
-          <v-card class="text-center bg-green-darken-4">
-            <v-card-title class="justify-center text-white">
-              <v-icon start color="white">mdi-trending-up</v-icon>
-              {{ $t('compraActual') }}
-            </v-card-title>
-            <v-card-text class="text-white">
-              <div class="text-h5 text-md-h4 font-weight-bold">
-                {{ formatCurrency((evolutionData as any)?.statistics?.buy?.current || 0) }}
-              </div>
-              <div class="caption">
-                Cambio:
-                {{ formatPercentage((evolutionData as any)?.statistics?.buy?.change || 0) }}%
-              </div>
-            </v-card-text>
-          </v-card>
-        </v-col>
+                <!-- Espejo de otra pizarra: en vez de repetir los récords de la fuente, se publica
+                     por qué no los hay. Texto único de esta URL, y el dato que el lector vino a
+                     buscar cuando compara cuatro casas con el mismo precio. -->
+                <VAlert v-if="answerFacts && mirror" type="info" density="comfortable">
+                  <div class="font-weight-medium mb-1">
+                    {{ $t('mirror.title', { source: mirror.sourceName }) }}
+                  </div>
+                  <p class="mb-2 text-body-2">
+                    {{ $t('mirror.body', { casa: exchangeHouseName, source: mirror.sourceName }) }}
+                  </p>
+                  <VBtn :to="localePath(mirrorSourcePath(mirror))" variant="tonal">
+                    {{ $t('mirror.cta', { source: mirror.sourceName }) }}
+                  </VBtn>
+                </VAlert>
 
-        <v-col cols="12" md="3" sm="6">
-          <v-card class="text-center bg-red-darken-4">
-            <v-card-title class="justify-center text-white">
-              <v-icon start color="white">mdi-trending-down</v-icon>
-              {{ $t('ventaActual') }}
-            </v-card-title>
-            <v-card-text class="text-white">
-              <div class="text-h5 text-md-h4 font-weight-bold">
-                {{ formatCurrency((evolutionData as any)?.statistics?.sell?.current || 0) }}
-              </div>
-              <div class="caption">
-                {{ $t('cambio') }}:
-                {{ formatPercentage((evolutionData as any)?.statistics?.sell?.change || 0) }}%
-              </div>
-            </v-card-text>
-          </v-card>
-        </v-col>
+                <template v-if="isBcu">
+                  <p v-if="bcuScope" class="cu-hist__soft">{{ bcuScope }}</p>
+                  <p class="mb-0">{{ bcuExplanation }}</p>
+                  <NuxtLink :to="localePath('/cotizacion-del-bcu')" class="cu-hist__link cu-link">
+                    {{ bcuText.methodologyLink }}
+                  </NuxtLink>
+                </template>
+              </section>
+            </VTabsWindowItem>
 
-        <v-col cols="12" md="3" sm="6">
-          <v-card class="text-center bg-blue-darken-4">
-            <v-card-title class="justify-center text-white">
-              <v-icon start color="white">mdi-chart-line</v-icon>
-              {{ $t('promedioCompra') }}
-            </v-card-title>
-            <v-card-text class="text-white">
-              <div class="text-h5 text-md-h4 font-weight-bold">
-                {{ formatCurrency((evolutionData as any)?.statistics?.buy?.avg || 0) }}
-              </div>
-              <div class="caption">
-                Min:
-                {{ formatCurrency((evolutionData as any)?.statistics?.buy?.min || 0) }}
-                | Max:
-                {{ formatCurrency((evolutionData as any)?.statistics?.buy?.max || 0) }}
-              </div>
-            </v-card-text>
-          </v-card>
-        </v-col>
-
-        <v-col cols="12" md="3" sm="6">
-          <v-card class="text-center bg-blue-darken-4">
-            <v-card-title class="justify-center text-white">
-              <v-icon start color="white">mdi-database</v-icon>
-              {{ $t('datosTotales') }}
-            </v-card-title>
-            <v-card-text class="text-white">
-              <div class="text-h5 text-md-h4 font-weight-bold">
-                {{ (evolutionData as any)?.statistics?.totalDataPoints || 0 }}
-              </div>
-              <div class="caption">
-                {{ formatDateRange() }}
-              </div>
-            </v-card-text>
-          </v-card>
-        </v-col>
-      </v-row>
-
-      <!-- AI Trend Analysis -->
-      <v-row v-if="!isBcu" class="mb-6">
-        <v-col cols="12">
-          <AITrendCard
-            :insight="aiInsight"
-            :loading="aiLoading"
-            :error="aiError"
-            @analyze="requestAIAnalysis"
-          />
-        </v-col>
-      </v-row>
-
-      <!-- Chart Section -->
-      <v-row class="mb-6">
-        <v-col cols="12">
-          <v-card>
-            <v-card-title class="d-flex align-center flex-wrap ga-3 py-3">
-              <v-icon start>mdi-chart-line</v-icon>
-              <span class="text-wrap">{{ chartLabel }}</span>
-              <v-spacer />
-              <v-btn-toggle v-model="chartType" mandatory density="compact">
-                <v-btn
-                  variant="outlined"
-                  size="small"
-                  value="line"
-                  :aria-label="$t('chartTypeLine')"
-                >
-                  <v-icon size="small">mdi-chart-line</v-icon>
-                </v-btn>
-                <v-btn variant="outlined" size="small" value="bar" :aria-label="$t('chartTypeBar')">
-                  <v-icon size="small">mdi-chart-bar</v-icon>
-                </v-btn>
-              </v-btn-toggle>
-            </v-card-title>
-            <v-card-text>
-              <!-- The name goes on the <canvas role="img"> that vue-chartjs renders, not on this
-                   wrapper: a named div around an unnamed img role is what axe flagged. -->
-              <div :class="['chart-container']" style="position: relative; height: 400px">
-                <Line
-                  v-if="chartType === 'line'"
-                  :data="chartData"
-                  :options="chartOptions"
-                  :aria-label="chartLabel"
-                  style="position: absolute; top: 0; left: 0; width: 100%; height: 100%"
-                />
-                <Bar
-                  v-else
-                  :data="chartData"
-                  :options="chartOptions"
-                  :aria-label="chartLabel"
-                  style="position: absolute; top: 0; left: 0; width: 100%; height: 100%"
-                />
-              </div>
-            </v-card-text>
-          </v-card>
-        </v-col>
-      </v-row>
-
-      <!-- Data Table -->
-      <v-row>
-        <v-col cols="12">
-          <v-card>
-            <v-card-title>
-              <v-icon start>mdi-table</v-icon>
-              {{ $t('datosDetallados') }}
-              <v-spacer />
-              <v-text-field
-                v-model="search"
-                append-inner-icon="mdi-magnify"
-                :label="$t('buscarPorFecha')"
-                single-line
-                hide-details
-                density="compact"
-              />
-            </v-card-title>
-            <v-card-text v-if="isBcu" class="pt-0">
-              <p class="text-body-2 mb-0">{{ bcuText.tableNote }}</p>
-              <p v-if="!hasSingleBcuReference(tableData)" class="text-body-2 mt-2 mb-0">
-                {{ bcuText.dualNote }}
-              </p>
-            </v-card-text>
-            <VDataTable
-              :headers="headers"
-              :items="tableData"
-              :mobile="smAndDown"
-              :search="search"
-              :items-per-page="25"
-              :items-per-page-options="[
-                { value: 10, title: '10' },
-                { value: 25, title: '25' },
-                { value: 50, title: '50' },
-                { value: 100, title: '100' },
-              ]"
-              class="elevation-1"
-              density="compact"
+            <!-- Cómo se toma este precio. Las tarjetas de la portada («#1 Prex $ 40,95») traen acá, y
+                 quien hace clic en el nombre de una casa pregunta también cómo se accede a ese
+                 precio. El BCU no es una casa donde se cambie: ahí no hay pestaña. -->
+            <VTabsWindowItem
+              v-if="!isBcu"
+              value="como"
+              eager
+              :transition="false"
+              :reverse-transition="false"
             >
-              <template #item.date="{ item }">
-                <span>{{ formatDate((item as any).date) }}</span>
-              </template>
-              <template #item.reference="{ item }">
-                <span>{{ formatBcuReference(item as EvolutionItem, locale) }}</span>
-              </template>
-              <template #item.buy="{ item }">
-                <v-chip :color="getBuyColor((item as any).buy)" variant="flat" size="small">
-                  {{ formatCurrency((item as any).buy) }}
-                </v-chip>
-              </template>
-              <template #item.sell="{ item }">
-                <v-chip :color="getSellColor((item as any).sell)" variant="flat" size="small">
-                  {{ formatCurrency((item as any).sell) }}
-                </v-chip>
-              </template>
-              <template #item.spread="{ item }">
-                <span>{{ formatCurrency((item as any).spread) }}</span>
-              </template>
-              <template #item.type="{ item }">
-                <v-chip v-if="(item as any).type" size="small" variant="outlined">
-                  {{ (item as any).type }}
-                </v-chip>
-                <span v-else>-</span>
-              </template>
-            </VDataTable>
-          </v-card>
-        </v-col>
-      </v-row>
+              <div class="cu-hist__panel" data-history-tab="como">
+                <CasaHowItWorks
+                  :origin="String(route.params.origin)"
+                  :casa="exchangeHouseName"
+                  :code="currencyName"
+                  :rows="howItWorksRows"
+                  :type="activeType || null"
+                  :fresh="quoteIsFromToday"
+                  :as-of-label="asOfDate"
+                  :website="evolutionData.localData.website"
+                  :bcu="evolutionData.localData.bcu"
+                  :maps="evolutionData.localData.maps"
+                  :show-branches="false"
+                  history-anchor="historico"
+                  @update:type="pickedType = $event"
+                />
+              </div>
+            </VTabsWindowItem>
+
+            <VTabsWindowItem
+              v-if="hasBranches"
+              value="sucursales"
+              eager
+              :transition="false"
+              :reverse-transition="false"
+            >
+              <section
+                id="sucursales"
+                class="cu-hist__panel"
+                data-history-tab="sucursales"
+                aria-labelledby="sucursales-titulo"
+              >
+                <h2 id="sucursales-titulo" class="cu-hist__h2">
+                  {{ tx('branchesTitle', { casa: exchangeHouseName }) }}
+                </h2>
+                <CasaBranches
+                  v-if="casaProfile?.branches.shown.length"
+                  :origin="String(route.params.origin)"
+                  :branches="casaProfile.branches"
+                />
+                <div v-if="evolutionData.localData.departments.length">
+                  <h3 class="cu-hist__h3">{{ tx('departments') }}</h3>
+                  <ul class="cu-hist__depts">
+                    <li v-for="dept in evolutionData.localData.departments" :key="dept">
+                      <VChip
+                        :to="localePath(`/?location=${dept}`)"
+                        variant="outlined"
+                        prepend-icon="mdi-map-marker-outline"
+                        class="cu-hist__dept"
+                      >
+                        {{ dept }}
+                      </VChip>
+                    </li>
+                  </ul>
+                </div>
+              </section>
+            </VTabsWindowItem>
+          </VTabsWindow>
+        </div>
+
+        <!-- Últimos cambios fechados de ESTA casa en ESTA moneda, en texto servido por el servidor:
+             lo único que un competidor de una sola cotización no puede publicar. Se oculta entero
+             sin datos: una lista vacía no es una lista. En pantalla ancha acompaña a las tres
+             pestañas; en el teléfono, sólo al histórico. -->
+        <section
+          v-if="recentChangeRows.length"
+          v-show="recentChangeRows.some(isShownChange)"
+          class="cu-changes"
+          :class="{ 'cu-changes--other-tab': tab !== 'historico' }"
+        >
+          <h2 class="cu-hist__h2">
+            {{
+              $t('historical.recentChangesTitle', {
+                origin: exchangeHouseName,
+                currency: currencyLabel,
+              })
+            }}
+          </h2>
+          <ol class="cu-changes__list">
+            <li
+              v-for="row in recentChangeRows"
+              v-show="isShownChange(row)"
+              :key="row.id"
+              class="cu-change"
+            >
+              <time :datetime="row.observedAt" class="cu-change__day">{{ row.day }}</time>
+              <span v-if="row.type && series.length < 2" class="cu-change__type">
+                {{ row.type }}
+              </span>
+              <span v-if="row.sellChanged" class="cu-change__move">
+                <span>{{ $t('rateChanges.sell') }}</span>
+                <b>
+                  ${{ row.previousSell }}
+                  <VIcon size="14" aria-hidden="true">mdi-arrow-right</VIcon>
+                  ${{ row.sell }}
+                </b>
+              </span>
+              <span v-if="row.buyChanged" class="cu-change__move">
+                <span>{{ $t('rateChanges.buy') }}</span>
+                <b>
+                  ${{ row.previousBuy }}
+                  <VIcon size="14" aria-hidden="true">mdi-arrow-right</VIcon>
+                  ${{ row.buy }}
+                </b>
+              </span>
+            </li>
+          </ol>
+          <p class="cu-hist__soft">
+            {{ $t('historical.recentChangesIntro', { origin: exchangeHouseName }) }}
+          </p>
+          <NuxtLink :to="localePath('/ultimos-cambios')" class="cu-hist__link cu-link">
+            {{ $t('historical.recentChangesAll') }}
+          </NuxtLink>
+        </section>
+      </div>
+
+      <!-- El resto del histórico, a todo el ancho: resumen del período, análisis y tabla. -->
+      <div v-show="tab === 'historico'" class="cu-hist__rest" data-history-tab="historico">
+        <section class="cu-hist__summary">
+          <h2 class="cu-hist__h2">{{ $t('historicoCotizaciones') }}</h2>
+          <!-- Records for THIS casa and THIS currency: facts no single-rate competitor can publish,
+               and unique text per URL, which is what the near-identical templates lacked. -->
+          <dl v-if="periodRecords" class="cu-records">
+            <div class="cu-record">
+              <dt>{{ $t('records.max') }}</dt>
+              <dd>
+                ${{
+                  isBcu
+                    ? formatBcuNumber(periodRecords.max.value, locale)
+                    : formatRate(periodRecords.max.value, localeTag)
+                }}
+                <span class="cu-record__note">{{ formatDay(periodRecords.max.date) }}</span>
+              </dd>
+            </div>
+            <div class="cu-record">
+              <dt>{{ $t('records.min') }}</dt>
+              <dd>
+                ${{
+                  isBcu
+                    ? formatBcuNumber(periodRecords.min.value, locale)
+                    : formatRate(periodRecords.min.value, localeTag)
+                }}
+                <span class="cu-record__note">{{ formatDay(periodRecords.min.date) }}</span>
+              </dd>
+            </div>
+            <div v-if="periodRecords.biggest" class="cu-record">
+              <dt>{{ $t('records.biggestMove') }}</dt>
+              <dd>
+                {{ formatChangePct(periodRecords.biggest.pct, localeTag) }} %
+                <span class="cu-record__note">{{ formatDay(periodRecords.biggest.date) }}</span>
+              </dd>
+            </div>
+            <div v-if="periodRecords.daysSinceHigh !== null" class="cu-record">
+              <dt>{{ $t('records.daysSinceHigh') }}</dt>
+              <dd>{{ $t('records.days', { days: periodRecords.daysSinceHigh }) }}</dd>
+            </div>
+          </dl>
+          <p v-if="streakSentence" class="cu-hist__soft">{{ streakSentence }}</p>
+
+          <!-- BCU figures use the same single type as the chart, never aggregate statistics. -->
+          <dl v-if="isBcu && answerFacts" class="cu-records">
+            <div class="cu-record">
+              <dt>{{ bcuText.latest }} · {{ bcuSeriesLabel }}</dt>
+              <dd>
+                {{ formatBcuReference(answerFacts, locale) }}
+                <span class="cu-record__note">
+                  {{ bcuText.unit(currencyName) }} · {{ asOfDate }}
+                </span>
+              </dd>
+            </div>
+            <div class="cu-record">
+              <dt>{{ bcuText.observations }}</dt>
+              <dd>{{ bcuRows.length }}</dd>
+            </div>
+          </dl>
+          <!-- Las cifras son de la serie que se mira (`seriesStats`), no del bloque `statistics` de
+               la API: ése mezclaba los precios de la casa. -->
+          <dl v-if="!isBcu && stats" class="cu-records" data-testid="history-stats">
+            <div v-if="stats.buy" class="cu-record">
+              <dt>{{ $t('compraActual') }}</dt>
+              <dd>
+                {{ formatCurrency(stats.buy.current) }}
+                <span class="cu-record__note">
+                  {{ $t('cambio') }}: {{ formatChangePct(stats.buy.change, localeTag) }} %
+                </span>
+              </dd>
+            </div>
+            <div v-if="stats.sell" class="cu-record">
+              <dt>{{ $t('ventaActual') }}</dt>
+              <dd>
+                {{ formatCurrency(stats.sell.current) }}
+                <span class="cu-record__note">
+                  {{ $t('cambio') }}: {{ formatChangePct(stats.sell.change, localeTag) }} %
+                </span>
+              </dd>
+            </div>
+            <div v-if="stats.buy" class="cu-record">
+              <dt>{{ $t('promedioCompra') }}</dt>
+              <dd>
+                {{ formatCurrency(stats.buy.avg) }}
+                <span class="cu-record__note">
+                  Min: {{ formatCurrency(stats.buy.min) }} · Max:
+                  {{ formatCurrency(stats.buy.max) }}
+                </span>
+              </dd>
+            </div>
+            <div class="cu-record">
+              <dt>{{ $t('datosTotales') }}</dt>
+              <dd>
+                {{ stats.count }}
+                <span class="cu-record__note">
+                  {{ formatDay(stats.start) }} - {{ formatDay(stats.end) }}
+                </span>
+              </dd>
+            </div>
+          </dl>
+          <ul v-if="!isBcu" class="cu-hist__facts">
+            <li>
+              <VIcon color="success" size="20" aria-hidden="true">mdi-check-circle</VIcon>
+              {{ $t('institucionRegulada') }}
+            </li>
+            <li>
+              <VIcon color="link" size="20" aria-hidden="true">mdi-information</VIcon>
+              {{ $t('datosHistoricosDisponibles') }}
+            </li>
+          </ul>
+        </section>
+
+        <!-- El análisis lee la serie preferida de la casa: con la otra elegida no se ofrece. -->
+        <AITrendCard
+          v-if="!isBcu"
+          v-show="activeType === series[0]"
+          :insight="aiInsight"
+          :loading="aiLoading"
+          :error="aiError"
+          @analyze="requestAIAnalysis"
+        />
+
+        <VCard border>
+          <div class="cu-hist__table-head">
+            <h2 class="cu-hist__h2">{{ $t('datosDetallados') }}</h2>
+            <VTextField
+              v-model="search"
+              class="cu-hist__search"
+              append-inner-icon="mdi-magnify"
+              :label="$t('buscarPorFecha')"
+              single-line
+              hide-details
+            />
+          </div>
+          <VCardText v-if="isBcu" class="pt-0">
+            <p class="text-body-2 mb-0">{{ bcuText.tableNote }}</p>
+            <p v-if="!hasSingleBcuReference(tableData)" class="text-body-2 mt-2 mb-0">
+              {{ bcuText.dualNote }}
+            </p>
+          </VCardText>
+          <VDataTable
+            :headers="headers"
+            :items="tableData"
+            :search="search"
+            :items-per-page="25"
+            :items-per-page-options="[
+              { value: 10, title: '10' },
+              { value: 25, title: '25' },
+              { value: 50, title: '50' },
+              { value: 100, title: '100' },
+            ]"
+            density="compact"
+          >
+            <template #item.date="{ item }">
+              <span>{{ formatDate((item as any).date) }}</span>
+            </template>
+            <template #item.reference="{ item }">
+              <span>{{ formatBcuReference(item as EvolutionItem, locale) }}</span>
+            </template>
+            <template #item.buy="{ item }">
+              <v-chip
+                :color="rangeColor((item as any).buy, stats?.buy)"
+                variant="flat"
+                size="small"
+              >
+                {{ formatCurrency((item as any).buy) }}
+              </v-chip>
+            </template>
+            <template #item.sell="{ item }">
+              <v-chip
+                :color="rangeColor((item as any).sell, stats?.sell)"
+                variant="flat"
+                size="small"
+              >
+                {{ formatCurrency((item as any).sell) }}
+              </v-chip>
+            </template>
+            <template #item.spread="{ item }">
+              <span>{{ formatCurrency((item as any).spread) }}</span>
+            </template>
+            <template #item.type="{ item }">
+              <v-chip v-if="(item as any).type" size="small" variant="outlined">
+                {{ (item as any).type }}
+              </v-chip>
+              <span v-else>-</span>
+            </template>
+          </VDataTable>
+        </VCard>
+      </div>
     </div>
 
     <!-- Data-grounded FAQ for this currency + scoped FAQPage JSON-LD -->
@@ -593,11 +586,11 @@ import {
   Tooltip,
 } from 'chart.js'
 import { format, parseISO } from 'date-fns'
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { Bar, Line } from 'vue-chartjs'
 import { useRoute, useRouter } from 'vue-router'
 import { currencyFaqIds, type FaqItem } from '~/utils/faqAnswers'
-import { useDisplay } from 'vuetify'
+import { useTheme } from 'vuetify'
 import { markPoints } from '~/utils/chartMoveMarkers'
 import { attributeMove } from '~/utils/attribution'
 import {
@@ -615,7 +608,23 @@ import {
 } from '~/utils/bcuHistory'
 import { mirrorOf, mirrorSourcePath } from '~/utils/rateMirrors'
 import { casaBrandPath, casaHubPath } from '~/utils/casaBrandPage'
+import { accessForRate, latestRowsByType } from '~/utils/casaHowItWorks'
+import { requiresAccount } from '~/utils/exchangeChannel'
+import { historyDetailMessages } from '~/utils/historyDetailMessages'
+import { readSavedPeriod, writeSavedPeriod } from '~/utils/periodStorage'
 import { computePageRecords, sanitizeSeries } from '~/utils/rateStats'
+import {
+  ALL_MONTHS,
+  axisLabel,
+  coveredMonths,
+  DEFAULT_MONTHS,
+  parsePeriod,
+  partialStart,
+  periodChoices,
+  seriesStats,
+  seriesTypes,
+  type SideStats,
+} from '~/utils/rateSeries'
 import { currencyDisplayName, currencyFromSlug, type CurrencyLang } from '~/utils/currencyPages'
 import {
   factsFromRows,
@@ -627,8 +636,10 @@ import {
   type EvolutionStatistics,
 } from '~/utils/rateAnswer'
 
-const { smAndDown } = useDisplay()
+const theme = useTheme()
 const { t } = useI18n()
+/** Los textos propios de esta página; `t` son los del sitio. */
+const { t: tx } = useI18n({ useScope: 'local', messages: historyDetailMessages })
 const localePath = useLocalePath()
 
 // Register Chart.js components
@@ -764,7 +775,7 @@ const requestAIAnalysis = async () => {
 // Reactive state
 const chartType = ref('line')
 const search = ref('')
-const selectedPeriod = ref(6) // Default to 6 months
+const selectedPeriod = ref(parsePeriod(route.query.period) ?? DEFAULT_MONTHS)
 
 // Phase 3: inline move markers + attribution, gated to currencies the
 // analysis backend actually supports. Any other currency (or a failed
@@ -827,25 +838,33 @@ const driverLabels = computed<Record<string, string>>(() =>
 )
 const driverSeriesArr = computed(() => driversData.value?.series ?? [])
 
-// Period options
-const periodOptions = computed(() => [
-  { text: t('tresMeses'), value: 3 },
-  { text: t('seisMeses'), value: 6 },
-  { text: t('doceMeses'), value: 12 },
-  { text: t('veinticuatroMeses'), value: 24 },
-])
+const periodLabel = (months: number) => {
+  if (months === ALL_MONTHS) return tx('period.all')
+  if (months === 12) return tx('period.year')
+  return months === 1 ? tx('period.month') : tx('period.months', { n: months })
+}
 
 // Table headers
 const headers = computed(() =>
   isBcu.value
     ? [
-        { title: t('fechaLabel'), key: 'date', sortable: true },
+        {
+          title: t('fechaLabel'),
+          key: 'date',
+          sortable: true,
+          cellProps: { class: 'cu-cell-title' },
+        },
         { title: bcuText.value.value, key: 'reference', sortable: false },
         { title: t('tipoLabel'), key: 'type', sortable: false },
         { title: t('nombre'), key: 'name', sortable: false },
       ]
     : [
-        { title: t('fechaLabel'), key: 'date', sortable: true },
+        {
+          title: t('fechaLabel'),
+          key: 'date',
+          sortable: true,
+          cellProps: { class: 'cu-cell-title' },
+        },
         { title: t('compra'), key: 'buy', sortable: true },
         { title: t('venta'), key: 'sell', sortable: true },
         { title: 'Spread', key: 'spread', sortable: true },
@@ -860,45 +879,21 @@ const formatOriginName = (origin: string): string => {
   return origin.replace(/[-_]/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
 }
 
-// Load period from storage/query on client
+// El período de la URL manda; sin él, el que el lector eligió la última vez.
 const loadPeriodFromStorage = () => {
-  // First check URL query parameter
-  const queryPeriod = route.query.period
-  if (queryPeriod) {
-    const period = Number.parseInt(queryPeriod as string)
-    if ([3, 6, 12, 24].includes(period)) {
-      selectedPeriod.value = period
-      savePeriodToStorage(period)
-      return
-    }
-  }
-
-  // If no valid query parameter, check localStorage
-  if (typeof window !== 'undefined') {
-    const savedPeriod = localStorage.getItem('cambio-uruguay-period')
-    if (savedPeriod) {
-      const period = Number.parseInt(savedPeriod)
-      if ([3, 6, 12, 24].includes(period)) {
-        selectedPeriod.value = period
-        updateUrlQuery(period)
-      }
-    }
+  const fromUrl = parsePeriod(route.query.period)
+  if (fromUrl) return savePeriodToStorage(fromUrl)
+  const saved = parsePeriod(readSavedPeriod())
+  if (saved) {
+    selectedPeriod.value = saved
+    updateUrlQuery(saved)
   }
 }
 
-// Initialize period on client-side
 onMounted(() => {
+  const hash = route.hash
   loadPeriodFromStorage()
-})
-
-onBeforeMount(() => {
-  const queryPeriod = route.query.period
-  if (queryPeriod) {
-    const period = Number.parseInt(queryPeriod as string)
-    if ([3, 6, 12, 24].includes(period)) {
-      selectedPeriod.value = period
-    }
-  }
+  openAnchor(hash)
 })
 
 // Blocking (not lazy) on purpose: this is the site's highest-impression
@@ -916,10 +911,7 @@ const {
   `evolution-${route.params.origin}-${route.params.currency}-${route.params.type || 'default'}`,
   async () => {
     const { origin, currency, type } = route.params
-    let period = route.query.period ? Number.parseInt(route.query.period as string) : 6
-    if (Number.isNaN(period) || ![3, 6, 12, 24].includes(period)) {
-      period = 6 // Default to 6 months if invalid
-    }
+    const period = parsePeriod(route.query.period) ?? DEFAULT_MONTHS
 
     return await withLoading(async () => {
       const result = await getEvolutionData(
@@ -946,8 +938,7 @@ watch(
   () => route.query.period,
   (newPeriod, oldPeriod) => {
     if (newPeriod !== oldPeriod && newPeriod !== undefined) {
-      route.query.period = newPeriod
-      // Trigger your refresh logic here
+      selectedPeriod.value = parsePeriod(newPeriod) ?? DEFAULT_MONTHS
       withLoading(async () => {
         await refresh()
       }, 'Actualizando período...')
@@ -972,27 +963,84 @@ const currencyLabel = computed(() => {
   return currencyDisplayName(code, locale.value as CurrencyLang)
 })
 
+// Los precios que publica la casa, uno por serie: `/evolution/brou/USD` intercala la pizarra y el
+// eBROU. La página mira UNO por vez: mezclados, el gráfico es una franja, los récords son de dos
+// precios y la variación resta el eBROU de junio contra la pizarra de hoy. El BCU sigue con su
+// propia regla (`bcuRows`).
+const evolutionRows = computed<EvolutionRow[]>(
+  () => (evolutionData.value as EvolutionData | null)?.evolution ?? []
+)
+const series = computed(() => (isBcu.value ? [] : seriesTypes(evolutionRows.value)))
+const chosenType = ref<string | null>(null)
+const activeType = computed(() =>
+  chosenType.value !== null && series.value.includes(chosenType.value)
+    ? chosenType.value
+    : (series.value[0] ?? '')
+)
+const pickedType = computed({
+  get: () => activeType.value,
+  set: type => {
+    chosenType.value = type
+  },
+})
+const rowsOf = (type: string | undefined) =>
+  [...selectTypeRows(evolutionRows.value, type)].sort(
+    (a, b) => Date.parse(a.date) - Date.parse(b.date)
+  )
+const seriesRows = computed(() => rowsOf(activeType.value))
+const stats = computed(() => seriesStats(seriesRows.value))
+
+/** «Pizarra», «eBROU (clientes)»: el canal por el que se toma ese precio. */
+const seriesLabel = (type: string) => {
+  const origin = String(route.params.origin)
+  const known = ['', 'BILLETE', 'EBROU', 'TRANSFERENCIA'].includes(type)
+  const name = known
+    ? tx(`channel.${accessForRate(origin, type)}`)
+    : type.charAt(0) + type.slice(1).toLowerCase()
+  const others = series.value.some(other => !requiresAccount(origin, other))
+  return others && requiresAccount(origin, type) ? tx('clients', { channel: name }) : name
+}
+
 // The facts the SSR answer block states, or null when the payload is incomplete
 // — in which case the page renders its generic copy instead of a partial rate.
-// Built from the evolution ROWS of a single rate type, not the API's
-// `statistics`: /evolution/brou/USD interleaves eBROU and plain rows, so
-// `statistics.current` is whichever type sorts last (eBROU's 40,90) while
-// /casa/brou shows the walk-in 41,40 — the same casa, two rates. Falls back to
+// Built from the evolution ROWS of a single rate type. Falls back to the API's
 // `statistics` when the payload has no rows to select from.
-const answerFacts = computed(() => {
-  const payload = evolutionData.value as {
-    statistics?: EvolutionStatistics
-    evolution?: EvolutionRow[]
-  } | null
-  const rows = isBcu.value ? bcuRows.value : payload?.evolution
-  const periodMonths = payload?.statistics?.dateRange?.periodMonths
-  const fromRows = rows?.length
-    ? factsFromRows(rows, route.params.type as string | undefined, periodMonths)
+const factsFor = (rows: readonly EvolutionRow[]) => {
+  const statistics = (evolutionData.value as { statistics?: EvolutionStatistics } | null)
+    ?.statistics
+  const months = statistics?.dateRange?.periodMonths
+  const fromRows = rows.length
+    ? factsFromRows(rows, rows[0]!.type, coveredMonths(rows, months))
     : null
   // A missing BCU type is not evidence for the last date/value of another type.
-  return isBcu.value ? fromRows : (fromRows ?? rateAnswerFacts(payload?.statistics))
-})
+  return isBcu.value ? fromRows : (fromRows ?? rateAnswerFacts(statistics))
+}
+/** Los de la serie que se mira. */
+const answerFacts = computed(() => factsFor(isBcu.value ? bcuRows.value : seriesRows.value))
+/** Los de la serie preferida: la descripción y los enlaces no cambian por lo que se elija acá. */
+const pageFacts = computed(() =>
+  isBcu.value ? answerFacts.value : factsFor(rowsOf(route.params.type as string | undefined))
+)
 
+/** El período de los datos que hay en pantalla: el elegido recién rige cuando llegan. */
+const selectedPeriodLoaded = computed(
+  () =>
+    (evolutionData.value as { statistics?: EvolutionStatistics } | null)?.statistics?.dateRange
+      ?.periodMonths ?? selectedPeriod.value
+)
+
+/** «La venta subió 1,44 % en 6 meses.», o desde la fecha en que arranca la serie. */
+const moveSentence = computed(() => {
+  const facts = answerFacts.value
+  if (!facts) return ''
+  const start = partialStart(seriesRows.value, selectedPeriodLoaded.value)
+  const months = facts.periodMonths
+  const inMonths = months === 1 ? tx('move.inMonth') : tx('move.inMonths', { n: months })
+  return tx(`move.${facts.direction}`, {
+    pct: formatRate(Math.abs(facts.changePct), localeTag.value),
+    span: start ? tx('move.since', { date: formatDay(start) }) : inMonths,
+  })
+})
 // A dónde va el botón con el nombre de la casa: su página de marca. Con la misma regla de frescura
 // que la descripción «Live» de abajo: si la última cotización no es de hoy, la casa puede no estar
 // en el tablero del día y su página de marca responde 404 (`cambio_minas`, 19/10/2026), así que el
@@ -1000,7 +1048,7 @@ const answerFacts = computed(() => {
 const brandHubPath = computed(() => {
   const origin = String(route.params.origin)
   if (isBcu.value) return casaBrandPath(origin)
-  return casaHubPath(origin, (answerFacts.value?.ageDays ?? Number.POSITIVE_INFINITY) < 1)
+  return casaHubPath(origin, (pageFacts.value?.ageDays ?? Number.POSITIVE_INFINITY) < 1)
 })
 
 /** Render an ISO date as `DD/MM/AAAA` in Montevideo. */
@@ -1048,12 +1096,21 @@ const bcuScope = computed(() => {
       )
     : ''
 })
-const chartRows = computed(() =>
-  isBcu.value ? bcuRows.value : ((evolutionData.value as EvolutionData | null)?.evolution ?? [])
-)
+const chartRows = computed(() => (isBcu.value ? bcuRows.value : seriesRows.value))
 
 /** The most recent date in the series, as `DD/MM/AAAA` in Montevideo. */
 const asOfDate = computed(() => (answerFacts.value ? formatDay(answerFacts.value.asOf) : ''))
+
+// Lo que el bloque «Cómo cambiar en <casa>» necesita de esta página: la última fila de cada tipo
+// de la serie (eBROU y pizarra son dos precios que se toman distinto) y si esa cotización es de
+// hoy, con la misma regla de frescura que `brandHubPath`. Si no lo es, el bloque dice «último
+// precio publicado» y la fecha, en vez de presentar como de hoy un precio de la semana pasada.
+const howItWorksRows = computed(() =>
+  latestRowsByType((evolutionData.value as EvolutionData | null)?.evolution)
+)
+const quoteIsFromToday = computed(
+  () => (answerFacts.value?.ageDays ?? Number.POSITIVE_INFINITY) < 1
+)
 
 // Últimos cambios de ESTA casa en ESTA moneda, con fecha — la lista que el
 // competidor nuevo (dolaruruguay.uy) publica por banco y que acá sólo existía
@@ -1061,7 +1118,7 @@ const asOfDate = computed(() => (answerFacts.value ? formatDay(answerFacts.value
 // (`cambio_changes`, vía /api/rate-changes-recent, cacheado 5 min = la cadencia
 // del sync), así que sólo lista transiciones reales: una verificación sin cambio
 // no genera fila. Bloqueante a propósito, como la FAQ: si fuera lazy Google vería
-// el bloque vacío. Se limita a 8 filas y, en una variante con tipo, al tipo de
+// el bloque vacío. Se limita a 8 filas por precio y, en una variante con tipo, al tipo de
 // la URL; el BCU queda afuera porque su referencia no es una compra/venta.
 interface RecentRateChange {
   origin: string
@@ -1075,26 +1132,38 @@ interface RecentRateChange {
   sellChanged: boolean
   observedAt: string
 }
-const recentChangesType = String(route.params.type ?? '')
-  .trim()
-  .toUpperCase()
-const { data: recentChangesData } = await useFetch<{
-  asOf: string
-  changes: RecentRateChange[]
-}>('/api/rate-changes-recent', {
-  query: {
-    origin: String(route.params.origin),
-    code: String(route.params.currency ?? '').toUpperCase(),
-    type: recentChangesType || undefined,
-    limit: 8,
+/** Cuántos cambios se listan de cada precio. */
+const CHANGES_SHOWN = 8
+/** Un pedido por precio, cada uno con su tipo: los más nuevos de todos juntos podían ser todos del
+ *  otro precio y dejar a la serie que se mira sin cambios. Vacío es la pizarra; sin tipo, todos. */
+const recentChangesTypes = computed(() =>
+  series.value.length ? series.value : [String(route.params.type ?? '').toUpperCase() || undefined]
+)
+const { data: recentChangesData } = await useAsyncData(
+  `historico-changes-${route.params.origin}-${route.params.currency}-${route.params.type || ''}`,
+  async () => {
+    if (isBcu.value) return [] as RecentRateChange[]
+    const answers = await Promise.all(
+      recentChangesTypes.value.map(type =>
+        $fetch<{ asOf: string; changes: RecentRateChange[] }>('/api/rate-changes-recent', {
+          query: {
+            origin: String(route.params.origin),
+            code: String(route.params.currency ?? '').toUpperCase(),
+            type,
+            limit: CHANGES_SHOWN,
+          },
+        }).catch(() => null)
+      )
+    )
+    return answers
+      .flatMap(answer => answer?.changes ?? [])
+      .sort((a, b) => Date.parse(b.observedAt) - Date.parse(a.observedAt))
   },
-  immediate: !isBcu.value,
-  default: () => ({ asOf: '', changes: [] as RecentRateChange[] }),
-})
+  { default: () => [] as RecentRateChange[] }
+)
 const recentChangeRows = computed(() => {
   if (isBcu.value) return []
-  const rows = recentChangesData.value?.changes ?? []
-  return rows.slice(0, 8).map(row => ({
+  return (recentChangesData.value ?? []).map(row => ({
     id: `${row.type}-${row.observedAt}`,
     observedAt: row.observedAt,
     day: formatDay(row.observedAt),
@@ -1108,22 +1177,54 @@ const recentChangeRows = computed(() => {
   }))
 })
 
+/** Con más de un precio se ven los cambios del elegido; los otros siguen en el HTML. */
+const isShownChange = (row: { type: string }) =>
+  series.value.length < 2 || String(row.type ?? '') === activeType.value
+
+// --- Pestañas -----------------------------------------------------------------------------------
+const { data: casaProfile } = await useCasaProfile(String(route.params.origin), !isBcu.value)
+const hasBranches = computed(
+  () =>
+    !isBcu.value &&
+    Boolean(
+      casaProfile.value?.branches?.shown.length ||
+      (evolutionData.value as EvolutionData | null)?.localData?.departments?.length
+    )
+)
+/** Sólo las que tienen contenido: Prex no tiene sucursales y el BCU no es donde se cambia. */
+const tabs = computed(() => [
+  { value: 'historico', label: tx('tabs.historico') },
+  ...(isBcu.value ? [] : [{ value: 'como', label: tx('tabs.como') }]),
+  ...(hasBranches.value ? [{ value: 'sucursales', label: tx('tabs.sucursales') }] : []),
+])
+const tab = ref('historico')
+
+/** Un ancla (#historico, #como-cambiar-brou…) abre la pestaña que la contiene y baja hasta ella. */
+const openAnchor = async (hash: string) => {
+  const target = hash.length > 1 ? document.getElementById(hash.slice(1)) : null
+  const owner = target?.closest<HTMLElement>('[data-history-tab]')?.dataset.historyTab
+  if (!target || !owner) return
+  tab.value = owner
+  await nextTick()
+  target.scrollIntoView()
+}
+watch(() => route.hash, openAnchor)
+/** El mismo enlace tocado dos veces no cambia la URL, así que no alcanza con mirarla. */
+const onAnchorClick = (event: MouseEvent) => {
+  const link = (event.target as Element | null)?.closest?.('a[href^="#"]')
+  if (link) openAnchor(link.getAttribute('href') ?? '')
+}
+
 // Records over the selected period, from this casa's sell prices for the ONE
 // rate type the page is about. `sanitizeSeries` drops decimal-shift artefacts
 // first: a scraper glitch must never be published as "el máximo del período" on
 // a finance page. Unique per casa and per currency, which is the point — the
 // thin, near-identical templates are what Google declined to index.
-const sellSeries = computed(() => {
-  const rows = (evolutionData.value as { evolution?: EvolutionRow[] } | null)?.evolution ?? []
-  const typed = isBcu.value
-    ? bcuRows.value
-    : selectTypeRows(rows, route.params.type as string | undefined)
-  return sanitizeSeries(
-    typed
-      .map(r => ({ date: r.date, value: r.sell }))
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+const sellSeries = computed(() =>
+  sanitizeSeries(
+    (isBcu.value ? bcuRows.value : seriesRows.value).map(r => ({ date: r.date, value: r.sell }))
   )
-})
+)
 
 // Las tres casas que replican la pizarra de BROU no tienen récords propios: los suyos SON los de
 // BROU, y publicarlos deja cuatro URLs con las mismas cifras — la señal de duplicado que hizo que
@@ -1163,7 +1264,13 @@ const answerSentence = computed(() => {
   // cotiza a $41,30» — un precio de 28 dias atras presentado como el de hoy, porque el scraper de
   // esa casa llevaba semanas mudo. La cifra era real; la palabra «Hoy» no. Un scraper se puede
   // volver a romper, asi que la guarda vive aca y no en el scraper.
-  return t(f.ageDays >= 1 ? 'historical.answerStale' : 'historical.answer', {
+  const key = f.ageDays >= 1 ? 'answerStale' : 'answer'
+  // Las frases del sitio dicen «en los últimos N meses»; con un mes, la propia de la página.
+  const say =
+    f.periodMonths === 1
+      ? (k: string, v: object) => tx(`${k}1`, v)
+      : (k: string, v: object) => t(`historical.${k}`, v)
+  return say(key, {
     currency: currencyLabel.value,
     origin: exchangeHouseName.value,
     date: asOfDate.value,
@@ -1177,32 +1284,42 @@ const answerSentence = computed(() => {
 })
 
 // Computed properties
-const tableData = computed(() => {
-  if (!(evolutionData.value as any)?.evolution) return []
+const tableData = computed(
+  () =>
+    (isBcu.value ? evolutionRows.value : seriesRows.value)
+      .map(item => ({ ...item, spread: item.sell - item.buy }))
+      .reverse() // Show most recent first
+)
 
-  return (evolutionData.value as any).evolution
-    .map((item: EvolutionItem) => ({
-      ...item,
-      spread: item.sell - item.buy,
-      date: item.date,
-    }))
-    .reverse() // Show most recent first
+/** `#fff` o `#ffffff` con transparencia, como `rgba()`. */
+const withAlpha = (hex: string, alpha: number) => {
+  const digits = hex.replace('#', '')
+  const full = digits.length === 3 ? [...digits].map(d => d + d).join('') : digits.slice(0, 6)
+  const [r, g, b] = [0, 2, 4].map(i => Number.parseInt(full.slice(i, i + 2), 16))
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`
+}
+
+/** Los colores del lienzo, del tema: un <canvas> no lee variables CSS. */
+const palette = computed(() => {
+  const colors = theme.current.value.colors
+  return {
+    buy: colors.success as string,
+    sell: colors.link as string,
+    ink: colors['on-surface'] as string,
+  }
 })
 
 const chartData = computed(() => {
-  if (!(evolutionData.value as any)?.evolution) return { labels: [], datasets: [] }
-
   const evolution = chartRows.value
   const singleReference = isBcu.value && hasSingleBcuReference(evolution)
-  const labels = evolution.map((item: EvolutionItem) => format(parseISO(item.date), 'MM/yyyy'))
-  const dates = evolution.map((item: EvolutionItem) => item.date)
-  // Chart.js's PointElement routes an unset pointBackgroundColor to the
-  // dataset's own `backgroundColor` (the translucent rgba, NOT borderColor).
-  // Pass that exact value as the default so a day with no move renders
-  // pixel-identical to before this feature; only matched days get the
-  // fully-opaque up/down marker color.
-  const buyMarks = markPoints(dates, moves.value, 'rgba(75, 192, 192, 0.2)')
-  const sellMarks = markPoints(dates, moves.value, 'rgba(255, 99, 132, 0.2)')
+  const { buy, sell } = palette.value
+  const labels = evolution.map(item =>
+    axisLabel(item.date, selectedPeriodLoaded.value, localeTag.value)
+  )
+  const dates = evolution.map(item => item.date)
+  // Sólo los días de movimiento llevan punto; el resto es la línea.
+  const buyMarks = markPoints(dates, moves.value, buy, 0, 5)
+  const sellMarks = markPoints(dates, moves.value, sell, 0, 5)
 
   return {
     labels,
@@ -1213,27 +1330,28 @@ const chartData = computed(() => {
             ? bcuText.value.reference
             : 'TCC'
           : t('precioCompra'),
-        data: evolution.map((item: EvolutionItem) => item.buy),
-        borderColor: 'rgb(75, 192, 192)',
-        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+        data: evolution.map(item => item.buy),
+        borderColor: buy,
+        backgroundColor: buy,
+        borderWidth: 2,
         tension: 0.1,
         fill: false,
         pointRadius: buyMarks.pointRadius,
         pointBackgroundColor: buyMarks.pointBackgroundColor,
-        // +2 over each point's own radius so hovering never shrinks a
-        // highlighted move marker (was a flat 5, smaller than the marker's 6).
-        pointHoverRadius: buyMarks.pointRadius.map(r => r + 2),
+        // Over each point's own radius, so hovering never shrinks a move marker.
+        pointHoverRadius: buyMarks.pointRadius.map(r => r + 4),
       },
       {
         label: isBcu.value ? 'TCV' : t('precioVenta'),
-        data: evolution.map((item: EvolutionItem) => item.sell),
-        borderColor: 'rgb(255, 99, 132)',
-        backgroundColor: 'rgba(255, 99, 132, 0.2)',
+        data: evolution.map(item => item.sell),
+        borderColor: sell,
+        backgroundColor: sell,
+        borderWidth: 2,
         tension: 0.1,
         fill: false,
         pointRadius: sellMarks.pointRadius,
         pointBackgroundColor: sellMarks.pointBackgroundColor,
-        pointHoverRadius: sellMarks.pointRadius.map(r => r + 2),
+        pointHoverRadius: sellMarks.pointRadius.map(r => r + 4),
       },
     ].filter((_, index) => !singleReference || index === 0),
   }
@@ -1246,44 +1364,15 @@ const chartOptions = computed(() => ({
     mode: 'index' as const,
     intersect: false,
   },
-  elements: {
-    line: {
-      tension: 0.1,
-    },
-    point: {
-      radius: 3,
-      hoverRadius: 5,
-    },
-  },
   plugins: {
-    title: {
-      display: true,
-      text: isBcu.value
-        ? bcuSeriesLabel.value
-        : `${t('evolucion')} ${route.params.currency} - ${(evolutionData.value as EvolutionData)?.localData.name}`,
-      color: '#1976d2',
-      font: {
-        size: 16,
-        weight: 'bold' as const,
-      },
-    },
-    legend: {
-      display: true,
-      position: 'top' as const,
-      labels: {
-        color: '#1976d2',
-        usePointStyle: true,
-        padding: 20,
-      },
-    },
+    // El título es el <h2> y la leyenda es HTML: en el lienzo no los lee nadie más que el ojo.
+    legend: { display: false },
     tooltip: {
       mode: 'index' as const,
       intersect: false,
       backgroundColor: 'rgba(0, 0, 0, 0.8)',
       titleColor: '#ffffff',
       bodyColor: '#ffffff',
-      borderColor: '#1976d2',
-      borderWidth: 1,
       callbacks: {
         title: (context: any) => {
           // Include year in the tooltip title
@@ -1331,69 +1420,34 @@ const chartOptions = computed(() => ({
   scales: {
     x: {
       type: 'category' as const,
-      display: true,
-      title: {
-        display: true,
-        text: 'Fecha',
-        color: '#1976d2',
-        font: {
-          size: 14,
-          weight: 'bold' as const,
-        },
-      },
-      ticks: {
-        color: '#666666',
-      },
-      grid: {
-        color: 'rgba(25, 118, 210, 0.1)',
-        drawOnChartArea: true,
-      },
+      ticks: { color: palette.value.ink, maxTicksLimit: 6, maxRotation: 0, autoSkipPadding: 16 },
+      grid: { display: false },
     },
     y: {
       type: 'linear' as const,
-      display: true,
-      title: {
-        display: true,
-        text: isBcu.value ? bcuText.value.unit(currencyName.value) : 'Precio (UYU)',
-        color: '#1976d2',
-        font: {
-          size: 14,
-          weight: 'bold' as const,
-        },
-      },
       ticks: {
-        color: '#666666',
-        callback: (value: any) => {
-          // Use inline formatting to avoid referencing this
-          if (typeof value !== 'number') return value
-          return value.toLocaleString('es-UY', {
-            style: 'currency',
-            currency: 'UYU',
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })
-        },
+        color: palette.value.ink,
+        maxTicksLimit: 7,
+        callback: (value: string | number) =>
+          typeof value === 'number'
+            ? value.toLocaleString(localeTag.value, { maximumFractionDigits: 4 })
+            : value,
       },
-      grid: {
-        color: 'rgba(25, 118, 210, 0.1)',
-        drawOnChartArea: true,
-      },
+      // Un hilo fino de la tinta del tema.
+      grid: { color: withAlpha(palette.value.ink, 0.14) },
     },
   },
 }))
 
 // Methods
 const savePeriodToStorage = (period: number) => {
-  if (typeof window !== 'undefined') {
-    localStorage.setItem('cambio-uruguay-period', period.toString())
-  }
+  writeSavedPeriod(period)
 }
 
 const updateUrlQuery = (period: number) => {
   // Update URL query parameter without navigation
-  if (route.query && Number.parseInt(route.query.period as string) === period) return
-  const query = { period: period.toString() }
-  router.replace({ query })
+  if (parsePeriod(route.query.period) === period) return
+  router.replace({ query: { ...route.query, period: period.toString() }, hash: route.hash })
 }
 
 const onPeriodChange = async () => {
@@ -1412,43 +1466,17 @@ const formatCurrency = (value: number): string => {
   })
 }
 
-const formatPercentage = (value: number): string => {
-  if (typeof value !== 'number') return '0.00'
-  return value.toFixed(2)
-}
-
 const formatDate = (dateString: string): string => {
   return format(parseISO(dateString), 'dd/MM/yyyy')
 }
 
-const formatDateRange = (): string => {
-  if (!(evolutionData.value as any)?.statistics?.dateRange) return ''
-  const { start, end } = (evolutionData.value as any).statistics.dateRange
-  return `${format(parseISO(start), 'dd/MM/yy')} - ${format(parseISO(end), 'dd/MM/yy')}`
-}
-
-const getBuyColor = (value: number): string => {
-  const stats = (evolutionData.value as any)?.statistics?.buy
-  if (!stats) return 'grey'
-
-  const range = stats.max - stats.min
-  const position = (value - stats.min) / range
-
-  if (position > 0.7) return 'red-darken-2'
-  if (position > 0.3) return 'orange-darken-2'
-  return 'green-darken-2'
-}
-
-const getSellColor = (value: number): string => {
-  const stats = (evolutionData.value as any)?.statistics?.sell
-  if (!stats) return 'grey'
-
-  const range = stats.max - stats.min
-  const position = (value - stats.min) / range
-
-  if (position > 0.7) return 'red-darken-2'
-  if (position > 0.3) return 'orange-darken-2'
-  return 'green-darken-2'
+/** Dónde cae un precio dentro del rango de su propia serie: bajo, medio o alto. */
+const rangeColor = (value: number, side: SideStats | null | undefined): string => {
+  if (!side || side.max === side.min) return 'blue-grey-darken-2'
+  const position = (value - side.min) / (side.max - side.min)
+  // Texto blanco sobre los tres a 4,5:1 o más: el naranja y el verde de antes daban 2,7 y 4,1.
+  if (position > 0.7) return 'red-darken-3'
+  return position > 0.3 ? 'blue-grey-darken-2' : 'green-darken-3'
 }
 
 // The one URL that represents this page. BILLETE/CABLE/INTERBANCARIO/eBROU are
@@ -1511,7 +1539,7 @@ const seoTitle = computed(() =>
       })
 )
 const seoDescription = computed(() => {
-  const f = answerFacts.value
+  const f = pageFacts.value
   if (isBcu.value)
     return f
       ? `${answerSentence.value} ${bcuText.value.recordDate}: ${asOfDate.value}.`
@@ -1653,9 +1681,9 @@ useHead(() => ({
               { '@type': 'PropertyValue', name: t('compra'), unitText: 'UYU' },
               { '@type': 'PropertyValue', name: t('venta'), unitText: 'UYU' },
             ],
-        ...(tableData.value.length
+        ...(evolutionRows.value.length
           ? {
-              temporalCoverage: `${String(tableData.value[tableData.value.length - 1].date).slice(0, 10)}/${String(tableData.value[0].date).slice(0, 10)}`,
+              temporalCoverage: `${evolutionRows.value[0]!.date.slice(0, 10)}/${evolutionRows.value.at(-1)!.date.slice(0, 10)}`,
             }
           : {}),
       }),
@@ -1665,152 +1693,263 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.chart-container {
-  position: relative;
-  height: 400px;
-  width: 100%;
+/* Todo cuelga del ancho de la COLUMNA y no de la pantalla: al lado del riel de anuncios una pantalla
+   de 1280px le deja unos 885. */
+.cu-hist {
+  container: cu-hist / inline-size;
+}
+.cu-hist__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px 40px;
+}
+.cu-hist__head,
+.cu-hist__panel,
+.cu-changes {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+}
+.cu-hist__panel {
+  padding-top: 16px;
+  scroll-margin-top: 80px;
+}
+.cu-hist__main {
+  min-width: 0;
+}
+.cu-hist__rest {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 40px;
+}
+@layer vuetify-overrides.cu-reset {
+  :where(.cu-hist) :where(h1, h2, h3, p, ul, ol, dl, dd) {
+    margin: 0;
+  }
 }
 
-.caption {
+.cu-hist__h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.cu-hist__h2 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.cu-hist__h3 {
+  margin-bottom: 8px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.cu-hist__soft,
+.cu-hist__now dt,
+.cu-record dt,
+.cu-record__note {
   font-size: 0.875rem;
-  opacity: 0.8;
+  line-height: 1.5;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
-
-/* Gradient background for exchange house info */
-.bg-gradient-to-r {
-  background: linear-gradient(135deg, #1565c0 0%, #42a5f5 100%);
-  position: relative;
-  overflow: hidden;
+.cu-hist__stale {
+  color: rgb(var(--v-theme-on-surface));
 }
-
-.bg-gradient-to-r::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background:
-    radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 40% 80%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
-  pointer-events: none;
+.cu-hist__now {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
 }
-
-/* Animated gradient effect */
-.bg-gradient-to-r {
-  background-size: 400% 400%;
-  animation: gradientShift 6s ease infinite;
+.cu-hist__now dd {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
 }
-
-@keyframes gradientShift {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
+.cu-hist__answer {
+  max-width: 72ch;
+  line-height: 1.5;
 }
-
-/* Enhanced button hover effects */
-.v-btn:hover {
-  transform: translateY(-2px);
-  transition: transform 0.2s ease;
-}
-
-/* Glassmorphism effect for the two chips in the blue header. Scoped to a class of
-   their own: a bare `.v-chip` here also reaches the chips this file passes to
-   VDataTable's slots, and turned every Compra/Venta value white on white. The text
-   is forced white because the tonal chip paints it with `.text-secondary` /
-   `.text-accent`, both !important (orange on glass did not read). */
-.hero-chip {
-  backdrop-filter: blur(10px);
-  background: rgba(255, 255, 255, 0.15) !important;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #fff !important;
-}
-
-/* The generic "Histórico de Cotizaciones" label above the H1. It used to BE the
-   h2; it is now a plain paragraph so the casa+currency line can be the h1. */
-.cu-eyebrow {
-  font-size: 0.875rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-
-/* The server-rendered answer paragraph. Plain text on purpose: no chart, no
-   accordion — this is what a snippet and an AI crawler read. */
-.cu-answer {
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-
-.cu-answer time {
+.cu-hist__answer time {
   white-space: nowrap;
 }
-
-/* Records grid. Colours inherit so both themes stay AA without a re-skin — the
-   light-mode axe sweep fails any hardcoded white surface. */
-.cu-records {
-  display: grid;
-  gap: 0.75rem 1.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  margin: 0;
+.cu-hist__link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+}
+.cu-hist__link:hover {
+  text-decoration: var(--cu-link-hover, underline);
 }
 
-/* Últimos cambios: una lista ordenada sin viñetas, cada fila con fecha, tipo y
-   los movimientos que hubo. Sin colores de suba/baja a propósito: el bloque es
-   texto servido para el buscador y el lector, no un tablero. */
-.cu-changes__list {
-  display: grid;
-  gap: 0.35rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
+/* Las pestañas: una línea debajo de las tres, y en el teléfono entran sin flechas ni recorte. */
+.cu-hist__tabs {
+  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
-.cu-change {
+.cu-hist__tabs :deep(.v-tab) {
+  min-width: 0;
+  padding-inline: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.cu-hist__periods {
+  --cu-btn-grid-min: 4rem;
+  --cu-btn-grid-max: 100%;
+}
+
+.chart-container {
+  position: relative;
+  width: 100%;
+  height: 260px;
+}
+/* El lienzo va fuera del flujo: con el ancho que Chart.js le escribe, la columna no podía achicarse
+   cuando aparece el riel de anuncios (llega después de hidratar) y la pestaña entera quedaba más
+   ancha que su columna, cortada por debajo del riel. */
+.chart-container > :deep(canvas) {
+  position: absolute;
+  inset: 0;
+}
+.cu-hist__under {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
-  align-items: baseline;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.cu-hist__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 0;
+  list-style: none;
   font-size: 0.875rem;
+}
+.cu-hist__key {
+  display: inline-block;
+  width: 16px;
+  height: 3px;
+  margin-inline-end: 6px;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+
+/* Últimos cambios: fecha a la izquierda y los movimientos de ese día a la derecha. Sin colores de
+   suba y baja a propósito: es un registro, no un tablero. */
+.cu-changes__list {
+  padding: 0;
+  list-style: none;
+}
+.cu-change {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 2px 12px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  font-size: 0.9375rem;
+  line-height: 1.5;
 }
 .cu-change__day {
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .cu-change__type {
-  font-size: 0.75rem;
-  letter-spacing: 0.02em;
-  opacity: 0.75;
-  text-transform: uppercase;
+  font-size: 0.875rem;
 }
 .cu-change__move {
+  display: flex;
+  grid-column: 2;
+  justify-content: space-between;
+  gap: 12px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.cu-changes__all {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.cu-changes__all:hover {
-  text-decoration: underline;
-}
 
-.cu-record dt {
-  font-size: 0.75rem;
-  letter-spacing: 0.02em;
-  opacity: 0.75;
-  text-transform: uppercase;
+/* Resumen del período: dos por fila en el teléfono, cuatro en pantalla ancha. */
+.cu-hist__summary {
+  display: grid;
+  gap: 16px;
 }
-
+.cu-records {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+}
 .cu-record dd {
-  font-size: 1rem;
-  font-weight: 600;
-  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.cu-record__note {
+  display: block;
+  font-weight: 400;
+}
+.cu-hist__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+.cu-hist__facts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cu-hist__table-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 16px;
+}
+.cu-hist__search {
+  flex: 1 1 14rem;
+  max-width: 22rem;
+}
+
+.cu-hist__depts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.cu-hist__dept {
+  min-height: 44px;
+}
+
+@container cu-hist (max-width: 799.98px) {
+  .cu-changes {
+    margin-top: 8px;
+  }
+  .cu-changes--other-tab {
+    display: none;
+  }
+}
+@container cu-hist (min-width: 800px) {
+  .cu-hist__grid {
+    grid-template-columns: 320px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    row-gap: 24px;
+  }
+  .cu-hist__main {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+  .chart-container {
+    height: 360px;
+  }
+  .cu-records {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 </style>

@@ -14,7 +14,7 @@
     </div>
 
     <!-- Hero -->
-    <VCard class="overflow-hidden mb-5 hero-card on-dark" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-5 hero-card on-dark" elevation="8">
       <div class="hero pa-6 pa-md-8">
         <p class="hero-eyebrow">Comprar en dólares · Agosto 2026</p>
         <h1 class="hero-title">
@@ -128,11 +128,11 @@
           No hay una comisión oficial publicada para {{ selectedCard.name }}; el desglose asume
           comisión 0 y sólo refleja el cambio. Ver la nota de la tarjeta más abajo.
         </div>
-        <table class="breakdown">
+        <VTable class="breakdown">
           <tbody>
             <tr>
               <td>Precio del ítem</td>
-              <td class="num">US$ {{ fmtUsd(cost.purchaseUsd) }}</td>
+              <td class="cu-num">US$ {{ fmtUsd(cost.purchaseUsd) }}</td>
             </tr>
             <tr>
               <td>
@@ -145,15 +145,15 @@
                   }})
                 </span>
               </td>
-              <td class="num">US$ {{ fmtUsd(cost.comisionUsd) }}</td>
+              <td class="cu-num">US$ {{ fmtUsd(cost.comisionUsd) }}</td>
             </tr>
             <tr v-if="selectedCard.ivaSobreComision">
               <td>IVA 22% sobre la comisión</td>
-              <td class="num">US$ {{ fmtUsd(cost.ivaUsd) }}</td>
+              <td class="cu-num">US$ {{ fmtUsd(cost.ivaUsd) }}</td>
             </tr>
             <tr class="subtotal">
               <td>Subtotal en dólares</td>
-              <td class="num">US$ {{ fmtUsd(cost.subtotalUsd) }}</td>
+              <td class="cu-num">US$ {{ fmtUsd(cost.subtotalUsd) }}</td>
             </tr>
             <tr v-if="includeSpread && cost.spreadPesos !== null">
               <td>
@@ -162,14 +162,14 @@
                   >(venta {{ fmtNum(fxVenta) }} vs mayorista {{ fmtNum(fxMid) }})</span
                 >
               </td>
-              <td class="num">$ {{ fmtPesos(cost.spreadPesos) }}</td>
+              <td class="cu-num">$ {{ fmtPesos(cost.spreadPesos) }}</td>
             </tr>
             <tr class="total">
               <td>Total que te descuentan</td>
-              <td class="num">$ {{ fmtPesos(cost.totalPesos) }}</td>
+              <td class="cu-num">$ {{ fmtPesos(cost.totalPesos) }}</td>
             </tr>
           </tbody>
-        </table>
+        </VTable>
         <div class="calc-headline mt-3">
           <div class="calc-pill">
             <span class="calc-pill-num">{{ fmtNum(cost.costoEfectivoPct) }}%</span>
@@ -224,7 +224,7 @@
           </p>
         </div>
       </div>
-      <VAlert type="info" variant="tonal" density="comfortable" class="mt-4" border="start">
+      <VAlert type="info" variant="tonal" density="comfortable" class="mt-4">
         <strong>¿Se puede evitar el Costo 2?</strong> En parte. Si la tarjeta te deja
         <strong>mantener saldo en dólares</strong> y la cargás en USD, salteás la conversión (y su
         spread). Seguís pagando la comisión internacional, pero te ahorrás el margen de cambio. En
@@ -313,21 +313,36 @@
         :items="tierItems"
         aria-label="Tier list de tarjetas disponibles en Uruguay"
       />
+      <p class="text-body-2 mt-3 mb-0">
+        ¿No cobrás sueldo en un banco? Varias de las de arriba se sacan sólo con la cédula o con una
+        cuenta que no pide recibo:
+        <NuxtLink :to="localePath('/tarjetas-sin-recibo-de-sueldo-uruguay')"
+          >tarjetas con beneficios sin recibo de sueldo</NuxtLink
+        >.
+      </p>
     </section>
 
     <!-- Kind filter -->
     <div class="d-flex flex-wrap align-center ga-2 mb-3">
       <span class="text-caption text-medium-emphasis mr-1">Mostrar:</span>
-      <button
-        v-for="opt in kindOptions"
-        :key="opt.value"
-        type="button"
-        class="kind-chip"
-        :class="{ 'kind-chip--on': kindFilter === opt.value }"
-        @click="kindFilter = opt.value"
+      <VChipGroup
+        v-model="kindFilter"
+        mandatory
+        column
+        filter
+        selected-class="text-primary"
+        aria-label="Mostrar"
       >
-        {{ opt.label }}
-      </button>
+        <VChip
+          v-for="opt in kindOptions"
+          :key="opt.value"
+          :value="opt.value"
+          size="small"
+          variant="outlined"
+        >
+          {{ opt.label }}
+        </VChip>
+      </VChipGroup>
     </div>
 
     <!-- Full ranking -->
@@ -458,14 +473,14 @@
 
             <VRow class="mt-1" dense>
               <VCol cols="12" sm="6">
-                <ul class="pros">
+                <ul class="pros cu-list-reset">
                   <li v-for="(p, i) in r.pros" :key="i">
                     <VIcon size="14" color="success">mdi-check</VIcon>{{ p }}
                   </li>
                 </ul>
               </VCol>
               <VCol cols="12" sm="6">
-                <ul class="cons">
+                <ul class="cons cu-list-reset">
                   <li v-for="(c, i) in r.cons" :key="i">
                     <VIcon size="14" color="error">mdi-close</VIcon>{{ c }}
                   </li>
@@ -515,36 +530,22 @@
         de <strong>${{ fmtNum(tableFxMid) }}</strong
         >. Ordenado del más barato al más caro.
       </p>
-      <div class="table-scroll">
-        <table class="h2h cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Tarjeta</th>
-              <th class="num">Comisión</th>
-              <th class="num">Total (pesos)</th>
-              <th class="num">Sobreprecio</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in h2hRows" :key="row.id">
-              <td data-label="Tarjeta">
-                <NuxtLink v-if="cardLink(row.id)" :to="cardLink(row.id)" class="inline-link">
-                  {{ row.name }}
-                </NuxtLink>
-                <template v-else>{{ row.name }}</template>
-                <span v-if="row.estimate" class="muted">· est.</span>
-                <span v-if="row.noOfficial" class="muted">· sin comisión oficial</span>
-              </td>
-              <td class="num" data-label="Comisión">
-                <template v-if="row.noOfficial">—</template>
-                <template v-else>US$ {{ fmtUsd(row.comisionUsd) }}</template>
-              </td>
-              <td class="num" data-label="Total (pesos)">$ {{ fmtPesos(row.totalPesos) }}</td>
-              <td class="num" data-label="Sobreprecio">{{ fmtNum(row.pct) }}%</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <DataTableTools :headers="h2hHeaders" noun="tarjetas" :items="h2hRows" class="h2h">
+        <template #item.name="{ item: row }">
+          <NuxtLink v-if="cardLink(row.id)" :to="cardLink(row.id)" class="inline-link">
+            {{ row.name }}
+          </NuxtLink>
+          <template v-else>{{ row.name }}</template>
+          <span v-if="row.estimate" class="muted">· est.</span>
+          <span v-if="row.noOfficial" class="muted">· sin comisión oficial</span>
+        </template>
+        <template #item.comisionUsd="{ item: row }">
+          <template v-if="row.noOfficial">—</template>
+          <template v-else>US$ {{ fmtUsd(row.comisionUsd) }}</template>
+        </template>
+        <template #item.totalPesos="{ item: row }">$ {{ fmtPesos(row.totalPesos) }}</template>
+        <template #item.pct="{ item: row }">{{ fmtNum(row.pct) }}%</template>
+      </DataTableTools>
       <p class="text-caption text-disabled mt-2 mb-0">
         Sobreprecio = cuánto pagás de más frente a comprar esos US$ 50 al mayorista (incluye
         comisión + spread). Los tipos de cambio son un supuesto común para comparar; en la práctica
@@ -555,7 +556,7 @@
     <!-- Tips -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
       <h2 class="text-h6 font-weight-bold mb-3">Cómo pagar menos al comprar en dólares</h2>
-      <ul class="tips">
+      <ul class="tips cu-list-reset">
         <li v-for="(t, i) in tips" :key="i">
           <VIcon size="18" color="primary" class="mr-2">{{ t.icon }}</VIcon>
           <span
@@ -586,46 +587,56 @@
     </VCard>
 
     <!-- Related -->
-    <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
+    <section class="mb-8">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/mejores-bancos-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-bank-outline</VIcon>Mejores bancos (tier list)
-        </VBtn>
-        <VBtn :to="localePath('/cuenta-remunerada-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-chart-line</VIcon>La plata que rinde sola
-        </VBtn>
-        <VBtn :to="localePath('/tarjetas-de-credito-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-credit-card-multiple-outline</VIcon>Tarjetas de crédito
-        </VBtn>
-        <VBtn :to="localePath('/descuentos-con-tarjeta-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-map-marker-radius-outline</VIcon>Mapa de descuentos
-        </VBtn>
-        <VBtn :to="localePath('/herramientas/calculadora-spread')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-calculator</VIcon>Calculadora de spread
-        </VBtn>
-        <VBtn :to="localePath('/casas-de-cambio')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-cash-multiple</VIcon>Casas de cambio
-        </VBtn>
-        <VBtn :to="localePath('/apps-economia-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-cellphone</VIcon>Apps de dinero
-        </VBtn>
-        <VBtn
+      <RowList>
+        <RowItem :to="localePath('/mejores-bancos-uruguay')" icon="mdi-bank-outline">
+          Mejores bancos (tier list)
+        </RowItem>
+        <RowItem :to="localePath('/cuenta-remunerada-uruguay')" icon="mdi-chart-line">
+          La plata que rinde sola
+        </RowItem>
+        <RowItem
+          :to="localePath('/tarjetas-de-credito-uruguay')"
+          icon="mdi-credit-card-multiple-outline"
+        >
+          Tarjetas de crédito
+        </RowItem>
+        <RowItem
+          :to="localePath('/tarjetas-sin-recibo-de-sueldo-uruguay')"
+          icon="mdi-card-account-details-star-outline"
+        >
+          Sin recibo de sueldo
+        </RowItem>
+        <RowItem
+          :to="localePath('/descuentos-con-tarjeta-uruguay')"
+          icon="mdi-map-marker-radius-outline"
+        >
+          Mapa de descuentos
+        </RowItem>
+        <RowItem :to="localePath('/herramientas/calculadora-spread')" icon="mdi-calculator">
+          Calculadora de spread
+        </RowItem>
+        <RowItem :to="localePath('/casas-de-cambio')" icon="mdi-cash-multiple">
+          Casas de cambio
+        </RowItem>
+        <RowItem :to="localePath('/apps-economia-uruguay')" icon="mdi-cellphone">
+          Apps de dinero
+        </RowItem>
+        <RowItem
           :to="localePath('/guias/saldo-retenido-tarjeta-debito-uruguay')"
-          variant="tonal"
-          size="small"
+          icon="mdi-lock-clock"
         >
-          <VIcon start size="small">mdi-lock-clock</VIcon>Saldo retenido
-        </VBtn>
-        <VBtn
+          Saldo retenido
+        </RowItem>
+        <RowItem
           :to="localePath('/guias/comercio-no-acepta-debito-uruguay')"
-          variant="tonal"
-          size="small"
+          icon="mdi-store-alert-outline"
         >
-          <VIcon start size="small">mdi-store-alert-outline</VIcon>Mínimo para pagar con débito
-        </VBtn>
-      </div>
-    </VCard>
+          Mínimo para pagar con débito
+        </RowItem>
+      </RowList>
+    </section>
 
     <!-- Sources -->
     <VCard variant="flat" class="pa-4 pa-sm-5">
@@ -651,6 +662,7 @@
 import { BANKOS_BANK_BY_DEBIT_CARD, bankosBankName, bankosMapPath } from '~/utils/bankos'
 import { bankPageForBankId } from '~/utils/bankosPages'
 import { debitCardPagePath } from '~/utils/entityPageSlugs'
+import type { DataTableToolsHeader } from '~/utils/tableTools'
 import {
   DEBIT_CARDS,
   DEBIT_CARDS_LAST_REVIEWED,
@@ -775,6 +787,38 @@ const h2hRows = computed(() =>
     })
     .sort((a, b) => a.totalPesos - b.totalPesos)
 )
+
+const h2hHeaders: DataTableToolsHeader<(typeof h2hRows.value)[number]>[] = [
+  {
+    title: 'Tarjeta',
+    key: 'name',
+    text: row =>
+      [row.name, row.estimate ? '· est.' : '', row.noOfficial ? '· sin comisión oficial' : '']
+        .filter(Boolean)
+        .join(' '),
+  },
+  {
+    title: 'Comisión',
+    key: 'comisionUsd',
+    align: 'end',
+    cellProps: { class: 'num' },
+    text: row => (row.noOfficial ? '—' : `US$ ${fmtUsd(row.comisionUsd)}`),
+  },
+  {
+    title: 'Total (pesos)',
+    key: 'totalPesos',
+    align: 'end',
+    cellProps: { class: 'num' },
+    text: row => `$ ${fmtPesos(row.totalPesos)}`,
+  },
+  {
+    title: 'Sobreprecio',
+    key: 'pct',
+    align: 'end',
+    cellProps: { class: 'num' },
+    text: row => `${fmtNum(row.pct)}%`,
+  },
+]
 
 function signalColor(tone: 'pos' | 'neg' | 'neutral'): string | undefined {
   return tone === 'pos' ? 'success' : tone === 'neg' ? 'error' : undefined
@@ -1012,20 +1056,6 @@ function fmtPesos(n: number): string {
   display: flex;
   align-items: flex-start;
 }
-.breakdown {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-}
-.breakdown td {
-  padding: 7px 4px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-}
-.breakdown td.num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 .breakdown .muted,
 .muted {
   color: rgba(var(--v-theme-on-surface), 0.55);
@@ -1037,7 +1067,6 @@ function fmtPesos(n: number): string {
 .breakdown tr.total td {
   font-weight: 800;
   font-size: 1.02rem;
-  border-bottom: none;
 }
 .calc-headline {
   display: flex;
@@ -1057,7 +1086,7 @@ function fmtPesos(n: number): string {
 .calc-pill-num {
   font-size: 1.5rem;
   font-weight: 800;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   line-height: 1;
 }
 .calc-pill-lbl {
@@ -1095,13 +1124,21 @@ function fmtPesos(n: number): string {
   border-radius: 999px;
   margin-bottom: 8px;
 }
+/* Small uppercase text on its own tint: 4.5:1 in each theme (it measured 2.94 and 3.79 on dark,
+   4.24 and 3.09 on light, axe 2026-11-30). One step darker on light, three lighter on dark. */
 .cost-tag--a {
   background: rgba(37, 99, 235, 0.14);
-  color: #2563eb;
+  color: #1d4ed8;
 }
 .cost-tag--b {
   background: rgba(5, 150, 105, 0.16);
-  color: #059669;
+  color: #047857;
+}
+.v-theme--dark .cost-tag--a {
+  color: #93c5fd;
+}
+.v-theme--dark .cost-tag--b {
+  color: #6ee7b7;
 }
 .cost-title {
   font-size: 1rem;
@@ -1132,7 +1169,7 @@ function fmtPesos(n: number): string {
 .rubric-weight {
   margin-left: auto;
   font-weight: 800;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .rubric-what {
   font-size: 0.82rem;
@@ -1148,28 +1185,13 @@ function fmtPesos(n: number): string {
 .podium-score {
   font-size: 1.5rem;
   font-weight: 800;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .podium--1 {
   outline: 2px solid rgba(255, 193, 7, 0.5);
 }
 
 /* Kind chips */
-.kind-chip {
-  border: 1px solid rgba(var(--v-border-color), 0.3);
-  border-radius: 999px;
-  padding: 4px 12px;
-  font-size: 0.82rem;
-  background: transparent;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-.kind-chip--on {
-  background: rgb(var(--v-theme-primary));
-  color: white;
-  border-color: rgb(var(--v-theme-primary));
-}
-
 /* Rank card */
 /* Let the text column shrink inside the flex row so long notes/chips wrap
    instead of forcing horizontal overflow (flex items default to min-width:auto). */
@@ -1194,7 +1216,7 @@ function fmtPesos(n: number): string {
 .rank-score-num {
   font-size: 1.3rem;
   font-weight: 800;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .rank-score-den {
   font-size: 0.8rem;
@@ -1238,12 +1260,6 @@ function fmtPesos(n: number): string {
   padding-block: 4px;
   line-height: 1.3;
 }
-.pros,
-.cons {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
 .pros li,
 .cons li {
   display: flex;
@@ -1258,45 +1274,17 @@ function fmtPesos(n: number): string {
   gap: 3px;
   font-size: 0.75rem;
   margin-right: 12px;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
 }
 
 /* Head-to-head table */
-.table-scroll {
-  overflow-x: auto;
-}
-.h2h {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
-.h2h th,
-.h2h td {
-  padding: 8px 10px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
-}
-.h2h th.num,
-.h2h td.num {
-  text-align: right;
+.h2h :deep(td.num) {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.h2h thead th {
-  font-weight: 700;
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
-}
 
 /* Tips / sources */
-.tips {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
 .tips li {
   display: flex;
   align-items: flex-start;
@@ -1313,16 +1301,14 @@ function fmtPesos(n: number): string {
   margin-bottom: 6px;
 }
 .sources a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 /* The card name links to its own page; it keeps the heading colour so the ranking still reads as
    a list of names, with an underline in the link token saying it goes somewhere. */
 .rank-name-link {
   color: inherit;
-  text-decoration: underline;
-  text-decoration-color: rgba(var(--v-theme-link), 0.45);
-  text-underline-offset: 3px;
+  text-decoration: var(--cu-link-line);
 }
 .rank-name-link:hover,
 .rank-name-link:focus-visible {

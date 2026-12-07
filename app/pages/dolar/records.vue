@@ -36,11 +36,11 @@
 
         <p class="text-body-2 text-grey-lighten-1 mt-5">
           {{ $t('dolarRecords.seeMoreIntro') }}
-          <NuxtLink :to="localePath('/dolar-hoy')" class="lnk">{{
+          <NuxtLink :to="localePath('/dolar-hoy')" class="lnk cu-link">{{
             $t('dolarRecords.seeToday')
           }}</NuxtLink>
           {{ $t('dolarRecords.seeMoreOr') }}
-          <NuxtLink :to="localePath('/historico')" class="lnk">{{
+          <NuxtLink :to="localePath('/historico')" class="lnk cu-link">{{
             $t('dolarRecords.seeHistory')
           }}</NuxtLink
           >.
@@ -66,7 +66,9 @@ function fmtDate(d: string) {
   })
 }
 
-const canonical = 'https://cambio-uruguay.com/dolar/records'
+// Canonical per locale (2026-11-30): the /en and /pt pages are whole vue-i18n translations, so
+// each one is the canonical of itself, and the route is localized (utils/localizedRoutes.ts).
+const canonical = `https://cambio-uruguay.com${localePath('/dolar/records')}`
 defineOgImageComponent('Cambio', {
   title: () => t('dolarRecords.title'),
   subtitle: () => t('dolarRecords.subtitle'),
@@ -126,14 +128,9 @@ useHead(() => ({
   gap: 12px;
 }
 .rec-box {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(var(--v-theme-on-surface), 0.04);
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 12px;
   padding: 14px 16px;
-}
-.lnk {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
 }
 </style>

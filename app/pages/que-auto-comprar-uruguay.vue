@@ -126,8 +126,7 @@
         </VAlert>
 
         <VAlert v-else-if="budgetOutOfRange" type="warning" variant="outlined">
-          El presupuesto tiene que estar entre US$ 1.000 y US$ 500.000. Corregilo a la izquierda y
-          volvé a buscar.
+          El presupuesto tiene que estar entre US$ 1.000 y US$ 500.000. Corregilo y volvé a buscar.
         </VAlert>
 
         <template v-else-if="advice && query.budget">
@@ -216,14 +215,14 @@
                 <h3 class="advisor-card__label">
                   Lo que sale del bolsillo: {{ formatUyu(result.costs.monthlyCashUyu) }} por mes
                 </h3>
-                <table class="advisor-costs text-body-2">
+                <VTable class="advisor-costs text-body-2" density="compact">
                   <tbody>
                     <tr>
                       <th scope="row">
                         {{ result.fuel === 'electrico' ? 'Carga' : 'Combustible' }}
                         <span class="text-medium-emphasis"> ({{ consumptionText(result) }}) </span>
                       </th>
-                      <td>{{ formatUyu(result.costs.fuelUyu / 12) }}</td>
+                      <td class="cu-num">{{ formatUyu(result.costs.fuelUyu / 12) }}</td>
                     </tr>
                     <tr>
                       <th scope="row">
@@ -232,22 +231,22 @@
                           ({{ formatUyu(result.costs.patenteUyu) }} al año, estimada)
                         </span>
                       </th>
-                      <td>{{ formatUyu(result.costs.patenteUyu / 12) }}</td>
+                      <td class="cu-num">{{ formatUyu(result.costs.patenteUyu / 12) }}</td>
                     </tr>
                     <tr>
                       <th scope="row">Seguro obligatorio (SOA promedio)</th>
-                      <td>{{ formatUyu(result.costs.soaUyu / 12) }}</td>
+                      <td class="cu-num">{{ formatUyu(result.costs.soaUyu / 12) }}</td>
                     </tr>
                     <tr>
                       <th scope="row">Mantenimiento</th>
-                      <td>{{ formatUyu(result.costs.maintenanceUyu / 12) }}</td>
+                      <td class="cu-num">{{ formatUyu(result.costs.maintenanceUyu / 12) }}</td>
                     </tr>
                     <tr class="advisor-costs__extra">
                       <th scope="row">
                         Además, lo que pierde de valor
                         <span class="text-medium-emphasis">({{ depreciationText(result) }})</span>
                       </th>
-                      <td>
+                      <td class="cu-num">
                         {{
                           result.costs.depreciationKnown
                             ? formatUyu(result.costs.depreciationUyu / 12)
@@ -257,12 +256,12 @@
                     </tr>
                     <tr v-if="result.costs.depreciationKnown">
                       <th scope="row">Contando lo que pierde de valor</th>
-                      <td>
+                      <td class="cu-num">
                         <strong>{{ formatUyu(result.costs.annualUyu / 12) }}</strong>
                       </td>
                     </tr>
                   </tbody>
-                </table>
+                </VTable>
               </section>
 
               <section>
@@ -275,14 +274,14 @@
                     {{ result.parts.offers }} avisos en Mercado Libre, relevados el
                     {{ dayOf(result.parts.readAt) }}
                   </p>
-                  <table class="advisor-costs text-body-2">
+                  <VTable class="advisor-costs text-body-2" density="compact">
                     <tbody>
                       <tr v-for="part in result.parts.parts" :key="part.key">
                         <th scope="row">{{ CAR_PART_LABELS[part.key] }}</th>
-                        <td>{{ formatUyu(part.median) }}</td>
+                        <td class="cu-num">{{ formatUyu(part.median) }}</td>
                       </tr>
                     </tbody>
-                  </table>
+                  </VTable>
                 </template>
                 <p v-else class="text-body-2 text-medium-emphasis mb-0">
                   Todavía no tenemos avisos de repuestos suficientes de este modelo para medirlos:
@@ -319,7 +318,7 @@
               </section>
             </div>
 
-            <div class="advisor-card__actions mt-4">
+            <div class="advisor-card__actions mt-4 cu-actions">
               <VBtn
                 :to="localePath({ path: CARS_PATH, query: result.listingsQuery })"
                 color="primary"
@@ -364,8 +363,8 @@
 
         <section v-else class="advisor-empty">
           <p class="text-body-1 mb-3">
-            Completá al menos el presupuesto a la izquierda. Si no sabés por dónde empezar, probá
-            uno de estos perfiles:
+            Poné cuánto tenés para el auto y tocá «Buscar mi auto». Si no sabés por dónde empezar,
+            probá uno de estos perfiles:
           </p>
           <ul class="text-body-1 pl-5 mb-0">
             <li v-for="profile in EXAMPLE_PROFILES" :key="profile.title">
@@ -385,9 +384,14 @@
 
     <section class="mt-10">
       <h2 class="text-h5 mb-3">Antes de señar</h2>
-      <ol class="advisor-checklist pl-5">
-        <li v-for="item in CAR_ADVISOR_CHECKLIST" :key="item.title" class="mb-3">
-          <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ item.title }}</h3>
+      <StepList>
+        <StepListItem
+          v-for="(item, i) in CAR_ADVISOR_CHECKLIST"
+          :key="item.title"
+          :n="i + 1"
+          :title="item.title"
+          title-tag="h3"
+        >
           <p class="text-body-2 mb-1">{{ item.detail }}</p>
           <template v-if="item.url">
             <NuxtLink
@@ -401,8 +405,8 @@
               {{ item.label }}
             </a>
           </template>
-        </li>
-      </ol>
+        </StepListItem>
+      </StepList>
     </section>
 
     <section class="mt-10">
@@ -466,8 +470,9 @@
       </ul>
       <p class="text-body-2 text-medium-emphasis">
         Lo que no podemos decirte: cuánto falla cada modelo (nadie lo publica en Uruguay), a qué
-        precio se cierra la venta (sólo vemos lo que se pide) ni cuánto sale un seguro contra todo
-        riesgo (se cotiza). Si dudás entre auto, moto u ómnibus, está el
+        precio se cierra la venta (sólo vemos lo que se pide) {{ CAR_INSURANCE_LIMIT }}
+        <NuxtLink :to="localePath(CARS_PATH)">directorio de autos usados</NuxtLink>. Si dudás entre
+        auto, moto u ómnibus, está el
         <NuxtLink :to="localePath('/conviene-auto-moto-o-omnibus-uruguay')">
           comparador de transporte</NuxtLink
         >.
@@ -503,6 +508,7 @@ import {
   CAR_ADVISOR_FAQ,
   CAR_ADVISOR_FIGURES,
   CAR_ADVISOR_PATH,
+  CAR_INSURANCE_LIMIT,
   CAR_PART_LABELS,
   PATENTE_2026,
   latinNcapLabel,
@@ -848,28 +854,9 @@ useHead({
   flex-wrap: wrap;
   gap: 8px;
 }
-.advisor-costs {
-  width: 100%;
-  border-collapse: collapse;
-}
-.advisor-costs th {
-  font-weight: 400;
-  text-align: left;
-  padding: 2px 8px 2px 0;
-}
-.advisor-costs td {
-  text-align: right;
-  white-space: nowrap;
-  padding: 2px 0;
-  font-variant-numeric: tabular-nums;
-}
 .advisor-costs__extra th,
 .advisor-costs__extra td {
   border-top: 1px solid rgba(var(--v-border-color), 0.2);
-  padding-top: 6px;
-}
-.advisor-checklist {
-  max-width: 820px;
 }
 @media (max-width: 599.98px) {
   .advisor-card__head {

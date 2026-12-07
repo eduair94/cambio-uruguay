@@ -5,18 +5,20 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Me tienen en negro: qué se puede hacer
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         Sí, hay algo que hacer, y no es un solo trámite. Son
         <strong>tres puertas distintas</strong> que resuelven cosas distintas: que la irregularidad
         pare, que tus aportes existan y que te paguen lo que te deben. Cada una pide requisitos
         propios, y una de ellas se cierra el día que dejás de trabajar ahí.
       </p>
 
-      <VCard class="idea-card pa-5 pa-md-6" variant="flat">
+      <VCard class="cu-panel idea-card pa-5 pa-md-6" variant="flat">
         <div class="text-overline mb-2">Lo primero, porque cambia el orden de todo</div>
         <p class="mb-0">{{ UNDECLARED_CORE_IDEA }}</p>
       </VCard>
     </header>
+
+    <RelatedInline class="mb-10" />
 
     <!-- Las tres puertas -->
     <section id="puertas" class="mb-12">
@@ -28,7 +30,7 @@
 
       <VRow>
         <VCol v-for="d in UNDECLARED_DOORS" :key="d.id" cols="12">
-          <VCard :id="d.id" variant="flat" class="door-card pa-5 pa-md-6 h-100">
+          <VCard :id="d.id" variant="flat" class="cu-panel door-card pa-5 pa-md-6 h-100">
             <div class="d-flex align-start ga-4 mb-3 flex-wrap">
               <div class="door-n">{{ d.n }}</div>
               <div class="flex-grow-1" style="min-width: 220px">
@@ -79,7 +81,7 @@
       </p>
       <VRow>
         <VCol v-for="c in UNDECLARED_CLOCK" :key="c.norm" cols="12" md="4">
-          <VCard variant="flat" class="clock-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ c.label }}</h3>
             <p class="mb-3 text-medium-emphasis">{{ c.detail }}</p>
             <div class="text-caption norm-tag">{{ c.norm }}</div>
@@ -97,7 +99,7 @@
       </p>
       <VRow>
         <VCol v-for="l in UNDECLARED_LOSSES" :key="l.title" cols="12" md="6">
-          <VCard variant="flat" class="loss-card pa-5 h-100 d-flex flex-column">
+          <VCard variant="flat" class="cu-panel pa-5 h-100 d-flex flex-column">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ l.title }}</h3>
             <p class="mb-3 text-medium-emphasis flex-grow-1">{{ l.detail }}</p>
             <VBtn
@@ -125,7 +127,7 @@
         <VCol v-for="o in UNDECLARED_STILL_OWED" :key="o.title" cols="12" sm="6" md="3">
           <VCard
             variant="flat"
-            class="owed-card pa-4 h-100"
+            class="cu-panel pa-4 h-100"
             :to="o.to ? localePath(o.to) : undefined"
           >
             <h3 class="text-subtitle-2 font-weight-bold mb-1">{{ o.title }}</h3>
@@ -142,7 +144,7 @@
         Es el paso que decide el resultado de los otros tres. Lo que se busca no es un contrato: es
         mostrar que trabajabas bajo las órdenes de alguien, en qué horario y por cuánto.
       </p>
-      <VCard variant="flat" class="evidence-card pa-5">
+      <VCard variant="flat" class="cu-panel pa-5">
         <ul class="mb-0 pl-4">
           <li v-for="(e, i) in UNDECLARED_EVIDENCE" :key="i" class="mb-2">{{ e }}</li>
         </ul>
@@ -171,31 +173,19 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/cuanto-me-tienen-que-pagar-uruguay')" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath('/cuanto-me-tienen-que-pagar-uruguay')">
           Cuánto me tienen que pagar
-        </VBtn>
-        <VBtn :to="localePath('/seguro-de-paro-uruguay')" variant="tonal" size="small">
-          Seguro de paro
-        </VBtn>
-        <VBtn :to="localePath('/a-quien-le-reclamo-uruguay')" variant="tonal" size="small">
-          A quién le reclamo
-        </VBtn>
-        <VBtn
-          :to="localePath('/guias/entender-tu-recibo-de-sueldo-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/seguro-de-paro-uruguay')"> Seguro de paro </RowItem>
+        <RowItem :to="localePath('/a-quien-le-reclamo-uruguay')"> A quién le reclamo </RowItem>
+        <RowItem :to="localePath('/guias/entender-tu-recibo-de-sueldo-uruguay')">
           Entender tu recibo de sueldo
-        </VBtn>
-        <VBtn
-          :to="localePath('/temas/sueldo-trabajo-e-impuestos-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/temas/sueldo-trabajo-e-impuestos-uruguay')">
           Sueldo, trabajo e impuestos
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->
@@ -205,7 +195,7 @@
         Contrastado el {{ verifiedAt }} con el MTSS, el BPS, el INAU y los textos vigentes de IMPO.
         {{ UNDECLARED_DISCLAIMER }}
       </p>
-      <ul class="sources-list">
+      <ul class="cu-list cu-sources">
         <li v-for="s in UNDECLARED_SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -311,35 +301,6 @@ useHead(() => ({
 .undeclared-page {
   max-width: 1180px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
-
-.idea-card,
-.door-card,
-.clock-card,
-.loss-card,
-.owed-card,
-.evidence-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .idea-card,
-.v-theme--light .door-card,
-.v-theme--light .clock-card,
-.v-theme--light .loss-card,
-.v-theme--light .owed-card,
-.v-theme--light .evidence-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
-}
 .idea-card {
   border-color: rgba(var(--v-theme-primary), 0.5);
 }
@@ -352,7 +313,7 @@ useHead(() => ({
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.2;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -365,13 +326,7 @@ useHead(() => ({
 }
 
 .norm-tag {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 600;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

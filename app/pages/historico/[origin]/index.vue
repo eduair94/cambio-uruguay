@@ -18,7 +18,7 @@
           </v-breadcrumbs-item>
         </v-breadcrumbs>
 
-        <v-card>
+        <v-card variant="elevated">
           <v-card-title class="d-flex align-center flex-wrap ga-3 py-4">
             <v-icon class="mr-2" color="primary">mdi-bank</v-icon>
             <!-- Encabezado real, no un span: esta plantilla servía 72.951 impresiones sin
@@ -74,20 +74,44 @@
             >
               <NuxtLink
                 :to="localePath(`/sucursales/${route.params.origin}`)"
-                class="casa-hub-link d-inline-flex align-center ga-1"
+                class="casa-hub-link cu-link d-inline-flex align-center ga-1"
               >
                 <v-icon size="small">mdi-map-marker-multiple</v-icon>
                 {{ $t('historical.branchesLink', { origin: originName }) }}
               </NuxtLink>
               <NuxtLink
                 :to="localePath(`/casa/${route.params.origin}`)"
-                class="casa-hub-link d-inline-flex align-center ga-1"
+                class="casa-hub-link cu-link d-inline-flex align-center ga-1"
               >
                 <v-icon size="small">mdi-bank-outline</v-icon>
                 {{ $t('historical.fichaLink', { origin: originName }) }}
               </NuxtLink>
             </nav>
           </v-card-text>
+        </v-card>
+
+        <!-- Cómo se cambia en esta casa, ANTES de la tabla: qué clase de entidad es, a qué precio
+             opera hoy el dólar, cómo se toma ese precio y qué cuesta alrededor. Quien llega con el
+             nombre de la casa pregunta eso antes que el resto de las monedas. El BCU no es una casa
+             donde se cambie y el componente no se dibuja ahí. -->
+        <CasaHowItWorks
+          v-if="!isBcu"
+          class="mt-4"
+          :origin="String(route.params.origin)"
+          :casa="originName"
+          :rows="items"
+          history-anchor="cotizaciones"
+          :history-label="$t('historical.currentQuotes')"
+        />
+
+        <!-- La tabla de todas las monedas: cada una enlaza a su histórico. Es el destino del
+             salto del bloque de arriba. -->
+        <v-card id="cotizaciones" variant="elevated" class="brand-quotes mt-4">
+          <v-card-title v-if="!isBcu" class="py-4">
+            <h2 class="brand-quotes__title text-wrap">
+              {{ $t('historical.currentQuotes') }}
+            </h2>
+          </v-card-title>
           <!-- Filtros -->
           <v-card-text>
             <v-row>
@@ -130,6 +154,7 @@
           </v-card-text>
           <!-- Tabla de datos -->
           <VDataTable
+            density="default"
             :headers="headers"
             :items="filteredItems"
             :search="search"
@@ -364,6 +389,7 @@ const retailHeaders = [
   {
     title: 'Moneda',
     key: 'code',
+    cellProps: { class: 'cu-cell-title' },
     sortable: true,
     width: '120px',
   },
@@ -404,7 +430,12 @@ const retailHeaders = [
 const headers = computed(() =>
   isBcu.value
     ? [
-        { title: t('monedaLabel'), key: 'code', sortable: true },
+        {
+          title: t('monedaLabel'),
+          key: 'code',
+          sortable: true,
+          cellProps: { class: 'cu-cell-title' },
+        },
         { title: t('tipoLabel'), key: 'type', sortable: true },
         { title: bcuText.value.value, key: 'reference', sortable: false },
         { title: bcuText.value.recordDate, key: 'date', sortable: true },
@@ -807,10 +838,6 @@ useHead(() => ({
   text-transform: none;
 }
 
-.v-data-table :deep(th) {
-  font-weight: 600 !important;
-}
-
 .v-avatar img {
   border-radius: 4px;
 }
@@ -822,15 +849,24 @@ useHead(() => ({
 .brand-page-links {
   column-gap: 1.5rem;
 }
+
+/* La tabla es el destino del salto del bloque «Cómo cambiar»: el margen de scroll la deja debajo
+   de la barra fija. El título es de tarjeta (Title, 1.25rem / 500). */
+.brand-quotes {
+  scroll-margin-top: 80px;
+}
+.brand-quotes__title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.6;
+}
 .casa-hub-link {
   min-height: 44px;
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
   line-height: 1.4;
 }
 .casa-hub-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 @media (max-width: 960px) {

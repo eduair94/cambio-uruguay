@@ -94,8 +94,10 @@
 
     <MovingProviderReviews :provider-id="provider.id" />
 
-    <details class="provider-details">
-      <summary :lang="locale">{{ c.details }}</summary>
+    <CollapsibleSection class="provider-details">
+      <template #title>
+        <span :lang="locale">{{ c.details }}</span>
+      </template>
       <p v-if="provider.coverage.length > 6" class="provider-area">
         <strong>{{ c.coverage }}:</strong> {{ provider.coverage.join(' · ') }}
       </p>
@@ -127,7 +129,7 @@
       <p v-if="prices.length > 8" class="provider-meta" :lang="locale">
         {{ searchedPrices.length }} / {{ prices.length }} · {{ c.prices }}
       </p>
-      <table v-if="searchedPrices.length" class="tariffs cu-mobile-cards">
+      <VTable v-if="searchedPrices.length" class="tariffs cu-mobile-cards">
         <thead>
           <tr>
             <th :lang="locale">{{ c.priceService }}</th>
@@ -161,7 +163,7 @@
             </td>
           </tr>
         </tbody>
-      </table>
+      </VTable>
       <VBtn
         v-if="searchedPrices.length > 8 && !allPrices"
         variant="tonal"
@@ -177,7 +179,7 @@
           <p v-if="source.notes" class="provider-meta">{{ source.notes }}</p>
         </li>
       </ul>
-    </details>
+    </CollapsibleSection>
   </article>
 </template>
 
@@ -316,19 +318,12 @@ function formatPrice(price: MovingPrice): string {
   text-underline-offset: 3px;
   overflow-wrap: anywhere;
 }
-.provider a:focus-visible,
-summary:focus-visible {
+.provider a:focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: 4px;
 }
 .provider-details {
   margin-top: 8px;
-}
-summary {
-  padding: 12px 0;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 0.875rem;
 }
 .service-list {
   margin: 8px 0 16px;
@@ -349,20 +344,9 @@ summary {
   padding-left: 20px;
   margin-top: 8px;
 }
-.tariffs {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
 .tariffs th,
 .tariffs td {
-  text-align: left;
   vertical-align: top;
-  padding: 12px 8px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.2);
-}
-.tariffs th {
-  font-weight: 700;
 }
 .tariffs td:first-child {
   width: 27%;

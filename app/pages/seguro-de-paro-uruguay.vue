@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Seguro de paro: cuánto cobrás, cuántos meses y por qué baja
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         La pregunta que más se repite no es cuánto cobro: es
         <strong>por qué cada mes me pagan menos</strong>. La respuesta es que la causal despido es
         decreciente por diseño —del 66 % al 40 % del promedio— y que además
@@ -14,7 +14,7 @@
         los porcentajes y los topes {{ capsYear }} que publica BPS.
       </p>
 
-      <VCard class="mechanism-card pa-5 pa-md-6" variant="flat">
+      <VCard class="cu-panel pa-5 pa-md-6" variant="flat">
         <div class="text-overline mb-3">Las tres causales</div>
         <div class="causal-grid">
           <div v-for="c in CAUSALES" :key="c.id" class="causal-item">
@@ -36,7 +36,7 @@
 
       <VRow>
         <VCol cols="12" md="5">
-          <VCard variant="flat" class="form-card pa-5">
+          <VCard variant="flat" class="cu-panel pa-5">
             <VTextField
               v-model.number="form.averageNominal"
               type="number"
@@ -98,7 +98,7 @@
         </VCol>
 
         <VCol cols="12" md="7">
-          <VCard variant="flat" class="verdict-card pa-5 mb-4">
+          <VCard variant="flat" class="cu-panel pa-5 mb-4">
             <div class="text-overline mb-2">Tu estimación</div>
             <p class="text-h6 font-weight-bold mb-2">
               {{ formatUYU(result.months[0]?.amount ?? 0) }} el primer mes,
@@ -111,7 +111,7 @@
             </p>
           </VCard>
 
-          <VCard variant="flat" class="results-card pa-0">
+          <VCard variant="flat" class="cu-panel results-card pa-0">
             <VTable class="cu-mobile-cards" density="comfortable">
               <thead>
                 <tr>
@@ -181,7 +181,7 @@
       </p>
       <VRow>
         <VCol v-for="r in REQUIREMENTS" :key="r.label" cols="12" md="6" lg="4">
-          <VCard variant="flat" class="req-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ r.label }}</h3>
             <p class="mb-0 text-medium-emphasis">{{ r.detail }}</p>
           </VCard>
@@ -204,7 +204,7 @@
           v-for="r in EXIT_RULES"
           :key="r.situation"
           variant="flat"
-          class="rule-card pa-5"
+          class="cu-panel rule-card pa-5"
           :class="r.gives ? 'is-yes' : 'is-no'"
         >
           <div class="rule-head mb-2">
@@ -217,7 +217,7 @@
         </VCard>
       </div>
 
-      <VCard variant="flat" class="req-card pa-5 mt-4">
+      <VCard variant="flat" class="cu-panel pa-5 mt-4">
         <h3 class="text-subtitle-1 font-weight-bold mb-2">
           Si la causal que declararon no es la real
         </h3>
@@ -247,7 +247,7 @@
 
       <VRow class="mb-5">
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="req-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">Cuánto se cobra</h3>
             <p class="mb-0 text-medium-emphasis">
               Mensuales y destajistas: <strong>50 % del promedio</strong> de los últimos seis meses
@@ -259,7 +259,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="req-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">El trámite</h3>
             <p class="mb-0 text-medium-emphasis">
               La empresa tiene que ingresar la solicitud en línea dentro de los
@@ -271,7 +271,7 @@
         </VCol>
       </VRow>
 
-      <VCard variant="flat" class="results-card pa-0">
+      <VCard variant="flat" class="cu-panel results-card pa-0">
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
             <tr>
@@ -283,7 +283,7 @@
           </thead>
           <tbody>
             <tr v-for="row in partialTable" :key="row.situation">
-              <td data-label="Situación">{{ row.situation }}</td>
+              <td data-label="">{{ row.situation }}</td>
               <td data-label="Cuánto cobrás">{{ row.amount }}</td>
               <td data-label="Tope" class="text-right">{{ formatUYU(row.cap) }}</td>
               <td data-label="Duración">{{ row.duration }}</td>
@@ -322,7 +322,7 @@
           v-for="c in COVERAGE_RULES"
           :key="c.label"
           variant="flat"
-          class="rule-card pa-5"
+          class="cu-panel rule-card pa-5"
           :class="c.covered ? 'is-yes' : 'is-no'"
         >
           <div class="rule-head mb-2">
@@ -344,7 +344,7 @@
         devuelvas lo cobrado. Cada corte va con las condiciones que le pone la norma: sin ellas,
         asusta a gente que no está en esa situación.
       </p>
-      <VCard variant="flat" class="warn-card pa-5">
+      <VCard variant="flat" class="cu-panel warn-card pa-5">
         <ul class="mb-0 pl-4">
           <li v-for="(c, i) in TERMINATION_CAUSES" :key="i" class="mb-2">{{ c }}</li>
         </ul>
@@ -359,7 +359,7 @@
         <strong>no existe fuente oficial que la diga</strong>. Lo que sí se puede publicar es la
         tensión real entre lo que dice la norma y lo que dice la restricción de BPS.
       </p>
-      <VCard variant="flat" class="warn-card pa-5">
+      <VCard variant="flat" class="cu-panel warn-card pa-5">
         <ul class="mb-0 pl-4">
           <li v-for="(u, i) in UNIPERSONAL_WHILE_ON_BENEFIT" :key="i" class="mb-2">{{ u }}</li>
         </ul>
@@ -376,22 +376,13 @@
         colabore.
       </p>
 
-      <div class="step-list">
-        <VCard
-          v-for="s in PROCEDURE_STEPS"
-          :key="s.n"
-          variant="flat"
-          class="rule-card step-card pa-5"
-        >
-          <div class="rule-head mb-2">
-            <span class="step-n" aria-hidden="true">{{ s.n }}</span>
-            <h3 class="text-subtitle-1 font-weight-bold mb-0">{{ s.title }}</h3>
-          </div>
+      <StepList>
+        <StepListItem v-for="s in PROCEDURE_STEPS" :key="s.n" :n="s.n" :title="s.title">
           <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
-        </VCard>
-      </div>
+        </StepListItem>
+      </StepList>
 
-      <VCard variant="flat" class="req-card pa-5 mt-4">
+      <VCard variant="flat" class="cu-panel pa-5 mt-4">
         <h3 class="text-subtitle-1 font-weight-bold mb-2">Cuando se te agota</h3>
         <p class="mb-0 text-medium-emphasis">
           El artículo 6.4 pide dos cosas, y la segunda es la que se suele omitir: que hayan pasado
@@ -429,7 +420,7 @@
         Cifras contrastadas el {{ verifiedAt }}. Los topes los actualiza BPS: esta página es
         informativa y la resolución de BPS es la que vale.
       </p>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list cu-sources">
         <li v-for="s in UNEMPLOYMENT_SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -592,45 +583,14 @@ useHead(() => ({
 .paro-page {
   max-width: 1180px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
 
-.mechanism-card,
-.form-card,
-.verdict-card,
-.results-card,
-.req-card,
-.warn-card,
-.rule-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .mechanism-card,
-.v-theme--light .form-card,
-.v-theme--light .verdict-card,
-.v-theme--light .results-card,
-.v-theme--light .req-card,
-.v-theme--light .warn-card,
-.v-theme--light .rule-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
-}
 /* El acento va en el borde COMPLETO, no en un tab lateral: estas tarjetas ya traen borde propio
    y superponerle una barra de color gruesa de un lado las despega del resto del sitio. */
 .warn-card {
   border-color: rgba(var(--v-theme-warning), 0.45);
 }
 
-.rule-list,
-.step-list {
+.rule-list {
   display: grid;
   gap: 0.85rem;
 }
@@ -640,27 +600,12 @@ useHead(() => ({
 .rule-card.is-no {
   border-color: rgba(var(--v-theme-error), 0.4);
 }
-.step-card {
-  border-color: rgba(var(--v-theme-primary), 0.3);
-}
 .rule-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem;
 }
-.step-n {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 999px;
-  font-weight: 700;
-  background: rgba(var(--v-theme-primary), 0.16);
-  color: rgb(var(--v-theme-primary));
-}
-
 .causal-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -670,7 +615,7 @@ useHead(() => ({
    color es el mismo en las tres causales, no codifica nada — así que va fino y atenuado. */
 .causal-item {
   padding-left: 0.9rem;
-  border-left: 2px solid rgba(var(--v-theme-primary), 0.45);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .causal-h {
   font-size: 0.78rem;
@@ -686,11 +631,5 @@ useHead(() => ({
 
 .results-card :deep(tr.is-extension) {
   background: rgba(var(--v-theme-info), 0.07);
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

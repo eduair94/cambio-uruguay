@@ -34,7 +34,7 @@
         Abrir el asistente
       </VBtn>
     </VAlert>
-    <div class="d-flex flex-wrap ga-2 mb-8">
+    <div class="d-flex flex-wrap ga-2 mb-8 cu-actions">
       <VBtn color="primary" prepend-icon="mdi-connection" href="#conectar">Conectar mi IA</VBtn>
       <VBtn variant="tonal" prepend-icon="mdi-download" :href="SKILL_ZIP_PATH" download>
         Descargar la skill para Claude
@@ -91,9 +91,7 @@
           {{ client.title }}
         </VExpansionPanelTitle>
         <VExpansionPanelText>
-          <ol class="steps mb-2">
-            <li v-for="(step, i) in client.steps" :key="i" class="text-body-2">{{ step }}</li>
-          </ol>
+          <StepList :steps="client.steps" class="text-body-2 mb-3" />
           <template v-if="client.snippet">
             <pre class="snippet mb-2">{{ client.snippet }}</pre>
             <VBtn
@@ -111,29 +109,33 @@
 
     <h2 class="text-h6 font-weight-bold mb-2">Sólo lo que usás</h2>
     <p class="text-body-2 mb-3" style="max-width: 68ch">
-      La dirección de arriba trae las {{ toolCount }} herramientas. Si tu asistente se confunde con
-      tantas, conectá sólo la parte que te sirve:
+      La dirección de arriba trae las {{ AI_TOOL_COUNT }} herramientas. Si tu asistente se confunde
+      con tantas, conectá sólo la parte que te sirve:
     </p>
-    <div class="table-wrap mb-6">
-      <VTable density="compact">
-        <thead>
-          <tr>
-            <th>Parte</th>
-            <th>Dirección</th>
-            <th class="text-right">Herramientas</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="set in AI_TOOLSETS" :key="set.id">
-            <td>{{ set.title }}</td>
-            <td>
-              <code>{{ set.url }}</code>
-            </td>
-            <td class="text-right">{{ set.tools.length }}</td>
-          </tr>
-        </tbody>
-      </VTable>
-    </div>
+    <VTable density="compact" class="cu-mobile-cards mb-6">
+      <thead>
+        <tr>
+          <th>Parte</th>
+          <th>Dirección</th>
+          <th class="text-right">Herramientas</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="set in AI_TOOLSETS" :key="set.id">
+          <td data-label="">{{ set.title }}</td>
+          <td data-label="Dirección" class="cu-cell-prose">
+            <code>{{ set.url }}</code>
+          </td>
+          <td data-label="Herramientas" class="text-right">{{ set.tools.length }}</td>
+        </tr>
+      </tbody>
+    </VTable>
+    <p class="text-body-2 mb-6" style="max-width: 68ch">
+      Las estadísticas oficiales del INE —inflación, salarios, desempleo, ingresos, pobreza— salen
+      de un servidor de código abierto que se puede usar solo. Cómo funciona, qué datos tiene y una
+      prueba en vivo de sus cinco pasos, en
+      <NuxtLink :to="localePath('/mcp-ine-uruguay')">el MCP del INE Uruguay</NuxtLink>.
+    </p>
 
     <h2 class="text-h6 font-weight-bold mb-2">La skill para Claude</h2>
     <p class="text-body-2 mb-3" style="max-width: 68ch">
@@ -142,15 +144,15 @@
       los gastos comunes, qué garantías existen, qué revisar antes de señar un auto. Si Claude no
       tiene el conector, la skill usa la API pública del sitio directamente.
     </p>
-    <ol class="steps mb-3">
-      <li class="text-body-2">Descargá el archivo.</li>
-      <li class="text-body-2">
+    <StepList class="text-body-2 mb-4">
+      <StepListItem :n="1">Descargá el archivo.</StepListItem>
+      <StepListItem :n="2">
         En Claude: Configuración → Capacidades → Skills → subir el zip. En Claude Code:
         descomprimilo en <code>~/.claude/skills/</code>.
-      </li>
-      <li class="text-body-2">Pedí lo que buscás; Claude la usa sola cuando corresponde.</li>
-    </ol>
-    <div class="d-flex flex-wrap ga-2 mb-8">
+      </StepListItem>
+      <StepListItem :n="3">Pedí lo que buscás; Claude la usa sola cuando corresponde.</StepListItem>
+    </StepList>
+    <div class="d-flex flex-wrap ga-2 mb-8 cu-actions">
       <VBtn
         color="primary"
         variant="tonal"
@@ -224,6 +226,7 @@
 import {
   AI_CONNECTORS,
   AI_PROMPT_EXAMPLES,
+  AI_TOOL_COUNT,
   AI_TOOLSETS,
   MCP_ENDPOINT,
   SKILL_SOURCE_URL,
@@ -239,7 +242,6 @@ const exampleGroups = AI_TOOLSETS.filter(set => set.id !== 'cambio').map(set => 
   summary: set.summary,
   examples: AI_PROMPT_EXAMPLES.filter(example => example.vertical === set.id).map(e => e.text),
 }))
-const toolCount = AI_TOOLSETS.reduce((sum, set) => sum + set.tools.length, 0)
 
 const copied = ref('')
 let timer: ReturnType<typeof setTimeout> | undefined
@@ -326,7 +328,7 @@ useHead(() => ({
   border-radius: 12px;
 }
 .example {
-  border-left: 3px solid rgba(var(--v-theme-primary), 0.5);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding-left: 10px;
 }
 .snippet-row {
@@ -347,25 +349,12 @@ useHead(() => ({
   white-space: pre-wrap;
   overflow-x: auto;
 }
-.steps,
 .tools,
 .limits {
   padding-left: 1.2rem;
 }
-.steps li,
 .tools li,
 .limits li {
   margin-bottom: 4px;
-}
-.table-wrap {
-  overflow-x: auto;
-}
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.cu-link:hover {
-  text-decoration: underline;
 }
 </style>

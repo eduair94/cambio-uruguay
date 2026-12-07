@@ -4,60 +4,66 @@
       :items="[{ title: 'Autos usados', to: localePath(CARS_PATH) }, { title: 'Oportunidades' }]"
       class="px-0 mb-2"
     />
-    <header class="mb-6">
+    <header class="mb-4 mb-md-6">
       <h1 class="text-h4 font-weight-bold mb-2">Oportunidades en autos usados en Uruguay</h1>
-      <!-- La lista ENTERA, no la página que se ve: las páginas 2 en adelante y cada filtro van
-           noindex, así que sin este resumen la URL indexada sólo contaba las 20 primeras. -->
-      <p v-if="summary?.total" class="text-body-1 mb-3" data-testid="deal-summary">
-        <template v-if="summary.total === 1">
-          La lista tiene <strong>1 auto usado</strong> que pide menos que otros iguales, con
-          comparación {{ summary.strict ? 'sólida' : 'exploratoria' }}.
-        </template>
-        <template v-else>
-          La lista tiene <strong>{{ formatCarCount(summary.total) }} autos usados</strong> que piden
-          menos que otros iguales: {{ formatCarCount(summary.strict) }} con comparación sólida y
-          {{ formatCarCount(summary.exploratory) }} con comparación exploratoria.
-          <template
-            v-if="
-              summary.minUsd !== null &&
-              summary.maxUsd !== null &&
-              summary.medianUsd !== null &&
-              summary.medianGap !== null
-            "
-          >
-            Piden entre {{ formatCarUsd(summary.minUsd) }} y
-            {{ formatCarUsd(summary.maxUsd) }} (mediana {{ formatCarUsd(summary.medianUsd) }}) y la
-            diferencia mediana contra sus comparables es de {{ carPercent(summary.medianGap) }}.
-          </template>
-        </template>
-        <template v-if="leadModels.length">
-          {{
-            leadModels.length === 1 ? 'El modelo que más aparece:' : 'Los modelos que más aparecen:'
-          }}
-          <template v-for="part in leadModels" :key="part.marketSlug">
-            <span>{{ part.name }}</span> ({{ part.count }}){{ part.trail }}
-          </template>
-        </template>
-        Cálculo del
-        <time :datetime="generatedAt">{{ formatCarDate(generatedAt) }}</time
-        >.
-      </p>
-      <p class="text-body-1 mb-3">
-        Autos que piden bastante menos que otros avisos del
-        <strong>mismo modelo, año, versión, motor y caja</strong>, con kilómetros parecidos, en
-        Mercado Libre, Facebook Marketplace y webs de automotoras. Cada uno pasó por su propia
-        ficha: sigue activo, con el mismo precio y sin menciones de choque, airbags faltantes,
-        recupero de seguro, deudas, matrículas entregadas o chapa extranjera.
-      </p>
-      <VAlert type="warning" variant="outlined" density="comfortable">
-        No es una tasación ni una garantía. Un precio bajo puede tener una explicación que el aviso
-        no dice: pedí el Certificado SUCIVE, revisá el título y hacé revisar el auto antes de señar.
+      <!-- La advertencia queda a la vista; lo demás se pliega pero viaja en el HTML (eager). -->
+      <VAlert type="warning" density="compact" class="mb-3">
+        No es una tasación ni una garantía.
       </VAlert>
-      <p class="text-body-2 mt-3 mb-0">
-        Los avisos que sí dicen por qué están baratos —deuda, choque, recupero, papeles— están en
-        <NuxtLink :to="localePath(CAR_RISKS_PATH)">autos con deuda o chocados</NuxtLink>, con la
-        frase del vendedor y cuánto descuenta el mercado por cada motivo.
-      </p>
+      <CollapsibleSection title="Qué hay en la lista y cómo leerla">
+        <!-- La lista ENTERA, no la página que se ve: las páginas 2 en adelante y cada filtro van
+             noindex, así que sin este resumen la URL indexada sólo contaba las 20 primeras. -->
+        <p v-if="summary?.total" class="text-body-1 mb-3" data-testid="deal-summary">
+          <template v-if="summary.total === 1">
+            La lista tiene <strong>1 auto usado</strong> que pide menos que otros iguales, con
+            comparación {{ summary.strict ? 'sólida' : 'exploratoria' }}.
+          </template>
+          <template v-else>
+            La lista tiene <strong>{{ formatCarCount(summary.total) }} autos usados</strong> que
+            piden menos que otros iguales: {{ formatCarCount(summary.strict) }} con comparación
+            sólida y {{ formatCarCount(summary.exploratory) }} con comparación exploratoria.
+            <template
+              v-if="
+                summary.minUsd !== null &&
+                summary.maxUsd !== null &&
+                summary.medianUsd !== null &&
+                summary.medianGap !== null
+              "
+            >
+              Piden entre {{ formatCarUsd(summary.minUsd) }} y
+              {{ formatCarUsd(summary.maxUsd) }} (mediana {{ formatCarUsd(summary.medianUsd) }}) y
+              la diferencia mediana contra sus comparables es de
+              {{ carPercent(summary.medianGap) }}.
+            </template>
+          </template>
+          <template v-if="leadModels.length">
+            {{
+              leadModels.length === 1
+                ? 'El modelo que más aparece:'
+                : 'Los modelos que más aparecen:'
+            }}
+            <template v-for="part in leadModels" :key="part.marketSlug">
+              <span>{{ part.name }}</span> ({{ part.count }}){{ part.trail }}
+            </template>
+          </template>
+        </p>
+        <p class="text-body-1 mb-3">
+          Autos que piden bastante menos que otros avisos del
+          <strong>mismo modelo, año, versión, motor y caja</strong>, con kilómetros parecidos, en
+          Mercado Libre, Facebook Marketplace y webs de automotoras. Cada uno pasó por su propia
+          ficha: sigue activo, con el mismo precio y sin menciones de choque, airbags faltantes,
+          recupero de seguro, deudas, matrículas entregadas o chapa extranjera.
+        </p>
+        <p class="text-body-1 mb-3">
+          Un precio bajo puede tener una explicación que el aviso no dice: pedí el Certificado
+          SUCIVE, revisá el título y hacé revisar el auto antes de señar.
+        </p>
+        <p class="text-body-1 mb-0">
+          Los avisos que sí dicen por qué están baratos —deuda, choque, recupero, papeles— están en
+          <NuxtLink :to="localePath(CAR_RISKS_PATH)">autos con deuda o chocados</NuxtLink>, con la
+          frase del vendedor y cuánto descuenta el mercado por cada motivo.
+        </p>
+      </CollapsibleSection>
     </header>
 
     <!--
@@ -66,7 +72,7 @@
       se renderiza y Vue moría en `shouldUpdateComponent`; el botón no abría nada y no había
       error al tocarlo. Ver `pages/autos-usados-uruguay/index.vue`.
     -->
-    <CarsFilterPanel
+    <DirectoryFilterPanel
       v-if="smAndDown"
       v-model:open="filtersOpen"
       mobile
@@ -93,11 +99,11 @@
         hide-details
       />
       <CarsSubjectFilterFields v-model="subject" />
-    </CarsFilterPanel>
+    </DirectoryFilterPanel>
 
     <CarsSidebarLayout>
       <template #filters>
-        <CarsFilterPanel
+        <DirectoryFilterPanel
           v-if="!smAndDown"
           :mobile="false"
           :total="data?.total ?? null"
@@ -123,10 +129,10 @@
             hide-details
           />
           <CarsSubjectFilterFields v-model="subject" />
-        </CarsFilterPanel>
+        </DirectoryFilterPanel>
       </template>
       <template #default>
-        <CarsToolbar
+        <DirectoryToolbar
           v-if="smAndDown"
           :sort="query.sort"
           :items="sortItems"
@@ -159,7 +165,8 @@
             />
           </div>
           <p class="text-body-2 text-medium-emphasis mb-4">
-            Cálculo del {{ formatCarDate(data.generatedAt) }} sobre
+            Cálculo del
+            <time :datetime="data.generatedAt">{{ formatCarDate(data.generatedAt) }}</time> sobre
             {{ data.stats.input.toLocaleString('es-UY') }} avisos, de los cuales
             {{ data.stats.analyzed.toLocaleString('es-UY') }} tenían suficientes comparables.
           </p>
@@ -187,7 +194,7 @@
             Hoy no hay autos que cumplan estas condiciones con esos filtros. Es un resultado válido:
             la regla es exigente a propósito.
           </p>
-          <div ref="resultsList" class="d-flex flex-column ga-4">
+          <div ref="resultsList" class="cars-rows">
             <FeedEdge :feed="feed" edge="top" />
             <template v-for="(item, index) in feed.items" :key="item.subject.key">
               <FeedAd :index="index" :feed="feed" />
@@ -262,7 +269,7 @@
           </thead>
           <tbody>
             <tr v-for="row in summary.models" :key="row.marketSlug">
-              <td data-label="Modelo">{{ row.brand }} {{ row.model }}</td>
+              <td data-label="">{{ row.brand }} {{ row.model }}</td>
               <td data-label="Oportunidades">{{ formatCarCount(row.count) }}</td>
               <td data-label="Con comparación sólida">{{ formatCarCount(row.strict) }}</td>
               <td data-label="Precio pedido">{{ formatCarUsdSpan(row.minUsd, row.maxUsd) }}</td>
@@ -365,6 +372,8 @@ import {
   type CarOpportunitySort,
 } from '~/utils/cars'
 
+// Directorio: filtros + grilla con el ancho del marco (layouts/default.vue, `.container_custom--wide`).
+definePageMeta({ wide: true })
 const route = useRoute()
 const router = useRouter()
 const localePath = useLocalePath()
@@ -541,6 +550,15 @@ useHead(() => ({
 </script>
 
 <style scoped>
+/* Las fichas son filas (ListingCard `layout="row"`): una columna en el ancho de siempre (~650) y dos,
+   del mismo tamaño, cuando el marco ancho del layout (`wide`) da lugar. `start` para que abrir los
+   comparables de una no estire a su vecina. FeedAd y FeedEdge ocupan la fila entera (grid-column: 1 / -1). */
+.cars-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
+  align-items: start;
+  gap: 16px;
+}
 .deal-filters {
   display: flex;
   flex-direction: column;

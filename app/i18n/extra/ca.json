@@ -260,7 +260,10 @@
     "regulatedAria": "Tipus d'interès basats en el registre oficial del Banc Central de l'Uruguai (BCU)",
     "houses": "Més de 40 cases de canvi",
     "updated": "Actualitzat cada 10 minuts",
-    "reviews": "Ressenyes de Trustpilot"
+    "reviews": "Ressenyes de Trustpilot",
+    "since": "En línia des de {year}",
+    "sinceAria": "Còpies del lloc web desades per l'Internet Archive des de {date}",
+    "updatedAria": "Veure quan es va actualitzar cada casa per última vegada"
   },
   "a11y": {
     "swap": "Intercanviar divises",
@@ -372,7 +375,7 @@
     "nav": "Notícies",
     "title": "Notícies sobre el dòlar uruguaià",
     "metaTitle": "Notícies del dòlar uruguaià avui",
-    "metaDescription": "Darreres notícies sobre el tipus de canvi del dòlar nord-americà i l'economia a l'Uruguai, actualitzades durant tot el dia. A continuació, compareu els tipus de canvi de més de 40 cases de canvi.",
+    "metaDescription": "Fins a 12 titulars de dòlars, cadascun amb el seu punt de venda i quant de temps fa que es va publicar, rellegits cada 30 minuts, a més d'un resum d'IA i la tarifa en directe al costat.",
     "intro": "Segueix les darreres notícies sobre el dòlar, el peso uruguaià i l'economia del país. Recopilem titulars dels principals mitjans de comunicació perquè entenguis el context abans de comprar o vendre i després comparis el tipus de canvi en directe.",
     "updatedAuto": "S'actualitza automàticament al llarg del dia",
     "readMore": "Llegir a la font",
@@ -389,7 +392,7 @@
     "nav": "Economia",
     "title": "Notícies econòmiques de l'Uruguai",
     "metaTitle": "Notícies d'economia de l'Uruguai avui",
-    "metaDescription": "Les darreres notícies sobre l'economia de l'Uruguai per temes —inflació, llocs de treball i salaris, empreses, el banc central, comerç exterior i fiscalitat— recollides dels principals mitjans de comunicació, amb un resum generat per IA.",
+    "metaDescription": "Fins a 36 titulars en sis cicles —IPC, ocupació, empreses, banc central, comerç i fiscal—, cadascun amb el seu mitjà i hora, rellegits cada 30 minuts.",
     "intro": "Segueix l'economia de l'Uruguai en un sol lloc: recopilem titulars dels principals mitjans per tema —inflació, llocs de treball i salaris, empreses, banc central, comerç exterior i fiscalitat—, a més d'un resum d'IA que resumeix el dia.",
     "updatedAuto": "S'actualitza automàticament al llarg del dia",
     "readMore": "Llegir a la font",
@@ -490,33 +493,45 @@
     "cta": "Compara tarifes"
   },
   "tour": {
-    "start": "Fes un recorregut",
+    "start": "Com funciona? (30 segons)",
     "next": "Següent",
     "prev": "Enrere",
     "done_btn": "Fet",
     "welcome": {
-      "title": "Benvingut a Cambio Uruguay",
-      "desc": "Un recorregut de 30 segons sobre com aconseguir el millor tipus de canvi. Tanca'l quan vulguis."
-    },
-    "converter": {
-      "title": "Convertidor en directe",
-      "desc": "Converteix el dòlar i més de 14 monedes al tipus de canvi real d'avui."
-    },
-    "recommend": {
-      "title": "On canviar?",
-      "desc": "T'expliquem quina casa de canvi paga millor pels teus diners."
-    },
-    "promo": {
-      "title": "Mira com funciona",
-      "desc": "Una ullada ràpida a per què comparar abans de canviar val la pena."
-    },
-    "theme": {
-      "title": "Clar o fosc",
-      "desc": "Canvia el tema al teu gust aquí."
+      "title": "Com trobar la millor tarifa",
+      "desc": "Un recorregut pel convertidor, en menys d'un minut. Tanca'l quan vulguis."
     },
     "done": {
-      "title": "A punt per guardar!",
-      "desc": "Explora el comparador, les eines i el mapa des del menú. Bon intercanvi!"
+      "title": "Fet!",
+      "desc": "Per tornar-ho a veure, el botó és a sobre del convertidor. Bon intercanvi!"
+    },
+    "amount": {
+      "title": "Quant estàs intercanviant?",
+      "desc": "Escriu la quantitat o toca una drecera. El resultat s'actualitza a mesura que escrius: no hi ha res per prémer."
+    },
+    "currencies": {
+      "title": "Quina moneda, en quina",
+      "desc": "Trieu \"De\" i \"A\". El botó rodó entre ells els intercanvia: de comprar dòlars a vendre'ls."
+    },
+    "house": {
+      "title": "Una casa en concret?",
+      "desc": "Deixa \"El millor\" per veure el millor tipus de canvi del mercat o tria el teu banc o casa de canvi per veure el seu propi."
+    },
+    "result": {
+      "title": "El resultat",
+      "desc": "Què obtens a aquest ritme. Les fletxes del mig inverteixen la pregunta: quant necessites per rebre aquesta quantitat."
+    },
+    "filters": {
+      "title": "On pots intercanviar",
+      "desc": "En línia cal tenir un compte en aquest banc o fintech; en persona és al taulell, no cal tenir cap compte. Tria el teu departament per veure només el que hi ha a prop teu."
+    },
+    "ranking": {
+      "title": "On paga.",
+      "desc": "Les cases que paguen més i les que es venen més barates, amb el que pagues o reps a cadascuna. Toca'n una per veure'n l'historial."
+    },
+    "frozen": {
+      "title": "Preus congelats",
+      "desc": "El distintiu groc amb dies marca una casa que ha publicat el mateix preu durant aquest temps: pot estar desactualitzada. Aquest botó la treu del rànquing."
     }
   },
   "howItWorks": "Com funciona?",
@@ -624,6 +639,9 @@
   "intradayApi": {
     "nav": "API intradiària"
   },
+  "showcase": {
+    "nav": "Qui utilitza les nostres dades"
+  },
   "openData": {
     "nav": "Dades obertes"
   },
@@ -675,8 +693,8 @@
     "nav": "Connecta",
     "title": "Connecta't amb Cambio Uruguay",
     "subtitle": "Totes les maneres d'utilitzar els nostres tipus de canvi: web, API, assistents d'IA, Telegram, Discord i butlletí informatiu.",
-    "metaTitle": "Connecta't amb Cambio Uruguay: API, MCP, Telegram, Discord i RSS",
-    "metaDescription": "Els 8 canals per consultar els tipus de canvi del dòlar uruguaià allà on sigueu: el lloc web, l'OpenAPI pública, el servidor MCP per a Claude i Cursor, el bot i el canal de Telegram, Discord, el butlletí i el canal RSS del blog.",
+    "metaTitle": "El dòlar per API, MCP, Telegram i RSS",
+    "metaDescription": "Els 8 canals per consultar el dòlar uruguaià: lloc web, OpenAPI, servidor MCP per a Claude i Cursor, bot i canal de Telegram, Discord, butlletí i RSS.",
     "web": "Lloc web",
     "webText": "Tipus de canvi i eines en directe al teu navegador.",
     "api": "API pública",
@@ -824,8 +842,8 @@
   "seo": {
     "homeTitle": "Dòlar avui a l'Uruguai: compara més de 40 tipus de canvi",
     "homeTitleLive": "Dòlar a l'Uruguai avui: des de $U {sell}",
-    "homeDescriptionLive": "Dòlar a l'Uruguai avui: compra des de $U {sell} o ven fins a $U {buy} a les cases de canvi {count}, actualitzat cada 10 minuts. També euro, real i peso argentí.",
-    "homeDescription": "Tipus de canvi del dòlar a l'Uruguai actualitzat avui cada 10 minuts. Compara preus de compra i venda de més de 40 cases de canvi. Troba els millors tipus de canvi de USD, EUR, BRL i ARS a Montevideo i a tot l'Uruguai.",
+    "homeDescriptionLive": "Dòlar a l'Uruguai avui: compra des de $U {sell} o ven fins a $U {buy} a les cases de canvi {count}, actualització cada 10 minuts. També euro, real i peso argentí.",
+    "homeDescription": "Dòlar a l'Uruguai avui: compra i ven a més de 40 cases de canvi a Montevideo i l'interior, cada 10 minuts. També euro, real i peso argentí.",
     "homeKeywords": "tipus de canvi dòlar uruguai, USD a UYU, canvi de moneda uruguai, cases de canvi uruguai, comprar dòlars uruguai, vendre dòlars uruguai, tipus de canvi dòlar montevideo, tipus de canvi BROU, millor tipus de canvi uruguai",
     "advancedTitle": "Comparació avançada de dòlars a l'Uruguai",
     "advancedDescription": "Vista avançada del comparador de divises de l'Uruguai: filtra cases i monedes, consulta el mapa de sucursals i troba el millor tipus de canvi de USD, EUR i BRL en temps real.",
@@ -1088,7 +1106,7 @@
   "guias": {
     "nav": "Guies",
     "tag": "GUIES",
-    "h1": "Guies sobre el dòlar i el canvi de moneda a l'Uruguai",
+    "h1": "Guies sobre diners, tràmits i drets a l'Uruguai",
     "intro": "Guies clares i pràctiques per entendre el mercat de divises de l'Uruguai: com comprar dòlars al millor preu, què signifiquen els diferents tipus de cotització i quan és millor canviar moneda.",
     "metaTitle": "Guies de dòlars i cases de canvi",
     "metaDescription": "Més de 150 guies sobre el dòlar, els bancs, BPS, DGI, el lloguer i les importacions a l'Uruguai: què diu la norma, quant costa i quin tràmit necessites.",
@@ -1102,12 +1120,36 @@
     "linkMontevideo": "Dòlar a Montevideo",
     "ctaTitle": "Troba el millor preu ara",
     "ctaText": "Compara el tipus de canvi del dòlar a més de 40 cases de canvi i decideix amb dades, no amb intuïcions.",
-    "ctaButton": "Veure tarifes"
+    "ctaButton": "Veure tarifes",
+    "lead": "Guies {n} amb fonts oficials.",
+    "leadMore": "Cerca per paraula, tria un tema o comença pel més llegit.",
+    "searchLabel": "Cerca una guia",
+    "searchPlaceholder": "aguinaldo, Shein, prescripció...",
+    "themeLabel": "Tema",
+    "allThemes": "Tot",
+    "allThemesCount": "Tots els temes ({n})",
+    "newTitle": "Nou i actualitzat",
+    "countOne": "1 guia",
+    "countMany": "Guies {n}",
+    "countTheme": "{count} sobre {theme}",
+    "countSearch": "{count} per a “{q}”",
+    "sortLabel": "Comanda",
+    "sortRead": "Més llegits",
+    "sortRecent": "Més recent",
+    "readNote": "Primer, els que més s'han llegit des de l'Uruguai en els darrers 28 dies (a partir de {date}); els que encara no tenen visites, segueixen per data.",
+    "readNoteLink": "Veure les pàgines més visitades",
+    "recentNote": "Del més nou al més antic.",
+    "themePage": "Vegeu la pàgina del tema",
+    "emptyTitle": "Cap guia esmenta “{q}”",
+    "emptyText": "Prova una altra paraula o una de més curta. Si és una pregunta específica, l'assistent la respon amb dades de tot el lloc web.",
+    "askAi": "Pregunta a la IA",
+    "searchSite": "Cerca a tot el lloc web",
+    "clearSearch": "Esborra la cerca"
   },
   "platformComparison": {
     "nav": "Comparar plataformes",
     "metaTitle": "Cambio Uruguay vs DólarAhora vs Dólar Uruguai (2026)",
-    "metaDescription": "Una comparació verificada de les plataformes de tipus de canvi de l'Uruguai: cobertura, freqüència d'actualització, divises, anàlisi, alertes, eines i accés per a desenvolupadors.",
+    "metaDescription": "Cambio Uruguay, DólarAhora, Dólar Uruguay i cotizacion.uy a través de 16 criteris, amb les 18 fonts públiques darrere de cadascun i on guanyen els rivals.",
     "eyebrow": "COMPARACIÓ VERIFICADA · URUGUAI",
     "title": "Quina plataforma de tipus de canvi hauries d'utilitzar?",
     "subtitle": "Hem comparat Cambio Uruguay, DólarAhora.uy, Dólar Uruguay i cotizacion.uy utilitzant informació pública. La conclusió és clara, però també mostrem on una altra opció és millor.",
@@ -1283,7 +1325,7 @@
     "h1": "Sobre Cambio Uruguay: metodologia i fonts",
     "intro": "Com treballem, d'on provenen les dades i qui hi ha darrere del comparador de tipus de canvi del dòlar uruguaià.",
     "metaTitle": "Sobre Cambio Uruguay: metodologia, fonts i equip",
-    "metaDescription": "Aprèn la metodologia de Cambio Uruguay: dades del Banc Central de l'Uruguai (BCU) i de més de 40 cases de canvi, actualitzades aproximadament cada 10 minuts. Independent, gratuït i transparent.",
+    "metaDescription": "D'on provenen les dades: les cases de canvi BCU i més de 40 cada ~10 minuts, i què significa cada tipus de cotització (efectiu, cable, transferència i interbancaria).",
     "lastUpdated": "Darrera actualització: {date}",
     "whatTitle": "Què és Cambio Uruguay?",
     "dataTitle": "Com obtenim les dades",
@@ -1296,6 +1338,7 @@
     "freqTitle": "Amb quina freqüència s'actualitza",
     "sourcesTitle": "Fonts",
     "authorTitle": "Qui hi ha darrere?",
+    "archiveTitle": "Quant de temps fa que som en línia",
     "independenceTitle": "Independència i lliure accés",
     "disclaimerTitle": "Això no és un consell financer",
     "disclaimerText": "La informació sobre Cambio Uruguay és informativa i educativa. No constitueix assessorament financer, fiscal o d'inversió, ni una recomanació per comprar o vendre moneda. Verifiqueu sempre el tipus de canvi i les condicions directament amb la casa de canvi abans d'operar.",
@@ -1342,8 +1385,14 @@
     "resetSent": "T'hem enviat un correu electrònic per restablir la contrasenya.",
     "magicSent": "T'hem enviat un enllaç per iniciar la sessió. Revisa el teu correu electrònic.",
     "verifySent": "Compte creat. Verifica el teu correu electrònic per acabar de registrar-te.",
-    "tabPassword": "Correu electrònic i contrasenya",
+    "tabPassword": "Contrasenya",
     "tabMagic": "Enllaç de correu electrònic",
+    "googlePending": "Connectant a Google…",
+    "googlePendingHint": "Finalitza a la finestra de Google. Quan tornis, ja hauràs iniciat la sessió.",
+    "showPassword": "Mostra la contrasenya",
+    "hidePassword": "Amaga la contrasenya",
+    "popupBlocked": "El navegador ha bloquejat la finestra de Google. Permet les finestres emergents per a aquest lloc i torna a tocar «Continua amb Google» o inicia la sessió amb el teu correu electrònic.",
+    "storageBlocked": "El navegador bloqueja el que Google necessita per iniciar la sessió (Brave Shields o el mode privat ho fan). Desactiveu la protecció per a aquest lloc o inicieu la sessió amb el vostre correu electrònic.",
     "error": "No s'ha pogut completar. Revisa les teves dades i torna-ho a intentar."
   },
   "account": {
@@ -1398,15 +1447,15 @@
     "useCode": "o enllaçar amb un codi"
   },
   "dolarRecords": {
-    "title": "Dòlar a l'Uruguai: màxims, mínims i dades històriques",
-    "subtitle": "Registres i mitjanes del tipus de canvi oficial del dòlar.",
-    "max": "Màxim històric",
-    "min": "Mínim històric",
+    "title": "Màxims i mínims del dòlar durant els darrers 6 mesos",
+    "subtitle": "Durant els darrers 6 mesos del tipus de canvi oficial del dòlar en efectiu.",
+    "max": "Màxim del període",
+    "min": "Mínim del període",
     "yearAgo": "fa 1 any",
     "monthlyAvg": "Mitjana del període",
-    "noData": "Encara no hi ha dades històriques disponibles.",
-    "metaTitle": "Dòlar a l'Uruguai: màxims, mínims i dades històriques",
-    "metaDescription": "Màxim i mínim històrics del dòlar a l'Uruguai, valor des de fa un any i mitjana del període, basat en el tipus de canvi oficial del BCU.",
+    "noData": "Encara no hi ha dades del període.",
+    "metaTitle": "Màxims i mínims del dòlar durant 6 mesos",
+    "metaDescription": "Màxim i mínim del dòlar durant els darrers 6 mesos, cadascun amb la seva data, més la mitjana del període, a partir del tipus de canvi del dòlar en efectiu publicat pel BCU.",
     "seeMoreIntro": "Comproveu el",
     "seeToday": "tipus de canvi del dòlar avui",
     "seeMoreOr": "o el",
@@ -1423,8 +1472,11 @@
     "title": "Quant estalvies comparant?",
     "amount": "Import en dòlars",
     "saving": "Estalvieu",
-    "vsAvg": "triar la millor casa en comparació amb la mitjana del mercat",
-    "noData": "Tarifes de càrrega…"
+    "noData": "Tarifes de càrrega…",
+    "presets": "Quantitats ràpides",
+    "pct": "{pct} % per sota de la mitjana",
+    "bestLine": "A {house}, {rate} per dòlar",
+    "avgLine": "A la mitjana de les cases {count} ({rate})"
   },
   "dolarHoy": {
     "nav": "Dòlar avui",
@@ -1596,7 +1648,8 @@
       "antesDeSenar": "El cotxe té deutes?",
       "bancoOCasa": "És més barat el banc?",
       "giro": "On reculls un trasllat?",
-      "queConviene": "Quin dels dos val la pena?"
+      "queConviene": "Quin dels dos val la pena?",
+      "subenOBajan": "Els preus pugen o baixen?"
     },
     "enlaces": {
       "oportunidadesCompra": "Cases en venda per sota de comparables"
@@ -1732,6 +1785,7 @@
     "coeficienteReajusteAlquileres": "Coeficient d'ajustament del lloguer",
     "cobrarEnDolares": "Pagat en dòlars, gastat en pesos",
     "comisionesTransferencia": "Comissions de transferència bancària a l'Uruguai",
+    "cambiarDolaresItauPrex": "Canviar dòlars: d’Itaú a Prex",
     "clonacionTarjetas": "Clonació de targetes a l'Uruguai: què et protegeix",
     "declaracionIrpf": "Presentació de la declaració de l'IRPF",
     "creditoFiscalAlquiler": "Crèdit fiscal per lloguer (IRPF)",
@@ -1743,6 +1797,7 @@
     "cuantoMePagan": "El teu salari mínim legal",
     "vivirCon25000": "Es pot viure amb 25.000 pesos?",
     "vivirSalarioMinimo": "Viure amb el salari mínim",
+    "salarioReal": "Salaris reals vs. inflació",
     "trabajoEnNegro": "Denúncia de treball no declarat",
     "cobroNoAutorizado": "Un càrrec que mai vaig autoritzar",
     "aQuienLeReclamo": "On presentar una queixa",
@@ -1755,6 +1810,7 @@
     "tiendasOnline": "Botigues en línia a l'Uruguai",
     "ciberlunes": "CyberMonday i Black Friday a l'Uruguai",
     "cambiosDePrecio": "Canvis de preus",
+    "termometroMercado": "Termòmetre de mercat",
     "dolarBlue": "Dòlar blau avui",
     "cotizacionesRegion": "Tipus de canvi regionals",
     "brasilRuta": "Dòlars o reals per al Brasil?",
@@ -1765,6 +1821,7 @@
     "nearby": "A prop meu",
     "remittancePickup": "Recollir una transferència des de l'estranger",
     "weekendOpen": "Obert els caps de setmana",
+    "casasInterior": "Sucursals fora de Montevideo",
     "cotizacionBcu": "Tipus d'interès del Banc Central",
     "feriadosCorrimiento": "Els festius es van traslladar a dilluns",
     "feriadosDelAnio": "Festius i ponts del 2027",
@@ -1783,6 +1840,7 @@
     "saludFinanciera": "Salut financera",
     "apps": "Aplicacions de diners",
     "appsUtiles": "Aplicacions útils",
+    "cuantoCuestaUnEmpleado": "Quant costa un empleat",
     "appsHechasEnUruguay": "Aplicacions fetes a l'Uruguai",
     "redditTopics": "Temes de diners a Reddit",
     "tendencias": "Què busca l'Uruguai avui",
@@ -1811,6 +1869,7 @@
     "monopatines": "Preus dels patinets elèctrics",
     "bicicletasElectricas": "Preus de bicicletes elèctriques",
     "productosVida": "Productes que canvien vides",
+    "emprendimientosInstagram": "Botigues d'Instagram uruguaianes",
     "derechosConsumidor": "Vaig comprar en línia i no m'ho van lliurar",
     "estafas": "M'han estafat: què he de fer?",
     "aduanaFaq": "Qüestions sobre duanes i importació",
@@ -1819,6 +1878,8 @@
     "importarCategorias": "Importació per categoria (el que paga cada article)",
     "impuestoTemu": "Impost Temu (compres a l'estranger)",
     "buscarConIa": "Cerca lloguers, cotxes o productes amb IA",
+    "mcpIneUruguay": "Estadístiques de l'INE per a la vostra IA (MCP)",
+    "odooTipoDeCambio": "Tipus de canvi a Odoo",
     "asistenteIa": "Assistent d'IA (gratuït)",
     "franquiciaAduana": "Franquícia duanera (pago l'IVA?)",
     "recibirRegalos": "Rebre regals de l'estranger",
@@ -1844,9 +1905,11 @@
     "tarjetasSocio": "Targetes d'avantatges per a membres",
     "tarjetas": "Targetes de crèdit (llista de nivells)",
     "tarjetasDebito": "Targetes de dèbit (llista de nivells)",
+    "tarjetasSinRecibo": "Targetes sense nòmina",
     "limiteEfectivo": "Límit de pagament en efectiu (Llei 19.210)",
     "cheques": "Xecs: terminis i rebots",
     "cuentaRemunerada": "Comptes amb interessos (rendiment del saldo inactiu)",
+    "dolaresAPesosRinden": "Hauries de canviar dòlars per pesos per obtenir rendiment?",
     "letrasRegulacionMonetaria": "Projectes de llei de regulació monetària (LRM) del BCU",
     "pagarTodoConCredito": "Ho has de posar tot a la targeta de crèdit?",
     "millaItau": "Quant val una milla d'Itaú?",
@@ -1891,17 +1954,27 @@
     "teletrabajo": "Llei de treball remot (Uruguai)",
     "usedCarRisks": "Cotxes amb deute o danys per accident",
     "usedCarMarketReport": "Informe del mercat de cotxes usats",
+    "motoMarketReport": "Informe del mercat de motocicletes usades",
     "usedCarValuation": "Quant val el meu cotxe?",
+    "patenteCalculator": "Calculadora d'impostos de vehicles",
+    "valuationComparison": "Eines de valoració de cotxes comparades",
     "usedCarAdvisor": "Quin cotxe de segona mà comprar?",
     "usedCarCompare": "Compara cotxes usats",
     "latinNcap": "Estrelles de seguretat de Latin NCAP",
     "sellUsedCar": "Ven el teu cotxe",
     "comparadorTransporte": "Cotxe, moto o autobús: què val la pena",
     "motosUsadas": "Preus de motos usades",
+    "motoValuation": "Quant val la meva moto?",
+    "cortadorasCesped": "Talladores de gespa",
+    "computadorasUsadas": "Ordinadors de segona mà",
+    "preciosComponentesPc": "Preus de components de PC",
+    "oportunidadesComputadoras": "Ofertes en ordinadors de segona mà",
+    "preciosNotebooks": "Preus de portàtils de segona mà",
     "paginasMasVisitadas": "Pàgines més visitades",
     "origenDelTrafico": "D'on provenen els visitants",
     "fondoDeSolidaridad": "Fons de Solidaritat (impost de grau)",
-    "iass": "IASS (impost sobre la renda de les pensions)"
+    "iass": "IASS (impost sobre la renda de les pensions)",
+    "trabajoZafral": "Treball de temporada (zafral)"
   },
   "sitemapPage": {
     "h1": "Mapa del lloc de Cambio Uruguay",
@@ -1975,7 +2048,7 @@
     "sell": "Vendre",
     "empty": "Encara no hi ha canvis que coincideixin amb aquests filtres.",
     "error": "No hem pogut actualitzar els darrers canvis. Ho tornarem a intentar automàticament.",
-    "metaTitle": "Últims canvis del tipus de canvi a l'Uruguai, en directe",
+    "metaTitle": "Últims canvis del tipus de canvi, en directe",
     "metaDescription": "Segueix els canvis reals dels tipus de canvi de compra i venda dels bancs i cases de canvi a l'Uruguai, actualitzats automàticament."
   },
   "rateAnalytics": {
@@ -2053,7 +2126,7 @@
     "housesCount": "cases",
     "empty": "No hi ha cap sèrie disponible per a aquesta combinació de filtres.",
     "error": "No s'han pogut carregar les anàlisis. Revisa els filtres i torna-ho a provar.",
-    "metaTitle": "Analítica del dòlar i tipus de canvi per hora a l'Uruguai",
+    "metaTitle": "Analítica del dòlar: tipus de canvi per hora",
     "metaDescription": "Analitza els tipus de canvi per hora i per període, compara cases per departament i calcula com evoluciona el teu poder adquisitiu."
   },
   "chairMarket": {
@@ -2083,6 +2156,7 @@
     "ratingCount": "Opinions de {count}",
     "noRating": "No hi ha prou ressenyes",
     "ratingAria": "{stars} de 5 estrelles segons les opinions de {count}",
+    "fewOpinions": "Opinions de {count}: massa poques per donar-li una puntuació",
     "sourcesTitle": "D'on provenen aquests preus",
     "sourcesNote": "Els preus es llegeixen diàriament de cada botiga i mercat. Per comparar-los, els preus publicats en dòlars es converteixen a pesos amb el tipus de canvi de referència del dia (1 dòlar EUA = $ {rate}); el preu original sempre es mostra a la pàgina de la cadira.",
     "sourceName": "Font",
@@ -2127,8 +2201,8 @@
       "any": "Qualsevol",
       "from": "De {stars} ★"
     },
-    "metaTitle": "Preus de les cadires d'escriptori a l'Uruguai: una comparació de preus diària",
-    "metaDescription": "Totes les cadires d'escriptori en venda a l'Uruguai en una taula: Mercado Libre, botigues uruguaianes i Marketplace, amb cada plataforma amb un preu al costat de les altres i una fila per cadira.",
+    "metaTitle": "Preus de cadires d'escriptori, actualitzats diàriament",
+    "metaDescription": "Una fila per cadira amb cada plataforma amb un preu al costat de les altres: Mercado Libre, botigues uruguaianes i Marketplace, nous i usats, rellegits cada dia.",
     "breadcrumb": "Preus",
     "ogSubtitle": "Cadires {products} i ofertes {offers}, rellegides cada dia",
     "shareText": "Comparació de preus de cadires d'escriptori per a l'Uruguai",
@@ -2368,8 +2442,8 @@
     "moreReddit": "Explora més dades de Reddit",
     "ogTitle": "Cadires d'escriptori segons r/CharruaDevs",
     "ogSubtitle": "Llista de nivells amb comentaris reals, mida de mostra i un mètode obert",
-    "metaTitle": "Les millors cadires d'escriptori a l'Uruguai segons r/CharruaDevs",
-    "metaDescription": "Les millors cadires d'escriptori a l'Uruguai a partir de publicacions, comentaris i respostes de r/CharruaDevs, amb avantatges, inconvenients, preus locals i una calculadora de pressupost.",
+    "metaTitle": "Millors cadires d'escriptori: rànquing de r/CharruaDevs",
+    "metaDescription": "Classificació de cadires d'escriptori creada a partir de comentaris de r/CharruaDevs: nivells S a D, avantatges i desavantatges citats, preus locals i sense enllaços d'afiliació enlloc.",
     "directory": {
       "kicker": "Directori de preus",
       "title": "I si ja coneixes la cadira, mira quant costa avui",
@@ -2411,6 +2485,7 @@
     "eyebrow": "Transparència",
     "title": "Respostes a les preguntes de Reddit",
     "subtitle": "Tenim un compte que respon preguntes sobre diners en subreddits uruguaians, citant la pàgina d'on prové cada xifra. Això és tot el que va fer: què va respondre, què no va fer i com va arribar cada resposta.",
+    "metaDescription": "El registre complet del bot: quina proporció de fils ha respost, quants comentaris han sobreviscut, la seva puntuació mitjana i per què ha omès la resta.",
     "account": "Compte",
     "updated": "Actualitzat",
     "since": "Des de",
@@ -2447,6 +2522,12 @@
       "alive": "En directe",
       "openThread": "Obre a Reddit",
       "none": "Res de respost encara."
+    },
+    "drafts": {
+      "title": "Què hauria respost",
+      "subtitle": "Respostes que el bot va redactar i que van passar totes les comprovacions —xifres de les fonts, un revisor que confirma que la pàgina respon a la pregunta, un enllaç actiu— però que mai es van enviar: el compte no té permís per publicar a Reddit. El text és exactament el que hauria sortit, sense editar.",
+      "badge": "No enviat",
+      "more": "Mostra més a {n}"
     },
     "subs": {
       "title": "On respon."
@@ -2605,5 +2686,12 @@
   "sucursalesHeading": "{origin} a {location}: sucursals i horaris d'obertura",
   "sucursalesHeadingAll": "{origin}: sucursals i horaris d'obertura a l'Uruguai",
   "sucursalesCountSource": "Branques {count} segons el registre de la BCU",
-  "sucursalesBcuLink": "veure la institució a la BCU"
+  "sucursalesBcuLink": "veure la institució a la BCU",
+  "converterLive": {
+    "hint": "El resultat s'actualitza sol",
+    "cta": "Veure on val la pena"
+  },
+  "frozenFilter": {
+    "label": "Amaga els preus congelats"
+  }
 }

@@ -1,8 +1,8 @@
 <template>
   <div class="sitemap-page">
     <VContainer>
-      <header class="text-center pt-2 pb-6 py-md-10">
-        <VChip class="mb-4" color="primary" size="small" variant="tonal">
+      <header class="cu-page-head text-center pt-0 pb-6 py-md-10">
+        <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
           <VIcon start size="small">mdi-sitemap-outline</VIcon>
           {{ $t('nav.sitemap').toUpperCase() }}
         </VChip>
@@ -12,13 +12,19 @@
         </p>
       </header>
 
-      <section v-for="section in sections" :key="section.id" class="mb-10">
+      <!-- `seccion-<id>`: the footer's "see all" link of each section lands here (utils/footerNav.ts). -->
+      <section
+        v-for="section in sections"
+        :id="sitemapSectionAnchor(section.id)"
+        :key="section.id"
+        class="mb-10 sitemap-page__section"
+      >
         <h2 class="text-h6 font-weight-bold mb-4 d-flex align-center">
           <VIcon start color="primary">mdi-folder-outline</VIcon>
           {{ $t(section.titleKey) }}
         </h2>
 
-        <ul class="sitemap-page__links mb-4">
+        <ul class="sitemap-page__links cu-list-reset">
           <li v-for="entry in section.entries" :key="entry.to">
             <NuxtLink :to="localePath(entry.to as string)" class="sitemap-page__link">
               <VIcon size="small">{{ entry.icon }}</VIcon>
@@ -33,7 +39,7 @@
           <h3 class="text-subtitle-2 font-weight-bold mt-4 mb-2 text-grey-lighten-1">
             {{ group.title }}
           </h3>
-          <ul class="sitemap-page__links sitemap-page__links--dense">
+          <ul class="sitemap-page__links sitemap-page__links--dense cu-list-reset">
             <li v-for="link in group.links" :key="link.to">
               <NuxtLink :to="localePath(link.to)" class="sitemap-page__link">{{
                 link.label
@@ -47,6 +53,7 @@
 </template>
 
 <script setup lang="ts">
+import { sitemapSectionAnchor } from '~/utils/footerNav'
 import { CASAS_REPUTATION } from '~/utils/casasDirectory'
 import { convertEntries, convertTitle } from '~/utils/convert'
 import {
@@ -175,6 +182,11 @@ useHead({
 </script>
 
 <style scoped lang="scss">
+// Below the sticky app bar when the footer's "see all" link scrolls here.
+.sitemap-page__section {
+  scroll-margin-top: 80px;
+}
+
 .sitemap-page__intro {
   max-width: 640px;
 }
@@ -183,9 +195,6 @@ useHead({
   display: flex;
   flex-wrap: wrap;
   gap: 8px 20px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .sitemap-page__links--dense {
@@ -201,7 +210,7 @@ useHead({
 
   &:hover,
   &:focus-visible {
-    text-decoration: underline;
+    text-decoration: var(--cu-link-hover, underline);
   }
 }
 </style>

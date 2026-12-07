@@ -9,7 +9,7 @@
     <VTable density="comfortable" class="cu-mobile-cards">
       <tbody>
         <tr v-for="r in hechos" :key="r.pregunta">
-          <td data-label="Punto" class="font-weight-medium" style="min-width: 220px">
+          <td data-label="" class="lead-cell font-weight-medium">
             {{ r.pregunta }}
           </td>
           <td data-label="Qué dice" class="text-body-2">{{ r.respuesta }}</td>
@@ -40,15 +40,11 @@ defineProps<{ hechos: readonly HechoAntel[] }>()
 </script>
 
 <style scoped>
-.table-wrap {
-  overflow-x: auto;
-}
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.cu-link:hover {
-  text-decoration: underline;
+/* La pregunta es el título de la fila: en el teléfono encabeza la tarjeta (un ancho mínimo fijo en
+   línea la empujaba fuera de su marco), y en la tabla ancha no se aplasta. */
+@media (min-width: 600px) {
+  .lead-cell {
+    min-width: 200px;
+  }
 }
 </style>

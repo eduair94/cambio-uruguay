@@ -15,7 +15,7 @@
           {{ t('download') }}
         </VBtn>
         <p>{{ t('downloadHint') }}</p>
-        <span class="sr-only" role="status">{{ downloaded ? t('downloaded') : '' }}</span>
+        <span class="d-sr-only" role="status">{{ downloaded ? t('downloaded') : '' }}</span>
       </div>
     </header>
 
@@ -28,8 +28,8 @@
         }}
       </p>
       <p v-if="details.priceStats.count < 8" class="market-details__note">{{ t('smallSample') }}</p>
-      <table class="market-details__table cu-mobile-cards">
-        <caption class="sr-only">
+      <VTable class="market-details__table cu-mobile-cards">
+        <caption class="d-sr-only">
           {{
             t('statistics')
           }}
@@ -52,7 +52,7 @@
             <td :data-label="t('meaning')" class="cu-cell-prose">{{ t(stat.hint) }}</td>
           </tr>
         </tbody>
-      </table>
+      </VTable>
     </section>
 
     <section id="superficie-alquiler" aria-labelledby="market-area-title">
@@ -61,17 +61,15 @@
           <h3 id="market-area-title">{{ t('areaTitle') }}</h3>
           <p>{{ t('areaHint') }}</p>
         </div>
-        <label class="market-details__field">
-          {{ t('areaBasis') }}
-          <select
-            v-model="areaBasis"
-            name="market-area-basis"
-            aria-describedby="market-area-basis-hint"
-          >
-            <option value="built">{{ t('built') }}</option>
-            <option value="total">{{ t('total') }}</option>
-          </select>
-        </label>
+        <VSelect
+          v-model="areaBasis"
+          :items="areaBasisItems"
+          :label="t('areaBasis')"
+          name="market-area-basis"
+          aria-describedby="market-area-basis-hint"
+          class="market-details__field"
+          hide-details
+        />
       </div>
       <p id="market-area-basis-hint" class="market-details__note">{{ t('areaBasisHint') }}</p>
       <template v-if="points.length">
@@ -138,10 +136,12 @@
             {{ t('chartArea') }}
           </p>
         </figure>
-        <details class="market-details__points-table">
-          <summary>{{ t('viewPoints', { n: points.length }) }}</summary>
-          <table class="market-details__table market-details__point-values">
-            <caption class="sr-only">
+        <CollapsibleSection
+          class="market-details__points-table"
+          :title="t('viewPoints', { n: points.length })"
+        >
+          <VTable class="market-details__table market-details__point-values">
+            <caption class="d-sr-only">
               {{
                 t('scatterTitle')
               }}
@@ -158,9 +158,9 @@
                 <td>{{ money(point.price) }}</td>
               </tr>
             </tbody>
-          </table>
-        </details>
-        <table class="market-details__table cu-mobile-cards">
+          </VTable>
+        </CollapsibleSection>
+        <VTable class="market-details__table cu-mobile-cards">
           <caption>
             {{
               t('sizeTableHint')
@@ -194,7 +194,7 @@
               </td>
             </tr>
           </tbody>
-        </table>
+        </VTable>
       </template>
       <p v-else class="market-details__empty">{{ t('noArea') }}</p>
     </section>
@@ -202,8 +202,8 @@
     <section aria-labelledby="market-characteristics-title">
       <h3 id="market-characteristics-title">{{ t('characteristics') }}</h3>
       <p>{{ t('characteristicsHint') }}</p>
-      <table v-if="featureRows.length" class="market-details__table cu-mobile-cards">
-        <caption class="sr-only">
+      <VTable v-if="featureRows.length" class="market-details__table cu-mobile-cards">
+        <caption class="d-sr-only">
           {{
             t('characteristics')
           }}
@@ -239,7 +239,7 @@
             </td>
           </tr>
         </tbody>
-      </table>
+      </VTable>
       <p class="market-details__note">{{ t('missingFeatures') }}</p>
     </section>
 
@@ -278,6 +278,7 @@ import type {
   RentalAnalysisSummary,
 } from '~/utils/rentalAnalysis'
 import { rentalMarketDetailMessages } from '~/utils/rentalMarketDetailMessages'
+import { saveBlob } from '~/utils/download'
 import { RENTAL_SOURCE_LABEL } from '~/utils/rentals'
 
 const props = defineProps<{ analysis: RentalAnalysisResponse }>()
@@ -326,6 +327,10 @@ const range = (measure: RentalAnalysisMeasure | null) =>
   measure ? `${money(measure.p25)} – ${money(measure.p75)}` : t('noData')
 const details = computed(() => props.analysis.details)
 const areaBasis = ref<RentalAnalysisAreaBasis>('built')
+const areaBasisItems = computed(() => [
+  { title: t('built'), value: 'built' },
+  { title: t('total'), value: 'total' },
+])
 const downloaded = ref(false)
 const points = computed(() => details.value?.scatter[areaBasis.value] ?? [])
 const areaBands = computed(
@@ -533,14 +538,10 @@ function downloadCsv() {
     return `"${text.replaceAll('"', '""')}"`
   }
   const csv = `\uFEFF${rows.map(row => row.map(cell).join(',')).join('\r\n')}`
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `alquileres-${query.currency.toLowerCase()}-${data.analyzedAt.slice(0, 10)}.csv`
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  saveBlob(
+    new Blob([csv], { type: 'text/csv;charset=utf-8;' }),
+    `alquileres-${query.currency.toLowerCase()}-${data.analyzedAt.slice(0, 10)}.csv`
+  )
   downloaded.value = true
 }
 </script>
@@ -604,21 +605,10 @@ function downloadCsv() {
   font-size: 0.8rem !important;
 }
 .market-details__table {
-  width: 100%;
-  border-collapse: collapse;
   margin-top: 22px;
-  font-size: 0.82rem;
-  line-height: 1.55;
 }
 .market-details__table :is(th, td) {
-  padding: 12px 10px;
   vertical-align: top;
-  text-align: left;
-  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.13);
-}
-.market-details__table thead th {
-  font-size: 0.75rem;
-  font-weight: 600;
 }
 .market-details__table tbody th {
   font-weight: 600;
@@ -633,7 +623,7 @@ function downloadCsv() {
 .market-details__table tbody th small {
   margin: 0 0 3px;
 }
-.market-details__table caption:not(.sr-only) {
+.market-details__table caption:not(.d-sr-only) {
   caption-side: bottom;
   padding-top: 12px;
   text-align: left;
@@ -648,27 +638,7 @@ function downloadCsv() {
   font-variant-numeric: tabular-nums;
 }
 .market-details__field {
-  display: flex;
-  flex: 0 0 185px;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-.market-details__field select {
-  min-height: 44px;
-  width: 100%;
-  padding: 8px 12px;
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.4);
-  border-radius: 4px;
-  background: rgb(var(--v-theme-surface));
-  color: rgb(var(--v-theme-on-surface));
-  appearance: auto;
-  font: inherit;
-}
-.market-details :is(select, summary):focus-visible {
-  outline: 3px solid rgb(var(--v-theme-link));
-  outline-offset: 3px;
+  flex: 0 0 220px;
 }
 .market-details__scatter {
   margin-top: 28px !important;
@@ -732,19 +702,6 @@ function downloadCsv() {
 .market-details__points-table {
   margin-top: 18px;
 }
-.market-details__points-table summary {
-  width: fit-content;
-  min-height: 44px;
-  padding: 10px 0;
-  cursor: pointer;
-  color: rgb(var(--v-theme-link));
-  font-size: 0.85rem;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.market-details__points-table summary:hover {
-  text-decoration-thickness: 2px;
-}
 .market-details__point-values {
   max-width: 480px;
 }
@@ -801,17 +758,6 @@ function downloadCsv() {
 .market-details__sources span {
   font-variant-numeric: tabular-nums;
 }
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
 @media (max-width: 800px) {
   .market-details__heading {
     flex-direction: column;
@@ -827,9 +773,6 @@ function downloadCsv() {
   }
   .market-details__download p {
     max-width: 55ch;
-  }
-  .market-details__table {
-    font-size: 0.78rem;
   }
 }
 @media (max-width: 599px) {

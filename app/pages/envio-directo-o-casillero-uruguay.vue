@@ -131,7 +131,6 @@
           variant="tonal"
           class="mt-5"
           icon="mdi-trophy-outline"
-          border="start"
         >
           <p class="text-subtitle-1 font-weight-bold mb-2">{{ verdict.headline }}</p>
           <p class="text-body-2 mb-0 verdict-body">{{ verdict.detail }}</p>
@@ -147,54 +146,43 @@
         publicadas por USX Cargo ({{ USA_PER_KG }} US$/kg desde Miami, {{ EU_PER_KG }} US$/kg desde
         Europa); cambiá el peso para ajustarlo.
       </p>
-      <div class="table-scroll">
-        <table class="routes-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Ruta</th>
-              <th>Valor que declarás</th>
-              <th>Impuesto de afuera</th>
-              <th>Flete del casillero</th>
-              <th>Impuesto uruguayo</th>
-              <th>Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr
-              v-for="row in rows"
-              :key="row.route"
-              :class="{ 'is-best': row.route === bestRoute }"
-            >
-              <td>
-                <div class="d-flex align-center ga-2 flex-wrap">
-                  <span class="font-weight-bold">{{ ROUTE_LABEL[row.route] }}</span>
-                  <VChip
-                    v-if="row.route === bestRoute"
-                    size="x-small"
-                    color="success"
-                    variant="flat"
-                  >
-                    la más barata
-                  </VChip>
-                </div>
-                <p v-if="row.leg.buyerProtectionLost" class="text-caption text-warning mb-0 mt-1">
-                  <VIcon size="13">mdi-shield-off-outline</VIcon>
-                  Sin garantía de eBay
-                </p>
-              </td>
-              <td data-label="Valor que declarás">{{ money(row.leg.invoiceUsd) }}</td>
-              <td data-label="Impuesto de afuera">
-                {{ row.leg.foreignTaxUsd > 0 ? money(row.leg.foreignTaxUsd) : '—' }}
-              </td>
-              <td data-label="Flete del casillero">
-                {{ row.leg.forwarderFreightUsd > 0 ? money(row.leg.forwarderFreightUsd) : '—' }}
-              </td>
-              <td data-label="Impuesto uruguayo">{{ money(row.uyTax) }}</td>
-              <td data-label="Total" class="font-weight-bold">{{ money(row.total) }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="routes-table cu-mobile-cards">
+        <thead>
+          <tr>
+            <th>Ruta</th>
+            <th>Valor que declarás</th>
+            <th>Impuesto de afuera</th>
+            <th>Flete del casillero</th>
+            <th>Impuesto uruguayo</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in rows" :key="row.route" :class="{ 'is-best': row.route === bestRoute }">
+            <td>
+              <div class="d-flex align-center ga-2 flex-wrap">
+                <span class="font-weight-bold">{{ ROUTE_LABEL[row.route] }}</span>
+                <VChip v-if="row.route === bestRoute" size="x-small" color="success" variant="flat">
+                  la más barata
+                </VChip>
+              </div>
+              <p v-if="row.leg.buyerProtectionLost" class="text-caption text-warning mb-0 mt-1">
+                <VIcon size="13">mdi-shield-off-outline</VIcon>
+                Sin garantía de eBay
+              </p>
+            </td>
+            <td data-label="Valor que declarás">{{ money(row.leg.invoiceUsd) }}</td>
+            <td data-label="Impuesto de afuera">
+              {{ row.leg.foreignTaxUsd > 0 ? money(row.leg.foreignTaxUsd) : '—' }}
+            </td>
+            <td data-label="Flete del casillero">
+              {{ row.leg.forwarderFreightUsd > 0 ? money(row.leg.forwarderFreightUsd) : '—' }}
+            </td>
+            <td data-label="Impuesto uruguayo">{{ money(row.uyTax) }}</td>
+            <td data-label="Total" class="font-weight-bold">{{ money(row.total) }}</td>
+          </tr>
+        </tbody>
+      </VTable>
 
       <VAlert
         type="warning"
@@ -238,19 +226,20 @@
       <p class="text-body-2 text-medium-emphasis mb-4">
         Esto es lo que hay que hacer para que no quede frenado en Aduana.
       </p>
-      <VCard v-for="(step, i) in DIRECT_STEPS" :key="step.id" variant="flat" class="step pa-5 mb-3">
-        <div class="d-flex align-start ga-3">
-          <div class="step-num">{{ i + 1 }}</div>
-          <div class="flex-grow-1">
-            <VChip size="x-small" variant="tonal" color="primary" class="mb-2">
-              {{ step.when }}
-            </VChip>
-            <p class="text-subtitle-2 font-weight-bold mb-2">{{ step.title }}</p>
-            <p class="text-body-2 text-medium-emphasis step-detail mb-2">{{ step.detail }}</p>
-            <SourceChips :sources="step.sources" />
-          </div>
-        </div>
-      </VCard>
+      <StepList>
+        <StepListItem
+          v-for="(step, i) in DIRECT_STEPS"
+          :key="step.id"
+          :n="i + 1"
+          :title="step.title"
+        >
+          <VChip size="x-small" variant="tonal" color="primary" class="mb-2">
+            {{ step.when }}
+          </VChip>
+          <p class="text-body-2 text-medium-emphasis step-detail mb-2">{{ step.detail }}</p>
+          <SourceChips :sources="step.sources" />
+        </StepListItem>
+      </StepList>
     </section>
 
     <!-- Trampas -->
@@ -293,7 +282,7 @@
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes
       </h2>
-      <ul class="sources-list">
+      <ul class="sources-list cu-sources-stack cu-links">
         <li v-for="(source, i) in SHIPPING_ROUTES_SOURCES" :key="i">
           <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
           <span class="source-kind"> — {{ SOURCE_KIND_LABEL[source.kind] }}</span>
@@ -564,7 +553,7 @@ useHead({
   letter-spacing: 0.08em;
   font-size: 0.75rem;
   font-weight: 700;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   margin-bottom: 4px;
 }
 
@@ -575,7 +564,6 @@ useHead({
 
 .picker,
 .trait,
-.step,
 .trap,
 .sources-card,
 .related {
@@ -598,7 +586,7 @@ useHead({
 }
 
 .trait-cell {
-  border-left: 2px solid rgba(var(--v-border-color), 0.2);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding-left: 12px;
 }
 
@@ -606,43 +594,9 @@ useHead({
   line-height: 1.6;
 }
 
-.step-num {
-  flex: 0 0 auto;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-  font-size: 0.85rem;
-  background: rgb(var(--v-theme-primary));
-  color: rgb(var(--v-theme-on-primary));
-}
-
-.table-scroll {
-  overflow-x: auto;
-}
-
-.routes-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
-
 .routes-table th,
 .routes-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
   vertical-align: top;
-}
-
-.routes-table thead th {
-  font-weight: 700;
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 
 .routes-table tbody tr.is-best {
@@ -650,24 +604,11 @@ useHead({
 }
 
 .sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
   line-height: 1.5;
 }
 
-.sources-list a {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
-}
-
 .sources-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .source-kind {

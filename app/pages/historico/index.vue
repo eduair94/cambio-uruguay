@@ -2,7 +2,7 @@
   <VContainer fluid>
     <v-row>
       <v-col cols="12">
-        <v-card>
+        <v-card variant="elevated">
           <v-card-title class="d-flex align-center flex-wrap ga-3 py-4">
             <v-icon class="mr-2" color="primary">mdi-chart-line</v-icon>
             <h1 class="historico-title text-h5 text-md-h4">{{ $t('historical.currentQuotes') }}</h1>
@@ -85,6 +85,7 @@
           </v-card-text>
           <!-- Tabla de datos -->
           <VDataTable
+            density="default"
             :headers="headers"
             :items="filteredItems"
             :search="search"
@@ -427,6 +428,7 @@ const headers = computed(() => [
   {
     title: t('historical.exchangeHouse'),
     key: 'localData.name',
+    cellProps: { class: 'cu-cell-title' },
     sortable: true,
     width: '180px',
   },
@@ -726,10 +728,6 @@ onMounted(() => {
 
 .v-btn[variant='text'] {
   text-transform: none;
-}
-
-.v-data-table :deep(th) {
-  font-weight: 600 !important;
 }
 
 .v-avatar img {

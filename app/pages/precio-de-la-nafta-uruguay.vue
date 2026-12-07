@@ -42,7 +42,7 @@
           </thead>
           <tbody>
             <tr v-for="p in products" :key="p.key">
-              <td data-label="Producto">
+              <td data-label="">
                 {{ p.label }}
                 <span class="text-medium-emphasis">(por {{ p.unit }})</span>
               </td>
@@ -153,18 +153,9 @@
 
     <section>
       <h2 class="text-h5 font-weight-bold mb-3">Seguir leyendo</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn
-          v-for="l in related"
-          :key="l.to"
-          :to="localePath(l.to)"
-          variant="tonal"
-          color="primary"
-          size="small"
-        >
-          {{ l.label }}
-        </VBtn>
-      </div>
+      <RowList>
+        <RowItem v-for="l in related" :key="l.to" :to="localePath(l.to)">{{ l.label }}</RowItem>
+      </RowList>
     </section>
   </VContainer>
 </template>
@@ -477,14 +468,6 @@ useHead(() => ({
 .chart-wrap {
   position: relative;
   height: clamp(240px, 44vw, 360px);
-}
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.cu-link:hover {
-  text-decoration: underline;
 }
 .sources {
   padding-left: 1.1rem;

@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Embargo de sueldo en Uruguay: cuánto te pueden descontar
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         El sueldo es, por regla, <strong>inembargable</strong>. El artículo 381 del Código General
         del Proceso lo dice en su primera línea y recién después abre dos excepciones tasadas:
         deudas por tributos y
@@ -15,7 +15,7 @@
         {{ RETENTION_FLOOR_PCT }} % de tu nominal después de impuestos y aportes.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
+      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-scale-balance" color="primary" class="mr-3 mt-1" />
           <div>
@@ -32,6 +32,8 @@
         </div>
       </VCard>
     </header>
+
+    <RelatedInline class="mb-10" />
 
     <!-- Los topes -->
     <section class="mb-12">
@@ -52,7 +54,7 @@
         </thead>
         <tbody>
           <tr v-for="cap in GARNISHMENT_CAPS" :key="cap.kind">
-            <td data-label="Motivo">
+            <td data-label="">
               <div class="font-weight-medium">{{ cap.label }}</div>
               <div class="text-caption text-medium-emphasis cap-detail">{{ cap.detail }}</div>
             </td>
@@ -78,19 +80,19 @@
         retenciones hay servicio de garantía de alquileres o actos cooperativos.
       </p>
 
-      <VCard variant="flat" class="formula-card pa-5 pa-md-6 mb-6">
-        <div class="formula">
-          <span class="term">nominal</span>
-          <span class="op">−</span>
-          <span class="term">IRPF o IASS</span>
-          <span class="op">−</span>
-          <span class="term">aportes</span>
-          <span class="op">=</span>
-          <span class="term is-result">base</span>
-          <span class="op">×</span>
-          <span class="term is-law">{{ RETENTION_FLOOR_PCT }} %</span>
-          <span class="op">=</span>
-          <span class="term is-result">lo que cobrás igual</span>
+      <VCard variant="flat" class="formula-card cu-surface pa-5 pa-md-6 mb-6">
+        <div class="cu-formula">
+          <span class="cu-term">nominal</span>
+          <span class="cu-formula-op">−</span>
+          <span class="cu-term">IRPF o IASS</span>
+          <span class="cu-formula-op">−</span>
+          <span class="cu-term">aportes</span>
+          <span class="cu-formula-op">=</span>
+          <span class="cu-term cu-term-result">base</span>
+          <span class="cu-formula-op">×</span>
+          <span class="cu-term cu-term-law">{{ RETENTION_FLOOR_PCT }} %</span>
+          <span class="cu-formula-op">=</span>
+          <span class="cu-term cu-term-result">lo que cobrás igual</span>
         </div>
         <p class="formula-note text-body-2 text-medium-emphasis mb-0">
           Ojo con la base: no es tu líquido de bolsillo. Los descuentos voluntarios no se restan
@@ -98,7 +100,7 @@
         </p>
       </VCard>
 
-      <VCard variant="flat" class="form-card pa-5 pa-md-6">
+      <VCard variant="flat" class="form-card cu-surface pa-5 pa-md-6">
         <div class="text-overline mb-4">Calculá tu piso</div>
         <VRow dense>
           <VCol cols="12" sm="4">
@@ -220,7 +222,7 @@
 
       <VRow dense>
         <VCol v-for="asset in EXEMPT_ASSETS" :key="asset.numeral" cols="12" md="6">
-          <VCard variant="flat" class="asset-card pa-4 h-100">
+          <VCard variant="flat" class="asset-card cu-surface pa-4 h-100">
             <div class="text-overline mb-1">Numeral {{ asset.numeral }}</div>
             <p class="asset-label font-weight-medium mb-2">{{ asset.label }}</p>
             <p class="asset-caveat text-body-2 text-medium-emphasis mb-0">{{ asset.caveat }}</p>
@@ -251,45 +253,29 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/salir-del-clearing')" variant="tonal" size="small">
-          Salir del Clearing
-        </VBtn>
-        <VBtn :to="localePath('/saldar-deudas-uruguay')" variant="tonal" size="small">
-          Saldar deudas
-        </VBtn>
-        <VBtn
-          :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+      <RowList>
+        <RowItem :to="localePath('/salir-del-clearing')"> Salir del Clearing </RowItem>
+        <RowItem :to="localePath('/saldar-deudas-uruguay')"> Saldar deudas </RowItem>
+        <RowItem :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')">
           Prescripción de deudas con el Estado
-        </VBtn>
-        <VBtn
-          :to="localePath('/adelanto-de-efectivo-tarjeta-de-credito')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/adelanto-de-efectivo-tarjeta-de-credito')">
           Los topes de tasa del BCU
-        </VBtn>
-        <VBtn
-          :to="localePath('/herramientas/calculadora-sueldo-liquido')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/herramientas/calculadora-sueldo-liquido')">
           Calculadora de sueldo líquido
-        </VBtn>
-        <VBtn :to="localePath('/pension-alimenticia-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/pension-alimenticia-uruguay')">
           Cuánto es la pensión alimenticia
-        </VBtn>
+        </RowItem>
         <!-- La mitad de esta página habla de pasividades —el piso de la Ley 17.829 y el orden de
              prelación, con el Crédito Social del BROU en el literal C—, y el jubilado que llega
              acá suele tener el descuento de un préstamo del BPS o del BROU en el recibo. Lo que
              cuesta cada uno, y cuánto le prestan, está en la página de préstamos para jubilados. -->
-        <VBtn :to="localePath('/prestamos-para-jubilados-uruguay')" variant="tonal" size="small">
+        <RowItem :to="localePath('/prestamos-para-jubilados-uruguay')">
           Préstamos para jubilados
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->
@@ -462,12 +448,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .formula-note,
 .sources-note {
@@ -486,40 +466,8 @@ useHead(() => ({
   margin-top: 8px;
 }
 
-.warn-card,
-.form-card,
-.formula-card,
-.asset-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 14px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .warn-card {
   background: rgba(var(--v-theme-primary), 0.06);
-}
-
-.formula {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.95rem;
-}
-.formula .term {
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.06);
-}
-.formula .term.is-law {
-  background: rgba(var(--v-theme-primary), 0.16);
-  font-weight: 600;
-}
-.formula .term.is-result {
-  background: rgba(22, 199, 132, 0.16);
-  font-weight: 600;
-}
-.formula .op {
-  opacity: 0.6;
 }
 
 .cap-table :deep(th) {
@@ -587,6 +535,6 @@ useHead(() => ({
   line-height: 1.5;
 }
 .sources-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 </style>

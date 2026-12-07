@@ -1,10 +1,33 @@
 import type { PriceHistorySeries } from './priceHistory'
+import {
+  CAR_ECONOMY_UNIT_LABELS,
+  DEFAULT_CAR_ECONOMY_UNIT,
+  carFuelEconomySourceIn,
+  formatEconomyNumber,
+  type CarEconomyUnit,
+} from './carEconomyUnits'
 import type { CarInsight } from './carInsight'
+import {
+  CAR_COST_COVERS,
+  CAR_DEPARTMENTS,
+  CAR_COST_DEFAULT,
+  CAR_COST_DEFAULT_KM,
+  CAR_COST_KM,
+  carCoverName,
+  carMonthlyKey,
+  formatCarUyu,
+  type CarCostKm,
+  type CarCostPreference,
+} from './carOwnership'
+import type { PublicCarCare } from './carCare'
 import type { PublicCarModelInfo } from './carModelInfo'
+import { CAR_SIZES, CAR_SIZE_LABELS } from './carSize'
 import type {
   PublicCarBody,
   PublicCarBodyType,
   PublicCarCatalogMeta,
+  PublicCarCostBase,
+  PublicCarCover,
   PublicCarFlag,
   PublicCarFuel,
   PublicCarFuelEconomy,
@@ -14,6 +37,7 @@ import type {
   PublicCarOpportunityItem,
   PublicCarOpportunitySnapshot,
   PublicCarSeller,
+  PublicCarSizeType,
   PublicCarSource,
   PublicCarTransmission,
 } from './carsPublic'
@@ -33,6 +57,8 @@ export const CAR_SORTS = [
   'km_asc',
   'year_desc',
   'consumption_asc',
+  'cost_asc',
+  'patente_asc',
 ] as const
 export type CarSort = (typeof CAR_SORTS)[number]
 /** Orden de las oportunidades: por defecto, la diferencia contra la mediana. */
@@ -121,27 +147,8 @@ export const CAR_FUELS: readonly PublicCarFuel[] = [
 ]
 export const CAR_TRANSMISSIONS: readonly PublicCarTransmission[] = ['manual', 'automatica']
 export const CAR_SELLERS: readonly PublicCarSeller[] = ['dealer', 'private']
-export const CAR_DEPARTMENTS: readonly string[] = [
-  'Artigas',
-  'Canelones',
-  'Cerro Largo',
-  'Colonia',
-  'Durazno',
-  'Flores',
-  'Florida',
-  'Lavalleja',
-  'Maldonado',
-  'Montevideo',
-  'Paysandú',
-  'Río Negro',
-  'Rivera',
-  'Rocha',
-  'Salto',
-  'San José',
-  'Soriano',
-  'Tacuarembó',
-  'Treinta y Tres',
-]
+// Los departamentos viven en carOwnership.ts: el todo riesgo por zona los necesita y ese archivo no importa éste.
+export { CAR_DEPARTMENTS }
 
 export const CAR_FUEL_LABELS: Record<PublicCarFuel, string> = {
   nafta: 'Nafta',
@@ -266,10 +273,13 @@ export interface CarsQuery {
   l100Max: number | null
   priceMin: number | null
   priceMax: number | null
-  fuel: PublicCarFuel | ''
+  /** Uno o varios: «eléctrico o híbrido». En la URL, separados por coma. */
+  fuel: PublicCarFuel[]
   transmission: PublicCarTransmission | ''
   /** Carrocería: sedán, SUV, pick-up… Ver CAR_BODY_TYPES. */
   body: PublicCarBodyType | ''
+  /** Uno o varios tamaños («chico o mediano»), separados por coma en la URL. Ver utils/carSize.ts. */
+  size: PublicCarSizeType[]
   /** Puertas y color, que sólo conocemos de la ficha propia del aviso. */
   doors: number | null
   color: string
@@ -284,6 +294,12 @@ export interface CarsQuery {
   noRisk: boolean
   /** Publicados en los últimos N días (la primera vez que los vimos). */
   sinceDays: number | null
+  /** Con qué kilómetros por año y qué cobertura se mira el costo de tenerlo (utils/carOwnership.ts). */
+  costKm: CarCostKm
+  cover: PublicCarCover
+  /** Topes en pesos: costo de bolsillo por mes y patente por año. */
+  costMax: number | null
+  patenteMax: number | null
   sort: CarSort
   page: number
 }
@@ -307,7 +323,10 @@ export interface CarsResponse {
     departments: CarFacet[]
     sources: CarFacet[]
     bodies: CarFacet[]
+    sizes?: CarFacet[]
   }
+  /** El seguro de híbridos y eléctricos contra la nafta: sólo si se filtran los híbridos, que es donde se lee. */
+  insuranceFuel?: PublicCarCostBase['insuranceFuel']
   coverage: Pick<
     PublicCarCatalogMeta,
     | 'listings'
@@ -334,6 +353,8 @@ export interface CarDetailResponse {
   insight: CarInsight | null
   /** Wikipedia y videos del modelo (currency-autos-models); null si todavía no se leyó. */
   modelInfo: PublicCarModelInfo | null
+  /** Campañas de retiro y service del modelo (currency-autos-care). */
+  care?: PublicCarCare | null
 }
 
 export interface CarMarketResponse {
@@ -342,6 +363,8 @@ export interface CarMarketResponse {
   opportunities: PublicCarOpportunityItem[]
   indexable: boolean
   modelInfo: PublicCarModelInfo | null
+  /** Campañas de retiro y service del modelo (currency-autos-care). */
+  care?: PublicCarCare | null
 }
 
 /**
@@ -353,7 +376,8 @@ export interface CarSubjectFilters {
   priceMax: number | null
   yearMin: number | null
   kmMax: number | null
-  fuel: PublicCarFuel | ''
+  /** Uno o varios, como en el directorio. */
+  fuel: PublicCarFuel[]
   transmission: PublicCarTransmission | ''
   /** Carrocería: sedán, SUV, pick-up… Ver CAR_BODY_TYPES. */
   body: PublicCarBodyType | ''
@@ -390,6 +414,9 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 function text(value: unknown, max = 60): string {
   const first = Array.isArray(value) ? value[0] : value
+  // Una consulta ya normalizada trae números: `carsQueryWithout` la vuelve a pasar por acá y, sin esto,
+  // quitar un chip borraba también el precio, el año y los kilómetros.
+  if (typeof first === 'number') return Number.isFinite(first) ? String(first) : ''
   return typeof first === 'string' ? first.trim().slice(0, max) : ''
 }
 
@@ -407,6 +434,21 @@ function integer(value: unknown, min: number, max: number): number | null {
 function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T | '' {
   const raw = text(value)
   return (allowed as readonly string[]).includes(raw) ? (raw as T) : ''
+}
+
+/**
+ * Una lista de la URL: `fuel=electrico,hibrido` o `fuel=electrico&fuel=hibrido`. Sólo valores
+ * conocidos, sin repetir y en el orden de `allowed`, así dos URLs con la misma elección dan la
+ * misma consulta (y la misma clave de caché).
+ */
+function listOf<T extends string>(value: unknown, allowed: readonly T[]): T[] {
+  const raw = (Array.isArray(value) ? value : [value])
+    .filter((item): item is string => typeof item === 'string')
+    .join(',')
+    .slice(0, 120)
+    .split(',')
+    .map(item => item.trim())
+  return allowed.filter(item => raw.includes(item))
 }
 
 /** Un interruptor de la URL: sólo "1" lo prende, para que `?priceDrop=0` no encienda nada. */
@@ -430,9 +472,10 @@ export function normalizeCarsQuery(input: Record<string, unknown>): CarsQuery {
     l100Max: integer(input.l100Max, 1, 30),
     priceMin: integer(input.priceMin, 1, 1_000_000),
     priceMax: integer(input.priceMax, 1, 1_000_000),
-    fuel: oneOf(input.fuel, CAR_FUELS),
+    fuel: listOf(input.fuel, CAR_FUELS),
     transmission: oneOf(input.transmission, CAR_TRANSMISSIONS),
     body: oneOf(input.body, CAR_BODY_TYPES),
+    size: listOf(input.size, CAR_SIZES),
     doors: integer(input.doors, 1, 9),
     color: oneOf(input.color, CAR_COLORS),
     department: oneOf(input.department, CAR_DEPARTMENTS),
@@ -442,6 +485,10 @@ export function normalizeCarsQuery(input: Record<string, unknown>): CarsQuery {
     opportunity: flag(input.opportunity),
     noRisk: flag(input.noRisk),
     sinceDays: integer(input.sinceDays, 1, 365),
+    costKm: CAR_COST_KM.find(km => km === integer(input.costKm, 1, 100_000)) ?? CAR_COST_DEFAULT_KM,
+    cover: oneOf(input.cover, CAR_COST_COVERS) || 'soa',
+    costMax: integer(input.costMax, 1_000, 1_000_000),
+    patenteMax: integer(input.patenteMax, 1_000, 2_000_000),
     sort: oneOf(input.sort, CAR_SORTS) || 'recent',
     page: integer(input.page, 1, 500) ?? 1,
   }
@@ -450,10 +497,14 @@ export function normalizeCarsQuery(input: Record<string, unknown>): CarsQuery {
 export function carsQueryParams(query: CarsQuery): Record<string, string> {
   const params: Record<string, string> = {}
   for (const [key, value] of Object.entries(query)) {
-    if (value === '' || value === null || value === false) continue
+    if (value === null || value === false) continue
     if (key === 'sort' && value === 'recent') continue
+    if (key === 'costKm' && value === CAR_COST_DEFAULT_KM) continue
+    if (key === 'cover' && value === 'soa') continue
     if (key === 'page' && value === 1) continue
-    params[key] = value === true ? '1' : String(value)
+    // Una lista viaja separada por coma; vacía, como un campo vacío, no viaja.
+    const text = value === true ? '1' : String(value)
+    if (text) params[key] = text
   }
   return params
 }
@@ -500,9 +551,11 @@ export function carsMatch(query: CarsQuery, now: Date, freshDays: number): Recor
       ...(query.priceMax !== null ? { $lte: query.priceMax } : {}),
     }
   }
-  if (query.fuel) match.fuel = query.fuel
+  if (query.fuel.length) match.fuel = query.fuel.length === 1 ? query.fuel[0] : { $in: query.fuel }
   if (query.transmission) match.transmission = query.transmission
   if (query.body) match['body.type'] = query.body
+  // Un aviso sin medidas no tiene tamaño, así que nunca cumple el filtro.
+  if (query.size.length) match['size.type'] = { $in: query.size }
   if (query.doors !== null) match.doors = query.doors
   if (query.color) match.color = query.color
   if (query.department) match.department = query.department
@@ -515,17 +568,58 @@ export function carsMatch(query: CarsQuery, now: Date, freshDays: number): Recor
   if (query.noRisk) match['risks.0'] = { $exists: false }
   if (query.sinceDays !== null)
     match.firstSeen = { $gte: new Date(now.getTime() - query.sinceDays * 86_400_000).toISOString() }
+  if (query.patenteMax !== null) match['ownership.patente.annualUyu'] = { $lte: query.patenteMax }
+  if (query.costMax !== null) match[carCostField(query)] = { $lte: query.costMax }
   if (query.q) match.title = { $regex: accentInsensitive(query.q), $options: 'i' }
   return match
 }
 
-export function carsSort(sort: CarSort): Record<string, 1 | -1> {
+export const carsCostPreference = (
+  query: Pick<CarsQuery, 'costKm' | 'cover'>
+): CarCostPreference => ({ km: query.costKm, cover: query.cover })
+
+/** El costo mensual precalculado para los kilómetros y la cobertura de la consulta. */
+export const carCostField = (query: Pick<CarsQuery, 'costKm' | 'cover'>): string =>
+  `ownership.monthly.${carMonthlyKey(carsCostPreference(query))}`
+
+/** Si el seguro y los km elegidos deciden qué avisos hay o su orden, y no sólo la cifra de cada tarjeta. */
+export const carCostsShapeList = (query: Pick<CarsQuery, 'sort' | 'costMax'>): boolean =>
+  query.sort === 'cost_asc' || query.costMax !== null
+
+/** La búsqueda sin su página: dos consultas con la misma clave traen los mismos avisos en el mismo orden. */
+export const carsListKey = (query: CarsQuery): string =>
+  JSON.stringify(
+    carsQueryParams({
+      ...query,
+      ...(carCostsShapeList(query)
+        ? {}
+        : { cover: CAR_COST_DEFAULT.cover, costKm: CAR_COST_DEFAULT.km }),
+      page: 1,
+    })
+  )
+
+/**
+ * Los órdenes por un dato que un aviso puede no tener: la API deja afuera los que no lo tienen, porque
+ * en un orden ascendente un hueco iría primero.
+ */
+export function carsSortField(query: Pick<CarsQuery, 'sort' | 'costKm' | 'cover'>): string | null {
+  if (query.sort === 'km_asc') return 'km'
+  if (query.sort === 'consumption_asc') return 'fuelEconomy.litersPer100Km'
+  if (query.sort === 'cost_asc') return carCostField(query)
+  if (query.sort === 'patente_asc') return 'ownership.patente.annualUyu'
+  return null
+}
+
+export function carsSort(
+  query: Pick<CarsQuery, 'sort' | 'costKm' | 'cover'>
+): Record<string, 1 | -1> {
+  const { sort } = query
+  if (sort === 'km_asc') return { km: 1, key: 1 }
+  const field = carsSortField(query)
+  if (field) return { [field]: 1, priceUsd: 1, key: 1 }
   if (sort === 'price_asc') return { priceUsd: 1, key: 1 }
   if (sort === 'price_desc') return { priceUsd: -1, key: 1 }
-  if (sort === 'km_asc') return { km: 1, key: 1 }
   if (sort === 'year_desc') return { year: -1, priceUsd: 1, key: 1 }
-  // La API deja afuera los avisos sin dato cuando se ordena así (ver server/api/cars/index.get.ts).
-  if (sort === 'consumption_asc') return { 'fuelEconomy.litersPer100Km': 1, priceUsd: 1, key: 1 }
   return { firstSeen: -1, key: 1 }
 }
 
@@ -542,7 +636,7 @@ export function normalizeCarSubjectFilters(input: Record<string, unknown>): CarS
     priceMax: integer(input.priceMax, 1, 1_000_000),
     yearMin: integer(input.yearMin, 1950, 2100),
     kmMax: integer(input.kmMax, 1, 1_000_000),
-    fuel: oneOf(input.fuel, CAR_FUELS),
+    fuel: listOf(input.fuel, CAR_FUELS),
     transmission: oneOf(input.transmission, CAR_TRANSMISSIONS),
     body: oneOf(input.body, CAR_BODY_TYPES),
     l100Max: integer(input.l100Max, 1, 30),
@@ -555,7 +649,7 @@ export const carSubjectDraft = (filters: CarSubjectFilters): CarSubjectDraft => 
   priceMax: filters.priceMax?.toString() ?? '',
   yearMin: filters.yearMin?.toString() ?? '',
   kmMax: filters.kmMax?.toString() ?? '',
-  fuel: filters.fuel,
+  fuel: filters.fuel.join(','),
   transmission: filters.transmission,
   body: filters.body,
   l100Max: filters.l100Max?.toString() ?? '',
@@ -568,7 +662,7 @@ export function carSubjectMatches(subject: PublicCarListing, filters: CarSubject
   if (filters.priceMax !== null && subject.priceUsd > filters.priceMax) return false
   if (filters.yearMin !== null && subject.year < filters.yearMin) return false
   if (filters.kmMax !== null && (subject.km === null || subject.km > filters.kmMax)) return false
-  if (filters.fuel && subject.fuel !== filters.fuel) return false
+  if (filters.fuel.length && !(subject.fuel && filters.fuel.includes(subject.fuel))) return false
   if (filters.transmission && subject.transmission !== filters.transmission) return false
   if (filters.body && subject.body?.type !== filters.body) return false
   if (
@@ -614,9 +708,11 @@ export function normalizeCarOpportunityQuery(input: Record<string, unknown>): Ca
 export function carOpportunityQueryParams(query: CarOpportunityQuery): Record<string, string> {
   const params: Record<string, string> = {}
   for (const [key, value] of Object.entries(query)) {
-    if (value === '' || value === null || (key === 'page' && value === 1)) continue
+    if (value === null || (key === 'page' && value === 1)) continue
     if (key === 'sort' && value === 'gap') continue
-    params[key] = String(value)
+    // Una lista vacía (`fuel: []`) da '' y no viaja.
+    const text = String(value)
+    if (text) params[key] = text
   }
   return params
 }
@@ -710,37 +806,25 @@ export const carBodySource = (body: PublicCarBody | null | undefined): string | 
       : 'Estimada: es la carrocería que declaran los demás avisos del mismo modelo.'
     : null
 
-const oneDecimal = (value: number): string => String(Math.round(value * 10) / 10).replace('.', ',')
-
-/** "6,3 L/100 km" si lo dice el aviso; "≈ 6,3 L/100 km" si es una estimación. */
+/**
+ * "14,3 km/L" si lo dice el aviso; "≈ 14,3 km/L" si es una estimación. Con `unit: 'per100'`, en
+ * litros cada 100 km (la unidad en que el directorio mide y filtra). Ver utils/carEconomyUnits.ts.
+ */
 export function formatCarFuelEconomy(
-  economy: PublicCarFuelEconomy | null | undefined
+  economy: PublicCarFuelEconomy | null | undefined,
+  unit: CarEconomyUnit = DEFAULT_CAR_ECONOMY_UNIT
 ): string | null {
   if (!economy) return null
-  return `${economy.basis === 'advert' ? '' : '≈ '}${oneDecimal(economy.litersPer100Km)} L/100 km`
+  const label = CAR_ECONOMY_UNIT_LABELS.fuel[unit].short
+  return `${economy.basis === 'advert' ? '' : '≈ '}${formatEconomyNumber(economy.litersPer100Km, unit)} ${label}`
 }
 
-/**
- * De dónde sale el número, dicho entero. Una estimación nunca se presenta como dato del aviso: dice
- * cuántos vendedores la sostienen y de qué autos.
- */
+/** De dónde sale el número, dicho entero (utils/carEconomyUnits.ts). */
 export function carFuelEconomySource(
-  economy: PublicCarFuelEconomy | null | undefined
+  economy: PublicCarFuelEconomy | null | undefined,
+  unit: CarEconomyUnit = DEFAULT_CAR_ECONOMY_UNIT
 ): string | null {
-  if (!economy) return null
-  if (economy.basis === 'advert') {
-    const parts = [
-      economy.city !== null ? `ciudad ${oneDecimal(economy.city)} L/100 km` : null,
-      economy.highway !== null ? `ruta ${oneDecimal(economy.highway)} L/100 km` : null,
-    ].filter(Boolean)
-    return parts.length ? `Según el aviso: ${parts.join(', ')}.` : 'Según el aviso.'
-  }
-  const sellers = economy.sellers ?? 0
-  if (economy.basis === 'model_engine')
-    return `Estimado: lo que declaran ${sellers} vendedores del mismo modelo y motor.`
-  if (economy.basis === 'model')
-    return `Estimado: lo que declaran ${sellers} vendedores del mismo modelo.`
-  return `Estimación gruesa: lo que declaran ${sellers} vendedores de autos con el mismo motor y combustible.`
+  return economy ? carFuelEconomySourceIn(economy, unit) : null
 }
 export const formatCarDate = (iso: string | null | undefined): string =>
   iso
@@ -785,6 +869,12 @@ export function carsFilterChips(
   if (query.brand) add('brand', named(facets?.brands, query.brand), ['brand', 'model'])
   if (query.model) add('model', named(facets?.models, query.model), ['model'])
   if (query.body) add('body', CAR_BODY_LABELS[query.body], ['body'])
+  if (query.size.length)
+    add(
+      'size',
+      `Tamaño ${query.size.map(size => CAR_SIZE_LABELS[size].toLowerCase()).join(' o ')}`,
+      ['size']
+    )
 
   if (query.yearMin && query.yearMax)
     add('year', `${query.yearMin}–${query.yearMax}`, ['yearMin', 'yearMax'])
@@ -799,7 +889,15 @@ export function carsFilterChips(
 
   if (query.kmMax) add('kmMax', `Hasta ${query.kmMax.toLocaleString('es-UY')} km`, ['kmMax'])
   if (query.l100Max) add('l100Max', `Hasta ${query.l100Max} L/100 km`, ['l100Max'])
-  if (query.fuel) add('fuel', CAR_FUEL_LABELS[query.fuel], ['fuel'])
+  if (query.costMax) add('costMax', `Hasta ${formatCarUyu(query.costMax)} por mes`, ['costMax'])
+  if (query.patenteMax)
+    add('patenteMax', `Patente hasta ${formatCarUyu(query.patenteMax)}`, ['patenteMax'])
+  if (query.cover !== 'soa') add('cover', `Con ${carCoverName(query.cover)}`, ['cover'])
+  if (query.costKm !== CAR_COST_DEFAULT_KM)
+    add('costKm', `${query.costKm.toLocaleString('es-UY')} km por año`, ['costKm'])
+  // Un chip por la elección entera: «Eléctrico o Híbrido» se saca de una vez.
+  if (query.fuel.length)
+    add('fuel', query.fuel.map(fuel => CAR_FUEL_LABELS[fuel]).join(' o '), ['fuel'])
   if (query.transmission)
     add('transmission', CAR_TRANSMISSION_LABELS[query.transmission], ['transmission'])
   if (query.doors) add('doors', `${query.doors} puertas`, ['doors'])

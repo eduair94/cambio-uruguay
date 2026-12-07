@@ -8,6 +8,7 @@
 //     turns a source outage into "nothing exists".
 import { EquiparItemModel } from "../models/EquiparItem";
 import { EquiparListingModel } from "../models/EquiparListing";
+import { repairStoredFacebookCurrency } from "../retail/fbCurrencyStore";
 import { EquiparMetaModel } from "../models/EquiparMeta";
 import { EquiparStoreSnapshotModel } from "../models/EquiparStoreSnapshot";
 import type { RetailListing } from "../retail/types";
@@ -162,3 +163,13 @@ export async function saveEquiparListings(
   const pruned = await EquiparListingModel.deleteMany({ lastSeen: { $lt: equiparListingPruneCutoff(today) } });
   return { written, pruned: pruned.deletedCount ?? 0 };
 }
+
+/**
+ * Stored Marketplace rows that the run did not read again but that are dollars by the same rule
+ * (classes/retail/fbCurrency.ts): rewritten in place, so a misread row does not wait for its window.
+ */
+export const repairEquiparListingsCurrency = (
+  reference: ReadonlyMap<string, number>,
+  usdUyu: number,
+  today: string
+): Promise<number> => repairStoredFacebookCurrency(EquiparListingModel, reference, usdUyu, equiparListingPruneCutoff(today));

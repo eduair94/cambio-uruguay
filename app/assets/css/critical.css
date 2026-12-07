@@ -22,6 +22,35 @@ html[data-theme='dark'] body {
   color: #ffffff;
 }
 
+/* Line breaking (site audit, 2026-12-04): a heading breaks into even lines instead of leaving one
+   word on the last, and a paragraph avoids an orphan. `:where()` keeps both at zero specificity,
+   so any page or component rule still wins. */
+:where(h1, h2, h3, h4) {
+  text-wrap: balance;
+}
+
+/* In-page anchors (2026-12-06): the app bar is fixed, so a jump to `#x` put the top of the target
+   under it ("Ver el recorrido completo" in /alquilar-en-uruguay cut the section's intro). Every id
+   inside the page lands below the bar; `:where()` keeps it at zero specificity, so the ~100
+   component rules that already set their own offset still win. Scoped to `.v-main`: dialogs and
+   menus are teleported outside it and keep their inner scroll untouched. */
+:where(.v-main [id]) {
+  scroll-margin-top: var(--cu-anchor-offset);
+}
+:where(p, li, figcaption, dd) {
+  text-wrap: pretty;
+}
+
+/* The reading measure. DESIGN.md (Body) keeps prose within 65–75ch, and 127 templates wrote their
+   own `max-width: 72ch`; the ones that did not ran 110–145 characters a line beside the ad rail.
+   `.cu-prose` on a page or a section caps its text blocks: paragraphs, quotes and plain lists. A
+   list with a class is a layout (chips, a grid of links) and keeps its width, as do tables and
+   cards. */
+.cu-prose :where(p, blockquote, ul:not([class]), ol:not([class])),
+:where(p, ul, ol).cu-prose {
+  max-width: 72ch;
+}
+
 /* Auto ads retain their initial iframe width after a viewport resize. */
 .google-auto-placed {
   overflow-x: clip;
@@ -94,6 +123,32 @@ ins.adsbygoogle {
   order: 99;
 }
 
+/* ------------------------------------------------------------------ */
+/* The stack reads from the left                                        */
+/* ------------------------------------------------------------------ */
+
+/* The closing piece of a wrapping row — the date of a card head, a count, a
+   status chip — goes to the right edge while it shares the line with the title,
+   and to the LEFT when it drops below it. `ml-auto` cannot do that: an auto
+   margin keeps pushing an item that is alone on its line, so on a phone the
+   date sat against the right edge one line under a title that starts on the
+   left (/acerca, /estafas-uruguay, /dolar-hoy, measured 2026-11-30).
+
+   `.cu-trail` on that last child, instead of `ml-auto`. The row gets an empty
+   spacer ordered just before it: with a zero basis the spacer always fits on
+   the line of the piece before, takes what is left of that line, and so pushes
+   the trailing piece only when the two share it. DESIGN.md, The Stack Reads
+   From The Left Rule; `node scripts/stacked-align-audit.mjs` measures it. */
+.cu-trail {
+  order: 2;
+}
+
+:has(> .cu-trail)::after {
+  content: '';
+  flex: 1 1 0;
+  order: 1;
+}
+
 /* Segunda capa, que no depende de cómo llame Google a su contenedor: el envoltorio
    cae POR ENCIMA del .v-container y arrastra a la página entera. Cada página vive
    dentro de un .v-container, así que declarar ahí la alineación corta cualquier
@@ -122,9 +177,11 @@ ins.adsbygoogle {
 }
 
 /* Header styles — scoped per theme so the light palette isn't forced dark. */
+/* Opaque in both themes: the dark bar was 82 % navy over a backdrop blur, a glass panel the
+   design system bans and the one thing on every page the compositor re-blurred while scrolling. */
 .v-theme--dark.v-app-bar,
 .v-theme--dark .v-app-bar {
-  background-color: rgba(12, 17, 32, 0.82) !important;
+  background-color: #0c1120 !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
@@ -148,16 +205,6 @@ ins.adsbygoogle {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 16px;
-}
-
-/* Table critical styles (dark-scoped; light uses the default surface). */
-.v-theme--dark .money_table {
-  background-color: #1e1e1e;
-  border-radius: 4px;
-}
-
-.v-data-table {
-  background-color: transparent !important;
 }
 
 /* Button styles */
@@ -195,12 +242,58 @@ ins.adsbygoogle {
    authored. That defect was live on 20 pages (194 elements).
    Killing the margin only in that position leaves sibling rhythm untouched, so no
    page that leans on the collapsed margin between paragraphs is affected.
-   `:where()` keeps the specificity at 0: this beats the UA sheet and loses to
-   every rule we write, including a `mt-*` utility.
+   It lives in `@layer vuetify-overrides.cu-reset`, and the layer is the part that
+   matters: Vuetify 4 ships `mt-*` and `mb-*` inside `@layer vuetify-utilities`
+   with no `!important`, and ANY rule outside a layer beats a layered one whatever
+   its specificity — `:where()` at 0 included. Unlayered, this rule erased the
+   `mt-*` of every first child on the site. In the layer it still beats the UA
+   sheet and loses to the utilities and to every unlayered rule we write
+   (tests/unit/resetsInLayer.test.ts, docs/app/CSS_RESET_SPECIFICITY.md).
    Verify with `node scripts/ua-margin-audit.mjs` (see DESIGN.md, "The Text Block
    Owns Its Top Margin Rule"). */
-:where(p, h1, h2, h3, h4, h5, h6, ul, ol, dl, blockquote, pre, figure):first-child {
-  margin-block-start: 0;
+@layer vuetify-overrides.cu-reset {
+  :where(p, h1, h2, h3, h4, h5, h6, ul, ol, dl, blockquote, pre, figure):first-child {
+    margin-block-start: 0;
+  }
+
+  /* A VCard renders a hidden `.v-card__loader` BEFORE its slot, so the title of every padded
+     card was never a `:first-child` and kept the browser's 16px on top: the card read with
+     twice the air above its title as below its last line (owner,
+     /tarjetas-sin-recibo-de-sueldo-uruguay, 2026-11-30; ten cards on that page alone). */
+  :where(.v-card__loader):first-child
+    + :where(p, h1, h2, h3, h4, h5, h6, ul, ol, dl, blockquote, pre, figure) {
+    margin-block-start: 0;
+  }
+
+  /* A paragraph set in display type keeps a paragraph's top margin. The site does not reset
+     `p`, so a `<p class="text-h4">` kept the browser's `margin-block: 1em`, and 1em of a
+     .text-h4 is 34px: the price of a used car sat 46px under «Comparar este auto» on a phone
+     (owner, fb-1185847877272541, 2026-12-02). The same pattern draws the price of a motorbike,
+     a computer, the valuation tools and two dozen stat tiles. `1rem` is the gap every other
+     paragraph already has, so a label above a figure keeps its air and only the inflated part
+     goes; in this layer any `mt-*` still wins (tests/unit/displayParagraphMargin.test.ts). */
+  :where(p.text-h1, p.text-h2, p.text-h3, p.text-h4, p.text-h5) {
+    margin-block-start: 1rem;
+  }
+}
+
+/* The centred head of an index page — eyebrow chip, h1, lead — on a phone.
+   Seventeen pages open with the same `<header>` and none of them asked for what
+   it measured at 390px on /contacto (2026-11-30): a head 250px tall for 147px
+   of chip, title and lead. 39 of them sat between the chip and the
+   title it announces: the chip's 16px plus the 0.67em the browser gives an h1,
+   which do not collapse because the chip is inline. Another 16 was the lead's
+   browser margin under the header's own 24.
+   `.cu-page-head` hands the gaps back to the utilities the header declares: the
+   chip keeps 12px to its title (one group), the title its `mb-4`, and the header
+   its `pb-6` to what follows. Below md only: from 960px the header's `py-md-*`
+   sets a different, roomier scene, and nobody reported that one. */
+@layer vuetify-overrides.cu-reset {
+  @media (max-width: 959.98px) {
+    .cu-page-head > :where(h1, p) {
+      margin-block: 0;
+    }
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -323,8 +416,9 @@ button:focus-visible,
 /* Shared CTA slabs (`.cta-*` translucent-primary cards copied across ~15 pages)
    were authored white-on-dark. In light mode the card tint goes pale, so flip
    the heading to ink. Excludes the home `.cta-section`, a colored gradient slab
-   whose white heading is correct in both themes. */
-.v-theme--light [class*='cta-']:not(.cta-section) .text-white {
+   whose white heading is correct in both themes. `.cu-callout` is the primitive those
+   slabs became (primitives.css): same flip, so a slab no longer needs a `cta-*` name. */
+.v-theme--light :is([class*='cta-']:not(.cta-section), .cu-callout) .text-white {
   color: rgba(0, 0, 0, 0.87) !important;
 }
 
@@ -380,37 +474,197 @@ button:focus-visible,
 }
 
 /* ------------------------------------------------------------------ */
-/* Engagement animations (CSS-only, reduced-motion aware)              */
+/* Motion: soft feedback, reduced-motion aware                         */
 /* ------------------------------------------------------------------ */
 
-/* Scroll-reveal: opted-in elements start hidden and fade/slide up when the
-   `useReveal` IntersectionObserver adds `.is-revealed`. */
-.reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition:
-    opacity 0.6s ease,
-    transform 0.6s ease;
-  will-change: opacity, transform;
+/* Scroll reveals and the page arrival are scripted (plugins/reveal.ts,
+   plugins/page-arrive.client.ts, Motion over the Web Animations API) and never
+   hide content from CSS: nothing here may set `opacity: 0` on an element that
+   the server rendered, or a page whose script fails stays blank. */
+
+/* Press: a button gives under the finger. `scale` is its own property, so it
+   composes with any `transform` a page already animates (the swap button
+   rotates) instead of replacing it. */
+.v-btn {
+  transition-property: box-shadow, transform, opacity, background, scale;
 }
 
-.reveal.is-revealed {
-  opacity: 1;
-  transform: none;
+.v-btn:active:not(.v-btn--disabled, .v-btn--loading, .v-btn--readonly) {
+  scale: 0.97;
+  transition-duration: 0.12s;
 }
 
-/* Reusable hover lift for cards / tiles. */
+/* Quiet Lift (DESIGN.md → Elevation): an interactive card rises 3 px. */
 .hover-lift {
   transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+    transform 0.2s cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1);
 }
 
-.hover-lift:hover {
-  transform: translateY(-3px);
+@media (hover: hover) {
+  .hover-lift:hover {
+    transform: translateY(-3px);
+  }
 }
 
-/* Respect users who ask for less motion: disable animations + reveal offset. */
+/* ------------------------------------------------------------------ */
+/* Links: a still hairline, never an animated one                      */
+/* ------------------------------------------------------------------ */
+
+/* No underline appears under the pointer (DESIGN.md → Components → Links, "The Ink
+   Line Rule"). Until 2026-12-01 every link without a line at rest drew one on hover,
+   sliding up into place; the owner called the effect horrible twice. Today:
+
+   1. `--cu-link-hover` is `none`: no underline appears under the pointer, on any
+      link (since 2026-12-01; the owner called the hover line horrible twice). It is
+      still the value a page writes in its hover rule,
+      `text-decoration: var(--cu-link-hover, underline)`, so the decision lives here
+      and not in 206 page rules (tests/unit/linkHoverToken.test.ts).
+   2. A link that wears a line AT REST (the hairline of `--cu-link-line`, 40 % ink)
+      keeps it under the pointer and inks it to 72 %, STILL: same pixel, same offset,
+      at once. Until 2026-11-30 it was an animation (`cu-ink-in`) that slid the line
+      up while fading it in; it is gone for good (tests/unit/linkRestToken.test.ts
+      fails if a `@keyframes` comes back for a link). The pages write the
+      `text-decoration` shorthand, which resets colour and thickness, so the hover
+      values are `!important` inside the LOWEST layer: a layered important
+      declaration beats every normal one.
+   3. On touch the answer is the press: the browser's tap highlight, in Action
+      Blue instead of its stock grey. */
+:root {
+  --cu-link-hover: none;
+  /* The one line a link wears AT REST, wherever a page wants one: a hairline in the
+     text's own colour at 40 %, so it marks the link without striking through the
+     sentence. A page writes `text-decoration: var(--cu-link-line)`, never a bare
+     `underline`: the shorthand resets thickness and colour, and 38 rules drew a thick
+     full-colour bar that way until 2026-11-30 (tests/unit/linkRestToken.test.ts). */
+  --cu-link-line: underline 1px color-mix(in srgb, currentColor 40%, transparent);
+  /* Every underline on the site clears the descenders; a rule that sets its own
+     offset still wins. */
+  text-underline-offset: 0.2em;
+}
+
+/* A link's line never runs under its icons. Vuetify lays a `.v-icon` out as a flex
+   box, so a link that is itself a flex row (icon, label, arrow) drew its underline
+   under the glyphs too — every icon of «Seguí leyendo» sat on a bar, 2026-11-30. No
+   rule on the icon can take back a line its ancestor draws; an atomic inline box
+   simply does not receive it, and inline-block is that. The glyph keeps its place:
+   `.mdi::before` is already an inline-block at line-height 1. The LAYER is the point:
+   `vuetify-overrides` comes after Vuetify's components (so it beats `.v-icon`'s own
+   `display`) and before its utilities, so `d-none` / `d-sm-inline-flex` on an icon still
+   win. Unlayered, the first version un-hid 2.212 icons that a utility hid (measured over
+   every template, 2026-11-30). */
+@layer vuetify-overrides.cu-link-icons {
+  :where(a, [role='link']) :where(.v-icon) {
+    display: inline-block;
+  }
+}
+
+/* A chip's corners are half of its OWN height token, not Vuetify's 9999px: the same pill on one
+   line, a rounded rectangle when a long label wraps (legacy-vuetify.css lets it wrap rather than
+   clip; at 9999px a three-line chip was an oval, 2026-11-30). In the overrides layer: it beats
+   Vuetify's component CSS and loses to the `rounded-*` utilities; `label` chips keep their 4px. */
+@layer vuetify-overrides.cu-chips {
+  .v-chip:not(.v-chip--label) {
+    border-radius: calc(var(--v-chip-height, 2em) / 2);
+  }
+}
+
+/* The site's card is 12px (DESIGN.md, «Shapes»), and Vuetify's is 4px with no 12px step on its
+   scale. Until 2026-12-03 every page wrote the radius itself, and a card on a page that forgot
+   kept the factory 4px: measured on 93 published pages, 536 of 2,184 cards, with both radii side
+   by side on 47 of them. The owner chose to move the radius here (radius only: a border stays a
+   per-surface decision). In the overrides layer: it beats Vuetify's component CSS and loses to a
+   page's own rule and to the `rounded-*` utilities, so the 916 cards that already declare a
+   radius render exactly as before.
+
+   Vuetify gives a card a different shape in four contexts, and a bare `.v-card` rule in a later
+   layer would flatten all of them. They are restated here, in its own order: a dialog's card is
+   a feature surface (16px); a fullscreen dialog and a bottom sheet touch the screen edges (0); a
+   menu's card takes the shape of the menu that holds it. */
+@layer vuetify-overrides.cu-cards {
+  .v-card {
+    border-radius: 12px;
+  }
+
+  .v-dialog > .v-overlay__content > .v-card,
+  .v-dialog > .v-overlay__content > form > .v-card {
+    border-radius: 16px;
+  }
+
+  .v-dialog--fullscreen > .v-overlay__content > .v-card,
+  .v-dialog--fullscreen > .v-overlay__content > form > .v-card,
+  .v-bottom-sheet > .v-bottom-sheet__content.v-overlay__content > .v-card {
+    border-radius: 0;
+  }
+
+  .v-menu > .v-overlay__content > .v-card {
+    border-radius: inherit;
+  }
+}
+
+@layer vuetify-core.cu-links {
+  /* An anchor no rule dressed (a source inside a table cell, a link in injected
+     HTML) wore the browser's own: #0000ee under a heavy line, purple once
+     visited, and close to invisible on the dark canvas. It takes the theme's link
+     ink and a quiet hairline. In this layer every other rule on the site still
+     wins: a component, a utility, a page's own class. */
+  a:any-link {
+    color: rgb(var(--v-theme-link));
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  }
+
+  @media (hover: hover) {
+    :is(a, button, summary, [role='button'], [role='link']):is(:hover, :focus-visible),
+    :is(a, button, summary, [role='button'], [role='link']):is(:hover, :focus-visible) * {
+      text-decoration-thickness: 1px !important;
+      text-decoration-color: color-mix(in srgb, currentColor 72%, transparent) !important;
+      text-underline-offset: 0.2em !important;
+    }
+  }
+}
+
+.v-application {
+  -webkit-tap-highlight-color: rgba(var(--v-theme-primary), 0.16);
+}
+
+/* Browser surfaces carry the palette too: the selection is Action Blue at low
+   alpha (text keeps its own ink, so contrast never changes), and the caret in
+   every field is the focus colour. */
+::selection {
+  background: rgba(var(--v-theme-primary), 0.22);
+}
+
+input,
+textarea {
+  caret-color: rgb(var(--v-theme-primary));
+}
+
+/* La pizarra (utils/pizarraRoll.ts): the rate's digits roll in over its own
+   text, which is painted transparent for under a second and never replaced. */
+.pizarra-host {
+  position: relative;
+  color: transparent !important;
+}
+
+.pizarra-roll {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  white-space: pre;
+  pointer-events: none;
+}
+
+.pizarra-roll__cell {
+  display: inline-block;
+  overflow: hidden;
+}
+
+.pizarra-roll__strip {
+  display: block;
+}
+
+/* Respect users who ask for less motion. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -421,9 +675,8 @@ button:focus-visible,
     scroll-behavior: auto !important;
   }
 
-  .reveal {
-    opacity: 1 !important;
-    transform: none !important;
+  .v-btn:active {
+    scale: none;
   }
 }
 
@@ -478,7 +731,7 @@ button:focus-visible,
 .v-card--variant-tonal.text-primary,
 .v-alert--variant-tonal.text-primary,
 .v-chip--variant-tonal.text-primary {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 /* Dark: the tonal fill is nearly black, so the hue is lifted toward white. */
@@ -536,6 +789,69 @@ button:focus-visible,
 .v-theme--light .v-chip--variant-tonal.text-primary {
   color: color-mix(in srgb, rgb(var(--v-theme-primary)) 76%, rgb(var(--v-theme-on-surface)));
 }
+/* A link inside a tonal alert. The link token is tuned for the page canvas; on a tinted fill it
+   lost contrast: 4.47:1 on the light success alert (measured in production, 2026-12-03), under
+   the 4.5 that body text needs. Same treatment as the text above: the hue mixed toward the
+   surface's own ink, which deepens it on light and lifts it on dark (5.94:1 and 8.14:1 on that
+   same alert). A page that styles its own links inside an alert keeps its rule. */
+.v-alert--variant-tonal a:not(.v-btn) {
+  color: color-mix(in srgb, rgb(var(--v-theme-link)) 82%, rgb(var(--v-theme-on-surface)));
+}
+
+/* ------------------------------------------------------------------ */
+/* Semantic ink on the canvas: the same lift, outside tonal panels     */
+/*                                                                     */
+/* The block above fixed the colour of text ON a tonal panel and left  */
+/* a bare `.text-primary` / `.text-error` (an outlined chip, a rank    */
+/* number, a negative figure in a table) on the theme's raw token.     */
+/* axe over 15 templates, 2026-11-30, dark: Action Blue 3.76:1 on the  */
+/* navy surface (the amount presets of the home, the rank of every     */
+/* credit card) and error 3.65:1 (/historico). Body text needs 4.5:1.  */
+/*                                                                     */
+/* The mix amount is a variable set on the THEME element, not a        */
+/* `.v-theme--dark` ancestor selector, so a light card nested in a     */
+/* dark page (and the reverse) takes the ratio of its own theme. The   */
+/* utilities this beats are Vuetify's, layered and not `!important`;  */
+/* any page rule with a class of its own still wins.                   */
+/* ------------------------------------------------------------------ */
+.v-theme--dark {
+  --cu-ink-primary: 62%;
+  --cu-ink-error: 68%;
+}
+.v-theme--light {
+  --cu-ink-primary: 86%;
+  --cu-ink-error: 100%;
+}
+/* `--cu-primary-ink` is Action Blue as TEXT: the one value a page writes when it wants blue
+   letters (`color: var(--cu-primary-ink)`), never the raw `rgb(var(--v-theme-primary))`, which
+   is for fills, strokes and rings (DESIGN.md, The Link Token Rule). Declared on each theme
+   element, so it resolves against that theme's own primary and ink. 231 page rules wrote the raw
+   token as text until 2026-11-30; tests/unit/primaryInkToken.test.ts keeps a new one out. */
+:root,
+.v-theme--dark,
+.v-theme--light {
+  --cu-primary-ink: color-mix(
+    in srgb,
+    rgb(var(--v-theme-primary)) var(--cu-ink-primary, 100%),
+    rgb(var(--v-theme-on-surface))
+  );
+}
+.text-primary {
+  color: var(--cu-primary-ink);
+}
+.text-error {
+  color: rgb(var(--v-theme-error));
+  color: color-mix(
+    in srgb,
+    rgb(var(--v-theme-error)) var(--cu-ink-error, 100%),
+    rgb(var(--v-theme-on-surface))
+  );
+}
+/* `.text-disabled` is used across the site as quiet TEXT (footnotes, "updated at"), not for
+   disabled controls: Vuetify's 38 % measured 2.67:1 on white. 60 % clears AA in both themes. */
+.text-disabled {
+  color: rgba(var(--v-theme-on-surface), 0.6);
+}
 
 /*
  * Right-to-left locales (ar, fa, ur, he; utils/locales.ts): "read more" arrows point the way the
@@ -557,4 +873,17 @@ button:focus-visible,
  */
 html[data-cu-consent] .cookie-consent:not(.v-dialog) {
   display: none;
+}
+
+/*
+ * Experimentos A/B (utils/abTests.ts, docs/analytics/AB_TESTS.md). El script del <head>
+ * (PREPAINT_AB_SCRIPT) marca <html data-ab-<id>> antes de pintar; acá se elige el brazo. El HTML
+ * del servidor lleva las dos cosas para todos: nada aparece ni desaparece después de pintar.
+ * Sin marca (servidor, programas, almacenamiento bloqueado, fuera de fecha) = control.
+ */
+.ab-jubilaciones {
+  display: none;
+}
+html[data-ab-jubilaciones='b'] .ab-jubilaciones {
+  display: block;
 }

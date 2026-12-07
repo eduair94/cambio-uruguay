@@ -6,72 +6,71 @@
     aria-describedby="external-exit-description external-exit-timing"
     @update:model-value="value => !value && cancel()"
   >
-    <VCard v-if="destination" class="external-exit" rounded="lg">
-      <div class="external-exit__header">
-        <h2 id="external-exit-title">{{ t('externalNavigation.title') }}</h2>
-        <VBtn
-          icon="mdi-close"
-          variant="text"
-          :aria-label="t('externalNavigation.close')"
-          @click="cancel()"
-        />
-      </div>
-      <p id="external-exit-description">{{ t('externalNavigation.description') }}</p>
-
-      <div class="external-exit__destination">
-        <span>{{ t('externalNavigation.destination') }}</span>
-        <strong dir="ltr">{{ destination.host }}</strong>
-        <span v-if="destination.sponsored">{{ t('ads.label') }}</span>
-      </div>
-
-      <p>
-        {{
-          t(
-            destination.target === '_blank'
-              ? 'externalNavigation.newTab'
-              : 'externalNavigation.sameTab'
-          )
-        }}
-      </p>
-      <p v-if="blocked || paused" id="external-exit-timing" role="status">
-        {{ t(blocked ? 'externalNavigation.blocked' : 'externalNavigation.paused') }}
-      </p>
-      <template v-else>
-        <p class="external-exit__countdown" aria-hidden="true">
-          {{ t('externalNavigation.countdown', { seconds }) }}
-        </p>
-        <span id="external-exit-timing" class="external-exit__sr-only">
-          {{ t('externalNavigation.accessibleCountdown') }}
-        </span>
-      </template>
-
-      <VCheckbox
-        v-model="skipSession"
-        :label="t('externalNavigation.skipSession')"
-        density="comfortable"
-        hide-details
-        class="external-exit__preference"
+    <VCard v-if="destination" variant="elevated" rounded="lg">
+      <DialogHeader
+        :title="t('externalNavigation.title')"
+        title-id="external-exit-title"
+        :close-label="t('externalNavigation.close')"
+        @close="cancel()"
       />
+      <VCardText class="external-exit">
+        <p id="external-exit-description">{{ t('externalNavigation.description') }}</p>
 
-      <div class="external-exit__actions">
-        <VBtn variant="outlined" color="primary" @click="cancel()">
-          {{ t('externalNavigation.cancel') }}
-        </VBtn>
-        <VBtn
-          :href="destination.href"
-          :target="destination.target"
-          :rel="destination.rel"
-          :referrerpolicy="destination.referrerPolicy || undefined"
-          data-external-exit="skip"
-          data-external-exit-tracked
-          color="primary"
-          variant="flat"
-          append-icon="mdi-open-in-new"
-          @click="complete('now')"
-        >
-          {{ t('externalNavigation.goNow') }}
-        </VBtn>
-      </div>
+        <div class="external-exit__destination">
+          <span>{{ t('externalNavigation.destination') }}</span>
+          <strong dir="ltr">{{ destination.host }}</strong>
+          <span v-if="destination.sponsored">{{ t('ads.label') }}</span>
+        </div>
+
+        <p>
+          {{
+            t(
+              destination.target === '_blank'
+                ? 'externalNavigation.newTab'
+                : 'externalNavigation.sameTab'
+            )
+          }}
+        </p>
+        <p v-if="blocked || paused" id="external-exit-timing" role="status">
+          {{ t(blocked ? 'externalNavigation.blocked' : 'externalNavigation.paused') }}
+        </p>
+        <template v-else>
+          <p class="external-exit__countdown" aria-hidden="true">
+            {{ t('externalNavigation.countdown', { seconds }) }}
+          </p>
+          <span id="external-exit-timing" class="external-exit__sr-only">
+            {{ t('externalNavigation.accessibleCountdown') }}
+          </span>
+        </template>
+
+        <VCheckbox
+          v-model="skipSession"
+          :label="t('externalNavigation.skipSession')"
+          density="comfortable"
+          hide-details
+          class="external-exit__preference"
+        />
+
+        <div class="external-exit__actions">
+          <VBtn variant="outlined" color="primary" @click="cancel()">
+            {{ t('externalNavigation.cancel') }}
+          </VBtn>
+          <VBtn
+            :href="destination.href"
+            :target="destination.target"
+            :rel="destination.rel"
+            :referrerpolicy="destination.referrerPolicy || undefined"
+            data-external-exit="skip"
+            data-external-exit-tracked
+            color="primary"
+            variant="flat"
+            append-icon="mdi-open-in-new"
+            @click="complete('now')"
+          >
+            {{ t('externalNavigation.goNow') }}
+          </VBtn>
+        </div>
+      </VCardText>
     </VCard>
   </VDialog>
 </template>
@@ -237,27 +236,13 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.external-exit {
-  padding: 24px;
-}
-
-.external-exit__header {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.external-exit__header h2 {
-  flex: 1;
-  margin: 4px 0 0;
-  font-size: 1.25rem;
-  line-height: 1.4;
-  font-weight: 600;
-}
-
 .external-exit p {
   margin: 12px 0 0;
   line-height: 1.6;
+}
+
+.external-exit > p:first-child {
+  margin-top: 0;
 }
 
 .external-exit__destination {

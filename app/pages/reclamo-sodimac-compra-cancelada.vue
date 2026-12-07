@@ -21,7 +21,7 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
           para plantear el caso. Pero la respuesta jurídica depende de una pregunta central:
           <strong>¿el precio parecía una oferta posible o un error obvio?</strong>
         </p>
-        <div class="hero-actions">
+        <div class="hero-actions cu-actions">
           <VBtn
             color="primary"
             size="large"
@@ -34,6 +34,7 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
             href="https://www.gub.uy/ministerio-economia-finanzas/comunicacion/publicaciones/me-equivoque-precio-informe-mailing-mi-portal-ventas-estoy-obligado"
             target="_blank"
             rel="noopener noreferrer"
+            color="white"
             variant="outlined"
             size="large"
             prepend-icon="mdi-open-in-new"
@@ -188,20 +189,21 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
         <form class="builder-form" @submit.prevent>
           <fieldset>
             <legend>1. Elegí el objetivo</legend>
-            <div class="action-options">
-              <button
+            <VRadioGroup v-model="form.action" class="action-options" color="primary" hide-details>
+              <VRadio
                 v-for="action in SODIMAC_ACTIONS"
                 :key="action.id"
-                type="button"
+                :value="action.id"
                 class="action-option"
-                :class="{ 'action-option--selected': form.action === action.id }"
-                :aria-pressed="form.action === action.id"
-                @click="form.action = action.id"
               >
-                <span>{{ action.label }}</span>
-                <small>{{ action.short }}</small>
-              </button>
-            </div>
+                <template #label>
+                  <span class="action-option__text">
+                    <span>{{ action.label }}</span>
+                    <small>{{ action.short }}</small>
+                  </span>
+                </template>
+              </VRadio>
+            </VRadioGroup>
           </fieldset>
 
           <fieldset>
@@ -307,6 +309,7 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
             <legend>4. Copiá el motivo exacto</legend>
             <VTextarea
               v-model="form.cancellationReason"
+              density="default"
               label="Texto del correo de cancelación"
               placeholder="Pegá la frase exacta sobre la inconsistencia técnica y el reembolso."
               variant="outlined"
@@ -315,6 +318,7 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
             />
             <VTextarea
               v-model="form.extraFacts"
+              density="default"
               label="Otros hechos que puedas probar"
               placeholder="Promoción vigente, stock informado, fecha de entrega, reclamos previos…"
               variant="outlined"
@@ -358,11 +362,13 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
             </div>
             <VChip size="small" variant="tonal" color="primary">Editable</VChip>
           </div>
-          <textarea
+          <VTextarea
             v-model="editableComplaint"
             class="complaint-editor"
             aria-label="Texto editable del reclamo o denuncia"
             spellcheck="true"
+            rows="26"
+            hide-details
           />
           <div class="preview-actions">
             <VBtn
@@ -457,7 +463,7 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
           la ley o al criterio oficial.
         </p>
       </div>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list-reset">
         <li v-for="source in SODIMAC_SOURCES" :key="source.url">
           <span class="source-kind" :class="`source-kind--${source.kind}`">{{ source.kind }}</span>
           <div>
@@ -796,6 +802,7 @@ useHead(() => ({
 }
 
 .case-hero {
+  /* on-dark */
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
   gap: 40px;
@@ -868,6 +875,7 @@ useHead(() => ({
 }
 
 .decisive-question {
+  /* on-dark */
   align-self: center;
   padding: 24px;
   border: 1px solid rgba(255, 255, 255, 0.13);
@@ -889,6 +897,7 @@ useHead(() => ({
 }
 
 .signal {
+  /* on-dark */
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr);
   gap: 10px;
@@ -1056,51 +1065,26 @@ useHead(() => ({
   font-weight: 800;
 }
 
-.action-options {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
 .action-option {
-  display: flex;
-  min-height: 56px;
-  flex-direction: column;
   align-items: flex-start;
-  justify-content: center;
-  padding: 10px 14px;
-  border: 1px solid rgba(var(--v-border-color), 0.2);
-  border-radius: 8px;
-  color: inherit;
-  background: transparent;
-  cursor: pointer;
-  text-align: left;
+  padding-block: 4px;
 }
 
-.action-option:hover {
-  border-color: rgba(var(--v-theme-primary), 0.55);
+.action-option__text {
+  display: flex;
+  flex-direction: column;
+  padding-block: 8px;
 }
 
-.action-option:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 2px;
-}
-
-.action-option--selected {
-  border-color: rgb(var(--v-theme-primary));
-  background: rgba(var(--v-theme-primary), 0.08);
-}
-
-.action-option span {
+.action-option__text span {
   font-size: 0.86rem;
   font-weight: 700;
 }
 
-.action-option small {
+.action-option__text small {
   margin-top: 2px;
   font-size: 0.75rem;
   line-height: 1.45;
-  opacity: 0.7;
 }
 
 .field-grid {
@@ -1149,29 +1133,6 @@ useHead(() => ({
   font-size: 0.75rem;
   line-height: 1.45;
   opacity: 0.66;
-}
-
-.complaint-editor {
-  width: 100%;
-  min-height: 620px;
-  max-height: 820px;
-  padding: 0;
-  overflow: auto;
-  border: 0;
-  outline: 0;
-  color: inherit;
-  background: transparent;
-  margin: 0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.77rem;
-  line-height: 1.62;
-  overflow-wrap: anywhere;
-  resize: vertical;
-}
-
-.complaint-editor:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 5px;
 }
 
 .preview-actions {
@@ -1244,10 +1205,7 @@ useHead(() => ({
   display: flex;
   flex-direction: column;
   gap: 0;
-  margin: 0;
-  padding: 0;
   border-top: 1px solid rgba(var(--v-border-color), 0.18);
-  list-style: none;
 }
 
 .sources-list li {
@@ -1406,12 +1364,6 @@ useHead(() => ({
   .sources-list li {
     grid-template-columns: 1fr;
     gap: 8px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .action-option {
-    transition: none;
   }
 }
 </style>

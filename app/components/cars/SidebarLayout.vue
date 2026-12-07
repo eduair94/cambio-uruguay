@@ -1,5 +1,6 @@
 <template>
-  <div class="cars-layout">
+  <div class="cars-layout cu-listing">
+    <!-- `cu-listing`: en una página `wide` la grilla usa el ancho del marco (layouts/default.vue). -->
     <div class="cars-layout__filters">
       <slot name="filters" />
     </div>
@@ -27,9 +28,20 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
 }
+/* En el celular toda página pone sus filtros en un cajón (`v-if="!smAndDown"` en la celda), así que
+   la celda queda vacía. Vacía y todo es una fila de la grilla, y el `gap` la cobra: 24 px de aire
+   muerto sobre la barra de Filtros/orden, que se sumaban al margen del bloque de arriba (medido el
+   2026-11-24 en /computadoras-usadas-uruguay a 400 px: 56 px entre los botones y «Filtros», 32 sin
+   esta regla). Una celda vacía no ocupa fila, sea cual sea el ancho. `:empty` aguanta los dos
+   rellenos que deja Vue: los comentarios `[` `]` del SSR y los textos vacíos de la navegación. */
+.cars-layout__filters:empty {
+  display: none;
+}
 @media (min-width: 960px) {
   .cars-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    /* Un cuarto del ancho, con techo: con 1fr/3fr los filtros crecían con la pantalla (550 px de
+       selects en una página de 2200). En las páginas con el tope de 1280 da lo mismo que antes. */
+    grid-template-columns: clamp(220px, 25%, 320px) minmax(0, 1fr);
   }
   .cars-layout__filters {
     grid-column: 1;

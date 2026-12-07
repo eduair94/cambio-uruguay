@@ -260,7 +260,10 @@
     "regulatedAria": "Tečajevi se temelje na službenom registru Središnje banke Urugvaja (BCU)",
     "houses": "40+ kuća za razmjenu",
     "updated": "Ažurira se svakih 10 minuta",
-    "reviews": "Recenzije Trustpilota"
+    "reviews": "Recenzije Trustpilota",
+    "since": "Online od {year}",
+    "sinceAria": "Kopije stranice koje je Internet Archive spremio od {date}-a",
+    "updatedAria": "Pogledajte kada je svaka kuća zadnji put ažurirana"
   },
   "a11y": {
     "swap": "Zamijenite valute",
@@ -372,7 +375,7 @@
     "nav": "Vijesti",
     "title": "Vijesti o urugvajskom dolaru",
     "metaTitle": "Vijesti o urugvajskom dolaru danas",
-    "metaDescription": "Najnovije vijesti o tečaju američkog dolara i gospodarstvu Urugvaja, ažurirane tijekom dana. Zatim usporedite tečajeve u više od 40 mjenjačnica.",
+    "metaDescription": "Do 12 naslova od 1 dolara, svaki sa svojim prodajnim mjestom i koliko je davno objavljen, ponovno čitani svakih 30 minuta, plus sažetak umjetne inteligencije i cijena uživo uz to.",
     "intro": "Pratite najnovije vijesti o dolaru, urugvajskom pezu i gospodarstvu zemlje. Prikupljamo naslove iz glavnih medija kako biste razumjeli kontekst prije kupnje ili prodaje, a zatim usporedite tečaj u stvarnom vremenu.",
     "updatedAuto": "Automatski se ažurira tijekom dana",
     "readMore": "Pročitajte na izvoru",
@@ -389,7 +392,7 @@
     "nav": "Gospodarstvo",
     "title": "Vijesti iz urugvajskog gospodarstva",
     "metaTitle": "Vijesti iz urugvajskog gospodarstva danas",
-    "metaDescription": "Najnovije vijesti iz urugvajskog gospodarstva po temama - inflacija, radna mjesta i plaće, tvrtke, središnja banka, vanjska trgovina i fiskalna politika - prikupljene iz glavnih medija, s ukratko generiranim uzorkom umjetne inteligencije.",
+    "metaDescription": "Do 36 naslova u šest područja - indeks potrošačkih cijena, radna mjesta, tvrtke, središnja banka, trgovina i fiskalna politika - svaki sa svojim prodajnim mjestom i vremenom, ponovno se čita svakih 30 minuta.",
     "intro": "Pratite urugvajsko gospodarstvo na jednom mjestu: prikupljamo naslove iz glavnih medija po temama - inflacija, radna mjesta i plaće, tvrtke, središnja banka, vanjska trgovina i fiskalna politika - plus sažetak o umjetnoj inteligenciji koji sažima dan.",
     "updatedAuto": "Automatski se ažurira tijekom dana",
     "readMore": "Pročitajte na izvoru",
@@ -490,33 +493,45 @@
     "cta": "Usporedite cijene"
   },
   "tour": {
-    "start": "Krenite na obilazak",
+    "start": "Kako to funkcionira? (30 sekundi)",
     "next": "Sljedeći",
     "prev": "Nazad",
     "done_btn": "Gotovo",
     "welcome": {
-      "title": "Dobrodošli u Cambio Uruguay",
-      "desc": "30-sekundni vodič o tome kako dobiti najbolji tečaj. Možete ga zatvoriti bilo kada."
-    },
-    "converter": {
-      "title": "Pretvarač uživo",
-      "desc": "Pretvorite dolar i 14+ valuta po današnjem stvarnom tečaju."
-    },
-    "recommend": {
-      "title": "Gdje se presvući?",
-      "desc": "Kažemo vam koja mjenjačnica najbolje plaća za vaš novac."
-    },
-    "promo": {
-      "title": "Pogledajte kako to funkcionira",
-      "desc": "Brzi pogled na to zašto se isplati uspoređivati prije promjene."
-    },
-    "theme": {
-      "title": "Svijetlo ili tamno",
-      "desc": "Ovdje promijenite temu po svojoj želji."
+      "title": "Kako pronaći najbolju cijenu",
+      "desc": "Pregled pretvarača za manje od minute. Zatvorite ga kad god želite."
     },
     "done": {
-      "title": "Spremni za spremanje!",
-      "desc": "Istražite usporednik, alate i kartu iz izbornika. Sretna razmjena!"
+      "title": "Gotovo!",
+      "desc": "Da biste ga ponovno vidjeli, gumb se nalazi iznad pretvarača. Sretna zamjena!"
+    },
+    "amount": {
+      "title": "Koliko mijenjate?",
+      "desc": "Upišite iznos ili dodirnite prečac. Rezultat se ažurira dok tipkate: nema ništa za pritisnuti."
+    },
+    "currencies": {
+      "title": "Koja valuta, u koju",
+      "desc": "Odaberite \"Od\" i \"Do\". Okrugli gumb između njih ih mijenja: od kupnje dolara do prodaje."
+    },
+    "house": {
+      "title": "Određena kuća?",
+      "desc": "Ostavite \"Najbolji\" da biste vidjeli najbolji tečaj na tržištu ili odaberite svoju banku ili mjenjačnicu da biste vidjeli njihov vlastiti."
+    },
+    "result": {
+      "title": "Rezultat",
+      "desc": "Što dobijete po toj stopi. Strelice u sredini obrću pitanje: koliko vam je potrebno da biste primili taj iznos."
+    },
+    "filters": {
+      "title": "Gdje možete zamijeniti",
+      "desc": "Online zahtijeva račun u toj banci ili fintech tvrtki; osobno je na šalteru, nije potreban račun. Odaberite svoj odjel da biste vidjeli samo ono što je u vašoj blizini."
+    },
+    "ranking": {
+      "title": "Gdje se isplati",
+      "desc": "Kuće koje plaćaju najviše i one koje se prodaju najjeftinije, s onim što platite ili dobijete za svaku od njih. Dodirnite jednu da biste vidjeli njezinu povijest."
+    },
+    "frozen": {
+      "title": "Zamrznute cijene",
+      "desc": "Žuta značka s danima označava kuću koja je toliko dugo objavljivala istu cijenu: cijena je možda zastarjela. Ovaj gumb ih uklanja s rangiranja."
     }
   },
   "howItWorks": "Kako to funkcionira?",
@@ -624,6 +639,9 @@
   "intradayApi": {
     "nav": "Intraday API"
   },
+  "showcase": {
+    "nav": "Tko koristi naše podatke"
+  },
   "openData": {
     "nav": "Otvoreni podaci"
   },
@@ -675,8 +693,8 @@
     "nav": "Poveži se",
     "title": "Povežite se sa Cambio Uruguay-om",
     "subtitle": "Svaki način korištenja naših tečajeva: web, API, AI asistenti, Telegram, Discord i newsletter.",
-    "metaTitle": "Povežite se sa Cambio Uruguay: API, MCP, Telegram, Discord i RSS",
-    "metaDescription": "8 kanala za provjeru tečaja urugvajskog dolara gdje god se nalazili: web stranica, javni OpenAPI, MCP poslužitelj za Claudea i Cursora, Telegram bot i kanal, Discord, bilten i RSS feed bloga.",
+    "metaTitle": "Dolar putem API-ja, MCP-a, Telegrama i RSS-a",
+    "metaDescription": "8 kanala za provjeru urugvajskog dolara: web stranica, OpenAPI, MCP poslužitelj za Claudea i Cursora, Telegram bot i kanal, Discord, newsletter i RSS.",
     "web": "Web stranica",
     "webText": "Tečajevi i alati uživo u vašem pregledniku.",
     "api": "Javni API",
@@ -825,7 +843,7 @@
     "homeTitle": "Dolar danas u Urugvaju: usporedite više od 40 tečajeva",
     "homeTitleLive": "Dolar u Urugvaju danas: od $U {sell}",
     "homeDescriptionLive": "Dolar u Urugvaju danas: kupite od $U {sell} ili prodajte do $U {buy} u mjenjačnicama {count}, ažurira se svakih 10 minuta. Također euro, real i argentinski pezo.",
-    "homeDescription": "Tečaj dolara u Urugvaju danas se ažurira svakih 10 minuta. Usporedite cijene kupnje i prodaje iz preko 40 mjenjačnica. Pronađite najbolje tečajeve USD, EUR, BRL i ARS u Montevideu i cijelom Urugvaju.",
+    "homeDescription": "Dolar u Urugvaju danas: kupujte i prodajte u preko 40 mjenjačnica u Montevideu i unutrašnjosti, svakih 10 minuta. Također euri, reali i argentinski pezo.",
     "homeKeywords": "tečaj dolara urugvaj, USD prema UYU, mjenjačnica urugvaj, mjenjačnice urugvaj, kupnja dolara urugvaj, prodaja dolara urugvaj, tečaj dolara montevideo, tečaj BROU-a, najbolji tečaj urugvaj",
     "advancedTitle": "Napredna usporedba dolara u Urugvaju",
     "advancedDescription": "Napredni pregled urugvajskog usporednika tečajeva: filtrirajte kuće i valute, pogledajte kartu poslovnica i pronađite najbolji tečaj USD, EUR i BRL u stvarnom vremenu.",
@@ -1088,7 +1106,7 @@
   "guias": {
     "nav": "Vodiči",
     "tag": "VODIČI",
-    "h1": "Vodiči o dolaru i mjenjačnici valuta u Urugvaju",
+    "h1": "Vodiči za novac, papirologiju i prava u Urugvaju",
     "intro": "Jasni, praktični vodiči za razumijevanje urugvajskog deviznog tržišta: kako kupiti dolare po najboljoj cijeni, što znače različite vrste kotacija i kada je najbolje zamijeniti valutu.",
     "metaTitle": "Vodiči za dolar i mjenjačnice",
     "metaDescription": "Preko 150 vodiča o dolaru, bankama, BPS, DGI, najmu i uvozu u Urugvaju: što pravilo kaže, koliko košta i koji vam je postupak potreban.",
@@ -1102,12 +1120,36 @@
     "linkMontevideo": "Dolar u Montevideu",
     "ctaTitle": "Pronađite najbolju cijenu odmah",
     "ctaText": "Usporedite tečaj dolara u više od 40 mjenjačnica i odlučite se na temelju podataka, a ne slutnji.",
-    "ctaButton": "Prikaži cijene"
+    "ctaButton": "Prikaži cijene",
+    "lead": "{n} vodiči sa službenim izvorima.",
+    "leadMore": "Pretražujte po riječi, odaberite temu ili počnite s najčitanijim.",
+    "searchLabel": "Pretražite vodič",
+    "searchPlaceholder": "aguinaldo, Shein, prescription…",
+    "themeLabel": "Tema",
+    "allThemes": "Sve",
+    "allThemesCount": "Sve teme ({n})",
+    "newTitle": "Novo i ažurirano",
+    "countOne": "1 vodič",
+    "countMany": "{n} vodiči",
+    "countTheme": "{count} na {theme}",
+    "countSearch": "{count} za „{q}“",
+    "sortLabel": "Redoslijed",
+    "sortRead": "Najčitanije",
+    "sortRecent": "Najnovije",
+    "readNote": "Prvo su oni koji su najviše čitali iz Urugvaja u posljednjih 28 dana (od {date}); oni koji još nisu posjetili slijede po datumu.",
+    "readNoteLink": "Pogledajte najposjećenije stranice",
+    "recentNote": "Od najnovijeg do najstarijeg.",
+    "themePage": "Pogledajte stranicu s temom",
+    "emptyTitle": "Nijedan vodič ne spominje „{q}“",
+    "emptyText": "Pokušajte s drugom riječju ili kraćom. Ako je pitanje specifično, asistent odgovara s podacima s cijele stranice.",
+    "askAi": "Pitajte umjetnu inteligenciju",
+    "searchSite": "Pretražite cijelu stranicu",
+    "clearSearch": "Obriši pretragu"
   },
   "platformComparison": {
     "nav": "Usporedite platforme",
     "metaTitle": "Cambio Uruguay protiv DólarAhora protiv Dólar Urugvaja (2026.)",
-    "metaDescription": "Verificirana usporedba urugvajskih platformi za tečajne liste: pokrivenost, učestalost ažuriranja, valute, analitika, upozorenja, alati i pristup programera.",
+    "metaDescription": "Cambio Uruguay, DólarAhora, Dólar Uruguay i cotizacion.uy prema 16 kriterija, s 18 javnih izvora koji stoje iza svakog od njih i gdje pobjeđuju konkurenti.",
     "eyebrow": "POTVRĐENA USPOREDBA · URUGVAJ",
     "title": "Koju platformu za tečajnu listu trebate koristiti?",
     "subtitle": "Usporedili smo Cambio Uruguay, DólarAhora.uy, Dólar Uruguay i cotizacion.uy koristeći javno dostupne informacije. Zaključak je jasan, ali također pokazujemo gdje je neka druga opcija bolja.",
@@ -1283,7 +1325,7 @@
     "h1": "O Cambio Uruguay-u: metodologija i izvori",
     "intro": "Kako radimo, odakle dolaze podaci i tko stoji iza urugvajskog usporednika tečaja dolara.",
     "metaTitle": "O Cambio Uruguay-u: metodologija, izvori i tim",
-    "metaDescription": "Naučite metodologiju Cambio Uruguay-a: podaci Središnje banke Urugvaja (BCU) i preko 40 mjenjačnica, ažuriraju se otprilike svakih 10 minuta. Neovisno, besplatno i transparentno.",
+    "metaDescription": "Odakle dolaze podaci: mjenjačnice BCU i 40+ svakih ~10 minuta, te što znači svaka vrsta kotacije (gotovina, kabel, transfer i međubankarsko plaćanje).",
     "lastUpdated": "Zadnje ažuriranje: {date}",
     "whatTitle": "Što je Cambio Uruguay?",
     "dataTitle": "Kako dobivamo podatke",
@@ -1296,6 +1338,7 @@
     "freqTitle": "Koliko često se ažurira",
     "sourcesTitle": "Izvori",
     "authorTitle": "Tko stoji iza toga",
+    "archiveTitle": "Koliko dugo smo online",
     "independenceTitle": "Neovisnost i slobodan pristup",
     "disclaimerTitle": "Ovo nije financijski savjet",
     "disclaimerText": "Informacije na Cambio Uruguay su informativne i edukativne prirode. Ne predstavljaju financijski, porezni ili investicijski savjet, niti preporuku za kupnju ili prodaju valute. Uvijek provjerite tečaj i uvjete izravno s mjenjačnicom prije početka poslovanja.",
@@ -1342,8 +1385,14 @@
     "resetSent": "Poslali smo vam e-poruku za resetiranje lozinke.",
     "magicSent": "Poslali smo vam link za prijavu. Provjerite svoju e-poštu.",
     "verifySent": "Račun je kreiran. Potvrdite svoju e-poštu kako biste dovršili registraciju.",
-    "tabPassword": "E-pošta i lozinka",
+    "tabPassword": "Lozinka",
     "tabMagic": "Veza e-pošte",
+    "googlePending": "Povezivanje s Googleom…",
+    "googlePendingHint": "Završite u Google prozoru. Kada se vratite, već ćete biti prijavljeni.",
+    "showPassword": "Prikaži lozinku",
+    "hidePassword": "Sakrij lozinku",
+    "popupBlocked": "Vaš je preglednik blokirao Googleov prozor. Dopustite skočne prozore za ovu stranicu i ponovno dodirnite «Nastavi s Googleom» ili se prijavite sa svojom e-poštom.",
+    "storageBlocked": "Vaš preglednik blokira ono što Google treba za vašu prijavu (Brave Shields ili privatni način rada to rade). Isključite zaštitu za ovu stranicu ili se prijavite sa svojom e-poštom.",
     "error": "Nije moguće dovršiti. Provjerite svoje podatke i pokušajte ponovno."
   },
   "account": {
@@ -1398,15 +1447,15 @@
     "useCode": "ili link s kodom"
   },
   "dolarRecords": {
-    "title": "Urugvajski dolar: usponi, padovi i povijesni podaci",
-    "subtitle": "Zapisi i prosjeci službenog tečaja dolara.",
-    "max": "Najviša vrijednost svih vremena",
-    "min": "Najniža vrijednost svih vremena",
+    "title": "Najviši i najniži tečaj dolara u posljednjih 6 mjeseci",
+    "subtitle": "Tijekom posljednjih 6 mjeseci službenog tečaja gotovinskog dolara.",
+    "max": "Period maksimuma",
+    "min": "Najniža razina razdoblja",
     "yearAgo": "Prije 1 godine",
     "monthlyAvg": "Prosjek razdoblja",
-    "noData": "Još nema dostupnih povijesnih podataka.",
-    "metaTitle": "Urugvajski dolar: usponi, padovi i povijesni podaci",
-    "metaDescription": "Najviša i najniža vrijednost dolara u Urugvaju svih vremena, vrijednost od prije godinu dana i prosjek razdoblja, na temelju službenog tečaja BCU.",
+    "noData": "Još nema podataka za to razdoblje.",
+    "metaTitle": "Najviši i najniži tečaj dolara u posljednjih 6 mjeseci",
+    "metaDescription": "Najviša i najniža vrijednost dolara u posljednjih 6 mjeseci, svaki s datumom, plus prosjek razdoblja, prema tečaju gotovinskog dolara koji objavljuje BCU.",
     "seeMoreIntro": "Provjerite",
     "seeToday": "tečaj dolara danas",
     "seeMoreOr": "ili",
@@ -1423,8 +1472,11 @@
     "title": "Koliko uštedite usporedbom?",
     "amount": "Iznos u dolarima",
     "saving": "Uštedite",
-    "vsAvg": "odabir najbolje kuće u odnosu na prosjek tržišta",
-    "noData": "Učitavanje cijena…"
+    "noData": "Učitavanje cijena…",
+    "presets": "Brzi iznosi",
+    "pct": "{pct} % ispod prosjeka",
+    "bestLine": "Na {house}, {rate} po dolaru",
+    "avgLine": "U prosjeku kuća {count} ({rate})"
   },
   "dolarHoy": {
     "nav": "Dolar danas",
@@ -1596,7 +1648,8 @@
       "antesDeSenar": "Ima li automobil dugove?",
       "bancoOCasa": "Je li banka jeftinija?",
       "giro": "Gdje preuzimate transfer?",
-      "queConviene": "Koji se isplati?"
+      "queConviene": "Koji se isplati?",
+      "subenOBajan": "Idu li cijene gore ili dolje?"
     },
     "enlaces": {
       "oportunidadesCompra": "Kuće na prodaju ispod usporedivih cijena"
@@ -1732,6 +1785,7 @@
     "coeficienteReajusteAlquileres": "Koeficijent prilagodbe najamnine",
     "cobrarEnDolares": "Plaćeno u dolarima, trošeno u pezosima",
     "comisionesTransferencia": "Naknade za bankovne transfere u Urugvaju",
+    "cambiarDolaresItauPrex": "Mijenjanje dolara: iz Itaúa u Prex",
     "clonacionTarjetas": "Kloniranje kartica u Urugvaju: što vas štiti",
     "declaracionIrpf": "Podnošenje IRPF prijave",
     "creditoFiscalAlquiler": "Porezni kredit za najamninu (IRPF)",
@@ -1743,6 +1797,7 @@
     "cuantoMePagan": "Vaša zakonska minimalna plaća",
     "vivirCon25000": "Možete li živjeti s 25.000 pesosa?",
     "vivirSalarioMinimo": "Život s minimalnom plaćom",
+    "salarioReal": "Realne plaće u odnosu na inflaciju",
     "trabajoEnNegro": "Prijavite neprijavljeni rad",
     "cobroNoAutorizado": "Naplata koju nikad nisam odobrio",
     "aQuienLeReclamo": "Gdje podnijeti pritužbu",
@@ -1755,6 +1810,7 @@
     "tiendasOnline": "Internetske trgovine u Urugvaju",
     "ciberlunes": "Cyberponedjeljak i Crni petak u Urugvaju",
     "cambiosDePrecio": "Promjene cijena",
+    "termometroMercado": "Tržišni termometar",
     "dolarBlue": "Plavi dolar danas",
     "cotizacionesRegion": "Regionalni tečajevi",
     "brasilRuta": "Dolari ili reali za Brazil?",
@@ -1765,6 +1821,7 @@
     "nearby": "U mojoj blizini",
     "remittancePickup": "Preuzmite transfer iz inozemstva",
     "weekendOpen": "Otvoreno vikendom",
+    "casasInterior": "Podružnice izvan Montevidea",
     "cotizacionBcu": "Kamatna stopa središnje banke",
     "feriadosCorrimiento": "Praznici premješteni na ponedjeljak",
     "feriadosDelAnio": "Praznici i dugi vikendi 2027.",
@@ -1783,6 +1840,7 @@
     "saludFinanciera": "Financijsko zdravlje",
     "apps": "Aplikacije za novac",
     "appsUtiles": "Korisne aplikacije",
+    "cuantoCuestaUnEmpleado": "Koliko košta zaposlenik",
     "appsHechasEnUruguay": "Aplikacije napravljene u Urugvaju",
     "redditTopics": "Teme o novcu na Redditu",
     "tendencias": "Što Urugvaj danas traži",
@@ -1811,6 +1869,7 @@
     "monopatines": "Cijene električnih skutera",
     "bicicletasElectricas": "Cijene električnih bicikala",
     "productosVida": "Proizvodi koji mijenjaju život",
+    "emprendimientosInstagram": "Urugvajske Instagram trgovine",
     "derechosConsumidor": "Kupio/la sam online i nije mi dostavljeno",
     "estafas": "Prevarili su me: što učiniti",
     "aduanaFaq": "Carinska i uvozna pitanja",
@@ -1819,6 +1878,8 @@
     "importarCategorias": "Uvoz po kategoriji (koliko se plaća za svaku stavku)",
     "impuestoTemu": "Temu porez (kupnje u inozemstvu)",
     "buscarConIa": "Pretražite najam, automobile ili proizvode pomoću umjetne inteligencije",
+    "mcpIneUruguay": "INE statistika za vaš AI (MCP)",
+    "odooTipoDeCambio": "Tečajevi u Odoo-u",
     "asistenteIa": "AI asistent (besplatno)",
     "franquiciaAduana": "Carinska naknada (plaćam li PDV?)",
     "recibirRegalos": "Primanje darova iz inozemstva",
@@ -1844,9 +1905,11 @@
     "tarjetasSocio": "Kartice s pogodnostima članstva",
     "tarjetas": "Kreditne kartice (popis razina)",
     "tarjetasDebito": "Debitne kartice (popis razina)",
+    "tarjetasSinRecibo": "Kartice bez platne liste",
     "limiteEfectivo": "Ograničenje plaćanja gotovinom (Zakon 19.210)",
     "cheques": "Čekovi: rokovi i vraćanje",
     "cuentaRemunerada": "Računi s kamatama (prinos od neaktivnog stanja)",
+    "dolaresAPesosRinden": "Trebate li zamijeniti dolare za pezose kako biste ostvarili prinos?",
     "letrasRegulacionMonetaria": "Zakoni o monetarnoj regulaciji BCU-a (LRM)",
     "pagarTodoConCredito": "Trebate li sve staviti na kreditnu karticu?",
     "millaItau": "Koliko vrijedi jedna Itaú milja?",
@@ -1891,17 +1954,27 @@
     "teletrabajo": "Zakon o radu na daljinu (Urugvaj)",
     "usedCarRisks": "Automobili s dugom ili oštećenjima od sudara",
     "usedCarMarketReport": "Izvješće o tržištu rabljenih automobila",
+    "motoMarketReport": "Izvješće o tržištu rabljenih motocikala",
     "usedCarValuation": "Koliko vrijedi moj auto?",
+    "patenteCalculator": "Kalkulator poreza na vozila",
+    "valuationComparison": "Usporedba alata za procjenu vrijednosti automobila",
     "usedCarAdvisor": "Koji rabljeni automobil kupiti?",
     "usedCarCompare": "Usporedite rabljene automobile",
     "latinNcap": "Latin NCAP sigurnosne zvijezde",
     "sellUsedCar": "Prodajte svoj automobil",
     "comparadorTransporte": "Automobil, motocikl ili autobus: što se isplati",
     "motosUsadas": "Cijene rabljenih motocikala",
+    "motoValuation": "Koliko vrijedi moj motocikl?",
+    "cortadorasCesped": "Kosilice za travu",
+    "computadorasUsadas": "Rabljena računala",
+    "preciosComponentesPc": "Cijene računalnih komponenti",
+    "oportunidadesComputadoras": "Povoljna rabljena računala",
+    "preciosNotebooks": "Cijene rabljenih prijenosnika",
     "paginasMasVisitadas": "Najposjećenije stranice",
     "origenDelTrafico": "Odakle dolaze posjetitelji",
     "fondoDeSolidaridad": "Fondo de Solidaridad (naknada za diplomirane studente)",
-    "iass": "IASS (porez na dohodak od mirovine)"
+    "iass": "IASS (porez na dohodak od mirovine)",
+    "trabajoZafral": "Sezonski (zafral) rad"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay mapa stranice",
@@ -1975,7 +2048,7 @@
     "sell": "Prodavati",
     "empty": "Još nema promjena koje odgovaraju ovim filterima.",
     "error": "Nismo mogli osvježiti najnovije promjene. Pokušat ćemo ponovno automatski.",
-    "metaTitle": "Najnovije promjene tečaja u Urugvaju, uživo",
+    "metaTitle": "Najnovije promjene tečaja, uživo",
     "metaDescription": "Pratite stvarne promjene tečajeva kupnje i prodaje iz banaka i mjenjačnica u Urugvaju, automatski osvježavane."
   },
   "rateAnalytics": {
@@ -2053,7 +2126,7 @@
     "housesCount": "kuće",
     "empty": "Za ovu kombinaciju filtera nema dostupnih serija.",
     "error": "Nismo mogli učitati analitiku. Provjerite filtere i pokušajte ponovno.",
-    "metaTitle": "Analitika dolara i tečajevi po satu u Urugvaju",
+    "metaTitle": "Analitika dolara: tečajevi po satu",
     "metaDescription": "Analizirajte satne i periodne tečajeve, usporedite kuće po odjelima i izračunajte kako se razvija vaša kupovna moć."
   },
   "chairMarket": {
@@ -2083,6 +2156,7 @@
     "ratingCount": "Mišljenja {count}-a",
     "noRating": "Nema dovoljno recenzija",
     "ratingAria": "{stars} od 5 zvjezdica prema mišljenju {count}-a",
+    "fewOpinions": "Mišljenja o {count}-u: premalo za ocjenu",
     "sourcesTitle": "Odakle dolaze ove cijene",
     "sourcesNote": "Cijene se očitavaju svakodnevno iz svake trgovine i tržnice. Za usporedbu, cijene objavljene u dolarima preračunavaju se u pezose prema referentnom tečaju dana (1 USD = $ {rate}); izvorna cijena uvijek je prikazana na stranici stolice.",
     "sourceName": "Izvor",
@@ -2127,8 +2201,8 @@
       "any": "Bilo koji",
       "from": "Od {stars} ★"
     },
-    "metaTitle": "Cijene uredskih stolica u Urugvaju: dnevna usporedba cijena",
-    "metaDescription": "Svaka uredska stolica na rasprodaji u Urugvaju za jedan stol: Mercado Libre, urugvajske trgovine i Marketplace, sa svakom platformom koja ima cijenu uz ostale i jednim redom po stolici.",
+    "metaTitle": "Cijene uredskih stolica, ažuriraju se svakodnevno",
+    "metaDescription": "Jedan red po stolici sa svakom platformom s cijenom pored ostalih: Mercado Libre, urugvajske trgovine i Marketplace, novo i rabljeno, svakodnevno se ponovno čita.",
     "breadcrumb": "Cijene",
     "ogSubtitle": "{products} stolice i {offers} ponude, čitajte iznova svaki dan",
     "shareText": "Usporedba cijena uredskih stolica za Urugvaj",
@@ -2368,8 +2442,8 @@
     "moreReddit": "Istražite više podataka s Reddita",
     "ogTitle": "Stolice za stol prema r/CharruaDevs",
     "ogSubtitle": "Popis razina sa stvarnim komentarima, veličinom uzorka i otvorenom metodom",
-    "metaTitle": "Najbolje stolice za stol u Urugvaju prema r/CharruaDevs",
-    "metaDescription": "Najbolje stolice za stol u Urugvaju iz objava, komentara i odgovora na r/CharruaDevs, s prednostima, nedostacima, lokalnim cijenama i kalkulatorom proračuna.",
+    "metaTitle": "Najbolje uredske stolice: rangiranje r/CharruaDevs",
+    "metaDescription": "Rangiranje uredskih stolica izrađeno na temelju komentara r/CharruaDevs: razine od S do D, navedene prednosti i nedostaci, lokalne cijene i bez ikakvih affiliate linkova.",
     "directory": {
       "kicker": "Cjenik",
       "title": "A ako već znate o kojoj stolici, pogledajte koliko danas košta",
@@ -2411,6 +2485,7 @@
     "eyebrow": "Transparentnost",
     "title": "Odgovori na pitanja o Redditu",
     "subtitle": "Vodimo račun koji odgovara na financijska pitanja na urugvajskim subredditima, navodeći stranicu s koje dolazi svaka brojka. Evo svega što je učinio: na što je odgovorio, na što nije i kako je svaki odgovor stigao.",
+    "metaDescription": "Potpuni popis botova: koliki je udio tema odgovorio, koliko je komentara preživjelo, njihov prosječni rezultat i zašto je preskočio ostale.",
     "account": "Račun",
     "updated": "Ažurirano",
     "since": "Od",
@@ -2447,6 +2522,12 @@
       "alive": "Živjeti",
       "openThread": "Otvori na Redditu",
       "none": "Još ništa nije odgovoreno."
+    },
+    "drafts": {
+      "title": "Što bi to odgovorilo",
+      "subtitle": "Odgovori koje je bot sastavio, a koji su prošli svaku provjeru - podaci o izvoru, recenzent koji potvrđuje da stranica odgovara na pitanje, aktivna poveznica - ali nikada nisu poslani: račun ne smije objavljivati na Redditu. Tekst je upravo onakav kakav bi bio poslan, neuređen.",
+      "badge": "Nije poslano",
+      "more": "Prikaži više {n}-a"
     },
     "subs": {
       "title": "Gdje odgovara"
@@ -2605,5 +2686,12 @@
   "sucursalesHeading": "{origin} u {location}: poslovnice i radno vrijeme",
   "sucursalesHeadingAll": "{origin}: poslovnice i radno vrijeme u Urugvaju",
   "sucursalesCountSource": "{count} podružnice prema BCU registru",
-  "sucursalesBcuLink": "pogledajte instituciju na BCU-u"
+  "sucursalesBcuLink": "pogledajte instituciju na BCU-u",
+  "converterLive": {
+    "hint": "Rezultat se ažurira sam od sebe",
+    "cta": "Pogledajte gdje se isplati"
+  },
+  "frozenFilter": {
+    "label": "Sakrij zamrznute cijene"
+  }
 }

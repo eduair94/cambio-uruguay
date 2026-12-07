@@ -6,14 +6,14 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         ¿Conviene comprar en 24 cuotas e invertir el efectivo?
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         Es una discusión vieja y la respuesta no es sí ni no: depende de un solo número que los
         comercios casi nunca te dicen. Acá lo calculamos, y de paso mostramos por qué la jugada gana
         mucho menos de lo que casi todos creen — incluso cuando las cuotas son
         <em>de verdad</em> sin recargo.
       </p>
 
-      <VCard class="verdict-card pa-5 pa-md-6" variant="flat">
+      <VCard class="cu-panel pa-5 pa-md-6" variant="flat">
         <div class="text-overline mb-3">El veredicto, en tres casos</div>
         <div class="verdict-grid">
           <div class="verdict-item is-bad">
@@ -86,7 +86,7 @@
         Sirve para cualquier compra grande, no solo un celular: heladera, tele, moto, lo que sea.
       </p>
 
-      <VCard class="pa-4 pa-sm-6 calc-card">
+      <VCard variant="elevated" class="pa-4 pa-sm-6 calc-card">
         <VRow>
           <VCol cols="12" md="7">
             <div class="text-overline mb-3">La compra</div>
@@ -144,13 +144,13 @@
             <VBtnToggle
               v-model="form.contadoMedio"
               mandatory
-              density="comfortable"
               color="primary"
-              class="seg-toggle mb-2"
+              class="cu-btn-grid mb-2"
+              style="--cu-btn-grid-min: 6rem"
             >
-              <VBtn value="debito" class="seg-btn">Débito</VBtn>
-              <VBtn value="credito" class="seg-btn">Crédito</VBtn>
-              <VBtn value="efectivo" class="seg-btn">Efectivo</VBtn>
+              <VBtn value="debito">Débito</VBtn>
+              <VBtn value="credito">Crédito</VBtn>
+              <VBtn value="efectivo">Efectivo</VBtn>
             </VBtnToggle>
             <p class="text-caption text-medium-emphasis mb-4">
               No es un detalle: el débito te da 2 puntos de IVA que el crédito
@@ -161,12 +161,11 @@
             <VBtnToggle
               v-model="form.financiacion"
               mandatory
-              density="comfortable"
               color="primary"
-              class="seg-toggle mb-4"
+              class="cu-btn-grid mb-4"
             >
-              <VBtn value="tarjeta" class="seg-btn">Tarjeta de crédito</VBtn>
-              <VBtn value="factura" class="seg-btn">Factura del comercio</VBtn>
+              <VBtn value="tarjeta">Tarjeta de crédito</VBtn>
+              <VBtn value="factura">Factura del comercio</VBtn>
             </VBtnToggle>
 
             <VExpansionPanels variant="accordion" class="mt-2">
@@ -320,7 +319,7 @@
         y dejamos que, con probabilidad {{ mcOpts.probMora }}%, se te atrase una cuota.
       </p>
 
-      <VCard class="pa-4 pa-sm-6">
+      <VCard variant="elevated" class="pa-4 pa-sm-6">
         <VRow>
           <VCol cols="12" md="5">
             <div class="mc-headline" data-testid="mc-prob">{{ fmtPct(mc.probGanaCuotas) }}</div>
@@ -378,7 +377,7 @@
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-5">Tres cosas que casi todos calculan mal</h2>
 
-      <div class="myth mb-5">
+      <div class="cu-panel myth mb-5">
         <div class="myth-h">
           <VIcon icon="mdi-close-circle-outline" color="error" class="mr-2" />
           "La compra se licúa con la inflación <em>y</em> el fondo crece"
@@ -397,7 +396,7 @@
         </p>
       </div>
 
-      <div class="myth mb-5">
+      <div class="cu-panel myth mb-5">
         <div class="myth-h">
           <VIcon icon="mdi-close-circle-outline" color="error" class="mr-2" />
           "El celular va a estar más caro si espero"
@@ -411,7 +410,7 @@
         </p>
       </div>
 
-      <div class="myth">
+      <div class="cu-panel myth">
         <div class="myth-h">
           <VIcon icon="mdi-close-circle-outline" color="error" class="mr-2" />
           "¿Y si el dólar se dispara?"
@@ -500,35 +499,33 @@
         Precios verificados el 12 de julio de 2026. Las promos en Uruguay rotan todas las semanas:
         verificá antes de comprar.
       </p>
-      <div class="table-scroll">
-        <table class="market-table">
-          <thead>
-            <tr>
-              <th>Dónde</th>
-              <th class="num">Contado</th>
-              <th class="num">Plan</th>
-              <th class="num">Tasa implícita</th>
-              <th>Qué significa</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="c in CASOS" :key="c.id" :class="{ 'is-featured': c.destacado }">
-              <td>
-                <strong>{{ c.vendedor }}</strong>
-                <div class="text-caption text-medium-emphasis">{{ c.producto }}</div>
-              </td>
-              <td class="num">{{ money(c.precioContado) }}</td>
-              <td class="num">{{ c.cuotas }} × {{ money(c.cuota) }}</td>
-              <td class="num">
-                <span class="rate-pill" :class="ratePillClass(casoTea(c))">
-                  {{ casoTea(c).toFixed(2).replace('.', ',') }}%
-                </span>
-              </td>
-              <td class="text-caption">{{ c.nota }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="market-table cu-mobile-cards">
+        <thead>
+          <tr>
+            <th>Dónde</th>
+            <th class="num">Contado</th>
+            <th class="num">Plan</th>
+            <th class="num">Tasa implícita</th>
+            <th>Qué significa</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="c in CASOS" :key="c.id" :class="{ 'is-featured': c.destacado }">
+            <td data-label="">
+              <strong>{{ c.vendedor }}</strong>
+              <div class="text-caption text-medium-emphasis">{{ c.producto }}</div>
+            </td>
+            <td data-label="Contado" class="num">{{ money(c.precioContado) }}</td>
+            <td data-label="Plan" class="num">{{ c.cuotas }} × {{ money(c.cuota) }}</td>
+            <td data-label="Tasa implícita" class="num">
+              <span class="rate-pill" :class="ratePillClass(casoTea(c))">
+                {{ casoTea(c).toFixed(2).replace('.', ',') }}%
+              </span>
+            </td>
+            <td data-label="Qué significa" class="cu-cell-prose text-caption">{{ c.nota }}</td>
+          </tr>
+        </tbody>
+      </VTable>
     </section>
 
     <!-- What actually matters -->
@@ -539,7 +536,7 @@
         entre cinco y veinte veces más, y nadie las discute.
       </p>
 
-      <VCard variant="flat" class="matters-card pa-5 mb-5">
+      <VCard variant="flat" class="cu-panel pa-5 mb-5">
         <div class="matters-h">1. El descuento del comercio</div>
         <p class="mb-2">
           El 20% de OCA en Claro vale <strong>$13.200</strong> sobre un celular de $66.000. Eso es
@@ -553,41 +550,39 @@
         </p>
       </VCard>
 
-      <VCard variant="flat" class="matters-card pa-5">
+      <VCard variant="flat" class="cu-panel pa-5">
         <div class="matters-h">2. El plan de Antel es un subsidio, no un descuento</div>
         <p class="mb-4">
           Cuanto más caro el plan, más "barato" el celular. Pero el celular más barato viene con el
           plan más caro, y a 24 meses lo pagás con creces. Mirá el total real:
         </p>
-        <div class="table-scroll">
-          <table class="plan-table">
-            <thead>
-              <tr>
-                <th>Plan</th>
-                <th class="num">Celular</th>
-                <th class="num">Plan × 24</th>
-                <th class="num">Total 24 meses</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="p in PLANES_ANTEL"
-                :key="p.plan"
-                :class="{
-                  'is-best': p.total === mejorPlanTotal,
-                  'is-worst': p.total === peorPlanTotal,
-                }"
-              >
-                <td>{{ p.plan }}</td>
-                <td class="num">{{ money(p.equipo) }}</td>
-                <td class="num">{{ money(p.mensual * 24) }}</td>
-                <td class="num">
-                  <strong>{{ money(p.total) }}</strong>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <VTable class="plan-table cu-mobile-cards">
+          <thead>
+            <tr>
+              <th>Plan</th>
+              <th class="num">Celular</th>
+              <th class="num">Plan × 24</th>
+              <th class="num">Total 24 meses</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="p in PLANES_ANTEL"
+              :key="p.plan"
+              :class="{
+                'is-best': p.total === mejorPlanTotal,
+                'is-worst': p.total === peorPlanTotal,
+              }"
+            >
+              <td data-label="">{{ p.plan }}</td>
+              <td data-label="Celular" class="num">{{ money(p.equipo) }}</td>
+              <td data-label="Plan × 24" class="num">{{ money(p.mensual * 24) }}</td>
+              <td data-label="Total 24 meses" class="num">
+                <strong>{{ money(p.total) }}</strong>
+              </td>
+            </tr>
+          </tbody>
+        </VTable>
         <p class="mt-4 mb-0">
           El plan de 40 GB tiene el celular <strong>más caro</strong> y el total
           <strong>más barato</strong>. Entretenimiento Plus tiene el celular más barato y te sale
@@ -605,33 +600,31 @@
       <p class="text-medium-emphasis mb-5">
         Rendimientos para ~$50.000 a 24 meses. El "neto" ya descuenta comisión e IRPF.
       </p>
-      <div class="table-scroll">
-        <table class="inv-table">
-          <thead>
-            <tr>
-              <th>Instrumento</th>
-              <th class="num">Bruto</th>
-              <th class="num">IRPF</th>
-              <th class="num">Neto</th>
-              <th>Liquidez</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="i in rates.instrumentos" :key="i.id">
-              <td>
-                <strong>{{ i.nombre }}</strong>
-                <div v-if="i.nota" class="text-caption text-medium-emphasis">{{ i.nota }}</div>
-              </td>
-              <td class="num">{{ i.bruto.toFixed(2).replace('.', ',') }}%</td>
-              <td class="num">{{ i.irpf }}%</td>
-              <td class="num">
-                <strong>{{ i.neto.toFixed(2).replace('.', ',') }}%</strong>
-              </td>
-              <td class="text-caption">{{ i.liquidez }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="inv-table cu-mobile-cards">
+        <thead>
+          <tr>
+            <th>Instrumento</th>
+            <th class="num">Bruto</th>
+            <th class="num">IRPF</th>
+            <th class="num">Neto</th>
+            <th>Liquidez</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="i in rates.instrumentos" :key="i.id">
+            <td data-label="">
+              <strong>{{ i.nombre }}</strong>
+              <div v-if="i.nota" class="text-caption text-medium-emphasis">{{ i.nota }}</div>
+            </td>
+            <td data-label="Bruto" class="num">{{ i.bruto.toFixed(2).replace('.', ',') }}%</td>
+            <td data-label="IRPF" class="num">{{ i.irpf }}%</td>
+            <td data-label="Neto" class="num">
+              <strong>{{ i.neto.toFixed(2).replace('.', ',') }}%</strong>
+            </td>
+            <td data-label="Liquidez" class="cu-cell-prose text-caption">{{ i.liquidez }}</td>
+          </tr>
+        </tbody>
+      </VTable>
       <VAlert type="warning" variant="tonal" class="mt-5">
         <strong>La trampa que arruina el plan.</strong> Si tenés justo la plata del celular, vas a
         tener que ir sacándola del fondo para pagar cada cuota. Tu saldo invertido promedio termina
@@ -650,13 +643,17 @@
         daño hacen, porque todos empujan la decisión para el <strong>mismo lado equivocado</strong>.
       </p>
       <div class="bad-list">
-        <div v-for="b in BAD_NUMBERS" :key="b.dato" class="bad-item">
-          <div class="bad-h">
-            <VIcon icon="mdi-alert-outline" size="18" class="mr-2" />{{ b.dato }}
-          </div>
+        <VAlert
+          v-for="b in BAD_NUMBERS"
+          :key="b.dato"
+          type="warning"
+          icon="mdi-alert-outline"
+          class="bad-item"
+        >
+          <div class="bad-h">{{ b.dato }}</div>
           <div class="text-caption text-medium-emphasis mb-1">{{ b.donde }}</div>
           <p class="mb-0 text-body-2">{{ b.porQueEsFalso }}</p>
-        </div>
+        </VAlert>
       </div>
     </section>
 
@@ -1025,43 +1022,11 @@ useHead(() => ({
 .cuotas-page {
   max-width: 1180px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
-
 /* Verdict */
-.verdict-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .verdict-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
-}
 .verdict-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 1.25rem;
-}
-.verdict-item {
-  padding-left: 0.9rem;
-  border-left: 3px solid transparent;
-}
-.verdict-item.is-bad {
-  border-color: rgb(var(--v-theme-error));
-}
-.verdict-item.is-mid {
-  border-color: rgb(var(--v-theme-warning));
-}
-.verdict-item.is-good {
-  border-color: rgb(var(--v-theme-success));
 }
 .verdict-h {
   font-size: 0.78rem;
@@ -1084,7 +1049,6 @@ useHead(() => ({
 
 .rule-card {
   background: rgba(var(--v-theme-primary), 0.07);
-  border-left: 3px solid rgb(var(--v-theme-primary));
   border-radius: 8px;
 }
 
@@ -1158,7 +1122,7 @@ useHead(() => ({
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.03em;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .mc-stats {
   display: grid;
@@ -1186,13 +1150,6 @@ useHead(() => ({
 /* Myths */
 .myth {
   padding: 1.25rem 1.4rem;
-  background: rgba(255, 255, 255, 0.03);
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-}
-.v-theme--light .myth {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.09);
 }
 .myth-h {
   display: flex;
@@ -1230,50 +1187,31 @@ useHead(() => ({
   margin-bottom: 0.5rem;
 }
 
-/* Tables */
-.table-scroll {
-  overflow-x: auto;
-}
-.market-table,
-.plan-table,
-.inv-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-  min-width: 620px;
-}
-.market-table th,
-.plan-table th,
-.inv-table th {
-  text-align: left;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  opacity: 0.6;
-  padding: 0.6rem 0.75rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-}
-.v-theme--light .market-table th,
-.v-theme--light .plan-table th,
-.v-theme--light .inv-table th {
-  border-bottom-color: rgba(0, 0, 0, 0.16);
-}
+/* Tables. En el teléfono cada fila es una tarjeta (cu-mobile-cards): nada se desliza de costado. */
 .market-table td,
 .plan-table td,
 .inv-table td {
-  padding: 0.7rem 0.75rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   vertical-align: top;
-}
-.v-theme--light .market-table td,
-.v-theme--light .plan-table td,
-.v-theme--light .inv-table td {
-  border-bottom-color: rgba(0, 0, 0, 0.07);
 }
 .num {
   text-align: right;
-  white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+/* Como tabla, una cifra no se parte en dos renglones. Si en una pantalla intermedia la tabla no
+   entra, se desplaza dentro de su marco en vez de ensanchar la página; en el teléfono no hay nada
+   que desplazar. */
+@media (min-width: 600px) {
+  .num {
+    white-space: nowrap;
+  }
+}
+/* Apilada, la cifra que no entra al lado de su rótulo cae debajo y arranca donde arranca el rótulo. */
+@media (max-width: 599.98px) {
+  .market-table .num,
+  .plan-table .num,
+  .inv-table .num {
+    text-align: start;
+  }
 }
 .market-table tr.is-featured {
   background: rgba(var(--v-theme-primary), 0.06);
@@ -1304,15 +1242,6 @@ useHead(() => ({
   color: rgb(var(--v-theme-error));
 }
 
-.matters-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-.v-theme--light .matters-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
-}
 .matters-h {
   font-weight: 700;
   font-size: 1.08rem;
@@ -1324,16 +1253,7 @@ useHead(() => ({
   display: grid;
   gap: 0.85rem;
 }
-.bad-item {
-  padding: 1rem 1.2rem;
-  border-left: 3px solid rgb(var(--v-theme-warning));
-  background: rgba(var(--v-theme-warning), 0.05);
-  border-radius: 0 8px 8px 0;
-}
 .bad-h {
-  display: flex;
-  align-items: center;
   font-weight: 700;
-  color: rgb(var(--v-theme-warning));
 }
 </style>

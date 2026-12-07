@@ -63,9 +63,7 @@
 
         <template v-if="selectedProblem.verified">
           <p class="block-label">Pasos</p>
-          <ol class="steps-list mb-3">
-            <li v-for="(s, i) in selectedProblem.steps" :key="i">{{ s }}</li>
-          </ol>
+          <StepList class="mb-3" :steps="selectedProblem.steps" />
 
           <VAlert
             v-if="selectedProblem.deadline"
@@ -224,17 +222,16 @@
           </VBtn>
         </div>
 
-        <ul v-if="purchases.length" class="purchase-list mb-4">
+        <ul v-if="purchases.length" class="purchase-list cu-list-reset">
           <li v-for="(p, i) in purchases" :key="i">
             <span>Compra {{ i + 1 }} — US$ {{ p.valueUsd }}</span>
-            <button
-              type="button"
-              class="remove-btn"
+            <VBtn
+              icon="mdi-close"
+              variant="text"
+              size="x-small"
               aria-label="Quitar compra"
               @click="removePurchase(i)"
-            >
-              <VIcon size="16">mdi-close</VIcon>
-            </button>
+            />
           </li>
         </ul>
 
@@ -437,9 +434,7 @@
             <!-- legal write-up — the norm stays fully available, just collapsed below. -->
             <div class="action-block mb-4">
               <p class="block-label">Qué hacer</p>
-              <ol class="steps-list">
-                <li v-for="(s, i) in p.steps" :key="i">{{ s }}</li>
-              </ol>
+              <StepList :steps="p.steps" />
               <VAlert
                 v-if="p.deadline"
                 type="warning"
@@ -542,7 +537,7 @@
             Todos los datos citados en esta guía ({{ facts.length }})
           </VExpansionPanelTitle>
           <VExpansionPanelText>
-            <ul class="facts-list">
+            <ul class="facts-list cu-list-reset">
               <li v-for="f in facts" :key="f.id" class="fact-row">
                 <div class="fact-main">
                   <span class="fact-label">{{ f.label }}</span>
@@ -1174,16 +1169,6 @@ useHead(() => ({
 .block-label--muted {
   opacity: 0.55;
 }
-.steps-list {
-  margin: 0;
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: 0.9rem;
-  line-height: 1.6;
-}
-
 /* Diagnóstico */
 .scenarios {
   display: grid;
@@ -1233,18 +1218,8 @@ useHead(() => ({
 }
 .verdict-row {
   border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-left: 3px solid rgba(var(--v-border-color), 0.4);
   border-radius: 12px;
   padding: 12px 14px;
-}
-.verdict-row.v-success {
-  border-left-color: #16a34a;
-}
-.verdict-row.v-warning {
-  border-left-color: #ca8a04;
-}
-.verdict-row.v-error {
-  border-left-color: #dc2626;
 }
 .verdict-charge {
   font-size: 0.88rem;
@@ -1276,9 +1251,6 @@ useHead(() => ({
   max-width: 220px;
 }
 .purchase-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1291,17 +1263,6 @@ useHead(() => ({
   padding: 6px 10px;
   background: rgba(var(--v-border-color), 0.06);
   border-radius: 8px;
-}
-.remove-btn {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  opacity: 0.6;
-}
-.remove-btn:hover {
-  opacity: 1;
 }
 .franchise-stats .stat {
   display: flex;
@@ -1336,10 +1297,6 @@ useHead(() => ({
   border-radius: 12px;
   overflow: hidden;
 }
-.norm-block {
-  border-left: 3px solid rgba(var(--v-theme-primary), 0.55);
-  padding-left: 14px;
-}
 .norm-text {
   font-size: 0.88rem;
   line-height: 1.7;
@@ -1361,8 +1318,9 @@ useHead(() => ({
   text-decoration: none;
 }
 .action-block {
-  border-left: 3px solid rgba(22, 163, 74, 0.55);
-  padding-left: 14px;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  border-radius: 12px;
+  padding: 14px 16px;
 }
 
 /* Testimonios: deliberately NOT a left-border "law" card — dashed top rule + muted background so
@@ -1420,9 +1378,6 @@ useHead(() => ({
   overflow: hidden;
 }
 .facts-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;

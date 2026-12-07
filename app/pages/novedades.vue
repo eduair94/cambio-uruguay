@@ -2,12 +2,12 @@
   <VContainer class="nov-page py-6 py-md-10">
     <header class="nov-hero mb-8">
       <p class="nov-eyebrow mb-2">Cambio Uruguay · actualizado el {{ lastUpdated }}</p>
-      <h1 class="nov-title mb-3">Novedades del sitio</h1>
+      <h1 class="cu-page-title mb-3">Novedades del sitio</h1>
       <p class="nov-lead text-body-1 mb-5">
         Cada semana mejoramos el sitio y arreglamos lo que nos reportan. Acá queda registrado qué
         cambió y cuándo llegó al sitio, para que veas en qué estamos trabajando.
       </p>
-      <div class="d-flex flex-wrap ga-3">
+      <div class="d-flex flex-wrap ga-3 cu-actions">
         <VBtn
           color="primary"
           :href="localePath('/contacto') + '?tipo=bug#sugerencias'"
@@ -29,6 +29,7 @@
       <p class="text-body-2 text-medium-emphasis mt-4 mb-0">
         Leemos cada mensaje. Cuando un arreglo sale de algo que nos escribieron, lo marcamos acá.
       </p>
+      <RssFeedLink id="novedades" class="mt-2 ms-n3" />
     </header>
 
     <nav class="mb-6" aria-label="Filtrar novedades">
@@ -42,7 +43,7 @@
 
     <section v-for="group in groups" :key="group.month" class="mb-8">
       <h2 class="nov-month mb-3">{{ formatChangeMonth(group.month) }}</h2>
-      <ol class="nov-list">
+      <ol class="nov-list cu-list-reset">
         <li v-for="change in group.items" :key="change.date + change.title" class="nov-item">
           <article>
             <div class="nov-meta">
@@ -180,15 +181,7 @@ defineOgImageComponent('Cambio', {
   font-weight: 700;
   letter-spacing: 0.0333em;
   text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
-}
-.nov-title {
-  /* Rol Display de DESIGN.md. */
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
+  color: var(--cu-primary-ink);
 }
 .nov-lead {
   max-width: 65ch;
@@ -201,9 +194,6 @@ defineOgImageComponent('Cambio', {
   line-height: 1.6;
 }
 .nov-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .nov-item {
@@ -227,7 +217,7 @@ defineOgImageComponent('Cambio', {
 }
 .nov-kind--nuevo {
   background: rgba(var(--v-theme-primary), 0.14);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .nov-kind--mejora {
   background: rgba(var(--v-theme-success), 0.16);

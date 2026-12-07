@@ -9,7 +9,17 @@ on:
     # `ready_for_review` además de los tres de siempre: un borrador que pasa a listo tiene que
     # volver a correr para que el job `automerge` de abajo lo vea.
     types: [opened, synchronize, reopened, ready_for_review]
+  # Un dispatch (el del job `automerge` o uno a mano) corre los dos deploys, y cada script del VPS
+  # decide solo si hay algo que compilar: compara la huella de lo que compila (árbol de git, deps,
+  # Node, .env) con la que dejó el build que está sirviendo, y si coinciden saltea el build. Así una
+  # ráfaga de merges no recompila N veces el mismo `main`, y un PR que no tocó `app/` no paga un
+  # `nuxt build` de 12 minutos. `force` es la escotilla para recompilar igual.
   workflow_dispatch:
+    inputs:
+      force:
+        description: 'Recompilar aunque el VPS ya sirva un build con la misma huella'
+        type: boolean
+        default: false
 
 # PR checks can replace older PR checks without waiting for a production build.
 # Production deploys stay serialized and are never cancelled during a swap/reload.
@@ -44,32 +54,60 @@ jobs:
       # `npm install`, not `npm ci` — same as the server's deploy.sh. The cache
       # above only warms ~/.npm; it does not change how the tree is resolved.
       - run: npm install --force --no-audit --no-fund
+      - run: npm run test
+
+  # Lint corre en paralelo con los tests y no detrás de ellos: en el mismo job eran 2m18s de lint y
+  # 2m28s de tests en fila (run 45235277631), con los dos en el camino crítico del deploy.
+  lint:
+    name: Lint
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.appTests == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm install --force --no-audit --no-fund
       # Lint gates the deploy too, and not for tidiness: the guide-expansion bot
       # on the VPS runs `npm run lint` before it publishes anything, so a single
       # unformatted file merged to `main` makes EVERY expansion fail with the
       # same `prettier/prettier` wall until someone reformats it by hand. Nothing
       # in CI used to notice — `npm run test` passes on unformatted code.
       - run: npm run lint
-      - run: npm run test
 
-  deploy:
-    name: Zero-downtime deploy
-    needs: [secret-scan, test, backend-test, changes]
-    # Deploy only for pushes to main (and manual dispatch on main); never for PRs
-    # — AND only when the push actually touched the Nuxt app.
-    #
-    # Why the path gate: this job SSHes in and runs a full `nuxt build` on the
-    # server, ~5 minutes every time. It used to run on every push to main
-    # regardless of what changed. Measured on the 15 commits up to 43f5861, 13
-    # of them touched zero files under `app/` — all 13 rebuilt and redeployed
-    # the frontend to produce a byte-identical result. The backend half of this
-    # workflow has had a path filter since it was written; the app half never
-    # got one.
-    #
-    # `workflow_dispatch` deliberately bypasses the gate: it is the escape hatch
-    # for redeploying the current main by hand (recovering a bad server state,
-    # forcing a rebuild after an out-of-band change), and dorny/paths-filter has
-    # no meaningful base to diff against on a manual run anyway.
+  # El deploy del app son DOS jobs desde el 2026-12-03: `build-app` compila y `deploy` publica.
+  #
+  # Por qué: hasta ese día el `nuxt build` del runner (6-9 min) arrancaba recién cuando la compuerta
+  # (gitleaks, lint, tests del app y del backend, ~3,5 min) terminaba en verde, y un merge tardaba
+  # 12-14 min en llegar a producción. La build no necesita el veredicto de los tests para empezar,
+  # sólo para publicarse: ahora corre al mismo tiempo que la compuerta, y lo único que espera los
+  # tests es `deploy`, que hace el `deploy.sh --artifact` de siempre.
+  #
+  # Lo que NO cambia de orden, y es a propósito:
+  #   - Nada toca el árbol de git del servidor antes de que la compuerta pase. `deploy.sh --check`
+  #     SINCRONIZA el árbol (sync-deploy-source.sh) antes de contestar, y ese árbol lo leen los
+  #     run-*.sh de los cron y autotranslate-job.mjs: preguntarle con `--check` antes de los tests
+  #     dejaría código sin testear al alcance de jobs de producción. Por eso `build-app` mira la
+  #     huella viva con un `cat` de `.output/.build-fingerprint` (más un `test -f` y un `curl`), que
+  #     no escribe nada y no depende de la versión de deploy.sh que tenga el servidor. Si cualquiera
+  #     de las tres cosas no da, compila: lento, nunca viejo.
+  #   - Lo que sube `build-app` (el tarball con app/.env horneado) va derecho a ~/.cache del
+  #     servidor, nunca a un artifact de Actions. Si la compuerta falla, `deploy` no corre y
+  #     `discard-app-build` borra el tarball; si todo eso también falla, deploy.sh borra cualquier
+  #     `app-*.tgz` de más de una hora en la próxima corrida.
+  #
+  # Un "Re-run failed jobs" que reintenta `deploy` sin `build-app` no encuentra el tarball (ya lo
+  # borró la limpieza) y falla avisando: hay que reintentar con "Re-run all jobs".
+  build-app:
+    name: Build app for deploy
+    needs: changes
+    # Las mismas condiciones de rama y de filtro que `deploy` abajo, sin las de la compuerta.
     #
     # Safe to gate on `app/**` because the Nuxt app is self-contained: no
     # workspaces, no `file:` deps, no alias in nuxt.config pointing outside
@@ -79,23 +117,45 @@ jobs:
     # silently never reaches production.
     if: >-
       !cancelled() &&
-      needs.secret-scan.result == 'success' &&
-      needs.test.result == 'success' &&
-      (needs.backend-test.result == 'success' || needs.backend-test.result == 'skipped') &&
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'push' && needs.changes.outputs.app == 'true'))
     runs-on: ubuntu-latest
+    # A stuck build must not hold the `production-deploy` queue for GitHub's default 6 hours, which
+    # is what the first stalled server build did on 2026-11-26. Here the build takes ~6 minutes.
+    timeout-minutes: 30
+    env:
+      # Path to the app dir on the server. Override with a repo variable if it ever moves. The build
+      # runs at this SAME path on the runner (see "Mount the checkout at the server's path").
+      APP_DIR: ${{ vars.DEPLOY_APP_DIR || '/root/cambio-uruguay/app' }}
+      # El puerto de la app en el servidor: el mismo APP_PORT de scripts/deploy.sh y de
+      # app/ecosystem.config.cjs.
+      APP_PORT: 3311
+      FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force && 'true' || 'false' }}
+    # Sin `outputs:` a propósito. Este job lee secretos (el paso `&ssh-prod`), y el runner DESCARTA
+    # todo output de job que contenga el valor de uno ("Skip output 'x' since it may contain
+    # secret"): con DEPLOY_PORT de cuatro dígitos, un hash de 64 hex lo contiene ~1 de cada 1.000
+    # veces, y la huella es la misma en cada reintento del mismo app/, así que el run fallaría igual
+    # en cada "Re-run". Lo que `deploy` necesita viaja por el servidor: la huella y el sha256 en
+    # `app-<sha>.meta`, al lado del tarball `app-<sha>.tgz`, los dos nombrados por `github.sha`.
     steps:
-      - name: Run remote deploy over SSH
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      # Los tres jobs que hablan con el servidor (`build-app`, `deploy` y `discard-app-build`) abren
+      # la conexión con este mismo paso: el ancla lo escribe una vez y los otros dos lo repiten con
+      # `*ssh-prod`.
+      - &ssh-prod
+        name: Open SSH to the server
         env:
           SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           HOST: ${{ secrets.DEPLOY_HOST }}
           PORT: ${{ secrets.DEPLOY_PORT }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          # Path to the app dir on the server. Override with a repo variable if
-          # it ever moves; defaults to the documented location in deploy.sh.
-          APP_DIR: ${{ vars.DEPLOY_APP_DIR || '/root/cambio-uruguay/app' }}
         run: |
           set -euo pipefail
           : "${SSH_KEY:?missing repository secret DEPLOY_SSH_KEY}"
@@ -108,12 +168,272 @@ jobs:
           chmod 600 ~/.ssh/deploy_key
           # Pin the host key (TOFU on first run) so the SSH session can't be MITM'd.
           ssh-keyscan -p "$PORT" -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          # One alias for the steps below, so none of them repeats host, port, user or key.
+          printf 'Host prod\n  HostName %s\n  Port %s\n  User %s\n  IdentityFile ~/.ssh/deploy_key\n  IdentitiesOnly yes\n  ServerAliveInterval 30\n' \
+            "$HOST" "$PORT" "$DEPLOY_USER" > ~/.ssh/config
+          chmod 600 ~/.ssh/config
 
-          # deploy.sh pulls main, builds into a staging dir, atomically swaps
-          # .output and `pm2 reload`s — the live site never goes down.
-          ssh -i ~/.ssh/deploy_key -p "$PORT" -o IdentitiesOnly=yes \
-            "$DEPLOY_USER@$HOST" \
-            "cd '$APP_DIR' && bash scripts/deploy.sh"
+      # nitro.externals.trace is false (nuxt.config): the server bundle imports vue, mongoose,
+      # firebase-admin and ~40 more packages by ABSOLUTE path from app/node_modules, and at run time
+      # it resolves them from the SERVER's app/node_modules. Built under the runner's workspace path,
+      # none of those imports would exist on the server. So the checkout is bind-mounted at the
+      # server's path and built there; scripts/externals-versions.mjs then records the versions it
+      # was built against, and the server refuses to swap if its own node_modules differ.
+      # (/root is made traversable only on this throwaway VM.)
+      - name: Mount the checkout at the server's path
+        run: |
+          set -euo pipefail
+          repo="${APP_DIR%/app}"
+          sudo chmod 755 /root
+          sudo mkdir -p "$repo"
+          sudo mount --bind "$GITHUB_WORKSPACE" "$repo"
+          test -f "$APP_DIR/nuxt.config.ts"
+
+      # Nuxt bakes app/.env into the server bundle (runtimeConfig defaults) and the file only exists
+      # on the server. It is never printed, and the last step removes it, the build and the key.
+      # The output that carries it goes straight to the server: never an Actions artifact, which on
+      # a public repository anyone can download.
+      - name: Bring app/.env from the server
+        run: |
+          set -euo pipefail
+          umask 077
+          ssh prod "cat '$APP_DIR/.env'" > "$APP_DIR/.env"
+          test -s "$APP_DIR/.env"
+
+      # The same recipe as build_fingerprint() in scripts/deploy.sh, computed BEFORE npm install,
+      # which may rewrite the lockfile. Node is this runner's.
+      - name: Fingerprint the build
+        id: fp
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          set -euo pipefail
+          tree="$(git rev-parse --verify -q 'HEAD:app')"
+          deps="$(cat package.json package-lock.json | sha256sum | cut -d' ' -f1)"
+          env_sum="$(sha256sum .env | cut -d' ' -f1)"
+          fp="$(printf 'app-tree=%s deps=%s node=%s env=%s\n' "$tree" "$deps" "$(node --version)" "$env_sum" |
+            sha256sum | cut -d' ' -f1)"
+          echo "fingerprint=$fp" >> "$GITHUB_OUTPUT"
+          echo "Fingerprint ${fp:0:12} (app tree ${tree:0:12}, node $(node --version))"
+
+      # SÓLO LECTURA (ver el comentario de arriba del job): las mismas tres condiciones con que
+      # deploy.sh saltea el build —la huella guardada en el `.output` vivo, su server/index.mjs y la
+      # app sana—, leídas sin tocar el árbol. `deploy` vuelve a confirmar con `deploy.sh --check`
+      # después de la compuerta.
+      #
+      # "Sana" es lo mismo que exige wait_healthy() de deploy.sh: tres 200 SEGUIDOS, porque pm2 reparte
+      # el socket round-robin y un solo 200 lo contesta una instancia arriba con la otra en crash-loop
+      # (o un worker huérfano con el build anterior). Con un solo curl este paso decía "no hay nada que
+      # compilar", `--check` decía `build` y el deploy fallaba sin nada compilado, con producción a
+      # medias. Con 10 intentos en vez de 40 es más estricto que wait_healthy(): ante la duda, compila.
+      - name: Look up the live build (read-only)
+        id: live
+        if: env.FORCE != 'true'
+        env:
+          FP: ${{ steps.fp.outputs.fingerprint }}
+        run: |
+          set -euo pipefail
+          live="$(ssh prod "cat '$APP_DIR/.output/.build-fingerprint' 2>/dev/null" || true)"
+          if [ "$live" != "$FP" ]; then
+            echo "El build vivo tiene otra huella (${live:0:12}); se compila."
+            exit 0
+          fi
+          if ! ssh prod "test -f '$APP_DIR/.output/server/index.mjs'"; then
+            echo "Misma huella pero sin .output/server/index.mjs en el servidor; se compila."
+            exit 0
+          fi
+          if ! ssh prod "bash -s -- $APP_PORT" <<'HEALTH'
+          hits=0
+          for _ in $(seq 1 10); do
+            if [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "http://127.0.0.1:$1/" || true)" = "200" ]; then
+              hits=$((hits + 1))
+              [ "$hits" -ge 3 ] && exit 0
+            else
+              hits=0
+            fi
+            sleep 2
+          done
+          exit 1
+          HEALTH
+          then
+            echo "Misma huella pero la app no contestó tres 200 seguidos en :$APP_PORT; se compila."
+            exit 0
+          fi
+          echo "El build vivo ya es ${FP:0:12} y contesta tres 200 seguidos: no hay nada que compilar."
+          echo "same=true" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies
+        if: steps.live.outputs.same != 'true'
+        working-directory: ${{ env.APP_DIR }}
+        run: npm install --force --no-audit --no-fund
+
+      # Same flags as the server build had: 12 GB of heap (the build's peak passed 10 GB with the 35
+      # locales, see scripts/deploy.sh). The runner has 16 GB.
+      - name: Build
+        if: steps.live.outputs.same != 'true'
+        working-directory: ${{ env.APP_DIR }}
+        env:
+          NODE_OPTIONS: --max-old-space-size=12288
+        run: npx nuxt build
+
+      - name: Package the build
+        id: pack
+        if: steps.live.outputs.same != 'true'
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          set -euo pipefail
+          test -f .output/server/index.mjs
+          node scripts/externals-versions.mjs write .output
+          tar -C .output -czf "$RUNNER_TEMP/app-output.tgz" .
+          echo "sha256=$(sha256sum "$RUNNER_TEMP/app-output.tgz" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          du -h "$RUNNER_TEMP/app-output.tgz"
+
+      # Sube el build al servidor y nada más: no lo desempaqueta ni lo publica. Queda en ~/.cache con
+      # permisos 600 hasta que `deploy` lo publique (deploy.sh lo borra al terminar, salga bien o mal)
+      # o `discard-app-build` lo borre porque la compuerta no pasó.
+      - name: Upload the build to the server
+        if: steps.live.outputs.same != 'true'
+        run: |
+          set -euo pipefail
+          REMOTE=".cache/cambio-uruguay-deploy/app-$GITHUB_SHA.tgz"
+          ssh prod "umask 077 && mkdir -p .cache/cambio-uruguay-deploy && cat > '$REMOTE'" < "$RUNNER_TEMP/app-output.tgz"
+
+      # Lo que `deploy` necesita de este job, por el servidor y no como output (ver arriba del job):
+      # la huella, y el sha256 del tarball si se compiló (vacío = no hubo nada que compilar). Va
+      # DESPUÉS de la subida: un registro con sha256 promete un tarball entero.
+      - name: Record the build for deploy
+        env:
+          FP: ${{ steps.fp.outputs.fingerprint }}
+          SUM: ${{ steps.pack.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          RECORD=".cache/cambio-uruguay-deploy/app-$GITHUB_SHA.meta"
+          printf 'fingerprint=%s\nsha256=%s\n' "$FP" "$SUM" |
+            ssh prod "umask 077 && mkdir -p .cache/cambio-uruguay-deploy && cat > '$RECORD'"
+
+      - name: Remove the secrets from the runner
+        if: always()
+        run: |
+          rm -f "$GITHUB_WORKSPACE/app/.env" "$RUNNER_TEMP/app-output.tgz" ~/.ssh/deploy_key ~/.ssh/config
+          rm -rf "$GITHUB_WORKSPACE/app/.output"
+
+  deploy:
+    name: Zero-downtime deploy
+    needs: [secret-scan, lint, test, backend-test, changes, build-app]
+    # Deploy only for pushes to main (and manual dispatch on main); never for PRs
+    # — AND only when the push actually touched the Nuxt app.
+    #
+    # Why the path gate: the app deploy used to run on every push to main
+    # regardless of what changed. Measured on the 15 commits up to 43f5861, 13
+    # of them touched zero files under `app/` — all 13 rebuilt and redeployed
+    # the frontend to produce a byte-identical result. The backend half of this
+    # workflow has had a path filter since it was written; the app half never
+    # got one.
+    #
+    # `workflow_dispatch` deliberately bypasses the gate (dorny/paths-filter has
+    # no meaningful base to diff against on a manual run). It no longer means
+    # "rebuild": `build-app` compares the live fingerprint read-only and skips
+    # the build when the app tree, the deps, Node and app/.env all match and the
+    # app answers 200; this job then confirms with `deploy.sh --check`. The
+    # `force` input is the escape hatch for rebuilding anyway (recovering a bad
+    # server state the health check cannot see).
+    #
+    # WHERE it builds (since 2026-11-27): on a runner (`build-app`), not on the
+    # server. From 26/11 16:30 to 27/11 three server builds in a row stalled for
+    # hours in the Nitro stage, with the box at 56-57 of 62 GB used by other
+    # projects and 13-16 GB in swap; the first one held this queue for GitHub's
+    # 6-hour limit. The server only checks, swaps and reloads: `deploy.sh
+    # --artifact`, with the same candidate SSR check and health checks as
+    # before. The manual fallback is still `bash scripts/deploy.sh` on the box.
+    if: >-
+      !cancelled() &&
+      needs.build-app.result == 'success' &&
+      needs.secret-scan.result == 'success' &&
+      needs.lint.result == 'success' &&
+      needs.test.result == 'success' &&
+      (needs.backend-test.result == 'success' || needs.backend-test.result == 'skipped') &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && needs.changes.outputs.app == 'true'))
+    runs-on: ubuntu-latest
+    # Sólo publica: el build ya está en el servidor. El publish tardó 51-144 s en las corridas
+    # medidas; el tope deja lugar a la espera de carga y a los dos health checks de deploy.sh.
+    timeout-minutes: 20
+    env:
+      APP_DIR: ${{ vars.DEPLOY_APP_DIR || '/root/cambio-uruguay/app' }}
+    steps:
+      - *ssh-prod
+
+      # El registro que dejó `build-app` al lado del tarball (huella y sha256; por qué no son outputs,
+      # arriba de build-app). Se lee y se borra en el mismo ssh, y los valores se validan antes de
+      # llegar a ninguna línea de comando.
+      - name: Read the build record
+        id: record
+        run: |
+          set -euo pipefail
+          RECORD=".cache/cambio-uruguay-deploy/app-$GITHUB_SHA.meta"
+          if ! meta="$(ssh prod "cat -- '$RECORD' && rm -f -- '$RECORD'")"; then
+            echo "::error::El registro del build de este run ya no está en el servidor (lo borró la limpieza de un intento anterior o tiene más de una hora). Reintentá con «Re-run all jobs», no con «Re-run failed jobs»."
+            exit 1
+          fi
+          fp="$(printf '%s\n' "$meta" | sed -n 's/^fingerprint=//p')"
+          sum="$(printf '%s\n' "$meta" | sed -n 's/^sha256=//p')"
+          if ! [[ "$fp" =~ ^[0-9a-f]{64}$ ]] || ! [[ "$sum" =~ ^([0-9a-f]{64})?$ ]]; then
+            echo "::error::El registro del build no trae una huella y un sha256 válidos."
+            exit 1
+          fi
+          echo "FP=$fp" >> "$GITHUB_ENV"
+          if [ -n "$sum" ]; then
+            echo "SUM=$sum" >> "$GITHUB_ENV"
+            echo "built=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # deploy.sh --artifact: sync the tree, checksum, unpack into the staging dir, external package
+      # versions, candidate SSR on a side port, swap, rolling reload, health checks, edge purge.
+      # Anything that fails before the swap leaves the live site untouched, and the tarball is
+      # deleted either way.
+      - name: Publish on the server
+        if: steps.record.outputs.built == 'true'
+        run: |
+          set -euo pipefail
+          REMOTE=".cache/cambio-uruguay-deploy/app-$GITHUB_SHA.tgz"
+          if ! ssh prod "test -s '$REMOTE'"; then
+            echo "::error::El build de este run ya no está en el servidor (lo borró la limpieza de un intento anterior o tiene más de una hora). Reintentá con «Re-run all jobs», no con «Re-run failed jobs»."
+            exit 1
+          fi
+          ssh prod "cd '$APP_DIR' && bash scripts/deploy.sh --artifact \"\$HOME/$REMOTE\" --fingerprint $FP --sha256 $SUM"
+
+      # `build-app` no compiló porque el build vivo ya tenía esta huella. Ahora que la compuerta pasó
+      # se le pregunta al servidor como antes: `--check` sincroniza el árbol (lo mismo que hacía este
+      # camino hasta el 2026-12-03) y confirma con el health check completo. Si en estos minutos el
+      # build vivo cambió o dejó de contestar, no hay nada compilado para publicar: se falla avisando.
+      - name: Confirm the live build (nothing to publish)
+        if: steps.record.outputs.built != 'true'
+        run: |
+          set -euo pipefail
+          ssh prod "cd '$APP_DIR' && bash scripts/deploy.sh --check $FP" | tee "$RUNNER_TEMP/check.log"
+          if ! grep -q 'DEPLOY_DECISION=skip' "$RUNNER_TEMP/check.log"; then
+            echo "::error::El build vivo dejó de coincidir o de contestar en los minutos que pasaron desde la consulta de build-app (que ya exige los mismos tres 200 seguidos). Volvé a correr el deploy con force=true."
+            exit 1
+          fi
+
+  # El tarball de `build-app` lleva app/.env horneado. Si `deploy` no lo publicó (la compuerta falló,
+  # el run se canceló, el publish abortó antes de su propia limpieza), se borra acá, con su registro.
+  # `rm -f`, así que da igual que deploy.sh ya lo haya borrado o que build-app no haya llegado a
+  # subir nada. Las rutas salen de `github.sha`, no de outputs de build-app (ver arriba de ese job).
+  discard-app-build:
+    name: Discard unpublished app build
+    needs: [build-app, deploy]
+    if: always() && needs.build-app.result != 'skipped' && needs.deploy.result != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - *ssh-prod
+      - name: Remove the build from the server
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          base=".cache/cambio-uruguay-deploy/app-$GITHUB_SHA"
+          ssh prod "rm -f -- '$base.tgz' '$base.meta'"
 
   # --- Root Express backend (index.ts, classes/, sync*.ts, ecosystem.config.js…)
   # This is a SEPARATE deploy surface from app/ above: different repo area,
@@ -126,6 +446,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       backend: ${{ steps.filter.outputs.backend }}
+      mcp: ${{ steps.filter.outputs.mcp }}
       app: ${{ steps.filter.outputs.app }}
       appTests: ${{ steps.filter.outputs.app == 'true' || steps.filter.outputs.appContracts == 'true' }}
       backendTests: ${{ steps.filter.outputs.backend == 'true' || steps.filter.outputs.backendContracts == 'true' }}
@@ -158,10 +479,21 @@ jobs:
               - 'classes/apikeys/validate.ts'
               - 'classes/monitor/types.ts'
               - 'classes/monitor/access.ts'
+              # emailTemplateParity.test.ts compara la plantilla de correos del backend con app/utils/emailTemplate.ts
+              - 'classes/email/template.ts'
               - 'classes/equipar/registry.ts'
               - 'classes/usefulapps/catalog.ts'
               # productosVidaParity.test.ts compara claves, orden, label y mlQueries[0] con app/utils/productosVidaCatalog.ts
               - 'classes/productosvida/registry.ts'
+              # emprendimientos.test.ts compara rubros, departamentos y la lectura de handles con app/utils/emprendimientos.ts
+              - 'classes/emprendimientos/taxonomy.ts'
+              - 'classes/emprendimientos/handles.ts'
+              # marketTrends.test.ts compara constantes, ventanas, tipos y `marketSlug` con
+              # app/utils/marketTrends.ts leyendo estos archivos como texto
+              - 'classes/markettrends/types.ts'
+              - 'classes/markettrends/build.ts'
+              - 'classes/markettrends/refresh.ts'
+              - 'classes/marketseries/cohorts.ts'
               # I3 (final review, Plan D): app/utils/priceEvents.ts hand-mirrors this file's calendar
               # array; a root-only edit here (e.g. the November-date manual update) must still run the
               # app suite so priceEventsCalendarParity.test.ts catches a mismatch before it deploys.
@@ -176,6 +508,11 @@ jobs:
               # otro autor. Mismo motivo que las dos líneas de `app/tests/unit/` en
               # `backendContracts`, al revés.
               - 'classes/revenueplan/value.ts'
+              # carOwnershipParity.test.ts corre el costo de tenerlo del backend y el del app sobre los
+              # mismos autos: la tarjeta (precalculada) y la ficha no pueden decir dos números.
+              - 'classes/autos/declaredCosts.ts'
+              - 'classes/autos/ownership.ts'
+              - 'classes/autos/size.ts'
             backendContracts:
               - 'app/utils/**'
               # La copia del MCP de la regla de "fuera de mercado": tests/market_outlier_parity.test.ts
@@ -197,6 +534,14 @@ jobs:
               # ese informe existe para no tener.
               - 'app/tests/unit/temaHuerfanas.test.ts'
               - 'app/tests/unit/enlacesDeContexto.test.ts'
+            # El MCP (pm2 currency-mcp) se despliega desde scripts/deploy-backend.sh, que llama a
+            # scripts/deploy-mcp.sh. Antes del 2026-12-03 no tenía filtro: sus tests no corrían en CI
+            # y un merge que sólo tocaba mcp/ no llegaba a producción hasta un deploy a mano.
+            mcp:
+              - 'mcp/**'
+              - 'scripts/deploy-mcp.sh'
+              - 'app/public/descargas/buscador-uruguay-skill.zip'
+              - '.github/workflows/deploy.yml'
             backend:
               - 'index.ts'
               - 'classes/**'
@@ -247,9 +592,28 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm test
 
+  mcp-test:
+    name: MCP unit tests
+    needs: changes
+    if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.mcp == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp
+    steps:
+      - uses: actions/checkout@v4
+      # 22.2 o más: scripts/pack-skill.mjs usa zlib.crc32 (test/skill.test.ts compara el .zip).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # mcp/package-lock.json está en .gitignore: se instala como en el VPS.
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npm test
+
   backend-deploy:
     name: Backend zero-downtime deploy
-    needs: [secret-scan, test, backend-test, changes, deploy]
+    needs: [secret-scan, lint, test, backend-test, mcp-test, changes, deploy]
     # `needs: deploy` (the app deploy job above) is not a functional dependency
     # — it exists purely to sequence the two deploy jobs so their SSH sessions
     # never `git pull` the SAME repo tree at the same time (see the race note in
@@ -259,11 +623,14 @@ jobs:
     if: >-
       always() &&
       needs.secret-scan.result == 'success' &&
-      needs.backend-test.result == 'success' &&
+      (needs.backend-test.result == 'success' ||
+      (needs.backend-test.result == 'skipped' && needs.changes.outputs.backend != 'true')) &&
+      (needs.mcp-test.result == 'success' || needs.mcp-test.result == 'skipped') &&
+      (needs.lint.result == 'success' || needs.lint.result == 'skipped') &&
       (needs.test.result == 'success' || needs.test.result == 'skipped') &&
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'push' && needs.changes.outputs.backend == 'true'))
+      (github.event_name == 'push' && (needs.changes.outputs.backend == 'true' || needs.changes.outputs.mcp == 'true')))
     runs-on: ubuntu-latest
     steps:
       - name: Run remote backend deploy over SSH
@@ -276,6 +643,9 @@ jobs:
           # if it ever moves; defaults to the documented location in
           # scripts/deploy-backend.sh.
           REPO_DIR: ${{ vars.DEPLOY_REPO_DIR || '/root/cambio-uruguay' }}
+          # Sin `--force`, deploy-backend.sh saltea npm install, tsc y el reload de la API si la
+          # huella coincide con la del dist/ vivo (el registro de los jobs de pm2 corre siempre).
+          FORCE_FLAG: ${{ github.event_name == 'workflow_dispatch' && inputs.force && '--force' || '' }}
         run: |
           set -euo pipefail
           : "${SSH_KEY:?missing repository secret DEPLOY_SSH_KEY}"
@@ -297,7 +667,7 @@ jobs:
           # Deploy section.
           ssh -i ~/.ssh/deploy_key -p "$PORT" -o IdentitiesOnly=yes \
             "$DEPLOY_USER@$HOST" \
-            "cd '$REPO_DIR' && bash scripts/deploy-backend.sh"
+            "cd '$REPO_DIR' && bash scripts/deploy-backend.sh $FORCE_FLAG"
 
   # --- Los PRs propios se aprueban, se mergean y se despliegan solos ---------------------------
   # Los abren las sesiones de Claude (la corrida diaria en la nube, sesiones locales) con la cuenta
@@ -310,30 +680,34 @@ jobs:
   # create and approve pull requests"), que es otra identidad que la del último push.
   #
   # Compuerta: gitleaks + los tests unitarios de cada paquete tocado, los mismos que bloquean el
-  # deploy de `main`. `E2E` / Playwright NO bloquea, igual que no bloquea el deploy.
+  # deploy de `main`. El e2e sólo frena el merge de un PR con la etiqueta `e2e-gate` (paso «Wait for
+  # the e2e suite»); para el resto corre después del merge sobre `main`. Nunca bloquea el deploy.
   #
   # Sólo PRs del dueño, desde una rama de este mismo repo, contra `main`. Para frenar uno: dejarlo
   # en borrador o ponerle la etiqueta `no-automerge`.
   #
   # El deploy se DISPARA a mano después del merge: un push hecho con el GITHUB_TOKEN no dispara
   # workflows (regla de GitHub contra bucles), así que el `on: push` de arriba nunca vería este
-  # merge. `workflow_dispatch` sí está permitido, y ese camino corre los tests sobre `main` y
-  # despliega app y backend enteros (ver el comentario del job `deploy`).
+  # merge. `workflow_dispatch` sí está permitido, y ese camino corre los tests sobre `main` y llama
+  # a los dos deploys; cada uno compila sólo si su huella cambió respecto de lo que ya sirve el VPS
+  # (ver el comentario del job `deploy`), así que el lado que el PR no tocó termina en segundos.
   automerge:
     name: Auto-approve + merge
-    needs: [secret-scan, test, backend-test, changes]
+    needs: [secret-scan, lint, test, backend-test, mcp-test, changes]
     if: >-
       !cancelled() &&
       github.event_name == 'pull_request' &&
-      github.event.pull_request.draft == false &&
+      (github.event.pull_request.draft == false || startsWith(github.event.pull_request.head.ref, 'diaria/')) &&
       github.event.pull_request.base.ref == 'main' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.login == github.repository_owner &&
       !contains(github.event.pull_request.labels.*.name, 'no-automerge') &&
       needs.changes.result == 'success' &&
       needs.secret-scan.result == 'success' &&
+      (needs.lint.result == 'success' || needs.lint.result == 'skipped') &&
       (needs.test.result == 'success' || needs.test.result == 'skipped') &&
-      (needs.backend-test.result == 'success' || needs.backend-test.result == 'skipped')
+      (needs.backend-test.result == 'success' || needs.backend-test.result == 'skipped') &&
+      (needs.mcp-test.result == 'success' || needs.mcp-test.result == 'skipped')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -343,12 +717,59 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       PR: ${{ github.event.pull_request.number }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-      DEPLOYS: ${{ needs.changes.outputs.app == 'true' || needs.changes.outputs.backend == 'true' }}
+      DEPLOYS: ${{ needs.changes.outputs.app == 'true' || needs.changes.outputs.backend == 'true' || needs.changes.outputs.mcp == 'true' }}
     steps:
+      # Las ramas del ejecutor diario (docs/seo/daily-improvement-agent.md) se mergean aunque lleguen en
+      # borrador: entre el 22/11 y el 2/12/2026 el agente abrió nueve así «para que el dueño decida», la
+      # compuerta los salteó, y cada uno dejó reservadas sus rutas para las corridas siguientes.
+      - name: Mark ready
+        if: github.event.pull_request.draft
+        run: gh pr ready "$PR" --repo "$GITHUB_REPOSITORY"
+      # El e2e (e2e.yml, job «Playwright») corre en todo PR que toca app/ y hasta el 2026-12-02 no
+      # frenaba nada: la suite vivía en rojo (17 fallas viejas) y una falla nueva no se distinguía.
+      # #568 mergeó con 20 pruebas nuevas en rojo en su primera vuelta. Con la suite en verde, se
+      # espera su resultado sobre ESTE commit y sólo se mergea si pasó. No frena el deploy de main
+      # ni la corrida nocturna (la suite usa la API pública en vivo; ver e2e.yml): frena el merge
+      # automático, que es donde una regresión todavía no llegó a producción. Cada prueba tiene un
+      # reintento en CI (playwright.config.ts), así que un corte de red ajeno no frena un PR.
+      #
+      # Se espera la CORRIDA COMPLETA del PR (e2e.yml, evento pull_request, este commit), no «el último
+      # check llamado Playwright»: hasta el 2026-12-03 un dispatch de un solo spec sobre el mismo commit
+      # también publicaba ese check, y un spec en verde podía contar como la suite entera (57ee00ef,
+      # #616). La corrida completa es verde sólo si su job «Playwright» juntó las cuatro particiones y
+      # cubrió todas las pruebas declaradas (app/scripts/e2e-merge-check.mjs).
+      #
+      # Desde el 2026-12-03 esta espera es OPCIONAL: sólo un PR con la etiqueta `e2e-gate` la hace.
+      # El dueño eligió velocidad con un margen de fallo aceptado: un PR común se mergea con gitleaks
+      # y los tests unitarios (~4-5 min en vez de ~38), y la suite completa corre igual DESPUÉS del
+      # merge sobre `main` (paso «Dispatch e2e on main» de abajo). No frena el deploy; si queda en
+      # rojo abre el issue «E2E de main en rojo» (e2e.yml, job nightly-alert) y se corre a mano.
+      - name: Wait for the e2e suite (Playwright)
+        if: needs.changes.outputs.app == 'true' && contains(github.event.pull_request.labels.*.name, 'e2e-gate')
+        timeout-minutes: 80
+        run: |
+          set -euo pipefail
+          for _ in $(seq 1 160); do
+            run="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow e2e.yml --event pull_request \
+              --commit "$HEAD_SHA" --limit 10 --json databaseId,status,conclusion,createdAt,url \
+              --jq 'sort_by(.createdAt) | last // empty')"
+            if [ -n "$run" ] && [ "$(jq -r .status <<<"$run")" = "completed" ]; then
+              conclusion="$(jq -r .conclusion <<<"$run")"
+              link="$(jq -r .url <<<"$run")"
+              # Cancelada no es un veredicto: «Mark ready» (arriba) dispara otra corrida que cancela la
+              # que estaba en curso (concurrencia por rama). Se espera a la siguiente.
+              if [ "$conclusion" = "cancelled" ]; then sleep 30; continue; fi
+              if [ "$conclusion" = "success" ]; then echo "Playwright en verde: $link"; exit 0; fi
+              echo "::error::Playwright terminó «$conclusion» sobre ${HEAD_SHA:0:8}: $link — no se mergea."
+              exit 1
+            fi
+            sleep 30
+          done
+          echo "::error::Playwright no terminó en 80 minutos sobre ${HEAD_SHA:0:8}."; exit 1
       - name: Approve
         run: |
           gh pr review "$PR" --repo "$GITHUB_REPOSITORY" --approve \
-            --body "Aprobado automáticamente: gitleaks y tests unitarios en verde sobre ${HEAD_SHA:0:8}."
+            --body "Aprobado automáticamente: gitleaks, tests unitarios y e2e en verde sobre ${HEAD_SHA:0:8}."
       # `--repo` explícito: sin él gh intenta borrar también la rama local y no hay checkout.
       # `--match-head-commit`: si alguien empujó mientras corrían los tests, no se mergea algo que
       # no se probó; el push nuevo dispara su propia corrida.
@@ -356,6 +777,21 @@ jobs:
         run: |
           gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --squash --delete-branch \
             --match-head-commit "$HEAD_SHA"
+      # La suite e2e completa sobre `main`, después del merge (el merge con el GITHUB_TOKEN no dispara
+      # `on: push`). No frena nada: un rojo abre el issue «E2E de main en rojo». Una ráfaga de merges
+      # se junta sola (e2e.yml: en `main` no se cancela la que corre y queda una sola pendiente).
+      - name: Dispatch e2e on main
+        if: needs.changes.outputs.app == 'true'
+        run: gh workflow run e2e.yml --repo "$GITHUB_REPOSITORY" --ref main
+      # El merge con el GITHUB_TOKEN no dispara `on: push` ni `workflow_run`, así que skill.yml no
+      # se enteraba y el .zip del Agent Skill quedaba viejo hasta el cron diario (1/12/2026).
+      # workflow_dispatch es lo único que ese token puede lanzar.
+      - name: Dispatch Agent Skill zip
+        run: |
+          if gh pr diff "$PR" --repo "$GITHUB_REPOSITORY" --name-only \
+            | grep -qE '^(skills/|plugins/|\.claude-plugin/|\.github/workflows/skill\.yml$)'; then
+            gh workflow run skill.yml --repo "$GITHUB_REPOSITORY" --ref main
+          fi
       # El grupo `production-deploy` admite UN run pendiente: el que llega después reemplaza al que
       # espera. Pasó el mismo día en que nació este job: los dispatch de #38 y #35 quedaron en cola
       # y un push de otra sesión que sólo tocaba el backend los canceló, así que el frontend no se

@@ -221,7 +221,7 @@
         </thead>
         <tbody>
           <tr v-for="row in RETIREMENT_AMOUNTS_2026" :key="row.label">
-            <td data-label="Concepto">{{ row.label }}</td>
+            <td data-label="">{{ row.label }}</td>
             <td data-label="Monto mensual">{{ formatUYU(row.amount, 0) }}</td>
           </tr>
         </tbody>
@@ -338,17 +338,11 @@
 
     <section>
       <h2 class="text-h6 font-weight-bold mb-3">Seguí leyendo</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn
-          v-for="link in relatedLinks"
-          :key="link.to"
-          :to="localePath(link.to)"
-          variant="tonal"
-          size="small"
-        >
-          {{ link.label }}
-        </VBtn>
-      </div>
+      <RowList>
+        <RowItem v-for="link in relatedLinks" :key="link.to" :to="localePath(link.to)">{{
+          link.label
+        }}</RowItem>
+      </RowList>
     </section>
   </VContainer>
 </template>
@@ -494,7 +488,6 @@ useHead(() => ({
 
 .warn-card {
   background: rgb(var(--v-theme-primary), 0.12);
-  border-left: 4px solid rgb(var(--v-theme-primary));
 }
 
 .callout-title {

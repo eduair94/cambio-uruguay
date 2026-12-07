@@ -11,15 +11,10 @@
 //
 // The store upserts on Reddit's post id, making repeated calls idempotent.
 import { refreshRedditTopics } from '../../utils/redditTopicsStore'
+import { requireSharedToken } from '../../utils/requireSharedToken'
 
 export default defineEventHandler(async event => {
-  const required = useRuntimeConfig().redditRefreshToken as string | undefined
-  if (required) {
-    const provided = getHeader(event, 'x-reddit-token') || String(getQuery(event).token || '')
-    if (provided !== required) {
-      throw createError({ statusCode: 401, statusMessage: 'No autorizado' })
-    }
-  }
+  requireSharedToken(event, useRuntimeConfig().redditRefreshToken, 'x-reddit-token')
 
   const query = getQuery(event)
   const topics = await refreshRedditTopics({

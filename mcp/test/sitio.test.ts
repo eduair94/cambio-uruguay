@@ -80,6 +80,15 @@ describe("read_page", () => {
     expect(out.text).toContain("read_page con offset=8000");
   });
 
+  // Claude Code (y otros clientes) le pasan al modelo el structuredContent cuando existe, no el
+  // texto: sin el cuerpo acá, el modelo veía sólo título y largo de la página (medido 30/11/2026).
+  it("carries the page text in the structured content too", async () => {
+    const { site } = fakeSite({ "/api/site/page": page });
+    const out = await readPage(site, { page: "/alquilar-en-uruguay" });
+    expect(out.data.text).toBe(page.text);
+    expect(out.data.nextOffset).toBe(8000);
+  });
+
   it("only reads the site's own pages", async () => {
     const { site, calls } = fakeSite({});
     await expect(readPage(site, { page: "https://example.com/x" })).rejects.toBeInstanceOf(UserInputError);

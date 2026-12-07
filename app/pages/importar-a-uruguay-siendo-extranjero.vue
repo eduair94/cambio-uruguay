@@ -33,7 +33,7 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
           </div>
         </div>
 
-        <ol class="route-strip mt-5" aria-label="Cómo se determina el régimen">
+        <ol class="route-strip cu-list-reset" aria-label="Cómo se determina el régimen">
           <li>
             <span>1</span>
             Documento
@@ -65,6 +65,7 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
           <legend>¿Qué documento vas a tener?</legend>
           <VBtnToggle
             v-model="documentStatus"
+            density="default"
             color="primary"
             mandatory
             divided
@@ -87,6 +88,7 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
           <legend>¿Dónde se origina la compra?</legend>
           <VBtnToggle
             v-model="purchaseOrigin"
+            density="default"
             color="primary"
             mandatory
             divided
@@ -348,43 +350,25 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
           </h2>
         </div>
 
-        <ol class="plan-list">
-          <li>
-            <span class="plan-index">1</span>
-            <div>
-              <h3>Definí si vas a tramitar residencia</h3>
-              <p>
-                Las personas de países Mercosur y asociados pueden solicitar residencia temporaria
-                por hasta dos años y luego obtener documento uruguayo. Es una decisión migratoria,
-                no un atajo aduanero: evaluá costos, agenda y documentación para tu estadía.
-              </p>
-            </div>
-          </li>
-          <li>
-            <span class="plan-index">2</span>
-            <div>
-              <h3>Usá siempre tus propios datos</h3>
-              <p>
-                Para la franquicia deben coincidir titular de la compra, medio de pago y
-                destinatario. No uses la cédula o franquicia de un amigo: el paquete puede quedar
-                retenido o perder el beneficio.
-              </p>
-            </div>
-          </li>
-          <li>
-            <span class="plan-index">3</span>
-            <div>
-              <h3>Confirmá producto, operador y costo total</h3>
-              <p>
-                Verificá que el producto no esté prohibido, gravado por IMESI o sujeto a un permiso
-                especial. Después sumá factura, impuesto, flete y cargos de manejo antes de comparar
-                con el precio local.
-              </p>
-            </div>
-          </li>
-        </ol>
+        <StepList>
+          <StepListItem :n="1" title="Definí si vas a tramitar residencia" title-tag="h3">
+            Las personas de países Mercosur y asociados pueden solicitar residencia temporaria por
+            hasta dos años y luego obtener documento uruguayo. Es una decisión migratoria, no un
+            atajo aduanero: evaluá costos, agenda y documentación para tu estadía.
+          </StepListItem>
+          <StepListItem :n="2" title="Usá siempre tus propios datos" title-tag="h3">
+            Para la franquicia deben coincidir titular de la compra, medio de pago y destinatario.
+            No uses la cédula o franquicia de un amigo: el paquete puede quedar retenido o perder el
+            beneficio.
+          </StepListItem>
+          <StepListItem :n="3" title="Confirmá producto, operador y costo total" title-tag="h3">
+            Verificá que el producto no esté prohibido, gravado por IMESI o sujeto a un permiso
+            especial. Después sumá factura, impuesto, flete y cargos de manejo antes de comparar con
+            el precio local.
+          </StepListItem>
+        </StepList>
 
-        <div class="action-row">
+        <div class="action-row cu-actions">
           <VBtn
             :to="localePath('/herramientas/carrito-importacion')"
             color="primary"
@@ -793,9 +777,6 @@ useHead(() => ({
   display: flex;
   align-items: center;
   gap: 0;
-  padding: 0;
-  margin: 0;
-  list-style: none;
 }
 
 .route-strip li {
@@ -920,16 +901,14 @@ useHead(() => ({
 }
 
 .scenario-row h3,
-.channel-row h3,
-.plan-list h3 {
+.channel-row h3 {
   margin-bottom: 6px;
   font-size: 1.05rem;
   font-weight: 800;
 }
 
 .scenario-row p,
-.channel-row p,
-.plan-list p {
+.channel-row p {
   max-width: 72ch;
   margin-bottom: 0;
   line-height: 1.65;
@@ -1047,33 +1026,6 @@ useHead(() => ({
   padding: 40px;
   background: rgba(var(--v-theme-secondary), 0.08);
   border-radius: 16px;
-}
-
-.plan-list {
-  display: grid;
-  gap: 24px;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.plan-list li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 18px;
-  align-items: start;
-}
-
-.plan-index {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  color: #fff;
-  font-weight: 800;
-  background: #1565c0;
-  border-radius: 12px;
-  box-shadow: 4px 6px 14px rgba(0, 0, 0, 0.2);
 }
 
 .action-row {

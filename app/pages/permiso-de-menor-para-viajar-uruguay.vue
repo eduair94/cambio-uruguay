@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Permiso de menor para salir de Uruguay: cuándo hace falta y cuánto sale
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         El dato que decide el viaje no es el precio: es el documento con el que viaja el chico. Con
         <strong>pasaporte uruguayo común vigente el permiso no se exige</strong> —lo dice la ficha
         de gub.uy y lo exceptúa el artículo 18 del Decreto 394/009—, y tampoco si viaja con sus dos
@@ -15,7 +15,7 @@
         >.
       </p>
 
-      <VCard class="answer-card pa-5 pa-md-6" variant="flat">
+      <VCard class="answer-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-airplane-check" color="primary" class="mr-3 mt-1" />
           <div>
@@ -50,7 +50,7 @@
         </thead>
         <tbody>
           <tr v-for="waiver in PERMIT_WAIVERS" :key="waiver.id">
-            <td data-label="El caso">
+            <td data-label="">
               <span class="font-weight-medium">{{ waiver.caso }}</span>
             </td>
             <td data-label="Qué hay que probar">{{ waiver.prueba ?? '—' }}</td>
@@ -58,7 +58,7 @@
         </tbody>
       </VTable>
 
-      <VCard class="note-card pa-5 mt-6" variant="flat">
+      <VCard class="note-card cu-surface pa-5 mt-6" variant="flat">
         <p class="note-text mb-0">
           <strong>El pasaporte es la vía más barata sólo a veces.</strong> Si el menor ya lo tiene
           vigente, el permiso desaparece del trámite. Si hay que sacarlo, es otro arancel y otra
@@ -87,7 +87,7 @@
 
       <VRow v-if="arancelHoy" class="mb-2">
         <VCol cols="12" md="5">
-          <VCard class="fee-card pa-5" variant="flat">
+          <VCard class="fee-card cu-surface pa-5" variant="flat">
             <div class="text-overline mb-1">Una salida, un menor</div>
             <div class="fee-figure">{{ arancelHoy }}</div>
             <p class="note-text mb-0 text-medium-emphasis">
@@ -160,7 +160,7 @@
         </tbody>
       </VTable>
 
-      <VCard class="note-card pa-5 mt-6" variant="flat">
+      <VCard class="note-card cu-surface pa-5 mt-6" variant="flat">
         <p class="note-text mb-0">
           <strong>El menor no tiene que ir.</strong> La ficha lo dice con esas palabras: no es
           necesario que acompañe a sus padres en la tramitación. Quienes sí tienen que presentarse
@@ -181,7 +181,7 @@
 
       <VRow>
         <VCol v-for="power in PERMIT_POWERS" :key="power.donde" cols="12" md="6">
-          <VCard class="fact-card pa-5 h-100" variant="flat">
+          <VCard class="cu-surface pa-5 h-100" variant="flat">
             <div class="text-overline mb-1">{{ power.donde }}</div>
             <div class="fee-figure mb-2">{{ power.dias }} días</div>
             <p class="note-text mb-0">{{ power.letraChica }}</p>
@@ -229,7 +229,7 @@
         indica cuántas salidas se autorizan y con qué persona mayor de edad. El arancel sube con
         cada salida pedida, no con el plazo.
       </p>
-      <VCard class="warn-card pa-5" variant="flat">
+      <VCard class="warn-card cu-surface pa-5" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-gavel" color="warning" class="mr-3 mt-1" />
           <p class="note-text mb-0">
@@ -268,7 +268,7 @@
       <VCard
         v-for="item in PERMIT_UNPUBLISHED"
         :key="item.dato"
-        class="unpublished-card pa-5 mb-4"
+        class="cu-surface pa-5 mb-4"
         variant="flat"
       >
         <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ item.dato }}</h3>
@@ -506,12 +506,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .sources-note {
   max-width: 72ch;
@@ -529,19 +523,9 @@ useHead(() => ({
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.25;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
-.answer-card,
-.note-card,
-.warn-card,
-.fact-card,
-.fee-card,
-.unpublished-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 14px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .answer-card,
 .fee-card {
   background: rgba(var(--v-theme-primary), 0.06);
@@ -577,15 +561,15 @@ useHead(() => ({
   line-height: 1.5;
 }
 .sources-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
 }
 .sources-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .faq-panels {
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
 }
 </style>

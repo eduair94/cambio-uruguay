@@ -7,15 +7,13 @@ import { searchUsedCars } from "../cars/search.js";
 import { safe } from "../output.js";
 import type { SiteApi } from "../site.js";
 import { READ_ONLY } from "./annotations.js";
+import { DEPARTMENTS } from "./departments.js";
 
 export const CAR_TOOLS = ["search_used_cars", "find_car_opportunities", "get_car", "car_model_prices", "car_declared_risks", "car_market_report"] as const;
 
 const FUELS = ["nafta", "diesel", "electrico", "hibrido", "gnc"] as const;
 const BODIES = ["sedan", "hatchback", "suv", "pickup", "rural", "furgon", "monovolumen", "coupe", "cabriolet"] as const;
-const DEPARTMENTS = [
-  "Artigas", "Canelones", "Cerro Largo", "Colonia", "Durazno", "Flores", "Florida", "Lavalleja", "Maldonado", "Montevideo",
-  "Paysandú", "Río Negro", "Rivera", "Rocha", "Salto", "San José", "Soriano", "Tacuarembó", "Treinta y Tres",
-] as const;
+const SIZES = ["mini", "chico", "mediano", "grande", "muy_grande"] as const;
 
 const subject = {
   priceMaxUsd: z.number().positive().max(1_000_000).optional().describe("Precio máximo en dólares."),
@@ -50,6 +48,7 @@ export function registerCars(server: McpServer, site: SiteApi): void {
         fuel: subject.fuel,
         transmission: subject.transmission,
         body: subject.body,
+        size: z.enum(SIZES).optional().describe("Tamaño por el largo, entre los autos de su tipo (mini = segmento A, chico = B, mediano = C, grande = D). Un aviso sin medidas no aparece."),
         doors: z.number().int().min(2).max(5).optional().describe("Puertas."),
         color: z.string().max(20).optional().describe('Color sin tildes: "blanco", "gris", "plata", "rojo", "negro", "marron"…'),
         department: subject.department,

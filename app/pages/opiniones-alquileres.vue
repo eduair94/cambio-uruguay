@@ -18,7 +18,8 @@
       fila con la respuesta sola es una respuesta completa, no una a medias.
     </p>
 
-    <VAlert v-if="notice" :type="notice.type" variant="tonal" class="mb-4">{{
+    <LoadingState v-if="pending" variant="block" class="mb-4" label="Cargando las opiniones…" />
+    <VAlert v-else-if="notice" :type="notice.type" variant="tonal" class="mb-4">{{
       notice.text
     }}</VAlert>
 
@@ -220,9 +221,10 @@ try {
   pending.value = false
 }
 
-/** One notice instead of the dashboard while it cannot be shown: loading, refused, failed, empty. */
+/** One notice instead of the dashboard while it cannot be shown: refused, failed, empty (the
+ *  loading state is a LoadingState of its own). */
 const notice = computed<{ type: 'info' | 'error' | 'warning'; text: string } | null>(() => {
-  if (pending.value) return { type: 'info', text: 'Cargando…' }
+  if (pending.value) return null
   if (forbidden.value)
     return { type: 'error', text: 'Esta cuenta no está en la lista de administradores.' }
   if (!data.value) return { type: 'warning', text: `No se pudo leer. ${hint.value}` }

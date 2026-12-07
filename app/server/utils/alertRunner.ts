@@ -6,8 +6,13 @@ export interface RunnerDeps {
   loadActiveAlerts: () => Promise<any[]>
   fetchRates: () => Promise<any[]>
   bestRate: (rows: any[], currency: any, kind: any, origin: string) => number | null
+  /**
+   * Los contactos de la alerta. Recibe la alerta entera porque una alerta sin cuenta
+   * (server/utils/guestAlerts.ts) trae su propio correo, confirmado, y no tiene usuario.
+   */
   getUserContacts: (
-    uid: string
+    uid: string,
+    alert?: { guestEmail?: string | null }
   ) => Promise<{ email: string | null; fcmTokens: string[]; telegramChatId: string | null }>
   persistAlert: (id: string, patch: Record<string, unknown>) => Promise<void>
   /**
@@ -18,8 +23,17 @@ export interface RunnerDeps {
   claimAlert: (id: string, at: Date) => Promise<boolean>
   pruneTokens: (uid: string, tokens: string[]) => Promise<void>
   push: (tokens: string[], title: string, body: string) => Promise<string[]>
-  /** `alertId` lets the email carry that alert's one-click unsubscribe link. */
-  email: (to: string, subject: string, text: string, alertId: string) => Promise<void>
+  /**
+   * `alertId` lets the email carry that alert's one-click unsubscribe link; `guest` drops the link
+   * to the account, which an alert without one does not have.
+   */
+  email: (
+    to: string,
+    subject: string,
+    text: string,
+    alertId: string,
+    guest?: boolean
+  ) => Promise<void>
   telegram: (chatId: string, text: string) => Promise<boolean>
   now: number
   log?: (message: string) => void
@@ -54,7 +68,7 @@ export async function runAlertsCheck(
     const { title, body } = alertText(a, rate as number)
     let contacts: Awaited<ReturnType<RunnerDeps['getUserContacts']>>
     try {
-      contacts = await deps.getUserContacts(a.uid)
+      contacts = await deps.getUserContacts(a.uid, a)
     } catch (e: any) {
       // Ya está reclamada: una excepción acá no puede cortar las alertas que siguen.
       warn('contactos', e)
@@ -76,7 +90,9 @@ export async function runAlertsCheck(
       })
     }
     if (a.channels?.email && contacts.email) {
-      await attempt('email', () => deps.email(contacts.email as string, title, body, String(a._id)))
+      await attempt('email', () =>
+        deps.email(contacts.email as string, title, body, String(a._id), Boolean(a.guestEmail))
+      )
     }
     if (a.channels?.telegram && contacts.telegramChatId) {
       await attempt('telegram', () =>

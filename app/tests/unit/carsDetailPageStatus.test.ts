@@ -9,8 +9,12 @@ import ts from 'typescript'
 import * as vue from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import * as cars from '../../utils/cars'
+import * as carCare from '../../utils/carCare'
+import * as carConsumption from '../../utils/carConsumption'
+import * as carSize from '../../utils/carSize'
 import * as carsRisk from '../../utils/carsRisk'
 import * as carsSpecs from '../../utils/carsSpecs'
+import * as vehicleCosts from '../../utils/vehicleCosts'
 import type { PublicCarListing } from '../../utils/carsPublic'
 
 // La ficha de un aviso de auto, ejecutada tal cual está escrita, con un aviso que YA NO ESTÁ.
@@ -106,8 +110,12 @@ async function setupPage(scenario: Scenario) {
           withAsyncContext: (getAwaitable: () => unknown) => [getAwaitable(), () => {}],
         },
         '~/utils/cars': cars,
+        '~/utils/carCare': carCare,
+        '~/utils/carConsumption': carConsumption,
+        '~/utils/carSize': carSize,
         '~/utils/carsRisk': carsRisk,
         '~/utils/carsSpecs': carsSpecs,
+        '~/utils/vehicleCosts': vehicleCosts,
       }
       if (name in modules) return modules[name]
       throw new Error(`Unexpected module ${name}`)
@@ -117,6 +125,8 @@ async function setupPage(scenario: Scenario) {
     watch: vue.watch,
     useRoute: () => ({ params: { key: ADVERT }, path: event.path, query: {} }),
     useLocalePath: () => (path: string) => path,
+    useCarEconomyUnit: () => ({ unit: vue.ref('distance'), set: () => {} }),
+    useCarCostPreference: () => vue.ref(null),
     $fetch: fetchAdvert,
     // Lo mismo que hace `useAsyncData` de Nuxt con un handler que tira: el error queda en
     // `error.value`, nunca sale de setup (nuxt/dist/app/composables/asyncData.js).

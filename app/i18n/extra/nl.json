@@ -260,7 +260,10 @@
     "regulatedAria": "De tarieven zijn gebaseerd op het officiële register van de Centrale Bank van Uruguay (BCU).",
     "houses": "Meer dan 40 ruilhuizen",
     "updated": "Wordt elke 10 minuten bijgewerkt.",
-    "reviews": "Trustpilot-recensies"
+    "reviews": "Trustpilot-recensies",
+    "since": "Online sinds {year}",
+    "sinceAria": "Kopieën van de site die sinds {date} door het Internet Archive zijn opgeslagen.",
+    "updatedAria": "Bekijk wanneer elk huis voor het laatst is bijgewerkt."
   },
   "a11y": {
     "swap": "Wissel valuta's",
@@ -372,7 +375,7 @@
     "nav": "Nieuws",
     "title": "Uruguay dollar nieuws",
     "metaTitle": "Uruguayaans dollarnieuws vandaag",
-    "metaDescription": "Het laatste nieuws over de wisselkoers van de Amerikaanse dollar en de economie in Uruguay, gedurende de dag bijgewerkt. Vergelijk vervolgens de koersen van meer dan 40 wisselkantoren.",
+    "metaDescription": "Tot wel 12 krantenkoppen met een waarde van $12, elk met vermelding van de bron en hoe lang geleden ze verschenen, worden elke 30 minuten opnieuw voorgelezen, plus een AI-samenvatting en de actuele koers ernaast.",
     "intro": "Volg het laatste nieuws over de dollar, de Uruguayaanse peso en de economie van het land. We verzamelen de belangrijkste nieuwsberichten van de belangrijkste bronnen, zodat u de context begrijpt voordat u koopt of verkoopt, en vergelijken vervolgens de actuele wisselkoers.",
     "updatedAuto": "De updates worden gedurende de dag automatisch bijgewerkt.",
     "readMore": "Lees het op de bron.",
@@ -389,7 +392,7 @@
     "nav": "Economie",
     "title": "Uruguayaans economisch nieuws",
     "metaTitle": "Uruguayaans economisch nieuws vandaag",
-    "metaDescription": "Het laatste nieuws over de Uruguayaanse economie, onderverdeeld per onderwerp —inflatie, werkgelegenheid en lonen, bedrijven, de centrale bank, buitenlandse handel en begroting — verzameld uit belangrijke nieuwsbronnen, aangevuld met een door AI gegenereerde samenvatting.",
+    "metaDescription": "Tot wel 36 nieuwsberichten verdeeld over zes thema's — CPI, werkgelegenheid, bedrijven, de centrale bank, handel en begroting —, elk met vermelding van de bron en het tijdstip, die elke 30 minuten opnieuw worden voorgelezen.",
     "intro": "Volg de Uruguayaanse economie op één plek: we verzamelen de belangrijkste nieuwsberichten van de belangrijkste media per onderwerp —inflatie, werkgelegenheid en lonen, bedrijven, de centrale bank, buitenlandse handel en begroting— plus een AI-briefing die de dag samenvat.",
     "updatedAuto": "De updates worden gedurende de dag automatisch bijgewerkt.",
     "readMore": "Lees het op de bron.",
@@ -490,33 +493,45 @@
     "cta": "Vergelijk tarieven"
   },
   "tour": {
-    "start": "Maak een rondleiding",
+    "start": "Hoe werkt het? (30 s)",
     "next": "Volgende",
     "prev": "Rug",
     "done_btn": "Klaar",
     "welcome": {
-      "title": "Welkom bij Cambio Uruguay",
-      "desc": "Een korte rondleiding van 30 seconden over hoe u de beste wisselkoers krijgt. U kunt de video op elk gewenst moment sluiten."
-    },
-    "converter": {
-      "title": "Live converter",
-      "desc": "Wissel de dollar en meer dan 14 andere valuta om tegen de actuele wisselkoers."
-    },
-    "recommend": {
-      "title": "Waar kan ik me omkleden?",
-      "desc": "Wij vertellen u welke wisselkantoor het beste betaalt voor uw geld."
-    },
-    "promo": {
-      "title": "Zie hoe het werkt",
-      "desc": "Een korte uitleg waarom vergelijken vóórdat je iets verandert, de moeite waard is."
-    },
-    "theme": {
-      "title": "Licht of donker",
-      "desc": "Wijzig hier het thema naar uw voorkeur."
+      "title": "Hoe vind je het beste tarief?",
+      "desc": "Een rondleiding door de converter, in minder dan een minuut. Sluit hem wanneer u maar wilt."
     },
     "done": {
-      "title": "Klaar om te besparen!",
-      "desc": "Verken de vergelijker, tools en kaart via het menu. Veel plezier met ruilen!"
+      "title": "Klaar!",
+      "desc": "Om het nogmaals te bekijken, klikt u op de knop boven de converter. Veel plezier met ruilen!"
+    },
+    "amount": {
+      "title": "Hoeveel wilt u ruilen?",
+      "desc": "Typ het bedrag in of tik op een sneltoets. Het resultaat wordt automatisch bijgewerkt terwijl u typt: u hoeft niets in te drukken."
+    },
+    "currencies": {
+      "title": "Welke valuta, in welke",
+      "desc": "Selecteer \"Van\" en \"Naar\". Met de ronde knop ertussen kunt u ze omwisselen: van dollars kopen naar dollars verkopen."
+    },
+    "house": {
+      "title": "Een bepaald huis?",
+      "desc": "Selecteer \"Het beste\" om het beste tarief op de markt te zien, of kies uw bank of wisselkantoor om hun eigen tarief te bekijken."
+    },
+    "result": {
+      "title": "Het resultaat",
+      "desc": "Wat je voor dat bedrag krijgt. De pijlen in het midden draaien de vraag om: hoeveel je moet hebben om dat bedrag te ontvangen."
+    },
+    "filters": {
+      "title": "Waar je kunt ruilen",
+      "desc": "Online winkelen vereist een rekening bij die bank of fintech-aanbieder; persoonlijk kunt u aan de balie terecht, daar is geen rekening nodig. Selecteer uw afdeling om alleen de vestigingen bij u in de buurt te bekijken."
+    },
+    "ranking": {
+      "title": "Waar het loont",
+      "desc": "De huizen die het meest opleveren en de huizen die het goedkoopst verkocht worden, met wat je ervoor betaalt of ervoor krijgt. Tik op een huis om de verkoopgeschiedenis te bekijken."
+    },
+    "frozen": {
+      "title": "Vastgevroren prijzen",
+      "desc": "Het gele icoontje met het aantal dagen geeft aan dat een huis al die tijd dezelfde prijs hanteert: deze prijs kan verouderd zijn. Met deze knop verwijder je ze uit de ranglijst."
     }
   },
   "howItWorks": "Hoe werkt het?",
@@ -624,6 +639,9 @@
   "intradayApi": {
     "nav": "Intraday API"
   },
+  "showcase": {
+    "nav": "Wie gebruikt onze gegevens?"
+  },
   "openData": {
     "nav": "Open data"
   },
@@ -675,8 +693,8 @@
     "nav": "Verbinden",
     "title": "Maak contact met Cambio Uruguay",
     "subtitle": "U kunt onze wisselkoersen op alle mogelijke manieren gebruiken: via de website, API, AI-assistenten, Telegram, Discord en nieuwsbrief.",
-    "metaTitle": "Maak contact met Cambio Uruguay: API, MCP, Telegram, Discord en RSS",
-    "metaDescription": "De 8 kanalen om de Uruguayaanse dollarwisselkoers te controleren, waar je ook bent: de website, de openbare OpenAPI, de MCP-server voor Claude en Cursor, de Telegram-bot en het bijbehorende kanaal, Discord, de nieuwsbrief en de RSS-feed van de blog.",
+    "metaTitle": "De dollar via API, MCP, Telegram en RSS",
+    "metaDescription": "De 8 kanalen om de Uruguayaanse dollar te controleren: website, OpenAPI, MCP-server voor Claude en Cursor, Telegram-bot en -kanaal, Discord, nieuwsbrief en RSS.",
     "web": "Website",
     "webText": "Live wisselkoersen en tools in uw browser.",
     "api": "Openbare API",
@@ -824,8 +842,8 @@
   "seo": {
     "homeTitle": "De dollar in Uruguay vandaag: vergelijk meer dan 40 koersen.",
     "homeTitleLive": "De Uruguayaanse dollar staat vandaag op de koers van $U {sell}.",
-    "homeDescriptionLive": "De dollar in Uruguay vandaag: koop vanaf $U {sell} of verkoop voor maximaal $U {buy} bij wisselkantoren in {count}. De koers wordt elke 10 minuten bijgewerkt. Ook beschikbaar: euro, real en Argentijnse peso.",
-    "homeDescription": "De actuele dollarwisselkoers in Uruguay wordt elke 10 minuten bijgewerkt. Vergelijk koop- en verkoopprijzen van meer dan 40 wisselkantoren. Vind de beste wisselkoersen voor USD, EUR, BRL en ARS in Montevideo en de rest van Uruguay.",
+    "homeDescriptionLive": "De dollar in Uruguay vandaag: koop vanaf $U {sell} of verkoop tot $U {buy} bij wisselkantoren in {count}. De koers wordt elke 10 minuten bijgewerkt. Ook beschikbaar: euro, real en Argentijnse peso.",
+    "homeDescription": "De dollar in Uruguay vandaag: kopen en verkopen bij meer dan 40 wisselkantoren in Montevideo en het binnenland, elke 10 minuten. Ook euro's, real en Argentijnse peso's.",
     "homeKeywords": "Dollarwisselkoers Uruguay, USD naar UYU, valutawissel Uruguay, wisselkantoren Uruguay, dollars kopen Uruguay, dollars verkopen Uruguay, dollarkoers Montevideo, BROU-wisselkoers, beste wisselkoers Uruguay",
     "advancedTitle": "Geavanceerde dollarvergelijking in Uruguay",
     "advancedDescription": "Geavanceerde weergave van de Uruguayaanse wisselkoersvergelijker: filter huizen en valuta, bekijk de kaart met vestigingen en vind in realtime de beste wisselkoers voor USD, EUR en BRL.",
@@ -1088,7 +1106,7 @@
   "guias": {
     "nav": "Gidsen",
     "tag": "GIDSEN",
-    "h1": "Handleidingen over de dollar en valutawissel in Uruguay",
+    "h1": "Gidsen voor geldzaken, papierwerk en rechten in Uruguay",
     "intro": "Duidelijke, praktische handleidingen om de Uruguayaanse valutamarkt te begrijpen: hoe u dollars tegen de beste prijs kunt kopen, wat de verschillende koerstypen betekenen en wanneer u het beste valuta kunt wisselen.",
     "metaTitle": "Dollar- en wisselkantoorgidsen",
     "metaDescription": "Meer dan 150 handleidingen over de dollar, banken, BPS, DGI, autoverhuur en import in Uruguay: wat de regels inhouden, wat het kost en welke procedure je moet volgen.",
@@ -1102,12 +1120,36 @@
     "linkMontevideo": "Dollar in Montevideo",
     "ctaTitle": "Vind nu de beste prijs",
     "ctaText": "Vergelijk de dollarwisselkoers bij meer dan 40 wisselkantoren en neem een beslissing op basis van gegevens, niet op onderbuikgevoelens.",
-    "ctaButton": "Bekijk tarieven"
+    "ctaButton": "Bekijk tarieven",
+    "lead": "{n}-handleidingen met officiële bronnen.",
+    "leadMore": "Zoek op woord, kies een onderwerp of begin met de meest gelezen artikelen.",
+    "searchLabel": "Zoek een handleiding",
+    "searchPlaceholder": "aguinaldo, Shein, recept…",
+    "themeLabel": "Onderwerp",
+    "allThemes": "Alle",
+    "allThemesCount": "Alle onderwerpen ({n})",
+    "newTitle": "Nieuw en bijgewerkt",
+    "countOne": "1 handleiding",
+    "countMany": "{n}-handleidingen",
+    "countTheme": "{count} op {theme}",
+    "countSearch": "{count} voor “{q}”",
+    "sortLabel": "Volgorde",
+    "sortRead": "Meest gelezen",
+    "sortRecent": "Meest recent",
+    "readNote": "Eerst de websites die de afgelopen 28 dagen (vanaf {date}) het meest zijn bezocht; daarna volgen de websites zonder bezoeken, gesorteerd op datum.",
+    "readNoteLink": "Bekijk de meest bezochte pagina's",
+    "recentNote": "Van nieuwste naar oudste.",
+    "themePage": "Zie de themapagina",
+    "emptyTitle": "Geen enkele handleiding vermeldt \"{q}\".",
+    "emptyText": "Probeer een ander woord of een korter woord. Als het een specifieke vraag is, beantwoordt de assistent deze met gegevens van de hele website.",
+    "askAi": "Vraag het aan de AI",
+    "searchSite": "Doorzoek de hele website.",
+    "clearSearch": "Zoekopdracht wissen"
   },
   "platformComparison": {
     "nav": "Vergelijk platforms",
     "metaTitle": "Cambio Uruguay versus DólarAhora versus Dólar Uruguay (2026)",
-    "metaDescription": "Een geverifieerde vergelijking van platforms voor wisselkoersen in Uruguay: dekking, updatefrequentie, valuta's, analyses, waarschuwingen, tools en toegang voor ontwikkelaars.",
+    "metaDescription": "Cambio Uruguay, DólarAhora, Dólar Uruguay en cotizacion.uy worden beoordeeld aan de hand van 16 criteria, met de 18 openbare bronnen die aan elk daarvan ten grondslag liggen en waar concurrenten winnen.",
     "eyebrow": "Geverifieerde vergelijking · Uruguay",
     "title": "Welk platform voor wisselkoersen moet je gebruiken?",
     "subtitle": "We hebben Cambio Uruguay, DólarAhora.uy, Dólar Uruguay en cotizacion.uy vergeleken op basis van openbare gegevens. De conclusie is duidelijk, maar we laten ook zien waar een andere optie beter is.",
@@ -1283,7 +1325,7 @@
     "h1": "Over Cambio Uruguay: methodologie en bronnen",
     "intro": "Hoe we werken, waar de gegevens vandaan komen en wie er achter de Uruguayaanse dollarwisselkoersvergelijker zit.",
     "metaTitle": "Over Cambio Uruguay: methodologie, bronnen en team",
-    "metaDescription": "Leer de methodologie van Cambio Uruguay kennen: gegevens van de Centrale Bank van Uruguay (BCU) en meer dan 40 wisselkantoren, die ongeveer elke 10 minuten worden bijgewerkt. Onafhankelijk, gratis en transparant.",
+    "metaDescription": "Waar de gegevens vandaan komen: de BCU en meer dan 40 wisselkantoren, die elke ~10 minuten gegevens verstrekken, en wat elk type koers betekent (contant, via kabel, overschrijving en interbancair).",
     "lastUpdated": "Laatst bijgewerkt: {date}",
     "whatTitle": "Wat is Cambio Uruguay?",
     "dataTitle": "Hoe we de gegevens verkrijgen",
@@ -1296,6 +1338,7 @@
     "freqTitle": "Hoe vaak het wordt bijgewerkt",
     "sourcesTitle": "Bronnen",
     "authorTitle": "Wie zit hierachter?",
+    "archiveTitle": "Hoe lang we al online zijn",
     "independenceTitle": "Onafhankelijkheid en vrije toegang",
     "disclaimerTitle": "Dit is geen financieel advies.",
     "disclaimerText": "De informatie op Cambio Uruguay is informatief en educatief. Het vormt geen financieel, fiscaal of beleggingsadvies, noch een aanbeveling om valuta te kopen of te verkopen. Controleer de koers en voorwaarden altijd rechtstreeks bij het wisselkantoor voordat u een transactie uitvoert.",
@@ -1342,8 +1385,14 @@
     "resetSent": "We hebben u een e-mail gestuurd om uw wachtwoord opnieuw in te stellen.",
     "magicSent": "We hebben je een inloglink gestuurd. Controleer je e-mail.",
     "verifySent": "Account aangemaakt. Bevestig je e-mailadres om je registratie te voltooien.",
-    "tabPassword": "E-mailadres en wachtwoord",
+    "tabPassword": "Wachtwoord",
     "tabMagic": "E-maillink",
+    "googlePending": "Verbinding maken met Google…",
+    "googlePendingHint": "Voltooi het proces in het Google-venster. Wanneer u terugkeert, bent u al ingelogd.",
+    "showPassword": "Wachtwoord weergeven",
+    "hidePassword": "Wachtwoord verbergen",
+    "popupBlocked": "Je browser heeft het Google-venster geblokkeerd. Sta pop-ups voor deze site toe en tik opnieuw op 'Doorgaan met Google', of meld je aan met je e-mailadres.",
+    "storageBlocked": "Je browser blokkeert wat Google nodig heeft om je aan te melden (bijvoorbeeld Brave Shield of de privémodus). Schakel de beveiliging voor deze site uit of meld je aan met je e-mailadres.",
     "error": "Voltooiing mislukt. Controleer uw gegevens en probeer het opnieuw."
   },
   "account": {
@@ -1398,15 +1447,15 @@
     "useCode": "of link met een code"
   },
   "dolarRecords": {
-    "title": "De Uruguayaanse dollar: hoogtepunten, dieptepunten en historische gegevens.",
-    "subtitle": "Gegevens en gemiddelden van de officiële dollarwisselkoers.",
-    "max": "Hoogste ooit",
-    "min": "Laagste punt ooit",
+    "title": "Hoogste en laagste koers van de dollar in de afgelopen 6 maanden",
+    "subtitle": "De afgelopen 6 maanden is de officiële dollarwisselkoers gewijzigd.",
+    "max": "Hoogtepunt in deze periode",
+    "min": "Periode dieptepunt",
     "yearAgo": "1 jaar geleden",
     "monthlyAvg": "Periodegemiddelde",
-    "noData": "Er zijn nog geen historische gegevens beschikbaar.",
-    "metaTitle": "De Uruguayaanse dollar: hoogtepunten, dieptepunten en historische gegevens.",
-    "metaDescription": "Hoogste en laagste koers ooit van de Uruguayaanse dollar, de waarde van een jaar geleden en het gemiddelde over deze periode, gebaseerd op de officiële koers van de Uruguayaanse Centrale Bank (BCU).",
+    "noData": "Er zijn nog geen gegevens beschikbaar voor deze periode.",
+    "metaTitle": "Hoogste en laagste dollarwaarde over 6 maanden",
+    "metaDescription": "De hoogste en laagste koers van de dollar in de afgelopen 6 maanden, met vermelding van de datum, plus het gemiddelde over die periode, gebaseerd op de door BCU gepubliceerde dollarwisselkoers.",
     "seeMoreIntro": "Controleer de",
     "seeToday": "dollarwisselkoers vandaag",
     "seeMoreOr": "of de",
@@ -1423,8 +1472,11 @@
     "title": "Hoeveel bespaar je door te vergelijken?",
     "amount": "Bedrag in dollars",
     "saving": "Je bespaart",
-    "vsAvg": "De beste woning kiezen versus het marktgemiddelde.",
-    "noData": "Laadsnelheden…"
+    "noData": "Laadsnelheden…",
+    "presets": "Snelle hoeveelheden",
+    "pct": "{pct} % onder het gemiddelde",
+    "bestLine": "Bij {house}, {rate} per dollar",
+    "avgLine": "Gemiddeld genomen {count}-huizen ({rate})"
   },
   "dolarHoy": {
     "nav": "Dollar vandaag",
@@ -1596,7 +1648,8 @@
       "antesDeSenar": "Rust er nog een lening op de auto?",
       "bancoOCasa": "Is de bank goedkoper?",
       "giro": "Waar haal je een transfer op?",
-      "queConviene": "Welke van de twee levert de meeste winst op?"
+      "queConviene": "Welke van de twee levert de meeste winst op?",
+      "subenOBajan": "Gaan de prijzen omhoog of omlaag?"
     },
     "enlaces": {
       "oportunidadesCompra": "Huizen te koop onder een lagere prijs dan vergelijkbare woningen"
@@ -1732,6 +1785,7 @@
     "coeficienteReajusteAlquileres": "Huuraanpassingscoëfficiënt",
     "cobrarEnDolares": "Betaald in dollars, uitgegeven in peso's",
     "comisionesTransferencia": "Bankoverschrijvingskosten in Uruguay",
+    "cambiarDolaresItauPrex": "Dollars wisselen: van Itaú naar Prex",
     "clonacionTarjetas": "Kaartklonen in Uruguay: wat beschermt u?",
     "declaracionIrpf": "Uw IRPF-aangifte indienen",
     "creditoFiscalAlquiler": "Huurbelastingkrediet (IRPF)",
@@ -1743,6 +1797,7 @@
     "cuantoMePagan": "Uw wettelijk minimumloon",
     "vivirCon25000": "Kun je rondkomen van 25.000 peso?",
     "vivirSalarioMinimo": "Leven van het minimumloon",
+    "salarioReal": "Reële lonen versus inflatie",
     "trabajoEnNegro": "Meld niet-aangegeven werk",
     "cobroNoAutorizado": "Een afschrijving die ik nooit heb geautoriseerd.",
     "aQuienLeReclamo": "Waar kunt u een klacht indienen?",
@@ -1755,6 +1810,7 @@
     "tiendasOnline": "Online winkels in Uruguay",
     "ciberlunes": "Cyber Monday en Black Friday in Uruguay",
     "cambiosDePrecio": "Prijsveranderingen",
+    "termometroMercado": "Marktthermometer",
     "dolarBlue": "Blauwe dollar vandaag",
     "cotizacionesRegion": "Regionale wisselkoersen",
     "brasilRuta": "Dollars of reais voor Brazilië?",
@@ -1765,6 +1821,7 @@
     "nearby": "In mijn buurt",
     "remittancePickup": "Een transfer ophalen vanuit het buitenland",
     "weekendOpen": "In het weekend geopend",
+    "casasInterior": "Vestigingen buiten Montevideo",
     "cotizacionBcu": "Centrale Bankrente",
     "feriadosCorrimiento": "De feestdag is verplaatst naar maandag.",
     "feriadosDelAnio": "Vakanties en lange weekenden in 2027",
@@ -1783,6 +1840,7 @@
     "saludFinanciera": "Financiële gezondheid",
     "apps": "Geld-apps",
     "appsUtiles": "Handige apps",
+    "cuantoCuestaUnEmpleado": "Wat een werknemer kost",
     "appsHechasEnUruguay": "Apps gemaakt in Uruguay",
     "redditTopics": "Geldgerelateerde onderwerpen op Reddit",
     "tendencias": "Wat Uruguay vandaag zoekt",
@@ -1811,6 +1869,7 @@
     "monopatines": "Prijzen van elektrische scooters",
     "bicicletasElectricas": "Prijzen van elektrische fietsen",
     "productosVida": "Levensveranderende producten",
+    "emprendimientosInstagram": "Uruguayaanse Instagram-shops",
     "derechosConsumidor": "Ik heb online besteld, maar het is niet bezorgd.",
     "estafas": "Ik ben opgelicht: wat moet ik doen?",
     "aduanaFaq": "Douane- en invoervragen",
@@ -1819,6 +1878,8 @@
     "importarCategorias": "Importeren per categorie (wat elk artikel betaalt)",
     "impuestoTemu": "Temu-belasting (aankopen in het buitenland)",
     "buscarConIa": "Zoek naar huurwoningen, auto's of producten met behulp van AI.",
+    "mcpIneUruguay": "INE-statistieken voor uw AI (MCP)",
+    "odooTipoDeCambio": "Wisselkoersen in Odoo",
     "asistenteIa": "AI-assistent (gratis)",
     "franquiciaAduana": "Douanevrijstelling (moet ik btw betalen?)",
     "recibirRegalos": "Het ontvangen van geschenken uit het buitenland",
@@ -1844,9 +1905,11 @@
     "tarjetasSocio": "Lidmaatschapsvoordeelkaarten",
     "tarjetas": "Creditcards (ranglijst)",
     "tarjetasDebito": "Betaalpassen (categorieënlijst)",
+    "tarjetasSinRecibo": "Kaarten zonder loonstrookje",
     "limiteEfectivo": "Limiet voor contante betalingen (Wet 19.210)",
     "cheques": "Cheques: deadlines en ongedekte cheques",
     "cuentaRemunerada": "Rentegevende rekeningen (rendement op inactief saldo)",
+    "dolaresAPesosRinden": "Moet je dollars omwisselen voor peso's om rendement te behalen?",
     "letrasRegulacionMonetaria": "BCU-wetsvoorstellen voor monetaire regulering (LRM)",
     "pagarTodoConCredito": "Moet je alles met de creditcard betalen?",
     "millaItau": "Wat is een Itaú-mijl waard?",
@@ -1891,17 +1954,27 @@
     "teletrabajo": "Wetgeving inzake werken op afstand (Uruguay)",
     "usedCarRisks": "Auto's met schulden of schade door een aanrijding",
     "usedCarMarketReport": "Marktrapport voor gebruikte auto's",
+    "motoMarketReport": "Marktrapport voor gebruikte motorfietsen",
     "usedCarValuation": "Wat is mijn auto waard?",
+    "patenteCalculator": "Voertuigbelastingcalculator",
+    "valuationComparison": "Vergelijking van tools voor autowaardering",
     "usedCarAdvisor": "Welke tweedehands auto moet ik kopen?",
     "usedCarCompare": "Vergelijk gebruikte auto's",
     "latinNcap": "Latijns-Amerikaanse NCAP-veiligheidssterren",
     "sellUsedCar": "Verkoop je auto",
     "comparadorTransporte": "Auto, motor of bus: wat loont de moeite?",
     "motosUsadas": "Prijzen van gebruikte motorfietsen",
+    "motoValuation": "Wat is mijn motorfiets waard?",
+    "cortadorasCesped": "Grasmaaiers",
+    "computadorasUsadas": "Tweedehands computers",
+    "preciosComponentesPc": "Prijzen van pc-onderdelen",
+    "oportunidadesComputadoras": "Koopjes in tweedehands computers",
+    "preciosNotebooks": "Prijzen van tweedehands laptops",
     "paginasMasVisitadas": "Meest bezochte pagina's",
     "origenDelTrafico": "Waar komen de bezoekers vandaan?",
     "fondoDeSolidaridad": "Fondo de Solidaridad (afstudeerheffing)",
-    "iass": "IASS (pensioeninkomstenbelasting)"
+    "iass": "IASS (pensioeninkomstenbelasting)",
+    "trabajoZafral": "Seizoenswerk (zafral)"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay sitemap",
@@ -1975,7 +2048,7 @@
     "sell": "Verkopen",
     "empty": "Er zijn nog geen wijzigingen die aan deze filters voldoen.",
     "error": "Het lukte ons niet om de meest recente wijzigingen te laden. We proberen het automatisch opnieuw.",
-    "metaTitle": "De meest recente wisselkoerswijzigingen in Uruguay, live.",
+    "metaTitle": "De meest recente wisselkoerswijzigingen, live.",
     "metaDescription": "Volg de actuele koop- en verkoopkoersen van banken en wisselkantoren in Uruguay, die automatisch worden bijgewerkt."
   },
   "rateAnalytics": {
@@ -2053,7 +2126,7 @@
     "housesCount": "huizen",
     "empty": "Er zijn geen series beschikbaar voor deze filtercombinatie.",
     "error": "We konden de analyses niet laden. Controleer de filters en probeer het opnieuw.",
-    "metaTitle": "Dollaranalyse en uurlijkse wisselkoersen in Uruguay",
+    "metaTitle": "Dollaranalyse: wisselkoersen per uur",
     "metaDescription": "Analyseer de wisselkoersen per uur en per periode, vergelijk huizen per afdeling en bereken hoe uw koopkracht zich ontwikkelt."
   },
   "chairMarket": {
@@ -2083,6 +2156,7 @@
     "ratingCount": "{count} meningen",
     "noRating": "Onvoldoende recensies",
     "ratingAria": "{stars} van de 5 sterren gebaseerd op de beoordelingen van {count}",
+    "fewOpinions": "{count}-meningen: te weinig om een score te geven.",
     "sourcesTitle": "Waar komen deze prijzen vandaan?",
     "sourcesNote": "De prijzen worden dagelijks bij elke winkel en marktplaats afgelezen. Om ze te kunnen vergelijken, worden de in dollars gepubliceerde prijzen omgerekend naar peso's met de referentiekoers van de dag (US$ 1 = $ {rate}); de oorspronkelijke prijs wordt altijd weergegeven op de stoelpagina.",
     "sourceName": "Bron",
@@ -2127,8 +2201,8 @@
       "any": "Elk",
       "from": "Van {stars} ★"
     },
-    "metaTitle": "Prijzen van bureaustoelen in Uruguay: een dagelijkse prijsvergelijking",
-    "metaDescription": "Alle bureaustoelen die in Uruguay te koop zijn, staan in één tabel: Mercado Libre, Uruguayaanse winkels en Marketplace, met de prijzen van elk platform naast elkaar en één rij per stoel.",
+    "metaTitle": "Prijzen van bureaustoelen, dagelijks bijgewerkt.",
+    "metaDescription": "Eén rij per stoel, waarbij elk platform naast de andere geprijsd is: Mercado Libre, Uruguayaanse winkels en marktplaatsen, nieuw en gebruikt, elke dag opnieuw gelezen.",
     "breadcrumb": "Prijzen",
     "ogSubtitle": "{products}-stoelen en {offers}-aanbiedingen, lees ze elke dag opnieuw.",
     "shareText": "Prijsvergelijking bureaustoelen in Uruguay",
@@ -2368,8 +2442,8 @@
     "moreReddit": "Ontdek meer Reddit-gegevens",
     "ogTitle": "Bureaustoelen volgens r/CharruaDevs",
     "ogSubtitle": "Ranglijst met echte reacties, steekproefgrootte en een open methode.",
-    "metaTitle": "De beste bureaustoelen in Uruguay volgens r/CharruaDevs",
-    "metaDescription": "De beste bureaustoelen in Uruguay, gebaseerd op berichten, reacties en antwoorden van r/CharruaDevs, met voor- en nadelen, lokale prijzen en een budgetcalculator.",
+    "metaTitle": "Beste bureaustoelen: ranglijst van r/CharruaDevs",
+    "metaDescription": "Ranglijst bureaustoelen samengesteld op basis van reacties van r/CharruaDevs: categorieën S tot en met D, met vermelding van voor- en nadelen, lokale prijzen en zonder affiliate links.",
     "directory": {
       "kicker": "Prijslijst",
       "title": "En als je de stoel al kent, kijk dan eens wat hij tegenwoordig kost.",
@@ -2411,6 +2485,7 @@
     "eyebrow": "Transparantie",
     "title": "Reddit-vragen beantwoord",
     "subtitle": "We beheren een account dat vragen over geld beantwoordt in Uruguayaanse subreddits, waarbij we de bron van elk bedrag vermelden. Hieronder een overzicht van alles wat het account deed: welke vragen het beantwoordde, welke niet, en hoe elk antwoord werd ontvangen.",
+    "metaDescription": "Het volledige overzicht van de bot: welk percentage van de threads is beantwoord, hoeveel reacties zijn bewaard gebleven, de gemiddelde score daarvan en waarom de rest is overgeslagen.",
     "account": "Rekening",
     "updated": "Bijgewerkt",
     "since": "Sinds",
@@ -2447,6 +2522,12 @@
       "alive": "Live",
       "openThread": "Openen op Reddit",
       "none": "Nog geen antwoord."
+    },
+    "drafts": {
+      "title": "Wat het antwoord zou hebben gegeven",
+      "subtitle": "De door de bot opgestelde antwoorden doorstonden alle controles — onderbouwde cijfers, een reviewer die bevestigde dat de pagina de vraag beantwoordde, een werkende link — maar werden nooit verzonden: het account heeft geen toestemming om op Reddit te posten. De tekst is exact zoals die verzonden zou zijn, zonder bewerkingen.",
+      "badge": "Niet verzonden",
+      "more": "Toon {n} meer"
     },
     "subs": {
       "title": "Waar het antwoord geeft"
@@ -2605,5 +2686,12 @@
   "sucursalesHeading": "{origin} in {location}: vestigingen en openingstijden",
   "sucursalesHeadingAll": "{origin}: vestigingen en openingstijden in Uruguay",
   "sucursalesCountSource": "{count}-filialen volgens het BCU-register",
-  "sucursalesBcuLink": "Bekijk de instelling bij de BCU."
+  "sucursalesBcuLink": "Bekijk de instelling bij de BCU.",
+  "converterLive": {
+    "hint": "De resultaten worden automatisch bijgewerkt.",
+    "cta": "Kijk waar het loont"
+  },
+  "frozenFilter": {
+    "label": "Verberg bevroren prijzen"
+  }
 }

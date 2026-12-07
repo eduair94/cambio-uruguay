@@ -11,7 +11,7 @@
     </v-tooltip>
     <v-dialog v-model="dialog" persistent fullscreen width="700px" hide-overlay>
       <!-- Masked for session recordings: the map and the address are the visitor's position. -->
-      <v-card data-clarity-mask="true">
+      <v-card variant="elevated" data-clarity-mask="true">
         <v-toolbar dark color="primary">
           <v-toolbar-title>{{ $t('confirmarUbicacion') }}</v-toolbar-title>
           <v-spacer />
@@ -20,18 +20,17 @@
           </v-btn>
         </v-toolbar>
         <v-card-text v-if="latitude">
-          <div class="address_lookup mt-3 d-flex">
-            <input
+          <div class="address_lookup mt-3 mb-3 d-flex ga-2 align-center">
+            <v-text-field
               id="search"
               ref="searchInput"
               v-model="search"
-              :placeholder="$t('direccion')"
+              :label="$t('direccion')"
               type="text"
+              hide-details
               @keyup.enter="onEnter(search)"
             />
-            <v-btn class="address_lookup_btn" color="primary" @click="onEnter(search)">
-              Search
-            </v-btn>
+            <v-btn color="primary" height="48" @click="onEnter(search)"> Search </v-btn>
           </div>
           <div class="location_map">
             <client-only>
@@ -47,6 +46,8 @@
           </div>
           <v-text-field
             v-model="radius"
+            variant="filled"
+            density="default"
             type="number"
             class="mt-2 search_range"
             :label="$t('search_radius')"
@@ -85,7 +86,8 @@ const longitude = ref(0)
 const apiKey = config.public.maptilerApiKey
 
 const map = ref<any>(null)
-const searchInput = ref<HTMLInputElement | null>(null)
+// The VTextField instance: the maptiler geocoder writes into its <input id="search">.
+const searchInput = ref<{ $el: HTMLElement } | null>(null)
 
 const emit = defineEmits<{
   geoLocationSuccess: [
@@ -141,8 +143,9 @@ const searchAddress = () => {
   geocoder.setProximity([longitude.value, latitude.value])
   geocoder.on('select', async (item: any) => {
     await nextTick(() => {
-      if (searchInput.value) {
-        searchInput.value.value = search.value
+      const input = searchInput.value?.$el.querySelector('input')
+      if (input) {
+        input.value = search.value
       }
       latitude.value = item.center[1]
       longitude.value = item.center[0]
@@ -312,23 +315,11 @@ onBeforeUnmount(() => {
 </script>
 
 <style>
-#search {
-  width: 100%;
-  color: white;
-  background: black;
-  padding: 10px;
-  margin-bottom: 12px;
-  border: 1px solid white;
-  font-size: 16px;
-}
 .location_map {
   height: calc(100dvh - 310px);
 }
 .address_lookup .v-input {
   max-width: 600px;
-}
-.address_lookup_btn {
-  height: 44px !important;
 }
 .search_range {
   max-width: 300px;

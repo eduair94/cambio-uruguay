@@ -16,17 +16,20 @@
         <!-- A real GET form: this page is the no-JS and pre-hydration fallback
              for the palette, and the target of the WebSite SearchAction. -->
         <form class="search-page__form" method="get" :action="localePath('/buscar')" role="search">
-          <VIcon class="search-page__form-icon">mdi-magnify</VIcon>
-          <input
+          <VTextField
             v-model="input"
             class="search-page__input"
             type="text"
             name="q"
             autocomplete="off"
+            prepend-inner-icon="mdi-magnify"
             :aria-label="$t('search.ariaInput')"
             :placeholder="$t('search.placeholder')"
+            hide-details
           />
-          <VBtn type="submit" color="primary" variant="flat">{{ $t('search.triggerLabel') }}</VBtn>
+          <VBtn type="submit" color="primary" variant="flat" height="48">{{
+            $t('search.triggerLabel')
+          }}</VBtn>
         </form>
       </header>
 
@@ -96,7 +99,13 @@
         <h2 class="text-h6 font-weight-bold mb-4">{{ $t('search.suggestions') }}</h2>
         <VRow>
           <VCol v-for="doc in popular" :key="doc.id" cols="12" sm="6" md="4">
-            <VCard :to="localePath(doc.to ?? '/')" class="pa-4 h-100" hover elevation="2">
+            <VCard
+              variant="elevated"
+              :to="localePath(doc.to ?? '/')"
+              class="pa-4 h-100"
+              hover
+              elevation="2"
+            >
               <VIcon class="mb-2" color="primary">{{ doc.icon }}</VIcon>
               <h3 class="text-subtitle-1 font-weight-bold">{{ doc.title }}</h3>
             </VCard>
@@ -200,32 +209,14 @@ useHead({
 .search-page__form {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   max-width: 640px;
   margin-top: 20px;
-  padding: 6px 6px 6px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.search-page__form-icon {
-  opacity: 0.7;
 }
 
 .search-page__input {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 8px 0;
-  border: 0;
-  background: transparent;
-  color: rgb(var(--v-theme-on-surface));
-  font-size: 1rem;
-  outline: none;
-
-  &::placeholder {
-    color: rgba(255, 255, 255, 0.5);
-  }
 }
 
 .search-page__amount-link {
@@ -242,7 +233,7 @@ useHead({
 }
 
 .search-page__empty {
-  border: 1px dashed rgba(255, 255, 255, 0.16);
+  border: 1px dashed rgba(var(--v-border-color), 0.16);
 }
 
 .search-page__ask-ai a {
@@ -254,22 +245,7 @@ useHead({
   overflow-wrap: anywhere;
 
   &:hover {
-    text-decoration: underline;
-  }
-}
-
-.v-theme--light {
-  .search-page__form {
-    border-color: rgba(0, 0, 0, 0.16);
-    background: rgba(0, 0, 0, 0.02);
-  }
-
-  .search-page__input::placeholder {
-    color: rgba(0, 0, 0, 0.55);
-  }
-
-  .search-page__empty {
-    border-color: rgba(0, 0, 0, 0.16);
+    text-decoration: var(--cu-link-hover, underline);
   }
 }
 </style>

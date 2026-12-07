@@ -12,12 +12,13 @@
       </VBtn>
     </template>
 
-    <VCard>
-      <VCardTitle class="d-flex align-center">
-        <VIcon start>mdi-cart-plus</VIcon>
-        {{ t('importCart.add.title') }}
-      </VCardTitle>
-      <VDivider />
+    <VCard variant="elevated">
+      <DialogHeader
+        :title="t('importCart.add.title')"
+        icon="mdi-cart-plus"
+        :close-label="t('cerrar')"
+        @close="open = false"
+      />
       <VCardText>
         <!-- URL paste + best-effort fetch -->
         <label class="text-caption text-medium-emphasis d-block mb-1" for="add-url">
@@ -320,6 +321,6 @@ function submit() {
 
 <style scoped>
 .preview-img {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(var(--v-theme-on-surface), 0.04);
 }
 </style>

@@ -1,80 +1,103 @@
-# Ejecutor diario de mejoras (routine de Claude en la nube)
+# Ejecutor diario de mejoras
 
-El job `currency-revenue-plan` **mide y prioriza**; no ejecuta nada, por diseño. Esta es la otra
-mitad: un agente programado que una vez por día toma un ítem y lo entrega como Pull Request.
+El job `currency-revenue-plan` **mide y prioriza**. Esta es la otra mitad: un agente que toma un ítem,
+lo termina, lo prueba y lo publica. Corre en el mini PC desde diciembre de 2026.
 
-## Estado
+## Por qué se mudó de la nube (auditoría del 2/12/2026)
 
-**Creada y activa** desde el 2026-09-20 (`trig_01GMv1wqDRRux2tLhCWYTsJU`), después de conectar la
-cuenta de GitHub — hasta entonces la API la rechazaba con
-`401 · "Connect your GitHub account before saving a routine that uses a GitHub repository."`
+Había dos tareas de claude.ai que nadie miraba juntas, en dos cuentas distintas: «mejora diaria de
+ingreso (PR)» a las 13:00 y «SEO diario + 1 página nueva» a las 03:00.
 
-Se administra en <https://claude.ai/code/routines>. Para pausarla, deshabilitarla ahí.
+- **Nueve PRs se quedaron en borrador** entre el 22/11 y el 2/12 (#368, #389, #411, #439, #450, #468,
+  #480, #546 y #566). El prompt decía «la decisión de desplegar es del dueño», que dejó de ser cierto
+  el 24/9 cuando nació el job `automerge`; el agente unas veces lo leía como «abrí un borrador» y
+  otras no, y la compuerta saltea los borradores.
+- **Cada borrador reservaba sus rutas.** La corrida del 2/12 encontró nueve de once páginas libres ya
+  reclamadas por borradores y trabajó con las dos que quedaban.
+- **El mismo trabajo se hizo dos veces.** La descripción de la portada y la de tarjetas, curadas en el
+  borrador #468, se volvieron a escribir el 1 y el 2/12; tres títulos de herramienta de #368, el 1/12.
+- **Trabajaba a ciegas**: sin el plan privado, sin los veredictos del libro de cambios y sin navegador.
+  Con los pozos de deuda SEO casi pagados, sólo le quedaba retocar descripciones.
+- **Repetía lo que el libro ya había medido como malo.** Los retoques de título y descripción, que el
+  prompt ponía primero, terminaron en «empeoró» muchas más veces que en «mejoró»; las páginas nuevas,
+  ninguna. El agente no podía leer los veredictos.
+- **Tres corridas (25 a 27/11) se perdieron** por el límite semanal del plan, sin que nadie avisara.
 
-**Ojo (2026-09-24):** desde la sesión local de esa fecha el trigger `trig_01GMv1wqDRRux2tLhCWYTsJU`
-devuelve 404 y no aparece en el listado de routines de esa cuenta, pero la corrida sigue llegando
-(PRs #37, #38 y #39, ~16:15 UTC). Está administrada desde otra cuenta u organización de claude.ai:
-para cambiarle el prompt hay que entrar con esa. Las reglas que tienen que llegarle sí o sí van en
-`AGENTS.md`, que toda sesión de Claude Code carga sola.
+Siete de los nueve se integraron juntos, sin lo que ya estaba repetido en `main`. Los otros dos (#389 y
+#411) eran retoques de snippet del tipo que el libro midió en contra, y se cerraron.
 
-## Lo que este agente NO puede ver
+## Cómo funciona
 
-Corre en la nube de Anthropic, en un checkout aislado. **No tiene** acceso al Mongo del app, a
-Search Console, a GA4 ni a `/api/revenue-plan` (que está detrás de `requireAdmin`). Y el plan **no
-puede** copiarse al repo: este repositorio es público y el documento cruza consultas de búsqueda con
-facturación por sección.
+Dos **tareas programadas de Claude Desktop** en el mini PC, con la cuenta eduardo.airaudo. Usan el cupo
+del plan: no hay token ni API de por medio. Cada una abre una sesión que lee `prompt.md` y llama a
+`scripts/agente-diario/runner.mjs`, que hace todo lo determinista:
 
-Así que el agente trabaja con lo que sí está en el repo, que alcanza para la mayor parte del trabajo:
-la **tesis de tramos** (`classes/revenueplan/value.ts` — contenido 8×, dato-vivo 1×, directorio
-0,2×), los **trinquetes de deuda SEO** (que sólo pueden bajar), el **libro de cambios**
-(`docs/seo/experiments.json`) y el **registro de crecimiento** con lo que ya se descartó con
-evidencia.
+| tarea | hora (Montevideo) | qué hace |
+|---|---|---|
+| `cambio-pagina` | 03:00 | una página nueva, si hay una consulta que la justifique; si no, una mejora |
+| `cambio-mejora` | 13:00 | una mejora sobre lo que existe |
 
-La priorización fina en plata la sigue leyendo una persona en `/estadisticas-de-busqueda`.
+1. **`preparar`** termina primero lo abierto: todo PR de rama `diaria/*` se lleva hasta un final antes de
+   empezar algo nuevo. Después deja `main` limpio y arma el contexto privado FUERA del repo: el plan
+   (`npm run agent_plan` en el VPS, por una clave SSH de comando forzado), la deuda libre, los PRs
+   abiertos y las corridas anteriores.
+2. **El agente** elige, edita, prueba (tests enteros y navegador propio) y commitea en local. Describe el
+   PR en `contexto/pr.json`.
+3. **`entregar`** revisa lo entregado (árbol limpio, ninguna ruta protegida), empuja, abre el PR, nunca en
+   borrador, y lo sigue. Un conflicto o un check en rojo vuelven al agente, hasta dos veces; si GitHub
+   nunca lanzó los checks, cierra y reabre el PR. Lo que no tiene arreglo se **cierra con el motivo** y sus
+   rutas quedan libres. Después del merge espera el deploy, pide cada ruta declarada en producción y
+   avisa por Telegram.
 
-## Configuración
+Cada llamada dura menos de diez minutos, que es lo que espera una herramienta de Claude, y termina con una
+línea `ESTADO: …` que dice cómo seguir. Lo que pasa entre llamadas vive en `estado.json`: si la sesión se
+corta, la corrida siguiente la retoma.
 
-| campo | valor |
+La segunda red está en CI: el job `automerge` de `deploy.yml` marca listo y mergea un PR de rama
+`diaria/*` aunque llegue en borrador. Para frenar uno a propósito: etiqueta `no-automerge`.
+
+**Encargos con fecha.** Un archivo `C:\Servidor\Agentes\puntuales\2026-12-10-tributos.md` es un trabajo puntual:
+desde ese día, la corrida `mejora` lo hace en vez de elegir, de a uno por día, y al terminar lo mueve a
+`hechos\`. Reemplazan a las tareas de una sola vez que corrían en la nube. Viven fuera del repo.
+
+No hace nada si no hay nada que valga la pena: un PR de relleno ensucia el libro de cambios.
+
+## Instalación y operación
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\agente-diario\install.ps1       # instalar o actualizar
+powershell -ExecutionPolicy Bypass -File scripts\agente-diario\credenciales.ps1  # el token de GitHub
+```
+
+Las dos tareas se crean una vez, a mano, en Claude Desktop (Code → Scheduled → New task → Only on this
+computer): carpeta `C:\Servidor\Agentes\cambio-uruguay`, modelo Opus, modo Accept edits, e instrucciones
+«Leé entero C:/Servidor/Agentes/bin/prompt.md y seguilo con modo=mejora» (o `modo=pagina`). Desde ahí se
+pausan, se corren a mano y se ve cada sesión.
+
+Todo vive en `C:\Servidor\Agentes`: `cambio-uruguay\` (clon propio), `bin\` (la copia del script que corre;
+`preparar` la renueva desde `main`, así que un cambio mergeado se aplica en la corrida siguiente), `cli\` (el
+MCP del navegador), `contexto\`, `logs\`, `estado.json`, `corridas.jsonl` y `agente.env`, legible sólo por
+su usuario:
+
+| variable | qué es |
 |---|---|
-| nombre | `cambio-uruguay — mejora diaria de ingreso (PR)` |
-| cron (UTC) | `0 16 * * *` — 13:00 en Montevideo |
-| modelo | `claude-opus-5` |
-| entorno | `env_019FM2bPVBBpsWohTSsRYLC4` (Default) |
-| repo | `https://github.com/eduair94/cambio-uruguay` |
-| herramientas | `Bash`, `Read`, `Write`, `Edit`, `Glob`, `Grep` |
+| `GH_TOKEN` | token fino de GitHub, SÓLO este repo: Contents y Pull requests (escritura), Actions (lectura). Sin Workflows: no puede tocar `.github/` |
+| `PLAN_SSH_TARGET`, `PLAN_SSH_PORT` | el VPS, con la clave `plan_ed25519` |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | los avisos, por el bot de administración del sitio |
 
-**Por qué 16:00 UTC:** lejos del bucle de Codex (09:30 UY) y después de `currency-revenue-plan`
-(11:50 UTC), así el plan del día ya está escrito cuando una persona lo mira.
+Dos tareas del Programador de Windows las acompañan: `Agente-AbrirClaude` reabre Claude Desktop si está
+cerrado (sus tareas sólo corren con la app abierta) y `Agente-Vigilar`, a las 20:00, avisa si hoy alguna no
+terminó: app cerrada, sesión vencida o plan sin cupo.
 
-## Las reglas que lleva el prompt
+En el VPS, la clave del plan va en `authorized_keys` con `restrict`, `from=` (las IP de casa) y
+`command="/usr/local/sbin/agent-plan"`, que sólo corre `npm run -s agent_plan`: no sirve para otra cosa.
 
-- **Nunca empuja a `main` ni despliega.** Rama + PR. Desde el 2026-09-24 el merge y el deploy los
-  hace el job `automerge` de `.github/workflows/deploy.yml` cuando gitleaks y los tests unitarios
-  pasan (ver `AGENTS.md`, sección Deploy). Antes quedaban esperando una aprobación que el autor no
-  puede darse, y como la corrida siguiente mira `main` y no los PRs abiertos, rehacía el mismo
-  trabajo: #37, #38 y #39 tocaban las mismas páginas.
-- **Mira los PRs abiertos antes de elegir el trabajo del día** y no abre uno sobre rutas que otro
-  PR abierto ya toca. Si un PR suyo quedó abierto, es que la compuerta falló: se arregla ése.
-- **Una mejora por día, terminada y verificada.** Si no hay nada que valga la pena, lo dice y no abre
-  PR: un PR de relleno ensucia el libro de cambios y arruina la medición de los que sí importan.
-- **Declara lo que cambia** en `docs/seo/experiments.json`, en el mismo commit. Un cambio que toca
-  todas las páginas no se declara (sin control, el veredicto siempre da "sin cambio").
-- **Cero cifras de ingreso** en el repo público.
-- **Nada inventado**: toda cifra publicada necesita fuente y fecha.
-- `id`/`slug` y nunca `key` para identificadores con dígitos, por el gate de gitleaks.
-- Verifica con `npm install` (nunca `npm ci`), `app` con `--force` (nunca `--legacy-peer-deps`), y
-  `lint` en vez de `typecheck`, que está roto.
+## Límites
 
-## Orden de prioridad que se le dio
-
-1. Deuda de SEO en páginas del tramo `contenido` — es donde el clic paga.
-2. Títulos de guía que no responden la consulta.
-3. Enlaces de contexto desde páginas de alto tráfico y bajo RPM hacia guías.
-4. Páginas huérfanas sin tema en `app/utils/guideHubs.ts`.
-
-## Alternativa si se quiere que SÍ lea el plan
-
-El ejecutor tendría que correr donde están los datos: el VPS. Ya existe ahí un Claude Code headless
-privado (`/root/claude-agent-api`, pm2 `Claude_Agent_API`, `127.0.0.1:9310`) que podría recibir un
-dossier armado desde el snapshot. Es más trabajo y pone un loop autónomo adentro de la máquina de
-producción; no se hizo.
+- El informe del plan no imprime montos, y el prompt prohíbe copiar el contexto al repo, que es público.
+- El navegador es un Chrome sin cabeza y sin sesiones. No usa el Chrome del dueño, que tiene abiertas
+  cuentas de pago.
+- `.claude/settings.local.json` del clon permite las herramientas sin preguntar y niega `git push`, `gh`,
+  leer las credenciales, los conectores de la cuenta (Gmail, Composio) y el control del Chrome y del escritorio. Es una baranda y no un sandbox: un texto hostil de la web que convenza al agente
+  puede ejecutar comandos como ese usuario. Por eso las credenciales son propias, mínimas y revocables.
+- El cupo del plan es compartido con el uso interactivo de la cuenta.

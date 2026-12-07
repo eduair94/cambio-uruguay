@@ -12,9 +12,22 @@
   </section>
   <main v-else class="error-page">
     <a :href="`${prefix}/`" class="error-brand">Cambio Uruguay</a>
+    <!-- A street lamp of the Ciudad Vieja and a coin someone lost under it (public/img/grabados/).
+         A plain static <img>: this page has to render even when the app's modules did not. -->
+    <img
+      class="error-art"
+      src="/img/grabados/farol.webp"
+      alt=""
+      width="397"
+      height="454"
+      decoding="async"
+    />
     <h1>{{ notFound ? text.notFoundTitle : text.genericTitle }}</h1>
     <p>{{ notFound ? text.notFoundBody : text.genericBody }}</p>
-    <button type="button" :disabled="reloading" @click="reload">{{ text.reload }}</button>
+    <!-- Reloading cannot bring back a page that does not exist; it only helps a failed render. -->
+    <button v-if="!notFound" type="button" :disabled="reloading" @click="reload">
+      {{ text.reload }}
+    </button>
     <form v-if="notFound" :action="`${prefix}/buscar`" method="get" class="error-search">
       <label for="error-search">{{ text.searchLabel }}</label>
       <div>
@@ -23,6 +36,7 @@
       </div>
     </form>
     <nav :aria-label="text.linksLabel">
+      <a v-if="section" :href="`${prefix}${section.path}`">{{ text[section.label] }}</a>
       <a :href="`${prefix}/dolar-hoy`">{{ text.dollar }}</a>
       <a :href="`${prefix}/casas-de-cambio`">{{ text.exchanges }}</a>
       <a :href="`${prefix}/guias`">{{ text.guides }}</a>
@@ -67,6 +81,9 @@ const messages = {
     exchanges: 'Casas de cambio',
     guides: 'Guías',
     tools: 'Herramientas',
+    rentals: 'Alquileres en Uruguay',
+    sales: 'Viviendas en venta',
+    cars: 'Autos usados',
   },
   en: {
     incomplete: 'This page did not finish loading.',
@@ -84,6 +101,9 @@ const messages = {
     exchanges: 'Exchange houses',
     guides: 'Guides',
     tools: 'Tools',
+    rentals: 'Rentals in Uruguay',
+    sales: 'Homes for sale',
+    cars: 'Used cars',
   },
   pt: {
     incomplete: 'Esta página não terminou de carregar.',
@@ -101,9 +121,22 @@ const messages = {
     exchanges: 'Casas de câmbio',
     guides: 'Guias',
     tools: 'Ferramentas',
+    rentals: 'Aluguéis no Uruguai',
+    sales: 'Imóveis à venda',
+    cars: 'Carros usados',
   },
 }
 const text = messages[locale ?? 'es']
+// A broken link inside a family sends the reader back to that family's directory first: a dead
+// rental ficha or barrio URL ended on «Dólar hoy» (site audit, 2026-12-04).
+const SECTIONS = [
+  { re: /^\/alquiler/, path: '/alquileres-uruguay', label: 'rentals' },
+  { re: /^\/venta-viviendas/, path: '/venta-viviendas-uruguay', label: 'sales' },
+  { re: /^\/autos/, path: '/autos-usados-uruguay', label: 'cars' },
+] as const
+const section = notFound
+  ? SECTIONS.find(entry => entry.re.test(locale ? path.slice(locale.length + 1) : path))
+  : undefined
 const snapshot = import.meta.client ? ssrRecovery.forUrl(window.location.href) : null
 const recoveredHtml =
   snapshot && isChunkLoadError(props.error) ? staticSsrHtml(snapshot.html, document) : ''
@@ -128,10 +161,28 @@ function reload() {
 <style scoped>
 .recovery-notice,
 .error-page {
-  color: #182b24;
-  background: #fff;
-  font-family: system-ui, sans-serif;
+  /* The site's own type and ink (DESIGN.md), written out: this page renders even when the theme,
+     the layout or Vuetify failed to load, so it cannot lean on their variables. */
+  --error-ink: #1a1a1a;
+  --error-link: #1565c0;
+  --error-action: #1976d2;
+  --error-rule: #c9d3df;
+  color: var(--error-ink);
+  font-family: 'Open Sans', system-ui, sans-serif;
   line-height: 1.6;
+}
+:global(html[data-theme='dark']) .recovery-notice,
+:global(html[data-theme='dark']) .error-page {
+  --error-ink: #e8eef7;
+  --error-link: #90caf9;
+  --error-action: #1976d2;
+  --error-rule: #2b3a52;
+}
+.recovery-notice {
+  background: #fff;
+}
+:global(html[data-theme='dark']) .recovery-notice {
+  background: #0a0e1a;
 }
 .recovery-notice {
   position: sticky;
@@ -143,16 +194,16 @@ function reload() {
   flex-wrap: wrap;
   gap: 12px;
   padding: 12px 20px;
-  border-bottom: 2px solid #d5e4dc;
+  border-bottom: 2px solid var(--error-rule);
 }
 .recovery-notice p {
   margin: 0;
 }
 button {
   padding: 8px 16px;
-  border: 1px solid #245c43;
-  border-radius: 6px;
-  background: #245c43;
+  border: 1px solid var(--error-action);
+  border-radius: 8px;
+  background: var(--error-action);
   color: #fff;
   font: inherit;
   cursor: pointer;
@@ -164,7 +215,7 @@ button:disabled {
 a:focus-visible,
 button:focus-visible,
 input:focus-visible {
-  outline: 3px solid #b47500;
+  outline: 3px solid #ff8f00;
   outline-offset: 3px;
 }
 .error-page {
@@ -174,8 +225,14 @@ input:focus-visible {
   margin: 0 auto;
   padding: 48px 28px;
 }
+.error-art {
+  display: block;
+  width: clamp(140px, 32vw, 200px);
+  height: auto;
+  margin-top: 32px;
+}
 .error-page h1 {
-  margin: 32px 0 16px;
+  margin: 24px 0 16px;
   font-size: clamp(1.75rem, 5vw, 2.5rem);
   line-height: 1.2;
 }
@@ -183,7 +240,7 @@ input:focus-visible {
   margin: 0 0 24px;
 }
 .error-page a {
-  color: #245c43;
+  color: var(--error-link);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -208,8 +265,10 @@ input:focus-visible {
   flex: 1 1 180px;
   min-width: 0;
   padding: 8px 12px;
-  border: 1px solid #66746c;
-  border-radius: 6px;
+  border: 1px solid #6b7785;
+  background: transparent;
+  color: inherit;
+  border-radius: 8px;
   font: inherit;
 }
 .error-page nav {

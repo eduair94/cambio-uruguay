@@ -14,7 +14,7 @@
     </div>
 
     <!-- Hero -->
-    <VCard class="overflow-hidden mb-5 hero-card on-dark" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-5 hero-card on-dark" elevation="8">
       <div class="hero pa-6 pa-md-8">
         <p class="hero-eyebrow">La maniobra del flote · Setiembre 2026</p>
         <h1 class="hero-title">
@@ -70,7 +70,7 @@
           </p>
         </div>
       </div>
-      <VAlert type="warning" variant="tonal" density="comfortable" border="start" class="mt-4">
+      <VAlert type="warning" variant="tonal" density="comfortable" class="mt-4">
         Para empatar esos dos puntos de IVA harían falta
         <strong>{{ fmtPlain(breakEvenGeneralDays) }} días</strong> de flote. Un ciclo de tarjeta da
         {{ fmtPlain(floatDays) }}.
@@ -213,25 +213,25 @@
       />
 
       <div class="calc-result mt-4">
-        <table class="breakdown">
+        <VTable class="breakdown">
           <tbody>
             <tr>
               <td>
                 Rinde el gasto común
                 <span class="muted">($ {{ fmtPesos(spendGeneral) }} por mes)</span>
               </td>
-              <td class="num pos">+ $ {{ fmtPesos(general.floatGainUyu) }}</td>
+              <td class="cu-num pos">+ $ {{ fmtPesos(general.floatGainUyu) }}</td>
             </tr>
             <tr>
               <td>IVA que resignás <span class="muted">(2 puntos, sólo débito)</span></td>
-              <td class="num neg">− $ {{ fmtPesos(general.ivaForgoneUyu) }}</td>
+              <td class="cu-num neg">− $ {{ fmtPesos(general.ivaForgoneUyu) }}</td>
             </tr>
             <tr v-if="general.discountForgoneUyu + gastro.discountForgoneUyu > 0">
               <td>
                 Descuentos que perdés
                 <span class="muted">({{ fmtNum(lostDiscountPct) }}% del gasto)</span>
               </td>
-              <td class="num neg">
+              <td class="cu-num neg">
                 − $ {{ fmtPesos(general.discountForgoneUyu + gastro.discountForgoneUyu) }}
               </td>
             </tr>
@@ -240,32 +240,31 @@
                 Rinde gastronomía y turismo
                 <span class="muted">($ {{ fmtPesos(spendGastro) }}, sin resignar IVA)</span>
               </td>
-              <td class="num pos">+ $ {{ fmtPesos(gastro.floatGainUyu) }}</td>
+              <td class="cu-num pos">+ $ {{ fmtPesos(gastro.floatGainUyu) }}</td>
             </tr>
             <tr v-if="routeCostUyu > 0">
               <td>Transferencia para pagar la tarjeta</td>
-              <td class="num neg">− $ {{ fmtPesos(routeCostUyu) }}</td>
+              <td class="cu-num neg">− $ {{ fmtPesos(routeCostUyu) }}</td>
             </tr>
             <tr class="total">
               <td>Te queda por mes</td>
-              <td class="num" :class="monthlyNet >= 0 ? 'pos' : 'neg'">
+              <td class="cu-num" :class="monthlyNet >= 0 ? 'pos' : 'neg'">
                 {{ monthlyNet >= 0 ? '+' : '−' }} $ {{ fmtPesos(Math.abs(monthlyNet)) }}
               </td>
             </tr>
             <tr class="year-row">
               <td>En un año, repitiendo el mismo mes</td>
-              <td class="num" :class="monthlyNet >= 0 ? 'pos' : 'neg'">
+              <td class="cu-num" :class="monthlyNet >= 0 ? 'pos' : 'neg'">
                 {{ monthlyNet >= 0 ? '+' : '−' }} $ {{ fmtPesos(Math.abs(monthlyNet * 12)) }}
               </td>
             </tr>
           </tbody>
-        </table>
+        </VTable>
 
         <VAlert
           :type="monthlyNet >= 0 ? 'success' : 'error'"
           variant="tonal"
           density="comfortable"
-          border="start"
           class="mt-4"
         >
           <template v-if="monthlyNet >= 0">
@@ -316,42 +315,45 @@
         La asimetría que decide la elección: Prex exonera un banco por su nombre y cobra a todos los
         demás; Mercado Pago no le cobra a ninguno, pero tampoco acredita en el día.
       </p>
-      <div class="table-scroll">
-        <table class="routes cu-mobile-cards">
-          <thead>
-            <tr>
-              <th scope="col">Ruta</th>
-              <th scope="col">Transferencia</th>
-              <th scope="col">Cuándo llega</th>
-              <th scope="col">Mínimo</th>
-              <th scope="col">Lo que hay que saber</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="r in FLOAT_ROUTES" :key="r.id">
-              <td data-label="Ruta">
-                <strong>{{ r.wallet }}</strong>
-                <span class="route-dest">→ {{ r.destination }}</span>
-              </td>
-              <td data-label="Transferencia">
-                <strong :class="r.transferCostUyu === 0 ? 'pos' : 'neg'">
-                  {{ r.transferCostUyu === 0 ? 'Gratis' : `$ ${fmtPesos(r.transferCostUyu)}` }}
-                </strong>
-                <span class="route-quote">“{{ r.quote }}”</span>
-              </td>
-              <td data-label="Cuándo llega">{{ r.settlement }}</td>
-              <td data-label="Mínimo">
-                {{ r.minFirstUyu ? `$ ${fmtPesos(r.minFirstUyu)} la primera vez` : 'Sin mínimo' }}
-              </td>
-              <td data-label="Lo que hay que saber">{{ r.caveat }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="routes cu-mobile-cards">
+        <thead>
+          <tr>
+            <th scope="col">Ruta</th>
+            <th scope="col">Transferencia</th>
+            <th scope="col">Cuándo llega</th>
+            <th scope="col">Mínimo</th>
+            <th scope="col">Lo que hay que saber</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="r in FLOAT_ROUTES" :key="r.id">
+            <td data-label="Ruta">
+              <strong>{{ r.wallet }}</strong>
+              <span class="route-dest">→ {{ r.destination }}</span>
+            </td>
+            <td data-label="Transferencia">
+              <strong :class="r.transferCostUyu === 0 ? 'pos' : 'neg'">
+                {{ r.transferCostUyu === 0 ? 'Gratis' : `$ ${fmtPesos(r.transferCostUyu)}` }}
+              </strong>
+              <span class="route-quote">“{{ r.quote }}”</span>
+            </td>
+            <td data-label="Cuándo llega">{{ r.settlement }}</td>
+            <td data-label="Mínimo">
+              {{
+                r.minInvestmentUyu
+                  ? `$ ${fmtPesos(r.minInvestmentUyu)} por partida de inversión`
+                  : 'Sin mínimo'
+              }}
+            </td>
+            <td data-label="Lo que hay que saber">{{ r.caveat }}</td>
+          </tr>
+        </tbody>
+      </VTable>
       <p class="text-caption text-medium-emphasis mt-3 mb-0">
         Las comisiones del fondo van por otro lado y no se ven como línea: el reglamento del fondo
-        de Mercado Pago habilita hasta 3 % anual más IVA, y el tope del fondo de Prex no está
-        publicado en su ficha. Lo que rinde ya viene neto de eso.
+        de BIND (Mercado Pago) fija un tope anual de
+        {{ BIND_FEE_CAP_PCT.toLocaleString('es-UY') }} % más IVA. Es el máximo, no necesariamente lo
+        que se cobra. Lo que rinde ya viene neto de eso.
       </p>
     </VCard>
 
@@ -387,27 +389,29 @@
     <FaqSection :items="faqs" class="mb-5" />
 
     <!-- Related -->
-    <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
+    <section class="mb-8">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/cuenta-remunerada-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-chart-line</VIcon>Qué rinde tu saldo
-        </VBtn>
-        <VBtn :to="localePath('/conviene-comprar-en-cuotas')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-numeric-3-box-multiple-outline</VIcon>Cuotas contra contado
-        </VBtn>
-        <VBtn
-          :to="localePath('/descuento-de-iva-con-tarjeta-uruguay')"
-          variant="tonal"
-          size="small"
+      <RowList>
+        <RowItem :to="localePath('/cuenta-remunerada-uruguay')" icon="mdi-chart-line">
+          Qué rinde tu saldo
+        </RowItem>
+        <RowItem
+          :to="localePath('/conviene-comprar-en-cuotas')"
+          icon="mdi-numeric-3-box-multiple-outline"
         >
-          <VIcon start size="small">mdi-percent-outline</VIcon>El descuento de IVA
-        </VBtn>
-        <VBtn :to="localePath('/comisiones-de-transferencia-uruguay')" variant="tonal" size="small">
-          <VIcon start size="small">mdi-bank-transfer</VIcon>Comisiones de transferencia
-        </VBtn>
-      </div>
-    </VCard>
+          Cuotas contra contado
+        </RowItem>
+        <RowItem
+          :to="localePath('/descuento-de-iva-con-tarjeta-uruguay')"
+          icon="mdi-percent-outline"
+        >
+          El descuento de IVA
+        </RowItem>
+        <RowItem :to="localePath('/comisiones-de-transferencia-uruguay')" icon="mdi-bank-transfer">
+          Comisiones de transferencia
+        </RowItem>
+      </RowList>
+    </section>
 
     <!-- Sources -->
     <VCard variant="flat" class="pa-4 pa-sm-5">
@@ -419,7 +423,7 @@
         Verificado el {{ fmtDate(FLOAT_STRATEGY_VERIFIED_AT) }}. Los tarifarios cambian con preaviso
         y las prórrogas de IVA vencen: confirmá antes de decidir.
       </p>
-      <ul class="src-list">
+      <ul class="src-list cu-list-reset">
         <li v-for="s in SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer" class="src-link">
             <VIcon size="12">mdi-open-in-new</VIcon>{{ s.label }}
@@ -439,7 +443,7 @@ import {
   floatDaysPerCycle,
   getFloatRoute,
 } from '~/utils/floatStrategy'
-import { TPM_PCT } from '~/utils/yieldAccounts'
+import { BIND_FEE_CAP_PCT, TPM_PCT } from '~/utils/yieldAccounts'
 
 const localePath = useLocalePath()
 
@@ -580,7 +584,7 @@ const faqs = [
     id: 'prex-o-mercado-pago',
     question: '¿Prex o Mercado Pago?',
     answer:
-      'Depende del banco donde pagás la tarjeta. Prex transfiere gratis sólo a Itaú: su cartilla exonera ese banco por su nombre y cobra $ 45 a todos los demás, e Itaú tampoco cobra por mandar plata a Prex, así que el par es gratis en las dos direcciones. Mercado Pago no le cobra a ningún banco, pero acredita dentro del siguiente día hábil, lo que obliga a moverse antes del vencimiento. Y un detalle de costos: el reglamento del fondo de Mercado Pago habilita hasta 3 % anual más IVA de comisión, mientras que el tope del fondo de Prex no está publicado.',
+      'Depende del banco donde pagás la tarjeta. Prex transfiere gratis sólo a Itaú: su cartilla exonera ese banco por su nombre y cobra $ 45 a todos los demás, e Itaú tampoco cobra por mandar plata a Prex, así que el par es gratis en las dos direcciones. Mercado Pago no le cobra a ningún banco, pero acredita dentro del siguiente día hábil, lo que obliga a moverse antes del vencimiento.',
   },
   {
     id: 'que-hago-entonces',
@@ -750,10 +754,11 @@ function fmtDate(iso: string): string {
   gap: 0.6rem;
 }
 .hero-spoiler {
+  /* on-dark */
   display: inline-flex;
   align-items: flex-start;
   padding: 0.5rem 0.8rem;
-  border-radius: 10px;
+  border-radius: 12px;
   background: rgba(255, 255, 255, 0.14);
   font-size: 0.86rem;
   line-height: 1.45;
@@ -810,31 +815,15 @@ function fmtDate(iso: string): string {
 /* Calculator */
 .calc-card {
   border: 1px solid rgba(var(--v-border-color), 0.2);
-  border-radius: 14px;
-}
-.breakdown {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-}
-.breakdown td {
-  padding: 0.5rem 0.4rem;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.16);
-}
-.breakdown .num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  border-radius: 12px;
 }
 .breakdown .total td {
   font-weight: 700;
-  font-size: 1.02rem;
   border-bottom: none;
 }
 .breakdown .year-row td {
   border-bottom: none;
   border-top: 1px dashed rgba(var(--v-border-color), 0.4);
-  padding-top: 0.7rem;
   opacity: 0.85;
 }
 .breakdown .muted {
@@ -854,24 +843,11 @@ function fmtDate(iso: string): string {
 }
 
 /* Routes */
-.table-scroll {
-  overflow-x: auto;
-}
-.routes {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.88rem;
-}
 .routes th,
 .routes td {
-  text-align: left;
   vertical-align: top;
-  padding: 0.6rem 0.7rem;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.16);
-  line-height: 1.55;
 }
 .routes th {
-  font-weight: 700;
   white-space: nowrap;
 }
 .route-dest {
@@ -887,17 +863,7 @@ function fmtDate(iso: string): string {
   margin-top: 0.2rem;
 }
 
-/* Risk */
-.risk {
-  border-left: 3px solid rgb(var(--v-theme-error));
-}
-
 /* Sources */
-.src-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
 .src-list li {
   margin-bottom: 0.4rem;
 }
@@ -906,10 +872,10 @@ function fmtDate(iso: string): string {
   align-items: center;
   gap: 0.3rem;
   font-size: 0.85rem;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
 }
 .src-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

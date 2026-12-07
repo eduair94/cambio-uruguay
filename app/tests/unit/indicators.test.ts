@@ -49,8 +49,13 @@ describe('indicatorFromSlug / listIndicatorSlugs', () => {
     expect(indicatorFromSlug('   ')).toBeNull()
   })
 
-  it('includes UI, UR and BPC', () => {
-    expect(listIndicatorSlugs()).toEqual(['unidad-indexada', 'unidad-reajustable', 'bpc'])
+  it('includes UI, UR, UP and BPC', () => {
+    expect(listIndicatorSlugs()).toEqual([
+      'unidad-indexada',
+      'unidad-reajustable',
+      'unidad-previsional',
+      'bpc',
+    ])
   })
 })
 
@@ -59,15 +64,51 @@ describe('catalogue integrity', () => {
     for (const ind of indicators) {
       expect(ind.name.length).toBeGreaterThan(0)
       expect(ind.whatItIs.length).toBeGreaterThan(60)
-      expect(ind.usedFor.length).toBeGreaterThanOrEqual(3)
       expect(ind.faqs.length).toBeGreaterThanOrEqual(3)
       expect(ind.referenceValue).toBeGreaterThan(0)
     }
   })
 
-  it('only allows UI/UR/null as live codes', () => {
+  /**
+   * «¿Para qué se usa?» es un título que promete una respuesta, así que o hay tres usos o hay un
+   * `useUnknown` que cambia el título y dice qué se leyó para no encontrarla. Lo que NO puede
+   * haber es una lista corta rellenada para llenar el hueco: ésa es la forma en que una página
+   * termina afirmando algo que ninguna norma dice.
+   */
+  it('lists at least three uses, or says explicitly that no source states one', () => {
     for (const ind of indicators) {
-      expect([null, 'UI', 'UR']).toContain(ind.code)
+      if (ind.useUnknown) {
+        expect(ind.usedFor, `${ind.slug} no puede tener las dos cosas`).toEqual([])
+        expect(ind.useUnknown.heading.length, ind.slug).toBeGreaterThan(10)
+        expect(ind.useUnknown.body.length, ind.slug).toBeGreaterThan(120)
+        expect(ind.useUnknown.checked.length, ind.slug).toBeGreaterThanOrEqual(2)
+        for (const src of ind.useUnknown.checked) {
+          expect(src.url, `${ind.slug}: ${src.label}`).toMatch(/^https:\/\//)
+          expect(src.label.length).toBeGreaterThan(5)
+        }
+        expect(ind.useUnknown.seenOn, ind.slug).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+      } else {
+        expect(ind.usedFor.length, ind.slug).toBeGreaterThanOrEqual(3)
+      }
+    }
+  })
+
+  it('only allows UI/UR/UP/null as live codes', () => {
+    for (const ind of indicators) {
+      expect([null, 'UI', 'UR', 'UP']).toContain(ind.code)
+    }
+  })
+
+  /** Una unidad sin decreto que fije su valor cita la norma que la CREA, no una que no existe. */
+  it('cites a creating act only on live-valued units, never alongside a fixed legal value', () => {
+    for (const ind of indicators) {
+      if (!ind.createdBy) continue
+      expect(ind.code, ind.slug).not.toBeNull()
+      expect(ind.legal, ind.slug).toBeUndefined()
+      expect(ind.createdBy.url).toMatch(/^https:\/\/www\.impo\.com\.uy\//)
+      expect(ind.createdBy.promulgated).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+      expect(ind.createdBy.published).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+      expect(ind.createdBy.published >= ind.createdBy.promulgated).toBe(true)
     }
   })
 })

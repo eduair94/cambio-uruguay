@@ -9,7 +9,7 @@
         <span class="wl-group-count">{{ group.rows.length }} cotizaciones en tu zona</span>
       </div>
 
-      <table class="wl-table cu-mobile-cards">
+      <VTable class="wl-table cu-mobile-cards">
         <thead>
           <tr>
             <th scope="col">Casa</th>
@@ -17,7 +17,7 @@
             <th scope="col" class="wl-num">{{ priceHeader }}</th>
             <th scope="col" class="wl-num">Desde tu última visita</th>
             <th scope="col">Dónde</th>
-            <th scope="col"><span class="sr-only">Acciones</span></th>
+            <th scope="col"><span class="d-sr-only">Acciones</span></th>
           </tr>
         </thead>
         <tbody>
@@ -27,7 +27,7 @@
             :class="{ 'wl-row-best': row.best }"
             data-testid="wl-board-row"
           >
-            <td data-label="Casa">
+            <td data-label="">
               <div class="wl-casa">
                 <span class="wl-casa-name">{{ nameFor(row.origin) }}</span>
                 <VChip v-if="row.best" size="x-small" color="success" variant="flat" label>
@@ -72,7 +72,7 @@
             </td>
           </tr>
         </tbody>
-      </table>
+      </VTable>
 
       <div v-if="group.rows.length > PREVIEW_ROWS" class="wl-more">
         <VBtn
@@ -218,26 +218,11 @@ function driftIcon(pct: number): string {
   color: rgba(var(--v-theme-on-surface), 0.72);
 }
 
-.wl-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
 .wl-table th {
-  text-align: left;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.0333em;
-  color: rgba(var(--v-theme-on-surface), 0.72);
-  padding: 8px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   white-space: nowrap;
 }
 
 .wl-table td {
-  padding: 12px;
-  font-size: 0.875rem;
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   vertical-align: middle;
 }
 
@@ -311,17 +296,5 @@ function driftIcon(pct: number): string {
 
 .wl-more {
   margin-top: 8px;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
 </style>

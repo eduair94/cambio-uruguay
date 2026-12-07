@@ -20,7 +20,7 @@
 
     <!-- El caso que originó la página -->
     <VCard variant="tonal" color="primary" class="pa-4 pa-md-6 mb-8">
-      <div class="cu-section-title mb-2">De dónde salió esto</div>
+      <div class="com-block-title mb-2">De dónde salió esto</div>
       <p class="text-body-2 mb-3">
         Un hilo de r/uruguay del 10 de setiembre de 2026 propuso una ruta de cuatro pasos: mandar
         los dólares de Itaú a Prex, cambiarlos ahí, volver los pesos y pagar la tarjeta. El autor
@@ -54,13 +54,21 @@
         banco la ida cuesta lo que cobre ese banco y la vuelta cuesta $ 45 o U$S 1,90. Por eso esta
         página no dice «hacé esto»: pone la cuenta.
       </p>
+      <p class="text-body-2 mt-3 mb-0">
+        ¿Tenés Itaú?
+        <NuxtLink :to="localePath('/cambiar-dolares-itau-prex-uruguay')">
+          Mirá la cuenta del año en la página del truco Itaú → Prex</NuxtLink
+        >, con los topes de cada transferencia.
+      </p>
     </VCard>
+
+    <RelatedInline class="mb-8" />
 
     <!-- Calculadora -->
     <section id="calculadora" class="mb-10">
       <h2 class="text-h5 font-weight-bold mb-3">Tu ruta, con las comisiones adentro</h2>
 
-      <VCard class="pa-4 pa-sm-6 mb-5">
+      <VCard variant="elevated" class="pa-4 pa-sm-6 mb-5">
         <VRow>
           <VCol cols="12" md="3">
             <VTextField
@@ -116,11 +124,11 @@
         <VRow class="mb-2">
           <VCol cols="12" md="7">
             <VCard variant="outlined" class="pa-4 h-100">
-              <div class="cu-section-title mb-3">La cuenta</div>
+              <div class="com-block-title mb-3">La cuenta</div>
               <VTable density="comfortable" class="cu-mobile-cards ledger">
                 <tbody>
                   <tr>
-                    <td data-label="Concepto">
+                    <td data-label="">
                       Diferencia de pizarra
                       <span class="cu-hint d-block">
                         {{ money(viaBuy) }} −
@@ -133,7 +141,7 @@
                     </td>
                   </tr>
                   <tr>
-                    <td data-label="Concepto">
+                    <td data-label="">
                       Ida: {{ homeLabel }} → {{ viaLabel }}, en dólares
                       <span class="cu-hint d-block">{{
                         route.outbound.quote || 'sin tarifario publicado'
@@ -144,14 +152,14 @@
                     </td>
                   </tr>
                   <tr v-if="route.ret">
-                    <td data-label="Concepto">
+                    <td data-label="">
                       Vuelta: {{ viaLabel }} → {{ homeLabel }}, en pesos
                       <span class="cu-hint d-block">{{ route.ret.quote }}</span>
                     </td>
                     <td data-label="Importe" class="text-right num">{{ feeText(route.ret) }}</td>
                   </tr>
                   <tr v-else>
-                    <td data-label="Concepto">
+                    <td data-label="">
                       Vuelta
                       <span class="cu-hint d-block">
                         Los pesos se gastan desde {{ viaLabel }}: esta comisión no existe.
@@ -160,7 +168,7 @@
                     <td data-label="Importe" class="text-right num">—</td>
                   </tr>
                   <tr class="total-row">
-                    <td data-label="Concepto"><strong>Te queda</strong></td>
+                    <td data-label=""><strong>Te queda</strong></td>
                     <td data-label="Importe" class="text-right num">
                       <strong :class="route.netUyu > 0 ? 'text-success' : 'text-error'">
                         {{ homeBuy === null ? 'sin dato' : formatUYU(route.netUyu) }}
@@ -262,15 +270,17 @@
               :class="{ 'is-picked': row.origin === via }"
               @click="onRankingRowClick($event, row.origin)"
             >
-              <td data-label="Destino">
-                <button
-                  type="button"
-                  class="pick-dest"
+              <td data-label="">
+                <VBtn
+                  variant="text"
+                  size="small"
+                  color="link"
+                  class="text-none"
                   :aria-pressed="row.origin === via"
                   @click="pickVia(row.origin)"
                 >
                   {{ row.label }}
-                </button>
+                </VBtn>
                 <VChip v-if="row.origin === via" size="x-small" color="primary" class="ml-1">
                   elegido
                 </VChip>
@@ -361,27 +371,16 @@
         escrita a mano: si la institución mueve el corte, el número de acá se mueve con él.
       </p>
       <div class="table-scroll">
-        <VTable density="comfortable" class="cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Institución</th>
-              <th class="text-right">Corte</th>
-              <th class="text-right">Justo abajo</th>
-              <th class="text-right">Justo arriba</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="c in cliffs" :key="c.origin + c.below">
-              <td data-label="Institución">{{ c.label }}</td>
-              <!-- Sin decimales: es el borde de una banda del tarifario, no un importe cobrado. -->
-              <td data-label="Corte" class="text-right num">{{ formatUYU(c.below, 0) }}</td>
-              <td data-label="Abajo" class="text-right num">{{ feeText(c.feeBelow) }}</td>
-              <td data-label="Arriba" class="text-right num">
-                <strong class="text-error">{{ feeText(c.feeAbove) }}</strong>
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
+        <DataTableTools :headers="cliffHeaders" noun="saltos" noun-gender="m" :items="cliffs">
+          <template #item.below="{ item: c }">
+            <!-- Sin decimales: es el borde de una banda del tarifario, no un importe cobrado. -->
+            {{ formatUYU(c.below, 0) }}
+          </template>
+          <template #item.feeBelow="{ item: c }">{{ feeText(c.feeBelow) }}</template>
+          <template #item.feeAbove="{ item: c }">
+            <strong class="text-error">{{ feeText(c.feeAbove) }}</strong>
+          </template>
+        </DataTableTools>
       </div>
     </section>
 
@@ -467,9 +466,8 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { ExchangeRate } from '~/types/api'
-import { ACCOUNT_ONLY_TYPES } from '~/utils/exchangeChannel'
 import type { FaqItem } from '~/utils/faqAnswers'
+import type { DataTableToolsHeader } from '~/utils/tableTools'
 import { formatUSD, formatUYU } from '~/utils/format'
 import {
   evaluateRoute,
@@ -483,8 +481,7 @@ import {
 
 const localePath = useLocalePath()
 
-const { rows } = useExchangeRates(['USD'])
-const { frozenFor } = useFrozenQuotes()
+const { quoteFor, withQuote, frozenNoticeFor } = useTransferQuotes()
 
 const schedules = TRANSFER_SCHEDULES
 const tips = TRANSFER_TIPS
@@ -492,35 +489,10 @@ const tips = TRANSFER_TIPS
 const labelFor = (origin: string): string =>
   schedules.find(s => s.origin === origin)?.label ?? origin
 
-/**
- * La cotización del canal por el que se opera.
- *
- * Un banco publica DOS dólares bajo el mismo origen: el de mostrador y el de
- * cuenta (`TRANSFERENCIA` / `EBROU`). Quien hace esta ruta opera desde su cuenta,
- * así que la comparación honesta es contra el segundo. Hoy la diferencia entre
- * los dos, en el mismo banco, es mayor que toda la comisión de la ruta.
- */
-const quoteFor = (origin: string): { buy: number | null; type: string } | null => {
-  const list = (rows.value ?? []).filter(
-    (r: ExchangeRate) => r.origin === origin && r.code === 'USD'
-  )
-  const account = list.find((r: ExchangeRate) => ACCOUNT_ONLY_TYPES.has(r.type ?? ''))
-  const plain = list.find((r: ExchangeRate) => !(r.type ?? ''))
-  const chosen = account ?? plain ?? null
-  if (!chosen) return null
-  return { buy: typeof chosen.buy === 'number' ? chosen.buy : null, type: chosen.type ?? '' }
-}
-
 const amountUsd = ref(1_000)
 const home = ref('itau')
 const via = ref('prex')
 const returnLeg = ref(true)
-
-const withQuote = computed(() =>
-  schedules
-    .map(s => ({ schedule: s, quote: quoteFor(s.origin) }))
-    .filter(x => x.quote !== null && x.quote.buy !== null)
-)
 
 const homeItems = computed(() => schedules.map(s => ({ title: s.label, value: s.origin })))
 const viaItems = computed(() =>
@@ -593,13 +565,7 @@ function onRankingRowClick(event: MouseEvent, origin: string) {
 }
 
 /** La pizarra que se está usando para decidir, si lleva días quieta. */
-const frozenNotice = computed<string | null>(() => {
-  const q = quoteFor(via.value)
-  if (!q) return null
-  const entry = frozenFor(via.value, 'USD', q.type)
-  if (!entry) return null
-  return `La cotización de ${viaLabel.value} lleva ${entry.days} días publicando el mismo número. Una pizarra quieta puede ser un precio real, pero también puede ser un tablero que dejó de actualizarse: confirmá antes de mover el dinero.`
-})
+const frozenNotice = computed<string | null>(() => frozenNoticeFor(via.value, viaLabel.value))
 
 const headline = computed(() => {
   const best = withQuote.value
@@ -638,6 +604,37 @@ const feeText = (fee: FeeResult): string => {
     ? formatUSD(fee.amount)
     : formatUYU(fee.amount, fee.amount < 10 ? 2 : 0)
 }
+
+/** Una comisión «sin costo» es 0; las de dólares se comparan por su equivalente en pesos. */
+const feeSortValue = (fee: FeeResult): number | null => (fee.schedule === null ? null : fee.uyu)
+
+const cliffHeaders: DataTableToolsHeader<(typeof cliffs.value)[number]>[] = [
+  { title: 'Institución', key: 'label' },
+  {
+    title: 'Corte',
+    key: 'below',
+    align: 'end',
+    cellProps: { class: 'num' },
+    text: c => formatUYU(c.below, 0),
+    sortValue: c => c.below,
+  },
+  {
+    title: 'Justo abajo',
+    key: 'feeBelow',
+    align: 'end',
+    cellProps: { class: 'num' },
+    text: c => feeText(c.feeBelow),
+    sortValue: c => feeSortValue(c.feeBelow),
+  },
+  {
+    title: 'Justo arriba',
+    key: 'feeAbove',
+    align: 'end',
+    cellProps: { class: 'num' },
+    text: c => feeText(c.feeAbove),
+    sortValue: c => feeSortValue(c.feeAbove),
+  },
+]
 
 const dateText = (iso: string): string => {
   const d = new Date(iso)
@@ -810,7 +807,7 @@ useHead(() => ({
   letter-spacing: 0.08em;
   font-size: 0.75rem;
   font-weight: 700;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .hero-title {
   font-size: clamp(1.5rem, 4vw, 2.25rem);
@@ -821,7 +818,7 @@ useHead(() => ({
   max-width: 68ch;
   line-height: 1.6;
 }
-.cu-section-title {
+.com-block-title {
   font-weight: 700;
 }
 .cu-hint {
@@ -831,7 +828,7 @@ useHead(() => ({
   margin-top: 0.15rem;
 }
 .quote-box {
-  border-left: 3px solid rgba(var(--v-theme-primary), 0.55);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   background: rgba(var(--v-theme-surface), 0.5);
   border-radius: 4px;
 }
@@ -845,7 +842,8 @@ useHead(() => ({
   font-weight: 800;
   line-height: 1.05;
 }
-.num {
+.num,
+:deep(td.num) {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -867,21 +865,6 @@ useHead(() => ({
 .pick-row:hover,
 .pick-row.is-picked {
   background: rgba(var(--v-theme-primary), 0.06);
-}
-.pick-dest {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: rgb(var(--v-theme-link));
-  text-align: left;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-.pick-dest:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 2px;
 }
 .band-list {
   padding-left: 1.1rem;

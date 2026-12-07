@@ -4,9 +4,11 @@ import { randomBytes } from 'node:crypto'
 import { fetchNews } from './news'
 import { sanitizeAi } from './ai'
 import { aiMarkdownToEmailHtml, cleanAiCommentary } from '../../utils/newsletterIssue'
+import { escapeEmailHtml, renderEmail, type EmailBlock } from '../../utils/emailTemplate'
 import { rentalSurveyUrl } from '../../utils/rentalFeedback'
 import { isExtraLocale } from '../../utils/locales'
 import { offMarketSide } from '../../utils/marketOutlier'
+import { newsletterRecommendation } from './newsletterRecommendation'
 
 export type NewsletterLang = 'es' | 'en' | 'pt'
 
@@ -80,6 +82,8 @@ export function buildDailyTelegram(data: DigestData, lang: NewsletterLang): stri
     lines.push('', TG_NEWS[lang])
     for (const n of data.news.slice(0, 3)) lines.push(`• [${n.title}](${n.link}) — _${n.source}_`)
   }
+  const rec = newsletterRecommendation(data.date, lang)
+  if (rec) lines.push('', `${rec.label}: [${rec.name}](${rec.url}), ${rec.text}`)
   lines.push('', 'https://cambio-uruguay.com/newsletter')
   return lines.join('\n')
 }
@@ -273,9 +277,6 @@ function fmtPct(n: number): string {
   const sign = n > 0 ? '+' : n < 0 ? '-' : ''
   return `${sign}${new Intl.NumberFormat('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.abs(n))}%`
 }
-function esc(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-}
 
 export interface BuiltEmail {
   subject: string
@@ -304,7 +305,6 @@ function dailyEmailLink(href: string, issueDate: string): string {
     return href
   }
 }
-
 /** Pure: render the localized daily email. */
 export function buildDailyEmail(
   data: DigestData,
@@ -318,97 +318,74 @@ export function buildDailyEmail(
     lang === 'es'
       ? dailyEmailLink(rentalSurveyUrl('https://cambio-uruguay.com', 'newsletter'), data.date)
       : ''
-  const surveyHtml = survey
-    ? `<p style="margin:16px 0 0;text-align:center;font-size:14px;color:#444;">¿Buscás alquiler? <a href="${esc(survey)}" style="color:#1565c0;font-weight:700;">Ayudanos a mejorar el buscador en un minuto</a></p>`
-    : ''
   const news = data.news.map(n => ({ ...n, link: dailyEmailLink(n.link, data.date) }))
+  // A site we recommend (`newsletterRecommendation.ts`): its own URL, no attribution of ours.
+  const rec = newsletterRecommendation(data.date, lang)
 
-  const rows = data.currencies
-    .map(c => {
-      const arrow = c.changePct > 0 ? '🔺' : c.changePct < 0 ? '🔻' : '▪️'
-      return `<tr>
-  <td style="padding:8px 12px;font-weight:700;">${esc(c.code)}</td>
-  <td style="padding:8px 12px;text-align:right;">${fmtUYU(c.bestSellRate, lang)}</td>
-  <td style="padding:8px 12px;text-align:right;">${arrow} ${fmtPct(c.changePct)}</td>
-  <td style="padding:8px 12px;">${esc(c.bestBuyHouse)}</td>
-</tr>`
-    })
-    .join('\n')
-
+  const blocks: EmailBlock[] = [
+    {
+      type: 'table',
+      head: ['', L.rate, L.change, L.bestBuy],
+      align: ['left', 'right', 'right', 'left'],
+      rows: data.currencies.map(c => {
+        const arrow = c.changePct > 0 ? '🔺' : c.changePct < 0 ? '🔻' : '▪️'
+        return [
+          c.code,
+          fmtUYU(c.bestSellRate, lang),
+          `${arrow} ${fmtPct(c.changePct)}`,
+          c.bestBuyHouse,
+        ]
+      }),
+    },
+  ]
   // The commentary comes back as Markdown (`## Sección`, `**dato**`, `- ítem`).
   // Escaping it wholesale and only turning newlines into <br> shipped those
   // markers to subscribers as literal punctuation; `aiMarkdownToEmailHtml`
   // renders the handful of constructs the commentary actually uses, and still
   // escapes every character of model output before it reaches the markup.
-  const aiHtml = data.ai
-    ? `<div style="margin:18px 0;font-size:15px;line-height:1.6;color:#333;">${aiMarkdownToEmailHtml(
-        data.ai,
-        esc
-      )}</div>`
-    : ''
+  const aiHtml = data.ai ? aiMarkdownToEmailHtml(data.ai, escapeEmailHtml) : ''
+  if (aiHtml) blocks.push({ type: 'html', html: aiHtml, text: data.ai })
+  if (news.length) {
+    blocks.push(
+      { type: 'heading', text: `📰 ${L.news}` },
+      {
+        type: 'list',
+        items: news.map(n => [{ text: n.title, href: n.link }, ` — ${n.source}`]),
+      }
+    )
+  }
+  if (rec) {
+    blocks.push({
+      type: 'paragraph',
+      tone: 'callout',
+      content: [
+        { text: `${rec.label}:`, strong: true },
+        ' ',
+        { text: rec.name, href: rec.url, strong: true },
+        `, ${rec.text}`,
+      ],
+    })
+  }
+  blocks.push({ type: 'button', href: site, label: 'cambio-uruguay.com' })
+  if (survey) {
+    blocks.push({
+      type: 'paragraph',
+      tone: 'muted',
+      content: [
+        '¿Buscás alquiler? ',
+        { text: 'Ayudanos a mejorar el buscador en un minuto', href: survey },
+      ],
+    })
+  }
 
-  const newsHtml = news.length
-    ? `<h3 style="margin:22px 0 8px;font-size:16px;color:#0d0f14;">📰 ${L.news}</h3>
-<ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.7;">
-${news.map(n => `<li><a href="${esc(n.link)}" style="color:#1565c0;">${esc(n.title)}</a> — <span style="color:#888;">${esc(n.source)}</span></li>`).join('\n')}
-</ul>`
-    : ''
-
-  const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;background:#f4f5f7;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
-<span style="display:none;opacity:0;color:#f4f5f7;">${L.preheader}</span>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f5f7;padding:24px 0;"><tr><td align="center">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06);">
-  <tr><td style="background:linear-gradient(135deg,#16c784,#2f81f7);padding:20px 24px;color:#fff;">
-    <div style="font-size:20px;font-weight:800;letter-spacing:1px;">CAMBIO $ URUGUAY</div>
-    <div style="font-size:13px;opacity:.9;">${L.why}</div>
-  </td></tr>
-  <tr><td style="padding:24px;">
-    <h2 style="margin:0 0 12px;font-size:18px;color:#0d0f14;">📊 ${esc(L.subject(data.date))}</h2>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:14px;">
-      <tr style="background:#f0f2f5;color:#555;">
-        <th style="padding:8px 12px;text-align:left;"></th>
-        <th style="padding:8px 12px;text-align:right;">${L.rate}</th>
-        <th style="padding:8px 12px;text-align:right;">${L.change}</th>
-        <th style="padding:8px 12px;text-align:left;">${L.bestBuy}</th>
-      </tr>
-      ${rows}
-    </table>
-    ${aiHtml}
-    ${newsHtml}
-    <div style="margin:24px 0 0;text-align:center;">
-      <a href="${esc(site)}" style="display:inline-block;background:#16c784;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:700;">cambio-uruguay.com</a>
-    </div>
-    ${surveyHtml}
-  </td></tr>
-  <tr><td style="padding:16px 24px;background:#fafafa;border-top:1px solid #eee;font-size:12px;color:#999;text-align:center;">
-    ${L.footer}<br>
-    <a href="${esc(unsubUrl)}" style="color:#999;">${L.unsubscribe}</a>
-  </td></tr>
-</table>
-</td></tr></table>
-</body></html>`
-
-  const text = [
-    L.subject(data.date),
-    '',
-    ...data.currencies.map(
-      c =>
-        `${c.code}: ${fmtUYU(c.bestSellRate, lang)} (${fmtPct(c.changePct)}) — ${L.bestBuy}: ${c.bestBuyHouse}`
-    ),
-    '',
-    data.ai,
-    '',
-    ...news.map(n => `- ${n.title} (${n.source}) ${n.link}`),
-    '',
-    site,
-    ...(survey
-      ? ['', `¿Buscás alquiler? Ayudanos a mejorar el buscador en un minuto: ${survey}`]
-      : []),
-    '',
-    `${L.unsubscribe}: ${unsubUrl}`,
-  ].join('\n')
-
+  const { html, text } = renderEmail({
+    lang,
+    preheader: L.preheader,
+    title: `📊 ${L.subject(data.date)}`,
+    tagline: L.why,
+    blocks,
+    footer: { reason: L.footer, unsubscribe: { href: unsubUrl, label: L.unsubscribe } },
+  })
   return { subject: L.subject(data.date), html, text }
 }
 
@@ -444,19 +421,13 @@ const CONFIRM_COPY: Record<
 /** Pure: render the double-opt-in confirmation email. */
 export function buildConfirmEmail(lang: NewsletterLang, confirmUrl: string): BuiltEmail {
   const C = CONFIRM_COPY[lang] ?? CONFIRM_COPY.es
-  const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"></head>
-<body style="margin:0;background:#f4f5f7;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 0;"><tr><td align="center">
-<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:12px;overflow:hidden;">
-  <tr><td style="background:linear-gradient(135deg,#16c784,#2f81f7);padding:20px 24px;color:#fff;font-size:20px;font-weight:800;letter-spacing:1px;">CAMBIO $ URUGUAY</td></tr>
-  <tr><td style="padding:28px 24px;color:#333;">
-    <h2 style="margin:0 0 12px;color:#0d0f14;">${C.heading}</h2>
-    <p style="font-size:15px;line-height:1.6;margin:0 0 22px;">${C.body}</p>
-    <div style="text-align:center;"><a href="${esc(confirmUrl)}" style="display:inline-block;background:#16c784;color:#fff;text-decoration:none;padding:13px 28px;border-radius:8px;font-weight:700;">${C.cta}</a></div>
-    <p style="font-size:12px;color:#999;margin:24px 0 0;">${C.ignore}</p>
-  </td></tr>
-</table>
-</td></tr></table></body></html>`
-  const text = `${C.heading}\n\n${C.body}\n\n${confirmUrl}\n\n${C.ignore}`
+  const { html, text } = renderEmail({
+    lang,
+    preheader: C.body,
+    title: C.heading,
+    intro: C.body,
+    cta: { href: confirmUrl, label: C.cta },
+    footer: { reason: C.ignore },
+  })
   return { subject: C.subject, html, text }
 }

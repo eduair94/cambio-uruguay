@@ -1,7 +1,7 @@
 <template>
   <VContainer class="page py-6 py-md-10">
     <header class="hero mb-6">
-      <p class="eyebrow">Advertencias del Banco Central · Uruguay</p>
+      <p class="cu-eyebrow">Advertencias del Banco Central · Uruguay</p>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">¿El BCU advirtió sobre esta empresa?</h1>
       <p class="text-body-1 text-medium-emphasis mb-4">
         Buscá el nombre antes de darle la plata. Acá está, buscable, todo lo que el Banco Central
@@ -35,7 +35,7 @@
     </section>
 
     <!-- The single most important thing on the page -->
-    <VAlert type="warning" variant="tonal" class="mb-6" icon="mdi-alert-outline" border="start">
+    <VAlert type="warning" variant="tonal" class="mb-6" icon="mdi-alert-outline">
       <p class="mb-1"><strong>Que NO aparezca acá no quiere decir que sea confiable.</strong></p>
       <p class="mb-0 text-body-2">
         El BCU advierte sobre lo que detecta, no sobre todo lo que existe: una estafa nueva todavía
@@ -87,10 +87,12 @@
     <section aria-label="Advertencias publicadas por el BCU">
       <ClientOnly>
         <template #default>
-          <VCard v-if="pending" variant="flat" class="pa-6 d-flex align-center placeholder">
-            <VProgressCircular indeterminate size="22" width="2" color="primary" class="mr-3" />
-            <span class="text-body-2 text-medium-emphasis">Cargando las advertencias…</span>
-          </VCard>
+          <LoadingState
+            v-if="pending"
+            variant="skeleton"
+            type="list-item-three-line@4"
+            label="Cargando las advertencias…"
+          />
 
           <VCard v-else-if="!warnings.length" variant="flat" class="pa-6 placeholder">
             <p class="text-body-2 text-medium-emphasis mb-0">
@@ -145,9 +147,11 @@
           </template>
         </template>
         <template #fallback>
-          <VCard variant="flat" class="pa-6 placeholder">
-            <span class="text-body-2 text-medium-emphasis">Cargando las advertencias…</span>
-          </VCard>
+          <LoadingState
+            variant="skeleton"
+            type="list-item-three-line@4"
+            label="Cargando las advertencias…"
+          />
         </template>
       </ClientOnly>
     </section>
@@ -302,14 +306,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.eyebrow {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
-  margin-bottom: 4px;
-}
 .warnings {
   display: flex;
   flex-direction: column;
@@ -322,22 +318,15 @@ useHead(() => ({
   border: 1px solid rgba(var(--v-border-color), 0.14);
   border-radius: 12px;
 }
-.aka {
-  border-left: 3px solid rgba(202, 138, 4, 0.7);
-}
 /* Cuando la búsqueda ES el esquema, el bloque deja de ser contexto y pasa a ser la respuesta. */
 .aka-hit {
   border-color: rgba(var(--v-theme-primary), 0.5);
-  border-left-color: rgb(var(--v-theme-primary));
   background: rgba(var(--v-theme-primary), 0.06);
 }
 .aka-hit-line {
   font-size: 0.78rem;
   font-weight: 700;
-  color: rgb(var(--v-theme-primary));
-}
-.warn {
-  border-left: 3px solid rgba(202, 138, 4, 0.7);
+  color: var(--cu-primary-ink);
 }
 .warn-date {
   font-size: 0.75rem;

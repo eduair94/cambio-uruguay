@@ -71,7 +71,7 @@
         </thead>
         <tbody>
           <tr v-for="row in worst" :key="row.id">
-            <td data-label="Barrio o localidad">{{ row.name }}</td>
+            <td data-label="">{{ row.name }}</td>
             <td data-label="Departamento">{{ row.department }}</td>
             <td data-label="Avisos" class="text-right">{{ formatWaterCuts(row.notices) }}</td>
             <td data-label="Mejor que" class="text-right">{{ betterThanLabel(row) }}</td>
@@ -91,7 +91,7 @@
         </thead>
         <tbody>
           <tr v-for="row in best" :key="row.id">
-            <td data-label="Barrio o localidad">{{ row.name }}</td>
+            <td data-label="">{{ row.name }}</td>
             <td data-label="Departamento">{{ row.department }}</td>
             <td data-label="Avisos" class="text-right">{{ formatWaterCuts(row.notices) }}</td>
             <td data-label="Mejor que" class="text-right">{{ betterThanLabel(row) }}</td>
@@ -150,20 +150,18 @@
         es lo primero que conviene mirar antes de reclamar: un corte avisado no es una falla. Si no
         había aviso, o si el agua no volvió cuando decía, el reclamo arranca en OSE.
       </p>
-      <div class="d-flex flex-wrap ga-3">
-        <VBtn :to="localePath('/factura-de-ose-uruguay')" color="primary" variant="flat">
+      <RowList>
+        <RowItem :to="localePath('/factura-de-ose-uruguay')">
           Cómo se arma la factura de OSE
-        </VBtn>
-        <VBtn :to="localePath('/cortes-de-luz-por-barrio-uruguay')" variant="outlined">
+        </RowItem>
+        <RowItem :to="localePath('/cortes-de-luz-por-barrio-uruguay')">
           Cortes de luz por barrio
-        </VBtn>
-        <VBtn :to="localePath('/a-quien-le-reclamo-uruguay')" variant="outlined">
-          A quién le reclamo
-        </VBtn>
-        <VBtn :to="localePath('/barrios-alquileres-uruguay')" variant="text">
+        </RowItem>
+        <RowItem :to="localePath('/a-quien-le-reclamo-uruguay')"> A quién le reclamo </RowItem>
+        <RowItem :to="localePath('/barrios-alquileres-uruguay')">
           Comparar barrios para alquilar
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <section id="fuentes">
@@ -312,7 +310,7 @@ useHead(() => ({
 }
 .method-card {
   border: 1px solid rgba(var(--v-border-color), 0.16);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 .method-list {
   padding-left: 1.1rem;

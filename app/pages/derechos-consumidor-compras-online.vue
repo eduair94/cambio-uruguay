@@ -1,7 +1,7 @@
 <template>
   <VContainer class="page py-6 py-md-10">
     <header class="hero mb-6">
-      <p class="eyebrow">Derechos del consumidor · Compras online · Uruguay</p>
+      <p class="cu-eyebrow">Derechos del consumidor · Compras online · Uruguay</p>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
         Problemas con una compra online: qué podés exigir en cada caso
       </h1>
@@ -259,14 +259,17 @@
       <p class="text-body-2 text-medium-emphasis mb-4">
         Primero al comercio; si no responde, gratis ante Defensa del Consumidor del MEF.
       </p>
-      <VCard variant="flat" class="ladder pa-5">
-        <div v-for="(step, i) in COMPLAINT_STEPS" :key="i" class="step-row">
-          <div class="step-when">{{ step.step }}</div>
-          <div class="step-body">
-            <p class="step-detail mb-0">{{ step.detail }}</p>
-          </div>
-        </div>
-      </VCard>
+      <!-- El número de cada paso lo dibuja el punto: se le saca el «1. » que trae el dato. -->
+      <StepList>
+        <StepListItem
+          v-for="(step, i) in COMPLAINT_STEPS"
+          :key="i"
+          :n="i + 1"
+          :title="step.step.replace(/^\d+\.\s*/, '')"
+        >
+          <p class="step-detail mb-0">{{ step.detail }}</p>
+        </StepListItem>
+      </StepList>
       <VAlert
         type="info"
         variant="tonal"
@@ -345,7 +348,7 @@
         <VCard variant="flat" class="reply-box pa-4 mb-3">
           <p class="reply-text mb-0">{{ replyText }}</p>
         </VCard>
-        <div class="d-flex flex-wrap ga-2">
+        <div class="d-flex flex-wrap ga-2 cu-actions">
           <VBtn
             :color="replyCopied ? 'success' : 'primary'"
             variant="tonal"
@@ -386,7 +389,7 @@
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Las normas y fuentes oficiales, sin intermediarios
       </h2>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list-reset">
         <li v-for="(s, i) in CONSUMER_SOURCES" :key="i">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
           <span class="src-pub">— {{ s.publisher }}</span>
@@ -595,14 +598,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.eyebrow {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
-  margin-bottom: 4px;
-}
 .section-heading {
   font-size: 1.25rem;
   font-weight: 800;
@@ -627,7 +622,7 @@ useHead(() => ({
   font-size: 0.98rem;
   font-weight: 800;
   line-height: 1.25;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .figure-label {
   font-size: 0.75rem;
@@ -643,7 +638,7 @@ useHead(() => ({
 }
 .scenario-group {
   padding-left: 14px;
-  border-left: 2px solid rgba(var(--v-theme-primary), 0.28);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .scenario-group-heading {
   display: flex;
@@ -706,7 +701,6 @@ useHead(() => ({
 
 .verdict,
 .letter,
-.ladder,
 .right-card,
 .xlink-card,
 .share-card,
@@ -716,9 +710,6 @@ useHead(() => ({
 }
 
 /* Share */
-.share-card {
-  border-left: 3px solid rgb(var(--v-theme-primary));
-}
 .reply-box {
   background: rgba(var(--v-theme-primary), 0.05);
   border: 1px dashed rgba(var(--v-theme-primary), 0.35);
@@ -727,9 +718,6 @@ useHead(() => ({
 .reply-text {
   font-size: 0.86rem;
   line-height: 1.65;
-}
-.verdict {
-  border-left: 3px solid #16a34a;
 }
 .verdict-answer {
   font-size: 0.95rem;
@@ -819,22 +807,6 @@ useHead(() => ({
 }
 
 /* Ladder */
-.step-row {
-  display: grid;
-  grid-template-columns: 260px 1fr;
-  gap: 14px;
-  padding: 12px 0;
-  border-bottom: 1px dashed rgba(var(--v-border-color), 0.18);
-}
-.step-row:last-child {
-  border-bottom: none;
-}
-.step-when {
-  font-size: 0.875rem;
-  font-weight: 800;
-  color: rgb(var(--v-theme-primary));
-  line-height: 1.4;
-}
 .step-detail {
   font-size: 0.86rem;
   line-height: 1.6;
@@ -879,9 +851,6 @@ useHead(() => ({
 
 /* Sources */
 .sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -898,10 +867,6 @@ useHead(() => ({
   }
   .exceptions-list {
     grid-template-columns: 1fr;
-  }
-  .step-row {
-    grid-template-columns: 1fr;
-    gap: 4px;
   }
 }
 

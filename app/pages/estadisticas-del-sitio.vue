@@ -11,7 +11,7 @@
 -->
 <template>
   <VContainer class="site-stats py-6">
-    <VCard class="overflow-hidden mb-5" elevation="4">
+    <VCard variant="elevated" class="overflow-hidden mb-5" elevation="4">
       <div class="site-stats__hero on-dark pa-6 pa-md-8">
         <div class="site-stats__hero-grid">
           <div>
@@ -87,9 +87,7 @@
       </div>
     </VCard>
 
-    <div v-if="pending" class="text-center py-12">
-      <VProgressCircular indeterminate color="primary" size="48" />
-    </div>
+    <LoadingState v-if="pending" variant="block" min-height="240px" :label="`${t('cargando')}…`" />
 
     <VAlert
       v-else-if="!snapshot"
@@ -110,8 +108,7 @@
           v-model="scope"
           mandatory
           color="primary"
-          variant="outlined"
-          density="comfortable"
+          class="cu-btn-grid"
           :aria-label="scopeT('scope.aria')"
         >
           <VBtn value="uruguay">{{ scopeT('scope.uruguay') }}</VBtn>
@@ -757,6 +754,7 @@ useHead(() => ({
   gap: 24px;
 }
 .site-stats__eyebrow {
+  /* on-dark */
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -820,7 +818,7 @@ useHead(() => ({
 }
 .live-eyebrow {
   border-color: rgba(var(--v-theme-primary), 0.35);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .live-spark__bars {
   display: flex;
@@ -890,12 +888,12 @@ useHead(() => ({
   padding-bottom: 12px;
 }
 .stats-link {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 600;
   text-decoration: none;
 }
 .stats-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .share-cell {
   min-width: 140px;

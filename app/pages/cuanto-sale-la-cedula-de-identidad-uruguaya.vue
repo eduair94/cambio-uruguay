@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         ¿Cuánto sale la cédula de identidad uruguaya?
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         Renovarla son <strong>{{ pesos(renovacion.arancel) }}</strong> y el trámite urgente
         <strong>{{ pesos(urgente.arancel) }}</strong
         >, exactamente el doble. Sacarla por primera vez,
@@ -15,7 +15,7 @@
         por una el {{ verificado }}.
       </p>
 
-      <VCard class="answer-card pa-5 pa-md-6" variant="flat">
+      <VCard class="answer-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-card-account-details-outline" color="primary" class="mr-3 mt-1" />
           <div>
@@ -52,7 +52,7 @@
         </thead>
         <tbody>
           <tr v-for="fee in ID_CARD_FEES" :key="fee.key">
-            <td data-label="Trámite">
+            <td data-label="">
               <span class="font-weight-medium">{{ fee.label }}</span>
             </td>
             <td data-label="Costo" class="text-right text-no-wrap">
@@ -70,7 +70,7 @@
         </tbody>
       </VTable>
 
-      <VCard class="note-card pa-5 pa-md-6 mt-5" variant="flat">
+      <VCard class="note-card cu-surface pa-5 pa-md-6 mt-5" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-swap-vertical" color="warning" class="mr-3 mt-1" />
           <div>
@@ -123,7 +123,7 @@
 
       <VRow>
         <VCol v-for="waiver in ID_CARD_WAIVERS" :key="waiver.key" cols="12" md="6">
-          <VCard class="waiver-card pa-5 h-100" variant="flat">
+          <VCard class="waiver-card cu-surface pa-5 h-100" variant="flat">
             <div class="d-flex align-start mb-3">
               <VIcon icon="mdi-cash-remove" color="success" class="mr-2 mt-1" size="small" />
               <div class="font-weight-bold">{{ waiver.quien }}</div>
@@ -160,7 +160,7 @@
         </thead>
         <tbody>
           <tr v-for="row in ID_CARD_DEADLINES" :key="row.key">
-            <td data-label="Caso">
+            <td data-label="">
               <span class="font-weight-medium">{{ row.quien }}</span>
             </td>
             <td data-label="Plazo">{{ row.plazo }}</td>
@@ -185,7 +185,7 @@
           cols="12"
           md="6"
         >
-          <VCard class="warn-card pa-5 h-100" variant="flat">
+          <VCard class="warn-card cu-surface pa-5 h-100" variant="flat">
             <div class="font-weight-bold mb-2">{{ discrepancia.ficha }}</div>
             <p class="waiver-text mb-2">Dice: {{ discrepancia.dice }}</p>
             <p class="waiver-text text-medium-emphasis mb-3">{{ discrepancia.lectura }}</p>
@@ -211,7 +211,7 @@
 
       <VRow>
         <VCol v-for="item in ID_CARD_UNPUBLISHED" :key="item.key" cols="12" md="4">
-          <VCard class="unpublished-card pa-5 h-100" variant="flat">
+          <VCard class="unpublished-card cu-surface pa-5 h-100" variant="flat">
             <div class="font-weight-bold mb-2">{{ item.pregunta }}</div>
             <p class="waiver-text text-medium-emphasis mb-0">{{ item.porQue }}</p>
           </VCard>
@@ -416,12 +416,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .sources-note {
   max-width: 72ch;
@@ -434,15 +428,6 @@ useHead(() => ({
   line-height: 1.6;
 }
 
-.answer-card,
-.note-card,
-.warn-card,
-.waiver-card,
-.unpublished-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 14px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .answer-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }
@@ -461,12 +446,12 @@ useHead(() => ({
 }
 
 .idcard-source-link {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 600;
   text-decoration: none;
 }
 .idcard-source-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .sources-list {
@@ -479,15 +464,15 @@ useHead(() => ({
   line-height: 1.5;
 }
 .sources-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
 }
 .sources-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .faq-panels {
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
 }
 </style>

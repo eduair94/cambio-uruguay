@@ -12,7 +12,7 @@
       <h1 class="text-h4 font-weight-bold mb-3">
         Vivir con el salario mínimo en Uruguay: las formas que cierran
       </h1>
-      <p class="smn-lead mb-3">
+      <p class="cu-lead mb-3">
         El
         <NuxtLink :to="localePath('/guias/salario-minimo-uruguay-cuanto-es')"
           >salario mínimo</NuxtLink
@@ -131,7 +131,7 @@
       </VCol>
       <VCol cols="12" md="7">
         <section aria-label="Detalle de la cuenta" class="smn-cuentas">
-          <table v-for="plan in planes" :key="plan.region" class="smn-tabla">
+          <VTable v-for="plan in planes" :key="plan.region" class="smn-tabla" density="compact">
             <caption class="text-subtitle-2 font-weight-bold">
               {{
                 forma.titulo
@@ -161,7 +161,7 @@
                 <td>{{ pesos(esPieza ? plan.techoPieza : plan.techoVivienda) }}</td>
               </tr>
             </tbody>
-          </table>
+          </VTable>
           <p class="text-caption text-medium-emphasis mb-0">
             {{ forma.personas === 2 ? 'Dos sueldos mínimos, dos personas. ' : '' }}Comida, ropa y
             varios en el perfil austero del
@@ -701,11 +701,6 @@ useHead({
 .smn-header {
   max-width: 820px;
 }
-.smn-lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-}
 .smn-formas {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -746,28 +741,15 @@ useHead({
   gap: 16px;
 }
 .smn-tabla {
-  width: 100%;
-  border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
 .smn-tabla caption {
   text-align: left;
   padding-bottom: 8px;
 }
-.smn-tabla th,
-.smn-tabla td {
-  padding: 4px 0;
-  font-size: 0.95rem;
-  font-weight: 400;
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
 .smn-tabla td {
   text-align: right;
   white-space: nowrap;
-  padding-left: 16px;
-}
-.smn-tabla th {
-  text-align: left;
 }
 .smn-tabla__gasto td {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
@@ -775,7 +757,6 @@ useHead({
 .smn-tabla__total th,
 .smn-tabla__total td {
   font-weight: 700;
-  border-bottom: 0;
   padding-top: 8px;
 }
 .smn-lista {
@@ -794,7 +775,7 @@ useHead({
 .smn-aviso__titulo {
   min-width: 0;
   overflow-wrap: anywhere;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -804,7 +785,7 @@ useHead({
 }
 .smn-aviso__titulo:hover,
 .smn-aviso__titulo:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .smn-aviso__precio {
   font-size: 1.25rem;

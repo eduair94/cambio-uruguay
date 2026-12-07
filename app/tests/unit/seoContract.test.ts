@@ -69,6 +69,12 @@ const PROGRAMMATIC_PAGES: Array<{ file: string; sitemapMarker: string }> = [
     file: 'tarjetas-de-debito-uruguay/[tarjeta].vue',
     sitemapMarker: '`/tarjetas-de-debito-uruguay/${slug}`',
   },
+  // «Cómo sacar la tarjeta X»: una guía por ficha de tarjeta, y su índice.
+  { file: 'como-sacar-tarjeta/index.vue', sitemapMarker: '/como-sacar-tarjeta' },
+  {
+    file: 'como-sacar-tarjeta/[tarjeta].vue',
+    sitemapMarker: '`/como-sacar-tarjeta/${slug}`',
+  },
   // Una página por categoría del hub de equipar una casa: medianas, historia, modelos y FAQ.
   { file: 'equipar-casa-uruguay/index.vue', sitemapMarker: '/equipar-casa-uruguay' },
   {
@@ -181,6 +187,11 @@ const NOINDEXED = [
   'alquileres/[key].vue',
   // Index the market analysis itself; user-selected filter combinations opt out.
   'analisis-alquileres-uruguay.vue',
+  // Apps hechas en Uruguay (1/12/2026, datos en la base): el índice sólo se sale cuando la base no
+  // contesta en frío (lista vacía); una ficha, cuando la web del proyecto no responde hace más de
+  // 14 días (aviso + fuera del sitemap). En condiciones normales las dos se indexan.
+  'apps-hechas-en-uruguay/[slug].vue',
+  'apps-hechas-en-uruguay/index.vue',
   // Se indexa la lista de autos con riesgo declarado; las combinaciones de filtros se salen.
   'autos-chocados-y-con-deuda-uruguay.vue',
   // Autos usados: the directory and the model pages index at their own URL; filter combinations,
@@ -203,17 +214,38 @@ const NOINDEXED = [
   'buscar.vue',
   // El comparador de modelos se indexa en su URL; cada combinación de modelos se sale, como el asesor.
   'comparar-autos-usados-uruguay.vue',
+  // Computadoras usadas: el directorio se indexa en su URL limpia y cada combinación de filtros
+  // se sale, como motos; la ficha de cada aviso es siempre noindex (vence en días).
+  'computadoras-usadas-uruguay/aviso/[slug].vue',
+  'computadoras-usadas-uruguay/index.vue',
   // Panel privado de contactos comerciales (requireAdmin).
   'contactos-comerciales.vue',
+  // Cortadoras de césped y tractores: la URL limpia se indexa y cada combinación de filtros se
+  // sale, como computadoras (4/12/2026).
+  'cortadoras-de-cesped-uruguay.vue',
   // El tasador se indexa en su URL; cada combinación de marca, modelo y año se sale.
   'cuanto-vale-mi-auto-uruguay.vue',
+  // Lo mismo el de motos: la URL limpia se indexa y cada moto tasada se sale.
+  'cuanto-vale-mi-moto-uruguay.vue',
   'cuenta/index.vue',
+  // El aporte sin anuncios: plumbing de la cuenta, como el panel (docs/app/SIN_PUBLICIDAD.md).
+  'cuenta/sin-publicidad.vue',
   // La herramienta "¿tengo descuento acá?": la respuesta depende de la ubicación de quien la abre.
   'descuentos-con-tarjeta-uruguay/cerca-de-mi.vue',
+  // La página de cada LOCAL del catálogo de descuentos (~4.900): casi igual a la de su marca, así
+  // que `noindex, follow` salvo que tenga contenido propio (marca con ficha aceptada y dirección,
+  // `locationPageIndexable` en utils/bankosSeo.ts, la misma regla que usa el sitemap).
+  'descuentos-con-tarjeta-uruguay/local/[local].vue',
   // La lista del lector vive en su navegador: nada que indexar. Los dos directorios de avisos de
   // equipar se indexan en su URL limpia; cada combinación de filtros se sale, como autos.
   // El asesor de vivienda se indexa en su URL; cada combinación de respuestas se sale.
   'donde-vivir-uruguay.vue',
+  // Emprendimientos de Instagram: la portada y cada rubro con 5 cuentas o más se indexan en su URL
+  // limpia; una búsqueda, un filtro o la página 2 se salen. La ficha de cada cuenta es siempre
+  // `noindex, follow`: la búsqueda por el nombre la gana el propio Instagram.
+  'emprendimientos-de-instagram-uruguay/[rubro].vue',
+  'emprendimientos-de-instagram-uruguay/cuenta/[handle].vue',
+  'emprendimientos-de-instagram-uruguay/index.vue',
   'equipar-casa-uruguay/mi-lista.vue',
   'equipar-casa-uruguay/productos/[categoria].vue',
   'equipar-casa-uruguay/productos/index.vue',
@@ -231,6 +263,7 @@ const NOINDEXED = [
   // estructurados desde el campo y no a mano lo mide `guideConsolidation.test.ts`, que es lo que
   // cubre el hueco de sacarla de `OWES_OWN_SEO`.
   'guias/[slug].vue',
+  'guias/index.vue',
   // Agency pages exclude empty/error states, thin profiles and filtered directory copies.
   'inmobiliarias-uruguay/[key].vue',
   'inmobiliarias-uruguay/index.vue',
@@ -242,14 +275,23 @@ const NOINDEXED = [
   // Motos usadas: el directorio y la ficha por modelo se indexan en su URL limpia; una
   // combinación de filtros y un modelo sin grupo se salen, igual que autos usados.
   'motos-usadas-uruguay/[key].vue',
+  // La ficha de cada aviso de moto (vence en semanas) y el comparador de avisos: siempre noindex,
+  // como sus pares de autos (23/11/2026).
+  'motos-usadas-uruguay/aviso/[key].vue',
+  'motos-usadas-uruguay/comparar.vue',
   'motos-usadas-uruguay/index.vue',
   'newsletter/archivo.vue',
   'offline.vue',
   // La encuesta de alquileres (se llega desde los correos) y su panel privado de respuestas.
   'opinion-alquileres.vue',
+  // La opinión detallada del sitio: se llega por un enlace compartido, noindex.
+  'opinion-detallada.vue',
   'opiniones-alquileres.vue',
   // Index the used-car opportunity list itself; filter combinations opt out.
   'oportunidades-autos-usados-uruguay.vue',
+  // Las oportunidades de computadoras usadas: la lista entera se indexa; cada filtro y la página
+  // 2 se salen, como las de autos (24/11/2026).
+  'oportunidades-computadoras-usadas-uruguay.vue',
   // Index the opportunity directory itself; query combinations opt out like rental filters.
   'oportunidades-inmobiliarias-uruguay.vue',
   // Los hilos de Reddit para contestar: pública por enlace y noindex (casi todo es texto de Reddit).
@@ -300,6 +342,11 @@ const SEO_SHELL_COMPONENTS = {
  */
 const SCHEMA_BUILDERS: Record<string, string> = {
   buildVideoPageSchema: 'videoSchema.ts',
+  // Las páginas de marca y de local de /descuentos-con-tarjeta-uruguay: migas como primer nodo.
+  brandPageJsonLd: 'bankosSeo.ts',
+  locationPageJsonLd: 'bankosSeo.ts',
+  // La familia de alquileres: el mismo rastro visible y en JSON-LD (auditoría del 2026-12-04).
+  rentalCrumbsSchema: 'rentalFamily.ts',
 }
 const BUILDER_FILES = Object.values(SCHEMA_BUILDERS).map(file =>
   join(__dirname, '..', '..', 'utils', file)
@@ -474,6 +521,13 @@ function missing(predicate: (source: string) => boolean): string[] {
   return OWES_OWN_SEO.filter(file => predicate(read(file))).sort()
 }
 
+/**
+ * Components whose template always renders the page's one `<h1>`, so a page that uses them owns
+ * its heading the same way `heading-tag="h1"` does. `components/rentals/FamilyHeader.vue` is the
+ * head of every page of the rental family (site audit 2026-12-04).
+ */
+const H1_COMPONENTS: Record<string, string> = { RentalsFamilyHeader: 'rentals/FamilyHeader.vue' }
+
 /** Count headings that can coexist, including templates placed after script setup. */
 function maximumHeadings(nodes: TemplateChildNode[]): number {
   const elements = nodes.filter((node): node is ElementNode => node.type === NodeTypes.ELEMENT)
@@ -481,6 +535,7 @@ function maximumHeadings(nodes: TemplateChildNode[]): number {
     node.props.some(prop => prop.type === NodeTypes.DIRECTIVE && prop.name === name)
   const count = (node: ElementNode): number =>
     (node.tag === 'h1' ||
+    node.tag in H1_COMPONENTS ||
     node.props.some(
       prop =>
         prop.type === NodeTypes.ATTRIBUTE &&
@@ -585,6 +640,14 @@ describe('the legacy SEO debt only shrinks', () => {
     expect(offenders).toEqual([])
   })
 
+  // The other half of that excuse: if the component lost its heading, every page counting on it
+  // would ship none and the contract above would stay green.
+  it.each(Object.values(H1_COMPONENTS))('components/%s renders exactly one H1', file => {
+    const source = readFileSync(join(__dirname, '..', '..', 'components', file), 'utf8')
+    const template = parseSfc(source).descriptor.template?.content ?? ''
+    expect(maximumHeadings(baseParse(template).children)).toBe(1)
+  })
+
   it('noindexes only the pages meant to be invisible', () => {
     const noindexed = files.filter(file => /noindex/i.test(read(file)))
     expect(noindexed.sort()).toEqual(NOINDEXED)
@@ -604,6 +667,9 @@ describe('the legacy SEO debt only shrinks', () => {
     ).toBe(2)
     expect(
       maximumHeadings(baseParse('<PageHeader heading-tag="h1" /><p>Details</p>').children)
+    ).toBe(1)
+    expect(
+      maximumHeadings(baseParse('<RentalsFamilyHeader :trail="t" title="Barrio" />').children)
     ).toBe(1)
   })
 })

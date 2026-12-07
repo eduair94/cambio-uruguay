@@ -216,7 +216,7 @@ export const INVESTMENTS: InvestmentOption[] = [
     website: 'https://www.prexcard.com/uy',
     source:
       'https://www.forbesuruguay.com/money/prex-lanza-inversion-violeta-herramienta-permite-invertir-dinero-cuenta-tenerlo-disponible-vez-n88459',
-    note: 'Producto de liquidez/ahorro en pesos lanzado marzo 2026; mínimo de $4.000 sólo en la primera suscripción, sin mínimo luego. Detalle del vehículo: https://valo.uy/noticias/juno-a-prex-lanzamos-una-solucion-de-inversion-en-pesos-con-liquidez-inmediata/',
+    note: 'Producto de liquidez/ahorro en pesos lanzado marzo 2026; sin carga mínima para activar; los términos prevén partidas de inversión desde $100. Detalle del vehículo: https://valo.uy/noticias/juno-a-prex-lanzamos-una-solucion-de-inversion-en-pesos-con-liquidez-inmediata/',
     rating: null,
     reviewSources: [],
   },

@@ -5,7 +5,7 @@
     <p v-if="!hideEvidence" class="meta">{{ t(`evidence_${zone.evidence}`) }}</p>
     <!-- The profile is fetched only in the browser: its loading state must not be part of the SSR HTML. -->
     <ClientOnly>
-      <p v-if="pending" class="meta" role="status">{{ t('loading') }}</p>
+      <LoadingState v-if="pending" :label="t('loading')" />
       <p v-else-if="error || !profile" class="meta">{{ t('unavailableSnapshot') }}</p>
       <dl v-else class="rows">
         <div>
@@ -55,7 +55,7 @@
         </div>
       </dl>
       <template #fallback>
-        <p class="meta" role="status">{{ t('loading') }}</p>
+        <LoadingState :label="t('loading')" />
       </template>
     </ClientOnly>
     <p class="meta">{{ t('panelHint') }}</p>
@@ -117,8 +117,10 @@ const date = (value: string | null) =>
   padding-top: 16px;
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
-:where(.zone-services) :where(h3, p, dl, dd) {
-  margin: 0;
+@layer vuetify-overrides.cu-reset {
+  :where(.zone-services) :where(h3, p, dl, dd) {
+    margin: 0;
+  }
 }
 h3 {
   font-size: 1.075rem;

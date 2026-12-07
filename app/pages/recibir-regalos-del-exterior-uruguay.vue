@@ -2,8 +2,12 @@
   <VContainer class="page py-6 py-md-10">
     <!-- Hero -->
     <header class="hero mb-6">
-      <p class="eyebrow">Compras y envíos del exterior · Verificado el 15 de agosto de 2026</p>
-      <h1 class="page-title mb-3">Recibir regalos del exterior en Uruguay (y una carta adentro)</h1>
+      <p class="cu-eyebrow eyebrow">
+        Compras y envíos del exterior · Verificado el 15 de agosto de 2026
+      </p>
+      <h1 class="page-title cu-page-title mb-3">
+        Recibir regalos del exterior en Uruguay (y una carta adentro)
+      </h1>
       <p class="lede text-medium-emphasis mb-4">
         Tu pareja, un amigo o un familiar te quiere mandar un regalo desde afuera —accesorios,
         llaveros, una caravana— y la duda es la de siempre: ¿me lo va a trabar la aduana? La
@@ -36,7 +40,7 @@
 
     <!-- The three questions from the real-world case -->
     <section class="mb-10" aria-label="Las tres dudas típicas">
-      <h2 class="section-heading mb-4">Las tres dudas, respondidas</h2>
+      <h2 class="section-heading cu-section-title mb-4">Las tres dudas, respondidas</h2>
       <VRow>
         <VCol v-for="card in answerCards" :key="card.q" cols="12" md="4">
           <VCard variant="flat" class="answer pa-5 h-100">
@@ -54,13 +58,13 @@
 
     <!-- What counts as an obsequio familiar -->
     <section id="obsequio" class="mb-10">
-      <h2 class="section-heading mb-3">Qué cuenta como “obsequio familiar”</h2>
+      <h2 class="section-heading cu-section-title mb-3">Qué cuenta como “obsequio familiar”</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         No alcanza con decir “es un regalo”. Para que la exención del art. 3 se aplique, el envío
         tiene que cumplir estas condiciones. Si las cumple, no paga <em>ningún</em> tributo.
       </p>
       <VCard variant="flat" class="panel pa-5">
-        <ul class="io-list">
+        <ul class="io-list cu-list-reset">
           <li v-for="c in conditions" :key="c.lead">
             <VIcon size="18" color="success">mdi-check-circle-outline</VIcon>
             <span class="io-body">
@@ -110,7 +114,9 @@
 
     <!-- Accessories: are they a problem? -->
     <section class="mb-10">
-      <h2 class="section-heading mb-3">Accesorios, llaveros, caravanas: ¿algún problema?</h2>
+      <h2 class="section-heading cu-section-title mb-3">
+        Accesorios, llaveros, caravanas: ¿algún problema?
+      </h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         En general, no. Bijouterie, accesorios de ropa, llaveros y caravanas de fantasía son
         exactamente el tipo de “cositas livianas” que entran sin drama como obsequio. Livianos, de
@@ -156,7 +162,7 @@
 
     <!-- What blocks a parcel -->
     <section id="que-no-mandar" class="mb-10">
-      <h2 class="section-heading mb-3">Lo que traba un paquete</h2>
+      <h2 class="section-heading cu-section-title mb-3">Lo que traba un paquete</h2>
       <p class="text-body-2 text-medium-emphasis mb-5">
         Esta es la parte que conviene leer <strong>antes</strong> de que lo despachen: casi todo lo
         que retiene un regalo se decide en el mostrador del correo del otro país. Están ordenados
@@ -200,7 +206,9 @@
 
     <!-- How the customs form must be filled -->
     <section id="declaracion" class="mb-10">
-      <h2 class="section-heading mb-3">Cómo tiene que venir declarado el paquete</h2>
+      <h2 class="section-heading cu-section-title mb-3">
+        Cómo tiene que venir declarado el paquete
+      </h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         El formulario CN22 (o CN23 para paquetes grandes) lo llena quien despacha, en origen, y es
         una <strong>declaración jurada</strong>. Es el documento que mira la Aduana antes de decidir
@@ -226,7 +234,7 @@
 
     <!-- Sender instructions, ready to send -->
     <section id="remitente" class="mb-10">
-      <h2 class="section-heading mb-3">Pasale esto a quien te lo manda</h2>
+      <h2 class="section-heading cu-section-title mb-3">Pasale esto a quien te lo manda</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Todo lo anterior, en diez líneas y en el idioma de quien va al correo del otro país. Copialo
         y mandáselo antes de que lo despache: después de despachado ya no se corrige.
@@ -279,13 +287,15 @@
 
     <!-- The letter -->
     <section id="carta" class="mb-10">
-      <h2 class="section-heading mb-3">La carta adentro del paquete: ¿es permitido?</h2>
+      <h2 class="section-heading cu-section-title mb-3">
+        La carta adentro del paquete: ¿es permitido?
+      </h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Sí. Meter una <strong>carta o tarjeta personal</strong> dentro del paquete, junto con los
         regalos, es lo más común del mundo y no genera ningún problema aduanero.
       </p>
       <VCard variant="flat" class="panel pa-5">
-        <ul class="io-list">
+        <ul class="io-list cu-list-reset">
           <li v-for="l in letterPoints" :key="l.lead">
             <VIcon size="18" color="primary">{{ l.icon }}</VIcon>
             <span class="io-body">
@@ -298,33 +308,31 @@
 
     <!-- How to declare a gift -->
     <section id="tramite" class="mb-10">
-      <h2 class="section-heading mb-3">Cómo se declara un obsequio (paso a paso)</h2>
+      <h2 class="section-heading cu-section-title mb-3">
+        Cómo se declara un obsequio (paso a paso)
+      </h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         El regalo lo recibís vos, y el trámite de declaración —cuando llega por Correo Uruguayo— lo
         hacés vos como destinatario. La diferencia con una compra es que
         <strong>no presentás factura</strong> ni medio de pago.
       </p>
       <VCard variant="flat" class="panel pa-5">
-        <ol class="step-list">
-          <li v-for="(s, i) in steps" :key="s.title">
-            <span class="step-num">{{ i + 1 }}</span>
-            <div class="step-body">
-              <p class="font-weight-bold mb-2">{{ s.title }}</p>
-              <p class="text-body-2 text-medium-emphasis mb-0">
-                {{ s.text }}
-                <a
-                  v-if="s.link"
-                  :href="s.link.url"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="step-link"
-                  >{{ s.link.label }}
-                  <VIcon size="13">mdi-open-in-new</VIcon>
-                </a>
-              </p>
-            </div>
-          </li>
-        </ol>
+        <StepList>
+          <StepListItem v-for="(s, i) in steps" :key="s.title" :n="i + 1" :title="s.title">
+            <p class="text-body-2 text-medium-emphasis mb-0">
+              {{ s.text }}
+              <a
+                v-if="s.link"
+                :href="s.link.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="step-link cu-link"
+                >{{ s.link.label }}
+                <VIcon size="13">mdi-open-in-new</VIcon>
+              </a>
+            </p>
+          </StepListItem>
+        </StepList>
       </VCard>
       <p class="text-caption text-medium-emphasis mt-3 mb-0">
         <VIcon size="14" class="mr-1">mdi-file-sign</VIcon>
@@ -338,7 +346,7 @@
 
     <!-- If it gets held -->
     <section id="retenido" class="mb-10">
-      <h2 class="section-heading mb-3">Si igual te lo retienen</h2>
+      <h2 class="section-heading cu-section-title mb-3">Si igual te lo retienen</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Retención no es decomiso: la mayoría se destraba presentando lo que falta. Lo que sí corre
         es el reloj, y los costos de depósito los pagás vos.
@@ -350,7 +358,7 @@
               <VIcon color="primary">mdi-clipboard-list-outline</VIcon>
               <span class="card-head-title">Qué llevar a la verificación</span>
             </div>
-            <ul class="io-list io-list--tight">
+            <ul class="io-list io-list--tight cu-list-reset">
               <li v-for="d in retainedDocs" :key="d">
                 <VIcon size="17" color="primary">mdi-file-outline</VIcon>
                 <span class="io-body">{{ d }}</span>
@@ -367,7 +375,7 @@
               <VIcon color="primary">mdi-timer-sand</VIcon>
               <span class="card-head-title">Los plazos que no se negocian</span>
             </div>
-            <ul class="io-list io-list--tight">
+            <ul class="io-list io-list--tight cu-list-reset">
               <li v-for="d in retainedDeadlines" :key="d.lead">
                 <VIcon size="17" color="warning">mdi-calendar-alert</VIcon>
                 <span class="io-body">
@@ -400,7 +408,7 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section id="faq" class="mb-10">
-      <h2 class="section-heading mb-3">Preguntas frecuentes</h2>
+      <h2 class="section-heading cu-section-title mb-3">Preguntas frecuentes</h2>
       <VCard variant="flat" class="panel faq pa-1 pa-sm-2">
         <VExpansionPanels variant="accordion" class="faq-panels">
           <VExpansionPanel v-for="f in faqs" :key="f.q">
@@ -408,7 +416,7 @@
             <VExpansionPanelText eager>
               <!-- Catálogo estático controlado por el repo; nunca contiene input del usuario. -->
               <!-- eslint-disable-next-line vue/no-v-html -->
-              <div class="faq-a" v-html="f.a" />
+              <div class="faq-a cu-links" v-html="f.a" />
             </VExpansionPanelText>
           </VExpansionPanel>
         </VExpansionPanels>
@@ -426,7 +434,7 @@
 
     <!-- Related -->
     <section class="mb-10" aria-label="Guías relacionadas">
-      <h2 class="section-heading mb-4">Seguí según tu caso</h2>
+      <h2 class="section-heading cu-section-title mb-4">Seguí según tu caso</h2>
       <VRow>
         <VCol v-for="link in relatedLinks" :key="link.to" cols="12" sm="6" lg="3">
           <NuxtLink :to="localePath(link.to)" class="related-card">
@@ -450,7 +458,7 @@
           {{ verifiedLabel }}. Las cifras del régimen se actualizan solas desde el seguimiento de la
           norma; los trámites de los operadores pueden cambiar sin aviso.
         </p>
-        <ul class="sources-list">
+        <ul class="sources-list cu-list-reset cu-links">
           <li v-for="s in GIFT_SOURCES" :key="s.url">
             <span class="source-org">{{ s.org }}</span>
             <a :href="s.url" target="_blank" rel="noopener noreferrer">
@@ -893,22 +901,13 @@ useHead(() => ({
    gap más chico que pidamos: el cabezal de cada bloque terminaba con el título 16px
    por debajo de su icono y el intro a 14px cuando pedía 2. Ver DESIGN.md,
    “The Text Block Owns Its Top Margin Rule”. */
-:where(.page) :where(p, h1, h2, h3, ul, ol, pre) {
-  margin-top: 0;
+@layer vuetify-overrides.cu-reset {
+  :where(.page) :where(p, h1, h2, h3, ul, ol, pre) {
+    margin-top: 0;
+  }
 }
 .eyebrow {
-  font-size: var(--t-label);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
   margin-bottom: 10px;
-}
-.page-title {
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
 }
 .lede {
   font-size: var(--t-body);
@@ -920,9 +919,7 @@ useHead(() => ({
   scroll-margin-top: 84px;
 }
 .section-heading {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
   font-weight: 800;
-  line-height: 1.2;
   letter-spacing: -0.01em;
   scroll-margin-top: 84px;
 }
@@ -995,9 +992,6 @@ useHead(() => ({
 /* Listas con icono: el <li> es grid, nunca flex sobre contenido en línea —
    un flex container convierte cada <strong> en su propio ítem y parte el texto. */
 .io-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1094,7 +1088,7 @@ useHead(() => ({
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   margin-bottom: 6px;
 }
 .ex {
@@ -1140,43 +1134,11 @@ useHead(() => ({
 }
 
 /* Pasos */
-.step-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.step-list li {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  gap: 14px;
-  align-items: start;
-}
-.step-body {
-  min-width: 0;
-}
-.step-num {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: rgb(var(--v-theme-primary));
-  color: rgb(var(--v-theme-on-primary));
-  font-weight: 800;
-  font-size: var(--t-small);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
 .step-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
   white-space: nowrap;
 }
 .step-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 /* FAQ */
@@ -1188,13 +1150,8 @@ useHead(() => ({
   font-size: var(--t-small);
   line-height: 1.65;
 }
-.faq-a :deep(a) {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
 .faq-a :deep(a):hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 /* Relacionadas */
@@ -1223,9 +1180,6 @@ useHead(() => ({
   margin-bottom: 4px;
 }
 .sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1244,14 +1198,11 @@ useHead(() => ({
   opacity: 0.7;
 }
 .sources-list a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
   overflow-wrap: anywhere;
   line-height: 1.5;
 }
 .sources-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 /* Un botón de texto largo no puede empujar el ancho de la página en móvil. */

@@ -260,7 +260,10 @@
     "regulatedAria": "Tỷ giá dựa trên sổ đăng ký chính thức của Ngân hàng Trung ương Uruguay (BCU).",
     "houses": "Hơn 40 ngôi nhà trao đổi",
     "updated": "Cập nhật mỗi 10 phút",
-    "reviews": "Đánh giá trên Trustpilot"
+    "reviews": "Đánh giá trên Trustpilot",
+    "since": "Trực tuyến từ {year}",
+    "sinceAria": "Các bản sao của trang web được lưu trữ bởi Internet Archive từ năm {date}.",
+    "updatedAria": "Xem thời điểm cập nhật lần cuối của mỗi ngôi nhà."
   },
   "a11y": {
     "swap": "Hoán đổi tiền tệ",
@@ -372,7 +375,7 @@
     "nav": "Tin tức",
     "title": "Tin tức về đồng đô la Uruguay",
     "metaTitle": "Tin tức về đồng đô la Uruguay hôm nay",
-    "metaDescription": "Tin tức mới nhất về tỷ giá hối đoái đô la Mỹ và tình hình kinh tế Uruguay, được cập nhật suốt cả ngày. Sau đó, bạn có thể so sánh tỷ giá tại hơn 40 nhà đổi tiền.",
+    "metaDescription": "Hiển thị tối đa 12 tiêu đề tin tức, mỗi tiêu đề kèm theo nguồn tin và thời gian đăng tải, được đọc lại sau mỗi 30 phút, cùng với bản tóm tắt của AI và tỷ giá trực tiếp.",
     "intro": "Theo dõi tin tức mới nhất về đồng đô la, đồng peso Uruguay và nền kinh tế của đất nước. Chúng tôi thu thập các tiêu đề từ các nguồn tin chính để bạn hiểu bối cảnh trước khi mua hoặc bán, và sau đó so sánh tỷ giá hối đoái trực tiếp.",
     "updatedAuto": "Được cập nhật tự động suốt cả ngày.",
     "readMore": "Đọc tại nguồn",
@@ -389,7 +392,7 @@
     "nav": "Kinh tế",
     "title": "Tin tức kinh tế Uruguay",
     "metaTitle": "Tin tức kinh tế Uruguay hôm nay",
-    "metaDescription": "Tin tức kinh tế Uruguay mới nhất theo từng chủ đề —lạm phát, việc làm và tiền lương, các công ty, ngân hàng trung ương, thương mại quốc tế và tài chính— được tổng hợp từ các nguồn tin chính, kèm theo bản tóm tắt do trí tuệ nhân tạo tạo ra.",
+    "metaDescription": "Tối đa 36 tiêu đề thuộc sáu lĩnh vực chính —CPI, việc làm, doanh nghiệp, ngân hàng trung ương, thương mại và tài chính—, mỗi tiêu đề đều có kênh truyền thông và thời gian đăng tải, được đọc lại mỗi 30 phút.",
     "intro": "Theo dõi nền kinh tế Uruguay tại một nơi duy nhất: chúng tôi tập hợp các tiêu đề từ các phương tiện truyền thông chính theo chủ đề —lạm phát, việc làm và tiền lương, các công ty, ngân hàng trung ương, thương mại quốc tế và tài chính— cùng với bản tóm tắt bằng AI tổng hợp các sự kiện trong ngày.",
     "updatedAuto": "Được cập nhật tự động suốt cả ngày.",
     "readMore": "Đọc tại nguồn",
@@ -490,33 +493,45 @@
     "cta": "So sánh giá cả"
   },
   "tour": {
-    "start": "Hãy tham quan",
+    "start": "Nó hoạt động như thế nào? (30 giây)",
     "next": "Kế tiếp",
     "prev": "Mặt sau",
     "done_btn": "Xong",
     "welcome": {
-      "title": "Chào mừng đến với Cambio Uruguay",
-      "desc": "Hướng dẫn nhanh 30 giây về cách nhận được tỷ giá hối đoái tốt nhất. Có thể đóng bất cứ lúc nào."
-    },
-    "converter": {
-      "title": "Bộ chuyển đổi trực tiếp",
-      "desc": "Chuyển đổi đô la Mỹ và hơn 14 loại tiền tệ khác theo tỷ giá thực hiện hiện tại."
-    },
-    "recommend": {
-      "title": "Nên thay đổi ở đâu?",
-      "desc": "Chúng tôi sẽ cho bạn biết sàn giao dịch nào trả giá tốt nhất cho tiền của bạn."
-    },
-    "promo": {
-      "title": "Hãy xem cách nó hoạt động",
-      "desc": "Cùng tìm hiểu nhanh lý do tại sao việc so sánh trước khi thay đổi lại mang lại lợi ích."
-    },
-    "theme": {
-      "title": "Sáng hay tối",
-      "desc": "Bạn có thể thay đổi chủ đề theo ý thích tại đây."
+      "title": "Làm thế nào để tìm được mức giá tốt nhất?",
+      "desc": "Hướng dẫn sử dụng bộ chuyển đổi chỉ trong chưa đầy một phút. Bạn có thể đóng nó bất cứ lúc nào bạn muốn."
     },
     "done": {
-      "title": "Sẵn sàng tiết kiệm!",
-      "desc": "Hãy khám phá công cụ so sánh, các công cụ hỗ trợ và bản đồ từ menu. Chúc bạn trao đổi vui vẻ!"
+      "title": "Xong!",
+      "desc": "Để xem lại, hãy nhấn nút phía trên bộ chuyển đổi. Chúc bạn trao đổi vui vẻ!"
+    },
+    "amount": {
+      "title": "Bạn muốn đổi bao nhiêu tiền?",
+      "desc": "Nhập số tiền hoặc nhấn phím tắt. Kết quả sẽ cập nhật ngay khi bạn nhập: không cần nhấn bất cứ nút nào."
+    },
+    "currencies": {
+      "title": "Loại tiền tệ nào, quy đổi sang loại nào?",
+      "desc": "Chọn \"Từ\" và \"Đến\". Nút tròn ở giữa sẽ hoán đổi vị trí: từ mua đô la sang bán đô la."
+    },
+    "house": {
+      "title": "Một ngôi nhà cụ thể?",
+      "desc": "Hãy chọn \"Tốt nhất\" để xem tỷ giá tốt nhất trên thị trường, hoặc chọn ngân hàng hoặc công ty chuyển đổi ngoại tệ của bạn để xem tỷ giá của riêng họ."
+    },
+    "result": {
+      "title": "Kết quả",
+      "desc": "Những gì bạn nhận được với tỷ lệ đó. Các mũi tên ở giữa đảo ngược câu hỏi: bạn cần bao nhiêu để nhận được số tiền đó."
+    },
+    "filters": {
+      "title": "Nơi bạn có thể trao đổi",
+      "desc": "Giao dịch trực tuyến yêu cầu có tài khoản tại ngân hàng hoặc công ty fintech đó; giao dịch trực tiếp tại quầy, không cần tài khoản. Chọn bộ phận của bạn để chỉ hiển thị những dịch vụ gần bạn."
+    },
+    "ranking": {
+      "title": "Nơi mà nó mang lại lợi nhuận",
+      "desc": "Hiển thị những ngôi nhà có giá trị cao nhất và những ngôi nhà bán rẻ nhất, cùng với số tiền bạn trả hoặc nhận được khi mua mỗi ngôi nhà. Chạm vào một ngôi nhà để xem lịch sử giao dịch của nó."
+    },
+    "frozen": {
+      "title": "Giá đóng băng",
+      "desc": "Biểu tượng màu vàng có hiển thị số ngày cho biết ngôi nhà nào đã niêm yết cùng một mức giá trong khoảng thời gian đó: mức giá có thể đã lỗi thời. Nút này sẽ loại bỏ ngôi nhà đó khỏi bảng xếp hạng."
     }
   },
   "howItWorks": "Nó hoạt động như thế nào?",
@@ -624,6 +639,9 @@
   "intradayApi": {
     "nav": "API trong ngày"
   },
+  "showcase": {
+    "nav": "Ai sử dụng dữ liệu của chúng tôi?"
+  },
   "openData": {
     "nav": "Dữ liệu mở"
   },
@@ -675,8 +693,8 @@
     "nav": "Kết nối",
     "title": "Kết nối với Cambio Uruguay",
     "subtitle": "Mọi cách để sử dụng tỷ giá hối đoái của chúng tôi: trang web, API, trợ lý AI, Telegram, Discord và bản tin.",
-    "metaTitle": "Kết nối với Cambio Uruguay: API, MCP, Telegram, Discord và RSS",
-    "metaDescription": "8 kênh để kiểm tra tỷ giá đô la Uruguay mọi lúc mọi nơi: trang web, API mở công khai, máy chủ MCP của Claude và Cursor, bot và kênh Telegram, Discord, bản tin và nguồn cấp dữ liệu RSS của blog.",
+    "metaTitle": "Tỷ giá đô la Mỹ theo API, MCP, Telegram và RSS.",
+    "metaDescription": "Có 8 kênh để kiểm tra tỷ giá đô la Uruguay: trang web, OpenAPI, máy chủ MCP của Claude và Cursor, bot và kênh Telegram, Discord, bản tin và RSS.",
     "web": "Trang web",
     "webText": "Tỷ giá hối đoái trực tiếp và các công cụ ngay trên trình duyệt của bạn.",
     "api": "API công khai",
@@ -824,8 +842,8 @@
   "seo": {
     "homeTitle": "Tỷ giá Đô la Mỹ hôm nay tại Uruguay: so sánh hơn 40 tỷ giá.",
     "homeTitleLive": "Đô la Mỹ tại Uruguay hôm nay: từ $U {sell}",
-    "homeDescriptionLive": "Tỷ giá Đô la Uruguay hôm nay: mua từ $U {sell} hoặc bán với giá lên đến $U {buy} tại các điểm đổi tiền {count}, cập nhật 10 phút một lần. Cũng có euro, real và peso Argentina.",
-    "homeDescription": "Tỷ giá hối đoái Đô la Mỹ tại Uruguay hôm nay được cập nhật 10 phút một lần. So sánh giá mua và bán từ hơn 40 nhà đổi tiền. Tìm tỷ giá USD, EUR, BRL và ARS tốt nhất tại Montevideo và toàn bộ Uruguay.",
+    "homeDescriptionLive": "Tỷ giá Đô la Uruguay hôm nay: mua từ $U {sell} hoặc bán tối đa $U {buy} tại các điểm đổi tiền {count}, cập nhật 10 phút một lần. Cũng có euro, real và peso Argentina.",
+    "homeDescription": "Tỷ giá đô la Mỹ tại Uruguay hôm nay: mua và bán tại hơn 40 điểm đổi tiền ở Montevideo và các vùng nội địa, cứ 10 phút lại có một giao dịch. Ngoài ra còn có euro, real và peso Argentina.",
     "homeKeywords": "Tỷ giá hối đoái đô la Uruguay, USD sang UYU, đổi tiền tệ Uruguay, các điểm đổi tiền Uruguay, mua đô la Uruguay, bán đô la Uruguay, tỷ giá đô la Montevideo, tỷ giá hối đoái BROU, tỷ giá hối đoái tốt nhất Uruguay",
     "advancedTitle": "Công cụ so sánh đô la nâng cao tại Uruguay",
     "advancedDescription": "Giao diện nâng cao của công cụ so sánh tỷ giá hối đoái Uruguay: lọc các nhà đổi tiền và loại tiền tệ, xem bản đồ chi nhánh và tìm tỷ giá USD, EUR và BRL tốt nhất trong thời gian thực.",
@@ -1088,7 +1106,7 @@
   "guias": {
     "nav": "Hướng dẫn",
     "tag": "HƯỚNG DẪN",
-    "h1": "Hướng dẫn về đô la và tỷ giá hối đoái tại Uruguay",
+    "h1": "Hướng dẫn về tiền bạc, thủ tục giấy tờ và quyền lợi tại Uruguay",
     "intro": "Hướng dẫn rõ ràng, thiết thực để hiểu thị trường tiền tệ Uruguay: cách mua đô la với giá tốt nhất, ý nghĩa của các loại tỷ giá khác nhau và thời điểm tốt nhất để đổi tiền.",
     "metaTitle": "Hướng dẫn về đô la và tỷ giá hối đoái",
     "metaDescription": "Hơn 150 hướng dẫn về đô la Mỹ, ngân hàng, BPS, DGI, thuê nhà và nhập khẩu tại Uruguay: quy định, chi phí và thủ tục cần thiết.",
@@ -1102,12 +1120,36 @@
     "linkMontevideo": "Đô la ở Montevideo",
     "ctaTitle": "Tìm giá tốt nhất ngay bây giờ",
     "ctaText": "Hãy so sánh tỷ giá đô la Mỹ tại hơn 40 công ty đổi ngoại tệ và đưa ra quyết định dựa trên dữ liệu, chứ không phải dựa vào phỏng đoán.",
-    "ctaButton": "Xem giá"
+    "ctaButton": "Xem giá",
+    "lead": "{n} cung cấp hướng dẫn dựa trên nguồn chính thức.",
+    "leadMore": "Tìm kiếm theo từ khóa, chọn chủ đề hoặc bắt đầu với những bài viết được đọc nhiều nhất.",
+    "searchLabel": "Tìm kiếm hướng dẫn",
+    "searchPlaceholder": "aguinaldo, Shein, đơn thuốc…",
+    "themeLabel": "Đề tài",
+    "allThemes": "Tất cả",
+    "allThemesCount": "Tất cả các chủ đề ({n})",
+    "newTitle": "Mới và được cập nhật",
+    "countOne": "1 hướng dẫn",
+    "countMany": "Hướng dẫn {n}",
+    "countTheme": "{count} trên {theme}",
+    "countSearch": "{count} cho “{q}”",
+    "sortLabel": "Đặt hàng",
+    "sortRead": "Được đọc nhiều nhất",
+    "sortRecent": "Mới nhất",
+    "readNote": "Đầu tiên là những bài viết được đọc nhiều nhất từ Uruguay trong 28 ngày qua (tính đến {date}); tiếp theo là những bài viết chưa có lượt truy cập nào, được sắp xếp theo ngày.",
+    "readNoteLink": "Xem các trang được truy cập nhiều nhất",
+    "recentNote": "Từ mới nhất đến cũ nhất.",
+    "themePage": "Xem trang chủ đề",
+    "emptyTitle": "Không có hướng dẫn nào đề cập đến “{q}”.",
+    "emptyText": "Hãy thử một từ khác hoặc một từ ngắn hơn. Nếu đó là một câu hỏi cụ thể, trợ lý ảo sẽ trả lời bằng dữ liệu từ toàn bộ trang web.",
+    "askAi": "Hãy hỏi AI",
+    "searchSite": "Tìm kiếm trên toàn bộ trang web",
+    "clearSearch": "Xóa tìm kiếm"
   },
   "platformComparison": {
     "nav": "So sánh các nền tảng",
     "metaTitle": "Cambio Uruguay vs DólarAhora vs Dólar Uruguay (2026)",
-    "metaDescription": "Bảng so sánh đã được kiểm chứng về các nền tảng tỷ giá hối đoái Uruguay: phạm vi phủ sóng, tần suất cập nhật, các loại tiền tệ, phân tích, cảnh báo, công cụ và quyền truy cập dành cho nhà phát triển.",
+    "metaDescription": "Cambio Uruguay, DólarAhora, Dólar Uruguay và cotizacion.uy được đánh giá dựa trên 16 tiêu chí, với 18 nguồn thông tin công khai đứng sau mỗi tiêu chí và phân tích lý do các đối thủ cạnh tranh giành chiến thắng.",
     "eyebrow": "SO SÁNH ĐÃ ĐƯỢC KIỂM CHỨNG · URUGUAY",
     "title": "Bạn nên sử dụng nền tảng tỷ giá nào?",
     "subtitle": "Chúng tôi đã so sánh Cambio Uruguay, DólarAhora.uy, Dólar Uruguay và cotizacion.uy bằng cách sử dụng thông tin công khai. Kết luận rất rõ ràng, nhưng chúng tôi cũng chỉ ra những trường hợp mà lựa chọn khác tốt hơn.",
@@ -1283,7 +1325,7 @@
     "h1": "Giới thiệu về Cambio Uruguay: phương pháp luận và nguồn thông tin",
     "intro": "Cách thức hoạt động của chúng tôi, nguồn dữ liệu đến từ đâu và ai đứng sau công cụ so sánh tỷ giá đô la của Uruguay.",
     "metaTitle": "Giới thiệu về Cambio Uruguay: phương pháp luận, nguồn thông tin và đội ngũ",
-    "metaDescription": "Hãy tìm hiểu phương pháp tính toán của Cambio Uruguay: dữ liệu từ Ngân hàng Trung ương Uruguay (BCU) và hơn 40 công ty chuyển đổi ngoại tệ, được cập nhật khoảng 10 phút một lần. Độc lập, miễn phí và minh bạch.",
+    "metaDescription": "Nguồn dữ liệu: BCU và hơn 40 sàn giao dịch cứ sau khoảng 10 phút, và ý nghĩa của từng loại tỷ giá (tiền mặt, chuyển khoản điện tử, chuyển khoản ngân hàng và giao dịch liên ngân hàng).",
     "lastUpdated": "Cập nhật lần cuối: {date}",
     "whatTitle": "Cambio Uruguay là gì?",
     "dataTitle": "Cách chúng tôi thu thập dữ liệu",
@@ -1296,6 +1338,7 @@
     "freqTitle": "Tần suất cập nhật",
     "sourcesTitle": "Nguồn",
     "authorTitle": "Ai đứng sau chuyện này?",
+    "archiveTitle": "Chúng tôi đã hoạt động trực tuyến được bao lâu rồi?",
     "independenceTitle": "Độc lập và quyền tự do tiếp cận",
     "disclaimerTitle": "Đây không phải là lời khuyên tài chính.",
     "disclaimerText": "Thông tin trên Cambio Uruguay chỉ mang tính chất thông tin và giáo dục. Nó không cấu thành tư vấn tài chính, thuế hoặc đầu tư, cũng như không phải là khuyến nghị mua hoặc bán ngoại tệ. Luôn luôn xác minh tỷ giá và điều kiện trực tiếp với nhà đổi tiền trước khi giao dịch.",
@@ -1342,8 +1385,14 @@
     "resetSent": "Chúng tôi đã gửi cho bạn một email đặt lại mật khẩu.",
     "magicSent": "Chúng tôi đã gửi cho bạn đường dẫn đăng nhập. Hãy kiểm tra email của bạn.",
     "verifySent": "Tài khoản đã được tạo. Vui lòng xác minh email của bạn để hoàn tất đăng ký.",
-    "tabPassword": "Email và mật khẩu",
+    "tabPassword": "Mật khẩu",
     "tabMagic": "Liên kết email",
+    "googlePending": "Đang kết nối với Google…",
+    "googlePendingHint": "Hoàn tất trong cửa sổ Google. Khi quay lại, bạn sẽ được đăng nhập tự động.",
+    "showPassword": "Hiển thị mật khẩu",
+    "hidePassword": "Ẩn mật khẩu",
+    "popupBlocked": "Trình duyệt của bạn đã chặn cửa sổ Google. Cho phép cửa sổ bật lên cho trang web này và nhấn lại vào «Tiếp tục với Google» hoặc đăng nhập bằng email của bạn.",
+    "storageBlocked": "Trình duyệt của bạn chặn những gì Google cần để đăng nhập (chế độ Brave Shields hoặc chế độ riêng tư làm điều này). Hãy tắt tính năng bảo vệ cho trang web này hoặc đăng nhập bằng email của bạn.",
     "error": "Không thể hoàn tất. Vui lòng kiểm tra lại thông tin và thử lại."
   },
   "account": {
@@ -1398,15 +1447,15 @@
     "useCode": "hoặc liên kết bằng mã"
   },
   "dolarRecords": {
-    "title": "Tỷ giá Đô la Mỹ tại Uruguay: mức cao nhất, mức thấp nhất và dữ liệu lịch sử.",
-    "subtitle": "Số liệu và mức trung bình của tỷ giá hối đoái đô la chính thức.",
-    "max": "Mức cao nhất mọi thời đại",
-    "min": "Mức thấp nhất mọi thời đại",
+    "title": "Mức cao và thấp của đồng đô la trong 6 tháng qua",
+    "subtitle": "Trong 6 tháng gần đây, tỷ giá đô la tiền mặt chính thức đã được tính toán.",
+    "max": "Thời kỳ cao nhất",
+    "min": "Thời kỳ thấp",
     "yearAgo": "1 năm trước",
     "monthlyAvg": "Trung bình kỳ",
-    "noData": "Hiện chưa có dữ liệu lịch sử nào.",
-    "metaTitle": "Tỷ giá Đô la Mỹ tại Uruguay: mức cao nhất, mức thấp nhất và dữ liệu lịch sử.",
-    "metaDescription": "Mức cao nhất và thấp nhất mọi thời đại của đồng đô la tại Uruguay, giá trị từ một năm trước và mức trung bình của kỳ, dựa trên tỷ giá chính thức của BCU.",
+    "noData": "Hiện chưa có dữ liệu cho giai đoạn này.",
+    "metaTitle": "Giá trị đồng đô la cao nhất và thấp nhất trong 6 tháng",
+    "metaDescription": "Mức cao nhất và thấp nhất của đồng đô la trong 6 tháng qua, mỗi mức đều kèm theo ngày tháng và mức trung bình trong kỳ, được tính từ tỷ giá đô la giao ngay do BCU công bố.",
     "seeMoreIntro": "Kiểm tra",
     "seeToday": "Tỷ giá hối đoái đô la hôm nay",
     "seeMoreOr": "hoặc",
@@ -1423,8 +1472,11 @@
     "title": "So sánh sẽ giúp bạn tiết kiệm được bao nhiêu?",
     "amount": "Số tiền tính bằng đô la",
     "saving": "Bạn tiết kiệm",
-    "vsAvg": "Lựa chọn ngôi nhà tốt nhất so với mức trung bình thị trường.",
-    "noData": "Tốc độ tải…"
+    "noData": "Tốc độ tải…",
+    "presets": "Số tiền nhanh chóng",
+    "pct": "{pct} % dưới mức trung bình",
+    "bestLine": "Với tỷ giá {house}, {rate} mỗi đô la",
+    "avgLine": "Tính trung bình số nhà {count} ({rate})"
   },
   "dolarHoy": {
     "nav": "Đô la hôm nay",
@@ -1596,7 +1648,8 @@
       "antesDeSenar": "Chiếc xe này có đang nợ nần gì không?",
       "bancoOCasa": "Ngân hàng này có chi phí thấp hơn không?",
       "giro": "Bạn có thể nhận xe đưa đón ở đâu?",
-      "queConviene": "Cái nào sẽ mang lại lợi ích hơn?"
+      "queConviene": "Cái nào sẽ mang lại lợi ích hơn?",
+      "subenOBajan": "Giá cả đang tăng hay giảm?"
     },
     "enlaces": {
       "oportunidadesCompra": "Nhà bán với giá thấp hơn so với nhà cùng loại."
@@ -1732,6 +1785,7 @@
     "coeficienteReajusteAlquileres": "Hệ số điều chỉnh tiền thuê",
     "cobrarEnDolares": "Nhận lương bằng đô la, chi tiêu bằng peso.",
     "comisionesTransferencia": "Phí chuyển khoản ngân hàng tại Uruguay",
+    "cambiarDolaresItauPrex": "Đổi đô la: từ Itaú sang Prex",
     "clonacionTarjetas": "Sao chép thẻ tín dụng tại Uruguay: Điều gì bảo vệ bạn?",
     "declaracionIrpf": "Nộp tờ khai thuế IRPF của bạn",
     "creditoFiscalAlquiler": "Tín dụng thuế tiền thuê nhà (IRPF)",
@@ -1743,6 +1797,7 @@
     "cuantoMePagan": "Mức lương tối thiểu hợp pháp của bạn",
     "vivirCon25000": "Bạn có thể sống với 25.000 peso không?",
     "vivirSalarioMinimo": "Sống bằng mức lương tối thiểu",
+    "salarioReal": "Lương thực tế so với lạm phát",
     "trabajoEnNegro": "Báo cáo công việc không khai báo",
     "cobroNoAutorizado": "Một khoản phí mà tôi chưa từng ủy quyền.",
     "aQuienLeReclamo": "Nơi nộp đơn khiếu nại",
@@ -1755,6 +1810,7 @@
     "tiendasOnline": "Các cửa hàng trực tuyến tại Uruguay",
     "ciberlunes": "Ngày Cyber Monday và Black Friday ở Uruguay",
     "cambiosDePrecio": "Thay đổi giá cả",
+    "termometroMercado": "Nhiệt kế thị trường",
     "dolarBlue": "Đô la xanh hôm nay",
     "cotizacionesRegion": "Tỷ giá hối đoái khu vực",
     "brasilRuta": "Đô la hay real Brazil?",
@@ -1765,6 +1821,7 @@
     "nearby": "Gần tôi",
     "remittancePickup": "Nhận chuyển khoản từ nước ngoài",
     "weekendOpen": "Mở cửa vào cuối tuần",
+    "casasInterior": "Các chi nhánh bên ngoài Montevideo",
     "cotizacionBcu": "Lãi suất Ngân hàng Trung ương",
     "feriadosCorrimiento": "Các ngày lễ được dời sang thứ Hai.",
     "feriadosDelAnio": "Các ngày lễ và cuối tuần dài năm 2027",
@@ -1783,6 +1840,7 @@
     "saludFinanciera": "Sức khỏe tài chính",
     "apps": "Ứng dụng tiền bạc",
     "appsUtiles": "Ứng dụng hữu ích",
+    "cuantoCuestaUnEmpleado": "Chi phí nhân viên là bao nhiêu?",
     "appsHechasEnUruguay": "Ứng dụng được sản xuất tại Uruguay",
     "redditTopics": "Các chủ đề về tiền bạc trên Reddit",
     "tendencias": "Uruguay đang tìm kiếm điều gì ngày nay?",
@@ -1811,6 +1869,7 @@
     "monopatines": "Giá xe tay ga điện",
     "bicicletasElectricas": "Giá xe đạp điện",
     "productosVida": "Sản phẩm thay đổi cuộc sống",
+    "emprendimientosInstagram": "Các cửa hàng Instagram của Uruguay",
     "derechosConsumidor": "Tôi đã mua hàng trực tuyến nhưng hàng không được giao.",
     "estafas": "Tôi bị lừa đảo: phải làm gì đây?",
     "aduanaFaq": "Câu hỏi về hải quan và nhập khẩu",
@@ -1819,6 +1878,8 @@
     "importarCategorias": "Nhập khẩu theo danh mục (mỗi mặt hàng phải trả bao nhiêu tiền)",
     "impuestoTemu": "Thuế Temu (mua hàng ở nước ngoài)",
     "buscarConIa": "Tìm kiếm dịch vụ cho thuê, xe hơi hoặc sản phẩm bằng trí tuệ nhân tạo (AI).",
+    "mcpIneUruguay": "Số liệu thống kê INE cho AI của bạn (MCP)",
+    "odooTipoDeCambio": "Tỷ giá hối đoái trong Odoo",
     "asistenteIa": "Trợ lý AI (miễn phí)",
     "franquiciaAduana": "Mức miễn thuế hải quan (Tôi có phải trả thuế VAT không?)",
     "recibirRegalos": "Nhận quà từ nước ngoài",
@@ -1844,9 +1905,11 @@
     "tarjetasSocio": "Thẻ ưu đãi thành viên",
     "tarjetas": "Thẻ tín dụng (bảng xếp hạng)",
     "tarjetasDebito": "Thẻ ghi nợ (bảng xếp hạng)",
+    "tarjetasSinRecibo": "Thẻ không cần phiếu lương",
     "limiteEfectivo": "Giới hạn thanh toán bằng tiền mặt (Luật 19.210)",
     "cheques": "Séc: hạn chót và séc bị trả lại",
     "cuentaRemunerada": "Tài khoản có lãi (lợi suất số dư nhàn rỗi)",
+    "dolaresAPesosRinden": "Bạn có nên đổi đô la sang peso để kiếm lời không?",
     "letrasRegulacionMonetaria": "Dự luật điều tiết tiền tệ của BCU (LRM)",
     "pagarTodoConCredito": "Liệu có nên dùng thẻ tín dụng để thanh toán mọi thứ không?",
     "millaItau": "Một dặm Itaú trị giá bao nhiêu?",
@@ -1891,17 +1954,27 @@
     "teletrabajo": "Luật làm việc từ xa (Uruguay)",
     "usedCarRisks": "Xe có nợ hoặc bị hư hỏng do tai nạn",
     "usedCarMarketReport": "Báo cáo thị trường xe hơi đã qua sử dụng",
+    "motoMarketReport": "Báo cáo thị trường xe máy cũ",
     "usedCarValuation": "Xe của tôi trị giá bao nhiêu?",
+    "patenteCalculator": "Máy tính thuế xe",
+    "valuationComparison": "So sánh các công cụ định giá xe hơi",
     "usedCarAdvisor": "Nên mua xe ô tô cũ loại nào?",
     "usedCarCompare": "So sánh xe ô tô đã qua sử dụng",
     "latinNcap": "Chứng chỉ an toàn NCAP của Mỹ Latinh",
     "sellUsedCar": "Bán xe của bạn",
     "comparadorTransporte": "Ô tô, xe máy hay xe buýt: loại nào mang lại lợi ích hơn?",
     "motosUsadas": "Giá xe máy cũ",
+    "motoValuation": "Xe máy của tôi trị giá bao nhiêu?",
+    "cortadorasCesped": "Máy cắt cỏ",
+    "computadorasUsadas": "Máy tính cũ",
+    "preciosComponentesPc": "Giá linh kiện máy tính",
+    "oportunidadesComputadoras": "Máy tính cũ giá tốt",
+    "preciosNotebooks": "Giá laptop cũ",
     "paginasMasVisitadas": "Các trang được truy cập nhiều nhất",
     "origenDelTrafico": "Khách du lịch đến từ đâu",
     "fondoDeSolidaridad": "Fondo de Solidaridad (thuế sau đại học)",
-    "iass": "IASS (thuế thu nhập hưu trí)"
+    "iass": "IASS (thuế thu nhập hưu trí)",
+    "trabajoZafral": "Công việc thời vụ (zafral)"
   },
   "sitemapPage": {
     "h1": "Sơ đồ trang web Cambio Uruguay",
@@ -1975,7 +2048,7 @@
     "sell": "Bán",
     "empty": "Hiện chưa có thay đổi nào phù hợp với các bộ lọc này.",
     "error": "Chúng tôi không thể cập nhật những thay đổi mới nhất. Chúng tôi sẽ tự động thử lại.",
-    "metaTitle": "Cập nhật tỷ giá hối đoái mới nhất tại Uruguay, trực tiếp",
+    "metaTitle": "Cập nhật tỷ giá hối đoái mới nhất, trực tiếp",
     "metaDescription": "Theo dõi sự thay đổi tỷ giá mua và bán thực tế từ các ngân hàng và công ty đổi ngoại tệ tại Uruguay, được cập nhật tự động."
   },
   "rateAnalytics": {
@@ -2053,7 +2126,7 @@
     "housesCount": "nhà",
     "empty": "Hiện không có dòng sản phẩm nào phù hợp với sự kết hợp bộ lọc này.",
     "error": "Không thể tải dữ liệu phân tích. Vui lòng kiểm tra lại các bộ lọc và thử lại.",
-    "metaTitle": "Phân tích đô la và tỷ giá hối đoái hàng giờ tại Uruguay",
+    "metaTitle": "Phân tích đô la: tỷ giá hối đoái hàng giờ",
     "metaDescription": "Phân tích tỷ giá hối đoái theo giờ và theo kỳ, so sánh các căn nhà theo từng khu vực và tính toán sự thay đổi sức mua của bạn."
   },
   "chairMarket": {
@@ -2083,6 +2156,7 @@
     "ratingCount": "Ý kiến của {count}",
     "noRating": "Chưa đủ đánh giá",
     "ratingAria": "{stars} trên 5 sao dựa trên đánh giá của {count}",
+    "fewOpinions": "Ý kiến về {count}: quá ít để chấm điểm.",
     "sourcesTitle": "Nguồn gốc của những mức giá này đến từ đâu?",
     "sourcesNote": "Giá cả được cập nhật hàng ngày từ mỗi cửa hàng và sàn thương mại điện tử. Để so sánh, giá niêm yết bằng đô la Mỹ được quy đổi sang peso theo tỷ giá tham chiếu trong ngày (1 USD = 1 {rate}); giá gốc luôn được hiển thị trên trang sản phẩm.",
     "sourceName": "Nguồn",
@@ -2127,8 +2201,8 @@
       "any": "Bất kì",
       "from": "Từ {stars} ★"
     },
-    "metaTitle": "Giá ghế văn phòng tại Uruguay: so sánh giá hàng ngày",
-    "metaDescription": "Tất cả các loại ghế văn phòng đang bán ở Uruguay được tổng hợp trong một bảng: Mercado Libre, các cửa hàng Uruguay và Marketplace, mỗi nền tảng đều niêm yết giá cạnh nhau và mỗi hàng dành cho một loại ghế.",
+    "metaTitle": "Giá ghế văn phòng, cập nhật hàng ngày.",
+    "metaDescription": "Mỗi hàng một ghế, mỗi gian hàng được niêm yết giá cạnh nhau: Mercado Libre, các cửa hàng Uruguay và khu chợ, hàng mới và hàng cũ, được đọc lại mỗi ngày.",
     "breadcrumb": "Giá cả",
     "ogSubtitle": "Ghế {products} và các ưu đãi {offers}, hãy đọc lại mỗi ngày.",
     "shareText": "So sánh giá ghế văn phòng tại Uruguay",
@@ -2368,8 +2442,8 @@
     "moreReddit": "Khám phá thêm dữ liệu Reddit",
     "ogTitle": "Ghế máy tính để bàn theo r/CharruaDevs",
     "ogSubtitle": "Bảng xếp hạng theo cấp bậc với nhận xét thực tế, cỡ mẫu và phương pháp minh bạch.",
-    "metaTitle": "Theo đánh giá của r/CharruaDevs, đây là những chiếc ghế làm việc tốt nhất ở Uruguay.",
-    "metaDescription": "Những chiếc ghế làm việc tốt nhất ở Uruguay dựa trên các bài đăng, bình luận và trả lời trên r/CharruaDevs, kèm theo ưu điểm, nhược điểm, giá cả địa phương và công cụ tính toán ngân sách.",
+    "metaTitle": "Ghế văn phòng tốt nhất: Bảng xếp hạng của r/CharruaDevs",
+    "metaDescription": "Bảng xếp hạng ghế văn phòng được xây dựng dựa trên bình luận trên r/CharruaDevs: từ hạng S đến D, nêu rõ ưu điểm và nhược điểm, giá cả tại địa phương và không có liên kết tiếp thị liên kết nào.",
     "directory": {
       "kicker": "Bảng giá",
       "title": "Và nếu bạn đã biết về chiếc ghế này, hãy xem giá của nó hiện nay là bao nhiêu, hãy xem giá của nó là bao nhiêu.",
@@ -2411,6 +2485,7 @@
     "eyebrow": "Tính minh bạch",
     "title": "Giải đáp các câu hỏi trên Reddit",
     "subtitle": "Chúng tôi điều hành một tài khoản chuyên trả lời các câu hỏi về tiền bạc trên các diễn đàn Reddit của Uruguay, trích dẫn nguồn gốc của mỗi con số. Dưới đây là tất cả những gì tài khoản đó đã làm: những câu hỏi đã được trả lời, những câu hỏi chưa được trả lời và mức độ phổ biến của mỗi câu trả lời.",
+    "metaDescription": "Toàn bộ nhật ký hoạt động của bot: tỷ lệ các chủ đề nó trả lời, số lượng bình luận còn lại, điểm trung bình của chúng và lý do tại sao nó bỏ qua những bình luận còn lại.",
     "account": "Tài khoản",
     "updated": "Đã cập nhật",
     "since": "Từ",
@@ -2447,6 +2522,12 @@
       "alive": "Sống",
       "openThread": "Mở trên Reddit",
       "none": "Chưa có câu trả lời nào."
+    },
+    "drafts": {
+      "title": "Câu trả lời sẽ là gì?",
+      "subtitle": "Câu trả lời do bot soạn thảo đã vượt qua mọi khâu kiểm tra — số liệu có nguồn gốc, người đánh giá xác nhận trang đó trả lời câu hỏi, liên kết hoạt động — nhưng chưa bao giờ được gửi đi: tài khoản đó không được phép đăng bài trên Reddit. Văn bản này chính xác là những gì sẽ được gửi đi, không chỉnh sửa.",
+      "badge": "Chưa gửi",
+      "more": "Hiển thị thêm thông tin về {n}"
     },
     "subs": {
       "title": "Nơi nó trả lời"
@@ -2605,5 +2686,12 @@
   "sucursalesHeading": "{origin} tại {location}: các chi nhánh và giờ mở cửa",
   "sucursalesHeadingAll": "{origin}: Chi nhánh và giờ mở cửa tại Uruguay",
   "sucursalesCountSource": "Các chi nhánh {count} theo sổ đăng ký của BCU",
-  "sucursalesBcuLink": "Hãy xem cơ sở này tại BCU."
+  "sucursalesBcuLink": "Hãy xem cơ sở này tại BCU.",
+  "converterLive": {
+    "hint": "Kết quả tự động cập nhật.",
+    "cta": "Hãy xem nó mang lại lợi ích ở đâu."
+  },
+  "frozenFilter": {
+    "label": "Ẩn giá đóng băng"
+  }
 }

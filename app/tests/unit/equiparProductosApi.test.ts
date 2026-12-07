@@ -85,6 +85,27 @@ describe('equiparProductoPublic', () => {
     expect(row.brand).toBe('')
     expect(row.rank).toBe(999)
   })
+
+  it('drops a signed Marketplace photo once its signature expired, keeps a live or unsigned one', () => {
+    const now = Date.parse('2026-12-05T12:00:00Z')
+    const oe = (at: string) => Math.floor(Date.parse(at) / 1000).toString(16)
+    const photo = (image: string) => equiparProductoPublic({ listingId: 'fb:1', image }, now).image
+    const expired = `https://scontent.xx.fbcdn.net/v/t45/a.jpg?_nc_ht=x&oh=00_A&oe=${oe('2026-12-04T00:00:00Z')}`
+    const live = `https://scontent.xx.fbcdn.net/v/t45/a.jpg?_nc_ht=x&oh=00_A&oe=${oe('2026-12-08T00:00:00Z')}`
+    expect(photo(expired)).toBeNull()
+    expect(photo(live)).toBe(live)
+    expect(photo('https://http2.mlstatic.com/D_1.jpg')).toBe('https://http2.mlstatic.com/D_1.jpg')
+  })
+
+  it('publishes a deduced currency only when it is true, so the card can say it', () => {
+    expect(
+      equiparProductoPublic({ listingId: 'fb:2', currencyInferred: true }).currencyInferred
+    ).toBe(true)
+    expect(
+      'currencyInferred' in equiparProductoPublic({ listingId: 'fb:3', currencyInferred: false })
+    ).toBe(false)
+    expect(EQUIPAR_PRODUCTOS_PROJECTION.currencyInferred).toBe(1)
+  })
 })
 
 // --- the handler, with the models mocked -------------------------------------------------------
@@ -204,6 +225,32 @@ describe('GET /api/equipar/productos', () => {
     expect(response.items).toHaveLength(1)
     expect(response.facets.categorias).toEqual([])
     expect(headers).toContainEqual(['cache-control', 'private, no-store'])
+  })
+
+  it('a facet that hits its maxTimeMS comes back empty instead of failing the page (Sentry C)', async () => {
+    const timeout = Object.assign(new Error('operation exceeded time limit'), {
+      name: 'MongoServerError',
+      code: 50,
+    })
+    listingModel.aggregate.mockImplementation((pipeline: Array<Record<string, unknown>>) => {
+      const group = pipeline[1]!.$group as { _id: string }
+      if (group._id === '$brandKey') return { option: () => Promise.reject(timeout) }
+      return listingModel._chain([{ _id: 'heladera', name: 'Heladera', count: 3 }])
+    })
+    const response = await handler({ query: { categoria: 'heladera' } })
+    expect(response.items[0]!.listingId).toBe('ml:1')
+    expect(response.facets.marcas).toEqual([])
+    expect(response.facets.categorias[0]!.slug).toBe('heladera')
+    // An incomplete panel is not kept in the edge cache.
+    expect(headers).toContainEqual(['cache-control', 'no-store'])
+    expect(headers).not.toContainEqual(['cache-control', 'public, max-age=300, s-maxage=300'])
+  })
+
+  it('a failure that is not transient still fails the page', async () => {
+    listingModel.aggregate.mockImplementation(() => ({
+      option: () => Promise.reject(new TypeError('bad pipeline')),
+    }))
+    await expect(handler({ query: {} })).rejects.toMatchObject({ statusCode: 503 })
   })
 
   it('a database failure is a 503 that is never cached', async () => {

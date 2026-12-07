@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { parse } from '@vue/compiler-sfc'
 import { describe, expect, it } from 'vitest'
 import { CAR_FLAG_LABELS } from '../../utils/cars'
 
@@ -12,11 +11,12 @@ import { CAR_FLAG_LABELS } from '../../utils/cars'
 // Regla: una etiqueta que puede envolver lleva un radio fijo, chico frente a su alto de una línea,
 // y aire suficiente a los costados para que ni una esquina redondeada toque una letra.
 
-const filename = resolve(__dirname, '../../components/cars/ListingCard.vue')
-const { descriptor } = parse(readFileSync(filename, 'utf8'), { filename })
-const css = descriptor.styles
-  .map(style => style.content.replace(/\/\*[\s\S]*?\*\//g, ''))
-  .join('\n')
+// Desde el 2026-12-05 la etiqueta es la de la hoja compartida de las tarjetas de aviso (autos,
+// motos, computadoras): `.cu-listing-card__tag` en assets/css/listing-cards.css.
+const css = readFileSync(resolve(__dirname, '../../assets/css/listing-cards.css'), 'utf8').replace(
+  /\/\*[\s\S]*?\*\//g,
+  ''
+)
 
 function bodyOf(selector: string): string {
   const match = css.match(
@@ -32,7 +32,7 @@ function px(declarations: string, property: string): number[] {
 }
 
 describe('la etiqueta de la tarjeta de auto', () => {
-  const badge = bodyOf('.car-badge')
+  const badge = bodyOf('.cu-listing-card__tag')
 
   it('tiene una bandera larga que envuelve en la fila angosta de mobile', () => {
     // La causa de la regla: una etiqueta que no entra en una línea de ~200 px a 12 px de fuente.

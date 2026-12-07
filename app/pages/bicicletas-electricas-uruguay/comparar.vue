@@ -10,7 +10,7 @@ FIRST VIEWPORT: el H1, el selector y la tabla con los modelos de la URL.
     <VBreadcrumbs :items="crumbs" class="px-0 mb-2" />
 
     <header>
-      <h1 class="comparar-title">Comparar bicicletas eléctricas</h1>
+      <h1 class="comparar-title cu-page-title">Comparar bicicletas eléctricas</h1>
       <p class="lead">
         Hasta {{ MONOPATIN_COMPARE_MAX }} modelos lado a lado, con lo que declaran sus fichas y el
         precio más bajo de hoy en Uruguay. Marcamos el mejor de cada fila sólo donde más (o menos)
@@ -34,7 +34,7 @@ FIRST VIEWPORT: el H1, el selector y la tabla con los modelos de la URL.
       />
     </div>
 
-    <p v-if="chosen.length < 2" class="empty-note">
+    <p v-if="chosen.length < 2" class="cu-note">
       {{
         chosen.length
           ? 'Agregá otro modelo para compararlo.'
@@ -46,11 +46,10 @@ FIRST VIEWPORT: el H1, el selector y la tabla con los modelos de la URL.
       >.
     </p>
 
-    <MovilidadCompareTable
+    <CompareTable
       v-if="chosen.length"
-      :models="tableModels"
+      :columns="tableColumns"
       :rows="rows"
-      hub="/bicicletas-electricas-uruguay"
       icon="mdi-bicycle-electric"
       @remove="remove"
     />
@@ -95,8 +94,14 @@ const chosen = computed(() =>
 )
 const options = computed(() => all.value.filter(model => !slugs.value.includes(model.slug)))
 const rows = computed(() => bicicletaCompareRows(chosen.value))
-const tableModels = computed(() =>
-  chosen.value.map(model => ({ ...model, shortName: bicicletaModelShortName(model) }))
+const tableColumns = computed(() =>
+  chosen.value.map(model => ({
+    key: model.slug,
+    name: model.name,
+    shortName: bicicletaModelShortName(model),
+    image: model.image,
+    to: `/bicicletas-electricas-uruguay/${model.slug}`,
+  }))
 )
 
 function setSlugs(next: string[]) {
@@ -145,11 +150,6 @@ useHead({
 }
 .comparar-title {
   margin: 0;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 .lead {
   max-width: 72ch;
@@ -167,12 +167,6 @@ useHead({
 .picker {
   max-width: 420px;
   margin-top: 24px;
-}
-.empty-note {
-  padding: 16px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.04);
-  font-size: 0.95rem;
 }
 .notes {
   margin-top: 24px !important;

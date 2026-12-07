@@ -48,6 +48,22 @@ export interface RedditStatsAnswer {
   replyText: string;
 }
 
+/**
+ * Una respuesta que el bot redactó, que pasó todos sus controles (juez, cifras con fuente, enlace
+ * vivo) y que NO se envió porque la cuenta no está habilitada para publicar (`status: "dry_run"`).
+ * Es lo que el bot habría dicho, tal cual: publicarlo deja ver si las respuestas sirven aunque
+ * Reddit nunca las haya visto.
+ */
+export interface RedditStatsDraft {
+  postTitle: string;
+  postPermalink: string;
+  sub: string;
+  pagePath: string;
+  /** Cuándo se redactó. */
+  draftedAt: Date | null;
+  replyText: string;
+}
+
 /** Un conteo con nombre: por sub, por página, por motivo de descarte. */
 export interface RedditStatsCount {
   name: string;
@@ -71,6 +87,8 @@ export interface RedditBotStatsDoc {
     removed: number;
     /** Comentarios vivos: publicados menos borrados. */
     alive: number;
+    /** Respuestas redactadas que no se enviaron. */
+    drafted: number;
   };
   /** Día más viejo con datos, para poder decir "desde el …". */
   since: string;
@@ -81,6 +99,8 @@ export interface RedditBotStatsDoc {
   byRejectReason: RedditStatsCount[];
   /** Los últimos hilos contestados. */
   answers: RedditStatsAnswer[];
+  /** Las últimas respuestas redactadas y no enviadas. */
+  drafts: RedditStatsDraft[];
   /** Preguntas que el sitio todavía no sabe contestar, agrupadas. */
   openQuestions: Array<{ title: string; sub: string; permalink: string; createdUtc: number }>;
 }
@@ -116,6 +136,18 @@ const AnswerSchema = new Schema<RedditStatsAnswer>(
   { _id: false }
 );
 
+const DraftSchema = new Schema<RedditStatsDraft>(
+  {
+    postTitle: { type: String, default: "" },
+    postPermalink: { type: String, default: "" },
+    sub: { type: String, default: "" },
+    pagePath: { type: String, default: "" },
+    draftedAt: { type: Date, default: null },
+    replyText: { type: String, default: "" },
+  },
+  { _id: false }
+);
+
 const RedditBotStatsSchema = new Schema<RedditBotStatsDoc>(
   {
     key: { type: String, required: true, unique: true },
@@ -130,6 +162,7 @@ const RedditBotStatsSchema = new Schema<RedditBotStatsDoc>(
       score: { type: Number, default: 0 },
       removed: { type: Number, default: 0 },
       alive: { type: Number, default: 0 },
+      drafted: { type: Number, default: 0 },
     },
     since: { type: String, default: "" },
     days: { type: [DaySchema], default: [] },
@@ -137,6 +170,7 @@ const RedditBotStatsSchema = new Schema<RedditBotStatsDoc>(
     byPage: { type: [CountSchema], default: [] },
     byRejectReason: { type: [CountSchema], default: [] },
     answers: { type: [AnswerSchema], default: [] },
+    drafts: { type: [DraftSchema], default: [] },
     openQuestions: {
       type: [
         new Schema(

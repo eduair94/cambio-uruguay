@@ -257,7 +257,10 @@
     "regulatedAria": "Rates based on the official Central Bank of Uruguay (BCU) registry",
     "houses": "40+ exchange houses",
     "updated": "Updated every 10 min",
-    "reviews": "Trustpilot reviews"
+    "reviews": "Trustpilot reviews",
+    "since": "Online since {year}",
+    "sinceAria": "Copies of the site saved by the Internet Archive since {date}",
+    "updatedAria": "See when each house last updated"
   },
   "a11y": {
     "swap": "Swap currencies",
@@ -369,7 +372,7 @@
     "nav": "News",
     "title": "Uruguay dollar news",
     "metaTitle": "Uruguay Dollar News Today",
-    "metaDescription": "Latest news on the US dollar exchange rate and the economy in Uruguay, updated throughout the day. Then compare rates across 40+ exchange houses.",
+    "metaDescription": "Up to 12 dollar headlines, each with its outlet and how long ago it ran, reread every 30 minutes, plus an AI summary and the live rate alongside.",
     "intro": "Follow the latest news on the dollar, the Uruguayan peso and the country's economy. We gather headlines from the main outlets so you understand the context before buying or selling, and then compare the live exchange rate.",
     "updatedAuto": "Updated automatically throughout the day",
     "readMore": "Read at the source",
@@ -386,7 +389,7 @@
     "nav": "Economy",
     "title": "Uruguay economy news",
     "metaTitle": "Uruguay Economy News Today",
-    "metaDescription": "The latest Uruguay economy news by topic —inflation, jobs and wages, companies, the central bank, foreign trade and fiscal— gathered from major outlets, with an AI-generated briefing.",
+    "metaDescription": "Up to 36 headlines across six beats —CPI, jobs, companies, the central bank, trade and fiscal—, each with its outlet and time, reread every 30 minutes.",
     "intro": "Follow Uruguay's economy in one place: we gather headlines from the main outlets by topic —inflation, jobs and wages, companies, the central bank, foreign trade and fiscal— plus an AI briefing that sums up the day.",
     "updatedAuto": "Updated automatically throughout the day",
     "readMore": "Read at the source",
@@ -487,33 +490,45 @@
     "cta": "Compare rates"
   },
   "tour": {
-    "start": "Take a tour",
+    "start": "How does it work? (30 s)",
     "next": "Next",
     "prev": "Back",
     "done_btn": "Done",
     "welcome": {
-      "title": "Welcome to Cambio Uruguay",
-      "desc": "A 30-second tour of how to get the best exchange rate. Close it anytime."
-    },
-    "converter": {
-      "title": "Live converter",
-      "desc": "Convert the dollar and 14+ currencies at today's real rate."
-    },
-    "recommend": {
-      "title": "Where to change?",
-      "desc": "We tell you which exchange house pays best for your money."
-    },
-    "promo": {
-      "title": "See how it works",
-      "desc": "A quick look at why comparing before you change pays off."
-    },
-    "theme": {
-      "title": "Light or dark",
-      "desc": "Switch the theme to your liking here."
+      "title": "How to find the best rate",
+      "desc": "A walk through the converter, in under a minute. Close it whenever you like."
     },
     "done": {
-      "title": "Ready to save!",
-      "desc": "Explore the comparator, tools and map from the menu. Happy exchanging!"
+      "title": "Done!",
+      "desc": "To see it again, the button is above the converter. Happy exchanging!"
+    },
+    "amount": {
+      "title": "How much are you exchanging?",
+      "desc": "Type the amount or tap a shortcut. The result updates as you type: there is nothing to press."
+    },
+    "currencies": {
+      "title": "Which currency, into which",
+      "desc": "Pick \"From\" and \"To\". The round button between them swaps them: from buying dollars to selling them."
+    },
+    "house": {
+      "title": "A particular house?",
+      "desc": "Leave \"The best\" to see the best rate on the market, or pick your bank or exchange house to see its own."
+    },
+    "result": {
+      "title": "The result",
+      "desc": "What you get at that rate. The arrows in the middle flip the question: how much you need to receive that amount."
+    },
+    "filters": {
+      "title": "Where you can exchange",
+      "desc": "Online requires an account at that bank or fintech; in person is the counter, no account needed. Pick your department to see only what is near you."
+    },
+    "ranking": {
+      "title": "Where it pays",
+      "desc": "The houses that pay the most and the ones that sell the cheapest, with what you pay or get at each. Tap one to see its history."
+    },
+    "frozen": {
+      "title": "Frozen prices",
+      "desc": "The yellow badge with days marks a house that has published the same price for that long: it may be out of date. This button takes them out of the ranking."
     }
   },
   "howItWorks": "How it works?",
@@ -621,6 +636,9 @@
   "intradayApi": {
     "nav": "Intraday API"
   },
+  "showcase": {
+    "nav": "Who uses our data"
+  },
   "openData": {
     "nav": "Open data"
   },
@@ -672,8 +690,8 @@
     "nav": "Connect",
     "title": "Connect with Cambio Uruguay",
     "subtitle": "Every way to use our exchange rates: web, API, AI assistants, Telegram, Discord and newsletter.",
-    "metaTitle": "Connect with Cambio Uruguay: API, MCP, Telegram, Discord and RSS",
-    "metaDescription": "The 8 channels for checking Uruguay's dollar rates wherever you already are: the website, the public OpenAPI, the MCP server for Claude and Cursor, the Telegram bot and channel, Discord, the newsletter and the blog's RSS feed.",
+    "metaTitle": "The dollar by API, MCP, Telegram and RSS",
+    "metaDescription": "The 8 channels for checking Uruguay's dollar: website, OpenAPI, MCP server for Claude and Cursor, Telegram bot and channel, Discord, newsletter and RSS.",
     "web": "Website",
     "webText": "Live exchange rates and tools in your browser.",
     "api": "Public API",
@@ -817,8 +835,8 @@
   "seo": {
     "homeTitle": "Dollar today in Uruguay: compare 40+ rates",
     "homeTitleLive": "Dollar in Uruguay today: from $U {sell}",
-    "homeDescriptionLive": "Dollar in Uruguay today: buy from $U {sell} or sell for up to $U {buy} at {count} exchange houses, updated every 10 minutes. Also euro, real and Argentine peso.",
-    "homeDescription": "Dollar exchange rate in Uruguay today updated every 10 minutes. Compare buy and sell prices from over 40 exchange houses. Find the best USD, EUR, BRL, and ARS rates in Montevideo and all of Uruguay.",
+    "homeDescriptionLive": "Dollar in Uruguay today: buy from $U {sell} or sell up to $U {buy} at {count} exchange houses, updated every 10 minutes. Also euro, real and Argentine peso.",
+    "homeDescription": "Dollar in Uruguay today: buy and sell at over 40 exchange houses in Montevideo and the interior, every 10 minutes. Also euro, real and Argentine peso.",
     "homeKeywords": "dollar exchange rate uruguay, USD to UYU, currency exchange uruguay, exchange houses uruguay, buy dollars uruguay, sell dollars uruguay, dollar rate montevideo, BROU exchange rate, best exchange rate uruguay",
     "advancedTitle": "Advanced dollar comparison in Uruguay",
     "advancedDescription": "Advanced view of Uruguay's exchange comparator: filter houses and currencies, see the branch map, and find the best USD, EUR and BRL rate in real time.",
@@ -1078,7 +1096,7 @@
   "guias": {
     "nav": "Guides",
     "tag": "GUIDES",
-    "h1": "Guides on the dollar and currency exchange in Uruguay",
+    "h1": "Guides to money, paperwork and rights in Uruguay",
     "intro": "Clear, practical guides to understand Uruguay's currency market: how to buy dollars at the best price, what the different quote types mean, and when it's best to exchange currency.",
     "metaTitle": "Dollar and exchange house guides",
     "metaDescription": "Over 150 guides on the dollar, banks, BPS, DGI, renting and imports in Uruguay: what the rule says, what it costs and which procedure you need.",
@@ -1092,12 +1110,36 @@
     "linkMontevideo": "Dollar in Montevideo",
     "ctaTitle": "Find the best price now",
     "ctaText": "Compare the dollar rate across more than 40 exchange houses and decide with data, not hunches.",
-    "ctaButton": "View rates"
+    "ctaButton": "View rates",
+    "lead": "{n} guides with official sources.",
+    "leadMore": "Search by word, pick a topic or start with the most read.",
+    "searchLabel": "Search a guide",
+    "searchPlaceholder": "aguinaldo, Shein, prescripción…",
+    "themeLabel": "Topic",
+    "allThemes": "All",
+    "allThemesCount": "All topics ({n})",
+    "newTitle": "New and updated",
+    "countOne": "1 guide",
+    "countMany": "{n} guides",
+    "countTheme": "{count} on {theme}",
+    "countSearch": "{count} for “{q}”",
+    "sortLabel": "Order",
+    "sortRead": "Most read",
+    "sortRecent": "Most recent",
+    "readNote": "First the ones read the most from Uruguay in the last 28 days (as of {date}); the ones with no visits yet follow by date.",
+    "readNoteLink": "See the most visited pages",
+    "recentNote": "From newest to oldest.",
+    "themePage": "See the topic page",
+    "emptyTitle": "No guide mentions “{q}”",
+    "emptyText": "Try another word or a shorter one. If it is a specific question, the assistant answers it with data from the whole site.",
+    "askAi": "Ask the AI",
+    "searchSite": "Search the whole site",
+    "clearSearch": "Clear the search"
   },
   "platformComparison": {
     "nav": "Compare platforms",
     "metaTitle": "Cambio Uruguay vs DólarAhora vs Dólar Uruguay (2026)",
-    "metaDescription": "A verified comparison of Uruguay exchange-rate platforms: coverage, update frequency, currencies, analytics, alerts, tools, and developer access.",
+    "metaDescription": "Cambio Uruguay, DólarAhora, Dólar Uruguay and cotizacion.uy across 16 criteria, with the 18 public sources behind each one and where rivals win.",
     "eyebrow": "VERIFIED COMPARISON · URUGUAY",
     "title": "Which exchange-rate platform should you use?",
     "subtitle": "We compared Cambio Uruguay, DólarAhora.uy, Dólar Uruguay, and cotizacion.uy using public information. The conclusion is clear, but we also show where another option is better.",
@@ -1273,7 +1315,7 @@
     "h1": "About Cambio Uruguay: methodology and sources",
     "intro": "How we work, where the data comes from, and who is behind Uruguay's dollar rate comparator.",
     "metaTitle": "About Cambio Uruguay: methodology, sources and team",
-    "metaDescription": "Learn the methodology of Cambio Uruguay: data from the Central Bank of Uruguay (BCU) and over 40 exchange houses, updated roughly every 10 minutes. Independent, free and transparent.",
+    "metaDescription": "Where the data comes from: the BCU and 40+ exchange houses every ~10 minutes, and what each quote type means (cash, cable, transfer and interbank).",
     "lastUpdated": "Last updated: {date}",
     "whatTitle": "What is Cambio Uruguay?",
     "dataTitle": "How we obtain the data",
@@ -1286,6 +1328,7 @@
     "freqTitle": "How often it updates",
     "sourcesTitle": "Sources",
     "authorTitle": "Who is behind it",
+    "archiveTitle": "How long we have been online",
     "independenceTitle": "Independence and free access",
     "disclaimerTitle": "This is not financial advice",
     "disclaimerText": "The information on Cambio Uruguay is informational and educational. It does not constitute financial, tax or investment advice, nor a recommendation to buy or sell currency. Always verify the rate and conditions directly with the exchange house before operating.",
@@ -1331,8 +1374,14 @@
     "resetSent": "We sent you a password reset email.",
     "magicSent": "We sent you a sign-in link. Check your email.",
     "verifySent": "Account created. Verify your email to finish signing up.",
-    "tabPassword": "Email & password",
+    "tabPassword": "Password",
     "tabMagic": "Email link",
+    "googlePending": "Connecting to Google…",
+    "googlePendingHint": "Finish in the Google window. When you come back, you will already be signed in.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "popupBlocked": "Your browser blocked the Google window. Allow pop-ups for this site and tap «Continue with Google» again, or sign in with your email.",
+    "storageBlocked": "Your browser blocks what Google needs to sign you in (Brave Shields or private mode do this). Turn the protection off for this site or sign in with your email.",
     "error": "Could not complete. Check your details and try again."
   },
   "account": {
@@ -1387,15 +1436,15 @@
     "useCode": "or link with a code"
   },
   "dolarRecords": {
-    "title": "Dollar in Uruguay: highs, lows and historical data",
-    "subtitle": "Records and averages of the official dollar exchange rate.",
-    "max": "All-time high",
-    "min": "All-time low",
+    "title": "Dollar high and low over the last 6 months",
+    "subtitle": "Over the last 6 months of the official cash dollar rate.",
+    "max": "Period high",
+    "min": "Period low",
     "yearAgo": "1 year ago",
     "monthlyAvg": "Period average",
-    "noData": "No historical data available yet.",
-    "metaTitle": "Dollar in Uruguay: highs, lows and historical data",
-    "metaDescription": "All-time high and low of the dollar in Uruguay, value from one year ago and period average, based on the official BCU rate.",
+    "noData": "No data for the period yet.",
+    "metaTitle": "Dollar high and low over 6 months",
+    "metaDescription": "High and low of the dollar over the last 6 months, each with its date, plus the period average, from the cash dollar rate published by the BCU.",
     "seeMoreIntro": "Check the",
     "seeToday": "dollar exchange rate today",
     "seeMoreOr": "or the",
@@ -1412,8 +1461,11 @@
     "title": "How much do you save by comparing?",
     "amount": "Amount in dollars",
     "saving": "You save",
-    "vsAvg": "choosing the best house vs the market average",
-    "noData": "Loading rates…"
+    "noData": "Loading rates…",
+    "presets": "Quick amounts",
+    "pct": "{pct} % below the average",
+    "bestLine": "At {house}, {rate} per dollar",
+    "avgLine": "At the average of {count} houses ({rate})"
   },
   "dolarHoy": {
     "nav": "Dollar today",
@@ -1585,7 +1637,8 @@
       "antesDeSenar": "Does the car carry debts?",
       "bancoOCasa": "Is the bank cheaper?",
       "giro": "Where do you pick up a transfer?",
-      "queConviene": "Which one pays off?"
+      "queConviene": "Which one pays off?",
+      "subenOBajan": "Are prices going up or down?"
     },
     "enlaces": {
       "oportunidadesCompra": "Homes for sale below comparables"
@@ -1721,6 +1774,7 @@
     "coeficienteReajusteAlquileres": "Rent adjustment coefficient",
     "cobrarEnDolares": "Paid in dollars, spending in pesos",
     "comisionesTransferencia": "Bank transfer fees in Uruguay",
+    "cambiarDolaresItauPrex": "Exchange dollars: from Itaú to Prex",
     "clonacionTarjetas": "Card cloning in Uruguay: what protects you",
     "declaracionIrpf": "Filing your IRPF return",
     "creditoFiscalAlquiler": "Rent tax credit (IRPF)",
@@ -1732,6 +1786,7 @@
     "cuantoMePagan": "Your legal minimum wage",
     "vivirCon25000": "Can you live on 25,000 pesos?",
     "vivirSalarioMinimo": "Living on the minimum wage",
+    "salarioReal": "Real wages vs. inflation",
     "trabajoEnNegro": "Report undeclared work",
     "cobroNoAutorizado": "A charge I never authorised",
     "aQuienLeReclamo": "Where to file a complaint",
@@ -1744,6 +1799,7 @@
     "tiendasOnline": "Online stores in Uruguay",
     "ciberlunes": "CyberMonday and Black Friday in Uruguay",
     "cambiosDePrecio": "Price changes",
+    "termometroMercado": "Market thermometer",
     "dolarBlue": "Blue dollar today",
     "cotizacionesRegion": "Regional exchange rates",
     "brasilRuta": "Dollars or reais for Brazil?",
@@ -1754,6 +1810,7 @@
     "nearby": "Near me",
     "remittancePickup": "Pick up a transfer from abroad",
     "weekendOpen": "Open on weekends",
+    "casasInterior": "Branches outside Montevideo",
     "cotizacionBcu": "Central Bank rate",
     "feriadosCorrimiento": "Holidays moved to Monday",
     "feriadosDelAnio": "2027 holidays and long weekends",
@@ -1772,6 +1829,7 @@
     "saludFinanciera": "Financial health",
     "apps": "Money apps",
     "appsUtiles": "Useful apps",
+    "cuantoCuestaUnEmpleado": "What an employee costs",
     "appsHechasEnUruguay": "Apps made in Uruguay",
     "redditTopics": "Money topics on Reddit",
     "tendencias": "What Uruguay is searching today",
@@ -1800,6 +1858,7 @@
     "monopatines": "Electric scooter prices",
     "bicicletasElectricas": "Electric bike prices",
     "productosVida": "Life-changing products",
+    "emprendimientosInstagram": "Uruguayan Instagram shops",
     "derechosConsumidor": "I bought online and it wasn't delivered",
     "estafas": "I was scammed: what to do",
     "aduanaFaq": "Customs and import questions",
@@ -1808,6 +1867,8 @@
     "importarCategorias": "Importing by category (what each item pays)",
     "impuestoTemu": "Temu tax (overseas purchases)",
     "buscarConIa": "Search rentals, cars or products with AI",
+    "mcpIneUruguay": "INE statistics for your AI (MCP)",
+    "odooTipoDeCambio": "Exchange rates in Odoo",
     "asistenteIa": "AI assistant (free)",
     "franquiciaAduana": "Customs allowance (do I pay VAT?)",
     "recibirRegalos": "Receiving gifts from abroad",
@@ -1833,9 +1894,11 @@
     "tarjetasSocio": "Membership benefit cards",
     "tarjetas": "Credit cards (tier list)",
     "tarjetasDebito": "Debit cards (tier list)",
+    "tarjetasSinRecibo": "Cards without a payslip",
     "limiteEfectivo": "Cash payment limit (Law 19,210)",
     "cheques": "Cheques: deadlines and bounces",
     "cuentaRemunerada": "Interest-bearing accounts (idle balance yield)",
+    "dolaresAPesosRinden": "Should you swap dollars to pesos to earn yield?",
     "letrasRegulacionMonetaria": "BCU monetary regulation bills (LRM)",
     "pagarTodoConCredito": "Should you put everything on the credit card?",
     "millaItau": "What is an Itaú mile worth?",
@@ -1880,17 +1943,27 @@
     "teletrabajo": "Remote work law (Uruguay)",
     "usedCarRisks": "Cars with debt or crash damage",
     "usedCarMarketReport": "Used-car market report",
+    "motoMarketReport": "Used-motorbike market report",
     "usedCarValuation": "What is my car worth?",
+    "patenteCalculator": "Vehicle tax calculator",
+    "valuationComparison": "Car valuation tools compared",
     "usedCarAdvisor": "Which used car to buy?",
     "usedCarCompare": "Compare used cars",
     "latinNcap": "Latin NCAP safety stars",
     "sellUsedCar": "Sell your car",
     "comparadorTransporte": "Car, motorbike or bus: what pays off",
     "motosUsadas": "Used motorbike prices",
+    "motoValuation": "What is my motorbike worth?",
+    "cortadorasCesped": "Lawn mowers",
+    "computadorasUsadas": "Used computers",
+    "preciosComponentesPc": "PC component prices",
+    "oportunidadesComputadoras": "Used computer deals",
+    "preciosNotebooks": "Used laptop prices",
     "paginasMasVisitadas": "Most visited pages",
     "origenDelTrafico": "Where visitors come from",
     "fondoDeSolidaridad": "Fondo de Solidaridad (graduate levy)",
-    "iass": "IASS (pension income tax)"
+    "iass": "IASS (pension income tax)",
+    "trabajoZafral": "Seasonal (zafral) work"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay sitemap",
@@ -1964,7 +2037,7 @@
     "sell": "Sell",
     "empty": "No changes match these filters yet.",
     "error": "We could not refresh the latest changes. We will retry automatically.",
-    "metaTitle": "Latest exchange-rate changes in Uruguay, live",
+    "metaTitle": "Latest exchange-rate changes, live",
     "metaDescription": "Follow real buy and sell rate changes from banks and exchange houses in Uruguay, refreshed automatically."
   },
   "rateAnalytics": {
@@ -2042,7 +2115,7 @@
     "housesCount": "houses",
     "empty": "No series are available for this filter combination.",
     "error": "We could not load analytics. Check the filters and try again.",
-    "metaTitle": "Dollar analytics and hourly exchange rates in Uruguay",
+    "metaTitle": "Dollar analytics: hourly exchange rates",
     "metaDescription": "Analyze hourly and period exchange rates, compare houses by department and calculate how your purchasing power evolves."
   },
   "chairMarket": {
@@ -2072,6 +2145,7 @@
     "ratingCount": "{count} opinions",
     "noRating": "Not enough reviews",
     "ratingAria": "{stars} out of 5 stars from {count} opinions",
+    "fewOpinions": "{count} opinions: too few to give it a score",
     "sourcesTitle": "Where these prices come from",
     "sourcesNote": "Prices are read daily from each store and marketplace. To compare them, prices published in dollars are converted to pesos with the reference rate of the day (US$ 1 = $ {rate}); the original price is always shown on the chair page.",
     "sourceName": "Source",
@@ -2116,8 +2190,8 @@
       "any": "Any",
       "from": "From {stars} ★"
     },
-    "metaTitle": "Desk chair prices in Uruguay: a daily price comparison",
-    "metaDescription": "Every desk chair on sale in Uruguay in one table: Mercado Libre, Uruguayan stores and Marketplace, with each platform priced beside the others and one row per chair.",
+    "metaTitle": "Desk chair prices, updated daily",
+    "metaDescription": "One row per chair with each platform priced beside the others: Mercado Libre, Uruguayan stores and Marketplace, new and used, re-read every day.",
     "breadcrumb": "Prices",
     "ogSubtitle": "{products} chairs and {offers} offers, re-read every day",
     "shareText": "Desk chair price comparison for Uruguay",
@@ -2357,8 +2431,8 @@
     "moreReddit": "Explore more Reddit data",
     "ogTitle": "Desktop chairs according to r/CharruaDevs",
     "ogSubtitle": "Tier list with real comments, sample size, and an open method",
-    "metaTitle": "Best desktop chairs in Uruguay according to r/CharruaDevs",
-    "metaDescription": "Best desktop chairs in Uruguay from r/CharruaDevs posts, comments, and replies, with pros, cons, local prices, and a budget calculator.",
+    "metaTitle": "Best desk chairs: r/CharruaDevs ranking",
+    "metaDescription": "Desk chair ranking built from r/CharruaDevs comments: tiers S to D, quoted pros and cons, local prices and no affiliate links anywhere.",
     "directory": {
       "kicker": "Price directory",
       "title": "And if you already know the chair, see what it costs today",
@@ -2400,6 +2474,7 @@
     "eyebrow": "Transparency",
     "title": "Reddit questions answered",
     "subtitle": "We run an account that answers money questions in Uruguayan subreddits, citing the page each figure comes from. Here is everything it did: what it answered, what it did not, and how each reply landed.",
+    "metaDescription": "The bot ledger in full: what share of threads it answered, how many comments survived, their average score, and why it skipped the rest.",
     "account": "Account",
     "updated": "Updated",
     "since": "Since",
@@ -2436,6 +2511,12 @@
       "alive": "Live",
       "openThread": "Open on Reddit",
       "none": "Nothing answered yet."
+    },
+    "drafts": {
+      "title": "What it would have answered",
+      "subtitle": "Replies the bot drafted that passed every check —sourced figures, a reviewer confirming the page answers the question, a live link— but were never sent: the account is not allowed to post on Reddit. The text is exactly what would have gone out, unedited.",
+      "badge": "Not sent",
+      "more": "Show {n} more"
     },
     "subs": {
       "title": "Where it answers"
@@ -2594,5 +2675,12 @@
   "sucursalesHeading": "{origin} in {location}: branches and opening hours",
   "sucursalesHeadingAll": "{origin}: branches and opening hours in Uruguay",
   "sucursalesCountSource": "{count} branches according to the BCU registry",
-  "sucursalesBcuLink": "see the institution at the BCU"
+  "sucursalesBcuLink": "see the institution at the BCU",
+  "converterLive": {
+    "hint": "The result updates on its own",
+    "cta": "See where it pays"
+  },
+  "frozenFilter": {
+    "label": "Hide frozen prices"
+  }
 }

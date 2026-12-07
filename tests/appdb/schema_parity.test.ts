@@ -43,6 +43,11 @@ import { PhoneMetaModel } from "../../classes/models/PhoneMeta";
 import { PriceChangeSnapshotModel } from "../../classes/models/PriceChangeSnapshot";
 import { SeoIndexAllowlistModel } from "../../classes/models/SeoIndexAllowlist";
 import { TransportSnapshotModel } from "../../classes/models/TransportSnapshot";
+import { ComputerCatalogModel } from "../../classes/models/ComputerCatalog";
+import { ComputerMetaModel } from "../../classes/models/ComputerMeta";
+import { ComputerPartModel } from "../../classes/models/ComputerPart";
+import { CortacespedListingModel } from "../../classes/models/CortacespedListing";
+import { CortacespedMetaModel } from "../../classes/models/CortacespedMeta";
 import { MotoCatalogModel } from "../../classes/models/MotoCatalog";
 import { MotoCatalogMetaModel } from "../../classes/models/MotoCatalogMeta";
 import { MotoMarketSnapshotModel } from "../../classes/models/MotoMarketSnapshot";
@@ -53,6 +58,12 @@ import { ArmadorSnapshotModel } from "../../classes/models/ArmadorSnapshot";
 import { LrmSnapshotModel } from "../../classes/models/LrmSnapshot";
 import { RedditOpportunityModel } from "../../classes/models/RedditOpportunity";
 import { RedditOpportunityMetaModel } from "../../classes/models/RedditOpportunityMeta";
+import { EmprendimientoListingModel } from "../../classes/models/EmprendimientoListing";
+import { EmprendimientoMetaModel } from "../../classes/models/EmprendimientoMeta";
+import { EmprendimientoSuggestionModel } from "../../classes/models/EmprendimientoSuggestion";
+import { EmprendimientoOptOutModel } from "../../classes/models/EmprendimientoOptOut";
+import { AppUyModel } from "../../classes/models/AppUy";
+import { AppUyShotModel } from "../../classes/models/AppUyShot";
 
 const appModel = (name: string): string =>
   fs.readFileSync(path.join(__dirname, "..", "..", "app", "server", "models", `${name}.ts`), "utf8");
@@ -64,6 +75,32 @@ function appFields(src: string): string[] {
 }
 
 describe("app-Mongo schema parity", () => {
+  // /emprendimientos-de-instagram-uruguay: el job escribe fichas y meta y lee sugerencias y bajas
+  // que escribe el app. Un campo declarado de un solo lado se pierde en silencio.
+  it("EmprendimientoListing declares exactly the app's top-level fields", () => {
+    expect(Object.keys(EmprendimientoListingModel.schema.obj).sort()).toEqual(appFields(appModel("EmprendimientoListing")).sort());
+    expect(EmprendimientoListingModel.collection.name).toBe("emprendimientolistings");
+    expect(appModel("EmprendimientoListing")).toContain("'emprendimientolistings'");
+  });
+
+  it("EmprendimientoMeta declares exactly the app's top-level fields", () => {
+    expect(Object.keys(EmprendimientoMetaModel.schema.obj).sort()).toEqual(appFields(appModel("EmprendimientoMeta")).sort());
+    expect(EmprendimientoMetaModel.collection.name).toBe("emprendimientometas");
+    expect(appModel("EmprendimientoMeta")).toContain("'emprendimientometas'");
+  });
+
+  it("EmprendimientoSuggestion declares exactly the app's top-level fields", () => {
+    expect(Object.keys(EmprendimientoSuggestionModel.schema.obj).sort()).toEqual(appFields(appModel("EmprendimientoSuggestion")).sort());
+    expect(EmprendimientoSuggestionModel.collection.name).toBe("emprendimientosuggestions");
+    expect(appModel("EmprendimientoSuggestion")).toContain("'emprendimientosuggestions'");
+  });
+
+  it("EmprendimientoOptOut declares exactly the app's top-level fields", () => {
+    expect(Object.keys(EmprendimientoOptOutModel.schema.obj).sort()).toEqual(appFields(appModel("EmprendimientoOptOut")).sort());
+    expect(EmprendimientoOptOutModel.collection.name).toBe("emprendimientooptouts");
+    expect(appModel("EmprendimientoOptOut")).toContain("'emprendimientooptouts'");
+  });
+
   it("CompetitorMonitor declares exactly the app's top-level fields", () => {
     // La configuración del monitor la escribe el app y la lee el job: un campo que el job no declare
     // no se lee nunca, y el monitor ignora en silencio lo que la persona eligió.
@@ -389,6 +426,33 @@ describe("app-Mongo schema parity", () => {
     expect(MotoMarketSnapshotModel.collection.name).toBe("motomarketsnapshots");
   });
 
+  it("las tres colecciones públicas de computadoras declaran exactamente los campos del app", () => {
+    // /computadoras-usadas-uruguay y /precios-componentes-pc-uruguay. El catálogo y la tabla de
+    // piezas son `strict: false` en los dos lados (la fila entera la arma classes/computadoras/); lo
+    // que se fija acá es la clave única y el nombre de la colección: uno mal escrito deja la página
+    // en «el relevamiento está arrancando» para siempre, sin un error.
+    expect(Object.keys(ComputerCatalogModel.schema.obj).sort()).toEqual(appFields(appModel("ComputerCatalog")).sort());
+    expect(ComputerCatalogModel.collection.name).toBe("computercatalog");
+    expect(appModel("ComputerCatalog")).toContain("'computercatalog'");
+    expect(Object.keys(ComputerPartModel.schema.obj).sort()).toEqual(appFields(appModel("ComputerPart")).sort());
+    expect(ComputerPartModel.collection.name).toBe("computerparts");
+    expect(appModel("ComputerPart")).toContain("'computerparts'");
+    expect(Object.keys(ComputerMetaModel.schema.obj).sort()).toEqual(appFields(appModel("ComputerMeta")).sort());
+    expect(ComputerMetaModel.collection.name).toBe("computermetas");
+    expect(appModel("ComputerMeta")).toContain("'computermetas'");
+  });
+
+  it("las dos colecciones de cortadoras de césped declaran exactamente los campos del app", () => {
+    // /cortadoras-de-cesped-uruguay. Un campo que el job escriba y el app no declare no llega a la
+    // tarjeta, y una colección mal escrita deja la página en «el relevamiento está arrancando».
+    expect(Object.keys(CortacespedListingModel.schema.obj).sort()).toEqual(appFields(appModel("CortacespedListing")).sort());
+    expect(CortacespedListingModel.collection.name).toBe("cortacespedlistings");
+    expect(appModel("CortacespedListing")).toContain("'cortacespedlistings'");
+    expect(Object.keys(CortacespedMetaModel.schema.obj).sort()).toEqual(appFields(appModel("CortacespedMeta")).sort());
+    expect(CortacespedMetaModel.collection.name).toBe("cortacespedmetas");
+    expect(appModel("CortacespedMeta")).toContain("'cortacespedmetas'");
+  });
+
   it("TransportSnapshot declares exactly the app's top-level fields", () => {
     // La foto del comparador de transporte. El app la sirve entera en cada carga de
     // /conviene-auto-moto-o-omnibus-uruguay: un campo que el backend escriba y el app no declare se
@@ -450,5 +514,17 @@ describe("app-Mongo schema parity", () => {
       appFields(appModel("ArmadorSnapshot")).sort()
     );
     expect(ArmadorSnapshotModel.collection.name).toBe("armadorsnapshots");
+  });
+  // /apps-hechas-en-uruguay/<slug>: el script y el job escriben fichas y capturas; el app las lee.
+  it("AppUy declares exactly the app's top-level fields", () => {
+    expect(Object.keys(AppUyModel.schema.obj).sort()).toEqual(appFields(appModel("AppUy")).sort());
+    expect(AppUyModel.collection.name).toBe("hechasenuyapps");
+    expect(appModel("AppUy")).toContain("'hechasenuyapps'");
+  });
+
+  it("AppUyShot declares exactly the app's top-level fields", () => {
+    expect(Object.keys(AppUyShotModel.schema.obj).sort()).toEqual(appFields(appModel("AppUyShot")).sort());
+    expect(AppUyShotModel.collection.name).toBe("hechasenuyshots");
+    expect(appModel("AppUyShot")).toContain("'hechasenuyshots'");
   });
 });

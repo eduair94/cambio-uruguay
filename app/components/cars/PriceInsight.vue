@@ -2,10 +2,14 @@
   "¿Vale lo que piden?": dónde cae el precio del aviso entre los autos iguales (la barra de la
   comparativa de Mercado Libre, pero con la cohorte a la vista), qué se pide por sus kilómetros y qué
   conviene más por la misma plata. Los números salen de utils/carInsight.ts#buildCarInsight.
+
+  Con `offer`, el "aviso" es un auto que la persona escribió en el tasador
+  (/cuanto-vale-mi-auto-uruguay) y no un aviso del directorio: el análisis es el mismo y sólo
+  cambian las palabras ("te piden" en vez de "este aviso pide").
 -->
 <template>
   <section class="car-insight" data-testid="car-price-insight">
-    <h2 class="text-h6 mb-3">¿Vale lo que piden?</h2>
+    <h2 class="text-h6 mb-3">{{ offer ? '¿Vale lo que te piden?' : '¿Vale lo que piden?' }}</h2>
 
     <template v-if="position">
       <div class="car-insight__verdict mb-3">
@@ -18,7 +22,7 @@
       <div
         class="car-insight__bar"
         role="img"
-        :aria-label="`Rango de ${formatCarUsd(position.min)} a ${formatCarUsd(position.max)}; mediana ${formatCarUsd(position.median)}; este aviso ${formatCarUsd(car.priceUsd)}`"
+        :aria-label="`Rango de ${formatCarUsd(position.min)} a ${formatCarUsd(position.max)}; mediana ${formatCarUsd(position.median)}; ${offer ? 'te piden' : 'este aviso'} ${formatCarUsd(car.priceUsd)}`"
       >
         <div class="car-insight__track" />
         <div class="car-insight__rail">
@@ -32,7 +36,7 @@
           <div class="car-insight__median" :style="{ left: `${at(position.median)}%` }" />
           <div class="car-insight__marker" :style="{ left: `${at(car.priceUsd)}%` }">
             <span :class="['car-insight__marker-label', markerEdge]">
-              Este: {{ formatCarUsd(car.priceUsd) }}
+              {{ offer ? 'Te piden' : 'Este' }}: {{ formatCarUsd(car.priceUsd) }}
             </span>
           </div>
         </div>
@@ -46,8 +50,8 @@
       <p class="text-body-1 mb-2">
         Hay <strong>{{ position.n }} avisos comparables</strong> sin deuda ni choque declarados: la
         mitad pide menos de <strong>{{ formatCarUsd(position.median) }}</strong
-        >. Este aviso pide {{ formatCarUsd(car.priceUsd) }}, {{ gapText(position.gap) }} la mediana,
-        y es <strong>{{ cheaperText }}</strong
+        >. {{ asks }} {{ formatCarUsd(car.priceUsd) }}, {{ gapText(position.gap) }} la mediana, y es
+        <strong>{{ cheaperText }}</strong
         >.
       </p>
       <VAlert
@@ -74,7 +78,7 @@
         Para {{ car.brand }} {{ car.model }} {{ cohort.trim || '' }} {{ car.year }} hay
         {{ cohort.n }} avisos, contando los que declaran deuda o choque: la mitad pide menos de
         <strong>{{ formatCarUsd(cohort.median) }}</strong> y el rango central va de
-        {{ formatCarUsd(cohort.p25) }} a {{ formatCarUsd(cohort.p75) }}. Este aviso pide
+        {{ formatCarUsd(cohort.p25) }} a {{ formatCarUsd(cohort.p75) }}. {{ asks }}
         {{ formatCarUsd(car.priceUsd) }}.
       </p>
       <p class="text-body-2 text-medium-emphasis mb-2">
@@ -85,24 +89,27 @@
 
     <p v-if="insight.km" class="text-body-1 mb-2" data-testid="car-insight-km">
       <strong>Corregido por kilómetros:</strong> con {{ formatCarKm(car.km) }} (la mediana de
-      {{ insight.km.basis === 'version' ? 'su versión' : 'su año' }} es
-      {{ formatCarKm(insight.km.kmMedian) }}), el mercado pide entre
-      {{ formatCarUsd(insight.km.low) }} y {{ formatCarUsd(insight.km.high) }}, unos
+      {{ KM_BASIS_LABELS[insight.km.basis] }} es {{ formatCarKm(insight.km.kmMedian) }}), el mercado
+      pide entre {{ formatCarUsd(insight.km.low) }} y {{ formatCarUsd(insight.km.high) }}, unos
       <strong>{{ formatCarUsd(insight.km.expected) }}</strong
-      >. Este aviso está {{ gapText(insight.km.gap) }} eso.
+      >. {{ offer ? 'Lo que te piden' : 'Este aviso' }} está
+      {{ gapText(insight.km.gap) }} eso<template v-if="position?.verdictBasis === 'km'"
+        >, y es contra ese número que va el veredicto de arriba</template
+      >.
       <template v-if="insight.km.perTenThousandUsd">
         Con lo que descuenta el mercado por kilómetro, en un {{ car.model }} de este año cada 10.000
         km de más son unos {{ formatCarUsd(insight.km.perTenThousandUsd) }} menos.
       </template>
     </p>
     <p v-else-if="insight.kmDoubtful" class="text-body-2 text-medium-emphasis mb-2">
-      Los {{ formatCarKm(car.km) }} que dice el aviso son pocos para un auto de {{ car.year }} (o
-      parecen un número de relleno), así que no los usamos para comparar: preguntá el kilometraje
-      real.
+      Los {{ formatCarKm(car.km) }} que {{ offer ? 'pusiste' : 'dice el aviso' }} son pocos para un
+      auto de {{ car.year }} (o parecen un número de relleno), así que no los usamos para comparar:
+      preguntá el kilometraje real.
     </p>
     <p v-if="insight.kmValue" class="text-body-2 mb-2">
       Si se ordenan los {{ insight.kmValue.of }} {{ car.model }} de años parecidos por lo que piden
-      contra lo esperable para su año y sus km (1º es el que menos pide para lo que es), este queda
+      contra lo esperable para su año y sus km (1º es el que menos pide para lo que es),
+      {{ offer ? 'el que te ofrecen quedaría' : 'este queda' }}
       <strong>{{ insight.kmValue.rank }}º</strong>.
     </p>
 
@@ -112,9 +119,9 @@
       </h3>
       <p class="text-body-2 text-medium-emphasis mb-3">
         Sólo avisos vigentes sin deuda, choque ni moneda dudosa. "Por esta plata" es hasta un 5 %
-        más de lo que pide este aviso; "el más barato por km recorrido" es el que menos pide contra
-        lo esperable para su año y sus km. Pueden ser otra versión, cabina o motor: mirá el título
-        antes de comparar.
+        más de lo que {{ offer ? 'te piden' : 'pide este aviso' }}; "el más barato por km recorrido"
+        es el que menos pide contra lo esperable para su año y sus km. Pueden ser otra versión,
+        cabina o motor: mirá el título antes de comparar.
       </p>
       <div class="car-insight__picks">
         <div v-for="item in sameModelPicks" :key="item.car.key" class="car-insight__pick">
@@ -184,6 +191,8 @@ const props = defineProps<{
   car: PublicCarListing
   /** La cohorte del snapshot de mercado (todos los avisos), para cuando no hay veredicto. */
   cohort?: PublicCarMarketRow | null
+  /** El auto no es un aviso del directorio: lo escribió la persona en el tasador. */
+  offer?: boolean
 }>()
 const localePath = useLocalePath()
 
@@ -196,14 +205,23 @@ const VERDICT_LABELS: Record<CarInsightVerdict, string> = {
 }
 
 const position = computed(() => props.insight.position)
+const asks = computed(() => (props.offer ? 'Te piden' : 'Este aviso pide'))
 const declares = computed(() => props.car.risks.length > 0 || props.car.flags.length > 0)
+
+const KM_BASIS_LABELS: Record<NonNullable<CarInsight['km']>['basis'], string> = {
+  version: 'su versión',
+  year: 'su año',
+  years: 'los años vecinos',
+}
 
 const cohortLabel = computed(() => {
   const value = position.value
   if (!value) return ''
-  if (value.basis === 'version') return `contra la versión ${value.trim} ${props.car.year}`
-  if (value.basis === 'year') return `contra los ${props.car.model} ${props.car.year}`
-  return `contra los ${props.car.model} ${value.yearFrom}–${value.yearTo}`
+  // Con los km a la vista, el veredicto ya no es contra la mediana pelada: se dice.
+  const km = value.verdictBasis === 'km' ? ', para sus kilómetros' : ''
+  if (value.basis === 'version') return `contra la versión ${value.trim} ${props.car.year}${km}`
+  if (value.basis === 'year') return `contra los ${props.car.model} ${props.car.year}${km}`
+  return `contra los ${props.car.model} ${value.yearFrom}–${value.yearTo}${km}`
 })
 
 /** El dominio de la barra incluye al aviso aunque pida más (o menos) que todos. */
@@ -293,7 +311,7 @@ function diffText(other: PublicCarListing): string {
     parts.push(
       `${Math.abs(years)} año${Math.abs(years) > 1 ? 's' : ''} ${years > 0 ? 'más nuevo' : 'más viejo'}`
     )
-  return `${parts.join(' · ')} que este`
+  return `${parts.join(' · ')} que ${props.offer ? 'el que te ofrecen' : 'este'}`
 }
 </script>
 

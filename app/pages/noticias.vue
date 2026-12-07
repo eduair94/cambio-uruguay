@@ -2,7 +2,7 @@
   <div class="news-page">
     <VContainer>
       <!-- Header -->
-      <header class="text-center pt-2 pb-6 py-md-12">
+      <header class="cu-page-head text-center pt-0 pb-6 py-md-12">
         <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">{{ t('noticias.title') }}</h1>
         <p class="text-body-1 text-grey-lighten-1 mx-auto news-intro">{{ t('noticias.intro') }}</p>
         <VChip class="mt-4" color="success" size="small" variant="tonal">
@@ -16,7 +16,7 @@
 
       <!-- AI pulse: news summary + dollar trend (client-only, never blocks SSR) -->
       <ClientOnly>
-        <VCard v-if="aiPending || aiHtml" class="ai-pulse mb-8 pa-5">
+        <VCard v-if="aiPending || aiHtml" variant="elevated" class="ai-pulse mb-8 pa-5">
           <div class="d-flex align-center mb-3">
             <VIcon color="primary" class="mr-2">mdi-robot-outline</VIcon>
             <span class="text-subtitle-1 font-weight-bold">{{ t('noticias.aiTitle') }}</span>
@@ -24,17 +24,7 @@
               {{ t('noticias.aiBadge') }}
             </VChip>
           </div>
-          <div v-if="aiPending" class="d-flex align-center text-grey-lighten-1 text-body-2">
-            <VProgressCircular
-              indeterminate
-              size="20"
-              width="2"
-              color="primary"
-              class="mr-3"
-              aria-hidden="true"
-            />
-            {{ t('noticias.aiLoading') }}
-          </div>
+          <LoadingState v-if="aiPending" :label="t('noticias.aiLoading')" />
           <!-- eslint-disable-next-line vue/no-v-html -->
           <div v-else class="ai-pulse-content" v-html="aiHtml" />
         </VCard>
@@ -44,6 +34,7 @@
       <VRow v-if="news && news.length">
         <VCol v-for="item in news" :key="item.link" cols="12" sm="6" md="4">
           <VCard
+            variant="elevated"
             class="news-card h-100 d-flex flex-column"
             :href="item.link"
             target="_blank"
@@ -80,7 +71,7 @@
       <p class="text-caption text-grey-darken-1 text-center mt-6">{{ t('noticias.disclaimer') }}</p>
 
       <!-- CTA back to comparator (internal link for SEO + conversion) -->
-      <VCard class="cta-news my-8 pa-6 text-center" variant="flat">
+      <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
         <h2 class="text-h6 font-weight-bold mb-2 text-white">{{ t('noticias.ctaTitle') }}</h2>
         <p class="text-body-2 text-grey-lighten-1 mb-4">{{ t('noticias.ctaText') }}</p>
         <VBtn :to="localePath('/')" color="primary" variant="elevated">
@@ -257,13 +248,6 @@ useHead(() => ({
 .news-intro {
   max-width: 720px;
   line-height: 1.7;
-}
-
-/* Readable CTA on dark theme (avoid Vuetify outlined `color` tinting the text) */
-.cta-news {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
 }
 
 .ai-pulse {

@@ -50,8 +50,7 @@
         </span>
       </blockquote>
     </div>
-    <details class="risk-card__details">
-      <summary>Qué hay que revisar antes de señar</summary>
+    <CollapsibleSection class="risk-card__details" title="Qué hay que revisar antes de señar">
       <ul class="pl-5 mt-2">
         <li v-for="risk in item.risks" :key="risk.category" class="mb-2">
           <strong>{{ CAR_RISK_GUIDE[risk.category].label }}:</strong>
@@ -59,7 +58,7 @@
           {{ CAR_RISK_GUIDE[risk.category].check }}
         </li>
       </ul>
-    </details>
+    </CollapsibleSection>
     <p v-if="item.photoConfirms" class="text-body-2 mb-0">
       Las fotos del aviso muestran el daño que el aviso declara.
     </p>
@@ -84,8 +83,14 @@ import {
 
 const props = defineProps<{ item: PublicCarRiskItem }>()
 const localePath = useLocalePath()
-const fuelEconomy = computed(() => formatCarFuelEconomy(props.item.subject.fuelEconomy))
-const fuelEconomySource = computed(() => carFuelEconomySource(props.item.subject.fuelEconomy))
+// km/L o L/100 km, lo que la persona eligió en la vista rápida o en la ficha.
+const { unit: economyUnit } = useCarEconomyUnit()
+const fuelEconomy = computed(() =>
+  formatCarFuelEconomy(props.item.subject.fuelEconomy, economyUnit.value)
+)
+const fuelEconomySource = computed(() =>
+  carFuelEconomySource(props.item.subject.fuelEconomy, economyUnit.value)
+)
 
 const facts = computed(() => {
   const subject = props.item.subject
@@ -138,7 +143,7 @@ const facts = computed(() => {
   flex: none;
 }
 .risk-card__quotes {
-  border-left: 3px solid rgba(var(--v-border-color), 0.35);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding-left: 12px;
 }
 .risk-card__quote {
@@ -146,10 +151,6 @@ const facts = computed(() => {
   display: flex;
   flex-direction: column;
   gap: 2px;
-}
-.risk-card__details summary {
-  cursor: pointer;
-  font-weight: 600;
 }
 @media (max-width: 599px) {
   .risk-card__main {

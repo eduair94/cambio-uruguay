@@ -19,7 +19,7 @@
               <span class="text-subtitle-1 font-weight-bold">{{ t('dev.openSource') }}</span>
             </div>
             <p class="text-body-2 mb-4 flex-grow-1">{{ t('dev.openSourceText') }}</p>
-            <div class="d-flex flex-wrap ga-2">
+            <div class="d-flex flex-wrap ga-2 cu-actions">
               <VBtn
                 :href="REPO_URL"
                 target="_blank"
@@ -63,7 +63,7 @@
               append-inner-icon="mdi-content-copy"
               @click:append-inner="copy(API_BASE)"
             />
-            <div class="d-flex flex-wrap ga-2">
+            <div class="d-flex flex-wrap ga-2 cu-actions">
               <VBtn
                 :href="SPEC_URL"
                 target="_blank"
@@ -143,6 +143,129 @@ npm run dev</code></pre>
         </div>
       </VCard>
 
+      <!-- Integración lista para un ERP: el módulo de Odoo de integrations/odoo/. -->
+      <VCard variant="tonal" color="deep-purple" class="pa-4 mt-4">
+        <div class="d-flex flex-column flex-md-row align-md-center ga-3">
+          <div class="flex-grow-1">
+            <div class="d-flex align-center ga-2 mb-1">
+              <VIcon>mdi-swap-horizontal-circle-outline</VIcon>
+              <h2 class="text-subtitle-1 font-weight-bold">Tipo de cambio en Odoo</h2>
+            </div>
+            <p class="text-body-2 mb-0">
+              Un módulo gratuito que guarda cada día en Odoo la cotización del BROU o de la casa de
+              cambio que elijas, y un script para Odoo Online.
+            </p>
+          </div>
+          <VBtn
+            :to="localePath('/odoo-tipo-de-cambio-uruguay')"
+            color="deep-purple"
+            variant="flat"
+            prepend-icon="mdi-arrow-right"
+          >
+            Ver la integración
+          </VBtn>
+        </div>
+      </VCard>
+
+      <!-- Agent Skill: skills/cambio-uruguay (script) y plugins/cambio-uruguay (directorio). -->
+      <VCard variant="tonal" color="teal" class="pa-4 mt-4">
+        <div class="d-flex align-center ga-2 mb-1">
+          <VIcon>mdi-puzzle-outline</VIcon>
+          <h2 class="text-subtitle-1 font-weight-bold">Agent Skill para Claude y otros agentes</h2>
+        </div>
+        <p class="text-body-2 mb-3">
+          Un skill con un script en Python, sin clave ni dependencias: le enseña a Claude, Codex,
+          Gemini CLI o Cursor a contestar cotizaciones y la mejor casa de cambio, la oficial del
+          BCU, alquileres, autos, nafta y las guías del sitio, con los mismos datos de esta página.
+        </p>
+        <pre
+          class="dev-codeblock mb-3"
+        ><code>/plugin marketplace add eduair94/cambio-uruguay   # Claude Code
+npx skills add eduair94/cambio-uruguay           # Codex, Gemini CLI, Cursor…</code></pre>
+        <div class="d-flex flex-wrap ga-2 cu-actions">
+          <VBtn :href="SKILL_ZIP_URL" color="teal" variant="flat" prepend-icon="mdi-download">
+            Descargar el .zip
+          </VBtn>
+          <VBtn
+            href="https://github.com/eduair94/cambio-uruguay/tree/main/skills/cambio-uruguay"
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="text"
+            prepend-icon="mdi-github"
+          >
+            Ver en GitHub
+          </VBtn>
+        </div>
+        <p class="text-caption text-medium-emphasis mt-2 mb-0">
+          En Claude.ai o Claude Desktop: Configuración → Capacidades → Skills → subir el .zip, y
+          permitir los dominios api.cambio-uruguay.com y cambio-uruguay.com.
+        </p>
+      </VCard>
+
+      <!-- Feeds RSS públicos: salen del registro utils/publicFeeds.ts (docs/app/RSS_FEEDS.md). -->
+      <VCard id="rss" variant="outlined" class="rss-card pa-4 mt-4">
+        <div class="d-flex align-center ga-2 mb-1">
+          <VIcon color="deep-orange-darken-2">mdi-rss</VIcon>
+          <h2 class="text-subtitle-1 font-weight-bold">Feeds RSS</h2>
+        </div>
+        <p class="text-body-2 mb-3">
+          Para enterarte de lo nuevo sin entrar al sitio: en un lector de RSS (Feedly, Inoreader,
+          NetNewsWire, Thunderbird), en un canal de Slack o Discord, en Zapier, IFTTT o n8n, o en tu
+          propia app. RSS 2.0, sin clave, con CORS abierto y el texto completo de cada ítem.
+        </p>
+        <VList density="compact" bg-color="transparent" class="py-0 mb-3">
+          <VListItem v-for="feed in PUBLIC_FEEDS" :key="feed.id" class="px-0">
+            <VListItemTitle class="font-weight-medium text-wrap">{{ feed.title }}</VListItemTitle>
+            <p class="text-body-2 text-medium-emphasis mb-1">
+              {{ feed.description }} Frecuencia: {{ feed.cadence }}.
+            </p>
+            <div class="d-flex flex-wrap align-center ga-2">
+              <code class="text-body-2 dev-wrap">{{ feedUrl(feed) }}</code>
+              <VBtn
+                size="small"
+                variant="text"
+                prepend-icon="mdi-content-copy"
+                @click="copy(feedUrl(feed))"
+              >
+                {{ t('dev.copyUrl') }}
+              </VBtn>
+            </div>
+          </VListItem>
+        </VList>
+        <div class="d-flex flex-wrap ga-2">
+          <VBtn
+            :href="FEEDS_OPML_PATH"
+            color="deep-orange-darken-4"
+            variant="flat"
+            prepend-icon="mdi-download"
+          >
+            Todos en OPML
+          </VBtn>
+        </div>
+        <p class="text-caption text-medium-emphasis mt-2 mb-0">
+          ¿No sabés la URL? Pegá la de cualquier página del sitio en tu lector: cada página anuncia
+          sus feeds en el encabezado y el lector los encuentra solo.
+        </p>
+      </VCard>
+
+      <!-- Casos reales: quién ya muestra estos datos (utils/dataShowcase.ts). -->
+      <VCard variant="tonal" color="indigo" class="pa-4 mt-4">
+        <div class="d-flex flex-column flex-md-row align-md-center ga-3">
+          <div class="flex-grow-1 d-flex align-center ga-2">
+            <VIcon>mdi-account-group-outline</VIcon>
+            <h2 class="text-subtitle-1 font-weight-bold">{{ t('showcase.nav') }}</h2>
+          </div>
+          <VBtn
+            :to="localePath('/quienes-usan-cambio-uruguay')"
+            color="indigo"
+            variant="flat"
+            prepend-icon="mdi-arrow-right"
+          >
+            {{ t('showcase.nav') }}
+          </VBtn>
+        </div>
+      </VCard>
+
       <VCard variant="outlined" class="preferential-api-card pa-4 mt-6">
         <div class="d-flex flex-column flex-md-row align-md-center ga-3">
           <div class="flex-grow-1">
@@ -160,7 +283,7 @@ npm run dev</code></pre>
             </div>
             <code class="preferential-endpoint">{{ PREFERENTIAL_URL }}</code>
           </div>
-          <div class="d-flex flex-wrap ga-2">
+          <div class="d-flex flex-wrap ga-2 cu-actions">
             <VBtn
               :href="PREFERENTIAL_URL"
               target="_blank"
@@ -210,17 +333,11 @@ npm run dev</code></pre>
         <Suspense>
           <LazyScalarApiReference :configuration="scalarConfig" />
           <template #fallback>
-            <div class="py-12 text-center">
-              <VProgressCircular indeterminate color="indigo" />
-              <p class="text-body-2 text-medium-emphasis mt-3">{{ t('cargando') }}…</p>
-            </div>
+            <LoadingState variant="block" min-height="240px" :label="`${t('cargando')}…`" />
           </template>
         </Suspense>
         <template #fallback>
-          <div class="py-12 text-center">
-            <VProgressCircular indeterminate color="indigo" />
-            <p class="text-body-2 text-medium-emphasis mt-3">{{ t('cargando') }}…</p>
-          </div>
+          <LoadingState variant="block" min-height="240px" :label="`${t('cargando')}…`" />
         </template>
       </ClientOnly>
     </div>
@@ -228,6 +345,8 @@ npm run dev</code></pre>
 </template>
 
 <script setup lang="ts">
+import { FEEDS_OPML_PATH, PUBLIC_FEEDS, feedUrl } from '~/utils/publicFeeds'
+
 definePageMeta({
   alias: ['/developers'],
 })
@@ -240,6 +359,8 @@ const API_BASE = (config.public as { apiBase?: string }).apiBase || 'https://api
 const SITE_URL = (config.public as { siteUrl?: string }).siteUrl || 'https://cambio-uruguay.com'
 const SPEC_URL = `${SITE_URL}/openapi.json`
 const PREFERENTIAL_URL = `${API_BASE}/preferential-rates?provider=santander&currency=USD&amount=5000`
+// Lo reconstruye .github/workflows/skill.yml en cada cambio de skills/: la URL no cambia nunca.
+const SKILL_ZIP_URL = `${REPO_URL}/releases/download/skill/cambio-uruguay-skill.zip`
 
 // Seed Scalar's dark mode from the site theme. Scalar keeps its own toggle
 // afterwards; SSR default is dark, matching the site's dark-first default.
@@ -336,6 +457,11 @@ useHead(() => ({
 }
 .dev-codeblock code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.rss-card {
+  border-color: rgba(230, 81, 0, 0.45);
+  background:
+    linear-gradient(135deg, rgba(230, 81, 0, 0.08), transparent 60%), rgb(var(--v-theme-surface));
 }
 .preferential-api-card {
   border-color: rgba(0, 150, 136, 0.4);

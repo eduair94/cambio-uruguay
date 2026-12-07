@@ -245,7 +245,7 @@ const rows = computed(() =>
 }
 .issue-digest__link:hover,
 .issue-digest__news a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .issue-digest__news {
   margin: 0;

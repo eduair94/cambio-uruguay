@@ -164,34 +164,22 @@
         porque lo que falla es el dato, no la casa.
       </VAlert>
 
-      <VTable class="cu-mobile-cards cu-roomy" density="comfortable">
-        <thead>
-          <tr>
-            <th scope="col">Casa de cambio</th>
-            <th scope="col" class="text-right">Te vende a</th>
-            <th scope="col" class="text-right">Te compra a</th>
-            <th scope="col" class="text-right">Diferencia</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="q in arsQuotes" :key="q.origin">
-            <td data-label="">
-              <NuxtLink :to="localePath(`/casa/${q.origin}`)" class="blue-page__link">
-                {{ q.name }}
-              </NuxtLink>
-            </td>
-            <td data-label="Te vende a" class="text-right">
-              {{ q.sell > 0 ? formatNumber(q.sell, 4) : '—' }}
-            </td>
-            <td data-label="Te compra a" class="text-right">
-              {{ q.buy > 0 ? formatNumber(q.buy, 4) : '—' }}
-            </td>
-            <td data-label="Diferencia" class="text-right">
-              {{ spreadOf(q) !== null ? `${formatNumber(spreadOf(q)!, 0)}%` : '—' }}
-            </td>
-          </tr>
-        </tbody>
-      </VTable>
+      <DataTableTools :headers="arsHeaders" noun="casas" :items="arsQuotes" class="cu-roomy">
+        <template #item.name="{ item: q }">
+          <NuxtLink :to="localePath(`/casa/${q.origin}`)" class="blue-page__link">
+            {{ q.name }}
+          </NuxtLink>
+        </template>
+        <template #item.sell="{ item: q }">
+          {{ q.sell > 0 ? formatNumber(q.sell, 4) : '—' }}
+        </template>
+        <template #item.buy="{ item: q }">
+          {{ q.buy > 0 ? formatNumber(q.buy, 4) : '—' }}
+        </template>
+        <template #item.spread="{ item: q }">
+          {{ spreadOf(q) !== null ? `${formatNumber(spreadOf(q)!, 0)}%` : '—' }}
+        </template>
+      </DataTableTools>
 
       <!-- The gap is stated, the casa is not named. The column above already
            shows every casa's own number, and on a board where half the pizarras
@@ -306,6 +294,7 @@
 // refreshes daily, so the page re-prices itself without any new pipeline.
 import { computed } from 'vue'
 import { formatNumber } from '~/utils/format'
+import type { DataTableToolsHeader } from '~/utils/tableTools'
 import { brechaPct, spreadPct, type ArsQuote } from '~/utils/blueDollar'
 
 interface BlueResponse {
@@ -350,6 +339,30 @@ const blueDate = computed(() => data.value?.blue?.date ?? '')
 const excludedCount = computed(() => data.value?.arsExcludedCount ?? 0)
 
 const spreadOf = (q: ArsQuote) => spreadPct(q)
+const arsHeaders: DataTableToolsHeader<ArsQuote>[] = [
+  { title: 'Casa de cambio', key: 'name', cellProps: { class: 'cu-cell-title' } },
+  {
+    title: 'Te vende a',
+    key: 'sell',
+    align: 'end',
+    text: q => (q.sell > 0 ? formatNumber(q.sell, 4) : '—'),
+  },
+  {
+    title: 'Te compra a',
+    key: 'buy',
+    align: 'end',
+    text: q => (q.buy > 0 ? formatNumber(q.buy, 4) : '—'),
+  },
+  {
+    title: 'Diferencia',
+    key: 'spread',
+    align: 'end',
+    text: q => {
+      const spread = spreadOf(q)
+      return spread !== null ? `${formatNumber(spread, 0)}%` : '—'
+    },
+  },
+]
 const signed = (n: number) => `${n > 0 ? '+' : ''}${formatNumber(n, 1)}%`
 
 /** What 100.000 ARS of surcharge actually costs, so the percent lands. */
@@ -496,6 +509,6 @@ useHead({
   text-decoration: none;
 }
 .blue-page__link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

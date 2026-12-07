@@ -2,7 +2,7 @@
   <VContainer class="page py-6 py-md-10">
     <!-- Hero -->
     <header class="hero mb-6">
-      <p class="eyebrow">IMESI a autos eléctricos e híbridos · Decreto 147/026</p>
+      <p class="cu-eyebrow">IMESI a autos eléctricos e híbridos · Decreto 147/026</p>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
         Desde el 1° de enero de 2027, el IMESI de los autos eléctricos e híbridos deja de ser plano
       </h1>
@@ -27,18 +27,11 @@
 
       <VCard variant="flat" class="calc pa-4 pa-sm-6">
         <div class="text-overline text-medium-emphasis mb-2">Propulsión</div>
-        <VBtnToggle
-          v-model="propulsionChoice"
-          color="primary"
-          mandatory
-          divided
-          variant="outlined"
-          class="w-100 mb-5 toggle-wrap"
-        >
-          <VBtn value="electric" class="flex-grow-1">Eléctrico puro</VBtn>
-          <VBtn value="hybrid-a" class="flex-grow-1">Híbrido enchufable</VBtn>
-          <VBtn value="hybrid-b" class="flex-grow-1">Híbrido sin enchufe</VBtn>
-          <VBtn value="hybrid-c" class="flex-grow-1">Mild hybrid</VBtn>
+        <VBtnToggle v-model="propulsionChoice" color="primary" mandatory class="cu-btn-grid mb-5">
+          <VBtn value="electric">Eléctrico puro</VBtn>
+          <VBtn value="hybrid-a">Híbrido enchufable</VBtn>
+          <VBtn value="hybrid-b">Híbrido sin enchufe</VBtn>
+          <VBtn value="hybrid-c">Mild hybrid</VBtn>
         </VBtnToggle>
 
         <VRow>
@@ -84,7 +77,7 @@
           final" es confiable si no dice de dónde sacó ese número.
         </VAlert>
 
-        <VAlert :type="verdictTone" variant="tonal" class="mt-4" :icon="verdictIcon" border="start">
+        <VAlert :type="verdictTone" variant="tonal" class="mt-4" :icon="verdictIcon">
           <p class="text-subtitle-1 font-weight-bold mb-1">{{ verdictTitle }}</p>
           <p class="mb-0 text-body-2">
             Tramo de valor en aduana: <strong>{{ bracketLabel }}</strong
@@ -124,28 +117,26 @@
         <p class="text-subtitle-1 font-weight-bold mb-3">
           Literal {{ table.bracket }}) — valor en aduana {{ table.label }}
         </p>
-        <div class="table-wrap">
-          <table class="cu-mobile-cards matrix-table">
-            <thead>
-              <tr>
-                <th scope="col">Fila</th>
-                <th scope="col">Eléctrico</th>
-                <th scope="col">Híbrido a) enchufable</th>
-                <th scope="col">Híbrido b) sin enchufe</th>
-                <th scope="col">Híbrido c) mild hybrid</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in table.rows" :key="row.label">
-                <td data-label="Fila" class="font-weight-bold">{{ row.label }}</td>
-                <td data-label="Eléctrico">{{ row.electric }}</td>
-                <td data-label="Híbrido a) enchufable">{{ row.a }}</td>
-                <td data-label="Híbrido b) sin enchufe">{{ row.b }}</td>
-                <td data-label="Híbrido c) mild hybrid">{{ row.c }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <VTable class="cu-mobile-cards matrix-table">
+          <thead>
+            <tr>
+              <th scope="col">Fila</th>
+              <th scope="col">Eléctrico</th>
+              <th scope="col">Híbrido a) enchufable</th>
+              <th scope="col">Híbrido b) sin enchufe</th>
+              <th scope="col">Híbrido c) mild hybrid</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in table.rows" :key="row.label">
+              <td data-label="Fila" class="font-weight-bold">{{ row.label }}</td>
+              <td data-label="Eléctrico">{{ row.electric }}</td>
+              <td data-label="Híbrido a) enchufable">{{ row.a }}</td>
+              <td data-label="Híbrido b) sin enchufe">{{ row.b }}</td>
+              <td data-label="Híbrido c) mild hybrid">{{ row.c }}</td>
+            </tr>
+          </tbody>
+        </VTable>
       </VCard>
     </section>
 
@@ -158,28 +149,26 @@
       </p>
 
       <VCard variant="flat" class="matrix-card pa-4 pa-sm-5 mb-4">
-        <div class="table-wrap">
-          <table class="cu-mobile-cards matrix-table">
-            <thead>
-              <tr>
-                <th scope="col">Fila</th>
-                <th scope="col">Eléctrico</th>
-                <th scope="col">Híbrido a) enchufable</th>
-                <th scope="col">Híbrido b) sin enchufe</th>
-                <th scope="col">Híbrido c) mild hybrid</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in todayRows" :key="row.label">
-                <td data-label="Fila" class="font-weight-bold">{{ row.label }}</td>
-                <td data-label="Eléctrico">{{ row.electric }}</td>
-                <td data-label="Híbrido a) enchufable">{{ row.a }}</td>
-                <td data-label="Híbrido b) sin enchufe">{{ row.b }}</td>
-                <td data-label="Híbrido c) mild hybrid">{{ row.c }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <VTable class="cu-mobile-cards matrix-table">
+          <thead>
+            <tr>
+              <th scope="col">Fila</th>
+              <th scope="col">Eléctrico</th>
+              <th scope="col">Híbrido a) enchufable</th>
+              <th scope="col">Híbrido b) sin enchufe</th>
+              <th scope="col">Híbrido c) mild hybrid</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in todayRows" :key="row.label">
+              <td data-label="Fila" class="font-weight-bold">{{ row.label }}</td>
+              <td data-label="Eléctrico">{{ row.electric }}</td>
+              <td data-label="Híbrido a) enchufable">{{ row.a }}</td>
+              <td data-label="Híbrido b) sin enchufe">{{ row.b }}</td>
+              <td data-label="Híbrido c) mild hybrid">{{ row.c }}</td>
+            </tr>
+          </tbody>
+        </VTable>
       </VCard>
 
       <VAlert type="info" variant="tonal" density="comfortable" icon="mdi-lightbulb-on-outline">
@@ -452,7 +441,7 @@
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Las normas, sin intermediarios
       </h2>
-      <ul class="sources-list">
+      <ul class="sources-list cu-sources-stack">
         <li v-for="source in ELECTRIC_VEHICLE_TAX_SOURCES" :key="source.label">
           <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
         </li>
@@ -601,9 +590,8 @@ const lastResearchedLabel = new Date(`${LAST_RESEARCHED}T00:00:00Z`).toLocaleDat
 
 // --- SEO ---
 const canonicalUrl = 'https://cambio-uruguay.com/impuesto-autos-electricos-uruguay'
-// La respuesta en el título, con la palabra que se busca («impuesto autos eléctricos»): las tres
-// tasas de 2027. IMESI, el nombre del impuesto, sigue en la descripción y en el H1.
-const title = 'Impuesto autos eléctricos 2027: 0, 5 o 9 %'
+// Las tasas en el título se midieron peor (fila respuesta-en-el-titulo-1101): vuelve el anterior.
+const title = 'IMESI a autos eléctricos en Uruguay 2027'
 const description =
   'Desde el 1°/1/2027 los eléctricos pagan 0, 5 o 9 % de IMESI según el valor en aduana (corte en US$ 19.000 y US$ 27.000). Matriz del Decreto 147/026.'
 
@@ -659,14 +647,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.eyebrow {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
-  margin-bottom: 4px;
-}
 .section-heading {
   font-size: 1.25rem;
   font-weight: 800;
@@ -679,10 +659,6 @@ useHead(() => ({
   border: 1px solid rgba(var(--v-border-color), 0.14);
   border-radius: 12px;
 }
-.toggle-wrap {
-  flex-wrap: wrap;
-  height: auto;
-}
 .practica-list {
   margin: 0;
   padding-left: 18px;
@@ -692,60 +668,10 @@ useHead(() => ({
   font-size: 0.9rem;
   line-height: 1.6;
 }
-.table-wrap {
-  overflow-x: auto;
-}
-.matrix-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-.matrix-table th,
+/* Las matrices son VTable con tarjetas en el teléfono (responsive-tables.css). Los encabezados
+   parten renglón: con `nowrap` cada matriz medía 711 px y se deslizaba de costado entre 600 y
+   960 px (30/11/2026). */
 .matrix-table td {
-  text-align: left;
   vertical-align: top;
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.14);
-}
-.matrix-table th {
-  font-weight: 800;
-  white-space: nowrap;
-}
-.sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
-}
-
-/* Mobile card layout for wide tables, matching the site's cu-mobile-cards pattern */
-@media (max-width: 599px) {
-  .cu-mobile-cards thead {
-    display: none;
-  }
-  .cu-mobile-cards tbody tr {
-    display: block;
-    border: 1px solid rgba(var(--v-border-color), 0.14);
-    border-radius: 10px;
-    margin-bottom: 10px;
-    padding: 4px 0;
-  }
-  .cu-mobile-cards tbody td {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    border-bottom: 1px solid rgba(var(--v-border-color), 0.08);
-  }
-  .cu-mobile-cards tbody td:last-child {
-    border-bottom: none;
-  }
-  .cu-mobile-cards tbody td::before {
-    content: attr(data-label);
-    font-weight: 700;
-    color: rgba(var(--v-theme-on-surface), 0.6);
-  }
 }
 </style>

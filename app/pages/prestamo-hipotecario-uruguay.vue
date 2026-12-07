@@ -21,7 +21,7 @@
     </p>
 
     <!-- El techo de ingreso en pesos: el número que la ANV publica sólo en UR -->
-    <VCard variant="flat" class="benchmark-card pa-5 pa-md-6 mb-6">
+    <VCard variant="flat" class="cu-surface pa-5 pa-md-6 mb-6">
       <div class="d-flex align-center ga-3 mb-1">
         <VIcon icon="mdi-home-percent-outline" color="primary" size="32" />
         <div class="text-subtitle-1 font-weight-bold">
@@ -111,7 +111,7 @@
         </thead>
         <tbody>
           <tr v-for="limit in FGCH_LIMITS" :key="limit.id">
-            <td data-label="Qué" class="font-weight-medium">{{ limit.label }}</td>
+            <td data-label="" class="font-weight-medium">{{ limit.label }}</td>
             <td data-label="Cuánto">{{ limit.value }}</td>
             <td data-label="Lo que publica la ANV" class="text-medium-emphasis">
               «{{ limit.quote }}»
@@ -187,6 +187,13 @@
       sí podés comparar antes de entrar a un mostrador es la unidad, el plazo y qué porcentaje del
       ingreso se lleva la cuota, que es lo que está acá con su fuente.
     </p>
+
+    <!-- En video: un creador uruguayo que contesta lo mismo (utils/creatorVideos.ts) -->
+    <CreatorVideos
+      page="/prestamo-hipotecario-uruguay"
+      title="La hipoteca, en video"
+      intro="Un creador uruguayo cuenta lo que se subestima al pedir un préstamo para la casa propia: el plazo real y la letra chica del contrato. Si te sirve, suscribite a su canal."
+    />
 
     <!-- `:emit-schema="false"`: el FAQPage de esta página va en su propio `@graph`, abajo.
          Sin esto el componente emite un SEGUNDO nodo FAQPage con las mismas preguntas. -->
@@ -407,14 +414,6 @@ useHead(() => ({
 .section-heading {
   margin-top: 0;
 }
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.cu-link:hover {
-  text-decoration: underline;
-}
 .sources {
   padding-left: 1.1rem;
   font-size: 0.9rem;
@@ -430,14 +429,9 @@ useHead(() => ({
   font-size: 0.9rem;
   margin-bottom: 4px;
 }
-.benchmark-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .benchmark {
   border: 1px solid rgba(var(--v-border-color), 0.12);
-  border-radius: 10px;
+  border-radius: 12px;
   height: 100%;
 }
 .benchmark-note {

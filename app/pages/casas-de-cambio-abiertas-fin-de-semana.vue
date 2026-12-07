@@ -59,13 +59,16 @@
                   <h3 class="text-subtitle-1 font-weight-bold mb-0">{{ group.label }}</h3>
                   <VChip size="x-small" variant="tonal">{{ group.branches.length }}</VChip>
                   <VSpacer />
-                  <NuxtLink :to="localePath(`/dolar/${group.slug}`)" class="weekend-link">
+                  <NuxtLink :to="localePath(`/dolar/${group.slug}`)" class="weekend-link cu-link">
                     Dólar en {{ group.label }}
                   </NuxtLink>
                 </div>
                 <VRow dense>
                   <VCol v-for="item in group.branches" :key="item.slug" cols="12" sm="6" lg="4">
-                    <NuxtLink :to="localePath(`/sucursal/${item.slug}`)" class="weekend-tile">
+                    <NuxtLink
+                      :to="localePath(`/sucursal/${item.slug}`)"
+                      class="weekend-tile cu-panel"
+                    >
                       <span class="weekend-tile-casa">{{ item.casaName }}</span>
                       <span class="weekend-tile-address">{{ item.addressLabel }}</span>
                       <span class="weekend-tile-hours">
@@ -93,7 +96,10 @@
 
               <VRow v-if="sundayBranches.length" dense>
                 <VCol v-for="item in sundayBranches" :key="item.slug" cols="12" sm="6" lg="4">
-                  <NuxtLink :to="localePath(`/sucursal/${item.slug}`)" class="weekend-tile">
+                  <NuxtLink
+                    :to="localePath(`/sucursal/${item.slug}`)"
+                    class="weekend-tile cu-panel"
+                  >
                     <span class="weekend-tile-casa">{{ item.casaName }}</span>
                     <span class="weekend-tile-address">
                       {{ item.addressLabel }} · {{ item.deptLabel }}
@@ -110,7 +116,7 @@
               </p>
             </section>
 
-            <VCard variant="flat" class="weekend-section pa-5 mb-6">
+            <VCard variant="flat" class="cu-panel pa-5 mb-6">
               <h2 class="text-subtitle-1 font-weight-bold mb-3">Qué mirar antes de ir</h2>
               <ul class="weekend-list">
                 <li v-if="commonClose">
@@ -123,7 +129,7 @@
                   feriado o un fin de semana largo la mueve sin que el registro cambie, y
                   <NuxtLink
                     :to="localePath('/feriados-que-se-corren-uruguay')"
-                    class="weekend-link"
+                    class="weekend-link cu-link"
                   >
                     tres feriados se corren al lunes
                   </NuxtLink>
@@ -131,20 +137,23 @@
                 </li>
                 <li>
                   El precio no es el mismo en todos:
-                  <NuxtLink :to="localePath('/')" class="weekend-link">
+                  <NuxtLink :to="localePath('/')" class="weekend-link cu-link">
                     compará la cotización
                   </NuxtLink>
                   antes de elegir mostrador, y si ninguno te queda cerca
-                  <NuxtLink :to="localePath('/casa-de-cambio-cerca-de-mi')" class="weekend-link">
+                  <NuxtLink
+                    :to="localePath('/casa-de-cambio-cerca-de-mi')"
+                    class="weekend-link cu-link"
+                  >
                     buscá por cercanía
                   </NuxtLink>
                   o mirá el
-                  <NuxtLink :to="localePath('/mapa')" class="weekend-link">mapa completo</NuxtLink>.
+                  <NuxtLink :to="mapaPath" class="weekend-link cu-link">mapa completo</NuxtLink>.
                 </li>
               </ul>
             </VCard>
 
-            <VCard variant="flat" class="weekend-section pa-5">
+            <VCard variant="flat" class="cu-panel pa-5">
               <h2 class="text-subtitle-2 font-weight-bold mb-2">
                 <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
                 Fuente
@@ -152,7 +161,7 @@
               <p class="text-body-2 mb-2">
                 Direcciones y horarios provienen de la información que cada casa de cambio y banco
                 declara ante el Banco Central del Uruguay, la misma que alimenta el
-                <NuxtLink :to="localePath('/sucursal')" class="weekend-link">
+                <NuxtLink :to="localePath('/sucursal')" class="weekend-link cu-link">
                   directorio de sucursales
                 </NuxtLink>
                 de este sitio. No corregimos ni completamos lo que una casa no informa.
@@ -196,6 +205,7 @@ interface WeekendBranch extends BranchPage {
 }
 
 const localePath = useLocalePath()
+const mapaPath = computed(() => localePath('/mapa'))
 
 const { data } = await useAsyncData('branch-directory-weekend', () =>
   $fetch<{ branches: BranchPage[] }>('/api/branches')
@@ -359,13 +369,7 @@ useHead(() => ({
 }
 
 .weekend-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
   font-size: 0.9rem;
-}
-.weekend-link:hover {
-  text-decoration: underline;
 }
 
 .weekend-tile {
@@ -374,9 +378,6 @@ useHead(() => ({
   gap: 2px;
   height: 100%;
   padding: 12px 14px;
-  border-radius: 10px;
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  background: rgba(var(--v-theme-on-surface), 0.03);
   text-decoration: none;
   color: inherit;
   transition: border-color 0.15s ease;
@@ -401,13 +402,7 @@ useHead(() => ({
 .weekend-tile-sunday {
   font-size: 0.78rem;
   font-weight: 600;
-  color: rgb(var(--v-theme-primary));
-}
-
-.weekend-section {
-  background: rgba(var(--v-theme-on-surface), 0.03);
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  border-radius: 12px;
+  color: var(--cu-primary-ink);
 }
 
 .weekend-list {

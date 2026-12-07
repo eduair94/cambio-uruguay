@@ -18,6 +18,11 @@ export const ASSISTANT_DIRECTORIES: Record<AssistantTopic, { path: string; tool:
     tool: 'find_car_opportunities',
   },
   motos: { path: '/motos-usadas-uruguay', tool: 'search_site y read_page' },
+  computadoras: { path: '/computadoras-usadas-uruguay', tool: 'recommend_used_computer' },
+  oportunidadesComputadoras: {
+    path: '/oportunidades-computadoras-usadas-uruguay',
+    tool: 'find_computer_opportunities',
+  },
   equipar: { path: '/equipar-casa-uruguay/productos', tool: 'search_products, vertical="hogar"' },
   celulares: { path: '/celulares-uruguay', tool: 'search_products, vertical="celulares"' },
   sillas: { path: '/sillas-escritorio-uruguay', tool: 'search_products, vertical="sillas"' },
@@ -40,6 +45,7 @@ export const ASSISTANT_FEATURED_TOPICS = [
   'equipar',
   'alquiler',
   'autos',
+  'computadoras',
   'super',
 ] as const satisfies readonly AssistantTopic[]
 

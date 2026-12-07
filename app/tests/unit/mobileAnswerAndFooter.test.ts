@@ -69,25 +69,23 @@ describe('una unidad de Auto Ads no parte la respuesta', () => {
 describe('el directorio del pie se pliega en el teléfono', () => {
   const footer = read('components/Footer.vue')
 
-  it('bajo 600 px las listas arrancan cerradas por CSS, sin esperar a hidratar', () => {
+  it('bajo 600 px las columnas del servidor muestran sólo los títulos, sin esperar a hidratar', () => {
     const mobile = footer.slice(footer.indexOf('@media (max-width: 599.98px)'))
-    expect(mobile).toMatch(/\.cu-footer__list \{\s*display: none;/)
-    expect(mobile).toMatch(/\.cu-footer__list--open \{\s*display: flex;/)
+    expect(mobile).toMatch(/\.cu-footer__dir \.cu-footer__list \{\s*display: none;/)
   })
 
-  it('el botón y la media query del script usan el mismo corte que la hoja de estilos', () => {
+  it('al hidratar, un acordeón de Vuetify con el mismo corte que la hoja de estilos', () => {
     expect(footer).toContain("const FOOTER_COMPACT_QUERY = '(max-width: 599.98px)'")
-    expect(footer).toContain('v-if="compact"')
-    expect(footer).toContain(':aria-expanded="isOpen(section.id)"')
-    expect(footer).toContain(':aria-controls="`cu-footer-dir-${section.id}`"')
+    expect(footer).toMatch(/<VExpansionPanels\s+v-if="compact"/)
+    expect(footer).not.toMatch(/aria-expanded=/)
   })
 
-  it('los enlaces siguen todos en el HTML del servidor: se pliegan, no se quitan', () => {
-    expect(footer).toContain('<li v-for="entry in section.entries" :key="entry.to">')
-    expect(footer).toContain(':href="localePath(entry.to as string)"')
-    // Ni v-if ni ClientOnly alrededor de la lista.
-    const list = footer.slice(footer.indexOf('<ul'), footer.indexOf('</ul>'))
-    expect(list).not.toMatch(/v-if|v-show|ClientOnly/)
+  it('los enlaces siguen en el HTML: el acordeón es eager y las columnas no llevan v-if', () => {
+    expect(footer).toMatch(/<VExpansionPanel\s[^>]*\beager\b/)
+    const columns = footer.slice(footer.indexOf('class="cu-footer__dir"'))
+    const list = columns.slice(columns.indexOf('<ul'), columns.indexOf('</ul>'))
+    expect(list).toContain(':href="localePath(entry.to as string)"')
+    expect(list).not.toMatch(/v-show|ClientOnly/)
   })
 
   it('sin JavaScript quedan abiertas', () => {
@@ -104,6 +102,25 @@ describe('la misma página, en español', () => {
     expect(ask('en', ['es-UY', 'es', 'en'])).toBe(true)
     expect(ask('pt', ['es'])).toBe(true)
     expect(ask('fr', ['es-419'])).toBe(true)
+  })
+
+  it('no ofrece "la versión en español" de una página cuyo cuerpo sigue en español', () => {
+    expect(
+      shouldSuggestSpanish({
+        locale: 'pt',
+        languages: ['es-UY'],
+        dismissed: false,
+        bodyInLocale: false,
+      })
+    ).toBe(false)
+    expect(
+      shouldSuggestSpanish({
+        locale: 'pt',
+        languages: ['es-UY'],
+        dismissed: false,
+        bodyInLocale: true,
+      })
+    ).toBe(true)
   })
 
   it('nunca en la versión en español', () => {

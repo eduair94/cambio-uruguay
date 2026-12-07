@@ -24,23 +24,15 @@
       :aria-label="t('share.cta')"
       @after-leave="focusTrigger"
     >
-      <VCard rounded="lg">
-        <VCardTitle class="d-flex align-center pe-2">
-          <span class="text-subtitle-1 font-weight-bold">{{ t('share.cta') }}</span>
-          <VSpacer />
-          <VBtn
-            icon="mdi-close"
-            variant="text"
-            :aria-label="t('panel.close')"
-            @click="open = false"
-          />
-        </VCardTitle>
-        <VCardText class="pt-0 share-panel">
+      <VCard variant="elevated" rounded="lg">
+        <DialogHeader
+          :title="t('share.cta')"
+          :close-label="t('panel.close')"
+          @close="open = false"
+        />
+        <VCardText class="share-panel">
           <p class="share-panel__intro">{{ t('panel.invite') }}</p>
-          <div v-if="preparing" class="share-panel__loading" role="status">
-            <VProgressCircular indeterminate size="20" width="2" />
-            <span>{{ t('panel.preparing') }}</span>
-          </div>
+          <LoadingState v-if="preparing" variant="block" :label="t('panel.preparing')" />
           <template v-else>
             <img
               v-if="cardUrl"
@@ -415,12 +407,6 @@ onBeforeUnmount(() => {
   height: auto;
   display: block;
   border-radius: 12px;
-}
-.share-panel__loading {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 24px 0;
 }
 .share-panel__networks {
   display: grid;

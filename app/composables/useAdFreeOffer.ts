@@ -1,0 +1,125 @@
+// app/composables/useAdFreeOffer.ts
+//
+// The one way into the ad-free offer from a button that sits next to an ad: a signed-in reader goes
+// straight to /cuenta/sin-publicidad; a signed-out one gets the sign-in popup FIRST (the benefit
+// lives on the account, so there is nothing to do without one) and lands on the offer by itself as
+// soon as the sign-in completes. Closing the popup without signing in drops the pending step.
+// The popup says why it is asking (`openDialog('ad-free')`, components/AuthDialog.vue). A sign-in
+// that leaves the page (Discord's OAuth comes back to /cuenta) keeps the step in sessionStorage and
+// plugins/ad-free.client.ts resumes it on the way back (`resumeAdFreeAfterSignIn`).
+import { effectScope, watch } from 'vue'
+import { adFreeOffered, promotionParams, type AdFreeSlot } from '~/utils/adFreeFunnel'
+
+// Module-level on purpose: the button that asked can unmount before the sign-in lands (a donor's
+// ads disappear the moment the account is known), and the step must still finish. One watcher per
+// browser tab, created on the first click.
+let pendingPath: string | null = null
+let watching = false
+
+/** The step survives a full-page sign-in (Discord) for this long, in this tab only. */
+const PENDING_KEY = 'cu_adfree_after_signin'
+const PENDING_MAX_MS = 15 * 60_000
+
+type Store = ReturnType<typeof useAuthStore>
+type Router = ReturnType<typeof useRouter>
+
+function setPending(path: string | null) {
+  pendingPath = path
+  try {
+    if (path) window.sessionStorage.setItem(PENDING_KEY, JSON.stringify({ path, at: Date.now() }))
+    else window.sessionStorage.removeItem(PENDING_KEY)
+  } catch {
+    // Without storage the step still finishes in this page; only a full-page sign-in loses it.
+  }
+}
+
+/** A stored step younger than PENDING_MAX_MS and pointing inside the site, or null. */
+export function parsePendingStep(raw: string | null, now: number): string | null {
+  if (!raw) return null
+  try {
+    const value = JSON.parse(raw) as { path?: unknown; at?: unknown }
+    if (typeof value.path !== 'string' || typeof value.at !== 'number') return null
+    // A path of the site only: never `//host` or a full URL someone planted in the tab.
+    if (!/^\/(?!\/)/.test(value.path)) return null
+    if (!(now - value.at >= 0 && now - value.at < PENDING_MAX_MS)) return null
+    return value.path
+  } catch {
+    return null
+  }
+}
+
+function go(store: Store, router: Router) {
+  const to = pendingPath
+  if (!to) return
+  setPending(null)
+  store.closeDialog()
+  void router.push(to)
+}
+
+function watchSignIn(store: Store, router: Router) {
+  if (watching) return
+  watching = true
+  effectScope(true).run(() => {
+    watch(
+      () => store.isLoggedIn,
+      loggedIn => {
+        if (loggedIn) go(store, router)
+      }
+    )
+    watch(
+      () => store.dialogOpen,
+      open => {
+        if (open || store.isLoggedIn) return
+        // The store closes the popup as soon as `signInWithPopup` resolves, and the user object
+        // arrives through `onAuthStateChanged` a moment later: wait for it before calling the
+        // close a refusal.
+        setTimeout(() => {
+          if (pendingPath && !store.isLoggedIn && !store.dialogOpen) setPending(null)
+        }, 4000)
+      }
+    )
+  })
+}
+
+/** On load (plugins/ad-free.client.ts): finish a step a full-page sign-in interrupted. */
+export function resumeAdFreeAfterSignIn(store: Store, router: Router) {
+  let raw: string | null
+  try {
+    raw = window.sessionStorage.getItem(PENDING_KEY)
+  } catch {
+    return
+  }
+  const path = parsePendingStep(raw, Date.now())
+  if (!path) {
+    if (raw) setPending(null)
+    return
+  }
+  pendingPath = path
+  watchSignIn(store, router)
+  if (store.isLoggedIn) go(store, router)
+}
+
+export function useAdFreeOffer() {
+  const store = useAuthStore()
+  const router = useRouter()
+  const localePath = useLocalePath()
+  const track = useTrack()
+  const offered = adFreeOffered(
+    useRuntimeConfig().public.adFree as { mercadopago?: boolean; paypal?: boolean }
+  )
+  const offerPath = computed(() => localePath('/cuenta/sin-publicidad'))
+
+  function start(slot: AdFreeSlot, extra: Record<string, string> = {}) {
+    track('select_promotion', { ...promotionParams(slot), ...extra })
+    if (store.isLoggedIn) {
+      void router.push(offerPath.value)
+      return
+    }
+    setPending(offerPath.value)
+    watchSignIn(store, router)
+    track('ad_free_sign_in_prompt', { creative_slot: slot })
+    store.openDialog('ad-free')
+  }
+
+  return { offered, offerPath, start }
+}

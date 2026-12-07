@@ -5,18 +5,18 @@
     :seo-title="seoTitle"
     :seo-description="seoDescription"
   >
-    <VCard class="pa-4 pa-sm-6">
+    <VCard variant="elevated" class="pa-4 pa-sm-6">
       <!-- ── Situación ── -->
       <div class="cv-section-title">Tu situación</div>
       <VRow class="mb-1">
-        <VCol cols="12" md="6">
+        <VCol cols="12">
           <label class="cv-label">Convivencia</label>
           <VBtnToggle
             v-model="situation"
             mandatory
-            density="comfortable"
             color="primary"
-            class="cv-toggle mt-1"
+            class="cu-btn-grid mt-1"
+            style="--cu-btn-grid-max: none"
           >
             <VBtn value="solo">Solo/a</VBtn>
             <VBtn value="compartido">Compartido</VBtn>
@@ -24,28 +24,16 @@
             <VBtn value="familia">Familia</VBtn>
           </VBtnToggle>
         </VCol>
-        <VCol cols="6" md="3">
+        <VCol cols="12" sm="6">
           <label class="cv-label">Ciudad</label>
-          <VBtnToggle
-            v-model="city"
-            mandatory
-            density="comfortable"
-            color="primary"
-            class="cv-toggle mt-1"
-          >
+          <VBtnToggle v-model="city" mandatory color="primary" class="cu-btn-grid mt-1">
             <VBtn value="montevideo">Montevideo</VBtn>
             <VBtn value="interior">Interior</VBtn>
           </VBtnToggle>
         </VCol>
-        <VCol cols="6" md="3">
+        <VCol cols="12" sm="6">
           <label class="cv-label">Vivienda</label>
-          <VBtnToggle
-            v-model="housing"
-            mandatory
-            density="comfortable"
-            color="primary"
-            class="cv-toggle mt-1"
-          >
+          <VBtnToggle v-model="housing" mandatory color="primary" class="cu-btn-grid mt-1">
             <VBtn value="alquila">Alquilo</VBtn>
             <VBtn value="propia">Propia</VBtn>
           </VBtnToggle>
@@ -77,17 +65,15 @@
       </VRow>
 
       <!-- ── Qué significa la región elegida (antes el "Interior" no mostraba nada) ── -->
-      <div class="cv-region mt-4 pa-4">
-        <div class="d-flex align-center ga-2 mb-2">
-          <VIcon size="18" color="primary">mdi-map-marker-radius-outline</VIcon>
-          <span class="text-subtitle-2 font-weight-bold">
-            Qué estás eligiendo con "{{ cityLabels[city] }}"
-          </span>
-        </div>
+      <CollapsibleSection
+        :title="`Qué cambia si elegís ${cityLabels[city]}`"
+        icon="mdi-map-marker-radius-outline"
+        class="mt-4"
+      >
         <ul class="cv-region-list">
           <li v-for="(n, i) in regionNotes" :key="i">{{ n }}</li>
         </ul>
-      </div>
+      </CollapsibleSection>
 
       <!-- La excepción Maldonado / Punta del Este, con los datos del INE -->
       <VAlert
@@ -114,37 +100,35 @@
             Alquiler promedio por departamento (INE, {{ rentPeriod }})
           </VExpansionPanelTitle>
           <VExpansionPanelText>
-            <div class="cv-dep-table-wrap">
-              <table class="cv-dep-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Departamento</th>
-                    <th class="text-right">Contratos vigentes</th>
-                    <th class="text-right">Contratos nuevos</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr
-                    v-for="d in departmentRents"
-                    :key="d.departamento"
-                    :class="{ 'cv-dep-mvd': d.departamento === 'Montevideo' }"
-                  >
-                    <td data-label="Departamento">{{ d.departamento }}</td>
-                    <td data-label="Vigentes" class="text-right">{{ formatUYU(d.vigentes, 0) }}</td>
-                    <td data-label="Nuevos" class="text-right">{{ formatUYU(d.nuevos, 0) }}</td>
-                  </tr>
-                  <tr class="cv-dep-total">
-                    <td data-label="Total">Total país</td>
-                    <td data-label="Vigentes" class="text-right">
-                      {{ formatUYU(rentCountry.vigentes, 0) }}
-                    </td>
-                    <td data-label="Nuevos" class="text-right">
-                      {{ formatUYU(rentCountry.nuevos, 0) }}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="cv-dep-table cu-mobile-cards" density="compact">
+              <thead>
+                <tr>
+                  <th>Departamento</th>
+                  <th class="text-right">Contratos vigentes</th>
+                  <th class="text-right">Contratos nuevos</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="d in departmentRents"
+                  :key="d.departamento"
+                  :class="{ 'cv-dep-mvd': d.departamento === 'Montevideo' }"
+                >
+                  <td data-label="">{{ d.departamento }}</td>
+                  <td data-label="Vigentes" class="text-right">{{ formatUYU(d.vigentes, 0) }}</td>
+                  <td data-label="Nuevos" class="text-right">{{ formatUYU(d.nuevos, 0) }}</td>
+                </tr>
+                <tr class="cv-dep-total">
+                  <td data-label="Total">Total país</td>
+                  <td data-label="Vigentes" class="text-right">
+                    {{ formatUYU(rentCountry.vigentes, 0) }}
+                  </td>
+                  <td data-label="Nuevos" class="text-right">
+                    {{ formatUYU(rentCountry.nuevos, 0) }}
+                  </td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-caption text-grey-lighten-1 mt-3 mb-2">
               Maldonado, las {{ maldonadoLocalities.length }} filas que el INE publica por localidad
               (contratos vigentes; están todas, no es una selección):
@@ -174,7 +158,7 @@
       <!-- ── Estilo de vida ── -->
       <div class="cv-section-title mt-5">Tu estilo de vida</div>
       <VRow>
-        <VCol cols="12" md="5">
+        <VCol cols="12">
           <VSelect
             v-model="transport"
             :items="transportItems"
@@ -184,28 +168,28 @@
             hide-details
           />
         </VCol>
-        <VCol cols="12" sm="7" md="4">
+        <VCol cols="12" sm="7">
           <label class="cv-label">Estilo de gasto</label>
           <VBtnToggle
             v-model="lifestyle"
             mandatory
-            density="comfortable"
             color="primary"
-            class="cv-toggle mt-1"
+            class="cu-btn-grid mt-1"
+            style="--cu-btn-grid-min: 6rem"
           >
             <VBtn value="austero">Austero</VBtn>
             <VBtn value="moderado">Moderado</VBtn>
             <VBtn value="comodo">Cómodo</VBtn>
           </VBtnToggle>
         </VCol>
-        <VCol cols="12" sm="5" md="3">
+        <VCol cols="12" sm="5">
           <label class="cv-label">Salud</label>
           <VBtnToggle
             v-model="health"
             mandatory
-            density="comfortable"
             color="primary"
-            class="cv-toggle mt-1"
+            class="cu-btn-grid mt-1"
+            style="--cu-btn-grid-min: 6rem"
           >
             <VBtn value="fonasa">FONASA</VBtn>
             <VBtn value="particular">Particular</VBtn>
@@ -221,9 +205,9 @@
           <VBtnToggle
             v-model="currency"
             mandatory
-            density="comfortable"
             color="primary"
-            class="cv-toggle mt-1"
+            class="cu-btn-grid mt-1"
+            style="--cu-btn-grid-min: 5rem"
           >
             <VBtn value="UYU">Pesos</VBtn>
             <VBtn value="USD">Dólares</VBtn>
@@ -349,7 +333,7 @@
         <div v-for="line in result.essentialLines" :key="line.key" class="cv-line">
           <span class="cv-line-label">{{ line.label }}</span>
           <div class="cv-line-track">
-            <div class="cv-line-fill" :style="{ width: linePct(line.amount) + '%' }" />
+            <div class="cv-line-fill" :style="{ '--cv-fill': linePct(line.amount) / 100 }" />
           </div>
           <span class="cv-line-amount">{{ formatUYU(line.amount) }}</span>
         </div>
@@ -586,6 +570,14 @@
         El resultado te dice cuánto podés apartar por mes. La regla de oro: pagate a vos primero
         —automatizá el ahorro apenas cobrás— y viví con lo que queda, no al revés.
       </p>
+
+      <!-- En video: un creador uruguayo que contesta lo mismo (utils/creatorVideos.ts) -->
+      <CreatorVideos
+        page="/herramientas/costo-de-vida"
+        title="Cuánto cuesta vivir en Uruguay, en video"
+        intro="Un creador uruguayo arma un presupuesto de Montevideo rubro por rubro y explica por qué el país es de los más caros de la región. Si te sirve, suscribite a su canal."
+        class="mt-6"
+      />
     </template>
 
     <template #disclaimer>
@@ -908,7 +900,7 @@ const faq = computed(() => [
   font-size: 0.9rem;
   font-weight: 800;
   letter-spacing: 0.02em;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   margin-bottom: 8px;
 }
 .cv-label {
@@ -916,13 +908,6 @@ const faq = computed(() => [
   font-weight: 600;
   color: rgba(var(--v-theme-on-surface), 0.75);
   display: block;
-}
-.cv-toggle {
-  flex-wrap: wrap;
-  height: auto;
-}
-.cv-toggle :deep(.v-btn) {
-  height: 40px;
 }
 
 .cv-verdict {
@@ -1007,9 +992,10 @@ const faq = computed(() => [
   overflow: hidden;
   background: rgba(var(--v-theme-on-surface), 0.06);
 }
+/* Sin transición: son tramos que se reparten el ancho entre sí, y animar el `width` de cada uno
+   rehace el layout de la barra entera en cada cuadro. */
 .cv-dist-seg {
   height: 100%;
-  transition: width 0.35s ease;
 }
 .cv-seg-ess {
   background: #6366f1;
@@ -1069,11 +1055,17 @@ const faq = computed(() => [
   background: rgba(var(--v-theme-on-surface), 0.06);
   overflow: hidden;
 }
+/* Crece con `transform`, no con `width`: la pista ya recorta y redondea. */
 .cv-line-fill {
   height: 100%;
-  border-radius: 8px;
   background: #6366f1;
-  transition: width 0.35s ease;
+  transform: scaleX(var(--cv-fill, 0));
+  transform-origin: left center;
+  transition: transform 0.35s ease;
+}
+
+[dir='rtl'] .cv-line-fill {
+  transform-origin: right center;
 }
 .cv-line-amount {
   font-size: 0.85rem;
@@ -1092,7 +1084,6 @@ const faq = computed(() => [
 }
 
 /* Región elegida / canasta oficial / ingreso */
-.cv-region,
 .cv-basket,
 .cv-income {
   border-radius: 12px;
@@ -1133,7 +1124,7 @@ const faq = computed(() => [
   font-weight: 800;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .cv-basket-label {
   font-size: 0.78rem;
@@ -1163,26 +1154,6 @@ const faq = computed(() => [
 }
 
 /* Tabla de alquiler por departamento */
-.cv-dep-table-wrap {
-  overflow-x: auto;
-}
-.cv-dep-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.85rem;
-}
-.cv-dep-table th,
-.cv-dep-table td {
-  padding: 6px 8px;
-  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.1);
-}
-.cv-dep-table th {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  opacity: 0.7;
-  text-align: left;
-}
 .cv-dep-table td.text-right,
 .cv-dep-table th.text-right {
   text-align: right;

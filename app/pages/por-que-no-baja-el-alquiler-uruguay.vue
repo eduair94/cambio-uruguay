@@ -5,13 +5,13 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Se construye por todos lados: ¿por qué no baja el alquiler?
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         La pregunta se repite en los subs uruguayos y casi siempre arranca de la misma intuición:
         «hay un montón de viviendas vacías». Los datos del Censo {{ CENSUS_YEAR }} dicen otra cosa,
         y el lugar donde la vivienda está vacía <strong>no es el que uno cree</strong>.
       </p>
 
-      <VCard class="quote-card pa-5 pa-md-6" variant="flat">
+      <VCard class="quote-card cu-panel pa-5 pa-md-6" variant="flat">
         <div class="text-overline mb-3">La pregunta, tal como se hace</div>
         <blockquote class="mb-0">
           «Levantan edificios en cualquier lugar, ¿quién vive ahí? Este país no crece, así que la
@@ -31,7 +31,7 @@
         distintos.
       </p>
 
-      <VCard variant="flat" class="results-card pa-0">
+      <VCard variant="flat" class="results-card cu-panel pa-0">
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
             <tr>
@@ -49,7 +49,7 @@
                 'is-low': d.department === 'Montevideo',
               }"
             >
-              <td data-label="Departamento" class="font-weight-medium">{{ d.department }}</td>
+              <td data-label="" class="font-weight-medium">{{ d.department }}</td>
               <td data-label="Viviendas vacías" class="text-right">
                 <strong>{{ d.vacancyPct }} %</strong>
               </td>
@@ -78,7 +78,7 @@
         está mayormente <strong>ofrecida</strong>; en Maldonado está <strong>cerrada</strong>
         esperando el verano.
       </p>
-      <VCard variant="flat" class="results-card pa-0">
+      <VCard variant="flat" class="results-card cu-panel pa-0">
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
             <tr>
@@ -90,7 +90,7 @@
           </thead>
           <tbody>
             <tr v-for="r in VACANCY_REASONS" :key="r.label">
-              <td data-label="Motivo" class="font-weight-medium">{{ r.label }}</td>
+              <td data-label="" class="font-weight-medium">{{ r.label }}</td>
               <td data-label="Montevideo" class="text-right">{{ r.montevideoPct }} %</td>
               <td data-label="Maldonado" class="text-right">{{ r.maldonadoPct }} %</td>
               <td data-label="Qué significa" class="cu-cell-prose text-medium-emphasis">
@@ -115,7 +115,7 @@
       </p>
       <VRow>
         <VCol v-for="b in PROMOTED_HOUSING_BENEFITS" :key="b.tax" cols="12" md="4">
-          <VCard variant="flat" class="benefit-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="benefit-h">{{ b.tax }}</div>
             <div class="benefit-n">{{ b.benefit }}</div>
             <VChip size="x-small" variant="tonal" color="info" class="mb-3">
@@ -153,20 +153,16 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Si lo tuyo es alquilar o comprar</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/alquilar-en-uruguay')" variant="tonal" size="small">
-          Guía para alquilar
-        </VBtn>
-        <VBtn :to="localePath('/alquilar-estando-en-clearing')" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath('/alquilar-en-uruguay')"> Guía para alquilar </RowItem>
+        <RowItem :to="localePath('/alquilar-estando-en-clearing')">
           Alquilar estando en el Clearing
-        </VBtn>
-        <VBtn :to="localePath('/herramientas/costo-de-vida')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/herramientas/costo-de-vida')">
           Calculadora de costo de vida
-        </VBtn>
-        <VBtn :to="localePath('/economia-uruguay')" variant="tonal" size="small">
-          Economía de Uruguay
-        </VBtn>
-      </div>
+        </RowItem>
+        <RowItem :to="localePath('/economia-uruguay')"> Economía de Uruguay </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->
@@ -176,7 +172,7 @@
         Datos contrastados el {{ verifiedAt }}. Esta página describe datos públicos y el contenido
         de una norma; no afirma una relación causal entre el régimen y el precio del alquiler.
       </p>
-      <ul class="sources-list">
+      <ul class="cu-list cu-sources">
         <li v-for="s in HOUSING_SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -284,32 +280,8 @@ useHead(() => ({
 .housing-page {
   max-width: 1180px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
-
-.quote-card,
-.results-card,
-.benefit-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .quote-card,
-.v-theme--light .results-card,
-.v-theme--light .benefit-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
-}
-
 .quote-card blockquote {
-  border-left: 3px solid rgb(var(--v-theme-primary));
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding-left: 1rem;
   font-style: italic;
   line-height: 1.6;
@@ -333,11 +305,5 @@ useHead(() => ({
   font-weight: 700;
   line-height: 1.3;
   margin-bottom: 0.5rem;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

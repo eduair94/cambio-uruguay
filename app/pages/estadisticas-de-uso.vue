@@ -25,7 +25,7 @@
       lee las APIs del lado del servidor.
     </p>
 
-    <VAlert v-if="pending" type="info" variant="tonal" class="mb-4">Cargando…</VAlert>
+    <LoadingState v-if="pending" variant="block" class="mb-4" label="Cargando el tablero de uso…" />
 
     <VAlert v-else-if="forbidden" type="error" variant="tonal" class="mb-4">
       Esta cuenta no está en la lista de administradores.
@@ -96,7 +96,7 @@
       <VAlert v-if="!actionable.length" type="success" variant="tonal" class="mb-6">
         Ninguna señal con datos frescos encontró páginas para arreglar.
       </VAlert>
-      <VExpansionPanels v-else multiple class="mb-8">
+      <VExpansionPanels v-else variant="default" multiple class="mb-8">
         <VExpansionPanel v-for="s in actionable" :key="s.id" :value="s.id">
           <VExpansionPanelTitle>
             <div class="ui-panel-title">

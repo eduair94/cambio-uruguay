@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         ¿Se puede vivir con 25.000 o 30.000 pesos por 9 horas?
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         La pregunta se hace todo el tiempo y casi siempre se contesta con anécdotas. Acá va con
         números: qué dice el decreto del mínimo, qué dice la ley de la jornada, qué encontramos
         cuando nos pusimos a leer los avisos uno por uno, y —porque quedarse en «no se puede» no le
@@ -14,7 +14,7 @@
 
       <VRow class="mb-2">
         <VCol v-for="a in RESPUESTA_CORTA" :key="a.titulo" cols="12" md="4">
-          <VCard variant="flat" class="answer-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="text-overline mb-2">{{ a.kicker }}</div>
             <p class="answer-title font-weight-bold mb-2">{{ a.titulo }}</p>
             <p class="mb-0 text-medium-emphasis">{{ a.detalle }}</p>
@@ -22,7 +22,7 @@
         </VCol>
       </VRow>
 
-      <div class="d-flex flex-wrap ga-2 mt-4">
+      <div class="d-flex flex-wrap ga-2 mt-4 cu-actions">
         <VBtn color="primary" variant="flat" size="small" href="#apoyos">
           Qué te corresponde del Estado
         </VBtn>
@@ -38,7 +38,7 @@
         del medio, que casi nunca está escrito. Poné lo que te dijeron y mirá qué sale.
       </p>
 
-      <VCard variant="flat" class="calc-card pa-5 pa-md-6">
+      <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
         <VRow>
           <VCol cols="6" md="3">
             <VSelect
@@ -92,15 +92,9 @@
             />
           </VCol>
           <VCol cols="12" md="6">
-            <VBtnToggle
-              v-model="rama"
-              mandatory
-              divided
-              density="comfortable"
-              class="rama-toggle w-100"
-            >
-              <VBtn value="comercio" class="flex-grow-1">Comercio y servicios</VBtn>
-              <VBtn value="industria" class="flex-grow-1">Industria</VBtn>
+            <VBtnToggle v-model="rama" mandatory color="primary" class="cu-btn-grid">
+              <VBtn value="comercio">Comercio y servicios</VBtn>
+              <VBtn value="industria">Industria</VBtn>
             </VBtnToggle>
           </VCol>
         </VRow>
@@ -147,7 +141,7 @@
 
       <VRow>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="split-card ok pa-5 h-100">
+          <VCard variant="flat" class="cu-panel split-card ok pa-5 h-100">
             <div class="text-overline mb-2">Corte de 1 hora — jornada discontinua</div>
             <p class="split-lead font-weight-bold mb-3">9 horas de ventana = 8 trabajadas</p>
             <p class="mb-3">
@@ -161,7 +155,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="split-card warn pa-5 h-100">
+          <VCard variant="flat" class="cu-panel split-card warn pa-5 h-100">
             <div class="text-overline mb-2">Corte de 30 minutos — jornada continua</div>
             <p class="split-lead font-weight-bold mb-3">
               9 horas de ventana = 8 y media trabajadas
@@ -178,7 +172,7 @@
         </VCol>
       </VRow>
 
-      <VCard variant="flat" class="trap-card pa-5 pa-md-6 mt-5">
+      <VCard variant="flat" class="cu-panel trap-card pa-5 pa-md-6 mt-5">
         <div class="text-overline mb-2">El error que sale caro</div>
         <p class="mb-3">
           «Estoy en 42,5 horas semanales, el tope del comercio son 44, entonces no hay hora extra.»
@@ -207,14 +201,14 @@
 
       <VRow class="mb-4">
         <VCol v-for="s in censusStats" :key="s.label" cols="6" md="3">
-          <VCard variant="flat" class="stat-card pa-4 h-100">
+          <VCard variant="flat" class="cu-panel pa-4 h-100">
             <div class="stat-value">{{ s.value }}</div>
             <div class="stat-label">{{ s.label }}</div>
           </VCard>
         </VCol>
       </VRow>
 
-      <VCard variant="flat" class="finding-card pa-5 pa-md-6 mb-5">
+      <VCard variant="flat" class="cu-panel finding-card pa-5 pa-md-6 mb-5">
         <div class="text-overline mb-2">El hallazgo</div>
         <p class="finding-lead font-weight-bold mb-3">
           La ventana de nueve horas es la más declarada de todas. Más frecuente que la de ocho.
@@ -233,7 +227,7 @@
         </p>
       </VCard>
 
-      <VCard variant="flat" class="sentinel-card pa-5 pa-md-6">
+      <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
         <div class="text-overline mb-2">Por qué la mediana de los avisos engaña</div>
         <p class="mb-3">
           {{ BOARD_CENSUS.conSalarioMensual }} de los {{ BOARD_CENSUS.avisos }} avisos traían un
@@ -265,8 +259,9 @@
         lectura automática de un aviso es una acusación que no corresponde hacer desde acá.
       </p>
 
-      <VCard variant="flat" class="results-card pa-0">
-        <VTable class="cu-mobile-cards cu-roomy" density="comfortable">
+      <VCard variant="flat" class="cu-panel pa-0">
+        <!-- Dos columnas de prosa: a 640 px medía 578 px en 567. Tarjetas hasta 960 px. -->
+        <VTable class="cu-mobile-cards cu-stack-md cu-roomy" density="comfortable">
           <thead>
             <tr>
               <th>Puesto</th>
@@ -327,7 +322,7 @@
         de aportes que usa la calculadora de sueldo líquido del sitio.
       </p>
 
-      <VCard variant="flat" class="math-card pa-5 pa-md-6 mb-5 on-dark">
+      <VCard variant="flat" class="cu-panel math-card pa-5 pa-md-6 mb-5 on-dark">
         <div class="text-overline mb-3">La cuenta, paso a paso</div>
         <ul class="math-list mb-4">
           <li v-for="(l, i) in cuentaMinima" :key="i">
@@ -344,7 +339,7 @@
 
       <VRow>
         <VCol v-for="m in MECANISMOS" :key="m.titulo" cols="12" md="6">
-          <VCard variant="flat" class="mech-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ m.titulo }}</h3>
             <p class="mb-0 text-medium-emphasis">{{ m.detalle }}</p>
           </VCard>
@@ -365,8 +360,8 @@
         <strong>{{ uyu(vida.liquido) }}</strong> líquidos por sueldo.
       </p>
 
-      <VCard variant="flat" class="results-card pa-0 mb-4">
-        <VTable class="cu-mobile-cards cu-roomy arreglos-table" density="comfortable">
+      <VCard variant="flat" class="cu-panel pa-0 mb-4">
+        <VTable class="cu-mobile-cards cu-stack-md cu-roomy arreglos-table" density="comfortable">
           <thead>
             <tr>
               <th>Arreglo</th>
@@ -413,9 +408,9 @@
       </VCard>
 
       <!-- Lo que era idéntico en las ocho filas sale de la tabla y se dice una vez. -->
-      <VCard variant="flat" class="fijos-card pa-5 pa-md-6 mb-4">
+      <VCard variant="flat" class="cu-panel pa-5 pa-md-6 mb-4">
         <div class="text-overline mb-3">Lo mismo en todas las filas</div>
-        <ul class="fijos-list mb-3">
+        <ul class="fijos-list cu-list-reset">
           <li v-for="f in fijosComunes" :key="f.label">
             <span class="fijos-label">{{ f.label }}</span>
             <span class="fijos-value">{{ f.value }}</span>
@@ -431,7 +426,7 @@
 
       <VRow class="mb-2">
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="mech-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="text-overline mb-2">Lo que la tabla contesta</div>
             <p class="mb-3">{{ lecturaArreglos }}</p>
             <p class="mb-0 text-medium-emphasis">
@@ -442,9 +437,9 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="mech-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="text-overline mb-2">La línea del INE, arreglo por arreglo</div>
-            <ul class="linea-list mb-0">
+            <ul class="linea-list cu-list-reset mb-0">
               <li v-for="a in arreglos" :key="a.arreglo.id">
                 <span class="linea-label">{{ a.arreglo.titulo }}</span>
                 <span class="linea-value" :class="a.sobreLaLinea ? 'text-success' : 'money-neg'">
@@ -456,7 +451,7 @@
         </VCol>
       </VRow>
 
-      <VCard variant="flat" class="sentinel-card pa-5 pa-md-6 mb-4">
+      <VCard variant="flat" class="cu-panel pa-5 pa-md-6 mb-4">
         <div class="text-overline mb-2">Cuánto sale una pieza: lo medimos</div>
         <p class="mb-3">
           El alquiler de una vivienda entera lo publica el INE; el de una pieza no lo publica nadie,
@@ -470,7 +465,7 @@
         </p>
         <VRow class="mb-1">
           <VCol v-for="s in roomStats" :key="s.label" cols="6" md="3">
-            <VCard variant="flat" class="stat-card pa-4 h-100">
+            <VCard variant="flat" class="cu-panel pa-4 h-100">
               <div class="stat-value">{{ s.value }}</div>
               <div class="stat-label">{{ s.label }}</div>
             </VCard>
@@ -549,8 +544,8 @@
         <NuxtLink :to="localePath('/subsidio-de-alquiler-uruguay')">subsidio de alquiler</NuxtLink>.
       </p>
 
-      <VCard variant="flat" class="calc-card pa-5 pa-md-6 mb-6">
-        <VRow dense>
+      <VCard variant="flat" class="cu-panel pa-5 pa-md-6 mb-6">
+        <VRow density="compact">
           <VCol cols="6" md="3">
             <VSelect
               v-model.number="menores"
@@ -637,7 +632,7 @@
 
       <VRow class="mb-2">
         <VCol cols="12" md="5">
-          <VCard variant="flat" class="math-card pa-5 pa-md-6 h-100 on-dark">
+          <VCard variant="flat" class="cu-panel math-card pa-5 pa-md-6 h-100 on-dark">
             <div class="text-overline mb-3">Por mes, además del sueldo</div>
             <p class="text-h4 font-weight-bold num mb-1">{{ uyu(plan.transferencias) }}</p>
             <p class="mb-4 text-medium-emphasis">
@@ -656,7 +651,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="7">
-          <VCard variant="flat" class="mech-card pa-5 pa-md-6 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 pa-md-6 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">La misma resta, con los apoyos</h3>
             <p class="mb-3 text-medium-emphasis">{{ lecturaApoyos }}</p>
             <VAlert
@@ -722,21 +717,22 @@
         ya está ganado y sólo hay que pedir, y al final lo que depende de que otro mida tu hogar,
         que es lo que más demora.
       </p>
-      <VRow class="mb-5">
-        <VCol v-for="(paso, i) in ORDEN_SUGERIDO" :key="paso.titulo" cols="12" md="6" lg="3">
-          <VCard variant="flat" class="step-card pa-5 h-100">
-            <div class="step-n">{{ i + 1 }}</div>
-            <h4 class="text-subtitle-2 font-weight-bold mb-1">{{ paso.titulo }}</h4>
-            <p class="mb-2 text-medium-emphasis">{{ paso.detalle }}</p>
-            <p class="text-caption mb-0">{{ paso.cuando }}</p>
-          </VCard>
-        </VCol>
-      </VRow>
+      <StepList class="mb-5">
+        <StepListItem
+          v-for="(paso, i) in ORDEN_SUGERIDO"
+          :key="paso.titulo"
+          :n="i + 1"
+          :title="paso.titulo"
+        >
+          <p class="mb-2 text-medium-emphasis">{{ paso.detalle }}</p>
+          <p class="text-caption mb-0">{{ paso.cuando }}</p>
+        </StepListItem>
+      </StepList>
 
       <h3 class="text-subtitle-1 font-weight-bold mb-3">Dónde se toca el timbre</h3>
       <VRow>
         <VCol v-for="p in PUERTAS" :key="p.organismo" cols="12" md="6">
-          <VCard variant="flat" class="mech-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="d-flex align-center ga-2 mb-2">
               <h4 class="text-subtitle-2 font-weight-bold mb-0">{{ p.organismo }}</h4>
               <VBtn
@@ -768,15 +764,11 @@
     <!-- ── 6. Qué hacer ──────────────────────────────────────────────────── -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">Si te acaban de hacer una oferta así</h2>
-      <VRow>
-        <VCol v-for="(q, i) in QUE_HACER" :key="q.titulo" cols="12" md="4">
-          <VCard variant="flat" class="step-card pa-5 h-100">
-            <div class="step-n">{{ i + 1 }}</div>
-            <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ q.titulo }}</h3>
-            <p class="mb-0 text-medium-emphasis">{{ q.detalle }}</p>
-          </VCard>
-        </VCol>
-      </VRow>
+      <StepList>
+        <StepListItem v-for="(q, i) in QUE_HACER" :key="q.titulo" :n="i + 1" :title="q.titulo">
+          <p class="mb-0 text-medium-emphasis">{{ q.detalle }}</p>
+        </StepListItem>
+      </StepList>
     </section>
 
     <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
@@ -801,40 +793,33 @@
     <!-- ── 8. Relacionadas ───────────────────────────────────────────────── -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/cuanto-me-tienen-que-pagar-uruguay')" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath('/cuanto-me-tienen-que-pagar-uruguay')">
           Cuál es tu mínimo real (el laudo)
-        </VBtn>
-        <VBtn
-          :to="localePath('/herramientas/calculadora-sueldo-liquido')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/herramientas/calculadora-sueldo-liquido')">
           Calculadora de sueldo líquido
-        </VBtn>
-        <VBtn :to="localePath('/herramientas/costo-de-vida')" variant="tonal" size="small">
-          Cuánto cuesta vivir acá
-        </VBtn>
-        <VBtn :to="localePath('/salud-financiera')" variant="tonal" size="small">
-          Salud financiera
-        </VBtn>
-        <VBtn :to="localePath('/descuentos-con-tarjeta-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/herramientas/costo-de-vida')"> Cuánto cuesta vivir acá </RowItem>
+        <RowItem :to="localePath('/salud-financiera')"> Salud financiera </RowItem>
+        <RowItem :to="localePath('/descuentos-con-tarjeta-uruguay')">
           Descuentos con tarjeta, por banco y por día
-        </VBtn>
-        <VBtn :to="localePath('/apps-de-beneficios-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/apps-de-beneficios-uruguay')">
           Programas de beneficios del comercio
-        </VBtn>
-        <VBtn :to="localePath('/saldar-deudas-uruguay')" variant="tonal" size="small">
-          Si además tenés deudas
-        </VBtn>
-        <VBtn :to="localePath('/salir-del-clearing')" variant="tonal" size="small">
-          Salir del Clearing
-        </VBtn>
-        <VBtn :to="localePath('/alquilar-en-uruguay')" variant="tonal" size="small">
-          Alquilar: garantías y costos
-        </VBtn>
-      </div>
+        </RowItem>
+        <RowItem :to="localePath('/saldar-deudas-uruguay')"> Si además tenés deudas </RowItem>
+        <RowItem :to="localePath('/salir-del-clearing')"> Salir del Clearing </RowItem>
+        <RowItem :to="localePath('/alquilar-en-uruguay')"> Alquilar: garantías y costos </RowItem>
+      </RowList>
     </section>
+
+    <!-- En video: un creador uruguayo que contesta lo mismo (utils/creatorVideos.ts) -->
+    <CreatorVideos
+      page="/vivir-con-25000-pesos-uruguay"
+      title="Cuánto cuesta vivir en Uruguay, en video"
+      intro="Un creador uruguayo arma el presupuesto de Montevideo rubro por rubro: vivienda, transporte, comida y el resto. Si te sirve, suscribite a su canal."
+    />
 
     <!-- ── 9. Fuentes ────────────────────────────────────────────────────── -->
     <section>
@@ -1493,47 +1478,9 @@ useHead(() => ({
 .lowwage-page {
   max-width: 1180px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
 .section-intro {
   max-width: 72ch;
   margin-top: 0;
-}
-
-.answer-card,
-.calc-card,
-.split-card,
-.trap-card,
-.stat-card,
-.finding-card,
-.sentinel-card,
-.results-card,
-.mech-card,
-.step-card,
-.math-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .answer-card,
-.v-theme--light .calc-card,
-.v-theme--light .split-card,
-.v-theme--light .trap-card,
-.v-theme--light .stat-card,
-.v-theme--light .finding-card,
-.v-theme--light .sentinel-card,
-.v-theme--light .results-card,
-.v-theme--light .mech-card,
-.v-theme--light .step-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
 }
 
 .answer-title {
@@ -1554,10 +1501,6 @@ useHead(() => ({
 }
 .finding-card {
   border-color: rgba(var(--v-theme-primary), 0.45);
-}
-
-.rama-toggle {
-  height: 48px;
 }
 
 .metric-label {
@@ -1599,7 +1542,7 @@ useHead(() => ({
   font-size: 1.5rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   line-height: 1.2;
 }
 .stat-label {
@@ -1645,14 +1588,6 @@ useHead(() => ({
   font-size: 1.1rem;
 }
 
-.step-n {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.2;
-  color: rgb(var(--v-theme-primary));
-  font-variant-numeric: tabular-nums;
-}
-
 .num {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -1681,9 +1616,11 @@ useHead(() => ({
 }
 
 /* La primera columna es el nombre de la fila: manda, y necesita medida propia para no partir
-   «En pareja o con un hijo, trabajando uno solo» en cinco líneas. Abajo de 600px las filas ya son
-   tarjetas (cu-mobile-cards), así que un ancho mínimo ahí sólo podría desbordar un teléfono. */
-@media (min-width: 600px) {
+   «En pareja o con un hijo, trabajando uno solo» en cinco líneas. Abajo de 960px las filas ya son
+   tarjetas (cu-mobile-cards + cu-stack-md: seis columnas con ese ancho mínimo medían 729 px y se
+   deslizaban de costado entre 600 y 960 px, 30/11/2026), así que un ancho mínimo ahí sólo podría
+   desbordar la pantalla. */
+@media (min-width: 960px) {
   .arreglos-table :deep(th:first-child),
   .arreglos-table :deep(td:first-child) {
     min-width: 250px;
@@ -1703,22 +1640,10 @@ useHead(() => ({
   line-height: 1.25;
 }
 
-.fijos-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .fijos-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
-}
 /* Dos columnas y no tres: con `minmax(280px, …)` entraban tres y el cuarto ítem —el de etiqueta
    más larga— quedaba huérfano en una fila para él solo. A 400px la grilla se resuelve en 2×2 en
    desktop y en una sola columna abajo de ~880px. */
 .fijos-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: grid;
   gap: 0.15rem 2.5rem;
   grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
@@ -1749,11 +1674,6 @@ useHead(() => ({
   line-height: 1.6;
 }
 
-.linea-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
 .linea-list li {
   display: flex;
   justify-content: space-between;

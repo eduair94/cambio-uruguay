@@ -4,12 +4,19 @@ import {
   CARS_PER_PAGE,
   carsMatch,
   carsSort,
+  carsSortField,
   normalizeCarsQuery,
   type CarFacet,
   type CarsResponse,
 } from '../../../utils/cars'
+import { CAR_SIZES, CAR_SIZE_LABELS } from '../../../utils/carSize'
 import { CarCatalogModel } from '../../models/CarCatalog'
-import { carListingProjection, loadCarCatalogMeta, publicCarRow } from '../../utils/cars'
+import {
+  carListingProjection,
+  loadCarAdvisor,
+  loadCarCatalogMeta,
+  publicCarRow,
+} from '../../utils/cars'
 import { connectDb } from '../../utils/db'
 
 async function facet(
@@ -21,12 +28,13 @@ async function facet(
   const rows = await CarCatalogModel.aggregate<{ _id: string; name: string; count: number }>([
     { $match: match },
     { $group: { _id: `$${slugField}`, name: { $first: `$${nameField}` }, count: { $sum: 1 } } },
+    // Los autos sin el dato son un grupo más: sin sacarlo acá ocupa un lugar del tope y deja afuera
+    // a la opción con menos autos.
+    { $match: { _id: { $nin: [null, ''] } } },
     { $sort: { count: -1, _id: 1 } },
     { $limit: limit },
   ]).option({ maxTimeMS: 10_000 })
-  return rows
-    .filter(row => row._id)
-    .map(row => ({ slug: String(row._id), name: String(row.name), count: row.count }))
+  return rows.map(row => ({ slug: String(row._id), name: String(row.name), count: row.count }))
 }
 
 export default defineEventHandler(async event => {
@@ -37,42 +45,46 @@ export default defineEventHandler(async event => {
     if (!meta) throw new Error('CAR_CATALOG_PREPARING')
     const now = new Date()
     const match = carsMatch(query, now, meta.freshDays)
-    // "Menos kilómetros" must not lead with adverts whose km we refused to publish.
-    if (query.sort === 'km_asc') match.km = { ...((match.km as object) || {}), $ne: null }
-    // Same rule as km: ordering by consumption lists the cars that have a figure (a missing one would
-    // sort first in an ascending order).
-    if (query.sort === 'consumption_asc')
-      match['fuelEconomy.litersPer100Km'] = {
-        ...((match['fuelEconomy.litersPer100Km'] as object) || {}),
-        $ne: null,
-      }
-    const [total, rows, brands, models, departments, sources, bodies] = await Promise.all([
-      CarCatalogModel.countDocuments(match).maxTimeMS(10_000),
-      CarCatalogModel.find(match)
-        .select(carListingProjection)
-        .sort(carsSort(query.sort))
-        .skip((query.page - 1) * CARS_PER_PAGE)
-        .limit(CARS_PER_PAGE)
-        .maxTimeMS(10_000)
-        .lean(),
-      facet(
-        carsMatch({ ...query, brand: '', model: '' }, now, meta.freshDays),
-        'brandSlug',
-        'brand',
-        150
-      ),
-      query.brand
-        ? facet(carsMatch({ ...query, model: '' }, now, meta.freshDays), 'marketSlug', 'model', 200)
-        : Promise.resolve([]),
-      facet(
-        carsMatch({ ...query, department: '' }, now, meta.freshDays),
-        'department',
-        'department',
-        19
-      ),
-      facet(carsMatch({ ...query, source: '' }, now, meta.freshDays), 'source', 'source', 10),
-      facet(carsMatch({ ...query, body: '' }, now, meta.freshDays), 'body.type', 'body.type', 12),
-    ])
+    // "Menos kilómetros" must not lead with adverts whose km we refused to publish, nor any other
+    // ascending order with the cars that lack its figure: a missing one would sort first.
+    const sortField = carsSortField(query)
+    if (sortField) match[sortField] = { ...((match[sortField] as object) || {}), $ne: null }
+    const [total, rows, brands, models, departments, sources, bodies, sizes, advisor] =
+      await Promise.all([
+        CarCatalogModel.countDocuments(match).maxTimeMS(10_000),
+        CarCatalogModel.find(match)
+          .select(carListingProjection)
+          .sort(carsSort(query))
+          .skip((query.page - 1) * CARS_PER_PAGE)
+          .limit(CARS_PER_PAGE)
+          .maxTimeMS(10_000)
+          .lean(),
+        facet(
+          carsMatch({ ...query, brand: '', model: '' }, now, meta.freshDays),
+          'brandSlug',
+          'brand',
+          150
+        ),
+        query.brand
+          ? facet(
+              carsMatch({ ...query, model: '' }, now, meta.freshDays),
+              'marketSlug',
+              'model',
+              200
+            )
+          : Promise.resolve([]),
+        facet(
+          carsMatch({ ...query, department: '' }, now, meta.freshDays),
+          'department',
+          'department',
+          19
+        ),
+        facet(carsMatch({ ...query, source: '' }, now, meta.freshDays), 'source', 'source', 10),
+        facet(carsMatch({ ...query, body: '' }, now, meta.freshDays), 'body.type', 'body.type', 12),
+        facet(carsMatch({ ...query, size: [] }, now, meta.freshDays), 'size.type', 'size.type', 5),
+        // Opcional y con caché propia: sin él la lista sale igual.
+        query.fuel.includes('hibrido') ? loadCarAdvisor().catch(() => null) : null,
+      ])
     setResponseHeader(event, 'cache-control', 'public, max-age=60, s-maxage=120')
     const response: CarsResponse = {
       generatedAt: meta.generatedAt,
@@ -97,7 +109,13 @@ export default defineEventHandler(async event => {
             ...item,
             name: CAR_BODY_LABELS[item.slug as keyof typeof CAR_BODY_LABELS],
           })),
+        // De chico a grande, no por cantidad: es una escala.
+        sizes: CAR_SIZES.flatMap(size => {
+          const found = sizes.find(item => item.slug === size)
+          return found ? [{ ...found, name: CAR_SIZE_LABELS[size] }] : []
+        }),
       },
+      insuranceFuel: advisor?.data.costs?.insuranceFuel,
       coverage: {
         listings: meta.listings,
         lastReadAt: meta.lastReadAt,

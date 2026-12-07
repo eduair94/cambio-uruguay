@@ -11,9 +11,12 @@ const extra = (label: string, value?: string) => (value ? `\n\n${label}: ${value
 export const PROMPTS: Record<Exclude<Toolset, "cambio">, string[]> = {
   alquileres: ["buscar-alquiler", "evaluar-aviso-alquiler", "comparar-barrios"],
   autos: ["buscar-auto-usado", "evaluar-auto"],
+  computadoras: ["buscar-computadora"],
   productos: ["equipar-casa"],
   // search_site/read_page are the workflow; a guided prompt would only restate the instructions.
   sitio: [],
+  // The five ine_* tools carry their own usage rules (ine://instructions); no prompt needed.
+  ine: [],
 };
 
 export function registerRentalPrompts(server: McpServer): void {
@@ -97,6 +100,24 @@ export function registerCarPrompts(server: McpServer): void {
         "Evaluá este auto usado. Con una ficha de cambio-uruguay.com usá get_car; con datos sueltos usá car_model_prices del modelo y año. Sumá car_market_report(section=depreciation) del modelo. " +
           "Decime si el precio está alto, normal o bajo frente a autos iguales (con números), qué riesgos declara el vendedor, cuánto pierde de valor por año y qué revisar antes de comprar." +
           extra("Aviso", aviso)
+      )
+  );
+}
+
+export function registerComputerPrompts(server: McpServer): void {
+  server.registerPrompt(
+    "buscar-computadora",
+    {
+      title: "Buscar computadora usada a medida",
+      description: "Entrevista corta y búsqueda de una computadora usada en Uruguay según el uso y el presupuesto, comparada con ampliar la que ya tenés.",
+      argsSchema: { necesidades: z.string().optional().describe("Para qué es, presupuesto, notebook o escritorio, qué equipo tenés hoy…") },
+    },
+    ({ necesidades }) =>
+      user(
+        "Ayudame a comprar una computadora usada en Uruguay. Preguntame en UN mensaje sólo lo que falte: para qué la quiero (servidor en casa, programar, oficina, estudiar, jugar, editar), presupuesto, notebook o de escritorio, departamento y qué equipo tengo hoy. " +
+          "Después: recommend_used_computer con el uso y el presupuesto, get_used_computer de las 3 mejores y, si ya tengo un equipo, computer_part_prices para ver si conviene ampliarlo. " +
+          "Terminá con una lista corta (equipo, precio, procesador, RAM, disco, frente a su referencia, link), por qué cada una, qué confirmar con el vendedor y cómo probarla antes de pagar." +
+          extra("Lo que sé", necesidades)
       )
   );
 }

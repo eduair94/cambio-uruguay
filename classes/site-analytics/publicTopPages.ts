@@ -14,7 +14,7 @@
 // con `EXCLUDED_ROUTES` del app, con test), los espejos /en y /pt, y las fichas sueltas de un
 // directorio (`/alquileres/<ficha>`), que van y vienen. Las fichas siguen contando en los temas.
 import { bucketOf } from "../gsc/opportunities";
-import { FOCUS_MIN_VIEWS, trendParts } from "./pageRanking";
+import { FOCUS_MIN_VIEWS, MAX_GUIDE_ORDER, trendParts } from "./pageRanking";
 import type { FamilyRankRow, PageRankingSnapshot, PageRankRow, WeeklySeries } from "./pageRanking";
 
 export const TOP_PAGES_KEY = "site";
@@ -47,17 +47,20 @@ export const PUBLIC_EXCLUDED_PATHS: readonly string[] = Object.freeze([
   "/equipar-casa-uruguay/mi-lista",
   "/widget",
   "/cuenta",
+  "/cuenta/sin-publicidad",
   "/estadisticas-de-busqueda",
   "/estadisticas-por-pagina",
   "/estadisticas-de-uso",
   "/descuentos-con-tarjeta-uruguay/cerca-de-mi",
   "/ranking-usuarios-charruadevs",
   "/opinion-alquileres",
+  "/opinion-detallada",
   "/opiniones-alquileres",
   "/oportunidades-reddit",
   "/monopatines-electricos-uruguay/comparar",
   "/bicicletas-electricas-uruguay/comparar",
   "/autos-usados-uruguay/comparar",
+  "/motos-usadas-uruguay/comparar",
   "/contactos-comerciales",
   "/buscar",
   "/conectar",
@@ -143,6 +146,11 @@ export interface PublicTopPagesSnapshot {
   aiCited: PublicAiRow[];
   topics: PublicTopicRow[];
   guides: PublicPageRow[];
+  /**
+   * Slugs de las guías (`/guias/<slug>`), de la más leída a la menos, para el orden «más leídas» de
+   * /guias. SÓLO el orden: ni vistas ni ninguna otra cifra por guía salen por acá.
+   */
+  guideOrder: string[];
 }
 
 const series = (xs: WeeklySeries[] | undefined): WeeklySeries[] =>
@@ -178,6 +186,19 @@ function publicTopic(f: FamilyRankRow): PublicTopicRow {
 }
 
 const recentPerWeek = (weeks: number[]) => (weeks[weeks.length - 1] + weeks[weeks.length - 2]) / 2;
+
+const GUIDE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Sólo cadenas con forma de slug, sin repetir: el documento público no confía en la forma del privado. */
+export function publicGuideOrder(order: unknown): string[] {
+  if (!Array.isArray(order)) return [];
+  const seen = new Set<string>();
+  for (const slug of order) {
+    if (typeof slug === "string" && GUIDE_SLUG.test(slug)) seen.add(slug);
+    if (seen.size >= MAX_GUIDE_ORDER) break;
+  }
+  return [...seen];
+}
 
 export function buildPublicTopPages(ranking: PageRankingSnapshot): PublicTopPagesSnapshot {
   const listable = ranking.pages.filter((r) => isPublicListable(r.path) && !ERROR_TITLE.test(r.title));
@@ -247,6 +268,7 @@ export function buildPublicTopPages(ranking: PageRankingSnapshot): PublicTopPage
     aiCited,
     topics,
     guides,
+    guideOrder: publicGuideOrder(ranking.guideOrder),
   };
 }
 

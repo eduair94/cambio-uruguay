@@ -29,7 +29,7 @@
       <pre class="api-keys-panel__code"><code>{{ curlExample(created) }}</code></pre>
     </VAlert>
 
-    <VCard variant="outlined" class="pa-4 mb-6">
+    <VCard variant="outlined" class="api-keys-panel__form pa-4 mb-6">
       <h3 class="text-subtitle-1 font-weight-bold mb-3">Crear una clave</h3>
       <VAlert v-if="!eligible" type="info" variant="tonal" density="compact" class="mb-3">
         Para crear una clave necesitás una cuenta con correo verificado: entrá con Google, o abrí el
@@ -40,6 +40,7 @@
           <VCol cols="12" md="6">
             <VTextField
               v-model="form.label"
+              variant="filled"
               label="Nombre de la clave"
               hint="Para reconocerla, por ejemplo «pantalla del local»"
               :maxlength="FIELD_LIMITS.label.max"
@@ -49,6 +50,7 @@
           <VCol cols="12" md="6">
             <VTextField
               v-model="form.company"
+              variant="filled"
               label="Empresa o proyecto"
               :maxlength="FIELD_LIMITS.company.max"
               density="comfortable"
@@ -57,6 +59,7 @@
           <VCol cols="12">
             <VTextarea
               v-model="form.useCase"
+              variant="filled"
               label="¿Para qué la vas a usar?"
               hint="Por ejemplo: mostrar la pizarra en una pantalla, una planilla de costos, monitorear precios"
               :maxlength="FIELD_LIMITS.useCase.max"
@@ -68,6 +71,7 @@
           <VCol cols="12" md="6">
             <VTextField
               v-model="form.website"
+              variant="filled"
               label="Sitio web (opcional)"
               placeholder="https://"
               :maxlength="FIELD_LIMITS.website.max"
@@ -118,71 +122,63 @@
     <VAlert v-else-if="!keys.length && !loadError" type="info" variant="tonal">
       Todavía no creaste ninguna clave.
     </VAlert>
-    <VRow v-else>
-      <VCol v-for="k in keys" :key="k.id" cols="12" md="6">
-        <VCard
-          variant="outlined"
-          class="pa-4 h-100"
-          :class="{ 'api-keys-panel__revoked': k.status === 'revoked' }"
-        >
-          <div class="d-flex justify-space-between align-start ga-2">
-            <div>
-              <div class="text-subtitle-1 font-weight-bold">{{ k.label }}</div>
-              <div class="text-caption">
-                <code>{{ k.prefix }}…</code> · plan {{ API_PLAN_LABELS[k.plan] }} ·
-                {{ k.status === 'active' ? 'activa' : 'revocada' }}
-              </div>
-            </div>
-            <VBtn
-              v-if="k.status === 'active'"
-              size="small"
-              variant="text"
-              color="error"
-              prepend-icon="mdi-key-remove"
-              @click="askRevoke(k)"
-            >
-              Revocar
-            </VBtn>
+    <div v-else class="record-grid">
+      <RecordCard
+        v-for="k in keys"
+        :key="k.id"
+        icon="mdi-key-outline"
+        :title="k.label"
+        title-tag="h4"
+        :class="{ 'api-keys-panel__revoked': k.status === 'revoked' }"
+      >
+        <template #status>
+          <code>{{ k.prefix }}…</code> · plan {{ API_PLAN_LABELS[k.plan] }} ·
+          <strong>{{ k.status === 'active' ? 'activa' : 'revocada' }}</strong>
+        </template>
+        <dl class="api-keys-panel__facts text-body-2">
+          <div class="api-keys-panel__quota">
+            <dt>Cuota</dt>
+            <dd>{{ quotaText(k) }}</dd>
           </div>
-          <VDivider class="my-3" />
-          <dl class="api-keys-panel__facts text-body-2">
-            <div class="api-keys-panel__quota">
-              <dt>Cuota</dt>
-              <dd>{{ quotaText(k) }}</dd>
-            </div>
-            <div>
-              <dt>Creada</dt>
-              <dd>{{ formatDay(k.createdAt) }}</dd>
-            </div>
-            <div>
-              <dt>Último uso</dt>
-              <dd>{{ k.lastUsedAt ? formatDay(k.lastUsedAt) : 'todavía no' }}</dd>
-            </div>
-            <div>
-              <dt>Pedidos en 7 días</dt>
-              <dd>{{ formatCount(keyUsage(usage, k.id)?.last7 ?? 0) }}</dd>
-            </div>
-            <div>
-              <dt>Pedidos en 30 días</dt>
-              <dd>{{ formatCount(keyUsage(usage, k.id)?.total ?? 0) }}</dd>
-            </div>
-          </dl>
-        </VCard>
-      </VCol>
-    </VRow>
+          <div>
+            <dt>Creada</dt>
+            <dd>{{ formatDay(k.createdAt) }}</dd>
+          </div>
+          <div>
+            <dt>Último uso</dt>
+            <dd>{{ k.lastUsedAt ? formatDay(k.lastUsedAt) : 'todavía no' }}</dd>
+          </div>
+          <div>
+            <dt>Pedidos en 7 días</dt>
+            <dd>{{ formatCount(keyUsage(usage, k.id)?.last7 ?? 0) }}</dd>
+          </div>
+          <div>
+            <dt>Pedidos en 30 días</dt>
+            <dd>{{ formatCount(keyUsage(usage, k.id)?.total ?? 0) }}</dd>
+          </div>
+        </dl>
+        <template v-if="k.status === 'active'" #foot>
+          <VBtn
+            variant="text"
+            color="danger-ink"
+            prepend-icon="mdi-trash-can-outline"
+            :aria-label="`Revocar la clave ${k.label}`"
+            @click="askRevoke(k)"
+          >
+            Revocar clave
+          </VBtn>
+        </template>
+      </RecordCard>
+    </div>
 
-    <VDialog v-model="revokeOpen" max-width="440">
-      <VCard class="pa-4">
-        <h3 class="text-subtitle-1 font-weight-bold mb-2">¿Revocar «{{ revoking?.label }}»?</h3>
-        <p class="text-body-2 mb-4">
-          Deja de funcionar en menos de un minuto y no se puede reactivar desde acá.
-        </p>
-        <div class="d-flex justify-end ga-2">
-          <VBtn variant="text" @click="revokeOpen = false">Cancelar</VBtn>
-          <VBtn color="error" variant="flat" :loading="revokingBusy" @click="revoke">Revocar</VBtn>
-        </div>
-      </VCard>
-    </VDialog>
+    <ConfirmRemoveDialog
+      v-model="revokeOpen"
+      :title="`¿Revocar «${revoking?.label ?? ''}»?`"
+      text="Deja de funcionar en menos de un minuto y no se puede reactivar desde acá."
+      action="Revocar clave"
+      :loading="revokingBusy"
+      @confirm="revoke"
+    />
   </section>
 </template>
 
@@ -306,6 +302,9 @@ onMounted(load)
 </script>
 
 <style scoped>
+.api-keys-panel__form {
+  border-color: rgba(var(--v-border-color), var(--v-border-opacity));
+}
 .api-keys-panel__intro {
   max-width: 760px;
 }
@@ -316,7 +315,7 @@ onMounted(load)
 .api-keys-panel__code {
   margin: 0;
   padding: 8px 12px;
-  border-radius: 6px;
+  border-radius: 8px;
   background: rgba(var(--v-theme-on-surface), 0.06);
   font-size: 0.8rem;
   overflow-x: auto;

@@ -22,7 +22,10 @@
               decibeles, las multas, qué canales no tienen costo y una plantilla lista para
               completar y enviar.
             </p>
-            <nav :aria-label="t('navigation')" class="noise-navigation d-flex flex-wrap ga-2 mt-4">
+            <nav
+              :aria-label="t('navigation')"
+              class="noise-navigation d-flex flex-wrap ga-2 mt-4 cu-actions"
+            >
               <VBtn
                 :href="`tel:${nightLine.replace(/\s/g, '')}`"
                 color="primary"
@@ -50,36 +53,36 @@
             </p>
           </header>
 
+          <RelatedInline class="mb-6" />
+
           <VDivider class="mb-6" />
 
           <!-- 1. Según quién hace el ruido -->
           <section id="segun-el-caso" class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Qué hacer según quién hace el ruido</h2>
-            <p class="text-body-1 noise-prose mb-3">
+            <p class="text-body-1 noise-prose cu-links mb-3">
               Los canales de esta tabla son los de Montevideo. Si vivís en otro departamento, mirá
               <a href="#otros-departamentos" class="noise-link">dónde denunciar en cada uno</a>. La
               Ley 17.852 y el 911 rigen en todo el país.
             </p>
-            <div class="table-scroll">
-              <table class="noise-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Quién hace el ruido</th>
-                    <th>Si está pasando ahora</th>
-                    <th>Si se repite</th>
-                    <th>Qué dice la norma</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="row in cases" :key="row.id">
-                    <td>{{ row.who }}</td>
-                    <td data-label="Si está pasando ahora">{{ row.now }}</td>
-                    <td data-label="Si se repite">{{ row.repeated }}</td>
-                    <td data-label="Qué dice la norma">{{ row.norm }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="noise-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Quién hace el ruido</th>
+                  <th>Si está pasando ahora</th>
+                  <th>Si se repite</th>
+                  <th>Qué dice la norma</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in cases" :key="row.id">
+                  <td>{{ row.who }}</td>
+                  <td data-label="Si está pasando ahora">{{ row.now }}</td>
+                  <td data-label="Si se repite">{{ row.repeated }}</td>
+                  <td data-label="Qué dice la norma">{{ row.norm }}</td>
+                </tr>
+              </tbody>
+            </VTable>
           </section>
 
           <!-- 2. El límite -->
@@ -90,56 +93,41 @@
               adentro del local que genera el ruido. Ese detalle define toda la denuncia: si el
               ruido no se percibe dentro de tu casa, no hay nada que medir.
             </p>
-            <div class="table-scroll">
-              <table class="noise-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Se aplica a</th>
-                    <th>Límite</th>
-                    <th>Cuándo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="(limit, i) in limits" :key="i">
-                    <td>{{ limit.subject }}</td>
-                    <td data-label="Límite">{{ limit.value }}</td>
-                    <td data-label="Cuándo">{{ limit.when }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="noise-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Se aplica a</th>
+                  <th>Límite</th>
+                  <th>Cuándo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(limit, i) in limits" :key="i">
+                  <td>{{ limit.subject }}</td>
+                  <td data-label="Límite">{{ limit.value }}</td>
+                  <td data-label="Cuándo">{{ limit.when }}</td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-body-2 text-medium-emphasis mt-3 mb-0">
               Los valores son los que publica la Intendencia de Montevideo. La Ley 17.852 delega los
               niveles nacionales en el ministerio y deja la fiscalización en la autoridad
               departamental, así que el número que aplica un inspector es el de su Intendencia. Si
               vivís en otro departamento, mirá
-              <a href="#otros-departamentos" class="noise-link">la tabla por departamento</a>.
+              <a href="#otros-departamentos" class="noise-link cu-link">la tabla por departamento</a
+              >.
             </p>
           </section>
 
           <section id="horarios" class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Hasta qué hora se puede hacer ruido</h2>
             <p class="text-body-1 noise-prose mb-3">{{ hoursAnswer }}</p>
-            <div class="table-scroll">
-              <table class="noise-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Se aplica a</th>
-                    <th>Departamento</th>
-                    <th>Regla</th>
-                    <th>Cuándo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="(rule, i) in hourRules" :key="i">
-                    <td>{{ rule.subject }}</td>
-                    <td data-label="Departamento">{{ rule.place }}</td>
-                    <td data-label="Regla">{{ rule.rule }}</td>
-                    <td data-label="Cuándo">{{ rule.when }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <DataTableTools
+              :headers="hourRuleHeaders"
+              noun="reglas"
+              :items="hourRules"
+              class="noise-table"
+            />
             <p class="text-body-2 text-medium-emphasis mt-3 mb-0">
               En Maldonado los niveles son los del ruido de fondo aceptable, con una tolerancia
               máxima del 10 %, y la regla de diciembre a febrero rige en el conurbano
@@ -153,7 +141,7 @@
             <p class="text-body-1 noise-prose mb-4">
               Una denuncia sin registro se cae sola. Estas seis cosas deciden si la tuya prospera.
             </p>
-            <div v-for="tip in tips" :key="tip.title" class="noise-tip mb-3">
+            <div v-for="tip in tips" :key="tip.title" class="noise-tip cu-panel mb-3">
               <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ tip.title }}</h3>
               <p class="text-body-2 noise-prose mb-0">{{ tip.body }}</p>
             </div>
@@ -162,52 +150,46 @@
           <!-- 3. Paso a paso -->
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Paso a paso</h2>
-            <ol class="noise-steps">
-              <li v-for="(step, i) in steps" :key="i" class="mb-3">
-                <span class="font-weight-bold">{{ step.name }}.</span>
-                <span class="noise-prose">{{ ' ' + step.text }}</span>
-              </li>
-            </ol>
+            <StepList class="noise-steps">
+              <StepListItem v-for="(step, i) in steps" :key="i" :n="i + 1" :title="step.name">
+                <span class="noise-prose">{{ step.text }}</span>
+              </StepListItem>
+            </StepList>
           </section>
 
           <!-- 4. Dónde se presenta -->
           <section id="donde-denunciar" class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">{{ t('whereHeading') }}</h2>
-            <div class="table-scroll">
-              <table class="noise-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Organismo</th>
-                    <th>Para qué</th>
-                    <th>Cómo</th>
-                    <th>Costo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="channel in channels" :key="channel.id">
-                    <td>
-                      <a
-                        :href="channel.url"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="noise-link"
-                      >
-                        {{ channel.authority }}
-                      </a>
-                      <span
-                        v-if="channel.contact"
-                        class="d-block text-caption text-medium-emphasis"
-                      >
-                        {{ channel.contact }}
-                      </span>
-                    </td>
-                    <td data-label="Para qué">{{ channel.scope }}</td>
-                    <td data-label="Cómo">{{ channel.how }}</td>
-                    <td data-label="Costo">{{ noiseChannelCost(channel) }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="noise-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Organismo</th>
+                  <th>Para qué</th>
+                  <th>Cómo</th>
+                  <th>Costo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="channel in channels" :key="channel.id">
+                  <td>
+                    <a
+                      :href="channel.url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="noise-link cu-link"
+                    >
+                      {{ channel.authority }}
+                    </a>
+                    <span v-if="channel.contact" class="d-block text-caption text-medium-emphasis">
+                      {{ channel.contact }}
+                    </span>
+                  </td>
+                  <td data-label="Para qué">{{ channel.scope }}</td>
+                  <td data-label="Cómo">{{ channel.how }}</td>
+                  <td data-label="Costo">{{ noiseChannelCost(channel) }}</td>
+                </tr>
+              </tbody>
+            </VTable>
             <VAlert type="warning" variant="tonal" density="comfortable" class="mt-4">
               <p class="mb-0 text-body-2">
                 El trámite de medición que publica la Intendencia de Montevideo está redactado para
@@ -232,47 +214,45 @@
               de ruidos y Maldonado con su línea general de solicitudes. Cada fila enlaza su página
               oficial y la fecha en que esa página se actualizó.
             </p>
-            <div class="table-scroll">
-              <table class="noise-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Departamento</th>
-                    <th>Dónde</th>
-                    <th>Cuándo</th>
-                    <th>Costo</th>
-                    <th>Qué datos pide</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="department in departments" :key="department.id">
-                    <td>
-                      <a
-                        :href="department.url"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="noise-link"
-                      >
-                        {{ department.name }}
-                      </a>
-                      <span class="d-block text-caption text-medium-emphasis">
-                        {{
-                          department.updated
-                            ? `Actualizada el ${department.updated}`
-                            : 'La página no publica fecha'
-                        }}
-                      </span>
-                    </td>
-                    <td data-label="Dónde">
-                      {{ department.where }}.
-                      <span v-if="department.note" class="d-block mt-1">{{ department.note }}</span>
-                    </td>
-                    <td data-label="Cuándo">{{ department.when }}</td>
-                    <td data-label="Costo">{{ noiseDepartmentCost(department) }}</td>
-                    <td data-label="Qué datos pide">{{ department.asks }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="noise-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Departamento</th>
+                  <th>Dónde</th>
+                  <th>Cuándo</th>
+                  <th>Costo</th>
+                  <th>Qué datos pide</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="department in departments" :key="department.id">
+                  <td>
+                    <a
+                      :href="department.url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="noise-link cu-link"
+                    >
+                      {{ department.name }}
+                    </a>
+                    <span class="d-block text-caption text-medium-emphasis">
+                      {{
+                        department.updated
+                          ? `Actualizada el ${department.updated}`
+                          : 'La página no publica fecha'
+                      }}
+                    </span>
+                  </td>
+                  <td data-label="Dónde">
+                    {{ department.where }}.
+                    <span v-if="department.note" class="d-block mt-1">{{ department.note }}</span>
+                  </td>
+                  <td data-label="Cuándo">{{ department.when }}</td>
+                  <td data-label="Costo">{{ noiseDepartmentCost(department) }}</td>
+                  <td data-label="Qué datos pide">{{ department.asks }}</td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-body-2 noise-prose mt-4 mb-2">
               Dos vías existen en los 19 departamentos. Una: si es una fiesta o un evento puntual
               que no para, la Ley 17.852 (art. 13) obliga a la Policía a hacer cesar el ruido; llamá
@@ -300,7 +280,7 @@
               href="https://www.gub.uy/tramites/denuncias-ambiente"
               target="_blank"
               rel="noopener noreferrer"
-              class="noise-link"
+              class="noise-link cu-link"
             >
               {{ t('anonymousSource') }}
             </a>
@@ -314,30 +294,18 @@
               pasarlo a pesos, mirá
               <NuxtLink
                 :to="localePath('/indicadores/unidad-reajustable')"
-                class="noise-link"
+                class="noise-link cu-link"
                 data-cta="noise_ur_value"
               >
                 el valor de la UR del día</NuxtLink
               >.
             </p>
-            <div class="table-scroll">
-              <table class="noise-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Infracción</th>
-                    <th>Departamento</th>
-                    <th>Multa</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="(fine, i) in fines" :key="i">
-                    <td>{{ fine.offence }}</td>
-                    <td data-label="Departamento">{{ fine.jurisdiction }}</td>
-                    <td data-label="Multa">{{ fine.amount }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <DataTableTools
+              :headers="fineHeaders"
+              noun="multas"
+              :items="fines"
+              class="noise-table"
+            />
             <p class="text-body-2 text-medium-emphasis mt-3 mb-0">
               Montevideo: Régimen Punitivo Departamental, art. 10, y Digesto, art. D.2014.1 para el
               ruido de bailes, espectáculos o reuniones que llega a las viviendas vecinas (arts.
@@ -360,7 +328,7 @@
               <code>[completar]</code>.
             </p>
 
-            <VCard variant="flat" class="noise-form pa-4 mb-4" data-clarity-mask="true">
+            <VCard variant="flat" class="noise-form cu-panel pa-4 mb-4" data-clarity-mask="true">
               <VRow dense>
                 <VCol cols="12" sm="6">
                   <VTextField
@@ -458,7 +426,7 @@
               </ul>
             </VAlert>
 
-            <VCard variant="flat" class="noise-output pa-4">
+            <VCard variant="flat" class="cu-panel pa-4">
               <pre class="noise-text" data-clarity-mask="true">{{ complaintText }}</pre>
               <div class="d-flex flex-wrap ga-2 mt-4">
                 <VBtn
@@ -485,7 +453,7 @@
               {{ t('nextStep') }}
               <NuxtLink
                 :to="localePath('/a-quien-le-reclamo-uruguay')"
-                class="noise-link"
+                class="noise-link cu-link"
                 data-cta="noise_find_authority"
               >
                 {{ t('findAuthority') }}
@@ -512,12 +480,12 @@
           </section>
 
           <!-- 7. Fuentes -->
-          <VCard variant="flat" class="noise-sources pa-5 mb-6">
+          <VCard variant="flat" class="cu-panel pa-5 mb-6">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               Fuentes
             </h2>
-            <ul class="noise-sources-list">
+            <ul class="noise-sources-list cu-sources-stack cu-links">
               <li v-for="source in sources" :key="source.url">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer">{{
                   source.label
@@ -527,7 +495,7 @@
             </ul>
           </VCard>
 
-          <VCard variant="flat" class="noise-related pa-5">
+          <VCard variant="flat" class="cu-panel pa-5">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
@@ -570,6 +538,7 @@
 
 <script setup lang="ts">
 import type { SendAction } from '~/utils/messageChannels'
+import type { DataTableToolsHeader } from '~/utils/tableTools'
 import { noiseNavigationMessages } from '~/utils/noiseNavigationMessages'
 import {
   NOISE_CASES,
@@ -592,6 +561,8 @@ import {
   noiseChannelCost,
   noiseDepartmentCost,
   noiseDepartmentIdentity,
+  type NoiseFine,
+  type NoiseHourRule,
 } from '~/utils/noiseComplaint'
 
 const localePath = useLocalePath()
@@ -602,6 +573,17 @@ const hoursAnswer = NOISE_HOURS_ANSWER
 const hourRules = NOISE_HOUR_RULES
 const departments = NOISE_DEPARTMENTS
 const fines = NOISE_FINES
+const hourRuleHeaders: DataTableToolsHeader<NoiseHourRule>[] = [
+  { title: 'Se aplica a', key: 'subject', cellProps: { class: 'cu-cell-title' } },
+  { title: 'Departamento', key: 'place' },
+  { title: 'Regla', key: 'rule' },
+  { title: 'Cuándo', key: 'when' },
+]
+const fineHeaders: DataTableToolsHeader<NoiseFine>[] = [
+  { title: 'Infracción', key: 'offence', cellProps: { class: 'cu-cell-title' } },
+  { title: 'Departamento', key: 'jurisdiction' },
+  { title: 'Multa', key: 'amount' },
+]
 const limits = NOISE_LIMITS
 const channels = NOISE_CHANNELS
 const steps = NOISE_STEPS
@@ -762,23 +744,6 @@ useHead(() => ({
   color: rgba(var(--v-theme-on-surface), 0.86);
 }
 
-.noise-steps {
-  padding-left: 1.25rem;
-  line-height: 1.7;
-}
-.noise-steps li {
-  padding-left: 0.25rem;
-}
-
-.noise-tip,
-.noise-form,
-.noise-output,
-.noise-sources,
-.noise-related {
-  background: rgba(var(--v-theme-on-surface), 0.03);
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  border-radius: 12px;
-}
 .noise-tip {
   padding: 14px 16px;
 }
@@ -810,51 +775,23 @@ useHead(() => ({
   min-height: 3.25rem;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-.noise-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-}
-.noise-table th,
-.noise-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
+/* `.noise-table` sits on both the VTables and the DataTableTools tables. The latter's class
+   lands on a Vuetify element inside DataTableTools, which does not carry this page's scope
+   attribute, so the selectors start at the page root. */
+.noise-page :deep(.noise-table th),
+.noise-page :deep(.noise-table td) {
   vertical-align: top;
 }
-.noise-table thead th {
-  font-weight: 700;
-  font-size: 0.76rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
-}
-.noise-table tbody td:first-child {
+.noise-page :deep(.noise-table tbody td:first-child) {
   font-weight: 600;
 }
 
-.noise-link,
-.noise-sources-list a {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
-}
 .noise-link:hover,
 .noise-sources-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .noise-sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
   line-height: 1.5;
 }
 .source-publisher {

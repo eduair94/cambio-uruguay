@@ -1,4 +1,5 @@
 import { CarAdvisorSnapshotModel } from '../models/CarAdvisorSnapshot'
+import { CarCareModel } from '../models/CarCare'
 import { CarCatalogMetaModel } from '../models/CarCatalogMeta'
 import { CarMarketSnapshotModel } from '../models/CarMarketSnapshot'
 import { CarModelInfoModel } from '../models/CarModelInfo'
@@ -10,27 +11,37 @@ import {
   CAR_COLORS,
   CAR_SOURCE_RULES,
   CAR_SOURCES_PUBLIC,
+  CAR_TRANSMISSIONS,
   carSafePermalink,
   carSafePicture,
 } from '../../utils/cars'
+import { CAR_SIZES } from '../../utils/carSize'
 import { CAR_DRIVETRAINS, CAR_EQUIPMENT, CAR_STEERINGS } from '../../utils/carsSpecs'
 import type {
   PublicCarAdvisorSnapshot,
   PublicCarBody,
   PublicCarCatalogMeta,
+  PublicCarDimensions,
+  PublicCarSafety,
+  PublicCarSafetyTest,
   PublicCarEquipment,
   PublicCarFuelEconomy,
   PublicCarListing,
   PublicCarMarketSnapshot,
+  PublicCarModelFact,
+  PublicCarModelFacts,
   PublicCarOpportunitySnapshot,
   PublicCarReference,
   PublicCarReportSnapshot,
   PublicCarRisk,
   PublicCarRiskSnapshot,
+  PublicCarSize,
   PublicCarSource,
   PublicCarSpecs,
 } from '../../utils/carsPublic'
 import { validCarAdvisorSnapshot } from '../../utils/carAdvisor'
+import { carOwnershipRow } from '../../utils/carOwnership'
+import { validCarCare, type PublicCarCare } from '../../utils/carCare'
 import { validCarModelInfo, type PublicCarModelInfo } from '../../utils/carModelInfo'
 import { connectDb } from './db'
 
@@ -55,7 +66,9 @@ const CAR_FIELDS = [
   'transmission',
   'fuel',
   'fuelEconomy',
+  'ownership',
   'body',
+  'size',
   'doors',
   'color',
   'engine',
@@ -74,6 +87,8 @@ const CAR_FIELDS = [
   'risks',
   'opportunity',
   'reference',
+  // Las estrellas de Latin NCAP: pocas y chicas, y la tarjeta muestra la línea de seguridad.
+  'safety',
   // Only the flag: the phone itself lives in `carcontacts` and is served by /api/cars/contact/[key].
   'hasContact',
 ] as const
@@ -88,6 +103,8 @@ export const carFichaProjection: Record<string, 0 | 1> = {
   ...carListingProjection,
   pictures: 1,
   specs: 1,
+  dimensions: 1,
+  modelFacts: 1,
 }
 
 const sourceOf = (value: unknown): PublicCarSource =>
@@ -133,6 +150,111 @@ function bodyOf(value: unknown): PublicCarBody | null {
   const type = CAR_BODY_TYPES.find(item => item === row.type)
   if (!type) return null
   return { type, basis: row.basis === 'model' ? 'model' : 'advert' }
+}
+
+/** Una nota de 0 a 5, o null: nada fuera de eso se publica como estrellas. */
+const starsOf = (value: unknown): number | null => {
+  const number = optionalNumber(value)
+  return number !== null && Number.isInteger(number) && number >= 0 && number <= 5 ? number : null
+}
+
+const NCAP_RESULT_PREFIX = 'https://www.latinncap.com/es/resultado/'
+
+/** Un ensayo de Latin NCAP, rearmado: enlace sólo a latinncap.com y alguna nota legible. */
+function safetyTestOf(value: unknown): PublicCarSafetyTest | null {
+  if (!value || typeof value !== 'object') return null
+  const row = value as Record<string, unknown>
+  const year = optionalNumber(row.year)
+  const url = typeof row.url === 'string' && row.url.startsWith(NCAP_RESULT_PREFIX) ? row.url : null
+  const title = optionalText(row.title)
+  const stars = starsOf(row.stars)
+  const adult = starsOf(row.adult)
+  const child = starsOf(row.child)
+  if (!year || !url || !title || (stars === null && (adult === null || child === null))) return null
+  return {
+    stars,
+    adult: stars === null ? adult : null,
+    child: stars === null ? child : null,
+    year,
+    protocol: optionalNumber(row.protocol),
+    title,
+    url,
+    note: optionalText(row.note),
+  }
+}
+function safetyOf(value: unknown): PublicCarSafety | null {
+  if (!value || typeof value !== 'object') return null
+  const row = value as Record<string, unknown>
+  const list = (items: unknown) =>
+    (Array.isArray(items) ? items : [])
+      .map(safetyTestOf)
+      .filter((item): item is PublicCarSafetyTest => !!item)
+  const current = list(row.current)
+  if (!current.length) return null
+  return { current, older: list(row.older), readAt: String(row.readAt ?? '') }
+}
+
+function sizeOf(value: unknown): PublicCarSize | null {
+  if (!value || typeof value !== 'object') return null
+  const row = value as Record<string, unknown>
+  const type = CAR_SIZES.find(item => item === row.type)
+  return type ? { type, basis: row.basis === 'advert' ? 'advert' : 'model' } : null
+}
+
+const FACT_BASES = ['version', 'model_year', 'model'] as const
+
+/** Un dato deducido del modelo: con su base y sus vendedores, o nada. */
+function factOf<T>(value: unknown, read: (raw: unknown) => T | null): PublicCarModelFact<T> | null {
+  if (!value || typeof value !== 'object') return null
+  const row = value as Record<string, unknown>
+  const fact = read(row.value)
+  const basis = FACT_BASES.find(item => item === row.basis)
+  const sellers = optionalNumber(row.sellers)
+  return fact !== null && basis && sellers ? { value: fact, basis, sellers } : null
+}
+
+function modelFactsOf(value: unknown): PublicCarModelFacts | null {
+  if (!value || typeof value !== 'object') return null
+  const row = value as Record<string, unknown>
+  const count = (raw: unknown): number | null =>
+    Number.isInteger(raw) && Number(raw) > 0 && Number(raw) < 20 ? Number(raw) : null
+  const facts: PublicCarModelFacts = {
+    doors: factOf(row.doors, count),
+    transmission: factOf(
+      row.transmission,
+      raw => CAR_TRANSMISSIONS.find(item => item === raw) ?? null
+    ),
+    engine: factOf(row.engine, raw => (typeof raw === 'string' && raw.length <= 8 ? raw : null)),
+    seats: factOf(row.seats, count),
+    drivetrain: factOf(row.drivetrain, raw => CAR_DRIVETRAINS.find(item => item === raw) ?? null),
+  }
+  return Object.values(facts).some(Boolean) ? facts : null
+}
+
+const DIMENSION_BASES = ['advert', 'model_year', 'model', 'reference'] as const
+
+/** Las medidas, rearmadas campo por campo y dentro del rango de un auto: sin largo o alto, nada. */
+function dimensionsOf(value: unknown): PublicCarDimensions | null {
+  if (!value || typeof value !== 'object') return null
+  const row = value as Record<string, unknown>
+  const within = (field: unknown, min: number, max: number): number | null => {
+    const number = optionalNumber(field)
+    return number !== null && number >= min && number <= max ? Math.round(number) : null
+  }
+  const lengthMm = within(row.lengthMm, 2000, 7000)
+  const heightMm = within(row.heightMm, 1000, 2600)
+  const basis = DIMENSION_BASES.find(item => item === row.basis)
+  if (lengthMm === null || heightMm === null || !basis) return null
+  return {
+    lengthMm,
+    heightMm,
+    widthMm: within(row.widthMm, 1000, 2600),
+    wheelbaseMm: within(row.wheelbaseMm, 1500, 4500),
+    basis,
+    sellers: optionalNumber(row.sellers),
+    article: basis === 'reference' ? optionalText(row.article) : null,
+    statedLengthMm: basis === 'reference' ? within(row.statedLengthMm, 2000, 7000) : null,
+  }
 }
 
 const positiveNumber = (value: unknown): number | null =>
@@ -190,6 +312,7 @@ const RISK_CATEGORIES = [
   'siniestro',
   'recupero',
   'mecanica',
+  'reparaciones',
   'chapa_extranjera',
   'uso_intensivo',
 ] as const
@@ -237,6 +360,7 @@ export function publicCarRow(row: Record<string, any>): PublicCarListing {
     transmission: row.transmission ?? null,
     fuel: row.fuel ?? null,
     fuelEconomy: fuelEconomyOf(row.fuelEconomy),
+    ownership: carOwnershipRow(row.ownership),
     body: bodyOf(row.body),
     doors:
       Number.isInteger(row.doors) && Number(row.doors) > 0 && Number(row.doors) < 10
@@ -279,6 +403,10 @@ export function publicCarRow(row: Record<string, any>): PublicCarListing {
       : null,
     reference: referenceOf(row.reference),
     specs: specsOf(row.specs),
+    dimensions: dimensionsOf(row.dimensions),
+    size: sizeOf(row.size),
+    modelFacts: modelFactsOf(row.modelFacts),
+    safety: safetyOf(row.safety),
     hasContact: row.hasContact === true,
   }
 }
@@ -390,11 +518,75 @@ export async function loadCarMarket(slug: string): Promise<PublicCarMarketSnapsh
         ...raw,
         guide: Array.isArray(raw.guide) ? raw.guide : [],
         guideUpdatedAt: raw.guideUpdatedAt ?? null,
+        // Los años flacos existen desde el 2026-11-30: un snapshot anterior no los trae.
+        thinYears: Array.isArray(raw.thinYears) ? raw.thinYears : [],
+        patentes: Array.isArray(raw.patentes) ? raw.patentes : [],
       }
     : null
   if (marketCache.size > 500) marketCache.clear()
   marketCache.set(slug, { snapshot, expires: Date.now() + 300_000 })
   return snapshot
+}
+
+/**
+ * Las bandas de TODOS los modelos, sin la guía de Mercado Libre (no se licencia y es lo más pesado
+ * del documento). Para la API de datos abiertos: ~370 documentos, una consulta por vencimiento
+ * aunque lleguen varios pedidos juntos, y el último bueno si la base falla.
+ */
+export interface CarMarketBands {
+  slug: string
+  brand: string
+  model: string
+  generatedAt: string
+  listings: number
+  years: unknown[]
+  rows: unknown[]
+}
+let marketBandsCache: { expires: number; items: CarMarketBands[] } | null = null
+let marketBandsLoading: Promise<CarMarketBands[]> | null = null
+export async function loadCarMarketBands(): Promise<CarMarketBands[]> {
+  if (marketBandsCache && marketBandsCache.expires > Date.now()) return marketBandsCache.items
+  marketBandsLoading ??= (async () => {
+    try {
+      await connectDb()
+      const docs = await CarMarketSnapshotModel.find({})
+        .select({
+          _id: 0,
+          'snapshot.version': 1,
+          'snapshot.slug': 1,
+          'snapshot.brand': 1,
+          'snapshot.model': 1,
+          'snapshot.generatedAt': 1,
+          'snapshot.listings': 1,
+          'snapshot.years': 1,
+          'snapshot.rows': 1,
+        })
+        .maxTimeMS(10_000)
+        .lean()
+      const items = docs
+        .map(doc => doc.snapshot as unknown as Partial<CarMarketBands> & { version?: number })
+        .filter(snapshot => snapshot?.version === 1 && typeof snapshot.slug === 'string')
+        .map(snapshot => ({
+          slug: String(snapshot.slug),
+          brand: String(snapshot.brand ?? ''),
+          model: String(snapshot.model ?? ''),
+          generatedAt: String(snapshot.generatedAt ?? ''),
+          listings: Number(snapshot.listings) || 0,
+          years: Array.isArray(snapshot.years) ? snapshot.years : [],
+          rows: Array.isArray(snapshot.rows) ? snapshot.rows : [],
+        }))
+        .sort((a, b) => b.listings - a.listings || a.slug.localeCompare(b.slug))
+      if (!items.length && marketBandsCache) return marketBandsCache.items
+      marketBandsCache = { items, expires: Date.now() + 600_000 }
+      return items
+    } catch (error) {
+      if (marketBandsCache) return marketBandsCache.items
+      throw error
+    } finally {
+      marketBandsLoading = null
+    }
+  })()
+  return marketBandsLoading
 }
 
 let advisorCache: { expires: number; snapshot: PublicCarAdvisorSnapshot } | null = null
@@ -444,4 +636,20 @@ export async function loadCarModelInfo(slug: string): Promise<PublicCarModelInfo
   if (modelInfoCache.size > 600) modelInfoCache.clear()
   modelInfoCache.set(slug, { info, expires: Date.now() + 1_800_000 })
   return info
+}
+
+const careCache = new Map<string, { expires: number; care: PublicCarCare | null }>()
+/** Campañas de retiro y service del modelo (`carcares`, currency-autos-care). Cambia una vez por día. */
+export async function loadCarCare(slug: string): Promise<PublicCarCare | null> {
+  const cached = careCache.get(slug)
+  if (cached && cached.expires > Date.now()) return cached.care
+  await connectDb()
+  const doc = await CarCareModel.findOne({ marketSlug: slug })
+    .select({ _id: 0 })
+    .maxTimeMS(3_000)
+    .lean()
+  const care = validCarCare(doc)
+  if (careCache.size > 600) careCache.clear()
+  careCache.set(slug, { care, expires: Date.now() + 1_800_000 })
+  return care
 }

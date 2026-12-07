@@ -1,8 +1,12 @@
 // Internal shapes of the used-car directory (/autos-usados-uruguay). Public wire shapes live in
 // ./publicTypes.ts; nothing here is served as-is.
 import type { CarBody } from "./bodyType";
+import type { CarDimensions } from "./dimensions";
+import type { CarSafety } from "./ncap";
 import type { CarFuelEconomy } from "./fuelEconomy";
 import type { CarPhotoVerdict } from "./llm/vision";
+import type { CarModelFacts } from "./modelFacts";
+import type { CarSize } from "./size";
 export type CarCurrency = "USD" | "UYU";
 export type CarTransmission = "manual" | "automatica";
 export type CarFuel = "nafta" | "diesel" | "electrico" | "hibrido" | "gnc";
@@ -167,6 +171,14 @@ export interface CarListing extends RawCarListing {
   /** Puertas y color, de la ficha propia y de ningún otro lado. */
   doors?: number | null;
   color?: string | null;
+  /** Largo, ancho, alto y entre ejes: de la ficha propia o del consenso de su modelo (./dimensions.ts). */
+  dimensions?: CarDimensions | null;
+  /** Muy chico, chico, mediano…: el largo contra los autos de su mismo tipo (./size.ts). */
+  size?: CarSize | null;
+  /** Puertas, caja, motor, plazas y tracción que el aviso no dice y su modelo sí; nunca en cohortes (./modelFacts.ts). */
+  modelFacts?: CarModelFacts | null;
+  /** Las estrellas de Latin NCAP que le aplican (./ncap.ts): sólo estrellas, año, título y enlace. */
+  safety?: CarSafety | null;
   firstSeen: string;
   lastSeen: string;
   priceDrop: { from: number; currency: CarCurrency; since: string } | null;

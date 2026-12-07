@@ -12,6 +12,7 @@
 
 // The Reddit-mined economy/finance/legal guides live in their own module and
 // are appended to the catalogue below (keeps this file focused on the core set).
+import { billetesGuides } from './guidesBilletes'
 import { consumoGuides } from './guidesConsumo'
 import { deudasGuides } from './guidesDeudas'
 import { importacionGuides } from './guidesImportacion'
@@ -24,7 +25,9 @@ import { primavera2026Guides } from './guidesPrimavera2026'
 import { redditGuides } from './guidesReddit'
 import { trabajoBpsGuides } from './guidesTrabajoBps'
 import { tramitesGuides } from './guidesTramites'
+import { verano2027Guides } from './guidesVerano2027'
 import { viviendaGuides } from './guidesVivienda'
+import { sucursalesItauCajaGuide } from './guideSucursalesItauCaja'
 
 /** An optional comparison table rendered below a section's prose. */
 export interface GuideTable {
@@ -127,6 +130,12 @@ export interface Guide {
    * names and compares with public tariffs; the guide text never changes because of the link.
    */
   affiliateIds?: string[]
+  /**
+   * Una herramienta propia de la guía, debajo del encabezado. Hoy sólo la calculadora del aumento
+   * de jubilaciones (`components/guides/JubilacionesEstimator.vue`), que es el brazo `b` del
+   * experimento A/B `jubilaciones` (utils/abTests.ts): el CSS la muestra sólo en ese brazo.
+   */
+  widget?: 'aumento-jubilaciones'
   /**
    * La página raíz que se queda con la señal de búsqueda de esta guía, cuando las dos cubren la
    * MISMA intención y el sitio tenía dos URLs compitiendo por la misma consulta.
@@ -1808,6 +1817,7 @@ export const guides: readonly Guide[] = [
   // Tanda del 2026-10-21: cómo saber si tengo deudas, comprar en Shein e IRPF de alquileres.
   // Guardadas por `tests/unit/guiasPrimavera2026*.test.ts`.
   ...primavera2026Guides,
+  ...verano2027Guides,
   // El Impuesto al Patrimonio de las personas físicas, 2026-11-01: el impuesto de TENER, que el
   // sitio sólo nombraba como keyword de la página del impuesto a las RENTAS. Deliberadamente sin
   // tasa —el art. 53 la manda reducir cada año y ninguna publicación de la DGI imprime el
@@ -1825,6 +1835,16 @@ export const guides: readonly Guide[] = [
   // hogar ALQUILA. Cuerpo armado con plantillas sobre `utils/povertyLine.ts` por la misma razón
   // que la guía de la TPM; el detalle entero está en la cabecera de `guidesPobreza.ts`.
   ...pobrezaGuides,
+  // El billete roto, manchado o entintado, 2026-11-24: la pregunta que el propio BCU publica en sus
+  // preguntas frecuentes y contesta con una línea y un enlace a un ancla, donde el artículo que
+  // decide está pegado entre circulares. Va como guía y no como página raíz por el motivo de la
+  // guía de la historia laboral: `/guias/*` es una familia que el plan de ingreso ya valúa como
+  // lectura larga, mientras una página raíz nueva pediría clasificarla en
+  // `classes/revenueplan/value.ts`, que es backend y se despliega aparte. El detalle entero, con lo
+  // que la norma NO dice, en la cabecera de `guidesBilletes.ts`.
+  ...billetesGuides,
+  // Qué sucursales de Itaú tienen caja, 2026-12-06: datos y test en `utils/itauSucursales.ts`.
+  sucursalesItauCajaGuide,
 ]
 
 /**

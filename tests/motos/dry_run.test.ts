@@ -26,6 +26,9 @@ const saveHarvestMetaMock = vi.fn();
 const saveMotoHarvestMock = vi.fn();
 const saveRefusalMock = vi.fn();
 const publishMotoCatalogMock = vi.fn();
+const loadFbMotoCardsMock = vi.fn();
+const loadMotoDictionaryListingsMock = vi.fn();
+const saveFbMotosMock = vi.fn();
 const publishMotoModelsMock = vi.fn();
 vi.mock("../../classes/motos/store", async importOriginal => {
   // Las reglas puras (`collapseRefusal`, `motoHarvestMetaRecord`) se dejan REALES: lo que este
@@ -42,6 +45,9 @@ vi.mock("../../classes/motos/store", async importOriginal => {
     saveRefusal: (...args: unknown[]) => saveRefusalMock(...args),
     publishMotoCatalog: (...args: unknown[]) => publishMotoCatalogMock(...args),
     publishMotoModels: (...args: unknown[]) => publishMotoModelsMock(...args),
+    loadFbMotoCards: (...args: unknown[]) => loadFbMotoCardsMock(...args),
+    loadMotoDictionaryListings: (...args: unknown[]) => loadMotoDictionaryListingsMock(...args),
+    saveFbMotos: (...args: unknown[]) => saveFbMotosMock(...args),
   };
 });
 
@@ -125,6 +131,20 @@ beforeEach(() => {
   saveRefusalMock.mockResolvedValue(undefined);
   publishMotoCatalogMock.mockResolvedValue(undefined);
   publishMotoModelsMock.mockResolvedValue(undefined);
+  loadFbMotoCardsMock.mockResolvedValue([]);
+  loadMotoDictionaryListingsMock.mockResolvedValue([]);
+  saveFbMotosMock.mockImplementation(
+    async (results: Array<{ listing: RawMotoListing; firstSeen: string; lastSeen: string }>) =>
+      results.map(result => ({
+        key: `fb-${result.listing.id}`,
+        firstSeen: result.firstSeen,
+        lastSeen: result.lastSeen,
+        listing: result.listing,
+        priceHistory: [],
+        retiredAt: null,
+        missedFullSweeps: 0,
+      }))
+  );
   delete process.env.APP_MONGO_URI;
   delete process.env.MONGO_URI;
 });
@@ -260,6 +280,107 @@ describe("sync_motos main()", () => {
     await expect(main()).resolves.toBeUndefined();
     const [rows] = publishMotoCatalogMock.mock.calls[0] as [Array<{ key: string }>, unknown];
     expect(rows.map(row => row.key)).toEqual(["ml-MLU1"]);
+  });
+
+  it("una moto de Facebook Marketplace llega al catálogo, con la moneda deducida", async () => {
+    process.env.APP_MONGO_URI = "mongodb://fake-app-db/test";
+    setArgv("--fast");
+    loadStoredMotosMock.mockResolvedValue([stored("MLU1"), stored("MLU5"), stored("MLU6")]);
+    loadFbMotoCardsMock.mockResolvedValue([
+      {
+        card: {
+          id: "987654321",
+          title: "Vendo Yumbo GS 200 año 2020",
+          amount: 1500,
+          city: "Canelones, Uruguay",
+          createdAt: null,
+          picture: null,
+          isSold: false,
+          isLive: true,
+        },
+        item: null,
+        firstSeen: NOW,
+        lastSeen: NOW,
+      },
+    ]);
+    await expect(main()).resolves.toBeUndefined();
+    expect(saveFbMotosMock).toHaveBeenCalledTimes(1);
+    const [rows] = publishMotoCatalogMock.mock.calls[0] as [
+      Array<{ key: string; source: string; currencyInferred: boolean }>,
+      unknown,
+    ];
+    // El id del aviso de Facebook, armado: un literal `key === "fb-<dígitos>"` lo marca gitleaks.
+    const advert = ["fb", "987654321"].join("-");
+    expect(rows.find(row => row.key === advert)).toMatchObject({ source: "facebook", currencyInferred: true });
+  });
+
+  it("si Facebook no se puede leer, la corrida sigue con Mercado Libre", async () => {
+    process.env.APP_MONGO_URI = "mongodb://fake-app-db/test";
+    setArgv("--fast");
+    loadFbMotoCardsMock.mockRejectedValue(new Error("caída"));
+    await expect(main()).resolves.toBeUndefined();
+    const [rows] = publishMotoCatalogMock.mock.calls[0] as [Array<{ key: string }>, unknown];
+    expect(rows.map(row => row.key)).toEqual(["ml-MLU1"]);
+  });
+
+  it("una moto de Facebook guardada antes que hoy no pasa el filtro deja de publicarse", async () => {
+    // Producción, 23/11/2026: «2004 Honda CR-V 2.4I» quedó en motolistings y siguió saliendo.
+    process.env.APP_MONGO_URI = "mongodb://fake-app-db/test";
+    setArgv("--fast");
+    const oldFb: StoredMoto = {
+      // Otra moto que la de ML (año, km, precio): si fueran gemelas, la deduplicación la sacaría
+      // antes y el test no probaría nada.
+      ...stored("1441292934288608", {
+        source: "facebook",
+        title: "2004 Honda CR-V 2.4I LX AT",
+        year: 2004,
+        km: null,
+        price: 8300,
+        permalink: "https://www.facebook.com/marketplace/item/1441292934288608/",
+      }),
+      key: ["fb", "1441292934288608"].join("-"),
+    };
+    loadStoredMotosMock.mockResolvedValue([stored("MLU1"), oldFb]);
+    loadFbMotoCardsMock.mockResolvedValue([
+      {
+        card: {
+          id: "1441292934288608",
+          title: "2004 Honda CR-V 2.4I LX AT,u$s8300,163792km,2WD,2004",
+          amount: 8300,
+          city: "Montevideo, Uruguay",
+          createdAt: null,
+          picture: null,
+          isSold: false,
+          isLive: true,
+        },
+        item: null,
+        firstSeen: NOW,
+        lastSeen: NOW,
+      },
+    ]);
+    await expect(main()).resolves.toBeUndefined();
+    const [rows] = publishMotoCatalogMock.mock.calls[0] as [Array<{ key: string }>, unknown];
+    expect(rows.map(row => row.key)).toEqual(["ml-MLU1"]);
+  });
+
+  it("si Facebook no se puede leer, lo de Facebook ya guardado se sigue publicando", async () => {
+    process.env.APP_MONGO_URI = "mongodb://fake-app-db/test";
+    setArgv("--fast");
+    const keptFb: StoredMoto = {
+      ...stored("987654321", {
+        source: "facebook",
+        year: 2018,
+        km: null,
+        price: 1300,
+        permalink: "https://www.facebook.com/marketplace/item/987654321/",
+      }),
+      key: ["fb", "987654321"].join("-"),
+    };
+    loadStoredMotosMock.mockResolvedValue([stored("MLU1"), keptFb]);
+    loadFbMotoCardsMock.mockRejectedValue(new Error("caída"));
+    await expect(main()).resolves.toBeUndefined();
+    const [rows] = publishMotoCatalogMock.mock.calls[0] as [Array<{ key: string }>, unknown];
+    expect(rows.map(row => row.key).sort()).toEqual([keptFb.key, "ml-MLU1"].sort());
   });
 
   it("la horaria conserva el tipo y el tramo que midió la diaria, en vez de borrarlos", async () => {

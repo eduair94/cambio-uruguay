@@ -10,6 +10,7 @@ import {
 import { isListingAlertKind, listingAlertPath } from '../../utils/listingAlerts'
 import { rentalSurveyUrl } from '../../utils/rentalFeedback'
 import { rentalValidKey } from '../../utils/rentals'
+import { renderEmail } from '../../utils/emailTemplate'
 import { adminAuth } from './firebaseAdmin'
 import { connectDb } from './db'
 import { isMailerConfigured, sendMail } from './mailer'
@@ -32,6 +33,7 @@ const COPY = {
     browse: 'Ver la búsqueda completa',
     detail: 'Ver ficha',
     cancel: 'Cancelar estos correos',
+    reason: 'Recibís este correo porque creaste una alerta de búsqueda en cambio-uruguay.com.',
     note: 'Los precios y la disponibilidad pueden cambiar. Confirmá las condiciones en el aviso original.',
     comparison:
       'Las oportunidades comparan precios solicitados de otros avisos. Revisá la muestra y sus diferencias antes de decidir; el descuento indicado no garantiza ahorro ni equivale a una tasación.',
@@ -45,6 +47,7 @@ const COPY = {
     browse: 'View the full search',
     detail: 'View listing',
     cancel: 'Unsubscribe from these emails',
+    reason: 'You receive this because you created a search alert at cambio-uruguay.com.',
     note: 'Prices and availability may change. Confirm the conditions in the original listing.',
     comparison:
       'Opportunities compare asking prices in other listings. Review the sample and its differences before deciding; the indicated discount is not guaranteed savings or a valuation.',
@@ -58,6 +61,7 @@ const COPY = {
     browse: 'Ver a busca completa',
     detail: 'Ver anúncio',
     cancel: 'Cancelar estes e-mails',
+    reason: 'Você recebe este e-mail porque criou um alerta de busca em cambio-uruguay.com.',
     note: 'Os preços e a disponibilidade podem mudar. Confirme as condições no anúncio original.',
     comparison:
       'As oportunidades comparam preços pedidos em outros anúncios. Confira a amostra e suas diferenças antes de decidir; o desconto indicado não garante economia nem equivale a uma avaliação.',
@@ -70,13 +74,6 @@ function plain(value: unknown, max = 300): string {
       // eslint-disable-next-line no-control-regex -- strip untrusted control characters from outgoing text
       .replace(/[\u0000-\u001F\u007F]/g, ' ')
       .slice(0, max)
-  )
-}
-
-function html(value: unknown): string {
-  return plain(value, 12_000).replace(
-    /[&<>"']/g,
-    char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!
   )
 }
 
@@ -227,8 +224,6 @@ export function rentalAlertEmail(
   const subject = rentalAlertTitle(alert, candidates)
   const hasDrops = candidates.some(item => item.previousPrice)
   const cards = candidates.slice(0, 10).map(item => {
-    const link = candidateLink(alert, item, searchUrl)
-    const title = plain(item.title)
     const place = listing
       ? (item.facts ?? []).map(fact => plain(fact, 100)).join(' · ')
       : [plain(item.neighborhood, 100), plain(item.department, 100)].filter(Boolean).join(', ')
@@ -239,8 +234,9 @@ export function rentalAlertEmail(
       .filter(Boolean)
       .join(' · ')
     return {
-      html: `<li><h2 style="font-size:18px">${html(title)}</h2>${place ? `<p>${html(place)}</p>` : ''}<p>${html(costs)}</p><p><a href="${html(link)}">${c.detail}</a></p></li>`,
-      text: [title, place, costs, link].filter(Boolean).join('\n'),
+      title: plain(item.title),
+      lines: [place, costs].filter(Boolean),
+      link: { href: candidateLink(alert, item, searchUrl), label: c.detail },
     }
   })
   const note = [c.note, ...(alert.kind === 'rental-opportunity' ? [c.comparison] : [])].join(' ')
@@ -250,16 +246,36 @@ export function rentalAlertEmail(
   // lets the answer keep the alert's zone, and grants nothing else — the cancel link keeps its token.
   const surveyUrl =
     locale === 'es' && !listing ? rentalSurveyUrl(ORIGIN, 'alerta', String(alert._id)) : ''
-  const surveyHtml = surveyUrl
-    ? `<p><strong>¿Te están sirviendo estas alertas?</strong> <a href="${html(surveyUrl)}">Contanos en un minuto</a>: con lo que nos digas decidimos qué mejorar.</p>`
-    : ''
-  const surveyText = surveyUrl
-    ? `¿Te están sirviendo estas alertas? Contanos en un minuto: ${surveyUrl}\n\n`
-    : ''
+  const { html, text } = renderEmail({
+    lang: locale,
+    preheader: count || intro,
+    title: subject,
+    intro,
+    blocks: [
+      { type: 'paragraph', content: { text: count, strong: true } },
+      { type: 'cards', items: cards },
+      { type: 'button', href: searchUrl, label: c.browse },
+      { type: 'paragraph', tone: 'muted', content: note },
+      ...(surveyUrl
+        ? [
+            {
+              type: 'paragraph' as const,
+              content: [
+                { text: '¿Te están sirviendo estas alertas?', strong: true },
+                ' ',
+                { text: 'Contanos en un minuto', href: surveyUrl },
+                ': con lo que nos digas decidimos qué mejorar.',
+              ],
+            },
+          ]
+        : []),
+    ],
+    footer: { reason: c.reason, unsubscribe: { href: unsubscribeUrl, label: c.cancel } },
+  })
   return {
     subject,
-    html: `<h1>${subject}</h1><p>${intro}</p><p>${count}</p><ul>${cards.map(card => card.html).join('')}</ul><p><a href="${html(searchUrl)}">${c.browse}</a></p><p>${html(note)}</p>${surveyHtml}<p><a href="${html(unsubscribeUrl)}">${c.cancel}</a></p>`,
-    text: `${subject}\n\n${intro}\n${count}\n\n${cards.map(card => card.text).join('\n\n')}\n\n${c.browse}: ${searchUrl}\n\n${note}\n\n${surveyText}${c.cancel}: ${unsubscribeUrl}`,
+    html,
+    text,
     listUnsubscribeUrl: unsubscribeUrl,
     messageId: `<rental-${createHash('sha256').update(deliveryId).digest('hex')}@cambio-uruguay.com>`,
   }

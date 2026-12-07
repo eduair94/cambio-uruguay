@@ -27,6 +27,8 @@
             </p>
           </header>
 
+          <RelatedInline class="mb-6" />
+
           <VDivider class="mb-6" />
 
           <!-- 1. Qué es, y qué no es -->
@@ -60,32 +62,30 @@
               casos en que la cédula común no alcanza: cuando necesitás el historial del padrón y
               cuando creés que el valor está mal.
             </p>
-            <div class="table-scroll">
-              <table class="cat-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Trámite</th>
-                    <th>Costo</th>
-                    <th>¿Pide cuenta en línea?</th>
-                    <th>Qué te da</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="row in serviceRows" :key="row.id">
-                    <td data-label="Trámite">
-                      <a :href="row.url" target="_blank" rel="noopener noreferrer">
-                        <strong>{{ row.label }}</strong>
-                      </a>
-                    </td>
-                    <td data-label="Costo">{{ row.costLabel }}</td>
-                    <td data-label="¿Pide cuenta en línea?">
-                      {{ row.needsAccount ? 'Sí' : 'No' }}
-                    </td>
-                    <td data-label="Qué te da">{{ row.gives }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="cat-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Trámite</th>
+                  <th>Costo</th>
+                  <th>¿Pide cuenta en línea?</th>
+                  <th>Qué te da</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in serviceRows" :key="row.id">
+                  <td data-label="">
+                    <a :href="row.url" target="_blank" rel="noopener noreferrer">
+                      <strong>{{ row.label }}</strong>
+                    </a>
+                  </td>
+                  <td data-label="Costo">{{ row.costLabel }}</td>
+                  <td data-label="¿Pide cuenta en línea?">
+                    {{ row.needsAccount ? 'Sí' : 'No' }}
+                  </td>
+                  <td data-label="Qué te da">{{ row.gives }}</td>
+                </tr>
+              </tbody>
+            </VTable>
             <p v-if="urKnown" class="text-caption text-medium-emphasis cat-note">
               La tasa catastral está fijada en <strong>{{ TASA_CATASTRAL_UR }} UR</strong>, no en
               pesos: el equivalente de arriba sale de
@@ -110,24 +110,22 @@
               Depende del régimen del padrón. Si no sabés el número, está en la factura de la
               contribución inmobiliaria.
             </p>
-            <div class="table-scroll">
-              <table class="cat-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Régimen</th>
-                    <th>Datos que pide</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="item in cedulaDatos" :key="item.regimen">
-                    <td data-label="Régimen">
-                      <strong>{{ item.regimen }}</strong>
-                    </td>
-                    <td data-label="Datos que pide">{{ item.datos }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="cat-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Régimen</th>
+                  <th>Datos que pide</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="item in cedulaDatos" :key="item.regimen">
+                  <td data-label="">
+                    <strong>{{ item.regimen }}</strong>
+                  </td>
+                  <td data-label="Datos que pide">{{ item.datos }}</td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-body-2 cat-note">
               El trámite se inicia en la
               <a :href="sedeUrl" target="_blank" rel="noopener noreferrer">Sede Electrónica</a>
@@ -140,11 +138,16 @@
             <h2 class="text-h5 font-weight-bold mb-3">
               Cómo sacar la cédula catastral común, paso a paso
             </h2>
-            <ol class="cat-steps mb-0">
-              <li v-for="item in cedulaPasos" :key="item.paso">
-                <strong>{{ item.paso }}.</strong> {{ item.detalle }}
-              </li>
-            </ol>
+            <StepList class="mb-0">
+              <StepListItem
+                v-for="(item, i) in cedulaPasos"
+                :key="item.paso"
+                :n="i + 1"
+                :title="item.paso"
+              >
+                {{ item.detalle }}
+              </StepListItem>
+            </StepList>
             <p class="text-body-2 cat-note">
               ¿Necesitás el historial del padrón? Eso es la cédula informada:
               <strong>{{ tasaLabel }}</strong> y usuario registrado en la Sede Electrónica.
@@ -515,35 +518,12 @@ useHead(() => ({
   margin-top: 8px;
 }
 
-.cat-steps {
-  margin-top: 0;
-  padding-left: 1.4rem;
-  line-height: 1.7;
-}
-
-.cat-steps li + li {
-  margin-top: 10px;
-}
-
-.table-scroll {
-  overflow-x: auto;
-}
-
-.cat-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
 .cat-table th,
 .cat-table td {
-  padding: 10px 12px;
-  text-align: left;
   vertical-align: top;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.18);
 }
 
 .cat-table th {
-  font-weight: 700;
   white-space: nowrap;
 }
 

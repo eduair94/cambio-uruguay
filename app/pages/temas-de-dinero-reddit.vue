@@ -8,10 +8,10 @@
     </div>
 
     <!-- Hero -->
-    <VCard class="overflow-hidden mb-5" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
       <div class="hero pa-6 pa-md-8">
         <p class="hero-eyebrow">Radar en vivo · Reddit Uruguay</p>
-        <h1 class="hero-title">De qué habla Uruguay sobre plata</h1>
+        <h1 class="hero-title cu-page-title">De qué habla Uruguay sobre plata</h1>
         <p class="hero-lead">
           Lo que la gente realmente pregunta sobre dinero en Reddit —dólar, deudas, alquiler,
           impuestos, inversión, sueldo— ordenado por lo que más se repite. Cada tema enlaza a los
@@ -28,7 +28,6 @@
       v-if="!pending && data?.empty"
       type="info"
       variant="tonal"
-      border="start"
       class="mb-6"
       icon="mdi-clock-outline"
     >
@@ -70,18 +69,19 @@
 
         <div v-if="t.related.length" class="related">
           <span class="related-label">Nuestra respuesta:</span>
-          <VBtn
-            v-for="r in t.related"
-            :key="r.to"
-            :to="localePath(r.to)"
-            size="x-small"
-            variant="tonal"
-            color="primary"
-            class="mr-2 mb-2"
-          >
-            {{ r.label }}
-            <VIcon end size="14" icon="mdi-arrow-right" />
-          </VBtn>
+          <div class="cu-actions">
+            <VBtn
+              v-for="r in t.related"
+              :key="r.to"
+              :to="localePath(r.to)"
+              size="small"
+              variant="tonal"
+              color="primary"
+            >
+              {{ r.label }}
+              <VIcon end size="14" icon="mdi-arrow-right" />
+            </VBtn>
+          </div>
         </div>
       </VCard>
     </div>
@@ -263,12 +263,7 @@ useHead(() => ({
 }
 .hero-title {
   color: #fff;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
   margin-bottom: 0.75rem;
-  text-wrap: balance;
 }
 .hero-lead {
   color: rgba(255, 255, 255, 0.9);
@@ -301,7 +296,7 @@ useHead(() => ({
   font-weight: 800;
   font-size: 0.78rem;
   background: rgba(var(--v-theme-primary), 0.16);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   flex: 0 0 auto;
 }
 .v-theme--light .topic-rank {
@@ -323,7 +318,7 @@ useHead(() => ({
   margin-bottom: 10px;
 }
 .topic-count strong {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 1rem;
 }
 .thread-list {
@@ -343,8 +338,8 @@ useHead(() => ({
   font-weight: 600;
 }
 .thread-list a:hover {
-  color: rgb(var(--v-theme-primary));
-  text-decoration: underline;
+  color: var(--cu-primary-ink);
+  text-decoration: var(--cu-link-hover, underline);
 }
 .thread-meta {
   display: block;

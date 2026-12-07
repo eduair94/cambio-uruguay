@@ -19,11 +19,16 @@ const readyGate = new Promise<void>(resolve => {
   resolveReady = resolve
 })
 
+/** `ad-free`: the sign-in that comes before removing ads (composables/useAdFreeOffer.ts). */
+export type AuthDialogReason = 'ad-free'
+
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     user: null as AuthUser | null,
     ready: false,
     dialogOpen: false,
+    /** Why the dialog was opened, when the reason changes what it says (components/AuthDialog.vue). */
+    dialogReason: null as AuthDialogReason | null,
     googlePending: false,
     error: null as string | null,
     notice: null as string | null,
@@ -63,9 +68,10 @@ export const useAuthStore = defineStore('auth', {
       return current ? current.getIdToken() : null
     },
 
-    openDialog() {
+    openDialog(reason: AuthDialogReason | null = null) {
       this.error = null
       this.notice = null
+      this.dialogReason = reason
       this.dialogOpen = true
       // Load the SDK while the visitor reads the dialog, so the sign-in click opens its popup
       // within the click's user activation instead of waiting on a chunk download.

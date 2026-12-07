@@ -43,7 +43,7 @@ const BASE = process.env.BASE || 'https://cambio-uruguay.com'
 const WIDTHS = (process.env.WIDTHS || '390,768,1280,1920').split(',').map(n => parseInt(n, 10))
 
 const probe = () => {
-  // Pinned to the project's own thresholds (plugins/vuetify.ts + assets/variables.scss),
+  // Pinned to the project's own thresholds (utils/vuetifyBlueprint.ts + assets/variables.scss),
   // NOT to Vuetify 4's narrower defaults. Keep this list in sync with those two.
   const BP = { xs: 0, sm: 600, md: 960, lg: 1280, xl: 1920, xxl: 2560 }
   const ORDER = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl']

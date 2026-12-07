@@ -22,26 +22,30 @@
 
       <VRow v-if="data" dense>
         <VCol cols="6" md="4">
-          <VCard variant="tonal" class="pa-3 h-100">
+          <!-- Las cifras llevan a lo que cuentan: en Clarity (noviembre 2026) se tocaban y eran
+               clics muertos. -->
+          <VCard variant="tonal" class="pa-3 h-100" href="#marcas-del-rubro">
             <div class="stat-num">{{ fmt(data.totals.brands) }}</div>
-            <div class="stat-label">marcas con descuento</div>
+            <div class="stat-label">marcas con descuento <span aria-hidden="true">↓</span></div>
           </VCard>
         </VCol>
         <VCol cols="6" md="4">
-          <VCard variant="tonal" class="pa-3 h-100">
+          <VCard variant="tonal" class="pa-3 h-100" :to="mapLink">
             <div class="stat-num">{{ fmt(data.totals.locations) }}</div>
-            <div class="stat-label">locales en el mapa</div>
+            <div class="stat-label">locales en el mapa <span aria-hidden="true">→</span></div>
           </VCard>
         </VCol>
         <VCol cols="12" md="4">
-          <VCard variant="tonal" class="pa-3 h-100">
+          <VCard variant="tonal" class="pa-3 h-100" href="#emisores-del-rubro">
             <div class="stat-num">{{ fmt(data.banks.length) }}</div>
-            <div class="stat-label">emisores con beneficio en el rubro</div>
+            <div class="stat-label">
+              emisores con beneficio en el rubro <span aria-hidden="true">↓</span>
+            </div>
           </VCard>
         </VCol>
       </VRow>
 
-      <div class="d-flex flex-wrap ga-2 mt-3">
+      <div class="d-flex flex-wrap ga-2 mt-3 cu-actions">
         <VBtn :to="mapLink" color="primary" size="small">
           <VIcon start size="small">mdi-map-marker-radius-outline</VIcon>
           Ver el rubro en el mapa
@@ -77,36 +81,34 @@
           que ningún otro emisor del mapa descuenta, y son la mejor medida de cuánto agrega esa
           tarjeta a las que ya tenés.
         </p>
-        <div class="table-scroll">
-          <table class="cmp cu-mobile-cards">
-            <thead>
-              <tr>
-                <th>Emisor</th>
-                <th class="num">Marcas</th>
-                <th class="num">Locales</th>
-                <th class="num">Con débito</th>
-                <th class="num">Exclusivas</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in bankRows" :key="row.bankId">
-                <td data-label="Emisor">
-                  <span class="bank-dot mr-2" :style="{ background: row.color }" />
-                  <NuxtLink v-if="row.to" :to="row.to">{{ row.bankName }}</NuxtLink>
-                  <span v-else>{{ row.bankName }}</span>
-                </td>
-                <td class="num" data-label="Marcas">{{ fmt(row.brands) }}</td>
-                <td class="num" data-label="Locales">{{ fmt(row.locations) }}</td>
-                <td class="num" data-label="Con débito">{{ fmt(row.debit) }}</td>
-                <td class="num" data-label="Exclusivas">{{ fmt(row.exclusive) }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <VTable class="cmp cu-mobile-cards">
+          <thead>
+            <tr>
+              <th>Emisor</th>
+              <th class="num">Marcas</th>
+              <th class="num">Locales</th>
+              <th class="num">Con débito</th>
+              <th class="num">Exclusivas</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in bankRows" :key="row.bankId">
+              <td data-label="">
+                <span class="bank-dot mr-2" :style="{ background: row.color }" />
+                <NuxtLink v-if="row.to" :to="row.to">{{ row.bankName }}</NuxtLink>
+                <span v-else>{{ row.bankName }}</span>
+              </td>
+              <td class="num" data-label="Marcas">{{ fmt(row.brands) }}</td>
+              <td class="num" data-label="Locales">{{ fmt(row.locations) }}</td>
+              <td class="num" data-label="Con débito">{{ fmt(row.debit) }}</td>
+              <td class="num" data-label="Exclusivas">{{ fmt(row.exclusive) }}</td>
+            </tr>
+          </tbody>
+        </VTable>
       </section>
 
       <!-- 2. Qué dice cada emisor, con el texto sin tocar y deduplicado -->
-      <section class="mb-8">
+      <section id="emisores-del-rubro" class="mb-8 scroll-anchor">
         <h2 class="text-h6 font-weight-bold mb-1">
           Qué ofrece cada emisor en {{ page.label.toLowerCase() }}
         </h2>
@@ -142,29 +144,22 @@
         </div>
       </section>
 
-      <!-- 3. El directorio del rubro -->
-      <section class="mb-8">
+      <!-- 3. El directorio del rubro: una tabla con buscador y filtros
+           (components/bankos/BrandDiscountTable.vue). Era una lista de 566 renglones en
+           Restaurantes, sin forma de buscar un local ni de quedarse con un emisor. -->
+      <section id="marcas-del-rubro" class="mb-8 scroll-anchor">
         <h2 class="text-h6 font-weight-bold mb-1">{{ page.label }} con descuento en Uruguay</h2>
         <p class="text-body-2 text-medium-emphasis mb-3 lead">
-          Ordenadas por cantidad de locales en el mapa. Al lado de cada una, los emisores que le dan
-          beneficio hoy.
+          Buscá un comercio por nombre o por lo que vende, o quedate con los de tu emisor. Cada fila
+          dice qué es el local, qué emisores le dan beneficio hoy y en cuántos locales del mapa.
         </p>
-        <ul class="brand-list">
-          <li v-for="brand in data.brands" :key="brand.brandId">
-            <NuxtLink
-              v-if="brand.pageSlug"
-              :to="localePath(`/descuentos-con-tarjeta-uruguay/marca/${brand.pageSlug}`)"
-              class="brand-name brand-link"
-            >
-              {{ brand.name }}
-            </NuxtLink>
-            <span v-else class="brand-name">{{ brand.name }}</span>
-            <span class="brand-meta">
-              {{ brand.locations }} local{{ brand.locations === 1 ? '' : 'es' }} ·
-              {{ offerSummary(brand) }}
-            </span>
-          </li>
-        </ul>
+        <BrandDiscountTable
+          mode="rubro"
+          :rows="data.brands"
+          :tiers="data.tiers"
+          :category="category"
+          :aria-label="`${page.label} con descuento`"
+        />
       </section>
     </template>
 
@@ -234,8 +229,11 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { BANKOS_BANK_BY_ID, dayRestrictionLabel } from '~/utils/bankos'
-import type { BankSlice, BrandRow, OfferTier } from '~/utils/bankosBrands'
+import BrandDiscountTable from '~/components/bankos/BrandDiscountTable.vue'
+import { bankosBrandUrl } from '~/utils/bankosSeo'
+import { BANKOS_BANK_BY_ID } from '~/utils/bankos'
+import type { BankSlice, OfferTier } from '~/utils/bankosBrands'
+import type { BrandTableRow } from '~/utils/bankosBrandTable'
 import {
   BANKOS_BANK_PAGES,
   BANKOS_CATEGORY_PAGES,
@@ -265,7 +263,7 @@ const category = page.value.category
 
 interface BrandsResponse {
   /** Cada marca con el slug de su página, o null si no tiene (el 85 % del catálogo). */
-  brands: Array<BrandRow & { pageSlug: string | null }>
+  brands: BrandTableRow[]
   categories: { category: string; brands: number; locations: number }[]
   tiers: OfferTier[]
   banks: BankSlice[]
@@ -310,23 +308,6 @@ const tiersByBank = computed(() => {
     })
     .filter(group => group.tiers.length)
 })
-
-/**
- * Los emisores que descuentan esta marca, cada uno con SU restricción de días.
- *
- * La atribución no es cosmética: acá una marca puede tener beneficio de varios emisores y el día
- * lo declara cada beneficio por separado. Mostrar "solo lunes y martes" suelto, tomado del primer
- * emisor que traiga días, le colgaría esa restricción a los otros dos.
- */
-function offerSummary(brand: BrandRow): string {
-  return brand.offers
-    .map(offer => {
-      const name = BANKOS_BANK_BY_ID[offer.bankId]?.name ?? offer.bankId
-      const days = dayRestrictionLabel(offer.days ?? null)
-      return days ? `${name} (${days})` : name
-    })
-    .join(' · ')
-}
 
 const siblings = computed(() => BANKOS_CATEGORY_PAGES.filter(p => p.slug !== slug.value))
 
@@ -428,10 +409,12 @@ useHead(() => ({
             '@type': 'ItemList',
             name: page.value?.h1 ?? '',
             numberOfItems: data.value?.totals.brands ?? 0,
+            // Con `url` cuando la marca tiene página propia: el mismo enlace que la tabla.
             itemListElement: (data.value?.brands ?? []).slice(0, 25).map((brand, i) => ({
               '@type': 'ListItem',
               position: i + 1,
               name: brand.name,
+              ...(brand.pageSlug ? { url: bankosBrandUrl(brand.pageSlug) } : {}),
             })),
           },
         ],
@@ -462,6 +445,9 @@ useHead(() => ({
   border-radius: 50%;
   flex: 0 0 auto;
 }
+.scroll-anchor {
+  scroll-margin-top: 80px;
+}
 .stat-num {
   font-size: 1.5rem;
   font-weight: 700;
@@ -476,46 +462,6 @@ useHead(() => ({
   font-size: 0.95rem;
   line-height: 1.5;
 }
-.brand-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  columns: 2;
-  column-gap: 24px;
-}
-@media (max-width: 599.98px) {
-  .brand-list {
-    columns: 1;
-  }
-}
-.brand-list li {
-  break-inside: avoid;
-  padding: 3px 0;
-  font-size: 0.875rem;
-  line-height: 1.4;
-}
-.brand-name {
-  font-weight: 600;
-}
-.brand-meta {
-  display: block;
-  font-size: 0.75rem;
-  color: rgba(var(--v-theme-on-surface), 0.65);
-}
-.table-scroll {
-  overflow-x: auto;
-}
-.cmp {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-.cmp th,
-.cmp td {
-  padding: 8px 10px;
-  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.12);
-  text-align: left;
-}
 .cmp .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -527,7 +473,7 @@ useHead(() => ({
 }
 .cmp a:hover,
 .cmp a:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 h3 a {
   color: rgb(var(--v-theme-link));
@@ -535,7 +481,7 @@ h3 a {
 }
 h3 a:hover,
 h3 a:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .related {
   margin: 0;
@@ -544,15 +490,5 @@ h3 a:focus-visible {
 .related li {
   margin-bottom: 6px;
   font-size: 0.9rem;
-}
-
-/* La marca es un enlace sólo cuando tiene página propia; el resto queda como texto. Token de
-   link y no primary: en tema oscuro primary da 4,01:1 sobre la tarjeta y no llega a AA. */
-.brand-link {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-}
-.brand-link:hover {
-  text-decoration: underline;
 }
 </style>

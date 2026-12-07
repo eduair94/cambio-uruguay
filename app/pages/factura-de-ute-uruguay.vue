@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         ¿Por qué te vino tan cara la factura de UTE?
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         Casi siempre la respuesta no es «aumentó la tarifa»: es que el consumo extra cae en un
         escalón que vale <strong>56 % más caro</strong> que el primero, y que hay dos cargos que
         pagás todos los meses aunque no prendas nada. Acá está la factura desarmada, el comparador
@@ -13,7 +13,7 @@
         único que de verdad la baja.
       </p>
 
-      <VCard class="mechanism-card pa-5 pa-md-6" variant="flat">
+      <VCard class="cu-panel pa-5 pa-md-6" variant="flat">
         <div class="text-overline mb-3">Los escalones de la Tarifa Residencial Simple</div>
         <div class="bracket-grid">
           <div v-for="(b, i) in simpleBrackets" :key="b.label" class="bracket-item">
@@ -53,7 +53,7 @@
 
       <VRow>
         <VCol cols="12" md="5">
-          <VCard variant="flat" class="form-card pa-5">
+          <VCard variant="flat" class="cu-panel pa-5">
             <VTextField
               v-model.number="form.kwh"
               type="number"
@@ -114,7 +114,11 @@
         </VCol>
 
         <VCol cols="12" md="7">
-          <VCard variant="flat" class="verdict-card pa-5 mb-4" :class="{ 'is-win': saves }">
+          <VCard
+            variant="flat"
+            class="verdict-card cu-panel pa-5 mb-4"
+            :class="{ 'is-win': saves }"
+          >
             <div class="text-overline mb-2">Tu resultado</div>
             <p class="text-h6 font-weight-bold mb-2">
               <template v-if="saves">
@@ -136,7 +140,7 @@
             </p>
           </VCard>
 
-          <VCard variant="flat" class="results-card pa-0">
+          <VCard variant="flat" class="results-card cu-panel pa-0">
             <VTable class="cu-mobile-cards" density="comfortable">
               <thead>
                 <tr>
@@ -187,7 +191,7 @@
         >. Fijate en la última línea: <strong>el total no es el subtotal por 1,22</strong>, porque
         el cargo fijo residencial no lleva IVA.
       </p>
-      <VCard variant="flat" class="results-card pa-0">
+      <VCard variant="flat" class="results-card cu-panel pa-0">
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
             <tr>
@@ -199,7 +203,7 @@
           </thead>
           <tbody>
             <tr v-for="(l, i) in comparison.simple.lines" :key="i">
-              <td data-label="Concepto">{{ l.label }}</td>
+              <td data-label="">{{ l.label }}</td>
               <td data-label="Cómo sale" class="text-medium-emphasis text-caption">
                 {{ l.detail || '—' }}
               </td>
@@ -211,13 +215,13 @@
               <td data-label="Importe" class="text-right">{{ formatUYU(l.amount) }}</td>
             </tr>
             <tr class="subtotal-row">
-              <td data-label="Concepto" colspan="3">IVA (22 % sobre lo gravado)</td>
+              <td data-label="" colspan="3">IVA (22 % sobre lo gravado)</td>
               <td data-label="Importe" class="text-right">
                 {{ formatUYU(comparison.simple.iva) }}
               </td>
             </tr>
             <tr class="total-row">
-              <td data-label="Concepto" colspan="3"><strong>Total del mes</strong></td>
+              <td data-label="" colspan="3"><strong>Total del mes</strong></td>
               <td data-label="Importe" class="text-right">
                 <strong>{{ formatUYU(comparison.simple.total) }}</strong>
               </td>
@@ -232,14 +236,14 @@
       <h2 class="text-h5 font-weight-bold mb-4">Las franjas horarias, sin vueltas</h2>
       <VRow>
         <VCol cols="12" md="4">
-          <VCard variant="flat" class="band-card pa-5 h-100 is-punta">
+          <VCard variant="flat" class="band-card cu-panel pa-5 h-100 is-punta">
             <div class="band-h">Punta</div>
             <div class="band-n">$ {{ doble.bands?.punta }} <span>/kWh</span></div>
             <p class="mb-0 text-body-2">{{ UTE_BANDS.punta }}</p>
           </VCard>
         </VCol>
         <VCol cols="12" md="4">
-          <VCard variant="flat" class="band-card pa-5 h-100 is-llano">
+          <VCard variant="flat" class="band-card cu-panel pa-5 h-100 is-llano">
             <div class="band-h">Fuera de punta / llano</div>
             <div class="band-n">
               $ {{ doble.bands?.llano }} <span>a $ {{ triple.bands?.llano }} /kWh</span>
@@ -248,7 +252,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="4">
-          <VCard variant="flat" class="band-card pa-5 h-100 is-valle">
+          <VCard variant="flat" class="band-card cu-panel pa-5 h-100 is-valle">
             <div class="band-h">Valle</div>
             <div class="band-n">$ {{ triple.bands?.valle }} <span>/kWh</span></div>
             <p class="mb-0 text-body-2">{{ UTE_BANDS.valle }}</p>
@@ -266,7 +270,7 @@
       </p>
       <VRow>
         <VCol v-for="lever in UTE_LEVERS" :key="lever.title" cols="12" md="6">
-          <VCard variant="flat" class="lever-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="d-flex align-start mb-3">
               <VIcon :icon="lever.icon" color="primary" class="mr-3 mt-1" />
               <h3 class="text-subtitle-1 font-weight-bold mb-0">{{ lever.title }}</h3>
@@ -320,7 +324,7 @@
         en una factura propia y con otra fórmula. Ni la regla del 100 % ni el cargo fijo de arriba
         se te aplican.
       </VAlert>
-      <VCard variant="flat" class="results-card pa-0 mb-5">
+      <VCard variant="flat" class="results-card cu-panel pa-0 mb-5">
         <div class="pa-4 pb-0 text-overline">Quién te cobra el saneamiento</div>
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
@@ -352,7 +356,7 @@
       </p>
       <VRow>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="results-card pa-0 h-100">
+          <VCard variant="flat" class="results-card cu-panel pa-0 h-100">
             <div class="pa-4 pb-0 text-overline">Cargo fijo de agua, por conexión</div>
             <VTable class="cu-mobile-cards" density="comfortable">
               <tbody>
@@ -365,7 +369,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="results-card pa-0 h-100">
+          <VCard variant="flat" class="results-card cu-panel pa-0 h-100">
             <div class="pa-4 pb-0 text-overline">Tramos de consumo</div>
             <VTable class="cu-mobile-cards" density="comfortable">
               <tbody>
@@ -401,7 +405,7 @@
         Es un descuento en la factura de UTE por comprar un equipo con las características que pide
         UTE y registrarlo: no es un precio más bajo en el comercio ni algo automático.
       </p>
-      <VCard variant="flat" class="results-card pa-5">
+      <VCard variant="flat" class="results-card cu-panel pa-5">
         <ul class="mb-0 pl-4">
           <li>
             $ 2.500 IVA incluido por equipo; $ 5.000 para termotanque con bomba de calor y sistemas
@@ -435,7 +439,7 @@
       </p>
       <VRow>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="lever-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="d-flex align-start mb-3">
               <VIcon icon="mdi-flash-alert-outline" color="primary" class="mr-3 mt-1" />
               <h3 class="text-subtitle-1 font-weight-bold mb-0">Reclamo por el corte</h3>
@@ -454,7 +458,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="lever-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="d-flex align-start mb-3">
               <VIcon icon="mdi-cash-refund" color="primary" class="mr-3 mt-1" />
               <h3 class="text-subtitle-1 font-weight-bold mb-0">
@@ -517,7 +521,7 @@
         {{ faqVerifiedAt }}. Esta página es informativa: la factura que manda UTE u OSE es la que
         vale.
       </p>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list cu-sources">
         <li v-for="s in TARIFF_SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -686,36 +690,6 @@ useHead(() => ({
 .bills-page {
   max-width: 1180px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
-
-.mechanism-card,
-.form-card,
-.verdict-card,
-.results-card,
-.lever-card,
-.band-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .mechanism-card,
-.v-theme--light .form-card,
-.v-theme--light .verdict-card,
-.v-theme--light .results-card,
-.v-theme--light .lever-card,
-.v-theme--light .band-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
-}
-
 .bracket-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -723,13 +697,7 @@ useHead(() => ({
 }
 .bracket-item {
   padding-left: 0.9rem;
-  border-left: 3px solid rgb(var(--v-theme-primary));
-}
-.bracket-item:nth-child(2) {
-  border-left-color: rgb(var(--v-theme-warning));
-}
-.bracket-item:nth-child(3) {
-  border-left-color: rgb(var(--v-theme-error));
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .bracket-h {
   font-size: 0.78rem;
@@ -788,11 +756,5 @@ useHead(() => ({
 .caveat {
   font-size: 0.875rem;
   opacity: 0.8;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

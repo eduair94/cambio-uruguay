@@ -9,6 +9,7 @@ import {
 import { monopatinFichaMatch, monopatinSpecsPublic } from '../../utils/monopatinFicha'
 import { equiparFichaMatch, equiparFichaPublic } from '../../utils/equiparFicha'
 import { MONOPATIN_MODEL_SLUG_RE } from '../../utils/monopatinModelos'
+import { photoUrlExpired } from '../../utils/photoSizes'
 
 /** Same freshness window as `/api/equipar`: a listing not seen in 4 days is not on sale today. */
 export const EQUIPAR_PRODUCTOS_STALE_DAYS = 4
@@ -110,6 +111,7 @@ export const EQUIPAR_PRODUCTOS_PROJECTION = {
   uyuPerKm: 1,
   modelSlug: 1,
   ficha: 1,
+  currencyInferred: 1,
 } as const
 
 export function equiparProductoPublic(
@@ -118,12 +120,17 @@ export function equiparProductoPublic(
     uyuPerKm?: unknown
     modelSlug?: unknown
     ficha?: unknown
-  }
+  },
+  now: number = Date.now()
 ): EquiparProductoPublic {
   const specs = monopatinSpecsPublic(row.specs)
   const uyuPerKm =
     typeof row.uyuPerKm === 'number' && row.uyuPerKm > 0 ? Math.round(row.uyuPerKm) : null
-  const extra: Pick<EquiparProductoPublic, 'specs' | 'uyuPerKm' | 'modelSlug' | 'ficha'> = {}
+  const extra: Pick<
+    EquiparProductoPublic,
+    'specs' | 'uyuPerKm' | 'modelSlug' | 'ficha' | 'currencyInferred'
+  > = {}
+  if (row.currencyInferred === true) extra.currencyInferred = true
   const ficha = equiparFichaPublic(row.ficha, String(row.category ?? ''))
   if (ficha) extra.ficha = ficha
   if (specs) extra.specs = specs
@@ -147,7 +154,13 @@ export function equiparProductoPublic(
     brand: String(row.brand ?? ''),
     title: String(row.title ?? ''),
     url: String(row.url ?? ''),
-    image: typeof row.image === 'string' && row.image ? row.image : null,
+    // Una foto de Marketplace está firmada por unos días (`oe=`): vencida, el CDN contesta 403 y la
+    // tarjeta mostraba una imagen rota (15 de 24 en /bicicletas-electricas-uruguay, 5/12/2026). Sin
+    // foto, la tarjeta y la vista rápida dibujan el ícono de la categoría.
+    image:
+      typeof row.image === 'string' && row.image && !photoUrlExpired(row.image, now)
+        ? row.image
+        : null,
     price: Number(row.price ?? 0),
     currency: row.currency === 'USD' ? 'USD' : 'UYU',
     priceUyu: Number(row.priceUyu ?? 0),

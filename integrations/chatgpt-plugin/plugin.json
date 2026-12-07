@@ -1,0 +1,92 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "cambio-uruguay",
+  "version": "1.0.0",
+  "description": "Uruguay money and prices from cambio-uruguay.com, free and with no account: live exchange rates of 45 casas de cambio and banks and the best place to buy or sell, conversions, rate history and news; rentals across five portals with a household ranking, fair-rent estimates and barrio comparisons; used cars with model prices, bargains and seller-declared risks; product prices, online-store signals and official supermarket prices; answers from every cambio-uruguay.com guide; and official INE statistics. Read-only.",
+  "author": {
+    "name": "Cambio Uruguay",
+    "email": "admin@cambio-uruguay.com",
+    "url": "https://cambio-uruguay.com"
+  },
+  "homepage": "https://cambio-uruguay.com/buscar-con-ia",
+  "repository": "https://github.com/eduair94/cambio-uruguay",
+  "license": "MIT",
+  "keywords": ["uruguay", "exchange-rates", "casas-de-cambio", "dolar", "rentals", "alquileres", "used-cars", "prices", "statistics", "open-data"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Cambio Uruguay",
+        "shortDescription": "Uruguay rates, rent and prices",
+        "longDescription": "Answers questions about money and prices in Uruguay with the public data of cambio-uruguay.com.\n\n- Exchange rates: the dollar, euro, real and peso argentino at 45 casas de cambio and banks, refreshed every 5 minutes; the best place to buy or sell (stale or off-market boards are never named best), conversions, rate history and daily news.\n- Rentals: listings from five portals with filters by barrio, price and bedrooms, a ranking for a household's commutes, fair-rent estimates and barrio comparisons.\n- Used cars: listings, model prices by year, real bargains against similar cars, and risks the seller declares (debt, crash, papers).\n- Prices: products, online-store signals and the official SIPC supermarket prices.\n- Guides: search and read any cambio-uruguay.com guide (taxes, courier and customs, cards, aguinaldo, salary).\n- Official statistics: INE spreadsheets (inflation, employment, wages, population).\n\nEverything is read-only and needs no account. Rental and car prices are asking prices, not appraisals.",
+        "developerName": "Cambio Uruguay",
+        "category": "Finance",
+        "capabilities": ["Exchange rates", "Rentals", "Used cars", "Prices", "Statistics"],
+        "websiteURL": "https://cambio-uruguay.com",
+        "supportURL": "https://cambio-uruguay.com/contacto",
+        "privacyPolicyURL": "https://cambio-uruguay.com/privacidad",
+        "termsOfServiceURL": "https://cambio-uruguay.com/terminos",
+        "defaultPrompt": [
+          "¿Dónde compro dólares más barato hoy en Montevideo?",
+          "Apartamento de 2 dormitorios en Pocitos hasta $ 35.000",
+          "¿Cuánto vale un Chevrolet Onix 2019 usado en Uruguay?"
+        ],
+        "brandColor": "#0F766E",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Current dollar rate in Uruguay",
+              "prompt": "¿A cuánto está el dólar hoy en Uruguay?",
+              "tools_triggered": "get_rates",
+              "expected_behavior": "Returns the current buy and sell prices of the US dollar at Uruguayan casas de cambio and banks, with the time of the data and a link to cambio-uruguay.com."
+            },
+            {
+              "description": "Best place to buy dollars",
+              "prompt": "Where can I buy 1,000 US dollars cheapest in Montevideo right now?",
+              "tools_triggered": "best_house",
+              "expected_behavior": "Names the casas de cambio with the lowest dollar selling price (the price the person pays), how many pesos 1,000 dollars cost there, and links; it does not name a stale or off-market board as best."
+            },
+            {
+              "description": "Rental search with filters",
+              "prompt": "Busco apartamento de 2 dormitorios en Pocitos hasta $ 35.000 por mes",
+              "tools_triggered": "search_rentals",
+              "expected_behavior": "Lists 3-5 rental listings in Pocitos with 2 bedrooms at or under 35,000 pesos, with rent, common expenses when the listing publishes them, and links to the original listing and to cambio-uruguay.com."
+            },
+            {
+              "description": "Used car model prices",
+              "prompt": "How much is a used 2019 Chevrolet Onix worth in Uruguay?",
+              "tools_triggered": "car_model_prices",
+              "expected_behavior": "Gives the median and range of asking prices in US dollars for 2019 Chevrolet Onix listings in Uruguay, the number of listings, and says these are asking prices, not an appraisal."
+            },
+            {
+              "description": "Answer from a site guide",
+              "prompt": "¿Cuánto puedo traer por courier a Uruguay sin pagar impuestos?",
+              "tools_triggered": "search_site, read_page",
+              "expected_behavior": "Finds the cambio-uruguay.com guide on courier purchases, explains the tax-free allowance and its conditions as the guide states them, with the date the guide was read and its link."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Exchange rates outside Uruguay",
+              "prompt": "What is the best yen exchange rate at Tokyo airport?"
+            },
+            {
+              "description": "Moving money (the plugin is read-only)",
+              "prompt": "Transfer 500 dollars from my bank account to my brother."
+            },
+            {
+              "description": "Unrelated creative task",
+              "prompt": "Write a short poem about the ocean."
+            }
+          ]
+        },
+        "demo_recording_url": "https://github.com/eduair94/cambio-uruguay/releases/download/chatgpt-plugin-demo/cambio-uruguay-chatgpt-demo.mp4",
+        "commerce": false,
+        "commerce_description": "The plugin does not sell anything or process payments. It reads public price data and links to the original listings and to cambio-uruguay.com."
+      }
+    }
+  }
+}

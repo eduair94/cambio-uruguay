@@ -5,13 +5,13 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Contractor en Uruguay: la cuenta contra un sueldo, y qué pasa con tu jubilación
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         Dos preguntas que se repiten y casi nunca se responden con números: cuánto tenés que
         facturar para que te convenga contra una oferta en relación de dependencia, y si vas a
         terminar sin jubilación. La segunda tiene una respuesta que casi todos dan al revés.
       </p>
 
-      <VCard class="myth-card pa-5 pa-md-6" variant="flat">
+      <VCard class="cu-panel myth-card pa-5 pa-md-6" variant="flat">
         <div class="text-overline mb-2">El malentendido</div>
         <p class="mb-2">
           «Como contractor aportás sobre una ficta bajita por más que factures, así que te vas a
@@ -31,7 +31,7 @@
 
       <VRow>
         <VCol cols="12" md="5">
-          <VCard variant="flat" class="form-card pa-5">
+          <VCard variant="flat" class="cu-panel pa-5">
             <VTextField
               v-model.number="form.employeeNominal"
               type="number"
@@ -59,7 +59,7 @@
         <VCol cols="12" md="7">
           <VCard
             variant="flat"
-            class="verdict-card pa-5 mb-4"
+            class="cu-panel verdict-card pa-5 mb-4"
             :class="{ 'is-win': result.annualGap > 0 }"
           >
             <div class="text-overline mb-2">El piso de la negociación</div>
@@ -79,17 +79,17 @@
             </p>
           </VCard>
 
-          <VCard variant="flat" class="results-card pa-0">
+          <VCard variant="flat" class="cu-panel pa-0">
             <VTable class="cu-mobile-cards" density="comfortable">
               <tbody>
                 <tr>
-                  <td data-label="Concepto">Facturación al año (12 meses)</td>
+                  <td data-label="">Facturación al año (12 meses)</td>
                   <td data-label="Importe" class="text-right">
                     {{ formatUYU(result.contractorAnnual) }}
                   </td>
                 </tr>
                 <tr>
-                  <td data-label="Concepto">
+                  <td data-label="">
                     Sueldo al año ({{ CONTRACTOR_EMPLOYEE_MONTHS_PER_YEAR }} con aguinaldo)
                   </td>
                   <td data-label="Importe" class="text-right">
@@ -97,7 +97,7 @@
                   </td>
                 </tr>
                 <tr>
-                  <td data-label="Concepto">Tu facturación, en sueldos equivalentes</td>
+                  <td data-label="">Tu facturación, en sueldos equivalentes</td>
                   <td data-label="Importe" class="text-right">
                     {{ result.contractorMonthsEquivalent }}
                   </td>
@@ -125,7 +125,7 @@
       </p>
       <VRow>
         <VCol v-for="b in CONTRACTOR_LOST_BENEFITS" :key="b.label" cols="12" md="6">
-          <VCard variant="flat" class="lost-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ b.label }}</h3>
             <p class="mb-2 text-medium-emphasis">{{ b.detail }}</p>
             <VBtn v-if="b.to" :to="localePath(b.to)" variant="tonal" size="x-small">
@@ -139,7 +139,7 @@
     <!-- Jubilación -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">La jubilación del contractor</h2>
-      <VCard variant="flat" class="highlight-card pa-5 pa-md-6 mb-4">
+      <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6 mb-4">
         <p class="mb-3">{{ CONTRACTOR_BASE_RULE }}</p>
         <div class="rates">
           <div class="rate">
@@ -159,6 +159,14 @@
       <VAlert type="info" variant="tonal" density="comfortable">
         {{ CONTRACTOR_JUBILACION_TAKEAWAY }}
       </VAlert>
+      <p class="mt-4 mb-0">
+        El 7,5 % patronal es el mismo que paga una empresa por alguien en planilla, y no es el
+        único: para comparar tu tarifa contra un sueldo sirve saber
+        <NuxtLink :to="localePath('/cuanto-cuesta-un-empleado-uruguay')">
+          cuánto le cuesta a una empresa un empleado
+        </NuxtLink>
+        — los cuatro aportes patronales sobre el nominal, con la norma de cada tasa.
+      </p>
     </section>
 
     <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
@@ -183,28 +191,18 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">El lado tributario y las herramientas</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn
-          :to="localePath('/guias/trabajar-para-el-exterior-desde-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+      <RowList>
+        <RowItem :to="localePath('/guias/trabajar-para-el-exterior-desde-uruguay')">
           Trabajar para el exterior
-        </VBtn>
-        <VBtn :to="localePath('/que-empresa-abrir-uruguay')" variant="tonal" size="small">
-          Qué empresa abrir
-        </VBtn>
-        <VBtn
-          :to="localePath('/herramientas/calculadora-sueldo-liquido')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/que-empresa-abrir-uruguay')"> Qué empresa abrir </RowItem>
+        <RowItem :to="localePath('/herramientas/calculadora-sueldo-liquido')">
           Calculadora de sueldo líquido
-        </VBtn>
-        <VBtn :to="localePath('/cobrar-en-dolares-gastar-en-pesos')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/cobrar-en-dolares-gastar-en-pesos')">
           Cobrás en dólares y gastás en pesos
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->
@@ -214,7 +212,7 @@
         Contrastado el {{ verifiedAt }}. Informativo: tu caso concreto depende del régimen y
         conviene verlo con un contador.
       </p>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list cu-sources">
         <li v-for="s in CONTRACTOR_SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -333,35 +331,6 @@ useHead(() => ({
 .contractor-page {
   max-width: 1180px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
-
-.myth-card,
-.form-card,
-.verdict-card,
-.results-card,
-.lost-card,
-.highlight-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .myth-card,
-.v-theme--light .form-card,
-.v-theme--light .verdict-card,
-.v-theme--light .results-card,
-.v-theme--light .lost-card,
-.v-theme--light .highlight-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
-}
 .myth-card {
   border-color: rgba(var(--v-theme-warning), 0.5);
 }
@@ -381,17 +350,11 @@ useHead(() => ({
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.2;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-variant-numeric: tabular-nums;
 }
 .rate-l {
   font-size: 0.82rem;
   opacity: 0.75;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

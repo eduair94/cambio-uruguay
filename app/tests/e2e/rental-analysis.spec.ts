@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+import { pickOption } from './support/vuetifySelect'
 import {
   analyzeRentalMarket,
   estimateRentalPrice,
@@ -8,6 +9,27 @@ import {
   type RentalAnalysisListing,
 } from '../../utils/rentalAnalysis'
 import type { RentalZoneResponse } from '../../utils/rentalZoneTypes'
+
+/** The page's selects are VSelect/VAutocomplete: their input is the combobox, the option is in
+ *  the menu that opens from it. */
+async function choose(scope: Locator, label: string, option: string) {
+  await openSelect(selectOf(scope, label))
+  await pickOption(scope.page(), option)
+}
+
+/** The VSelect/VAutocomplete whose combobox carries that label. */
+function selectOf(scope: Locator, label: string) {
+  // `has` is resolved inside each candidate, so the inner locator starts at the page, not at the
+  // scope (a scope-rooted one would look for the scope again inside the select and never match).
+  const combobox = scope.page().getByRole('combobox', { name: label, exact: true })
+  return scope.locator('.v-select, .v-autocomplete').filter({ has: combobox })
+}
+
+/** Opens a VSelect from its arrow: the combobox input sits under the chosen text, which takes the
+ *  click (Playwright reports it as intercepted). */
+async function openSelect(select: Locator) {
+  await select.locator('.v-field__append-inner').click()
+}
 
 test.use({ serviceWorkers: 'block', extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' } })
 test.setTimeout(120_000)
@@ -188,7 +210,7 @@ test('filters, chart drilldown, currency and local income comparison stay consis
   expect(directory.searchParams.get('currency')).toBe('UYU')
   expect(directory.searchParams.get('bedroomsExact')).toBe('1')
   await page.screenshot({ path: test.info().outputPath('rental-analysis-desktop-viewport.png') })
-  await page.getByTestId('analysis-income').fill('100000')
+  await page.getByTestId('analysis-income').locator('input').fill('100000')
   await expect(page.locator('.rental-analysis__budget')).toContainText('30.000')
   await page.getByRole('button', { name: 'Explorar Cordón', exact: true }).click()
   await expect(page).toHaveURL(/neighborhood=Cord/)
@@ -200,15 +222,17 @@ test('filters, chart drilldown, currency and local income comparison stay consis
     path: test.info().outputPath('rental-analysis-desktop.png'),
     fullPage: true,
   })
-  await page.locator('select[name="currency"]').selectOption('USD')
+  await choose(page.locator('.rental-analysis__filters'), 'Moneda del aviso', 'Dólares (USD)')
   await page.getByRole('button', { name: 'Comparar zonas', exact: true }).click()
   await expect(
     page.getByRole('heading', { name: 'Todavía no hay una muestra con estos filtros' })
   ).toBeVisible()
   await expect(page.locator('.rental-analysis__measures')).toHaveCount(0)
   const estimator = page.getByTestId('rental-price-estimator')
-  await expect(estimator.locator('select[name="estimator-neighborhood"]')).toBeDisabled()
-  await expect(estimator.getByRole('alert')).toHaveCount(0)
+  await expect(
+    estimator.getByRole('combobox', { name: 'Barrio o zona', exact: true })
+  ).toBeDisabled()
+  await expect(estimator.locator('.rent-estimator__field-error')).toHaveCount(0)
   expect(analysisRequests.every(url => url.searchParams.get('type') === 'apartamento')).toBe(true)
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
@@ -234,7 +258,8 @@ test('estimator shares pending parent facets and fetches only a separately selec
     release = resolve
   })
   const estimator = page.getByTestId('rental-price-estimator')
-  const neighborhood = estimator.locator('select[name="estimator-neighborhood"]')
+  const neighborhood = estimator.getByRole('combobox', { name: 'Barrio o zona', exact: true })
+  const options = page.locator('.v-overlay--active [role="option"]')
   try {
     await prepare(page, undefined, {
       sample,
@@ -243,25 +268,28 @@ test('estimator shares pending parent facets and fetches only a separately selec
       onAnalysisRequest: url => requests.push(url),
     })
     await expect(neighborhood).toBeDisabled()
-    await expect(neighborhood).toContainText('Cargando zonas…')
+    await expect(neighborhood).toHaveAttribute('placeholder', 'Cargando zonas…')
     expect(requests).toHaveLength(1)
   } finally {
     release()
   }
   await expect(page.locator('.rental-analysis__provenance')).toContainText('36 viviendas')
   await expect(neighborhood).toBeEnabled()
-  await neighborhood.selectOption('Cordón')
+  await choose(estimator, 'Barrio o zona', 'Cordón')
   expect(requests).toHaveLength(1)
-  await estimator.locator('select[name="estimator-department"]').selectOption('Canelones')
+  await choose(estimator, 'Departamento', 'Canelones')
   await expect(neighborhood).toBeEnabled()
-  await expect(neighborhood.locator('option')).toHaveCount(2)
-  await neighborhood.selectOption('El Pinar')
+  await openSelect(selectOf(estimator, 'Barrio o zona'))
+  await expect(options).toHaveCount(1)
+  await pickOption(page, 'El Pinar')
   expect(requests).toHaveLength(2)
   expect(requests[1]!.searchParams.get('department')).toBe('Canelones')
   expect(requests[1]!.searchParams.has('type')).toBe(false)
-  await estimator.locator('select[name="estimator-department"]').selectOption('Montevideo')
-  await expect(neighborhood.locator('option')).toHaveCount(4)
+  await choose(estimator, 'Departamento', 'Montevideo')
   await expect(neighborhood).toHaveValue('')
+  await openSelect(selectOf(estimator, 'Barrio o zona'))
+  await expect(options).toHaveCount(3)
+  await page.keyboard.press('Escape')
   expect(requests).toHaveLength(2)
 })
 
@@ -276,8 +304,10 @@ test('estimator surfaces and retries a parent facet failure without a duplicate 
     onAnalysisRequest: url => requests.push(url),
   })
   const estimator = page.getByTestId('rental-price-estimator')
-  const neighborhood = estimator.locator('select[name="estimator-neighborhood"]')
-  await expect(estimator.getByRole('alert')).toContainText('No pudimos cargar las zonas')
+  const neighborhood = estimator.getByRole('combobox', { name: 'Barrio o zona', exact: true })
+  await expect(estimator.locator('.rent-estimator__field-error')).toContainText(
+    'No pudimos cargar las zonas'
+  )
   await expect(neighborhood).toBeDisabled()
   await expect(
     estimator.getByRole('button', { name: 'Comparar con avisos similares' })
@@ -285,7 +315,7 @@ test('estimator surfaces and retries a parent facet failure without a duplicate 
   fail = false
   await estimator.getByRole('button', { name: 'Reintentar', exact: true }).click()
   await expect(page.locator('.rental-analysis__provenance')).toContainText('36 viviendas')
-  await expect(estimator.getByRole('alert')).toHaveCount(0)
+  await expect(estimator.locator('.rent-estimator__field-error')).toHaveCount(0)
   await expect(neighborhood).toBeEnabled()
   expect(requests.every(url => url.searchParams.get('type') === 'apartamento')).toBe(true)
 })
@@ -298,7 +328,7 @@ test('mobile estimator handles supported, insufficient, stale and failed respons
   await page.locator('.rental-analysis__zones').scrollIntoViewIfNeeded()
   await page.screenshot({ path: test.info().outputPath('rental-analysis-mobile-market.png') })
   const estimator = page.getByTestId('rental-price-estimator')
-  await estimator.locator('select[name="estimator-neighborhood"]').selectOption('Cordón')
+  await choose(estimator, 'Barrio o zona', 'Cordón')
   await estimator.locator('input[name="estimator-area"]').fill('50')
   await estimator.locator('input[name="estimator-asking"]').fill('30000')
   await estimator.getByRole('button', { name: 'Comparar con avisos similares' }).click()
@@ -310,9 +340,9 @@ test('mobile estimator handles supported, insufficient, stale and failed respons
   await expect(result).toContainText('12 piden menos que vos, 0 piden lo mismo y 0 piden más')
   await result.getByRole('button', { name: 'Ver los 12 comparables', exact: true }).click()
   await expect(result.locator('tbody tr')).toHaveCount(12)
-  await result.locator('select[name="estimator-comparable-sort"]').selectOption('price-asc')
+  await choose(result, 'Ordenar comparables', 'Menor alquiler primero')
   await expect(result.locator('tbody tr').first()).toContainText('24.000')
-  await result.locator('select[name="estimator-comparable-sort"]').selectOption('price-desc')
+  await choose(result, 'Ordenar comparables', 'Mayor alquiler primero')
   await expect(result.locator('tbody tr').first()).toContainText('29.500')
   await result.getByText('Cómo se eligieron los comparables', { exact: true }).click()
   await expect(result.locator('.rent-estimator__selection-steps li')).toHaveCount(5)
@@ -337,7 +367,9 @@ test('mobile estimator handles supported, insufficient, stale and failed respons
   await estimator.getByRole('button', { name: 'Comparar con avisos similares' }).click()
   await expect(result.locator('.rent-estimator__abstention')).toBeVisible()
   await expect(result.locator('.rent-estimator__range')).toHaveCount(0)
-  await expect(result.locator('.rent-estimator__selection')).toHaveAttribute('open', '')
+  await expect(result.locator('.rent-estimator__selection .v-expansion-panel')).toHaveClass(
+    /v-expansion-panel--active/
+  )
   await expect(result.locator('.rent-estimator__selection-steps li').nth(2)).toContainText('0')
   await estimator.locator('input[name="estimator-area"]').fill('50')
   await estimator.locator('input[name="estimator-asking"]').fill('31000')
@@ -350,7 +382,7 @@ test('mobile estimator handles supported, insufficient, stale and failed respons
   await estimator.locator('input[name="estimator-area"]').fill('50')
   await estimator.locator('input[name="estimator-asking"]').fill('999')
   await estimator.getByRole('button', { name: 'Comparar con avisos similares' }).click()
-  await expect(estimator.locator('[role="alert"]')).toBeVisible()
+  await expect(estimator.locator('.rent-estimator__error')).toBeVisible()
   await expect(result).toHaveCount(0)
   await expect(estimator.getByRole('button', { name: /intentar/ })).toBeVisible()
 })
@@ -374,17 +406,17 @@ test('detailed charts, household scenarios and three-area context use their own 
 
   const details = page.getByTestId('rental-market-details')
   await expect(details.locator('.market-details__plot circle')).toHaveCount(36)
-  await details.locator('select[name="market-area-basis"]').selectOption('total')
+  await choose(details, 'Superficie declarada', 'Total')
   await expect(details.locator('.market-details__plot circle')).toHaveCount(12)
-  await details.locator('.market-details__points-table summary').click()
+  await details.locator('.market-details__points-table .v-expansion-panel-title').click()
   await expect(details.locator('.market-details__point-values tbody tr')).toHaveCount(12)
   await expect(details.locator('.market-details__point-values tbody tr').first()).toContainText(
     '68'
   )
-  await details.locator('select[name="market-area-basis"]').selectOption('built')
+  await choose(details, 'Superficie declarada', 'Construida')
   await expect(details.locator('.market-details__plot circle')).toHaveCount(36)
   await expect(details.locator('.market-details__point-values tbody tr')).toHaveCount(36)
-  await details.locator('.market-details__points-table summary').click()
+  await details.locator('.market-details__points-table .v-expansion-panel-title').click()
   await details.locator('#market-area-title').scrollIntoViewIfNeeded()
   await page.screenshot({ path: test.info().outputPath('rental-analysis-detailed-scatter.png') })
   const downloadPromise = page.waitForEvent('download')
@@ -402,8 +434,8 @@ test('detailed charts, household scenarios and three-area context use their own 
   expect(csv).not.toMatch(/999999999|analysis-fixture|advertiserKey|contact|agency-/)
   await expect(details.getByRole('status')).toContainText('Archivo de análisis descargado.')
 
-  await page.getByTestId('analysis-income').fill('100000')
-  await page.getByTestId('analysis-extra-costs').fill('5000')
+  await page.getByTestId('analysis-income').locator('input').fill('100000')
+  await page.getByTestId('analysis-extra-costs').locator('input').fill('5000')
   const budget = page.locator('.rental-analysis__budget')
   await expect(budget).toContainText('37.250')
   await expect(budget).toContainText('447.000')
@@ -413,10 +445,9 @@ test('detailed charts, household scenarios and three-area context use their own 
   await expect(budget).toContainText('93.125')
 
   const comparison = page.getByTestId('rental-zone-comparison')
-  for (const index of [1, 2, 3])
-    await comparison.locator(`select[name="comparison-zone-${index}"]`).selectOption('')
+  for (const index of [1, 2, 3]) await choose(comparison, `Zona ${index}`, 'Sin comparar')
   for (const [index, name] of ['Cordón', 'Pocitos', 'Centro'].entries()) {
-    await comparison.locator(`select[name="comparison-zone-${index + 1}"]`).selectOption(name)
+    await choose(comparison, `Zona ${index + 1}`, name)
   }
   const areas = comparison.locator('.rental-comparison__area')
   await expect(areas).toHaveCount(3)
@@ -442,15 +473,15 @@ test('detailed charts, household scenarios and three-area context use their own 
     'No hay datos territoriales compatibles'
   )
   const crime = comparison.locator('.rental-comparison__evidence').nth(1)
-  await crime.locator('summary').click()
+  await crime.locator('.v-expansion-panel-title').click()
   await expect(crime).toContainText('no permiten ordenar barrios por seguridad')
   await expect(crime).toContainText('Este total corresponde al departamento completo')
   await expect(crime).toContainText('2025')
   await expect(crime).toContainText('2026')
-  await page.getByTestId('analysis-extra-costs').fill('-1')
+  await page.getByTestId('analysis-extra-costs').locator('input').fill('-1')
   await expect(comparison).not.toContainText('Ingreso para destinar')
   await expect(budget.locator('.rental-analysis__budget-facts')).toHaveCount(0)
-  await page.getByTestId('analysis-extra-costs').fill('5000')
+  await page.getByTestId('analysis-extra-costs').locator('input').fill('5000')
   await expect(areas.nth(0)).toContainText('85.625')
   await comparison.scrollIntoViewIfNeeded()
   await page.screenshot({ path: test.info().outputPath('rental-analysis-three-area-context.png') })
@@ -542,7 +573,9 @@ for (const [locale, heading] of [
       path: test.info().outputPath(`rental-analysis-${locale}-comparison-320.png`),
     })
     const estimator = page.getByTestId('rental-price-estimator')
-    await estimator.locator('select[name="estimator-neighborhood"]').selectOption('Cordón')
+    // Department first, neighborhood second, whatever the language of their labels.
+    await openSelect(estimator.locator('.v-select, .v-autocomplete').nth(1))
+    await pickOption(page, 'Cordón')
     await estimator.locator('input[name="estimator-area"]').fill('50')
     await estimator.locator('input[name="estimator-asking"]').fill('30000')
     await estimator

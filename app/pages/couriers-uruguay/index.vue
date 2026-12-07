@@ -9,7 +9,7 @@
     </div>
 
     <!-- Header -->
-    <VCard class="overflow-hidden mb-4" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-4" elevation="8">
       <div class="bg-gradient-couriers pa-6 on-dark">
         <div class="d-flex align-center ga-4 flex-wrap">
           <VAvatar size="56" class="d-none d-md-flex bg-white">
@@ -57,7 +57,7 @@
         de franquicia: solo lo citan para el 60%.
         <NuxtLink
           :to="localePath('/herramientas/calculadora-impuestos-importacion')"
-          class="couriers-link"
+          class="couriers-link cu-link"
         >
           Estimá los impuestos de tu compra
         </NuxtLink>
@@ -66,7 +66,7 @@
     </VAlert>
 
     <!-- Comparison -->
-    <VCard class="couriers-card pa-4 pa-sm-6">
+    <VCard variant="elevated" class="couriers-card cu-panel pa-4 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-1">Comparativa de couriers (puerta a puerta)</h2>
       <p class="text-caption text-grey-lighten-1 mb-4">
         Los couriers cobran por escalas de peso; el valor por kg es la escala de paquete chico.
@@ -80,68 +80,46 @@
 
       <!-- Desktop: table -->
       <div class="d-none d-md-block">
-        <VTable density="comfortable" class="couriers-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Courier</th>
-              <th>Modalidad</th>
-              <th class="text-right">US$/kg (ref.)</th>
-              <th class="text-right">Cargo fijo</th>
-              <th>Demora</th>
-              <th>Reputación</th>
-              <th>Sitio</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="c in couriers" :key="c.id">
-              <td class="font-weight-medium" data-label="">
-                <NuxtLink v-if="courierLink(c.id)" :to="courierLink(c.id)" class="couriers-link">
-                  {{ c.name }}
-                </NuxtLink>
-                <template v-else>{{ c.name }}</template>
-              </td>
-              <td class="text-grey-lighten-1" data-label="Modalidad">{{ c.modality }}</td>
-              <td class="text-right" data-label="US$/kg (ref.)">{{ rateLabel(c.perKgUsd) }}</td>
-              <td class="text-right" data-label="Cargo fijo">{{ rateLabel(c.baseUsd) }}</td>
-              <td class="text-grey-lighten-1" data-label="Demora">{{ c.transit ?? '—' }}</td>
-              <td data-label="Reputación">
-                <template v-if="c.rating != null">
-                  <span
-                    class="courier-stars"
-                    role="img"
-                    :aria-label="`${c.rating} de 5 según reseñas`"
-                  >
-                    <VIcon
-                      v-for="n in starParts(c.rating).full"
-                      :key="`f${n}`"
-                      size="14"
-                      color="amber"
-                      >mdi-star</VIcon
-                    >
-                    <!-- eslint-disable-next-line vue/max-attributes-per-line -->
-                    <VIcon v-if="starParts(c.rating).half" size="14" color="amber"
-                      >mdi-star-half-full</VIcon
-                    >
-                    <VIcon
-                      v-for="n in starParts(c.rating).empty"
-                      :key="`e${n}`"
-                      size="14"
-                      color="grey"
-                      >mdi-star-outline</VIcon
-                    >
-                  </span>
-                  <small class="d-block text-grey-lighten-1">según reseñas</small>
-                </template>
-                <template v-else>—</template>
-              </td>
-              <td data-label="Sitio">
-                <a :href="c.source" target="_blank" rel="noopener noreferrer" class="couriers-link">
-                  {{ hostOf(c.website) }}
-                </a>
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
+        <DataTableTools
+          :headers="courierHeaders"
+          noun="couriers"
+          noun-gender="m"
+          :items="couriers"
+          class="couriers-table"
+        >
+          <template #item.name="{ item: c }">
+            <NuxtLink
+              v-if="courierLink(c.id)"
+              :to="courierLink(c.id)"
+              class="couriers-link cu-link"
+            >
+              {{ c.name }}
+            </NuxtLink>
+            <template v-else>{{ c.name }}</template>
+          </template>
+          <template #item.perKgUsd="{ item: c }">{{ rateLabel(c.perKgUsd) }}</template>
+          <template #item.baseUsd="{ item: c }">{{ rateLabel(c.baseUsd) }}</template>
+          <template #item.transit="{ item: c }">{{ c.transit ?? '—' }}</template>
+          <template #item.rating="{ item: c }">
+            <template v-if="c.rating != null">
+              <span class="courier-stars" role="img" :aria-label="`${c.rating} de 5 según reseñas`">
+                <StarGlyphs :value="c.rating" size="14" active-color="amber" color="grey" />
+              </span>
+              <small class="d-block text-grey-lighten-1">según reseñas</small>
+            </template>
+            <template v-else>—</template>
+          </template>
+          <template #item.website="{ item: c }">
+            <a
+              :href="c.source"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="couriers-link cu-link"
+            >
+              {{ hostOf(c.website) }}
+            </a>
+          </template>
+        </DataTableTools>
         <ul class="couriers-notes mt-3">
           <li v-for="c in couriers" :key="c.id">
             <strong>{{ c.name }}:</strong> {{ c.note }}
@@ -156,7 +134,7 @@
             <NuxtLink
               v-if="courierLink(c.id)"
               :to="courierLink(c.id)"
-              class="text-subtitle-1 font-weight-bold couriers-link"
+              class="text-subtitle-1 font-weight-bold couriers-link cu-link"
             >
               {{ c.name }}
             </NuxtLink>
@@ -179,17 +157,7 @@
           <p v-if="c.note" class="text-caption text-grey-lighten-1 mb-2">{{ c.note }}</p>
           <div v-if="c.rating != null" class="mb-2">
             <span class="courier-stars" role="img" :aria-label="`${c.rating} de 5 según reseñas`">
-              <!-- eslint-disable vue/max-attributes-per-line -->
-              <VIcon v-for="n in starParts(c.rating).full" :key="`f${n}`" size="14" color="amber"
-                >mdi-star</VIcon
-              >
-              <VIcon v-if="starParts(c.rating).half" size="14" color="amber"
-                >mdi-star-half-full</VIcon
-              >
-              <VIcon v-for="n in starParts(c.rating).empty" :key="`e${n}`" size="14" color="grey"
-                >mdi-star-outline</VIcon
-              >
-              <!-- eslint-enable vue/max-attributes-per-line -->
+              <StarGlyphs :value="c.rating" size="14" active-color="amber" color="grey" />
             </span>
             <small class="text-grey-lighten-1 ml-1">según reseñas</small>
             <p v-if="c.reviewsNote" class="text-caption text-grey-lighten-1 mb-0 mt-1">
@@ -200,7 +168,7 @@
             :href="c.source"
             target="_blank"
             rel="noopener noreferrer"
-            class="couriers-link text-caption"
+            class="couriers-link cu-link text-caption"
           >
             {{ hostOf(c.website) }}
           </a>
@@ -228,14 +196,14 @@
       <p class="mb-0">
         En la factura cada courier la escribe distinto —{{ surchargeAliases }}—, pero es el mismo
         cargo, no varios.
-        <NuxtLink :to="localePath(POSTAL_SURCHARGE.faqPath)" class="couriers-link">
+        <NuxtLink :to="localePath(POSTAL_SURCHARGE.faqPath)" class="couriers-link cu-link">
           Cómo se calcula y cómo controlarla en la factura </NuxtLink
         >. Fuente: {{ POSTAL_SURCHARGE.source }}.
       </p>
     </VAlert>
 
     <!-- Correo Uruguayo: the postal channel most guides forget -->
-    <VCard variant="flat" class="couriers-section mt-6 pa-5">
+    <VCard variant="flat" class="couriers-section cu-panel mt-6 pa-5">
       <h2 class="text-subtitle-1 font-weight-bold mb-2">¿Y si llega por el Correo Uruguayo?</h2>
       <p class="text-body-2 text-grey-lighten-1 mb-3">
         No todo llega por un courier privado. El envío estándar o gratis de AliExpress, Shein, Temu
@@ -250,31 +218,38 @@
         Decreto 50/026 regula por igual a los operadores postales públicos y privados, así que el
         tope anual de US$ 800 y el régimen del 60% son los mismos para el Correo y para cualquier
         courier. Cuidado, eso sí:
-        <NuxtLink :to="localePath('/franquicia-aduana-uruguay')" class="couriers-link">
+        <NuxtLink :to="localePath('/franquicia-aduana-uruguay')" class="couriers-link cu-link">
           la página del Correo para declarar todavía publica un tope viejo de US$ 50 por envío no
           exprés </NuxtLink
         >, derogado desde el 1.º de mayo de 2026.
-        <NuxtLink :to="localePath('/declarar-compra-exterior-uruguay')" class="couriers-link ml-1">
+        <NuxtLink
+          :to="localePath('/declarar-compra-exterior-uruguay')"
+          class="couriers-link cu-link ml-1"
+        >
           Ver cómo declarar el paquete paso a paso.
         </NuxtLink>
       </p>
     </VCard>
 
     <!-- Other options -->
-    <VCard variant="flat" class="couriers-section mt-6 pa-5">
+    <VCard variant="flat" class="couriers-section cu-panel mt-6 pa-5">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">Otras opciones</h2>
       <ul class="couriers-other">
         <li v-for="o in otherOptions" :key="o.name">
-          <a :href="o.url" target="_blank" rel="noopener noreferrer" class="couriers-link">{{
-            o.name
-          }}</a>
+          <a
+            :href="o.url"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="couriers-link cu-link"
+            >{{ o.name }}</a
+          >
           — {{ o.note }}
         </li>
       </ul>
     </VCard>
 
     <!-- Seguí leyendo: this page used to dead-end into just the calculator -->
-    <VCard variant="flat" class="couriers-section mt-6 pa-5">
+    <VCard variant="flat" class="couriers-section cu-panel mt-6 pa-5">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
@@ -309,12 +284,12 @@
     </VAlert>
 
     <!-- Sources -->
-    <VCard variant="flat" class="couriers-section mt-4 pa-5">
+    <VCard variant="flat" class="couriers-section cu-panel mt-4 pa-5">
       <h2 class="text-subtitle-2 font-weight-bold mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes y referencias
       </h2>
-      <ul class="couriers-sources">
+      <ul class="couriers-sources cu-links">
         <li v-for="(src, i) in sources" :key="'o' + i">
           <a :href="src.url" target="_blank" rel="noopener noreferrer">{{ src.label }}</a>
         </li>
@@ -325,7 +300,7 @@
     </VCard>
 
     <!-- CTA -->
-    <VCard class="cta-couriers mt-6 pa-6 text-center" variant="flat">
+    <VCard class="cu-callout mt-6 pa-6 text-center" variant="flat">
       <h2 class="text-h6 font-weight-bold mb-2 text-white">¿Cuánto vas a pagar de impuestos?</h2>
       <p class="text-body-2 text-grey-lighten-1 mb-4">
         Usá la calculadora de impuestos de importación: franquicia anual de US$ 800, el IVA con su
@@ -335,7 +310,7 @@
         :to="localePath('/herramientas/calculadora-impuestos-importacion')"
         color="primary"
         variant="elevated"
-        class="cta-btn"
+        class="cu-cta-btn"
       >
         <VIcon start>mdi-calculator</VIcon>
         Calcular impuestos de importación
@@ -353,7 +328,7 @@ import {
 } from '~/utils/courierShipping'
 import { directoriosHubListItem } from '~/utils/directorios'
 import { courierPagePath } from '~/utils/entityPageSlugs'
-import { starParts } from '~/utils/reviews'
+import type { DataTableToolsHeader } from '~/utils/tableTools'
 
 const localePath = useLocalePath()
 
@@ -420,6 +395,26 @@ function hostOf(url: string): string {
     .replace(/^www\./, '')
     .replace(/\/.*$/, '')
 }
+
+const courierHeaders: DataTableToolsHeader<ApiCourier>[] = [
+  { title: 'Courier', key: 'name', cellProps: { class: 'cu-cell-title font-weight-medium' } },
+  { title: 'Modalidad', key: 'modality', cellProps: { class: 'text-grey-lighten-1' } },
+  { title: 'US$/kg (ref.)', key: 'perKgUsd', align: 'end', text: c => rateLabel(c.perKgUsd) },
+  { title: 'Cargo fijo', key: 'baseUsd', align: 'end', text: c => rateLabel(c.baseUsd) },
+  {
+    title: 'Demora',
+    key: 'transit',
+    cellProps: { class: 'text-grey-lighten-1' },
+    text: c => c.transit ?? '—',
+  },
+  {
+    title: 'Reputación',
+    key: 'rating',
+    text: c => (c.rating != null ? `${c.rating} de 5 según reseñas` : '—'),
+    sortValue: c => c.rating,
+  },
+  { title: 'Sitio', key: 'website', sortable: false, text: c => hostOf(c.website) },
+]
 
 // Internal destinations a courier reader needs next — this page used to link out to nothing but
 // the calculator, a near dead-end at the exact moment someone is about to buy.
@@ -603,28 +598,6 @@ useHead(() => ({
 }
 
 /* Let the CTA label wrap inside the button instead of spilling out on narrow screens. */
-.cta-btn {
-  height: auto;
-  min-height: 44px;
-  max-width: 100%;
-  white-space: normal;
-}
-.cta-btn :deep(.v-btn__content) {
-  white-space: normal;
-  padding-block: 8px;
-}
-
-.couriers-card,
-.couriers-section {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-
-.couriers-table :deep(td),
-.couriers-table :deep(th) {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
 
 .couriers-notes,
 .couriers-other,
@@ -642,28 +615,15 @@ useHead(() => ({
   line-height: 1.6;
 }
 
-.couriers-link,
-.couriers-sources a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-
 .couriers-link:hover,
 .couriers-sources a:hover {
-  text-decoration: underline;
-}
-
-.cta-couriers {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 /* Mobile card layout for the courier comparison (replaces the table < md). */
 .courier-card {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(var(--v-theme-on-surface), 0.04);
+  border: 1px solid var(--cu-panel-stroke);
   border-radius: 12px;
   padding: 14px 16px;
 }

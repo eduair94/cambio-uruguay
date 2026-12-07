@@ -12,8 +12,8 @@
 <template>
   <VContainer class="transporte-page py-6 py-md-10">
     <header class="tp-header">
-      <h1>¿Conviene comprar un auto, una moto o seguir en ómnibus?</h1>
-      <p class="lead">
+      <h1 class="cu-page-title">¿Conviene comprar un auto, una moto o seguir en ómnibus?</h1>
+      <p class="cu-lead lead mt-0">
         La cuenta completa de moverte todos los días en Montevideo: ómnibus, a pie, monopatín
         eléctrico, bicicleta eléctrica, moto y auto usado. Precio de compra, seguro, patente,
         energía, mantenimiento, lluvia y robo, contra lo que sale el boleto — y el tiempo puerta a
@@ -27,7 +27,7 @@
 
     <!-- ── El veredicto, antes de cualquier control ───────────────────────── -->
     <section class="tp-section" aria-labelledby="veredicto-title">
-      <h2 id="veredicto-title">El veredicto, con tu trayecto</h2>
+      <h2 id="veredicto-title" class="cu-section-title">El veredicto, con tu trayecto</h2>
       <VCard class="verdict-card pa-4 pa-sm-6" variant="outlined">
         <p class="verdict-kicker">
           Con {{ formatNumber(effectiveScenario.distanceKm, 1) }} km de ida,
@@ -62,7 +62,7 @@
             <NuxtLink
               v-if="cell.directorio"
               :to="localePath(cell.directorio.to)"
-              class="vc-link"
+              class="vc-link cu-link"
               :aria-label="cell.directorio.aria"
             >
               {{ cell.directorio.cta }}
@@ -89,7 +89,7 @@
 
     <!-- ── La regla, en prosa ─────────────────────────────────────────────── -->
     <section class="tp-section" aria-labelledby="regla-title">
-      <h2 id="regla-title">Qué se está comparando</h2>
+      <h2 id="regla-title" class="cu-section-title">Qué se está comparando</h2>
       <p class="tp-p">
         El costo de un vehículo no es una cuota mensual. Es plata que ponés adelante, plata que
         pagás todos los meses, y valor que recuperás cuando lo vendés. Por eso acá todo se calcula
@@ -110,7 +110,7 @@
 
     <!-- ── La calculadora ─────────────────────────────────────────────────── -->
     <section class="tp-section" aria-labelledby="calc-title">
-      <h2 id="calc-title">Tu trayecto</h2>
+      <h2 id="calc-title" class="cu-section-title">Tu trayecto</h2>
 
       <VCard class="pa-4 pa-sm-6" variant="outlined">
         <VRow>
@@ -120,14 +120,13 @@
               <VBtnToggle
                 v-model="trayecto"
                 mandatory
-                density="comfortable"
                 color="primary"
-                class="seg-toggle"
+                class="cu-btn-grid"
                 data-testid="modo-trayecto"
               >
-                <VBtn value="barrio" class="seg-btn">Elegir barrios</VBtn>
-                <VBtn value="km" class="seg-btn">Escribir los km</VBtn>
-                <VBtn value="direccion" class="seg-btn">Direcciones exactas</VBtn>
+                <VBtn value="barrio">Elegir barrios</VBtn>
+                <VBtn value="km">Escribir los km</VBtn>
+                <VBtn value="direccion">Direcciones exactas</VBtn>
               </VBtnToggle>
             </div>
 
@@ -261,12 +260,11 @@
               <VBtnToggle
                 v-model="scenario.tripsPerDay"
                 mandatory
-                density="comfortable"
                 color="primary"
-                class="seg-toggle"
+                class="cu-btn-grid"
               >
-                <VBtn :value="2" class="seg-btn">Ida y vuelta</VBtn>
-                <VBtn :value="4" class="seg-btn">Vuelvo a almorzar</VBtn>
+                <VBtn :value="2">Ida y vuelta</VBtn>
+                <VBtn :value="4">Vuelvo a almorzar</VBtn>
               </VBtnToggle>
             </div>
 
@@ -293,12 +291,11 @@
               <VBtnToggle
                 v-model="scenario.financing"
                 mandatory
-                density="comfortable"
                 color="primary"
-                class="seg-toggle"
+                class="cu-btn-grid"
               >
-                <VBtn value="contado" class="seg-btn">Contado</VBtn>
-                <VBtn value="cuotas" class="seg-btn">En cuotas</VBtn>
+                <VBtn value="contado">Contado</VBtn>
+                <VBtn value="cuotas">En cuotas</VBtn>
               </VBtnToggle>
               <VTextField
                 v-if="scenario.financing === 'cuotas'"
@@ -414,7 +411,7 @@
 
     <!-- ── El gráfico del cruce ───────────────────────────────────────────── -->
     <section class="tp-section" aria-labelledby="grafico-title">
-      <h2 id="grafico-title">Cuánto llevás gastado, mes a mes</h2>
+      <h2 id="grafico-title" class="cu-section-title">Cuánto llevás gastado, mes a mes</h2>
       <p class="section-intro">
         Cada línea es la plata acumulada de ese modo, ya descontado lo que el vehículo todavía vale.
         Donde una línea cruza por debajo de la del ómnibus, ese modo se pagó. Si nunca la cruza,
@@ -440,7 +437,7 @@
 
     <!-- ── La comparativa completa ────────────────────────────────────────── -->
     <section class="tp-section" aria-labelledby="tabla-title">
-      <h2 id="tabla-title">Modo por modo</h2>
+      <h2 id="tabla-title" class="cu-section-title">Modo por modo</h2>
       <VTable class="cu-mobile-cards compare-table" density="compact">
         <thead>
           <tr>
@@ -517,7 +514,7 @@
 
     <!-- ── El desglose firmado ────────────────────────────────────────────── -->
     <section class="tp-section" aria-labelledby="desglose-title">
-      <h2 id="desglose-title">De dónde sale cada peso</h2>
+      <h2 id="desglose-title" class="cu-section-title">De dónde sale cada peso</h2>
       <VExpansionPanels variant="accordion" multiple>
         <VExpansionPanel v-for="row in availableModes" :key="row.mode">
           <VExpansionPanelTitle>
@@ -531,7 +528,7 @@
                   :key="line.id"
                   :class="`is-${line.kind}`"
                 >
-                  <td data-label="Concepto">
+                  <td data-label="">
                     <VTooltip :text="line.hint" location="top" max-width="340">
                       <template #activator="{ props: tip }">
                         <span v-bind="tip" class="bd-label">{{ line.label }}</span>
@@ -570,7 +567,7 @@
 
     <!-- ── La siniestralidad, como eje propio ─────────────────────────────── -->
     <section class="tp-section" aria-labelledby="riesgo-title">
-      <h2 id="riesgo-title">El riesgo vial no se convierte a pesos</h2>
+      <h2 id="riesgo-title" class="cu-section-title">El riesgo vial no se convierte a pesos</h2>
       <p class="tp-p">
         Es la única fricción que cuantificamos y <strong>no sumamos</strong>. Ponerle precio a tu
         vida para que cierre la cuenta de la moto es indefendible, y una cifra inventada ahí
@@ -609,7 +606,7 @@
 
     <!-- ── Los supuestos, visibles y editables ────────────────────────────── -->
     <section class="tp-section" aria-labelledby="supuestos-title">
-      <h2 id="supuestos-title">Los supuestos (podés cambiarlos)</h2>
+      <h2 id="supuestos-title" class="cu-section-title">Los supuestos (podés cambiarlos)</h2>
       <p class="section-intro">
         Todo lo que no publica ningún catálogo del sitio está acá, con su valor, su fecha y el
         enlace a quien lo publica. Si cambiás uno, la cuenta de arriba se rehace y la cifra pasa a
@@ -658,7 +655,7 @@
 
     <!-- ── Las cifras vivas ───────────────────────────────────────────────── -->
     <section class="tp-section" aria-labelledby="cifras-title">
-      <h2 id="cifras-title">Las cifras que usa la cuenta</h2>
+      <h2 id="cifras-title" class="cu-section-title">Las cifras que usa la cuenta</h2>
       <VTable class="cu-mobile-cards figures-table" density="compact">
         <thead>
           <tr>
@@ -669,7 +666,7 @@
         </thead>
         <tbody>
           <tr v-for="row in liveFigureRows" :key="row.id">
-            <td data-label="Concepto">{{ row.label }}</td>
+            <td data-label="">{{ row.label }}</td>
             <td data-label="Valor" class="text-right money">{{ row.value }}</td>
             <td data-label="De dónde sale">{{ row.source }}</td>
           </tr>
@@ -683,7 +680,9 @@
 
     <!-- ── Lo que esta página no puede afirmar ────────────────────────────── -->
     <section class="tp-section" aria-labelledby="limites-title">
-      <h2 id="limites-title">Seis cosas que esta página no puede afirmar</h2>
+      <h2 id="limites-title" class="cu-section-title">
+        Seis cosas que esta página no puede afirmar
+      </h2>
       <dl class="caveats">
         <div v-for="caveat in TRANSPORT_VIEW_CAVEATS" :key="caveat.id" class="caveat">
           <dt>{{ caveat.label }}</dt>
@@ -695,7 +694,7 @@
     <FaqSection :items="faqItems" heading="Preguntas frecuentes" :expanded="true" class="mb-8" />
 
     <section class="tp-section" aria-labelledby="seguir-title">
-      <h2 id="seguir-title">Seguí con el detalle</h2>
+      <h2 id="seguir-title" class="cu-section-title">Seguí con el detalle</h2>
       <VRow dense>
         <VCol v-for="link in enlaces" :key="link.to" cols="12" sm="6" md="4">
           <VCard variant="outlined" class="pa-4 h-100" :to="localePath(link.to)">
@@ -1421,21 +1420,12 @@ useHead(() => ({
 }
 
 .tp-header h1 {
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
   margin-top: 0;
   margin-bottom: 12px;
 }
 
 .lead {
-  margin-top: 0;
   margin-bottom: 8px;
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
@@ -1451,9 +1441,6 @@ useHead(() => ({
 }
 
 .tp-section h2 {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
   margin-top: 0;
   margin-bottom: 12px;
 }
@@ -1514,14 +1501,11 @@ useHead(() => ({
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   width: 100%;
   font-size: 0.8125rem;
-  font-weight: 600;
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
 }
 
 .vc-link:hover,
 .vc-link:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .vc-link .v-icon {
@@ -1557,7 +1541,14 @@ useHead(() => ({
 
 .empty-cell .td-link {
   margin-left: 6px;
-  white-space: nowrap;
+}
+
+/* En una línea sólo donde entra: apilada en el teléfono, «Ver el directorio de monopatines
+   eléctricos» sin corte ensanchaba la tarjeta 11 px a 360 px (auditoría de tablas, 1/12/2026). */
+@media (min-width: 600px) {
+  .empty-cell .td-link {
+    white-space: nowrap;
+  }
 }
 
 .vc-headline {
@@ -1628,15 +1619,6 @@ useHead(() => ({
 
 .field-note.is-warning {
   font-weight: 600;
-}
-
-.seg-toggle {
-  flex-wrap: wrap;
-  height: auto;
-}
-
-.seg-btn {
-  height: 40px;
 }
 
 .switch-grid {

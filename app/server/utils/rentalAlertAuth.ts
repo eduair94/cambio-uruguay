@@ -21,11 +21,20 @@ export async function requireRentalAlertUser(event: H3Event): Promise<RentalAler
     throw rentalAlertError('auth_required', 401)
   try {
     const auth = adminAuth()
-    const decoded = await auth.verifyIdToken(header.slice(7).trim(), true)
-    const account = await auth.getUser(decoded.uid)
+    // verifyIdToken(token, true) fetches the account from Google to check revocation, and we read
+    // the account again right after for the current address: two round trips in a row, on every
+    // open of the alerts dialogs. Verify the signature locally (cached certs), then read the
+    // account ONCE and apply the same revocation rule Firebase applies (auth_time before
+    // tokensValidAfterTime = revoked), in parallel with the device lookup.
+    const decoded = await auth.verifyIdToken(header.slice(7).trim())
+    const [account, registration] = await Promise.all([
+      auth.getUser(decoded.uid),
+      connectDb().then(() => PushRegistrationModel.exists({ uid: decoded.uid })),
+    ])
+    const validSince = account.tokensValidAfterTime ? Date.parse(account.tokensValidAfterTime) : NaN
+    if (Number.isFinite(validSince) && Number(decoded.auth_time) * 1000 < validSince)
+      throw Object.assign(new Error('revoked'), { code: 'auth/id-token-revoked' })
     const provider = decoded.firebase?.sign_in_provider
-    await connectDb()
-    const registration = await PushRegistrationModel.exists({ uid: decoded.uid })
     return {
       uid: decoded.uid,
       capabilities: {

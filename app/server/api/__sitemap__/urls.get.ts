@@ -8,11 +8,13 @@ import {
 import { intentsFor, isCurrencyIntent } from '../../../utils/casaIntents'
 import { casaTypePaths } from '../../../utils/casasDirectory'
 import { comparativaFamilySlugs, comparativaPaths } from '../../../utils/comparativas'
-import { entityPageSlugs } from '../../../utils/entityPageSlugs'
+import { cardGuideSlugs, entityPageSlugs } from '../../../utils/entityPageSlugs'
 import { bankPageSlugs, categoryPageSlugs } from '../../../utils/bankosPages'
 import { buildBrandPageIndex } from '../../../utils/bankosBrandPage'
 import { reduceBrands, type BrandsRawData } from '../../../utils/bankosBrands'
 import { getRawCatalog } from '../../utils/bankos'
+import { loadIndexableBankosLocationIds } from '../../utils/bankosLocationIndex'
+import { bankosLocationPath } from '../../../utils/bankosBrandDetail'
 import { convertSlugs } from '../../../utils/convert'
 import { listCurrencySlugs } from '../../../utils/currencyPages'
 import { listFronteraSlugs } from '../../../utils/frontera'
@@ -40,10 +42,19 @@ import { isStoreDirectoryKey } from '../../../utils/storeDirectory'
 import { storeIndexable, type StorePublicProfile } from '../../../utils/storeProfiles'
 import { ChairCatalogProductModel } from '../../models/ChairCatalogProduct'
 import { EquiparItemModel } from '../../models/EquiparItem'
+import { EmprendimientoListingModel } from '../../models/EmprendimientoListing'
+import { AppUyModel } from '../../models/AppUy'
+import { appsHechasShotSrc, isAppStale } from '../../utils/appsHechas'
+import {
+  EMPRENDIMIENTOS_RUBRO_MIN_INDEX,
+  isEmprendimientoRubro,
+} from '../../../utils/emprendimientos'
 import { StoreProfileModel } from '../../models/StoreProfile'
 import { PhoneModelModel } from '../../models/PhoneModel'
 import { MotoMarketSnapshotModel } from '../../models/MotoMarketSnapshot'
 import { MOTO_REPORT_ID } from '../../../utils/motos'
+import { MarketTrendReportModel } from '../../models/MarketTrends'
+import { isReportMonth, reportPath } from '../../../utils/marketTrends'
 import { phoneFreshFloor, phonePublishable, type PhoneModelDoc } from '../../../utils/phones'
 import { listPosts } from '../../utils/blog'
 import { listIssueDates } from '../../utils/newsletterArchive'
@@ -58,6 +69,8 @@ interface SitemapUrl {
   changefreq?: string
   priority?: number
   alternatives?: Array<{ hreflang: string; href: string }>
+  /** Image sitemap entries (`<image:image>`), absolute URLs. */
+  images?: Array<{ loc: string; title?: string }>
 }
 
 // hreflang per core locale (nuxt.config `language`); the extra locales carry their own.
@@ -241,6 +254,21 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
         priority: 0.6,
       })
     )
+    // Las páginas de LOCAL que tienen contenido propio: marca con ficha aceptada y dirección. La
+    // regla es la misma función con la que la página decide su `robots`
+    // (utils/bankosSeo.ts::locationPageIndexable), así el sitemap nunca manda una URL `noindex`.
+    // En su propio try: si `bankosbrandinfos` no contesta se pierden los locales, no las marcas.
+    // Sin `lastmod` por el mismo motivo que las marcas: ni el catálogo ni la ficha dicen cuándo
+    // cambió lo que la página muestra (la ficha se relee cada 180 días aunque no cambie nada).
+    try {
+      const ids = await loadIndexableBankosLocationIds(catalog.data)
+      ids.forEach(id =>
+        urls.push({ loc: bankosLocationPath(id), changefreq: 'weekly', priority: 0.4 })
+      )
+    } catch (locationsError) {
+      complete = false
+      console.warn('Sitemap: no se pudieron leer los locales de descuentos:', locationsError)
+    }
   } catch (brandsError) {
     complete = false
     console.warn('Sitemap: no se pudo leer el catálogo de marcas:', brandsError)
@@ -266,6 +294,10 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
   )
   entityPageSlugs('tarjetas-de-debito').forEach(slug =>
     urls.push({ loc: `/tarjetas-de-debito-uruguay/${slug}`, changefreq: 'monthly', priority: 0.7 })
+  )
+  // «Cómo sacar la tarjeta X»: una guía por ficha, en el mismo slug. Sólo español, como las fichas.
+  cardGuideSlugs().forEach(slug =>
+    urls.push({ loc: `/como-sacar-tarjeta/${slug}`, changefreq: 'monthly', priority: 0.6 })
   )
   // Una página por institución del tarifario IAMC del MSP. Mismo catálogo puro que lee la guarda de
   // la ruta, así que el sitemap no puede declarar un slug que 404ee, y español solamente como las
@@ -426,6 +458,71 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
       console.warn('Failed to add equipar category pages to sitemap:', equiparError)
     }
 
+    // --- /emprendimientos-de-instagram-uruguay/<rubro>: one page per rubro with enough accounts ---
+    // The same gate the page uses for `index, follow` (EMPRENDIMIENTOS_RUBRO_MIN_INDEX): a rubro
+    // with four accounts is a thin page and stays out. The account pages (`/cuenta/<handle>`) are
+    // `noindex` and never enter. Spanish only, like the equipar categories. Own try.
+    try {
+      const rows = await EmprendimientoListingModel.aggregate<{
+        _id: string
+        n: number
+        last: string
+      }>([{ $group: { _id: '$rubro', n: { $sum: 1 }, last: { $max: '$readAt' } } }])
+      for (const row of rows) {
+        if (!isEmprendimientoRubro(row._id) || row.n < EMPRENDIMIENTOS_RUBRO_MIN_INDEX) continue
+        urls.push({
+          loc: `/emprendimientos-de-instagram-uruguay/${row._id}`,
+          lastmod: String(row.last || '').slice(0, 10) || undefined,
+          changefreq: 'daily',
+          priority: 0.5,
+        })
+      }
+    } catch (emprendimientosError) {
+      complete = false
+      console.warn('Failed to add emprendimientos rubro pages to sitemap:', emprendimientosError)
+    }
+
+    // --- /apps-hechas-en-uruguay/<slug>: one page per published project (`hechasenuyapps`) ---
+    // A project whose site has been down for more than 14 days stays out (its page is `noindex`).
+    // Spanish only, like the index. Own try.
+    try {
+      // Each page also declares its screenshots (`<image:image>`) so they can be found in image
+      // search, and the index takes the most recent edit of any project as its `lastmod`.
+      const apps = await AppUyModel.find(
+        { status: 'published' },
+        { _id: 0, slug: 1, name: 1, updatedAt: 1, health: 1, shots: 1 }
+      ).lean<
+        {
+          slug: string
+          name: string
+          updatedAt?: string
+          health?: { downSince: string | null } | null
+          shots?: { kind: string; hash: string }[]
+        }[]
+      >()
+      let latest = ''
+      for (const app of apps) {
+        if (isAppStale(app.health ?? null)) continue
+        const lastmod = String(app.updatedAt || '').slice(0, 10)
+        if (lastmod > latest) latest = lastmod
+        urls.push({
+          loc: `/apps-hechas-en-uruguay/${app.slug}`,
+          lastmod: lastmod || undefined,
+          changefreq: 'weekly',
+          priority: 0.5,
+          images: (app.shots ?? []).map(shot => ({
+            loc: `https://cambio-uruguay.com${appsHechasShotSrc(app.slug, shot.kind, shot.hash)}`,
+            title: `${app.name} en ${shot.kind === 'mobile' ? 'el celular' : 'la computadora'}`,
+          })),
+        })
+      }
+      const index = urls.find(url => url.loc === '/apps-hechas-en-uruguay')
+      if (index && latest && !index.lastmod) index.lastmod = latest
+    } catch (appsHechasError) {
+      complete = false
+      console.warn('Failed to add apps-hechas pages to sitemap:', appsHechasError)
+    }
+
     // --- /tiendas-online-uruguay/<slug>: one page per store profile the backend HAS written ---
     // The stored `indexable` flag is a write-time snapshot (see storeProfiles.ts's own header on
     // why the API routes never trust it either): recomputed here against `now` via `storeIndexable`,
@@ -473,6 +570,30 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
   } catch (carError) {
     complete = false
     console.warn('Failed to add used-car model pages to sitemap:', carError)
+  } finally {
+    await disconnectDbAfterPrerender()
+  }
+
+  // --- Termómetro del mercado: one frozen report per month ----------------------------------
+  // Spanish only, like the newsletter archive. `lastmod` is the report's data day: a frozen report
+  // is never rewritten (saveReportIfAbsent), so the page does not change after it.
+  try {
+    await connectDb()
+    const reports = await MarketTrendReportModel.find({})
+      .select({ _id: 0, key: 1, dataAsOf: 1 })
+      .lean<Array<{ key?: unknown; dataAsOf?: unknown }>>()
+    reports.forEach(({ key, dataAsOf }) => {
+      if (!isReportMonth(key)) return
+      urls.push({
+        loc: reportPath(key),
+        lastmod: typeof dataAsOf === 'string' && isSitemapDay(dataAsOf) ? dataAsOf : undefined,
+        changefreq: 'yearly',
+        priority: 0.6,
+      })
+    })
+  } catch (trendError) {
+    complete = false
+    console.warn('Failed to add market trend reports to sitemap:', trendError)
   } finally {
     await disconnectDbAfterPrerender()
   }

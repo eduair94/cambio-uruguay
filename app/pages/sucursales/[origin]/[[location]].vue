@@ -3,7 +3,7 @@
     <!-- Header Section -->
     <v-row>
       <v-col cols="12">
-        <v-card>
+        <v-card variant="elevated">
           <v-card-title class="d-flex align-center flex-wrap ga-3 py-4">
             <v-icon class="mr-2" color="primary">mdi-bank</v-icon>
             <!-- Mismo caso que /historico/<casa>: la plantilla no emitía ningún encabezado de
@@ -35,7 +35,7 @@
           <v-card-text class="pt-0 pb-2">
             <NuxtLink
               :to="localePath(casaHubPath(origin, Boolean(usdToday)))"
-              class="casa-hub-link d-inline-flex align-center ga-1"
+              class="casa-hub-link cu-link d-inline-flex align-center ga-1"
             >
               <v-icon size="small">mdi-bank-outline</v-icon>
               {{ $t('historical.brandLink', { origin: exchangeHouseName }) }}
@@ -65,7 +65,7 @@
     <!-- Special Messages for Prex and EBROU -->
     <v-row v-if="specialMessage">
       <v-col cols="12">
-        <v-alert type="info" prominent border="start" class="ma-4">
+        <v-alert variant="flat" type="info" prominent class="ma-4">
           <h3>{{ $t('informacionImportante') }}</h3>
           <p>{{ specialMessage }}</p>
         </v-alert>
@@ -73,17 +73,17 @@
     </v-row>
 
     <!-- Loading State -->
-    <v-row v-else-if="pending">
-      <v-col cols="12" class="text-center">
-        <v-progress-circular indeterminate color="primary" size="64" />
-        <p class="mt-4 text-h6">{{ $t('cargandoSucursales') }}</p>
-      </v-col>
-    </v-row>
+    <LoadingState
+      v-else-if="pending"
+      variant="block"
+      min-height="240px"
+      :label="$t('cargandoSucursales')"
+    />
 
     <!-- Error State -->
     <v-row v-else-if="error">
       <v-col cols="12">
-        <v-alert type="error" prominent class="ma-4">
+        <v-alert variant="flat" type="error" prominent class="ma-4">
           <h3>{{ $t('errorCargarDatos') }}</h3>
           <p>{{ error.message || error }}</p>
         </v-alert>
@@ -101,7 +101,7 @@
         />
       </v-col>
       <v-col cols="12">
-        <v-card>
+        <v-card variant="elevated">
           <v-card-title>
             <v-icon start>mdi-table</v-icon>
             {{ $t('listaSucursales') }}
@@ -550,7 +550,7 @@ const mapBranches = computed(() =>
 // Table headers
 const headers = computed(() => [
   { title: t('codigo'), key: 'NroSucursal', width: 100, sortable: true },
-  { title: t('nombre'), key: 'Nombre', sortable: true },
+  { title: t('nombre'), key: 'Nombre', sortable: true, cellProps: { class: 'cu-cell-title' } },
   { title: t('departamento'), key: 'Departamento', sortable: true },
   { title: t('localidad'), key: 'Localidad', sortable: true },
   { title: t('direccion'), key: 'Direccion', sortable: false },
@@ -749,7 +749,7 @@ useHead(() => {
   color: rgb(var(--v-theme-link));
 }
 .suc-chip:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .suc-list {
   columns: 2;
@@ -766,7 +766,7 @@ useHead(() => {
   text-decoration: none;
 }
 .suc-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .text-wrap {
@@ -775,12 +775,9 @@ useHead(() => {
 }
 
 .casa-hub-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
   line-height: 1.4;
 }
 .casa-hub-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

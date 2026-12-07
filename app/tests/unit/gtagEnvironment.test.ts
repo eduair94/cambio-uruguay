@@ -7,7 +7,11 @@ import ts from 'typescript'
 import { withQuery } from 'ufo'
 import { describe, expect, it, vi } from 'vitest'
 import { hasAnalyticsUnsafeQuery } from '../../utils/analyticsUrl'
-import { MEASURE_AUTOMATION_KEY, isAutomatedClient } from '../../utils/automatedClient'
+import {
+  MEASURE_AUTOMATION_KEY,
+  isAutomatedClient,
+  isMarkedInternal,
+} from '../../utils/automatedClient'
 import { isBareRoute } from '../../utils/bareRoutes'
 import { CONSENT_STRICT_REGIONS } from '../../utils/consent'
 
@@ -62,6 +66,7 @@ function setup(environment: string) {
         I18N_MESSAGE_SOURCES: [],
         i18nMessagesVersion: () => 'analyticstest',
       },
+      './utils/deploySkew': { hashedChunkFileNames: () => '', letBuildAssetsFallThrough: () => 1 },
     },
     {
       defineNuxtConfig: (value: unknown) => value,
@@ -126,7 +131,7 @@ function setup(environment: string) {
       resolve(appDir, 'plugins/gtag-init.client.ts'),
       {
         '~/utils/analyticsUrl': { hasAnalyticsUnsafeQuery },
-        '~/utils/automatedClient': { MEASURE_AUTOMATION_KEY, isAutomatedClient },
+        '~/utils/automatedClient': { MEASURE_AUTOMATION_KEY, isAutomatedClient, isMarkedInternal },
         '~/utils/bareRoutes': { isBareRoute },
       },
       {

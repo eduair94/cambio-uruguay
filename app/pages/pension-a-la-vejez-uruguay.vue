@@ -21,7 +21,7 @@
     </p>
 
     <!-- Monto -->
-    <VCard variant="flat" class="amount-card pa-5 mb-6">
+    <VCard variant="flat" class="cu-surface pa-5 mb-6">
       <div class="text-overline mb-1">Monto 2026</div>
       <p class="text-h4 font-weight-bold mb-1">{{ formatUYU(AMOUNT_2026, 0) }} por mes</p>
       <p class="text-body-2 text-medium-emphasis mb-0">
@@ -62,7 +62,7 @@
     </p>
     <VRow class="mb-3">
       <VCol v-for="rule in MEANS_TEST" :key="rule.id" cols="12" md="4">
-        <VCard variant="flat" class="rule-card pa-4 h-100">
+        <VCard variant="flat" class="rule-card cu-surface pa-4 h-100">
           <div class="text-subtitle-1 font-weight-bold mb-1">{{ rule.title }}</div>
           <p class="text-body-2 text-medium-emphasis mb-0">{{ rule.detail }}</p>
         </VCard>
@@ -86,7 +86,7 @@
     </VAlert>
     <VRow class="mb-3">
       <VCol v-for="route in INVALIDITY_ROUTES" :key="route.id" cols="12" md="6">
-        <VCard variant="flat" class="rule-card pa-4 h-100">
+        <VCard variant="flat" class="rule-card cu-surface pa-4 h-100">
           <div class="text-subtitle-1 font-weight-bold mb-1">{{ route.title }}</div>
           <p class="text-body-2 text-medium-emphasis mb-0">{{ route.detail }}</p>
         </VCard>
@@ -133,7 +133,7 @@
         </thead>
         <tbody>
           <tr v-for="row in VS_OTHERS" :key="row.id">
-            <td data-label="Prestación" class="font-weight-medium">{{ row.name }}</td>
+            <td data-label="" class="font-weight-medium">{{ row.name }}</td>
             <td data-label="A cargo de">{{ row.managedBy }}</td>
             <td data-label="A quién le corresponde">{{ row.who }}</td>
           </tr>
@@ -317,14 +317,6 @@ useHead(() => ({
 .table-wrap {
   overflow-x: auto;
 }
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.cu-link:hover {
-  text-decoration: underline;
-}
 .sources {
   padding-left: 1.1rem;
   font-size: 0.9rem;
@@ -338,11 +330,5 @@ useHead(() => ({
 }
 .plain-list li {
   margin-bottom: 6px;
-}
-.amount-card,
-.rule-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
 }
 </style>

@@ -12,17 +12,16 @@
           <strong>{{ countLabel }}</strong>
           <span class="compare-tray__hint">Hasta {{ MONOPATIN_COMPARE_MAX }} modelos</span>
         </p>
-        <ul class="compare-tray__list">
+        <ul class="compare-tray__list cu-list-reset">
           <li v-for="item in items" :key="item.slug" class="compare-tray__item">
             <span class="compare-tray__name">{{ item.name }}</span>
-            <button
-              type="button"
-              class="compare-tray__remove"
+            <VBtn
+              icon="mdi-close"
+              variant="text"
+              size="x-small"
               :aria-label="`Sacar ${item.name} de la comparación`"
               @click="emit('remove', item.slug)"
-            >
-              <VIcon icon="mdi-close" size="16" aria-hidden="true" />
-            </button>
+            />
           </li>
         </ul>
         <div class="compare-tray__actions">
@@ -105,9 +104,6 @@ const link = computed(() => ({
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
   flex: 1 1 280px;
 }
 .compare-tray__item {
@@ -118,18 +114,6 @@ const link = computed(() => ({
   border-radius: 999px;
   background: rgba(var(--v-theme-primary), 0.1);
   font-size: 0.875rem;
-}
-.compare-tray__remove {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  color: inherit;
-}
-.compare-tray__remove:hover,
-.compare-tray__remove:focus-visible {
-  background: rgba(var(--v-theme-on-surface), 0.08);
 }
 .compare-tray__actions {
   display: flex;

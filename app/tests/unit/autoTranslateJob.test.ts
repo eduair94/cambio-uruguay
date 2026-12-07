@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 // @ts-expect-error plain ESM module of the translation scripts
 import {
@@ -14,6 +16,9 @@ import {
   bracketsKept,
   cleanPlainText,
   numbersIn,
+  CURRENCY_SIGNS,
+  figuresKept,
+  spelledFigures,
   templatize,
 } from '../../scripts/i18n/lib/machine-translate.mjs'
 
@@ -158,6 +163,50 @@ describe('auto-translate job: figures', () => {
     expect(templatize('Some pesos', ['25.000'])).toBeNull()
     expect(templatize('Pay 45 now', [])).toBeNull()
     expect(templatize('Only 1 gram', [])).toBe('Only 1 gram')
+  })
+
+  // Sources refused on 2026-11-30 (5.489 Japanese, 5.361 Korean): Spanish numbers past ten,
+  // ordinals and months come back as digits in Japanese, Korean, Chinese and Vietnamese.
+  it('reads the figures a Spanish source spells out: past ten, ordinals, months', () => {
+    const got = spelledFigures(
+      'mayores de dieciocho y menores de veintiún años, la tercera, el 6 de junio, treinta y cinco'
+    )
+    for (const figure of ['18', '21', '3', '6', '30', '35']) expect(got.has(figure)).toBe(true)
+    expect(spelledFigures('Diecisiete puntos de castigo').has('17')).toBe(true)
+    expect(spelledFigures('sin números').size).toBe(0)
+  })
+
+  it('accepts a digit the source spells out, and still refuses an invented one', () => {
+    expect(
+      figuresKept('18歳以上21歳未満', 'mayores de dieciocho y menores de veintiún años', 0)
+    ).toBe(true)
+    expect(figuresKept('17ポイントのペナルティ', 'Diecisiete puntos de castigo', 0)).toBe(true)
+    expect(figuresKept('45ポイント', 'Diecisiete puntos de castigo', 0)).toBe(false)
+    // The [n] token style still may not add any figure: that is how "1 $U ([1])" got in.
+    expect(figuresKept('18歳', 'dieciocho años', 2)).toBe(false)
+  })
+
+  it('keeps a spelled month as text in the template', () => {
+    expect(templatize('2026年6月10日から', ['2026', '10'], 'desde el 10 de junio de 2026')).toBe(
+      '{0}年6月{1}日から'
+    )
+    expect(templatize('6月の売上', [], 'ventas de junio')).toBe('6月の売上')
+    expect(templatize('12月の売上', [], 'ventas de enero')).toBeNull()
+  })
+
+  it('shields the peso sign: Google reads a bare "$" as the US dollar', () => {
+    // Audit of 2026-11-30: "$ {1} por mes" → "US$ {1}" (pt), "{1} đô la Mỹ" (vi), 24.563 in memory.
+    expect(CURRENCY_SIGNS).toEqual(['US$', 'U$S', '$U', '$'])
+    const job = readFileSync(
+      fileURLToPath(new URL('../../scripts/i18n/autotranslate-job.mjs', import.meta.url)),
+      'utf8'
+    )
+    expect(job).toMatch(/\.\.\.CURRENCY_SIGNS,/)
+  })
+
+  it('refuses a template where a real figure and a spelled one share digits', () => {
+    // "el 6 de junio": which 6 is the day? Guessing stores the month in place of the day.
+    expect(templatize('6月6日', ['6'], 'el 6 de junio')).toBeNull()
   })
 })
 

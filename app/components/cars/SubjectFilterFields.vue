@@ -29,14 +29,21 @@
         @update:model-value="value => set('kmMax', value)"
       />
     </div>
+    <!-- El borrador es todo texto: la lista viaja separada por coma, como en la URL. -->
     <VSelect
-      :model-value="model.fuel"
+      :model-value="model.fuel ? model.fuel.split(',') : []"
       :items="fuelItems"
       label="Combustible"
+      placeholder="Cualquier combustible"
+      persistent-placeholder
+      multiple
+      chips
+      closable-chips
+      clearable
       density="comfortable"
       variant="outlined"
       hide-details
-      @update:model-value="value => set('fuel', value)"
+      @update:model-value="(value: string[] | null) => set('fuel', (value ?? []).join(','))"
     />
     <VSelect
       :model-value="model.body"
@@ -112,10 +119,7 @@ function set(key: keyof CarSubjectDraft, value: string | null): void {
   model.value = { ...model.value, [key]: value ?? '' }
 }
 
-const fuelItems = [
-  { title: 'Cualquier combustible', value: '' },
-  ...CAR_FUELS.map(value => ({ title: CAR_FUEL_LABELS[value], value })),
-]
+const fuelItems = CAR_FUELS.map(value => ({ title: CAR_FUEL_LABELS[value], value }))
 const bodyItems = [
   { title: 'Cualquier carrocería', value: '' },
   ...CAR_BODY_TYPES.map(value => ({ title: CAR_BODY_LABELS[value], value })),

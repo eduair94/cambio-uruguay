@@ -77,9 +77,15 @@
       </v-col>
     </v-row>
 
-    <v-alert v-if="!filtered.length" type="info" variant="tonal" density="comfortable" class="mb-4">
-      Ningún programa coincide con el filtro.
-    </v-alert>
+    <EmptyResults
+      v-if="!filtered.length"
+      title="Ningún programa coincide con el filtro"
+      clearable
+      class="mb-4"
+      @clear="clearFilters"
+    >
+      Probá con otra palabra o con todas las categorías.
+    </EmptyResults>
 
     <!-- Fichas -->
     <v-expansion-panels variant="accordion" class="mb-6">
@@ -107,9 +113,7 @@
           <p class="text-body-2 mb-3">{{ c.cost }}</p>
 
           <h3 class="text-subtitle-2 mb-1">Cómo se obtiene</h3>
-          <ol class="text-body-2 pl-5 mb-3">
-            <li v-for="(step, i) in c.howToGet" :key="i" class="mb-1">{{ step }}</li>
-          </ol>
+          <StepList :steps="c.howToGet" class="text-body-2 mb-3" />
 
           <template v-if="c.requirements.length">
             <h3 class="text-subtitle-2 mb-1">Requisitos</h3>
@@ -223,6 +227,11 @@ const myths = MEMBERSHIP_MYTHS
 const search = ref('')
 const category = ref<'__all__' | MembershipCategory>('__all__')
 const onlyFree = ref(false)
+function clearFilters() {
+  search.value = ''
+  category.value = '__all__'
+  onlyFree.value = false
+}
 
 const freeCount = computed(() => cards.filter(c => c.isFree).length)
 

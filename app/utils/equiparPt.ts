@@ -145,6 +145,11 @@ export const equiparPt: EquiparCopy = {
       hint: 'O mesmo levantamento, em detalhe',
     },
     {
+      to: '/cortadoras-de-cesped-uruguay',
+      label: 'Cortadores de grama',
+      hint: 'Tratores e cortadores (em espanhol)',
+    },
+    {
       to: '/precios-de-supermercado-uruguay',
       label: 'Preços de supermercado',
       hint: 'O que custa encher a geladeira',

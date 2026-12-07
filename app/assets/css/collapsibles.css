@@ -1,0 +1,97 @@
+/* assets/css/collapsibles.css
+ *
+ * The one look of every collapsible on the site (VExpansionPanels). Its own file
+ * because it lives in a cascade layer and legacy-vuetify.css is deliberately
+ * unlayered (tests/unit/breadcrumbsCss.test.ts).
+ */
+
+/* ───────────────────────────────────────────────────────────────────────────
+ * Collapsibles: one look for every VExpansionPanels on the site.
+ *
+ * Since 2026-11-30 everything that folds is a VExpansionPanel (DESIGN.md,
+ * «Collapsibles»; single blocks through components/CollapsibleSection.vue).
+ * Until then 60 hand-made <details> (each with its own triangle, border and
+ * no animation) sat next to 140 Vuetify accordions with the library look:
+ * a drop shadow, a 1.0 line-height that crushed two-line questions, a header
+ * that jumped from 48 to 64 px on opening, and an up/down icon swap.
+ *
+ * The standard: a thin border and 12 px corners instead of a shadow (DESIGN.md,
+ * Flat Until Needed), a semibold header that wraps at 1.5 with the same
+ * height open and closed, and one chevron that turns 180° (VExpansionPanels
+ * defaults `collapseIcon: '$expand'` in utils/vuetifyDefaults.ts, and `rounded:
+ * true` there too, or Vuetify stamps `rounded-0` on every accordion). The height
+ * is animated by Vuetify's own expand transition.
+ *
+ * In `@layer vuetify-overrides.cu-panels`: it beats Vuetify's component CSS and
+ * still loses to the utilities (`rounded-0`, `elevation-2`, `bg-transparent`)
+ * and to any page rule, so a page that styles its panels keeps doing so.
+ * Regression check: tests/unit/collapsiblesVuetify.test.ts.
+ * ─────────────────────────────────────────────────────────────────────────── */
+@layer vuetify-overrides.cu-panels {
+  .v-expansion-panels {
+    --cu-panel-line: rgba(var(--v-border-color), var(--v-border-opacity));
+    border-radius: 12px;
+  }
+
+  .v-expansion-panel__shadow {
+    box-shadow: none;
+  }
+
+  /* The accordion (the site default) is one bordered box; Vuetify's own divider
+   * (`::after`) separates its rows, and its first and last rows inherit the box's
+   * corners. */
+  .v-expansion-panels--variant-accordion {
+    border: thin solid var(--cu-panel-line);
+  }
+
+  /* The other variants keep their separated cards: each card gets the border. */
+  .v-expansion-panels:not(.v-expansion-panels--variant-accordion) > .v-expansion-panel {
+    border: thin solid var(--cu-panel-line);
+  }
+  .v-expansion-panels:not(.v-expansion-panels--variant-accordion) > .v-expansion-panel::after {
+    opacity: 0;
+  }
+
+  .v-expansion-panel-title {
+    gap: 12px;
+    min-height: 52px;
+    padding: 14px 20px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .v-expansion-panel--active > .v-expansion-panel-title:not(.v-expansion-panel-title--static) {
+    min-height: 52px;
+  }
+
+  .v-expansion-panel-title__icon {
+    flex-shrink: 0;
+    color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  }
+  .v-expansion-panel-title__icon .v-icon {
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .v-expansion-panel-title--active .v-expansion-panel-title__icon .v-icon {
+    transform: rotate(180deg);
+  }
+
+  /* 8px bajo el título: con 2px el cuerpo arrancaba pegado a la franja del encabezado abierto. */
+  .v-expansion-panel-text__wrapper {
+    padding: 8px 20px 20px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 599.98px) {
+    .v-expansion-panel-title {
+      padding-inline: 16px;
+    }
+    .v-expansion-panel-text__wrapper {
+      padding-inline: 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .v-expansion-panel-title__icon .v-icon {
+      transition: none;
+    }
+  }
+}

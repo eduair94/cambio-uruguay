@@ -32,6 +32,7 @@ const { smAndDown } = useDisplay()
       <span class="presentation-launch__thumb" aria-hidden="true">
         <img
           v-if="!coverFailed"
+          class="cu-cover"
           :src="cover"
           alt=""
           width="96"
@@ -103,12 +104,6 @@ const { smAndDown } = useDisplay()
   border-radius: 8px;
   background: #0d1a2d;
 }
-.presentation-launch__thumb img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 .presentation-launch__play {
   position: absolute;
   inset: 0;
@@ -128,7 +123,7 @@ const { smAndDown } = useDisplay()
   min-width: 0;
 }
 .presentation-launch__text strong {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.975rem;
 }
 .presentation-launch__text span {

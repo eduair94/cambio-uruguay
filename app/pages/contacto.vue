@@ -2,8 +2,8 @@
 <template>
   <div class="legal-page">
     <VContainer>
-      <header class="text-center pt-2 pb-6 py-md-12">
-        <VChip class="mb-4" color="primary" size="small" variant="tonal">
+      <header class="cu-page-head text-center pt-0 pb-6 py-md-12">
+        <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
           <VIcon start size="small">mdi-email-outline</VIcon>
           {{ t('legal.contactNav') }}
         </VChip>
@@ -27,23 +27,21 @@
             </a>
           </VCard>
 
-          <VCard class="pa-6" variant="outlined">
+          <section>
             <h2 class="text-h6 font-weight-bold mb-4">{{ t('legal.contact.socialTitle') }}</h2>
-            <div class="d-flex flex-wrap ga-2">
-              <VBtn
+            <RowList>
+              <RowItem
                 v-for="s in socials"
                 :key="s.label"
                 :href="s.href"
                 target="_blank"
                 rel="noopener noreferrer"
-                variant="tonal"
-                color="primary"
+                :icon="s.icon"
               >
-                <VIcon start>{{ s.icon }}</VIcon>
-                {{ s.label }}
-              </VBtn>
-            </div>
-          </VCard>
+                {{ s.label }}</RowItem
+              >
+            </RowList>
+          </section>
         </VCol>
       </VRow>
     </VContainer>
@@ -144,12 +142,12 @@ useHead({
   line-height: 1.7;
 }
 .contact-email {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
   font-weight: 700;
   word-break: break-all;
 }
 .contact-email:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

@@ -5,6 +5,7 @@
 // SDK. Go through loadFirebaseAuth() in ./firebaseLazy, which loads it on first use.
 import { getApps, initializeApp } from 'firebase/app'
 import { getAuth, type Auth } from 'firebase/auth'
+import { firebaseAuthDomainFor } from '../utils/firebaseAuthDomain'
 
 export {
   GoogleAuthProvider,
@@ -34,7 +35,7 @@ export function initFirebaseApp(cfg: FirebasePublicConfig): void {
   if (getApps().length) return
   initializeApp({
     apiKey: cfg.apiKey,
-    authDomain: cfg.authDomain,
+    authDomain: firebaseAuthDomainFor(cfg.authDomain, window.location.host),
     projectId: cfg.projectId,
     appId: cfg.appId,
     messagingSenderId: cfg.messagingSenderId,

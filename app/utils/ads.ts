@@ -81,6 +81,8 @@ const NO_ADS = [
   // panel privado.
   '/opinion-alquileres',
   '/opiniones-alquileres',
+  // La opinión detallada del sitio: un formulario, no una página para monetizar.
+  '/opinion-detallada',
   '/contactos-comerciales',
   // Los hilos de Reddit para contestar: casi todo el texto es de Reddit citado, y AdSense trata un
   // anuncio al lado de contenido ajeno como contenido raspado — una sanción a la cuenta, no a la página.
@@ -163,6 +165,8 @@ export function adsFlagOn(value: unknown): boolean {
  */
 const LIGHT = [
   '/autos-usados-uruguay/comparar',
+  // El comparador de avisos de motos (23/11/2026): la misma herramienta, la misma unidad única.
+  '/motos-usadas-uruguay/comparar',
   '/',
   // Un planificador es un instrumento: una sola unidad, que no se meta en la tabla.
   '/meal-prep-uruguay',
@@ -180,6 +184,10 @@ const LIGHT = [
   '/casa',
   '/casas-de-cambio',
   '/casa-de-cambio-cerca-de-mi',
+  // La cobertura por departamento (2/12/2026) es el registro de sucursales ordenado por alcance:
+  // dos tablas que se escanean y se cierran, no una lectura larga. Una unidad después del
+  // contenido, como las demás superficies de datos del directorio.
+  '/casas-de-cambio-en-el-interior-uruguay',
   '/sucursales',
   '/frontera',
   '/mapa',

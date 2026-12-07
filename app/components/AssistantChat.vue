@@ -45,20 +45,20 @@
               >¿Preferís usar tu propia clave de Gemini?</VExpansionPanelTitle
             >
             <VExpansionPanelText>
-              <ol class="key-steps mb-3">
-                <li class="text-body-2">
+              <StepList class="mb-3">
+                <StepListItem :n="1" class="text-body-2">
                   Entrá a
                   <a
                     href="https://aistudio.google.com/apikey"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="cu-link"
+                    class="chat-link"
                     >Google AI Studio</a
                   >
                   y tocá «Create API key» (gratis, sin tarjeta).
-                </li>
-                <li class="text-body-2">Copiala y pegala acá.</li>
-              </ol>
+                </StepListItem>
+                <StepListItem :n="2" class="text-body-2">Copiala y pegala acá.</StepListItem>
+              </StepList>
               <form class="d-flex flex-column ga-2" @submit.prevent="connectGemini()">
                 <VTextField
                   v-model="keyInput"
@@ -99,9 +99,9 @@
               <AssistantMark :size="20" />
               Asistente
             </span>
-            <span class="chat-status">
+            <span class="chat-status" :title="connectionLabel">
               <span class="chat-status-dot" aria-hidden="true" />
-              {{ connectionLabel }}
+              <span class="chat-status-text">{{ connectionLabel }}</span>
             </span>
           </div>
           <VSpacer />
@@ -223,16 +223,18 @@
                     v-if="i === messages.length - 1 && !busy && m.followUps?.length"
                     class="follow-ups"
                   >
-                    <button
+                    <VBtn
                       v-for="question in m.followUps"
                       :key="question"
-                      type="button"
-                      class="follow-up"
+                      variant="outlined"
+                      color="link"
+                      rounded="pill"
+                      append-icon="mdi-arrow-right"
+                      class="text-none"
                       @click="send(question)"
                     >
                       {{ question }}
-                      <VIcon icon="mdi-arrow-right" size="14" />
-                    </button>
+                    </VBtn>
                   </div>
                 </div>
               </div>
@@ -454,6 +456,7 @@ interface ChatMessage {
 const FAMILY_LABEL: Record<ToolFamily, string> = {
   alquileres: 'alquileres',
   autos: 'autos',
+  computadoras: 'computadoras',
   productos: 'productos',
   cambio: 'cotizaciones',
   sitio: 'guías del sitio',
@@ -520,6 +523,7 @@ const KICKER: Record<AiPromptExample['vertical'], { kicker: string; icon: string
   sitio: { kicker: 'Guías', icon: FAMILY_ICON.sitio },
   alquileres: { kicker: 'Alquileres', icon: FAMILY_ICON.alquileres },
   autos: { kicker: 'Autos', icon: FAMILY_ICON.autos },
+  computadoras: { kicker: 'Computadoras', icon: FAMILY_ICON.computadoras },
   productos: { kicker: 'Productos', icon: FAMILY_ICON.productos },
 }
 const baseSuggestions = [
@@ -811,12 +815,6 @@ onMounted(async () => {
   border-radius: 16px;
   overflow: visible;
 }
-.key-steps {
-  padding-left: 1.2rem;
-}
-.key-steps li {
-  margin-bottom: 4px;
-}
 .pending {
   background: rgba(var(--v-theme-primary), 0.08);
   border-radius: 8px;
@@ -875,10 +873,14 @@ onMounted(async () => {
   color: rgba(var(--v-theme-on-surface), 0.66);
 }
 .chat-status-dot {
+  flex-shrink: 0;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: rgb(var(--v-theme-success));
+}
+.chat-status-text {
+  min-width: 0;
 }
 
 .welcome {
@@ -1049,7 +1051,7 @@ onMounted(async () => {
   padding: 4px 8px;
 }
 .answer :deep(a),
-.cu-link {
+.chat-link {
   color: rgb(var(--v-theme-link));
   font-weight: 600;
 }
@@ -1073,27 +1075,6 @@ onMounted(async () => {
   gap: 8px;
   margin-top: 8px;
 }
-.follow-up {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 40px;
-  padding: 8px 16px;
-  border: 1px solid rgba(var(--v-theme-primary), 0.4);
-  border-radius: 999px;
-  background: transparent;
-  color: rgb(var(--v-theme-link));
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.4;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 160ms ease-out;
-}
-.follow-up:hover {
-  background: rgba(var(--v-theme-primary), 0.08);
-}
-
 .chat-error {
   margin-top: 16px;
 }
@@ -1172,6 +1153,38 @@ onMounted(async () => {
 }
 
 @media (max-width: 599.98px) {
+  /* One row on a phone. Wrapping, the bar took three (the title, the status broken over two lines,
+     then the buttons): ~130px of a 700px screen, before the keyboard takes half of the rest. The
+     status keeps one line under the title, cut with an ellipsis; the whole of it is its tooltip. */
+  .chat-bar {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .chat-bar > .v-btn {
+    flex-shrink: 0;
+  }
+  .chat-heading {
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+  .chat-status {
+    max-width: 100%;
+    gap: 6px;
+    font-size: 0.75rem;
+  }
+  .chat-status-text {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .is-fullscreen .chat-bar,
+  .is-fullscreen .chat-bar.docked {
+    padding-top: calc(4px + env(safe-area-inset-top, 0px));
+    padding-bottom: 4px;
+  }
   .bubble {
     max-width: 92%;
   }
@@ -1186,9 +1199,6 @@ onMounted(async () => {
   }
   .turn-body {
     padding-top: 0;
-  }
-  .follow-up {
-    min-height: 44px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

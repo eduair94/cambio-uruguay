@@ -6,6 +6,10 @@ FIRST VIEWPORT: Title with the key-facts strip, the cover photo with its counter
 FORM: A portal-style property page (Mercado Libre / InfoCasas grammar) with the site's provenance demoted to footnotes, never removed.
 -->
 <script setup lang="ts">
+import { useRentalFamilyCrumbs } from '~/composables/useRentalFamilyCrumbs'
+import type { RentalCrumb } from '~/utils/rentalFamily'
+import RentalPhotoFacts from '~/components/rentals/RentalPhotoFacts.vue'
+import RentalReactionVideos from '~/components/rentals/RentalReactionVideos.vue'
 import BudgetPlanner from '~/components/rentals/BudgetPlanner.vue'
 import PropertyGallery from '~/components/rentals/PropertyGallery.vue'
 import { rentalPageMessages } from '~/utils/rentalPageMessages'
@@ -14,6 +18,7 @@ import { rentalPageSchema } from '~/utils/rentalPageSeo'
 import {
   rentalDisplayBarrio,
   rentalDisplayPlace,
+  rentalDisplayTitle,
   rentalDisplayZone,
   rentalPlaceTitleCase,
 } from '~/utils/rentalDisplayPlace'
@@ -27,6 +32,7 @@ import {
 import {
   RENTAL_GUARANTEE_PUBLISHED,
   RENTAL_SOURCE_LABEL,
+  rentalAdvertiserLine,
   rentalValidKey,
   totalMonthlyUyu,
   type RentalOffer,
@@ -58,6 +64,7 @@ import {
   rentalPropertyPath,
   rentalReturnPath,
   rentalStreet,
+  rentalTight,
   RENTAL_RETURN_STORAGE,
 } from '~/utils/rentalPresentation'
 
@@ -70,6 +77,7 @@ defineI18nRoute({ locales: ['es'] })
 const { t, locale } = useI18n({ useScope: 'local', messages: rentalPageMessages })
 const localePath = useLocalePath()
 const route = useRoute()
+const router = useRouter()
 const propertyKey = computed(() => String(route.params.key || ''))
 const availability = useRentalAvailability()
 const { data, pending, error, refresh } = await useAsyncData<RentalPageResponse>(
@@ -151,11 +159,12 @@ const seen = computed(() =>
 )
 const money = (value: number, currency: RentalOffer['currency'] = 'UYU') =>
   rentalMoney(value, currency, locale.value)
-/** Para rangos: "$ 37.000 – $ 42.000" se parte en el guion, nunca entre "$" y el número. */
-const tightMoney = (value: number) => money(value).replace(' ', '\u00A0')
 const date = (value: string | null | undefined) =>
   rentalDate(value, locale.value) || t('notPublished')
 const title = computed(() => property.value?.title || t('unavailableTitle'))
+// What the reader sees: a title the portal wrote in capitals gets the card's casing (the H1 of a
+// ficha shouted «APARTAMENTO 2 DORMITORIOS MALVIN»); the page title and JSON-LD keep the source's.
+const displayTitle = computed(() => rentalDisplayTitle(title.value))
 const uncertainData = computed(() =>
   data.value?.seo.reasons.some(
     reason =>
@@ -205,16 +214,9 @@ const guarantees = computed(() =>
     .filter(value => RENTAL_GUARANTEE_PUBLISHED.includes(value))
     .map(value => t(value))
 )
-const sellerType = (offer: RentalOffer) =>
-  t(
-    offer.sellerType === 'particular'
-      ? 'individual'
-      : offer.sellerType === 'inmobiliaria'
-        ? 'agency'
-        : 'notPublished'
-  )
-const seller = (offer: RentalOffer) =>
-  [offer.sellerName, sellerType(offer)].filter(Boolean).join(' · ')
+// "Inmobiliaria · Grupo Avanza", "Anunciante sin identificar": the same line as the cards and the
+// map. The name is already empty for a personal profile (`publicSellerName`, server side).
+const seller = (offer: RentalOffer) => rentalAdvertiserLine(offer, t)
 const parkingSpaces = computed(
   () => selectedOffer.value?.parkingSpaces ?? property.value?.parkingSpaces ?? 0
 )
@@ -347,6 +349,8 @@ const photos = computed(() => (property.value ? rentalPhotos(property.value) : [
 const saved = ref(emptyRentalSaved())
 const favorite = computed(() => saved.value.favorites.some(item => item.key === propertyKey.value))
 const returnPath = ref('')
+/** La entrada anterior del historial es la búsqueda de alquileres (ver el botón «Volver»). */
+const historyBack = ref(false)
 const notice = ref('')
 const snackbar = ref(false)
 const checked = ref<string[]>([])
@@ -395,6 +399,19 @@ const branches = computed(() =>
         },
       ]
     : []
+)
+// La invitación del final (experimento A/B `seguimiento`): alquileres nuevos en el mismo barrio.
+declareFollowUpAlert(() =>
+  property.value?.department
+    ? {
+        kind: 'rental-search',
+        filters: {
+          department: property.value.department,
+          neighborhood: property.value.neighborhood || undefined,
+        },
+        hasHost: false,
+      }
+    : null
 )
 const nearbyLink = computed(() => ({
   path: localePath('/alquileres-uruguay'),
@@ -452,21 +469,17 @@ const barrioCrumb = computed(() =>
     ? { name: rentalPlaceTitleCase(barrioLink.value.label), path: barrioLink.value.path }
     : null
 )
-const breadcrumbs = computed(() => {
-  const crumbs = [
-    { title: t('country'), to: localePath('/') },
-    { title: t('search'), to: localePath('/alquileres-uruguay') },
-  ]
-  if (!barrioCrumb.value) return [...crumbs, { title: zone.value || t('overview'), disabled: true }]
-  return [
-    ...crumbs,
-    { title: barrioCrumb.value.name, to: barrioCrumb.value.path },
-    {
-      title: snippet.value ? rentalPageCrumb(snippet.value, locale.value) : title.value,
-      disabled: true,
-    },
-  ]
-})
+const crumbTrail = computed<RentalCrumb[]>(() =>
+  barrioCrumb.value
+    ? [
+        { title: barrioCrumb.value.name, to: barrioCrumb.value.path },
+        {
+          title: snippet.value ? rentalPageCrumb(snippet.value, locale.value) : displayTitle.value,
+        },
+      ]
+    : [{ title: zone.value || t('overview') }]
+)
+const breadcrumbs = useRentalFamilyCrumbs(crumbTrail)
 function notify(message: string) {
   notice.value = message
   snackbar.value = true
@@ -528,6 +541,9 @@ onMounted(() => {
   } catch {
     /* The directory link remains available. */
   }
+  // vue-router guarda en `history.state.back` la ruta de la entrada anterior de ESTA pestaña.
+  const back = (window.history.state as { back?: unknown } | null)?.back
+  historyBack.value = typeof back === 'string' && rentalReturnPath(back) !== null
   window.addEventListener('storage', onStorage)
 })
 onBeforeUnmount(() => {
@@ -643,9 +659,12 @@ useHead(() => ({
                   property.value.department
                 ),
                 breadcrumbs: [
-                  { name: t('country'), url: `https://cambio-uruguay.com${localePath('/')}` },
                   {
-                    name: t('title'),
+                    name: breadcrumbs.value[0]!.title,
+                    url: `https://cambio-uruguay.com${localePath('/')}`,
+                  },
+                  {
+                    name: breadcrumbs.value[1]!.title,
                     url: `https://cambio-uruguay.com${localePath('/alquileres-uruguay')}`,
                   },
                   ...(barrioCrumb.value
@@ -674,7 +693,20 @@ useHead(() => ({
     <!-- `rental_breadcrumb`: the crumbs on a wide screen, the back button that replaces them on a
          phone (the crumbs hide under 600px). Same block, same area. -->
     <div class="rental-page__topbar" data-link-area="rental_breadcrumb">
+      <!-- Si la página anterior es la búsqueda, «Volver» es el «atrás» del navegador: así la lista
+           vuelve con su ventana cargada y a la altura del aviso. Un enlace nuevo la arrancaba en el
+           primer resultado (queja del dueño, 3/12/2026). -->
       <VBtn
+        v-if="historyBack"
+        :href="returnPath || localePath('/alquileres-uruguay')"
+        variant="text"
+        prepend-icon="mdi-arrow-left"
+        class="rental-page__back cu-btn-flush"
+        @click.prevent="router.back()"
+        >{{ t('back') }}</VBtn
+      >
+      <VBtn
+        v-else
         :to="returnPath || localePath('/alquileres-uruguay')"
         variant="text"
         prepend-icon="mdi-arrow-left"
@@ -694,7 +726,9 @@ useHead(() => ({
       data-testid="rental-page-unavailable"
     >
       <div class="rental-page__unavailable-text">
-        <h1>{{ t(failureCode === 404 ? 'unavailableTitle' : 'unavailableError') }}</h1>
+        <h1 class="cu-section-title">
+          {{ t(failureCode === 404 ? 'unavailableTitle' : 'unavailableError') }}
+        </h1>
         <p v-if="gone?.gone.lastSeen" class="rental-page__gone-seen">
           {{ t('goneLastSeen', { date: date(gone.gone.lastSeen) }) }}
         </p>
@@ -716,7 +750,7 @@ useHead(() => ({
       <div class="rental-page__unavailable-text">
         <p>{{ t(failureCode === 404 ? 'unavailableHint' : 'unavailableRetry') }}</p>
         <VBtn v-if="failureCode !== 404" color="primary" @click="refresh()">{{ t('retry') }}</VBtn>
-        <div v-else class="rental-page__gone-links">
+        <div v-else class="rental-page__gone-links cu-actions">
           <VBtn v-if="goneBrowse" color="primary" :to="goneBrowse.path">{{
             t('goneBrowse', { name: goneBrowse.label })
           }}</VBtn>
@@ -745,9 +779,11 @@ useHead(() => ({
       <article class="rental-page__main">
         <header class="rental-page__heading">
           <div class="rental-page__heading-row">
-            <div class="rental-page__heading-text">
+            <!-- cu-keep-together: an Auto Ads unit placed between the kicker and the title goes after
+                 the address instead (critical.css); the ad keeps its slot. -->
+            <div class="rental-page__heading-text cu-keep-together">
               <p class="rental-page__zone">{{ typeLabel }} · {{ zone }}</p>
-              <h1>{{ title }}</h1>
+              <h1 class="cu-section-title">{{ displayTitle }}</h1>
               <p v-if="street" class="rental-page__street">
                 <VIcon icon="mdi-map-marker-outline" size="18" aria-hidden="true" />{{ street }}
               </p>
@@ -839,7 +875,14 @@ useHead(() => ({
             </ul>
           </template>
           <p class="rental-page__note">{{ t('sourceFacts') }}</p>
+          <!-- Lo que las FOTOS del aviso elegido muestran y el aviso no dice, rotulado como visto por
+               una IA (utils/photoFactsPublic.ts). Lo pide el navegador: no cambia el HTML de la ficha. -->
+          <RentalPhotoFacts :property-key="propertyKey" :listing-id="selectedOffer.listingId" />
         </section>
+        <!-- Los videos de canales que comentan alquileres donde apareció este aviso, confirmado
+             comparando cuadros del video con sus fotos (docs/app/RENTAL_REACTIONS.md). Lo pide el
+             navegador: no cambia el HTML de la ficha. -->
+        <RentalReactionVideos :property-key="propertyKey" />
         <!-- La variación del AVISO elegido, no de la vivienda: la misma vivienda publicada en tres
              portales tiene tres precios pedidos, y promediarlos sería un número que nadie publicó. -->
         <section
@@ -943,6 +986,14 @@ useHead(() => ({
           </div>
           <PropertyNearbyServices operation="rent" :property-key="property.key" />
           <RentalsZoneServicesPanel v-if="property.officialZone" :zone="property.officialZone" />
+          <RentalsZoneBars
+            class="rental-page__zone-bars"
+            :place="{
+              zone: property.officialZone?.zone,
+              department: property.department,
+              neighborhood: property.neighborhood,
+            }"
+          />
         </section>
         <section
           v-if="market?.status !== 'not_comparable'"
@@ -958,7 +1009,11 @@ useHead(() => ({
               </div>
               <div v-if="market.p25RentUyu !== null && market.p75RentUyu !== null">
                 <dt>{{ t('middleRange') }}</dt>
-                <dd>{{ tightMoney(market.p25RentUyu) }} – {{ tightMoney(market.p75RentUyu) }}</dd>
+                <!-- Se parte en el guion, nunca entre «$» y el número. -->
+                <dd>
+                  {{ rentalTight(money(market.p25RentUyu)) }} –
+                  {{ rentalTight(money(market.p75RentUyu)) }}
+                </dd>
               </div>
             </dl>
             <p v-if="difference !== null" class="rental-page__verdict">
@@ -1069,14 +1124,13 @@ useHead(() => ({
               </dl>
               <PropertyAdvertiserContact :publisher="offer" />
               <p class="rental-page__offer-seen">{{ t('seen', { date: date(offer.lastSeen) }) }}</p>
-              <details class="rental-page__offer-more">
-                <summary>{{ t('advertData') }}</summary>
+              <CollapsibleSection class="rental-page__offer-more" :title="t('advertData')">
                 <p>{{ t('originalTitle', { title: offer.title }) }}</p>
                 <p>{{ t('advertReference', { source: source(offer), id: offer.listingId }) }}</p>
                 <p v-if="offer.publishedAt">
                   {{ t('publishedDate', { date: date(offer.publishedAt) }) }}
                 </p>
-              </details>
+              </CollapsibleSection>
               <div class="rental-page__offer-actions">
                 <VBtn
                   v-if="offers.length > 1"
@@ -1116,11 +1170,11 @@ useHead(() => ({
           </div>
           <ul class="rental-page__questions">
             <li v-for="question in questions" :key="question">
-              <label
-                ><input v-model="checked" type="checkbox" :value="question" /><span>{{
-                  t(question)
-                }}</span></label
-              >
+              <VCheckbox v-model="checked" :value="question" color="primary" hide-details>
+                <template #label>
+                  <span :class="{ 'is-done': checked.includes(question) }">{{ t(question) }}</span>
+                </template>
+              </VCheckbox>
             </li>
           </ul>
           <VBtn
@@ -1213,7 +1267,9 @@ useHead(() => ({
           </div>
           <div class="rental-page__monthly-total">
             <dt>{{ t('monthlyTotal') }}</dt>
-            <dd>{{ total === null ? t('notPublished') : money(total) }}</dd>
+            <dd :class="{ 'rental-page__monthly-total--missing': total === null }">
+              {{ total === null ? t('notPublished') : money(total) }}
+            </dd>
           </div>
         </dl>
         <p class="rental-page__note">
@@ -1251,10 +1307,7 @@ useHead(() => ({
             />
             <span
               ><span class="rental-page__publisher-label">{{ t('publisher') }}</span>
-              <strong>{{ selectedOffer.sellerName || sellerType(selectedOffer) }}</strong>
-              <template v-if="selectedOffer.sellerName">
-                · {{ sellerType(selectedOffer) }}</template
-              >
+              <strong>{{ seller(selectedOffer) }}</strong>
             </span>
           </p>
           <PropertyAdvertiserContact :publisher="selectedOffer" compact />
@@ -1385,12 +1438,12 @@ useHead(() => ({
    was silently flattening seventeen blocks to zero — the amenity chips sat flush against their
    own heading. `:where()` scores zero, so the reset still clears the UA margins and every class
    below still wins. Medido en producción antes y después; ver docs/app/CSS_RESET_SPECIFICITY.md. */
-:where(.rental-page) :where(h1, h2, h3, p, ul, ol, dl, dd) {
-  margin: 0;
+@layer vuetify-overrides.cu-reset {
+  :where(.rental-page) :where(h1, h2, h3, p, ul, ol, dl, dd) {
+    margin: 0;
+  }
 }
 .rental-page h1 {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  line-height: 1.2;
   text-wrap: balance;
   margin: 4px 0 8px;
 }
@@ -1422,7 +1475,6 @@ useHead(() => ({
 }
 .rental-page a:focus-visible,
 .rental-page button:focus-visible,
-.rental-page summary:focus-visible,
 .rental-page input:focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: 3px;
@@ -1447,6 +1499,9 @@ useHead(() => ({
 }
 .rental-page__heading-text {
   min-width: 0;
+}
+.rental-page__zone-bars {
+  margin-top: 16px;
 }
 .rental-page__zone {
   font-size: 0.8rem;
@@ -1561,8 +1616,7 @@ useHead(() => ({
 }
 .rental-page__stay {
   background: rgba(var(--v-theme-warning), 0.14);
-  border-left: 3px solid rgb(var(--v-theme-warning));
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 8px 10px;
 }
 .rental-page__note {
@@ -1657,7 +1711,7 @@ useHead(() => ({
   font-size: 0.875rem;
 }
 .rental-page__amenities .v-icon {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .rental-page__description {
   margin-top: 12px;
@@ -1787,21 +1841,13 @@ useHead(() => ({
   color: rgba(var(--v-theme-on-surface), 0.72);
 }
 .rental-page__offer-more {
-  margin-top: 4px;
-  font-size: 0.8rem;
-  color: rgba(var(--v-theme-on-surface), 0.72);
-}
-.rental-page__offer-more summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  cursor: pointer;
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
+  margin-top: 8px;
 }
 /* "Referencia en InfoCasas: infocasas:194222908" es una sola palabra de 30 caracteres. */
 .rental-page__offer-more p {
   overflow-wrap: anywhere;
+  font-size: 0.8rem;
+  color: rgba(var(--v-theme-on-surface), 0.72);
 }
 .rental-page__offer-more p + p {
   margin-top: 4px;
@@ -1858,6 +1904,12 @@ useHead(() => ({
 .rental-page__monthly-total dd {
   font-size: 1.375rem;
   font-variant-numeric: tabular-nums;
+}
+/* A missing total is a note, not a price: it does not get the figure's size and weight. */
+.rental-page__monthly-total dd.rental-page__monthly-total--missing {
+  font-size: 1rem;
+  font-weight: 400;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .rental-page__decision .rental-page__note {
   margin-top: 8px;
@@ -1920,25 +1972,7 @@ useHead(() => ({
   padding: 0;
   margin: 12px 0 20px;
 }
-.rental-page__questions label {
-  display: flex;
-  align-items: start;
-  gap: 14px;
-  padding-block: 10px;
-  cursor: pointer;
-  line-height: 1.55;
-  min-height: 44px;
-}
-/* Sin el margen propio del navegador (3–4px a la izquierda): la casilla arranca en el borde del
-   contenido, como el texto de las demás secciones. */
-.rental-page__questions input {
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
-  margin: 2px 0 0;
-  accent-color: rgb(var(--v-theme-primary));
-}
-.rental-page__questions input:checked + span {
+.rental-page__questions .is-done {
   text-decoration: line-through;
   color: rgba(var(--v-theme-on-surface), 0.6);
 }
@@ -2014,7 +2048,7 @@ useHead(() => ({
 }
 .rental-page__gone-copy-title .v-icon {
   flex-shrink: 0;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .rental-page__gone-title {
   margin-top: 40px;

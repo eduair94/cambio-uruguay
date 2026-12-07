@@ -36,6 +36,8 @@
       </VCard>
     </header>
 
+    <RelatedInline class="mb-10" />
+
     <!-- Cuánto es -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">Cuánto es, en UR</h2>
@@ -56,7 +58,7 @@
         </thead>
         <tbody>
           <tr v-for="tier in VOTING_FINE_TIERS" :key="tier.key">
-            <td data-label="Omisión">{{ tier.label }}</td>
+            <td data-label="">{{ tier.label }}</td>
             <td data-label="Multa" class="text-right font-weight-medium">{{ tier.ur }} UR</td>
             <td data-label="Duplicada" class="text-right font-weight-medium">
               {{ tier.urDuplicada }} UR
@@ -188,7 +190,7 @@
         </thead>
         <tbody>
           <tr v-for="causa in VOTING_JUSTIFICATIONS" :key="causa.literal">
-            <td data-label="Causa">
+            <td data-label="">
               <strong>{{ causa.literal }})</strong> {{ causa.label }}
             </td>
             <td data-label="Cómo se prueba">{{ causa.prueba }}</td>
@@ -214,7 +216,7 @@
         <strong>devolución</strong> de una multa que no correspondía. Lo que no cambia es que
         <strong>no hay plazo</strong> para pagar y que se debe una multa por cada elección.
       </p>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           :href="VOTING_FINE_SOURCES['corte-multas']!.url"
           target="_blank"
@@ -500,6 +502,6 @@ useHead(() => ({
 }
 
 .sources-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 </style>

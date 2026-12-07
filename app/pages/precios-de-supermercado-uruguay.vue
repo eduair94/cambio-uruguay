@@ -31,7 +31,7 @@
         Cada precio dice <strong>de qué día es</strong>: una góndola que no se actualiza hace más de
         dos semanas no puede encabezar un «más barato».
       </p>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn color="white" variant="flat" size="small" prepend-icon="mdi-magnify" href="#buscador">
           Buscar un producto
         </VBtn>
@@ -214,8 +214,11 @@
           </VBtn>
         </p>
 
+        <!-- Siete columnas no entran en un teléfono acostado: tarjetas hasta 960 px (cu-stack-md).
+             El orden lo da la barra de arriba («Ordenar por» y el sentido), que sirve igual con la
+             tabla apilada; por eso no es un VDataTable, que traería un segundo selector de orden. -->
         <div class="table-scroll">
-          <VTable density="comfortable" class="cu-mobile-cards cu-roomy">
+          <VTable density="comfortable" class="cu-mobile-cards cu-stack-md cu-roomy">
             <thead>
               <tr>
                 <PreciosSortTh
@@ -232,7 +235,7 @@
             </thead>
             <tbody>
               <tr v-for="row in visibleArticles" :key="row.articleId">
-                <td data-label="Artículo">
+                <td data-label="">
                   <NuxtLink :to="localePath(`/precio/${preciosSlug(row.name)}`)">
                     {{ row.name }}
                   </NuxtLink>
@@ -365,7 +368,7 @@
                   </td>
                 </tr>
                 <tr v-for="line in group.lines" :key="line.articleId">
-                  <td data-label="Artículo">
+                  <td data-label="">
                     <!-- Texto plano a propósito hasta el 30/11/2026: la familia /precio/*
                          está en una ventana de medición (super-mediana-en-el-titulo) y 33
                          enlaces nuevos la contaminarían. Después, volver a NuxtLink con
@@ -463,8 +466,10 @@
           </div>
         </div>
         <p class="text-body-2 text-medium-emphasis mb-3" aria-live="polite">{{ storeListNote }}</p>
+        <!-- Los encabezados ordenables no parten renglón y a 640 px la tabla medía 576 px en 569:
+             tarjetas hasta 960 px, con el orden de la barra de arriba, como la de artículos. -->
         <div class="table-scroll mb-2">
-          <VTable density="comfortable" class="cu-mobile-cards cu-roomy">
+          <VTable density="comfortable" class="cu-mobile-cards cu-stack-md cu-roomy">
             <thead>
               <tr>
                 <PreciosSortTh
@@ -481,7 +486,7 @@
             </thead>
             <tbody>
               <tr v-for="store in visibleStores" :key="store.storeId">
-                <td data-label="Local">
+                <td data-label="">
                   {{ store.storeName }}
                   <span v-if="store.address" class="d-block text-caption text-medium-emphasis">
                     {{ store.address }}
@@ -533,7 +538,7 @@
             </thead>
             <tbody>
               <tr v-for="scope in rankedDepartments" :key="scope.scope">
-                <td data-label="Departamento">{{ scopeName(scope.scope) }}</td>
+                <td data-label="">{{ scopeName(scope.scope) }}</td>
                 <td data-label="Nivel de precios" class="text-right">
                   {{ levelLabel(scope.median) }}
                 </td>
@@ -588,7 +593,7 @@
             </thead>
             <tbody>
               <tr v-for="scope in rankedChains" :key="scope.scope">
-                <td data-label="Cadena">
+                <td data-label="">
                   {{ preciosChainLabel(scopeName(scope.scope), rankedStores) }}
                 </td>
                 <td data-label="Nivel de precios" class="text-right">

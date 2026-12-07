@@ -12,7 +12,7 @@
 -->
 <template>
   <VContainer class="wacc py-6">
-    <VCard class="overflow-hidden mb-5" elevation="4">
+    <VCard variant="elevated" class="overflow-hidden mb-5" elevation="4">
       <div class="wacc__hero on-dark pa-6 pa-md-8">
         <p class="wacc__eyebrow mb-3">Trabajo · Accidentes y BSE</p>
         <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-3">
@@ -84,11 +84,7 @@
         que cualquier discusión posterior.
       </p>
       <VCard variant="outlined" class="pa-4">
-        <ol class="steps">
-          <li v-for="(s, i) in ACCIDENT_STEPS" :key="s.step">
-            <strong>{{ i + 1 }}. {{ s.step }}.</strong> {{ s.detail }}
-          </li>
-        </ol>
+        <StepList :steps="ACCIDENT_STEPS.map(s => ({ title: s.step, text: s.detail }))" />
       </VCard>
     </section>
 
@@ -217,7 +213,7 @@ useHead({
   margin: 0;
 }
 .law-quote {
-  border-left: 4px solid rgb(var(--v-theme-primary));
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding: 0.75rem 0 0.75rem 1rem;
   margin: 0 0 1rem;
 }
@@ -240,15 +236,6 @@ useHead({
   padding-left: 0.75rem;
   font-style: italic;
   font-size: 0.875rem;
-}
-.steps {
-  margin: 0;
-  padding-left: 1.1rem;
-  font-size: 0.95rem;
-  line-height: 1.7;
-}
-.steps li + li {
-  margin-top: 0.75rem;
 }
 .myth-grid {
   display: grid;

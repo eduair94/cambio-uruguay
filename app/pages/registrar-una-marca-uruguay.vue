@@ -45,6 +45,7 @@
                 <VCol cols="12" sm="6">
                   <VSelect
                     v-model="kind"
+                    variant="filled"
                     :items="kindItems"
                     label="Tipo de marca"
                     density="comfortable"
@@ -54,6 +55,7 @@
                 <VCol cols="12" sm="6">
                   <VTextField
                     v-model="classesInput"
+                    variant="filled"
                     label="Clases de Niza que reivindicás"
                     type="number"
                     inputmode="numeric"
@@ -109,27 +111,21 @@
           <!-- 2. La tabla -->
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">La tabla de tasas de marcas</h2>
-            <VTable class="trm-table cu-mobile-cards" density="comfortable">
-              <thead>
-                <tr>
-                  <th>Trámite</th>
-                  <th class="text-right">UI</th>
-                  <th class="text-right">Pesos</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="fee in TRADEMARK_FEES" :key="fee.id">
-                  <td data-label="Trámite">
-                    {{ fee.label }}
-                    <span v-if="fee.note" class="d-block text-caption text-medium-emphasis">{{
-                      fee.note
-                    }}</span>
-                  </td>
-                  <td data-label="UI" class="text-right">{{ uiFigure(fee.ui) }}</td>
-                  <td data-label="Pesos" class="text-right">{{ money(uiToUyu(fee.ui)) }}</td>
-                </tr>
-              </tbody>
-            </VTable>
+            <DataTableTools
+              :headers="feeHeaders"
+              noun="tasas"
+              :items="TRADEMARK_FEES"
+              class="trm-table"
+            >
+              <template #item.label="{ item: fee }">
+                {{ fee.label }}
+                <span v-if="fee.note" class="d-block text-caption text-medium-emphasis">{{
+                  fee.note
+                }}</span>
+              </template>
+              <template #item.ui="{ item: fee }">{{ uiFigure(fee.ui) }}</template>
+              <template #item.pesos="{ item: fee }">{{ money(uiToUyu(fee.ui)) }}</template>
+            </DataTableTools>
             <p class="text-body-2 text-medium-emphasis trm-prose">
               La tabla oficial trae además las marcas colectivas, las de certificación o garantía,
               las denominaciones de origen y toda la actuación en patentes, que es otro trámite y
@@ -311,7 +307,7 @@
 </template>
 
 <script setup lang="ts">
-import { VTable } from 'vuetify/components'
+import type { DataTableToolsHeader } from '~/utils/tableTools'
 import {
   PYME_DISCOUNT,
   TRADEMARK_FEES,
@@ -324,6 +320,7 @@ import {
   TRADEMARK_UI_VALUE,
   TRADEMARK_UI_VALUE_AT,
   TRADEMARK_VERIFIED_AT,
+  type TrademarkFee,
   type TrademarkKind,
   trademarkFeeUi,
   trademarkFeeUyu,
@@ -364,6 +361,16 @@ const money = (value: number): string => `$${pesos.format(value)}`
 const uiFmt = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 5 })
 const uiFigure = (value: number): string => uiFmt.format(value)
 const uiLabel = (value: number): string => `${uiFigure(value)} UI`
+
+const feeHeaders: DataTableToolsHeader<TrademarkFee>[] = [
+  {
+    title: 'Trámite',
+    key: 'label',
+    text: fee => (fee.note ? `${fee.label} ${fee.note}` : fee.label),
+  },
+  { title: 'UI', key: 'ui', align: 'end', text: fee => uiFigure(fee.ui) },
+  { title: 'Pesos', key: 'pesos', align: 'end', text: fee => money(uiToUyu(fee.ui)) },
+]
 
 const uiValueDisplay = `$${new Intl.NumberFormat('es-UY', { minimumFractionDigits: 3 }).format(
   TRADEMARK_UI_VALUE
@@ -540,9 +547,5 @@ useHead(() => ({
 
 .trm-list li {
   margin-top: 0.5rem;
-}
-
-.trm-table {
-  margin-top: 1rem;
 }
 </style>

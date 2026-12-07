@@ -125,6 +125,14 @@
             </template>
             <p v-else>{{ t('noLocation') }}</p>
             <PropertyNearbyServices operation="sale" :property-key="property.key" />
+            <RentalsZoneBars
+              class="sale-detail__zone-bars"
+              :place="{
+                department: property.department,
+                neighborhood: property.neighborhood,
+                locality: property.locality,
+              }"
+            />
           </section>
         </div>
         <aside class="sale-detail__aside">
@@ -184,6 +192,7 @@
         </aside>
       </div>
       <PropertyPriceInsight operation="venta" :property-key="data.property.key" />
+      <PropertySalesRentability :property="data.property" />
       <section v-if="data.similar.length" class="sale-detail__similar">
         <h2>{{ t('similar') }}</h2>
         <div>
@@ -212,6 +221,9 @@ import {
   type PropertySaleAreaBasis,
 } from '~/utils/propertySales'
 import { propertySaleSourceName, propertySalesMessages } from '~/utils/propertySalesMessages'
+// La ficha es lectura: no hereda el marco ancho del directorio padre (vue-router mezcla la meta
+// de los registros, y la del hijo gana).
+definePageMeta({ wide: false })
 const route = useRoute()
 const localePath = useLocalePath()
 const { t, locale } = useI18n({ useScope: 'local', messages: propertySalesMessages })
@@ -392,8 +404,10 @@ defineOgImageComponent('Cambio', {
   max-width: 1280px;
   padding: 12px;
 }
-:where(.sale-detail) :where(h1, h2, p, dl, dd) {
-  margin: 0;
+@layer vuetify-overrides.cu-reset {
+  :where(.sale-detail) :where(h1, h2, p, dl, dd) {
+    margin: 0;
+  }
 }
 .sale-detail a:not(.v-btn) {
   color: rgb(var(--v-theme-link));
@@ -465,7 +479,7 @@ defineOgImageComponent('Cambio', {
 }
 .sale-detail__facts {
   border: 1px solid rgba(var(--v-theme-on-surface), 0.15);
-  border-radius: 14px;
+  border-radius: 12px;
   background: rgb(var(--v-theme-surface));
   padding: 24px;
 }
@@ -501,6 +515,9 @@ defineOgImageComponent('Cambio', {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+.sale-detail__zone-bars {
+  margin-top: 16px;
+}
 .sale-detail__section {
   --price-history-gap: 16px;
   padding-top: 24px;
@@ -516,11 +533,10 @@ defineOgImageComponent('Cambio', {
   font-size: 0.95rem;
 }
 .sale-detail__conditions {
-  border-left: 3px solid rgb(var(--v-theme-warning));
   padding: 16px;
   background: rgba(var(--v-theme-warning), 0.04);
   border-top: 0;
-  border-radius: 0 10px 10px 0;
+  border-radius: 12px;
 }
 .sale-detail__conditions ul {
   padding-left: 20px;

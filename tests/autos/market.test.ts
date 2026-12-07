@@ -35,6 +35,27 @@ describe("buildMarketSnapshots", () => {
     expect(snapshot!.rows).toEqual([
       { year: 2016, trim: "Active", engine: "1.2", transmission: "manual", n: 5, sellers: 5, p25: 8900, median: 9000, p75: 9200, kmMedian: 100000 },
     ]);
+    // Los cuatro del 2014 no son una banda y no entran en `years`; quedan aparte, para que el
+    // tasador los pueda sumar a los de los años vecinos.
+    expect(snapshot!.thinYears).toEqual([
+      { year: 2014, trim: null, engine: null, transmission: null, n: 4, sellers: 4, p25: 7150, median: 7300, p75: 7450, kmMedian: 100000 },
+    ]);
+  });
+  it("keeps thin years out of the bands and never lets a flagged advert into them", () => {
+    const listings = [
+      ...[8_500, 8_900, 9_000, 9_200, 9_600].map(priceUsd => car({ priceUsd, price: priceUsd })),
+      car({ year: 2019, priceUsd: 12_000, price: 12_000 }),
+      car({ year: 2019, priceUsd: 12_400, price: 12_400 }),
+      car({ year: 2018, priceUsd: 2_500, price: 2_500, flags: ["damaged"] }),
+      car({ year: 2017, priceUsd: 10_000, price: 10_000, priceConverted: true }),
+    ];
+    const [snapshot] = buildMarketSnapshots(listings, { now: NOW, generatedAt: NOW.toISOString(), freshDays: 4 });
+    expect(snapshot!.years.map(row => row.year)).toEqual([2016]);
+    // 2018 (chocado) y 2017 (precio en pesos) no aparecen ni como año flaco: son los mismos filtros.
+    expect(snapshot!.thinYears!.map(row => [row.year, row.n])).toEqual([[2019, 2]]);
+    expect(snapshot!.thinYears!.every(row => row.n > 0 && row.n < 5)).toBe(true);
+    const yearsWithSample = new Set(snapshot!.years.map(row => row.year));
+    expect(snapshot!.thinYears!.some(row => yearsWithSample.has(row.year))).toBe(false);
   });
   it("skips models with fewer than five fresh adverts", () => {
     const listings = [car(), car(), car(), car(), car({ lastSeen: "2026-09-01T00:00:00.000Z" })];

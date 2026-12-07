@@ -1,6 +1,7 @@
 # cambio-uruguay-mcp
 
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![cambio-uruguay MCP server on Glama](https://glama.ai/mcp/servers/eduair94/cambio-uruguay/badges/score.svg)](https://glama.ai/mcp/servers/eduair94/cambio-uruguay)
 
 A [Model Context Protocol](https://modelcontextprotocol.io) server that lets any AI assistant (Claude, ChatGPT, Cursor, Cline, …) **search Uruguay**: rentals ranked for a whole household, fair rent and neighbourhoods, property and used-car opportunities, used cars, product prices, and live exchange rates across every casa de cambio.
 
@@ -65,7 +66,7 @@ It is stateless and read-only.
 
 ## Toolsets
 
-29 read-only tools in five toolsets. The hosted endpoint serves all of them at `/mcp`, or one
+39 read-only tools in seven toolsets. The hosted endpoint serves all of them at `/mcp`, or one
 toolset per path so a client only loads what it needs:
 
 | Path | Toolset | What it covers |
@@ -73,9 +74,11 @@ toolset per path so a client only loads what it needs:
 | `/mcp` | all | everything below |
 | `/mcp/alquileres` | rentals | ~57,000 rental homes from 5 portals, household ranking, fair rent, neighbourhoods, opportunities |
 | `/mcp/autos` | used cars | ~19,000 used cars from 10 sources, opportunities, declared risks, model prices, market report |
+| `/mcp/computadoras` | used computers | ~4,400 used computers and loose parts, recommendation by purpose and budget, opportunities, part prices |
 | `/mcp/productos` | products | phones, desk chairs, 38 home categories, e-mobility, online-store signals, supermarket prices |
 | `/mcp/sitio` | the whole site | search every page of cambio-uruguay.com (guides, tools, glossary, data pages), read a page, the site menu |
 | `/mcp/cambio` | exchange rates | the original 7 tools |
+| `/mcp/ine` | official INE statistics | the five tools of [ine-uruguay-mcp](https://github.com/eduair94/ine-uruguay-mcp): CPI, wages, employment, income, poverty, rents, UI/UR, population, read from INE's spreadsheets in an enforced five-step order, every figure with its source |
 
 For stdio set `MCP_TOOLSETS=alquileres,autos` (default: all).
 
@@ -103,6 +106,16 @@ For stdio set `MCP_TOOLSETS=alquileres,autos` (default: all).
 | `car_declared_risks` | Adverts whose seller declares debt, paperwork, crash, recovered theft, mechanical issues, foreign plates or heavy use, with the quote and the discount against clean cohorts. |
 | `car_market_report` | Market report sections: overview, what each budget buys, depreciation per model, negotiation margin, dealer vs private, valuation effects. |
 
+### Used computers (`computadoras`)
+
+| Tool | Description |
+|---|---|
+| `recommend_used_computer` | What to buy for a purpose (home server, programming, office, study, gaming, editing) and a budget in dollars or pesos: ranks the directory by processor, memory, storage, graphics card and price, leaves out declared faults and decoy prices, and says why each one and what to confirm. |
+| `search_used_computers` | The directory with its filters: kind (machines or loose parts), brand, processor, graphics card, memory, storage, price, department, source, no declared faults, only opportunities. |
+| `find_computer_opportunities` | Adverts asking 15–55 % less than their reference (their used parts, identical machines or the same part), with the evidence. |
+| `get_used_computer` | One advert part by part (new and used price today), the median of identical machines, the same one new, similar adverts. |
+| `computer_part_prices` | Today's new and used price of a PC part, the cheapest new offer, or what assembling a typical PC costs. |
+
 ### Products (`productos`)
 
 | Tool | Description |
@@ -129,7 +142,7 @@ For stdio set `MCP_TOOLSETS=alquileres,autos` (default: all).
 
 ### Prompts
 
-`buscar-alquiler`, `evaluar-aviso-alquiler`, `comparar-barrios`, `buscar-auto-usado`, `evaluar-auto`,
+`buscar-alquiler`, `evaluar-aviso-alquiler`, `comparar-barrios`, `buscar-auto-usado`, `evaluar-auto`, `buscar-computadora`,
 `equipar-casa` and `analizar-dolar-hoy`: guided workflows (interview, chain the tools, short list with links).
 The server also sends **instructions** at initialisation with the domain rules, so answers stay
 good even without the skill.
@@ -153,7 +166,7 @@ Step-by-step for every client: [cambio-uruguay.com/buscar-con-ia](https://cambio
 | `MCP_HTTP_PORT` | Port for the HTTP transport | `8788` |
 | `API_BASE_URL` | Upstream rates API (toolset cambio) | `https://api.cambio-uruguay.com` |
 | `SITE_BASE_URL` | Upstream site API for rentals, cars and products | `https://cambio-uruguay.com` |
-| `MCP_TOOLSETS` | stdio only: comma list of toolsets (`cambio`, `alquileres`, `autos`, `productos`, `sitio`) | all |
+| `MCP_TOOLSETS` | stdio only: comma list of toolsets (`cambio`, `alquileres`, `autos`, `productos`, `sitio`, `ine`) | all |
 
 ## Development
 

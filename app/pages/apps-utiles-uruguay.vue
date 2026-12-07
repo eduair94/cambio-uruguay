@@ -21,8 +21,10 @@ history.replaceState.
 
     <header class="ua-header">
       <p class="ua-eyebrow">Directorio</p>
-      <h1 class="ua-title">Apps útiles en Uruguay: las del Estado y las del día a día</h1>
-      <p class="ua-lead">
+      <h1 class="ua-title cu-page-title">
+        Apps útiles en Uruguay: las del Estado y las del día a día
+      </h1>
+      <p class="cu-lead ua-lead">
         {{ USEFUL_APPS.length }} apps que sirven para vivir en Uruguay —{{ publicCount }} son
         públicas: del Estado, de una intendencia, de una empresa pública o de un organismo como la
         Caja de Profesionales—, con el desarrollador tal cual figura en cada tienda para que
@@ -49,7 +51,9 @@ history.replaceState.
     />
 
     <section id="explorar" class="ua-block ua-explorer" aria-labelledby="ua-explorar-title">
-      <h2 id="ua-explorar-title" class="ua-section-title">Todas las apps, por categoría</h2>
+      <h2 id="ua-explorar-title" class="ua-section-title cu-section-title">
+        Todas las apps, por categoría
+      </h2>
       <UsefulAppsCategoryNav :tabs="tabLinks" :current="state.tab" @select="selectTab" />
       <UsefulAppsFilters
         :state="filterState"
@@ -133,16 +137,21 @@ history.replaceState.
           </li>
         </ul>
       </template>
-      <div v-else class="ua-empty">
-        <VIcon size="48" aria-hidden="true">mdi-cellphone-remove</VIcon>
-        <p class="ua-empty__title">Ninguna app coincide con esa búsqueda.</p>
-        <p>Probá con otra palabra (por ejemplo "ómnibus" o "luz") o limpiá los filtros.</p>
-        <VBtn color="primary" variant="tonal" @click="clearFilters">Limpiar filtros</VBtn>
-      </div>
+      <EmptyResults
+        v-else
+        title="Ninguna app coincide con esa búsqueda"
+        clearable
+        class="mt-6"
+        @clear="clearFilters"
+      >
+        Probá con otra palabra, por ejemplo «ómnibus» o «luz».
+      </EmptyResults>
     </section>
 
     <section class="ua-block" aria-labelledby="ua-no-app-title">
-      <h2 id="ua-no-app-title" class="ua-section-title">Lo que buscás y no es una app</h2>
+      <h2 id="ua-no-app-title" class="ua-section-title cu-section-title">
+        Lo que buscás y no es una app
+      </h2>
       <p class="ua-section-intro">
         Estos servicios no tienen app oficial: lo que aparece en las tiendas con su nombre no es de
         ellos. Esto es lo que sí existe.
@@ -172,7 +181,9 @@ history.replaceState.
     </section>
 
     <section id="oficial" class="ua-block" aria-labelledby="ua-oficial-title">
-      <h2 id="ua-oficial-title" class="ua-section-title">Cómo reconocer la app oficial</h2>
+      <h2 id="ua-oficial-title" class="ua-section-title cu-section-title">
+        Cómo reconocer la app oficial
+      </h2>
       <ol class="ua-steps">
         <li v-for="tip in USEFUL_APPS_SAFETY" :key="tip">{{ tip }}</li>
       </ol>
@@ -184,7 +195,7 @@ history.replaceState.
     </section>
 
     <section class="ua-block" aria-labelledby="ua-criterios-title">
-      <h2 id="ua-criterios-title" class="ua-section-title">Cómo elegimos</h2>
+      <h2 id="ua-criterios-title" class="ua-section-title cu-section-title">Cómo elegimos</h2>
       <ul class="ua-steps ua-steps--bullets">
         <li v-for="line in USEFUL_APPS_CRITERIA" :key="line">{{ line }}</li>
       </ul>
@@ -459,8 +470,10 @@ useHead(() => ({
 <style scoped>
 /* Reset en :where() también para la raíz (especificidad 0): con :is() el reset le ganaba a los
    márgenes del propio autor (memoria reset-css-is-vs-where, docs/app/CSS_RESET_SPECIFICITY.md). */
-:where(.ua-page) :where(p, h1, h2, h3, ul, ol) {
-  margin-top: 0;
+@layer vuetify-overrides.cu-reset {
+  :where(.ua-page) :where(p, h1, h2, h3, ul, ol) {
+    margin-top: 0;
+  }
 }
 .ua-eyebrow {
   margin-bottom: 8px;
@@ -472,17 +485,9 @@ useHead(() => ({
 }
 .ua-title {
   margin-bottom: 16px;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 .ua-lead {
-  max-width: 72ch;
   margin-bottom: 24px;
-  font-size: 1.075rem;
-  line-height: 1.65;
 }
 .ua-stats {
   display: grid;
@@ -498,9 +503,6 @@ useHead(() => ({
 }
 .ua-section-title {
   margin-bottom: 8px;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
 }
 .ua-section-intro {
   max-width: 72ch;
@@ -563,19 +565,6 @@ useHead(() => ({
   margin-top: 12px;
   font-size: 0.875rem;
   font-weight: 600;
-}
-.ua-empty {
-  display: grid;
-  gap: 8px;
-  justify-items: center;
-  margin-top: 24px;
-  padding: 32px 16px;
-  border-radius: 12px;
-  background: rgba(var(--v-theme-on-surface), 0.04);
-  text-align: center;
-}
-.ua-empty__title {
-  font-weight: 700;
 }
 .ua-notapp-hits {
   display: grid;

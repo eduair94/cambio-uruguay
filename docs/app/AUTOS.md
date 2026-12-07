@@ -81,8 +81,17 @@ sólo para candidatas a oportunidad.
   seguidas con la primera página llena que no crece (el freno de Facebook) cortan las búsquedas, no
   las fichas. Toma el candado del perfil (`classes/facebook/lock.ts`: 30 min de espera la diaria,
   10 la horaria; si no, Facebook queda fuera de esa corrida). Fichas: hasta 120 por diaria y 15 por horaria,
-  6 s entre una y otra, primero las que el análisis pidió (`uy-cars-fb-wanted`) y después las que no
-  dicen año o km. Un login o checkpoint corta Facebook por el resto de la corrida.
+  6 s entre una y otra, primero las que el análisis pidió (`uy-cars-fb-wanted`), después las **nunca
+  leídas** (antes las que no dicen año o km en el título) y recién al final las re-lecturas de fichas
+  leídas hace más de 3 días, la más vieja primero. Entre las nunca leídas **se turnan la más nueva y
+  la más vieja**: hasta el 25/11/2026 era "la más nueva primero" y cada ficha leída volvía cada 3
+  días, y con ~400 fichas por día contra 150–880 autos nuevos por día el atraso no se leía nunca — en
+  los 3 días medidos, 1.257 fichas y ninguna de una tarjeta de más de 10 días; 9.980 de 20.614 autos
+  de Marketplace publicados sin descripción, o sea sin km ni riesgo declarado
+  (`fb-963318253481029`, visto a diario desde el 30/9: "16 mil km … Airbag rotos"). Una ficha que
+  se abrió y no trajo el aviso guarda `itemMissedAt` y espera 3 días como una leída, para que no
+  encabece el turno de las viejas cada hora. Un login o checkpoint corta Facebook por el resto de la
+  corrida.
 - **Listas profundas (desde 2026-10-11, sólo la diaria):** el feed por más nuevos nunca llega a un
   auto publicado hace un mes. Entre el feed y las marcas, la diaria lee 11 listas más, hasta 40
   rondas cada una (`FB_VEHICLE_LISTS`; reloj de Facebook de 45 a 75 min). Medido antes, 30 rondas
@@ -167,7 +176,7 @@ mismo `CambioUruguayBot` con el contacto, una página cada 1,5 s, y sólo las ru
 - `AUTOS_PROXY_SOURCES` (default `clasiautos,carone`) decide quién usa proxy; vaciarlo lo apaga.
 - Proxy: `AUTOS_PROXY_LIST` (los alquilados, `host:port` separados por comas, credenciales en
   `AUTOS_PROXY_AUTH=usuario:clave`, ambos en el `.env` del servidor) → `AUTOS_PROXY_URL` (uno fijo) →
-  el pool de proxyscrape que ya usan los scrapers de casas (`PROXY_SCRAPE_API_KEY`).
+  el pool de proxyscrape que ya usan los scrapers de casas (`PROXYSCRAPE_API_TOKEN`).
 - El proxy que funciona se conserva para el resto de la corrida; se rota ante un 403/405/429/503 o un
   error de red, nunca ante un 404 (eso es la respuesta del sitio). En el log va `host:port`, jamás la
   clave.
@@ -283,6 +292,43 @@ la entrega sin decir el contado).
   `priceDrop` se apaga.
 
 Los casos reales están en `tests/autos/cashPrice.test.ts`.
+
+## Seguridad (Latin NCAP) (2026-12-03)
+
+El bloque «Seguridad» de la vista rápida y la ficha, y la línea de la tarjeta, muestran las estrellas
+del ensayo de Latin NCAP que le aplica al auto (comp v2 aprobado el 3/12/2026).
+
+- **Fuente**: `https://www.latinncap.com/es/resultados`, una sola página con todas las tarjetas
+  (199 el 3/12/2026). robots.txt no restringe las páginas de resultados; para algunos bots excluye
+  las fotos, que no se usan. La lee `currency-autos-ncap` los lunes a las 05:23 y la guarda en
+  `carharvestmetas{key:"uy-cars-ncap"}`; `sync_autos.ts` la cruza en cada corrida.
+- **Términos**: reservan los resultados para usos no comerciales sin autorización. El dueño decidió
+  publicar sólo lo mínimo: estrellas, año del ensayo, título del ensayo y el enlace a su ficha.
+  Nunca porcentajes, textos de los comentarios ni fotos.
+- **Dos formatos de nota**: desde el protocolo 2020 hay una nota única (`stars`). Los protocolos
+  2010 y 2016 calificaban por separado al ocupante adulto y al niño (`adult` / `child`). Mostrar sólo
+  la de adulto como «la nota» era falso: el Onix 2017 es 0★ adulto y 3★ niño.
+- **Estrellas de años distintos no se comparan**: cada protocolo fue más exigente (el Fiat Fastback
+  2026 sacó 0). El bloque lo dice siempre y muestra el año del ensayo.
+- **Cruce** (`classes/autos/ncap.ts`, precisión sobre recall):
+  - marca + modelo reducidos a la misma clave de los dos lados: fuera la carrocería de la misma línea
+    (Hatchback, Sedán), la sigla de versión al final (XEI, LT, ELX), la cilindrada, los airbags y
+    el «Nuevo/New» (que marca generación). «Argo / Cronos» vale para los dos; un Yaris Cross o un
+    Onix Plus son otro auto;
+  - el año del auto tiene que caer en la generación ensayada: desde un año antes del primer ensayo
+    hasta el ensayo de la generación siguiente (como máximo cinco años después del último). Una
+    generación no abarca ensayos a más de 4 años de su primero, aunque el título no diga «Nuevo»
+    (el Polo de 2012 y el de 2017). El año en que se ensayó una generación nueva no lleva estrellas:
+    se vendían las dos;
+  - dos ensayos del mismo año (versiones por fecha o airbags) se muestran los dos; el ensayo
+    anterior de la misma generación va debajo con su año; la tarjeta sólo muestra estrellas con un
+    único ensayo que aplica.
+  - Con los datos del 3/12/2026 se cruzan 173 de los 199 ensayos con modelos del directorio.
+- **Trampa**: la página declara `<meta charset="utf-8">` pero sirve latin-1; `decodeNcapPage` prueba
+  utf-8 estricto y cae a windows-1252.
+- **Guarda**: un listado con menos de 150 tarjetas, o 10 % menos que el último bueno, no se guarda
+  y el job sale con 1 (Sentry abre el issue). La ausencia de estrellas en un aviso nunca dice «sin
+  ensayo»: se leería como una mala nota.
 
 ## Consumo en L/100 km (2026-09-19)
 
@@ -514,7 +560,7 @@ Reglas, todas en `classes/autos/risk.ts` y `riskAnalyze.ts`:
   como oportunidad estricta (−38 %) con "el precio es porque tiene multas impagable" en su propio
   texto (`ml-MLU700970425`; además `impagas?\b` se cortaba en "impaga|ble"). Ahora `analyze.ts` corre
   `declaredRisks` al analizar, sobre el título (`risk_<categoría>`) y la descripción
-  (`detail_risk_<categoría>`); excluyen deuda, papeles, siniestro, recupero, mecánica y chapa
+  (`detail_risk_<categoría>`); excluyen deuda, papeles, siniestro, recupero, mecánica, reparaciones y chapa
   extranjera, y el ex taxi sigue siendo candidato como antes. Medido sobre las 104 oportunidades
   vivas: sale sólo ésa. Al medirlo aparecieron dos falsos positivos del vocabulario que ya se
   publicaban como riesgo: "prenda" suelta es el trámite de una financiación ("Título y prenda", "costo
@@ -522,24 +568,85 @@ Reglas, todas en `classes/autos/risk.ts` y `riskAnalyze.ts`:
   es una funda. Sobre las 495 descripciones con prenda, granizo o multa: 89 riesgos falsos menos, 2
   multas reales más. Una prenda cuenta sólo si el auto la TIENE ("prendado", "tiene prenda", "prenda
   vigente").
+- **Un airbag roto o faltante es un choque dicho con otras palabras (2026-11-25).** "Sin airbags" ya
+  era siniestro; "Airbag rotos", "le faltan los dos airbags", "rompió airbag" y "saltaron airbags" no
+  eran nada. Medido sobre todas las descripciones guardadas: 12 coincidencias nuevas, las 12
+  verdaderas, y la única negada ("no rompió los airbags") la descarta la regla de siempre. Lo que se
+  midió y NO entró: "para arreglar" (13 casos, ~5 verdaderos: "sin temas para arreglar", "olvídese
+  de ponerle plata para arreglar cosas, ya está todo hecho") y "armar el frente" (un solo aviso).
+- **`reparaciones`: un arreglo pendiente en un auto que anda (2026-11-25, severidad media).** `mecanica`
+  es "no anda o se vende por partes"; esta es la otra mitad de lo que el vendedor avisa: "hay que
+  hacerle distribución y embrague", "el aire no funciona", "la marcha atrás de la caja está rota",
+  "necesita alguna reparación", "detalles para hacer", "proyecto a terminar". Medido sobre las 28.380
+  descripciones guardadas: 90 avisos, 89 de 91 leídos a mano eran lo que dicen, y 68 no declaraban
+  ninguna otra cosa (salían limpios). Saca al aviso de las oportunidades, como las de severidad alta:
+  el precio bajo tiene su motivo escrito. NO entran, medidos: "detalles de chapa/pintura", "golpes" y
+  "rayones" (225 avisos: desgaste que el vendedor declara, no un arreglo), "le falta …" (la radio,
+  una taza, "un poco de amor") y "si algo no funciona te devolvemos el dinero".
+
+## El km que dice el aviso (2026-11-25)
+
+Un solo lector, `kmFromText` (`classes/autos/catalog/match.ts`), para títulos y descripciones de todas
+las fuentes. El anterior tomaba el primer "N km" del texto, y en una descripción eso coincidía con el km
+del campo de Mercado Libre el 85 % de las veces: "Año 2015 km 118.000" daba 2015, y antes del km del
+auto venían el consumo ("20 km/l"), la velocidad ("0 a 100 km/h"), la autonomía, la garantía ("hasta
+40.000 km"), el service ("cada 10.000 km") y la dirección de la automotora ("Ruta 8 km 24.500"). Y no
+leía lo que más escribe Marketplace: la etiqueta antes del número ("Km: 219.000", "kms 160.000",
+"Kilometraje: 136901"), "kmts", "145mil", "116k", "152xxx" y el número pegado a una lista con comas
+("2014,139697km").
+
+Ahora cada candidato tiene que sobrevivir a su contexto (unidad después, palabras antes en la misma
+frase, una dirección delante de la etiqueta, un año), y si quedan dos distintos gana el etiquetado,
+después uno que triplique al otro (el del auto contra el de una pieza: "183.000 km | … bujías con apenas
+2.000 km de uso") y después el afirmado como propio ("… reales", "tiene …"); si no, no hay km. Medido
+contra el campo de ML en 10.489 descripciones: 97,5 % coincide, y sólo 0,6 % erra por más de 43 % (el
+resto de los desacuerdos son el campo y el texto diciendo cifras parecidas). En Marketplace, donde el km
+sale sólo del texto, 646 autos ganan km y 81 cambian uno equivocado por el correcto. Debajo de 1.000 no
+es un km de auto usado (`kmQuality`); motos pide desde 2.
+
+Si el campo de una fuente falta o es de relleno ("1", "216" por 216.000, "111111"), `statedKm` en
+`enrich.ts` usa el de la descripción: 9 de 380 avisos de ML y 14 de 75 de Clasiautos lo tenían sólo
+ahí. Un campo bueno nunca se pisa con el texto.
+
+**"0 km" en una descripción de Marketplace casi siempre es historia** ("ficha oficial desde 0km",
+"igual a 0km", "cubiertas 0km"): de 286 fichas que lo decían, unas dos de cada tres eran usados y todas
+quedaban afuera del directorio por "nuevas". `fbIsNew` lo cuenta sólo en un auto de este año o el
+anterior cuyo texto no dice otro km; en el título sigue valiendo siempre.
 
 ## Las fotos, y qué se hace con la IA
 
-`classes/autos/llm/vision.ts` le pasa a Gemini hasta cuatro fotos del propio aviso con lo que ese aviso
-afirma y pregunta tres cosas: si el auto concuerda, si se ve daño, si son fotos de catálogo. Existe
-porque **tres de las cuatro brechas más grandes de la primera corrida en vivo eran autos chocados que
-el título no decía** y las fotos sí mostraban.
+`classes/autos/llm/vision.ts` le pasa al modelo (Claude Haiku 5.5 con los créditos de API, Gemini de
+respaldo, `classes/llm.ts`) hasta **seis** fotos del propio aviso con lo que ese aviso afirma —marca,
+modelo, año, **versión**, km y descripción— y pregunta: si el auto concuerda, si se ve daño, si son
+fotos de catálogo, **qué marca el tablero** y **qué palanca se ve**. Existe porque **tres de las cuatro
+brechas más grandes de la primera corrida en vivo eran autos chocados que el título no decía** y las
+fotos sí mostraban.
+
+**Desde el 2026-11-23 (esquema 2)** las fotos se achican a 1.024 px de lado mayor antes de mandarlas
+(`classes/vision/photos.ts`, en JS puro porque el VPS es CentOS 7 y `sharp` no carga), se descartan
+las diminutas y las repetidas, y el prompt fijo va cacheado. Seis fotos achicadas cuestan lo que
+costaban cuatro a tamaño original, y el tablero rara vez es de las primeras cuatro. La cola mira
+primero los avisos nunca mirados y después los mirados con el esquema 1, que no leía el tablero.
+`vision` en la meta `uy-cars-detail` lleva `asked`, `rejected` (contado con `photoRejection`, la
+misma regla que retira; hasta el 23/11 contaba también `matchesAdvert: false`, que no retira nada
+desde el 18/9), `odometerRead`, `kmRejected`, `rechecked` y `costUsd`.
 
 **La IA no publica, filtra.** Dos usos y ninguno más:
 
 1. Retirar en silencio una oportunidad que sus propias fotos contradicen (`photo_damage`,
-   `photo_mismatch`, `photo_catalog` en `rejectedByDetail`).
+   `photo_catalog` y `photo_km` en `rejectedByDetail`). `photo_km` es el tablero que marca **mucho
+   más** de lo que el aviso declara: más de 1,25 veces y al menos 20.000 km de diferencia
+   (`odometerContradicts`). Es el caso más votado de r/AutosUy (130.000 declarados, 208.936 en la
+   foto); un tablero que marca menos nunca retira, porque puede ser una foto vieja (el piloto vio
+   178.000 declarados contra 168.709 en el tablero). La palanca (`gearbox`) se guarda y todavía no
+   retira nada: su precisión no está medida.
 2. Corroborar lo que el vendedor YA declaró (`photoConfirms`).
 
-El sitio **nunca** publica "este auto está chocado" sobre un aviso que no lo dice: equivocarse de un
-lado cuesta una oportunidad; del otro, difama a una persona cuyo nombre y teléfono están en el aviso.
-Sólo lo inequívoco descalifica: "no se ve" no retira nada y el daño leve tampoco. Sin `GEMINI_API_KEY`
-el módulo es inerte y el resto del pipeline no cambia.
+El sitio **nunca** publica "este auto está chocado" ni "km adulterados" sobre un aviso que no lo dice:
+equivocarse de un lado cuesta una oportunidad; del otro, difama a una persona cuyo nombre y teléfono
+están en el aviso. Sólo lo inequívoco descalifica: "no se ve" no retira nada y el daño leve tampoco.
+El esquema le prohíbe al modelo transcribir matrículas, teléfonos o cualquier texto de las fotos. Sin
+ningún modelo configurado el módulo es inerte y el resto del pipeline no cambia.
 
 ## Versiones: el vocabulario se mina del corpus
 
@@ -870,3 +977,242 @@ primera (Onix, Gol y 208 el 29/10) y lo dice.
 Enlaces entrantes: los resultados del asesor ("comparar las tres primeras", con su versión y el
 mismo presupuesto) y la página de precios de cada modelo con 30+ avisos (la de precios existe para
 424 modelos y el comparador tiene 242: a uno chico lo mandaría a un "no encontramos").
+
+## Costo de tenerlo: patente, seguro y filtros (2026-12-03)
+
+Pedido del dueño: tener presentes la patente, el seguro y los demás costos por modelo y año, y poder
+filtrar por ellos. Diseño: `docs/superpowers/specs/2026-12-02-autos-costo-de-tenerlo-design.md`.
+
+**La patente sale de los avisos, no de la fórmula.** `classes/autos/declaredCosts.ts` lee la
+descripción y acepta una patente sólo si el aviso da el contado Y la cuota y las dos cierran
+(contado ÷ 0,8 = cuota × 6 ÷ 0,9, a ±3 %). Una cifra sola no se usa: no dice si ya trae el descuento. La
+fila queda en `carcostclaims` (APP DB, privada, una por aviso, vale 400 días) y sobrevive al aviso. La
+primera corrida, con la colección vacía, la llena también con los retirados.
+
+| Escalón (`basis`) | Qué es | Error mediano | Avisos del catálogo |
+|---|---|---|---|
+| `advert` | Lo declara ese aviso | — | 6 % |
+| `model_year` | Mediana de 2+ avisos del modelo y año | 4,6 % | 42 % |
+| `model` | Fórmula corregida con 3+ avisos del modelo, a ±3 años | 8,2 % | 24 % |
+| `price` | Fórmula con la corrección general (1,146) | 13,5 % | 27 % |
+| `band` | Monto fijo de los modelos 1991 o anteriores | — | 0,5 % |
+
+Medido el 2026-12-02 con el código real: 2.507 avisos únicos de 178 vendedores, dejando uno afuera. La
+fórmula sola (4,5 % × precio pedido) queda 14 % corta en la mediana. Un eléctrico nunca se mezcla con los de
+combustión del mismo modelo: paga la mitad.
+
+**El seguro voluntario es un rango por precio del auto, nunca por modelo.** Ninguna compañía publica una
+tarifa por modelo que se pueda leer con permiso: el BSE pide captcha y su `robots.txt` excluye todo; V6
+prohíbe bots; las demás piden datos personales. Sale de 354 avisos uruguayos únicos que lo declaran (lector 3,
+2026-12-03). La prima crece mucho menos que el valor (todo riesgo, $ 24.000 a $ 53.000 de mediana entre un auto
+de menos de US$ 9.000 y uno de más de 25.000): por eso no es un porcentaje. Arranca **apagado** y el texto dice
+que es orientativo. `¿Cuánto pagás de seguro?` (`POST /api/cars/seguro`, `carinsuranceanswers`) junta
+respuestas anónimas y muestra el rango de un modelo con cinco o más.
+
+**El formulario de los lectores pide lo de la solicitud del BSE (formulario 1549) que mueve la prima, y nada de
+la persona.** Cobertura, deducible (sin deducible, medio, 1, 2, 3 o «no sé»), compañía, departamento y cómo lo
+paga; en cuotas pide igual el total del año, nunca una cuota. Cédula, nacimiento, nombre, correo y teléfono no se
+piden, y `carInsuranceAnswerOf` arma la respuesta campo por campo, así que tampoco se guardan si alguien los manda.
+El departamento es obligatorio y arranca con el del aviso (el 95 % de `carcatalog` lo trae: 20.649 de 21.776 el
+2026-12-03; el resto lo elige). Contra bots usa la prueba de trabajo de la alerta sin cuenta: `createPowSession`
+(`app/utils/proofOfWork.ts`) en el navegador y `requireProofOfWork` (`app/server/utils/botCheck.ts`) en el
+servidor, los dos compartidos con `GuestRateAlert` y `/api/alerts/subscribe`. Las respuestas de antes no tienen
+deducible ni forma de pago y siguen contando. `GET /api/cars/seguro` devuelve por cobertura, con cinco o más, el
+rango y en cuántos departamentos están las respuestas; nunca una respuesta. El panel del costo de la tarjeta
+(`<CarsCostPanel>`) lleva un enlace chico, «¿Ya lo aseguraste? Contá cuánto pagás», a la ficha con el ancla
+`#cuanto-pagas-de-seguro`, que abre el formulario. El 2026-12-03 había cero respuestas guardadas.
+
+**Cómo se arma la franja (`insuranceBands`).** Cada VENDEDOR pesa lo mismo: 51 de los 68 avisos de terceros y 21
+de los 75 de todo riesgo hasta US$ 9.000 son la plantilla de una automotora. Dejando afuera a un vendedor por vez y
+prediciendo lo que declara, pesar por vendedor da un error medio de 30 % contra 35 % por aviso (120 vendedores). Una
+franja pide 15 avisos y 10 vendedores; si no, se une a la siguiente, y dos franjas que bajan con el precio se unen
+(hasta ese día un auto de US$ 13.000 mostraba un seguro más barato que uno de 12.990). La copia de Facebook de un
+aviso no cuenta. Más viejo o más barato que los avisos que declaran todo riesgo (`insuranceFrom`: 1998 y US$ 3.500)
+no se ofrece; terceros no lleva piso.
+
+**El lector (`readDeclaredInsurance`, versión 3).** Entre «seguro» y el monto sólo puede haber palabras de una
+lista (cobertura, compañía, plazo, «aproximado»). Manda la primera cobertura nombrada, antes del monto o pegada
+después; «básico» es terceros. El «3x2» del BSE son tres años al precio de dos: se divide entre tres; «+ IVA» se
+suma. El «triple» (terceros, hurto e incendio) va con terceros: los avisos declaran lo mismo por los dos. Quedan
+afuera «patente y seguro $ X» (una cifra por las dos cosas, salvo «c/u»), el monto que es de la patente o de la
+entrega que sigue, y la plantilla «Seguro $: X» de una automotora, que escribe ahí su patente × 1,2.
+`INSURANCE_READER_VERSION` sube cuando cambia el lector: las filas viejas de `carcostclaims` dejan de contar y la
+corrida relee los avisos retirados; la marca de terminado (`uy-cars-cost-claims` en las metas) se escribe recién al
+guardarlos, así que una relectura cortada se repite.
+
+**¿El híbrido paga más seguro? La cifra es de acá** (pedido del dueño, 2026-12-03: nada de España ni EE. UU.).
+Cada híbrido o eléctrico se divide por la mediana de todo riesgo de los de combustión de su mismo precio, con una
+sola cifra por vendedor (`insuranceFuel`; 15 avisos y 5 vendedores). Si el intervalo de la mediana contiene al 1, el
+factor es 1 y el texto dice «más o menos lo mismo». Medido el 2026-12-03: híbridos 17 avisos de 7 vendedores y
+eléctricos 24 avisos de 9 vendedores, los dos **sin una diferencia que se distinga de cero**. El «8 % menos» de los
+eléctricos que se publicó unas horas ese día salía de una sola automotora (12 de 21 avisos); al predecir a un vendedor
+con los demás, ni un factor ni un rango propio le ganan a la franja general en ninguno de los dos. El BSE les
+descuenta 15 % a los eléctricos según el MIEM, pero los avisos no alcanzan a mostrarlo. Un aviso cuenta como eléctrico
+si lo dice su título, si el modelo se vende mayormente eléctrico o si es la etiqueta de Mercado Libre desde 2018
+(`insuranceFuelOf`): en Facebook hay automotoras que marcan «eléctrico» en un Compass 2014. El aviso del directorio al
+filtrar híbridos se arma con el dato vivo (`insuranceFuel` en `/api/cars`); la corrida lo imprime como «por combustible».
+
+**El todo riesgo por zona, también de acá** (`insuranceZone`, 2026-12-03). Tres zonas como el BSE: Montevideo,
+Canelones y el resto del país (Maldonado con el resto: 38 avisos de 10 vendedores no alcanzan para una zona propia).
+Misma cuenta que el combustible: cada aviso de combustión sobre la mediana de su franja del país, una cifra por
+vendedor, 15 avisos y 5 vendedores, factor 1 si el intervalo contiene al 1. Con el código real sobre las filas de ese
+día: Montevideo 186 avisos de 78 vendedores (1,04, intervalo 1,00–1,13 → 1), Canelones 79 de 24 (0,905, intervalo
+0,84–1,00 → 1) y el resto del país 34 de 17 (**0,79**, intervalo 0,62–0,97). Coincide con lo que publica el BSE (El
+País, 2024: Canelones 8 % más barato que Montevideo, el interior un tercio); Canelones toca el 1 por un vendedor que
+declara justo la mediana. La fila de `carcostclaims` guarda el departamento del aviso (el retirado, el de
+`doc.listing`): por eso el lector pasó a la versión 4 y la corrida relee una vez los retirados. La zona del aviso se
+multiplica con su combustible en `insuranceBandFor` y en su espejo `carInsuranceBand`, así que las cifras mensuales del
+catálogo son las de la zona del aviso; sin departamento, la del país. **Terceros no se parte**: es la cifra del país y la
+nota lo dice. En el desglose (ficha, tasador y panel de la tarjeta, `carInsuranceChoices`) «¿Dónde vas a tener el
+auto?» aparece con todo riesgo y si alguna zona cambia la cifra; arranca en la zona del aviso, reescala sólo ese
+renglón (factor elegido ÷ factor del aviso, `carTotalForZone`), dice de cuántos avisos de la zona sale y viaja a la
+ficha en `useCarCostPreference`. Las tarjetas no cambian.
+
+**El costo mensual se precalcula** (`classes/autos/ownership.ts`): nueve cifras por aviso, tres kilometrajes
+(8.000, 12.000 y 20.000) por tres coberturas, en `carcatalog.ownership.monthly`. Es `carOwnershipCosts` del
+app corrida en el backend; `app/tests/unit/carOwnershipParity.test.ts` corre las dos sobre los mismos autos.
+Por eso el catálogo se arma DESPUÉS del asesor, de donde salen el consumo y los repuestos del modelo. Sin
+precios de ANCAP, `monthly` es null y el aviso sale igual.
+
+**Dónde se ve:** filtros `costMax`, `patenteMax`, `costKm` y `cover`, órdenes `cost_asc` y `patente_asc`, el
+botón del costo mensual de cada tarjeta y de la vista rápida (`<CarsMonthlyCost>` abre `<CarsCostPanel>`, que pide
+`/api/cars/costos/<aviso>` —los `costs` de la ficha, sin sus pares— y usa sus mismos renglones; «Usar en la lista» pasa ese seguro y esos km a los filtros), el bloque «Cuánto cuesta tener este…» debajo del
+precio en la ficha (`<CarsOwnershipCosts>`, sobre el `<VehiclesCostBreakdown>` del tasador), la tabla de
+patente por año en la página del modelo y la calculadora de patente cuando estima por modelo.
+
+**El service oficial** (Peugeot, Opel y BYD, en dólares con IVA) va en «Lo que se viene» debajo del de
+Multicenter: el próximo kilometraje de la lista del representante para ese auto. Ver «Campañas de retiro y
+service por modelo».
+
+**La inspección técnica** es la de Montevideo (Digesto, art. R.424.156.5) con el precio de Aut/ok de abril
+de 2026 (`CAR_INSPECTION`): se revisa a mano una vez por año y no se afirma para otros departamentos.
+
+**De paso:** el precio imposible tiene techo (`PRICE_ABSOLUTE_CEILING_USD`, y ocho veces la mediana del modelo
+y año): había diez avisos con un teléfono o pesos en el campo del precio. Y quitar un chip del directorio
+ya no borra los filtros numéricos (`text()` de `app/utils/cars.ts` descartaba los números).
+
+## Tamaño, medidas de referencia y lo que el aviso no dice (3/12/2026)
+
+**Tamaño** (`classes/autos/size.ts`, espejo `app/utils/carSize.ts`, paridad en `app/tests/unit/carSize.test.ts`):
+`size: { type, basis }` en cada fila, filtro `size=chico,mediano` (uno o varios) con su faceta y su
+chip; entra solo en las alertas y en las búsquedas recientes, y el MCP lo acepta. Es el **largo contra
+los autos del mismo tipo**, porque no hay norma que lo defina:
+
+| | muy chico | chico | mediano | grande | muy grande |
+|---|---|---|---|---|---|
+| hatchback, rural, coupé, cabriolet, monovolumen | < 3,69 m | < 4,20 | < 4,60 | < 4,90 | 4,90 o más |
+| sedán | < 3,69 | < 4,40 | < 4,70 | < 4,95 | 4,95 o más |
+| SUV | < 3,69 | < 4,36 | < 4,65 | < 4,90 | 4,90 o más |
+| pick-up | — | < 4,60 (compacta) | < 5,10 (intermedia) | < 5,50 (mediana) | 5,50 o más (grande) |
+| furgón | — | < 4,50 | < 4,90 | < 5,50 | 5,50 o más |
+
+- Fuentes: segmentos europeos A a F ([Euro Car Segment](https://en.wikipedia.org/wiki/Euro_Car_Segment): la
+  Comisión Europea los nombra en 1999 y no los define), rangos de largo de
+  [RACE](https://www.race.es/medidas-de-coches) y, descartado, el área del INMETRO (un Corolla da «grande»).
+  ACAU y Autodata no publican segmento por tamaño. Los cortes propios de sedán, SUV, pick-up y furgón van
+  en los huecos del catálogo.
+- Sin medidas no hay tamaño y el aviso nunca cumple el filtro. Sin carrocería, sólo si da lo mismo como
+  hatchback, sedán y SUV.
+
+**Medidas de referencia** (`classes/autos/catalog/reference.ts`): la ficha de Mercado Libre es una
+plantilla y está mal para modelos ENTEROS (Celerio 4,76 m por 3,60; Dzire 3,70 por 3,99; Onix Plus 4,16
+por 4,47; Toro 4,41 por 4,92), así que el consenso la confirma. `dimensionReference.ts` trae las medidas
+por generación del *Infobox automobile* de en.wikipedia (255 modelos), generada a mano con
+`npm run car_reference` por la API de MediaWiki; no hay job. El artículo tiene que nombrar el modelo, dos
+generaciones que conviven con largos distintos se abstienen, y `EXCLUDED` saca los modelos cuya versión
+del Mercosur es otro auto con el mismo nombre (207 Compact, Clio II, Gol G2–G4, Suran, EcoSport con el
+auxilio colgado…). El orden: ficha propia → mismo modelo y año → años vecinos (±2) → referencia; y si lo
+medido se aparta más de 5 % de la referencia, manda la referencia, la página dice qué decía la ficha y
+enlaza el artículo. Además una ficha a más de 18 % del largo mediano de su modelo no se usa ni vota.
+Al correr el generador, revisar cada modelo que imprime como «revisar».
+
+**Lo que el aviso no dice** (`classes/autos/modelFacts.ts` → `modelFacts`, sólo en la ficha y la vista
+rápida, bloque «Lo que el aviso no dice»): puertas, caja, motor, plazas y tracción que declaran ≥ 8
+vendedores del mismo modelo con ≥ 95 % de acuerdo (versión y año → modelo y año → modelo; nunca mezcla
+carrocerías). Va en un campo aparte: no toca `doors`/`transmission`/`engine`, así que **no entra en ninguna
+cohorte ni oportunidad, y tampoco cumple un filtro**. El combustible ya tenía su consenso
+(`modelFuel.ts`) y el consumo el suyo. El color no se deduce; la potencia quedó afuera (95,1 % y cambia con
+la versión).
+
+Cobertura sobre los 21.113 avisos del 3/12/2026 (antes → después), y acierto tapando cada dato conocido y
+prediciéndolo con los otros vendedores:
+
+| dato | antes | después | acierto |
+|---|---|---|---|
+| medidas | 81,4 % | 85,2 % (y ~440 fichas equivocadas reemplazadas) | 99,1 % mismo año, 96,0 % años vecinos |
+| tamaño | — | 85,0 % | — |
+| puertas | 82,2 % | 89,5 % | 95,2 % |
+| caja | 84,6 % | 92,3 % | 97,8 % |
+| motor | 77,0 % | 83,5 % | 98,0 % |
+| plazas | 54,6 % | 80,3 % | 99,6 % |
+| tracción | 75,1 % | 89,6 % | 97,9 % |
+
+Probado y descartado para las medidas: la ventana de ±4 años (91,7 %), todos los años (72,6 %) y juntar
+carrocerías (85,0 %). La distancia entre ejes de Mercado Libre es poco fiable (Celta 3,10 m) y no se usa
+para decidir nada; fuera de 0,5–0,7 del largo no se publica (`classes/autos/specs.ts`).
+
+Mirado con el catálogo ya publicado (2026-12-03, 18.256 de 21.547 avisos con tamaño), entre los 611 modelos
+sin referencia externa y con 25 avisos o más. La primera revisión leyó hasta 5 avisos por modelo, así que
+**no prueba que no quede otro**; los dudosos se leyeron después aviso por aviso. Con el largo de otro auto:
+
+| modelo | decía la ficha | mide | de dónde salía |
+|---|---|---|---|
+| Renault Oroch | 4,33 m | 4,70 | la Duster; un tercio decía SUV (`KNOWN_BODIES`, `classes/autos/bodyType.ts`) |
+| Suzuki Grand Vitara 2006–2017 | 4,76 | 4,50 (cinco puertas) | el XL-7 |
+| Chevrolet Sonic sedán | 4,04 | 4,40 | el hatchback |
+| Chevrolet Silverado 2021–2023 | 4,94 | 5,89 (doble cabina) | sin identificar |
+
+Entraron a `FILED_UNDER` (Oroch) o a `BY_HAND` (las otras tres: su infobox junta versiones que el lector no
+separa o sigue con otro auto) de `scripts/oneoff/car_reference.ts`. Límite: una Silverado de cabina simple toma el
+largo de la doble. Corsa y Corsa Classic, revisados: dentro del margen.
+
+Después (3/12, tarde): la Grand Vitara de tres puertas tiene filas propias (clave `modelo/3`, 3,98 m; la usa el
+aviso que declara 3 puertas; el que no las declara sigue con la de cinco). El Chery Tiggo 2 toma la referencia del
+Tiggo 3x (4,20 m) aunque su ficha (4,39) esté a menos de 5 %: manda también cuando el largo se aparta más de 2,5 %
+**y** el alto más de 8 % (`DIMENSIONS_REFERENCE_BOTH`). Simulado sobre 21.113 avisos: 28 Tiggo 2 y un Clase E. La
+misma simulación mostró que la referencia de la S10 era la S-10 de EE.UU.: excluida (la usaban 3 avisos).
+
+## Campañas de retiro y service por modelo (2026-12-03)
+
+`currency-autos-care` (`classes/autos/care/`), segunda tanda del costo de tenerlo. Un documento por modelo
+en `carcares`.
+
+**Campañas.** Las notas «Alerta/Recall» de la Unidad Defensa del Consumidor (MEF). Leídas enteras el
+2026-12-02: 321 notas, 320 con los rótulos esperados, 254 de autos, 228 cruzan con un modelo del
+directorio; los modelos con alguna campaña suman la mitad de los avisos. El cruce exige la marca y el
+nombre entero del modelo en el título o en «Producto:», y el nombre más largo gana («Corolla Cross» no es
+también «Corolla»). Los años salen sólo de «Producto:» y después del nombre del modelo, porque un Peugeot
+2008 no es de 2008; la nota mezcla año de fabricación y de venta, así que la ficha admite uno de margen.
+**Lo que no se afirma:** que ESE auto tenga la campaña (depende del chasis) ni que un modelo sin campaña no
+tenga problemas.
+
+**Service.** Multicenter, taller independiente: 337 packs y 50 cambios de correa; 231 y 38 modelos del
+directorio (72 % y 25 % de los avisos). Se muestra como «taller independiente», con su enlace y fecha, y deja
+de mostrarse a los 60 días sin releer. El mantenimiento de la cuenta mensual sigue siendo el supuesto del
+sitio: un pack no incluye cubiertas ni frenos.
+
+**Service oficial (Peugeot, Opel, BYD).** Las tres publican la misma página (`classes/autos/care/official.ts`):
+cada versión es un `<option data-km='[{"km":"10000","precio":"197"}]'>`, y el resultado dice «COSTO
+MANTENIMIENTO USD 197» y «expresados en dólares americanos e incluyen IVA, Mano de Obra y Repuestos». Cada
+corrida pide el resultado de una versión y exige ese texto y ese precio antes de creerle a la lista; menos de
+30, 3 o 6 versiones es una lectura rota y la marca conserva lo anterior. robots.txt de las tres: todo permitido.
+BYD sólo contesta por http. La versión cae en un modelo si el nombre del modelo es su COMIENZO, palabra por
+palabra («208 NEW 1.2» es el 208, nunca el 2008; «Partner K9» vale para la Partner K9 y para la Partner), y por
+kilometraje se guarda el rango entre sus versiones, con las eléctricas aparte (`electricSteps`, cada 20.000
+km; los híbridos de BYD van cada 12.000). `OFFICIAL_FROM_YEAR` deja afuera la Expert anterior a 2016 y el
+Corsa anterior a 2019, que la lista no tiene. La ficha muestra, debajo de Multicenter, el próximo service de
+la lista (pasado el último kilometraje, el ciclo se repite) en dólares y en pesos al dólar del día, con enlace,
+fecha de lectura y la aclaración: precio sugerido, sin piezas de desgaste y, en Peugeot y Opel, sin el aceite
+de la caja automática. La nota «vigente a partir de 23/08/2023» no cambia aunque cambien los precios: vale la
+fecha de nuestra lectura, y a los 60 días sin releer deja de mostrarse. Medido el 2026-12-03: 75, 7 y 15
+versiones; 16 modelos del directorio; **1.147 de 21.776 avisos del catálogo** (5 %) reciben el precio oficial
+(109 más de esos modelos no dicen los km y no se muestra). La página del modelo no lleva el service, así que
+tampoco la lista oficial.
+
+**Batería y autonomía (tercera tanda).** El registro de etiquetado de URSEA, los domingos: un formulario JSF
+público sin captcha (`classes/autos/care/electric.ts`), 530 versiones eléctricas en un pedido. La ficha de un
+eléctrico muestra el rango de las versiones de su modelo, rotulado como homologación del 0 km. No se usa
+para la cuenta mensual: el rendimiento viene redondeado a un entero. Los autos a combustión del registro
+tampoco: son 0 km en ciclo de homologación, y el consumo que declaran los vendedores es más real.
+«E-tron» e «Ioniq» no publican autonomía: Mercado Libre junta ahí autos distintos y el rango entre ellos no es
+el de ninguno (`ELECTRIC_UMBRELLA_MODELS`).

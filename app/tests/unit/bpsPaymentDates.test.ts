@@ -6,11 +6,23 @@ import {
   BPS_COBRO_VERIFIED_AT,
   BPS_CONSULT_CHANNELS,
   BPS_ELECTRONIC_INSTRUMENTS,
+  BPS_MONTH_CALENDARS,
   BPS_NETWORKS_INTERIOR,
   BPS_NETWORKS_MONTEVIDEO,
   BPS_REQUIRED_DOCUMENTS,
+  bpsCalendarFor,
+  bpsPaymentRange,
+  cobroSmsHref,
   cobroSmsText,
 } from '../../utils/bpsPaymentDates'
+
+describe('cobroSmsHref abre el mensaje al 1997 ya escrito', () => {
+  it('con la cédula completa lleva COBRO y los dígitos; sin ella, COBRO y un espacio', () => {
+    expect(cobroSmsHref('1.234.567-8')).toBe('sms:1997?&body=COBRO%2012345678')
+    expect(cobroSmsHref('')).toBe('sms:1997?&body=COBRO%20')
+    expect(cobroSmsHref('12')).toBe('sms:1997?&body=COBRO%20')
+  })
+})
 
 describe('cobroSmsText arma el mensaje que espera el 1997', () => {
   it('acepta la cédula puntuada, como está impresa', () => {
@@ -49,6 +61,16 @@ describe('el catálogo de cobro del BPS', () => {
     }
   })
 
+  it('el SMS abre el mensaje al 1997 con COBRO y la web va al BPS; el teléfono queda en texto', () => {
+    const byId = Object.fromEntries(BPS_CONSULT_CHANNELS.map(c => [c.id, c]))
+    expect(byId.sms?.href).toBe('sms:1997?&body=COBRO%20')
+    expect(byId.sms?.href).toBe(cobroSmsHref(''))
+    expect(byId.web?.href).toMatch(/^https:\/\/www\.bps\.gub\.uy\//)
+    expect(BPS_COBRO_SOURCES.map(s => s.url)).toContain(byId.web?.href)
+    expect(byId.telefono?.href).toBeUndefined()
+    expect(byId.presencial?.href).toBeUndefined()
+  })
+
   it('nombra los cuatro instrumentos de dinero electrónico y las redes de cobro', () => {
     expect(BPS_ELECTRONIC_INSTRUMENTS).toEqual(['Midinero', 'DeAnda', 'Prex', 'OCA Blue'])
     expect(BPS_NETWORKS_MONTEVIDEO).toEqual(['Abitab', 'Anda', 'Redpagos'])
@@ -63,7 +85,7 @@ describe('el catálogo de cobro del BPS', () => {
       expect(source.url).toMatch(/^https:\/\/www\.bps\.gub\.uy\//)
       expect(source.label.length).toBeGreaterThan(5)
     }
-    expect(BPS_COBRO_VERIFIED_AT).toBe('2026-09-20')
+    expect(BPS_COBRO_VERIFIED_AT).toBe('2026-12-02')
   })
 
   it('el FAQ contesta con texto propio y sin ids repetidos', () => {
@@ -76,10 +98,8 @@ describe('el catálogo de cobro del BPS', () => {
     expect(BPS_REQUIRED_DOCUMENTS.length).toBeGreaterThanOrEqual(2)
   })
 
-  // La razón por la que esta página existe en vez de copiar el PDF del mes: una fecha copiada
-  // envejece el 1.º del mes siguiente. Si algún día alguien pega un día concreto en el catálogo,
-  // esto lo frena.
-  it('no publica ninguna fecha de cobro concreta', () => {
+  // Una fecha copiada vence el 1.º del mes siguiente: sólo puede vivir en BPS_MONTH_CALENDARS.
+  it('no escribe fechas concretas fuera del calendario del mes', () => {
     const texto = [
       ...BPS_CONSULT_CHANNELS.flatMap(c => [c.how, c.availability]),
       ...BPS_COBRO_FAQ.map(f => f.answer),
@@ -87,6 +107,38 @@ describe('el catálogo de cobro del BPS', () => {
     ].join(' ')
     expect(texto).not.toMatch(
       /\b\d{1,2} de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|setiembre|septiembre|octubre|noviembre|diciembre)\b/i
+    )
+  })
+})
+
+describe('el calendario del mes', () => {
+  it('se muestra sólo durante su mes, contado en Uruguay', () => {
+    // 02:59 UTC del 1.º todavía es el mes anterior en Montevideo.
+    expect(bpsCalendarFor(new Date('2026-12-01T02:59:00Z'))).toBeNull()
+    expect(bpsCalendarFor(new Date('2026-12-01T03:01:00Z'))?.month).toBe('2026-12')
+    expect(bpsCalendarFor(new Date('2027-01-01T02:59:00Z'))?.month).toBe('2026-12')
+    expect(bpsCalendarFor(new Date('2027-01-01T03:01:00Z'))).toBeNull()
+  })
+
+  it('cada fila cae en su mes, en orden, y cada fuente es del BPS', () => {
+    for (const calendar of BPS_MONTH_CALENDARS) {
+      for (const row of calendar.rows) {
+        expect(row.from.slice(0, 7)).toBe(calendar.month)
+        if (row.to) {
+          expect(row.to.slice(0, 7)).toBe(calendar.month)
+          expect(row.to > row.from).toBe(true)
+        }
+      }
+      for (const source of calendar.sources) {
+        expect(source.url).toMatch(/^https:\/\/www\.bps\.gub\.uy\//)
+      }
+    }
+  })
+
+  it('escribe un día solo o el período entero', () => {
+    expect(bpsPaymentRange({ from: '2026-12-02', to: null })).toBe('2 de diciembre')
+    expect(bpsPaymentRange({ from: '2026-12-03', to: '2026-12-21' })).toBe(
+      'Del 3 al 21 de diciembre'
     )
   })
 })

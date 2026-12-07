@@ -9,7 +9,7 @@ vi.mock("../../classes/cambioInfo", () => ({
   },
 }));
 
-import { fetchRecentSeries, listActiveCurrencies, resolveAnchor } from "../../classes/predictions/series";
+import { CANONICAL_FX, fetchRecentSeries, listActiveCurrencies, resolveAnchor } from "../../classes/predictions/series";
 
 describe("listActiveCurrencies", () => {
   beforeEach(() => {
@@ -45,8 +45,14 @@ describe("resolveAnchor", () => {
   });
 
   it("falls back to whichever live origin quotes a non-canonical currency", async () => {
-    get_data.mockResolvedValue([{ code: "BRL", origin: "prex", type: "" }]);
-    expect(await resolveAnchor("BRL")).toEqual({ origin: "prex", code: "BRL", type: "" });
+    get_data.mockResolvedValue([{ code: "GBP", origin: "prex", type: "" }]);
+    expect(await resolveAnchor("GBP")).toEqual({ origin: "prex", code: "GBP", type: "" });
+  });
+
+  it("BRL is canonical (BCU billete), like USD and ARS", async () => {
+    expect(await resolveAnchor("BRL")).toEqual({ origin: "bcu", code: "BRL", type: "BILLETE" });
+    expect(get_data).not.toHaveBeenCalled();
+    expect(CANONICAL_FX).toEqual(["USD", "EUR", "BRL", "ARS"]);
   });
 
   it("returns null when nobody quotes the currency", async () => {
@@ -74,6 +80,12 @@ describe("fetchRecentSeries", () => {
       { date: "2026-07-02", value: 40.5 },
     ]);
     expect(get_currency_evolution).toHaveBeenCalledWith("bcu", "USD", 6, "BILLETE");
+  });
+
+  it("asks for more months when the caller wants them (the thermometer reads 13)", async () => {
+    get_currency_evolution.mockResolvedValue({ evolution: [] });
+    await fetchRecentSeries("BRL", 13);
+    expect(get_currency_evolution).toHaveBeenCalledWith("bcu", "BRL", 13, "BILLETE");
   });
 
   it("returns an empty series when the evolution lookup throws (no historical data)", async () => {

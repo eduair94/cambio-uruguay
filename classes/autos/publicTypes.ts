@@ -32,8 +32,66 @@ export interface PublicCarBody {
   basis: "advert" | "model";
 }
 
+/** Medidas exteriores en milímetros (classes/autos/dimensions.ts). */
+export interface PublicCarDimensions {
+  lengthMm: number;
+  widthMm: number | null;
+  heightMm: number;
+  wheelbaseMm: number | null;
+  basis: "advert" | "model_year" | "model" | "reference";
+  sellers: number | null;
+  /** basis "reference": el artículo de en.wikipedia de esa generación. */
+  article?: string | null;
+  /** El largo que dice la ficha del aviso cuando la referencia la contradice. */
+  statedLengthMm?: number | null;
+}
+
+/** El tamaño del auto entre los de su mismo tipo (classes/autos/size.ts). */
+export type PublicCarSizeType = "mini" | "chico" | "mediano" | "grande" | "muy_grande";
+export interface PublicCarSize {
+  type: PublicCarSizeType;
+  basis: "advert" | "model";
+}
+
+/**
+ * Un ensayo de Latin NCAP (classes/autos/ncap.ts): `stars` es la nota única de los protocolos 2020+;
+ * los de 2010 y 2016 calificaban por separado al ocupante adulto y al niño (`adult` / `child`).
+ */
+export interface PublicCarSafetyTest {
+  stars: number | null;
+  adult: number | null;
+  child: number | null;
+  year: number;
+  protocol: number | null;
+  title: string;
+  url: string;
+  note: string | null;
+}
+
+export interface PublicCarSafety {
+  current: PublicCarSafetyTest[];
+  older: PublicCarSafetyTest[];
+  readAt: string;
+}
+
 /** Lo que Mercado Libre archiva bajo "Control de tracción": la tracción del auto. */
 export type PublicCarDrivetrain = "delantera" | "trasera" | "4x4" | "4x2" | "integral";
+/**
+ * Lo que el aviso no declara y los demás vendedores de su modelo declaran todos igual
+ * (classes/autos/modelFacts.ts). Nunca entra en una cohorte de precio ni cumple un filtro.
+ */
+export interface PublicCarModelFact<T> {
+  value: T;
+  basis: "version" | "model_year" | "model";
+  sellers: number;
+}
+export interface PublicCarModelFacts {
+  doors: PublicCarModelFact<number> | null;
+  transmission: PublicCarModelFact<PublicCarTransmission> | null;
+  engine: PublicCarModelFact<string> | null;
+  seats: PublicCarModelFact<number> | null;
+  drivetrain: PublicCarModelFact<PublicCarDrivetrain> | null;
+}
 export type PublicCarSteering = "hidraulica" | "electrica" | "asistida" | "mecanica";
 /** El equipamiento que la ficha del aviso marca con Sí o No (classes/autos/specs.ts). */
 export type PublicCarEquipment =
@@ -90,6 +148,91 @@ export interface PublicCarReference {
   updatedAt: string;
 }
 
+/**
+ * La patente anual de un auto, ANTES de bonificaciones. `basis`: "advert" = la declara este aviso (con
+ * el contado y la cuota, y las dos cifras cierran); "model_year" = mediana de lo que declaran otros
+ * avisos del mismo modelo y año; "model" = la fórmula del SUCIVE sobre el precio pedido, corregida por
+ * lo que declaran avisos del mismo modelo a tres años; "price" = la misma fórmula con la corrección
+ * general; "band" = los montos fijos de los modelos 1991 o anteriores.
+ */
+export type PublicCarPatenteBasis = "advert" | "model_year" | "model" | "price" | "band";
+export interface PublicCarPatente {
+  annualUyu: number;
+  basis: PublicCarPatenteBasis;
+  adverts: number | null;
+  sellers: number | null;
+}
+/** La cobertura sumada al costo: "soa" es sólo el seguro obligatorio. */
+export type PublicCarCover = "soa" | "terceros" | "total";
+/** Costo de bolsillo por mes con 8.000, 12.000 y 20.000 km por año, según la cobertura. */
+export type PublicCarMonthlyKey = `${PublicCarCover}${8 | 12 | 20}`;
+export interface PublicCarOwnership {
+  patente: PublicCarPatente;
+  /** null cuando la corrida no tuvo precios de combustible; una cobertura sin rango medido no está. */
+  monthly: Partial<Record<PublicCarMonthlyKey, number>> | null;
+}
+/** Lo que declaran los avisos de un modelo y año sobre su patente. */
+export interface PublicCarPatenteYear {
+  year: number;
+  electric: boolean;
+  medianUyu: number;
+  minUyu: number;
+  maxUyu: number;
+  adverts: number;
+  sellers: number;
+}
+/** Lo que los avisos declaran de seguro voluntario, por año, para autos de hasta `maxUsd`. */
+export interface PublicCarInsuranceBand {
+  maxUsd: number | null;
+  p25: number;
+  median: number;
+  p75: number;
+  adverts: number;
+  /** De cuántos vendedores distintos. */
+  sellers?: number;
+  /** Cuántos avisos son del vendedor que más declara. */
+  topSeller?: number;
+  /** Con cuántos avisos del mismo combustible (híbrido o eléctrico) se ajustó la franja general. */
+  fuel?: PublicCarInsuranceFuel;
+  /** Con cuántos avisos de la zona del aviso se ajustó el todo riesgo (sólo con el departamento conocido). */
+  zone?: PublicCarInsuranceZoneFactor;
+}
+/** Cuánto declaran unos avisos contra la franja general del mismo precio (1,05 = 5 % más). */
+export interface PublicCarInsuranceFactor {
+  factor: number;
+  adverts: number;
+  sellers: number;
+}
+/** Un combustible (híbrido o eléctrico) contra uno a nafta o diésel del mismo precio. */
+export type PublicCarInsuranceFuel = PublicCarInsuranceFactor;
+/** Las tres zonas del BSE: Montevideo, Canelones (área metropolitana) y el resto del país. */
+export type PublicCarInsuranceZone = "montevideo" | "canelones" | "interior";
+/** Los avisos de una zona contra la franja de todo el país, con la zona que es. */
+export interface PublicCarInsuranceZoneFactor extends PublicCarInsuranceFactor {
+  zone: PublicCarInsuranceZone;
+}
+/** Desde qué año y qué precio hay avisos que declaran un todo riesgo. */
+export interface PublicCarInsuranceFrom {
+  year: number;
+  priceUsd: number;
+}
+/** La base de los costos que no son de un auto en particular. */
+export interface PublicCarCostBase {
+  /** Cuánto más declaran los avisos que la fórmula aplicada al precio pedido (1,14 = 14 % más). */
+  patenteFactor: number;
+  patenteAdverts: number;
+  patenteSellers: number;
+  insuranceTotal: PublicCarInsuranceBand[];
+  insuranceTerceros: PublicCarInsuranceBand | null;
+  /** Sólo los combustibles con muestra; sin la clave, vale la franja general. */
+  insuranceFuel?: Partial<Record<"hibrido" | "electrico", PublicCarInsuranceFuel>>;
+  /** Todo riesgo por zona, sólo las zonas con muestra; sin la clave, vale la franja del país. Terceros no tiene. */
+  insuranceZone?: Partial<Record<PublicCarInsuranceZone, PublicCarInsuranceFactor>>;
+  /** Más viejo o más barato que esto nadie declara un todo riesgo: no se ofrece. */
+  insuranceFrom?: PublicCarInsuranceFrom | null;
+  insuranceAdverts: number;
+}
+
 export interface PublicCarListing {
   key: string;
   source: PublicCarSource;
@@ -115,10 +258,20 @@ export interface PublicCarListing {
   transmission: PublicCarTransmission | null;
   fuel: PublicCarFuel | null;
   fuelEconomy: PublicCarFuelEconomy | null;
+  /** Lo que cuesta tenerlo, precalculado por la corrida; ausente en filas anteriores al 2026-12-03. */
+  ownership?: PublicCarOwnership | null;
   body: PublicCarBody | null;
   /** Puertas y color: sólo si los declara la ficha propia del aviso. */
   doors: number | null;
   color: string | null;
+  /** Medidas exteriores: de la ficha del aviso, o "≈" del consenso de su modelo (classes/autos/dimensions.ts). */
+  dimensions: PublicCarDimensions | null;
+  /** Muy chico, chico, mediano…: sale de las medidas, así que sin medidas no hay tamaño. */
+  size: PublicCarSize | null;
+  /** Sólo lo sirve la ficha, como las medidas. */
+  modelFacts: PublicCarModelFacts | null;
+  /** Las estrellas de Latin NCAP que le aplican al auto, o null si ningún ensayo le aplica sin dudas. */
+  safety: PublicCarSafety | null;
   engine: string | null;
   trim: string | null;
   department: string | null;
@@ -233,6 +386,15 @@ export interface PublicCarMarketSnapshot {
   generatedAt: string;
   listings: number;
   years: PublicCarMarketRow[];
+  /**
+   * Los años del modelo que NO juntan cinco avisos limpios (de 1 a 4). Van aparte de `years`, que
+   * todo el sitio lee como «años con muestra»: con dos avisos un cuartil es ruido y esto no es una
+   * banda. Los usa sólo el tasador, que los suma a los de los años vecinos para contestar por un
+   * modelo que tiene avisos pero repartidos. Ausente en los snapshots anteriores al 2026-11-30.
+   */
+  thinYears?: PublicCarMarketRow[];
+  /** Años cuya patente declaran dos avisos o más; ausente en los snapshots anteriores al 2026-12-03. */
+  patentes?: PublicCarPatenteYear[];
   rows: PublicCarMarketRow[];
   guide: PublicCarGuideYear[];
   guideUpdatedAt: string | null;
@@ -320,7 +482,7 @@ export interface PublicCarOpportunitySnapshot {
 }
 
 export type PublicCarRiskCategory =
-  | "deuda" | "papeles" | "siniestro" | "recupero" | "mecanica" | "chapa_extranjera" | "uso_intensivo";
+  | "deuda" | "papeles" | "siniestro" | "recupero" | "mecanica" | "reparaciones" | "chapa_extranjera" | "uso_intensivo";
 export type PublicCarRiskSeverity = "alta" | "media";
 
 export interface PublicCarRisk {
@@ -530,6 +692,8 @@ export interface PublicCarAdvisorYear {
   median: number;
   p75: number;
   kmMedian: number | null;
+  /** Patente anual de ese año y combustible, con la misma escalera que los avisos. */
+  patenteUyu?: number;
 }
 
 /** Combustible × caja: un Corolla híbrido automático y uno a nafta manual no cuestan ni consumen lo mismo. */
@@ -583,6 +747,8 @@ export interface PublicCarAdvisorSnapshotData {
   /** Mediana de cada pieza entre todos los modelos medidos: la base del índice de repuestos. */
   partsBaseline: PublicCarPartPrice[];
   models: PublicCarAdvisorModel[];
+  /** Ausente en los snapshots anteriores al 2026-12-03. */
+  costs?: PublicCarCostBase | null;
 }
 
 export interface PublicCarAdvisorSnapshot {

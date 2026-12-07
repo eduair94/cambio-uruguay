@@ -1,6 +1,6 @@
 <!-- eslint-disable vue/no-v-html -->
 <template>
-  <v-card class="ai-trend-card" elevation="4">
+  <v-card variant="elevated" class="ai-trend-card" elevation="4">
     <v-card-title class="d-flex align-center ga-2">
       <v-icon color="primary">mdi-creation</v-icon>
       {{ t('ai.trendAnalysis') }}
@@ -28,10 +28,7 @@
       </div>
 
       <!-- Loading state -->
-      <div v-if="loading" class="text-center py-6">
-        <v-progress-circular indeterminate color="primary" size="40" class="mb-3" />
-        <p class="text-body-2 text-grey">{{ t('ai.generating') }}</p>
-      </div>
+      <LoadingState v-if="loading" variant="block" :label="t('ai.generating')" />
 
       <!-- Error state -->
       <v-alert v-if="error && !loading" type="error" variant="tonal" class="mb-2">
@@ -266,7 +263,7 @@ const renderedInsight = computed(() => {
 
 /* Blockquotes */
 .ai-insight-content :deep(blockquote) {
-  border-left: 3px solid #42a5f5;
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding-left: 0.75rem;
   margin: 0.5rem 0;
   color: rgba(255, 255, 255, 0.7);
@@ -353,7 +350,6 @@ const renderedInsight = computed(() => {
 }
 
 .v-theme--light .ai-insight-content :deep(blockquote) {
-  border-left-color: #1565c0;
   color: rgba(15, 23, 42, 0.7);
 }
 

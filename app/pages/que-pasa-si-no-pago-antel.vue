@@ -29,18 +29,20 @@
       publica Antel, con el documento al lado, y marcado lo que no publica.
     </p>
 
+    <RelatedInline class="mb-6" />
+
     <!-- La secuencia primero: es la pregunta. -->
     <section aria-labelledby="secuencia-title" class="mb-6">
       <h2 id="secuencia-title" class="text-h6 font-weight-bold mb-2">Qué pasa, y en qué orden</h2>
-      <VTimeline side="end" density="compact">
-        <VTimelineItem
+      <StepList>
+        <StepListItem
           v-for="(paso, i) in SECUENCIA"
           :key="paso.pregunta"
+          :n="i + 1"
+          :title="paso.pregunta"
           :dot-color="paso.sinPublicar ? 'warning' : 'primary'"
-          size="x-small"
         >
-          <div class="text-subtitle-2 font-weight-bold">{{ i + 1 }}. {{ paso.pregunta }}</div>
-          <p class="text-body-2 mb-1" style="max-width: 64ch">{{ paso.respuesta }}</p>
+          <p class="text-body-2 mb-1">{{ paso.respuesta }}</p>
           <div class="text-caption text-medium-emphasis">
             <VChip
               v-if="paso.sinPublicar"
@@ -61,8 +63,8 @@
               >Fuente</a
             >
           </div>
-        </VTimelineItem>
-      </VTimeline>
+        </StepListItem>
+      </StepList>
     </section>
 
     <!-- Las tres escaleras: es lo que la primera versión de la página decía que no existía. -->
@@ -89,7 +91,7 @@
           </thead>
           <tbody>
             <tr v-for="e in ESCALERAS" :key="e.id">
-              <td data-label="Servicio y documento" style="min-width: 220px">
+              <td data-label="" class="lead-cell">
                 <div class="font-weight-bold">{{ e.servicio }}</div>
                 <div class="text-caption">{{ e.documento }}</div>
                 <div class="text-caption text-medium-emphasis">
@@ -158,7 +160,7 @@
           </thead>
           <tbody>
             <tr v-for="s in SANCIONES" :key="s.id">
-              <td data-label="Documento" class="font-weight-medium" style="min-width: 200px">
+              <td data-label="" class="lead-cell font-weight-medium">
                 {{ s.documento }}
                 <a
                   v-if="fuentePrincipal(s)"
@@ -206,7 +208,7 @@
           </thead>
           <tbody>
             <tr v-for="p in PLAZOS_CONTRATO" :key="p.id">
-              <td data-label="Plan" class="font-weight-medium">{{ p.plan }}</td>
+              <td data-label="" class="font-weight-medium">{{ p.plan }}</td>
               <td data-label="Plazo">{{ p.plazo }}</td>
               <td data-label="Mensualidad">{{ p.precio }}</td>
               <td data-label="Fuente" class="text-right text-caption">
@@ -285,31 +287,22 @@
       <h2 id="reclamo-title" class="text-h6 font-weight-bold mb-2">
         Reclamar: primero Antel, después URSEC
       </h2>
-      <VCard
-        v-for="(paso, i) in RECLAMO"
-        :key="paso.id"
-        variant="outlined"
-        class="mb-3 pa-4 paso-card"
-      >
-        <div class="d-flex align-start ga-3 mb-2">
-          <VAvatar size="32" color="primary" variant="tonal" class="flex-shrink-0">
-            {{ i + 1 }}
-          </VAvatar>
-          <h3 class="text-subtitle-1 font-weight-bold mb-0">{{ paso.titulo }}</h3>
-        </div>
-        <p class="text-body-2 mb-1">{{ paso.detalle }}</p>
-        <p class="text-caption text-medium-emphasis mb-0">
-          {{ paso.fuente }}
-          <a
-            v-if="fuentePrincipal(paso)"
-            :href="fuentePrincipal(paso)!.url"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="cu-link ml-1"
-            >Fuente</a
-          >
-        </p>
-      </VCard>
+      <StepList>
+        <StepListItem v-for="(paso, i) in RECLAMO" :key="paso.id" :n="i + 1" :title="paso.titulo">
+          <p class="text-body-2 mb-1">{{ paso.detalle }}</p>
+          <p class="text-caption text-medium-emphasis mb-0">
+            {{ paso.fuente }}
+            <a
+              v-if="fuentePrincipal(paso)"
+              :href="fuentePrincipal(paso)!.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="cu-link ml-1"
+              >Fuente</a
+            >
+          </p>
+        </StepListItem>
+      </StepList>
     </section>
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
@@ -354,7 +347,6 @@
 </template>
 
 <script setup lang="ts">
-import { VTimeline, VTimelineItem } from 'vuetify/components'
 import {
   A_FAVOR_DEL_CLIENTE,
   ANTECEDENTE_COVID,
@@ -394,10 +386,12 @@ const faq: FaqItem[] = ANTEL_DEUDA_FAQ.map(f => ({
 }))
 
 const canonicalUrl = 'https://cambio-uruguay.com/que-pasa-si-no-pago-antel'
-const title = 'Antel: cuándo te corta y 72 h para volver'
+// La cifra que se busca («bloqueo por mora antel», «con cuántas facturas impagas te cortan antel»)
+// va en el título y la descripción, sacada de `ESCALERAS` y de `RECONEXION`:
+// `tests/unit/snippetConLaRespuesta.test.ts` la ata a esas constantes.
+const title = 'Bloqueo por mora de Antel: 1 o 2 facturas'
 const description =
-  'Antel corta por facturas, no por días: en fijo la 2.ª impaga bloquea salientes, en móvil la 1.ª. ' +
-  'Al pagar: 48 h hábiles el fijo, 72 h internet, sin cargo.'
+  'Antel bloquea por facturas, no por días: en fijo la 2.ª impaga corta las salientes y a los 30 días todo; en móvil, la 1.ª. Vuelve en 48 h hábiles o 72 h.'
 
 defineOgImageComponent('Cambio', {
   title: 'Deuda con Antel',
@@ -473,16 +467,14 @@ useHead(() => ({
 .table-wrap {
   overflow-x: auto;
 }
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.cu-link:hover {
-  text-decoration: underline;
-}
-.escaleras th {
-  white-space: nowrap;
+/* La primera columna (servicio, documento) es el título de la fila: en el teléfono encabeza la
+   tarjeta, y en la tabla ancha no se aplasta. Era un `style` en línea de 220 px, que le ganaba a la
+   regla de las tarjetas y cortaba la celda a 360 px; a 640 px la tabla de las escaleras se deslizaba
+   3 px con 220 y entra con 200. */
+@media (min-width: 600px) {
+  .lead-cell {
+    min-width: 200px;
+  }
 }
 .sources {
   padding-left: 1.1rem;
@@ -493,9 +485,6 @@ useHead(() => ({
 }
 .rules :deep(.v-list-item__prepend) {
   align-self: start;
-  margin-top: 4px;
-}
-.paso-card h3 {
   margin-top: 4px;
 }
 </style>

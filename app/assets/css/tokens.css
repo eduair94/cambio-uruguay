@@ -1,0 +1,71 @@
+/*
+ * Design tokens: the values every stylesheet of the site writes, said once.
+ * Source of truth for the numbers is DESIGN.md (front matter); how to use them is
+ * docs/app/ESTILOS.md. A page writes `var(--cu-radius-md)`, never `12px`.
+ *
+ * Theme-dependent tokens are declared on `:root` AND on each Vuetify theme element,
+ * the convention of `--cu-primary-ink` (critical.css): Vuetify stamps `v-theme--dark` /
+ * `v-theme--light` on every component, so a token resolves against the nearest theme and
+ * a page never writes a `.v-theme--light X` mirror rule for a colour that has a token.
+ */
+
+:root {
+  /* Corners (DESIGN.md, Shapes): 4 controls, 8 compact, 12 cards and panels, 16 feature. */
+  --cu-radius-xs: 4px;
+  --cu-radius-sm: 8px;
+  --cu-radius-md: 12px;
+  --cu-radius-lg: 16px;
+  --cu-radius-pill: 999px;
+
+  /* Spacing steps. Vuetify's `ma-*`/`ga-*` utilities use the same 4px grid. */
+  --cu-space-1: 4px;
+  --cu-space-2: 8px;
+  --cu-space-3: 12px;
+  --cu-space-4: 16px;
+  --cu-space-5: 24px;
+  --cu-space-6: 40px;
+
+  /* Type ramp (DESIGN.md, Typography). */
+  --cu-font-label: 0.75rem;
+  --cu-font-meta: 0.8rem;
+  --cu-font-list: 0.875rem;
+  --cu-font-secondary: 0.95rem;
+  --cu-font-body: 1rem;
+  --cu-font-lead: 1.075rem;
+  --cu-font-title: 1.25rem;
+  --cu-font-stat: 1.5rem;
+
+  /* Reading measure of a lead paragraph or a section intro. */
+  --cu-measure: 72ch;
+
+  /* Where an in-page anchor (`href="#x"`) lands: below the fixed app bar (64 px) plus air.
+     critical.css applies it to every id inside the page; a component that sits under a taller
+     sticky bar writes its own `scroll-margin-top`, which wins. */
+  --cu-anchor-offset: 80px;
+}
+
+/* Light is the first-visit and SSR default (utils/theme.ts, DEFAULT_THEME_MODE), so `:root`
+   carries the light values; the dark block comes after so it wins on a shared element. */
+:root,
+.v-theme--light {
+  /* Softened reading ink: a lead paragraph. */
+  --cu-ink-soft: rgba(0, 0, 0, 0.76);
+  /* A quiet bordered panel on the canvas (`.cu-panel`). */
+  --cu-panel-fill: rgba(0, 0, 0, 0.02);
+  --cu-panel-stroke: rgba(0, 0, 0, 0.08);
+  /* Amber, teal and green as small TEXT (labels, badges at 12 px): the theme colours do not reach
+     4.5:1 on white, so the light theme takes a darker tone (measured in the autos card). Fills and
+     strokes keep `rgb(var(--v-theme-warning))`. */
+  --cu-warning-ink: #9a5800;
+  --cu-info-ink: #00695c;
+  --cu-success-ink: #1b5e20;
+}
+
+.v-theme--dark {
+  --cu-ink-soft: rgba(255, 255, 255, 0.82);
+  --cu-panel-fill: rgba(255, 255, 255, 0.03);
+  --cu-panel-stroke: rgba(255, 255, 255, 0.08);
+  --cu-warning-ink: rgb(var(--v-theme-warning));
+  --cu-info-ink: rgb(var(--v-theme-info));
+  --cu-success-ink: rgb(var(--v-theme-success));
+}

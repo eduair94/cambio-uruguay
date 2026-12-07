@@ -11,7 +11,7 @@
       verificables, incluido lo que Bankos hace mejor.
     </p>
 
-    <div class="d-flex flex-wrap ga-2 mb-5">
+    <div class="d-flex flex-wrap ga-2 mb-5 cu-actions">
       <v-btn color="primary" :to="localePath('/descuentos-con-tarjeta-uruguay')">
         <v-icon start>mdi-map-search-outline</v-icon>Abrir el mapa de descuentos
       </v-btn>
@@ -40,7 +40,7 @@
           </thead>
           <tbody>
             <tr v-for="row in COMPARISON" :key="row.what">
-              <td data-label="Qué">{{ row.what }}</td>
+              <td data-label="">{{ row.what }}</td>
               <td data-label="Nuestro mapa">
                 <v-icon v-if="row.usIcon" :color="row.usIcon.color" size="small" class="mr-1">
                   {{ row.usIcon.icon }}

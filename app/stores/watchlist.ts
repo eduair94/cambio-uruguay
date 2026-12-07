@@ -2,7 +2,6 @@ import { defineStore } from 'pinia'
 import {
   DEFAULT_WATCHLIST,
   MAX_CARDS,
-  MAX_ORIGINS,
   WATCHLIST_SNAPSHOT_KEY,
   WATCHLIST_STORAGE_KEY,
   isConfigured,
@@ -102,13 +101,6 @@ export const useWatchlistStore = defineStore('watchlist', () => {
     list.value = sanitizeWatchlist({ ...list.value, zone })
   }
 
-  function toggleOrigin(origin: string) {
-    const origins = list.value.origins.includes(origin)
-      ? list.value.origins.filter(o => o !== origin)
-      : [...list.value.origins, origin].slice(0, MAX_ORIGINS)
-    list.value = { ...list.value, origins }
-  }
-
   function setOrigins(origins: string[]) {
     list.value = sanitizeWatchlist({ ...list.value, origins })
   }
@@ -201,7 +193,6 @@ export const useWatchlistStore = defineStore('watchlist', () => {
     configured,
     loadLocal,
     setZone,
-    toggleOrigin,
     setOrigins,
     setCards,
     toggleCard,

@@ -2,7 +2,7 @@
   <VContainer class="py-6">
     <VRow justify="center">
       <VCol cols="12" md="10" lg="9">
-        <VCard class="overflow-hidden mb-5" elevation="8">
+        <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
           <div class="hero pa-6 on-dark">
             <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
               ¿Conviene cambiar dólares en el banco o en una casa de cambio?
@@ -19,7 +19,7 @@
           <!-- La respuesta, renderizada en el servidor: quién gana hoy y cuánto. Es justo lo que
                una caja de respuesta de Google no puede contestar, porque necesita las pizarras de
                los dos grupos y no la de una institución. -->
-          <VCardText v-if="answer" class="cu-answer pa-5">
+          <VCardText v-if="answer" class="pa-5">
             <p class="answer-lead text-body-1 mb-2">{{ answer }}</p>
             <p class="answer-note text-body-2 text-medium-emphasis mb-0">
               {{ medianLine }}
@@ -38,60 +38,58 @@
           </VCardText>
         </VCard>
 
-        <VCard class="mb-5" elevation="2">
+        <VCard variant="elevated" class="mb-5" elevation="2">
           <VCardTitle class="text-subtitle-1 font-weight-bold py-4">
             Lo que publica hoy cada grupo
           </VCardTitle>
           <VCardText>
-            <div class="table-scroll">
-              <table class="cu-mobile-cards kinds-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Grupo</th>
-                    <th scope="col" class="text-end">Pizarras</th>
-                    <th scope="col" class="text-end">Mejor venta</th>
-                    <th scope="col" class="text-end">Venta mediana</th>
-                    <th scope="col" class="text-end">Mejor compra</th>
-                    <th scope="col" class="text-end">Compra mediana</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="row in tableRows" :key="row.kind">
-                    <td data-label="Grupo">
-                      <NuxtLink v-if="row.href" :to="localePath(row.href)">{{
-                        row.label
-                      }}</NuxtLink>
-                      <span v-else>{{ row.label }}</span>
-                    </td>
-                    <td data-label="Pizarras" class="text-end">{{ row.count }}</td>
-                    <td data-label="Mejor venta" class="text-end">
-                      <template v-if="row.bestSell">
-                        ${{ row.bestSell.rate }}
-                        <span class="d-block text-caption text-medium-emphasis">
-                          {{ row.bestSell.name }}
-                        </span>
-                      </template>
-                      <template v-else>—</template>
-                    </td>
-                    <td data-label="Venta mediana" class="text-end">
-                      {{ row.medianSell ? `$${row.medianSell}` : '—' }}
-                    </td>
-                    <td data-label="Mejor compra" class="text-end">
-                      <template v-if="row.bestBuy">
-                        ${{ row.bestBuy.rate }}
-                        <span class="d-block text-caption text-medium-emphasis">
-                          {{ row.bestBuy.name }}
-                        </span>
-                      </template>
-                      <template v-else>—</template>
-                    </td>
-                    <td data-label="Compra mediana" class="text-end">
-                      {{ row.medianBuy ? `$${row.medianBuy}` : '—' }}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <!-- Tres grupos y seis columnas: en el teléfono, acostado o no, cada grupo es una tarjeta
+                 (cu-stack-md); a 740 px la tabla no entraba en su columna. -->
+            <VTable class="cu-mobile-cards cu-stack-md kinds-table">
+              <thead>
+                <tr>
+                  <th scope="col">Grupo</th>
+                  <th scope="col" class="text-end">Pizarras</th>
+                  <th scope="col" class="text-end">Mejor venta</th>
+                  <th scope="col" class="text-end">Venta mediana</th>
+                  <th scope="col" class="text-end">Mejor compra</th>
+                  <th scope="col" class="text-end">Compra mediana</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in tableRows" :key="row.kind">
+                  <td data-label="Grupo">
+                    <NuxtLink v-if="row.href" :to="localePath(row.href)">{{ row.label }}</NuxtLink>
+                    <span v-else>{{ row.label }}</span>
+                  </td>
+                  <td data-label="Pizarras" class="text-end">{{ row.count }}</td>
+                  <td data-label="Mejor venta" class="text-end">
+                    <template v-if="row.bestSell">
+                      ${{ row.bestSell.rate }}
+                      <span class="d-block text-caption text-medium-emphasis">
+                        {{ row.bestSell.name }}
+                      </span>
+                    </template>
+                    <template v-else>—</template>
+                  </td>
+                  <td data-label="Venta mediana" class="text-end">
+                    {{ row.medianSell ? `$${row.medianSell}` : '—' }}
+                  </td>
+                  <td data-label="Mejor compra" class="text-end">
+                    <template v-if="row.bestBuy">
+                      ${{ row.bestBuy.rate }}
+                      <span class="d-block text-caption text-medium-emphasis">
+                        {{ row.bestBuy.name }}
+                      </span>
+                    </template>
+                    <template v-else>—</template>
+                  </td>
+                  <td data-label="Compra mediana" class="text-end">
+                    {{ row.medianBuy ? `$${row.medianBuy}` : '—' }}
+                  </td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="table-note text-body-2 text-medium-emphasis">
               «Mejor venta» es el precio más barato al que ese grupo te vende un dólar; «mejor
               compra», el más alto que te paga por uno. La mediana al lado dice si ese mejor precio
@@ -103,7 +101,7 @@
           </VCardText>
         </VCard>
 
-        <VCard class="mb-5" elevation="2">
+        <VCard variant="elevated" class="mb-5" elevation="2">
           <VCardTitle class="text-subtitle-1 font-weight-bold py-4">Cómo está medido</VCardTitle>
           <VCardText>
             <ul class="method-list text-body-2">
@@ -147,7 +145,7 @@
           </VCardText>
         </VCard>
 
-        <VCard elevation="2">
+        <VCard variant="elevated" elevation="2">
           <VCardTitle class="text-subtitle-1 font-weight-bold py-4">Seguí por acá</VCardTitle>
           <VCardText>
             <VList density="comfortable" class="bg-transparent">
@@ -514,25 +512,8 @@ useHead(() => ({
   margin-top: 12px;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-
-.kinds-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.kinds-table th,
 .kinds-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.16);
   vertical-align: top;
-}
-
-.kinds-table th {
-  font-weight: 600;
-  white-space: nowrap;
 }
 
 .method-list {

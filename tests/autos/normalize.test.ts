@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  cleanPublicText, descriptionFlags, engineOf, fuelOf, kmQuality, parseCarLocation, parsePrimaryAttribute,
+  cleanPublicText, descriptionFlags, engineOf, fuelFromText, fuelOf, kmQuality, parseCarLocation, parsePrimaryAttribute,
   slugify, titleFlags, transmissionOf, trimLabel, trimOf,
 } from "../../classes/autos/normalize";
 import { enrichCarListing, priceDropOf } from "../../classes/autos/enrich";
@@ -63,6 +63,26 @@ describe("card labels", () => {
     expect(fuelOf("Diésel")).toBe("diesel");
     expect(fuelOf("Eléctrico")).toBe("electrico");
     expect(fuelOf("Nafta")).toBe("nafta");
+  });
+  it("reads the fuel of prose only when the advert says it of the car", () => {
+    // Real adverts that the directory published as electric on 2026-12-02.
+    expect(fuelFromText("Vw Saveiro trend g6 2014, full, aire dir vidrio espejos eléctrico 091,60,54,74", { year: 2014 })).toBeNull();
+    expect(fuelFromText("❗️FIAT STRADA 1.6 NAFTA❗️ Full, vidrios eléctricos", { title: "❗️FIAT STRADA 1.6 NAFTA❗️", year: 2011 })).toBe("nafta");
+    expect(fuelFromText("Volkswagen gol g2 1.6 mi (inyección) levanta vidrios eléctricos", { title: "Volkswagen gol g2 1.6 mi (inyección)", year: 1997 })).toBeNull();
+    expect(fuelFromText("Peugeot 206 1.9 XRD Full. Diesel, cierre centralizado eléctrico", { title: "Peugeot 206 1.9 XRD Full", year: 2005 })).toBe("diesel");
+    expect(fuelFromText("2015 Hyundai Elantra. Asientos eléctricos, techo eléctrico", { title: "2015 Hyundai Elantra", year: 2015 })).toBeNull();
+    expect(fuelFromText("BMW X3. Butacas con regulación eléctrica", { title: "BMW X3", year: 2012 })).toBeNull();
+    // An old car cannot become electric by saying "100% eléctrico" of its windows.
+    expect(fuelFromText("1992 Jaguar XJ6 100% eléctrico todo", { title: "1992 Jaguar XJ6", year: 1992 })).toBeNull();
+    // fb-1185847877272541, reported by the owner: the advert states its 1.5 engine.
+    expect(fuelFromText("BYD S1 automática. Motor 1.5, vidrios eléctricos, 100% eléctrico el cierre", { title: "BYD S1 automática", year: 2018 })).toBeNull();
+    expect(fuelFromText("Chery Tiggo. Auto eléctrico... mentira, nafta 1600 cc", { title: "Chery Tiggo", year: 2019 })).toBe("nafta");
+    // Real electric cars still read as such.
+    expect(fuelFromText("BYD Dolphin eléctrico", { year: 2023 })).toBe("electrico");
+    expect(fuelFromText("Renault Kwid E-Tech 2023. Auto 100% eléctrico, autonomía 298 km", { title: "Renault Kwid E-Tech 2023", year: 2023 })).toBe("electrico");
+    expect(fuelFromText("BYD Yuan Plus. Batería de 60,48 kWh", { title: "BYD Yuan Plus", year: 2022 })).toBe("electrico");
+    expect(fuelFromText("Toyota Corolla Cross híbrido, vidrios eléctricos", { year: 2022 })).toBe("hibrido");
+    expect(fuelFromText("Chevrolet Onix 1.0 Turbo", { year: 2021 })).toBeNull();
   });
   it("parses year and km from primary_attribute", () => {
     expect(parsePrimaryAttribute("2017 | 111111 km", 2027)).toEqual({ year: 2017, km: 111111 });
@@ -221,6 +241,22 @@ describe("enrichment", () => {
       usdUyu: 40, trims: [], firstSeen: raw.observedAt, lastSeen: raw.observedAt, priceHistory: [], detail: null,
     });
     expect(car).toMatchObject({ price: 12990, listedPrice: 6500, flags: [] });
+  });
+  // ml-MLU698009091: the km field said 216, the description "Kilometros: 216.000".
+  it("takes the km from the description when the source's field is missing or a placeholder", () => {
+    const detail = {
+      readAt: raw.observedAt, price: 9000, currency: "USD" as const, active: true, brand: "Volkswagen", model: "Bora", year: 2010,
+      km: 216, version: null, engineText: null, sellerName: null, bodyType: null, color: null, doors: null, flags: [],
+      description: "* Transmision: manual de 5ta * Kilometros: 216.000 * Consumo medio: 10 km/lt",
+    };
+    const context = { usdUyu: 40, trims: [], firstSeen: raw.observedAt, lastSeen: raw.observedAt, priceHistory: [], detail };
+    expect(enrichCarListing({ ...raw, km: 216 }, context)).toMatchObject({ km: 216_000, kmQuality: "ok" });
+    expect(enrichCarListing({ ...raw, km: null }, context)).toMatchObject({ km: 216_000, kmQuality: "ok" });
+    // A real field is never overridden by the text.
+    expect(enrichCarListing({ ...raw, km: 214_500 }, context)).toMatchObject({ km: 214_500, kmQuality: "ok" });
+    // Nothing usable in the text leaves the field as it was.
+    const silent = { ...context, detail: { ...detail, description: "Consumo medio: 10 km/lt" } };
+    expect(enrichCarListing({ ...raw, km: 216 }, silent)).toMatchObject({ km: 216, kmQuality: "placeholder" });
   });
   it("converts pesos with the cycle rate and marks it", () => {
     const car = enrichCarListing({ ...raw, price: 1115000, currency: "UYU" }, {

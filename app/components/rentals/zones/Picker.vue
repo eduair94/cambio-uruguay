@@ -14,12 +14,15 @@
       </span>
     </VBtn>
     <p v-if="mismatched" class="selection-summary" role="alert">{{ t('mismatch') }}</p>
-    <VDialog v-model="open" :fullscreen="fullscreen" max-width="1160" class="zone-picker-dialog">
-      <VCard class="picker-card" data-clarity-mask="true">
-        <header class="picker-header">
-          <h2>{{ t('choose') }}</h2>
-          <VBtn icon="mdi-close" variant="text" :aria-label="t('cancel')" @click="open = false" />
-        </header>
+    <VDialog
+      v-model="open"
+      :fullscreen="fullscreen"
+      :close-on-back="false"
+      max-width="1160"
+      class="zone-picker-dialog"
+    >
+      <VCard variant="elevated" class="picker-card" data-clarity-mask="true">
+        <DialogHeader :title="t('choose')" :close-label="t('cancel')" @close="open = false" />
         <ZoneExplorer
           v-if="open"
           :initial="modelValue"
@@ -55,6 +58,8 @@ const { xs, smAndDown, height } = useDisplay()
 // A phone on its side is short, not wide: a floating card there left ~220px for the list.
 const fullscreen = computed(() => xs.value || (smAndDown.value && height.value < 560))
 const open = ref(false)
+// Dentro del cajón de filtros: Atrás cierra sólo el selector y el cajón queda.
+useOverlayHistory(open)
 const count = computed(() => props.modelValue.include.length + props.modelValue.exclude.length)
 const selectionSummary = computed(() => {
   if (!count.value) return t('anyZones')
@@ -135,29 +140,12 @@ function apply(value: RentalZonePreferences) {
   height: min(92dvh, 980px);
   min-height: 0;
 }
-.picker-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 20px;
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-.picker-header h2 {
-  margin: 0;
-  /* One line down to 320px: two lines pushed the whole list 26px lower on the smallest phones. */
-  font-size: clamp(1.125rem, 5.2vw, 1.25rem);
-  line-height: 1.3;
-}
 .picker-card > .zone-explorer {
   flex: 1;
 }
 @media (max-width: 599px), (max-width: 959px) and (max-height: 559px) {
   .picker-card {
     height: 100dvh;
-  }
-  .picker-header {
-    padding: max(8px, env(safe-area-inset-top)) 12px 8px 16px;
   }
 }
 </style>

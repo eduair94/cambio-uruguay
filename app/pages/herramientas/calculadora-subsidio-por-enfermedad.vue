@@ -6,7 +6,7 @@
     content-layout="below"
     heading="Calculadora del subsidio por enfermedad del BPS"
   >
-    <VCard class="pa-4 pa-sm-6">
+    <VCard variant="elevated" class="pa-4 pa-sm-6">
       <VRow class="g-input" align="center">
         <VCol cols="12" sm="7">
           <VTextField
@@ -57,7 +57,10 @@
         </div>
       </div>
 
-      <table class="desc-table mt-4" aria-label="Detalle del subsidio por enfermedad">
+      <VTable class="desc-table mt-4" density="compact">
+        <caption class="d-sr-only">
+          Detalle del subsidio por enfermedad
+        </caption>
         <tbody>
           <tr>
             <th scope="row">{{ ratePct }} de tu base</th>
@@ -92,7 +95,7 @@
             <td>{{ formatUYU(result.lostToWaitingDays) }}</td>
           </tr>
         </tbody>
-      </table>
+      </VTable>
 
       <VAlert
         v-if="result.cappedByTope"
@@ -294,26 +297,20 @@ const faq = [
 
 <style scoped>
 .desc-table {
-  width: 100%;
   max-width: 32rem;
-  border-collapse: collapse;
   font-variant-numeric: tabular-nums;
-  font-size: 0.9rem;
-}
-
-.desc-table th {
-  text-align: left;
-  font-weight: 500;
-  padding: 4px 0;
 }
 
 .desc-table td {
   text-align: right;
-  padding: 4px 0 4px 12px;
   white-space: nowrap;
 }
 
-.desc-table tr + tr {
-  border-top: 1px solid rgba(var(--v-theme-on-surface), 0.08);
+/* La columna de la herramienta es angosta: con los 16 px de relleno lateral de la tabla, tres
+   columnas con cifras que no cortan se pasaban 4 a 17 px a 360 px (auditoría de tablas,
+   1/12/2026). */
+.desc-table th,
+.desc-table td {
+  padding-inline: 8px;
 }
 </style>

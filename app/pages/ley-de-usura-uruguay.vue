@@ -37,7 +37,7 @@
         </thead>
         <tbody>
           <tr v-for="t in TOPES" :key="t.caso">
-            <td data-label="Tu caso" class="font-weight-medium">{{ t.caso }}</td>
+            <td data-label="" class="font-weight-medium">{{ t.caso }}</td>
             <td data-label="Tope" class="text-right">
               <VChip size="small" :color="t.recargo <= 30 ? 'success' : 'primary'" variant="flat">
                 +{{ t.recargo }} %
@@ -73,7 +73,7 @@
           </thead>
           <tbody>
             <tr v-for="row in capsRows" :key="row.label">
-              <td data-label="Crédito">{{ row.label }}</td>
+              <td data-label="">{{ row.label }}</td>
               <td data-label="Tasa media" class="text-right">{{ row.media }}</td>
               <td data-label="Tope" class="text-right font-weight-medium">{{ row.tope }}</td>
               <td data-label="Tope en mora" class="text-right">{{ row.topeMora }}</td>
@@ -114,7 +114,7 @@
       <VTable density="comfortable" class="cu-mobile-cards">
         <tbody>
           <tr v-for="c in CONSECUENCIAS" :key="c.titulo">
-            <td data-label="Consecuencia" class="font-weight-medium" style="min-width: 230px">
+            <td data-label="" class="font-weight-medium" style="min-width: 230px">
               {{ c.titulo }}
             </td>
             <td data-label="Qué dice" class="text-body-2">{{ c.texto }}</td>
@@ -333,14 +333,6 @@ useHead(() => ({
 <style scoped>
 .table-wrap {
   overflow-x: auto;
-}
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.cu-link:hover {
-  text-decoration: underline;
 }
 .sources {
   padding-left: 1.1rem;

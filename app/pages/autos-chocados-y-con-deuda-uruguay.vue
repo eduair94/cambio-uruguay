@@ -55,7 +55,7 @@
     </section>
 
     <!-- Fuera de la grilla en mobile, por lo mismo que `pages/autos-usados-uruguay/index.vue`. -->
-    <CarsFilterPanel
+    <DirectoryFilterPanel
       v-if="smAndDown"
       v-model:open="filtersOpen"
       mobile
@@ -86,11 +86,11 @@
         density="comfortable"
         hide-details
       />
-    </CarsFilterPanel>
+    </DirectoryFilterPanel>
 
     <CarsSidebarLayout>
       <template #filters>
-        <CarsFilterPanel
+        <DirectoryFilterPanel
           v-if="!smAndDown"
           :mobile="false"
           :total="data?.total ?? null"
@@ -121,10 +121,10 @@
             density="comfortable"
             hide-details
           />
-        </CarsFilterPanel>
+        </DirectoryFilterPanel>
       </template>
       <template #default>
-        <CarsToolbar
+        <DirectoryToolbar
           v-if="smAndDown"
           :sort="query.sort"
           :items="sortItems"
@@ -160,11 +160,18 @@
             {{ data.stats.declared.toLocaleString('es-UY') }} declaran algo y
             {{ data.stats.measured.toLocaleString('es-UY') }} tienen con qué compararse.
           </p>
-          <p v-if="!data.items.length" class="text-body-1">
-            No hay avisos que declaren esto con esos filtros. Que un auto no declare nada no quiere
-            decir que esté limpio: quiere decir que su aviso no lo dice.
-          </p>
-          <div ref="resultsList" class="d-flex flex-column ga-4">
+          <EmptyResults
+            v-if="!data.items.length"
+            art="autos"
+            title="Ningún aviso declara esto con estos filtros"
+            clearable
+            class="mb-4"
+            @clear="clear"
+          >
+            Que un auto no declare nada no quiere decir que esté limpio: quiere decir que su aviso
+            no lo dice.
+          </EmptyResults>
+          <div ref="resultsList" class="cars-rows">
             <FeedEdge :feed="feed" edge="top" />
             <template v-for="(item, index) in feed.items" :key="item.subject.key">
               <FeedAd :index="index" :feed="feed" />
@@ -274,6 +281,8 @@ import {
   type CarRisksResponse,
 } from '~/utils/carsRisk'
 
+// Directorio: filtros + grilla con el ancho del marco (layouts/default.vue, `.container_custom--wide`).
+definePageMeta({ wide: true })
 const route = useRoute()
 const router = useRouter()
 const localePath = useLocalePath()
@@ -428,6 +437,15 @@ useHead({
 </script>
 
 <style scoped>
+/* Las fichas son filas anchas: una columna en el ancho de siempre (~650) y dos, del mismo tamaño,
+   cuando el marco ancho del layout (`wide`) da lugar. `start` para que abrir los comparables de una
+   no estire a su vecina. FeedAd y FeedEdge ocupan la fila entera (grid-column: 1 / -1). */
+.cars-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
+  align-items: start;
+  gap: 16px;
+}
 .risk-filters {
   display: flex;
   flex-direction: column;

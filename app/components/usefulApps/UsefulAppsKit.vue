@@ -25,15 +25,16 @@
         class="ua-kit__row"
         :class="{ 'ua-kit__row--done': row.checked }"
       >
-        <label class="ua-kit__check">
-          <input
-            type="checkbox"
-            :checked="row.checked"
-            :disabled="!kit.ready.value"
-            @change="kit.toggle(row.item.id)"
-          />
-          <span class="ua-sr-only">Ya la tengo: {{ row.item.title }}</span>
-        </label>
+        <!-- Vuetify emits on mount: toggle only when the emitted value differs from what is saved. -->
+        <VCheckbox
+          class="ua-kit__check"
+          :model-value="row.checked"
+          :disabled="!kit.ready.value"
+          :aria-label="`Ya la tengo: ${row.item.title}`"
+          color="primary"
+          hide-details
+          @update:model-value="value => Boolean(value) !== row.checked && kit.toggle(row.item.id)"
+        />
         <div class="ua-kit__body">
           <p class="ua-kit__title">{{ row.item.title }}</p>
           <p class="ua-kit__why">{{ row.item.why }}</p>
@@ -184,29 +185,8 @@ function onTab(event: MouseEvent, tab: UsefulAppCategoryId) {
 .ua-kit__row--done {
   border-color: rgba(var(--v-theme-success), 0.6);
 }
-.ua-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
 .ua-kit__check {
-  position: relative;
-  display: inline-flex;
-  flex: 0 0 44px;
-  align-items: flex-start;
-  justify-content: center;
-  min-height: 44px;
-  cursor: pointer;
-}
-.ua-kit__check input {
-  width: 24px;
-  height: 24px;
-  margin-top: 2px;
-  accent-color: rgb(var(--v-theme-primary));
-  cursor: pointer;
+  flex: 0 0 auto;
 }
 .ua-kit__body {
   display: grid;

@@ -1,0 +1,49 @@
+/* Tabs and chip rows on a phone (DESIGN.md, «Tabs»).
+ *
+ * Vuetify lays a VTabs bar (and a VChipGroup without `column`) on ONE scrolling line. On a
+ * desktop that is fine; on a 360px phone it hides what the bar is for. Measured on production,
+ * 6/12/2026: the five stages of /alquilar-en-uruguay showed one tab at a time between two arrows
+ * (166px of 296), «Declaración anual» of the tax calculator and one of four examples of
+ * /api-cotizacion-intradia were off-screen, with nothing saying there was more (owner: «sumamente
+ * incómodo»).
+ *
+ * Below 600px a horizontal bar WRAPS instead: every tab is on screen and one tap away, the tabs
+ * share each row (a phone's tabs are fixed tabs), and each one carries a hairline so a two-row
+ * bar still reads as one set of tabs; the selected one keeps Vuetify's slider. A bar that fits
+ * one line only gains the shared width. Nothing scrolls, so Vuetify never draws the arrows; they
+ * are hidden anyway for the frame before it measures.
+ *
+ * Everything is `:where()` (specificity 0) and unlayered: it beats Vuetify's layered CSS and
+ * loses to any page rule. A bar that must scroll on a phone says so with `cu-tabs-scroll`.
+ */
+@media (max-width: 599.98px) {
+  :where(.v-tabs--horizontal:not(.cu-tabs-scroll)) {
+    height: auto;
+  }
+  :where(.v-tabs--horizontal:not(.cu-tabs-scroll)) > .v-slide-group__container {
+    overflow: visible;
+  }
+  :where(
+      .v-tabs--horizontal:not(.cu-tabs-scroll),
+      .v-chip-group:not(.v-chip-group--column, .cu-tabs-scroll)
+    )
+    > .v-slide-group__container
+    > .v-slide-group__content {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+  }
+  :where(
+      .v-tabs--horizontal:not(.cu-tabs-scroll),
+      .v-chip-group:not(.v-chip-group--column, .cu-tabs-scroll)
+    )
+    > :is(.v-slide-group__prev, .v-slide-group__next) {
+    display: none;
+  }
+  :where(.v-tabs--horizontal:not(.cu-tabs-scroll, .v-tabs--inset) .v-tab) {
+    flex: 1 1 auto;
+    box-shadow: inset 0 -1px 0 rgba(var(--v-border-color), var(--v-border-opacity));
+  }
+}

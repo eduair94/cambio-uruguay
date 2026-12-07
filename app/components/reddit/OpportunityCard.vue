@@ -51,7 +51,7 @@
         <p v-if="item.angle" class="ro-angle"><strong>Qué aportar:</strong> {{ item.angle }}</p>
       </section>
 
-      <ul v-if="flags.length" class="ro-flags">
+      <ul v-if="flags.length" class="ro-flags cu-list-reset">
         <li v-for="flag in flags" :key="flag.text" :class="`ro-flag--${flag.tone}`">
           <VIcon :icon="flag.icon" size="16" />
           <span>{{ flag.text }}</span>
@@ -320,7 +320,7 @@ const dateLabel = (iso: string) =>
 }
 .ro-sub:hover,
 .ro-sub:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .ro-stat {
   display: inline-flex;
@@ -368,7 +368,7 @@ const dateLabel = (iso: string) =>
 }
 .ro-title a:hover,
 .ro-title a:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .ro-excerpt {
   font-size: 0.875rem;
@@ -431,7 +431,7 @@ const dateLabel = (iso: string) =>
 }
 .ro-page:hover,
 .ro-page:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .ro-path {
   font-size: 0.8rem;
@@ -449,9 +449,6 @@ const dateLabel = (iso: string) =>
   margin-top: 4px;
 }
 .ro-flags {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;

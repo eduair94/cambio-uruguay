@@ -6,8 +6,10 @@ const loadCarCatalogMeta = vi.fn()
 const loadCarOpportunities = vi.fn()
 const loadCarMarket = vi.fn()
 const loadCarModelInfo = vi.fn().mockResolvedValue(null)
+const loadCarCare = vi.fn().mockResolvedValue(null)
 const loadCarReport = vi.fn().mockResolvedValue(null)
 const loadCarAdvisor = vi.fn().mockResolvedValue(null)
+const loadCarFuelPrices = vi.fn().mockResolvedValue(null)
 const findOneLean = vi.fn()
 const findLean = vi.fn()
 const countDocuments = vi.fn()
@@ -24,19 +26,20 @@ vi.mock('../../server/utils/cars', async importOriginal => ({
   loadCarCatalogMeta,
   loadCarOpportunities,
   loadCarMarket,
+  loadCarCare,
   loadCarModelInfo,
   loadCarReport,
   loadCarAdvisor,
 }))
 vi.mock('../../server/utils/carFuelPrices', () => ({
-  loadCarFuelPrices: vi.fn().mockResolvedValue(null),
+  loadCarFuelPrices,
 }))
 vi.mock('../../server/models/CarCatalog', () => ({
   CarCatalogModel: {
     findOne: () => chain(findOneLean),
     find: () => chain(findLean),
     countDocuments: () => ({ maxTimeMS: countDocuments }),
-    aggregate: () => ({ option: aggregate }),
+    aggregate: (pipeline: unknown) => ({ option: () => aggregate(pipeline) }),
   },
 }))
 const { getRouterParam, getQuery } = installNitroGlobals()
@@ -44,6 +47,7 @@ vi.stubGlobal('setResponseHeader', vi.fn())
 
 const listHandler = (await import('../../server/api/cars/index.get')).default
 const fichaHandler = (await import('../../server/api/cars/ficha/[key].get')).default
+const costsHandler = (await import('../../server/api/cars/costos/[key].get')).default
 const marketHandler = (await import('../../server/api/cars/market/[slug].get')).default
 const opportunitiesHandler = (await import('../../server/api/car-opportunities.get')).default
 
@@ -71,6 +75,30 @@ const row = {
 }
 
 describe('publicCarRow', () => {
+  it('rebuilds the size and the facts of the model, and drops malformed ones', async () => {
+    const { publicCarRow } = await import('../../server/utils/cars')
+    const read = (over: Record<string, unknown>) =>
+      publicCarRow({ ...row, source: 'mercadolibre', ...over })
+    expect(read({ size: { type: 'chico', basis: 'model', extra: 1 } }).size).toEqual({
+      type: 'chico',
+      basis: 'model',
+    })
+    expect(read({ size: { type: 'enorme', basis: 'model' } }).size).toBeNull()
+    expect(read({}).size).toBeNull()
+    const facts = {
+      doors: { value: 5, basis: 'model_year', sellers: 12, extra: 1 },
+      transmission: { value: 'tiptronic', basis: 'model', sellers: 9 },
+    }
+    expect(read({ modelFacts: facts }).modelFacts).toEqual({
+      doors: { value: 5, basis: 'model_year', sellers: 12 },
+      transmission: null,
+      engine: null,
+      seats: null,
+      drivetrain: null,
+    })
+    expect(read({ modelFacts: { doors: { value: 5 } } }).modelFacts).toBeNull()
+  })
+
   it('carries the fuel economy, rebuilt, and drops a malformed one', async () => {
     const { publicCarRow } = await import('../../server/utils/cars')
     const economy = {
@@ -238,6 +266,42 @@ describe('used-car APIs', () => {
     expect(page.items[0]).not.toHaveProperty('sellerId')
     expect(page.items[0]).not.toHaveProperty('description')
     expect(page.items[0]!.picture).toBeNull()
+  })
+  it('los autos sin el dato no ocupan un lugar del tope de una faceta', async () => {
+    aggregate.mockClear()
+    await listHandler({} as never)
+    for (const [pipeline] of aggregate.mock.calls) {
+      const stages = (pipeline as Array<Record<string, unknown>>).map(
+        stage => Object.keys(stage)[0]
+      )
+      expect(stages).toEqual(['$match', '$group', '$match', '$sort', '$limit'])
+      expect(pipeline[2]).toEqual({ $match: { _id: { $nin: [null, ''] } } })
+    }
+  })
+  it('con los híbridos filtrados cuenta qué declaran de seguro, y sin ese dato la lista sale igual', async () => {
+    const insuranceFuel = { hibrido: { factor: 1, adverts: 18, sellers: 8 } }
+    loadCarAdvisor.mockResolvedValueOnce({ data: { costs: { insuranceFuel } } })
+    getQuery.mockReturnValue({ fuel: 'hibrido' })
+    expect(await listHandler({} as never)).toMatchObject({ insuranceFuel })
+    loadCarAdvisor.mockRejectedValueOnce(new Error('db'))
+    expect(((await listHandler({} as never)) as { items: unknown[] }).items).toHaveLength(1)
+    loadCarAdvisor.mockClear()
+    getQuery.mockReturnValue({ fuel: 'nafta' })
+    await listHandler({} as never)
+    expect(loadCarAdvisor).not.toHaveBeenCalled()
+  })
+  it('el desglose de la tarjeta da sólo los costos, y sin precios de nafta no inventa', async () => {
+    getRouterParam.mockReturnValue('ml-MLU700355317')
+    expect(await costsHandler({} as never)).toEqual({ costs: null })
+    loadCarFuelPrices.mockResolvedValueOnce({
+      asOf: 'hoy',
+      latest: { super95: 87, gasoil50s: 62 },
+    })
+    loadCarAdvisor.mockResolvedValueOnce({ usdUyu: 40, data: { models: [], typicalDrop: 0.06 } })
+    const { costs } = (await costsHandler({} as never)) as { costs: Record<string, unknown> }
+    expect(costs).toMatchObject({ kmYear: 12_000, usdUyu: 40, insurance: { terceros: null } })
+    findOneLean.mockResolvedValueOnce(null)
+    await expect(costsHandler({} as never)).rejects.toMatchObject({ statusCode: 404 })
   })
   it('answers 503 while the catalogue is being prepared', async () => {
     loadCarCatalogMeta.mockResolvedValue(null)

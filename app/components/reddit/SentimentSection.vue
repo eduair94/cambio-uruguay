@@ -14,10 +14,7 @@
 
     <ClientOnly>
       <template #default>
-        <VCard v-if="pending" variant="flat" class="reddit-placeholder pa-6 d-flex align-center">
-          <VProgressCircular indeterminate size="22" width="2" color="primary" class="mr-3" />
-          <span class="text-body-2 text-medium-emphasis">Leyendo Reddit…</span>
-        </VCard>
+        <LoadingState v-if="pending" variant="skeleton" type="article@2" label="Leyendo Reddit…" />
 
         <template v-else-if="judgedEntities.length">
           <div class="reddit-grid">
@@ -112,9 +109,7 @@
         </VCard>
       </template>
       <template #fallback>
-        <VCard variant="flat" class="reddit-placeholder pa-6">
-          <span class="text-body-2 text-medium-emphasis">Cargando opiniones…</span>
-        </VCard>
+        <LoadingState variant="skeleton" type="article@2" label="Cargando opiniones…" />
       </template>
     </ClientOnly>
   </section>
@@ -159,8 +154,6 @@ function displayName(e: RedditEntitySentiment): string {
   font-size: 1.25rem;
   font-weight: 800;
   letter-spacing: -0.01em;
-  border-left: 3px solid rgb(var(--v-theme-primary));
-  padding-left: 10px;
 }
 .reddit-grid {
   display: grid;
@@ -176,15 +169,6 @@ function displayName(e: RedditEntitySentiment): string {
   border: 1px solid rgba(var(--v-border-color), 0.14);
   border-radius: 12px;
   min-width: 0;
-}
-.reddit-card.rd-neg {
-  border-left: 3px solid #dc2626;
-}
-.reddit-card.rd-mix {
-  border-left: 3px solid #ca8a04;
-}
-.reddit-card.rd-pos {
-  border-left: 3px solid #16a34a;
 }
 .entity-name {
   min-width: 0;

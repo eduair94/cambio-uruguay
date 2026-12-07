@@ -139,14 +139,17 @@ describe('the navigation model has no dead links', () => {
       '/bicicletas-electricas-uruguay/comparar',
       '/contactos-comerciales',
       '/cuenta',
+      '/cuenta/sin-publicidad',
       '/descuentos-con-tarjeta-uruguay/cerca-de-mi',
       '/equipar-casa-uruguay/mi-lista',
       '/estadisticas-de-busqueda',
       '/estadisticas-de-uso',
       '/estadisticas-por-pagina',
       '/monopatines-electricos-uruguay/comparar',
+      '/motos-usadas-uruguay/comparar',
       '/offline',
       '/opinion-alquileres',
+      '/opinion-detallada',
       '/opiniones-alquileres',
       '/oportunidades-reddit',
       '/ranking-usuarios-charruadevs',
@@ -190,6 +193,8 @@ describe('the navigation model has no dead links', () => {
       '/tarjetas-de-socio-uruguay',
       '/tarjetas-de-credito-uruguay',
       '/tarjetas-de-debito-uruguay',
+      // Quien no cobra sueldo: qué débito saca sin recibo y qué crédito con certificado o RUT.
+      '/tarjetas-sin-recibo-de-sueldo-uruguay',
       // El techo legal del OTRO medio de pago. Va acá y no en trámites porque la pregunta llega
       // eligiendo cómo pagar («¿lo pago en efectivo o transfiero?»), que es la misma decisión que
       // resuelven las dos entradas de arriba.
@@ -202,6 +207,10 @@ describe('the navigation model has no dead links', () => {
       // What the same account pays you for leaving money in it — the other side
       // of the card comparison, and where the debit ranking sends the reader.
       '/cuenta-remunerada-uruguay',
+      // La pregunta que esa página deja abierta para quien ahorra en dólares: venderlos para que
+      // rindan en pesos tiene un peaje (el spread de ida y vuelta) que el rendimiento paga recién
+      // a los meses. Va pegada a la cuenta remunerada porque es su calculadora.
+      '/conviene-pasar-dolares-a-pesos-uruguay',
       // Y la maniobra que esas dos entradas invitan a hacer: dejar el saldo rindiendo y pagar
       // todo con la tarjeta de crédito. Va pegada a ellas porque la decide lo que ya está acá:
       // el rendimiento del saldo contra los dos puntos de IVA que sólo da el débito.

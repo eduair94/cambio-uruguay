@@ -3,13 +3,13 @@
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">RECLAMOS</VChip>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">¿A quién le reclamo?</h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         Defensa del Consumidor no es competente para todo. Si tu problema es con la luz, el agua, el
         celular, un banco o el trabajo, hay un organismo específico — y presentarlo en el lugar
         equivocado no te redirige: te hace perder meses.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
+      <VCard class="cu-panel warn-card pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-numeric-1-circle-outline" color="warning" class="mr-3 mt-1" />
           <div>
@@ -30,7 +30,7 @@
         <VCol v-for="b in ROUTING_BODIES" :key="b.id" cols="12" md="6">
           <VCard
             variant="flat"
-            class="body-card pa-5 h-100 d-flex flex-column"
+            class="cu-panel body-card pa-5 h-100 d-flex flex-column"
             :class="{ 'is-default': b.id === 'dnc' }"
           >
             <div class="d-flex align-start mb-2">
@@ -87,7 +87,7 @@
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
         Es el detalle que hace perder la instancia: uno cuenta días hábiles y el otro días corridos.
       </p>
-      <VCard variant="flat" class="results-card pa-0">
+      <VCard variant="flat" class="cu-panel pa-0">
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
             <tr>
@@ -97,7 +97,7 @@
           </thead>
           <tbody>
             <tr v-for="b in ROUTING_BODIES" :key="b.id">
-              <td data-label="Organismo" class="font-weight-medium">{{ b.name }}</td>
+              <td data-label="" class="font-weight-medium">{{ b.name }}</td>
               <td data-label="Espera">
                 <span v-if="b.waitAfterProvider">{{ b.waitAfterProvider }}</span>
                 <span v-else class="text-medium-emphasis">Confirmalo en su canal oficial</span>
@@ -114,7 +114,7 @@
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
         Vale la pena saberlo antes de poner la expectativa ahí. El BCU lo dice expresamente.
       </p>
-      <VCard variant="flat" class="cannot-card pa-5">
+      <VCard variant="flat" class="cu-panel cannot-card pa-5">
         <ul class="mb-3 pl-4">
           <li v-for="(c, i) in BCU_CANNOT" :key="i" class="mb-2">{{ c }}</li>
         </ul>
@@ -146,27 +146,19 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">El detalle de cada caso</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/derechos-consumidor-compras-online')" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath('/derechos-consumidor-compras-online')">
           Tus derechos al comprar online
-        </VBtn>
-        <VBtn :to="localePath('/estafas-uruguay')" variant="tonal" size="small">
-          Si te estafaron
-        </VBtn>
-        <VBtn :to="localePath('/factura-de-ute-uruguay')" variant="tonal" size="small">
-          Factura de UTE
-        </VBtn>
-        <VBtn
-          :to="localePath('/compensacion-por-corte-de-luz-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/estafas-uruguay')"> Si te estafaron </RowItem>
+        <RowItem :to="localePath('/factura-de-ute-uruguay')"> Factura de UTE </RowItem>
+        <RowItem :to="localePath('/compensacion-por-corte-de-luz-uruguay')">
           Compensación por corte de luz
-        </VBtn>
-        <VBtn :to="localePath('/cuanto-me-tienen-que-pagar-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/cuanto-me-tienen-que-pagar-uruguay')">
           Si te pagan menos del laudo
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->
@@ -176,7 +168,7 @@
         Competencias y plazos contrastados el {{ verifiedAt }} con cada organismo. Es información de
         referencia: lo que resuelve cada oficina es lo que vale.
       </p>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list cu-sources">
         <li v-for="b in ROUTING_BODIES" :key="b.id">
           <a :href="b.url" target="_blank" rel="noopener noreferrer">{{ b.fullName }}</a>
         </li>
@@ -281,31 +273,6 @@ useHead(() => ({
 .routing-page {
   max-width: 1180px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
-
-.warn-card,
-.body-card,
-.results-card,
-.cannot-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .warn-card,
-.v-theme--light .body-card,
-.v-theme--light .results-card,
-.v-theme--light .cannot-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
-}
 .warn-card {
   border-color: rgba(var(--v-theme-warning), 0.5);
 }
@@ -314,11 +281,5 @@ useHead(() => ({
 }
 .body-card.is-default {
   border-color: rgba(var(--v-theme-primary), 0.45);
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

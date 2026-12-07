@@ -121,7 +121,7 @@ STORY: Set a budget and a type, watch the count fall, open the chair that fits.
           </template>
         </VAlert>
 
-        <div v-if="pending" class="market-grid">
+        <div v-if="pending" class="market-grid cu-list-reset">
           <VSkeletonLoader
             v-for="index in 6"
             :key="index"
@@ -130,7 +130,7 @@ STORY: Set a budget and a type, watch the count fall, open the chair that fits.
           />
         </div>
 
-        <ul v-else class="market-grid">
+        <ul v-else class="market-grid cu-list-reset">
           <VCard
             v-for="product in paged"
             :key="product.slug"
@@ -176,28 +176,43 @@ STORY: Set a budget and a type, watch the count fall, open the chair that fits.
                 </NuxtLink>
               </h3>
 
-              <p class="card-rating">
-                <span class="stars" role="img" :aria-label="ratingAria(product)">
-                  <VIcon
-                    v-for="(icon, index) in starIcons(product.stars)"
-                    :key="index"
-                    :icon="icon"
+              <!-- A div, not a <p>: VRating renders divs, and a div inside a <p> breaks hydration. -->
+              <div class="card-rating">
+                <!-- Con pocas opiniones no hay nota (`shownStars`): ni estrellas vacías, que leen
+                     como cero, ni el número achicado hacia 3,5. -->
+                <span
+                  v-if="!fewOpinions(product)"
+                  class="stars"
+                  role="img"
+                  :aria-label="ratingAria(product)"
+                >
+                  <!-- Five 15px glyphs eat 75px of a 129px card on a phone and push the review
+                       count out: below 600px one star marks the metric and the number carries it. -->
+                  <StarGlyphs
+                    class="d-none d-sm-inline-flex"
+                    :value="Math.round((shownStars(product) ?? 0) * 2) / 2"
                     size="15"
                   />
+                  <VIcon class="d-sm-none" :icon="starIcons(shownStars(product))[0]" size="15" />
                 </span>
-                <span v-if="product.stars !== null" class="stars-value">
-                  {{ product.stars.toFixed(1) }}
+                <span v-if="shownStars(product) !== null" class="stars-value">
+                  {{ product.stars!.toFixed(1) }}
                 </span>
                 <!-- The full sentence lives in the row's aria-label. A 153px card shows the count
                      the way every product grid does, because "26457 opiniones" clipped mid-word. -->
-                <span class="stars-count">
+                <span
+                  class="stars-count"
+                  :aria-label="fewOpinions(product) ? ratingAria(product) : undefined"
+                >
                   {{
-                    product.ratingCount
-                      ? `(${product.ratingCount.toLocaleString(locale)})`
-                      : t('chairMarket.noRatingShort')
+                    fewOpinions(product)
+                      ? t('chairMarket.ratingCount', { count: product.ratingCount })
+                      : product.ratingCount
+                        ? `(${product.ratingCount.toLocaleString(locale)})`
+                        : t('chairMarket.noRatingShort')
                   }}
                 </span>
-              </p>
+              </div>
 
               <p class="card-price">
                 <strong>{{ bestPriceLabel(product) }}</strong>
@@ -209,7 +224,7 @@ STORY: Set a budget and a type, watch the count fall, open the chair that fits.
                 </span>
               </p>
 
-              <ul class="card-platforms">
+              <ul class="card-platforms cu-list-reset">
                 <li v-for="group in platformSummary(product)" :key="group.source">
                   <VIcon :icon="chairSourceIcon(group.source)" size="14" />
                   <!-- Clipped on phones, never removed: the icon carries the platform there and
@@ -257,12 +272,15 @@ STORY: Set a budget and a type, watch the count fall, open the chair that fits.
           </VBtn>
         </div>
 
-        <details v-if="meta?.sources?.length" class="market-sources">
-          <summary>{{ t('chairMarket.sourcesTitle') }}</summary>
+        <CollapsibleSection
+          v-if="meta?.sources?.length"
+          class="market-sources"
+          :title="t('chairMarket.sourcesTitle')"
+        >
           <p class="market-sources__note">
             {{ t('chairMarket.sourcesNote', { rate: meta.usdUyu.toFixed(2) }) }}
           </p>
-          <table class="cu-mobile-cards">
+          <VTable class="cu-mobile-cards" density="compact">
             <thead>
               <tr>
                 <th scope="col">{{ t('chairMarket.sourceName') }}</th>
@@ -290,22 +308,19 @@ STORY: Set a budget and a type, watch the count fall, open the chair that fits.
                 </td>
               </tr>
             </tbody>
-          </table>
-        </details>
+          </VTable>
+        </CollapsibleSection>
       </div>
     </div>
 
     <!-- Phones get the same facets as a full-screen sheet, the pattern every catalogue app uses. -->
     <VDialog v-model="filtersOpen" fullscreen transition="dialog-bottom-transition">
-      <VCard>
-        <VToolbar density="comfortable" color="surface">
-          <VToolbarTitle>{{ t('chairMarket.filtersTitle') }}</VToolbarTitle>
-          <VBtn
-            icon="mdi-close"
-            :aria-label="t('chairMarket.closeFilters')"
-            @click="filtersOpen = false"
-          />
-        </VToolbar>
+      <VCard variant="elevated">
+        <DialogHeader
+          :title="t('chairMarket.filtersTitle')"
+          :close-label="t('chairMarket.closeFilters')"
+          @close="filtersOpen = false"
+        />
         <VCardText>
           <ChairsChairFilterPanel
             :filters="filters"
@@ -342,6 +357,7 @@ import {
   filterChairProducts,
   formatChairPrice,
   platformSummary,
+  shownStars,
   starIcons,
   type ChairCatalogCard,
   type ChairCatalogMeta,
@@ -496,13 +512,19 @@ function bestPriceLabel(product: ChairCatalogCard): string {
   return t('chairMarket.fromPrice', { price: formatChairPrice(offer.priceUyu) })
 }
 
+/** Rated, but on too few opinions to show the rating as a grade. */
+const fewOpinions = (product: ChairCatalogCard): boolean =>
+  product.stars !== null && shownStars(product) === null
+
 const ratingAria = (product: ChairCatalogCard): string =>
-  product.stars === null
-    ? t('chairMarket.noRating')
-    : t('chairMarket.ratingAria', {
-        stars: product.stars.toFixed(1),
-        count: product.ratingCount,
-      })
+  fewOpinions(product)
+    ? t('chairMarket.fewOpinions', { count: product.ratingCount })
+    : product.stars === null
+      ? t('chairMarket.noRating')
+      : t('chairMarket.ratingAria', {
+          stars: product.stars.toFixed(1),
+          count: product.ratingCount,
+        })
 </script>
 
 <style scoped>
@@ -543,9 +565,13 @@ const ratingAria = (product: ChairCatalogCard): string =>
   font-weight: 700;
   line-height: 1.16;
   letter-spacing: -0.02em;
-  margin: 0;
   max-width: 26ch;
   text-wrap: balance;
+}
+@layer vuetify-overrides.cu-reset {
+  .market-head :is(h1, h2) {
+    margin: 0;
+  }
 }
 
 .market-lead {
@@ -649,9 +675,6 @@ const ratingAria = (product: ChairCatalogCard): string =>
      three and two, and a directory that shows one row per screen is a list, not a directory. */
   grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
   gap: 16px;
-  list-style: none;
-  padding: 0;
-  margin: 0;
 }
 
 .market-card {
@@ -714,7 +737,7 @@ const ratingAria = (product: ChairCatalogCard): string =>
 }
 
 .card-title a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .card-rating {
@@ -761,9 +784,6 @@ const ratingAria = (product: ChairCatalogCard): string =>
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  list-style: none;
-  padding: 0;
-  margin: 0;
   font-size: 0.75rem;
 }
 
@@ -812,35 +832,14 @@ const ratingAria = (product: ChairCatalogCard): string =>
   border-top: 1px solid rgba(var(--v-border-color), 0.14);
 }
 
-.market-sources {
-  border-top: 1px solid rgba(var(--v-border-color), 0.16);
-  padding-top: 14px;
-}
-
-.market-sources summary {
-  cursor: pointer;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.0333em;
-}
-
 .market-sources__note {
-  margin: 10px 0;
+  margin: 0 0 10px;
   font-size: 0.75rem;
   opacity: 0.85;
 }
 
-.market-sources table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.75rem;
-}
-
 .market-sources th,
 .market-sources td {
-  text-align: left;
-  padding: 6px 8px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
   vertical-align: top;
 }
 
@@ -938,16 +937,11 @@ const ratingAria = (product: ChairCatalogCard): string =>
     letter-spacing: 0;
   }
 
-  /* Five 15px glyphs eat 75px of a 129px content box, which pushed the review count out of the
-     card. One star marks the metric and the number carries it; the full "4.6 of 5 from N reviews"
-     sentence is already the row's aria-label. */
+  /* One star here (the template swaps the VRating for one icon below 600px); the full "4.6 of 5
+     from N reviews" sentence is already the row's aria-label. */
   .card-rating {
     gap: 4px;
     flex-wrap: nowrap;
-  }
-
-  .card-rating .stars .v-icon:not(:first-child) {
-    display: none;
   }
 
   .stars-count {

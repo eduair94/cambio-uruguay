@@ -97,3 +97,10 @@ regla de `siterevenuesnapshots`: lo público nunca sale de un `.select()` sobre 
   elegir y no sale). Las 6 primeras van a la **portada en español**, en el HTML del servidor, como
   "Las guías más leídas": hasta ese día la portada sólo enlazaba páginas de datos. Fila
   `guias-mas-leidas-en-la-portada` en `docs/seo/experiments.json`.
+- **`guideOrder`** (desde 2026-12-03): los slugs de `/guias/<slug>` con vistas uruguayas, de la más
+  vista a la menos (vistas de los 28 días, después base y slug). Es el orden «más leídas» del índice
+  `/guias`, y **sólo el orden**: ninguna cifra por guía. Se arma en `guideOrderOf`
+  (`pageRanking.ts`) con TODAS las páginas, antes del recorte a 600: la cola de guías no entra en el
+  ranking guardado (el 2/12/2026 tenían fila 55 de 136). El app lo lee por `/api/guides-index`, que
+  proyecta `asOf` y `guideOrder` y nada más; con el dato ausente o de más de tres días el índice
+  ordena por fecha. Ver `docs/app/GUIAS_INDICE.md`.

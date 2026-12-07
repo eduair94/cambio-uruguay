@@ -4,7 +4,7 @@ import type { ServiceMeta, ServicePoint } from "../propertyservices/types";
 import { buildRentalZoneMarket, type RentalZoneMarketObservation } from "./market";
 import { projectZoneObservations, ZONE_RENTAL_PROJECTION } from "./project";
 import { buildZoneServiceContext, type PropertyZoneContextSnapshot } from "./context";
-import { loadOfficialPropertyZoneGeometry, loadPropertyZoneSources } from "./sources";
+import { CrimeDownloadError, loadOfficialPropertyZoneGeometry, loadPropertyZoneSources } from "./sources";
 import type { PropertyZoneSources } from "./sources/types";
 import { readZoneSnapshot, publishZoneMarket, publishZoneContext, publishZoneImpact, publishClaimsCache, zoneMarketProblem, type PropertyZoneMarketSnapshot } from "./store";
 import { assignListingZones, buildUtilityContext, buildZoneImpact, refreshUtilityPower } from "./services";
@@ -61,13 +61,16 @@ async function captureServices(geometry: PropertyZoneSources["geometry"]): Promi
   return buildZoneServiceContext(geometry, meta, points as unknown as ServicePoint[]);
 }
 
-/** Independent layers preserve their own timestamps when another source fails. */
+/**
+ * Independent layers preserve their own timestamps when another source fails. `errors` fail the job;
+ * `warnings` are reported without failing it (today only a dropped crime CSV download over a kept layer).
+ */
 export async function refreshPropertyZones(options: { dryRun?: boolean; forceSources?: boolean; assignOnly?: boolean } = {}): Promise<{
-  market: PropertyZoneMarketSnapshot | null; context: PropertyZoneContextSnapshot | null; errors: string[];
+  market: PropertyZoneMarketSnapshot | null; context: PropertyZoneContextSnapshot | null; errors: string[]; warnings: string[];
   assignment: { written: number; assigned: number; total: number; byEvidence: Record<string, number>; aliases: number } | null;
 }> {
   await appConnection().asPromise();
-  const errors: string[] = [];
+  const errors: string[] = [], warnings: string[] = [];
   const now = new Date();
   const geometry = loadOfficialPropertyZoneGeometry();
   let assignment: Awaited<ReturnType<typeof assignListingZones>> | null = null;
@@ -87,7 +90,7 @@ export async function refreshPropertyZones(options: { dryRun?: boolean; forceSou
         if (!options.dryRun) await publishZoneContext(context);
       }
     } catch { context = null; errors.push("power: ledger unavailable; stored context retained"); }
-    return { market: null, context, errors, assignment: summary() };
+    return { market: null, context, errors, warnings, assignment: summary() };
   }
   let market: PropertyZoneMarketSnapshot | null = null;
   let observations: RentalZoneMarketObservation[] = [];
@@ -105,7 +108,13 @@ export async function refreshPropertyZones(options: { dryRun?: boolean; forceSou
   try {
     sources = await loadPropertyZoneSources({ previous: cachedSources || undefined, force: options.forceSources });
     crime = sources.crime;
-  } catch { errors.push("crime: official source unavailable or invalid; previous period retained when compatible"); }
+  } catch (error) {
+    // The catalog drops the VPS mid-download (Sentry CAMBIO-URUGUAY-BACKEND-1R): with a compatible
+    // layer to keep, a failed transfer is a warning, not a daily exit 1. Without one, the layer
+    // would silently disappear, so it is still an error; so is any invalid metadata or content.
+    if (error instanceof CrimeDownloadError && crime) warnings.push("crime: official CSV download failed; previous period retained");
+    else errors.push("crime: official source unavailable or invalid; previous period retained when compatible");
+  }
   try { services = await captureServices(geometry); }
   catch { errors.push("services: snapshot unavailable or incomplete; previous snapshot retained when compatible"); }
   try { assignment = await assignListingZones({ ine: geometry.zones, now, dryRun: options.dryRun }); }
@@ -128,5 +137,5 @@ export async function refreshPropertyZones(options: { dryRun?: boolean; forceSou
       if (!options.dryRun) await publishZoneImpact(impact);
     } catch { errors.push("impact: analysis failed; previous analysis retained"); }
   }
-  return { market, context, errors, assignment: summary() };
+  return { market, context, errors, warnings, assignment: summary() };
 }

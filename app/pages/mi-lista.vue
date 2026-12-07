@@ -2,7 +2,7 @@
   <VContainer class="mi-lista pb-8">
     <header class="wl-head">
       <p class="wl-eyebrow">Tu lista</p>
-      <h1 class="wl-title">Mi lista de seguimiento</h1>
+      <h1 class="wl-title cu-page-title">Mi lista de seguimiento</h1>
       <p class="wl-lead">
         Armá una sola vez tu zona, las casas que usás y las tarjetas que tenés en la billetera. Cada
         vez que vuelvas vas a ver <strong>solo eso</strong>: los precios que te sirven, a qué
@@ -11,14 +11,7 @@
       </p>
     </header>
 
-    <VAlert
-      v-if="pending"
-      type="info"
-      variant="tonal"
-      density="comfortable"
-      class="mb-5"
-      text="Cargando el mercado de hoy…"
-    />
+    <LoadingState v-if="pending" class="mb-5" label="Cargando el mercado de hoy…" />
 
     <!-- Shared list arriving through ?l= -->
     <VAlert v-if="sharedPending" type="info" variant="tonal" class="mb-5">
@@ -65,7 +58,7 @@
       </section>
 
       <section v-if="!editing" class="wl-section">
-        <h2 class="wl-section-title">Tu tablero de hoy</h2>
+        <h2 class="wl-section-title cu-section-title">Tu tablero de hoy</h2>
         <p v-if="lastSeenLabel" class="wl-section-note">{{ lastSeenLabel }}</p>
 
         <WatchlistBoard
@@ -82,7 +75,7 @@
       </section>
 
       <section v-if="!editing" class="wl-section">
-        <h2 class="wl-section-title">Tus tarjetas para comprar en dólares</h2>
+        <h2 class="wl-section-title cu-section-title">Tus tarjetas para comprar en dólares</h2>
         <WatchlistCards
           v-if="cardCosts.length"
           :ranked="cardCosts"
@@ -103,7 +96,7 @@
       </section>
 
       <section v-if="!editing" class="wl-section wl-share">
-        <h2 class="wl-section-title">Llevate tu lista</h2>
+        <h2 class="wl-section-title cu-section-title">Llevate tu lista</h2>
         <p class="wl-section-note">
           El link guarda tu configuración: sirve para abrirla en el celular o pasársela a alguien de
           tu ciudad.
@@ -134,35 +127,34 @@
           Guardada en tu cuenta: la vas a encontrar igual en cualquier dispositivo.
         </p>
       </section>
-
-      <section v-if="editing" class="wl-section">
-        <WatchlistSetup
-          :branches="branches"
-          :origin-options="originOptions"
-          :available-currencies="availableCurrencies"
-        />
-        <div class="mt-6 d-flex ga-2 flex-wrap">
-          <VBtn color="primary" variant="flat" @click="editing = false">Ver mi tablero</VBtn>
-          <VBtn variant="text" color="error" @click="resetAll">Borrar mi lista</VBtn>
-        </div>
-      </section>
     </template>
 
-    <!-- First run: the wizard leads -->
-    <template v-else>
-      <section class="wl-section">
-        <WatchlistSetup
-          :branches="branches"
-          :origin-options="originOptions"
-          :available-currencies="availableCurrencies"
-        />
-      </section>
-    </template>
+    <!-- Una sola instancia para armar y para editar: elegir la primera casa configura la lista, y con
+         dos el buscador se desmontaba con el menú abierto. -->
+    <section v-if="!store.configured || editing" class="wl-section">
+      <WatchlistSetup
+        :branches="branches"
+        :origin-options="originOptions"
+        :origin-names="originNames"
+        :available-currencies="availableCurrencies"
+        @pick-origins="editing = true"
+      />
+      <div v-if="store.configured" class="mt-6 d-flex ga-2 flex-wrap">
+        <VBtn color="primary" variant="flat" @click="editing = false">Ver mi tablero</VBtn>
+        <VBtn
+          variant="text"
+          color="danger-ink"
+          prepend-icon="mdi-trash-can-outline"
+          @click="resetAll"
+          >Borrar mi lista</VBtn
+        >
+      </div>
+    </section>
 
     <!-- Alert dialog -->
     <VDialog v-model="alertOpen" max-width="460">
-      <VCard>
-        <VCardTitle class="text-h6">Avisame cuando cambie</VCardTitle>
+      <VCard variant="elevated">
+        <DialogHeader title="Avisame cuando cambie" />
         <VCardText>
           <p class="wl-dialog-note">
             La alerta mira el <strong>mejor precio del mercado</strong> para {{ alertRow?.code }},
@@ -191,6 +183,7 @@
     </VDialog>
 
     <VSnackbar v-model="snackOpen" :timeout="4000">{{ snackText }}</VSnackbar>
+    <UndoSnackbar :undo="undo" />
   </VContainer>
 </template>
 
@@ -374,7 +367,10 @@ function acceptShared() {
   editing.value = false
 }
 
+const undo = useUndo()
 function resetAll() {
+  const before = { ...store.list }
+  undo.offer({ text: 'Lista borrada', undo: () => store.replace(before) })
   store.reset()
   editing.value = false
 }
@@ -541,11 +537,6 @@ useHead({
 }
 
 .wl-title {
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
   margin: 0 0 16px;
 }
 
@@ -582,9 +573,6 @@ useHead({
 }
 
 .wl-section-title {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
   letter-spacing: -0.01em;
   margin: 0 0 8px;
 }

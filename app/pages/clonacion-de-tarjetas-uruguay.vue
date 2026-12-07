@@ -2,7 +2,7 @@
   <VContainer class="cs-page py-6 py-md-10">
     <header class="hero pa-5 pa-md-8 rounded-lg mb-8">
       <p class="eyebrow mb-2">Tarjetas · Seguridad · {{ reviewedLabel }}</p>
-      <h1 class="hero-title mb-3">Cómo clonan una tarjeta en Uruguay</h1>
+      <h1 class="cu-page-title mb-3">Cómo clonan una tarjeta en Uruguay</h1>
       <p class="hero-lead text-body-1 mb-4">
         Y sobre todo: qué defensa existe de verdad. El sitio ya publica
         <NuxtLink :to="localePath('/estafas-uruguay')">quién paga cuando ya pasó</NuxtLink>. Esta
@@ -19,7 +19,7 @@
 
     <!-- La respuesta corta, antes de todo lo demás -->
     <VCard variant="flat" class="answer pa-4 pa-md-6 mb-8">
-      <div class="cu-section-title mb-3">La respuesta corta</div>
+      <div class="clon-block-title mb-3">La respuesta corta</div>
       <ol class="answer-list text-body-1 mb-0">
         <li v-for="(item, i) in shortAnswer" :key="i" class="mb-2">{{ item }}</li>
       </ol>
@@ -27,7 +27,7 @@
 
     <!-- De dónde salió -->
     <VCard variant="tonal" color="primary" class="pa-4 pa-md-6 mb-8">
-      <div class="cu-section-title mb-2">De dónde salió esto</div>
+      <div class="clon-block-title mb-2">De dónde salió esto</div>
       <p class="text-body-2 mb-3">
         Un hilo de r/uruguay de setiembre de 2026: alguien va a pedir su primera tarjeta de crédito,
         lee los casos de clonación del propio sub y pregunta tres cosas concretas. ¿Cómo las clonan?
@@ -115,52 +115,38 @@
         aviso es lo único que te avisa <em>mientras pasa</em>.
       </VAlert>
 
-      <VTable density="comfortable" class="cu-mobile-cards mb-3">
-        <thead>
-          <tr>
-            <th>Emisor</th>
-            <th v-for="id in controlIds" :key="id" class="text-center">
-              {{ CONTROL_LABELS[id] }}
-            </th>
-            <th class="text-right">Puntaje</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="row in ranking" :key="row.issuer.id">
-            <td data-label="Emisor">
-              <button type="button" class="issuer-btn" @click="openIssuer(row.issuer.id)">
-                {{ row.issuer.label }}
-              </button>
-              <span class="cu-hint d-block">{{ KIND_LABEL[row.issuer.kind] }}</span>
-            </td>
-            <td
-              v-for="id in controlIds"
-              :key="id"
-              :data-label="CONTROL_LABELS[id]"
-              class="text-center"
-            >
-              <VChip
-                size="small"
-                variant="flat"
-                :color="STATE_COLOR[row.issuer.controls[id].state]"
-                :class="STATE_TEXT_CLASS[row.issuer.controls[id].state]"
-              >
-                {{ STATE_LABELS[row.issuer.controls[id].state] }}
-              </VChip>
-            </td>
-            <td data-label="Puntaje" class="text-right num">
-              <strong>{{ row.score.score }}</strong>
-              <span class="cu-hint d-block">
-                {{
-                  row.score.unpublished === 0
-                    ? 'todo publicado'
-                    : `${row.score.unpublished} sin publicar`
-                }}
-              </span>
-            </td>
-          </tr>
-        </tbody>
-      </VTable>
+      <!-- VDataTable: siete columnas no entran en un teléfono, ni acostado. Por debajo de 960 px
+           cada emisor es una tarjeta con el rótulo de cada control; en la pantalla ancha la tabla
+           ordena por emisor o por puntaje. -->
+      <DataTableTools :tools="false" :headers="rankingHeaders" :items="rankingRows" class="mb-3">
+        <template #item.label="{ item }">
+          <!-- Botón nativo a propósito: el nombre del emisor tiene que poder partir en dos renglones
+               dentro de la tarjeta apilada, y el contenido de un VBtn no parte (a 390 px ensanchaba
+               la tarjeta a 557 px). -->
+          <button type="button" class="issuer-btn" @click="openIssuer(item.id)">
+            {{ item.label }}
+          </button>
+          <span class="cu-hint d-block">{{ KIND_LABEL[item.issuer.kind] }}</span>
+        </template>
+        <template v-for="id in controlIds" :key="id" #[`item.${id}`]="{ item }">
+          <VChip
+            size="small"
+            variant="flat"
+            :color="STATE_COLOR[item.issuer.controls[id].state]"
+            :class="STATE_TEXT_CLASS[item.issuer.controls[id].state]"
+          >
+            {{ STATE_LABELS[item.issuer.controls[id].state] }}
+          </VChip>
+        </template>
+        <template #item.score="{ item }">
+          <span class="num">
+            <strong>{{ item.score }}</strong>
+            <span class="cu-hint d-block">
+              {{ item.unpublished === 0 ? 'todo publicado' : `${item.unpublished} sin publicar` }}
+            </span>
+          </span>
+        </template>
+      </DataTableTools>
 
       <p class="text-caption text-medium-emphasis mb-4">
         Tocá el nombre de un emisor para ver qué dice exactamente cada casilla y su fuente.
@@ -457,6 +443,27 @@ const ranking = computed(() =>
   }))
 )
 
+// Las columnas de controles muestran un estado (no se ordenan); emisor y puntaje sí.
+const rankingHeaders = [
+  { title: 'Emisor', key: 'label', cellProps: { class: 'cu-cell-title' } },
+  ...controlIds.map(id => ({
+    title: CONTROL_LABELS[id],
+    key: id,
+    align: 'center' as const,
+    sortable: false,
+  })),
+  { title: 'Puntaje', key: 'score', align: 'end' as const },
+]
+const rankingRows = computed(() =>
+  ranking.value.map(row => ({
+    id: row.issuer.id,
+    label: row.issuer.label,
+    issuer: row.issuer,
+    score: row.score.score,
+    unpublished: row.score.unpublished,
+  }))
+)
+
 const limitsFull = controlCoverage('limites').full
 
 const selectedId = ref<string | null>(null)
@@ -585,16 +592,10 @@ useHead(() => ({
   letter-spacing: 0.08em;
   font-size: 0.75rem;
   font-weight: 700;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 /* Paso `display` de DESIGN.md, tal cual: el resto de las páginas todavía usa una
  * escala propia, pero acá no hay motivo para salirse de la documentada. */
-.hero-title {
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
 .hero-lead {
   max-width: 68ch;
   line-height: 1.6;
@@ -603,7 +604,7 @@ useHead(() => ({
   max-width: 72ch;
   line-height: 1.6;
 }
-.cu-section-title {
+.clon-block-title {
   font-weight: 700;
 }
 .cu-hint {
@@ -632,7 +633,7 @@ useHead(() => ({
 }
 .answer-list::marker,
 .answer-list li::marker {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 700;
 }
 /* Lo que dijo otra persona, marcado como cita ajena: mismo tratamiento que la
@@ -645,7 +646,7 @@ useHead(() => ({
   font-style: italic;
 }
 .vector-icon {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .panel {
   border-radius: 8px;
@@ -684,7 +685,7 @@ useHead(() => ({
   font-size: 0.85rem;
   font-weight: 700;
   background: rgba(var(--v-theme-primary), 0.14);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .control-row + .control-row {
   border-top: 1px solid rgba(var(--v-border-color), 0.14);
@@ -696,12 +697,12 @@ useHead(() => ({
   padding: 0;
   font: inherit;
   font-weight: 700;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   cursor: pointer;
   text-align: left;
 }
 .issuer-btn:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .num {
   font-variant-numeric: tabular-nums;

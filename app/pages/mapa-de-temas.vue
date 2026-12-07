@@ -9,7 +9,7 @@
     </div>
 
     <!-- Header -->
-    <VCard class="overflow-hidden mb-4" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-4" elevation="8">
       <div class="bg-gradient-mapa pa-6 on-dark">
         <span class="mapa-eyebrow">MAPA ANALÍTICO · ACTUALIZACIÓN TRIMESTRAL</span>
         <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2 mt-1">
@@ -46,13 +46,13 @@
     <!-- KPIs -->
     <VRow class="mb-2">
       <VCol cols="12" sm="4">
-        <VCard class="kpi pa-4" variant="flat">
+        <VCard class="cu-panel pa-4" variant="flat">
           <div class="kpi-value">{{ TOPIC_DEFS.length }}</div>
           <div class="kpi-label">temas de dinero monitoreados</div>
         </VCard>
       </VCol>
       <VCol cols="12" sm="4">
-        <VCard class="kpi pa-4" variant="flat">
+        <VCard class="cu-panel pa-4" variant="flat">
           <div class="kpi-value">
             <span v-if="hasDemand">{{ totalRecent }}</span
             ><span v-else class="kpi-dash">—</span>
@@ -61,7 +61,7 @@
         </VCard>
       </VCol>
       <VCol cols="12" sm="4">
-        <VCard class="kpi pa-4" variant="flat">
+        <VCard class="cu-panel pa-4" variant="flat">
           <div class="kpi-value kpi-gap">
             <span v-if="hasDemand">{{ gapCount }}</span
             ><span v-else class="kpi-dash">—</span>
@@ -146,7 +146,7 @@
 
               <VRow dense class="mb-1">
                 <VCol cols="6">
-                  <div class="detail-stat">
+                  <div class="detail-stat cu-panel">
                     <div class="ds-k">VOLUMEN TOTAL</div>
                     <div class="ds-v">
                       <span v-if="hasDemand">{{ selected.total }}</span
@@ -155,7 +155,7 @@
                   </div>
                 </VCol>
                 <VCol cols="6">
-                  <div class="detail-stat">
+                  <div class="detail-stat cu-panel">
                     <div class="ds-k">ÚLTIMOS 90D</div>
                     <div class="ds-v">
                       <span v-if="hasDemand">{{ selected.recent }}</span
@@ -240,9 +240,7 @@
             :dark="isDark"
             @select="select"
           />
-          <div v-else class="text-body-2 text-grey-lighten-1 text-center py-8">
-            Cargando el ranking en vivo…
-          </div>
+          <LoadingState v-else variant="block" label="Cargando el ranking en vivo…" />
           <template #fallback>
             <VSkeletonLoader type="image" class="map-skeleton" />
           </template>
@@ -335,7 +333,7 @@
           <div
             v-for="o in opportunities"
             :key="o.id"
-            class="opp"
+            class="opp cu-panel"
             :class="{ medium: o.status === 'oportunidad' }"
             @click="select(o.id)"
           >
@@ -353,7 +351,7 @@
           </div>
         </div>
         <!-- Sin gaps: lo decimos, en vez de esconder la sección y dejar la lectura a medias. -->
-        <div v-else-if="thinnest" class="opp-clear mt-5">
+        <div v-else-if="thinnest" class="opp-clear cu-panel mt-5">
           <VIcon size="18" class="mr-1" :style="{ color: STATUS_COLOR.cubierto }">
             mdi-check-circle-outline
           </VIcon>
@@ -741,22 +739,7 @@ useHead(() => ({
   color: #fff !important;
 }
 
-/* section titles: left accent bar, house style */
-.mapa-section-title {
-  border-left: 3px solid rgb(var(--v-theme-primary));
-  padding-left: 10px;
-}
-
 /* KPIs */
-.kpi {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-.v-theme--light .kpi {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.08);
-}
 .kpi-value {
   font-family: 'SFMono-Regular', ui-monospace, 'Cascadia Code', Consolas, monospace;
   font-variant-numeric: tabular-nums;
@@ -803,14 +786,7 @@ useHead(() => ({
   flex: none;
 }
 .detail-stat {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 12px;
   padding: 10px 11px;
-}
-.v-theme--light .detail-stat {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.07);
 }
 .ds-k {
   font-family: 'SFMono-Regular', ui-monospace, Consolas, monospace;
@@ -858,13 +834,6 @@ useHead(() => ({
 }
 
 /* coverage table */
-.coverage-table :deep(th) {
-  font-family: 'SFMono-Regular', ui-monospace, Consolas, monospace;
-  font-size: 10.5px !important;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(var(--v-theme-on-surface), 0.5) !important;
-}
 .coverage-row {
   cursor: pointer;
 }
@@ -932,29 +901,19 @@ useHead(() => ({
 /* El acento va en el borde COMPLETO, no en un tab lateral: la tarjeta ya trae borde propio y
    superponerle una barra de color de un lado la despega del resto del sitio. */
 .opp {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 93, 108, 0.5);
-  border-radius: 12px;
+  border-color: rgba(255, 93, 108, 0.5);
   padding: 13px 14px;
   cursor: pointer;
 }
 .opp.medium {
   border-color: rgba(245, 165, 36, 0.5);
 }
-.v-theme--light .opp {
-  background: rgba(0, 0, 0, 0.02);
-}
 .opp-clear {
   font-size: 12.5px;
   line-height: 1.6;
   color: rgba(var(--v-theme-on-surface), 0.65);
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(52, 211, 153, 0.35);
-  border-radius: 12px;
+  border-color: rgba(52, 211, 153, 0.35);
   padding: 13px 14px;
-}
-.v-theme--light .opp-clear {
-  background: rgba(0, 0, 0, 0.02);
 }
 .opp-h {
   font-size: 13.5px;
@@ -984,8 +943,8 @@ useHead(() => ({
 }
 .src-chip {
   font-size: 12px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--cu-panel-fill);
+  border: 1px solid rgba(var(--v-border-color), 0.1);
   border-radius: 8px;
   padding: 5px 10px;
   color: rgba(var(--v-theme-on-surface), 0.7);
@@ -994,10 +953,6 @@ useHead(() => ({
 .src-chip:hover {
   border-color: rgb(var(--v-theme-link));
   color: rgb(var(--v-theme-on-surface));
-}
-.v-theme--light .src-chip {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
 }
 
 /* topic grid */

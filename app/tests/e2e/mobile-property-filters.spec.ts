@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { usePublicCatalogue } from './support/publicCatalogue'
+import { expectCatalogueResults, usePublicCatalogue } from './support/publicCatalogue'
 
 test.use({ extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' } })
 
@@ -64,15 +64,45 @@ async function clearConsentByChoice(page: Page) {
 // shows the value); open it if closed, as a person does. Directories without a group are a no-op.
 async function revealBudget(page: Page, dialog: Locator, label: string) {
   await expect(dialog).toBeVisible()
+  // A group is a VExpansionPanel (the rentals directory) or still a <details> elsewhere.
   const group = dialog
-    .locator('details')
+    .locator('details, .v-expansion-panel')
     .filter({ has: page.getByLabel(label, { exact: true }) })
     .first()
   if (
     (await group.count()) &&
-    !(await group.evaluate(element => (element as HTMLDetailsElement).open))
+    !(await group.evaluate(element =>
+      element instanceof HTMLDetailsElement
+        ? element.open
+        : element.classList.contains('v-expansion-panel--active')
+    ))
   )
-    await group.locator(':scope > summary').click()
+    await group.locator(':scope > summary, :scope > .v-expansion-panel-title').click()
+}
+
+// A collapsible group of the dialog: a VExpansionPanel (the rentals directory, since #498) or still
+// a <details> elsewhere. `has` is built from `page`: it is resolved inside each candidate.
+function filterGroup(page: Page, dialog: Locator, title: string) {
+  return dialog
+    .locator('details, .v-expansion-panel')
+    .filter({ has: page.locator('summary, .v-expansion-panel-title').filter({ hasText: title }) })
+    .first()
+}
+
+function groupHeader(group: Locator) {
+  return group.locator(':scope > summary, :scope > .v-expansion-panel-title')
+}
+
+async function expectGroupOpen(group: Locator, open: boolean) {
+  await expect
+    .poll(() =>
+      group.evaluate(element =>
+        element instanceof HTMLDetailsElement
+          ? element.open
+          : element.classList.contains('v-expansion-panel--active')
+      )
+    )
+    .toBe(open)
 }
 
 async function expectReachable(button: Locator) {
@@ -101,7 +131,8 @@ for (const width of [320, 390]) {
     test(`${directory.name} compact mobile filters keep draft, focus and budget at ${width}px`, async ({
       page,
     }) => {
-      test.setTimeout(180000)
+      // Room for one slow catalogue read retried (support/publicCatalogue.ts) on top of the consent.
+      test.setTimeout(240_000)
       await page.setViewportSize({ width, height: 844 })
       const errors: string[] = []
       page.on('pageerror', error => errors.push(error.message))
@@ -116,7 +147,7 @@ for (const width of [320, 390]) {
         .locator('.v-field__input')
         .click()
       await page.getByRole('option', { name: directory.cheapest, exact: true }).click()
-      await expect(page.locator(directory.card).first()).toBeVisible()
+      await expectCatalogueResults(page, directory.card)
       const trigger = page.getByTestId(directory.trigger)
       const dialog = page.getByRole('dialog', { name: 'Filtros', exact: true })
       await expect(dialog).toBeHidden()
@@ -126,10 +157,8 @@ for (const width of [320, 390]) {
       const url = page.url()
       await trigger.click()
       await expect(dialog).toBeVisible()
-      const advanced = dialog
-        .locator('details')
-        .filter({ has: page.locator('summary').filter({ hasText: directory.advanced }) })
-      await expect(advanced).not.toHaveAttribute('open', '')
+      const advanced = filterGroup(page, dialog, directory.advanced)
+      await expectGroupOpen(advanced, false)
       const budget = dialog.getByRole('spinbutton', { name: directory.budget, exact: true })
       await revealBudget(page, dialog, directory.budget)
       await expect(budget).toHaveValue(directory.original)
@@ -144,10 +173,11 @@ for (const width of [320, 390]) {
       await trigger.click()
       await revealBudget(page, dialog, directory.budget)
       await expect(budget).toHaveValue(directory.original)
-      const summary = dialog.locator('summary').filter({ hasText: directory.advanced })
+      const summary = groupHeader(advanced)
       await summary.click()
-      await expect(advanced).toHaveAttribute('open', '')
+      await expectGroupOpen(advanced, true)
       await summary.click()
+      await expectGroupOpen(advanced, false)
       await budget.fill(directory.next)
       await dialog.getByRole('button', { name: directory.apply, exact: true }).click()
       await expect(dialog).toBeHidden()
@@ -168,8 +198,9 @@ for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 360 })
       const applyButton = dialog.getByRole('button', { name: directory.apply, exact: true })
       // Navigation can finish before the catalogue: Vuetify intentionally disables pointer events
-      // while loading. Check geometry once that state ends, without weakening the hit-test.
-      await expect(applyButton).not.toHaveAttribute('aria-busy', 'true')
+      // while loading. Check geometry once that state ends, without weakening the hit-test. The
+      // read is forwarded to production with 45 s of budget, so the wait outlasts it.
+      await expect(applyButton).not.toHaveAttribute('aria-busy', 'true', { timeout: 60_000 })
       await expectReachable(applyButton)
       await expectReachable(dialog.getByRole('button', { name: 'Cerrar filtros', exact: true }))
       await page.keyboard.press('Tab')

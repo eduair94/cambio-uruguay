@@ -8,7 +8,7 @@ FORM: página de lectura con un explorador; el estado vive en la URL.
 <template>
   <VContainer class="page py-6 py-md-10">
     <header class="hero mb-6">
-      <p class="eyebrow">Autos usados · Uruguay</p>
+      <p class="cu-eyebrow">Autos usados · Uruguay</p>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
         Cuánto se mueve el precio de los autos usados en Uruguay
       </h1>
@@ -18,6 +18,9 @@ FORM: página de lectura con un explorador; el estado vive en la URL.
         cuánto cambió cada aviso contra su propio precio de hace una semana, un mes y tres meses.
       </p>
     </header>
+
+    <!-- El veredicto de la serie nacional (termómetro del mercado); el explorador de abajo no cambia. -->
+    <MarketTrendVerdict :doc="trend" eyebrow="Autos usados · todos los modelos" class="mb-8" />
 
     <section class="page-section" aria-labelledby="serie-title">
       <h2 id="serie-title" class="section-heading mb-3">La serie, por modelo y año</h2>
@@ -82,8 +85,12 @@ import {
   MARKET_SAMPLE_MINIMUM,
   type MarketSeriesIndex,
 } from '~/utils/marketSeries'
+import { MARKET_TREND_NATIONAL_KEYS } from '~/utils/marketTrends'
 
 const localePath = useLocalePath()
+
+const trendOf = await useMarketTrends(() => [MARKET_TREND_NATIONAL_KEYS.autos])
+const trend = computed(() => trendOf(MARKET_TREND_NATIONAL_KEYS.autos))
 
 // Misma clave que el explorador: una sola petición, compartida.
 const { data } = await useFetch<{ index: MarketSeriesIndex | null }>('/api/market-series', {
@@ -149,14 +156,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.eyebrow {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgb(var(--v-theme-primary));
-  margin-bottom: 4px;
-}
 .section-heading {
   font-size: 1.25rem;
   font-weight: 800;

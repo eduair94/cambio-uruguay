@@ -21,27 +21,26 @@
       }}</NuxtLink>
     </header>
     <form class="agencies-search" role="search" @submit.prevent="apply">
-      <label>
-        <span>{{ t('search') }}</span>
-        <input v-model="draft.q" type="search" maxlength="100" :placeholder="t('search')" />
-      </label>
-      <label
-        >{{ t('department')
-        }}<select v-model="draft.department">
-          <option value="">{{ t('allDepartments') }}</option>
-          <option v-for="department in data?.departments || []" :key="department">
-            {{ department }}
-          </option>
-        </select></label
-      >
-      <label
-        >{{ t('operation')
-        }}<select v-model="draft.operation">
-          <option value="all">{{ t('all') }}</option>
-          <option value="rent">{{ t('rent') }}</option>
-          <option value="sale">{{ t('sale') }}</option>
-        </select></label
-      >
+      <VTextField
+        v-model="draft.q"
+        :label="t('search')"
+        type="search"
+        maxlength="100"
+        class="agencies-search__query"
+        hide-details
+      />
+      <VSelect
+        v-model="draft.department"
+        :items="departmentItems"
+        :label="t('department')"
+        hide-details
+      />
+      <VSelect
+        v-model="draft.operation"
+        :items="operationItems"
+        :label="t('operation')"
+        hide-details
+      />
       <VBtn type="submit" color="primary" :loading="pending" min-height="44">{{ t('apply') }}</VBtn>
     </form>
     <div v-if="filtered" class="agencies-active">
@@ -55,7 +54,12 @@
       ><VBtn variant="text" min-height="44" @click="clear">{{ t('clear') }}</VBtn>
     </div>
     <section id="agencies-results" aria-live="polite" :aria-busy="pending">
-      <p v-if="pending">{{ t('loading') }}</p>
+      <LoadingState
+        v-if="pending"
+        variant="skeleton"
+        type="list-item-avatar-two-line@6"
+        :label="t('loading')"
+      />
       <div v-else-if="error">
         <h2>{{ t('unavailable') }}</h2>
         <VBtn variant="outlined" min-height="44" @click="refresh()">{{ t('retry') }}</VBtn>
@@ -121,6 +125,14 @@ const { data, error, pending, refresh } = await useAsyncData(
   'agency-directory',
   () => $fetch<AgenciesResponse>('/api/agencies', { query: query.value }),
   { watch: [query] }
+)
+// The same options and values the native selects had ('' = every department, 'all' operations).
+const departmentItems = computed(() => [
+  { title: t('allDepartments'), value: '' },
+  ...(data.value?.departments || []).map(department => ({ title: department, value: department })),
+])
+const operationItems = computed(() =>
+  (['all', 'rent', 'sale'] as const).map(value => ({ title: t(value), value }))
 )
 if (import.meta.server && error.value) {
   const event = useRequestEvent()
@@ -266,29 +278,6 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('descriptio
   gap: 12px;
   margin: 24px 0 12px;
 }
-.agencies-search label {
-  display: grid;
-  gap: 6px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  min-width: 0;
-}
-.agencies-search input,
-.agencies-search select {
-  width: 100%;
-  min-width: 0;
-  height: auto;
-  min-height: 44px;
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.48);
-  border-radius: 6px;
-  padding: 8px 10px;
-  color: rgb(var(--v-theme-on-surface));
-  background: rgb(var(--v-theme-surface));
-  font-size: 1rem;
-}
-.agencies-search input::placeholder {
-  color: rgba(var(--v-theme-on-surface), 0.72);
-}
 .agencies-active {
   display: flex;
   align-items: center;
@@ -333,7 +322,7 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('descriptio
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
     gap: 12px;
   }
-  .agencies-search label:first-child {
+  .agencies-search__query {
     grid-column: 1/-1;
   }
   .agencies-search > .v-btn {

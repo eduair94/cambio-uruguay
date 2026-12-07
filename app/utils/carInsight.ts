@@ -5,7 +5,7 @@
 // del mismo modelo, autos de otros modelos en la misma plata y los snapshots que ya existen) y la
 // llama una vez por pedido. Nada de esto es una tasación: son precios PEDIDOS.
 //
-// CUATRO REGLAS QUE LA PÁGINA TIENE QUE PODER EXPLICAR:
+// CINCO REGLAS QUE LA PÁGINA TIENE QUE PODER EXPLICAR:
 //  * Se compara contra avisos LIMPIOS: sin deuda, choque o recupero declarados, sin marcas y con la
 //    moneda leída, no deducida. Es la misma cohorte de referencia que usa la página de autos con
 //    deuda; un chocado a mitad de precio no es "el mercado".
@@ -15,6 +15,11 @@
 //    errores y los chocados.
 //  * Todo número dice de dónde sale: año o versión, caída del modelo o del mercado, consumo del aviso
 //    o del modelo.
+//  * El veredicto mira los KILÓMETROS cuando se pueden mirar. Hasta el 2026-11-30 comparaba el precio
+//    contra la mediana de su año y nada más: un auto con 80.000 km más que sus pares salía «por
+//    debajo del mercado» pidiendo lo que el mercado pide por esos km. Medido ese día sobre 10.983
+//    avisos, tasando cada uno con los demás: en los 1.836 que se apartan más de 50.000 km del
+//    kilometraje típico de su año, la mediana cruda erra 13 % y la corregida por km 10 %.
 import {
   carAdvisorFuelFallback,
   carOwnershipCosts,
@@ -23,6 +28,7 @@ import {
   type CarAdvisorFuelPrices,
 } from './carAdvisor'
 import type { LatinNcapEntry } from './carAdvisorFigures'
+import { carInsuranceBand, carInsuranceZoneOf, carPatenteFromMarket } from './carOwnership'
 import { latinNcapResults } from './latinNcap'
 import {
   CAR_VALUATION_MAX_KM_ADJUSTMENT,
@@ -35,9 +41,13 @@ import type {
   PublicCarAdvisorSnapshot,
   PublicCarBodyType,
   PublicCarFuel,
+  PublicCarInsuranceBand,
+  PublicCarInsuranceFactor,
+  PublicCarInsuranceZone,
   PublicCarListing,
   PublicCarMarketSnapshot,
   PublicCarPartPrice,
+  PublicCarPatente,
   PublicCarReportSnapshot,
 } from './carsPublic'
 
@@ -71,10 +81,17 @@ export interface CarInsightPosition {
   /** precio / mediana − 1. */
   gap: number
   verdict: CarInsightVerdict
+  /**
+   * Contra qué se dio el veredicto: `km` = contra el precio esperable para los kilómetros del auto
+   * (el de `CarInsight.km`); `median` = contra la mediana sin corregir, porque los km no se saben,
+   * no son creíbles o el año no tiene con qué corregirlos.
+   */
+  verdictBasis: 'median' | 'km'
 }
 
 export interface CarInsightKm {
-  basis: 'version' | 'year'
+  /** `years`: el año no junta avisos y se usaron los años vecinos (ver `estimateCarValue`). */
+  basis: 'version' | 'year' | 'years'
   expected: number
   low: number
   high: number
@@ -127,6 +144,19 @@ export interface CarInsightCosts extends CarAdvisorCosts {
   fuelAssumed: boolean
   usdUyu: number
   fuelPrices: CarAdvisorFuelPrices & { asOf: string | null }
+  /** De dónde sale la patente; null si es la fórmula sobre el precio. */
+  patente: PublicCarPatente | null
+  /** Lo que declaran los avisos de seguro voluntario para un auto de este precio. */
+  insurance: {
+    /** De todo el país: no se parte por zona. */
+    terceros: PublicCarInsuranceBand | null
+    /** Ajustado a la zona del aviso (`zone`) y a su combustible. */
+    total: PublicCarInsuranceBand | null
+    /** La zona del aviso, por su departamento; null si no se sabe y `total` es la del país. */
+    zone?: PublicCarInsuranceZone | null
+    /** El factor de cada zona medida contra la franja del país, para pasar el todo riesgo a otra zona. */
+    zones?: Partial<Record<PublicCarInsuranceZone, PublicCarInsuranceFactor>>
+  }
 }
 
 export interface CarInsightParts {
@@ -292,7 +322,23 @@ function positionOf(car: PublicCarListing, peers: PublicCarListing[]): CarInsigh
     cheaperShare: prices.filter(price => price < car.priceUsd).length / prices.length,
     gap,
     verdict: carInsightVerdict(gap),
+    verdictBasis: 'median',
   }
+}
+
+/**
+ * El veredicto pasa a mirar los kilómetros cuando hay con qué: el mismo precio esperable que la
+ * página muestra bajo «Corregido por kilómetros», para que la etiqueta y el párrafo digan lo mismo.
+ * Si la posición es de una versión y la corrección por km sólo existe para el año entero, no se
+ * mezclan: comparar un tope de gama contra todas las versiones lo daría siempre por caro.
+ */
+function kmAwarePosition(
+  position: CarInsightPosition | null,
+  km: CarInsightKm | null
+): CarInsightPosition | null {
+  if (!position || !km) return position
+  if (position.basis === 'version' && km.basis !== 'version') return position
+  return { ...position, verdict: carInsightVerdict(km.gap), verdictBasis: 'km' }
 }
 
 function kmOf(
@@ -426,16 +472,87 @@ function depreciationOf(
 const enoughShare = (share: PublicCarAdvisorShare | null): PublicCarAdvisorShare | null =>
   share && share.n >= SHARE_MIN_SHEETS ? share : null
 
+export interface CarCostsInput {
+  car: PublicCarListing
+  market: PublicCarMarketSnapshot | null
+  advisor: PublicCarAdvisorSnapshot | null
+  usdUyu: number | null
+  fuel: CarInsightInput['fuel']
+  /** La caída propia del modelo; null usa la típica del mercado. */
+  annualDrop: number | null
+}
+
+/** Cuánto cuesta tener el auto: la cuenta de la ficha, del tasador y del desglose de la tarjeta. */
+export function buildCarCosts(input: CarCostsInput): CarInsightCosts | null {
+  const { car, market, advisor, usdUyu, fuel } = input
+  if (!fuel || !usdUyu) return null
+  const model = advisor?.data.models.find(item => item.marketSlug === car.marketSlug) ?? null
+  const commonFuel =
+    model?.variants.reduce<(typeof model.variants)[number] | null>(
+      (best, variant) => (!best || variant.adverts > best.adverts ? variant : best),
+      null
+    )?.fuel ?? null
+  const carFuel: PublicCarFuel = car.fuel ?? commonFuel ?? 'nafta'
+  const variantConsumption =
+    model?.variants.find(variant => variant.fuel === carFuel && variant.litersPer100Km !== null)
+      ?.litersPer100Km ?? null
+  const prices = { super95: fuel.super95, gasoil50s: fuel.gasoil50s }
+  const patente =
+    car.ownership?.patente ??
+    carPatenteFromMarket(market, car.year, carFuel === 'electrico') ??
+    null
+  const result = carOwnershipCosts(
+    {
+      fuel: carFuel,
+      litersPer100Km: car.fuelEconomy?.litersPer100Km ?? variantConsumption,
+      partsIndex: model?.parts?.index ?? null,
+      annualDrop: input.annualDrop,
+      priceUsd: car.priceUsd,
+      year: car.year,
+      kmYear: CAR_ADVISOR_DEFAULT_KM,
+      patenteUyu: patente?.annualUyu ?? null,
+    },
+    {
+      patenteFactor: advisor?.data.costs?.patenteFactor,
+      usdUyu,
+      typicalDrop: advisor?.data.typicalDrop ?? null,
+      prices,
+      fuelFallback: advisor ? carAdvisorFuelFallback(advisor) : new Map(),
+    }
+  )
+  return {
+    ...result,
+    fuelUyu: Math.round(result.fuelUyu),
+    patenteUyu: Math.round(result.patenteUyu),
+    maintenanceUyu: Math.round(result.maintenanceUyu),
+    depreciationUyu: Math.round(result.depreciationUyu),
+    annualUyu: Math.round(result.annualUyu),
+    monthlyCashUyu: Math.round(result.monthlyCashUyu),
+    kmYear: CAR_ADVISOR_DEFAULT_KM,
+    fuel: carFuel,
+    fuelAssumed: car.fuel === null,
+    usdUyu,
+    fuelPrices: { ...prices, asOf: fuel.asOf },
+    patente,
+    insurance: {
+      terceros: advisor?.data.costs?.insuranceTerceros ?? null,
+      total: carInsuranceBand(advisor?.data.costs, car, carFuel),
+      zone: carInsuranceZoneOf(car.department),
+      zones: advisor?.data.costs?.insuranceZone ?? {},
+    },
+  }
+}
+
 export function buildCarInsight(input: CarInsightInput): CarInsight {
   const { car, market, report, advisor, fuel } = input
   const nowYear = (input.now ?? new Date()).getUTCFullYear()
   const trusted = (item: PublicCarListing) => carInsightTrustedKm(item, nowYear)
   const peers = input.peers.filter(peer => peer.key !== car.key && carInsightClean(peer))
-  const position = positionOf(car, peers)
   // Los km del propio aviso pasan por la misma guarda: con "12345 km" en un 1988, el precio
   // "corregido por km" saldría inflado al tope y el aviso, primero en el orden.
   const ownKm = trusted(car)
   const km = kmOf(car, ownKm, market, report)
+  const position = kmAwarePosition(positionOf(car, peers), km)
   const perTenThousand = report?.data?.valuation?.km.value ?? null
 
   // Las elecciones, en el orden en que la página las muestra. Un mismo aviso no aparece dos veces.
@@ -505,51 +622,14 @@ export function buildCarInsight(input: CarInsightInput): CarInsight {
   const typicalDrop = advisor?.data.typicalDrop ?? null
   const depreciation = depreciationOf(car, market, report, model, typicalDrop)
 
-  let costs: CarInsightCosts | null = null
-  const usdUyu = advisor?.usdUyu ?? report?.usdUyu ?? null
-  if (fuel && usdUyu) {
-    const commonFuel =
-      model?.variants.reduce<(typeof model.variants)[number] | null>(
-        (best, variant) => (!best || variant.adverts > best.adverts ? variant : best),
-        null
-      )?.fuel ?? null
-    const carFuel: PublicCarFuel = car.fuel ?? commonFuel ?? 'nafta'
-    const variantConsumption =
-      model?.variants.find(variant => variant.fuel === carFuel && variant.litersPer100Km !== null)
-        ?.litersPer100Km ?? null
-    const prices = { super95: fuel.super95, gasoil50s: fuel.gasoil50s }
-    const result = carOwnershipCosts(
-      {
-        fuel: carFuel,
-        litersPer100Km: car.fuelEconomy?.litersPer100Km ?? variantConsumption,
-        partsIndex: model?.parts?.index ?? null,
-        annualDrop: depreciation && !depreciation.fromMarket ? depreciation.annualDrop : null,
-        priceUsd: car.priceUsd,
-        year: car.year,
-        kmYear: CAR_ADVISOR_DEFAULT_KM,
-      },
-      {
-        usdUyu,
-        typicalDrop,
-        prices,
-        fuelFallback: advisor ? carAdvisorFuelFallback(advisor) : new Map(),
-      }
-    )
-    costs = {
-      ...result,
-      fuelUyu: Math.round(result.fuelUyu),
-      patenteUyu: Math.round(result.patenteUyu),
-      maintenanceUyu: Math.round(result.maintenanceUyu),
-      depreciationUyu: Math.round(result.depreciationUyu),
-      annualUyu: Math.round(result.annualUyu),
-      monthlyCashUyu: Math.round(result.monthlyCashUyu),
-      kmYear: CAR_ADVISOR_DEFAULT_KM,
-      fuel: carFuel,
-      fuelAssumed: car.fuel === null,
-      usdUyu,
-      fuelPrices: { ...prices, asOf: fuel.asOf },
-    }
-  }
+  const costs = buildCarCosts({
+    car,
+    market,
+    advisor,
+    usdUyu: advisor?.usdUyu ?? report?.usdUyu ?? null,
+    fuel,
+    annualDrop: depreciation && !depreciation.fromMarket ? depreciation.annualDrop : null,
+  })
 
   const parts =
     model?.parts && model.parts.parts.length >= PARTS_MIN_MEASURED

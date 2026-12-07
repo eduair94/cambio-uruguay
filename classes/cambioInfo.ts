@@ -1,9 +1,11 @@
 import moment from "moment-timezone";
 import { CambioObj } from "../interfaces/Cambio";
 import BCU_Details from "./bcu_details";
+import { evolutionStatistics } from "./evolution_stats";
 import { currentFrozenMarks, markFrozen } from "./frozen_marks";
 import { Cambio } from "./cambio";
 import { origins } from "./origins";
+import { latestOfficialRates, OFFICIAL_LOOKBACK_DAYS, OfficialRate } from "./official_rates";
 import {
   buildRateAnalytics,
   RateAnalyticsQuery,
@@ -160,6 +162,12 @@ class CambioInfo extends Cambio {
     }
     return res;
   }
+  /** GET /official-rates: la última cotización oficial del BCU por moneda (ver classes/official_rates.ts). */
+  async get_official_rates(): Promise<OfficialRate[]> {
+    const since = moment.tz("America/Montevideo").subtract(OFFICIAL_LOOKBACK_DAYS, "days").startOf("day").toDate();
+    const rows = (await this.db.allEntriesSort({ origin: "bcu", date: { $gte: since } }, { date: -1 })) as CambioObj[];
+    return latestOfficialRates(rows as any);
+  }
   get_bcu() {
     const data = {};
     for (let origin in origins) {
@@ -296,37 +304,14 @@ class CambioInfo extends Cambio {
       name: entry.name,
     }));
 
-    // Calculate some basic statistics
-    const buyRates = historicalData.map((entry) => entry.buy).filter((rate) => rate > 0);
-    const sellRates = historicalData.map((entry) => entry.sell).filter((rate) => rate > 0);
-
+    // De una sola serie: la consulta sin tipo trae todos los precios de la casa intercalados.
     const statistics = {
-      totalDataPoints: historicalData.length,
+      ...evolutionStatistics(evolution),
       dateRange: {
         start: startDate,
         end: endDate,
         periodMonths,
       },
-      buy:
-        buyRates.length > 0
-          ? {
-              min: Math.min(...buyRates),
-              max: Math.max(...buyRates),
-              avg: buyRates.reduce((sum, rate) => sum + rate, 0) / buyRates.length,
-              current: buyRates[buyRates.length - 1] || null,
-              change: buyRates.length > 1 ? ((buyRates[buyRates.length - 1] - buyRates[0]) / buyRates[0]) * 100 : 0,
-            }
-          : null,
-      sell:
-        sellRates.length > 0
-          ? {
-              min: Math.min(...sellRates),
-              max: Math.max(...sellRates),
-              avg: sellRates.reduce((sum, rate) => sum + rate, 0) / sellRates.length,
-              current: sellRates[sellRates.length - 1] || null,
-              change: sellRates.length > 1 ? ((sellRates[sellRates.length - 1] - sellRates[0]) / sellRates[0]) * 100 : 0,
-            }
-          : null,
     };
 
     const bcu_details = new BCU_Details();

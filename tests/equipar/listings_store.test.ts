@@ -31,6 +31,7 @@ const row: EquiparListingRow = {
   location: "Montevideo",
   freeShipping: true,
   suspect: false,
+  currencyInferred: false,
   observedAt: "2026-09-21T14:05:00.000Z",
   lastSeen: "2026-09-21",
 };

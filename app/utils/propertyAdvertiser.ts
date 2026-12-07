@@ -264,6 +264,35 @@ export function publicAdvertiserMetadata(value: unknown, now = Date.now()): Adve
   }
 }
 
+/**
+ * Sources whose seller field is the poster's own personal profile name. Facebook Marketplace has no
+ * agency flag we can trust, so its seller is usually a private person: publishing "Joana Diaz Lopez"
+ * on ~20.000 indexable rental pages put private names in search results (site audit, 2026-12-04).
+ * Mercado Libre's nickname was never taken for the same reason (docs/app/RENTALS.md).
+ */
+const PERSONAL_PROFILE_SOURCES: ReadonlySet<string> = new Set(['facebook'])
+
+/**
+ * The seller name a public response may carry: empty for a personal profile unless the row is a
+ * declared agency. The card and the ficha then print "Anunciante sin identificar"
+ * (`rentalAdvertiserLine`), which is what we actually know.
+ */
+export function publicSellerName(row: {
+  source?: unknown
+  sellerName?: unknown
+  sellerType?: unknown
+}): string {
+  const name = typeof row.sellerName === 'string' ? row.sellerName.trim() : ''
+  if (!name) return ''
+  if (
+    typeof row.source === 'string' &&
+    PERSONAL_PROFILE_SOURCES.has(row.source) &&
+    row.sellerType !== 'inmobiliaria'
+  )
+    return ''
+  return name
+}
+
 /** Same own-offer rules in search, budgets and saved-search notifications. */
 export function advertiserMatches(
   value: unknown,

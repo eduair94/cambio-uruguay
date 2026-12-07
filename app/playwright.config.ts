@@ -18,18 +18,32 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   fullyParallel: false,
   workers: 1,
+  // Desde el 2026-12-02 una falla NUEVA del e2e frena el merge automático (deploy.yml, automerge).
+  // La suite corre contra la API pública en vivo, así que en CI cada prueba tiene UN reintento: un
+  // corte de red ajeno no frena un PR, y una prueba que pasa al segundo intento queda marcada
+  // "flaky" en el reporte en vez de esconderse. Localmente, cero: lo que falla se ve.
+  retries: process.env.CI ? 1 : 0,
   reporter: 'list',
   use: {
     baseURL,
     channel: 'chrome',
     headless: true,
     actionTimeout: 15_000,
+    // Lo que falla deja con qué entenderlo: hasta el 2026-12-02 el reporte traía sólo el árbol de
+    // accesibilidad, y fallas de diseño (un bloque que se fue de la primera pantalla) se arrastraron
+    // semanas porque nadie podía verlas sin levantar el sitio. La traza, sólo del reintento.
+    screenshot: 'only-on-failure',
+    trace: 'on-first-retry',
   },
-  webServer: {
-    command: prodServer ? 'node .output/server/index.mjs' : 'npm run dev',
-    url: baseURL,
-    reuseExistingServer: true,
-    timeout: 180_000,
-    env: prodServer ? { PORT: '3311', NITRO_PORT: '3311' } : undefined,
-  },
+  // El agregador de la suite partida (e2e.yml) sólo lista pruebas y junta reportes: sin servidor.
+  webServer:
+    process.env.E2E_NO_SERVER === '1'
+      ? undefined
+      : {
+          command: prodServer ? 'node .output/server/index.mjs' : 'npm run dev',
+          url: baseURL,
+          reuseExistingServer: true,
+          timeout: 180_000,
+          env: prodServer ? { PORT: '3311', NITRO_PORT: '3311' } : undefined,
+        },
 })

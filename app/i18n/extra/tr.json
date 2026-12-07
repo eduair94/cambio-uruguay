@@ -260,7 +260,10 @@
     "regulatedAria": "Oranlar, Uruguay Merkez Bankası'nın (BCU) resmi kayıtlarına dayanmaktadır.",
     "houses": "40'tan fazla değişim evi",
     "updated": "Her 10 dakikada bir güncellenir",
-    "reviews": "Trustpilot yorumları"
+    "reviews": "Trustpilot yorumları",
+    "since": "{year} tarihinden beri çevrimiçi",
+    "sinceAria": "Siteye ait kopyalar {date} tarihinden beri İnternet Arşivi tarafından kaydedilmiştir.",
+    "updatedAria": "Her evin en son ne zaman güncellendiğini görün."
   },
   "a11y": {
     "swap": "Döviz takası",
@@ -372,7 +375,7 @@
     "nav": "Haberler",
     "title": "Uruguay doları haberleri",
     "metaTitle": "Uruguay Doları Hakkında Güncel Haberler",
-    "metaDescription": "Uruguay'daki ABD doları kuru ve ekonomiyle ilgili en son haberler gün boyunca güncellenmektedir. Ardından 40'tan fazla döviz bürosundaki kurları karşılaştırın.",
+    "metaDescription": "Her biri yayın organı ve ne kadar süre önce yayınlandığı bilgisiyle birlikte, 30 dakikada bir yeniden okunan, en fazla 12 adet önemli haber başlığı, ayrıca yapay zeka özeti ve anlık kur bilgisi.",
     "intro": "Dolar, Uruguay pesosu ve ülke ekonomisiyle ilgili en son haberleri takip edin. Alım satım yapmadan önce bağlamı anlamanız için ana kaynaklardan manşetleri derliyor ve ardından canlı döviz kurunu karşılaştırıyoruz.",
     "updatedAuto": "Gün boyunca otomatik olarak güncellenir.",
     "readMore": "Kaynağı okuyun",
@@ -389,7 +392,7 @@
     "nav": "Ekonomi",
     "title": "Uruguay ekonomi haberleri",
     "metaTitle": "Uruguay Ekonomi Haberleri Bugün",
-    "metaDescription": "En büyük haber kaynaklarından derlenen, enflasyon, istihdam ve ücretler, şirketler, merkez bankası, dış ticaret ve maliye konularına ilişkin en son Uruguay ekonomi haberleri, yapay zeka tarafından oluşturulmuş bir özet halinde sunulmaktadır.",
+    "metaDescription": "Tüketici fiyat endeksi, istihdam, şirketler, merkez bankası, ticaret ve maliye olmak üzere altı farklı alanda yer alan, her birinin yayın organı ve saati belirtilmiş 36'ya kadar başlık, her 30 dakikada bir yeniden okunuyor.",
     "intro": "Uruguay ekonomisini tek bir yerden takip edin: Enflasyon, iş ve ücretler, şirketler, merkez bankası, dış ticaret ve maliye gibi konulara göre ana haberlerden derlediğimiz başlıklar ve günün özetini sunan yapay zeka destekli bir bilgilendirme.",
     "updatedAuto": "Gün boyunca otomatik olarak güncellenir.",
     "readMore": "Kaynağı okuyun",
@@ -490,33 +493,45 @@
     "cta": "Fiyatları karşılaştırın"
   },
   "tour": {
-    "start": "Bir tura katılın",
+    "start": "Nasıl çalışıyor? (30 s)",
     "next": "Sonraki",
     "prev": "Geri",
     "done_btn": "Tamamlamak",
     "welcome": {
-      "title": "Cambio Uruguay'ye hoş geldiniz.",
-      "desc": "En iyi döviz kurunu nasıl elde edeceğinizi gösteren 30 saniyelik bir tur. İstediğiniz zaman kapatabilirsiniz."
-    },
-    "converter": {
-      "title": "Canlı dönüştürücü",
-      "desc": "Dolar ve 14'ten fazla para birimini bugünkü reel kur üzerinden çevirin."
-    },
-    "recommend": {
-      "title": "Nerede değişiklik yapmalıyım?",
-      "desc": "Size hangi döviz bürosunun paranız için en iyi fiyatı verdiğini söylüyoruz."
-    },
-    "promo": {
-      "title": "Nasıl çalıştığını görün.",
-      "desc": "Değişiklik yapmadan önce karşılaştırma yapmanın neden faydalı olduğuna dair kısa bir bakış."
-    },
-    "theme": {
-      "title": "Açık veya koyu",
-      "desc": "Temayı buradan istediğiniz gibi değiştirebilirsiniz."
+      "title": "En iyi fiyatı nasıl bulabilirim?",
+      "desc": "Dönüştürücünün nasıl çalıştığını bir dakikadan kısa sürede öğrenin. İstediğiniz zaman kapatabilirsiniz."
     },
     "done": {
-      "title": "Tasarruf etmeye hazırım!",
-      "desc": "Menüden karşılaştırma aracını, araçları ve haritayı inceleyin. İyi alışverişler!"
+      "title": "Tamamlamak!",
+      "desc": "Tekrar görmek için, düğme dönüştürücünün üzerinde yer almaktadır. İyi alışverişler!"
+    },
+    "amount": {
+      "title": "Ne kadar döviz bozduruyorsunuz?",
+      "desc": "Miktarı yazın veya bir kısayol tuşuna basın. Siz yazarken sonuç güncellenir: basmanız gereken bir şey yok."
+    },
+    "currencies": {
+      "title": "Hangi para birimi, hangi",
+      "desc": "\"Kimden\" ve \"Kime\" seçeneklerini belirleyin. Aralarındaki yuvarlak düğme, bu seçenekleri değiştirir: dolar satın almaktan dolar satmaya."
+    },
+    "house": {
+      "title": "Belirli bir ev mi?",
+      "desc": "Piyasadaki en iyi kuru görmek için \"En İyi\" seçeneğini bırakın veya kendi bankanızın veya döviz büronuzun kursunu görmek için o kurumu seçin."
+    },
+    "result": {
+      "title": "Sonuç",
+      "desc": "Bu oranda ne elde edersiniz? Ortadaki oklar soruyu tersine çeviriyor: Bu miktarı almak için ne kadar paraya ihtiyacınız var?"
+    },
+    "filters": {
+      "title": "Döviz bozdurabileceğiniz yer",
+      "desc": "Çevrimiçi işlem için ilgili banka veya fintech şirketinde bir hesabınızın olması gerekir; şahsen işlem yapmak için ise gişeye gitmeniz yeterlidir, hesap gerekmez. Sadece size yakın olanları görmek için departmanınızı seçin."
+    },
+    "ranking": {
+      "title": "Nerede kazanç sağlıyor?",
+      "desc": "En yüksek getiri sağlayan ve en ucuz satılan evler, her birinden ne kadar ödediğiniz veya ne kadar aldığınızı gösteriyor. Geçmişini görmek için üzerine dokunun."
+    },
+    "frozen": {
+      "title": "Dondurulmuş fiyatlar",
+      "desc": "Günleri gösteren sarı rozet, aynı fiyatı o kadar süredir yayınlayan bir evi işaretler: fiyat güncel olmayabilir. Bu düğme onları sıralamadan çıkarır."
     }
   },
   "howItWorks": "Nasıl çalışıyor?",
@@ -624,6 +639,9 @@
   "intradayApi": {
     "nav": "Gün içi API"
   },
+  "showcase": {
+    "nav": "Verilerimizi kimler kullanıyor?"
+  },
   "openData": {
     "nav": "Açık veri"
   },
@@ -675,8 +693,8 @@
     "nav": "Bağlamak",
     "title": "Cambio Uruguay ile bağlantı kurun",
     "subtitle": "Döviz kurlarımızı kullanmanın her yolu: web sitesi, API, yapay zeka asistanları, Telegram, Discord ve bülten.",
-    "metaTitle": "Cambio Uruguay ile bağlantı kurun: API, MCP, Telegram, Discord ve RSS",
-    "metaDescription": "Uruguay dolarının kurlarını bulunduğunuz her yerden kontrol edebileceğiniz 8 kanal: web sitesi, herkese açık OpenAPI, Claude ve Cursor için MCP sunucusu, Telegram botu ve kanalı, Discord, bülten ve blogun RSS akışı.",
+    "metaTitle": "API, MCP, Telegram ve RSS aracılığıyla dolar",
+    "metaDescription": "Uruguay dolarını kontrol etmek için 8 kanal: web sitesi, OpenAPI, Claude ve Cursor için MCP sunucusu, Telegram botu ve kanalı, Discord, haber bülteni ve RSS.",
     "web": "Web sitesi",
     "webText": "Tarayıcınızda canlı döviz kurları ve araçları.",
     "api": "Herkese açık API",
@@ -824,8 +842,8 @@
   "seo": {
     "homeTitle": "Bugün Uruguay'da dolar kuru: 40'tan fazla kuru karşılaştırın",
     "homeTitleLive": "Bugün Uruguay doları kuru: $U {sell}'den",
-    "homeDescriptionLive": "Bugün Uruguay doları: {count} döviz bürolarında $U {sell}'den satın alın veya $U {buy}'ye kadar satın, kur her 10 dakikada bir güncellenir. Ayrıca euro, real ve Arjantin pesosu da işlem görmektedir.",
-    "homeDescription": "Uruguay'daki dolar kuru bugün her 10 dakikada bir güncellenmektedir. 40'tan fazla döviz bürosundan alış ve satış fiyatlarını karşılaştırın. Montevideo ve tüm Uruguay'daki en iyi USD, EUR, BRL ve ARS kurlarını bulun.",
+    "homeDescriptionLive": "Bugün Uruguay doları: {count} döviz bürolarında $U {sell}'den alım veya $U {buy}'ye kadar satış yapın, kur her 10 dakikada bir güncellenir. Ayrıca euro, real ve Arjantin pesosu da işlem görmektedir.",
+    "homeDescription": "Bugün Uruguay'da dolar: Montevideo ve iç bölgelerdeki 40'tan fazla döviz bürosunda her 10 dakikada bir alım satım yapabilirsiniz. Ayrıca euro, real ve Arjantin pesosu da işlem görmektedir.",
     "homeKeywords": "Uruguay dolar kuru, USD - UYU, Uruguay döviz kuru, Uruguay döviz büroları, Uruguay'da dolar al, Uruguay'da dolar sat, Montevideo dolar kuru, BROU döviz kuru, Uruguay'daki en iyi döviz kuru",
     "advancedTitle": "Uruguay'da gelişmiş dolar karşılaştırması",
     "advancedDescription": "Uruguay döviz karşılaştırma aracının gelişmiş görünümü: döviz bürolarını ve para birimlerini filtreleyin, şube haritasını görün ve gerçek zamanlı olarak en iyi USD, EUR ve BRL kurunu bulun.",
@@ -1088,7 +1106,7 @@
   "guias": {
     "nav": "Rehberler",
     "tag": "KILAVUZLAR",
-    "h1": "Uruguay'da dolar ve döviz kuru hakkında rehberler",
+    "h1": "Uruguay'da para, evrak işleri ve haklar hakkında rehberler.",
     "intro": "Uruguay döviz piyasasını anlamak için açık ve pratik rehberler: en iyi fiyattan dolar nasıl alınır, farklı kur türlerinin anlamı nedir ve döviz değişimi için en uygun zaman ne zamandır.",
     "metaTitle": "Dolar ve döviz bürosu rehberleri",
     "metaDescription": "Uruguay'da dolar, bankalar, BPS, DGI, kiralama ve ithalat konularında 150'den fazla rehber: kurallar ne diyor, maliyetleri ne ve hangi prosedürü izlemeniz gerekiyor.",
@@ -1102,12 +1120,36 @@
     "linkMontevideo": "Montevideo'da Dolar",
     "ctaTitle": "En iyi fiyatı şimdi bulun",
     "ctaText": "40'tan fazla döviz bürosundaki dolar kurunu karşılaştırın ve tahminlere değil, verilere dayanarak karar verin.",
-    "ctaButton": "Fiyatları görüntüle"
+    "ctaButton": "Fiyatları görüntüle",
+    "lead": "{n} kılavuzları resmi kaynaklara dayanmaktadır.",
+    "leadMore": "Kelimeye göre arama yapın, bir konu seçin veya en çok okunanlardan başlayın.",
+    "searchLabel": "Rehber ara",
+    "searchPlaceholder": "aguinaldo, Shein, reçete…",
+    "themeLabel": "Başlık",
+    "allThemes": "Tüm",
+    "allThemesCount": "Tüm konular ({n})",
+    "newTitle": "Yeni ve güncellenmiş",
+    "countOne": "1 kılavuz",
+    "countMany": "{n} kılavuzları",
+    "countTheme": "{count}, {theme} üzerinde",
+    "countSearch": "{count}, “{q}” için",
+    "sortLabel": "Emir",
+    "sortRead": "En çok okunanlar",
+    "sortRecent": "En son",
+    "readNote": "İlk olarak, son 28 günde ({date} itibariyle) Uruguay'dan en çok okunanlar; ardından henüz ziyaret edilmemiş olanlar tarih sırasına göre listelenmiştir.",
+    "readNoteLink": "En çok ziyaret edilen sayfaları görün",
+    "recentNote": "En yeniden en eskiye doğru.",
+    "themePage": "Konu sayfasına bakın.",
+    "emptyTitle": "Hiçbir kılavuzda “{q}”den bahsedilmiyor.",
+    "emptyText": "Başka bir kelime veya daha kısa bir kelime deneyin. Eğer belirli bir soruysa, asistan site genelindeki verilerle yanıt verir.",
+    "askAi": "Yapay zekaya sor",
+    "searchSite": "Tüm siteyi ara",
+    "clearSearch": "Arama sonuçlarını temizle"
   },
   "platformComparison": {
     "nav": "Platformları karşılaştırın",
     "metaTitle": "Cambio Uruguay - DólarAhora - Dólar Uruguay (2026)",
-    "metaDescription": "Uruguay döviz kuru platformlarının doğrulanmış karşılaştırması: kapsam, güncelleme sıklığı, para birimleri, analizler, uyarılar, araçlar ve geliştirici erişimi.",
+    "metaDescription": "Cambio Uruguay, DólarAhora, Dólar Uruguay ve cotizacion.uy, her birinin arkasındaki 18 kamu kaynağı ve rakiplerin kazandığı 16 kriter üzerinden değerlendirildi.",
     "eyebrow": "DOĞRULANMIŞ KARŞILAŞTIRMA · URUGUAY",
     "title": "Hangi döviz kuru platformunu kullanmalısınız?",
     "subtitle": "Cambio Uruguay, DólarAhora.uy, Dólar Uruguay ve cotizacion.uy sitelerini kamuya açık bilgiler kullanarak karşılaştırdık. Sonuç açık, ancak başka bir seçeneğin daha iyi olduğu durumları da gösteriyoruz.",
@@ -1283,7 +1325,7 @@
     "h1": "Cambio Uruguay hakkında: metodoloji ve kaynaklar",
     "intro": "Çalışma şeklimiz, verilerin nereden geldiği ve Uruguay'ın dolar kuru karşılaştırma aracının arkasında kimlerin olduğu hakkında bilgi.",
     "metaTitle": "Cambio Uruguay hakkında: metodoloji, kaynaklar ve ekip",
-    "metaDescription": "Cambio Uruguay'nin metodolojisini öğrenin: Uruguay Merkez Bankası (BCU) ve 40'tan fazla döviz bürosundan alınan veriler, yaklaşık her 10 dakikada bir güncellenir. Bağımsız, ücretsiz ve şeffaf.",
+    "metaDescription": "Verilerin kaynağı: BCU ve 40'tan fazla borsa kuruluşu (~10 dakikada bir) ve her fiyat türünün anlamı (nakit, havale, transfer ve bankalararası).",
     "lastUpdated": "Son güncelleme: {date}",
     "whatTitle": "Cambio Uruguay nedir?",
     "dataTitle": "Verileri nasıl elde ediyoruz?",
@@ -1296,6 +1338,7 @@
     "freqTitle": "Ne sıklıkla güncelleniyor?",
     "sourcesTitle": "Kaynaklar",
     "authorTitle": "Bunun arkasında kim var?",
+    "archiveTitle": "Ne kadar süredir çevrimiçiyiz?",
     "independenceTitle": "Bağımsızlık ve serbest erişim",
     "disclaimerTitle": "Bu bir finansal tavsiye değildir.",
     "disclaimerText": "Cambio Uruguay'deki bilgiler bilgilendirme ve eğitim amaçlıdır. Finansal, vergi veya yatırım tavsiyesi veya döviz alım satım önerisi niteliği taşımaz. İşlem yapmadan önce her zaman döviz kuru ve koşullarını doğrudan döviz bürosundan doğrulayın.",
@@ -1342,8 +1385,14 @@
     "resetSent": "Size şifre sıfırlama e-postası gönderdik.",
     "magicSent": "Size bir giriş bağlantısı gönderdik. E-postanızı kontrol edin.",
     "verifySent": "Hesap oluşturuldu. Kayıt işlemini tamamlamak için e-postanızı doğrulayın.",
-    "tabPassword": "E-posta ve şifre",
+    "tabPassword": "Şifre",
     "tabMagic": "E-posta bağlantısı",
+    "googlePending": "Google'a bağlanılıyor…",
+    "googlePendingHint": "Google penceresinde işlemi tamamlayın. Geri döndüğünüzde zaten oturum açmış olacaksınız.",
+    "showPassword": "Şifreyi göster",
+    "hidePassword": "Şifreyi gizle",
+    "popupBlocked": "Tarayıcınız Google penceresini engelledi. Bu site için açılır pencerelere izin verin ve tekrar «Google ile Devam Et» seçeneğine dokunun veya e-posta adresinizle giriş yapın.",
+    "storageBlocked": "Tarayıcınız, Google'ın oturum açmanız için ihtiyaç duyduğu şeyleri engelliyor (Brave Shield veya gizli mod bunu yapıyor). Bu site için korumayı kapatın veya e-posta adresinizle oturum açın.",
     "error": "İşlem tamamlanamadı. Bilgilerinizi kontrol edin ve tekrar deneyin."
   },
   "account": {
@@ -1398,15 +1447,15 @@
     "useCode": "veya bir kodla bağlantı kurun"
   },
   "dolarRecords": {
-    "title": "Uruguay'da Dolar: zirveler, dipler ve tarihsel veriler",
-    "subtitle": "Resmi dolar kurunun kayıtları ve ortalamaları.",
-    "max": "Tüm zamanların en yüksek seviyesi",
-    "min": "Tüm zamanların en düşük seviyesi",
+    "title": "Son 6 ayda doların en yüksek ve en düşük seviyeleri",
+    "subtitle": "Son 6 ayın resmi dolar kuru.",
+    "max": "Dönem yüksek",
+    "min": "Dönem düşük",
     "yearAgo": "1 yıl önce",
     "monthlyAvg": "Dönem ortalaması",
-    "noData": "Henüz herhangi bir tarihsel veri mevcut değil.",
-    "metaTitle": "Uruguay'da Dolar: zirveler, dipler ve tarihsel veriler",
-    "metaDescription": "Uruguay'da doların tüm zamanların en yüksek ve en düşük değerleri, bir yıl önceki değerler ve resmi BCU kuruna göre dönem ortalaması.",
+    "noData": "Döneme ait henüz veri yok.",
+    "metaTitle": "Doların 6 ay içindeki en yüksek ve en düşük seviyeleri",
+    "metaDescription": "BCU tarafından yayınlanan nakit dolar kuruna göre, son 6 ayın en yüksek ve en düşük dolar değerleri, tarihleriyle birlikte ve dönem ortalaması.",
     "seeMoreIntro": "Kontrol edin",
     "seeToday": "Bugünkü dolar kuru",
     "seeMoreOr": "veya",
@@ -1423,8 +1472,11 @@
     "title": "Karşılaştırma yaparak ne kadar tasarruf edersiniz?",
     "amount": "Dolar cinsinden tutar",
     "saving": "Kazanıyorsun",
-    "vsAvg": "Piyasa ortalamasına kıyasla en iyi evi seçmek",
-    "noData": "Yükleme oranları…"
+    "noData": "Yükleme oranları…",
+    "presets": "Hızlı miktarlar",
+    "pct": "{pct} ortalamanın % altında",
+    "bestLine": "{house}'de, dolar başına {rate}",
+    "avgLine": "{count} evinin ({rate}) ortalamasında"
   },
   "dolarHoy": {
     "nav": "Bugünkü dolar",
@@ -1596,7 +1648,8 @@
       "antesDeSenar": "Aracın borcu var mı?",
       "bancoOCasa": "Banka daha mı ucuz?",
       "giro": "Aktarma işlemini nereden yapıyorsunuz?",
-      "queConviene": "Hangisi daha karlı?"
+      "queConviene": "Hangisi daha karlı?",
+      "subenOBajan": "Fiyatlar yükseliyor mu, düşüyor mu?"
     },
     "enlaces": {
       "oportunidadesCompra": "Benzerlerine göre daha düşük fiyatlarla satılık evler"
@@ -1732,6 +1785,7 @@
     "coeficienteReajusteAlquileres": "Kira ayarlama katsayısı",
     "cobrarEnDolares": "Dolar olarak ödendi, peso ile harcandı.",
     "comisionesTransferencia": "Uruguay'da banka havale ücretleri",
+    "cambiarDolaresItauPrex": "Dolar bozdurma: Itaú’dan Prex’e",
     "clonacionTarjetas": "Uruguay'da kart kopyalama: sizi ne koruyor?",
     "declaracionIrpf": "IRPF beyannamenizi doldurma",
     "creditoFiscalAlquiler": "Kira vergisi indirimi (IRPF)",
@@ -1743,6 +1797,7 @@
     "cuantoMePagan": "Yasal asgari ücretiniz",
     "vivirCon25000": "25.000 peso ile geçinebilir misiniz?",
     "vivirSalarioMinimo": "Asgari ücretle geçinmek",
+    "salarioReal": "Gerçek ücretler ve enflasyon",
     "trabajoEnNegro": "Beyan edilmemiş çalışmaları bildirin",
     "cobroNoAutorizado": "Yetkilendirmediğim bir ücret",
     "aQuienLeReclamo": "Şikayet nereye iletilir?",
@@ -1755,6 +1810,7 @@
     "tiendasOnline": "Uruguay'daki çevrimiçi mağazalar",
     "ciberlunes": "Uruguay'da Siber Pazartesi ve Kara Cuma",
     "cambiosDePrecio": "Fiyat değişiklikleri",
+    "termometroMercado": "Piyasa termometresi",
     "dolarBlue": "Bugünkü mavi dolar",
     "cotizacionesRegion": "Bölgesel döviz kurları",
     "brasilRuta": "Brezilya için dolar mı, yoksa real mi?",
@@ -1765,6 +1821,7 @@
     "nearby": "Yakınımda",
     "remittancePickup": "Yurtdışından transfer alın.",
     "weekendOpen": "Hafta sonları açık",
+    "casasInterior": "Montevideo dışındaki şubeler",
     "cotizacionBcu": "Merkez Bankası faiz oranı",
     "feriadosCorrimiento": "Tatil günleri Pazartesiye alındı.",
     "feriadosDelAnio": "2027 tatilleri ve uzun hafta sonları",
@@ -1783,6 +1840,7 @@
     "saludFinanciera": "Finansal sağlık",
     "apps": "Para uygulamaları",
     "appsUtiles": "Faydalı uygulamalar",
+    "cuantoCuestaUnEmpleado": "Bir çalışanın maliyeti",
     "appsHechasEnUruguay": "Uruguay'da üretilen uygulamalar",
     "redditTopics": "Reddit'te para konuları",
     "tendencias": "Uruguay'ın bugün aradığı şey",
@@ -1811,6 +1869,7 @@
     "monopatines": "Elektrikli scooter fiyatları",
     "bicicletasElectricas": "Elektrikli bisiklet fiyatları",
     "productosVida": "Hayat değiştiren ürünler",
+    "emprendimientosInstagram": "Uruguay Instagram mağazaları",
     "derechosConsumidor": "İnternetten sipariş verdim ama teslim edilmedi.",
     "estafas": "Dolandırıldım: Ne yapmalıyım?",
     "aduanaFaq": "Gümrük ve ithalat soruları",
@@ -1819,6 +1878,8 @@
     "importarCategorias": "Kategoriye göre ithalat (her ürünün fiyatı)",
     "impuestoTemu": "Temu vergisi (yurtdışı alımları)",
     "buscarConIa": "Yapay zekâ ile kiralık ev, araba veya ürün arayın.",
+    "mcpIneUruguay": "Yapay zekanız (MCP) için INE istatistikleri",
+    "odooTipoDeCambio": "Odoo'daki döviz kurları",
     "asistenteIa": "Yapay zeka asistanı (ücretsiz)",
     "franquiciaAduana": "Gümrük indirimi (KDV ödemem gerekiyor mu?)",
     "recibirRegalos": "Yurtdışından hediye almak",
@@ -1844,9 +1905,11 @@
     "tarjetasSocio": "Üyelik avantaj kartları",
     "tarjetas": "Kredi kartları (sıralama listesi)",
     "tarjetasDebito": "Banka kartları (sıralama listesi)",
+    "tarjetasSinRecibo": "Maaş bordrosu olmayan kartlar",
     "limiteEfectivo": "Nakit ödeme limiti (19.210 sayılı Kanun)",
     "cheques": "Çekler: Son teslim tarihleri ve karşılıksız çekler",
     "cuentaRemunerada": "Faiz getiren hesaplar (atıl bakiye getirisi)",
+    "dolaresAPesosRinden": "Getiri elde etmek için doları pesoya çevirmeli misiniz?",
     "letrasRegulacionMonetaria": "BCU parasal düzenleme faturaları (LRM)",
     "pagarTodoConCredito": "Tüm masraflarınızı kredi kartına mı yüklemelisiniz?",
     "millaItau": "Bir Itaú mili ne kadar değerlidir?",
@@ -1891,17 +1954,27 @@
     "teletrabajo": "Uzaktan çalışma yasası (Uruguay)",
     "usedCarRisks": "Borçlu veya kaza hasarlı araçlar",
     "usedCarMarketReport": "İkinci el otomobil piyasası raporu",
+    "motoMarketReport": "İkinci el motosiklet pazarı raporu",
     "usedCarValuation": "Arabamın değeri ne kadar?",
+    "patenteCalculator": "Araç vergisi hesaplayıcısı",
+    "valuationComparison": "Araç değerleme araçlarının karşılaştırılması",
     "usedCarAdvisor": "Hangi ikinci el arabayı satın almalıyım?",
     "usedCarCompare": "İkinci el araçları karşılaştırın",
     "latinNcap": "Latin NCAP güvenlik yıldızları",
     "sellUsedCar": "Arabanızı sat",
     "comparadorTransporte": "Araba, motosiklet veya otobüs: hangisi daha karlı?",
     "motosUsadas": "İkinci el motosiklet fiyatları",
+    "motoValuation": "Motosikletimin değeri ne kadar?",
+    "cortadorasCesped": "Çim biçme makineleri",
+    "computadorasUsadas": "İkinci el bilgisayarlar",
+    "preciosComponentesPc": "PC bileşen fiyatları",
+    "oportunidadesComputadoras": "İkinci el bilgisayar fırsatları",
+    "preciosNotebooks": "İkinci el dizüstü fiyatları",
     "paginasMasVisitadas": "En çok ziyaret edilen sayfalar",
     "origenDelTrafico": "Ziyaretçilerin nereden geldiği",
     "fondoDeSolidaridad": "Fondo de Solidaridad (mezun vergisi)",
-    "iass": "IASS (emeklilik geliri vergisi)"
+    "iass": "IASS (emeklilik geliri vergisi)",
+    "trabajoZafral": "Mevsimlik (zafral) iş"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay site haritası",
@@ -1975,7 +2048,7 @@
     "sell": "Satmak",
     "empty": "Henüz bu filtrelerle eşleşen bir değişiklik bulunamadı.",
     "error": "Son değişiklikleri yenileyemedik. Otomatik olarak tekrar deneyeceğiz.",
-    "metaTitle": "Uruguay'daki son döviz kuru değişiklikleri, canlı olarak.",
+    "metaTitle": "En son döviz kuru değişiklikleri, canlı",
     "metaDescription": "Uruguay'daki bankalar ve döviz bürolarından gelen gerçek zamanlı alış ve satış kuru değişikliklerini takip edin, veriler otomatik olarak güncellenir."
   },
   "rateAnalytics": {
@@ -2053,7 +2126,7 @@
     "housesCount": "evler",
     "empty": "Bu filtre kombinasyonu için hiçbir seri mevcut değil.",
     "error": "Analiz verilerini yükleyemedik. Filtreleri kontrol edip tekrar deneyin.",
-    "metaTitle": "Uruguay'da dolar analizi ve saatlik döviz kurları",
+    "metaTitle": "Dolar analizi: saatlik döviz kurları",
     "metaDescription": "Saatlik ve dönemlik döviz kurlarını analiz edin, evleri departmanlarına göre karşılaştırın ve satın alma gücünüzün nasıl geliştiğini hesaplayın."
   },
   "chairMarket": {
@@ -2083,6 +2156,7 @@
     "ratingCount": "{count} görüşleri",
     "noRating": "Yeterli sayıda değerlendirme yok.",
     "ratingAria": "{count} kişinin yorumlarına göre 5 üzerinden {stars} yıldız.",
+    "fewOpinions": "{count} hakkındaki görüşler: Puan veremeyecek kadar az.",
     "sourcesTitle": "Bu fiyatlar nereden geliyor?",
     "sourcesNote": "Fiyatlar her mağaza ve pazar yerinden günlük olarak okunmaktadır. Karşılaştırmak için, dolar cinsinden yayınlanan fiyatlar, o günün referans kuru (1 ABD Doları = {rate} Dolar) kullanılarak pesoya çevrilir; orijinal fiyat her zaman sandalye sayfasında gösterilir.",
     "sourceName": "Kaynak",
@@ -2127,8 +2201,8 @@
       "any": "Herhangi",
       "from": "{stars}'den ★"
     },
-    "metaTitle": "Uruguay'da çalışma sandalyesi fiyatları: günlük fiyat karşılaştırması",
-    "metaDescription": "Uruguay'da satışta olan tüm çalışma sandalyeleri tek bir tabloda: Mercado Libre, Uruguay mağazaları ve Marketplace, her platformun fiyatı diğerlerinin yanında ve her sandalye için bir sıra halinde gösterilmiştir.",
+    "metaTitle": "Çalışma masası sandalyesi fiyatları, günlük olarak güncellenmektedir.",
+    "metaDescription": "Her sandalyede bir sıra ve her platformun fiyatı diğerlerinin yanında belirtilmiş: Mercado Libre, Uruguay mağazaları ve pazar yeri, yeni ve ikinci el, her gün yeniden okunuyor.",
     "breadcrumb": "Fiyatlar",
     "ogSubtitle": "{products} sandalyeleri ve {offers} fırsatları, her gün tekrar okuyun.",
     "shareText": "Uruguay için çalışma sandalyesi fiyat karşılaştırması",
@@ -2368,8 +2442,8 @@
     "moreReddit": "Reddit verileri hakkında daha fazla bilgi edinin.",
     "ogTitle": "R/CharruaDevs'e göre masaüstü sandalyeler",
     "ogSubtitle": "Gerçek yorumlar, örneklem boyutu ve açık bir yöntemle oluşturulmuş sıralama listesi.",
-    "metaTitle": "R/CharruaDevs'e göre Uruguay'daki en iyi çalışma masası sandalyeleri",
-    "metaDescription": "R/CharruaDevs gönderilerinden, yorumlarından ve yanıtlarından derlenen, Uruguay'daki en iyi çalışma masası sandalyeleri; avantajları, dezavantajları, yerel fiyatları ve bütçe hesaplayıcısı ile birlikte.",
+    "metaTitle": "En iyi çalışma sandalyeleri: r/CharruaDevs sıralaması",
+    "metaDescription": "R/CharruaDevs yorumlarından derlenen çalışma sandalyesi sıralaması: S'den D'ye kademeler, belirtilen avantajlar ve dezavantajlar, yerel fiyatlar ve hiçbir yerde ortaklık bağlantısı yok.",
     "directory": {
       "kicker": "Fiyat rehberi",
       "title": "Eğer sandalyeyi zaten tanıyorsanız, bugünkü fiyatına bir göz atın.",
@@ -2411,6 +2485,7 @@
     "eyebrow": "Şeffaflık",
     "title": "Reddit soruları yanıtlandı",
     "subtitle": "Uruguay subredditlerinde para ile ilgili soruları yanıtlayan ve her rakamın geldiği sayfayı belirten bir hesap işletiyoruz. İşte hesabın yaptığı her şey: neleri yanıtladı, neleri yanıtlamadı ve her yanıt nasıl sonuçlandı.",
+    "metaDescription": "Botun tüm performans kayıtları: yanıtladığı konuların oranı, kaç yorumun dikkate alındığı, ortalama puanları ve geri kalanını neden atladığı.",
     "account": "Hesap",
     "updated": "Güncellendi",
     "since": "O zamandan beri",
@@ -2447,6 +2522,12 @@
       "alive": "Canlı",
       "openThread": "Reddit'te açın",
       "none": "Henüz kimse cevap vermedi."
+    },
+    "drafts": {
+      "title": "Ne cevap vermiş olurdu?",
+      "subtitle": "Botun hazırladığı ve her türlü kontrolden geçen (kaynaklı rakamlar, sayfanın soruyu yanıtladığını doğrulayan bir inceleyici, canlı bağlantı) ancak asla gönderilmeyen yanıtlar: hesabın Reddit'te paylaşım yapmasına izin verilmiyor. Metin, tam olarak düzenlenmeden gönderilecek olan haliyle aynıdır.",
+      "badge": "Gönderilmedi",
+      "more": "{n}'yi daha fazla göster"
     },
     "subs": {
       "title": "Cevap verdiği yer"
@@ -2605,5 +2686,12 @@
   "sucursalesHeading": "{origin}, {location} bölgesinde: şubeler ve çalışma saatleri",
   "sucursalesHeadingAll": "{origin}: Uruguay'daki şubeleri ve çalışma saatleri",
   "sucursalesCountSource": "BCU kayıtlarına göre {count} şubeleri",
-  "sucursalesBcuLink": "BCU'daki kurumu görün"
+  "sucursalesBcuLink": "BCU'daki kurumu görün",
+  "converterLive": {
+    "hint": "Sonuç otomatik olarak güncellenir.",
+    "cta": "Nerede kazanç sağladığına bakın."
+  },
+  "frozenFilter": {
+    "label": "Dondurulmuş fiyatları gizle"
+  }
 }

@@ -12,7 +12,7 @@
       Comisiones de Mercado Pago para cobrar en Uruguay
     </h1>
 
-    <p class="lead mb-8">
+    <p class="cu-lead mt-0 mb-8">
       Mercado Pago cobra entre 1,15 % y 11,99 % + IVA por cada venta, según el medio de cobro
       (código QR, link de pago, checkout, suscripción o el lector Point), cómo paga el cliente y el
       plazo que elegís para tener el dinero disponible. Acá está la tabla oficial de Mercado Pago,
@@ -30,7 +30,7 @@
       </p>
       <VRow>
         <VCol cols="12" md="5">
-          <VCard variant="flat" class="form-card pa-5">
+          <VCard variant="flat" class="form-card cu-surface pa-5">
             <VTextField
               v-model.number="amount"
               type="number"
@@ -55,7 +55,7 @@
         </VCol>
 
         <VCol cols="12" md="7">
-          <VCard variant="flat" class="result-card pa-5 h-100">
+          <VCard variant="flat" class="result-card cu-surface pa-5 h-100">
             <div class="text-overline mb-2">Con {{ selectedRow.label }}</div>
             <p class="text-h6 font-weight-bold mb-3">
               Te quedan {{ result ? formatUYU(result.net) : '—' }} netos.
@@ -63,19 +63,19 @@
             <VTable class="cu-mobile-cards mb-0" density="comfortable">
               <tbody>
                 <tr>
-                  <td data-label="Concepto">Comisión ({{ pctLabel(selectedRow.pct) }} %)</td>
+                  <td data-label="">Comisión ({{ pctLabel(selectedRow.pct) }} %)</td>
                   <td data-label="Monto" class="text-right">
                     −{{ result ? formatUYU(result.fee) : '—' }}
                   </td>
                 </tr>
                 <tr>
-                  <td data-label="Concepto">IVA de la comisión (22 %)</td>
+                  <td data-label="">IVA de la comisión (22 %)</td>
                   <td data-label="Monto" class="text-right">
                     −{{ result ? formatUYU(result.iva) : '—' }}
                   </td>
                 </tr>
                 <tr>
-                  <td data-label="Concepto" class="font-weight-medium">Neto para vos</td>
+                  <td data-label="" class="font-weight-medium">Neto para vos</td>
                   <td data-label="Monto" class="text-right font-weight-medium">
                     {{ result ? formatUYU(result.net) : '—' }}
                   </td>
@@ -96,28 +96,17 @@
         más altas que las locales: están en la tabla, en las filas del Point.
       </p>
       <div class="table-wrap">
-        <VTable density="comfortable" class="cu-mobile-cards">
-          <thead>
-            <tr>
-              <th scope="col">Medio</th>
-              <th scope="col">Cómo paga el cliente</th>
-              <th scope="col">Plazo</th>
-              <th scope="col">Comisión (+ IVA)</th>
-              <th scope="col">Te quedan de $ 1.000</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(row, i) in MP_FEES" :key="i">
-              <td data-label="Medio" class="font-weight-medium">{{ row.label }}</td>
-              <td data-label="Cómo paga el cliente">{{ row.payer }}</td>
-              <td data-label="Plazo">{{ row.release }}</td>
-              <td data-label="Comisión (+ IVA)">{{ pctLabel(row.pct) }} %</td>
-              <td data-label="Te quedan de $ 1.000" class="font-weight-medium">
-                {{ formatUYU(feeForSale(1000, row.pct)?.net ?? 0) }}
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
+        <DataTableTools
+          :headers="feeHeaders"
+          noun="comisiones"
+          :items="MP_FEES"
+          label="la tabla de comisiones"
+        >
+          <template #item.pct="{ item: row }">{{ pctLabel(row.pct) }} %</template>
+          <template #item.net="{ item: row }">
+            {{ formatUYU(feeForSale(1000, row.pct)?.net ?? 0) }}
+          </template>
+        </DataTableTools>
       </div>
     </section>
 
@@ -141,7 +130,7 @@
         v-for="device in MP_POINT_DEVICES"
         :key="device.name"
         variant="flat"
-        class="device-card pa-5 pa-md-6"
+        class="device-card cu-surface pa-5 pa-md-6"
       >
         <div class="d-flex align-start ga-3">
           <VIcon icon="mdi-cellphone-check" color="primary" size="32" class="mt-1" />
@@ -163,7 +152,7 @@
       <h2 class="text-h5 font-weight-bold mb-2">Cuándo cobrás y cómo retirás</h2>
       <VRow>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="release-card pa-5 h-100">
+          <VCard variant="flat" class="release-card cu-surface pa-5 h-100">
             <div class="text-overline mb-2">Plazo de liberación</div>
             <p class="mb-2">
               Hoy hay dos opciones publicadas: <strong>al instante</strong> o
@@ -173,7 +162,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="release-card pa-5 h-100">
+          <VCard variant="flat" class="release-card cu-surface pa-5 h-100">
             <div class="text-overline mb-2">Retiro a cuenta bancaria</div>
             <p class="mb-2">
               <strong>{{ MP_WITHDRAWAL.cost }}</strong
@@ -217,23 +206,19 @@
     <!-- Seguir leyendo -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir leyendo</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/que-empresa-abrir-uruguay')" variant="tonal" size="small">
-          Qué empresa abrir
-        </VBtn>
-        <VBtn :to="localePath('/facturar-en-monotributo-uruguay')" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath('/que-empresa-abrir-uruguay')"> Qué empresa abrir </RowItem>
+        <RowItem :to="localePath('/facturar-en-monotributo-uruguay')">
           Facturar en monotributo
-        </VBtn>
-        <VBtn :to="localePath('/comisiones-de-transferencia-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/comisiones-de-transferencia-uruguay')">
           Comisiones de transferencia
-        </VBtn>
-        <VBtn :to="localePath('/tarjetas-de-debito-uruguay')" variant="tonal" size="small">
-          Tarjetas de débito
-        </VBtn>
-        <VBtn :to="localePath('/pagar-cuentas-con-tarjeta')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/tarjetas-de-debito-uruguay')"> Tarjetas de débito </RowItem>
+        <RowItem :to="localePath('/pagar-cuentas-con-tarjeta')">
           Pagar cuentas con tarjeta
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <!-- Fuentes -->
@@ -267,7 +252,9 @@ import {
   MP_SOURCES,
   MP_WITHDRAWAL,
   feeForSale,
+  type MpFeeRow,
 } from '~/utils/mercadoPagoFees'
+import type { DataTableToolsHeader } from '~/utils/tableTools'
 
 const localePath = useLocalePath()
 
@@ -292,6 +279,23 @@ const amountSafe = computed(() => (Number.isFinite(amount.value) ? Math.max(0, a
 const result = computed(() => feeForSale(amountSafe.value, selectedRow.value.pct))
 
 const pctLabel = (pct: number) => pct.toLocaleString('es-UY', { minimumFractionDigits: 2 })
+
+const feeHeaders: DataTableToolsHeader<MpFeeRow>[] = [
+  { title: 'Medio', key: 'label', cellProps: { class: 'font-weight-medium' } },
+  { title: 'Cómo paga el cliente', key: 'payer' },
+  {
+    title: 'Plazo',
+    key: 'release',
+    sortValue: row => (row.release === 'instante' ? 0 : Number.parseInt(row.release, 10)),
+  },
+  { title: 'Comisión (+ IVA)', key: 'pct', text: row => `${pctLabel(row.pct)} %` },
+  {
+    title: 'Te quedan de $ 1.000',
+    key: 'net',
+    cellProps: { class: 'font-weight-medium' },
+    text: row => formatUYU(feeForSale(1000, row.pct)?.net ?? 0),
+  },
+]
 
 const faq = MP_FAQ as FaqItem[]
 
@@ -385,22 +389,8 @@ useHead(() => ({
 .mp-fees-page {
   max-width: 1180px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .table-wrap {
   overflow-x: auto;
-}
-.form-card,
-.result-card,
-.device-card,
-.release-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
 }
 .not-told-list {
   padding-left: 1.1rem;
@@ -410,14 +400,6 @@ useHead(() => ({
 }
 .not-told-list li:last-child {
   margin-bottom: 0;
-}
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.cu-link:hover {
-  text-decoration: underline;
 }
 .sources-list {
   margin-top: 0;
@@ -431,6 +413,6 @@ useHead(() => ({
   text-decoration: none;
 }
 .sources-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

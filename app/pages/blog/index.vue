@@ -1,8 +1,8 @@
 <template>
   <div class="blog-hub">
     <VContainer>
-      <header class="text-center pt-2 pb-6 py-md-12">
-        <VChip class="mb-4" color="primary" size="small" variant="tonal">
+      <header class="cu-page-head text-center pt-0 pb-6 py-md-12">
+        <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
           <VIcon start size="small">mdi-newspaper-variant-multiple</VIcon>
           BLOG DIARIO
         </VChip>
@@ -14,6 +14,7 @@
           locales que afectan al peso uruguayo y la cotización en Uruguay. Análisis generado con IA,
           revisado y aterrizado en datos de mercado reales.
         </p>
+        <RssFeedLink id="blog" class="mt-2" />
       </header>
 
       <!-- Category legend -->
@@ -34,6 +35,7 @@
       <VRow v-if="posts.length" data-testid="blog-list">
         <VCol v-for="post in posts" :key="post.slug" cols="12" sm="6" md="4">
           <VCard
+            variant="elevated"
             class="post-card h-100 d-flex flex-column"
             :to="localePath(`/blog/${post.slug}`)"
             elevation="3"
@@ -60,7 +62,7 @@
       </VRow>
 
       <!-- Empty state -->
-      <VCard v-else variant="flat" class="text-center pa-10 empty-box">
+      <VCard v-else variant="flat" class="text-center pa-10 empty-box cu-panel">
         <VIcon size="64" color="grey-lighten-1" class="mb-4">mdi-newspaper-variant-outline</VIcon>
         <h2 class="text-h6 mb-2">El blog se está poniendo al día</h2>
         <p class="text-body-2 text-grey-lighten-1">
@@ -72,11 +74,11 @@
            shows the matching-language post, always links the profile). -->
       <VCard class="medium-section my-8 pa-6" variant="flat">
         <div class="d-flex align-center ga-2 mb-2">
-          <VIcon color="white">$medium</VIcon>
-          <h2 class="text-h6 font-weight-bold text-white mb-0">{{ $t('mediumPosts.title') }}</h2>
+          <VIcon>$medium</VIcon>
+          <h2 class="text-h6 font-weight-bold mb-0">{{ $t('mediumPosts.title') }}</h2>
         </div>
-        <p class="text-body-2 text-grey-lighten-1 mb-4">{{ $t('mediumPosts.subtitle') }}</p>
-        <div class="d-flex flex-wrap ga-2">
+        <p class="text-body-2 text-medium-emphasis mb-4">{{ $t('mediumPosts.subtitle') }}</p>
+        <div class="d-flex flex-wrap ga-2 cu-actions">
           <VBtn
             v-if="mediumPost"
             :href="mediumPost.url"
@@ -88,25 +90,19 @@
             <VIcon start>$medium</VIcon>
             {{ $t('mediumPosts.cta') }}
           </VBtn>
-          <VBtn
-            :href="mediumProfile"
-            target="_blank"
-            rel="noopener noreferrer"
-            color="white"
-            variant="outlined"
-          >
+          <VBtn :href="mediumProfile" target="_blank" rel="noopener noreferrer" variant="outlined">
             {{ $t('mediumPosts.profile') }}
           </VBtn>
         </div>
       </VCard>
 
       <!-- CTA -->
-      <VCard class="cta-blog my-8 pa-6 text-center" variant="flat">
-        <h2 class="text-h6 font-weight-bold mb-2 text-white">Mirá la cotización en tiempo real</h2>
-        <p class="text-body-2 text-grey-lighten-1 mb-4">
+      <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
+        <h2 class="text-h6 font-weight-bold mb-2">Mirá la cotización en tiempo real</h2>
+        <p class="text-body-2 text-medium-emphasis mb-4">
           Compará el dólar en más de 40 casas de cambio o leé las noticias del día.
         </p>
-        <div class="d-flex justify-center flex-wrap ga-2">
+        <div class="d-flex justify-center flex-wrap ga-2 cu-actions">
           <VBtn :to="localePath('/')" color="primary" variant="elevated">
             <VIcon start>mdi-chart-line</VIcon>
             Ver cotizaciones
@@ -238,19 +234,11 @@ useHead({
 .post-summary {
   line-height: 1.6;
 }
-.empty-box {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-.cta-blog {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
-}
+/* Both blocks wore white text on a translucent fill, written for the dark theme: in light the
+   title measured 1.07:1 against its card (axe, 2026-11-30). Theme ink and theme-relative fills. */
 .medium-section {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(var(--v-theme-on-surface), 0.04);
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.12);
   border-radius: 12px;
 }
 </style>

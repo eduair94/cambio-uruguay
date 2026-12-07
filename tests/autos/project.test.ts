@@ -25,10 +25,10 @@ describe("publicCarListing", () => {
   it("projects only public fields and cleans contact data", () => {
     const row = publicCarListing(car(), null)!;
     expect(Object.keys(row).sort()).toEqual([
-      "body", "brand", "brandSlug", "color", "currency", "currencyInferred", "dealerName", "department", "doors", "engine", "firstSeen",
+      "body", "brand", "brandSlug", "color", "currency", "currencyInferred", "dealerName", "department", "dimensions", "doors", "engine", "firstSeen",
       "flags", "fuel", "fuelEconomy", "hasContact",
-      "key", "km", "lastSeen", "listedPrice", "marketSlug", "model", "modelSlug", "neighborhood", "opportunity", "permalink", "picture",
-      "pictureCount", "pictures", "price", "priceConverted", "priceDrop", "priceUsd", "reference", "risks", "sellerType", "source",
+      "key", "km", "lastSeen", "listedPrice", "marketSlug", "model", "modelFacts", "modelSlug", "neighborhood", "opportunity", "ownership", "permalink", "picture",
+      "pictureCount", "pictures", "price", "priceConverted", "priceDrop", "priceUsd", "reference", "risks", "safety", "sellerType", "size", "source",
       "sourceName", "specs",
       "title", "transmission", "trim", "year",
     ]);

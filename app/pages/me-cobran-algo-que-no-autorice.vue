@@ -28,26 +28,25 @@
         Antes del reclamo de fondo. Ordenado de más a menos certeza jurídica — rescindir el contrato
         y cortar el medio de pago son dos cosas distintas, y hay que hacer las dos.
       </p>
-      <VCard
-        v-for="(action, i) in STOP_ACTIONS"
-        :key="action.id"
-        variant="flat"
-        class="step pa-5 mb-3"
-      >
-        <div class="d-flex align-start ga-3">
-          <div class="step-num">{{ i + 1 }}</div>
-          <div class="flex-grow-1">
-            <div class="d-flex align-center flex-wrap ga-2 mb-2">
-              <span class="text-subtitle-2 font-weight-bold">{{ action.title }}</span>
-              <VChip size="x-small" :color="CERTAINTY_COLOR[action.certainty]" variant="flat">
-                certeza {{ action.certainty }}
-              </VChip>
-            </div>
-            <p class="text-body-2 text-medium-emphasis body-text mb-2">{{ action.detail }}</p>
-            <SourceChips :sources="action.sources" />
-          </div>
-        </div>
-      </VCard>
+      <StepList class="mb-4">
+        <StepListItem
+          v-for="(action, i) in STOP_ACTIONS"
+          :key="action.id"
+          :n="i + 1"
+          :title="action.title"
+        >
+          <VChip
+            size="x-small"
+            :color="CERTAINTY_COLOR[action.certainty]"
+            variant="flat"
+            class="mb-2"
+          >
+            certeza {{ action.certainty }}
+          </VChip>
+          <p class="text-body-2 text-medium-emphasis body-text mb-2">{{ action.detail }}</p>
+          <SourceChips :sources="action.sources" />
+        </StepListItem>
+      </StepList>
       <VAlert type="warning" variant="tonal" density="comfortable" icon="mdi-help-rhombus-outline">
         {{ STOP_ACTIONS_GAP }}
       </VAlert>
@@ -60,42 +59,40 @@
         La columna que decide es la tercera. Poner meses de expectativa en la ventanilla equivocada
         es el error caro de este tema.
       </p>
-      <div class="table-scroll">
-        <table class="who-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Dónde</th>
-              <th>Supervisa</th>
-              <th>Sanciona</th>
-              <th>Ordena la devolución</th>
-              <th>Qué logra de verdad</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="a in AUTHORITIES" :key="a.id" :class="{ 'is-refund': a.ordersRefund }">
-              <td>
-                <span class="font-weight-bold">{{ a.name }}</span>
-                <p class="text-caption text-medium-emphasis mb-0 mt-1">{{ a.fullName }}</p>
-              </td>
-              <td data-label="Supervisa">{{ a.supervises ? 'Sí' : '—' }}</td>
-              <td data-label="Sanciona">{{ a.sanctions ? 'Sí' : '—' }}</td>
-              <td data-label="Ordena la devolución">
-                <VChip size="small" :color="a.ordersRefund ? 'success' : 'error'" variant="flat">
-                  {{ a.ordersRefund ? 'Sí' : 'No' }}
-                </VChip>
-              </td>
-              <td data-label="Qué logra de verdad">
-                {{ a.achieves }}
-                <p class="text-caption text-medium-emphasis mb-0 mt-2">
-                  <VIcon size="13">mdi-clock-outline</VIcon>
-                  {{ a.deadline }}
-                </p>
-                <SourceChips :sources="a.sources" class="mt-2" />
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="who-table cu-mobile-cards">
+        <thead>
+          <tr>
+            <th>Dónde</th>
+            <th>Supervisa</th>
+            <th>Sanciona</th>
+            <th>Ordena la devolución</th>
+            <th>Qué logra de verdad</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="a in AUTHORITIES" :key="a.id" :class="{ 'is-refund': a.ordersRefund }">
+            <td>
+              <span class="font-weight-bold">{{ a.name }}</span>
+              <p class="text-caption text-medium-emphasis mb-0 mt-1">{{ a.fullName }}</p>
+            </td>
+            <td data-label="Supervisa">{{ a.supervises ? 'Sí' : '—' }}</td>
+            <td data-label="Sanciona">{{ a.sanctions ? 'Sí' : '—' }}</td>
+            <td data-label="Ordena la devolución">
+              <VChip size="small" :color="a.ordersRefund ? 'success' : 'error'" variant="flat">
+                {{ a.ordersRefund ? 'Sí' : 'No' }}
+              </VChip>
+            </td>
+            <td data-label="Qué logra de verdad">
+              {{ a.achieves }}
+              <p class="text-caption text-medium-emphasis mb-0 mt-2">
+                <VIcon size="13">mdi-clock-outline</VIcon>
+                {{ a.deadline }}
+              </p>
+              <SourceChips :sources="a.sources" class="mt-2" />
+            </td>
+          </tr>
+        </tbody>
+      </VTable>
       <p class="text-caption text-medium-emphasis mt-3 mb-0">
         <VIcon size="14" class="mr-1">mdi-sign-direction</VIcon>
         Si tu problema no es con un banco ni con una aseguradora, el organismo cambia.
@@ -196,7 +193,7 @@
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes
       </h2>
-      <ul class="sources-list">
+      <ul class="sources-list cu-sources-stack cu-links">
         <li v-for="(source, i) in UNAUTHORIZED_CHARGE_SOURCES" :key="i">
           <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
           <span class="source-kind"> — {{ SOURCE_KIND_LABEL[source.kind] }}</span>
@@ -356,7 +353,7 @@ useHead({
   letter-spacing: 0.08em;
   font-size: 0.75rem;
   font-weight: 700;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   margin-bottom: 4px;
 }
 
@@ -365,7 +362,6 @@ useHead({
   font-weight: 700;
 }
 
-.step,
 .docs,
 .quote-card,
 .trap,
@@ -381,19 +377,6 @@ useHead({
   line-height: 1.7;
 }
 
-.step-num {
-  flex: 0 0 auto;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-  font-size: 0.85rem;
-  background: rgb(var(--v-theme-primary));
-  color: rgb(var(--v-theme-on-primary));
-}
-
 /*
  * Filete neutro, no acento de marca: en esta página el color YA significa algo (los chips de
  * certeza, las píldoras Sí/No de la tabla, los números de paso). Una cita en `primary` compite con
@@ -401,7 +384,7 @@ useHead({
  * que es una transcripción textual.
  */
 .norm-quote {
-  border-left: 2px solid rgba(var(--v-border-color), 0.28);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding: 4px 0 4px 14px;
   margin: 0;
   font-style: italic;
@@ -421,30 +404,9 @@ useHead({
   margin-top: 8px;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-
-.who-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
-
 .who-table th,
 .who-table td {
-  padding: 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
   vertical-align: top;
-}
-
-.who-table thead th {
-  font-weight: 700;
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
 }
 
 .who-table tbody tr.is-refund {
@@ -452,24 +414,11 @@ useHead({
 }
 
 .sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
   line-height: 1.5;
 }
 
-.sources-list a {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
-}
-
 .sources-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .source-kind {

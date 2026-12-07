@@ -256,11 +256,13 @@
               <ul v-if="contextLines(result).length" class="housing-context text-body-2 mb-0">
                 <li v-for="line in contextLines(result)" :key="line.label">
                   <span>{{ line.label }}</span>
-                  <meter
+                  <VProgressLinear
                     class="housing-context__bar"
-                    min="0"
-                    max="1"
-                    :value="line.share"
+                    :model-value="line.share"
+                    :max="1"
+                    height="8"
+                    rounded
+                    color="primary"
                     :aria-label="`${line.label}: ${line.text}`"
                   />
                   <span class="housing-context__text">{{ line.text }}</span>
@@ -275,7 +277,7 @@
               </p>
             </section>
 
-            <div class="housing-card__actions mt-4">
+            <div class="housing-card__actions mt-4 cu-actions">
               <VBtn
                 v-if="result.rentalsQuery"
                 :to="localePath({ path: '/alquileres-uruguay', query: result.rentalsQuery })"
@@ -796,28 +798,6 @@ useHead({
   grid-template-columns: 130px 110px 1fr;
   align-items: center;
   gap: 8px;
-}
-.housing-context__bar {
-  width: 100%;
-  height: 8px;
-  appearance: none;
-  border: 0;
-  border-radius: 999px;
-  background: rgba(var(--v-border-color), 0.2);
-  overflow: hidden;
-}
-.housing-context__bar::-webkit-meter-bar {
-  background: rgba(var(--v-border-color), 0.2);
-  border: 0;
-  border-radius: 999px;
-}
-.housing-context__bar::-webkit-meter-optimum-value {
-  background: rgb(var(--v-theme-primary));
-  border-radius: 999px;
-}
-.housing-context__bar::-moz-meter-bar {
-  background: rgb(var(--v-theme-primary));
-  border-radius: 999px;
 }
 .housing-checklist {
   max-width: 820px;

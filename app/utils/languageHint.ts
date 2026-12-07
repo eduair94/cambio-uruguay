@@ -20,8 +20,15 @@ export function shouldSuggestSpanish(opts: {
   /** `navigator.languages`, en orden de preferencia. */
   languages: readonly string[]
   dismissed: boolean
+  /**
+   * Whether the body of this page is actually in `locale` (vue-i18n or machine-translated). A
+   * page whose body is still Spanish under /pt/, /en/… must not offer "the Spanish version": it
+   * already is one, and the hint reads as a bug (reported 2026-11-30 on a page reserved by the
+   * change log, which then rendered untranslated). Defaults to true.
+   */
+  bodyInLocale?: boolean
 }): boolean {
-  if (opts.dismissed || opts.locale === 'es') return false
+  if (opts.dismissed || opts.locale === 'es' || opts.bodyInLocale === false) return false
   const first = String(opts.languages[0] ?? '').toLowerCase()
   return first === 'es' || first.startsWith('es-')
 }

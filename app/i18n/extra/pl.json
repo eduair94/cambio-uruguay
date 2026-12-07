@@ -260,7 +260,10 @@
     "regulatedAria": "Stawki oparte na oficjalnym rejestrze Banku Centralnego Urugwaju (BCU)",
     "houses": "Ponad 40 domów wymiany",
     "updated": "Aktualizowane co 10 minut",
-    "reviews": "Recenzje Trustpilot"
+    "reviews": "Recenzje Trustpilot",
+    "since": "Online od {year}",
+    "sinceAria": "Kopie witryny zapisane przez Internet Archive od {date}",
+    "updatedAria": "Zobacz, kiedy każdy dom został ostatnio zaktualizowany"
   },
   "a11y": {
     "swap": "Wymiana walut",
@@ -372,7 +375,7 @@
     "nav": "Aktualności",
     "title": "Wiadomości o dolarze urugwajskim",
     "metaTitle": "Wiadomości o dolarze urugwajskim dzisiaj",
-    "metaDescription": "Najnowsze wiadomości o kursie dolara amerykańskiego i gospodarce Urugwaju, aktualizowane przez cały dzień. Następnie porównaj kursy w ponad 40 kantorach.",
+    "metaDescription": "Do 12 nagłówków za dolara, każdy z informacją o miejscu publikacji i dacie publikacji, odczytywanych ponownie co 30 minut, wraz z podsumowaniem AI i aktualnym kursem.",
     "intro": "Śledź najnowsze wiadomości dotyczące dolara, peso urugwajskiego i gospodarki kraju. Gromadzimy nagłówki z głównych źródeł, abyś mógł zrozumieć kontekst przed zakupem lub sprzedażą, a następnie porównaj kurs wymiany na żywo.",
     "updatedAuto": "Aktualizowane automatycznie w ciągu dnia",
     "readMore": "Przeczytaj u źródła",
@@ -389,7 +392,7 @@
     "nav": "Gospodarka",
     "title": "Wiadomości gospodarcze Urugwaju",
     "metaTitle": "Wiadomości gospodarcze Urugwaju dzisiaj",
-    "metaDescription": "Najnowsze wiadomości z gospodarki Urugwaju, podzielone na tematy: inflacja, zatrudnienie i płace, firmy, bank centralny, handel zagraniczny i finanse, zebrane z najważniejszych źródeł, wraz z informacjami wygenerowanymi przez sztuczną inteligencję.",
+    "metaDescription": "Aż 36 nagłówków z sześciu tematów — CPI, zatrudnienie, firmy, bank centralny, handel i finanse — każdy z przypisanym miejscem publikacji i godziną, odczytywanych co 30 minut.",
     "intro": "Śledź gospodarkę Urugwaju w jednym miejscu: zbieramy nagłówki z najważniejszych mediów, podzielone tematycznie — inflacja, miejsca pracy i płace, firmy, bank centralny, handel zagraniczny i finanse — a także raport AI podsumowujący dzień.",
     "updatedAuto": "Aktualizowane automatycznie w ciągu dnia",
     "readMore": "Przeczytaj u źródła",
@@ -490,33 +493,45 @@
     "cta": "Porównaj stawki"
   },
   "tour": {
-    "start": "Wybierz się na wycieczkę",
+    "start": "Jak to działa? (30 s)",
     "next": "Następny",
     "prev": "Z powrotem",
     "done_btn": "Zrobione",
     "welcome": {
-      "title": "Witamy w Cambio Uruguay",
-      "desc": "30-sekundowa instrukcja, jak uzyskać najlepszy kurs wymiany. Możesz ją zamknąć w dowolnym momencie."
-    },
-    "converter": {
-      "title": "Konwerter na żywo",
-      "desc": "Przelicz dolary i 14+ walut po dzisiejszym kursie rzeczywistym."
-    },
-    "recommend": {
-      "title": "Gdzie się przesiąść?",
-      "desc": "Podpowiemy Ci, który kantor wymiany walut najlepiej zapłaci Ci pieniądze."
-    },
-    "promo": {
-      "title": "Zobacz jak to działa",
-      "desc": "Krótki przegląd powodów, dla których warto porównywać produkty przed podjęciem decyzji o zmianie."
-    },
-    "theme": {
-      "title": "Jasny czy ciemny",
-      "desc": "Zmień motyw tutaj, by odpowiadał Twoim upodobaniom."
+      "title": "Jak znaleźć najlepszą cenę",
+      "desc": "Przejście przez konwerter w niecałą minutę. Zamknij go, kiedy tylko chcesz."
     },
     "done": {
-      "title": "Gotowy do zapisania!",
-      "desc": "Odkryj porównywarkę, narzędzia i mapę w menu. Udanej wymiany!"
+      "title": "Zrobione!",
+      "desc": "Aby zobaczyć go ponownie, kliknij przycisk nad konwerterem. Udanej wymiany!"
+    },
+    "amount": {
+      "title": "Ile chcesz wymienić?",
+      "desc": "Wpisz kwotę lub dotknij skrótu. Wynik będzie się aktualizował w miarę wpisywania: nie ma nic do naciśnięcia."
+    },
+    "currencies": {
+      "title": "Jaka waluta, na jaką",
+      "desc": "Wybierz „Od” i „Do”. Okrągły przycisk między nimi zamienia je: z kupna dolarów na ich sprzedaż."
+    },
+    "house": {
+      "title": "Konkretny dom?",
+      "desc": "Zaznacz opcję „Najlepszy”, aby zobaczyć najlepszy kurs na rynku, albo wybierz swój bank lub kantor wymiany walut, aby zobaczyć jego ofertę."
+    },
+    "result": {
+      "title": "Wynik",
+      "desc": "Co otrzymasz w tym tempie? Strzałki na środku odwracają pytanie: ile potrzebujesz, żeby otrzymać tę kwotę."
+    },
+    "filters": {
+      "title": "Gdzie można wymienić",
+      "desc": "Online wymaga posiadania konta w danym banku lub firmie fintech; osobiście obsługujemy punkt obsługi klienta, konto nie jest wymagane. Wybierz swój dział, aby wyświetlić tylko te, które są w Twojej okolicy."
+    },
+    "ranking": {
+      "title": "Gdzie się opłaca",
+      "desc": "Domy, które płacą najwięcej i te, które sprzedają się najtaniej, z tym, ile płacisz lub ile otrzymujesz za każdy z nich. Kliknij jeden, aby zobaczyć jego historię."
+    },
+    "frozen": {
+      "title": "Ceny mrożonek",
+      "desc": "Żółta odznaka z liczbą dni oznacza dom, którego cena jest publikowana przez tak długi czas: może być nieaktualna. Ten przycisk usuwa go z rankingu."
     }
   },
   "howItWorks": "Jak to działa?",
@@ -624,6 +639,9 @@
   "intradayApi": {
     "nav": "API śróddzienne"
   },
+  "showcase": {
+    "nav": "Kto korzysta z naszych danych"
+  },
   "openData": {
     "nav": "Otwarte dane"
   },
@@ -675,8 +693,8 @@
     "nav": "Łączyć",
     "title": "Połącz się z Cambio Uruguay",
     "subtitle": "Możesz korzystać z naszych kursów wymiany walut na wiele sposobów: przez stronę internetową, API, asystentów AI, Telegram, Discord i newsletter.",
-    "metaTitle": "Połącz się z Cambio Uruguay: API, MCP, Telegram, Discord i RSS",
-    "metaDescription": "8 kanałów umożliwiających sprawdzenie kursu dolara urugwajskiego, gdziekolwiek jesteś: strona internetowa, publiczny OpenAPI, serwer MCP dla Claude i Cursor, bot i kanał Telegram, Discord, newsletter oraz kanał RSS bloga.",
+    "metaTitle": "Dolar według API, MCP, Telegramu i RSS",
+    "metaDescription": "8 kanałów umożliwiających sprawdzenie wartości dolara urugwajskiego: strona internetowa, OpenAPI, serwer MCP dla Claude i Cursor, bot i kanał Telegram, Discord, newsletter i RSS.",
     "web": "Strona internetowa",
     "webText": "Aktualne kursy walut i narzędzia w Twojej przeglądarce.",
     "api": "Publiczne API",
@@ -824,8 +842,8 @@
   "seo": {
     "homeTitle": "Dolar dzisiaj w Urugwaju: porównaj ponad 40 kursów",
     "homeTitleLive": "Kurs dolara w Urugwaju dzisiaj: od $U {sell}",
-    "homeDescriptionLive": "Kurs dolara w Urugwaju dzisiaj: kup od $U {sell} lub sprzedaj za do $U {buy} w kantorach {count}, aktualizowany co 10 minut. Również euro, real i peso argentyńskie.",
-    "homeDescription": "Kurs dolara w Urugwaju aktualizowany co 10 minut. Porównaj ceny kupna i sprzedaży w ponad 40 kantorach. Znajdź najlepsze kursy USD, EUR, BRL i ARS w Montevideo i całym Urugwaju.",
+    "homeDescriptionLive": "Kurs dolara w Urugwaju dzisiaj: kup od $U {sell} lub sprzedaj do $U {buy} w kantorach {count}, aktualizowane co 10 minut. Również euro, real i peso argentyńskie.",
+    "homeDescription": "Dolar w Urugwaju dzisiaj: kupuj i sprzedawaj w ponad 40 kantorach w Montevideo i w głębi lądu, co 10 minut. Również euro, real i peso argentyńskie.",
     "homeKeywords": "Kurs wymiany dolara w Urugwaju, USD do UYU, wymiana walut w Urugwaju, domy wymiany walut w Urugwaju, kupno dolarów w Urugwaju, sprzedaż dolarów w Urugwaju, kurs dolara w Montevideo, kurs wymiany BROU, najlepszy kurs wymiany w Urugwaju",
     "advancedTitle": "Zaawansowane porównanie dolarów w Urugwaju",
     "advancedDescription": "Zaawansowany widok porównywarki walut Urugwaju: filtruj banki i waluty, zobacz mapę oddziałów i znajdź najlepszy kurs USD, EUR i BRL w czasie rzeczywistym.",
@@ -1088,7 +1106,7 @@
   "guias": {
     "nav": "Przewodniki",
     "tag": "PRZEWODNIKI",
-    "h1": "Przewodniki po dolarze i wymianie walut w Urugwaju",
+    "h1": "Przewodniki po pieniądzach, papierkowej robocie i prawach w Urugwaju",
     "intro": "Przejrzyste, praktyczne przewodniki pomagające zrozumieć urugwajski rynek walutowy: jak kupić dolary po najlepszej cenie, co oznaczają różne rodzaje notowań i kiedy najlepiej wymienić walutę.",
     "metaTitle": "Przewodniki po dolarach i kantorach",
     "metaDescription": "Ponad 150 poradników na temat dolara, banków, BPS, DGI, wynajmu i importu w Urugwaju: co mówią przepisy, ile to kosztuje i jakiej procedury należy przestrzegać.",
@@ -1102,12 +1120,36 @@
     "linkMontevideo": "Dolar w Montevideo",
     "ctaTitle": "Znajdź najlepszą cenę już teraz",
     "ctaText": "Porównaj kurs dolara w ponad 40 kantorach i podejmij decyzję na podstawie danych, a nie przeczuć.",
-    "ctaButton": "Zobacz stawki"
+    "ctaButton": "Zobacz stawki",
+    "lead": "Przewodniki {n} z oficjalnych źródeł.",
+    "leadMore": "Szukaj według słowa, wybierz temat lub zacznij od najczęściej czytanych.",
+    "searchLabel": "Wyszukaj przewodnik",
+    "searchPlaceholder": "aguinaldo, Shein, recepta…",
+    "themeLabel": "Temat",
+    "allThemes": "Wszystko",
+    "allThemesCount": "Wszystkie tematy ({n})",
+    "newTitle": "Nowe i zaktualizowane",
+    "countOne": "1 przewodnik",
+    "countMany": "Przewodniki {n}",
+    "countTheme": "{count} na {theme}",
+    "countSearch": "{count} dla „{q}”",
+    "sortLabel": "Zamówienie",
+    "sortRead": "Najczęściej czytane",
+    "sortRecent": "Najnowsze",
+    "readNote": "Najpierw te, które w ciągu ostatnich 28 dni (stan na {date}) przeczytały najwięcej treści o Urugwaju; następnie te, które jeszcze nie odwiedziły żadnego serwisu, według daty.",
+    "readNoteLink": "Zobacz najczęściej odwiedzane strony",
+    "recentNote": "Od najnowszych do najstarszych.",
+    "themePage": "Zobacz stronę tematu",
+    "emptyTitle": "Żaden przewodnik nie wspomina o „{q}”",
+    "emptyText": "Spróbuj innego słowa lub krótszego. Jeśli pytanie jest szczegółowe, asystent odpowie na nie danymi z całej witryny.",
+    "askAi": "Zapytaj sztuczną inteligencję",
+    "searchSite": "Przeszukaj całą witrynę",
+    "clearSearch": "Wyczyść wyszukiwanie"
   },
   "platformComparison": {
     "nav": "Porównaj platformy",
     "metaTitle": "Cambio Uruguay vs DólarAhora vs Dólar Urugwaj (2026)",
-    "metaDescription": "Zweryfikowane porównanie platform kursów walutowych Urugwaju: zasięg, częstotliwość aktualizacji, waluty, analizy, alerty, narzędzia i dostęp dla programistów.",
+    "metaDescription": "Cambio Uruguay, DólarAhora, Dólar Uruguay i cotizacion.uy w oparciu o 16 kryteriów, z 18 publicznymi źródłami informacji o każdym z nich i zwycięzcami wśród rywali.",
     "eyebrow": "Zweryfikowane porównanie · URUGWAJ",
     "title": "Z której platformy wymiany walut powinieneś korzystać?",
     "subtitle": "Porównaliśmy Cambio Uruguay, DólarAhora.uy, Dólar Uruguay i cotizacion.uy, korzystając z informacji publicznych. Wniosek jest jasny, ale pokazujemy również, gdzie inna opcja jest lepsza.",
@@ -1283,7 +1325,7 @@
     "h1": "O Cambio Uruguay: metodologia i źródła",
     "intro": "Jak pracujemy, skąd pochodzą dane i kto stoi za porównywarką kursu dolara urugwajskiego.",
     "metaTitle": "O Cambio Uruguay: metodologia, źródła i zespół",
-    "metaDescription": "Poznaj metodologię Cambio Uruguay: dane z Banku Centralnego Urugwaju (BCU) i ponad 40 kantorów, aktualizowane co około 10 minut. Niezależne, bezpłatne i transparentne.",
+    "metaDescription": "Źródło danych: BCU i ponad 40 kantorów wymiany walut co około 10 minut, a także znaczenie każdego rodzaju oferty (gotówka, przelew, przelew międzybankowy).",
     "lastUpdated": "Ostatnia aktualizacja: {date}",
     "whatTitle": "Czym jest Cambio Uruguay?",
     "dataTitle": "Jak pozyskujemy dane",
@@ -1296,6 +1338,7 @@
     "freqTitle": "Jak często się aktualizuje",
     "sourcesTitle": "Źródła",
     "authorTitle": "Kto za tym stoi?",
+    "archiveTitle": "Jak długo jesteśmy online",
     "independenceTitle": "Niezależność i swobodny dostęp",
     "disclaimerTitle": "To nie jest porada finansowa",
     "disclaimerText": "Informacje na temat Cambio Uruguay mają charakter informacyjny i edukacyjny. Nie stanowią porady finansowej, podatkowej ani inwestycyjnej, ani rekomendacji kupna lub sprzedaży waluty. Przed rozpoczęciem operacji zawsze należy sprawdzić kurs i warunki bezpośrednio w kantorze.",
@@ -1342,8 +1385,14 @@
     "resetSent": "Wysłaliśmy Ci wiadomość e-mail umożliwiającą zresetowanie hasła.",
     "magicSent": "Wysłaliśmy Ci link do logowania. Sprawdź swoją skrzynkę e-mail.",
     "verifySent": "Konto utworzone. Zweryfikuj swój adres e-mail, aby dokończyć rejestrację.",
-    "tabPassword": "Adres e-mail i hasło",
+    "tabPassword": "Hasło",
     "tabMagic": "Link e-mail",
+    "googlePending": "Łączenie z Google…",
+    "googlePendingHint": "Zakończ w oknie Google. Kiedy wrócisz, będziesz już zalogowany.",
+    "showPassword": "Pokaż hasło",
+    "hidePassword": "Ukryj hasło",
+    "popupBlocked": "Twoja przeglądarka zablokowała okno Google. Zezwól na wyskakujące okienka dla tej witryny i ponownie kliknij „Kontynuuj z Google” lub zaloguj się za pomocą swojego adresu e-mail.",
+    "storageBlocked": "Twoja przeglądarka blokuje dane potrzebne Google do zalogowania (robią to Brave Shields lub tryb prywatny). Wyłącz ochronę dla tej witryny lub zaloguj się za pomocą swojego adresu e-mail.",
     "error": "Nie udało się ukończyć. Sprawdź swoje dane i spróbuj ponownie."
   },
   "account": {
@@ -1398,15 +1447,15 @@
     "useCode": "lub link z kodem"
   },
   "dolarRecords": {
-    "title": "Dolar w Urugwaju: maksima, minima i dane historyczne",
-    "subtitle": "Zapisy i średnie oficjalnego kursu wymiany dolara.",
-    "max": "Najwyższy poziom wszech czasów",
-    "min": "Najniższy poziom wszech czasów",
+    "title": "Maksymalny i minimalny kurs dolara w ciągu ostatnich 6 miesięcy",
+    "subtitle": "Oficjalny kurs dolara w ciągu ostatnich 6 miesięcy.",
+    "max": "Okres wysoki",
+    "min": "Okres niski",
     "yearAgo": "1 rok temu",
     "monthlyAvg": "Średnia okresu",
-    "noData": "Dane historyczne nie są jeszcze dostępne.",
-    "metaTitle": "Dolar w Urugwaju: maksima, minima i dane historyczne",
-    "metaDescription": "Najwyższe i najniższe notowania dolara w Urugwaju, wartości sprzed roku i średnia z tego okresu, na podstawie oficjalnego kursu BCU.",
+    "noData": "Brak danych za ten okres.",
+    "metaTitle": "Maksymalny i minimalny kurs dolara w ciągu 6 miesięcy",
+    "metaDescription": "Maksymalny i minimalny kurs dolara w ciągu ostatnich 6 miesięcy, każdy z datą, a także średnia z tego okresu, na podstawie kursu dolara opublikowanego przez indeks BCU.",
     "seeMoreIntro": "Sprawdź",
     "seeToday": "kurs dolara dzisiaj",
     "seeMoreOr": "lub",
@@ -1423,8 +1472,11 @@
     "title": "Ile zaoszczędzisz porównując?",
     "amount": "Kwota w dolarach",
     "saving": "Oszczędzasz",
-    "vsAvg": "wybór najlepszego domu w porównaniu ze średnią rynkową",
-    "noData": "Ładowanie stawek…"
+    "noData": "Ładowanie stawek…",
+    "presets": "Szybkie kwoty",
+    "pct": "{pct} % poniżej średniej",
+    "bestLine": "Przy {house}, {rate} za dolara",
+    "avgLine": "Średnio domów {count} ({rate})"
   },
   "dolarHoy": {
     "nav": "Dolar dzisiaj",
@@ -1596,7 +1648,8 @@
       "antesDeSenar": "Czy samochód jest obciążony długami?",
       "bancoOCasa": "Czy bank jest tańszy?",
       "giro": "Gdzie odbieram przelew?",
-      "queConviene": "Która opcja się opłaca?"
+      "queConviene": "Która opcja się opłaca?",
+      "subenOBajan": "Czy ceny rosną czy spadają?"
     },
     "enlaces": {
       "oportunidadesCompra": "Domy na sprzedaż poniżej porównywalnych"
@@ -1732,6 +1785,7 @@
     "coeficienteReajusteAlquileres": "Współczynnik korekty czynszu",
     "cobrarEnDolares": "Zapłacono w dolarach, wydano w pesos",
     "comisionesTransferencia": "Opłaty za przelewy bankowe w Urugwaju",
+    "cambiarDolaresItauPrex": "Wymiana dolarów: z Itaú do Prex",
     "clonacionTarjetas": "Klonowanie kart w Urugwaju: co Cię chroni",
     "declaracionIrpf": "Składanie zeznania podatkowego IRPF",
     "creditoFiscalAlquiler": "Ulga podatkowa od czynszu (IRPF)",
@@ -1743,6 +1797,7 @@
     "cuantoMePagan": "Twoja minimalna płaca",
     "vivirCon25000": "Czy da się przeżyć za 25 000 pesos?",
     "vivirSalarioMinimo": "Życie za najniższą krajową",
+    "salarioReal": "Płace realne a inflacja",
     "trabajoEnNegro": "Zgłoś pracę nierejestrowaną",
     "cobroNoAutorizado": "Opłata, której nigdy nie autoryzowałem",
     "aQuienLeReclamo": "Gdzie złożyć skargę",
@@ -1755,6 +1810,7 @@
     "tiendasOnline": "Sklepy internetowe w Urugwaju",
     "ciberlunes": "Cyberponiedziałek i Czarny Piątek w Urugwaju",
     "cambiosDePrecio": "Zmiany cen",
+    "termometroMercado": "Termometr rynkowy",
     "dolarBlue": "Niebieski dolar dzisiaj",
     "cotizacionesRegion": "Regionalne kursy walut",
     "brasilRuta": "Dolary czy reale dla Brazylii?",
@@ -1765,6 +1821,7 @@
     "nearby": "Blisko mnie",
     "remittancePickup": "Odbierz przelew z zagranicy",
     "weekendOpen": "Otwarte w weekendy",
+    "casasInterior": "Oddziały poza Montevideo",
     "cotizacionBcu": "Stopa procentowa banku centralnego",
     "feriadosCorrimiento": "Święta przeniesione na poniedziałek",
     "feriadosDelAnio": "Święta i długie weekendy w 2027 r.",
@@ -1783,6 +1840,7 @@
     "saludFinanciera": "Zdrowie finansowe",
     "apps": "Aplikacje finansowe",
     "appsUtiles": "Przydatne aplikacje",
+    "cuantoCuestaUnEmpleado": "Ile kosztuje pracownik",
     "appsHechasEnUruguay": "Aplikacje stworzone w Urugwaju",
     "redditTopics": "Tematy o pieniądzach na Reddicie",
     "tendencias": "Czego szuka dziś Urugwaj",
@@ -1811,6 +1869,7 @@
     "monopatines": "Ceny hulajnóg elektrycznych",
     "bicicletasElectricas": "Ceny rowerów elektrycznych",
     "productosVida": "Produkty zmieniające życie",
+    "emprendimientosInstagram": "Urugwajskie sklepy na Instagramie",
     "derechosConsumidor": "Kupiłem online i nie otrzymałem przesyłki",
     "estafas": "Zostałem oszukany: co robić",
     "aduanaFaq": "Pytania dotyczące cła i importu",
@@ -1819,6 +1878,8 @@
     "importarCategorias": "Importowanie według kategorii (ile płaci każdy przedmiot)",
     "impuestoTemu": "Podatek Temu (zakupy zagraniczne)",
     "buscarConIa": "Wyszukaj oferty wynajmu, samochody lub produkty za pomocą sztucznej inteligencji",
+    "mcpIneUruguay": "Statystyki INE dla Twojej sztucznej inteligencji (MCP)",
+    "odooTipoDeCambio": "Kursy walut w Odoo",
     "asistenteIa": "Asystent AI (bezpłatny)",
     "franquiciaAduana": "Ulga celna (czy płacę VAT?)",
     "recibirRegalos": "Otrzymywanie prezentów z zagranicy",
@@ -1844,9 +1905,11 @@
     "tarjetasSocio": "Karty korzyści członkowskich",
     "tarjetas": "Karty kredytowe (lista poziomów)",
     "tarjetasDebito": "Karty debetowe (lista poziomów)",
+    "tarjetasSinRecibo": "Karty bez paska wypłaty",
     "limiteEfectivo": "Limit płatności gotówkowych (ustawa 19.210)",
     "cheques": "Czeki: terminy i zwroty",
     "cuentaRemunerada": "Rachunki oprocentowane (dochodowość z tytułu salda bezczynności)",
+    "dolaresAPesosRinden": "Czy warto wymienić dolary na peso, aby uzyskać zysk?",
     "letrasRegulacionMonetaria": "Projekty ustaw BCU dotyczące regulacji monetarnej (LRM)",
     "pagarTodoConCredito": "Czy warto płacić całą kwotę kartą kredytową?",
     "millaItau": "Ile jest warta mila Itaú?",
@@ -1891,17 +1954,27 @@
     "teletrabajo": "Prawo dotyczące pracy zdalnej (Urugwaj)",
     "usedCarRisks": "Samochody z długami lub uszkodzeniami po wypadku",
     "usedCarMarketReport": "Raport o rynku samochodów używanych",
+    "motoMarketReport": "Raport o rynku używanych motocykli",
     "usedCarValuation": "Ile jest wart mój samochód?",
+    "patenteCalculator": "Kalkulator podatku od pojazdów",
+    "valuationComparison": "Porównanie narzędzi do wyceny samochodów",
     "usedCarAdvisor": "Który używany samochód kupić?",
     "usedCarCompare": "Porównaj używane samochody",
     "latinNcap": "Gwiazdki bezpieczeństwa Latin NCAP",
     "sellUsedCar": "Sprzedaj swój samochód",
     "comparadorTransporte": "Samochód, motocykl czy autobus: co się opłaca",
     "motosUsadas": "Ceny używanych motocykli",
+    "motoValuation": "Ile jest wart mój motocykl?",
+    "cortadorasCesped": "Kosiarki do trawy",
+    "computadorasUsadas": "Używane komputery",
+    "preciosComponentesPc": "Ceny podzespołów PC",
+    "oportunidadesComputadoras": "Okazje na używane komputery",
+    "preciosNotebooks": "Ceny używanych laptopów",
     "paginasMasVisitadas": "Najczęściej odwiedzane strony",
     "origenDelTrafico": "Skąd pochodzą goście",
     "fondoDeSolidaridad": "Fondo de Solidaridad (opłata za studia)",
-    "iass": "IASS (podatek od dochodów emerytalnych)"
+    "iass": "IASS (podatek od dochodów emerytalnych)",
+    "trabajoZafral": "Praca sezonowa (zafral)"
   },
   "sitemapPage": {
     "h1": "Mapa witryny Cambio Uruguay",
@@ -1975,7 +2048,7 @@
     "sell": "Sprzedać",
     "empty": "Nie wprowadzono jeszcze żadnych zmian odpowiadających tym filtrom.",
     "error": "Nie udało się odświeżyć najnowszych zmian. Spróbujemy ponownie automatycznie.",
-    "metaTitle": "Najnowsze zmiany kursów walut w Urugwaju, na żywo",
+    "metaTitle": "Najnowsze zmiany kursów walut, na żywo",
     "metaDescription": "Śledź rzeczywiste zmiany kursów kupna i sprzedaży w bankach i kantorach wymiany walut w Urugwaju, aktualizowane automatycznie."
   },
   "rateAnalytics": {
@@ -2053,7 +2126,7 @@
     "housesCount": "domy",
     "empty": "Dla tej kombinacji filtrów nie ma dostępnych serii.",
     "error": "Nie udało się załadować danych analitycznych. Sprawdź filtry i spróbuj ponownie.",
-    "metaTitle": "Analiza dolara i godzinowe kursy wymiany w Urugwaju",
+    "metaTitle": "Analityka dolara: godzinowe kursy wymiany",
     "metaDescription": "Analizuj kursy walut w poszczególnych godzinach i okresach, porównuj domy według działów i obliczaj, jak zmienia się Twoja siła nabywcza."
   },
   "chairMarket": {
@@ -2083,6 +2156,7 @@
     "ratingCount": "Opinie {count}",
     "noRating": "Za mało recenzji",
     "ratingAria": "{stars} na 5 gwiazdek z opinii {count}",
+    "fewOpinions": "Opinie o {count}: zbyt mało, aby wystawić ocenę",
     "sourcesTitle": "Skąd się biorą te ceny",
     "sourcesNote": "Ceny są odczytywane codziennie z każdego sklepu i targowiska. Aby je porównać, ceny publikowane w dolarach są przeliczane na peso po kursie referencyjnym dnia (1 USD = $ {rate}); cena pierwotna jest zawsze podana na stronie krzesła.",
     "sourceName": "Źródło",
@@ -2127,8 +2201,8 @@
       "any": "Każdy",
       "from": "Od {stars} ★"
     },
-    "metaTitle": "Ceny krzeseł biurowych w Urugwaju: codzienne porównanie cen",
-    "metaDescription": "Wszystkie krzesła biurowe dostępne w Urugwaju w jednym stoliku: Mercado Libre, sklepy urugwajskie i Marketplace, przy czym każda platforma jest wyceniona obok pozostałych, a na krzesło przypada jeden rząd.",
+    "metaTitle": "Ceny krzeseł biurowych aktualizowane codziennie",
+    "metaDescription": "Jeden rząd na krzesło, przy czym każda platforma ma wycenę obok pozostałych: Mercado Libre, sklepy urugwajskie i Marketplace, nowe i używane, czytane każdego dnia.",
     "breadcrumb": "Ceny",
     "ogSubtitle": "Krzesła {products} i oferty {offers} – czytaj na nowo każdego dnia",
     "shareText": "Porównanie cen krzeseł biurowych w Urugwaju",
@@ -2368,8 +2442,8 @@
     "moreReddit": "Przeglądaj więcej danych Reddita",
     "ogTitle": "Krzesła biurowe według r/CharruaDevs",
     "ogSubtitle": "Lista poziomów z prawdziwymi komentarzami, wielkością próby i otwartą metodą",
-    "metaTitle": "Najlepsze krzesła biurowe w Urugwaju według r/CharruaDevs",
-    "metaDescription": "Najlepsze krzesła biurowe w Urugwaju według postów, komentarzy i odpowiedzi r/CharruaDevs, wraz z zaletami, wadami, lokalnymi cenami i kalkulatorem budżetu.",
+    "metaTitle": "Najlepsze krzesła biurowe: ranking r/CharruaDevs",
+    "metaDescription": "Ranking krzeseł biurowych stworzony na podstawie komentarzy r/CharruaDevs: kategorie od S do D, podane zalety i wady, lokalne ceny i brak linków afiliacyjnych.",
     "directory": {
       "kicker": "Katalog cen",
       "title": "A jeśli już znasz krzesło, sprawdź, ile kosztuje dzisiaj",
@@ -2411,6 +2485,7 @@
     "eyebrow": "Przezroczystość",
     "title": "Odpowiedzi na pytania dotyczące Reddita",
     "subtitle": "Prowadzimy konto, które odpowiada na pytania dotyczące pieniędzy w urugwajskich subredditach, podając stronę, z której pochodzi każda kwota. Oto wszystko, co zostało zrobione: na co odpowiedziało, na co nie i jak dotarła każda odpowiedź.",
+    "metaDescription": "Pełny rejestr bota: jaka część wątków została uwzględniona, ile komentarzy przetrwało, ich średnia ocena i dlaczego pozostałe komentarze zostały pominięte.",
     "account": "Konto",
     "updated": "Zaktualizowano",
     "since": "Od",
@@ -2447,6 +2522,12 @@
       "alive": "Na żywo",
       "openThread": "Otwórz na Reddicie",
       "none": "Na razie nie ma odpowiedzi."
+    },
+    "drafts": {
+      "title": "Co by odpowiedziało",
+      "subtitle": "Odpowiedzi przygotowane przez bota, które przeszły wszystkie kontrole – dane z udokumentowanymi źródłami, weryfikacja strony przez recenzenta, odpowiedź na pytanie, aktywny link – ale nigdy nie zostały wysłane: konto nie ma uprawnień do publikowania na Reddicie. Tekst jest dokładnie taki, jaki zostałby opublikowany, bez edycji.",
+      "badge": "Nie wysłano",
+      "more": "Pokaż więcej {n}"
     },
     "subs": {
       "title": "Gdzie odpowiada"
@@ -2605,5 +2686,12 @@
   "sucursalesHeading": "{origin} w {location}: oddziały i godziny otwarcia",
   "sucursalesHeadingAll": "{origin}: oddziały i godziny otwarcia w Urugwaju",
   "sucursalesCountSource": "Oddziały {count} według rejestru BCU",
-  "sucursalesBcuLink": "zobacz instytucję w BCU"
+  "sucursalesBcuLink": "zobacz instytucję w BCU",
+  "converterLive": {
+    "hint": "Wynik aktualizuje się automatycznie",
+    "cta": "Zobacz, gdzie się opłaca"
+  },
+  "frozenFilter": {
+    "label": "Ukryj zamrożone ceny"
+  }
 }

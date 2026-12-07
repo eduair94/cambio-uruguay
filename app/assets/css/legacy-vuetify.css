@@ -16,7 +16,8 @@
  *
  * 3) Button labels that outgrow their button (see the rule at the bottom).
  *
- * 4) A VBtnToggle with more options than fit one line: `cu-btn-grid`.
+ * 4) A VBtnToggle with more options than fit one line: the floor for every
+ *    toggle and `cu-btn-grid`. After it, the filled button that is disabled.
  *
  * 5) Breadcrumbs (VBreadcrumbs): readable current item, wrapping row, 32px
  *    links. Last block in this file.
@@ -24,35 +25,164 @@
  * Remove this file when adopting MD3 elevations/typography (follow-up).
  */
 
-.elevation-0 { box-shadow: 0px 0px 0px 0px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)), 0px 0px 0px 0px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)), 0px 0px 0px 0px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important; }
-.elevation-1 { box-shadow: 0px 2px 1px -1px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)), 0px 1px 1px 0px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)), 0px 1px 3px 0px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important; }
-.elevation-2 { box-shadow: 0px 3px 1px -2px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)), 0px 2px 2px 0px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)), 0px 1px 5px 0px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important; }
-.elevation-3 { box-shadow: 0px 3px 3px -2px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)), 0px 3px 4px 0px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)), 0px 1px 8px 0px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important; }
-.elevation-4 { box-shadow: 0px 2px 4px -1px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)), 0px 4px 5px 0px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)), 0px 1px 10px 0px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important; }
-.elevation-5 { box-shadow: 0px 3px 5px -1px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)), 0px 5px 8px 0px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)), 0px 1px 14px 0px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important; }
-.elevation-6 { box-shadow: 0px 3px 5px -1px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)), 0px 6px 10px 0px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)), 0px 1px 18px 0px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important; }
-.elevation-7 { box-shadow: 0px 4px 5px -2px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)), 0px 7px 10px 1px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)), 0px 2px 16px 1px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important; }
-.elevation-8 { box-shadow: 0px 5px 5px -3px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)), 0px 8px 10px 1px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)), 0px 3px 14px 2px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important; }
-.elevation-9 { box-shadow: 0px 5px 6px -3px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)), 0px 9px 12px 1px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)), 0px 3px 16px 2px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important; }
-.elevation-10 { box-shadow: 0px 6px 6px -3px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)), 0px 10px 14px 1px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)), 0px 4px 18px 3px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important; }
-.elevation-11 { box-shadow: 0px 6px 7px -4px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)), 0px 11px 15px 1px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)), 0px 4px 20px 3px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important; }
-.elevation-12 { box-shadow: 0px 7px 8px -4px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)), 0px 12px 17px 2px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)), 0px 5px 22px 4px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important; }
-.elevation-13 { box-shadow: 0px 7px 8px -4px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)), 0px 13px 19px 2px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)), 0px 5px 24px 4px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important; }
-.elevation-14 { box-shadow: 0px 7px 9px -4px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)), 0px 14px 21px 2px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)), 0px 5px 26px 4px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important; }
-.elevation-15 { box-shadow: 0px 8px 9px -5px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)), 0px 15px 22px 2px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)), 0px 6px 28px 5px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important; }
-.elevation-16 { box-shadow: 0px 8px 10px -5px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)), 0px 16px 24px 2px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)), 0px 6px 30px 5px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important; }
-.elevation-17 { box-shadow: 0px 8px 11px -5px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)), 0px 17px 26px 2px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)), 0px 6px 32px 5px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important; }
-.elevation-18 { box-shadow: 0px 9px 11px -5px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)), 0px 18px 28px 2px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)), 0px 7px 34px 6px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important; }
-.elevation-19 { box-shadow: 0px 9px 12px -6px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)), 0px 19px 29px 2px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)), 0px 7px 36px 6px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important; }
-.elevation-20 { box-shadow: 0px 10px 13px -6px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)), 0px 20px 31px 3px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)), 0px 8px 38px 7px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important; }
-.elevation-21 { box-shadow: 0px 10px 13px -6px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)), 0px 21px 33px 3px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)), 0px 8px 40px 7px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important; }
-.elevation-22 { box-shadow: 0px 10px 14px -6px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)), 0px 22px 35px 3px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)), 0px 8px 42px 7px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important; }
-.elevation-23 { box-shadow: 0px 11px 14px -7px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)), 0px 23px 36px 3px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)), 0px 9px 44px 8px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important; }
-.elevation-24 { box-shadow: 0px 11px 15px -7px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)), 0px 24px 38px 3px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)), 0px 9px 46px 8px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important; }
+.elevation-0 {
+  box-shadow:
+    0px 0px 0px 0px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 0px 0px 0px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 0px 0px 0px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important;
+}
+.elevation-1 {
+  box-shadow:
+    0px 2px 1px -1px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 1px 1px 0px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 1px 3px 0px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important;
+}
+.elevation-2 {
+  box-shadow:
+    0px 3px 1px -2px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 2px 2px 0px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 1px 5px 0px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important;
+}
+.elevation-3 {
+  box-shadow:
+    0px 3px 3px -2px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 3px 4px 0px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 1px 8px 0px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important;
+}
+.elevation-4 {
+  box-shadow:
+    0px 2px 4px -1px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 4px 5px 0px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 1px 10px 0px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important;
+}
+.elevation-5 {
+  box-shadow:
+    0px 3px 5px -1px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 5px 8px 0px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 1px 14px 0px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important;
+}
+.elevation-6 {
+  box-shadow:
+    0px 3px 5px -1px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 6px 10px 0px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 1px 18px 0px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important;
+}
+.elevation-7 {
+  box-shadow:
+    0px 4px 5px -2px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 7px 10px 1px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 2px 16px 1px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important;
+}
+.elevation-8 {
+  box-shadow:
+    0px 5px 5px -3px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 8px 10px 1px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 3px 14px 2px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important;
+}
+.elevation-9 {
+  box-shadow:
+    0px 5px 6px -3px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 9px 12px 1px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 3px 16px 2px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important;
+}
+.elevation-10 {
+  box-shadow:
+    0px 6px 6px -3px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 10px 14px 1px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 4px 18px 3px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important;
+}
+.elevation-11 {
+  box-shadow:
+    0px 6px 7px -4px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 11px 15px 1px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 4px 20px 3px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important;
+}
+.elevation-12 {
+  box-shadow:
+    0px 7px 8px -4px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 12px 17px 2px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 5px 22px 4px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important;
+}
+.elevation-13 {
+  box-shadow:
+    0px 7px 8px -4px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 13px 19px 2px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 5px 24px 4px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important;
+}
+.elevation-14 {
+  box-shadow:
+    0px 7px 9px -4px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 14px 21px 2px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 5px 26px 4px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important;
+}
+.elevation-15 {
+  box-shadow:
+    0px 8px 9px -5px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 15px 22px 2px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 6px 28px 5px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important;
+}
+.elevation-16 {
+  box-shadow:
+    0px 8px 10px -5px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 16px 24px 2px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 6px 30px 5px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important;
+}
+.elevation-17 {
+  box-shadow:
+    0px 8px 11px -5px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 17px 26px 2px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 6px 32px 5px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important;
+}
+.elevation-18 {
+  box-shadow:
+    0px 9px 11px -5px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 18px 28px 2px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 7px 34px 6px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important;
+}
+.elevation-19 {
+  box-shadow:
+    0px 9px 12px -6px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 19px 29px 2px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 7px 36px 6px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important;
+}
+.elevation-20 {
+  box-shadow:
+    0px 10px 13px -6px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 20px 31px 3px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 8px 38px 7px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important;
+}
+.elevation-21 {
+  box-shadow:
+    0px 10px 13px -6px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 21px 33px 3px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 8px 40px 7px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important;
+}
+.elevation-22 {
+  box-shadow:
+    0px 10px 14px -6px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 22px 35px 3px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 8px 42px 7px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important;
+}
+.elevation-23 {
+  box-shadow:
+    0px 11px 14px -7px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 23px 36px 3px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 9px 44px 8px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important;
+}
+.elevation-24 {
+  box-shadow:
+    0px 11px 15px -7px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 24px 38px 3px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 9px 46px 8px var(--v-shadow-key-ambient-opacity, rgba(0, 0, 0, 0.12)) !important;
+}
 
 /* MD2 overline/button were UPPERCASE; v4 typography utility drops text-transform. */
-.text-overline { text-transform: uppercase; }
-.text-button { text-transform: uppercase; }
+.text-overline {
+  text-transform: uppercase;
+}
+.text-button {
+  text-transform: uppercase;
+}
 
 /* Vuetify 4 dropped VBtn's default UPPERCASE (MD3 uses sentence case). Restore
  * the v3 look. Unlayered so it beats VBtn's layered `text-transform: none`;
@@ -135,77 +265,145 @@
 }
 
 /* ───────────────────────────────────────────────────────────────────────────
- * `cu-btn-grid` — a VBtnToggle whose options do not fit on one line.
+ * A VBtnToggle whose options do not fit on one line.
  *
  * VBtnGroup is a single-line strip by construction: `flex-wrap: nowrap`, a
  * FIXED height (48px at default density, 40 comfortable, 36 compact) and
  * `overflow-y: hidden`, with `overflow-x: auto` as its answer to too many
- * options. Hanging a `flex-wrap` utility on it — three surfaces here did —
- * makes the buttons wrap while the box stays one row tall, so each flex line
- * gets a share of 48px and every row is sliced through the middle. On
- * /donde-te-entregan-el-paquete-uruguay the channel and stage toggles rendered
- * their second row 20px tall, cut across the cap height: the label was there,
- * legible as half a word. Nothing reports it, because no text overflows its
- * button — the BOX is what is too short, and `overflow-y: hidden` on an
- * ancestor is invisible to the button-overflow audit.
+ * options. Two failures came out of that, measured at 390px on 2026-12-03:
  *
- * The fix is to stop treating a set of options that needs two rows as a strip.
- * `cu-btn-grid` makes the group an auto-fitting grid of equal cells: one row
- * while they fit, as many as needed on a phone, each option its own bordered
- * rectangle. It replaces `divided` (there is nothing to divide once the
- * buttons are separated by a gap) — leave that prop off.
+ *   - a page hung `flex-wrap: wrap; height: auto` on the strip and the options
+ *     collapsed to their text: 19px tall in the six groups of
+ *     /herramientas/costo-de-vida, 21px in /impuesto-autos-electricos-uruguay;
+ *   - a page did nothing and the last option stayed off screen: 474px of
+ *     options in a 301px box on /franquicia-aduana-uruguay.
+ *
+ * 4a) The floor, for every toggle: the strip wraps, and a row is never shorter
+ * than the strip. One that fits measures the same as before: the group keeps
+ * its height and its only line fills it. The 2px are the group's own border on
+ * the pages that draw one. Weightless, so any page rule wins. This is also what
+ * a longer translated label gets. */
+:where(.v-btn-toggle.v-btn-group--horizontal:not(.v-btn-group--has-size)) {
+  --cu-strip: 48px;
+  flex-wrap: wrap;
+  height: auto;
+  min-height: var(--cu-strip);
+}
+
+:where(.v-btn-toggle.v-btn-group--density-comfortable) {
+  --cu-strip: 40px;
+}
+
+:where(.v-btn-toggle.v-btn-group--density-compact) {
+  --cu-strip: 36px;
+}
+
+:where(.v-btn-toggle.v-btn-group--horizontal:not(.v-btn-group--has-size) > .v-btn) {
+  min-height: calc(var(--cu-strip) - 2px);
+}
+
+/* 4b) `cu-btn-grid`: the segmented control of a form (design approved by the
+ * owner on 2026-12-03). One frame, options of equal width divided by a hairline,
+ * 44px tall; as many rows as needed on a phone, and an option left alone in the
+ * last row takes it whole.
  *
  * Contract:
- *   - Put `cu-btn-grid` on the VBtnToggle/VBtnGroup, drop `divided`, and drop
- *     any `flex-wrap` / `w-100` / per-button `flex-grow-1` that was there to
- *     fight the strip.
- *   - Set `--cu-btn-grid-min` on the group when its labels need a wider cell
- *     than the 10rem default (a leading icon plus three words wants ~12rem).
- *     The `min(100%, …)` is load-bearing: without it a container narrower than
- *     the minimum itself gets one column that overflows it.
- *   - Selection stays readable without hue: the active option changes ink,
- *     tonal fill AND border. Unselected borders keep the quiet border token
- *     rather than VBtnGroup's inherited edge.
+ *   - Put `cu-btn-grid` on the VBtnToggle with `color="primary"` and nothing
+ *     else about its looks: no `divided`, no `variant="elevated"`, no
+ *     `flex-wrap` / `w-100` / per-button `flex-grow-1`.
+ *   - Set `--cu-btn-grid-min` when the labels need a wider cell than 8rem (a
+ *     leading icon plus three words wants ~12rem), `--cu-btn-grid-max` when the
+ *     control should not stop at 44rem. The `min(100%, …)` is load-bearing:
+ *     without it a container narrower than the minimum gets an option that
+ *     overflows it.
+ *   - Four options go four, two or one per row, never three and one.
+ *   - Selection reads without hue: the active option is a filled cell.
  *
- * Radius is the 4px control step, the same corner the group's own first/last
- * child inherited before — this separates the options, it does not restyle
- * them. The 44px floor is the mobile target size; VBtn's own `min-height` from
- * the rule above is specificity 0 and does not reach group children.
+ * The dividers are shadows, not borders: each cell draws its end and bottom
+ * edge and the frame clips the outer ones, so they are right for any number of
+ * rows and in right-to-left languages.
  *
- * Regression check: `node scripts/btn-overflow-audit.mjs` (labels), plus a
- * visual pass at 390px — the audit cannot see a clipped row. */
+ * Regression check: tests/e2e/option-buttons.spec.ts (height and overflow of
+ * every toggle at 390px) and `node scripts/btn-overflow-audit.mjs` (labels). */
 .cu-btn-grid {
-  --cu-btn-grid-min: 10rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--cu-btn-grid-min)), 1fr));
-  gap: 8px;
+  --cu-btn-grid-min: 8rem;
+  --cu-btn-grid-max: 44rem;
+  --cu-btn-grid-line: rgba(var(--v-border-color), var(--v-border-opacity));
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: var(--cu-btn-grid-max);
   height: auto;
-  overflow: visible;
-  border-radius: 0;
-  background: transparent;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--cu-btn-grid-line);
+  border-radius: 8px;
 }
 
 .cu-btn-grid > .v-btn {
+  flex: 1 1 min(100%, var(--cu-btn-grid-min));
   height: auto;
-  min-height: 44px;
   min-width: 0;
-  border-radius: 4px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 0;
+  box-shadow:
+    1px 0 0 var(--cu-btn-grid-line),
+    0 1px 0 var(--cu-btn-grid-line);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.cu-btn-grid:has(> .v-btn:nth-child(4):last-child) > .v-btn {
+  flex-basis: clamp(
+    min(100%, var(--cu-btn-grid-min)),
+    (4 * var(--cu-btn-grid-min) - 100%) * 999,
+    50%
+  );
 }
 
 .cu-btn-grid > .v-btn > .v-btn__content {
-  white-space: normal;
   min-width: 0;
+  white-space: normal;
 }
 
-/* VBtnGroup strips the inline borders off every child so the strip reads as one
- * control; separated cells need them back. Quiet at rest, the option's own ink
- * once selected. */
-.cu-btn-grid > .v-btn--variant-outlined {
-  border: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
+/* The link blue alone reads at 3.5:1 on this fill in the light theme (measured in production with
+ * the active overlay on top); 30% of the ink takes it past 4.5:1 in both themes. */
+.cu-btn-grid > .v-btn--active {
+  background: rgba(var(--v-theme-primary), 0.22);
+  color: color-mix(in srgb, rgb(var(--v-theme-link)) 70%, rgb(var(--v-theme-on-surface)));
 }
 
-.cu-btn-grid > .v-btn--variant-outlined.v-btn--active {
-  border-color: currentColor;
+/* The frame clips what is outside a cell, so the focus ring goes inside. */
+.cu-btn-grid > .v-btn:focus-visible {
+  outline-offset: -2px;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+ * A filled button that is off looks off.
+ *
+ * Vuetify keeps `bg-primary` on a disabled button (the utility layer outranks
+ * its own disabled colours) and lays a white veil at 46% on top: light blue
+ * with white letters, which reads as a button that works. Neutral fill and
+ * secondary ink, in both themes. A button that is loading keeps its colour: it
+ * is working, not off. Weightless: a page rule wins. */
+:where(
+  .v-btn--disabled:not(.v-btn--loading).v-btn--variant-elevated,
+  .v-btn--disabled:not(.v-btn--loading).v-btn--variant-flat
+) {
+  background: rgba(var(--v-theme-on-surface), 0.12);
+  color: rgba(var(--v-theme-on-surface), 0.6);
+}
+
+:where(
+    .v-btn--disabled:not(.v-btn--loading).v-btn--variant-elevated,
+    .v-btn--disabled:not(.v-btn--loading).v-btn--variant-flat
+  )
+  > .v-btn__overlay {
+  opacity: 0;
 }
 
 /* ───────────────────────────────────────────────────────────────────────────
@@ -294,4 +492,78 @@
   min-height: 32px;
   display: inline-flex;
   align-items: center;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+ * A chip never gives up its label.
+ *
+ * `.v-chip` carries `overflow: hidden` and `white-space: nowrap`, and inside a
+ * flex row (a card title on the left, «Más barata» on the right) it is a flex
+ * item with the default `flex-shrink: 1`. A long title took the chip's width
+ * and its label was cut mid-word («Más barat|», /llevar-dolares-o-reales-a-brasil,
+ * reported 2026-11-30). A chip is a short label: it keeps its width and the
+ * text beside it wraps instead. And a chip wider than its whole row (a sentence in a
+ * chip, 8 of them on six templates) wraps onto a second line instead of clipping:
+ * Vuetify's fixed per-density `height` becomes a minimum, so a one-line chip keeps its
+ * exact size.
+ *
+ * `scripts/chip-clip-audit.mjs` sweeps every template for clipped chip labels
+ * (FIX=1 measures this rule — keep its FIX_CSS in step);
+ * tests/unit/chipNeverShrinks.test.ts keeps the rule here.
+ * ─────────────────────────────────────────────────────────────────────────── */
+:where(.v-chip, .v-badge__badge) {
+  flex-shrink: 0;
+}
+:where(.v-chip) {
+  height: auto;
+  min-height: var(--v-chip-height);
+  white-space: normal;
+}
+:where(.v-chip--density-comfortable) {
+  min-height: calc(var(--v-chip-height) - 4px);
+}
+:where(.v-chip--density-compact) {
+  min-height: calc(var(--v-chip-height) - 8px);
+}
+
+/* A chip that wraps still has to look like a chip.
+ *
+ * The rule above lets a long label wrap instead of clipping, and Vuetify gives a chip
+ * `padding: 0 Npx` — horizontal only, because its fixed height used to centre the one line.
+ * A wrapped chip then pressed its two or three lines flat against its own top and bottom
+ * edge, inside a 9999px pill that turned into an oval (owner, «Sin papeles (validación
+ * online)» in a table of /tarjetas-sin-recibo-de-sueldo-uruguay, 2026-11-30):
+ *
+ * - `padding-block: 0.25em` is the room a wrapped label needs, and it fits inside every
+ *   size's own height (x-small: 15px line + 2 × 2.5px = 20px), so a one-line chip keeps
+ *   its exact size.
+ * - The radius is half the chip's OWN height token instead of 9999px, so two lines read as a
+ *   rounded rectangle, not an oval. That rule needs a cascade layer and this file stays
+ *   layer-free (tests/unit/breadcrumbsCss.test.ts), so it lives in critical.css.
+ * - `text-wrap: balance` splits the label into even lines rather than one word alone.
+ * - Inside an element that asked for `text-no-wrap` (a table cell), the chip does not wrap.
+ */
+:where(.v-chip) {
+  padding-block: 0.25em;
+  text-wrap: balance;
+}
+:where(.text-no-wrap) :where(.v-chip) {
+  white-space: nowrap;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+ * A call to action whose label may take two lines (the closing buttons of the guides and
+ * of CasasComparativa): a 44px touch floor, room above and below a wrapped label, never
+ * wider than its column. Eight pages wrote this pair of rules in their scoped CSS.
+ * One class, unlayered: it beats the weightless button rules above and Vuetify's layers.
+ */
+.cu-cta-btn {
+  height: auto;
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+}
+.cu-cta-btn .v-btn__content {
+  white-space: normal;
+  padding-block: 8px;
 }

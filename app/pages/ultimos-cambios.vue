@@ -2,7 +2,7 @@
   <VContainer class="py-6 changes-page">
     <VRow justify="center">
       <VCol cols="12" lg="10">
-        <VCard class="overflow-hidden mb-5 changes-hero-card" elevation="4">
+        <VCard variant="elevated" class="overflow-hidden mb-5 changes-hero-card" elevation="4">
           <div class="changes-hero on-dark pa-6 pa-md-8">
             <div class="changes-hero__layout">
               <div class="d-flex align-center ga-4">
@@ -425,6 +425,7 @@ defineOgImageComponent('Cambio', {
 }
 
 .changes-hero__icon {
+  /* on-dark */
   border: 1px solid rgba(255, 255, 255, 0.28);
   background: rgba(6, 26, 42, 0.38);
 }
@@ -555,7 +556,7 @@ defineOgImageComponent('Cambio', {
   padding: 5px 8px;
   border: 1px solid rgba(var(--v-theme-primary), 0.26);
   border-radius: 8px;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -565,7 +566,7 @@ defineOgImageComponent('Cambio', {
   padding: 5px 9px;
   border-radius: 8px;
   background: rgba(var(--v-theme-primary), 0.1);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.75rem;
 }
 
@@ -633,12 +634,12 @@ defineOgImageComponent('Cambio', {
 }
 
 .house-link {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
 }
 
 .house-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .old-rate {

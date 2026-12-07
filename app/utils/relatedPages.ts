@@ -333,6 +333,27 @@ export const OPPORTUNITY_RELATED = {
  * `tests/unit/relatedPages.test.ts` fails if any target here stops existing.
  */
 export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freeze({
+  // Las tres páginas sueltas con más entradas (GA4, 28/11/2026) llevan el bloque de arriba
+  // (`RelatedInline`) desde ese día: su siguiente pregunta es la que la propia página nombra al final,
+  // a 12–27 pantallas en el celular. El motor elegía vecinas por palabras («deuda» → gastos comunes,
+  // auto con deuda); acá van las que la página misma recomienda.
+  '/que-pasa-si-no-pago-antel': [
+    '/factura-de-ute-uruguay',
+    '/factura-de-ose-uruguay',
+    '/salir-del-clearing',
+    '/saldar-deudas-uruguay',
+    '/defensa-al-consumidor-uruguay',
+  ],
+  '/denunciar-ruidos-molestos-uruguay': [
+    '/a-quien-le-reclamo-uruguay',
+    '/defensa-al-consumidor-uruguay',
+    '/alquilar-en-uruguay',
+  ],
+  '/trabajo-para-menores-de-edad-uruguay': [
+    '/cuanto-me-tienen-que-pagar-uruguay',
+    '/denunciar-trabajo-en-negro-uruguay',
+    '/salud-financiera',
+  ],
   // Used cars: the buyer's next questions are debts, fines, running costs and the licence.
   '/autos-usados-uruguay': [
     '/oportunidades-autos-usados-uruguay',
@@ -412,9 +433,19 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
   ],
   '/tarjetas-de-debito-uruguay': [
     '/tarjetas-de-credito-uruguay',
+    '/tarjetas-sin-recibo-de-sueldo-uruguay',
     '/cobrar-en-dolares-gastar-en-pesos',
     '/retirar-efectivo-uruguay',
     '/mejores-bancos-uruguay',
+  ],
+  // Quien no cobra sueldo: lo que sigue es el ranking de débito (la mitad de la respuesta), el de
+  // crédito, los descuentos que valen con débito y el préstamo, que pide los mismos papeles.
+  '/tarjetas-sin-recibo-de-sueldo-uruguay': [
+    '/tarjetas-de-debito-uruguay',
+    '/tarjetas-de-credito-uruguay',
+    '/que-banco-tiene-mas-descuentos-uruguay',
+    '/prestamo-sin-recibo-de-sueldo-uruguay',
+    '/facturar-en-monotributo-uruguay',
   ],
   '/mejores-bancos-uruguay': [
     '/tarjetas-de-credito-uruguay',
@@ -518,6 +549,15 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/primer-alquiler-uruguay',
     '/alquilar-sin-recibo-de-sueldo',
   ],
+  // El termómetro (y su informe mensual, que cuelga de la misma clave): la serie entera de cada
+  // mercado y el aviso por aviso, que es lo que el veredicto resume.
+  '/termometro-del-mercado-uruguay': [
+    '/evolucion-precio-alquileres-uruguay',
+    '/evolucion-precio-autos-usados-uruguay',
+    '/evolucion-precio-viviendas-uruguay',
+    '/cambios-de-precio-uruguay',
+    '/historico',
+  ],
   // Search and preparation are two parts of the same housing journey. Keep
   // both directions explicit instead of letting generic price keywords choose.
   '/alquileres-uruguay': [
@@ -594,6 +634,55 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
   // Lo que r/uruguay dijo que le cambió la vida: el lector sigue comparando precios de compras de
   // la casa y del día a día. Ninguna ruta de su propio tema (alquiler y vivienda): «Más sobre este
   // tema» ya las muestra y RelatedPages las descartaría (temaVecinosRutas).
+  // Quien recorre emprendimientos de Instagram está comprando algo chico o un regalo, y antes de
+  // pagarle a una cuenta conviene saber qué hacer si sale mal.
+  // Quien compara una computadora usada está por gastar en tecnología y le compra a un particular:
+  // antes de pagar conviene saber qué hacer si sale mal, y si el precio de la tienda es real. Las
+  // vecinas de su propio tema (celulares, la calculadora de importación, tiendas online) ya las
+  // muestra «Más sobre este tema», y la tabla de componentes va en la barra de la familia: acá no
+  // se repiten (RelatedPages las descartaría).
+  // Quien compara una cortadora o un tractor está por equipar la casa y suele comprarle a un
+  // particular o a una tienda que no conoce (4/12/2026).
+  '/cortadoras-de-cesped-uruguay': [
+    '/tiendas-online-uruguay',
+    '/estafas-uruguay',
+    '/cambios-de-precio-uruguay',
+    '/ciberlunes-y-black-friday-uruguay',
+  ],
+  '/computadoras-usadas-uruguay': [
+    '/estafas-uruguay',
+    '/ciberlunes-y-black-friday-uruguay',
+    '/cambios-de-precio-uruguay',
+    '/sillas-escritorio-uruguay',
+    '/mercado-it-uruguay',
+  ],
+  // Las dos páginas nuevas de la familia (24/11/2026): las mismas vecinas que el directorio. Las
+  // hermanas de la familia y las del tema ya las muestran la barra y «Más sobre este tema».
+  '/oportunidades-computadoras-usadas-uruguay': [
+    '/estafas-uruguay',
+    '/ciberlunes-y-black-friday-uruguay',
+    '/cambios-de-precio-uruguay',
+    '/sillas-escritorio-uruguay',
+  ],
+  '/precios-notebooks-usadas-uruguay': [
+    '/ciberlunes-y-black-friday-uruguay',
+    '/cambios-de-precio-uruguay',
+    '/sillas-escritorio-uruguay',
+    '/mercado-it-uruguay',
+  ],
+  '/precios-componentes-pc-uruguay': [
+    '/ciberlunes-y-black-friday-uruguay',
+    '/cambios-de-precio-uruguay',
+    '/sillas-escritorio-uruguay',
+    '/estafas-uruguay',
+  ],
+  '/emprendimientos-de-instagram-uruguay': [
+    '/tiendas-online-uruguay',
+    '/estafas-uruguay',
+    '/productos-que-te-cambian-la-vida-uruguay',
+    '/ciberlunes-y-black-friday-uruguay',
+    '/cambios-de-precio-uruguay',
+  ],
   '/productos-que-te-cambian-la-vida-uruguay': [
     '/sillas-escritorio-uruguay',
     '/precios-de-supermercado-uruguay',

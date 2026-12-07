@@ -260,7 +260,7 @@ import type { Guide } from './guides'
 export const redditGuides: readonly Guide[] = [
   {
     slug: 'no-pagar-prestamo-e-irse-del-pais-uruguay',
-    title: 'No pagar un préstamo no es delito (art. 52)',
+    title: '¿Qué pasa si no pago un préstamo y me voy?',
     description:
       'No pagar un préstamo no es delito: la Constitución prohíbe la prisión por deudas (art. 52). Hay juicio ejecutivo y embargo, e irte del país no lo borra.',
     tag: 'DEUDA',
@@ -1541,7 +1541,7 @@ export const redditGuides: readonly Guide[] = [
   },
   {
     slug: 'hacer-un-testamento-uruguay',
-    title: 'Cómo hacer un testamento en Uruguay',
+    title: 'Testamento: con hijos no podés dejar todo',
     description:
       'Con hijos, la legítima ya reserva la mayor parte y sólo disponés del resto; el honorario notarial no tiene arancel único, así que se pide presupuesto.',
     tag: 'TESTAMENTO',
@@ -1600,6 +1600,14 @@ export const redditGuides: readonly Guide[] = [
       {
         name: 'Revisar tras cambios de vida',
         text: 'Actualizá o revocá el testamento si te casás, te divorciás, nacen hijos o cambia tu patrimonio de forma importante.',
+      },
+    ],
+    sources: [
+      {
+        label:
+          'Código Civil art. 887 — con un hijo "la porción legitimaria será la mitad de los bienes; si hay dos hijos, las dos terceras partes; si hay tres o más hijos, las tres cuartas partes", y sin descendientes "la mitad de la herencia será la legítima de los ascendientes"',
+        url: 'https://www.impo.com.uy/bases/codigo-civil/16603-1994/887',
+        publisher: 'IMPO — Código Civil',
       },
     ],
   },
@@ -3129,7 +3137,7 @@ export const redditGuides: readonly Guide[] = [
   },
   {
     slug: 'plazo-fijo-en-uruguay-conviene',
-    title: '¿Conviene un plazo fijo en Uruguay?',
+    title: 'Plazo fijo: lo cubre la garantía de COPAB',
     description:
       'COPAB cubre hasta UI 250.000 en pesos y US$ 10.000 en dólares, por persona e institución, y los intereses suelen pagar IRPF. La tasa real y la liquidez.',
     tag: 'PLAZO FIJO',
@@ -3164,6 +3172,20 @@ export const redditGuides: readonly Guide[] = [
       { label: 'Calculadora de plazo fijo', to: '/herramientas/calculadora-plazo-fijo' },
       { label: 'Conversor de Unidad Indexada', to: '/herramientas/conversor-unidad-indexada' },
       { label: 'Bonos y renta fija', to: '/guias/bonos-y-renta-fija-uruguay' },
+    ],
+    sources: [
+      {
+        label:
+          'COPAB, Depósitos cubiertos — qué ampara el Fondo de Garantía de Depósitos Bancarios',
+        url: 'https://www.copab.org.uy/innovaportal/v/311/1/web/depositos-cubiertos.html',
+        publisher: 'COPAB',
+      },
+      {
+        label:
+          'COPAB, Cobertura — los topes vigentes por persona y por institución, que es donde se chequean los montos que publica esta guía',
+        url: 'https://www.copab.org.uy/innovaportal/v/308/1/web/cobertura.html',
+        publisher: 'COPAB',
+      },
     ],
   },
   {
@@ -3229,7 +3251,7 @@ export const redditGuides: readonly Guide[] = [
   },
   {
     slug: 'bonos-y-renta-fija-uruguay',
-    title: 'Bonos y renta fija en Uruguay: guía básica',
+    title: 'Bonos y renta fija: no son un depósito',
     description:
       'El bono se vende antes del vencimiento a precio de mercado y sin la garantía de COPAB que sí cubre al plazo fijo. Soberanos, LRM y los tres riesgos.',
     tag: 'RENTA FIJA',
@@ -3266,6 +3288,20 @@ export const redditGuides: readonly Guide[] = [
       {
         label: 'Invertir en la bolsa de USA',
         to: '/guias/invertir-en-la-bolsa-de-usa-desde-uruguay',
+      },
+    ],
+    sources: [
+      {
+        label:
+          'BROU, Instrumentos Financieros — los títulos que el banco ofrece comprar y vender en el mercado, en su sección de inversiones y no en la de depósitos',
+        url: 'https://www.brou.com.uy/personas/inversiones/instrumentos-financieros',
+        publisher: 'BROU',
+      },
+      {
+        label:
+          'COPAB, Depósitos excluidos — qué queda fuera del Fondo de Garantía de Depósitos Bancarios',
+        url: 'https://www.copab.org.uy/innovaportal/v/312/1/web/depositos-excluidos.html',
+        publisher: 'COPAB',
       },
     ],
   },
@@ -3506,7 +3542,7 @@ export const redditGuides: readonly Guide[] = [
   },
   {
     slug: 'jubilacion-y-afap-como-funciona-uruguay',
-    title: 'Jubilación y AFAP en Uruguay: cómo funciona',
+    title: 'Jubilación y AFAP: no a todos les entra',
     description:
       'Si empezaste a trabajar antes de diciembre de 2023, ganás por debajo del tope A y nunca hiciste la opción del art. 8, hoy no te entra nada a una AFAP.',
     tag: 'JUBILACIÓN',
@@ -3670,6 +3706,12 @@ export const redditGuides: readonly Guide[] = [
       {
         heading: 'Banco tradicional o fintech: en qué se diferencian',
         body: 'El BROU y los bancos privados ofrecen la estructura más completa: sucursales, crédito, cuentas en dólares, atención presencial. Las fintech y billeteras suelen ganar en comodidad digital, apertura rápida y a veces menos comisiones, pero no siempre son bancos ni ofrecen todos los servicios ni la misma protección. Un dato clave: los depósitos en bancos están alcanzados por la garantía de la COPAB hasta ciertos límites, algo que no necesariamente cubre a una billetera. Para elegir, cruzá qué uso le vas a dar con la protección y el costo. En Cambio Uruguay tenés una comparativa de los mejores bancos que te ayuda a decidir. Esta guía es informativa y general y no sustituye el asesoramiento profesional: confirmá las condiciones vigentes con cada banco y con fuentes oficiales como el Banco Central del Uruguay antes de decidir.',
+        links: [
+          {
+            label: '¿Qué sucursales de Itaú tienen caja?',
+            to: '/guias/sucursales-itau-con-caja-uruguay',
+          },
+        ],
       },
     ],
     related: [
@@ -4004,7 +4046,7 @@ export const redditGuides: readonly Guide[] = [
     description:
       'Hasta USD 200 de EE.UU. no pagás IVA, y es todo o nada: con USD 201 pagás sobre el total. Más la franquicia anual de USD 800 en hasta 3 envíos.',
     tag: 'IMPORTACIÓN',
-    updatedAt: '2026-07-20',
+    updatedAt: '2026-11-23',
     sections: [
       {
         heading: 'Amazon, EE.UU. y por qué el origen importa',
@@ -4023,8 +4065,8 @@ export const redditGuides: readonly Guide[] = [
         body: 'Además de la exoneración de EE.UU., tenés la franquicia anual de USD 800 en hasta 3 envíos por año calendario, con tope de 20 kg por envío, exenta de aranceles. Para una compra de EE.UU. de hasta USD 200, la franquicia combinada con la exoneración de IVA hace que el impuesto sea mínimo o nulo (te queda el costo del courier). Si tu compra supera los USD 200 pero no los USD 800, podés usar la franquicia igual: te ahorrás aranceles, pero pagás IVA sobre el total. Y por encima de USD 800 el envío pasa al régimen general, que es una importación formal.',
       },
       {
-        heading: 'El cambio de octubre de 2026: el vendedor registrado',
-        body: 'Hay una condición nueva que ya corre. Para que una compra de EE.UU. mantenga la exoneración de IVA, el emisor de la factura (el vendedor o la plataforma, no el courier) tiene que figurar en el registro de empresas extranjeras de la Aduana. Las fechas no coinciden: la RG DNA 21/2026 lo hizo exigible desde el 1 de octubre de 2026, después de dos prórrogas, y la página de franquicia de la Aduana lo anuncia "a partir del 3 de noviembre", que es cuando arranca la validación automática del sistema (RG DNA 26/2026). Contá con que ya se exige. Si el vendedor no está registrado, el envío paga IVA aunque sea de EE.UU. y esté por debajo de USD 200. Desde el 5 de octubre la lista ya no depende sólo de que cada empresa se presente: la Aduana puede sumar vendedores de oficio, tu courier puede pedir el alta de uno que falta y la Aduana tiene que publicar la lista en su sitio. Antes de una compra grande, fijate que el vendedor esté en esa lista. Es la diferencia entre pagar o no pagar el IVA, así que no la pases por alto.',
+        heading: 'Desde febrero de 2027: el vendedor registrado',
+        body: 'A partir del 1.º de febrero de 2027, para mantener la exoneración de IVA en envíos elegibles de EE.UU. de hasta US$ 200, el emisor de la factura (el vendedor o la plataforma, no el courier) deberá estar registrado ante la Aduana. Así lo confirma su página de Envíos Postales Internacionales, consultada el 23 de noviembre de 2026. Hasta esa fecha el registro no es exigible para esa exoneración; siguen vigentes las demás condiciones. Cuando se exija, un vendedor no registrado hará que el envío pague IVA aunque no supere US$ 200. Tu courier puede pedir el alta de un vendedor que falta y la Aduana publica la lista de registrados: revisala antes de comprar.',
       },
       {
         heading: 'Estimá el costo y desconfiá de las páginas viejas',
@@ -4060,8 +4102,8 @@ export const redditGuides: readonly Guide[] = [
         a: 'No. El valor que se mira es el total de la factura de compra: producto, sales tax y el envío que figure en la propia factura de Amazon. El flete que el courier te cobra por separado no forma parte de ese valor. Sumá bien lo que Amazon incluye en tu comprobante para no cruzar los USD 200 sin querer.',
       },
       {
-        q: '¿Qué es lo del "vendedor registrado" desde octubre de 2026?',
-        a: 'Para conservar la exoneración de IVA en compras de EE.UU., el emisor de la factura (el vendedor o la plataforma) tiene que figurar en el registro de empresas extranjeras de la Aduana. Se exige desde el 1 de octubre de 2026 (RG DNA 21/2026), y la validación automática del sistema arranca el 3 de noviembre (RG DNA 26/2026). Si no figura, el envío paga IVA aunque sea de EE.UU. y esté por debajo de USD 200. Vos no podés registrarlo, pero desde el 5 de octubre tu courier puede pedir que lo agreguen; antes de una compra importante, revisá la lista que publica la Aduana.',
+        q: '¿Desde cuándo se exige el vendedor registrado?',
+        a: 'Desde el 1.º de febrero de 2027, según el aviso vigente de Aduanas, el emisor de la factura deberá estar registrado para conservar la exoneración de IVA en envíos elegibles de EE.UU. de hasta US$ 200. Hasta entonces no se exige el registro para esa exoneración. Vos no podés registrarlo, pero tu courier puede pedir que lo agreguen; revisá la lista publicada por Aduanas.',
       },
       {
         q: 'Si Amazon me lo manda por correo común en vez de courier, ¿cambia algo?',
@@ -4087,14 +4129,13 @@ export const redditGuides: readonly Guide[] = [
         publisher: 'Dirección Nacional de Aduanas',
       },
       {
-        label:
-          'Resolución General 21/2026 — prórroga del registro de vendedores al 1.º de octubre de 2026',
-        url: 'https://www.aduanas.gub.uy/innovaportal/file/28613/1/rg-21-2026.pdf',
+        label: 'Aduanas — registro del emisor exigible desde el 1.º de febrero de 2027',
+        url: 'https://www.aduanas.gub.uy/innovaportal/v/28219/9/innova.front/compras-web-y-envios.html',
         publisher: 'Dirección Nacional de Aduanas',
       },
       {
         label:
-          'Resolución General 26/2026 — alta de vendedores de oficio y a pedido del operador postal, lista publicada por la DNA y validación automática desde el 3/11/2026',
+          'Resolución General 26/2026 — alta de vendedores de oficio y a pedido del operador postal, lista publicada por la DNA',
         url: 'https://www.aduanas.gub.uy/innovaportal/file/28724/1/rg-26-2026-exoneracion-iva-encomiendas-postales.pdf',
         publisher: 'Dirección Nacional de Aduanas',
       },

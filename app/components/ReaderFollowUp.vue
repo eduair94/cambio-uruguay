@@ -7,33 +7,53 @@
       </div>
       <ShareButtons label variant="outlined" color="primary" placement="content_end" />
     </div>
-    <NewsletterCapture v-if="kind === 'newsletter'" />
+    <!-- Experimento A/B `seguimiento` (utils/abTests.ts): en el brazo `b`, donde la página tiene
+         tema (una alerta de avisos declarada por la página, o el aviso de jubilaciones), esa
+         invitación en vez del newsletter del dólar. Todo esto es del navegador (ClientOnly), así
+         que elegir después de montar no mueve nada que ya estuviera pintado. -->
+    <ClientOnly v-if="kind === 'newsletter'">
+      <template v-if="mounted">
+        <TopicFollowUp v-if="topicChoice" :alert="topicChoice.alert" :topic="topicChoice.topic" />
+        <NewsletterCapture v-else />
+      </template>
+    </ClientOnly>
     <ClientOnly v-else>
       <section
-        v-if="allowed && auth.ready && configured && !completed && !checkingAlerts"
+        v-if="allowed && (auth.ready || !configured) && !completed && !checkingAlerts"
         ref="element"
         class="reader-followup-account"
         aria-labelledby="reader-followup-title"
         data-testid="account-invitation"
       >
         <h2 id="reader-followup-title">{{ t('readerFollowUp.accountTitle') }}</h2>
-        <p>{{ t('readerFollowUp.accountLead') }}</p>
-        <div class="reader-followup-actions">
-          <VBtn v-if="!auth.isLoggedIn" color="primary" prepend-icon="mdi-google" @click="login">
-            {{ t('readerFollowUp.google') }}
-          </VBtn>
-          <VBtn
-            v-else
-            :to="localePath({ path: '/cuenta', query: { tab: 'alerts' } })"
-            color="primary"
-            prepend-icon="mdi-bell-outline"
-            @click="engage('configure_alerts')"
-          >
-            {{ t('readerFollowUp.alerts') }}
-          </VBtn>
-          <VBtn variant="text" @click="dismiss">{{ t('readerFollowUp.dismiss') }}</VBtn>
-        </div>
-        <p class="reader-followup-control">{{ t('readerFollowUp.control') }}</p>
+        <!-- Con sesión: al panel de alertas. Sin sesión: la alerta por correo, sin cuenta
+             (GuestRateAlert, pedido del 1/12/2026), y Google queda como la vía con favoritos y push. -->
+        <template v-if="auth.isLoggedIn">
+          <p>{{ t('readerFollowUp.accountLead') }}</p>
+          <div class="reader-followup-actions">
+            <VBtn
+              :to="localePath({ path: '/cuenta', query: { tab: 'alerts' } })"
+              color="primary"
+              prepend-icon="mdi-bell-outline"
+              @click="engage('configure_alerts')"
+            >
+              {{ t('readerFollowUp.alerts') }}
+            </VBtn>
+            <VBtn variant="text" @click="dismiss">{{ t('readerFollowUp.dismiss') }}</VBtn>
+          </div>
+          <p class="reader-followup-control">{{ t('readerFollowUp.control') }}</p>
+        </template>
+        <template v-else>
+          <p>{{ t('readerFollowUp.guestLead') }}</p>
+          <GuestRateAlert @focusin.once="engage('guest_alert')" />
+          <p class="reader-followup-control">{{ t('readerFollowUp.guestControl') }}</p>
+          <div class="reader-followup-actions">
+            <VBtn v-if="configured" variant="text" prepend-icon="mdi-google" @click="login">
+              {{ t('readerFollowUp.google') }}
+            </VBtn>
+            <VBtn variant="text" @click="dismiss">{{ t('readerFollowUp.dismiss') }}</VBtn>
+          </div>
+        </template>
       </section>
     </ClientOnly>
   </div>
@@ -41,6 +61,8 @@
 
 <script setup lang="ts">
 import { followUpForPath } from '~/utils/engagement'
+import { followUpTopicForPath } from '~/utils/followUpTopic'
+import { abAssignments } from '~/utils/abTests'
 
 const route = useRoute()
 const { t } = useI18n()
@@ -48,6 +70,30 @@ const localePath = useLocalePath()
 const auth = useAuthStore()
 const configured = Boolean(useRuntimeConfig().public.firebase?.apiKey)
 const kind = computed(() => followUpForPath(route.path))
+const mounted = ref(false)
+const segArm = ref<'a' | 'b' | null>(null)
+onMounted(() => {
+  segArm.value = abAssignments().seguimiento ?? null
+  mounted.value = true
+})
+const followUpAlert = useFollowUpAlert()
+/**
+ * Qué invitación por tema le toca a esta página en el brazo `b` (null = la de siempre). En la guía
+ * del aumento de jubilaciones, quien está en el brazo `b` de `jubilaciones` ya tiene el mismo aviso
+ * arriba: no se repite abajo.
+ */
+const topicChoice = computed(() => {
+  if (segArm.value !== 'b') return null
+  if (followUpAlert.value) return { alert: followUpAlert.value, topic: null }
+  const topic = followUpTopicForPath(route.path)
+  if (!topic) return null
+  if (
+    route.path.endsWith('/guias/aumento-de-jubilaciones-uruguay') &&
+    abAssignments().jubilaciones === 'b'
+  )
+    return null
+  return { alert: null, topic }
+})
 const privatePage = computed(() => {
   const guards = [route.meta.middleware].flat()
   return guards.includes('auth')
@@ -91,8 +137,11 @@ watch(
 </script>
 
 <style scoped>
+/* Abajo también: es lo último de la página cuando no hay anuncio de cierre (sin relleno, sin
+   anuncios o en rutas sin anuncios), y sin margen la tarjeta quedaba pegada al pie. Con el anuncio
+   detrás los márgenes colapsan y el aire entre los dos sigue siendo el del anuncio. */
 .reader-followup {
-  margin-top: 32px;
+  margin-block: 32px 40px;
 }
 .reader-followup-share {
   display: flex;

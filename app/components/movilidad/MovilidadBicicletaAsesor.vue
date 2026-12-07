@@ -113,7 +113,11 @@
           >.
         </p>
 
-        <p v-if="loading" class="asesor__state">Buscando entre las bicicletas con ficha…</p>
+        <LoadingState
+          v-if="loading"
+          variant="block"
+          label="Buscando entre las bicicletas con ficha…"
+        />
         <p v-else-if="error || !candidatos.length" class="asesor__state">
           El asesor se está actualizando: todavía no tenemos fichas técnicas leídas. Mientras tanto,
           el directorio de abajo filtra por precio, tipo y marca.
@@ -195,8 +199,7 @@
       </div>
     </div>
 
-    <details class="asesor__rules">
-      <summary>Cómo elegimos</summary>
+    <CollapsibleSection class="asesor__rules" title="Cómo elegimos">
       <ul>
         <li>
           <strong>Autonomía real:</strong> contamos el
@@ -231,7 +234,7 @@
           Facebook, y nunca uno con precio dudoso. Confirmá los datos en el aviso antes de comprar.
         </li>
       </ul>
-    </details>
+    </CollapsibleSection>
   </div>
 </template>
 

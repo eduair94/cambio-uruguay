@@ -48,7 +48,12 @@ const distance = (value: number) =>
   <section class="nearby-services" data-testid="property-nearby" :aria-label="t('nearbyTitle')">
     <h2>{{ t('nearbyTitle') }}</h2>
     <p class="nearby-services__intro">{{ t('nearbyIntro') }}</p>
-    <p v-if="status === 'pending' || status === 'idle'" role="status">{{ t('nearbyLoading') }}</p>
+    <LoadingState
+      v-if="status === 'pending' || status === 'idle'"
+      variant="skeleton"
+      type="list-item-two-line@3"
+      :label="t('nearbyLoading')"
+    />
     <div v-else-if="error || !data || data.status === 'unavailable'" role="status">
       <p>{{ t('nearbyUnavailable') }}</p>
       <VBtn variant="text" prepend-icon="mdi-refresh" @click="refresh()">{{ t('retry') }}</VBtn>
@@ -85,8 +90,11 @@ const distance = (value: number) =>
           <p v-else class="nearby-services__empty">{{ t('noneRecorded') }}</p>
         </li>
       </ul>
-      <details v-if="alternatives.length" class="nearby-services__alternatives">
-        <summary>{{ t('morePlaces') }}</summary>
+      <CollapsibleSection
+        v-if="alternatives.length"
+        class="nearby-services__alternatives"
+        :title="t('morePlaces')"
+      >
         <div v-for="category in alternatives" :key="category.id">
           <h3>{{ t(category.id) }}</h3>
           <ul>
@@ -99,12 +107,15 @@ const distance = (value: number) =>
             </li>
           </ul>
         </div>
-      </details>
+      </CollapsibleSection>
       <p class="nearby-services__note">{{ t('nearbyCaveat') }}</p>
-      <details class="nearby-services__attribution">
-        <summary>
-          © OpenStreetMap <span v-if="dataDate">· {{ t('nearbyData', { date: dataDate }) }}</span>
-        </summary>
+      <CollapsibleSection class="nearby-services__attribution">
+        <template #title>
+          <span>
+            © OpenStreetMap
+            <span v-if="dataDate">· {{ t('nearbyData', { date: dataDate }) }}</span>
+          </span>
+        </template>
         <p>{{ t('nearbyCoverage') }}</p>
         <p>{{ t('areaCenter') }}</p>
         <template v-if="recorded.length">
@@ -133,7 +144,7 @@ const distance = (value: number) =>
             >Geofabrik</a
           >
         </p>
-      </details>
+      </CollapsibleSection>
     </template>
   </section>
 </template>
@@ -144,8 +155,10 @@ const distance = (value: number) =>
   border-top: 1px solid rgba(var(--v-theme-on-surface), 0.14);
   scroll-margin-top: 100px;
 }
-:where(.nearby-services) :where(h2, h3, p, ul) {
-  margin: 0;
+@layer vuetify-overrides.cu-reset {
+  :where(.nearby-services) :where(h2, h3, p, ul) {
+    margin: 0;
+  }
 }
 .nearby-services h2 {
   font-size: 1.25rem;
@@ -193,8 +206,7 @@ const distance = (value: number) =>
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
 }
-.nearby-services a,
-.nearby-services summary {
+.nearby-services a {
   color: rgb(var(--v-theme-link));
   min-height: 44px;
 }
@@ -207,11 +219,6 @@ const distance = (value: number) =>
 }
 .nearby-services__place > a {
   flex-shrink: 0;
-}
-.nearby-services summary {
-  padding-block: 12px;
-  cursor: pointer;
-  font-size: 0.85rem;
 }
 .nearby-services .nearby-services__empty {
   margin-top: 4px;
@@ -228,12 +235,13 @@ const distance = (value: number) =>
   margin-bottom: 8px;
   font-size: 0.85rem;
 }
+.nearby-services__alternatives,
 .nearby-services__attribution {
+  margin-top: 16px;
+}
+.nearby-services__attribution :is(p, li) {
   font-size: 0.8rem;
   line-height: 1.5;
-}
-.nearby-services__attribution summary {
-  color: rgba(var(--v-theme-on-surface), 0.78);
 }
 .nearby-services__attribution p + p {
   margin-top: 8px;
@@ -251,9 +259,9 @@ const distance = (value: number) =>
   padding-block: 8px;
 }
 .nearby-services__route {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-line);
 }
-.nearby-services :is(a, summary):focus-visible {
+.nearby-services a:focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: 3px;
 }

@@ -31,7 +31,10 @@ export function normalizeShareText(value: unknown, maxLength: number): string {
 
 // Public `noindex` pages that exist to be shared. EXCLUDED_ROUTES keeps them out of the menu and
 // the sitemap, but it also lists truly private pages (/cuenta), so it cannot mean "do not share".
-const SHAREABLE_EXCLUDED: ReadonlySet<string> = new Set(['/autos-usados-uruguay/comparar'])
+const SHAREABLE_EXCLUDED: ReadonlySet<string> = new Set([
+  '/autos-usados-uruguay/comparar',
+  '/motos-usadas-uruguay/comparar',
+])
 const staticRoutes = new Set([
   '/',
   ...navRoutes(),
@@ -78,7 +81,14 @@ const queryKeys: Record<string, Set<string>> = {
   '/autos-chocados-y-con-deuda-uruguay': carFilters,
   '/autos-usados-uruguay/comparar': keys('autos'),
   '/motos-usadas-uruguay': keys(
-    'marca modelo cilindrada tipo combustible departamento vendedor precioMaxUsd anioDesde anioHasta sort page'
+    'marca modelo cilindrada tipo combustible departamento vendedor precioMaxUsd anioDesde anioHasta q precioMinUsd kmMax ccMin ccMax color dias bajo sinRiesgo unicoDueno fuente sort page'
+  ),
+  '/motos-usadas-uruguay/comparar': keys('motos'),
+  '/computadoras-usadas-uruguay': keys(
+    'q tipo marca familia procesador placa dedicada ramMin ssd precioMinUsd precioMaxUsd departamento fuente sinFallas debajo dias marcaEquipo linea cpuAnio ramTipo discoMin pantalla vramMin estado vendedor conDatos monitor oportunidad evidencia orden pagina'
+  ),
+  '/oportunidades-computadoras-usadas-uruguay': keys(
+    'tipo evidencia marcaEquipo precioMaxUsd fuente orden pagina'
   ),
   '/alquileres-uruguay': rentalFilters,
   '/venta-viviendas-uruguay': propertyFilters,
@@ -95,7 +105,8 @@ const queryKeys: Record<string, Set<string>> = {
   '/mapa': keys('cash'),
   '/pizarra': keys('c'),
   '/newsletter/archivo': keys('p'),
-  '/cuanto-vale-mi-auto-uruguay': keys('marca modelo anio km version'),
+  '/cuanto-vale-mi-auto-uruguay': keys('marca modelo anio km version precio combustible'),
+  '/cuanto-vale-mi-moto-uruguay': keys('marca modelo electrica cc anio km precio'),
   '/que-auto-comprar-uruguay': keys(
     'presupuesto uso km personas caja combustible carroceria prioridad gastoMes'
   ),

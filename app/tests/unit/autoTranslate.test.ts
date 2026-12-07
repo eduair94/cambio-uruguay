@@ -176,11 +176,17 @@ describe('auto-translate: what a translated page may claim', () => {
     ])
   })
 
-  it('points the canonical at the page once translated, at Spanish when an extra locale has nothing', () => {
-    const translated = { translated: ['en', 'fr'], embargoed: false }
+  it('points the canonical at a Portuguese translation, at Spanish for every other one', () => {
+    const translated = { translated: ['en', 'fr', 'pt'], embargoed: false }
     const none = { translated: [], embargoed: false }
-    expect(canonicalTarget('en', '/guias/una', translated)).toBe('self')
-    expect(canonicalTarget('fr', '/guias/una', translated)).toBe('self')
+    // Since 2026-12-01 only Portuguese translations are pages of their own: the English and extra
+    // ones took Spanish searches from Uruguay (CANONICAL_TRANSLATION_LOCALES).
+    expect(canonicalTarget('pt', '/guias/una', translated)).toBe('self')
+    expect(canonicalTarget('en', '/guias/una', translated)).toBe('spanish')
+    expect(canonicalTarget('fr', '/guias/una', translated)).toBe('spanish')
+    // A page written in vue-i18n keeps its own word, translated or not.
+    expect(canonicalTarget('en', '/historico/brou/usd', translated)).toBe('keep')
+    expect(canonicalTarget('fr', '/mapa', translated)).toBe('keep')
     expect(canonicalTarget('es', '/guias/una', translated)).toBe('keep')
     // English and Portuguese of a Spanish-prose page: Spanish, whatever the page declared.
     expect(canonicalTarget('pt', '/guias/una', none)).toBe('spanish')
@@ -203,8 +209,11 @@ describe('auto-translate: what a translated page may claim', () => {
     // Spanish prose: /en and /pt canonicalise to Spanish, so they are not alternates.
     expect(hreflangLocales('/convertir/200-reales-a-pesos-uruguayos', none)).toEqual([])
     expect(hreflangLocales('/guias/una', none)).toEqual([])
-    // Machine-translated into English: English is announced, Portuguese is not.
-    expect(hreflangLocales('/guias/una', { translated: ['en'], embargoed: false })).toEqual(['en'])
+    // Machine-translated: only Portuguese is announced (CANONICAL_TRANSLATION_LOCALES).
+    expect(hreflangLocales('/guias/una', { translated: ['en'], embargoed: false })).toEqual([])
+    expect(hreflangLocales('/guias/una', { translated: ['en', 'pt'], embargoed: false })).toEqual([
+      'pt',
+    ])
     // Localized families and nav pages, and the vue-i18n pages whose canonical is pending.
     expect(hreflangLocales('/historico/brou/usd', none)).toEqual(['en', 'pt'])
     expect(hreflangLocales('/cotizacion/real', none)).toEqual(['en', 'pt'])
@@ -217,7 +226,7 @@ describe('auto-translate: what a translated page may claim', () => {
     ])
     // Extra locales follow the same rule as before.
     expect(hreflangLocales('/mapa', none)).toContain('fr')
-    expect(hreflangLocales('/guias/una', { translated: ['fr'], embargoed: false })).toEqual(['fr'])
+    expect(hreflangLocales('/guias/una', { translated: ['fr'], embargoed: false })).toEqual([])
   })
 
   it('sends an extra locale that does not have the page to the Spanish one, unrendered', () => {
@@ -228,8 +237,15 @@ describe('auto-translate: what a translated page may claim', () => {
     expect(untranslatedRedirect('fr', '/guias/una', { translated: ['fr'], embargoed: false })).toBe(
       null
     )
+    // Reserved by the change log but translated: rendered (canonical to Spanish), not redirected.
     expect(untranslatedRedirect('fr', '/guias/una', { translated: ['fr'], embargoed: true })).toBe(
+      null
+    )
+    expect(untranslatedRedirect('fr', '/guias/una', { translated: [], embargoed: true })).toBe(
       '/guias/una'
+    )
+    expect(canonicalTarget('fr', '/guias/una', { translated: ['fr'], embargoed: true })).toBe(
+      'spanish'
     )
     // vue-i18n pages are whole in every locale; English and Portuguese always answered.
     expect(untranslatedRedirect('fr', '/pizarra', none)).toBe(null)
@@ -268,29 +284,28 @@ describe('auto-translate: the sitemap', () => {
     ],
   })
 
-  it('adds the translated URLs of a Spanish-only page; extra hreflang stays in the <head>', () => {
+  it('adds the Portuguese translation of a Spanish-only page, and no other one', () => {
     const urls = keepCanonicalLocales([spanish('/guias/una'), { loc: '/de/guias/una' }], {
-      pages: new Map([['/guias/una', ['en', 'fr']]]),
+      pages: new Map([['/guias/una', ['en', 'fr', 'pt']]]),
       isEmbargoed: () => false,
     })
-    expect(urls.map(url => url.loc)).toEqual(['/guias/una', '/en/guias/una', '/fr/guias/una'])
+    // English and the extra locales canonicalise to Spanish (CANONICAL_TRANSLATION_LOCALES).
+    expect(urls.map(url => url.loc)).toEqual(['/guias/una', '/pt/guias/una'])
     const hreflangs = (url: unknown) =>
       (url as { alternatives?: Array<{ hreflang: string }> }).alternatives?.map(
         alternative => alternative.hreflang
       )
-    expect(hreflangs(urls[0])).toEqual(['es-ES', 'en-US', 'x-default'])
-    expect(hreflangs(urls[1])).toEqual(['es-ES', 'en-US', 'x-default'])
-    expect(hreflangs(urls[2])).toBeUndefined()
-    expect((urls[2] as { changefreq?: string }).changefreq).toBe('weekly')
+    expect(hreflangs(urls[0])).toEqual(['es-ES', 'pt-PT', 'x-default'])
+    expect(hreflangs(urls[1])).toEqual(['es-ES', 'pt-PT', 'x-default'])
+    expect((urls[1] as { changefreq?: string }).changefreq).toBe('weekly')
   })
 
-  it('strips the alternates of a translated extra URL that a source already listed', () => {
+  it('drops a translated extra URL that a source listed: it is not canonical of itself', () => {
     const urls = keepCanonicalLocales(
       [spanish('/guias/una'), { loc: '/fr/guias/una', alternatives: spanish('/x').alternatives }],
       { pages: new Map([['/guias/una', ['fr']]]), isEmbargoed: () => false }
     )
-    expect(urls.map(url => url.loc)).toEqual(['/guias/una', '/fr/guias/una'])
-    expect((urls[1] as { alternatives?: unknown }).alternatives).toBeUndefined()
+    expect(urls.map(url => url.loc)).toEqual(['/guias/una'])
   })
 
   // The memory translates the TEXT of a Spanish-only page too; its /en or /fr URL is still a 404.

@@ -13,7 +13,7 @@ depende de vos.
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Factura de OSE: por qué el saneamiento te cobra el agua dos veces
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         Antes del primer metro cúbico, un hogar con saneamiento ya paga
         <strong>{{ formatUYU(floorWithSaneamiento) }} por mes</strong> en cargos fijos:
         {{ formatUYU(fixed.agua.monto) }} de agua más {{ formatUYU(fixed.saneamiento.monto) }} de
@@ -22,7 +22,7 @@ depende de vos.
         importes son los del {{ decree.numero }}, vigente desde el {{ decree.vigenciaDesde }}.
       </p>
 
-      <VCard class="mechanism-card pa-5 pa-md-6" variant="flat">
+      <VCard class="cu-panel pa-5 pa-md-6" variant="flat">
         <div class="text-overline mb-3">Lo que pagás sin abrir una canilla</div>
         <div class="floor-grid">
           <div class="floor-item">
@@ -55,7 +55,7 @@ depende de vos.
         variable. Así los describe URSEA, el regulador del sector.
       </p>
 
-      <VCard variant="flat" class="table-card pa-0">
+      <VCard variant="flat" class="cu-panel pa-0">
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
             <tr>
@@ -66,7 +66,7 @@ depende de vos.
           </thead>
           <tbody>
             <tr v-for="c in components" :key="`${c.servicio}-${c.concepto}`">
-              <td data-label="Servicio">{{ c.servicio }}</td>
+              <td data-label="">{{ c.servicio }}</td>
               <td data-label="Concepto">
                 <strong>{{ c.concepto }}</strong>
               </td>
@@ -85,14 +85,14 @@ depende de vos.
         cuánta agua sale de tu casa: copia lo que se midió al entrar.
       </p>
 
-      <VCard variant="flat" class="quote-card pa-5 pa-md-6 mb-4">
+      <VCard variant="flat" class="cu-panel pa-5 pa-md-6 mb-4">
         <blockquote class="decree-quote mb-3">«{{ rule.citaDecreto }}»</blockquote>
         <p class="quote-attr mb-0">
           {{ decree.numero }}, vigente desde el {{ decree.vigenciaDesde }}.
         </p>
       </VCard>
 
-      <VCard variant="flat" class="warn-card pa-5">
+      <VCard variant="flat" class="warn-card cu-panel pa-5">
         <p class="card-title mb-2">Una precisión que las dos fuentes no dicen igual</p>
         <p class="mb-0">{{ rule.notaUrsea }}</p>
       </VCard>
@@ -105,14 +105,14 @@ depende de vos.
         Porque hay dos efectos que se multiplican, y ninguno de los dos es proporcional al consumo.
       </p>
       <div class="rule-list">
-        <VCard variant="flat" class="rule-card pa-5">
+        <VCard variant="flat" class="cu-panel pa-5">
           <p class="card-title mb-2">1. El cargo variable es escalonado y creciente</p>
           <p class="mb-0">
             El precio del metro cúbico sube por tramos de consumo, así que los metros de más de un
             mes cargado no valen lo mismo que los primeros: caen en un tramo más caro.
           </p>
         </VCard>
-        <VCard variant="flat" class="rule-card pa-5">
+        <VCard variant="flat" class="cu-panel pa-5">
           <p class="card-title mb-2">2. Ese cargo variable, ya encarecido, se cobra dos veces</p>
           <p class="mb-0">
             Si tenés saneamiento, el {{ rule.porcentaje }} % del cargo variable de agua se vuelve a
@@ -125,7 +125,7 @@ depende de vos.
     <!-- Aumento 2026 -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">Cuánto aumentó en 2026</h2>
-      <VCard variant="flat" class="mechanism-card pa-5 pa-md-6">
+      <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
         <div class="floor-grid">
           <div class="floor-item">
             <div class="floor-h">Ajuste total</div>
@@ -152,7 +152,7 @@ depende de vos.
     <!-- Lo que no publicamos -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que esta página no publica, y por qué</h2>
-      <VCard variant="flat" class="warn-card pa-5">
+      <VCard variant="flat" class="warn-card cu-panel pa-5">
         <p class="card-title mb-2">La tabla de tramos del cargo variable de agua</p>
         <p class="mb-3">
           El decreto la trae, pero sus filas mezclan dos unidades: las de los primeros tramos dicen
@@ -189,7 +189,7 @@ depende de vos.
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Las otras dos facturas del hogar</h2>
       <div class="rule-list">
-        <VCard variant="flat" class="rule-card pa-5">
+        <VCard variant="flat" class="cu-panel pa-5">
           <p class="card-title mb-2">Factura de UTE: por qué sube</p>
           <p class="mb-3">Los escalones del kWh, la potencia contratada y las bonificaciones.</p>
           <VBtn
@@ -202,7 +202,7 @@ depende de vos.
             Ver la página
           </VBtn>
         </VCard>
-        <VCard variant="flat" class="rule-card pa-5">
+        <VCard variant="flat" class="cu-panel pa-5">
           <p class="card-title mb-2">Deuda con Antel: corte y reconexión</p>
           <p class="mb-3">Qué pasa si no pagás, cuándo cortan y cuánto demora volver.</p>
           <VBtn
@@ -225,7 +225,7 @@ depende de vos.
         Cifras contrastadas el {{ verifiedAt }}. Las tarifas se aprueban por decreto todos los años:
         esta página es informativa y el decreto vigente es el que vale.
       </p>
-      <ul class="sources-list">
+      <ul class="cu-list cu-sources">
         <li v-for="s in sources" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -343,15 +343,6 @@ useHead(() => ({
 .ose-page {
   max-width: 1180px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
 /* Vuetify 4 no resetea el `margin-block` de los bloques de texto y acá el gap lo declara el autor:
    sin esto, cada `<p>` que sigue a un hermano se abre 1em por su cuenta. */
 .section-intro {
@@ -364,23 +355,6 @@ useHead(() => ({
   font-weight: 600;
 }
 
-.mechanism-card,
-.table-card,
-.quote-card,
-.warn-card,
-.rule-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .mechanism-card,
-.v-theme--light .table-card,
-.v-theme--light .quote-card,
-.v-theme--light .warn-card,
-.v-theme--light .rule-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
-}
 .warn-card {
   border-color: rgba(var(--v-theme-warning), 0.45);
 }
@@ -393,10 +367,7 @@ useHead(() => ({
 /* Marcador de lista, no tab de tarjeta: estos ítems no tienen fondo propio. */
 .floor-item {
   padding-left: 0.9rem;
-  border-left: 2px solid rgba(var(--v-theme-primary), 0.45);
-}
-.floor-item.is-total {
-  border-left-color: rgb(var(--v-theme-primary));
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .floor-h {
   font-size: 0.78rem;
@@ -423,7 +394,7 @@ useHead(() => ({
 .decree-quote {
   margin: 0;
   padding-left: 1rem;
-  border-left: 3px solid rgba(var(--v-theme-primary), 0.55);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   font-style: italic;
   line-height: 1.6;
   max-width: 72ch;
@@ -432,11 +403,5 @@ useHead(() => ({
   margin-top: 0;
   font-size: 0.85rem;
   opacity: 0.7;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

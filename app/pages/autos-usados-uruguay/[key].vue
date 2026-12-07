@@ -64,20 +64,29 @@
         </VCol>
         <VCol cols="12" md="6">
           <h1 class="text-h5 font-weight-bold mb-2">{{ car.title }}</h1>
-          <CarsCompareLink :car-key="car.key" class="mb-3" />
-          <p class="text-h4 font-weight-bold mb-1">{{ formatCarPrice(car) }}</p>
-          <p v-if="carListedPriceNote(car)" class="text-body-2 mb-2" data-testid="car-listed-price">
-            {{ carListedPriceNote(car) }}
-          </p>
-          <p v-if="car.priceConverted" class="text-body-2 text-medium-emphasis">
-            ≈ {{ formatCarUsd(car.priceUsd) }} a la cotización del día
-          </p>
+          <CarsCompareLink :car-key="car.key" />
+          <!-- El precio es un grupo (cifra + sus notas) con el MISMO aire arriba y abajo: el
+               margen propio del <p class="text-h4"> (1rem) contra su mb-1 dejaba el triple de
+               hueco bajo «Comparar este auto» que sobre el aviso de moneda (owner, 2026-12-03). -->
+          <div class="d-flex flex-column ga-1 my-3" data-testid="car-price-block">
+            <p class="text-h4 font-weight-bold ma-0">{{ formatCarPrice(car) }}</p>
+            <p
+              v-if="carListedPriceNote(car)"
+              class="text-body-2 ma-0"
+              data-testid="car-listed-price"
+            >
+              {{ carListedPriceNote(car) }}
+            </p>
+            <p v-if="car.priceConverted" class="text-body-2 text-medium-emphasis ma-0">
+              ≈ {{ formatCarUsd(car.priceUsd) }} a la cotización del día
+            </p>
+          </div>
           <VAlert
             v-if="car.currencyInferred"
             type="info"
             variant="outlined"
             density="compact"
-            class="mb-2"
+            class="mb-3"
           >
             El aviso no dice la moneda: la dedujimos comparando con autos iguales.
           </VAlert>
@@ -109,6 +118,10 @@
                   </span>
                 </td>
               </tr>
+              <tr v-if="car.size" data-testid="car-size-row">
+                <th scope="row">Tamaño</th>
+                <td>{{ formatCarSize(car.size) }}</td>
+              </tr>
               <tr v-if="car.doors || car.color">
                 <th scope="row">Puertas y color</th>
                 <td>
@@ -133,9 +146,22 @@
               <tr v-if="car.fuelEconomy" data-testid="car-fuel-economy">
                 <th scope="row">Consumo</th>
                 <td>
-                  <strong>{{ formatCarFuelEconomy(car.fuelEconomy) }}</strong>
+                  <strong>{{ formatCarFuelEconomy(car.fuelEconomy, economyUnit) }}</strong>
                   <span class="d-block text-body-2 text-medium-emphasis">
-                    {{ carFuelEconomySource(car.fuelEconomy) }}
+                    {{ carFuelEconomySource(car.fuelEconomy, economyUnit) }}
+                  </span>
+                </td>
+              </tr>
+              <tr
+                v-if="car.fuel === 'electrico' && data.care?.electric"
+                data-testid="car-electric-range"
+              >
+                <th scope="row">Autonomía oficial</th>
+                <td>
+                  <strong>{{ carElectricText(data.care.electric) }}</strong>
+                  <span class="d-block text-body-2 text-medium-emphasis">
+                    De sus versiones 0 km en el registro de URSEA. En uso real, y con los años, es
+                    menos: pedí el estado de la batería.
                   </span>
                 </td>
               </tr>
@@ -203,7 +229,7 @@
               <NuxtLink :to="localePath(CAR_RISKS_PATH)">autos con deuda o chocados</NuxtLink>.
             </p>
           </section>
-          <div class="d-flex flex-wrap ga-2">
+          <div class="d-flex flex-wrap ga-2 cu-actions">
             <VBtn
               v-if="car.permalink"
               color="primary"
@@ -222,11 +248,58 @@
         </VCol>
       </VRow>
 
+      <CarsRecalls
+        v-if="recalls.length"
+        :recalls="recalls"
+        :name="`${car.brand} ${car.model}`"
+        advert
+        class="mt-8"
+      />
+
+      <CarsOwnershipCosts
+        v-if="data.insight?.costs"
+        :car="car"
+        :costs="data.insight.costs"
+        :care="data.care"
+        :preference="carCostChoiceFor(costPreference, car.key)"
+        class="mt-8"
+      />
+
       <!-- La unidad intermedia de la ficha, en el primer corte después de lo que la persona vino
            a ver (fotos, precio y contacto). La ficha es densidad normal: con el cierre del layout
            son dos, el tope de maxAdSlots. Ver docs/seo/adsense-growth-loop.md, decimotercera
            iteración. -->
       <AdSlot placement="in-article" />
+
+      <!-- Los mismos bloques que la vista rápida del directorio (components/cars/). -->
+      <section
+        v-if="car.safety || hasConsumption || car.dimensions"
+        class="mt-8"
+        data-testid="car-figures"
+      >
+        <h2 class="text-h6 mb-3">{{ figuresTitle }}</h2>
+        <VRow>
+          <VCol
+            v-if="car.safety || hasConsumption"
+            cols="12"
+            :md="car.dimensions ? 5 : 12"
+            class="car-figures__stack"
+          >
+            <CarsSafety :safety="car.safety" />
+            <CarsConsumption
+              v-if="hasConsumption"
+              :fuel="car.fuel"
+              :economy="car.fuelEconomy"
+              :costs="data.insight?.costs"
+            />
+          </VCol>
+          <VCol v-if="car.dimensions" cols="12" :md="car.safety || hasConsumption ? 7 : 12">
+            <CarsDimensions :dimensions="car.dimensions" :body="car.body?.type" :size="car.size" />
+          </VCol>
+        </VRow>
+      </section>
+
+      <CarsModelFacts :facts="car.modelFacts" class="mt-4" />
 
       <section v-if="car.specs && hasSpecSheet" class="mt-8" data-testid="car-specs">
         <h2 class="text-h6 mb-1">Ficha técnica</h2>
@@ -359,7 +432,10 @@
 </template>
 
 <script setup lang="ts">
+import { carElectricText, carRecallsFor } from '~/utils/carCare'
 import { CAR_RISKS_PATH, CAR_RISK_GUIDE } from '~/utils/carsRisk'
+import { formatCarSize } from '~/utils/carSize'
+import { carConsumptionFigure } from '~/utils/carConsumption'
 import {
   CAR_BODY_LABELS,
   CAR_COLOR_LABELS,
@@ -387,6 +463,7 @@ import {
   carHasSpecSheet,
   carSpecTables,
 } from '~/utils/carsSpecs'
+import { carCostChoiceFor } from '~/utils/vehicleCosts'
 
 // Una clave que no tiene forma de clave (`ml-MLU1; drop`) es un 404 ANTES de tocar la base y
 // antes de que nuxt-og-image vuelva a pedir la página para leer su payload: `validate` corre
@@ -400,6 +477,7 @@ definePageMeta({
 
 const route = useRoute()
 const localePath = useLocalePath()
+const costPreference = useCarCostPreference()
 const key = computed(() => String(route.params.key || ''))
 const { data, error } = await useAsyncData<CarDetailResponse>(
   () => `car-${key.value}`,
@@ -422,6 +500,29 @@ if (import.meta.server && (error.value || !data.value)) {
 // endpoint /__og-image__ que vuelve a pedir la página. Todo lo que cuelga de `car` tiene que
 // seguir vivo con `car.value === null`; `tests/unit/carsDetailPageStatus.test.ts` lo vigila.
 const car = computed(() => data.value?.car ?? null)
+const { unit: economyUnit } = useCarEconomyUnit()
+/** El bloque de consumo tiene algo que decir (la unidad no cambia eso). */
+const hasConsumption = computed(
+  () =>
+    !!car.value &&
+    !!carConsumptionFigure({
+      fuel: car.value.fuel,
+      economy: car.value.fuelEconomy,
+      costs: data.value?.insight?.costs,
+      unit: 'distance',
+    })
+)
+/** «Seguridad, consumo y medidas», nombrando sólo los bloques que hay. */
+const figuresTitle = computed(() => {
+  const parts = [
+    car.value?.safety ? 'seguridad' : null,
+    hasConsumption.value ? 'consumo' : null,
+    car.value?.dimensions ? 'medidas' : null,
+  ].filter((part): part is string => !!part)
+  const text =
+    parts.length > 1 ? `${parts.slice(0, -1).join(', ')} y ${parts.at(-1)}` : (parts[0] ?? '')
+  return text.charAt(0).toUpperCase() + text.slice(1)
+})
 // The advert's own gallery when its page was read; the search-card cover otherwise.
 const gallery = computed(() =>
   car.value?.pictures?.length ? car.value.pictures : car.value?.picture ? [car.value.picture] : []
@@ -435,9 +536,10 @@ const specTables = computed(() =>
 )
 const equipmentGroups = computed(() => carEquipmentGroups(car.value?.specs))
 const hasSpecSheet = computed(() => !!car.value && carHasSpecSheet(car.value))
+const recalls = computed(() => (car.value ? carRecallsFor(data.value?.care, car.value.year) : []))
 const hasOwnership = computed(() => {
   const insight = data.value?.insight
-  return !!insight && !!(insight.depreciation || insight.costs || insight.parts)
+  return !!insight && !!(insight.depreciation || insight.parts)
 })
 const breadcrumbs = computed(() => [
   { title: 'Autos usados', to: localePath(CARS_PATH) },
@@ -555,9 +657,11 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.car-declared {
-  border-left: 3px solid rgb(var(--v-theme-warning));
-  padding-left: 12px;
+/* Seguridad y consumo apilados en la columna angosta, con el mismo aire que la grilla. */
+.car-figures__stack {
+  display: grid;
+  gap: 16px;
+  align-content: start;
 }
 .car-declared__quote {
   display: flex;

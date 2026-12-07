@@ -31,6 +31,11 @@ export interface GuideHub {
   description: string
   /** Short uppercase label shown on cards and the OG image. */
   tag: string
+  /**
+   * Short sentence-case name for filters and row metadata («Deudas y crédito»). Unlike
+   * {@link tag} it is unique per hub: two hubs share the tag VIVIENDA.
+   */
+  label: string
   /** MDI icon for the hub card. */
   icon: string
   /** Lead paragraph(s), plain prose (rendered verbatim). */
@@ -56,6 +61,7 @@ export const guideHubs: readonly GuideHub[] = [
     description:
       'Comparar el dólar entre más de 40 casas de cambio, entender BILLETE, CABLE y TRANSFERENCIA, y cambiar donde más te paguen, con el comparador en vivo.',
     tag: 'DÓLAR',
+    label: 'Dólar y cambio',
     icon: 'mdi-cash-multiple',
     intro:
       'El corazón de Cambio Uruguay: encontrar el mejor precio del dólar y las divisas. Acá reunimos el comparador en vivo de más de 40 casas de cambio, el histórico, el mapa de sucursales y las guías que explican cómo leer una cotización, qué significan los tipos de operación y cuándo conviene cambiar. Si querés comprar o vender dólares, euros o reales sin dejar plata en el camino, empezá por acá.',
@@ -71,11 +77,22 @@ export const guideHubs: readonly GuideHub[] = [
       'evitar-comisiones-cambio',
       'euros-reales-donde-cambiar',
       'cambiar-pesos-argentinos-uruguay',
+      'cambiar-monedas-poco-comunes-uruguay',
       'billetes-y-monedas-de-uruguay',
+      'billete-roto-o-manchado-uruguay',
+      'dolares-deteriorados-billetes-rechazados-uruguay',
       'moneda-de-uruguay',
       'pagar-en-dolares-o-pesos-uruguay',
       'documentos-para-cambiar-dolares-uruguay',
+      'horarios-casas-de-cambio-uruguay',
       'cambiar-dolares-aeropuerto-carrasco',
+      // Las dos del visitante que llega con plata de afuera. Entran acá y no al hub de bancos
+      // porque el lector de las dos no tiene cuenta uruguaya: su alternativa al cajero ES la casa
+      // de cambio, y el beneficio de IVA se pierde justamente si paga en efectivo. Los TRES
+      // enlaces de contenido que recibían salían de este hub (`pagar-en-dolares-o-pesos-uruguay`,
+      // `documentos-para-cambiar-dolares-uruguay` y `cambiar-dolares-aeropuerto-carrasco`).
+      'cajeros-automaticos-uruguay-turistas',
+      'devolucion-iva-turistas-uruguay',
       'dolares-para-viajar',
     ],
     resources: [
@@ -163,6 +180,11 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/casas-de-cambio-abiertas-fin-de-semana',
       },
       {
+        label: 'Casas de cambio en el interior',
+        description: 'Quién tiene mostrador en cada departamento, y quién no sale de Montevideo.',
+        to: '/casas-de-cambio-en-el-interior-uruguay',
+      },
+      {
         label: 'Dónde conseguir monedas',
         // «y qué cobran» prometía un precio que la página no publica porque no existe: nadie cobra
         // por darte sencillo, lo que decide es el stock de moneda fraccionaria de cada sucursal y
@@ -210,6 +232,7 @@ export const guideHubs: readonly GuideHub[] = [
     description:
       'Courier, franquicia y aduana: qué impuestos paga una compra del exterior, cuánto queda exonerado, la franquicia del viajero y el costo final.',
     tag: 'ADUANA',
+    label: 'Importar y aduana',
     icon: 'mdi-package-variant-closed',
     intro:
       'Comprar afuera y traerlo a Uruguay tiene reglas que conviene entender antes de pagar: el régimen de courier y la franquicia, los impuestos que se aplican, qué podés traer del viaje y qué hacer si un paquete queda trabado en la aduana. Reunimos las páginas y calculadoras que te dicen, de antemano, cuánto vas a pagar de verdad por tu compra internacional.',
@@ -292,6 +315,27 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/celulares-uruguay',
       },
       {
+        label: 'Computadoras usadas',
+        description: 'Notebooks, PCs y piezas usadas, contra lo que salen hoy sus mismas piezas.',
+        to: '/computadoras-usadas-uruguay',
+      },
+      {
+        label: 'Precios de componentes de PC',
+        description:
+          'Procesadores, placas de video y RAM, nuevos y usados, y cuánto sale armar una PC.',
+        to: '/precios-componentes-pc-uruguay',
+      },
+      {
+        label: 'Oportunidades en computadoras usadas',
+        description: 'Las que piden bastante menos que sus iguales o sus piezas, y por qué.',
+        to: '/oportunidades-computadoras-usadas-uruguay',
+      },
+      {
+        label: 'Precios de notebooks usadas',
+        description: 'Por marca, procesador, generación, RAM y chip de MacBook.',
+        to: '/precios-notebooks-usadas-uruguay',
+      },
+      {
         label: 'Tiendas online',
         description: 'Señales fechadas de cada tienda que vende a Uruguay, antes de comprarle.',
         to: '/tiendas-online-uruguay',
@@ -336,12 +380,14 @@ export const guideHubs: readonly GuideHub[] = [
     description:
       'Por qué sube el dólar, qué es la inflación y cómo la mide el INE, qué valen la UI, la UR y la BPC, y cómo proteger tus ahorros cuando los precios suben.',
     tag: 'ECONOMÍA',
+    label: 'Economía',
     icon: 'mdi-chart-areaspline',
     intro:
       '¿Por qué sube el dólar? ¿Qué pasa con la inflación y cómo afecta tus ahorros? Este tema reúne las páginas y guías que explican el contexto económico uruguayo sin tecnicismos: los indicadores que mueven todo (UI, UR, BPC), las noticias, la relación entre inflación y dólar, y qué mirar para no perder poder de compra. Entender el mercado es el primer paso para tomar mejores decisiones con tu plata.',
     guideSlugs: [
       'inflacion-y-dolar-uruguay',
       'como-afecta-la-fed-al-dolar',
+      'proyeccion-dolar-uruguay-se-puede-predecir',
       'proteger-ahorros-de-la-inflacion',
       'unidad-indexada-explicada',
       'ui-ur-bpc-diferencias',
@@ -349,6 +395,11 @@ export const guideHubs: readonly GuideHub[] = [
       'linea-de-pobreza-uruguay',
     ],
     resources: [
+      {
+        label: 'Termómetro del mercado',
+        description: 'Si suben, bajan o no tienen tendencia clara los precios, serie por serie.',
+        to: '/termometro-del-mercado-uruguay',
+      },
       {
         label: 'Evolución del alquiler',
         description: 'Cómo cambia lo que se pide por alquilar, por zona y dormitorios.',
@@ -464,6 +515,7 @@ export const guideHubs: readonly GuideHub[] = [
     description:
       'Qué garantía te piden y cuánto sale, el depósito, cómo rescindir el contrato antes de tiempo, los derechos del inquilino y el alquiler de temporada.',
     tag: 'VIVIENDA',
+    label: 'Alquilar',
     icon: 'mdi-home-city-outline',
     intro:
       'Alquilar en Uruguay tiene sus reglas: qué garantía elegir, cuánto depósito te pueden pedir, qué podés reclamar y cómo salir del contrato sin pagar de más. Reunimos las dudas más frecuentes sobre alquiler —las mismas que aparecen una y otra vez en foros y grupos— y las respondemos con información práctica y fuentes oficiales. Si estás por firmar, buscando garantía o queriendo terminar un contrato, empezá por la guía que corresponde a tu caso.',
@@ -626,6 +678,12 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/cuanto-gastar-en-un-sommier-uruguay',
       },
       {
+        label: 'Cortadoras de césped y tractores',
+        description:
+          'Tractores, cortadoras y robots nuevos y usados, con el precio típico de cada tipo.',
+        to: '/cortadoras-de-cesped-uruguay',
+      },
+      {
         label: 'Productos que te cambian la vida',
         description: 'Lo que nombró r/uruguay, con lo que piden hoy en Mercado Libre.',
         to: '/productos-que-te-cambian-la-vida-uruguay',
@@ -646,6 +704,7 @@ export const guideHubs: readonly GuideHub[] = [
     description:
       'Cómo comprar tu casa en Uruguay paso a paso: crédito hipotecario, BHU, costos de escrituración e ITP, promesa de compraventa y compra de terrenos.',
     tag: 'VIVIENDA',
+    label: 'Comprar vivienda',
     icon: 'mdi-home-search-outline',
     intro:
       'Comprar vivienda es la decisión financiera más grande de la mayoría de las familias, y en Uruguay tiene pasos y costos que conviene conocer antes de empezar: el crédito hipotecario y su moneda, el papel del BHU, los gastos de escritura y el ITP, la promesa de compraventa y qué verificar en un terreno. Estas guías desarman el proceso para que sepas dónde se va la plata y qué mirar en cada etapa, sin sorpresas en la escribanía.',
@@ -754,6 +813,7 @@ export const guideHubs: readonly GuideHub[] = [
     description:
       'Si las deudas se heredan, cómo se hace un testamento, quiénes son los herederos forzosos y qué parte es la legítima, y qué paga una sucesión.',
     tag: 'HERENCIAS',
+    label: 'Herencias',
     icon: 'mdi-file-document-multiple-outline',
     intro:
       'Las herencias generan muchas dudas y algún que otro mito. En Uruguay no existe un impuesto a la herencia como en otros países, pero la sucesión sí tiene costos y reglas que conviene entender: qué pasa con las deudas del fallecido, cómo protegerse con el beneficio de inventario, quiénes son herederos forzosos y hasta dónde llega la libertad para testar. Estas guías explican, en lenguaje claro, cómo se ordena y transmite un patrimonio, y cuándo conviene la firma de un escribano o un abogado.',
@@ -790,6 +850,7 @@ export const guideHubs: readonly GuideHub[] = [
     description:
       'Régimen patrimonial y separación de bienes, unión concubinaria, cómo dividir los gastos, la cuenta conjunta y qué pasa con todo eso en un divorcio.',
     tag: 'PAREJA',
+    label: 'Pareja y familia',
     icon: 'mdi-account-heart-outline',
     intro:
       'Convivir es también compartir plata, y ahí aparecen dudas legales y prácticas por igual: ¿qué régimen rige tu matrimonio, sociedad conyugal o separación de bienes? ¿Qué derechos da la unión concubinaria? Y en el día a día, ¿cómo dividir los gastos, conviene una cuenta conjunta, cómo hablar de dinero sin pelear? Este tema junta la parte legal y la práctica para que organicen su economía de pareja de forma clara, justa y sin sorpresas, cualquiera sea la forma de su relación.',
@@ -856,6 +917,7 @@ export const guideHubs: readonly GuideHub[] = [
     description:
       '0km o usado, crédito prendario, el costo real de tener auto (patente, SOA y seguro) y cómo transferir un vehículo sin arrastrar su deuda.',
     tag: 'VEHÍCULOS',
+    label: 'Autos',
     icon: 'mdi-car-outline',
     intro:
       'El auto suele ser la segunda compra más cara después de la vivienda, y la que más costos ocultos tiene. Antes de decidir entre 0km y usado, de firmar un crédito prendario o de comprar de particular, conviene saber cuánto cuesta realmente tener un auto en Uruguay —patente, SOA, seguro, service— y cómo hacer una transferencia sin heredar deudas ajenas. Estas guías te ayudan a comprar con los números claros y a evitar los errores más caros.',
@@ -893,8 +955,27 @@ export const guideHubs: readonly GuideHub[] = [
       },
       {
         label: '¿Cuánto vale mi auto?',
-        description: 'El precio de mercado de tu auto, con los avisos de hoy.',
+        description:
+          'El precio de mercado de tu auto con los avisos de hoy y, si te lo ofrecen, si está caro y cuánto cuesta tenerlo.',
         to: '/cuanto-vale-mi-auto-uruguay',
+      },
+      {
+        label: 'Calculadora de patente',
+        description:
+          'La patente del año con la fórmula del SUCIVE: cada cuota y cuánto se ahorra pagando contado.',
+        to: '/calculadora-de-patente-uruguay',
+      },
+      {
+        label: 'Comparativa de tasadores',
+        description:
+          'Doce autos y ocho motos pasados por dos tasadores gratuitos: dónde coinciden y por qué la patente da distinto.',
+        to: '/comparativa-tasadores-de-autos-uruguay',
+      },
+      {
+        label: '¿Cuánto vale mi moto?',
+        description:
+          'Lo que se pide por una moto como la tuya, si está cara y lo que cuesta tenerla por mes.',
+        to: '/cuanto-vale-mi-moto-uruguay',
       },
       {
         label: 'Latin NCAP: los ensayos',
@@ -1003,6 +1084,12 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/motos-usadas-uruguay',
       },
       {
+        label: 'El mercado de motos usadas',
+        description:
+          'Qué cilindrada y qué marca se ofrece, cuánto pierde por año cada modelo y qué compra cada presupuesto.',
+        to: '/motos-usadas-uruguay/mercado',
+      },
+      {
         label: '¿Auto, moto u ómnibus?',
         description: 'Cuánto sale por mes cada modo y en cuántos meses se paga.',
         to: '/conviene-auto-moto-o-omnibus-uruguay',
@@ -1018,6 +1105,7 @@ export const guideHubs: readonly GuideHub[] = [
     description:
       'Cómo funciona el crédito en Uruguay y cómo salir de deudas: préstamos a sola firma, entender la TEA y el CFT, refinanciar, el Clearing y ser garante.',
     tag: 'CRÉDITO',
+    label: 'Deudas y crédito',
     icon: 'mdi-credit-card-clock-outline',
     intro:
       'El crédito puede ser una herramienta o una trampa, y la diferencia casi siempre está en entender el costo real. Estas guías explican cómo leer la TEA y el CFT antes de firmar, cuándo un préstamo a sola firma conviene y cuándo no, qué implica ser garante, cómo funciona el Clearing de Informes frente a la Central de Riesgos del BCU y qué caminos existen para salir de las deudas de tarjeta o refinanciar sin empeorar. La meta es que tomes deuda con los ojos abiertos y salgas de ella con un plan.',
@@ -1134,6 +1222,7 @@ export const guideHubs: readonly GuideHub[] = [
     description:
       'Nominal contra líquido en el recibo, aguinaldo, licencia y salario vacacional, despido y liquidación, IRPF y trabajar para el exterior.',
     tag: 'TRABAJO',
+    label: 'Trabajo e impuestos',
     icon: 'mdi-briefcase-outline',
     intro:
       '¿Por qué tu líquido es tanto menor que el nominal? ¿Cómo se calcula el aguinaldo, la licencia o lo que te corresponde si te despiden? ¿Y qué cobrás si te certificás? Estas guías explican, sin jerga, cómo se arma tu sueldo en Uruguay, qué te descuentan y por qué, cómo funciona el IRPF por franjas y qué tener en cuenta si trabajás para clientes del exterior. Saber leer tu recibo y entender estos derechos es el primer paso para reclamar lo que corresponde y planificar mejor.',
@@ -1141,6 +1230,7 @@ export const guideHubs: readonly GuideHub[] = [
       'entender-tu-recibo-de-sueldo-uruguay',
       'horas-extra-en-uruguay',
       'feriados-en-uruguay-como-se-pagan',
+      'trabajar-el-24-y-31-de-diciembre-uruguay',
       'llegar-tarde-tolerancia-y-sanciones-uruguay',
       'como-se-calcula-el-aguinaldo-uruguay',
       'aguinaldo-casos-especiales-uruguay',
@@ -1148,6 +1238,7 @@ export const guideHubs: readonly GuideHub[] = [
       'me-certifique-subsidio-por-enfermedad-uruguay',
       'despido-y-liquidacion-uruguay',
       'trabajo-en-negro-uruguay',
+      'acoso-laboral-uruguay',
       'como-funciona-el-irpf-uruguay',
       'trabajar-para-el-exterior-desde-uruguay',
       'salario-minimo-uruguay-cuanto-es',
@@ -1163,6 +1254,11 @@ export const guideHubs: readonly GuideHub[] = [
         description:
           'Tu mínimo es el laudo de tu grupo y categoría, no el Salario Mínimo Nacional.',
         to: '/cuanto-me-tienen-que-pagar-uruguay',
+      },
+      {
+        label: 'Salario real',
+        description: '¿Los sueldos le ganan a la inflación? El índice del INE, privado y público.',
+        to: '/salario-real-uruguay',
       },
       {
         label: 'Calculadora de sueldo líquido',
@@ -1219,6 +1315,12 @@ export const guideHubs: readonly GuideHub[] = [
         label: 'Denunciar trabajo en negro',
         description: 'Las tres puertas: Inspección, BPS y conciliación.',
         to: '/denunciar-trabajo-en-negro-uruguay',
+      },
+      {
+        label: 'Trabajo zafral o de temporada',
+        description:
+          'Aguinaldo, licencia y vacacional se cobran; la indemnización por despido, no.',
+        to: '/trabajo-zafral-uruguay',
       },
       {
         label: 'Qué empresa abrir',
@@ -1322,6 +1424,7 @@ export const guideHubs: readonly GuideHub[] = [
     description:
       'Sueldo impago y conciliación ante el MTSS, qué puede y qué no una empresa de cobranza, dónde hay abogado gratis y a qué organismo va cada reclamo.',
     tag: 'DERECHOS',
+    label: 'Derechos y reclamos',
     icon: 'mdi-scale-balance',
     intro:
       'Reclamar en Uruguay no es una sola cosa: cada problema tiene su ventanilla, su plazo y su límite. Acá está el mapa. Qué hacer cuando te deben el sueldo y por qué la conciliación ante el Ministerio de Trabajo frena el reloj de la prescripción; qué puede exigir de verdad una empresa de cobranza y por qué no puede tocarte el sueldo; dónde conseguir un abogado sin plata y qué materia toma cada puerta; y a qué organismo va tu caso cuando el proveedor es un banco, una empresa de luz o una tienda. Está escrito con la norma al lado y con los límites dichos: qué te resuelve cada camino y qué no.',
@@ -1417,6 +1520,7 @@ export const guideHubs: readonly GuideHub[] = [
     description:
       'Cómo empezar a ahorrar e invertir en Uruguay: fondo de emergencia, interés compuesto, plazo fijo, la bolsa de USA, renta fija, dólares y evitar estafas.',
     tag: 'INVERSIÓN',
+    label: 'Ahorro e inversión',
     icon: 'mdi-chart-line',
     intro:
       'Invertir no es para pocos ni requiere fortunas: empieza por ordenar lo básico y entender un puñado de conceptos. Estas guías te llevan desde el fondo de emergencia y el interés compuesto hasta el plazo fijo, los bonos, la bolsa de Estados Unidos y la decisión de ahorrar en dólares, con una mirada honesta sobre riesgo, costos e impuestos en Uruguay —y sobre cómo reconocer las estafas que abundan. La idea es simple y la repetimos: educación antes que especulación.',
@@ -1430,9 +1534,22 @@ export const guideHubs: readonly GuideHub[] = [
       // La de al lado contesta "¿conviene?" y ésta "¿en qué moneda, según en qué vas a gastar?":
       // dos preguntas distintas sobre la misma plata, y por eso las etiquetas no se repiten.
       'ahorrar-en-dolares-o-pesos',
+      // El tercer activo de refugio del sitio, detrás del par de arriba: el oro. Entra acá porque
+      // `moneda-refugio`, `oro`, `onza-troy` y `quilate` ya son cuatro de los `terms` de este tema
+      // —o sea que el glosario del hub ya explicaba lo que esta guía calcula— y su propio `related`
+      // apunta a `/cotizacion/oro` y `/cotizacion/dolar`, que son las dos cotizaciones de las que
+      // sale su número.
+      'precio-del-oro-en-uruguay',
       'interes-compuesto-explicado-uruguay',
       'errores-y-estafas-al-invertir-uruguay',
       'comprar-criptomonedas-en-uruguay',
+      // Las dos que le faltaban al lado de la de arriba, que contesta CÓMO se compra: qué es lo que
+      // se está comprando cuando dice «dólar» (`usdt` y `stablecoin` ya son `terms` de este tema, y
+      // los dos son el `related` escrito a mano de esa guía) y bajo qué marco se opera y cómo
+      // tributa, que es la pregunta que este hub ya recibe por `/impuestos-inversiones-uruguay` y
+      // `/herramientas/calculadora-impuestos-inversiones`, sus dos recursos de impuestos.
+      'dolar-cripto-usdt-uruguay',
+      'criptomonedas-regulacion-impuestos-uruguay',
       // El impuesto de TENER va en este tema y no en el del sueldo: este hub ya lleva como recurso
       // `/impuestos-inversiones-uruguay`, que es el impuesto de lo que RINDE, así que acá el par
       // queda completo. Y el lector que cruza los $ 6.653.000 llegó ahí ahorrando o comprando, que
@@ -1476,6 +1593,11 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/cuenta-remunerada-uruguay',
       },
       {
+        label: 'Dólares a pesos para que rindan',
+        description: 'Cuánto deja Prex o Mercado Pago después del spread de ida y vuelta.',
+        to: '/conviene-pasar-dolares-a-pesos-uruguay',
+      },
+      {
         label: 'Préstamos P2P',
         description: 'Prestar a personas por plataformas: rendimiento y riesgo.',
         to: '/prestamos-p2p-uruguay',
@@ -1514,6 +1636,7 @@ export const guideHubs: readonly GuideHub[] = [
     description:
       'Presupuesto personal, qué seguros conviene tener, jubilación y AFAP, cómo planificar el retiro, las facturas del hogar y cómo no caer en una estafa.',
     tag: 'FINANZAS',
+    label: 'Finanzas y jubilación',
     icon: 'mdi-heart-pulse',
     intro:
       'La salud financiera se construye con hábitos, no con golpes de suerte: un presupuesto realista, los seguros justos, una cuenta bien elegida y una mirada temprana a la jubilación. Estas guías cubren lo esencial de la vida financiera en Uruguay —cómo armar un presupuesto, qué seguros valen la pena, cómo funcionan las AFAP y el sistema jubilatorio, cómo abrir una cuenta o usar billeteras digitales, y cómo no caer en estafas— para que tu dinero trabaje a favor tuyo, hoy y a largo plazo.',
@@ -1533,7 +1656,10 @@ export const guideHubs: readonly GuideHub[] = [
       'cobrar-jubilacion-uruguaya-desde-el-exterior',
       'jubilacion-parcial-uruguay',
       'historia-laboral-bps-uruguay',
+      'usuario-personal-bps-uruguay',
+      'aumento-de-jubilaciones-uruguay',
       'canasta-fin-de-ano-bps-uruguay',
+      'cuanto-cuesta-un-sepelio-uruguay',
       'precio-supergas-garrafa-uruguay',
     ],
     resources: [
@@ -1702,6 +1828,7 @@ export const guideHubs: readonly GuideHub[] = [
     description:
       'Monotributo o empresa unipersonal, cómo facturar como freelancer, qué impuestos paga cada figura y cuál conviene según cuánto facturás.',
     tag: 'EMPRENDER',
+    label: 'Emprender',
     icon: 'mdi-rocket-launch-outline',
     intro:
       'Arrancar un negocio o facturar por tu cuenta en Uruguay pasa, tarde o temprano, por formalizarte: elegir entre el monotributo y la empresa unipersonal, entender la e-factura, saber cómo le cobrás a un cliente del exterior y qué impuestos te tocan según cuánto factures. Este tema reúne las guías que desarman esos primeros pasos —del monotributo para lo chico a la unipersonal cuando crecés— y las herramientas para elegir la forma jurídica que más te conviene, sin jerga y con las cifras vigentes.',
@@ -1709,6 +1836,7 @@ export const guideHubs: readonly GuideHub[] = [
       'monotributo-uruguay-que-es-y-cuando-conviene',
       'abrir-empresa-unipersonal-uruguay',
       'facturar-como-freelancer-uruguay',
+      'tipo-de-cambio-fiscal-dgi-uruguay',
       'vender-por-mercado-libre-uruguay',
     ],
     resources: [
@@ -1716,6 +1844,11 @@ export const guideHubs: readonly GuideHub[] = [
         label: 'Qué empresa abrir',
         description: 'Comparador de formas jurídicas según tu ingreso.',
         to: '/que-empresa-abrir-uruguay',
+      },
+      {
+        label: 'Cuánto cuesta un empleado',
+        description: 'Los aportes patronales sobre el nominal, con la norma de cada tasa.',
+        to: '/cuanto-cuesta-un-empleado-uruguay',
       },
       {
         label: 'Facturar en monotributo',
@@ -1732,6 +1865,11 @@ export const guideHubs: readonly GuideHub[] = [
         description:
           'Lo que construyen desarrolladores de acá, revisado en la web de cada proyecto.',
         to: '/apps-hechas-en-uruguay',
+      },
+      {
+        label: 'Emprendimientos de Instagram',
+        description: 'Los que venden por Instagram, por rubro y departamento. Sumá el tuyo.',
+        to: '/emprendimientos-de-instagram-uruguay',
       },
       {
         label: 'Ropa por kilo y fardos',
@@ -1776,6 +1914,7 @@ export const guideHubs: readonly GuideHub[] = [
     description:
       'Débito y recargos, saldo retenido, qué hacer con una transferencia equivocada, el alias, cobrar dinero del exterior y la tarjeta uruguaya en Argentina.',
     tag: 'PAGOS',
+    label: 'Bancos y pagos',
     icon: 'mdi-bank-transfer',
     intro:
       'Casi todo lo que hacemos con la plata pasa por un banco o una app: cobrar el sueldo, pagar con débito, transferirle a alguien, recibir un pago de afuera o usar la tarjeta en un viaje. Y casi todo tiene una letra chica que se descubre tarde: el comercio que pide un monto mínimo para cobrar con débito, el saldo que aparece retenido sin explicación, la transferencia que salió a la cuenta equivocada, la comisión que el banco descuenta al recibir un giro del exterior. Estas guías explican cómo funciona cada cosa en Uruguay, qué dice la norma y qué podés exigir, con la fuente al lado.',
@@ -1787,12 +1926,18 @@ export const guideHubs: readonly GuideHub[] = [
       'enviar-recibir-dinero-exterior',
       'alias-para-transferir-uruguay',
       'usar-tarjeta-uruguaya-en-argentina',
+      'sucursales-itau-con-caja-uruguay',
     ],
     resources: [
       {
         label: 'Comisiones de transferencia',
         description: 'Qué cobra cada banco por transferir dentro de Uruguay.',
         to: '/comisiones-de-transferencia-uruguay',
+      },
+      {
+        label: 'Cambiar dólares de Itaú en Prex',
+        description: 'Cuánto más te dan por tus dólares en Prex, gratis, y los topes de cada paso.',
+        to: '/cambiar-dolares-itau-prex-uruguay',
       },
       {
         label: 'Mejores bancos de Uruguay',
@@ -1808,6 +1953,12 @@ export const guideHubs: readonly GuideHub[] = [
         label: 'Tarjetas de crédito',
         description: 'Ranking y beneficios reales, tarjeta por tarjeta.',
         to: '/tarjetas-de-credito-uruguay',
+      },
+      {
+        label: 'Tarjetas sin recibo de sueldo',
+        description:
+          'Puntos y descuentos para independientes, estudiantes y quien cobra de afuera.',
+        to: '/tarjetas-sin-recibo-de-sueldo-uruguay',
       },
       {
         label: 'Me cobran algo que no autoricé',
@@ -1912,6 +2063,7 @@ export const guideHubs: readonly GuideHub[] = [
     description:
       'Requisitos, costo y plazo de los trámites que más se preguntan: ciudadanía legal, cédula para extranjeros, antecedentes judiciales y casarse por civil.',
     tag: 'TRÁMITES',
+    label: 'Trámites',
     icon: 'mdi-file-document-outline',
     intro:
       'Un trámite mal hecho cuesta dos veces: la vuelta perdida y la plata que se va en el camino. Acá están los trámites por los que más se pregunta en Uruguay, contados en orden: qué pedir, dónde, cuánto sale según la tarifa publicada y cuánto demora. La ciudadanía legal y en qué se diferencia de la residencia, la cédula para quien llega del Mercosur, el certificado de antecedentes que piden los organismos, cómo es casarse por civil y cuánto tiempo conviene guardar cada comprobante. Cada guía lleva la fuente oficial para que confirmes el dato el día que vayas.',

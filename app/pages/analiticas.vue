@@ -1,6 +1,6 @@
 <template>
   <VContainer class="py-6 analytics-page">
-    <VCard class="overflow-hidden mb-5 analytics-hero-card" elevation="4">
+    <VCard variant="elevated" class="overflow-hidden mb-5 analytics-hero-card" elevation="4">
       <div class="analytics-hero on-dark pa-6 pa-md-8">
         <div class="analytics-hero__grid">
           <div>
@@ -358,7 +358,7 @@
           </div>
 
           <div class="series-reference__table-wrap">
-            <table class="series-reference__table">
+            <table class="series-reference__table cu-mobile-cards">
               <thead>
                 <tr>
                   <th :aria-label="t('rateAnalytics.color')" />
@@ -391,14 +391,14 @@
                   :key="row.origin"
                   :class="{ 'series-reference__row--hidden': !row.visible }"
                 >
-                  <td>
+                  <td data-label="">
                     <span
                       class="series-swatch"
                       :style="{ backgroundColor: row.color }"
                       aria-hidden="true"
                     />
                   </td>
-                  <td>
+                  <td data-label="" class="series-reference__name">
                     <span
                       class="series-swatch series-swatch--mobile"
                       :style="{ backgroundColor: row.color }"
@@ -416,16 +416,28 @@
                       {{ row.anomalies.length }}
                     </span>
                   </td>
-                  <td class="text-end series-reference__optional">
+                  <td
+                    :data-label="t('rateAnalytics.currentValue')"
+                    class="text-end series-reference__optional"
+                  >
                     {{ formatUYU(row.current) }}
                   </td>
-                  <td class="text-end series-reference__optional">
+                  <td
+                    :data-label="t('rateAnalytics.dataPoints')"
+                    class="text-end series-reference__optional"
+                  >
                     {{ row.availableCount }}
                   </td>
-                  <td class="text-end series-reference__optional">
+                  <td
+                    :data-label="t('rateAnalytics.missingPoints')"
+                    class="text-end series-reference__optional"
+                  >
                     {{ row.gapCount }}
                   </td>
-                  <td class="text-end series-reference__anomalies-column">
+                  <td
+                    :data-label="t('rateAnalytics.anomalies')"
+                    class="text-end series-reference__anomalies-column"
+                  >
                     <VChip
                       v-if="row.anomalies.length"
                       color="warning"
@@ -436,7 +448,7 @@
                     </VChip>
                     <span v-else>—</span>
                   </td>
-                  <td class="text-end">
+                  <td data-label="" class="text-end series-reference__actions-cell">
                     <div class="series-reference__actions">
                       <VBtn
                         icon
@@ -520,56 +532,41 @@
           </VChip>
         </div>
 
-        <VTable class="cu-mobile-cards analytics-table">
-          <thead>
-            <tr>
-              <th>{{ t('rateAnalytics.house') }}</th>
-              <th>{{ t('rateAnalytics.branchesShort') }}</th>
-              <th class="text-end">{{ t('rateAnalytics.buy') }}</th>
-              <th class="text-end">{{ t('rateAnalytics.sell') }}</th>
-              <th class="text-end">{{ t('rateAnalytics.change') }}</th>
-              <th class="text-end">{{ t('rateAnalytics.powerShort') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in houseRows" :key="row.origin">
-              <td :data-label="t('rateAnalytics.house')">
-                <span class="analytics-house-identity">
-                  <span>
-                    <NuxtLink :to="localePath(`/casa/${row.origin}`)" class="house-link">
-                      {{ row.houseName }}
-                    </NuxtLink>
-                    <span v-if="row.type" class="text-caption text-medium-emphasis ms-1">
-                      · {{ row.type }}
-                    </span>
-                  </span>
-                  <span class="analytics-category">
-                    {{ categoryLabel(row.origin) }}
-                  </span>
+        <!-- VDataTable: por debajo de 960 px cada casa es una tarjeta con el rótulo de cada columna, y
+             en la pantalla ancha la tabla ordena por compra, venta o variación. -->
+        <DataTableTools
+          :tools="false"
+          :headers="houseHeaders"
+          :items="houseTableRows"
+          density="default"
+          class="analytics-table"
+        >
+          <template #item.houseName="{ item }">
+            <span class="analytics-house-identity">
+              <span>
+                <NuxtLink :to="localePath(`/casa/${item.origin}`)" class="house-link">
+                  {{ item.houseName }}
+                </NuxtLink>
+                <span v-if="item.type" class="text-caption text-medium-emphasis ms-1">
+                  · {{ item.type }}
                 </span>
-              </td>
-              <td :data-label="t('rateAnalytics.branchesShort')">
-                {{ branchCount(row.origin) }}
-              </td>
-              <td class="text-end" :data-label="t('rateAnalytics.buy')">
-                {{ formatUYU(row.buy) }}
-              </td>
-              <td class="text-end" :data-label="t('rateAnalytics.sell')">
-                {{ formatUYU(row.sell) }}
-              </td>
-              <td
-                class="text-end"
-                :class="row.sellChangePct >= 0 ? 'text-success' : 'text-error'"
-                :data-label="t('rateAnalytics.change')"
-              >
-                {{ formatPct(row.sellChangePct) }}
-              </td>
-              <td class="text-end" :data-label="t('rateAnalytics.powerShort')">
-                {{ formatForeign(row.purchasingPower) }}
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
+              </span>
+              <span class="analytics-category">
+                {{ categoryLabel(item.origin) }}
+              </span>
+            </span>
+          </template>
+          <template #item.buy="{ item }">{{ formatUYU(item.buy) }}</template>
+          <template #item.sell="{ item }">{{ formatUYU(item.sell) }}</template>
+          <template #item.sellChangePct="{ item }">
+            <span :class="item.sellChangePct >= 0 ? 'text-success' : 'text-error'">
+              {{ formatPct(item.sellChangePct) }}
+            </span>
+          </template>
+          <template #item.purchasingPower="{ item }">
+            {{ formatForeign(item.purchasingPower) }}
+          </template>
+        </DataTableTools>
       </VCard>
     </template>
 
@@ -1045,6 +1042,19 @@ const formatDateTime = (value: string) =>
 const branchCount = (origin: string) => {
   return eligibleBranches.value.filter(branch => branch.origin === origin).length
 }
+// Cada columna ordenable lleva su número en la fila; los slots de la tabla lo formatean.
+const END = 'end' as const
+const houseHeaders = computed(() => [
+  { title: t('rateAnalytics.house'), key: 'houseName', cellProps: { class: 'cu-cell-title' } },
+  { title: t('rateAnalytics.branchesShort'), key: 'branches' },
+  { title: t('rateAnalytics.buy'), key: 'buy', align: END },
+  { title: t('rateAnalytics.sell'), key: 'sell', align: END },
+  { title: t('rateAnalytics.change'), key: 'sellChangePct', align: END },
+  { title: t('rateAnalytics.powerShort'), key: 'purchasingPower', align: END },
+])
+const houseTableRows = computed(() =>
+  houseRows.value.map(row => ({ ...row, branches: branchCount(row.origin) }))
+)
 
 const canonical = 'https://cambio-uruguay.com/analiticas'
 useSeoMeta({
@@ -1192,10 +1202,6 @@ defineOgImageComponent('Cambio', {
   background: rgb(var(--v-theme-surface));
 }
 
-.analytics-filter-panel {
-  border-top: 3px solid rgba(var(--v-theme-primary), 0.72);
-}
-
 .market-summary {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1225,7 +1231,7 @@ defineOgImageComponent('Cambio', {
   place-items: center;
   border-radius: 8px;
   background: rgba(var(--v-theme-primary), 0.11);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .market-summary__icon--sell,
@@ -1429,17 +1435,13 @@ defineOgImageComponent('Cambio', {
 }
 
 .house-link {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 600;
   text-decoration: none;
 }
 
 .house-link:hover {
-  text-decoration: underline;
-}
-
-.analytics-table th {
-  white-space: nowrap;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .analytics-house-identity {
@@ -1453,7 +1455,7 @@ defineOgImageComponent('Cambio', {
   padding: 2px 6px;
   border: 1px solid rgba(var(--v-theme-primary), 0.24);
   border-radius: 4px;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.62rem;
   font-weight: 700;
   vertical-align: middle;
@@ -1528,54 +1530,6 @@ defineOgImageComponent('Cambio', {
 
   .analytics-table-heading .v-chip {
     max-width: 100%;
-  }
-
-  .analytics-table.v-table :deep(.v-table__wrapper) {
-    width: 100%;
-    max-width: 100%;
-    overflow: visible !important;
-  }
-
-  .analytics-table :deep(.v-table__wrapper > table) {
-    display: block;
-    width: 100% !important;
-    min-width: 0 !important;
-  }
-
-  .analytics-table tbody {
-    display: grid;
-    width: 100%;
-    gap: 12px;
-  }
-
-  .analytics-table tbody tr {
-    display: grid;
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-  }
-
-  .analytics-table tbody tr:hover {
-    background: rgb(var(--v-theme-surface));
-  }
-
-  .analytics-table tbody td {
-    display: grid;
-    grid-template-columns: minmax(88px, 0.85fr) minmax(0, 1.15fr);
-    align-items: center;
-    gap: 12px;
-    width: 100% !important;
-    min-width: 0;
-    padding: 11px 12px !important;
-  }
-
-  .analytics-table tbody td::before {
-    min-width: 0;
-    margin: 0;
-    overflow-wrap: anywhere;
   }
 
   .analytics-house-identity {
@@ -1691,25 +1645,46 @@ defineOgImageComponent('Cambio', {
   }
 }
 
-@media (max-width: 360px) {
-  .analytics-table tbody td:first-child {
-    grid-template-columns: 1fr;
-    align-items: start;
+/* Teléfono: cada casa es una tarjeta de una línea (cu-mobile-cards) — el nombre, que parte en dos
+   renglones si hace falta, y a la derecha los dos botones de su serie. Las columnas de números
+   siguen fuera, como antes: acá la lista es el control del gráfico. Nada se desliza de costado. */
+@media (max-width: 599.98px) {
+  .series-reference__table-wrap {
+    overflow-x: hidden;
+    border: 0;
+    border-radius: 0;
   }
 
-  .analytics-house-identity {
-    align-items: flex-start;
-    text-align: start;
+  .series-reference__table tbody tr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    padding: 2px 10px;
+  }
+
+  /* Nombre y botones van en el mismo renglón: la raya que separa las celdas de una tarjeta
+     quedaría subrayando sólo el nombre. */
+  .series-reference__table.cu-mobile-cards tbody td {
+    border-bottom: 0 !important;
+  }
+
+  .series-reference__table tbody .series-reference__name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 0.82rem;
+  }
+
+  .series-reference__table tbody .series-reference__actions-cell {
+    flex: 0 0 auto;
   }
 }
 
-@media (hover: hover) and (min-width: 600px) {
-  .analytics-table tbody tr {
-    transition: background-color 140ms ease;
-  }
-
-  .analytics-table tbody tr:hover {
-    background: rgba(var(--v-theme-primary), 0.045);
+@media (max-width: 360px) {
+  .analytics-house-identity {
+    align-items: flex-start;
+    text-align: start;
   }
 }
 

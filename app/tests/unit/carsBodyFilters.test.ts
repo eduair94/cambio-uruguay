@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
   carSubjectMatches,
+  carsFilterChips,
   carsFiltered,
   carsMatch,
   carsQueryParams,
+  carsQueryWithout,
   formatCarBody,
   normalizeCarSubjectFilters,
   normalizeCarsQuery,
@@ -96,6 +98,31 @@ describe('normalizeCarsQuery, body and the advanced filters', () => {
       body: 'sedan',
       noRisk: '1',
     })
+  })
+})
+
+describe('el filtro de tamaño', () => {
+  it('acepta uno o varios, en orden y sin lo desconocido, y vuelve a la URL', () => {
+    const query = normalizeCarsQuery({ size: 'grande,chico,enorme' })
+    expect(query.size).toEqual(['chico', 'grande'])
+    expect(carsQueryParams(query)).toEqual({ size: 'chico,grande' })
+    expect(carsQueryParams(normalizeCarsQuery({}))).toEqual({})
+  })
+
+  it('sólo trae avisos con tamaño: uno sin medidas nunca lo cumple', () => {
+    const match = carsMatch(normalizeCarsQuery({ size: 'mediano' }), NOW, FRESH_DAYS)
+    expect(match['size.type']).toEqual({ $in: ['mediano'] })
+  })
+
+  it('se ve como un chip que se saca de una vez', () => {
+    const query = normalizeCarsQuery({ size: 'chico,mediano', body: 'suv' })
+    expect(carsFilterChips(query).map(chip => chip.label)).toEqual([
+      'SUV o crossover',
+      'Tamaño chico o mediano',
+    ])
+    const rest = carsQueryWithout(query, ['size'])
+    expect(rest.size).toEqual([])
+    expect(rest.body).toBe('suv')
   })
 })
 

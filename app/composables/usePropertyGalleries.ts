@@ -16,6 +16,13 @@ import type { PropertySaleDetailResponse } from '~/utils/propertySales'
 const galleries = shallowReactive(new Map<string, PropertyPhotoRef[]>())
 const pending = new Map<string, Promise<PropertyPhotoRef[]>>()
 /**
+ * The rental answer the gallery came from, kept whole: the quick view of the list reads the same
+ * `/api/rentals/propiedad/<key>` as the card carousel, and whoever asked first serves the other.
+ * Same rule as above: only the browser writes here.
+ */
+const rentalDetails = shallowReactive(new Map<string, RentalPropertyDetailResponse>())
+const pendingRentalDetails = new Map<string, Promise<RentalPropertyDetailResponse>>()
+/**
  * Portal "no photo" cards found while loading (`isPlaceholderPhoto`). Shared, so the carousel, the
  * viewer and the property grid drop the same images and keep numbering every photo the same way.
  */
@@ -25,14 +32,38 @@ export function propertyGalleryId(source: PropertyGallerySource): string {
   return `${source.kind}:${source.key}`
 }
 
+type RentalGallerySource = Extract<PropertyGallerySource, { kind: 'rental' }>
+
+/**
+ * One rental property, read once. A failure rejects and is not remembered, so a retry asks again.
+ * The read is shared (the card's carousel and the quick view join the same one), so nobody can
+ * cancel it: an abort by whoever started it would also fail it for the ones that joined.
+ */
+function readRentalDetail(source: RentalGallerySource): Promise<RentalPropertyDetailResponse> {
+  const id = propertyGalleryId(source)
+  const cached = rentalDetails.get(id)
+  if (cached) return Promise.resolve(cached)
+  const inflight = pendingRentalDetails.get(id)
+  if (inflight) return inflight
+  const request = $fetch<RentalPropertyDetailResponse>(
+    `/api/rentals/propiedad/${encodeURIComponent(source.key)}`,
+    { query: source.params, retry: 0 }
+  )
+    .then(detail => {
+      if (!detail?.property) throw new Error('Rental property not found')
+      rentalDetails.set(id, detail)
+      const refs = rentalPhotoRefs(detail.property)
+      // A property without a gallery of its own does not replace the cover with nothing.
+      if (refs.length) galleries.set(id, refs)
+      return detail
+    })
+    .finally(() => pendingRentalDetails.delete(id))
+  pendingRentalDetails.set(id, request)
+  return request
+}
+
 async function read(source: PropertyGallerySource): Promise<PropertyPhotoRef[]> {
-  if (source.kind === 'rental') {
-    const detail = await $fetch<RentalPropertyDetailResponse>(
-      `/api/rentals/propiedad/${encodeURIComponent(source.key)}`,
-      { query: source.params, retry: 0 }
-    )
-    return detail?.property ? rentalPhotoRefs(detail.property) : []
-  }
+  if (source.kind === 'rental') return rentalPhotoRefs((await readRentalDetail(source)).property)
   const detail = await $fetch<PropertySaleDetailResponse>(
     `/api/property-sales/ficha/${encodeURIComponent(source.key)}`,
     { retry: 0 }
@@ -68,6 +99,15 @@ export function usePropertyGalleries() {
     return source ? (galleries.get(propertyGalleryId(source)) ?? null) : null
   }
 
+  /**
+   * The whole answer for a rental (photos, descriptions, contact), from the cache or the shared
+   * read. Unlike `load`, a failure rejects: the quick view offers to try again.
+   */
+  function loadRentalDetail(source: RentalGallerySource): Promise<RentalPropertyDetailResponse> {
+    if (import.meta.server) return Promise.reject(new Error('Browser only'))
+    return readRentalDetail(source)
+  }
+
   /** Call from an image's `load`: a portal's "no photo" card leaves every list at once. */
   function checkLoaded(url: string, image: HTMLImageElement | null) {
     if (image?.naturalWidth && isPlaceholderPhoto(url, image.naturalWidth, image.naturalHeight)) {
@@ -80,5 +120,5 @@ export function usePropertyGalleries() {
     return placeholders.size ? photos.filter(photo => !placeholders.has(photo.url)) : [...photos]
   }
 
-  return { load, cached, checkLoaded, real }
+  return { load, cached, loadRentalDetail, checkLoaded, real }
 }

@@ -12,7 +12,7 @@
         respuesta numérica, y cambia sola cada 20 minutos.
       </p>
       <p v-if="verdict" class="hero-verdict text-body-1 font-weight-medium mb-4">{{ verdict }}</p>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           color="white"
           variant="flat"
@@ -110,6 +110,8 @@
         <p class="text-body-2 mb-0">{{ regionalRouteVerdict(brl) }}</p>
       </VAlert>
     </section>
+
+    <RelatedInline class="mb-10" />
 
     <!-- 2. Los tres dólares de Brasil -->
     <section class="mb-10" aria-labelledby="tres">
@@ -327,6 +329,16 @@
             rel="noopener noreferrer nofollow"
             >economia.awesomeapi.com.br</a
           >), que publica el precio de mercado con máximo, mínimo y variación del día.
+        </li>
+        <li>
+          <strong>Segunda lectura del PTAX y del dólar comercial (el contado de B3):</strong> Mesa
+          do Dólar, por su API pública. Contrastamos sus cifras con las de arriba y, si el Banco
+          Central o AwesomeAPI no contestan, el número sale de ahí. Fuente: Mesa do Dólar (<a
+            href="https://mesadodolar.com.br"
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            >mesadodolar.com.br</a
+          >).
         </li>
         <li>
           <strong>Real y dólar en casas uruguayas:</strong> el relevamiento propio de este sitio,
@@ -626,6 +638,7 @@ useHead(() => ({
   color: #d8ffe9;
 }
 .eyebrow {
+  /* on-dark */
   display: inline-flex;
   align-items: center;
   margin-top: 0;

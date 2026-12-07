@@ -8,7 +8,7 @@
         vivienda y firmar sin sorpresas. Con rutas concretas, fuentes oficiales y una respuesta útil
         para quien llega diciendo: <strong>“necesito un techo urgente”</strong>.
       </p>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn color="error" href="#techo-hoy" prepend-icon="mdi-weather-night">
           Necesito techo hoy
         </VBtn>
@@ -24,13 +24,7 @@
       </div>
     </header>
 
-    <VAlert
-      type="warning"
-      variant="tonal"
-      border="start"
-      class="mb-8"
-      icon="mdi-timer-alert-outline"
-    >
+    <VAlert type="warning" variant="tonal" class="mb-8" icon="mdi-timer-alert-outline">
       <strong>Si el problema es esta noche, no empieces por un contrato.</strong> Primero asegurá un
       lugar seguro con los canales de emergencia de abajo. La búsqueda permanente puede empezar en
       paralelo, sin pagar señas por desesperación.
@@ -38,7 +32,9 @@
 
     <section id="techo-hoy" class="anchor-section mb-10" aria-labelledby="techo-hoy-title">
       <p class="step-kicker">Ruta urgente</p>
-      <h2 id="techo-hoy-title" class="section-heading mb-2">Si podés quedar sin techo hoy</h2>
+      <h2 id="techo-hoy-title" class="section-heading cu-section-title mb-2">
+        Si podés quedar sin techo hoy
+      </h2>
       <p class="text-body-2 text-medium-emphasis mb-5">
         Estos son canales oficiales. Si existe riesgo médico, violencia o peligro inmediato, llamá
         al 911. No publiques documentos, dirección exacta ni datos sensibles en redes.
@@ -93,7 +89,7 @@
 
     <section id="armar-busqueda" class="anchor-section mb-10" aria-labelledby="armar-title">
       <p class="step-kicker">Paso 1</p>
-      <h2 id="armar-title" class="section-heading mb-2">
+      <h2 id="armar-title" class="section-heading cu-section-title mb-2">
         Publicá un pedido que se pueda responder
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-5">
@@ -107,6 +103,7 @@
           <VCol cols="12" sm="6">
             <VTextField
               v-model.number="searchForm.budget"
+              density="default"
               label="Presupuesto total mensual"
               prefix="$"
               type="number"
@@ -119,6 +116,7 @@
           <VCol cols="12" sm="6">
             <VTextField
               v-model="searchForm.zones"
+              density="default"
               label="Zonas posibles"
               placeholder="La Paz, Colón, Las Piedras…"
               variant="outlined"
@@ -127,6 +125,7 @@
           <VCol cols="12" sm="6">
             <VSelect
               v-model="searchForm.accommodation"
+              density="default"
               :items="accommodationOptions"
               label="Qué aceptarías"
               variant="outlined"
@@ -135,6 +134,7 @@
           <VCol cols="12" sm="6">
             <VTextField
               v-model="searchForm.moveDate"
+              density="default"
               label="Cuándo necesitás entrar"
               placeholder="Hoy / esta semana / 1 de agosto"
               variant="outlined"
@@ -143,6 +143,7 @@
           <VCol cols="12" sm="6">
             <VTextField
               v-model="searchForm.guarantee"
+              density="default"
               label="Ingresos o garantía"
               placeholder="Trabajo formal, seguro, depósito, sin garantía…"
               variant="outlined"
@@ -151,6 +152,7 @@
           <VCol cols="12" sm="6">
             <VTextField
               v-model="searchForm.household"
+              density="default"
               label="Quiénes vivirían"
               placeholder="1 adulto / pareja con un niño / mascota…"
               variant="outlined"
@@ -158,8 +160,16 @@
           </VCol>
         </VRow>
 
-        <label class="preview-label" for="rental-post-preview">Vista previa</label>
-        <textarea id="rental-post-preview" class="post-preview" readonly :value="generatedPost" />
+        <VTextarea
+          id="rental-post-preview"
+          :model-value="generatedPost"
+          density="default"
+          label="Vista previa"
+          rows="10"
+          auto-grow
+          readonly
+          hide-details
+        />
         <div class="d-flex align-center flex-wrap ga-3 mt-3">
           <VBtn color="primary" prepend-icon="mdi-content-copy" @click="copyPost">
             Copiar aviso
@@ -178,7 +188,7 @@
 
     <section class="mb-10" aria-labelledby="buscar-title">
       <p class="step-kicker">Paso 2</p>
-      <h2 id="buscar-title" class="section-heading mb-2">
+      <h2 id="buscar-title" class="section-heading cu-section-title mb-2">
         Buscá en paralelo, no en un solo portal
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-5">
@@ -189,7 +199,7 @@
 
       <!-- El directorio propio va ANTES de los portales: es lo que evita abrir los tres y
            encontrar el mismo apartamento repetido. -->
-      <VAlert type="success" variant="tonal" density="comfortable" class="mb-5" border="start">
+      <VAlert type="success" variant="tonal" density="comfortable" class="mb-5">
         <strong>Buscá los tres de una sola vez:</strong> en
         <NuxtLink :to="localePath('/alquileres-uruguay')">alquileres en Uruguay</NuxtLink>
         reunimos lo publicado en estos portales y unificamos el mismo inmueble cuando aparece en
@@ -230,7 +240,7 @@
 
     <section id="comunidades" class="anchor-section mb-10" aria-labelledby="comunidades-title">
       <p class="step-kicker">Ampliá el alcance</p>
-      <h2 id="comunidades-title" class="section-heading mb-2">
+      <h2 id="comunidades-title" class="section-heading cu-section-title mb-2">
         Grupos y comunidades: dónde publicar tu búsqueda y ver más ofertas
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
@@ -252,7 +262,7 @@
         </div>
       </div>
 
-      <VAlert type="error" variant="tonal" density="comfortable" class="mb-8" border="start">
+      <VAlert type="error" variant="tonal" density="comfortable" class="mb-8">
         <strong>Regla que no cambia según el canal:</strong> los grupos abiertos concentran estafas.
         Difundí tu búsqueda donde quieras, pero nunca envíes seña, reserva ni depósito antes de ver
         el lugar en persona y confirmar quién alquila.
@@ -367,7 +377,7 @@
 
     <section id="presupuesto" class="anchor-section mb-10" aria-labelledby="presupuesto-title">
       <p class="step-kicker">Paso 3</p>
-      <h2 id="presupuesto-title" class="section-heading mb-2">
+      <h2 id="presupuesto-title" class="section-heading cu-section-title mb-2">
         Calculá el costo real, no solo el aviso
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-5">
@@ -421,7 +431,7 @@
         de firmar.
       </VAlert>
 
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           :to="localePath('/herramientas/costo-de-vida')"
           class="mt-4"
@@ -445,7 +455,7 @@
 
     <section id="garantias" class="anchor-section mb-10" aria-labelledby="garantias-title">
       <p class="step-kicker">Paso 4</p>
-      <h2 id="garantias-title" class="section-heading mb-2">
+      <h2 id="garantias-title" class="section-heading cu-section-title mb-2">
         Conseguí la garantía antes de enamorarte de un aviso
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-5">
@@ -499,7 +509,9 @@
 
     <section class="mb-10" aria-labelledby="entrada-title">
       <p class="step-kicker">Paso 5</p>
-      <h2 id="entrada-title" class="section-heading mb-2">Separá la plata de entrada</h2>
+      <h2 id="entrada-title" class="section-heading cu-section-title mb-2">
+        Separá la plata de entrada
+      </h2>
       <p class="text-body-2 text-medium-emphasis mb-5">
         No existe un único “costo de entrada”. Pedí un desglose por escrito antes de visitar para no
         descubrirlo al firmar.
@@ -546,14 +558,14 @@
 
     <section id="visita" class="anchor-section mb-10" aria-labelledby="visita-title">
       <p class="step-kicker">Paso 6</p>
-      <h2 id="visita-title" class="section-heading mb-2">
+      <h2 id="visita-title" class="section-heading cu-section-title mb-2">
         Visitá como si fueras a discutir el depósito
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-5">
         Todo defecto que no quede documentado puede terminar atribuido a vos. Sacá fotos y video con
         fecha, pero hacé que el inventario escrito también lo refleje.
       </p>
-      <ul class="check-list">
+      <ul class="check-list cu-list-reset">
         <li v-for="item in visitChecklist" :key="item">
           <VIcon color="success" size="20">mdi-check-circle-outline</VIcon>
           <span>{{ item }}</span>
@@ -563,12 +575,12 @@
 
     <section class="mb-10" aria-labelledby="contrato-title">
       <p class="step-kicker">Paso 7</p>
-      <h2 id="contrato-title" class="section-heading mb-2">
+      <h2 id="contrato-title" class="section-heading cu-section-title mb-2">
         No firmes hasta poder explicar cada cláusula
       </h2>
       <VRow class="mt-3">
         <VCol cols="12" md="7">
-          <ul class="check-list compact">
+          <ul class="check-list compact cu-list-reset">
             <li v-for="item in contractChecklist" :key="item">
               <VIcon color="primary" size="20">mdi-file-check-outline</VIcon>
               <span>{{ item }}</span>
@@ -604,7 +616,9 @@
 
     <section id="estafas" class="anchor-section mb-10" aria-labelledby="estafas-title">
       <p class="step-kicker error-kicker">Antes de pagar</p>
-      <h2 id="estafas-title" class="section-heading mb-2">Señales para frenar y verificar</h2>
+      <h2 id="estafas-title" class="section-heading cu-section-title mb-2">
+        Señales para frenar y verificar
+      </h2>
       <div class="red-flags mt-4">
         <div v-for="flag in redFlags" :key="flag">
           <VIcon color="error" size="20">mdi-close-octagon-outline</VIcon>
@@ -622,7 +636,9 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <section class="mb-10" aria-labelledby="faq-title">
-      <h2 id="faq-title" class="section-heading mb-2">Preguntas frecuentes al alquilar</h2>
+      <h2 id="faq-title" class="section-heading cu-section-title mb-2">
+        Preguntas frecuentes al alquilar
+      </h2>
       <p class="text-body-2 text-medium-emphasis mb-5">
         Lo que más se pregunta sobre alquilar en Uruguay, ordenado por tema y con la fuente oficial
         de cada respuesta. Nacido de las dudas reales en foros como r/uruguay y r/montevideo.
@@ -663,7 +679,7 @@
         de cada proveedor para garantías; y Reddit solo para detectar preguntas reales, nunca para
         convertir una anécdota en una regla. Enlaces verificados el {{ lastReviewedLabel }}.
       </p>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list-reset">
         <li v-for="source in sources" :key="source.url">
           <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
           <span>{{ source.detail }}</span>
@@ -923,7 +939,6 @@ useHead(() => ({
   max-width: 820px;
 }
 .section-heading {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
   font-weight: 800;
   line-height: 1.25;
 }
@@ -951,11 +966,11 @@ useHead(() => ({
   grid-template-columns: repeat(3, 1fr);
 }
 .route-step {
-  border-left: 3px solid rgb(var(--v-theme-primary));
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding: 4px 16px;
 }
 .route-step span {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   display: block;
   font-size: 0.75rem;
   font-weight: 800;
@@ -970,29 +985,6 @@ useHead(() => ({
   font-size: 0.82rem;
   line-height: 1.5;
   margin: 0;
-}
-.preview-label {
-  display: block;
-  font-size: 0.78rem;
-  font-weight: 700;
-  margin-bottom: 6px;
-}
-.post-preview {
-  background: rgba(var(--v-theme-on-surface), 0.035);
-  border: 1px solid rgba(var(--v-border-color), 0.22);
-  border-radius: 12px;
-  color: rgb(var(--v-theme-on-surface));
-  font: inherit;
-  font-size: 0.9rem;
-  line-height: 1.55;
-  min-height: 275px;
-  padding: 14px;
-  resize: vertical;
-  width: 100%;
-}
-.post-preview:focus {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 2px;
 }
 .portal-card {
   color: inherit;
@@ -1025,7 +1017,7 @@ useHead(() => ({
   padding: 14px;
 }
 .budget-formula span {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.75rem;
   font-weight: 800;
 }
@@ -1056,14 +1048,14 @@ useHead(() => ({
   margin-top: 10px;
   font-size: 0.78rem;
   font-weight: 700;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
 }
 .v-theme--light .faq-source {
   color: #0d47a1;
 }
 .faq-source:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .guarantee-grid {
   display: grid;
@@ -1101,9 +1093,6 @@ useHead(() => ({
   display: grid;
   gap: 10px;
   grid-template-columns: repeat(2, 1fr);
-  list-style: none;
-  margin: 0;
-  padding: 0;
 }
 .check-list.compact {
   grid-template-columns: 1fr;
@@ -1154,9 +1143,6 @@ useHead(() => ({
   display: flex;
   flex-direction: column;
   gap: 10px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
 }
 .sources-list li {
   display: flex;
@@ -1171,16 +1157,16 @@ useHead(() => ({
   color: rgba(var(--v-theme-on-surface), 0.62);
 }
 .inline-link {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 700;
-  text-decoration: underline;
+  text-decoration: var(--cu-link-line);
 }
 .v-theme--light .inline-link {
   color: #0d47a1;
 }
 .inline-link.on-error {
   color: inherit;
-  text-decoration: underline;
+  text-decoration: var(--cu-link-line);
 }
 .risk-legend {
   align-items: center;
@@ -1289,9 +1275,6 @@ useHead(() => ({
   }
   .hero .v-btn {
     flex: 1 1 100%;
-  }
-  .post-preview {
-    min-height: 360px;
   }
 }
 </style>

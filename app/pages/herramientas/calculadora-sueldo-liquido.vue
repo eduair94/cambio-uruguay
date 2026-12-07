@@ -7,9 +7,15 @@
     :seo-description="snippet.description"
     content-layout="below"
   >
-    <VCard class="pa-4 pa-sm-6">
+    <VCard variant="elevated" class="pa-4 pa-sm-6">
       <!-- Mode -->
-      <VBtnToggle v-model="mode" mandatory density="comfortable" class="mb-5 mode-toggle">
+      <VBtnToggle
+        v-model="mode"
+        variant="elevated"
+        mandatory
+        density="comfortable"
+        class="mb-5 mode-toggle"
+      >
         <VBtn value="nominal" size="small">
           <VIcon start size="small">mdi-arrow-down</VIcon>
           Sé mi nominal
@@ -85,7 +91,7 @@
       </VRow>
 
       <!-- Advanced -->
-      <VExpansionPanels flat class="adv-panels mt-2">
+      <VExpansionPanels variant="default" flat class="adv-panels mt-2">
         <VExpansionPanel eager>
           <VExpansionPanelTitle class="px-0">
             <span class="text-body-2 font-weight-medium">
@@ -213,7 +219,7 @@
       </VAlert>
 
       <!-- IRPF detail -->
-      <VExpansionPanels flat class="adv-panels mt-4">
+      <VExpansionPanels variant="default" flat class="adv-panels mt-4">
         <VExpansionPanel eager>
           <VExpansionPanelTitle class="px-0">
             <span class="text-body-2 font-weight-medium">
@@ -308,9 +314,12 @@
         <h2>De nominal a líquido en {{ anio }}: cuánto te queda en mano</h2>
         <p>{{ textos.intro }}</p>
         <p>{{ textos.supuestos }}</p>
+        <!-- Cinco columnas: a 640 px se deslizaba 12 px, así que sigue en tarjetas hasta 960 px. El
+             rótulo de los aportes en la tarjeta va abreviado: entero no entraba a 360 px y empujaba
+             la tarjeta fuera de su marco (el encabezado de la columna lo dice completo). -->
         <VTable
           density="comfortable"
-          class="sueldo-tabla cu-mobile-cards"
+          class="sueldo-tabla cu-mobile-cards cu-stack-md"
           data-testid="sueldo-tabla-nominal"
         >
           <thead>
@@ -324,20 +333,20 @@
           </thead>
           <tbody>
             <tr v-for="f in filasNominal" :key="f.nominal">
-              <td data-label="Sueldo nominal" class="num num--titulo">
+              <td data-label="Sueldo nominal" class="num cu-num num--titulo">
                 {{ formatUYU(f.nominal, 0) }}
                 <div v-if="f.esSalarioMinimo" class="text-caption text-medium-emphasis">
                   salario mínimo nacional
                 </div>
               </td>
-              <td data-label="Aportes (jubilatorio, FONASA y FRL)" class="num">
+              <td data-label="Aportes (jub., FONASA, FRL)" class="num cu-num">
                 {{ formatUYU(f.aportes, 0) }}
               </td>
-              <td data-label="IRPF" class="num">{{ formatUYU(f.irpf, 0) }}</td>
-              <td data-label="Líquido en mano" class="num font-weight-bold">
+              <td data-label="IRPF" class="num cu-num">{{ formatUYU(f.irpf, 0) }}</td>
+              <td data-label="Líquido en mano" class="num cu-num font-weight-bold">
                 {{ formatUYU(f.liquido, 0) }}
               </td>
-              <td data-label="Te queda" class="num">{{ pct(f.quedaPct) }}</td>
+              <td data-label="Te queda" class="num cu-num">{{ pct(f.quedaPct) }}</td>
             </tr>
           </tbody>
         </VTable>
@@ -374,10 +383,10 @@
             </thead>
             <tbody>
               <tr v-for="f in filasInversa" :key="f.liquido">
-                <td data-label="Para cobrar en mano" class="num num--titulo">
+                <td data-label="Para cobrar en mano" class="num cu-num num--titulo">
                   {{ formatUYU(f.liquido, 0) }}
                 </td>
-                <td data-label="Necesitás un nominal de" class="num font-weight-bold">
+                <td data-label="Necesitás un nominal de" class="num cu-num font-weight-bold">
                   {{ formatUYU(f.nominal, 0) }}
                 </td>
               </tr>
@@ -424,13 +433,15 @@
           </thead>
           <tbody>
             <tr v-for="f in filasFamilia" :key="f.nominal">
-              <td data-label="Sueldo nominal" class="num num--titulo">
+              <td data-label="Sueldo nominal" class="num cu-num num--titulo">
                 {{ formatUYU(f.nominal, 0) }}
               </td>
-              <td data-label="Sin cargas" class="num">{{ formatUYU(f.sinCargas, 0) }}</td>
-              <td data-label="Con 1 hijo" class="num">{{ formatUYU(f.unHijo, 0) }}</td>
-              <td data-label="Con 2 hijos" class="num">{{ formatUYU(f.dosHijos, 0) }}</td>
-              <td data-label="Con cónyuge a cargo" class="num">{{ formatUYU(f.conyuge, 0) }}</td>
+              <td data-label="Sin cargas" class="num cu-num">{{ formatUYU(f.sinCargas, 0) }}</td>
+              <td data-label="Con 1 hijo" class="num cu-num">{{ formatUYU(f.unHijo, 0) }}</td>
+              <td data-label="Con 2 hijos" class="num cu-num">{{ formatUYU(f.dosHijos, 0) }}</td>
+              <td data-label="Con cónyuge a cargo" class="num cu-num">
+                {{ formatUYU(f.conyuge, 0) }}
+              </td>
             </tr>
           </tbody>
         </VTable>
@@ -485,8 +496,8 @@
             <tbody>
               <tr v-for="f in filasFonasa" :key="f.id">
                 <td data-label="">{{ f.label }}</td>
-                <td data-label="Hasta 2,5 BPC" class="num">{{ pct(f.hasta) }}</td>
-                <td data-label="Más de 2,5 BPC" class="num">{{ pct(f.masDe) }}</td>
+                <td data-label="Hasta 2,5 BPC" class="num cu-num">{{ pct(f.hasta) }}</td>
+                <td data-label="Más de 2,5 BPC" class="num cu-num">{{ pct(f.masDe) }}</td>
               </tr>
             </tbody>
           </VTable>
@@ -495,30 +506,36 @@
         <section>
           <h2>La cuenta, paso a paso</h2>
           <p>Con {{ formatUYU(paso.r.nominal, 0) }} nominales, sin hijos ni cónyuge a cargo:</p>
-          <ol class="sueldo-pasos">
-            <li>
+          <StepList class="sueldo-pasos">
+            <StepListItem :n="1">
               Aporte jubilatorio: {{ pct(paso.r.jubilatorio.rate) }} =
               {{ pesos(paso.r.jubilatorio.amount) }}.
-            </li>
-            <li>FONASA: {{ pct(paso.r.fonasa.rate) }} = {{ pesos(paso.r.fonasa.amount) }}.</li>
-            <li>FRL: {{ pct(paso.r.frl.rate) }} = {{ pesos(paso.r.frl.amount) }}.</li>
-            <li>
+            </StepListItem>
+            <StepListItem :n="2">
+              FONASA: {{ pct(paso.r.fonasa.rate) }} = {{ pesos(paso.r.fonasa.amount) }}.
+            </StepListItem>
+            <StepListItem :n="3">
+              FRL: {{ pct(paso.r.frl.rate) }} = {{ pesos(paso.r.frl.amount) }}.
+            </StepListItem>
+            <StepListItem :n="4">
               Base del IRPF: como el nominal pasa 10 BPC, se le suma un
               {{ pct(PAYROLL_UY.irpfIncrementPct) }} y queda en {{ pesos(paso.r.irpf.computable) }}.
-            </li>
-            <li>Escala: {{ pasoEscala }}; en total {{ pesos(paso.r.irpf.grossTax) }}.</li>
-            <li>
+            </StepListItem>
+            <StepListItem :n="5">
+              Escala: {{ pasoEscala }}; en total {{ pesos(paso.r.irpf.grossTax) }}.
+            </StepListItem>
+            <StepListItem :n="6">
               Crédito: {{ pct(paso.r.irpf.creditRate) }} de tus deducciones, que acá son los aportes
               ({{ pesos(paso.r.irpf.deductionsMonthly) }}), da {{ pesos(paso.r.irpf.credit) }}. IRPF
               retenido: {{ pesos(paso.r.irpf.grossTax) }} − {{ pesos(paso.r.irpf.credit) }} =
               {{ pesos(paso.r.irpf.tax) }}.
-            </li>
-            <li>
+            </StepListItem>
+            <StepListItem :n="7">
               Líquido: {{ pesos(paso.r.nominal) }} − {{ pesos(paso.r.aportes) }} −
               {{ pesos(paso.r.irpf.tax) }} = <strong>{{ pesos(paso.r.liquido) }}</strong
               >.
-            </li>
-          </ol>
+            </StepListItem>
+          </StepList>
           <p>{{ textos.pasoCierre }}</p>
         </section>
       </div>
@@ -711,7 +728,7 @@ const faq = [
 .head-box--main {
   background: rgba(var(--v-theme-primary), 0.1);
   border-color: rgba(var(--v-theme-primary), 0.5);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .v-theme--light .head-box--main {
   color: #0d47a1;
@@ -817,16 +834,10 @@ const faq = [
 .sueldo-tabla {
   margin-bottom: 0.9rem;
 }
-.sueldo-tabla .num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 .sueldo-tabla td.num--titulo {
   text-align: left;
 }
 .sueldo-pasos {
-  margin: 0 0 0.9rem;
-  padding-left: 1.3rem;
+  margin-bottom: 0.9rem;
 }
 </style>

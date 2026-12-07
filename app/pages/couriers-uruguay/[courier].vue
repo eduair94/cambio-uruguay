@@ -85,29 +85,27 @@
                 class="courier-kg mb-4"
               />
             </template>
-            <div class="table-scroll">
-              <table class="entity-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Concepto</th>
-                    <th class="num">Monto</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr
-                    v-for="row in parcelRows"
-                    :key="row.label"
-                    :class="{
-                      'total-row': row.kind === 'total',
-                      'aside-row': row.kind === 'aside',
-                    }"
-                  >
-                    <td data-label="">{{ row.label }}</td>
-                    <td class="num" data-label="Monto">{{ row.value }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="entity-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Concepto</th>
+                  <th class="num cu-num">Monto</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="row in parcelRows"
+                  :key="row.label"
+                  :class="{
+                    'total-row': row.kind === 'total',
+                    'aside-row': row.kind === 'aside',
+                  }"
+                >
+                  <td data-label="">{{ row.label }}</td>
+                  <td class="num cu-num" data-label="Monto">{{ row.value }}</td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-body-2 entity-prose mt-3 mb-0">{{ page.reference.comparison }}</p>
           </section>
           <VAlert
@@ -130,22 +128,20 @@
               <p class="text-body-2 entity-prose mt-0 mb-3">
                 Lo que devolvió el {{ page.verifiedLabel }}, con {{ page.calculator.inputs }}.
               </p>
-              <div class="table-scroll">
-                <table class="entity-table cu-mobile-cards">
-                  <thead>
-                    <tr>
-                      <th>Peso</th>
-                      <th class="num">Total que mostró</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="reading in page.calculator.readings" :key="reading.kg">
-                      <td data-label="">{{ reading.label }}</td>
-                      <td class="num" data-label="Total">{{ reading.value }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+              <VTable class="entity-table cu-mobile-cards">
+                <thead>
+                  <tr>
+                    <th>Peso</th>
+                    <th class="num cu-num">Total que mostró</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="reading in page.calculator.readings" :key="reading.kg">
+                    <td data-label="">{{ reading.label }}</td>
+                    <td class="num cu-num" data-label="Total">{{ reading.value }}</td>
+                  </tr>
+                </tbody>
+              </VTable>
               <p class="text-body-2 entity-prose mt-3 mb-0">{{ page.calculatorNote }}</p>
             </template>
             <p v-else class="text-body-2 entity-prose mt-0 mb-0">
@@ -177,13 +173,12 @@
                 role="img"
                 :aria-label="`${page.ratingLabel} de 5 según reseñas públicas`"
               >
-                <VIcon v-for="n in stars.full" :key="`f${n}`" size="18" color="amber-darken-3">
-                  mdi-star
-                </VIcon>
-                <VIcon v-if="stars.half" size="18" color="amber-darken-3">mdi-star-half-full</VIcon>
-                <VIcon v-for="n in stars.empty" :key="`e${n}`" size="18" color="grey">
-                  mdi-star-outline
-                </VIcon>
+                <StarGlyphs
+                  :value="page.rating ?? 0"
+                  size="18"
+                  active-color="amber-darken-3"
+                  color="grey"
+                />
               </span>
               <strong>{{ page.ratingLabel }} / 5</strong>
             </div>
@@ -215,7 +210,7 @@
             </p>
             <p class="mt-2 mb-0">
               En la factura puede figurar como {{ page.surcharge.aliases }}: es el mismo cargo.
-              <NuxtLink :to="localePath(page.surcharge.faqPath)" class="entity-link">
+              <NuxtLink :to="localePath(page.surcharge.faqPath)" class="entity-link cu-link">
                 Cómo se calcula y cómo controlarla </NuxtLink
               >. Fuente: {{ page.surcharge.source }}.
             </p>
@@ -252,7 +247,11 @@
             </h2>
             <VRow dense>
               <VCol v-for="link in page.siblings" :key="link.to" cols="12" sm="6">
-                <VCard :to="localePath(link.to)" variant="flat" class="entity-card pa-4 h-100">
+                <VCard
+                  :to="localePath(link.to)"
+                  variant="flat"
+                  class="entity-card cu-panel pa-4 h-100"
+                >
                   <p class="text-subtitle-1 font-weight-bold mb-0">{{ link.label }}</p>
                   <p v-if="link.hint" class="text-body-2 text-medium-emphasis mt-1 mb-0">
                     {{ link.hint }}
@@ -269,7 +268,7 @@
             expanded
           />
 
-          <VCard variant="flat" class="entity-card pa-5 mt-8 mb-6">
+          <VCard variant="flat" class="entity-card cu-panel pa-5 mt-8 mb-6">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">Antes de comprar</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
@@ -286,12 +285,12 @@
             </div>
           </VCard>
 
-          <VCard variant="flat" class="entity-card pa-5 mb-6">
+          <VCard variant="flat" class="entity-card cu-panel pa-5 mb-6">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               Fuentes
             </h2>
-            <ul class="entity-link-list">
+            <ul class="entity-link-list cu-list-reset cu-links">
               <li v-for="source in page.sources" :key="source.url">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer">
                   {{ source.label }}
@@ -321,7 +320,6 @@
 <script setup lang="ts">
 import { courierEstimate, getCourierPage } from '~/utils/courierPages'
 import { entityIdForSlug } from '~/utils/entityPageSlugs'
-import { starParts } from '~/utils/reviews'
 
 // The slug map is static and import-free, so the guard resolves it directly: an unknown courier
 // is a real 404 before anything renders, never an empty page answered with 200. `validate` is
@@ -338,8 +336,6 @@ const page = computed(() => getCourierPage(String(route.params.courier ?? '')))
 if (!page.value) {
   throw createError({ statusCode: 404, statusMessage: 'Courier no encontrado' })
 }
-
-const stars = computed(() => starParts(page.value?.rating ?? null))
 
 // The calculator: SSR renders the reference parcel; picking another weight reprices it in place.
 const kg = ref(page.value?.reference?.kg ?? 2)
@@ -425,12 +421,6 @@ useHead({
   color: rgba(var(--v-theme-on-surface), 0.86);
 }
 
-.entity-card {
-  background: rgba(var(--v-theme-on-surface), 0.03);
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  border-radius: 12px;
-}
-
 .entity-facts {
   margin: 0;
 }
@@ -460,37 +450,13 @@ useHead({
   color: rgba(var(--v-theme-on-surface), 0.86);
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-
 /* The weight picker reads as part of the table it drives, not as a full-width form. */
 .courier-kg {
   max-width: 260px;
 }
-.entity-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-}
 .entity-table th,
 .entity-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), 0.12);
-  text-align: left;
   vertical-align: top;
-}
-.entity-table thead th {
-  font-weight: 700;
-  font-size: 0.76rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: rgba(var(--v-theme-on-surface), 0.6);
-}
-.entity-table .num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 .entity-table .total-row td {
   font-weight: 700;
@@ -509,22 +475,13 @@ useHead({
 }
 
 .entity-link-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
   font-size: 0.88rem;
 }
-.entity-link-list a,
-.entity-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
 .entity-link-list a:hover,
 .entity-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

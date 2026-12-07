@@ -48,6 +48,40 @@ export interface IndicatorLegalSource {
   seenOn: string
 }
 
+/**
+ * The act that creates a unit of account whose value is NOT fixed by a decree: the law says the
+ * unit exists and how it moves, and some body publishes the number day by day.
+ */
+export interface IndicatorCreationSource {
+  /** e.g. `'Ley N° 19.608'`. */
+  act: string
+  /** The act's text at IMPO. */
+  url: string
+  /** ISO dates of promulgation and of publication in the Diario Oficial. */
+  promulgated: string
+  published: string
+  /** ISO date we read the act. */
+  seenOn: string
+}
+
+/**
+ * What the page says INSTEAD of a list of uses, when no official source states one.
+ *
+ * This repo does not publish a figure or a claim it cannot source, and a unit of account is no
+ * exception: the honest answer to "¿para qué se usa?" is sometimes "las normas que la crean y la
+ * publican no lo dicen", plus the list of what was read to find that out.
+ */
+export interface IndicatorUnknownUse {
+  /** Replaces the "¿Para qué se usa?" heading, so the heading does not promise an answer. */
+  heading: string
+  /** One paragraph: what the sources do and do not say. */
+  body: string
+  /** The sources read, in the order read. */
+  checked: readonly { label: string; url: string }[]
+  /** ISO date of the review that came back empty. */
+  seenOn: string
+}
+
 /** A complete economic indicator, addressable at `/indicadores/{slug}`. */
 export interface Indicator {
   /** URL-safe identifier, e.g. `'unidad-indexada'`. */
@@ -56,7 +90,7 @@ export interface Indicator {
    * API `ExchangeRate.code` used to read the live value, or `null` for
    * statically-valued indicators (the BPC, a yearly legal figure).
    */
-  code: 'UI' | 'UR' | null
+  code: 'UI' | 'UR' | 'UP' | null
   /** Full name, e.g. `'Unidad Indexada'`. */
   name: string
   /** Short abbreviation, e.g. `'UI'`. */
@@ -82,6 +116,18 @@ export interface Indicator {
   decimals: number
   /** Only for statically-valued indicators: the act that fixes {@link referenceValue}. */
   legal?: IndicatorLegalSource
+  /**
+   * The act that CREATES the unit, for a live-valued indicator whose value no decree fixes. It is
+   * not {@link legal}, which carries a value and the decree that set it.
+   */
+  createdBy?: IndicatorCreationSource
+  /**
+   * Replaces the "¿Para qué se usa?" block when the norms that create and publish the unit do not
+   * state a use, so {@link usedFor} would have to be padded to fill a heading that promises an
+   * answer. Carries the sources that were read and came back without one, which is the part that
+   * saves the reader the same lookups.
+   */
+  useUnknown?: IndicatorUnknownUse
   /** Frequently-asked questions (also emitted as FAQPage JSON-LD). */
   faqs: IndicatorFaq[]
   /** Related internal links. */
@@ -160,6 +206,7 @@ export const indicators: readonly Indicator[] = Object.freeze([
       { label: 'Crédito hipotecario: comparativa', to: '/guias/credito-hipotecario-uruguay' },
       { label: 'Calculadora de inflación', to: '/herramientas/calculadora-inflacion' },
       { label: 'Unidad Reajustable (UR)', to: '/indicadores/unidad-reajustable' },
+      { label: 'Unidad Previsional (UP)', to: '/indicadores/unidad-previsional' },
     ],
     updatedAt: '2026-06-20',
   },
@@ -214,9 +261,107 @@ export const indicators: readonly Indicator[] = Object.freeze([
       },
       { label: 'UI, UR y BPC: diferencias', to: '/guias/ui-ur-bpc-diferencias' },
       { label: 'Unidad Indexada (UI)', to: '/indicadores/unidad-indexada' },
+      // La UP es la otra unidad que sigue a los salarios, y se mueve todos los días donde la UR se
+      // mueve una vez por mes: es la comparación que el lector de esta página va a querer.
+      { label: 'Unidad Previsional (UP)', to: '/indicadores/unidad-previsional' },
       { label: 'Calculadora de inflación', to: '/herramientas/calculadora-inflacion' },
     ],
     updatedAt: '2026-06-20',
+  },
+  {
+    // La tercera unidad que el BCU publica junto a la UI y la UR, y la única de las tres que este
+    // sitio leía desde siempre sin publicar en ninguna parte (`GET /` devuelve la fila
+    // `bcu`/`UP` todos los días). Verificado el 2026-11-29 contra la fuente que la ley pone a
+    // cargo: el boletín del INE de noviembre de 2026 da 1,82054 para el 29/11 y la fila del BCU
+    // devuelve exactamente ese número.
+    //
+    // POR QUÉ NO TIENE `usedFor`. La ley que la crea tiene tres artículos y ninguno dice para qué
+    // sirve; el boletín del INE reproduce esos mismos tres artículos y tampoco; la Recopilación de
+    // Normas de Seguros del BCU expresa la reserva de las rentas vitalicias previsionales en
+    // Unidades REAJUSTABLES, no en UP; y el texto de la Ley 20.130 (reforma previsional de 2023)
+    // no nombra la UP ni una vez. Así que la página dice eso, con los cuatro enlaces, en vez de
+    // rellenar un título que promete una respuesta. Es la misma regla que deja páginas de este
+    // sitio sin un dato que no se pudo verificar.
+    slug: 'unidad-previsional',
+    code: 'UP',
+    name: 'Unidad Previsional',
+    abbr: 'UP',
+    tag: 'INDICADOR',
+    shortDef:
+      'La Unidad Previsional (UP) sigue a los salarios, no a la inflación, y cambia todos los días. Mirá su valor de hoy y pasalo a pesos.',
+    whatItIs:
+      'La Unidad Previsional (UP) es una unidad de cuenta creada por la Ley N° 19.608, del 13 de abril de 2018. Arrancó valiendo exactamente $ 1,00 el último día del mes en que esa ley entró en vigencia y desde entonces cambia todos los días: cada mes acumula la misma variación que acumuló el Índice Medio de Salarios Nominales del mes anterior. Por eso sigue a los salarios y no a la inflación, que es lo que la separa de la Unidad Indexada; y a diferencia de la Unidad Reajustable, que se mueve una vez por mes, la UP se mueve todos los días.',
+    usedFor: [],
+    useUnknown: {
+      heading: '¿Para qué se usa? Las normas no lo dicen',
+      body: 'La ley que crea la UP tiene tres artículos: uno la crea con valor inicial $ 1,00, otro define cómo varía y el tercero pone al INE a administrarla y a publicar su valor diario. Ninguno dice en qué se usa. El boletín mensual del INE reproduce esos mismos tres artículos y tampoco lo dice; la Recopilación de Normas de Seguros del BCU expresa la reserva de las rentas vitalicias previsionales en Unidades Reajustables, no en UP; y el texto de la reforma de la seguridad social (Ley N° 20.130) no nombra la UP ninguna vez. Mientras no haya una norma que lo diga, acá no vas a leer un uso inventado: si tenés un contrato o una prestación expresada en UP, el valor del día que está arriba es lo que necesitás para pasarlo a pesos.',
+      checked: [
+        { label: 'Ley N° 19.608 (IMPO)', url: 'https://www.impo.com.uy/bases/leyes/19608-2018' },
+        {
+          label: 'Articulado completo de la Ley N° 19.608 (BPS)',
+          url: 'https://www.bps.gub.uy/bps/file/16270/1/ley-19608-articulado-completo.pdf',
+        },
+        {
+          label: 'Boletín de la Unidad Previsional, noviembre 2026 (INE)',
+          url: 'https://www5.ine.gub.uy/documents/Estad%C3%ADsticasecon%C3%B3micas/PDF/UP/2026/UP%20Noviembre%202026.pdf',
+        },
+        {
+          label: 'Ley N° 20.130, reforma de la seguridad social (IMPO)',
+          url: 'https://www.impo.com.uy/bases/leyes/20130-2023',
+        },
+      ],
+      seenOn: '2026-11-29',
+    },
+    howUpdated:
+      'El Instituto Nacional de Estadística (INE) administra la UP y publica su valor diario, por el artículo 3° de la Ley N° 19.608. Lo publica por adelantado y mes a mes: el boletín de noviembre de 2026 está fechado el 30 de octubre de 2026 y trae un valor para cada uno de los 30 días del mes. Eso se puede hacer porque la fórmula del artículo 2° usa el Índice Medio de Salarios Nominales de dos y tres meses antes, que ya está publicado. Acá mostramos el valor que difunde el Banco Central del Uruguay, que el 29 de noviembre de 2026 coincidía exactamente con el del INE.',
+    createdBy: {
+      act: 'Ley N° 19.608',
+      url: 'https://www.impo.com.uy/bases/leyes/19608-2018',
+      promulgated: '2018-04-13',
+      published: '2018-04-19',
+      seenOn: '2026-11-29',
+    },
+    // Valor del 2026-11-29 (INE, boletín de noviembre de 2026). Es sólo el respaldo defensivo: la
+    // lectura viva del BCU manda, y `liveIndicatorReading` se niega a publicar esta referencia
+    // como "hoy".
+    referenceValue: 1.82054,
+    referenceLabel: 'Valor de referencia',
+    decimals: 5,
+    faqs: [
+      {
+        question: '¿Cuánto vale la Unidad Previsional hoy?',
+        answer:
+          'La UP cambia todos los días. En esta página mostramos el valor vigente tomado del Banco Central del Uruguay; multiplicá la cantidad de UP por ese valor para obtener el monto en pesos.',
+      },
+      {
+        question: '¿Cómo se calcula la Unidad Previsional?',
+        answer:
+          'Por el artículo 2° de la Ley N° 19.608: la UP varía todos los días hasta acumular la misma variación que acumuló el Índice Medio de Salarios Nominales durante el mes inmediato anterior. La fórmula usa el índice de dos y tres meses antes, así que el valor de todo el mes se conoce de antemano.',
+      },
+      {
+        question: '¿Quién publica el valor de la UP?',
+        answer:
+          'El Instituto Nacional de Estadística (INE), que por el artículo 3° de la Ley N° 19.608 administra la unidad y da a publicidad su valor diario, en un boletín por mes. El Banco Central del Uruguay la difunde junto a la UI y la UR.',
+      },
+      {
+        question: '¿Para qué se usa la Unidad Previsional?',
+        answer:
+          'Ni la ley que la crea ni el boletín del INE dicen en qué se usa, y la reforma de la seguridad social (Ley N° 20.130) no la nombra. Por eso no publicamos un uso: si tenés un monto expresado en UP, lo que necesitás es el valor del día para pasarlo a pesos.',
+      },
+      {
+        question: '¿Qué diferencia hay entre la UP, la UI y la UR?',
+        answer:
+          'Las tres son unidades de cuenta que el BCU publica, pero siguen cosas distintas: la UI sigue a la inflación (IPC) y se mueve todos los días; la UR sigue a los salarios y se mueve una vez por mes; la UP sigue a los salarios —al Índice Medio de Salarios Nominales— y se mueve todos los días.',
+      },
+    ],
+    related: [
+      { label: 'Unidad Indexada (UI)', to: '/indicadores/unidad-indexada' },
+      { label: 'Unidad Reajustable (UR)', to: '/indicadores/unidad-reajustable' },
+      { label: 'UI, UR y BPC: diferencias', to: '/guias/ui-ur-bpc-diferencias' },
+      { label: 'Todos los indicadores', to: '/indicadores' },
+      { label: 'Cotización del BCU', to: '/cotizacion-del-bcu' },
+    ],
+    updatedAt: '2026-11-29',
   },
   {
     slug: 'bpc',
@@ -370,6 +515,11 @@ export const EQUIVALENCE_AMOUNTS: Readonly<Record<string, readonly number[]>> = 
   // cuanto es", "cuanto es 3 bpc en uruguay", "4 bpc cuanto es", "5 bpc cuanto es"); 2,5 is the
   // FONASA threshold and 7/10/15/30/50 the IRPF bracket edges.
   bpc: [0.5, 1, 2, 2.5, 3, 4, 5, 7, 10, 15, 20, 30, 50],
+  // Montos redondos, elegidos a mano: a diferencia de la UI y de la UR, la UP no tiene todavía un
+  // racimo de consultas medido en Search Console del que sacar los que la gente escribe (la página
+  // nace el 2026-11-29). Van del 1 al 100.000 porque 1 UP son menos de dos pesos: un monto de
+  // contrato cae en los miles, no en las decenas.
+  'unidad-previsional': [1, 10, 50, 100, 500, 1000, 2000, 5000, 10000, 25000, 50000, 100000],
 })
 
 export interface EquivalenceRow {

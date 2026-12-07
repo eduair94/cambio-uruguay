@@ -8,10 +8,11 @@
     content-layout="below"
     hide-disclaimer
   >
-    <VCard class="pa-4 pa-sm-6">
+    <VCard variant="elevated" class="pa-4 pa-sm-6">
       <div class="text-overline text-grey mb-2">Operación</div>
       <VBtnToggle
         v-model="mode"
+        density="default"
         color="primary"
         mandatory
         divided
@@ -108,7 +109,11 @@
         role="region"
         aria-label="Tabla de montos más IVA"
       >
-        <VTable density="compact" class="iva-table iva-table--sticky" data-testid="iva-tabla-sumar">
+        <VTable
+          density="compact"
+          class="cu-mobile-cards iva-table iva-table--sticky"
+          data-testid="iva-tabla-sumar"
+        >
           <thead>
             <tr>
               <th scope="col" class="text-right">Importe sin IVA</th>
@@ -119,10 +124,19 @@
           </thead>
           <tbody>
             <tr v-for="row in addRows" :key="row.net">
-              <td class="text-right">{{ ivaMoney(row.net) }}</td>
-              <td class="text-right">{{ ivaMoney(row.ivaBasica) }}</td>
-              <td class="text-right font-weight-bold">{{ ivaMoney(row.grossBasica) }}</td>
-              <td class="text-right">{{ ivaMoney(row.grossMinima) }}</td>
+              <td data-label="Importe sin IVA" class="text-right">{{ ivaMoney(row.net) }}</td>
+              <td :data-label="`IVA ${IVA_TASA_BASICA} %`" class="text-right">
+                {{ ivaMoney(row.ivaBasica) }}
+              </td>
+              <td
+                :data-label="`Total con IVA ${IVA_TASA_BASICA} %`"
+                class="text-right font-weight-bold"
+              >
+                {{ ivaMoney(row.grossBasica) }}
+              </td>
+              <td :data-label="`Total con IVA ${IVA_TASA_MINIMA} %`" class="text-right">
+                {{ ivaMoney(row.grossMinima) }}
+              </td>
             </tr>
           </tbody>
         </VTable>
@@ -139,7 +153,7 @@
         role="region"
         aria-label="Tabla de precios sin IVA"
       >
-        <VTable density="compact" class="iva-table" data-testid="iva-tabla-quitar">
+        <VTable density="compact" class="cu-mobile-cards iva-table" data-testid="iva-tabla-quitar">
           <thead>
             <tr>
               <th scope="col" class="text-right">Precio con IVA</th>
@@ -150,10 +164,19 @@
           </thead>
           <tbody>
             <tr v-for="row in removeRows" :key="row.gross">
-              <td class="text-right">{{ ivaMoney(row.gross) }}</td>
-              <td class="text-right font-weight-bold">{{ ivaMoney(row.netBasica) }}</td>
-              <td class="text-right">{{ ivaMoney(row.ivaBasica) }}</td>
-              <td class="text-right">{{ ivaMoney(row.netMinima) }}</td>
+              <td data-label="Precio con IVA" class="text-right">{{ ivaMoney(row.gross) }}</td>
+              <td
+                :data-label="`Sin IVA (${IVA_TASA_BASICA} %)`"
+                class="text-right font-weight-bold"
+              >
+                {{ ivaMoney(row.netBasica) }}
+              </td>
+              <td :data-label="`IVA incluido (${IVA_TASA_BASICA} %)`" class="text-right">
+                {{ ivaMoney(row.ivaBasica) }}
+              </td>
+              <td :data-label="`Sin IVA (${IVA_TASA_MINIMA} %)`" class="text-right">
+                {{ ivaMoney(row.netMinima) }}
+              </td>
             </tr>
           </tbody>
         </VTable>
@@ -333,10 +356,10 @@ const faq = [
 </script>
 
 <style scoped>
-/* El que se desplaza es este contenedor, que tiene tabindex y nombre: así se llega con el teclado.
-   El envoltorio interno de VTable no se desplaza (si no, sería un área sin foco). */
+/* Ninguna tabla se desliza de costado: en el teléfono cada monto es una tarjeta (cu-mobile-cards).
+   Lo que se desplaza es de arriba abajo, en este contenedor que tiene tabindex y nombre: así se
+   llega con el teclado. El envoltorio interno de VTable no se desplaza (sería un área sin foco). */
 .table-scroll {
-  overflow-x: auto;
   max-width: 100%;
 }
 
@@ -372,15 +395,23 @@ const faq = [
   grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)) !important;
 }
 
-.iva-table td {
-  white-space: nowrap;
+/* Desde 600 px vuelve a ser una tabla: las cifras no se parten y, si en una pantalla intermedia
+   no entrara, se desplaza dentro de su contenedor en vez de ensanchar la página. */
+@media (min-width: 600px) {
+  .table-scroll {
+    overflow-x: auto;
+  }
+  .iva-table td {
+    white-space: nowrap;
+  }
 }
 
-@media (max-width: 599px) {
-  .iva-table :deep(th),
-  .iva-table :deep(td) {
-    padding-left: 8px !important;
-    padding-right: 8px !important;
+/* Teléfono: 54 y 23 montos apilados serían varias pantallas seguidas antes del texto, así que las
+   dos tablas quedan en una caja que se recorre de arriba abajo. */
+@media (max-width: 599.98px) {
+  .table-scroll {
+    max-height: 420px;
+    overflow-y: auto;
   }
 }
 </style>

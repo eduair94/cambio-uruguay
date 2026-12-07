@@ -85,7 +85,7 @@
         </thead>
         <tbody>
           <tr v-for="row in SURVIVOR_OTHER_PERIODS" :key="row.id">
-            <td data-label="Beneficiario">{{ row.beneficiary }}</td>
+            <td data-label="">{{ row.beneficiary }}</td>
             <td data-label="Período de amparo">{{ row.period }}</td>
           </tr>
         </tbody>
@@ -147,7 +147,7 @@
         </thead>
         <tbody>
           <tr v-for="cap in SURVIVOR_INCOME_CAPS" :key="cap.id">
-            <td data-label="Situación">{{ cap.label }}</td>
+            <td data-label="">{{ cap.label }}</td>
             <td data-label="Tope de ingresos">{{ formatUYU(cap.amount, 0) }}</td>
           </tr>
         </tbody>
@@ -397,16 +397,6 @@ useHead(() => ({
 
 .table-wrap {
   overflow-x: auto;
-}
-
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.cu-link:hover {
-  text-decoration: underline;
 }
 
 .sources {

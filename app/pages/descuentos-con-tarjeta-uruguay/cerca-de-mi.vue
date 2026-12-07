@@ -6,15 +6,12 @@
       tarjetas.
     </p>
 
-    <details
+    <CollapsibleSection
+      v-model:open="pickerOpen"
       class="cards-picker mb-4"
-      :open="pickerOpen || !cards.length"
-      @toggle="pickerOpen = ($event.target as HTMLDetailsElement).open"
+      :title="cards.length ? cardText('selection', { count: cards.length }) : cardText('choose')"
     >
-      <summary class="text-subtitle-1 font-weight-medium">
-        {{ cards.length ? cardText('selection', { count: cards.length }) : cardText('choose') }}
-      </summary>
-      <p class="text-body-2 text-medium-emphasis mt-3 mb-3">{{ cardText('hint') }}</p>
+      <p class="text-body-2 text-medium-emphasis mb-3">{{ cardText('hint') }}</p>
       <div
         v-for="group in cardGroups"
         :key="group.id"
@@ -48,7 +45,7 @@
         </VBtn>
         <span class="text-caption text-medium-emphasis">{{ cardText('saved') }}</span>
       </div>
-    </details>
+    </CollapsibleSection>
 
     <template v-if="cards.length">
       <VBtn
@@ -92,13 +89,30 @@
           </VBtnToggle>
         </div>
 
-        <VAlert v-if="!visible.length" type="info" variant="tonal" class="mb-4">
-          <template v-if="query">Ningún comercio cerca se llama así.</template>
-          <template v-else>
-            Ningún comercio con descuento a {{ radius }} m. Probá con un radio más grande — en un
-            shopping el GPS suele errarle por varios metros.
+        <EmptyResults
+          v-if="!visible.length"
+          :title="
+            query
+              ? 'Ningún comercio cerca se llama así'
+              : `Ningún comercio con descuento a ${radius} m`
+          "
+          class="mb-4"
+        >
+          <template v-if="!query">
+            En un shopping el GPS suele errarle por varios metros: probá con un radio más grande.
           </template>
-        </VAlert>
+          <template v-if="!query && widerRadius" #actions>
+            <VBtn
+              variant="tonal"
+              color="primary"
+              size="small"
+              class="mt-2 text-none"
+              @click="radius = widerRadius"
+            >
+              Buscar a {{ widerRadius }} m
+            </VBtn>
+          </template>
+        </EmptyResults>
 
         <!-- El veredicto por marca. Una tarjeta por comercio, la respuesta arriba de todo y en
              una línea: esto se lee parado en la caja, con una mano. -->
@@ -178,7 +192,16 @@ useHead({
 const localePath = useLocalePath()
 const cardsStore = useBankosCardsStore()
 const cards = computed(() => cardsStore.cards)
-const pickerOpen = ref(false)
+// Sin tarjetas elegidas el selector arranca abierto (también en el HTML del servidor, donde todavía
+// no se leyó la selección guardada) y se vuelve a abrir cuando se quitan todas: sin tarjetas no hay
+// nada más que hacer en la página.
+const pickerOpen = ref(!cards.value.length)
+watch(
+  () => cards.value.length,
+  count => {
+    if (!count) pickerOpen.value = true
+  }
+)
 const cardGroups = BANKOS_BANKS.map(bank => ({
   ...bank,
   cards: BANKOS_CARDS.filter(card => card.bankId === bank.id),
@@ -232,6 +255,8 @@ type State = 'idle' | 'locating' | 'loading' | 'ready' | 'denied'
 const state = ref<State>('idle')
 const errorMessage = ref('')
 const radius = ref<number>(NEARBY_RADII[0])
+/** The next radius up, offered when nothing is this close; none past the widest. */
+const widerRadius = computed(() => NEARBY_RADII.find(r => r > radius.value) ?? 0)
 const query = ref('')
 const brands = ref<NearbyBrand[]>([])
 const found = ref(0)
@@ -320,20 +345,6 @@ const dayLabel = (days: number[] | null) => dayRestrictionLabel(days)
 </script>
 
 <style scoped>
-.cards-picker {
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 8px;
-  padding: 16px;
-}
-.cards-picker summary {
-  cursor: pointer;
-  min-height: 44px;
-  align-content: center;
-}
-.cards-picker summary:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 4px;
-}
 .cards-picker__row {
   display: flex;
   align-items: center;
@@ -345,12 +356,6 @@ const dayLabel = (days: number[] | null) => dayRestrictionLabel(days)
 .cards-picker__choice {
   min-height: 44px;
 }
-.verdict-yes {
-  border-left: 4px solid rgb(var(--v-theme-success));
-}
-.verdict-no {
-  border-left: 4px solid rgba(var(--v-border-color), 0.4);
-}
 .bank-dot {
   display: inline-block;
   width: 9px;
@@ -358,13 +363,5 @@ const dayLabel = (days: number[] | null) => dayRestrictionLabel(days)
   border-radius: 50%;
   margin-right: 6px;
   vertical-align: middle;
-}
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.cu-link:hover {
-  text-decoration: underline;
 }
 </style>

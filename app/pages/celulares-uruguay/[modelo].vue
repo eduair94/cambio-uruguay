@@ -51,7 +51,7 @@ hay un precio para hoy).
 
     <!-- ── Ofertas ────────────────────────────────────────────────────────── -->
     <section v-if="offerRows.length" class="detail-section" aria-labelledby="ofertas-title">
-      <h2 id="ofertas-title">Ofertas por condición</h2>
+      <h2 id="ofertas-title" class="cu-section-title">Ofertas por condición</h2>
       <div class="table-wrap">
         <VTable class="cu-mobile-cards offers-table" density="compact">
           <thead>
@@ -67,7 +67,7 @@ hay un precio para hoy).
           </thead>
           <tbody>
             <tr v-for="(offer, index) in offerRows" :key="`${offer.condition}:${index}`">
-              <td data-label="Vendedor">
+              <td data-label="">
                 <NuxtLink
                   v-if="storeKeyFor(offer)"
                   :to="localePath(`/tiendas-online-uruguay/${storeKeyFor(offer)}`)"
@@ -114,7 +114,7 @@ hay un precio para hoy).
 
     <!-- ── Bandas por condición ───────────────────────────────────────────── -->
     <section v-if="bandRows.length" class="detail-section" aria-labelledby="bandas-title">
-      <h2 id="bandas-title">Bandas por condición</h2>
+      <h2 id="bandas-title" class="cu-section-title">Bandas por condición</h2>
       <div class="band-grid">
         <article v-for="row in bandRows" :key="row.condition" class="band-card">
           <h3>{{ PHONE_CONDITION_LABEL[row.condition] }}</h3>
@@ -148,7 +148,7 @@ hay un precio para hoy).
 
     <!-- ── Historia ───────────────────────────────────────────────────────── -->
     <section class="detail-section" aria-labelledby="historia-title">
-      <h2 id="historia-title">Cómo se movió el precio nuevo</h2>
+      <h2 id="historia-title" class="cu-section-title">Cómo se movió el precio nuevo</h2>
       <template v-if="chart">
         <p class="section-intro">Mínimo y mediana diarios de las ofertas nuevas.</p>
         <div class="chart-wrap">
@@ -173,7 +173,7 @@ hay un precio para hoy).
 
     <!-- ── Traerlo de Estados Unidos ──────────────────────────────────────── -->
     <section class="detail-section" aria-labelledby="traer-title">
-      <h2 id="traer-title">Traerlo de Estados Unidos</h2>
+      <h2 id="traer-title" class="cu-section-title">Traerlo de Estados Unidos</h2>
 
       <div v-if="isKnownUsPrice" class="section-intro">
         <p>
@@ -279,7 +279,7 @@ hay un precio para hoy).
 
     <!-- ── Garantía ───────────────────────────────────────────────────────── -->
     <section class="detail-section" aria-labelledby="garantia-title">
-      <h2 id="garantia-title">Garantía</h2>
+      <h2 id="garantia-title" class="cu-section-title">Garantía</h2>
       <p class="section-intro">
         La garantía oficial de fábrica la da el importador autorizado de la marca en Uruguay. Un
         equipo traído del exterior o comprado como importado paralelo no tiene ese respaldo acá,
@@ -292,7 +292,7 @@ hay un precio para hoy).
 
     <!-- ── Otros almacenamientos y modelos de la marca ───────────────────── -->
     <section v-if="detail.siblings.length" class="detail-section" aria-labelledby="hermanos-title">
-      <h2 id="hermanos-title">Otros modelos de {{ model.brandLabel }}</h2>
+      <h2 id="hermanos-title" class="cu-section-title">Otros modelos de {{ model.brandLabel }}</h2>
       <div class="d-flex flex-wrap ga-2">
         <NuxtLink
           v-for="sibling in detail.siblings"
@@ -764,7 +764,6 @@ useHead(() => {
 }
 .detail-section h2 {
   margin: 0;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
   line-height: 1.25;
 }
 .detail-section h3 {
@@ -774,7 +773,8 @@ useHead(() => {
 .section-intro {
   max-width: 72ch;
   font-size: 0.95rem;
-  opacity: 0.9;
+  /* Ink, not opacity: `opacity` dimmed the links inside too, to 4.43:1 (axe, 2026-11-30). */
+  color: rgba(var(--v-theme-on-surface), 0.87);
 }
 .hint {
   font-size: 0.825rem;

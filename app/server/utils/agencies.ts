@@ -242,10 +242,25 @@ export async function loadAgencyProfileContact(agency: Agency): Promise<PublicCo
       ).publicContact || null
     : null
 }
+/**
+ * The directory groups every public rental and sale (~91k rentals, a full scan): with a one-minute
+ * cache, crawlers walking agency pages re-ran it ~60 times an hour per worker (mongod log,
+ * 30/11/2026). Evidence ages in days, so a fresh copy lasts 15 minutes and an older one is still
+ * served (up to 6 hours) while a single refresh runs behind it.
+ */
+const AGENCY_DIRECTORY_FRESH_MS = 15 * 60_000
+const AGENCY_DIRECTORY_STALE_MS = 6 * 3_600_000
 export async function loadAgencyDirectory(): Promise<AgencySummary[]> {
   const now = Date.now()
-  if (cache && now - cache.at < 60000) return cache.rows
-  if (pending) return pending
+  if (cache && now - cache.at < AGENCY_DIRECTORY_FRESH_MS) return cache.rows
+  const refresh = pending ?? refreshAgencyDirectory(now)
+  if (cache && now - cache.at < AGENCY_DIRECTORY_STALE_MS) {
+    refresh.catch(() => {})
+    return cache.rows
+  }
+  return refresh
+}
+function refreshAgencyDirectory(now: number): Promise<AgencySummary[]> {
   pending = (async () => {
     await connectDb()
     const parts = await Promise.all([

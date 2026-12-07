@@ -1,0 +1,170 @@
+// More than one logged-in Chrome for the Marketplace readers.
+//
+// Until 2026-11-30 every reader shared ONE profile browser (pm2 `facebook_profile_browser`, CDP
+// :9224) behind one lock. Measured that day on the 104 box: the lock itself worked as designed,
+// and that was the problem — a daily run holds the profile for one to three hours (rentals 150
+// minutes, autos 115, equipar 75), every hourly reader waits ten minutes and gives up («el
+// navegador de Facebook estaba ocupado por otra lectura», 3–4 of autos' 24 hourly runs a day), and
+// all that scrolling lands on a single session, which Facebook throttles: the autos daily run has
+// stopped at list 16 of 59 since 2026-11-26.
+//
+// The box already runs a second profile browser (pm2 `facebook_profile_browser_backup_1`, CDP
+// :9226, health :9247, its own profile directory). This module makes the readers use it:
+//
+//   - each instance has its OWN lock directory, so two jobs read at the same time, one per session;
+//   - a reader takes whichever usable instance is free, starting with the one its owner prefers
+//     (autos and computadoras start on the backup, so the long scrolls are split across sessions);
+//   - an instance without a session is never picked.
+//
+// NOTHING CHANGES UNTIL THE BACKUP HAS A SESSION, and only the site owner can give it one: it is a
+// manual login in that profile (see docs/app/FACEBOOK_INSTANCIAS.md). While its health report says
+// `invalid`, every reader behaves exactly as before. The day it says `valid`, the readers start
+// using it on their next run, with no deploy and no pm2 change. `FB_PROFILE_BACKUPS=0` turns the
+// whole thing off.
+import os from "os";
+import path from "path";
+import { facebookSessionUsable, sleep } from "./browser";
+import { acquireFacebookProfile, type ReleaseFacebookProfile } from "./lock";
+
+export interface FacebookInstance {
+  /** `primary`, `backup-1`, … — what the logs say. */
+  id: string;
+  cdpUrl: string;
+  healthUrl: string;
+  lockDir: string;
+  primary: boolean;
+}
+
+/** A profile browser taken for one reader. `instance` is null only when a test injects its lock. */
+export interface FacebookSeat {
+  instance: FacebookInstance | null;
+  release: ReleaseFacebookProfile;
+}
+
+const PRIMARY_CDP = "http://127.0.0.1:9224";
+const PRIMARY_HEALTH = "http://127.0.0.1:9246/health";
+/** `cdp|health` of each backup, comma separated. The default is the one the 104 box already runs. */
+const DEFAULT_BACKUPS = "http://127.0.0.1:9226|http://127.0.0.1:9247/health";
+/**
+ * Lock owners (by prefix) that read on a backup first. The two heaviest scrollers that are not
+ * rentals: with them on the second session, neither session carries more than half of the load.
+ */
+const DEFAULT_PREFER_BACKUP = "autos,currency-computadoras";
+
+type Env = Readonly<Record<string, string | undefined>>;
+
+export function facebookInstances(env: Env = process.env): FacebookInstance[] {
+  const lockDir = env.FB_PROFILE_LOCK_DIR || path.join(os.tmpdir(), "cambio-facebook-profile.lock");
+  const primary: FacebookInstance = {
+    id: "primary",
+    cdpUrl: env.FB_PROFILE_CDP_URL || env.AUTOS_FB_CDP_URL || PRIMARY_CDP,
+    healthUrl: env.FB_PROFILE_HEALTH_URL || env.AUTOS_FB_HEALTH_URL || PRIMARY_HEALTH,
+    lockDir,
+    primary: true,
+  };
+  const configured = env.FB_PROFILE_BACKUPS ?? DEFAULT_BACKUPS;
+  if (configured.trim() === "" || configured.trim() === "0") return [primary];
+  const seen = new Set([primary.cdpUrl]);
+  const backups: FacebookInstance[] = [];
+  for (const entry of configured.split(",")) {
+    const [cdpUrl, healthUrl] = entry.split("|").map(part => part.trim());
+    // The same Chrome under two names would be two readers scrolling one session again.
+    if (!cdpUrl || !healthUrl || seen.has(cdpUrl)) continue;
+    seen.add(cdpUrl);
+    const id = `backup-${backups.length + 1}`;
+    backups.push({ id, cdpUrl, healthUrl, lockDir: `${lockDir}-${id}`, primary: false });
+  }
+  return [primary, ...backups];
+}
+
+/**
+ * Whether an instance's health report lets a reader take it. The primary keeps the lenient rule of
+ * `facebookSessionUsable` (an `error` or `unknown` report still reads; see classes/facebook/browser.ts).
+ * A backup has to say `valid`: it exists to add capacity, and a reader sent to a backup whose
+ * session is only "not known to be gone" loses its whole Facebook read on the login page.
+ */
+export function facebookInstanceUsable(instance: Pick<FacebookInstance, "primary">, health: unknown): boolean {
+  if (!facebookSessionUsable(health)) return false;
+  return instance.primary || (health as { sessionStatus?: unknown }).sessionStatus === "valid";
+}
+
+async function readHealth(url: string): Promise<unknown> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10_000);
+  try {
+    // The endpoint answers 503 whenever it is not `valid`: the body is read whatever the status.
+    return await (await fetch(url, { signal: controller.signal })).json();
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export interface FacebookInstanceOptions {
+  env?: Env;
+  /** Injected by the tests: the health report of one instance. */
+  health?: (instance: FacebookInstance) => Promise<unknown>;
+}
+
+/** The instances a reader may take right now, primary first. */
+export async function usableFacebookInstances(options: FacebookInstanceOptions = {}): Promise<FacebookInstance[]> {
+  const instances = facebookInstances(options.env);
+  const health = options.health ?? (instance => readHealth(instance.healthUrl));
+  const reports = await Promise.all(instances.map(instance => health(instance).catch(() => null)));
+  return instances.filter((instance, index) => facebookInstanceUsable(instance, reports[index]));
+}
+
+/** The gate the jobs check before queueing any Facebook work: some session exists. */
+export async function facebookAnySessionOk(options: FacebookInstanceOptions = {}): Promise<boolean> {
+  return (await usableFacebookInstances(options)).length > 0;
+}
+
+/** The order in which `owner` tries the instances: its preferred kind first, never dropping one. */
+export function facebookInstanceOrder(owner: string, instances: readonly FacebookInstance[], env: Env = process.env): FacebookInstance[] {
+  const prefixes = (env.FB_PROFILE_PREFER_BACKUP ?? DEFAULT_PREFER_BACKUP).split(",").map(item => item.trim()).filter(Boolean);
+  const backupFirst = prefixes.some(prefix => owner === prefix || owner.startsWith(`${prefix}-`));
+  const primaries = instances.filter(instance => instance.primary);
+  const backups = instances.filter(instance => !instance.primary);
+  return backupFirst ? [...backups, ...primaries] : [...primaries, ...backups];
+}
+
+/**
+ * Takes one profile browser for `owner`, waiting up to `waitMs` for any of them to be free. Returns
+ * null when every usable instance stayed busy: the caller skips Facebook for this run.
+ *
+ * With no instance reporting a usable session the primary is tried anyway, as before this module
+ * existed: the health monitor has been wrong for hours while every read worked (2026-10-05), and a
+ * reader that does try ends on the first login page, so trying costs one page.
+ */
+export async function acquireFacebookSeat(
+  owner: string,
+  waitMs: number,
+  options: FacebookInstanceOptions & {
+    pollMs?: number;
+    lock?: typeof acquireFacebookProfile;
+    log?: (line: string) => void;
+  } = {},
+): Promise<FacebookSeat | null> {
+  const usable = await usableFacebookInstances(options);
+  const candidates = usable.length ? usable : facebookInstances(options.env).filter(instance => instance.primary);
+  const order = facebookInstanceOrder(owner, candidates, options.env);
+  const lock = options.lock ?? acquireFacebookProfile;
+  const deadline = Date.now() + waitMs;
+  for (;;) {
+    for (const instance of order) {
+      // No wait per instance: the wait is for whichever frees first.
+      const release = await lock(owner, 0, { dir: instance.lockDir });
+      if (!release) continue;
+      if (!instance.primary) (options.log ?? console.log)(`[facebook] ${owner}: leyendo con la sesión ${instance.id}`);
+      return { instance, release };
+    }
+    if (Date.now() >= deadline) return null;
+    await sleep(Math.min(options.pollMs ?? 5_000, Math.max(0, deadline - Date.now())));
+  }
+}
+
+/** For the readers that open item pages without the list lock: the first instance with a session. */
+export async function firstUsableFacebookInstance(options: FacebookInstanceOptions = {}): Promise<FacebookInstance | null> {
+  return (await usableFacebookInstances(options))[0] ?? null;
+}

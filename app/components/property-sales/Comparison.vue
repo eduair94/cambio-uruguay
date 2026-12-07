@@ -7,19 +7,15 @@
     @update:model-value="$emit('update:open', $event)"
   >
     <section class="sale-comparison">
-      <header>
-        <h2>{{ t('comparison') }}</h2>
-        <VBtn
-          icon="mdi-close"
-          variant="text"
-          :aria-label="t('close')"
-          @click="$emit('update:open', false)"
-        />
-      </header>
+      <DialogHeader
+        :title="t('comparison')"
+        :close-label="t('close')"
+        @close="$emit('update:open', false)"
+      />
       <p>{{ t('compareHint') }}</p>
       <div class="sale-comparison__scroll">
-        <table>
-          <caption class="sr-only">
+        <VTable>
+          <caption class="d-sr-only">
             {{
               t('comparison')
             }}
@@ -38,7 +34,7 @@
               <td v-for="item in items" :key="item.key">{{ row.value(item) }}</td>
             </tr>
           </tbody>
-        </table>
+        </VTable>
       </div>
     </section>
   </VDialog>
@@ -99,40 +95,21 @@ const rows = computed(() => [
 .sale-comparison {
   background: rgb(var(--v-theme-surface));
   color: rgb(var(--v-theme-on-surface));
-  border-radius: 14px;
+  border-radius: 12px;
   max-height: 90dvh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
-.sale-comparison header {
-  padding: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.sale-comparison h2 {
-  font-size: 1.2rem;
-  margin: 0;
-}
 .sale-comparison > p {
   margin: 0;
-  padding: 0 16px 16px;
+  padding: 16px 20px;
   font-size: 0.85rem;
 }
 .sale-comparison__scroll {
   overflow: auto;
 }
-.sale-comparison table {
-  border-collapse: collapse;
-  width: 100%;
-  text-align: left;
-  font-size: 0.85rem;
-}
 .sale-comparison :is(th, td) {
-  padding: 16px;
-  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.12);
   vertical-align: top;
   min-width: 200px;
   max-width: 320px;
@@ -150,16 +127,8 @@ const rows = computed(() => [
   color: rgb(var(--v-theme-link));
   line-height: 1.6;
 }
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-}
 @media (max-width: 599px) {
   .sale-comparison :is(th, td) {
-    padding: 12px;
     min-width: 180px;
   }
   .sale-comparison tr > :first-child {

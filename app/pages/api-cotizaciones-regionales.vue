@@ -16,7 +16,7 @@
         <code>GET /regional/changes</code> devuelve <strong>cada movimiento de precio</strong>, por
         chico que sea.
       </p>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           color="white"
           variant="flat"
@@ -141,7 +141,7 @@
           </thead>
           <tbody>
             <tr v-for="param in endpoint.params" :key="param.name">
-              <td data-label="Parámetro">
+              <td data-label="">
                 <code>{{ param.name }}</code>
               </td>
               <td data-label="Por defecto">{{ param.def }}</td>
@@ -218,7 +218,7 @@
         </thead>
         <tbody>
           <tr v-for="row in longSeries" :key="row.key">
-            <td data-label="Serie">
+            <td data-label="">
               <code>{{ row.key }}</code>
             </td>
             <td data-label="País">{{ row.country }}</td>
@@ -244,32 +244,22 @@
         en <code>GET /regional/sources</code> y trae la URL de cada original—. Si además nos
         mencionás, mejor, pero lo importante es lo primero.
       </p>
-      <VTable density="comfortable" class="cu-mobile-cards">
-        <thead>
-          <tr>
-            <th>id</th>
-            <th>Fuente</th>
-            <th>País</th>
-            <th>Acceso</th>
-            <th>Qué aporta</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="source in catalogue" :key="source.id">
-            <td data-label="id">
-              <code>{{ source.id }}</code>
-            </td>
-            <td data-label="Fuente">
-              <a :href="source.url" target="_blank" rel="noopener noreferrer nofollow">{{
-                source.name
-              }}</a>
-            </td>
-            <td data-label="País">{{ source.global ? 'Global' : source.country }}</td>
-            <td data-label="Acceso">{{ source.access === 'api' ? 'API' : 'Scraping' }}</td>
-            <td data-label="Qué aporta" class="text-body-2">{{ source.covers }}</td>
-          </tr>
-        </tbody>
-      </VTable>
+      <DataTableTools :headers="sourceHeaders" noun="fuentes" :items="catalogue">
+        <template #item.id="{ item: source }">
+          <code>{{ source.id }}</code>
+        </template>
+        <template #item.name="{ item: source }">
+          <a :href="source.url" target="_blank" rel="noopener noreferrer nofollow">{{
+            source.name
+          }}</a>
+        </template>
+        <template #item.country="{ item: source }">
+          {{ source.global ? 'Global' : source.country }}
+        </template>
+        <template #item.access="{ item: source }">
+          {{ source.access === 'api' ? 'API' : 'Scraping' }}
+        </template>
+      </DataTableTools>
     </section>
 
     <!-- 6. Límites -->
@@ -311,7 +301,7 @@
         Esta página existe porque alguien preguntó. Si te falta una moneda, un país, un campo o un
         formato, escribinos: si es razonable y la fuente es pública, se hace.
       </p>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           variant="flat"
           color="primary"
@@ -339,6 +329,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { FaqItem } from '~/utils/faqAnswers'
+import type { DataTableToolsHeader } from '~/utils/tableTools'
 import { regionalAge, regionalRate, type RegionalSnapshot } from '~/utils/regional'
 import type { RegionalSeriesRow } from '~/server/api/regional-series.get'
 
@@ -361,6 +352,22 @@ const { data: seriesData } = await useFetch<{ series: RegionalSeriesRow[] }>(
 
 const snapshot = computed(() => (data.value?.quotes?.length ? data.value : null))
 const catalogue = computed(() => snapshot.value?.catalogue ?? [])
+
+const sourceHeaders: DataTableToolsHeader<(typeof catalogue.value)[number]>[] = [
+  { title: 'id', key: 'id' },
+  { title: 'Fuente', key: 'name' },
+  {
+    title: 'País',
+    key: 'country',
+    text: source => (source.global ? 'Global' : source.country),
+  },
+  {
+    title: 'Acceso',
+    key: 'access',
+    text: source => (source.access === 'api' ? 'API' : 'Scraping'),
+  },
+  { title: 'Qué aporta', key: 'covers', cellProps: { class: 'text-body-2' } },
+]
 const freshness = computed(() => regionalAge(snapshot.value?.generatedAt ?? null))
 
 /** The Argentine blue is the row worth showing: four publishers cover it. */
@@ -695,6 +702,7 @@ useHead(() => ({
   color: rgba(244, 248, 255, 0.88);
 }
 .eyebrow {
+  /* on-dark */
   display: inline-flex;
   align-items: center;
   margin-top: 0;
@@ -708,6 +716,7 @@ useHead(() => ({
   text-transform: uppercase;
 }
 .hero code {
+  /* on-dark */
   background: rgba(255, 255, 255, 0.14);
   color: inherit;
 }
@@ -753,7 +762,7 @@ code {
   margin-top: 0;
   overflow-x: auto;
   padding: 16px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: rgba(128, 128, 128, 0.12);
   border: 1px solid rgba(128, 128, 128, 0.22);
   font-size: 0.82rem;

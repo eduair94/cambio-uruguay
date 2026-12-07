@@ -486,7 +486,7 @@ useHead(() => ({
   margin-left: 0.35rem;
   font-size: 0.78rem;
   font-weight: 600;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -494,14 +494,14 @@ useHead(() => ({
   content: '↗ ';
 }
 .source-tag:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .car-abroad-link {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 600;
   text-decoration: none;
 }
 .car-abroad-link:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

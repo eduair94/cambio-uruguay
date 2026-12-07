@@ -41,26 +41,24 @@
               después el consulado de ese país. La lista de quiénes lo ratificaron la mantiene la
               Conferencia de La Haya y es la única que manda.
             </p>
-            <div class="table-scroll">
-              <table class="apo-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Trámite</th>
-                    <th>Arancel</th>
-                    <th>Cuándo corresponde</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="fee in fees" :key="fee.key">
-                    <td data-label="Trámite">
-                      <strong>{{ fee.label }}</strong>
-                    </td>
-                    <td data-label="Arancel">{{ formatPesos(fee.pesos) }}</td>
-                    <td data-label="Cuándo corresponde">{{ fee.when }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <VTable class="apo-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Trámite</th>
+                  <th>Arancel</th>
+                  <th>Cuándo corresponde</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="fee in fees" :key="fee.key">
+                  <td data-label="">
+                    <strong>{{ fee.label }}</strong>
+                  </td>
+                  <td data-label="Arancel">{{ formatPesos(fee.pesos) }}</td>
+                  <td data-label="Cuándo corresponde">{{ fee.when }}</td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-caption text-medium-emphasis apo-note">
               Se paga siempre en pesos uruguayos, en línea o por Abitab, y antes de poder agendar la
               cita.
@@ -85,51 +83,49 @@
                 que queda en UR sin convertir.
               </template>
             </p>
-            <div class="table-scroll">
-              <table class="apo-table cu-mobile-cards">
-                <thead>
-                  <tr>
-                    <th>Lo firmó…</th>
-                    <th>Paso previo</th>
-                    <th>Cuesta</th>
-                    <th>Total con apostilla</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="row in rows" :key="row.key">
-                    <td data-label="Lo firmó…">
-                      <strong>{{ row.signedBy }}</strong>
-                      <span class="d-block text-caption text-medium-emphasis apo-row-note">
-                        {{ row.note }}
-                      </span>
-                    </td>
-                    <td data-label="Paso previo">
-                      <template v-if="row.organismo">
-                        <a
-                          v-if="row.sourceUrl"
-                          :href="row.sourceUrl"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          >{{ row.organismo }}</a
-                        >
-                        <template v-else>{{ row.organismo }}</template>
-                      </template>
-                      <span v-else class="text-medium-emphasis">Ninguno: va directo al MRREE</span>
-                    </td>
-                    <td data-label="Cuesta">{{ row.costLabel }}</td>
-                    <td data-label="Total con apostilla">
-                      <strong>{{ formatPesos(row.total.total) }}</strong>
-                      <span
-                        v-if="row.total.partial"
-                        class="d-block text-caption text-medium-emphasis apo-row-note"
+            <VTable class="apo-table cu-mobile-cards">
+              <thead>
+                <tr>
+                  <th>Lo firmó…</th>
+                  <th>Paso previo</th>
+                  <th>Cuesta</th>
+                  <th>Total con apostilla</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in rows" :key="row.key">
+                  <td data-label="Lo firmó…">
+                    <strong>{{ row.signedBy }}</strong>
+                    <span class="d-block text-caption text-medium-emphasis apo-row-note">
+                      {{ row.note }}
+                    </span>
+                  </td>
+                  <td data-label="Paso previo">
+                    <template v-if="row.organismo">
+                      <a
+                        v-if="row.sourceUrl"
+                        :href="row.sourceUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >{{ row.organismo }}</a
                       >
-                        Es un piso: no incluye {{ row.total.missing.join(' ni ') }}.
-                      </span>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+                      <template v-else>{{ row.organismo }}</template>
+                    </template>
+                    <span v-else class="text-medium-emphasis">Ninguno: va directo al MRREE</span>
+                  </td>
+                  <td data-label="Cuesta">{{ row.costLabel }}</td>
+                  <td data-label="Total con apostilla">
+                    <strong>{{ formatPesos(row.total.total) }}</strong>
+                    <span
+                      v-if="row.total.partial"
+                      class="d-block text-caption text-medium-emphasis apo-row-note"
+                    >
+                      Es un piso: no incluye {{ row.total.missing.join(' ni ') }}.
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </VTable>
             <p class="text-caption text-medium-emphasis apo-note">
               Los totales que dicen «es un piso» son sumas incompletas a propósito: preferimos que
               el número diga qué le falta antes que mostrar un total más barato que la realidad.
@@ -139,7 +135,7 @@
 
           <!-- 3. El orden, que es lo que rompe los planes -->
           <section class="mb-8">
-            <VAlert type="info" variant="tonal" border="start" class="apo-alert">
+            <VAlert type="info" variant="tonal" class="apo-alert">
               <p class="text-subtitle-1 font-weight-bold apo-alert-title">
                 Primero se paga, después se agenda
               </p>
@@ -155,11 +151,7 @@
           <!-- 4. Cómo se hace -->
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Cómo se tramita</h2>
-            <ol class="apo-list">
-              <li v-for="etapa in etapas" :key="etapa.title">
-                <strong>{{ etapa.title }}</strong> — {{ etapa.body }}
-              </li>
-            </ol>
+            <StepList :steps="etapas.map(etapa => ({ title: etapa.title, text: etapa.body }))" />
             <p class="text-body-2 apo-prose apo-note">
               Se atiende en {{ contacto.direccion }}. {{ contacto.horario }}. Consultas al
               {{ contacto.telefono }} o a
@@ -471,25 +463,12 @@ useHead(() => ({
   line-height: 1.65;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-
-.apo-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
 .apo-table th,
 .apo-table td {
-  padding: 10px 12px;
-  text-align: left;
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   vertical-align: top;
 }
 
 .apo-table th {
-  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -530,6 +509,6 @@ useHead(() => ({
 }
 
 .apo-sources-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 </style>

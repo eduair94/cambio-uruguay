@@ -77,6 +77,8 @@ const NO_ES_PAGINA_DE_LECTURA = new Map([
   ['/api-cotizacion-intradia', 'referencia para desarrolladores'],
   ['/api-cotizaciones-regionales', 'referencia para desarrolladores'],
   ['/datos-abiertos-uruguay', 'referencia para desarrolladores'],
+  ['/mcp-ine-uruguay', 'referencia para desarrolladores: el MCP del INE y su demo'],
+  ['/odoo-tipo-de-cambio-uruguay', 'referencia para desarrolladores: el módulo de Odoo'],
   ['/empresas', 'los planes de la API: la página ES la conversión'],
   ['/estadisticas-reddit', 'sobre el propio sitio'],
   ['/hecho-a-pedido', 'sobre el propio sitio'],
@@ -84,6 +86,7 @@ const NO_ES_PAGINA_DE_LECTURA = new Map([
   ['/origen-del-trafico', 'sobre el propio sitio'],
   ['/paginas-mas-visitadas', 'sobre el propio sitio'],
   ['/preguntas-frecuentes', 'sobre el propio sitio'],
+  ['/quienes-usan-cambio-uruguay', 'sobre el propio sitio: quién usa sus datos'],
   ['/privacidad', 'legal'],
   ['/ranking-usuarios-charruadevs', 'nombra personas, noindex'],
   ['/terminos', 'legal'],
@@ -99,8 +102,9 @@ const LISTA_CURADA = [
   '/apps-utiles-uruguay',
   '/apps-de-beneficios-uruguay',
   '/apps-economia-uruguay',
-  // 2026-11-20: la cuarta lista curada, la de los proyectos de desarrolladores uruguayos.
-  '/apps-hechas-en-uruguay',
+  // La cuarta, /apps-hechas-en-uruguay (2026-11-20), salió de esta lista el 2026-12-01: pasó a
+  // `pages/apps-hechas-en-uruguay/index.vue` con una ficha por proyecto, y este cotejo sólo mira
+  // las páginas raíz. Sigue sin tramo, como las otras tres.
 ]
 
 /**

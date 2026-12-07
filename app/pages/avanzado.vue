@@ -227,6 +227,7 @@
     <!-- API Usage Alert -->
     <VAlert
       v-model="showApiAlert"
+      variant="flat"
       class="mt-3 mb-0 mb-md-3 bg-green-darken-4"
       type="success"
       density="compact"
@@ -438,7 +439,11 @@ const getHeaders = () => {
       width: '180px',
       key: 'code',
     },
-    { title: t('casaDeCambio'), key: 'localData.name' },
+    {
+      title: t('casaDeCambio'),
+      key: 'localData.name',
+      cellProps: { class: 'cu-cell-title' },
+    },
     { title: t('compra') + ` (${codeWith.value})`, key: 'buy' },
     { title: t('venta') + ` (${codeWith.value})`, key: 'sell' },
     { title: 'Dif (%)', key: 'diff' },

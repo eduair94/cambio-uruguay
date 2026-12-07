@@ -83,6 +83,16 @@ describe("dropImplausiblePrices", () => {
     expect(kept).toHaveLength(80);
   });
 
+  it("retira un teléfono escrito como precio y unos pesos guardados como dólares", () => {
+    const normal = cohort(6, 7_000);
+    const pesos = { ...normal[0]!, key: "ml-pesos", priceUsd: 400_000 };
+    const telefono = { ...normal[0]!, key: "ml-telefono", marketSlug: "hyundai-ioniq", year: 2018, priceUsd: 98_072_428 };
+    const caro = { ...normal[0]!, key: "ml-caro", priceUsd: 20_000 };
+    const { kept, dropped } = dropImplausiblePrices([...normal, pesos, telefono, caro]);
+    expect(dropped.map(item => [item.key, item.basis])).toEqual([["ml-pesos", "model_year"], ["ml-telefono", "ceiling"]]);
+    expect(kept.some(item => item.key === "ml-caro")).toBe(true);
+  });
+
   it("cuenta por motivo para el log", () => {
     expect(priceDropSummary([
       { key: "a", priceUsd: 1, basis: "floor", median: null, ratio: null },

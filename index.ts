@@ -11,6 +11,7 @@ import { loadBriefing } from "./classes/banks/store";
 import BCU_Details from "./classes/bcu_details";
 import { cambio_info } from "./classes/cambioInfo";
 import CambioFortex from "./classes/cambios/fortex";
+import CambioPrex from "./classes/cambios/prex";
 import { MongooseServer, mongoose } from "./classes/database";
 import server from "./classes/Express/ExpressSetup";
 import { emptyLiveCosts } from "./classes/costs/refresh";
@@ -26,6 +27,7 @@ import { loadBcuRates } from "./classes/bcurates/store";
 import { BASELINE_FIGURES } from "./classes/figures/bands";
 import { loadFigures } from "./classes/figures/store";
 import { buildFuelResponse } from "./classes/combustibles/api";
+import { loadSalarioReal } from "./classes/salarioreal/store";
 import { BASELINE_FUEL_ROWS } from "./classes/combustibles/baseline";
 import { loadFuelMeta, loadFuelRows } from "./classes/combustibles/store";
 import { loadLoanRates } from "./classes/loans/store";
@@ -67,7 +69,8 @@ import {
 import { REGIONAL_COUNTRY_CURRENCY } from "./classes/regional/types";
 import { origins } from "./classes/origins";
 import { redisCache } from "./classes/redis_cache";
-import { createApiKeyMiddleware } from "./classes/apikeys/middleware";
+import { createApiKeyMiddleware, type ApiClientInfo } from "./classes/apikeys/middleware";
+import { checkCustomPrompt } from "./classes/ai_custom_prompt";
 import { apiKeyStore, usageDaysRepo } from "./classes/apikeys/mongo";
 import { adminAuth, registerApiKeyRoutes } from "./classes/apikeys/routes";
 import type { RedisLike } from "./classes/apikeys/counters";
@@ -76,6 +79,7 @@ import { ga4Configured } from "./classes/site-analytics/ga4";
 import { isPartialSyncRun } from "./classes/sync_health";
 import { emptyRealtime, fetchRealtime } from "./classes/site-analytics/realtime";
 import { POSITIONSTACK_REVERSE_URL, reverseGeocodeQuery } from "./classes/geo/positionstack";
+import { socialCardHandler } from "./classes/socialcards/route";
 import sentryInit from "./sentry";
 
 moment.tz.setDefault("America/Montevideo");
@@ -1501,6 +1505,10 @@ const main = async () => {
     }
   });
 
+  // La imagen de cada post de LinkedIn y X (classes/socialcards/). No va en la documentación de la
+  // API: la URL la arma y la firma el feed del app, y sin firma válida contesta 404.
+  server.get("social-card/:file", socialCardHandler);
+
   /**
    * @openapi
    * /health:
@@ -1677,6 +1685,7 @@ const main = async () => {
    *       Retorna información detallada sobre la última sincronización,
    *       incluyendo resultados por cada origen (casa de cambio),
    *       tiempos de ejecución y errores individuales.
+   *       Requiere el encabezado `X-Admin-Token`.
    *     responses:
    *       200:
    *         description: Información de sincronización
@@ -1695,7 +1704,7 @@ const main = async () => {
    *                 syncFileExists:
    *                   type: boolean
    */
-  server.get("debug/sync", async (req: Request, res: Response): Promise<any> => {
+  server.get("debug/sync", adminAuth(), async (req: Request, res: Response): Promise<any> => {
     try {
       const syncFilePath = "last_sync.txt";
       const syncResultsPath = "last_sync_results.json";
@@ -1753,6 +1762,7 @@ const main = async () => {
    *       Retorna información sobre la conexión a MongoDB,
    *       incluyendo estado de la conexión, nombre de la base de datos,
    *       y conteo de documentos en las colecciones principales.
+   *       Requiere el encabezado `X-Admin-Token`.
    *     responses:
    *       200:
    *         description: Estado de la base de datos
@@ -1766,7 +1776,7 @@ const main = async () => {
    *                 collections:
    *                   type: object
    */
-  server.get("debug/db", async (req: Request, res: Response): Promise<any> => {
+  server.get("debug/db", adminAuth(), async (req: Request, res: Response): Promise<any> => {
     try {
       const dbState = MongooseServer.getConnectionState();
       const response: any = {
@@ -1944,6 +1954,7 @@ const main = async () => {
    *       Retorna información sobre la configuración del servidor,
    *       incluyendo versión de Node.js, tiempo de actividad,
    *       uso de memoria y zona horaria configurada.
+   *       Requiere el encabezado `X-Admin-Token`.
    *     responses:
    *       200:
    *         description: Configuración del servidor
@@ -1961,7 +1972,7 @@ const main = async () => {
    *                 timezone:
    *                   type: string
    */
-  server.get("debug/config", async (req: Request, res: Response): Promise<any> => {
+  server.get("debug/config", adminAuth(), async (req: Request, res: Response): Promise<any> => {
     try {
       const memUsage = process.memoryUsage();
       return res.status(200).json({
@@ -2038,7 +2049,7 @@ const main = async () => {
    *                 description: Casa de cambio para análisis específico
    *               customPrompt:
    *                 type: string
-   *                 description: Pregunta personalizada (solo para type=custom)
+   *                 description: Pregunta personalizada (solo para type=custom). Hasta 500 caracteres sin clave de API.
    *           examples:
    *             market_summary:
    *               summary: Resumen del mercado
@@ -2085,6 +2096,26 @@ const main = async () => {
       throw new ValidationError("Invalid type parameter", createValidationError("type", type || "", validTypes));
     }
 
+    // Free text goes to the paid AI provider as is. The site's SSR (internal IP) and API-key
+    // clients get a roomy cap; anyone else — the home page's question box included — a short
+    // question. Other types never forward it. See classes/ai_custom_prompt.ts.
+    let promptText: string | undefined;
+    if (type === "custom") {
+      const clientKind = (req.res?.locals?.apiClient as ApiClientInfo | undefined)?.kind;
+      const check = checkCustomPrompt(customPrompt, clientKind);
+      if (check.error) {
+        throw new ValidationError("Invalid customPrompt", {
+          error: "invalid_custom_prompt",
+          message:
+            check.error === "type"
+              ? "customPrompt must be a string."
+              : `customPrompt is too long (max ${check.max} characters).`,
+          maxLength: check.max,
+        }, 400);
+      }
+      promptText = check.prompt;
+    }
+
     // Validate language
     const validLanguages = ["es", "en", "pt"];
     const lang = validLanguages.includes(language) ? language : "es";
@@ -2111,7 +2142,7 @@ const main = async () => {
       language: lang,
       currency: currency?.toUpperCase(),
       origin: origin?.toLowerCase(),
-      customPrompt,
+      customPrompt: promptText,
       exchangeData,
       localData,
       date: currentDate,
@@ -2256,6 +2287,47 @@ const main = async () => {
   server.getApp().post("/cache/flush", adminAuth(), async (_req: Request, res: Response) => {
     const deleted = await redisCache.flushAll();
     res.json({ flushed: true, keysDeleted: deleted });
+  });
+
+  /**
+   * @openapi
+   * /rates/prex:
+   *   post:
+   *     tags:
+   *       - Exchange Data
+   *     summary: Empujar las cotizaciones de Prex desde el minipc
+   *     description: |
+   *       Prex bloquea los países desde donde sale el VPS, así que la sesión
+   *       móvil vive en el minipc de la casa y empuja acá su USD, ARS y BRL.
+   *       Pasa por las mismas guardas que un scrape (buy < sell, bandas).
+   *       Requiere la cabecera X-Admin-Token.
+   *     responses:
+   *       200:
+   *         description: Filas guardadas
+   *       400:
+   *         description: Sin ninguna cotización válida
+   */
+  server.getApp().post("/rates/prex", adminAuth(), async (req: Request, res: Response) => {
+    const rows: { code: string; buy: number; sell: number }[] = [];
+    for (const code of ["USD", "ARS", "BRL"] as const) {
+      const pair = req.body?.[code.toLowerCase()];
+      const buy = Number(pair?.buy);
+      const sell = Number(pair?.sell);
+      if (Number.isFinite(buy) && Number.isFinite(sell) && buy > 0 && sell > 0) {
+        rows.push({ code, buy, sell });
+      }
+    }
+    if (rows.length === 0) return res.status(400).json({ saved: 0 });
+
+    // El ARS se publica sin compra en la web; acá la compra móvil es válida.
+    const cambio = new CambioPrex("prex");
+    cambio.set_pushed_rows(rows.map((r) => ({ code: r.code, type: "", name: "", buy: r.buy, sell: r.sell })));
+    try {
+      await cambio.sync_data();
+    } catch (error) {
+      return res.status(500).json({ saved: 0, error: (error as Error).message });
+    }
+    res.json({ saved: rows.length });
   });
 
   /**
@@ -2513,6 +2585,45 @@ const main = async () => {
   server.getJson("bcu", async (req: Request): Promise<any> => {
     const res = await redisCache.getOrSet("bcu:all", async () => cambio_info.get_bcu(), 300);
     return res;
+  });
+
+  /**
+   * @openapi
+   * /official-rates:
+   *   get:
+   *     tags:
+   *       - Exchange Rates
+   *     summary: Última cotización oficial del BCU por moneda
+   *     description: |
+   *       La última cotización publicada por el Banco Central del Uruguay para cada moneda
+   *       (dólar billete, cable y promedio fondo, euro, real, peso argentino, libra, franco suizo,
+   *       guaraní, UI, UP y UR), con el día al que corresponde. A diferencia de `GET /`, que sólo
+   *       trae lo fechado hoy, responde también los fines de semana y feriados con la última
+   *       vigente. `primary` marca la fila a usar por moneda (el billete cuando existe). Valores
+   *       en pesos uruguayos por unidad.
+   *     responses:
+   *       200:
+   *         description: Una fila por moneda y tipo
+   *         content:
+   *           application/json:
+   *             example:
+   *               - code: "USD"
+   *                 type: "BILLETE"
+   *                 name: "DLS. USA BILLETE"
+   *                 day: "2026-11-27"
+   *                 buy: 40.613
+   *                 sell: 40.613
+   *                 primary: true
+   *               - code: "EUR"
+   *                 type: ""
+   *                 name: "EURO"
+   *                 day: "2026-11-27"
+   *                 buy: 44.398132
+   *                 sell: 44.398132
+   *                 primary: true
+   */
+  server.getJson("official-rates", async (): Promise<any> => {
+    return await redisCache.getOrSet("official-rates", async () => cambio_info.get_official_rates(), 300);
   });
 
   /**
@@ -2808,6 +2919,26 @@ const main = async () => {
       },
       1800
     );
+  });
+
+  /**
+   * @openapi
+   * /salario-real:
+   *   get:
+   *     tags:
+   *       - Indicators
+   *     summary: Salario real de Uruguay (INE, base julio 2008 = 100)
+   *     description: Índice de salario real general, privado y público, variación interanual, variación nominal e IPC oficial de los mismos doce meses, máximo histórico, promedio contra 2019, serie mensual desde 2015 y promedios anuales desde 2009. Leído de las planillas del INE por el job `currency-salario-real`. `null` si todavía no hay foto guardada.
+   *     responses:
+   *       200:
+   *         description: La foto calculada o null
+   */
+  server.getJson("salario-real", async (): Promise<any> => {
+    return await redisCache.getOrSet("salario-real:ipc-oficial", async () => {
+      const snapshot = await loadSalarioReal();
+      // No volver a servir la foto anterior, que mezclaba IMSN e ISR.
+      return Number.isFinite(snapshot?.ipcYoy) ? snapshot : null;
+    }, 1800);
   });
 
   /**

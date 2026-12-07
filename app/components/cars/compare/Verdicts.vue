@@ -41,11 +41,16 @@
 
       <div class="verdict__body">
         <template v-if="columns.length > 1">
-          <p v-if="!points[index]?.row" class="verdict__caveat">
+          <VAlert
+            v-if="!points[index]?.row"
+            color="warning"
+            density="compact"
+            class="verdict__caveat"
+          >
             {{ caveat(index) }}
-          </p>
+          </VAlert>
           <h4 class="verdict__label">Por qué elegirlo</h4>
-          <ul v-if="verdicts[index]?.wins.length" class="verdict__list">
+          <ul v-if="verdicts[index]?.wins.length" class="verdict__list cu-list-reset">
             <li v-for="reason in verdicts[index]!.wins" :key="reason.key" class="verdict__item">
               <VIcon icon="mdi-check" size="18" class="verdict__icon verdict__icon--win" />
               <span>
@@ -61,7 +66,7 @@
 
           <template v-if="verdicts[index]?.losses.length">
             <h4 class="verdict__label verdict__label--minor">Lo que resignás</h4>
-            <ul class="verdict__list">
+            <ul class="verdict__list cu-list-reset">
               <li v-for="reason in verdicts[index]!.losses" :key="reason.key" class="verdict__item">
                 <VIcon icon="mdi-minus" size="18" class="verdict__icon" />
                 <span>
@@ -243,9 +248,6 @@ const listingsQuery = (index: number) =>
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .verdict__item {
   display: grid;
@@ -263,10 +265,7 @@ const listingsQuery = (index: number) =>
 }
 .verdict__caveat {
   margin: 0 0 16px;
-  padding: 8px 12px;
-  border-radius: 8px;
   font-size: 0.875rem;
-  background: rgba(var(--v-theme-warning), 0.12);
 }
 .verdict__empty {
   margin: 0;

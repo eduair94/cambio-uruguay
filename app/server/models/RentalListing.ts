@@ -61,6 +61,8 @@ RentalListingSchema.index({ department: 1, neighborhood: 1, priceUyu: 1 })
 RentalListingSchema.index({ department: 1, propertyType: 1, bedrooms: 1, priceUyu: 1 })
 // Directory filter by neighbourhood services: `officialZone` is written by currency-property-zones.
 RentalListingSchema.index({ 'officialZone.zone': 1, lastSeen: -1 })
+// Agency pages and `?agency=`: without it each one was a COLLSCAN of the whole collection.
+RentalListingSchema.index({ 'offers.agency.key': 1 })
 
 export const RentalListingModel: Model<RentalProperty> =
   (mongoose.models.RentalListing as Model<RentalProperty>) ||

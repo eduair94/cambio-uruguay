@@ -19,6 +19,23 @@
   ],
   "experiments": [
     {
+      "id": "calendario-2027-imprimible",
+      "shippedOn": "2026-11-29",
+      "routes": [
+        "/feriados-2027-uruguay"
+      ],
+      "queries": [
+        "feriados 2027",
+        "calendario 2027 uruguay",
+        "calendario 2027 uruguay con feriados",
+        "calendario 2027 con feriados uruguay",
+        "almanaque 2027 uruguay con feriados",
+        "calendario uruguay 2027",
+        "calendario 2027 uruguay con feriados para imprimir"
+      ],
+      "hypothesis": "En Search Console (2026-10-17..11-13) la pagina aparecia en posicion 1,0 para las consultas de CALENDARIO (calendario 2027 uruguay 322 impresiones, con feriados 169, almanaque 2027 uruguay con feriados 88, y sus vueltas: ~900 en total) con 0 clics, y en 9,6 para feriados 2027 (2.565 impresiones, 0 clics). Posicion 1 sin un clic es la firma de una cita en la respuesta de la IA de Google: quien busca un calendario quiere verlo y llevarselo impreso, y la pagina le daba una tabla. Se agrega la grilla de los doce meses con cada feriado marcado por forma (pago lleno, no pago anillo, fin de semana largo franja con raya, legible en blanco y negro) y un boton que imprime solo el calendario en una hoja A4, arriba de todo; el H1 nombra el calendario. Sale de las mismas funciones que la tabla (almanaqueDe sobre calendarioDe y finesDeSemanaLargosDe), asi que no agrega ninguna fecha. No se toco titulo, descripcion, URL, canonical ni anuncios. Se publica el 27/11 a proposito: la fila feriados-2027-pagina-nueva (29/10) reserva la ruta 28 dias, y la demanda del calendario sube en diciembre y enero. Se espera que la pagina gane clics en el cluster de calendario y suba en feriados 2027."
+    },
+    {
       "id": "jubilacion-y-franquicia-el-titulo-contesta",
       "shippedOn": "2026-11-14",
       "routes": [
@@ -3965,6 +3982,794 @@
       "hypothesis": "Solo el snippet: no se toco el cuerpo de la pagina ni su enlazado. Titulo y descripcion estaban escritos como etiqueta del tema y no como respuesta. El titulo era el sujeto de la pagina (Grabacion sin consentimiento en Uruguay) y no la frase que se escribe, que la fila del 2026-10-24 de esta misma ruta declara como me grabaron sin consentimiento uruguay y que ya es el H1 de la pagina. La descripcion gastaba los 137 caracteres del espanol en repetirle al lector su propia situacion (te grabaron, el video esta en TikTok o Instagram) y recien al final prometia, en abstracto, que adentro estaban la ley y los plazos; en ingles la misma forma ocupaba 158 y el SERP cortaba tambien la promesa (pozo DEUDA_DESCRIPCION_MENSAJE de seoMessageSnippetBudget.test.ts, 12 rutas a 11). Las tres pasan a abrir por lo unico que esta pagina contesta y ninguna otra pone al lado: el boton Reportar de la app no es la cola que corresponde, el formulario de privacidad si. Y cierran con las dos cifras de su propia tabla con fuente, no con una etiqueta: la injuria prescribe a los 3 meses (arts. 334 y 339 del Codigo Penal) y el borrado de datos se contesta en 5 dias habiles (art. 15 de la Ley 18.331). La regla medida del sitio es que la descripcion que trae la cifra adelante corre a un CTR varias veces mayor desde la misma posicion, asi que lo que se espera mover es el CTR y no la posicion. La pagina es del tramo contenido (8x el promedio del sitio) y era la unica ruta de ese tramo que los quince pozos de npm run seo_debt daban libre hoy. Quedan en 151/151/153 la descripcion y 58/51/59 el titulo con la marca, en es/en/pt."
     },
     {
+      "id": "guia-aumento-de-jubilaciones-2027",
+      "shippedOn": "2026-11-22",
+      "routes": [
+        "/guias/aumento-de-jubilaciones-uruguay"
+      ],
+      "queries": [
+        "aumento jubilaciones 2027",
+        "cuanto aumentan las jubilaciones en 2027",
+        "aumento de pasividades 2027",
+        "aumento jubilaciones bps 2027",
+        "cuando cobran los jubilados el aumento",
+        "ajuste de jubilaciones 2027 uruguay"
+      ],
+      "hypothesis": "Pagina nueva: el sitio no aparecia para el ajuste anual de pasividades, que se busca entre diciembre y marzo. Contesta de donde sale el numero (el IMSN del INE, no el IMS de los titulares, por el articulo 67 de la Constitucion), cuando se conoce (provisorio con el IMSN de enero a noviembre, cobrado en febrero con la pasividad de enero; definitivo con el de diciembre, cobrado en marzo con retroactivo), cuanto fue en 2025 y 2026 y por donde viene la cuenta de 2027 con el ultimo informe del INE como referencia y no como promesa. La guia se arma sola cuando se cargan las constantes del provisorio y del definitivo de 2027 (utils/aumentoJubilaciones.ts), que cargan las rutinas programadas de enero y febrero. Va en /guias/* por ser la familia que mas rinde por visita. Parte de cero: diez clics o mas en los 28 dias archivados es mejoro; la ventana cae antes del pico de enero, asi que sin cambio es un resultado posible y no un veredicto sobre la pagina."
+    },
+    {
+      "id": "guia-cuanto-cuesta-un-sepelio",
+      "shippedOn": "2026-11-22",
+      "routes": [
+        "/guias/cuanto-cuesta-un-sepelio-uruguay"
+      ],
+      "queries": [
+        "cuanto cuesta un sepelio",
+        "cuanto sale un velorio",
+        "servicios funebres uruguay",
+        "cuanto cuesta una cremacion en uruguay",
+        "cremacion montevideo precio",
+        "sepelio gratis intendencia de montevideo"
+      ],
+      "hypothesis": "Pagina nueva para consultas de costo donde el sitio no aparecia (autocompletado uruguayo: servicios funebres uruguay, cuanto cuesta un sepelio). Publica lo unico que se puede publicar con fuente: las tasas oficiales de los cementerios de Montevideo (Digesto, en UI y en pesos con la UI del dia de lectura) y de Canelones (planilla semestral), el servicio funebre gratuito de la Intendencia de Montevideo y el de Canelones, el tope del subsidio del BPS, la cuota publicada de ANDA y los plazos y partidas del Registro Civil. No publica precios de empresas funebres porque las que se revisaron no los publican, y lo dice. No le saca la consulta del reintegro a /guias/subsidio-expensas-funerarias-bps-uruguay: la enlaza. Parte de cero: diez clics o mas en los 28 dias archivados es mejoro."
+    },
+    {
+      "id": "guia-usuario-personal-bps",
+      "shippedOn": "2026-11-22",
+      "routes": [
+        "/guias/usuario-personal-bps-uruguay"
+      ],
+      "queries": [
+        "como realizar usuario bps",
+        "servicios en linea bps",
+        "usuario personal bps",
+        "como sacar usuario bps",
+        "olvide contraseña bps",
+        "usuario bps abitab"
+      ],
+      "hypothesis": "Pagina nueva: media docena de paginas del sitio mandan al lector a hacer algo con su Usuario personal BPS (historia laboral, recibos, devolucion de FONASA) y ninguna explicaba como se saca; el autocompletado uruguayo lo pide (como realizar usuario bps, servicios en linea bps). Contesta en el titulo lo que casi nadie dice: no se saca por internet sino en persona, en Abitab, Red Pagos, ANDA o el BPS (ficha 11444), y al portal web tambien se entra con ID Uruguay cuyo nivel intermedio se consigue por videollamada. Separa el usuario de la DGI, que es otro tramite. Parte de cero: diez clics o mas en los 28 dias archivados es mejoro."
+    },
+    {
+      "id": "canasta-fin-de-ano-2026-monto-y-fecha",
+      "shippedOn": "2026-11-22",
+      "routes": [
+        "/guias/canasta-fin-de-ano-bps-uruguay"
+      ],
+      "queries": [
+        "canasta de fin de año bps 2026",
+        "canasta fin de año jubilados 2026",
+        "cuando pagan la canasta de fin de año",
+        "canasta bps monto",
+        "canasta de fin de año bps"
+      ],
+      "hypothesis": "La guia decia que para 2026 no habia monto y el BPS lo publico el 18/11/2026: $ 3.293 desde el miercoles 2 de diciembre con las pasividades de noviembre, tope de $ 21.888 (3,1889 BPC), pensionistas de 65 anos o mas al 30/09/2026, y por primera vez escrito que los pensionistas por vejez e invalidez pueden tener otros ingresos dentro del tope. Titulo y descripcion pasan de contar 2025 a dar el monto y la fecha de 2026, que es lo que se busca en las dos semanas antes del pago; el cuerpo, la tabla y las preguntas se actualizan con las condiciones de la ficha 21733 y la noticia 24782. Dice que ningun texto del BPS cita un decreto de 2026. Se espera mover el CTR desde la misma posicion en plena temporada; la ventana de 28 dias contiene el pago del 2/12."
+    },
+    {
+      "id": "snippets-de-sillas-que-el-serp-cortaba",
+      "shippedOn": "2026-11-23",
+      "routes": [
+        "/sillas-escritorio-uruguay",
+        "/sillas-escritorio-uruguay/precios"
+      ],
+      "queries": [
+        "mejores sillas de escritorio uruguay",
+        "sillas de escritorio uruguay",
+        "silla ergonomica uruguay",
+        "precios sillas de escritorio uruguay",
+        "silla de escritorio precio uruguay"
+      ],
+      "hypothesis": "Las dos paginas de sillas eran las unicas del pozo de catalogo que estaban en las DOS listas de deuda (titulo y descripcion) y las unicas libres de ventana. El titulo del tier list media 76/74/81 caracteres con la marca en es/en/pt y el de precios 78/71/79: el SERP los cortaba justo donde estaba el diferenciador. Quedan en 60/56/54 y 56/49/57 soltando 'en Uruguay', que la marca ya dice, y la etiqueta decorativa del final. Las descripciones (160 y 182/165/178) repetian el titulo y contaban el metodo en abstracto; ahora traen lo que cada pagina tiene y ninguna otra pone al lado: los tiers S a D, los pros y contras citados y que no hay enlaces de afiliados en el tier list, y la forma de la tabla con sus tres fuentes, nuevas y usadas, en la de precios. Se espera mover el CTR desde la misma posicion, sin tocar el cuerpo de ninguna de las dos."
+    },
+    {
+      "id": "veinticuatro-y-treintaiuno-de-diciembre-pagina-nueva",
+      "shippedOn": "2026-11-23",
+      "routes": [
+        "/guias/trabajar-el-24-y-31-de-diciembre-uruguay"
+      ],
+      "queries": [
+        "el 24 de diciembre es feriado en uruguay",
+        "se trabaja el 24 de diciembre",
+        "31 de diciembre es feriado uruguay",
+        "se trabaja el 31 de diciembre",
+        "medio dia 24 y 31 de diciembre"
+      ],
+      "hypothesis": "La pregunta se hace cada diciembre y el sitio no tenia pagina que la contestara: /feriados-que-se-corren-uruguay publica la lista y la regla del corrimiento, y /guias/feriados-en-uruguay-como-se-pagan la regla de pago, pero ninguna dice que el 24 y el 31 NO son feriados. Va como guia y no como pagina raiz porque es la familia que mas rinde por visita y /guias/* ya cae en el tramo de contenido. La respuesta es una negacion verificable (no figuran en el art. 2 de la Ley 16.805 ni entre los cinco feriados pagos del art. 18 de la Ley 12.590) mas el mecanismo real del medio dia, que es el convenio del grupo de Consejo de Salarios (art. 5 de la Ley 10.449) y no una norma general. Sin ningun monto: la pagina publica la regla de pago y las citas del MTSS, no una cifra. Parte de cero y la ventana de 28 dias contiene las dos fechas; diez clics o mas en los 28 dias archivados es mejoro."
+    },
+    {
+      "id": "fonasa-cesante-bonos-respuesta-primero",
+      "shippedOn": "2026-11-23",
+      "routes": [
+        "/guias/me-quede-sin-trabajo-mutualista-fonasa-uruguay"
+      ],
+      "queries": [
+        "puedo comprar bonos fonasa si estoy cesante",
+        "si dejo de trabajar pierdo fonasa",
+        "cuanto tiempo dura fonasa después de quedar sin trabajo"
+      ],
+      "hypothesis": "Escrito el 19/10 (804dafa7) y guardado hasta que cerrara la ventana de fonasa-sin-trabajo-respuesta-en-el-titulo (22/10). La pregunta del autocompletado tenia respuesta en el cuarto lugar del FAQ y con otras palabras. Pasa a ser la primera, con las palabras con que se busca y el camino uruguayo entero antes de la aclaracion chilena: en el seguro de paro seguis cubierto, sin el, hasta el ultimo dia del mes del cese, y despues ASSE (gratis bajo 62 UR mas 2,5 por integrante, enlazado al valor de la UR del mes) o socio individual. Releidas el 23/11/2026 con las mismas cifras: BPS 23321, BPS 4802 (actualizada el 28/9/2026), ASSE y el cuadro del MSP de julio de 2026. Titulo y descripcion sin cambios. Riesgo declarado: 'cesante' y 'bonos' son vocabulario chileno, asi que la consulta puede ser de Chile; el objetivo no es ganarla sino que el lector uruguayo que la escribe encuentre la respuesta en el FAQ. Si la porcion no se mueve, es una lectura esperable."
+    },
+    {
+      "id": "antel-bloqueo-por-mora-en-el-titulo",
+      "shippedOn": "2026-11-23",
+      "routes": [
+        "/que-pasa-si-no-pago-antel"
+      ],
+      "queries": [
+        "bloqueo por mora antel",
+        "con cuantas facturas impagas te cortan antel",
+        "antel bloqueo por mora"
+      ],
+      "hypothesis": "Search Console 1-28/10/2026: 'bloqueo por mora antel' 42 impresiones, 1 clic, posicion 8; 'con cuantas facturas impagas te cortan antel' 22 / 0 / 6,0; 'antel bloqueo por mora' 8 / 0 / 11. El titulo decia 'Antel: cuando te corta y 72 h para volver', sin las palabras de la consulta ni la cuenta en facturas. Pasa a 'Bloqueo por mora de Antel: 1 o 2 facturas' (58 con la marca) y la descripcion abre con la escalera de las dos fuentes vigentes, que la pagina ya publica: fijo, la 2.a impaga bloquea las salientes y a los 30 dias todo (boletin de tarifas de fija 2026, 3.7.1); movil, la 1.a (condiciones de abril de 2023, apartado VII); vuelve en 48 h habiles el fijo o 72 h internet (preguntas frecuentes de facturacion). Las tres releidas el 23/11/2026, sin cambios. El cuerpo no cambia. Patron de respuesta-en-el-titulo-1031; quedo afuera de esa fila porque tres-facturas-del-hogar-entran-a-su-tema (25/10) la reservaba hasta hoy."
+    },
+    {
+      "id": "motos-usadas-directorio-completo",
+      "shippedOn": "2026-11-23",
+      "routes": [
+        "/motos-usadas-uruguay"
+      ],
+      "queries": [
+        "motos usadas uruguay",
+        "motos usadas montevideo",
+        "moto usada 125 uruguay",
+        "venta de motos usadas uruguay"
+      ],
+      "hypothesis": "El directorio de motos era una tabla sin fotos, con nueve filtros en fila y la cilindrada exacta en el 10 % de los avisos (57 de 590). Pasa a tener la forma del de autos: tarjetas con foto, columna de filtros y cajon en el celular, filtros de texto, precio minimo, kilometros, rango de cc, color, novedades, bajas de precio, sin riesgo declarado y unico dueno, una ficha por aviso y un comparador. La cilindrada sale de la ficha propia del aviso en Mercado Libre (19 de cada 21 la declaran) y, cuando falta, de una cascada como la de la carroceria de autos: consenso de los avisos del mismo modelo y el numero del nombre del modelo, marcadas con aproximado. La apuesta es de interaccion antes que de puesto: una pagina que deja filtrar por lo que el lector busca (una 125, una 250, menos de 20.000 km) se queda con la visita que hoy vuelve a Mercado Libre. Mejoro si la porcion de clics de la ruta sube en los 28 dias archivados."
+    },
+    {
+      "id": "emprendimientos-de-instagram-pagina-nueva",
+      "shippedOn": "2026-11-23",
+      "routes": [
+        "/emprendimientos-de-instagram-uruguay"
+      ],
+      "queries": [
+        "emprendimientos uruguayos instagram",
+        "emprendimientos instagram uruguay",
+        "tiendas de instagram uruguay",
+        "emprendimientos montevideo"
+      ],
+      "hypothesis": "Pagina nueva: un directorio de emprendimientos uruguayos que venden por Instagram, por rubro y por departamento, con sus fotos, cuando publicaron por ultima vez y de donde los conocimos. Lo arma un job nuevo (currency-emprendimientos) que descubre cuentas en Uruguay Emprendedor, en hilos de r/uruguay, por las colaboraciones de las cuentas ya listadas y por sugerencias de los lectores, lee cada perfil publico y lo clasifica; entra solo lo que es un emprendimiento con una marca uruguaya escrita o una fuente uruguaya. Instagram no tiene un buscador por rubro y ciudad sin sesion, y el hilo de r/uruguay del 21/5/2026 lo pide con esas palabras. Parte de cero: diez clics o mas en los 28 dias archivados es mejoro. La apuesta principal es que la gente lo comparta y que los propios emprendimientos se sumen y lo enlacen, que esta medicion no ve."
+    },
+    {
+      "id": "computadoras-usadas-pagina-nueva",
+      "shippedOn": "2026-11-24",
+      "routes": [
+        "/computadoras-usadas-uruguay",
+        "/precios-componentes-pc-uruguay"
+      ],
+      "queries": [
+        "computadoras usadas uruguay",
+        "notebook usada uruguay",
+        "pc gamer usada uruguay",
+        "precio placa de video uruguay",
+        "cuanto sale armar una pc uruguay"
+      ],
+      "hypothesis": "Paginas nuevas: un directorio de computadoras y piezas usadas de Facebook Marketplace y Mercado Libre, donde cada PC de escritorio se compara contra lo que salen hoy sus mismas piezas nuevas (mediana de Mercado Libre Uruguay y de siete tiendas de informatica uruguayas) y usadas (mediana de las piezas sueltas), y la tabla de precios de componentes contra la que se compara, con cuanto sale armar una PC de oficina o una gamer. Lo arma un job nuevo (currency-computadoras). Nadie en Uruguay junta esas tres cosas: el aviso dice PC gamer i5 mas GTX 1060 y no hay contra que medirlo. Parten de cero: diez clics o mas en los 28 dias archivados entre las dos rutas es mejoro."
+    },
+    {
+      "id": "computadoras-oportunidades-y-notebooks",
+      "shippedOn": "2026-11-24",
+      "routes": [
+        "/oportunidades-computadoras-usadas-uruguay",
+        "/precios-notebooks-usadas-uruguay"
+      ],
+      "queries": [
+        "precio notebook usada uruguay",
+        "precio macbook usada uruguay",
+        "notebook usada barata uruguay",
+        "cuanto sale una notebook usada"
+      ],
+      "hypothesis": "Paginas nuevas sobre el directorio de computadoras usadas: las oportunidades (avisos que piden entre 15 y 55 por ciento menos que su referencia: sus piezas usadas, las maquinas iguales o la misma pieza usada, con evidencia solida o exploratoria, sin fallas declaradas ni moneda deducida) y el informe de precios de notebooks usadas (medianas por marca, procesador, generacion, RAM, placa y la escalera de las MacBook por anio y chip, cada una con su muestra). Nadie publica en Uruguay cuanto se pide por una notebook usada segun lo que tiene adentro. Parten de cero: diez clics o mas en los 28 dias archivados entre las dos rutas es mejoro."
+    },
+    {
+      "id": "billete-roto-guia-nueva",
+      "shippedOn": "2026-11-24",
+      "routes": [
+        "/guias/billete-roto-o-manchado-uruguay"
+      ],
+      "queries": [
+        "billete roto uruguay",
+        "se me rompio un billete",
+        "canje de billetes deteriorados",
+        "billete manchado uruguay",
+        "donde cambio un billete roto",
+        "billete entintado"
+      ],
+      "hypothesis": "Pagina nueva (guia): que billete deteriorado se canjea en Uruguay, quien esta obligado a canjearlo y que pasa si no califica. El BCU publica la pregunta en sus propias preguntas frecuentes ('Se me rompio un billete, donde lo puedo cambiar?') y la contesta con una linea y un enlace a un ancla de otra pagina, donde el articulo que decide -el 57.1 del Libro VII de la Recopilacion de Normas de Operaciones- esta pegado entre circulares y antecedentes. La guia pone junto lo que no esta junto en ninguna parte: el umbral de mas del 60 por ciento en UNA sola pieza y su alternativa por reconstruccion (literal b, con numeraciones y firmas, que es la mitad que casi nadie cuenta); que el canje obligatorio del 57.1 esta escrito para los Bancos y que una casa de cambio es, para ese mismo Libro, una institucion financiera no bancaria (art. 56.1), asi que puede aceptarlo y no esta obligada, aunque si debe retener y dar el recibo del art. 58; el contenido minimo de ese recibo y sus tres ejemplares; que el billete entintado no tiene valor circulatorio (57 bis) y presentado por una persona NO se reemplaza (58 bis b); que si lo retienen por dudosa autenticidad y la pericia dice que es autentico se devuelve el importe (59.2); y que la Parte Segunda del Libro VII no preve canje de dolares deteriorados, solo deposito en el BCU y retencion del de dudosa autenticidad. Tres cosas quedan declaradas como NO publicadas en vez de contestadas: el arancel del canje, como termina para el tenedor un billete que no llega al umbral, y los elementos de seguridad de cada billete (el enlace que el propio BCU ofrece para eso devolvia 'File Not Found' el 24/11/2026). Cuatro fuentes del BCU leidas ese dia, citadas con URL en la propia guia. Va como guia y no como pagina raiz por el motivo de historia-laboral-bps (21/11): /guias/* es una familia que el plan de ingreso ya valua como lectura larga, mientras una pagina raiz nueva pediria clasificarla en classes/revenueplan/value.ts, que es backend y se despliega aparte. El enlace de contexto entrante sale de /donde-conseguir-monedas-uruguay (sus tres idiomas), que no tiene ninguna ventana abierta; la guia enlaza a /guias/dolares-deteriorados-billetes-rechazados-uruguay en un solo sentido porque esa guia esta reservada hasta el 30/11. Parte de cero: diez clics o mas en los 28 dias archivados es mejoro. Es el tramo contenido (8x el promedio del sitio)."
+    },
+    {
+      "id": "descripciones-de-catalogo-que-publicaban-el-indice",
+      "shippedOn": "2026-11-24",
+      "routes": [
+        "/economia-uruguay",
+        "/noticias",
+        "/acerca"
+      ],
+      "queries": [
+        "noticias economia uruguay",
+        "noticias del dolar uruguay",
+        "cambio uruguay metodologia",
+        "de donde salen las cotizaciones uruguay"
+      ],
+      "hypothesis": "Las tres descripciones del pozo de catalogo (seoMessageSnippetBudget.test.ts) que estaban libres de toda ventana abierta: /economia-uruguay media 223/183/221 caracteres en es/en/pt, /noticias 166 en espaniol y /acerca 182/182/181, o sea que el SERP cortaba justo la cola, que es donde iba el dato. Y el defecto no era solo el largo: las tres describian el TEMA de la pagina en vez de lo que la pagina tiene ('Ultimas noticias de economia de Uruguay por area' mas la enumeracion de las areas, que es el indice otra vez). Ahora abren por las cifras que el propio codigo fija y que ninguna otra pagina del sitio pone al lado: seis areas por seis titulares (fetchEconomyNews(6) sobre ECONOMY_TOPICS) con el medio y la hora de cada uno y la relectura cada 30 minutos del maxAge de /api/economy-news; los 12 de fetchNews(12) con su medio y su antiguedad, mas el resumen con IA y la cotizacion al lado; y en /acerca, el BCU y mas de 40 casas de cambio cada ~10 minutos y los cuatro tipos de cotizacion que la pagina explica uno por uno. Ninguna cifra es nueva: las tres salen del codigo que sirve esas paginas. Las tres se reescriben en los tres idiomas aunque solo /economia-uruguay y /acerca se pasaban en los tres, porque el defecto era el mismo en el ingles y el portugues de /noticias. Quedan en 149/151/153, 149/145/145 y 152/147/148, y el presupuesto baja con ellas: descripciones de catalogo 9 a 6, hasta la deuda real y no hasta un numero redondo. No se toco titulo, H1, cuerpo, URL, canonical, tema, enlace ni anuncio. Se espera mas clics desde la misma posicion, como midieron las tandas de titulos y descripciones de octubre y noviembre; se mide por cuota de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
+    },
+    {
+      "id": "titulos-de-guia-que-nombraban-el-tema-2",
+      "shippedOn": "2026-11-25",
+      "routes": [
+        "/guias/como-saber-si-tengo-deudas-uruguay",
+        "/guias/como-pedir-un-aumento-de-sueldo-uruguay",
+        "/guias/jubilacion-y-afap-como-funciona-uruguay"
+      ],
+      "hypothesis": "Los TRES titulos de guia que quedaban con el defecto de la fila titulos-de-guia-que-nombraban-el-tema (20/11) y con la ruta libre de toda ventana abierta: el titulo anunciaba el tema o devolvia la consulta mientras su propia descripcion ya traia la respuesta. Ningun presupuesto los delata y no es un descuido: los tres ENTRABAN en los 60 caracteres con la marca (54, 59 y 60), asi que no sobra un caracter que los ponga en ninguna lista de deuda; es el mismo modo de fallar que la fila del 20/11 documenta. Como se encontraron, esta vez mecanizado: de las 70 guias con la ruta libre hoy (npm run seo_debt: 13 libres de 32 en los quince pozos, y ninguna de esas trece es una guia), las que devuelven la consulta ('Como...', '?...?') o cierran con la etiqueta del tema ('... en Uruguay', '... como funciona') Y tienen tarjeta de Fuentes, porque sin texto primario que citar el titulo no se mueve sin inventarle respaldo. Dieron ocho: cuatro no tienen sources (plazo-fijo-en-uruguay-conviene, bonos-y-renta-fija-uruguay, conviene-ahorrar-en-dolares-uruguay y facturar-como-freelancer-uruguay, las cuatro evergreen de julio) y quedan pendientes de que alguien las documente; la quinta, costos-de-tener-auto-uruguay, ya contesta. Los tres titulos nuevos: 'Como saber si tengo deudas en Uruguay' pasa a 'Deudas: Central de Riesgos y Clearing' (devolvia la consulta entera; los dos registros que reunen a muchos acreedores van al titulo -nombre propio adelante, la regla medida del sitio- y el 'no hay un registro unico' se queda en la descripcion, donde ya estaba, porque repetirlo en los dos renglones gastaria el del titulo en algo que el SERP publica dos lineas mas abajo); 'Como pedir un aumento de sueldo en Uruguay' a 'Aumento de sueldo: primero mira el laudo' (conserva al frente la consulta y cambia 'como pedir' -el verbo que el lector ya escribio- por la respuesta de su primera seccion: hay un piso que no se negocia con el jefe, se consulta, y por debajo de el la diferencia se reclama, Ley 10.449 art. 5); y 'Jubilacion y AFAP en Uruguay: como funciona' a 'Jubilacion y AFAP: no a todos les entra' ('como funciona' era la etiqueta que anunciaba el indice; la respuesta es la del cuerpo y la del FAQ que encabeza la pagina, y es deliberadamente SIN cantidad porque el cuerpo dice 'el caso de la enorme mayoria' como aside y no cita estadistica, asi que un titulo con 'la mayoria' publicaria una cifra sin fuente; la condicion entera -antes de diciembre de 2023, bajo el tope A y sin la opcion del art. 8 de la Ley 16.713- la completa la descripcion, y el art. 22 de la Ley 20.130 es el texto que sostiene el titulo). Ninguna afirmacion es nueva: las tres salen del cuerpo de su propia guia y titulosDeGuiaQueContestan.test.ts las ancla ahi y exige que cada guia cite en Fuentes el texto primario que sostiene su titulo -las tres ya lo citaban, no se agrego ninguna fuente-. Solo cambia guide.title, que ademas del renglon del SERP es el H1, el og:title/twitter:title, la imagen OG, el texto de compartir y el name del JSON-LD; no se toco descripcion, cuerpo, URL, canonical, tema, enlace ni anuncio. Los tres quedan en 54, 57 y 56 caracteres con la marca, asi que el pozo de titulos sigue en 0. Es el tramo contenido (8x el promedio del sitio). Sin consultas declaradas: desde esta corrida no hay acceso a Search Console, y una consulta inventada mediria otra cosa. Se espera mas clics desde la misma posicion; se mide por cuota de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
+    },
+    {
+      "id": "propinas-guia-recibe-su-enlace-de-contexto",
+      "shippedOn": "2026-11-26",
+      "routes": [
+        "/guias/propinas-en-uruguay"
+      ],
+      "hypothesis": "La guia de propinas no recibia UN SOLO enlace de contexto: medido hoy, la unica mencion de propinas-en-uruguay en todo el arbol (pages/, components/, utils/) era su propia ficha de utils/guides.ts. Y es ademas la unica guia huerfana de tema que el repo decidio DOS VECES no mover (temaHuerfanas.test.ts, 15/10: «un padre inventado es peor que ninguno»; de los 16 temas ninguno es sobre cuanto cuesta un servicio de la vida diaria, y el bloque «Mas sobre este tema» se arma con hub.resources y hub.terms, nunca con hub.guides, asi que meterla en el tema del dolar le daria vecinos que no le contestan nada). Esa decision sigue en pie y esta fila NO la toca: lo que faltaba no era un tema, era una puerta. Resultado: una pagina del tramo contenido -el que rinde 8x el promedio del sitio, classes/revenueplan/value.ts- cuya unica entrada interna era la lista de /guias. El enlace sale de /herramientas/calculadora-propinas, que es el origen correcto por tres razones y no por cercania tematica: el vinculo ya existia de ida sola (la guia lista la calculadora en sus related, asi que queda reciproco con una linea), la calculadora es tramo dato-vivo (1x) y la guia contenido (8x), que es el sentido que pide docs/analytics/REVENUE_PLAN.md, y sobre todo su propio texto YA afirma las dos cosas que la guia desarrolla -que la propina es voluntaria y ronda el 10 %, y que el «cubierto» no es propina- sin decir nunca donde se explican: el lector que calcula una propina y lee «cubierto» tiene la pregunta hecha y no tenia a donde ir. El parrafo va en esa misma frase y no en el pie, por lo que docs/app/INTERCONEXIONES.md midio en produccion: el bloque del pie queda a 11.341 px de una pagina de 15.868, enlazado para un rastreador e invisible para un lector. No se publica ninguna cifra nueva: la frase agregada sobre el cubierto (cargo fijo por persona que ya es parte del precio de la comida y no reemplaza a la propina) es la de la seccion «Ojo con el cubierto» de la propia guia, y las cinco situaciones que se nombran como anzuelo -taxis, maleteros, cuidacoches, delivery y mostrador- son sus secciones tercera y cuarta, sin traer sus montos a la calculadora. No se toco el titulo, la descripcion ni el cuerpo de la pagina medida, ni el calculo de la herramienta, ni los anuncios. Se declara SOLO el destino, como la mayoria de las filas de enlace de contexto anteriores: lo que se mide es la porcion de clics de la guia, y el origen queda sin reservar a proposito para que su titulo pasado de 60 (seoToolCatalogBudget.test.ts, libre hoy) se pueda bajar sin esperar 29 dias. La ruta estaba libre de toda ventana abierta (npm run seo_debt: 14 libres de 32 en los quince pozos, y de las once guias sin tema esta es la unica libre). Sin consultas declaradas: desde esta corrida no hay acceso a Search Console, y una consulta inventada mediria otra cosa. Se mide por cuota de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
+    },
+    {
+      "id": "titulos-de-guia-que-nombraban-el-tema-3",
+      "shippedOn": "2026-11-27",
+      "routes": [
+        "/guias/hacer-un-testamento-uruguay",
+        "/guias/plazo-fijo-en-uruguay-conviene",
+        "/guias/bonos-y-renta-fija-uruguay"
+      ],
+      "hypothesis": "Tercera tanda de titulos de guia que nombraban el tema mientras su propia descripcion ya traia la respuesta. La nota de la segunda tanda (25/11) dejo la cola trabada con un motivo escrito: de las ocho guias que su heuristica encontro, cuatro no tienen tarjeta de Fuentes y 'quedan pendientes de que alguien las documente', porque sin texto primario que citar un titulo nuevo le inventaria respaldo a una afirmacion. Lo que destraba la cola es que ese texto primario YA ESTABA CITADO en el repo, palabra por palabra, por otra pagina: el art. 887 del Codigo Civil lo cita legitima-y-herederos-forzosos-uruguay con la escala transcripta, el alcance y los topes del Fondo de Garantia de Depositos los citan utils/investments.ts y utils/personalFinanceFaq.ts, y que un titulo no es un deposito en el banco lo cita utils/investments.ts desde el BROU. O sea que documentarlas no pedia una verificacion nueva sino mover a su guia la fuente que otra pagina del mismo sitio ya habia leido: ninguna URL es nueva en el repo y ninguna cifra es nueva en la guia. La de testamento no estaba entre esas ocho porque el 25/11 su ruta seguia reservada por la fila del 29/10 que le arreglo la descripcion y le dejo el titulo intacto, y la reserva de 29 dias vence hoy. 'Como hacer un testamento en Uruguay' pasa a 'Testamento: con hijos no podes dejar todo', que es lo que el cuerpo llama 'el punto que mas sorprende', sin fracciones para no pelearle la consulta a la guia de la legitima; la pregunta devuelta sin contestar '¿Conviene un plazo fijo en Uruguay?' pasa a 'Plazo fijo: lo cubre la garantia de COPAB', que dice que hay garantia y NO cuanto, porque los topes estan en la descripcion y el cuerpo advierte que pueden actualizarse; y 'Bonos y renta fija en Uruguay: guia basica' pasa a 'Bonos y renta fija: no son un deposito', que conserva las dos palabras de la consulta y publica la diferencia a la que la guia le dedica una seccion entera. Los tres renderizados quedan entre 55 y 58 caracteres con la marca, asi que el pozo de guideSnippetBudget sigue en 0. Quedan afuera a proposito las otras dos sin Fuentes: la de facturar como freelancer, porque su respuesta mejor documentada es el asunto entero de /facturar-en-monotributo-uruguay y ponerla en el titulo es la canibalizacion que la cuarta tanda de octubre saco de ahorrar-en-dolares-o-pesos; y la de ahorrar en dolares, porque su respuesta es un juicio y no una norma, asi que no hay texto primario que citar, y ademas casi repite el titulo que la cuarta tanda le dio a su hermana. No se toco descripcion, H1, cuerpo, updatedAt, URL, canonical, tema, enlace ni anuncio. Es el tramo contenido, que rinde 8x el promedio del sitio. Se esperan mas clics desde la misma posicion, como midieron las once tandas de octubre y las dos de noviembre; se mide por cuota de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy. Las tres rutas estaban libres de toda ventana abierta (npm run seo_debt y el cruce contra las filas de los ultimos 28 dias: 29, 51 y 51 dias desde su ultima fila)."
+    },
+    {
+      "id": "descripciones-de-catalogo-que-publicaban-el-indice-2",
+      "shippedOn": "2026-11-28",
+      "routes": [
+        "/comparar-plataformas-dolar-uruguay",
+        "/barrios-alquileres-uruguay",
+        "/estadisticas-reddit"
+      ],
+      "hypothesis": "Segunda tanda del pozo de descripciones de catalogo fuera de `seo.` (la primera, del 24/11, fueron /economia-uruguay, /noticias y /acerca). Las tres gastaban el unico renglon que el SERP imprime en el INDICE de la propia pagina. La de plataformas enumeraba las columnas de su tabla y no nombraba a ninguno de los cuatro productos que compara, que es lo que la gente escribe: ahora los nombra y trae las dos cifras del catalogo (16 criterios, 18 fuentes, contadas en utils/platformComparison.ts). La de barrios enumeraba las capas y ahora abre por el alquiler y los gastos comunes medianos y por los cortes de luz que UTE no archiva, que es el dato que ninguna otra pagina de Uruguay pone al lado. Y /estadisticas-reddit media 205/200/211 caracteres porque reusaba su subtitulo de pantalla como descripcion: pasa a tener clave propia (redditStats.metaDescription), el subtitulo queda intacto y la descripcion nombra las tres metricas que la pagina publica. Ninguna cifra es nueva. No se toco titulo, H1, cuerpo, URL, canonical, tema, enlace ni anuncio. Se esperan mas clics desde la misma posicion; el ranking no deberia moverse. Se mide por cuota de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy. Las tres rutas estaban libres de toda ventana abierta (31 y 60 dias desde su ultima fila; /estadisticas-reddit no tiene ninguna)."
+    },
+    {
+      "id": "acoso-laboral-guia-nueva",
+      "shippedOn": "2026-11-28",
+      "routes": [
+        "/guias/acoso-laboral-uruguay"
+      ],
+      "queries": [
+        "acoso laboral uruguay",
+        "acoso laboral",
+        "ley de acoso laboral uruguay",
+        "acoso moral laboral uruguay",
+        "denunciar acoso laboral uruguay",
+        "mobbing uruguay"
+      ],
+      "hypothesis": "Pagina nueva: \"acoso laboral\" no aparecia en NINGUN archivo de app/. Lo que el sitio ya tenia eran los articulos 11 y 12 de la Ley 18.561 citados DENTRO de la guia de despido indirecto (guidesReddit.ts), o sea la cifra sin la pregunta: quien busca \"acoso laboral\" no busca despido indirecto. La apuesta es la distincion que ninguna pagina publicaba y que decide que hace el lector: el tramite del MTSS cubre el acoso moral y no tiene costo, pero no otorga compensacion economica, asi que la plata se reclama por despido indirecto; y si el acoso es sexual la ley si pone una cifra (seis mensualidades, art. 11). El SERP de estas consultas es institucional e ilegible, que es donde este sitio entra. Es el tramo contenido (8x el promedio del sitio), y entra por la familia /guias/* sin tocar classes/revenueplan/value.ts. A proposito NO se afirma que no exista una ley de acoso moral: se afirma lo que el art. 2 exige y se nombra la norma vigente que si lo abarca (Convenio 190, aprobado por la Ley 19.849)."
+    },
+    {
+      "id": "dolares-a-pesos-que-rinden-calculadora-nueva",
+      "shippedOn": "2026-11-29",
+      "routes": [
+        "/conviene-pasar-dolares-a-pesos-uruguay"
+      ],
+      "queries": [
+        "conviene pasar dolares a pesos",
+        "pasar dolares a pesos para que rindan",
+        "inversion violeta dolares",
+        "rendimientos mercado pago dolares",
+        "prex inversion violeta dolares"
+      ],
+      "hypothesis": "Pagina nueva: la calculadora de ida y vuelta para quien tiene dolares y quiere que rindan en Prex Inversion Violeta o en Mercado Pago, que solo rinden en pesos. /cuenta-remunerada-uruguay ya explicaba los dos productos pero calcula en pesos: no contestaba la pregunta del que ahorra en dolares, que es si el rendimiento paga el spread de vender y recomprar. La apuesta es esa cifra, que ningun titular de \"tu saldo rinde\" hace: con la cotizacion de Prex del 28/11/2026 (compra 40,24, venta 41,06, 2 %) y la TPM del 6 % el peaje se paga en unos cuatro meses con el dolar quieto, y a plazos cortos se pierde en dolares aunque se gane en pesos. Cotizaciones en vivo del API propio (Prex, BROU, mejor casa del dia), tasa de partida la TPM del BCU rotulada como tal porque ningun emisor publica una, dolar de equilibrio y escenarios de suba o baja. Entra al tramo contenido en classes/revenueplan/value.ts y al tema de inversiones. Se mide por cuota de clics del sitio con 28 dias archivados despues del deploy; es una ruta nueva, sin historia previa."
+    },
+  {
+    "id": "dolar-records-deja-de-decir-historico",
+    "shippedOn": "2026-11-29",
+    "routes": [
+      "/dolar/records"
+    ],
+    "hypothesis": "El <title> de /dolar/records era el H1 entero (el mismo caso que /herramientas/carrito-importacion) y med\u00eda 64/67/64 caracteres con la marca, asi que el SERP lo cortaba; queda en 53/50/52. Pero el defecto de largo era el menor de los dos: lo que ese titulo afirmaba no era cierto. La pagina pide SEIS meses de serie (DOLLAR_TREND_PERIOD_MONTHS, verificado contra /evolution/bcu/USD/BILLETE?period=6: 135 puntos del 29/5/2026 al 27/11/2026) y los publicaba como \u00abmaximos, minimos e historicos\u00bb, \u00abAll-time high\u00bb y \u00abMaximo historico\u00bb, cuando el maximo real del dolar en Uruguay esta muy por encima de cualquier cosa que entre en medio a\u00f1o; y la descripcion prometia ademas el \u00abvalor de hace un a\u00f1o\u00bb, que computeRecords solo resuelve con un punto a menos de 31 dias de hace un a\u00f1o, o sea que ese recuadro no se dibujo nunca. Ahora el titulo dice la ventana que tiene y la descripcion dice lo que la pagina pone: el maximo y el minimo con la fecha de cada uno y el promedio del periodo. Ninguna cifra es nueva. No se toco URL, canonical, tema, enlace ni anuncio; el H1 y el subtitulo cambian para decir la misma verdad que el snippet. Se esperan mas clics desde la misma posicion y menos rebote del que llegaba buscando un maximo historico. Se mide por cuota de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy. La ruta no tenia ninguna fila en este libro."
+  },
+  {
+    "id": "unidad-previsional-pagina-nueva",
+    "shippedOn": "2026-11-29",
+    "routes": [
+      "/indicadores/unidad-previsional"
+    ],
+    "queries": [
+      "unidad previsional",
+      "unidad previsional uruguay",
+      "valor de la up uruguay",
+      "up a pesos uruguay",
+      "cuanto vale la unidad previsional"
+    ],
+    "hypothesis": "Pagina nueva. La UP es la tercera unidad de cuenta que el BCU difunde junto a la UI y la UR, y era la unica de las tres que este sitio LEIA todos los dias sin publicar en ninguna parte: GET / devuelve la fila bcu/UP desde siempre y no habia pagina que la mostrara, mientras UI, UR y BPC si la tienen. Entra como entrada del catalogo de /indicadores, no como plantilla nueva: la ruta dinamica ya trae useSeoMeta con el numero en el titulo y en la descripcion, canonical, BreadcrumbList y FAQPage, y el sitemap y el buscador del sitio recorren listIndicatorSlugs(). Todo lo que afirma esta leido en la fuente el 29/11/2026: la crea la Ley N 19.608 (promulgada 13/4/2018, publicada 19/4/2018), que tiene tres articulos; vale 1,00 peso al inicio (art. 1), varia a diario acumulando la variacion del Indice Medio de Salarios Nominales del mes anterior (art. 2) y la administra y publica el INE (art. 3). El boletin del INE de noviembre de 2026 esta fechado el 30/10/2026 y da 1,82054 para el 29/11, exactamente lo que devolvio la fila del BCU ese dia. Y lo que NO se publica: ninguna fuente oficial dice en que se usa la UP (ni la ley, ni el boletin del INE, ni la Recopilacion de Normas de Seguros del BCU \u2014que expresa la reserva de las rentas vitalicias previsionales en Unidades REAJUSTABLES\u2014, ni el texto de la Ley N 20.130), asi que la pagina cambia el titulo \u00ab\u00bfPara que se usa?\u00bb y deja los cuatro enlaces revisados en vez de inventar un uso. Se espera trafico de marca institucional e intencion local; el racimo no tiene historia propia en Search Console porque la ruta no existia. Se mide por cuota de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
+  },
+  {
+    "id": "mcp-ine-uruguay-pagina-nueva",
+    "shippedOn": "2026-11-29",
+    "routes": [
+      "/mcp-ine-uruguay"
+    ],
+    "queries": [
+      "mcp ine uruguay",
+      "api ine uruguay",
+      "ine uruguay api",
+      "mcp estadisticas uruguay",
+      "datos ine uruguay ia"
+    ],
+    "hypothesis": "Pagina nueva. El INE de Espana publico el 26/11/2026 su servidor MCP institucional y el INE de Uruguay no tiene MCP ni una API de sus cifras: publica planillas Excel (su catalogo ANDA tiene API de metadatos y microdatos, no de las series calculadas) en gub.uy. La pagina presenta ine-uruguay-mcp (github.com/eduair94/ine-uruguay-mcp, MIT), que copia el diseno espanol (cinco tools en orden, BLOCKED, fuente en cada dato) sobre un catalogo de 341 planillas de 40 operaciones (228 legibles el 29/11/2026), con una demo en vivo de las cinco llamadas contra mcp.cambio-uruguay.com/mcp/ine, la tabla de cobertura, como conectarlo y una comparativa con las alternativas revisadas una por una ese dia. Se espera trafico de desarrolladores y de prensa tecnica que busca el equivalente uruguayo del anuncio espanol; la ruta no existia, asi que se mide contra cero con 28 dias archivados, sin el dia del deploy."
+  },
+  {
+    "id": "odoo-tipo-de-cambio-pagina-nueva",
+    "shippedOn": "2026-11-29",
+    "routes": [
+      "/odoo-tipo-de-cambio-uruguay"
+    ],
+    "queries": [
+      "odoo tipo de cambio uruguay",
+      "odoo cotizacion dolar",
+      "actualizar tipo de cambio odoo",
+      "modulo odoo uruguay",
+      "odoo brou"
+    ],
+    "hypothesis": "Pagina nueva. Odoo actualiza tipos de cambio con proveedores oficiales pero no trae la cotizacion de los bancos y casas de cambio uruguayos, que este sitio ya publica en su API sin clave. La pagina ofrece un modulo propio (app/integrations/odoo, LGPL-3, descargable en /descargas/odoo-cambio-uruguay.zip) que guarda cada dia la tasa del BROU o de la casa elegida, y un script XML-RPC para Odoo Online. Probado el 29/11/2026 en contenedores oficiales de Odoo 16, 17, 18 y 19: instala, el cron queda diario y sin limite (hasta la 17 un cron nuevo nace con numbercall = 1, resuelto con post_init_hook), y dos corridas el mismo dia actualizan sin duplicar; el script se probo contra un Odoo 18 vivo. Aclara que para lo fiscal rige la cotizacion del BCU. Se espera trafico de integradores y contadores que buscan automatizar el tipo de cambio en Odoo; la ruta no existia, asi que se mide contra cero con 28 dias archivados, sin el dia del deploy."
+  },
+  {
+    "id": "termometro-del-mercado",
+    "shippedOn": "2026-11-30",
+    "routes": [
+      "/termometro-del-mercado-uruguay"
+    ],
+    "queries": [
+      "suben los alquileres uruguay",
+      "precio alquileres montevideo",
+      "bajan los alquileres uruguay",
+      "evolucion precio autos usados uruguay",
+      "va a subir el dolar uruguay",
+      "tendencia del dolar uruguay"
+    ],
+    "hypothesis": "Pagina nueva. La pregunta que la gente escribe es si los precios suben o bajan, y hasta ahora el sitio contestaba con series (las tres paginas de evolucion) que el lector tenia que leer solo. El termometro dice de cada serie (alquileres por barrio, viviendas en venta, autos por modelo y el dolar, el euro, el real y el peso argentino) si sube, baja o no tiene tendencia clara, con el metodo escrito en la pagina: Mann-Kendall con correccion por autocorrelacion en los mercados, deriva con Newey-West en las cotizaciones, correccion por comparaciones multiples, un cambio minimo de 0,5 % por mes y un veredicto que cambia solo si se sostiene tres dias. Son precios pedidos y las series arrancan el 18/9/2026, y la pagina lo dice. La apuesta es que un veredicto con fecha y metodo gana el clic que una tabla no gana en consultas de tendencia, y que el informe mensual congelado (una URL por mes) da algo citable. No se declaran el bloque de veredicto en las paginas de barrio, de modelo, de evolucion y de cotizacion: es un cambio de familia entera, sin control. Se mide por cuota de clics del sitio con 28 dias archivados despues del deploy; la ruta no existia, asi que se mide contra cero."
+  },
+    {
+      "id": "tasador-autos-precio-pedido-y-costo-de-tenerlo",
+      "shippedOn": "2026-11-30",
+      "routes": [
+        "/cuanto-vale-mi-auto-uruguay"
+      ],
+      "queries": [
+        "cuanto vale mi auto",
+        "cuanto vale mi auto uruguay",
+        "tasar auto usado uruguay",
+        "tasador de autos uruguay",
+        "tasacion de autos usados uruguay",
+        "cuanto cuesta mantener un auto en uruguay"
+      ],
+      "hypothesis": "El tasador contestaba una sola pregunta, la del que vende (cuanto pedir por el mio), y la del que compra no tenia donde hacerse salvo que el auto ya estuviera publicado en el directorio: el analisis <<Vale lo que piden?>> existia solo en la ficha de cada aviso. Ahora el formulario acepta el precio que te piden por un auto que te ofrecen en cualquier lado y le corre ESE MISMO analisis (un aviso sintetico pasado a buildCarInsight: mismo veredicto, mismos pares sin deuda ni choque declarados), suma lo que cuesta tenerlo por mes con los kilometros y el consumo de la persona (carOwnershipCosts, la funcion del asesor y de la ficha, escalada en el navegador) visto por mes, bimestre, anio o km, y lista los avisos mas parecidos con enlace a su ficha. Cambian tambien la descripcion y dos parrafos de la cabecera. La ruta no tenia ninguna ventana abierta. Se mide en clics a la ruta por las consultas de tasacion; una mejora en <<cuanto cuesta mantener un auto>> seria nueva, porque hasta hoy ninguna pagina con formulario la contestaba."
+    },
+    {
+      "id": "tasador-motos-pagina-nueva",
+      "shippedOn": "2026-11-30",
+      "routes": [
+        "/cuanto-vale-mi-moto-uruguay"
+      ],
+      "queries": [
+        "cuanto vale mi moto",
+        "cuanto vale mi moto uruguay",
+        "tasar moto usada uruguay",
+        "tasador de motos uruguay",
+        "valor de mi moto usada"
+      ],
+      "hypothesis": "Pagina nueva: el sitio tenia el directorio de motos usadas y ninguna herramienta que contestara cuanto vale UNA moto. No se pudo copiar el tasador de autos: medido el 30/11/2026 sobre 1.185 avisos limpios, solo 42 modelos tienen cinco avisos o mas y juntos son la cuarta parte del catalogo. Se probo cada metodo tasando cada aviso con todos los demas: por modelo el error mediano es 12 % y alcanza al 18 % de los avisos; por marca y cilindrada a +-10 %, 16 % y alcanza al 54 % mas; por cilindrada y tipo de cualquier marca, 28 %, y ese escalon no se publica. La pagina dice en que escalon cayo cada resultado, publica el margen medido al lado del metodo y se abstiene cuando no junta cinco comparables. El veredicto del precio pedido mira el rango y no la mediana, por ese mismo margen. Lo que cuesta tenerla usa las cifras fechadas del comparador de transporte y NO inventa la patente de las motos de menos de 500 cc, que no tiene formula. Las consultas son las de tasacion, distintas de las de compra que mide la fila del directorio del 23/11."
+    },
+    {
+      "id": "calculadora-de-patente-pagina-nueva",
+      "shippedOn": "2026-11-30",
+      "routes": [
+        "/calculadora-de-patente-uruguay"
+      ],
+      "queries": [
+        "calculadora de patente uruguay",
+        "calcular patente uruguay",
+        "patente 2027",
+        "patente 2027 uruguay",
+        "valor patente 2027",
+        "cuanto pago de patente",
+        "calculadora patente sucive"
+      ],
+      "hypothesis": "Pagina nueva. El sitio explicaba la patente (/multas-de-transito-y-patente-uruguay, la guia de como pagarla) y estimaba la de cada modelo dentro del asesor de compra, pero no habia donde poner un valor y leer el importe, las seis cuotas y el ahorro del contado. Sale el 30/11 porque el Congreso de Intendentes resolvio la patente 2027 el 15/11/2026 (combustion igual que 2026, electricos 0 km por franjas) y enero es el mes en que se busca. La apuesta es la exactitud: la formula es la del Texto Ordenado leido del PDF -4,5 % del valor ENTERO para un usado a combustion, el <<sin IVA>> solo para 0 km y electricos, el dolar del articulo 8 y no el de hoy, el piso y las bandas fijas por anio-, que es justo donde una cuenta rapida se equivoca. Tiene dos entradas y dice cual se uso: el valor que la persona sabe (formula exacta) o la mediana de lo que se pide hoy por el modelo (estimacion, rotulada). Para las motos de menos de 500 cc no calcula: publica la regla y la tabla de Montevideo con su anio. Las consultas no repiten las siete de vencimientos que reserva la fila de la guia del 20/11. De paso corrige el estado de 2027 que /multas-de-transito-y-patente-uruguay publicaba con fecha de setiembre."
+    },
+    {
+      "id": "comparativa-tasadores-pagina-nueva",
+      "shippedOn": "2026-11-30",
+      "routes": [
+        "/comparativa-tasadores-de-autos-uruguay"
+      ],
+      "queries": [
+        "usado justo",
+        "usado justo uruguay",
+        "usadojusto",
+        "comparativa tasadores de autos",
+        "patente con iva o sin iva",
+        "aforo sucive valor de mercado"
+      ],
+      "hypothesis": "Pagina nueva, de lectura: los mismos doce autos y ocho motos pasados el 30/11/2026 por el tasador del sitio y por Usado Justo (sus paginas publicas por modelo y anio; no se le pidio nada a su /api/, que su robots.txt excluye), con cada numero fechado y enlazado a la pagina de donde salio. La apuesta no es el nombre ajeno sino lo que nadie mas explica: por que dos herramientas dan distinto (muestra, recta por modelo contra mediana del anio, que avisos se apartan, regla de veredicto) y, sobre todo, la patente: un caso publico con el valor imponible del SUCIVE en dos ejercicios prueba que al usado se le aplica 4,5 % sobre el valor ENTERO y solo al 0 km se le quita el IVA, y que cualquier estimacion hecha con avisos queda corta porque el aforo es de una tabla de setiembre del anio anterior. La pagina publica tambien la prueba de los dos metodos sobre 16.375 avisos (el nuestro 8,0 % de error y 67 % de alcance; el descrito por ellos, reimplementado, 8,2 % y 91 %) y lo que eso nos hizo cambiar el mismo dia en /cuanto-vale-mi-auto-uruguay (escalon de anios vecinos, que en una segunda tanda del mismo dia paso a sumar los avisos sueltos de los anios flacos: 67 % -> 91 % de alcance; veredicto que mira los km) y en /cuanto-vale-mi-moto-uruguay (los anios cercanos pesan mas), rutas que ya tienen su fila de este mismo dia y por eso no se declaran aca. Las consultas son las de marca ajena y las de la duda del IVA, que ninguna fila abierta reserva. Se mide en clics a la ruta; si en 28 dias no junta impresiones por esas consultas, la pagina igual cumple su otra funcion, que es la de ser el destino del enlace <<otro tasador te dio otro numero?>> de las tres herramientas."
+    },
+    {
+      "id": "tarjetas-sin-recibo-de-sueldo-pagina-nueva",
+      "shippedOn": "2026-11-30",
+      "routes": [
+        "/tarjetas-sin-recibo-de-sueldo-uruguay"
+      ],
+      "queries": [
+        "tarjeta sin recibo de sueldo",
+        "tarjeta de credito sin recibo de sueldo",
+        "tarjeta de credito sin recibo de sueldo uruguay",
+        "tarjeta con beneficios sin sueldo",
+        "tarjeta de credito para independientes uruguay",
+        "tarjeta para monotributistas"
+      ],
+      "hypothesis": "Pagina nueva. Quien no cobra sueldo en un banco (independiente, monotributista, freelancer que cobra del exterior, estudiante, trabajo informal, extranjero recien llegado) pregunta en r/uruguay una y otra vez si hay alguna tarjeta que le den sin recibo, y el SERP uruguayo son listas de afiliados de 2021 que mezclan prestamos con tarjetas. El sitio tenia el ranking de debito y el de credito pero ninguna pagina que cruzara los dos con la pregunta del recibo. El angulo propio son tres cosas leidas de la fuente el 30/11/2026: (1) el conteo VIVO, emisor por emisor, de cuantas marcas del catalogo de descuentos (Bankos, /api/bankos/analysis) dan el beneficio pagando con debito (Santander y OCA casi todas, Itau casi ninguna), que es lo que decide que debito conviene a quien no tiene credito; (2) la Ley 19.210 da la cuenta basica gratis tambien a honorarios, servicios personales y monotributo (arts. 12, 14, 26), con la trampa de que esa debito gratis suele quedar fuera de las promociones; (3) los sustitutos del recibo que cada emisor publica: Itau Volar validado online sin documentos, OCA con el numero de RUT o una factura de UTE/OSE/telefono a tu nombre, BBVA con deposito en garantia, BROU/PassCard/Nativa con certificado de contador. Tambien corrige un mito que repetia el propio sitio: el solo con tu cedula de Pronto es de los prestamos, no de la tarjeta. Recibe enlace desde /tarjetas-de-debito-uruguay (tier list y seguir leyendo), del tema de bancos y de relacionadas. Pagina nueva: el antes es cero; se mira si entra al indice, con que consultas y en que posicion a 28 dias."
+    },
+    {
+      "id": "como-sacar-tarjeta-guias-nuevas",
+      "shippedOn": "2026-12-01",
+      "routes": [
+        "/como-sacar-tarjeta",
+        "/como-sacar-tarjeta/"
+      ],
+      "queries": [
+        "como sacar la tarjeta prex",
+        "como sacar la tarjeta oca",
+        "como sacar tarjeta midinero",
+        "como sacar la tarjeta del brou",
+        "requisitos tarjeta de credito itau",
+        "requisitos tarjeta passcard",
+        "solicitar tarjeta santander",
+        "como sacar tarjeta de credito uruguay"
+      ],
+      "hypothesis": "Paginas nuevas: una guia por cada tarjeta con ficha (9 de debito y 23 programas de credito) y su indice. Las fichas comparaban lo que cuesta y rinde cada tarjeta pero no decian como pedirla, y es la pregunta siguiente. El angulo propio es la trazabilidad: cada requisito, paso y costo enlaza a la pagina oficial de donde salio (formulario, preguntas frecuentes, cartilla en PDF), relevado el 1/12/2026 con la cita literal guardada en docs/app/data/card-guides-research.json, y cada guia dice lo que el emisor NO publica (ingreso minimo, plazos, residencia). Reciben enlace desde cada ficha (boton Como sacarla). Pagina nueva: el antes es cero; se mira si entran al indice, con que consultas y en que posicion a 28 dias."
+    },
+    {
+      "id": "snippets-de-herramienta-y-catalogo-que-el-serp-cortaba",
+      "shippedOn": "2026-12-01",
+      "routes": [
+        "/herramientas/calculadora-plazo-fijo",
+        "/herramientas/calculadora-prestamo",
+        "/herramientas/costo-real-de-invertir-afuera",
+        "/herramientas/calculadora-presupuesto-viaje",
+        "/herramientas/calculadora-propinas",
+        "/herramientas/calculadora-impuestos-importacion",
+        "/herramientas/calculadora-impuestos-inversiones",
+        "/analiticas",
+        "/ultimos-cambios",
+        "/tarjetas-de-credito-uruguay"
+      ],
+      "queries": [
+        "simulador de plazo fijo brou",
+        "simulador plazo fijo en dolares",
+        "simulador de prestamos",
+        "calculadora de prestamos",
+        "calculadora de propinas",
+        "cuantos dolares llevar de viaje",
+        "costo de invertir en el exterior desde uruguay",
+        "impuestos importacion uruguay",
+        "irpf inversiones",
+        "analiticas del dolar uruguay",
+        "cotizaciones por hora uruguay",
+        "ultimos cambios de cotizacion uruguay",
+        "mejores tarjetas de credito uruguay",
+        "anualidad tarjeta de credito uruguay"
+      ],
+      "hypothesis": "Diez snippets que el SERP cortaba, de dos pozos que nacieron el 20/11/2026 con su deuda entera y recien hoy tienen las ventanas cerradas. Cinco titulos de herramienta que se heredan del catalogo utils/tools.ts y nadie media, porque la pagina no tiene useSeoMeta y el titulo lo arma ToolShell con la marca (plazo fijo 75 caracteres, invertir afuera 73, prestamos 70, presupuesto de viaje 63, propinas 61): se arreglan con un seo-title en el ToolShell y NO tocando el catalogo, porque tool.title es tambien el H1, la tarjeta del hub y el texto de compartir, y los dos titulos largos son los que el experimento del 31/10 escribio a proposito para nombrar la pizarra de cada banco y la cuota de cada prestamista. Lo que el SERP cortaba era la linea, no la promesa de la pagina. Tres descripciones de herramienta pasadas de 155 (invertir afuera 212, importacion 179, inversiones 176) se acortan igual, con seo-description, sin perder ni una cifra: la franquicia anual de USD 800 con su fuente, el IVA, el arancel y la tasa consular, y los instrumentos del IRPF de rentas de capital. Y tres de catalogo i18n: los titulos de /analiticas (72/70/65 con la marca) y /ultimos-cambios (66/62/64), que gastaban en 'en Uruguay' lo que la marca ya dice dos palabras mas adelante y quedan en 59/56/53 y 55/51/53 (las dos estan en NAV_SECTIONS, o sea en el sitemap y en los tres idiomas, y /analiticas tambien en POPULAR); y la descripcion de /tarjetas-de-credito-uruguay (170/181/178), que traia las tres cifras de su propia tabla y gastaba 26 caracteres en el andamio que las presenta ('contra cada tarifario'), asi que el SERP cortaba antes de 'OCA 1 Metro cada $120', la mas concreta de las tres. Queda en 148/153/149 con las 23 tarjetas, la fecha de reverificacion y las tres cifras enteras, atadas a cardRewards.test.ts. No se toco H1, cuerpo, URL, canonical, tema, enlace ni anuncio en ninguna de las diez. Se esperan mas clics desde la misma posicion; el ranking no deberia moverse. Se mide por cuota de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy. Las diez rutas estaban libres: 30 y 31 dias desde su ultima fila las de tarjetas, impuestos y las dos de finanzas, y /analiticas, /ultimos-cambios, invertir afuera, presupuesto de viaje y propinas no tienen ninguna."
+    },
+    {
+      "id": "mercado-de-motos-informe-pagina-nueva",
+      "shippedOn": "2026-12-01",
+      "routes": ["/motos-usadas-uruguay/mercado"],
+      "queries": [
+        "mercado de motos usadas uruguay",
+        "precios motos usadas uruguay",
+        "depreciacion motos uruguay",
+        "que moto conviene comprar uruguay",
+        "marcas de motos mas vendidas uruguay"
+      ],
+      "hypothesis": "Pagina nueva, y no de un tema nuevo: el informe del mercado de motos ya se calculaba todos los dias y la mitad no la leia nadie. sync_motos.ts guarda el informe entero en motomarketsnapshots bajo la clave _informe (PublicMotoReport) y del lado del app solo se leia un recorte, motoMarketSummaryOf, que alimenta el bloque 'El mercado en numeros' del directorio con tres listas (cilindrada, tipo y tramos de presupuesto). Quedaban sin publicar las marcas con su mediana, el combustible, quien vende, la depreciacion por modelo (la pendiente de la mediana por año), los modelos de cada tramo y los caveats que escribe el propio job. Autos tiene su pagina de informe desde el 18/9/2026 y motos no tenia ninguna. La proyeccion es campo por campo (utils/motosReport.ts, con su test): el documento vecino de la misma coleccion es la ficha de un modelo y un select ancho publicaria cosas que esta pagina no reviso; un informe a medio calcular no tira la pagina abajo y una mediana en cero nunca se publica como precio. La pagina conserva la fila 'sin dato' de cilindrada en vez de filtrarla, que es lo que hace el recorte del directorio y lo que la regla de la casa pide: la ausencia del dato se declara, no se reparte entre los demas tramos. Y dice en su encabezado que mide OFERTA y no ventas, porque en Uruguay las transferencias de usados no se publican por modelo. La ruta cuelga del directorio y no es una ruta raiz como su gemela de autos para que nazca en el mismo tramo medido de esa familia (DIRECTORIO_PREFIXES ya tiene /motos-usadas-uruguay/) en vez de caer en 'otro' y valer 1x hasta que alguien la liste a mano. Recibe enlace desde el bloque del mercado del directorio y desde el tema de autos y movilidad. Las consultas son las del mercado y de la decision de compra, distintas de las de compra del directorio (fila del 23/11) y de las de tasacion (fila del 30/11). Pagina nueva: el antes es cero; se mira si entra al indice, con que consultas y en que posicion a 28 dias."
+    },
+    {
+      "id": "apps-hechas-fichas",
+      "shippedOn": "2026-12-01",
+      "routes": [
+        "/apps-hechas-en-uruguay/luce",
+        "/apps-hechas-en-uruguay/carpincho",
+        "/apps-hechas-en-uruguay/datosuruguay",
+        "/apps-hechas-en-uruguay/clara-bienestar-digital",
+        "/apps-hechas-en-uruguay/subtitio",
+        "/apps-hechas-en-uruguay/your-starry-map",
+        "/apps-hechas-en-uruguay/mapa-en-clave",
+        "/apps-hechas-en-uruguay/kiosko",
+        "/apps-hechas-en-uruguay/gymapp",
+        "/apps-hechas-en-uruguay/python-social-auth",
+        "/apps-hechas-en-uruguay/firmauy",
+        "/apps-hechas-en-uruguay/librecourseuy"
+      ],
+      "queries": [
+        "luce uruguay",
+        "carpincho app",
+        "datos uruguay api",
+        "clara bienestar digital",
+        "subtitio",
+        "your starry map",
+        "el mapa en clave",
+        "kiosko.uy",
+        "gymapp uruguay",
+        "python social auth",
+        "firmauy",
+        "librecourseuy"
+      ],
+      "hypothesis": "Paginas nuevas: una ficha por proyecto de /apps-hechas-en-uruguay, con como funciona en pasos, que ofrece, para quien, precio solo si el proyecto lo publica, de donde sale lo de hecho en Uruguay, fuentes fechadas y capturas propias de escritorio y celular. Hasta ahora cada proyecto era una tarjeta con un ancla del indice, y una consulta por el nombre de una app uruguaya chica no tenia en el sitio una URL que la contestara. Los datos pasan a la coleccion hechasenuyapps de la base del app (carga validada, job semanal de salud y capturas) y el indice lee la misma API, sin tocar su titulo ni su descripcion hasta el 2026-12-19 porque su fila apps-hechas-en-uruguay-pagina-propia mide hasta ese dia; por eso esta fila declara las doce fichas una por una y no la familia. Consultas por nombre de proyecto, ninguna de las cuatro del indice. Paginas nuevas: el antes es cero; se mira si entran al indice, con que consultas y en que posicion a 28 dias, sin el dia del deploy."
+    },
+    {
+      "id": "casas-de-cambio-en-el-interior-pagina-nueva",
+      "shippedOn": "2026-12-02",
+      "routes": [
+        "/casas-de-cambio-en-el-interior-uruguay"
+      ],
+      "queries": [
+        "casas de cambio en el interior",
+        "casas de cambio por departamento",
+        "casas de cambio en todo el pais",
+        "hay casa de cambio en mi departamento",
+        "sucursales casas de cambio uruguay"
+      ],
+      "hypothesis": "Pagina nueva, y no de un tema nuevo: el dato estaba entero en el registro y ninguna pagina lo cruzaba. El sitio ya publica DONDE esta cada mostrador (/sucursal agrupa los 527 por departamento, una grilla de mas de quinientas tarjetas) y QUE precio hay en cada departamento (/dolar/<departamento>). Lo que faltaba es el cruce al reves, que es la pregunta de quien no vive en Montevideo: de las entidades que el sitio compara lado a lado, cuantas llegan de verdad a su departamento. Medido el 2/12/2026 sobre /api/branches: 45 casas y bancos con mostrador, 527 mostradores, una sola entidad (BROU) en los 19 departamentos, 14 de las 45 sin un solo mostrador fuera de la capital y Flores con 4. Eso es un ranking y no una lista, y por eso ordena por departamentos alcanzados antes que por cantidad de mostradores: la entidad con 182 mostradores en 18 departamentos le sirve a mas gente que una con todo en Montevideo, y el conteo crudo no distingue los dos casos. Nada esta escrito a mano (utils/casaCoverage.ts, con su test) y el titulo y la descripcion llevan las dos cifras del dia. La unidad geografica es el DEPARTAMENTO y no la ciudad porque el campo de localidad del registro viene mal en parte de las filas, y la pagina lo dice. Sin lectura del registro no publica ceros: dice que no pudo leerlo. Pagina nueva: el antes es cero; se mira si entra al indice, con que consultas y en que posicion a 28 dias, sin el dia del deploy."
+    },
+    {
+      "id": "snippets-de-la-home-y-conectar-que-el-serp-cortaba",
+      "shippedOn": "2026-12-02",
+      "routes": [
+        "/",
+        "/conectar"
+      ],
+      "queries": [
+        "cotizacion del dolar en uruguay",
+        "casas de cambio uruguay",
+        "api cotizacion dolar uruguay",
+        "mcp cambio uruguay",
+        "bot de telegram del dolar"
+      ],
+      "hypothesis": "Dos snippets que el SERP cortaba, los dos del noveno pozo de descripciones (las que viven en i18n) y los dos recien liberados. La home: seo.homeDescription, la descripcion que se sirve cuando no llega el payload del mercado, medida en 227 caracteres en espanol, 198 en ingles y 157 en portugues, o sea la peor del archivo y cortada a la mitad de la segunda frase. Lo que gastaba era repeticion: decia cotizacion del dolar dos veces, Uruguay dos veces y cerraba con Montevideo y todo Uruguay, donde la marca ya dice Uruguay. Queda en 148/150/151 con lo mismo que afirmaba (mas de 40 casas de cambio, cada 10 minutos, las cuatro monedas) y ahora dice Montevideo Y el interior, que es lo que la cosecha cubre. En la misma tanda entra seo.homeDescriptionLive, la descripcion viva de la misma pagina, que media 156/156/157 con cifras de tres digitos contra un presupuesto propio de 160 escrito antes de que existieran los otros cinco pozos: los dos presupuestos de la home se unifican en 155 y la plantilla viva queda en 147/152/146 sin perder ninguna de las dos cifras ni el conteo de casas. La reserva que las frenaba era home-descripcion-por-idioma del 1/11, que cerro el 30/11. /conectar: el titulo media 62/64/64 porque escribia Conectar con Cambio Uruguay, y la marca la agrega sola el titleTemplate de app.vue cuando el titulo no la nombra, asi que se pagaba dos veces; pasa a nombrar el dato (El dolar por API, MCP, Telegram y RSS) y queda en 54/57/53 CON la marca. Su descripcion media 217/226/210, la peor de su pozo, y lo que la pasaba era el andamio (desde donde ya estas, la web, la API publica con, el blog con) y no los datos: queda en 147/152/145 con los 8 canales contados y nombrados igual que antes. Ninguna cifra es nueva y ninguna afirmacion cambia; lo que cambia es que el renglon entra entero. Se mira el CTR de esas consultas a 28 dias, sin el dia del deploy."
+    },
+    {
+      "id": "proyeccion-del-dolar-entra-al-tema-de-economia",
+      "shippedOn": "2026-12-03",
+      "routes": [
+        "/guias/proyeccion-dolar-uruguay-se-puede-predecir"
+      ],
+      "queries": [
+        "a cuanto va a llegar el dolar uruguay",
+        "proyeccion del dolar uruguay",
+        "se puede predecir el dolar uruguay",
+        "pronostico dolar uruguay",
+        "encuesta de expectativas bcu dolar"
+      ],
+      "hypothesis": "Guia huerfana que entra a un tema: hasta hoy no estaba en ninguno de los 16, asi que no recibia NI UN enlace del bloque Mas sobre este tema, que es reciproco por construccion. Entra a economia-y-mercado-uruguay sin inventarle un padre: el intro del hub abre con por que sube el dolar, sus resources ya llevan /por-que-sube-el-dolar, /historico, /noticias y el termometro del mercado -que son las referencias que esta guia manda mirar en vez de un pronostico- y entre sus terms ya estan flotacion-cambiaria, devaluacion y apreciacion, que es la tesis de su primera seccion. El vinculo ademas ya existia en una sola direccion: su related nombra como-afecta-la-fed-al-dolar, que YA era miembro del hub, asi que ella lo enlazaba y el hub no la enlazaba a ella. Se mira a 28 dias si la guia gana porcion de clics del sitio al recibir las puertas de entrada del tema (la pagina del tema, sus guias hermanas y sus terminos del glosario), sin el dia del deploy."
+    },
+    {
+      "id": "dolar-fiscal-entra-al-tema-de-emprender",
+      "shippedOn": "2026-12-03",
+      "routes": [
+        "/guias/tipo-de-cambio-fiscal-dgi-uruguay"
+      ],
+      "queries": [
+        "dolar fiscal uruguay",
+        "tipo de cambio para facturar uruguay",
+        "tipo de cambio fiscal dgi",
+        "cotizacion para facturar en dolares uruguay",
+        "tipo de cambio brou dia anterior"
+      ],
+      "hypothesis": "La segunda guia huerfana del dia, y va a emprender-y-empresa-uruguay y no al tema del sueldo, que es lo que la etiqueta FACTURACION podria sugerir: contesta con que cotizacion se convierte a pesos una operacion en moneda extranjera para liquidar IVA o IRPF, o sea la pregunta de quien EMITE la factura y no la de quien lee su recibo. El empleado no liquida IVA, y iva, dgi e irae ya son terms de este hub y no del otro; su tercera seccion explica que el eFactura de la DGI controla el tipo de cambio del comprobante y el intro del hub promete textual entender la e-factura, con su recurso /facturar-en-monotributo-uruguay descrito como Talonario o e-factura: cual te obliga la DGI. Fila aparte de la otra guia del dia porque van a temas distintos, no son un hueco del mismo hub. Se mira a 28 dias si gana porcion de clics del sitio al recibir las puertas de entrada del tema, sin el dia del deploy."
+    },
+    {
+      "id": "tarjeta-en-argentina-recibe-su-enlace-de-contexto",
+      "shippedOn": "2026-12-03",
+      "routes": [
+        "/guias/usar-tarjeta-uruguaya-en-argentina"
+      ],
+      "hypothesis": "La guia de pagar con tarjeta uruguaya en Argentina no recibia UN SOLO enlace de contexto, y esta vez no se descubrio a mano: se midio. `enlacesDeContexto.test.ts` exige desde el 15/10 que toda pagina RAIZ reciba un enlace desde el contenido de otra, y deja fuera a las familias programaticas porque \"resuelven su enlazado con la barra y el bloque directorio <-> analisis\". Las guias son una familia programatica que NO tiene ninguna de esas dos cosas -no llevan chip en la barra de ninguna familia y no son un directorio-, asi que lo unico que una guia tenia garantizado es justo lo que ese trinquete declara que NO cuenta como enlace de contexto: el bloque \"Mas sobre este tema\" y el \"Segui leyendo\" del pie, que docs/app/INTERCONEXIONES.md ubico a 11.341 px de una pagina de 15.868, o sea enlazada para un rastreador e invisible para un lector. Es el mismo agujero que la fila propinas-guia-recibe-su-enlace-de-contexto (26/11) encontro a mano, y que una busqueda a mano no puede cerrar: medido hoy con el criterio exacto de ese trinquete, 32 de las 165 guias indexables no recibian ninguna puerta de entrada y otras 49 recibian una sola, en la familia /guias/* que classes/revenueplan/value.ts valua en el tramo contenido (8x el promedio del sitio). Por eso el cambio trae su propio trinquete, el decimosexto pozo de `npm run seo_debt`: app/tests/unit/enlacesDeContextoGuias.test.ts declara las 31 que quedan, EXACTAS, y el informe ya las cruza contra el libro (ocho libres hoy, que es el trabajo que antes habia que descubrir ruta por ruta). El enlace sale de /cotizaciones-de-la-region por las tres razones de la fila del 26/11 y no por cercania tematica: el vinculo ya existia de ida sola (la guia enlaza a ese tablero y a /dolar-blue-hoy, y el tablero no le devolvia nada), el origen esta sin tramo y vale 1x mientras el destino vale 8x, que es el sentido que pide docs/analytics/REVENUE_PLAN.md, y sobre todo la propia pagina deja la pregunta hecha y sin contestar: su seccion \"Compro la moneda aca o llevo dolares?\" compara dos rutas con precio de mostrador, y la tercera que usa cualquier viajero -pagar alla con la tarjeta- no aparecia en ninguna parte del tablero. El parrafo va dentro del aviso \"Lo que esta cuenta no incluye\", a mitad de pagina y en flujo, no en el pie, por la misma medicion de INTERCONEXIONES. No se publica ninguna cifra nueva: que el tipo de cambio lo pone la red (Visa o Mastercard) y no la pizarra de ningun banco uruguayo, que arriba va la comision del emisor y que los consumos de no residentes con tarjetas emitidas en el exterior tienen su propia regla del BCRA son las tres afirmaciones de la guia, con sus fuentes (cartilla de BBVA, manuales de tarifas y el texto ordenado del BCRA al 25/8/2025), y los porcentajes de cada emisor se quedan en la guia. No se toco el titulo, la descripcion ni el cuerpo de la pagina medida, ni los numeros del tablero, ni los anuncios. Se declara SOLO el destino, como las filas de enlace de contexto anteriores: lo que se mide es la porcion de clics de la guia, y el origen queda sin reservar. Las dos rutas estaban libres de toda ventana abierta (npm run seo_debt y el cruce contra el libro). Sin consultas declaradas: desde esta corrida no hay acceso a Search Console, y una consulta inventada mediria otra cosa. Se mide por cuota de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
+    },
+    {
+      "id": "tres-guias-del-mostrador-entran-al-tema-del-dolar",
+      "shippedOn": "2026-12-03",
+      "routes": [
+        "/guias/horarios-casas-de-cambio-uruguay",
+        "/guias/dolares-deteriorados-billetes-rechazados-uruguay",
+        "/guias/cambiar-monedas-poco-comunes-uruguay"
+      ],
+      "queries": [
+        "horario casas de cambio uruguay",
+        "casas de cambio abiertas domingo uruguay",
+        "dolares rotos uruguay",
+        "aceptan dolares cara chica uruguay",
+        "donde cambiar yenes en uruguay",
+        "cambiar guaranies en uruguay"
+      ],
+      "hypothesis": "Las tres eran guias huerfanas: sin entrada en ningun tema no dibujan 'Mas sobre este tema' y por eso no reciben NINGUN enlace del bloque, que es reciproco por construccion (temaHuerfanas.test.ts, 11 a 8). Entran las tres al mismo hub, dolar-y-casas-de-cambio-uruguay, y por eso declaran una fila y no tres, igual que las tres guias de viaje del 2026-11-04. Ninguna inventa un padre, que es la regla que dejo a propinas-en-uruguay afuera dos veces: la de horarios es la mas literal, porque el hub ya lleva /casas-de-cambio-abiertas-fin-de-semana entre sus recursos, descrito textual como 'que casas de cambio atienden sabado y domingo', y sus tres related -/sucursales, /cotizacion/dolar y la guia del aeropuerto, miembro desde el 2026-11-03- ya estaban todos adentro del tema; la de dolares deteriorados entra pegada a billete-roto-o-manchado-uruguay, que es su hermana por el otro lado del mostrador, y sus tres related (billetes-y-monedas-de-uruguay, el termino dolar-billete y /cotizacion/dolar) ya eran miembros; y la de monedas poco comunes completa lo que euros-reales-donde-cambiar y cambiar-pesos-argentinos-uruguay dejan afuera, porque el intro del hub promete 'dolares, euros o reales' y su recurso /pizarra se describe como 'Dolar, euro, real y peso argentino', o sea las cuatro monedas que el sitio releva, y esta es la unica guia del catalogo sobre el yen, el franco, el guarani y el peso chileno. Se espera que las tres ganen enlaces internos desde el resto del tema (veintiuna guias hermanas, veintiun recursos y los terminos del glosario) y que el lector que llega por una consulta de mostrador -a que hora abren, me toman este billete, cotizan esta moneda- termine comparando en la pizarra en vez de en un callejon sin salida. Se mide por cuota de clics del sitio con 28 dias archivados antes y despues, excluyendo el dia del deploy. No se toco el texto, el titulo ni la descripcion de ninguna de las tres guias, ni de las paginas que solo reciben el enlace."
+    },
+    {
+      "id": "tres-guias-de-otro-activo-entran-al-tema-de-invertir",
+      "shippedOn": "2026-12-03",
+      "routes": [
+        "/guias/precio-del-oro-en-uruguay",
+        "/guias/dolar-cripto-usdt-uruguay",
+        "/guias/criptomonedas-regulacion-impuestos-uruguay"
+      ],
+      "queries": [
+        "cuanto vale un gramo de oro en uruguay",
+        "donde vender oro en uruguay",
+        "oro 18k precio uruguay",
+        "dolar cripto uruguay",
+        "comprar usdt en uruguay",
+        "impuestos criptomonedas uruguay",
+        "ley de activos virtuales uruguay"
+      ],
+      "hypothesis": "Las tres eran guias huerfanas: sin entrada en ningun tema no dibujan 'Mas sobre este tema' y por eso no reciben NINGUN enlace del bloque, que es reciproco por construccion (temaHuerfanas.test.ts, 11 a 8). Entran las tres al mismo hub, ahorrar-e-invertir-uruguay, y por eso declaran una fila y no tres, igual que las tres guias de viaje del 2026-11-04. Caen del mismo lado de la linea por el motivo que el propio repo ya tenia escrito para no mandarlas al tema del dolar: no son el mostrador de la pizarra, son OTRO ACTIVO. Y ninguna inventa un padre, que es la regla que dejo a propinas-en-uruguay afuera tres veces, porque el hub ya las nombra en el registro con el que se DIBUJA el bloque: sus terms llevan moneda-refugio, oro, onza-troy y quilate -las cuatro palabras que la guia del oro define y usa- y criptomoneda, stablecoin y usdt, que son el related escrito a mano de las dos de cripto; o sea que el glosario de este tema venia explicando desde siempre lo que estas tres calculan. La del oro entra detras del par conviene-ahorrar-en-dolares-uruguay / ahorrar-en-dolares-o-pesos, que es la decision de en que moneda ahorrar, y su propio cuerpo dice que el oro 'se lo considera un activo de refugio'. Las dos de cripto entran pegadas a comprar-criptomonedas-en-uruguay, que ya era miembro y contesta COMO se compra, y le faltaban las otras dos mitades: que es lo que se compra cuando el precio dice 'dolar' (el USDT no es billete ni deposito) y bajo que marco se opera y como tributa; el primer related de esa segunda es /impuestos-inversiones-uruguay, que ya es uno de los resources del hub, y el hub lleva ademas /herramientas/calculadora-impuestos-inversiones y /inversiones-uruguay, cuya propia descripcion dice textual 'Bancos, brokers, renta fija y cripto'. Medido: cada una pasa de cero vecinos a los diez recursos del tema mas ocho terminos del glosario mas la tarjeta del tema. Los tres terminos de cripto quedan por debajo del corte de TEMA_VECINOS_MAX_TERMS (8) y no se reordena la lista a proposito: reordenarla cambiaria el bloque de TODOS los miembros del hub (sus catorce guias, sus diez recursos y sus diecisiete terminos), varios con ventana de medicion abierta, y las dos guias ya enlazan esos terminos a mano en su related. Se espera que las tres ganen enlaces internos desde el resto del tema y que el lector que llega preguntando por el gramo de oro, por el USDT o por como tributa su cripto termine en una pagina del sitio que le contesta el paso siguiente en vez de en un callejon sin salida. Se mide por cuota de clics del sitio con 28 dias archivados antes y despues, excluyendo el dia del deploy. No se toco el texto, el titulo ni la descripcion de ninguna de las tres guias."
+    },
+    {
+      "id": "guias-del-visitante-entran-al-tema-del-dolar",
+      "shippedOn": "2026-12-03",
+      "routes": [
+        "/guias/cajeros-automaticos-uruguay-turistas",
+        "/guias/devolucion-iva-turistas-uruguay"
+      ],
+      "queries": [
+        "cajeros automaticos uruguay tarjeta extranjera",
+        "sacar plata en uruguay con tarjeta del exterior",
+        "comision cajero uruguay turista",
+        "devolucion de iva turistas uruguay",
+        "tax free uruguay",
+        "hoteles sin iva uruguay turistas"
+      ],
+      "hypothesis": "Las dos guías del visitante que no estaban en ningún tema entran a `dolar-y-casas-de-cambio-uruguay`, y con eso pasan de cero enlaces de bloque a 29 cada una (el tema, sus 20 recursos y 8 términos del glosario; medido antes y después sobre las 193 rutas raíz más las 146 guías: cambian exactamente esas dos y ninguna otra, porque el bloque se arma con `hub.resources` y `hub.terms`, nunca con `hub.guides`). Una guía sin tema no es una guía con menos enlaces: `temaVecinosParaRuta` devuelve `[]`, así que no recibe NINGUNO del bloque recíproco y el hub tampoco la lista. El tema no es inventado —la regla que dejó a `propinas-en-uruguay` afuera dos veces—: los TRES enlaces de contenido que las dos recibían en todo el sitio salen de guías de este hub (a la de cajeros la enlazan `pagar-en-dolares-o-pesos-uruguay` y `documentos-para-cambiar-dolares-uruguay`, y a la del IVA `cambiar-dolares-aeropuerto-carrasco`), que es el racimo del visitante que el hub ya tenía armado desde el 2026-11-04. Y el bloque les contesta algo, que es la objeción de propinas: el lector de las dos tiene plata de afuera y necesita pesos, así que los recursos del hub (dónde cambiar, el mapa de sucursales, el conversor, el aeropuerto) son su próximo paso; la de cajeros dice en su propio cuerpo que la alternativa a la doble comisión es cambiar billetes en una casa de cambio. No se tocó título, descripción, H1, cuerpo, URL, canonical ni anuncio de ninguna de las dos, así que lo único que cambia es el enlazado interno: se esperan más impresiones y clics por el enlace recíproco y la tarjeta en `/temas/dolar-y-casas-de-cambio-uruguay`, sin movimiento de snippet. Van en UNA fila porque son UN hueco del mismo hub, no dos decisiones. Pozo `GUIAS_SIN_TEMA` de `temaHuerfanas.test.ts`: 11 → 9. Las dos rutas estaban libres de toda ventana abierta (`npm run seo_debt`) y ningún PR abierto las toca."
+    },
+    {
+      "id": "trabajo-zafral-pagina-nueva",
+      "shippedOn": "2026-12-03",
+      "routes": [
+        "/trabajo-zafral-uruguay"
+      ],
+      "queries": [
+        "trabajo zafral uruguay",
+        "contrato zafral",
+        "trabajo de temporada uruguay",
+        "zafral aguinaldo",
+        "seguro de paro zafral"
+      ],
+      "hypothesis": "Pagina nueva, y sale el 30/11 porque la temporada de verano se contrata ahora. El sitio contestaba cada partida por separado — el aguinaldo, la licencia y el salario vacacional, la indemnización, el seguro de paro — y todas lo hacían para la relación laboral COMÚN; quien entra por una zafra o una temporada busca «trabajo zafral» y necesita la combinación, que ninguna de las cuatro da. La palabra «zafral» aparecía UNA sola vez en todo app/, de pasada. El dato que más cambia la decisión es nuevo en el sitio y no estaba en ninguna página: el MTSS enumera a «los trabajadores zafrales» entre quienes NO tienen derecho a indemnización por despido, junto con los contratados para tareas transitorias y a término. Las otras cuatro partidas se derivan de los catálogos ya verificados (salarioVacacional.ts, aguinaldo.ts, despido.ts, unemploymentBenefit.ts) en vez de reescribirse, con un test que lo ata en los dos sentidos. Cero importes: lo que cobra cada persona sale de su jornal, y las calculadoras del sitio ya lo resuelven. Entra al tema sueldo-trabajo-e-impuestos-uruguay y recibe su enlace de contexto desde /indemnizacion-por-despido-uruguay, en flujo y a mitad de página, que es justo donde lo que esa sección gradúa deja de aplicar. Se declara sólo el destino, como las filas de enlace de contexto anteriores."
+    },
+    {
+      "id": "cuanto-cuesta-un-empleado-pagina-nueva",
+      "shippedOn": "2026-12-03",
+      "routes": [
+        "/cuanto-cuesta-un-empleado-uruguay"
+      ],
+      "queries": [
+        "cuanto cuesta un empleado en uruguay",
+        "costo de contratar un empleado uruguay",
+        "aportes patronales uruguay",
+        "aporte patronal bps",
+        "costo laboral uruguay"
+      ],
+      "hypothesis": "Pagina nueva. El sitio contesta hace mucho la cuenta del que cobra (del nominal al liquido, con aportes personales e IRPF, en /herramientas/calculadora-sueldo-liquido) y no contestaba la del que paga. La frase aporte patronal aparecia suelta en tres paginas -/contractor-en-uruguay la pone como una linea de su tabla, /que-empresa-abrir-uruguay la nombra en una respuesta sobre el monotributo- y el numero no estaba en ninguna: para armarlo hay que sumar cuatro paginas del BPS. La pagina publica las cuatro tasas con su norma (7,5 % jubilatorio desde el 1/7/07, 5 % de FONASA, 0,10 % de FRL por la Ley 19.689 art. 17 y 0,025 % del Fondo de Garantia de Creditos Laborales por la Ley 19.690 art. 10, las dos ultimas desde el 1/1/2019), su suma de 12,625 % declarada como cuenta nuestra, la unica asimetria -el aguinaldo esta excluido del aporte patronal a FONASA por el Decreto 2/008 art. 4, asi que lleva 7,625 %- y el anio en nominales (14,59 con un sueldo parejo). El total se publica como PARCIAL con los cinco faltantes nombrados al lado: la prima del seguro del BSE (obligatoria por la Ley 16.074 art. 1, pero no encontramos una tasa unica publicada), el Complemento de Cuota Mutual, el salario vacacional (la ley lo fija sobre el jornal liquido, no sobre el nominal), la indemnizacion por despido y lo que no es sueldo. No se afirma nada sobre el tope de cotizacion del lado patronal: el tope verificado es del aporte personal y la pagina de topes del BPS no dice si alcanza al patronal, asi que los tres ejemplos quedan por debajo y la pagina lo dice. Recibe su enlace de contexto desde /contractor-en-uruguay (ruta libre, un parrafo despues de su cuadro de tasas) y entra al tema emprender-y-empresa-uruguay. Medir contra las 28 jornadas posteriores archivadas, sin el dia del deploy."
+    },
+    {
+      "id": "salario-real-pagina-nueva",
+      "shippedOn": "2026-12-03",
+      "routes": [
+        "/salario-real-uruguay"
+      ],
+      "queries": [
+        "salario real uruguay",
+        "salario real",
+        "poder de compra uruguay",
+        "salarios e inflacion uruguay",
+        "indice medio de salarios",
+        "los sueldos le ganan a la inflacion"
+      ],
+      "hypothesis": "Pagina nueva. La pregunta <<los sueldos le ganan a la inflacion?>> no tenia pagina en el sitio: la encontro la tarea de respuestas en X, que descarto una nota de El Pais sobre la caida del poder de compra porque no habia a donde mandar al lector. Responde con el Indice de Salario Real del INE (general, privado y publico, base julio 2008 = 100) y el nominal, leidos de sus planillas todos los dias por el job currency-salario-real: la variacion de doce meses con la inflacion implicita de los mismos meses, de modo que las tres cifras cierran entre si; el maximo desde 1996, el promedio contra 2019 y la tabla anio por anio. El titulo y la descripcion llevan la cifra viva. La apuesta es que el INE publica el indice como planilla y los medios lo citan un dia al mes: nadie mantiene la serie legible con privado y publico al lado. Se mide en clics a la ruta por las consultas declaradas; el enlace entrante nace en /cuanto-me-tienen-que-pagar-uruguay (boton de seguir leyendo), que no se declara porque no se toco su titulo, descripcion ni cuerpo."
+    },
+    {
+      "id": "descuentos-ficha-de-marca-y-pagina-por-local",
+      "shippedOn": "2026-12-03",
+      "routes": [
+        "/descuentos-con-tarjeta-uruguay/marca/",
+        "/descuentos-con-tarjeta-uruguay/local/"
+      ],
+      "queries": [
+        "descuentos farmashop tarjeta",
+        "descuento itau farmacia",
+        "que tarjeta tiene descuento en",
+        "descuentos con tarjeta cerca de mi",
+        "beneficios brou restaurantes"
+      ],
+      "hypothesis": "La ficha de marca cambia de contenido y de titulo, y nace una pagina por local. Antes la ficha decia que bancos descuentan pero no que es el comercio: el dueño lo planteo como la pregunta que traba la decision (si no conozco el local, como se si me conviene el descuento). Ahora cada ficha dice que es el comercio (job currency-bankos-brands: Gemini con busqueda de Google, publicado solo si las fuentes nombran a la marca), con fotos de su propio sitio y atribucion, la tabla de tarjetas con el texto exacto de cada emisor, los locales en el mapa y comercios parecidos; el titulo pasa a llevar el beneficio textual mas corto que entra (Farmashop: 20% de descuento con Itau) y el JSON-LD el tipo de negocio de schema.org segun el rubro, sin aggregateRating porque Bankos no da cantidad de reseñas. La pagina por local se indexa solo cuando su marca tiene resumen aceptado y hay direccion; la misma funcion decide robots y sitemap. El hub y las paginas de banco y rubro no se declaran: el hub tiene ventana abierta (fila del 20/11) y en banco y rubro el cambio es de interfaz (tabla con filtros), no de lo que el buscador lee arriba. En los locales el antes es cero; en las fichas se mide la porcion de clics a 28 dias."
+    },
+    {
+      "id": "fecha-de-cobro-bps-calendario-del-mes",
+      "shippedOn": "2026-12-03",
+      "routes": [
+        "/fecha-de-cobro-bps-uruguay"
+      ],
+      "queries": [
+        "pagos bps fecha y lugar",
+        "bps fecha y hora",
+        "bps fecha de cobro",
+        "lugar y fecha de cobro"
+      ],
+      "hypothesis": "Solo contenido: titulo, descripcion y H1 quedan iguales. Quien busca la fecha de cobro del BPS quiere el dia, y la pagina explicaba el mecanismo y mandaba a buscar el calendario a otro lado. Ahora abre con las fechas de diciembre de 2026 por forma de cobro (banco, red de cobranza, oficinas centrales, giras del interior, construccion y trabajo a domicilio), leidas de los cuatro PDF oficiales del mes; las de pasivos y activos se cruzaron con la R.D. 37-3/2025. La objecion que dejo la pagina sin fechas era que envejecen: el bloque se muestra solo durante su mes, contado en Uruguay, y un mes sin cargar manda al calendario oficial. El calendario de enero de 2027 no estaba publicado en lo que se leyo. Se espera mas porcion de clics por contestar la consulta en la propia pagina; si enero no se carga, la segunda mitad de la ventana mide la pagina sin fechas."
+    },
+    {
+      "id": "casarse-por-civil-vuelve-al-titulo",
+      "shippedOn": "2026-12-04",
+      "routes": [
+        "/guias/casarse-por-civil-uruguay"
+      ],
+      "hypothesis": "Revierte la mitad de snippets-respuesta-primero-los-tres-libres (29/10) que toca esta guia, con el mismo criterio que tarjetas-mejores-vuelve-al-titulo. Aquel cambio puso el costo en el titulo (\"Casarse por civil: $1.149 en la oficina\") en lugar de los tres temas de la guia, y el libro lo dictamino empeoro; en esta ruta la caida de clics llego sin cambio de posicion, o sea que se perdio en el renglon sobre el que se hace clic y no en el ranking. La guia contesta tres cosas y el titulo pasaba a nombrar una sola, con una tarifa que la hace leer como una pagina de precios. Vuelve a nombrar tramite, testigos y costo, ahora dentro de los 60 caracteres con la marca (sin \"en Uruguay\" y sin la \"y\"), asi que no reabre el pozo de titulos de guideSnippetBudget. La descripcion, que ya abria por el costo de oficina y domicilio con su fecha, no se toca, ni el cuerpo, la URL o los anuncios. Medir por porcion de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
+    },
+    {
+      "id": "no-pagar-prestamo-vuelve-a-la-pregunta",
+      "shippedOn": "2026-12-04",
+      "routes": [
+        "/guias/no-pagar-prestamo-e-irse-del-pais-uruguay"
+      ],
+      "hypothesis": "Revierte la parte de titulos-de-las-guias-respuesta-primero-7 (30/10) que toca esta guia, con el criterio de casarse-por-civil-vuelve-al-titulo y tarjetas-mejores-vuelve-al-titulo. Aquel cambio reemplazo la pregunta del lector ('Que pasa si no pago un prestamo en Uruguay (y me voy del pais)?') por una afirmacion juridica ('No pagar un prestamo no es delito (art. 52)'), y el libro lo dictamino empeoro; en esta ruta los clics cayeron mientras la posicion mejoraba levemente, o sea que se perdieron en el renglon sobre el que se hace clic. El titulo dejo de nombrar la mitad de la consulta (irse del pais) y paso a leerse como una nota legal. Vuelve la pregunta, ahora dentro de los 43 caracteres que deja la marca ('Que pasa si no pago un prestamo y me voy?'), asi que no reabre el pozo de titulos de guideSnippetBudget. La descripcion, que ya contesta con el art. 52, el juicio ejecutivo y el embargo, no se toca, ni el cuerpo, la URL, los enlaces o los anuncios. Medir por porcion de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
+    },
+    {
+      "id": "itau-prex-pagina-dedicada",
+      "shippedOn": "2026-12-04",
+      "routes": [
+        "/cambiar-dolares-itau-prex-uruguay"
+      ],
+      "queries": [
+        "pasar dolares de itau a prex",
+        "cambiar dolares prex itau",
+        "prex itau transferencia gratis",
+        "donde cambiar dolares si tengo itau",
+        "comprar dolares prex",
+        "comprar dolares itau prex"
+      ],
+      "hypothesis": "Pagina nueva. El truco Itau -> Prex -> cambiar -> volver vivia en el segundo bloque de /comisiones-de-transferencia-uruguay, cuyo titulo habla de comisiones. Una pagina con la cifra del dia en el titulo y la cuenta del ano deberia aparecer para quien busca el par Itau/Prex sin restarle a la de comisiones, que conserva su titulo y su H1."
+    },
+    {
+      "id": "cortadoras-de-cesped-pagina-nueva",
+      "shippedOn": "2026-12-04",
+      "routes": [
+        "/cortadoras-de-cesped-uruguay"
+      ],
+      "hypothesis": "Pagina nueva: un directorio de tractores cortacesped, cortadoras de cesped y robots, nuevos y usados, de Mercado Libre, Facebook Marketplace y cinco tiendas uruguayas de jardin y herramientas (Sodimac, Elsue, Kroser, Equus, Grupo Dos), con motor, potencia, ancho de corte y extras leidos del aviso, y el precio tipico (mediana y mitad del medio) de cada tipo y motor, nuevo y usado nunca mezclados. El sitio no tenia ninguna pagina de jardin: quien busca cuanto sale una cortadora o un tractor cortacesped en Uruguay salta entre Mercado Libre, la vidriera de Sodimac y Marketplace sin una referencia de precio. Los repuestos que se titulan como la maquina (poleas, cuchillas, tapones) se descartan por lo que nombran y por un piso de precio por tipo. Se mide la porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy; sin historia previa, el antes es cero."
+    },
+    {
+      "id": "autos-electricos-imesi-vuelve-al-titulo",
+      "shippedOn": "2026-12-05",
+      "routes": ["/impuesto-autos-electricos-uruguay"],
+      "hypothesis": "Revierte la mitad de respuesta-en-el-titulo-1101 (1/11) que toca esta pagina, con el mismo criterio que tarjetas-mejores-vuelve-al-titulo y casarse-por-civil-vuelve-al-titulo. Aquel cambio puso las tres tasas en el titulo ('Impuesto autos electricos 2027: 0, 5 o 9 %') y el libro lo dictamino empeoro; en los 28 dias siguientes la pagina perdio casi todos sus clics sin moverse de posicion, o sea que se perdio en el renglon sobre el que se hace clic y no en el ranking. Con la tasa en el titulo el resultado se lee como contestado en el propio buscador y no hace falta entrar, que es justo lo que la pagina explica (que tramo toca segun el valor en aduana y como se calcula). Vuelve el titulo anterior, 'IMESI a autos electricos en Uruguay 2027', que entra en 60 caracteres con la marca. La descripcion, el cuerpo, la URL y los anuncios no se tocan, y la mitad de embargo de sueldo tampoco. Medir por porcion de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
+    },
+    {
+      "id": "itau-sucursales-con-caja-guia-nueva",
+      "shippedOn": "2026-12-06",
+      "routes": [
+        "/guias/sucursales-itau-con-caja-uruguay"
+      ],
+      "hypothesis": "Guia nueva. La consulta 'banco itau sucursales con caja' aparece en Search Console sin ninguna URL del sitio: /sucursales/itau no la contesta porque su tabla es el padron del BCU, que no dice que sucursal tiene caja, y esa pagina esta reservada por marca-casa-sucursales-dicen-su-intencion hasta el 19/12, asi que la respuesta va en una guia propia y no en la plantilla. Sale del listado oficial de Itau (itau.com.uy/inst/sucursales.html, consultado el 6/12/2026): 21 sucursales y solo 11 con caja (5 en Montevideo, 6 en el interior), las 10 restantes con autoservicio y, en 6, atencion al cliente sin caja, con direccion y horarios de cada una. Datos fechados en app/utils/itauSucursales.ts con su test; titulo y descripcion se calculan de la tabla. Entra al tema bancos-y-pagos-uruguay y recibe un enlace de contexto desde /guias/abrir-una-cuenta-bancaria-uruguay. Se mide como pagina nueva: porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy; sin historia previa, el antes es cero."
+    },
+    {
+      "id": "patrimonio-guia-recibe-enlace-desde-impuestos-inversiones",
+      "shippedOn": "2026-12-06",
+      "routes": [
+        "/guias/impuesto-al-patrimonio-uruguay"
+      ],
+      "hypothesis": "La guia del Impuesto al Patrimonio (1/11) no recibia ningun enlace de contexto: su unica puerta era el bloque del tema al pie (enlacesDeContextoGuias.test.ts, 31 -> 30). /impuestos-inversiones-uruguay tiene una seccion entera del impuesto con la tasa, el territorio y el minimo no imponible, pero no contestaba la pregunta que sigue: si me toca declarar y como se valua lo que tengo. Se agrega, debajo del minimo, un parrafo con las dos reglas de avaluo que mueven a alguien de un lado al otro del minimo (auto = 25 patentes, inmueble alquilado = 15 alquileres anuales, las mismas de la guia y del instructivo de la DGI que ella cita) y el enlace. No se toca titulo, descripcion ni cuerpo de la guia, ni el titulo o la descripcion de la pagina de origen. Medir por porcion de clics del sitio que trae la guia, 28 dias archivados antes y despues, sin el dia del deploy."
+    },
+    {
       "id": "autos-guias-antes-de-comprar-en-modelo-ficha-y-directorio",
       "shippedOn": "2026-12-20",
       "routes": [
@@ -3979,7 +4784,6 @@
       ],
       "queries": [
         "credito prendario auto uruguay",
-        "cuanto cuesta mantener un auto en uruguay",
         "titulo del auto uruguay",
         "comprar auto con deuda de patente"
       ],

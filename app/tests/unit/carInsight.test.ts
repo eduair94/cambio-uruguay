@@ -289,6 +289,93 @@ describe('buildCarInsight — position', () => {
   })
 })
 
+describe('buildCarInsight — the verdict looks at the kilometres', () => {
+  // 100.000 km más que la mediana de su año (40.000): a 3 % cada 10.000 km la corrección se topea
+  // en −25 %, así que lo esperable por ese auto son 13.500 y no los 18.000 del año.
+  const worn = () => listing({ priceUsd: 14_000, price: 14_000, km: 140_000 })
+
+  it('does not call cheap a car that asks what the market asks for its kilometres', () => {
+    const insight = buildCarInsight(input({ car: worn() }))
+    const position = insight.position!
+    // Contra la mediana pelada pide 23 % menos; para sus km, 4 % más.
+    expect(position.gap).toBeCloseTo(14_000 / 18_250 - 1)
+    expect(carInsightVerdict(position.gap)).toBe('muy-bajo')
+    expect(insight.km!.expected).toBe(13_500)
+    expect(position.verdict).toBe('justo')
+    expect(position.verdictBasis).toBe('km')
+    // La etiqueta y el párrafo «Corregido por kilómetros» salen del mismo número.
+    expect(position.verdict).toBe(carInsightVerdict(insight.km!.gap))
+  })
+
+  it('does not call fair a low-km car that asks the year median', () => {
+    // 5.000 km en un año cuya mediana es 40.000: lo esperable sube a 18.000 × 0,97^-3,5.
+    const car = listing({ priceUsd: 16_500, price: 16_500, km: 5_000 })
+    const insight = buildCarInsight(input({ car }))
+    expect(carInsightVerdict(insight.position!.gap)).toBe('bajo')
+    expect(insight.position!.verdict).toBe('muy-bajo')
+    expect(insight.position!.verdictBasis).toBe('km')
+  })
+
+  it('falls back to the plain median when the kilometres are unknown or not credible', () => {
+    const unknown = buildCarInsight(input({ car: listing({ priceUsd: 14_000, km: null }) }))
+    expect(unknown.position!.verdictBasis).toBe('median')
+    expect(unknown.position!.verdict).toBe('muy-bajo')
+
+    const now = new Date('2026-10-03T00:00:00.000Z')
+    const filler = listing({ year: 2015, km: 12_345, priceUsd: 17_500, price: 17_500 })
+    const peers = cohort([17_000, 17_500, 18_000, 18_500, 19_000, 19_500], { year: 2015 })
+    const doubtful = buildCarInsight(input({ car: filler, peers, now }))
+    expect(doubtful.position!.verdictBasis).toBe('median')
+  })
+
+  it('falls back to the plain median without a market snapshot or a km coefficient', () => {
+    expect(buildCarInsight(input({ car: worn(), market: null })).position!.verdictBasis).toBe(
+      'median'
+    )
+    expect(buildCarInsight(input({ car: worn(), report: null })).position!.verdictBasis).toBe(
+      'median'
+    )
+  })
+
+  it('never judges a version against the km of the whole year', () => {
+    // La posición es de la versión Extreme; el mercado sólo tiene la fila del año entero. Usar su
+    // precio esperable compararía un tope de gama contra todas las versiones.
+    const car = listing({ priceUsd: 21_000, price: 21_000, trim: 'Extreme', km: 140_000 })
+    const peers = cohort([20_000, 20_500, 21_500, 22_000, 22_500], { trim: 'Extreme' })
+    const insight = buildCarInsight(input({ car, peers }))
+    expect(insight.position!.basis).toBe('version')
+    expect(insight.km!.basis).toBe('year')
+    expect(insight.position!.verdictBasis).toBe('median')
+    expect(insight.position!.verdict).toBe(carInsightVerdict(insight.position!.gap))
+  })
+
+  it('uses the km of the version when the market has that version', () => {
+    const car = listing({ priceUsd: 16_000, price: 16_000, trim: 'Extreme', km: 140_000 })
+    const peers = cohort([20_000, 20_500, 21_500, 22_000, 22_500], { trim: 'Extreme' })
+    const version: PublicCarMarketRow = {
+      ...row(2024, 21_500, 6),
+      trim: 'Extreme',
+      engine: null,
+      transmission: 'manual',
+    }
+    const insight = buildCarInsight(input({ car, peers, market: { ...market, rows: [version] } }))
+    expect(insight.km!.basis).toBe('version')
+    expect(insight.position!.verdictBasis).toBe('km')
+    // 21.500 × 0,75 = 16.125: pide casi exacto lo esperable, aunque sea 26 % menos que sus pares.
+    expect(insight.position!.verdict).toBe('justo')
+  })
+
+  it('looks at the kilometres through the neighbouring years when the year has no cohort', () => {
+    // Un 2021 con cinco pares: el mercado no tiene fila de 2021, pero sí de 2022.
+    const car = listing({ year: 2021, priceUsd: 13_500, price: 13_500, km: 40_000 })
+    const peers = cohort([13_000, 13_500, 14_000, 14_500, 15_000], { year: 2021 })
+    const insight = buildCarInsight(input({ car, peers }))
+    expect(insight.position!.basis).toBe('year')
+    expect(insight.km!.basis).toBe('years')
+    expect(insight.position!.verdictBasis).toBe('km')
+  })
+})
+
 describe('buildCarInsight — km and picks', () => {
   it('corrects the expected price by kilometres with the tasador', () => {
     const insight = buildCarInsight(input())

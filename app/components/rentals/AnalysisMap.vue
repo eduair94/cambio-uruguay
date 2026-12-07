@@ -14,42 +14,58 @@
       <VBtn variant="outlined" @click="emit('montevideo')">{{ t('montevideo') }}</VBtn>
     </div>
     <template v-else>
-      <div class="analysis-map__layers" role="group" :aria-label="t('layer')">
-        <button
+      <VChipGroup
+        v-model="selection.layer"
+        class="analysis-map__layers"
+        role="group"
+        :aria-label="t('layer')"
+        mandatory
+        column
+      >
+        <VChip
           v-for="item in layers"
           :key="item.value"
-          type="button"
+          :value="item.value"
+          :prepend-icon="item.icon"
           :aria-pressed="selection.layer === item.value"
-          @click="selection.layer = item.value"
+          tag="button"
+          type="button"
+          color="primary"
+          variant="outlined"
+          size="large"
+          filter
         >
-          <VIcon :icon="item.icon" size="20" aria-hidden="true" />
-          <span>{{ t(item.label) }}</span>
-        </button>
-      </div>
+          {{ t(item.label) }}
+        </VChip>
+      </VChipGroup>
       <div class="analysis-map__controls">
-        <label v-if="selection.layer === 'prices'">
-          {{ t('priceStatistic') }}
-          <select v-model="selection.statistic" name="analysis-map-statistic">
-            <option value="mean">{{ t('meanChoice') }}</option>
-            <option value="median">{{ t('medianChoice') }}</option>
-          </select>
-        </label>
-        <label v-else-if="selection.layer === 'services'">
-          {{ t('services') }}
-          <select v-model="selection.service" name="analysis-map-service">
-            <option v-for="category in serviceCategories" :key="category" :value="category">
-              {{ t(category) }}
-            </option>
-          </select>
-        </label>
-        <label v-else>
-          {{ t('offense') }}
-          <select v-model="selection.offense" name="analysis-map-offense">
-            <option v-for="offense in offenses" :key="offense.value" :value="offense.value">
-              {{ t(offense.label) }}
-            </option>
-          </select>
-        </label>
+        <VSelect
+          v-if="selection.layer === 'prices'"
+          v-model="selection.statistic"
+          :items="statisticItems"
+          :label="t('priceStatistic')"
+          name="analysis-map-statistic"
+          class="analysis-map__control"
+          hide-details
+        />
+        <VSelect
+          v-else-if="selection.layer === 'services'"
+          v-model="selection.service"
+          :items="serviceItems"
+          :label="t('services')"
+          name="analysis-map-service"
+          class="analysis-map__control"
+          hide-details
+        />
+        <VSelect
+          v-else
+          v-model="selection.offense"
+          :items="offenseItems"
+          :label="t('offense')"
+          name="analysis-map-offense"
+          class="analysis-map__control"
+          hide-details
+        />
         <p v-if="selection.layer === 'prices'" class="analysis-map__scope">{{ cohortLabel }}</p>
         <p v-else-if="selection.layer === 'crime'" class="analysis-map__scope">
           {{ t('crimeShort') }}
@@ -59,15 +75,17 @@
 
       <div v-if="selection.layer === 'prices'" class="analysis-map__layer-note">
         <p>{{ t('priceMapScope') }}</p>
-        <p v-if="loading" role="status">{{ t('priceLoading') }}</p>
+        <LoadingState v-if="loading" :label="t('priceLoading')" />
         <p v-else-if="!pricesReady" role="status">{{ t('priceUnavailable') }}</p>
         <p v-else-if="analysis?.generatedAt" class="analysis-map__meta">
           {{ t('updated', { date: date(analysis.generatedAt) }) }}
         </p>
       </div>
-      <div v-else-if="contextPending" class="analysis-map__notice" role="status">
-        {{ t('contextLoading') }}
-      </div>
+      <LoadingState
+        v-else-if="contextPending"
+        class="analysis-map__notice"
+        :label="t('contextLoading')"
+      />
       <div v-else-if="contextError" class="analysis-map__notice" role="status">
         <p>{{ t('contextError') }}</p>
         <VBtn variant="text" @click="loadContext(true)">{{ t('retryContext') }}</VBtn>
@@ -83,14 +101,13 @@
       </p>
       <p v-if="selection.layer !== 'prices'" class="analysis-map__meta">{{ t('contextScope') }}</p>
 
-      <div
+      <LoadingState
         v-if="boundaryPending"
+        variant="block"
         class="analysis-map__loading"
-        role="status"
-        :aria-label="t('mapLoading')"
-      >
-        <p>{{ t('mapLoading') }}</p>
-      </div>
+        min-height="300px"
+        :label="t('mapLoading')"
+      />
       <div v-else-if="boundaryError || !boundaries" class="analysis-map__notice" role="status">
         <p>{{ t('mapError') }}</p>
         <VBtn variant="outlined" @click="loadBoundaries(true)">{{ t('retryMap') }}</VBtn>
@@ -112,11 +129,14 @@
                 @select="selectRow"
                 @failed="rendererError = true"
               />
-              <template #fallback
-                ><div class="analysis-map__loading" role="status">
-                  {{ t('mapLoading') }}
-                </div></template
-              >
+              <template #fallback>
+                <LoadingState
+                  variant="block"
+                  class="analysis-map__loading"
+                  min-height="300px"
+                  :label="t('mapLoading')"
+                />
+              </template>
             </ClientOnly>
             <div v-if="rendererError" class="analysis-map__notice" role="status">
               <p>{{ t('mapUnavailable') }}</p>
@@ -159,14 +179,12 @@
           >
             <div class="analysis-map__detail-heading">
               <h3>{{ selectedRow.name }}</h3>
-              <button
-                type="button"
-                class="analysis-map__close"
+              <VBtn
+                icon="mdi-close"
+                variant="text"
                 :aria-label="t('closeDetail')"
                 @click="closeDetail"
-              >
-                <VIcon icon="mdi-close" size="22" aria-hidden="true" />
-              </button>
+              />
             </div>
             <p class="analysis-map__meta">{{ selectedRow.department }}</p>
             <p class="analysis-map__metric-label">{{ metricLabel }}</p>
@@ -219,92 +237,101 @@
                 ><span>{{ selectedSource.name }} ↗</span></a
               >
             </p>
-            <button
-              type="button"
-              class="analysis-map__link"
+            <VBtn
+              variant="text"
+              color="primary"
+              class="mt-2"
               @click="emit('explore', selectedRow.rental?.name ?? selectedRow.name)"
             >
               {{ t('exploreAnalysis') }}
-            </button>
+            </VBtn>
           </aside>
         </div>
         <p v-if="!selectedRow" class="analysis-map__choose">{{ t('chooseDetail') }}</p>
 
-        <details class="analysis-map__list">
-          <summary>{{ t('listValues', { n: rows.length }) }}</summary>
-          <table class="cu-mobile-cards analysis-map__table">
-            <caption class="analysis-map__sr-only">
-              {{
-                metricLabel
-              }}
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">{{ t('neighborhood') }}</th>
-                <th scope="col">{{ t('metric') }}</th>
-                <th scope="col">{{ t('reading') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in sortedRows" :key="row.id">
-                <td :data-label="t('neighborhood')">
-                  <button
-                    type="button"
-                    class="analysis-map__link"
-                    :data-map-row="row.id"
-                    :aria-pressed="selectedId === row.id"
-                    @click="selectRow(row.id, $event.currentTarget as HTMLElement)"
-                  >
-                    {{ row.name }}
-                  </button>
-                </td>
-                <td :data-label="t('metric')">{{ valueLabel(metric(row)) }}</td>
-                <td :data-label="t('reading')" class="cu-cell-prose">
-                  <template v-if="selection.layer === 'prices'">{{
-                    t('priceSample', { n: row.rental?.count ?? 0 })
-                  }}</template>
-                  <template v-else-if="selection.layer === 'services'"
-                    >{{ date(row.services?.source.dataAsOf)
-                    }}<small v-if="row.services?.status === 'stale'">{{
-                      t('stale')
-                    }}</small></template
-                  >
-                  <template v-else
-                    >{{ row.crime ? period(row.crime) : t('noData')
-                    }}<small v-if="row.crime?.status === 'stale'">{{ t('stale') }}</small></template
-                  >
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </details>
-        <details class="analysis-map__method">
-          <summary>{{ t('mapMethodology') }}</summary>
-          <p>{{ t('scaleHint') }}</p>
-          <p>{{ t('geometryHint') }}</p>
-          <template v-if="selection.layer === 'prices'"
-            ><p>{{ t('priceScope') }}</p>
-            <p>{{ t('meanExplanation') }}</p>
-            <p>{{ t('priceMinimum') }}</p></template
-          >
-          <template v-else-if="selection.layer === 'crime'"
-            ><p>{{ t('crimeHint') }}</p>
-            <p>{{ t('crimeCoverage') }}</p></template
-          >
-          <template v-else
-            ><p>{{ t('servicesHint') }}</p>
-            <p>{{ t('nearbyHint') }}</p></template
-          >
-          <p>
-            <a
-              :href="boundaries.source.url"
-              :aria-label="boundaries.source.name"
-              target="_blank"
-              rel="noopener noreferrer"
-              ><span>{{ boundaries.source.name }} ↗</span></a
-            >
-          </p>
-        </details>
+        <VExpansionPanels multiple eager class="analysis-map__disclosures">
+          <VExpansionPanel class="analysis-map__list" value="list">
+            <VExpansionPanelTitle>{{ t('listValues', { n: rows.length }) }}</VExpansionPanelTitle>
+            <VExpansionPanelText>
+              <VTable class="cu-mobile-cards analysis-map__table">
+                <caption class="d-sr-only">
+                  {{
+                    metricLabel
+                  }}
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">{{ t('neighborhood') }}</th>
+                    <th scope="col">{{ t('metric') }}</th>
+                    <th scope="col">{{ t('reading') }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="row in sortedRows" :key="row.id">
+                    <td :data-label="t('neighborhood')">
+                      <button
+                        type="button"
+                        class="analysis-map__link"
+                        :data-map-row="row.id"
+                        :aria-pressed="selectedId === row.id"
+                        @click="selectRow(row.id, $event.currentTarget as HTMLElement)"
+                      >
+                        {{ row.name }}
+                      </button>
+                    </td>
+                    <td :data-label="t('metric')">{{ valueLabel(metric(row)) }}</td>
+                    <td :data-label="t('reading')" class="cu-cell-prose">
+                      <template v-if="selection.layer === 'prices'">{{
+                        t('priceSample', { n: row.rental?.count ?? 0 })
+                      }}</template>
+                      <template v-else-if="selection.layer === 'services'"
+                        >{{ date(row.services?.source.dataAsOf)
+                        }}<small v-if="row.services?.status === 'stale'">{{
+                          t('stale')
+                        }}</small></template
+                      >
+                      <template v-else
+                        >{{ row.crime ? period(row.crime) : t('noData')
+                        }}<small v-if="row.crime?.status === 'stale'">{{
+                          t('stale')
+                        }}</small></template
+                      >
+                    </td>
+                  </tr>
+                </tbody>
+              </VTable>
+            </VExpansionPanelText>
+          </VExpansionPanel>
+          <VExpansionPanel class="analysis-map__method" value="method">
+            <VExpansionPanelTitle>{{ t('mapMethodology') }}</VExpansionPanelTitle>
+            <VExpansionPanelText>
+              <p>{{ t('scaleHint') }}</p>
+              <p>{{ t('geometryHint') }}</p>
+              <template v-if="selection.layer === 'prices'"
+                ><p>{{ t('priceScope') }}</p>
+                <p>{{ t('meanExplanation') }}</p>
+                <p>{{ t('priceMinimum') }}</p></template
+              >
+              <template v-else-if="selection.layer === 'crime'"
+                ><p>{{ t('crimeHint') }}</p>
+                <p>{{ t('crimeCoverage') }}</p></template
+              >
+              <template v-else
+                ><p>{{ t('servicesHint') }}</p>
+                <p>{{ t('nearbyHint') }}</p></template
+              >
+              <p>
+                <a
+                  :href="boundaries.source.url"
+                  :aria-label="boundaries.source.name"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  ><span>{{ boundaries.source.name }} ↗</span></a
+                >
+              </p>
+            </VExpansionPanelText>
+          </VExpansionPanel>
+        </VExpansionPanels>
       </template>
     </template>
     <NuxtLink
@@ -392,6 +419,16 @@ const offenses = [
   { value: 'violencia-domestica', label: 'domesticViolence' },
   { value: 'abigeato', label: 'livestockTheft' },
 ]
+const statisticItems = computed(() => [
+  { title: t('meanChoice'), value: 'mean' },
+  { title: t('medianChoice'), value: 'median' },
+])
+const serviceItems = computed(() =>
+  serviceCategories.map(category => ({ title: t(category), value: category }))
+)
+const offenseItems = computed(() =>
+  offenses.map(offense => ({ title: t(offense.label), value: offense.value }))
+)
 const boundaries = shallowRef<RentalZoneBoundaryCollection | null>(null)
 const boundaryPending = ref(false)
 const boundaryError = ref(false)
@@ -635,8 +672,10 @@ onBeforeUnmount(() => {
   border-radius: 12px;
   scroll-margin-top: 100px;
 }
-:where(.analysis-map) :where(h2, h3, p, ul, dl, dd) {
-  margin: 0;
+@layer vuetify-overrides.cu-reset {
+  :where(.analysis-map) :where(h2, h3, p, ul, dl, dd) {
+    margin: 0;
+  }
 }
 .analysis-map h2 {
   font-size: 1.5rem;
@@ -653,35 +692,8 @@ onBeforeUnmount(() => {
   line-height: 1.6;
 }
 .analysis-map__layers {
-  display: flex;
-  gap: 8px;
   margin-top: 22px;
   max-width: 700px;
-}
-.analysis-map__layers button {
-  display: flex;
-  flex: 1;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 10px 12px;
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.35);
-  border-radius: 4px;
-  color: rgb(var(--v-theme-on-surface));
-  background: rgb(var(--v-theme-surface));
-  font-size: 0.875rem;
-  line-height: 1.4;
-  cursor: pointer;
-}
-.analysis-map__layers button:hover {
-  background: rgba(var(--v-theme-primary), 0.05);
-}
-.analysis-map__layers button[aria-pressed='true'] {
-  border-color: rgb(var(--v-theme-link));
-  color: rgb(var(--v-theme-link));
-  background: rgba(var(--v-theme-primary), 0.08);
-  font-weight: 700;
 }
 .analysis-map__controls {
   display: flex;
@@ -689,24 +701,8 @@ onBeforeUnmount(() => {
   gap: 18px;
   margin-top: 18px;
 }
-.analysis-map__controls label {
-  display: flex;
+.analysis-map__control {
   flex: 0 1 330px;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-.analysis-map__controls select {
-  width: 100%;
-  min-height: 44px;
-  padding: 8px 10px;
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.4);
-  border-radius: 4px;
-  color: rgb(var(--v-theme-on-surface));
-  background: rgb(var(--v-theme-surface));
-  font: inherit;
-  appearance: auto;
 }
 .analysis-map p.analysis-map__scope {
   margin: 0 0 8px;
@@ -795,21 +791,6 @@ onBeforeUnmount(() => {
   align-items: start;
   gap: 12px;
 }
-.analysis-map__close {
-  display: grid;
-  place-items: center;
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: rgb(var(--v-theme-on-surface));
-  cursor: pointer;
-}
-.analysis-map__close:hover {
-  background: rgba(var(--v-theme-on-surface), 0.08);
-}
 .analysis-map p.analysis-map__meta {
   font-size: 0.75rem;
   margin-top: 8px;
@@ -855,7 +836,7 @@ onBeforeUnmount(() => {
   background: none;
   border: 0;
   cursor: pointer;
-  text-decoration: underline;
+  text-decoration: var(--cu-link-line);
   text-align: left;
   font-size: 0.85rem;
   line-height: 1.5;
@@ -863,40 +844,21 @@ onBeforeUnmount(() => {
 .analysis-map__link:hover {
   text-decoration-thickness: 2px;
 }
-.analysis-map :is(button, select, summary, a):focus-visible {
+.analysis-map :is(button, a):focus-visible {
   outline: 3px solid rgb(var(--v-theme-link));
   outline-offset: 3px;
 }
-.analysis-map__list,
-.analysis-map__method {
+.analysis-map__disclosures {
   margin-top: 20px;
-  border-top: 1px solid rgba(var(--v-theme-on-surface), 0.15);
-  padding-top: 4px;
-}
-.analysis-map summary {
-  min-height: 44px;
-  padding: 12px 0;
-  cursor: pointer;
-  font-size: 0.875rem;
-  font-weight: 600;
 }
 .analysis-map__method p {
   font-size: 0.8rem;
 }
 .analysis-map__table {
-  width: 100%;
-  border-collapse: collapse;
   margin-top: 12px;
-  font-size: 0.8rem;
 }
 .analysis-map__table :is(th, td) {
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.15);
-  text-align: left;
   vertical-align: top;
-}
-.analysis-map__table th {
-  font-size: 0.75rem;
 }
 .analysis-map__table small {
   display: block;
@@ -908,17 +870,6 @@ onBeforeUnmount(() => {
   min-height: 44px;
   margin-top: 18px;
   font-size: 0.85rem;
-}
-.analysis-map__sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
 @media (max-width: 959px) {
   .analysis-map__layout.has-detail {
@@ -936,21 +887,12 @@ onBeforeUnmount(() => {
   .analysis-map h2 {
     font-size: 1.25rem;
   }
-  .analysis-map__layers {
-    gap: 5px;
-  }
-  .analysis-map__layers button {
-    flex-direction: column;
-    padding: 9px 5px;
-    gap: 5px;
-    font-size: 0.76rem;
-  }
   .analysis-map__controls {
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
   }
-  .analysis-map__controls label {
+  .analysis-map__control {
     flex: none;
   }
   .analysis-map p.analysis-map__scope {

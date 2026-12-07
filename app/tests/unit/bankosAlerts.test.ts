@@ -8,6 +8,9 @@ import {
   parsePairKey,
   trimSeen,
   MAX_SEEN_PAIRS,
+  emailGroups,
+  bankosAlertEmail,
+  describeDiscount,
 } from '../../utils/bankosAlerts'
 
 const BANK_NAMES: Record<string, string> = { itau: 'Itaú', brou: 'BROU', oca: 'OCA' }
@@ -106,5 +109,59 @@ describe('the seen ledger stays bounded', () => {
     const trimmed = trimSeen(many)
     expect(trimmed).toHaveLength(MAX_SEEN_PAIRS)
     expect(trimmed.at(-1)).toBe(`b::${MAX_SEEN_PAIRS + 9}`)
+  })
+})
+
+describe('discount email', () => {
+  const news = groupByBank([
+    discountPairKey('itau', 'superx'),
+    discountPairKey('itau', 'cafey'),
+    discountPairKey('brou', 'barz'),
+  ])
+  const texts: Record<string, string> = {
+    'itau::superx': '15% con crédito Itaú',
+    'itau::cafey': '<b>20%</b> los martes',
+  }
+  const describeOne = (bank: string, brand: string) => texts[`${bank}::${brand}`] ?? null
+  const unsub = 'https://cambio-uruguay.com/api/bankos-alerts/unsubscribe?token=a'
+
+  it('only includes the issuers the subscriber carries', () => {
+    const groups = emailGroups(news, ['itau'], bankName, brandName, describeOne)
+    expect(groups.map(g => g.bankId)).toEqual(['itau'])
+    expect(groups[0]!.items.map(i => i.brand)).toEqual(['Café Y', 'Super X'])
+  })
+
+  it('never builds an email with nothing new for this subscriber', () => {
+    const groups = emailGroups(news, ['oca'], bankName, brandName, describeOne)
+    expect(groups).toEqual([])
+    expect(bankosAlertEmail(groups, unsub)).toBeNull()
+  })
+
+  it('caps the stores per issuer and says how many more', () => {
+    const groups = emailGroups(news, ['itau'], bankName, brandName, describeOne, 1)
+    expect(groups[0]!.items).toHaveLength(1)
+    expect(groups[0]!.more).toBe(1)
+    const mail = bankosAlertEmail(groups, unsub)!
+    expect(mail.subject).toBe('2 descuentos nuevos con Itaú')
+    expect(mail.text).toContain('Y 1 más.')
+  })
+
+  it('escapes catalog text and carries the unsubscribe and bank links', () => {
+    const groups = emailGroups(news, ['itau', 'brou'], bankName, brandName, describeOne)
+    const mail = bankosAlertEmail(groups, unsub)!
+    expect(mail.subject).toBe('3 descuentos nuevos con Itaú y BROU')
+    expect(mail.html).not.toContain('<b>20%</b>')
+    expect(mail.html).toContain('&lt;b&gt;20%&lt;/b&gt;')
+    expect(mail.html).toContain('/descuentos-con-tarjeta-uruguay?banco=itau')
+    expect(mail.html).toContain(unsub)
+    expect(mail.text).toContain(unsub)
+    expect(mail.listUnsubscribeUrl).toBe(unsub)
+  })
+
+  it('reads credit text first, then debit, and never invents one', () => {
+    expect(describeDiscount({ creditDescription: ' 10% ', debitDescription: '5%' })).toBe('10%')
+    expect(describeDiscount({ creditDescription: '', debitDescription: '5%' })).toBe('5%')
+    expect(describeDiscount({})).toBeNull()
+    expect(describeDiscount(null)).toBeNull()
   })
 })

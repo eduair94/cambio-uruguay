@@ -48,7 +48,7 @@
         <p class="text-body-2 text-medium-emphasis mb-4">
           La etiqueta separa una obligación jurídica de un dato, un trámite o un criterio prudente.
         </p>
-        <ul class="evidence-key__list">
+        <ul class="evidence-key__list cu-list-reset">
           <li v-for="basis in basisKey" :key="basis.id">
             <span :class="['evidence-dot', `evidence-dot--${basis.id}`]" />
             <span>
@@ -142,7 +142,7 @@
             </div>
           </div>
 
-          <VExpansionPanels multiple class="faq-panels">
+          <VExpansionPanels variant="default" multiple class="faq-panels">
             <VExpansionPanel
               v-for="faq in group.items"
               :id="`pregunta-${faq.id}`"
@@ -205,12 +205,15 @@
         </section>
       </template>
 
-      <VAlert v-else type="info" variant="tonal" class="my-10">
-        No encontramos una respuesta con esos términos.
-        <VBtn variant="text" size="small" class="ml-1" @click="clearFilters">
-          Limpiar filtros
-        </VBtn>
-      </VAlert>
+      <EmptyResults
+        v-else
+        title="Ninguna respuesta con esos términos"
+        clearable
+        class="my-10"
+        @clear="clearFilters"
+      >
+        Probá con una palabra más general.
+      </EmptyResults>
 
       <section class="method-note mt-12" aria-labelledby="method-title">
         <div>
@@ -244,7 +247,7 @@
           </VChip>
         </div>
 
-        <ul class="source-index__list mt-5">
+        <ul class="source-index__list cu-list-reset">
           <li v-for="source in sourceIndex" :key="source.url">
             <a :href="source.url" target="_blank" rel="noopener noreferrer">
               <span>{{ source.label }}</span>
@@ -435,7 +438,7 @@ useHead(() => ({
 
 .faq-kicker,
 .faq-group__eyebrow {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.09em;
@@ -491,9 +494,6 @@ useHead(() => ({
 .evidence-key__list {
   display: grid;
   gap: 12px;
-  padding: 0;
-  margin: 0;
-  list-style: none;
 }
 
 .evidence-key__list li {
@@ -573,7 +573,7 @@ useHead(() => ({
   padding: 5px 10px;
   border: 1px solid rgba(var(--v-theme-primary), 0.35);
   border-radius: 999px;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.75rem;
   font-weight: 800;
   white-space: nowrap;
@@ -637,7 +637,7 @@ useHead(() => ({
 }
 
 .evidence-label--dato-oficial {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .evidence-label--criterio {
@@ -686,7 +686,7 @@ useHead(() => ({
   display: inline-flex;
   gap: 5px;
   align-items: center;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.78rem;
   font-weight: 750;
   text-decoration: none;
@@ -696,7 +696,7 @@ useHead(() => ({
 .related-links a:hover,
 .source-link:focus-visible,
 .related-links a:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .method-note {
@@ -719,9 +719,6 @@ useHead(() => ({
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 9px 24px;
-  padding: 0;
-  margin: 0;
-  list-style: none;
 }
 
 .source-index__list a {
@@ -736,8 +733,8 @@ useHead(() => ({
 
 .source-index__list a:hover span,
 .source-index__list a:focus-visible span {
-  color: rgb(var(--v-theme-primary));
-  text-decoration: underline;
+  color: var(--cu-primary-ink);
+  text-decoration: var(--cu-link-hover, underline);
 }
 
 .source-index__list span {

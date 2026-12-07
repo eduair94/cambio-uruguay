@@ -195,16 +195,37 @@ export const DIRECTORIO_PATHS = new Set([
   "/comparar-autos-usados-uruguay",
   "/autos-chocados-y-con-deuda-uruguay",
   "/motos-usadas-uruguay",
+  // 2026-11-30: el tasador de motos lee los avisos del directorio de arriba y es una herramienta
+  // de ese directorio, como el comparador de autos: nace en su tramo y no en `otro`.
+  "/cuanto-vale-mi-moto-uruguay",
   "/celulares-uruguay",
   "/equipar-casa-uruguay",
   "/armadores-de-muebles-montevideo",
   "/monopatines-electricos-uruguay",
   "/bicicletas-electricas-uruguay",
   "/productos-que-te-cambian-la-vida-uruguay",
+  "/emprendimientos-de-instagram-uruguay",
+  "/computadoras-usadas-uruguay",
+  // La tabla contra la que el directorio de computadoras compara cada aviso: precios relevados por
+  // pieza, la misma forma que /precios-de-supermercado-uruguay. Sin medición propia todavía (nació
+  // el 2026-11-24); va con su directorio y no con contenido, porque lo que la página afirma son
+  // medianas relevadas y no texto.
+  "/precios-componentes-pc-uruguay",
+  // Sus oportunidades y el informe de notebooks (2026-11-24), como las de autos: la lista de
+  // oportunidades y el informe del mercado de autos ya están en este tramo.
+  "/oportunidades-computadoras-usadas-uruguay",
+  "/precios-notebooks-usadas-uruguay",
+  // Cortadoras de césped y tractores (2026-12-04): directorio de avisos relevado por un job, como
+  // computadoras.
+  "/cortadoras-de-cesped-uruguay",
   "/tiendas-online-uruguay",
   "/sillas-escritorio-uruguay",
   "/precios-de-supermercado-uruguay",
   "/ciberlunes-y-black-friday-uruguay",
+  // El termómetro del mercado (2026-11-30): veredictos calculados sobre las series de los directorios
+  // de alquileres, viviendas y autos, más las cotizaciones. Es una página de datos relevados por un
+  // job, como el informe del mercado de autos y CyberLunes, no texto: va con los directorios.
+  "/termometro-del-mercado-uruguay",
   "/directorios-uruguay",
   "/alquileres",
   // Medida por GA4 el 2026-09-16 (0,18× el promedio del sitio, ver `docs/analytics/REVENUE_PLAN.md`)
@@ -240,11 +261,15 @@ export const DIRECTORIO_PREFIXES = [
   "/alquiler-",
   "/autos-usados-uruguay/",
   "/celulares-uruguay/",
+  "/computadoras-usadas-uruguay/",
   "/equipar-casa-uruguay/",
   "/inmobiliarias-uruguay/",
   "/motos-usadas-uruguay/",
   "/precio/",
   "/sillas-escritorio-uruguay/",
+  // Los informes mensuales congelados del termómetro (`/termometro-del-mercado-uruguay/<AAAA-MM>`),
+  // con su portada en DIRECTORIO_PATHS.
+  "/termometro-del-mercado-uruguay/",
   "/tiendas-online-uruguay/",
   "/venta-viviendas-uruguay/",
 ];
@@ -261,12 +286,23 @@ export const CONTENIDO_PATHS = new Set([
   "/mejores-bancos-uruguay",
   "/inversiones-uruguay",
   "/comisiones-de-transferencia-uruguay",
+  // 2026-12-04: el truco Itaú → Prex, hija de la de arriba y con su forma (lectura con la cuenta
+  // del día adentro).
+  "/cambiar-dolares-itau-prex-uruguay",
   "/alquilar-estando-en-clearing",
   "/denunciar-ruidos-molestos-uruguay",
   "/trabajo-para-menores-de-edad-uruguay",
   "/sala-vip-aeropuerto-uruguay",
   "/comprar-auto-con-deuda-uruguay",
   "/multas-de-transito-y-patente-uruguay",
+  // 2026-11-30: la calculadora de patente es la vecina de la de arriba y tiene su forma: el
+  // cuerpo es la explicación de la fórmula del SUCIVE, las tablas y las preguntas, y la
+  // calculadora es una sección de esa lectura (calcula sin pedir nada; lo único vivo es la tabla
+  // de modelos, que usa las medianas del informe de autos).
+  "/calculadora-de-patente-uruguay",
+  // 2026-11-30: la comparativa de tasadores es lectura de punta a punta: tablas fechadas, la
+  // explicación de cada diferencia y las preguntas. No tiene formulario ni dato vivo.
+  "/comparativa-tasadores-de-autos-uruguay",
   // 2026-10-08: la alerta nombró a /que-pasa-si-no-pago-antel; las otras nueve son páginas de
   // problema con clics o ingreso medido en la misma ventana que seguían valiendo 1×.
   "/que-pasa-si-no-pago-antel",
@@ -343,9 +379,11 @@ export const CONTENIDO_PATHS = new Set([
   "/contractor-en-uruguay",
   "/contribucion-inmobiliaria-uruguay",
   "/conviene-pagar-todo-con-credito-uruguay",
+  "/conviene-pasar-dolares-a-pesos-uruguay",
   "/credito-fiscal-por-alquiler-uruguay",
   "/cuando-me-puedo-jubilar-uruguay",
   "/cuando-se-cobra-el-aguinaldo-uruguay",
+  "/cuanto-cuesta-un-empleado-uruguay",
   "/cuanto-me-tienen-que-pagar-uruguay",
   "/cuanto-sale-el-pasaporte-uruguayo",
   "/cuanto-sale-la-cedula-de-identidad-uruguaya",
@@ -551,6 +589,11 @@ export const CONTENIDO_PATHS = new Set([
   "/prestamo-sin-recibo-de-sueldo-uruguay",
   "/prestamos-para-jubilados-uruguay",
   "/saldar-deudas-uruguay",
+  // 2026-11-30: nace `/tarjetas-sin-recibo-de-sueldo-uruguay` y entra clasificada en el mismo commit.
+  // Es la hermana de `/prestamo-sin-recibo-de-sueldo-uruguay` y lee como ella: cuatro tablas
+  // citadas de la página de cada emisor. Su único dato vivo, el conteo de descuentos con débito de
+  // `/api/bankos/analysis`, es una sección de la lectura, no una serie con texto alrededor.
+  "/tarjetas-sin-recibo-de-sueldo-uruguay",
   // 2026-11-20: nace `/carne-de-manipulacion-de-alimentos-uruguay` y entra clasificada, en el mismo
   // commit que la publica, que es lo que la deuda de `contenidoTramoParity.test.ts` pide de toda
   // pagina nueva de lectura larga. No pide NINGUN dato en vivo —su `<script setup>` no tiene un
@@ -595,6 +638,19 @@ export const CONTENIDO_PATHS = new Set([
   "/envio-directo-o-casillero-uruguay",
   "/franquicia-aduana-uruguay",
   "/importar-a-uruguay-siendo-extranjero",
+  // 2026-11-30: `/trabajo-zafral-uruguay`, pagina nueva, clasificada en el mismo commit que la
+  // publica. Es la UNICA linea de esa corrida fuera de `app/`, y la pide
+  // `app/tests/unit/contenidoTramoParity.test.ts`: `ads.ts` le da `normal` (dos unidades en flujo,
+  // o sea lectura larga) y sin esta linea `bucketOf` la deja en `otro`, valuada 1x en vez de 8x, y
+  // la cola de trabajo la ordena ocho veces por debajo de sus vecinas del hub
+  // `sueldo-trabajo-e-impuestos-uruguay`, al que entra en el mismo commit.
+  "/trabajo-zafral-uruguay",
+  // 2026-11-30: /salario-real-uruguay nace en el commit que la publica, con la forma de las de
+  // cortes de luz y agua: UN dato vivo (la foto del INE) que llena dos tablas y un gráfico, y el
+  // resto del cuerpo es explicación —cómo se lee el índice, por qué baja entre ajustes, qué no
+  // dice de tu sueldo—. Su tema es `sueldo-trabajo-e-impuestos-uruguay`, cuyas vecinas de lectura
+  // (`/cuanto-me-tienen-que-pagar-uruguay`, `/salario-vacacional-uruguay`) ya están acá.
+  "/salario-real-uruguay",
 ]);
 
 export function tierOf(bucket: string): Tier {

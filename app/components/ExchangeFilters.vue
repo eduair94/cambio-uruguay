@@ -4,6 +4,7 @@
     <VRow class="mb-4">
       <VCol cols="12" md="6">
         <VAutocomplete
+          density="default"
           :model-value="selectedExchangeHouse"
           class="selectExchangeHouse"
           :items="exchangeHouseOptions"
@@ -33,6 +34,7 @@
             <template #activator="{ props }">
               <VTextField
                 v-bind="props"
+                density="default"
                 class="mb-0"
                 :model-value="formatDisplayDate(selectedDate)"
                 :label="$t('selectDate')"
@@ -73,6 +75,7 @@
       </VCol>
       <VCol cols="12" md="6" lg="2">
         <VTextField
+          density="default"
           class="d-flex align-center amount_input"
           :model-value="amount"
           type="number"
@@ -90,6 +93,7 @@
       </VCol>
       <VCol cols="12" md="6" lg="3">
         <VSelect
+          density="default"
           :model-value="code"
           hide-details
           variant="underlined"
@@ -110,6 +114,7 @@
           </template>
         </VSelect>
         <VSelect
+          density="default"
           :model-value="codeWith"
           class="mt-3"
           hide-details
@@ -133,6 +138,7 @@
       </VCol>
       <VCol cols="12" md="6" lg="3">
         <VSelect
+          density="default"
           :model-value="location"
           hide-details
           variant="underlined"
@@ -180,7 +186,13 @@
       <VCol class="py-0 my-0 mt-1 mt-md-3" cols="12">
         <span>{{ getText() }}</span
         ><br />
-        <VAlert v-if="amount" class="bg-green-darken-4 mb-0 mt-3" type="success" density="compact">
+        <VAlert
+          v-if="amount"
+          variant="flat"
+          class="bg-green-darken-4 mb-0 mt-3"
+          type="success"
+          density="compact"
+        >
           {{ savings }}
         </VAlert>
       </VCol>

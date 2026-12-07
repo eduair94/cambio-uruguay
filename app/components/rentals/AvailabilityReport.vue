@@ -1,17 +1,37 @@
+<!--
+  «Informar posible alquiler» y su diálogo. `menu` es la forma de las tarjetas: el botón vive en el
+  menú de tres puntos y el aviso (`AvailabilityNotice`) lo pone la tarjeta donde se lee.
+-->
 <template>
-  <div class="availability-report" data-testid="rental-availability-report">
-    <div v-if="shownSummary && shownSummary.count > 0" class="availability-report__summary">
-      <VIcon icon="mdi-information-outline" size="18" aria-hidden="true" />
-      <p>
-        <strong>{{ t('possible') }}</strong>
-        <span>{{ t('users', { n: number(shownSummary.count) }, shownSummary.count) }}</span>
-        <small v-if="date(shownSummary.lastReportedAt)">{{
-          t('lastReport', { date: date(shownSummary.lastReportedAt) })
-        }}</small>
-      </p>
-    </div>
+  <div ref="root" class="availability-report" data-testid="rental-availability-report">
+    <RentalsAvailabilityNotice
+      v-if="!menu"
+      :summary="shownSummary"
+      class="availability-report__summary"
+    />
+    <VMenu v-if="menu && validOffers.length" location="top end">
+      <template #activator="{ props: activatorProps }">
+        <VBtn
+          v-bind="activatorProps"
+          icon="mdi-dots-vertical"
+          size="44"
+          variant="text"
+          color="link"
+          :aria-label="`${t('options')}: ${title || selected?.title || sourceLabel(selected)}`"
+        />
+      </template>
+      <VList border>
+        <VListItem
+          prepend-icon="mdi-flag-outline"
+          :title="t(shownSummary?.count ? 'review' : 'report')"
+          data-cta="rental-report-unavailable"
+          data-testid="rental-report-option"
+          @click="show"
+        />
+      </VList>
+    </VMenu>
     <VBtn
-      v-if="validOffers.length"
+      v-else-if="validOffers.length"
       variant="text"
       size="small"
       append-icon="mdi-flag-outline"
@@ -27,6 +47,7 @@
       max-width="480"
       scrollable
       :persistent="saving"
+      :close-on-back="false"
       :aria-labelledby="headingId"
       @update:model-value="
         value => {
@@ -37,16 +58,14 @@
       @after-leave="restoreFocus"
     >
       <section class="availability-dialog">
-        <header>
-          <h2 :id="headingId" ref="heading" tabindex="-1">{{ t('title') }}</h2>
-          <VBtn
-            icon="mdi-close"
-            variant="text"
-            :aria-label="t('close')"
-            :disabled="saving"
-            @click="close"
-          />
-        </header>
+        <DialogHeader
+          ref="heading"
+          :title="t('title')"
+          :title-id="headingId"
+          :close-label="t('close')"
+          :disabled="saving"
+          @close="close"
+        />
         <div class="availability-dialog__body" :aria-busy="loading || saving">
           <VSelect
             v-if="validOffers.length > 1"
@@ -88,16 +107,12 @@
           <p v-if="validOffers.length > 1" class="availability-dialog__hint">
             {{ t('groupHint') }}
           </p>
-          <div v-if="selectedSummary?.count" class="availability-report__summary">
-            <VIcon icon="mdi-information-outline" size="18" aria-hidden="true" />
-            <p>
-              <strong>{{ t('possible') }}</strong
-              ><span>{{
-                t('users', { n: number(selectedSummary.count) }, selectedSummary.count)
-              }}</span>
-            </p>
-          </div>
-          <p v-if="loading" role="status">{{ t('review') }}…</p>
+          <RentalsAvailabilityNotice
+            :summary="selectedSummary"
+            undated
+            class="availability-report__summary"
+          />
+          <LoadingState v-if="loading" :label="`${t('review')}…`" />
           <p v-else-if="feedback" class="availability-dialog__notice" role="status">
             {{ t(feedback) }}
           </p>
@@ -181,12 +196,15 @@ const props = defineProps<{
   summary?: RentalAvailabilitySummary
   title?: string
   preferred?: RentalAvailabilityAdvert
+  /** El botón adentro de un menú de tres puntos, sin el aviso. */
+  menu?: boolean
 }>()
 const { t, locale } = useI18n({ useScope: 'local', messages: rentalAvailabilityMessages })
 const availability = useRentalAvailability()
 const id = useId()
 const headingId = `availability-heading-${id}`
-const heading = ref<HTMLElement | null>(null)
+const root = ref<HTMLElement | null>(null)
+const heading = ref<{ focus: (options?: FocusOptions) => void } | null>(null)
 const selectedKey = ref('')
 const loading = ref(false)
 const feedback = ref('')
@@ -197,6 +215,10 @@ const needsAccount = computed(
 let request = 0
 let activator: HTMLElement | null = null
 const open = computed(() => availability.activeDialog.value === id)
+// Atrás lo cierra aunque se esté guardando: la entrada del historial ya se fue y un diálogo que se
+// queda después de Atrás deja el siguiente Atrás fuera de la página. El envío sigue y su resultado
+// queda en el estado compartido (`useRentalAvailability`).
+useOverlayHistory(open, { close: dismiss })
 const validOffers = computed(() => props.offers.filter(offer => availability.key(offer)))
 watch(
   () => props.offers,
@@ -215,13 +237,7 @@ const selectedSummary = computed(
 )
 const summaryFor = (offer: DisplayAdvert) =>
   availability.summaries.value[availability.key(offer)] || offer.availability
-const shownSummary = computed(() =>
-  validOffers.value.length === 1
-    ? availability.summaries.value[availability.key(validOffers.value[0]!)] ||
-      props.summary ||
-      validOffers.value[0]?.availability
-    : props.summary
-)
+const shownSummary = computed(() => availability.shownSummary(props.offers, props.summary))
 const selectedUrl = computed(() => rentalSavedSafeUrl(selected.value?.url))
 const number = (value: number) => new Intl.NumberFormat(locale.value).format(value)
 const date = (value: string | null | undefined) => rentalDate(value, locale.value)
@@ -257,8 +273,12 @@ const errorMessage = computed(
     })[error.value] || 'failed'
 )
 
-function show(event: MouseEvent) {
-  activator = event.currentTarget instanceof HTMLElement ? event.currentTarget : null
+function show(event: MouseEvent | KeyboardEvent) {
+  // La opción del menú desaparece con él: el foco vuelve a los tres puntos. Por el DOM y no por un
+  // `ref` en el botón, que los props del activador de VMenu pisan con el suyo.
+  activator = props.menu
+    ? (root.value?.querySelector('button') ?? null)
+    : (event.currentTarget as HTMLElement | null)
   selectedKey.value = props.preferred ? availability.key(props.preferred) : selectedKey.value
   if (!validOffers.value.some(offer => availability.key(offer) === selectedKey.value))
     selectedKey.value = validOffers.value[0] ? availability.key(validOffers.value[0]) : ''
@@ -291,6 +311,9 @@ async function submit() {
 }
 function close() {
   if (saving.value) return
+  dismiss()
+}
+function dismiss() {
   request++
   availability.activeDialog.value = null
   nextTick(restoreFocus)
@@ -317,27 +340,7 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 .availability-report__summary {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
   margin-top: 8px;
-}
-.availability-report__summary > .v-icon {
-  margin-top: 3px;
-}
-.availability-report__summary p {
-  margin: 0;
-  font-size: 0.875rem;
-  line-height: 1.45;
-}
-.availability-report__summary strong,
-.availability-report__summary span,
-.availability-report__summary small {
-  display: block;
-}
-.availability-report__summary small {
-  font-size: 0.75rem;
-  margin-top: 2px;
 }
 /* Keeps Vuetify's small-size padding (12px): the hover/focus box is the button's
    own border box, and zeroing the padding left the label — and the flag icon,
@@ -369,22 +372,10 @@ onBeforeUnmount(() => {
   border-radius: 12px;
   overflow: hidden;
 }
-.availability-dialog header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
-}
-.availability-dialog h2 {
-  margin: 0;
-  font-size: 1.1rem;
-  line-height: 1.3;
-}
 .availability-dialog__body {
   min-height: 0;
   overflow-y: auto;
-  padding: 4px 20px 20px;
+  padding: 20px;
 }
 .availability-dialog__body p {
   margin: 12px 0 0;
@@ -426,7 +417,7 @@ onBeforeUnmount(() => {
   justify-content: flex-end;
   align-items: stretch;
   gap: 8px;
-  padding: 12px 16px;
+  padding: 12px 20px;
   border-top: 1px solid rgba(var(--v-theme-on-surface), 0.14);
 }
 .availability-dialog .v-btn {
@@ -444,14 +435,8 @@ onBeforeUnmount(() => {
   font-size: 16px;
 }
 @media (max-width: 599px) {
-  .availability-dialog header {
-    padding: 8px 12px;
-  }
-  .availability-dialog__body {
-    padding: 4px 16px 16px;
-  }
   .availability-dialog footer {
-    padding: 8px 12px max(8px, env(safe-area-inset-bottom));
+    padding: 8px 20px max(8px, env(safe-area-inset-bottom));
   }
 }
 </style>

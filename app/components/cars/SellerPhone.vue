@@ -61,17 +61,15 @@
       <div class="car-phone__optout text-body-2">
         <template v-if="!confirming">
           ¿Es tu número?
-          <button type="button" class="car-phone__link" @click="confirming = true">
+          <VBtn variant="text" size="small" color="link" @click="confirming = true">
             Sacalo de este sitio
-          </button>
+          </VBtn>
         </template>
         <template v-else>
           Lo dejamos de mostrar en este y en cualquier otro aviso del sitio.
           <span class="car-phone__confirm">
-            <VBtn size="small" variant="tonal" color="error" :loading="removing" @click="optOut">
-              Sí, sacarlo
-            </VBtn>
-            <VBtn size="small" variant="text" @click="confirming = false">Cancelar</VBtn>
+            <VBtn color="danger" :loading="removing" @click="optOut"> Sí, sacarlo </VBtn>
+            <VBtn variant="text" @click="confirming = false">Cancelar</VBtn>
           </span>
         </template>
       </div>
@@ -191,8 +189,10 @@ const provenanceLink = computed(() =>
   background: rgba(var(--v-theme-on-surface), 0.04);
   overflow-wrap: anywhere;
 }
-:where(.car-phone) :where(p, ul) {
-  margin-top: 0;
+@layer vuetify-overrides.cu-reset {
+  :where(.car-phone) :where(p, ul) {
+    margin-top: 0;
+  }
 }
 .car-phone__list {
   list-style: none;
@@ -228,25 +228,13 @@ const provenanceLink = computed(() =>
 .car-phone__optout {
   color: rgba(var(--v-theme-on-surface), 0.76);
 }
-.car-phone__link {
-  min-height: 44px;
-  padding: 0 4px;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: rgb(var(--v-theme-link));
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
 .car-phone__confirm {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 8px;
 }
-.car-phone a:focus-visible,
-.car-phone__link:focus-visible {
+.car-phone a:focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: 3px;
 }

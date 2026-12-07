@@ -8,10 +8,10 @@
     </div>
 
     <!-- Hero -->
-    <VCard class="overflow-hidden mb-5" elevation="8">
+    <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
       <div class="hero pa-6 pa-md-8">
         <p class="hero-eyebrow">Deudas y clearing</p>
-        <h1 class="hero-title">Estás en el clearing. ¿Y ahora qué?</h1>
+        <h1 class="hero-title cu-page-title">Estás en el clearing. ¿Y ahora qué?</h1>
         <p class="hero-lead">
           “¿Alguien sabe con quién hablar para salir del clearing?” es una de las preguntas que más
           se repiten, y casi nunca tiene una respuesta clara. Acá va: qué es (y qué
@@ -190,7 +190,7 @@
         </thead>
         <tbody>
           <tr v-for="p in EQUIFAX_PRODUCTS" :key="p.id">
-            <td data-label="Producto" class="font-weight-medium">{{ p.name }}</td>
+            <td data-label="" class="font-weight-medium">{{ p.name }}</td>
             <td data-label="Precio" class="text-right text-no-wrap">{{ p.price }}</td>
             <td data-label="Qué es">{{ p.note }}</td>
           </tr>
@@ -229,7 +229,7 @@
         </thead>
         <tbody>
           <tr v-for="c in BCU_RISK_CATEGORIES" :key="c.id">
-            <td data-label="Categoría" class="font-weight-bold text-no-wrap">{{ c.code }}</td>
+            <td data-label="" class="font-weight-bold text-no-wrap">{{ c.code }}</td>
             <td data-label="Definición del BCU">{{ c.definition }}</td>
           </tr>
         </tbody>
@@ -774,12 +774,7 @@ useHead(() => ({
 }
 .hero-title {
   color: #fff;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
   margin-bottom: 0.75rem;
-  text-wrap: balance;
 }
 .hero-lead {
   color: rgba(255, 255, 255, 0.9);
@@ -792,8 +787,6 @@ useHead(() => ({
   font-size: 1.25rem;
   font-weight: 800;
   letter-spacing: -0.01em;
-  border-left: 3px solid rgb(var(--v-theme-primary));
-  padding-left: 10px;
 }
 .section-card,
 .reg-card,
@@ -862,7 +855,7 @@ useHead(() => ({
 .plan-box--main {
   background: rgba(var(--v-theme-primary), 0.1);
   border-color: rgba(var(--v-theme-primary), 0.5);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .v-theme--light .plan-box--main {
   color: #0d47a1;
@@ -872,8 +865,7 @@ useHead(() => ({
   font-size: 0.88rem;
   line-height: 1.6;
   background: rgba(var(--v-theme-primary), 0.06);
-  border-left: 3px solid rgba(var(--v-theme-primary), 0.7);
-  border-radius: 0 8px 8px 0;
+  border-radius: 8px;
   padding: 10px 12px;
 }
 
@@ -899,7 +891,7 @@ useHead(() => ({
   font-weight: 800;
   font-size: 0.75rem;
   background: rgba(var(--v-theme-primary), 0.16);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .v-theme--light .order-num {
   color: #0d47a1;
@@ -926,7 +918,7 @@ useHead(() => ({
   margin-bottom: 5px;
 }
 .sources-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .v-theme--light .sources-list a {
   color: #0d47a1;

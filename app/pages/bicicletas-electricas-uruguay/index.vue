@@ -11,25 +11,26 @@
   `prefix_except_default`.
 -->
 <template>
-  <VContainer class="movilidad-page py-6 py-md-10">
+  <VContainer class="catalog-page py-6 py-md-10">
     <VBreadcrumbs class="px-0 pb-2" :items="crumbs" />
 
-    <header class="movilidad-header">
+    <header class="catalog-header">
       <h1>Precio de bicicletas eléctricas en Uruguay</h1>
       <p class="lead">{{ intro }}</p>
       <p v-if="asOf" class="as-of">Actualizado el {{ movilidadLongDate(asOf) }}.</p>
+      <PageJumps :items="jumps" />
     </header>
 
     <!-- ── Cuánto sale, por tipo ─────────────────────────────────────────── -->
-    <section class="movilidad-section" aria-labelledby="variantes-title">
-      <h2 id="variantes-title">Cuánto sale hoy, por tipo</h2>
-      <p v-if="!variants.length" class="empty-note">
+    <section class="catalog-section" aria-labelledby="variantes-title">
+      <h2 id="variantes-title" class="cu-section-title">Cuánto sale hoy, por tipo</h2>
+      <p v-if="!variants.length" class="cu-note">
         Todavía no tenemos avisos recientes de bicicletas eléctricas. La página se completa sola con
         la próxima lectura de tiendas y Mercado Libre.
       </p>
 
-      <div v-else class="variant-grid">
-        <article v-for="item in variants" :key="item.key" class="variant-card">
+      <EquiparVariantBands v-else :items="variants" :money="movilidadMoney">
+        <template #head="{ item }">
           <div class="variant-head">
             <MovilidadVariantThumb
               :src="item.image ?? null"
@@ -38,35 +39,13 @@
             />
             <h3>{{ item.variantLabel }}</h3>
           </div>
-
-          <template v-if="item.newBand">
-            <p class="variant-median">
-              <span class="amount">{{ movilidadMoney(item.newBand.median) }}</span>
-              <span class="variant-tag">mediana nuevo</span>
-            </p>
-            <p class="variant-band">
-              La mitad de los avisos entre {{ movilidadMoney(item.newBand.p25) }} y
-              {{ movilidadMoney(item.newBand.p75) }} ({{ item.newBand.n }} avisos nuevos).
-            </p>
-          </template>
-          <p v-else class="muted">Nuevo: sin datos suficientes.</p>
-
-          <p v-if="item.usedBand" class="variant-used">
-            Usado: mediana {{ movilidadMoney(item.usedBand.median) }} ({{
-              item.usedBand.n
-            }}
-            avisos)<span v-if="item.usedSavingPct" class="saving">
-              , alrededor de {{ Math.round(item.usedSavingPct) }} % menos que la mediana nueva</span
-            >.
-          </p>
-          <p v-else class="variant-used muted">Usado: sin datos suficientes.</p>
-        </article>
-      </div>
+        </template>
+      </EquiparVariantBands>
     </section>
 
     <!-- ── Asesor ────────────────────────────────────────────────────────── -->
-    <section class="movilidad-section" aria-labelledby="asesor-title">
-      <h2 id="asesor-title">¿Cuál te conviene?</h2>
+    <section class="catalog-section" aria-labelledby="asesor-title">
+      <h2 id="asesor-title" class="cu-section-title">¿Cuál te conviene?</h2>
       <p class="section-intro">
         Contanos cómo la vas a usar y elegimos entre las bicicletas con ficha técnica leída: la más
         barata que cumple, la que da más kilómetros por tu plata y la más fácil de subir o la más
@@ -78,93 +57,24 @@
     <!-- ── Modelos ───────────────────────────────────────────────────────── -->
     <!-- Desde el 4/11/2026 los avisos del mismo modelo se juntan entre vendedores
          (classes/movilidad/models/, `category: bicicleta-electrica`). Sin catálogo, no hay tabla. -->
-    <section v-if="modelRows.length" class="movilidad-section" aria-labelledby="modelos-title">
-      <h2 id="modelos-title">Modelos y sus mejores ofertas</h2>
+    <section v-if="modelRows.length" class="catalog-section" aria-labelledby="modelos-title">
+      <h2 id="modelos-title" class="cu-section-title">Modelos y sus mejores ofertas</h2>
       <p class="section-intro">
         Juntamos los avisos del mismo modelo de todos los vendedores: {{ modelRows.length }} modelos
-        con dos avisos o más. Cada uno tiene su página con todas las ofertas y la ficha técnica.
-        Marcá hasta {{ MONOPATIN_COMPARE_MAX }} para compararlos lado a lado.
+        con dos avisos o más. Tocá la foto para ver sus fotos, su ficha y las ofertas más baratas
+        sin salir de esta página. Marcá hasta {{ MONOPATIN_COMPARE_MAX }} para compararlos lado a
+        lado.
       </p>
-      <VTable class="cu-mobile-cards products-table" density="compact">
-        <thead>
-          <tr>
-            <th scope="col">Modelo</th>
-            <th scope="col">Ficha técnica</th>
-            <th scope="col" class="text-right">Vendedores</th>
-            <th scope="col" class="text-right">Desde</th>
-            <th scope="col"><span class="d-sr-only">Comparar</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="(model, index) in modelRows"
-            v-show="showAllModels || index < MODELS_SHOWN"
-            :key="model.slug"
-          >
-            <td data-label="">
-              <div class="product-cell">
-                <MovilidadVariantThumb
-                  :src="model.image ?? null"
-                  :alt="model.name"
-                  icon="mdi-bicycle-electric"
-                />
-                <span class="product-cell__text">
-                  <NuxtLink :to="`/bicicletas-electricas-uruguay/${model.slug}`" class="cat-link">
-                    <strong>{{ model.name }}</strong>
-                  </NuxtLink>
-                  <span class="cu-cell-note">
-                    {{ variantLabelOf(model.variant) }} · {{ model.listings }} avisos
-                  </span>
-                </span>
-              </div>
-            </td>
-            <td data-label="Ficha técnica">
-              <MovilidadSpecStrip
-                v-if="model.specs"
-                :specs="{ ...model.specs, fromFicha: true }"
-                categoria="bicicleta-electrica"
-                compact
-              />
-              <span v-else class="muted" aria-label="Sin ficha técnica leída">—</span>
-            </td>
-            <td data-label="Vendedores" class="text-right">{{ model.sellers }}</td>
-            <td data-label="Desde" class="text-right price">
-              <template v-if="model.newMin">{{ movilidadMoney(model.newMin) }}</template>
-              <template v-else-if="model.usedMin">
-                {{ movilidadMoney(model.usedMin) }} <span class="cu-cell-note">usada</span>
-              </template>
-            </td>
-            <td data-label="Comparar">
-              <VCheckbox
-                :model-value="isCompared(model.slug)"
-                :disabled="!isCompared(model.slug) && compare.length >= MONOPATIN_COMPARE_MAX"
-                :aria-label="`Comparar ${model.name}`"
-                label="Comparar"
-                density="compact"
-                hide-details
-                @update:model-value="toggleCompare(model)"
-              />
-            </td>
-          </tr>
-        </tbody>
-      </VTable>
-      <VBtn
-        v-if="modelRows.length > MODELS_SHOWN && !showAllModels"
-        class="mt-3"
-        variant="tonal"
-        @click="showAllModels = true"
-      >
-        Ver los {{ modelRows.length }} modelos
-      </VBtn>
+      <MovilidadModelTable :models="modelRows" categoria="bicicleta-electrica" />
     </section>
 
     <!-- ── Los más baratos ───────────────────────────────────────────────── -->
     <section
       v-if="cheapestNew.length || cheapestUsed.length"
-      class="movilidad-section"
+      class="catalog-section"
       aria-labelledby="baratos-title"
     >
-      <h2 id="baratos-title">Las ofertas más baratas</h2>
+      <h2 id="baratos-title" class="cu-section-title">Las ofertas más baratas</h2>
       <p class="section-intro">
         Las ofertas más baratas de la última lectura, con quién la publica y la fecha en que la
         vimos. El precio cambia todos los días: confirmalo en el aviso antes de comprar.
@@ -203,8 +113,10 @@
     </section>
 
     <!-- ── Directorio con filtros ────────────────────────────────────────── -->
-    <section v-if="hasDirectorio" class="movilidad-section" aria-labelledby="directorio-title">
-      <h2 id="directorio-title">Todas las bicicletas eléctricas en venta</h2>
+    <section v-if="hasDirectorio" class="catalog-section" aria-labelledby="directorio-title">
+      <h2 id="directorio-title" class="cu-section-title">
+        Todas las bicicletas eléctricas en venta
+      </h2>
       <p class="section-intro">
         Todos los avisos vigentes, con foto y filtros por tipo, condición, marca, vendedor, precio y
         ficha técnica (rodado, autonomía, potencia, peso, batería removible, acelerador). Es la
@@ -238,14 +150,14 @@
     </section>
 
     <!-- ── Qué esperar de cada tipo ──────────────────────────────────────── -->
-    <section v-if="specRows.length" class="movilidad-section" aria-labelledby="tipos-title">
-      <h2 id="tipos-title">Qué esperar de cada tipo</h2>
+    <section v-if="specRows.length" class="catalog-section" aria-labelledby="tipos-title">
+      <h2 id="tipos-title" class="cu-section-title">Qué esperar de cada tipo</h2>
       <p class="section-intro">
         La mediana de lo que declaran las fichas técnicas de {{ fmt(specStats!.withFicha) }} de las
         {{ fmt(specStats!.total) }} bicicletas a la venta. La mitad declara más y la mitad menos: es
         lo típico, no un mínimo.
       </p>
-      <VTable class="cu-mobile-cards cu-roomy spec-table" density="compact">
+      <VTable class="cu-mobile-cards cu-stack-md cu-roomy spec-table" density="compact">
         <thead>
           <tr>
             <th scope="col">Tipo</th>
@@ -288,14 +200,14 @@
     </section>
 
     <!-- ── Normativa ─────────────────────────────────────────────────────── -->
-    <section class="movilidad-section" aria-labelledby="normativa-title">
-      <h2 id="normativa-title">Normativa por departamento</h2>
+    <section class="catalog-section" aria-labelledby="normativa-title">
+      <h2 id="normativa-title" class="cu-section-title">Normativa por departamento</h2>
       <MovilidadNormativaTable />
     </section>
 
     <!-- ── Cómo elegir ───────────────────────────────────────────────────── -->
-    <section class="movilidad-section" aria-labelledby="elegir-title">
-      <h2 id="elegir-title">Cómo elegir una bicicleta eléctrica</h2>
+    <section class="catalog-section" aria-labelledby="elegir-title">
+      <h2 id="elegir-title" class="cu-section-title">Cómo elegir una bicicleta eléctrica</h2>
       <p class="section-intro">
         No recomendamos marcas ni modelos: esto es lo que suele diferenciar una bicicleta eléctrica
         de otra y vale la pena mirar en la ficha del producto antes de comprar.
@@ -339,8 +251,8 @@
     </section>
 
     <!-- ── Si se rompe ───────────────────────────────────────────────────── -->
-    <section class="movilidad-section" aria-labelledby="garantia-title">
-      <h2 id="garantia-title">Si se rompe</h2>
+    <section class="catalog-section" aria-labelledby="garantia-title">
+      <h2 id="garantia-title" class="cu-section-title">Si se rompe</h2>
       <p class="section-intro">
         Comprada en una tienda o a un vendedor habilitado en Uruguay, una bicicleta eléctrica tiene
         la garantía legal de la Ley 17.250 de Defensa del Consumidor: si llega con un defecto de
@@ -356,11 +268,17 @@
 
     <!-- `:ad="false"`: la segunda unidad de la página ya la pone el directorio, en la grilla
          (components/feed/Ad.vue). Con las dos, la página pasaría el tope de maxAdSlots. -->
-    <FaqSection :items="faqItems" heading="Preguntas frecuentes" :expanded="true" :ad="false" />
+    <FaqSection
+      id="preguntas"
+      :items="faqItems"
+      heading="Preguntas frecuentes"
+      :expanded="true"
+      :ad="false"
+    />
 
     <!-- ── Otras páginas ─────────────────────────────────────────────────── -->
-    <section class="movilidad-section related" aria-labelledby="related-title">
-      <h2 id="related-title">Seguí leyendo</h2>
+    <section class="catalog-section related" aria-labelledby="related-title">
+      <h2 id="related-title" class="cu-section-title">Seguí leyendo</h2>
       <ul class="related-list">
         <li>
           <NuxtLink :to="localePath('/monopatines-electricos-uruguay')" class="cat-link">
@@ -381,8 +299,8 @@
     </section>
 
     <!-- ── Método ────────────────────────────────────────────────────────── -->
-    <section class="movilidad-section" aria-labelledby="metodo-title">
-      <h2 id="metodo-title">De dónde salen estos precios</h2>
+    <section class="catalog-section" aria-labelledby="metodo-title">
+      <h2 id="metodo-title" class="cu-section-title">De dónde salen estos precios</h2>
       <p class="section-intro">
         Relevamos avisos de tiendas online uruguayas y Mercado Libre. Nuevo y usado son dos mercados
         y nunca se promedian: cada uno tiene su propia mediana, y un tipo con pocos avisos dice "sin
@@ -396,14 +314,6 @@
         en vez de corregirse, y de Facebook Marketplace sólo usamos lo que dice el título.
       </p>
     </section>
-
-    <MovilidadCompareTray
-      :items="compare"
-      compare-path="/bicicletas-electricas-uruguay/comparar"
-      label="Comparar bicicletas"
-      @remove="slug => (compare = compare.filter(item => item.slug !== slug))"
-      @clear="compare = []"
-    />
   </VContainer>
 </template>
 
@@ -546,11 +456,6 @@ const { data: modelsData } = await useFetch<MonopatinModelListResponse>('/api/mo
   query: { categoria: 'bicicleta-electrica' },
 })
 const modelRows = computed<MonopatinModelSummary[]>(() => modelsData.value?.models ?? [])
-/** Los primeros 15 a la vista; el resto queda en el HTML (v-show) para que sus enlaces se rastreen. */
-const MODELS_SHOWN = 15
-const showAllModels = ref(false)
-const variantLabelOf = (variant: string) =>
-  items.value.find(item => item.variant === variant)?.variantLabel ?? ''
 
 /** La lista de modelos del JSON-LD: sólo los indexables, cada uno a su página (el Product con su
  * AggregateOffer vive en esa página, no acá). */
@@ -565,14 +470,6 @@ const modelsLd = computed(() =>
     }))
 )
 
-const compare = ref<Array<{ slug: string; name: string }>>([])
-const isCompared = (slug: string) => compare.value.some(item => item.slug === slug)
-function toggleCompare(model: MonopatinModelSummary) {
-  if (isCompared(model.slug)) compare.value = compare.value.filter(item => item.slug !== model.slug)
-  else if (compare.value.length < MONOPATIN_COMPARE_MAX)
-    compare.value = [...compare.value, { slug: model.slug, name: model.name }]
-}
-
 const variants = computed(() =>
   [...items.value].sort((a, b) => (a.variantRank ?? 1) - (b.variantRank ?? 1))
 )
@@ -584,11 +481,24 @@ const suspectDropped = computed(() =>
 )
 
 const intro =
-  'Relevamos precios de bicicletas eléctricas en tiendas online uruguayas y Mercado Libre: la ' +
-  'banda de precio por tipo, nuevo y usado, las ofertas más baratas con su fecha, cada modelo en ' +
-  'todos sus vendedores y la ficha técnica de cada aviso (rodado, autonomía, potencia, peso). No ' +
-  'es un ranking de "la mejor bici eléctrica": es lo que efectivamente se está vendiendo hoy, con ' +
-  'un asesor para elegir según tu trayecto.'
+  'Cuánto sale hoy una bicicleta eléctrica en Uruguay, nueva o usada, según lo que publican las ' +
+  'tiendas online y Mercado Libre. No es un ranking de "la mejor": es lo que se está vendiendo, ' +
+  'con un asesor para elegir según tu trayecto.'
+
+/** Los atajos de «En esta página»: la página es larga y el directorio queda muy abajo. */
+const jumps = computed(() => [
+  { href: '#variantes-title', label: 'Precio por tipo' },
+  { href: '#asesor-title', label: '¿Cuál te conviene?' },
+  ...(modelRows.value.length ? [{ href: '#modelos-title', label: 'Modelos' }] : []),
+  ...(cheapestNew.value.length || cheapestUsed.value.length
+    ? [{ href: '#baratos-title', label: 'Más baratas' }]
+    : []),
+  ...(hasDirectorio.value
+    ? [{ href: '#directorio-title', label: 'Todos los avisos', icon: 'mdi-format-list-bulleted' }]
+    : []),
+  { href: '#normativa-title', label: 'Normativa' },
+  { href: '#preguntas', label: 'Preguntas' },
+])
 
 const crumbs = [
   { title: 'Inicio', to: localePath('/') },
@@ -731,176 +641,12 @@ useHead(() => ({
 }))
 </script>
 
+<style scoped src="../../components/equipar/catalogPage.css"></style>
+<style scoped src="../../components/movilidad/hubPage.css"></style>
 <style scoped>
-.movilidad-page {
-  max-width: 1120px;
-}
-.products-table {
-  margin-top: 16px;
-}
-.spec-table {
-  margin-top: 16px;
-}
-.num {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.price {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-.cu-cell-note {
-  display: block;
-  font-size: 0.75rem;
-  opacity: 0.7;
-}
-.product-cell {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-.product-cell__text {
-  display: block;
-  min-width: 0;
-}
-.movilidad-page p {
-  margin: 12px 0 0;
-}
-.movilidad-header h1 {
-  margin: 0;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  line-height: 1.2;
-  text-wrap: balance;
-}
-.lead {
-  max-width: 68ch;
-  font-size: 1.075rem;
-}
-.as-of {
-  font-size: 0.875rem;
-  opacity: 0.7;
-}
-.movilidad-section {
-  margin-top: 40px;
-}
-.movilidad-section h2 {
-  margin: 0;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  line-height: 1.25;
-}
-.movilidad-section h3 {
-  margin: 0;
-  font-size: 1.05rem;
-}
-.section-intro {
-  max-width: 70ch;
-  font-size: 0.95rem;
-  opacity: 0.88;
-}
-.empty-note {
-  padding: 16px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.04);
-  font-size: 0.95rem;
-}
-.cat-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-}
-
-/* Tarjetas por tipo */
-.variant-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 16px;
-  margin-top: 18px;
-}
-.variant-card {
-  padding: 20px;
-  border: 1px solid rgba(var(--v-border-color), 0.25);
-  border-radius: 12px;
-  background: rgb(var(--v-theme-surface));
-}
-.variant-median {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
-}
-.variant-median .amount {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-.variant-tag {
-  font-size: 0.8rem;
-  opacity: 0.7;
-}
-.variant-band,
-.variant-used {
-  font-size: 0.875rem;
-}
-.saving {
-  font-weight: 700;
-  color: rgb(var(--v-theme-success));
-}
-.muted {
-  opacity: 0.66;
-  font-size: 0.875rem;
-}
-
-/* Más baratos */
-.cheap-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 16px 32px;
-  margin-top: 18px;
-}
-
-/* Guía */
-.guide-list {
-  max-width: 70ch;
-  margin: 12px 0 0;
-  padding-left: 22px;
-  font-size: 0.95rem;
-}
-.guide-list li {
-  padding: 4px 0;
-}
-
-.related-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 12px 20px;
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.variant-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-.cheap-title {
-  margin-bottom: 12px;
-}
-.offer-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-@media (min-width: 600px) {
-  .offer-grid {
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 16px;
-  }
-}
-.movilidad-directorio {
-  margin-top: 24px;
+.catalog-section h2,
+#preguntas {
+  /* Los atajos de «En esta página» no dejan el título debajo de la barra superior. */
+  scroll-margin-top: 88px;
 }
 </style>

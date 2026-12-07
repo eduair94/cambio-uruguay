@@ -115,7 +115,10 @@ const zoneModel = computed({
     </div>
 
     <div class="am-map__legend">
-      <ol class="am-legend" aria-label="Armadores con base en el barrio o que lo nombran">
+      <ol
+        class="am-legend cu-list-reset"
+        aria-label="Armadores con base en el barrio o que lo nombran"
+      >
         <li v-for="(label, index) in ARMADOR_MAP_BIN_LABELS" :key="label" class="am-legend__step">
           <span
             class="am-legend__swatch"
@@ -155,8 +158,10 @@ const zoneModel = computed({
 </template>
 
 <style scoped>
-:where(.am-map) :where(p, h2, ol) {
-  margin-top: 0;
+@layer vuetify-overrides.cu-reset {
+  :where(.am-map) :where(p, h2, ol) {
+    margin-top: 0;
+  }
 }
 .am-map {
   display: grid;
@@ -224,9 +229,6 @@ const zoneModel = computed({
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
 }

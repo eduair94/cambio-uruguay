@@ -253,6 +253,12 @@ async function expectInsideViewport(locator: Locator, page: Page) {
     .toBe(true)
 }
 
+/** [x, y, width, height] rounded to the pixel, or null while the element has no box. */
+async function roundedBox(locator: Locator) {
+  const box = await locator.boundingBox()
+  return box && [box.x, box.y, box.width, box.height].map(value => Math.round(value))
+}
+
 async function expectSelectedMarkerClear(page: Page, marker: Locator, panel: Locator) {
   await expect(marker).toHaveClass(/casa-pin--selected/)
   await expect
@@ -325,16 +331,18 @@ async function openAdvanced(page: Page) {
   if ((page.viewportSize()?.width ?? 1440) < 960) await openMobileFilters(page)
   const group = page.locator('#rental-advanced')
   await expect(group).toBeVisible({ timeout: 90_000 })
-  if (!(await group.evaluate(element => (element as HTMLDetailsElement).open)))
-    await group.locator(':scope > summary').click()
-  await expect(group).toHaveAttribute('open', '')
+  if (!(await group.evaluate(element => element.classList.contains('v-expansion-panel--active'))))
+    await group.locator(':scope > .v-expansion-panel-title').click()
+  await expect(group).toHaveClass(/v-expansion-panel--active/)
 }
 
 async function revealFilterGroup(field: Locator) {
-  const group = field.locator('xpath=ancestor::details[1]')
+  const group = field.locator(
+    'xpath=ancestor::div[contains(concat(" ", normalize-space(@class), " "), " v-expansion-panel ")][1]'
+  )
   if (await group.count()) {
-    if (!(await group.evaluate(element => (element as HTMLDetailsElement).open)))
-      await group.locator(':scope > summary').click()
+    if (!(await group.evaluate(element => element.classList.contains('v-expansion-panel--active'))))
+      await group.locator(':scope > .v-expansion-panel-title').click()
   }
   await expect(field).toBeVisible()
 }
@@ -720,7 +728,7 @@ test.describe('rental directory', () => {
       /\/alquileres\/e2e-multiple$/
     )
     const planner = page.getByTestId('rental-budget')
-    await planner.locator('summary').click()
+    await planner.locator('.v-expansion-panel-title').click()
     await planner
       .getByRole('spinbutton', { name: 'Servicios y otros gastos por mes ($)', exact: true })
       .fill('3000')
@@ -748,7 +756,12 @@ test.describe('rental directory', () => {
         .getByRole('button', { name: 'Quitar de favoritos', exact: true })
     ).toBeVisible()
     await detail.getByRole('link', { name: 'Volver a mi búsqueda', exact: true }).click()
-    await expect(page).toHaveURL(/\/alquileres-uruguay#rental-results$/)
+    // Viniendo de la búsqueda, «Volver» es el «atrás» del historial (3/12/2026): la misma URL, sin
+    // el `#rental-results` que arrancaba en el primer aviso, y el aviso abierto otra vez a la vista.
+    await expect(page).toHaveURL(/\/alquileres-uruguay$/)
+    await expect(
+      page.locator('.rental-card h3 a').filter({ hasText: 'Prueba: dos avisos' })
+    ).toBeInViewport()
     await expect(page.getByRole('button', { name: 'Mis guardados (1)', exact: true })).toBeVisible()
   })
 
@@ -765,7 +778,7 @@ test.describe('rental directory', () => {
     const detail = page.getByTestId('rental-property-page')
     await expect(detail.locator('.rental-page__monthly-total')).toContainText('No informado')
     const planner = page.getByTestId('rental-budget')
-    await planner.locator('summary').click()
+    await planner.locator('.v-expansion-panel-title').click()
     await planner
       .getByRole('spinbutton', { name: 'Tu estimación de gastos comunes ($)', exact: true })
       .fill('1000')
@@ -811,7 +824,8 @@ test.describe('rental directory', () => {
       .toBe(true)
     const deepCard = page.locator('.rental-card').nth(15)
     await deepCard.scrollIntoViewIfNeeded()
-    await deepCard.locator('.rental-card__media').click({ trial: true })
+    // These fixtures have no photo: the title's link covers the whole card.
+    await deepCard.click({ trial: true })
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1800)
     const resultScroll = await page.evaluate(() => window.scrollY)
     const apply = sidebar.getByTestId('rental-filters-apply')
@@ -877,7 +891,7 @@ test.describe('rental directory', () => {
     await page.setViewportSize({ width: 320, height: 740 })
     await startFixtureSearch(page)
     const coverage = page.locator('#rental-coverage')
-    await coverage.locator('summary').click()
+    await coverage.locator('.v-expansion-panel-title').click()
     const summary = page.getByTestId('rental-coverage-summary')
     await expect(summary).toHaveText('3.500 resultados visibles en el índice')
     const expectedSources = [
@@ -921,7 +935,7 @@ test.describe('rental directory', () => {
     await expect(page.getByTestId('rental-mobile-filters-dialog')).not.toBeVisible()
     await expect(page.locator('.rental-card')).toHaveCount(2)
     await expect(page.locator('#rental-results h2')).toHaveText('2 propiedades')
-    await coverage.locator('summary').scrollIntoViewIfNeeded()
+    await coverage.locator('.v-expansion-panel-title').scrollIntoViewIfNeeded()
     await expect(summary).toHaveText('3.500 resultados visibles en el índice')
     await expect(coverage.locator('.rentals-coverage-sources')).toHaveText(before)
     await expect
@@ -972,7 +986,7 @@ test.describe('rental directory', () => {
       .toBe(2)
     await applyBudget(page, '25000')
     await page.getByRole('button', { name: 'Guardar búsqueda', exact: true }).click()
-    await expect(page.locator('#rental-saved')).toBeVisible()
+    await expect(page.getByText('Búsqueda guardada. Está en Mis guardados.')).toBeVisible()
     await expect
       .poll(() =>
         page.evaluate(
@@ -1008,14 +1022,24 @@ test.describe('rental directory', () => {
     await expect(page.getByRole('button', { name: 'Mis guardados (3)', exact: true })).toBeVisible({
       timeout: 90_000,
     })
+    const saved = page.getByRole('dialog', { name: /^(Guardados|Comparar)$/ })
     await expect(async () => {
-      if (!(await page.locator('#rental-saved').isVisible()))
+      if (!(await saved.isVisible()))
         await page.getByRole('button', { name: 'Mis guardados (3)', exact: true }).click()
-      await expect(page.locator('.saved-compare-table')).toBeVisible()
+      await expect(saved).toBeVisible({ timeout: 2000 })
     }).toPass({ timeout: 60_000 })
+    await expect(saved.getByRole('tab', { name: 'Propiedades (2)' })).toBeVisible()
     const changes = page.getByTestId('rental-saved-change')
     await expect(changes.filter({ hasText: 'Bajó $ 1.000 desde que la guardaste' })).toHaveCount(1)
     await expect(changes.filter({ hasText: 'Ya no la encontramos publicada' })).toHaveCount(1)
+    // Las casillas aparecen recién al tocar «Comparar», y con una sola no se compara.
+    await expect(saved.getByRole('checkbox')).toHaveCount(0)
+    await page.screenshot({ path: test.info().outputPath('guardados-desktop.png') })
+    await saved.getByRole('button', { name: 'Comparar', exact: true }).click()
+    await saved.getByRole('checkbox').first().check()
+    await expect(saved.getByRole('button', { name: 'Elegí dos o más' })).toBeDisabled()
+    await saved.getByRole('checkbox').nth(1).check()
+    await saved.getByRole('button', { name: 'Comparar 2 propiedades' }).click()
     const totalRow = page
       .locator('.saved-compare-table')
       .getByRole('row')
@@ -1037,18 +1061,32 @@ test.describe('rental directory', () => {
       'href',
       /^https:\/\/example\.com\/rental-test\//
     )
-    await page.locator('.saved-compare-table').scrollIntoViewIfNeeded()
     await page.screenshot({ path: resolve('..', 'rentals-e2e-desktop-compare.png') })
+    await page.screenshot({ path: test.info().outputPath('comparar-desktop.png') })
+    await saved.getByRole('button', { name: 'Volver a guardados' }).click()
+    // Quitar se puede deshacer.
+    await saved.getByRole('button', { name: 'Cancelar', exact: true }).click()
+    await saved
+      .getByRole('button', { name: /^Quitar de guardados:/ })
+      .first()
+      .click()
+    await expect(page.locator('.saved-favorite')).toHaveCount(1)
+    await page.getByTestId('rental-saved-undo').click()
+    await expect(page.locator('.saved-favorite')).toHaveCount(2)
+    await saved.getByRole('button', { name: 'Cerrar', exact: true }).click()
+    await expect(saved).toBeHidden()
 
     await page
       .locator('.rentals-chips')
       .getByRole('button', { name: 'Limpiar filtros', exact: true })
       .click()
     await expect(page).toHaveURL(/\/alquileres-uruguay$/)
+    await page.getByRole('button', { name: 'Mis guardados (3)', exact: true }).click()
+    await saved.getByRole('tab', { name: 'Búsquedas (1)' }).click()
     await page.getByRole('button', { name: /^Abrir búsqueda:/ }).click()
+    await expect(saved).toBeHidden()
     await expect(page).toHaveURL(/monthlyMax=25000/)
     await expect(page.locator('.rental-card')).toHaveCount(2)
-    await expect(page.locator('.saved-favorite')).toHaveCount(2)
 
     expect(mapRequests.get(page)).toHaveLength(0)
     await page.getByRole('button', { name: 'Mapa', exact: true }).click()
@@ -1087,7 +1125,10 @@ test.describe('rental directory', () => {
     await page.getByRole('button', { name: 'Mapa', exact: true }).click()
     const marker = page.locator('.casa-pin[title="Pocitos"]')
     await expect(marker).toBeVisible()
-    await expect(page.locator('.marker-cluster')).toContainText(['2999'])
+    // One tone and the locale's own figure: the library's default wrote «2999» on a rainbow.
+    await expect(page.locator('.marker-cluster')).toContainText(['2.999'])
+    // The price is written on the point: no tap needed to read it.
+    await expect(marker).toHaveText(/\$\s22\.000/)
     expect(detailRequests.get(page)).toHaveLength(0)
 
     await marker.click()
@@ -1147,9 +1188,10 @@ test.describe('rental directory', () => {
     await page.setViewportSize({ width: 390, height: 740 })
     await startFixtureSearch(page)
     await mockMapPoints(page, [
-      // Same latitude, far enough apart to avoid clustering at the map's initial zoom cap.
+      // Same latitude, far enough apart (116px at the map's initial zoom cap) not to be grouped:
+      // a price pill is about 80px wide and so is the grouping radius.
       mapFixturePoint(fixtureProperties[0], -34.9, -56.15),
-      mapFixturePoint(fixtureProperties[1], -34.9, -56.145),
+      mapFixturePoint(fixtureProperties[1], -34.9, -56.14),
     ])
     await page.getByRole('button', { name: 'Mapa', exact: true }).click()
     const zeroMarker = page.locator('.casa-pin[title="Cordón"]')
@@ -1205,7 +1247,7 @@ test.describe('rental directory', () => {
     await startFixtureSearch(page)
     await mockMapPoints(page, [
       // Nearby points stay visible beside the detail after revealing the first selected marker.
-      mapFixturePoint(fixtureProperties[0], -34.9, -56.145),
+      mapFixturePoint(fixtureProperties[0], -34.9, -56.14),
       mapFixturePoint(fixtureProperties[1], -34.9, -56.15),
     ])
     let zeroAttempts = 0
@@ -1309,12 +1351,14 @@ test.describe('rental directory', () => {
       await expect(budget).toBeFocused()
       await expect(dialog).toHaveAttribute('role', 'dialog')
       await expect(dialog).toHaveAttribute('aria-modal', 'true')
+      // Under 600 px the filters take the whole screen (DESIGN.md, Dialogs; 0 of 15 portals use a
+      // side drawer on a phone): no strip of page beside them.
       const drawer = dialog.locator('.rental-search--dialog')
       const drawerBounds = await drawer.boundingBox()
       expect(drawerBounds).not.toBeNull()
-      expect(drawerBounds!.x).toBeGreaterThanOrEqual(23)
-      expect(drawerBounds!.width).toBeLessThan(width)
-      expect(drawerBounds!.x + drawerBounds!.width).toBeCloseTo(width, 0)
+      expect(drawerBounds!.x).toBeCloseTo(0, 0)
+      expect(drawerBounds!.width).toBeCloseTo(width, 0)
+      expect(drawerBounds!.height).toBeCloseTo(740, 0)
       await expect
         .poll(() => dialog.evaluate(element => element.contains(document.activeElement)))
         .toBe(true)
@@ -1456,6 +1500,281 @@ test.describe('rental directory', () => {
     await expect(dialog).not.toBeVisible()
   })
 
+  test('full-screen map on a phone: filters, the count, the point panel, Esc and Back', async ({
+    page,
+  }, info) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await startFixtureSearch(page)
+    await mockMapPoints(page, [
+      mapFixturePoint(fixtureProperties[0], -34.9, -56.15),
+      mapFixturePoint(fixtureProperties[1], -34.9, -56.14),
+    ])
+    await page.getByRole('button', { name: 'Mapa', exact: true }).click()
+    const marker = page.locator('.casa-pin[title="Cordón"]')
+    await expect(marker).toBeVisible()
+    const frame = page.locator('.locations-map-frame')
+    const bar = page.getByTestId('rental-map-bar')
+    // Embedded, the page's own toolbar has the filters: the map carries no bar of its own.
+    await expect(bar).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'Ver el mapa en pantalla completa' }).click()
+    await expect(frame).toHaveClass(/locations-map-frame--fullscreen/)
+    await expect(bar).toBeVisible()
+    await expect(page.getByTestId('rental-map-count')).toContainText(/^\s*2\s+avisos/)
+    await expectInsideViewport(page.getByTestId('rental-map-filters'), page)
+    // The bar leaves the exit button reachable.
+    const exit = page.getByRole('button', { name: 'Salir de pantalla completa' })
+    const [barBox, exitBox] = await Promise.all([bar.boundingBox(), exit.boundingBox()])
+    expect(barBox!.x + barBox!.width).toBeLessThanOrEqual(exitBox!.x)
+    await page.screenshot({ path: info.outputPath('mapa-completa-390.png') })
+
+    // A point's panel shows INSIDE the full screen (it used to stay under it), fully in view.
+    await marker.click()
+    const panel = page.getByTestId('rental-map-detail')
+    await expect(
+      panel.getByRole('heading', { name: fixtureProperties[0].title, exact: true })
+    ).toBeVisible()
+    const close = panel.getByTestId('rental-map-detail-close')
+    await expectInsideViewport(close, page)
+    await expect
+      .poll(() =>
+        close.evaluate(element => {
+          const box = element.getBoundingClientRect()
+          const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+          return !!top && element.contains(top)
+        })
+      )
+      .toBe(true)
+    await page.screenshot({ path: info.outputPath('mapa-completa-aviso-390.png') })
+    // Esc closes the panel first; the map stays full screen.
+    await page.keyboard.press('Escape')
+    await expect(panel).not.toBeVisible()
+    await expect(frame).toHaveClass(/locations-map-frame--fullscreen/)
+
+    // The filters open over the map; Back closes them and nothing else.
+    const dialog = page.getByTestId('rental-mobile-filters-dialog')
+    await page.getByTestId('rental-map-filters').click()
+    await expect(dialog).toBeVisible()
+    await expectInsideViewport(page.getByTestId('rental-filters-apply'), page)
+    await page.goBack()
+    await expect(dialog).not.toBeVisible()
+    await expect(frame).toHaveClass(/locations-map-frame--fullscreen/)
+    await expect(page).toHaveURL(/view=mapa/)
+
+    // Applying a filter keeps the visitor in the full-screen map, with the filter as a chip there.
+    const requestsBefore = mapRequests.get(page)!.length
+    await page.getByTestId('rental-map-filters').click()
+    await expect(dialog).toBeVisible()
+    await applyBudget(page, '25000')
+    await expect(dialog).not.toBeVisible()
+    await expect(frame).toHaveClass(/locations-map-frame--fullscreen/)
+    await expect(page).toHaveURL(/view=mapa/)
+    await expect
+      .poll(() => mapRequests.get(page)!.at(-1)?.searchParams.get('monthlyMax'))
+      .toBe('25000')
+    expect(mapRequests.get(page)!.length).toBeGreaterThan(requestsBefore)
+    const chips = bar.locator('.rental-map-bar__chips .v-chip')
+    await expect(chips).toHaveCount(1)
+    await expect(page.getByTestId('rental-map-filters')).toContainText('(1)')
+    await page.screenshot({ path: info.outputPath('mapa-completa-filtro-390.png') })
+
+    // Taking the chip off from the bar: still on the map, the filter gone from the address.
+    await chips.first().getByRole('button').click()
+    await expect(page).not.toHaveURL(/monthlyMax/)
+    await expect(chips).toHaveCount(0)
+    await expect(frame).toHaveClass(/locations-map-frame--fullscreen/)
+
+    // Back leaves the full screen, not the page.
+    await page.goBack()
+    await expect(frame).not.toHaveClass(/locations-map-frame--fullscreen/)
+    await expect(page).toHaveURL(/\/alquileres-uruguay\?/)
+    await expect(page.locator('.rentals-map__frame')).toBeVisible()
+  })
+
+  test('full-screen map on a desktop: the filters open as a drawer and the list is one click away', async ({
+    page,
+  }, info) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await startFixtureSearch(page)
+    await mockMapPoints(page, [
+      mapFixturePoint(fixtureProperties[0], -34.9, -56.15),
+      mapFixturePoint(fixtureProperties[1], -34.9, -56.14),
+    ])
+    await page.getByRole('button', { name: 'Mapa', exact: true }).click()
+    const marker = page.locator('.casa-pin[title="Cordón"]')
+    await expect(marker).toBeVisible()
+    const frame = page.locator('.locations-map-frame')
+    await page.getByRole('button', { name: 'Ver el mapa en pantalla completa' }).click()
+    await expect(frame).toHaveClass(/locations-map-frame--fullscreen/)
+
+    // On a desktop the filters are the page's column, which is now under the map: here they are
+    // the drawer, over it.
+    const dialog = page.getByTestId('rental-mobile-filters-dialog')
+    await page.getByTestId('rental-map-filters').click()
+    await expect(dialog).toBeVisible()
+    await expect(dialog).not.toHaveClass(/\bv-dialog--fullscreen\b/)
+    await expect
+      .poll(() => roundedBox(dialog.locator('.rental-search--dialog')))
+      .toEqual([1280 - 420, 0, 420, 900])
+    await page.screenshot({ path: info.outputPath('mapa-completa-filtros-1280.png') })
+    // Esc closes the drawer, not the full screen under it.
+    await page.keyboard.press('Escape')
+    await expect(dialog).not.toBeVisible()
+    await expect(frame).toHaveClass(/locations-map-frame--fullscreen/)
+
+    // The panel sits beside the bar, clear of the exit button.
+    await marker.click()
+    const panel = page.getByTestId('rental-map-detail')
+    await expect(
+      panel.getByRole('heading', { name: fixtureProperties[0].title, exact: true })
+    ).toBeVisible()
+    await expectInsideViewport(panel.getByTestId('rental-map-detail-close'), page)
+    const exit = page.getByRole('button', { name: 'Salir de pantalla completa' })
+    const [panelBox, exitBox] = await Promise.all([panel.boundingBox(), exit.boundingBox()])
+    expect(panelBox!.y).toBeGreaterThanOrEqual(exitBox!.y + exitBox!.height)
+    await page.screenshot({ path: info.outputPath('mapa-completa-aviso-1280.png') })
+    await panel.getByTestId('rental-map-detail-close').click()
+
+    // «Ver la lista» leaves the full screen and the map view together.
+    await page.getByTestId('rental-map-list').click()
+    await expect(frame).toHaveCount(0)
+    await expect(page).not.toHaveURL(/view=mapa/)
+    await expect(page.locator('.rental-card').first()).toBeVisible()
+    // Back on the page, the filters are the column again.
+    await expect(page.locator('.rental-search--sidebar')).toBeVisible()
+  })
+
+  test('frames the map on the searched department and keeps the bar chips on one line', async ({
+    page,
+  }, info) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await startFixtureSearch(page)
+    await mockMapPoints(page, [
+      mapFixturePoint(fixtureProperties[0], -34.9, -56.15),
+      mapFixturePoint(fixtureProperties[1], -34.9, -56.14),
+      // A «Montevideo» advert whose pin is in Salto: 3 of 2,387 in production on 2026-12-05.
+      mapFixturePoint(fixtureProperties[2], -31.39, -57.96),
+    ])
+    // The filters through the app's own router: a client navigation, answered by the fixture.
+    await page.evaluate(() =>
+      (
+        document.querySelector('#__nuxt') as unknown as {
+          __vue_app__: {
+            config: { globalProperties: { $router: { push(to: object): unknown } } }
+          }
+        }
+      ).__vue_app__.config.globalProperties.$router.push({
+        path: '/alquileres-uruguay',
+        query: { department: 'Montevideo', monthlyMax: '35000' },
+      })
+    )
+    await expect(page).toHaveURL(/department=Montevideo/)
+    await page.getByRole('button', { name: 'Mapa', exact: true }).click()
+
+    // Framed on Montevideo, its two adverts are far enough apart to carry their own price. Framed
+    // on every pin (Montevideo to Salto, 400 km) they were a single group over the capital.
+    await expect(page.locator('.casa-pin[title="Cordón"]')).toBeVisible()
+    await expect(page.locator('.casa-pin[title="Malvín"]')).toBeVisible()
+    await expect(page.locator('.marker-cluster')).toHaveCount(0)
+    expect(mapRequests.get(page)!.at(-1)!.searchParams.get('department')).toBe('Montevideo')
+
+    await page.getByRole('button', { name: 'Ver el mapa en pantalla completa' }).click()
+    await expect(page.locator('.locations-map-frame')).toHaveClass(
+      /locations-map-frame--fullscreen/
+    )
+    // A long filter stays on one line and the row slides: wrapped, the bar grew over the map.
+    const bar = page.getByTestId('rental-map-bar')
+    const budget = bar.locator('.v-chip', { hasText: 'Presupuesto mensual máximo' })
+    await expect(budget).toBeVisible()
+    expect((await budget.boundingBox())!.height).toBeLessThan(40)
+    expect(
+      await bar.locator('.rental-map-bar__chips').evaluate(row => row.scrollWidth > row.clientWidth)
+    ).toBe(true)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+    await page.screenshot({ path: info.outputPath('mapa-completa-chips-390.png') })
+  })
+
+  test('reframes the map when it changes size, unless the visitor already moved it', async ({
+    page,
+  }, info) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await startFixtureSearch(page)
+    // Two adverts 0.197 degrees apart on the same latitude: 1,148 px at zoom 13. That fits a
+    // 1,280 px screen with its 24 px margins and no narrower map, so the page's column frames
+    // them at zoom 12 or less and the full screen at exactly 13.
+    await mockMapPoints(page, [
+      mapFixturePoint(fixtureProperties[0], -34.88, -56.3),
+      mapFixturePoint(fixtureProperties[1], -34.88, -56.103),
+    ])
+    await page.getByRole('button', { name: 'Mapa', exact: true }).click()
+    await expect(page.locator('.casa-pin[title="Cordón"]')).toBeVisible()
+    // Leaflet keeps the scale of the current zoom on its animation proxy: scale = 2^(zoom - 1).
+    const frame = page.locator('.locations-map-frame')
+    const zoom = () =>
+      frame.locator('.leaflet-proxy').evaluate(proxy => {
+        const scale = Number(/scale\(([\d.]+)\)/.exec((proxy as HTMLElement).style.transform)?.[1])
+        return Math.round(Math.log2(scale)) + 1
+      })
+    const enter = page.getByRole('button', { name: 'Ver el mapa en pantalla completa' })
+    await expect.poll(zoom).toBeLessThan(13)
+    const embedded = await zoom()
+
+    // Nobody moved it: the bigger canvas frames the same adverts closer, and leaving it puts the
+    // page's framing back.
+    await enter.click()
+    await expect(frame).toHaveClass(/locations-map-frame--fullscreen/)
+    await expect.poll(zoom).toBe(13)
+    await expect(page.locator('.casa-pin[title="Cordón"]')).toBeVisible()
+    await expect(page.locator('.casa-pin[title="Malvín"]')).toBeVisible()
+    await page.screenshot({ path: info.outputPath('mapa-completa-reencuadre-1280.png') })
+    await page.keyboard.press('Escape')
+    await expect(frame).not.toHaveClass(/locations-map-frame--fullscreen/)
+    await expect.poll(zoom).toBe(embedded)
+
+    // The visitor zooms in: that view is theirs, and changing size keeps it.
+    await enter.click()
+    await expect.poll(zoom).toBe(13)
+    await page.getByRole('button', { name: 'Zoom in' }).click()
+    await expect.poll(zoom).toBe(14)
+    await page.keyboard.press('Escape')
+    await expect(frame).not.toHaveClass(/locations-map-frame--fullscreen/)
+    await expect.poll(zoom).toBe(14)
+  })
+
+  test('opens the filters full screen on a phone and as the end-side drawer on a tablet', async ({
+    page,
+  }) => {
+    // Reduced motion: measured mid-transition the sheet would still be below the fold.
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await startFixtureSearch(page)
+    const dialog = await openMobileFilters(page)
+    const panel = dialog.locator('.rental-search--dialog')
+    await expect(dialog).toHaveClass(/\bcu-filter-drawer\b/)
+    await expect(dialog).toHaveClass(/\brental-filters-drawer\b/)
+    await expect(dialog).toHaveClass(/\bv-dialog--fullscreen\b/)
+    await expect.poll(() => roundedBox(panel)).toEqual([0, 0, 390, 844])
+
+    // Turning the phone past 600 px with the filters open: they become the drawer, still open.
+    await page.setViewportSize({ width: 768, height: 1024 })
+    await expect(dialog).toBeVisible()
+    await expect(dialog).not.toHaveClass(/\bv-dialog--fullscreen\b/)
+    await expect.poll(() => roundedBox(panel)).toEqual([768 - 420, 0, 420, 1024])
+    await page.keyboard.press('Escape')
+    await expect(dialog).not.toBeVisible()
+
+    // Opened at tablet width from the start, the same drawer.
+    await openMobileFilters(page)
+    await expect(dialog).not.toHaveClass(/\bv-dialog--fullscreen\b/)
+    await expect.poll(() => roundedBox(panel)).toEqual([768 - 420, 0, 420, 1024])
+    await page.keyboard.press('Escape')
+    await expect(dialog).not.toBeVisible()
+  })
+
   test('keeps mobile filters and a wide comparison inside the viewport', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await startFixtureSearch(page)
@@ -1480,21 +1799,23 @@ test.describe('rental directory', () => {
     }
     await page.getByRole('button', { name: 'Guardar o compartir búsqueda', exact: true }).click()
     await page.getByText('Mis guardados (3)', { exact: true }).click()
-    await expect(page.locator('.saved-compare-table')).toBeVisible()
-    await expect
-      .poll(() =>
-        page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
-      )
-      .toBe(true)
-    const comparison = page.locator('.saved-table-scroll')
-    expect(await comparison.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(
-      true
-    )
-    await comparison.focus()
-    await expect(comparison).toBeFocused()
-    await page.keyboard.press('ArrowRight')
-    await expect.poll(() => comparison.evaluate(element => element.scrollLeft)).toBeGreaterThan(0)
+    // En el teléfono las propiedades van lado a lado, con el rótulo arriba: ninguna tabla se desliza
+    // de costado (app/AGENTS.md).
+    const saved = page.getByRole('dialog', { name: /^(Guardados|Comparar)$/ })
+    await expect(page.locator('.saved-favorite')).toHaveCount(3)
+    await page.screenshot({ path: test.info().outputPath('guardados-390.png') })
+    await saved.getByRole('button', { name: 'Comparar', exact: true }).click()
+    for (const box of await saved.getByRole('checkbox').all()) await box.check()
+    await saved.getByRole('button', { name: 'Comparar 3 propiedades' }).click()
+    const table = page.locator('.saved-compare-table')
+    await expect(table).toContainText('Alquiler + gastos comunes')
+    await page.waitForTimeout(400)
+    for (const locator of [table, page.locator('.saved-body'), page.locator('html')])
+      expect(
+        await locator.evaluate(element => element.scrollWidth <= element.clientWidth + 1)
+      ).toBe(true)
     await page.screenshot({ path: resolve('..', 'rentals-e2e-mobile-compare.png') })
+    await page.screenshot({ path: test.info().outputPath('comparar-390.png') })
     await page.setViewportSize({ width: 320, height: 740 })
     await expect
       .poll(() =>

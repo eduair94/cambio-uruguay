@@ -113,13 +113,17 @@ FORM: página de derechos, hermana de /a-quien-le-reclamo-uruguay. Sin estado qu
               cierra, el artefacto que se quemó. El orden no es decorativo —si te salteás a UTE,
               URSEA archiva la solicitud—.
             </p>
-            <ol class="outage-steps">
-              <li v-for="paso in reclamo" :key="paso.title">
-                <p class="step-title">{{ paso.title }}</p>
+            <StepList>
+              <StepListItem
+                v-for="(paso, i) in reclamo"
+                :key="paso.title"
+                :n="i + 1"
+                :title="paso.title"
+              >
                 <p class="step-body">{{ paso.body }}</p>
                 <p class="step-basis">{{ paso.basis }}</p>
-              </li>
-            </ol>
+              </StepListItem>
+            </StepList>
             <VAlert type="info" variant="tonal" class="mt-4">
               <p class="alert-body">
                 ¿Querés saber cuánto estuvo sin luz tu barrio? El sitio integra cada 10 minutos el

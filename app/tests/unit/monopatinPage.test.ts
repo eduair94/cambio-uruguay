@@ -14,6 +14,8 @@ const filters = read('components', 'equipar', 'ProductosFilters.vue')
 const directorio = read('components', 'equipar', 'Directorio.vue')
 const asesor = read('components', 'movilidad', 'MovilidadMonopatinAsesor.vue')
 const categoriaApi = read('server', 'api', 'movilidad', '[categoria].get.ts')
+const modelTable = read('components', 'movilidad', 'MovilidadModelTable.vue')
+const quickView = read('components', 'movilidad', 'MovilidadModelQuickView.vue')
 
 describe('/monopatines-electricos-uruguay', () => {
   it('tiene el asesor, la tabla por tipo y la ficha en la tabla de modelos', () => {
@@ -55,7 +57,7 @@ describe('el asesor', () => {
   it('pide la lista sólo en el navegador y publica sus reglas', () => {
     expect(asesor).toContain("'/api/movilidad/monopatin-asesor'")
     expect(asesor).toContain('server: false')
-    expect(asesor).toContain('<summary>Cómo elegimos</summary>')
+    expect(asesor).toContain('<CollapsibleSection class="asesor__rules" title="Cómo elegimos">')
     expect(asesor).toContain('aria-live="polite"')
   })
 })
@@ -92,8 +94,31 @@ describe('lo compartido con equipar', () => {
 describe('la tabla de modelos agrupados (4/11/2026)', () => {
   it('lee el catálogo de modelos y enlaza cada fila a la página del modelo', () => {
     expect(page).toContain("useFetch<MonopatinModelListResponse>('/api/movilidad/modelos'")
-    expect(page).toContain('`/monopatines-electricos-uruguay/${model.slug}`')
-    expect(page).toContain('<MovilidadCompareTray')
+    // La tabla es una sola para los dos hubs desde el 5/12/2026 (components/movilidad/).
+    expect(page).toContain(
+      '<MovilidadModelTable :models="modelRows" categoria="monopatin-electrico" />'
+    )
+    expect(bicicletas).toContain(
+      '<MovilidadModelTable :models="modelRows" categoria="bicicleta-electrica" />'
+    )
+    expect(modelTable).toContain('`${view.hub}/${item.slug}`')
+    expect(modelTable).toContain('<MovilidadCompareTray')
+  })
+
+  it('la foto de cada modelo abre la vista rápida con flechas, sin salir de la página', () => {
+    expect(modelTable).toContain('@click="openQuick(item.slug)"')
+    expect(modelTable).toContain('<MovilidadModelQuickView')
+    expect(modelTable).toContain(':models="visible"')
+    expect(quickView).toContain('<DirectoryQuickView')
+    // Recorre modelos, no avisos: «Modelo 3 de 45».
+    expect(quickView).toContain('noun="model"')
+    expect(quickView).toContain('`/api/movilidad/modelos/${slug}`')
+  })
+
+  it('la casilla de comparar va en la esquina de la tarjeta, no en un renglón propio', () => {
+    expect(modelTable).toContain(
+      "key: 'compare', sortable: false, cellProps: { class: 'cu-cell-corner' }"
+    )
   })
 
   it('sin catálogo de modelos cae a la tabla vieja', () => {

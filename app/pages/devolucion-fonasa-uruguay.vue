@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Devolución de FONASA: quién cobra, cuánto y cuándo
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         Una vez por año el BPS compara lo que aportaste al FONASA con un tope, y si lo pasaste te
         devuelve la diferencia. Por el ejercicio {{ latest.year }}
         <template v-if="paidFromPassed">
@@ -21,9 +21,9 @@
         {{ METHODOLOGY_FIRST_IMPACT_YEAR }}.
       </p>
 
-      <VCard class="consulta-card pa-5 pa-md-6 mb-6" variant="flat">
+      <VCard class="consulta-card cu-surface pa-5 pa-md-6 mb-6" variant="flat">
         <div class="text-overline mb-3">¿Estás comprendido? Consultalo</div>
-        <div class="d-flex flex-wrap ga-3 mb-3">
+        <div class="d-flex flex-wrap ga-3 mb-3 cu-actions">
           <VBtn
             :href="FONASA_CONSULTA.web"
             target="_blank"
@@ -53,7 +53,7 @@
         </p>
       </VCard>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
+      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-information-outline" color="primary" class="mr-3 mt-1" />
           <div>
@@ -80,8 +80,8 @@
         se devuelve.
       </p>
 
-      <VCard variant="flat" class="formula-card pa-5 pa-md-6">
-        <div class="formula">
+      <VCard variant="flat" class="formula-card cu-surface pa-5 pa-md-6">
+        <div class="formula d-flex flex-wrap align-center ga-2">
           <span class="term">CPE mensual</span>
           <span class="op">×</span>
           <span class="term">meses con cobertura</span>
@@ -119,7 +119,7 @@
       </p>
       <VRow>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="cobro-card pa-5 h-100">
+          <VCard variant="flat" class="cobro-card cu-surface pa-5 h-100">
             <div class="text-overline mb-2">Depósito</div>
             <p v-if="!chooseByPassed" class="mb-2">
               Elegí una de estas opciones antes del <strong>{{ chooseByDate }}</strong
@@ -139,7 +139,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="cobro-card pa-5 h-100">
+          <VCard variant="flat" class="cobro-card cu-surface pa-5 h-100">
             <div class="text-overline mb-2">Presencial</div>
             <p class="mb-2">Si no elegiste depósito, cobrás con cédula de identidad en:</p>
             <ul class="cobro-list mb-0">
@@ -162,7 +162,7 @@
 
       <VRow>
         <VCol cols="12" md="5">
-          <VCard variant="flat" class="form-card pa-5">
+          <VCard variant="flat" class="form-card cu-surface pa-5">
             <VTextField
               v-model.number="contributions"
               type="number"
@@ -212,7 +212,7 @@
         <VCol cols="12" md="7">
           <VCard
             variant="flat"
-            class="verdict-card pa-5 h-100"
+            class="verdict-card cu-surface pa-5 h-100"
             :class="{ 'is-ok': refund.net > 0 }"
           >
             <div class="text-overline mb-2">Tu tope anual</div>
@@ -226,7 +226,7 @@
             <VTable class="cu-mobile-cards mb-3" density="comfortable">
               <tbody>
                 <tr>
-                  <td data-label="Concepto">
+                  <td data-label="">
                     Tope anual ({{ cpeUnits.toLocaleString('es-UY') }} CPE × {{ months }} meses ×
                     1,25)
                   </td>
@@ -235,15 +235,15 @@
                   </td>
                 </tr>
                 <tr>
-                  <td data-label="Concepto">Lo que aportaste</td>
+                  <td data-label="">Lo que aportaste</td>
                   <td data-label="Monto" class="text-right">{{ money(contributionsSafe) }}</td>
                 </tr>
                 <tr>
-                  <td data-label="Concepto">Excedente bruto</td>
+                  <td data-label="">Excedente bruto</td>
                   <td data-label="Monto" class="text-right">{{ money(refund.excess) }}</td>
                 </tr>
                 <tr>
-                  <td data-label="Concepto">Retención de IRPF ({{ IRPF_RETENTION_PCT }} %)</td>
+                  <td data-label="">Retención de IRPF ({{ IRPF_RETENTION_PCT }} %)</td>
                   <td data-label="Monto" class="text-right">−{{ money(refund.retention) }}</td>
                 </tr>
               </tbody>
@@ -261,15 +261,11 @@
     <!-- Cómo se cobra -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Cómo se cobra, paso a paso</h2>
-      <VRow>
-        <VCol v-for="s in FONASA_STEPS" :key="s.n" cols="12" md="6">
-          <VCard variant="flat" class="step-card pa-5 h-100">
-            <div class="step-n">{{ s.n }}</div>
-            <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ s.title }}</h3>
-            <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
-          </VCard>
-        </VCol>
-      </VRow>
+      <StepList>
+        <StepListItem v-for="s in FONASA_STEPS" :key="s.n" :n="s.n" :title="s.title">
+          <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
+        </StepListItem>
+      </StepList>
     </section>
 
     <!-- Cifras oficiales -->
@@ -280,7 +276,7 @@
         los anuncie —normalmente a comienzos de setiembre, junto con la habilitación de las
         consultas— entran acá. Mientras tanto, esto es lo último confirmado.
       </p>
-      <VCard variant="flat" class="results-card pa-0">
+      <VCard variant="flat" class="results-card cu-surface pa-0">
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
             <tr>
@@ -314,7 +310,7 @@
       <h2 class="text-h5 font-weight-bold mb-2">
         El cambio del CPE que se nota recién en {{ METHODOLOGY_FIRST_IMPACT_YEAR }}
       </h2>
-      <VCard variant="flat" class="path-card pa-5 pa-md-6">
+      <VCard variant="flat" class="path-card cu-surface pa-5 pa-md-6">
         <p class="mb-3">
           El Decreto 317/025 hizo dos cosas en el mismo texto. El artículo 18 fijó el CPE en $
           {{ money(CPE_JAN_2026.monthly) }} desde el 1.º de enero de 2026. El artículo 17 sustituyó
@@ -343,7 +339,7 @@
         publicado en el Diario Oficial el 23 de julio). Lo que el Poder Ejecutivo fija es el aumento
         máximo, no el precio: cada mutualista publica su propia cuota dentro de ese tope.
       </p>
-      <VCard variant="flat" class="results-card pa-0 mb-4">
+      <VCard variant="flat" class="results-card cu-surface pa-0 mb-4">
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
             <tr>
@@ -397,7 +393,7 @@
           </tbody>
         </VTable>
       </VCard>
-      <VCard variant="flat" class="path-card pa-5 pa-md-6">
+      <VCard variant="flat" class="path-card cu-surface pa-5 pa-md-6">
         <p class="mb-3">
           Cómo verificar en el recibo que tu mutualista aplicó bien el aumento de julio: el artículo
           17 del Decreto 163/026 la obliga a imprimir el texto «{{
@@ -424,7 +420,7 @@
         servicios personales que no están incluidos en el FONASA por otra actividad (dependiente o
         jubilación).
       </p>
-      <VCard variant="flat" class="anticipo-card pa-5 pa-md-6">
+      <VCard variant="flat" class="anticipo-card cu-surface pa-5 pa-md-6">
         <p class="mb-3">
           El mínimo es el {{ FONASA_ANTICIPO.minPctOfCpe }} % del costo promedio equivalente:
           <strong>{{ money(FONASA_ANTICIPO.minMonthly) }}</strong> desde el {{ anticipoSince }},
@@ -443,34 +439,24 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/cambiar-de-mutualista-uruguay')" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath('/cambiar-de-mutualista-uruguay')">
           Cambiar de mutualista
-        </VBtn>
-        <VBtn :to="localePath('/declaracion-de-irpf-uruguay')" variant="tonal" size="small">
-          La declaración de IRPF
-        </VBtn>
-        <VBtn
-          :to="localePath('/herramientas/calculadora-sueldo-liquido')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/declaracion-de-irpf-uruguay')"> La declaración de IRPF </RowItem>
+        <RowItem :to="localePath('/herramientas/calculadora-sueldo-liquido')">
           Calculadora de sueldo líquido
-        </VBtn>
-        <VBtn :to="localePath('/desvincularme-de-la-afap-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/desvincularme-de-la-afap-uruguay')">
           Desvincularme de una AFAP
-        </VBtn>
-        <VBtn :to="localePath('/seguro-de-paro-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/seguro-de-paro-uruguay')">
           Seguro de paro: cuánto y por cuánto tiempo
-        </VBtn>
-        <VBtn
-          :to="localePath('/guias/me-quede-sin-trabajo-mutualista-fonasa-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/guias/me-quede-sin-trabajo-mutualista-fonasa-uruguay')">
           Sin trabajo: hasta cuándo te cubre FONASA
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->
@@ -666,26 +652,6 @@ useHead(() => ({
 .fonasa-page {
   max-width: 1180px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
-.warn-card,
-.form-card,
-.verdict-card,
-.step-card,
-.path-card,
-.results-card,
-.formula-card,
-.consulta-card,
-.cobro-card,
-.anticipo-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .warn-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }
@@ -702,32 +668,17 @@ useHead(() => ({
 .verdict-card.is-ok {
   background: rgba(22, 199, 132, 0.08);
 }
-.step-card {
-  position: relative;
-  padding-top: 26px;
-}
-.step-n {
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: rgb(var(--v-theme-primary));
-  margin-bottom: 6px;
-}
-.formula {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
+/* La fórmula del tope lleva términos con borde, no los rellenos de cu-term: es la única que
+   marca la cifra de la ley con el color primario. */
 .formula .term {
   border: 1px solid rgba(var(--v-border-color), 0.2);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 6px 12px;
   font-weight: 600;
 }
 .formula .term.is-law {
   border-color: rgba(var(--v-theme-primary), 0.5);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .formula .term.is-result {
   background: rgba(var(--v-theme-primary), 0.12);
@@ -749,9 +700,8 @@ useHead(() => ({
   text-decoration: none;
 }
 .sources-list a:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
-.step-card p,
 .path-card p,
 .warn-card p,
 .consulta-card p,

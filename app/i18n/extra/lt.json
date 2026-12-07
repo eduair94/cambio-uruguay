@@ -260,7 +260,10 @@
     "regulatedAria": "Kursai pagrįsti oficialiu Urugvajaus centrinio banko (BCU) registru",
     "houses": "40+ mainų namų",
     "updated": "Atnaujinama kas 10 min.",
-    "reviews": "„Trustpilot“ atsiliepimai"
+    "reviews": "„Trustpilot“ atsiliepimai",
+    "since": "Prisijungęs nuo {year}",
+    "sinceAria": "Svetainės kopijos, išsaugotos interneto archyve nuo {date}",
+    "updatedAria": "Pažiūrėkite, kada kiekvienas namas paskutinį kartą atnaujintas"
   },
   "a11y": {
     "swap": "Valiutų keitimas",
@@ -372,7 +375,7 @@
     "nav": "Naujienos",
     "title": "Urugvajaus dolerio naujienos",
     "metaTitle": "Urugvajaus dolerio naujienos šiandien",
-    "metaDescription": "Naujausios žinios apie JAV dolerio kursą ir Urugvajaus ekonomiką, atnaujinamos visą dieną. Tada palyginkite kursus daugiau nei 40 valiutų keityklų.",
+    "metaDescription": "Iki 12 dolerių vertės antraščių, kiekviena su nurodyta išleidimo vieta ir rodymo laiku, perskaitomos kas 30 minučių, plius dirbtinio intelekto santrauka ir tiesioginis kursas.",
     "intro": "Sekite naujausias žinias apie dolerį, Urugvajaus pesą ir šalies ekonomiką. Mes renkame antraštes iš pagrindinių leidinių, kad suprastumėte kontekstą prieš pirkdami ar parduodami, o tada palyginkite tiesioginį valiutos kursą.",
     "updatedAuto": "Automatiškai atnaujinama visą dieną",
     "readMore": "Skaitykite šaltinyje",
@@ -389,7 +392,7 @@
     "nav": "Ekonomika",
     "title": "Urugvajaus ekonomikos naujienos",
     "metaTitle": "Urugvajaus ekonomikos naujienos šiandien",
-    "metaDescription": "Naujausios Urugvajaus ekonomikos naujienos pagal temas – infliacija, darbo vietos ir darbo užmokestis, įmonės, centrinis bankas, užsienio prekyba ir fiskalinė politika – surinktos iš pagrindinių žiniasklaidos priemonių, pateikiant dirbtinio intelekto sugeneruotą apžvalgą.",
+    "metaDescription": "Iki 36 antraščių šešiuose etapuose – vartotojų kainų indeksas, darbo vietos, įmonės, centrinis bankas, prekyba ir fiskalinė politika – kiekviena su savo leidiniu ir laiku, perskaitoma kas 30 minučių.",
     "intro": "Sekite Urugvajaus ekonomiką vienoje vietoje: renkame pagrindinių leidinių antraštes pagal temas – infliacija, darbo vietos ir darbo užmokestis, įmonės, centrinis bankas, užsienio prekyba ir fiskalinė politika – bei pateikiame dirbtinio intelekto apžvalgą, apibendrinančią dieną.",
     "updatedAuto": "Automatiškai atnaujinama visą dieną",
     "readMore": "Skaitykite šaltinyje",
@@ -490,33 +493,45 @@
     "cta": "Palyginti įkainius"
   },
   "tour": {
-    "start": "Apsilankykite",
+    "start": "Kaip tai veikia? (30 sek.)",
     "next": "Toliau",
     "prev": "Atgal",
     "done_btn": "Atlikta",
     "welcome": {
-      "title": "Sveiki atvykę į Cambio Uruguay",
-      "desc": "30 sekundžių trukmės apžvalga, kaip gauti geriausią valiutos kursą. Uždarykite bet kuriuo metu."
-    },
-    "converter": {
-      "title": "Tiesioginis konverteris",
-      "desc": "Konvertuokite dolerį ir daugiau nei 14 valiutų pagal šiandienos realų kursą."
-    },
-    "recommend": {
-      "title": "Kur keistis?",
-      "desc": "Mes jums pasakysime, kuris keityklos pasiūlymas yra geriausias."
-    },
-    "promo": {
-      "title": "Pažiūrėkite, kaip tai veikia",
-      "desc": "Trumpa apžvalga, kodėl verta palyginti prieš keičiant."
-    },
-    "theme": {
-      "title": "Šviesi ar tamsi",
-      "desc": "Čia galite pakeisti temą pagal savo skonį."
+      "title": "Kaip rasti geriausią tarifą",
+      "desc": "Apsilankykite keitiklyje per mažiau nei minutę. Uždarykite jį kada panorėję."
     },
     "done": {
-      "title": "Pasiruošę išsaugoti!",
-      "desc": "Naršykite palyginamąją priemonę, įrankius ir žemėlapį iš meniu. Smagaus mainymosi!"
+      "title": "Atlikta!",
+      "desc": "Norėdami vėl pamatyti, mygtukas yra virš keitiklio. Sėkmingo keitimo!"
+    },
+    "amount": {
+      "title": "Kiek keisitės?",
+      "desc": "Įveskite sumą arba palieskite spartųjį klavišą. Rezultatas atnaujinamas jums rašant: nėra ką paspausti."
+    },
+    "currencies": {
+      "title": "Kuri valiuta, į kurią",
+      "desc": "Pasirinkite „Nuo“ ir „Iki“. Apvalus mygtukas tarp jų sukeičia juos: iš dolerių pirkimo į pardavimą."
+    },
+    "house": {
+      "title": "Konkretus namas?",
+      "desc": "Palikite „Geriausias“, kad pamatytumėte geriausią kainą rinkoje, arba pasirinkite savo banką ar valiutų keityklą, kad pamatytumėte jos pačios."
+    },
+    "result": {
+      "title": "Rezultatas",
+      "desc": "Ką gaunate tokiu tarifu. Rodyklės viduryje apverčia klausimą: kiek jums reikia norint gauti tokią sumą."
+    },
+    "filters": {
+      "title": "Kur galite keistis",
+      "desc": "Internete reikia sąskaitos tame banke ar finansinių technologijų įmonėje; fiziškai prie kasos sąskaitos nereikia. Pasirinkite skyrių, kad matytumėte tik tai, kas yra šalia jūsų."
+    },
+    "ranking": {
+      "title": "Kur apsimoka",
+      "desc": "Didžiausią kainą mokantys ir pigiausi parduodami namai, nurodant, kiek už kiekvieną mokate arba gaunate. Palieskite vieną iš jų, kad pamatytumėte jo istoriją."
+    },
+    "frozen": {
+      "title": "Užšaldytos kainos",
+      "desc": "Geltonas ženklelis su dienomis žymi namą, kurio kaina tiek laiko buvo skelbiama ta pati: ji gali būti pasenusi. Šis mygtukas pašalina jį iš reitingo."
     }
   },
   "howItWorks": "Kaip tai veikia?",
@@ -624,6 +639,9 @@
   "intradayApi": {
     "nav": "Dienos API"
   },
+  "showcase": {
+    "nav": "Kas naudoja mūsų duomenis"
+  },
   "openData": {
     "nav": "Atvirieji duomenys"
   },
@@ -675,8 +693,8 @@
     "nav": "Prisijungti",
     "title": "Susisiekite su Cambio Uruguay",
     "subtitle": "Visi būdai, kaip naudoti mūsų valiutų kursus: žiniatinklis, API, dirbtinio intelekto asistentai, „Telegram“, „Discord“ ir naujienlaiškis.",
-    "metaTitle": "Prisijunkite prie Cambio Uruguay: API, MCP, Telegram, Discord ir RSS",
-    "metaDescription": "8 kanalai, skirti Urugvajaus dolerio kursui patikrinti, kad ir kur bebūtumėte: svetainė, viešas OpenAPI, Claude'o ir Cursor MCP serveris, „Telegram“ robotas ir kanalas, „Discord“, naujienlaiškis ir tinklaraščio RSS sklaidos kanalas.",
+    "metaTitle": "Doleris per API, MCP, Telegram ir RSS",
+    "metaDescription": "8 kanalai Urugvajaus dolerio tikrinimui: svetainė, OpenAPI, MCP serveris Claude'ui ir Cursorui, Telegram robotas ir kanalas, Discord, naujienlaiškis ir RSS.",
     "web": "Svetainė",
     "webText": "Tiesioginiai valiutų kursai ir įrankiai jūsų naršyklėje.",
     "api": "Viešoji API",
@@ -825,7 +843,7 @@
     "homeTitle": "Doleris šiandien Urugvajuje: palyginkite daugiau nei 40 kursų",
     "homeTitleLive": "Urugvajaus doleris šiandien: nuo Urugvajaus {sell}",
     "homeDescriptionLive": "Doleris Urugvajuje šiandien: pirkite nuo Urugvajaus USD {sell} arba parduokite iki Urugvajaus USD {buy} {count} keityklose, atnaujinama kas 10 minučių. Taip pat euras, realas ir Argentinos pesas.",
-    "homeDescription": "Urugvajaus dolerio kursas atnaujinamas kas 10 minučių. Palyginkite pirkimo ir pardavimo kainas iš daugiau nei 40 valiutų keityklų. Raskite geriausius USD, EUR, BRL ir ARS kursus Montevidėjuje ir visame Urugvajuje.",
+    "homeDescription": "Doleris Urugvajuje šiandien: pirkite ir parduokite daugiau nei 40 keityklų Montevidėjuje ir šalies viduje kas 10 minučių. Taip pat euras, realas ir Argentinos pesas.",
     "homeKeywords": "dolerio kursas Urugvajuje, USD į UYU, valiutos keitimas Urugvajuje, keityklos Urugvajuje, pirkti dolerius Urugvajuje, parduoti dolerius Urugvajuje, dolerio kursas Montevidėjuje, BROU valiutos kursas, geriausias valiutos kursas Urugvajuje",
     "advancedTitle": "Išplėstinis dolerio palyginimas Urugvajuje",
     "advancedDescription": "Išplėstinė Urugvajaus valiutų keitimo palyginimo rodinys: filtruokite namus ir valiutas, peržiūrėkite filialų žemėlapį ir raskite geriausią USD, EUR ir BRL kursą realiuoju laiku.",
@@ -1088,7 +1106,7 @@
   "guias": {
     "nav": "Gidai",
     "tag": "VADOVAI",
-    "h1": "Vadovai apie dolerį ir valiutos keitimą Urugvajuje",
+    "h1": "Pinigų, dokumentų tvarkymo ir teisių Urugvajuje vadovai",
     "intro": "Aiškūs, praktiški vadovai, padėsiantys suprasti Urugvajaus valiutų rinką: kaip nusipirkti dolerių geriausia kaina, ką reiškia skirtingi kainų tipai ir kada geriausia keistis valiuta.",
     "metaTitle": "Dolerių ir valiutos keityklų gidai",
     "metaDescription": "Daugiau nei 150 vadovų apie dolerį, bankus, BPS, DGI, nuomą ir importą Urugvajuje: ką sako taisyklės, kiek jos kainuoja ir kokios procedūros jums reikia.",
@@ -1102,12 +1120,36 @@
     "linkMontevideo": "Doleris Montevidėjuje",
     "ctaTitle": "Raskite geriausią kainą dabar",
     "ctaText": "Palyginkite dolerio kursą daugiau nei 40 keityklų ir priimkite sprendimą remdamiesi duomenimis, o ne nuojauta.",
-    "ctaButton": "Peržiūrėti įkainius"
+    "ctaButton": "Peržiūrėti įkainius",
+    "lead": "{n} vadovai su oficialiais šaltiniais.",
+    "leadMore": "Ieškokite pagal žodį, pasirinkite temą arba pradėkite nuo dažniausiai skaitomo.",
+    "searchLabel": "Ieškoti vadovo",
+    "searchPlaceholder": "aguinaldo, Shein, receptas…",
+    "themeLabel": "Tema",
+    "allThemes": "Visi",
+    "allThemesCount": "Visos temos ({n})",
+    "newTitle": "Nauja ir atnaujinta",
+    "countOne": "1 vadovas",
+    "countMany": "{n} vadovai",
+    "countTheme": "{count} ant {theme}",
+    "countSearch": "{count}, reiškiantis „{q}“",
+    "sortLabel": "Užsakymas",
+    "sortRead": "Dažniausiai skaitomi",
+    "sortRecent": "Naujausi",
+    "readNote": "Pirmiausia pateikiami tie, kurie per pastarąsias 28 dienas ({date} duomenimis) skaitė daugiausiai iš Urugvajaus; toliau pagal datą pateikiami tie, kurie dar neapsilankė.",
+    "readNoteLink": "Peržiūrėkite dažniausiai lankomus puslapius",
+    "recentNote": "Nuo naujausių iki seniausių.",
+    "themePage": "Žr. temos puslapį",
+    "emptyTitle": "Jokiame vadove neminima „{q}“",
+    "emptyText": "Pabandykite kitą arba trumpesnį žodį. Jei tai konkretus klausimas, asistentas į jį atsako pateikdamas duomenis iš visos svetainės.",
+    "askAi": "Klauskite dirbtinio intelekto",
+    "searchSite": "Ieškoti visoje svetainėje",
+    "clearSearch": "Išvalyti paiešką"
   },
   "platformComparison": {
     "nav": "Palyginti platformas",
     "metaTitle": "„Cambio Uruguay“ – „DólarAhora“ – „Dólar“ – Urugvajus (2026 m.)",
-    "metaDescription": "Patikrintas Urugvajaus valiutų kursų platformų palyginimas: aprėptis, atnaujinimų dažnumas, valiutos, analizė, įspėjimai, įrankiai ir kūrėjų prieiga.",
+    "metaDescription": "„Cambio Uruguay“, „DólarAhora“, „Dólar Uruguay“ ir „cotizacion.uy“ pagal 16 kriterijų, kiekvienam iš jų priskiriant 18 viešųjų šaltinių ir pagal kuriuos laimi konkurentai.",
     "eyebrow": "PATVIRTINTAS PALYGINIMAS · URUGUAY",
     "title": "Kurią valiutos kurso platformą turėtumėte naudoti?",
     "subtitle": "Palyginome Cambio Uruguay, „DólarAhora.uy“, „Dólar Uruguay“ ir „cotizacion.uy“, naudodami viešą informaciją. Išvada aiški, tačiau taip pat parodome, kur kitas variantas yra geresnis.",
@@ -1283,7 +1325,7 @@
     "h1": "Apie Cambio Uruguay: metodologija ir šaltiniai",
     "intro": "Kaip mes dirbame, iš kur gaunami duomenys ir kas slypi už Urugvajaus dolerio kurso palyginimo priemonės.",
     "metaTitle": "Apie Cambio Uruguay: metodologija, šaltiniai ir komanda",
-    "metaDescription": "Sužinokite Cambio Uruguay metodologiją: Urugvajaus centrinio banko (BCU) ir daugiau nei 40 valiutų keityklų duomenys, atnaujinami maždaug kas 10 minučių. Nepriklausoma, nemokama ir skaidri.",
+    "metaDescription": "Iš kur gaunami duomenys: BCU ir daugiau nei 40 keityklų kas ~10 minučių, ir ką reiškia kiekvienas kainos pasiūlymo tipas (grynieji pinigai, pavedimas, tarpbankinis mokėjimas).",
     "lastUpdated": "Paskutinį kartą atnaujinta: {date}",
     "whatTitle": "Kas yra Cambio Uruguay?",
     "dataTitle": "Kaip mes gauname duomenis",
@@ -1296,6 +1338,7 @@
     "freqTitle": "Kaip dažnai atnaujinama",
     "sourcesTitle": "Šaltiniai",
     "authorTitle": "Kas už to slypi",
+    "archiveTitle": "Kiek laiko esame prisijungę",
     "independenceTitle": "Nepriklausomybė ir laisva prieiga",
     "disclaimerTitle": "Tai nėra finansinė konsultacija",
     "disclaimerText": "Informacija Cambio Uruguay svetainėje yra informacinio ir edukacinio pobūdžio. Ji nėra finansinė, mokesčių ar investavimo konsultacija, taip pat rekomendacija pirkti ar parduoti valiutą. Prieš pradėdami veiklą, visada tiesiogiai pasitikrinkite kursą ir sąlygas su valiutos keitykla.",
@@ -1342,8 +1385,14 @@
     "resetSent": "Išsiuntėme jums slaptažodžio atkūrimo el. laišką.",
     "magicSent": "Išsiuntėme jums prisijungimo nuorodą. Patikrinkite savo el. paštą.",
     "verifySent": "Paskyra sukurta. Norėdami užbaigti registraciją, patvirtinkite el. pašto adresą.",
-    "tabPassword": "El. paštas ir slaptažodis",
+    "tabPassword": "Slaptažodis",
     "tabMagic": "El. pašto nuoroda",
+    "googlePending": "Jungiamasi prie „Google“…",
+    "googlePendingHint": "Užbaikite „Google“ lange. Kai grįšite, jau būsite prisijungę.",
+    "showPassword": "Rodyti slaptažodį",
+    "hidePassword": "Slėpti slaptažodį",
+    "popupBlocked": "Jūsų naršyklė užblokavo „Google“ langą. Leiskite šios svetainės iššokančiuosius langus ir dar kartą palieskite „Tęsti naudojant „Google““ arba prisijunkite naudodami savo el. pašto adresą.",
+    "storageBlocked": "Jūsų naršyklė blokuoja tai, ko „Google“ reikia norint jus prijungti (tai daro „Brave Shields“ arba privatus režimas). Išjunkite šios svetainės apsaugą arba prisijunkite naudodami savo el. pašto adresą.",
     "error": "Nepavyko užbaigti. Patikrinkite savo duomenis ir bandykite dar kartą."
   },
   "account": {
@@ -1398,15 +1447,15 @@
     "useCode": "arba susiekite su kodu"
   },
   "dolarRecords": {
-    "title": "Urugvajaus doleris: aukščiausios, žemiausios ir istoriniai duomenys",
-    "subtitle": "Oficialaus dolerio kurso įrašai ir vidurkiai.",
-    "max": "Visų laikų rekordas",
-    "min": "Visų laikų žemiausias lygis",
+    "title": "Dolerio kursas per pastaruosius 6 mėnesius buvo aukščiausias ir žemiausias",
+    "subtitle": "Per pastaruosius 6 mėnesius oficialus grynųjų pinigų dolerio kursas.",
+    "max": "Laikotarpio aukščiausias",
+    "min": "Žemiausias laikotarpis",
     "yearAgo": "prieš 1 metus",
     "monthlyAvg": "Laikotarpio vidurkis",
-    "noData": "Kol kas nėra istorinių duomenų.",
-    "metaTitle": "Urugvajaus doleris: aukščiausios, žemiausios ir istoriniai duomenys",
-    "metaDescription": "Visų laikų aukščiausia ir žemiausia dolerio vertė Urugvajuje, vertė prieš metus ir laikotarpio vidurkis, remiantis oficialiu BCU kursu.",
+    "noData": "Duomenų apie šį laikotarpį dar nėra.",
+    "metaTitle": "Dolerio kainos aukščiausios ir žemiausios per 6 mėnesius",
+    "metaDescription": "Aukščiausias ir žemiausias dolerio kursas per pastaruosius 6 mėnesius, kiekvienas su savo data, pridėjus laikotarpio vidurkį, apskaičiuotą pagal BCU paskelbtą grynųjų pinigų kursą.",
     "seeMoreIntro": "Patikrinkite",
     "seeToday": "dolerio kursas šiandien",
     "seeMoreOr": "arba",
@@ -1423,8 +1472,11 @@
     "title": "Kiek sutaupote lygindami?",
     "amount": "Suma doleriais",
     "saving": "Jūs sutaupote",
-    "vsAvg": "Geriausio namo pasirinkimas, palyginti su rinkos vidurkiu",
-    "noData": "Įkeliami tarifai…"
+    "noData": "Įkeliami tarifai…",
+    "presets": "Greitos sumos",
+    "pct": "{pct} % žemiau vidurkio",
+    "bestLine": "{house}, {rate} už dolerį",
+    "avgLine": "Vidutiniškai {count} namų ({rate})"
   },
   "dolarHoy": {
     "nav": "Doleris šiandien",
@@ -1596,7 +1648,8 @@
       "antesDeSenar": "Ar automobilis turi skolų?",
       "bancoOCasa": "Ar bankas pigesnis?",
       "giro": "Kur atsiimti pervedimą?",
-      "queConviene": "Kuris iš jų apsimoka?"
+      "queConviene": "Kuris iš jų apsimoka?",
+      "subenOBajan": "Ar kainos kyla, ar krenta?"
     },
     "enlaces": {
       "oportunidadesCompra": "Namai parduodami už mažesnę kainą nei palyginamų kainų"
@@ -1732,6 +1785,7 @@
     "coeficienteReajusteAlquileres": "Nuomos koregavimo koeficientas",
     "cobrarEnDolares": "Mokėta doleriais, išleista pesais",
     "comisionesTransferencia": "Banko pavedimų mokesčiai Urugvajuje",
+    "cambiarDolaresItauPrex": "Dolerių keitimas: iš Itaú į Prex",
     "clonacionTarjetas": "Kortelių klonavimas Urugvajuje: kas jus apsaugo",
     "declaracionIrpf": "IRPF deklaracijos pateikimas",
     "creditoFiscalAlquiler": "Nuomos mokesčio kreditas (IRPF)",
@@ -1743,6 +1797,7 @@
     "cuantoMePagan": "Jūsų teisėtas minimalus darbo užmokestis",
     "vivirCon25000": "Ar galima pragyventi už 25 000 pesų?",
     "vivirSalarioMinimo": "Gyvenimas iš minimalios algos",
+    "salarioReal": "Realus darbo užmokestis ir infliacija",
     "trabajoEnNegro": "Pranešti apie nedeklaruojamą darbą",
     "cobroNoAutorizado": "Mokestis, kurio niekada neleidau",
     "aQuienLeReclamo": "Kur pateikti skundą",
@@ -1755,6 +1810,7 @@
     "tiendasOnline": "Internetinės parduotuvės Urugvajuje",
     "ciberlunes": "„CyberMonday“ ir „Juodasis penktadienis“ Urugvajuje",
     "cambiosDePrecio": "Kainų pokyčiai",
+    "termometroMercado": "Rinkos termometras",
     "dolarBlue": "Mėlynasis doleris šiandien",
     "cotizacionesRegion": "Regioniniai valiutų kursai",
     "brasilRuta": "Doleriai ar realai Brazilijai?",
@@ -1765,6 +1821,7 @@
     "nearby": "Šalia manęs",
     "remittancePickup": "Atsiimti pavedimą iš užsienio",
     "weekendOpen": "Dirba savaitgaliais",
+    "casasInterior": "Filialai už Montevidėjo ribų",
     "cotizacionBcu": "Centrinio banko palūkanų norma",
     "feriadosCorrimiento": "Šventės perkeltos į pirmadienį",
     "feriadosDelAnio": "2027 m. švenčių dienomis ir ilgaisiais savaitgaliais",
@@ -1783,6 +1840,7 @@
     "saludFinanciera": "Finansinė sveikata",
     "apps": "Pinigų programėlės",
     "appsUtiles": "Naudingos programėlės",
+    "cuantoCuestaUnEmpleado": "Kiek kainuoja darbuotojas",
     "appsHechasEnUruguay": "Urugvajuje sukurtos programėlės",
     "redditTopics": "Pinigų temos „Reddit“ tinkle",
     "tendencias": "Ko šiandien ieško Urugvajus",
@@ -1811,6 +1869,7 @@
     "monopatines": "Elektrinių paspirtukų kainos",
     "bicicletasElectricas": "Elektrinių dviračių kainos",
     "productosVida": "Gyvenimą keičiantys produktai",
+    "emprendimientosInstagram": "Urugvajaus „Instagram“ parduotuvės",
     "derechosConsumidor": "Pirkau internetu ir prekės nebuvo pristatytos",
     "estafas": "Buvau apgautas: ką daryti?",
     "aduanaFaq": "Muitinės ir importo klausimai",
@@ -1819,6 +1878,8 @@
     "importarCategorias": "Importavimas pagal kategoriją (kiek kainuoja kiekvienas elementas)",
     "impuestoTemu": "Temu mokestis (pirkimai užsienyje)",
     "buscarConIa": "Ieškokite nuomos, automobilių ar produktų naudodami dirbtinį intelektą",
+    "mcpIneUruguay": "INE statistika jūsų DI (MCP)",
+    "odooTipoDeCambio": "Valiutų kursai Odoo mieste",
     "asistenteIa": "Dirbtinio intelekto asistentas (nemokamas)",
     "franquiciaAduana": "Muitinės lengvata (ar moku PVM?)",
     "recibirRegalos": "Dovanų gavimas iš užsienio",
@@ -1844,9 +1905,11 @@
     "tarjetasSocio": "Narystės lengvatų kortelės",
     "tarjetas": "Kreditinės kortelės (pakopų sąrašas)",
     "tarjetasDebito": "Debeto kortelės (pakopų sąrašas)",
+    "tarjetasSinRecibo": "Kortelės be atlyginimo lapelio",
     "limiteEfectivo": "Grynaisiais pinigais išmokėtų lėšų limitas (19,210 įstatymas)",
     "cheques": "Čekiai: terminai ir grąžinimai",
     "cuentaRemunerada": "Palūkanas generuojančios sąskaitos (nenaudojamų likučių pelningumas)",
+    "dolaresAPesosRinden": "Ar reikėtų keisti dolerius į pesus, kad gautumėte pelną?",
     "letrasRegulacionMonetaria": "BCU pinigų reguliavimo įstatymų projektai (LRM)",
     "pagarTodoConCredito": "Ar verta viską dėti į kreditinę kortelę?",
     "millaItau": "Kiek verta viena Itaú mylia?",
@@ -1891,17 +1954,27 @@
     "teletrabajo": "Nuotolinio darbo įstatymas (Urugvajus)",
     "usedCarRisks": "Automobiliai su skolomis arba avarijos padaryta žala",
     "usedCarMarketReport": "Naudotų automobilių rinkos ataskaita",
+    "motoMarketReport": "Naudotų motociklų rinkos ataskaita",
     "usedCarValuation": "Kiek vertas mano automobilis?",
+    "patenteCalculator": "Transporto priemonės mokesčio skaičiuoklė",
+    "valuationComparison": "Automobilių vertinimo įrankių palyginimas",
     "usedCarAdvisor": "Kokį naudotą automobilį pirkti?",
     "usedCarCompare": "Palyginkite naudotus automobilius",
     "latinNcap": "Lotynų Amerikos NCAP saugumo žvaigždės",
     "sellUsedCar": "Parduokite savo automobilį",
     "comparadorTransporte": "Automobilis, motociklas ar autobusas: kas atsiperka",
     "motosUsadas": "Naudotų motociklų kainos",
+    "motoValuation": "Kiek vertas mano motociklas?",
+    "cortadorasCesped": "Vejapjovės",
+    "computadorasUsadas": "Naudoti kompiuteriai",
+    "preciosComponentesPc": "Kompiuterių komponentų kainos",
+    "oportunidadesComputadoras": "Naudotų kompiuterių pasiūlymai",
+    "preciosNotebooks": "Naudotų nešiojamųjų kainos",
     "paginasMasVisitadas": "Dažniausiai lankomi puslapiai",
     "origenDelTrafico": "Iš kur atvyksta lankytojai",
     "fondoDeSolidaridad": "„Fondo de Solidaridad“ (absolventų mokestis)",
-    "iass": "IASS (pensijų pajamų mokestis)"
+    "iass": "IASS (pensijų pajamų mokestis)",
+    "trabajoZafral": "Sezoninis (zafral) darbas"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay svetainės schema",
@@ -1975,7 +2048,7 @@
     "sell": "Parduoti",
     "empty": "Kol kas nėra šių filtrų atitinkančių pakeitimų.",
     "error": "Nepavyko atnaujinti naujausių pakeitimų. Bandysime dar kartą automatiškai.",
-    "metaTitle": "Naujausi valiutos kurso pokyčiai Urugvajuje, tiesiogiai",
+    "metaTitle": "Naujausi valiutos kurso pokyčiai tiesiogiai",
     "metaDescription": "Sekite realius pirkimo ir pardavimo kursų pokyčius iš bankų ir keityklų Urugvajuje, atnaujinamus automatiškai."
   },
   "rateAnalytics": {
@@ -2053,7 +2126,7 @@
     "housesCount": "namai",
     "empty": "Šiam filtrų deriniui nėra galimų serijų.",
     "error": "Nepavyko įkelti analizės. Patikrinkite filtrus ir bandykite dar kartą.",
-    "metaTitle": "Dolerio analizė ir valandiniai valiutų kursai Urugvajuje",
+    "metaTitle": "Dolerio analizė: valandiniai valiutų kursai",
     "metaDescription": "Analizuokite valandinius ir periodinius valiutų kursus, palyginkite namus pagal departamentus ir apskaičiuokite, kaip kinta jūsų perkamoji galia."
   },
   "chairMarket": {
@@ -2083,6 +2156,7 @@
     "ratingCount": "{count} nuomonės",
     "noRating": "Nepakanka atsiliepimų",
     "ratingAria": "{stars} iš 5 žvaigždučių pagal {count} nuomones",
+    "fewOpinions": "{count} nuomonės: per mažai, kad būtų galima skirti balą",
     "sourcesTitle": "Iš kur atsiranda šios kainos",
     "sourcesNote": "Kainos kasdien skaitomos iš kiekvienos parduotuvės ir prekyvietės. Norint jas palyginti, doleriais paskelbtos kainos konvertuojamos į pesus pagal tos dienos referencinį kursą (1 JAV doleris = {rate} USD); pradinė kaina visada rodoma kėdžių puslapyje.",
     "sourceName": "Šaltinis",
@@ -2127,8 +2201,8 @@
       "any": "Bet koks",
       "from": "Iš {stars} ★"
     },
-    "metaTitle": "Stalo kėdžių kainos Urugvajuje: dienos kainų palyginimas",
-    "metaDescription": "Visos Urugvajuje parduodamos stalo kėdės sudėtos į vieną stalą: „Mercado Libre“, Urugvajaus parduotuvėse ir „Marketplace“, kiekvienos platformos kainos nurodytos greta kitų, o kiekviena kėdė – po vieną eilę.",
+    "metaTitle": "Stalo kėdžių kainos, atnaujinamos kasdien",
+    "metaDescription": "Po vieną eilę kiekvienai kėdei, o kiekvienos platformos kainos nurodytos greta kitų: „Mercado Libre“, Urugvajaus parduotuvės ir „Marketplace“, nauji ir naudoti, kasdien perskaitomi.",
     "breadcrumb": "Kainos",
     "ogSubtitle": "{products} kėdės ir {offers} pasiūlymai, perskaitykite kiekvieną dieną",
     "shareText": "Stalo kėdžių kainų palyginimas Urugvajuje",
@@ -2368,8 +2442,8 @@
     "moreReddit": "Naršykite daugiau „Reddit“ duomenų",
     "ogTitle": "Stalo kėdės pagal r/CharruaDevs",
     "ogSubtitle": "Pakopų sąrašas su tikrais komentarais, imties dydžiu ir atviru metodu",
-    "metaTitle": "Geriausios stalo kėdės Urugvajuje, remiantis „r/CharruaDevs“",
-    "metaDescription": "Geriausios stalo kėdės Urugvajuje iš „r/CharruaDevs“ įrašų, komentarų ir atsakymų su privalumais, trūkumais, vietinėmis kainomis ir biudžeto skaičiuokle.",
+    "metaTitle": "Geriausios stalo kėdės: r/CharruaDevs reitingas",
+    "metaDescription": "Stalo kėdžių reitingas sudarytas remiantis r/CharruaDevs komentarais: lygiai nuo S iki D, nurodyti privalumai ir trūkumai, vietinės kainos ir jokių partnerių nuorodų.",
     "directory": {
       "kicker": "Kainų katalogas",
       "title": "O jei jau žinote kėdę, pažiūrėkite, kiek ji kainuoja šiandien",
@@ -2411,6 +2485,7 @@
     "eyebrow": "Skaidrumas",
     "title": "Atsakymai į klausimus „Reddit“",
     "subtitle": "Mes valdome paskyrą, kuri atsako į klausimus apie pinigus Urugvajaus subreddituose, nurodant puslapį, iš kurio paimtas kiekvienas skaičius. Čia pateikiama visa informacija: į ką atsakyta, į ką ne ir kaip gautas kiekvienas atsakymas.",
+    "metaDescription": "Visas roboto operacijų sąrašas: į kokią temų dalį jis atsakė, kiek komentarų išliko, jų vidutinis balas ir kodėl praleido likusią dalį.",
     "account": "Paskyra",
     "updated": "Atnaujinta",
     "since": "Nuo tada",
@@ -2447,6 +2522,12 @@
       "alive": "Tiesiogiai",
       "openThread": "Atidaryti „Reddit“ platformoje",
       "none": "Niekas dar neatsakyta."
+    },
+    "drafts": {
+      "title": "Ką būtų atsakęs",
+      "subtitle": "Boto parengti atsakymai, kurie praėjo visus patikrinimus – šaltiniai, apžvalgininko patvirtinimas, kad puslapis atsako į klausimą, tiesioginė nuoroda – bet niekada nebuvo išsiųsti: paskyra negali skelbti įrašų „Reddit“. Tekstas yra būtent tai, kas būtų buvę paskelbta, neredaguota.",
+      "badge": "Neišsiųsta",
+      "more": "Rodyti daugiau {n}"
     },
     "subs": {
       "title": "Kur tai atsako"
@@ -2605,5 +2686,12 @@
   "sucursalesHeading": "{origin} {location} rajone: filialai ir darbo laikas",
   "sucursalesHeadingAll": "{origin}: filialai ir darbo laikas Urugvajuje",
   "sucursalesCountSource": "{count} filialai pagal BCU registrą",
-  "sucursalesBcuLink": "pamatyti įstaigą BCU"
+  "sucursalesBcuLink": "pamatyti įstaigą BCU",
+  "converterLive": {
+    "hint": "Rezultatas atnaujinamas savaime",
+    "cta": "Pažiūrėkite, kur tai apsimoka"
+  },
+  "frozenFilter": {
+    "label": "Slėpti įšaldytas kainas"
+  }
 }

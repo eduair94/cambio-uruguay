@@ -45,47 +45,37 @@
       </p>
 
       <VCard variant="flat" class="table-card pa-0">
-        <VTable class="cu-mobile-cards" density="comfortable">
-          <thead>
-            <tr>
-              <th>Departamento</th>
-              <th>Cuánto sale</th>
-              <th>Cuánto dura</th>
-              <th>Cómo se hace</th>
-              <th>La letra chica</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in departments" :key="row.department">
-              <td data-label="Departamento" class="font-weight-medium">
-                {{ row.department }}
-                <span class="d-block text-caption text-medium-emphasis">
-                  {{ row.documentName }}
-                </span>
-              </td>
-              <td data-label="Cuánto sale" :class="row.costKind === 'sin-costo' ? 'is-free' : ''">
-                {{ row.cost }}
-              </td>
-              <td data-label="Cuánto dura">{{ validityLabel(row.validityYears) }}</td>
-              <td data-label="Cómo se hace">{{ channelLabel(row.channel) }}</td>
-              <td data-label="La letra chica" class="cu-cell-prose text-medium-emphasis">
-                {{ row.note }}
-                <span class="d-block mt-2">
-                  <a
-                    :href="sourceFor(row.sourceIndex).url"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    >{{ sourceLabel(row.sourceKind).link }}</a
-                  >
-                  <template v-if="row.updatedAt">
-                    — {{ sourceLabel(row.sourceKind).dated }} {{ shortDate(row.updatedAt) }}
-                  </template>
-                  <template v-else> — sin fecha de actualización publicada </template>
-                </span>
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
+        <!-- Cinco columnas con texto: tampoco entran en un teléfono acostado, así que la tabla se
+             apila sola hasta 960 px. -->
+        <DataTableTools
+          :headers="departmentHeaders"
+          noun="departamentos"
+          noun-gender="m"
+          :items="departments"
+        >
+          <template #item.department="{ item: row }">
+            {{ row.department }}
+            <span class="d-block text-caption text-medium-emphasis">
+              {{ row.documentName }}
+            </span>
+          </template>
+          <template #item.validityYears="{ item: row }">
+            {{ validityLabel(row.validityYears) }}
+          </template>
+          <template #item.channel="{ item: row }">{{ channelLabel(row.channel) }}</template>
+          <template #item.note="{ item: row }">
+            {{ row.note }}
+            <span class="d-block mt-2">
+              <a :href="sourceFor(row.sourceIndex).url" target="_blank" rel="noopener noreferrer">{{
+                sourceLabel(row.sourceKind).link
+              }}</a>
+              <template v-if="row.updatedAt">
+                — {{ sourceLabel(row.sourceKind).dated }} {{ shortDate(row.updatedAt) }}
+              </template>
+              <template v-else> — sin fecha de actualización publicada </template>
+            </span>
+          </template>
+        </DataTableTools>
       </VCard>
 
       <VAlert type="info" variant="tonal" density="comfortable" class="table-alert">
@@ -154,7 +144,7 @@
         el certificado pasan dos esperas de unos 15 días hábiles, con el curso en el medio.
       </p>
 
-      <VRow dense>
+      <VRow density="compact">
         <VCol v-for="step in MVD_STEPS" :key="step.title" cols="12" md="4">
           <VCard variant="flat" class="step-card pa-5 h-100">
             <div class="step-figure">{{ step.when }}</div>
@@ -192,17 +182,11 @@
     <!-- Relacionadas -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguí por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn
-          v-for="link in related"
-          :key="link.to"
-          :to="localePath(link.to)"
-          variant="tonal"
-          size="small"
-        >
-          {{ link.label }}
-        </VBtn>
-      </div>
+      <RowList>
+        <RowItem v-for="link in related" :key="link.to" :to="localePath(link.to)">{{
+          link.label
+        }}</RowItem>
+      </RowList>
     </section>
 
     <!-- Fuentes -->
@@ -237,7 +221,9 @@ import {
   foodHandlerSourceLabel,
   foodHandlerValidityLabel,
   foodHandlerWithoutValidity,
+  type FoodHandlerDepartment,
 } from '~/utils/foodHandlerCard'
+import type { DataTableToolsHeader } from '~/utils/tableTools'
 
 const localePath = useLocalePath()
 
@@ -295,6 +281,40 @@ const shortDate = (iso: string) =>
     month: '2-digit',
     day: '2-digit',
   })
+
+const departmentHeaders: DataTableToolsHeader<FoodHandlerDepartment>[] = [
+  {
+    title: 'Departamento',
+    key: 'department',
+    cellProps: { class: 'font-weight-medium' },
+    text: row => `${row.department} ${row.documentName}`,
+  },
+  {
+    title: 'Cuánto sale',
+    key: 'cost',
+    cellProps: ({ item }) => ({ class: item.costKind === 'sin-costo' ? 'is-free' : '' }),
+    sortValue: row => row.costPesos,
+  },
+  {
+    title: 'Cuánto dura',
+    key: 'validityYears',
+    text: row => validityLabel(row.validityYears),
+    sortValue: row => row.validityYears,
+  },
+  { title: 'Cómo se hace', key: 'channel', text: row => channelLabel(row.channel) },
+  {
+    title: 'La letra chica',
+    key: 'note',
+    sortable: false,
+    cellProps: { class: 'cu-cell-prose text-medium-emphasis' },
+    text: row =>
+      `${row.note} ${sourceLabel(row.sourceKind).link}${
+        row.updatedAt
+          ? ` — ${sourceLabel(row.sourceKind).dated} ${shortDate(row.updatedAt)}`
+          : ' — sin fecha de actualización publicada'
+      }`,
+  },
+]
 
 const checkedDisplay = computed(() => dateFormat(FOOD_HANDLER_CHECKED_AT))
 
@@ -402,9 +422,9 @@ useHead({
   overflow: hidden;
 }
 
-.is-free {
+:deep(.is-free) {
   font-weight: 600;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .table-alert {
@@ -414,7 +434,7 @@ useHead({
 .step-figure {
   font-size: 1.1rem;
   font-weight: 700;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   margin-bottom: 6px;
 }
 
@@ -425,7 +445,7 @@ useHead({
 .rule-quote {
   margin: 0 0 12px;
   padding-left: 14px;
-  border-left: 3px solid rgba(var(--v-theme-primary), 0.4);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   font-style: italic;
   line-height: 1.7;
   color: rgba(var(--v-theme-on-surface), 0.78);

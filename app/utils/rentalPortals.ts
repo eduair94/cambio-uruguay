@@ -141,3 +141,32 @@ export function rentalListedFor(
   if (days < RENTAL_LISTED_MIN_DAYS) return null
   return { days, basis: found.basis, date: found.date }
 }
+
+export interface RentalPortalsSummary {
+  /** Cuántos portales publican esta vivienda. */
+  portals: number
+  /** Cuántos avisos tiene, que pueden ser dos del mismo portal. */
+  adverts: number
+  /** El más barato, o `null` si todos piden lo mismo o falta algún precio: ahí no hay «desde». */
+  cheapest: RentalOffer | null
+}
+
+/** «3 portales, desde $ 17.000»: lo que la tarjeta dice en vez de listar cada aviso. */
+export function rentalPortalsSummary(
+  property: RentalOffersInput | null | undefined
+): RentalPortalsSummary | null {
+  const offers = property?.offers ?? []
+  if (offers.length < 2) return null
+  let cheapest: RentalOffer | null = null
+  const prices = new Set<number | null>()
+  for (const offer of offers) {
+    const price = comparablePrice(offer)
+    prices.add(price)
+    if (price !== null && (!cheapest || price < comparablePrice(cheapest)!)) cheapest = offer
+  }
+  return {
+    portals: new Set(offers.map(offer => offer.source)).size,
+    adverts: offers.length,
+    cheapest: prices.size > 1 && !prices.has(null) ? cheapest : null,
+  }
+}

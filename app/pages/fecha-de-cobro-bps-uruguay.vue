@@ -14,11 +14,62 @@
     </h1>
 
     <p class="text-body-1 mb-6" style="max-width: 68ch">
-      El BPS no tiene un día único para todos: publica dos calendarios por mes —uno de prestaciones
-      de activos y otro de pasivos— y la fecha depende de la prestación y de dónde cobres. Acá está
-      el mecanismo, que no cambia de un mes al otro, y las cuatro formas de averiguar tu fecha en un
-      minuto.
+      El BPS no tiene un día único para todos: la fecha depende de la prestación y de dónde cobres.
+      Acá están las fechas del mes, las cuatro formas de averiguar la tuya con la cédula y las
+      reglas que no cambian de un mes al otro.
     </p>
+
+    <!-- El calendario del mes: sólo durante su mes -->
+    <section class="mb-6" data-testid="bps-calendario">
+      <template v-if="calendar">
+        <h2 class="text-h6 font-weight-bold mb-2">Cuándo paga el BPS en {{ calendar.label }}</h2>
+        <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+          Lo de pasivos y activos es el pago que corresponde a {{ calendar.paysFor }}. Donde hay dos
+          fechas, la segunda es el último día en que queda habilitado el cobro.
+        </p>
+        <VTable class="cu-mobile-cards mb-3">
+          <thead>
+            <tr>
+              <th scope="col">Cómo cobrás</th>
+              <th scope="col">Para quién</th>
+              <th scope="col">Cuándo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in calendar.rows" :key="row.id">
+              <td data-label="" class="font-weight-medium">{{ row.how }}</td>
+              <td data-label="Para quién" class="cu-cell-prose">{{ row.who }}</td>
+              <td data-label="Cuándo" class="font-weight-bold">{{ bpsPaymentRange(row) }}</td>
+            </tr>
+          </tbody>
+        </VTable>
+        <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
+          El BPS llama «empresas contratistas» a la red de cobranza. Estos son sus calendarios
+          oficiales del mes, en PDF:
+        </p>
+        <ul class="sources">
+          <li v-for="src in calendar.sources" :key="src.url">
+            <a :href="src.url" target="_blank" rel="noopener noreferrer" class="cu-link">
+              {{ src.label }}
+            </a>
+          </li>
+        </ul>
+      </template>
+      <template v-else>
+        <h2 class="text-h6 font-weight-bold mb-2">Las fechas de este mes</h2>
+        <p class="text-body-2 text-medium-emphasis mb-0" style="max-width: 68ch">
+          Todavía no cargamos acá el calendario de este mes: está en el
+          <a
+            href="https://www.bps.gub.uy/22437/calendario-de-cobros.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="cu-link"
+            >calendario de cobros del BPS</a
+          >. Como referencia, en 2026 el pago por banco cayó entre el 2 y el 4 de cada mes, salvo el
+          de abril, que se adelantó al 30 de marzo.
+        </p>
+      </template>
+    </section>
 
     <!-- El SMS, que es la vía más rápida -->
     <h2 class="text-h6 font-weight-bold mb-2">Averiguá tu fecha por SMS</h2>
@@ -28,7 +79,7 @@
     </p>
     <VRow class="mb-6">
       <VCol cols="12" md="5">
-        <VCard variant="flat" class="calc-card pa-5">
+        <VCard variant="flat" class="cu-surface pa-5">
           <VTextField
             v-model="cedula"
             label="Tu cédula"
@@ -44,12 +95,24 @@
         </VCard>
       </VCol>
       <VCol cols="12" md="7">
-        <VCard variant="flat" class="result-card pa-5 h-100">
+        <VCard variant="flat" class="cu-surface pa-5 h-100">
           <div class="text-overline mb-2">Mandá este mensaje al 1997</div>
           <p class="text-h5 font-weight-bold mb-2">
             <template v-if="smsText">{{ smsText }}</template>
             <template v-else>Escribí tu número de cédula.</template>
           </p>
+          <!-- El texto armado no servía de nada en el celular: había que copiarlo y abrir los
+               mensajes a mano (Clarity, 24/11/2026: toques sobre «SMS al 1997»). -->
+          <VBtn
+            v-if="smsText"
+            color="primary"
+            variant="flat"
+            prepend-icon="mdi-message-text-outline"
+            class="mb-3"
+            @click="openSms"
+          >
+            Abrir el mensaje
+          </VBtn>
           <p class="mb-0 text-medium-emphasis text-body-2">
             El BPS contesta con tu fecha y tu lugar de cobro. El mismo dato está en el servicio en
             línea «Consultar fecha y lugar de cobro de mis prestaciones».
@@ -71,7 +134,20 @@
         </thead>
         <tbody>
           <tr v-for="channel in BPS_CONSULT_CHANNELS" :key="channel.id">
-            <td data-label="Vía" class="font-weight-medium">{{ channel.name }}</td>
+            <td data-label="" class="font-weight-medium">
+              <a
+                v-if="channel.href"
+                :href="channel.href"
+                class="cu-link"
+                v-bind="
+                  channel.href.startsWith('http')
+                    ? { target: '_blank', rel: 'noopener noreferrer' }
+                    : {}
+                "
+                >{{ channel.name }}</a
+              >
+              <template v-else>{{ channel.name }}</template>
+            </td>
             <td data-label="Cómo">{{ channel.how }}</td>
             <td data-label="Cuándo">{{ channel.availability }}</td>
           </tr>
@@ -83,7 +159,7 @@
     <h2 class="text-h6 font-weight-bold mb-2">Tres reglas que no cambian</h2>
     <VRow class="mb-6">
       <VCol v-for="rule in RULES" :key="rule.title" cols="12" md="4">
-        <VCard variant="flat" class="step-card pa-4 h-100">
+        <VCard variant="flat" class="cu-surface pa-4 h-100">
           <div class="text-subtitle-1 font-weight-bold mb-1">{{ rule.title }}</div>
           <p class="text-body-2 text-medium-emphasis mb-0">{{ rule.detail }}</p>
         </VCard>
@@ -96,19 +172,19 @@
       <VTable density="comfortable" class="cu-mobile-cards">
         <tbody>
           <tr>
-            <td data-label="Modalidad">Banco o dinero electrónico</td>
+            <td data-label="">Banco o dinero electrónico</td>
             <td data-label="Dónde" class="font-weight-medium">
               Directo en la cuenta: {{ BPS_ELECTRONIC_INSTRUMENTS.join(', ') }}
             </td>
           </tr>
           <tr>
-            <td data-label="Modalidad">Presencial en Montevideo</td>
+            <td data-label="">Presencial en Montevideo</td>
             <td data-label="Dónde" class="font-weight-medium">
               Edificio Sede del BPS y red descentralizada: {{ BPS_NETWORKS_MONTEVIDEO.join(', ') }}
             </td>
           </tr>
           <tr>
-            <td data-label="Modalidad">Presencial en el interior</td>
+            <td data-label="">Presencial en el interior</td>
             <td data-label="Dónde" class="font-weight-medium">
               Red descentralizada de tu localidad: {{ BPS_NETWORKS_INTERIOR.join(', ') }}
             </td>
@@ -132,8 +208,7 @@
     <h2 class="text-h6 font-weight-bold mt-8 mb-2">De dónde sale esto</h2>
     <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
       Todo lo de arriba está contrastado contra el propio BPS. Última lectura: {{ verifiedAt }}. Las
-      fechas del mes no se copian acá a propósito: envejecen el 1.º del mes siguiente, así que la
-      del mes en curso se mira en el calendario oficial o con tu cédula.
+      fechas se muestran sólo durante el mes al que corresponden.
     </p>
     <ul class="sources mb-6">
       <li v-for="src in BPS_COBRO_SOURCES" :key="src.url">
@@ -177,20 +252,31 @@ import {
   BPS_NETWORKS_INTERIOR,
   BPS_NETWORKS_MONTEVIDEO,
   BPS_REQUIRED_DOCUMENTS,
+  bpsCalendarFor,
+  bpsPaymentRange,
+  cobroSmsHref,
   cobroSmsText,
 } from '~/utils/bpsPaymentDates'
 
 const localePath = useLocalePath()
 
+// El instante viaja en el payload: servidor y navegador eligen el mismo mes al hidratar.
+const now = useState('bps-cobro-now', () => Date.now())
+const calendar = computed(() => bpsCalendarFor(new Date(now.value)))
+
 const cedula = ref('')
 const smsText = computed(() => cobroSmsText(cedula.value))
+/** Opens the phone's messages with the text ready; the cédula never lands in an attribute. */
+function openSms() {
+  window.location.href = cobroSmsHref(cedula.value)
+}
 
 /** El mecanismo, que es lo único de esta página que sigue siendo cierto el mes que viene. */
 const RULES = [
   {
     title: 'Se paga vencido',
     detail:
-      'El pago que se cobra en un mes corresponde al mes anterior: en el calendario del BPS, lo que se cobra en setiembre de 2026 es lo de agosto de 2026.',
+      'El pago que se cobra en un mes corresponde al mes anterior: en el calendario del BPS, lo que se cobra en diciembre de 2026 es lo de noviembre de 2026.',
   },
   {
     title: 'Activos y pasivos van por separado',
@@ -300,14 +386,6 @@ useHead(() => ({
 .table-wrap {
   overflow-x: auto;
 }
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.cu-link:hover {
-  text-decoration: underline;
-}
 .sources {
   padding-left: 1.1rem;
   font-size: 0.9rem;
@@ -321,12 +399,5 @@ useHead(() => ({
 }
 .plain-list li {
   margin-bottom: 6px;
-}
-.calc-card,
-.result-card,
-.step-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
 }
 </style>

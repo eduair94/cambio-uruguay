@@ -117,7 +117,7 @@ describe('rental alert transport without network sends', () => {
     )
     expect(result.html).not.toContain('<script>')
     expect(result.html).toContain('&lt;script&gt;')
-    expect(result.html.match(/<li>/g)).toHaveLength(10)
+    expect(result.html.match(/>View listing<\/a>/g)).toHaveLength(10)
     expect(result.html).toContain('12 new listings')
     // La ficha existe sólo en español (defineI18nRoute en pages/alquileres/[key].vue); el catálogo
     // que enlaza "ver más" sí conserva el espejo del idioma del suscriptor.

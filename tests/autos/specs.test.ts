@@ -102,6 +102,15 @@ describe("carSpecsOf", () => {
     expect(carSpecsOf(detail({ "Marchas": "0" }))).toBeNull();
   });
 
+  it("drops a wheelbase that cannot belong to a car of that length", () => {
+    const wheelbase = (length: number, value: number) =>
+      carSpecsOf(detail({ "Largo x Altura x Ancho": `${length} mm x 1500 mm x 1700 mm`, "Distancia entre ejes": `${value} mm` }))?.wheelbaseMm;
+    expect(wheelbase(3566, 2870)).toBeNull(); // Mobi con la de otro auto
+    expect(wheelbase(5359, 2600)).toBeNull(); // Ranger
+    expect(wheelbase(3566, 2305)).toBe(2305);
+    expect(wheelbase(2695, 1867)).toBe(1867); // Smart
+  });
+
   it("drops a label it does not know and says nothing when nothing is recognised", () => {
     expect(carSpecsOf(detail({ "Marca": "Honda", "Modelo": "CR-V", "Cosa rara": "Sí" }))).toBeNull();
     expect(carSpecsOf(detail(undefined))).toBeNull();

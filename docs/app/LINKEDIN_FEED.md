@@ -12,6 +12,7 @@ un feed RSS que sirve el app. Sin job de pm2, sin base de datos y sin modelo de 
 | Día | Post |
 |---|---|
 | Fecha de temporada (`LINKEDIN_SEASONAL`, `MM-DD`) | ese post (hoy: aguinaldo de junio y de diciembre) |
+| El día siguiente al que el job escribe un informe del termómetro del mercado | ese informe (`termometroPost`): hasta cinco titulares tal como los escribió el job, con enlace a `/termometro-del-mercado-uruguay/<AAAA-MM>`. Una vez por mes; sus cifras son las del informe congelado, que no se reescribe |
 | Lunes | el dólar con números de esa mañana: venta más baja, mejor compra, BROU y la diferencia sobre US$ 1.000. Tres redacciones que rotan por semana |
 | Cualquier otro día, o un lunes sin datos confiables | el siguiente de `LINKEDIN_POSTS` (47 posts, casi siete semanas sin repetir) |
 
@@ -66,11 +67,12 @@ Para rearmarlo desde cero (modo *Classic*, no *Chat*):
    `https://cambio-uruguay.com/feeds/linkedin.xml` → *Create trigger*. (No usar "New feed item
    matches", que filtra por palabra.)
 3. **Then That** → buscar **LinkedIn** → *Connect* (pide entrar con la cuenta de LinkedIn) →
-   **Share an update** → en el mensaje dejar sólo el ingrediente `{{EntryContent}}` (borrar lo que
-   IFTTT precarga) → *Create action*.
-   - Variante con imagen: **Share an update with image**, mensaje `{{EntryContent}}` e imagen
-     `{{EntryImageUrl}}` (el feed trae la OG image de la página en `enclosure` y `media:content`).
-     Probarla una vez: si IFTTT no llena `EntryImageUrl`, volver a "Share an update".
+   **Share an update with image** → mensaje sólo `{{EntryContent}}` (borrar lo que IFTTT precarga)
+   e imagen `{{EntryImageUrl}}` → *Create action*.
+   - **Desde el 28/11/2026 cada post lleva su tarjeta** (`docs/app/SOCIAL_CARDS.md`): un grabado
+     dibujado para ese post con su primera oración encima (el lunes, las cifras del dólar). El feed
+     la trae en `enclosure` y `media:content`; sin `SOCIAL_CARD_SECRET` en `app/.env`, vuelve a la
+     OG image de la página.
    - No usar **Share a link**: el texto ya trae la URL al pie y quedaría duplicada.
 4. *Continue* → nombre del applet → apagar "Receive notifications when this Applet runs" → *Finish*.
 
@@ -126,3 +128,47 @@ todo el borde (`purge_everything` en `deploy.sh`): la consulta siguiente vuelve 
 
 Se verifica con `cf-cache-status: HIT` y un `Age` que crece durante el día, y en el log de nginx:
 las consultas de `IFTTT/1.0` dejan de aparecer salvo una por día o después de un deploy.
+
+**No alcanzó** (y por eso existe la sección siguiente): el 30/11/2026 IFTTT volvió a marcar el
+applet dos veces (16:32 y 20:17 UTC) con "The service took too long to respond". Ese día el feed
+llegó **19 veces al origen**: la copia del borde es por colo (IFTTT pregunta desde Virginia), cada
+deploy del app la borra con `purge_everything` (hubo muchos) y el lunes cada llegada hace tres
+lecturas al backend. El origen, un Nuxt en un VPS compartido con carga 12, tardaba hasta 4,8 s
+desde afuera y hasta 1,6 s en servir `robots.txt` desde adentro; esos minutos tenían 499 y 502.
+
+### El Worker de los feeds (desde el 30/11/2026)
+
+`cloudflare/feeds-worker/worker.js`, Worker `cambio-uruguay-feeds` en la ruta
+`cambio-uruguay.com/feeds/*`. **IFTTT nunca espera al origen**: cada feed (`linkedin.xml`,
+`x.xml`, `videos.xml`) tiene un Durable Object que guarda la última copia buena y contesta con
+ella (~200 ms desde Montevideo). El Durable Object se relee solo con una alarma cada `s-maxage` del
+origen, acotado a 30 s–5 min, y también cuando un pedido encuentra la copia vencida (sin esperarla).
+
+- Una respuesta que no es un RSS completo (200, XML, abre `<rss` y cierra `</rss>`) **no pisa** la
+  copia buena: queda en `x-feed-last-error` y se reintenta al minuto. Lo peor que puede pasar con
+  el origen caído es un ítem unos minutos tarde, nunca un timeout.
+- Ninguna purga lo borra y es uno solo para todo el mundo (no por colo).
+- La lectura del Durable Object lleva la cabecera `x-cambio-feeds-refresh: 1`: sin ella vuelve a
+  entrar al mismo Worker y se espera a sí misma hasta el timeout (pasó al subirlo: 9,2 s por
+  pedido). Con ella el Worker la deja seguir, pasa por la Cache Rule de `/feeds/*` y respeta el
+  `s-maxage` de arriba; el `EXPIRED` del borde ahora lo espera esa lectura en segundo plano.
+- Si el Durable Object falla o no tiene copia y el origen no contesta en 9 s, el Worker pasa el
+  pedido al origen como antes.
+- Cabeceras para medir: `x-feed-source: durable-object`, `x-feed-age` (segundos desde la última
+  lectura buena), `x-feed-fetched-at`, `x-feed-last-error(-at)`. Un `x-feed-age` de más de unos
+  minutos quiere decir que el origen no está devolviendo el feed.
+
+Subirlo y probarlo (desde la raíz, con `CLOUDFLARE_TOKEN` del `.env`, el token con permiso de
+Workers; **no corre en CI**, los secretos de Actions se filtraron el 30/11/2026):
+
+```bash
+npm run feeds_worker            # sube, engancha la ruta y exige que los tres salgan del DO
+npm run feeds_worker -- --check # sólo la prueba
+npm run feeds_worker -- --rollback  # saca la ruta: los feeds vuelven a salir del origen
+```
+
+Un cambio en un feed del app (`app/server/routes/feeds/*`) no necesita tocar el Worker: el
+contenido sigue saliendo del origen, el Worker sólo lo guarda. Un feed NUEVO sí: hay que sumarlo a
+`FEEDS` en `worker.js` y volver a subirlo, o sale del origen como antes. Lo vigila
+`tests/cloudflare/feeds_worker.test.ts`, que también falla si un feed de `app/server/routes/feeds/`
+no está en `FEEDS`.

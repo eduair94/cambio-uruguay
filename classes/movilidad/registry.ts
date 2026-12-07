@@ -89,11 +89,17 @@ const MONOPATIN_INCLUDE =
  * marca. Un falso negativo es una fila de más en el directorio; un falso positivo borra
  * monopatines reales de la banda.
  *
+ * Y el 5/12/2026, cuando las bicis de Facebook leídas en pesos dejaron de encabezar "más baratas",
+ * quedaron arriba piezas de MercadoLibre que la lista no conocía ("Rotor Disco Freno Bicicleta…",
+ * "Plato Cadena…", "Espejos…", "Juego Guardabarros…", "Horquilla Trasera Ebike…"): se sumaron esas
+ * palabras de apertura (y "juego" a secas, que ya cubre "juego de"), medidas contra las 2.967 filas
+ * guardadas de las dos categorías — sólo marcan esas nueve piezas.
+ *
  * El `^` funciona porque `matchesCategory` prueba `exclude` contra `norm(`${title} ${context}`)`,
  * que empieza exactamente donde empieza el título.
  */
 const PIEZA_ABRE_EL_TITULO =
-  /^(pantalla|panel|display|palanca|maneta|manija|pastilla|pastillas|faro|faros|sprocket|pinon|corona|biela|bielas|bolso|bolsa|mochila|canasto|canasta|llanta|llantas|camara|camaras|cubierta|cubiertas|neumatico|neumaticos|rueda|ruedas|guardabarro|guardabarros|cargador|cargadores|bateria|baterias|celda|celdas|controlador|acelerador|puno|punos|manubrio|asiento|sillin|portaequipaje|parrilla|soporte|funda|espejo|timbre|bocina|candado|bomba|inflador|motor|eje|rodamiento|tornillo|cable|cables|conector|velocimetro|odometro|casco|cascos|guantes|chaleco|alarma|gps|protector|cubre|adaptador|valvula|repuesto|repuestos|juego de)\b/;
+  /^(pantalla|panel|display|palanca|maneta|manija|pastilla|pastillas|faro|faros|sprocket|pinon|corona|biela|bielas|bolso|bolsa|mochila|canasto|canasta|llanta|llantas|camara|camaras|cubierta|cubiertas|neumatico|neumaticos|rueda|ruedas|guardabarro|guardabarros|cargador|cargadores|bateria|baterias|celda|celdas|controlador|acelerador|puno|punos|manubrio|asiento|sillin|portaequipaje|parrilla|soporte|funda|espejo|espejos|timbre|bocina|candado|bomba|inflador|motor|eje|rodamiento|tornillo|cable|cables|conector|velocimetro|odometro|casco|cascos|guantes|chaleco|alarma|gps|protector|cubre|adaptador|valvula|repuesto|repuestos|juego|proteccion|rotor|rotores|disco|discos|freno|frenos|plato|platos|amortiguador|amortiguadores|horquilla)\b/;
 
 const MONOPATIN_EXCLUDE_WORDS =
   /\b(bateria|baterias|cargador|cargadores|casco|cascos|cubierta|cubiertas|neumatico|neumaticos|camara( de aire)?|conversion|convertir|kit|accesorio|accesorios|moto|motos|motoneta|ciclomotor|triciclo|triciclos|cuatriciclo|cuatriciclos|yumbo|homologad\w*|empadronable|matricula|hoverboard|guante|guantes)\b/;

@@ -2,8 +2,8 @@
   <div class="import-cart-page">
     <VContainer>
       <!-- Header -->
-      <header class="text-center pt-2 pb-6 py-md-10">
-        <VChip class="mb-4" color="primary" size="small" variant="tonal">
+      <header class="cu-page-head text-center pt-0 pb-6 py-md-10">
+        <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
           <VIcon start size="small">mdi-cart-outline</VIcon>
           {{ t('importCart.tag') }}
         </VChip>
@@ -32,9 +32,9 @@
               <VBtn
                 v-if="store.items.length"
                 variant="text"
-                color="error"
-                size="small"
-                @click="store.clear()"
+                color="danger-ink"
+                prepend-icon="mdi-trash-can-outline"
+                @click="clearCart"
               >
                 {{ t('importCart.clear') }}
               </VBtn>
@@ -59,10 +59,11 @@
               v-for="line in result.lines"
               :key="line.item.id"
               :line="line"
-              @remove="store.removeItem"
+              @remove="removeLine"
               @qty="onQty"
             />
           </div>
+          <UndoSnackbar :undo="undo" testid="cart-undo" />
 
           <!-- Settings -->
           <VCard variant="outlined" class="mt-6 pa-4 settings-card">
@@ -78,13 +79,11 @@
               <VBtnToggle
                 v-model="store.settings.regime"
                 mandatory
-                density="comfortable"
-                variant="outlined"
-                divided
                 color="primary"
+                class="cu-btn-grid"
               >
-                <VBtn value="courier" size="small">{{ t('importCart.settings.courier') }}</VBtn>
-                <VBtn value="general" size="small">{{ t('importCart.settings.general') }}</VBtn>
+                <VBtn value="courier">{{ t('importCart.settings.courier') }}</VBtn>
+                <VBtn value="general">{{ t('importCart.settings.general') }}</VBtn>
               </VBtnToggle>
             </div>
 
@@ -97,13 +96,11 @@
                 <VBtnToggle
                   v-model="store.settings.origin"
                   mandatory
-                  density="comfortable"
-                  variant="outlined"
-                  divided
                   color="primary"
+                  class="cu-btn-grid"
                 >
-                  <VBtn value="usa" size="small">{{ t('importCart.settings.usa') }}</VBtn>
-                  <VBtn value="other" size="small">{{ t('importCart.settings.otherOrigin') }}</VBtn>
+                  <VBtn value="usa">{{ t('importCart.settings.usa') }}</VBtn>
+                  <VBtn value="other">{{ t('importCart.settings.otherOrigin') }}</VBtn>
                 </VBtnToggle>
               </div>
 
@@ -227,6 +224,27 @@ import { useAuthStore } from '~/stores/auth'
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const store = useImportCartStore()
+const undo = useUndo()
+const { t: tUndo } = useI18n({
+  useScope: 'local',
+  messages: {
+    es: { lineRemoved: 'Producto quitado del carrito', cleared: 'Carrito vaciado' },
+    en: { lineRemoved: 'Product removed from the cart', cleared: 'Cart emptied' },
+    pt: { lineRemoved: 'Produto removido do carrinho', cleared: 'Carrinho esvaziado' },
+  },
+})
+function offerUndo(text: string) {
+  const before = [...store.items]
+  undo.offer({ text, undo: () => (store.items = before) })
+}
+function removeLine(id: string) {
+  offerUndo(tUndo('lineRemoved'))
+  store.removeItem(id)
+}
+function clearCart() {
+  offerUndo(tUndo('cleared'))
+  store.clear()
+}
 const auth = useAuthStore()
 const { bestSell } = useExchangeRates()
 

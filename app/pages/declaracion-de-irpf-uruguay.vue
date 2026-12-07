@@ -5,14 +5,14 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Declaración de IRPF: ¿tenés que presentarla y cuándo cobrás la devolución?
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         La propia DGI arranca aclarando que
         <strong>la mayoría de las personas no está obligada</strong>. El problema es el borde: si
         tuviste dos empleadores, si no cobraste en diciembre o si facturaste por tu cuenta, sí. Y
         hay una regla de fechas que decide si cobrás la devolución este mes o el que viene.
       </p>
 
-      <VCard class="dates-card pa-5 pa-md-6" variant="flat">
+      <VCard class="cu-panel pa-5 pa-md-6" variant="flat">
         <div class="text-overline mb-3">
           Campaña {{ IRPF_CAMPAIGN.campaignYear }} · ingresos {{ IRPF_CAMPAIGN.incomeYear }}
         </div>
@@ -70,7 +70,7 @@
         Alcanza con caer en uno de estos casos.
       </p>
 
-      <VCard variant="flat" class="ok-card pa-5 mb-5">
+      <VCard variant="flat" class="ok-card cu-panel pa-5 mb-5">
         <div class="d-flex align-start">
           <VIcon icon="mdi-check-circle-outline" color="success" class="mr-3 mt-1" />
           <div>
@@ -81,7 +81,7 @@
       </VCard>
 
       <!-- La consulta que más impresiones trae: sin ingresos en el año. Respuesta primero. -->
-      <VCard id="sin-ingresos" variant="flat" class="ok-card pa-5 mb-5">
+      <VCard id="sin-ingresos" variant="flat" class="ok-card cu-panel pa-5 mb-5">
         <div class="d-flex align-start">
           <VIcon icon="mdi-cash-remove" color="success" class="mr-3 mt-1" />
           <div>
@@ -107,7 +107,7 @@
 
       <VRow>
         <VCol v-for="(c, i) in OBLIGATION_CASES" :key="i" cols="12" md="6">
-          <VCard variant="flat" class="case-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <VChip size="x-small" variant="tonal" :color="kindColor(c.kind)" class="mb-2">
               {{ kindLabel(c.kind) }}
             </VChip>
@@ -127,11 +127,11 @@
     <!-- Forms -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">Qué formulario te toca</h2>
-      <VCard variant="flat" class="results-card pa-0">
+      <VCard variant="flat" class="cu-panel pa-0">
         <VTable class="cu-mobile-cards" density="comfortable">
           <tbody>
             <tr v-for="f in IRPF_FORMS" :key="f.code">
-              <td data-label="Formulario" class="font-weight-medium form-code">{{ f.code }}</td>
+              <td data-label="" class="font-weight-medium form-code">{{ f.code }}</td>
               <td data-label="Para qué">{{ f.use }}</td>
             </tr>
           </tbody>
@@ -152,7 +152,7 @@
         {{ formatUYU(IRPF_MNI_MONTHLY_2026, 0) }}.
       </p>
 
-      <VCard variant="flat" class="results-card pa-0 mb-4">
+      <VCard variant="flat" class="cu-panel pa-0 mb-4">
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
             <tr>
@@ -199,7 +199,7 @@
       </p>
       <VRow class="mb-2">
         <VCol v-for="d in IRPF_DEDUCTIONS" :key="d.id" cols="12" md="6">
-          <VCard variant="flat" class="case-card pa-4 h-100">
+          <VCard variant="flat" class="cu-panel pa-4 h-100">
             <h4 class="text-subtitle-2 font-weight-bold mt-0 mb-1">{{ d.label }}</h4>
             <p class="mt-0 mb-0 text-medium-emphasis">{{ d.detail }}</p>
             <!--
@@ -226,7 +226,7 @@
       </VAlert>
 
       <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-3">Tres sueldos, con la cuenta hecha</h3>
-      <VCard variant="flat" class="results-card pa-0 mb-3">
+      <VCard variant="flat" class="cu-panel pa-0 mb-3">
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
             <tr>
@@ -238,7 +238,7 @@
           </thead>
           <tbody>
             <tr v-for="ex in examples" :key="ex.id">
-              <td data-label="Caso" class="font-weight-medium">{{ ex.label }}</td>
+              <td data-label="" class="font-weight-medium">{{ ex.label }}</td>
               <td data-label="Impuesto de escala" class="text-right">
                 {{ formatUYU(ex.estimate.tax, 0) }}
               </td>
@@ -261,19 +261,19 @@
 
       <VRow>
         <VCol cols="12" md="4">
-          <VCard variant="flat" class="case-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mt-0 mb-1">El mes del aguinaldo</h3>
             <p class="mt-0 mb-0 text-medium-emphasis">{{ IRPF_AGUINALDO_RULE }}</p>
           </VCard>
         </VCol>
         <VCol cols="12" md="4">
-          <VCard variant="flat" class="case-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mt-0 mb-1">El formulario 3100</h3>
             <p class="mt-0 mb-0 text-medium-emphasis">{{ IRPF_FORM_3100_RULE }}</p>
           </VCard>
         </VCol>
         <VCol cols="12" md="4">
-          <VCard variant="flat" class="case-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mt-0 mb-1">Pedir que no te retengan</h3>
             <p class="mt-0 mb-0 text-medium-emphasis">{{ IRPF_EXCLUSION_2026.rule }}</p>
           </VCard>
@@ -289,7 +289,7 @@
     <!-- Refund -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">La regla que decide cuándo cobrás</h2>
-      <VCard variant="flat" class="highlight-card pa-5 pa-md-6">
+      <VCard variant="flat" class="highlight-card cu-panel pa-5 pa-md-6">
         <p class="text-h6 font-weight-bold mb-2">
           Presentá antes del día {{ IRPF_CAMPAIGN.refundCutoffDay }}.
         </p>
@@ -305,7 +305,7 @@
       <h2 id="sale-negativo-title" class="text-h5 font-weight-bold mb-2">
         Si el IRPF sale negativo: es crédito, y así se cobra
       </h2>
-      <VCard variant="flat" class="ok-card pa-5 mb-5">
+      <VCard variant="flat" class="ok-card cu-panel pa-5 mb-5">
         <div class="d-flex align-start">
           <VIcon icon="mdi-cash-refund" color="success" class="mr-3 mt-1" />
           <p class="mt-0 mb-0">{{ IRPF_NEGATIVE_MEANING }}</p>
@@ -314,7 +314,7 @@
 
       <VRow class="mb-2">
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="case-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mt-0 mb-1">
               Por qué da a favor o en contra: el ajuste de diciembre
             </h3>
@@ -322,7 +322,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="case-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mt-0 mb-1">
               La devolución automática de junio (sin trámite)
             </h3>
@@ -348,7 +348,7 @@
       <p v-else class="text-medium-emphasis mt-0 mb-3" style="max-width: 72ch">
         La tabla de 2026 terminó; DGI publica la del año siguiente al abrir la campaña.
       </p>
-      <VCard variant="flat" class="results-card pa-0 mb-3">
+      <VCard variant="flat" class="cu-panel pa-0 mb-3">
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
             <tr>
@@ -379,13 +379,13 @@
 
       <VRow>
         <VCol cols="12" md="4">
-          <VCard variant="flat" class="case-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mt-0 mb-1">Cómo se cobra</h3>
             <p class="mt-0 mb-0 text-medium-emphasis">{{ IRPF_REFUND_HOW }}</p>
           </VCard>
         </VCol>
         <VCol cols="12" md="4">
-          <VCard variant="flat" class="case-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mt-0 mb-1">Si figura con observaciones</h3>
             <p class="mt-0 mb-2 text-medium-emphasis">{{ IRPF_REFUND_OBSERVATIONS }}</p>
             <p class="mt-0 mb-0 text-medium-emphasis">
@@ -394,7 +394,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="4">
-          <VCard variant="flat" class="case-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mt-0 mb-1">
               Si debés IRPF de otro año, la devolución se traba
             </h3>
@@ -416,14 +416,14 @@
         {{ RENTAL_CREDIT_BASIS }}
       </p>
 
-      <VCard variant="flat" class="highlight-card pa-5 pa-md-6 mb-5">
+      <VCard variant="flat" class="highlight-card cu-panel pa-5 pa-md-6 mb-5">
         <p class="text-overline mb-2">Texto Ordenado 2023 de DGI, art. 51 (Título 7)</p>
         <blockquote class="rental-credit-quote mb-0">“{{ RENTAL_CREDIT_QUOTE }}”</blockquote>
       </VCard>
 
       <VRow>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="case-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-1">
               ¿Y el {{ RENTAL_CREDIT_PCT_HISTORIC }} % que circula?
             </h3>
@@ -431,7 +431,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="case-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-1">
               Identificar al arrendador no es lo único que hace falta
             </h3>
@@ -443,7 +443,7 @@
       <h3 class="text-subtitle-1 font-weight-bold mt-5 mb-3">
         Quién puede reclamarlo, cómo, el tope y otros detalles confirmados con DGI
       </h3>
-      <VCard variant="flat" class="results-card pa-0 mb-3">
+      <VCard variant="flat" class="cu-panel pa-0 mb-3">
         <VTable class="cu-mobile-cards" density="comfortable">
           <tbody>
             <tr v-for="item in RENTAL_CREDIT_FACTS" :key="item.heading">
@@ -473,7 +473,7 @@
           {{ item.action }}
         </a>
       </div>
-      <VCard variant="flat" class="highlight-card pa-5 mb-4">
+      <VCard variant="flat" class="highlight-card cu-panel pa-5 mb-4">
         <h3 class="text-subtitle-1 font-weight-bold mt-0 mb-1">
           Las dos cifras que deciden: {{ IRPF_CREDIT_CADUCITY_YEARS }} años el crédito,
           {{ IRPF_DEBT_PRESCRIPTION_YEARS }} o {{ IRPF_DEBT_PRESCRIPTION_YEARS_EXTENDED }} la deuda
@@ -486,7 +486,7 @@
         <time :datetime="IRPF_PROCEDURES_VERIFIED_AT">{{ proceduresVerifiedAt }}</time
         >.
       </p>
-      <ul class="sources-list mt-0 mb-0">
+      <ul class="sources-list cu-list cu-sources mt-0 mb-0">
         <li v-for="key in ['refunds', 'form1102'] as const" :key="key">
           <a :href="IRPF_PROCEDURE_SOURCES[key]" target="_blank" rel="noopener noreferrer">
             {{ pastYears.additionalSources[key] }}
@@ -508,7 +508,7 @@
 
       <VRow class="mb-2">
         <VCol cols="12" md="5">
-          <VCard variant="flat" class="results-card pa-0 h-100">
+          <VCard variant="flat" class="cu-panel pa-0 h-100">
             <VTable class="cu-mobile-cards" density="comfortable">
               <thead>
                 <tr>
@@ -526,7 +526,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="7">
-          <VCard variant="flat" class="case-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mt-0 mb-2">Cómo se paga</h3>
             <p class="mt-0 mb-3 text-medium-emphasis">{{ IRPF_HOW_TO_PAY }}</p>
             <ul class="mt-0 mb-0 codes-list">
@@ -549,7 +549,7 @@
           En {{ latestMora.month }} de 2026 es {{ fmtPct(latestMora.pct) }} % mensual.
         </template>
       </p>
-      <VCard variant="flat" class="results-card pa-0 mb-3">
+      <VCard variant="flat" class="cu-panel pa-0 mb-3">
         <VTable class="cu-mobile-cards" density="compact">
           <thead>
             <tr>
@@ -582,7 +582,7 @@
 
       <VRow>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="highlight-card pa-5 h-100">
+          <VCard variant="flat" class="highlight-card cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mt-0 mb-1">
               No podés pagar todo: convenio con {{ IRPF_CONVENIO.minUpfrontPct }} % de entrega
             </h3>
@@ -591,7 +591,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="case-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mt-0 mb-1">
               Presentar tarde tiene su propia multa:
               {{ formatUYU(IRPF_LATE_FILING_FINE.amount, 0) }}
@@ -610,7 +610,7 @@
         La mora se configura <strong>por el solo vencimiento del plazo</strong>: no hace falta que
         DGI te intime ni que te enteres. La multa escala con el atraso.
       </p>
-      <VCard variant="flat" class="results-card pa-0">
+      <VCard variant="flat" class="cu-panel pa-0">
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
             <tr>
@@ -669,21 +669,15 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath('/guias/como-funciona-el-irpf-uruguay')" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath('/guias/como-funciona-el-irpf-uruguay')">
           Cómo funciona el IRPF
-        </VBtn>
-        <VBtn :to="localePath('/herramientas/calculadora-irpf')" variant="tonal" size="small">
-          Calculadora de IRPF
-        </VBtn>
-        <VBtn
-          :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/herramientas/calculadora-irpf')"> Calculadora de IRPF </RowItem>
+        <RowItem :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')">
           ¿Prescriben las deudas con el Estado?
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->
@@ -693,7 +687,7 @@
         Contrastado el {{ verifiedAt }}. Esta página es informativa: lo que resuelve DGI es lo que
         vale.
       </p>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list cu-sources">
         <li v-for="s in DGI_SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -702,7 +696,7 @@
         Las cifras de retención, devoluciones, cuotas, recargos y convenio se leyeron el
         {{ casosVerifiedAt }} en estas publicaciones:
       </p>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list cu-sources">
         <li v-for="s in IRPF_CASOS_SOURCES" :key="s.id">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
           <span class="text-medium-emphasis"> ({{ s.publisher }})</span>
@@ -951,7 +945,7 @@ useHead(() => ({
   border-color: rgba(var(--v-theme-primary), 0.8);
 }
 .case-link .text-overline {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   line-height: 1.6;
   margin-bottom: 0.25rem;
 }
@@ -974,33 +968,6 @@ useHead(() => ({
 
 .irpf-page {
   max-width: 1180px;
-}
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
-
-.dates-card,
-.results-card,
-.case-card,
-.ok-card,
-.highlight-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .dates-card,
-.v-theme--light .results-card,
-.v-theme--light .case-card,
-.v-theme--light .ok-card,
-.v-theme--light .highlight-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
 }
 .ok-card {
   border-color: rgba(var(--v-theme-success), 0.45);
@@ -1040,15 +1007,9 @@ useHead(() => ({
 .rental-credit-quote {
   margin: 0;
   padding-left: 1rem;
-  border-left: 3px solid rgba(var(--v-theme-primary), 0.5);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   font-size: 1.05rem;
   font-style: italic;
   line-height: 1.6;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

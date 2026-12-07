@@ -10,6 +10,7 @@ import {
 } from './utils/sitemapFilters'
 import { extraMessagesVersion } from './i18n/extraMessagesVersion'
 import { I18N_MESSAGE_SOURCES, i18nMessagesVersion } from './i18n/messagesVersion'
+import { hashedChunkFileNames, letBuildAssetsFallThrough } from './utils/deploySkew'
 
 // The machine-translated messages, served as public JSON (i18n/locales/extra.ts explains why
 // they are not bundled). The hash goes in their URL so a deploy with new copy is a new URL.
@@ -73,6 +74,13 @@ const TRANSLATED_ADVERTS_DISALLOW = [
   // Windows Chrome from the US, Brazil, Colombia, Malaysia, Hong Kong, Russia and China. The bare
   // comparison page stays open.
   '/autos-usados-uruguay/comparar?',
+  // Lo mismo en motos (2026-11-23): la ficha de cada aviso traducida y la comparación con
+  // selección (`?motos=<key>`). Las fichas por MODELO traducidas siguen abiertas: no van acá.
+  '/*/motos-usadas-uruguay/aviso/',
+  '/motos-usadas-uruguay/comparar?',
+  // Y en computadoras (2026-11-24): la ficha de cada aviso traducida. Vence en días y responde en
+  // los 38 idiomas; la española sigue abierta (noindex, follow), como las de autos y motos.
+  '/*/computadoras-usadas-uruguay/aviso/',
 ]
 // The rules every crawler gets (the `*` group and the search-engine group below). /_nuxt/ serves
 // the public JS, CSS and fonts needed to render the site, so it is never here.
@@ -130,6 +138,55 @@ const PREPAINT_CONSENT_SCRIPT =
   '(function(){try{var m=document.cookie.match(/(?:^|;\\s*)cu_consent=([^;]*)/),' +
   'v=m&&decodeURIComponent(m[1]).match(/^("?)(granted|denied)\\1$/);' +
   "if(v)document.documentElement.setAttribute('data-cu-consent',v[2])}catch(e){}})()"
+
+// The saved theme (utils/theme.ts). The edge caches ONE light HTML per URL and Vuetify switches to
+// dark only after hydration, so a reader who chose dark saw the whole page flash white on every
+// load. Before the <body> is painted this reads localStorage `cu_theme` (`system` follows the OS)
+// and, when it resolves to dark, marks <html data-theme="dark" data-theme-pending> and swaps every
+// `v-theme--light` class the parser inserts for `v-theme--dark`: a MutationObserver callback runs
+// before the next paint, so the first frame already carries Vuetify's dark classes — and with them
+// the ~300 site rules keyed on `.v-theme--dark` (the app bar paints `#fff !important` under the
+// light class; re-aiming the palette alone left it white, 2026-12-05). Only explicit
+// `theme="dark"` props exist, so no element is meant to stay light. Vue does not patch classes on
+// hydration, and `useThemeMode().init()` switches Vuetify for real and removes the mark, which
+// disconnects the observer. critical.css paints the body dark and the Vuetify plugin's style
+// (darkPrepaintCss) covers `:root`. A literal, like the scripts below;
+// tests/unit/themePrepaint.test.ts runs this exact string and checks the key, the attribute and the
+// class swap against utils/theme.ts.
+const PREPAINT_THEME_SCRIPT =
+  '(function(){try{var m=window.localStorage.getItem("cu_theme");' +
+  'if(!(m==="dark"||(m==="system"&&window.matchMedia&&' +
+  'window.matchMedia("(prefers-color-scheme: dark)").matches)))return;' +
+  'var e=document.documentElement,c=document.getElementsByClassName("v-theme--light"),' +
+  'f=function(){for(var a=[].slice.call(c),i=0;i<a.length;i++)' +
+  'a[i].classList.replace("v-theme--light","v-theme--dark")},' +
+  'o=new MutationObserver(function(){if(!e.hasAttribute("data-theme-pending"))return o.disconnect();f()});' +
+  'e.setAttribute("data-theme","dark");e.setAttribute("data-theme-pending","");' +
+  'o.observe(e,{childList:true,subtree:true,attributes:true,' +
+  'attributeFilter:["class","data-theme-pending"]})}catch(_){}})()'
+
+// The A/B arms (utils/abTests.ts, docs/analytics/AB_TESTS.md). Same reason as the consent script:
+// the edge keeps ONE copy of the HTML per URL, so the server cannot split visitors. Before the
+// <body> is painted this reads (or creates) a random browser id in localStorage `cu_ab` and marks
+// <html data-ab-<test>="a|b"> for each test inside its UTC date window; CSS shows the arm, so no
+// variant ever moves a painted page. FNV-1a of `<id>:<test>` plus Murmur3's final mix (FNV's low
+// bit is only the parity of the characters: without the mix the arms of two tests came out
+// perfectly correlated) — one salt per test, so the arms of two tests are independent. A program-driven browser (navigator.webdriver: e2e, honest bots) gets
+// no mark and sees the control. Blocked storage throws inside the try: no mark, control.
+// A literal, like the consent script; tests/unit/abTests.test.ts runs this exact string and checks
+// the list and the hash against AB_TESTS.
+const PREPAINT_AB_SCRIPT =
+  '(function(){try{if(navigator.webdriver)return;var s=window.localStorage,k="cu_ab",' +
+  'v=s.getItem(k);if(!v||!/^[a-z0-9]{12,40}$/.test(v)){v="";' +
+  'while(v.length<16)v+=Math.random().toString(36).slice(2);v=v.slice(0,16);s.setItem(k,v)}' +
+  'var d=new Date().toISOString().slice(0,10),' +
+  't=[["jubilaciones","2026-11-28","2027-02-15"],["seguimiento","2026-11-28","2027-01-31"]],' +
+  'e=document.documentElement;' +
+  'for(var i=0;i<t.length;i++){if(d<t[i][1]||d>t[i][2])continue;' +
+  'var x=v+":"+t[i][0],h=2166136261;for(var j=0;j<x.length;j++){h^=x.charCodeAt(j);' +
+  'h=Math.imul(h,16777619)>>>0}h^=h>>>16;h=Math.imul(h,2246822507);h^=h>>>13;' +
+  'h=Math.imul(h,3266489909);h^=h>>>16;e.setAttribute("data-ab-"+t[i][0],h&1?"b":"a")}}' +
+  'catch(_){}})()'
 
 export default defineNuxtConfig({
   // Keep opt-in validation/CI builds isolated from a running dev server or another staging build.
@@ -333,7 +390,15 @@ export default defineNuxtConfig({
       // Marca <html data-cu-consent> antes del primer pintado si el visitante ya decidió sobre
       // las cookies, lo único que el HTML compartido del borde no puede saber; critical.css no
       // pinta el aviso ya decidido. Ver PREPAINT_CONSENT_SCRIPT, arriba.
-      script: [{ innerHTML: PREPAINT_CONSENT_SCRIPT, tagPosition: 'head' }],
+      script: [
+        // Pinta oscuro desde el primer cuadro a quien eligió el tema oscuro. Ver
+        // PREPAINT_THEME_SCRIPT, arriba.
+        { innerHTML: PREPAINT_THEME_SCRIPT, tagPosition: 'head' },
+        { innerHTML: PREPAINT_CONSENT_SCRIPT, tagPosition: 'head' },
+        // Reparte los brazos de los experimentos A/B antes del primer pintado. Ver
+        // PREPAINT_AB_SCRIPT, arriba.
+        { innerHTML: PREPAINT_AB_SCRIPT, tagPosition: 'head' },
+      ],
     },
   },
 
@@ -347,10 +412,21 @@ export default defineNuxtConfig({
   // legacy-vuetify.css restores the MD2 elevation shadows + overline/button case.
   css: [
     '~/assets/variables.scss',
+    // Tokens and primitives first: every other global sheet and every page may use them
+    // (docs/app/ESTILOS.md).
+    '~/assets/css/tokens.css',
+    '~/assets/css/primitives.css',
     '@mdi/font/css/materialdesignicons.min.css',
     '~/assets/css/critical.css',
     '~/assets/css/legacy-vuetify.css',
+    // El aspecto de todo plegable (VExpansionPanels), en capa: DESIGN.md, «Collapsibles».
+    '~/assets/css/collapsibles.css',
+    '~/assets/css/dialogs.css',
+    '~/assets/css/records.css',
+    '~/assets/css/listing-cards.css',
     '~/assets/css/responsive-tables.css',
+    // En el teléfono las pestañas se acomodan en filas en vez de esconderse: DESIGN.md, «Tabs».
+    '~/assets/css/tabs.css',
   ],
   // Server Configuration
   devServer: {
@@ -531,21 +607,24 @@ export default defineNuxtConfig({
     // 301 de `lowercase-routes.ts` (grafía de /historico y /sucursales) hereda el
     // `s-maxage` de su familia: queda fijado en el borde 10 min / 1 h, y es permanente por
     // diseño, así que no importa.
-    // guias: s-maxage=86400
+    // guias: s-maxage=86400 las guías, 3600 el índice. El índice (/guias) se ordena por las
+    // visitas que el job de analítica publica una vez por día: con 24 h, la copia que el borde
+    // guardó justo después de un deploy —antes de que existiera el orden— se quedó un día entero
+    // mostrando la lista por fecha (medido el 2026-12-03, el día en que salió).
     '/guias': {
-      headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=86400' },
+      headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=3600' },
     },
     '/guias/**': {
       headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=86400' },
     },
     '/en/guias': {
-      headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=86400' },
+      headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=3600' },
     },
     '/en/guias/**': {
       headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=86400' },
     },
     '/pt/guias': {
-      headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=86400' },
+      headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=3600' },
     },
     '/pt/guias/**': {
       headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=86400' },
@@ -782,6 +861,15 @@ export default defineNuxtConfig({
     '/pt/comisiones-de-transferencia-uruguay': {
       headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=21600' },
     },
+    '/cambiar-dolares-itau-prex-uruguay': {
+      headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=21600' },
+    },
+    '/en/cambiar-dolares-itau-prex-uruguay': {
+      headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=21600' },
+    },
+    '/pt/cambiar-dolares-itau-prex-uruguay': {
+      headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=21600' },
+    },
     '/alquilar-estando-en-clearing': {
       headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=21600' },
     },
@@ -938,6 +1026,11 @@ export default defineNuxtConfig({
         'Content-Type': 'application/json',
       },
     },
+    // ChatGPT plugin directory: OpenAI reads this token as plain text to prove we own the
+    // domain of mcp.cambio-uruguay.com (integrations/chatgpt-plugin/README.md).
+    '/.well-known/openai-apps-challenge': {
+      headers: { 'cache-control': 'max-age=300', 'Content-Type': 'text/plain; charset=utf-8' },
+    },
   },
 
   hooks: {
@@ -945,6 +1038,20 @@ export default defineNuxtConfig({
       // Nitro's development worker needs its own entry and IPC bridge for HMR.
       // Only production workers join PM2's shared socket after warming SSR.
       if (!config.dev) config.entry = fileURLToPath(new URL('./server/entry.ts', import.meta.url))
+      // Old tabs ask for client files a later deploy kept on disk but Nitro would 404 by itself;
+      // server/routes/_nuxt/[...path].ts serves them (utils/deploySkew.ts, half 1).
+      if (!config.dev && !letBuildAssetsFallThrough(config.publicAssets))
+        throw new Error('[deploy-skew] no public asset directory for /_nuxt/ to make fallthrough')
+    },
+    'nitro:init'(nitro) {
+      // A worker of the previous build must never load this build's server chunks under the same
+      // name (utils/deploySkew.ts, half 2): every chunk name carries its content hash.
+      nitro.hooks.hook('rollup:before', (_nitro, config) => {
+        const outputs = Array.isArray(config.output) ? config.output : [config.output]
+        for (const output of outputs) {
+          if (output) output.chunkFileNames = hashedChunkFileNames(output.chunkFileNames as never)
+        }
+      })
     },
   },
 
@@ -971,9 +1078,15 @@ export default defineNuxtConfig({
     // Client assets stay minified by Vite. Minifying the private Node server
     // bundle adds substantial CPU/RAM cost without reducing browser payloads.
     minify: false,
-    // Deploys run from app/ after `npm install`; the output is never shipped as
-    // a standalone artifact. Avoid the expensive dependency trace/copy pass and
-    // let Node resolve production packages from app/node_modules at runtime.
+    // Avoid the expensive dependency trace/copy pass and let Node resolve
+    // production packages from app/node_modules at runtime. The bundle then
+    // names those packages by ABSOLUTE path, so it only runs at the path it was
+    // built at: since 2026-11-27 CI builds at the server's path
+    // (/root/cambio-uruguay, bind-mounted) and scripts/externals-versions.mjs
+    // makes the server refuse a build whose package versions differ from its
+    // own app/node_modules. Turning tracing on would make the output
+    // self-contained, but changes how every server dependency resolves: it needs
+    // its own verified build.
     externals: {
       trace: false,
     },
@@ -1066,6 +1179,10 @@ export default defineNuxtConfig({
       '*/10 * * * *': ['alerts:check'],
       // Rental subscriptions use a Mongo lease and a per-channel outbox across both workers.
       '2,12,22,32,42,52 * * * *': ['rentals:alerts'],
+      // :25 de cada hora: si el dato de un aviso por tema cambió de estado (el aumento de las
+      // jubilaciones, con un deploy), un correo a cada aviso confirmado. Reclamo atómico por
+      // suscriptor: los dos workers la corren y nadie recibe dos (server/tasks/topics/notify.ts).
+      '25 * * * *': ['topics:notify'],
       // :51 y :56 de cada hora: recalienta el memo de /api/rentals (portada sin filtros, Montevideo,
       // Canelones, Maldonado y página 2) justo después de que el backend escribe la horaria de
       // alquileres (pm2 currency-rentals-hourly, :47 UTC) y lejos de rentals:alerts (:52). Los dos
@@ -1342,9 +1459,10 @@ export default defineNuxtConfig({
         },
       },
     ],
-    // NOT '@vueuse/motion/nuxt': it registered the v-motion directive app-wide, putting
-    // @vueuse/motion + popmotion (~30 KB) in every page's entry chunk for one page. The home
-    // registers the directive itself (pages/index.vue).
+    // No animation module: motion is Motion (motion.dev) imported where it is used —
+    // `motion/mini`'s `animate` over the Web Animations API plus `inView`/`stagger`, a few KB in
+    // the entry for `v-reveal` and the page arrival (plugins/reveal.ts, plugins/page-arrive.client.ts).
+    // '@vueuse/motion/nuxt' put @vueuse/motion + popmotion (~30 KB) in every page's entry chunk.
   ],
 
   // Web Vitals tracking
@@ -1508,7 +1626,7 @@ export default defineNuxtConfig({
     },
     // Rendered cards, per worker, bounded in BYTES. Without this the module caches in Nitro's root
     // memory storage, which never evicts: each distinct card URL stayed as base64 for its 3-day
-    // TTL, on a heap capped at 512 MB (ecosystem.config.cjs). A count alone bounds nothing, since
+    // TTL, on a heap capped at 1024 MB (ecosystem.config.cjs). A count alone bounds nothing, since
     // an entry weighs what its card weighs; with `maxSize` unstorage's lru-cache driver measures
     // each entry, ~350 ordinary cards fit, and the least recently used one goes first. Only clean
     // card URLs get this far (server/middleware/og-image-locale.ts redirects any with a query).
@@ -1583,24 +1701,41 @@ export default defineNuxtConfig({
     },
     // Server-side API URL (for SSR requests)
     apiBaseServer: process.env.NUXT_API_BASE_SERVER || 'http://104.234.204.107:3528',
+    // Signs the image URL of every post in /feeds/x.xml and /feeds/linkedin.xml (utils/socialCards.ts).
+    // The SAME value as SOCIAL_CARD_SECRET in the root .env: the API refuses to draw a card whose
+    // signature it cannot check. Empty: the feeds fall back to the page's OG image.
+    socialCardSecret: process.env.SOCIAL_CARD_SECRET || '',
     // Server-side proxy that resolves eBay item metadata (FlareSolverr-backed)
     // for the import-cart "add from URL" flow. eBay's Akamai bot shield 403s a
     // direct server fetch, so we hit this proxy for ebay.* hosts. Baked from .env
     // at build (pm2 runtime env is empty); unset -> eBay falls back to the
     // best-effort HTML scrape (which currently yields nothing).
     ebayApiUrl: process.env.EBAY_ITEM_API_URL || '',
-    // Optional shared-secret gate for POST /api/drivers/ingest (manual/cron
-    // trigger for the daily driver ingest). Unset -> endpoint is open, mirroring
-    // /api/blog/generate's NUXT_BLOG_GENERATE_TOKEN pattern.
+    // Shared-secret gate for POST /api/drivers/ingest and /api/analysis/backfill
+    // (server/utils/requireSharedToken.ts). Unset -> both routes answer 503: fail closed.
     driversIngestToken: process.env.NUXT_DRIVERS_INGEST_TOKEN || '',
+    // Same gate for POST /api/blog/generate. It used to read process.env at request time, which is
+    // empty under pm2 here, so the route was open in production. Unset -> 503.
+    blogGenerateToken: process.env.NUXT_BLOG_GENERATE_TOKEN || '',
     // Token compartido con la API (`API_ADMIN_TOKEN` del backend) para las rutas /admin/* de las
     // claves de empresas (server/utils/apiAdmin.ts). Sólo servidor; se hornea en el build.
     apiAdminToken: process.env.NUXT_API_ADMIN_TOKEN || '',
+    // Firma de la prueba de trabajo de los formularios públicos que mandan correo (alertas sin
+    // cuenta, server/utils/proofOfWork.ts). Sin valor propio se deriva de apiAdminToken.
+    botCheckSecret: process.env.NUXT_BOT_CHECK_SECRET || '',
     // Comma-separated emails allowed to read /api/search-console (the private Search Console
     // dashboard). Baked from .env at build like everything else here — pm2's runtime env is empty,
     // so a process.env read would be undefined in prod. UNSET MEANS THE ROUTE 503s, on purpose:
     // the failure mode of an open default is publishing every query the site ranks for.
     adminEmails: process.env.NUXT_ADMIN_EMAILS || '',
+    // The admin gate also pins WHO signed in, not just the address the token claims: the Google `sub`
+    // of the owner's account(s), comma-separated. The Firebase Admin key of this project leaked on
+    // 2026-11-30 and can forge everything else (server/utils/requireAdmin.ts). Unset -> 503.
+    adminGoogleSubs: process.env.NUXT_ADMIN_GOOGLE_SUBS || '',
+    // Accounts that browse without ads without paying (the site's owners), on top of the admin
+    // allowlist above, which already gets it. Separate so an owner account can skip the ads without
+    // getting the private dashboards. server/utils/adFreeOwners.ts.
+    adFreeEmails: process.env.NUXT_AD_FREE_EMAILS || '',
     // NOTE: predictionsIngestToken / POST /api/predictions/ingest is gone — the daily AI
     // price-lean + external-forecast record moved to the backend (classes/predictions/*, pm2
     // currency-predictions). The manual trigger it provided is now, on the VPS:
@@ -1627,9 +1762,9 @@ export default defineNuxtConfig({
       userAgent:
         process.env.REDDIT_USER_AGENT || 'nodejs:cambio-uruguay:v1.0 (+https://cambio-uruguay.com)',
     },
-    // Shared secret gating POST /api/reddit-sentiment/refresh (manual backfill). Must live in
-    // runtimeConfig, not process.env: pm2's runtime env is empty here, so a process.env check
-    // would read undefined in prod and leave an endpoint that spends Reddit + AI calls open.
+    // Shared secret gating POST /api/reddit-sentiment/refresh, /api/reddit-topics/refresh and
+    // /api/advertencias-bcu/refresh. Must live in runtimeConfig, not process.env: pm2's runtime env
+    // is empty here, so a process.env check would read undefined in prod. Unset -> 503.
     redditRefreshToken: process.env.NUXT_REDDIT_REFRESH_TOKEN || '',
     // User data store + Firebase Admin (server-only secrets)
     mongoUri: process.env.MONGO_URI || '',
@@ -1647,6 +1782,20 @@ export default defineNuxtConfig({
       // Optional admin chat id for ops alerts (e.g. withdraw:iva-check re-verify).
       // Empty -> watchdog records state + logs but sends no Telegram.
       adminChatId: process.env.TELEGRAM_ADMIN_CHAT_ID || '',
+    },
+    // El aporte único que deja la cuenta sin anuncios 12 meses (/cuenta/sin-publicidad,
+    // server/utils/adFreeStore.ts). Sólo servidor; se hornea en el build como todo lo demás. Sin
+    // credenciales el proveedor no aparece en la página y su checkout contesta 503.
+    adFree: {
+      mercadopagoAccessToken: process.env.MERCADOPAGO_ACCESS_TOKEN || '',
+      // "Clave secreta" de la sección Webhooks del panel de la aplicación: firma `x-signature`.
+      mercadopagoWebhookSecret: process.env.MERCADOPAGO_WEBHOOK_SECRET || '',
+      paypalClientId: process.env.PAYPAL_CLIENT_ID || '',
+      paypalClientSecret: process.env.PAYPAL_CLIENT_SECRET || '',
+      // Id del webhook dado de alta en developer.paypal.com: sin él no se puede verificar la firma
+      // y el endpoint rechaza todo aviso (la vuelta del checkout sigue confirmando igual).
+      paypalWebhookId: process.env.PAYPAL_WEBHOOK_ID || '',
+      paypalEnv: process.env.PAYPAL_ENV === 'sandbox' ? 'sandbox' : 'live',
     },
     // Discord OAuth2 login (server-side code exchange -> Firebase custom token).
     // Secrets are server-only; the client never sees clientSecret.
@@ -1744,6 +1893,12 @@ export default defineNuxtConfig({
       // se firma con su copia y su URL revisadas en un commit, no con una env suelta.
       sponsorships: {
         homeRow: process.env.NUXT_PUBLIC_SPONSORSHIPS_HOME_ROW || '',
+      },
+      // Qué medios de pago del aporte sin anuncios están configurados: la página sólo ofrece esos.
+      // Booleanos derivados de las credenciales privadas de arriba, nunca las credenciales.
+      adFree: {
+        mercadopago: Boolean(process.env.MERCADOPAGO_ACCESS_TOKEN),
+        paypal: Boolean(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET),
       },
       // Enlaces de afiliado (utils/affiliates.ts), una clave por id en camelCase. NUNCA en el
       // repo: un enlace de afiliado con el id de la cuenta adentro es media credencial. Vacío ->

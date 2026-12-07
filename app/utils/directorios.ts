@@ -147,6 +147,8 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
       '/evolucion-precio-autos-usados-uruguay',
       '/autos-chocados-y-con-deuda-uruguay',
       '/cuanto-vale-mi-auto-uruguay',
+      '/calculadora-de-patente-uruguay',
+      '/comparativa-tasadores-de-autos-uruguay',
       '/que-auto-comprar-uruguay',
       '/comparar-autos-usados-uruguay',
       '/vender-mi-auto-uruguay',
@@ -162,6 +164,8 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     icon: 'mdi-motorbike',
     unidad: 'avisos',
     fuente: 'relevado',
+    // El tasador lee los mismos avisos: cuánto se pide por una moto como la tuya y si está cara.
+    analisis: Object.freeze(['/cuanto-vale-mi-moto-uruguay']),
   },
   {
     id: 'movilidad',
@@ -235,6 +239,48 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     // Habla por producto, cada uno con su banda y su fecha: no hay un total que publicar.
     unidad: 'productos',
     fuente: 'sin-cifra',
+  },
+  {
+    id: 'computadoras',
+    to: '/computadoras-usadas-uruguay',
+    familia: 'compras',
+    titulo: 'Computadoras usadas',
+    queCompara:
+      'Notebooks, PCs y piezas usadas, cada PC comparada contra lo que salen hoy sus mismas piezas nuevas y usadas.',
+    icon: 'mdi-laptop',
+    // La página imprime "{{ payload.total }} avisos" de la vista por defecto, que son las
+    // computadoras enteras: las piezas sueltas se ven pidiéndolas.
+    unidad: 'avisos',
+    fuente: 'relevado',
+    tambien: Object.freeze([
+      { to: '/oportunidades-computadoras-usadas-uruguay', label: 'Oportunidades' },
+      { to: '/precios-componentes-pc-uruguay', label: 'Precios de componentes' },
+    ]),
+    // El informe de notebooks se calcula con los avisos de este directorio.
+    analisis: Object.freeze(['/precios-notebooks-usadas-uruguay']),
+  },
+  {
+    id: 'cortacesped',
+    to: '/cortadoras-de-cesped-uruguay',
+    familia: 'compras',
+    titulo: 'Cortadoras de césped y tractores',
+    queCompara:
+      'Tractores cortacésped, cortadoras y robots nuevos y usados, con motor, ancho de corte y el precio típico de cada tipo.',
+    icon: 'mdi-mower',
+    // La página imprime "{{ payload.total }} avisos" de la vista sin filtros.
+    unidad: 'avisos',
+    fuente: 'relevado',
+  },
+  {
+    id: 'emprendimientos',
+    to: '/emprendimientos-de-instagram-uruguay',
+    familia: 'compras',
+    titulo: 'Emprendimientos de Instagram',
+    queCompara:
+      'Emprendimientos uruguayos que venden por Instagram, por rubro y departamento, con sus fotos y cuándo publicaron.',
+    icon: 'mdi-instagram',
+    unidad: 'emprendimientos',
+    fuente: 'relevado',
   },
   {
     id: 'tiendas',

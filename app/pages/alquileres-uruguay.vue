@@ -9,9 +9,9 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
 <template>
   <VContainer class="rentals pt-1 pt-sm-4" :class="{ 'rentals--mobile': smAndDown }">
     <VBreadcrumbs :items="breadcrumbs" density="compact" class="rentals-breadcrumbs px-0 py-1" />
-    <div class="rentals-workspace">
+    <div class="rentals-workspace cu-listing">
       <header class="rentals-head">
-        <h1>{{ t('title') }}</h1>
+        <h1 class="cu-section-title">{{ t('title') }}</h1>
         <p class="rentals-lead">{{ t('subtitle') }}</p>
         <!--
           Sin enlaces propios acá: las otras búsquedas de vivienda y las guías de antes de alquilar
@@ -33,9 +33,11 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
         }}</VAlert>
       </header>
       <aside class="rentals-sidebar" :aria-label="t('mobileFilters')">
+        <!-- Con el mapa a pantalla completa la columna de filtros queda debajo: ahí los filtros
+             son el mismo popup del celular, también en escritorio, y se abren encima del mapa. -->
         <SearchFilters
           v-model:open="mobileFiltersOpen"
-          :mobile="smAndDown"
+          :mobile="smAndDown || mapFullscreen"
           :query="query"
           :departments="data?.facets.departments ?? []"
           :neighborhoods="neighborhoodFacets"
@@ -47,7 +49,21 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
         />
       </aside>
       <div class="rentals-content">
-        <div v-if="smAndDown" class="rentals-mobile-bar" data-testid="rental-mobile-toolbar">
+        <!-- La barra se pega bajo la cabecera al bajar: la sombra aparece sólo entonces (este
+             marcador de alto cero dice cuándo). En reposo no lleva línea: separaba la barra del
+             contador como si fueran dos páginas. -->
+        <div
+          v-if="smAndDown"
+          ref="mobileBarSentinel"
+          class="rentals-mobile-bar__sentinel"
+          aria-hidden="true"
+        />
+        <div
+          v-if="smAndDown"
+          class="rentals-mobile-bar"
+          :class="{ 'is-stuck': mobileBarStuck }"
+          data-testid="rental-mobile-toolbar"
+        >
           <VBtn
             color="link"
             variant="tonal"
@@ -57,8 +73,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             :aria-expanded="mobileFiltersOpen"
             data-testid="rental-mobile-filters-trigger"
             @click="openMobileFilters"
-            >{{ t('mobileFilters')
-            }}<span v-if="filterChips.length"> ({{ filterChips.length }})</span></VBtn
+            >{{ filtersLabel }}</VBtn
           >
           <VBtn
             variant="text"
@@ -67,7 +82,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             :title="t(view === 'lista' ? 'map' : 'list')"
             @click="changeView(view === 'lista' ? 'mapa' : 'lista')"
           />
-          <RentalAlertButton kind="rental-search" :filters="{ ...query }" compact />
+          <RentalAlertButton kind="rental-search" :filters="{ ...query }" compact variant="text" />
           <VMenu>
             <template #activator="{ props: menuProps }">
               <VBtn
@@ -88,7 +103,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
               <VListItem
                 prepend-icon="mdi-heart-outline"
                 :title="t('saved') + ' (' + (saved.favorites.length + saved.searches.length) + ')'"
-                @click="showSaved = !showSaved"
+                @click="showSaved = true"
               />
               <VListItem
                 prepend-icon="mdi-share-variant-outline"
@@ -99,7 +114,12 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             </VList>
           </VMenu>
         </div>
-        <div v-if="filterChips.length" class="rentals-chips" :aria-label="t('activeFilters')">
+        <div
+          v-if="filterChips.length"
+          class="rentals-chips"
+          role="group"
+          :aria-label="t('activeFilters')"
+        >
           <VChip
             v-for="chip in filterChips"
             :key="chip.key"
@@ -133,9 +153,9 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             :icon="smAndDown"
             :aria-label="`${t('saved')} (${saved.favorites.length + saved.searches.length})`"
             :title="t('saved')"
+            aria-haspopup="dialog"
             :aria-expanded="showSaved"
-            aria-controls="rental-saved"
-            @click="showSaved = !showSaved"
+            @click="showSaved = true"
             ><VIcon v-if="smAndDown" icon="mdi-heart-outline" /><template v-else
               >{{ t('saved') }} ({{ saved.favorites.length + saved.searches.length }})</template
             ></VBtn
@@ -154,15 +174,6 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             }}</template>
           </VBtn>
         </div>
-        <div v-if="showSaved" id="rental-saved" class="mb-6">
-          <SavedPanel
-            :state="saved"
-            :usd-uyu="usdUyu"
-            @open-search="openSavedSearch"
-            @remove-search="removeSearch"
-            @remove-favorite="removeFavorite"
-          />
-        </div>
         <section
           id="rental-results"
           class="rentals-results"
@@ -170,11 +181,21 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
           tabindex="-1"
           :aria-label="t('searchResults')"
         >
+          <!-- Sin filtros puestos: volver a una búsqueda reciente. Arriba del contador (comp aprobado). -->
+          <DirectoryRecentSearches
+            v-if="!filterChips.length"
+            class="rentals-recent"
+            :searches="recent"
+            @select="params => navigate(params)"
+          />
           <div class="rentals-toolbar">
             <div class="rentals-summary" role="status" aria-live="polite">
-              <h2>{{ pending ? t('searching') : t('results', { n: numberFormat(total) }) }}</h2>
+              <!-- Con el aviso de error a la vista no sabemos cuántas hay: «0 propiedades» mentía. -->
+              <h2 v-if="!error || pending">
+                {{ pending ? t('searching') : t('results', { n: numberFormat(total) }) }}
+              </h2>
               <p v-if="medianUyu && !pending">
-                {{ t('typical', { price: `$ ${numberFormat(medianUyu)}` }) }}
+                {{ t('typical', { price: rentalMoney(medianUyu, 'UYU', locale) }) }}
               </p>
               <p v-if="query.sort === 'total'">{{ t('totalSortHint') }}</p>
               <p v-if="query.sort === 'distancia'">{{ t('distanceSortHint') }}</p>
@@ -227,9 +248,15 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             </div>
           </div>
           <VProgressLinear v-if="pending" indeterminate color="primary" class="mb-4" />
-          <VAlert v-if="error" type="error" variant="tonal" class="mb-5" role="alert">
-            {{ t('error') }}
-            <VBtn variant="text" @click="refresh()">{{ t('retry') }}</VBtn>
+          <!--
+            El reintento es un botón con borde, debajo del texto y alineado con él: como botón de
+            texto suelto al final del párrafo parecía una línea mal sangrada (comp aprobado el
+            2026-12-02).
+          -->
+          <!-- mt-4: el contador del celular deja 8 px abajo (ajustado para el primer aviso); el aviso pide 16. -->
+          <VAlert v-if="error" type="error" variant="tonal" class="mt-4 mb-4" role="alert">
+            <p class="mb-3">{{ t('error') }}</p>
+            <VBtn variant="outlined" @click="refresh()">{{ t('retry') }}</VBtn>
           </VAlert>
           <section v-if="view === 'mapa'" class="rentals-map mb-6" :aria-label="t('map')">
             <div
@@ -285,8 +312,13 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
               }}</span>
             </p>
             <ClientOnly>
+              <!-- A pantalla completa el mapa se queda aunque un filtro lo deje sin puntos: la
+                   barra lo dice y deja sacar el filtro ahí mismo. -->
               <div
-                v-if="(mapMarkers.length || pickingPoint || referencePoint) && !mapError"
+                v-if="
+                  (mapMarkers.length || pickingPoint || referencePoint || mapFullscreen) &&
+                  !mapError
+                "
                 ref="mapFrame"
                 class="rentals-map__frame"
                 tabindex="-1"
@@ -308,30 +340,56 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
                   :zoom="referencePoint ? 14 : 7"
                   :radius-km="sedeCentro ? query.radioKm : 0"
                   :fit-to-markers="!referencePoint && !pickingPoint"
+                  :fit-key="mapFitKey"
+                  :fit-within="mapFitBox"
+                  cluster-tone="brand"
+                  :cluster-radius="80"
+                  :zoom-position="
+                    mapFullscreen ? (smAndDown ? 'topright' : 'bottomleft') : 'topleft'
+                  "
                   height="100%"
                   :directions-label="t('open')"
                   @marker-click="selectMapProperty"
                   @map-click="closeMapProperty(false)"
                   @map-point="selectReferencePoint"
                   @ready="onReferenceMapReady"
-                />
+                  @fullscreen-change="onMapFullscreen"
+                >
+                  <!-- Lo que flota sobre el mapa va DENTRO de su marco: así sigue ahí a pantalla
+                       completa (el panel del aviso quedaba debajo y no se veía). -->
+                  <template #overlay="{ fullscreen, exit }">
+                    <RentalsMapBar
+                      v-if="fullscreen"
+                      :chips="filterChips"
+                      :shown="mapData ? mapData.shown : null"
+                      :located="mapData?.located ?? 0"
+                      :summary="mapSummary"
+                      :pending="mapPending"
+                      :filters-open="mobileFiltersOpen"
+                      @filters="openMobileFilters"
+                      @remove="removeFilter"
+                      @list="leaveMapForList(exit)"
+                    />
+                    <MapPropertyDetail
+                      v-if="selectedMapKey"
+                      :key="selectedMapKey"
+                      :property="mapDetail?.property ?? null"
+                      :point="selectedMapPoint"
+                      :usd-uyu="mapDetail?.usdUyu ?? usdUyu"
+                      :pending="mapDetailPending"
+                      :error="mapDetailError"
+                      :favorite="isFavorite(selectedMapKey)"
+                      :distance-label="
+                        referencePoint ? distanceLabel(selectedMapPoint?.distanceKm) : ''
+                      "
+                      :fullscreen="fullscreen"
+                      @close="closeMapProperty()"
+                      @retry="selectMapProperty({ id: selectedMapKey! })"
+                      @favorite="property => toggleFavorite(property, mapDetail?.usdUyu ?? usdUyu)"
+                    />
+                  </template>
+                </LocationsMap>
                 <span v-if="pickingPoint" class="rentals-map__crosshair" aria-hidden="true">+</span>
-                <MapPropertyDetail
-                  v-if="selectedMapKey"
-                  :key="selectedMapKey"
-                  :property="mapDetail?.property ?? null"
-                  :point="selectedMapPoint"
-                  :usd-uyu="mapDetail?.usdUyu ?? usdUyu"
-                  :pending="mapDetailPending"
-                  :error="mapDetailError"
-                  :favorite="isFavorite(selectedMapKey)"
-                  :distance-label="
-                    referencePoint ? distanceLabel(selectedMapPoint?.distanceKm) : ''
-                  "
-                  @close="closeMapProperty()"
-                  @retry="selectMapProperty({ id: selectedMapKey! })"
-                  @favorite="property => toggleFavorite(property, mapDetail?.usdUyu ?? usdUyu)"
-                />
               </div>
               <VAlert v-else-if="!mapPending && !mapError" type="info" variant="tonal">
                 {{ t('noMap') }}
@@ -357,6 +415,12 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
               <VBtn variant="text" @click="clearFilters">{{ t('reset') }}</VBtn>
             </div>
           </div>
+          <DirectoryHiddenNotice
+            v-if="view === 'lista' && !error"
+            :items="hidden.items.value"
+            @restore="hidden.remove"
+            @restore-all="hidden.clear"
+          />
           <div
             v-if="view === 'lista' && !error"
             ref="resultsList"
@@ -387,300 +451,54 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             <FeedEdge :feed="feed" edge="top" />
             <!-- `--lead` y no `:first-of-type`: con "cargar más al bajar", el primer aviso del DOM
                  cambia cada vez que una página sale de la ventana y la fila de atajos saltaría. -->
+            <!-- Un aviso oculto (modo repaso) deja un elemento vacío en su lugar: la ventana de
+                 «cargar más al bajar» cuenta un elemento por aviso (composables/useInfiniteFeed.ts). -->
             <template v-for="(property, index) in feed.items" :key="property.key">
               <FeedAd :index="index" :feed="feed" />
-              <article
-                class="rental-card"
+              <div v-if="hidden.has(property.key)" class="d-none" aria-hidden="true" />
+              <RentalsListingCard
+                v-else
                 :class="{ 'rental-card--lead': index === 0 && feed.atStart }"
-              >
-                <div class="rental-card__visual">
-                  <!-- Con fotos, un carrusel: se pasan sin salir de la búsqueda y tocar una abre el
-                       visor en esa foto. Sin foto no hay nada que mirar y el destino útil sigue
-                       siendo la ficha. -->
-                  <div v-if="hasPhoto(property)" class="rental-card__media">
-                    <PropertyPhotoCarousel
-                      cta="rental-photo-open"
-                      :photos="rentalCardPhotoRefs(property)"
-                      :total="property.photoCount"
-                      :source="gallerySource(property)"
-                      :title="property.title"
-                      :eager="index < 3"
-                      :raised-indicator="property.sources.length > 1"
-                      @open="openPhotoPreview(property, $event)"
-                      @failed="failedImages.add(property.key)"
-                    />
-                    <span class="rental-card__zoom" aria-hidden="true">
-                      <VIcon size="16">mdi-image-multiple-outline</VIcon>
-                      <span class="rental-card__zoom-label">{{ t('viewPhotos') }}</span>
-                    </span>
-                    <span v-if="property.sources.length > 1" class="rental-card__badge">{{
-                      t('portals', { n: property.sources.length })
-                    }}</span>
-                  </div>
-                  <NuxtLink
-                    v-else
-                    :to="rentalPropertyPath(property.key)"
-                    class="rental-card__media"
-                    :aria-label="`${t('detail')}: ${property.title}`"
-                    @pointerdown="rememberRentalSearch(route.fullPath)"
-                    @click="rememberRentalSearch(route.fullPath)"
-                  >
-                    <span class="rental-card__noimage">
-                      <VIcon size="36">mdi-home-city-outline</VIcon>
-                      <span>{{ t('noPhoto') }}</span>
-                    </span>
-                    <span v-if="property.sources.length > 1" class="rental-card__badge">{{
-                      t('portals', { n: property.sources.length })
-                    }}</span>
-                  </NuxtLink>
-                  <VBtn
-                    class="rental-card__save"
-                    :icon="isFavorite(property.key) ? 'mdi-heart' : 'mdi-heart-outline'"
-                    :color="isFavorite(property.key) ? 'primary' : undefined"
-                    :aria-label="`${t(isFavorite(property.key) ? 'unfavorite' : 'favorite')}: ${property.title}`"
-                    :aria-pressed="isFavorite(property.key)"
-                    variant="flat"
-                    size="small"
-                    @click="toggleFavorite(property)"
-                  />
-                </div>
-                <div class="rental-card__body">
-                  <div class="rental-card__main">
-                    <div class="rental-card__overview">
-                      <p class="rental-card__where">
-                        {{ rentalDisplayZone(property) || t('unknown') }}
-                      </p>
-                      <p
-                        v-if="referencePoint && !pending"
-                        class="rental-card__distance"
-                        data-testid="rental-card-distance"
-                        data-clarity-mask="true"
-                      >
-                        {{ distanceLabel(property.distanceKm) }}
-                      </p>
-                      <div class="rental-card__cost">
-                        <p class="rental-card__price" data-testid="rental-card-price">
-                          {{
-                            monthlyTotal(property) !== null
-                              ? '$ ' + numberFormat(monthlyTotal(property)!)
-                              : priceLabel(property)
-                          }}
-                        </p>
-                        <p class="rental-card__cost-label">
-                          {{ t(monthlyTotal(property) !== null ? 'rentAndExpenses' : 'rent') }}
-                        </p>
-                        <p v-if="monthlyTotal(property) !== null" class="rental-card__expenses">
-                          {{ priceLabel(property) }} {{ t('rent').toLowerCase() }} ·
-                          {{ expensesLabel(property)
-                          }}<template
-                            v-if="displayOffer(property)?.commonExpensesSource === 'description'"
-                          >
-                            ({{ t('expensesFromDescription') }})</template
-                          >
-                        </p>
-                        <p v-else class="rental-card__expenses">
-                          {{ expensesLabel(property)
-                          }}<template
-                            v-if="displayOffer(property)?.commonExpensesSource === 'description'"
-                          >
-                            ({{ t('expensesFromDescription') }})</template
-                          >
-                        </p>
-                        <p
-                          v-if="displayOffer(property)?.currencyInferred"
-                          class="rental-card__expenses"
-                          data-testid="rental-card-currency-inferred"
-                        >
-                          {{ t('currencyInferred') }}
-                        </p>
-                        <p
-                          v-if="displayOffer(property)?.stayPriceSuspect"
-                          class="rental-card__stay"
-                          data-testid="rental-card-stay-price"
-                          :title="t('stayPriceNote')"
-                        >
-                          <VIcon size="14" aria-hidden="true">mdi-weather-night</VIcon>
-                          {{ t('stayPriceChip') }}
-                        </p>
-                        <p
-                          v-if="priceGaps.get(property.key)"
-                          class="rental-card__gap"
-                          data-testid="rental-card-gap"
-                          :title="t('gapNote')"
-                        >
-                          <VIcon size="14" aria-hidden="true">mdi-swap-horizontal</VIcon>
-                          {{
-                            t('gapLine', {
-                              cheap: sourceLabel(priceGaps.get(property.key)!.cheapestSource),
-                              dear: sourceLabel(priceGaps.get(property.key)!.runnerUpSource),
-                              diff: '$ ' + numberFormat(priceGaps.get(property.key)!.diffUyu),
-                              pct: numberFormat(Math.round(priceGaps.get(property.key)!.diffPct)),
-                            })
-                          }}
-                        </p>
-                        <p
-                          v-if="property.priceDrop"
-                          class="rental-card__gap"
-                          data-testid="rental-card-drop"
-                          :title="t('dropNote')"
-                        >
-                          <VIcon size="14" aria-hidden="true">mdi-arrow-down</VIcon>
-                          {{
-                            t('dropLine', {
-                              pct: numberFormat(property.priceDrop.pct),
-                              from: rentalPriceLabel(
-                                property.priceDrop.from,
-                                property.priceDrop.currency,
-                                0
-                              ),
-                              date: dateLabel(property.priceDrop.at),
-                            })
-                          }}
-                        </p>
-                      </div>
-
-                      <h3>
-                        <NuxtLink
-                          :to="rentalPropertyPath(property.key)"
-                          @pointerdown="rememberRentalSearch(route.fullPath)"
-                          @click="rememberRentalSearch(route.fullPath)"
-                          >{{ property.title }}</NuxtLink
-                        >
-                      </h3>
-                      <p class="rental-card__specs">{{ specsLabel(property) }}</p>
-                      <p v-if="property.address" class="rental-card__address">
-                        {{ property.address }}
-                      </p>
-                    </div>
-                    <div class="rental-card__tags">
-                      <VChip
-                        v-if="listedFor.get(property.key)"
-                        size="small"
-                        variant="tonal"
-                        color="warning"
-                        data-testid="rental-card-listed"
-                        :title="
-                          listedFor.get(property.key)!.basis === 'observed'
-                            ? t('listedObservedNote')
-                            : undefined
-                        "
-                        >{{
-                          t(
-                            listedFor.get(property.key)!.basis === 'published'
-                              ? 'listedPublished'
-                              : 'listedObserved',
-                            { days: listedFor.get(property.key)!.days }
-                          )
-                        }}</VChip
-                      >
-                      <VChip
-                        v-if="displayOffer(property)?.ownerDirect?.declared"
-                        size="small"
-                        variant="tonal"
-                        color="primary"
-                        >{{ t('owner') }}</VChip
-                      >
-                      <VChip
-                        v-if="displayOffer(property)?.petsAllowed"
-                        size="small"
-                        variant="tonal"
-                        >{{ t('pets') }}</VChip
-                      ><VChip
-                        v-if="(displayOffer(property)?.parkingSpaces ?? 0) > 0"
-                        size="small"
-                        variant="tonal"
-                        >{{ t('parking') }}</VChip
-                      ><VChip
-                        v-if="displayOffer(property)?.furnished"
-                        size="small"
-                        variant="tonal"
-                        >{{ t('furnished') }}</VChip
-                      ><VChip
-                        v-if="displayOffer(property)?.furnished === false"
-                        size="small"
-                        variant="tonal"
-                        >{{ t('unfurnished') }}</VChip
-                      ><VChip
-                        v-if="displayOffer(property)?.terms?.includes('invernal')"
-                        size="small"
-                        variant="tonal"
-                        color="info"
-                        >{{ t('winter') }}</VChip
-                      ><VChip
-                        v-for="guarantee in publishedGuarantees(property)"
-                        :key="guarantee"
-                        size="small"
-                        variant="outlined"
-                        >{{ t(guarantee) }}</VChip
-                      >
-                    </div>
-                    <RentalsZoneBars
-                      :place="{
-                        zone: property.officialZone?.zone,
-                        department: property.department,
-                        neighborhood: property.neighborhood,
-                      }"
-                    />
-                    <div class="rental-card__footnote">
-                      <p class="rental-card__meta">{{ sellerLabel(property) }}</p>
-                      <RentalsAvailabilityReport
-                        :offers="property.offers"
-                        :summary="property.availability"
-                        :preferred="displayOffer(property)"
-                        :title="property.title"
-                      />
-                      <p class="rental-card__meta">
-                        {{
-                          t('seen', {
-                            date: dateLabel(displayOffer(property)?.lastSeen || property.lastSeen),
-                          })
-                        }}
-                      </p>
-                    </div>
-                  </div>
-                  <div class="rental-card__rail">
-                    <div class="rental-card__offers">
-                      <a
-                        v-for="offer in property.offers"
-                        :key="offer.listingId"
-                        :href="offer.url"
-                        target="_blank"
-                        rel="noopener noreferrer nofollow"
-                        class="rental-card__offer"
-                        data-cta="rental-card-offer"
-                        :class="{
-                          'rental-card__offer--selected':
-                            offer.listingId === displayOffer(property)?.listingId,
-                        }"
-                        ><span>{{ sourceLabel(offer.source) }}</span
-                        ><strong>{{ offerPrice(offer) }}</strong
-                        ><VIcon size="16">mdi-open-in-new</VIcon></a
-                      >
-                    </div>
-                    <NuxtLink
-                      :to="rentalPropertyPath(property.key)"
-                      class="rental-card__detail"
-                      data-testid="rental-card-detail-link"
-                      :aria-label="`${t('detail')}: ${property.title}`"
-                      @pointerdown="rememberRentalSearch(route.fullPath)"
-                      @click="rememberRentalSearch(route.fullPath)"
-                    >
-                      {{ t('detailsAndServices') }}
-                      <VIcon size="20" aria-hidden="true">mdi-arrow-right</VIcon>
-                    </NuxtLink>
-                  </div>
-                </div>
-              </article>
+                :data-rental-key="property.key"
+                :property="property"
+                :layout="layout"
+                :usd-uyu="usdUyu"
+                :now="listedNow"
+                :favorite="isFavorite(property.key)"
+                :gallery-source="gallerySource(property)"
+                :photos-failed="failedImages.has(property.key)"
+                :distance="referencePoint && !pending ? distanceLabel(property.distanceKm) : ''"
+                :eager="index < 3"
+                @open="openProperty(property.key)"
+                @favorite="toggleFavorite(property)"
+                @quick-view="openQuickView(property.key, $event)"
+                @photo-failed="failedImages.add(property.key)"
+              />
             </template>
             <FeedEdge :feed="feed" edge="bottom" />
           </div>
-          <PropertyPhotoLightbox
-            v-model="previewOpen"
-            :title="previewProperty?.title || ''"
-            :photos="previewPhotos"
-            :source="previewSource"
-            :start-index="previewIndex"
-            :detail-href="previewProperty ? rentalPropertyPath(previewProperty.key) : ''"
+          <!-- La vista rápida de un aviso: se descarga recién la primera vez que alguien la abre. -->
+          <LazyRentalsQuickView
+            v-if="quickViewUsed"
+            v-model:index="quickIndex"
+            :properties="visibleItems"
+            :photo="quickPhoto"
+            :offset="feed.offset"
+            :total="quickTotal"
+            :usd-uyu="usdUyu"
+            :now="listedNow"
+            :is-favorite="isFavorite"
+            :gallery-source="gallerySource"
+            :distance="referencePoint && !pending ? quickDistance : undefined"
+            :saved-count="saved.favorites.length"
+            :last-action="review.lastAction.value"
+            :ended="review.ended.value"
+            @save="review.save"
+            @hide="review.hide"
+            @undo="review.undoLast"
+            @show-saved="showSavedFromQuickView"
+            @detail="openProperty"
+            @closed="onQuickViewClosed"
           />
           <FeedControls v-if="view === 'lista' && !error" :feed="feed">
             <template #pagination>
@@ -715,10 +533,11 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             rentals-filter-experience lo fija). "¿No sabés cuál elegir?" es la pregunta de quien ya
             miró la página. La pregunta lleva los filtros (chips), nunca la dirección de referencia.
           -->
+          <!-- Con un error no hay lista y el CTA sigue al aviso: 16 px, el aire entre bloques. -->
           <AssistantCta
             topic="alquiler"
             :filters="filterChips.map(chip => chip.label)"
-            class="mt-6"
+            :class="error ? 'mt-4' : 'mt-6'"
           />
           <!--
             La pregunta de quien llegó al final de los resultados. Sólo en el cliente (recuerda si ya
@@ -736,12 +555,16 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
         </section>
       </div>
     </div>
-    <section id="rental-coverage" class="rentals-notes">
+    <!-- Canales que comentan alquileres de Montevideo y los avisos de sus videos que este
+         directorio tiene (docs/app/RENTAL_REACTIONS.md). Sólo en el cliente: no cambia el HTML. -->
+    <ClientOnly>
+      <RentalReactionChannels />
+    </ClientOnly>
+    <section id="rental-coverage" class="rentals-notes cu-prose">
       <h2>{{ t('methodology') }}</h2>
       <p>{{ t('methodText') }}</p>
       <p>{{ t('scopeText') }} {{ t('freshnessText') }}</p>
-      <details>
-        <summary>{{ t('coverage') }}</summary>
+      <CollapsibleSection class="rentals-coverage" :title="t('coverage')">
         <p>{{ t('coverageText') }}</p>
         <template v-if="coverage">
           <p data-testid="rental-coverage-summary">
@@ -780,7 +603,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
           <p>{{ t('coverageCounted', { date: dateLabel(coverage.computedAt) }) }}</p>
         </template>
         <p v-else>{{ t('coverageUnavailable') }}</p>
-        <p v-if="usdUyu">{{ t('rate', { rate: usdUyu.toFixed(2) }) }}</p>
+        <p v-if="usdUyu">{{ t('rate', { rate: rateLabel }) }}</p>
         <h3>{{ t('otherPortals') }}</h3>
         <p>{{ t('externalHint') }}</p>
         <div class="rentals-external">
@@ -790,11 +613,21 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             :href="portal.url"
             target="_blank"
             rel="noopener noreferrer"
-            >{{ portal.name }} ↗</a
+            ><span translate="no">{{ portal.name }}</span> <span aria-hidden="true">↗</span></a
           >
         </div>
-      </details>
+      </CollapsibleSection>
     </section>
+    <SavedPanel
+      v-model:open="showSaved"
+      v-model:tab="savedTab"
+      :state="saved"
+      :usd-uyu="usdUyu"
+      @open-search="openSavedSearch"
+      @remove-search="removeSearch"
+      @remove-favorite="removeFavorite"
+      @restore="restoreSaved"
+    />
     <VSnackbar v-model="snackbar" :timeout="4500" role="status">{{ feedback }}</VSnackbar>
     <RentalAlertDialogHost />
   </VContainer>
@@ -812,12 +645,21 @@ import SavedPanel from '~/components/rentals/SavedPanel.vue'
 // pierde: la página salía sin su CSS y todo su código se anunciaba como prefetch en TODO el sitio.
 // Ver app/modules/catalogue-prefetch/README.md, "A chunk without a facade".
 import MapPropertyDetail from '~/components/rentals/MapPropertyDetail.vue'
+import RentalsMapBar from '~/components/rentals/MapBar.vue'
 import RentalAlertButton from '~/components/rentals/RentalAlertButton.vue'
 import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vue'
+import RentalReactionChannels from '~/components/rentals/RentalReactionChannels.vue'
 import { rentalMessages } from '~/utils/rentalMessages'
 import {
   rentalCardPhotoRefs,
+  rentalMoney,
+  rentalNumber,
   rentalPropertyPath,
+  rentalRate,
+  rentalReadingDate,
+  rentalReturnPath,
+  rentalTight,
+  rentalTypeMessage,
   rememberRentalSearch,
 } from '~/utils/rentalPresentation'
 import {
@@ -828,15 +670,11 @@ import {
   rentalCatalogMetadata,
 } from '~/utils/rentalCatalogSeo'
 import {
-  RENTAL_GUARANTEE_PUBLISHED,
   RENTAL_SOURCE_LABEL,
   RENTAL_SORTS,
   normalizeRentalQuery,
-  rentalAdvertiserLine,
   rentalQueryToParams,
-  rentalPriceLabel,
   staleRentalSources,
-  totalMonthlyUyu,
   type RentalQuery,
   type RentalListItem,
   type RentalProperty,
@@ -846,7 +684,7 @@ import {
   type RentalFacetValue,
   type RentalsResponse,
 } from '~/utils/rentals'
-import { portalPriceGap, rentalListedFor, type PortalPriceGap } from '~/utils/rentalPortals'
+import { uruguayFitBox } from '~/utils/uruguayBounds'
 import {
   rentalQuickFilters,
   rentalQuickPatch,
@@ -854,7 +692,6 @@ import {
 } from '~/utils/rentalQuickFilters'
 import { MUTUALISTA_SEDES } from '~/utils/mutualistaSedes'
 import { DIRECTORIOS_HUB } from '~/utils/directorios'
-import { rentalPricePerM2 } from '~/utils/rentalPricePerM2'
 import { rentalReferenceQuery, splitRentalReference } from '~/utils/rentalReference'
 import {
   RENTAL_SAVED_STORAGE_ID,
@@ -875,9 +712,8 @@ import {
   writeRentalLayout,
   type RentalLayout,
 } from '~/utils/rentalLayout'
-// The card names the place as the ficha does: "Pocitos", never the portal's "POCITOS".
-import { rentalDisplayZone } from '~/utils/rentalDisplayPlace'
 import { shareMatchingOffer } from '~/utils/rentalSharedOffer'
+import { trackFilterChanges } from '~/utils/directoryFilterTracking'
 
 const LocationsMap = defineAsyncComponent(() => import('~/components/map/LocationsMap.vue'))
 // Sólo se pinta mientras se elige un punto: la lista no precarga su JS ni espera su CSS. Puede ser
@@ -891,10 +727,19 @@ const { t: globalT } = useI18n({ useScope: 'global' })
 const availability = useRentalAvailability()
 const availabilityCopy = computed(() => rentalAvailabilityCopy(locale.value))
 const localePath = useLocalePath()
+// Directorio: filtros + grilla con el ancho del marco (layouts/default.vue, `.container_custom--wide`).
+definePageMeta({ wide: true })
 const route = useRoute()
 const router = useRouter()
 const { smAndDown } = useDisplay()
 const mobileFiltersOpen = ref(false)
+// Un solo texto: el contenido de un VBtn es una caja flexible y el espacio con que empieza un hijo
+// suyo no se dibuja (decía «Filtros(1)»).
+const filtersLabel = computed(() =>
+  filterChips.value.length
+    ? `${t('mobileFilters')} (${filterChips.value.length})`
+    : t('mobileFilters')
+)
 let filterActivator: HTMLElement | null = null
 let filterReturnScroll = 0
 let filtersApplied = false
@@ -925,6 +770,8 @@ const query = computed(() =>
   normalizeRentalQuery({ ...route.query, ...rentalReferenceQuery(rentalReference.reference.value) })
 )
 const agencyName = useAgencySelection(() => query.value.agency)
+// La invitación del final (experimento A/B `seguimiento`) ofrece la alerta de ESTA búsqueda.
+declareFollowUpAlert(() => ({ kind: 'rental-search', filters: { ...query.value }, hasHost: true }))
 // The site's own API gets the point's coordinates, to measure and sort by distance, and never its
 // label: the server does not read it, and it can be the address the visitor typed.
 const requestParams = computed(() =>
@@ -954,29 +801,13 @@ const items = computed(() => data.value?.items ?? [])
 // otro: Vue lo reporta como discrepancia de hidratación y vuelve a pintar la lista entera.
 const renderedAt = useState('rental-rendered-at', () => Date.now())
 const listedNow = computed(() => new Date(renderedAt.value))
-// Un cálculo por vivienda y no uno por interpolación: la tarjeta lo usa en dos lugares y la lista
-// puede traer 24 filas.
-const priceGaps = computed(() => {
-  const map = new Map<string, PortalPriceGap>()
-  for (const property of feed.items) {
-    const gap = portalPriceGap(property)
-    if (gap) map.set(property.key, gap)
-  }
-  return map
-})
-const listedFor = computed(() => {
-  const map = new Map<string, ReturnType<typeof rentalListedFor>>()
-  for (const property of feed.items) {
-    const listed = rentalListedFor(property, listedNow.value)
-    if (listed) map.set(property.key, listed)
-  }
-  return map
-})
 const total = computed(() => data.value?.total ?? 0)
 const meta = computed(() => data.value?.meta ?? null)
 const coverage = computed(() => data.value?.coverage ?? null)
 const medianUyu = computed(() => data.value?.medianUyu ?? 0)
 const usdUyu = computed(() => meta.value?.usdUyu ?? 0)
+/** La cotización con la coma del idioma («40,12»), no el punto de `toFixed`. */
+const rateLabel = computed(() => rentalRate(usdUyu.value, locale.value))
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / (data.value?.perPage || 24))))
 // "Cargar más al bajar": la grilla recorre `feed.items`, que en modo páginas son los mismos avisos
 // de la página y en modo scroll la ventana cargada (ver composables/useInfiniteFeed.ts).
@@ -1008,6 +839,38 @@ const feed = useInfiniteFeed<RentalListItem>({
   enabled: () => view.value === 'lista' && !error.value,
   goToPage: page => void onPageChange(page),
   anchorId: 'rental-results',
+})
+// Volver de una ficha deja el aviso que se abrió a la misma altura de la pantalla, aunque lo de
+// arriba haya cambiado de alto (composables/useListReturnAnchor.ts). La búsqueda se compara
+// normalizada: el «Volver» de la ficha arma la misma URL con los parámetros en otro orden.
+const findCard = (key: string) =>
+  resultsList.value?.querySelector<HTMLElement>(`[data-rental-key="${CSS.escape(key)}"]`) ?? null
+const returnAnchor = useListReturnAnchor({
+  id: 'alquileres',
+  path: () => (rentalReturnPath(route.fullPath) || route.fullPath).split('#')[0]!,
+  find: findCard,
+})
+function openProperty(key: string) {
+  rememberRentalSearch(route.fullPath)
+  returnAnchor.remember(key)
+}
+const mobileBarSentinel = ref<HTMLElement | null>(null)
+const mobileBarStuck = ref(false)
+let mobileBarObserver: IntersectionObserver | null = null
+watch(mobileBarSentinel, sentinel => {
+  mobileBarObserver?.disconnect()
+  mobileBarObserver = null
+  mobileBarStuck.value = false
+  if (!sentinel || typeof IntersectionObserver === 'undefined') return
+  // Pegada = el marcador pasó por arriba de la cabecera fija (64 px). Abajo de la pantalla
+  // tampoco se intersecta, por eso se mira dónde está y no sólo si se ve.
+  mobileBarObserver = new IntersectionObserver(
+    ([entry]) => {
+      mobileBarStuck.value = Boolean(entry && entry.boundingClientRect.top < 64)
+    },
+    { rootMargin: '-64px 0px 0px 0px', threshold: [0, 1] }
+  )
+  mobileBarObserver.observe(sentinel)
 })
 const externalSourceKeys = computed(
   () =>
@@ -1047,6 +910,13 @@ function navigate(params: Record<string, string>, nextView: string = view.value)
   )
 }
 function focusSearchResults() {
+  // A pantalla completa los resultados SON el mapa: el foco vuelve a su barra y nada se mueve.
+  if (mapFullscreen.value) {
+    document
+      .querySelector<HTMLElement>('[data-testid="rental-map-filters"]')
+      ?.focus({ preventScroll: true })
+    return
+  }
   const results = document.getElementById('rental-results')
   results?.focus({ preventScroll: true })
   results?.scrollIntoView({ block: 'start', behavior: 'instant' })
@@ -1146,9 +1016,13 @@ const neighborhoodFacets = computed(
   () => neighborhoodOverride.value ?? data.value?.facets.neighborhoods ?? []
 )
 let neighborhoodRequest = 0
-watch(requestKey, () => {
+const track = useTrack()
+watch(requestKey, (next, prev) => {
   neighborhoodRequest++
   neighborhoodOverride.value = null
+  // Qué filtro se tocó, por nombre y sin valor (utils/directoryFilterTracking.ts). La carga de la
+  // página no llega acá: el watcher sólo corre cuando la búsqueda cambia.
+  trackFilterChanges(track, 'alquileres', JSON.parse(prev), JSON.parse(next))
 })
 async function loadNeighborhoods(department: string) {
   const request = ++neighborhoodRequest
@@ -1295,6 +1169,9 @@ const mapMarkers = computed(() =>
   (mapData.value?.points ?? []).map(point => ({
     origin: 'alquiler',
     id: point.key,
+    // El precio va escrito en el punto: es lo que se compara en un mapa de alquileres, y con
+    // puntos mudos había que tocar cada uno para leerlo.
+    label: rentalTight(rentalMoney(point.price, point.currency, locale.value)),
     name: point.neighborhood || t('rent'),
     dept: point.neighborhood || '',
     locality: '',
@@ -1308,7 +1185,40 @@ const mapMarkers = computed(() =>
     source: 'alquileres',
   }))
 )
+// Dónde busca la búsqueda: si cambia, el mapa vuelve a encuadrar; si cambia otra cosa (el precio,
+// los dormitorios), la cámara se queda donde el visitante la dejó.
+const mapFitKey = computed(() => {
+  const { department, neighborhood, neighborhoods, sinBarrios, sedes, radio } = mapParams.value
+  return JSON.stringify([department, neighborhood, neighborhoods, sinBarrios, sedes, radio])
+})
+// Y dentro de qué caja: el departamento elegido o el país. Un aviso con el pin a 400 km de donde
+// dice estar se dibuja igual, pero no decide el encuadre.
+const mapFitBox = computed(() => uruguayFitBox(mapParams.value.department))
+const mapSummary = computed(() => {
+  const map = mapData.value
+  if (!map) return ''
+  const coverage = t('mapCoverage', {
+    located: numberFormat(map.located),
+    total: numberFormat(map.total),
+  })
+  return map.shown < map.located
+    ? `${coverage} ${t('mapLimit', { n: numberFormat(map.shown) })}`
+    : coverage
+})
+// Mapa a pantalla completa: los filtros pasan a ser popup en cualquier ancho (ver SearchFilters
+// arriba) y el foco y el scroll de la página dejan de moverse.
+const mapFullscreen = ref(false)
+function onMapFullscreen(value: boolean) {
+  mapFullscreen.value = value
+  // En escritorio, al salir, los filtros vuelven a ser la columna: no queda un popup a medio abrir.
+  if (!value && !smAndDown.value) mobileFiltersOpen.value = false
+}
+function leaveMapForList(exit: () => void) {
+  exit()
+  changeView('lista')
+}
 const rentalMap = ref<{
+  frameElement: () => HTMLElement | null
   getCenter: () => { lat: number; lng: number } | null
   focusPoint: (point: { lat: number; lng: number }) => void
   focusMarker: (id: string) => boolean
@@ -1429,10 +1339,12 @@ async function selectMapProperty(marker: { id: string }) {
   if (mapPending.value || !mapData.value?.points.some(point => point.key === marker.id)) return
   if (selectedMapKey.value === marker.id && (mapDetailPending.value || mapDetail.value)) return
   // Keep map context visible above the mobile sheet, and desktop actions inside the viewport.
-  mapFrame.value?.scrollIntoView({
-    block: smAndDown.value ? 'start' : 'nearest',
-    behavior: 'instant',
-  })
+  // Full screen already is the whole viewport, and the page under it must not move.
+  if (!mapFullscreen.value)
+    mapFrame.value?.scrollIntoView({
+      block: smAndDown.value ? 'start' : 'nearest',
+      behavior: 'instant',
+    })
   mapDetailRequest?.abort()
   const request = new AbortController()
   mapDetailRequest = request
@@ -1460,22 +1372,27 @@ async function selectMapProperty(marker: { id: string }) {
   }
 }
 function revealSelectedMapProperty() {
-  const frame = mapFrame.value?.getBoundingClientRect()
-  const panel = mapFrame.value?.querySelector('.rental-map-detail')?.getBoundingClientRect()
+  // The map's own frame: the page's frame while embedded, the full-screen layer otherwise.
+  const frameElement = rentalMap.value?.frameElement() ?? mapFrame.value
+  const frame = frameElement?.getBoundingClientRect()
+  const panel = frameElement?.querySelector('.rental-map-detail')?.getBoundingClientRect()
   if (!frame || !panel || !selectedMapKey.value) return
-  // Reserve room for the whole 44px target, not only the centre of its dot.
+  // In full screen the bar covers the top of the map: the point has to clear it too.
+  const bar = frameElement?.querySelector('.rental-map-bar')?.getBoundingClientRect()
+  const top = bar ? bar.bottom - frame.top + 28 : 28
+  // Reserve room for the whole marker, not only its centre: a price pill is about 80px wide.
   if (smAndDown.value) {
-    if (panel.top - frame.top < 80) return
+    if (panel.top - frame.top < top + 52) return
     rentalMap.value?.revealMarker(selectedMapKey.value, {
-      top: 28,
-      right: 28,
+      top,
+      right: 48,
       bottom: Math.max(28, frame.bottom - panel.top + 28),
       left: 66,
     })
   } else {
     rentalMap.value?.revealMarker(selectedMapKey.value, {
-      top: 28,
-      right: Math.max(28, frame.right - panel.left + 28),
+      top,
+      right: Math.max(48, frame.right - panel.left + 48),
       bottom: 28,
       left: 66,
     })
@@ -1494,129 +1411,131 @@ async function closeMapProperty(restoreFocus = true) {
     if (!rentalMap.value?.focusMarker(key)) mapFrame.value?.focus({ preventScroll: true })
   }
 }
+// En el celular el detalle es una hoja sobre el mapa: Atrás la cierra (y el foco vuelve al
+// marcador, como con la cruz) en vez de dejar la vista del mapa. Si se va la página («Ver ficha»,
+// cambiar de vista) se cierra sin mover el foco. En escritorio es un panel al costado: no se apila.
+useOverlayHistory(() => selectedMapKey.value !== null, {
+  close: reason => void closeMapProperty(reason === 'back'),
+  enabled: smAndDown,
+})
 let mapVisibility: IntersectionObserver | null = null
 watch(mapFrame, frame => {
   mapVisibility?.disconnect()
-  if (!frame) return
+  // The map went away (an error, the list view): so did its full screen, and on a desktop the
+  // filters that were open over it go back to being the column.
+  if (!frame) {
+    mapFullscreen.value = false
+    if (!smAndDown.value) mobileFiltersOpen.value = false
+    return
+  }
   mapVisibility = new IntersectionObserver(([entry]) => {
-    // A mobile sheet should not follow the user into coverage, saved items or the footer.
-    if (!entry?.isIntersecting) void closeMapProperty(false)
+    // A mobile sheet should not follow the user into coverage, saved items or the footer. In full
+    // screen the map is the whole viewport wherever the page's own frame happens to be.
+    if (!entry?.isIntersecting && !mapFullscreen.value) void closeMapProperty(false)
   })
   mapVisibility.observe(frame)
 })
 watch(mapError, error => {
   if (error) void closeMapProperty(false)
 })
-const numberFormat = (value: number) =>
-  new Intl.NumberFormat(
-    locale.value === 'en' ? 'en-US' : locale.value === 'pt' ? 'pt-BR' : 'es-UY',
-    { maximumFractionDigits: 0 }
-  ).format(value)
-const dateLabel = (value: string) => {
-  const date = new Date(value)
-  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(value)
-  return Number.isFinite(date.getTime())
-    ? date.toLocaleString(dateLocale(locale.value), {
-        hourCycle: 'h23',
-        day: '2-digit',
-        month: '2-digit',
-        ...(dateOnly ? {} : { hour: '2-digit' as const, minute: '2-digit' as const }),
-        timeZone: dateOnly ? 'UTC' : 'America/Montevideo',
-      })
-    : t('unknown')
+// Esc a pantalla completa: primero cierra el panel del aviso, y recién el siguiente sale de la
+// pantalla completa. A pantalla completa el mapa vive en <body>, así que la tecla no pasa por el
+// marco de la página (que es quien cierra el panel con el mapa embebido). Va en captura: el mapa
+// escucha la misma tecla en window y mira `defaultPrevented`.
+function onMapEscape(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || !mapFullscreen.value || !selectedMapKey.value) return
+  if (document.querySelector('.v-dialog.v-overlay--active, .v-menu.v-overlay--active')) return
+  event.preventDefault()
+  void closeMapProperty()
 }
+const numberFormat = (value: number) => rentalNumber(value, locale.value)
+const dateLabel = (value: string) => rentalReadingDate(value, locale.value) ?? t('unknown')
 const sourceLabel = (source: string) =>
   RENTAL_SOURCE_LABEL[source as keyof typeof RENTAL_SOURCE_LABEL] ?? source
-const typeLabel = (type: string) =>
-  t(
-    (
-      {
-        vivienda: 'homes',
-        garaje: 'garage',
-        apartamento: 'apartment',
-        casa: 'house',
-        habitacion: 'room',
-        local: 'commercial',
-        oficina: 'office',
-        terreno: 'land',
-        otro: 'other',
-      } as Record<string, string>
-    )[type] || 'other'
-  )
+const typeLabel = (type: string) => t(rentalTypeMessage(type))
 const displayOffer = (property: RentalProperty) => property.matchingOffer ?? property.offers[0]
-/** Sólo se previsualiza lo que la tarjeta ya pudo mostrar: sin portada no hay galería que abrir. */
-const hasPhoto = (property: RentalProperty) =>
-  Boolean(displayOffer(property)?.image) && !failedImages.has(property.key)
-// Ver las fotos no debería costar una navegación: la búsqueda, el scroll y los filtros siguen ahí
-// cuando se cierra el visor. La ficha completa sigue a un clic desde el título y desde el pie.
-const previewProperty = shallowRef<RentalListItem | null>(null)
-const previewOpen = ref(false)
-/** La foto del carrusel que se tocó: el visor abre ahí, y no en la primera. */
-const previewIndex = ref(0)
-const previewParams = computed(() => availability.withRevision(mapParams.value))
-const previewPhotos = computed(() =>
-  previewProperty.value ? rentalCardPhotoRefs(previewProperty.value) : []
-)
-// La misma lectura sirve al carrusel que llega al final de sus fotos y al visor (caché compartido).
+// Las fotos que la lista no mandó, con los filtros de la búsqueda. La misma lectura sirve al
+// carrusel que llega al final de sus fotos y a la vista rápida (caché compartido).
+const galleryParams = computed(() => availability.withRevision(mapParams.value))
 const gallerySource = (property: RentalListItem) => ({
   kind: 'rental' as const,
   key: property.key,
-  params: previewParams.value,
+  params: galleryParams.value,
 })
-const previewSource = computed(() =>
-  previewProperty.value ? gallerySource(previewProperty.value) : null
-)
-function openPhotoPreview(property: RentalListItem, index = 0) {
-  previewProperty.value = property
-  previewIndex.value = index
-  previewOpen.value = true
+
+// Vista rápida (components/rentals/QuickView.vue): mirar un aviso no debería costar una
+// navegación. La búsqueda, el scroll y los filtros siguen ahí cuando se cierra, y la ficha completa
+// queda a un toque. Se guarda QUÉ aviso está abierto (su clave) y no su posición: la lista cambia
+// con el popup abierto (un reporte con el filtro en «ocultar», la ventana del scroll, una recarga)
+// y la misma posición pasaría a ser otro aviso, con su corazón y su reporte, sin avisar.
+const quickKey = ref<string | null>(null)
+// Modo repaso (docs/app/MODO_REPASO.md): los avisos que esta persona ocultó salen de la lista, y
+// desde la vista rápida se ocultan y se guardan (en los favoritos de siempre).
+const review = useListingReview<RentalListItem>({
+  feed: 'alquileres',
+  all: () => feed.items,
+  total: () => data.value?.total,
+  keyOf: property => property.key,
+  current: quickKey,
+  snapshot: property => ({
+    key: property.key,
+    title: property.title,
+    price: rentalMoney(property.price, property.currency, locale.value),
+    picture: rentalCardPhotoRefs(property)[0]?.url ?? null,
+    meta: [
+      property.neighborhood || property.department,
+      property.bedrooms !== null
+        ? t('reviewBedrooms', { n: property.bedrooms }, property.bedrooms)
+        : '',
+    ]
+      .filter(Boolean)
+      .join(' · '),
+  }),
+  isSaved: key => isFavorite(key),
+  setSaved: (property, value) => {
+    if (isFavorite(property.key) !== value) toggleFavorite(property)
+    return isFavorite(property.key) === value
+  },
+})
+const { hidden, visible: visibleItems, total: quickTotal, index: quickIndex } = review
+const quickViewUsed = ref(false)
+/** La foto del carrusel que se tocó: la vista rápida abre ahí, y no en la primera. */
+const quickPhoto = ref(0)
+function openQuickView(key: string, photo = 0) {
+  if (!review.isVisible(key)) return
+  quickPhoto.value = photo
+  quickViewUsed.value = true
+  quickKey.value = key
+  track('quick_view', { feed: 'alquileres' })
 }
-const offerPrice = (offer: { price: number; currency: string }) =>
-  `${offer.currency === 'USD' ? 'U$S' : '$'} ${numberFormat(offer.price)}`
-const priceLabel = (property: RentalProperty) => {
-  const offer = displayOffer(property)
-  return offer
-    ? offerPrice(offer)
-    : rentalPriceLabel(property.price, property.currency, usdUyu.value)
+// Pasar a otro aviso con las flechas lo abre en su primera foto.
+watch(quickKey, (next, previous) => {
+  if (next !== null && previous !== null) quickPhoto.value = 0
+})
+// Otra búsqueda es otra lista.
+watch(feedResetKey, () => {
+  quickKey.value = null
+})
+const quickDistance = (property: RentalListItem) =>
+  typeof property.distanceKm === 'number' ? distanceLabel(property.distanceKm) : ''
+// Al cerrar, la lista queda parada en el último aviso que se miró y el foco vuelve a su tarjeta.
+function onQuickViewClosed(key: string) {
+  const card = findCard(key)
+  if (!card) {
+    // El aviso ya no está en la lista (se reportó con el filtro en «ocultar»): el foco va a los
+    // resultados, sin mover la página, en vez de perderse en el body.
+    document.getElementById('rental-results')?.focus({ preventScroll: true })
+    return
+  }
+  card.scrollIntoView({ block: 'nearest' })
+  card
+    .querySelector<HTMLElement>('[data-testid="rental-card-quick"]')
+    ?.focus({ preventScroll: true })
 }
-/** The same rule and headline price as the "Menor precio por m²" sort; nothing when it can't say. */
-const pricePerM2Label = (property: RentalProperty) => {
-  const value = rentalPricePerM2(property)
-  return value === null ? '' : t('pricePerM2', { price: `$ ${numberFormat(Math.round(value))}` })
-}
-const specsLabel = (property: RentalProperty) =>
-  [
-    typeLabel(property.propertyType),
-    property.bedrooms !== null
-      ? property.bedrooms === 0
-        ? t('studio')
-        : t('bedroomCount', { n: property.bedrooms }, property.bedrooms)
-      : '',
-    property.bathrooms !== null
-      ? t('bathroomCount', { n: property.bathrooms }, property.bathrooms)
-      : '',
-    property.area ? `${property.area} m²` : '',
-    pricePerM2Label(property),
-  ]
-    .filter(Boolean)
-    .join(' · ')
-const monthlyTotal = (property: RentalProperty) => {
-  const offer = displayOffer(property)
-  return offer ? totalMonthlyUyu(offer, usdUyu.value) : null
-}
-const expensesLabel = (property: RentalProperty) => {
-  const offer = displayOffer(property)
-  if (offer?.commonExpenses === 0) return t('noExpenses')
-  if (!offer || offer.commonExpenses === null || !offer.commonExpensesCurrency)
-    return t('expensesUnknown')
-  return `${t('expenses')}: ${offerPrice({ price: offer.commonExpenses, currency: offer.commonExpensesCurrency })}`
-}
-const publishedGuarantees = (property: RentalProperty) =>
-  (displayOffer(property)?.guarantees ?? []).filter(g => RENTAL_GUARANTEE_PUBLISHED.includes(g))
-const sellerLabel = (property: RentalProperty) => rentalAdvertiserLine(displayOffer(property), t)
 
 const saved = ref(emptyRentalSaved())
 const showSaved = ref(false)
+const savedTab = ref<'favorites' | 'searches'>('favorites')
 const snackbar = ref(false)
 const feedback = ref('')
 function notify(message: string) {
@@ -1637,12 +1556,15 @@ function saveSearch() {
     )
   ) {
     notify(t('searchLimit'))
+    savedTab.value = 'searches'
     showSaved.value = true
     return
   }
   saved.value = next
+  // Guardar no tapa los resultados: la búsqueda queda en la pestaña que se va a abrir.
+  savedTab.value = 'searches'
+  notify(t('searchSaved'))
   persist()
-  showSaved.value = true
 }
 function removeSearch(id: string) {
   saved.value = removeRentalSearch(saved.value, id)
@@ -1652,9 +1574,15 @@ function removeFavorite(key: string) {
   saved.value = removeRentalFavorite(saved.value, key)
   persist()
 }
+/** Deshacer: el panel devuelve el estado de antes de quitar. */
+function restoreSaved(state: typeof saved.value) {
+  saved.value = state
+  persist()
+}
 function toggleFavorite(property: RentalPublicProperty, rate = usdUyu.value) {
   if (!isFavorite(property.key) && saved.value.favorites.length >= RENTAL_SAVED_FAVORITE_LIMIT) {
     notify(t('favoriteLimit'))
+    savedTab.value = 'favorites'
     showSaved.value = true
     return
   }
@@ -1662,6 +1590,13 @@ function toggleFavorite(property: RentalPublicProperty, rate = usdUyu.value) {
   persist()
 }
 const isFavorite = (key: string) => saved.value.favorites.some(item => item.key === key)
+
+/** Los guardados de la vista rápida son los favoritos de siempre, con su comparación. */
+function showSavedFromQuickView() {
+  quickKey.value = null
+  savedTab.value = 'favorites'
+  showSaved.value = true
+}
 function openSavedSearch(params: Record<string, string>) {
   void navigate(rentalQueryToParams(normalizeRentalQuery(params)))
 }
@@ -1690,23 +1625,31 @@ availability.watchChanges(async () => {
       await closeMapProperty(false)
       focusSearchResults()
     }
-  } else if (query.value.availability !== 'all') focusSearchResults()
+  } else if (query.value.availability !== 'all' && quickKey.value === null) {
+    // Con la vista rápida abierta no se le saca el foco: el reporte se hizo desde adentro.
+    focusSearchResults()
+  }
 })
 onMounted(() => {
   saved.value = readRentalSaved()
   layout.value = readRentalLayout()
   window.addEventListener('storage', onStorage)
+  window.addEventListener('keydown', onMapEscape, true)
   if (view.value === 'mapa') void loadMap()
 })
 onBeforeUnmount(() => {
   window.removeEventListener('storage', onStorage)
+  window.removeEventListener('keydown', onMapEscape, true)
+  mobileBarObserver?.disconnect()
   mapDetailRequest?.abort()
   mapVisibility?.disconnect()
 })
+// The family's root (utils/rentalFamily): «Inicio … Alquileres en Uruguay», here with the
+// directories hub between them because this page is the one listed there.
 const breadcrumbs = computed(() => [
-  { title: t('country'), to: localePath('/') },
+  { title: globalT('inicio'), to: localePath('/') },
   { title: globalT('nav.directorios'), to: localePath(DIRECTORIOS_HUB.path) },
-  { title: t('search'), disabled: true },
+  { title: globalT('nav.alquileres'), disabled: true },
 ])
 const externalPortals = [
   { name: 'Gallito', url: 'https://www.gallito.com.uy/inmuebles/alquiler' },
@@ -1783,27 +1726,42 @@ useSchemaOrg([
   }),
   defineBreadcrumb({
     itemListElement: () => [
-      { name: t('country'), item: `https://cambio-uruguay.com${localePath('/')}` },
+      { name: globalT('inicio'), item: `https://cambio-uruguay.com${localePath('/')}` },
       {
         name: globalT('nav.directorios'),
         item: `https://cambio-uruguay.com${localePath(DIRECTORIOS_HUB.path)}`,
       },
-      { name: t('search'), item: canonicalUrl.value },
+      { name: globalT('nav.alquileres'), item: canonicalUrl.value },
     ],
   }),
 ])
+
+/*
+ * Búsquedas recientes (utils/recentSearches.ts): se recuerdan solas al llegar una respuesta con
+ * filtros. Sin el punto de referencia, que es la ubicación de la persona y no se guarda (la misma
+ * regla que «Guardar búsqueda», utils/rentalSaved.ts).
+ *
+ * Va al FINAL del setup a propósito: el watch es inmediato y lee `filterChips`, cuyo cuerpo usa
+ * `numberFormat`, `sourceLabel` y `typeLabel`, declaradas más abajo de donde vivía antes. Ahí,
+ * una búsqueda con filtros reventaba el setup (TDZ) y la página quedaba sin listado: 20 specs
+ * e2e de alquileres lo vieron en el borrador de #568.
+ */
+const recent = useRecentSearches('alquileres')
+watch(
+  () => [pending.value, data.value, filterChips.value] as const,
+  () => {
+    if (pending.value || error.value || !data.value || !filterChips.value.length) return
+    recent.remember({
+      params: rentalQueryToParams(query.value, { includeReference: false }),
+      label: filterChips.value.map(chip => chip.label).join(' · '),
+      total: data.value.total,
+    })
+  },
+  { immediate: true }
+)
 </script>
 
 <style scoped>
-.rental-card__overview {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-.rental-card__cost-label {
-  font-size: 0.8rem;
-}
 .rentals-empty__actions {
   display: flex;
   justify-content: center;
@@ -1814,18 +1772,16 @@ useSchemaOrg([
   height: auto;
   min-height: 44px;
   max-width: 100%;
-  padding-block: 10px;
+  padding-block: 8px;
 }
 .rentals-empty__actions :deep(.v-btn__content) {
   white-space: normal;
 }
 
 .rentals {
-  /* El directorio es sidebar + grilla: con 1280 fijos un monitor de 2560
-     mostraba 2 tarjetas y media pantalla vacía. Medido a 2560: 2200 da 5
-     columnas de 348px (legibles) y sigue centrando; el tope va acá porque el
-     layout ya liberó el cap global para esta ruta. */
-  max-width: 2200px;
+  /* El directorio es sidebar + grilla: con 1280 fijos un monitor de 2560 mostraba 2 tarjetas y
+     media pantalla vacía. El tope ya no va acá: es el marco de 2200 del layout (`wide`), que
+     contiene también al riel, así el aire sobrante queda parejo a los dos lados. */
   padding-bottom: 48px;
 }
 .rentals--mobile {
@@ -1844,11 +1800,24 @@ useSchemaOrg([
   z-index: 8;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   /* 4 y no 5: la barra mide 53 con botones de 44 (contrato del e2e: ≤ 72, un renglón). */
   padding: 4px 0;
   background: rgb(var(--v-theme-background));
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  transition: box-shadow 160ms ease-out;
+}
+/* Pegada sobre la lista: una sombra hacia abajo y no una línea (Quiet Lift de DESIGN.md, con
+   dispersión negativa para que no asome por los costados). */
+.rentals-mobile-bar.is-stuck {
+  box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.35);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rentals-mobile-bar {
+    transition: none;
+  }
+}
+.rentals-mobile-bar__sentinel {
+  height: 0;
 }
 .rentals-mobile-bar :deep(.v-btn) {
   min-width: 44px;
@@ -1874,11 +1843,8 @@ useSchemaOrg([
 }
 .rentals-head h1 {
   margin: 0 0 8px;
-  /* Rol Headline de DESIGN.md. No Display: ese es el idioma `.hero-title` de las landings, y su
-     minimo de 1.55rem parte este titulo en dos lineas a 320px. Medido. */
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
+  /* Rol Headline de DESIGN.md (`cu-section-title`). No Display: ese es el idioma `.hero-title` de
+     las landings, y su minimo de 1.55rem parte este titulo en dos lineas a 320px. Medido. */
   letter-spacing: -0.02em;
 }
 .rentals-lead {
@@ -1927,18 +1893,14 @@ useSchemaOrg([
   order: -1;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 @media (max-width: 959px) {
   .rentals-chips {
     margin-top: 8px;
     gap: 4px;
   }
-  /* Una sola fila que se desliza, y después del primer aviso: a 320×640 el primer precio
-     quedaba a 15 px del borde y la fila mide 26. */
-  .rentals-grid > article.rental-card--lead {
-    order: -2;
-  }
+
   .rentals-quick {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -1947,6 +1909,23 @@ useSchemaOrg([
   }
   .rentals-quick::-webkit-scrollbar {
     display: none;
+  }
+  /* Sin barra, nada decía que la fila sigue (937 px en 334 visibles, 4/12/2026). El borde derecho
+     se desvanece con una máscara de opacidad, que no pinta ningún color y vale igual en claro y en
+     oscuro, y el atajo cortado asoma. El hueco del final (24 + el `gap`) deja el último atajo
+     entero fuera del desvanecido cuando la fila llega a su tope. */
+  .rentals-quick {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
+  /* De derecha a izquierda la fila sigue hacia el otro lado. */
+  [dir='rtl'] .rentals-quick {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent);
+  }
+  .rentals-quick::after {
+    content: '';
+    flex: 0 0 24px;
   }
   .rentals-quick .v-chip {
     flex: 0 0 auto;
@@ -1984,13 +1963,22 @@ useSchemaOrg([
 }
 .rentals--mobile .rentals-toolbar {
   margin: 8px 0 12px;
-  gap: 10px;
+  gap: 8px;
+}
+/* Las recientes, a 16 px de la barra de filtros; su margen de abajo se funde con el del contador. */
+.rentals--mobile .rentals-recent {
+  margin-top: 16px;
 }
 .rentals--mobile .rentals-summary h2 {
   font-size: 1.05rem;
 }
 .rentals--mobile .rentals-results {
   scroll-margin-top: 126px;
+}
+/* Con Tab, el enlace o botón de una tarjeta no puede quedar tapado por la cabecera fija más la
+   barra de filtros pegada (64 + 53). */
+.rentals--mobile .rentals-grid :deep(:is(a, button)) {
+  scroll-margin-top: 128px;
 }
 .rentals-toolbar {
   display: flex;
@@ -2024,239 +2012,10 @@ useSchemaOrg([
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
 }
-.rental-card {
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 12px;
-  overflow: hidden;
-  background: rgb(var(--v-theme-surface));
-  display: flex;
-  flex-direction: column;
-  /* La ficha se lee en columna, como en Mercado Libre e InfoCasas: todo arranca
-     en el mismo borde izquierdo. Va declarado y no heredado porque centrado se
-     reportó dos veces desde builds viejos en el navegador, y un contenedor que
-     centre texto —un estado vacío, un ancestro nuevo— lo volvería a romper sin
-     que ninguna prueba lo note. Las excepciones (el cartel de "sin foto" y la
-     chapa de portales) fijan su propio centrado más abajo. */
-  text-align: start;
-}
-.rental-card__visual {
-  position: relative;
-}
-.rental-card__media {
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  aspect-ratio: 3 / 2;
-  background: rgba(var(--v-theme-on-surface), 0.06);
-}
-.rental-card__media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-/* La foto ahora hace algo distinto que el resto de la tarjeta: sin este cartel, abrir un visor en
-   vez de navegar sorprende. Aparece al pasar el mouse y queda fijo donde no hay hover (táctil). */
-.rental-card__zoom {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  border-radius: 8px;
-  background: rgb(var(--v-theme-surface));
-  color: rgb(var(--v-theme-on-surface));
-  font-size: 0.76rem;
-  font-weight: 700;
-  opacity: 0;
-  transition: opacity 160ms ease;
-  /* Va encima del carrusel: el toque tiene que llegar a la foto que está debajo. */
-  pointer-events: none;
-}
-.rental-card__media:hover .rental-card__zoom,
-.rental-card__media:focus-within .rental-card__zoom {
-  opacity: 1;
-}
-@media (hover: none) {
-  .rental-card__zoom {
-    opacity: 1;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .rental-card__zoom {
-    transition: none;
-  }
-}
-.rental-card__noimage {
-  display: flex;
-  gap: 8px;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
-  color: rgba(var(--v-theme-on-surface), 0.72);
-  font-size: 0.8rem;
-}
-.rental-card__badge {
-  position: absolute;
-  bottom: 12px;
-  left: 12px;
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: rgb(var(--v-theme-surface));
-  color: rgb(var(--v-theme-on-surface));
-  font-size: 0.78rem;
-  font-weight: 700;
-  pointer-events: none;
-}
-.rental-card__save {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-}
-.rental-card__body {
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  gap: 8px;
-  min-width: 0;
-}
-/* Zonas de la tarjeta: __main es la ficha y __rail las acciones (portales y
-   detalle). Abajo de 1264 no son cajas — se disuelven para que sus hijos sigan
-   siendo hijos directos de la columna, que es el layout vertical de siempre. */
-.rental-card__main,
-.rental-card__rail,
-.rental-card__footnote {
-  display: contents;
-}
-.rental-card__body p {
-  margin: 0;
-}
-.rental-card__where {
-  color: rgb(var(--v-theme-link));
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-.rental-card h3 {
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-.rental-card h3 a {
-  color: inherit;
-  text-decoration: none;
-}
-.rental-card h3 a:hover {
-  text-decoration: underline;
-}
-.rental-card__specs,
-.rental-card__address {
-  font-size: 0.8rem;
-}
-.rental-card__address,
-.rental-card__meta,
-.rental-card__expenses {
-  color: rgba(var(--v-theme-on-surface), 0.76);
-}
-.rental-card__cost {
-  margin: 8px 0;
-  padding: 12px 0;
-  border-block: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-.rental-card__price {
-  /* The Stat Step de DESIGN.md: la cifra titular de una tarjeta de dato. */
-  font-size: 1.5rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.rental-card__price span {
-  font-size: 0.75rem;
-  font-weight: 400;
-  margin-left: 4px;
-}
-.rental-card__expenses {
-  font-size: 0.8rem;
-  margin-top: 4px !important;
-}
-/* Una advertencia, no un dato: tinta del texto (contraste) sobre un fondo de alerta. */
-.rental-card__stay {
-  align-items: center;
-  background: rgba(var(--v-theme-warning), 0.16);
-  border-radius: 6px;
-  color: rgb(var(--v-theme-on-surface));
-  display: inline-flex;
-  font-size: 0.8rem;
-  font-weight: 600;
-  gap: 4px;
-  margin-top: 6px !important;
-  padding: 2px 8px;
-}
-.rental-card__stay .v-icon {
-  color: rgb(var(--v-theme-warning));
-}
-/* La única línea de la tarjeta que ningún portal puede escribir: se gana el color. */
-.rental-card__gap {
-  align-items: center;
-  color: rgb(var(--v-theme-success));
-  display: flex;
-  font-size: 0.8rem;
-  font-weight: 600;
-  gap: 4px;
-  margin-top: 4px;
-}
-.rental-card__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.rental-card__offers {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: auto 0 4px;
-  padding-top: 16px;
-}
-.rental-card__offer {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  font-size: 0.78rem;
-  text-decoration: none;
-  color: inherit;
-  background: rgba(var(--v-theme-on-surface), 0.05);
-}
-.rental-card__offer strong {
-  margin-left: auto;
-  white-space: nowrap;
-}
-.rental-card__offer--selected,
-.rental-card__offer:hover {
-  background: rgba(var(--v-theme-primary), 0.12);
-}
-.rental-card__meta {
-  font-size: 0.75rem;
-  overflow-wrap: anywhere;
-}
-.rental-card__detail {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 44px;
-  margin-top: 8px;
-  color: rgb(var(--v-theme-link));
-  font-weight: 700;
-  text-decoration: none;
-}
-.rental-card__detail:hover {
-  text-decoration: underline;
+/* Al cerrar la vista rápida, la tarjeta del último aviso mirado vuelve a la vista debajo de la
+   cabecera fija y de la barra de filtros del teléfono, no tapada por ellas. */
+.rentals-grid > article.rental-card {
+  scroll-margin-block: 128px 16px;
 }
 .rentals-map {
   border-radius: 12px;
@@ -2299,6 +2058,7 @@ useSchemaOrg([
   cursor: crosshair;
 }
 .rentals-map__crosshair {
+  /* on-dark */
   position: absolute;
   top: 50%;
   left: 50%;
@@ -2310,12 +2070,6 @@ useSchemaOrg([
   border-radius: 4px;
   font-size: 28px;
   line-height: 1;
-}
-.rental-card__distance {
-  margin: 0;
-  color: rgb(var(--v-theme-link));
-  font-size: 0.875rem;
-  font-weight: 600;
 }
 .rentals-map__coverage {
   margin: 0 0 16px;
@@ -2349,6 +2103,8 @@ useSchemaOrg([
 .rentals-notes {
   margin-top: 56px;
   max-width: 78ch;
+  /* «Fuentes y cobertura» salta acá: que el título no quede bajo la cabecera fija. */
+  scroll-margin-top: 88px;
 }
 .rentals-notes h2 {
   margin: 0 0 16px;
@@ -2359,14 +2115,8 @@ useSchemaOrg([
   color: rgba(var(--v-theme-on-surface), 0.8);
   line-height: 1.65;
 }
-.rentals-notes details {
+.rentals-coverage {
   margin-top: 24px;
-}
-.rentals-notes summary {
-  cursor: pointer;
-  font-weight: 700;
-  min-height: 44px;
-  display: list-item;
 }
 .rentals-notes h3 {
   margin: 24px 0 8px;
@@ -2410,8 +2160,7 @@ useSchemaOrg([
   flex-wrap: wrap;
   gap: 16px;
 }
-.rentals :deep(a:focus-visible),
-.rentals summary:focus-visible {
+.rentals :deep(a:focus-visible) {
   outline: 3px solid rgb(var(--v-theme-primary));
   outline-offset: 4px;
 }
@@ -2439,40 +2188,49 @@ useSchemaOrg([
   }
   .rentals-content {
     grid-area: results;
+    /* Las columnas se cuentan con el ancho de la lista y no con el de la pantalla (abajo). */
+    container: rentals-results / inline-size;
   }
 }
-/* Más columnas a medida que hay ancho, con saltos medidos y no auto-fill: la
-   grilla vive al lado de un sidebar de 304 a 400px (20vw), así que el ancho de
-   columna no se deduce del viewport. Cada salto entra cuando la tarjeta queda
-   >= 320px (a 2560 son 5 de ~344px; a 1920, 4 de ~364px; a 1440, 3 de ~352px). */
-@media (min-width: 1400px) {
+/* Más columnas a medida que hay ancho, con saltos medidos y no auto-fill. Cada salto entra cuando
+   la tarjeta queda >= 320px: 3 × 320 + 2 × 24 = 1008, y así. Por el ancho de la LISTA y no de la
+   pantalla: con el riel de anuncios, a 1440 la lista mide 613 px y la regla por pantalla le metía
+   tres tarjetas de 188, con «Ver ficha, contacto y servicios» en tres renglones pegados al pie
+   (medido en producción el 3/12/2026). Sin riel da lo mismo que antes: a 1440, 3 de ~352; a 1920,
+   4 de ~354; a 2560, 5 de ~327. */
+@container rentals-results (min-width: 1008px) {
   .rentals-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-@media (min-width: 1750px) {
+@container rentals-results (min-width: 1352px) {
   .rentals-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
-@media (min-width: 2100px) {
+@container rentals-results (min-width: 1696px) {
   .rentals-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
-@media (max-width: 959px) {
+@media (min-width: 360px) and (max-width: 959px) {
   .rentals-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* Las tarjetas van sin caja (foto arriba): el aire entre avisos es lo que las separa. */
+    gap: 32px;
+  }
+}
+/* Abajo de 360 la tarjeta sigue siendo la fila compacta, con caja. */
+@media (max-width: 359px) {
+  .rentals-grid {
     gap: 16px;
   }
+}
+@media (max-width: 959px) {
   .rentals-summary {
     flex-basis: 100%;
   }
 }
 @media (max-width: 599px) {
-  .rentals-grid {
-    grid-template-columns: 1fr;
-  }
   .rentals-sort {
     flex: 1;
     min-width: 150px;
@@ -2487,8 +2245,9 @@ useSchemaOrg([
 
 @media (max-width: 959px) {
   .rentals-head {
-    /* 12 y no 24: la caja de 44 px del enlace de abajo ya deja aire bajo el texto. */
-    margin: 8px 0 12px;
+    /* 16: la caja de 44 px del enlace de abajo cuelga 12 bajo el texto, así que quedan 16 de aire
+       visible entre «Fuentes y cobertura» y la barra de filtros. */
+    margin: 8px 0 16px;
   }
   .rentals-breadcrumbs {
     display: none;
@@ -2520,103 +2279,20 @@ useSchemaOrg([
   .rentals-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .rental-card {
-    display: grid;
-    grid-template-columns: clamp(80px, 24vw, 144px) minmax(0, 1fr);
-    gap: 12px;
-    padding: 12px;
-    align-items: start;
+}
+/* Teléfono: los atajos van después del primer aviso (una sola fila que se desliza): a 320×640 el
+   primer precio quedaba a 15 px del borde. Desde 600 hay dos columnas y el aviso solo en su fila
+   dejaría un hueco al lado, así que ahí los atajos vuelven arriba, como en la computadora. */
+@media (max-width: 599px) {
+  .rentals-grid > article.rental-card--lead {
+    order: -2;
   }
-  .rental-card__body {
-    display: contents;
-  }
-  .rental-card__visual {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .rental-card__overview {
-    grid-column: 2;
-    grid-row: 1;
-    gap: 6px;
-  }
-  .rental-card__main > :not(.rental-card__overview),
-  .rental-card__rail > *,
-  .rental-card__footnote > * {
-    grid-column: 1 / -1;
-    margin: 0;
-  }
-  .rental-card__media {
-    height: 168px;
-    aspect-ratio: auto;
-    border-radius: 8px;
-    overflow: hidden;
-  }
-  .rental-card__noimage {
-    text-align: center;
-    font-size: 0.75rem;
-    padding: 4px;
-  }
-  .rental-card__save {
-    top: 4px;
-    right: 4px;
-    width: 44px;
-    height: 44px;
-  }
-  /* Sobre la miniatura de 80-144 px la chapa con etiqueta y el corazon se pisan
-     (medido a 390 px: la chapa llegaba a 107 y el corazon arrancaba en 59). En
-     compacto queda el icono solo, que es lo que cabe al lado del corazon. */
-  .rental-card__zoom {
-    top: 4px;
-    left: 4px;
-    padding: 4px;
-    gap: 0;
-  }
-  .rental-card__zoom-label {
-    display: none;
-  }
-  .rental-card__badge {
-    bottom: 4px;
-    left: 4px;
-    right: 4px;
-    padding: 4px;
-    text-align: center;
-    font-size: 0.75rem;
-  }
-  .rental-card__cost {
-    border: 0;
-    padding: 0;
-    margin: 0;
-  }
-  .rental-card__price {
-    line-height: 1.2;
-    overflow-wrap: anywhere;
-  }
-  .rental-card__expenses {
-    font-size: 0.75rem;
-    line-height: 1.45;
-  }
-  .rental-card h3 {
-    font-size: 0.9rem;
-    line-height: 1.4;
-  }
-  .rental-card h3 a {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .rental-card__address {
-    display: none;
-  }
-  .rental-card__offers {
-    padding-top: 0;
-  }
-  .rental-card__specs {
-    font-size: 0.75rem;
-    line-height: 1.5;
-  }
-  .rental-card__detail {
-    font-size: 0.875rem;
+}
+/* Tableta: con la foto a lo ancho, una columna de 900 px daba fotos de 670 px de alto. */
+@media (min-width: 600px) and (max-width: 959px) {
+  .rentals-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
   }
 }
 /* Desde 360 px el enlace y la fecha entran en un renglón; abajo de eso van en columna, como antes
@@ -2650,7 +2326,9 @@ useSchemaOrg([
     grid-template-columns: minmax(0, 1fr) var(--rentals-sort-width);
     align-items: start;
     gap: 0 8px;
-    margin: 8px 0;
+    /* 16 arriba y abajo: la barra, el contador y el primer aviso son tres cosas distintas, y con 8
+       se leían como un solo bloque apretado (pedido del dueño, 3/12/2026). */
+    margin: 16px 0;
   }
   /* El resumen ocupa el renglón entero y el orden se apoya en su punta derecha; el h2 le deja el
      lugar con su relleno. */
@@ -2721,188 +2399,15 @@ useSchemaOrg([
     margin-top: 8px;
   }
 }
-/* Fila horizontal en pantallas anchas, como InfoCasas y la vista lista de
-   Mercado Libre. Con dos columnas de tarjetas la ficha crecía hasta ~700 px de
-   ancho para cinco líneas de texto: el ojo cruzaba media pantalla vacía entre
-   la foto y el precio. Acá el ancho se reparte en tres zonas de trabajo —foto,
-   ficha, acciones— y nada queda suelto en el medio. El corte es 1264 porque
-   abajo de eso la barra de filtros (304) deja menos de 900 px de resultados y
-   la fila se comprime. */
-/* Vista "lista": filas horizontales, como InfoCasas y la vista lista de Mercado
-   Libre. Convive con el mosaico, que es lo que se sirve por defecto; la elección
-   la guarda el visitante en localStorage (utils/rentalLayout.ts).
-
-   Con tarjetas en columnas la ficha crecia hasta ~700 px de ancho para cinco
-   lineas de texto y el ojo cruzaba media pantalla vacia entre la foto y el
-   precio. Acá el ancho se reparte en zonas de trabajo y nada queda suelto en el
-   medio. Abajo de 960 no hay conmutador y manda la tarjeta compacta de siempre. */
+/* Vista "lista": filas horizontales, como InfoCasas y la vista lista de Mercado Libre. Convive con
+   el mosaico, que es lo que se sirve por defecto; la elección la guarda el visitante en
+   localStorage (utils/rentalLayout.ts). Las zonas de cada fila las dibuja property/Card.vue
+   (`layout="rail"`). Abajo de 960 no hay conmutador y manda la tarjeta compacta de siempre. */
 @media (min-width: 960px) {
   .rentals-grid.rentals-grid--lista {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
-  }
-  .rentals-grid--lista .rental-card {
-    display: grid;
-    grid-template-columns: clamp(200px, 26%, 280px) minmax(0, 1fr);
-    align-items: stretch;
-    transition:
-      border-color 0.15s ease-out,
-      box-shadow 0.15s ease-out;
-  }
-  .rentals-grid--lista .rental-card:hover {
-    border-color: rgba(var(--v-theme-primary), 0.45);
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
-  }
-  .rentals-grid--lista .rental-card__body {
-    display: contents;
-  }
-  /* La foto llena la columna en lugar de fijar la altura de la fila: una foto
-     vertical la estiraba a 630 px y dejaba el precio arriba, el enlace abajo y
-     medio metro de vacio en el medio. */
-  .rentals-grid--lista .rental-card__visual {
-    grid-column: 1;
-    grid-row: 1 / -1;
-    min-height: 208px;
-  }
-  .rentals-grid--lista .rental-card__media {
-    position: absolute;
-    inset: 0;
-    height: 100%;
-    aspect-ratio: auto;
-  }
-  .rentals-grid--lista .rental-card__main {
-    grid-column: 2;
-    grid-row: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    min-width: 0;
-    padding: 16px 20px;
-  }
-  /* Hasta 1280 el riel no entra como tercera columna sin comerle el ancho al
-     titulo: los portales y el enlace van en un renglon al pie de la ficha. */
-  .rentals-grid--lista .rental-card__rail {
-    grid-column: 2;
-    grid-row: 2;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 12px;
-    padding: 0 20px 16px;
-  }
-  .rentals-grid--lista .rental-card__offers {
-    flex: 1 1 240px;
-    flex-direction: row;
-    flex-wrap: wrap;
-    margin: 0;
-    padding-top: 0;
-  }
-  .rentals-grid--lista .rental-card__offer {
-    flex: 1 1 200px;
-  }
-  /* Zona y distancia comparten renglon: son la misma respuesta ("donde queda"). */
-  .rentals-grid--lista .rental-card__overview {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: baseline;
-    gap: 4px 10px;
-  }
-  .rentals-grid--lista .rental-card__where {
-    grid-column: 1;
-  }
-  .rentals-grid--lista .rental-card__distance {
-    grid-column: 2;
-    justify-self: start;
-    font-size: 0.8rem;
-  }
-  .rentals-grid--lista
-    .rental-card__overview
-    > :not(.rental-card__where):not(.rental-card__distance) {
-    grid-column: 1 / -1;
-  }
-  .rentals-grid--lista .rental-card__cost {
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-  .rentals-grid--lista .rental-card__price {
-    font-size: 1.5rem;
-  }
-  .rentals-grid--lista .rental-card h3 {
-    font-size: 1.075rem;
-    font-weight: 700;
-  }
-  .rentals-grid--lista .rental-card h3 a {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .rentals-grid--lista .rental-card__specs,
-  .rentals-grid--lista .rental-card__address {
-    font-size: 0.875rem;
-  }
-  .rentals-grid--lista .rental-card__tags {
-    margin-top: 2px;
-  }
-  /* Anunciante, aviso de ocupado y ultima lectura son una sola linea de pie:
-     apilados dejaban tres renglones cortos contra 800 px de vacio a su derecha. */
-  .rentals-grid--lista .rental-card__footnote {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 16px;
-    margin-top: auto;
-    padding-top: 4px;
-  }
-  .rentals-grid--lista .rental-card__footnote :deep(.availability-report) {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 12px;
-  }
-  /* En el pie en renglon el boton no arranca ninguna columna: sin el retroceso
-     de cu-btn-flush se comeria el espacio que lo separa del anunciante. */
-  .rentals-grid--lista .rental-card__footnote :deep(.cu-btn-flush) {
-    margin-inline-start: 0;
-  }
-  .rentals-grid--lista .rental-card__detail {
-    justify-content: flex-start;
-    gap: 8px;
-    margin: 0;
-  }
-}
-/* Desde 1280 la fila entra en tres zonas: foto, ficha y acciones. Foto y riel
-   ceden ancho a la ficha cuando la fila se angosta; con 288 y 264 fijos, a 1280
-   el titulo quedaba en dos lineas y el pie en otras dos. */
-@media (min-width: 1280px) {
-  .rentals-grid--lista .rental-card {
-    grid-template-columns:
-      clamp(208px, 19%, 288px)
-      minmax(0, 1fr)
-      clamp(240px, 17%, 268px);
-  }
-  .rentals-grid--lista .rental-card__visual {
-    min-height: 232px;
-  }
-  .rentals-grid--lista .rental-card__rail {
-    grid-column: 3;
-    grid-row: 1;
-    flex-direction: column;
-    flex-wrap: nowrap;
-    justify-content: center;
-    align-items: stretch;
-    gap: 12px;
-    padding: 16px 20px;
-    border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  }
-  .rentals-grid--lista .rental-card__offers {
-    flex: 0 0 auto;
-    flex-direction: column;
-  }
-  .rentals-grid--lista .rental-card__offer {
-    flex: 0 0 auto;
+    container: cu-listing-rail / inline-size;
   }
 }
 </style>

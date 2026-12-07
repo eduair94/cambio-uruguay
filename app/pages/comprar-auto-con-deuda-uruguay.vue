@@ -9,7 +9,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Comprar un auto con deuda de patente o multas en Uruguay
       </h1>
-      <p class="lead mb-4">
+      <p class="cu-lead cu-ink-soft mb-4">
         El auto barato de Marketplace suele ser barato por una razón que no está en la foto. La
         deuda no pasa a ser tuya como obligación personal, pero hace algo peor: mientras exista, el
         vehículo no se puede transferir. Comprás un auto que vas a manejar con los papeles de otra
@@ -31,7 +31,7 @@
       <h2 class="text-h5 font-weight-bold mb-4">La respuesta corta</h2>
       <VRow>
         <VCol v-for="v in CAR_DEBT_VERDICTS" :key="v.claim" cols="12" md="6">
-          <VCard variant="flat" class="plain-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ v.claim }}</h3>
             <p class="mb-3 text-medium-emphasis">{{ v.answer }}</p>
             <VChip size="x-small" variant="tonal" color="info">{{ v.norm }}</VChip>
@@ -47,12 +47,17 @@
         Seis pasos en orden. Los dos primeros son gratis y descartan la mayoría de los autos; el
         tercero es el único documento que hace fe.
       </p>
-      <ol class="cardebt-steps">
-        <li v-for="(step, i) in BEFORE_BUYING_STEPS" :key="i" class="mb-4">
-          <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ step.title }}</h3>
+      <StepList>
+        <StepListItem
+          v-for="(step, i) in BEFORE_BUYING_STEPS"
+          :key="i"
+          :n="i + 1"
+          :title="step.title"
+          title-tag="h3"
+        >
           <p class="text-body-2 cardebt-prose mb-0">{{ step.detail }}</p>
-        </li>
-      </ol>
+        </StepListItem>
+      </StepList>
 
       <ContentTaskLinks
         :label="t('vehicleGuides')"
@@ -64,7 +69,7 @@
         class="mt-4"
       />
 
-      <div class="d-flex flex-wrap ga-2 mt-5">
+      <div class="d-flex flex-wrap ga-2 mt-5 cu-actions">
         <VBtn
           :href="CONSULTA_DEUDA_URL"
           target="_blank"
@@ -97,7 +102,7 @@
         bastante más de lo que la gente supone que existe.
       </p>
 
-      <VCard variant="flat" class="highlight-card pa-5 pa-md-6 mb-5">
+      <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6 mb-5">
         <div class="text-overline mb-3">Qué cubre</div>
         <ul class="cardebt-covers mb-0">
           <li v-for="(item, i) in CERTIFICADO_COVERS" :key="i">{{ item }}</li>
@@ -106,7 +111,7 @@
 
       <VRow>
         <VCol v-for="f in CERTIFICADO_FACTS" :key="f.label" cols="12" md="6">
-          <VCard variant="flat" class="plain-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ f.label }}</h3>
             <p class="mb-0 text-medium-emphasis">{{ f.detail }}</p>
           </VCard>
@@ -123,7 +128,7 @@
         patente vencida, que es la parte que nadie proyecta.
       </p>
 
-      <VCard variant="flat" class="calc-card pa-5 pa-md-6 mb-5">
+      <VCard variant="flat" class="cu-panel pa-5 pa-md-6 mb-5">
         <VRow dense>
           <VCol cols="12" sm="6" md="4">
             <VTextField
@@ -199,7 +204,7 @@
 
       <VRow class="mb-2">
         <VCol cols="12" md="7">
-          <VCard variant="flat" class="plain-card pa-0">
+          <VCard variant="flat" class="cu-panel pa-0">
             <VTable class="cu-mobile-cards" density="comfortable">
               <thead>
                 <tr>
@@ -262,7 +267,7 @@
         </VCol>
 
         <VCol cols="12" md="5">
-          <VCard variant="flat" class="highlight-card pa-5 pa-md-6 h-100">
+          <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6 h-100">
             <div class="text-overline mb-1">Costo real del auto</div>
             <p class="cardebt-big mb-2">{{ money(result.costoReal) }}</p>
             <p class="mb-4 text-medium-emphasis">
@@ -332,7 +337,11 @@
         No hay un único castigo: hay una escalera, y cada escalón se activa solo. El salto que casi
         nadie ve venir es el tercero.
       </p>
-      <div v-for="(stage, i) in CAR_DEBT_STAGES" :key="stage.title" class="cardebt-stage mb-3">
+      <div
+        v-for="(stage, i) in CAR_DEBT_STAGES"
+        :key="stage.title"
+        class="cu-panel cardebt-stage mb-3"
+      >
         <div class="d-flex align-start">
           <div class="cardebt-stage-num">{{ i + 1 }}</div>
           <div class="flex-grow-1">
@@ -346,7 +355,7 @@
         </div>
       </div>
 
-      <VCard variant="flat" class="warn-card pa-5 pa-md-6 mt-5">
+      <VCard variant="flat" class="cu-panel warn-card pa-5 pa-md-6 mt-5">
         <div class="d-flex align-start">
           <VIcon icon="mdi-alert-outline" color="warning" class="mr-3 mt-1" />
           <div>
@@ -368,22 +377,20 @@
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que dice el aviso y lo que significa</h2>
       <p class="text-body-1 cardebt-prose mb-5">Seis frases que suenan a garantía y no lo son.</p>
-      <div class="table-scroll">
-        <table class="cardebt-table cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Dice</th>
-              <th>Significa</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="trap in LISTING_TRAPS" :key="trap.phrase">
-              <td class="font-weight-medium">{{ trap.phrase }}</td>
-              <td data-label="Significa">{{ trap.reality }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <VTable class="cardebt-table cu-mobile-cards">
+        <thead>
+          <tr>
+            <th>Dice</th>
+            <th>Significa</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="trap in LISTING_TRAPS" :key="trap.phrase">
+            <td class="font-weight-medium">{{ trap.phrase }}</td>
+            <td data-label="Significa">{{ trap.reality }}</td>
+          </tr>
+        </tbody>
+      </VTable>
     </section>
 
     <!-- 7. Mitos -->
@@ -393,7 +400,7 @@
         Seis creencias que circulan en cada hilo sobre esto, con la norma que las confirma o las
         desarma.
       </p>
-      <div v-for="m in CAR_DEBT_MYTHS" :key="m.myth" class="cardebt-myth mb-3">
+      <div v-for="m in CAR_DEBT_MYTHS" :key="m.myth" class="cu-panel cardebt-myth mb-3">
         <div class="d-flex align-start flex-wrap ga-2 mb-2">
           <VChip size="x-small" variant="flat" :color="verdictColor(m.verdict)">
             {{ verdictLabel(m.verdict) }}
@@ -408,7 +415,7 @@
     <!-- 8. Por qué se paga -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-3">Y de paso: por qué se paga patente</h2>
-      <VCard variant="flat" class="plain-card pa-5 pa-md-6">
+      <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
         <p class="mb-0 cardebt-prose">{{ PATENTE_WHY }}</p>
       </VCard>
     </section>
@@ -435,20 +442,20 @@
     <!-- 10. Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn :to="localePath(CAR_DEBT_OWNER_PAGE)" variant="tonal" size="small">
+      <RowList>
+        <RowItem :to="localePath(CAR_DEBT_OWNER_PAGE)">
           Cómo se calcula la patente y cómo se descarga una multa
-        </VBtn>
-        <VBtn :to="localePath('/guias/transferir-un-auto-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/guias/transferir-un-auto-uruguay')">
           Transferir un auto
-        </VBtn>
-        <VBtn :to="localePath('/guias/costos-de-tener-auto-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/guias/costos-de-tener-auto-uruguay')">
           Cuánto cuesta tener auto
-        </VBtn>
-        <VBtn :to="localePath('/estafas-uruguay')" variant="tonal" size="small">
+        </RowItem>
+        <RowItem :to="localePath('/estafas-uruguay')">
           Estafas y compras entre particulares
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <!-- 11. Fuentes -->
@@ -624,39 +631,9 @@ useHead(() => ({
   max-width: 1180px;
 }
 
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
-
 .cardebt-prose {
   max-width: 74ch;
   line-height: 1.65;
-}
-
-.plain-card,
-.highlight-card,
-.warn-card,
-.calc-card,
-.cardebt-stage,
-.cardebt-myth {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .plain-card,
-.v-theme--light .highlight-card,
-.v-theme--light .warn-card,
-.v-theme--light .calc-card,
-.v-theme--light .cardebt-stage,
-.v-theme--light .cardebt-myth {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
 }
 
 .highlight-card {
@@ -683,7 +660,7 @@ useHead(() => ({
   font-weight: 700;
   font-size: 0.9rem;
   background: rgba(var(--v-theme-primary), 0.16);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 /* Paso `display` del sistema. `tabular-nums` porque el número se recalcula mientras se tipea y
@@ -693,16 +670,8 @@ useHead(() => ({
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.02em;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-variant-numeric: tabular-nums;
-}
-
-.cardebt-steps {
-  padding-left: 1.25rem;
-}
-.cardebt-steps li::marker {
-  font-weight: 700;
-  color: rgb(var(--v-theme-primary));
 }
 
 .cardebt-covers,
@@ -715,32 +684,16 @@ useHead(() => ({
   margin-bottom: 0.5rem;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-
-.cardebt-table {
-  width: 100%;
-  border-collapse: collapse;
-}
 .cardebt-table th,
 .cardebt-table td {
-  text-align: left;
-  padding: 12px 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
   vertical-align: top;
 }
-.v-theme--light .cardebt-table th,
-.v-theme--light .cardebt-table td {
-  border-bottom-color: rgba(0, 0, 0, 0.1);
-}
 .cardebt-table th {
-  font-weight: 700;
   white-space: nowrap;
 }
 
 .cardebt-total-row td {
-  border-top: 2px solid rgba(var(--v-theme-primary), 0.45);
+  border-top: 2px solid rgba(var(--v-border-color), 0.3);
 }
 
 .sources-list {
@@ -748,6 +701,6 @@ useHead(() => ({
   line-height: 1.7;
 }
 .sources-list a {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 </style>

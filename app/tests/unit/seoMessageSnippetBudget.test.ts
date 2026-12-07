@@ -299,24 +299,68 @@ const DEUDA_TITULO_MENSAJE = [
   // Instante», «Live Buy and Sell Rates») que el SERP se comía junto con la marca. Quedan en
   // 59/47/55, 50/49/49 y 54/54/54.
   //
-  // Las siete que quedan no se tocaron. `/dolar/records` está reservada hasta el 2026-11-29 y
-  // `/alquilar-estando-en-clearing` (68 en inglés, 70 en portugués: el español entra) hasta el
-  // 2026-12-19. `npm run seo_debt` dice cuál se puede tocar hoy.
+  // 7 → 5 el 2026-11-23: las dos de sillas, que son las únicas de este pozo que estaban en las DOS
+  // listas (título y descripción) y las únicas libres hoy —`/analiticas`, `/conectar` y
+  // `/ultimos-cambios` también lo están, pero ninguna de las tres es una página de contenido que
+  // busque a nadie—. `/sillas-escritorio-uruguay` medía 76/74/81 con la marca y queda en 60/56/54:
+  // suelta «en Uruguay» (la marca ya lo dice) y «según», y conserva las dos cosas que ganan el clic,
+  // la consulta («mejores sillas de escritorio») y de dónde sale el ranking (r/CharruaDevs).
+  // `/sillas-escritorio-uruguay/precios` medía 78/71/79 y queda en 56/49/57: la etiqueta
+  // «comparador diario» se va y queda la frescura, que es lo que la página tiene y el tier list no.
+  // El español del tier list queda EXACTO en 60, que entra; si algún día hay que ganar margen, lo
+  // que sobra ahí es el prefijo «r/».
+  //
+  // 5 → 4 el 2026-11-29: `/dolar/records`, el primer día en que su ventana está cerrada (no tiene
+  // NINGUNA fila en el libro de cambios). Medía 64/67/64 con la marca y queda en 53/50/52, pero el
+  // defecto de largo era el menor de los dos: el `<title>` era el H1 entero —el mismo caso que
+  // `/herramientas/carrito-importacion`— y lo que ese H1 afirmaba no era cierto. La página pide seis
+  // meses de serie (`DOLLAR_TREND_PERIOD_MONTHS`, medido: 135 puntos del 29/5 al 27/11) y los
+  // publicaba como «máximos, mínimos e históricos» / «All-time high» / «Máximo histórico», cuando
+  // el máximo real del dólar en Uruguay está muy por encima de cualquier cosa que entre en medio
+  // año; y la descripción prometía además el «valor de hace un año», que `computeRecords` sólo
+  // resuelve con un punto a menos de 31 días de hace un año y por lo tanto ese recuadro no se
+  // dibujó nunca. Ahora el título dice la ventana que tiene («Máximo y mínimo del dólar en 6
+  // meses») y la descripción dice lo que la página pone y ninguna otra: el máximo y el mínimo con
+  // la fecha de cada uno y el promedio del período, sobre el dólar billete del BCU.
+  // `tests/unit/dolarRecordsWindow.test.ts` ata las tres copias a la constante.
+  //
+  // 4 → 2 el 2026-12-01: `/analiticas` (72/70/65 con la marca) y `/ultimos-cambios` (66/62/64). Las
+  // dos quedaron en la lista el 11-23 y el 11-29 anotadas como páginas que «no buscan a nadie», y
+  // eso no es cierto de ninguna de las dos: las dos están en `NAV_SECTIONS`, así que las dos están
+  // en el sitemap y en los tres idiomas, y `/analiticas` está además en `POPULAR`. Lo que las dos
+  // gastaban era «en Uruguay» / «in Uruguay» / «no Uruguai» dentro del título, que la marca ya dice
+  // dos palabras más adelante: `/analiticas` pasa a «Analítica del dólar: cotizaciones por hora»
+  // (59 con la marca) y `/ultimos-cambios` a «Últimos cambios de cotización, en vivo» (55), sin
+  // perder ni la consulta ni lo que cada página tiene. Quedan en 59/56/53 y 55/51/53.
+  //
+  // 2 → 1 el 2026-12-02: `/conectar`. Quedaba anotada como «área de cuenta», y eso describe el
+  // menú desde el que se llega, no la página: `/conectar` está en `NAV_SECTIONS`, en el sitemap y
+  // en los tres idiomas, tiene canonical propia y su `BreadcrumbList`, y lo que ofrece —la API
+  // pública, el servidor MCP, el bot y el canal de Telegram, Discord, la newsletter y el RSS— es
+  // justamente lo que alguien busca por su nombre. El título medía 62/64/64 y gastaba 21
+  // caracteres en «Conectar con Cambio Uruguay»: la marca la agrega el `titleTemplate` de `app.vue`
+  // cuando el título no la nombra, así que escribirla adentro es pagarla dos veces y el lector de
+  // este archivo la cuenta igual (`brandedTitle`). Pasa a nombrar el dato —«El dólar por API, MCP,
+  // Telegram y RSS»— y queda en 54/57/53 CON la marca puesta; Discord sale del título por espacio y
+  // sigue en la descripción. La descripción medía 217/226/210, la peor del pozo, y lo que la pasaba
+  // era el andamio («desde donde ya estás», «la web», «la API pública con», «el blog con»), no los
+  // datos: queda en 147/152/145 con los 8 canales contados y nombrados igual que antes.
+  //
+  // La que queda sí es la que el comentario de arriba describe:
+  // `/alquilar-estando-en-clearing` (68 en inglés, 70 en portugués: el español entra) está reservada
+  // hasta el 2026-12-19. `npm run seo_debt` dice cuál se puede tocar hoy.
   //
   // El comentario va DENTRO de la lista por lo que `DEUDA_SIN_ENLACE` en `enlacesDeContexto.test.ts`
   // deja escrito: `classes/revenueplan/debtFree.ts::parseStringList` corta en el primer `\n]`, y
   // prettier aplasta a una sola línea cualquier array que entre en 100 columnas salvo los que llevan
   // un comentario.
   '/alquilar-estando-en-clearing',
-  '/analiticas',
-  '/conectar',
-  '/dolar/records',
-  '/sillas-escritorio-uruguay',
-  '/sillas-escritorio-uruguay/precios',
-  '/ultimos-cambios',
 ]
 
-const MESSAGE_TITLE_OVER_BUDGET = 10
+// Igual a la lista de arriba, a propósito: un presupuesto más alto que la deuda real es holgura, y
+// la holgura de un trinquete absorbe en silencio la página nueva que se publica sin snippet. Estuvo
+// en 10 sobre una deuda de 7 hasta el 2026-11-23.
+const MESSAGE_TITLE_OVER_BUDGET = 1
 
 /** Lo mismo para las descripciones, contra 155. **SÓLO PUEDE BAJAR**, y la lista es exacta. */
 const DEUDA_DESCRIPCION_MENSAJE = [
@@ -340,6 +384,15 @@ const DEUDA_DESCRIPCION_MENSAJE = [
   // `/tarjetas-de-credito-uruguay` hasta el 2026-11-30. Mismo motivo que arriba para el comentario
   // adentro.
   //
+  // 11 → 9 el 2026-11-23: las dos de sillas, en la misma corrida que sus títulos. La del tier list
+  // (160 en español; el inglés y el portugués entraban) decía «mejores sillas de escritorio en
+  // Uruguay según posts, comentarios y respuestas», que es el título otra vez y el método contado
+  // en abstracto; ahora dice lo que la página tiene y ninguna otra pone al lado: los tiers S a D,
+  // los pros y contras citados del comentario original y que no hay enlaces de afiliados. La de
+  // precios (182/165/178) abre por la forma de la tabla —una fila por silla, el precio de cada
+  // plataforma al lado— y nombra las tres fuentes, nuevas y usadas, y cada cuánto se relee. Quedan
+  // en 150/135/154 y 148/144/146.
+  //
   // 12 → 11 el 2026-11-22: `/grabacion-sin-consentimiento-uruguay`, el primer día en que su ventana
   // está cerrada y la única ruta del tramo `contenido` (8×) que `npm run seo_debt` daba libre hoy en
   // los quince pozos. El inglés era el que se pasaba (158), pero las tres descripciones tenían el
@@ -353,20 +406,68 @@ const DEUDA_DESCRIPCION_MENSAJE = [
   // nombrar el tema a usar la consulta («Me grabaron sin consentimiento: qué hacer», 58 con la
   // marca), que es el H1 de la página y la consulta que declara su fila del 2026-10-24; no estaba en
   // deuda de largo (56/50/54) y sigue sin estarlo (58/51/59).
-  '/acerca',
-  '/autos-usados-uruguay/comparar',
-  '/barrios-alquileres-uruguay',
-  '/comparar-plataformas-dolar-uruguay',
-  '/conectar',
-  '/economia-uruguay',
-  '/estadisticas-reddit',
-  '/noticias',
-  '/sillas-escritorio-uruguay',
-  '/sillas-escritorio-uruguay/precios',
-  '/tarjetas-de-credito-uruguay',
+  //
+  // 9 → 6 el 2026-11-24: `/economia-uruguay` (223/183/221), `/noticias` (166 en español; el inglés y
+  // el portugués ya entraban y se reescribieron igual porque el defecto era el mismo) y `/acerca`
+  // (182/182/181). Las tres estaban libres en el libro de cambios —ninguna de las tres tiene una
+  // sola fila— y las tres describían el TEMA de la página en vez de lo que la página tiene:
+  // «Últimas noticias de economía de Uruguay por área» más la enumeración de las áreas, que es el
+  // índice otra vez. Ahora traen las cifras que el propio código fija y que ninguna otra página pone
+  // al lado: seis áreas por seis titulares (`fetchEconomyNews(6)` sobre `ECONOMY_TOPICS`) con el
+  // medio y la hora de cada uno y la relectura cada 30 minutos del `maxAge` de `/api/economy-news`;
+  // los 12 de `fetchNews(12)` con su medio y su antigüedad; y en `/acerca`, los ~10 minutos y los
+  // cuatro tipos de cotización que la página explica uno por uno. Quedan en 149/151/153,
+  // 149/145/145 y 152/147/148.
+  //
+  // 6 → 3 el 2026-11-28: las tres que `npm run seo_debt` y el cruce contra el libro de cambios dan
+  // libres hoy — `/comparar-plataformas-dolar-uruguay` cumplió su ventana el 11-26 (última fila,
+  // `comparar-plataformas-entra-a-su-tema`, 31 días), `/barrios-alquileres-uruguay` no tiene fila
+  // desde `migas-en-el-renglon-verde` (60 días) y `/estadisticas-reddit` no tiene NINGUNA fila. Las
+  // tres tenían el defecto de siempre: el único renglón que el SERP imprime gastado en el ÍNDICE de
+  // la página. La de plataformas enumeraba las columnas de su propia tabla («cobertura,
+  // actualización, monedas, analítica, alertas, herramientas y acceso para desarrolladores») y no
+  // nombraba a ninguno de los cuatro productos que compara, que es lo que la gente escribe; ahora
+  // los nombra y trae las dos cifras del propio catálogo (16 criterios, 18 fuentes, contadas en
+  // `utils/platformComparison.ts`). La de barrios enumeraba las capas y ahora abre por el alquiler y
+  // los gastos comunes medianos y por los cortes de luz que UTE no archiva, que es el dato que
+  // ninguna otra página de Uruguay pone al lado. Y `/estadisticas-reddit` medía 205/200/211 porque
+  // reusaba su SUBTÍTULO de pantalla como descripción: pasa a tener clave propia
+  // (`redditStats.metaDescription`), el subtítulo queda intacto y la descripción nombra las tres
+  // métricas que la página publica. Ninguna de las tres cifras es nueva ni inventada.
+  //
+  // 3 → 2 el 2026-12-01: `/tarjetas-de-credito-uruguay` (170/181/178), el primer día en que su
+  // ventana está cerrada (`tarjetas-mejores-vuelve-al-titulo`, 11-01, 30 días). Es la única de las
+  // tres que el comentario de arriba dejaba pendiente por la reserva y no por el destino de la
+  // página. No le faltaban datos —es justo lo contrario de las de noviembre—: traía las tres cifras
+  // de su propia tabla y gastaba 26 caracteres en el andamio que las presenta («contra cada
+  // tarifario» / «against each issuer tariff» / «em cada tarifário»), así que el SERP cortaba antes
+  // de «OCA 1 Metro cada $120», que es la última y la más concreta. Se va el andamio y nada más: las
+  // 23 tarjetas, la fecha de reverificación y las tres cifras quedan enteras y siguen atadas a
+  // `cardRewards.test.ts`. Quedan en 148/153/149.
+  //
+  // POZO PAGADO el 2026-12-02: ninguna descripción de catálogo fuera de `seo.` se pasa de 155 en
+  // español, inglés ni portugués. Las dos últimas se curaron juntas porque las dos eran lo que el
+  // comentario anterior describía —«deuda de forma y no un defecto de clic»— y un pozo con dos
+  // sobras de forma absorbe en silencio la tercera, que sí sería de clic.
+  //
+  //   - `/conectar` (217/226/210, la peor del pozo) resultó no ser «área de cuenta»: está en
+  //     `NAV_SECTIONS`, en el sitemap y en los tres idiomas. Lo que la pasaba era andamio, no
+  //     datos; queda en 147/152/145 con los 8 canales contados y nombrados igual que antes. El
+  //     detalle está en `DEUDA_TITULO_MENSAJE`, que la tenía en las dos listas.
+  //   - `/autos-usados-uruguay/comparar` (161/163/161) sigue siendo `noindex, follow` a propósito,
+  //     así que su descripción no llega a ningún SERP; sí llega a la tarjeta al compartir y al
+  //     `defineOgImageComponent`, que la usa de subtítulo. Queda en 152/153/152 soltando «la misma»
+  //     y «fuel», y cambiando «precio publicado» por «precio pedido», que es como la página misma
+  //     llama a ese número («Precios pedidos; confirmá vigencia»).
+  //
+  // La marca literal de arriba es la que `classes/revenueplan/debtFree.ts::parseStringList` busca
+  // para distinguir «este pozo se terminó» de su propio modo de fallar, que es no entender la forma
+  // de la lista: sin ella una lista vacía tira excepción, porque un `const` renombrado tiene que
+  // romper el informe y no vaciarlo en silencio. `tests/revenueplan/debt_free.test.ts` lo exige.
 ]
 
-const MESSAGE_DESCRIPTION_OVER_BUDGET = 13
+/** Igual a la lista, por el mismo motivo que el de los títulos. Estuvo en 13 sobre una deuda de 11. */
+const MESSAGE_DESCRIPTION_OVER_BUDGET = 0
 
 // El conteo real del 2026-11-20, por el mismo motivo que `MEASURABLE` en `seoTitleBudget.test.ts`:
 // si el piso fuera más bajo, una página podría dejar de leerse acá sin poner nada en rojo.

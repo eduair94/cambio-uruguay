@@ -12,7 +12,7 @@
         <strong>servidor MCP</strong> para que un asistente de IA consulte todo eso solo. Sin
         registro, sin clave y con CORS abierto.
       </p>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           color="white"
           variant="flat"
@@ -103,30 +103,28 @@
         de <code>{{ OPEN_DATA_ENDPOINTS[0]!.ejemplo }}</code
         >.
       </p>
-      <div v-if="sampleRows.length" class="table-wrap">
-        <VTable density="compact" class="sample-table">
-          <thead>
-            <tr>
-              <th scope="col">Barrio</th>
-              <th scope="col" class="text-right">Mediana</th>
-              <th scope="col" class="text-right">p25 – p75</th>
-              <th scope="col" class="text-right">Avisos</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in sampleRows" :key="row.clave">
-              <td>
-                <a :href="row.url">{{ row.barrio ?? row.etiqueta }}</a>
-              </td>
-              <td class="text-right">{{ money(row.ultimo.mediana) }}</td>
-              <td class="text-right text-medium-emphasis">
-                {{ money(row.ultimo.p25) }} – {{ money(row.ultimo.p75) }}
-              </td>
-              <td class="text-right">{{ row.ultimo.avisos }}</td>
-            </tr>
-          </tbody>
-        </VTable>
-      </div>
+      <VTable v-if="sampleRows.length" density="compact" class="cu-mobile-cards sample-table">
+        <thead>
+          <tr>
+            <th scope="col">Barrio</th>
+            <th scope="col" class="text-right">Mediana</th>
+            <th scope="col" class="text-right">p25 – p75</th>
+            <th scope="col" class="text-right">Avisos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in sampleRows" :key="row.clave">
+            <td data-label="">
+              <a :href="row.url">{{ row.barrio ?? row.etiqueta }}</a>
+            </td>
+            <td data-label="Mediana" class="text-right">{{ money(row.ultimo.mediana) }}</td>
+            <td data-label="p25 – p75" class="text-right text-medium-emphasis">
+              {{ money(row.ultimo.p25) }} – {{ money(row.ultimo.p75) }}
+            </td>
+            <td data-label="Avisos" class="text-right">{{ row.ultimo.avisos }}</td>
+          </tr>
+        </tbody>
+      </VTable>
       <VAlert v-else type="info" variant="tonal" density="compact">
         La muestra no cargó ahora; la API responde igual en
         <code>{{ OPEN_DATA_ENDPOINTS[0]!.ejemplo }}</code
@@ -158,18 +156,18 @@
             size="x-small"
             :color="endpoint.licencia ? 'teal' : 'grey'"
             variant="tonal"
-            class="ml-auto"
+            class="cu-trail"
           >
             {{ endpoint.licencia ? 'CC BY 4.0' : 'avisos de terceros' }}
           </VChip>
         </div>
         <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ endpoint.titulo }}</h3>
         <p class="text-body-2 mb-3">{{ endpoint.descripcion }}</p>
-        <details class="params mb-3">
-          <summary class="text-body-2 font-weight-medium">
-            Parámetros ({{ endpoint.parametros.length }})
-          </summary>
-          <ul class="tight-list text-body-2 mt-2">
+        <CollapsibleSection
+          class="params mb-3"
+          :title="`Parámetros (${endpoint.parametros.length})`"
+        >
+          <ul class="tight-list text-body-2">
             <li v-for="param in endpoint.parametros" :key="param.nombre">
               <code>{{ param.nombre }}</code> — {{ param.descripcion
               }}<template v-if="param.valores">: {{ param.valores.join(', ') }}</template
@@ -179,9 +177,9 @@
               >
             </li>
           </ul>
-        </details>
+        </CollapsibleSection>
         <pre class="codeblock"><code>curl "{{ SITE }}{{ endpoint.ejemplo }}"</code></pre>
-        <div class="d-flex flex-wrap ga-2 mt-2">
+        <div class="d-flex flex-wrap ga-2 mt-2 cu-actions">
           <VBtn
             size="small"
             variant="tonal"
@@ -209,16 +207,18 @@
       <h2 id="mcp" class="section-heading mb-3">Para asistentes de IA: el servidor MCP</h2>
       <p class="text-body-1 mb-3">
         El mismo contenido, pero para que lo use un asistente (Claude, ChatGPT, Cursor, VS Code…):
-        <strong>29 herramientas</strong> que buscan alquileres con filtros y cercanía, ordenan
-        viviendas según el hogar, comparan autos usados contra su mercado, leen cotizaciones y
-        responden con cualquier página del sitio. Es público y no pide clave.
+        <strong>{{ AI_TOOL_COUNT }} herramientas</strong> que buscan alquileres con filtros y
+        cercanía, ordenan viviendas según el hogar, comparan autos usados contra su mercado,
+        recomiendan una computadora usada, leen cotizaciones y responden con cualquier página del
+        sitio. Es público y no pide clave.
       </p>
       <pre class="codeblock mb-3"><code>{{ OPEN_DATA_MCP }}            todo
 {{ OPEN_DATA_MCP }}/alquileres alquileres y barrios
 {{ OPEN_DATA_MCP }}/autos      autos usados
+{{ OPEN_DATA_MCP }}/computadoras computadoras usadas
 {{ OPEN_DATA_MCP }}/cambio     cotizaciones
 {{ OPEN_DATA_MCP }}/sitio      todo el sitio</code></pre>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           :to="localePath('/buscar-con-ia')"
           color="deep-purple"
@@ -251,7 +251,8 @@
       <h2 id="licencia" class="section-heading mb-3">Licencia y cómo citarnos</h2>
       <p class="text-body-1 mb-3">
         Las <strong>estadísticas</strong> (medianas, cuartiles, variaciones y conteos de
-        <code>/api/datos/mercado/*</code>) son elaboración propia y van con licencia
+        <code>/api/datos/mercado/*</code>, y las bandas de autos por modelo, año y versión de
+        <code>/api/datos/autos/precios</code>) son elaboración propia y van con licencia
         <a :href="OPEN_DATA_LICENSE.url" target="_blank" rel="noopener noreferrer">
           Creative Commons Atribución 4.0 </a
         >: podés usarlas, publicarlas y combinarlas, también con fines comerciales, citando la
@@ -272,7 +273,9 @@
         <code>/api/datos/autos</code> no son nuestros: son de sus anunciantes y de los portales
         donde se publicaron. Por eso la API devuelve una ficha mínima con el enlace a la ficha del
         sitio —sin fotos, sin contactos y sin coordenadas— para buscar y enlazar, no para republicar
-        el directorio.
+        el directorio. Tampoco licenciamos la Guía de Precios de Mercado Libre que las páginas de
+        cada modelo muestran al lado de nuestras bandas: es de Mercado Libre, y por eso
+        <code>/api/datos/autos/precios</code> no la trae.
       </p>
     </section>
 
@@ -311,6 +314,7 @@
 </template>
 
 <script setup lang="ts">
+import { AI_TOOL_COUNT } from '~/utils/aiSearch'
 import type { FaqItem } from '~/utils/faqAnswers'
 import {
   OPEN_DATA_ATTRIBUTION,
@@ -377,7 +381,13 @@ const FAQ: FaqItem[] = [
     id: 'datos-abiertos-que-mide',
     question: '¿Qué mide exactamente la mediana?',
     answer:
-      'El precio PEDIDO en los avisos vigentes ese día, no el precio al que se cerró el contrato o la venta, que en Uruguay no se publica. Cada cohorte (mercado, moneda, tipo, dormitorios y lugar, o modelo de auto) necesita al menos 8 avisos para tener mediana, y las monedas nunca se convierten: un aviso en dólares no se mezcla con uno en pesos.',
+      'El precio PEDIDO en los avisos vigentes ese día, no el precio al que se cerró el contrato o la venta, que en Uruguay no se publica. Cada cohorte (mercado, moneda, tipo, dormitorios y lugar, o modelo de auto) necesita al menos 8 avisos para tener mediana, y las monedas nunca se convierten: un aviso en dólares no se mezcla con uno en pesos. Las bandas de autos por año y por versión de /api/datos/autos/precios necesitan 5 avisos por fila, y el parámetro minimo sube ese piso.',
+  },
+  {
+    id: 'datos-abiertos-limites',
+    question: '¿Hay un límite de pedidos?',
+    answer:
+      'No hay clave ni cupo. Los datos cambian una vez por día (las bandas de autos, una vez por hora), así que pedir más seguido no trae nada nuevo. Si necesitás todos los modelos de auto, pedí el archivo completo de /api/datos/autos/precios en una sola llamada (también en CSV) en vez de un pedido por modelo, guardalo de tu lado y mostrá el crédito con el enlace.',
   },
   {
     id: 'datos-abiertos-variacion',
@@ -510,6 +520,7 @@ useHead(() => ({
   color: rgba(244, 248, 255, 0.88);
 }
 .eyebrow {
+  /* on-dark */
   display: inline-flex;
   align-items: center;
   margin-top: 0;
@@ -537,9 +548,6 @@ useHead(() => ({
   padding: 10px 14px;
   font-style: italic;
 }
-.table-wrap {
-  overflow-x: auto;
-}
 .sample-table {
   max-width: 640px;
 }
@@ -553,15 +561,6 @@ li code,
   font-size: 0.95rem;
   word-break: break-all;
 }
-.params summary {
-  cursor: pointer;
-}
-/* El desplegable medía 20 px de alto: con el dedo, la fila entera tiene que poder tocarse. */
-@media (pointer: coarse) {
-  .params summary {
-    padding-block: 12px;
-  }
-}
 .tight-list {
   margin-top: 0;
   padding-left: 1.15rem;
@@ -572,7 +571,7 @@ li code,
 .codeblock {
   margin: 0;
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: rgba(128, 128, 128, 0.12);
   font-size: 0.85rem;
   line-height: 1.5;

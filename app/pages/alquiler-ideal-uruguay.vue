@@ -8,15 +8,14 @@ The user delegated design choices. The composition study informs hierarchy, neve
 -->
 <template>
   <VContainer class="rental-fit-page">
-    <header class="page-heading">
-      <h1>{{ t('title') }}</h1>
-      <p>
+    <RentalsFamilyHeader :trail="crumbTrail" :title="t('title')">
+      <p class="fit-lead">
         {{ t('introShort') }}
         <NuxtLink :to="localePath('/alquileres-uruguay')">{{ t('exploreShort') }}</NuxtLink>
         ·
         <NuxtLink :to="localePath('/donde-vivir-uruguay')">{{ t('whereShort') }}</NuxtLink>
       </p>
-    </header>
+    </RentalsFamilyHeader>
     <div class="fit-private" data-clarity-mask="true">
       <template v-if="editing">
         <nav class="fit-toolbar" :aria-label="t('step', { n: step + 1 })">
@@ -40,6 +39,7 @@ The user delegated design choices. The composition study informs hierarchy, neve
               <h2>{{ t('budgetTitleShort') }}</h2>
               <VTextField
                 v-model.number="draft.housingBudgetUyu"
+                density="default"
                 :label="t('budgetShort')"
                 type="number"
                 inputmode="decimal"
@@ -59,96 +59,123 @@ The user delegated design choices. The composition study informs hierarchy, neve
                 >{{ t('budgetIncomeWarning') }}</VAlert
               >
             </section>
-            <details class="optional-section household-details">
-              <summary>
-                <span>{{ t('peopleOptional') }}</span
-                ><small
-                  >{{
-                    draft.people.length === 1
-                      ? t('onePerson')
-                      : t('peopleSummary', { n: draft.people.length })
-                  }}<template v-if="totalIncome">
-                    · {{ money(totalIncome) }} / {{ t('monthShort') }}</template
-                  ></small
-                >
-              </summary>
-              <p class="section-hint">{{ t('peopleHint') }}</p>
-              <section v-for="(person, index) in draft.people" :key="person.id" class="person-card">
-                <div class="section-heading">
-                  <h3>{{ t('person', { n: index + 1 }) }}</h3>
-                  <VBtn
-                    v-if="draft.people.length > 1"
-                    icon="mdi-close"
-                    variant="text"
-                    :aria-label="t('removePerson')"
-                    @click="draft.people.splice(index, 1)"
-                  />
-                </div>
-                <div class="field-grid">
-                  <VTextField
-                    v-model="person.label"
-                    :label="t('alias')"
-                    variant="outlined"
-                    hide-details
-                    maxlength="60"
-                    autocomplete="off"
-                  /><VTextField
-                    v-model.number="person.incomeUyu"
-                    :label="t('income')"
-                    type="number"
-                    min="0"
-                    max="10000000"
-                    variant="outlined"
-                    hide-details
-                  />
-                </div>
-              </section>
-              <VBtn
-                v-if="draft.people.length < 8"
-                variant="text"
-                prepend-icon="mdi-account-plus-outline"
-                @click="addPerson"
-                >{{ t('addPerson') }}</VBtn
+            <VExpansionPanels v-model="stepZeroPanels" class="optional-section" multiple eager>
+              <VExpansionPanel
+                value="household"
+                class="household-details"
+                data-fit-section="household"
               >
-            </details>
-            <details class="expenses-details optional-section">
-              <summary>
-                <span>{{ t('expensesShort') }}</span
-                ><small v-if="reservedIncome"
-                  >{{ money(reservedIncome) }} / {{ t('monthShort') }}</small
-                >
-              </summary>
-              <div class="field-grid">
-                <VTextField
-                  v-model.number="draft.otherExpensesUyu"
-                  :label="t('otherExpenses')"
-                  type="number"
-                  min="0"
-                  max="10000000"
-                  variant="outlined"
-                  hide-details
-                />
-                <VTextField
-                  v-model.number="draft.savingsUyu"
-                  :label="t('savings')"
-                  type="number"
-                  min="0"
-                  max="10000000"
-                  variant="outlined"
-                  hide-details
-                />
-                <VTextField
-                  v-model.number="draft.transportUyu"
-                  :label="t('transport')"
-                  type="number"
-                  min="0"
-                  max="10000000"
-                  variant="outlined"
-                  hide-details
-                />
-              </div>
-              <p class="field-hint">{{ t('expensesHint') }}</p>
-            </details>
+                <VExpansionPanelTitle>
+                  <span class="optional-title">
+                    <span>{{ t('peopleOptional') }}</span
+                    ><small
+                      >{{
+                        draft.people.length === 1
+                          ? t('onePerson')
+                          : t('peopleSummary', { n: draft.people.length })
+                      }}<template v-if="totalIncome">
+                        · {{ money(totalIncome) }} / {{ t('monthShort') }}</template
+                      ></small
+                    >
+                  </span>
+                </VExpansionPanelTitle>
+                <VExpansionPanelText>
+                  <p class="section-hint">{{ t('peopleHint') }}</p>
+                  <section
+                    v-for="(person, index) in draft.people"
+                    :key="person.id"
+                    class="person-card"
+                  >
+                    <div class="section-heading">
+                      <h3>{{ t('person', { n: index + 1 }) }}</h3>
+                      <VBtn
+                        v-if="draft.people.length > 1"
+                        icon="mdi-close"
+                        variant="text"
+                        :aria-label="t('removePerson')"
+                        @click="draft.people.splice(index, 1)"
+                      />
+                    </div>
+                    <div class="field-grid">
+                      <VTextField
+                        v-model="person.label"
+                        density="default"
+                        :label="t('alias')"
+                        variant="outlined"
+                        hide-details
+                        maxlength="60"
+                        autocomplete="off"
+                      /><VTextField
+                        v-model.number="person.incomeUyu"
+                        density="default"
+                        :label="t('income')"
+                        type="number"
+                        min="0"
+                        max="10000000"
+                        variant="outlined"
+                        hide-details
+                      />
+                    </div>
+                  </section>
+                  <VBtn
+                    v-if="draft.people.length < 8"
+                    variant="text"
+                    prepend-icon="mdi-account-plus-outline"
+                    @click="addPerson"
+                    >{{ t('addPerson') }}</VBtn
+                  >
+                </VExpansionPanelText>
+              </VExpansionPanel>
+              <VExpansionPanel
+                value="expenses"
+                class="expenses-details"
+                data-fit-section="expenses"
+              >
+                <VExpansionPanelTitle>
+                  <span class="optional-title">
+                    <span>{{ t('expensesShort') }}</span
+                    ><small v-if="reservedIncome"
+                      >{{ money(reservedIncome) }} / {{ t('monthShort') }}</small
+                    >
+                  </span>
+                </VExpansionPanelTitle>
+                <VExpansionPanelText>
+                  <div class="field-grid">
+                    <VTextField
+                      v-model.number="draft.otherExpensesUyu"
+                      density="default"
+                      :label="t('otherExpenses')"
+                      type="number"
+                      min="0"
+                      max="10000000"
+                      variant="outlined"
+                      hide-details
+                    />
+                    <VTextField
+                      v-model.number="draft.savingsUyu"
+                      density="default"
+                      :label="t('savings')"
+                      type="number"
+                      min="0"
+                      max="10000000"
+                      variant="outlined"
+                      hide-details
+                    />
+                    <VTextField
+                      v-model.number="draft.transportUyu"
+                      density="default"
+                      :label="t('transport')"
+                      type="number"
+                      min="0"
+                      max="10000000"
+                      variant="outlined"
+                      hide-details
+                    />
+                  </div>
+                  <p class="field-hint">{{ t('expensesHint') }}</p>
+                </VExpansionPanelText>
+              </VExpansionPanel>
+            </VExpansionPanels>
             <p v-if="totalIncome" class="income-total">
               {{ t('available', { amount: money(availableIncome) }) }}
             </p>
@@ -158,13 +185,20 @@ The user delegated design choices. The composition study informs hierarchy, neve
             <p class="section-hint">{{ t('placesHint') }}</p>
             <section v-for="(person, index) in draft.people" :key="person.id" class="person-card">
               <h3>{{ person.label || t('person', { n: index + 1 }) }}</h3>
-              <details class="remote-details optional-section">
-                <summary>
-                  <span>{{ t('remoteTitle') }}</span
-                  ><small>{{ t('remoteSummary', { n: person.remoteDays || 0 }) }}</small>
-                </summary>
+              <CollapsibleSection
+                v-model:open="openSections[`remote:${person.id}`]"
+                class="remote-details"
+                :data-fit-section="`remote:${person.id}`"
+              >
+                <template #title>
+                  <span class="optional-title">
+                    <span>{{ t('remoteTitle') }}</span
+                    ><small>{{ t('remoteSummary', { n: person.remoteDays || 0 }) }}</small>
+                  </span>
+                </template>
                 <VTextField
                   v-model.number="person.remoteDays"
+                  density="default"
                   :label="t('remoteDays')"
                   type="number"
                   min="0"
@@ -175,7 +209,7 @@ The user delegated design choices. The composition study informs hierarchy, neve
                   class="remote-days"
                 />
                 <p class="field-hint">{{ t('remoteHint') }}</p>
-              </details>
+              </CollapsibleSection>
               <RentalsFitDestination
                 v-for="(destination, destinationIndex) in person.destinations"
                 :key="destination.id"
@@ -201,6 +235,7 @@ The user delegated design choices. The composition study informs hierarchy, neve
             <div class="housing-fields field-grid">
               <VSelect
                 v-model="draft.department"
+                density="default"
                 :items="departmentItems"
                 :label="t('department')"
                 variant="outlined"
@@ -215,6 +250,7 @@ The user delegated design choices. The composition study informs hierarchy, neve
               />
               <VSelect
                 v-model="draft.types"
+                density="default"
                 :items="typeItems"
                 :label="t('types')"
                 multiple
@@ -223,19 +259,27 @@ The user delegated design choices. The composition study informs hierarchy, neve
               />
               <VSelect
                 v-model="draft.minBedrooms"
+                density="default"
                 :items="bedroomItems"
                 :label="t('bedrooms')"
                 variant="outlined"
                 hide-details
               />
             </div>
-            <details class="optional-section housing-extra">
-              <summary>
-                <span>{{ t('housingExtra') }}</span
-                ><small>{{ housingExtraSummary }}</small>
-              </summary>
+            <CollapsibleSection
+              v-model:open="openSections.housingExtra"
+              class="optional-section housing-extra"
+              data-fit-section="housingExtra"
+            >
+              <template #title>
+                <span class="optional-title">
+                  <span>{{ t('housingExtra') }}</span
+                  ><small>{{ housingExtraSummary }}</small>
+                </span>
+              </template>
               <VTextField
                 v-model.number="draft.minArea"
+                density="default"
                 :label="t('area')"
                 type="number"
                 min="0"
@@ -257,22 +301,21 @@ The user delegated design choices. The composition study informs hierarchy, neve
                   hide-details
                 />
               </div>
-            </details>
-            <fieldset class="priority-field">
-              <legend>{{ t('priorityTitle') }}</legend>
-              <VSelect
-                v-model="draft.priority"
-                :items="priorityItems"
-                :aria-label="t('priorityTitle')"
-                variant="outlined"
-                hide-details
-              />
-            </fieldset>
+            </CollapsibleSection>
+            <VSelect
+              v-model="draft.priority"
+              density="default"
+              :items="priorityItems"
+              :label="t('priorityTitle')"
+              variant="outlined"
+              class="priority-field"
+              hide-details
+            />
           </div>
           <VAlert v-if="error" type="error" variant="tonal" role="alert" class="fit-error">{{
             t(error)
           }}</VAlert>
-          <p v-if="pending" role="status" class="section-hint">{{ t('loading') }}</p>
+          <LoadingState v-if="pending" :label="t('loading')" />
           <div class="step-actions">
             <VBtn v-if="step > 0" variant="text" @click="goStep(step - 1)">{{ t('back') }}</VBtn
             ><VBtn
@@ -283,10 +326,13 @@ The user delegated design choices. The composition study informs hierarchy, neve
               >{{ t(step < 2 ? 'next' : 'rank') }}</VBtn
             >
           </div>
-          <details class="privacy-details">
-            <summary><VIcon size="18">mdi-lock-outline</VIcon>{{ t('privacyShort') }}</summary>
+          <CollapsibleSection
+            class="privacy-details"
+            icon="mdi-lock-outline"
+            :title="t('privacyShort')"
+          >
             <p class="field-hint">{{ t('privacy') }}</p>
-          </details>
+          </CollapsibleSection>
         </div>
       </template>
       <template v-else-if="response && submitted">
@@ -313,8 +359,7 @@ The user delegated design choices. The composition study informs hierarchy, neve
           <p>
             {{ t('resultCount', { matched: response.matched, shown: response.results.length }) }}
           </p>
-          <details class="ranking-explanation">
-            <summary>{{ t('rankingExplanation') }}</summary>
+          <CollapsibleSection class="ranking-explanation" :title="t('rankingExplanation')">
             <p class="field-hint">
               {{ t('analyzed', { n: response.scanned }) }} {{ t('resultHint') }}
             </p>
@@ -322,7 +367,7 @@ The user delegated design choices. The composition study informs hierarchy, neve
               {{ t('incompleteCount', { n: response.incomplete }) }}
             </p>
             <p class="field-hint">{{ t('scoreHint') }}</p>
-          </details>
+          </CollapsibleSection>
         </section>
         <div v-if="!response.results.length" class="empty-results" role="status">
           <h3>{{ t('noResults') }}</h3>
@@ -346,7 +391,12 @@ The user delegated design choices. The composition study informs hierarchy, neve
       </template>
       <VBtn variant="text" class="reset-action" @click="resetOpen = true">{{ t('restart') }}</VBtn>
       <VDialog v-model="compareOpen" max-width="1100" scrollable>
-        <VCard :title="t('comparison')" data-clarity-mask="true">
+        <VCard variant="elevated" data-clarity-mask="true">
+          <DialogHeader
+            :title="t('comparison')"
+            :close-label="t('close')"
+            @close="compareOpen = false"
+          />
           <VCardText
             ><div class="compare-scroll" tabindex="0" :aria-label="t('comparison')">
               <table class="compare-table">
@@ -384,13 +434,11 @@ The user delegated design choices. The composition study informs hierarchy, neve
             </div>
             <p class="field-hint">{{ t('distanceHint') }}</p></VCardText
           >
-          <VCardActions
-            ><VBtn @click="compareOpen = false">{{ t('close') }}</VBtn></VCardActions
-          >
         </VCard>
       </VDialog>
       <VDialog v-model="resetOpen" max-width="460">
-        <VCard :title="t('resetTitle')">
+        <VCard variant="elevated">
+          <DialogHeader :title="t('resetTitle')" />
           <VCardText>{{ t('resetHint') }}</VCardText>
           <VCardActions>
             <VBtn @click="resetOpen = false">{{ t('cancel') }}</VBtn>
@@ -405,15 +453,14 @@ The user delegated design choices. The composition study informs hierarchy, neve
       visit"), lo mismo que en el directorio.
     -->
     <AssistantCta v-if="editing" topic="hogar" class="mt-4 mb-4" />
-    <details class="method-details">
-      <summary>{{ t('method') }}</summary>
+    <CollapsibleSection class="method-details" :title="t('method')">
       <p>{{ t('methodText') }}</p>
       <p>{{ t('methodMissing') }}</p>
       <p>{{ t('remoteChecklist') }}</p>
       <a href="https://comoir.montevideo.gub.uy/" target="_blank" rel="noopener noreferrer">{{
         t('transitLink')
       }}</a>
-    </details>
+    </CollapsibleSection>
   </VContainer>
 </template>
 <script setup lang="ts">
@@ -428,8 +475,13 @@ import { normalizeRentalFitInput, rentalFitPrefill } from '~/utils/rentalFit'
 import { rentalFitMessages } from '~/utils/rentalFitMessages'
 import { rentalMoney, rentalPropertyPath } from '~/utils/rentalPresentation'
 import ZonesPicker from '~/components/rentals/zones/Picker.vue'
+import RentalsFamilyHeader from '~/components/rentals/FamilyHeader.vue'
+import { useRentalFamilyCrumbs } from '~/composables/useRentalFamilyCrumbs'
+import { rentalCrumbsSchema, type RentalCrumb } from '~/utils/rentalFamily'
 const { t, locale } = useI18n({ useScope: 'local', messages: rentalFitMessages })
 const localePath = useLocalePath()
+const crumbTrail = computed<RentalCrumb[]>(() => [{ title: t('title') }])
+const crumbs = useRentalFamilyCrumbs(crumbTrail)
 useSeoMeta({
   title: () => t('title'),
   description: () => t('seo'),
@@ -468,24 +520,7 @@ useHead(() => ({
               url: 'https://cambio-uruguay.com',
             },
           },
-          {
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              {
-                '@type': 'ListItem',
-                position: 1,
-                name: 'Cambio Uruguay',
-                item: 'https://cambio-uruguay.com' + localePath('/'),
-              },
-              {
-                '@type': 'ListItem',
-                position: 2,
-                name: t('explore'),
-                item: 'https://cambio-uruguay.com' + localePath('/alquileres-uruguay'),
-              },
-              { '@type': 'ListItem', position: 3, name: t('title'), item: canonical.value },
-            ],
-          },
+          rentalCrumbsSchema(crumbs.value, canonical.value),
         ],
       }).replace(/</g, '\\u003c'),
     },
@@ -540,6 +575,16 @@ const editing = ref(true)
 const pending = ref(false)
 const error = ref('')
 const editor = ref<HTMLElement>()
+// Los plegables con campos adentro. Todos arrancan cerrados; si la validación encuentra un campo
+// inválido en uno cerrado, `openSection` lo abre por la marca `data-fit-section` de su panel.
+const STEP_ZERO_PANELS = ['household', 'expenses']
+const stepZeroPanels = ref<string[]>([])
+const openSections = ref<Record<string, boolean>>({})
+function openSection(key: string) {
+  if (!STEP_ZERO_PANELS.includes(key)) openSections.value[key] = true
+  else if (!stepZeroPanels.value.includes(key))
+    stepZeroPanels.value = [...stepZeroPanels.value, key]
+}
 const resultsHeading = ref<HTMLElement>()
 const response = shallowRef<RentalFitResponse | null>(null)
 const submitted = shallowRef<RentalFitInput | null>(null)
@@ -728,7 +773,7 @@ async function search() {
       if (index >= 0) step.value = index
       let parent = invalid.parentElement
       while (parent && parent !== editor.value) {
-        if (parent instanceof HTMLDetailsElement) parent.open = true
+        if (parent.dataset.fitSection) openSection(parent.dataset.fitSection)
         parent = parent.parentElement
       }
       await nextTick()
@@ -833,15 +878,7 @@ h1 {
   line-height: 1.2;
   font-weight: 800;
 }
-.page-heading {
-  margin-bottom: 24px;
-}
-.page-heading p {
-  max-width: 760px;
-  margin-top: 12px;
-  line-height: 1.55;
-}
-.page-heading a {
+.fit-lead a {
   display: inline-block;
   text-underline-offset: 3px;
 }
@@ -890,7 +927,7 @@ h3 {
 }
 .step-links .active {
   border-bottom-color: rgb(var(--v-theme-primary));
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-weight: 700;
 }
 .step-links .active span {
@@ -910,7 +947,7 @@ h3 {
 }
 .person-card {
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 10px;
+  border-radius: 12px;
   background: rgb(var(--v-theme-surface));
   padding: 20px;
   margin: 16px 0;
@@ -945,22 +982,20 @@ h3 {
   margin-top: 12px;
   font-weight: 600;
 }
-.expenses-details {
-  margin-top: 0;
-}
 .optional-section {
-  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   margin-top: 16px;
 }
-.optional-section > summary small {
-  display: block;
-  margin: 4px 0 0 16px;
+/* El encabezado lleva un resumen de lo cargado debajo del nombre de la sección. */
+.optional-title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.optional-title small {
+  margin-top: 4px;
   font-size: 0.8rem;
   font-weight: 400;
   line-height: 1.45;
-}
-.optional-section[open] > summary {
-  margin-bottom: 12px;
 }
 .remote-details {
   margin: 12px 0;
@@ -971,12 +1006,6 @@ h3 {
 .expenses-details .field-grid {
   margin-top: 16px;
   grid-template-columns: minmax(0, 1fr);
-}
-summary {
-  min-height: 44px;
-  padding: 12px 0;
-  cursor: pointer;
-  font-weight: 600;
 }
 .remote-days {
   margin-top: 24px;
@@ -997,16 +1026,7 @@ summary {
   margin: 20px 0;
 }
 .priority-field {
-  border: 0;
-  padding: 0;
   margin-top: 20px;
-}
-.priority-field legend {
-  margin-bottom: 12px;
-}
-legend {
-  font-weight: 700;
-  font-size: 1.05rem;
 }
 .step-actions {
   display: flex;
@@ -1016,19 +1036,6 @@ legend {
 }
 .privacy-details {
   margin-top: 16px;
-  font-size: 0.8rem;
-}
-.privacy-details summary {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  font-size: 0.8rem;
-  line-height: 1.55;
-  font-weight: 400;
-}
-.privacy-details .v-icon {
-  flex-shrink: 0;
-  margin-top: 2px;
 }
 .results-heading {
   padding: 28px 0 22px;
@@ -1053,14 +1060,13 @@ legend {
 }
 .method-details {
   margin-top: 32px;
-  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .method-details p {
   margin: 12px 0;
   max-width: 850px;
   line-height: 1.6;
 }
-.method-details > a {
+.method-details a {
   display: inline-block;
   padding-block: 12px;
 }
@@ -1109,16 +1115,6 @@ legend {
 @media (max-width: 599px) {
   .rental-fit-page {
     padding: 16px 12px 28px;
-  }
-  .page-heading {
-    margin-bottom: 16px;
-  }
-  .page-heading h1 {
-    font-size: 1.6rem;
-  }
-  .page-heading > p {
-    font-size: 0.9rem;
-    margin-top: 8px;
   }
   .fit-toolbar {
     top: 64px;

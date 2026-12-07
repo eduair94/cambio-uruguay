@@ -340,6 +340,10 @@ const reportDialog = (page: Page) =>
 async function openReport(page: Page, parent: Page | Locator = page) {
   await parent.getByTestId('rental-availability-report').first().getByRole('button').first().click()
   const dialog = reportDialog(page)
+  // On a card the action is inside the three-dots menu; on the ficha and the map it is the button.
+  const option = page.getByTestId('rental-report-option')
+  await expect(option.or(dialog)).toBeVisible()
+  if (await option.isVisible()) await option.click()
   await expect(dialog).toBeVisible()
   await expect(dialog.locator('[aria-busy="true"]')).toHaveCount(0)
   return dialog
@@ -359,9 +363,9 @@ async function select(page: Page, parent: Locator, label: string, option: string
 // is closed: the drawer can keep a group's state between openings, and a blind click would close it.
 async function openFilterGroup(drawer: Locator, toggle: string) {
   const group = drawer.getByTestId(toggle).locator('xpath=..')
-  if (!(await group.evaluate(element => (element as HTMLDetailsElement).open)))
+  if (!(await group.evaluate(element => element.classList.contains('v-expansion-panel--active'))))
     await drawer.getByTestId(toggle).click()
-  await expect(group).toHaveAttribute('open', '')
+  await expect(group).toHaveClass(/v-expansion-panel--active/)
 }
 async function closeReport(page: Page) {
   await reportDialog(page).getByRole('button', { name: 'Cerrar', exact: true }).last().click()
@@ -512,7 +516,7 @@ test('320px: availability filter remains draft until applied and appears in aler
     .toBe('hide_multiple')
   await expect(page.locator('.rental-card')).toHaveCount(1)
   await page.getByTestId('rental-alert-trigger').first().click()
-  const alert = page.getByRole('dialog', { name: 'Nuevos alquileres', exact: true })
+  const alert = page.getByRole('dialog', { name: 'Nueva alerta', exact: true })
   await expect(alert).toContainText('Ocultar anuncios con reportes de 2 o más usuarios')
   expect(state.writes).toHaveLength(0)
 })

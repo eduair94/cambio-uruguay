@@ -71,6 +71,14 @@ describe("attachBodyType", () => {
     expect(row!.color).toBe("blanco");
   });
 
+  it("knows the model whose Mercado Libre sheet is another car's: an Oroch is a pick-up", () => {
+    const oroch = (bodyType: string | null) =>
+      attachBodyType([car({ marketSlug: "renault-oroch", detail: bodyType ? detail({ bodyType }) : null })])[0]!.body;
+    expect(oroch("SUV")).toEqual({ type: "pickup", basis: "model" });
+    expect(oroch(null)).toEqual({ type: "pickup", basis: "model" });
+    expect(oroch("Pick-Up")).toEqual({ type: "pickup", basis: "advert" });
+  });
+
   it("falls back to the body its model shows in OUR advert pages", () => {
     const read = Array.from({ length: 8 }, (_, index) =>
       car({ key: `ml-MLU${index}`, id: `MLU${index}`, detail: detail({ bodyType: "SUV" }) })

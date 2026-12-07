@@ -1,5 +1,5 @@
 <template>
-  <section v-reveal class="reviews-section py-12">
+  <section v-reveal class="reviews-section py-8 py-sm-12">
     <VContainer>
       <VRow>
         <VCol cols="12" md="10" lg="8" class="mx-auto text-center mb-8">
@@ -12,7 +12,13 @@
         <VCol cols="12" md="10" lg="8">
           <IntersectionWrapper root-margin="200px" show-placeholder>
             <template #placeholder>
-              <div class="reviews-skeleton" :style="heightStyle" />
+              <VSkeletonLoader
+                type="ossein"
+                :height="TRUSTPILOT_WIDGET_HEIGHT"
+                rounded="lg"
+                boilerplate
+                class="reviews-skeleton"
+              />
             </template>
 
             <ClientOnly>
@@ -24,14 +30,20 @@
                 loading="eager"
               />
               <template #fallback>
-                <div class="reviews-skeleton" :style="heightStyle" />
+                <VSkeletonLoader
+                  type="ossein"
+                  :height="TRUSTPILOT_WIDGET_HEIGHT"
+                  rounded="lg"
+                  boilerplate
+                  class="reviews-skeleton"
+                />
               </template>
             </ClientOnly>
           </IntersectionWrapper>
         </VCol>
       </VRow>
 
-      <div class="d-flex justify-center flex-wrap ga-3 mt-6">
+      <div class="d-flex justify-center flex-wrap ga-3 mt-6 cu-actions">
         <VBtn
           :href="TRUSTPILOT_REVIEW_URL"
           target="_blank"
@@ -71,7 +83,6 @@ const { t } = useI18n()
 const { applied } = useThemeMode()
 
 const reducedMotion = ref(false)
-const heightStyle = { minHeight: `${TRUSTPILOT_WIDGET_HEIGHT}px` }
 const widgetUrl = computed(() =>
   buildWidgetUrl({ theme: applied.value, reducedMotion: reducedMotion.value })
 )
@@ -93,16 +104,5 @@ onMounted(() => {
 .reviews-widget {
   display: block;
   border: 0;
-}
-
-.reviews-skeleton {
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.v-theme--light .reviews-skeleton {
-  background: rgba(15, 23, 42, 0.03);
-  border-color: rgba(15, 23, 42, 0.1);
 }
 </style>

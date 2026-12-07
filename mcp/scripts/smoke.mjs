@@ -9,6 +9,9 @@ import { compareNeighborhoods, estimateFairRent, rentalMarketStats } from "../di
 import { findPropertyOpportunities } from "../dist/rentals/opportunities.js";
 import { searchUsedCars } from "../dist/cars/search.js";
 import { carDeclaredRisks, carMarketReport, carModelPrices, findCarOpportunities, getCar } from "../dist/cars/market.js";
+import { findComputerOpportunities, getUsedComputer, searchUsedComputers } from "../dist/computers/search.js";
+import { computerPartPrices } from "../dist/computers/parts.js";
+import { recommendUsedComputer } from "../dist/computers/recommend.js";
 import { listDirectories, searchProducts } from "../dist/products/search.js";
 import { planHomeSetup } from "../dist/products/home.js";
 import { checkOnlineStore } from "../dist/products/stores.js";
@@ -62,6 +65,16 @@ await run("car_model_prices", () => carModelPrices(site, { brand: "Volkswagen", 
 await run("car_declared_risks", () => carDeclaredRisks(site, { category: "deuda", limit: 3 }));
 await run("car_market_report budgets", () => carMarketReport(site, { budgetUsd: 9000 }));
 await run("car_market_report depreciation", () => carMarketReport(site, { section: "depreciation", model: "Onix" }));
+await run("recommend_used_computer server", () => recommendUsedComputer(site, { purpose: "servidor", budgetUsd: 400 }));
+await run("recommend_used_computer study, pesos", () => recommendUsedComputer(site, { purpose: "estudio", budgetUyu: 15000, limit: 3 }));
+await run("recommend_used_computer gaming, big pool", () => recommendUsedComputer(site, { purpose: "gaming", budgetUsd: 1500, limit: 3 }));
+const computerKey = results["recommend_used_computer server"]?.data.items?.[0]?.key;
+if (computerKey) await run("get_used_computer", () => getUsedComputer(site, { key: computerKey }));
+await run("search_used_computers", () => searchUsedComputers(site, { gpu: "NVIDIA RTX 3060", ramMinGb: 16, limit: 3 }));
+await run("search_used_computers cpu", () => searchUsedComputers(site, { cpu: "Ryzen 5 5600G", sort: "price_asc", limit: 3 }));
+await run("find_computer_opportunities", () => findComputerOpportunities(site, { kind: "computadoras", limit: 3 }));
+await run("computer_part_prices", () => computerPartPrices(site, { text: "16gb ddr4 so-dimm" }));
+await run("computer_part_prices builds", () => computerPartPrices(site, {}));
 await run("list_directories", () => listDirectories(site));
 await run("search_products", () => searchProducts(site, { text: "heladera", limit: 3 }));
 await run("search_products phones", () => searchProducts(site, { vertical: "celulares", text: "iphone", limit: 3 }));

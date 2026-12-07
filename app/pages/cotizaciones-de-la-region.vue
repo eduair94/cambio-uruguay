@@ -16,7 +16,7 @@
         Cada precio dice de dónde salió y qué tipo de precio es. Un fixing oficial y un precio de
         calle no son lo mismo, y un tablero que los apila sin decirlo miente por diseño.
       </p>
-      <div class="d-flex flex-wrap ga-2">
+      <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
           color="white"
           variant="flat"
@@ -136,30 +136,18 @@
         entre promedios, la del turismo brasileño da 2,6 %; medida como acá, da lo que realmente
         pagás.
       </p>
-      <VTable density="comfortable" class="cu-mobile-cards">
-        <thead>
-          <tr>
-            <th>País</th>
-            <th>Mercado</th>
-            <th class="text-right">Oficial</th>
-            <th class="text-right">Se consigue a</th>
-            <th class="text-right">Brecha</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="gap in snapshot.gaps" :key="gap.country">
-            <td data-label="País">{{ flagOf(gap.country) }} {{ countryName(gap.country) }}</td>
-            <td data-label="Mercado">{{ gap.label }}</td>
-            <td data-label="Oficial" class="text-right">{{ regionalRate(gap.official) }}</td>
-            <td data-label="Se consigue a" class="text-right">{{ regionalRate(gap.parallel) }}</td>
-            <td data-label="Brecha" class="text-right">
-              <VChip size="small" variant="tonal" :color="regionalGapTone(gap.gapPct)">
-                {{ regionalPct(gap.gapPct) }}
-              </VChip>
-            </td>
-          </tr>
-        </tbody>
-      </VTable>
+      <DataTableTools :tools="false" :headers="GAP_HEADERS" :items="gapRows">
+        <template #item.countryLabel="{ item }">
+          {{ flagOf(item.country) }} {{ item.countryLabel }}
+        </template>
+        <template #item.official="{ item }">{{ regionalRate(item.official) }}</template>
+        <template #item.parallel="{ item }">{{ regionalRate(item.parallel) }}</template>
+        <template #item.gapPct="{ item }">
+          <VChip size="small" variant="tonal" :color="regionalGapTone(item.gapPct)">
+            {{ regionalPct(item.gapPct) }}
+          </VChip>
+        </template>
+      </DataTableTools>
     </section>
 
     <!-- 3. Rutas -->
@@ -241,12 +229,23 @@
         class="mt-4"
       >
         <p class="alert-title font-weight-bold mb-1">Lo que esta cuenta no incluye</p>
-        <p class="text-body-2 mb-0">
+        <p class="text-body-2 mb-2">
           Ni comisiones fijas por operación, ni el costo de cruzar, ni el riesgo de andar con
           efectivo, ni lo que cambia el precio si operás montos grandes. Compara precios publicados
           de mostrador, que es lo que se puede verificar. Para pesos argentinos, la cuenta larga
           —con el blue, el oficial y lo que cobra cada casa uruguaya— está en
           <NuxtLink :to="localePath('/dolar-blue-hoy')">dólar blue hoy</NuxtLink>.
+        </p>
+        <p class="text-body-2 mb-0">
+          Y hay una tercera ruta que esta cuenta no puede comparar, porque no tiene precio de
+          mostrador: pagar allá con tu tarjeta uruguaya. Ahí el tipo de cambio lo pone la red —Visa
+          o Mastercard—, no la pizarra de ningún banco uruguayo, así que lo que te debitan puede no
+          coincidir con ninguno de los precios de este tablero; y encima va lo que te recarga tu
+          emisor por comprar en el exterior. Está desglosado, con lo que cobra cada tarjeta y qué
+          dice el BCRA sobre los consumos de turistas, en
+          <NuxtLink :to="localePath('/guias/usar-tarjeta-uruguaya-en-argentina')"
+            >usar una tarjeta uruguaya en Argentina</NuxtLink
+          >.
         </p>
       </VAlert>
     </section>
@@ -260,25 +259,19 @@
         directamente, y se anclan <strong>siempre en la cotización oficial</strong>: un cruce armado
         sobre un precio de calle mete la política de un país adentro del tipo de cambio de otro.
       </p>
-      <VTable density="comfortable" class="cross-table">
-        <thead>
-          <tr>
-            <th>1 unidad de…</th>
-            <th v-for="currency in crossCurrencies" :key="currency" class="text-right">
-              {{ currency }}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="base in crossCurrencies" :key="base">
-            <th scope="row">{{ base }}</th>
-            <td v-for="quoteCurrency in crossCurrencies" :key="quoteCurrency" class="text-right">
-              <span v-if="base === quoteCurrency" class="text-disabled">—</span>
-              <span v-else>{{ regionalRate(crossRate(base, quoteCurrency), quoteCurrency) }}</span>
-            </td>
-          </tr>
-        </tbody>
-      </VTable>
+      <!-- Cada fila es una moneda y cada columna otra: apilada, la tarjeta de una moneda lista lo
+           que vale en las demás. Las celdas son el cruce crudo (ordena por número) y el slot de la
+           columna lo formatea; la diagonal es null y se dibuja como raya. -->
+      <DataTableTools :tools="false" :headers="crossHeaders" :items="crossRows" class="cross-table">
+        <template
+          v-for="currency in crossCurrencies"
+          :key="currency"
+          #[`item.${currency}`]="{ item }"
+        >
+          <span v-if="item.base === currency" class="text-disabled">—</span>
+          <span v-else>{{ regionalRate(item[currency] as number | null, currency) }}</span>
+        </template>
+      </DataTableTools>
     </section>
 
     <!-- 5. Todas las cotizaciones -->
@@ -295,57 +288,45 @@
         <h3 class="text-subtitle-1 font-weight-bold mb-2">
           {{ flagOf(group.country) }} {{ countryName(group.country) }}
         </h3>
-        <VTable density="compact" class="cu-mobile-cards">
-          <thead>
-            <tr>
-              <th>Mercado</th>
-              <th>Tipo</th>
-              <th class="text-right">Compra</th>
-              <th class="text-right">Venta</th>
-              <th class="text-right">Spread</th>
-              <th>Fuente</th>
-              <th class="text-right">Confirman</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="quote in group.quotes" :key="quote.id">
-              <td data-label="Mercado">
-                {{ quote.label }}
-                <span v-if="quote.base !== 'USD'" class="text-caption text-medium-emphasis">
-                  ({{ quote.base }} → {{ quote.quote }})
-                </span>
-              </td>
-              <td data-label="Tipo">
-                <VChip size="x-small" variant="tonal" :color="kindColor(quote.kind)">
-                  {{ kindLabel(quote.kind) }}
-                </VChip>
-              </td>
-              <td data-label="Compra" class="text-right">
-                {{ regionalRate(quote.buy, quote.quote) }}
-              </td>
-              <td data-label="Venta" class="text-right">
-                {{ regionalRate(quote.sell ?? quote.avg, quote.quote) }}
-              </td>
-              <td data-label="Spread" class="text-right">
-                {{ regionalPct(quote.spreadPct, false) }}
-              </td>
-              <td data-label="Fuente">
-                <a :href="quote.sourceUrl" target="_blank" rel="noopener noreferrer nofollow">
-                  {{ sourceName(quote.source) }}
-                </a>
-              </td>
-              <td data-label="Confirman" class="text-right">
-                <span v-if="quote.corroboratedBy?.length">
-                  {{ quote.corroboratedBy.length }}
-                  <span class="text-caption text-medium-emphasis">
-                    ({{ regionalPct(quote.disagreementPct, false) }})
-                  </span>
-                </span>
-                <span v-else class="text-disabled">—</span>
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
+        <DataTableTools
+          :tools="false"
+          :headers="QUOTE_HEADERS"
+          :items="group.rows"
+          density="compact"
+        >
+          <template #item.label="{ item }">
+            {{ item.label }}
+            <span v-if="item.base !== 'USD'" class="text-caption text-medium-emphasis">
+              ({{ item.base }} → {{ item.quote }})
+            </span>
+          </template>
+          <template #item.kind="{ item }">
+            <VChip size="x-small" variant="tonal" :color="kindColor(item.kind)">
+              {{ kindLabel(item.kind) }}
+            </VChip>
+          </template>
+          <template #item.buy="{ item }">{{ regionalRate(item.buy, item.quote) }}</template>
+          <template #item.sellOrAvg="{ item }">
+            {{ regionalRate(item.sellOrAvg, item.quote) }}
+          </template>
+          <template #item.spreadPct="{ item }">
+            {{ regionalPct(item.spreadPct, false) }}
+          </template>
+          <template #item.sourceLabel="{ item }">
+            <a :href="item.sourceUrl" target="_blank" rel="noopener noreferrer nofollow">
+              {{ item.sourceLabel }}
+            </a>
+          </template>
+          <template #item.confirmations="{ item }">
+            <span v-if="item.confirmations">
+              {{ item.confirmations }}
+              <span class="text-caption text-medium-emphasis">
+                ({{ regionalPct(item.disagreementPct, false) }})
+              </span>
+            </span>
+            <span v-else class="text-disabled">—</span>
+          </template>
+        </DataTableTools>
       </div>
     </section>
 
@@ -366,85 +347,71 @@
         </VCol>
       </VRow>
 
-      <VTable density="comfortable" class="cu-mobile-cards">
-        <thead>
-          <tr>
-            <th>Fuente</th>
-            <th>País</th>
-            <th>Quién publica</th>
-            <th>Acceso</th>
-            <th>Última corrida</th>
-            <th class="text-right">Publica</th>
-            <th class="text-right">Corrobora</th>
-            <th>Qué aporta</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="source in catalogue" :key="source.id">
-            <td data-label="Fuente">
-              <a :href="source.url" target="_blank" rel="noopener noreferrer nofollow">{{
-                source.name
-              }}</a>
-            </td>
-            <td data-label="País">
-              <span v-if="regionalIsGlobalSource(source)">🌐 Global</span>
-              <span v-else-if="source.country"
-                >{{ flagOf(source.country) }} {{ countryName(source.country) }}</span
-              >
-              <span v-else class="text-disabled">—</span>
-            </td>
-            <td data-label="Quién publica">{{ publisherLabel(source.publisher) }}</td>
-            <td data-label="Acceso">
-              <VChip
-                size="x-small"
-                variant="tonal"
-                :color="source.access === 'api' ? 'primary' : 'secondary'"
-              >
-                {{ source.access === 'api' ? 'API' : 'Scraping' }}
-              </VChip>
-            </td>
-            <td data-label="Última corrida">
-              <VChip
-                v-if="source.status"
-                size="x-small"
-                variant="tonal"
-                :color="source.status.ok ? 'success' : 'error'"
-              >
-                {{ source.status.ok ? 'respondió' : 'no respondió' }}
-              </VChip>
-              <span v-else-if="source.role === 'history'" class="text-caption text-medium-emphasis">
-                sólo histórico
-              </span>
-              <span v-else class="text-disabled">—</span>
-              <span
-                v-if="source.status && source.status.ms > 0"
-                class="d-block text-caption text-medium-emphasis"
-              >
-                {{ source.status.ms }} ms
-              </span>
-            </td>
-            <td data-label="Publica" class="text-right">
-              {{ source.published?.length || 0 }}
-            </td>
-            <td data-label="Corrobora" class="text-right">
-              {{ source.corroborates?.length || 0 }}
-              <span
-                v-if="source.maxDisagreementPct !== null && source.maxDisagreementPct !== undefined"
-                class="d-block text-caption text-medium-emphasis"
-              >
-                ±{{ regionalPct(source.maxDisagreementPct, false) }}
-              </span>
-            </td>
-            <td data-label="Qué aporta" class="text-body-2">{{ source.covers }}</td>
-          </tr>
-        </tbody>
-      </VTable>
+      <DataTableTools :tools="false" :headers="SOURCE_HEADERS" :items="catalogueRows">
+        <template #item.name="{ item }">
+          <a :href="item.url" target="_blank" rel="noopener noreferrer nofollow">{{ item.name }}</a>
+        </template>
+        <template #item.countryLabel="{ item }">
+          <span v-if="regionalIsGlobalSource(item)">🌐 Global</span>
+          <span v-else-if="item.country">{{ flagOf(item.country) }} {{ item.countryLabel }}</span>
+          <span v-else class="text-disabled">—</span>
+        </template>
+        <template #item.access="{ item }">
+          <VChip
+            size="x-small"
+            variant="tonal"
+            :color="item.access === 'api' ? 'primary' : 'secondary'"
+          >
+            {{ item.access === 'api' ? 'API' : 'Scraping' }}
+          </VChip>
+        </template>
+        <template #item.lastRun="{ item }">
+          <VChip
+            v-if="item.status"
+            size="x-small"
+            variant="tonal"
+            :color="item.status.ok ? 'success' : 'error'"
+          >
+            {{ item.status.ok ? 'respondió' : 'no respondió' }}
+          </VChip>
+          <span v-else-if="item.role === 'history'" class="text-caption text-medium-emphasis">
+            sólo histórico
+          </span>
+          <span v-else class="text-disabled">—</span>
+          <span
+            v-if="item.status && item.status.ms > 0"
+            class="d-block text-caption text-medium-emphasis"
+          >
+            {{ item.status.ms }} ms
+          </span>
+        </template>
+        <template #item.corroboratesCount="{ item }">
+          {{ item.corroboratesCount }}
+          <span
+            v-if="item.maxDisagreementPct !== null && item.maxDisagreementPct !== undefined"
+            class="d-block text-caption text-medium-emphasis"
+          >
+            ±{{ regionalPct(item.maxDisagreementPct, false) }}
+          </span>
+        </template>
+        <template #item.covers="{ item }">
+          <span class="text-body-2">{{ item.covers }}</span>
+        </template>
+      </DataTableTools>
 
       <p class="text-body-2 mt-3 mb-0">
         <strong>Publica</strong> es en cuántos mercados su lectura es la que se muestra;
         <strong>corrobora</strong>, en cuántos otra fuente ganó y ésta quedó confirmándola, con la
         diferencia máxima al lado. El detalle completo, fuente por fuente, está en
         <code>GET /regional/sources</code>.
+      </p>
+
+      <p class="text-body-2 mt-3 mb-0">
+        <strong>Un agradecimiento:</strong> la fuente abierta que más usa este tablero es
+        <a href="https://dolarapi.com" target="_blank" rel="noopener">DolarAPI</a>, de Enzo Notario:
+        cuatro de las filas de arriba son suyas (Argentina, Chile, Bolivia y el contraste externo de
+        Uruguay), libres y sin clave. Si necesitás esos mercados desde tu código, andá directo a
+        ella.
       </p>
 
       <div v-if="failedSources.length" class="mt-4">
@@ -587,7 +554,7 @@ const sourceTiles = computed(() => {
     { label: 'Con una sola fuente', value: String(summary.singleSourceMarkets) },
   ]
 })
-const sourceCount = computed(() => catalogue.value.length || 21)
+const sourceCount = computed(() => catalogue.value.length || 22)
 const centralBankCount = computed(
   () => catalogue.value.filter(source => source.publisher === 'central-bank').length || 5
 )
@@ -670,15 +637,85 @@ function crossRate(base: string, quote: string): number | null {
   )
 }
 
+// Las tablas de registros son VDataTable: por debajo de 960 px apilan cada fila con el rótulo de su
+// columna (utils/vuetifyDefaults.ts) en vez de deslizarse de costado, y en la pantalla ancha
+// ordenan. Cada columna ordenable lleva el número crudo en la fila; el slot lo formatea.
+const END = 'end' as const
+const GAP_HEADERS = [
+  { title: 'País', key: 'countryLabel' },
+  { title: 'Mercado', key: 'label' },
+  { title: 'Oficial', key: 'official', align: END },
+  { title: 'Se consigue a', key: 'parallel', align: END },
+  { title: 'Brecha', key: 'gapPct', align: END },
+]
+const gapRows = computed(() =>
+  (snapshot.value?.gaps ?? []).map(gap => ({ ...gap, countryLabel: countryName(gap.country) }))
+)
+
+const crossHeaders = computed(() => [
+  { title: '1 unidad de…', key: 'base', cellProps: { class: 'cu-cell-title' } },
+  ...crossCurrencies.value.map(currency => ({ title: currency, key: currency, align: END })),
+])
+const crossRows = computed(() =>
+  crossCurrencies.value.map(base => {
+    const row: Record<string, string | number | null> = { base }
+    for (const quoteCurrency of crossCurrencies.value) {
+      row[quoteCurrency] = base === quoteCurrency ? null : crossRate(base, quoteCurrency)
+    }
+    return row
+  })
+)
+
+const QUOTE_HEADERS = [
+  { title: 'Mercado', key: 'label', cellProps: { class: 'cu-cell-title' } },
+  { title: 'Tipo', key: 'kind' },
+  { title: 'Compra', key: 'buy', align: END },
+  { title: 'Venta', key: 'sellOrAvg', align: END },
+  { title: 'Spread', key: 'spreadPct', align: END },
+  { title: 'Fuente', key: 'sourceLabel' },
+  { title: 'Confirman', key: 'confirmations', align: END },
+]
+
 const quotesByCountry = computed(() => {
   const order: RegionalCountry[] = ['UY', 'AR', 'BR', 'PY', 'CL', 'BO']
   return order
     .map(country => ({
       country,
-      quotes: (snapshot.value?.quotes ?? []).filter(quote => quote.country === country),
+      rows: (snapshot.value?.quotes ?? [])
+        .filter(quote => quote.country === country)
+        .map(quote => ({
+          ...quote,
+          sellOrAvg: quote.sell ?? quote.avg,
+          sourceLabel: sourceName(quote.source),
+          confirmations: quote.corroboratedBy?.length ?? 0,
+        })),
     }))
-    .filter(group => group.quotes.length > 0)
+    .filter(group => group.rows.length > 0)
 })
+
+const SOURCE_HEADERS = [
+  { title: 'Fuente', key: 'name', cellProps: { class: 'cu-cell-title' } },
+  { title: 'País', key: 'countryLabel' },
+  { title: 'Quién publica', key: 'publisherLabel' },
+  { title: 'Acceso', key: 'access' },
+  { title: 'Última corrida', key: 'lastRun', sortable: false },
+  { title: 'Publica', key: 'publishedCount', align: END },
+  { title: 'Corrobora', key: 'corroboratesCount', align: END },
+  { title: 'Qué aporta', key: 'covers', sortable: false, cellProps: { class: 'cu-cell-prose' } },
+]
+const catalogueRows = computed(() =>
+  catalogue.value.map(source => ({
+    ...source,
+    countryLabel: regionalIsGlobalSource(source)
+      ? 'Global'
+      : source.country
+        ? countryName(source.country)
+        : '',
+    publisherLabel: publisherLabel(source.publisher),
+    publishedCount: source.published?.length || 0,
+    corroboratesCount: source.corroborates?.length || 0,
+  }))
+)
 
 const routeShort = (kind: 'local' | 'dollars') =>
   kind === 'local' ? 'Comprar la moneda en Uruguay' : 'Llevar dólares y cambiarlos allá'
@@ -706,7 +743,7 @@ const FAQ: FaqItem[] = [
     id: 'regional-de-donde',
     question: '¿De dónde salen los datos?',
     answer:
-      'De veintiuna fuentes públicas: cinco bancos centrales (Argentina, Brasil, Paraguay, Chile y Bolivia), proveedores de datos de mercado, dos medios argentinos, casas de cambio paraguayas y cuatro referencias internacionales que se contrastan entre sí. La fila de Uruguay es nuestra —sale de las casas que este sitio releva cada cinco minutos— y también se contrasta contra un tercero. La tabla de fuentes de esta página enlaza a cada original.',
+      'De veintidós fuentes públicas: cinco bancos centrales (Argentina, Brasil, Paraguay, Chile y Bolivia), proveedores de datos de mercado, dos medios argentinos, casas de cambio paraguayas y cuatro referencias internacionales que se contrastan entre sí. La fila de Uruguay es nuestra —sale de las casas que este sitio releva cada cinco minutos— y también se contrasta contra un tercero. La tabla de fuentes de esta página enlaza a cada original.',
   },
   {
     id: 'regional-confiable',
@@ -869,6 +906,7 @@ useHead(() => ({
   color: rgba(244, 248, 255, 0.88);
 }
 .eyebrow {
+  /* on-dark */
   display: inline-flex;
   align-items: center;
   margin-top: 0;
@@ -937,13 +975,8 @@ useHead(() => ({
 .route-table :deep(td) {
   vertical-align: top;
 }
-.cross-table {
-  overflow-x: auto;
-}
-.cross-table :deep(td),
-.cross-table :deep(th) {
+.cross-table :deep(td) {
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 .tight-list {
   margin-top: 0;

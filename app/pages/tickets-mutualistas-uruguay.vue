@@ -56,12 +56,12 @@ sin animaciones que retrasen la consulta. Se hereda el sistema visual existente.
       </h2>
       <p class="mb-3">{{ selectedConceptLabel }}</p>
       <p class="reading-width mb-4">{{ t('mutualistaCosts.conditionsNotice') }}</p>
-      <p class="sr-only" aria-live="polite" aria-atomic="true">
+      <p class="d-sr-only" aria-live="polite" aria-atomic="true">
         {{ t('mutualistaCosts.resultsAnnouncement', { count: rows.length }) }}
       </p>
 
       <VTable v-if="rows.length" class="cu-mobile-cards tariff-table" density="comfortable">
-        <caption class="sr-only">
+        <caption class="d-sr-only">
           {{
             institution.name
           }}
@@ -437,9 +437,12 @@ useHead(() => ({
   max-width: 72ch;
   line-height: 1.65;
 }
+@media (min-width: 600px) {
+  .tariff-table td {
+    padding-block: 16px !important;
+  }
+}
 .tariff-table td {
-  padding-top: 16px !important;
-  padding-bottom: 16px !important;
   vertical-align: top;
 }
 .tariff-table td:first-child {
@@ -516,17 +519,6 @@ useHead(() => ({
   outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: 4px;
 }
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
 @media (max-width: 760px) {
   .tariff-controls {
     grid-template-columns: 1fr;
@@ -538,10 +530,6 @@ useHead(() => ({
   }
   .value-note {
     max-width: none;
-  }
-  .tariff-table td {
-    padding-top: 10px !important;
-    padding-bottom: 10px !important;
   }
   .comparison-table .source-cell {
     font-size: 0.8rem;

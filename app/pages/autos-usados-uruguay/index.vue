@@ -20,7 +20,15 @@
         </template>
       </p>
       <!-- Las oportunidades y "¿el auto tiene deudas?" están en la barra "En esta sección". -->
-      <CarsCompareLink />
+      <div class="cars-header-actions">
+        <CarsCompareLink />
+        <!-- Los autos guardados desde la vista rápida (modo repaso, docs/app/MODO_REPASO.md). -->
+        <DirectorySavedButton
+          :count="review.savedCount.value"
+          class="cars-saved-link"
+          @click="review.savedOpen.value = true"
+        />
+      </div>
     </header>
 
     <!--
@@ -51,7 +59,7 @@
         />
       </template>
       <template #default>
-        <CarsToolbar
+        <DirectoryToolbar
           v-if="smAndDown"
           :sort="query.sort"
           :items="sortItems"
@@ -65,9 +73,24 @@
           @remove="keys => update(carsQueryWithout(query, keys))"
           @clear="update(normalizeCarsQuery({ sort: query.sort }))"
         />
+        <!-- Sin filtros puestos: volver a una búsqueda reciente con un toque. Arriba del contador,
+             como en el comp aprobado: es lo primero que alguien que vuelve quiere tocar. -->
+        <DirectoryRecentSearches
+          v-if="!filterChips.length"
+          :searches="recent"
+          noun="aviso"
+          noun-plural="avisos"
+          @select="params => update(normalizeCarsQuery(params))"
+        />
         <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
-          <h2 id="cars-results" class="text-h6 mb-0 cars-anchor">
-            {{ data ? `${data.total.toLocaleString('es-UY')} avisos` : 'Avisos' }}
+          <h2 id="cars-results" class="text-h6 mb-0 cars-anchor" aria-live="polite">
+            {{
+              searching
+                ? 'Buscando avisos…'
+                : data
+                  ? `${data.total.toLocaleString('es-UY')} avisos`
+                  : 'Avisos'
+            }}
           </h2>
           <div class="d-flex align-center ga-3">
             <RentalAlertButton
@@ -90,19 +113,80 @@
           </div>
         </div>
 
-        <AssistantCta topic="autos" :filters="filterChips.map(chip => chip.label)" class="mb-4" />
+        <!-- Sin resultados, lo primero es qué filtro sacar: la IA pasa abajo, como segunda salida. -->
+        <AssistantCta
+          v-if="!noResults"
+          topic="autos"
+          :filters="filterChips.map(chip => chip.label)"
+          class="mb-4"
+        />
         <VAlert v-if="error" type="warning" variant="outlined" class="mb-4">
           El directorio se está actualizando. Probá de nuevo en unos minutos.
         </VAlert>
-        <p v-else-if="data && !data.items.length" class="text-body-1">
-          No hay avisos con esos filtros. Probá ampliar el año, el precio o los kilómetros.
-        </p>
+        <!--
+          Mientras llega la respuesta de los filtros nuevos, lo que hay en pantalla es de la búsqueda
+          ANTERIOR: se atenúa y no se afirma nada de ella. Sin esto, cambiar de filtro mostraba un
+          segundo los autos (o el «No hay avisos») de la búsqueda de antes bajo los chips nuevos.
+        -->
+        <!-- Lo que se dice del seguro de los híbridos, medido (docs/app/AUTOS.md, «Costo de tenerlo»). -->
+        <VAlert v-if="hybridInsurance" type="info" class="mb-4" data-testid="cars-hybrid-insurance">
+          <strong>¿El seguro de un híbrido es más caro?</strong> {{ hybridInsurance }} Son pocos
+          casos: cotizalo antes de señar.
+        </VAlert>
+        <VProgressLinear v-if="searching" indeterminate color="primary" class="mb-4" />
+        <EmptyResults
+          v-else-if="noResults"
+          art="autos"
+          :title="
+            filterChips.length ? 'Ningún aviso con estos filtros' : 'No hay avisos publicados ahora'
+          "
+          :suggestions="relaxSuggestions"
+          :clearable="filterChips.length > 1"
+          noun="aviso"
+          noun-plural="avisos"
+          class="mb-4"
+          @remove="key => removeChip(key)"
+          @clear="update(normalizeCarsQuery({ sort: query.sort }))"
+        >
+          <template v-if="filterChips.length">
+            Sacá un filtro y mirá cuántos aparecen: el año, el precio y los kilómetros son los que
+            más recortan.
+          </template>
+        </EmptyResults>
+        <AssistantCta
+          v-if="noResults"
+          topic="autos"
+          :filters="filterChips.map(chip => chip.label)"
+          class="mb-4"
+        />
 
-        <div v-if="data?.items.length" ref="resultsList" class="cars-grid">
+        <DirectoryHiddenNotice
+          v-if="data?.items.length"
+          :items="review.hidden.items.value"
+          @restore="review.hidden.remove"
+          @restore-all="review.hidden.clear"
+        />
+        <div
+          v-if="data?.items.length"
+          ref="resultsList"
+          class="cars-grid"
+          :class="{ 'cars-grid--stale': searching }"
+          :aria-busy="searching"
+        >
           <FeedEdge :feed="feed" edge="top" />
+          <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
           <template v-for="(car, index) in feed.items" :key="car.key">
             <FeedAd :index="index" :feed="feed" />
-            <CarsListingCard :car="car" />
+            <div v-if="review.hidden.has(car.key)" class="d-none" aria-hidden="true" />
+            <CarsListingCard
+              v-else
+              :car="car"
+              :costs="costs"
+              quick-view
+              adjust-costs
+              @quick-view="review.open(car.key)"
+              @use-costs="applyCosts"
+            />
           </template>
           <FeedEdge :feed="feed" edge="bottom" />
         </div>
@@ -121,6 +205,23 @@
         </FeedControls>
       </template>
     </CarsSidebarLayout>
+
+    <!-- Se descarga recién la primera vez que alguien toca una foto. -->
+    <LazyCarsQuickView
+      v-if="review.used.value"
+      :review="review"
+      :offset="feed.offset"
+      :costs="costs"
+      @use-costs="applyCosts"
+    />
+    <DirectorySavedPanel
+      v-if="review.marks"
+      v-model:open="review.savedOpen.value"
+      :marks="review.marks"
+      :item-to="carPath"
+      icon="mdi-car-outline"
+      :compare="carCompare"
+    />
 
     <CarsDirectoryMarket
       v-if="market || browseFacets"
@@ -228,22 +329,33 @@ import {
   carsDirectoryLead,
   carsDirectorySummary,
 } from '~/utils/carsDirectorySummary'
+import { CAR_COMPARISON_LIMIT, carComparisonLocation } from '~/utils/carComparison'
 import { CAR_SELL_PATH, CAR_VALUATION_PATH } from '~/utils/carsValuation'
 import {
   CARS_PATH,
+  carCostsShapeList,
   carMarketPath,
+  carPath,
+  carsCostPreference,
   carsFiltered,
   carsFilterChips,
+  carsListKey,
   carsQueryParams,
   carsQueryWithout,
   formatCarDate,
+  formatCarKm,
+  formatCarPrice,
   normalizeCarsQuery,
   type CarSort,
   type CarsQuery,
   type CarsResponse,
 } from '~/utils/cars'
+import { carInsuranceFuelClaim, type CarCostPreference } from '~/utils/carOwnership'
 import type { PublicCarListing } from '~/utils/carsPublic'
+import { trackFilterChanges } from '~/utils/directoryFilterTracking'
 
+// Directorio: filtros + grilla con el ancho del marco (layouts/default.vue, `.container_custom--wide`).
+definePageMeta({ wide: true })
 const route = useRoute()
 const router = useRouter()
 const localePath = useLocalePath()
@@ -254,7 +366,7 @@ const filtersOpen = ref(false)
 watch(smAndDown, mobile => {
   if (!mobile) filtersOpen.value = false
 })
-const emptyFacets = { brands: [], models: [], departments: [], sources: [], bodies: [] }
+const emptyFacets = { brands: [], models: [], departments: [], sources: [], bodies: [], sizes: [] }
 // `short` es lo que dice el boton de la barra en mobile; `title`, lo que dice el menu.
 const sortItems: Array<{ title: string; value: CarSort; short: string }> = [
   { title: 'Vistos más recientemente', value: 'recent', short: 'Más recientes' },
@@ -263,16 +375,45 @@ const sortItems: Array<{ title: string; value: CarSort; short: string }> = [
   { title: 'Menos kilómetros', value: 'km_asc', short: 'Menos km' },
   { title: 'Más nuevos', value: 'year_desc', short: 'Más nuevos' },
   { title: 'Menor consumo', value: 'consumption_asc', short: 'Menor consumo' },
+  { title: 'Menor costo de tenerlo', value: 'cost_asc', short: 'Menor costo' },
+  { title: 'Menor patente', value: 'patente_asc', short: 'Menor patente' },
 ]
 
 const query = computed(() => normalizeCarsQuery(route.query as Record<string, unknown>))
+const costs = computed(() => carsCostPreference(query.value))
+const costPreference = useCarCostPreference()
+onMounted(() => {
+  watch(
+    costs,
+    next => {
+      // La zona es de la persona, no de la lista: los filtros no la borran.
+      const zone = costPreference.value?.zone
+      costPreference.value = { ...next, ...(zone && { zone }) }
+    },
+    { immediate: true }
+  )
+})
+// La invitación del final (experimento A/B `seguimiento`) ofrece la alerta de ESTA búsqueda.
+declareFollowUpAlert(() => ({
+  kind: 'car-search',
+  filters: carsQueryParams(query.value),
+  hasHost: true,
+}))
 // El mercado en números sale del MISMO informe que /mercado-de-autos-usados-uruguay, en paralelo
 // con el catálogo y con un tope corto: si tarda o falla, el bloque no se dibuja y la lista sí.
 // `transform` deja en el payload sólo el resumen (unos 3 KB), no el informe entero.
+/** La consulta como texto: la misma búsqueda da la misma clave, la página incluida. */
+const queryKey = (value: CarsQuery) => JSON.stringify(carsQueryParams(value))
 const [{ data, error }, { data: marketSummary }] = await Promise.all([
   useAsyncData(
     'cars-directory',
-    () => $fetch<CarsResponse>('/api/cars', { query: carsQueryParams(query.value) }),
+    () => {
+      // La clave se toma al PEDIR, no al recibir: es la de la búsqueda que trae esta respuesta.
+      const requested = queryKey(query.value)
+      return $fetch<CarsResponse>('/api/cars', { query: carsQueryParams(query.value) }).then(
+        response => ({ ...response, requested })
+      )
+    },
     { watch: [query] }
   ),
   useAsyncData(
@@ -282,6 +423,11 @@ const [{ data, error }, { data: marketSummary }] = await Promise.all([
     { transform: carsDirectorySummary }
   ),
 ])
+
+/** Lo que está en pantalla es de otra búsqueda: la de ahora todavía no llegó. */
+const searching = computed(
+  () => !!data.value && !error.value && data.value.requested !== queryKey(query.value)
+)
 
 /** Sólo junto a un catálogo de la misma época: las dos fechas vienen del payload. */
 const market = computed(() =>
@@ -311,7 +457,7 @@ const feed = useInfiniteFeed<PublicCarListing>({
   page: () => query.value.page,
   pageCount: () => pageCount.value,
   perPage: () => data.value?.perPage ?? 24,
-  resetKey: () => JSON.stringify(carsQueryParams({ ...query.value, page: 1 })),
+  resetKey: () => carsListKey(query.value),
   fetchPage: (page, signal) =>
     $fetch<CarsResponse>('/api/cars', {
       query: carsQueryParams({ ...query.value, page }),
@@ -324,6 +470,66 @@ const feed = useInfiniteFeed<PublicCarListing>({
 
 /** Los filtros puestos, uno por chip, para poder sacarlos de a uno sin abrir el cajón. */
 const filterChips = computed(() => carsFilterChips(query.value, data.value?.facets))
+/** La búsqueda de ahora no trajo nada (ni es la anterior que se está reemplazando). */
+const noResults = computed(
+  () => !!data.value && !data.value.items.length && !searching.value && !error.value
+)
+/** Sin resultados: cuántos avisos vuelven sacando cada filtro (sólo se cuenta en ese caso). */
+const relaxSuggestions = useRelaxCounts({
+  active: () => noResults.value,
+  chips: () => filterChips.value,
+  count: (keys, signal) =>
+    $fetch<CarsResponse>('/api/cars', {
+      query: carsQueryParams(carsQueryWithout(query.value, keys)),
+      signal,
+    }).then(response => response.total),
+})
+function removeChip(key: string) {
+  const chip = filterChips.value.find(item => item.key === key)
+  if (chip) update(carsQueryWithout(query.value, chip.keys))
+}
+
+/*
+ * Búsquedas recientes (utils/recentSearches.ts): cada búsqueda con filtros que llega se recuerda,
+ * con su etiqueta de chips y cuántos avisos había, para volver sin rearmarla.
+ */
+const recent = useRecentSearches('autos')
+watch(
+  () => [data.value?.requested, filterChips.value] as const,
+  () => {
+    if (!data.value || searching.value || error.value || !filterChips.value.length) return
+    recent.remember({
+      params: carsQueryParams({ ...query.value, page: 1 }),
+      label: filterChips.value.map(chip => chip.label).join(' · '),
+      total: data.value.total,
+    })
+  },
+  { immediate: true }
+)
+
+/*
+ * Vista rápida: el aviso abierto se sigue por su CLAVE, como en alquileres. Con el modo repaso
+ * (docs/app/MODO_REPASO.md) ocultar un aviso achica la lista, y la misma posición pasaría a ser
+ * otro aviso sin avisar.
+ */
+const review = useDirectoryReview<PublicCarListing>({
+  feed: 'autos',
+  all: () => feed.items,
+  total: () => data.value?.total,
+  keyOf: car => car.key,
+  snapshot: car => ({
+    key: car.key,
+    title: car.title,
+    price: formatCarPrice(car),
+    picture: car.picture || null,
+    meta: [String(car.year), formatCarKm(car.km)].filter(Boolean).join(' · '),
+  }),
+  cardAttribute: 'data-car-key',
+  // Otra búsqueda es otra lista.
+  resetOn: query,
+})
+/** Los guardados se comparan en /autos-usados-uruguay/comparar, de a tres. */
+const carCompare = { limit: CAR_COMPARISON_LIMIT, location: carComparisonLocation }
 
 const sourceLine = computed(() =>
   (data.value?.coverage.sources ?? [])
@@ -341,9 +547,32 @@ function changePage(page: number) {
   scrollToPageTop('cars-results')
 }
 
+const track = useTrack()
 function update(next: CarsQuery) {
   filtersOpen.value = false
-  router.replace({ query: carsQueryParams(next) })
+  const params = carsQueryParams(next)
+  // Todo cambio de filtro pasa por acá: qué filtro, por nombre y sin valor
+  // (utils/directoryFilterTracking.ts). La carga de la página no pasa, así que no cuenta.
+  trackFilterChanges(track, 'autos', carsQueryParams(query.value), params)
+  return router.replace({ query: params })
+}
+
+/** La respuesta sale de los avisos y se mueve con ellos; sin muestra no hay nada que decir. */
+const hybridInsurance = computed(() => {
+  const own = query.value.fuel.includes('hibrido') ? data.value?.insuranceFuel : undefined
+  if (!own?.hibrido) return ''
+  const electric = own.electrico ? ` ${carInsuranceFuelClaim(own.electrico, 'electrico')}.` : ''
+  return `${carInsuranceFuelClaim(own.hibrido, 'hibrido')} por todo riesgo que uno a nafta de su precio.${electric}`
+})
+
+/** «Usar en la lista», del desglose de una tarjeta: toda la lista con ese seguro y esos kilómetros. */
+async function applyCosts({ cover, km }: CarCostPreference) {
+  const next = { ...query.value, cover, costKm: km }
+  // Los mismos avisos en el mismo orden, con otra cifra: la persona sigue donde estaba.
+  if (!carCostsShapeList(next)) return update(next)
+  await update({ ...next, page: 1 })
+  // Al cerrarse, la hoja del desglose y la vista rápida devuelven el scroll que tenían: el salto va después.
+  requestAnimationFrame(() => scrollToPageTop('cars-results'))
 }
 
 /** Un atajo del bloque de mercado reemplaza los filtros, conserva el orden y sube a la lista. */
@@ -399,6 +628,16 @@ useHead({
 </script>
 
 <style scoped>
+/* «Comparar autos» y, cuando hay, «Guardados»: uno al lado del otro, con el aire del primero. */
+.cars-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 8px;
+}
+.cars-saved-link {
+  margin-top: 8px;
+}
 .cars-grid {
   display: grid;
   /* En mobile la ficha es una fila a todo el ancho; el minmax recien parte en columnas
@@ -411,6 +650,11 @@ useHead({
     grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
     gap: 16px;
   }
+}
+.cars-grid--stale {
+  opacity: 0.5;
+  pointer-events: none;
+  transition: opacity 150ms ease-out;
 }
 .cars-sort {
   max-width: 240px;

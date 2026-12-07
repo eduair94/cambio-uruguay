@@ -13,7 +13,7 @@ FAMILY: Sólo español; canonical literal y absoluto.
 
     <!-- Un solo h1 en la plantilla, con el texto adaptado: dos <h1> en ramas excluyentes pasan
          cualquier grep y son una invitación a que el día de mañana se rendericen los dos. -->
-    <h1 class="moto-title">{{ heading }}</h1>
+    <h1 class="moto-title cu-page-title">{{ heading }}</h1>
 
     <template v-if="!model">
       <p class="lead">
@@ -58,7 +58,7 @@ FAMILY: Sólo español; canonical literal y absoluto.
 
       <!-- ── Depreciación ─────────────────────────────────────────────────── -->
       <section class="ficha-section">
-        <h2>Cuánto pierde por año</h2>
+        <h2 class="cu-section-title">Cuánto pierde por año</h2>
         <VAlert
           v-if="model.annualDrop != null"
           type="info"
@@ -81,7 +81,7 @@ FAMILY: Sólo español; canonical literal y absoluto.
 
       <!-- ── Precio por año ───────────────────────────────────────────────── -->
       <section v-if="model.years.length" class="ficha-section">
-        <h2>Precio por año</h2>
+        <h2 class="cu-section-title">Precio por año</h2>
         <p class="section-note">
           p25 y p75 encierran a la mitad central de los avisos de ese año. En dólares, porque es la
           única escala en la que un aviso en pesos y uno en dólares se pueden comparar.
@@ -116,7 +116,7 @@ FAMILY: Sólo español; canonical literal y absoluto.
 
       <!-- ── Precio por cilindrada ────────────────────────────────────────── -->
       <section v-if="model.displacements.length" class="ficha-section">
-        <h2>Precio por cilindrada</h2>
+        <h2 class="cu-section-title">Precio por cilindrada</h2>
         <p class="section-note">
           La dimensión que un directorio de autos no tiene. Un aviso cuyo título no declara la
           cilindrada no entra en ninguna de estas filas: se lee del título y nunca se infiere del
@@ -150,7 +150,7 @@ FAMILY: Sólo español; canonical literal y absoluto.
 
       <!-- ── Avisos ───────────────────────────────────────────────────────── -->
       <section class="ficha-section">
-        <h2>Avisos vigentes</h2>
+        <h2 class="cu-section-title">Avisos vigentes</h2>
         <p v-if="!listings.length" class="abstain">
           No pudimos traer los avisos de este modelo ahora mismo. Las cifras de arriba son de la
           última corrida y siguen valiendo.
@@ -158,58 +158,18 @@ FAMILY: Sólo español; canonical literal y absoluto.
         <template v-else>
           <p class="section-note">
             Los {{ listings.length }} más baratos de {{ listingsTotal.toLocaleString('es-UY') }},
-            cada uno en la moneda en la que se publicó. El enlace va al aviso original.
+            cada uno en la moneda en la que se publicó. Cada uno tiene su ficha, con la historia de
+            su precio y el enlace al aviso original.
           </p>
-          <div class="table-wrap">
-            <VTable class="cu-mobile-cards moto-table" density="compact">
-              <thead>
-                <tr>
-                  <th>Aviso</th>
-                  <th class="text-right">Año</th>
-                  <th class="text-right">Kilómetros</th>
-                  <th>Dónde</th>
-                  <th class="text-right">Precio</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="item in listings" :key="item.key">
-                  <td data-label="Aviso">
-                    <a
-                      :href="item.permalink"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="moto-link"
-                    >
-                      {{ item.title }}
-                    </a>
-                    <span v-for="flag in item.flags" :key="flag" class="tag tag-flag">
-                      {{ flag }}
-                    </span>
-                  </td>
-                  <td data-label="Año" class="text-right">{{ item.year }}</td>
-                  <td data-label="Kilómetros" class="text-right">{{ motoKmLabel(item.km) }}</td>
-                  <td data-label="Dónde">
-                    {{ item.department || 'No informado' }}
-                    <span v-if="item.sellerType" class="tag">
-                      {{ MOTO_SELLER_LABEL[item.sellerType] }}
-                    </span>
-                  </td>
-                  <td data-label="Precio" class="text-right price">
-                    {{ motoMoney(item.price, item.currency) }}
-                    <span v-if="item.currency === 'UYU'" class="usd-note">
-                      ≈ {{ motoUsd(item.priceUsd) }}
-                    </span>
-                  </td>
-                </tr>
-              </tbody>
-            </VTable>
+          <div class="motos-grid">
+            <MotosListingCard v-for="item in listings" :key="item.key" :moto="item" />
           </div>
         </template>
       </section>
 
       <!-- ── Otros modelos de la marca ────────────────────────────────────── -->
       <section v-if="siblings.length" class="ficha-section">
-        <h2>Otros modelos de {{ model.brand }}</h2>
+        <h2 class="cu-section-title">Otros modelos de {{ model.brand }}</h2>
         <div class="sibling-row">
           <VBtn
             v-for="sibling in siblings"
@@ -227,7 +187,7 @@ FAMILY: Sólo español; canonical literal y absoluto.
 
     <!-- ── Cómo leer esto ─────────────────────────────────────────────────── -->
     <section class="ficha-section">
-      <h2>Cómo leer esta ficha</h2>
+      <h2 class="cu-section-title">Cómo leer esta ficha</h2>
       <ul class="guide-list">
         <li>
           Son precios <strong>pedidos</strong> en avisos vigentes, no precios de venta cerrados. En
@@ -258,7 +218,7 @@ FAMILY: Sólo español; canonical literal y absoluto.
     </section>
 
     <section class="ficha-section">
-      <h2>Seguí con el detalle</h2>
+      <h2 class="cu-section-title">Seguí con el detalle</h2>
       <VRow dense>
         <VCol cols="12" md="6">
           <VCard variant="outlined" :to="localePath(MOTOS_PATH)" class="pa-4 h-100">
@@ -290,13 +250,11 @@ import type { FaqItem } from '~/utils/faqAnswers'
 import {
   MOTOS_COMPARADOR_PATH,
   MOTOS_PATH,
-  MOTO_SELLER_LABEL,
   motoDepreciacionAnswer,
   motoDisplacementLabel,
   motoKmLabel,
   motoLongDate,
   motoModelName,
-  motoMoney,
   motoTypeLabel,
   motoUsd,
   motoYearRange,
@@ -496,17 +454,24 @@ useHead(() => ({
 </script>
 
 <style scoped>
+.motos-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+@media (min-width: 600px) {
+  .motos-grid {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 16px;
+  }
+}
 .moto-ficha {
   max-width: 1000px;
 }
 /* Rol Display de DESIGN.md (el idiom .hero-title). */
 .moto-title {
   margin: 0 0 8px;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 /* El reset de Vuetify 4 no cero-ea el margen de bloque del texto: todo párrafo cuyo espaciado
    importa declara el suyo (app/AGENTS.md). */
@@ -532,9 +497,6 @@ useHead(() => ({
 }
 .ficha-section h2 {
   margin: 0 0 12px;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  line-height: 1.2;
-  font-weight: 700;
 }
 .section-note,
 .abstain {
@@ -556,33 +518,6 @@ useHead(() => ({
 .moto-table .price {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-.moto-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.moto-link:hover {
-  text-decoration: underline;
-}
-.usd-note {
-  display: block;
-  font-size: 0.8rem;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.tag {
-  display: inline-block;
-  margin-left: 6px;
-  padding: 1px 6px;
-  border-radius: 4px;
-  font-size: 0.75rem;
-  background: rgba(var(--v-theme-on-surface), 0.08);
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-/* Lo que declara el VENDEDOR se marca sin color de sentimiento: no es un veredicto nuestro sobre el
-   aviso, es la palabra que él escribió. */
-.tag-flag {
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .sibling-row {
   display: flex;

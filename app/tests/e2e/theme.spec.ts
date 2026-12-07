@@ -69,6 +69,39 @@ test.describe('theme switcher', () => {
     expect(await page.evaluate(() => localStorage.getItem('cu_theme'))).toBe('system')
   })
 
+  // The edge serves one light HTML and Vuetify switches after hydration: without the pre-paint
+  // script (nuxt.config.ts, PREPAINT_THEME_SCRIPT) every load flashed white for a dark reader.
+  test('paints a saved dark theme before any app script runs', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('cu_theme', 'dark'))
+    let releaseScripts!: () => void
+    const scriptsReady = new Promise<void>(resolve => (releaseScripts = resolve))
+    await page.route('**/_nuxt/**', async route => {
+      if (route.request().resourceType() === 'script') await scriptsReady
+      await route.fallback()
+    })
+    const html = page.locator('html')
+    const app = page.locator('.v-application')
+    try {
+      await page.goto('/acerca', { waitUntil: 'commit' })
+      await expect(app).toBeAttached()
+      await expect(html).toHaveAttribute('data-theme', 'dark')
+      await expect(html).toHaveAttribute('data-theme-pending', '')
+      // The SSR markup says v-theme--light; the pre-paint script swapped it before any app JS, so
+      // the site rules keyed on the class apply too (the app bar painted #fff under the light one).
+      await expect(app).toHaveClass(/v-theme--dark/)
+      expect(await page.locator('.v-theme--light').count()).toBe(0)
+      await expect(app).toHaveCSS('background-color', 'rgb(10, 14, 26)')
+      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(10, 14, 26)')
+      await expect(page.locator('.v-app-bar')).toHaveCSS('background-color', 'rgb(12, 17, 32)')
+    } finally {
+      releaseScripts()
+    }
+    await hydrateWithConsentGesture(page)
+    await expect(app).toHaveClass(/v-theme--dark/)
+    await expect(html).toHaveAttribute('data-theme', 'dark')
+    await expect(html).not.toHaveAttribute('data-theme-pending')
+  })
+
   test('footer links and keyboard skip link fit at 320px with 200% text', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 844 })
     await page.goto('/acerca')
@@ -91,7 +124,7 @@ test.describe('theme switcher', () => {
     const footer = page.locator('.cu-footer')
     await footer.scrollIntoViewIfNeeded()
     const overflowingLinks = await footer
-      .locator('.cu-footer__heading, .cu-footer__link')
+      .locator('.cu-footer__heading, .cu-footer__panel-title, .cu-footer__link, .cu-footer__more')
       .evaluateAll(elements =>
         elements
           .filter(element => {
@@ -101,12 +134,17 @@ test.describe('theme switcher', () => {
           .map(element => element.textContent)
       )
     expect(overflowingLinks).toEqual([])
-    const opportunitiesLink = footer.locator(
-      'a.cu-footer__link[href="/oportunidades-inmobiliarias-uruguay"]'
-    )
-    await opportunitiesLink.focus()
-    await expect(opportunitiesLink).toBeFocused()
-    await expect(opportunitiesLink).toBeInViewport()
+    // On a phone the directory is a closed Vuetify accordion: open a section, then its links
+    // (the picked pages and "see all", utils/footerNav.ts) take focus inside the viewport.
+    await footer
+      .locator('.cu-footer__panel-title', { hasText: 'Vivienda, consumo y protección' })
+      .click()
+    const rentalsLink = footer.locator('a.cu-footer__link[href="/alquileres-uruguay"]')
+    await rentalsLink.focus()
+    await expect(rentalsLink).toBeFocused()
+    await expect(rentalsLink).toBeInViewport()
+    const seeAll = footer.locator('a.cu-footer__more[href="/mapa-del-sitio#seccion-consumer"]')
+    await expect(seeAll).toBeVisible()
     expect(await footer.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(
       true
     )

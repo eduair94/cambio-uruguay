@@ -3,14 +3,14 @@
     <header class="mb-10">
       <VChip color="primary" variant="flat" size="small" class="mb-4">JUBILACIÓN</VChip>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">¿Cómo me desvinculo de una AFAP?</h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         La respuesta corta es que depende de qué querés deshacer, porque
         <strong>son dos trámites distintos</strong> y casi todo el mundo los mezcla. Acá están las
         condiciones exactas, los pasos y el plazo de {{ AFAP_DECISION_DAYS }} días que hace que
         mucha gente pierda la instancia sin enterarse.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
+      <VCard class="cu-panel warn-card pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-alert-outline" color="warning" class="mr-3 mt-1" />
           <div>
@@ -26,7 +26,7 @@
       <h2 class="text-h5 font-weight-bold mb-4">Las dos cosas que no son la misma</h2>
       <VRow>
         <VCol v-for="p in AFAP_PATHS" :key="p.id" cols="12" md="6">
-          <VCard variant="flat" class="path-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <div class="d-flex align-start mb-2">
               <VIcon :icon="p.icon" color="primary" class="mr-3 mt-1" />
               <h3 class="text-subtitle-1 font-weight-bold mb-0">{{ p.label }}</h3>
@@ -51,7 +51,7 @@
 
       <VRow>
         <VCol cols="12" md="5">
-          <VCard variant="flat" class="form-card pa-5">
+          <VCard variant="flat" class="cu-panel pa-5">
             <VTextField
               v-model.number="age"
               type="number"
@@ -75,7 +75,7 @@
         <VCol cols="12" md="7">
           <VCard
             variant="flat"
-            class="verdict-card pa-5 h-100"
+            class="cu-panel verdict-card pa-5 h-100"
             :class="{ 'is-ok': result.possible }"
           >
             <div class="text-overline mb-2">Con lo que se puede medir</div>
@@ -94,12 +94,12 @@
         </VCol>
       </VRow>
 
-      <VCard variant="flat" class="results-card pa-0 mt-5">
+      <VCard variant="flat" class="cu-panel pa-0 mt-5">
         <div class="pa-4 pb-0 text-overline">Las seis condiciones, completas</div>
         <VTable class="cu-mobile-cards" density="comfortable">
           <tbody>
             <tr v-for="c in AFAP_CONDITIONS" :key="c.id">
-              <td data-label="Condición" class="font-weight-medium">{{ c.label }}</td>
+              <td data-label="" class="font-weight-medium">{{ c.label }}</td>
               <td data-label="Detalle" class="text-medium-emphasis">{{ c.detail }}</td>
             </tr>
           </tbody>
@@ -110,15 +110,11 @@
     <!-- Steps -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-4">El trámite, paso a paso</h2>
-      <VRow>
-        <VCol v-for="s in AFAP_STEPS" :key="s.n" cols="12" md="6">
-          <VCard variant="flat" class="step-card pa-5 h-100">
-            <div class="step-n">{{ s.n }}</div>
-            <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ s.title }}</h3>
-            <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
-          </VCard>
-        </VCol>
-      </VRow>
+      <StepList>
+        <StepListItem v-for="s in AFAP_STEPS" :key="s.n" :n="s.n" :title="s.title">
+          <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
+        </StepListItem>
+      </StepList>
       <VAlert type="warning" variant="tonal" density="comfortable" class="mt-4">
         {{ AFAP_IRREVERSIBLE_WARNING }}
       </VAlert>
@@ -131,7 +127,7 @@
 
       <VRow>
         <VCol cols="12" md="5">
-          <VCard variant="flat" class="form-card pa-5">
+          <VCard variant="flat" class="cu-panel pa-5">
             <div class="text-overline mb-2">Tu caso</div>
             <VBtnToggle
               v-model="cohort"
@@ -173,7 +169,7 @@
         <VCol cols="12" md="7">
           <VCard
             variant="flat"
-            class="verdict-card pa-5 h-100"
+            class="cu-panel verdict-card pa-5 h-100"
             :class="{ 'is-ok': split.aAfap > 0 }"
           >
             <div class="text-overline mb-2">
@@ -188,21 +184,21 @@
             <VTable class="cu-mobile-cards mb-3" density="comfortable">
               <tbody>
                 <tr>
-                  <td data-label="Concepto">Aporte total</td>
+                  <td data-label="">Aporte total</td>
                   <td data-label="Monto" class="text-right font-weight-medium">
                     {{ money(split.aporte) }}
                   </td>
                 </tr>
                 <tr>
-                  <td data-label="Concepto">Va al BPS (reparto)</td>
+                  <td data-label="">Va al BPS (reparto)</td>
                   <td data-label="Monto" class="text-right">{{ money(split.aBps) }}</td>
                 </tr>
                 <tr>
-                  <td data-label="Concepto">Va a tu AFAP (cuenta individual)</td>
+                  <td data-label="">Va a tu AFAP (cuenta individual)</td>
                   <td data-label="Monto" class="text-right">{{ money(split.aAfap) }}</td>
                 </tr>
                 <tr v-if="split.excedente > 0">
-                  <td data-label="Concepto">
+                  <td data-label="">
                     Sueldo por encima del último nivel (fuera del aporte obligatorio)
                   </td>
                   <td data-label="Monto" class="text-right">{{ money(split.excedente) }}</td>
@@ -220,7 +216,7 @@
         </VCol>
       </VRow>
 
-      <VCard variant="flat" class="results-card pa-0 mt-5">
+      <VCard variant="flat" class="cu-panel pa-0 mt-5">
         <div class="pa-4 pb-0 text-overline">Los cortes, según el BPS ({{ topesMonth }})</div>
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
@@ -286,7 +282,7 @@
       </h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">{{ AFAP_WHY_NOT_ABROAD }}</p>
 
-      <VCard variant="flat" class="results-card pa-0 mb-5">
+      <VCard variant="flat" class="cu-panel pa-0 mb-5">
         <div class="pa-4 pb-0 text-overline">
           Las seis categorías de la ley y su máximo por subfondo (%)
         </div>
@@ -349,14 +345,14 @@
         <p class="mb-0 text-body-2">{{ AFAP_D_FUND_NOTE }}</p>
       </VAlert>
 
-      <VCard variant="flat" class="results-card pa-0">
+      <VCard variant="flat" class="cu-panel pa-0">
         <div class="pa-4 pb-0 text-overline">
           Dónde estaba la plata al {{ portfolioDate }} (% del activo total)
         </div>
         <VTable class="cu-mobile-cards" density="comfortable">
           <tbody>
             <tr v-for="(l, i) in AFAP_PORTFOLIO" :key="`${l.label}-${i}`">
-              <td data-label="Instrumento" class="font-weight-medium">{{ l.label }}</td>
+              <td data-label="" class="font-weight-medium">{{ l.label }}</td>
               <td data-label="Moneda" class="text-medium-emphasis">{{ monedaLabel(l.moneda) }}</td>
               <td data-label="% del activo" class="text-right">{{ pct(l.pct) }}</td>
             </tr>
@@ -377,13 +373,13 @@
       <h2 class="text-h5 font-weight-bold mb-2">¿Sobre qué te cobra la AFAP?</h2>
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">{{ AFAP_FEE_MYTH }}</p>
 
-      <VCard class="warn-card pa-5 pa-md-6 mb-5" variant="flat">
+      <VCard class="cu-panel warn-card pa-5 pa-md-6 mb-5" variant="flat">
         <div class="text-overline mb-2">La ley, textual</div>
         <p class="mb-2">«{{ AFAP_FEE_BASE_RULE }}»</p>
         <p class="mb-0">«{{ AFAP_FEE_BASE_RULE_2 }}»</p>
       </VCard>
 
-      <VCard variant="flat" class="results-card pa-0 mb-5">
+      <VCard variant="flat" class="cu-panel pa-0 mb-5">
         <div class="pa-4 pb-0 text-overline">Comisión y prima por AFAP, {{ feesMonth }}</div>
         <div class="table-scroll">
           <VTable class="cu-mobile-cards" density="comfortable">
@@ -397,7 +393,7 @@
             </thead>
             <tbody>
               <tr v-for="f in AFAP_FEES" :key="f.afap">
-                <td data-label="AFAP" class="font-weight-medium">{{ f.afap }}</td>
+                <td data-label="" class="font-weight-medium">{{ f.afap }}</td>
                 <td data-label="Comisión">
                   {{ pct(f.comisionSobreAporte) }} del aporte
                   <span class="text-caption text-medium-emphasis d-block">
@@ -429,7 +425,7 @@
 
       <VRow>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="path-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">Qué es la prima del seguro</h3>
             <p class="mb-3">{{ AFAP_INSURANCE_PREMIUM }}</p>
             <div class="text-overline mb-1">Aseguradoras habilitadas</div>
@@ -437,7 +433,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="path-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">Por qué tres AFAP cobran lo mismo</h3>
             <p class="mb-4">{{ AFAP_FEE_CAP }}</p>
             <h3 class="text-subtitle-1 font-weight-bold mb-2">Si empezaste a trabajar hace poco</h3>
@@ -469,29 +465,17 @@
     <!-- Related -->
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn
-          :to="localePath('/guias/reforma-jubilatoria-uruguay-que-cambia')"
-          variant="tonal"
-          size="small"
-        >
+      <RowList>
+        <RowItem :to="localePath('/guias/reforma-jubilatoria-uruguay-que-cambia')">
           Qué cambió con la reforma
-        </VBtn>
-        <VBtn
-          :to="localePath('/guias/jubilacion-y-afap-como-funciona-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/guias/jubilacion-y-afap-como-funciona-uruguay')">
           Cómo funciona la jubilación y la AFAP
-        </VBtn>
-        <VBtn
-          :to="localePath('/guias/elegir-o-cambiar-de-afap-uruguay')"
-          variant="tonal"
-          size="small"
-        >
+        </RowItem>
+        <RowItem :to="localePath('/guias/elegir-o-cambiar-de-afap-uruguay')">
           Elegir o cambiar de AFAP
-        </VBtn>
-      </div>
+        </RowItem>
+      </RowList>
     </section>
 
     <!-- Sources -->
@@ -501,7 +485,7 @@
         Contrastado el {{ verifiedAt }}. Esta página es informativa: lo que resuelve BPS es lo que
         vale, y el asesoramiento oficial es obligatorio antes de decidir.
       </p>
-      <ul class="sources-list">
+      <ul class="cu-list cu-sources">
         <li v-for="s in AFAP_SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -697,54 +681,11 @@ useHead(() => ({
 .afap-page {
   max-width: 1180px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
-
-.warn-card,
-.path-card,
-.form-card,
-.verdict-card,
-.results-card,
-.step-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .warn-card,
-.v-theme--light .path-card,
-.v-theme--light .form-card,
-.v-theme--light .verdict-card,
-.v-theme--light .results-card,
-.v-theme--light .step-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
-}
 .warn-card {
   border-color: rgba(var(--v-theme-warning), 0.5);
 }
 .verdict-card.is-ok {
   border-color: rgba(var(--v-theme-success), 0.55);
-}
-
-.step-n {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.2;
-  color: rgb(var(--v-theme-primary));
-  font-variant-numeric: tabular-nums;
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 
 .table-scroll {

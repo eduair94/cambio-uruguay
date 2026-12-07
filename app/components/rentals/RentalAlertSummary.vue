@@ -1,19 +1,12 @@
 <template>
-  <ul v-if="chips.length" class="rental-alert-summary__chips">
-    <li v-for="chip in chips" :key="chip">{{ chip }}</li>
+  <ul class="rental-alert-summary__chips cu-list-reset">
+    <li v-for="label in shown" :key="label">{{ label }}</li>
+    <li v-if="shown.length < labels.length" class="rental-alert-summary__more">
+      <VBtn variant="text" size="small" color="link" @click="expanded = true">{{
+        t('moreFilters', { n: labels.length - shown.length }, labels.length - shown.length)
+      }}</VBtn>
+    </li>
   </ul>
-  <p v-else-if="listing" class="rental-alert-summary__all">
-    {{ t(ALL_LABEL[kind as keyof typeof ALL_LABEL]) }}
-  </p>
-  <dl v-else-if="rows.length" class="rental-alert-summary">
-    <div v-for="row in rows" :key="`${row.label}:${row.value}`">
-      <dt>{{ row.label }}</dt>
-      <dd>{{ row.value }}</dd>
-    </div>
-  </dl>
-  <p v-else class="rental-alert-summary__all">
-    {{ t(kind === 'rental-search' ? 'allFilters' : 'allOpportunities') }}
-  </p>
 </template>
 
 <script setup lang="ts">
@@ -25,18 +18,43 @@ import { MUTUALISTA_SEDES } from '~/utils/mutualistaSedes'
 import type { RentalAlertKind } from '~/utils/rentalAlerts'
 import { isListingAlertKind, listingAlertChips } from '~/utils/listingAlerts'
 
-const props = defineProps<{ kind: RentalAlertKind; filters: Record<string, unknown> }>()
+const props = withDefaults(
+  defineProps<{
+    kind: RentalAlertKind
+    filters: Record<string, unknown>
+    /** One more chip at the end, for what is not a filter («Con bajas de precio»). */
+    extra?: string
+    /** How many chips before «+4 filtros». 0 = all of them. */
+    limit?: number
+  }>(),
+  { extra: '', limit: 0 }
+)
 const { t, locale } = useI18n({ useScope: 'local', messages: rentalAlertMessages })
-const ALL_LABEL = { 'car-search': 'allCars', 'moto-search': 'allMotos', 'sale-search': 'allSales' }
-const listing = computed(() => isListingAlertKind(props.kind))
+/** What an alert without filters follows. */
+const ALL_LABEL: Record<RentalAlertKind, string> = {
+  'rental-search': 'allFilters',
+  'rental-opportunity': 'allOpportunities',
+  'car-search': 'allCars',
+  'moto-search': 'allMotos',
+  'sale-search': 'allSales',
+}
 /** Listing directories: the same chips the page shows above its results. */
 const chips = computed(() =>
   isListingAlertKind(props.kind) ? listingAlertChips(props.kind, props.filters, locale.value) : []
 )
 const number = (n: number) =>
   new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(n)
+/** Filtros cuyo valor ya dice qué es: «Montevideo», «Apartamento», «Con garaje». */
+const SPEAKS_ALONE = new Set([
+  'department',
+  'neighborhood',
+  'anyNeighborhood',
+  'type',
+  'features',
+  'sharedLiving',
+])
 const rows = computed(() => {
-  const result: { label: string; value: string }[] = []
+  const result: { label: string; value: string; alone?: boolean }[] = []
   if (isListingAlertKind(props.kind)) return result
   const availability = rentalAvailabilityCopy(locale.value)
   const addAvailability = (value: 'all' | 'hide_multiple' | 'hide_any') => {
@@ -44,7 +62,7 @@ const rows = computed(() => {
   }
   const add = (label: string, value: unknown) => {
     if (value !== '' && value !== null && value !== undefined && value !== false)
-      result.push({ label: t(label), value: String(value) })
+      result.push({ label: t(label), value: String(value), alone: SPEAKS_ALONE.has(label) })
   }
   const typeLabels: Record<string, string> = {
     vivienda: 'homes',
@@ -125,31 +143,24 @@ const rows = computed(() => {
   }
   return result
 })
+
+const expanded = ref(false)
+const labels = computed(() => {
+  const filters = isListingAlertKind(props.kind)
+    ? chips.value
+    : rows.value.map(row => (row.alone ? row.value : `${row.label}: ${row.value}`))
+  return [...(filters.length ? filters : [t(ALL_LABEL[props.kind])]), props.extra].filter(Boolean)
+})
+/** One chip over the limit is shown: «+1 filtro» takes the same room as the filter. */
+const shown = computed(() =>
+  !props.limit || expanded.value || labels.value.length <= props.limit + 1
+    ? labels.value
+    : labels.value.slice(0, props.limit)
+)
 </script>
 
 <style scoped>
-.rental-alert-summary {
-  margin: 0;
-  display: grid;
-  gap: 12px;
-}
-.rental-alert-summary > div {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: 12px;
-}
-.rental-alert-summary dt {
-  color: rgba(var(--v-theme-on-surface), 0.76);
-}
-.rental-alert-summary dd {
-  margin: 0;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
 .rental-alert-summary__chips {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -157,18 +168,28 @@ const rows = computed(() => {
 .rental-alert-summary__chips li {
   padding: 4px 12px;
   border-radius: 16px;
-  background: rgba(var(--v-theme-primary), 0.1);
+  background: rgba(var(--v-theme-link), 0.12);
+  font-size: 0.8125rem;
   font-weight: 600;
+  line-height: 20px;
   overflow-wrap: anywhere;
 }
-.rental-alert-summary__all {
-  margin: 0;
-  font-weight: 600;
+/* The button is the 28px of a chip; its touch area reaches 44. */
+.rental-alert-summary__chips .rental-alert-summary__more {
+  padding: 0;
+  background: none;
 }
-@media (max-width: 359px) {
-  .rental-alert-summary > div {
-    grid-template-columns: 1fr;
-    gap: 2px;
-  }
+.rental-alert-summary__more .v-btn {
+  position: relative;
+  min-height: 28px;
+  height: 28px;
+  padding: 0 8px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.rental-alert-summary__more .v-btn::before {
+  position: absolute;
+  inset: -8px 0;
+  content: '';
 }
 </style>

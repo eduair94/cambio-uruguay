@@ -20,11 +20,19 @@
 
     <ClientOnly>
       <template #fallback>
-        <p class="text-body-2 text-medium-emphasis">Cargando tu lista…</p>
+        <LoadingState
+          variant="skeleton"
+          type="list-item-avatar-two-line@4"
+          label="Cargando tu lista…"
+        />
       </template>
 
-      <section v-if="!lista.ready.value" aria-live="polite">
-        <p class="text-body-2 text-medium-emphasis">Cargando tu lista…</p>
+      <section v-if="!lista.ready.value">
+        <LoadingState
+          variant="skeleton"
+          type="list-item-avatar-two-line@4"
+          label="Cargando tu lista…"
+        />
       </section>
 
       <section v-else-if="!ordered.length" class="eq-lista__empty" aria-labelledby="vacia-title">
@@ -56,7 +64,7 @@
               · {{ usedCount }} {{ usedCount === 1 ? 'usado' : 'usados' }}</template
             ><template v-if="refreshedAt"> · precios verificados hoy</template>
           </p>
-          <div class="d-flex flex-wrap ga-2 mt-3">
+          <div class="cu-actions mt-3">
             <VBtn
               color="primary"
               variant="tonal"
@@ -70,7 +78,13 @@
             <VBtn variant="outlined" size="small" prepend-icon="mdi-content-copy" @click="copy">
               {{ copied ? 'Copiado' : 'Copiar como texto' }}
             </VBtn>
-            <VBtn variant="text" size="small" prepend-icon="mdi-delete-outline" @click="clearAll">
+            <VBtn
+              variant="text"
+              color="danger-ink"
+              size="small"
+              prepend-icon="mdi-trash-can-outline"
+              @click="clearAll"
+            >
               Vaciar
             </VBtn>
           </div>
@@ -109,7 +123,7 @@
 
         <section aria-labelledby="lineas-title">
           <h2 id="lineas-title" class="text-h6 mb-3">Lo que guardaste</h2>
-          <ol class="eq-lista__lines">
+          <ol class="eq-lista__lines cu-list-reset">
             <li
               v-for="line in ordered"
               :key="line.listingId"
@@ -127,6 +141,7 @@
                   v-if="line.image && !failed.has(line.listingId)"
                   :src="line.image"
                   :alt="line.title"
+                  class="cu-cover"
                   loading="lazy"
                   width="96"
                   height="96"
@@ -166,12 +181,9 @@
                 <p v-if="line.currency === 'USD'" class="eq-line__orig">
                   US$&nbsp;{{ Math.round(line.price).toLocaleString('es-UY') }}
                 </p>
-                <VBtn
-                  variant="text"
-                  size="small"
-                  icon="mdi-close"
-                  :aria-label="`Quitar ${line.title} de la lista`"
-                  @click="lista.remove(line.listingId)"
+                <RemoveBtn
+                  :label="`Quitar ${line.title} de la lista`"
+                  @click="removeLine(line.listingId)"
                 />
               </div>
             </li>
@@ -199,6 +211,7 @@
         <li>Los avisos en dólares se suman en pesos a la cotización del día del relevamiento.</li>
       </ul>
     </section>
+    <UndoSnackbar :undo="undo" />
   </VContainer>
 </template>
 
@@ -311,8 +324,18 @@ async function copy() {
     window.prompt('Copiá tu lista:', text)
   }
 }
+const undo = useUndo()
+function offerUndo(text: string) {
+  const before = [...lista.lines.value]
+  undo.offer({ text, undo: () => lista.replace(before) })
+}
+function removeLine(listingId: string) {
+  offerUndo('Aviso quitado de la lista')
+  lista.remove(listingId)
+}
 function clearAll() {
-  if (window.confirm('¿Vaciar la lista? No se puede deshacer.')) lista.clear()
+  offerUndo('Lista vaciada')
+  lista.clear()
 }
 
 // --- SEO: the page is the reader's own; nothing here is for a crawler ---------------------------
@@ -400,9 +423,6 @@ useHead({
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .eq-lista__lines {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -426,12 +446,6 @@ useHead({
   border-radius: 8px;
   overflow: hidden;
   background: rgba(var(--v-theme-on-surface), 0.06);
-}
-.eq-line__photo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 .eq-line__nophoto {
   display: flex;
@@ -474,7 +488,7 @@ useHead({
 }
 .eq-line__tier[data-tier='S'] {
   background: rgba(var(--v-theme-primary), 0.16);
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .eq-line__title {
   font-size: 0.95rem;
@@ -488,7 +502,7 @@ useHead({
 }
 .eq-line__title a:hover,
 .eq-line__title a:focus-visible {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .eq-line__side {
   display: flex;

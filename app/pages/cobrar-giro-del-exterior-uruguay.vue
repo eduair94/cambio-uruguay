@@ -2,7 +2,7 @@
   <VContainer class="py-6">
     <VRow justify="center">
       <VCol cols="12" md="10" lg="9">
-        <VCard class="overflow-hidden mb-5" elevation="8">
+        <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
           <div class="hero pa-6 on-dark">
             <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
               ¿Dónde cobrar un giro del exterior en Uruguay?
@@ -19,7 +19,7 @@
 
           <!-- La respuesta va renderizada en el servidor y arriba de todo: quien busca "dónde cobro
                un giro" necesita un nombre y una dirección, no una explicación de qué es un giro. -->
-          <VCardText class="cu-answer pa-5">
+          <VCardText class="pa-5">
             <p class="answer-lead text-body-1 mb-0">
               {{ counts.westernUnion }} casas de cambio uruguayas se declaran agentes de
               <strong>Western Union</strong> y {{ counts.moneyGram }} figura como agente de
@@ -312,7 +312,7 @@ useHead(() => ({
 
 .casa-quote {
   margin-top: 8px;
-  border-left: 3px solid rgba(var(--v-theme-primary), 0.35);
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding-left: 10px;
   color: rgba(var(--v-theme-on-surface), 0.82);
 }

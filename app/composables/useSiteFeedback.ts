@@ -1,6 +1,7 @@
 // Browser side of the site-wide feedback (utils/siteFeedback.ts): the memory of what this browser
 // already answered (localStorage, never sent), a random per-browser id and the POST itself.
 import { useTheme } from 'vuetify'
+import { anonymousClientId } from '~/utils/anonymousClientId'
 import {
   EMPTY_MEMORY,
   parseMemory,
@@ -54,22 +55,8 @@ export function useSiteFeedback() {
     return next
   }
 
-  function clientId(): string | null {
-    const store = storage()
-    if (!store) return null
-    try {
-      let id = store.getItem(CLIENT_KEY)
-      if (!id || !/^[a-z\d]{12,40}$/i.test(id)) {
-        id = Array.from(crypto.getRandomValues(new Uint8Array(12)), b =>
-          b.toString(16).padStart(2, '0')
-        ).join('')
-        store.setItem(CLIENT_KEY, id)
-      }
-      return id
-    } catch {
-      return null
-    }
-  }
+  // Sin almacenamiento no hay id: dos envíos no se juntan y no pasa nada más.
+  const clientId = (): string | null => (storage() ? anonymousClientId(CLIENT_KEY) : null)
 
   function collectTech(): FeedbackTech | null {
     if (!import.meta.client) return null

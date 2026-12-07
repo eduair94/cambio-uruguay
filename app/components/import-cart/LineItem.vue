@@ -25,11 +25,9 @@
           >
             {{ line.item.name }}
           </component>
-          <VBtn
-            icon="mdi-close"
-            size="x-small"
-            variant="text"
-            :aria-label="t('importCart.line.remove')"
+          <RemoveBtn
+            class="line-remove"
+            :label="t('importCart.line.remove')"
             @click="emit('remove', line.item.id)"
           />
         </div>
@@ -113,7 +111,7 @@ function setQty(next: number) {
   word-break: break-word;
 }
 .line-item .line-name[href]:hover {
-  text-decoration: underline;
+  text-decoration: var(--cu-link-hover, underline);
 }
 .min-w-0 {
   min-width: 0;

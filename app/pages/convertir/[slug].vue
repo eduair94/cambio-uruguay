@@ -12,12 +12,10 @@
           </div>
 
           <!-- Header card with the headline result -->
-          <VCard class="overflow-hidden mb-5" elevation="8">
+          <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
             <div class="bg-gradient-convert pa-6 on-dark">
               <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">{{ title }}</h1>
-              <p v-if="pending" class="text-body-1 text-grey-lighten-2 mb-0">
-                Cargando cotización en vivo…
-              </p>
+              <LoadingState v-if="pending" on-dark label="Cargando cotización en vivo…" />
               <template v-else>
                 <div class="text-h3 font-weight-bold text-white">
                   {{ headlineFormatted }}
@@ -31,7 +29,7 @@
           </VCard>
 
           <!-- Detail table -->
-          <VCard class="pa-5 mb-5">
+          <VCard variant="elevated" class="pa-5 mb-5">
             <h2 class="text-h6 font-weight-bold mb-3">Detalle de la conversión</h2>
             <VTable density="comfortable" class="convert-table">
               <tbody>
@@ -91,7 +89,7 @@
           </article>
 
           <!-- Related amounts -->
-          <VCard v-if="related.length" variant="flat" class="related-box pa-5 mb-5">
+          <VCard v-if="related.length" variant="flat" class="related-box cu-panel pa-5 mb-5">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">Otros montos</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
@@ -109,13 +107,13 @@
           </VCard>
 
           <!-- CTA -->
-          <VCard class="cta-convert pa-6 text-center" variant="flat">
+          <VCard class="cu-callout pa-6 text-center" variant="flat">
             <h2 class="text-h6 font-weight-bold mb-2 text-white">Compará antes de operar</h2>
             <p class="text-body-2 text-grey-lighten-1 mb-4">
               Mirá la cotización por casa de cambio o convertí cualquier monto con el conversor en
               vivo.
             </p>
-            <div class="d-flex justify-center flex-wrap ga-2">
+            <div class="d-flex justify-center flex-wrap ga-2 cu-actions">
               <VBtn :to="localePath('/cotizacion/dolar')" color="primary" variant="elevated">
                 <VIcon start>mdi-chart-line</VIcon>
                 Cotización del dólar
@@ -312,19 +310,9 @@ useHead({
   background: linear-gradient(135deg, #16c784 0%, #2f81f7 100%);
 }
 .convert-table :deep(td) {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(var(--v-border-color), 0.06);
 }
 .convert-prose {
   line-height: 1.8;
-}
-.related-box {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-.cta-convert {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
 }
 </style>

@@ -1,8 +1,8 @@
 <template>
   <div class="cotizacion-hub">
     <VContainer>
-      <header class="text-center pt-2 pb-6 py-md-12">
-        <VChip class="mb-4" color="primary" size="small" variant="tonal">
+      <header class="cu-page-head text-center pt-0 pb-6 py-md-12">
+        <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
           <VIcon start size="small">mdi-cash-multiple</VIcon>
           COTIZACIONES
         </VChip>
@@ -72,13 +72,13 @@
         </VExpansionPanels>
       </section>
 
-      <VCard class="cta-cotizacion my-8 pa-6 text-center" variant="flat">
+      <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
         <h2 class="text-h6 font-weight-bold mb-2 text-white">¿Buscás el mejor precio del dólar?</h2>
         <p class="text-body-2 text-grey-lighten-1 mb-4">
           Usá el comparador para ver, en vivo, la casa de cambio con el mejor precio en todo el
           país.
         </p>
-        <div class="d-flex justify-center flex-wrap ga-2">
+        <div class="d-flex justify-center flex-wrap ga-2 cu-actions">
           <VBtn :to="localePath('/')" color="primary" variant="elevated">
             <VIcon start>mdi-chart-line</VIcon>
             Ir al comparador
@@ -195,7 +195,9 @@ const faqs = [
   },
 ]
 
-const canonicalUrl = 'https://cambio-uruguay.com/cotizacion'
+// Canonical per locale (2026-11-30): the /en and /pt pages are whole vue-i18n translations, so
+// each one is the canonical of itself, and the route is localized (utils/localizedRoutes.ts).
+const canonicalUrl = `https://cambio-uruguay.com${localePath('/cotizacion')}`
 
 defineOgImageComponent('Cambio', {
   title: 'Cotizaciones de todas las monedas en Uruguay',
@@ -286,10 +288,5 @@ useHead({
 }
 .cur-card:hover {
   transform: translateY(-2px);
-}
-.cta-cotizacion {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
 }
 </style>
