@@ -2,7 +2,7 @@ import type { PriceHistorySeries } from './priceHistory'
 /** Public sale adverts. Separate from rentals and the private opportunity-analysis inputs. */
 import { PROPERTY_SALES_SEO_PILOT_KEYS } from './propertySalesSeo'
 import { agencyKey, type AdvertiserMetadata } from './propertyAdvertiser'
-import type { PropertySaleRentability } from './propertyRentability'
+import type { PropertySaleRentability, RentBasis } from './propertyRentability'
 export type PropertySaleCurrency = 'USD' | 'UYU'
 export type PropertySaleSource = 'infocasas' | 'casasweb'
 export type PropertySaleAreaBasis = 'built' | 'total' | 'land' | 'reported'
@@ -83,6 +83,35 @@ export const PROPERTY_SALES_AMENITIES = [
   'security',
 ] as const
 export type PropertySaleAmenity = (typeof PROPERTY_SALES_AMENITIES)[number]
+/**
+ * The orders that rank by the estimated rent, per rent: by its share of the asking price (`pct`) or
+ * by its amount in dollars (`income`). `yield_desc` and `season_desc` predate the lens and stay.
+ */
+export const PROPERTY_SALE_RENT_SORTS = {
+  annual: { pct: 'yield_desc', income: 'rent_desc' },
+  season: { pct: 'season_desc', income: 'january_desc' },
+} as const
+export type PropertySaleSort =
+  | 'recent'
+  | 'price_asc'
+  | 'price_desc'
+  | 'area_desc'
+  | (typeof PROPERTY_SALE_RENT_SORTS)[RentBasis]['pct' | 'income']
+const PROPERTY_SALE_SORTS: readonly PropertySaleSort[] = [
+  'price_asc',
+  'price_desc',
+  'area_desc',
+  ...Object.values(PROPERTY_SALE_RENT_SORTS).flatMap(sorts => Object.values(sorts)),
+]
+/** Which rent an order looks at, and whether by percentage or by amount; null for the others. */
+export function propertySaleRentSort(
+  sort: PropertySaleSort
+): { basis: RentBasis; kind: 'pct' | 'income' } | null {
+  for (const basis of ['annual', 'season'] as const)
+    for (const kind of ['pct', 'income'] as const)
+      if (PROPERTY_SALE_RENT_SORTS[basis][kind] === sort) return { basis, kind }
+  return null
+}
 export interface PropertySalesQuery {
   q: string
   department: string
@@ -106,9 +135,14 @@ export interface PropertySalesQuery {
   owner: boolean
   photos: boolean
   recent: 'all' | '1' | '3' | '7'
-  /** Minimum estimated gross yield of a year-round rental, percent. */
+  /**
+   * The «Rentabilidad por alquiler» lens: which rent the estimate is read with. On, the list holds
+   * only adverts with that estimate, and `minYield` and the rent orders apply to it. '' = off.
+   */
+  rent: '' | RentBasis
+  /** Floor for the lens, percent of the asking price: gross per year, or one January. */
   minYield: number | null
-  sort: 'recent' | 'price_asc' | 'price_desc' | 'area_desc' | 'yield_desc' | 'season_desc'
+  sort: PropertySaleSort
   page: number
   perPage: number
   view: 'lista' | 'mapa'
@@ -199,6 +233,16 @@ export function normalizePropertySalesQuery(input: Record<string, unknown>): Pro
     : typeof input.keys === 'string'
       ? input.keys.split(',')
       : []
+  const minYield = number(input.minYield, 20) || null
+  let sort = PROPERTY_SALE_SORTS.find(value => value === input.sort) || 'recent'
+  // An order or a floor on the estimate only means something through one of the two rents. Links
+  // from before the lens (`sort=yield_desc`, `minYield=6`) carry no `rent` and keep their meaning.
+  const ranked = propertySaleRentSort(sort)
+  const rent: PropertySalesQuery['rent'] =
+    input.rent === 'annual' || input.rent === 'season'
+      ? input.rent
+      : ranked?.basis || (minYield !== null ? 'annual' : '')
+  if (rent && ranked && ranked.basis !== rent) sort = PROPERTY_SALE_RENT_SORTS[rent][ranked.kind]
   return {
     q: text(input.q, 100),
     department: text(input.department),
@@ -228,15 +272,9 @@ export function normalizePropertySalesQuery(input: Record<string, unknown>): Pro
     recent: ['1', '3', '7'].includes(String(input.recent))
       ? (String(input.recent) as PropertySalesQuery['recent'])
       : 'all',
-    minYield: (() => {
-      const value = number(input.minYield, 20)
-      return value !== null && value > 0 ? value : null
-    })(),
-    sort: ['price_asc', 'price_desc', 'area_desc', 'yield_desc', 'season_desc'].includes(
-      String(input.sort)
-    )
-      ? (input.sort as PropertySalesQuery['sort'])
-      : 'recent',
+    rent,
+    minYield,
+    sort,
     page: integer(input.page, 1, 500),
     perPage: integer(input.perPage, 24, 48),
     view: input.view === 'mapa' ? 'mapa' : 'lista',
@@ -256,6 +294,29 @@ export function propertySalesQueryToParams(query: PropertySalesQuery): Record<st
       params[key] = typeof value === 'boolean' ? (value ? '1' : '0') : String(value)
   }
   return params
+}
+/**
+ * The same search through another rent, or with the lens off. Turning it on ranks by yield unless
+ * the reader had picked an order; between rents the kind of order stays; and the floor is dropped,
+ * because 6 % a year and 6 % in one January are not the same filter. Off, nothing is left that
+ * would turn it back on (`normalizePropertySalesQuery` reads a rent order or a floor as the lens).
+ */
+export function propertySalesWithRent(
+  query: PropertySalesQuery,
+  rent: PropertySalesQuery['rent']
+): PropertySalesQuery {
+  if (rent === query.rent) return query
+  const ranked = propertySaleRentSort(query.sort)
+  const sort: PropertySaleSort = rent
+    ? ranked
+      ? PROPERTY_SALE_RENT_SORTS[rent][ranked.kind]
+      : query.sort === 'recent'
+        ? PROPERTY_SALE_RENT_SORTS[rent].pct
+        : query.sort
+    : ranked
+      ? 'recent'
+      : query.sort
+  return { ...query, rent, sort, minYield: null, page: 1 }
 }
 export function propertySalePath(key: string): string {
   return `${PROPERTY_SALES_PATH}/${encodeURIComponent(key)}`

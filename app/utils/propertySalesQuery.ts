@@ -1,11 +1,17 @@
 import { advertiserExpression } from './propertyAdvertiser'
 import {
   PROPERTY_SALES_FRESH_DAYS,
+  propertySaleRentSort,
   type PropertySalesQuery,
   type PropertySaleAmenity,
 } from './propertySales'
 
 type SaleStage = Record<string, any>
+/** Where each rent keeps its estimate: its share of the asking price and its amount in dollars. */
+const RENT_FIELDS = {
+  annual: { pct: 'rentability.annual.grossPct', income: 'rentability.annual.rentUsd' },
+  season: { pct: 'rentability.season.januaryPct', income: 'rentability.season.januaryUsd' },
+} as const
 const escaped = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const amenityExpressions: Record<PropertySaleAmenity, string> = {
   pool: '^(piscina|piscina climatizada|piscina abierta|piscina cerrada|pool)$',
@@ -61,11 +67,11 @@ export function propertySalesStages(
   if (query.agency) match['agency.key'] = query.agency
   if (query.owner) match['ownerDirect.declared'] = true
   if (query.keys.length) match.key = { $in: query.keys }
-  if (query.minYield !== null) match['rentability.annual.grossPct'] = { $gte: query.minYield }
-  // Ranking by yield only ranks what has an estimate: the rest would sort as "worst".
-  if (query.sort === 'yield_desc' && query.minYield === null)
-    match['rentability.annual.grossPct'] = { $type: 'number' }
-  if (query.sort === 'season_desc') match['rentability.season.januaryPct'] = { $type: 'number' }
+  // The rent lens lists only what has an estimate for that rent: the rest would rank as "worst"
+  // and its card would have nothing to show.
+  if (query.rent)
+    match[RENT_FIELDS[query.rent].pct] =
+      query.minYield !== null ? { $gte: query.minYield } : { $type: 'number' }
   if (query.amenity) match.amenities = { $regex: amenityExpressions[query.amenity], $options: 'i' }
   if (query.recent !== 'all')
     match.lastSeen = {
@@ -130,8 +136,14 @@ export function propertySalesSort(query: PropertySalesQuery): Record<string, 1 |
   if (query.sort === 'price_asc') return { _displayPrice: 1, key: 1 }
   if (query.sort === 'price_desc') return { _displayPrice: -1, key: 1 }
   if (query.sort === 'area_desc') return { _area: -1, key: 1 }
-  if (query.sort === 'yield_desc') return { 'rentability.annual.grossPct': -1, key: 1 }
-  if (query.sort === 'season_desc') return { 'rentability.season.januaryPct': -1, key: 1 }
+  const ranked = propertySaleRentSort(query.sort)
+  if (ranked) {
+    const fields = RENT_FIELDS[query.rent || ranked.basis]
+    // Homes of one zone share the estimated rent: among equals, the one asking less comes first.
+    return ranked.kind === 'pct'
+      ? { [fields.pct]: -1, key: 1 }
+      : { [fields.income]: -1, [fields.pct]: -1, key: 1 }
+  }
   return { _freshAt: -1, key: 1 }
 }
 export function propertySalesLocatedFilter(): Record<string, unknown> {

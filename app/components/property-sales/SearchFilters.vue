@@ -160,16 +160,6 @@
                   :label="t('amenity')"
                   v-bind="field"
                 />
-                <VSelect
-                  v-model="draft.minYield"
-                  :items="yieldItems"
-                  :label="t('minYield')"
-                  :hint="t('minYieldHint')"
-                  v-bind="field"
-                  :hide-details="false"
-                  persistent-hint
-                  data-testid="sale-min-yield"
-                />
               </fieldset>
               <fieldset>
                 <legend>{{ t('area') }}</legend>
@@ -323,11 +313,6 @@ const bedroomItems = computed(() => [
   { title: t('studio'), value: 0 },
   ...Array.from({ length: 8 }, (_, i) => ({ title: i === 7 ? '8+' : String(i + 1), value: i + 1 })),
 ])
-/** Gross annual yield floors. Above ~8 % the estimate is usually a cohort that does not fit. */
-const yieldItems = computed(() => [
-  { title: t('minYieldAny'), value: null },
-  ...[4, 5, 6, 7, 8].map(value => ({ title: `${value} %`, value })),
-])
 const bathroomItems = computed(() => [
   { title: t('any'), value: '' },
   ...Array.from({ length: 8 }, (_, i) => ({ title: `${i + 1}+`, value: i + 1 })),
@@ -420,7 +405,6 @@ watch(
         q.furnished ||
         q.photos ||
         q.amenity ||
-        q.minYield !== null ||
         q.minArea !== null ||
         q.maxArea !== null ||
         q.source !== 'all' ||

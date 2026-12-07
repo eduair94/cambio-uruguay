@@ -1,9 +1,16 @@
 import { expect, test, type Page } from '@playwright/test'
+import { rentFigures, type PropertySaleRentability } from '../../utils/propertyRentability'
 import {
   normalizePropertySalesQuery,
+  propertySaleRentSort,
   type PropertySaleListing,
+  type PropertySalesQuery,
   type PropertySalesResponse,
 } from '../../utils/propertySales'
+
+// With `TABLE_AUDIT_SHOTS=1` (the `shots` input of the e2e workflow) the rent lens is also
+// captured in both themes, so a change to it can be looked at before it is merged.
+const SHOTS = process.env.TABLE_AUDIT_SHOTS === '1'
 
 test.setTimeout(120000)
 test.use({ serviceWorkers: 'block', extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' } })
@@ -27,6 +34,50 @@ for (const [prefix, title] of [
   })
 }
 const image = 'https://images.infocasas.com.uy/test-sale-photo.jpg'
+// What each fixture advert would rent for (docs/app/PROPERTY_YIELD.md), uneven on purpose: six
+// adverts have a year-round estimate and three a season one, and in both the order by percentage
+// starts with a different advert than the order by dollars.
+const MONTHLY_RENT_USD = [700, 950, 620, 880, 760, 1010, null, null]
+const JANUARY_RENT_USD = [4500, 4700, null, null, null, null, 5200, null]
+function rentability(index: number, priceUsd: number): PropertySaleRentability | null {
+  const rentUsd = MONTHLY_RENT_USD[index] ?? null
+  const januaryUsd = JANUARY_RENT_USD[index] ?? null
+  if (rentUsd === null && januaryUsd === null) return null
+  const pct = (usd: number) => Math.round((usd / priceUsd) * 1000) / 10
+  return {
+    version: 1,
+    priceUsd,
+    usdUyu: 40,
+    annual:
+      rentUsd === null
+        ? null
+        : {
+            rentUsd,
+            q25Usd: rentUsd - 80,
+            q75Usd: rentUsd + 90,
+            n: 14,
+            scope: 'barrio',
+            sizeAdjusted: false,
+            summerMarket: false,
+            grossPct: pct(rentUsd * 12),
+          },
+    season:
+      januaryUsd === null
+        ? null
+        : {
+            januaryUsd,
+            q25Usd: januaryUsd - 600,
+            q75Usd: januaryUsd + 700,
+            n: 9,
+            scope: 'localidad',
+            januaryPct: pct(januaryUsd),
+            januaries: Math.round(priceUsd / januaryUsd),
+            februaryUsd: null,
+            reveillonUsd: null,
+          },
+    pricePosition: index === 1 ? 'below' : index === 2 ? 'premium' : null,
+  }
+}
 const properties: PropertySaleListing[] = Array.from({ length: 8 }, (_, index) => ({
   key: `infocasas-${990000001 + index}`,
   id: `sale:infocasas:${990000001 + index}`,
@@ -60,10 +111,33 @@ const properties: PropertySaleListing[] = Array.from({ length: 8 }, (_, index) =
   lastSeen: new Date().toISOString(),
   publishedAt: '2026-09-05',
   firstSeen: new Date().toISOString(),
+  rentability: rentability(index, 150000 + index * 5000),
 }))
+/**
+ * What the API does with the rent lens, as far as the fixtures need: keep the adverts that have
+ * that estimate and clear the floor, in the order asked.
+ */
+function withRent(query: PropertySalesQuery): PropertySaleListing[] {
+  const basis = query.rent
+  if (!basis) return properties
+  const order = propertySaleRentSort(query.sort)
+  return properties
+    .flatMap(property => {
+      const figures = rentFigures(property.rentability, basis)
+      return figures && figures.pct >= (query.minYield ?? 0) ? [{ property, figures }] : []
+    })
+    .sort((a, b) =>
+      !order
+        ? 0
+        : order.kind === 'income'
+          ? b.figures.incomeUsd - a.figures.incomeUsd
+          : b.figures.pct - a.figures.pct
+    )
+    .map(row => row.property)
+}
 function result(url: URL): PropertySalesResponse {
   const query = normalizePropertySalesQuery(Object.fromEntries(url.searchParams))
-  const items = properties
+  const items = withRent(query)
     .filter(p => !query.keys.length || query.keys.includes(p.key))
     .map(({ description, images, amenities, ...p }) => p)
   return {
@@ -543,3 +617,181 @@ test('la foto abre la vista rápida: guardar usa los favoritos, ocultar saca el 
   await page.getByTestId('hidden-notice-all').click()
   await expect(page.locator('[data-sale-key]:visible')).toHaveCount(8)
 })
+
+// «Rentabilidad por alquiler» (docs/app/PROPERTY_YIELD.md): apagada no filtra ni agrega nada;
+// encendida deja los avisos con esa estimación, cada tarjeta lleva sus cifras, los órdenes son los
+// de ese alquiler y el piso vale para él.
+for (const [width, theme] of SHOTS
+  ? ([
+      [390, 'light'],
+      [390, 'dark'],
+      [1440, 'light'],
+      [1440, 'dark'],
+    ] as const)
+  : ([
+      [390, 'dark'],
+      [1440, 'light'],
+    ] as const))
+  test(`rentabilidad por alquiler a ${width}px (${theme}): anual, temporada, piso y apagar`, async ({
+    page,
+  }) => {
+    const height = width < 960 ? 844 : 1000
+    await page.setViewportSize({ width, height })
+    await setup(page, theme)
+    const cards = page.locator('[data-sale-key]')
+    const roi = page.locator('[data-test="sale-roi"]')
+    const lens = page.getByTestId('sale-rent-lens')
+    const floor = page.getByTestId('sale-min-yield')
+    const chips = page.locator('.sales-directory__chips')
+    const option = (name: string) => lens.getByRole('button', { name, exact: true })
+    const sort = page
+      .locator('.v-select')
+      .filter({ has: page.getByLabel('Ordenar', { exact: true }) })
+    const fits = () =>
+      page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+    const shot = async (name: string, fullPage = false) => {
+      if (!SHOTS) return
+      // The lens under the fixed header, with the first cards below it.
+      await lens.evaluate(node =>
+        window.scrollTo(0, window.scrollY + node.getBoundingClientRect().top - 220)
+      )
+      await page.waitForTimeout(400)
+      await page.screenshot({
+        path: `test-results/sale-rent/${name}-${width}-${theme}.png`,
+        animations: 'disabled',
+        fullPage,
+      })
+    }
+
+    // Apagada: los ocho avisos, ninguna cifra en las tarjetas, ningún piso que elegir.
+    await expect(page.getByRole('group', { name: 'Rentabilidad por alquiler' })).toBeVisible()
+    await expect(option('Sin calcular')).toHaveAttribute('aria-pressed', 'true')
+    await expect(roi).toHaveCount(0)
+    await expect(floor).toHaveCount(0)
+    // Las tres opciones en un renglón, con 44 px de alto y sin texto cortado; nada desborda.
+    for (const viewport of width < 960 ? [320, width] : [width]) {
+      await page.setViewportSize({ width: viewport, height })
+      const buttons = await lens.locator('button').evaluateAll(elements =>
+        elements.map(element => {
+          const box = element.getBoundingClientRect()
+          const label = element.querySelector('.v-btn__content')!
+          return { top: box.top, height: box.height, cut: label.scrollWidth > label.clientWidth }
+        })
+      )
+      expect(buttons.length, `a ${viewport} px`).toBe(3)
+      expect(
+        Math.max(...buttons.map(button => button.top)) -
+          Math.min(...buttons.map(button => button.top)),
+        `a ${viewport} px`
+      ).toBeLessThan(3)
+      for (const button of buttons) {
+        expect(button.height, `a ${viewport} px`).toBeGreaterThanOrEqual(44)
+        expect(button.cut, `a ${viewport} px`).toBe(false)
+      }
+      expect(await fits(), `a ${viewport} px`).toBeTruthy()
+    }
+    await shot('off')
+
+    // Todo el año: quedan los seis con esa estimación, de mayor a menor porcentaje.
+    await option('Todo el año').click()
+    await expect(page).toHaveURL(/rent=annual/)
+    await expect(page).toHaveURL(/sort=yield_desc/)
+    await expect(cards).toHaveCount(6)
+    await expect(roi).toHaveCount(6)
+    await expect(option('Todo el año')).toHaveAttribute('aria-pressed', 'true')
+    await expect(cards.first()).toContainText('Apartamento de prueba 2')
+    for (const text of [
+      '7,4 %',
+      'bruto al año',
+      'U$S 950',
+      'de alquiler por mes',
+      'Se paga con 14 años de alquiler',
+      'estimado con 14 avisos del barrio',
+    ])
+      await expect(roi.first()).toContainText(text)
+    // El precio pedido contra el de los avisos parecidos sólo se dice junto a la rentabilidad.
+    await expect(cards.first()).toContainText('Precio bajo para la zona')
+    await expect(cards.last()).toContainText('Precio alto para la zona')
+    await expect(chips).toContainText('Rentabilidad: alquiler todo el año')
+    await expect(page.getByRole('link', { name: 'Ver la rentabilidad por zona' })).toHaveAttribute(
+      'href',
+      /rent=annual.*#rentabilidad$/
+    )
+    expect(await fits()).toBeTruthy()
+    await shot('annual')
+    await shot('annual-page', true)
+
+    // La vista rápida dice los dos alquileres, esté elegido uno u otro.
+    await cards.first().locator('.property-card__open').click()
+    const quickView = page.locator('.quick-view')
+    for (const text of [
+      'Alquiler todo el año, estimado',
+      'U$S 950 por mes · 7,4 % bruto al año',
+      'Alquiler de temporada, estimado',
+      'U$S 4.700 por un enero · 3 % del precio',
+    ])
+      await expect(quickView).toContainText(text)
+    if (SHOTS)
+      await page.screenshot({
+        path: `test-results/sale-rent/quick-view-${width}-${theme}.png`,
+        animations: 'disabled',
+      })
+    await page.getByTestId('quick-view-close').click()
+    await expect(quickView).toBeHidden()
+
+    // Los órdenes son los de este alquiler: por dólares arranca otro aviso.
+    await sort.locator('.v-field__input').click()
+    await expect(
+      page.getByRole('option', { name: 'Mayor rentabilidad (%)', exact: true })
+    ).toBeVisible()
+    await expect(
+      page.getByRole('option', { name: 'Mayor rendimiento (%)', exact: true })
+    ).toHaveCount(0)
+    await page.getByRole('option', { name: 'Mayor alquiler (US$)', exact: true }).click()
+    await expect(page).toHaveURL(/sort=rent_desc/)
+    await expect(cards.first()).toContainText('Apartamento de prueba 6')
+
+    // El piso es de este alquiler.
+    await floor.locator('.v-field__input').click()
+    await page.getByRole('option', { name: '6 %', exact: true }).click()
+    await expect(page).toHaveURL(/minYield=6/)
+    await expect(cards).toHaveCount(3)
+    await expect(chips).toContainText('Rentabilidad bruta anual mínima: 6 %')
+    await shot('annual-floor')
+
+    // Temporada: conserva «por dólares» y suelta el piso (un 6 % al año no es un 6 % en un enero).
+    await option('Temporada').click()
+    await expect(page).toHaveURL(/rent=season/)
+    await expect(page).toHaveURL(/sort=january_desc/)
+    await expect(page).not.toHaveURL(/minYield/)
+    await expect(cards).toHaveCount(3)
+    await expect(cards.first()).toContainText('Apartamento de prueba 7')
+    for (const text of [
+      '2,9 %',
+      'del precio',
+      'U$S 5.200',
+      'por un enero',
+      'Se paga con 35 eneros',
+      'estimado con 9 avisos de temporada de la localidad',
+    ])
+      await expect(roi.first()).toContainText(text)
+    await expect(floor).toContainText('Rendimiento mínimo de un enero')
+    // El nombre del orden elegido entra entero, también en el teléfono.
+    expect(
+      await sort
+        .locator('.v-select__selection-text')
+        .evaluate(node => node.scrollWidth <= node.clientWidth)
+    ).toBe(true)
+    await shot('season')
+
+    // Sacar la ficha del filtro la apaga: vuelven los ocho, en el orden de siempre.
+    await chips
+      .locator('.v-chip')
+      .filter({ hasText: 'Rentabilidad: alquiler de temporada' })
+      .locator('.v-chip__close')
+      .click()
+    await expect(page).not.toHaveURL(/rent=|sort=/)
+    await expect(cards).toHaveCount(8)
+    await expect(roi).toHaveCount(0)
+    await expect(option('Sin calcular')).toHaveAttribute('aria-pressed', 'true')
+  })

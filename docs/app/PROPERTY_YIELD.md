@@ -3,7 +3,8 @@
 Cada vivienda en venta del directorio lleva, cuando hay con qué compararla, **cuánto se pide por
 alquilar las parecidas** y la rentabilidad bruta que eso da sobre el precio pedido. Lo hay de dos
 maneras que nunca se suman: **todo el año** (alquiler mensual) y **temporada de verano** (un enero).
-La ficha suma el calculador con los costos; el directorio, un filtro, dos órdenes y la tabla por zona.
+La ficha suma el calculador con los costos; el directorio, el selector «Rentabilidad por alquiler»
+(todo el año o temporada, con su piso y sus órdenes por porcentaje y por dólares) y la tabla por zona.
 
 ## Piezas
 
@@ -15,7 +16,44 @@ La ficha suma el calculador con los costos; el directorio, un filtro, dos órden
 | `app/utils/propertyRentability.ts` | proyección pública campo por campo (`publicRentability`, `publicYieldSnapshot`) y la cuenta del calculador (`annualReturn`, `seasonReturn`) |
 | `components/property-sales/Rentability.vue` | el calculador de la ficha («¿Conviene comprarla para alquilar?») |
 | `components/property-sales/YieldZones.vue` | la sección plegable «Rentabilidad por zona» del directorio (`#rentabilidad`), pedida por el navegador a `/api/property-sales/rentabilidad` al abrirla: el HTML medido del directorio no cambia |
-| filtro `minYield` y órdenes `yield_desc` / `season_desc` | sobre `rentability.annual.grossPct` y `rentability.season.januaryPct`, con sus índices |
+| `components/property-sales/RentLens.vue` | el selector «Rentabilidad por alquiler» del directorio: sin calcular, todo el año o temporada, y el piso de ese alquiler. Ver «En el directorio» |
+| parámetros `rent`, `minYield` y órdenes `yield_desc` / `rent_desc` / `season_desc` / `january_desc` | sobre `rentability.annual.{grossPct,rentUsd}` y `rentability.season.{januaryPct,januaryUsd}` (`RENT_FIELDS` en `app/utils/propertySalesQuery.ts`); los dos porcentajes tienen índice |
+| `app/utils/propertySaleRentText.ts` | los textos de una estimación, escritos una vez para la tarjeta, la vista rápida y la comparación de guardados |
+
+## En el directorio
+
+El lector elige **con qué alquiler** quiere leer la rentabilidad, arriba de los resultados
+(`rent=annual` o `rent=season` en la URL; sin el parámetro está apagada, que es como arranca):
+
+- **Apagada** no filtra ni agrega nada: la tarjeta lleva, como antes, un renglón gris con los
+  porcentajes que tenga (bruto al año, un enero).
+- **Encendida** deja sólo los avisos que tienen esa estimación (los demás no tendrían nada que
+  mostrar ni lugar en el orden), y cada tarjeta lleva un bloque con el porcentaje bruto, los dólares
+  (por mes, o por un enero), en cuántos años o eneros de alquiler se paga el precio y con cuántos
+  avisos de qué zona se estimó. «Precio bajo para la zona» y «Precio alto para la zona»
+  (`pricePosition`) aparecen sólo acá, porque lo que matizan es la rentabilidad.
+- **El piso** (`minYield`) vive al lado del selector y vale para el alquiler elegido: 4–8 % al año,
+  2–6 % en un enero. Cambiar de alquiler lo suelta: un 6 % al año no es un 6 % en un enero.
+- **Los órdenes** que ofrece el selector de «Ordenar» son los de ese alquiler: por porcentaje
+  (`yield_desc`, `season_desc`) y por dólares (`rent_desc`, `january_desc`), con nombres cortos
+  («Mayor rentabilidad (%)», «Mayor alquiler (US$)») porque el selector ya dice el alquiler. Entre avisos con el mismo
+  alquiler estimado (los de una misma cohorte), por dólares va primero el que pide menos. Al encender
+  el selector desde el orden por defecto se ordena por porcentaje; al pasar de un alquiler al otro se
+  conserva la clase de orden (porcentaje o dólares); al apagarlo vuelve «más recientes». Apagado,
+  «Ordenar» ofrece los dos por porcentaje, uno de cada alquiler, y elegir uno lo enciende.
+- **Los enlaces de antes siguen andando**: `sort=yield_desc`, `sort=season_desc` o `minYield=6` sin
+  `rent` encienden el alquiler que corresponde (`normalizePropertySalesQuery`), y con ellos las alertas
+  de búsqueda guardadas.
+- La vista rápida y la comparación de guardados dicen **los dos** alquileres de cada aviso («Sin
+  estimación» en la comparación cuando falta), esté el selector encendido o no.
+
+**La rentabilidad neta no está en la lista a propósito.** Con los supuestos por defecto del
+calculador es una transformación monótona de la bruta —ordenaría igual— y mostrarla como dato del
+aviso haría pasar por medido lo que son supuestos (meses vacía, arreglos, IRPF). Queda en la ficha,
+donde el lector los cambia.
+
+Todo esto es del app: el job no cambia y `rentability` es el mismo objeto. Las búsquedas con el
+selector encendido son variantes con filtros, `noindex, follow` como las demás.
 
 ## El dato de temporada
 
@@ -104,4 +142,9 @@ la cuenta está bien hecha, no que el alquiler firmado sea ése.
   (el `.env` local escribe en producción: sin `--dry-run` guarda).
 - `npx ts-node --transpile-only sync_property_opportunities.ts --analyze-only --dry-run --report=/tmp/o.json`:
   la clave `yield` del informe es el documento entero; la consola imprime entradas, cobertura y validación.
-- Tests: `tests/propertyyield/`, `app/tests/unit/propertyRentability.test.ts`.
+- Tests: `tests/propertyyield/`, `app/tests/unit/propertyRentability.test.ts`,
+  `app/tests/unit/propertySaleRentLens.test.ts` (parámetros, órdenes, enlaces viejos, textos).
+- El selector en el navegador: `app/tests/e2e/property-sales.spec.ts` («rentabilidad por alquiler»),
+  a 320, 390 y 1440 px. Con capturas en los dos temas, sin levantar nada en local:
+  `gh workflow run e2e.yml --ref <rama> -f spec=tests/e2e/property-sales.spec.ts -f shots=true`
+  (artefacto `playwright-report`, carpeta `sale-rent/`).

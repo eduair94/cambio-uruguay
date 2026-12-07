@@ -99,5 +99,7 @@ operaciones, `utils/propertyInsight.ts#buildPropertyInsight`; los cargadores est
 
 Cada fila del catálogo puede llevar `rentability` (alquiler anual y enero de temporada estimados con las
 viviendas parecidas, bruto): lo calcula el job de oportunidades al publicar y lo usan la ficha
-(calculador), el filtro `minYield`, los órdenes `yield_desc`/`season_desc` y la sección «Rentabilidad
-por zona». Ver `PROPERTY_YIELD.md`.
+(calculador), el selector «Rentabilidad por alquiler» del directorio (`rent=annual|season`, con su
+piso `minYield` y sus órdenes por porcentaje y por dólares: `yield_desc`/`rent_desc`,
+`season_desc`/`january_desc`), el bloque de cifras de cada tarjeta, la vista rápida, la comparación de
+guardados y la sección «Rentabilidad por zona». Ver `PROPERTY_YIELD.md`, «En el directorio».
