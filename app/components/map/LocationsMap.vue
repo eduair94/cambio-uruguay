@@ -10,8 +10,14 @@
       <div
         ref="frame"
         class="locations-map-frame"
-        :class="{ 'locations-map-frame--fullscreen': fullscreen }"
-        :style="{ height: fullscreen ? undefined : height }"
+        :class="{
+          'locations-map-frame--fullscreen': fullscreen,
+          'locations-map-frame--aside': $slots.aside,
+        }"
+        :style="{
+          height: fullscreen ? undefined : height,
+          '--map-aside': $slots.aside && asideWidth ? asideWidth : undefined,
+        }"
         @wheel.capture="onWheel"
         @touchstart.passive="onTouchStart"
         @touchmove.passive="onTouchMove"
@@ -44,6 +50,12 @@
         <div v-if="$slots.overlay" class="locations-map-layer" data-map-layer>
           <slot name="overlay" :fullscreen="fullscreen" :exit="exitFullscreen" />
         </div>
+        <!-- A column of the page's own beside the map (the list of what is on screen). The frame
+             makes room for it, so the map and everything floating on it stop where it starts:
+             a pin under a panel that only floats over the map cannot be seen or tapped. -->
+        <aside v-if="$slots.aside" class="locations-map-aside" data-map-layer>
+          <slot name="aside" :fullscreen="fullscreen" :exit="exitFullscreen" />
+        </aside>
       </div>
     </Teleport>
     <template #fallback>
@@ -63,7 +75,7 @@ import { computed, nextTick, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import type { BranchFieldSources } from '~/utils/branchCorrections'
 import { MAP_TILE_REFERRER_POLICY, MAP_TILE_URL_FALLBACK } from '~/utils/mapTiles'
 import { mapContainerAvailable } from '~/utils/mapContainer'
-import { boundsWithin, type GeoBox } from '~/utils/mapFit'
+import { boundsWithin, type GeoBox, type MapView } from '~/utils/mapFit'
 
 interface Branch {
   origin: string
@@ -120,6 +132,12 @@ interface Props {
   referenceLabel?: string
   radiusKm?: number
   highlightId?: string | null
+  /**
+   * A point the page is pointing at from outside the map (the card under the cursor in a list).
+   * Lighter than `highlightId`: nothing is selected, the pin (or the group that holds it) only
+   * stands out so the eye finds it.
+   */
+  hoverId?: string | null
   /** Disable Leaflet HTML popups when the page supplies its own contextual panel. */
   popups?: boolean
   /** Optional touch target around the unchanged visual dot. */
@@ -130,6 +148,11 @@ interface Props {
   cashLabel?: string
   /** Optional area-navigation layer. Never counted as individual branch/property markers. */
   zones?: AreaZone[]
+  /**
+   * Zoom from which the area layer is drawn; 0 draws it always. Sixty neighbourhood badges of one
+   * city at country zoom pile up on a single spot and hide the groups under them.
+   */
+  zoneMinZoom?: number
   /**
    * Encuadrar la cámara sobre los marcadores en el primer render con datos.
    *
@@ -158,6 +181,11 @@ interface Props {
   clusterRadius?: number
   /** Dónde va el control de zoom: abajo cuando la página pone su barra arriba del mapa. */
   zoomPosition?: 'topleft' | 'topright' | 'bottomleft' | 'bottomright'
+  /**
+   * Width of the page's column (slot `aside`), as a CSS length. Empty keeps the default, which
+   * fits one card per row; a list that shows two per row asks for more.
+   */
+  asideWidth?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -169,6 +197,7 @@ const props = withDefaults(defineProps<Props>(), {
   referenceLabel: '',
   radiusKm: 0,
   highlightId: null,
+  hoverId: null,
   popups: true,
   markerHitSize: 0,
   popupFor: undefined,
@@ -176,21 +205,31 @@ const props = withDefaults(defineProps<Props>(), {
   cashPoints: () => [],
   cashLabel: 'Retiro de efectivo',
   zones: () => [],
+  zoneMinZoom: 0,
   fitToMarkers: false,
   fitKey: '',
   fitWithin: null,
   clusterTone: 'default',
   clusterRadius: 50,
   zoomPosition: 'topleft',
+  asideWidth: '',
 })
 
 const emit = defineEmits<{
   'marker-click': [branch: Branch]
+  /** The pointer is over a marker (its id) or left it (null). Mouse only. */
+  'marker-hover': [id: string | null]
   'zone-click': [zone: AreaZone]
   'map-click': []
   'map-point': [point: { lat: number; lng: number }]
   ready: []
   'fullscreen-change': [value: boolean]
+  /**
+   * The camera settled: what is on screen (south, west, north, east) and at which zoom. `user` is
+   * false while the camera is where the automatic framing left it, so a page can tell "the map
+   * framed the results" from "someone moved the map".
+   */
+  'view-change': [view: MapView]
 }>()
 
 const config = useRuntimeConfig()
@@ -483,7 +522,10 @@ async function init() {
   })
   map.addLayer(cluster)
   if (props.zoomPosition !== 'topleft') map.zoomControl?.setPosition(props.zoomPosition)
-  zoneLayer = L.layerGroup().addTo(map)
+  zoneLayer = L.layerGroup()
+  syncZoneLayer()
+  map.on('zoomend', syncZoneLayer)
+  map.on('moveend', emitView)
   renderMarkers()
   renderZones()
 
@@ -500,6 +542,33 @@ async function init() {
     resizeObserver.observe(container)
   }
   emit('ready')
+}
+
+/** The area layer is on the map only from `zoneMinZoom` in. */
+function syncZoneLayer() {
+  if (!map || !zoneLayer) return
+  const show = map.getZoom() >= props.zoneMinZoom
+  if (show && !map.hasLayer(zoneLayer)) map.addLayer(zoneLayer)
+  else if (!show && map.hasLayer(zoneLayer)) map.removeLayer(zoneLayer)
+}
+
+function currentView(): MapView | null {
+  if (!map) return null
+  const size = map.getSize()
+  // A map inside a hidden column has no size, and its bounds are a single point.
+  if (!size.x || !size.y) return null
+  const bounds = map.getBounds()
+  return {
+    bounds: [bounds.getSouth(), bounds.getWest(), bounds.getNorth(), bounds.getEast()],
+    zoom: map.getZoom(),
+    user: !cameraUnmoved(),
+  }
+}
+function emitView() {
+  const view = currentView()
+  if (view) emit('view-change', view)
+  // Groups split and join as the camera moves: the pointed-at pin may now be another element.
+  applyHover(props.hoverId ?? null)
 }
 
 /**
@@ -617,12 +686,16 @@ function renderMarkers() {
     })
     if (props.popups) m.bindPopup(popup(b))
     m.on('click', () => emit('marker-click', b))
+    m.on('mouseover', () => emit('marker-hover', b.id))
+    m.on('mouseout', () => emit('marker-hover', null))
     markersById.set(b.id, m)
     branchById.set(b.id, b)
     cluster.addLayer(m)
   }
   currentHighlightId = props.highlightId ?? null
+  hoverElement = null
   fitOnce()
+  applyHover(props.hoverId ?? null)
 }
 
 function renderZones() {
@@ -751,6 +824,24 @@ function applyHighlight(id: string | null) {
   currentHighlightId = next
 }
 
+/**
+ * Marks the pin the page points at, without selecting it. A pin inside a group has no element of
+ * its own: the group that holds it is marked instead, so the eye still lands in the right place.
+ */
+let hoverElement: HTMLElement | null = null
+function applyHover(id: string | null) {
+  hoverElement?.classList.remove('casa-pin--hover')
+  hoverElement = null
+  if (!id || !cluster) return
+  const marker = markersById.get(id)
+  if (!marker) return
+  const shown = cluster.getVisibleParent(marker)
+  const element = shown?.getElement?.()
+  if (!(element instanceof HTMLElement)) return
+  element.classList.add('casa-pin--hover')
+  hoverElement = element
+}
+
 function renderUser() {
   if (!map) return
   if (userMarker) {
@@ -854,6 +945,7 @@ defineExpose({
   focusBranch,
   focusMarker,
   revealMarker,
+  getView: currentView,
   getCenter,
   focusPoint,
   exitFullscreen,
@@ -891,6 +983,7 @@ onBeforeUnmount(() => {
   markersById.clear()
   branchById.clear()
   currentHighlightId = null
+  hoverElement = null
 })
 
 // Where the search looks changed: the next markers frame the camera again. Before the markers'
@@ -937,6 +1030,11 @@ watch(
   () => props.highlightId,
   id => applyHighlight(id ?? null)
 )
+watch(
+  () => props.hoverId,
+  id => applyHover(id ?? null)
+)
+watch(() => props.zoneMinZoom, syncZoneLayer)
 </script>
 
 <style scoped>
@@ -961,23 +1059,56 @@ watch(
     env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   background: rgb(var(--v-theme-surface));
 }
+/*
+ * The page's column beside the map (slot `aside`). The frame pads its right side by the column's
+ * width, so the map's own box ends where the column starts; what is positioned against the frame
+ * (the full-screen button, the hint, the page's layer) is pulled in by the same amount. Without
+ * the slot `--map-aside` is not set and every rule below resolves to what it was.
+ */
+.locations-map-frame--aside {
+  --map-aside: clamp(360px, 32vw, 460px);
+
+  padding-right: var(--map-aside);
+}
+.locations-map-frame--fullscreen.locations-map-frame--aside {
+  padding-right: calc(env(safe-area-inset-right, 0px) + var(--map-aside));
+}
+.locations-map-aside {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  width: var(--map-aside);
+  flex-direction: column;
+  overflow: hidden;
+  border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  background: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-on-surface));
+}
+.locations-map-frame--fullscreen .locations-map-aside {
+  top: env(safe-area-inset-top, 0px);
+  right: env(safe-area-inset-right, 0px);
+  bottom: env(safe-area-inset-bottom, 0px);
+}
 .locations-map-fs {
   position: absolute;
   top: 10px;
-  right: 10px;
+  right: calc(10px + var(--map-aside, 0px));
   z-index: 2;
 }
 /* In full screen it is the only way out by touch: 48px, and centred on the 56px bar a page may put
    beside it (top 12 + 28 = 16 + 24). */
 .locations-map-frame--fullscreen .locations-map-fs {
   top: calc(16px + env(safe-area-inset-top, 0px));
-  right: calc(12px + env(safe-area-inset-right, 0px));
+  right: calc(12px + env(safe-area-inset-right, 0px) + var(--map-aside, 0px));
 }
 .locations-map-overlay {
   position: absolute;
   z-index: 3;
   left: calc(12px + env(safe-area-inset-left, 0px));
-  right: calc(12px + env(safe-area-inset-right, 0px));
+  right: calc(12px + env(safe-area-inset-right, 0px) + var(--map-aside, 0px));
   /* Above Leaflet's attribution line, which has to stay readable. */
   bottom: calc(28px + env(safe-area-inset-bottom, 0px));
   pointer-events: none;
@@ -1001,11 +1132,11 @@ watch(
  */
 .locations-map-layer {
   position: absolute;
-  inset: 0;
+  inset: 0 var(--map-aside, 0px) 0 0;
   pointer-events: none;
 }
 .locations-map-frame--fullscreen .locations-map-layer {
-  inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+  inset: env(safe-area-inset-top, 0px) calc(env(safe-area-inset-right, 0px) + var(--map-aside, 0px))
     env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
 .locations-map-layer > :deep(*) {
@@ -1052,6 +1183,21 @@ watch(
   background: rgb(var(--v-theme-primary));
   color: rgb(var(--v-theme-on-primary));
   transform: scale(1.1);
+}
+/* Pointed at from the page's list: the ink and the paper swap, so it stands out among its
+   neighbours without looking selected (that one is Action Blue). Over them, whatever its turn. */
+.locations-map :deep(.casa-pin--hover) {
+  z-index: 100000 !important;
+}
+.locations-map :deep(.casa-pin--hover:not(.casa-pin--selected) .map-pill__text) {
+  background: rgb(var(--v-theme-on-surface));
+  color: rgb(var(--v-theme-surface));
+  transform: scale(1.1);
+}
+.locations-map :deep(.casa-pin--hover .map-group > span) {
+  box-shadow:
+    0 0 0 6px rgba(var(--v-theme-primary), 0.4),
+    0 2px 8px rgba(0, 0, 0, 0.32);
 }
 .locations-map :deep(.casa-pin--label:focus-visible) {
   outline: none;
@@ -1107,7 +1253,7 @@ watch(
 }
 .locations-map-hint {
   position: absolute;
-  inset: 0;
+  inset: 0 var(--map-aside, 0px) 0 0;
   z-index: 1;
   display: grid;
   place-items: center;

@@ -1,6 +1,7 @@
 import {
   propertySaleHasGeo,
   type PropertySaleListing,
+  type PropertySaleMapPoint,
   type PropertySaleMoney,
   type PropertySaleSummary,
   type PropertySalesMeta,
@@ -76,6 +77,55 @@ const publicMoney = (value: PropertySaleMoney | null | undefined): PropertySaleM
   return amount !== null && (value?.currency === 'USD' || value?.currency === 'UYU')
     ? { amount, currency: value.currency }
     : null
+}
+
+/** What a pin of the sale map reads from storage: nothing a pin does not draw or announce. */
+export const propertySaleMapPointProjection = {
+  _id: 0,
+  key: 1,
+  'price.amount': 1,
+  'price.currency': 1,
+  propertyType: 1,
+  bedrooms: 1,
+  department: 1,
+  locality: 1,
+  neighborhood: 1,
+  'geo.lat': 1,
+  'geo.lng': 1,
+  'geo.precision': 1,
+} as const
+
+/**
+ * One pin, rebuilt field by field. `null` for a row without a usable price or coordinate: on a map
+ * of thousands, one bad row is left out instead of failing the whole answer.
+ */
+export function publicPropertySaleMapPoint(
+  row: Pick<
+    PropertySaleSummary,
+    | 'key'
+    | 'price'
+    | 'propertyType'
+    | 'bedrooms'
+    | 'department'
+    | 'locality'
+    | 'neighborhood'
+    | 'geo'
+  >
+): PropertySaleMapPoint | null {
+  const price = publicMoney(row.price)
+  if (!price || price.amount <= 0 || !propertySaleHasGeo(row.geo)) return null
+  return {
+    key: string(row.key),
+    lat: row.geo!.lat,
+    lng: row.geo!.lng,
+    precision: row.geo!.precision === 'exact' ? 'exact' : 'approximate',
+    price,
+    propertyType: row.propertyType === 'casa' ? 'casa' : 'apartamento',
+    bedrooms: nullableNumber(row.bedrooms),
+    neighborhood: string(row.neighborhood, 90),
+    locality: string(row.locality, 90),
+    department: string(row.department, 90),
+  }
 }
 
 /** Rebuild every nested object: adding a private field to storage cannot change this response. */

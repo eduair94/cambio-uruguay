@@ -116,11 +116,13 @@ const floors = computed(() => {
   font-size: 0.875rem;
   font-weight: 700;
 }
+/* 20 px entre renglones: cuando el piso baja al suyo, su rótulo flota 9 px por encima del borde
+   del campo y con 8 quedaba tocando el selector de arriba. */
 .sale-rent-lens__controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
+  gap: 20px 16px;
 }
 /* Tres opciones en un renglón desde 320 px (262 px útiles: tres celdas de 72 entran, de 88 no); el
    tope deja el piso al lado en la columna de siempre. */

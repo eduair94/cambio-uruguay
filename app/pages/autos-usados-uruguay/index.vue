@@ -19,6 +19,11 @@
           lectura el {{ formatCarDate(data.coverage.lastReadAt) }}. {{ marketLead }}
         </template>
       </p>
+      <!-- De dónde salen los avisos y cuántos aporta cada fuente, en un popup: la sección «Cómo
+           leer estos datos» queda debajo de una lista que crece al bajar. -->
+      <DirectoryCoverageLink anchor="como-leer" @open="coverageOpen = true">
+        Fuentes y cobertura
+      </DirectoryCoverageLink>
       <!-- Las oportunidades y "¿el auto tiene deudas?" están en la barra "En esta sección". -->
       <div class="cars-header-actions">
         <CarsCompareLink />
@@ -252,7 +257,7 @@
       </div>
     </section>
 
-    <section class="mt-10">
+    <section id="como-leer" class="mt-10">
       <h2 class="text-h5 mb-3">Cómo leer estos datos</h2>
       <ul class="text-body-1 pl-5">
         <li>Son precios <strong>pedidos</strong> en avisos, no precios de venta cerrados.</li>
@@ -280,17 +285,8 @@
           <NuxtLink :to="localePath(CAR_RISKS_PATH)">autos con deuda o chocados</NuxtLink>, con la
           cita del aviso y cuánto menos piden que el mismo auto sin declarar nada.
         </li>
-        <li v-if="sourceLine">
-          Avisos vigentes por fuente: {{ sourceLine }}.
-          <template v-if="duplicateCount">
-            {{ duplicateCount.toLocaleString('es-UY') }} avisos repetidos entre fuentes (el mismo
-            auto publicado por la automotora en su web y en Mercado Libre) se muestran una sola vez.
-          </template>
-        </li>
-        <li>
-          En Facebook Marketplace la moneda a veces no está escrita: la deducimos comparando con
-          autos iguales y lo marcamos como "moneda estimada".
-        </li>
+        <li v-if="sourceLine">Avisos vigentes por fuente: {{ sourceLine }}. {{ duplicateNote }}</li>
+        <li>{{ FACEBOOK_CURRENCY_NOTE }}</li>
         <li>"Visto por primera vez" es la fecha en que leímos el aviso, no la de publicación.</li>
         <li>
           Los kilómetros son los que declara quien vende. Los valores de relleno (1, 111.111…) se
@@ -310,6 +306,22 @@
       :ad="false"
       class="mt-10"
     />
+    <DirectoryCoverageDialog
+      v-model:open="coverageOpen"
+      anchor="como-leer"
+      title="Fuentes y cobertura"
+      lead="Son precios pedidos en avisos, no precios de venta cerrados. El conteo es de avisos vistos, no de autos en venta en Uruguay."
+      :total="data ? data.coverage.listings.toLocaleString('es-UY') : ''"
+      total-label="Avisos vigentes"
+      :total-note="
+        data?.coverage.lastReadAt
+          ? `Última lectura el ${formatCarDate(data.coverage.lastReadAt)}`
+          : undefined
+      "
+      unavailable="El directorio se está actualizando. Probá de nuevo en unos minutos."
+      :sources="coverageRows"
+      :notes="coverageNotes"
+    />
     <RentalAlertDialogHost />
   </VContainer>
 </template>
@@ -321,6 +333,7 @@ import RentalAlertButton from '~/components/rentals/RentalAlertButton.vue'
 import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vue'
 import { CAR_RISKS_PATH } from '~/utils/carsRisk'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
+import { coverageRowsFromReads } from '~/utils/directoryCoverageRows'
 import { CAR_ADVISOR_PATH } from '~/utils/carAdvisorFigures'
 import { CAR_REPORT_PATH, type CarReportResponse } from '~/utils/carsReport'
 import {
@@ -540,6 +553,25 @@ const sourceLine = computed(() =>
 const duplicateCount = computed(() =>
   (data.value?.coverage.sources ?? []).reduce((sum, source) => sum + source.duplicates, 0)
 )
+/** Lo mismo en «Cómo leer estos datos» y en el popup de fuentes: se escribe una vez. */
+const duplicateNote = computed(() =>
+  duplicateCount.value
+    ? `${duplicateCount.value.toLocaleString('es-UY')} avisos repetidos entre fuentes (el mismo auto publicado por la automotora en su web y en Mercado Libre) se muestran una sola vez.`
+    : ''
+)
+const FACEBOOK_CURRENCY_NOTE =
+  'En Facebook Marketplace la moneda a veces no está escrita: la deducimos comparando con autos iguales y lo marcamos como "moneda estimada".'
+
+// «Fuentes y cobertura» (components/directory/CoverageDialog.vue): una fila por fuente, con lo que
+// la corrida publicó de cada una.
+const coverageOpen = ref(false)
+const coverageRows = computed(() =>
+  coverageRowsFromReads(
+    (data.value?.coverage.sources ?? []).map(source => ({ ...source, id: source.source })),
+    { number: value => value.toLocaleString('es-UY'), date: formatCarDate }
+  )
+)
+const coverageNotes = computed(() => [duplicateNote.value, FACEBOOK_CURRENCY_NOTE].filter(Boolean))
 
 /** Cambiar de página además sube al comienzo de la lista; ver utils/paginationScroll.ts. */
 function changePage(page: number) {

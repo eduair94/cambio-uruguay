@@ -115,4 +115,68 @@ describe('sale API availability and bounded queries', () => {
     expect(zoneMatch.$nor[0]).toHaveProperty('geo.lng')
     expect(zoneMatch.$nor[0]).toHaveProperty('geo.precision')
   })
+
+  const pinCall = () =>
+    data.calls.find(call => call.pipeline.some((stage: any) => stage.$limit === 3000))
+  const boxOf = (call: any) =>
+    // The box, not the «has a published location» match that every map pipeline carries.
+    call.pipeline.find((stage: any) => stage.$match?.['geo.lat'] && !stage.$match['geo.precision'])
+      ?.$match
+
+  it('draws up to 3.000 light pins: only their fields cross the sort and leave the database', async () => {
+    data.meta = { usdUyu: 40, total: 0, sources: [] }
+    const result = await map({ query: {} } as any)
+    expect(result.limit).toBe(3000)
+    const pins = pinCall()
+    const sortAt = pins.pipeline.findIndex((stage: any) => stage.$sort)
+    const before = pins.pipeline[sortAt - 1].$project
+    const after = pins.pipeline.at(-1).$project
+    for (const projection of [before, after]) {
+      expect(projection).toHaveProperty('key')
+      expect(projection).not.toHaveProperty('description')
+      expect(projection).not.toHaveProperty('images')
+      expect(projection).not.toHaveProperty('title')
+      expect(projection).not.toHaveProperty('image')
+    }
+    // What the sort orders by has to survive the first projection, and nothing else of it leaves.
+    for (const field of Object.keys(pins.pipeline[sortAt].$sort)) {
+      expect(before).toHaveProperty(field)
+      if (field !== 'key') expect(after).not.toHaveProperty(field)
+    }
+  })
+
+  it('without a box counts no area and filters none', async () => {
+    data.meta = { usdUyu: 40, total: 0, sources: [] }
+    const result = await map({ query: {} } as any)
+    expect(result.inArea).toBeNull()
+    expect(data.calls).toHaveLength(4)
+    expect(data.calls.some(call => boxOf(call))).toBe(false)
+  })
+
+  it('«search this area» keeps the pins of the box and counts them, not the totals', async () => {
+    data.meta = { usdUyu: 40, total: 0, sources: [] }
+    const result = await map({ query: { bbox: '-34.95,-56.25,-34.85,-56.10' } } as any)
+    expect(result.inArea).toBe(0)
+    expect(data.calls).toHaveLength(5)
+    expect(boxOf(pinCall())).toEqual({
+      'geo.lat': { $gte: -34.95, $lte: -34.85 },
+      'geo.lng': { $gte: -56.25, $lte: -56.1 },
+    })
+    // The pins and the count of the area carry the box; the search's totals and the zones do not.
+    expect(data.calls.filter(call => boxOf(call))).toHaveLength(2)
+    for (const call of data.calls) {
+      expect(call.options).toEqual({ maxTimeMS: 10000 })
+      expect(call.pipeline[0].$match.operation).toBe('sale')
+    }
+  })
+
+  it('ignores a box that is not one instead of answering an empty map', async () => {
+    data.meta = { usdUyu: 40, total: 0, sources: [] }
+    for (const bbox of ['1,2,3', '-34.85,-56.25,-34.95,-56.10', '40,-4,41,-3', ['a']]) {
+      data.calls = []
+      const result = await map({ query: { bbox } } as any)
+      expect(result.inArea, String(bbox)).toBeNull()
+      expect(data.calls.some(call => boxOf(call))).toBe(false)
+    }
+  })
 })

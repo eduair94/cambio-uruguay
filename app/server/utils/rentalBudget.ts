@@ -26,6 +26,7 @@ import { RentalListingModel } from '../models/RentalListing'
 import { RentalMetaModel } from '../models/RentalMeta'
 import { connectDb } from './db'
 import { rentalPublicPropertyProjection } from './rentalDetail'
+import { createStaleWhileRefresh } from './staleWhileRefresh'
 import {
   annotateRentalAvailability,
   loadRentalAvailabilityIndex,
@@ -291,8 +292,23 @@ export function queryRentalBudget(
   }
 }
 
-let cached: { signature: string; until: number; value: RentalBudgetCatalogue } | null = null
-let loading: { signature: string; promise: Promise<RentalBudgetCatalogue> } | null = null
+/*
+ * The catalogue is the whole cheap-rent universe (up to 25,000 homes with their descriptions) and
+ * rebuilding it took 11.6–12.9 s on production (2026-12-07). Until that day it was kept 60 s, so
+ * on a page with a visit every few minutes nearly every visitor waited for a rebuild, and the
+ * "Alquileres económicos" tab showed nothing meanwhile. Now it is fresh for five minutes and,
+ * after that, served as it is while one rebuild runs (server/utils/staleWhileRefresh.ts): the
+ * harvest that changes it runs hourly, and expiry by `lastSeen` and the availability reports are
+ * applied per request in `queryRentalBudget`, never stored here.
+ */
+const CATALOGUE_FRESH_MS = 5 * 60_000
+const CATALOGUE_STALE_MS = 6 * 60 * 60_000
+const catalogueCache = createStaleWhileRefresh<RentalBudgetCatalogue>({
+  freshMs: CATALOGUE_FRESH_MS,
+  staleMs: CATALOGUE_STALE_MS,
+  onRefreshError: error =>
+    console.warn('[rental-budget] refresh failed', (error as Error)?.name || 'Error'),
+})
 export async function loadRentalBudgetCatalogue(): Promise<RentalBudgetCatalogue> {
   await connectDb()
   const meta = await RentalMetaModel.findOne({ key: 'uy-rentals' })
@@ -301,9 +317,7 @@ export async function loadRentalBudgetCatalogue(): Promise<RentalBudgetCatalogue
     .lean()
   if (!meta?.generatedAt) throw new Error('Rental source metadata unavailable')
   const signature = `${meta.generatedAt}:${meta.usdUyu}`
-  if (cached?.signature === signature && cached.until > Date.now()) return cached.value
-  if (loading?.signature === signature) return loading.promise
-  const promise = (async () => {
+  return catalogueCache(signature, async () => {
     // Bound the source universe, not the result page. Never publish a silently truncated band.
     const raw = await RentalListingModel.aggregate<BudgetRawProperty>([
       ...rentalPublicStages(
@@ -322,22 +336,16 @@ export async function loadRentalBudgetCatalogue(): Promise<RentalBudgetCatalogue
         },
       },
     ] as PipelineStage[])
-      .option({ maxTimeMS: 15_000 })
+      // Measured at 11.6–12.9 s end to end: 15 s left a slow minute of the database one step from
+      // a 503. Only one of these runs at a time, and it is no longer what a visitor waits for.
+      .option({ maxTimeMS: 25_000 })
       .collation(RENTAL_COLLATION)
     if (raw.length > MAX_ROWS) throw new Error('Rental budget universe exceeds safe read budget')
     const properties = raw
       .map(projectRentalBudgetProperty)
       .filter((row): row is RentalPublicProperty => row !== null)
-    const value = { generatedAt: meta.generatedAt, usdUyu: Number(meta.usdUyu) || 0, properties }
-    cached = { signature, value, until: Date.now() + 60_000 }
-    return value
-  })()
-  loading = { signature, promise }
-  try {
-    return await promise
-  } finally {
-    if (loading?.promise === promise) loading = null
-  }
+    return { generatedAt: meta.generatedAt, usdUyu: Number(meta.usdUyu) || 0, properties }
+  })
 }
 
 export async function loadRentalBudget(

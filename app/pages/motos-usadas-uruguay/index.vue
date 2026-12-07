@@ -37,6 +37,11 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
           }}.
         </template>
       </p>
+      <!-- De dónde salen los avisos y cuántos aporta cada fuente, en un popup: «Cómo leer estos
+           datos» queda debajo de una lista que crece al bajar. -->
+      <DirectoryCoverageLink anchor="como-leer" @open="coverageOpen = true">
+        Fuentes y cobertura
+      </DirectoryCoverageLink>
     </header>
 
     <div class="d-flex flex-wrap ga-2 mb-4">
@@ -318,7 +323,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
     </section>
 
     <!-- ── Cómo leer estos datos ──────────────────────────────────────────── -->
-    <section class="hub-section">
+    <section id="como-leer" class="hub-section">
       <h2 class="cu-section-title">Cómo leer estos datos</h2>
       <ul class="guide-list">
         <li>
@@ -379,10 +384,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
           Tampoco publica teléfonos ni nada que esté detrás de un login o un captcha. El enlace va
           al aviso original.
         </li>
-        <li v-if="sourceLine">
-          Fuentes leídas: {{ sourceLine }}. Ninguna declara haber leído todo el mercado, así que el
-          conteo es de avisos vistos y no de motos en venta en Uruguay.
-        </li>
+        <li v-if="sourceLine">Fuentes leídas: {{ sourceLine }}. {{ COVERAGE_LIMIT_NOTE }}</li>
       </ul>
     </section>
 
@@ -424,6 +426,22 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
       Esto es una comparación de precios pedidos en avisos públicos, con su fecha. No es una
       tasación, no es una recomendación de compra y no dice si una moto está en buen estado.
     </VAlert>
+    <DirectoryCoverageDialog
+      v-model:open="coverageOpen"
+      anchor="como-leer"
+      title="Fuentes y cobertura"
+      lead="Son precios pedidos en avisos vigentes, no precios de venta cerrados. En Uruguay las transferencias de usados no se publican por modelo, así que lo que se puede medir es la oferta."
+      :total="payload.coverage ? payload.coverage.listings.toLocaleString('es-UY') : ''"
+      total-label="Avisos vigentes"
+      :total-note="readAt ? `Última lectura el ${readAt}` : undefined"
+      :unavailable="
+        payload.status === 'preparing'
+          ? 'El relevamiento está arrancando: todavía no publicamos ningún aviso.'
+          : 'No pudimos leer el catálogo en este momento. Probá de nuevo en unos minutos.'
+      "
+      :sources="coverageRows"
+      :notes="[COVERAGE_LIMIT_NOTE]"
+    />
     <RentalAlertDialogHost />
   </VContainer>
 </template>
@@ -432,6 +450,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
 import { VPagination } from 'vuetify/components'
 import { useDisplay } from 'vuetify'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
+import { coverageRowsFromReads } from '~/utils/directoryCoverageRows'
 import RentalAlertButton from '~/components/rentals/RentalAlertButton.vue'
 import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vue'
 import { trackFilterChanges } from '~/utils/directoryFilterTracking'
@@ -601,6 +620,19 @@ const sourceLine = computed(() =>
     .filter(source => source.listings > 0)
     .map(source => `${source.name} (${source.listings.toLocaleString('es-UY')})`)
     .join(' · ')
+)
+/** Lo mismo en «Cómo leer estos datos» y en el popup de fuentes: se escribe una vez. */
+const COVERAGE_LIMIT_NOTE =
+  'Ninguna declara haber leído todo el mercado, así que el conteo es de avisos vistos y no de motos en venta en Uruguay.'
+
+// «Fuentes y cobertura» (components/directory/CoverageDialog.vue): una fila por fuente, con lo que
+// la corrida publicó de cada una. El total es el del catálogo entero, no el de los filtros.
+const coverageOpen = ref(false)
+const coverageRows = computed(() =>
+  coverageRowsFromReads(
+    (payload.value.coverage?.sources ?? []).map(source => ({ ...source, id: source.source })),
+    { number: value => value.toLocaleString('es-UY'), date: motoLongDate }
+  )
 )
 
 const track = useTrack()

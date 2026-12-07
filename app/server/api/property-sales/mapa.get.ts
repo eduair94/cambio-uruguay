@@ -2,8 +2,8 @@ import { PropertySaleCatalogModel } from '../../models/PropertySaleCatalog'
 import { connectDb } from '../../utils/db'
 import { loadPropertySalesMeta } from '../../utils/propertySales'
 import {
-  propertySaleSummaryProjection,
-  publicPropertySaleSummary,
+  propertySaleMapPointProjection,
+  publicPropertySaleMapPoint,
 } from '../../utils/propertySalesPublic'
 import {
   PROPERTY_SALES_COLLATION,
@@ -16,8 +16,24 @@ import {
   propertySalesStages,
 } from '../../../utils/propertySalesQuery'
 import { resolvePropertySaleZone } from '../../../utils/propertySaleZones'
+import {
+  SALE_MAP_MAX_POINTS,
+  parseSaleMapBox,
+  saleMapBoxFilter,
+} from '../../../utils/propertySalesMap'
 
-const MAX_POINTS = 400
+/**
+ * The pins of the sale map for the current filters.
+ *
+ * Its own route, like /api/rentals/mapa: the list sends 24 whole adverts and the map needs the
+ * opposite, many adverts with very few fields. Until 2026-12-07 it answered 400 whole summaries
+ * (photo, title, areas, advertiser) for pins that drew a dot; now it answers up to 3.000 pins with
+ * what a pin draws, and the advert is asked for when the visitor opens it.
+ *
+ * `bbox=south,west,north,east` ("search this area") keeps only the adverts inside that box, so a
+ * search with more located adverts than the cap can still show every one of a neighbourhood. The
+ * totals stay those of the whole search; `inArea` counts the box.
+ */
 export default defineEventHandler(async (event): Promise<PropertySalesMapResponse> => {
   const query = normalizePropertySalesQuery(getQuery(event) as Record<string, unknown>)
   try {
@@ -26,7 +42,11 @@ export default defineEventHandler(async (event): Promise<PropertySalesMapRespons
     if (!meta) throw new Error('SALE_CATALOG_PREPARING')
     const stages = propertySalesStages(query, meta?.usdUyu || 0)
     const located = [...stages, { $match: propertySalesLocatedFilter() }]
-    const [totals, locatedTotals, rows, zoneGroups] = await Promise.all([
+    const box = parseSaleMapBox(getQuery(event).bbox)
+    const inBox = box ? [...located, { $match: saleMapBoxFilter(box) }] : located
+    const sort = propertySalesSort(query)
+    const sortFields = Object.fromEntries(Object.keys(sort).map(field => [field, 1]))
+    const [totals, locatedTotals, rows, zoneGroups, boxTotals] = await Promise.all([
       PropertySaleCatalogModel.aggregate([...stages, { $count: 'total' }])
         .collation(PROPERTY_SALES_COLLATION)
         .option({ maxTimeMS: 10000 }),
@@ -34,12 +54,15 @@ export default defineEventHandler(async (event): Promise<PropertySalesMapRespons
         .collation(PROPERTY_SALES_COLLATION)
         .option({ maxTimeMS: 10000 }),
       PropertySaleCatalogModel.aggregate([
-        ...located,
-        { $sort: propertySalesSort(query) },
-        { $limit: MAX_POINTS },
-        { $project: propertySaleSummaryProjection },
+        ...inBox,
+        // Only a pin's fields and the sort's own cross the sort: every located advert goes
+        // through it, and whole documents (description, photos) were most of its weight.
+        { $project: { ...propertySaleMapPointProjection, ...sortFields } },
+        { $sort: sort },
+        { $limit: SALE_MAP_MAX_POINTS },
+        { $project: propertySaleMapPointProjection },
       ])
-        // Same unprojected sort as the list above, over the located adverts.
+        // The same order as the list, over the located adverts; it may still spill to disk.
         .allowDiskUse(true)
         .collation(PROPERTY_SALES_COLLATION)
         .option({ maxTimeMS: 10000 }),
@@ -65,29 +88,16 @@ export default defineEventHandler(async (event): Promise<PropertySalesMapRespons
       ])
         .collation(PROPERTY_SALES_COLLATION)
         .option({ maxTimeMS: 10000 }),
+      box
+        ? PropertySaleCatalogModel.aggregate([...inBox, { $count: 'total' }])
+            .collation(PROPERTY_SALES_COLLATION)
+            .option({ maxTimeMS: 10000 })
+        : null,
     ])
-    const points = rows.map(publicPropertySaleSummary).flatMap(row =>
-      row.geo
-        ? [
-            {
-              key: row.key,
-              lat: row.geo.lat,
-              lng: row.geo.lng,
-              precision: row.geo.precision,
-              price: row.price,
-              image: row.image,
-              title: row.title,
-              bedrooms: row.bedrooms,
-              bathrooms: row.bathrooms,
-              area: row.areas[query.areaBasis],
-              areaBasis: query.areaBasis,
-              neighborhood: row.neighborhood,
-              locality: row.locality,
-              department: row.department,
-            },
-          ]
-        : []
-    )
+    const points = rows.flatMap(row => {
+      const point = publicPropertySaleMapPoint(row)
+      return point ? [point] : []
+    })
     setResponseHeader(event, 'cache-control', 'public, max-age=60, s-maxage=120')
     return {
       points,
@@ -107,8 +117,9 @@ export default defineEventHandler(async (event): Promise<PropertySalesMapRespons
       }),
       total: Number(totals[0]?.total) || 0,
       located: Number(locatedTotals[0]?.total) || 0,
+      inArea: boxTotals ? Number(boxTotals[0]?.total) || 0 : null,
       shown: points.length,
-      limit: MAX_POINTS,
+      limit: SALE_MAP_MAX_POINTS,
     }
   } catch (error) {
     console.error('[api/property-sales/mapa] failed', error)

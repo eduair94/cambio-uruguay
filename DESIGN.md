@@ -791,6 +791,9 @@ and one had already lost the rule that kept its source line at the foot.
 | A listing in a directory (autos, PCs, products)  | `.cu-listing-card`, with `--product` for products (The Listing Card)        | `listingCards.test.ts`        |
 | A property listing                               | `property/Card` (The Property Card)                                         | —                             |
 | One listing over its list                        | `directory/QuickView`                                                       | —                             |
+| Where a directory’s listings come from           | `directory/CoverageLink` + `directory/CoverageDialog` (popup, never a jump) | `coveragePopup.test.ts`       |
+| The bar of a full-screen map                     | `directory/MapBar` (filters, count, chips, way to the list)                 | `rentalsMap.test.ts`          |
+| The panel of a map’s selected point              | `map/DetailPanel` (side panel; a sheet on a phone; or docked)               | —                             |
 | A short note where a list would be               | `.cu-note`                                                                  | `stylePrimitives.test.ts`     |
 | A formula line (terms and operators)             | `.cu-formula` + `.cu-term` (`.cu-term-law`, `.cu-term-result`)              | `stylePrimitives.test.ts`     |
 | Price bands by variant (new / used)              | `equipar/VariantBands`                                                      | —                             |
@@ -1053,6 +1056,18 @@ the product; facts that wrap). A directory adds only what sets it apart under it
   removable chips, and the way to the list. It is a site surface with Quiet Lift, not a border: a
   1px border is lost against the streets. Applying a filter keeps the visitor in full screen; Esc
   and Back close what is on top first (the filters, then the point's panel, then full screen).
+- **A map never searches behind the visitor's back.** A search with more located listings than
+  the map draws says so above the map, and once the visitor moves the camera it offers one button,
+  bottom-centre: «Buscar en esta zona» (`saleMapOffersSearch` in
+  `app/utils/propertySalesMap.ts`). One request per press; panning alone asks for nothing, and the
+  chosen area is a removable chip in the bar. With every located listing already drawn the button
+  never appears.
+- **Full screen on a desktop is a map and its list.** From 1100px the frame gives a column to the
+  listings on screen (the `aside` slot of `LocationsMap`, which moves the map's controls and
+  framing out from under it), in the order of the search; pointing at a card marks its marker and
+  the other way round, and the selected listing opens in that same column with a way back to the
+  list. On a phone the selected listing is a sheet over the map (`map/DetailPanel`), with the
+  photo beside the facts so the card fits without hiding the map.
 - **A marker says its number.** On a map of things with a price the marker is a pill with the
   price (`label` on the marker), in theme surface and ink over the light tiles, Action Blue when
   selected and muted once opened; a mute dot makes the visitor tap every point to read it. Groups

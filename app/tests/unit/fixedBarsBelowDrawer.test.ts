@@ -16,7 +16,12 @@ import { describe, expect, it } from 'vitest'
 // above Leaflet's control corners (`.leaflet-top, .leaflet-bottom { z-index: 1000 }`).
 
 const APP = resolve(__dirname, '../..')
-const FILES = ['pages/alquileres/[key].vue', 'components/rentals/MapPropertyDetail.vue']
+const FILES = [
+  'pages/alquileres/[key].vue',
+  'components/rentals/MapPropertyDetail.vue',
+  // The shared frame of a map's selected-point panel (the sale map): the same sheet on a phone.
+  'components/map/DetailPanel.vue',
+]
 const BELOW_APP_BAR = 1003
 const LEAFLET_CONTROLS = 1000
 
@@ -47,8 +52,9 @@ const fixedRules = FILES.flatMap(file =>
 )
 
 describe('fixed bars of the rental pages stay below the navigation drawer', () => {
-  it('finds the two fixed bars it guards', () => {
+  it('finds the three fixed bars it guards', () => {
     expect(fixedRules.map(r => r.selector).sort()).toEqual([
+      '.map-detail:not(.map-detail--docked)',
       '.rental-map-detail',
       '.rental-page__mobile-action',
     ])
@@ -65,6 +71,8 @@ describe('fixed bars of the rental pages stay below the navigation drawer', () =
   it('keeps the map card above the Leaflet controls and the rental bar above the sticky sections', () => {
     const mapCard = fixedRules.find(r => r.selector === '.rental-map-detail')!
     expect(mapCard.zIndex).toBeGreaterThan(LEAFLET_CONTROLS)
+    const sharedCard = fixedRules.find(r => r.selector === '.map-detail:not(.map-detail--docked)')!
+    expect(sharedCard.zIndex).toBeGreaterThan(LEAFLET_CONTROLS)
 
     const sections = rulesOf('pages/alquileres/[key].vue')
       .map(rule => Number(declaration(rule.body, 'z-index')))

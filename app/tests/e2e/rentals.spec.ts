@@ -1574,7 +1574,7 @@ test.describe('rental directory', () => {
       .poll(() => mapRequests.get(page)!.at(-1)?.searchParams.get('monthlyMax'))
       .toBe('25000')
     expect(mapRequests.get(page)!.length).toBeGreaterThan(requestsBefore)
-    const chips = bar.locator('.rental-map-bar__chips .v-chip')
+    const chips = bar.locator('.map-bar__chips .v-chip')
     await expect(chips).toHaveCount(1)
     await expect(page.getByTestId('rental-map-filters')).toContainText('(1)')
     await page.screenshot({ path: info.outputPath('mapa-completa-filtro-390.png') })
@@ -1691,7 +1691,7 @@ test.describe('rental directory', () => {
     await expect(budget).toBeVisible()
     expect((await budget.boundingBox())!.height).toBeLessThan(40)
     expect(
-      await bar.locator('.rental-map-bar__chips').evaluate(row => row.scrollWidth > row.clientWidth)
+      await bar.locator('.map-bar__chips').evaluate(row => row.scrollWidth > row.clientWidth)
     ).toBe(true)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
     await page.screenshot({ path: info.outputPath('mapa-completa-chips-390.png') })

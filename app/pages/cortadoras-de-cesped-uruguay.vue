@@ -30,6 +30,11 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
           {{ leadCount }}
         </template>
       </p>
+      <!-- De dónde salen los avisos y cuántos trajo cada fuente, en un popup: «Cómo leer estos
+           datos» queda debajo de una lista que crece al bajar. -->
+      <DirectoryCoverageLink anchor="como-leer" @open="coverageOpen = true">
+        Fuentes y cobertura
+      </DirectoryCoverageLink>
     </header>
 
     <!-- Los tres tipos a un toque: es la primera pregunta de quien llega («¿tractor o cortadora?»),
@@ -268,7 +273,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
     </section>
 
     <!-- ── Cómo leer estos datos ──────────────────────────────────────────── -->
-    <section class="hub-section">
+    <section id="como-leer" class="hub-section">
       <h2 class="cu-section-title">Cómo leer estos datos</h2>
       <ul class="guide-list">
         <li>
@@ -293,8 +298,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
           original, que se abre en otra pestaña.
         </li>
         <li v-if="sourcesLine">
-          Fuentes leídas en la última corrida: {{ sourcesLine }}. Ninguna declara haber leído todo
-          el mercado, así que el conteo es de avisos vistos y no de máquinas en venta en Uruguay.
+          Fuentes leídas en la última corrida: {{ sourcesLine }}. {{ COVERAGE_LIMIT_NOTE }}
         </li>
       </ul>
     </section>
@@ -337,6 +341,22 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
       Esto es una comparación de precios pedidos en avisos públicos, con su fecha. No es una
       tasación ni una recomendación de compra, y no dice si una máquina anda.
     </VAlert>
+    <DirectoryCoverageDialog
+      v-model:open="coverageOpen"
+      anchor="como-leer"
+      title="Fuentes y cobertura"
+      lead="Son precios pedidos en avisos vigentes, no precios de venta cerrados. Cada fila dice cuántos avisos trajo esa fuente en la última corrida."
+      :total="payload.coverage ? payload.coverage.listings.toLocaleString('es-UY') : ''"
+      total-label="Avisos vigentes"
+      :total-note="readAt ? `Última lectura el ${readAt}` : undefined"
+      :unavailable="
+        payload.status === 'preparing'
+          ? 'El relevamiento está arrancando: todavía no publicamos ningún aviso.'
+          : 'No pudimos leer el directorio en este momento. Probá de nuevo en unos minutos.'
+      "
+      :sources="coverageRows"
+      :notes="[COVERAGE_LIMIT_NOTE]"
+    />
   </VContainer>
 </template>
 
@@ -344,6 +364,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
 import { VPagination } from 'vuetify/components'
 import { useDisplay } from 'vuetify'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
+import { coverageRowsFromReads } from '~/utils/directoryCoverageRows'
 import { trackFilterChanges } from '~/utils/directoryFilterTracking'
 import type { FaqItem } from '~/utils/faqAnswers'
 import {
@@ -351,6 +372,7 @@ import {
   CORTACESPED_KIND_PLURAL,
   CORTACESPED_KINDS,
   CORTACESPED_PATH,
+  CORTACESPED_RUN_NAMES,
   CORTACESPED_SORT_ITEMS,
   cortacespedEmptyList,
   cortacespedFilterChips,
@@ -464,6 +486,24 @@ const leadCount = computed(() => {
 })
 
 const sourcesLine = computed(() => cortacespedSourcesLine(payload.value.coverage))
+/** Lo mismo en «Cómo leer estos datos» y en el popup de fuentes: se escribe una vez. */
+const COVERAGE_LIMIT_NOTE =
+  'Ninguna declara haber leído todo el mercado, así que el conteo es de avisos vistos y no de máquinas en venta en Uruguay.'
+
+// «Fuentes y cobertura» (components/directory/CoverageDialog.vue): una fila por fuente que la
+// corrida leyó, con los avisos que trajo. La corrida no publica la fecha de cada fuente.
+const coverageOpen = ref(false)
+const coverageRows = computed(() =>
+  coverageRowsFromReads(
+    (payload.value.coverage?.runs ?? []).map(run => ({
+      id: run.key,
+      name: CORTACESPED_RUN_NAMES[run.key] ?? run.key,
+      listings: run.listings,
+      ok: run.ok,
+    })),
+    { number: value => value.toLocaleString('es-UY'), date: cortacespedLongDate }
+  )
+)
 
 const SORT_NOTES: Partial<Record<CortacespedSort, string>> = {
   corte: 'Ordenado por ancho de corte: sólo entran los avisos que lo declaran.',

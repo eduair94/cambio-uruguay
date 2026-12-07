@@ -54,8 +54,12 @@
         <!-- Al pasar de aviso se anuncia también cuál es, no sólo su número. -->
         <span class="d-sr-only" aria-live="polite">{{ title }}</span>
         <template v-if="review">
-          <!-- Los guardados, con cuántos van: el lugar donde se compara lo que se juntó. -->
+          <!-- Los guardados, con cuántos van: el lugar donde se compara lo que se juntó.
+               La insignia va apoyada en la esquina del corazón y no flotando fuera de él: el botón
+               redondo recorta lo que se sale de su círculo, y flotando quedaba pegada al borde de
+               arriba del diálogo, cortada (medido el 7/12/2026 a 390 px: insignia en y = 0). -->
           <VBtn
+            class="quick-view__saved"
             variant="text"
             icon
             :aria-label="t('savedList', { n: savedCount })"
@@ -67,7 +71,8 @@
               :model-value="savedCount > 0"
               :content="savedCount"
               color="primary"
-              floating
+              offset-x="1"
+              offset-y="1"
               max="99"
             >
               <VIcon icon="mdi-heart-outline" />
@@ -906,6 +911,11 @@ watch(listingId, () => {
   align-items: center;
   gap: 4px;
   padding: 8px 8px 0 20px;
+}
+/* Con dos cifras la insignia es más ancha que el círculo del botón: que no la recorte. La onda del
+   toque sigue contenida (su contenedor tiene su propio recorte). */
+.quick-view__saved {
+  overflow: visible;
 }
 .quick-view__position {
   flex: 1;

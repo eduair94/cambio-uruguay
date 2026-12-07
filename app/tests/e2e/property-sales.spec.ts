@@ -194,24 +194,34 @@ async function setup(page: Page, theme = 'dark') {
         ),
       })
     }
-    if (url.pathname.endsWith('/mapa'))
+    // The list beside the full-screen map asks for the cards of the pins on screen, by id.
+    if (url.pathname.endsWith('/tarjetas')) {
+      const asked = (url.searchParams.get('keys') || '').split(',')
       return route.fulfill({
         contentType: 'application/json',
         body: JSON.stringify({
-          points: properties.slice(0, 2).map(p => ({
-            key: p.key,
-            ...p.geo,
-            price: p.price,
-            image: p.image,
-            title: p.title,
-            bedrooms: p.bedrooms,
-            bathrooms: p.bathrooms,
-            area: 60,
-            areaBasis: 'built',
-            neighborhood: p.neighborhood,
-            locality: p.locality,
-            department: p.department,
-          })),
+          items: properties
+            .filter(p => asked.includes(p.key))
+            .map(({ description, images, amenities, ...p }) => p),
+        }),
+      })
+    }
+    if (url.pathname.endsWith('/mapa')) {
+      // Light pins: what a pin writes and announces, nothing of the card.
+      const points = properties.slice(0, 2).map(p => ({
+        key: p.key,
+        ...p.geo,
+        price: p.price,
+        propertyType: p.propertyType,
+        bedrooms: p.bedrooms,
+        neighborhood: p.neighborhood,
+        locality: p.locality,
+        department: p.department,
+      }))
+      return route.fulfill({
+        contentType: 'application/json',
+        body: JSON.stringify({
+          points,
           zones: [
             {
               department: 'Montevideo',
@@ -223,10 +233,12 @@ async function setup(page: Page, theme = 'dark') {
           ],
           total: 8,
           located: 2,
+          inArea: url.searchParams.has('bbox') ? points.length : null,
           shown: 2,
-          limit: 400,
+          limit: 3000,
         }),
       })
+    }
     if (url.searchParams.get('maxPrice') === '170000')
       await new Promise(resolve => setTimeout(resolve, 1000))
     return route.fulfill({ contentType: 'application/json', body: JSON.stringify(result(url)) })
@@ -372,35 +384,150 @@ for (const width of [320, 390])
     ).toBeTruthy()
     await page.screenshot({ path: `../.sdd-property-sales-mobile-${width}.png`, fullPage: false })
   })
-// The map panel takes the shared property card (components/property/Card.vue): a row with the photo
-// on the left both on the phone and, below 1200 px, under the map. Until 2026-12-03 the panel kept
-// its own `.sale-card` grid rules, which beat the card's layout.
+// What a pin announces to somebody who cannot see the map: price, type, rooms and place. The pin
+// itself writes only the price («U$S 150k»).
+const FIRST_PIN = 'U$S 150.000 · Apartamento · 2 dormitorios · Cordón · Montevideo'
+// Found by its `title`: the pin's own text adds the short price to its accessible name.
+const firstPin = (page: Page) => page.locator(`.casa-pin[title="${FIRST_PIN}"]`)
+// A capture is for a person to look at: the fades of a pin, a card or a popup end first.
+async function capture(page: Page, name: string) {
+  await page.waitForTimeout(400)
+  await page.screenshot({ path: test.info().outputPath(name) })
+}
+async function openMap(page: Page) {
+  if ((page.viewportSize()?.width ?? 1440) < 960)
+    await page.getByTestId('sale-view-trigger').click()
+  else await page.getByRole('button', { name: 'Mapa', exact: true }).click()
+  await page.locator('.casa-pin, .marker-cluster').first().waitFor({ state: 'visible' })
+  if (await page.locator('.marker-cluster').count())
+    await page.locator('.marker-cluster').first().click()
+  return firstPin(page)
+}
+// The chosen advert opens INSIDE the map frame (since 2026-12-07; it used to open below the map):
+// a sheet over the map on the phone, with the photo beside the facts so the whole card fits, and a
+// panel on the right on a desktop, with the photo on top. Both take the shared property card.
 for (const width of [390, 1100])
-  test(`map panel card at ${width}px is a row, photo beside the facts`, async ({ page }) => {
+  test(`map panel at ${width}px opens inside the map with the shared card`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await setup(page, width < 960 ? 'dark' : 'light')
-    if (width < 960) await page.getByTestId('sale-view-trigger').click()
-    else await page.getByRole('button', { name: 'Mapa', exact: true }).click()
-    await page.locator('.casa-pin, .marker-cluster').first().waitFor({ state: 'visible' })
-    if (await page.locator('.marker-cluster').count())
-      await page.locator('.marker-cluster').first().click()
-    await page
-      .getByRole('button', {
-        name: 'U$S 150.000 · Apartamento de prueba 1 con terraza en Cordón',
-        exact: true,
-      })
-      .click()
-    const card = page.locator('.sale-map__panel .sale-card')
+    const pin = await openMap(page)
+    await expect(pin.locator('.map-pill__text')).toHaveText('U$S 150k')
+    await pin.click()
+    const panel = page.locator('.sale-map__panel')
+    const card = panel.locator('.sale-card')
     await expect(card).toBeVisible()
-    await card.scrollIntoViewIfNeeded()
     const photo = (await card.locator('.property-card__photo').boundingBox())!
     const main = (await card.locator('.property-card__main').boundingBox())!
-    expect(photo.x + photo.width).toBeLessThanOrEqual(main.x)
-    expect(Math.abs(photo.y - main.y)).toBeLessThan(24)
+    const frame = (await page.locator('.sale-map__frame').boundingBox())!
+    const box = (await panel.boundingBox())!
+    if (width < 960) {
+      expect(photo.x + photo.width).toBeLessThanOrEqual(main.x)
+      expect(Math.abs(photo.y - main.y)).toBeLessThan(24)
+      // A sheet at the bottom of the window: the map stays visible above it.
+      expect(box.y).toBeGreaterThan(160)
+      expect(box.y + box.height).toBeLessThanOrEqual(900)
+    } else {
+      expect(photo.y + photo.height).toBeLessThanOrEqual(main.y + 1)
+      // Inside the frame, on its right edge, leaving a good part of the map on view, and the
+      // pin it belongs to is not under it.
+      expect(box.x - frame.x).toBeGreaterThanOrEqual(frame.width * 0.4)
+      expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width)
+      expect(box.y).toBeGreaterThanOrEqual(frame.y)
+      expect(box.y + box.height).toBeLessThanOrEqual(frame.y + frame.height + 1)
+      const pinBox = (await pin.boundingBox())!
+      expect(pinBox.x + pinBox.width).toBeLessThanOrEqual(box.x)
+    }
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
     ).toBeTruthy()
-    await page.screenshot({ path: test.info().outputPath(`sale-map-card-${width}.png`) })
+    await capture(page, `sale-map-card-${width}.png`)
+  })
+
+// Full screen: the bar with the page's own filters, the list that follows what is on screen and
+// «Buscar en esta zona».
+test('full-screen map: filter bar, list beside the map and search this area', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await setup(page, 'light')
+  await openMap(page)
+  await capture(page, 'sale-map-embedded-1440.png')
+  const frame = page.locator('.locations-map-frame')
+  await page.getByRole('button', { name: 'Ver el mapa en pantalla completa' }).click()
+  await expect(frame).toHaveClass(/locations-map-frame--fullscreen/)
+  await expect(page.getByTestId('sale-map-count')).toContainText(/^\s*2\s+avisos/)
+
+  // The list beside the map: the two adverts on screen, with photo and title.
+  const rail = page.getByTestId('sale-map-rail')
+  await expect(rail).toContainText('2 avisos en esta parte del mapa')
+  await expect(rail.locator('.sale-card')).toHaveCount(2)
+  await expect(rail).toContainText('Apartamento de prueba 1 con terraza en Cordón')
+  // The map makes room for it: no pin sits under the list.
+  const railBox = (await rail.boundingBox())!
+  for (const pin of await page.locator('.casa-pin').all()) {
+    const box = (await pin.boundingBox())!
+    expect(box.x + box.width).toBeLessThanOrEqual(railBox.x)
+  }
+  // Pointing at a card marks its pin.
+  await rail.locator('.sale-card').first().hover()
+  await expect(page.locator('.casa-pin--hover')).toHaveCount(1)
+  await capture(page, 'sale-map-fullscreen-1440.png')
+
+  // A pin opens the advert in the list's column, and «back» returns to the list.
+  await firstPin(page).click()
+  const panel = page.locator('.sale-map__panel')
+  await expect(panel).toContainText('Gastos comunes / mes')
+  await capture(page, 'sale-map-fullscreen-detail-1440.png')
+  await panel.getByRole('button', { name: 'Volver a la lista del mapa', exact: true }).click()
+  await expect(rail.locator('.sale-card')).toHaveCount(2)
+
+  // The filters of the page open above the map, and applying keeps the map on screen.
+  await page.getByTestId('sale-map-filters').click()
+  const dialog = page.getByRole('dialog', { name: 'Filtros' })
+  await expect(dialog).toBeVisible()
+  await dialog.getByLabel('Precio hasta', { exact: true }).fill('400000')
+  await dialog.getByTestId('sale-filter-apply').click()
+  await expect(page).toHaveURL(/maxPrice=400000/)
+  await expect(dialog).not.toBeVisible()
+  await expect(frame).toHaveClass(/locations-map-frame--fullscreen/)
+  await expect(page.locator('.map-bar__chips')).toContainText('400.000')
+  await capture(page, 'sale-map-fullscreen-filtered-1440.png')
+
+  // Moving the map never searches by itself; with every located advert drawn it offers nothing.
+  await expect(page.getByTestId('sale-map-search-here')).toHaveCount(0)
+  await page.getByTestId('sale-map-list').click()
+  await expect(frame).toHaveCount(0)
+  await expect(page).not.toHaveURL(/view=mapa/)
+  await expect(page.locator('[data-sale-key]')).toHaveCount(8)
+})
+
+// «Fuentes y cobertura» is a popup (components/directory/CoverageDialog.vue), the same on every
+// directory. It used to be a link to the bottom of the page: the screen jumped and showed nothing.
+for (const width of [390, 1440])
+  test(`sources and coverage open as a popup at ${width}px, without moving the page`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await setup(page, width < 960 ? 'dark' : 'light')
+    const open = page.getByTestId('coverage-open')
+    // setup() applies the filters, and the page travels to its results; Playwright, in turn,
+    // scrolls to what it clicks. So the link is brought on screen first, and what is measured is
+    // where the link sits in the window: the popup blocks the page's scroll while it is open.
+    await page.waitForTimeout(500)
+    await open.evaluate(element => element.scrollIntoView({ block: 'center' }))
+    const top = () => open.evaluate(element => element.getBoundingClientRect().top)
+    const before = await top()
+    await open.click()
+    const dialog = page.getByTestId('coverage-dialog')
+    await expect(dialog).toBeVisible()
+    await expect(dialog).toContainText('Fuentes y cobertura')
+    await expect(page.getByTestId('coverage-dialog-total')).toContainText('8')
+    await expect(page.getByTestId('coverage-dialog-source-infocasas')).toContainText('InfoCasas')
+    expect(Math.abs((await top()) - before)).toBeLessThan(2)
+    expect(new URL(page.url()).hash).toBe('')
+    await capture(page, `sale-coverage-${width}.png`)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(open).toBeFocused()
+    expect(Math.abs((await top()) - before)).toBeLessThan(2)
   })
 test('desktop saved comparison, source costs, map point and zone navigation', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
@@ -456,10 +583,7 @@ test('desktop saved comparison, source costs, map point and zone navigation', as
   await page.getByRole('button', { name: 'Mapa', exact: true }).click()
   await expect(page.locator('.locations-map.leaflet-container')).toBeVisible()
   await expect(page.getByText('2 de 8 avisos tienen ubicación publicada')).toBeVisible()
-  const point = page.getByRole('button', {
-    name: 'U$S 150.000 · Apartamento de prueba 1 con terraza en Cordón',
-    exact: true,
-  })
+  const point = firstPin(page)
   await page.locator('.casa-pin, .marker-cluster').first().waitFor({ state: 'visible' })
   if (await page.locator('.marker-cluster').count())
     await page.locator('.marker-cluster').first().click()
@@ -554,12 +678,7 @@ test('mobile map opens visible own details; empty favourites stay empty and stor
   await page.locator('.casa-pin, .marker-cluster').first().waitFor({ state: 'visible' })
   if (await page.locator('.marker-cluster').count())
     await page.locator('.marker-cluster').first().click()
-  await page
-    .getByRole('button', {
-      name: 'U$S 150.000 · Apartamento de prueba 1 con terraza en Cordón',
-      exact: true,
-    })
-    .click()
+  await firstPin(page).click()
   await expect(
     page.locator('.sale-map__panel').getByRole('heading', { name: 'Datos publicados', exact: true })
   ).toBeInViewport()
@@ -570,12 +689,7 @@ test('mobile map opens visible own details; empty favourites stay empty and stor
     .getByRole('button', { name: 'Cerrar', exact: true })
     .click()
   await expect(page.locator('.sale-map__panel')).toHaveCount(0)
-  await expect(
-    page.getByRole('button', {
-      name: 'U$S 150.000 · Apartamento de prueba 1 con terraza en Cordón',
-      exact: true,
-    })
-  ).toBeFocused()
+  await expect(firstPin(page)).toBeFocused()
 })
 
 // Modo repaso (docs/app/MODO_REPASO.md): la foto de la tarjeta abre la vista rápida común; Guardar
@@ -617,6 +731,97 @@ test('la foto abre la vista rápida: guardar usa los favoritos, ocultar saca el 
   await page.getByTestId('hidden-notice-all').click()
   await expect(page.locator('[data-sale-key]:visible')).toHaveCount(8)
 })
+
+// The applied filters wrap on a phone. They used to slide sideways in one row (1,263 px inside
+// 334 with five filters), which hid most of them; and the floating label of the yield floor
+// touched the selector above it once the floor dropped to its own row. A chip that explains
+// itself says only its value, so two of them share a row.
+for (const width of [320, 390])
+  test(`mobile ${width}: applied filters wrap and the yield floor keeps air above it`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await setup(page, 'light')
+    await page.evaluate(() =>
+      (document.getElementById('__nuxt') as any).__vue_app__.config.globalProperties.$router.push({
+        query: {
+          department: 'Maldonado',
+          locality: 'Punta del Este',
+          type: 'apartamento',
+          bedrooms: '2',
+          maxPrice: '400000',
+          rent: 'season',
+          minYield: '3',
+        },
+      })
+    )
+    const chips = page.getByRole('group', { name: 'Filtros aplicados' })
+    await expect(chips.locator('.v-chip')).toHaveCount(7)
+    await expect(chips).toContainText('Rendimiento mínimo de un enero: 3 %')
+    expect(
+      await chips
+        .locator('.v-chip')
+        .evaluateAll(nodes => nodes.map(node => node.textContent!.trim()))
+    ).toEqual([
+      'Maldonado',
+      'Punta del Este',
+      'Apartamento',
+      '2 dormitorios',
+      'Precio hasta: 400.000',
+      'Rentabilidad: alquiler de temporada',
+      'Rendimiento mínimo de un enero: 3 %',
+    ])
+    const row = await chips.evaluate(node => {
+      const box = node.getBoundingClientRect()
+      const items = [...node.querySelectorAll('.v-chip')].map(chip => {
+        const own = chip.getBoundingClientRect()
+        const close = chip.querySelector('.v-chip__close')!.getBoundingClientRect()
+        return {
+          inside: own.left >= box.left - 1 && own.right <= box.right + 1,
+          top: Math.round(own.top),
+          height: own.height,
+          close: Math.min(close.width, close.height),
+        }
+      })
+      return {
+        slides: node.scrollWidth > node.clientWidth,
+        rows: new Set(items.map(item => item.top)).size,
+        inside: items.every(item => item.inside),
+        height: Math.min(...items.map(item => item.height)),
+        close: Math.min(...items.map(item => item.close)),
+      }
+    })
+    expect(row.slides).toBe(false)
+    expect(row.inside).toBe(true)
+    // Two short ones share a row: seven filters never take seven rows.
+    expect(row.rows).toBeGreaterThan(1)
+    expect(row.rows).toBeLessThan(7)
+    // A finger still finds each cross: a 36 px square in a 36 px chip, rows 8 px apart.
+    expect(row.height).toBeGreaterThanOrEqual(36)
+    expect(row.close).toBeGreaterThanOrEqual(36)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width
+    )
+    // A cross names what it removes, and removes only that.
+    await chips.getByRole('button', { name: 'Quitar filtro: Punta del Este', exact: true }).click()
+    await expect(page).not.toHaveURL(/locality=/)
+    await expect(chips.locator('.v-chip')).toHaveCount(6)
+
+    // The floor sits on its own row here; its label floats above the field and stays clear of
+    // the selector.
+    const air = await page.locator('.sale-rent-lens').evaluate(node => {
+      const toggle = node.querySelector('.v-btn-toggle')!.getBoundingClientRect()
+      const label = node
+        .querySelector('.sale-rent-lens__floor .v-field-label--floating')!
+        .getBoundingClientRect()
+      return label.top - toggle.bottom
+    })
+    expect(air).toBeGreaterThanOrEqual(8)
+    await page
+      .locator('.sales-directory__toolbar')
+      .evaluate(node => window.scrollTo(0, window.scrollY + node.getBoundingClientRect().top - 72))
+    await capture(page, `sale-chips-lens-${width}.png`)
+  })
 
 // «Rentabilidad por alquiler» (docs/app/PROPERTY_YIELD.md): apagada no filtra ni agrega nada;
 // encendida deja los avisos con esa estimación, cada tarjeta lleva sus cifras, los órdenes son los

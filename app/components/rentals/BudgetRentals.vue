@@ -167,6 +167,15 @@
             <p>{{ t('emptyHint') }}</p>
             <VBtn variant="tonal" @click="clear">{{ t('clear') }}</VBtn>
           </div>
+          <!-- Mientras llega la respuesta, la forma de las tarjetas que van a venir: un lugar
+               vacío se lee como «no hay avisos». -->
+          <LoadingState
+            v-if="pending && !data?.items.length"
+            variant="skeleton"
+            type="list-item-avatar-three-line@4"
+            min-height="420px"
+            :label="t('searching')"
+          />
           <DirectoryResultsLoading :busy="pending && !!data?.items.length" :label="t('searching')">
             <div ref="resultsList" class="budget-list">
               <FeedEdge :feed="feed" edge="top" />
@@ -344,10 +353,14 @@ const query = computed(() => normalizeRentalBudgetQuery(route.query))
 const agencyName = useAgencySelection(() => query.value.agency)
 const params = computed(() => rentalBudgetQueryToParams(query.value))
 const requestKey = computed(() => JSON.stringify(params.value))
+// `lazy`: el servidor sigue esperando la respuesta (el HTML sale con sus avisos), pero al llegar
+// por la pestaña «Alquileres económicos» el componente se dibuja YA, con su estado de carga. Sin
+// esto el `await` dejaba el lugar en blanco hasta que contestaba la API: medido el 7/12/2026 en
+// producción, entre 5 y 15 s sin nada en pantalla, y se leía como «no hay avisos».
 const { data, pending, error, refresh } = await useAsyncData<RentalBudgetResponse>(
   'rental-budget',
   () => $fetch('/api/rentals/budget', { query: availability.withRevision(params.value) }),
-  { watch: [requestKey] }
+  { watch: [requestKey], lazy: true }
 )
 const pageItems = computed(() => (pending.value ? [] : (data.value?.items ?? [])))
 // "Cargar más al bajar" (composables/useInfiniteFeed.ts): la lista recorre `feed.items`.
