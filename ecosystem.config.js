@@ -381,6 +381,18 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Las fotos de Facebook Marketplace de los directorios (docs/app/FB_FOTOS.md): lee la ficha
+      // de cada aviso con la sesión de respaldo, copia TODAS sus fotos a 960 px al bucket de B2 que
+      // sirve fotos.cambio-uruguay.com y guarda la descripción, el estado y la marca en APP DB
+      // `fbitemphotos`. Primero lo que alguien abrió en la vista rápida. Sin FB_PHOTOS_B2_* no hace nada.
+      name: "currency-fb-photos",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_fb_photos.js",
+      cron_restart: "41 * * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Medidor de uso de la API (claves de empresas, classes/apikeys/): copia el hash de Redis de
       // ayer y de hoy a Mongo `api_usage_days` y anota el último uso de cada clave. Fuera de la API
       // porque currency-server es cluster ×2 y nada programado puede vivir adentro.

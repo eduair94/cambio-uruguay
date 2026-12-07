@@ -11,7 +11,7 @@
 // strict enough to refuse Google's fallback answer — the centroid of a single street.
 //
 // Pure: no network, no database. The reader (sync_rentals_detail.ts) and the harvester call it.
-import { fbNodes } from "../facebook/graphql";
+import { facebookItemNode } from "../facebook/item";
 import { rentalDescription } from "./details";
 import { neighborhoodFromText } from "./neighborhoods";
 import { canonicalDepartment, flatten } from "./normalize";
@@ -38,10 +38,10 @@ const text = (value: unknown): string | null => (typeof value === "string" && va
 
 /** The item page's listing node, or `found: false`. The seller node is never read. */
 export function fbRentalDetailFromTexts(id: string, texts: readonly string[], readAt: string): FbRentalDetail {
-  const nodes = fbNodes(texts, node => node.id === id && !!node.listing_price && (!!node.redacted_description || !!node.location));
+  const node = facebookItemNode(id, texts);
   const empty: FbRentalDetail = { id, readAt, found: false, title: null, description: "", pinCity: null, pinPostal: null, pinLat: null, pinLng: null, isLive: true };
-  if (!nodes.length) return empty;
-  const node = Object.assign({}, ...nodes);
+  // A page that carried the title but neither the text nor the pin is read again later.
+  if (!node?.listing_price || (!node.redacted_description && !node.location)) return empty;
   const geo = node.location?.reverse_geocode_detailed;
   return {
     ...empty,

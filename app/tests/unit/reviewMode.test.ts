@@ -39,12 +39,18 @@ describe('nunca sólo el gesto', () => {
 })
 
 describe('un gesto por zona', () => {
-  it('deslizar pasa de aviso sólo si empezó en el texto, nunca en la foto', () => {
-    expect(shell).toContain('bodyEl.value?.contains(target)')
-    expect(shell).toContain('startsInHorizontalScroller(target, bodyEl.value)')
+  // Desde el 7/12/2026 la ficha corta no pasa de aviso al deslizar: se disparaba al querer bajar y
+  // quien no lo sabía veía cambiar el aviso sin entender por qué. Pasar de aviso son los botones
+  // Anterior y Siguiente con su palabra; deslizar queda sólo en las cartas, donde es el gesto
+  // declarado (https://claude.ai/artifact/BqhFqohKDFN8fbN7zBEmWD).
+  it('la ficha corta no pasa de aviso al deslizar; las cartas sí', () => {
+    expect(shell).not.toContain('usePointerSwipe')
+    expect(shell).not.toContain('startsInHorizontalScroller')
+    expect(deck).toContain('swipe')
   })
-  it('el texto conserva el scroll vertical del navegador', () => {
-    expect(shell).toMatch(/\.quick-view--compact \.quick-view__body \{\s*touch-action: pan-y;/)
+  it('en el celular Anterior y Siguiente van abajo, con su palabra', () => {
+    expect(shell).toMatch(/class="quick-view__nav-btn"[\s\S]*?\{\{ t\('prevShort'\) \}\}/)
+    expect(shell).toMatch(/\{\{ t\('nextShort'\) \}\}/)
   })
   it('la carta no deja que la página se mueva de costado', () => {
     expect(deck).toMatch(/\.swipe-deck__card \{[^}]*touch-action: pan-y;/)

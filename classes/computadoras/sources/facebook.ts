@@ -7,7 +7,7 @@
 // a propósito: una lista partida en palabras y en bandas de precio llega más hondo que una sola
 // (docs de alquileres: «Una lista es un ranking que Facebook corta»).
 import type { MarketplaceCard } from "../../facebook/cards";
-import { fbNodes } from "../../facebook/graphql";
+import { facebookItemNode } from "../../facebook/item";
 import type { MarketplaceSearch } from "../../facebook/search";
 import type { FacebookComputerDetail, RawComputerListing } from "../types";
 
@@ -90,8 +90,7 @@ export function facebookRaw(card: MarketplaceCard, day: string): RawComputerList
  * propio aviso dice que se vendió, está pausado o ya no está en Marketplace.
  */
 export function facebookDetailFromTexts(id: string, texts: readonly string[], readAt: string): FacebookComputerDetail {
-  const nodes = fbNodes(texts, (node) => node.id === id && (!!node.redacted_description || !!node.marketplace_listing_title || node.is_sold !== undefined));
-  const node = nodes.find((candidate) => candidate.redacted_description) ?? nodes[0] ?? null;
+  const node = facebookItemNode(id, texts);
   if (!node) return { id, readAt, found: false, description: null, attributes: {}, createdAt: null, gone: false };
   const attributes: Record<string, string> = {};
   for (const attribute of Array.isArray(node.attribute_data) ? node.attribute_data : []) {
