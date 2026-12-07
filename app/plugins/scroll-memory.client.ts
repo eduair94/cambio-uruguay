@@ -1,4 +1,9 @@
-import { pauseScrollRecording, recordScroll, resumeScrollRecording } from '~/utils/scrollRestore'
+import {
+  notePopstate,
+  pauseScrollRecording,
+  recordScroll,
+  resumeScrollRecording,
+} from '~/utils/scrollRestore'
 
 /**
  * La posición real de cada entrada del historial, para que «atrás» vuelva adonde estaba la persona
@@ -22,6 +27,16 @@ export default defineNuxtPlugin(() => {
   // `router.options.ts`), lo que se scrollee es de la página que se va.
   router.beforeEach((to, from) => {
     if (to.path !== from.path) pauseScrollRecording()
+  })
+  window.addEventListener('popstate', event => notePopstate(event.state))
+  /*
+   * vue-router anota la posición de la entrada que se deja sólo en modo 'manual', y Nuxt deja
+   * 'auto' hasta la segunda navegación interna; un popup que se cierra también lo devuelve a
+   * 'auto' (`utils/overlayHistory.ts`). `beforeResolve` corre después de todas las guardas
+   * —también la que desapila los popups— y justo antes de escribir el historial.
+   */
+  router.beforeResolve(() => {
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'
   })
   router.afterEach((_to, _from, failure) => {
     if (failure) resumeScrollRecording()

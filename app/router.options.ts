@@ -5,6 +5,7 @@ import {
   beginScrollRestore,
   endScrollRestore,
   holdScrollAnchoring,
+  poppedScroll,
   recordedScroll,
   resumeScrollRecording,
   waitForRoom,
@@ -20,6 +21,8 @@ export default <RouterConfig>{
   scrollBehavior(to, from, savedPosition) {
     const nuxtApp = useNuxtApp()
     const hashBehavior = useRouter().options?.scrollBehaviorType ?? 'auto'
+    // Se consume en toda navegación, así un `popstate` viejo no se confunde con éste.
+    const popped = poppedScroll(window.history.state)
     if (to.path.replace(/\/$/, '') === from.path.replace(/\/$/, '')) {
       resumeScrollRecording()
       if (from.hash && !to.hash) return { left: 0, top: 0 }
@@ -34,10 +37,11 @@ export default <RouterConfig>{
     if (allowsTop === false) return false
     if (from === START_LOCATION) return position(to, from, savedPosition, hashBehavior)
 
-    // La posición medida por nosotros gana a la de vue-router, que lee 0 con un popup abierto.
-    const recorded = savedPosition ? recordedScroll(window.history.state) : undefined
+    // La posición medida por nosotros gana a la de vue-router, que lee 0 con un popup abierto, y
+    // la reemplaza cuando no hay ninguna: un Atrás hacia una entrada guardada en modo 'auto'.
+    const recorded = savedPosition ? recordedScroll(window.history.state) : popped
     const saved =
-      savedPosition && recorded !== undefined ? { ...savedPosition, top: recorded } : savedPosition
+      recorded !== undefined ? { left: savedPosition?.left ?? 0, top: recorded } : savedPosition
     beginScrollRestore(Boolean(saved))
     const release = saved ? holdScrollAnchoring() : null
     return new Promise(resolve => {

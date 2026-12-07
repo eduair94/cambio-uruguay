@@ -4,7 +4,9 @@ import { glob } from 'glob'
 import { describe, expect, it } from 'vitest'
 import {
   hasRoomFor,
+  notePopstate,
   pauseScrollRecording,
+  poppedScroll,
   recordedScroll,
   recordScroll,
   resumeScrollRecording,
@@ -62,8 +64,42 @@ describe('our own record of each history entry', () => {
   })
 })
 
+describe('a back navigation without a vue-router position', () => {
+  const list = { position: 26, current: '/motos-usadas-uruguay' }
+  const listing = { position: 27, current: '/motos-usadas-uruguay/aviso/ml-1' }
+
+  it('uses the measured position when the navigation lands on the popped entry', () => {
+    recordScroll(list, 2432, false)
+    notePopstate(list)
+    expect(poppedScroll(list)).toBe(2432)
+    // Se consume: la navegación siguiente no hereda el popstate.
+    expect(poppedScroll(list)).toBeUndefined()
+  })
+
+  it('ignores a popstate followed by a push elsewhere (a popup closing before «Ver ficha»)', () => {
+    recordScroll(list, 2432, false)
+    notePopstate(list)
+    expect(poppedScroll(listing)).toBeUndefined()
+    expect(poppedScroll(list)).toBeUndefined()
+  })
+
+  it('keeps vue-router recording positions from the first navigation', () => {
+    const plugin = read('plugins/scroll-memory.client.ts')
+    expect(plugin).toMatch(/beforeResolve\([\s\S]*scrollRestoration = 'manual'/)
+    expect(plugin).toMatch(/notePopstate\(/)
+    expect(read('router.options.ts')).toMatch(/poppedScroll\(/)
+  })
+})
+
 describe('the router waits for the page before restoring', () => {
   const options = read('router.options.ts')
+
+  it('is actually loaded: Nuxt only finds <srcDir>/app/router.options.ts on its own', () => {
+    // Del 7/12 hasta este arreglo el archivo existía y producción corría el de fábrica.
+    expect(read('nuxt.config.ts')).toMatch(
+      /'pages:routerOptions'[\s\S]{0,200}new URL\('\.\/router\.options\.ts'/
+    )
+  })
 
   it('replaces the default scrollBehavior with the waiting one', () => {
     expect(options).toMatch(/scrollBehavior\(/)

@@ -1034,6 +1034,12 @@ export default defineNuxtConfig({
   },
 
   hooks: {
+    // Nuxt busca `<srcDir>/app/router.options.ts`, y acá srcDir es este directorio: la carpeta
+    // `app/app/` no existe y crearla la volvería el srcDir de Nuxt 4. Sin este registro el archivo
+    // de la raíz no se cargaba y producción seguía con el `scrollBehavior` de fábrica (7/12/2026).
+    'pages:routerOptions'({ files }) {
+      files.push({ path: fileURLToPath(new URL('./router.options.ts', import.meta.url)) })
+    },
     'nitro:config'(config) {
       // Nitro's development worker needs its own entry and IPC bridge for HMR.
       // Only production workers join PM2's shared socket after warming SSR.
