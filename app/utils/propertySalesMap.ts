@@ -1,5 +1,5 @@
 import type { GeoBox } from './mapFit'
-import type { PropertySaleMoney } from './propertySales'
+import { propertySaleLocaleTag, type PropertySaleMoney } from './propertySales'
 
 /**
  * What the sale map needs that the list does not: the price written short enough to fit on a pin,
@@ -13,9 +13,6 @@ import type { PropertySaleMoney } from './propertySales'
 export const SALE_MAP_MAX_POINTS = 3000
 /** Cards the list beside the map asks for at once (server/api/property-sales/tarjetas.get.ts). */
 export const SALE_MAP_CARDS_MAX = 24
-
-const LOCALE_TAG = { en: 'en-US', pt: 'pt-BR' } as const
-const localeTag = (locale: string) => LOCALE_TAG[locale as keyof typeof LOCALE_TAG] ?? 'es-UY'
 
 /**
  * The price on a pin: «U$S 173k», «U$S 1,25M».
@@ -31,9 +28,9 @@ export function propertySalePinLabel(price: PropertySaleMoney, locale = 'es'): s
   if (!(amount >= 1000)) return `${symbol} ${Math.round(amount || 0)}`
   // 999.500 rounds to «1.000k»: from there it is written in millions.
   if (amount < 999_500) return `${symbol} ${Math.round(amount / 1000)}k`
-  const millions = new Intl.NumberFormat(localeTag(locale), { maximumFractionDigits: 2 }).format(
-    amount / 1_000_000
-  )
+  const millions = new Intl.NumberFormat(propertySaleLocaleTag(locale), {
+    maximumFractionDigits: 2,
+  }).format(amount / 1_000_000)
   return `${symbol} ${millions}M`
 }
 

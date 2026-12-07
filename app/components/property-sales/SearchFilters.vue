@@ -265,6 +265,7 @@ import {
 import {
   normalizePropertySalesQuery,
   PROPERTY_SALES_AMENITIES,
+  propertySaleNumber,
   type PropertySalesQuery,
   type PropertySalesResponse,
 } from '~/utils/propertySales'
@@ -282,7 +283,7 @@ const emit = defineEmits<{
   location: [query: PropertySalesQuery]
   closed: []
 }>()
-const { t } = useI18n({ useScope: 'local', messages: propertySalesMessages })
+const { t, locale } = useI18n({ useScope: 'local', messages: propertySalesMessages })
 const field = { variant: 'outlined', density: 'comfortable', hideDetails: true } as const
 const checks = ['parking', 'furnished', 'photos'] as const
 const draft = ref(normalizePropertySalesQuery(props.query as unknown as Record<string, unknown>))
@@ -319,7 +320,7 @@ const bathroomItems = computed(() => [
 ])
 const facetItems = (key: keyof PropertySalesResponse['facets']) =>
   props.facets[key].map(item => ({
-    title: `${item.value} (${item.count.toLocaleString()})`,
+    title: `${item.value} (${propertySaleNumber(item.count, locale)})`,
     value: item.value,
   }))
 // Pantalla completa en el teléfono, cajón de fin de línea en la tablet: la forma, la transición y
