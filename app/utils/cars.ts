@@ -233,6 +233,25 @@ export const CAR_SOURCE_RULES: Record<
   },
 }
 export const CAR_SOURCES_PUBLIC = Object.keys(CAR_SOURCE_RULES) as PublicCarSource[]
+/**
+ * What this directory's analytics may say besides the name of a filter: only options of fixed lists
+ * that the query itself checks against (`utils/directoryFilterTracking.ts`). Brands, models, prices,
+ * places and text travel without a value. Keyed by URL parameter.
+ */
+export const CAR_TRACKED_VALUES: Readonly<Record<string, readonly string[]>> = {
+  fuel: CAR_FUELS,
+  transmission: CAR_TRANSMISSIONS,
+  body: CAR_BODY_TYPES,
+  size: CAR_SIZES,
+  color: CAR_COLORS,
+  department: CAR_DEPARTMENTS,
+  seller: CAR_SELLERS,
+  source: CAR_SOURCES_PUBLIC,
+  sinceDays: CAR_SINCE_STEPS.map(String),
+  // The defaults (12.000 km, SOA) never reach the URL: going back to them reads as «clear».
+  costKm: CAR_COST_KM.filter(km => km !== CAR_COST_DEFAULT_KM).map(String),
+  cover: CAR_COST_COVERS.filter(cover => cover !== 'soa'),
+}
 
 export function carSafePermalink(source: PublicCarSource, url: unknown): string {
   return typeof url === 'string' && CAR_SOURCE_RULES[source].permalink.test(url) ? url : ''

@@ -367,7 +367,7 @@ import { VPagination } from 'vuetify/components'
 import { useDisplay } from 'vuetify'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import { coverageRowsFromReads } from '~/utils/directoryCoverageRows'
-import { trackFilterChanges } from '~/utils/directoryFilterTracking'
+import { trackFilterChanges, trackSortChange } from '~/utils/directoryFilterTracking'
 import type { FaqItem } from '~/utils/faqAnswers'
 import {
   COMPUTADORAS_PATH,
@@ -388,6 +388,8 @@ import {
   type ComputerListResponse,
   type ComputerQuery,
   type ComputerSort,
+  COMPUTER_SORTS,
+  COMPUTER_TRACKED_VALUES,
 } from '~/utils/computadoras'
 
 // Directorio: filtros + grilla con el ancho del marco, como autos (`.container_custom--wide`).
@@ -543,9 +545,13 @@ const trackedParams = (next: ComputerQuery) => {
 }
 function update(next: ComputerQuery) {
   filtersOpen.value = false
-  // Todo cambio de filtro pasa por acá: qué filtro, por nombre y sin valor
-  // (utils/directoryFilterTracking.ts). La carga de la página no pasa, así que no cuenta.
-  trackFilterChanges(track, 'computadoras', trackedParams(query.value), trackedParams(next))
+  // Todo cambio de filtro pasa por acá: qué filtro, por nombre, y el valor sólo si es una opción de
+  // una lista fija; y el orden, si cambió (utils/directoryFilterTracking.ts). La carga de la página
+  // no pasa, así que no cuenta.
+  trackFilterChanges(track, 'computadoras', trackedParams(query.value), trackedParams(next), {
+    values: COMPUTER_TRACKED_VALUES,
+  })
+  trackSortChange(track, 'computadoras', query.value.orden, next.orden, COMPUTER_SORTS)
   router.replace({ query: computerQueryParams(next) })
 }
 

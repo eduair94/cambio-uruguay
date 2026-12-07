@@ -356,6 +356,26 @@ export const COMPUTER_TIER_LABEL = Object.freeze({
 export type ComputerTier = keyof typeof COMPUTER_TIER_LABEL
 /** Publicados en los últimos N días. */
 export const COMPUTER_SINCE_STEPS = Object.freeze([1, 3, 7, 30] as const)
+/**
+ * What this directory's analytics may say besides the name of a filter: only options of fixed lists
+ * that the query itself checks against (`utils/directoryFilterTracking.ts`). Brands, models, prices,
+ * places and text travel without a value. Keyed by URL parameter.
+ */
+export const COMPUTER_TRACKED_VALUES: Readonly<Record<string, readonly string[]>> = {
+  tipo: COMPUTER_TIPOS,
+  marca: ['intel', 'amd', 'apple'],
+  ramMin: COMPUTER_RAM_ACCEPTED.map(String),
+  fuente: Object.keys(COMPUTER_SOURCE_LABEL),
+  dias: COMPUTER_SINCE_STEPS.map(String),
+  cpuAnio: COMPUTER_CPU_YEAR_STEPS.map(String),
+  ramTipo: COMPUTER_RAM_TYPES,
+  discoMin: COMPUTER_DISK_STEPS.map(String),
+  pantalla: Object.keys(COMPUTER_SCREEN_SIZES),
+  vramMin: COMPUTER_VRAM_STEPS.map(String),
+  estado: Object.keys(COMPUTER_CONDITION_LABEL),
+  vendedor: Object.keys(COMPUTER_SELLER_LABEL),
+  evidencia: Object.keys(COMPUTER_TIER_LABEL),
+}
 /** Los veredictos que cuentan como «pide menos que sus piezas». */
 export const COMPUTER_BELOW_VERDICTS: readonly ComputerPublicVerdict[] = Object.freeze([
   'muy-por-debajo',

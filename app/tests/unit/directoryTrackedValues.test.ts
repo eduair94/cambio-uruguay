@@ -1,0 +1,159 @@
+import { describe, expect, it } from 'vitest'
+import {
+  carsQueryParams,
+  CAR_SORTS,
+  CAR_TRACKED_VALUES,
+  normalizeCarsQuery,
+} from '../../utils/cars'
+import {
+  computerNormalizeQuery,
+  computerQueryParams,
+  COMPUTER_SORTS,
+  COMPUTER_TRACKED_VALUES,
+} from '../../utils/computadoras'
+import {
+  cortacespedNormalizeQuery,
+  cortacespedQueryParams,
+  CORTACESPED_TRACKED_SORTS,
+  CORTACESPED_TRACKED_VALUES,
+} from '../../utils/cortacesped'
+import { trackedValue } from '../../utils/directoryFilterTracking'
+import {
+  motoNormalizeQuery,
+  motoQueryParams,
+  MOTO_SORTS,
+  MOTO_TRACKED_VALUES,
+} from '../../utils/motos'
+import {
+  normalizePropertySalesQuery,
+  propertySalesQueryToParams,
+  PROPERTY_SALES_TRACKED_SORTS,
+  PROPERTY_SALES_TRACKED_VALUES,
+} from '../../utils/propertySales'
+import {
+  normalizeRentalQuery,
+  rentalQueryToParams,
+  RENTAL_TRACKED_SORTS,
+  RENTAL_TRACKED_VALUES,
+} from '../../utils/rentals'
+
+// Lo que cada directorio deja viajar a GA4 además del nombre del filtro: opciones de listas fijas.
+// Cada valor declarado tiene que ser uno que la consulta acepta y escribe en la URL tal cual, con el
+// mismo nombre de parámetro; si no, el evento hablaría de un valor que la página no usa.
+type Directory = {
+  name: string
+  values: Readonly<Record<string, readonly string[]>>
+  sorts: readonly string[]
+  sortParam: string
+  /** Los parámetros que el visitante escribe o que salen de los datos: nunca con valor. */
+  free: readonly string[]
+  roundTrip: (input: Record<string, unknown>) => Record<string, string>
+}
+
+const DIRECTORIES: Directory[] = [
+  {
+    name: 'alquileres',
+    free: ['q', 'department', 'neighborhood', 'neighborhoods', 'agency', 'sinPalabras', 'priceMax'],
+    values: RENTAL_TRACKED_VALUES,
+    sorts: RENTAL_TRACKED_SORTS,
+    sortParam: 'sort',
+    // `distancia` sólo vale con un punto de referencia.
+    roundTrip: input =>
+      rentalQueryToParams(normalizeRentalQuery({ refLat: -34.9, refLng: -56.16, ...input }), {
+        includeReference: false,
+      }),
+  },
+  {
+    name: 'ventas',
+    free: ['q', 'department', 'locality', 'neighborhood', 'agency', 'seller', 'minPrice'],
+    values: PROPERTY_SALES_TRACKED_VALUES,
+    sorts: PROPERTY_SALES_TRACKED_SORTS,
+    sortParam: 'sort',
+    roundTrip: input => propertySalesQueryToParams(normalizePropertySalesQuery(input)),
+  },
+  {
+    name: 'autos',
+    free: ['q', 'brand', 'model', 'priceMax', 'kmMax'],
+    values: CAR_TRACKED_VALUES,
+    sorts: CAR_SORTS,
+    sortParam: 'sort',
+    roundTrip: input => carsQueryParams(normalizeCarsQuery(input)),
+  },
+  {
+    name: 'motos',
+    free: ['q', 'marca', 'modelo', 'departamento', 'precioMaxUsd'],
+    values: MOTO_TRACKED_VALUES,
+    sorts: MOTO_SORTS,
+    sortParam: 'sort',
+    roundTrip: input => motoQueryParams(motoNormalizeQuery(input)),
+  },
+  {
+    name: 'computadoras',
+    free: ['q', 'familia', 'linea', 'marcaEquipo', 'departamento', 'procesador', 'placa'],
+    values: COMPUTER_TRACKED_VALUES,
+    sorts: COMPUTER_SORTS,
+    sortParam: 'orden',
+    roundTrip: input => computerQueryParams(computerNormalizeQuery(input)),
+  },
+  {
+    name: 'cortacesped',
+    free: ['q', 'marca', 'motorMarca', 'vendedor', 'departamento', 'precioMaxUsd'],
+    values: CORTACESPED_TRACKED_VALUES,
+    sorts: CORTACESPED_TRACKED_SORTS,
+    sortParam: 'orden',
+    roundTrip: input => cortacespedQueryParams(cortacespedNormalizeQuery(input)),
+  },
+]
+
+// Un tipo solo se escribe `type`; dos o más, `types`.
+const LIST_ONLY = new Set(['alquileres:types'])
+
+describe.each(DIRECTORIES)('$name', ({ name, values, sorts, sortParam, free, roundTrip }) => {
+  it('cada valor declarado es una opción que la consulta acepta tal cual', () => {
+    for (const [param, options] of Object.entries(values)) {
+      expect(options.length, `${name}.${param} sin opciones`).toBeGreaterThan(0)
+      if (LIST_ONLY.has(`${name}:${param}`)) {
+        const pair = [...options].sort().slice(0, 2).join(',')
+        expect(roundTrip({ [param]: pair })[param], `${name}.${param}=${pair}`).toBe(pair)
+        continue
+      }
+      for (const option of options)
+        expect(roundTrip({ [param]: option })[param], `${name}.${param}=${option}`).toBe(option)
+    }
+  })
+
+  it('cada orden declarado es uno que la consulta acepta', () => {
+    const fallback = roundTrip({})[sortParam]
+    expect(fallback, 'el orden por defecto no va en la URL').toBeUndefined()
+    const accepted = sorts.filter(sort => roundTrip({ [sortParam]: sort })[sortParam] === sort)
+    // Todos menos el de por defecto, que no se escribe.
+    expect(accepted.length).toBe(sorts.length - 1)
+  })
+
+  it('no deja viajar texto libre, precios ni lugares escritos a mano', () => {
+    for (const param of free) expect(Object.keys(values), `${name}.${param}`).not.toContain(param)
+  })
+})
+
+describe('trackedValue', () => {
+  const allowed = ['nafta', 'diesel', 'hibrido']
+
+  it('una opción de la lista viaja tal cual', () => {
+    expect(trackedValue(allowed, 'nafta')).toBe('nafta')
+    expect(trackedValue(['4', '6'], 6)).toBe('6')
+  })
+
+  it('una lista viaja separada por coma si todas sus partes son opciones', () => {
+    expect(trackedValue(allowed, 'diesel,nafta')).toBe('diesel,nafta')
+    expect(trackedValue(allowed, ['diesel', 'nafta'])).toBe('diesel,nafta')
+    expect(trackedValue(allowed, 'diesel,Pocitos')).toBeUndefined()
+  })
+
+  it('sin lista, vacío o pasado de 100 caracteres no viaja', () => {
+    expect(trackedValue(undefined, 'nafta')).toBeUndefined()
+    expect(trackedValue(allowed, '')).toBeUndefined()
+    expect(trackedValue(allowed, [])).toBeUndefined()
+    const long = Array.from({ length: 40 }, (_, n) => `opcion${n}`)
+    expect(trackedValue(long, long.join(','))).toBeUndefined()
+  })
+})

@@ -116,10 +116,17 @@ abrirse. Hasta el 20/11/2026 los clics de los dos bloques se leían como `conten
    | Valor del filtro | Evento | `filter_value` |
    | Orden del directorio | Evento | `sort` |
 
-   `filter_value` y `sort` sólo llevan opciones de menús declaradas en listas cerradas
-   (`app/utils/directoryFilterTracking.ts`; hoy sólo ventas: alquiler, piso y órdenes, ver
-   `docs/app/PROPERTY_YIELD.md`). Los otros directorios mandan filtro sin valor y no mandan orden
-   hasta que declaren sus listas. No son retroactivas: los datos empiezan el 7/12/2026.
+   `filter_value` y `sort` sólo llevan opciones de listas fijas que la propia consulta valida
+   (`app/utils/directoryFilterTracking.ts`). Cada directorio declara las suyas junto a su consulta:
+   `PROPERTY_SALES_TRACKED_*` (ventas: alquiler, piso, órdenes; ver `docs/app/PROPERTY_YIELD.md`),
+   `RENTAL_TRACKED_*`, `CAR_TRACKED_VALUES` + `CAR_SORTS`, `MOTO_TRACKED_VALUES` + `MOTO_SORTS`,
+   `COMPUTER_TRACKED_VALUES` + `COMPUTER_SORTS` y `CORTACESPED_TRACKED_*`. Una lista (varios
+   combustibles, varias garantías) viaja separada por coma si todas sus partes son opciones, y nada
+   que pase de 100 caracteres, que GA4 cortaría. Marca, modelo, barrio, departamento escrito a mano,
+   precios y texto viajan sin valor: `app/tests/unit/directoryTrackedValues.test.ts` exige que cada
+   valor declarado sea uno que la consulta acepta tal cual y que los campos libres no estén. El
+   orden se cuenta sólo cuando cambia. No son retroactivas: ventas desde el 7/12/2026, los otros
+   directorios desde el 8/12/2026.
 2. En Exploraciones, filtrar país Uruguay y comparar móvil/escritorio y canal de sesión. Usar
    ventanas equivalentes de 28 días, evitando interpretar la llegada de esta instrumentación
    como una mejora de comportamiento. Nunca sumar usuarios únicos de filas diferentes.

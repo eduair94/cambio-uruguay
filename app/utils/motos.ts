@@ -316,6 +316,20 @@ export const MOTO_FUEL_LABEL: Readonly<Record<MotoPublicFuel, string>> = Object.
   hibrida: 'Híbrida',
   diesel: 'Diésel',
 })
+/**
+ * What this directory's analytics may say besides the name of a filter: only options of fixed lists
+ * that the query itself checks against (`utils/directoryFilterTracking.ts`). Brands, models, prices,
+ * places and text travel without a value. Keyed by URL parameter.
+ */
+export const MOTO_TRACKED_VALUES: Readonly<Record<string, readonly string[]>> = {
+  cilindrada: MOTO_DISPLACEMENT_BUCKETS.map(bucket => bucket.id),
+  tipo: Object.keys(MOTO_TYPE_LABEL),
+  combustible: Object.keys(MOTO_FUEL_LABEL),
+  vendedor: ['dealer', 'private'],
+  color: MOTO_COLORS,
+  dias: MOTO_SINCE_STEPS.map(String),
+  fuente: Object.keys(MOTO_SOURCE_LABEL),
+}
 
 export const MOTO_SELLER_LABEL = Object.freeze({
   dealer: 'Agencia',

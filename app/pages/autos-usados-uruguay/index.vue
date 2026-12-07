@@ -362,10 +362,12 @@ import {
   type CarSort,
   type CarsQuery,
   type CarsResponse,
+  CAR_SORTS,
+  CAR_TRACKED_VALUES,
 } from '~/utils/cars'
 import { carInsuranceFuelClaim, type CarCostPreference } from '~/utils/carOwnership'
 import type { PublicCarListing } from '~/utils/carsPublic'
-import { trackFilterChanges } from '~/utils/directoryFilterTracking'
+import { trackFilterChanges, trackSortChange } from '~/utils/directoryFilterTracking'
 
 // Directorio: filtros + grilla con el ancho del marco (layouts/default.vue, `.container_custom--wide`).
 definePageMeta({ wide: true })
@@ -583,9 +585,13 @@ const track = useTrack()
 function update(next: CarsQuery) {
   filtersOpen.value = false
   const params = carsQueryParams(next)
-  // Todo cambio de filtro pasa por acá: qué filtro, por nombre y sin valor
-  // (utils/directoryFilterTracking.ts). La carga de la página no pasa, así que no cuenta.
-  trackFilterChanges(track, 'autos', carsQueryParams(query.value), params)
+  // Todo cambio de filtro pasa por acá: qué filtro, por nombre, y el valor sólo si es una opción de
+  // una lista fija; y el orden, si cambió (utils/directoryFilterTracking.ts). La carga de la página
+  // no pasa, así que no cuenta.
+  trackFilterChanges(track, 'autos', carsQueryParams(query.value), params, {
+    values: CAR_TRACKED_VALUES,
+  })
+  trackSortChange(track, 'autos', query.value.sort, next.sort, CAR_SORTS)
   return router.replace({ query: params })
 }
 
