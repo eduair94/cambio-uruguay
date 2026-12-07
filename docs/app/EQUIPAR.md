@@ -189,6 +189,13 @@ menciona en la nota de cocina, sin cifra propia.
 2. **Banda por percentiles de la propia categoría+variante**, reusando `classes/precios/plausibility.ts`
    sin tocarlo. Bajo p10/3 se borra; entre p10/3 y p10/2 queda `suspect` — se ve, dice por qué, y no
    encabeza. Un factor fijo no sirve: el spread real de un sartén no es el de una heladera.
+   **Y bajo la vigésima parte de la MEDIANA también queda `suspect`** (`PLACEHOLDER_PRICE_RATIO`,
+   desde el 7/12/2026): los precios de relleno de Marketplace vienen en grupo y arrastran al p10 con
+   ellos. Medido ese día sobre los directorios publicados: ~100 filas de Facebook ahí y ninguna
+   marcada — «$ 1» es el «consultame» de Marketplace (46 sommiers usados, sábanas, vajilla), «$ 20»
+   un monopatín o un futón escrito en miles, «$ 14» un Smart TV de 55". La mediana necesita que se
+   mueva la mitad del grupo. Vale para todo consumidor del registro (movilidad, cortadoras,
+   productos-vida).
 3. **Nuevo y usado jamás se promedian.** Dos bandas, siempre, y el cribado corre por condición —si no,
    el mercado de usados entero cae bajo la línea de sospecha del nuevo.
 4. **El ahorro exige las dos patas**: nuevo ≥ 8 observaciones, usado ≥ 5. Si falta una, la fila dice
