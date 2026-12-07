@@ -49,12 +49,19 @@
           @clear="emit('clear')"
         />
         <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
-          <h2 :id="anchorId" class="text-h6 mb-0 eq-anchor">
-            {{ data ? `${data.total.toLocaleString('es-UY')} avisos` : 'Avisos' }}
-            <span v-if="data?.suspect" class="text-caption text-medium-emphasis eq-suspect">
-              (+{{ data.suspect }} con precio dudoso, fuera de la lista)
-            </span>
-          </h2>
+          <!-- El conteo y, a su lado, de dónde sale: «Fuentes y cobertura» abre un popup porque
+               la sección que lo explica queda debajo de una lista que crece al bajar. -->
+          <div class="d-flex flex-wrap align-center gc-4 gr-0">
+            <h2 :id="anchorId" class="text-h6 mb-0 eq-anchor">
+              {{ data ? `${data.total.toLocaleString('es-UY')} avisos` : 'Avisos' }}
+              <span v-if="data?.suspect" class="text-caption text-medium-emphasis eq-suspect">
+                (+{{ data.suspect }} con precio dudoso, fuera de la lista)
+              </span>
+            </h2>
+            <DirectoryCoverageLink :anchor="coverageAnchor" @open="coverageOpen = true">
+              Fuentes y cobertura
+            </DirectoryCoverageLink>
+          </div>
           <!-- Guardados y orden juntos, a la derecha del título (y debajo cuando no entran). -->
           <div class="d-flex align-center ga-2">
             <!-- Lo guardado desde la vista rápida (modo repaso). En equipar es «Mi lista», que ya
@@ -81,7 +88,7 @@
         <slot name="before-results" />
 
         <VAlert v-if="error" type="warning" variant="outlined" class="mb-4">
-          El directorio se está actualizando. Probá de nuevo en unos minutos.
+          {{ UPDATING_NOTE }}
         </VAlert>
         <EmptyResults
           v-else-if="data && !data.items.length"
@@ -162,13 +169,27 @@
       :offset="feed.offset"
       :icon="reviewIcon"
     />
+    <DirectoryCoverageDialog
+      v-model:open="coverageOpen"
+      :anchor="coverageAnchor"
+      title="Fuentes y cobertura"
+      lead="Son precios pedidos en avisos, no precios de venta cerrados. Sólo se publica lo visto en los últimos cuatro días."
+      :total="data ? data.total.toLocaleString('es-UY') : ''"
+      :total-label="chips.length ? 'Avisos con estos filtros' : 'Avisos vigentes'"
+      :total-note="coverageReadAt ? `Última lectura el ${coverageReadAt}` : undefined"
+      :unavailable="UPDATING_NOTE"
+      :sources="coverageRows"
+      :notes="coverageNotes"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { VPagination } from 'vuetify/components'
 import { useDisplay } from 'vuetify'
+import type { CoverageSource } from '~/utils/directoryCoverage'
 import { equiparListingMark, equiparQuickView } from '~/utils/equiparQuickView'
+import { movilidadLongDate } from '~/utils/movilidad'
 import {
   EQUIPAR_LISTA_MAX,
   EQUIPAR_LISTA_PATH,
@@ -233,6 +254,45 @@ const sortItems = computed(() =>
     ? MOVILIDAD_PRODUCTOS_SORT_ITEMS
     : EQUIPAR_PRODUCTOS_SORT_ITEMS
 )
+const UPDATING_NOTE = 'El directorio se está actualizando. Probá de nuevo en unos minutos.'
+
+/*
+ * «Fuentes y cobertura» (components/directory/CoverageDialog.vue): de dónde salen los avisos de
+ * la lista y cuántos aporta cada fuente. Todo sale de la respuesta que la grilla ya tiene: el
+ * total, la fecha de la lectura y la faceta de fuentes, que el servidor cuenta con los demás
+ * filtros puestos y sin el de fuente.
+ */
+const coverageOpen = ref(false)
+// La sección del pie que el popup resume. Cada página que monta esta grilla tiene la de su
+// vertical (tests/unit/coveragePopup.test.ts lo vigila).
+const coverageAnchor = props.vertical === 'movilidad' ? 'metodo-title' : 'como-leer-title'
+const coverageReadAt = computed(() => movilidadLongDate(props.data?.generatedAt))
+const coverageRows = computed<CoverageSource[]>(() =>
+  (props.facets.fuentes ?? []).map(fuente => ({
+    id: fuente.slug,
+    name: fuente.name,
+    count: fuente.count.toLocaleString('es-UY'),
+    amount: fuente.count,
+  }))
+)
+const coverageNotes = computed(() => {
+  const notes: string[] = []
+  if (props.query.fuente) {
+    notes.push('Cada fuente muestra cuántos avisos tiene con los demás filtros puestos.')
+  } else if (props.chips.length) {
+    notes.push('Las cifras cuentan sólo los avisos que cumplen los filtros puestos.')
+  }
+  const suspect = props.data?.suspect ?? 0
+  if (suspect === 1) {
+    notes.push('Un aviso con precio dudoso quedó fuera de la lista.')
+  } else if (suspect > 1) {
+    notes.push(
+      `${suspect.toLocaleString('es-UY')} avisos con precio dudoso quedaron fuera de la lista.`
+    )
+  }
+  return notes
+})
+
 const filtersOpen = ref(false)
 // The drawer is mobile-only: if the window grows with it open, the column already shows the filters.
 watch(smAndDown, mobile => {

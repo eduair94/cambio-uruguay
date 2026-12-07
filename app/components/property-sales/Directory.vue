@@ -16,9 +16,14 @@
       <h1 class="cu-page-title">{{ t('title') }}</h1>
       <p>{{ t(smAndDown ? 'introShort' : 'intro') }}</p>
       <!-- Alquileres, oportunidades, zonas y comprar o alquilar están en la barra "En esta sección". -->
-      <div class="sales-directory__coverage-link">
-        <a href="#sales-coverage">{{ t('coverage') }}</a>
-      </div>
+      <!-- De dónde salen los avisos, en un popup: la sección queda debajo de una lista que crece
+           al bajar, y el salto hasta ahí no llegaba. -->
+      <DirectoryCoverageLink
+        class="sales-directory__coverage-link"
+        anchor="sales-coverage"
+        @open="coverageOpen = true"
+        >{{ t('coverage') }}</DirectoryCoverageLink
+      >
     </header>
     <div class="sales-directory__workspace cu-listing">
       <aside class="sales-directory__sidebar" :aria-label="t('filters')">
@@ -27,7 +32,7 @@
           :query="query"
           :facets="facetOverride || data?.facets || emptyFacets"
           :pending="pending"
-          :mobile="smAndDown"
+          :mobile="smAndDown || mapFullscreen"
           @search="applyFilters"
           @location="loadFacets"
           @closed="restoreFilterContext"
@@ -188,6 +193,20 @@
             <p>{{ t('savedHint') }}</p>
             <VBtn color="primary" @click="toggleSaved">{{ t('allListings') }}</VBtn>
           </div>
+          <!-- El mapa va antes que el estado de la lista: tiene su propio pedido, y cambiarlo por
+               el esqueleto en cada filtro lo desmontaba (se perdían la cámara y la pantalla
+               completa). -->
+          <PropertySalesMapBrowser
+            v-else-if="query.view === 'mapa'"
+            :query="effectiveQuery"
+            :chips="chips"
+            :filters-open="filtersOpen"
+            @list="setView('lista')"
+            @zone="selectZone"
+            @filters="openFilters"
+            @remove="removeFilter"
+            @fullscreen="mapFullscreen = $event"
+          />
           <VAlert
             v-else-if="error"
             type="error"
@@ -204,12 +223,6 @@
           >
             <DirectoryListingSkeleton shape="property" :label="t('loading')" :count="4" />
           </div>
-          <PropertySalesMapBrowser
-            v-else-if="query.view === 'mapa'"
-            :query="effectiveQuery"
-            @list="setView('lista')"
-            @zone="selectZone"
-          />
           <DirectoryResultsLoading
             v-else-if="data?.items.length"
             :busy="pending"
@@ -313,6 +326,23 @@
     <!-- Fuera del workspace: al lado de los filtros la columna mide ~400 px y la tabla no entra. -->
     <PropertySalesYieldZones />
     <PropertySalesComparison v-model:open="compareOpen" :items="compareItems" />
+    <DirectoryCoverageDialog
+      v-model:open="coverageOpen"
+      anchor="sales-coverage"
+      :title="t('coverage')"
+      :lead="t('coverageText')"
+      :total="data?.coverage ? data.coverage.listings.toLocaleString(locale) : ''"
+      :total-label="t('coverageTotalLabel')"
+      :total-note="
+        data?.coverage?.computedAt
+          ? t('coverageCounted', { date: date(data.coverage.computedAt) })
+          : undefined
+      "
+      :unavailable="t('coverageUnavailable')"
+      :sources="coverageRows"
+      :notes="[t('coverageFresh'), t('disclaimer')]"
+      :close-label="t('close')"
+    />
     <VSnackbar v-model="toastOpen" timeout="4000">{{ toast }}</VSnackbar>
     <RentalAlertDialogHost />
   </VContainer>
@@ -336,6 +366,7 @@ import { propertyCardPlace } from '~/utils/propertyCard'
 import { propertySaleSourceName, propertySalesMessages } from '~/utils/propertySalesMessages'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import { trackFilterChanges } from '~/utils/directoryFilterTracking'
+import type { CoverageSource } from '~/utils/directoryCoverage'
 const { t, locale } = useI18n({ useScope: 'local', messages: propertySalesMessages })
 const { t: globalT } = useI18n({ useScope: 'global' })
 const route = useRoute()
@@ -347,6 +378,9 @@ const savedOnly = useState('property-sales-saved-view', () => false)
 const compared = ref<string[]>([])
 const compareOpen = ref(false)
 const filtersOpen = ref(false)
+// Mapa a pantalla completa: los filtros pasan a ser popup en cualquier ancho (ver SearchFilters
+// arriba) y el foco y el scroll de la página dejan de moverse.
+const mapFullscreen = ref(false)
 const resultsHeading = ref<HTMLElement | null>(null)
 const facetOverride = ref<PropertySalesResponse['facets'] | null>(null)
 const emptyFacets: PropertySalesResponse['facets'] = {
@@ -488,6 +522,8 @@ const filterLabels: Record<string, string> = {
 }
 /** Los filtros que son un sí: el nombre alcanza, sin valor al lado. */
 const FLAG_FILTERS = ['agency', 'owner', 'parking', 'furnished', 'photos']
+/** Los que son una cifra: se escribe como en el resto de la página («400.000», no «400000»). */
+const NUMBER_FILTERS = ['minPrice', 'maxPrice', 'minArea', 'maxArea']
 function chipLabel(key: string, value: string): string {
   if (key === 'agency' && agencyName.value) return agencyName.value
   if (key === 'rent') return t(value === 'season' ? 'rentChipSeason' : 'rentChipAnnual')
@@ -502,7 +538,9 @@ function chipLabel(key: string, value: string): string {
       ? propertySaleSourceName(value)
       : key === 'minYield'
         ? `${value} %`
-        : value
+        : NUMBER_FILTERS.includes(key) && Number.isFinite(Number(value))
+          ? Number(value).toLocaleString(locale.value)
+          : value
   return `${name}: ${shown}`
 }
 const chips = computed(() =>
@@ -542,6 +580,11 @@ function openFilters(event: MouseEvent) {
 function restoreFilterContext() {
   facetController?.abort()
   facetOverride.value = null
+  // A pantalla completa los resultados SON el mapa: el foco vuelve a su barra y nada se mueve.
+  if (mapFullscreen.value) {
+    filterTrigger?.focus({ preventScroll: true })
+    return
+  }
   if (applied) {
     resultsHeading.value?.focus({ preventScroll: true })
     resultsHeading.value?.scrollIntoView({ block: 'start' })
@@ -556,7 +599,8 @@ async function applyFilters(next: PropertySalesQuery) {
   facetOverride.value = null
   await navigate(next)
   filtersOpen.value = false
-  if (!smAndDown.value) resultsHeading.value?.scrollIntoView({ block: 'start' })
+  if (!smAndDown.value && !mapFullscreen.value)
+    resultsHeading.value?.scrollIntoView({ block: 'start' })
 }
 function clearFilters() {
   facetController?.abort()
@@ -641,6 +685,18 @@ const date = (value: string) =>
     dateStyle: 'medium',
     timeZone: 'America/Montevideo',
   }).format(new Date(value))
+// «Fuentes y cobertura» (components/directory/CoverageDialog.vue): una fila por fuente leída, con
+// cuántos avisos aporta y cuándo se la leyó por última vez.
+const coverageOpen = ref(false)
+const coverageRows = computed<CoverageSource[]>(() =>
+  (data.value?.coverage?.sources ?? []).map(source => ({
+    id: source.key,
+    name: propertySaleSourceName(source.key),
+    count: source.listings.toLocaleString(locale.value),
+    amount: source.listings,
+    note: source.lastSeen ? `${t('read')}: ${date(source.lastSeen)}` : undefined,
+  }))
+)
 const shareUrl = computed(() => {
   const url = new URL(route.path, 'https://cambio-uruguay.com')
   const shareQuery = propertySalesQueryToParams(effectiveQuery.value)
@@ -666,6 +722,19 @@ watch(
   },
   { immediate: true }
 )
+// El mapa se fue (la lista, los guardados vacíos): con él su pantalla completa, y en escritorio
+// los filtros que estaban abiertos encima vuelven a ser la columna.
+watch(
+  () => query.value.view === 'mapa' && !savedEmpty.value,
+  shown => {
+    if (shown) return
+    mapFullscreen.value = false
+    if (!smAndDown.value) filtersOpen.value = false
+  }
+)
+watch(mapFullscreen, value => {
+  if (!value && !smAndDown.value) filtersOpen.value = false
+})
 onBeforeUnmount(() => facetController?.abort())
 useSeoMeta({
   title: () => t('title'),
@@ -765,12 +834,6 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
 }
 .sales-directory a {
   color: rgb(var(--v-theme-link));
-}
-.sales-directory__coverage-link a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  font-size: 0.83rem;
 }
 .sales-directory__workspace {
   display: grid;

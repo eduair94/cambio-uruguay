@@ -361,6 +361,8 @@ export const rentalMessages = {
     coverageText:
       'El índice se amplía con fuentes públicas que podemos leer de forma estable. Ningún portal cubre todo el mercado. Cada aviso conserva su enlace y fecha de última lectura.',
     coverageTotal: '{n} resultado visible en el índice | {n} resultados visibles en el índice',
+    coverageTotalLabel: 'Resultados visibles en el índice',
+    close: 'Cerrar',
     coverageProperties: '{n} resultado | {n} resultados',
     coverageScope:
       'Contamos los resultados visibles de todo el índice y de cada fuente, sin aplicar tus filtros. Sólo agrupamos avisos con la misma dirección exacta y unidad explícitamente identificada. Un mismo inmueble puede quedar en resultados separados si faltan datos. Un resultado presente en varios portales cuenta en cada fuente, por eso la suma puede superar el total.',
@@ -752,6 +754,8 @@ export const rentalMessages = {
     coverageText:
       'We expand the index using public sources we can read reliably. No portal covers the whole market. Every listing retains its source link and last reading date.',
     coverageTotal: '{n} visible result in the index | {n} visible results in the index',
+    coverageTotalLabel: 'Visible results in the index',
+    close: 'Close',
     coverageProperties: '{n} result | {n} results',
     coverageScope:
       'We count visible results across the entire index and for each source, independently of your filters. Listings are grouped only when they identify the same exact address and explicit unit. The same property may remain in separate results if details are missing. A result listed on multiple portals counts under each source, so source counts may add up to more than the total.',
@@ -1149,6 +1153,8 @@ export const rentalMessages = {
     coverageText:
       'Ampliamos o índice com fontes públicas que podemos ler de forma estável. Nenhum portal cobre todo o mercado. Cada anúncio mantém seu link e data de última leitura.',
     coverageTotal: '{n} resultado visível no índice | {n} resultados visíveis no índice',
+    coverageTotalLabel: 'Resultados visíveis no índice',
+    close: 'Fechar',
     coverageProperties: '{n} resultado | {n} resultados',
     coverageScope:
       'Contamos os resultados visíveis de todo o índice e de cada fonte, sem aplicar seus filtros. Agrupamos anúncios apenas com o mesmo endereço exato e unidade explicitamente identificada. Um mesmo imóvel pode ficar em resultados separados se faltarem dados. Um resultado presente em vários portais conta em cada fonte, por isso a soma pode superar o total.',

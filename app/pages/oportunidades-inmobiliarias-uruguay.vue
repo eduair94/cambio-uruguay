@@ -33,6 +33,22 @@ MOBILE: Persistent filter access, a side drawer, and comparables expanded inside
           metodología, que es de esta misma página.
         -->
         <a v-if="!budgetMode" href="#opportunity-method">{{ t('methodShort') }}</a>
+        <!--
+          Qué fuentes entraron al análisis y cuándo se leyeron, en un popup: la sección que lo
+          cuenta queda debajo de una lista que crece al bajar. En el teléfono va sólo el ícono,
+          al final de la oración: con el nombre escrito la intro pasa a un renglón más (la
+          cuenta con los anchos de Open Sans no cierra a 320, 360, 375 ni 390 px) y la primera
+          oportunidad deja de verse entera sin deslizar. El nombre sigue ahí para el lector de
+          pantalla.
+        -->
+        <DirectoryCoverageLink
+          v-if="!budgetMode"
+          anchor="opportunity-coverage"
+          @open="coverageOpen = true"
+        >
+          <span class="d-none d-md-inline">{{ t('coverageShort') }}</span>
+          <span class="d-sr-only d-md-none">{{ t('coverageShort') }}</span>
+        </DirectoryCoverageLink>
         <VBtn
           v-if="budgetMode && smAndDown"
           class="opportunities__share-mobile"
@@ -321,6 +337,22 @@ MOBILE: Persistent filter access, a side drawer, and comparables expanded inside
         </section>
       </div>
     </div>
+    <DirectoryCoverageDialog
+      v-if="!budgetMode"
+      v-model:open="coverageOpen"
+      anchor="opportunity-coverage"
+      :title="t('coverage')"
+      :lead="t('coverageHint')"
+      :total="coverageData ? number(coverageData.stats.analyzed) : ''"
+      :total-label="t('analyzedLabel')"
+      :total-note="
+        coverageData ? t('eligible', { n: number(coverageData.stats.eligible) }) : undefined
+      "
+      :unavailable="t(error && !unavailable ? 'error' : 'unavailable')"
+      :sources="coverageRows"
+      :notes="coverageNotes"
+      :close-label="t('close')"
+    />
     <VSnackbar v-model="showSnackbar" :timeout="5000">{{ snackbar }}</VSnackbar>
     <RentalAlertDialogHost />
   </VContainer>
@@ -334,6 +366,7 @@ import OpportunityFilters from '~/components/property-opportunities/Filters.vue'
 import OpportunityCard from '~/components/property-opportunities/OpportunityCard.vue'
 import RentalAlertButton from '~/components/rentals/RentalAlertButton.vue'
 import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vue'
+import type { CoverageSource } from '~/utils/directoryCoverage'
 import type { PropertyPreviewRequest } from '~/utils/photoViewer'
 import { propertyOpportunityMessages } from '~/utils/propertyOpportunityMessages'
 import {
@@ -428,6 +461,34 @@ const unavailable = computed(() => error.value?.statusCode === 503)
 const number = (value: number) => opportunityNumber(value, locale.value)
 const date = (value: string) => opportunityDate(value, locale.value) || t('unknownDate')
 const sourceName = (value: OpportunitySource) => opportunitySourceLabels[value]
+
+/*
+ * «Fuentes y cobertura» (components/directory/CoverageDialog.vue): lo mismo que dice la sección
+ * «Cobertura del análisis» del pie, con los mismos datos de la respuesta. Una lectura parcial
+ * no es una falla: la mayoría de los portales no se leen enteros, y la fila lo dice.
+ */
+const coverageOpen = ref(false)
+const coverageData = computed(() => (error.value ? null : (data.value ?? null)))
+const coverageRows = computed<CoverageSource[]>(() =>
+  (coverageData.value?.coverage ?? []).map(source => ({
+    id: source.source,
+    name: sourceName(source.source),
+    count: number(source.observed),
+    amount: source.observed,
+    note: `${t(source.complete ? 'completeRead' : 'partialRead')} · ${t('sourceRead', {
+      date: date(source.lastRead),
+    })}`,
+  }))
+)
+const coverageNotes = computed(() => {
+  const answer = coverageData.value
+  if (!answer) return []
+  const notes = [t('sourceRead', { date: date(answer.sourceReadAt) })]
+  if (query.value.operation === 'rent') {
+    notes.push(t('conversion', { rate: opportunityNumber(answer.usdUyu, locale.value, 2) }))
+  }
+  return notes
+})
 const sortItems = computed(() =>
   ['evidence', 'discount', 'price', 'recent'].map(value => ({
     title: t(
@@ -939,6 +1000,10 @@ useHead(() => ({
     display: inline;
     min-height: 0;
     font-size: inherit;
+  }
+  /* El ícono de «Fuentes y cobertura» sigue a «Cómo funciona» en la misma oración. */
+  .opportunities__header--method-inline .opportunities__intro-links a + a {
+    margin-inline-start: 0.5em;
   }
   .opportunities__workspace {
     grid-template-columns: minmax(0, 1fr);

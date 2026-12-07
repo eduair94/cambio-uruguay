@@ -36,6 +36,11 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
           }}.
         </template>
       </p>
+      <!-- De dónde salen los avisos y cuántos aporta cada fuente, en un popup: «Cómo leer estos
+           datos» queda debajo de una lista que crece al bajar. -->
+      <DirectoryCoverageLink anchor="como-leer" @open="coverageOpen = true">
+        Fuentes y cobertura
+      </DirectoryCoverageLink>
     </header>
 
     <!-- Las dos páginas que salen de este catálogo, a la vista: la barra de la familia también las
@@ -250,7 +255,7 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
     />
 
     <!-- ── Cómo leer estos datos ──────────────────────────────────────────── -->
-    <section class="hub-section">
+    <section id="como-leer" class="hub-section">
       <h2 class="cu-section-title">Cómo leer estos datos</h2>
       <ul class="guide-list">
         <li>
@@ -295,8 +300,7 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
           enlace va al aviso original.
         </li>
         <li v-if="sourceLine">
-          Fuentes leídas en la última corrida: {{ sourceLine }}. Ninguna declara haber leído todo el
-          mercado, así que el conteo es de avisos vistos y no de computadoras en venta en Uruguay.
+          Fuentes leídas en la última corrida: {{ sourceLine }}. {{ COVERAGE_LIMIT_NOTE }}
         </li>
       </ul>
     </section>
@@ -339,6 +343,22 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
       Esto es una comparación de precios pedidos en avisos públicos, con su fecha. No es una
       tasación, no es una recomendación de compra y no dice si una computadora anda.
     </VAlert>
+    <DirectoryCoverageDialog
+      v-model:open="coverageOpen"
+      anchor="como-leer"
+      title="Fuentes y cobertura"
+      lead="Son precios pedidos en avisos vigentes, no precios de venta cerrados. Nadie publica cuánto se pagó por una computadora usada en Uruguay: lo que se puede medir es la oferta."
+      :total="payload.coverage ? payload.coverage.counts.total.toLocaleString('es-UY') : ''"
+      total-label="Avisos vigentes"
+      :total-note="readAt ? `Última lectura el ${readAt}` : undefined"
+      :unavailable="
+        payload.status === 'preparing'
+          ? 'El relevamiento está arrancando: todavía no publicamos ningún aviso.'
+          : 'No pudimos leer el catálogo en este momento. Probá de nuevo en unos minutos.'
+      "
+      :sources="coverageRows"
+      :notes="coverageNotes"
+    />
   </VContainer>
 </template>
 
@@ -346,6 +366,7 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
 import { VPagination } from 'vuetify/components'
 import { useDisplay } from 'vuetify'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
+import { coverageRowsFromReads } from '~/utils/directoryCoverageRows'
 import { trackFilterChanges } from '~/utils/directoryFilterTracking'
 import type { FaqItem } from '~/utils/faqAnswers'
 import {
@@ -465,6 +486,54 @@ const sourceLine = computed(() => {
     .filter(Boolean)
     .join(' · ')
 })
+
+/** Lo mismo en «Cómo leer estos datos» y en el popup de fuentes: se escribe una vez. */
+const COVERAGE_LIMIT_NOTE =
+  'Ninguna declara haber leído todo el mercado, así que el conteo es de avisos vistos y no de computadoras en venta en Uruguay.'
+
+// «Fuentes y cobertura» (components/directory/CoverageDialog.vue). Dos fuentes traen avisos
+// (`counts` dice cuántos de cada una) y las demás que la corrida declara dan el precio de las
+// piezas nuevas: van sin cifra, con su fecha de lectura.
+const ADVERT_SOURCES = [
+  { id: 'facebook', name: 'Facebook Marketplace' },
+  { id: 'mercadolibre', name: 'Mercado Libre' },
+] as const
+const coverageOpen = ref(false)
+const coverageRows = computed(() => {
+  const coverage = payload.value.coverage
+  if (!coverage) return []
+  const runs = new Map(coverage.sources.map(run => [run.id, run]))
+  return coverageRowsFromReads(
+    [
+      ...ADVERT_SOURCES.map(source => ({
+        ...source,
+        listings: coverage.counts[source.id],
+        // Sin registro de la corrida no se afirma un problema que nadie midió.
+        ok: runs.get(source.id)?.ok ?? true,
+        lastReadAt: runs.get(source.id)?.lastOkAt,
+      })),
+      ...coverage.sources
+        .filter(run => !ADVERT_SOURCES.some(source => source.id === run.id))
+        .map(run => ({
+          id: run.id,
+          name: run.label,
+          listings: 0,
+          ok: run.ok,
+          lastReadAt: run.lastOkAt,
+          badge: 'Precios de referencia',
+        })),
+    ],
+    { number: value => value.toLocaleString('es-UY'), date: computerLongDate }
+  )
+})
+const coverageNotes = computed(() =>
+  [
+    COVERAGE_LIMIT_NOTE,
+    coverageRows.value.some(row => row.badge)
+      ? 'Los precios de referencia son los de cada pieza nueva en Mercado Libre Uruguay y en tiendas de informática uruguayas: de ahí sale cuánto saldría armar cada PC hoy.'
+      : '',
+  ].filter(Boolean)
+)
 
 const track = useTrack()
 /** La página no es un filtro: sin esto, paginar contaría como «cambió un filtro». */

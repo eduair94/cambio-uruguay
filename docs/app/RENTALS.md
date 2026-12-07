@@ -2585,3 +2585,22 @@ Se mide como experimento `fichas-alquiler-calle-precio-total-y-miga-al-barrio` e
 - **Gastos comunes del texto.** `offers[].commonExpensesSource: 'description'` viaja en la
   proyección pública y se etiqueta «según la descripción del aviso». Queda inerte hasta
   `RENTALS_GC_FROM_TEXT=1` (ver «Variables de entorno»).
+
+## «Alquileres económicos» salía vacío — 7 de diciembre de 2026
+
+No estaba vacío: tardaba. `/api/rentals/budget` arma el universo entero de alquileres baratos
+(hasta 25.000 viviendas con su descripción) y lo guardaba 60 s; medido en producción ese día,
+rearmarlo llevaba 11,6–12,9 s, así que casi toda visita pagaba el rearmado. Y la pestaña esperaba
+la respuesta con un `await` antes de dibujar nada: entre 5 y 15 s de lugar en blanco, que se leían
+como «no hay avisos».
+
+Dos arreglos, uno por causa:
+
+- **El servidor ya no hace esperar** (`app/server/utils/staleWhileRefresh.ts`): el catálogo vale
+  cinco minutos y, pasado eso, se sirve como está mientras UN rearmado corre atrás (hasta seis
+  horas; la cosecha que lo cambia es horaria). El vencimiento por `lastSeen` y los reportes de
+  disponibilidad se aplican por pedido, nunca se guardan. Un rearmado de fondo que falla conserva el
+  valor anterior y lo reintenta el pedido siguiente.
+- **La pestaña se dibuja ya** (`lazy: true` en `components/rentals/BudgetRentals.vue`): el
+  servidor sigue esperando la respuesta (el HTML sale con sus avisos), pero llegando por la pestaña
+  se ve el esqueleto de las tarjetas mientras llega.

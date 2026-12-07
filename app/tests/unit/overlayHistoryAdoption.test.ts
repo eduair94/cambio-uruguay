@@ -35,6 +35,8 @@ const WITHOUT_VUETIFY_OVERLAY: Readonly<Record<string, string>> = Object.freeze(
     'El detalle del mapa es un <aside> (MapPropertyDetail): en el celular se ve como una hoja.',
   'components/map/LocationsMap.vue':
     'La pantalla completa es el propio marco del mapa llevado a <body> con CSS, no un diálogo.',
+  'components/property-sales/MapBrowser.vue':
+    'El aviso del mapa de ventas es un <aside> (MapDetailPanel): en el celular se ve como una hoja.',
 })
 
 function vueFiles(dir: string): string[] {

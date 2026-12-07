@@ -192,7 +192,9 @@ describe('el mapa a pantalla completa se puede usar', () => {
  */
 describe('el mapa encuadra donde se busca', () => {
   const componente = readFileSync(join(APP, 'components', 'map', 'LocationsMap.vue'), 'utf8')
-  const barra = readFileSync(join(APP, 'components', 'rentals', 'MapBar.vue'), 'utf8')
+  // La barra es la común de los mapas de avisos; la de alquileres le pone sus textos.
+  const barra = readFileSync(join(APP, 'components', 'directory', 'MapBar.vue'), 'utf8')
+  const barraAlquileres = readFileSync(join(APP, 'components', 'rentals', 'MapBar.vue'), 'utf8')
 
   it('la página le dice al mapa la caja del departamento elegido', () => {
     expect(pagina).toContain(':fit-within="mapFitBox"')
@@ -208,10 +210,14 @@ describe('el mapa encuadra donde se busca', () => {
   })
 
   it('los chips de la barra van en un renglón que se desliza', () => {
-    expect(barra).toContain('class="rental-map-bar__chips text-no-wrap"')
-    const rule = barra.slice(barra.indexOf('.rental-map-bar__chips > .v-chip {'))
+    expect(barra).toContain('class="map-bar__chips text-no-wrap"')
+    const rule = barra.slice(barra.indexOf('.map-bar__chips > .v-chip {'))
     expect(rule.slice(0, rule.indexOf('}'))).not.toContain('max-width')
-    expect(barra).toMatch(/\.rental-map-bar__chips \{[^}]*overflow-x: auto/)
+    expect(barra).toMatch(/\.map-bar__chips \{[^}]*overflow-x: auto/)
+    // Alquileres no dibuja una barra propia: usa la común, con la clase que mide su página.
+    expect(barraAlquileres).toContain('<DirectoryMapBar')
+    expect(barraAlquileres).toContain('class="rental-map-bar"')
+    expect(barraAlquileres).not.toContain('<style')
   })
 
   it('al cambiar de tamaño vuelve a encuadrar, salvo que alguien haya movido el mapa', () => {
@@ -231,9 +237,7 @@ describe('el mapa encuadra donde se busca', () => {
   })
 
   it('en escritorio la barra se ensancha sin meterse debajo del panel del aviso', () => {
-    expect(barra).toMatch(
-      /@media \(min-width: 1280px\) \{\s+\.rental-map-bar \{\s+max-width: 720px;/
-    )
+    expect(barra).toMatch(/@media \(min-width: 1280px\) \{\s+\.map-bar \{\s+max-width: 720px;/)
     // 12 de margen + 720 de barra tiene que terminar antes de donde empieza el panel a 1.280 px.
     const detalle = readFileSync(
       join(APP, 'components', 'rentals', 'MapPropertyDetail.vue'),

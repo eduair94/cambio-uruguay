@@ -19,7 +19,13 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
           bloques seguidos arriba del título, con tres enlaces repetidos entre ellos.
         -->
         <div class="rentals-provenance">
-          <a href="#rental-coverage" :title="activeSourceLabels">{{ t('coverage') }}</a>
+          <!-- Abre el popup de más abajo; sin JavaScript sigue llevando a la sección del pie. -->
+          <DirectoryCoverageLink
+            anchor="rental-coverage"
+            :title="activeSourceLabels"
+            @open="coverageOpen = true"
+            >{{ t('coverage') }}</DirectoryCoverageLink
+          >
           <span v-if="meta?.generatedAt" class="rentals-provenance__sep" aria-hidden="true">·</span>
           <time v-if="meta?.generatedAt" :datetime="meta.generatedAt">{{
             t('date', { date: dateLabel(meta.generatedAt) })
@@ -648,6 +654,31 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
       @remove-favorite="removeFavorite"
       @restore="restoreSaved"
     />
+    <DirectoryCoverageDialog
+      v-model:open="coverageOpen"
+      anchor="rental-coverage"
+      :title="t('coverage')"
+      :lead="t('coverageText')"
+      :total="coverage ? numberFormat(coverage.properties) : ''"
+      :total-label="t('coverageTotalLabel')"
+      :total-note="coverage ? t('coverageCounted', { date: dateLabel(coverage.computedAt) }) : ''"
+      :unavailable="t('coverageUnavailable')"
+      :sources="coverageRows"
+      :notes="coverageNotes"
+      :close-label="t('close')"
+    >
+      <p>{{ t('externalHint') }}</p>
+      <div class="rentals-external">
+        <a
+          v-for="portal in externalPortals"
+          :key="portal.name"
+          :href="portal.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          ><span translate="no">{{ portal.name }}</span> <span aria-hidden="true">↗</span></a
+        >
+      </div>
+    </DirectoryCoverageDialog>
     <VSnackbar v-model="snackbar" :timeout="4500" role="status">{{ feedback }}</VSnackbar>
     <RentalAlertDialogHost />
   </VContainer>
@@ -658,6 +689,7 @@ import { VPagination } from 'vuetify/components'
 import { rentalAvailabilityCopy } from '~/utils/rentalAvailabilityMessages'
 import { useDisplay } from 'vuetify'
 import SearchFilters from '~/components/rentals/SearchFilters.vue'
+import type { CoverageSource } from '~/utils/directoryCoverage'
 import SavedPanel from '~/components/rentals/SavedPanel.vue'
 // Estático a propósito, aunque sólo se pinte en el mapa: usa PropertyPhotoCarousel, que nada fuera
 // de esta página usa. Cargado con import() (como en #342), Rollup deja el carrusel dentro del chunk
@@ -913,6 +945,31 @@ const activeSourceLabels = computed(() =>
     .filter(source => source.properties > 0 && !externalSourceKeys.value.has(source.key))
     .map(source => sourceLabel(source.key))
     .join(' · ')
+)
+// «Fuentes y cobertura» como popup: las mismas cifras de la sección del pie, una fila por fuente.
+const coverageOpen = ref(false)
+const coverageRows = computed<CoverageSource[]>(() =>
+  (coverage.value?.sources ?? []).map(source => {
+    if (externalSourceKeys.value.has(source.key))
+      return {
+        id: source.key,
+        name: sourceLabel(source.key),
+        badge: t('externalOnly'),
+        note: t('externalOnlyHint'),
+      }
+    const failed = downSources.value.some(run => run.key === source.key)
+    return {
+      id: source.key,
+      name: sourceLabel(source.key),
+      count: numberFormat(source.properties),
+      amount: source.properties,
+      note: failed ? t('coverageReadFailed') : undefined,
+      warning: failed,
+    }
+  })
+)
+const coverageNotes = computed(() =>
+  [t('coverageScope'), usdUyu.value ? t('rate', { rate: rateLabel.value }) : ''].filter(Boolean)
 )
 const sortItems = computed(() =>
   RENTAL_SORTS.map(option => ({ title: t(option.value), value: option.value }))

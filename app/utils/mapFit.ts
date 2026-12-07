@@ -1,6 +1,17 @@
 /** Una caja geográfica: sur, oeste, norte, este (grados). */
 export type GeoBox = readonly [south: number, west: number, north: number, east: number]
 
+/**
+ * Lo que un mapa tiene en pantalla cuando la cámara se detiene (components/map/LocationsMap.vue,
+ * evento `view-change`). `user` es false mientras la cámara sigue donde la dejó el encuadre
+ * automático: así la página distingue «el mapa encuadró los resultados» de «alguien lo movió».
+ */
+export interface MapView {
+  bounds: GeoBox
+  zoom: number
+  user: boolean
+}
+
 /** ¿Cae el punto dentro de la caja? Los bordes cuentan. */
 export function inGeoBox(lat: number, lng: number, box: GeoBox): boolean {
   return lat >= box[0] && lat <= box[2] && lng >= box[1] && lng <= box[3]

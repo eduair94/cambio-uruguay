@@ -103,3 +103,57 @@ viviendas parecidas, bruto): lo calcula el job de oportunidades al publicar y lo
 piso `minYield` y sus órdenes por porcentaje y por dólares: `yield_desc`/`rent_desc`,
 `season_desc`/`january_desc`), el bloque de cifras de cada tarjeta, la vista rápida, la comparación de
 guardados y la sección «Rentabilidad por zona». Ver `PROPERTY_YIELD.md`, «En el directorio».
+
+## El mapa, rehecho (2026-12-07)
+
+Pedido del dueño: «lo más completo posible», con los filtros a mano y a la altura de los portales
+que hacen lo mismo. Lo que había: 400 puntos mudos, ningún filtro desde el mapa, y el aviso
+elegido se abría DEBAJO del mapa (a pantalla completa no se veía).
+
+Lo que copia de los portales grandes (Zillow, Idealista, Airbnb, InfoCasas, Mercado Libre) y por
+qué:
+
+- **El punto dice su precio** (`propertySalePinLabel`: «U$S 173k», «$ 2,65M»). En un mapa de
+  avisos lo que se compara es el precio; un punto mudo obliga a tocar cada uno.
+- **Hasta 3.000 puntos livianos** (`SALE_MAP_MAX_POINTS`): cada uno trae sólo lo que el punto
+  escribe y anuncia (precio, tipo, dormitorios, zona). La tarjeta del aviso se pide recién al
+  abrirlo (`/api/property-sales/ficha/<id>`) o al listarlo (`/api/property-sales/tarjetas`, hasta
+  24 por pedido, en el orden pedido, con el mismo filtro de vigencia que el catálogo).
+- **«Buscar en esta zona»**: si la búsqueda tiene más avisos ubicados que puntos, el mapa lo dice
+  arriba y, cuando alguien mueve la cámara, ofrece un botón abajo al centro. Un pedido por toque
+  (`bbox` en `/api/property-sales/mapa`, que además cuenta `inArea`); arrastrar solo no pide
+  nada. La zona pedida es un chip que se saca y se pierde al cambiar DÓNDE se busca. La regla está
+  en `saleMapOffersSearch` (`app/utils/propertySalesMap.ts`) y tiene sus tests.
+- **A pantalla completa, la barra de la página**: Filtros (el mismo panel, abierto encima del
+  mapa), cuántos avisos se ven, los filtros puestos como chips y «Ver la lista». Aplicar un filtro
+  no saca del mapa ni lo desmonta: los puntos nuevos reemplazan a los viejos y la cámara se queda,
+  salvo que cambie el departamento, la localidad o el barrio.
+- **A pantalla completa en escritorio (≥ 1.100 px), la lista al costado**: las tarjetas de lo que
+  se ve, en el orden de la búsqueda; el cursor sobre una tarjeta resalta su punto y al revés; el
+  aviso elegido se abre en esa columna, con «Volver a la lista del mapa».
+- **El aviso elegido vive DENTRO del marco**: panel a la derecha en escritorio, hoja sobre el mapa
+  en el teléfono (foto al costado, para que la tarjeta entre sin tapar el mapa). Atrás y Esc
+  cierran primero el aviso y recién después la pantalla completa.
+- **Los grupos por barrio** (avisos sin punto propio) se dibujan recién a zoom de ciudad
+  (`zoneMinZoom` 11): a escala país tapaban los puntos reales.
+
+Piezas compartidas que salieron de acá (DESIGN.md, «Find it before you write it»):
+`components/directory/MapBar.vue` (la barra; alquileres pasó a usarla),
+`components/map/DetailPanel.vue` (el marco del panel del punto elegido) y, en
+`components/map/LocationsMap.vue`, el slot `aside`, `hoverId`, `zoneMinZoom`,
+`view-change` y `getView()`.
+
+**Pendiente, a propósito:** el panel de alquileres (`components/rentals/MapPropertyDetail.vue`)
+sigue con su propio marco. Pasarlo a `MapDetailPanel` es mecánico, pero una docena de tests leen
+su fuente y esta entrega no era de alquileres.
+
+### «Fuentes y cobertura» es un popup
+
+El enlace del encabezado llevaba a la sección del pie, que queda debajo de una lista que carga más
+avisos mientras la página baja hacia ella: medido el 7/12/2026, después del toque la sección estaba
+a 6.700 px y bajando, con 21 tarjetas nuevas cargadas, y nunca se llegaba a leer. Ahora abre
+`DirectoryCoverageDialog` (total, una fila por fuente con su barra de proporción y su última
+lectura, y las notas). El enlace conserva el `href` a la sección —sin JavaScript lleva a ella— y
+quien llega con ese ancla en la URL ve el popup abierto. Lo usan todos los directorios de avisos
+(`app/tests/unit/coveragePopup.test.ts` tiene la lista y exige el par enlace + popup en cada
+uno).

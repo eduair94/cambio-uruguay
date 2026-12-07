@@ -163,18 +163,19 @@ export interface PropertySalesResponse {
   coverage: { listings: number; sources: PropertySaleSourceCoverage[]; computedAt: string }
   meta: PropertySalesMeta | null
 }
+/**
+ * One pin of the sale map. Only what a pin draws and announces: the price, where it is and what it
+ * is. Photo, title and the rest are asked for when the visitor opens the advert or the list of what
+ * is on screen, so three thousand pins weigh a fraction of what four hundred whole adverts did.
+ */
 export interface PropertySaleMapPoint {
   key: string
   lat: number
   lng: number
   precision: 'exact' | 'approximate'
   price: PropertySaleMoney
-  image: string | null
-  title: string
+  propertyType: PropertySaleListing['propertyType']
   bedrooms: number | null
-  bathrooms: number | null
-  area: number | null
-  areaBasis: PropertySaleAreaBasis
   neighborhood: string
   locality: string
   department: string
@@ -188,8 +189,12 @@ export interface PropertySalesMapResponse {
     lng: number
     count: number
   }>
+  /** Adverts that match the filters, with or without a published location. */
   total: number
+  /** Of those, the ones with a published location (anywhere). */
   located: number
+  /** Of those, the ones inside the requested box; `null` when no box was sent. */
+  inArea: number | null
   shown: number
   limit: number
 }
