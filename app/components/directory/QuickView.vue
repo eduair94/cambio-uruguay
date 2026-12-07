@@ -386,9 +386,12 @@
         class="quick-view__actions"
         :class="{ 'quick-view__actions--review': review }"
       >
-        <!-- Celular: tres renglones de 48 px, cada botón con su palabra (comp del 7/12/2026): el paso
-             principal (la ficha, o el aviso original si no hay ficha), Ocultar y Guardar, y Anterior
-             y Siguiente. En escritorio los pasos van en un renglón y las flechas, arriba. -->
+        <!-- Celular: dos renglones, cada botón con su palabra (comp del 7/12/2026). Arriba el paso
+             principal (la ficha, o el aviso original si no hay ficha); abajo una barra de cuatro:
+             Anterior, Ocultar, Guardar y Siguiente, ícono sobre palabra. Tres renglones tapaban «Frente
+             a los demás barrios», que en alquileres se ve sin bajar (e2e de la vista rápida). En el
+             HTML van en el orden en que se ven, para que el tabulador los recorra igual. En escritorio
+             los pasos van en un renglón y las flechas, arriba. -->
         <div class="quick-view__primary">
           <div v-if="$slots.actions" class="quick-view__extra"><slot name="actions" /></div>
           <!-- Con ficha propia el aviso original va como ícono: «Aviso original» se partía en dos
@@ -442,11 +445,25 @@
         >
           {{ t('facebookLogin') }}
         </p>
+        <VBtn
+          v-if="navInFooter"
+          ref="prevBtn"
+          variant="text"
+          stacked
+          prepend-icon="mdi-chevron-left"
+          class="quick-view__nav-btn"
+          :disabled="!hasPrev"
+          :aria-label="t(nounKey('prev'))"
+          data-testid="quick-view-prev"
+          @click="emit('prev')"
+          >{{ t('prevShort') }}</VBtn
+        >
         <!-- Modo repaso: ocultar y guardar, cada uno con su palabra (un ícono solo no se entiende). -->
         <template v-if="review">
           <VBtn
             variant="text"
             prepend-icon="mdi-eye-off-outline"
+            :stacked="navInFooter"
             class="quick-view__review-btn"
             :title="compact ? undefined : t('hideKey')"
             data-testid="quick-view-hide"
@@ -457,6 +474,7 @@
             variant="text"
             color="link"
             :prepend-icon="saved ? 'mdi-heart' : 'mdi-heart-outline'"
+            :stacked="navInFooter"
             class="quick-view__review-btn"
             :aria-pressed="saved"
             :title="compact ? undefined : t('saveKey')"
@@ -465,30 +483,19 @@
             >{{ t(saved ? 'saved' : 'save') }}</VBtn
           >
         </template>
-        <template v-if="navInFooter">
-          <VBtn
-            ref="prevBtn"
-            variant="outlined"
-            prepend-icon="mdi-chevron-left"
-            class="quick-view__nav-btn"
-            :disabled="!hasPrev"
-            :aria-label="t(nounKey('prev'))"
-            data-testid="quick-view-prev"
-            @click="emit('prev')"
-            >{{ t('prevShort') }}</VBtn
-          >
-          <VBtn
-            ref="nextBtn"
-            variant="outlined"
-            append-icon="mdi-chevron-right"
-            class="quick-view__nav-btn"
-            :disabled="!hasNext"
-            :aria-label="t(nounKey('next'))"
-            data-testid="quick-view-next"
-            @click="emit('next')"
-            >{{ t('nextShort') }}</VBtn
-          >
-        </template>
+        <VBtn
+          v-if="navInFooter"
+          ref="nextBtn"
+          variant="text"
+          stacked
+          prepend-icon="mdi-chevron-right"
+          class="quick-view__nav-btn"
+          :disabled="!hasNext"
+          :aria-label="t(nounKey('next'))"
+          data-testid="quick-view-next"
+          @click="emit('next')"
+          >{{ t('nextShort') }}</VBtn
+        >
       </footer>
     </div>
     <DirectoryPhotoViewer
@@ -1457,16 +1464,24 @@ watch(listingId, () => {
   min-height: 0;
   aspect-ratio: 4 / 3;
 }
-/* Tres renglones de dos mitades, todo de 48 px: el paso principal, Ocultar y Guardar, y Anterior y
-   Siguiente. */
+/* Dos renglones: el paso principal a todo el ancho y, abajo, una barra de hasta cuatro botones
+   iguales (Anterior, Ocultar, Guardar, Siguiente), ícono sobre palabra, de 56 px. */
 .quick-view--compact .quick-view__actions {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 8px;
-  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 4px;
+  row-gap: 8px;
+  padding: 8px 8px calc(4px + env(safe-area-inset-bottom, 0px));
+}
+.quick-view--compact .quick-view__actions--review {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.quick-view--compact .quick-view__primary,
+.quick-view--compact .quick-view__cta-note {
+  grid-column: 1 / -1;
+  margin-inline: 4px;
 }
 .quick-view--compact .quick-view__primary {
-  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1483,15 +1498,18 @@ watch(listingId, () => {
   margin-inline-end: 0;
 }
 .quick-view--compact .quick-view__cta-note {
-  grid-column: 1 / -1;
   text-align: center;
 }
+/* La barra va debajo, en el orden del HTML (el `order` de escritorio no corre acá). */
 .quick-view--compact .quick-view__actions .quick-view__review-btn,
 .quick-view--compact .quick-view__nav-btn {
+  order: 0;
   min-width: 0;
-  min-height: 48px;
+  height: 56px;
   margin: 0;
-  font-size: 0.9375rem;
+  padding-inline: 2px;
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 /* En el celular la ayuda es una franja de borde a borde bajo la barra, no una caja con margen: entre
    la barra y la foto, la caja dejaba ver el fondo del diálogo alrededor y se leía como dos fondos. */

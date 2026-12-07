@@ -440,6 +440,8 @@ for (const size of sizes) {
       // Las cartas y los guardados viven en «Más opciones», para no llenar la barra de íconos.
       await page.getByTestId('quick-view-more').click()
       await page.getByTestId('quick-view-layout').click()
+      // El menú se cierra con una transición que tapa la carta: esperar a que se vaya.
+      await expect(page.getByTestId('quick-view-layout')).toBeHidden()
       const deckCard = page.getByTestId('swipe-deck-card')
       await expect(deckCard).toBeVisible()
       await expect(deckCard).toContainText('Apartamento luminoso de prueba 1')
