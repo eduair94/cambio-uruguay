@@ -365,7 +365,7 @@ import { VPagination } from 'vuetify/components'
 import { useDisplay } from 'vuetify'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import { coverageRowsFromReads } from '~/utils/directoryCoverageRows'
-import { trackFilterChanges } from '~/utils/directoryFilterTracking'
+import { trackFilterChanges, trackSortChange } from '~/utils/directoryFilterTracking'
 import type { FaqItem } from '~/utils/faqAnswers'
 import {
   CORTACESPED_KIND_ICON,
@@ -388,6 +388,8 @@ import {
   type CortacespedListResponse,
   type CortacespedQuery,
   type CortacespedSort,
+  CORTACESPED_TRACKED_SORTS,
+  CORTACESPED_TRACKED_VALUES,
 } from '~/utils/cortacesped'
 import { cortacespedListingMark, cortacespedQuickView } from '~/utils/cortacespedQuickView'
 
@@ -555,7 +557,13 @@ const trackedParams = (next: CortacespedQuery) => {
 }
 function update(next: CortacespedQuery) {
   filtersOpen.value = false
-  trackFilterChanges(track, 'cortacesped', trackedParams(query.value), trackedParams(next))
+  // Todo cambio de filtro pasa por acá: qué filtro, por nombre, y el valor sólo si es una opción de
+  // una lista fija; y el orden, si cambió (utils/directoryFilterTracking.ts). La carga de la página
+  // no pasa, así que no cuenta.
+  trackFilterChanges(track, 'cortacesped', trackedParams(query.value), trackedParams(next), {
+    values: CORTACESPED_TRACKED_VALUES,
+  })
+  trackSortChange(track, 'cortacesped', query.value.orden, next.orden, CORTACESPED_TRACKED_SORTS)
   router.replace({ query: cortacespedQueryParams(next) })
 }
 

@@ -453,7 +453,7 @@ import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import { coverageRowsFromReads } from '~/utils/directoryCoverageRows'
 import RentalAlertButton from '~/components/rentals/RentalAlertButton.vue'
 import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vue'
-import { trackFilterChanges } from '~/utils/directoryFilterTracking'
+import { trackFilterChanges, trackSortChange } from '~/utils/directoryFilterTracking'
 import type { FaqItem } from '~/utils/faqAnswers'
 import {
   MOTOS_AUTOS_PATH,
@@ -478,6 +478,8 @@ import {
   type MotoMarketSummary,
   type MotoQuery,
   type MotoSort,
+  MOTO_SORTS,
+  MOTO_TRACKED_VALUES,
 } from '~/utils/motos'
 import { MOTO_REPORT_PATH } from '~/utils/motosReport'
 import { motoListingMark, motoQuickView } from '~/utils/motoQuickView'
@@ -639,9 +641,13 @@ const track = useTrack()
 function update(next: MotoQuery) {
   filtersOpen.value = false
   const params = motoQueryParams(next)
-  // Todo cambio de filtro pasa por acá: qué filtro, por nombre y sin valor
-  // (utils/directoryFilterTracking.ts). La carga de la página no pasa, así que no cuenta.
-  trackFilterChanges(track, 'motos', motoQueryParams(query.value), params)
+  // Todo cambio de filtro pasa por acá: qué filtro, por nombre, y el valor sólo si es una opción de
+  // una lista fija; y el orden, si cambió (utils/directoryFilterTracking.ts). La carga de la página
+  // no pasa, así que no cuenta.
+  trackFilterChanges(track, 'motos', motoQueryParams(query.value), params, {
+    values: MOTO_TRACKED_VALUES,
+  })
+  trackSortChange(track, 'motos', query.value.sort, next.sort, MOTO_SORTS)
   router.replace({ query: params })
 }
 

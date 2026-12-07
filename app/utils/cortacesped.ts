@@ -259,6 +259,24 @@ export const CORTACESPED_SORT_ITEMS: ReadonlyArray<{
 ])
 const SORTS = new Set<string>(CORTACESPED_SORT_ITEMS.map(item => item.value))
 export const CORTACESPED_DEFAULT_SORT: CortacespedSort = 'precio_asc'
+/**
+ * What this directory's analytics may say besides the name of a filter: only options of fixed lists
+ * that the query itself checks against (`utils/directoryFilterTracking.ts`). Brands, models, prices,
+ * places and text travel without a value. Keyed by URL parameter.
+ */
+export const CORTACESPED_TRACKED_VALUES: Readonly<Record<string, readonly string[]>> = {
+  tipo: CORTACESPED_KINDS,
+  motor: CORTACESPED_MOTORS,
+  estado: ['nuevo', 'usado'],
+  corte: Object.keys(CORTACESPED_CUT_RANGES),
+  hpMin: CORTACESPED_HP_STEPS.map(String),
+  fuente: ['tienda', 'mercadolibre', 'facebook'],
+  dias: CORTACESPED_SINCE_STEPS.map(String),
+}
+/** Every order of the «Ordenar» menu. */
+export const CORTACESPED_TRACKED_SORTS: readonly string[] = CORTACESPED_SORT_ITEMS.map(
+  item => item.value
+)
 
 // ── Consulta ───────────────────────────────────────────────────────────────
 

@@ -15,6 +15,7 @@ import type { RentalServiceSelection } from './rentalZoneTypes'
 import { normalizeRentalReferenceLabel, parseRentalReferencePoint } from './rentalDistance'
 import {
   normalizeRentalAmenities,
+  RENTAL_AMENITIES,
   rentalAmenityConditions,
   type RentalAmenity,
 } from './rentalAmenities'
@@ -477,6 +478,29 @@ export const RENTAL_PER_PAGE_MAX = 48
 /** The windows the form offers; the URL accepts any whole number of days up to the maximum. */
 export const RENTAL_SINCE_DAYS = Object.freeze([1, 3, 7, 14, 30])
 const RENTAL_SINCE_DAYS_MAX = 90
+/**
+ * What this directory's analytics may say besides the name of a filter: only options of fixed lists
+ * that the query itself checks against (`utils/directoryFilterTracking.ts`). Brands, models, prices,
+ * places and text travel without a value. Keyed by URL parameter.
+ */
+export const RENTAL_TRACKED_VALUES: Readonly<Record<string, readonly string[]>> = {
+  availability: ['hide_multiple', 'hide_any'],
+  type: Object.keys(RENTAL_TYPE_FILTER_TYPES),
+  types: Object.keys(RENTAL_TYPE_FILTER_TYPES),
+  sinTipos: Object.keys(RENTAL_TYPE_FILTER_TYPES),
+  sinPortales: Object.keys(RENTAL_SOURCE_LABEL),
+  residencias: ['ocultar', 'solo'],
+  dias: RENTAL_SINCE_DAYS.map(String),
+  source: Object.keys(RENTAL_SOURCE_LABEL),
+  // The query takes 0 to 10 bedrooms and nothing else.
+  bedrooms: Array.from({ length: 11 }, (_, bedrooms) => String(bedrooms)),
+  currency: ['UYU', 'USD'],
+  plazo: ['anual', 'invernal'],
+  garantia: RENTAL_GUARANTEE_PUBLISHED,
+  comodidades: RENTAL_AMENITIES,
+}
+/** Every order of the «Ordenar» menu. */
+export const RENTAL_TRACKED_SORTS: readonly string[] = RENTAL_SORTS.map(option => option.value)
 
 /**
  * First `freshAt` day inside a window of N days. Whole UTC days, as the job stores them: "1" keeps

@@ -735,6 +735,8 @@ import {
   type RentalMapResponse,
   type RentalFacetValue,
   type RentalsResponse,
+  RENTAL_TRACKED_SORTS,
+  RENTAL_TRACKED_VALUES,
 } from '~/utils/rentals'
 import { uruguayFitBox } from '~/utils/uruguayBounds'
 import {
@@ -765,7 +767,7 @@ import {
   type RentalLayout,
 } from '~/utils/rentalLayout'
 import { shareMatchingOffer } from '~/utils/rentalSharedOffer'
-import { trackFilterChanges } from '~/utils/directoryFilterTracking'
+import { trackFilterChanges, trackSortChange } from '~/utils/directoryFilterTracking'
 
 const LocationsMap = defineAsyncComponent(() => import('~/components/map/LocationsMap.vue'))
 // Sólo se pinta mientras se elige un punto: la lista no precarga su JS ni espera su CSS. Puede ser
@@ -1097,9 +1099,19 @@ const track = useTrack()
 watch(requestKey, (next, prev) => {
   neighborhoodRequest++
   neighborhoodOverride.value = null
-  // Qué filtro se tocó, por nombre y sin valor (utils/directoryFilterTracking.ts). La carga de la
-  // página no llega acá: el watcher sólo corre cuando la búsqueda cambia.
-  trackFilterChanges(track, 'alquileres', JSON.parse(prev), JSON.parse(next))
+  // Qué filtro se tocó, por nombre, y el valor sólo si es una opción de una lista fija; y el orden,
+  // si cambió (utils/directoryFilterTracking.ts). La carga de la página no llega acá: el watcher
+  // sólo corre cuando la búsqueda cambia.
+  const before = JSON.parse(prev) as Record<string, string>
+  const after = JSON.parse(next) as Record<string, string>
+  trackFilterChanges(track, 'alquileres', before, after, { values: RENTAL_TRACKED_VALUES })
+  trackSortChange(
+    track,
+    'alquileres',
+    before.sort ?? 'recientes',
+    after.sort ?? 'recientes',
+    RENTAL_TRACKED_SORTS
+  )
 })
 async function loadNeighborhoods(department: string) {
   const request = ++neighborhoodRequest

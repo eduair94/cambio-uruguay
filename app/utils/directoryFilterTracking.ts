@@ -7,7 +7,8 @@
 // escribió el visitante, y GA4 no es lugar para eso. El orden va en su propio evento
 // (`trackSortChange`), con la misma regla.
 
-export type FilterDirectory = 'alquileres' | 'ventas' | 'autos' | 'motos' | 'computadoras'
+export type FilterDirectory =
+  'alquileres' | 'ventas' | 'autos' | 'motos' | 'computadoras' | 'cortacesped'
 
 /**
  * Lo que no es un filtro: paginación, orden y vista. Además el punto de referencia de alquileres
@@ -30,6 +31,28 @@ export type FilterChange = { filter: string; action: 'set' | 'clear' }
 
 /** Por filtro, los valores que pueden viajar en el evento. Lo que no está acá viaja sin valor. */
 export type TrackedValues = Readonly<Record<string, readonly string[]>>
+
+/** GA4 corta un parámetro en 100 caracteres: una lista más larga no viaja, en vez de viajar rota. */
+const GA4_PARAM_MAX = 100
+
+/**
+ * El valor tal como viaja, si cada parte es una opción declarada. Una lista (varios tipos, varias
+ * garantías) llega separada por coma o como arreglo, y viaja separada por coma.
+ */
+export function trackedValue(
+  allowed: readonly string[] | undefined,
+  value: unknown
+): string | undefined {
+  if (!allowed) return undefined
+  const parts = Array.isArray(value)
+    ? value.map(String)
+    : typeof value === 'string' || typeof value === 'number'
+      ? String(value).split(',')
+      : []
+  if (!parts.length || !parts.every(part => allowed.includes(part))) return undefined
+  const joined = parts.join(',')
+  return joined.length > GA4_PARAM_MAX ? undefined : joined
+}
 
 type Track = (event: string, params?: Record<string, unknown>) => void
 
@@ -105,11 +128,7 @@ export function trackFilterChanges(
     } else {
       lastSet.delete(key)
     }
-    const value = next?.[filter]
-    const known =
-      action === 'set' && (typeof value === 'string' || typeof value === 'number')
-        ? values?.[filter]?.find(allowed => allowed === String(value))
-        : undefined
+    const known = action === 'set' ? trackedValue(values?.[filter], next?.[filter]) : undefined
     track('directory_filter', {
       directory,
       filter,
