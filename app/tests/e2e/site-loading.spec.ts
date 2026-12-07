@@ -19,6 +19,15 @@ test('mobile navigation and reload work with an activated service worker', async
   test.setTimeout(120_000)
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
+  // The worker is not registered for a browser driven by a program
+  // (plugins/pwa-automation-guard.client.ts). This test is about the worker, so it opts back in.
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem('cu_worker_automation', '1')
+    } catch {
+      // No storage: no worker, and the poll below says so.
+    }
+  })
 
   await page.goto('/primer-alquiler-uruguay', { waitUntil: 'domcontentloaded' })
   await expect(page.locator('h1')).toContainText('Primer alquiler en Uruguay')
