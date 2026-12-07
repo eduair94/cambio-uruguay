@@ -6,7 +6,7 @@ import {
   cortacespedSpecChips,
   type CortacespedPublicListing,
 } from '~/utils/cortacesped'
-import { quickFacts, type QuickViewModel } from '~/utils/directoryQuickView'
+import { cardPriceOf, quickFacts, type QuickViewModel } from '~/utils/directoryQuickView'
 import type { ListingMark } from '~/utils/listingMarks'
 
 /**
@@ -22,6 +22,7 @@ export function cortacespedQuickView(listing: CortacespedPublicListing): QuickVi
     subtitle: listing.variantLabel || '',
     pictures: listing.image ? [listing.image] : [],
     price: price.main,
+    cardPrice: cardPriceOf(listing),
     priceNote: cortacespedPriceNote(listing, price),
     facts: quickFacts([
       ['Tipo', CORTACESPED_KIND_LABEL[listing.kind] ?? listing.kind],

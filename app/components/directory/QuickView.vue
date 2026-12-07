@@ -514,6 +514,7 @@
 import { useDisplay } from 'vuetify'
 import type { QuickViewFact, QuickViewNotice } from '~/utils/directoryQuickView'
 import { facebookGallery, facebookItemIdFromUrl, withFacebookFacts } from '~/utils/facebookItem'
+import { sellerTextFindings, type CardPrice } from '~/utils/sellerText'
 import { slugifyText } from '~/utils/longform'
 
 const props = withDefaults(
@@ -522,6 +523,8 @@ const props = withDefaults(
     title: string
     pictures: readonly string[]
     price: string
+    /** El precio en número: contra él se compara el que escribe el vendedor (avisos de Facebook). */
+    cardPrice?: CardPrice | null
     priceNote?: string | null
     /** Una línea contra autos iguales; sólo cuando hay con qué comparar. */
     compare?: string | null
@@ -590,6 +593,7 @@ const props = withDefaults(
     savedCount: 0,
     lastAction: null,
     ended: false,
+    cardPrice: null,
     priceNote: null,
     compare: null,
     notices: () => [],
@@ -657,11 +661,19 @@ const galleryCredits = computed(() =>
 const shownFacts = computed(() =>
   withFacebookFacts(props.facts, facebook.value, { condition: t('condition'), brand: t('brand') })
 )
-const shownNotices = computed(() =>
-  facebook.value?.status === 'gone'
-    ? [...props.notices, { type: 'warning' as const, text: t('facebookGone') }]
-    : props.notices
-)
+// Lo que el texto del vendedor dice y la tarjeta no (utils/sellerText.ts): se cita, nunca se
+// concluye. «VENDIDO» en el texto calla si Facebook ya lo marcó vendido: sería decirlo dos veces.
+const shownNotices = computed<QuickViewNotice[]>(() => {
+  const item = facebook.value
+  if (item?.status === 'gone')
+    return [...props.notices, { type: 'warning', text: t('facebookGone') }]
+  if (item?.status !== 'ok') return [...props.notices]
+  const said = sellerTextFindings(item.description, props.cardPrice).map(finding => ({
+    type: finding.kind === 'otherPrice' ? ('info' as const) : ('warning' as const),
+    text: t(`seller.${finding.kind}`, { quote: finding.quote }),
+  }))
+  return [...props.notices, ...said]
+})
 const sellerText = computed(() =>
   facebook.value?.status === 'ok' ? facebook.value.description : null
 )
@@ -790,6 +802,12 @@ const { t, locale } = useI18n({
       readLess: 'Leer menos',
       facebookLogin: 'Puede pedirte iniciar sesión',
       facebookGone: 'Facebook dice que este aviso ya se vendió o está pausado.',
+      seller: {
+        otherPrice: 'En su texto, el vendedor escribe otro precio: «{quote}».',
+        forParts: 'El vendedor escribe «{quote}»: puede que no funcione.',
+        notWorking: 'El vendedor escribe «{quote}».',
+        soldInText: 'El texto del vendedor dice «{quote}»: puede que ya no esté.',
+      },
       condition: 'Estado',
       brand: 'Marca',
     },
@@ -842,6 +860,12 @@ const { t, locale } = useI18n({
       readLess: 'Read less',
       facebookLogin: 'It may ask you to log in',
       facebookGone: 'Facebook says this listing was sold or paused.',
+      seller: {
+        otherPrice: 'In their text, the seller gives another price: «{quote}».',
+        forParts: 'The seller writes «{quote}»: it may not work.',
+        notWorking: 'The seller writes «{quote}».',
+        soldInText: "The seller's text says «{quote}»: it may be gone.",
+      },
       condition: 'Condition',
       brand: 'Brand',
     },
@@ -894,6 +918,12 @@ const { t, locale } = useI18n({
       readLess: 'Ler menos',
       facebookLogin: 'Pode pedir para você entrar',
       facebookGone: 'O Facebook diz que este anúncio foi vendido ou pausado.',
+      seller: {
+        otherPrice: 'No texto, o vendedor escreve outro preço: «{quote}».',
+        forParts: 'O vendedor escreve «{quote}»: pode não funcionar.',
+        notWorking: 'O vendedor escreve «{quote}».',
+        soldInText: 'O texto do vendedor diz «{quote}»: pode já não estar disponível.',
+      },
       condition: 'Estado',
       brand: 'Marca',
     },
