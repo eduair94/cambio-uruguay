@@ -674,6 +674,9 @@
           Cómo funciona el IRPF
         </RowItem>
         <RowItem :to="localePath('/herramientas/calculadora-irpf')"> Calculadora de IRPF </RowItem>
+        <RowItem :to="localePath('/guias/servicios-en-linea-dgi-uruguay')">
+          Cómo entrar a los servicios en línea de la DGI
+        </RowItem>
         <RowItem :to="localePath('/prescripcion-de-deudas-con-el-estado-uruguay')">
           ¿Prescriben las deudas con el Estado?
         </RowItem>

@@ -2073,6 +2073,7 @@ export const guideHubs: readonly GuideHub[] = [
       'cedula-uruguaya-para-argentinos',
       'casarse-por-civil-uruguay',
       'cuanto-tiempo-guardar-recibos-y-facturas-uruguay',
+      'servicios-en-linea-dgi-uruguay',
     ],
     resources: [
       {

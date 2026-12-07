@@ -29,6 +29,7 @@ import { verano2027Guides } from './guidesVerano2027'
 import { viviendaGuides } from './guidesVivienda'
 import { aumentoSalarialGuide } from './guideAumentoSalarial'
 import { sucursalesItauCajaGuide } from './guideSucursalesItauCaja'
+import { serviciosEnLineaDgiGuide } from './guideServiciosEnLineaDgi'
 
 /** An optional comparison table rendered below a section's prose. */
 export interface GuideTable {
@@ -1851,6 +1852,8 @@ export const guides: readonly Guide[] = [
   // se publicó (decreto de los públicos, salario mínimo, IPC del año) son constantes en `null` de
   // `utils/aumentoSalarial.ts`: la guía lo dice y cambia sola cuando se cargan.
   aumentoSalarialGuide,
+  // Cómo entrar a los servicios en línea de la DGI, 2026-12-07: datos en `utils/serviciosEnLineaDgi.ts`.
+  serviciosEnLineaDgiGuide,
 ]
 
 /**
