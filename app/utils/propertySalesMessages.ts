@@ -105,9 +105,9 @@ const es = {
   rentAnnual: 'Todo el año',
   rentSeason: 'Temporada',
   rentAnnualHint:
-    'Quedan los avisos con alquiler estimado: lo que se pide por mes por las viviendas parecidas de la zona, contra el precio pedido. Es bruta, antes de gastos e impuestos; la neta se calcula en cada ficha con tus números.',
+    'Sólo avisos con alquiler estimado: lo que piden por mes las viviendas parecidas de la zona, contra el precio pedido. Es bruta; la neta se calcula en cada ficha.',
   rentSeasonHint:
-    'Quedan los avisos de zonas con alquiler de verano: lo que se pide por un enero por las viviendas parecidas, contra el precio pedido. Es bruto, antes de gastos e impuestos; la cuenta completa está en cada ficha.',
+    'Sólo avisos de zonas con alquiler de verano: lo que piden por un enero las viviendas parecidas, contra el precio pedido. Es bruto; la cuenta completa está en cada ficha.',
   rentZones: 'Ver la rentabilidad por zona',
   rentChipAnnual: 'Rentabilidad: alquiler todo el año',
   rentChipSeason: 'Rentabilidad: alquiler de temporada',
@@ -324,9 +324,9 @@ const en: Messages = {
   rentAnnual: 'Year-round',
   rentSeason: 'Summer season',
   rentAnnualHint:
-    'Only listings with an estimated rent stay: what similar homes in the area ask per month, against the asking price. Gross, before costs and taxes; each listing page works out the net with your numbers.',
+    'Only listings with an estimated rent: what similar homes in the area ask per month, against the asking price. Gross; each listing page works out the net.',
   rentSeasonHint:
-    'Only listings in areas with summer rentals stay: what similar homes ask for one January, against the asking price. Gross, before costs and taxes; each listing page has the full calculation.',
+    'Only listings in areas with summer rentals: what similar homes ask for one January, against the asking price. Gross; each listing page has the full calculation.',
   rentZones: 'See rental yield by area',
   rentChipAnnual: 'Rental yield: year-round rent',
   rentChipSeason: 'Rental yield: summer season rent',
@@ -541,9 +541,9 @@ const pt: Messages = {
   rentAnnual: 'O ano todo',
   rentSeason: 'Temporada',
   rentAnnualHint:
-    'Ficam os anúncios com aluguel estimado: o que se pede por mês pelos imóveis parecidos da região, contra o preço pedido. É bruta, antes de custos e impostos; a líquida é calculada em cada ficha com os seus números.',
+    'Só anúncios com aluguel estimado: o que se pede por mês pelos imóveis parecidos da região, contra o preço pedido. É bruta; a líquida é calculada em cada ficha.',
   rentSeasonHint:
-    'Ficam os anúncios de regiões com aluguel de verão: o que se pede por um janeiro pelos imóveis parecidos, contra o preço pedido. É bruto, antes de custos e impostos; a conta completa está em cada ficha.',
+    'Só anúncios de regiões com aluguel de verão: o que se pede por um janeiro pelos imóveis parecidos, contra o preço pedido. É bruto; a conta completa está em cada ficha.',
   rentZones: 'Ver a rentabilidade por região',
   rentChipAnnual: 'Rentabilidade: aluguel o ano todo',
   rentChipSeason: 'Rentabilidade: aluguel de temporada',

@@ -836,15 +836,10 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
   font-size: 1.1rem;
   scroll-margin-top: 140px;
 }
+/* 280 px: a 230 «Publicaciones más recientes» y «Mayor rentabilidad anual (%)» salían cortados. */
 .sales-directory__sort {
-  max-width: 230px;
-  min-width: 160px;
-}
-/* Los órdenes por rentabilidad llevan la unidad («Mayor rentabilidad (%)»): a 230 px salían
-   cortados. */
-.sales-directory__result-head.is-ranked .sales-directory__sort {
-  width: 280px;
   max-width: 280px;
+  min-width: 160px;
 }
 /* No auto margin: `space-between` on the head already sends the controls to the right while
    they share the line with the count, and when the head wraps (below 960px) they start on the
