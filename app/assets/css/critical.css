@@ -22,6 +22,35 @@ html[data-theme='dark'] body {
   color: #ffffff;
 }
 
+/* Line breaking (site audit, 2026-12-04): a heading breaks into even lines instead of leaving one
+   word on the last, and a paragraph avoids an orphan. `:where()` keeps both at zero specificity,
+   so any page or component rule still wins. */
+:where(h1, h2, h3, h4) {
+  text-wrap: balance;
+}
+
+/* In-page anchors (2026-12-06): the app bar is fixed, so a jump to `#x` put the top of the target
+   under it ("Ver el recorrido completo" in /alquilar-en-uruguay cut the section's intro). Every id
+   inside the page lands below the bar; `:where()` keeps it at zero specificity, so the ~100
+   component rules that already set their own offset still win. Scoped to `.v-main`: dialogs and
+   menus are teleported outside it and keep their inner scroll untouched. */
+:where(.v-main [id]) {
+  scroll-margin-top: var(--cu-anchor-offset);
+}
+:where(p, li, figcaption, dd) {
+  text-wrap: pretty;
+}
+
+/* The reading measure. DESIGN.md (Body) keeps prose within 65–75ch, and 127 templates wrote their
+   own `max-width: 72ch`; the ones that did not ran 110–145 characters a line beside the ad rail.
+   `.cu-prose` on a page or a section caps its text blocks: paragraphs, quotes and plain lists. A
+   list with a class is a layout (chips, a grid of links) and keeps its width, as do tables and
+   cards. */
+.cu-prose :where(p, blockquote, ul:not([class]), ol:not([class])),
+:where(p, ul, ol).cu-prose {
+  max-width: 72ch;
+}
+
 /* Auto ads retain their initial iframe width after a viewport resize. */
 .google-auto-placed {
   overflow-x: clip;
@@ -387,8 +416,9 @@ button:focus-visible,
 /* Shared CTA slabs (`.cta-*` translucent-primary cards copied across ~15 pages)
    were authored white-on-dark. In light mode the card tint goes pale, so flip
    the heading to ink. Excludes the home `.cta-section`, a colored gradient slab
-   whose white heading is correct in both themes. */
-.v-theme--light [class*='cta-']:not(.cta-section) .text-white {
+   whose white heading is correct in both themes. `.cu-callout` is the primitive those
+   slabs became (primitives.css): same flip, so a slab no longer needs a `cta-*` name. */
+.v-theme--light :is([class*='cta-']:not(.cta-section), .cu-callout) .text-white {
   color: rgba(0, 0, 0, 0.87) !important;
 }
 

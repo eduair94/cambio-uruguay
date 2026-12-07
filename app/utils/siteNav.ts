@@ -180,6 +180,22 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // El truco Itaú → Prex → cambiar → volver, con la cifra del día en el título: vivía en el
+        // segundo bloque de la página de comisiones, cuyo título habla de comisiones.
+        to: '/cambiar-dolares-itau-prex-uruguay',
+        labelKey: 'nav.cambiarDolaresItauPrex',
+        icon: 'mdi-swap-horizontal',
+        priority: 0.8,
+        changefreq: 'weekly',
+        fresh: true,
+        keywords: [
+          'pasar dolares de itau a prex',
+          'cambiar dolares en prex',
+          'prex itau transferencia gratis',
+          'donde cambiar dolares si tengo itau',
+        ],
+      },
+      {
         // Trends UY 2026-09-15: «cuánto es la comisión de mercado pago» y «point smart» breakout,
         // «mercado pago pos» +1.150 %. Tabla oficial por medio y plazo, con el neto de cada venta.
         to: '/comisiones-mercado-pago-uruguay',
@@ -5044,6 +5060,25 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // Tractores cortacésped, cortadoras de empuje y robots de Mercado Libre, Facebook
+        // Marketplace y tiendas de jardín (currency-cortacesped, 4/12/2026). Al lado de
+        // computadoras porque comparte la forma de directorio de avisos, no el tema.
+        to: '/cortadoras-de-cesped-uruguay',
+        labelKey: 'nav.cortadorasCesped',
+        icon: 'mdi-mower',
+        priority: 0.7,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'cortadora de cesped uruguay',
+          'cortadora de pasto uruguay',
+          'tractor cortacesped uruguay',
+          'tractor corta pasto usado',
+          'cortadora de cesped a nafta precio',
+          'robot cortacesped uruguay',
+        ],
+      },
+      {
         // La tabla contra la que el directorio compara cada aviso, publicada sola: el precio de hoy
         // de cada componente nuevo y usado, y cuánto sale armar unas PCs tipo.
         to: '/precios-componentes-pc-uruguay',
@@ -5596,6 +5631,9 @@ export const EXCLUDED_ROUTES: readonly string[] = Object.freeze([
   // final de los resultados, no es contenido para buscadores. Y su panel privado de lectura.
   '/opinion-alquileres',
   '/opiniones-alquileres',
+  // La opinión detallada del sitio (con capturas): se llega por un enlace que se comparte con
+  // quien dejó un comentario, noindex; no es contenido.
+  '/opinion-detallada',
   // Los hilos de Reddit para contestar: pública y para compartir por enlace, pero `noindex`. Es
   // casi entera texto de Reddit citado, y eso no tiene lugar en el menú ni en el sitemap.
   '/oportunidades-reddit',

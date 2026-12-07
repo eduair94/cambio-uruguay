@@ -167,7 +167,7 @@ Mac) y qué se consigue con cada presupuesto. Muestra mínima 8, y 5 en las celd
 generación. Sin fallas ni moneda deducida; medianas y cuartiles, nunca promedios. Son precios
 PEDIDOS, no ventas. Las referencias de notebook nueva vencen a los 14 días.
 
-## Moneda de Facebook (`classes/computadoras/currency.ts`)
+## Moneda de Facebook (`classes/facebook/currency.ts`, compartido con equipar y movilidad desde el 5/12/2026)
 
 La tarjeta dice UYU por defecto. Dólares si el texto lo dice («(USD)», «US$ 1.350» con el mismo
 número) o si sólo cierra en dólares: ≤ $ 6.000, en pesos menos de un quinto de su referencia y en
@@ -236,6 +236,14 @@ espacios («Computadora+para+respuesto+»).
 `computercatalog` (pública, una fila por aviso, sin descripción ni vendedor), `computerparts`
 (pública, una fila por pieza), `computermetas` (`uy-computadoras` la corrida, `uy-computadoras-refs`
 las notebooks nuevas de referencia, `uy-computadoras-refusal` la última negativa).
+
+## Vista rápida y modo repaso (5/12/2026)
+
+En el directorio y en las oportunidades, tocar la foto abre la vista rápida común
+(`utils/computerQuickView.ts`): la valuación por piezas al pie del precio
+(`computerValuationLines`, la misma cuenta de la tarjeta) y la oportunidad o el veredicto como línea
+de comparación. Las dos páginas comparten lo oculto y lo guardado (`composables/useComputerReview.ts`).
+Ver `docs/app/MODO_REPASO.md`.
 
 ## Lo que queda
 

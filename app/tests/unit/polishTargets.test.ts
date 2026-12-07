@@ -43,8 +43,17 @@ function contrastOnWhite(hex: string): number {
   return 1.05 / (luminance + 0.05)
 }
 
-describe('las etiquetas de la tarjeta de auto contrastan en el tema claro', () => {
-  const { css } = sfc('components/cars/ListingCard.vue')
+// Desde el 2026-12-05 las etiquetas viven en la hoja compartida de las tarjetas de aviso
+// (assets/css/listing-cards.css) y el tono del tema claro es una tinta de assets/css/tokens.css.
+function globalCss(path: string): string {
+  return readFileSync(join(APP, path), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+}
+
+describe('las etiquetas de la tarjeta de aviso contrastan en el tema claro', () => {
+  const tokens = globalCss('assets/css/tokens.css')
+  const cards = globalCss('assets/css/listing-cards.css')
+  const { css: carCss } = sfc('components/cars/ListingCard.vue')
+  const TONES = { flag: 'warning', drop: 'info' } as const
 
   it('la prueba mide lo que midió axe', () => {
     // Los dos colores que salían en producción, para que la función no apruebe cualquier cosa.
@@ -52,19 +61,26 @@ describe('las etiquetas de la tarjeta de auto contrastan en el tema claro', () =
     expect(contrastOnWhite('#00897b')).toBeLessThan(4.5)
   })
 
-  for (const modifier of ['flag', 'drop']) {
-    it(`.car-badge--${modifier} tiene un color propio en el tema claro con 4,5:1 o más`, () => {
-      const body = bodyOf(css, `.v-theme--light .car-badge--${modifier}`)
-      const color = body.match(/color:\s*(#[0-9a-fA-F]{6})/)?.[1]
-      expect(color, `.car-badge--${modifier} sin color fijo en el tema claro`).toBeDefined()
+  for (const [modifier, tone] of Object.entries(TONES)) {
+    it(`--cu-${tone}-ink tiene en el tema claro un color propio con 4,5:1 o más`, () => {
+      const body = bodyOf(tokens, '.v-theme--light')
+      const color = body.match(new RegExp(`--cu-${tone}-ink:\\s*(#[0-9a-fA-F]{6})`))?.[1]
+      expect(color, `--cu-${tone}-ink sin color fijo en el tema claro`).toBeDefined()
       expect(contrastOnWhite(color!)).toBeGreaterThanOrEqual(4.5)
+    })
+
+    it(`.cu-listing-card__tag--${modifier} usa la tinta --cu-${tone}-ink`, () => {
+      expect(bodyOf(cards, `.cu-listing-card__tag--${modifier}`)).toMatch(
+        new RegExp(`color:\\s*var\\(--cu-${tone}-ink\\)`)
+      )
     })
   }
 
   it('el tema oscuro sigue tomando los colores del tema', () => {
-    expect(bodyOf(css, '.car-badge--flag')).toMatch(/rgb\(var\(--v-theme-warning\)\)/)
-    expect(bodyOf(css, '.car-badge--drop')).toMatch(/rgb\(var\(--v-theme-info\)\)/)
-    expect(bodyOf(css, '.car-badge--deal')).toMatch(/rgb\(var\(--v-theme-success\)\)/)
+    const dark = bodyOf(tokens, '.v-theme--dark')
+    expect(dark).toMatch(/--cu-warning-ink:\s*rgb\(var\(--v-theme-warning\)\)/)
+    expect(dark).toMatch(/--cu-info-ink:\s*rgb\(var\(--v-theme-info\)\)/)
+    expect(bodyOf(carCss, '.car-badge--deal')).toMatch(/rgb\(var\(--v-theme-success\)\)/)
   })
 })
 

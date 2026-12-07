@@ -8,13 +8,17 @@ export const BRANCH_PREFIX = "diaria/";
 export const PROTECTED_PATHS = [".github/", "scripts/agente-diario/", "scripts/deploy-backend.sh", "app/scripts/deploy.sh", "ecosystem.config.js"];
 
 const FAILED = new Set(["FAILURE", "TIMED_OUT", "STARTUP_FAILURE", "ACTION_REQUIRED"]);
-/** El e2e frena el merge a través de «Auto-approve + merge»; su propio rojo no decide nada acá. */
-const NOT_A_GATE = new Set(["Playwright"]);
+/**
+ * El e2e frena el merge a través de «Auto-approve + merge»; su propio rojo no decide nada acá. Desde
+ * el 2026-12-05 la suite corre en particiones («E2E build», «E2E shard (k/4)», «E2E (un spec)») que
+ * junta el check «Playwright»: ninguna de ellas es una compuerta propia.
+ */
+const isE2eCheck = (name) => name === "Playwright" || /^E2E /.test(name ?? "");
 /** GitHub a veces no lanza el workflow de un PR recién abierto (#567 quedó horas sin un check). */
 const NO_CHECKS_MINUTES = 15;
 
 export function failingChecks(checks) {
-  return (checks ?? []).filter((c) => !NOT_A_GATE.has(c.name) && FAILED.has(c.conclusion)).map((c) => c.name);
+  return (checks ?? []).filter((c) => !isE2eCheck(c.name) && FAILED.has(c.conclusion)).map((c) => c.name);
 }
 
 /**

@@ -359,7 +359,7 @@ const date = (value: string | null) =>
   margin-top: 10px;
   line-height: 1.6;
   font-size: 0.9rem;
-  max-width: 85ch;
+  max-width: 72ch;
 }
 .rental-comparison__selectors,
 .rental-comparison__columns {

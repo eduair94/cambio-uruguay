@@ -15,6 +15,10 @@ const MIN_GRID_HEIGHT = 44
 
 const ROUTES = staticRoutes(/<VBtnToggle\b/)
 
+// Cada página se mide por separado y sin estado compartido: en modo paralelo la suite partida
+// (e2e.yml) reparte estas pruebas entre las particiones en vez de dejar el archivo entero en una.
+test.describe.configure({ mode: 'parallel' })
+
 test('hay páginas con botones de opciones para medir', () => {
   expect(ROUTES.length).toBeGreaterThan(30)
 })

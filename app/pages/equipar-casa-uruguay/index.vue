@@ -30,7 +30,7 @@ planner is client state only and never persists.
       <h2 id="canastas-title">{{ c.quickTitle }}</h2>
       <p class="section-intro">{{ c.quickIntro }}</p>
 
-      <p v-if="!baskets.length" class="empty-note">{{ c.noPrices }}</p>
+      <p v-if="!baskets.length" class="cu-note">{{ c.noPrices }}</p>
 
       <div v-else class="basket-grid">
         <article v-for="basket in baskets" :key="basket.key" class="basket-card">
@@ -77,7 +77,7 @@ planner is client state only and never persists.
           </div>
         </div>
 
-        <p v-if="!byTier[tier]?.length" class="empty-note">{{ c.noData }}</p>
+        <p v-if="!byTier[tier]?.length" class="cu-note">{{ c.noData }}</p>
 
         <!--
           One card per CATEGORY, not per variant row. The first version was a table with a row per
@@ -139,7 +139,7 @@ planner is client state only and never persists.
                       }}</span>
                     </template>
                     <template v-else>
-                      <span class="sr-only">{{ c.colNew }}: </span>
+                      <span class="d-sr-only">{{ c.colNew }}: </span>
                       <span class="muted">{{ c.noData }}</span>
                     </template>
                   </span>
@@ -156,7 +156,7 @@ planner is client state only and never persists.
                       }}</span>
                     </template>
                     <template v-else>
-                      <span class="sr-only">{{ c.colUsed }}: </span>
+                      <span class="d-sr-only">{{ c.colUsed }}: </span>
                       <span class="muted">{{ c.noUsedData }}</span>
                     </template>
                   </span>
@@ -229,7 +229,7 @@ planner is client state only and never persists.
         </ul>
       </CollapsibleSection>
 
-      <p v-if="!budget" class="empty-note">{{ c.calcEmpty }}</p>
+      <p v-if="!budget" class="cu-note">{{ c.calcEmpty }}</p>
 
       <div v-else class="plan">
         <p class="plan-headline">
@@ -298,7 +298,7 @@ planner is client state only and never persists.
       <p v-for="(paragraph, index) in c.method" :key="index" class="method-p">{{ paragraph }}</p>
 
       <CollapsibleSection v-if="runs.length" class="sources" :title="c.sourcesLabel">
-        <ul class="source-list">
+        <ul class="source-list cu-list-reset">
           <li v-for="run in runs" :key="run.key" :class="{ failed: !run.ok }">
             <strong>{{ run.label }}</strong>
             <span>{{ run.listings }} · {{ run.note }}</span>
@@ -658,12 +658,6 @@ useHead(() => ({
   max-width: 68ch;
   opacity: 0.85;
 }
-.empty-note {
-  padding: 16px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.04);
-  font-size: 0.95rem;
-}
 
 /* Canastas */
 .basket-grid {
@@ -909,17 +903,6 @@ useHead(() => ({
   opacity: 0.66;
   font-size: 0.8rem;
 }
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
 
 /* Planner */
 .calc-controls {
@@ -1031,9 +1014,6 @@ useHead(() => ({
   margin-top: 18px;
 }
 .source-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   font-size: 0.8rem;
 }
 .source-list li {

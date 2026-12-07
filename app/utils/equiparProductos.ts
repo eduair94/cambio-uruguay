@@ -136,6 +136,8 @@ export interface EquiparListingDoc {
   location: string | null
   freeShipping: boolean | null
   suspect: boolean
+  /** Facebook dijo pesos y el monto sólo cierra en dólares (classes/retail/fbCurrency.ts). */
+  currencyInferred?: boolean
   observedAt: string
   firstSeen: string
   lastSeen: string
@@ -176,7 +178,14 @@ export interface EquiparProductoPublic {
   modelSlug?: string
   /** Heladeras, lavarropas, televisores y aires: la ficha técnica declarada (classes/equipar/specs/). */
   ficha?: EquiparFichaPublic
+  /** Sólo cuando es cierto: Facebook dijo pesos y el monto sólo cierra en dólares, así que el precio
+   * está en dólares por deducción (classes/retail/fbCurrency.ts) y la tarjeta lo dice. */
+  currencyInferred?: true
 }
+
+/** La aclaración que acompaña a un precio cuya moneda se dedujo del monto. */
+export const EQUIPAR_CURRENCY_INFERRED_NOTE =
+  'Facebook lo publica en pesos; por el monto, son dólares'
 
 export interface EquiparProductosFacet {
   slug: string

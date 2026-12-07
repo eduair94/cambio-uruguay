@@ -28,7 +28,7 @@ import {
   type CarAdvisorFuelPrices,
 } from './carAdvisor'
 import type { LatinNcapEntry } from './carAdvisorFigures'
-import { carInsuranceBand, carPatenteFromMarket } from './carOwnership'
+import { carInsuranceBand, carInsuranceZoneOf, carPatenteFromMarket } from './carOwnership'
 import { latinNcapResults } from './latinNcap'
 import {
   CAR_VALUATION_MAX_KM_ADJUSTMENT,
@@ -42,6 +42,8 @@ import type {
   PublicCarBodyType,
   PublicCarFuel,
   PublicCarInsuranceBand,
+  PublicCarInsuranceFactor,
+  PublicCarInsuranceZone,
   PublicCarListing,
   PublicCarMarketSnapshot,
   PublicCarPartPrice,
@@ -145,7 +147,16 @@ export interface CarInsightCosts extends CarAdvisorCosts {
   /** De dónde sale la patente; null si es la fórmula sobre el precio. */
   patente: PublicCarPatente | null
   /** Lo que declaran los avisos de seguro voluntario para un auto de este precio. */
-  insurance: { terceros: PublicCarInsuranceBand | null; total: PublicCarInsuranceBand | null }
+  insurance: {
+    /** De todo el país: no se parte por zona. */
+    terceros: PublicCarInsuranceBand | null
+    /** Ajustado a la zona del aviso (`zone`) y a su combustible. */
+    total: PublicCarInsuranceBand | null
+    /** La zona del aviso, por su departamento; null si no se sabe y `total` es la del país. */
+    zone?: PublicCarInsuranceZone | null
+    /** El factor de cada zona medida contra la franja del país, para pasar el todo riesgo a otra zona. */
+    zones?: Partial<Record<PublicCarInsuranceZone, PublicCarInsuranceFactor>>
+  }
 }
 
 export interface CarInsightParts {
@@ -526,6 +537,8 @@ export function buildCarCosts(input: CarCostsInput): CarInsightCosts | null {
     insurance: {
       terceros: advisor?.data.costs?.insuranceTerceros ?? null,
       total: carInsuranceBand(advisor?.data.costs, car, carFuel),
+      zone: carInsuranceZoneOf(car.department),
+      zones: advisor?.data.costs?.insuranceZone ?? {},
     },
   }
 }

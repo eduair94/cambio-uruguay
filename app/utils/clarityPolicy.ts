@@ -37,6 +37,7 @@ export const CLARITY_EXCLUDED_ROUTES: readonly string[] = Object.freeze([
   '/asistente-ia',
   '/opinion-alquileres',
   '/opiniones-alquileres',
+  '/opinion-detallada',
   '/contactos-comerciales',
   '/oportunidades-reddit',
   '/offline',
@@ -194,6 +195,7 @@ export const CLARITY_RESTART_CAPPED_ROUTES: readonly string[] = Object.freeze([
   '/motos-usadas-uruguay',
   '/computadoras-usadas-uruguay',
   '/oportunidades-computadoras-usadas-uruguay',
+  '/cortadoras-de-cesped-uruguay',
   '/equipar-casa-uruguay/productos',
   '/celulares-uruguay',
   '/venta-viviendas-uruguay',
@@ -252,7 +254,7 @@ const FAMILY_RULES: ReadonlyArray<[ClarityFamily, RegExp]> = [
   ['motos', /(?:^|-)motos?(?:-|$)/],
   [
     'productos',
-    /^(?:equipar-casa-uruguay|celulares-uruguay|sillas-escritorio-uruguay|monopatines-electricos-uruguay|bicicletas-electricas-uruguay|tiendas-online-uruguay|precios-de-supermercado-uruguay|precio|cambios-de-precio-uruguay|ciberlunes-y-black-friday-uruguay|productos-que-te-cambian-la-vida-uruguay|emprendimientos-de-instagram-uruguay|computadoras-usadas-uruguay|precios-componentes-pc-uruguay|oportunidades-computadoras-usadas-uruguay|precios-notebooks-usadas-uruguay)$/,
+    /^(?:equipar-casa-uruguay|celulares-uruguay|sillas-escritorio-uruguay|monopatines-electricos-uruguay|bicicletas-electricas-uruguay|tiendas-online-uruguay|precios-de-supermercado-uruguay|precio|cambios-de-precio-uruguay|ciberlunes-y-black-friday-uruguay|productos-que-te-cambian-la-vida-uruguay|emprendimientos-de-instagram-uruguay|computadoras-usadas-uruguay|precios-componentes-pc-uruguay|oportunidades-computadoras-usadas-uruguay|precios-notebooks-usadas-uruguay|cortadoras-de-cesped-uruguay)$/,
   ],
   [
     'cotizaciones',

@@ -158,7 +158,9 @@ export function publicSaleListing(input: SaleCatalogInput, now: string, usdUyu?:
 }
 
 /** Repeated source IDs replace older reads; visually similar adverts stay separate. */
-export function buildSaleCatalog(inputs: readonly SaleCatalogInput[], now: string, usdUyu: number): {
+export function buildSaleCatalog(inputs: readonly SaleCatalogInput[], now: string, usdUyu: number,
+  /** Adds derived public fields (rentability) after the own-advert projection; never removes rows. */
+  enrich?: (listings: PublicSaleListing[]) => PublicSaleListing[]): {
   listings: PublicSaleListing[]; meta: PublicSaleCatalogMeta;
 } {
   if (!date(now) || !Number.isFinite(usdUyu) || usdUyu <= 0) throw new Error("Invalid sale catalogue clock or currency reference");
@@ -167,8 +169,10 @@ export function buildSaleCatalog(inputs: readonly SaleCatalogInput[], now: strin
     const previous = own.get(input.listing.id);
     if (!previous || Date.parse(input.listing.lastSeen) > Date.parse(previous.listing.lastSeen)) own.set(input.listing.id, input);
   }
-  const listings = [...own.values()].map(input => publicSaleListing(input, now, usdUyu)).filter((row): row is PublicSaleListing => row !== null)
+  const projected = [...own.values()].map(input => publicSaleListing(input, now, usdUyu)).filter((row): row is PublicSaleListing => row !== null)
     .sort((a, b) => a.key.localeCompare(b.key));
+  const listings = enrich ? enrich(projected) : projected;
+  if (listings.length !== projected.length) throw new Error("Sale catalogue enrichment must not add or drop rows");
   const lastSeen = listings.map(row => row.lastSeen).sort().at(-1) || null;
   return { listings, meta: {
     key: "uy-sales", version: 1, generatedAt: new Date(now).toISOString(), lastSourceReadAt: lastSeen, usdUyu,

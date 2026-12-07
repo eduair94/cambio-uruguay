@@ -167,7 +167,7 @@
             :href="claim.source"
             target="_blank"
             rel="noopener noreferrer"
-            class="src-link"
+            class="src-link cu-link"
             >Fuente / contexto ↗</a
           >
         </VCard>
@@ -222,7 +222,7 @@
             :href="m.source"
             target="_blank"
             rel="noopener noreferrer"
-            class="src-link"
+            class="src-link cu-link"
             >{{ m.sourceLabel }} ↗</a
           >
         </VCard>
@@ -263,9 +263,13 @@
             <span class="src-num">{{ String(index + 1).padStart(2, '0') }}</span>
           </template>
           <VListItemTitle class="text-wrap">
-            <a :href="source.url" target="_blank" rel="noopener noreferrer" class="src-link">{{
-              source.title
-            }}</a>
+            <a
+              :href="source.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="src-link cu-link"
+              >{{ source.title }}</a
+            >
           </VListItemTitle>
           <VListItemSubtitle class="text-wrap">
             {{ source.publisher }} · {{ source.date }} — {{ source.use }}
@@ -642,10 +646,7 @@ defineOgImageComponent('Cambio', {
   color: var(--cu-primary-ink);
 }
 .src-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
   font-size: 0.85rem;
-  text-decoration: none;
 }
 .src-link:hover {
   text-decoration: var(--cu-link-hover, underline);

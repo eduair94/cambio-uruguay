@@ -176,7 +176,7 @@ mismo `CambioUruguayBot` con el contacto, una página cada 1,5 s, y sólo las ru
 - `AUTOS_PROXY_SOURCES` (default `clasiautos,carone`) decide quién usa proxy; vaciarlo lo apaga.
 - Proxy: `AUTOS_PROXY_LIST` (los alquilados, `host:port` separados por comas, credenciales en
   `AUTOS_PROXY_AUTH=usuario:clave`, ambos en el `.env` del servidor) → `AUTOS_PROXY_URL` (uno fijo) →
-  el pool de proxyscrape que ya usan los scrapers de casas (`PROXY_SCRAPE_API_KEY`).
+  el pool de proxyscrape que ya usan los scrapers de casas (`PROXYSCRAPE_API_TOKEN`).
 - El proxy que funciona se conserva para el resto de la corrida; se rota ante un 403/405/429/503 o un
   error de red, nunca ante un 404 (eso es la respuesta del sitio). En el log va `host:port`, jamás la
   clave.
@@ -1009,6 +1009,19 @@ de menos de US$ 9.000 y uno de más de 25.000): por eso no es un porcentaje. Arr
 que es orientativo. `¿Cuánto pagás de seguro?` (`POST /api/cars/seguro`, `carinsuranceanswers`) junta
 respuestas anónimas y muestra el rango de un modelo con cinco o más.
 
+**El formulario de los lectores pide lo de la solicitud del BSE (formulario 1549) que mueve la prima, y nada de
+la persona.** Cobertura, deducible (sin deducible, medio, 1, 2, 3 o «no sé»), compañía, departamento y cómo lo
+paga; en cuotas pide igual el total del año, nunca una cuota. Cédula, nacimiento, nombre, correo y teléfono no se
+piden, y `carInsuranceAnswerOf` arma la respuesta campo por campo, así que tampoco se guardan si alguien los manda.
+El departamento es obligatorio y arranca con el del aviso (el 95 % de `carcatalog` lo trae: 20.649 de 21.776 el
+2026-12-03; el resto lo elige). Contra bots usa la prueba de trabajo de la alerta sin cuenta: `createPowSession`
+(`app/utils/proofOfWork.ts`) en el navegador y `requireProofOfWork` (`app/server/utils/botCheck.ts`) en el
+servidor, los dos compartidos con `GuestRateAlert` y `/api/alerts/subscribe`. Las respuestas de antes no tienen
+deducible ni forma de pago y siguen contando. `GET /api/cars/seguro` devuelve por cobertura, con cinco o más, el
+rango y en cuántos departamentos están las respuestas; nunca una respuesta. El panel del costo de la tarjeta
+(`<CarsCostPanel>`) lleva un enlace chico, «¿Ya lo aseguraste? Contá cuánto pagás», a la ficha con el ancla
+`#cuanto-pagas-de-seguro`, que abre el formulario. El 2026-12-03 había cero respuestas guardadas.
+
 **Cómo se arma la franja (`insuranceBands`).** Cada VENDEDOR pesa lo mismo: 51 de los 68 avisos de terceros y 21
 de los 75 de todo riesgo hasta US$ 9.000 son la plantilla de una automotora. Dejando afuera a un vendedor por vez y
 prediciendo lo que declara, pesar por vendedor da un error medio de 30 % contra 35 % por aviso (120 vendedores). Una
@@ -1039,6 +1052,22 @@ si lo dice su título, si el modelo se vende mayormente eléctrico o si es la et
 (`insuranceFuelOf`): en Facebook hay automotoras que marcan «eléctrico» en un Compass 2014. El aviso del directorio al
 filtrar híbridos se arma con el dato vivo (`insuranceFuel` en `/api/cars`); la corrida lo imprime como «por combustible».
 
+**El todo riesgo por zona, también de acá** (`insuranceZone`, 2026-12-03). Tres zonas como el BSE: Montevideo,
+Canelones y el resto del país (Maldonado con el resto: 38 avisos de 10 vendedores no alcanzan para una zona propia).
+Misma cuenta que el combustible: cada aviso de combustión sobre la mediana de su franja del país, una cifra por
+vendedor, 15 avisos y 5 vendedores, factor 1 si el intervalo contiene al 1. Con el código real sobre las filas de ese
+día: Montevideo 186 avisos de 78 vendedores (1,04, intervalo 1,00–1,13 → 1), Canelones 79 de 24 (0,905, intervalo
+0,84–1,00 → 1) y el resto del país 34 de 17 (**0,79**, intervalo 0,62–0,97). Coincide con lo que publica el BSE (El
+País, 2024: Canelones 8 % más barato que Montevideo, el interior un tercio); Canelones toca el 1 por un vendedor que
+declara justo la mediana. La fila de `carcostclaims` guarda el departamento del aviso (el retirado, el de
+`doc.listing`): por eso el lector pasó a la versión 4 y la corrida relee una vez los retirados. La zona del aviso se
+multiplica con su combustible en `insuranceBandFor` y en su espejo `carInsuranceBand`, así que las cifras mensuales del
+catálogo son las de la zona del aviso; sin departamento, la del país. **Terceros no se parte**: es la cifra del país y la
+nota lo dice. En el desglose (ficha, tasador y panel de la tarjeta, `carInsuranceChoices`) «¿Dónde vas a tener el
+auto?» aparece con todo riesgo y si alguna zona cambia la cifra; arranca en la zona del aviso, reescala sólo ese
+renglón (factor elegido ÷ factor del aviso, `carTotalForZone`), dice de cuántos avisos de la zona sale y viaja a la
+ficha en `useCarCostPreference`. Las tarjetas no cambian.
+
 **El costo mensual se precalcula** (`classes/autos/ownership.ts`): nueve cifras por aviso, tres kilometrajes
 (8.000, 12.000 y 20.000) por tres coberturas, en `carcatalog.ownership.monthly`. Es `carOwnershipCosts` del
 app corrida en el backend; `app/tests/unit/carOwnershipParity.test.ts` corre las dos sobre los mismos autos.
@@ -1050,6 +1079,10 @@ botón del costo mensual de cada tarjeta y de la vista rápida (`<CarsMonthlyCos
 `/api/cars/costos/<aviso>` —los `costs` de la ficha, sin sus pares— y usa sus mismos renglones; «Usar en la lista» pasa ese seguro y esos km a los filtros), el bloque «Cuánto cuesta tener este…» debajo del
 precio en la ficha (`<CarsOwnershipCosts>`, sobre el `<VehiclesCostBreakdown>` del tasador), la tabla de
 patente por año en la página del modelo y la calculadora de patente cuando estima por modelo.
+
+**El service oficial** (Peugeot, Opel y BYD, en dólares con IVA) va en «Lo que se viene» debajo del de
+Multicenter: el próximo kilometraje de la lista del representante para ese auto. Ver «Campañas de retiro y
+service por modelo».
 
 **La inspección técnica** es la de Montevideo (Digesto, art. R.424.156.5) con el precio de Aut/ok de abril
 de 2026 (`CAR_INSPECTION`): se revisa a mano una vez por año y no se afirma para otros departamentos.
@@ -1156,8 +1189,25 @@ tenga problemas.
 **Service.** Multicenter, taller independiente: 337 packs y 50 cambios de correa; 231 y 38 modelos del
 directorio (72 % y 25 % de los avisos). Se muestra como «taller independiente», con su enlace y fecha, y deja
 de mostrarse a los 60 días sin releer. El mantenimiento de la cuenta mensual sigue siendo el supuesto del
-sitio: un pack no incluye cubiertas ni frenos. Las listas oficiales por kilómetro de Peugeot, Opel y BYD no
-declaran la moneda y quedan afuera hasta confirmarla con el representante.
+sitio: un pack no incluye cubiertas ni frenos.
+
+**Service oficial (Peugeot, Opel, BYD).** Las tres publican la misma página (`classes/autos/care/official.ts`):
+cada versión es un `<option data-km='[{"km":"10000","precio":"197"}]'>`, y el resultado dice «COSTO
+MANTENIMIENTO USD 197» y «expresados en dólares americanos e incluyen IVA, Mano de Obra y Repuestos». Cada
+corrida pide el resultado de una versión y exige ese texto y ese precio antes de creerle a la lista; menos de
+30, 3 o 6 versiones es una lectura rota y la marca conserva lo anterior. robots.txt de las tres: todo permitido.
+BYD sólo contesta por http. La versión cae en un modelo si el nombre del modelo es su COMIENZO, palabra por
+palabra («208 NEW 1.2» es el 208, nunca el 2008; «Partner K9» vale para la Partner K9 y para la Partner), y por
+kilometraje se guarda el rango entre sus versiones, con las eléctricas aparte (`electricSteps`, cada 20.000
+km; los híbridos de BYD van cada 12.000). `OFFICIAL_FROM_YEAR` deja afuera la Expert anterior a 2016 y el
+Corsa anterior a 2019, que la lista no tiene. La ficha muestra, debajo de Multicenter, el próximo service de
+la lista (pasado el último kilometraje, el ciclo se repite) en dólares y en pesos al dólar del día, con enlace,
+fecha de lectura y la aclaración: precio sugerido, sin piezas de desgaste y, en Peugeot y Opel, sin el aceite
+de la caja automática. La nota «vigente a partir de 23/08/2023» no cambia aunque cambien los precios: vale la
+fecha de nuestra lectura, y a los 60 días sin releer deja de mostrarse. Medido el 2026-12-03: 75, 7 y 15
+versiones; 16 modelos del directorio; **1.147 de 21.776 avisos del catálogo** (5 %) reciben el precio oficial
+(109 más de esos modelos no dicen los km y no se muestra). La página del modelo no lleva el service, así que
+tampoco la lista oficial.
 
 **Batería y autonomía (tercera tanda).** El registro de etiquetado de URSEA, los domingos: un formulario JSF
 público sin captcha (`classes/autos/care/electric.ts`), 530 versiones eléctricas en un pedido. La ficha de un

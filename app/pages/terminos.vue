@@ -81,7 +81,7 @@
               <strong>Aporte para navegar sin anuncios.</strong> Con una cuenta (no de invitado)
               podés hacer un aporte único desde
               <!-- eslint-disable-next-line vue/max-attributes-per-line -->
-              <NuxtLink :to="localePath('/cuenta/sin-publicidad')" class="legal-link"
+              <NuxtLink :to="localePath('/cuenta/sin-publicidad')" class="legal-link cu-link"
                 >Navegá sin anuncios</NuxtLink
               >. Cada aporte acreditado deja esa cuenta sin anuncios durante 12 meses desde que se
               acredita (o desde que termina el período anterior, si todavía tenías uno), en todos
@@ -98,7 +98,7 @@
             <p class="legal-prose text-body-1 text-grey-lighten-1">
               El tratamiento de tus datos se rige por nuestra
               <!-- eslint-disable-next-line vue/max-attributes-per-line -->
-              <NuxtLink :to="localePath('/privacidad')" class="legal-link"
+              <NuxtLink :to="localePath('/privacidad')" class="legal-link cu-link"
                 >Política de Privacidad</NuxtLink
               >.
             </p>
@@ -193,11 +193,6 @@ useHead(() => ({
 <style scoped>
 .legal-prose {
   line-height: 1.75;
-}
-.legal-link {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
 }
 .legal-link:hover {
   text-decoration: var(--cu-link-hover, underline);

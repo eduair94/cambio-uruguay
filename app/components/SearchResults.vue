@@ -6,7 +6,7 @@
   <ul
     v-if="mode === 'listbox'"
     id="cu-search-listbox"
-    class="search-results search-results--listbox"
+    class="search-results--listbox cu-list-reset"
     role="listbox"
     :aria-label="$t('search.ariaListbox')"
   >
@@ -35,10 +35,10 @@
   </ul>
 
   <!-- /buscar: the same grouping as crawlable anchors, no listbox semantics. -->
-  <div v-else class="search-results search-results--links">
+  <div v-else class="search-results--links cu-list-reset">
     <section v-for="group in groups" :key="group.id" class="search-results__section">
       <h2 class="search-results__heading">{{ $t(`search.section.${group.id}`) }}</h2>
-      <ul class="search-results__list">
+      <ul class="cu-list-reset">
         <li v-for="row in group.items" :key="row.doc.id" class="search-results__link-item">
           <NuxtLink :to="localePath(row.doc.to ?? '/')" class="search-results__link">
             <VIcon class="search-results__icon" size="small">{{ row.doc.icon }}</VIcon>
@@ -96,12 +96,6 @@ function onPointerMove(event: MouseEvent, idx: number) {
 </script>
 
 <style scoped lang="scss">
-.search-results {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .search-results__group,
 .search-results__heading {
   padding: 10px 16px 4px;
@@ -158,12 +152,6 @@ function onPointerMove(event: MouseEvent, idx: number) {
 
 .search-results__type {
   flex: 0 0 auto;
-}
-
-.search-results__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .search-results__section {

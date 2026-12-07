@@ -80,7 +80,7 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
-      // Salario real del INE (dos planillas, sin LLM) para /salario-real-uruguay. Dos veces por día
+      // Salario real del INE (IMS, ISR e IPC, sin LLM) para /salario-real-uruguay. Dos veces por día
       // porque el INE publica el índice una vez por mes sin fecha fija y a media tarde: la planilla
       // de setiembre de 2026 se subió el 30/10 a las 14:23 UTC, así que una sola corrida a las 12:27
       // la habría tomado al día siguiente. Las 21:27 la toman el mismo día.
@@ -370,6 +370,17 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // /cortadoras-de-cesped-uruguay: tractores cortacésped, cortadoras y robots de Mercado Libre,
+      // Facebook Marketplace y cinco tiendas de jardín (Sodimac por FlareSolverr). Una vez por día:
+      // ~12 min, a una hora sin otra diaria del puente de ML ni del Chrome de Facebook.
+      name: "currency-cortacesped",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_cortacesped.js",
+      cron_restart: "31 19 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Medidor de uso de la API (claves de empresas, classes/apikeys/): copia el hash de Redis de
       // ayer y de hoy a Mongo `api_usage_days` y anota el último uso de cada clave. Fuera de la API
       // porque currency-server es cluster ×2 y nada programado puede vivir adentro.
@@ -470,6 +481,20 @@ module.exports = {
       interpreter: "bash",
       args: "--analyze-only",
       cron_restart: "17 * * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
+      // Summer prices of InfoCasas temporary rentals (Enero, quincenas, Réveillon, Febrero) for the
+      // yield estimate of /venta-viviendas-uruguay (docs/app/PROPERTY_YIELD.md). Weekly: a summer's
+      // prices are set once. Tuesday 00:37 UTC, ~150 min at ~8 s a page, so it ends long before the
+      // full rentals harvest (04:52) and the sale read of currency-property-opportunities (06:21)
+      // that hit the same portal. Writes only the private seasonalrentallistings; the opportunities
+      // job reads it on its next run. Needs APP_MONGO_URI.
+      name: "currency-seasonal-rentals",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_seasonal_rentals.js",
+      cron_restart: "37 0 * * 2",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {

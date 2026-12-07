@@ -40,8 +40,10 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
 
     <!-- ── Tres números ───────────────────────────────────────────────────── -->
     <section class="sommier-section" aria-labelledby="numeros-title">
-      <h2 id="numeros-title">La respuesta en tres números: {{ sizeLabel }}</h2>
-      <p v-if="!band" class="empty-note">
+      <h2 id="numeros-title" class="cu-section-title">
+        La respuesta en tres números: {{ sizeLabel }}
+      </h2>
+      <p v-if="!band" class="cu-note">
         Todavía no reunimos avisos suficientes de sommier de {{ sizeLabel }} para publicar una
         mediana ({{ minSample }} como mínimo). La página se completa sola con la próxima lectura de
         tiendas y Mercado Libre.
@@ -93,14 +95,14 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
 
     <!-- ── Qué compra cada tramo ──────────────────────────────────────────── -->
     <section id="tramos" class="sommier-section" aria-labelledby="tramos-title">
-      <h2 id="tramos-title">Qué compra cada tramo de precio</h2>
+      <h2 id="tramos-title" class="cu-section-title">Qué compra cada tramo de precio</h2>
       <p class="section-intro">
         En cada tramo contamos qué dice el título de cada aviso sobre lo que trae adentro. Si al
         subir de tramo crece la proporción de resortes pocket o de capas de confort, la plata está
         comprando construcción. Donde la proporción deja de cambiar, lo que sube es otra cosa: la
         marca, la altura, el respaldo o el nombre.
       </p>
-      <p v-if="!tramos.length" class="empty-note">
+      <p v-if="!tramos.length" class="cu-note">
         Todavía no hay avisos suficientes de {{ sizeLabel }} como para partirlos en tramos.
       </p>
       <template v-else>
@@ -153,13 +155,15 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
 
     <!-- ── Lo que dice el título ──────────────────────────────────────────── -->
     <section class="sommier-section" aria-labelledby="nucleo-title">
-      <h2 id="nucleo-title">Lo que trae adentro, y lo que se paga por eso</h2>
+      <h2 id="nucleo-title" class="cu-section-title">
+        Lo que trae adentro, y lo que se paga por eso
+      </h2>
       <p class="section-intro">
         La mediana de cada tipo de núcleo, según lo que dice el aviso. Lo que no podemos ver es la
         calidad de cada uno: dos sommiers «pocket» pueden tener resortes muy distintos, y por eso la
         pregunta al vendedor es cuántos resortes y de qué calibre, o qué densidad tiene la espuma.
       </p>
-      <p v-if="!analysis.listings" class="empty-note">
+      <p v-if="!analysis.listings" class="cu-note">
         Todavía no hay avisos de sommier de {{ sizeLabel }} vistos en los últimos
         {{ windowDays }} días.
       </p>
@@ -195,7 +199,9 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
 
     <!-- ── Por noche ──────────────────────────────────────────────────────── -->
     <section id="por-noche" class="sommier-section" aria-labelledby="noche-title">
-      <h2 id="noche-title">¿Inversión o plata tirada? Repartilo por noche</h2>
+      <h2 id="noche-title" class="cu-section-title">
+        ¿Inversión o plata tirada? Repartilo por noche
+      </h2>
       <p class="section-intro">
         Un sommier se usa todas las noches durante años, y repartido así el salto entre un precio y
         otro cambia de tamaño. Los años son un horizonte para hacer la cuenta, no una vida útil: la
@@ -267,7 +273,7 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
 
     <!-- ── El precio tachado ──────────────────────────────────────────────── -->
     <section id="tachado" class="sommier-section" aria-labelledby="tachado-title">
-      <h2 id="tachado-title">El precio tachado no es una referencia</h2>
+      <h2 id="tachado-title" class="cu-section-title">El precio tachado no es una referencia</h2>
       <p v-if="analysis.tachado" class="section-intro">
         De {{ analysis.tachado.total }} sommiers nuevos de {{ sizeLabel }},
         <strong>{{ analysis.tachado.withList }} muestran un precio tachado</strong>, con un
@@ -297,7 +303,7 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
 
     <!-- ── La base ────────────────────────────────────────────────────────── -->
     <section class="sommier-section" aria-labelledby="base-title">
-      <h2 id="base-title">¿Hace falta la base?</h2>
+      <h2 id="base-title" class="cu-section-title">¿Hace falta la base?</h2>
       <p class="section-intro">
         Lo que se siente al dormir es el colchón; la base le da altura y un apoyo parejo. Por eso,
         en el orden para equipar una casa vacía, el colchón es de lo primero y el sommier «puede
@@ -318,7 +324,7 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
 
     <!-- ── Usado ──────────────────────────────────────────────────────────── -->
     <section class="sommier-section" aria-labelledby="usado-title">
-      <h2 id="usado-title">Usado, no</h2>
+      <h2 id="usado-title" class="cu-section-title">Usado, no</h2>
       <p class="section-intro">
         Para equipar una casa vacía, buena parte se puede comprar usada; el colchón no, y el sommier
         tampoco, porque lo trae, y un colchón usado viene con lo que no se ve en la foto: chinches,
@@ -331,7 +337,7 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
 
     <!-- ── Seguí por acá ──────────────────────────────────────────────────── -->
     <section class="sommier-section" aria-labelledby="seguir-title">
-      <h2 id="seguir-title">Seguí por acá</h2>
+      <h2 id="seguir-title" class="cu-section-title">Seguí por acá</h2>
       <ul class="related-list">
         <li v-for="link in related" :key="link.to">
           <NuxtLink :to="localePath(link.to)" class="cat-link">{{ link.label }}</NuxtLink>
@@ -342,7 +348,7 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
 
     <!-- ── Método ─────────────────────────────────────────────────────────── -->
     <section class="sommier-section" aria-labelledby="metodo-title">
-      <h2 id="metodo-title">De dónde salen estos números</h2>
+      <h2 id="metodo-title" class="cu-section-title">De dónde salen estos números</h2>
       <p class="section-intro">
         De la misma lectura diaria de tiendas uruguayas y Mercado Libre que arma
         <NuxtLink :to="localePath('/equipar-casa-uruguay')">Equipar una casa</NuxtLink>. Un sommier
@@ -689,7 +695,6 @@ useHead(() => ({
 }
 .sommier-section h2 {
   margin: 0;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
   line-height: 1.25;
 }
 .sommier-section h3 {
@@ -698,12 +703,6 @@ useHead(() => ({
 }
 .section-intro {
   max-width: 70ch;
-  font-size: 0.95rem;
-}
-.empty-note {
-  padding: 16px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.04);
   font-size: 0.95rem;
 }
 /* Enlaces: el azul de enlace del tema, que pasa AA en los dos modos (nunca primary). Los que van

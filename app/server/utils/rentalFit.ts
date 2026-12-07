@@ -4,7 +4,7 @@ import { normalizeRentalFitInput, rankRentalFits } from '../../utils/rentalFit'
 import type { RentalFitCandidate, RentalFitResponse } from '../../utils/rentalFitTypes'
 import { rentalEligibility } from '../../utils/rentalEligibility'
 import { rentalNearbyOrigin } from '../../utils/propertyNearby'
-import { publicAdvertiserMetadata } from '../../utils/propertyAdvertiser'
+import { publicAdvertiserMetadata, publicSellerName } from '../../utils/propertyAdvertiser'
 import {
   rentalAvailabilityAdvertId,
   rentalAvailabilityHidden,
@@ -181,7 +181,7 @@ export function projectRentalFitCandidate(
       commonExpensesCurrency: ['UYU', 'USD'].includes(own.commonExpensesCurrency || '')
         ? shared(own.commonExpensesCurrency)
         : null,
-      sellerName: shared(text(own.sellerName, 160)),
+      sellerName: shared(text(publicSellerName(own), 160)),
       sellerType: ['inmobiliaria', 'particular'].includes(own.sellerType)
         ? shared(own.sellerType)
         : 'desconocido',

@@ -77,7 +77,7 @@ FORM: Read mode. Filters are client state only; the table itself is server-rende
           <NuxtLink
             v-if="store.hasProfile"
             :to="localePath(`/tiendas-online-uruguay/${store.key}`)"
-            class="tiendas-link"
+            class="tiendas-link cu-link"
           >
             {{ store.name }}
           </NuxtLink>
@@ -100,7 +100,7 @@ FORM: Read mode. Filters are client state only; the table itself is server-rende
           {{ catalogCell(store) }}
         </template>
       </DataTableTools>
-      <p v-if="!filteredStores.length" class="empty-note">
+      <p v-if="!filteredStores.length" class="cu-note empty-note">
         Ninguna tienda del registro coincide con ese filtro.
       </p>
     </section>
@@ -356,18 +356,11 @@ useHead(() => ({
 .tiendas-table {
   margin-top: 16px;
 }
-.tiendas-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
 .tiendas-link:hover {
   text-decoration: var(--cu-link-hover, underline);
 }
+/* La nota cu-note, un punto más chica: va debajo de los filtros, no en el cuerpo. */
 .empty-note {
-  padding: 16px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.04);
   font-size: 0.9rem;
 }
 </style>

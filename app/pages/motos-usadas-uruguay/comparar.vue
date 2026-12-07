@@ -136,10 +136,15 @@ URL (`?motos=a,b,c`), así se comparte tal cual.
         No pudimos buscar ahora mismo.
         <VBtn variant="text" @click="refreshSearch()">Reintentar</VBtn>
       </VAlert>
-      <p v-else-if="searchStatus === 'success' && !candidates.length" class="text-body-1">
-        No hay avisos con esa búsqueda.
-      </p>
-      <ul v-else class="comparison-candidates">
+      <EmptyResults
+        v-else-if="searchStatus === 'success' && !candidates.length"
+        art="motos"
+        title="Ningún aviso con esa búsqueda"
+        class="mb-4"
+      >
+        Probá con la marca sola o con el modelo sin la cilindrada.
+      </EmptyResults>
+      <ul v-else class="comparison-candidates cu-list-reset">
         <li v-for="moto in candidates" :key="moto.key" class="comparison-candidate">
           <img
             v-if="moto.picture"
@@ -483,9 +488,6 @@ useHead({
   max-width: 640px;
 }
 .comparison-candidates {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
   gap: 8px;
 }

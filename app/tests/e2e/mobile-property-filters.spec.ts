@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { usePublicCatalogue } from './support/publicCatalogue'
+import { expectCatalogueResults, usePublicCatalogue } from './support/publicCatalogue'
 
 test.use({ extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' } })
 
@@ -131,7 +131,8 @@ for (const width of [320, 390]) {
     test(`${directory.name} compact mobile filters keep draft, focus and budget at ${width}px`, async ({
       page,
     }) => {
-      test.setTimeout(180000)
+      // Room for one slow catalogue read retried (support/publicCatalogue.ts) on top of the consent.
+      test.setTimeout(240_000)
       await page.setViewportSize({ width, height: 844 })
       const errors: string[] = []
       page.on('pageerror', error => errors.push(error.message))
@@ -146,7 +147,7 @@ for (const width of [320, 390]) {
         .locator('.v-field__input')
         .click()
       await page.getByRole('option', { name: directory.cheapest, exact: true }).click()
-      await expect(page.locator(directory.card).first()).toBeVisible()
+      await expectCatalogueResults(page, directory.card)
       const trigger = page.getByTestId(directory.trigger)
       const dialog = page.getByRole('dialog', { name: 'Filtros', exact: true })
       await expect(dialog).toBeHidden()
@@ -197,8 +198,9 @@ for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 360 })
       const applyButton = dialog.getByRole('button', { name: directory.apply, exact: true })
       // Navigation can finish before the catalogue: Vuetify intentionally disables pointer events
-      // while loading. Check geometry once that state ends, without weakening the hit-test.
-      await expect(applyButton).not.toHaveAttribute('aria-busy', 'true')
+      // while loading. Check geometry once that state ends, without weakening the hit-test. The
+      // read is forwarded to production with 45 s of budget, so the wait outlasts it.
+      await expect(applyButton).not.toHaveAttribute('aria-busy', 'true', { timeout: 60_000 })
       await expectReachable(applyButton)
       await expectReachable(dialog.getByRole('button', { name: 'Cerrar filtros', exact: true }))
       await page.keyboard.press('Tab')

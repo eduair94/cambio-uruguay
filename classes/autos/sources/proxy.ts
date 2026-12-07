@@ -72,7 +72,7 @@ async function pickProxy(): Promise<Picked | null> {
     return sticky;
   }
   const url = await ProxyFileService.getInstance().getRandomProxy().catch(() => "");
-  sticky = url ? { agent: agentFor(url), label: url.replace(/^socks5:\/\//, "") } : null;
+  sticky = url ? { agent: agentFor(url), label: url.replace(/^socks5:\/\/(?:[^@/]*@)?/, "") } : null;
   return sticky;
 }
 

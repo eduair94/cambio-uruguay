@@ -112,7 +112,7 @@
       <template v-if="insight.picks.length">
         <h3>{{ t('picksTitle') }}</h3>
         <p class="property-insight__note">{{ t('picksNote') }}</p>
-        <ul class="property-insight__picks">
+        <ul class="property-insight__picks cu-list-reset">
           <li v-for="item in insight.picks" :key="item.listing.key">
             <p class="property-insight__pick-label">{{ t(PICK_KEYS[item.kind]) }}</p>
             <NuxtLink :to="localePath(item.listing.path)" class="property-insight__card">
@@ -437,6 +437,12 @@ function diffText(listing: PropertyInsightListing): string {
   white-space: nowrap;
   font-size: 0.8rem;
   font-weight: 700;
+  /* The label sits above the blue marker, on the surface; saying so keeps every contrast check
+     (and a marker drawn over the band) reading ink on surface, not ink on primary (4.2:1). */
+  padding-inline: 2px;
+  border-radius: 4px;
+  color: rgb(var(--v-theme-on-surface));
+  background: rgb(var(--v-theme-surface));
 }
 .property-insight__marker-label--start {
   left: 0;
@@ -460,9 +466,6 @@ function diffText(listing: PropertyInsightListing): string {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 16px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
 }
 /* Cada tarjeta ocupa dos filas compartidas con sus vecinas (subgrid): si una etiqueta envuelve a dos
    líneas, todas las tarjetas de esa fila bajan juntas y arrancan a la misma altura. */

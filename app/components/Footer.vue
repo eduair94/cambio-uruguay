@@ -121,7 +121,7 @@
                 {{ $t(section.titleKey) }}
               </VExpansionPanelTitle>
               <VExpansionPanelText>
-                <ul class="cu-footer__list cu-footer__list--panel">
+                <ul class="cu-footer__list cu-footer__list--panel cu-list-reset">
                   <li v-for="entry in section.entries" :key="entry.to">
                     <a
                       :href="localePath(entry.to as string)"
@@ -149,7 +149,7 @@
           <div v-else class="cu-footer__dir">
             <div v-for="section in footerSections" :key="section.id" class="cu-footer__col">
               <h2 class="cu-footer__heading">{{ $t(section.titleKey) }}</h2>
-              <ul class="cu-footer__list">
+              <ul class="cu-footer__list cu-list-reset">
                 <li v-for="entry in section.entries" :key="entry.to">
                   <a
                     :href="localePath(entry.to as string)"
@@ -512,9 +512,6 @@ $teal: #4dd0e1;
   display: flex;
   flex-direction: column;
   gap: 7px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .cu-footer__link {
@@ -577,6 +574,7 @@ $teal: #4dd0e1;
   gap: 10px 20px;
   margin-top: 32px;
   padding-top: 18px;
+  /* on-dark */
   border-top: 1px solid $line;
   font-size: 0.75rem;
 }
@@ -671,6 +669,7 @@ $teal: #4dd0e1;
   }
 
   .cu-footer__col {
+    /* on-dark */
     border-bottom: 1px solid $line;
   }
 

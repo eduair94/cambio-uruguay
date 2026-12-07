@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readCurrency, textSaysUsd } from "../../classes/computadoras/currency";
+import { readCurrency, textSaysUsd } from "../../classes/facebook/currency";
 import { buildPartTable, PART_MIN, partIdentityOf, partsOf, psuFor } from "../../classes/computadoras/parts";
 import { buildPresets } from "../../classes/computadoras/presets";
 import { facebookDetailFromTexts, facebookDetailTargets } from "../../classes/computadoras/sources/facebook";

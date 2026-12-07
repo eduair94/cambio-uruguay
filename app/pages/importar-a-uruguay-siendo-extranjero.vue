@@ -33,7 +33,7 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
           </div>
         </div>
 
-        <ol class="route-strip mt-5" aria-label="Cómo se determina el régimen">
+        <ol class="route-strip cu-list-reset" aria-label="Cómo se determina el régimen">
           <li>
             <span>1</span>
             Documento
@@ -777,9 +777,6 @@ useHead(() => ({
   display: flex;
   align-items: center;
   gap: 0;
-  padding: 0;
-  margin: 0;
-  list-style: none;
 }
 
 .route-strip li {

@@ -160,10 +160,17 @@
             {{ data.stats.declared.toLocaleString('es-UY') }} declaran algo y
             {{ data.stats.measured.toLocaleString('es-UY') }} tienen con qué compararse.
           </p>
-          <p v-if="!data.items.length" class="text-body-1">
-            No hay avisos que declaren esto con esos filtros. Que un auto no declare nada no quiere
-            decir que esté limpio: quiere decir que su aviso no lo dice.
-          </p>
+          <EmptyResults
+            v-if="!data.items.length"
+            art="autos"
+            title="Ningún aviso declara esto con estos filtros"
+            clearable
+            class="mb-4"
+            @clear="clear"
+          >
+            Que un auto no declare nada no quiere decir que esté limpio: quiere decir que su aviso
+            no lo dice.
+          </EmptyResults>
           <div ref="resultsList" class="cars-rows">
             <FeedEdge :feed="feed" edge="top" />
             <template v-for="(item, index) in feed.items" :key="item.subject.key">

@@ -35,11 +35,15 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     trace: 'on-first-retry',
   },
-  webServer: {
-    command: prodServer ? 'node .output/server/index.mjs' : 'npm run dev',
-    url: baseURL,
-    reuseExistingServer: true,
-    timeout: 180_000,
-    env: prodServer ? { PORT: '3311', NITRO_PORT: '3311' } : undefined,
-  },
+  // El agregador de la suite partida (e2e.yml) sólo lista pruebas y junta reportes: sin servidor.
+  webServer:
+    process.env.E2E_NO_SERVER === '1'
+      ? undefined
+      : {
+          command: prodServer ? 'node .output/server/index.mjs' : 'npm run dev',
+          url: baseURL,
+          reuseExistingServer: true,
+          timeout: 180_000,
+          env: prodServer ? { PORT: '3311', NITRO_PORT: '3311' } : undefined,
+        },
 })

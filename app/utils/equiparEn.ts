@@ -143,6 +143,11 @@ export const equiparEn: EquiparCopy = {
     { to: '/plan-de-vida-uruguay', label: 'Life plan', hint: 'The order of every peso' },
     { to: '/sillas-escritorio-uruguay', label: 'Desk chairs', hint: 'The same harvest, in detail' },
     {
+      to: '/cortadoras-de-cesped-uruguay',
+      label: 'Lawn mowers',
+      hint: 'Riders and push mowers (in Spanish)',
+    },
+    {
       to: '/precios-de-supermercado-uruguay',
       label: 'Supermarket prices',
       hint: 'What filling the fridge costs',

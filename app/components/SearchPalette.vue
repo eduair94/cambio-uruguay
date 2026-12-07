@@ -42,7 +42,7 @@
       <VCardText class="search-palette__body">
         <!-- Pinned numeric conversion, e.g. "100 usd". Rendered above the
              scored rows and reachable with Enter when nothing else matched. -->
-        <ul v-if="amountHit" class="search-palette__pinned" role="presentation">
+        <ul v-if="amountHit" class="search-palette__pinned cu-list-reset" role="presentation">
           <li
             class="search-palette__pinned-row"
             :class="{ 'search-palette__pinned-row--active': activeIndex === -1 }"
@@ -67,7 +67,7 @@
                 {{ $t('search.clearRecents') }}
               </VBtn>
             </div>
-            <ul class="search-palette__simple" role="presentation">
+            <ul class="search-palette__simple cu-list-reset" role="presentation">
               <li v-for="item in recents" :key="item.id" @click="go(item.to)">
                 <VIcon size="small">{{ item.icon }}</VIcon>
                 <span>{{ item.title }}</span>
@@ -76,7 +76,7 @@
           </template>
 
           <span class="search-palette__group">{{ $t('search.suggestions') }}</span>
-          <ul class="search-palette__simple" role="presentation">
+          <ul class="search-palette__simple cu-list-reset" role="presentation">
             <li v-for="doc in suggestions" :key="doc.id" @click="onSelect(doc)">
               <VIcon size="small">{{ doc.icon }}</VIcon>
               <span>{{ doc.title }}</span>
@@ -158,7 +158,7 @@
         </div>
       </VCardText>
 
-      <p class="sr-only" role="status" aria-live="polite">{{ liveMessage }}</p>
+      <p class="d-sr-only" role="status" aria-live="polite">{{ liveMessage }}</p>
     </VCard>
   </VDialog>
 </template>
@@ -539,10 +539,6 @@ onUnmounted(() => clearTimeout(noResultTimer))
 
 .search-palette__simple,
 .search-palette__pinned {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
   li {
     display: flex;
     align-items: center;
@@ -648,15 +644,6 @@ onUnmounted(() => clearTimeout(noResultTimer))
   .search-palette__skeleton-row {
     animation: none;
   }
-}
-
-.sr-only {
-  position: absolute;
-  overflow: hidden;
-  width: 1px;
-  height: 1px;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
 
 // SSR paints the dark theme; light mode is the override.

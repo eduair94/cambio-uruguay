@@ -13,7 +13,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
   <VContainer class="resale-page py-6 py-md-10">
     <!-- Hero -->
     <header class="hero mb-6">
-      <p class="eyebrow">Importar para revender · Agosto 2026</p>
+      <p class="cu-eyebrow">Importar para revender · Agosto 2026</p>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
         Importar para revender en Uruguay: ¿despachante, empresa y el 60%?
       </h1>
@@ -179,7 +179,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
               <p class="text-caption text-medium-emphasis mb-3">
                 {{ money(comparison.simplified.effectivePct) }}% sobre la factura · sin despachante
               </p>
-              <ul class="cost-lines">
+              <ul class="cost-lines cu-list-reset">
                 <li v-for="(l, i) in comparison.simplified.lines" :key="i">
                   <span>{{ l.label }}</span>
                   <strong>US$ {{ money(l.amountUsd) }}</strong>
@@ -200,7 +200,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
               <p class="text-caption text-medium-emphasis mb-3">
                 {{ money(comparison.general.effectivePct) }}% sobre la factura · con despachante
               </p>
-              <ul class="cost-lines">
+              <ul class="cost-lines cu-list-reset">
                 <li v-for="(l, i) in comparison.general.lines" :key="i">
                   <span>{{ l.label }}</span>
                   <strong>US$ {{ money(l.amountUsd) }}</strong>
@@ -361,7 +361,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Las fuentes, sin intermediarios
       </h2>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list-reset">
         <li v-for="s in sources" :key="s.id">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
           <span class="text-medium-emphasis"> — {{ s.authority }}</span>
@@ -609,14 +609,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.eyebrow {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--cu-primary-ink);
-  margin-bottom: 4px;
-}
 .section-heading {
   font-size: 1.25rem;
   font-weight: 800;
@@ -631,6 +623,7 @@ useHead(() => ({
   color: #fff;
 }
 .answer-mark {
+  /* on-dark */
   display: grid;
   place-items: center;
   width: 42px;
@@ -682,9 +675,6 @@ useHead(() => ({
   font-variant-numeric: tabular-nums;
 }
 .cost-lines {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -718,9 +708,6 @@ useHead(() => ({
   overflow: hidden;
 }
 .sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;

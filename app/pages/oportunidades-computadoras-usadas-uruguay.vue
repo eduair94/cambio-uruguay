@@ -18,7 +18,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
       class="px-0 mb-2"
     />
     <header class="mb-6">
-      <h1 class="pc-title">Oportunidades en computadoras usadas en Uruguay</h1>
+      <h1 class="pc-title cu-page-title">Oportunidades en computadoras usadas en Uruguay</h1>
       <!-- La lista ENTERA, no la página que se ve: las páginas 2 en adelante y cada filtro van
            noindex, así que sin este resumen la URL indexada sólo contaría las primeras 24. -->
       <p v-if="payload.status === 'ok'" class="lead" data-testid="deal-summary">
@@ -154,11 +154,17 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
           @remove="keys => removeChip(keys)"
           @clear="navigate(computerDealNormalizeQuery({ orden: query.orden }))"
         />
-        <div class="results-head">
+        <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-3">
           <h2 id="deal-results" class="results-title pc-anchor">
             {{ payload.total.toLocaleString('es-UY') }}
             {{ payload.total === 1 ? 'oportunidad' : 'oportunidades' }}
           </h2>
+          <!-- Lo guardado desde la vista rápida (modo repaso, docs/app/MODO_REPASO.md). -->
+          <DirectorySavedButton
+            :count="review.savedCount.value"
+            class="cu-trail"
+            @click="review.savedOpen.value = true"
+          />
           <VSelect
             v-if="!smAndDown"
             :model-value="query.orden"
@@ -172,15 +178,28 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
             @update:model-value="value => navigate({ ...query, orden: value, pagina: 1 })"
           />
         </div>
+        <DirectoryHiddenNotice
+          v-if="payload.items.length"
+          :items="review.hidden.items.value"
+          @restore="review.hidden.remove"
+          @restore-all="review.hidden.clear"
+        />
         <p v-if="!payload.items.length" class="empty">
           Hoy no hay avisos que cumplan estas condiciones con esos filtros. Es un resultado válido:
           la regla es exigente a propósito.
         </p>
         <div v-else ref="resultsList" class="pc-grid">
           <FeedEdge :feed="feed" edge="top" />
+          <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
           <template v-for="(item, index) in feed.items" :key="item.slug">
             <FeedAd :index="index" :feed="feed" />
-            <ComputadorasListingCard :computer="item" />
+            <div v-if="review.hidden.has(item.slug)" class="d-none" aria-hidden="true" />
+            <ComputadorasListingCard
+              v-else
+              :computer="item"
+              quick-view
+              @quick-view="review.open(item.slug)"
+            />
           </template>
           <FeedEdge :feed="feed" edge="bottom" />
         </div>
@@ -198,9 +217,16 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
         </FeedControls>
       </template>
     </CarsSidebarLayout>
+    <DirectoryReviewDialogs
+      :review="review"
+      :model="model"
+      :offset="feed.offset"
+      :item-to="computerAvisoPath"
+      icon="mdi-laptop"
+    />
 
     <section v-if="payload.summary.kinds.length" class="pc-section">
-      <h2>Qué hay en la lista</h2>
+      <h2 class="cu-section-title">Qué hay en la lista</h2>
       <p class="section-note">Sobre la lista entera, sin filtros. Tocá una fila para verla.</p>
       <ul class="pc-kinds">
         <li v-for="row in payload.summary.kinds" :key="row.kind">
@@ -213,7 +239,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
     </section>
 
     <section id="metodo" class="pc-section">
-      <h2>Cómo se calcula</h2>
+      <h2 class="cu-section-title">Cómo se calcula</h2>
       <ul class="guide-list">
         <li>
           <strong>La referencia depende de lo que es el aviso.</strong> Una PC de escritorio se mide
@@ -249,7 +275,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
     </section>
 
     <section class="pc-section">
-      <h2>Seguí con el detalle</h2>
+      <h2 class="cu-section-title">Seguí con el detalle</h2>
       <VRow dense>
         <VCol cols="12" md="4">
           <VCard variant="outlined" :to="localePath(COMPUTADORAS_PATH)" class="pa-4 h-100">
@@ -298,6 +324,7 @@ import {
   COMPUTER_PART_KINDS,
   COMPUTER_SOURCE_LABEL,
   COMPUTER_TIER_LABEL,
+  computerAvisoPath,
   computerDealChips,
   computerDealFaq,
   computerDealFiltered,
@@ -363,6 +390,16 @@ const feed = useInfiniteFeed<ComputerDealsResponse['items'][number]>({
   enabled: () => payload.value.items.length > 0,
   goToPage: changePage,
   anchorId: 'deal-results',
+})
+
+/*
+ * Vista rápida con modo repaso (docs/app/MODO_REPASO.md): la foto abre el aviso sin salir de la
+ * lista, con anterior y siguiente, Ocultar y Guardar.
+ */
+const { review, model } = useComputerReview({
+  all: () => feed.items,
+  total: () => payload.value.total,
+  resetOn: query,
 })
 
 const fieldProps = { density: 'comfortable', variant: 'outlined', hideDetails: true } as const
@@ -501,11 +538,6 @@ useHead(() => ({
 /* Rol Display de DESIGN.md (el idiom .hero-title). */
 .pc-title {
   margin: 0 0 8px;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 /* El reset de Vuetify 4 no cero-ea el margen de bloque del texto (app/AGENTS.md). */
 .lead {
@@ -522,14 +554,6 @@ useHead(() => ({
     grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
     gap: 16px;
   }
-}
-.results-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
 }
 .results-title {
   margin: 0;
@@ -554,9 +578,6 @@ useHead(() => ({
 }
 .pc-section h2 {
   margin: 0 0 12px;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  line-height: 1.2;
-  font-weight: 700;
 }
 .pc-kinds {
   list-style: none;

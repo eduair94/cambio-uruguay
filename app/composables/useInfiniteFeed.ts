@@ -673,6 +673,13 @@ export function useInfiniteFeed<T>(options: InfiniteFeedOptions<T>) {
     atStart,
     canLoadPrevious,
     pageCount: computed(() => options.pageCount()),
+    /**
+     * Cuántos avisos hay antes del primero de `items` (las páginas anteriores): la vista rápida
+     * numera «3 de 120» con esto.
+     */
+    offset: computed(
+      () => ((active.value ? windowStart.value : options.page()) - 1) * options.perPage()
+    ),
     loadPrevious,
     resume,
     retry,

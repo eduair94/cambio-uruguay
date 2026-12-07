@@ -10,7 +10,7 @@ import { familiaNavParaRuta, familiaNavRutas } from '../../utils/familiaNav'
 // y botones) — y el usuario pidió que todo quede en la barra. Si una página necesita un enlace más
 // arriba, va como grupo en `utils/familiaNav.ts`, no como otra lista.
 //
-// Mira la cabecera en el código: hasta `</header>` si la página tiene uno, si no hasta el primer
+// Mira la cabecera en el código: hasta `</header>` (o el fin de `<RentalsFamilyHeader>`) si la página tiene uno, si no hasta el primer
 // `<h2`, sin las migas (que son jerarquía, no una lista). Detecta rutas escritas literales; una ruta
 // que llega por constante (CARS_PATH) no la ve — las migas son casi todas así.
 const ROOT = resolve(__dirname, '../..')
@@ -34,6 +34,11 @@ function cabecera(source: string): string {
   const sinMigas = template.replace(/<(VBreadcrumbs|v-breadcrumbs)\b[\s\S]*?\/>/g, '')
   const header = sinMigas.indexOf('</header>')
   if (header !== -1) return sinMigas.slice(0, header)
+  // The rental family's head is a component (components/rentals/FamilyHeader.vue) whose `<header>`
+  // closes inside it: the page's head ends where that tag does.
+  const familyHeader = sinMigas.match(/<RentalsFamilyHeader\b[^>]*?\/>|<\/RentalsFamilyHeader>/)
+  if (familyHeader?.index !== undefined)
+    return sinMigas.slice(0, familyHeader.index + familyHeader[0].length)
   const h2 = sinMigas.search(/<h2\b/)
   return h2 === -1 ? sinMigas : sinMigas.slice(0, h2)
 }

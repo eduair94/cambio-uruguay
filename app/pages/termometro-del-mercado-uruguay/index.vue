@@ -14,7 +14,7 @@ lectura falla) dibuja el método y el FAQ.
 <template>
   <VContainer class="page py-6 py-md-10">
     <header class="hero">
-      <h1 class="hero__title">¿Suben o bajan los precios en Uruguay?</h1>
+      <h1 class="hero__title cu-page-title">¿Suben o bajan los precios en Uruguay?</h1>
       <p class="hero__lead">
         Todos los días miramos las series de precios que guardamos —alquileres por barrio, viviendas
         en venta, autos usados por modelo y las cotizaciones— y decimos de cada una si sube, baja o
@@ -40,7 +40,7 @@ lectura falla) dibuja el método y el FAQ.
 
     <template v-else>
       <section class="page-section" aria-labelledby="mercados-title">
-        <h2 id="mercados-title" class="section-heading">Los mercados</h2>
+        <h2 id="mercados-title" class="section-heading cu-section-title">Los mercados</h2>
         <p class="section-intro text-medium-emphasis">
           Cada barra va de lo que baja, a la izquierda, a lo que sube, a la derecha. Al lado, las
           series que se mueven y tienen más avisos.
@@ -104,7 +104,7 @@ lectura falla) dibuja el método y el FAQ.
                 <ul class="movers__list">
                   <li v-for="row in group.rows" :key="row.key" class="mover">
                     <div class="mover__what">
-                      <NuxtLink :to="localePath(row.path)" class="mover__link">{{
+                      <NuxtLink :to="localePath(row.path)" class="mover__link cu-link">{{
                         row.label
                       }}</NuxtLink>
                       <span class="mover__meta text-medium-emphasis">{{ row.meta }}</span>
@@ -127,7 +127,7 @@ lectura falla) dibuja el método y el FAQ.
       </section>
 
       <section class="page-section" aria-labelledby="cotizaciones-title">
-        <h2 id="cotizaciones-title" class="section-heading">Las cotizaciones</h2>
+        <h2 id="cotizaciones-title" class="section-heading cu-section-title">Las cotizaciones</h2>
         <p v-if="fxCounts" class="section-intro text-medium-emphasis">
           {{ fxCounts }} La barra es el rango del último año, del mínimo al máximo.
         </p>
@@ -173,7 +173,7 @@ lectura falla) dibuja el método y el FAQ.
       </section>
 
       <section v-if="latestReport" class="page-section" aria-labelledby="informe-title">
-        <h2 id="informe-title" class="section-heading">El informe del mes</h2>
+        <h2 id="informe-title" class="section-heading cu-section-title">El informe del mes</h2>
         <NuxtLink :to="localePath(reportPath(latestReport))" class="report-link">
           <span class="report-link__text">
             <strong class="report-link__title">{{ reportTitle(latestReport) }}</strong>
@@ -187,7 +187,7 @@ lectura falla) dibuja el método y el FAQ.
     </template>
 
     <section class="page-section" aria-labelledby="como-title">
-      <h2 id="como-title" class="section-heading">Cómo lo medimos</h2>
+      <h2 id="como-title" class="section-heading cu-section-title">Cómo lo medimos</h2>
       <dl class="method">
         <div class="method__item">
           <dt>Precios pedidos en avisos</dt>
@@ -244,7 +244,7 @@ lectura falla) dibuja el método y el FAQ.
     </section>
 
     <section class="page-section" aria-labelledby="seguir-title">
-      <h2 id="seguir-title" class="section-heading">Para seguir</h2>
+      <h2 id="seguir-title" class="section-heading cu-section-title">Para seguir</h2>
       <ul class="notes">
         <li>
           La serie entera, por zona, tipo y dormitorios:
@@ -585,11 +585,6 @@ useHead(() => ({
   max-width: 72ch;
 }
 .hero__title {
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
   margin-bottom: 16px;
 }
 .hero__lead {
@@ -627,9 +622,6 @@ useHead(() => ({
   margin-top: 48px;
 }
 .section-heading {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
   letter-spacing: -0.01em;
   margin-bottom: 8px;
 }
@@ -772,10 +764,7 @@ useHead(() => ({
 }
 .mover__link {
   font-size: 1rem;
-  font-weight: 600;
   line-height: 1.4;
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
 }
 .mover__link:hover {
   text-decoration: var(--cu-link-hover, underline);

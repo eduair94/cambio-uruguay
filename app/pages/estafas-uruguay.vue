@@ -1,7 +1,7 @@
 <template>
   <VContainer class="page py-6 py-md-10">
     <header class="hero mb-6">
-      <p class="eyebrow">Fraude y medios de pago · Uruguay</p>
+      <p class="cu-eyebrow">Fraude y medios de pago · Uruguay</p>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
         Me estafaron: ¿qué me tienen que devolver?
       </h1>
@@ -169,7 +169,7 @@
                   <span class="text-body-2">{{ p.defence }}</span>
                 </VAlert>
 
-                <ul v-if="p.quotes.length" class="pattern-quotes mb-3">
+                <ul v-if="p.quotes.length" class="pattern-quotes cu-list-reset">
                   <li v-for="(q, i) in p.quotes" :key="i">
                     <a :href="q.permalink" target="_blank" rel="noopener noreferrer nofollow">
                       “{{ q.text }}”
@@ -275,7 +275,7 @@
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Las normas, sin intermediarios
       </h2>
-      <ul class="sources-list">
+      <ul class="sources-list cu-sources-stack">
         <li v-for="(s, i) in sources" :key="i">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -559,14 +559,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.eyebrow {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--cu-primary-ink);
-  margin-bottom: 4px;
-}
 .section-heading {
   font-size: 1.25rem;
   font-weight: 800;
@@ -695,15 +687,6 @@ useHead(() => ({
   font-size: 0.75rem;
   opacity: 0.6;
 }
-.sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
-}
 
 /* Live radar */
 .radar {
@@ -721,9 +704,6 @@ useHead(() => ({
   opacity: 0.9;
 }
 .pattern-quotes {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;

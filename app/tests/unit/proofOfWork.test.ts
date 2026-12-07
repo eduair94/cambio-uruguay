@@ -1,12 +1,18 @@
 import { createHash } from 'node:crypto'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   createChallenge,
   powKey,
   powSecretFrom,
   verifySolution,
 } from '../../server/utils/proofOfWork'
-import { POW_MIN_AGE_MS, POW_TTL_MS, solveChallenge } from '../../utils/proofOfWork'
+import {
+  createProofSession,
+  isBotCheckError,
+  POW_MIN_AGE_MS,
+  POW_TTL_MS,
+  solveChallenge,
+} from '../../utils/proofOfWork'
 
 const key = powKey('secreto-de-prueba')!
 const T0 = 1_780_000_000_000
@@ -71,5 +77,69 @@ describe('prueba de trabajo', () => {
     expect(powSecretFrom({})).toBeNull()
     expect(powSecretFrom({ apiAdminToken: 'a' })).toBe('a')
     expect(powSecretFrom({ botCheckSecret: 'b', apiAdminToken: 'a' })).toBe('b')
+  })
+})
+
+// La sesión del navegador que comparten la alerta sin cuenta y «¿Cuánto pagás de seguro?».
+describe('sesión de prueba de trabajo del formulario', () => {
+  const rejected = (reason: string) =>
+    // Como lo arma ofetch: el texto HTTP en `statusMessage` y el motivo de Nitro en `data`.
+    Object.assign(new Error('x'), {
+      statusCode: 403,
+      statusMessage: 'Forbidden',
+      data: { statusMessage: `bot-check:${reason}` },
+    })
+
+  it('espera la edad mínima, manda la prueba resuelta y, si el servidor la rechaza, pide otra una vez', async () => {
+    const challenge = vi.fn(async () => createChallenge(key, Date.now(), 200))
+    const session = createProofSession(challenge)
+    session.prepare()
+    session.prepare()
+    expect(challenge).toHaveBeenCalledTimes(1)
+    const sent: Array<{ at: number; number: number }> = []
+    const started = Date.now()
+    const result = await session.send(async pow => {
+      sent.push({ at: Date.now(), number: pow.number })
+      if (sent.length === 1) throw rejected('expired')
+      return 'ok'
+    })
+    expect(result).toBe('ok')
+    expect(sent).toHaveLength(2)
+    expect(challenge).toHaveBeenCalledTimes(2)
+    expect(sent[0]!.at - started).toBeGreaterThanOrEqual(POW_MIN_AGE_MS)
+  }, 15_000)
+
+  it('un error que no es de la prueba no se reintenta', async () => {
+    const challenge = vi.fn(async () => createChallenge(key, Date.now(), 200))
+    const post = vi.fn(async () => {
+      throw Object.assign(new Error('x'), { statusCode: 500 })
+    })
+    await expect(createProofSession(challenge).send(post)).rejects.toMatchObject({
+      statusCode: 500,
+    })
+    expect(post).toHaveBeenCalledTimes(1)
+    expect(challenge).toHaveBeenCalledTimes(1)
+  }, 10_000)
+
+  it('sin desafío no manda nada, y `reset` hace pedir otro', async () => {
+    const challenge = vi.fn(async () => {
+      throw new Error('sin red')
+    })
+    const session = createProofSession(challenge)
+    const post = vi.fn()
+    const error = await session.send(post).catch(e => e)
+    expect(isBotCheckError(error)).toBe(true)
+    expect(post).not.toHaveBeenCalled()
+    expect(challenge).toHaveBeenCalledTimes(2)
+    session.reset()
+    session.prepare()
+    expect(challenge).toHaveBeenCalledTimes(3)
+    expect(isBotCheckError({ statusMessage: 'Too many answers' })).toBe(false)
+    expect(
+      isBotCheckError({ statusMessage: '', data: { statusMessage: 'bot-check:reused' } })
+    ).toBe(true)
+    expect(
+      isBotCheckError({ statusMessage: 'Forbidden', data: { statusMessage: 'Too many answers' } })
+    ).toBe(false)
   })
 })

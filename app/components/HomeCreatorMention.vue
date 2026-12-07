@@ -54,7 +54,10 @@
 
       <!-- En el teléfono, una tira que se desliza (la tarjeta siguiente asoma): apilados, los tres
            videos medían más de dos pantallas antes de llegar a los botones. -->
-      <ul class="creator-mention__videos" :aria-label="t('videosLabel', { name: creator.name })">
+      <ul
+        class="creator-mention__videos cu-list-reset"
+        :aria-label="t('videosLabel', { name: creator.name })"
+      >
         <li v-for="v in videos" :key="v.videoId" class="creator-mention__slide">
           <article class="creator-mention__card">
             <VideosEmbed :video-id="v.videoId" :title="v.title" :thumbnail="videoThumbnail(v)" />
@@ -273,9 +276,6 @@ function onClick(linkKind: 'mention' | 'video' | 'channel' | 'subscribe') {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 24px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .creator-mention__slide {

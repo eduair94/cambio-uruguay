@@ -62,10 +62,10 @@
                     :href="line.link.to"
                     target="_blank"
                     rel="noopener"
-                    class="inversiones-link"
+                    class="cu-link"
                     >{{ line.link.label }}</a
                   >
-                  <NuxtLink v-else :to="localePath(line.link.to)" class="inversiones-link">{{
+                  <NuxtLink v-else :to="localePath(line.link.to)" class="cu-link">{{
                     line.link.label
                   }}</NuxtLink>
                 </template>
@@ -87,7 +87,7 @@
       <h2 class="text-h6 font-weight-bold mb-3 inversiones-group-title">
         Cuánto paga hoy lo de bajo riesgo
       </h2>
-      <VCard variant="elevated" class="inversiones-card pa-4 pa-sm-6">
+      <VCard variant="elevated" class="inversiones-card cu-panel pa-4 pa-sm-6">
         <VTable density="comfortable" class="inversiones-table cu-mobile-cards cu-roomy">
           <thead>
             <tr>
@@ -107,7 +107,7 @@
                   :href="row.sourceUrl"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="d-block text-caption inversiones-link"
+                  class="d-block text-caption cu-link"
                   >Fuente: {{ row.sourceLabel }}</a
                 >
               </td>
@@ -131,10 +131,10 @@
                   :href="row.link.to"
                   target="_blank"
                   rel="noopener"
-                  class="inversiones-link"
+                  class="cu-link"
                   >{{ row.link.label }}</a
                 >
-                <NuxtLink v-else :to="localePath(row.link.to)" class="inversiones-link">{{
+                <NuxtLink v-else :to="localePath(row.link.to)" class="cu-link">{{
                   row.link.label
                 }}</NuxtLink>
               </td>
@@ -169,7 +169,7 @@
         {{ group.label }}
       </h2>
 
-      <VCard variant="elevated" class="inversiones-card pa-4 pa-sm-6">
+      <VCard variant="elevated" class="inversiones-card cu-panel pa-4 pa-sm-6">
         <!-- Desktop: table -->
         <div class="d-none d-md-block">
           <VTable density="comfortable" class="inversiones-table cu-mobile-cards">
@@ -195,12 +195,7 @@
                   <span class="inversiones-note">{{ i.feesNote }}</span>
                 </td>
                 <td data-label="Sitio">
-                  <a
-                    :href="i.website"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inversiones-link"
-                  >
+                  <a :href="i.website" target="_blank" rel="noopener noreferrer" class="cu-link">
                     {{ hostOf(i.website) }}
                   </a>
                 </td>
@@ -234,7 +229,7 @@
               :href="i.website"
               target="_blank"
               rel="noopener noreferrer"
-              class="inversiones-link text-caption"
+              class="cu-link text-caption"
             >
               {{ hostOf(i.website) }}
             </a>
@@ -247,7 +242,7 @@
     <VCard
       id="gletir"
       variant="flat"
-      class="inversiones-section gletir-assessment mb-6 pa-5 pa-sm-6"
+      class="inversiones-section cu-panel gletir-assessment mb-6 pa-5 pa-sm-6"
     >
       <div class="d-flex align-start justify-space-between flex-wrap ga-3 mb-3">
         <div>
@@ -345,7 +340,7 @@
       <StepList class="mb-4" :steps="GLETIR_SAFETY_ANALYSIS.checklist" />
 
       <CollapsibleSection class="gletir-sources" title="Ver fuentes primarias de este análisis">
-        <ul class="inversiones-sources">
+        <ul class="inversiones-sources cu-links">
           <li v-for="source in GLETIR_SAFETY_ANALYSIS.sources" :key="source.url">
             <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
           </li>
@@ -357,7 +352,7 @@
     <VCard
       id="custodia"
       variant="flat"
-      class="inversiones-section custodia-section mb-6 pa-5 pa-sm-6"
+      class="inversiones-section cu-panel custodia-section mb-6 pa-5 pa-sm-6"
     >
       <div class="d-flex align-start justify-space-between flex-wrap ga-3 mb-3">
         <div>
@@ -431,7 +426,7 @@
         <div
           v-for="absence in CUSTODY_INSOLVENCY.absences"
           :key="absence.missing"
-          class="custodia-absence"
+          class="custodia-absence cu-panel"
         >
           <p class="text-body-2 font-weight-bold mb-1">{{ absence.missing }}</p>
           <p class="text-body-2 mb-1 gletir-detail">{{ absence.instead }}</p>
@@ -449,7 +444,7 @@
       </ol>
 
       <CollapsibleSection class="gletir-sources" title="Ver fuentes primarias de esta sección">
-        <ul class="inversiones-sources">
+        <ul class="inversiones-sources cu-links">
           <li v-for="source in CUSTODY_INSOLVENCY.sources" :key="source.url">
             <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
           </li>
@@ -461,7 +456,7 @@
     <!-- La unidad intermedia, en un corte de sección a mitad de página (ver
          docs/seo/adsense-growth-loop.md, decimotercera iteración). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
-    <VCard variant="flat" class="inversiones-section mb-6 pa-5 pa-sm-6">
+    <VCard variant="flat" class="inversiones-section cu-panel mb-6 pa-5 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-3 inversiones-group-title">
         <VIcon start size="small" color="primary">mdi-piggy-bank-outline</VIcon>
         AFAP: el ahorro previsional obligatorio
@@ -486,11 +481,8 @@
       <p class="text-body-2 mb-0">
         Los rendimientos de los fondos de las AFAP están exonerados de impuestos. Para el detalle de
         porcentajes de aporte y bandas salariales vigentes, consultá directamente
-        <a
-          href="https://www.bps.gub.uy"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inversiones-link"
+        <!-- eslint-disable-next-line vue/max-attributes-per-line -->
+        <a href="https://www.bps.gub.uy" target="_blank" rel="noopener noreferrer" class="cu-link"
           >bps.gub.uy</a
         >
         o el sitio de tu AFAP, ya que las cifras se indexan cada año.
@@ -498,7 +490,7 @@
     </VCard>
 
     <!-- Inmobiliario editorial section -->
-    <VCard variant="flat" class="inversiones-section mb-6 pa-5 pa-sm-6">
+    <VCard variant="flat" class="inversiones-section cu-panel mb-6 pa-5 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-3 inversiones-group-title">
         <VIcon start size="small" color="primary">mdi-home-city-outline</VIcon>
         Inmobiliario
@@ -511,8 +503,8 @@
       </p>
       <p class="text-body-2 mb-3">
         Para mirar precios pedidos está el directorio de
-        <NuxtLink :to="ventaPath" class="inversiones-link">viviendas en venta</NuxtLink>; las
-        <NuxtLink :to="zonaPath" class="inversiones-link">oportunidades inmobiliarias</NuxtLink>
+        <NuxtLink :to="ventaPath" class="cu-link">viviendas en venta</NuxtLink>; las
+        <NuxtLink :to="zonaPath" class="cu-link">oportunidades inmobiliarias</NuxtLink>
         comparan cada aviso con los de su zona. Las dos miran lo que se pide, no calculan
         rentabilidad.
       </p>
@@ -525,7 +517,7 @@
     </VCard>
 
     <!-- Impuestos editorial section -->
-    <VCard variant="flat" class="inversiones-section mb-6 pa-5 pa-sm-6">
+    <VCard variant="flat" class="inversiones-section cu-panel mb-6 pa-5 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-3 inversiones-group-title">
         <VIcon start size="small" color="primary">mdi-file-percent-outline</VIcon>
         Impuestos sobre las inversiones
@@ -640,12 +632,12 @@
     </VAlert>
 
     <!-- Sources -->
-    <VCard variant="flat" class="inversiones-section mt-4 pa-5">
+    <VCard variant="flat" class="inversiones-section cu-panel mt-4 pa-5">
       <h2 class="text-subtitle-2 font-weight-bold mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes y referencias
       </h2>
-      <ul class="inversiones-sources">
+      <ul class="inversiones-sources cu-links">
         <li v-for="(src, i) in officialSources" :key="'o' + i">
           <a :href="src.url" target="_blank" rel="noopener noreferrer">{{ src.label }}</a>
         </li>
@@ -657,7 +649,7 @@
       <VCol cols="12" md="6">
         <VCard
           :to="localePath('/invertir-en-proyectos-uruguayos')"
-          class="cross-link pa-4 h-100"
+          class="cross-link cu-panel pa-4 h-100"
           hover
           variant="flat"
         >
@@ -672,7 +664,7 @@
       <VCol cols="12" md="6">
         <VCard
           :to="localePath('/salud-financiera')"
-          class="cross-link pa-4 h-100"
+          class="cross-link cu-panel pa-4 h-100"
           hover
           variant="flat"
         >
@@ -687,7 +679,7 @@
     </VRow>
 
     <!-- Learn-to-invest guides + external educational resources -->
-    <VCard variant="flat" class="inversiones-section mt-4 pa-5 pa-sm-6">
+    <VCard variant="flat" class="inversiones-section cu-panel mt-4 pa-5 pa-sm-6">
       <h2 class="text-subtitle-1 font-weight-bold mb-2">
         <VIcon start size="small" color="primary">mdi-school-outline</VIcon>
         Aprender a invertir: guías y recursos
@@ -717,7 +709,7 @@
           href="https://foroagora.org"
           target="_blank"
           rel="noopener noreferrer"
-          class="inversiones-ext-link"
+          class="inversiones-ext-link cu-link"
           >Foro Ágora</a
         >, una iniciativa sin fines de lucro de educación financiera para jóvenes, con la premisa de
         <em>“educación antes que especulación”</em>.
@@ -744,12 +736,12 @@
           :to="localePath('/herramientas/calculadora-plazo-fijo')"
           color="primary"
           variant="elevated"
-          class="cta-btn"
+          class="cu-cta-btn"
         >
           <VIcon start>mdi-calculator</VIcon>
           Calcular plazo fijo
         </VBtn>
-        <VBtn :to="localePath('/convertir')" variant="outlined" class="cta-btn">
+        <VBtn :to="localePath('/convertir')" variant="outlined" class="cu-cta-btn">
           <VIcon start>mdi-swap-horizontal</VIcon>
           Convertir moneda
         </VBtn>
@@ -1003,27 +995,10 @@ useHead(() => ({
 }
 
 /* Let the CTA label wrap inside the button instead of spilling out on narrow screens. */
-.cta-btn {
-  height: auto;
-  min-height: 44px;
-  max-width: 100%;
-  white-space: normal;
-}
-.cta-btn :deep(.v-btn__content) {
-  white-space: normal;
-  padding-block: 8px;
-}
-
-.inversiones-card,
-.inversiones-section {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
 
 .inversiones-table :deep(td),
 .inversiones-table :deep(th) {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(var(--v-border-color), 0.06);
 }
 
 .inversiones-note {
@@ -1050,15 +1025,6 @@ useHead(() => ({
   color: rgba(0, 0, 0, 0.78);
 }
 
-.inversiones-link,
-.inversiones-ext-link,
-.inversiones-sources a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.inversiones-link:hover,
 .inversiones-ext-link:hover,
 .inversiones-sources a:hover {
   text-decoration: var(--cu-link-hover, underline);
@@ -1122,20 +1088,17 @@ useHead(() => ({
    se leen distinto de las tarjetas verdes de protecciones sin inventar otra paleta. */
 .investment-card,
 .custodia-absence {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
   padding: 14px 16px;
+}
+.investment-card {
+  background: rgba(var(--v-theme-on-surface), 0.04);
+  border: 1px solid var(--cu-panel-stroke);
+  border-radius: 12px;
 }
 
 .investment-card + .investment-card,
 .custodia-absence + .custodia-absence {
   margin-top: 12px;
-}
-
-.v-theme--light .custodia-absence {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.08);
 }
 
 .investment-risk {
@@ -1182,17 +1145,10 @@ useHead(() => ({
 }
 
 .cross-link {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
   text-decoration: none;
   transition: transform 0.2s ease;
 }
 .cross-link:hover {
   transform: translateY(-2px);
-}
-.v-theme--light .cross-link {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.08);
 }
 </style>

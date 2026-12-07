@@ -2,6 +2,7 @@
 // documento por modelo en `carcares` (pública), que la ficha y la página del modelo leen tal cual.
 import { RECALLS_BASE, isCarRecall, recallModels, type CareModel, type RecallNotice } from "./recalls";
 import { ELECTRIC_UMBRELLA_MODELS, type CareElectric } from "./electric";
+import type { CareOfficial } from "./official";
 import type { CareService } from "./services";
 
 export interface CarRecall {
@@ -26,6 +27,8 @@ export interface CarCareRecord {
   belt: CareService | null;
   /** Batería y autonomía homologadas de sus versiones eléctricas (URSEA). */
   electric: CareElectric | null;
+  /** La lista de service del representante por kilómetro, en dólares (Peugeot, Opel, BYD). */
+  official: CareOfficial | null;
   recalls: CarRecall[];
 }
 
@@ -47,7 +50,12 @@ const publicRecall = (notice: RecallNotice): CarRecall => ({
 export function buildCareRecords(
   models: readonly CareModel[],
   notices: readonly RecallNotice[],
-  sources: { pack: ReadonlyMap<string, CareService>; belt: ReadonlyMap<string, CareService>; electric: ReadonlyMap<string, CareElectric> },
+  sources: {
+    pack: ReadonlyMap<string, CareService>;
+    belt: ReadonlyMap<string, CareService>;
+    electric: ReadonlyMap<string, CareElectric>;
+    official: ReadonlyMap<string, CareOfficial>;
+  },
   updatedAt: string,
 ): CarCareRecord[] {
   const recalls = new Map<string, RecallNotice[]>();
@@ -61,9 +69,10 @@ export function buildCareRecords(
       belt: sources.belt.get(model.marketSlug) ?? null,
       // Acá y no al leer: URSEA se relee los domingos y los demás días viene lo guardado.
       electric: ELECTRIC_UMBRELLA_MODELS.has(model.marketSlug) ? null : sources.electric.get(model.marketSlug) ?? null,
+      official: sources.official.get(model.marketSlug) ?? null,
       recalls: (recalls.get(model.marketSlug) ?? [])
         .sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt)))
         .map(publicRecall),
     }))
-    .filter(record => record.service || record.belt || record.electric || record.recalls.length);
+    .filter(record => record.service || record.belt || record.electric || record.official || record.recalls.length);
 }

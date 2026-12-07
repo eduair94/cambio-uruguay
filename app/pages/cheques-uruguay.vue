@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Cheques en Uruguay: plazos para cobrarlos y qué pasa si rebotan
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         El cheque uruguayo lo rige un decreto-ley de 1975 que sigue vigente, y casi todo lo que se
         cree sobre él está ahí escrito al revés. Lo primero:
         <strong>ponerle fecha futura a un cheque común no lo frena</strong>. El artículo 28 dice que
@@ -14,7 +14,7 @@
         documento distinto: el <strong>cheque de pago diferido</strong>.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
+      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-file-document-alert-outline" color="primary" class="mr-3 mt-1" />
           <div>
@@ -44,7 +44,7 @@
 
       <VRow dense>
         <VCol v-for="d in PRESENTATION_DEADLINES" :key="d.key" cols="12" sm="6" md="3">
-          <VCard variant="flat" class="deadline-card pa-5 h-100">
+          <VCard variant="flat" class="deadline-card cu-surface pa-5 h-100">
             <div class="deadline-figure">
               <span class="deadline-value">{{ d.days }}</span>
               <span class="deadline-unit">días</span>
@@ -110,7 +110,7 @@
 
       <VRow dense>
         <VCol v-for="c in CHEQUE_CLAUSES" :key="c.key" cols="12" md="6">
-          <VCard variant="flat" class="clause-card pa-5 h-100">
+          <VCard variant="flat" class="clause-card cu-surface pa-5 h-100">
             <div class="text-overline mb-2">
               <a :href="articleUrl(c.article)" target="_blank" rel="noopener noreferrer">
                 Art. {{ c.article }}
@@ -189,7 +189,7 @@
 
       <VRow dense>
         <VCol v-for="o in CHEQUE_OFFENCES" :key="o.key" cols="12" md="6">
-          <VCard variant="flat" class="offence-card pa-5 h-100">
+          <VCard variant="flat" class="offence-card cu-surface pa-5 h-100">
             <div class="text-overline mb-2">
               <a :href="articleUrl(o.article)" target="_blank" rel="noopener noreferrer">
                 Art. {{ o.article }}
@@ -202,7 +202,7 @@
         </VCol>
       </VRow>
 
-      <VCard variant="flat" class="warn-card pa-5 pa-md-6 mt-6">
+      <VCard variant="flat" class="warn-card cu-surface pa-5 pa-md-6 mt-6">
         <div class="d-flex align-start">
           <VIcon icon="mdi-cash-refund" color="primary" class="mr-3 mt-1" />
           <div>
@@ -399,12 +399,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .sources-note {
   max-width: 72ch;
@@ -428,14 +422,6 @@ useHead(() => ({
   margin-top: 10px;
 }
 
-.warn-card,
-.deadline-card,
-.clause-card,
-.offence-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .warn-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }

@@ -19,7 +19,7 @@
 
           <!-- La respuesta va renderizada en el servidor y arriba de todo: quien busca "dónde cobro
                un giro" necesita un nombre y una dirección, no una explicación de qué es un giro. -->
-          <VCardText class="cu-answer pa-5">
+          <VCardText class="pa-5">
             <p class="answer-lead text-body-1 mb-0">
               {{ counts.westernUnion }} casas de cambio uruguayas se declaran agentes de
               <strong>Western Union</strong> y {{ counts.moneyGram }} figura como agente de

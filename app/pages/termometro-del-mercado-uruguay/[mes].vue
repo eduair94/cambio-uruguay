@@ -9,7 +9,7 @@ FORM: página de lectura; un mes sin informe (o una URL que no es un mes) es 404
 <template>
   <VContainer v-if="report" class="page py-6 py-md-10">
     <header class="hero mb-6">
-      <p class="eyebrow">Termómetro del mercado · Informe mensual</p>
+      <p class="cu-eyebrow">Termómetro del mercado · Informe mensual</p>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
         Qué subió y qué bajó en {{ monthLabel }}
       </h1>
@@ -195,14 +195,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.eyebrow {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--cu-primary-ink);
-  margin-bottom: 4px;
-}
 .section-heading {
   font-size: 1.25rem;
   font-weight: 800;

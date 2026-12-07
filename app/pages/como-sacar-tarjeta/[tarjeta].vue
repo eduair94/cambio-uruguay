@@ -27,8 +27,8 @@
                 Relevado el {{ page.checkedLabel }}
               </VChip>
             </div>
-            <h1 class="guide-title mb-3">{{ page.heading }}</h1>
-            <p class="guide-lead mb-0">{{ guide.summary }}</p>
+            <h1 class="cu-page-title mb-3">{{ page.heading }}</h1>
+            <p class="guide-lead cu-lead mt-0 mb-0">{{ guide.summary }}</p>
           </header>
 
           <!-- b. Dónde se pide: el formulario en línea primero -->
@@ -39,7 +39,7 @@
             </p>
             <VRow dense>
               <VCol v-for="(channel, i) in guide.channels" :key="channel.href + i" cols="12" sm="6">
-                <VCard variant="flat" class="guide-card pa-4 h-100 d-flex flex-column">
+                <VCard variant="flat" class="cu-panel pa-4 h-100 d-flex flex-column">
                   <p class="guide-sublabel mb-1">{{ CHANNEL_LABEL[channel.type] }}</p>
                   <p class="text-subtitle-1 font-weight-bold mt-0 mb-2">{{ channel.label }}</p>
                   <p class="text-body-2 guide-prose mt-0 mb-3">
@@ -48,7 +48,7 @@
                       :href="channel.url"
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="guide-source"
+                      class="guide-source cu-link"
                     >
                       Fuente
                     </a>
@@ -77,7 +77,12 @@
             <ul v-if="guide.eligibility.length" class="guide-bullets mb-0">
               <li v-for="(fact, i) in guide.eligibility" :key="i">
                 {{ fact.text }}
-                <a :href="fact.url" target="_blank" rel="noopener noreferrer" class="guide-source">
+                <a
+                  :href="fact.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="guide-source cu-link"
+                >
                   Fuente
                 </a>
               </li>
@@ -100,7 +105,12 @@
                 title-tag="h3"
               >
                 {{ step.text }}
-                <a :href="step.url" target="_blank" rel="noopener noreferrer" class="guide-source">
+                <a
+                  :href="step.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="guide-source cu-link"
+                >
                   Fuente
                 </a>
               </StepListItem>
@@ -121,7 +131,7 @@
                     :href="cost.url"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="guide-source"
+                    class="guide-source cu-link"
                   >
                     Fuente
                   </a>
@@ -139,7 +149,7 @@
                   :href="guide.timing.url"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="guide-source"
+                  class="guide-source cu-link"
                 >
                   Fuente
                 </a>
@@ -162,7 +172,7 @@
           </section>
 
           <!-- g. Fuentes -->
-          <VCard variant="flat" class="guide-card pa-5 mb-6">
+          <VCard variant="flat" class="cu-panel pa-5 mb-6">
             <h2 class="text-subtitle-1 font-weight-bold mb-2">
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               Fuentes
@@ -171,7 +181,7 @@
               Relevado el {{ page.checkedLabel }} en las páginas oficiales {{ ofIssuer }}.
               Requisitos y costos cambian: confirmá en el formulario antes de enviarlo.
             </p>
-            <ul class="guide-link-list">
+            <ul class="guide-link-list cu-list-reset cu-links">
               <li v-for="source in page.sources" :key="source.url">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer">
                   {{ source.label }}
@@ -181,7 +191,7 @@
           </VCard>
 
           <!-- h. Seguí: la ficha, el ranking y las otras guías -->
-          <VCard variant="flat" class="guide-card pa-5 mb-6">
+          <VCard variant="flat" class="cu-panel pa-5 mb-6">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">Antes de pedirla</h2>
             <div class="d-flex flex-wrap ga-2">
               <VChip
@@ -378,18 +388,7 @@ useHead({
 </script>
 
 <style scoped>
-.guide-title {
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
 .guide-lead {
-  margin-top: 0;
-  max-width: 72ch;
-  font-size: 1.075rem;
-  line-height: 1.65;
   color: rgba(var(--v-theme-on-surface), 0.86);
 }
 .guide-prose {
@@ -397,11 +396,6 @@ useHead({
   color: rgba(var(--v-theme-on-surface), 0.86);
 }
 
-.guide-card {
-  background: rgba(var(--v-theme-on-surface), 0.03);
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  border-radius: 12px;
-}
 .guide-sublabel {
   margin-top: 0;
   font-size: 0.75rem;
@@ -455,28 +449,19 @@ useHead({
 .guide-source {
   margin-left: 4px;
   font-size: 0.8rem;
-  font-weight: 600;
   white-space: nowrap;
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
 }
 .guide-source:hover {
   text-decoration: var(--cu-link-hover, underline);
 }
 
 .guide-link-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
   font-size: 0.875rem;
 }
 .guide-link-list a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
   overflow-wrap: anywhere;
 }
 .guide-link-list a:hover {

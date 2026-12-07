@@ -12,7 +12,7 @@
       Comisiones de Mercado Pago para cobrar en Uruguay
     </h1>
 
-    <p class="lead mb-8">
+    <p class="cu-lead mt-0 mb-8">
       Mercado Pago cobra entre 1,15 % y 11,99 % + IVA por cada venta, según el medio de cobro
       (código QR, link de pago, checkout, suscripción o el lector Point), cómo paga el cliente y el
       plazo que elegís para tener el dinero disponible. Acá está la tabla oficial de Mercado Pago,
@@ -30,7 +30,7 @@
       </p>
       <VRow>
         <VCol cols="12" md="5">
-          <VCard variant="flat" class="form-card pa-5">
+          <VCard variant="flat" class="form-card cu-surface pa-5">
             <VTextField
               v-model.number="amount"
               type="number"
@@ -55,7 +55,7 @@
         </VCol>
 
         <VCol cols="12" md="7">
-          <VCard variant="flat" class="result-card pa-5 h-100">
+          <VCard variant="flat" class="result-card cu-surface pa-5 h-100">
             <div class="text-overline mb-2">Con {{ selectedRow.label }}</div>
             <p class="text-h6 font-weight-bold mb-3">
               Te quedan {{ result ? formatUYU(result.net) : '—' }} netos.
@@ -130,7 +130,7 @@
         v-for="device in MP_POINT_DEVICES"
         :key="device.name"
         variant="flat"
-        class="device-card pa-5 pa-md-6"
+        class="device-card cu-surface pa-5 pa-md-6"
       >
         <div class="d-flex align-start ga-3">
           <VIcon icon="mdi-cellphone-check" color="primary" size="32" class="mt-1" />
@@ -152,7 +152,7 @@
       <h2 class="text-h5 font-weight-bold mb-2">Cuándo cobrás y cómo retirás</h2>
       <VRow>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="release-card pa-5 h-100">
+          <VCard variant="flat" class="release-card cu-surface pa-5 h-100">
             <div class="text-overline mb-2">Plazo de liberación</div>
             <p class="mb-2">
               Hoy hay dos opciones publicadas: <strong>al instante</strong> o
@@ -162,7 +162,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="6">
-          <VCard variant="flat" class="release-card pa-5 h-100">
+          <VCard variant="flat" class="release-card cu-surface pa-5 h-100">
             <div class="text-overline mb-2">Retiro a cuenta bancaria</div>
             <p class="mb-2">
               <strong>{{ MP_WITHDRAWAL.cost }}</strong
@@ -389,22 +389,8 @@ useHead(() => ({
 .mp-fees-page {
   max-width: 1180px;
 }
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .table-wrap {
   overflow-x: auto;
-}
-.form-card,
-.result-card,
-.device-card,
-.release-card {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
 }
 .not-told-list {
   padding-left: 1.1rem;
@@ -414,14 +400,6 @@ useHead(() => ({
 }
 .not-told-list li:last-child {
   margin-bottom: 0;
-}
-.cu-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-.cu-link:hover {
-  text-decoration: var(--cu-link-hover, underline);
 }
 .sources-list {
   margin-top: 0;

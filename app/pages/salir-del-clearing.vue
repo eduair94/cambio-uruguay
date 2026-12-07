@@ -11,7 +11,7 @@
     <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
       <div class="hero pa-6 pa-md-8">
         <p class="hero-eyebrow">Deudas y clearing</p>
-        <h1 class="hero-title">Estás en el clearing. ¿Y ahora qué?</h1>
+        <h1 class="hero-title cu-page-title">Estás en el clearing. ¿Y ahora qué?</h1>
         <p class="hero-lead">
           “¿Alguien sabe con quién hablar para salir del clearing?” es una de las preguntas que más
           se repiten, y casi nunca tiene una respuesta clara. Acá va: qué es (y qué
@@ -774,12 +774,7 @@ useHead(() => ({
 }
 .hero-title {
   color: #fff;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
   margin-bottom: 0.75rem;
-  text-wrap: balance;
 }
 .hero-lead {
   color: rgba(255, 255, 255, 0.9);

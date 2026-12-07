@@ -210,7 +210,7 @@
                 <template v-if="isBcu">
                   <p v-if="bcuScope" class="cu-hist__soft">{{ bcuScope }}</p>
                   <p class="mb-0">{{ bcuExplanation }}</p>
-                  <NuxtLink :to="localePath('/cotizacion-del-bcu')" class="cu-hist__link">
+                  <NuxtLink :to="localePath('/cotizacion-del-bcu')" class="cu-hist__link cu-link">
                     {{ bcuText.methodologyLink }}
                   </NuxtLink>
                 </template>
@@ -337,7 +337,7 @@
           <p class="cu-hist__soft">
             {{ $t('historical.recentChangesIntro', { origin: exchangeHouseName }) }}
           </p>
-          <NuxtLink :to="localePath('/ultimos-cambios')" class="cu-hist__link">
+          <NuxtLink :to="localePath('/ultimos-cambios')" class="cu-hist__link cu-link">
             {{ $t('historical.recentChangesAll') }}
           </NuxtLink>
         </section>
@@ -611,6 +611,7 @@ import { casaBrandPath, casaHubPath } from '~/utils/casaBrandPage'
 import { accessForRate, latestRowsByType } from '~/utils/casaHowItWorks'
 import { requiresAccount } from '~/utils/exchangeChannel'
 import { historyDetailMessages } from '~/utils/historyDetailMessages'
+import { readSavedPeriod, writeSavedPeriod } from '~/utils/periodStorage'
 import { computePageRecords, sanitizeSeries } from '~/utils/rateStats'
 import {
   ALL_MONTHS,
@@ -882,7 +883,7 @@ const formatOriginName = (origin: string): string => {
 const loadPeriodFromStorage = () => {
   const fromUrl = parsePeriod(route.query.period)
   if (fromUrl) return savePeriodToStorage(fromUrl)
-  const saved = parsePeriod(localStorage.getItem('cambio-uruguay-period'))
+  const saved = parsePeriod(readSavedPeriod())
   if (saved) {
     selectedPeriod.value = saved
     updateUrlQuery(saved)
@@ -1440,9 +1441,7 @@ const chartOptions = computed(() => ({
 
 // Methods
 const savePeriodToStorage = (period: number) => {
-  if (typeof window !== 'undefined') {
-    localStorage.setItem('cambio-uruguay-period', period.toString())
-  }
+  writeSavedPeriod(period)
 }
 
 const updateUrlQuery = (period: number) => {
@@ -1782,9 +1781,6 @@ useHead(() => ({
   align-items: center;
   justify-self: start;
   min-height: 44px;
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
 }
 .cu-hist__link:hover {
   text-decoration: var(--cu-link-hover, underline);

@@ -132,7 +132,7 @@
           <tbody>
             <tr>
               <td>Precio del ítem</td>
-              <td class="num">US$ {{ fmtUsd(cost.purchaseUsd) }}</td>
+              <td class="cu-num">US$ {{ fmtUsd(cost.purchaseUsd) }}</td>
             </tr>
             <tr>
               <td>
@@ -145,15 +145,15 @@
                   }})
                 </span>
               </td>
-              <td class="num">US$ {{ fmtUsd(cost.comisionUsd) }}</td>
+              <td class="cu-num">US$ {{ fmtUsd(cost.comisionUsd) }}</td>
             </tr>
             <tr v-if="selectedCard.ivaSobreComision">
               <td>IVA 22% sobre la comisión</td>
-              <td class="num">US$ {{ fmtUsd(cost.ivaUsd) }}</td>
+              <td class="cu-num">US$ {{ fmtUsd(cost.ivaUsd) }}</td>
             </tr>
             <tr class="subtotal">
               <td>Subtotal en dólares</td>
-              <td class="num">US$ {{ fmtUsd(cost.subtotalUsd) }}</td>
+              <td class="cu-num">US$ {{ fmtUsd(cost.subtotalUsd) }}</td>
             </tr>
             <tr v-if="includeSpread && cost.spreadPesos !== null">
               <td>
@@ -162,11 +162,11 @@
                   >(venta {{ fmtNum(fxVenta) }} vs mayorista {{ fmtNum(fxMid) }})</span
                 >
               </td>
-              <td class="num">$ {{ fmtPesos(cost.spreadPesos) }}</td>
+              <td class="cu-num">$ {{ fmtPesos(cost.spreadPesos) }}</td>
             </tr>
             <tr class="total">
               <td>Total que te descuentan</td>
-              <td class="num">$ {{ fmtPesos(cost.totalPesos) }}</td>
+              <td class="cu-num">$ {{ fmtPesos(cost.totalPesos) }}</td>
             </tr>
           </tbody>
         </VTable>
@@ -473,14 +473,14 @@
 
             <VRow class="mt-1" dense>
               <VCol cols="12" sm="6">
-                <ul class="pros">
+                <ul class="pros cu-list-reset">
                   <li v-for="(p, i) in r.pros" :key="i">
                     <VIcon size="14" color="success">mdi-check</VIcon>{{ p }}
                   </li>
                 </ul>
               </VCol>
               <VCol cols="12" sm="6">
-                <ul class="cons">
+                <ul class="cons cu-list-reset">
                   <li v-for="(c, i) in r.cons" :key="i">
                     <VIcon size="14" color="error">mdi-close</VIcon>{{ c }}
                   </li>
@@ -556,7 +556,7 @@
     <!-- Tips -->
     <VCard variant="flat" class="pa-4 pa-sm-5 mb-5">
       <h2 class="text-h6 font-weight-bold mb-3">Cómo pagar menos al comprar en dólares</h2>
-      <ul class="tips">
+      <ul class="tips cu-list-reset">
         <li v-for="(t, i) in tips" :key="i">
           <VIcon size="18" color="primary" class="mr-2">{{ t.icon }}</VIcon>
           <span
@@ -1056,11 +1056,6 @@ function fmtPesos(n: number): string {
   display: flex;
   align-items: flex-start;
 }
-.breakdown td.num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 .breakdown .muted,
 .muted {
   color: rgba(var(--v-theme-on-surface), 0.55);
@@ -1265,12 +1260,6 @@ function fmtPesos(n: number): string {
   padding-block: 4px;
   line-height: 1.3;
 }
-.pros,
-.cons {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
 .pros li,
 .cons li {
   display: flex;
@@ -1296,11 +1285,6 @@ function fmtPesos(n: number): string {
 }
 
 /* Tips / sources */
-.tips {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
 .tips li {
   display: flex;
   align-items: flex-start;

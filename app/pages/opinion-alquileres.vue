@@ -12,16 +12,18 @@
   <VContainer class="opinion">
     <div class="opinion__column">
       <template v-if="sent">
-        <h1 ref="thanksHeading" tabindex="-1" class="opinion__title">Gracias, ya llegó.</h1>
-        <p class="opinion__lead">
+        <h1 ref="thanksHeading" tabindex="-1" class="opinion__title cu-page-title">
+          Gracias, ya llegó.
+        </h1>
+        <p class="opinion__lead cu-lead">
           Leemos cada respuesta. Lo que más se repita es lo próximo que arreglamos en el buscador.
         </p>
         <VBtn :to="backLink" color="primary" class="mt-6">Volver a los alquileres</VBtn>
       </template>
 
       <template v-else>
-        <h1 class="opinion__title">Ayudanos a mejorar el buscador de alquileres</h1>
-        <p class="opinion__lead">
+        <h1 class="opinion__title cu-page-title">Ayudanos a mejorar el buscador de alquileres</h1>
+        <p class="opinion__lead cu-lead">
           Cinco preguntas, un minuto. Leemos todas las respuestas y con ellas decidimos qué arreglar
           primero.
         </p>
@@ -32,68 +34,12 @@
         </p>
 
         <form class="opinion__form" novalidate @submit.prevent="submit">
-          <fieldset
+          <SurveyQuestionField
             v-for="question in SURVEY_QUESTIONS"
             :key="question.id"
-            class="opinion__question"
-          >
-            <legend class="opinion__legend">
-              {{ question.title }}
-              <span v-if="question.hint" class="opinion__hint">{{ question.hint }}</span>
-            </legend>
-
-            <VRadioGroup
-              v-if="question.kind === 'single'"
-              v-model="answers[question.id]"
-              :name="question.id"
-              :aria-label="question.title"
-              color="primary"
-              hide-details
-            >
-              <VRadio
-                v-for="option in question.options"
-                :key="option.value"
-                :value="option.value"
-                :label="option.label"
-              />
-            </VRadioGroup>
-
-            <div v-else-if="question.kind === 'multi'" class="opinion__options">
-              <VCheckbox
-                v-for="option in question.options"
-                :key="option.value"
-                v-model="answers[question.id]"
-                :value="option.value"
-                :label="option.label"
-                :disabled="atMax(question) && !picked(question.id).includes(option.value)"
-                multiple
-                color="primary"
-                hide-details
-              />
-            </div>
-
-            <div v-else class="opinion__scale">
-              <VRadioGroup
-                v-model="answers[question.id]"
-                :name="question.id"
-                :aria-label="question.title"
-                color="primary"
-                inline
-                hide-details
-              >
-                <VRadio
-                  v-for="value in scaleValues(question.min, question.max)"
-                  :key="value"
-                  :value="value"
-                  :label="String(value)"
-                />
-              </VRadioGroup>
-              <div class="opinion__scale-ends" aria-hidden="true">
-                <span>{{ question.minLabel }}</span
-                ><span>{{ question.maxLabel }}</span>
-              </div>
-            </div>
-          </fieldset>
+            v-model="answers[question.id]"
+            :question="question"
+          />
 
           <fieldset class="opinion__question">
             <legend class="opinion__legend">
@@ -133,7 +79,7 @@
             name="website"
             tabindex="-1"
             autocomplete="off"
-            class="opinion__trap"
+            class="cu-honeypot"
             aria-hidden="true"
           />
 
@@ -166,8 +112,8 @@ import {
   isFeedbackEmail,
   SURVEY_QUESTIONS,
   type FeedbackSurface,
-  type SurveyQuestion,
 } from '~/utils/rentalFeedback'
+import { isAnswered } from '~/utils/surveyAnswers'
 
 defineI18nRoute({ locales: ['es'] })
 
@@ -206,19 +152,8 @@ const failed = ref(false)
 const sent = ref(false)
 const thanksHeading = ref<HTMLElement | null>(null)
 
-const picked = (id: string): string[] =>
-  Array.isArray(answers[id]) ? (answers[id] as string[]) : []
-const atMax = (question: SurveyQuestion) =>
-  question.kind === 'multi' && !!question.max && picked(question.id).length >= question.max
-const scaleValues = (min: number, max: number) =>
-  Array.from({ length: max - min + 1 }, (_, index) => min + index)
-
 const answered = computed(
-  () =>
-    SURVEY_QUESTIONS.filter(question => {
-      const value = answers[question.id]
-      return Array.isArray(value) ? value.length > 0 : value !== undefined && value !== ''
-    }).length
+  () => SURVEY_QUESTIONS.filter(question => isAnswered(answers[question.id])).length
 )
 const emailError = computed(() =>
   email.value.trim() && !isFeedbackEmail(email.value.trim().toLowerCase())
@@ -264,22 +199,12 @@ async function submit() {
     margin: 0;
   }
 }
-.opinion__title {
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
 .opinion__title:focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: 4px;
 }
 .opinion__lead {
   margin-top: 16px;
-  max-width: 72ch;
-  font-size: 1.075rem;
-  line-height: 1.65;
   color: rgba(var(--v-theme-on-surface), 0.76);
 }
 .opinion__note {
@@ -321,17 +246,6 @@ async function submit() {
   font-weight: 400;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
-.opinion__options {
-  display: grid;
-  gap: 4px;
-}
-.opinion__scale-ends {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 8px;
-  font-size: 0.8rem;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
 .opinion__actions {
   display: flex;
   flex-wrap: wrap;
@@ -345,12 +259,5 @@ async function submit() {
 .opinion__error {
   font-size: 0.875rem;
   color: rgb(var(--v-theme-error));
-}
-.opinion__trap {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
 }
 </style>

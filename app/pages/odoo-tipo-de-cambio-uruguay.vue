@@ -10,7 +10,9 @@
     />
 
     <header class="odoo-hero">
-      <h1 class="odoo-title">El tipo de cambio de Uruguay en Odoo, actualizado solo</h1>
+      <h1 class="odoo-title cu-page-title">
+        El tipo de cambio de Uruguay en Odoo, actualizado solo
+      </h1>
       <p class="odoo-lead">
         Un módulo gratuito para Odoo que todos los días guarda el tipo de cambio oficial del Banco
         Central del Uruguay, el de la contabilidad, también en Odoo Community. Si lo que necesitás
@@ -32,7 +34,7 @@
     </header>
 
     <section class="odoo-section" aria-labelledby="odoo-hoy">
-      <h2 id="odoo-hoy" class="odoo-h2">Lo que guardaría Odoo hoy</h2>
+      <h2 id="odoo-hoy" class="odoo-h2 cu-section-title">Lo que guardaría Odoo hoy</h2>
       <p class="odoo-prose">
         Elegí la fuente y, si es una casa, el lado de la cotización. Odoo guarda cada tipo como
         unidades de la moneda por un peso, así que con el dólar a $ 40 la tasa es 1 / 40 = 0,025. Es
@@ -115,7 +117,9 @@
     </VAlert>
 
     <section class="odoo-section" aria-labelledby="odoo-vs">
-      <h2 id="odoo-vs" class="odoo-h2">¿El proveedor del BCU de Odoo Enterprise o este módulo?</h2>
+      <h2 id="odoo-vs" class="odoo-h2 cu-section-title">
+        ¿El proveedor del BCU de Odoo Enterprise o este módulo?
+      </h2>
       <p class="odoo-prose">
         Odoo Enterprise trae la actualización automática de tipos de cambio y, para Uruguay, un
         proveedor que lee la cotización oficial del Banco Central. Este módulo trae esa misma
@@ -162,7 +166,9 @@
     </section>
 
     <section class="odoo-section" aria-labelledby="odoo-modulo">
-      <h2 id="odoo-modulo" class="odoo-h2">Opción 1: el módulo (Odoo.sh o instalación propia)</h2>
+      <h2 id="odoo-modulo" class="odoo-h2 cu-section-title">
+        Opción 1: el módulo (Odoo.sh o instalación propia)
+      </h2>
       <StepList class="mb-3">
         <StepListItem :n="1">
           Descargá <a :href="ODOO_ZIP_PATH" download>odoo-cambio-uruguay.zip</a> y descomprimilo en
@@ -211,7 +217,9 @@
     </section>
 
     <section id="odoo-online" class="odoo-section" aria-labelledby="odoo-online-h">
-      <h2 id="odoo-online-h" class="odoo-h2">Opción 2: Odoo Online, con un script externo</h2>
+      <h2 id="odoo-online-h" class="odoo-h2 cu-section-title">
+        Opción 2: Odoo Online, con un script externo
+      </h2>
       <p class="odoo-prose">
         Odoo Online no deja instalar módulos propios, pero sí escribir los tipos de cambio por su
         API externa (XML-RPC). Este script hace lo mismo que el módulo desde afuera, sólo con la
@@ -241,7 +249,7 @@ ODOO_USER=admin@tuempresa.com ODOO_API_KEY=... python actualizar_tipos_odoo.py</
     </section>
 
     <section class="odoo-section" aria-labelledby="odoo-faq">
-      <h2 id="odoo-faq" class="odoo-h2">Preguntas frecuentes</h2>
+      <h2 id="odoo-faq" class="odoo-h2 cu-section-title">Preguntas frecuentes</h2>
       <VExpansionPanels variant="accordion">
         <VExpansionPanel v-for="item in faq" :key="item.q" :title="item.q">
           <VExpansionPanelText>{{ item.a }}</VExpansionPanelText>
@@ -511,10 +519,6 @@ useHead(() => ({
   margin-bottom: 28px;
 }
 .odoo-title {
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  line-height: 1.1;
-  font-weight: 800;
-  letter-spacing: -0.02em;
   margin-bottom: 12px;
 }
 .odoo-lead {
@@ -532,9 +536,6 @@ useHead(() => ({
   margin-top: 32px;
 }
 .odoo-h2 {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
   margin-bottom: 10px;
 }
 .odoo-prose {

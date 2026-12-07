@@ -463,7 +463,7 @@ puesta en escena directa, sin seed por tratarse de una ruta estrechamente especi
           la ley o al criterio oficial.
         </p>
       </div>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list-reset">
         <li v-for="source in SODIMAC_SOURCES" :key="source.url">
           <span class="source-kind" :class="`source-kind--${source.kind}`">{{ source.kind }}</span>
           <div>
@@ -802,6 +802,7 @@ useHead(() => ({
 }
 
 .case-hero {
+  /* on-dark */
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
   gap: 40px;
@@ -874,6 +875,7 @@ useHead(() => ({
 }
 
 .decisive-question {
+  /* on-dark */
   align-self: center;
   padding: 24px;
   border: 1px solid rgba(255, 255, 255, 0.13);
@@ -895,6 +897,7 @@ useHead(() => ({
 }
 
 .signal {
+  /* on-dark */
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr);
   gap: 10px;
@@ -1202,10 +1205,7 @@ useHead(() => ({
   display: flex;
   flex-direction: column;
   gap: 0;
-  margin: 0;
-  padding: 0;
   border-top: 1px solid rgba(var(--v-border-color), 0.18);
-  list-style: none;
 }
 
 .sources-list li {

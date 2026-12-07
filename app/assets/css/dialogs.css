@@ -9,6 +9,9 @@
  *
  * `.cu-dialog-tone` alone is for the panels that lay out their own header (the filter drawers, the
  * quick view): it only paints. Regression check: tests/unit/dialogHeader.test.ts.
+ *
+ * At the end: the shape and motion of the directories' filter popups (`.cu-filter-drawer`,
+ * tests/unit/filterDrawer.test.ts).
  */
 .v-theme--light {
   --cu-dialog-tone: color-mix(
@@ -52,6 +55,17 @@
   .cu-dialog-header--back {
     padding-inline-start: 8px;
   }
+  /* A menu anchored to its button (VMenu) is not a dialog: lower header, title at text size, and
+   * no safe-area padding (it never touches the top of the screen). */
+  .cu-dialog-header--compact {
+    --cu-dialog-gutter: 16px;
+
+    min-height: 52px;
+    padding: 0 4px 0 var(--cu-dialog-gutter);
+  }
+  .cu-dialog-header.cu-dialog-header--compact h2 {
+    font-size: 1rem;
+  }
   .cu-dialog-header h2 {
     flex: 1;
     min-width: 0;
@@ -69,5 +83,50 @@
   }
   .v-dialog .v-card:has(> .cu-dialog-header) > .v-card-actions {
     padding: 12px 20px;
+  }
+}
+
+/*
+ * El panel de filtros de un directorio cuando es popup (composables/useFilterDrawer.ts, lo usan
+ * components/rentals/SearchFilters.vue y components/directory/FilterPanel.vue). En el teléfono es
+ * una pantalla completa que sube desde abajo; en la tablet, un cajón de 420 px desde el fin de
+ * línea (la derecha, o la izquierda en árabe, persa, urdu y hebreo). La regla y lo medido, en
+ * DESIGN.md, Dialogs. Cada panel conserva además su clase (.rental-filters-drawer,
+ * .car-filters-drawer): las buscan pruebas y scripts.
+ *
+ * Transiciones CSS con nombre, no VDialogTransition: plugins/vuetify.ts registra Vuetify a mano y
+ * esa no está en la lista. Fuera de la capa, como la regla del principio de este archivo: vivían
+ * sin capa en el <style> global de cada componente y tienen que seguir ganándole al CSS del
+ * diálogo de Vuetify (`.v-dialog > .v-overlay__content`) también en dev, donde el orden de las
+ * capas no es el de producción.
+ */
+.cu-filter-drawer > .v-overlay__content {
+  border-radius: 0;
+  align-items: stretch;
+}
+.cu-filter-drawer > .v-overlay__content.cu-filter-drawer-side-enter-active,
+.cu-filter-drawer > .v-overlay__content.cu-filter-drawer-side-leave-active {
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cu-filter-drawer > .v-overlay__content.cu-filter-drawer-side-enter-from,
+.cu-filter-drawer > .v-overlay__content.cu-filter-drawer-side-leave-to {
+  transform: translateX(100%);
+}
+.cu-filter-drawer.v-locale--is-rtl > .v-overlay__content.cu-filter-drawer-side-enter-from,
+.cu-filter-drawer.v-locale--is-rtl > .v-overlay__content.cu-filter-drawer-side-leave-to {
+  transform: translateX(-100%);
+}
+/* La misma curva, un poco más larga: la hoja recorre el alto entero de la pantalla. */
+.cu-filter-drawer > .v-overlay__content.cu-filter-drawer-sheet-enter-active,
+.cu-filter-drawer > .v-overlay__content.cu-filter-drawer-sheet-leave-active {
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cu-filter-drawer > .v-overlay__content.cu-filter-drawer-sheet-enter-from,
+.cu-filter-drawer > .v-overlay__content.cu-filter-drawer-sheet-leave-to {
+  transform: translateY(100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cu-filter-drawer > .v-overlay__content {
+    transition: none !important;
   }
 }

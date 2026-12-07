@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
   carInspectionDue,
+  carInsuranceAnswerMessage,
   carInsuranceAnswerOf,
   carInsuranceBand,
   carInsuranceFuelNote,
   carInsuranceSummary,
+  carInsuranceSummaryLine,
   carMonthlyCost,
   carOwnershipRow,
   carOwnInsurance,
@@ -238,8 +240,10 @@ describe('tasador y seguro', () => {
       marketSlug: 'nissan-kicks',
       year: 2022,
       cover: 'total',
+      deductible: 'medio',
       insurer: 'BSE',
       department: 'Montevideo',
+      payment: 'cuotas',
       annualUyu: '$ 35.000',
       clientId: 'abcdef123456',
     }
@@ -251,22 +255,111 @@ describe('tasador y seguro', () => {
       ['marketSlug', '../x', 'model'],
       ['year', 2040, 'year'],
       ['cover', 'x', 'cover'],
+      ['deductible', '4', 'deductible'],
+      ['deductible', undefined, 'deductible'],
       ['insurer', 'Mi primo', 'insurer'],
+      // El departamento ya no es opcional.
+      ['department', null, 'department'],
+      ['department', 'Buenos Aires', 'department'],
+      ['payment', 'mensual', 'payment'],
+      ['payment', undefined, 'payment'],
       ['annualUyu', '350', 'amount'],
       ['clientId', '', 'client'],
     ] as const)
-      expect(carInsuranceAnswerOf({ ...input, [field]: value }, [], 2026)).toEqual({ error })
+      expect(carInsuranceAnswerOf({ ...input, [field]: value }, ['Montevideo'], 2026)).toEqual({
+        error,
+      })
   })
 
-  it('el rango aparece recién con cinco respuestas', () => {
-    const answers = [30, 32, 35, 40, 60].map(value => ({
+  it('nunca guarda datos de la persona aunque el pedido los traiga', () => {
+    const answer = carInsuranceAnswerOf(
+      {
+        marketSlug: 'nissan-kicks',
+        year: 2022,
+        cover: 'terceros',
+        deductible: 'no-se',
+        insurer: 'SURA',
+        department: 'Salto',
+        payment: 'contado',
+        annualUyu: 18_000,
+        clientId: 'abcdef123456',
+        cedula: '1.234.567-8',
+        birthDate: '1990-01-01',
+        name: 'Ana',
+        email: 'ana@example.com',
+        phone: '099123456',
+      },
+      ['Salto'],
+      2026
+    )
+    expect(Object.keys(answer).sort()).toEqual(
+      [
+        'annualUyu',
+        'clientId',
+        'cover',
+        'deductible',
+        'department',
+        'insurer',
+        'marketSlug',
+        'payment',
+        'year',
+      ].sort()
+    )
+  })
+
+  it('cada campo que falla dice qué hacer; en cuotas pide la suma del año', () => {
+    expect(carInsuranceAnswerMessage('deductible', null)).toBe(
+      'Elegí el deducible. Si no lo sabés, «No sé».'
+    )
+    expect(carInsuranceAnswerMessage('department', null)).toBe('Elegí el departamento.')
+    expect(carInsuranceAnswerMessage('amount', 'contado')).toBe(
+      'Escribí el total del año, entre $ 3.000 y $ 500.000.'
+    )
+    expect(carInsuranceAnswerMessage('amount', 'cuotas')).toBe(
+      'Escribí lo que suman las cuotas del año, entre $ 3.000 y $ 500.000.'
+    )
+    expect(carInsuranceAnswerMessage('client', null)).toContain('No se pudo enviar')
+  })
+
+  it('el rango aparece recién con cinco respuestas, y dice en cuántos departamentos', () => {
+    const answers = [30, 32, 35, 40, 60].map((value, index) => ({
       cover: 'total',
       annualUyu: value * 1_000,
+      department: index < 3 ? 'Montevideo' : 'Canelones',
     }))
     expect(carInsuranceSummary(answers.slice(1))).toEqual([])
-    expect(carInsuranceSummary(answers)).toEqual([
-      { cover: 'total', n: 5, p25: 32_000, median: 35_000, p75: 40_000 },
+    const [item] = carInsuranceSummary(answers)
+    expect(item).toEqual({
+      cover: 'total',
+      n: 5,
+      departments: 2,
+      p25: 32_000,
+      median: 35_000,
+      p75: 40_000,
+    })
+    expect(carInsuranceSummaryLine(item!)).toBe(
+      'Todo riesgo: la mitad de 5 dueños, de 2 departamentos, paga entre $ 32.000 y $ 40.000 por año.'
+    )
+    expect(carInsuranceSummaryLine({ ...item!, departments: 1 })).toContain(
+      'la mitad de 5 dueños, de un departamento, paga'
+    )
+  })
+
+  it('las respuestas guardadas antes del deducible y el departamento obligatorio siguen contando', () => {
+    // Como vienen de Mongo: sin `deductible` ni `payment`, y con el departamento en null o sin él.
+    const old = [30, 32, 35, 40, 60].map(value => ({
+      cover: 'terceros',
+      annualUyu: value * 1_000,
+      department: null,
+    }))
+    const [item] = carInsuranceSummary([
+      ...old.slice(0, 4),
+      { cover: 'terceros', annualUyu: 60_000 },
     ])
+    expect(item).toMatchObject({ cover: 'terceros', n: 5, departments: 0, median: 35_000 })
+    expect(carInsuranceSummaryLine(item!)).toBe(
+      'Terceros: la mitad de 5 dueños paga entre $ 32.000 y $ 40.000 por año.'
+    )
   })
 })
 

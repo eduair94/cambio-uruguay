@@ -52,7 +52,7 @@
       </button>
       <ul
         :id="`mobile-nav-${section.id}`"
-        class="mobile-nav__list"
+        class="mobile-nav__list cu-list-reset"
         :aria-labelledby="`mobile-nav-toggle-${section.id}`"
         :hidden="!opened.has(section.id)"
       >
@@ -180,12 +180,6 @@ const onLinkClick = createSpaLinkHandler(path => {
   justify-content: space-between;
   min-height: 48px;
   padding: 4px 8px 4px 16px;
-}
-
-.mobile-nav__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 /* One row style for the search link, the section toggles and the entries: 48 px tall, the

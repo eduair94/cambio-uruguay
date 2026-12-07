@@ -13,7 +13,7 @@
       class="px-0 py-1"
     />
     <header class="sales-directory__header">
-      <h1>{{ t('title') }}</h1>
+      <h1 class="cu-page-title">{{ t('title') }}</h1>
       <p>{{ t(smAndDown ? 'introShort' : 'intro') }}</p>
       <!-- Alquileres, oportunidades, zonas y comprar o alquilar están en la barra "En esta sección". -->
       <div class="sales-directory__coverage-link">
@@ -166,6 +166,12 @@
             {{ t('compare') }} ({{ compared.length }}/4)
           </VBtn>
         </div>
+        <DirectoryHiddenNotice
+          v-if="query.view === 'lista' && data?.items.length"
+          :items="review.hidden.items.value"
+          @restore="review.hidden.remove"
+          @restore-all="review.hidden.clear"
+        />
         <div :aria-busy="pending" class="sales-directory__results">
           <div v-if="savedEmpty" class="sales-directory__empty">
             <VIcon icon="mdi-heart-outline" size="42" />
@@ -197,16 +203,19 @@
           />
           <div v-else-if="data?.items.length" ref="resultsList" class="sales-directory__grid">
             <FeedEdge :feed="feed" edge="top" />
+            <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
             <template v-for="(item, index) in feed.items" :key="item.key">
               <FeedAd :index="index" :feed="feed" />
+              <div v-if="review.hidden.has(item.key)" class="d-none" aria-hidden="true" />
               <PropertySalesListingCard
+                v-else
                 :property="item"
                 :area-basis="query.areaBasis"
                 :compareable="savedOnly"
                 :compared="compared.includes(item.key)"
-                preview
+                quick-view
                 @compare="toggleCompare"
-                @preview="openPreview"
+                @quick-view="review.open(item.key)"
               />
             </template>
             <FeedEdge :feed="feed" edge="bottom" />
@@ -217,13 +226,20 @@
             <p>{{ t('emptyHint') }}</p>
             <VBtn color="primary" @click="clearFilters">{{ t('clear') }}</VBtn>
           </div>
-          <PropertyPhotoLightbox
-            v-model="previewOpen"
-            :title="preview?.title || ''"
-            :photos="preview?.photos || []"
-            :source="preview?.source || null"
-            :detail-href="preview?.detailHref || ''"
+          <!-- Se descarga recién la primera vez que alguien toca una foto. -->
+          <LazyPropertySalesQuickView
+            v-if="review.used.value"
+            :review="review"
+            :offset="feed.offset"
+            :area-basis="query.areaBasis"
           />
+          <!-- Guardar desde la vista rápida: los mismos avisos que el corazón de la tarjeta. -->
+          <VSnackbar v-model="favorites.limited.value" timeout="4000">{{
+            t('savedLimit')
+          }}</VSnackbar>
+          <VSnackbar v-model="favorites.storageFailed.value" timeout="6000">{{
+            t('savedTemporary')
+          }}</VSnackbar>
         </div>
         <FeedControls v-if="!savedEmpty && query.view === 'lista'" :feed="feed">
           <template #pagination>
@@ -278,6 +294,8 @@
         </section>
       </div>
     </div>
+    <!-- Fuera del workspace: al lado de los filtros la columna mide ~400 px y la tabla no entra. -->
+    <PropertySalesYieldZones />
     <PropertySalesComparison v-model:open="compareOpen" :items="compareItems" />
     <VSnackbar v-model="toastOpen" timeout="4000">{{ toast }}</VSnackbar>
     <RentalAlertDialogHost />
@@ -291,23 +309,17 @@ import {
   normalizePropertySalesQuery,
   propertySalesQueryToParams,
   propertySalesFiltered,
+  propertySaleMoney,
   propertySalePath,
   type PropertySalesQuery,
   type PropertySalesResponse,
 } from '~/utils/propertySales'
+import { propertyCardPlace } from '~/utils/propertyCard'
 import { propertySaleSourceName, propertySalesMessages } from '~/utils/propertySalesMessages'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
-import type { PropertyPreviewRequest } from '~/utils/photoViewer'
 import { trackFilterChanges } from '~/utils/directoryFilterTracking'
 const { t, locale } = useI18n({ useScope: 'local', messages: propertySalesMessages })
 const { t: globalT } = useI18n({ useScope: 'global' })
-// Un solo visor para toda la grilla: la tarjeta sólo dice qué foto tocaron.
-const preview = shallowRef<PropertyPreviewRequest | null>(null)
-const previewOpen = ref(false)
-function openPreview(request: PropertyPreviewRequest) {
-  preview.value = request
-  previewOpen.value = true
-}
 const route = useRoute()
 const router = useRouter()
 const localePath = useLocalePath()
@@ -371,6 +383,37 @@ const feed = useInfiniteFeed<PropertySalesResponse['items'][number]>({
   goToPage: page => void goPage(page),
   anchorId: 'sales-results',
 })
+/*
+ * Vista rápida con modo repaso (docs/app/MODO_REPASO.md): la foto abre el aviso sin salir de la
+ * lista, con anterior y siguiente; «Guardar» es el corazón de siempre y «Guardados» abre la vista
+ * de guardados de esta misma lista.
+ */
+const review = useDirectoryReview<PropertySalesResponse['items'][number]>({
+  feed: 'ventas',
+  all: () => feed.items,
+  total: () => data.value?.total,
+  keyOf: item => item.key,
+  snapshot: item => ({
+    key: item.key,
+    title: item.title,
+    price: propertySaleMoney(item.price.amount, item.price.currency, locale.value),
+    picture: item.image,
+    meta: propertyCardPlace(item.neighborhood, item.locality || item.department),
+  }),
+  cardAttribute: 'data-sale-key',
+  saved: {
+    isSaved: key => favorites.has(key),
+    setSaved: (item, value) => {
+      if (favorites.has(item.key) !== value) favorites.toggle(item.key)
+      return favorites.has(item.key) === value
+    },
+    count: () => favorites.keys.value.length,
+    show: () => {
+      if (!savedOnly.value) toggleSaved()
+    },
+  },
+  resetOn: params,
+})
 const compareItems = computed(() =>
   (data.value?.items || []).filter(item => compared.value.includes(item.key))
 )
@@ -379,6 +422,8 @@ const sortItems = computed(() => [
   { title: t('priceAsc'), value: 'price_asc' },
   { title: t('priceDesc'), value: 'price_desc' },
   { title: t('areaDesc'), value: 'area_desc' },
+  { title: t('yieldDesc'), value: 'yield_desc' },
+  { title: t('seasonDesc'), value: 'season_desc' },
 ])
 const filterLabels: Record<string, string> = {
   q: 'keywords',
@@ -401,6 +446,7 @@ const filterLabels: Record<string, string> = {
   owner: 'owner',
   recent: 'recent',
   source: 'source',
+  minYield: 'minYield',
 }
 const chips = computed(() =>
   Object.entries(propertySalesQueryToParams(query.value))
@@ -410,7 +456,7 @@ const chips = computed(() =>
       label:
         key === 'agency' && agencyName.value
           ? agencyName.value
-          : `${t(filterLabels[key]!)}${['agency', 'owner', 'parking', 'furnished', 'photos'].includes(key) ? '' : `: ${['type', 'amenity'].includes(key) ? t(value) : key === 'source' ? propertySaleSourceName(value) : value}`}`,
+          : `${t(filterLabels[key]!)}${['agency', 'owner', 'parking', 'furnished', 'photos'].includes(key) ? '' : `: ${['type', 'amenity'].includes(key) ? t(value) : key === 'source' ? propertySaleSourceName(value) : key === 'minYield' ? `${value} %` : value}`}`,
     }))
 )
 const toast = ref('')
@@ -643,8 +689,6 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
   padding: 12px 0 24px;
 }
 .sales-directory h1 {
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
   line-height: 1.25;
   letter-spacing: -0.025em;
 }

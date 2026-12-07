@@ -2,7 +2,7 @@
   <VContainer class="page py-6 py-md-10">
     <!-- Hero -->
     <header class="hero mb-6">
-      <p class="eyebrow">Transporte de valores · Ley 20.469, marzo de 2026</p>
+      <p class="cu-eyebrow">Transporte de valores · Ley 20.469, marzo de 2026</p>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
         ¿Cuánta plata podés entrar o sacar de Uruguay sin declarar?
       </h1>
@@ -195,7 +195,7 @@
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Las normas, sin intermediarios
       </h2>
-      <ul class="sources-list">
+      <ul class="cu-sources-stack">
         <li v-for="source in CASH_RULE_SOURCES" :key="source.url">
           <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
         </li>
@@ -394,14 +394,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.eyebrow {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--cu-primary-ink);
-  margin-bottom: 4px;
-}
 .section-heading {
   font-size: 1.25rem;
   font-weight: 800;
@@ -433,15 +425,6 @@ useHead(() => ({
   border: 1px solid rgba(var(--v-border-color), 0.14);
   border-radius: 12px;
   overflow: hidden;
-}
-.sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
 }
 /* Dos segmentos de ancho parejo que pueden encoger. Con `flex-grow-1` solo (grow sin
    shrink) los rótulos con ícono suman 336px en una columna de 285 y «Reincidencia»

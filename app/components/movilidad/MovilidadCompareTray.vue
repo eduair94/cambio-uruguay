@@ -12,7 +12,7 @@
           <strong>{{ countLabel }}</strong>
           <span class="compare-tray__hint">Hasta {{ MONOPATIN_COMPARE_MAX }} modelos</span>
         </p>
-        <ul class="compare-tray__list">
+        <ul class="compare-tray__list cu-list-reset">
           <li v-for="item in items" :key="item.slug" class="compare-tray__item">
             <span class="compare-tray__name">{{ item.name }}</span>
             <VBtn
@@ -104,9 +104,6 @@ const link = computed(() => ({
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
   flex: 1 1 280px;
 }
 .compare-tray__item {

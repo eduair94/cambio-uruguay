@@ -157,11 +157,8 @@
               <p class="text-caption text-medium-emphasis itp-note">
                 Es sólo el ITP. El que vende tiene además el IRPF de la sección siguiente, y los
                 honorarios del escribano no están en ninguna de las dos cuentas: el total de gastos
-                del comprador está en
-                <NuxtLink
-                  :to="localePath('/guias/costos-de-escrituracion-uruguay')"
-                  class="cu-link"
-                >
+                del comprador está en class="cu-link"
+                <NuxtLink :to="localePath('/guias/costos-de-escrituracion-uruguay')">
                   la guía de costos de escrituración </NuxtLink
                 >.
               </p>
@@ -296,10 +293,8 @@
             <h2 class="text-h5 font-weight-bold mb-3">Seguir por acá</h2>
             <ul class="itp-list">
               <li>
-                <NuxtLink
-                  :to="localePath('/guias/costos-de-escrituracion-uruguay')"
-                  class="cu-link"
-                >
+                class="cu-link"
+                <NuxtLink :to="localePath('/guias/costos-de-escrituracion-uruguay')">
                   Costos de escrituración </NuxtLink
                 >: el paquete entero que paga el comprador el día de la firma, con los honorarios y
                 los certificados que acá quedan afuera.

@@ -362,8 +362,8 @@ test('desktop saved comparison, source costs, map point and zone navigation', as
         })
         .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index]!, 0)
     const foreground = luminance(getComputedStyle(button.querySelector('.v-icon')!).color)
-    // The button is transparent: what is behind it is the card.
-    const background = luminance(getComputedStyle(button.closest('.sale-card')!).backgroundColor)
+    // Sobre la foto el botón es un círculo macizo de superficie: se mide contra su propio fondo.
+    const background = luminance(getComputedStyle(button).backgroundColor)
     return (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05)
   })
   expect(contrast).toBeGreaterThanOrEqual(3)
@@ -502,4 +502,44 @@ test('mobile map opens visible own details; empty favourites stay empty and stor
       exact: true,
     })
   ).toBeFocused()
+})
+
+// Modo repaso (docs/app/MODO_REPASO.md): la foto de la tarjeta abre la vista rápida común; Guardar
+// usa los favoritos de siempre y Ocultar saca el aviso de la lista hasta devolverlo.
+test('la foto abre la vista rápida: guardar usa los favoritos, ocultar saca el aviso', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await setup(page, 'light')
+  const cards = page.locator('[data-sale-key]')
+  await cards.first().locator('.property-card__open').click()
+  const quickView = page.locator('.quick-view')
+  await expect(quickView).toBeVisible()
+  await expect(quickView.locator('.quick-view__title')).toHaveText(
+    'Apartamento de prueba 1 con terraza en Cordón'
+  )
+  await expect(quickView.locator('.quick-view__position')).toHaveText('Aviso 1 de 8')
+  await expect(page.getByTestId('quick-view-external')).toHaveAttribute(
+    'href',
+    /infocasas\.com\.uy/
+  )
+
+  const save = page.getByTestId('quick-view-save')
+  await save.click()
+  await expect(save).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByTestId('sale-saved-trigger')).toHaveAccessibleName('Guardados (1)', {
+    timeout: 10000,
+  })
+
+  await page.getByTestId('quick-view-hide').click()
+  await expect(quickView.locator('.quick-view__title')).toHaveText(
+    'Apartamento de prueba 2 con terraza en Cordón'
+  )
+  await page.getByTestId('quick-view-close').click()
+  await expect(quickView).toBeHidden()
+  await expect(page.locator('[data-sale-key]:visible')).toHaveCount(7)
+  await expect(page.getByTestId('hidden-notice')).toContainText('Ocultaste 1 aviso.')
+  await page.getByTestId('hidden-notice-open').click()
+  await page.getByTestId('hidden-notice-all').click()
+  await expect(page.locator('[data-sale-key]:visible')).toHaveCount(8)
 })

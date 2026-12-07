@@ -91,6 +91,22 @@ describe('la fila apilada de un VDataTable', () => {
       expect(selector, selector).toMatch(/\.v-data-table__tr--mobile|\.cu-record/)
   })
 
+  // La casilla de comparar de las tablas de modelos va arriba a la derecha de la tarjeta (dueño,
+  // 5/12/2026), no en un renglón propio. En la pantalla ancha es una columna más.
+  it('cu-cell-corner sólo mueve la celda dentro de la fila apilada', () => {
+    const corner = selectors.filter(selector => selector.includes('cu-cell-corner'))
+    expect(corner.length).toBeGreaterThanOrEqual(3)
+    for (const selector of corner) expect(selector, selector).toMatch(/\.v-data-table__tr--mobile/)
+  })
+
+  // La regla de la fila apilada no tiene capa y `d-none` de Vuetify sí: sin el `:not`, una fila
+  // escondida por `row-props` (los modelos que esperan a «Ver los N») se dibujaba en el teléfono.
+  it('una fila escondida con d-none sigue escondida en el teléfono', () => {
+    expect(bare).toMatch(
+      /\.v-data-table \.v-data-table__tr--mobile:not\(\.d-none\) \{[^}]*display: flex;/
+    )
+  })
+
   it('la prosa de una fila apilada se lee desde la izquierda', () => {
     expect(bare).toMatch(
       /\.v-data-table__tr--mobile > td > \.v-data-table__td-value \{[^}]*text-align: start;/
@@ -100,8 +116,7 @@ describe('la fila apilada de un VDataTable', () => {
   // Sin la clase en los headers la regla no hace nada: estas son las tablas de registros cuyo
   // nombre se partía en renglones debajo de un rótulo que no informa.
   it.each([
-    'pages/monopatines-electricos-uruguay/index.vue',
-    'pages/bicicletas-electricas-uruguay/index.vue',
+    'components/movilidad/MovilidadModelTable.vue',
     'pages/que-empresa-abrir-uruguay.vue',
     'pages/cotizaciones-de-la-region.vue',
     'pages/comparativa-tasadores-de-autos-uruguay.vue',

@@ -35,7 +35,7 @@
           <v-card-text class="pt-0 pb-2">
             <NuxtLink
               :to="localePath(casaHubPath(origin, Boolean(usdToday)))"
-              class="casa-hub-link d-inline-flex align-center ga-1"
+              class="casa-hub-link cu-link d-inline-flex align-center ga-1"
             >
               <v-icon size="small">mdi-bank-outline</v-icon>
               {{ $t('historical.brandLink', { origin: exchangeHouseName }) }}
@@ -775,9 +775,6 @@ useHead(() => {
 }
 
 .casa-hub-link {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
   line-height: 1.4;
 }
 .casa-hub-link:hover {

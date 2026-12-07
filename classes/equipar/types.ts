@@ -26,8 +26,19 @@ export type EquiparRegime = "modelo" | "commodity";
  * `"productos-vida"` is the same thing for a third consumer: the products r/uruguay named in the
  * thread behind /productos-que-te-cambian-la-vida-uruguay (`classes/productosvida/registry.ts`),
  * MercadoLibre only, under the same rule: never part of the basket.
+ *
+ * `"jardin"` is the fourth: tractores y cortadoras de césped (`classes/cortacesped/registry.ts`),
+ * behind /cortadoras-de-cesped-uruguay. Same rule.
  */
-export type EquiparRoom = "cocina" | "dormitorio" | "bano" | "living" | "limpieza" | "movilidad" | "productos-vida";
+export type EquiparRoom =
+  | "cocina"
+  | "dormitorio"
+  | "bano"
+  | "living"
+  | "limpieza"
+  | "movilidad"
+  | "productos-vida"
+  | "jardin";
 
 export interface EquiparVariant {
   key: string;
@@ -77,6 +88,20 @@ export interface EquiparCategory {
   fbQueries: readonly string[];
   /** See CategorySpec.fbPriceBands (classes/retail/types.ts). */
   fbPriceBands?: ReadonlyArray<readonly [number, number]>;
+  /**
+   * Opt-in, default `false`: skip the shared `NOT_A_PRODUCT` veto and rely on this category's own
+   * `exclude`. That list was written for a house ("cable", "rueda", "manual", "filtro" are always an
+   * accessory next to a fridge) and is wrong for a machine whose real titles say "con cable de 10 m",
+   * "4 ruedas" or "cortadora manual helicoidal". A category that sets this MUST carry its own veto for
+   * repuestos, alquileres, permutas and "no funciona" (classes/cortacesped/registry.ts does).
+   */
+  skipSharedVeto?: boolean;
+  /**
+   * Opt-in: the laxer title test for a listing that came from one of `mlCategories` (MercadoLibre's
+   * own category already says what it is — "Cortacésped Giro Zero Husqvarna Mz54" sits in "Tractores
+   * Cortacésped" without the word "tractor"). `exclude` still applies. Absent = same as `include`.
+   */
+  fromCategoryInclude?: RegExp;
 }
 
 /** One price observation kept for display: the cheapest offers behind a row. */

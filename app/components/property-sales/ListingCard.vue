@@ -21,10 +21,10 @@
     :original-label="t('original')"
     :detail-label="t('detail')"
     :image="property.image"
-    :viewer="preview"
+    :viewer="quickView"
     :viewer-label="t('viewPhotos')"
     :no-photo-label="t('noPhoto')"
-    @photo="requestPreview"
+    @photo="emit('quick-view')"
   >
     <template #price>
       <p class="sale-card__cost">
@@ -47,11 +47,15 @@
           property.expenses ? `${t('expenses')}: ${money(property.expenses)}` : t('expensesUnknown')
         }}
       </p>
+      <p v-if="yieldLine" class="property-card__soft sale-card__yield" data-test="sale-yield">
+        <VIcon icon="mdi-cash-sync" size="16" aria-hidden="true" />
+        {{ yieldLine }}
+      </p>
     </template>
-    <template #actions>
+    <template #photo-action>
       <VBtn
         class="sale-card__save"
-        :aria-label="t(favorites.has(property.key) ? 'unsave' : 'save')"
+        :aria-label="`${t(favorites.has(property.key) ? 'unsave' : 'save')}: ${property.title}`"
         :aria-pressed="favorites.has(property.key)"
         :icon="favorites.has(property.key) ? 'mdi-heart' : 'mdi-heart-outline'"
         size="44"
@@ -83,8 +87,6 @@ import {
 } from '~/utils/propertySales'
 import { propertyCardDay, propertyCardPlace, type PropertyCardMark } from '~/utils/propertyCard'
 import { propertySaleSourceName, propertySalesMessages } from '~/utils/propertySalesMessages'
-import { propertySalePhotoRefs } from '~/utils/propertySalesPhotos'
-import type { PropertyPreviewRequest } from '~/utils/photoViewer'
 
 const props = withDefaults(
   defineProps<{
@@ -92,26 +94,18 @@ const props = withDefaults(
     areaBasis?: PropertySaleAreaBasis
     compareable?: boolean
     compared?: boolean
-    /** La foto abre el visor de quien la contiene; sin él, la foto también lleva a la ficha. */
-    preview?: boolean
+    /** La foto abre la vista rápida de la lista (docs/app/MODO_REPASO.md); sin ella, la ficha. */
+    quickView?: boolean
     /** Desde 960 px: `tile` (foto arriba, para grillas) o `row` (foto a la izquierda). */
     layout?: 'tile' | 'row'
   }>(),
-  { areaBasis: 'built', compareable: false, compared: false, preview: false, layout: 'tile' }
+  { areaBasis: 'built', compareable: false, compared: false, quickView: false, layout: 'tile' }
 )
-const emit = defineEmits<{ compare: [key: string]; preview: [PropertyPreviewRequest] }>()
+const emit = defineEmits<{ compare: [key: string]; 'quick-view': [] }>()
 const { t, locale } = useI18n({ useScope: 'local', messages: propertySalesMessages })
 const localePath = useLocalePath()
 const favorites = usePropertySaleFavorites()
 
-function requestPreview() {
-  emit('preview', {
-    title: props.property.title,
-    photos: propertySalePhotoRefs(props.property),
-    source: { kind: 'sale', key: props.property.key },
-    detailHref: localePath(propertySalePath(props.property.key)),
-  })
-}
 const money = ({ amount, currency }: PropertySaleSummary['price']) =>
   propertySaleMoney(amount, currency, locale.value)
 const area = computed(() => props.property.areas[props.areaBasis])
@@ -122,6 +116,19 @@ const facts = computed(() => {
     bedrooms === 0 ? t('studio') : bedrooms && t('bedroomCount', { n: bedrooms }, bedrooms),
     bathrooms && t('bathroomCount', { n: bathrooms }, bathrooms),
     area.value ? `${area.value} m²` : t('areaUnknown'),
+  ]
+    .filter(Boolean)
+    .join(' · ')
+})
+/** Rentabilidad estimada (docs/app/PROPERTY_YIELD.md): bruta, y la de un enero en zona de temporada. */
+const percent = (value: number) =>
+  `${new Intl.NumberFormat(dateLocale(locale.value), { maximumFractionDigits: 1 }).format(value)} %`
+const yieldLine = computed(() => {
+  const estimate = props.property.rentability
+  if (!estimate) return ''
+  return [
+    estimate.annual && t('yieldChip', { pct: percent(estimate.annual.grossPct) }),
+    estimate.season && t('seasonChip', { pct: percent(estimate.season.januaryPct) }),
   ]
     .filter(Boolean)
     .join(' · ')
@@ -144,6 +151,11 @@ const readDate = computed(() =>
 </script>
 
 <style scoped>
+.sale-card__yield {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 .sale-card__cost {
   display: flex;
   flex-wrap: wrap;

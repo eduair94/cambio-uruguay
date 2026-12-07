@@ -2,7 +2,7 @@
   <VContainer class="page py-6 py-md-10">
     <!-- Hero -->
     <header class="hero mb-6">
-      <p class="eyebrow">IMESI a autos eléctricos e híbridos · Decreto 147/026</p>
+      <p class="cu-eyebrow">IMESI a autos eléctricos e híbridos · Decreto 147/026</p>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-2">
         Desde el 1° de enero de 2027, el IMESI de los autos eléctricos e híbridos deja de ser plano
       </h1>
@@ -441,7 +441,7 @@
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Las normas, sin intermediarios
       </h2>
-      <ul class="sources-list">
+      <ul class="sources-list cu-sources-stack">
         <li v-for="source in ELECTRIC_VEHICLE_TAX_SOURCES" :key="source.label">
           <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
         </li>
@@ -590,9 +590,8 @@ const lastResearchedLabel = new Date(`${LAST_RESEARCHED}T00:00:00Z`).toLocaleDat
 
 // --- SEO ---
 const canonicalUrl = 'https://cambio-uruguay.com/impuesto-autos-electricos-uruguay'
-// La respuesta en el título, con la palabra que se busca («impuesto autos eléctricos»): las tres
-// tasas de 2027. IMESI, el nombre del impuesto, sigue en la descripción y en el H1.
-const title = 'Impuesto autos eléctricos 2027: 0, 5 o 9 %'
+// Las tasas en el título se midieron peor (fila respuesta-en-el-titulo-1101): vuelve el anterior.
+const title = 'IMESI a autos eléctricos en Uruguay 2027'
 const description =
   'Desde el 1°/1/2027 los eléctricos pagan 0, 5 o 9 % de IMESI según el valor en aduana (corte en US$ 19.000 y US$ 27.000). Matriz del Decreto 147/026.'
 
@@ -648,14 +647,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.eyebrow {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--cu-primary-ink);
-  margin-bottom: 4px;
-}
 .section-heading {
   font-size: 1.25rem;
   font-weight: 800;
@@ -682,14 +673,5 @@ useHead(() => ({
    960 px (30/11/2026). */
 .matrix-table td {
   vertical-align: top;
-}
-.sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
 }
 </style>

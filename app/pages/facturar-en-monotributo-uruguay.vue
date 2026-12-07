@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Facturar en Monotributo: talonario o factura electrónica
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         La duda llega siempre con la premisa dada vuelta: se supone que el papel es la obligación y
         que lo electrónico sería la salida barata. Es al revés. Si estás en
         <strong>Monotributo</strong> o en <strong>Monotributo Social MIDES</strong>, DGI te exceptúa
@@ -21,7 +21,7 @@
 
     <!-- Los dos caminos -->
     <section id="caminos" class="mb-12">
-      <h2 class="section-title">Los dos caminos, con sus costos reales</h2>
+      <h2 class="cu-section-title section-title">Los dos caminos, con sus costos reales</h2>
       <p class="section-intro">
         No compiten en igualdad de condiciones: uno es un gasto de imprenta que se repite cuando se
         te acaba el talonario, y el otro son dos gastos que no paran mientras seas emisor.
@@ -66,7 +66,7 @@
 
     <!-- Calculadora -->
     <section id="calculadora" class="mb-12">
-      <h2 class="section-title">Cuánto te sale cada uno, con tus números</h2>
+      <h2 class="cu-section-title section-title">Cuánto te sale cada uno, con tus números</h2>
       <p class="section-intro">
         Ni las imprentas ni los facturadores publican tarifas: se cotiza caso por caso. Por eso acá
         no hay precios inventados de fondo — poné lo que te coticen a vos y la cuenta se hace sola.
@@ -245,7 +245,7 @@
 
     <!-- Montos 2026 -->
     <section id="montos-2026" class="mb-12">
-      <h2 class="section-title">Cuánto se paga por mes en 2026</h2>
+      <h2 class="cu-section-title section-title">Cuánto se paga por mes en 2026</h2>
       <p class="section-intro">
         La cuota no depende de cuánto facturás: depende de si sumás FONASA, si tenés cónyuge o
         concubino a cargo (sin FONASA propio), si hay hijos a cargo y —en la ley 19.942 y en el
@@ -385,7 +385,7 @@
 
     <!-- Qué pasa si… -->
     <section id="que-pasa-si" class="mb-12">
-      <h2 class="section-title">Qué pasa si…</h2>
+      <h2 class="cu-section-title section-title">Qué pasa si…</h2>
       <p class="section-intro">
         Lo que se pregunta cuando el monotributo ya está abierto: no facturé, me excedí en la
         facturación, debo cuotas (también las viejas), quiero sacar el FONASA o cambiar de
@@ -445,7 +445,7 @@
 
     <!-- Mitos -->
     <section class="mb-12">
-      <h2 class="section-title">Lo que se dice y lo que dice DGI</h2>
+      <h2 class="cu-section-title section-title">Lo que se dice y lo que dice DGI</h2>
       <p class="section-intro">
         Media internet uruguaya afirma que desde 2025 el talonario murió para todos. Esa frase, para
         un monotributista, es falsa — y es la que hace gastar de más.
@@ -465,7 +465,7 @@
 
     <!-- Paso a paso -->
     <section class="mb-12">
-      <h2 class="section-title">El trámite del talonario, en orden</h2>
+      <h2 class="cu-section-title section-title">El trámite del talonario, en orden</h2>
       <p class="section-intro">
         El orden importa por un detalle chico: la constancia que DGI emite para imprimir vale
         {{ FIGURES.constanciaVigenciaDias.value }} días. Comparar precios después de pedirla es la
@@ -497,7 +497,7 @@
 
     <!-- Palancas de costo -->
     <section class="mb-12">
-      <h2 class="section-title">Cómo bajar el precio de verdad</h2>
+      <h2 class="cu-section-title section-title">Cómo bajar el precio de verdad</h2>
       <p class="section-intro">
         Como el trámite ante DGI no cuesta nada, todo lo que pagás es precio de imprenta. Eso es una
         buena noticia: un precio se negocia, una tasa no.
@@ -567,7 +567,7 @@
 
     <!-- Contexto del régimen -->
     <section class="mb-12">
-      <h2 class="section-title">Para dimensionar el gasto</h2>
+      <h2 class="cu-section-title section-title">Para dimensionar el gasto</h2>
       <p class="section-intro">
         El talonario es un gasto de una vez; el aporte es todos los meses. En el Monotributo Social
         MIDES el aporte arranca al 25% y sube por tramos hasta el 100% recién a los
@@ -587,7 +587,7 @@
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
     <section class="mb-12">
-      <h2 class="section-title section-title--tight">Preguntas frecuentes</h2>
+      <h2 class="cu-section-title section-title section-title--tight">Preguntas frecuentes</h2>
       <VExpansionPanels variant="accordion">
         <VExpansionPanel v-for="f in FAQ" :key="f.question">
           <VExpansionPanelTitle>
@@ -629,7 +629,7 @@
         respuestas de «Qué pasa si…» se verificaron aparte el {{ casosVerifiedAt }} contra BPS, DGI,
         MIDES e IMPO.
       </p>
-      <ul class="sources-list">
+      <ul class="sources-list cu-list cu-sources">
         <li v-for="s in SOURCES" :key="s.url">
           <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
         </li>
@@ -861,21 +861,8 @@ useHead(() => ({
   max-width: 1180px;
 }
 
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
-
 /* Dos intervalos y nada más: 8px adentro de un grupo, 24px entre grupos. */
 .section-title {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
   letter-spacing: -0.01em;
   margin-bottom: 8px;
 }
@@ -1050,11 +1037,5 @@ useHead(() => ({
 .source-link {
   font-size: 0.8rem;
   text-decoration: var(--cu-link-line);
-}
-
-.sources-list {
-  padding-left: 1.1rem;
-  font-size: 0.9rem;
-  line-height: 1.8;
 }
 </style>

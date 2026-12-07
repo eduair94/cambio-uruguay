@@ -1,6 +1,7 @@
 <template>
   <VDialog
     v-model="isOpen"
+    :close-on-back="false"
     max-width="560"
     scrollable
     :aria-labelledby="headingId"
@@ -56,7 +57,10 @@
         <template v-if="auth.user && capabilities?.accountEligible">
           <section>
             <h3 :id="`${headingId}-where`">{{ t('where') }}</h3>
-            <ul class="rental-alert-dialog__rows" :aria-labelledby="`${headingId}-where`">
+            <ul
+              class="rental-alert-dialog__rows cu-list-reset"
+              :aria-labelledby="`${headingId}-where`"
+            >
               <li>
                 <VIcon icon="mdi-email-outline" aria-hidden="true" />
                 <div>
@@ -119,7 +123,10 @@
               <VBtn value="daily">{{ t('everyDay') }}</VBtn>
             </VBtnToggle>
           </section>
-          <ul v-if="kindSupportsPriceDrops(draft.kind)" class="rental-alert-dialog__rows">
+          <ul
+            v-if="kindSupportsPriceDrops(draft.kind)"
+            class="rental-alert-dialog__rows cu-list-reset"
+          >
             <li>
               <VIcon icon="mdi-trending-down" aria-hidden="true" />
               <div>
@@ -190,6 +197,9 @@ const localePath = useLocalePath()
 const headingId = useId()
 const heading = ref<{ focus: (options?: FocusOptions) => void } | null>(null)
 const isOpen = alerts.open
+// Reabierta sola después del login (`recover`) no hay gesto de la persona y no se apila: Atrás
+// hace lo de antes. Abierta con un toque, Atrás la cierra.
+useOverlayHistory(isOpen)
 const draft = alerts.draft
 // GA4 `cta_click` and Clarity: rental-alert-login, car-alert-login… (the button, the same way).
 const loginCta = computed(
@@ -433,9 +443,6 @@ onMounted(() => {
   font-weight: 700;
 }
 .rental-alert-dialog__rows {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   border-bottom: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .rental-alert-dialog__rows > li {

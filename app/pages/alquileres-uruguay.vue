@@ -11,7 +11,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
     <VBreadcrumbs :items="breadcrumbs" density="compact" class="rentals-breadcrumbs px-0 py-1" />
     <div class="rentals-workspace cu-listing">
       <header class="rentals-head">
-        <h1>{{ t('title') }}</h1>
+        <h1 class="cu-section-title">{{ t('title') }}</h1>
         <p class="rentals-lead">{{ t('subtitle') }}</p>
         <!--
           Sin enlaces propios acá: las otras búsquedas de vivienda y las guías de antes de alquilar
@@ -33,9 +33,11 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
         }}</VAlert>
       </header>
       <aside class="rentals-sidebar" :aria-label="t('mobileFilters')">
+        <!-- Con el mapa a pantalla completa la columna de filtros queda debajo: ahí los filtros
+             son el mismo popup del celular, también en escritorio, y se abren encima del mapa. -->
         <SearchFilters
           v-model:open="mobileFiltersOpen"
-          :mobile="smAndDown"
+          :mobile="smAndDown || mapFullscreen"
           :query="query"
           :departments="data?.facets.departments ?? []"
           :neighborhoods="neighborhoodFacets"
@@ -47,7 +49,21 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
         />
       </aside>
       <div class="rentals-content">
-        <div v-if="smAndDown" class="rentals-mobile-bar" data-testid="rental-mobile-toolbar">
+        <!-- La barra se pega bajo la cabecera al bajar: la sombra aparece sólo entonces (este
+             marcador de alto cero dice cuándo). En reposo no lleva línea: separaba la barra del
+             contador como si fueran dos páginas. -->
+        <div
+          v-if="smAndDown"
+          ref="mobileBarSentinel"
+          class="rentals-mobile-bar__sentinel"
+          aria-hidden="true"
+        />
+        <div
+          v-if="smAndDown"
+          class="rentals-mobile-bar"
+          :class="{ 'is-stuck': mobileBarStuck }"
+          data-testid="rental-mobile-toolbar"
+        >
           <VBtn
             color="link"
             variant="tonal"
@@ -57,8 +73,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             :aria-expanded="mobileFiltersOpen"
             data-testid="rental-mobile-filters-trigger"
             @click="openMobileFilters"
-            >{{ t('mobileFilters')
-            }}<span v-if="filterChips.length"> ({{ filterChips.length }})</span></VBtn
+            >{{ filtersLabel }}</VBtn
           >
           <VBtn
             variant="text"
@@ -67,7 +82,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             :title="t(view === 'lista' ? 'map' : 'list')"
             @click="changeView(view === 'lista' ? 'mapa' : 'lista')"
           />
-          <RentalAlertButton kind="rental-search" :filters="{ ...query }" compact />
+          <RentalAlertButton kind="rental-search" :filters="{ ...query }" compact variant="text" />
           <VMenu>
             <template #activator="{ props: menuProps }">
               <VBtn
@@ -99,7 +114,12 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             </VList>
           </VMenu>
         </div>
-        <div v-if="filterChips.length" class="rentals-chips" :aria-label="t('activeFilters')">
+        <div
+          v-if="filterChips.length"
+          class="rentals-chips"
+          role="group"
+          :aria-label="t('activeFilters')"
+        >
           <VChip
             v-for="chip in filterChips"
             :key="chip.key"
@@ -175,7 +195,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
                 {{ pending ? t('searching') : t('results', { n: numberFormat(total) }) }}
               </h2>
               <p v-if="medianUyu && !pending">
-                {{ t('typical', { price: `$ ${numberFormat(medianUyu)}` }) }}
+                {{ t('typical', { price: rentalMoney(medianUyu, 'UYU', locale) }) }}
               </p>
               <p v-if="query.sort === 'total'">{{ t('totalSortHint') }}</p>
               <p v-if="query.sort === 'distancia'">{{ t('distanceSortHint') }}</p>
@@ -292,8 +312,13 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
               }}</span>
             </p>
             <ClientOnly>
+              <!-- A pantalla completa el mapa se queda aunque un filtro lo deje sin puntos: la
+                   barra lo dice y deja sacar el filtro ahí mismo. -->
               <div
-                v-if="(mapMarkers.length || pickingPoint || referencePoint) && !mapError"
+                v-if="
+                  (mapMarkers.length || pickingPoint || referencePoint || mapFullscreen) &&
+                  !mapError
+                "
                 ref="mapFrame"
                 class="rentals-map__frame"
                 tabindex="-1"
@@ -315,30 +340,56 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
                   :zoom="referencePoint ? 14 : 7"
                   :radius-km="sedeCentro ? query.radioKm : 0"
                   :fit-to-markers="!referencePoint && !pickingPoint"
+                  :fit-key="mapFitKey"
+                  :fit-within="mapFitBox"
+                  cluster-tone="brand"
+                  :cluster-radius="80"
+                  :zoom-position="
+                    mapFullscreen ? (smAndDown ? 'topright' : 'bottomleft') : 'topleft'
+                  "
                   height="100%"
                   :directions-label="t('open')"
                   @marker-click="selectMapProperty"
                   @map-click="closeMapProperty(false)"
                   @map-point="selectReferencePoint"
                   @ready="onReferenceMapReady"
-                />
+                  @fullscreen-change="onMapFullscreen"
+                >
+                  <!-- Lo que flota sobre el mapa va DENTRO de su marco: así sigue ahí a pantalla
+                       completa (el panel del aviso quedaba debajo y no se veía). -->
+                  <template #overlay="{ fullscreen, exit }">
+                    <RentalsMapBar
+                      v-if="fullscreen"
+                      :chips="filterChips"
+                      :shown="mapData ? mapData.shown : null"
+                      :located="mapData?.located ?? 0"
+                      :summary="mapSummary"
+                      :pending="mapPending"
+                      :filters-open="mobileFiltersOpen"
+                      @filters="openMobileFilters"
+                      @remove="removeFilter"
+                      @list="leaveMapForList(exit)"
+                    />
+                    <MapPropertyDetail
+                      v-if="selectedMapKey"
+                      :key="selectedMapKey"
+                      :property="mapDetail?.property ?? null"
+                      :point="selectedMapPoint"
+                      :usd-uyu="mapDetail?.usdUyu ?? usdUyu"
+                      :pending="mapDetailPending"
+                      :error="mapDetailError"
+                      :favorite="isFavorite(selectedMapKey)"
+                      :distance-label="
+                        referencePoint ? distanceLabel(selectedMapPoint?.distanceKm) : ''
+                      "
+                      :fullscreen="fullscreen"
+                      @close="closeMapProperty()"
+                      @retry="selectMapProperty({ id: selectedMapKey! })"
+                      @favorite="property => toggleFavorite(property, mapDetail?.usdUyu ?? usdUyu)"
+                    />
+                  </template>
+                </LocationsMap>
                 <span v-if="pickingPoint" class="rentals-map__crosshair" aria-hidden="true">+</span>
-                <MapPropertyDetail
-                  v-if="selectedMapKey"
-                  :key="selectedMapKey"
-                  :property="mapDetail?.property ?? null"
-                  :point="selectedMapPoint"
-                  :usd-uyu="mapDetail?.usdUyu ?? usdUyu"
-                  :pending="mapDetailPending"
-                  :error="mapDetailError"
-                  :favorite="isFavorite(selectedMapKey)"
-                  :distance-label="
-                    referencePoint ? distanceLabel(selectedMapPoint?.distanceKm) : ''
-                  "
-                  @close="closeMapProperty()"
-                  @retry="selectMapProperty({ id: selectedMapKey! })"
-                  @favorite="property => toggleFavorite(property, mapDetail?.usdUyu ?? usdUyu)"
-                />
               </div>
               <VAlert v-else-if="!mapPending && !mapError" type="info" variant="tonal">
                 {{ t('noMap') }}
@@ -364,6 +415,12 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
               <VBtn variant="text" @click="clearFilters">{{ t('reset') }}</VBtn>
             </div>
           </div>
+          <DirectoryHiddenNotice
+            v-if="view === 'lista' && !error"
+            :items="hidden.items.value"
+            @restore="hidden.remove"
+            @restore-all="hidden.clear"
+          />
           <div
             v-if="view === 'lista' && !error"
             ref="resultsList"
@@ -394,10 +451,15 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             <FeedEdge :feed="feed" edge="top" />
             <!-- `--lead` y no `:first-of-type`: con "cargar más al bajar", el primer aviso del DOM
                  cambia cada vez que una página sale de la ventana y la fila de atajos saltaría. -->
+            <!-- Un aviso oculto (modo repaso) deja un elemento vacío en su lugar: la ventana de
+                 «cargar más al bajar» cuenta un elemento por aviso (composables/useInfiniteFeed.ts). -->
             <template v-for="(property, index) in feed.items" :key="property.key">
               <FeedAd :index="index" :feed="feed" />
+              <div v-if="hidden.has(property.key)" class="d-none" aria-hidden="true" />
               <RentalsListingCard
+                v-else
                 :class="{ 'rental-card--lead': index === 0 && feed.atStart }"
+                :data-rental-key="property.key"
                 :property="property"
                 :layout="layout"
                 :usd-uyu="usdUyu"
@@ -407,21 +469,36 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
                 :photos-failed="failedImages.has(property.key)"
                 :distance="referencePoint && !pending ? distanceLabel(property.distanceKm) : ''"
                 :eager="index < 3"
-                @open="rememberRentalSearch(route.fullPath)"
+                @open="openProperty(property.key)"
                 @favorite="toggleFavorite(property)"
-                @photo="openPhotoPreview(property, $event)"
+                @quick-view="openQuickView(property.key, $event)"
                 @photo-failed="failedImages.add(property.key)"
               />
             </template>
             <FeedEdge :feed="feed" edge="bottom" />
           </div>
-          <PropertyPhotoLightbox
-            v-model="previewOpen"
-            :title="previewProperty?.title || ''"
-            :photos="previewPhotos"
-            :source="previewSource"
-            :start-index="previewIndex"
-            :detail-href="previewProperty ? rentalPropertyPath(previewProperty.key) : ''"
+          <!-- La vista rápida de un aviso: se descarga recién la primera vez que alguien la abre. -->
+          <LazyRentalsQuickView
+            v-if="quickViewUsed"
+            v-model:index="quickIndex"
+            :properties="visibleItems"
+            :photo="quickPhoto"
+            :offset="feed.offset"
+            :total="quickTotal"
+            :usd-uyu="usdUyu"
+            :now="listedNow"
+            :is-favorite="isFavorite"
+            :gallery-source="gallerySource"
+            :distance="referencePoint && !pending ? quickDistance : undefined"
+            :saved-count="saved.favorites.length"
+            :last-action="review.lastAction.value"
+            :ended="review.ended.value"
+            @save="review.save"
+            @hide="review.hide"
+            @undo="review.undoLast"
+            @show-saved="showSavedFromQuickView"
+            @detail="openProperty"
+            @closed="onQuickViewClosed"
           />
           <FeedControls v-if="view === 'lista' && !error" :feed="feed">
             <template #pagination>
@@ -483,7 +560,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
     <ClientOnly>
       <RentalReactionChannels />
     </ClientOnly>
-    <section id="rental-coverage" class="rentals-notes">
+    <section id="rental-coverage" class="rentals-notes cu-prose">
       <h2>{{ t('methodology') }}</h2>
       <p>{{ t('methodText') }}</p>
       <p>{{ t('scopeText') }} {{ t('freshnessText') }}</p>
@@ -526,7 +603,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
           <p>{{ t('coverageCounted', { date: dateLabel(coverage.computedAt) }) }}</p>
         </template>
         <p v-else>{{ t('coverageUnavailable') }}</p>
-        <p v-if="usdUyu">{{ t('rate', { rate: usdUyu.toFixed(2) }) }}</p>
+        <p v-if="usdUyu">{{ t('rate', { rate: rateLabel }) }}</p>
         <h3>{{ t('otherPortals') }}</h3>
         <p>{{ t('externalHint') }}</p>
         <div class="rentals-external">
@@ -536,7 +613,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             :href="portal.url"
             target="_blank"
             rel="noopener noreferrer"
-            >{{ portal.name }} ↗</a
+            ><span translate="no">{{ portal.name }}</span> <span aria-hidden="true">↗</span></a
           >
         </div>
       </CollapsibleSection>
@@ -568,15 +645,20 @@ import SavedPanel from '~/components/rentals/SavedPanel.vue'
 // pierde: la página salía sin su CSS y todo su código se anunciaba como prefetch en TODO el sitio.
 // Ver app/modules/catalogue-prefetch/README.md, "A chunk without a facade".
 import MapPropertyDetail from '~/components/rentals/MapPropertyDetail.vue'
+import RentalsMapBar from '~/components/rentals/MapBar.vue'
 import RentalAlertButton from '~/components/rentals/RentalAlertButton.vue'
 import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vue'
 import RentalReactionChannels from '~/components/rentals/RentalReactionChannels.vue'
 import { rentalMessages } from '~/utils/rentalMessages'
 import {
   rentalCardPhotoRefs,
+  rentalMoney,
   rentalNumber,
   rentalPropertyPath,
+  rentalRate,
   rentalReadingDate,
+  rentalReturnPath,
+  rentalTight,
   rentalTypeMessage,
   rememberRentalSearch,
 } from '~/utils/rentalPresentation'
@@ -602,6 +684,7 @@ import {
   type RentalFacetValue,
   type RentalsResponse,
 } from '~/utils/rentals'
+import { uruguayFitBox } from '~/utils/uruguayBounds'
 import {
   rentalQuickFilters,
   rentalQuickPatch,
@@ -650,6 +733,13 @@ const route = useRoute()
 const router = useRouter()
 const { smAndDown } = useDisplay()
 const mobileFiltersOpen = ref(false)
+// Un solo texto: el contenido de un VBtn es una caja flexible y el espacio con que empieza un hijo
+// suyo no se dibuja (decía «Filtros(1)»).
+const filtersLabel = computed(() =>
+  filterChips.value.length
+    ? `${t('mobileFilters')} (${filterChips.value.length})`
+    : t('mobileFilters')
+)
 let filterActivator: HTMLElement | null = null
 let filterReturnScroll = 0
 let filtersApplied = false
@@ -716,6 +806,8 @@ const meta = computed(() => data.value?.meta ?? null)
 const coverage = computed(() => data.value?.coverage ?? null)
 const medianUyu = computed(() => data.value?.medianUyu ?? 0)
 const usdUyu = computed(() => meta.value?.usdUyu ?? 0)
+/** La cotización con la coma del idioma («40,12»), no el punto de `toFixed`. */
+const rateLabel = computed(() => rentalRate(usdUyu.value, locale.value))
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / (data.value?.perPage || 24))))
 // "Cargar más al bajar": la grilla recorre `feed.items`, que en modo páginas son los mismos avisos
 // de la página y en modo scroll la ventana cargada (ver composables/useInfiniteFeed.ts).
@@ -747,6 +839,38 @@ const feed = useInfiniteFeed<RentalListItem>({
   enabled: () => view.value === 'lista' && !error.value,
   goToPage: page => void onPageChange(page),
   anchorId: 'rental-results',
+})
+// Volver de una ficha deja el aviso que se abrió a la misma altura de la pantalla, aunque lo de
+// arriba haya cambiado de alto (composables/useListReturnAnchor.ts). La búsqueda se compara
+// normalizada: el «Volver» de la ficha arma la misma URL con los parámetros en otro orden.
+const findCard = (key: string) =>
+  resultsList.value?.querySelector<HTMLElement>(`[data-rental-key="${CSS.escape(key)}"]`) ?? null
+const returnAnchor = useListReturnAnchor({
+  id: 'alquileres',
+  path: () => (rentalReturnPath(route.fullPath) || route.fullPath).split('#')[0]!,
+  find: findCard,
+})
+function openProperty(key: string) {
+  rememberRentalSearch(route.fullPath)
+  returnAnchor.remember(key)
+}
+const mobileBarSentinel = ref<HTMLElement | null>(null)
+const mobileBarStuck = ref(false)
+let mobileBarObserver: IntersectionObserver | null = null
+watch(mobileBarSentinel, sentinel => {
+  mobileBarObserver?.disconnect()
+  mobileBarObserver = null
+  mobileBarStuck.value = false
+  if (!sentinel || typeof IntersectionObserver === 'undefined') return
+  // Pegada = el marcador pasó por arriba de la cabecera fija (64 px). Abajo de la pantalla
+  // tampoco se intersecta, por eso se mira dónde está y no sólo si se ve.
+  mobileBarObserver = new IntersectionObserver(
+    ([entry]) => {
+      mobileBarStuck.value = Boolean(entry && entry.boundingClientRect.top < 64)
+    },
+    { rootMargin: '-64px 0px 0px 0px', threshold: [0, 1] }
+  )
+  mobileBarObserver.observe(sentinel)
 })
 const externalSourceKeys = computed(
   () =>
@@ -786,6 +910,13 @@ function navigate(params: Record<string, string>, nextView: string = view.value)
   )
 }
 function focusSearchResults() {
+  // A pantalla completa los resultados SON el mapa: el foco vuelve a su barra y nada se mueve.
+  if (mapFullscreen.value) {
+    document
+      .querySelector<HTMLElement>('[data-testid="rental-map-filters"]')
+      ?.focus({ preventScroll: true })
+    return
+  }
   const results = document.getElementById('rental-results')
   results?.focus({ preventScroll: true })
   results?.scrollIntoView({ block: 'start', behavior: 'instant' })
@@ -1038,6 +1169,9 @@ const mapMarkers = computed(() =>
   (mapData.value?.points ?? []).map(point => ({
     origin: 'alquiler',
     id: point.key,
+    // El precio va escrito en el punto: es lo que se compara en un mapa de alquileres, y con
+    // puntos mudos había que tocar cada uno para leerlo.
+    label: rentalTight(rentalMoney(point.price, point.currency, locale.value)),
     name: point.neighborhood || t('rent'),
     dept: point.neighborhood || '',
     locality: '',
@@ -1051,7 +1185,40 @@ const mapMarkers = computed(() =>
     source: 'alquileres',
   }))
 )
+// Dónde busca la búsqueda: si cambia, el mapa vuelve a encuadrar; si cambia otra cosa (el precio,
+// los dormitorios), la cámara se queda donde el visitante la dejó.
+const mapFitKey = computed(() => {
+  const { department, neighborhood, neighborhoods, sinBarrios, sedes, radio } = mapParams.value
+  return JSON.stringify([department, neighborhood, neighborhoods, sinBarrios, sedes, radio])
+})
+// Y dentro de qué caja: el departamento elegido o el país. Un aviso con el pin a 400 km de donde
+// dice estar se dibuja igual, pero no decide el encuadre.
+const mapFitBox = computed(() => uruguayFitBox(mapParams.value.department))
+const mapSummary = computed(() => {
+  const map = mapData.value
+  if (!map) return ''
+  const coverage = t('mapCoverage', {
+    located: numberFormat(map.located),
+    total: numberFormat(map.total),
+  })
+  return map.shown < map.located
+    ? `${coverage} ${t('mapLimit', { n: numberFormat(map.shown) })}`
+    : coverage
+})
+// Mapa a pantalla completa: los filtros pasan a ser popup en cualquier ancho (ver SearchFilters
+// arriba) y el foco y el scroll de la página dejan de moverse.
+const mapFullscreen = ref(false)
+function onMapFullscreen(value: boolean) {
+  mapFullscreen.value = value
+  // En escritorio, al salir, los filtros vuelven a ser la columna: no queda un popup a medio abrir.
+  if (!value && !smAndDown.value) mobileFiltersOpen.value = false
+}
+function leaveMapForList(exit: () => void) {
+  exit()
+  changeView('lista')
+}
 const rentalMap = ref<{
+  frameElement: () => HTMLElement | null
   getCenter: () => { lat: number; lng: number } | null
   focusPoint: (point: { lat: number; lng: number }) => void
   focusMarker: (id: string) => boolean
@@ -1172,10 +1339,12 @@ async function selectMapProperty(marker: { id: string }) {
   if (mapPending.value || !mapData.value?.points.some(point => point.key === marker.id)) return
   if (selectedMapKey.value === marker.id && (mapDetailPending.value || mapDetail.value)) return
   // Keep map context visible above the mobile sheet, and desktop actions inside the viewport.
-  mapFrame.value?.scrollIntoView({
-    block: smAndDown.value ? 'start' : 'nearest',
-    behavior: 'instant',
-  })
+  // Full screen already is the whole viewport, and the page under it must not move.
+  if (!mapFullscreen.value)
+    mapFrame.value?.scrollIntoView({
+      block: smAndDown.value ? 'start' : 'nearest',
+      behavior: 'instant',
+    })
   mapDetailRequest?.abort()
   const request = new AbortController()
   mapDetailRequest = request
@@ -1203,22 +1372,27 @@ async function selectMapProperty(marker: { id: string }) {
   }
 }
 function revealSelectedMapProperty() {
-  const frame = mapFrame.value?.getBoundingClientRect()
-  const panel = mapFrame.value?.querySelector('.rental-map-detail')?.getBoundingClientRect()
+  // The map's own frame: the page's frame while embedded, the full-screen layer otherwise.
+  const frameElement = rentalMap.value?.frameElement() ?? mapFrame.value
+  const frame = frameElement?.getBoundingClientRect()
+  const panel = frameElement?.querySelector('.rental-map-detail')?.getBoundingClientRect()
   if (!frame || !panel || !selectedMapKey.value) return
-  // Reserve room for the whole 44px target, not only the centre of its dot.
+  // In full screen the bar covers the top of the map: the point has to clear it too.
+  const bar = frameElement?.querySelector('.rental-map-bar')?.getBoundingClientRect()
+  const top = bar ? bar.bottom - frame.top + 28 : 28
+  // Reserve room for the whole marker, not only its centre: a price pill is about 80px wide.
   if (smAndDown.value) {
-    if (panel.top - frame.top < 80) return
+    if (panel.top - frame.top < top + 52) return
     rentalMap.value?.revealMarker(selectedMapKey.value, {
-      top: 28,
-      right: 28,
+      top,
+      right: 48,
       bottom: Math.max(28, frame.bottom - panel.top + 28),
       left: 66,
     })
   } else {
     rentalMap.value?.revealMarker(selectedMapKey.value, {
-      top: 28,
-      right: Math.max(28, frame.right - panel.left + 28),
+      top,
+      right: Math.max(48, frame.right - panel.left + 48),
       bottom: 28,
       left: 66,
     })
@@ -1237,48 +1411,126 @@ async function closeMapProperty(restoreFocus = true) {
     if (!rentalMap.value?.focusMarker(key)) mapFrame.value?.focus({ preventScroll: true })
   }
 }
+// En el celular el detalle es una hoja sobre el mapa: Atrás la cierra (y el foco vuelve al
+// marcador, como con la cruz) en vez de dejar la vista del mapa. Si se va la página («Ver ficha»,
+// cambiar de vista) se cierra sin mover el foco. En escritorio es un panel al costado: no se apila.
+useOverlayHistory(() => selectedMapKey.value !== null, {
+  close: reason => void closeMapProperty(reason === 'back'),
+  enabled: smAndDown,
+})
 let mapVisibility: IntersectionObserver | null = null
 watch(mapFrame, frame => {
   mapVisibility?.disconnect()
-  if (!frame) return
+  // The map went away (an error, the list view): so did its full screen, and on a desktop the
+  // filters that were open over it go back to being the column.
+  if (!frame) {
+    mapFullscreen.value = false
+    if (!smAndDown.value) mobileFiltersOpen.value = false
+    return
+  }
   mapVisibility = new IntersectionObserver(([entry]) => {
-    // A mobile sheet should not follow the user into coverage, saved items or the footer.
-    if (!entry?.isIntersecting) void closeMapProperty(false)
+    // A mobile sheet should not follow the user into coverage, saved items or the footer. In full
+    // screen the map is the whole viewport wherever the page's own frame happens to be.
+    if (!entry?.isIntersecting && !mapFullscreen.value) void closeMapProperty(false)
   })
   mapVisibility.observe(frame)
 })
 watch(mapError, error => {
   if (error) void closeMapProperty(false)
 })
+// Esc a pantalla completa: primero cierra el panel del aviso, y recién el siguiente sale de la
+// pantalla completa. A pantalla completa el mapa vive en <body>, así que la tecla no pasa por el
+// marco de la página (que es quien cierra el panel con el mapa embebido). Va en captura: el mapa
+// escucha la misma tecla en window y mira `defaultPrevented`.
+function onMapEscape(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || !mapFullscreen.value || !selectedMapKey.value) return
+  if (document.querySelector('.v-dialog.v-overlay--active, .v-menu.v-overlay--active')) return
+  event.preventDefault()
+  void closeMapProperty()
+}
 const numberFormat = (value: number) => rentalNumber(value, locale.value)
 const dateLabel = (value: string) => rentalReadingDate(value, locale.value) ?? t('unknown')
 const sourceLabel = (source: string) =>
   RENTAL_SOURCE_LABEL[source as keyof typeof RENTAL_SOURCE_LABEL] ?? source
 const typeLabel = (type: string) => t(rentalTypeMessage(type))
 const displayOffer = (property: RentalProperty) => property.matchingOffer ?? property.offers[0]
-// Ver las fotos no debería costar una navegación: la búsqueda, el scroll y los filtros siguen ahí
-// cuando se cierra el visor. La ficha completa sigue a un clic desde el título y desde el pie.
-const previewProperty = shallowRef<RentalListItem | null>(null)
-const previewOpen = ref(false)
-/** La foto del carrusel que se tocó: el visor abre ahí, y no en la primera. */
-const previewIndex = ref(0)
-const previewParams = computed(() => availability.withRevision(mapParams.value))
-const previewPhotos = computed(() =>
-  previewProperty.value ? rentalCardPhotoRefs(previewProperty.value) : []
-)
-// La misma lectura sirve al carrusel que llega al final de sus fotos y al visor (caché compartido).
+// Las fotos que la lista no mandó, con los filtros de la búsqueda. La misma lectura sirve al
+// carrusel que llega al final de sus fotos y a la vista rápida (caché compartido).
+const galleryParams = computed(() => availability.withRevision(mapParams.value))
 const gallerySource = (property: RentalListItem) => ({
   kind: 'rental' as const,
   key: property.key,
-  params: previewParams.value,
+  params: galleryParams.value,
 })
-const previewSource = computed(() =>
-  previewProperty.value ? gallerySource(previewProperty.value) : null
-)
-function openPhotoPreview(property: RentalListItem, index = 0) {
-  previewProperty.value = property
-  previewIndex.value = index
-  previewOpen.value = true
+
+// Vista rápida (components/rentals/QuickView.vue): mirar un aviso no debería costar una
+// navegación. La búsqueda, el scroll y los filtros siguen ahí cuando se cierra, y la ficha completa
+// queda a un toque. Se guarda QUÉ aviso está abierto (su clave) y no su posición: la lista cambia
+// con el popup abierto (un reporte con el filtro en «ocultar», la ventana del scroll, una recarga)
+// y la misma posición pasaría a ser otro aviso, con su corazón y su reporte, sin avisar.
+const quickKey = ref<string | null>(null)
+// Modo repaso (docs/app/MODO_REPASO.md): los avisos que esta persona ocultó salen de la lista, y
+// desde la vista rápida se ocultan y se guardan (en los favoritos de siempre).
+const review = useListingReview<RentalListItem>({
+  feed: 'alquileres',
+  all: () => feed.items,
+  total: () => data.value?.total,
+  keyOf: property => property.key,
+  current: quickKey,
+  snapshot: property => ({
+    key: property.key,
+    title: property.title,
+    price: rentalMoney(property.price, property.currency, locale.value),
+    picture: rentalCardPhotoRefs(property)[0]?.url ?? null,
+    meta: [
+      property.neighborhood || property.department,
+      property.bedrooms !== null
+        ? t('reviewBedrooms', { n: property.bedrooms }, property.bedrooms)
+        : '',
+    ]
+      .filter(Boolean)
+      .join(' · '),
+  }),
+  isSaved: key => isFavorite(key),
+  setSaved: (property, value) => {
+    if (isFavorite(property.key) !== value) toggleFavorite(property)
+    return isFavorite(property.key) === value
+  },
+})
+const { hidden, visible: visibleItems, total: quickTotal, index: quickIndex } = review
+const quickViewUsed = ref(false)
+/** La foto del carrusel que se tocó: la vista rápida abre ahí, y no en la primera. */
+const quickPhoto = ref(0)
+function openQuickView(key: string, photo = 0) {
+  if (!review.isVisible(key)) return
+  quickPhoto.value = photo
+  quickViewUsed.value = true
+  quickKey.value = key
+  track('quick_view', { feed: 'alquileres' })
+}
+// Pasar a otro aviso con las flechas lo abre en su primera foto.
+watch(quickKey, (next, previous) => {
+  if (next !== null && previous !== null) quickPhoto.value = 0
+})
+// Otra búsqueda es otra lista.
+watch(feedResetKey, () => {
+  quickKey.value = null
+})
+const quickDistance = (property: RentalListItem) =>
+  typeof property.distanceKm === 'number' ? distanceLabel(property.distanceKm) : ''
+// Al cerrar, la lista queda parada en el último aviso que se miró y el foco vuelve a su tarjeta.
+function onQuickViewClosed(key: string) {
+  const card = findCard(key)
+  if (!card) {
+    // El aviso ya no está en la lista (se reportó con el filtro en «ocultar»): el foco va a los
+    // resultados, sin mover la página, en vez de perderse en el body.
+    document.getElementById('rental-results')?.focus({ preventScroll: true })
+    return
+  }
+  card.scrollIntoView({ block: 'nearest' })
+  card
+    .querySelector<HTMLElement>('[data-testid="rental-card-quick"]')
+    ?.focus({ preventScroll: true })
 }
 
 const saved = ref(emptyRentalSaved())
@@ -1338,6 +1590,13 @@ function toggleFavorite(property: RentalPublicProperty, rate = usdUyu.value) {
   persist()
 }
 const isFavorite = (key: string) => saved.value.favorites.some(item => item.key === key)
+
+/** Los guardados de la vista rápida son los favoritos de siempre, con su comparación. */
+function showSavedFromQuickView() {
+  quickKey.value = null
+  savedTab.value = 'favorites'
+  showSaved.value = true
+}
 function openSavedSearch(params: Record<string, string>) {
   void navigate(rentalQueryToParams(normalizeRentalQuery(params)))
 }
@@ -1366,23 +1625,31 @@ availability.watchChanges(async () => {
       await closeMapProperty(false)
       focusSearchResults()
     }
-  } else if (query.value.availability !== 'all') focusSearchResults()
+  } else if (query.value.availability !== 'all' && quickKey.value === null) {
+    // Con la vista rápida abierta no se le saca el foco: el reporte se hizo desde adentro.
+    focusSearchResults()
+  }
 })
 onMounted(() => {
   saved.value = readRentalSaved()
   layout.value = readRentalLayout()
   window.addEventListener('storage', onStorage)
+  window.addEventListener('keydown', onMapEscape, true)
   if (view.value === 'mapa') void loadMap()
 })
 onBeforeUnmount(() => {
   window.removeEventListener('storage', onStorage)
+  window.removeEventListener('keydown', onMapEscape, true)
+  mobileBarObserver?.disconnect()
   mapDetailRequest?.abort()
   mapVisibility?.disconnect()
 })
+// The family's root (utils/rentalFamily): «Inicio … Alquileres en Uruguay», here with the
+// directories hub between them because this page is the one listed there.
 const breadcrumbs = computed(() => [
-  { title: t('country'), to: localePath('/') },
+  { title: globalT('inicio'), to: localePath('/') },
   { title: globalT('nav.directorios'), to: localePath(DIRECTORIOS_HUB.path) },
-  { title: t('search'), disabled: true },
+  { title: globalT('nav.alquileres'), disabled: true },
 ])
 const externalPortals = [
   { name: 'Gallito', url: 'https://www.gallito.com.uy/inmuebles/alquiler' },
@@ -1459,12 +1726,12 @@ useSchemaOrg([
   }),
   defineBreadcrumb({
     itemListElement: () => [
-      { name: t('country'), item: `https://cambio-uruguay.com${localePath('/')}` },
+      { name: globalT('inicio'), item: `https://cambio-uruguay.com${localePath('/')}` },
       {
         name: globalT('nav.directorios'),
         item: `https://cambio-uruguay.com${localePath(DIRECTORIOS_HUB.path)}`,
       },
-      { name: t('search'), item: canonicalUrl.value },
+      { name: globalT('nav.alquileres'), item: canonicalUrl.value },
     ],
   }),
 ])
@@ -1505,7 +1772,7 @@ watch(
   height: auto;
   min-height: 44px;
   max-width: 100%;
-  padding-block: 10px;
+  padding-block: 8px;
 }
 .rentals-empty__actions :deep(.v-btn__content) {
   white-space: normal;
@@ -1533,11 +1800,24 @@ watch(
   z-index: 8;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   /* 4 y no 5: la barra mide 53 con botones de 44 (contrato del e2e: ≤ 72, un renglón). */
   padding: 4px 0;
   background: rgb(var(--v-theme-background));
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  transition: box-shadow 160ms ease-out;
+}
+/* Pegada sobre la lista: una sombra hacia abajo y no una línea (Quiet Lift de DESIGN.md, con
+   dispersión negativa para que no asome por los costados). */
+.rentals-mobile-bar.is-stuck {
+  box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.35);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rentals-mobile-bar {
+    transition: none;
+  }
+}
+.rentals-mobile-bar__sentinel {
+  height: 0;
 }
 .rentals-mobile-bar :deep(.v-btn) {
   min-width: 44px;
@@ -1563,11 +1843,8 @@ watch(
 }
 .rentals-head h1 {
   margin: 0 0 8px;
-  /* Rol Headline de DESIGN.md. No Display: ese es el idioma `.hero-title` de las landings, y su
-     minimo de 1.55rem parte este titulo en dos lineas a 320px. Medido. */
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
+  /* Rol Headline de DESIGN.md (`cu-section-title`). No Display: ese es el idioma `.hero-title` de
+     las landings, y su minimo de 1.55rem parte este titulo en dos lineas a 320px. Medido. */
   letter-spacing: -0.02em;
 }
 .rentals-lead {
@@ -1616,18 +1893,14 @@ watch(
   order: -1;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 @media (max-width: 959px) {
   .rentals-chips {
     margin-top: 8px;
     gap: 4px;
   }
-  /* Una sola fila que se desliza, y después del primer aviso: a 320×640 el primer precio
-     quedaba a 15 px del borde y la fila mide 26. */
-  .rentals-grid > article.rental-card--lead {
-    order: -2;
-  }
+
   .rentals-quick {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -1636,6 +1909,23 @@ watch(
   }
   .rentals-quick::-webkit-scrollbar {
     display: none;
+  }
+  /* Sin barra, nada decía que la fila sigue (937 px en 334 visibles, 4/12/2026). El borde derecho
+     se desvanece con una máscara de opacidad, que no pinta ningún color y vale igual en claro y en
+     oscuro, y el atajo cortado asoma. El hueco del final (24 + el `gap`) deja el último atajo
+     entero fuera del desvanecido cuando la fila llega a su tope. */
+  .rentals-quick {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
+  /* De derecha a izquierda la fila sigue hacia el otro lado. */
+  [dir='rtl'] .rentals-quick {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent);
+  }
+  .rentals-quick::after {
+    content: '';
+    flex: 0 0 24px;
   }
   .rentals-quick .v-chip {
     flex: 0 0 auto;
@@ -1673,7 +1963,7 @@ watch(
 }
 .rentals--mobile .rentals-toolbar {
   margin: 8px 0 12px;
-  gap: 10px;
+  gap: 8px;
 }
 /* Las recientes, a 16 px de la barra de filtros; su margen de abajo se funde con el del contador. */
 .rentals--mobile .rentals-recent {
@@ -1684,6 +1974,11 @@ watch(
 }
 .rentals--mobile .rentals-results {
   scroll-margin-top: 126px;
+}
+/* Con Tab, el enlace o botón de una tarjeta no puede quedar tapado por la cabecera fija más la
+   barra de filtros pegada (64 + 53). */
+.rentals--mobile .rentals-grid :deep(:is(a, button)) {
+  scroll-margin-top: 128px;
 }
 .rentals-toolbar {
   display: flex;
@@ -1716,6 +2011,11 @@ watch(
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
+}
+/* Al cerrar la vista rápida, la tarjeta del último aviso mirado vuelve a la vista debajo de la
+   cabecera fija y de la barra de filtros del teléfono, no tapada por ellas. */
+.rentals-grid > article.rental-card {
+  scroll-margin-block: 128px 16px;
 }
 .rentals-map {
   border-radius: 12px;
@@ -1758,6 +2058,7 @@ watch(
   cursor: crosshair;
 }
 .rentals-map__crosshair {
+  /* on-dark */
   position: absolute;
   top: 50%;
   left: 50%;
@@ -1802,6 +2103,8 @@ watch(
 .rentals-notes {
   margin-top: 56px;
   max-width: 78ch;
+  /* «Fuentes y cobertura» salta acá: que el título no quede bajo la cabecera fija. */
+  scroll-margin-top: 88px;
 }
 .rentals-notes h2 {
   margin: 0 0 16px;
@@ -1885,31 +2188,44 @@ watch(
   }
   .rentals-content {
     grid-area: results;
+    /* Las columnas se cuentan con el ancho de la lista y no con el de la pantalla (abajo). */
+    container: rentals-results / inline-size;
   }
 }
-/* Más columnas a medida que hay ancho, con saltos medidos y no auto-fill: la
-   grilla vive al lado de un sidebar de 304 a 400px (20vw), así que el ancho de
-   columna no se deduce del viewport. Cada salto entra cuando la tarjeta queda
-   >= 320px (a 2560 son 5 de ~344px; a 1920, 4 de ~364px; a 1440, 3 de ~352px). */
-@media (min-width: 1400px) {
+/* Más columnas a medida que hay ancho, con saltos medidos y no auto-fill. Cada salto entra cuando
+   la tarjeta queda >= 320px: 3 × 320 + 2 × 24 = 1008, y así. Por el ancho de la LISTA y no de la
+   pantalla: con el riel de anuncios, a 1440 la lista mide 613 px y la regla por pantalla le metía
+   tres tarjetas de 188, con «Ver ficha, contacto y servicios» en tres renglones pegados al pie
+   (medido en producción el 3/12/2026). Sin riel da lo mismo que antes: a 1440, 3 de ~352; a 1920,
+   4 de ~354; a 2560, 5 de ~327. */
+@container rentals-results (min-width: 1008px) {
   .rentals-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-@media (min-width: 1750px) {
+@container rentals-results (min-width: 1352px) {
   .rentals-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
-@media (min-width: 2100px) {
+@container rentals-results (min-width: 1696px) {
   .rentals-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
-@media (max-width: 959px) {
+@media (min-width: 360px) and (max-width: 959px) {
   .rentals-grid {
-    gap: 12px;
+    /* Las tarjetas van sin caja (foto arriba): el aire entre avisos es lo que las separa. */
+    gap: 32px;
   }
+}
+/* Abajo de 360 la tarjeta sigue siendo la fila compacta, con caja. */
+@media (max-width: 359px) {
+  .rentals-grid {
+    gap: 16px;
+  }
+}
+@media (max-width: 959px) {
   .rentals-summary {
     flex-basis: 100%;
   }
@@ -1929,8 +2245,9 @@ watch(
 
 @media (max-width: 959px) {
   .rentals-head {
-    /* 12 y no 24: la caja de 44 px del enlace de abajo ya deja aire bajo el texto. */
-    margin: 8px 0 12px;
+    /* 16: la caja de 44 px del enlace de abajo cuelga 12 bajo el texto, así que quedan 16 de aire
+       visible entre «Fuentes y cobertura» y la barra de filtros. */
+    margin: 8px 0 16px;
   }
   .rentals-breadcrumbs {
     display: none;
@@ -1961,6 +2278,21 @@ watch(
   }
   .rentals-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Teléfono: los atajos van después del primer aviso (una sola fila que se desliza): a 320×640 el
+   primer precio quedaba a 15 px del borde. Desde 600 hay dos columnas y el aviso solo en su fila
+   dejaría un hueco al lado, así que ahí los atajos vuelven arriba, como en la computadora. */
+@media (max-width: 599px) {
+  .rentals-grid > article.rental-card--lead {
+    order: -2;
+  }
+}
+/* Tableta: con la foto a lo ancho, una columna de 900 px daba fotos de 670 px de alto. */
+@media (min-width: 600px) and (max-width: 959px) {
+  .rentals-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
   }
 }
 /* Desde 360 px el enlace y la fecha entran en un renglón; abajo de eso van en columna, como antes
@@ -1994,7 +2326,9 @@ watch(
     grid-template-columns: minmax(0, 1fr) var(--rentals-sort-width);
     align-items: start;
     gap: 0 8px;
-    margin: 8px 0;
+    /* 16 arriba y abajo: la barra, el contador y el primer aviso son tres cosas distintas, y con 8
+       se leían como un solo bloque apretado (pedido del dueño, 3/12/2026). */
+    margin: 16px 0;
   }
   /* El resumen ocupa el renglón entero y el orden se apoya en su punta derecha; el h2 le deja el
      lugar con su relleno. */

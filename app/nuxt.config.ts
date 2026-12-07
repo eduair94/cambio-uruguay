@@ -139,6 +139,32 @@ const PREPAINT_CONSENT_SCRIPT =
   'v=m&&decodeURIComponent(m[1]).match(/^("?)(granted|denied)\\1$/);' +
   "if(v)document.documentElement.setAttribute('data-cu-consent',v[2])}catch(e){}})()"
 
+// The saved theme (utils/theme.ts). The edge caches ONE light HTML per URL and Vuetify switches to
+// dark only after hydration, so a reader who chose dark saw the whole page flash white on every
+// load. Before the <body> is painted this reads localStorage `cu_theme` (`system` follows the OS)
+// and, when it resolves to dark, marks <html data-theme="dark" data-theme-pending> and swaps every
+// `v-theme--light` class the parser inserts for `v-theme--dark`: a MutationObserver callback runs
+// before the next paint, so the first frame already carries Vuetify's dark classes — and with them
+// the ~300 site rules keyed on `.v-theme--dark` (the app bar paints `#fff !important` under the
+// light class; re-aiming the palette alone left it white, 2026-12-05). Only explicit
+// `theme="dark"` props exist, so no element is meant to stay light. Vue does not patch classes on
+// hydration, and `useThemeMode().init()` switches Vuetify for real and removes the mark, which
+// disconnects the observer. critical.css paints the body dark and the Vuetify plugin's style
+// (darkPrepaintCss) covers `:root`. A literal, like the scripts below;
+// tests/unit/themePrepaint.test.ts runs this exact string and checks the key, the attribute and the
+// class swap against utils/theme.ts.
+const PREPAINT_THEME_SCRIPT =
+  '(function(){try{var m=window.localStorage.getItem("cu_theme");' +
+  'if(!(m==="dark"||(m==="system"&&window.matchMedia&&' +
+  'window.matchMedia("(prefers-color-scheme: dark)").matches)))return;' +
+  'var e=document.documentElement,c=document.getElementsByClassName("v-theme--light"),' +
+  'f=function(){for(var a=[].slice.call(c),i=0;i<a.length;i++)' +
+  'a[i].classList.replace("v-theme--light","v-theme--dark")},' +
+  'o=new MutationObserver(function(){if(!e.hasAttribute("data-theme-pending"))return o.disconnect();f()});' +
+  'e.setAttribute("data-theme","dark");e.setAttribute("data-theme-pending","");' +
+  'o.observe(e,{childList:true,subtree:true,attributes:true,' +
+  'attributeFilter:["class","data-theme-pending"]})}catch(_){}})()'
+
 // The A/B arms (utils/abTests.ts, docs/analytics/AB_TESTS.md). Same reason as the consent script:
 // the edge keeps ONE copy of the HTML per URL, so the server cannot split visitors. Before the
 // <body> is painted this reads (or creates) a random browser id in localStorage `cu_ab` and marks
@@ -365,6 +391,9 @@ export default defineNuxtConfig({
       // las cookies, lo único que el HTML compartido del borde no puede saber; critical.css no
       // pinta el aviso ya decidido. Ver PREPAINT_CONSENT_SCRIPT, arriba.
       script: [
+        // Pinta oscuro desde el primer cuadro a quien eligió el tema oscuro. Ver
+        // PREPAINT_THEME_SCRIPT, arriba.
+        { innerHTML: PREPAINT_THEME_SCRIPT, tagPosition: 'head' },
         { innerHTML: PREPAINT_CONSENT_SCRIPT, tagPosition: 'head' },
         // Reparte los brazos de los experimentos A/B antes del primer pintado. Ver
         // PREPAINT_AB_SCRIPT, arriba.
@@ -383,6 +412,10 @@ export default defineNuxtConfig({
   // legacy-vuetify.css restores the MD2 elevation shadows + overline/button case.
   css: [
     '~/assets/variables.scss',
+    // Tokens and primitives first: every other global sheet and every page may use them
+    // (docs/app/ESTILOS.md).
+    '~/assets/css/tokens.css',
+    '~/assets/css/primitives.css',
     '@mdi/font/css/materialdesignicons.min.css',
     '~/assets/css/critical.css',
     '~/assets/css/legacy-vuetify.css',
@@ -390,7 +423,10 @@ export default defineNuxtConfig({
     '~/assets/css/collapsibles.css',
     '~/assets/css/dialogs.css',
     '~/assets/css/records.css',
+    '~/assets/css/listing-cards.css',
     '~/assets/css/responsive-tables.css',
+    // En el teléfono las pestañas se acomodan en filas en vez de esconderse: DESIGN.md, «Tabs».
+    '~/assets/css/tabs.css',
   ],
   // Server Configuration
   devServer: {
@@ -823,6 +859,15 @@ export default defineNuxtConfig({
       headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=21600' },
     },
     '/pt/comisiones-de-transferencia-uruguay': {
+      headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=21600' },
+    },
+    '/cambiar-dolares-itau-prex-uruguay': {
+      headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=21600' },
+    },
+    '/en/cambiar-dolares-itau-prex-uruguay': {
+      headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=21600' },
+    },
+    '/pt/cambiar-dolares-itau-prex-uruguay': {
       headers: { 'cache-control': 'public, max-age=0, must-revalidate, s-maxage=21600' },
     },
     '/alquilar-estando-en-clearing': {

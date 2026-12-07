@@ -13,6 +13,9 @@ import { fetchUsdUyuRate } from "./classes/rentals/rate";
 import { buildSaleCatalog, mergeSaleCatalogInputs, saleOpportunityInputs } from "./classes/propertysales/project";
 import { casaswebHarvestRefusal, loadCasaswebSaleReadMeta, publishSaleCatalog, saveCasaswebSaleHarvest } from "./classes/propertysales/store";
 import { enrichCasaswebSaleDetails, harvestCasaswebSales, type CasaswebSaleHarvest } from "./classes/propertysales/casasweb";
+import { buildYieldModel, type YieldModel } from "./classes/propertyyield/estimate";
+import { loadSeasonalListings, loadSeasonalReadMeta, saveYieldSnapshot } from "./classes/propertyyield/store";
+import type { PublicSaleListing } from "./classes/propertysales/types";
 
 async function main(): Promise<void> {
   if (!appDbConfigured()) throw new Error("APP_MONGO_URI is required; refusing to use a different database");
@@ -75,13 +78,33 @@ async function main(): Promise<void> {
   const saleCoverage = saleAnalysisCoverage(saleInputs, analysisNow);
   const saleReadAt = saleCoverage.map(row => row.lastRead).sort((a, b) => Date.parse(a) - Date.parse(b)).at(-1);
   const saleSnapshot = operationSnapshot(result, "sale", saleReadAt || saleMeta?.readAt || analysisNow, saleCoverage);
-  const saleCatalog = dryRun ? buildSaleCatalog(sales, analysisNow, rate).meta
-    : await publishSaleCatalog(sales, analysisNow, rate);
-  if (reportFile) fs.writeFileSync(reportFile, JSON.stringify({ dryRun, rent: rentSnapshot, sale: saleSnapshot, saleCatalog }, null, 2));
-  console.log(JSON.stringify({ dryRun, generatedAt: analysisNow, stats: result.stats, sources: saleSnapshot.coverage, saleCatalog }));
+  // Estimated rent and gross yield of each sale advert (docs/app/PROPERTY_YIELD.md). A failure here
+  // never blocks the catalogue: rows simply publish without an estimate.
+  const [seasonal, seasonalMeta] = await Promise.all([
+    loadSeasonalListings(analysisNow).catch(() => []), loadSeasonalReadMeta().catch(() => null),
+  ]);
+  let yieldModel: YieldModel | null = null;
+  const enrich = (rows: PublicSaleListing[]): PublicSaleListing[] => {
+    try {
+      yieldModel = buildYieldModel({ rentals: rentalInputs, seasonal, sales: rows, now: analysisNow, usdUyu: rate });
+      const model = yieldModel;
+      return rows.map(row => ({ ...row, rentability: model.rentabilityOf(row) }));
+    } catch (error) {
+      console.warn(`[yield] estimate skipped: ${error instanceof Error ? error.message : "unknown error"}`);
+      yieldModel = null;
+      return rows;
+    }
+  };
+  const saleCatalog = dryRun ? buildSaleCatalog(sales, analysisNow, rate, enrich).meta
+    : await publishSaleCatalog(sales, analysisNow, rate, enrich);
+  const yieldSnapshot = (yieldModel as YieldModel | null)?.snapshot(seasonalMeta?.readAt || null) || null;
+  if (reportFile) fs.writeFileSync(reportFile, JSON.stringify({ dryRun, rent: rentSnapshot, sale: saleSnapshot, saleCatalog, yield: yieldSnapshot }, null, 2));
+  console.log(JSON.stringify({ dryRun, generatedAt: analysisNow, stats: result.stats, sources: saleSnapshot.coverage, saleCatalog,
+    yield: yieldSnapshot && { inputs: yieldSnapshot.inputs, coverage: yieldSnapshot.coverage, validation: yieldSnapshot.validation } }));
   if (!dryRun) {
     await saveOpportunitySnapshot(rentSnapshot);
     await saveOpportunitySnapshot(saleSnapshot);
+    if (yieldSnapshot) await saveYieldSnapshot(yieldSnapshot).catch(error => console.warn(`[yield] ${error instanceof Error ? error.message : "snapshot not saved"}`));
   }
 }
 

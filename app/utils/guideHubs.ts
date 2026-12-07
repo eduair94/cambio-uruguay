@@ -678,6 +678,12 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/cuanto-gastar-en-un-sommier-uruguay',
       },
       {
+        label: 'Cortadoras de césped y tractores',
+        description:
+          'Tractores, cortadoras y robots nuevos y usados, con el precio típico de cada tipo.',
+        to: '/cortadoras-de-cesped-uruguay',
+      },
+      {
         label: 'Productos que te cambian la vida',
         description: 'Lo que nombró r/uruguay, con lo que piden hoy en Mercado Libre.',
         to: '/productos-que-te-cambian-la-vida-uruguay',
@@ -1920,12 +1926,18 @@ export const guideHubs: readonly GuideHub[] = [
       'enviar-recibir-dinero-exterior',
       'alias-para-transferir-uruguay',
       'usar-tarjeta-uruguaya-en-argentina',
+      'sucursales-itau-con-caja-uruguay',
     ],
     resources: [
       {
         label: 'Comisiones de transferencia',
         description: 'Qué cobra cada banco por transferir dentro de Uruguay.',
         to: '/comisiones-de-transferencia-uruguay',
+      },
+      {
+        label: 'Cambiar dólares de Itaú en Prex',
+        description: 'Cuánto más te dan por tus dólares en Prex, gratis, y los topes de cada paso.',
+        to: '/cambiar-dolares-itau-prex-uruguay',
       },
       {
         label: 'Mejores bancos de Uruguay',

@@ -123,7 +123,7 @@
 
         <section aria-labelledby="lineas-title">
           <h2 id="lineas-title" class="text-h6 mb-3">Lo que guardaste</h2>
-          <ol class="eq-lista__lines">
+          <ol class="eq-lista__lines cu-list-reset">
             <li
               v-for="line in ordered"
               :key="line.listingId"
@@ -141,6 +141,7 @@
                   v-if="line.image && !failed.has(line.listingId)"
                   :src="line.image"
                   :alt="line.title"
+                  class="cu-cover"
                   loading="lazy"
                   width="96"
                   height="96"
@@ -422,9 +423,6 @@ useHead({
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .eq-lista__lines {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -448,12 +446,6 @@ useHead({
   border-radius: 8px;
   overflow: hidden;
   background: rgba(var(--v-theme-on-surface), 0.06);
-}
-.eq-line__photo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 .eq-line__nophoto {
   display: flex;

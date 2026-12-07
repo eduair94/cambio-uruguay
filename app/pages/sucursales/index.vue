@@ -26,12 +26,17 @@
                   color="rgba(255,255,255,0.2)"
                   text-color="white"
                   size="large"
-                  class="me-2 mb-2"
+                  class="hero-chip me-2 mb-2"
                 >
                   <v-icon start>mdi-bank</v-icon>
                   {{ totalOrigins }} {{ $t('sucursales.casasDeCambio') }}
                 </v-chip>
-                <v-chip color="rgba(255,255,255,0.2)" text-color="white" size="large" class="mb-2">
+                <v-chip
+                  color="rgba(255,255,255,0.2)"
+                  text-color="white"
+                  size="large"
+                  class="hero-chip mb-2"
+                >
                   <v-icon start>mdi-map-marker</v-icon>
                   {{ totalLocations }} {{ $t('sucursales.ubicaciones') }}
                 </v-chip>
@@ -589,6 +594,7 @@ useHead(() => ({
 }
 
 .bg-gradient-to-r::before {
+  /* on-dark */
   content: '';
   position: absolute;
   top: 0;
@@ -647,8 +653,9 @@ useHead(() => ({
   box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1) !important;
 }
 
-/* Glassmorphism effect for chips - simplified for performance */
-.v-chip {
+/* The two counters over the hero gradient: glass chips (only those: the cards keep their tonal chips). */
+.hero-chip {
+  /* on-dark */
   backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.2);
 }

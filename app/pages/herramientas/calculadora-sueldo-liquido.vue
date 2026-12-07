@@ -333,20 +333,20 @@
           </thead>
           <tbody>
             <tr v-for="f in filasNominal" :key="f.nominal">
-              <td data-label="Sueldo nominal" class="num num--titulo">
+              <td data-label="Sueldo nominal" class="num cu-num num--titulo">
                 {{ formatUYU(f.nominal, 0) }}
                 <div v-if="f.esSalarioMinimo" class="text-caption text-medium-emphasis">
                   salario mínimo nacional
                 </div>
               </td>
-              <td data-label="Aportes (jub., FONASA, FRL)" class="num">
+              <td data-label="Aportes (jub., FONASA, FRL)" class="num cu-num">
                 {{ formatUYU(f.aportes, 0) }}
               </td>
-              <td data-label="IRPF" class="num">{{ formatUYU(f.irpf, 0) }}</td>
-              <td data-label="Líquido en mano" class="num font-weight-bold">
+              <td data-label="IRPF" class="num cu-num">{{ formatUYU(f.irpf, 0) }}</td>
+              <td data-label="Líquido en mano" class="num cu-num font-weight-bold">
                 {{ formatUYU(f.liquido, 0) }}
               </td>
-              <td data-label="Te queda" class="num">{{ pct(f.quedaPct) }}</td>
+              <td data-label="Te queda" class="num cu-num">{{ pct(f.quedaPct) }}</td>
             </tr>
           </tbody>
         </VTable>
@@ -383,10 +383,10 @@
             </thead>
             <tbody>
               <tr v-for="f in filasInversa" :key="f.liquido">
-                <td data-label="Para cobrar en mano" class="num num--titulo">
+                <td data-label="Para cobrar en mano" class="num cu-num num--titulo">
                   {{ formatUYU(f.liquido, 0) }}
                 </td>
-                <td data-label="Necesitás un nominal de" class="num font-weight-bold">
+                <td data-label="Necesitás un nominal de" class="num cu-num font-weight-bold">
                   {{ formatUYU(f.nominal, 0) }}
                 </td>
               </tr>
@@ -433,13 +433,15 @@
           </thead>
           <tbody>
             <tr v-for="f in filasFamilia" :key="f.nominal">
-              <td data-label="Sueldo nominal" class="num num--titulo">
+              <td data-label="Sueldo nominal" class="num cu-num num--titulo">
                 {{ formatUYU(f.nominal, 0) }}
               </td>
-              <td data-label="Sin cargas" class="num">{{ formatUYU(f.sinCargas, 0) }}</td>
-              <td data-label="Con 1 hijo" class="num">{{ formatUYU(f.unHijo, 0) }}</td>
-              <td data-label="Con 2 hijos" class="num">{{ formatUYU(f.dosHijos, 0) }}</td>
-              <td data-label="Con cónyuge a cargo" class="num">{{ formatUYU(f.conyuge, 0) }}</td>
+              <td data-label="Sin cargas" class="num cu-num">{{ formatUYU(f.sinCargas, 0) }}</td>
+              <td data-label="Con 1 hijo" class="num cu-num">{{ formatUYU(f.unHijo, 0) }}</td>
+              <td data-label="Con 2 hijos" class="num cu-num">{{ formatUYU(f.dosHijos, 0) }}</td>
+              <td data-label="Con cónyuge a cargo" class="num cu-num">
+                {{ formatUYU(f.conyuge, 0) }}
+              </td>
             </tr>
           </tbody>
         </VTable>
@@ -494,8 +496,8 @@
             <tbody>
               <tr v-for="f in filasFonasa" :key="f.id">
                 <td data-label="">{{ f.label }}</td>
-                <td data-label="Hasta 2,5 BPC" class="num">{{ pct(f.hasta) }}</td>
-                <td data-label="Más de 2,5 BPC" class="num">{{ pct(f.masDe) }}</td>
+                <td data-label="Hasta 2,5 BPC" class="num cu-num">{{ pct(f.hasta) }}</td>
+                <td data-label="Más de 2,5 BPC" class="num cu-num">{{ pct(f.masDe) }}</td>
               </tr>
             </tbody>
           </VTable>
@@ -831,11 +833,6 @@ const faq = [
 }
 .sueldo-tabla {
   margin-bottom: 0.9rem;
-}
-.sueldo-tabla .num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 .sueldo-tabla td.num--titulo {
   text-align: left;

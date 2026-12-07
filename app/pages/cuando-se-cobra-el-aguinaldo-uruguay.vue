@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         ¿Cuándo se cobra el aguinaldo en Uruguay?
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         En 2026 el aguinaldo de diciembre se paga
         <strong>hasta el {{ AGUINALDO_2026_DECREE.decemberDeadline }}</strong
         >, que cae {{ AGUINALDO_2026_DECREE.decemberWeekday }}, por el
@@ -19,7 +19,7 @@
         vas del trabajo cobrás la parte proporcional, con cualquier antigüedad.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
+      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-calendar-alert" color="primary" class="mr-3 mt-1" />
           <div>
@@ -48,7 +48,7 @@
       </p>
 
       <div class="timeline">
-        <div v-for="m in AGUINALDO_MILESTONES" :key="m.key" class="milestone">
+        <div v-for="m in AGUINALDO_MILESTONES" :key="m.key" class="milestone cu-surface">
           <div class="milestone__head">
             <span class="milestone__badge">{{ m.key === 'primera' ? '1' : '2' }}</span>
             <div>
@@ -122,13 +122,13 @@
         cobra en efectivo o en la cuenta no integra la base, aunque cuente para otras cosas.
       </p>
 
-      <VCard variant="flat" class="formula-card pa-5 pa-md-6 mb-6">
-        <div class="formula">
-          <span class="term">total cobrado en dinero (12 meses)</span>
-          <span class="op">÷</span>
-          <span class="term is-law">12</span>
-          <span class="op">=</span>
-          <span class="term is-result">aguinaldo del período</span>
+      <VCard variant="flat" class="cu-surface pa-5 pa-md-6 mb-6">
+        <div class="cu-formula mb-3">
+          <span class="cu-term">total cobrado en dinero (12 meses)</span>
+          <span class="cu-formula-op">÷</span>
+          <span class="cu-term cu-term-law">12</span>
+          <span class="cu-formula-op">=</span>
+          <span class="cu-term cu-term-result">aguinaldo del período</span>
         </div>
         <p class="formula-note text-body-2 text-medium-emphasis mb-0">
           ¿Querés el número de tu caso? La
@@ -176,7 +176,7 @@
         existió sólo para el aguinaldo de 1960 (art. 6 de la misma ley). Con tres meses trabajados
         cobrás la doceava parte de esos tres meses.
       </p>
-      <VCard variant="flat" class="note-card pa-5">
+      <VCard variant="flat" class="note-card cu-surface pa-5">
         <p class="note-text mb-0">
           <VIcon icon="mdi-alert-circle-outline" color="warning" size="18" class="mr-1" />
           La única excepción es el <strong>despido por notoria mala conducta</strong>: en ese caso
@@ -214,7 +214,7 @@
         </tbody>
       </VTable>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
+      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-office-building-marker-outline" color="primary" class="mr-3 mt-1" />
           <div>
@@ -265,13 +265,13 @@
       <p class="section-intro text-medium-emphasis mb-3">
         {{ AGUINALDO_CONSTRUCTION.lastEdition }}
       </p>
-      <VCard variant="flat" class="note-card pa-5 mb-3">
+      <VCard variant="flat" class="note-card cu-surface pa-5 mb-3">
         <p class="note-text mb-0">
           <VIcon icon="mdi-information-outline" color="warning" size="18" class="mr-1" />
           {{ AGUINALDO_CONSTRUCTION.notFondoSocial }}
         </p>
       </VCard>
-      <VCard variant="flat" class="note-card pa-5">
+      <VCard variant="flat" class="note-card cu-surface pa-5">
         <p class="note-text mb-0">
           <VIcon icon="mdi-file-document-outline" color="warning" size="18" class="mr-1" />
           {{ AGUINALDO_CONSTRUCTION.irpfNote }}
@@ -317,7 +317,7 @@
       <p class="section-intro text-medium-emphasis mb-3">
         {{ AGUINALDO_RETIREES.detail }} {{ AGUINALDO_RETIREES.benefit }}
       </p>
-      <VCard variant="flat" class="note-card pa-5">
+      <VCard variant="flat" class="note-card cu-surface pa-5">
         <p class="note-text mb-0">
           <VIcon icon="mdi-account-cash-outline" color="warning" size="18" class="mr-1" />
           {{ AGUINALDO_RETIREES.eligibility }}
@@ -512,12 +512,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .formula-note,
 .sources-note {
@@ -531,14 +525,6 @@ useHead(() => ({
   margin-top: 0;
 }
 
-.warn-card,
-.formula-card,
-.note-card,
-.milestone {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .warn-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }
@@ -583,30 +569,6 @@ useHead(() => ({
   line-height: 1.55;
 }
 
-.formula {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.95rem;
-  margin-bottom: 12px;
-}
-.formula .term {
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.06);
-}
-.formula .term.is-law {
-  background: rgba(var(--v-theme-primary), 0.16);
-  font-weight: 600;
-}
-.formula .term.is-result {
-  background: rgba(22, 199, 132, 0.16);
-  font-weight: 600;
-}
-.formula .op {
-  opacity: 0.6;
-}
 .formula-note :deep(a),
 .formula-note a {
   color: var(--cu-primary-ink);

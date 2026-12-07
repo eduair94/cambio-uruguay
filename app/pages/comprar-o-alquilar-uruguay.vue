@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         ¿Comprar con crédito hipotecario o seguir alquilando?
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead cu-ink-soft mb-6">
         La comparación casera casi siempre es «cuota contra alquiler», y por eso casi siempre da que
         comprar gana. Faltan tres cosas:
         <strong>la cuota no es el costo de comprar</strong>, el anticipo
@@ -19,7 +19,7 @@
         cuáles te alcanza para alquilar o comprar, con la cuota y el alquiler de cada uno.
       </p>
 
-      <VCard class="honest-card pa-5 pa-md-6" variant="flat">
+      <VCard class="cu-panel pa-5 pa-md-6" variant="flat">
         <div class="text-overline mb-2">Qué no vas a encontrar acá</div>
         <p class="mb-0">{{ MODEL_LIMITS }}</p>
       </VCard>
@@ -35,7 +35,7 @@
 
       <VRow>
         <VCol cols="12" md="5">
-          <VCard variant="flat" class="form-card pa-5">
+          <VCard variant="flat" class="cu-panel pa-5">
             <div class="text-overline mb-3">La compra</div>
             <VTextField
               v-model.number="form.price"
@@ -159,7 +159,7 @@
         </VCol>
 
         <VCol cols="12" md="7">
-          <VCard variant="flat" class="verdict-card pa-5 pa-md-6 mb-4">
+          <VCard variant="flat" class="cu-panel verdict-card pa-5 pa-md-6 mb-4">
             <div class="text-overline mb-2">Costo mensual de cada opción</div>
             <div class="cost-grid mb-4">
               <div>
@@ -224,7 +224,7 @@
             </VTable>
           </VCard>
 
-          <VCard variant="flat" class="plain-card pa-5">
+          <VCard variant="flat" class="cu-panel pa-5">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">Por qué la deuda parece no bajar</h3>
             <p class="mb-0 text-medium-emphasis">
               De la primera cuota,
@@ -243,7 +243,7 @@
       <h2 class="text-h5 font-weight-bold mb-4">Los cuatro costos que la cuenta casera olvida</h2>
       <VRow>
         <VCol v-for="f in FORGOTTEN_COSTS" :key="f.title" cols="12" md="6">
-          <VCard variant="flat" class="plain-card pa-5 h-100">
+          <VCard variant="flat" class="cu-panel pa-5 h-100">
             <VIcon :icon="f.icon" color="primary" class="mb-2" />
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ f.title }}</h3>
             <p class="mb-0 text-medium-emphasis">{{ f.detail }}</p>
@@ -317,11 +317,8 @@
         suman contribución, gastos comunes, mantenimiento y el costo de oportunidad del anticipo al
         rendimiento que vos indiques. La escrituración no entra en el costo mensual: se amortiza con
         la ventaja mensual, y de ahí sale en cuántos años se cubre. De esa cifra, la parte que no se
-        negocia es el impuesto: el
-        <NuxtLink
-          :to="localePath('/impuesto-a-las-trasmisiones-patrimoniales-uruguay')"
-          class="cu-link"
-        >
+        negocia es el impuesto: el class="cu-link"
+        <NuxtLink :to="localePath('/impuesto-a-las-trasmisiones-patrimoniales-uruguay')">
           ITP del 2 % </NuxtLink
         >que paga el comprador, calculado sobre el valor catastral y no sobre el precio. Modelo
         revisado el {{ verifiedAt }}. Ninguna cifra la pone el sitio: todas las ponés vos.
@@ -459,31 +456,6 @@ useHead(() => ({
 <style scoped>
 .bvr-page {
   max-width: 1180px;
-}
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  color: rgba(255, 255, 255, 0.82);
-}
-.v-theme--light .lead {
-  color: rgba(0, 0, 0, 0.76);
-}
-
-.honest-card,
-.form-card,
-.verdict-card,
-.plain-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 12px;
-}
-.v-theme--light .honest-card,
-.v-theme--light .form-card,
-.v-theme--light .verdict-card,
-.v-theme--light .plain-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.1);
 }
 .verdict-card {
   border-color: rgba(var(--v-theme-primary), 0.45);

@@ -3,7 +3,7 @@
 //
 // Seis horas de caché: el INE publica una vez por mes, y el `staleMaxAge` de un día cubre un
 // reinicio del backend sin que la página caiga a la foto horneada.
-import type { SalarioRealSnapshot } from '../../utils/salarioReal'
+import { isSalarioRealSnapshot, type SalarioRealSnapshot } from '../../utils/salarioReal'
 import { SALARIO_REAL_FALLBACK } from '../utils/salarioRealFallback'
 
 export default defineCachedEventHandler(
@@ -15,12 +15,7 @@ export default defineCachedEventHandler(
       })
       // Un 200 flaco (null o sin serie) se quedaría seis horas en caché con la página en guiones:
       // la forma se valida antes de aceptarlo.
-      return res &&
-        /^\d{4}-\d{2}$/.test(res.latest) &&
-        Array.isArray(res.months) &&
-        res.months.length > 100
-        ? res
-        : SALARIO_REAL_FALLBACK
+      return isSalarioRealSnapshot(res) ? res : SALARIO_REAL_FALLBACK
     } catch {
       return SALARIO_REAL_FALLBACK
     }
@@ -28,7 +23,7 @@ export default defineCachedEventHandler(
   {
     maxAge: 60 * 60 * 6,
     staleMaxAge: 60 * 60 * 24,
-    name: 'salario-real',
-    getKey: () => 'salario-real',
+    name: 'salario-real-ipc-oficial',
+    getKey: () => 'salario-real-ipc-oficial',
   }
 )

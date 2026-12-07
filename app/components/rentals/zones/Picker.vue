@@ -14,7 +14,13 @@
       </span>
     </VBtn>
     <p v-if="mismatched" class="selection-summary" role="alert">{{ t('mismatch') }}</p>
-    <VDialog v-model="open" :fullscreen="fullscreen" max-width="1160" class="zone-picker-dialog">
+    <VDialog
+      v-model="open"
+      :fullscreen="fullscreen"
+      :close-on-back="false"
+      max-width="1160"
+      class="zone-picker-dialog"
+    >
       <VCard variant="elevated" class="picker-card" data-clarity-mask="true">
         <DialogHeader :title="t('choose')" :close-label="t('cancel')" @close="open = false" />
         <ZoneExplorer
@@ -52,6 +58,8 @@ const { xs, smAndDown, height } = useDisplay()
 // A phone on its side is short, not wide: a floating card there left ~220px for the list.
 const fullscreen = computed(() => xs.value || (smAndDown.value && height.value < 560))
 const open = ref(false)
+// Dentro del cajón de filtros: Atrás cierra sólo el selector y el cajón queda.
+useOverlayHistory(open)
 const count = computed(() => props.modelValue.include.length + props.modelValue.exclude.length)
 const selectionSummary = computed(() => {
   if (!count.value) return t('anyZones')

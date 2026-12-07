@@ -260,7 +260,7 @@ import type { Guide } from './guides'
 export const redditGuides: readonly Guide[] = [
   {
     slug: 'no-pagar-prestamo-e-irse-del-pais-uruguay',
-    title: 'No pagar un préstamo no es delito (art. 52)',
+    title: '¿Qué pasa si no pago un préstamo y me voy?',
     description:
       'No pagar un préstamo no es delito: la Constitución prohíbe la prisión por deudas (art. 52). Hay juicio ejecutivo y embargo, e irte del país no lo borra.',
     tag: 'DEUDA',
@@ -3706,6 +3706,12 @@ export const redditGuides: readonly Guide[] = [
       {
         heading: 'Banco tradicional o fintech: en qué se diferencian',
         body: 'El BROU y los bancos privados ofrecen la estructura más completa: sucursales, crédito, cuentas en dólares, atención presencial. Las fintech y billeteras suelen ganar en comodidad digital, apertura rápida y a veces menos comisiones, pero no siempre son bancos ni ofrecen todos los servicios ni la misma protección. Un dato clave: los depósitos en bancos están alcanzados por la garantía de la COPAB hasta ciertos límites, algo que no necesariamente cubre a una billetera. Para elegir, cruzá qué uso le vas a dar con la protección y el costo. En Cambio Uruguay tenés una comparativa de los mejores bancos que te ayuda a decidir. Esta guía es informativa y general y no sustituye el asesoramiento profesional: confirmá las condiciones vigentes con cada banco y con fuentes oficiales como el Banco Central del Uruguay antes de decidir.',
+        links: [
+          {
+            label: '¿Qué sucursales de Itaú tienen caja?',
+            to: '/guias/sucursales-itau-con-caja-uruguay',
+          },
+        ],
       },
     ],
     related: [

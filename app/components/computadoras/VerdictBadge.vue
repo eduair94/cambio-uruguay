@@ -40,19 +40,13 @@ const ratio = computed(() => computerRatioText(props.listing))
   border: 1px solid currentColor;
 }
 .pc-verdict--below {
-  color: rgb(var(--v-theme-success));
+  color: var(--cu-success-ink);
 }
 .pc-verdict--even {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
+/* Las tintas (`--cu-*-ink`) oscurecen el tono en el tema claro: a 12 px el del tema no llega a 4,5:1. */
 .pc-verdict--above {
-  color: rgb(var(--v-theme-warning));
-}
-/* En el tema claro los tokens no llegan a 4,5:1 a 12 px (medido en autos): un tono más oscuro. */
-.v-theme--light .pc-verdict--below {
-  color: #1b5e20;
-}
-.v-theme--light .pc-verdict--above {
-  color: #9a5800;
+  color: var(--cu-warning-ink);
 }
 </style>

@@ -400,6 +400,56 @@ export function monopatinSpecChips(
   return chips
 }
 
+/** Un dato principal de la ficha: el chip de la tarjeta y la fila de la vista rápida. */
+export interface MovilidadSpecChip {
+  icon: string
+  label: string
+  /** Qué es el dato: el `title` del chip y el rótulo de la fila. */
+  title: string
+}
+
+/**
+ * La primera línea de la ficha (components/movilidad/MovilidadSpecStrip.vue y la vista rápida del
+ * directorio, utils/equiparQuickView.ts): rodado (sólo bici), autonomía, velocidad, potencia y peso.
+ */
+export function movilidadSpecChips(
+  specs: MonopatinSpecsPublic,
+  categoria?: string | null
+): MovilidadSpecChip[] {
+  const bici = categoria === BICICLETA_CATEGORIA
+  const n = (value: number) => value.toLocaleString('es-UY', { maximumFractionDigits: 1 })
+  const out: MovilidadSpecChip[] = []
+  if (bici && specs.wheelInches !== null)
+    out.push({ icon: 'mdi-bicycle', label: `R${n(specs.wheelInches)}`, title: 'Rodado' })
+  if (specs.rangeKm !== null)
+    out.push({
+      icon: 'mdi-map-marker-distance',
+      label: `${n(specs.rangeKm)} km`,
+      title: 'Autonomía declarada',
+    })
+  if (specs.maxSpeedKmh !== null)
+    out.push({
+      icon: 'mdi-speedometer',
+      label: `${n(specs.maxSpeedKmh)} km/h`,
+      title: 'Velocidad máxima',
+    })
+  if (specs.motorW !== null)
+    out.push({ icon: 'mdi-flash', label: `${n(specs.motorW)} W`, title: 'Potencia del motor' })
+  else if (specs.motorPeakW !== null)
+    out.push({
+      icon: 'mdi-flash',
+      label: `${n(specs.motorPeakW)} W máx.`,
+      title: 'Potencia máxima',
+    })
+  if (specs.weightKg !== null)
+    out.push({
+      icon: 'mdi-weight-kilogram',
+      label: `${n(specs.weightKg)} kg`,
+      title: bici ? 'Peso de la bici' : 'Peso del monopatín',
+    })
+  return out
+}
+
 /** La segunda línea de la tarjeta: lo que importa después. */
 export function monopatinSpecExtras(
   specs: MonopatinSpecsPublic | null | undefined,

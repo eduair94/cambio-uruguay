@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Licencia por maternidad y paternidad en Uruguay: días, fechas y quién paga
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         La licencia por paternidad es de
         <strong>{{ PATERNIDAD_DIAS_TOTAL }} días corridos</strong> desde el {{ vigenteDesde }}: al
         dependiente le pagan <strong>{{ PATERNIDAD_DIAS_EMPRESA }} la empresa</strong> y
@@ -15,7 +15,7 @@
         los <strong>{{ MEDIO_HORARIO_HASTA_MESES }} meses</strong> del bebé, no al año.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
+      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-calendar-alert" color="primary" class="mr-3 mt-1" />
           <div>
@@ -70,7 +70,7 @@
         </tbody>
       </VTable>
 
-      <VCard variant="flat" class="note-card pa-5 mt-6">
+      <VCard variant="flat" class="note-card cu-surface pa-5 mt-6">
         <p class="note-text mb-0">
           <VIcon icon="mdi-scale-balance" color="warning" size="18" class="mr-1" />
           Los {{ PATERNIDAD_DIAS_EMPRESA }} días de la empresa salen de la
@@ -92,7 +92,7 @@
         dónde caen.
       </p>
 
-      <VCard variant="flat" class="calc-card pa-5 pa-md-6">
+      <VCard variant="flat" class="calc-card cu-surface pa-5 pa-md-6">
         <VTextField
           v-model="fpp"
           type="date"
@@ -164,7 +164,7 @@
 
       <VRow>
         <VCol cols="12" md="4">
-          <VCard variant="flat" class="fact-card pa-5 h-100">
+          <VCard variant="flat" class="fact-card cu-surface pa-5 h-100">
             <div class="fact-num">{{ MEDIO_HORARIO_HORAS_MAX }} h</div>
             <p class="fact-text mb-0">
               El tope diario. En cada empresa la jornada no puede exceder la mitad del horario
@@ -174,7 +174,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="4">
-          <VCard variant="flat" class="fact-card pa-5 h-100">
+          <VCard variant="flat" class="fact-card cu-surface pa-5 h-100">
             <div class="fact-num">{{ MEDIO_HORARIO_PORCENTAJE }} %</div>
             <p class="fact-text mb-0">
               Lo que paga el BPS por las horas que no trabajás: el
@@ -184,7 +184,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" md="4">
-          <VCard variant="flat" class="fact-card pa-5 h-100">
+          <VCard variant="flat" class="fact-card cu-surface pa-5 h-100">
             <div class="fact-num">2</div>
             <p class="fact-text mb-0">
               Lo pueden usar madre y padre, y pueden <strong>alternarlo</strong>: no es un beneficio
@@ -204,7 +204,7 @@
       </p>
 
       <div class="casos">
-        <div v-for="c in LICENCIA_PARENTAL_CASOS" :key="c.key" class="caso">
+        <div v-for="c in LICENCIA_PARENTAL_CASOS" :key="c.key" class="caso cu-surface">
           <p class="caso__label font-weight-bold mb-1">{{ c.label }}</p>
           <p class="caso__efecto text-body-2 mb-2">{{ c.efecto }}</p>
           <p class="caso__source text-caption text-medium-emphasis mb-0">
@@ -222,16 +222,16 @@
         cómo hayan venido los últimos meses.
       </p>
 
-      <VCard variant="flat" class="formula-card pa-5 pa-md-6 mb-6">
-        <div class="formula">
-          <span class="term"
+      <VCard variant="flat" class="formula-card cu-surface pa-5 pa-md-6 mb-6">
+        <div class="cu-formula mb-3">
+          <span class="cu-term"
             >promedio de las remuneraciones de los últimos
             {{ PROMEDIO_MESES_DEPENDIENTE }} meses</span
           >
-          <span class="op">+</span>
-          <span class="term">cuota parte de licencia, aguinaldo y salario vacacional</span>
-          <span class="op">=</span>
-          <span class="term is-result">100 % del subsidio</span>
+          <span class="cu-formula-op">+</span>
+          <span class="cu-term">cuota parte de licencia, aguinaldo y salario vacacional</span>
+          <span class="cu-formula-op">=</span>
+          <span class="cu-term cu-term-result">100 % del subsidio</span>
         </div>
         <p class="formula-note text-body-2 text-medium-emphasis mb-0">
           Para empresarios unipersonales el promedio se toma sobre los últimos
@@ -248,7 +248,7 @@
         </p>
       </VCard>
 
-      <VCard variant="flat" class="note-card pa-5">
+      <VCard variant="flat" class="note-card cu-surface pa-5">
         <p class="note-text mb-0">
           <VIcon icon="mdi-currency-usd-off" color="warning" size="18" class="mr-1" />
           <strong>Por qué esta página no publica un monto.</strong> Porque no existe uno: el
@@ -456,12 +456,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .formula-note,
 .sources-note {
@@ -478,16 +472,6 @@ useHead(() => ({
   margin-top: 0;
 }
 
-.warn-card,
-.note-card,
-.calc-card,
-.formula-card,
-.fact-card,
-.caso {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .warn-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }
@@ -570,26 +554,6 @@ useHead(() => ({
   line-height: 1.55;
 }
 
-.formula {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.95rem;
-  margin-bottom: 12px;
-}
-.formula .term {
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.06);
-}
-.formula .term.is-result {
-  background: rgba(22, 199, 132, 0.16);
-  font-weight: 600;
-}
-.formula .op {
-  opacity: 0.6;
-}
 .formula-note :deep(a),
 .formula-note a {
   color: var(--cu-primary-ink);

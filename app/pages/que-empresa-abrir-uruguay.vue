@@ -34,7 +34,7 @@
 
     <VCard variant="flat" class="section-card pa-4 pa-sm-6 mb-6">
       <!-- Facturación -->
-      <div class="q-title">1 · ¿Cuánto pensás facturar por año?</div>
+      <div class="q-title cu-eyebrow">1 · ¿Cuánto pensás facturar por año?</div>
       <VRow class="align-center mb-1">
         <VCol cols="12" sm="4" md="3">
           <VBtnToggle
@@ -77,7 +77,7 @@
       </VRow>
 
       <!-- Qué vendés -->
-      <div class="q-title mt-5">2 · ¿Qué vendés?</div>
+      <div class="q-title cu-eyebrow mt-5">2 · ¿Qué vendés?</div>
       <VBtnToggle v-model="sells" mandatory color="primary" class="cu-btn-grid">
         <VBtn value="bienes">Bienes</VBtn>
         <VBtn value="servicios" data-testid="sells-servicios">Servicios personales</VBtn>
@@ -90,7 +90,7 @@
       </p>
 
       <!-- Clientes -->
-      <div class="q-title mt-5">3 · ¿Quiénes te compran?</div>
+      <div class="q-title cu-eyebrow mt-5">3 · ¿Quiénes te compran?</div>
       <VBtnToggle v-model="clients" mandatory color="primary" class="cu-btn-grid">
         <VBtn value="consumidor-final">Consumidor final</VBtn>
         <VBtn value="empresas">Empresas</VBtn>
@@ -109,7 +109,7 @@
         tienen nada que decir.
       -->
       <div v-if="sellsServicios" class="soft-block mt-4 pa-4">
-        <div class="q-title q-title--sub mb-2">
+        <div class="q-title cu-eyebrow q-title--sub mb-2">
           <VIcon start size="small" color="primary">mdi-code-braces</VIcon>
           Sobre tu actividad — puede cambiarte de impuesto, no solo de precio
         </div>
@@ -180,7 +180,7 @@
       </div>
 
       <!-- Cuántos son -->
-      <div class="q-title mt-5">4 · ¿Cuántos son?</div>
+      <div class="q-title cu-eyebrow mt-5">4 · ¿Cuántos son?</div>
       <VBtnToggle v-model="people" mandatory color="primary" class="cu-btn-grid">
         <VBtn value="solo">Solo/a</VBtn>
         <VBtn value="conyuge">Con cónyuge o concubino/a</VBtn>
@@ -231,7 +231,7 @@
       </VRow>
 
       <!-- Empleados -->
-      <div class="q-title mt-5">5 · ¿Empleados?</div>
+      <div class="q-title cu-eyebrow mt-5">5 · ¿Empleados?</div>
       <VBtnToggle
         v-model="employees"
         mandatory
@@ -245,7 +245,7 @@
       </VBtnToggle>
 
       <!-- Responsabilidad -->
-      <div class="q-title mt-5">6 · ¿Necesitás proteger tu patrimonio personal?</div>
+      <div class="q-title cu-eyebrow mt-5">6 · ¿Necesitás proteger tu patrimonio personal?</div>
       <VSwitch
         v-model="needsLimitedLiability"
         color="primary"
@@ -612,7 +612,7 @@
         </div>
 
         <!-- Razones legales, cada una con su norma. -->
-        <ul v-if="r.reasons.length" class="reasons">
+        <ul v-if="r.reasons.length" class="reasons cu-list-reset">
           <li v-for="(reason, i) in r.reasons" :key="i">
             <VIcon
               size="14"
@@ -2225,10 +2225,6 @@ useHead(() => ({
 /* ── Wizard ── */
 .q-title {
   font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--cu-primary-ink);
   margin-bottom: 8px;
 }
 .v-theme--light .q-title {
@@ -2358,11 +2354,6 @@ useHead(() => ({
 /* ── Descartes ── */
 .ruled-card--excluido {
   opacity: 0.92;
-}
-.reasons {
-  list-style: none;
-  padding: 0;
-  margin: 0;
 }
 .reasons li {
   font-size: 0.86rem;

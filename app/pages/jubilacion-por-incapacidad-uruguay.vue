@@ -188,21 +188,16 @@
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Qué se cobra mientras se resuelve</h2>
             <p class="text-body-1 inc-prose mb-4">
-              Entre la
-              <NuxtLink
-                :to="localePath('/guias/me-certifique-subsidio-por-enfermedad-uruguay')"
-                class="cu-link"
-              >
+              Entre la class="cu-link"
+              <NuxtLink :to="localePath('/guias/me-certifique-subsidio-por-enfermedad-uruguay')">
                 licencia médica </NuxtLink
               >y la prestación por incapacidad hay un puente que casi nadie nombra. Si la Junta
               Médica del Servicio de Certificaciones Médicas de ASSE declara a la persona
               imposibilitada para su empleo, ASSE sigue pagando el subsidio por
               <strong>hasta {{ prejubilatorioDays }} días</strong> contados desde ese dictamen, con
               carácter prejubilatorio (Decreto-Ley 14.407, art. 17). Cuánto paga el subsidio por
-              enfermedad según tu sueldo lo calcula la
-              <NuxtLink
-                :to="localePath('/herramientas/calculadora-subsidio-por-enfermedad')"
-                class="cu-link"
+              enfermedad según tu sueldo lo calcula la class="cu-link"
+              <NuxtLink :to="localePath('/herramientas/calculadora-subsidio-por-enfermedad')"
                 >calculadora del subsidio por enfermedad</NuxtLink
               >.
             </p>

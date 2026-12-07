@@ -1924,3 +1924,63 @@ export function rentalMongoSort(sort: RentalSort): Record<string, 1 | -1> {
   if (sort === 'baja') return { 'priceDrop.pct': -1, ...RENTAL_RECENT_SORT }
   return { ...RENTAL_RECENT_SORT }
 }
+
+/*
+ * Precio por m² de un alquiler: la regla (por qué no es `precio / área`, y la misma regla como
+ * expresión de agregación) está explicada en utils/rentalPricePerM2.ts.
+ *
+ * Vive ACÁ y no allá por el empaquetado: la usan la tarjeta de la lista y la vista rápida, que se
+ * carga aparte. Un módulo que sólo importan una página y un chunk suyo que se carga después queda
+ * dentro del chunk de la página y le saca su entrada del manifiesto: la página sale sin su CSS
+ * (modules/catalogue-prefetch/README.md, «A chunk without a facade»). Este archivo lo comparten
+ * todas las páginas de alquileres.
+ */
+/** Menos que esto no es una vivienda ni un local: es un error de unidad o de carga. */
+export const RENTAL_PRICE_PER_M2_MIN_AREA = 15
+/** El mismo techo de superficie que acepta el barrido (`classes/rentals/details.ts`). */
+export const RENTAL_PRICE_PER_M2_MAX_AREA = 1_000_000
+/**
+ * Superficie máxima creíble de una vivienda: 100 m² más 80 por dormitorio, o 400 m² si no publica
+ * dormitorios. Lo que queda afuera es, casi siempre, la superficie del terreno.
+ */
+export const RENTAL_PRICE_PER_M2_AREA_BASE = 100
+export const RENTAL_PRICE_PER_M2_AREA_PER_BEDROOM = 80
+export const RENTAL_PRICE_PER_M2_AREA_UNKNOWN_BEDROOMS = 400
+/**
+ * Piso de $/m² por tipo de vivienda. El percentil 1 medido era $265 en apartamentos y $64 en casas,
+ * y lo que quedaba debajo de estos pisos era, leído fila por fila, terreno o un tipeo. Los demás
+ * tipos no tienen piso: un galpón a $75/m² es real.
+ */
+export const RENTAL_PRICE_PER_M2_FLOOR: Readonly<Partial<Record<RentalPropertyType, number>>> =
+  Object.freeze({ apartamento: 150, casa: 100 })
+/** Una habitación cobra por cama y publica la superficie de toda la residencia. */
+export const RENTAL_PRICE_PER_M2_EXCLUDED: readonly RentalPropertyType[] = Object.freeze([
+  'habitacion',
+])
+
+export interface RentalPricePerM2Input {
+  propertyType: string
+  area: number | null
+  bedrooms: number | null
+  priceUyu: number
+}
+
+export function rentalPricePerM2(property: RentalPricePerM2Input): number | null {
+  const { propertyType, area, bedrooms, priceUyu } = property
+  if ((RENTAL_PRICE_PER_M2_EXCLUDED as readonly string[]).includes(propertyType)) return null
+  if (
+    typeof area !== 'number' ||
+    !(area >= RENTAL_PRICE_PER_M2_MIN_AREA) ||
+    !(area <= RENTAL_PRICE_PER_M2_MAX_AREA)
+  )
+    return null
+  if (typeof priceUyu !== 'number' || !(priceUyu > 0)) return null
+  const value = priceUyu / area
+  const floor = RENTAL_PRICE_PER_M2_FLOOR[propertyType as RentalPropertyType]
+  if (floor === undefined) return value
+  const cap =
+    typeof bedrooms === 'number'
+      ? RENTAL_PRICE_PER_M2_AREA_BASE + RENTAL_PRICE_PER_M2_AREA_PER_BEDROOM * Math.max(0, bedrooms)
+      : RENTAL_PRICE_PER_M2_AREA_UNKNOWN_BEDROOMS
+  return area <= cap && value >= floor ? value : null
+}

@@ -20,7 +20,9 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
     />
 
     <header class="mb-6">
-      <h1 class="pc-title">Computadoras usadas en Uruguay, y cuánto valen sus piezas</h1>
+      <h1 class="pc-title cu-page-title">
+        Computadoras usadas en Uruguay, y cuánto valen sus piezas
+      </h1>
       <p class="lead">
         Notebooks, PCs de escritorio, all-in-one y piezas sueltas publicadas en Facebook Marketplace
         y Mercado Libre, con lo que dice cada aviso (procesador, placa de video, RAM, disco) y, en
@@ -66,6 +68,11 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
       >
         Ver piezas sueltas usadas
       </VBtn>
+      <!-- Lo guardado desde la vista rápida (modo repaso, docs/app/MODO_REPASO.md). -->
+      <DirectorySavedButton
+        :count="review.savedCount.value"
+        @click="review.savedOpen.value = true"
+      />
     </div>
 
     <AssistantCta topic="computadoras" :filters="chips.map(chip => chip.label)" class="mb-6" />
@@ -137,7 +144,7 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
           @remove="keys => update(computerQueryWithout(query, keys))"
           @clear="update(computerNormalizeQuery({ orden: query.orden }))"
         />
-        <div class="results-head">
+        <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-3">
           <h2 id="pc-resultados" class="results-title pc-anchor">
             {{ payload.total.toLocaleString('es-UY') }}
             {{ payload.total === 1 ? 'aviso' : 'avisos' }}
@@ -174,15 +181,46 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
           </template>
         </p>
 
-        <p v-if="!payload.items.length" class="empty">
-          No hay avisos con esos filtros. Probá ampliar el precio, la RAM o el tipo.
-        </p>
+        <DirectoryHiddenNotice
+          v-if="payload.items.length"
+          :items="review.hidden.items.value"
+          @restore="review.hidden.remove"
+          @restore-all="review.hidden.clear"
+        />
+        <EmptyResults
+          v-if="!payload.items.length"
+          art="computadoras"
+          :title="
+            chips.length
+              ? 'Ninguna computadora con estos filtros'
+              : 'No hay computadoras publicadas ahora'
+          "
+          :suggestions="relaxSuggestions"
+          :clearable="chips.length > 1"
+          noun="aviso"
+          noun-plural="avisos"
+          class="mb-4"
+          @remove="removeChip"
+          @clear="update(computerNormalizeQuery({ orden: query.orden }))"
+        >
+          <template v-if="chips.length">
+            Sacá un filtro y mirá cuántas aparecen: el precio, la RAM y el tipo son los que más
+            recortan.
+          </template>
+        </EmptyResults>
 
         <div v-else ref="resultsList" class="pc-grid">
           <FeedEdge :feed="feed" edge="top" />
+          <!-- Un aviso oculto deja un elemento vacío: la ventana del scroll cuenta uno por aviso. -->
           <template v-for="(item, index) in feed.items" :key="item.slug">
             <FeedAd :index="index" :feed="feed" />
-            <ComputadorasListingCard :computer="item" />
+            <div v-if="review.hidden.has(item.slug)" class="d-none" aria-hidden="true" />
+            <ComputadorasListingCard
+              v-else
+              :computer="item"
+              quick-view
+              @quick-view="review.open(item.slug)"
+            />
           </template>
           <FeedEdge :feed="feed" edge="bottom" />
         </div>
@@ -201,10 +239,17 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
         </FeedControls>
       </template>
     </CarsSidebarLayout>
+    <DirectoryReviewDialogs
+      :review="review"
+      :model="model"
+      :offset="feed.offset"
+      :item-to="computerAvisoPath"
+      icon="mdi-laptop"
+    />
 
     <!-- ── Cómo leer estos datos ──────────────────────────────────────────── -->
     <section class="hub-section">
-      <h2>Cómo leer estos datos</h2>
+      <h2 class="cu-section-title">Cómo leer estos datos</h2>
       <ul class="guide-list">
         <li>
           Son precios <strong>pedidos</strong> en avisos vigentes, no precios de venta cerrados.
@@ -256,7 +301,7 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
 
     <!-- ── Seguí con el detalle ───────────────────────────────────────────── -->
     <section class="hub-section">
-      <h2>Seguí con el detalle</h2>
+      <h2 class="cu-section-title">Seguí con el detalle</h2>
       <VRow dense>
         <VCol cols="12" md="6">
           <VCard variant="outlined" :to="localePath(COMPUTER_COMPONENTS_PATH)" class="pa-4 h-100">
@@ -307,6 +352,7 @@ import {
   COMPUTER_NOTEBOOKS_PATH,
   COMPUTER_OPPORTUNITIES_PATH,
   COMPUTER_SORT_ITEMS,
+  computerAvisoPath,
   computerEmptyList,
   computerFilterChips,
   computerFiltered,
@@ -379,9 +425,33 @@ const feed = useInfiniteFeed<ComputerListResponse['items'][number]>({
   anchorId: 'pc-resultados',
 })
 
+/*
+ * Vista rápida con modo repaso (docs/app/MODO_REPASO.md): la foto abre el aviso sin salir de la
+ * lista, con anterior y siguiente, Ocultar y Guardar.
+ */
+const { review, model } = useComputerReview({
+  all: () => feed.items,
+  total: () => payload.value.total,
+  resetOn: query,
+})
+
 const readAt = computed(() => computerLongDate(payload.value.coverage?.generatedAt || null))
 const sortItems = [...COMPUTER_SORT_ITEMS]
 const chips = computed(() => computerFilterChips(query.value, payload.value.facets))
+/** Sin resultados: cuántos avisos vuelven sacando cada filtro (sólo se cuenta en ese caso). */
+const relaxSuggestions = useRelaxCounts({
+  active: () => !!data.value && !payload.value.items.length,
+  chips: () => chips.value,
+  count: (keys, signal) =>
+    $fetch<ComputerListResponse>('/api/computadoras', {
+      query: computerQueryParams(computerQueryWithout(query.value, keys)),
+      signal,
+    }).then(response => response.total),
+})
+function removeChip(key: string) {
+  const chip = chips.value.find(item => item.key === key)
+  if (chip) update(computerQueryWithout(query.value, chip.keys))
+}
 
 const sourceLine = computed(() => {
   const counts = payload.value.coverage?.counts
@@ -538,25 +608,12 @@ useHead(() => ({
    cinco líneas a 390 px de ancho. */
 .pc-title {
   margin: 0 0 8px;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 /* El reset de Vuetify 4 no cero-ea el margen de bloque del texto: todo párrafo cuyo espaciado
    importa declara el suyo (app/AGENTS.md). */
 .lead {
   max-width: 68ch;
   margin: 0 0 8px;
-}
-.results-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
 }
 .results-title {
   margin: 0;
@@ -575,9 +632,6 @@ useHead(() => ({
 }
 .hub-section h2 {
   margin: 0 0 12px;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  line-height: 1.2;
-  font-weight: 700;
 }
 .guide-list {
   margin: 0;
@@ -586,11 +640,6 @@ useHead(() => ({
 }
 .guide-list li {
   margin-top: 8px;
-}
-.empty {
-  margin: 12px 0 0;
-  max-width: 72ch;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .pc-anchor {
   /* La barra del sitio es fixed (65 px): sin este margen el encabezado de la lista queda tapado

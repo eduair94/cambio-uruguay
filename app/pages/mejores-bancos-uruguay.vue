@@ -483,7 +483,7 @@
                 >
                   Ver más
                 </VBtn>
-                <ul v-if="it.headlines.length" class="news-links mt-3">
+                <ul v-if="it.headlines.length" class="news-links cu-list-reset">
                   <li v-for="(h, i) in it.headlines" :key="i">
                     <a
                       :href="h.link"
@@ -545,7 +545,7 @@
                   </p>
                   <div v-if="activeNews.headlines.length" class="mt-4">
                     <p class="news-dialog-srclabel">Fuentes</p>
-                    <ul class="news-links">
+                    <ul class="news-links cu-list-reset">
                       <li v-for="(h, i) in activeNews.headlines" :key="i">
                         <a
                           :href="h.link"
@@ -1186,6 +1186,7 @@ useHead(() => ({
   text-underline-offset: 2px;
 }
 .hero-spoiler {
+  /* on-dark */
   display: inline-flex;
   align-items: center;
   background: rgba(0, 0, 0, 0.28);
@@ -1311,6 +1312,7 @@ useHead(() => ({
   border-color: rgb(var(--v-theme-primary));
 }
 .tile-mono {
+  /* on-dark */
   width: 34px;
   height: 34px;
   border-radius: 8px;
@@ -1390,6 +1392,7 @@ useHead(() => ({
   border-radius: 12px !important;
 }
 .ficha-mono {
+  /* on-dark */
   width: 40px;
   height: 40px;
   border-radius: 12px;
@@ -1668,9 +1671,6 @@ useHead(() => ({
   margin-bottom: 6px;
 }
 .news-links {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;

@@ -18,15 +18,15 @@ paginada. Al final: sumar una cuenta, cómo cuidarse antes de pagar y cómo se a
     />
 
     <header class="emp-header">
-      <h1 class="emp-title">Emprendimientos uruguayos que venden por Instagram</h1>
-      <p class="emp-lead">{{ lead }}</p>
+      <h1 class="emp-title cu-page-title">Emprendimientos uruguayos que venden por Instagram</h1>
+      <p class="emp-lead cu-lead">{{ lead }}</p>
       <p v-if="asof" class="emp-asof">{{ asof }}</p>
     </header>
 
     <EmprendimientosDirectory :response="response" :state="state" :rubro="null" :now="now" />
 
     <section class="emp-section" aria-labelledby="emp-cuidarse">
-      <h2 id="emp-cuidarse" class="emp-section__title">
+      <h2 id="emp-cuidarse" class="emp-section__title cu-section-title">
         Antes de comprarle a una cuenta de Instagram
       </h2>
       <p class="emp-section__intro">
@@ -52,7 +52,9 @@ paginada. Al final: sumar una cuenta, cómo cuidarse antes de pagar y cómo se a
     </section>
 
     <section class="emp-section" aria-labelledby="emp-metodo">
-      <h2 id="emp-metodo" class="emp-section__title">Cómo armamos el directorio</h2>
+      <h2 id="emp-metodo" class="emp-section__title cu-section-title">
+        Cómo armamos el directorio
+      </h2>
       <p class="emp-section__intro">
         Las cuentas llegan de cuatro lados: el directorio público de
         <a
@@ -230,17 +232,9 @@ useSchemaOrg([
 }
 .emp-title {
   max-width: 30ch;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  text-wrap: balance;
 }
 .emp-lead {
-  max-width: 72ch;
   color: rgba(var(--v-theme-on-surface), 0.76);
-  font-size: 1.075rem;
-  line-height: 1.65;
 }
 .emp-asof {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
@@ -251,11 +245,6 @@ useSchemaOrg([
   gap: 10px;
   padding-top: 24px;
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-.emp-section__title {
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
 }
 .emp-section__intro {
   max-width: 72ch;

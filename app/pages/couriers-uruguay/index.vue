@@ -57,7 +57,7 @@
         de franquicia: solo lo citan para el 60%.
         <NuxtLink
           :to="localePath('/herramientas/calculadora-impuestos-importacion')"
-          class="couriers-link"
+          class="couriers-link cu-link"
         >
           Estimá los impuestos de tu compra
         </NuxtLink>
@@ -66,7 +66,7 @@
     </VAlert>
 
     <!-- Comparison -->
-    <VCard variant="elevated" class="couriers-card pa-4 pa-sm-6">
+    <VCard variant="elevated" class="couriers-card cu-panel pa-4 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-1">Comparativa de couriers (puerta a puerta)</h2>
       <p class="text-caption text-grey-lighten-1 mb-4">
         Los couriers cobran por escalas de peso; el valor por kg es la escala de paquete chico.
@@ -88,7 +88,11 @@
           class="couriers-table"
         >
           <template #item.name="{ item: c }">
-            <NuxtLink v-if="courierLink(c.id)" :to="courierLink(c.id)" class="couriers-link">
+            <NuxtLink
+              v-if="courierLink(c.id)"
+              :to="courierLink(c.id)"
+              class="couriers-link cu-link"
+            >
               {{ c.name }}
             </NuxtLink>
             <template v-else>{{ c.name }}</template>
@@ -106,7 +110,12 @@
             <template v-else>—</template>
           </template>
           <template #item.website="{ item: c }">
-            <a :href="c.source" target="_blank" rel="noopener noreferrer" class="couriers-link">
+            <a
+              :href="c.source"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="couriers-link cu-link"
+            >
               {{ hostOf(c.website) }}
             </a>
           </template>
@@ -125,7 +134,7 @@
             <NuxtLink
               v-if="courierLink(c.id)"
               :to="courierLink(c.id)"
-              class="text-subtitle-1 font-weight-bold couriers-link"
+              class="text-subtitle-1 font-weight-bold couriers-link cu-link"
             >
               {{ c.name }}
             </NuxtLink>
@@ -159,7 +168,7 @@
             :href="c.source"
             target="_blank"
             rel="noopener noreferrer"
-            class="couriers-link text-caption"
+            class="couriers-link cu-link text-caption"
           >
             {{ hostOf(c.website) }}
           </a>
@@ -187,14 +196,14 @@
       <p class="mb-0">
         En la factura cada courier la escribe distinto —{{ surchargeAliases }}—, pero es el mismo
         cargo, no varios.
-        <NuxtLink :to="localePath(POSTAL_SURCHARGE.faqPath)" class="couriers-link">
+        <NuxtLink :to="localePath(POSTAL_SURCHARGE.faqPath)" class="couriers-link cu-link">
           Cómo se calcula y cómo controlarla en la factura </NuxtLink
         >. Fuente: {{ POSTAL_SURCHARGE.source }}.
       </p>
     </VAlert>
 
     <!-- Correo Uruguayo: the postal channel most guides forget -->
-    <VCard variant="flat" class="couriers-section mt-6 pa-5">
+    <VCard variant="flat" class="couriers-section cu-panel mt-6 pa-5">
       <h2 class="text-subtitle-1 font-weight-bold mb-2">¿Y si llega por el Correo Uruguayo?</h2>
       <p class="text-body-2 text-grey-lighten-1 mb-3">
         No todo llega por un courier privado. El envío estándar o gratis de AliExpress, Shein, Temu
@@ -209,31 +218,38 @@
         Decreto 50/026 regula por igual a los operadores postales públicos y privados, así que el
         tope anual de US$ 800 y el régimen del 60% son los mismos para el Correo y para cualquier
         courier. Cuidado, eso sí:
-        <NuxtLink :to="localePath('/franquicia-aduana-uruguay')" class="couriers-link">
+        <NuxtLink :to="localePath('/franquicia-aduana-uruguay')" class="couriers-link cu-link">
           la página del Correo para declarar todavía publica un tope viejo de US$ 50 por envío no
           exprés </NuxtLink
         >, derogado desde el 1.º de mayo de 2026.
-        <NuxtLink :to="localePath('/declarar-compra-exterior-uruguay')" class="couriers-link ml-1">
+        <NuxtLink
+          :to="localePath('/declarar-compra-exterior-uruguay')"
+          class="couriers-link cu-link ml-1"
+        >
           Ver cómo declarar el paquete paso a paso.
         </NuxtLink>
       </p>
     </VCard>
 
     <!-- Other options -->
-    <VCard variant="flat" class="couriers-section mt-6 pa-5">
+    <VCard variant="flat" class="couriers-section cu-panel mt-6 pa-5">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">Otras opciones</h2>
       <ul class="couriers-other">
         <li v-for="o in otherOptions" :key="o.name">
-          <a :href="o.url" target="_blank" rel="noopener noreferrer" class="couriers-link">{{
-            o.name
-          }}</a>
+          <a
+            :href="o.url"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="couriers-link cu-link"
+            >{{ o.name }}</a
+          >
           — {{ o.note }}
         </li>
       </ul>
     </VCard>
 
     <!-- Seguí leyendo: this page used to dead-end into just the calculator -->
-    <VCard variant="flat" class="couriers-section mt-6 pa-5">
+    <VCard variant="flat" class="couriers-section cu-panel mt-6 pa-5">
       <h2 class="text-subtitle-1 font-weight-bold mb-3">Seguí leyendo</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip
@@ -268,12 +284,12 @@
     </VAlert>
 
     <!-- Sources -->
-    <VCard variant="flat" class="couriers-section mt-4 pa-5">
+    <VCard variant="flat" class="couriers-section cu-panel mt-4 pa-5">
       <h2 class="text-subtitle-2 font-weight-bold mb-2">
         <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
         Fuentes y referencias
       </h2>
-      <ul class="couriers-sources">
+      <ul class="couriers-sources cu-links">
         <li v-for="(src, i) in sources" :key="'o' + i">
           <a :href="src.url" target="_blank" rel="noopener noreferrer">{{ src.label }}</a>
         </li>
@@ -284,7 +300,7 @@
     </VCard>
 
     <!-- CTA -->
-    <VCard class="cta-couriers mt-6 pa-6 text-center" variant="flat">
+    <VCard class="cu-callout mt-6 pa-6 text-center" variant="flat">
       <h2 class="text-h6 font-weight-bold mb-2 text-white">¿Cuánto vas a pagar de impuestos?</h2>
       <p class="text-body-2 text-grey-lighten-1 mb-4">
         Usá la calculadora de impuestos de importación: franquicia anual de US$ 800, el IVA con su
@@ -294,7 +310,7 @@
         :to="localePath('/herramientas/calculadora-impuestos-importacion')"
         color="primary"
         variant="elevated"
-        class="cta-btn"
+        class="cu-cta-btn"
       >
         <VIcon start>mdi-calculator</VIcon>
         Calcular impuestos de importación
@@ -582,23 +598,6 @@ useHead(() => ({
 }
 
 /* Let the CTA label wrap inside the button instead of spilling out on narrow screens. */
-.cta-btn {
-  height: auto;
-  min-height: 44px;
-  max-width: 100%;
-  white-space: normal;
-}
-.cta-btn :deep(.v-btn__content) {
-  white-space: normal;
-  padding-block: 8px;
-}
-
-.couriers-card,
-.couriers-section {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
 
 .couriers-notes,
 .couriers-other,
@@ -616,28 +615,15 @@ useHead(() => ({
   line-height: 1.6;
 }
 
-.couriers-link,
-.couriers-sources a {
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
-}
-
 .couriers-link:hover,
 .couriers-sources a:hover {
   text-decoration: var(--cu-link-hover, underline);
 }
 
-.cta-couriers {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
-}
-
 /* Mobile card layout for the courier comparison (replaces the table < md). */
 .courier-card {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(var(--v-theme-on-surface), 0.04);
+  border: 1px solid var(--cu-panel-stroke);
   border-radius: 12px;
   padding: 14px 16px;
 }

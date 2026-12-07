@@ -15,7 +15,7 @@
       <p>{{ t('compareHint') }}</p>
       <div class="sale-comparison__scroll">
         <VTable>
-          <caption class="sr-only">
+          <caption class="d-sr-only">
             {{
               t('comparison')
             }}
@@ -126,13 +126,6 @@ const rows = computed(() => [
 .sale-comparison a {
   color: rgb(var(--v-theme-link));
   line-height: 1.6;
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
 }
 @media (max-width: 599px) {
   .sale-comparison :is(th, td) {

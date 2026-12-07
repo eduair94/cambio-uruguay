@@ -11,7 +11,9 @@
 
     <header class="ine-hero">
       <div class="ine-hero__text">
-        <h1 class="ine-title">Las estadísticas del INE, para cualquier asistente de IA</h1>
+        <h1 class="ine-title cu-page-title">
+          Las estadísticas del INE, para cualquier asistente de IA
+        </h1>
         <p class="ine-lead">
           El INE de Uruguay publica sus cifras oficiales en planillas: no hay una API que las sirva
           ya calculadas. Este servidor MCP de código abierto las lee en el momento y las sirve en
@@ -379,11 +381,6 @@ useHead(() => ({
 }
 
 .ine-title {
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
   max-width: 22ch;
   margin-bottom: 16px;
 }

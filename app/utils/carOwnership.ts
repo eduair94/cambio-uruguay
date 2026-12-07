@@ -9,7 +9,9 @@ import type {
   PublicCarCover,
   PublicCarFuel,
   PublicCarInsuranceBand,
+  PublicCarInsuranceFactor,
   PublicCarInsuranceFuel,
+  PublicCarInsuranceZone,
   PublicCarMarketSnapshot,
   PublicCarMonthlyKey,
   PublicCarOwnership,
@@ -116,9 +118,65 @@ export function carPatenteFromMarket(
     : null
 }
 
-type InsuredCar = { priceUsd: number; year: number }
+/** Los 19 departamentos, como los escribe el catálogo. */
+export const CAR_DEPARTMENTS: readonly string[] = [
+  'Artigas',
+  'Canelones',
+  'Cerro Largo',
+  'Colonia',
+  'Durazno',
+  'Flores',
+  'Florida',
+  'Lavalleja',
+  'Maldonado',
+  'Montevideo',
+  'Paysandú',
+  'Río Negro',
+  'Rivera',
+  'Rocha',
+  'Salto',
+  'San José',
+  'Soriano',
+  'Tacuarembó',
+  'Treinta y Tres',
+]
 
-/** La franja de todo riesgo de un auto, ajustada a su combustible si hay muestra (espejo de `insuranceBandFor`). */
+/** Las zonas del BSE, en el orden en que se ofrecen. */
+export const CAR_INSURANCE_ZONES: readonly PublicCarInsuranceZone[] = [
+  'montevideo',
+  'canelones',
+  'interior',
+]
+export const CAR_INSURANCE_ZONE_LABELS: Record<PublicCarInsuranceZone, string> = {
+  montevideo: 'Montevideo',
+  canelones: 'Canelones',
+  interior: 'Resto del país',
+}
+
+const fold = (text: string): string =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036F]/g, '')
+    .toLowerCase()
+
+/**
+ * La zona del BSE de un departamento: Montevideo, Canelones o el resto del país (Maldonado incluido). Lo que no
+ * es un departamento no tiene zona. Espejo de `insuranceZoneOf` (classes/autos/declaredCosts.ts).
+ */
+export function carInsuranceZoneOf(
+  department: string | null | undefined
+): PublicCarInsuranceZone | null {
+  const name = CAR_DEPARTMENTS.find(item => fold(item) === fold(String(department ?? '')).trim())
+  if (!name) return null
+  return name === 'Montevideo' ? 'montevideo' : name === 'Canelones' ? 'canelones' : 'interior'
+}
+
+type InsuredCar = { priceUsd: number; year: number; department?: string | null }
+
+/**
+ * La franja de todo riesgo de un auto, ajustada a su combustible y a la zona de su departamento si hay muestra (los
+ * dos factores se multiplican). Sin departamento vale la franja del país. Espejo de `insuranceBandFor`.
+ */
 export function carInsuranceBand(
   costs: PublicCarCostBase | null | undefined,
   car: InsuredCar,
@@ -129,27 +187,40 @@ export function carInsuranceBand(
   const band = costs.insuranceTotal.find(item => item.maxUsd === null || car.priceUsd < item.maxUsd)
   if (!band) return null
   const own = fuel === 'hibrido' || fuel === 'electrico' ? costs.insuranceFuel?.[fuel] : undefined
-  if (!own) return band
-  const scaled = (value: number): number => Math.round((value * own.factor) / 100) * 100
+  const zone = carInsuranceZoneOf(car.department)
+  const place = zone ? costs.insuranceZone?.[zone] : undefined
+  if (!own && !place) return band
+  const factor = (own?.factor ?? 1) * (place?.factor ?? 1)
+  const scaled = (value: number): number => Math.round((value * factor) / 100) * 100
   return {
     ...band,
     p25: scaled(band.p25),
     median: scaled(band.median),
     p75: scaled(band.p75),
-    fuel: own,
+    ...(own && { fuel: own }),
+    ...(zone && place && { zone: { zone, ...place } }),
   }
 }
 
 /** «18 avisos uruguayos de híbridos, de 8 vendedores, declaran más o menos lo mismo». */
-export function carInsuranceFuelClaim(
-  own: PublicCarInsuranceFuel,
-  fuel: 'hibrido' | 'electrico'
-): string {
+const carInsuranceFactorClaim = (own: PublicCarInsuranceFactor, whose: string): string => {
   const gap = Math.round(Math.abs(own.factor - 1) * 100)
-  return `${own.adverts} avisos uruguayos de ${fuel === 'electrico' ? 'eléctricos' : 'híbridos'}, de ${own.sellers} vendedores, declaran ${
+  return `${own.adverts} avisos uruguayos ${whose}, de ${own.sellers} vendedores, declaran ${
     gap ? `${gap} % ${own.factor > 1 ? 'más' : 'menos'}` : 'más o menos lo mismo'
   }`
 }
+
+export const carInsuranceFuelClaim = (
+  own: PublicCarInsuranceFuel,
+  fuel: 'hibrido' | 'electrico'
+): string => carInsuranceFactorClaim(own, `de ${fuel === 'electrico' ? 'eléctricos' : 'híbridos'}`)
+
+/** «En Canelones, 79 avisos uruguayos de la zona, de 24 vendedores, declaran más o menos lo mismo que el promedio del país.» */
+export const carInsuranceZoneClaim = (
+  own: PublicCarInsuranceFactor,
+  zone: PublicCarInsuranceZone
+): string =>
+  `${zone === 'interior' ? 'En el resto del país' : `En ${CAR_INSURANCE_ZONE_LABELS[zone]}`}, ${carInsuranceFactorClaim(own, 'de la zona')} que el promedio del país.`
 
 /** Lo mismo como frase suelta, para un auto; null si su combustible no tiene muestra. */
 export function carInsuranceFuelNote(
@@ -244,23 +315,78 @@ export const CAR_INSURANCE_COVER_LABELS: Record<CarInsuranceCover, string> = {
   'terceros-completo': 'Terceros, hurto e incendio',
   total: 'Todo riesgo',
 }
+/**
+ * El deducible, con las opciones de la solicitud de seguro de auto del BSE (formulario 1549). Cambia mucho
+ * la prima: sin él, dos respuestas de todo riesgo no se pueden comparar.
+ */
+export const CAR_INSURANCE_DEDUCTIBLES = ['sin', 'medio', '1', '2', '3', 'no-se'] as const
+export type CarInsuranceDeductible = (typeof CAR_INSURANCE_DEDUCTIBLES)[number]
+export const CAR_INSURANCE_DEDUCTIBLE_LABELS: Record<CarInsuranceDeductible, string> = {
+  sin: 'Sin deducible',
+  medio: 'Medio',
+  '1': '1',
+  '2': '2',
+  '3': '3',
+  'no-se': 'No sé',
+}
+/** Cómo se paga. En cuotas se pide igual el total del año: nunca una cuota, que no dice cuántas son. */
+export const CAR_INSURANCE_PAYMENTS = ['contado', 'cuotas'] as const
+export type CarInsurancePayment = (typeof CAR_INSURANCE_PAYMENTS)[number]
+export const CAR_INSURANCE_PAYMENT_LABELS: Record<CarInsurancePayment, string> = {
+  contado: 'Contado, una vez por año',
+  cuotas: 'En cuotas',
+}
 export const CAR_INSURANCE_RANGE = Object.freeze({ min: 3_000, max: 500_000 })
 /** Respuestas que necesita un modelo y cobertura para mostrar su rango. */
 export const CAR_INSURANCE_MIN_ANSWERS = 5
+/** El ancla del formulario en la ficha: el panel del costo de la tarjeta lleva ahí. */
+export const CAR_INSURANCE_ANSWER_ANCHOR = 'cuanto-pagas-de-seguro'
 
+/**
+ * Una respuesta nueva. Nunca lleva datos de la persona (cédula, nacimiento, nombre, correo, teléfono):
+ * `carInsuranceAnswerOf` arma el objeto campo por campo y lo demás del pedido no pasa.
+ */
 export interface CarInsuranceAnswer {
   marketSlug: string
   year: number
   cover: CarInsuranceCover
   insurer: (typeof CAR_INSURERS)[number]
-  department: string | null
+  department: string
+  deductible: CarInsuranceDeductible
+  payment: CarInsurancePayment
   annualUyu: number
   clientId: string
 }
 
+/**
+ * Lo guardado: las respuestas de antes del 2026-12-03 no tienen deducible ni forma de pago, y el
+ * departamento era opcional.
+ */
+export type CarInsuranceStoredAnswer = Omit<
+  CarInsuranceAnswer,
+  'department' | 'deductible' | 'payment'
+> & {
+  department: string | null
+  deductible?: CarInsuranceDeductible | null
+  payment?: CarInsurancePayment | null
+}
+
+export type CarInsuranceAnswerError =
+  | 'model'
+  | 'year'
+  | 'cover'
+  | 'insurer'
+  | 'department'
+  | 'deductible'
+  | 'payment'
+  | 'amount'
+  | 'client'
+
 export interface CarInsuranceSummary {
   cover: CarInsuranceCover
   n: number
+  /** En cuántos departamentos están esas respuestas (las viejas sin departamento no cuentan). */
+  departments: number
   p25: number
   median: number
   p75: number
@@ -289,7 +415,7 @@ export function carInsuranceAnswerOf(
   input: Record<string, unknown>,
   departments: readonly string[],
   currentYear: number
-): CarInsuranceAnswer | { error: string } {
+): CarInsuranceAnswer | { error: CarInsuranceAnswerError } {
   const marketSlug = typeof input.marketSlug === 'string' ? input.marketSlug : ''
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(marketSlug) || marketSlug.length > 80)
     return { error: 'model' }
@@ -297,8 +423,14 @@ export function carInsuranceAnswerOf(
   if (!Number.isInteger(year) || year < 1950 || year > currentYear + 1) return { error: 'year' }
   const cover = CAR_INSURANCE_COVERS.find(item => item === input.cover)
   if (!cover) return { error: 'cover' }
+  const deductible = CAR_INSURANCE_DEDUCTIBLES.find(item => item === input.deductible)
+  if (!deductible) return { error: 'deductible' }
   const insurer = CAR_INSURERS.find(item => item === input.insurer)
   if (!insurer) return { error: 'insurer' }
+  const department = departments.find(item => item === input.department)
+  if (!department) return { error: 'department' }
+  const payment = CAR_INSURANCE_PAYMENTS.find(item => item === input.payment)
+  if (!payment) return { error: 'payment' }
   const annualUyu = carParseUyu(input.annualUyu)
   if (
     annualUyu === null ||
@@ -308,26 +440,72 @@ export function carInsuranceAnswerOf(
     return { error: 'amount' }
   const clientId = typeof input.clientId === 'string' ? input.clientId : ''
   if (!/^[\w-]{8,64}$/.test(clientId)) return { error: 'client' }
-  return {
-    marketSlug,
-    year,
-    cover,
-    insurer,
-    department: departments.find(item => item === input.department) ?? null,
-    annualUyu,
-    clientId,
+  return { marketSlug, year, cover, insurer, department, deductible, payment, annualUyu, clientId }
+}
+
+/** Los campos del formulario que no pasan, todos a la vez: la misma regla que `carInsuranceAnswerOf`. */
+export function carInsuranceAnswerFieldErrors(
+  input: Record<string, unknown>,
+  departments: readonly string[]
+): CarInsuranceAnswerError[] {
+  const annualUyu = carParseUyu(input.annualUyu)
+  const checks: Array<[CarInsuranceAnswerError, boolean]> = [
+    ['deductible', (CAR_INSURANCE_DEDUCTIBLES as readonly unknown[]).includes(input.deductible)],
+    ['insurer', (CAR_INSURERS as readonly unknown[]).includes(input.insurer)],
+    ['department', (departments as readonly unknown[]).includes(input.department)],
+    ['payment', (CAR_INSURANCE_PAYMENTS as readonly unknown[]).includes(input.payment)],
+    [
+      'amount',
+      annualUyu !== null &&
+        annualUyu >= CAR_INSURANCE_RANGE.min &&
+        annualUyu <= CAR_INSURANCE_RANGE.max,
+    ],
+  ]
+  return checks.filter(([, ok]) => !ok).map(([field]) => field)
+}
+
+/** Lo que le dice el formulario a la persona por cada campo que no pasa; los demás errores son del sitio. */
+export function carInsuranceAnswerMessage(
+  error: CarInsuranceAnswerError,
+  payment: CarInsurancePayment | null
+): string {
+  const range = `entre ${formatCarUyu(CAR_INSURANCE_RANGE.min)} y ${formatCarUyu(CAR_INSURANCE_RANGE.max)}`
+  switch (error) {
+    case 'deductible':
+      return 'Elegí el deducible. Si no lo sabés, «No sé».'
+    case 'insurer':
+      return 'Elegí la compañía.'
+    case 'department':
+      return 'Elegí el departamento.'
+    case 'payment':
+      return 'Elegí cómo lo pagás.'
+    case 'amount':
+      return payment === 'cuotas'
+        ? `Escribí lo que suman las cuotas del año, ${range}.`
+        : `Escribí el total del año, ${range}.`
+    default:
+      return 'No se pudo enviar. Probá de nuevo en un rato.'
   }
+}
+
+/** El renglón de una cobertura: sólo agregados (cuántos, en cuántos departamentos, entre qué cifras). */
+export function carInsuranceSummaryLine(item: CarInsuranceSummary): string {
+  const where =
+    item.departments === 0
+      ? ''
+      : item.departments === 1
+        ? ', de un departamento,'
+        : `, de ${item.departments} departamentos,`
+  return `${CAR_INSURANCE_COVER_LABELS[item.cover]}: la mitad de ${item.n} dueños${where} paga entre ${formatCarUyu(item.p25)} y ${formatCarUyu(item.p75)} por año.`
 }
 
 /** El rango de cada cobertura con cinco respuestas o más; con menos no hay nada que mostrar. */
 export function carInsuranceSummary(
-  answers: ReadonlyArray<{ cover: string; annualUyu: number }>
+  answers: ReadonlyArray<{ cover: string; annualUyu: number; department?: string | null }>
 ): CarInsuranceSummary[] {
   return CAR_INSURANCE_COVERS.flatMap(cover => {
-    const values = answers
-      .filter(answer => answer.cover === cover)
-      .map(answer => answer.annualUyu)
-      .sort((a, b) => a - b)
+    const mine = answers.filter(answer => answer.cover === cover)
+    const values = mine.map(answer => answer.annualUyu).sort((a, b) => a - b)
     if (values.length < CAR_INSURANCE_MIN_ANSWERS) return []
     const at = (share: number): number => {
       const position = (values.length - 1) * share
@@ -335,6 +513,7 @@ export function carInsuranceSummary(
       const high = Math.ceil(position)
       return Math.round(values[low]! + (values[high]! - values[low]!) * (position - low))
     }
-    return [{ cover, n: values.length, p25: at(0.25), median: at(0.5), p75: at(0.75) }]
+    const departments = new Set(mine.map(answer => answer.department).filter(Boolean)).size
+    return [{ cover, n: values.length, departments, p25: at(0.25), median: at(0.5), p75: at(0.75) }]
   })
 }

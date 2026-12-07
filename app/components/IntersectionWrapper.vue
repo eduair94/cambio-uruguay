@@ -58,7 +58,7 @@ onMounted(() => {
 
 <style scoped>
 .lazy-placeholder {
-  background-color: rgba(255, 255, 255, 0.05);
+  background-color: rgba(var(--v-theme-on-surface), 0.05);
   border-radius: 4px;
   animation: pulse 1.5s ease-in-out infinite alternate;
 }

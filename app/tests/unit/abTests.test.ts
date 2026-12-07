@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { runInNewContext } from 'node:vm'
-import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 import {
   AB_STORAGE_KEY,
@@ -12,33 +11,13 @@ import {
   abHash,
   abProperties,
 } from '../../utils/abTests'
+import { prepaintScript } from './helpers/prepaintScript'
 
 // El script del <head> reparte los brazos antes de pintar; esto corre ESE string (el que viaja en
 // el HTML) y exige que asigne exactamente lo que dice utils/abTests.ts.
 
 const CONFIG = readFileSync(join(__dirname, '..', '..', 'nuxt.config.ts'), 'utf8')
-
-function abScript(): string {
-  const file = ts.createSourceFile('nuxt.config.ts', CONFIG, ts.ScriptTarget.ES2022, true)
-  let init: ts.Expression | undefined
-  file.forEachChild(node => {
-    if (!ts.isVariableStatement(node)) return
-    for (const decl of node.declarationList.declarations)
-      if (ts.isIdentifier(decl.name) && decl.name.text === 'PREPAINT_AB_SCRIPT')
-        init = decl.initializer
-  })
-  if (!init) throw new Error('PREPAINT_AB_SCRIPT no está en nuxt.config.ts')
-  const onlyLiterals = (e: ts.Expression): boolean =>
-    ts.isStringLiteral(e) ||
-    (ts.isBinaryExpression(e) &&
-      e.operatorToken.kind === ts.SyntaxKind.PlusToken &&
-      onlyLiterals(e.left) &&
-      onlyLiterals(e.right))
-  if (!onlyLiterals(init)) throw new Error('PREPAINT_AB_SCRIPT tiene que ser sólo literales')
-  return new Function(`return ${init.getText(file)}`)() as string
-}
-
-const SCRIPT = abScript()
+const SCRIPT = prepaintScript('PREPAINT_AB_SCRIPT')
 
 interface RunOptions {
   stored?: string | null

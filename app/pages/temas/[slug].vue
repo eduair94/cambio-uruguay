@@ -33,7 +33,7 @@
             <VCol v-for="guide in guides" :key="guide.slug" cols="12" sm="6">
               <VCard
                 :to="localePath(`/guias/${guide.slug}`)"
-                class="hub-guide-card pa-4 h-100"
+                class="cu-panel hub-guide-card pa-4 h-100"
                 hover
                 variant="flat"
               >
@@ -53,7 +53,7 @@
               <VCol v-for="res in hub.resources" :key="res.to" cols="12" sm="6">
                 <VCard
                   :to="localePath(res.to)"
-                  class="hub-resource-card pa-4 h-100 d-flex align-center ga-3"
+                  class="cu-panel hub-resource-card pa-4 h-100 d-flex align-center ga-3"
                   hover
                   variant="flat"
                 >
@@ -71,9 +71,9 @@
                back here through the layout's "Más sobre este tema" block. -->
           <template v-if="terms.length">
             <h2 class="text-h6 font-weight-bold mb-3 mt-2">Términos del tema</h2>
-            <ul class="hub-terms mb-6" data-testid="hub-terms">
+            <ul class="hub-terms cu-list-reset" data-testid="hub-terms">
               <li v-for="term in terms" :key="term.slug">
-                <NuxtLink :to="localePath(`/glosario/${term.slug}`)" class="hub-term">
+                <NuxtLink :to="localePath(`/glosario/${term.slug}`)" class="hub-term cu-link">
                   {{ term.term }}
                 </NuxtLink>
               </li>
@@ -81,13 +81,13 @@
           </template>
 
           <!-- Other hubs -->
-          <VCard v-if="relatedHubs.length" variant="flat" class="hub-related pa-5 mb-4">
+          <VCard v-if="relatedHubs.length" variant="flat" class="cu-panel pa-5 mb-4">
             <h2 class="text-subtitle-1 font-weight-bold mb-3">Otros temas para explorar</h2>
             <VRow>
               <VCol v-for="other in relatedHubs" :key="other.slug" cols="12" sm="6">
                 <VCard
                   :to="localePath(`/temas/${other.slug}`)"
-                  class="hub-guide-card pa-4 h-100"
+                  class="cu-panel hub-guide-card pa-4 h-100"
                   hover
                   variant="flat"
                 >
@@ -100,7 +100,7 @@
           </VCard>
 
           <!-- CTA -->
-          <VCard class="cta-hub my-8 pa-6 text-center" variant="flat">
+          <VCard class="cu-callout my-8 pa-6 text-center" variant="flat">
             <h2 class="text-h6 font-weight-bold mb-2 text-white">
               Educá tus finanzas, paso a paso
             </h2>
@@ -245,9 +245,6 @@ useHead({
   line-height: 1.8;
 }
 .hub-guide-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
   transition: border-color 0.2s ease;
 }
 .hub-guide-card:hover {
@@ -257,9 +254,6 @@ useHead({
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 .hub-term {
   display: inline-flex;
@@ -268,10 +262,7 @@ useHead({
   padding: 8px 14px;
   border: 1px solid rgba(var(--v-border-color), 0.25);
   border-radius: 12px;
-  color: rgb(var(--v-theme-link));
   font-size: 0.875rem;
-  font-weight: 600;
-  text-decoration: none;
 }
 .hub-term:hover {
   border-color: rgba(var(--v-theme-primary), 0.5);
@@ -281,34 +272,9 @@ useHead({
   outline-offset: 2px;
 }
 .hub-resource-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
   transition: border-color 0.2s ease;
 }
 .hub-resource-card:hover {
   border-color: rgba(33, 150, 243, 0.4);
-}
-.v-theme--light .hub-resource-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.08);
-}
-.v-theme--light .hub-guide-card {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.08);
-}
-.hub-related {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
-.v-theme--light .hub-related {
-  background: rgba(0, 0, 0, 0.02);
-  border-color: rgba(0, 0, 0, 0.08);
-}
-.cta-hub {
-  background: rgba(33, 150, 243, 0.1);
-  border: 1px solid rgba(33, 150, 243, 0.28);
-  border-radius: 12px;
 }
 </style>

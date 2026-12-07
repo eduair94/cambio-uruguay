@@ -121,6 +121,7 @@ const SIN_LECTOR_QUE_LA_NECESITE = [
   '/offline', // fallback de la PWA, noindex
   '/opinion-alquileres', // la encuesta: se llega desde los correos y la pregunta, noindex
   '/opiniones-alquileres', // privada, requireAdmin
+  '/opinion-detallada', // se llega por un enlace compartido, noindex
   '/contactos-comerciales', // privada, requireAdmin
   '/oportunidades-reddit', // noindex, se comparte por enlace
   '/preguntas-frecuentes', // sobre el propio sitio

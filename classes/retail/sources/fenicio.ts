@@ -13,6 +13,8 @@ const MAX_PDP = Number(process.env.RETAIL_STORE_MAX_PDP || process.env.CHAIR_STO
 const PDP_CONCURRENCY = 3;
 
 async function productUrls(store: RetailStore): Promise<string[]> {
+  // The `sitemap` adapter: any storefront that publishes a sitemap and schema.org PDPs.
+  if (store.sitemapUrl) return readSitemap(store.sitemapUrl);
   const direct = await readSitemap(`${store.baseUrl}/sitemap/catalogo-articulos.xml`);
   if (direct.length) return direct;
   // Fall back to the index (some stores split the catalogue across several files).

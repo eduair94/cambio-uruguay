@@ -5,7 +5,7 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Límite de efectivo en Uruguay: hasta cuánto podés pagar en billetes
       </h1>
-      <p class="lead mb-6">
+      <p class="cu-lead mt-0 mb-6">
         La Ley de Inclusión Financiera le pone un techo al efectivo en
         <strong>cualquier</strong> operación, no sólo en las grandes: podés pagar en efectivo hasta
         <strong>200.000 UI</strong>, o hasta el
@@ -14,7 +14,7 @@
         por otro medio de pago.
       </p>
 
-      <VCard class="warn-card pa-5 pa-md-6" variant="flat">
+      <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
         <div class="d-flex align-start">
           <VIcon icon="mdi-currency-usd" color="primary" class="mr-3 mt-1" />
           <div>
@@ -47,7 +47,7 @@
         >.
       </p>
 
-      <VCard variant="flat" class="calc-card pa-5 pa-md-6">
+      <VCard variant="flat" class="calc-card cu-surface pa-5 pa-md-6">
         <label class="calc-label d-block mb-2" for="operacion">
           Valor total de la operación, en pesos
         </label>
@@ -80,7 +80,7 @@
         </p>
       </VCard>
 
-      <VCard variant="flat" class="note-card pa-5 mt-6">
+      <VCard variant="flat" class="note-card cu-surface pa-5 mt-6">
         <p class="note-text mb-0">
           <VIcon icon="mdi-calendar-alert" color="warning" size="18" class="mr-1" />
           <strong>Ojo con qué UI se usa.</strong> No es la del día en que firmás. El artículo 35
@@ -126,7 +126,7 @@
         </tbody>
       </VTable>
 
-      <VCard variant="flat" class="note-card pa-5 mt-6">
+      <VCard variant="flat" class="note-card cu-surface pa-5 mt-6">
         <p class="note-text mb-0">
           <VIcon icon="mdi-content-cut" color="warning" size="18" class="mr-1" />
           <strong>Fraccionar no sirve.</strong> El artículo 37 es explícito: para determinar los
@@ -148,7 +148,7 @@
       </p>
 
       <div class="derogados">
-        <div v-for="art in ARTICULOS_DEROGADOS" :key="art.articulo" class="derogado">
+        <div v-for="art in ARTICULOS_DEROGADOS" :key="art.articulo" class="derogado cu-surface">
           <p class="derogado__head mb-1">
             <VIcon icon="mdi-close-circle-outline" size="16" class="mr-1" />
             <strong>{{ art.articulo }}</strong> — {{ art.trataba }}
@@ -190,13 +190,13 @@
     <!-- Multa -->
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">Qué pasa si se incumple</h2>
-      <VCard variant="flat" class="formula-card pa-5 pa-md-6">
-        <div class="formula mb-3">
-          <span class="term is-law">25 % del monto mal pagado</span>
-          <span class="op">o</span>
-          <span class="term is-law">10.000 UI</span>
-          <span class="op">→</span>
-          <span class="term is-result">el mayor de los dos</span>
+      <VCard variant="flat" class="formula-card cu-surface pa-5 pa-md-6">
+        <div class="cu-formula mb-3">
+          <span class="cu-term cu-term-law">25 % del monto mal pagado</span>
+          <span class="cu-formula-op">o</span>
+          <span class="cu-term cu-term-law">10.000 UI</span>
+          <span class="cu-formula-op">→</span>
+          <span class="cu-term cu-term-result">el mayor de los dos</span>
         </div>
         <p class="formula-note mb-3">
           Es una multa <em>máxima</em>: el artículo 46 dice que «podrá alcanzar al mayor» de esos
@@ -427,12 +427,6 @@ useHead(() => ({
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
-.lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
-  margin-top: 0;
-}
 .section-intro,
 .formula-note,
 .sources-note,
@@ -444,15 +438,6 @@ useHead(() => ({
   margin-top: 0;
 }
 
-.warn-card,
-.formula-card,
-.note-card,
-.calc-card,
-.derogado {
-  border: 1px solid rgba(var(--v-border-color), 0.14);
-  border-radius: 12px;
-  background: rgba(var(--v-theme-surface), 1);
-}
 .warn-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }
@@ -520,31 +505,6 @@ useHead(() => ({
 }
 .excepciones li {
   line-height: 1.55;
-}
-
-.formula {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.95rem;
-  margin-bottom: 12px;
-}
-.formula .term {
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: rgba(var(--v-theme-on-surface), 0.06);
-}
-.formula .term.is-law {
-  background: rgba(var(--v-theme-primary), 0.16);
-  font-weight: 600;
-}
-.formula .term.is-result {
-  background: rgba(22, 199, 132, 0.16);
-  font-weight: 600;
-}
-.formula .op {
-  opacity: 0.6;
 }
 
 .sources-list {

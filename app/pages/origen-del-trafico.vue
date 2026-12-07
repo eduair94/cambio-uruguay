@@ -11,7 +11,9 @@
   <VContainer class="traffic py-6 py-md-10">
     <header class="mb-6">
       <p class="traffic__eyebrow mb-2">Transparencia · últimos 90 días</p>
-      <h1 class="traffic__title mb-3">De dónde viene la gente que visita Cambio Uruguay</h1>
+      <h1 class="traffic__title cu-page-title mb-3">
+        De dónde viene la gente que visita Cambio Uruguay
+      </h1>
       <p class="text-body-1 traffic__lead mb-2">
         Qué buscadores, qué asistentes de IA, qué redes y qué sitios web mandan visitas, cuáles lo
         hacen todos los días y cuál trajo mucha gente de golpe.
@@ -650,10 +652,7 @@ useHead(() => ({
   color: var(--cu-primary-ink);
 }
 .traffic__title {
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
   line-height: 1.15;
-  letter-spacing: -0.02em;
 }
 .traffic__lead {
   max-width: 48rem;

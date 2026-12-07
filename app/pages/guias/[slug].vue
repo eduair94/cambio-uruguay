@@ -25,7 +25,7 @@
               {{ t('guias.updated', { date: updatedDisplay }) }}
               · {{ t('guias.byAuthor') }}
               <a
-                class="guide-link"
+                class="guide-link cu-link"
                 href="https://www.linkedin.com/in/eduardo-airaudo/"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -109,7 +109,7 @@
                   :aria-label="readingT('guideReading.contents')"
                   data-link-area="guide_contents"
                 >
-                  <ul>
+                  <ul class="cu-list-reset">
                     <li v-for="(item, index) in contents" :key="item.id">
                       <a :href="`#${item.id}`" @click="trackSectionJump(item.kind, index)">
                         {{ item.label }}
@@ -139,7 +139,7 @@
                 <p class="guide-next-label text-overline mb-0">
                   {{ readingT('guideReading.inlineNext') }}
                 </p>
-                <ul class="guide-next-list">
+                <ul class="guide-next-list cu-list-reset">
                   <li v-for="link in inlineNext.links" :key="link.to">
                     <NuxtLink :to="localePath(link.to)">
                       <span>{{ link.label }}</span>
@@ -192,7 +192,11 @@
           </section>
 
           <!-- Sources: primary references for any legal figure stated above -->
-          <VCard v-if="guide.sources?.length" variant="flat" class="guide-sources mt-8 pa-5">
+          <VCard
+            v-if="guide.sources?.length"
+            variant="flat"
+            class="guide-sources cu-panel mt-8 pa-5"
+          >
             <h2
               id="fuentes"
               class="guide-anchor text-subtitle-1 font-weight-bold mb-3"
@@ -201,7 +205,7 @@
               <VIcon start size="small" color="primary">mdi-link-variant</VIcon>
               {{ readingT('guideReading.sources') }}
             </h2>
-            <ul class="guide-sources-list">
+            <ul class="guide-sources-list cu-sources-stack cu-links">
               <li v-for="(source, i) in guide.sources" :key="i">
                 <a :href="source.url" target="_blank" rel="noopener noreferrer">{{
                   source.label
@@ -222,7 +226,7 @@
             <h2 id="seguir-leyendo" class="guide-anchor text-h6 font-weight-bold" tabindex="-1">
               {{ readingT('guideReading.next') }}
             </h2>
-            <ul v-if="nextSteps.length" class="guide-next-list">
+            <ul v-if="nextSteps.length" class="guide-next-list cu-list-reset">
               <li v-for="link in nextSteps" :key="link.to">
                 <NuxtLink :to="localePath(link.to)">
                   <span>{{ link.label }}</span>
@@ -510,35 +514,12 @@ useHead({
   white-space: nowrap;
 }
 
-.guide-link {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
-}
-
 .guide-link:hover {
   text-decoration: var(--cu-link-hover, underline);
 }
 
-.guide-sources {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-}
 .guide-sources-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
   line-height: 1.5;
-}
-.guide-sources-list a {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-  font-weight: 600;
 }
 .guide-sources-list a:hover {
   text-decoration: var(--cu-link-hover, underline);
@@ -549,13 +530,6 @@ useHead({
 
 .guide-anchor {
   scroll-margin-top: 88px;
-}
-
-.guide-contents ul,
-.guide-next-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .guide-contents a,

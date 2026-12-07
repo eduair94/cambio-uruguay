@@ -19,7 +19,7 @@ el teléfono.
     />
 
     <header class="am-header">
-      <h1 class="am-title">
+      <h1 class="am-title cu-page-title">
         Armadores de muebles en Montevideo: precios y quién trabaja en tu zona
       </h1>
       <p class="am-lead">
@@ -258,14 +258,15 @@ el teléfono.
         </p>
       </template>
 
-      <div v-else-if="payload" class="am-empty">
-        <VIcon size="48" aria-hidden="true">mdi-sofa-outline</VIcon>
-        <p class="am-empty__title">Ningún armador coincide con esos filtros.</p>
-        <p>
-          Probá con la zona entera en vez del barrio, sacá «Sólo con precio» o limpiá los filtros.
-        </p>
-        <VBtn color="primary" variant="tonal" @click="clearFilters">Limpiar filtros</VBtn>
-      </div>
+      <EmptyResults
+        v-else-if="payload"
+        art="casa"
+        title="Ningún armador con estos filtros"
+        clearable
+        @clear="clearFilters"
+      >
+        Probá con la zona entera en vez del barrio o sacá «Sólo con precio».
+      </EmptyResults>
       <div v-else class="am-empty">
         <VIcon size="48" aria-hidden="true">mdi-progress-clock</VIcon>
         <p class="am-empty__title">El directorio se está actualizando.</p>
@@ -280,7 +281,7 @@ el teléfono.
     </section>
 
     <section id="antes-de-llamar" class="am-block am-prose" aria-labelledby="am-preguntar-title">
-      <h2 id="am-preguntar-title" class="am-section-title">
+      <h2 id="am-preguntar-title" class="am-section-title cu-section-title">
         Antes de llamar: qué preguntar para comparar
       </h2>
       <p>
@@ -649,11 +650,6 @@ useHead(() => ({
 .am-title {
   max-width: 28ch;
   margin-bottom: 12px;
-  font-size: clamp(1.55rem, 4.4vw, 2.5rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
 }
 .am-lead {
   max-width: 72ch;
@@ -709,9 +705,6 @@ useHead(() => ({
 }
 .am-section-title {
   margin-bottom: 16px;
-  font-size: clamp(1.35rem, 3vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.2;
 }
 /* `d-md-grid` no existe en las utilidades de Vuetify: la fila del escritorio se muestra acá. */
 .am-filters {

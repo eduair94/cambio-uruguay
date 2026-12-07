@@ -97,7 +97,8 @@ describe("official Geofabrik download redirects", () => {
     "https://download.geofabrik.de/south-america/uruguay/uruguay-latest.osm.pbf.torrent",
     "https://evil.example/south-america/uruguay-260906.osm.pbf",
     "https://download.geofabrik.de.evil.example/south-america/uruguay-260906.osm.pbf",
-    "http://download.geofabrik.de/south-america/uruguay-260906.osm.pbf",
+    "http://download.geofabrik.de:8080/south-america/uruguay-260906.osm.pbf",
+    "http://mirror.example/south-america/uruguay-260906.osm.pbf",
     "https://download.geofabrik.de:8443/south-america/uruguay-260906.osm.pbf",
     "https://download.geofabrik.de/south-america/argentina-latest.osm.pbf",
     "https://download.geofabrik.de/south-america/uruguay-20260906.osm.pbf",
@@ -110,6 +111,19 @@ describe("official Geofabrik download redirects", () => {
     await expect(downloadServicePbf()).rejects.toThrow("not an official Uruguay extract");
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(hop.cancel).toHaveBeenCalledOnce();
+  });
+  // What Geofabrik answered on 2026-12-06: the redirect to the dated file on plain `http://`.
+  it("upgrades a redirect on Geofabrik's own host from http to https and never requests http", async () => {
+    const hop = redirect("http://download.geofabrik.de/south-america/uruguay/uruguay-261205.osm.pbf", 302);
+    fetchMock.mockResolvedValueOnce(new Response(checksum + "  uruguay-latest.osm.pbf\n"))
+      .mockResolvedValueOnce(hop.response).mockResolvedValueOnce(new Response(payload));
+    const result = await downloadServicePbf();
+    expect(result.sourceSha256).toBe(createHash("sha256").update(payload).digest("hex"));
+    const urls = fetchMock.mock.calls.map(call => call[0] as string);
+    expect(urls).toEqual([
+      SERVICE_SOURCE + ".md5", SERVICE_SOURCE, "https://download.geofabrik.de/south-america/uruguay/uruguay-261205.osm.pbf",
+    ]);
+    expect(urls.some(url => url.startsWith("http:"))).toBe(false);
   });
   it("names the rejected destination without credentials, query or fragment", async () => {
     const hop = redirect("https://user:password@mirror.example/south-america/uruguay-latest.osm.pbf?token=secret#frag");

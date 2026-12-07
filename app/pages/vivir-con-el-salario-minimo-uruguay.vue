@@ -12,7 +12,7 @@
       <h1 class="text-h4 font-weight-bold mb-3">
         Vivir con el salario mínimo en Uruguay: las formas que cierran
       </h1>
-      <p class="smn-lead mb-3">
+      <p class="cu-lead mb-3">
         El
         <NuxtLink :to="localePath('/guias/salario-minimo-uruguay-cuanto-es')"
           >salario mínimo</NuxtLink
@@ -700,11 +700,6 @@ useHead({
 <style scoped>
 .smn-header {
   max-width: 820px;
-}
-.smn-lead {
-  font-size: 1.075rem;
-  line-height: 1.65;
-  max-width: 72ch;
 }
 .smn-formas {
   display: grid;
