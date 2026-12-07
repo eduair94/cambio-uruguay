@@ -23,7 +23,10 @@ export interface PropertySaleRentTexts {
   payback: string
   /** «estimado con 13 avisos del barrio»: en qué se apoya la cifra. */
   sample: string
-  /** Las dos cifras en un renglón, para la vista rápida y el comparador. */
+  /**
+   * Las dos cifras en un renglón, para la vista rápida y el comparador. Su rótulo ya dice «Alquiler
+   * todo el año», así que el monto va con «por mes» y no con «de alquiler por mes».
+   */
   summary: string
 }
 
@@ -59,7 +62,7 @@ export function propertySaleRentTexts(
       n: figures.n,
       scope: t(`scope${figures.scope}`),
     }),
-    summary: `${income} ${incomeLabel} · ${pct} ${pctLabel}`,
+    summary: `${income} ${t(rentMessage(figures.basis, 'Per'))} · ${pct} ${pctLabel}`,
   }
 }
 

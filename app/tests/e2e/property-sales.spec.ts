@@ -726,7 +726,7 @@ for (const [width, theme] of SHOTS
     const quickView = page.locator('.quick-view')
     for (const text of [
       'Alquiler todo el año, estimado',
-      'U$S 950 de alquiler por mes · 7,4 % bruto al año',
+      'U$S 950 por mes · 7,4 % bruto al año',
       'Alquiler de temporada, estimado',
       'U$S 4.700 por un enero · 3 % del precio',
     ])
@@ -741,11 +741,13 @@ for (const [width, theme] of SHOTS
 
     // Los órdenes son los de este alquiler: por dólares arranca otro aviso.
     await sort.locator('.v-field__input').click()
-    await expect(page.getByRole('option', { name: 'Mayor rentabilidad anual (%)' })).toBeVisible()
     await expect(
-      page.getByRole('option', { name: 'Mayor alquiler de un enero (US$)' })
+      page.getByRole('option', { name: 'Mayor rentabilidad (%)', exact: true })
+    ).toBeVisible()
+    await expect(
+      page.getByRole('option', { name: 'Mayor rendimiento (%)', exact: true })
     ).toHaveCount(0)
-    await page.getByRole('option', { name: 'Mayor alquiler mensual (US$)', exact: true }).click()
+    await page.getByRole('option', { name: 'Mayor alquiler (US$)', exact: true }).click()
     await expect(page).toHaveURL(/sort=rent_desc/)
     await expect(cards.first()).toContainText('Apartamento de prueba 6')
 
@@ -774,6 +776,12 @@ for (const [width, theme] of SHOTS
     ])
       await expect(roi.first()).toContainText(text)
     await expect(floor).toContainText('Rendimiento mínimo de un enero')
+    // El nombre del orden elegido entra entero, también en el teléfono.
+    expect(
+      await sort
+        .locator('.v-select__selection-text')
+        .evaluate(node => node.scrollWidth <= node.clientWidth)
+    ).toBe(true)
     await shot('season')
 
     // Sacar la ficha del filtro la apaga: vuelven los ocho, en el orden de siempre.

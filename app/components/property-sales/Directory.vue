@@ -431,29 +431,32 @@ const review = useDirectoryReview<PropertySalesResponse['items'][number]>({
 const compareItems = computed(() =>
   (data.value?.items || []).filter(item => compared.value.includes(item.key))
 )
-const SORT_LABELS: Record<PropertySalesQuery['sort'], string> = {
-  recent: 'recentSort',
-  price_asc: 'priceAsc',
-  price_desc: 'priceDesc',
-  area_desc: 'areaDesc',
-  yield_desc: 'yieldDesc',
-  rent_desc: 'rentDesc',
-  season_desc: 'seasonDesc',
-  january_desc: 'januaryDesc',
-}
 /**
- * Con la rentabilidad encendida, los dos órdenes de ese alquiler: por porcentaje y por monto.
- * Apagada quedan los dos por porcentaje, uno de cada alquiler: elegir uno la enciende.
+ * Con la rentabilidad encendida, los dos órdenes de ese alquiler, por porcentaje y por dólares, con
+ * nombres cortos: el selector de arriba ya dice de qué alquiler se habla. Apagada quedan los dos por
+ * porcentaje, uno de cada alquiler y con su nombre entero: elegir uno la enciende.
  */
 const sortItems = computed(() => {
   const { rent } = query.value
-  const ranked = rent
-    ? Object.values(PROPERTY_SALE_RENT_SORTS[rent])
-    : [PROPERTY_SALE_RENT_SORTS.annual.pct, PROPERTY_SALE_RENT_SORTS.season.pct]
-  return (['recent', 'price_asc', 'price_desc', 'area_desc', ...ranked] as const).map(value => ({
-    title: t(SORT_LABELS[value]),
-    value,
-  }))
+  const item = (value: PropertySalesQuery['sort'], label: string) => ({ title: t(label), value })
+  return [
+    item('recent', 'recentSort'),
+    item('price_asc', 'priceAsc'),
+    item('price_desc', 'priceDesc'),
+    item('area_desc', 'areaDesc'),
+    ...(rent
+      ? [
+          item(
+            PROPERTY_SALE_RENT_SORTS[rent].pct,
+            rent === 'season' ? 'rankSeasonPct' : 'rankAnnualPct'
+          ),
+          item(PROPERTY_SALE_RENT_SORTS[rent].income, 'rankIncome'),
+        ]
+      : [
+          item(PROPERTY_SALE_RENT_SORTS.annual.pct, 'yieldDesc'),
+          item(PROPERTY_SALE_RENT_SORTS.season.pct, 'seasonDesc'),
+        ]),
+  ]
 })
 const filterLabels: Record<string, string> = {
   q: 'keywords',
@@ -837,10 +840,11 @@ defineOgImageComponent('Cambio', { title: t('title'), description: t('seoDescrip
   max-width: 230px;
   min-width: 160px;
 }
-/* Los órdenes por rentabilidad nombran el alquiler y la unidad: a 230 px salían cortados. */
+/* Los órdenes por rentabilidad llevan la unidad («Mayor rentabilidad (%)»): a 230 px salían
+   cortados. */
 .sales-directory__result-head.is-ranked .sales-directory__sort {
-  width: 300px;
-  max-width: 300px;
+  width: 280px;
+  max-width: 280px;
 }
 /* No auto margin: `space-between` on the head already sends the controls to the right while
    they share the line with the count, and when the head wraps (below 960px) they start on the

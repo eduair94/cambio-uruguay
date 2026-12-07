@@ -35,7 +35,8 @@ El lector elige **con qué alquiler** quiere leer la rentabilidad, arriba de los
 - **El piso** (`minYield`) vive al lado del selector y vale para el alquiler elegido: 4–8 % al año,
   2–6 % en un enero. Cambiar de alquiler lo suelta: un 6 % al año no es un 6 % en un enero.
 - **Los órdenes** que ofrece el selector de «Ordenar» son los de ese alquiler: por porcentaje
-  (`yield_desc`, `season_desc`) y por dólares (`rent_desc`, `january_desc`). Entre avisos con el mismo
+  (`yield_desc`, `season_desc`) y por dólares (`rent_desc`, `january_desc`), con nombres cortos
+  («Mayor rentabilidad (%)», «Mayor alquiler (US$)») porque el selector ya dice el alquiler. Entre avisos con el mismo
   alquiler estimado (los de una misma cohorte), por dólares va primero el que pide menos. Al encender
   el selector desde el orden por defecto se ordena por porcentaje; al pasar de un alquiler al otro se
   conserva la clase de orden (porcentaje o dólares); al apagarlo vuelve «más recientes». Apagado,

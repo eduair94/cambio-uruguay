@@ -120,9 +120,10 @@ const floors = computed(() => {
   align-items: center;
   gap: 8px 16px;
 }
-/* Tres opciones en un renglón desde 320 px; el tope deja el piso al lado en la columna de siempre. */
+/* Tres opciones en un renglón desde 320 px (262 px útiles: tres celdas de 72 entran, de 88 no); el
+   tope deja el piso al lado en la columna de siempre. */
 .sale-rent-lens__controls .cu-btn-grid {
-  --cu-btn-grid-min: 5.5rem;
+  --cu-btn-grid-min: 4.5rem;
   --cu-btn-grid-max: 22rem;
 }
 /* Del alto del selector de al lado (44 px), no los 40 de un campo compacto. */
@@ -145,6 +146,12 @@ const floors = computed(() => {
   .sale-rent-lens__controls .cu-btn-grid,
   .sale-rent-lens__floor {
     max-width: none;
+  }
+}
+/* En el teléfono más angosto la celda mide 87 px: con 12 de aire a cada lado «Temporada» no entra. */
+@media (max-width: 359px) {
+  .sale-rent-lens__controls .cu-btn-grid > .v-btn {
+    padding-inline: 4px;
   }
 }
 </style>

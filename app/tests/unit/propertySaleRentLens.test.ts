@@ -217,7 +217,7 @@ describe('las cifras de la tarjeta', () => {
       incomeLabel: 'roiAnnualIncome',
       payback: 'roiAnnualPayback(19)',
       sample: 'roiAnnualSample(13,scopebarrio)',
-      summary: 'U$S 1.150 roiAnnualIncome · 5,2 % roiAnnualPct',
+      summary: 'U$S 1.150 roiAnnualPer · 5,2 % roiAnnualPct',
     })
     expect(propertySaleRentTexts(rentFigures(estimate, 'season')!, t, 'es')).toMatchObject({
       pct: '6 %',
@@ -234,7 +234,7 @@ describe('las cifras de la tarjeta', () => {
       {
         basis: 'annual',
         label: 'roiAnnualFact',
-        summary: 'U$S 1.150 roiAnnualIncome · 5,2 % roiAnnualPct',
+        summary: 'U$S 1.150 roiAnnualPer · 5,2 % roiAnnualPct',
       },
       { basis: 'season', label: 'roiSeasonFact', summary: null },
     ])
