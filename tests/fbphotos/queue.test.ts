@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { listedLooksWhole, pruneTargets, retryDelayDays, selectTargets, type QueueDoc } from "../../classes/fbphotos/queue";
+import { ReadBreaker, listedLooksWhole, pausedUntil, pruneTargets, retryDelayDays, selectTargets, type QueueDoc } from "../../classes/fbphotos/queue";
 import type { ListedItem } from "../../classes/fbphotos/types";
 
 const now = new Date("2026-12-07T12:00:00.000Z");
@@ -72,5 +72,34 @@ describe("retryDelayDays and listedLooksWhole", () => {
     expect(listedLooksWhole(100, null)).toBe(true);
     expect(listedLooksWhole(59, 100)).toBe(false);
     expect(listedLooksWhole(60, 100)).toBe(true);
+  });
+});
+
+describe("ReadBreaker", () => {
+  const miss = { found: false, gone: false };
+  it("trips after four reads in a row without an item", () => {
+    const breaker = new ReadBreaker();
+    expect([breaker.record(miss), breaker.record(miss), breaker.record(miss)]).toEqual([false, false, false]);
+    expect(breaker.record(miss)).toBe(true);
+  });
+  it("a found or a sold item resets the count: scattered misses never trip", () => {
+    const breaker = new ReadBreaker();
+    for (let round = 0; round < 10; round++) {
+      breaker.record(miss);
+      breaker.record(miss);
+      breaker.record(miss);
+      expect(breaker.record(round % 2 ? { found: true, gone: false } : { found: false, gone: true })).toBe(false);
+    }
+  });
+});
+
+describe("pausedUntil", () => {
+  it("is the stored time while it is in the future, and null otherwise", () => {
+    const later = new Date(now.getTime() + 3_600_000).toISOString();
+    expect(pausedUntil({ pausedUntil: later }, now)).toBe(later);
+    expect(pausedUntil({ pausedUntil: ago(0.01) }, now)).toBeNull();
+    expect(pausedUntil({ pausedUntil: "nonsense" }, now)).toBeNull();
+    expect(pausedUntil({}, now)).toBeNull();
+    expect(pausedUntil(null, now)).toBeNull();
   });
 });

@@ -93,3 +93,36 @@ export function listedLooksWhole(listedNow: number, listedBefore: number | null)
   if (listedNow === 0) return false;
   return listedBefore === null || listedNow >= listedBefore * 0.6;
 }
+
+/** Reads in a row that found no item (and no sold mark) before the run stops: a block, not chance. */
+export const FB_PHOTOS_TRIP_AFTER = 4;
+/** Hours the job stays away from Facebook after the breaker trips, and after a lost session. */
+export const FB_PHOTOS_PAUSE_HOURS = { tripped: 2, sessionLost: 6 } as const;
+
+/**
+ * Stops a run when Facebook stops answering with items. One page in twenty comes back without the
+ * item node anyway (2 of 40 in the first run, 7/12/2026), so a single miss means nothing; four in a
+ * row at that rate is one in 160.000, and keeping on reading through a soft block is what turns it
+ * into a checkpoint on the owner's profile. A found or a sold item resets the count.
+ */
+export class ReadBreaker {
+  private misses = 0;
+
+  constructor(private readonly tripAfter = FB_PHOTOS_TRIP_AFTER) {}
+
+  /** Records one read; true when the run must stop. */
+  record(result: { found: boolean; gone: boolean }): boolean {
+    this.misses = result.found || result.gone ? 0 : this.misses + 1;
+    return this.tripped;
+  }
+
+  get tripped(): boolean {
+    return this.misses >= this.tripAfter;
+  }
+}
+
+/** Until when the job must not open a Facebook page, or null when it may read now. */
+export function pausedUntil(state: { pausedUntil?: unknown } | null, now: Date): string | null {
+  const until = typeof state?.pausedUntil === "string" ? Date.parse(state.pausedUntil) : NaN;
+  return Number.isFinite(until) && until > now.getTime() ? new Date(until).toISOString() : null;
+}

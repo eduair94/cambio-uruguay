@@ -385,11 +385,13 @@ module.exports = {
       // de cada aviso con la sesión de respaldo, copia TODAS sus fotos a 960 px al bucket de B2 que
       // sirve fotos.cambio-uruguay.com y guarda la descripción, el estado y la marca en APP DB
       // `fbitemphotos`. Primero lo que alguien abrió en la vista rápida. Sin FB_PHOTOS_B2_* no hace nada.
+      // Cada 15 minutos con tope de 11 (pm2 mata la corrida que sigue viva en el tic siguiente); si
+      // Facebook deja de devolver avisos corta y pausa las corridas siguientes.
       name: "currency-fb-photos",
       autorestart: false,
       exec_mode: "fork",
       script: "dist/sync_fb_photos.js",
-      cron_restart: "41 * * * *",
+      cron_restart: "11-59/15 * * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {

@@ -47,8 +47,11 @@ Reglas que valen para toda la cola:
 
 Presupuesto por corrida:
 
-- 40 fichas (`FB_PHOTOS_MAX`), separadas por 4 s (`FB_PHOTOS_GAP_MS`).
-- Tope de 12 minutos (`FB_PHOTOS_MINUTES`).
+- Cada 15 minutos (`11-59/15`), 40 fichas por corrida (`FB_PHOTOS_MAX`), separadas por 4 s (`FB_PHOTOS_GAP_MS`): hasta 160 por hora. Hasta el 7/12 era una vez por hora, y a 40 por hora los 24.734 avisos de la primera corrida tardaban ~26 días.
+- Tope de 11 minutos (`FB_PHOTOS_MINUTES`) que incluye la última copia y la poda: pm2 mata en el tic siguiente la corrida que sigue viva. Se dejan de abrir fichas un minuto antes del tope; la poda que no entra queda para la corrida siguiente.
+- La copia al bucket de un aviso corre mientras carga la ficha siguiente (no toca Facebook). Medido el 7/12, cada aviso llevaba ~21 s en fila: carga, 6 s de espera, la copia de sus fotos y 4 s de pausa.
+- **Corte por bloqueo** (`ReadBreaker`, `classes/fbphotos/queue.ts`): una de cada veinte fichas vuelve sin el aviso, así que una falla suelta no dice nada; cuatro seguidas cortan la corrida y pausan las siguientes 2 horas. Una sesión perdida (login o checkpoint) las pausa 6 horas. La pausa vive en `fbitemphotometas` (`key: state`, `pausedUntil`) y el resumen del log la muestra. Seguir leyendo durante un freno blando es lo que lo convierte en checkpoint, y la sesión de respaldo es el perfil del dueño.
+- Si falla guardar (bucket o base), deja de leer: una ficha leída y no guardada es una lectura de Facebook gastada.
 - Usa primero la sesión de **respaldo**. Abre fichas sueltas sin el candado de listas, como `currency-rentals-detail`.
 
 Las fuentes de la lista están en `classes/fbphotos/sources.ts`:

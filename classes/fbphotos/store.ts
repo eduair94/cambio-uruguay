@@ -72,9 +72,8 @@ export async function deleteDocs(ids: readonly string[]): Promise<void> {
   if (ids.length) await FbItemPhotoModel.deleteMany({ id: { $in: [...ids] } });
 }
 
-export async function readListedBefore(): Promise<number | null> {
-  const meta = await appConnection().db!.collection(META).findOne({ key: "state" });
-  return typeof meta?.listed === "number" ? meta.listed : null;
+export async function readRunState(): Promise<Record<string, unknown> | null> {
+  return appConnection().db!.collection(META).findOne({ key: "state" });
 }
 
 export async function saveRunState(state: Record<string, unknown>): Promise<void> {
