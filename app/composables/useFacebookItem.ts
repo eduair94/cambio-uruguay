@@ -1,0 +1,45 @@
+import { facebookItemIdFromUrl, type FacebookItemView } from '~/utils/facebookItem'
+
+/**
+ * Lo que sabemos de la ficha de un aviso de Facebook Marketplace (fotos copiadas, texto del
+ * vendedor, estado, marca: docs/app/FB_FOTOS.md), leído una vez por aviso y por pestaña.
+ *
+ * Sólo el navegador escribe en este caché: el servidor pinta la lista con lo de la tarjeta, así que
+ * nada de un visitante pasa a otro. Un aviso todavía no leído («pending») no se recuerda: al volver
+ * a abrirlo más tarde se pregunta de nuevo, porque el pedido mismo lo puso primero en la cola.
+ */
+const items = shallowReactive(new Map<string, FacebookItemView>())
+const inflight = new Map<string, Promise<void>>()
+
+function load(id: string): void {
+  if (items.has(id) || inflight.has(id)) return
+  const request = $fetch<FacebookItemView>(`/api/facebook/aviso/${id}`, { retry: 0 })
+    .then(view => {
+      if (view?.status === 'ok' || view?.status === 'gone') items.set(id, view)
+    })
+    // Sin respuesta, la vista rápida sigue con lo de la tarjeta.
+    .catch(() => undefined)
+    .finally(() => inflight.delete(id))
+  inflight.set(id, request)
+}
+
+/**
+ * La ficha del aviso al que lleva `href`, cuando es de Marketplace y la vista está abierta; null
+ * mientras no llegó, o si el enlace es de otro portal.
+ */
+export function useFacebookItem(
+  href: () => string | null | undefined,
+  active: () => boolean
+): ComputedRef<FacebookItemView | null> {
+  const id = computed(() => facebookItemIdFromUrl(href()))
+  if (import.meta.client) {
+    watch(
+      [id, active],
+      ([current, on]) => {
+        if (current && on) load(current)
+      },
+      { immediate: true }
+    )
+  }
+  return computed(() => (id.value ? (items.get(id.value) ?? null) : null))
+}

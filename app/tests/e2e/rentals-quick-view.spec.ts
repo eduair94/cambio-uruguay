@@ -437,6 +437,8 @@ for (const size of sizes) {
       // La ayuda de la primera vez ofrece las cartas; la ficha es la vista por defecto.
       await expect(page.getByTestId('quick-view-hint')).toBeVisible()
       await expect(page.getByTestId('swipe-deck-card')).toHaveCount(0)
+      // Las cartas y los guardados viven en «Más opciones», para no llenar la barra de íconos.
+      await page.getByTestId('quick-view-more').click()
       await page.getByTestId('quick-view-layout').click()
       const deckCard = page.getByTestId('swipe-deck-card')
       await expect(deckCard).toBeVisible()
@@ -452,7 +454,10 @@ for (const size of sizes) {
       // Guardar pasa a la siguiente carta y suma al contador de guardados.
       await page.getByTestId('swipe-deck-save').click()
       await expect(deckCard).toContainText('Apartamento luminoso de prueba 2')
+      await page.getByTestId('quick-view-more').click()
       await expect(page.getByTestId('quick-view-saved')).toContainText('1')
+      await page.keyboard.press('Escape')
+      await expect(page.getByTestId('quick-view-saved')).toBeHidden()
       // Ocultar también pasa, y el botón de deshacer de la carta la devuelve.
       await page.getByTestId('swipe-deck-hide').click()
       await expect(deckCard).toContainText('Apartamento luminoso de prueba 3')
@@ -467,6 +472,7 @@ for (const size of sizes) {
         'Apartamento luminoso de prueba 4'
       )
       // «Ver ficha» vuelve a la ficha corta del mismo aviso.
+      await page.getByTestId('quick-view-more').click()
       await page.getByTestId('quick-view-layout').click()
       await expect(page.getByTestId('swipe-deck-card')).toHaveCount(0)
       await expect(title(page)).toHaveText('Apartamento luminoso de prueba 4')
@@ -574,7 +580,7 @@ for (const size of sizes) {
 
       // Más fotos que las que mandó la lista: el contador ya dice cuántas son y se piden una vez.
       await openFromButton(page, 0)
-      await expect(page.locator('.quick-view__counter')).toHaveText('1 / 4')
+      await expect(page.locator('.quick-view__counter')).toHaveText('Foto 1 de 4')
       await expect(page.locator('.quick-view__credit')).toHaveText('Foto: InfoCasas')
       await expect.poll(() => state.galleryReads[slug(0)]).toBe(1)
       // Ir y volver a ese aviso no vuelve a pedirla.
@@ -582,7 +588,7 @@ for (const size of sizes) {
       await expect(position(page)).toHaveText('Aviso 2 de 6')
       await page.getByTestId('quick-view-prev').click()
       await expect(position(page)).toHaveText('Aviso 1 de 6')
-      await expect(page.locator('.quick-view__counter')).toHaveText('1 / 4')
+      await expect(page.locator('.quick-view__counter')).toHaveText('Foto 1 de 4')
       expect(state.galleryReads[slug(0)]).toBe(1)
 
       // La lista ya mandó todas sus fotos: no se pide nada.
@@ -605,7 +611,7 @@ for (const size of sizes) {
       state.galleryDown = false
       await retry.click()
       await expect(retry).toHaveCount(0)
-      await expect(page.locator('.quick-view__counter')).toHaveText('1 / 3')
+      await expect(page.locator('.quick-view__counter')).toHaveText('Foto 1 de 3')
     })
 
     test('nada se sale de costado ni se parte', async ({ page }) => {

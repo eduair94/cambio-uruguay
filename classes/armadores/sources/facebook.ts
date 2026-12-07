@@ -6,7 +6,7 @@
 // atribuido a un mueble), barrios y servicios que nombra, y la lista de precios de su descripción
 // cuando la ficha se pudo leer. NO se publica la imagen (las URLs del CDN de Facebook vencen en
 // días), ni el vendedor, ni ningún contacto: la ficha exige sesión.
-import { fbNodes } from "../../facebook/graphql";
+import { facebookItemNode } from "../../facebook/item";
 import type { MarketplaceSearch } from "../../facebook/search";
 import { blankEntry, withZones } from "../entry";
 import { coverageFromText, isAssemblyTitle, pricesFromText, servicesFromText, stripContacts } from "../text";
@@ -39,8 +39,7 @@ export interface FacebookCardLike {
 
 /** La descripción del propio aviso en los textos de su ficha; null si no está. */
 export function facebookDescription(id: string, texts: readonly string[]): string | null {
-  const nodes = fbNodes(texts, node => node.id === id && !!node.redacted_description);
-  const text = nodes.map(node => node.redacted_description?.text).find(value => typeof value === "string" && value.trim());
+  const text = facebookItemNode(id, texts)?.redacted_description?.text;
   return typeof text === "string" ? text.trim().slice(0, 4_000) : null;
 }
 
