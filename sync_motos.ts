@@ -22,7 +22,7 @@ dotenv.config({ path: "app/.env", quiet: true });
 
 import { appConnection, appDbConfigured } from "./classes/appdb";
 import { fetchUsdUyuRate } from "./classes/rentals/rate";
-import { availabilityFromCard, dropUnavailableFacebook, loadFacebookUnavailable, recordFacebookAvailability } from "./classes/fbphotos/unavailable";
+import { dropUnavailableFacebook, loadFacebookUnavailable } from "./classes/fbphotos/unavailable";
 import {
   buildMotoCatalog,
   buildMotoModels,
@@ -190,10 +190,9 @@ export async function main(): Promise<void> {
       const context = { dictionary, usdUyu, maxYear: now.getUTCFullYear() + 1, referenceUsd: motoReferenceFrom(ml, usdUyu) };
       const reasons: Record<string, number> = {};
       const accepted: Array<FbMotoResult & { firstSeen: string; lastSeen: string }> = [];
+      // These are the cards currency-autos stored, and it records what each one says (sold, reserved)
+      // when it reads it: replaying them here every hour would re-record stale observations.
       for (const doc of cards) {
-        // A card that says sold is proof (`availabilityFromCard`); the directories hide it by that.
-        const verdict = availabilityFromCard(doc.card);
-        if (verdict) await recordFacebookAvailability(doc.card.id, verdict, "card", doc.lastSeen);
         const result = fbCardToMoto(doc.card, doc.item, doc.lastSeen, context);
         if ("rejected" in result) {
           reasons[result.rejected] = (reasons[result.rejected] ?? 0) + 1;
@@ -274,7 +273,7 @@ export async function main(): Promise<void> {
 
   // A Facebook moto Facebook marks sold, reserved or paused (classes/fbphotos/unavailable.ts) leaves
   // before the dedupe, so the catalogue, the models and the report count the same motos. It stays
-  // stored. Read here, after the card pass above recorded what it saw.
+  // stored.
   const available = dropUnavailableFacebook(sane.kept, dryRun ? new Map() : await loadFacebookUnavailable());
   if (available.dropped) console.log(`[motos] facebook no disponibles fuera: ${available.dropped}`);
 

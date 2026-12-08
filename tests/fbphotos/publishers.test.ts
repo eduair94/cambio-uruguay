@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 const read = (file: string): string => readFileSync(join(__dirname, "..", "..", file), "utf8");
 
 const PUBLISHERS = ["sync_equipar.ts", "sync_movilidad.ts", "sync_cortacesped.ts", "sync_autos.ts", "sync_motos.ts", "sync_computadoras.ts"];
-const READERS = ["classes/autos/facebookRun.ts", "sync_motos.ts", "sync_computadoras.ts"];
+const READERS = ["classes/autos/facebookRun.ts", "sync_computadoras.ts"];
 
 describe("los seis directorios con filas de Facebook", () => {
   for (const file of PUBLISHERS) {
@@ -67,6 +67,12 @@ describe("los lectores que ya ven el estado lo anotan", () => {
     });
   }
 
+  // Motos replays the cards currency-autos stored (`carfbcards`), which autos already recorded when it
+  // read them: recording them again every hour would replay stale observations.
+  it("motos no vuelve a anotar las tarjetas que guardó autos", () => {
+    expect(read("sync_motos.ts")).not.toContain("recordFacebookAvailability(");
+  });
+
   it("las fichas se anotan con el mapeo completo de la página", () => {
     expect(read("classes/autos/facebookRun.ts")).toContain("facebookItemState(");
     expect(read("sync_computadoras.ts")).toContain("facebookItemState(");
@@ -82,15 +88,9 @@ describe("los lectores que ya ven el estado lo anotan", () => {
     expect(autosGate).toBeGreaterThan(0);
     expect(autos.indexOf("recordFacebookAvailability(")).toBeGreaterThan(autosGate);
     expect(autos.indexOf("recordFacebookAvailability(")).toBeLessThan(autos.indexOf("const cards = options.dryRun"));
-    const motos = read("sync_motos.ts");
-    const motosGate = motos.indexOf('if (motoSourceEnabled("facebook") && !dryRun) {');
-    expect(motosGate).toBeGreaterThan(0);
-    expect(motos.indexOf("recordFacebookAvailability(")).toBeGreaterThan(motosGate);
-    expect(motos.indexOf("recordFacebookAvailability(")).toBeLessThan(motos.indexOf("const saved = await saveFbMotos("));
   });
 
   it("las tarjetas sólo prueban lo que dicen explícitamente", () => {
     expect(read("classes/autos/facebookRun.ts")).toContain("availabilityFromCard(");
-    expect(read("sync_motos.ts")).toContain("availabilityFromCard(");
   });
 });

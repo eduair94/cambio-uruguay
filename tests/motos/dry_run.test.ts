@@ -328,7 +328,7 @@ describe("sync_motos main()", () => {
     expect(rows.find(row => row.key === advert)).toMatchObject({ source: "facebook", currencyInferred: true });
   });
 
-  it("una moto de Facebook vendida, reservada o pausada no sale; la tarjeta vendida se anota", async () => {
+  it("una moto de Facebook vendida, reservada o pausada no sale; las tarjetas no se vuelven a anotar", async () => {
     process.env.APP_MONGO_URI = "mongodb://fake-app-db/test";
     setArgv("--fast");
     loadStoredMotosMock.mockResolvedValue([stored("MLU1"), stored("MLU5"), stored("MLU6")]);
@@ -341,8 +341,8 @@ describe("sync_motos main()", () => {
     loadFbMotoCardsMock.mockResolvedValue([card("987654321", false), card("555555555", true)]);
     loadFacebookUnavailableMock.mockResolvedValue(new Map([["987654321", { state: "reserved", since: null }]]));
     await expect(main()).resolves.toBeUndefined();
-    expect(recordFacebookAvailabilityMock).toHaveBeenCalledTimes(1);
-    expect(recordFacebookAvailabilityMock).toHaveBeenCalledWith("555555555", "sold", "card", NOW);
+    // currency-autos anota cada tarjeta cuando la lee; motos sólo relee las que ya guardó.
+    expect(recordFacebookAvailabilityMock).not.toHaveBeenCalled();
     const [rows] = publishMotoCatalogMock.mock.calls[0] as [Array<{ key: string }>, unknown];
     expect(rows.map(row => row.key)).not.toContain(["fb", "987654321"].join("-"));
     expect(rows.some(row => row.key.startsWith("ml-"))).toBe(true);
