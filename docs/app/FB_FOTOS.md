@@ -95,7 +95,7 @@ Desde el 8/12/2026 cada lectura de la ficha guarda en `fbitemphotos` si el aviso
 | campo | qué |
 |---|---|
 | `state` | `live`, `sold`, `reserved` o `paused`. De la ficha: `isSold` → vendido; si no, `isPending` → reservado; si no, `!isLive` o `isHidden` → pausado; si no, vivo (`facebookItemState`, `classes/facebook/item.ts`). |
-| `stateSince` | cuándo lo vimos pasar a ese estado (ISO). Sólo cambia cuando cambia `state`: una relectura que lo confirma lo deja como está. |
+| `stateSince` | cuándo lo vimos pasar a ese estado (ISO). Sólo cambia cuando cambia el `state` **guardado**: el estado se escribe con una actualización condicional (`saveRead`, sólo si lo guardado es otro), así que una relectura que lo confirma lo deja como está, y si un lector de tarjetas anotó el mismo estado mientras la corrida leía, la fecha que puso él se queda (una sola fecha = un solo aviso a quien lo sigue). |
 | `gone` | se conserva (= `state` distinto de `live`) para los lectores de antes. |
 | `title` | el título del aviso, hasta 120 caracteres (cortado por carácter, no por unidad UTF-16, para no partir un emoji). |
 
@@ -108,13 +108,13 @@ Reglas:
 
 ### Se esconde al instante
 
-Apenas la lectura ve que un aviso cambió de estado, el job marca **las filas de ese aviso en las tres colecciones que guardan filas**: `$set` de `unavailable: { state, since }` en `equiparlistings`, `movilidadlistings` y `cortacespedlistings` (`listingId: "fb:<id>"`, `markListingRows` en `classes/fbphotos/store.ts`), y `$unset` si una relectura lo encuentra vivo de nuevo. Se marca cuando el estado cambia, no cuando se repite. Si marcar falla se cuenta (`markFailures`) y la corrida sigue: esas filas dejan de reescribirse (la cosecha ya no las trae) y salen con la ventana de `lastSeen`, y las bandas y conteos ya no las cuentan porque los publicadores las sacaron antes de calcular.
+Apenas la lectura ve que un aviso cambió de estado, el job marca **las filas de ese aviso en las tres colecciones que guardan filas**: `$set` de `unavailable: { state, since }` en `equiparlistings`, `movilidadlistings` y `cortacespedlistings` (`listingId: "fb:<id>"`, `markListingRows` en `classes/fbphotos/store.ts`), y `$unset` si una relectura lo encuentra vivo de nuevo. Se marca cuando el estado cambia, no cuando se repite. La marca se decide contra el documento como estaba al escribir, no contra la foto que la corrida cargó al empezar. Si marcar falla se cuenta (`markFailures`) y la corrida sigue: **la próxima corrida de cada publicador la repara** (ver abajo), en los dos sentidos.
 
 Las tres colecciones de catálogo (`carcatalog`, `motocatalog`, `computercatalog`) **no se marcan**: se reemplazan enteras en cada reconstrucción y un campo escrito sobre una fila se perdería en la siguiente. El aviso sale de ellas en la reconstrucción horaria siguiente (autos :29, motos :44, computadoras :03). Las filas privadas desde las que se arman (`carlistings`, `motolistings`, `computerlistings`) tampoco se marcan: el registro del aviso es `fbitemphotos`. Cortadoras se reconstruye una vez por día, así que ahí la marca inmediata es la que cuenta.
 
 ### Un solo veredicto
 
-`classes/fbphotos/unavailable.ts` es el único lugar donde se decide qué es «no disponible», y lo usan los seis publicadores y los tres lectores:
+`classes/fbphotos/unavailable.ts` es el único lugar donde se decide qué es «no disponible», y lo usan los seis publicadores y los dos lectores:
 
 - `loadFacebookUnavailable()`: mapa id → `{ state, since }` de todo lo que no es `live` (los `gone` sin `state` valen `paused`). **Una lectura fallida es un mapa vacío** y una línea en el log con el nombre del error: nunca un directorio vacío.
 - `dropUnavailableFacebook(rows, map, idOf?)`: saca las filas cuyo id está en el mapa; lo que no es un aviso de Facebook se queda siempre.
@@ -122,7 +122,9 @@ Las tres colecciones de catálogo (`carcatalog`, `motocatalog`, `computercatalog
 
 Los **seis publicadores** (`sync_equipar`, `sync_movilidad`, `sync_cortacesped`, `sync_autos`, `sync_motos`, `sync_computadoras`) leen el mapa una vez por corrida y sacan lo no disponible **antes de calcular nada** (la guarda de unidad, las cohortes, las bandas, los conteos, las oportunidades, el catálogo, el historial de precios): lista, números y bandas salen del mismo veredicto. Las filas privadas de autos, motos y computadoras siguen guardadas; sólo no entran al catálogo público ni a sus agregados. En computadoras, los precios de piezas usadas de los últimos 30 días siguen contando una máquina vendida (fue un precio real). `tests/fbphotos/publishers.test.ts` vigila que cada publicador cargue el mapa, lo aplique antes de armar el catálogo y lo diga en el log.
 
-Los **tres lectores** anotan lo que ya veían, sin cambiar su propia regla de retiro: autos (tarjeta y ficha, `classes/autos/facebookRun.ts`), motos (la tarjeta de `carfbcards`, en `sync_motos.ts`) y computadoras (la ficha, `readFacebookDetails`). Ninguno anota en un `--dry-run`.
+En las tres colecciones de filas que sobreviven a una cosecha (equipar, movilidad, cortadoras) el publicador además **reafirma el veredicto en cada corrida**: guardar una fila le saca la marca (`$unset: { unavailable: "" }` en `equiparListingUpsert`, que usan las tres; la fila pasó el filtro, así que está viva o sin veredicto) y, después de guardar, las filas que sacó vuelven a marcarse con el `{ state, since }` del mapa (`markDroppedFacebookRows`, una escritura en lote por colección, nunca lanza). Así una marca que el job de fotos no pudo escribir, o que escribió fuera de orden con un lector de tarjetas, se arregla sola en la corrida siguiente: un aviso vivo no queda escondido hasta su próximo cambio de estado. No corre en `--dry-run` (las dos que lo tienen salen antes de guardar).
+
+Los **dos lectores** anotan lo que ya veían, sin cambiar su propia regla de retiro: autos (tarjeta y ficha, `classes/autos/facebookRun.ts`) y computadoras (la ficha, `readFacebookDetails`). Ninguno anota en un `--dry-run`. Motos no anota: relee cada hora las tarjetas de `carfbcards` que autos ya anotó al leerlas, y volver a anotarlas repetiría observaciones viejas; sólo saca lo no disponible antes de armar su catálogo.
 
 Del lado del app, las APIs de equipar y movilidad (`equiparProductosMatch`), de cortadoras (`cortacespedMatch`) y el sommier suman `unavailable: null` a su filtro base (en Mongo `null` encuentra también el campo ausente, así que las filas viejas no desaparecen); `app/tests/unit/unavailableFilter.test.ts` falla si una lectura de esas colecciones se escribe sin él. Los catálogos de autos, motos y computadoras no lo necesitan: el aviso ya no está.
 

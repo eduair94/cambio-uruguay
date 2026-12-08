@@ -101,9 +101,15 @@ sin colecciones nuevas.
   La tarjeta lleva el título, el estado y «Precio cuando empezaste a seguirlo». **No hay enlace por
   aviso**: un aviso vendido no tiene página propia y el directorio ya lo soltó; el correo y el push
   llevan sólo el botón al directorio («Ver avisos parecidos»). El título pasa por el mismo escapado
-  que el resto del correo (viene del navegador).
+  que el resto del correo (viene del navegador). El **push nombra el aviso** («Se vendió: <título>» /
+  «Lo reservaron: <título>», en/pt «Sold:», «Reserved:», «Vendido:», «Reservado:»; texto plano,
+  hasta 120 caracteres, `listingWatchPushLine`): quien sigue hasta 60 avisos no tiene otra forma de
+  saber cuál, porque el push abre el directorio. Con varios eventos nombra el vendido y suma «y N más».
 - **Después de vendido se desactiva sola**: cuando el lote está completo y al menos un canal salió
-  bien, `endListingWatchIfSold` deja `active: false` y sube la revisión, como una pausa. Tras
+  bien, `endListingWatchIfSold` deja `active: false` y sube la revisión, como una pausa. Corre sin
+  volver a mirar el lease: la escritura ya está protegida por revisión y `active`, y un lease perdido
+  entre completar el lote y desactivar dejaba el seguimiento activo para siempre
+  (`tests/unit/listingWatchRunner.test.ts`). Tras
   «reservado» sigue activa: si después se vende, avisa otra vez; si vuelve a estar vivo, no avisa. En
   la cuenta, una suscripción terminada así figura como pausada.
 - **El botón** (`components/directory/WatchSaleButton.vue`): en la vista rápida de un aviso de

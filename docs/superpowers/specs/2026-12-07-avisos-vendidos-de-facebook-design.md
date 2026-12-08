@@ -270,15 +270,24 @@ Lo que quedó distinto de lo escrito arriba; lo construido está en `docs/app/FB
   caracteres) para nombrar el aviso en el mensaje a quien lo sigue.
 - **§3a**: la marca inmediata sólo va en las tres colecciones de filas (ver arriba).
 - **§3b**: los publicadores de equipar, movilidad y cortadoras sacan la fila del cálculo **antes** de
-  armarlo (no la guardan «con `unavailable` puesto»): la marca que ya puso el job es la que esconde la
-  fila guardada, y la fila no se reescribe más. Las filas privadas de autos, motos y computadoras no se
-  marcan.
+  armarlo (no la guardan «con `unavailable` puesto»). Después de guardar reafirman el veredicto: las
+  filas guardadas pierden la marca (`$unset` en el upsert compartido) y las que sacaron se vuelven a
+  marcar con el `{ state, since }` del mapa, así que una marca que el job de fotos no pudo escribir,
+  o que escribió fuera de orden, se repara en la corrida siguiente en los dos sentidos. Las filas
+  privadas de autos, motos y computadoras no se marcan.
+- **§1**: `stateSince` se decide contra el documento guardado en el momento de escribir (escritura
+  condicional), no contra la foto que la corrida cargó al empezar: un lector de tarjetas que anotó el
+  mismo estado en el medio conserva su fecha y quien sigue el aviso recibe un solo aviso.
+- **§3b, lectores**: motos no anota las tarjetas de `carfbcards` (las anota autos al leerlas; motos
+  las relee cada hora con su fecha vieja).
+- **§4**: la comparación de guardados nunca propone de entrada un aviso no disponible.
 - **§3c**: el sitemap y `movilidad/[categoria]` no cambiaron (leen colecciones de resumen o no filtran
   `suspect`). Se sumó el filtro al sommier.
 - **§4**: `/api/facebook/estado` responde `public, max-age=300` (caché de 5 min, como pide la restricción
   global).
 - **§5**: la frecuencia de un aviso seguido es siempre `hourly`; el tope de 60 se cuenta aparte del de
-  20 búsquedas; no hay enlace por aviso en el mensaje, sólo el botón al directorio; el botón va debajo
+  20 búsquedas; no hay enlace por aviso en el mensaje, sólo el botón al directorio (el push dice
+  «Se vendió: <título>», como pide «Qué dice»); el botón va debajo
   del precio de la vista rápida y no junto a «Guardar» (el pie del teléfono es una grilla fija de
   cuatro botones), y al tocarlo guarda el aviso.
 - **§6**: el resumen del job suma `watched`, `becameUnavailable`, `cameBack`, `rowsMarked`,

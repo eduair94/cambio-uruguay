@@ -123,7 +123,8 @@ Ejemplo corto: `pages/motos-usadas-uruguay/index.vue`.
   de `localStorage`, a `GET /api/facebook/estado?ids=` (hasta 60 ids de Facebook, `public, max-age=300`,
   sin registrar nada; un guardado de otra fuente no tiene id y no se pregunta). El panel de guardados
   (`SavedPanel.vue`) pone la etiqueta (`FacebookStateChip.vue`) y manda al final lo no disponible, sin
-  quitarlo; `UnavailableNotice.vue` avisa arriba de la lista, una vez por `id~estado`, y abrir la
+  quitarlo, y nunca lo propone para comparar (`compareSelection`; si la persona lo marca a mano, se
+  queda); `UnavailableNotice.vue` avisa arriba de la lista, una vez por `id~estado`, y abrir la
   lista lo da por visto. «Mi lista» de equipar usa lo mismo para sus propias líneas.
 - `components/directory/WatchSaleButton.vue`: «Avisarme si se vende», debajo del precio de la vista
   rápida de un aviso de Facebook (`QuickView` recibe el `watch-feed` de `ReviewQuickView`, que es el
