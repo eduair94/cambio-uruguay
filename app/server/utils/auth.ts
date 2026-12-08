@@ -34,3 +34,12 @@ export async function requireUser(event: H3Event): Promise<AuthedUser> {
     throw createError({ statusCode: 401, statusMessage: 'Invalid token' })
   }
 }
+
+/** Igual que {@link requireUser}, pero sin sesión devuelve `null` en vez de 401 (páginas públicas). */
+export async function optionalUser(event: H3Event): Promise<AuthedUser | null> {
+  try {
+    return await requireUser(event)
+  } catch {
+    return null
+  }
+}
