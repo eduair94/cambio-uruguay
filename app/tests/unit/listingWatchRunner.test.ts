@@ -3,6 +3,8 @@
 // after the outbox completed (the deactivation is guarded by revision and `active` itself, so it
 // must not wait on the lease: a lost lease there left a sold watch active forever).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+// vi.mock is hoisted above the imports, so the runner loads with the mocks in place.
+import { runRentalAlerts } from '../../server/utils/rentalAlertRunner'
 
 const ALERT_ID = 'a'.repeat(24)
 
@@ -77,9 +79,6 @@ vi.mock('../../server/models/RentalAlertOutbox', () => ({
     },
   },
 }))
-
-// vi.mock is hoisted above the imports, so the runner loads with the mocks in place.
-import { runRentalAlerts } from '../../server/utils/rentalAlertRunner'
 
 const channel = (status: 'pending' | 'skipped') => ({
   status,
