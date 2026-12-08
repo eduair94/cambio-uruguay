@@ -250,6 +250,43 @@ describe('the button', () => {
     expect(begin).not.toHaveBeenCalled()
   })
 
+  describe('following an advert also saves it', () => {
+    it('asks to save on the tap, before the dialog and even if the dialog cannot open', async () => {
+      const order: string[] = []
+      const begin = vi.fn().mockImplementation(async () => {
+        order.push('begin')
+        throw new Error('rules did not load')
+      })
+      const { component } = load(begin)
+      const host = mount(component, { ...props, onSave: () => order.push('save') })
+      await flush()
+      button(host)!.click()
+      await flush()
+      // The login redirect unloads the quick view: saving after the alert exists would be too late.
+      expect(order).toEqual(['save', 'begin'])
+    })
+
+    it('does not save again, and so never unsaves, what is already saved', async () => {
+      const onSave = vi.fn()
+      const { component, begin } = load()
+      const host = mount(component, { ...props, saved: true, onSave })
+      await flush()
+      button(host)!.click()
+      await flush()
+      expect(onSave).not.toHaveBeenCalled()
+      expect(begin).toHaveBeenCalledTimes(1)
+    })
+
+    it('saves nothing where there is no button', async () => {
+      const onSave = vi.fn()
+      const { component } = load()
+      const host = mount(component, { ...props, unavailable: true, onSave })
+      await flush()
+      expect(button(host)).toBeNull()
+      expect(onSave).not.toHaveBeenCalled()
+    })
+  })
+
   it('says so when the dialog could not be prepared', async () => {
     const { component } = load(vi.fn().mockRejectedValue(new Error('rules did not load')))
     const host = mount(component, props)
@@ -292,6 +329,10 @@ describe('wiring', () => {
     expect(shell).toMatch(/<DirectoryWatchSaleButton[\s\S]*?:item="facebookId"/)
     expect(shell).toMatch(/:feed="watchFeed"/)
     expect(shell).toMatch(/:unavailable="facebook\?\.status === 'gone'"/)
+    // Following also saves: the shell hands over whether it is saved and runs its own Guardar path.
+    expect(shell).toMatch(
+      /<DirectoryWatchSaleButton[\s\S]*?:saved="saved"\s+@save="emit\('save', false\)"/
+    )
     expect(read('components/directory/ReviewQuickView.vue')).toContain(':watch-feed="review.feed"')
   })
 

@@ -351,6 +351,8 @@
             :price="cardPrice"
             :picture="gallery[0]"
             :unavailable="facebook?.status === 'gone'"
+            :saved="saved"
+            @save="emit('save', false)"
           />
           <!-- Lo que este directorio tiene para decir antes de la ficha de datos (en alquileres,
                el barrio frente a los demás: lo que ningún portal dice va arriba de lo que todos dicen). -->

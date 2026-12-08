@@ -1,6 +1,8 @@
 <!-- «Avisarme si se vende» en la vista rápida de un aviso de Facebook (docs/app/RENTAL_ALERTS.md,
      tipo `listing-watch`). Sólo arma lo que el aviso muestra y se lo da al diálogo de alertas, que
-     ya sabe pedir la sesión, los canales y retomar el borrador después del login. -->
+     ya sabe pedir la sesión, los canales y retomar el borrador después del login. Seguir un aviso
+     también lo guarda (spec §5): al tocar y no al crearse la alerta, porque el login recarga la
+     página y la vista rápida ya no está para guardarlo. Nunca lo saca de guardados. -->
 <template>
   <template v-if="visible">
     <VBtn
@@ -35,6 +37,12 @@ const props = defineProps<{
   picture?: string | null
   /** Facebook ya lo dio por vendido, reservado o pausado: seguirlo no avisaría de nada. */
   unavailable?: boolean
+  /** El aviso ya está en guardados: tocar no lo guarda otra vez (guardar alterna). */
+  saved?: boolean
+}>()
+const emit = defineEmits<{
+  /** Pide guardar el aviso; quien tiene su Guardar lo hace por el mismo camino. */
+  save: []
 }>()
 
 const { t } = useI18n({
@@ -64,6 +72,7 @@ const visible = computed(
 )
 
 function start() {
+  if (!props.saved) emit('save')
   alerts
     .begin(
       'listing-watch',
