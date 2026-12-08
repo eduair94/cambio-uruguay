@@ -131,6 +131,10 @@ export async function revealIcPhone(page: Page, timeoutMs = 8000): Promise<{ ans
       while (!wa && Date.now() < deadline) await sleep(150);
     }
     if (wa) return { answer: "ui_whatsapp", phone: wa };
+    // En venta el gesto abre un modal y no navega: el número queda escrito en la página, no en `wa.me`.
+    const modal = await page.evaluate(() => document.body.innerText).catch(() => "");
+    const inModal = numberIn(modal);
+    if (inModal) return { answer: "ui_whatsapp", phone: inModal };
 
     // Sin WhatsApp (o el botón no respondió): el teléfono fijo, que se escribe en la tarjeta.
     const called = await page.evaluate(() => {
