@@ -331,6 +331,7 @@ FIRST VIEWPORT: What it is, the censored-number notice, the filters, then the ta
 
 <script setup lang="ts">
 import type { LeadRow } from '~/utils/propertyLeads'
+import { VDataTableServer, VPagination } from 'vuetify/components'
 
 const CENSOR_NOTE =
   'Se ve el prefijo y los últimos dígitos, suficiente para reconocer un número que ya tenés.'
@@ -522,16 +523,49 @@ async function download() {
   }
 }
 
+useSeoMeta({
+  title: 'Contactos inmobiliarios de Uruguay',
+  description:
+    'Teléfonos de inmobiliarias de Uruguay por zona, tipo y precio. Con el aporte sin anuncios se ven completos.',
+})
 useHead({
-  title: 'Contactos inmobiliarios de Uruguay — teléfonos para leads',
-  meta: [
+  link: [{ rel: 'canonical', href: 'https://cambio-uruguay.com/contactos-inmobiliarios-uruguay' }],
+  script: [
     {
-      name: 'description',
-      content:
-        'Teléfonos de inmobiliarias que publican en Uruguay, filtrables por operación, zona, tipo, precio y anunciante. Con el aporte sin anuncios se ven completos y se descargan.',
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'Dataset',
+            name: 'Contactos de inmobiliarias de Uruguay',
+            description:
+              'Teléfonos de inmobiliarias que publican avisos en Uruguay, con operación, zona, tipo, precio y anunciante.',
+            spatialCoverage: 'Uruguay',
+            isAccessibleForFree: true,
+            creator: { '@type': 'Organization', name: 'Cambio Uruguay' },
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: 'Inicio',
+                item: 'https://cambio-uruguay.com/',
+              },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: 'Contactos inmobiliarios',
+                item: 'https://cambio-uruguay.com/contactos-inmobiliarios-uruguay',
+              },
+            ],
+          },
+        ],
+      }),
     },
   ],
-  link: [{ rel: 'canonical', href: 'https://cambio-uruguay.com/contactos-inmobiliarios-uruguay' }],
 })
 
 onMounted(() =>
@@ -579,7 +613,7 @@ onBeforeUnmount(() => {
   margin-top: 18px;
   font-size: 0.82rem;
   line-height: 1.6;
-  color: rgb(var(--v-theme-on-surface-variant));
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .lead-phone {
   display: flex;
@@ -589,7 +623,7 @@ onBeforeUnmount(() => {
 }
 .lead-phone__value.is-masked {
   font-variant-numeric: tabular-nums;
-  color: rgb(var(--v-theme-on-surface-variant));
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .lead-card {
   padding: 10px 2px;
@@ -612,6 +646,6 @@ onBeforeUnmount(() => {
 .lead-card__price {
   margin: 0;
   font-size: 0.85rem;
-  color: rgb(var(--v-theme-on-surface-variant));
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 </style>

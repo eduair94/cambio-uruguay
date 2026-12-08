@@ -138,6 +138,7 @@ describe('the navigation model has no dead links', () => {
       '/autos-usados-uruguay/comparar',
       '/bicicletas-electricas-uruguay/comparar',
       '/contactos-comerciales',
+      '/contactos-inmobiliarios-uruguay',
       '/cuenta',
       '/cuenta/sin-publicidad',
       '/descuentos-con-tarjeta-uruguay/cerca-de-mi',
