@@ -167,6 +167,8 @@ const LIGHT = [
   '/autos-usados-uruguay/comparar',
   // El comparador de avisos de motos (23/11/2026): la misma herramienta, la misma unidad única.
   '/motos-usadas-uruguay/comparar',
+  // La mesa de leads: el visitante filtra y lee la tabla; una sola unidad, después.
+  '/contactos-inmobiliarios-uruguay',
   '/',
   // Un planificador es un instrumento: una sola unidad, que no se meta en la tabla.
   '/meal-prep-uruguay',
