@@ -44,6 +44,7 @@ import { applyFacebookCurrency, currencyInferred, facebookCurrencyReference } fr
 import { EQUIPAR_STORE_KEYS, EQUIPAR_STORE_QUERIES } from "./classes/equipar/budget";
 import { mergeStoreSnapshot } from "./classes/equipar/storeSnapshot";
 import { recordPricewatch } from "./classes/pricewatch/record";
+import { dropUnavailableFacebook, loadFacebookUnavailable, markDroppedFacebookRows } from "./classes/fbphotos/unavailable";
 
 /**
  * How many MercadoLibre searches and Marketplace searches one run may spend.
@@ -129,9 +130,16 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
+  // A Marketplace advert Facebook marks sold, reserved or paused (classes/fbphotos/unavailable.ts)
+  // leaves before anything is built, so the bands, the directory and pricewatch see the same set.
+  // Read after the harvest, which takes up to 75 minutes: the freshest verdict.
+  const unavailable = await loadFacebookUnavailable();
+  const available = dropUnavailableFacebook(harvest.listings, unavailable);
+  if (available.dropped) console.log(`[equipar] facebook no disponibles fuera: ${available.dropped}`);
+
   // Backstop for the NEXT store whose declared unit or currency lies (TYT's lying currency is read
   // off its rendered price in the adapter — see classes/retail/unitGuard.ts for the story).
-  const guarded = applyUnitGuard(harvest.listings, usdUyu);
+  const guarded = applyUnitGuard(available.kept, usdUyu);
   for (const drop of guarded.dropped) {
     console.log(
       `[equipar] unidad: ${drop.sellerKey} en ${drop.spec} mediana $${drop.storeMedianUyu} contra $${drop.mlMedianUyu} de ML — descartada`
@@ -215,6 +223,10 @@ async function main(): Promise<void> {
     console.log(
       `[equipar] avisos: ${saved.written} escritos, ${saved.pruned} podados, ${built.rejected} rechazados por la banda, ${built.suspect} sospechosos`
     );
+    // Saving unmarked the rows kept; the ones dropped get their verdict back, so a mark the photo
+    // job failed to write (or wrote out of order) is repaired by this run (fbphotos/unavailable.ts).
+    const remarked = await markDroppedFacebookRows("equiparlistings", available.droppedIds, unavailable);
+    if (remarked) console.log(`[equipar] facebook no disponibles marcadas: ${remarked}`);
   } catch (error) {
     console.error("[equipar] no se pudo guardar el directorio de avisos", error);
   }

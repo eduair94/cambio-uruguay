@@ -178,6 +178,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
             @update:model-value="value => navigate({ ...query, orden: value, pagina: 1 })"
           />
         </div>
+        <DirectoryUnavailableNotice :review="review" />
         <DirectoryHiddenNotice
           v-if="payload.items.length"
           :items="review.hidden.items.value"

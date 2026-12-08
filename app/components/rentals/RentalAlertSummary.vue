@@ -17,6 +17,7 @@ import { normalizeOpportunityQuery } from '~/utils/propertyOpportunityQuery'
 import { MUTUALISTA_SEDES } from '~/utils/mutualistaSedes'
 import type { RentalAlertKind } from '~/utils/rentalAlerts'
 import { isListingAlertKind, listingAlertChips } from '~/utils/listingAlerts'
+import { isListingWatchFeed, listingWatchChips } from '~/utils/listingWatch'
 
 const props = withDefaults(
   defineProps<{
@@ -37,11 +38,27 @@ const ALL_LABEL: Record<RentalAlertKind, string> = {
   'car-search': 'allCars',
   'moto-search': 'allMotos',
   'sale-search': 'allSales',
+  'listing-watch': 'followedListing',
 }
-/** Listing directories: the same chips the page shows above its results. */
-const chips = computed(() =>
-  isListingAlertKind(props.kind) ? listingAlertChips(props.kind, props.filters, locale.value) : []
-)
+/**
+ * Listing directories: the same chips the page shows above its results. A followed advert has no
+ * search to show: its chips are what it was (title, price, directory).
+ */
+const chips = computed(() => {
+  if (props.kind === 'listing-watch') {
+    const feed = props.filters.feed
+    return listingWatchChips(
+      props.filters,
+      locale.value,
+      isListingWatchFeed(feed) ? t(`watchFeed-${feed}`) : ''
+    )
+  }
+  return isListingAlertKind(props.kind)
+    ? listingAlertChips(props.kind, props.filters, locale.value)
+    : []
+})
+/** Kinds whose chips come ready-made, not from the rental/opportunity rows below. */
+const hasChips = computed(() => props.kind === 'listing-watch' || isListingAlertKind(props.kind))
 const number = (n: number) =>
   new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(n)
 /** Filtros cuyo valor ya dice qué es: «Montevideo», «Apartamento», «Con garaje». */
@@ -55,7 +72,7 @@ const SPEAKS_ALONE = new Set([
 ])
 const rows = computed(() => {
   const result: { label: string; value: string; alone?: boolean }[] = []
-  if (isListingAlertKind(props.kind)) return result
+  if (hasChips.value) return result
   const availability = rentalAvailabilityCopy(locale.value)
   const addAvailability = (value: 'all' | 'hide_multiple' | 'hide_any') => {
     if (value !== 'all') result.push({ label: availability.filter, value: availability[value] })
@@ -146,7 +163,7 @@ const rows = computed(() => {
 
 const expanded = ref(false)
 const labels = computed(() => {
-  const filters = isListingAlertKind(props.kind)
+  const filters = hasChips.value
     ? chips.value
     : rows.value.map(row => (row.alone ? row.value : `${row.label}: ${row.value}`))
   return [...(filters.length ? filters : [t(ALL_LABEL[props.kind])]), props.extra].filter(Boolean)

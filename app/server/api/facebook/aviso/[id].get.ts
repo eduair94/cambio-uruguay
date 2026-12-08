@@ -30,6 +30,9 @@ export default defineEventHandler(async event => {
         readAt: 1,
         found: 1,
         gone: 1,
+        // El motivo (vendido, reservado, pausado): la vista rápida lo nombra. Un documento anterior
+        // a los estados sólo trae `gone`.
+        state: 1,
         'photos.name': 1,
         'photos.width': 1,
         'photos.height': 1,

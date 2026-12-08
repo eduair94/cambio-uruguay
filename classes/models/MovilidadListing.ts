@@ -56,6 +56,11 @@ const MovilidadListingSchema = new Schema(
     // El modelo al que pertenece el aviso (classes/movilidad/models/), para enlazar la tarjeta con
     // /monopatines-electricos-uruguay/<modelo>. Lo escribe sólo `sync_movilidad_specs.ts`.
     modelSlug: { type: String, default: null },
+    // A Facebook item that is no longer on offer (sold, reserved, paused): { state, since }. Set and
+    // unset with a raw update by `currency-fb-photos` (classes/fbphotos/store.ts markListingRowsUpdate),
+    // and every directory read leaves it out with `unavailable: null`, which matches the absent field.
+    // Declared so the app's copy of this schema (app/server/models) stays in parity.
+    unavailable: { type: Schema.Types.Mixed, default: undefined },
   },
   { timestamps: true }
 );

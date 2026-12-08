@@ -1,10 +1,11 @@
 // Reading the directories and writing `fbitemphotos` (APP DB).
 import { appConnection } from "../appdb";
-import type { FacebookItem } from "../facebook/item";
-import { facebookItemGone } from "../facebook/item";
+import type { FacebookItem, FacebookItemState } from "../facebook/item";
+import { facebookItemGone, facebookItemState } from "../facebook/item";
 import { FbItemPhotoModel } from "../models/FbItemPhoto";
 import { rentalDescription } from "../rentals/details";
 import { retryDelayDays, type QueueDoc } from "./queue";
+import { effectiveState } from "./state";
 import { FB_DIRECTORY_SOURCES, FB_ROW_PROJECTION, freshCutoff, mergeListed } from "./sources";
 import type { FbItemPhotoDocument, ListedItem, StoredPhoto } from "./types";
 
@@ -29,24 +30,33 @@ export async function loadListedItems(now: Date): Promise<{ listed: Map<string, 
 }
 
 export async function loadQueueDocs(): Promise<Map<string, QueueDoc & { photos: StoredPhoto[]; failures: number }>> {
-  const docs = (await FbItemPhotoModel.find({}, { _id: 0, id: 1, readAt: 1, found: 1, gone: 1, nextTryAt: 1, requestedAt: 1, photos: 1, failures: 1 })
+  const docs = (await FbItemPhotoModel.find({}, { _id: 0, id: 1, readAt: 1, found: 1, gone: 1, state: 1, stateSince: 1, nextTryAt: 1, requestedAt: 1, photos: 1, failures: 1 })
     .maxTimeMS(60_000)
     .lean()) as unknown as Array<QueueDoc & { photos: StoredPhoto[]; failures: number }>;
   return new Map(docs.map(doc => [doc.id, doc]));
 }
 
-/** What one read leaves in the document. `previousFailures` counts the failed reads before it. */
+/** What the document says before this read: the failed reads in a row. */
+export interface PreviousRead {
+  failures: number;
+}
+
+/**
+ * What one read leaves in the document, given what the document said before it. The date the state
+ * began is not decided here but by `saveRead`, against what is stored at the moment of the write.
+ */
 export function readUpdate(
   item: FacebookItem,
   photos: StoredPhoto[] | null,
-  previousFailures: number,
+  previous: PreviousRead,
   now: Date,
 ): Partial<FbItemPhotoDocument> {
+  const state = facebookItemState(item);
   const gone = facebookItemGone(item);
   // A page without the listing, or a live listing whose photos could not be copied, is a failure:
-  // it is read again later and what an earlier read stored stays.
-  if (!item.found || (!gone && photos === null)) {
-    const failures = previousFailures + 1;
+  // it is read again later and what an earlier read stored stays, the state included.
+  if (state === null || (!gone && photos === null)) {
+    const failures = previous.failures + 1;
     return { readAt: item.readAt, found: false, failures, nextTryAt: new Date(now.getTime() + retryDelayDays(failures) * 86_400_000).toISOString() };
   }
   const brand = item.attributes.find(attribute => /^(?:marca|brand)$/i.test(attribute.name))?.label ?? null;
@@ -54,6 +64,9 @@ export function readUpdate(
     readAt: item.readAt,
     found: true,
     gone,
+    state,
+    // By code point: a UTF-16 slice can keep half of an emoji, which the notice would print as garbage.
+    title: item.title ? Array.from(item.title).slice(0, 120).join("") : null,
     ...(photos ? { photos } : {}),
     description: rentalDescription(item.description ?? "", 2_000) || null,
     condition: item.condition,
@@ -64,12 +77,117 @@ export function readUpdate(
   };
 }
 
-export async function saveRead(id: string, update: Partial<FbItemPhotoDocument>): Promise<void> {
-  await FbItemPhotoModel.updateOne({ id }, { $set: update, $setOnInsert: { id } }, { upsert: true });
+/** A state a read moved the document out of, and the date the new one began. */
+export interface StateMove {
+  before: FacebookItemState;
+  since: string;
+}
+
+/**
+ * Saves one read. The state goes in a second, conditional write that matches only a document in
+ * another state (or one without a date), so `stateSince` moves only when the STORED state changes:
+ * a card reader that recorded the same state while this run was reading keeps its date, and the
+ * watcher gets one event, not two (`<id>~<state>~<stateSince>` is the event id). Returns the state
+ * the document was in when it moved, read from the document itself and not from the run's
+ * snapshot, or null when the read changed no state (a failed read, or the same state again).
+ */
+export async function saveRead(id: string, update: Partial<FbItemPhotoDocument>, now: Date): Promise<StateMove | null> {
+  const { state, gone, stateSince: _decidedHere, ...rest } = update;
+  await FbItemPhotoModel.updateOne({ id }, { $set: rest, $setOnInsert: { id } }, { upsert: true });
+  if (!state) return null;
+  const since = now.toISOString();
+  const before = (await FbItemPhotoModel.findOneAndUpdate(
+    { id, $or: [{ state: { $ne: state } }, { stateSince: null }] },
+    { $set: { state, gone, stateSince: since } },
+    { projection: { _id: 0, state: 1, gone: 1 }, returnDocument: "before" },
+  ).lean()) as { state?: FacebookItemState | null; gone?: boolean } | null;
+  return before ? { before: effectiveState(before), since } : null;
 }
 
 export async function deleteDocs(ids: readonly string[]): Promise<void> {
   if (ids.length) await FbItemPhotoModel.deleteMany({ id: { $in: [...ids] } });
+}
+
+/** Empties the photos of records the prune keeps (their B2 files are already gone). */
+export async function dropPhotos(ids: readonly string[]): Promise<void> {
+  if (ids.length) await FbItemPhotoModel.updateMany({ id: { $in: [...ids] } }, { $set: { photos: [] } });
+}
+
+/**
+ * The directories whose rows outlive a harvest, so a mark set now is what the API filters on until
+ * the next one. The catalogs that are rebuilt whole (autos, motos, computadoras) get the verdict
+ * from their publisher instead.
+ */
+export const LISTING_ROW_COLLECTIONS = ["equiparlistings", "movilidadlistings", "cortacespedlistings"] as const;
+
+export type ListingRowCollection = (typeof LISTING_ROW_COLLECTIONS)[number];
+
+export interface ListingRowMark {
+  state: Exclude<FacebookItemState, "live">;
+  /** Null only for a record read before the state was dated (a legacy `gone` one). */
+  since: string | null;
+}
+
+/** The update for the rows of one item: the mark while it is unavailable, none once it is live. */
+export function markListingRowsUpdate(mark: ListingRowMark | null): Record<string, unknown> {
+  return mark ? { $set: { unavailable: { state: mark.state, since: mark.since } } } : { $unset: { unavailable: "" } };
+}
+
+/**
+ * Marks (or unmarks) the directory rows of one Facebook item, so a sold item leaves the directory
+ * within minutes and not at the next harvest. An id can be in more than one directory. Every
+ * collection is tried even if one fails, and then the failure is thrown: the caller counts it.
+ */
+export async function markListingRows(id: string, mark: ListingRowMark | null): Promise<number> {
+  const db = appConnection().db!;
+  const update = markListingRowsUpdate(mark);
+  let modified = 0;
+  let failure: unknown = null;
+  for (const name of LISTING_ROW_COLLECTIONS) {
+    try {
+      const result = await db.collection(name).updateMany({ listingId: `fb:${id}` }, update);
+      modified += result.modifiedCount;
+    } catch (error) {
+      failure ??= error;
+    }
+  }
+  if (failure) throw failure;
+  return modified;
+}
+
+/**
+ * Marks the rows of several items in one directory, one bulk write: what a publisher uses to
+ * re-assert the verdict on the rows it dropped from its harvest. Throws on failure.
+ */
+export async function markListingRowsIn(collection: ListingRowCollection, marks: ReadonlyArray<{ id: string; mark: ListingRowMark }>): Promise<number> {
+  if (!marks.length) return 0;
+  const ops = marks.map(({ id, mark }) => ({ updateMany: { filter: { listingId: `fb:${id}` }, update: markListingRowsUpdate(mark) } }));
+  const result = await appConnection().db!.collection(collection).bulkWrite(ops, { ordered: false });
+  return result.modifiedCount;
+}
+
+/**
+ * The Facebook items someone follows (`listing-watch` subscriptions, APP DB `rentalalerts`): they
+ * are re-read daily and their records are never deleted. An unreachable collection reads as "nobody
+ * watches" for this run: the watched lane waits, the rest of the run does not.
+ */
+export async function loadWatchedItemIds(): Promise<Set<string>> {
+  try {
+    const rows = await appConnection()
+      .db!.collection("rentalalerts")
+      .find({ kind: "listing-watch", active: true }, { projection: { _id: 0, "filters.item": 1 }, maxTimeMS: 30_000 })
+      .toArray();
+    const ids = new Set<string>();
+    for (const row of rows) {
+      const item = (row as { filters?: { item?: unknown } }).filters?.item;
+      if (typeof item === "string" && /^\d{6,20}$/.test(item)) ids.add(item);
+    }
+    return ids;
+  } catch (error) {
+    // Only the error class: a driver message can carry the connection string.
+    console.log(`[fb-photos] sin seguimientos: ${String((error as Error)?.name || "Error")}`);
+    return new Set();
+  }
 }
 
 export async function readRunState(): Promise<Record<string, unknown> | null> {

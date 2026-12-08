@@ -21,6 +21,7 @@ const okItem = (over: Partial<FacebookItemView> = {}): FacebookItemView => ({
   condition: 'Usado - Como nuevo',
   brand: 'Gamma',
   readAt: '2026-12-07T10:00:00.000Z',
+  state: null,
   ...over,
 })
 
@@ -58,6 +59,42 @@ describe('publicFacebookItem', () => {
     })
     expect(view).toMatchObject({ status: 'gone', photos: [], description: null })
   })
+  it('un aviso que no está más a la venta dice por qué: vendido, reservado o pausado', () => {
+    for (const state of ['sold', 'reserved', 'paused'] as const)
+      expect(
+        publicFacebookItem({ readAt: '2026-12-07', found: true, gone: true, state }).state
+      ).toBe(state)
+  })
+  it('un aviso que quedó marcado `gone` antes de los estados se lee como pausado', () => {
+    // El job lo marcó oculto sin saber por qué; hasta que lo relea no se afirma que se vendió.
+    expect(publicFacebookItem({ readAt: '2026-12-07', found: true, gone: true })).toMatchObject({
+      status: 'gone',
+      state: 'paused',
+    })
+  })
+  it('una tarjeta de búsqueda que lo mostró vendido alcanza, aunque la ficha no se haya leído', () => {
+    expect(
+      publicFacebookItem({ readAt: null, found: false, gone: true, state: 'sold' })
+    ).toMatchObject({ status: 'gone', state: 'sold', readAt: null, photos: [] })
+  })
+  it('el estado de un aviso que sigue a la venta no sale, y el estado manda sobre `gone`', () => {
+    const live = { readAt: '2026-12-07', found: true, state: 'live' }
+    expect(publicFacebookItem({ ...live, gone: false })).toMatchObject({
+      status: 'ok',
+      state: null,
+    })
+    expect(publicFacebookItem({ ...live, gone: true })).toMatchObject({ status: 'ok', state: null })
+    expect(publicFacebookItem({ readAt: '2026-12-07', found: true })).toMatchObject({
+      status: 'ok',
+      state: null,
+    })
+    expect(publicFacebookItem(null)).toMatchObject({ status: 'pending', state: null })
+  })
+  it('un estado que no es de la lista no se publica', () => {
+    expect(
+      publicFacebookItem({ readAt: '2026-12-07', found: true, gone: true, state: 'banned' }).state
+    ).toBe('paused')
+  })
   it('proyecta campo por campo y descarta nombres que no son del bucket', () => {
     const view = publicFacebookItem({
       readAt: '2026-12-07',
@@ -81,6 +118,7 @@ describe('publicFacebookItem', () => {
       condition: 'Usado - Bueno',
       brand: 'Gamma',
       readAt: '2026-12-07',
+      state: null,
     })
   })
 })

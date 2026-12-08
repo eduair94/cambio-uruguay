@@ -4,12 +4,14 @@ import {
   createRentalAlertSubscription,
   updateRentalAlertSubscription,
   deleteRentalAlertSubscription,
+  listRentalAlertSubscriptions,
   publicRentalAlert,
   rentalAlertPublicProjection,
 } from '../../server/utils/rentalAlertSubscriptions'
 import type { RentalAlertDoc } from '../../server/models/RentalAlert'
 import type { RentalAlertUser } from '../../server/utils/rentalAlertAuth'
 import { RENTAL_ALERT_LIMIT } from '../../utils/rentalAlerts'
+import { LISTING_WATCH_LIMIT } from '../../utils/listingWatch'
 
 const mocks = vi.hoisted(() => ({
   find: vi.fn(),
@@ -205,6 +207,86 @@ describe('authenticated rental subscription lifecycle', () => {
     mocks.quota.mockReturnValueOnce({ lean: async () => ({ attempts: 11 }) })
     await expect(createRentalAlertSubscription(user, request)).rejects.toThrow('too_many_requests')
     expect(mocks.baseline).not.toHaveBeenCalled()
+  })
+
+  describe('«Avisarme si se vende» (listing-watch)', () => {
+    const watchRequest = {
+      ...request,
+      kind: 'listing-watch',
+      frequency: 'daily',
+      priceDrops: true,
+      filters: { item: '1234567890123456', feed: 'motos', title: 'Honda CG 150' },
+    }
+    const counts = (watches: number, searches: number) =>
+      mocks.count.mockImplementation(async (filter: { kind?: unknown }) =>
+        filter.kind === 'listing-watch' ? watches : searches
+      )
+
+    it('counts watches apart from searches: the 61st watch fails, a 20th search does not', async () => {
+      counts(LISTING_WATCH_LIMIT, RENTAL_ALERT_LIMIT - 1)
+      await expect(createRentalAlertSubscription(user, watchRequest)).rejects.toThrow(
+        'limit_reached'
+      )
+      await expect(createRentalAlertSubscription(user, request)).resolves.toMatchObject({
+        alreadyExists: false,
+      })
+      expect(mocks.count).toHaveBeenCalledWith({ uid: user.uid, kind: 'listing-watch' })
+      expect(mocks.count).toHaveBeenCalledWith({ uid: user.uid, kind: { $ne: 'listing-watch' } })
+      counts(LISTING_WATCH_LIMIT - 1, RENTAL_ALERT_LIMIT)
+      await expect(createRentalAlertSubscription(user, request)).rejects.toThrow('limit_reached')
+      await expect(createRentalAlertSubscription(user, watchRequest)).resolves.toMatchObject({
+        alreadyExists: false,
+      })
+    })
+
+    it('is hourly, never about price drops, and its item stays a digit string', async () => {
+      const result = await createRentalAlertSubscription(user, watchRequest)
+      expect(mocks.baseline).toHaveBeenCalledWith('listing-watch')
+      expect(mocks.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          kind: 'listing-watch',
+          frequency: 'hourly',
+          priceDrops: false,
+          name: 'Aviso que seguís',
+          filters: {
+            item: '1234567890123456',
+            feed: 'motos',
+            title: 'Honda CG 150',
+            amount: '',
+            currency: '',
+            picture: '',
+          },
+        })
+      )
+      expect(result.item.searchUrl).toBe('/motos-usadas-uruguay')
+    })
+
+    it('one watch per item: a new title for the same item is the same subscription', async () => {
+      await createRentalAlertSubscription(user, watchRequest)
+      await createRentalAlertSubscription(user, {
+        ...watchRequest,
+        filters: { ...watchRequest.filters, title: 'Otro título', amount: '1500' },
+      })
+      const [first, second] = mocks.findOne.mock.calls.map(call => call[0].fingerprint)
+      expect(first).toBe(second)
+    })
+
+    it('stays hourly when edited', async () => {
+      mocks.findOne.mockReturnValue({
+        lean: async () => row({ kind: 'listing-watch', filters: watchRequest.filters }),
+      })
+      mocks.update.mockReturnValue({ lean: async () => row({ kind: 'listing-watch' }) })
+      await updateRentalAlertSubscription(user, id, { frequency: 'daily' })
+      expect(mocks.update.mock.calls[0]![1].$set.frequency).toBe('hourly')
+    })
+
+    it('lists watches and searches together', async () => {
+      const limit = vi.fn(() => ({ lean: async () => [] }))
+      mocks.find.mockReturnValue({ select: () => ({ sort: () => ({ limit }) }) })
+      const listed = await listRentalAlertSubscriptions(user)
+      expect(limit).toHaveBeenCalledWith(RENTAL_ALERT_LIMIT + LISTING_WATCH_LIMIT)
+      expect(listed.limit).toBe(RENTAL_ALERT_LIMIT)
+    })
   })
 
   it('pauses even when a delivery channel is no longer available', async () => {

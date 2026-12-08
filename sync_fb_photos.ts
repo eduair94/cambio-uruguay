@@ -8,11 +8,19 @@
 //
 // One item page per read, on the logged-in profile browser the other Facebook jobs share, so the
 // budget is small (FB_PHOTOS_MAX per run, every 15 minutes) and the queue goes by usefulness
-// (queue.ts): what a visitor opened in the last week, then the small directories, then the rest; a
-// re-read a month later. Photos of an item no directory publishes any more are deleted 14 days
-// after it leaves. The copy to the bucket runs while the next page loads (it never touches
-// Facebook), and a run that stops getting items stops reading and pauses the next ones
-// (ReadBreaker): reading through a soft block is what turns it into a checkpoint.
+// (queue.ts): an item someone follows (daily), what a visitor opened in the last week, a reserved
+// or paused item (every 3 days for its first 30), a listed item the harvest stopped seeing, then the
+// small directories, then the rest; a re-read a month later. A sold item is never read again.
+//
+// Each read records the item's state (live, sold, reserved, paused). When it changes, the rows of
+// that item in the directories that keep their rows are marked (or unmarked) at once, so a sold item
+// leaves the directory within minutes instead of at the next harvest. A record that is not live is
+// kept for good, and a followed one while it is followed; 14 days after it leaves the lists only its
+// photos are deleted. A live item no directory publishes any more is deleted whole 14 days after it leaves.
+//
+// The copy to the bucket runs while the next page loads (it never touches Facebook), and a run that
+// stops getting items stops reading and pauses the next ones (ReadBreaker): reading through a soft
+// block is what turns it into a checkpoint.
 //
 // --dry-run reads a few pages and prints what it would store, without touching the bucket or Mongo.
 import "./sentry_job";
@@ -24,7 +32,10 @@ import { usableFacebookInstances } from "./classes/facebook/instances";
 import { B2Bucket, fbPhotosB2Config } from "./classes/media/b2";
 import { mirrorPhotos } from "./classes/fbphotos/photos";
 import { FB_PHOTOS_PAUSE_HOURS, ReadBreaker, listedLooksWhole, pausedUntil, pruneTargets, selectTargets } from "./classes/fbphotos/queue";
-import { deleteDocs, loadListedItems, loadQueueDocs, readRunState, readUpdate, saveRead, saveRunState } from "./classes/fbphotos/store";
+import {
+  deleteDocs, dropPhotos, loadListedItems, loadQueueDocs, loadWatchedItemIds, markListingRows, readRunState, readUpdate, saveRead, saveRunState,
+} from "./classes/fbphotos/store";
+import type { FacebookItemState } from "./classes/facebook/item";
 
 const number = (name: string, fallback: number): number => {
   const raw = Number(process.env[name]);
@@ -47,7 +58,9 @@ async function main(): Promise<void> {
   const now = new Date();
   const summary = {
     listed: 0, failedSources: [] as string[], targets: 0, read: 0, found: 0, gone: 0, failed: 0,
-    photos: 0, photoFailures: 0, uploadedBytes: 0, replacedRemoved: 0, pruned: 0, sessionLost: false,
+    photos: 0, photoFailures: 0, uploadedBytes: 0, replacedRemoved: 0, pruned: 0, photosDropped: 0, sessionLost: false,
+    watched: 0, becameUnavailable: { sold: 0, reserved: 0, paused: 0 } as Record<Exclude<FacebookItemState, "live">, number>,
+    cameBack: 0, rowsMarked: 0, markFailures: 0,
     tripped: false, pausedUntil: null as string | null, note: "",
   };
 
@@ -55,9 +68,11 @@ async function main(): Promise<void> {
   summary.listed = listed.size;
   summary.failedSources = failedSources;
   const docs = await loadQueueDocs();
+  const watched = await loadWatchedItemIds();
+  summary.watched = watched.size;
   const state = await readRunState();
   const max = dryRun ? Math.min(5, number("FB_PHOTOS_MAX", 40)) : number("FB_PHOTOS_MAX", 40);
-  const targets = selectTargets(listed, docs, now, max);
+  const targets = selectTargets(listed, docs, now, max, watched);
   summary.targets = targets.length;
   const paused = dryRun ? null : pausedUntil(state, now);
 
@@ -89,9 +104,29 @@ async function main(): Promise<void> {
       }
     }
     if (dryRun) return;
-    const update = readUpdate(item, stored ?? (item.found && !gone && !item.photos.length ? [] : null), previous?.failures ?? 0, now);
+    const update = readUpdate(
+      item,
+      stored ?? (item.found && !gone && !item.photos.length ? [] : null),
+      { failures: previous?.failures ?? 0 },
+      now,
+    );
     if (update.found === false) summary.failed++;
-    await saveRead(id, update);
+    // What the document was in when the read moved it, not the run's snapshot: a card reader may have
+    // recorded the same state meanwhile, and then there is nothing to mark. A record from before the
+    // state existed reads as paused (effectiveState), so a re-read that confirms paused does not mark
+    // again; an item never read before was live for the directories.
+    const moved = await saveRead(id, update, now);
+    if (update.state && moved && update.state !== moved.before) {
+      const mark = update.state === "live" ? null : { state: update.state, since: moved.since };
+      if (mark) summary.becameUnavailable[mark.state]++;
+      else summary.cameBack++;
+      try {
+        summary.rowsMarked += await markListingRows(id, mark);
+      } catch {
+        // The record is saved, so the next run of each publisher re-asserts the verdict on its rows.
+        summary.markFailures++;
+      }
+    }
     // A re-read that replaced photos frees the old files.
     if (bucket && update.photos) {
       const keep = new Set(update.photos.map(photo => photo.name));
@@ -170,16 +205,23 @@ async function main(): Promise<void> {
   // Deleting by absence only when every directory answered and the list did not collapse.
   const before = typeof state?.listed === "number" ? state.listed : null;
   if (bucket && !failedSources.length && listedLooksWhole(listed.size, before)) {
-    const prune = pruneTargets(docs.values(), listed, now, number("FB_PHOTOS_PRUNE_MAX", 500));
-    const done: string[] = [];
-    for (const id of prune) {
-      // What the deadline leaves out is pruned on the next run.
-      if (Date.now() >= deadline) break;
-      for (const photo of docs.get(id)?.photos ?? []) await bucket.remove({ fileName: photo.name, fileId: photo.fileId }).catch(() => undefined);
-      done.push(id);
+    const prune = pruneTargets(docs.values(), listed, now, number("FB_PHOTOS_PRUNE_MAX", 500), watched);
+    const deleted: string[] = [];
+    const dropped: string[] = [];
+    // A deleted record and a kept one lose their photos the same way; the kept one is then left with
+    // `photos: []`, which takes it out of the next run's prune.
+    for (const [ids, done] of [[prune.deleteDoc, deleted], [prune.dropPhotos, dropped]] as const) {
+      for (const id of ids) {
+        // What the deadline leaves out is pruned on the next run.
+        if (Date.now() >= deadline) break;
+        for (const photo of docs.get(id)?.photos ?? []) await bucket.remove({ fileName: photo.name, fileId: photo.fileId }).catch(() => undefined);
+        done.push(id);
+      }
     }
-    await deleteDocs(done);
-    summary.pruned = done.length;
+    await deleteDocs(deleted);
+    await dropPhotos(dropped);
+    summary.pruned = deleted.length;
+    summary.photosDropped = dropped.length;
     await saveRunState({ listed: listed.size, at: now.toISOString() });
   }
   console.log(`[fb-photos] ${JSON.stringify(summary)}`);

@@ -46,6 +46,10 @@ const MovilidadListingSchema = new Schema(
     uyuPerKm: { type: Number, default: null },
     // La página del modelo del aviso (/monopatines-electricos-uruguay/<modelo>), o null.
     modelSlug: { type: String, default: null },
+    // Un aviso de Facebook que ya no se vende (vendido, reservado, pausado): { state, since }. Lo
+    // anota `currency-fb-photos` (docs/app/FB_FOTOS.md) y toda lectura del directorio lo excluye con
+    // `unavailable: null`, que en Mongo coincide con el campo ausente. El app sólo lo filtra.
+    unavailable: { type: Schema.Types.Mixed, default: undefined },
   },
   { timestamps: true }
 )

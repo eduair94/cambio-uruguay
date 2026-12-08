@@ -341,6 +341,19 @@
           >
             {{ compare }}
           </VAlert>
+          <!-- Bajo el precio, que es lo que se sigue, y no en el pie: el pie del celular es una barra
+               de cuatro botones iguales y un quinto la rompía. Sólo en un aviso de Facebook que
+               sigue a la venta (docs/app/RENTAL_ALERTS.md, «Avisarme si se vende»). -->
+          <DirectoryWatchSaleButton
+            :item="facebookId"
+            :feed="watchFeed"
+            :title="title"
+            :price="cardPrice"
+            :picture="gallery[0]"
+            :unavailable="facebook?.status === 'gone'"
+            :saved="saved"
+            @save="emit('save', false)"
+          />
           <!-- Lo que este directorio tiene para decir antes de la ficha de datos (en alquileres,
                el barrio frente a los demás: lo que ningún portal dice va arriba de lo que todos dicen). -->
           <slot name="lead" />
@@ -577,6 +590,12 @@ const props = withDefaults(
      * ('alquileres', 'autos'); null = la vista rápida de siempre.
      */
     review?: string | null
+    /**
+     * El directorio de un aviso de Facebook, como lo nombra `LISTING_WATCH_FEEDS`: con él, y sólo
+     * con él, la vista ofrece «Avisarme si se vende». Sin valor (alquileres, ventas, los modelos de
+     * movilidad) no hay botón.
+     */
+    watchFeed?: string | null
     /** El aviso abierto ya está guardado. */
     saved?: boolean
     /** Cuántos avisos guardó en este directorio. */
@@ -589,6 +608,7 @@ const props = withDefaults(
   {
     noun: 'listing',
     review: null,
+    watchFeed: null,
     saved: false,
     savedCount: 0,
     lastAction: null,
@@ -666,7 +686,10 @@ const shownFacts = computed(() =>
 const shownNotices = computed<QuickViewNotice[]>(() => {
   const item = facebook.value
   if (item?.status === 'gone')
-    return [...props.notices, { type: 'warning', text: t('facebookGone') }]
+    return [
+      ...props.notices,
+      { type: 'warning', text: t(`facebookGone.${item.state ?? 'paused'}`) },
+    ]
   if (item?.status !== 'ok') return [...props.notices]
   const said = sellerTextFindings(item.description, props.cardPrice).map(finding => ({
     type: finding.kind === 'otherPrice' ? ('info' as const) : ('warning' as const),
@@ -801,7 +824,11 @@ const { t, locale } = useI18n({
       readAll: 'Leer todo',
       readLess: 'Leer menos',
       facebookLogin: 'Puede pedirte iniciar sesión',
-      facebookGone: 'Facebook dice que este aviso ya se vendió o está pausado.',
+      facebookGone: {
+        sold: 'Facebook dice que este aviso ya se vendió.',
+        reserved: 'Facebook dice que está reservado.',
+        paused: 'El vendedor lo pausó o lo sacó de Marketplace.',
+      },
       seller: {
         otherPrice: 'En su texto, el vendedor escribe otro precio: «{quote}».',
         forParts: 'El vendedor escribe «{quote}»: puede que no funcione.',
@@ -859,7 +886,11 @@ const { t, locale } = useI18n({
       readAll: 'Read all',
       readLess: 'Read less',
       facebookLogin: 'It may ask you to log in',
-      facebookGone: 'Facebook says this listing was sold or paused.',
+      facebookGone: {
+        sold: 'Facebook says this listing has already been sold.',
+        reserved: 'Facebook says this listing is reserved.',
+        paused: 'The seller paused it or took it off Marketplace.',
+      },
       seller: {
         otherPrice: 'In their text, the seller gives another price: «{quote}».',
         forParts: 'The seller writes «{quote}»: it may not work.',
@@ -917,7 +948,11 @@ const { t, locale } = useI18n({
       readAll: 'Ler tudo',
       readLess: 'Ler menos',
       facebookLogin: 'Pode pedir para você entrar',
-      facebookGone: 'O Facebook diz que este anúncio foi vendido ou pausado.',
+      facebookGone: {
+        sold: 'O Facebook diz que este anúncio já foi vendido.',
+        reserved: 'O Facebook diz que este anúncio está reservado.',
+        paused: 'O vendedor pausou o anúncio ou o tirou do Marketplace.',
+      },
       seller: {
         otherPrice: 'No texto, o vendedor escreve outro preço: «{quote}».',
         forParts: 'O vendedor escreve «{quote}»: pode não funcionar.',

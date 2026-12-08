@@ -24,7 +24,14 @@ describe("mergeListed", () => {
       { tier: 1, row: { url: "https://www.facebook.com/marketplace/item/1234567890/", firstSeen: new Date("2026-12-03T00:00:00Z") } },
       { tier: 2, row: { listingId: "ml:1" } },
     ]);
-    expect([...merged.values()]).toEqual([{ id: "1234567890", tier: 1, firstSeen: "2026-12-01" }]);
+    expect([...merged.values()]).toEqual([{ id: "1234567890", tier: 1, firstSeen: "2026-12-01", lastSeen: "" }]);
+  });
+  it("keeps the latest lastSeen across two directories", () => {
+    const merged = mergeListed([
+      { tier: 1, row: { listingId: "fb:1234567890", firstSeen: "2026-11-20", lastSeen: "2026-12-06" } },
+      { tier: 3, row: { listingId: "fb:1234567890", firstSeen: "2026-11-25", lastSeen: "2026-12-03" } },
+    ]);
+    expect(merged.get("1234567890")).toEqual({ id: "1234567890", tier: 1, firstSeen: "2026-11-20", lastSeen: "2026-12-06" });
   });
 });
 

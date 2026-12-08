@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { FacebookItem } from "../../classes/facebook/item";
+import { effectiveState } from "../../classes/fbphotos/state";
 // vi.mock is hoisted above the imports, so store.ts loads with the mocks in place.
 import { readUpdate } from "../../classes/fbphotos/store";
 
@@ -28,10 +29,11 @@ const item: FacebookItem = {
   isHidden: false,
 };
 const photo = { name: "fb/1/a.jpg", fileId: "f", width: 960, height: 720, bytes: 100 };
+const fresh = { failures: 0 };
 
 describe("readUpdate", () => {
   it("stores the photos, the sanitized description, the condition and the brand", () => {
-    const update = readUpdate(item, [photo], 2, now);
+    const update = readUpdate(item, [photo], { ...fresh, failures: 2 }, now);
     expect(update).toMatchObject({
       found: true, gone: false, photos: [photo], condition: "used_good", conditionLabel: "Usado - Buen estado", brand: "Husqvarna", failures: 0, nextTryAt: null,
     });
@@ -39,15 +41,58 @@ describe("readUpdate", () => {
     expect(update.description).not.toMatch(/099/);
   });
   it("counts a page without the listing as a failure and keeps the stored photos", () => {
-    const update = readUpdate({ ...item, found: false }, null, 1, now);
+    const update = readUpdate({ ...item, found: false }, null, { ...fresh, failures: 1 }, now);
     expect(update).toEqual({ readAt: item.readAt, found: false, failures: 2, nextTryAt: "2026-12-10T12:00:00.000Z" });
   });
   it("counts a live listing whose photos could not be copied as a failure", () => {
-    expect(readUpdate(item, null, 0, now).found).toBe(false);
+    expect(readUpdate(item, null, fresh, now).found).toBe(false);
   });
   it("marks a sold listing gone without touching its photos", () => {
-    const update = readUpdate({ ...item, isSold: true }, null, 0, now);
-    expect(update).toMatchObject({ found: true, gone: true });
+    const update = readUpdate({ ...item, isSold: true }, null, fresh, now);
+    expect(update).toMatchObject({ found: true, gone: true, state: "sold" });
     expect(update).not.toHaveProperty("photos");
+  });
+
+  it("records the state with `gone` meaning anything but live", () => {
+    expect(readUpdate(item, [photo], fresh, now)).toMatchObject({ state: "live", gone: false });
+    expect(readUpdate({ ...item, isPending: true }, null, fresh, now)).toMatchObject({ state: "reserved", gone: true });
+    expect(readUpdate({ ...item, isHidden: true }, null, fresh, now)).toMatchObject({ state: "paused", gone: true });
+  });
+  // The date a state began is decided against the stored document at write time (saveRead,
+  // tests/fbphotos/save_read.test.ts), never from what the run loaded before reading.
+  it("never decides stateSince itself", () => {
+    expect(readUpdate({ ...item, isSold: true }, null, fresh, now)).not.toHaveProperty("stateSince");
+    expect(readUpdate(item, [photo], fresh, now)).not.toHaveProperty("stateSince");
+  });
+  it("a failed read leaves state and stateSince untouched", () => {
+    for (const update of [readUpdate({ ...item, found: false }, null, fresh, now), readUpdate(item, null, fresh, now)]) {
+      expect(update).not.toHaveProperty("state");
+      expect(update).not.toHaveProperty("stateSince");
+      expect(update).not.toHaveProperty("title");
+    }
+  });
+  it("stores the title for the watch notice, cut at 120 characters", () => {
+    expect(readUpdate(item, [photo], fresh, now).title).toBe("Tractor");
+    expect(readUpdate({ ...item, title: "x".repeat(300) }, [photo], fresh, now).title).toHaveLength(120);
+    expect(readUpdate({ ...item, title: null }, [photo], fresh, now).title).toBeNull();
+  });
+  it("never cuts an emoji in half at the 120-character limit", () => {
+    // 119 letters and then the emoji: slicing UTF-16 units would keep only its first surrogate.
+    const title = readUpdate({ ...item, title: `${"x".repeat(119)}🚲🚲` }, [photo], fresh, now).title!;
+    expect(title).toBe(`${"x".repeat(119)}🚲`);
+    expect(title).not.toMatch(/[\uD800-\uDBFF]$/);
+  });
+});
+
+describe("effectiveState", () => {
+  it("legacy gone without state reads as paused", () => {
+    expect(effectiveState({ gone: true })).toBe("paused");
+    expect(effectiveState({ gone: false })).toBe("live");
+    expect(effectiveState({})).toBe("live");
+  });
+  it("the stored state wins over `gone`", () => {
+    expect(effectiveState({ state: "sold", gone: true })).toBe("sold");
+    expect(effectiveState({ state: "live", gone: false })).toBe("live");
+    expect(effectiveState({ state: null, gone: true })).toBe("paused");
   });
 });

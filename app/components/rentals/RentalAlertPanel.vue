@@ -2,9 +2,14 @@
   <section class="rental-alert-panel" :aria-labelledby="headingId">
     <header class="rental-alert-panel__head">
       <h2 :id="headingId">{{ t('alertTitle') }}</h2>
-      <span v-if="listed">{{
-        t('countOf', { n: alerts.items.value.length, total: alerts.limit.value })
-      }}</span>
+      <!-- Las búsquedas y los avisos que se siguen tienen cada uno su tope: un solo contador
+           sumaba los dos contra el de las búsquedas. -->
+      <div v-if="listed" class="rental-alert-panel__counts">
+        <span>{{ t('countOf', { n: searches.length, total: alerts.limit.value }) }}</span>
+        <span v-if="watches.length">{{
+          t('watchCountOf', { n: watches.length, total: rentalAlertLimit('listing-watch') })
+        }}</span>
+      </div>
     </header>
     <p class="rental-alert-panel__hint">{{ t('frequencyHint') }}</p>
     <VProgressLinear
@@ -137,7 +142,11 @@
 import { RENTAL_ALERT_KIND_TITLE, rentalAlertMessages } from '~/utils/rentalAlertMessages'
 import RentalAlertSummary from './RentalAlertSummary.vue'
 import { rentalAlertErrorCode } from '~/composables/useRentalAlerts'
-import type { RentalAlertKind, RentalAlertSubscription } from '~/utils/rentalAlerts'
+import {
+  rentalAlertLimit,
+  type RentalAlertKind,
+  type RentalAlertSubscription,
+} from '~/utils/rentalAlerts'
 
 const KIND_ICON: Record<RentalAlertKind, string> = {
   'rental-search': 'mdi-home-outline',
@@ -145,6 +154,7 @@ const KIND_ICON: Record<RentalAlertKind, string> = {
   'car-search': 'mdi-car',
   'moto-search': 'mdi-motorbike',
   'sale-search': 'mdi-home-city-outline',
+  'listing-watch': 'mdi-bell-ring-outline',
 }
 /** Where each kind of alert is created. */
 const DIRECTORIES = [
@@ -172,15 +182,18 @@ const removing = ref<RentalAlertSubscription | null>(null)
 const listed = computed(
   () => !alerts.pending.value && !alerts.loadError.value && Boolean(auth.user)
 )
+const searches = computed(() => alerts.items.value.filter(item => item.kind !== 'listing-watch'))
+const watches = computed(() => alerts.items.value.filter(item => item.kind === 'listing-watch'))
 const nameOf = (item: RentalAlertSubscription) => item.name || t(RENTAL_ALERT_KIND_TITLE[item.kind])
-/** «por correo y notificación, hasta una vez por hora». */
-const howOf = (item: RentalAlertSubscription) =>
-  t('activeBy', {
-    channels: [item.channels.email ? t('byEmail') : '', item.channels.push ? t('byPush') : '']
-      .filter(Boolean)
-      .join(t('joiner')),
-    period: t(item.frequency === 'daily' ? 'day' : 'hour'),
-  })
+/** «por correo y notificación, hasta una vez por hora»; un aviso seguido, «cuando se venda…». */
+const howOf = (item: RentalAlertSubscription) => {
+  const channels = [item.channels.email ? t('byEmail') : '', item.channels.push ? t('byPush') : '']
+    .filter(Boolean)
+    .join(t('joiner'))
+  return item.kind === 'listing-watch'
+    ? t('activeByWatch', { channels })
+    : t('activeBy', { channels, period: t(item.frequency === 'daily' ? 'day' : 'hour') })
+}
 const date = (value: string) =>
   new Intl.DateTimeFormat(dateLocale(locale.value), {
     hourCycle: 'h23',
@@ -268,6 +281,13 @@ watch(
 .rental-alert-panel__head span {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+/* Dos contadores caben en un renglón o pasan al siguiente, sin cortar uno por la mitad. */
+.rental-alert-panel__counts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 12px;
 }
 .rental-alert-panel__hint {
   max-width: 65ch;

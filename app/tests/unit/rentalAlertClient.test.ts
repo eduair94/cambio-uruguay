@@ -93,6 +93,53 @@ describe('saved-search drafts for every directory', () => {
   })
 })
 
+describe('«Avisarme si se vende» through the same dialog flow', () => {
+  const watch = {
+    item: '123456789012345',
+    feed: 'autos',
+    title: 'Toyota Corolla 2015',
+    amount: '9500',
+    currency: 'USD',
+    picture: '',
+  }
+  it('begins hourly and without price drops, with the id as a string', async () => {
+    const alerts = useRentalAlerts()
+    await alerts.begin('listing-watch', watch)
+    expect(alerts.draft.value).toMatchObject({
+      kind: 'listing-watch',
+      filters: watch,
+      frequency: 'hourly',
+      priceDrops: false,
+    })
+    expect(typeof alerts.draft.value!.filters.item).toBe('string')
+    expect(alerts.open.value).toBe(true)
+  })
+  it('refuses a filter it cannot store instead of opening an unsavable dialog', async () => {
+    const alerts = useRentalAlerts()
+    await expect(
+      alerts.begin('listing-watch', { ...watch, item: 123456789012345 })
+    ).rejects.toThrow()
+    expect(alerts.draft.value).toBeNull()
+  })
+  it('is recovered after the login round trip and created as a watch', async () => {
+    const first = useRentalAlerts()
+    await first.begin('listing-watch', watch)
+    first.draft.value = null
+    const alerts = useRentalAlerts()
+    await alerts.recover()
+    expect(alerts.draft.value).toMatchObject({ kind: 'listing-watch', filters: watch })
+    alerts.draft.value!.channels.email = true
+    request.mockResolvedValue({ item: { ...item, kind: 'listing-watch' }, alreadyExists: false })
+    await alerts.save()
+    expect(request.mock.calls[0]![1].body).toMatchObject({
+      kind: 'listing-watch',
+      filters: watch,
+      frequency: 'hourly',
+      priceDrops: false,
+    })
+  })
+})
+
 describe('rental alert client account isolation', () => {
   for (const mutation of ['save', 'pause', 'delete'] as const)
     it(`does not publish an old account's ${mutation} response into the new account`, async () => {

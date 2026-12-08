@@ -12,6 +12,33 @@
         ],
         "createdAt": "2026-12-04T12:19:34.365Z",
         "reason": "Copias de páginas de Mercado Libre y Casasweb guardadas como fixtures de los parsers; no son interfaz del sitio"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/autos/fixtures/fidocar-pdp.html"
+        ],
+        "createdAt": "2026-12-08T03:18:30.312Z",
+        "reason": "Claude: saved third-party page used as a scraper test fixture, not site UI"
+      },
+      {
+        "rule": "skipped-heading",
+        "value": "*",
+        "files": [
+          "tests/autos/fixtures/fidocar-pdp.html"
+        ],
+        "createdAt": "2026-12-08T03:18:30.572Z",
+        "reason": "Claude: saved third-party page used as a scraper test fixture, not site UI"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "tests/autos/fixtures/duenodirecto-pdp.html"
+        ],
+        "createdAt": "2026-12-08T03:18:30.843Z",
+        "reason": "Claude: saved third-party page used as a scraper test fixture, not site UI"
       }
     ]
   }

@@ -6,6 +6,8 @@ import { facebookAnySessionOk } from "../facebook/instances";
 import { FB_MODEL_LISTS, FB_MOTO_QUERIES, FB_VEHICLE_LISTS, readFacebookVehicles } from "./sources/facebookBrowser";
 import { loadFbCards, loadFbWanted, saveFbItemMisses, saveFbItems, upsertFbCards } from "./store";
 import type { CarSourceResult } from "./types";
+import { facebookItemState } from "../facebook/item";
+import { availabilityFromCard, recordFacebookAvailability } from "../fbphotos/unavailable";
 
 const DAY = 86_400_000;
 // The daily run reads the newest-first feed to its end (or 150 rounds) and every brand search to
@@ -102,6 +104,17 @@ export async function runFacebook(options: {
     await upsertFbCards(read.cards, startedAt);
     await saveFbItems(read.items);
     await saveFbItemMisses(read.missed, startedAt);
+    // What this pass saw of each item's state, for every directory that publishes Facebook rows
+    // (classes/fbphotos/unavailable.ts). Cards first: an item page read later in the same pass is
+    // the fuller word, and recording it last lets it stand.
+    for (const card of read.cards) {
+      const verdict = availabilityFromCard(card);
+      if (verdict) await recordFacebookAvailability(card.id, verdict, "card", startedAt);
+    }
+    for (const item of read.items) {
+      const state = facebookItemState({ found: true, isSold: item.isSold, isPending: item.isPending === true, isLive: item.isLive, isHidden: item.isHidden === true });
+      if (state) await recordFacebookAvailability(item.id, state, "page", item.readAt);
+    }
   }
   const cards = options.dryRun ? mergeFbCards([], read.cards, read.items, startedAt) : await loadFbCards(since);
   for (const card of cards) {

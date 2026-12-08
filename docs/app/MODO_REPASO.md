@@ -40,7 +40,10 @@ Lo que salió de mirar a los que ya lo hacen:
 - **La lista sigue mandando.** Ocultar saca el aviso de ESTA lista (la grilla y la vista rápida); el
   orden, los filtros y la paginación no cambian. Arriba de la grilla queda «Ocultaste N avisos · Ver
   ocultos» (`components/directory/HiddenNotice.vue`) para devolverlos uno por uno o todos.
-- **Guardar no le avisa a nadie**: ni al anunciante ni a nosotros. Todo vive en este navegador.
+- **Guardar no le avisa a nadie**: ni al anunciante ni a nosotros. Todo vive en este navegador. Lo
+  único que sale es una pregunta anónima por los avisos de Facebook guardados (`/api/facebook/estado`,
+  sin cuenta, ids sin registrar) para marcar lo que se vendió. «Avisarme si se vende», que sí crea una
+  suscripción en el servidor (con cuenta), es otro botón y otro circuito: `docs/app/RENTAL_ALERTS.md`.
 
 ## Reglas (las vigila `tests/unit/reviewMode.test.ts`)
 
@@ -68,6 +71,7 @@ Lo que salió de mirar a los que ya lo hacen:
 |---|---|---|
 | `cu_hidden_v1:<catálogo>` (`alquileres`, `autos`, `ventas`, `motos`, `computadoras`, `cortadoras`) | avisos ocultos | 500, se olvidan a los 60 días |
 | `cu_saved_v1:<catálogo>` (`autos`, `motos`, `computadoras`, `cortadoras`) | avisos guardados | 60, no vencen |
+| `cu_fb_sold_seen_v1` | los avisos de Facebook que ya no están a la venta y esta persona ya vio (`id~estado`) | 200, se olvidan los más viejos |
 | `cu_review_layout_v1` | `detail` o `cards` | — |
 | `cu_review_hint_v1` | la ayuda ya se cerró | — |
 
@@ -91,7 +95,8 @@ descartan.
 Un catálogo nuevo pone tres cosas: su modelo de vista rápida (una función pura, `utils/<x>QuickView.ts`,
 que devuelve `QuickViewModel` con el ayudante `quickFacts`, y su `…ListingMark` para guardar), la
 foto de la tarjeta con `DirectoryCardPhoto` (`quick-view` + evento `quick-view`) y, en la página,
-`useDirectoryReview` + `DirectoryReviewDialogs` + `DirectoryHiddenNotice` + `DirectorySavedButton`.
+`useDirectoryReview` + `DirectoryReviewDialogs` + `DirectoryHiddenNotice` + `DirectoryUnavailableNotice` +
+`DirectorySavedButton`.
 Ejemplo corto: `pages/motos-usadas-uruguay/index.vue`.
 
 - `composables/useDirectoryReview.ts`: sobre `useListingReview`, todo lo que la página cableaba a
@@ -113,6 +118,19 @@ Ejemplo corto: `pages/motos-usadas-uruguay/index.vue`.
 - `components/directory/ListingRow.vue`: la fila de las listas cortas (favoritos de alquileres,
   guardados, ocultos), con casilla adelante y acción al final. Con `href` abre el aviso original en
   otra pestaña.
+- `composables/useFacebookAvailability.ts`: qué guardados de Facebook ya no están a la venta
+  (vendido, reservado, pausado; docs/app/FB_FOTOS.md). Pregunta una vez por página, al leerse la lista
+  de `localStorage`, a `GET /api/facebook/estado?ids=` (hasta 60 ids de Facebook, `public, max-age=300`,
+  sin registrar nada; un guardado de otra fuente no tiene id y no se pregunta). El panel de guardados
+  (`SavedPanel.vue`) pone la etiqueta (`FacebookStateChip.vue`) y manda al final lo no disponible, sin
+  quitarlo, y nunca lo propone para comparar (`compareSelection`; si la persona lo marca a mano, se
+  queda); `UnavailableNotice.vue` avisa arriba de la lista, una vez por `id~estado`, y abrir la
+  lista lo da por visto. «Mi lista» de equipar usa lo mismo para sus propias líneas.
+- `components/directory/WatchSaleButton.vue`: «Avisarme si se vende», debajo del precio de la vista
+  rápida de un aviso de Facebook (`QuickView` recibe el `watch-feed` de `ReviewQuickView`, que es el
+  `feed` del catálogo). Al tocarlo guarda el aviso (si no lo estaba) y abre el diálogo de alertas;
+  `ReviewDialogs` monta el diálogo (`RentalAlertDialogHost`); motos (que ya monta el suyo) lo apaga con
+  `:alert-host="false"` y autos tiene el suyo en la página.
 - `composables/useListingMarks.ts`: la lista en `localStorage`, compartida entre componentes y
   pestañas (evento `storage`).
 - `composables/usePointerSwipe.ts`: el gesto con pointer events (captura sólo cuando el eje es x y

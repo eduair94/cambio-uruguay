@@ -15,15 +15,26 @@ import {
   normalizeListingAlertFilters,
   type ListingAlertKind,
 } from './listingAlerts'
+import {
+  LISTING_WATCH_FEEDS,
+  LISTING_WATCH_LIMIT,
+  normalizeListingWatchFilters,
+  type ListingWatchState,
+} from './listingWatch'
 
-/** Every saved-search kind. The engine started with rentals, hence the names. */
-export type RentalAlertKind = 'rental-search' | 'rental-opportunity' | ListingAlertKind
+/**
+ * Every saved-search kind. The engine started with rentals, hence the names. `listing-watch` is not
+ * a search but one Facebook advert someone follows («Avisarme si se vende», utils/listingWatch.ts).
+ */
+export type RentalAlertKind =
+  'rental-search' | 'rental-opportunity' | ListingAlertKind | 'listing-watch'
 export const RENTAL_ALERT_KINDS: readonly RentalAlertKind[] = [
   'rental-search',
   'rental-opportunity',
   'car-search',
   'moto-search',
   'sale-search',
+  'listing-watch',
 ]
 export type RentalAlertFrequency = 'hourly' | 'daily'
 export type RentalAlertLocale = 'es' | 'en' | 'pt'
@@ -32,7 +43,11 @@ export interface RentalAlertChannels {
   push: boolean
   email: boolean
 }
+/** Saved searches per account, all search kinds together. Watches have their own limit. */
 export const RENTAL_ALERT_LIMIT = 20
+export function rentalAlertLimit(kind: RentalAlertKind): number {
+  return kind === 'listing-watch' ? LISTING_WATCH_LIMIT : RENTAL_ALERT_LIMIT
+}
 export interface RentalAlertMoney {
   amount: number
   currency: 'UYU' | 'USD'
@@ -100,6 +115,8 @@ export interface RentalAlertCandidate {
   previousPrice?: RentalAlertMoney
   /** External advert, when the directory has no page of its own for it (motos). */
   link?: string
+  /** Set only on a `listing-watch` candidate: what happened to the followed advert. */
+  watchState?: ListingWatchState
 }
 
 // The recency window (`dias`) is not a criterion of an alert: it only ever sends new adverts.
@@ -244,6 +261,7 @@ export function normalizeRentalAlertFilters(
   kind: RentalAlertKind,
   input: unknown
 ): RentalAlertFilters {
+  if (kind === 'listing-watch') return { ...normalizeListingWatchFilters(input) }
   if (isListingAlertKind(kind)) return normalizeListingAlertFilters(kind, input)
   if (!rentalAlertRecord(input) || Object.keys(input).length > 50)
     throw new RentalAlertValidationError('invalid_alert')
@@ -414,6 +432,9 @@ export function rentalAlertSearchUrl(alert: {
   locale?: string
 }): string {
   const prefix = alert.locale === 'en' || alert.locale === 'pt' ? `/${alert.locale}` : ''
+  // A watch is not a search: its filters describe the advert and never travel in the URL.
+  if (alert.kind === 'listing-watch')
+    return `${prefix}${LISTING_WATCH_FEEDS[alert.filters.feed ?? ''] ?? '/'}`
   const params = new URLSearchParams(alert.filters)
   const path = isListingAlertKind(alert.kind)
     ? listingAlertPath(alert.kind)
@@ -443,5 +464,7 @@ export function rentalAlertFiltersCurrent(kind: RentalAlertKind, stored: unknown
 }
 
 export function rentalAlertSignature(kind: RentalAlertKind, filters: RentalAlertFilters): string {
-  return JSON.stringify([kind, Object.entries(filters).sort(([a], [b]) => a.localeCompare(b))])
+  // One watch per advert: the title or price the page showed that day does not make another one.
+  const identity = kind === 'listing-watch' ? { item: filters.item ?? '' } : filters
+  return JSON.stringify([kind, Object.entries(identity).sort(([a], [b]) => a.localeCompare(b))])
 }

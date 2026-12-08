@@ -31,6 +31,7 @@ describe('listing alert kinds', () => {
       'car-search',
       'moto-search',
       'sale-search',
+      'listing-watch',
     ])
     expect(isListingAlertKind('car-search')).toBe(true)
     expect(isListingAlertKind('rental-search')).toBe(false)

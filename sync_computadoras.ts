@@ -31,6 +31,8 @@ import { median, round } from "./classes/computadoras/text";
 import { COMPUTER_FRESH_DAYS, COMPUTER_META_ID, isMachineKind, type ComputerCatalogRow, type ComputerMeta, type FacebookComputerDetail, type PartObservation, type PartRow, type Preset, type NotebookReport, type RawComputerListing, type SourceRun, NOTEBOOK_REPORT_ID } from "./classes/computadoras/types";
 import { FB_ITEM_URL, FacebookSessionError, connectFacebookBrowser, readFacebookPageTexts, sleep } from "./classes/facebook/browser";
 import { acquireFacebookSeat, facebookAnySessionOk } from "./classes/facebook/instances";
+import { facebookItemFromTexts, facebookItemState } from "./classes/facebook/item";
+import { dropUnavailableFacebook, loadFacebookUnavailable, recordFacebookAvailability } from "./classes/fbphotos/unavailable";
 import { readMarketplaceSearches } from "./classes/facebook/search";
 
 const number = (name: string, fallback: number): number => {
@@ -100,7 +102,8 @@ async function readFacebook(fast: boolean, day: string, sources: SourceRun[]): P
   return rows;
 }
 
-async function readFacebookDetails(targets: readonly RawComputerListing[], fast: boolean): Promise<FacebookComputerDetail[]> {
+/** `record`: whether the state each page shows is written to `fbitemphotos` (never in a dry run: it is production). */
+async function readFacebookDetails(targets: readonly RawComputerListing[], fast: boolean, record: boolean): Promise<FacebookComputerDetail[]> {
   if (!targets.length || process.env.COMPUTADORAS_FB_ENABLED === "0" || !(await facebookAnySessionOk())) return [];
   const seat = await acquireFacebookSeat(fast ? "currency-computadoras-hourly-fichas" : "currency-computadoras-fichas", 8 * 60_000);
   if (!seat) return [];
@@ -115,7 +118,11 @@ async function readFacebookDetails(targets: readonly RawComputerListing[], fast:
       for (const target of targets) {
         if (Date.now() >= deadline) break;
         const texts = await readFacebookPageTexts(browser, FB_ITEM_URL(target.sourceId));
-        rows.push(facebookDetailFromTexts(target.sourceId, texts, new Date().toISOString()));
+        const readAt = new Date().toISOString();
+        rows.push(facebookDetailFromTexts(target.sourceId, texts, readAt));
+        // The same page says which of the four states the item is in: the directories hide it by that.
+        const state = facebookItemState(facebookItemFromTexts(target.sourceId, texts, readAt));
+        if (record && state) await recordFacebookAvailability(target.sourceId, state, "page", readAt);
         await sleep(number("COMPUTADORAS_FB_DETAIL_GAP_MS", 6_000));
       }
     } catch (error) {
@@ -242,7 +249,7 @@ async function main(): Promise<void> {
     if (isMachineKind(specs.kind) && !specs.faults.length) priority.add(raw.sourceId);
   }
   const targets = facebookDetailTargets(fresh, details, now, number(fast ? "COMPUTADORAS_FB_DETAIL_FAST_MAX" : "COMPUTADORAS_FB_DETAIL_MAX", fast ? 40 : 60), priority);
-  const readDetails = await readFacebookDetails(targets, fast);
+  const readDetails = await readFacebookDetails(targets, fast, db && !dryRun);
   for (const detail of readDetails) details.set(detail.id, detail);
   if (db && !dryRun) await saveFacebookDetails(readDetails);
 
@@ -307,7 +314,10 @@ async function main(): Promise<void> {
     writeFileSync(dumpFile, JSON.stringify(dump));
     console.log(`[computadoras] lo leído quedó en ${dumpFile} (--replay=${dumpFile} lo rearma sin fuentes)`);
   }
-  const { rows, parts, meta, presets, report } = assemble({ now, fast, usdUyu, raws, details, newObservations, newOk, notebookRefs, previousParts, sources, previousMeta });
+  // Sold, reserved or paused on Facebook (classes/fbphotos/unavailable.ts): read once, after the
+  // fichas of this run were recorded, so what they just saw already counts.
+  const unavailable = db ? await loadFacebookUnavailable() : new Map<string, unknown>();
+  const { rows, parts, meta, presets, report } = assemble({ now, fast, usdUyu, raws, details, newObservations, newOk, notebookRefs, previousParts, sources, previousMeta, unavailable });
   console.log(`[computadoras] ${JSON.stringify(meta.counts)} · piezas con precio ${meta.partsPriced} · dólar ${meta.usdUyu}`);
   for (const preset of presets) console.log(`[computadoras] ${preset.label}: ${preset.totalUsd ? `US$ ${preset.totalUsd}` : `falta ${preset.missing.join(", ")}`}`);
 
@@ -356,14 +366,24 @@ interface AssembleInput extends Omit<Dump, "at" | "details"> {
   now: Date;
   fast: boolean;
   details: ReadonlyMap<string, FacebookComputerDetail>;
+  /** Facebook items not on offer, by id (`loadFacebookUnavailable`): they are not published. */
+  unavailable: ReadonlyMap<string, unknown>;
 }
 
 /** La tabla, el catálogo, las PCs tipo y la corrida, de lo leído. Sin red ni base. */
-function assemble(input: AssembleInput): { rows: ComputerCatalogRow[]; parts: PartRow[]; meta: ComputerMeta; presets: Preset[]; report: NotebookReport | null } {
+export function assemble(input: AssembleInput): { rows: ComputerCatalogRow[]; parts: PartRow[]; meta: ComputerMeta; presets: Preset[]; report: NotebookReport | null } {
   const { now, usdUyu, sources, previousMeta } = input;
   const freshCut = daysBefore(now, COMPUTER_FRESH_DAYS);
   const readWindow = readListings(input.raws, input.details);
-  const readFresh = readWindow.filter(({ raw }) => raw.lastSeen >= freshCut);
+  // Only what is published leaves: a sold machine's price still was a price, so the 30-day window
+  // of used-part observations keeps it.
+  const available = dropUnavailableFacebook(
+    readWindow.filter(({ raw }) => raw.lastSeen >= freshCut),
+    input.unavailable,
+    ({ raw }) => (raw.source === "facebook" ? raw.sourceId : null)
+  );
+  if (available.dropped) console.log(`[computadoras] facebook no disponibles fuera: ${available.dropped}`);
+  const readFresh = available.kept;
   const usage = usageOf(readFresh);
   const usedObservations = usedPartObservations(readWindow, usdUyu);
   const parts = buildPartTable({ newObservations: input.newObservations, usedObservations, previous: input.previousParts, newOk: input.newOk, day: dayOf(now), usage });
@@ -406,7 +426,7 @@ function assemble(input: AssembleInput): { rows: ComputerCatalogRow[]; parts: Pa
 /** `--replay=<archivo>`: rearma la vista previa desde un `--dump`, sin leer ninguna fuente ni la base. */
 function replay(file: string, jsonOut: string | undefined): void {
   const dump = JSON.parse(readFileSync(file, "utf8")) as Dump;
-  const { rows, parts, meta, presets, report } = assemble({ ...dump, now: new Date(dump.at), fast: false, details: new Map(dump.details.map((detail) => [detail.id, detail])) });
+  const { rows, parts, meta, presets, report } = assemble({ ...dump, now: new Date(dump.at), fast: false, details: new Map(dump.details.map((detail) => [detail.id, detail])), unavailable: new Map() });
   const opportunities = rows.filter((row) => row.opportunity);
   console.log(`[computadoras] (replay) oportunidades ${opportunities.length} (${opportunities.filter((row) => row.opportunity!.tier === "solida").length} sólidas) · informe de notebooks: ${report ? `${report.total} avisos` : "sin muestra"}`);
   console.log(`[computadoras] (replay) ${JSON.stringify(meta.counts)} · piezas con precio ${meta.partsPriced}`);
@@ -418,7 +438,10 @@ function replay(file: string, jsonOut: string | undefined): void {
   }
 }
 
-main().catch((error) => {
-  console.error("[computadoras] falló:", error instanceof Error ? error.message : error);
-  process.exit(1);
-});
+// Behind `require.main` so a test can import `assemble` without starting the job.
+if (require.main === module) {
+  main().catch((error) => {
+    console.error("[computadoras] falló:", error instanceof Error ? error.message : error);
+    process.exit(1);
+  });
+}

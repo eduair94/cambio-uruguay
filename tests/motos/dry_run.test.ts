@@ -51,6 +51,18 @@ vi.mock("../../classes/motos/store", async importOriginal => {
   };
 });
 
+const loadFacebookUnavailableMock = vi.fn();
+const recordFacebookAvailabilityMock = vi.fn();
+vi.mock("../../classes/fbphotos/unavailable", async importOriginal => {
+  // El filtro queda REAL: lo que se prueba es que el job lo aplique.
+  const actual = (await importOriginal()) as Record<string, unknown>;
+  return {
+    ...actual,
+    loadFacebookUnavailable: (...args: unknown[]) => loadFacebookUnavailableMock(...args),
+    recordFacebookAvailability: (...args: unknown[]) => recordFacebookAvailabilityMock(...args),
+  };
+});
+
 // Importado DESPUÉS de los mocks. `require.main !== module` acá (el entrypoint que vitest corrió es
 // este archivo), así que importar nunca dispara el wrapper `.then/.catch` ni un `process.exit`.
 import { main } from "../../sync_motos";
@@ -133,6 +145,8 @@ beforeEach(() => {
   publishMotoModelsMock.mockResolvedValue(undefined);
   loadFbMotoCardsMock.mockResolvedValue([]);
   loadMotoDictionaryListingsMock.mockResolvedValue([]);
+  loadFacebookUnavailableMock.mockResolvedValue(new Map());
+  recordFacebookAvailabilityMock.mockResolvedValue(undefined);
   saveFbMotosMock.mockImplementation(
     async (results: Array<{ listing: RawMotoListing; firstSeen: string; lastSeen: string }>) =>
       results.map(result => ({
@@ -312,6 +326,32 @@ describe("sync_motos main()", () => {
     // El id del aviso de Facebook, armado: un literal `key === "fb-<dígitos>"` lo marca gitleaks.
     const advert = ["fb", "987654321"].join("-");
     expect(rows.find(row => row.key === advert)).toMatchObject({ source: "facebook", currencyInferred: true });
+  });
+
+  it("una moto de Facebook vendida, reservada o pausada no sale; las tarjetas no se vuelven a anotar", async () => {
+    process.env.APP_MONGO_URI = "mongodb://fake-app-db/test";
+    setArgv("--fast");
+    loadStoredMotosMock.mockResolvedValue([stored("MLU1"), stored("MLU5"), stored("MLU6")]);
+    const card = (id: string, isSold: boolean) => ({
+      card: { id, title: "Vendo Yumbo GS 200 año 2020", amount: 1500, city: "Canelones, Uruguay", createdAt: null, picture: null, isSold, isLive: true },
+      item: null,
+      firstSeen: NOW,
+      lastSeen: NOW,
+    });
+    loadFbMotoCardsMock.mockResolvedValue([card("987654321", false), card("555555555", true)]);
+    loadFacebookUnavailableMock.mockResolvedValue(new Map([["987654321", { state: "reserved", since: null }]]));
+    await expect(main()).resolves.toBeUndefined();
+    // currency-autos anota cada tarjeta cuando la lee; motos sólo relee las que ya guardó.
+    expect(recordFacebookAvailabilityMock).not.toHaveBeenCalled();
+    const [rows] = publishMotoCatalogMock.mock.calls[0] as [Array<{ key: string }>, unknown];
+    expect(rows.map(row => row.key)).not.toContain(["fb", "987654321"].join("-"));
+    expect(rows.some(row => row.key.startsWith("ml-"))).toBe(true);
+  });
+
+  it("--dry-run no lee el veredicto de Facebook", async () => {
+    setArgv("--dry-run");
+    await expect(main()).resolves.toBeUndefined();
+    expect(loadFacebookUnavailableMock).not.toHaveBeenCalled();
   });
 
   it("si Facebook no se puede leer, la corrida sigue con Mercado Libre", async () => {

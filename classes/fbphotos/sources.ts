@@ -48,21 +48,24 @@ const iso = (value: unknown): string => (value instanceof Date ? value.toISOStri
 
 /**
  * Every listed item once, at the best tier any directory gives it (an item can be both a
- * monopatín and an equipar row), with its earliest first sighting.
+ * monopatín and an equipar row), with its earliest first sighting and its latest last one: one
+ * directory that still sees it is enough to say the harvest has not lost it.
  */
 export function mergeListed(rows: ReadonlyArray<{ tier: number; row: Record<string, unknown> }>): Map<string, ListedItem> {
   const out = new Map<string, ListedItem>();
   for (const { tier, row } of rows) {
     const id = facebookItemIdOfRow(row);
     if (!id) continue;
-    const firstSeen = iso(row.firstSeen) || iso(row.lastSeen);
+    const lastSeen = iso(row.lastSeen);
+    const firstSeen = iso(row.firstSeen) || lastSeen;
     const known = out.get(id);
     if (!known) {
-      out.set(id, { id, tier, firstSeen });
+      out.set(id, { id, tier, firstSeen, lastSeen });
       continue;
     }
     known.tier = Math.min(known.tier, tier);
     if (firstSeen && (!known.firstSeen || firstSeen < known.firstSeen)) known.firstSeen = firstSeen;
+    if (lastSeen > known.lastSeen) known.lastSeen = lastSeen;
   }
   return out;
 }

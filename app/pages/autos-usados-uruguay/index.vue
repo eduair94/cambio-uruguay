@@ -167,6 +167,7 @@
           class="mb-4"
         />
 
+        <DirectoryUnavailableNotice :review="review" />
         <DirectoryHiddenNotice
           v-if="data?.items.length"
           :items="review.hidden.items.value"
@@ -228,6 +229,7 @@
       :item-to="carPath"
       icon="mdi-car-outline"
       :compare="carCompare"
+      :states="review.availability?.states.value"
     />
 
     <CarsDirectoryMarket

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { facebookItemFromTexts, facebookItemGone, facebookItemNode } from "../../classes/facebook/item";
+import { facebookItemFromTexts, facebookItemGone, facebookItemNode, facebookItemState } from "../../classes/facebook/item";
 
 const ID = "1329047755356899";
 const photo = (name: string, extra = "") => ({
@@ -67,6 +67,15 @@ describe("facebookItemFromTexts", () => {
     expect(facebookItemGone({ ...item, isPending: true })).toBe(true);
     expect(facebookItemGone({ ...item, isLive: false })).toBe(true);
     expect(facebookItemGone({ ...item, isHidden: true })).toBe(true);
+  });
+  it("maps the four flags to a state, sold first", () => {
+    const base = { found: true, isSold: false, isPending: false, isLive: true, isHidden: false };
+    expect(facebookItemState({ ...base, isSold: true, isPending: true })).toBe("sold");
+    expect(facebookItemState({ ...base, isPending: true })).toBe("reserved");
+    expect(facebookItemState({ ...base, isLive: false })).toBe("paused");
+    expect(facebookItemState({ ...base, isHidden: true })).toBe("paused");
+    expect(facebookItemState(base)).toBe("live");
+    expect(facebookItemState({ ...base, found: false, isSold: true })).toBeNull();
   });
   it("refuses a photo that is not https", () => {
     const odd = facebookItemFromTexts(ID, [JSON.stringify({ id: ID, listing_photos: [{ image: { uri: "http://x.fbcdn.net/a.jpg" } }] })], "2026-12-07T10:00:00.000Z");

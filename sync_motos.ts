@@ -22,6 +22,7 @@ dotenv.config({ path: "app/.env", quiet: true });
 
 import { appConnection, appDbConfigured } from "./classes/appdb";
 import { fetchUsdUyuRate } from "./classes/rentals/rate";
+import { dropUnavailableFacebook, loadFacebookUnavailable } from "./classes/fbphotos/unavailable";
 import {
   buildMotoCatalog,
   buildMotoModels,
@@ -189,6 +190,8 @@ export async function main(): Promise<void> {
       const context = { dictionary, usdUyu, maxYear: now.getUTCFullYear() + 1, referenceUsd: motoReferenceFrom(ml, usdUyu) };
       const reasons: Record<string, number> = {};
       const accepted: Array<FbMotoResult & { firstSeen: string; lastSeen: string }> = [];
+      // These are the cards currency-autos stored, and it records what each one says (sold, reserved)
+      // when it reads it: replaying them here every hour would re-record stale observations.
       for (const doc of cards) {
         const result = fbCardToMoto(doc.card, doc.item, doc.lastSeen, context);
         if ("rejected" in result) {
@@ -268,7 +271,13 @@ export async function main(): Promise<void> {
     console.log(`[motos] precios imposibles retirados: ${sane.dropped.length} ${JSON.stringify(motoPriceDropSummary(sane.dropped))}`);
   }
 
-  const deduped = dedupeMotos(sane.kept);
+  // A Facebook moto Facebook marks sold, reserved or paused (classes/fbphotos/unavailable.ts) leaves
+  // before the dedupe, so the catalogue, the models and the report count the same motos. It stays
+  // stored.
+  const available = dropUnavailableFacebook(sane.kept, dryRun ? new Map() : await loadFacebookUnavailable());
+  if (available.dropped) console.log(`[motos] facebook no disponibles fuera: ${available.dropped}`);
+
+  const deduped = dedupeMotos(available.kept);
 
   // 5. El catálogo público y las fichas de modelo.
   const harvestOk = !!harvest && !harvest.note;

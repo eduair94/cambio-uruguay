@@ -33,6 +33,9 @@ export interface FbItem {
   amount: number | null;
   isLive: boolean;
   isSold: boolean;
+  /** Reserved and hidden, for the item's state (`facebookItemState`). Absent on items stored before 2026-12-07. */
+  isPending?: boolean;
+  isHidden?: boolean;
   readAt: string;
 }
 
@@ -122,6 +125,8 @@ export function fbItemFromTexts(id: string, texts: readonly string[], readAt: st
     amount: amountOf(node.listing_price?.amount),
     isLive: node.is_live !== false,
     isSold: node.is_sold === true,
+    isPending: node.is_pending === true,
+    isHidden: node.is_hidden === true,
     readAt,
   };
 }

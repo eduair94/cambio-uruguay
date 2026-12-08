@@ -184,6 +184,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
           </template>
         </EmptyResults>
 
+        <DirectoryUnavailableNotice :review="review" />
         <DirectoryHiddenNotice
           v-if="payload.items.length"
           :items="review.hidden.items.value"
@@ -233,6 +234,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
       :item-to="motoAvisoPath"
       icon="mdi-motorbike"
       :compare="motoCompare"
+      :alert-host="false"
     />
 
     <!-- ── El mercado en números (del informe que publica el mismo job) ───── -->

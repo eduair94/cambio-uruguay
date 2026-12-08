@@ -128,7 +128,7 @@
               v-for="line in ordered"
               :key="line.listingId"
               class="eq-line"
-              :class="`eq-line--${status(line)}`"
+              :class="[`eq-line--${status(line)}`, { 'eq-line--gone': fbState(line) }]"
             >
               <a
                 :href="line.url"
@@ -169,7 +169,16 @@
                   >
                   · guardado el {{ shortDate(line.addedAt) }}
                 </p>
-                <p v-if="status(line) === 'gone'" class="eq-line__status" role="status">
+                <!-- Un div, no un p: la etiqueta es un VChip y un bloque adentro de un p rompe la hidratación. -->
+                <div
+                  v-if="fbState(line)"
+                  class="eq-line__status d-flex flex-wrap align-center ga-2"
+                  role="status"
+                >
+                  <DirectoryFacebookStateChip :state="fbState(line)" />
+                  <span>Sigue en la lista con el último precio que vimos.</span>
+                </div>
+                <p v-else-if="status(line) === 'gone'" class="eq-line__status" role="status">
                   Ya no está publicado. Sigue en la lista con el último precio que vimos.
                 </p>
                 <p v-else-if="status(line) === 'changed'" class="eq-line__status" role="status">
@@ -217,6 +226,7 @@
 
 <script setup lang="ts">
 import { EQUIPAR_CATEGORY_PAGES } from '~/utils/equiparCategoryPages'
+import { facebookStateOfMark } from '~/utils/facebookAvailability'
 import {
   EQUIPAR_LISTA_MAX,
   EQUIPAR_LISTA_PATH,
@@ -236,6 +246,14 @@ const localePath = useLocalePath()
 const lista = useEquiparLista()
 
 const ordered = computed(() => equiparListaOrdenar(lista.lines.value))
+
+// Un aviso de Facebook vendido, reservado o pausado se queda en la lista con su etiqueta, la misma
+// consulta y el mismo texto que los guardados de los directorios. «Actualizar precios» no lo
+// distingue: la lectura por ids devuelve la fila marcada igual que una vigente.
+const asMark = (line: EquiparListaLine) => ({ key: line.listingId, href: line.url })
+const availability = useFacebookAvailability(() => ordered.value.map(asMark))
+const fbState = (line: EquiparListaLine) =>
+  facebookStateOfMark(asMark(line), availability.states.value)?.state
 const total = computed(() => equiparListaTotal(ordered.value))
 const usedCount = computed(() => ordered.value.filter(line => line.condition === 'used').length)
 const faltantes = computed(() => equiparListaFaltantes(ordered.value, EQUIPAR_CATEGORY_PAGES))

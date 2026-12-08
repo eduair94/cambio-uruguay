@@ -42,6 +42,19 @@ describe('la cáscara de la vista rápida', () => {
   })
 })
 
+describe('el cartel de un aviso de Facebook que ya no está a la venta', () => {
+  // Lo lee de la ficha del aviso (utils/facebookItem.ts): vendido, reservado o pausado no son lo
+  // mismo para quien lo estaba mirando, y el cartel es de aviso (amarillo), nunca de peligro.
+  it('nombra el motivo, en los tres idiomas de la cáscara', () => {
+    expect(shell).toContain("t(`facebookGone.${item.state ?? 'paused'}`)")
+    const blocks = [...shell.matchAll(/facebookGone: \{([^}]*)\}/g)].map(match => match[1]!)
+    expect(blocks).toHaveLength(3)
+    for (const block of blocks)
+      for (const state of ['sold', 'reserved', 'paused']) expect(block).toContain(`${state}:`)
+    expect(shell).toContain("{ type: 'warning', text: t(`facebookGone.")
+  })
+})
+
 describe('la vista rápida de alquileres se carga aparte', () => {
   const page = read('pages/alquileres-uruguay.vue')
 

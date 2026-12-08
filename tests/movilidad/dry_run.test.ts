@@ -42,6 +42,13 @@ vi.mock("../../classes/pricewatch/record", () => ({
   recordPricewatch: (...args: unknown[]) => recordPricewatchMock(...args),
 }));
 
+const loadFacebookUnavailableMock = vi.fn();
+vi.mock("../../classes/fbphotos/unavailable", async (importOriginal) => {
+  // The filter stays REAL: what is tested is that the job applies it, not what a double returns.
+  const actual = (await importOriginal()) as Record<string, unknown>;
+  return { ...actual, loadFacebookUnavailable: (...args: unknown[]) => loadFacebookUnavailableMock(...args) };
+});
+
 // Imported AFTER the mocks above so sync_movilidad.ts resolves its collaborators against them.
 // require.main !== module here (the test file, not sync_movilidad.ts, is the entrypoint vitest
 // actually ran), so importing this never triggers the real `main().then(...).catch(...)` wrapper —
@@ -97,6 +104,7 @@ beforeEach(() => {
   loadFichaByListingIdMock.mockResolvedValue(new Map());
   fetchUsdUyuRateMock.mockResolvedValue(40);
   harvestRetailMock.mockResolvedValue({ listings: [], runs: [] });
+  loadFacebookUnavailableMock.mockResolvedValue(new Map());
   delete process.env.APP_MONGO_URI;
   delete process.env.MONGO_URI;
 });
@@ -134,6 +142,32 @@ describe("sync_movilidad main()", () => {
     expect(saveMovilidadCatalogMock).not.toHaveBeenCalled();
     expect(saveStoreSnapshotMock).not.toHaveBeenCalled();
     expect(recordPricewatchMock).not.toHaveBeenCalled();
+    expect(loadFacebookUnavailableMock).not.toHaveBeenCalled();
+  });
+
+  it("un aviso de Facebook vendido no llega ni al directorio ni a pricewatch", async () => {
+    process.env.APP_MONGO_URI = "mongodb://fake-app-db/test";
+    setArgv();
+    const facebook = (id: string): RetailListing =>
+      storeListing({
+        listingId: `fb:${id}`,
+        source: "facebook",
+        sellerKey: "facebook",
+        sellerName: "Facebook Marketplace",
+        channel: "marketplace",
+        url: `https://www.facebook.com/marketplace/item/${id}/`,
+        condition: "used",
+        officialStore: false,
+        attributes: { CATEGORY_SPEC: "monopatin-electrico" },
+      });
+    harvestRetailMock.mockResolvedValue({ listings: [facebook("111111111"), facebook("222222222")], runs: [] });
+    loadFacebookUnavailableMock.mockResolvedValue(new Map([["111111111", { state: "sold", since: null }]]));
+
+    await expect(main()).resolves.toBeUndefined();
+
+    expect(loadFacebookUnavailableMock).toHaveBeenCalledTimes(1);
+    const [observed] = recordPricewatchMock.mock.calls[0]!;
+    expect(observed.map((listing: RetailListing) => listing.listingId)).toEqual(["fb:222222222"]);
   });
 
   it("--dry-run funciona sin APP_MONGO_URI configurada — nunca se niega por eso", async () => {

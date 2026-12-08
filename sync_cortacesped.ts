@@ -33,6 +33,7 @@ import {
 } from "./classes/cortacesped/store";
 import type { CortacespedListingRow, CortacespedMeta } from "./classes/cortacesped/types";
 import { recordPricewatch } from "./classes/pricewatch/record";
+import { dropUnavailableFacebook, loadFacebookUnavailable, markDroppedFacebookRows } from "./classes/fbphotos/unavailable";
 import { harvestRetail } from "./classes/retail/harvest";
 import { retailStores } from "./classes/retail/stores";
 import { applyUnitGuard } from "./classes/retail/unitGuard";
@@ -94,7 +95,13 @@ export async function main(): Promise<void> {
     throw new Error("[cortacesped] no USD reference rate — refusing to publish prices that cannot be compared");
   }
 
-  const guarded = applyUnitGuard(harvest.listings, usdUyu);
+  // A Marketplace advert Facebook marks sold, reserved or paused (classes/fbphotos/unavailable.ts)
+  // leaves before anything is built, so the bands, the summary and pricewatch see the same set.
+  const unavailable = dryRun ? new Map() : await loadFacebookUnavailable();
+  const available = dropUnavailableFacebook(harvest.listings, unavailable);
+  if (available.dropped) console.log(`[cortacesped] facebook no disponibles fuera: ${available.dropped}`);
+
+  const guarded = applyUnitGuard(available.kept, usdUyu);
   for (const drop of guarded.dropped) {
     console.log(
       `[cortacesped] unidad: ${drop.sellerKey} en ${drop.spec} mediana $${drop.storeMedianUyu} contra $${drop.mlMedianUyu} de ML — descartada`
@@ -146,6 +153,10 @@ export async function main(): Promise<void> {
 
   const saved = await saveCortacespedListings(rows, today);
   console.log(`[cortacesped] avisos: ${saved.written} escritos, ${saved.pruned} podados`);
+  // Saving unmarked the rows kept; the ones dropped get their verdict back, so a mark the photo
+  // job failed to write (or wrote out of order) is repaired by this run (fbphotos/unavailable.ts).
+  const remarked = await markDroppedFacebookRows("cortacespedlistings", available.droppedIds, unavailable);
+  if (remarked) console.log(`[cortacesped] facebook no disponibles marcadas: ${remarked}`);
   await saveCortacespedMeta(meta);
 
   // Own try/catch: a failure recording price history must never cost the directory just saved.

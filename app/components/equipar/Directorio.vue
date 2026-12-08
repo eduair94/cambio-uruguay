@@ -110,6 +110,7 @@
           </template>
         </EmptyResults>
 
+        <DirectoryUnavailableNotice :review="review" />
         <DirectoryHiddenNotice
           v-if="data?.items.length"
           :items="review.hidden.items.value"

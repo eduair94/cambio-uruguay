@@ -43,6 +43,7 @@ import type { MovilidadMeta } from "./classes/movilidad/types";
 import { enrichMovilidadRow } from "./classes/movilidad/specs/enrich";
 import { isSpecCategory } from "./classes/movilidad/specs/profiles";
 import { recordPricewatch } from "./classes/pricewatch/record";
+import { dropUnavailableFacebook, loadFacebookUnavailable, markDroppedFacebookRows } from "./classes/fbphotos/unavailable";
 import { harvestRetail } from "./classes/retail/harvest";
 import { retailStores } from "./classes/retail/stores";
 import { applyUnitGuard } from "./classes/retail/unitGuard";
@@ -135,8 +136,14 @@ export async function main(): Promise<void> {
     throw new Error("[movilidad] no USD reference rate — refusing to publish prices that cannot be compared");
   }
 
+  // A Marketplace advert Facebook marks sold, reserved or paused (classes/fbphotos/unavailable.ts)
+  // leaves before anything is built, so the bands, the directory and pricewatch see the same set.
+  const unavailable = dryRun ? new Map() : await loadFacebookUnavailable();
+  const available = dropUnavailableFacebook(harvest.listings, unavailable);
+  if (available.dropped) console.log(`[movilidad] facebook no disponibles fuera: ${available.dropped}`);
+
   // Backstop for a store whose declared unit or currency lies. See classes/retail/unitGuard.ts.
-  const guarded = applyUnitGuard(harvest.listings, usdUyu);
+  const guarded = applyUnitGuard(available.kept, usdUyu);
   for (const drop of guarded.dropped) {
     console.log(
       `[movilidad] unidad: ${drop.sellerKey} en ${drop.spec} mediana $${drop.storeMedianUyu} contra $${drop.mlMedianUyu} de ML — descartada`
@@ -224,6 +231,10 @@ export async function main(): Promise<void> {
     console.log(
       `[movilidad] avisos: ${saved.written} escritos, ${saved.pruned} podados, ${built.rejected} rechazados por la banda, ${built.suspect} sospechosos`
     );
+    // Saving unmarked the rows kept; the ones dropped get their verdict back, so a mark the photo
+    // job failed to write (or wrote out of order) is repaired by this run (fbphotos/unavailable.ts).
+    const remarked = await markDroppedFacebookRows("movilidadlistings", available.droppedIds, unavailable);
+    if (remarked) console.log(`[movilidad] facebook no disponibles marcadas: ${remarked}`);
   } catch (error) {
     console.error("[movilidad] no se pudo guardar el directorio de avisos", error);
   }
