@@ -173,7 +173,7 @@ useHead(() => ({
 
 <style scoped>
 .hero {
-  background: rgb(var(--v-theme-primary));
+  background: var(--cu-band-fill);
 }
 
 /* Hero surface is hardcoded bright in BOTH themes, but the global light-mode

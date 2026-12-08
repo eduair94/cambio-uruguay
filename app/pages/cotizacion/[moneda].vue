@@ -636,7 +636,7 @@ useHead({
 
 <style scoped>
 .bg-gradient-cotizacion {
-  background: rgb(var(--v-theme-primary));
+  background: var(--cu-band-fill);
 }
 
 .cotizacion-intro {

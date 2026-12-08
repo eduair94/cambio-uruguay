@@ -166,6 +166,6 @@ defineOgImageComponent('Cambio', {
 
 <style scoped>
 .bg-gradient-news {
-  background: rgb(var(--v-theme-primary));
+  background: var(--cu-band-fill);
 }
 </style>
