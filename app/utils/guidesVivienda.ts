@@ -446,9 +446,9 @@ export const viviendaGuides: readonly Guide[] = [
   },
   {
     slug: 'certificado-unico-departamental-uruguay',
-    title: 'CUD: sólo para quien tributa IRAE o IMEBA',
+    title: 'Certificado Único Departamental (CUD)',
     description:
-      'El Certificado Único Departamental sólo lo pide quien tributa IRAE o IMEBA al vender o hipotecar; el particular declara no ser contribuyente.',
+      'El CUD lo presentan quienes tributan IRAE o IMEBA al vender o hipotecar; el particular declara no ser contribuyente. Costo, vigencia y cómo se pide.',
     tag: 'CUD',
     updatedAt: '2026-09-13',
     sections: [

@@ -4805,6 +4805,14 @@
         "/guias/titulo-del-auto-uruguay"
       ],
       "hypothesis": "Revierte la forma de titulo-del-auto-inscripcion-libreta-y-tramite-del-vendedor (7/11), conservando sus correcciones de fondo. Ese cambio reemplazo el titulo que contestaba la pregunta del lector (El titulo del auto no es obligatorio) por uno que la rodeaba, saco de la descripcion el riesgo del embargo y dejo el cuerpo y las preguntas frecuentes en un registro de reservas que ya no decia si hay que hacerlo ni que protege; desde ese dia la guia pierde clics. Ahora el titulo vuelve a decir que hacer el titulo no es obligatorio, la descripcion nombra la carga del comprador y el embargo, la seccion y la pregunta frecuente abren con la respuesta (no; lo inscripto es oponible a terceros desde su presentacion) y vuelve la frase que explica que quiere decir un auto sin titulos. Se mantienen la distincion entre inscripcion y libreta, la via iniciada por la persona vendedora y que el desenlace de un embargo concreto depende de antecedentes y fechas. Arts. 54 y 85 de la Ley 16.871 releidos en IMPO el 7/12/2026; ninguna cifra cambia. Medir por porcion de clics del sitio a 28 dias archivados, sin el dia del deploy."
+    },
+    {
+      "id": "cud-vuelve-a-nombrar-el-certificado-en-el-titulo",
+      "shippedOn": "2026-12-08",
+      "routes": [
+        "/guias/certificado-unico-departamental-uruguay"
+      ],
+      "hypothesis": "Revierte la parte de cud-aguinaldo-y-cedula-respuesta-en-el-snippet (7/11) que toca esta guia, con el criterio de casarse-por-civil-vuelve-al-titulo y llegar-tarde-vuelve-la-tolerancia-al-titulo. Aquel cambio paso de 'Certificado Unico Departamental (CUD): quien lo necesita' a 'CUD: solo para quien tributa IRAE o IMEBA' y al hacerlo saco del titulo y del H1 el nombre completo del certificado, que es como se lo busca, y dejo solo la sigla. Desde ese dia la ruta conserva impresiones y posicion y pierde la mayor parte de sus clics, o sea que la perdida esta en el renglon sobre el que se hace clic y no en el ranking. Vuelve el nombre completo con la sigla ('Certificado Unico Departamental (CUD)', 37 caracteres, dentro de los 43 que deja la marca, asi que no reabre el pozo de titulos de guideSnippetBudget) y vuelve la descripcion anterior, que contesta quien lo presenta y nombra costo, vigencia y como se pide (149 caracteres). El cuerpo, las cifras y las fuentes no se tocan. Medir por porcion de clics del sitio que trae la ruta, 28 dias archivados antes y despues, sin el dia del deploy."
     }
   ]
 }
