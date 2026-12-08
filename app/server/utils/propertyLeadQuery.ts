@@ -128,8 +128,21 @@ export function leadPipeline(
         neighborhood: '$property.neighborhood',
         propertyType: '$property.propertyType',
         bedrooms: '$property.bedrooms',
-        price: '$property.price',
-        currency: '$property.currency',
+        // Alquiler guarda precio y moneda sueltos; venta los guarda como `{amount, currency}`.
+        price: {
+          $cond: [
+            { $eq: [{ $type: '$property.price' }, 'object'] },
+            '$property.price.amount',
+            '$property.price',
+          ],
+        },
+        currency: {
+          $cond: [
+            { $eq: [{ $type: '$property.price' }, 'object'] },
+            '$property.price.currency',
+            '$property.currency',
+          ],
+        },
       },
     },
   ]
