@@ -40,7 +40,10 @@ Lo que salió de mirar a los que ya lo hacen:
 - **La lista sigue mandando.** Ocultar saca el aviso de ESTA lista (la grilla y la vista rápida); el
   orden, los filtros y la paginación no cambian. Arriba de la grilla queda «Ocultaste N avisos · Ver
   ocultos» (`components/directory/HiddenNotice.vue`) para devolverlos uno por uno o todos.
-- **Guardar no le avisa a nadie**: ni al anunciante ni a nosotros. Todo vive en este navegador.
+- **Guardar no le avisa a nadie**: ni al anunciante ni a nosotros. Todo vive en este navegador. Lo
+  único que sale es una pregunta anónima por los avisos de Facebook guardados (`/api/facebook/estado`,
+  sin cuenta, ids sin registrar) para marcar lo que se vendió. «Avisarme si se vende», que sí crea una
+  suscripción en el servidor (con cuenta), es otro botón y otro circuito: `docs/app/RENTAL_ALERTS.md`.
 
 ## Reglas (las vigila `tests/unit/reviewMode.test.ts`)
 
@@ -122,6 +125,11 @@ Ejemplo corto: `pages/motos-usadas-uruguay/index.vue`.
   (`SavedPanel.vue`) pone la etiqueta (`FacebookStateChip.vue`) y manda al final lo no disponible, sin
   quitarlo; `UnavailableNotice.vue` avisa arriba de la lista, una vez por `id~estado`, y abrir la
   lista lo da por visto. «Mi lista» de equipar usa lo mismo para sus propias líneas.
+- `components/directory/WatchSaleButton.vue`: «Avisarme si se vende», debajo del precio de la vista
+  rápida de un aviso de Facebook (`QuickView` recibe el `watch-feed` de `ReviewQuickView`, que es el
+  `feed` del catálogo). Al tocarlo guarda el aviso (si no lo estaba) y abre el diálogo de alertas;
+  `ReviewDialogs` monta el diálogo (`RentalAlertDialogHost`); motos (que ya monta el suyo) lo apaga con
+  `:alert-host="false"` y autos tiene el suyo en la página.
 - `composables/useListingMarks.ts`: la lista en `localStorage`, compartida entre componentes y
   pestañas (evento `storage`).
 - `composables/usePointerSwipe.ts`: el gesto con pointer events (captura sólo cuando el eje es x y

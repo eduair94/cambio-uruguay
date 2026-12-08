@@ -154,9 +154,15 @@ Módulo compartido `classes/fbphotos/unavailable.ts`:
 - `facebookIdOfRow(row)` — reusa `facebookItemIdOfRow` de `sources.ts`.
 
 **a) Al confirmar** (job `currency-fb-photos`): apenas lee un aviso no disponible, `$set` de
-`unavailable: { state, since }` en la(s) fila(s) de ese id en las seis colecciones públicas
-(`equiparlistings`, `movilidadlistings`, `cortacespedlistings`, `carcatalog`, `motocatalog`,
-`computercatalog`), y `$unset` cuando una relectura lo encuentra vivo. Efecto en minutos.
+`unavailable: { state, since }` en la(s) fila(s) de ese id en las **tres colecciones que guardan
+filas** (`equiparlistings`, `movilidadlistings`, `cortacespedlistings`), y `$unset` cuando una
+relectura lo encuentra vivo. Efecto en minutos. *(Ajustado al construir, 8/12/2026: este párrafo
+decía «las seis colecciones públicas», con `carcatalog`, `motocatalog` y `computercatalog`. Esas tres
+se reemplazan enteras en cada reconstrucción, así que un campo escrito sobre una fila se pierde en la
+siguiente y no vale la pena marcarlas: el aviso sale de ellas en la reconstrucción horaria siguiente,
+porque su publicador lo saca antes de armar el catálogo (b). Tampoco se marcan las filas privadas
+crudas —`carlistings`, `motolistings`, `computerlistings`—: el «registro en la base» es
+`fbitemphotos`.)*
 
 **b) Al reconstruir** (cada publicador): antes de calcular bandas, conteos y filas, lee el mapa y:
 
@@ -254,3 +260,26 @@ el carril 4 alcanza. Clarity: los quickbacks desde «Ver en Facebook» deberían
 - App: `facebookItemIdOfMark`, el panel con un vendido, el aviso de una sola vez.
 - Motor: un evento sold dispara un envío, uno repetido no; desactiva tras vendido; reservado sigue.
 - e2e: ninguno nuevo obligatorio; la vista rápida existente sigue verde.
+
+## Ajustes al construir (8/12/2026)
+
+Lo que quedó distinto de lo escrito arriba; lo construido está en `docs/app/FB_FOTOS.md` y
+`docs/app/RENTAL_ALERTS.md`.
+
+- **§1**: no hay `seenUnavailableAt`; `stateSince` ya dice desde cuándo, y se agregó `title` (hasta 120
+  caracteres) para nombrar el aviso en el mensaje a quien lo sigue.
+- **§3a**: la marca inmediata sólo va en las tres colecciones de filas (ver arriba).
+- **§3b**: los publicadores de equipar, movilidad y cortadoras sacan la fila del cálculo **antes** de
+  armarlo (no la guardan «con `unavailable` puesto»): la marca que ya puso el job es la que esconde la
+  fila guardada, y la fila no se reescribe más. Las filas privadas de autos, motos y computadoras no se
+  marcan.
+- **§3c**: el sitemap y `movilidad/[categoria]` no cambiaron (leen colecciones de resumen o no filtran
+  `suspect`). Se sumó el filtro al sommier.
+- **§4**: `/api/facebook/estado` responde `public, max-age=300` (caché de 5 min, como pide la restricción
+  global).
+- **§5**: la frecuencia de un aviso seguido es siempre `hourly`; el tope de 60 se cuenta aparte del de
+  20 búsquedas; no hay enlace por aviso en el mensaje, sólo el botón al directorio; el botón va debajo
+  del precio de la vista rápida y no junto a «Guardar» (el pie del teléfono es una grilla fija de
+  cuatro botones), y al tocarlo guarda el aviso.
+- **§6**: el resumen del job suma `watched`, `becameUnavailable`, `cameBack`, `rowsMarked`,
+  `markFailures` y `photosDropped`; no hay `recheckRead` ni `npm run fb_unavailable_report`.

@@ -2,8 +2,9 @@
 
 El motor nació para alquileres y conserva sus nombres (`rentalAlert*`, colecciones `rentalalert*`):
 desde el 2026-10-17 atiende cinco tipos de suscripción en las mismas colecciones, la misma tarea y
-los mismos leases. Renombrar colecciones con suscripciones vivas no compraba nada. Diseño de la
-extensión: `docs/superpowers/specs/2026-10-17-alertas-de-busqueda-design.md`.
+los mismos leases (y desde el 2026-12-08 un sexto, `listing-watch`, que sigue UN aviso en vez de una
+búsqueda: ver «Avisos seguidos»). Renombrar colecciones con suscripciones vivas no compraba nada.
+Diseño de la extensión: `docs/superpowers/specs/2026-10-17-alertas-de-busqueda-design.md`.
 
 | tipo | página | identidad | catálogo leído | bajas |
 |---|---|---|---|---|
@@ -12,6 +13,7 @@ extensión: `docs/superpowers/specs/2026-10-17-alertas-de-busqueda-design.md`.
 | `car-search` | `/autos-usados-uruguay` | `car:<key>` | `carcatalog` (meta `uy-cars`) | sí |
 | `moto-search` | `/motos-usadas-uruguay` | `moto:<key>` | `motocatalog` (meta `uy-motos`) | sí |
 | `sale-search` | `/venta-viviendas-uruguay` | `sale:<key>` | `propertysalecatalog` (meta `uy-sales`) | sí |
+| `listing-watch` | la vista rápida de los siete directorios con avisos de Facebook | `<id>~<estado>~<stateSince>` | `fbitemphotos` | no |
 
 Los filtros de autos, motos y ventas se normalizan con el normalizador y el serializador de la propia
 página (`app/utils/listingAlerts.ts`) y se emparejan con su propio filtro de Mongo, ventana de
@@ -61,6 +63,61 @@ filtros quedaba guardada sin el campo, fallaba en cada corrida y rompía la list
 una así en producción el 2026-10-17). El esquema ahora usa `minimize: false` y la lectura trata un
 campo ausente como `{}`.
 
+## Avisos seguidos: «Avisarme si se vende» (`listing-watch`)
+
+Desde el 2026-12-08, quien tiene sesión puede seguir UN aviso de Facebook Marketplace y recibir un
+push o un correo cuando se confirma que se vendió o que lo reservaron. No es una búsqueda: no hay
+novedades de catálogo, hay un aviso y su estado. Diseño: `docs/superpowers/specs/2026-12-07-avisos-vendidos-de-facebook-design.md`;
+de dónde sale el estado: `docs/app/FB_FOTOS.md`. Comparte con los demás tipos la cuenta, los canales,
+el outbox, los reintentos, la baja por enlace, los leases y el índice de eventos (`rentalalertevents`),
+sin colecciones nuevas.
+
+- **Filtros** (`app/utils/listingWatch.ts`): `{ item, feed, title, amount, currency, picture }`.
+  `item` es el id del aviso de Facebook y tiene que ser un **string** de 6 a 20 dígitos (el job
+  `currency-fb-photos` lo lee de `rentalalerts` para releerlo cada 24 h, y un número perdería
+  precisión); `feed` es uno de los siete directorios (`autos`, `motos`, `computadoras`, `cortadoras`,
+  `equipar`, `monopatines`, `bicicletas`); `title` es texto plano de hasta 120 caracteres; `amount`
+  y `currency` (`UYU`/`USD`) son el precio que la persona vio al empezar a seguirlo, o vacíos; `picture`
+  es la foto que vio, una URL https. Es lo que la notificación necesita para nombrar el aviso después de
+  que el directorio lo soltó. Una clave desconocida o un `feed` ajeno rechaza el alta (`unsupported_filter`);
+  un valor inválido, también (`invalid_alert`). La firma canónica usa sólo `item`: seguir dos veces el
+  mismo aviso devuelve la misma suscripción.
+- **Tope propio de 60 por cuenta** (`LISTING_WATCH_LIMIT`), aparte de las 20 búsquedas
+  (`rentalAlertLimit(kind)`): la cuenta de búsquedas no cuenta avisos seguidos y viceversa. La
+  frecuencia es siempre `hourly` (no se elige) y no hay bajas de precio.
+- **De dónde salen los eventos**: no del índice de novedades de un catálogo. La fuente nueva
+  (`app/server/utils/listingWatchSource.ts`, algoritmo `listing-watch-v1`) lee `fbitemphotos` y
+  toma los avisos con `state` vendido o reservado cuyo `stateSince` es de los últimos 30 días: ese
+  inventario queda acotado y no pierde nada, porque un cambio más viejo ya se observó o es anterior a
+  toda suscripción. Cada cambio es un evento `<id>~<estado>~<stateSince>`, así que un mismo hecho
+  nunca se anuncia dos veces y una venta posterior a una reserva es otro evento. **Sólo vendido y
+  reservado**: pausado no avisa (puede volver mañana). Un inventario vacío es una respuesta válida
+  (no se vendió nada últimamente), no una caída.
+- **Base silenciosa**: lo que ya estaba vendido o reservado cuando la persona empezó a seguir el aviso
+  forma parte de la frontera de activación y no se anuncia; sólo cuenta un cambio posterior. Es la
+  misma regla que las novedades de los otros tipos, probada con el libro de eventos real.
+- **Qué dice**: asunto «Se vendió un aviso que seguías» o «Reservaron un aviso que seguías» (si un
+  mismo resumen trae las dos cosas del mismo aviso, sale una sola tarjeta, la de vendido), en es/en/pt.
+  La tarjeta lleva el título, el estado y «Precio cuando empezaste a seguirlo». **No hay enlace por
+  aviso**: un aviso vendido no tiene página propia y el directorio ya lo soltó; el correo y el push
+  llevan sólo el botón al directorio («Ver avisos parecidos»). El título pasa por el mismo escapado
+  que el resto del correo (viene del navegador).
+- **Después de vendido se desactiva sola**: cuando el lote está completo y al menos un canal salió
+  bien, `endListingWatchIfSold` deja `active: false` y sube la revisión, como una pausa. Tras
+  «reservado» sigue activa: si después se vende, avisa otra vez; si vuelve a estar vivo, no avisa. En
+  la cuenta, una suscripción terminada así figura como pausada.
+- **El botón** (`components/directory/WatchSaleButton.vue`): en la vista rápida de un aviso de
+  Facebook, debajo del precio, en los siete directorios (el `feed` sale del nombre con que cada página
+  llama a su vista rápida). No aparece sin id de Facebook, en un directorio que no está en la lista o
+  si el aviso ya no está disponible. Al tocarlo **también guarda el aviso** si no lo estaba (la marca
+  local se hace al tocar, no después: el login recarga la página y la vista rápida ya no está cuando la
+  alerta existe; si ya estaba guardado no hace nada, así que nunca lo des-guarda) y abre el diálogo de
+  alertas de siempre (`begin('listing-watch', filtros)`): login, canales elegidos, sin premarcar.
+- **La cuenta** (`/cuenta?tab=alerts`): las lista con el ícono de campana, el título, el precio y el
+  directorio, y dos contadores separados: «n de 20» de búsquedas y «n de 60» de avisos seguidos (la
+  lista pide hasta 80 filas; el `limit` de la respuesta sigue siendo 20, el de las búsquedas). Se
+  pausan, reanudan y borran como las demás.
+
 ## Alquileres
 
 La búsqueda `/alquileres-uruguay` permite crear una alerta con los filtros aplicados. Las búsquedas guardadas en el dispositivo también tienen una entrada «Avisarme». La operación alquiler de `/oportunidades-inmobiliarias-uruguay` permite suscribirse a sus propios filtros de comparación. Se administran en `/cuenta?tab=alerts`, separadas de las alertas de divisas y del newsletter.
@@ -80,7 +137,7 @@ Los filtros de alquiler se normalizan con las mismas funciones y se ejecutan con
 - `PATCH /api/me/rental-alerts/:id`: pausa/reanudación, canales, frecuencia o nombre.
 - `DELETE /api/me/rental-alerts/:id`: elimina la suscripción y su historial privado de envíos.
 
-Todas exigen un token Firebase, respetan su revocación, limitan las operaciones al UID autenticado y devuelven `no-store`. Los documentos se proyectan explícitamente: no aparecen UID, email de entrega, token de baja, cursor, firma ni estado interno del envío. Máximo veinte suscripciones por cuenta, sumando todos los tipos. La firma canónica impide crear otra alerta cambiando solamente el orden de barrios/garantías, la página o el ordenamiento. Un límite adicional acota la creación repetida a diez intentos por minuto.
+Todas exigen un token Firebase, respetan su revocación, limitan las operaciones al UID autenticado y devuelven `no-store`. Los documentos se proyectan explícitamente: no aparecen UID, email de entrega, token de baja, cursor, firma ni estado interno del envío. Máximo veinte suscripciones de búsqueda por cuenta, sumando todos los tipos de búsqueda, y hasta sesenta avisos seguidos (`listing-watch`) aparte. La firma canónica impide crear otra alerta cambiando solamente el orden de barrios/garantías, la página o el ordenamiento. Un límite adicional acota la creación repetida a diez intentos por minuto.
 
 El alta y la reanudación establecen su base sincrónicamente, antes de devolver éxito. Cambiar a otro canal también comienza desde una frontera nueva. Reducir consentimiento se permite aunque el otro canal esté temporalmente indisponible; conserva su trabajo pendiente. El enlace de baja anterior sigue siendo válido al modificar sólo push.
 
@@ -98,6 +155,10 @@ La implementación vive completa en `app/` y usa su MongoDB, sin imports desde e
 - `rentalalertquotas`: límites efímeros de altas.
 - `rentalalertprices`: último y menor precio visto por tipo y aviso, para las bajas.
 - `pushregistrations`: propiedad única de cada dispositivo por hash de token.
+
+`listing-watch` no agrega colecciones. El app lee `fbitemphotos` (la escribe `currency-fb-photos`) y,
+al revés, ese job lee `rentalalerts` (`kind: listing-watch`, activas, sólo `filters.item`) para saber
+qué avisos releer cada día: por eso `item` tiene que seguir siendo un string de dígitos.
 
 Nitro ejecuta `rentals:alerts` a los minutos 2, 12, 22, 32, 42 y 52 de cada hora. Los leases se comparten entre el evaluador, altas, modificaciones y bajas. El índice se lee con paginación y genera fechas UTC con precisión de milisegundos; no usa `firstSeen` diario como cursor. El mismo aviso conserva su evento cuando cambia la URL interna, se separa un grupo o reaparece.
 

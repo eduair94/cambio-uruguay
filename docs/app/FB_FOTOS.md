@@ -1,6 +1,6 @@
 # Fotos y texto de los avisos de Facebook Marketplace
 
-Job `currency-fb-photos` (`sync_fb_photos.ts`, cada hora a los :41) → APP DB `fbitemphotos` → `GET /api/facebook/aviso/<id>` → la vista rápida de todos los directorios (`app/components/directory/QuickView.vue`).
+Job `currency-fb-photos` (`sync_fb_photos.ts`, cada 15 minutos) → APP DB `fbitemphotos` → `GET /api/facebook/aviso/<id>` → la vista rápida de todos los directorios (`app/components/directory/QuickView.vue`). Desde el 8/12/2026 el mismo registro dice también **si el aviso sigue a la venta**: ver «El estado de un aviso».
 
 ## Por qué
 
@@ -27,21 +27,24 @@ https://fotos.cambio-uruguay.com/fb/<id del aviso>/<sha1 de 16>.jpg
 
 ## La cola
 
-`classes/fbphotos/queue.ts` lee una ficha por pedido con la sesión de Facebook que comparten otros cuatro jobs, en este orden:
+`classes/fbphotos/queue.ts` lee una ficha por pedido con la sesión de Facebook que comparten otros cuatro jobs, en este orden (desde el 8/12/2026 son seis carriles; hasta ese día eran tres):
 
-1. **Lo que un visitante abrió en la vista rápida en los últimos 7 días.**
+1. **Avisos seguidos** («Avisarme si se vende», ver `docs/app/RENTAL_ALERTS.md`): relectura cada 24 h (`FB_PHOTOS_WATCH_HOURS`). El «se vendió» llega tan rápido como esta relectura. Los ids salen de `rentalalerts` (`kind: listing-watch`, activas) con `loadWatchedItemIds`; si esa lectura falla, es «nadie sigue nada» por esa corrida, con una línea en el log (sólo el nombre del error).
+2. **Lo que un visitante abrió en la vista rápida en los últimos 7 días.**
    - El app escribe `requestedAt` al pedir `/api/facebook/aviso/<id>`.
    - Sólo cuenta si algún directorio publica el aviso: cualquiera puede pedir cualquier id.
-2. **Avisos nunca leídos**, por tramo y después del más nuevo al más viejo.
+3. **Reservados y pausados**: relectura a los 3 días (`FB_PHOTOS_UNAVAILABLE_RECHECK_DAYS`) **durante los 30 días siguientes al cambio** (`FB_PHOTOS_UNAVAILABLE_WINDOW_DAYS`, contados desde `stateSince`). Si al releerlo está vivo, vuelve (`state: live`) y el directorio lo vuelve a publicar. Pasados los 30 días queda escondido y no se relee más: un aviso que el vendedor borró también se lee como pausado, y sin tope se comería el presupuesto. Entra a la cola aunque ningún directorio lo publique (esconderlo es justamente sacarlo de esa lista).
+4. **Avisos que la cosecha dejó de ver**: publicados, con `lastSeen` de 2 o más días (`FB_PHOTOS_STALE_SEEN_DAYS`) y sin lectura en los últimos 3 días. Medido el 7/12/2026 sobre 485 fichas: 26 estaban vendidas, reservadas o pausadas y las 26 ya habían salido de nuestra propia cosecha; la edad del `lastSeen` predice la venta pero no la prueba (0 de 130 vendidas entre lo visto hoy o ayer, 4 de 6 entre lo visto hace 5 días en monopatines y bicis), así que se lee la ficha. Los de tramo más chico y más viejos primero, y **a lo sumo 12 de las 40 lecturas por corrida** (`FB_PHOTOS_RECHECK_MAX`) para que no frene la cobertura de fotos; lo que no entra cae en el carril que le tocaba sin este.
+5. **Avisos nunca leídos**, por tramo y después del más nuevo al más viejo.
    - Tramo 1: cortadoras, monopatines y bicis, motos.
    - Tramo 2: computadoras.
    - Tramo 3: autos y equipar.
    - Medido el 7/12: unos 23.000 avisos de Facebook publicados, 13.555 de ellos en equipar.
-3. **Relecturas**, una vez por mes, la más vieja primero.
+6. **Relecturas**, una vez por mes, la más vieja primero.
 
 Reglas que valen para toda la cola:
 
-- Un aviso vendido, reservado, pausado u oculto queda `gone` y no se vuelve a leer.
+- **Un aviso vendido no se vuelve a leer nunca.** Uno reservado o pausado se relee a los 3 días durante 30 (carril 3). Hasta el 7/12/2026 los tres quedaban `gone` y ninguno se releía.
 - Una lectura fallida espera 1, 3 y 7 días, y después 30.
 - Una página sin el aviso cuenta como falla, y también un aviso vivo del que no se pudo copiar ninguna foto. Una falla nunca borra lo que guardó una lectura anterior.
 
@@ -61,7 +64,7 @@ Las fuentes de la lista están en `classes/fbphotos/sources.ts`:
 
 ## Poda
 
-Las fotos de un aviso que ningún directorio publica se borran del bucket, junto con su documento, cuando nadie lo pidió ni lo leyó en 14 días. La poda corre sólo si se cumplen las dos condiciones:
+**El registro de un aviso no vivo, o de uno que alguien sigue, no se borra nunca** (desde el 8/12/2026): es el «registro en la base» del pedido del dueño, y es lo que impide que un publicador vuelva a servirlo. De él se borran sólo las **fotos** del bucket, 14 días después de que salió de la lista (`photos` queda en `[]`); para un aviso no vivo esos 14 días se cuentan desde `stateSince`, porque desde la última lectura no se cumplirían nunca (se relee cada 3 días). Un aviso vivo que ningún directorio publica y nadie sigue se borra entero, fotos y documento, como siempre, cuando nadie lo pidió ni lo leyó en 14 días. La poda corre sólo si se cumplen las dos condiciones:
 
 - contestaron todas las colecciones;
 - la lista no cayó más del 40 % respecto de la corrida anterior (`fbitemphotometas`, `key: state`).
@@ -75,15 +78,59 @@ Una relectura que reemplaza fotos borra las viejas.
 - **Se guardan:**
   - las fotos;
   - la descripción, saneada con `rentalDescription`: sin teléfonos, correos, enlaces ni usuarios, hasta 2.000 caracteres;
-  - el estado, con la clave de Facebook y el texto que imprime;
+  - el estado de conservación, con la clave de Facebook y el texto que imprime («Usado - Como nuevo»);
   - la marca (atributo «Marca»);
-  - las marcas de vendido y pausado.
+  - si el aviso sigue a la venta (`state`, `stateSince`, `gone`) y su título, hasta 120 caracteres, para nombrarlo en el aviso a quien lo sigue después de que el directorio lo soltó.
 - **Nunca se guarda:**
   - el vendedor ni su perfil;
   - el pin del mapa;
   - un contacto.
 
 La ficha se lee con `classes/facebook/item.ts`, que es el mismo lector de nodo de aviso que usan alquileres (`classes/rentals/facebookDetail.ts`), computadoras y armadores. Antes del 7/12 cada uno tenía su propia prueba de «éste es el nodo del aviso».
+
+## El estado de un aviso
+
+Desde el 8/12/2026 cada lectura de la ficha guarda en `fbitemphotos` si el aviso sigue a la venta:
+
+| campo | qué |
+|---|---|
+| `state` | `live`, `sold`, `reserved` o `paused`. De la ficha: `isSold` → vendido; si no, `isPending` → reservado; si no, `!isLive` o `isHidden` → pausado; si no, vivo (`facebookItemState`, `classes/facebook/item.ts`). |
+| `stateSince` | cuándo lo vimos pasar a ese estado (ISO). Sólo cambia cuando cambia `state`: una relectura que lo confirma lo deja como está. |
+| `gone` | se conserva (= `state` distinto de `live`) para los lectores de antes. |
+| `title` | el título del aviso, hasta 120 caracteres (cortado por carácter, no por unidad UTF-16, para no partir un emoji). |
+
+Reglas:
+
+- Una ficha que no carga (`found: false`) **nunca cambia el estado**: una falla no esconde ni revive nada.
+- Los ~30 documentos `gone` de antes no tienen `state`: valen `paused` (escondidos y sin avisar a nadie: no sabemos si se vendió) hasta que el carril 3 los relee una vez (`effectiveState`, `classes/fbphotos/state.ts`).
+- Una **tarjeta** de búsqueda cuenta como prueba sólo para `is_sold` (vendido) e `is_pending` (reservado) explícitos; un `!isLive` de tarjeta no se anota, porque la tarjeta no distingue «pausado» de una lectura mala.
+- Índice por `state` en el modelo. El resumen del log suma `watched`, `becameUnavailable` (por estado), `cameBack`, `rowsMarked`, `markFailures` y `photosDropped`.
+
+### Se esconde al instante
+
+Apenas la lectura ve que un aviso cambió de estado, el job marca **las filas de ese aviso en las tres colecciones que guardan filas**: `$set` de `unavailable: { state, since }` en `equiparlistings`, `movilidadlistings` y `cortacespedlistings` (`listingId: "fb:<id>"`, `markListingRows` en `classes/fbphotos/store.ts`), y `$unset` si una relectura lo encuentra vivo de nuevo. Se marca cuando el estado cambia, no cuando se repite. Si marcar falla se cuenta (`markFailures`) y la corrida sigue: esas filas dejan de reescribirse (la cosecha ya no las trae) y salen con la ventana de `lastSeen`, y las bandas y conteos ya no las cuentan porque los publicadores las sacaron antes de calcular.
+
+Las tres colecciones de catálogo (`carcatalog`, `motocatalog`, `computercatalog`) **no se marcan**: se reemplazan enteras en cada reconstrucción y un campo escrito sobre una fila se perdería en la siguiente. El aviso sale de ellas en la reconstrucción horaria siguiente (autos :29, motos :44, computadoras :03). Las filas privadas desde las que se arman (`carlistings`, `motolistings`, `computerlistings`) tampoco se marcan: el registro del aviso es `fbitemphotos`. Cortadoras se reconstruye una vez por día, así que ahí la marca inmediata es la que cuenta.
+
+### Un solo veredicto
+
+`classes/fbphotos/unavailable.ts` es el único lugar donde se decide qué es «no disponible», y lo usan los seis publicadores y los tres lectores:
+
+- `loadFacebookUnavailable()`: mapa id → `{ state, since }` de todo lo que no es `live` (los `gone` sin `state` valen `paused`). **Una lectura fallida es un mapa vacío** y una línea en el log con el nombre del error: nunca un directorio vacío.
+- `dropUnavailableFacebook(rows, map, idOf?)`: saca las filas cuyo id está en el mapa; lo que no es un aviso de Facebook se queda siempre.
+- `availabilityFromCard` y `recordFacebookAvailability(id, state, "card" | "page", at)`: lo que un lector vio, anotado en `fbitemphotos` y, si cambió el estado, marcado en las tres colecciones de filas. Nunca lanza: un lector no se rompe porque no pudo anotar.
+
+Los **seis publicadores** (`sync_equipar`, `sync_movilidad`, `sync_cortacesped`, `sync_autos`, `sync_motos`, `sync_computadoras`) leen el mapa una vez por corrida y sacan lo no disponible **antes de calcular nada** (la guarda de unidad, las cohortes, las bandas, los conteos, las oportunidades, el catálogo, el historial de precios): lista, números y bandas salen del mismo veredicto. Las filas privadas de autos, motos y computadoras siguen guardadas; sólo no entran al catálogo público ni a sus agregados. En computadoras, los precios de piezas usadas de los últimos 30 días siguen contando una máquina vendida (fue un precio real). `tests/fbphotos/publishers.test.ts` vigila que cada publicador cargue el mapa, lo aplique antes de armar el catálogo y lo diga en el log.
+
+Los **tres lectores** anotan lo que ya veían, sin cambiar su propia regla de retiro: autos (tarjeta y ficha, `classes/autos/facebookRun.ts`), motos (la tarjeta de `carfbcards`, en `sync_motos.ts`) y computadoras (la ficha, `readFacebookDetails`). Ninguno anota en un `--dry-run`.
+
+Del lado del app, las APIs de equipar y movilidad (`equiparProductosMatch`), de cortadoras (`cortacespedMatch`) y el sommier suman `unavailable: null` a su filtro base (en Mongo `null` encuentra también el campo ausente, así que las filas viejas no desaparecen); `app/tests/unit/unavailableFilter.test.ts` falla si una lectura de esas colecciones se escribe sin él. Los catálogos de autos, motos y computadoras no lo necesitan: el aviso ya no está.
+
+### En el sitio
+
+- La vista rápida dice cuál de los tres es: «Facebook dice que este aviso ya se vendió», «…está reservado» o «El vendedor lo pausó o lo sacó de Marketplace» (`/api/facebook/aviso/<id>` proyecta `state`).
+- Las listas de guardados marcan lo que se vendió y avisan una vez al entrar al directorio, sin cuenta: `GET /api/facebook/estado?ids=<id>,<id>` (hasta 60 ids de `^\d{6,20}$`, sin cookies, sin registrar los ids, `public, max-age=300`, `x-robots-tag: noindex`; devuelve sólo los no disponibles). Ver `docs/app/MODO_REPASO.md`.
+- «Avisarme si se vende» (con cuenta, afuera del sitio): `docs/app/RENTAL_ALERTS.md`, tipo `listing-watch`.
 
 ## La vista rápida
 
