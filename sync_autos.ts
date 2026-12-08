@@ -49,6 +49,7 @@ import type {
 } from "./classes/autos/types";
 import { fetchUsdUyuRate } from "./classes/rentals/rate";
 import { previousUsdUyu } from "./classes/autos/rateFallback";
+import { dropUnavailableFacebook, loadFacebookUnavailable } from "./classes/fbphotos/unavailable";
 
 const argument = (name: string): string | undefined =>
   process.argv.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -256,6 +257,11 @@ async function main(): Promise<void> {
 
   // 4. Analysis over every source, one row per car.
   stored = await loadDocs();
+  // A Facebook car Facebook marks sold, reserved or paused (classes/fbphotos/unavailable.ts) is not
+  // a car on offer: it leaves before enrichment, so no cohort, opportunity, report or catalogue row
+  // counts it. Read after the Facebook pass above recorded what it saw. The rows stay stored.
+  const unavailable = dryRun ? new Map<string, unknown>() : await loadFacebookUnavailable();
+  let fbUnavailable = 0;
   // Fuel economy and body type last: an advert that states neither takes what the OTHER adverts of
   // its model state, so both need the whole catalogue (classes/autos/fuelEconomy.ts, ./bodyType.ts).
   // Y el ultimo paso saca los avisos cuyo precio no puede ser el de ese auto, ANTES del analisis,
@@ -263,8 +269,10 @@ async function main(): Promise<void> {
   // (classes/autos/priceSanity.ts). Un precio que no es un precio tampoco es una cohorte ni un
   // comparable.
   const enrichAll = (docs: readonly StoredCar[], extra: ReadonlyMap<string, CarDetail>): CarListing[] => {
+    const available = dropUnavailableFacebook(docs, unavailable);
+    fbUnavailable = available.dropped;
     // Un año que el modelo no puede tener sale antes de armar cohortes (classes/autos/modelYears.ts).
-    const years = dropImpossibleYears(docs.map(doc => enrich(doc, extra.get(doc.key) ?? doc.detail)));
+    const years = dropImpossibleYears(available.kept.map(doc => enrich(doc, extra.get(doc.key) ?? doc.detail)));
     if (years.dropped.length)
       console.log(`[autos] años imposibles para el modelo: ${years.dropped.length} retirados (${years.dropped.slice(0, 10).map(c => `${c.key} ${c.year}`).join(" | ")})`);
     // The model's fuel goes first: it can put an electric car in its EV cohort (./classes/autos/modelFuel.ts).
@@ -312,6 +320,8 @@ async function main(): Promise<void> {
     for (const [key, detail] of fetched.details) details.set(key, detail);
     analysis = analyzeCars(listings, { now, details, trimIndexes });
   }
+
+  if (fbUnavailable) console.log(`[autos] facebook no disponibles fuera: ${fbUnavailable}`);
 
   // 5. Publication.
   const generatedAt = new Date().toISOString();
