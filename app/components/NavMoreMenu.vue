@@ -86,7 +86,7 @@
           </ul>
         </template>
 
-        <a v-if="menu.hidden > 0" :href="seeAllHref" class="nav-more__all">
+        <a v-if="menu.hidden > 0" :href="seeAllHref" class="nav-more__all cu-link">
           {{ t('nav.seeAllIn', { n: menu.total, section: title }) }}
           <i class="mdi mdi-arrow-right" aria-hidden="true" />
         </a>
@@ -98,13 +98,13 @@
         {{ t('nav.notFound') }}
         <!-- The layout's onSearchTrigger cancels the navigation and opens the palette; the
              delegated handler then sees `defaultPrevented` and leaves the click alone. -->
-        <a :href="searchHref" class="nav-more__foot-link" @click="emit('search', $event)">
+        <a :href="searchHref" class="nav-more__foot-link cu-link" @click="emit('search', $event)">
           <i class="mdi mdi-magnify" aria-hidden="true" />
           {{ t('nav.searchAll') }}
         </a>
         <kbd v-if="shortcut" class="nav-more__kbd">{{ shortcut }}</kbd>
       </span>
-      <a :href="localePath('/mapa-del-sitio')" class="nav-more__foot-link">
+      <a :href="localePath('/mapa-del-sitio')" class="nav-more__foot-link cu-link">
         {{ t('nav.viewFullSitemap') }}
         <i class="mdi mdi-arrow-right" aria-hidden="true" />
       </a>
@@ -390,6 +390,7 @@ const onLinkClick = createSpaLinkHandler(path => {
   font-weight: 600;
 }
 
+/* Link ink, weight and no underline come from the quiet-link primitive; this adds the box. */
 .nav-more__all,
 .nav-more__foot-link {
   display: inline-flex;
@@ -397,9 +398,6 @@ const onLinkClick = createSpaLinkHandler(path => {
   gap: 4px;
   padding: 4px 8px;
   border-radius: var(--cu-radius-sm);
-  color: rgb(var(--v-theme-link));
-  font-weight: 600;
-  text-decoration: none;
 }
 
 .nav-more__all {
