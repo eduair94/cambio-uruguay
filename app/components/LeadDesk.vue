@@ -6,7 +6,7 @@ STORY: Pick the vertical, filter the market, see who is advertising it, donate t
 FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the filters, the table.
 -->
 <template>
-  <VContainer class="lead-desk">
+  <div class="lead-desk">
     <header class="lead-desk__head">
       <slot name="head" />
     </header>
@@ -313,7 +313,7 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
     </VDataTableServer>
 
     <p class="lead-desk__foot">{{ copy.foot }}</p>
-  </VContainer>
+  </div>
 </template>
 
 <script setup lang="ts">

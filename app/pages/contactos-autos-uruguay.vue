@@ -1,21 +1,23 @@
 <template>
-  <LeadDesk
-    vertical="autos"
-    eyebrow="Herramienta B2B · datos públicos de clasificados y Mercado Libre"
-  >
-    <template #head>
-      <p class="text-overline mb-1">
-        Herramienta B2B · datos públicos de clasificados y Mercado Libre
-      </p>
-      <h1 class="text-h4">Contactos de autos</h1>
-      <p class="lead-desk__intro">
-        Teléfonos de quienes venden autos —particulares y automotoras— con marca, modelo, año,
-        kilómetros y precio del aviso. Los números salen censurados: con el
-        <NuxtLink to="/cuenta/sin-publicidad">aporte sin anuncios</NuxtLink> se ven completos y se
-        pueden descargar.
-      </p>
-    </template>
-  </LeadDesk>
+  <VContainer>
+    <LeadDesk
+      vertical="autos"
+      eyebrow="Herramienta B2B · datos públicos de clasificados y Mercado Libre"
+    >
+      <template #head>
+        <p class="text-overline mb-1">
+          Herramienta B2B · datos públicos de clasificados y Mercado Libre
+        </p>
+        <h1 class="text-h4">Contactos de autos</h1>
+        <p class="lead-desk__intro">
+          Teléfonos de quienes venden autos —particulares y automotoras— con marca, modelo, año,
+          kilómetros y precio del aviso. Los números salen censurados: con el
+          <NuxtLink to="/cuenta/sin-publicidad">aporte sin anuncios</NuxtLink> se ven completos y se
+          pueden descargar.
+        </p>
+      </template>
+    </LeadDesk>
+  </VContainer>
 </template>
 
 <script setup lang="ts">
