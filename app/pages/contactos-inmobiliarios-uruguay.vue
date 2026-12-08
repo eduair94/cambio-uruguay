@@ -49,125 +49,81 @@ FIRST VIEWPORT: What it is, the censored-number notice, the filters, then the ta
       <div class="property-leads__filters">
         <VTextField
           v-model="filters.q"
-          label="Buscar inmobiliaria, título o barrio"
-          density="compact"
-          variant="outlined"
           hide-details
           clearable
-          @keydown.enter="apply"
+          label="Buscar inmobiliaria, título o barrio"
         />
         <VSelect
           v-model="filters.operation"
-          :items="operationOptions"
-          label="Operación"
-          density="compact"
-          variant="outlined"
           hide-details
           clearable
+          :items="operationOptions"
+          label="Operación"
         />
         <VSelect
           v-model="filters.department"
+          hide-details
+          clearable
           :items="departmentOptions"
           label="Departamento"
-          density="compact"
-          variant="outlined"
-          hide-details
-          clearable
         />
-        <VTextField
-          v-model="filters.neighborhood"
-          label="Barrio"
-          density="compact"
-          variant="outlined"
-          hide-details
-          clearable
-        />
+        <VTextField v-model="filters.neighborhood" hide-details clearable label="Barrio" />
         <VSelect
           v-model="filters.propertyType"
-          :items="typeOptions"
-          label="Tipo"
-          density="compact"
-          variant="outlined"
           hide-details
           clearable
+          :items="typeOptions"
+          label="Tipo"
         />
         <VSelect
           v-model="filters.bedrooms"
-          :items="bedroomOptions"
-          label="Dormitorios"
-          density="compact"
-          variant="outlined"
           hide-details
           clearable
+          :items="bedroomOptions"
+          label="Dormitorios"
         />
         <VTextField
           v-model.number="filters.priceMin"
+          hide-details
+          clearable
           label="Precio desde"
           type="number"
           min="0"
-          density="compact"
-          variant="outlined"
-          hide-details
-          clearable
         />
         <VTextField
           v-model.number="filters.priceMax"
+          hide-details
+          clearable
           label="Precio hasta"
           type="number"
           min="0"
-          density="compact"
-          variant="outlined"
-          hide-details
-          clearable
         />
         <VSelect
           v-model="filters.currency"
+          hide-details
+          clearable
           :items="currencyOptions"
           label="Moneda"
-          density="compact"
-          variant="outlined"
-          hide-details
-          clearable
         />
-        <VTextField
-          v-model="filters.agency"
-          label="Inmobiliaria"
-          density="compact"
-          variant="outlined"
-          hide-details
-          clearable
-        />
+        <VTextField v-model="filters.agency" hide-details clearable label="Inmobiliaria" />
         <VSelect
           v-model="filters.sellerType"
-          :items="sellerOptions"
-          label="Anunciante"
-          density="compact"
-          variant="outlined"
           hide-details
           clearable
+          :items="sellerOptions"
+          label="Anunciante"
         />
         <VSelect
           v-model="filters.origin"
+          hide-details
+          clearable
           :items="originOptions"
           label="Cómo se obtuvo"
-          density="compact"
-          variant="outlined"
-          hide-details
-          clearable
         />
-        <VSelect
-          v-model="filters.days"
-          :items="dayOptions"
-          label="Leído"
-          density="compact"
-          variant="outlined"
-          hide-details
-          clearable
-        />
+        <VSelect v-model="filters.days" hide-details clearable :items="dayOptions" label="Leído" />
       </div>
       <div class="property-leads__actions">
-        <VBtn color="primary" @click="apply">Aplicar filtros</VBtn>
-        <VBtn variant="text" @click="clearFilters">Limpiar</VBtn>
+        <VBtn v-if="activeFilters" variant="text" @click="clearFilters">Limpiar filtros</VBtn>
         <VSpacer />
         <VBtn variant="outlined" prepend-icon="mdi-download" :loading="exporting" @click="download">
           Descargar CSV
@@ -176,24 +132,66 @@ FIRST VIEWPORT: What it is, the censored-number notice, the filters, then the ta
     </CollapsibleSection>
 
     <p class="property-leads__count" aria-live="polite">
-      {{ data ? `${data.total.toLocaleString('es-UY')} contactos` : 'Cargando…' }}
-      <span v-if="data && !data.access.full"> · teléfonos censurados</span>
+      <template v-if="data">
+        {{ data.total.toLocaleString('es-UY') }} contactos
+        <span v-if="!data.access.full" class="text-medium-emphasis"> · teléfonos censurados</span>
+      </template>
+      <template v-else-if="!failed">Cargando…</template>
     </p>
+
+    <VAlert v-if="failed" type="warning" variant="tonal" class="mb-4" role="alert">
+      No se pudieron leer los contactos.
+      <template #append>
+        <VBtn variant="text" @click="load">Reintentar</VBtn>
+      </template>
+    </VAlert>
 
     <VDataTableServer
       v-model:page="page"
       v-model:items-per-page="perPage"
+      v-model:sort-by="sortBy"
       :headers="headers"
       :items="data?.rows ?? []"
       :items-length="data?.total ?? 0"
       :loading="pending"
-      :sort-by="sortBy"
       item-value="id"
-      mobile-breakpoint="md"
-      density="compact"
-      class="elevation-1"
+      must-sort
+      class="property-leads__table"
+      loading-text="Cargando contactos…"
+      no-data-text="Ningún contacto con esos filtros."
       @update:options="onOptions"
     >
+      <template #item.agency="{ item }">
+        <div class="lead-ad">
+          <div class="lead-ad__top">
+            <span class="font-weight-medium">{{ item.agency ?? 'Sin inmobiliaria' }}</span>
+            <VChip
+              size="x-small"
+              :color="item.operation === 'sale' ? 'info' : 'primary'"
+              variant="tonal"
+            >
+              {{ item.operation === 'sale' ? 'Venta' : 'Alquiler' }}
+            </VChip>
+          </div>
+          <a :href="item.url" target="_blank" rel="noopener" class="lead-ad__title">
+            {{ item.title ?? 'Ver el aviso' }}
+            <VIcon icon="mdi-open-in-new" size="x-small" aria-label="(se abre en otra pestaña)" />
+          </a>
+        </div>
+      </template>
+
+      <template #item.department="{ item }">
+        <div class="lead-place">
+          <span>{{ details(item) }}</span>
+          <span class="text-medium-emphasis">{{ place(item) }}</span>
+        </div>
+      </template>
+
+      <template #item.price="{ item }">
+        <span v-if="item.price" class="text-no-wrap">{{ money(item.price, item.currency) }}</span>
+        <span v-else class="text-medium-emphasis">—</span>
+      </template>
+
       <template #item.phone="{ item }">
         <div class="lead-phone">
           <span class="lead-phone__value" :class="{ 'is-masked': item.masked }">{{
@@ -221,101 +219,20 @@ FIRST VIEWPORT: What it is, the censored-number notice, the filters, then the ta
         </div>
       </template>
 
-      <template #item.operation="{ item }">
-        <VChip size="small" :color="item.operation === 'sale' ? 'info' : 'primary'" variant="tonal">
-          {{ item.operation === 'sale' ? 'Venta' : 'Alquiler' }}
-        </VChip>
-      </template>
-
-      <template #item.price="{ item }">
-        <span v-if="item.price">{{ money(item.price, item.currency) }}</span>
-        <span v-else class="text-medium-emphasis">—</span>
-      </template>
-
-      <template #item.place="{ item }">
-        {{ [item.neighborhood, item.department].filter(Boolean).join(', ') || '—' }}
-      </template>
-
-      <template #item.details="{ item }">
-        {{
-          [item.propertyType, item.bedrooms ? `${item.bedrooms} dorm.` : null]
-            .filter(Boolean)
-            .join(' · ') || '—'
-        }}
-      </template>
-
-      <template #item.observedAt="{ item }">{{ day(item.observedAt) }}</template>
-
-      <template #item.actions="{ item }">
-        <VBtn
-          icon="mdi-open-in-new"
-          size="x-small"
-          variant="text"
-          :href="item.url"
-          target="_blank"
-          rel="noopener"
-          aria-label="Abrir el aviso original"
-        />
-      </template>
-
-      <template #item="{ item }">
-        <div class="lead-card">
-          <div class="lead-card__top">
-            <span class="lead-card__agency">{{ item.agency ?? 'Sin inmobiliaria' }}</span>
-            <VChip
-              size="x-small"
-              :color="item.operation === 'sale' ? 'info' : 'primary'"
-              variant="tonal"
-            >
-              {{ item.operation === 'sale' ? 'Venta' : 'Alquiler' }}
-            </VChip>
-          </div>
-          <p class="lead-card__title">{{ item.title ?? '—' }}</p>
-          <p class="lead-card__meta">
-            {{
-              [
-                item.propertyType,
-                item.bedrooms ? `${item.bedrooms} dorm.` : null,
-                item.neighborhood,
-                item.department,
-              ]
-                .filter(Boolean)
-                .join(' · ') || '—'
-            }}
-          </p>
-          <p class="lead-card__price">{{ item.price ? money(item.price, item.currency) : '—' }}</p>
-          <div class="lead-phone mt-1">
-            <span class="lead-phone__value" :class="{ 'is-masked': item.masked }">{{
-              item.phone
-            }}</span>
-            <VBtn
-              v-if="!item.masked"
-              icon="mdi-whatsapp"
-              size="x-small"
-              variant="text"
-              color="success"
-              :href="`https://wa.me/${item.phone.replace(/\D/g, '')}`"
-              target="_blank"
-              rel="noopener"
-              aria-label="WhatsApp"
-            />
-            <VBtn
-              icon="mdi-open-in-new"
-              size="x-small"
-              variant="text"
-              :href="item.url"
-              target="_blank"
-              rel="noopener"
-              aria-label="Abrir el aviso"
-            />
-          </div>
-        </div>
+      <template #item.observedAt="{ item }">
+        <span class="text-no-wrap">{{ day(item.observedAt) }}</span>
       </template>
 
       <template #bottom>
-        <div class="d-flex flex-wrap align-center justify-space-between ga-2 py-2">
+        <div class="property-leads__bottom">
           <span class="text-body-2 text-medium-emphasis">{{ originNote }}</span>
-          <VPagination v-model="page" :length="data?.pages ?? 1" total-visible="5" size="small" />
+          <VPagination
+            v-if="(data?.pages ?? 1) > 1"
+            v-model="page"
+            :length="data?.pages ?? 1"
+            total-visible="5"
+            size="small"
+          />
         </div>
       </template>
     </VDataTableServer>
@@ -345,10 +262,11 @@ const data = ref<{
   access: { full: boolean; signedIn: boolean }
 } | null>(null)
 const pending = ref(false)
+const failed = ref(false)
 const exporting = ref(false)
 const page = ref(1)
 const perPage = ref(25)
-const sortBy = ref([{ key: 'observedAt', order: 'desc' as const }])
+const sortBy = ref<{ key: string; order: 'asc' | 'desc' }[]>([{ key: 'observedAt', order: 'desc' }])
 
 const emptyFilters = () => ({
   q: '',
@@ -423,16 +341,15 @@ const dayOptions = [
   { title: 'Últimos 30 días', value: 30 },
 ]
 
+// Cinco columnas: la tabla vive al lado del riel de anuncios (~885 px) y por debajo de 960 px se
+// apila sola en fichas, con el aviso como título. Las claves ordenables son las que entiende la
+// API (`LEAD_SORTS`): `agency` y `department` ordenan por la columna que encabeza cada celda.
 const headers = [
+  { title: 'Aviso', key: 'agency', sortable: true, cellProps: { class: 'cu-cell-title' } },
+  { title: 'Lugar', key: 'department', sortable: true },
+  { title: 'Precio', key: 'price', sortable: true, align: 'end' },
   { title: 'Teléfono', key: 'phone', sortable: false },
-  { title: 'Operación', key: 'operation', sortable: false },
-  { title: 'Inmobiliaria', key: 'agency', sortable: true },
-  { title: 'Aviso', key: 'title', sortable: false },
-  { title: 'Lugar', key: 'place', sortable: true },
-  { title: 'Tipo', key: 'details', sortable: false },
-  { title: 'Precio', key: 'price', sortable: true },
   { title: 'Leído', key: 'observedAt', sortable: true },
-  { title: '', key: 'actions', sortable: false },
 ] as const
 
 const activeFilters = computed(
@@ -450,6 +367,10 @@ const money = (value: number, currency: string | null) =>
     currency: currency === 'USD' ? 'USD' : 'UYU',
     maximumFractionDigits: 0,
   }).format(value)
+const details = (row: LeadRow) =>
+  [row.propertyType, row.bedrooms ? `${row.bedrooms} dorm.` : null].filter(Boolean).join(' · ') ||
+  '—'
+const place = (row: LeadRow) => [row.neighborhood, row.department].filter(Boolean).join(', ')
 const day = (value: string) =>
   new Intl.DateTimeFormat('es-UY', {
     day: 'numeric',
@@ -477,10 +398,15 @@ let request = 0
 async function load() {
   const current = ++request
   pending.value = true
+  failed.value = false
   try {
-    data.value = await authFetch(`/api/property-leads?${params()}`)
+    const result = await authFetch<typeof data.value>(`/api/property-leads?${params()}`)
+    if (current === request) data.value = result
   } catch {
-    if (current === request) data.value = null
+    if (current === request) {
+      data.value = null
+      failed.value = true
+    }
   } finally {
     if (current === request) pending.value = false
   }
@@ -491,13 +417,20 @@ function apply() {
 }
 function clearFilters() {
   Object.assign(filters, emptyFilters())
-  apply()
 }
-function onOptions(options: { page: number; itemsPerPage: number; sortBy: typeof sortBy.value }) {
-  page.value = options.page
-  perPage.value = options.itemsPerPage
-  sortBy.value = options.sortBy
-  void load()
+// Los filtros se aplican solos, 400 ms después del último cambio (así lo tipeado no pide por letra).
+let typing: ReturnType<typeof setTimeout> | undefined
+watch(
+  () => ({ ...filters }),
+  () => {
+    clearTimeout(typing)
+    typing = setTimeout(apply, 400)
+  }
+)
+// La tabla avisa página, filas y orden (también al montarse); la primera carga espera a saber
+// quién mira, para no pedir dos veces la lista censurada y la completa.
+function onOptions() {
+  if (auth.ready) void load()
 }
 async function copyPhone(phone: string) {
   try {
@@ -579,6 +512,7 @@ onMounted(() =>
 )
 onBeforeUnmount(() => {
   ++request
+  clearTimeout(typing)
 })
 </script>
 
@@ -625,27 +559,36 @@ onBeforeUnmount(() => {
   font-variant-numeric: tabular-nums;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
-.lead-card {
-  padding: 10px 2px;
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-.lead-card__top {
+.property-leads__bottom {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  padding: 8px 16px;
 }
-.lead-card__agency {
-  font-weight: 600;
+.lead-ad {
+  display: grid;
+  gap: 2px;
+  padding-block: 6px;
 }
-.lead-card__title {
-  margin: 6px 0 2px;
-  font-size: 0.9rem;
+.lead-ad__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
-.lead-card__meta,
-.lead-card__price {
-  margin: 0;
-  font-size: 0.85rem;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+.lead-ad__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.lead-place {
+  display: grid;
+  font-size: 0.875rem;
+  line-height: 1.4;
 }
 </style>
