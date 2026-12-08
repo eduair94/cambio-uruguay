@@ -490,7 +490,8 @@
   "promo": {
     "heading": "Döviz bozdururken fazla ödeme yapmayın.",
     "subtitle": "40'tan fazla döviz bürosunu karşılaştırın ve günün en iyi kurunu bulun.",
-    "cta": "Fiyatları karşılaştırın"
+    "cta": "Fiyatları karşılaştırın",
+    "videoLabel": "Hareketli gravür: Her biri farklı bir döviz bürosunda para değiştiren üç kişi."
   },
   "tour": {
     "start": "Nasıl çalışıyor? (30 s)",
@@ -1785,7 +1786,7 @@
     "coeficienteReajusteAlquileres": "Kira ayarlama katsayısı",
     "cobrarEnDolares": "Dolar olarak ödendi, peso ile harcandı.",
     "comisionesTransferencia": "Uruguay'da banka havale ücretleri",
-    "cambiarDolaresItauPrex": "Dolar bozdurma: Itaú’dan Prex’e",
+    "cambiarDolaresItauPrex": "Dolar değişimi: Itaú'dan Prex'e",
     "clonacionTarjetas": "Uruguay'da kart kopyalama: sizi ne koruyor?",
     "declaracionIrpf": "IRPF beyannamenizi doldurma",
     "creditoFiscalAlquiler": "Kira vergisi indirimi (IRPF)",

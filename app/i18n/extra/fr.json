@@ -490,7 +490,8 @@
   "promo": {
     "heading": "Ne payez pas trop cher lors de l'échange.",
     "subtitle": "Comparez plus de 40 bureaux de change et obtenez le meilleur taux du jour.",
-    "cta": "Comparer les tarifs"
+    "cta": "Comparer les tarifs",
+    "videoLabel": "Gravure animée : trois personnes changeant de l'argent, chacune dans un bureau de change différent."
   },
   "tour": {
     "start": "Comment ça marche ? (30 s)",
@@ -1785,7 +1786,7 @@
     "coeficienteReajusteAlquileres": "Coefficient d'ajustement des loyers",
     "cobrarEnDolares": "Payé en dollars, dépensé en pesos",
     "comisionesTransferencia": "Frais de virement bancaire en Uruguay",
-    "cambiarDolaresItauPrex": "Changer des dollars : d’Itaú à Prex",
+    "cambiarDolaresItauPrex": "Change de dollars : d'Itaú à Prex",
     "clonacionTarjetas": "Clonage de cartes bancaires en Uruguay : quelles sont vos protections ?",
     "declaracionIrpf": "Déposer votre déclaration IRPF",
     "creditoFiscalAlquiler": "Crédit d'impôt pour loyers (IRPF)",

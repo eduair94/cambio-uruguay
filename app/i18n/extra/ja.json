@@ -490,7 +490,8 @@
   "promo": {
     "heading": "両替時に払い過ぎないように",
     "subtitle": "40以上の両替業者を比較して、その日のベストレートを手に入れましょう。",
-    "cta": "料金を比較する"
+    "cta": "料金を比較する",
+    "videoLabel": "アニメーション化された版画：3人の人物がそれぞれ別の両替所で両替をしている様子。"
   },
   "tour": {
     "start": "仕組みは？（30秒）",
@@ -1785,7 +1786,7 @@
     "coeficienteReajusteAlquileres": "賃料調整係数",
     "cobrarEnDolares": "ドルで支払い、ペソで支出",
     "comisionesTransferencia": "ウルグアイの銀行送金手数料",
-    "cambiarDolaresItauPrex": "ドルの両替：ItaúからPrexへ",
+    "cambiarDolaresItauPrex": "ドルを両替：イタウからプレックスへ",
     "clonacionTarjetas": "ウルグアイにおけるカードクローン：あなたを守るもの",
     "declaracionIrpf": "IRPF申告書の提出",
     "creditoFiscalAlquiler": "家賃税額控除（IRPF）",

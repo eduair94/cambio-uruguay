@@ -79,6 +79,7 @@ apagado en claro hasta el 5/12/2026).
 | `.cu-stretched-link` | enlace cuyo clic cubre toda su tarjeta (la tarjeta lleva `position: relative`) |
 | `.cu-link`           | enlace tranquilo: tinta de enlace, semibold, sin subrayado (en el `<a>`)       |
 | `.cu-links`          | lo mismo para todos los `<a>` de un contenedor (listas, HTML inyectado)        |
+| `.cu-target`         | control suelto (un «ver más», un botón de orden): 24 px de alto como mínimo    |
 | `.cu-list-reset`     | lista de maquetación: sin viñetas, margen ni sangría                           |
 | `.cu-surface`        | tarjeta sobre el color de superficie con borde fino (grillas, libros)          |
 | `.cu-cover`          | imagen que llena su caja recortando (`object-fit: cover`)                      |

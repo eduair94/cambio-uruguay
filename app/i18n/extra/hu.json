@@ -490,7 +490,8 @@
   "promo": {
     "heading": "Ne fizessen túl csere esetén",
     "subtitle": "Hasonlítson össze több mint 40 csereházat, és találja meg a nap legjobb árat.",
-    "cta": "Árak összehasonlítása"
+    "cta": "Árak összehasonlítása",
+    "videoLabel": "Animált metszet: három ember vált pénzt, mindegyikük más-más pénzváltónál."
   },
   "tour": {
     "start": "Hogyan működik? (30 másodperc)",
@@ -1785,7 +1786,7 @@
     "coeficienteReajusteAlquileres": "Bérleti díj korrekciós együtthatója",
     "cobrarEnDolares": "Dollárban fizetve, pesóban költve",
     "comisionesTransferencia": "Banki átutalási díjak Uruguayban",
-    "cambiarDolaresItauPrex": "Dollárváltás: Itaúról Prexre",
+    "cambiarDolaresItauPrex": "Dollárváltás: Itaúból Prexbe",
     "clonacionTarjetas": "Kártyaklónozás Uruguayban: mi védi Önt?",
     "declaracionIrpf": "IRPF-bevallás benyújtása",
     "creditoFiscalAlquiler": "Bérleti díj adójóváírása (IRPF)",

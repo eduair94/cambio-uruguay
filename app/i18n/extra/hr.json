@@ -490,7 +490,8 @@
   "promo": {
     "heading": "Nemojte preplatiti prilikom zamjene",
     "subtitle": "Usporedite više od 40 kuća za zamjenu i pronađite najbolju cijenu dana.",
-    "cta": "Usporedite cijene"
+    "cta": "Usporedite cijene",
+    "videoLabel": "Animirana gravura: tri osobe mijenjaju novac, svaka u drugoj mjenjačnici."
   },
   "tour": {
     "start": "Kako to funkcionira? (30 sekundi)",
@@ -1785,7 +1786,7 @@
     "coeficienteReajusteAlquileres": "Koeficijent prilagodbe najamnine",
     "cobrarEnDolares": "Plaćeno u dolarima, trošeno u pezosima",
     "comisionesTransferencia": "Naknade za bankovne transfere u Urugvaju",
-    "cambiarDolaresItauPrex": "Mijenjanje dolara: iz Itaúa u Prex",
+    "cambiarDolaresItauPrex": "Zamjena dolara: od Itaúa do Prexa",
     "clonacionTarjetas": "Kloniranje kartica u Urugvaju: što vas štiti",
     "declaracionIrpf": "Podnošenje IRPF prijave",
     "creditoFiscalAlquiler": "Porezni kredit za najamninu (IRPF)",

@@ -490,7 +490,8 @@
   "promo": {
     "heading": "Betaal niet te veel bij het wisselen.",
     "subtitle": "Vergelijk meer dan 40 wisselkantoren en krijg de beste koers van de dag.",
-    "cta": "Vergelijk tarieven"
+    "cta": "Vergelijk tarieven",
+    "videoLabel": "Geanimeerde gravure: drie mensen wisselen geld, elk bij een ander wisselkantoor."
   },
   "tour": {
     "start": "Hoe werkt het? (30 s)",
@@ -1785,7 +1786,7 @@
     "coeficienteReajusteAlquileres": "Huuraanpassingscoëfficiënt",
     "cobrarEnDolares": "Betaald in dollars, uitgegeven in peso's",
     "comisionesTransferencia": "Bankoverschrijvingskosten in Uruguay",
-    "cambiarDolaresItauPrex": "Dollars wisselen: van Itaú naar Prex",
+    "cambiarDolaresItauPrex": "Wissel dollars: van Itaú naar Prex",
     "clonacionTarjetas": "Kaartklonen in Uruguay: wat beschermt u?",
     "declaracionIrpf": "Uw IRPF-aangifte indienen",
     "creditoFiscalAlquiler": "Huurbelastingkrediet (IRPF)",

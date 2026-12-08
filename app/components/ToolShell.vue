@@ -315,7 +315,7 @@ useHead(() => ({
 
 <style scoped>
 .bg-gradient-tool {
-  background: linear-gradient(135deg, #2f81f7 0%, #16c784 100%);
+  background: rgb(var(--v-theme-primary));
 }
 
 .tool-intro {

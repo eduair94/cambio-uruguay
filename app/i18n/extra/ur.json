@@ -490,7 +490,8 @@
   "promo": {
     "heading": "جب آپ تبادلہ کرتے ہیں تو زیادہ ادائیگی نہ کریں۔",
     "subtitle": "40+ ایکسچینج ہاؤسز کا موازنہ کریں اور دن کا بہترین ریٹ حاصل کریں۔",
-    "cta": "شرحوں کا موازنہ کریں۔"
+    "cta": "شرحوں کا موازنہ کریں۔",
+    "videoLabel": "اینیمیٹڈ کندہ کاری: تین افراد پیسے بدلتے ہیں، ہر ایک مختلف ایکسچینج ہاؤس میں۔"
   },
   "tour": {
     "start": "یہ کیسے کام کرتا ہے؟ (30 سیکنڈ)",
@@ -1785,7 +1786,7 @@
     "coeficienteReajusteAlquileres": "کرایہ کی ایڈجسٹمنٹ گتانک",
     "cobrarEnDolares": "ڈالر میں ادائیگی، پیسو میں خرچ",
     "comisionesTransferencia": "یوراگوئے میں بینک ٹرانسفر فیس",
-    "cambiarDolaresItauPrex": "ڈالر تبدیل کریں: Itaú سے Prex میں",
+    "cambiarDolaresItauPrex": "ڈالر کا تبادلہ کریں: Itaú سے Prex تک",
     "clonacionTarjetas": "یوراگوئے میں کارڈ کلوننگ: آپ کی حفاظت کیا ہے۔",
     "declaracionIrpf": "اپنا IRPF ریٹرن فائل کرنا",
     "creditoFiscalAlquiler": "رینٹ ٹیکس کریڈٹ (IRPF)",

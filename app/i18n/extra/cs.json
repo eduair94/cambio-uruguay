@@ -490,7 +490,8 @@
   "promo": {
     "heading": "Při výměně nepřeplácejte",
     "subtitle": "Porovnejte více než 40 směnáren a získejte nejlepší cenu dne.",
-    "cta": "Porovnat ceny"
+    "cta": "Porovnat ceny",
+    "videoLabel": "Animovaná rytina: tři lidé mění peníze, každý v jiné směnárně."
   },
   "tour": {
     "start": "Jak to funguje? (30 s)",
@@ -1785,7 +1786,7 @@
     "coeficienteReajusteAlquileres": "Koeficient úpravy nájemného",
     "cobrarEnDolares": "Platba v dolarech, útrata v pesos",
     "comisionesTransferencia": "Poplatky za bankovní převody v Uruguayi",
-    "cambiarDolaresItauPrex": "Směna dolarů: z Itaú do Prex",
+    "cambiarDolaresItauPrex": "Směnný kurz dolarů: z Itaú na Prex",
     "clonacionTarjetas": "Klonování karet v Uruguayi: co vás chrání",
     "declaracionIrpf": "Podání daňového přiznání k IRPF",
     "creditoFiscalAlquiler": "Daňový kredit na nájemné (IRPF)",

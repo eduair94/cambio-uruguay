@@ -490,7 +490,8 @@
   "promo": {
     "heading": "Jangan membayar lebih saat melakukan penukaran.",
     "subtitle": "Bandingkan lebih dari 40 tempat penukaran uang dan dapatkan kurs terbaik hari ini.",
-    "cta": "Bandingkan harga"
+    "cta": "Bandingkan harga",
+    "videoLabel": "Ukiran animasi: tiga orang menukar uang, masing-masing di tempat penukaran uang yang berbeda."
   },
   "tour": {
     "start": "Bagaimana cara kerjanya? (30 detik)",
@@ -1785,7 +1786,7 @@
     "coeficienteReajusteAlquileres": "Koefisien penyesuaian sewa",
     "cobrarEnDolares": "Dibayar dalam dolar, pengeluaran dalam peso.",
     "comisionesTransferencia": "Biaya transfer bank di Uruguay",
-    "cambiarDolaresItauPrex": "Tukar dolar: dari Itaú ke Prex",
+    "cambiarDolaresItauPrex": "Penukaran dolar: dari Itaú ke Prex",
     "clonacionTarjetas": "Penggandaan kartu di Uruguay: apa yang melindungi Anda?",
     "declaracionIrpf": "Mengajukan laporan IRPF Anda",
     "creditoFiscalAlquiler": "Kredit pajak sewa (IRPF)",

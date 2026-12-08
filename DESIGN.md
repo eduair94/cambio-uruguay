@@ -805,6 +805,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A calculator or tool page                        | `<ToolShell>`                                                               | —                             |
 | Closing share row                                | `<ShareButtons>`                                                            | —                             |
 | A link with no line; a link that covers its card | `.cu-link` / `.cu-links`; `.cu-stretched-link`                              | `stylePrimitives.test.ts`     |
+| A control that stands alone (24 px floor)        | `.cu-target`                                                                | `stylePrimitives.test.ts`     |
 | Small coloured text                              | `--cu-primary-ink`, `--cu-warning-ink`, `--cu-info-ink`, `--cu-success-ink` | `polishTargets.test.ts`       |
 
 Paths: components under `app/components/`, primitives in `app/assets/css/primitives.css`, tokens in

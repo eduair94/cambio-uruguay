@@ -11,6 +11,8 @@
     <div data-startup-content @submit.prevent v-html="recoveredHtml" />
   </section>
   <main v-else class="error-page">
+    <!-- The same skip link as the layout (critical.css `.skip-link`): the brand link comes first. -->
+    <a class="skip-link" href="#error-title">{{ text.skip }}</a>
     <a :href="`${prefix}/`" class="error-brand">Cambio Uruguay</a>
     <!-- A street lamp of the Ciudad Vieja and a coin someone lost under it (public/img/grabados/).
          A plain static <img>: this page has to render even when the app's modules did not. -->
@@ -22,7 +24,7 @@
       height="454"
       decoding="async"
     />
-    <h1>{{ notFound ? text.notFoundTitle : text.genericTitle }}</h1>
+    <h1 id="error-title" tabindex="-1">{{ notFound ? text.notFoundTitle : text.genericTitle }}</h1>
     <p>{{ notFound ? text.notFoundBody : text.genericBody }}</p>
     <!-- Reloading cannot bring back a page that does not exist; it only helps a failed render. -->
     <button v-if="!notFound" type="button" :disabled="reloading" @click="reload">
@@ -69,6 +71,7 @@ const messages = {
     incomplete: 'Esta página no terminó de cargar.',
     readOnly: 'Podés leerla y seguir sus enlaces; para usar los controles, recargá.',
     reload: 'Recargar',
+    skip: 'Saltar al contenido principal',
     notFoundTitle: 'Página no encontrada',
     notFoundBody:
       'No encontramos esta página. Puede que el enlace haya cambiado o ya no esté disponible.',
@@ -89,6 +92,7 @@ const messages = {
     incomplete: 'This page did not finish loading.',
     readOnly: 'You can read it and follow its links. Reload to use the controls.',
     reload: 'Reload',
+    skip: 'Skip to main content',
     notFoundTitle: 'Page not found',
     notFoundBody:
       'We could not find this page. The link may have changed or is no longer available.',
@@ -109,6 +113,7 @@ const messages = {
     incomplete: 'Esta página não terminou de carregar.',
     readOnly: 'Você pode ler o conteúdo e seguir os links. Recarregue para usar os controles.',
     reload: 'Recarregar',
+    skip: 'Pular para o conteúdo principal',
     notFoundTitle: 'Página não encontrada',
     notFoundBody:
       'Não encontramos esta página. O link pode ter mudado ou não estar mais disponível.',

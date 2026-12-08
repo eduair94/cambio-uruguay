@@ -148,6 +148,14 @@
   text-decoration: var(--cu-link-hover, underline);
 }
 
+/* A control that stands alone (a "see more" link, a header sort button): at least 24 px tall, the
+   WCAG 2.5.8 floor. A link inside a sentence is exempt and does not take it. */
+.cu-target {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
 /* A list that is a layout, not prose: no bullets, no indent, no margin. */
 .cu-list-reset {
   list-style: none;

@@ -266,7 +266,7 @@ useHead(() => ({
 
 <style scoped>
 .hero {
-  background: linear-gradient(135deg, #2f81f7 0%, #16c784 100%);
+  background: rgb(var(--v-theme-primary));
 }
 
 .cu-answer {

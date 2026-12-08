@@ -490,7 +490,8 @@
   "promo": {
     "heading": "Non pagare di più quando effettui un cambio",
     "subtitle": "Confronta oltre 40 case di scambio e trova la migliore tariffa del giorno.",
-    "cta": "Confronta le tariffe"
+    "cta": "Confronta le tariffe",
+    "videoLabel": "Incisione animata: tre persone che cambiano denaro, ognuna presso un diverso ufficio di cambio."
   },
   "tour": {
     "start": "Come funziona? (30 s)",
@@ -1785,7 +1786,7 @@
     "coeficienteReajusteAlquileres": "Coefficiente di adeguamento dell'affitto",
     "cobrarEnDolares": "Pagato in dollari, spesa in pesos",
     "comisionesTransferencia": "Commissioni per i bonifici bancari in Uruguay",
-    "cambiarDolaresItauPrex": "Cambiare dollari: da Itaú a Prex",
+    "cambiarDolaresItauPrex": "Cambio valuta: da Itaú a Prex",
     "clonacionTarjetas": "Clonazione di carte in Uruguay: cosa ti protegge",
     "declaracionIrpf": "Presentazione della dichiarazione IRPF",
     "creditoFiscalAlquiler": "Credito d'imposta sull'affitto (IRPF)",

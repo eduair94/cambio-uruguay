@@ -2,7 +2,7 @@
   <th scope="col" :class="{ 'text-right': align === 'right' }" :aria-sort="ariaSort">
     <button
       type="button"
-      class="precios-sort-btn"
+      class="precios-sort-btn cu-target"
       :class="{ 'is-active': active }"
       :title="title"
       @click="emit('sort', sortKey)"

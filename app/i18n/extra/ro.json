@@ -490,7 +490,8 @@
   "promo": {
     "heading": "Nu plătiți prea mult când faceți schimb",
     "subtitle": "Compară peste 40 de case de schimb valutar și obține cel mai bun curs al zilei.",
-    "cta": "Comparați tarifele"
+    "cta": "Comparați tarifele",
+    "videoLabel": "Gravură animată: trei persoane schimbând bani, fiecare la o casă de schimb valutar diferită."
   },
   "tour": {
     "start": "Cum funcționează? (30 secunde)",
@@ -1785,7 +1786,7 @@
     "coeficienteReajusteAlquileres": "Coeficientul de ajustare a chiriei",
     "cobrarEnDolares": "Plătit în dolari, cheltuit în pesos",
     "comisionesTransferencia": "Comisioane de transfer bancar în Uruguay",
-    "cambiarDolaresItauPrex": "Schimb de dolari: de la Itaú la Prex",
+    "cambiarDolaresItauPrex": "Schimb dolari: de la Itaú la Prex",
     "clonacionTarjetas": "Clonarea cardurilor în Uruguay: ce te protejează",
     "declaracionIrpf": "Depunerea declarației IRPF",
     "creditoFiscalAlquiler": "Credit fiscal pentru chirie (IRPF)",

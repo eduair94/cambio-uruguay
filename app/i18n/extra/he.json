@@ -490,7 +490,8 @@
   "promo": {
     "heading": "אל תשלמו יותר מדי כשאתם מחליפים",
     "subtitle": "השוו בין 40+ בתי חליפין וקבלו את המחיר הטוב ביותר של היום.",
-    "cta": "השוואת מחירים"
+    "cta": "השוואת מחירים",
+    "videoLabel": "חריטה מונפשת: שלושה אנשים מחליפים כסף, כל אחד בבית החלפה שונה."
   },
   "tour": {
     "start": "איך זה עובד? (30 שניות)",
@@ -1785,7 +1786,7 @@
     "coeficienteReajusteAlquileres": "מקדם התאמת שכר דירה",
     "cobrarEnDolares": "תשלום בדולרים, הוצאות בפזו",
     "comisionesTransferencia": "עמלות העברה בנקאית באורוגוואי",
-    "cambiarDolaresItauPrex": "המרת דולרים: מ-Itaú ל-Prex",
+    "cambiarDolaresItauPrex": "דולרים להחלפה: מאיטאו לפֶּרְקְס",
     "clonacionTarjetas": "שיבוט כרטיסים באורוגוואי: מה מגן עליך",
     "declaracionIrpf": "הגשת דוח IRPF שלך",
     "creditoFiscalAlquiler": "זיכוי מס שכר דירה (IRPF)",
