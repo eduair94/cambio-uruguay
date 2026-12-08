@@ -24,8 +24,9 @@ const query = (value: unknown): string =>
 
 export default defineEventHandler(async event => {
   setResponseHeader(event, 'x-robots-tag', 'noindex')
-  // Depende de la lista de quien pregunta y cambia con cada relectura: nada que compartir.
-  setResponseHeader(event, 'cache-control', 'no-store')
+  // Cinco minutos alcanzan: el job relee un aviso como mucho cada pocas horas, y la misma lista
+  // recargada (o la misma página abierta en dos pestañas) no tiene por qué volver a la base.
+  setResponseHeader(event, 'cache-control', 'public, max-age=300')
   const raw = query(getQuery(event).ids)
   if (raw.length > QUERY_MAX_LENGTH)
     throw createError({ statusCode: 400, statusMessage: 'demasiados ids' })

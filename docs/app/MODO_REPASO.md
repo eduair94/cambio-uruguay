@@ -117,8 +117,8 @@ Ejemplo corto: `pages/motos-usadas-uruguay/index.vue`.
   otra pestaña.
 - `composables/useFacebookAvailability.ts`: qué guardados de Facebook ya no están a la venta
   (vendido, reservado, pausado; docs/app/FB_FOTOS.md). Pregunta una vez por página, al leerse la lista
-  de `localStorage`, a `GET /api/facebook/estado?ids=` (hasta 60 ids de Facebook, `no-store`, sin
-  registrar nada; un guardado de otra fuente no tiene id y no se pregunta). El panel de guardados
+  de `localStorage`, a `GET /api/facebook/estado?ids=` (hasta 60 ids de Facebook, `public, max-age=300`,
+  sin registrar nada; un guardado de otra fuente no tiene id y no se pregunta). El panel de guardados
   (`SavedPanel.vue`) pone la etiqueta (`FacebookStateChip.vue`) y manda al final lo no disponible, sin
   quitarlo; `UnavailableNotice.vue` avisa arriba de la lista, una vez por `id~estado`, y abrir la
   lista lo da por visto. «Mi lista» de equipar usa lo mismo para sus propias líneas.

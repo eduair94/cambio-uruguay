@@ -200,9 +200,9 @@ describe('GET /api/facebook/estado', () => {
     expect((await ask('1'.repeat(3_000))).status).toBe(400)
   })
 
-  it('no se comparte ni se indexa: depende de la lista de quien pregunta', async () => {
+  it('se guarda cinco minutos y no se indexa', async () => {
     const response = await ask(SOLD)
-    expect(response.headers.get('cache-control')).toBe('no-store')
+    expect(response.headers.get('cache-control')).toBe('public, max-age=300')
     expect(response.headers.get('x-robots-tag')).toBe('noindex')
   })
 })
