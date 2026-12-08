@@ -23,8 +23,10 @@ export const equiparEscapeRegex = (value: string): string =>
 
 /**
  * The Mongo `$match` for one query. `suspect: false` is unconditional: the band doubted those rows
- * and a directory sorted by "menor precio" would lead with them. `ignore` drops one filter so a
- * facet can count what each of its options would return with the OTHER filters kept.
+ * and a directory sorted by "menor precio" would lead with them. So is `unavailable: null`: a
+ * Facebook item sold, reserved or paused carries a mark (docs/app/FB_FOTOS.md), and `null` matches
+ * the live rows, which have no such field. `ignore` drops one filter so a facet can count what each
+ * of its options would return with the OTHER filters kept.
  */
 export function equiparProductosMatch(
   query: EquiparProductosQuery,
@@ -32,7 +34,11 @@ export function equiparProductosMatch(
   ignore: ReadonlyArray<EquiparQueryKey> = []
 ): Record<string, unknown> {
   const skip = (key: EquiparQueryKey) => ignore.includes(key)
-  const match: Record<string, unknown> = { suspect: false, lastSeen: { $gte: cutoff } }
+  const match: Record<string, unknown> = {
+    suspect: false,
+    unavailable: null,
+    lastSeen: { $gte: cutoff },
+  }
   if (query.categoria && !skip('categoria')) match.category = query.categoria
   if (query.categoria && query.variante && !skip('variante')) match.variant = query.variante
   if (query.condicion && !skip('condicion'))

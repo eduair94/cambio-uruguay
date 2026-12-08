@@ -43,11 +43,13 @@ export default defineEventHandler(async (event): Promise<SommierResponse> => {
         .select({ _id: 0, category: 1, variant: 1, newBand: 1 })
         .lean(),
       // Sólo nuevo: el usado no se recomienda (trae colchón) y nunca se mezcla con el nuevo. Los
-      // sospechosos (bajo p10/2 de su propia banda) tampoco, igual que en el directorio.
+      // sospechosos (bajo p10/2 de su propia banda) y los avisos de Facebook que ya no están a la
+      // venta tampoco, igual que en el directorio.
       EquiparListingModel.find({
         category: 'sommier',
         condition: 'new',
         suspect: false,
+        unavailable: null,
         lastSeen: { $gte: cutoff },
       })
         .select({ _id: 0, variant: 1, title: 1, price: 1, priceUyu: 1, listPrice: 1 })

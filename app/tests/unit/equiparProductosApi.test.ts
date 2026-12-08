@@ -11,9 +11,10 @@ import { equiparProductosNormalize } from '../../utils/equiparProductos'
 const CUTOFF = '2026-09-17'
 
 describe('equiparProductosMatch', () => {
-  it('always keeps suspect rows out and applies the freshness window', () => {
+  it('always keeps suspect and unavailable rows out and applies the freshness window', () => {
     const match = equiparProductosMatch(equiparProductosNormalize({}), CUTOFF)
-    expect(match).toEqual({ suspect: false, lastSeen: { $gte: CUTOFF } })
+    // `unavailable: null` matches the live rows, which carry no mark (tests/unit/unavailableFilter).
+    expect(match).toEqual({ suspect: false, unavailable: null, lastSeen: { $gte: CUTOFF } })
   })
 
   it('maps the query vocabulary onto the stored one', () => {

@@ -603,7 +603,9 @@ function daysBefore(today: string, days: number): string {
 
 /**
  * El `$match` de una consulta: vigentes (vistos en la ventana de frescura de la corrida), nunca un
- * sospechoso, y los filtros puestos. Cada palabra del buscador tiene que estar en el título.
+ * sospechoso ni un aviso de Facebook que ya no está a la venta (`unavailable: null` coincide con
+ * las filas sin marca: docs/app/FB_FOTOS.md), y los filtros puestos. Cada palabra del buscador
+ * tiene que estar en el título.
  */
 export function cortacespedMatch(
   query: CortacespedQuery,
@@ -613,6 +615,7 @@ export function cortacespedMatch(
   const and: Record<string, unknown>[] = [
     { lastSeen: { $gte: daysBefore(today, freshDays) } },
     { suspect: false },
+    { unavailable: null },
   ]
   for (const word of query.q.split(/\s+/).filter(Boolean).slice(0, 6))
     and.push({ title: { $regex: accentInsensitive(word), $options: 'i' } })

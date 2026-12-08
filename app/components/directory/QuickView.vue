@@ -666,7 +666,10 @@ const shownFacts = computed(() =>
 const shownNotices = computed<QuickViewNotice[]>(() => {
   const item = facebook.value
   if (item?.status === 'gone')
-    return [...props.notices, { type: 'warning', text: t('facebookGone') }]
+    return [
+      ...props.notices,
+      { type: 'warning', text: t(`facebookGone.${item.state ?? 'paused'}`) },
+    ]
   if (item?.status !== 'ok') return [...props.notices]
   const said = sellerTextFindings(item.description, props.cardPrice).map(finding => ({
     type: finding.kind === 'otherPrice' ? ('info' as const) : ('warning' as const),
@@ -801,7 +804,11 @@ const { t, locale } = useI18n({
       readAll: 'Leer todo',
       readLess: 'Leer menos',
       facebookLogin: 'Puede pedirte iniciar sesión',
-      facebookGone: 'Facebook dice que este aviso ya se vendió o está pausado.',
+      facebookGone: {
+        sold: 'Facebook dice que este aviso ya se vendió.',
+        reserved: 'Facebook dice que está reservado.',
+        paused: 'El vendedor lo pausó o lo sacó de Marketplace.',
+      },
       seller: {
         otherPrice: 'En su texto, el vendedor escribe otro precio: «{quote}».',
         forParts: 'El vendedor escribe «{quote}»: puede que no funcione.',
@@ -859,7 +866,11 @@ const { t, locale } = useI18n({
       readAll: 'Read all',
       readLess: 'Read less',
       facebookLogin: 'It may ask you to log in',
-      facebookGone: 'Facebook says this listing was sold or paused.',
+      facebookGone: {
+        sold: 'Facebook says this listing has already been sold.',
+        reserved: 'Facebook says this listing is reserved.',
+        paused: 'The seller paused it or took it off Marketplace.',
+      },
       seller: {
         otherPrice: 'In their text, the seller gives another price: «{quote}».',
         forParts: 'The seller writes «{quote}»: it may not work.',
@@ -917,7 +928,11 @@ const { t, locale } = useI18n({
       readAll: 'Ler tudo',
       readLess: 'Ler menos',
       facebookLogin: 'Pode pedir para você entrar',
-      facebookGone: 'O Facebook diz que este anúncio foi vendido ou pausado.',
+      facebookGone: {
+        sold: 'O Facebook diz que este anúncio já foi vendido.',
+        reserved: 'O Facebook diz que este anúncio está reservado.',
+        paused: 'O vendedor pausou o anúncio ou o tirou do Marketplace.',
+      },
       seller: {
         otherPrice: 'No texto, o vendedor escreve outro preço: «{quote}».',
         forParts: 'O vendedor escreve «{quote}»: pode não funcionar.',

@@ -49,6 +49,11 @@ const EquiparListingSchema = new Schema(
     // Heladeras, lavarropas, televisores y aires: la ficha técnica (classes/equipar/specs/). La
     // escriben `sync_equipar.ts` y `sync_equipar_specs.ts` con la misma función (`enrichEquiparRow`).
     ficha: { type: Schema.Types.Mixed, default: null },
+    // A Facebook item that is no longer on offer (sold, reserved, paused): { state, since }. Set and
+    // unset with a raw update by `currency-fb-photos` (classes/fbphotos/store.ts markListingRowsUpdate),
+    // and every directory read leaves it out with `unavailable: null`, which matches the absent field.
+    // Declared so the app's copy of this schema (app/server/models) stays in parity.
+    unavailable: { type: Schema.Types.Mixed, default: undefined },
   },
   { timestamps: true }
 );

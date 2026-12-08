@@ -26,9 +26,16 @@ export interface FacebookItemPhotoView {
   height: number | null
 }
 
+const UNAVAILABLE_STATES = ['sold', 'reserved', 'paused'] as const
+
+/** Por qué un aviso ya no está a la venta (lo mismo que guarda el job en `fbitemphotos.state`). */
+export type FacebookItemState = (typeof UNAVAILABLE_STATES)[number]
+
 export interface FacebookItemView {
-  /** ok: leído; pending: todavía no (o la última lectura falló); gone: vendido o pausado. */
+  /** ok: leído; pending: todavía no (o la última lectura falló); gone: vendido, reservado o pausado. */
   status: 'ok' | 'pending' | 'gone'
+  /** Sólo con `status: 'gone'`: cuál de los tres. */
+  state: FacebookItemState | null
   photos: FacebookItemPhotoView[]
   description: string | null
   condition: string | null
@@ -42,6 +49,19 @@ const size = (value: unknown): number | null =>
   typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.round(value) : null
 
 /**
+ * Por qué el documento dice que el aviso ya no está a la venta, o null si sigue. Es la lectura del
+ * job (`classes/fbphotos/state.ts`): el estado manda, y un documento anterior a los estados sólo
+ * trae `gone`, que nunca distinguió vendido de reservado de pausado. «Pausado» es la lectura que
+ * menos afirma, y no vuelve a ser otra hasta que el job lo relea.
+ */
+function unavailableState(doc: Record<string, unknown>): FacebookItemState | null {
+  if (doc.state === 'live') return null
+  const known = UNAVAILABLE_STATES.find(state => state === doc.state)
+  if (known) return known
+  return doc.gone === true ? 'paused' : null
+}
+
+/**
  * La respuesta pública de /api/facebook/aviso/<id>, campo por campo: nada más de lo que guarda el
  * job (ids de B2, fallas, pedidos) sale del servidor.
  */
@@ -50,15 +70,20 @@ export function publicFacebookItem(
 ): FacebookItemView {
   const empty: FacebookItemView = {
     status: 'pending',
+    state: null,
     photos: [],
     description: null,
     condition: null,
     brand: null,
     readAt: null,
   }
-  if (!doc || !doc.readAt) return empty
-  if (doc.gone === true) return { ...empty, status: 'gone', readAt: String(doc.readAt) }
-  if (doc.found !== true) return empty
+  if (!doc) return empty
+  // Un aviso que una tarjeta de búsqueda ya mostró vendido o reservado tiene su estado aunque la
+  // ficha todavía no se haya leído: no está pendiente, ya se sabe que no está.
+  const state = unavailableState(doc)
+  if (state)
+    return { ...empty, status: 'gone', state, readAt: doc.readAt ? String(doc.readAt) : null }
+  if (!doc.readAt || doc.found !== true) return empty
   const photos = (Array.isArray(doc.photos) ? doc.photos : []).flatMap(photo => {
     const name = typeof photo?.name === 'string' ? photo.name : ''
     return PHOTO_NAME.test(name)
@@ -67,6 +92,7 @@ export function publicFacebookItem(
   })
   return {
     status: 'ok',
+    state: null,
     photos,
     description: text(doc.description, 2_000),
     condition: text(doc.conditionLabel, 80),

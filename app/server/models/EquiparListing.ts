@@ -43,6 +43,10 @@ const EquiparListingSchema = new Schema(
     // Heladeras, lavarropas, televisores y aires: la ficha técnica que escribe el backend
     // (classes/equipar/specs/). El app sólo la lee.
     ficha: { type: Schema.Types.Mixed, default: null },
+    // Un aviso de Facebook que ya no se vende (vendido, reservado, pausado): { state, since }. Lo
+    // anota `currency-fb-photos` (docs/app/FB_FOTOS.md) y toda lectura del directorio lo excluye con
+    // `unavailable: null`, que en Mongo coincide con el campo ausente. El app sólo lo filtra.
+    unavailable: { type: Schema.Types.Mixed, default: undefined },
   },
   { timestamps: true }
 )
