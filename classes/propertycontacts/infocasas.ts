@@ -143,8 +143,13 @@ export async function revealIcPhone(page: Page, timeoutMs = 8000): Promise<{ ans
     }).catch(() => false);
     if (called) {
       await sleep(1800);
-      const tail = await page.evaluate(() => document.body.innerText.slice(-600)).catch(() => "");
-      const phone = numberIn(tail);
+      // El número se escribe en la tarjeta: se lee la tarjeta entera, no la cola del cuerpo (que se
+      // queda corta cuando el pie es largo y era la causa de la mitad de los respaldos por JSON).
+      const card = await page.evaluate(() => {
+        const element = document.querySelector<HTMLElement>("[class*=contact]");
+        return (element ?? document.body).innerText.slice(-1500);
+      }).catch(() => "");
+      const phone = numberIn(card);
       if (phone) return { answer: "ui_call", phone };
     }
 
