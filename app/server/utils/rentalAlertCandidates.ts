@@ -11,6 +11,7 @@ import {
   type RentalAlertKind,
 } from '../../utils/rentalAlerts'
 import { matchListingAlertCandidates, readListingAlertInventory } from './listingAlertSources'
+import { matchListingWatchCandidates, readListingWatchInventory } from './listingWatchSource'
 import {
   matchRentalAlertCandidates,
   readRentalAlertInventory,
@@ -23,6 +24,7 @@ export function readAlertInventory(
   now = Date.now(),
   guard: () => Promise<void> = async () => {}
 ): Promise<RentalAlertInventory> {
+  if (kind === 'listing-watch') return readListingWatchInventory(now, guard)
   return isListingAlertKind(kind)
     ? readListingAlertInventory(kind, guard)
     : readRentalAlertInventory(kind, now, guard)
@@ -81,9 +83,12 @@ export async function matchAlertCandidates(
     bases.add(drop.base)
   }
   if (!bases.size) return []
-  const matched = isListingAlertKind(kind)
-    ? await matchListingAlertCandidates(kind, filters, [...bases], now)
-    : await matchRentalAlertCandidates(kind, filters, [...bases], now)
+  const matched =
+    kind === 'listing-watch'
+      ? matchListingWatchCandidates(filters, [...bases])
+      : isListingAlertKind(kind)
+        ? await matchListingAlertCandidates(kind, filters, [...bases], now)
+        : await matchRentalAlertCandidates(kind, filters, [...bases], now)
   const byId = new Map(matched.map(candidate => [candidate.id, candidate]))
   const result: RentalAlertCandidate[] = []
   for (const id of ids) {
@@ -105,13 +110,21 @@ export async function matchAlertCandidates(
   return result
 }
 
-/** One card per property (rentals group offers) or advert; a drop wins over the plain "new". */
+/**
+ * One card per property (rentals group offers) or advert; a drop wins over the plain "new". A
+ * followed advert says what happened last: its events come in discovery order, so reserved and then
+ * sold in one digest is one card that says sold.
+ */
 export function groupAlertCandidates(candidates: RentalAlertCandidate[]): RentalAlertCandidate[] {
   const groups = new Map<string, RentalAlertCandidate>()
   for (const candidate of candidates) {
     const group = candidate.propertyKey || candidate.id
     const existing = groups.get(group)
-    if (!existing || (candidate.previousPrice && !existing.previousPrice))
+    if (
+      !existing ||
+      (candidate.previousPrice && !existing.previousPrice) ||
+      (candidate.watchState && existing.watchState)
+    )
       groups.set(group, candidate)
   }
   return [...groups.values()]

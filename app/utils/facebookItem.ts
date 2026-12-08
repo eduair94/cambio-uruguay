@@ -62,6 +62,31 @@ const UNAVAILABLE_STATES = ['sold', 'reserved', 'paused'] as const
 /** Por qué un aviso ya no está a la venta (lo mismo que guarda el job en `fbitemphotos.state`). */
 export type FacebookItemState = (typeof UNAVAILABLE_STATES)[number]
 
+/**
+ * Cómo se nombra cada estado: la etiqueta de los guardados (FacebookStateChip.vue) y el aviso de
+ * «Avisarme si se vende» (correo y push) dicen lo mismo, así que viven en un solo lugar.
+ */
+export const FACEBOOK_STATE_LABELS: Record<
+  'es' | 'en' | 'pt',
+  Record<FacebookItemState, string>
+> = {
+  es: {
+    sold: 'Se vendió en Facebook',
+    reserved: 'Reservado en Facebook',
+    paused: 'Pausado en Facebook',
+  },
+  en: {
+    sold: 'Sold on Facebook',
+    reserved: 'Reserved on Facebook',
+    paused: 'Paused on Facebook',
+  },
+  pt: {
+    sold: 'Vendido no Facebook',
+    reserved: 'Reservado no Facebook',
+    paused: 'Pausado no Facebook',
+  },
+}
+
 /** Lo que /api/facebook/estado dice de un aviso que ya no está a la venta. */
 export interface FacebookUnavailable {
   state: FacebookItemState

@@ -8,6 +8,7 @@ import {
   type RentalAlertKind,
 } from '../../utils/rentalAlerts'
 import { isListingAlertKind, listingAlertPath } from '../../utils/listingAlerts'
+import { FACEBOOK_STATE_LABELS } from '../../utils/facebookItem'
 import { rentalSurveyUrl } from '../../utils/rentalFeedback'
 import { rentalValidKey } from '../../utils/rentals'
 import { renderEmail } from '../../utils/emailTemplate'
@@ -79,7 +80,8 @@ function plain(value: unknown, max = 300): string {
 
 type Locale = keyof typeof COPY
 type Money = RentalAlertCandidate['price']
-const KIND_COPY: Record<RentalAlertKind, Record<Locale, { fresh: string; updates: string }>> = {
+type SearchKind = Exclude<RentalAlertKind, 'listing-watch'>
+const KIND_COPY: Record<SearchKind, Record<Locale, { fresh: string; updates: string }>> = {
   'rental-search': {
     es: { fresh: COPY.es.subject, updates: 'Novedades en tu búsqueda de alquileres' },
     en: { fresh: COPY.en.subject, updates: 'Updates for your rental search' },
@@ -144,6 +146,62 @@ const COUNTS: Record<Locale, { fresh: (n: number) => string; drops: (n: number) 
     drops: n => (n === 1 ? '1 baixou de preço' : `${n} baixaram de preço`),
   },
 }
+/** «Avisarme si se vende»: one followed Facebook advert sold or was reserved. */
+const WATCH_COPY: Record<
+  Locale,
+  {
+    sold: string
+    reserved: string
+    soldCount: (n: number) => string
+    reservedCount: (n: number) => string
+    intro: string
+    soldNote: string
+    reservedNote: string
+    price: string
+    browse: string
+    reason: string
+  }
+> = {
+  es: {
+    sold: 'Se vendió un aviso que seguías',
+    reserved: 'Reservaron un aviso que seguías',
+    soldCount: n => (n === 1 ? '1 aviso se vendió' : `${n} avisos se vendieron`),
+    reservedCount: n => (n === 1 ? '1 aviso reservado' : `${n} avisos reservados`),
+    intro: 'Un aviso de Facebook Marketplace que seguías cambió de estado.',
+    soldNote: 'Como se vendió, dejamos de seguirlo: no vas a recibir más avisos sobre él.',
+    reservedNote: 'Una reserva puede caerse: si después se vende, te avisamos.',
+    price: 'Precio cuando empezaste a seguirlo',
+    browse: 'Ver avisos parecidos',
+    reason:
+      'Recibís este correo porque pediste en cambio-uruguay.com que te avisáramos si este aviso se vendía.',
+  },
+  en: {
+    sold: 'A listing you were following sold',
+    reserved: 'A listing you were following was reserved',
+    soldCount: n => (n === 1 ? '1 listing sold' : `${n} listings sold`),
+    reservedCount: n => (n === 1 ? '1 listing reserved' : `${n} listings reserved`),
+    intro: 'A Facebook Marketplace listing you were following changed status.',
+    soldNote: 'Since it sold, we stopped following it: you will not get more notices about it.',
+    reservedNote: 'A reservation can fall through: if it sells later, we will tell you.',
+    price: 'Price when you started following it',
+    browse: 'See similar listings',
+    reason:
+      'You receive this because you asked cambio-uruguay.com to tell you if this listing sold.',
+  },
+  pt: {
+    sold: 'Um anúncio que você seguia foi vendido',
+    reserved: 'Um anúncio que você seguia foi reservado',
+    soldCount: n => (n === 1 ? '1 anúncio vendido' : `${n} anúncios vendidos`),
+    reservedCount: n => (n === 1 ? '1 anúncio reservado' : `${n} anúncios reservados`),
+    intro: 'Um anúncio do Facebook Marketplace que você seguia mudou de status.',
+    soldNote: 'Como foi vendido, deixamos de segui-lo: você não receberá mais avisos sobre ele.',
+    reservedNote: 'Uma reserva pode não se concretizar: se for vendido depois, avisaremos.',
+    price: 'Preço quando você começou a seguir',
+    browse: 'Ver anúncios parecidos',
+    reason:
+      'Você recebe este e-mail porque pediu ao cambio-uruguay.com para avisar se este anúncio fosse vendido.',
+  },
+}
 const BEFORE: Record<Locale, string> = { es: 'Antes', en: 'Was', pt: 'Antes' }
 const INTRO_UPDATES: Record<Locale, string> = {
   es: 'Encontramos avisos nuevos o que bajaron de precio y coinciden con tu alerta.',
@@ -156,6 +214,16 @@ const localeOf = (alert: Pick<RentalAlertDoc, 'locale'>): Locale =>
 
 /** "3 avisos nuevos · 1 bajó de precio": counts only, nothing about any advert. */
 export function rentalAlertCountLine(locale: Locale, candidates: RentalAlertCandidate[]): string {
+  if (candidates.some(item => item.watchState)) {
+    const sold = candidates.filter(item => item.watchState === 'sold').length
+    const reserved = candidates.filter(item => item.watchState === 'reserved').length
+    return [
+      sold ? WATCH_COPY[locale].soldCount(sold) : '',
+      reserved ? WATCH_COPY[locale].reservedCount(reserved) : '',
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  }
   const drops = candidates.filter(item => item.previousPrice).length
   const fresh = candidates.length - drops
   return [fresh ? COUNTS[locale].fresh(fresh) : '', drops ? COUNTS[locale].drops(drops) : '']
@@ -167,6 +235,10 @@ export function rentalAlertTitle(
   alert: Pick<RentalAlertDoc, 'kind' | 'locale'>,
   candidates: RentalAlertCandidate[]
 ): string {
+  if (alert.kind === 'listing-watch') {
+    const copy = WATCH_COPY[localeOf(alert)]
+    return candidates.some(item => item.watchState === 'sold') ? copy.sold : copy.reserved
+  }
   const titles = (KIND_COPY[alert.kind] ?? KIND_COPY['rental-search'])[localeOf(alert)]
   return candidates.some(item => item.previousPrice) ? titles.updates : titles.fresh
 }
@@ -221,9 +293,21 @@ export function rentalAlertEmail(
     return `${BEFORE[locale]} ${money(before)} (−${pct} %)`
   }
   const listing = isListingAlertKind(alert.kind)
+  const watch = alert.kind === 'listing-watch'
+  const w = WATCH_COPY[locale]
   const subject = rentalAlertTitle(alert, candidates)
   const hasDrops = candidates.some(item => item.previousPrice)
+  // A followed advert has no page of its own on the site: the card says what happened and the
+  // price it had, and the button leads to the directory it came from.
+  const watchCard = (item: RentalAlertCandidate) => ({
+    title: plain(item.title),
+    lines: [
+      item.watchState ? FACEBOOK_STATE_LABELS[locale][item.watchState] : '',
+      `${w.price}: ${item.price.amount > 0 && ['UYU', 'USD'].includes(item.price.currency) ? money(item.price) : '—'}`,
+    ].filter(Boolean),
+  })
   const cards = candidates.slice(0, 10).map(item => {
+    if (watch) return watchCard(item)
     const place = listing
       ? (item.facts ?? []).map(fact => plain(fact, 100)).join(' · ')
       : [plain(item.neighborhood, 100), plain(item.department, 100)].filter(Boolean).join(', ')
@@ -239,13 +323,20 @@ export function rentalAlertEmail(
       link: { href: candidateLink(alert, item, searchUrl), label: c.detail },
     }
   })
-  const note = [c.note, ...(alert.kind === 'rental-opportunity' ? [c.comparison] : [])].join(' ')
-  const intro = hasDrops ? INTRO_UPDATES[locale] : c.intro
+  const note = watch
+    ? [
+        ...(candidates.some(item => item.watchState === 'sold') ? [w.soldNote] : []),
+        ...(candidates.some(item => item.watchState === 'reserved') ? [w.reservedNote] : []),
+      ].join(' ')
+    : [c.note, ...(alert.kind === 'rental-opportunity' ? [c.comparison] : [])].join(' ')
+  const intro = watch ? w.intro : hasDrops ? INTRO_UPDATES[locale] : c.intro
   const count = rentalAlertCountLine(locale, candidates)
   // The survey of the people who get these alerts (/opinion-alquileres, in Spanish): the alert's id
   // lets the answer keep the alert's zone, and grants nothing else — the cancel link keeps its token.
   const surveyUrl =
-    locale === 'es' && !listing ? rentalSurveyUrl(ORIGIN, 'alerta', String(alert._id)) : ''
+    locale === 'es' && !listing && !watch
+      ? rentalSurveyUrl(ORIGIN, 'alerta', String(alert._id))
+      : ''
   const { html, text } = renderEmail({
     lang: locale,
     preheader: count || intro,
@@ -254,7 +345,7 @@ export function rentalAlertEmail(
     blocks: [
       { type: 'paragraph', content: { text: count, strong: true } },
       { type: 'cards', items: cards },
-      { type: 'button', href: searchUrl, label: c.browse },
+      { type: 'button', href: searchUrl, label: watch ? w.browse : c.browse },
       { type: 'paragraph', tone: 'muted', content: note },
       ...(surveyUrl
         ? [
@@ -270,7 +361,10 @@ export function rentalAlertEmail(
           ]
         : []),
     ],
-    footer: { reason: c.reason, unsubscribe: { href: unsubscribeUrl, label: c.cancel } },
+    footer: {
+      reason: watch ? w.reason : c.reason,
+      unsubscribe: { href: unsubscribeUrl, label: c.cancel },
+    },
   })
   return {
     subject,

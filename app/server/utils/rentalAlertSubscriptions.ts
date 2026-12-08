@@ -11,6 +11,7 @@ import {
   RENTAL_ALERT_LIMIT,
   normalizeRentalAlertFilters,
   rentalAlertFiltersCurrent,
+  rentalAlertLimit,
   rentalAlertRecord,
   rentalAlertSearchUrl,
   rentalAlertSignature,
@@ -21,6 +22,7 @@ import {
   type RentalAlertLocale,
 } from '../../utils/rentalAlerts'
 import { kindSupportsPriceDrops } from '../../utils/listingAlerts'
+import { LISTING_WATCH_LIMIT } from '../../utils/listingWatch'
 import { RentalAlertValidationError } from '../../utils/alertErrors'
 
 export const rentalAlertPublicProjection = {
@@ -145,6 +147,11 @@ function frequencyValue(value: unknown): 'hourly' | 'daily' {
   return value
 }
 
+/** A sale is news for an hour, not for a day: a watch is always hourly, whatever is asked. */
+function kindFrequency(kind: RentalAlertKind, value: unknown): 'hourly' | 'daily' {
+  return kind === 'listing-watch' ? 'hourly' : frequencyValue(value)
+}
+
 const DEFAULT_NAMES: Record<RentalAlertKind, Record<RentalAlertLocale, string>> = {
   'rental-search': { es: 'Nuevos alquileres', en: 'New rentals', pt: 'Novos aluguéis' },
   'rental-opportunity': {
@@ -155,6 +162,11 @@ const DEFAULT_NAMES: Record<RentalAlertKind, Record<RentalAlertLocale, string>> 
   'car-search': { es: 'Autos usados', en: 'Used cars', pt: 'Carros usados' },
   'moto-search': { es: 'Motos usadas', en: 'Used motorcycles', pt: 'Motos usadas' },
   'sale-search': { es: 'Viviendas en venta', en: 'Homes for sale', pt: 'Imóveis à venda' },
+  'listing-watch': {
+    es: 'Aviso que seguís',
+    en: 'Listing you follow',
+    pt: 'Anúncio que você segue',
+  },
 }
 function defaultName(kind: RentalAlertKind, locale: RentalAlertLocale): string {
   return DEFAULT_NAMES[kind][locale]
@@ -171,7 +183,7 @@ export async function listRentalAlertSubscriptions(user: RentalAlertUser) {
   const items = await RentalAlertModel.find({ uid: user.uid })
     .select(rentalAlertPublicProjection)
     .sort({ createdAt: -1 })
-    .limit(RENTAL_ALERT_LIMIT)
+    .limit(RENTAL_ALERT_LIMIT + LISTING_WATCH_LIMIT)
     .lean()
   return {
     items: items.map(publicRentalAlert),
@@ -197,7 +209,7 @@ export async function createRentalAlertSubscription(user: RentalAlertUser, input
   const filters = normalizeRentalAlertFilters(kind, body.filters)
   const channels = channelsValue(body.channels)
   requireChannels(user, channels)
-  const frequency = frequencyValue(body.frequency)
+  const frequency = kindFrequency(kind, body.frequency)
   if (body.locale !== undefined && !['es', 'en', 'pt'].includes(String(body.locale)))
     throw rentalAlertError('invalid_alert')
   const locale: RentalAlertLocale =
@@ -207,7 +219,12 @@ export async function createRentalAlertSubscription(user: RentalAlertUser, input
   return withRentalAlertLease(`uid:${user.uid}`, async assertOwned => {
     const existing = await RentalAlertModel.findOne({ uid: user.uid, fingerprint }).lean()
     if (existing) return { item: publicRentalAlert(existing), alreadyExists: true }
-    if ((await RentalAlertModel.countDocuments({ uid: user.uid })) >= RENTAL_ALERT_LIMIT)
+    // Watches and searches have separate limits; the searches keep counting all search kinds.
+    const sameLimit =
+      kind === 'listing-watch'
+        ? { uid: user.uid, kind: 'listing-watch' }
+        : { uid: user.uid, kind: { $ne: 'listing-watch' } }
+    if ((await RentalAlertModel.countDocuments(sameLimit)) >= rentalAlertLimit(kind))
       throw rentalAlertError('limit_reached', 409)
     const now = Date.now()
     const quota = await RentalAlertQuotaModel.findOneAndUpdate(
@@ -278,7 +295,12 @@ export async function updateRentalAlertSubscription(
     const enablingDrops = priceDrops && row.priceDrops !== true
     const patch: Record<string, unknown> = {
       name: nameValue(body.name, row.name),
-      frequency: body.frequency === undefined ? row.frequency : frequencyValue(body.frequency),
+      frequency:
+        row.kind === 'listing-watch'
+          ? 'hourly'
+          : body.frequency === undefined
+            ? row.frequency
+            : frequencyValue(body.frequency),
       active,
       channels,
       priceDrops,

@@ -254,6 +254,27 @@ async function cancelInactiveOutboxes() {
   }
 }
 
+/**
+ * A followed advert that sold has nothing more to say: once a notice about the sale reached at
+ * least one channel, the watch ends (a pause, as the account panel shows it). A reservation can fall
+ * through, so it keeps the watch going. Only after the outbox is complete: a push still being
+ * retried would be cancelled by a paused subscription.
+ */
+export async function endListingWatchIfSold(
+  alert: Pick<RentalAlertDoc, '_id' | 'kind' | 'revision'>,
+  candidates: RentalAlertCandidate[],
+  channels: RentalAlertOutboxDoc['channels']
+): Promise<boolean> {
+  if (alert.kind !== 'listing-watch') return false
+  if (!candidates.some(candidate => candidate.watchState === 'sold')) return false
+  if (!CHANNELS.some(channel => channels[channel].status === 'sent')) return false
+  await RentalAlertModel.updateOne(
+    { _id: alert._id, revision: alert.revision, active: true },
+    { $set: { active: false }, $inc: { revision: 1 } }
+  )
+  return true
+}
+
 async function deliverOutbox(
   alert: RentalAlertDoc,
   outbox: RentalAlertOutboxDoc,
@@ -311,11 +332,14 @@ async function deliverOutbox(
       })
     },
   })
-  if (CHANNELS.every(channel => !rentalAlertChannelRetryable(channels[channel])))
+  if (CHANNELS.every(channel => !rentalAlertChannelRetryable(channels[channel]))) {
     await RentalAlertOutboxModel.updateOne(
       { _id: outbox._id },
       { $set: { state: 'complete', completedAt: new Date() } }
     )
+    await guard()
+    await endListingWatchIfSold(alert, candidates, channels)
+  }
   return sent
 }
 

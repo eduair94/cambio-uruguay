@@ -20,9 +20,12 @@ export function isListingAlertKind(value: unknown): value is ListingAlertKind {
   return (LISTING_ALERT_KINDS as readonly unknown[]).includes(value)
 }
 
-/** Only the comparison against other adverts has no own price to fall from. */
+/**
+ * The comparison against other adverts has no own price to fall from, and a followed advert
+ * («Avisarme si se vende») only reports that it sold or was reserved.
+ */
 export function kindSupportsPriceDrops(kind: string): boolean {
-  return kind !== 'rental-opportunity'
+  return kind !== 'rental-opportunity' && kind !== 'listing-watch'
 }
 
 /** Layout, paging and "seen in the last N days": an alert only ever looks at what is new. */
