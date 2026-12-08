@@ -1,16 +1,18 @@
 <template>
-  <LeadDesk vertical="viviendas" eyebrow="Herramienta B2B · datos públicos de InfoCasas">
-    <template #head>
-      <p class="text-overline mb-1">Herramienta B2B · datos públicos de InfoCasas</p>
-      <h1 class="text-h4">Contactos inmobiliarios</h1>
-      <p class="lead-desk__intro">
-        Teléfonos de las inmobiliarias que publican en Uruguay, con la operación, la zona, el precio
-        y el anunciante de cada aviso. Los números salen censurados: con el
-        <NuxtLink to="/cuenta/sin-publicidad">aporte sin anuncios</NuxtLink> se ven completos y se
-        pueden descargar.
-      </p>
-    </template>
-  </LeadDesk>
+  <VContainer>
+    <LeadDesk vertical="viviendas" eyebrow="Herramienta B2B · datos públicos de InfoCasas">
+      <template #head>
+        <p class="text-overline mb-1">Herramienta B2B · datos públicos de InfoCasas</p>
+        <h1 class="text-h4">Contactos inmobiliarios</h1>
+        <p class="lead-desk__intro">
+          Teléfonos de las inmobiliarias que publican en Uruguay, con la operación, la zona, el
+          precio y el anunciante de cada aviso. Los números salen censurados: con el
+          <NuxtLink to="/cuenta/sin-publicidad">aporte sin anuncios</NuxtLink> se ven completos y se
+          pueden descargar.
+        </p>
+      </template>
+    </LeadDesk>
+  </VContainer>
 </template>
 
 <script setup lang="ts">

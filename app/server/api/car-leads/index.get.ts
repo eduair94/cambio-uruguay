@@ -4,7 +4,7 @@ import { carContactRateOk } from '../../utils/carContacts'
 import { connectDb } from '../../utils/db'
 import { leadAccess } from '../../utils/propertyLeadAccess'
 import { carLeadPipeline, parseCarLeadQuery } from '../../utils/carLeadQuery'
-import { CAR_LEAD_PAGE_MAX, maskPhone, type CarLeadRow } from '../../utils/propertyLeads'
+import { CAR_LEAD_PAGE_MAX, maskPhone, type CarLeadRow } from '../../../utils/propertyLeads'
 import { CarContactModel } from '../../models/CarContact'
 
 const bucket = new Map<string, { count: number; resetAt: number }>()

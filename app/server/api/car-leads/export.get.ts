@@ -3,7 +3,7 @@ import { carContactRateOk } from '../../utils/carContacts'
 import { connectDb } from '../../utils/db'
 import { leadAccess } from '../../utils/propertyLeadAccess'
 import { carLeadPipeline, parseCarLeadQuery } from '../../utils/carLeadQuery'
-import { CAR_LEAD_EXPORT_MAX, maskPhone, type CarLeadRow } from '../../utils/propertyLeads'
+import { CAR_LEAD_EXPORT_MAX, maskPhone, type CarLeadRow } from '../../../utils/propertyLeads'
 import { CarContactModel } from '../../models/CarContact'
 
 const downloads = new Map<string, { count: number; resetAt: number }>()
