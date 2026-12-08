@@ -100,6 +100,16 @@ describe("common expenses on a Mercado Libre rental item page", () => {
     expect(parseMlRentalExpenses("<title>Mercado Libre</title><p>Hubo un error</p>")).toBeUndefined();
     expect(parseMlRentalExpenses(page(specRow("a consultar")))).toBeNull();
   });
+
+  it("concludes nothing from an item page served without its spec table", () => {
+    // 2026-12-08: ML sometimes serves the item page without "Características del inmueble" (the
+    // same advert has 25 rows a minute later). Read as "states nothing", one run's 66 rereads all
+    // lost their gastos comunes and the reread guard refused it (CAMBIO-URUGUAY-BACKEND-1Q).
+    const stripped = `<html><div class="ui-pdp-container__row"><h1 class="ui-pdp-title">Apartamento</h1><div data-testid="static-map"></div></div></html>`;
+    expect(parseMlRentalExpenses(stripped)).toBeUndefined();
+    expect(parseMlRentalExpenses(page(specRow("2 dormitorios", "Dormitorios")))).toBeNull();
+    expect(parseMlRentalExpenses(`<script>{"id":"Dormitorios","text":"2"}</script>`)).toBeNull();
+  });
 });
 
 // The card's attribute strip leaves bedrooms out for some adverts: 531 ML homes had none on

@@ -119,13 +119,20 @@ export function parseMlRentalBedrooms(html: string): number | null {
   return value <= 10 ? value : null;
 }
 
+/** The spec table, rendered or as the page's JSON rows; a page without it states nothing either way. */
+const SPEC_TABLE = /andes-table__header__container|ui-vpp-striped-specs|\{"id":"(?:Dormitorios|Ambientes|Superficie total)","text":/;
+
 /**
  * The "Gastos comunes" row of the item's spec table. `undefined` = not an item page we can read
  * (an error page, a challenge): nothing is concluded. `null` = an item page that states nothing usable.
  */
 export function parseMlRentalExpenses(html: string): { amount: number; currency: RentalCurrency } | null | undefined {
   const raw = specRow(html, "Gastos comunes");
-  if (raw === null) return /andes-table|ui-pdp-/.test(html) ? null : undefined;
+  // Only a page that carries the spec table can say an advert states nothing. Since 2026-12-08 ML
+  // sometimes serves our UA the item page without "Características del inmueble" (same advert,
+  // 448 KB without the table, 468 KB and 25 rows a minute later): read as "no gastos comunes", 66 of
+  // 66 rereads of one run lost the value and the guard refused the run (CAMBIO-URUGUAY-BACKEND-1Q).
+  if (raw === null) return SPEC_TABLE.test(html) ? null : undefined;
   const amount = parseMoney(String(raw));
   const currency = parseCurrency(String(raw));
   return amount && amount > 0 && currency ? { amount, currency } : null;
