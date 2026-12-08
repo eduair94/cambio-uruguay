@@ -72,10 +72,39 @@ export async function contactTargets(limit: number, operation: "rent" | "sale" |
   await ready();
   const PAGE = 300;
   const out: ContactTarget[] = [];
+  const seen = new Set<string>();
   const want = (vertical: "rent" | "sale"): boolean => operation === "both" || operation === vertical;
 
+  // Se salta lo ya guardado DENTRO del recorrido: el tope es de avisos nuevos, no de candidatos.
+  // Si no, después de unas corridas la ventana más nueva queda cubierta y el job no avanza nunca.
+  const collect = async (rows: unknown[], horizontal: "rent" | "sale"): Promise<void> => {
+    const page: ContactTarget[] = [];
+    for (const raw of rows) {
+      const row = raw as Record<string, unknown>;
+      const offers = horizontal === "rent"
+        ? ((row.offers as Array<Record<string, unknown>> | undefined) ?? [])
+        : [(row.listing as Record<string, unknown> | undefined) ?? {}];
+      for (const offer of offers) {
+        if (offer.source !== "infocasas" || typeof offer.listingId !== "string") continue;
+        if (!offer.url || seen.has(offer.listingId)) continue;
+        seen.add(offer.listingId);
+        page.push({
+          listingId: offer.listingId,
+          propertyKey: String((horizontal === "rent" ? row.key : row.id) ?? "") || null,
+          operation: horizontal,
+          url: String(offer.url),
+          agency: agencyName(offer.agency),
+          sellerType: typeof offer.sellerType === "string" ? offer.sellerType : null,
+          propertyLastSeen: typeof row.lastSeen === "string" ? row.lastSeen : null,
+        });
+      }
+    }
+    const known = await knownListingIds(page.map(target => target.listingId));
+    out.push(...page.filter(target => !known.has(target.listingId)));
+  };
+
   if (want("rent")) {
-    for (let page = 0; page < 15 && out.length < limit; page++) {
+    for (let page = 0; page < 30 && out.length < limit; page++) {
       const rows = await appConnection()
         .collection("rentallistings")
         .find({}, { projection: { _id: 0, key: 1, lastSeen: 1, offers: 1 } })
@@ -84,24 +113,11 @@ export async function contactTargets(limit: number, operation: "rent" | "sale" |
         .limit(PAGE)
         .toArray();
       if (!rows.length) break;
-      for (const row of rows) {
-        for (const offer of (row.offers as Array<Record<string, unknown>> | undefined) ?? []) {
-          if (offer.source !== "infocasas" || typeof offer.listingId !== "string") continue;
-          out.push({
-            listingId: offer.listingId,
-            propertyKey: typeof row.key === "string" ? row.key : null,
-            operation: "rent",
-            url: String(offer.url ?? ""),
-            agency: agencyName(offer.agency),
-            sellerType: typeof offer.sellerType === "string" ? offer.sellerType : null,
-            propertyLastSeen: typeof row.lastSeen === "string" ? row.lastSeen : null,
-          });
-        }
-      }
+      await collect(rows, "rent");
     }
   }
   if (want("sale")) {
-    for (let page = 0; page < 15 && out.length < limit; page++) {
+    for (let page = 0; page < 30 && out.length < limit; page++) {
       const rows = await appConnection()
         .collection("propertysalelistings")
         .find({}, { projection: { _id: 0, id: 1, lastSeen: 1, listing: 1 } })
@@ -110,32 +126,10 @@ export async function contactTargets(limit: number, operation: "rent" | "sale" |
         .limit(PAGE)
         .toArray();
       if (!rows.length) break;
-      for (const row of rows) {
-        const listing = (row.listing ?? {}) as Record<string, unknown>;
-        if (listing.source !== "infocasas" || typeof listing.listingId !== "string") continue;
-        out.push({
-          listingId: listing.listingId,
-          propertyKey: typeof row.id === "string" ? row.id : null,
-          operation: "sale",
-          url: String(listing.url ?? ""),
-          agency: agencyName(listing.agency),
-          sellerType: typeof listing.sellerType === "string" ? listing.sellerType : null,
-          propertyLastSeen: typeof row.lastSeen === "string" ? row.lastSeen : null,
-        });
-      }
+      await collect(rows, "sale");
     }
   }
-
-  const seen = new Set<string>();
-  const unique = out.filter(target => {
-    if (!target.url || seen.has(target.listingId)) return false;
-    seen.add(target.listingId);
-    return true;
-  });
-  // Se consulta el lote ya recortado, no la colección entera.
-  const batch = unique.slice(0, limit * 2);
-  const known = await knownListingIds(batch.map(target => target.listingId));
-  return batch.filter(target => !known.has(target.listingId)).slice(0, limit);
+  return out.slice(0, limit);
 }
 
 export async function saveContact(record: PropertyContactRecord): Promise<void> {
