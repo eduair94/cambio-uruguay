@@ -109,7 +109,8 @@
               </li>
             </ul>
           </section>
-          <section>
+          <!-- Un aviso seguido avisa una vez por cambio: no hay resumen que espaciar. -->
+          <section v-if="!isWatch">
             <h3 :id="`${headingId}-often`">{{ t('howOften') }}</h3>
             <VBtnToggle
               v-model="draft.frequency"
@@ -177,7 +178,9 @@
             :disabled="!canSave || checking || enabling"
             >{{ t(draft?.editingId && !draft.activateOnSave ? 'saveChannels' : 'activate') }}</VBtn
           >
-          <p class="rental-alert-dialog__hint">{{ t(canSave ? 'onlyNews' : 'selectChannel') }}</p>
+          <p class="rental-alert-dialog__hint">
+            {{ t(canSave ? (isWatch ? 'onlyWatch' : 'onlyNews') : 'selectChannel') }}
+          </p>
         </template>
       </footer>
     </VCard>
@@ -201,6 +204,8 @@ const isOpen = alerts.open
 // hace lo de antes. Abierta con un toque, Atrás la cierra.
 useOverlayHistory(isOpen)
 const draft = alerts.draft
+/** «Avisarme si se vende»: un aviso, no una búsqueda; sin frecuencia ni bajas de precio. */
+const isWatch = computed(() => draft.value?.kind === 'listing-watch')
 // GA4 `cta_click` and Clarity: rental-alert-login, car-alert-login… (the button, the same way).
 const loginCta = computed(
   () => `${(draft.value?.kind ?? 'rental-search').replace(/-search$/, '')}-alert-login`
@@ -357,15 +362,24 @@ async function submit() {
   notice.value = ''
   try {
     const editing = Boolean(draft.value?.editingId)
+    // Antes de guardar: guardar descarta el borrador y con él el tipo.
+    const watching = isWatch.value
     const result = await alerts.save()
     success.value =
       'alreadyExists' in result && result.alreadyExists
-        ? 'alreadyExists'
+        ? watching
+          ? 'alreadyWatching'
+          : 'alreadyExists'
         : editing
           ? 'savedChanges'
-          : 'created'
+          : watching
+            ? 'createdWatch'
+            : 'created'
   } catch (cause) {
-    error.value = errorMessage[rentalAlertErrorCode(cause)] || 'saveError'
+    const code = rentalAlertErrorCode(cause)
+    error.value =
+      (code === 'limit_reached' && isWatch.value ? 'limitReachedWatch' : errorMessage[code]) ||
+      'saveError'
   } finally {
     saving.value = false
   }

@@ -101,6 +101,61 @@ export function normalizeListingWatchFilters(input: unknown): ListingWatchFilter
   }
 }
 
+/** A directory the watch knows how to point back to (the key it stores in `filters.feed`). */
+export function isListingWatchFeed(feed: unknown): feed is string {
+  return typeof feed === 'string' && Object.hasOwn(LISTING_WATCH_FEEDS, feed)
+}
+
+/**
+ * What the quick view hands to `useRentalAlerts().begin('listing-watch', …)`. Never throws: a price
+ * that is not a whole number of pesos or dollars, or a photo that is not https, is left out rather
+ * than turned into an alert the dialog could not save (the server normalises again on save).
+ */
+export function buildListingWatchFilters(input: {
+  item: string
+  feed: string
+  title: string
+  price?: { amount: number; currency: string } | null
+  picture?: string | null
+}): Record<keyof ListingWatchFilters, string> {
+  const amount = input.price ? Math.round(input.price.amount) : 0
+  const priced =
+    amount > 0 &&
+    amount < 1e12 &&
+    (input.price?.currency === 'UYU' || input.price?.currency === 'USD')
+  return {
+    item: input.item,
+    feed: input.feed,
+    title: input.title,
+    amount: priced ? String(amount) : '',
+    currency: priced ? (input.price!.currency as 'UYU' | 'USD') : '',
+    picture: input.picture && httpsUrl(input.picture) ? input.picture : '',
+  }
+}
+
+/**
+ * What a followed advert says about itself, as the chips of the alert summary: its title, the price
+ * it had when the person started following it, and the directory (named by the caller, who has the
+ * translations).
+ */
+export function listingWatchChips(
+  filters: Record<string, unknown>,
+  locale: string,
+  feedLabel: string
+): string[] {
+  const title = typeof filters.title === 'string' ? filters.title.trim() : ''
+  const amount =
+    typeof filters.amount === 'string' && /^\d{1,12}$/.test(filters.amount)
+      ? Number(filters.amount)
+      : 0
+  const lang = locale.startsWith('en') ? 'en-US' : locale.startsWith('pt') ? 'pt-BR' : 'es-UY'
+  const price =
+    amount > 0 && (filters.currency === 'UYU' || filters.currency === 'USD')
+      ? `${filters.currency} ${new Intl.NumberFormat(lang).format(amount)}`
+      : ''
+  return [title, price, feedLabel].filter(Boolean)
+}
+
 /**
  * One event per change of state: the same sale read again keeps its `stateSince`, so it is the
  * same event; a relisted advert that sells again gets a new one.

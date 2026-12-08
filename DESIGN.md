@@ -792,6 +792,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A property listing                               | `property/Card` (The Property Card)                                         | —                             |
 | One listing over its list                        | `directory/QuickView`                                                       | —                             |
 | A saved listing no longer for sale               | `directory/FacebookStateChip`; the notice, `directory/UnavailableNotice`    | `facebookAvailability.test.ts`|
+| Following one advert until it sells              | `directory/WatchSaleButton` (opens the alert dialog; kind `listing-watch`)  | `watchSaleButton.test.ts`     |
 | Where a directory’s listings come from           | `directory/CoverageLink` + `directory/CoverageDialog` (popup, never a jump) | `coveragePopup.test.ts`       |
 | The bar of a full-screen map                     | `directory/MapBar` (filters, count, chips, way to the list)                 | `rentalsMap.test.ts`          |
 | The panel of a map’s selected point              | `map/DetailPanel` (side panel; a sheet on a phone; or docked)               | —                             |

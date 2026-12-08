@@ -341,6 +341,17 @@
           >
             {{ compare }}
           </VAlert>
+          <!-- Bajo el precio, que es lo que se sigue, y no en el pie: el pie del celular es una barra
+               de cuatro botones iguales y un quinto la rompía. Sólo en un aviso de Facebook que
+               sigue a la venta (docs/app/RENTAL_ALERTS.md, «Avisarme si se vende»). -->
+          <DirectoryWatchSaleButton
+            :item="facebookId"
+            :feed="watchFeed"
+            :title="title"
+            :price="cardPrice"
+            :picture="gallery[0]"
+            :unavailable="facebook?.status === 'gone'"
+          />
           <!-- Lo que este directorio tiene para decir antes de la ficha de datos (en alquileres,
                el barrio frente a los demás: lo que ningún portal dice va arriba de lo que todos dicen). -->
           <slot name="lead" />
@@ -577,6 +588,12 @@ const props = withDefaults(
      * ('alquileres', 'autos'); null = la vista rápida de siempre.
      */
     review?: string | null
+    /**
+     * El directorio de un aviso de Facebook, como lo nombra `LISTING_WATCH_FEEDS`: con él, y sólo
+     * con él, la vista ofrece «Avisarme si se vende». Sin valor (alquileres, ventas, los modelos de
+     * movilidad) no hay botón.
+     */
+    watchFeed?: string | null
     /** El aviso abierto ya está guardado. */
     saved?: boolean
     /** Cuántos avisos guardó en este directorio. */
@@ -589,6 +606,7 @@ const props = withDefaults(
   {
     noun: 'listing',
     review: null,
+    watchFeed: null,
     saved: false,
     savedCount: 0,
     lastAction: null,

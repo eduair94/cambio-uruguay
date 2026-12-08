@@ -4,6 +4,9 @@
   (components/directory/QuickView.vue). Lo que cambia de un catálogo a otro es sólo el modelo
   (título, fotos, precio, datos) y, si hace falta, un bloque propio en el slot.
 
+  El nombre del directorio de `useDirectoryReview` es también el de «Avisarme si se vende»
+  (`LISTING_WATCH_FEEDS`): ventas o alquileres no están en esa lista y no ofrecen el botón.
+
   Lo demás que la cáscara acepta (`loading`, `start-photo`…) y sus eventos (`detail`, `closed`)
   pasan de largo.
 -->
@@ -13,6 +16,7 @@
     :open="review.index.value !== null"
     v-bind="view"
     :review="review.feed"
+    :watch-feed="review.feed"
     :saved="review.isSaved(review.keyOf(item))"
     :saved-count="review.savedCount.value"
     :last-action="review.lastAction.value"
