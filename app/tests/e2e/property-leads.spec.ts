@@ -47,6 +47,11 @@ async function slides(page: Page) {
     return {
       page: document.documentElement.scrollWidth > window.innerWidth,
       table: wrapper ? wrapper.scrollWidth > wrapper.clientWidth + 1 : true,
+      // Si algo se sale, quién: sin esto la falla sólo dice «true».
+      wider: [...document.querySelectorAll('.property-leads *')]
+        .filter(el => el.getBoundingClientRect().right > window.innerWidth + 1)
+        .slice(0, 5)
+        .map(el => `${el.tagName}.${String(el.className).slice(0, 60)}`),
     }
   })
 }
@@ -70,7 +75,7 @@ for (const width of [1280, 1024]) {
       page.getByRole('link', { name: /Apartamento de 2 dormitorios/ }).first()
     ).toBeVisible()
     await expect(page.getByText('716 contactos')).toBeVisible()
-    expect(await slides(page)).toEqual({ page: false, table: false })
+    expect(await slides(page)).toEqual({ page: false, table: false, wider: [] })
     await page
       .locator('.property-leads')
       .screenshot({ path: test.info().outputPath(`contactos-${width}.png`) })
@@ -85,7 +90,7 @@ for (const width of [360, 740]) {
     const rows = page.locator('.property-leads__table tbody > tr.v-data-table__tr--mobile')
     await expect(rows).toHaveCount(ROWS.length, { timeout: 45_000 })
     await expect(rows.first().locator('td.cu-cell-title')).toContainText('Inmobiliaria de prueba 0')
-    expect(await slides(page)).toEqual({ page: false, table: false })
+    expect(await slides(page)).toEqual({ page: false, table: false, wider: [] })
     await page
       .locator('.property-leads')
       .screenshot({ path: test.info().outputPath(`contactos-${width}.png`) })

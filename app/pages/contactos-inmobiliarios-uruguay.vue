@@ -34,7 +34,7 @@ FIRST VIEWPORT: What it is, the censored-number notice, the filters, then the ta
           Iniciar sesión
         </VBtn>
         <VBtn color="primary" variant="outlined" to="/cuenta/sin-publicidad">
-          Quitar anuncios y ver los números
+          Ver los números
         </VBtn>
       </div>
     </VAlert>
@@ -230,7 +230,6 @@ FIRST VIEWPORT: What it is, the censored-number notice, the filters, then the ta
             v-if="(data?.pages ?? 1) > 1"
             v-model="page"
             :length="data?.pages ?? 1"
-            total-visible="5"
             size="small"
           />
         </div>
