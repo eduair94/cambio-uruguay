@@ -137,6 +137,7 @@ describe('the navigation model has no dead links', () => {
     expect([...EXCLUDED_ROUTES].sort()).toEqual([
       '/autos-usados-uruguay/comparar',
       '/bicicletas-electricas-uruguay/comparar',
+      '/contactos-autos-uruguay',
       '/contactos-comerciales',
       '/contactos-inmobiliarios-uruguay',
       '/cuenta',

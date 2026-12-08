@@ -1,4 +1,11 @@
-# Contactos inmobiliarios (leads B2B)
+# Contactos para leads B2B (viviendas y autos)
+
+Dos mesas con la misma cáscara (`components/LeadDesk.vue`): `/contactos-inmobiliarios-uruguay` y
+`/contactos-autos-uruguay`. La de autos cambia filtros y columnas (marca, modelo, año, km,
+combustible, carrocería, vendedor) y su fuente es `carcontacts` (`advert_text`, `dealer_site`,
+`ml_session`, vencimiento 21 días), servida por `/api/car-leads` con la misma censura y el mismo CSV.
+
+Abajo, lo propio de la mesa de viviendas.
 
 `/contactos-inmobiliarios-uruguay` — página pública, fuera de la navegación y del sitemap, con la
 tabla de teléfonos que escribe `currency-property-contacts` (ver «Con la sesión del dueño» en

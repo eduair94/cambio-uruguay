@@ -5639,7 +5639,9 @@ export const EXCLUDED_ROUTES: readonly string[] = Object.freeze([
   '/oportunidades-reddit',
   // El panel privado de contactos comerciales (requireAdmin, noindex): no es contenido.
   '/contactos-comerciales',
+  // La mesa de leads: se comparte por enlace y se indexa, pero no es contenido del menú.
   '/contactos-inmobiliarios-uruguay',
+  '/contactos-autos-uruguay',
   // "¿Tengo descuento acá?": una herramienta cuya respuesta depende de dónde está parado quien la
   // abre. No hay nada que indexar; se llega desde el mapa.
   '/descuentos-con-tarjeta-uruguay/cerca-de-mi',

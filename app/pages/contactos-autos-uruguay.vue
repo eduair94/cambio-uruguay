@@ -1,0 +1,66 @@
+<template>
+  <LeadDesk
+    vertical="autos"
+    eyebrow="Herramienta B2B · datos públicos de clasificados y Mercado Libre"
+  >
+    <template #head>
+      <p class="text-overline mb-1">
+        Herramienta B2B · datos públicos de clasificados y Mercado Libre
+      </p>
+      <h1 class="text-h4">Contactos de autos</h1>
+      <p class="lead-desk__intro">
+        Teléfonos de quienes venden autos —particulares y automotoras— con marca, modelo, año,
+        kilómetros y precio del aviso. Los números salen censurados: con el
+        <NuxtLink to="/cuenta/sin-publicidad">aporte sin anuncios</NuxtLink> se ven completos y se
+        pueden descargar.
+      </p>
+    </template>
+  </LeadDesk>
+</template>
+
+<script setup lang="ts">
+useSeoMeta({
+  title: 'Contactos de autos en Uruguay',
+  description:
+    'Teléfonos de particulares y automotoras que venden autos en Uruguay, por marca, año y precio. Con el aporte sin anuncios se ven completos.',
+})
+useHead({
+  link: [{ rel: 'canonical', href: 'https://cambio-uruguay.com/contactos-autos-uruguay' }],
+  script: [
+    {
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'Dataset',
+            name: 'Contactos de vendedores de autos en Uruguay',
+            description:
+              'Teléfonos de particulares y automotoras con avisos de autos en Uruguay, por marca, modelo, año, kilómetros y precio.',
+            spatialCoverage: 'Uruguay',
+            isAccessibleForFree: true,
+            creator: { '@type': 'Organization', name: 'Cambio Uruguay' },
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: 'Inicio',
+                item: 'https://cambio-uruguay.com/',
+              },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: 'Contactos de autos',
+                item: 'https://cambio-uruguay.com/contactos-autos-uruguay',
+              },
+            ],
+          },
+        ],
+      }),
+    },
+  ],
+})
+</script>

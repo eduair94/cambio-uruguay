@@ -6,8 +6,9 @@
         Con un aporte único, tu cuenta queda sin anuncios durante {{ AD_FREE_MONTHS }} meses, en
         todos los dispositivos donde inicies sesión. No es una suscripción: no se renueva sola y no
         te vamos a cobrar nada más. El mismo aporte desbloquea los
-        <NuxtLink to="/contactos-inmobiliarios-uruguay">teléfonos de inmobiliarias</NuxtLink>, que
-        sin aporte se ven censurados.
+        <NuxtLink to="/contactos-inmobiliarios-uruguay">teléfonos de inmobiliarias</NuxtLink> y los
+        <NuxtLink to="/contactos-autos-uruguay">de quienes venden autos</NuxtLink>, que sin aporte
+        se ven censurados.
       </p>
     </header>
 

@@ -52,3 +52,42 @@ export function maskPhone(phone: string): string {
 export function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
+
+// --- Autos ------------------------------------------------------------------------------------
+// El mismo escritorio para los teléfonos de autos: los escribe `sync_autos` (texto del aviso y
+// páginas de automotora) y `sync_ml_contacts` (sesión del dueño en Mercado Libre). Vencen a los 21
+// días, igual que en la ficha.
+export const CAR_LEAD_ORIGINS = ['advert_text', 'dealer_site', 'ml_session'] as const
+export type CarLeadOrigin = (typeof CAR_LEAD_ORIGINS)[number]
+
+export const CAR_LEAD_SORTS = ['observedAt', 'price', 'year', 'km', 'brand'] as const
+export type CarLeadSort = (typeof CAR_LEAD_SORTS)[number]
+
+export const CAR_CONTACT_FRESH_DAYS = 21
+export const CAR_LEAD_PAGE_MAX = 100
+export const CAR_LEAD_EXPORT_MAX = 5000
+
+export interface CarLeadRow {
+  id: string
+  listingId: string
+  phone: string
+  masked: boolean
+  origin: CarLeadOrigin
+  sellerType: string | null
+  dealerName: string | null
+  source: string
+  sourceName: string
+  brand: string
+  model: string
+  title: string
+  year: number | null
+  km: number | null
+  price: number
+  currency: string
+  fuel: string | null
+  bodyType: string | null
+  department: string | null
+  neighborhood: string | null
+  observedAt: string
+  url: string
+}
