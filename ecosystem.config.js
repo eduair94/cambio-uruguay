@@ -559,6 +559,17 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Teléfonos de InfoCasas con la sesión del dueño (docs/app/PROPERTY_ADVERTISERS.md): el gesto
+      // "Llamar"/"Whatsapp" del aviso, que sin sesión no revela nada. Medidos 25 avisos seguidos a 2 s
+      // sin trabarse, así que el presupuesto es de reloj, no de cupo. No usa el puente de ML.
+      name: "currency-property-contacts",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_property_contacts.js",
+      cron_restart: "4 * * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // La ficha de los avisos de Facebook de /alquileres-uruguay: descripcion, barrio y esquina
       // geocodificada. :15 no pisa a autos (:29 horaria, 07:43 diaria) en el mismo Chrome.
       name: "currency-rentals-detail",
