@@ -142,6 +142,10 @@ const KEEP: Readonly<Record<Kind, Readonly<Record<string, readonly [number, stri
       1,
       'Fila-acordeón del menú móvil, en marcado plano a propósito por rendimiento (con VList eran ~1.000 instancias).',
     ],
+    'components/NavMoreMenu.vue': [
+      1,
+      'Tema del riel del panel «Más» (role="tab" con tabindex móvil y flechas), en marcado plano como el menú móvil: el panel no arma componentes por enlace.',
+    ],
     'components/PreciosSortTh.vue': [
       1,
       'Encabezado ordenable de una tabla: hereda la tipografía y el ancho de la celda de encabezado.',

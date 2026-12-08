@@ -1698,11 +1698,16 @@
       "banking": "Bankok és kártyák",
       "credit": "Hitel és adósság",
       "invest": "Befektetés, adózás és üzlet",
-      "imports": "Vásárlás, vám és szállítás",
-      "consumer": "Lakhatás, fogyasztóvédelem és védelem",
+      "imports": "Külföldről vásárlás",
+      "consumer": "Árak és termékek",
       "services": "Pénzügyi szolgáltatások",
       "connect": "Adatok és kapcsolatok",
-      "site": "Telek"
+      "site": "Telek",
+      "housing": "Lakások és bérlés",
+      "cars": "Autók és közlekedés",
+      "work": "Munka, fizetés és BPS",
+      "claims": "Közművek és panaszok",
+      "paperwork": "Papírmunka és dokumentumok"
     },
     "action": {
       "theme": "Témaváltás (jelenlegi: {mode})",
@@ -1975,7 +1980,37 @@
     "origenDelTrafico": "Honnan érkeznek a látogatók",
     "fondoDeSolidaridad": "Fondo de Solidaridad (diplomás illeték)",
     "iass": "IASS (nyugdíjjövedelemadó)",
-    "trabajoZafral": "Szezonális (zafrális) munka"
+    "trabajoZafral": "Szezonális (zafrális) munka",
+    "cluster": {
+      "money": "A pénzed",
+      "life": "Mindennapi élet",
+      "more": "Eszközök és webhely"
+    },
+    "sectionBlurb": {
+      "market": "A dollár napjainkban, története és mozgatórugói.",
+      "houses": "Hol lehet váltani: házak, fiókok és nyitvatartási idő.",
+      "banking": "Bankok, kártyák, kedvezmények és számlák.",
+      "credit": "Kölcsönök, részletfizetések és hogyan lehet megszabadulni az adósságtól.",
+      "invest": "Befektetések, jövedelemadó és cégalapítás.",
+      "housing": "Lakásbérlés, -vásárlás és a lakás költségei.",
+      "cars": "Használt autók és motorkerékpárok, gépjárműadó, üzemanyag és buszjegyek.",
+      "work": "Fizetés, szabadság, elbocsátás és nyugdíjazás.",
+      "consumer": "Mennyibe kerülnek a dolgok ma, üzletről üzletre.",
+      "imports": "Vámmentes behozatal, vám, futárszolgálat és import.",
+      "claims": "UTE, OSE, Antel, egészségügyi szolgáltatók és a panasztétel módja.",
+      "paperwork": "Személyi igazolvány, útlevél, bizonyítványok és engedélyek.",
+      "tools": "Konverterek, indikátorok és könyvtárak.",
+      "learn": "Útmutatók, szószedet és gyakran ismételt kérdések.",
+      "news": "Hírek, a gazdaság és amiről az emberek beszélnek.",
+      "connect": "API, nyílt adatok és mesterséges intelligencia a csapatodnak.",
+      "site": "Rólunk, elérhetőségek és jogi információk."
+    },
+    "topics": "Témák",
+    "moreIn": "Továbbiak a {section}-ben",
+    "seeAllIn": "Tekintse meg az összes {n} oldalt a {section}-ben",
+    "seeAllCount": "Az összes {n} oldal megtekintése",
+    "notFound": "Nem találod?",
+    "searchAll": "Keresés a teljes webhelyen"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay oldaltérkép",

@@ -1698,11 +1698,16 @@
       "banking": "Banky a karty",
       "credit": "Úvěr a dluh",
       "invest": "Investování, daně a podnikání",
-      "imports": "Nakupování, clo a doprava",
-      "consumer": "Bydlení, spotřebitelé a ochrana",
+      "imports": "Nákup ze zahraničí",
+      "consumer": "Ceny a produkty",
       "services": "Finanční služby",
       "connect": "Data a připojení",
-      "site": "Místo"
+      "site": "Místo",
+      "housing": "Domy a pronájmy",
+      "cars": "Auta a doprava",
+      "work": "Práce, plat a BPS",
+      "claims": "Veřejné služby a stížnosti",
+      "paperwork": "Papírování a dokumenty"
     },
     "action": {
       "theme": "Přepnout téma (aktuální: {mode})",
@@ -1975,7 +1980,37 @@
     "origenDelTrafico": "Odkud návštěvníci přicházejí",
     "fondoDeSolidaridad": "Fondo de Solidaridad (odvod pro absolventy)",
     "iass": "IASS (daň z příjmu z důchodu)",
-    "trabajoZafral": "Sezónní (zafral) práce"
+    "trabajoZafral": "Sezónní (zafral) práce",
+    "cluster": {
+      "money": "Vaše peníze",
+      "life": "Každodenní život",
+      "more": "Nástroje a web"
+    },
+    "sectionBlurb": {
+      "market": "Dolar dnes, jeho historie a co jím hýbe.",
+      "houses": "Kde směnit: domy, pobočky a otevírací doba.",
+      "banking": "Banky, karty, slevy a účty.",
+      "credit": "Půjčky, splátky a jak se zbavit dluhů.",
+      "invest": "Investice, daň z příjmu a založení společnosti.",
+      "housing": "Pronájem, koupě a náklady na bydlení.",
+      "cars": "Ojeté automobily a motocykly, daň z vozidel, palivo a jízdné autobusem.",
+      "work": "Plat, dovolená, propuštění a odchod do důchodu.",
+      "consumer": "Kolik dnes věci stojí, obchod od obchodu.",
+      "imports": "Bezcelní povolení, clo, kurýrní služby a dovoz.",
+      "claims": "UTE, OSE, Antel, poskytovatelé zdravotní péče a jak si stěžovat.",
+      "paperwork": "Občanský průkaz, cestovní pas, osvědčení a povolení.",
+      "tools": "Převodníky, indikátory a adresáře.",
+      "learn": "Průvodci, glosář a často kladené otázky.",
+      "news": "Zprávy, ekonomika a to, o čem lidé mluví.",
+      "connect": "API, otevřená data a umělá inteligence pro váš tým.",
+      "site": "O nás, kontakt a právní informace."
+    },
+    "topics": "Témata",
+    "moreIn": "Více v {section}",
+    "seeAllIn": "Zobrazit všechny stránky {n} v {section}",
+    "seeAllCount": "Zobrazit všechny stránky {n}",
+    "notFound": "Nemůžete to najít?",
+    "searchAll": "Prohledat celý web"
   },
   "sitemapPage": {
     "h1": "Mapa stránek Cambio Uruguay",

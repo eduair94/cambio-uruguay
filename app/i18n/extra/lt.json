@@ -1698,11 +1698,16 @@
       "banking": "Bankai ir kortelės",
       "credit": "Kreditas ir skola",
       "invest": "Investavimas, mokesčiai ir verslas",
-      "imports": "Apsipirkimas, muitinė ir siuntimas",
-      "consumer": "Būstas, vartotojai ir apsauga",
+      "imports": "Pirkimas iš užsienio",
+      "consumer": "Kainos ir produktai",
       "services": "Finansinės paslaugos",
       "connect": "Duomenys ir ryšiai",
-      "site": "Svetainė"
+      "site": "Svetainė",
+      "housing": "Namai ir nuoma",
+      "cars": "Automobiliai ir transportas",
+      "work": "Darbas, atlyginimas ir BPS",
+      "claims": "Komunalinės paslaugos ir skundai",
+      "paperwork": "Dokumentai ir dokumentai"
     },
     "action": {
       "theme": "Pakeisti temą (dabartinė: {mode})",
@@ -1975,7 +1980,37 @@
     "origenDelTrafico": "Iš kur atvyksta lankytojai",
     "fondoDeSolidaridad": "„Fondo de Solidaridad“ (absolventų mokestis)",
     "iass": "IASS (pensijų pajamų mokestis)",
-    "trabajoZafral": "Sezoninis (zafral) darbas"
+    "trabajoZafral": "Sezoninis (zafral) darbas",
+    "cluster": {
+      "money": "Jūsų pinigai",
+      "life": "Kasdienis gyvenimas",
+      "more": "Įrankiai ir svetainė"
+    },
+    "sectionBlurb": {
+      "market": "Doleris šiandien, jo istorija ir kas jį veikia.",
+      "houses": "Kur keistis: namai, filialai ir darbo laikas.",
+      "banking": "Bankai, kortelės, nuolaidos ir sąskaitos.",
+      "credit": "Paskolos, mokėjimai dalimis ir kaip išbristi iš skolų.",
+      "invest": "Investicijos, pajamų mokestis ir įmonės steigimas.",
+      "housing": "Būsto nuoma, pirkimas ir išlaidos.",
+      "cars": "Naudoti automobiliai ir motociklai, transporto priemonės mokestis, kuras ir autobusų bilietai.",
+      "work": "Atlyginimas, atostogos, atleidimas iš darbo ir išėjimas į pensiją.",
+      "consumer": "Kiek viskas kainuoja šiandien, apsipirkite po parduotuvės.",
+      "imports": "Neapmokestinamos prekės, muitai, kurjeriai ir importas.",
+      "claims": "UTE, OSE, Antel, sveikatos priežiūros paslaugų teikėjai ir kaip pateikti skundą.",
+      "paperwork": "Asmens tapatybės kortelė, pasas, pažymėjimai ir leidimai.",
+      "tools": "Keitikliai, indikatoriai ir katalogai.",
+      "learn": "Vadovai, žodynėlis ir dažnai užduodami klausimai.",
+      "news": "Naujienos, ekonomika ir tai, apie ką žmonės kalba.",
+      "connect": "API, atviri duomenys ir dirbtinis intelektas jūsų komandai.",
+      "site": "Apie mus, kontaktai ir teisinė informacija."
+    },
+    "topics": "Temos",
+    "moreIn": "Daugiau {section}",
+    "seeAllIn": "Žr. visus {n} puslapius {section}",
+    "seeAllCount": "Žr. visus {n} puslapius",
+    "notFound": "Nerandate?",
+    "searchAll": "Ieškoti visoje svetainėje"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay svetainės schema",

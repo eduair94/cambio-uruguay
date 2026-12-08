@@ -1687,11 +1687,16 @@
       "banking": "Banks and cards",
       "credit": "Credit and debt",
       "invest": "Investing, taxes and business",
-      "imports": "Shopping, customs and shipping",
-      "consumer": "Housing, consumer and protection",
+      "imports": "Buying from abroad",
+      "consumer": "Prices and products",
       "services": "Financial services",
       "connect": "Data and connections",
-      "site": "Site"
+      "site": "Site",
+      "housing": "Homes and renting",
+      "cars": "Cars and transport",
+      "work": "Work, pay and BPS",
+      "claims": "Utilities and complaints",
+      "paperwork": "Paperwork and documents"
     },
     "action": {
       "theme": "Switch theme (current: {mode})",
@@ -1964,7 +1969,37 @@
     "origenDelTrafico": "Where visitors come from",
     "fondoDeSolidaridad": "Fondo de Solidaridad (graduate levy)",
     "iass": "IASS (pension income tax)",
-    "trabajoZafral": "Seasonal (zafral) work"
+    "trabajoZafral": "Seasonal (zafral) work",
+    "cluster": {
+      "money": "Your money",
+      "life": "Everyday life",
+      "more": "Tools and site"
+    },
+    "sectionBlurb": {
+      "market": "The dollar today, its history and what moves it.",
+      "houses": "Where to exchange: houses, branches and opening hours.",
+      "banking": "Banks, cards, discounts and accounts.",
+      "credit": "Loans, instalments and how to get out of debt.",
+      "invest": "Investments, income tax and setting up a company.",
+      "housing": "Renting, buying and the costs of a home.",
+      "cars": "Used cars and motorbikes, vehicle tax, fuel and bus fares.",
+      "work": "Pay, leave, dismissal and retirement.",
+      "consumer": "What things cost today, shop by shop.",
+      "imports": "Duty-free allowance, customs, couriers and importing.",
+      "claims": "UTE, OSE, Antel, health providers and how to complain.",
+      "paperwork": "ID card, passport, certificates and permits.",
+      "tools": "Converters, indicators and directories.",
+      "learn": "Guides, glossary and frequently asked questions.",
+      "news": "News, the economy and what people are talking about.",
+      "connect": "API, open data and AI for your team.",
+      "site": "About us, contact and legal."
+    },
+    "topics": "Topics",
+    "moreIn": "More in {section}",
+    "seeAllIn": "See all {n} pages in {section}",
+    "seeAllCount": "See all {n} pages",
+    "notFound": "Can't find it?",
+    "searchAll": "Search the whole site"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay sitemap",

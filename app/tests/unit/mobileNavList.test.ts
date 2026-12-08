@@ -11,7 +11,9 @@ import { compileScript, parse } from '@vue/compiler-sfc'
 import ts from 'typescript'
 import * as vue from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { NAV_SECTIONS } from '../../utils/siteNav'
+import * as footerNav from '../../utils/footerNav'
+import * as sectionPicks from '../../utils/sectionPicks'
+import { NAV_CLUSTERS, NAV_SECTIONS } from '../../utils/siteNav'
 import { createSpaLinkHandler } from '../../utils/spaLinks'
 
 const APP = resolve(__dirname, '../..')
@@ -48,7 +50,9 @@ function mountMenu(path: string, { prefix = '' } = {}) {
     exports: {} as { default?: vue.Component },
     require(name: string) {
       if (name === 'vue') return vue
-      if (name === '~/utils/siteNav') return { NAV_SECTIONS }
+      if (name === '~/utils/siteNav') return { NAV_CLUSTERS, NAV_SECTIONS }
+      if (name === '~/utils/sectionPicks') return sectionPicks
+      if (name === '~/utils/footerNav') return footerNav
       if (name === '~/utils/spaLinks') return { createSpaLinkHandler }
       throw new Error(`Unexpected import: ${name}`)
     },
@@ -83,6 +87,7 @@ const click = (el: Element) => {
 const current = (root: Element) =>
   [...root.querySelectorAll('a[aria-current]')].map(a => a.getAttribute('href'))
 const internalEntries = NAV_SECTIONS.flatMap(s => s.entries).filter(e => e.to)
+const primaryEntries = internalEntries.filter(e => e.primary)
 
 describe('el menú del teléfono, sin componentes de lista de Vuetify', () => {
   it('ni el componente ni el cajón del layout usan VList, VListItem ni VListGroup', () => {
@@ -135,21 +140,59 @@ describe('el menú del teléfono, sin componentes de lista de Vuetify', () => {
     }
   })
 
-  it('todos los enlaces están en el DOM aunque su sección esté cerrada', () => {
+  it('arriba las páginas de la barra; cada tema, sus clave y «Ver las N» en el DOM aunque esté cerrado', () => {
     const { root } = mountMenu('/')
-    const total = NAV_SECTIONS.reduce((n, s) => n + s.entries.length, 0)
-    expect(root.querySelectorAll('.mobile-nav__list a[href]')).toHaveLength(total)
-    for (const route of ['/mapa', '/estado', '/prestamos-uruguay', '/dolar/records'])
-      expect(root.querySelectorAll(`a[href="${route}"]`)).toHaveLength(1)
+    for (const entry of primaryEntries)
+      expect(root.querySelectorAll(`a[href="${entry.to}"]`), entry.to).toHaveLength(1)
+    for (const section of NAV_SECTIONS) {
+      const list = root.querySelector(`#mobile-nav-${section.id}`)!
+      const picks = sectionPicks.sectionPicks(section, sectionPicks.MENU_PICKS, e => !e.primary)
+      const hrefs = [...list.querySelectorAll('a[href]')].map(a => a.getAttribute('href'))
+      expect(hrefs.slice(0, picks.length), section.id).toEqual(picks.map(e => e.to))
+      const seeAll = `/mapa-del-sitio#${footerNav.sitemapSectionAnchor(section.id)}`
+      const more = section.entries.filter(e => e.to && !e.primary).length > picks.length
+      expect(hrefs.includes(seeAll), section.id).toBe(more)
+      expect(hrefs.length, section.id).toBe(picks.length + (more ? 1 : 0))
+    }
+    // Lo que el panel no muestra sigue a un toque: el mapa del sitio lo lista entero.
+    expect(root.querySelectorAll('a[href]').length).toBeLessThan(150)
   })
 
-  it('en la portada, sin sección dueña de la ruta, abre «market» como antes', () => {
+  it('los temas van en sus tres grupos, con su ícono', () => {
     const { root } = mountMenu('/')
-    expect(root.querySelector('#mobile-nav-market')!.hasAttribute('hidden')).toBe(false)
-    const open = [...root.querySelectorAll('.mobile-nav__list:not([hidden])')].map(ul => ul.id)
-    expect(open).toEqual(['mobile-nav-market'])
+    const groups = [...root.querySelectorAll('.mobile-nav__group')]
+    expect(groups).toHaveLength(NAV_CLUSTERS.length)
+    groups.forEach((group, i) => {
+      expect(group.querySelector('.mobile-nav__cluster')!.textContent).toBe(
+        NAV_CLUSTERS[i]!.titleKey
+      )
+      const ids = [...group.querySelectorAll('.mobile-nav__toggle')].map(b =>
+        b.id.replace('mobile-nav-toggle-', '')
+      )
+      expect(ids).toEqual(
+        NAV_SECTIONS.filter(s => s.cluster === NAV_CLUSTERS[i]!.id).map(s => s.id)
+      )
+    })
+  })
+
+  it('en la portada, página de la barra, ningún tema se abre solo', () => {
+    const { root } = mountMenu('/')
+    expect(root.querySelectorAll('.mobile-nav__list:not([hidden])')).toHaveLength(0)
     // La portada es `exact`: es la actual sólo en la portada.
     expect(current(root)).toEqual(['/'])
+  })
+
+  it('en una página que no es de las clave, su tema se abre y la muestra como actual', () => {
+    const housing = NAV_SECTIONS.find(s => s.id === 'housing')!
+    const picks = sectionPicks.sectionPicks(housing, sectionPicks.MENU_PICKS, e => !e.primary)
+    const page = housing.entries.find(e => e.to && !e.primary && !picks.includes(e))!
+    const { root } = mountMenu(page.to!)
+    expect(root.querySelector('#mobile-nav-housing')!.hasAttribute('hidden')).toBe(false)
+    expect(current(root)).toEqual([page.to])
+    const listed = [...root.querySelectorAll('#mobile-nav-housing a')].map(a =>
+      a.getAttribute('href')
+    )
+    expect(listed.indexOf(page.to!)).toBe(picks.length)
   })
 
   it('en /dolar-hoy hay exactamente un enlace actual, y la portada no lo es', () => {
@@ -178,8 +221,8 @@ describe('el menú del teléfono, sin componentes de lista de Vuetify', () => {
   })
 
   it('abre la sección dueña de la ruta y conserva la que la persona abrió', async () => {
-    const { root, route } = mountMenu('/dolar-hoy')
-    const owner = NAV_SECTIONS.find(s => s.entries.some(e => e.to === '/dolar-hoy'))!.id
+    const { root, route } = mountMenu('/alquileres-uruguay')
+    const owner = 'housing'
     const other = NAV_SECTIONS.find(s => s.id !== owner)!
     const otherToggle = root.querySelector(`#mobile-nav-toggle-${other.id}`)!
     expect(otherToggle.getAttribute('aria-expanded')).toBe('false')
@@ -189,7 +232,7 @@ describe('el menú del teléfono, sin componentes de lista de Vuetify', () => {
     expect(root.querySelector(`#mobile-nav-${other.id}`)!.hasAttribute('hidden')).toBe(false)
 
     const third = NAV_SECTIONS.find(s => s.id !== owner && s.id !== other.id && s.id !== 'market')!
-    route.path = third.entries.find(e => e.to)!.to!
+    route.path = third.entries.find(e => e.to && !e.primary)!.to!
     await vue.nextTick()
     for (const id of [owner, other.id, third.id])
       expect(root.querySelector(`#mobile-nav-${id}`)!.hasAttribute('hidden'), id).toBe(false)
@@ -226,23 +269,16 @@ describe('el menú del teléfono, sin componentes de lista de Vuetify', () => {
     expect(navigateTo).not.toHaveBeenCalled()
   })
 
-  it('los externos abren en otra pestaña y cierran el cajón sin navegar', () => {
-    const external = NAV_SECTIONS.flatMap(s => s.entries).find(e => e.href)
-    if (!external) return
-    const { root, navigateTo, close } = mountMenu('/')
-    const link = root.querySelector(`a[href="${external.href}"]`)!
-    expect(link.getAttribute('target')).toBe('_blank')
-    expect(link.getAttribute('rel')).toBe('noopener noreferrer')
-    const event = click(link)
-    expect(event.defaultPrevented).toBe(false)
-    expect(close).toHaveBeenCalledTimes(1)
-    expect(navigateTo).not.toHaveBeenCalled()
+  it('los enlaces externos no se listan: viven en el mapa del sitio', () => {
+    const { root } = mountMenu('/')
+    expect(root.querySelectorAll('a[target="_blank"]')).toHaveLength(0)
   })
 
   it('cada ícono es una clase mdi fija de siteNav, decorativa', () => {
     const { root } = mountMenu('/')
-    const icons = [...root.querySelectorAll('.mobile-nav__list .mobile-nav__icon')]
-    expect(icons).toHaveLength(NAV_SECTIONS.reduce((n, s) => n + s.entries.length, 0))
+    const icons = [...root.querySelectorAll('.mobile-nav__icon')]
+    // La búsqueda, cada página de la barra y cada tema.
+    expect(icons).toHaveLength(1 + primaryEntries.length + NAV_SECTIONS.length)
     for (const icon of icons) {
       expect(icon.getAttribute('aria-hidden')).toBe('true')
       expect(icon.className).toMatch(/(?:^|\s)mdi(?:\s|$)/)

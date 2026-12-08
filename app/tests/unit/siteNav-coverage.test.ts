@@ -224,6 +224,10 @@ describe('the navigation model has no dead links', () => {
       // The head-to-head hub belongs here: every pair it lists is built from
       // the three rankings above (plus the couriers one).
       '/comparativas',
+      // Cash itself, moved here from the old catch-all section when the topics were split
+      // (2026-12-08): where to take it out and where to find coins.
+      '/retirar-efectivo-uruguay',
+      '/donde-conseguir-monedas-uruguay',
     ])
   })
 })

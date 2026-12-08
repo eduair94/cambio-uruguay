@@ -1698,11 +1698,16 @@
       "banking": "Bank dan kad",
       "credit": "Kredit dan hutang",
       "invest": "Pelaburan, cukai dan perniagaan",
-      "imports": "Membeli-belah, kastam dan penghantaran",
-      "consumer": "Perumahan, pengguna dan perlindungan",
+      "imports": "Membeli dari luar negara",
+      "consumer": "Harga dan produk",
       "services": "Perkhidmatan kewangan",
       "connect": "Data dan sambungan",
-      "site": "Tapak"
+      "site": "Tapak",
+      "housing": "Rumah dan penyewaan",
+      "cars": "Kereta dan pengangkutan",
+      "work": "Kerja, gaji dan BPS",
+      "claims": "Utiliti dan aduan",
+      "paperwork": "Kertas kerja dan dokumen"
     },
     "action": {
       "theme": "Tukar tema (semasa: {mode})",
@@ -1975,7 +1980,37 @@
     "origenDelTrafico": "Dari mana pelawat datang",
     "fondoDeSolidaridad": "Fondo de Solidaridad (levi siswazah)",
     "iass": "IASS (cukai pendapatan pencen)",
-    "trabajoZafral": "Kerja bermusim (zafral)"
+    "trabajoZafral": "Kerja bermusim (zafral)",
+    "cluster": {
+      "money": "Wang anda",
+      "life": "Kehidupan seharian",
+      "more": "Alatan dan tapak"
+    },
+    "sectionBlurb": {
+      "market": "Dolar hari ini, sejarahnya dan apa yang menggerakkannya.",
+      "houses": "Tempat untuk bertukar: rumah, cawangan dan waktu operasi.",
+      "banking": "Bank, kad, diskaun dan akaun.",
+      "credit": "Pinjaman, ansuran dan cara untuk keluar dari hutang.",
+      "invest": "Pelaburan, cukai pendapatan dan penubuhan syarikat.",
+      "housing": "Menyewa, membeli dan kos rumah.",
+      "cars": "Kereta dan motosikal terpakai, cukai kenderaan, bahan api dan tambang bas.",
+      "work": "Gaji, cuti, pemecatan dan persaraan.",
+      "consumer": "Berapakah harga barang hari ini, beli demi kedai.",
+      "imports": "Elaun bebas cukai, kastam, kurier dan pengimportan.",
+      "claims": "UTE, OSE, Antel, penyedia perkhidmatan kesihatan dan cara membuat aduan.",
+      "paperwork": "Kad pengenalan, pasport, sijil dan permit.",
+      "tools": "Penukar, penunjuk dan direktori.",
+      "learn": "Panduan, glosari dan soalan lazim.",
+      "news": "Berita, ekonomi dan apa yang orang ramai bualkan.",
+      "connect": "API, data terbuka dan AI untuk pasukan anda.",
+      "site": "Tentang kami, hubungan dan perundangan."
+    },
+    "topics": "Topik",
+    "moreIn": "Lebih lanjut dalam {section}",
+    "seeAllIn": "Lihat semua halaman {n} dalam {section}",
+    "seeAllCount": "Lihat semua halaman {n}",
+    "notFound": "Tidak dapat menemuinya?",
+    "searchAll": "Cari di seluruh laman web"
   },
   "sitemapPage": {
     "h1": "Peta laman Cambio Uruguay",

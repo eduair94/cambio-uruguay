@@ -1698,11 +1698,16 @@
       "banking": "銀行とカード",
       "credit": "信用と負債",
       "invest": "投資、税金、ビジネス",
-      "imports": "ショッピング、通関、配送",
-      "consumer": "住宅、消費者保護",
+      "imports": "海外からの購入",
+      "consumer": "価格と製品",
       "services": "金融サービス",
       "connect": "データと接続",
-      "site": "サイト"
+      "site": "サイト",
+      "housing": "住宅と賃貸",
+      "cars": "自動車と交通機関",
+      "work": "仕事、給料、そしてBPS",
+      "claims": "公共サービスと苦情",
+      "paperwork": "書類と文書"
     },
     "action": {
       "theme": "テーマを切り替える（現在のテーマ：{mode}）",
@@ -1975,7 +1980,37 @@
     "origenDelTrafico": "訪問者の出身地",
     "fondoDeSolidaridad": "Fondo de Solidaridad (卒業生納付金)",
     "iass": "IASS（年金所得税）",
-    "trabajoZafral": "季節労働（ザフラル）"
+    "trabajoZafral": "季節労働（ザフラル）",
+    "cluster": {
+      "money": "あなたのお金",
+      "life": "日常生活",
+      "more": "ツールとサイト"
+    },
+    "sectionBlurb": {
+      "market": "今日のドル、その歴史、そしてドルを動かす要因。",
+      "houses": "交換場所：店舗、支店、営業時間。",
+      "banking": "銀行、カード、割引、口座。",
+      "credit": "ローン、分割払い、そして借金から抜け出す方法。",
+      "invest": "投資、所得税、そして会社設立。",
+      "housing": "賃貸、購入、そして住宅にかかる費用。",
+      "cars": "中古車とバイク、自動車税、燃料費、バス運賃。",
+      "work": "給与、休暇、解雇、退職。",
+      "consumer": "今日の各商品の価格（店舗別）。",
+      "imports": "免税限度額、通関手続き、宅配便、輸入手続き。",
+      "claims": "UTE、OSE、Antel、医療提供者、そして苦情の申し立て方法。",
+      "paperwork": "身分証明書、パスポート、各種証明書、許可証。",
+      "tools": "コンバーター、インジケーター、ディレクトリ。",
+      "learn": "ガイド、用語集、よくある質問。",
+      "news": "ニュース、経済、そして人々が話題にしていること。",
+      "connect": "あなたのチームのためのAPI、オープンデータ、そしてAI。",
+      "site": "会社概要、お問い合わせ、法的情報。"
+    },
+    "topics": "トピック",
+    "moreIn": "{section} の詳細は",
+    "seeAllIn": "{section} のすべての {n} ページを見る",
+    "seeAllCount": "{n}のすべてのページを見る",
+    "notFound": "見つかりませんか？",
+    "searchAll": "サイト全体を検索"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguayサイトマップ",

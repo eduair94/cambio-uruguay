@@ -7,7 +7,10 @@
        children to force-update, and this component takes no slot and only stable props, so the
        drawer re-rendering skips it entirely.
        The links are ordinary <a href> handled by ONE delegated listener (utils/spaLinks.ts, the same
-       as the footer). Collapsed sections are `<ul hidden>`: their links stay in the DOM. -->
+       as the footer). Collapsed topics are `<ul hidden>`: their links stay in the DOM.
+       Since 2026-12-08 it is organized like the «Más» panel (components/NavMoreMenu.vue): the app
+       bar's pages first, then the topics in their three groups, each with its key pages and a link
+       to its part of /mapa-del-sitio. It used to list all ~290 pages under 12 headings. -->
   <div class="mobile-nav" @click="onLinkClick">
     <div class="mobile-nav__header">
       <span class="mobile-nav__title text-h6">Menu</span>
@@ -32,60 +35,79 @@
       <span class="mobile-nav__label">{{ t('search.triggerLabel') }}</span>
     </a>
 
-    <VDivider />
+    <ul class="cu-list-reset">
+      <li v-for="entry in primary" :key="entry.id">
+        <a
+          :href="entry.href"
+          class="mobile-nav__row mobile-nav__link"
+          :class="{ 'mobile-nav__link--active': entry.to === current?.to }"
+          :aria-current="entry.to === current?.to ? current.kind : undefined"
+        >
+          <i class="mdi mobile-nav__icon" :class="entry.icon" aria-hidden="true" />
+          <span class="mobile-nav__label">{{ entry.label }}</span>
+        </a>
+      </li>
+    </ul>
 
-    <div v-for="section in sections" :key="section.id" class="mobile-nav__section">
-      <button
-        :id="`mobile-nav-toggle-${section.id}`"
-        type="button"
-        class="mobile-nav__row mobile-nav__toggle"
-        :aria-expanded="opened.has(section.id)"
-        :aria-controls="`mobile-nav-${section.id}`"
-        @click="toggle(section.id)"
-      >
-        <span class="mobile-nav__label mobile-nav__heading">{{ section.title }}</span>
-        <i
-          class="mdi mobile-nav__chevron"
-          :class="opened.has(section.id) ? 'mdi-chevron-up' : 'mdi-chevron-down'"
-          aria-hidden="true"
-        />
-      </button>
-      <ul
-        :id="`mobile-nav-${section.id}`"
-        class="mobile-nav__list cu-list-reset"
-        :aria-labelledby="`mobile-nav-toggle-${section.id}`"
-        :hidden="!opened.has(section.id)"
-      >
-        <li v-for="entry in section.entries" :key="entry.id">
-          <a
-            v-if="entry.external"
-            :href="entry.href"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="mobile-nav__row mobile-nav__link"
-            @click="emit('close')"
-          >
-            <i class="mdi mobile-nav__icon" :class="entry.icon" aria-hidden="true" />
-            <span class="mobile-nav__label">{{ entry.label }}</span>
-          </a>
-          <a
-            v-else
-            :href="entry.href"
-            class="mobile-nav__row mobile-nav__link"
-            :class="{ 'mobile-nav__link--active': entry.href === current?.href }"
-            :aria-current="entry.href === current?.href ? current.kind : undefined"
-          >
-            <i class="mdi mobile-nav__icon" :class="entry.icon" aria-hidden="true" />
-            <span class="mobile-nav__label">{{ entry.label }}</span>
-          </a>
-        </li>
-      </ul>
+    <!-- The topics, in their three groups. Each shows its key pages (utils/sectionPicks.ts, the
+         same as the «Más» panel), the current page when it is not one of them, and a link to the
+         topic's part of /mapa-del-sitio, which lists everything. -->
+    <div v-for="cluster in clusters" :key="cluster.id" class="mobile-nav__group">
+      <p class="mobile-nav__cluster">{{ cluster.title }}</p>
+      <div v-for="section in cluster.sections" :key="section.id" class="mobile-nav__section">
+        <button
+          :id="`mobile-nav-toggle-${section.id}`"
+          type="button"
+          class="mobile-nav__row mobile-nav__toggle"
+          :aria-expanded="opened.has(section.id)"
+          :aria-controls="`mobile-nav-${section.id}`"
+          @click="toggle(section.id)"
+        >
+          <i class="mdi mobile-nav__icon" :class="section.icon" aria-hidden="true" />
+          <span class="mobile-nav__label mobile-nav__heading">{{ section.title }}</span>
+          <i
+            class="mdi mobile-nav__chevron"
+            :class="opened.has(section.id) ? 'mdi-chevron-up' : 'mdi-chevron-down'"
+            aria-hidden="true"
+          />
+        </button>
+        <ul
+          :id="`mobile-nav-${section.id}`"
+          class="mobile-nav__list cu-list-reset"
+          :aria-labelledby="`mobile-nav-toggle-${section.id}`"
+          :hidden="!opened.has(section.id)"
+        >
+          <li v-for="entry in entriesOf(section)" :key="entry.id">
+            <a
+              :href="entry.href"
+              class="mobile-nav__row mobile-nav__link mobile-nav__sub"
+              :class="{ 'mobile-nav__link--active': entry.to === current?.to }"
+              :aria-current="entry.to === current?.to ? current.kind : undefined"
+            >
+              <span class="mobile-nav__label">{{ entry.label }}</span>
+            </a>
+          </li>
+          <li v-if="section.seeAll">
+            <a
+              :href="section.seeAll"
+              class="mobile-nav__row mobile-nav__link mobile-nav__sub mobile-nav__all"
+            >
+              <span class="mobile-nav__label">
+                {{ t('nav.seeAllCount', { n: section.total }) }}
+              </span>
+              <i class="mdi mdi-arrow-right mobile-nav__chevron" aria-hidden="true" />
+            </a>
+          </li>
+        </ul>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { NAV_SECTIONS } from '~/utils/siteNav'
+import { sitemapSectionAnchor } from '~/utils/footerNav'
+import { MENU_PICKS, sectionOfPath, sectionPicks } from '~/utils/sectionPicks'
+import { NAV_CLUSTERS, NAV_SECTIONS, type NavEntry } from '~/utils/siteNav'
 import { createSpaLinkHandler } from '~/utils/spaLinks'
 
 defineProps<{ searchHref: string }>()
@@ -97,63 +119,95 @@ const route = useRoute()
 
 interface MenuEntry {
   id: string
+  to: string
   href: string
   label: string
   icon: string
-  external: boolean
-  exact: boolean
 }
 
+interface MenuTopic {
+  id: string
+  title: string
+  icon: string
+  picks: MenuEntry[]
+  /** The topic's other pages, so the current one can join the list when it is not a pick. */
+  rest: MenuEntry[]
+  total: number
+  seeAll: string
+}
+
+const toEntry = (entry: NavEntry): MenuEntry => ({
+  id: entry.to as string,
+  to: entry.to as string,
+  href: localePath(entry.to as string),
+  label: t(entry.labelKey),
+  icon: entry.icon,
+})
+
+const notInBar = (entry: NavEntry) => !entry.primary
+
 // Resolved once per locale, not once per render: the template only reads strings.
-const sections = computed(() =>
-  NAV_SECTIONS.map(section => ({
-    id: section.id,
-    title: t(section.titleKey),
-    entries: section.entries.map((entry): MenuEntry => ({
-      id: (entry.to ?? entry.href) as string,
-      href: entry.to ? localePath(entry.to) : (entry.href as string),
-      label: t(entry.labelKey),
-      icon: entry.icon,
-      external: !entry.to,
-      exact: Boolean(entry.exact),
-    })),
+// The app bar's pages (`primary`) come first, as rows of their own.
+const primary = computed(() =>
+  NAV_SECTIONS.flatMap(section =>
+    section.entries.filter(entry => entry.primary && entry.to).map(toEntry)
+  )
+)
+
+const clusters = computed(() =>
+  NAV_CLUSTERS.map(cluster => ({
+    id: cluster.id,
+    title: t(cluster.titleKey),
+    sections: NAV_SECTIONS.filter(section => section.cluster === cluster.id).map(
+      (section): MenuTopic => {
+        const internal = section.entries.filter(entry => entry.to && notInBar(entry))
+        const picks = sectionPicks(section, MENU_PICKS, notInBar)
+        return {
+          id: section.id,
+          title: t(section.titleKey),
+          icon: section.icon,
+          picks: picks.map(toEntry),
+          rest: internal.filter(entry => !picks.includes(entry)).map(toEntry),
+          total: section.entries.filter(entry => entry.to).length,
+          seeAll:
+            internal.length > picks.length
+              ? `${localePath('/mapa-del-sitio')}#${sitemapSectionAnchor(section.id)}`
+              : '',
+        }
+      }
+    ),
   }))
 )
 
-const trimSlash = (path: string) => (path.length > 1 ? path.replace(/\/+$/, '') : path)
-
 /**
- * The one link that is the current page. `exact` entries (the home) match by equality only;
- * the rest also match as a path prefix, on a segment boundary, so `/dolar` never claims
- * `/dolar-hoy` and the home never claims every page. The longest match wins, so a hub and its
- * child page never both read as current. `page` when it IS the page, `true` for its parent.
+ * The one link that is the current page (utils/sectionPicks.ts): `page` when it IS the page,
+ * `true` for its parent hub.
  */
-const current = computed(() => {
-  const path = trimSlash(route.path)
-  let best: { href: string; section: string; kind: 'page' | 'true' } | null = null
-  for (const section of sections.value) {
-    for (const entry of section.entries) {
-      if (entry.external) continue
-      const href = trimSlash(entry.href)
-      const equal = path === href
-      const prefix = !entry.exact && href !== '/' && path.startsWith(`${href}/`)
-      if (!equal && !prefix) continue
-      // Equality is always the longest possible match, so the length alone decides.
-      if (!best || href.length > trimSlash(best.href).length) {
-        best = { href: entry.href, section: section.id, kind: equal ? 'page' : 'true' }
-      }
-    }
-  }
-  return best
-})
+const current = computed(() => sectionOfPath(NAV_SECTIONS, route.path, localePath))
 
-// Open state. The section that owns the current route opens on its own (the market section
-// when none does, as before); a section the visitor opened stays open, and nothing is
-// reassigned per navigation.
+/** A topic's key pages, plus the current page at the end when it is not one of them. */
+function entriesOf(section: MenuTopic): MenuEntry[] {
+  const here = current.value?.sectionId === section.id ? current.value.to : null
+  if (!here || section.picks.some(entry => entry.to === here)) return section.picks
+  const extra = section.rest.find(entry => entry.to === here)
+  return extra ? [...section.picks, extra] : section.picks
+}
+
+// Open state. The topic that owns the current page opens on its own (none when the page is one
+// of the app bar's, which are rows of their own); a topic the visitor opened stays open, and
+// nothing is reassigned per navigation.
+const currentTopic = computed(() => {
+  const found = current.value
+  if (!found) return null
+  const section = NAV_SECTIONS.find(s => s.id === found.sectionId)
+  return section?.entries.find(e => e.to === found.to)?.primary ? null : found.sectionId
+})
 const opened = reactive(new Set<string>())
 watch(
-  () => current.value?.section ?? 'market',
-  id => opened.add(id),
+  currentTopic,
+  id => {
+    if (id) opened.add(id)
+  },
   { immediate: true }
 )
 
@@ -182,9 +236,9 @@ const onLinkClick = createSpaLinkHandler(path => {
   padding: 4px 8px 4px 16px;
 }
 
-/* One row style for the search link, the section toggles and the entries: 48 px tall, the
-   label wraps instead of being cut with an ellipsis (a 288 px drawer cut "Cobrás en dólares,
-   gast…" and "Comisiones de transfer…"). */
+/* One row style for the search link, the app bar pages, the topic toggles and their pages: 48 px
+   tall, the label wraps instead of being cut with an ellipsis (a 288 px drawer cut "Cobrás en
+   dólares, gast…" and "Comisiones de transfer…"). */
 .mobile-nav__row {
   display: flex;
   align-items: center;
@@ -214,6 +268,30 @@ const onLinkClick = createSpaLinkHandler(path => {
 
 .mobile-nav__heading {
   font-weight: 500;
+}
+
+.mobile-nav__cluster {
+  margin: 8px 0 0;
+  padding: 16px 16px 4px;
+  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  font-size: var(--cu-font-label);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+/* A topic's pages sit under its label, past the icon column (16 + 24 + 32). */
+.mobile-nav__sub {
+  min-height: 44px;
+  padding-inline-start: 72px;
+  font-size: var(--cu-font-list);
+}
+
+.mobile-nav__all {
+  color: rgb(var(--v-theme-link));
+  font-weight: 600;
 }
 
 .mobile-nav__icon,

@@ -12,92 +12,22 @@
 // lose nothing — /mapa-del-sitio lists every entry plus the catalogue leaves, and it is one click
 // from every page — and the section anchors (`seccion-<id>`) make "the rest" one click too.
 //
-// The picks: the section's hub when it has one, then what readers open most (GA4 views, 28 days to
-// 29/11/2026), then the pages whose sitemap priority is highest. Order is the order shown. A pick
-// that leaves `siteNav.ts` is skipped at runtime and fails `tests/unit/footerNav.test.ts`.
+// The picks are the topic's key pages (utils/sectionPicks.ts), shared with the «Más» panel and the
+// phone drawer. On 2026-12-08 the twelve sections became seventeen topics, so the footer shows four
+// per topic instead of six (Sitio keeps its six: the legal pages live only here). A pick that
+// leaves `siteNav.ts` is skipped at runtime and fails `tests/unit/sectionPicks.test.ts`.
 
+import { sectionPicks } from './sectionPicks'
 import type { NavEntry, NavSection } from './siteNav'
 
-/** Most links a section may show in the footer before its "see all" link. */
-export const FOOTER_MAX_PER_SECTION = 6
+/** Most links a section shows in the footer before its "see all" link. */
+export const FOOTER_MAX_PER_SECTION = 4
 
-/** Hand-picked footer entries per `NavSection.id`, in display order. */
-export const FOOTER_PICKS: Readonly<Record<string, readonly string[]>> = Object.freeze({
-  market: ['/dolar-hoy', '/pizarra', '/historico', '/comparar', '/ultimos-cambios'],
-  houses: [
-    '/casas-de-cambio',
-    '/mejor-casa-de-cambio',
-    '/sucursales',
-    '/mapa',
-    '/casa-de-cambio-cerca-de-mi',
-  ],
-  tools: [
-    '/herramientas',
-    '/convertir',
-    '/indicadores',
-    '/directorios-uruguay',
-    '/apps-utiles-uruguay',
-  ],
-  learn: [
-    '/guias',
-    '/temas',
-    '/glosario',
-    '/preguntas-frecuentes',
-    '/preguntas-economia-personal',
-    '/mapa-de-temas',
-  ],
-  news: [
-    '/noticias',
-    '/blog',
-    '/economia-uruguay',
-    '/videos-de-economia-uruguay',
-    '/tendencias-uruguay',
-  ],
-  banking: [
-    '/mejores-bancos-uruguay',
-    '/descuentos-con-tarjeta-uruguay',
-    '/tarjetas-de-credito-uruguay',
-    '/tarjetas-de-debito-uruguay',
-    '/cuenta-remunerada-uruguay',
-  ],
-  credit: [
-    '/prestamos-uruguay',
-    '/mejores-prestamos-uruguay',
-    '/saldar-deudas-uruguay',
-    '/conviene-comprar-en-cuotas',
-    '/prestamo-hipotecario-uruguay',
-  ],
-  invest: [
-    '/inversiones-uruguay',
-    '/letras-de-regulacion-monetaria-uruguay',
-    '/declaracion-de-irpf-uruguay',
-    '/cuanto-me-tienen-que-pagar-uruguay',
-    '/mercado-it-uruguay',
-  ],
-  imports: [
-    '/importar',
-    '/impuesto-temu-uruguay',
-    '/franquicia-aduana-uruguay',
-    '/envio-directo-o-casillero-uruguay',
-    '/preguntas-frecuentes-aduana-uruguay',
-  ],
-  consumer: [
-    '/alquileres-uruguay',
-    '/autos-usados-uruguay',
-    '/celulares-uruguay',
-    '/precios-de-supermercado-uruguay',
-    '/venta-viviendas-uruguay',
-  ],
-  connect: [
-    '/desarrolladores',
-    '/empresas',
-    '/asistente-ia',
-    '/datos-abiertos-uruguay',
-    '/conectar',
-  ],
-  // The utility links people look for at the bottom of any site, and the map itself.
-  site: ['/acerca', '/contacto', '/novedades', '/privacidad', '/terminos', '/mapa-del-sitio'],
-})
+/** Sections that show more than `FOOTER_MAX_PER_SECTION` (the legal and contact links). */
+const FOOTER_MAX_OVERRIDE: Readonly<Record<string, number>> = Object.freeze({ site: 6 })
+
+/** How many links `id` shows in the footer. */
+export const footerCount = (id: string) => FOOTER_MAX_OVERRIDE[id] ?? FOOTER_MAX_PER_SECTION
 
 export interface FooterSection {
   id: string
@@ -124,12 +54,7 @@ export const sitemapSectionAnchor = (id: string) => `seccion-${id}`
 export function footerSections(sections: readonly NavSection[]): FooterSection[] {
   return sections.map(section => {
     const internal = section.entries.filter(entry => entry.to)
-    const byPath = new Map(internal.map(entry => [entry.to as string, entry]))
-    const picks = FOOTER_PICKS[section.id]
-    const entries = picks
-      ? picks.flatMap(path => byPath.get(path) ?? [])
-      : [...internal].sort((a, b) => (b.priority ?? 0.6) - (a.priority ?? 0.6))
-    const shown = entries.slice(0, FOOTER_MAX_PER_SECTION)
+    const shown = sectionPicks(section, footerCount(section.id))
     return {
       id: section.id,
       titleKey: section.titleKey,

@@ -1698,11 +1698,16 @@
       "banking": "银行和银行卡",
       "credit": "信贷和债务",
       "invest": "投资、税务和商业",
-      "imports": "购物、海关和运输",
-      "consumer": "住房、消费者和保护",
+      "imports": "从国外购买",
+      "consumer": "价格和产品",
       "services": "金融服务",
       "connect": "数据和连接",
-      "site": "地点"
+      "site": "地点",
+      "housing": "房屋和租赁",
+      "cars": "汽车和交通",
+      "work": "工作、薪酬和 BPS",
+      "claims": "公用事业和投诉",
+      "paperwork": "文件和资料"
     },
     "action": {
       "theme": "切换主题（当前：{mode}）",
@@ -1975,7 +1980,37 @@
     "origenDelTrafico": "游客来自哪里",
     "fondoDeSolidaridad": "Fondo de Solidaridad（毕业生税）",
     "iass": "IASS（养老金所得税）",
-    "trabajoZafral": "季节性（zafral）工作"
+    "trabajoZafral": "季节性（zafral）工作",
+    "cluster": {
+      "money": "你的钱",
+      "life": "日常生活",
+      "more": "工具和网站"
+    },
+    "sectionBlurb": {
+      "market": "美元的现状、历史及其影响因素。",
+      "houses": "兑换地点：兑换点、营业网点及营业时间。",
+      "banking": "银行、信用卡、折扣和账户。",
+      "credit": "贷款、分期付款以及如何摆脱债务。",
+      "invest": "投资、所得税和公司设立。",
+      "housing": "租房、买房及房屋成本。",
+      "cars": "二手车和摩托车、车辆税、燃油费和公交车费。",
+      "work": "薪酬、休假、解雇和退休。",
+      "consumer": "今天各家商店的商品价格是多少？",
+      "imports": "免税额度、海关、快递和进口。",
+      "claims": "UTE、OSE、Antel、医疗服务提供者以及如何投诉。",
+      "paperwork": "身份证、护照、证书和许可证。",
+      "tools": "转换器、指示器和目录。",
+      "learn": "指南、词汇表和常见问题解答。",
+      "news": "新闻、经济以及人们正在谈论的话题。",
+      "connect": "为您的团队提供 API、开放数据和人工智能。",
+      "site": "关于我们、联系方式和法律声明。"
+    },
+    "topics": "主题",
+    "moreIn": "更多内容请见 {section}",
+    "seeAllIn": "查看 {section} 中的所有 {n} 页面",
+    "seeAllCount": "查看所有 {n} 页面",
+    "notFound": "找不到？",
+    "searchAll": "搜索整个网站"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay 网站地图",

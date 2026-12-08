@@ -1698,11 +1698,16 @@
       "banking": "Banken und Karten",
       "credit": "Kredit und Schulden",
       "invest": "Investieren, Steuern und Wirtschaft",
-      "imports": "Einkaufen, Zoll und Versand",
-      "consumer": "Wohnen, Verbraucherschutz",
+      "imports": "Einkauf im Ausland",
+      "consumer": "Preise und Produkte",
       "services": "Finanzdienstleistungen",
       "connect": "Daten und Verbindungen",
-      "site": "Website"
+      "site": "Website",
+      "housing": "Häuser und Mietwohnungen",
+      "cars": "Autos und Transport",
+      "work": "Arbeit, Bezahlung und BPS",
+      "claims": "Versorgungsleistungen und Beschwerden",
+      "paperwork": "Papierkram und Dokumente"
     },
     "action": {
       "theme": "Switch-Design (aktuell: {mode})",
@@ -1975,7 +1980,37 @@
     "origenDelTrafico": "Woher die Besucher kommen",
     "fondoDeSolidaridad": "Fondo de Solidaridad (Absolventenabgabe)",
     "iass": "IASS (Pensionseinkommensteuer)",
-    "trabajoZafral": "Saisonarbeit (zafral)"
+    "trabajoZafral": "Saisonarbeit (zafral)",
+    "cluster": {
+      "money": "Ihr Geld",
+      "life": "Alltag",
+      "more": "Tools und Website"
+    },
+    "sectionBlurb": {
+      "market": "Der Dollar heute, seine Geschichte und was ihn antreibt.",
+      "houses": "Wo kann man Geld tauschen: Filialen, Standorte und Öffnungszeiten.",
+      "banking": "Banken, Karten, Rabatte und Konten.",
+      "credit": "Kredite, Ratenzahlungen und wie man aus den Schulden herauskommt.",
+      "invest": "Investitionen, Einkommensteuer und Unternehmensgründung.",
+      "housing": "Mieten, Kaufen und die Kosten eines Eigenheims.",
+      "cars": "Gebrauchtwagen und Motorräder, Kfz-Steuer, Kraftstoff und Busfahrkarten.",
+      "work": "Gehalt, Urlaub, Entlassung und Ruhestand.",
+      "consumer": "Was die Dinge heute kosten, Geschäft für Geschäft.",
+      "imports": "Zollfreimengen, Zoll, Kurierdienste und Einfuhr.",
+      "claims": "UTE, OSE, Antel, Gesundheitsdienstleister und wie man Beschwerden einreicht.",
+      "paperwork": "Personalausweis, Reisepass, Zertifikate und Genehmigungen.",
+      "tools": "Konverter, Indikatoren und Verzeichnisse.",
+      "learn": "Leitfäden, Glossar und häufig gestellte Fragen.",
+      "news": "Nachrichten, die Wirtschaft und worüber die Leute sprechen.",
+      "connect": "API, offene Daten und KI für Ihr Team.",
+      "site": "Über uns, Kontakt und Rechtliches."
+    },
+    "topics": "Themen",
+    "moreIn": "Mehr dazu in {section}",
+    "seeAllIn": "Alle {n}-Seiten in {section} anzeigen",
+    "seeAllCount": "Alle {n}-Seiten anzeigen",
+    "notFound": "Kann es nicht finden?",
+    "searchAll": "Durchsuchen Sie die gesamte Website"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay Sitemap",

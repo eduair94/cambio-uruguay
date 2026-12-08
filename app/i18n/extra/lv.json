@@ -1698,11 +1698,16 @@
       "banking": "Bankas un kartes",
       "credit": "Kredīts un parāds",
       "invest": "Investīcijas, nodokļi un bizness",
-      "imports": "Iepirkšanās, muita un piegāde",
-      "consumer": "Mājokļu, patērētāju un aizsardzības",
+      "imports": "Iepirkšanās no ārzemēm",
+      "consumer": "Cenas un produkti",
       "services": "Finanšu pakalpojumi",
       "connect": "Dati un savienojumi",
-      "site": "Vietne"
+      "site": "Vietne",
+      "housing": "Mājas un īre",
+      "cars": "Automašīnas un transports",
+      "work": "Darbs, alga un BPS",
+      "claims": "Komunālie pakalpojumi un sūdzības",
+      "paperwork": "Dokumenti un dokumenti"
     },
     "action": {
       "theme": "Mainīt tēmu (pašreizējā: {mode})",
@@ -1975,7 +1980,37 @@
     "origenDelTrafico": "No kurienes nāk apmeklētāji",
     "fondoDeSolidaridad": "Fondo de Solidaridad (absolventu nodeva)",
     "iass": "IASS (pensiju ienākuma nodoklis)",
-    "trabajoZafral": "Sezonas (zafrāls) darbs"
+    "trabajoZafral": "Sezonas (zafrāls) darbs",
+    "cluster": {
+      "money": "Jūsu nauda",
+      "life": "Ikdienas dzīve",
+      "more": "Rīki un vietne"
+    },
+    "sectionBlurb": {
+      "market": "Dolārs mūsdienās, tā vēsture un kas to virza.",
+      "houses": "Kur apmainīt: mājas, filiāles un darba laiks.",
+      "banking": "Bankas, kartes, atlaides un konti.",
+      "credit": "Aizdevumi, maksājumi pa daļām un kā atbrīvoties no parādiem.",
+      "invest": "Investīcijas, ienākuma nodoklis un uzņēmuma dibināšana.",
+      "housing": "Mājas īre, pirkšana un izmaksas.",
+      "cars": "Lietotas automašīnas un motocikli, transportlīdzekļa nodoklis, degviela un autobusu biļetes.",
+      "work": "Alga, atvaļinājums, atlaišana un aiziešana pensijā.",
+      "consumer": "Cik lietas maksā šodien, iepērkoties veikalā.",
+      "imports": "Beznodokļu atvieglojumi, muita, kurjeri un imports.",
+      "claims": "UTE, OSE, Antel, veselības aprūpes sniedzēji un kā iesniegt sūdzību.",
+      "paperwork": "Personas apliecība, pase, sertifikāti un atļaujas.",
+      "tools": "Pārveidotāji, indikatori un direktoriji.",
+      "learn": "Rokasgrāmatas, glosārijs un bieži uzdotie jautājumi.",
+      "news": "Ziņas, ekonomika un tas, par ko cilvēki runā.",
+      "connect": "API, atvērtie dati un mākslīgais intelekts jūsu komandai.",
+      "site": "Par mums, kontaktinformācija un juridiskā informācija."
+    },
+    "topics": "Tēmas",
+    "moreIn": "Vairāk sadaļā {section}",
+    "seeAllIn": "Skatīt visas {n} lapas {section}",
+    "seeAllCount": "Skatīt visas {n} lapas",
+    "notFound": "Nevarat to atrast?",
+    "searchAll": "Meklēt visā vietnē"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay vietnes karte",

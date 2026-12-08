@@ -796,6 +796,7 @@ and one had already lost the rule that kept its source line at the foot.
 | Where a directory’s listings come from           | `directory/CoverageLink` + `directory/CoverageDialog` (popup, never a jump) | `coveragePopup.test.ts`       |
 | The bar of a full-screen map                     | `directory/MapBar` (filters, count, chips, way to the list)                 | `rentalsMap.test.ts`          |
 | The panel of a map’s selected point              | `map/DetailPanel` (side panel; a sheet on a phone; or docked)               | —                             |
+| A menu of the site (topics, key pages)           | `<NavMoreMenu>` / `<MobileNavList>` over `utils/sectionPicks.ts`            | `sectionPicks.test.ts`        |
 | A short note where a list would be               | `.cu-note`                                                                  | `stylePrimitives.test.ts`     |
 | A formula line (terms and operators)             | `.cu-formula` + `.cu-term` (`.cu-term-law`, `.cu-term-result`)              | `stylePrimitives.test.ts`     |
 | Price bands by variant (new / used)              | `equipar/VariantBands`                                                      | —                             |
@@ -1104,9 +1105,17 @@ directory adds content through the slot, never a second scroll or a card inside 
 ### Navigation
 
 Medium-weight Open Sans, rounded active regions, short tonal transitions. Desktop exposes broad
-wayfinding in the app bar and mega menu; mobile consolidates the same source of truth into a drawer
-built from `app/utils/siteNav.ts`, so a route can never exist in one and be missing from the other. A
-skip link is the first focusable element on every page.
+wayfinding in the app bar and the «Más» panel; mobile consolidates the same source of truth into a
+drawer built from `app/utils/siteNav.ts`, so a route can never exist in one and be missing from the
+other. A skip link is the first focusable element on every page.
+
+**Topics, not the map.** A menu never lists the whole site. `siteNav.ts` groups the pages into
+topics (17 in three groups since 2026-12-08, none above 40 pages), and every menu shows a topic's key
+pages from `app/utils/sectionPicks.ts` plus a «Ver las N páginas» link to its part of
+`/mapa-del-sitio`. The «Más» panel (`NavMoreMenu.vue`) is two panes: a rail of topics (vertical
+tabs: hover after 120 ms, click, arrow keys) and the chosen topic's 6 key pages, up to 8 more in small
+type, and that link. The drawer (`MobileNavList.vue`) shows the same picks under collapsible topics.
+Both open on the reader's own topic, and the current page is always visible in it.
 
 ### Permanently Dark Slab (`.on-dark`)
 

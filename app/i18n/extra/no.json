@@ -1698,11 +1698,16 @@
       "banking": "Banker og kort",
       "credit": "Kreditt og gjeld",
       "invest": "Investering, skatt og næringsliv",
-      "imports": "Shopping, toll og frakt",
-      "consumer": "Bolig, forbruker og beskyttelse",
+      "imports": "Kjøper fra utlandet",
+      "consumer": "Priser og produkter",
       "services": "Finansielle tjenester",
       "connect": "Data og tilkoblinger",
-      "site": "Nettsted"
+      "site": "Nettsted",
+      "housing": "Boliger og utleie",
+      "cars": "Biler og transport",
+      "work": "Arbeid, lønn og BPS",
+      "claims": "Forsyningstjenester og klager",
+      "paperwork": "Papirarbeid og dokumenter"
     },
     "action": {
       "theme": "Bytt tema (nåværende: {mode})",
@@ -1975,7 +1980,37 @@
     "origenDelTrafico": "Hvor besøkende kommer fra",
     "fondoDeSolidaridad": "Fondo de Solidaridad (avgangsavgift)",
     "iass": "IASS (pensjonsinntektsskatt)",
-    "trabajoZafral": "Sesongarbeid (zafralarbeid)"
+    "trabajoZafral": "Sesongarbeid (zafralarbeid)",
+    "cluster": {
+      "money": "Pengene dine",
+      "life": "Hverdagslivet",
+      "more": "Verktøy og nettsted"
+    },
+    "sectionBlurb": {
+      "market": "Dollaren i dag, dens historie og hva som beveger den.",
+      "houses": "Hvor man kan bytte: hus, filialer og åpningstider.",
+      "banking": "Banker, kort, rabatter og kontoer.",
+      "credit": "Lån, avdrag og hvordan bli gjeldfri.",
+      "invest": "Investeringer, inntektsskatt og etablering av selskap.",
+      "housing": "Leie, kjøp og kostnadene ved en bolig.",
+      "cars": "Brukte biler og motorsykler, kjøretøyavgift, drivstoff og busspriser.",
+      "work": "Lønn, permisjon, oppsigelse og pensjonering.",
+      "consumer": "Hva ting koster i dag, butikk for butikk.",
+      "imports": "Tollfri innbetaling, toll, kurerer og import.",
+      "claims": "UTE, OSE, Antel, helsepersonell og hvordan man klager.",
+      "paperwork": "ID-kort, pass, sertifikater og tillatelser.",
+      "tools": "Konvertere, indikatorer og kataloger.",
+      "learn": "Guider, ordliste og ofte stilte spørsmål.",
+      "news": "Nyheter, økonomi og hva folk snakker om.",
+      "connect": "API, åpne data og AI for teamet ditt.",
+      "site": "Om oss, kontakt og juridisk informasjon."
+    },
+    "topics": "Emner",
+    "moreIn": "Mer i {section}",
+    "seeAllIn": "Se alle {n}-sider i {section}",
+    "seeAllCount": "Se alle {n}-sider",
+    "notFound": "Finner du det ikke?",
+    "searchAll": "Søk på hele nettstedet"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay-nettstedkart",

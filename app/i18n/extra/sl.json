@@ -1698,11 +1698,16 @@
       "banking": "Banke in kartice",
       "credit": "Kredit in dolg",
       "invest": "Vlaganje, davki in poslovanje",
-      "imports": "Nakupovanje, carinjenje in pošiljanje",
-      "consumer": "Stanovanja, potrošniki in varstvo",
+      "imports": "Nakup iz tujine",
+      "consumer": "Cene in izdelki",
       "services": "Finančne storitve",
       "connect": "Podatki in povezave",
-      "site": "Spletno mesto"
+      "site": "Spletno mesto",
+      "housing": "Nepremičnine in najem",
+      "cars": "Avtomobili in prevoz",
+      "work": "Delo, plača in BPS",
+      "claims": "Komunalne storitve in pritožbe",
+      "paperwork": "Papirologija in dokumenti"
     },
     "action": {
       "theme": "Preklopi temo (trenutno: {mode})",
@@ -1975,7 +1980,37 @@
     "origenDelTrafico": "Od kod prihajajo obiskovalci",
     "fondoDeSolidaridad": "Fondo de Solidaridad (dajatev za diplomante)",
     "iass": "IASS (davek od dohodka od pokojnin)",
-    "trabajoZafral": "Sezonsko (zafral) delo"
+    "trabajoZafral": "Sezonsko (zafral) delo",
+    "cluster": {
+      "money": "Tvoj denar",
+      "life": "Vsakdanje življenje",
+      "more": "Orodja in spletno mesto"
+    },
+    "sectionBlurb": {
+      "market": "Dolar danes, njegova zgodovina in kaj ga giblje.",
+      "houses": "Kje zamenjati: hiše, poslovalnice in odpiralni čas.",
+      "banking": "Banke, kartice, popusti in računi.",
+      "credit": "Posojila, obroki in kako se rešiti dolgov.",
+      "invest": "Naložbe, dohodnina in ustanovitev podjetja.",
+      "housing": "Najem, nakup in stroški stanovanja.",
+      "cars": "Rabljeni avtomobili in motorna kolesa, davek na vozila, gorivo in avtobusne vozovnice.",
+      "work": "Plača, dopust, odpoved in upokojitev.",
+      "consumer": "Koliko stvari stanejo danes, trgovina za trgovino.",
+      "imports": "Brezcarinsko prosto plačilo, carina, kurirske službe in uvoz.",
+      "claims": "UTE, OSE, Antel, ponudniki zdravstvenih storitev in kako se pritožiti.",
+      "paperwork": "Osebna izkaznica, potni list, potrdila in dovoljenja.",
+      "tools": "Pretvorniki, indikatorji in imeniki.",
+      "learn": "Vodniki, glosar in pogosto zastavljena vprašanja.",
+      "news": "Novice, gospodarstvo in o čem ljudje govorijo.",
+      "connect": "API, odprti podatki in umetna inteligenca za vašo ekipo.",
+      "site": "O nas, kontakt in pravni podatki."
+    },
+    "topics": "Teme",
+    "moreIn": "Več v {section}",
+    "seeAllIn": "Oglejte si vse strani {n} v {section}",
+    "seeAllCount": "Oglejte si vse strani {n}",
+    "notFound": "Ne najdete?",
+    "searchAll": "Iskanje po celotnem spletnem mestu"
   },
   "sitemapPage": {
     "h1": "Zemljevid spletnega mesta Cambio Uruguay",

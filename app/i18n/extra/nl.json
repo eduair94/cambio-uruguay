@@ -1698,11 +1698,16 @@
       "banking": "Banken en kaarten",
       "credit": "Krediet en schuld",
       "invest": "Investeringen, belastingen en zakendoen",
-      "imports": "Winkelen, douane en verzending",
-      "consumer": "Huisvesting, consumentenbescherming en bescherming",
+      "imports": "Kopen vanuit het buitenland",
+      "consumer": "Prijzen en producten",
       "services": "Financiële diensten",
       "connect": "Gegevens en verbindingen",
-      "site": "Site"
+      "site": "Site",
+      "housing": "Huizen en huurwoningen",
+      "cars": "Auto's en vervoer",
+      "work": "Werk, loon en BPS",
+      "claims": "Nutsvoorzieningen en klachten",
+      "paperwork": "Papierwerk en documenten"
     },
     "action": {
       "theme": "Schakelthema (huidig: {mode})",
@@ -1975,7 +1980,37 @@
     "origenDelTrafico": "Waar komen de bezoekers vandaan?",
     "fondoDeSolidaridad": "Fondo de Solidaridad (afstudeerheffing)",
     "iass": "IASS (pensioeninkomstenbelasting)",
-    "trabajoZafral": "Seizoenswerk (zafral)"
+    "trabajoZafral": "Seizoenswerk (zafral)",
+    "cluster": {
+      "money": "Jouw geld",
+      "life": "Het dagelijks leven",
+      "more": "Gereedschap en website"
+    },
+    "sectionBlurb": {
+      "market": "De dollar vandaag, zijn geschiedenis en de factoren die hem beïnvloeden.",
+      "houses": "Waar kunt u geld wisselen: huizen, filialen en openingstijden.",
+      "banking": "Banken, kaarten, kortingen en rekeningen.",
+      "credit": "Leningen, afbetalingen en hoe je van je schulden afkomt.",
+      "invest": "Investeringen, inkomstenbelasting en het oprichten van een bedrijf.",
+      "housing": "Huren, kopen en de kosten van een woning.",
+      "cars": "Tweedehands auto's en motoren, wegenbelasting, brandstof en buskaartjes.",
+      "work": "Salaris, verlof, ontslag en pensionering.",
+      "consumer": "Wat dingen vandaag kosten, per winkel.",
+      "imports": "Vrijstelling van invoerrechten, douane, koeriersdiensten en invoer.",
+      "claims": "UTE, OSE, Antel, zorgverleners en hoe u een klacht kunt indienen.",
+      "paperwork": "Identiteitskaart, paspoort, certificaten en vergunningen.",
+      "tools": "Converters, indicatoren en gidsen.",
+      "learn": "Handleidingen, verklarende woordenlijst en veelgestelde vragen.",
+      "news": "Nieuws, de economie en waar mensen het over hebben.",
+      "connect": "API, open data en AI voor uw team.",
+      "site": "Over ons, contact en juridische informatie."
+    },
+    "topics": "Onderwerpen",
+    "moreIn": "Meer in {section}",
+    "seeAllIn": "Bekijk alle {n}-pagina's in {section}",
+    "seeAllCount": "Bekijk alle {n}-pagina's",
+    "notFound": "Kun je het niet vinden?",
+    "searchAll": "Doorzoek de hele website."
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay sitemap",

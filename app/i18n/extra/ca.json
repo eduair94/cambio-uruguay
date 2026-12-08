@@ -1698,11 +1698,16 @@
       "banking": "Bancs i targetes",
       "credit": "Crèdit i deute",
       "invest": "Inversions, impostos i negocis",
-      "imports": "Compres, duanes i enviament",
-      "consumer": "Habitatge, consumidor i protecció",
+      "imports": "Comprar des de l'estranger",
+      "consumer": "Preus i productes",
       "services": "Serveis financers",
       "connect": "Dades i connexions",
-      "site": "Lloc web"
+      "site": "Lloc web",
+      "housing": "Habitatges i lloguer",
+      "cars": "Cotxes i transport",
+      "work": "Treball, salari i BPS",
+      "claims": "Serveis públics i queixes",
+      "paperwork": "Paperassa i documents"
     },
     "action": {
       "theme": "Canvia el tema (actual: {mode})",
@@ -1975,7 +1980,37 @@
     "origenDelTrafico": "D'on provenen els visitants",
     "fondoDeSolidaridad": "Fons de Solidaritat (impost de grau)",
     "iass": "IASS (impost sobre la renda de les pensions)",
-    "trabajoZafral": "Treball de temporada (zafral)"
+    "trabajoZafral": "Treball de temporada (zafral)",
+    "cluster": {
+      "money": "Els teus diners",
+      "life": "Vida quotidiana",
+      "more": "Eines i lloc web"
+    },
+    "sectionBlurb": {
+      "market": "El dòlar avui, la seva història i què el mou.",
+      "houses": "On fer intercanvis: cases, sucursals i horaris d'obertura.",
+      "banking": "Bancs, targetes, descomptes i comptes.",
+      "credit": "Préstecs, pagaments a terminis i com sortir del deute.",
+      "invest": "Inversions, impost sobre la renda i creació d'empreses.",
+      "housing": "Lloguer, compra i costos d'un habitatge.",
+      "cars": "Cotxes i motos usats, impost sobre vehicles, combustible i bitllets d'autobús.",
+      "work": "Sou, permisos, acomiadaments i jubilació.",
+      "consumer": "Quant costen les coses avui, botiga per botiga.",
+      "imports": "Franquícia d'impostos, duanes, missatgeria i importació.",
+      "claims": "UTE, OSE, Antel, proveïdors de salut i com presentar una queixa.",
+      "paperwork": "DNI, passaport, certificats i permisos.",
+      "tools": "Convertidors, indicadors i directoris.",
+      "learn": "Guies, glossari i preguntes freqüents.",
+      "news": "Notícies, l'economia i del que parla la gent.",
+      "connect": "API, dades obertes i IA per al teu equip.",
+      "site": "Sobre nosaltres, contacte i legal."
+    },
+    "topics": "Temes",
+    "moreIn": "Més informació a {section}",
+    "seeAllIn": "Veure totes les pàgines de {n} a {section}",
+    "seeAllCount": "Veure totes les pàgines de {n}",
+    "notFound": "No ho trobes?",
+    "searchAll": "Cerca a tot el lloc web"
   },
   "sitemapPage": {
     "h1": "Mapa del lloc de Cambio Uruguay",
