@@ -398,6 +398,7 @@ describe('listing-watch matching and delivery', () => {
     const long = { ...sold!, title: `Moto\n\u0007${'x'.repeat(200)}` }
     const line = listingWatchPushLine('es', [long])
     expect(line).toBe(`Se vendió: Moto ${'x'.repeat(115)}`)
+    // eslint-disable-next-line no-control-regex -- asserts the control characters were stripped
     expect(line).not.toMatch(/[\u0000-\u001F]/)
     // Without a title there is nothing to name: the count line, as for the other kinds.
     expect(listingWatchPushLine('es', [{ ...sold!, title: ' ' }])).toBe('1 aviso se vendió')
