@@ -26,7 +26,7 @@ function offenders(source: string): string[] {
     /<template\s+#(item|selection|chip|subheader|divider)="\{([^}]*)\}">([\s\S]*?)<\/template>/g
   for (const match of source.matchAll(slot)) {
     const bindings = match[2]!.split(',').map(part => part.trim())
-    const rawItem = bindings.some(binding => binding === 'item')
+    const rawItem = bindings.includes('item')
     if (rawItem && /\bitem\.raw\b/.test(match[3]!)) found.push(`#${match[1]}`)
   }
   return found
