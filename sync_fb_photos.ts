@@ -177,7 +177,8 @@ async function main(): Promise<void> {
   if (bucket && !failedSources.length && listedLooksWhole(listed.size, before)) {
     const prune = pruneTargets(docs.values(), listed, now, number("FB_PHOTOS_PRUNE_MAX", 500));
     const done: string[] = [];
-    for (const id of prune) {
+    // prune.dropPhotos (records kept, only their B2 photos removed) is wired in Task 3.
+    for (const id of prune.deleteDoc) {
       // What the deadline leaves out is pruned on the next run.
       if (Date.now() >= deadline) break;
       for (const photo of docs.get(id)?.photos ?? []) await bucket.remove({ fileName: photo.name, fileId: photo.fileId }).catch(() => undefined);

@@ -65,7 +65,8 @@ export function readUpdate(
     state,
     // The same state read again keeps the date it began; only a change moves it.
     stateSince: state === previous.state && previous.stateSince ? previous.stateSince : now.toISOString(),
-    title: item.title?.slice(0, 120) ?? null,
+    // By code point: a UTF-16 slice can keep half of an emoji, which the notice would print as garbage.
+    title: item.title ? Array.from(item.title).slice(0, 120).join("") : null,
     ...(photos ? { photos } : {}),
     description: rentalDescription(item.description ?? "", 2_000) || null,
     condition: item.condition,

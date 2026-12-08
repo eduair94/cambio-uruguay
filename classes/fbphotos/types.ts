@@ -21,7 +21,10 @@ export interface FbItemPhotoDocument {
   readAt: string | null;
   /** The page carried the listing (a half-loaded page does not count as a read). */
   found: boolean;
-  /** Facebook says it is sold, reserved, paused or off Marketplace: never read again. Always `state !== 'live'` on a successful read. */
+  /**
+   * Facebook says it is sold, reserved, paused or off Marketplace: always `state !== 'live'` on a
+   * successful read. Sold is never read again; reserved and paused are re-read for a while (queue.ts).
+   */
   gone: boolean;
   /**
    * What Facebook said at the last successful read. Null in documents written before the state was
@@ -55,4 +58,6 @@ export interface ListedItem {
   tier: number;
   /** When the directory first saw it, ISO or day: newer first within a tier. */
   firstSeen: string;
+  /** When a harvest last saw it, ISO or day ("" when no directory says): an old one may be sold. */
+  lastSeen: string;
 }

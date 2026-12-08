@@ -82,6 +82,12 @@ describe("readUpdate", () => {
     expect(readUpdate({ ...item, title: "x".repeat(300) }, [photo], fresh, now).title).toHaveLength(120);
     expect(readUpdate({ ...item, title: null }, [photo], fresh, now).title).toBeNull();
   });
+  it("never cuts an emoji in half at the 120-character limit", () => {
+    // 119 letters and then the emoji: slicing UTF-16 units would keep only its first surrogate.
+    const title = readUpdate({ ...item, title: `${"x".repeat(119)}🚲🚲` }, [photo], fresh, now).title!;
+    expect(title).toBe(`${"x".repeat(119)}🚲`);
+    expect(title).not.toMatch(/[\uD800-\uDBFF]$/);
+  });
 });
 
 describe("effectiveState", () => {
