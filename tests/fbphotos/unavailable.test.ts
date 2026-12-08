@@ -9,6 +9,7 @@ let findThrows = false;
 let updateResults: Array<{ modifiedCount: number; upsertedCount: number }> = [];
 let updateThrows = false;
 const markListingRows = vi.fn();
+const markListingRowsIn = vi.fn();
 
 vi.mock("../../classes/appdb", () => ({ appConnection: () => ({}), appModel: () => ({}) }));
 vi.mock("../../classes/models/FbItemPhoto", () => ({
@@ -35,10 +36,15 @@ vi.mock("../../classes/models/FbItemPhoto", () => ({
     },
   },
 }));
-vi.mock("../../classes/fbphotos/store", () => ({ markListingRows: (...args: unknown[]) => markListingRows(...args) }));
+vi.mock("../../classes/fbphotos/store", () => ({
+  markListingRows: (...args: unknown[]) => markListingRows(...args),
+  markListingRowsIn: (...args: unknown[]) => markListingRowsIn(...args),
+}));
 
 // vi.mock is hoisted above the imports, so unavailable.ts loads with the mocks in place.
-import { availabilityFromCard, dropUnavailableFacebook, loadFacebookUnavailable, recordFacebookAvailability } from "../../classes/fbphotos/unavailable";
+import {
+  availabilityFromCard, dropUnavailableFacebook, loadFacebookUnavailable, markDroppedFacebookRows, recordFacebookAvailability,
+} from "../../classes/fbphotos/unavailable";
 
 const at = "2026-12-07T12:00:00.000Z";
 
@@ -51,6 +57,8 @@ beforeEach(() => {
   updateThrows = false;
   markListingRows.mockReset();
   markListingRows.mockResolvedValue(1);
+  markListingRowsIn.mockReset();
+  markListingRowsIn.mockResolvedValue(0);
 });
 
 // The car catalog stores the id in a field called `key`; built here so no line reads like a credential (gitleaks).
@@ -68,14 +76,17 @@ describe("dropUnavailableFacebook", () => {
   const unavailable = new Map([["123456", { state: "sold", since: null }]]);
 
   it("drops the rows of an unavailable item whichever way the directory stores its id, and keeps the rest", () => {
-    const { kept, dropped } = dropUnavailableFacebook(rows, unavailable);
+    const { kept, dropped, droppedIds } = dropUnavailableFacebook(rows, unavailable);
     expect(dropped).toBe(3);
     expect(kept.map(row => row.title)).toEqual(["live facebook", "mercado libre", "mercado libre car"]);
+    // One id per item, however many of its rows went: what the publisher marks afterwards.
+    expect(droppedIds).toEqual(["123456"]);
   });
 
   it("keeps everything when nothing is unavailable", () => {
-    const { kept, dropped } = dropUnavailableFacebook(rows, new Map());
+    const { kept, dropped, droppedIds } = dropUnavailableFacebook(rows, new Map());
     expect(dropped).toBe(0);
+    expect(droppedIds).toEqual([]);
     expect(kept).toEqual(rows);
   });
 
@@ -90,6 +101,35 @@ describe("dropUnavailableFacebook", () => {
     const { kept, dropped } = dropUnavailableFacebook(ads, unavailable, ad => ad.sourceId);
     expect(dropped).toBe(1);
     expect(kept).toEqual([{ sourceId: "888888" }, { sourceId: null }]);
+  });
+});
+
+describe("markDroppedFacebookRows", () => {
+  const unavailable = new Map([
+    ["123456", { state: "sold" as const, since: at }],
+    ["654321", { state: "paused" as const, since: null }],
+  ]);
+
+  it("marks the rows a publisher dropped with the verdict that dropped them, in its own directory", async () => {
+    markListingRowsIn.mockResolvedValue(2);
+    expect(await markDroppedFacebookRows("movilidadlistings", ["123456", "654321"], unavailable)).toBe(2);
+    expect(markListingRowsIn).toHaveBeenCalledWith("movilidadlistings", [
+      { id: "123456", mark: { state: "sold", since: at } },
+      { id: "654321", mark: { state: "paused", since: null } },
+    ]);
+  });
+
+  it("skips an id the verdict does not name", async () => {
+    await markDroppedFacebookRows("equiparlistings", ["999999"], unavailable);
+    expect(markListingRowsIn).toHaveBeenCalledWith("equiparlistings", []);
+  });
+
+  it("never throws to the publisher: a failing write is logged by error class and counts zero", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    markListingRowsIn.mockRejectedValue(new Error("mongodb://user:secret@host/db down"));
+    await expect(markDroppedFacebookRows("cortacespedlistings", ["123456"], unavailable)).resolves.toBe(0);
+    expect(log).toHaveBeenCalledWith("[fb-unavailable] no se pudieron marcar las filas sacadas de cortacespedlistings: Error");
+    log.mockRestore();
   });
 });
 

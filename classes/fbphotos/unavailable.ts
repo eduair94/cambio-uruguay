@@ -6,7 +6,7 @@ import type { FacebookItemState } from "../facebook/item";
 import { FbItemPhotoModel } from "../models/FbItemPhoto";
 import { facebookItemIdOfRow } from "./sources";
 import { effectiveState } from "./state";
-import { markListingRows } from "./store";
+import { type ListingRowCollection, markListingRows, markListingRowsIn } from "./store";
 
 export type UnavailableState = Exclude<FacebookItemState, "live">;
 
@@ -53,13 +53,40 @@ export function dropUnavailableFacebook<T>(
   rows: readonly T[],
   unavailable: ReadonlyMap<string, unknown>,
   idOf: (row: T) => string | null = row => facebookItemIdOfRow(row as Record<string, unknown>),
-): { kept: T[]; dropped: number } {
-  if (!unavailable.size) return { kept: [...rows], dropped: 0 };
+): { kept: T[]; dropped: number; droppedIds: string[] } {
+  if (!unavailable.size) return { kept: [...rows], dropped: 0, droppedIds: [] };
+  const droppedIds = new Set<string>();
   const kept = rows.filter(row => {
     const id = idOf(row);
-    return !(id && unavailable.has(id));
+    if (!(id && unavailable.has(id))) return true;
+    droppedIds.add(id);
+    return false;
   });
-  return { kept, dropped: rows.length - kept.length };
+  return { kept, dropped: rows.length - kept.length, droppedIds: [...droppedIds] };
+}
+
+/**
+ * After a publisher of rows that outlive a harvest (equipar, movilidad, cortadoras) saved what it
+ * kept — saving unmarks those rows, see `equiparListingUpsert` — this marks the rows it dropped with
+ * the verdict that dropped them. Together the two re-assert the verdict on every row of the harvest
+ * each run, so a mark the photo job failed to write, or wrote out of order with a card reader, is
+ * repaired within one run in either direction. Never throws: the directory is already saved.
+ */
+export async function markDroppedFacebookRows(
+  collection: ListingRowCollection,
+  droppedIds: readonly string[],
+  unavailable: ReadonlyMap<string, UnavailableItem>,
+): Promise<number> {
+  const marks = droppedIds.flatMap(id => {
+    const item = unavailable.get(id);
+    return item ? [{ id, mark: { state: item.state, since: item.since } }] : [];
+  });
+  try {
+    return await markListingRowsIn(collection, marks);
+  } catch (error) {
+    console.log(`[fb-unavailable] no se pudieron marcar las filas sacadas de ${collection}: ${errorName(error)}`);
+    return 0;
+  }
 }
 
 /**

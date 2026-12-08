@@ -126,7 +126,7 @@ export const equiparListingPruneCutoff = (today: string): string =>
 export interface EquiparListingUpsertOp {
   updateOne: {
     filter: { listingId: string };
-    update: { $set: Omit<EquiparListingRow, "listingId">; $setOnInsert: { firstSeen: string } };
+    update: { $set: Omit<EquiparListingRow, "listingId">; $setOnInsert: { firstSeen: string }; $unset: { unavailable: "" } };
     upsert: true;
   };
 }
@@ -135,13 +135,19 @@ export interface EquiparListingUpsertOp {
  * Everything is replaced on every observation except `firstSeen`, which only an insert writes: a
  * row re-seen tomorrow keeps the day it was first seen, which is the one field a later reader
  * ("publicado hace N días") cannot recompute.
+ *
+ * And a saved row carries no Facebook availability mark (classes/fbphotos/unavailable.ts): the
+ * publisher drops an unavailable item before building rows, so a row saved now was live or unknown
+ * at this run, and a stale mark the photo job left on it (a failed or out-of-order write) would hide
+ * a live advert until its next change of state. The rows it dropped get their mark back from
+ * `markDroppedFacebookRows`, so both directions repair themselves every run.
  */
 export function equiparListingUpsert(row: EquiparListingRow): EquiparListingUpsertOp {
   const { listingId, ...rest } = row;
   return {
     updateOne: {
       filter: { listingId },
-      update: { $set: rest, $setOnInsert: { firstSeen: row.lastSeen } },
+      update: { $set: rest, $setOnInsert: { firstSeen: row.lastSeen }, $unset: { unavailable: "" } },
       upsert: true,
     },
   };

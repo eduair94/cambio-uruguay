@@ -30,6 +30,28 @@ describe("los seis directorios con filas de Facebook", () => {
     }
   });
 
+  // The rows of these three outlive a harvest: saving unmarks what was kept (equiparListingUpsert),
+  // and the dropped rows get their verdict back, so a lost or out-of-order mark heals every run.
+  it("equipar, movilidad y cortacésped vuelven a marcar lo que sacaron, después de guardar", () => {
+    const cases: Array<[string, string, string]> = [
+      ["sync_equipar.ts", "equiparlistings", "saveEquiparListings(rows, today)"],
+      ["sync_movilidad.ts", "movilidadlistings", "saveMovilidadListings(rows, today)"],
+      ["sync_cortacesped.ts", "cortacespedlistings", "saveCortacespedListings(rows, today)"],
+    ];
+    for (const [file, collection, save] of cases) {
+      const source = read(file);
+      const call = source.indexOf(`markDroppedFacebookRows("${collection}", available.droppedIds, unavailable)`);
+      expect(call, file).toBeGreaterThan(source.indexOf(save));
+      expect(source.match(/markDroppedFacebookRows\(/g) ?? [], file).toHaveLength(1);
+    }
+    // Dry runs return before the save, so they never reach the re-mark (the local .env is production).
+    for (const file of ["sync_movilidad.ts", "sync_cortacesped.ts"]) {
+      const source = read(file);
+      expect(source.indexOf("markDroppedFacebookRows(")).toBeGreaterThan(source.search(/if \(dryRun\)/));
+    }
+    expect(read("classes/equipar/store.ts")).toContain('$unset: { unavailable: "" }');
+  });
+
   it("autos y motos filtran antes de deduplicar, así el veredicto vale para todo lo que sigue", () => {
     const autos = read("sync_autos.ts");
     expect(autos.indexOf("dropUnavailableFacebook(")).toBeLessThan(autos.indexOf("dedupeAcrossSources(enrichedAll)"));

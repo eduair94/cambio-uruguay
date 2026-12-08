@@ -7,6 +7,11 @@ let alertRows: unknown[] = [];
 let alertsThrow = false;
 
 const collection = (name: string) => ({
+  bulkWrite: async (...args: unknown[]) => {
+    calls.push({ collection: name, method: "bulkWrite", args });
+    if (failOn === name) throw new Error("boom");
+    return { modifiedCount: 3 };
+  },
   updateMany: async (...args: unknown[]) => {
     calls.push({ collection: name, method: "updateMany", args });
     if (failOn === name) throw new Error("boom");
@@ -34,7 +39,9 @@ vi.mock("../../classes/models/FbItemPhoto", () => ({
 }));
 
 // vi.mock is hoisted above the imports, so store.ts loads with the mocks in place.
-import { LISTING_ROW_COLLECTIONS, dropPhotos, loadWatchedItemIds, markListingRows, markListingRowsUpdate } from "../../classes/fbphotos/store";
+import {
+  LISTING_ROW_COLLECTIONS, dropPhotos, loadWatchedItemIds, markListingRows, markListingRowsIn, markListingRowsUpdate,
+} from "../../classes/fbphotos/store";
 
 beforeEach(() => {
   calls.length = 0;
@@ -72,6 +79,39 @@ describe("markListingRows", () => {
     failOn = "movilidadlistings";
     await expect(markListingRows("123456", null)).rejects.toThrow("boom");
     expect(calls.map(call => call.collection)).toEqual([...LISTING_ROW_COLLECTIONS]);
+  });
+});
+
+describe("markListingRowsIn", () => {
+  it("writes every mark of one directory in a single unordered bulk write, by row id", async () => {
+    const modified = await markListingRowsIn("cortacespedlistings", [
+      { id: "123456", mark: { state: "sold", since: "2026-12-07T12:00:00.000Z" } },
+      { id: "654321", mark: { state: "paused", since: null } },
+    ]);
+    expect(modified).toBe(3);
+    expect(calls).toEqual([
+      {
+        collection: "cortacespedlistings",
+        method: "bulkWrite",
+        args: [
+          [
+            { updateMany: { filter: { listingId: "fb:123456" }, update: { $set: { unavailable: { state: "sold", since: "2026-12-07T12:00:00.000Z" } } } } },
+            { updateMany: { filter: { listingId: "fb:654321" }, update: { $set: { unavailable: { state: "paused", since: null } } } } },
+          ],
+          { ordered: false },
+        ],
+      },
+    ]);
+  });
+
+  it("does not touch the database without marks", async () => {
+    expect(await markListingRowsIn("equiparlistings", [])).toBe(0);
+    expect(calls).toEqual([]);
+  });
+
+  it("a failing write is thrown to the caller", async () => {
+    failOn = "equiparlistings";
+    await expect(markListingRowsIn("equiparlistings", [{ id: "123456", mark: { state: "sold", since: null } }])).rejects.toThrow("boom");
   });
 });
 

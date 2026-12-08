@@ -97,9 +97,12 @@ export async function dropPhotos(ids: readonly string[]): Promise<void> {
  */
 export const LISTING_ROW_COLLECTIONS = ["equiparlistings", "movilidadlistings", "cortacespedlistings"] as const;
 
+export type ListingRowCollection = (typeof LISTING_ROW_COLLECTIONS)[number];
+
 export interface ListingRowMark {
   state: Exclude<FacebookItemState, "live">;
-  since: string;
+  /** Null only for a record read before the state was dated (a legacy `gone` one). */
+  since: string | null;
 }
 
 /** The update for the rows of one item: the mark while it is unavailable, none once it is live. */
@@ -127,6 +130,17 @@ export async function markListingRows(id: string, mark: ListingRowMark | null): 
   }
   if (failure) throw failure;
   return modified;
+}
+
+/**
+ * Marks the rows of several items in one directory, one bulk write: what a publisher uses to
+ * re-assert the verdict on the rows it dropped from its harvest. Throws on failure.
+ */
+export async function markListingRowsIn(collection: ListingRowCollection, marks: ReadonlyArray<{ id: string; mark: ListingRowMark }>): Promise<number> {
+  if (!marks.length) return 0;
+  const ops = marks.map(({ id, mark }) => ({ updateMany: { filter: { listingId: `fb:${id}` }, update: markListingRowsUpdate(mark) } }));
+  const result = await appConnection().db!.collection(collection).bulkWrite(ops, { ordered: false });
+  return result.modifiedCount;
 }
 
 /**

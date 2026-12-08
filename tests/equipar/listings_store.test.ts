@@ -48,6 +48,14 @@ describe("equiparListingUpsert", () => {
     expect(op.updateOne.update.$set.priceUyu).toBe(30_000);
     expect(op.updateOne.update.$set.suspect).toBe(false);
   });
+
+  it("clears the Facebook availability mark of every row it saves (the publisher dropped the unavailable ones)", () => {
+    // The same upsert writes movilidad, cortadoras and productos-vida rows: a stale mark of the
+    // photo job on a live advert is repaired by the next save, not left to hide it.
+    const op = equiparListingUpsert({ ...row, listingId: "fb:123456", source: "facebook" });
+    expect(op.updateOne.update.$unset).toEqual({ unavailable: "" });
+    expect("unavailable" in op.updateOne.update.$set).toBe(false);
+  });
 });
 
 describe("equiparListingPruneCutoff", () => {
