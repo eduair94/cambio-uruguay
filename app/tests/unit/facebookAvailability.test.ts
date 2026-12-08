@@ -15,6 +15,7 @@ import { useFacebookAvailability } from '../../composables/useFacebookAvailabili
 import {
   FB_SEEN_STORAGE,
   FB_SEEN_MAX,
+  compareSelection,
   parseSeen,
   rememberSeen,
   seenPair,
@@ -395,6 +396,48 @@ describe('lo visto y el orden de la lista', () => {
       `fb-${PAUSED}`,
     ])
     expect(unavailableLast(list, {}).map(mark => mark.key)).toEqual(list.map(mark => mark.key))
+  })
+
+  describe('qué se compara', () => {
+    const list = [{ key: 'MLU1' }, { key: `fb-${SOLD}` }, { key: `fb-${LIVE}` }, { key: 'MLU2' }]
+    const states = { [SOLD]: { state: 'sold', since: null } } as const
+    const none = new Set<string>()
+
+    it('de entrada propone sólo lo que sigue a la venta, aunque no llene el cupo', () => {
+      const open = { open: true, limit: 3, handPicked: none }
+      expect(compareSelection(list, states, [], open)).toEqual(['MLU1', `fb-${LIVE}`, 'MLU2'])
+      expect(compareSelection(list, states, [], { ...open, limit: 4 })).toEqual([
+        'MLU1',
+        `fb-${LIVE}`,
+        'MLU2',
+      ])
+      expect(compareSelection([{ key: `fb-${SOLD}` }], states, [], open)).toEqual([])
+    })
+
+    it('si el estado llega con el panel abierto, saca el vendido que había propuesto', () => {
+      const proposed = compareSelection(list, {}, [], { open: true, limit: 2, handPicked: none })
+      expect(proposed).toEqual(['MLU1', `fb-${SOLD}`])
+      expect(
+        compareSelection(list, states, proposed, { open: true, limit: 2, handPicked: none })
+      ).toEqual(['MLU1'])
+    })
+
+    it('lo que la persona eligió a mano se queda, aunque no esté disponible', () => {
+      const picked = new Set([`fb-${SOLD}`])
+      expect(
+        compareSelection(list, states, ['MLU1', `fb-${SOLD}`], {
+          open: true,
+          limit: 3,
+          handPicked: picked,
+        })
+      ).toEqual(['MLU1', `fb-${SOLD}`])
+    })
+
+    it('conserva la selección y saca lo que ya no está en la lista', () => {
+      expect(
+        compareSelection(list, states, ['MLU2', 'MLU9'], { open: true, limit: 3, handPicked: none })
+      ).toEqual(['MLU2'])
+    })
   })
 })
 

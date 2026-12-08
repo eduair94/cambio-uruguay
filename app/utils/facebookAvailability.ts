@@ -74,3 +74,27 @@ export function unavailableLast<T extends MarkRef>(
   const gone = (mark: T) => facebookStateOfMark(mark, states) !== undefined
   return [...marks.filter(mark => !gone(mark)), ...marks.filter(gone)]
 }
+
+/**
+ * Los guardados marcados para comparar. De entrada, los primeros que entran y siguen a la venta:
+ * nunca uno vendido, reservado o pausado, ni cuando no hay suficientes disponibles para llenar el
+ * cupo. Lo ya marcado se conserva, salvo lo que resultó no disponible después (la consulta de
+ * estados llega cuando el panel ya está abierto) y la persona no eligió a mano.
+ */
+export function compareSelection(
+  marks: readonly MarkRef[],
+  states: FacebookStates,
+  current: readonly string[],
+  options: { open: boolean; limit: number; handPicked: ReadonlySet<string> }
+): string[] {
+  const keys = new Set(marks.map(mark => mark.key))
+  const available = marks
+    .filter(mark => facebookStateOfMark(mark, states) === undefined)
+    .map(mark => mark.key)
+  const kept = current.filter(
+    key => keys.has(key) && (available.includes(key) || options.handPicked.has(key))
+  )
+  return options.open && !kept.length
+    ? available.slice(0, options.limit)
+    : kept.slice(0, options.limit)
+}

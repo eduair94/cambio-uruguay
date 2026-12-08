@@ -91,6 +91,7 @@
 import type { RouteLocationRaw } from 'vue-router'
 import { useDisplay } from 'vuetify'
 import {
+  compareSelection,
   facebookStateOfMark,
   unavailableLast,
   type FacebookStates,
@@ -170,23 +171,39 @@ const { t } = useI18n({
   },
 })
 
-/** Los que se comparan: de entrada, los más recientes que entran en la comparación. */
+/**
+ * Los que se comparan: de entrada, los más recientes que entran en la comparación y siguen a la
+ * venta (un aviso vendido no se propone). Los estados pueden llegar con el panel ya abierto, por eso
+ * la clave del `watch` los incluye.
+ */
 const selected = ref<string[]>([])
+/** Lo que la persona marcó a mano desde que abrió el panel: un no disponible elegido así se queda. */
+const handPicked = new Set<string>()
 watch(
-  () => [props.open, items.value.map(item => item.key).join(',')] as const,
-  ([open]) => {
-    const limit = props.compare?.limit ?? 0
-    const keys = items.value.map(item => item.key)
-    const kept = selected.value.filter(key => keys.includes(key))
-    selected.value = open && !kept.length ? keys.slice(0, limit) : kept.slice(0, limit)
+  () =>
+    [
+      props.open,
+      items.value.map(item => `${item.key}~${stateOf(item)?.state ?? ''}`).join(','),
+    ] as const,
+  ([open], previous) => {
+    if (open && !previous?.[0]) handPicked.clear()
+    selected.value = compareSelection(items.value, props.states, selected.value, {
+      open,
+      limit: props.compare?.limit ?? 0,
+      handPicked,
+    })
   },
   { immediate: true }
 )
 function toggle(key: string) {
   const limit = props.compare?.limit ?? 0
-  selected.value = selected.value.includes(key)
-    ? selected.value.filter(item => item !== key)
-    : [...selected.value, key].slice(0, limit)
+  if (selected.value.includes(key)) {
+    handPicked.delete(key)
+    selected.value = selected.value.filter(item => item !== key)
+  } else {
+    handPicked.add(key)
+    selected.value = [...selected.value, key].slice(0, limit)
+  }
 }
 
 function remove(key: string) {
