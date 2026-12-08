@@ -42,6 +42,12 @@
      critical.css applies it to every id inside the page; a component that sits under a taller
      sticky bar writes its own `scroll-margin-top`, which wins. */
   --cu-anchor-offset: 80px;
+
+  /* A coloured band with light text (the head of a tool, of /dolar-hoy, of a converter). Blue
+     darken-4, the same in both themes: its secondary text is white at 72-92 %, and on the primary
+     blue that measured 3.2-4.1:1 (site-audit 2026-12-08, once the blue-to-green gradient that hid
+     it from axe was gone). Here white is 8.6:1 and the 72 % grey 5.3:1. */
+  --cu-band-fill: #0d47a1;
 }
 
 /* Light is the first-visit and SSR default (utils/theme.ts, DEFAULT_THEME_MODE), so `:root`

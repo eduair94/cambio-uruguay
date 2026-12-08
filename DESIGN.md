@@ -806,6 +806,7 @@ and one had already lost the rule that kept its source line at the foot.
 | Closing share row                                | `<ShareButtons>`                                                            | —                             |
 | A link with no line; a link that covers its card | `.cu-link` / `.cu-links`; `.cu-stretched-link`                              | `stylePrimitives.test.ts`     |
 | A control that stands alone (24 px floor)        | `.cu-target`                                                                | `stylePrimitives.test.ts`     |
+| A coloured band with light text (a tool head)    | `--cu-band-fill`                                                            | —                             |
 | Small coloured text                              | `--cu-primary-ink`, `--cu-warning-ink`, `--cu-info-ink`, `--cu-success-ink` | `polishTargets.test.ts`       |
 
 Paths: components under `app/components/`, primitives in `app/assets/css/primitives.css`, tokens in

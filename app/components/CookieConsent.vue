@@ -5,7 +5,7 @@
     v-bind="containerProps"
     class="cookie-consent"
   >
-    <div class="cookie-consent__card">
+    <div class="cookie-consent__card" v-bind="cardProps">
       <div class="cookie-consent__text">
         <h2 v-if="bannerOpen" :id="titleId">{{ t('consent.title') }}</h2>
         <p>
@@ -124,12 +124,18 @@ const containerProps = computed(() =>
         'aria-labelledby': titleId,
       }
     : {
-        role: 'region',
-        'aria-label': t('consent.title'),
+        // A column whose auto-placed unit goes last (critical.css `.cu-keep-together`): Auto Ads
+        // put a 280 px unit INSIDE this box on the directories, above the card, and with the
+        // region on the box a screen reader heard the ad as part of «Tu privacidad» (site-audit
+        // 2026-12-08). The region is the card now, so a unit Google drops here stays outside it.
+        class: 'cu-keep-together',
         'data-testid': 'cookie-consent-inline',
         // The first text inside <main> on every page, and now in every server HTML.
         'data-nosnippet': '',
       }
+)
+const cardProps = computed(() =>
+  bannerOpen.value ? {} : { role: 'region', 'aria-label': t('consent.title') }
 )
 </script>
 

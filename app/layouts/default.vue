@@ -36,7 +36,8 @@
     <VAppBar class="app-bar px-2 px-sm-4" flat>
       <!-- Mobile menu button -->
       <VAppBarNavIcon
-        class="d-flex d-lg-none mr-1 mr-sm-2"
+        class="d-flex mr-1 mr-sm-2"
+        :class="{ 'd-lg-none': !navCramped }"
         :aria-label="$t('a11y.menu')"
         :title="$t('a11y.menu')"
         aria-controls="mobile-navigation"
@@ -70,8 +71,15 @@
         />
       </NuxtLink>
 
-      <!-- Desktop primary navigation (secondary links live under the "Más" menu) -->
-      <nav class="primary-nav d-none d-lg-flex align-center ml-6" :aria-label="$t('a11y.menu')">
+      <!-- Desktop primary navigation (secondary links live under the "Más" menu). From `lg`, unless
+           its entries do not fit the bar (bigger text, a longer translation): then the menu
+           button above takes over (composables/useNavFits.ts). -->
+      <nav
+        ref="navRow"
+        class="primary-nav d-none align-center ml-6"
+        :class="{ 'd-lg-flex': !navCramped }"
+        :aria-label="$t('a11y.menu')"
+      >
         <VBtn
           v-for="item in primaryNav"
           :key="item.to"
@@ -157,7 +165,7 @@
 
       <!-- Account + language cluster: kept together with its own gap so the login
            CTA never collides with the logo or the nav. -->
-      <div class="nav-actions d-flex align-center ga-1 ga-sm-2">
+      <div ref="navActions" class="nav-actions d-flex align-center ga-1 ga-sm-2">
         <!-- Desktop search. Same real-anchor trick as the mobile trigger: it is a
              working link to /buscar until Vue takes over the click. -->
         <a
@@ -362,6 +370,10 @@ const isActiveRoute = (path: string) => isNavPathActive(route.path, path)
 // `siteNav-coverage` unit test.
 const { t } = useI18n()
 const primaryNav = computed(() => NAV_SECTIONS.flatMap(s => s.entries.filter(e => e.primary)))
+const navRow = ref<HTMLElement | null>(null)
+const navActions = ref<HTMLElement | null>(null)
+const navBar = computed(() => navRow.value?.parentElement ?? null)
+const { cramped: navCramped } = useNavFits(navRow, navBar, navActions)
 const moreGroups = computed(() =>
   NAV_SECTIONS.map(s => ({ ...s, entries: s.entries.filter(e => !e.primary) })).filter(
     s => s.entries.length > 0
@@ -647,7 +659,8 @@ useSchemaOrg([
 .nav-btn {
   margin: 0 4px;
   min-width: 0;
-  padding-inline: 14px;
+  /* 12 and not 14: with 14 the row ran 25 px under the search button at 1280 px. */
+  padding-inline: 12px;
   border-radius: 12px;
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -943,6 +956,12 @@ useSchemaOrg([
 /* Keep the account/language cluster from hugging the screen edge on mobile */
 .nav-actions {
   flex: 0 0 auto;
+}
+
+/* The row may shrink below its content, so its width is the room it has and useNavFits can tell
+   when the entries need more. */
+.primary-nav {
+  min-width: 0;
 }
 
 .container_custom {

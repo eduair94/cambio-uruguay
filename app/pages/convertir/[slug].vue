@@ -307,7 +307,7 @@ useHead({
 
 <style scoped>
 .bg-gradient-convert {
-  background: rgb(var(--v-theme-primary));
+  background: var(--cu-band-fill);
 }
 .convert-table :deep(td) {
   border-bottom: 1px solid rgba(var(--v-border-color), 0.06);

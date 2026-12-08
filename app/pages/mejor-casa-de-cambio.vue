@@ -266,7 +266,7 @@ useHead(() => ({
 
 <style scoped>
 .hero {
-  background: rgb(var(--v-theme-primary));
+  background: var(--cu-band-fill);
 }
 
 .cu-answer {

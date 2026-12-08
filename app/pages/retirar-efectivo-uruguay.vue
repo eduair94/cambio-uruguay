@@ -405,7 +405,7 @@ useHead(() => ({
 }
 
 .bg-gradient-withdraw {
-  background: rgb(var(--v-theme-primary));
+  background: var(--cu-band-fill);
 }
 
 .withdraw-lead {

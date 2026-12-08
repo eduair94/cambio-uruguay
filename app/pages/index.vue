@@ -2767,6 +2767,29 @@ useHead({
           : `https://cambio-uruguay.com${localePath('/')}`
       ),
     },
+    // The engraving behind the hero (`.hero-engraving`) is the LCP element of this page, and a CSS
+    // mask is only found once the stylesheet is parsed: 3.5 s on desktop and 2.8 s on a phone in
+    // the 2026-12-08 audit, against 0.4-1.3 s for the rest of the site. One preload per width, the
+    // file that width draws. A mask is fetched in CORS mode (sec-fetch-mode: cors, measured), so
+    // the preload says `crossorigin` or the browser would download the file twice.
+    {
+      rel: 'preload',
+      as: 'image',
+      type: 'image/webp',
+      href: '/img/grabados/rambla-800.webp',
+      media: '(max-width: 599.98px)',
+      crossorigin: 'anonymous',
+      fetchpriority: 'high',
+    },
+    {
+      rel: 'preload',
+      as: 'image',
+      type: 'image/webp',
+      href: '/img/grabados/rambla.webp',
+      media: '(min-width: 600px)',
+      crossorigin: 'anonymous',
+      fetchpriority: 'high',
+    },
   ],
 })
 
