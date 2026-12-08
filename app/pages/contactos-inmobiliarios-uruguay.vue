@@ -427,10 +427,11 @@ watch(
     typing = setTimeout(apply, 400)
   }
 )
-// La tabla avisa página, filas y orden (también al montarse); la primera carga espera a saber
-// quién mira, para no pedir dos veces la lista censurada y la completa.
+// La tabla avisa página, filas y orden, también al crearse (y en el servidor): antes de montar no
+// se pide nada, la primera carga la hace `onMounted`.
+let mounted = false
 function onOptions() {
-  if (auth.ready) void load()
+  if (mounted) void load()
 }
 async function copyPhone(phone: string) {
   try {
@@ -501,15 +502,17 @@ useHead({
   ],
 })
 
-onMounted(() =>
+// No se espera a `auth.ready`: `authFetch` ya espera la sesión (hasta 3 s) antes de pedir, y si
+// Firebase no contesta nunca (un bloqueador, el CI) la página quedaba en «Cargando…» para siempre.
+// Cuando la sesión aparece o cambia de cuenta, se vuelve a pedir con los números que le tocan.
+onMounted(() => {
+  mounted = true
+  void load()
   watch(
-    () => [auth.ready, auth.user?.uid] as const,
-    ([ready]) => {
-      if (ready) void load()
-    },
-    { immediate: true }
+    () => auth.user?.uid,
+    () => void load()
   )
-)
+})
 onBeforeUnmount(() => {
   ++request
   clearTimeout(typing)

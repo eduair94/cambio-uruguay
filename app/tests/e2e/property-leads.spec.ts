@@ -53,7 +53,8 @@ async function slides(page: Page) {
 
 test.setTimeout(120_000)
 
-for (const width of [1280, 900]) {
+// 960 px es el corte del sitio (vuetifyDefaults): de ahí para arriba, tabla.
+for (const width of [1280, 1024]) {
   test(`escritorio a ${width} px: una fila de tabla por contacto, cinco columnas`, async ({
     page,
   }) => {
