@@ -129,6 +129,25 @@ export function facebookItemFromTexts(id: string, texts: readonly string[], read
   };
 }
 
+export type FacebookItemState = "live" | "sold" | "reserved" | "paused";
+
+type FacebookItemFlags = Pick<FacebookItem, "found" | "isSold" | "isPending" | "isLive" | "isHidden">;
+
+/**
+ * Which of the four Facebook says the item is in; null when the page carried no listing (nothing to
+ * say). Sold wins over reserved: a sold item still carries its old `is_pending`. Not live and
+ * hidden are both "paused": the seller took it off Marketplace, which the page does not tell apart.
+ */
+export function facebookItemState(item: FacebookItemFlags): FacebookItemState | null {
+  if (!item.found) return null;
+  if (item.isSold) return "sold";
+  if (item.isPending) return "reserved";
+  if (!item.isLive || item.isHidden) return "paused";
+  return "live";
+}
+
 /** Sold, reserved, paused or no longer on Marketplace: the advert is not on offer any more. */
-export const facebookItemGone = (item: Pick<FacebookItem, "found" | "isSold" | "isPending" | "isLive" | "isHidden">): boolean =>
-  item.found && (item.isSold || item.isPending || !item.isLive || item.isHidden);
+export const facebookItemGone = (item: FacebookItemFlags): boolean => {
+  const state = facebookItemState(item);
+  return state !== null && state !== "live";
+};

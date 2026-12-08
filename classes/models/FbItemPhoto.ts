@@ -24,6 +24,9 @@ const FbItemPhotoSchema = new Schema(
     readAt: { type: String, default: null },
     found: { type: Boolean, default: false },
     gone: { type: Boolean, default: false },
+    state: { type: String, default: null },
+    stateSince: { type: String, default: null },
+    title: { type: String, default: null },
     photos: { type: [PhotoSchema], default: [] },
     description: { type: String, default: null },
     condition: { type: String, default: null },
@@ -36,5 +39,7 @@ const FbItemPhotoSchema = new Schema(
   { timestamps: false }
 );
 FbItemPhotoSchema.index({ id: 1 }, { unique: true });
+// The directories ask which ids are sold or reserved; the app reads by `id` otherwise.
+FbItemPhotoSchema.index({ state: 1 });
 
 export const FbItemPhotoModel = appModel<FbItemPhotoDocument>("FbItemPhoto", FbItemPhotoSchema, "fbitemphotos");

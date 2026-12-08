@@ -1,7 +1,7 @@
 // Reading the directories and writing `fbitemphotos` (APP DB).
 import { appConnection } from "../appdb";
-import type { FacebookItem } from "../facebook/item";
-import { facebookItemGone } from "../facebook/item";
+import type { FacebookItem, FacebookItemState } from "../facebook/item";
+import { facebookItemGone, facebookItemState } from "../facebook/item";
 import { FbItemPhotoModel } from "../models/FbItemPhoto";
 import { rentalDescription } from "../rentals/details";
 import { retryDelayDays, type QueueDoc } from "./queue";
@@ -29,24 +29,32 @@ export async function loadListedItems(now: Date): Promise<{ listed: Map<string, 
 }
 
 export async function loadQueueDocs(): Promise<Map<string, QueueDoc & { photos: StoredPhoto[]; failures: number }>> {
-  const docs = (await FbItemPhotoModel.find({}, { _id: 0, id: 1, readAt: 1, found: 1, gone: 1, nextTryAt: 1, requestedAt: 1, photos: 1, failures: 1 })
+  const docs = (await FbItemPhotoModel.find({}, { _id: 0, id: 1, readAt: 1, found: 1, gone: 1, state: 1, stateSince: 1, nextTryAt: 1, requestedAt: 1, photos: 1, failures: 1 })
     .maxTimeMS(60_000)
     .lean()) as unknown as Array<QueueDoc & { photos: StoredPhoto[]; failures: number }>;
   return new Map(docs.map(doc => [doc.id, doc]));
 }
 
-/** What one read leaves in the document. `previousFailures` counts the failed reads before it. */
+/** What the document says before this read: the failed reads in a row and the state it has been in. */
+export interface PreviousRead {
+  failures: number;
+  state: FacebookItemState | null;
+  stateSince: string | null;
+}
+
+/** What one read leaves in the document, given what the document said before it. */
 export function readUpdate(
   item: FacebookItem,
   photos: StoredPhoto[] | null,
-  previousFailures: number,
+  previous: PreviousRead,
   now: Date,
 ): Partial<FbItemPhotoDocument> {
+  const state = facebookItemState(item);
   const gone = facebookItemGone(item);
   // A page without the listing, or a live listing whose photos could not be copied, is a failure:
-  // it is read again later and what an earlier read stored stays.
-  if (!item.found || (!gone && photos === null)) {
-    const failures = previousFailures + 1;
+  // it is read again later and what an earlier read stored stays, the state included.
+  if (state === null || (!gone && photos === null)) {
+    const failures = previous.failures + 1;
     return { readAt: item.readAt, found: false, failures, nextTryAt: new Date(now.getTime() + retryDelayDays(failures) * 86_400_000).toISOString() };
   }
   const brand = item.attributes.find(attribute => /^(?:marca|brand)$/i.test(attribute.name))?.label ?? null;
@@ -54,6 +62,10 @@ export function readUpdate(
     readAt: item.readAt,
     found: true,
     gone,
+    state,
+    // The same state read again keeps the date it began; only a change moves it.
+    stateSince: state === previous.state && previous.stateSince ? previous.stateSince : now.toISOString(),
+    title: item.title?.slice(0, 120) ?? null,
     ...(photos ? { photos } : {}),
     description: rentalDescription(item.description ?? "", 2_000) || null,
     condition: item.condition,

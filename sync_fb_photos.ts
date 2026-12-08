@@ -89,7 +89,12 @@ async function main(): Promise<void> {
       }
     }
     if (dryRun) return;
-    const update = readUpdate(item, stored ?? (item.found && !gone && !item.photos.length ? [] : null), previous?.failures ?? 0, now);
+    const update = readUpdate(
+      item,
+      stored ?? (item.found && !gone && !item.photos.length ? [] : null),
+      { failures: previous?.failures ?? 0, state: previous?.state ?? null, stateSince: previous?.stateSince ?? null },
+      now,
+    );
     if (update.found === false) summary.failed++;
     await saveRead(id, update);
     // A re-read that replaced photos frees the old files.

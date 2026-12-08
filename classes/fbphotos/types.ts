@@ -2,6 +2,8 @@
 // the same document through its own model and projects it field by field
 // (app/server/api/facebook/aviso/[id].get.ts).
 
+import type { FacebookItemState } from "../facebook/item";
+
 export interface StoredPhoto {
   /** Name inside the bucket: `fb/<item id>/<sha1 prefix>.<ext>`. The URL is the public base + name. */
   name: string;
@@ -19,8 +21,17 @@ export interface FbItemPhotoDocument {
   readAt: string | null;
   /** The page carried the listing (a half-loaded page does not count as a read). */
   found: boolean;
-  /** Facebook says it is sold, reserved, paused or off Marketplace: never read again. */
+  /** Facebook says it is sold, reserved, paused or off Marketplace: never read again. Always `state !== 'live'` on a successful read. */
   gone: boolean;
+  /**
+   * What Facebook said at the last successful read. Null in documents written before the state was
+   * recorded (read them through `effectiveState`) and while the item is only requested.
+   */
+  state: FacebookItemState | null;
+  /** ISO instant of the first read that saw the current `state`; a read that repeats it keeps it. */
+  stateSince: string | null;
+  /** The listing's title, at most 120 characters: what a notice to someone watching the item names. */
+  title: string | null;
   photos: StoredPhoto[];
   /** The seller's text, sanitized (no phones, e-mails, links or handles), at most 2.000 characters. */
   description: string | null;

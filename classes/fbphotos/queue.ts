@@ -21,7 +21,9 @@ export function retryDelayDays(failures: number): number {
   return [1, 3, 7][failures - 1] ?? 30;
 }
 
-export type QueueDoc = Pick<FbItemPhotoDocument, "id" | "readAt" | "found" | "gone" | "nextTryAt" | "requestedAt">;
+// `state`/`stateSince` are optional: documents read before the state was recorded do not have them.
+export type QueueDoc = Pick<FbItemPhotoDocument, "id" | "readAt" | "found" | "gone" | "nextTryAt" | "requestedAt"> &
+  Partial<Pick<FbItemPhotoDocument, "state" | "stateSince">>;
 
 const days = (now: Date, iso: string | null): number => (iso ? (now.getTime() - Date.parse(iso)) / 86_400_000 : Infinity);
 
