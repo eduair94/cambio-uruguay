@@ -22,8 +22,8 @@ const sleep = (ms: number): Promise<void> => new Promise(resolve => setTimeout(r
 const args = new Set(process.argv.slice(2));
 const dryRun = args.has("--dry-run");
 const limitArg = process.argv.find(arg => arg.startsWith("--limit="));
-const LIMIT = limitArg ? Math.max(1, Number(limitArg.split("=")[1]) || 1) : number("PROPERTY_CONTACTS_MAX", 400);
-const GAP_MS = number("PROPERTY_CONTACTS_GAP_MS", 2000);
+const LIMIT = limitArg ? Math.max(1, Number(limitArg.split("=")[1]) || 1) : number("PROPERTY_CONTACTS_MAX", 300);
+const GAP_MS = number("PROPERTY_CONTACTS_GAP_MS", 1000);
 const verticalArg = process.argv.find(arg => arg.startsWith("--vertical="))?.split("=")[1];
 const VERTICAL = verticalArg === "rent" || verticalArg === "sale" ? verticalArg : "both";
 
