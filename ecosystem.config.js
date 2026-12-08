@@ -570,6 +570,17 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // La misma sesión de Mercado Libre, para los teléfonos de VIVIENDAS (docs/app/PROPERTY_LEADS.md).
+      // Va después de la de autos porque el cupo es uno por cuenta: 37 minutos más tarde, otra tanda.
+      name: "currency-ml-contacts-properties",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_ml_contacts.js",
+      args: "--vertical=properties",
+      cron_restart: "37 9 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // La ficha de los avisos de Facebook de /alquileres-uruguay: descripcion, barrio y esquina
       // geocodificada. :15 no pisa a autos (:29 horaria, 07:43 diaria) en el mismo Chrome.
       name: "currency-rentals-detail",

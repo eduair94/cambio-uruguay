@@ -443,6 +443,7 @@ const propertyOriginOptions = [
   { title: 'WhatsApp del aviso', value: 'ui_whatsapp' },
   { title: 'Teléfono del aviso', value: 'ui_call' },
   { title: 'Respaldo del aviso', value: 'page_json' },
+  { title: 'Mercado Libre', value: 'ml_session' },
 ]
 const carOriginOptions = [
   { title: 'Texto del aviso', value: 'advert_text' },

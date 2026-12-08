@@ -16,6 +16,10 @@ import {
   loadCatalogKeys, loadContactOptOuts, loadMlContacts, loadMlContactTargets, pruneMlContacts,
   saveMlContact, saveMlContactsHealth,
 } from "./classes/autos/store";
+import {
+  mlPropertyTargets, saveContact as savePropertyContact, saveHealth as savePropertyHealth,
+  type ContactTarget,
+} from "./classes/propertycontacts/store";
 import type { CarContactRecord } from "./classes/autos/contacts/build";
 
 const number = (name: string, fallback: number): number => {
@@ -29,7 +33,13 @@ const dryRun = args.has("--dry-run");
 const limitArg = process.argv.find(arg => arg.startsWith("--limit="));
 const LIMIT = limitArg ? Math.max(1, Number(limitArg.split("=")[1]) || 1) : number("ML_CONTACTS_MAX", 40);
 const GAP_MS = number("ML_CONTACTS_GAP_MS", 3000);
+const VERTICAL = process.argv.find(arg => arg.startsWith("--vertical="))?.split("=")[1] === "properties" ? "properties" : "cars";
 const REFRESH_DAYS = number("ML_CONTACTS_REFRESH_DAYS", 14);
+
+async function health(patch: Record<string, unknown>): Promise<void> {
+  if (VERTICAL === "properties") await savePropertyHealth(patch as never);
+  else await saveMlContactsHealth(patch as never, new Date().toISOString());
+}
 
 async function main(): Promise<void> {
   if (!appDbConfigured()) throw new Error("falta APP_MONGO_URI");
@@ -40,7 +50,7 @@ async function main(): Promise<void> {
   const cookies = loadSessionCookies();
   if (!cookies.length) {
     console.log("[ml-contactos] sin cookies: copiá ml-cookies.json al servidor");
-    await saveMlContactsHealth({ sessionInvalidAt: new Date().toISOString(), note: "sin cookies" }, new Date().toISOString());
+    await health({ sessionInvalidAt: new Date().toISOString(), note: "sin cookies" });
     process.exitCode = 1;
     return;
   }
@@ -51,16 +61,16 @@ async function main(): Promise<void> {
       .filter(record => Date.now() - Date.parse(record.observedAt) < REFRESH_DAYS * 86_400_000)
       .map(record => record.key),
   );
-  const targets = await loadMlContactTargets(LIMIT, fresh);
-  console.log(`[ml-contactos] objetivos: ${targets.length} (cupo, ${cookies.length} cookies)`);
+  const targets = VERTICAL === "properties" ? await mlPropertyTargets(LIMIT) : await loadMlContactTargets(LIMIT, fresh);
+  console.log(`[ml-contactos] objetivos: ${targets.length} (${VERTICAL}, cupo, ${cookies.length} cookies)`);
   if (!targets.length) {
-    await saveMlContactsHealth({ lastAttemptAt: new Date().toISOString(), note: "sin objetivos", failingSince: null }, new Date().toISOString());
+    await health({ lastAttemptAt: new Date().toISOString(), note: "sin objetivos", failingSince: null });
     return;
   }
 
   const session = await openMlSession(cookies);
   if (!session) {
-    await saveMlContactsHealth({ lastAttemptAt: new Date().toISOString(), note: "Chrome no arrancó", failingSince: new Date().toISOString() }, new Date().toISOString());
+    await health({ lastAttemptAt: new Date().toISOString(), note: "Chrome no arrancó", failingSince: new Date().toISOString() });
     process.exitCode = 1;
     return;
   }
@@ -73,7 +83,10 @@ async function main(): Promise<void> {
     for (const [index, target] of targets.entries()) {
       if (index) await sleep(GAP_MS);
       try {
-        await session.page.goto(target.permalink, { waitUntil: "domcontentloaded", timeout: 45_000 });
+        await session.page.goto(
+          VERTICAL === "properties" ? (target as unknown as ContactTarget).url : (target as { permalink: string }).permalink,
+          { waitUntil: "domcontentloaded", timeout: 45_000 },
+        );
         if (!(await passRiskWall(session.page))) {
           wallStuck = true;
           note = "muro de riesgo sin abrir";
@@ -99,13 +112,33 @@ async function main(): Promise<void> {
           continue;
         }
         const observedAt = new Date().toISOString();
+        if (VERTICAL === "properties") {
+          const property = target as unknown as ContactTarget;
+          if (!dryRun) {
+            await savePropertyContact({
+              listingId: property.listingId,
+              propertyKey: property.propertyKey,
+              operation: property.operation,
+              url: property.url,
+              agency: property.agency,
+              sellerType: property.sellerType,
+              phone: phone.value,
+              origin: "ml_session",
+              observedAt,
+              propertyLastSeen: property.propertyLastSeen,
+            });
+          }
+          stats.ok++;
+          continue;
+        }
+        const car = target as { key: string; sellerType: CarContactRecord["sellerType"] };
         const record: CarContactRecord = {
-          key: target.key,
+          key: car.key,
           source: "mercadolibre",
-          sellerType: target.sellerType,
+          sellerType: car.sellerType,
           origin: "ml_session",
           phones: [phone],
-          sourceUrl: target.permalink,
+          sourceUrl: (target as { permalink: string }).permalink,
           observedAt,
           dealer: null,
           accountTwins: null,
@@ -121,10 +154,10 @@ async function main(): Promise<void> {
     await session.browser.close().catch(() => undefined);
   }
 
-  if (!dryRun) {
+  if (!dryRun && VERTICAL === "cars") {
     const removed = await pruneMlContacts(await loadCatalogKeys());
     if (removed) console.log(`[ml-contactos] podados ${removed} (ya no están en el catálogo)`);
-    await saveMlContactsHealth(
+    await health(
       {
         lastAttemptAt: new Date().toISOString(),
         note: note || (stats.limit ? "cupo agotado" : null),
@@ -132,7 +165,6 @@ async function main(): Promise<void> {
         ...(stats.limit ? { quotaAt: new Date().toISOString() } : {}),
         ...(sessionInvalid ? { sessionInvalidAt: new Date().toISOString() } : {}),
       },
-      new Date().toISOString(),
     );
   }
   console.log(`[ml-contactos] ${JSON.stringify(stats)}${note ? ` — ${note}` : ""}`);

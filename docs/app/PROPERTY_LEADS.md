@@ -5,6 +5,13 @@ Dos mesas con la misma cáscara (`components/LeadDesk.vue`): `/contactos-inmobil
 combustible, carrocería, vendedor) y su fuente es `carcontacts` (`advert_text`, `dealer_site`,
 `ml_session`, vencimiento 21 días), servida por `/api/car-leads` con la misma censura y el mismo CSV.
 
+## Mercado Libre en viviendas
+
+`currency-ml-contacts-properties` usa la misma sesión del dueño para los avisos de vivienda de ML
+(`--vertical=properties`), con el cupo diario que también gasta la mesa de autos: por eso corre 20
+minutos después y salta lo que ya tiene cualquier número (InfoCasas primero). Lo revelado entra como
+origen «Mercado Libre» y se filtra como cualquier otro. Es un goteo, no un barrido.
+
 Abajo, lo propio de la mesa de viviendas.
 
 `/contactos-inmobiliarios-uruguay` — página pública, fuera de la navegación y del sitemap, con la
