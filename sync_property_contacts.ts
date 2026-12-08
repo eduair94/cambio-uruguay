@@ -1,0 +1,132 @@
+// Teléfonos de InfoCasas con la sesión del dueño (infocasas-cookies.json), guardados en
+// `propertycontacts` por aviso. Ver docs/app/PROPERTY_ADVERTISERS.md, "Con la sesión del dueño".
+//
+// Medido el 2026-12-08: sin sesión el gesto no revela nada; con sesión, 25 avisos seguidos a 2 s no
+// trabaron ni una vez (19 números), así que el límite es el reloj. El número sale del gesto del
+// sitio (WhatsApp lleva el número en la URL de `wa.me`), y si la UI no lo da recién ahí se usa el
+// `whatsapp_phone` del JSON del aviso, marcado como tal: en 3 de 8 medidos difería del que sirve la UI.
+import "./sentry_job";
+import "dotenv/config";
+import { appConnection, appDbConfigured } from "./classes/appdb";
+import {
+  icSessionValid, loadIcCookies, openIcSession, revealIcPhone,
+} from "./classes/propertycontacts/infocasas";
+import { contactTargets, pruneContacts, saveContact, saveHealth } from "./classes/propertycontacts/store";
+
+const number = (name: string, fallback: number): number => {
+  const raw = Number(process.env[name]);
+  return Number.isFinite(raw) && raw > 0 ? raw : fallback;
+};
+const sleep = (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms));
+
+const args = new Set(process.argv.slice(2));
+const dryRun = args.has("--dry-run");
+const limitArg = process.argv.find(arg => arg.startsWith("--limit="));
+const LIMIT = limitArg ? Math.max(1, Number(limitArg.split("=")[1]) || 1) : number("PROPERTY_CONTACTS_MAX", 400);
+const GAP_MS = number("PROPERTY_CONTACTS_GAP_MS", 2000);
+const verticalArg = process.argv.find(arg => arg.startsWith("--vertical="))?.split("=")[1];
+const VERTICAL = verticalArg === "rent" || verticalArg === "sale" ? verticalArg : "both";
+
+async function main(): Promise<void> {
+  if (!appDbConfigured()) throw new Error("falta APP_MONGO_URI");
+  if (process.env.PROPERTY_CONTACTS_ENABLED === "0") {
+    console.log("[contactos-propiedades] apagado (PROPERTY_CONTACTS_ENABLED=0)");
+    return;
+  }
+  const cookies = loadIcCookies();
+  if (!cookies.length) {
+    console.log("[contactos-propiedades] sin cookies: copiá infocasas-cookies.json al servidor");
+    await saveHealth({ sessionInvalidAt: new Date().toISOString(), note: "sin cookies" });
+    process.exitCode = 1;
+    return;
+  }
+
+  const targets = await contactTargets(LIMIT, VERTICAL);
+  console.log(`[contactos-propiedades] objetivos: ${targets.length} (${VERTICAL}, ${cookies.length} cookies)`);
+  if (!targets.length) {
+    await saveHealth({ lastAttemptAt: new Date().toISOString(), note: "sin objetivos", failingSince: null });
+    return;
+  }
+
+  const session = await openIcSession(cookies);
+  if (!session) {
+    await saveHealth({ lastAttemptAt: new Date().toISOString(), note: "Chrome no arrancó", failingSince: new Date().toISOString() });
+    process.exitCode = 1;
+    return;
+  }
+
+  const stats = { ui_whatsapp: 0, ui_call: 0, page_json: 0, empty: 0, "no-button": 0, session: 0, error: 0 };
+  let note: string | null = null;
+  let sessionInvalid = false;
+  let streak = 0;
+  try {
+    for (const [index, target] of targets.entries()) {
+      if (index) await sleep(GAP_MS);
+      try {
+        await session.page.goto(target.url, { waitUntil: "domcontentloaded", timeout: 45_000 });
+        if (!(await icSessionValid(session.page))) {
+          stats.session++;
+          note = "sesión caída";
+          sessionInvalid = true;
+          break;
+        }
+        const { answer, phone } = await revealIcPhone(session.page);
+        stats[answer]++;
+        if (!phone) {
+          streak++;
+          // Cinco fichas seguidas sin nada y con sesión válida son un muro, no cinco avisos sin teléfono.
+          if (streak >= 5) {
+            note = "sin revelar cinco seguidas";
+            break;
+          }
+          continue;
+        }
+        streak = 0;
+        const observedAt = new Date().toISOString();
+        if (!dryRun) {
+          await saveContact({
+            listingId: target.listingId,
+            propertyKey: target.propertyKey,
+            operation: target.operation,
+            url: target.url,
+            agency: target.agency,
+            sellerType: target.sellerType,
+            phone,
+            origin: answer as "ui_whatsapp" | "ui_call" | "page_json",
+            observedAt,
+            propertyLastSeen: target.propertyLastSeen,
+          });
+        }
+      } catch (error) {
+        stats.error++;
+        streak++;
+        note = String((error as Error)?.message || error).slice(0, 160);
+        if (session.page.isClosed()) break;
+      }
+    }
+  } finally {
+    await session.browser.close().catch(() => undefined);
+  }
+
+  if (!dryRun) {
+    const removed = await pruneContacts(new Date());
+    if (removed) console.log(`[contactos-propiedades] podados ${removed} (avisos de más de 30 días)`);
+    await saveHealth({
+      lastAttemptAt: new Date().toISOString(),
+      note: note || null,
+      failingSince: sessionInvalid ? new Date().toISOString() : null,
+      ...(sessionInvalid ? { sessionInvalidAt: new Date().toISOString() } : {}),
+    });
+    const total = await appConnection().collection("propertycontacts").estimatedDocumentCount();
+    console.log(`[contactos-propiedades] en la base: ${total}`);
+  }
+  console.log(`[contactos-propiedades] ${JSON.stringify(stats)}${note ? ` — ${note}` : ""}`);
+  if (sessionInvalid) process.exitCode = 1;
+}
+
+main()
+  .catch(error => {
+    console.error("[contactos-propiedades] fallo", error);
+    process.exitCode = 1;
+  })
+  .finally(() => setTimeout(() => process.exit(), 250));

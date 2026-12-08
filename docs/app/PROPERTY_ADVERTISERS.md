@@ -66,8 +66,31 @@ y `RealEstateAgent:<id>` para identidad y toma los canales únicamente del HTML 
 No toma contactos del JSON, de descripciones, formularios o pie de página.
 
 El gesto público **Ver teléfono abre login**: se comprobó sin iniciar sesión, llamar ni enviar un
-mensaje. `masked_phone`, `whatsapp_phone` y teléfonos/correos de objetos `subsidiaries` no son fuentes
-de contacto permitido. Un teléfono puede existir en el dato interno y seguir estando excluido.
+mensaje. Mientras no hubo sesión, `masked_phone`, `whatsapp_phone` y los teléfonos de `subsidiaries`
+quedaron excluidos como fuentes.
+
+### Con la sesión del dueño (desde el 2026-12-08)
+
+El dueño autorizó el uso de **su cuenta** y dejó las cookies en `infocasas-cookies.json` (raíz,
+gitignored, 600 en el VPS). Con sesión el gesto sí revela: "Whatsapp" navega a `wa.me/<número>` (el
+número va en la URL) y "Llamar" lo escribe en el bloque de contacto. Sin sesión no revela nada,
+aunque los botones se vean.
+
+Lo medido: 25 avisos seguidos, 2 s entre uno y otro, **sin muro ni cupo**; 19 números, y las seis
+fichas sin número eran cocheras donde el clic no respondió. La restricción es el reloj (~4 s por
+aviso), no la cuenta.
+
+`currency-property-contacts` (`sync_property_contacts.ts`, horario al minuto 4) guarda en la privada
+**`propertycontacts`** un documento por aviso con `phone`, `origin` (`ui_whatsapp` | `ui_call` |
+`page_json`), `url`, agencia, operación y `observedAt`; poda a los 30 días del último `lastSeen` del
+aviso. `page_json` es el respaldo del `owner.whatsapp_phone` del `__NEXT_DATA__`, que se lee aunque
+no haya sesión pero **difiere del que sirve la UI en 3 de 8 avisos medidos**: por eso es respaldo y no
+fuente, y queda marcado. El lector de la ficha pública no cambió: esto alimenta la vista de leads.
+
+La sesión caída se reconoce porque la cabecera vuelve a decir "Ingresar" (con sesión muestra el
+nombre y Notificaciones) y corta la corrida. Rotar cookies = reemplazar el archivo.
+`PROPERTY_CONTACTS_ENABLED=0` lo apaga.
+
 
 El lector comprueba `robots.txt` antes de consultar perfiles con `CambioUruguayBot`; la política
 del 2026-09-07 permite esas rutas y excluye los filtros combinados `*-y-*` del buscador. Una nueva

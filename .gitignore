@@ -142,3 +142,6 @@ ml-cookies.json
 .scratch/
 # MercadoLibre cookie dumps (base64) left by browser sessions: secrets, public repo
 /mlc.*
+
+# InfoCasas session cookies for rental/sale phone reads (public repo)
+infocasas-cookies.json
