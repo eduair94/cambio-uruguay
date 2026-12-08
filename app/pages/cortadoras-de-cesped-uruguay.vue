@@ -173,6 +173,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
           <template v-if="sortNote">{{ sortNote }}</template>
         </p>
 
+        <DirectoryUnavailableNotice :review="review" />
         <DirectoryHiddenNotice
           v-if="payload.items.length"
           :items="review.hidden.items.value"

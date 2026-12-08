@@ -4,6 +4,9 @@
   navegador (utils/listingMarks.ts) y guardar no le avisa a nadie. Con más guardados que los que
   entran en la comparación, se eligen cuáles.
 
+  Un guardado de Facebook que ya no está a la venta lleva su etiqueta y va al final de la lista
+  (docs/app/FB_FOTOS.md); se queda hasta que la persona lo quita, porque un aviso pausado puede volver.
+
   Alquileres y ventas tienen favoritos propios, con su panel; éste es el de los demás catálogos.
 -->
 <template>
@@ -52,6 +55,9 @@
                   @update:model-value="toggle(item.key)"
                 />
               </template>
+              <template #extra>
+                <DirectoryFacebookStateChip :state="stateOf(item)?.state" class="saved-state" />
+              </template>
               <template #end>
                 <VBtn
                   icon="mdi-heart-off-outline"
@@ -84,6 +90,11 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
 import { useDisplay } from 'vuetify'
+import {
+  facebookStateOfMark,
+  unavailableLast,
+  type FacebookStates,
+} from '~/utils/facebookAvailability'
 import type { ListingMark } from '~/utils/listingMarks'
 
 const props = withDefaults(
@@ -97,8 +108,10 @@ const props = withDefaults(
     icon?: string
     /** El comparador del catálogo, si tiene: cuántos entran y a dónde lleva. */
     compare?: { limit: number; location: (keys: string[]) => RouteLocationRaw } | null
+    /** Lo que Facebook dice de los guardados (`useDirectoryReview().availability`), por id de aviso. */
+    states?: FacebookStates
   }>(),
-  { itemTo: null, icon: 'mdi-image-outline', compare: null }
+  { itemTo: null, icon: 'mdi-image-outline', compare: null, states: () => ({}) }
 )
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 const { smAndDown } = useDisplay()
@@ -107,7 +120,10 @@ const titleId = useId()
 const undo = useUndo()
 useOverlayHistory(() => props.open, { close: () => emit('update:open', false) })
 
-const items = computed<readonly ListingMark[]>(() => props.marks.items.value)
+const items = computed<readonly ListingMark[]>(() =>
+  unavailableLast(props.marks.items.value, props.states)
+)
+const stateOf = (item: ListingMark) => facebookStateOfMark(item, props.states)
 
 const { t } = useI18n({
   useScope: 'local',
@@ -185,3 +201,11 @@ function goCompare() {
   return navigateTo(localePath(props.compare.location(selected.value)))
 }
 </script>
+
+<style scoped>
+/* Una celda de la fila es una grilla: la etiqueta no se estira a todo el ancho. */
+.saved-state {
+  justify-self: start;
+  margin-block-start: 4px;
+}
+</style>

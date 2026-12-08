@@ -184,6 +184,7 @@ idioma, aunque la ruta exista bajo /en/ y /pt/ por `prefix_except_default`.
           </template>
         </EmptyResults>
 
+        <DirectoryUnavailableNotice :review="review" />
         <DirectoryHiddenNotice
           v-if="payload.items.length"
           :items="review.hidden.items.value"

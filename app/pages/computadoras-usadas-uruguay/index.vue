@@ -186,6 +186,7 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
           </template>
         </p>
 
+        <DirectoryUnavailableNotice :review="review" />
         <DirectoryHiddenNotice
           v-if="payload.items.length"
           :items="review.hidden.items.value"

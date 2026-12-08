@@ -68,6 +68,7 @@ Lo que salió de mirar a los que ya lo hacen:
 |---|---|---|
 | `cu_hidden_v1:<catálogo>` (`alquileres`, `autos`, `ventas`, `motos`, `computadoras`, `cortadoras`) | avisos ocultos | 500, se olvidan a los 60 días |
 | `cu_saved_v1:<catálogo>` (`autos`, `motos`, `computadoras`, `cortadoras`) | avisos guardados | 60, no vencen |
+| `cu_fb_sold_seen_v1` | los avisos de Facebook que ya no están a la venta y esta persona ya vio (`id~estado`) | 200, se olvidan los más viejos |
 | `cu_review_layout_v1` | `detail` o `cards` | — |
 | `cu_review_hint_v1` | la ayuda ya se cerró | — |
 
@@ -91,7 +92,8 @@ descartan.
 Un catálogo nuevo pone tres cosas: su modelo de vista rápida (una función pura, `utils/<x>QuickView.ts`,
 que devuelve `QuickViewModel` con el ayudante `quickFacts`, y su `…ListingMark` para guardar), la
 foto de la tarjeta con `DirectoryCardPhoto` (`quick-view` + evento `quick-view`) y, en la página,
-`useDirectoryReview` + `DirectoryReviewDialogs` + `DirectoryHiddenNotice` + `DirectorySavedButton`.
+`useDirectoryReview` + `DirectoryReviewDialogs` + `DirectoryHiddenNotice` + `DirectoryUnavailableNotice` +
+`DirectorySavedButton`.
 Ejemplo corto: `pages/motos-usadas-uruguay/index.vue`.
 
 - `composables/useDirectoryReview.ts`: sobre `useListingReview`, todo lo que la página cableaba a
@@ -113,6 +115,13 @@ Ejemplo corto: `pages/motos-usadas-uruguay/index.vue`.
 - `components/directory/ListingRow.vue`: la fila de las listas cortas (favoritos de alquileres,
   guardados, ocultos), con casilla adelante y acción al final. Con `href` abre el aviso original en
   otra pestaña.
+- `composables/useFacebookAvailability.ts`: qué guardados de Facebook ya no están a la venta
+  (vendido, reservado, pausado; docs/app/FB_FOTOS.md). Pregunta una vez por página, al leerse la lista
+  de `localStorage`, a `GET /api/facebook/estado?ids=` (hasta 60 ids de Facebook, `no-store`, sin
+  registrar nada; un guardado de otra fuente no tiene id y no se pregunta). El panel de guardados
+  (`SavedPanel.vue`) pone la etiqueta (`FacebookStateChip.vue`) y manda al final lo no disponible, sin
+  quitarlo; `UnavailableNotice.vue` avisa arriba de la lista, una vez por `id~estado`, y abrir la
+  lista lo da por visto. «Mi lista» de equipar usa lo mismo para sus propias líneas.
 - `composables/useListingMarks.ts`: la lista en `localStorage`, compartida entre componentes y
   pestañas (evento `storage`).
 - `composables/usePointerSwipe.ts`: el gesto con pointer events (captura sólo cuando el eje es x y

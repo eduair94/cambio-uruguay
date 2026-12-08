@@ -21,6 +21,7 @@
     :item-to="itemTo"
     :icon="icon"
     :compare="compare"
+    :states="review.availability?.states.value"
     @update:open="review.setSavedOpen"
   />
 </template>

@@ -3,6 +3,7 @@
 // escribió el vendedor, el estado y la marca. Lo lee el job `currency-fb-photos` de la ficha del
 // aviso (docs/app/FB_FOTOS.md); acá sólo se proyecta y se mezcla con lo de la tarjeta.
 import type { QuickViewFact } from '~/utils/directoryQuickView'
+import type { ListingMark } from '~/utils/listingMarks'
 
 /** Donde Cloudflare sirve el bucket de las fotos copiadas. */
 export const FB_PHOTOS_BASE = 'https://fotos.cambio-uruguay.com/'
@@ -17,6 +18,36 @@ export function facebookItemIdFromUrl(url: string | null | undefined): string | 
 
 export const FB_ITEM_ID = /^\d{6,20}$/
 
+/** Cuántos ids se preguntan de una vez: el tope de una lista de guardados. */
+export const FB_ESTADO_MAX = 60
+
+/**
+ * Las claves con que los directorios marcan un aviso de Facebook: `fb-<id>` en autos, motos y
+ * computadoras, `fb:<id>` en equipar, movilidad y cortadoras.
+ */
+const MARK_KEY = /^fb[-:](\d{6,20})$/
+
+/**
+ * El id de Marketplace de un aviso guardado o null si no es de Facebook (un aviso de Mercado Libre
+ * o de una tienda en la misma lista no tiene ficha que consultar). Sale de la clave y, en los
+ * catálogos sin ficha propia, del enlace al aviso original.
+ */
+export function facebookItemIdOfMark(mark: Pick<ListingMark, 'key' | 'href'>): string | null {
+  return MARK_KEY.exec(mark.key)?.[1] ?? facebookItemIdFromUrl(mark.href)
+}
+
+/** Los ids de Facebook de una lista de marcas, sin repetir y hasta el tope de una consulta. */
+export function facebookItemIdsOfMarks(
+  marks: readonly Pick<ListingMark, 'key' | 'href'>[]
+): string[] {
+  const ids = new Set<string>()
+  for (const mark of marks) {
+    const id = facebookItemIdOfMark(mark)
+    if (id) ids.add(id)
+  }
+  return [...ids].slice(0, FB_ESTADO_MAX)
+}
+
 /** Un nombre del bucket tal como lo escribe el job: `fb/<id>/<hash>.<ext>`. */
 const PHOTO_NAME = /^fb\/\d{6,20}\/[0-9a-f]{16}\.(?:jpg|png|webp)$/
 
@@ -30,6 +61,13 @@ const UNAVAILABLE_STATES = ['sold', 'reserved', 'paused'] as const
 
 /** Por qué un aviso ya no está a la venta (lo mismo que guarda el job en `fbitemphotos.state`). */
 export type FacebookItemState = (typeof UNAVAILABLE_STATES)[number]
+
+/** Lo que /api/facebook/estado dice de un aviso que ya no está a la venta. */
+export interface FacebookUnavailable {
+  state: FacebookItemState
+  /** Desde cuándo lo vimos así; null en un documento anterior a los estados. */
+  since: string | null
+}
 
 export interface FacebookItemView {
   /** ok: leído; pending: todavía no (o la última lectura falló); gone: vendido, reservado o pausado. */
@@ -52,9 +90,10 @@ const size = (value: unknown): number | null =>
  * Por qué el documento dice que el aviso ya no está a la venta, o null si sigue. Es la lectura del
  * job (`classes/fbphotos/state.ts`): el estado manda, y un documento anterior a los estados sólo
  * trae `gone`, que nunca distinguió vendido de reservado de pausado. «Pausado» es la lectura que
- * menos afirma, y no vuelve a ser otra hasta que el job lo relea.
+ * menos afirma, y no vuelve a ser otra hasta que el job lo relea. Lo usan la ficha del aviso y
+ * /api/facebook/estado: las dos dicen lo mismo de un mismo documento.
  */
-function unavailableState(doc: Record<string, unknown>): FacebookItemState | null {
+export function facebookUnavailableState(doc: Record<string, unknown>): FacebookItemState | null {
   if (doc.state === 'live') return null
   const known = UNAVAILABLE_STATES.find(state => state === doc.state)
   if (known) return known
@@ -80,7 +119,7 @@ export function publicFacebookItem(
   if (!doc) return empty
   // Un aviso que una tarjeta de búsqueda ya mostró vendido o reservado tiene su estado aunque la
   // ficha todavía no se haya leído: no está pendiente, ya se sabe que no está.
-  const state = unavailableState(doc)
+  const state = facebookUnavailableState(doc)
   if (state)
     return { ...empty, status: 'gone', state, readAt: doc.readAt ? String(doc.readAt) : null }
   if (!doc.readAt || doc.found !== true) return empty

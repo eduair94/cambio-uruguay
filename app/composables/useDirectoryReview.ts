@@ -8,7 +8,8 @@ import { LISTING_SAVED_LIMITS, LISTING_SAVED_PREFIX, type ListingMark } from '~/
  * `<LazyDirectoryReviewQuickView :review="review" :model="…">`.
  *
  * Un catálogo con favoritos propios (ventas) los pasa en `saved`; sin ellos, los guardados viven
- * en `localStorage` bajo `cu_saved_v1:<feed>` y se muestran con `DirectorySavedPanel`.
+ * en `localStorage` bajo `cu_saved_v1:<feed>` y se muestran con `DirectorySavedPanel`; además,
+ * `availability` dice cuáles de esos guardados ya no están a la venta en Facebook.
  */
 export interface DirectoryReviewOptions<T> {
   /** El directorio: nombra sus listas y sus eventos ('ventas', 'motos'). */
@@ -58,6 +59,13 @@ export function useDirectoryReview<T>(options: DirectoryReviewOptions<T>) {
     },
   }
   const savedCount = computed(() => saved.count())
+
+  // Qué guardados de Facebook ya no están a la venta (docs/app/FB_FOTOS.md). Sólo con la lista de
+  // guardados propia: un catálogo con favoritos propios (ventas) no vende por Facebook. Abrir la
+  // lista es verlos, y el aviso de arriba ya cumplió.
+  const availability = marks
+    ? useFacebookAvailability(() => marks.items.value, { viewing: savedOpen })
+    : null
 
   const review = useListingReview<T>({
     feed: options.feed,
@@ -121,6 +129,7 @@ export function useDirectoryReview<T>(options: DirectoryReviewOptions<T>) {
     close,
     step,
     marks,
+    availability,
     savedCount,
     savedOpen,
     setSavedOpen,
