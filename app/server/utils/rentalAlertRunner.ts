@@ -337,7 +337,8 @@ async function deliverOutbox(
       { _id: outbox._id },
       { $set: { state: 'complete', completedAt: new Date() } }
     )
-    await guard()
+    // No lease check here: the update is guarded by revision and `active` itself, and a lease lost
+    // between the two writes would otherwise leave a sold watch active forever (the outbox is done).
     await endListingWatchIfSold(alert, candidates, channels)
   }
   return sent
