@@ -69,25 +69,28 @@ export async function knownListingIds(ids: readonly string[]): Promise<Set<strin
  * deja el orden en memoria sobre decenas de miles de documentos.
  */
 export async function contactTargets(limit: number, operation: "rent" | "sale" | "both"): Promise<ContactTarget[]> {
-  await ready();
-  const PAGE = 300;
-  const out: ContactTarget[] = [];
-  const seen = new Set<string>();
-  const want = (vertical: "rent" | "sale"): boolean => operation === "both" || operation === vertical;
+  await ready()
+  const PAGE = 300
+  const out: ContactTarget[] = []
+  const seen = new Set<string>()
+  const want = (vertical: "rent" | "sale"): boolean => operation === "both" || operation === vertical
+  // Con las dos operaciones, la mitad del tope para cada una: si no, los alquileres (más nuevos y
+  // más numerosos) se comen el presupuesto entero y las ventas no se tocan nunca.
+  const cap = operation === "both" ? Math.ceil(limit / 2) : limit
 
   // Se salta lo ya guardado DENTRO del recorrido: el tope es de avisos nuevos, no de candidatos.
   // Si no, después de unas corridas la ventana más nueva queda cubierta y el job no avanza nunca.
-  const collect = async (rows: unknown[], horizontal: "rent" | "sale"): Promise<void> => {
-    const page: ContactTarget[] = [];
+  const collect = async (rows: unknown[], horizontal: "rent" | "sale"): Promise<number> => {
+    const page: ContactTarget[] = []
     for (const raw of rows) {
-      const row = raw as Record<string, unknown>;
+      const row = raw as Record<string, unknown>
       const offers = horizontal === "rent"
         ? ((row.offers as Array<Record<string, unknown>> | undefined) ?? [])
-        : [(row.listing as Record<string, unknown> | undefined) ?? {}];
+        : [(row.listing as Record<string, unknown> | undefined) ?? {}]
       for (const offer of offers) {
-        if (offer.source !== "infocasas" || typeof offer.listingId !== "string") continue;
-        if (!offer.url || seen.has(offer.listingId)) continue;
-        seen.add(offer.listingId);
+        if (offer.source !== "infocasas" || typeof offer.listingId !== "string") continue
+        if (!offer.url || seen.has(offer.listingId)) continue
+        seen.add(offer.listingId)
         page.push({
           listingId: offer.listingId,
           propertyKey: String((horizontal === "rent" ? row.key : row.id) ?? "") || null,
@@ -96,40 +99,44 @@ export async function contactTargets(limit: number, operation: "rent" | "sale" |
           agency: agencyName(offer.agency),
           sellerType: typeof offer.sellerType === "string" ? offer.sellerType : null,
           propertyLastSeen: typeof row.lastSeen === "string" ? row.lastSeen : null,
-        });
+        })
       }
     }
-    const known = await knownListingIds(page.map(target => target.listingId));
-    out.push(...page.filter(target => !known.has(target.listingId)));
-  };
+    const known = await knownListingIds(page.map(target => target.listingId))
+    const added = page.filter(target => !known.has(target.listingId))
+    out.push(...added)
+    return added.length
+  }
 
   if (want("rent")) {
-    for (let page = 0; page < 30 && out.length < limit; page++) {
+    let added = 0
+    for (let page = 0; page < 30 && added < cap; page++) {
       const rows = await appConnection()
         .collection("rentallistings")
         .find({}, { projection: { _id: 0, key: 1, lastSeen: 1, offers: 1 } })
         .sort({ lastSeen: -1 })
         .skip(page * PAGE)
         .limit(PAGE)
-        .toArray();
-      if (!rows.length) break;
-      await collect(rows, "rent");
+        .toArray()
+      if (!rows.length) break
+      added += await collect(rows, "rent")
     }
   }
   if (want("sale")) {
-    for (let page = 0; page < 30 && out.length < limit; page++) {
+    let added = 0
+    for (let page = 0; page < 30 && added < cap; page++) {
       const rows = await appConnection()
         .collection("propertysalelistings")
         .find({}, { projection: { _id: 0, id: 1, lastSeen: 1, listing: 1 } })
         .sort({ lastSeen: -1 })
         .skip(page * PAGE)
         .limit(PAGE)
-        .toArray();
-      if (!rows.length) break;
-      await collect(rows, "sale");
+        .toArray()
+      if (!rows.length) break
+      added += await collect(rows, "sale")
     }
   }
-  return out.slice(0, limit);
+  return out.slice(0, limit)
 }
 
 export async function saveContact(record: PropertyContactRecord): Promise<void> {
