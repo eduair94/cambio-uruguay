@@ -1698,11 +1698,16 @@
       "banking": "Pangad ja kaardid",
       "credit": "Krediit ja võlg",
       "invest": "Investeerimine, maksud ja äri",
-      "imports": "Ostlemine, tolli- ja saatmiskulud",
-      "consumer": "Eluase, tarbijakaitse ja kaitse",
+      "imports": "Välismaalt ostmine",
+      "consumer": "Hinnad ja tooted",
       "services": "Finantsteenused",
       "connect": "Andmed ja ühendused",
-      "site": "Sait"
+      "site": "Sait",
+      "housing": "Kodud ja üürimine",
+      "cars": "Autod ja transport",
+      "work": "Töö, palk ja BPS",
+      "claims": "Kommunaalteenused ja kaebused",
+      "paperwork": "Paberimajandus ja dokumendid"
     },
     "action": {
       "theme": "Vaheta teemat (praegune: {mode})",
@@ -1975,7 +1980,37 @@
     "origenDelTrafico": "Kust külastajad tulevad",
     "fondoDeSolidaridad": "Fondo de Solidaridad (lõpetanute tasu)",
     "iass": "IASS (pensionitulu maks)",
-    "trabajoZafral": "Hooajaline (zafraal) töö"
+    "trabajoZafral": "Hooajaline (zafraal) töö",
+    "cluster": {
+      "money": "Sinu raha",
+      "life": "Igapäevaelu",
+      "more": "Tööriistad ja sait"
+    },
+    "sectionBlurb": {
+      "market": "Dollar tänapäeval, selle ajalugu ja mis seda liigutab.",
+      "houses": "Kus vahetada: kodud, filiaalid ja lahtiolekuajad.",
+      "banking": "Pangad, kaardid, allahindlused ja kontod.",
+      "credit": "Laenud, osamaksed ja kuidas võlgadest vabaneda.",
+      "invest": "Investeeringud, tulumaks ja ettevõtte asutamine.",
+      "housing": "Kodu üürimine, ostmine ja sellega seotud kulud.",
+      "cars": "Kasutatud autod ja mootorrattad, sõidukimaks, kütus ja bussipiletid.",
+      "work": "Palk, puhkus, vallandamine ja pensionile jäämine.",
+      "consumer": "Kui palju asjad täna maksavad, ostle poe kaupa.",
+      "imports": "Tollimaksuvaba toetus, toll, kullerid ja import.",
+      "claims": "UTE, OSE, Antel, tervishoiuteenuse osutajad ja kuidas kaebust esitada.",
+      "paperwork": "ID-kaart, pass, sertifikaadid ja load.",
+      "tools": "Muundurid, indikaatorid ja kataloogid.",
+      "learn": "Juhendid, sõnastik ja korduma kippuvad küsimused.",
+      "news": "Uudised, majandus ja see, millest inimesed räägivad.",
+      "connect": "API, avatud andmed ja tehisintellekt sinu meeskonnale.",
+      "site": "Meist, kontakt ja juriidiline teave."
+    },
+    "topics": "Teemad",
+    "moreIn": "Rohkem {section}-s",
+    "seeAllIn": "Vaata kõiki {n} lehti {section}-s",
+    "seeAllCount": "Vaata kõiki {n} lehti",
+    "notFound": "Ei leia seda?",
+    "searchAll": "Otsi kogu saidilt"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay saidikaart",

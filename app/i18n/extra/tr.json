@@ -1698,11 +1698,16 @@
       "banking": "Bankalar ve kartlar",
       "credit": "Kredi ve borç",
       "invest": "Yatırım, vergiler ve iş dünyası",
-      "imports": "Alışveriş, gümrük ve kargo",
-      "consumer": "Konut, tüketici ve koruma",
+      "imports": "Yurtdışından satın almak",
+      "consumer": "Fiyatlar ve ürünler",
       "services": "Finansal hizmetler",
       "connect": "Veriler ve bağlantılar",
-      "site": "Alan"
+      "site": "Alan",
+      "housing": "Evler ve kiralama",
+      "cars": "Otomobiller ve ulaşım",
+      "work": "İş, ücret ve BPS",
+      "claims": "Hizmetler ve şikayetler",
+      "paperwork": "Evrak ve belgeler"
     },
     "action": {
       "theme": "Tema değiştir (mevcut: {mode})",
@@ -1975,7 +1980,37 @@
     "origenDelTrafico": "Ziyaretçilerin nereden geldiği",
     "fondoDeSolidaridad": "Fondo de Solidaridad (mezun vergisi)",
     "iass": "IASS (emeklilik geliri vergisi)",
-    "trabajoZafral": "Mevsimlik (zafral) iş"
+    "trabajoZafral": "Mevsimlik (zafral) iş",
+    "cluster": {
+      "money": "Paranız",
+      "life": "Günlük yaşam",
+      "more": "Araçlar ve site"
+    },
+    "sectionBlurb": {
+      "market": "Doların bugünkü durumu, tarihi ve onu hareket ettiren faktörler.",
+      "houses": "Döviz bozdurma yerleri: bürolar, şubeler ve çalışma saatleri.",
+      "banking": "Bankalar, kartlar, indirimler ve hesaplar.",
+      "credit": "Krediler, taksitler ve borçtan nasıl kurtululur.",
+      "invest": "Yatırımlar, gelir vergisi ve şirket kurma.",
+      "housing": "Ev kiralama, ev satın alma ve ev sahibi olmanın maliyetleri.",
+      "cars": "İkinci el otomobil ve motosikletler, araç vergisi, yakıt ve otobüs ücretleri.",
+      "work": "Ücret, izin, işten çıkarma ve emeklilik.",
+      "consumer": "Bugün mağaza mağaza fiyatlar.",
+      "imports": "Gümrük vergisi muafiyeti, gümrük işlemleri, kurye hizmetleri ve ithalat.",
+      "claims": "UTE, OSE, Antel, sağlık hizmeti sağlayıcıları ve şikayet etme yöntemleri.",
+      "paperwork": "Kimlik kartı, pasaport, sertifikalar ve izinler.",
+      "tools": "Dönüştürücüler, göstergeler ve dizinler.",
+      "learn": "Kılavuzlar, sözlük ve sıkça sorulan sorular.",
+      "news": "Haberler, ekonomi ve insanların konuştuğu konular.",
+      "connect": "Ekibiniz için API, açık veri ve yapay zeka.",
+      "site": "Hakkımızda, iletişim ve yasal bilgiler."
+    },
+    "topics": "Konular",
+    "moreIn": "{section}'de daha fazlası",
+    "seeAllIn": "{section}'deki tüm {n} sayfalarını görüntüleyin.",
+    "seeAllCount": "Tüm {n} sayfalarını görün",
+    "notFound": "Bulamıyor musunuz?",
+    "searchAll": "Tüm siteyi ara"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay site haritası",

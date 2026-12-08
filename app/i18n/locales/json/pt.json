@@ -1680,11 +1680,16 @@
       "banking": "Bancos e cartões",
       "credit": "Crédito e dívidas",
       "invest": "Investimento, impostos e empresa",
-      "imports": "Compras, alfândega e envios",
-      "consumer": "Moradia, consumo e proteção",
+      "imports": "Compras do exterior",
+      "consumer": "Preços e produtos",
       "services": "Serviços financeiros",
       "connect": "Dados e conexões",
-      "site": "Site"
+      "site": "Site",
+      "housing": "Moradia",
+      "cars": "Carros e transporte",
+      "work": "Trabalho, salário e BPS",
+      "claims": "Serviços e reclamações",
+      "paperwork": "Trâmites e documentos"
     },
     "action": {
       "theme": "Mudar tema (atual: {mode})",
@@ -1957,7 +1962,37 @@
     "origenDelTrafico": "De onde vêm os visitantes",
     "fondoDeSolidaridad": "Fondo de Solidaridad (taxa de egressos)",
     "iass": "IASS (imposto sobre aposentadorias)",
-    "trabajoZafral": "Trabalho de temporada (zafral)"
+    "trabajoZafral": "Trabalho de temporada (zafral)",
+    "cluster": {
+      "money": "Seu dinheiro",
+      "life": "Seu dia a dia",
+      "more": "Ferramentas e site"
+    },
+    "sectionBlurb": {
+      "market": "O dólar hoje, sua história e o que o move.",
+      "houses": "Onde trocar: casas, agências e horários.",
+      "banking": "Bancos, cartões, descontos e contas.",
+      "credit": "Empréstimos, parcelas e como sair de uma dívida.",
+      "invest": "Investimentos, IRPF e como abrir uma empresa.",
+      "housing": "Alugar, comprar e os gastos da casa.",
+      "cars": "Carros e motos usados, licenciamento, gasolina e passagem.",
+      "work": "Salário, licenças, demissão e aposentadoria.",
+      "consumer": "Quanto custam as coisas hoje, loja por loja.",
+      "imports": "Franquia, alfândega, couriers e importar.",
+      "claims": "UTE, OSE, Antel, planos de saúde e como reclamar.",
+      "paperwork": "Identidade, passaporte, certidões e carteiras.",
+      "tools": "Conversores, indicadores e diretórios.",
+      "learn": "Guias, glossário e perguntas frequentes.",
+      "news": "Notícias, economia e o que se comenta.",
+      "connect": "API, dados abertos e IA para sua equipe.",
+      "site": "Quem somos, contato e informações legais."
+    },
+    "topics": "Temas",
+    "moreIn": "Mais em {section}",
+    "seeAllIn": "Ver as {n} páginas de {section}",
+    "seeAllCount": "Ver as {n} páginas",
+    "notFound": "Não encontrou?",
+    "searchAll": "Buscar em todo o site"
   },
   "sitemapPage": {
     "h1": "Mapa do site Cambio Uruguay",

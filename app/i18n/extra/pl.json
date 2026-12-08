@@ -1698,11 +1698,16 @@
       "banking": "Banki i karty",
       "credit": "Kredyt i dług",
       "invest": "Inwestowanie, podatki i biznes",
-      "imports": "Zakupy, cło i wysyłka",
-      "consumer": "Mieszkalnictwo, konsumpcja i ochrona",
+      "imports": "Zakupy za granicą",
+      "consumer": "Ceny i produkty",
       "services": "Usługi finansowe",
       "connect": "Dane i połączenia",
-      "site": "Strona"
+      "site": "Strona",
+      "housing": "Domy i wynajem",
+      "cars": "Samochody i transport",
+      "work": "Praca, płaca i BPS",
+      "claims": "Media i skargi",
+      "paperwork": "Papierkowa robota i dokumenty"
     },
     "action": {
       "theme": "Zmień motyw (aktualny: {mode})",
@@ -1975,7 +1980,37 @@
     "origenDelTrafico": "Skąd pochodzą goście",
     "fondoDeSolidaridad": "Fondo de Solidaridad (opłata za studia)",
     "iass": "IASS (podatek od dochodów emerytalnych)",
-    "trabajoZafral": "Praca sezonowa (zafral)"
+    "trabajoZafral": "Praca sezonowa (zafral)",
+    "cluster": {
+      "money": "Twoje pieniądze",
+      "life": "Życie codzienne",
+      "more": "Narzędzia i witryna"
+    },
+    "sectionBlurb": {
+      "market": "Dolar dzisiaj, jego historia i co nim kieruje.",
+      "houses": "Gdzie wymienić: domy, oddziały i godziny otwarcia.",
+      "banking": "Banki, karty, zniżki i konta.",
+      "credit": "Pożyczki, raty i jak wyjść z długów.",
+      "invest": "Inwestycje, podatek dochodowy i zakładanie firmy.",
+      "housing": "Wynajem, kupno i koszty utrzymania domu.",
+      "cars": "Używane samochody i motocykle, podatek od pojazdów, paliwo i bilety autobusowe.",
+      "work": "Płaca, urlop, zwolnienie i emerytura.",
+      "consumer": "Ile rzeczy kosztują dzisiaj, porównaj ceny w poszczególnych sklepach.",
+      "imports": "Limity bezcłowe, cło, kurierzy i import.",
+      "claims": "UTE, OSE, Antel, dostawcy usług medycznych i jak składać skargi.",
+      "paperwork": "Dowód osobisty, paszport, certyfikaty i zezwolenia.",
+      "tools": "Konwertery, wskaźniki i katalogi.",
+      "learn": "Przewodniki, słownik i często zadawane pytania.",
+      "news": "Wiadomości, gospodarka i tematy, o których mówią ludzie.",
+      "connect": "API, otwarte dane i sztuczna inteligencja dla Twojego zespołu.",
+      "site": "O nas, kontakt i informacje prawne."
+    },
+    "topics": "Tematy",
+    "moreIn": "Więcej w {section}",
+    "seeAllIn": "Zobacz wszystkie strony {n} w {section}",
+    "seeAllCount": "Zobacz wszystkie strony {n}",
+    "notFound": "Nie możesz znaleźć?",
+    "searchAll": "Przeszukaj całą witrynę"
   },
   "sitemapPage": {
     "h1": "Mapa witryny Cambio Uruguay",

@@ -1698,11 +1698,16 @@
       "banking": "Banke i kartice",
       "credit": "Kredit i dug",
       "invest": "Ulaganje, porezi i poslovanje",
-      "imports": "Kupovina, carina i dostava",
-      "consumer": "Stanovanje, potrošači i zaštita",
+      "imports": "Kupnja iz inozemstva",
+      "consumer": "Cijene i proizvodi",
       "services": "Financijske usluge",
       "connect": "Podaci i veze",
-      "site": "Stranica"
+      "site": "Stranica",
+      "housing": "Kuće i najam",
+      "cars": "Automobili i prijevoz",
+      "work": "Posao, plaća i BPS",
+      "claims": "Komunalne usluge i pritužbe",
+      "paperwork": "Papirologija i dokumenti"
     },
     "action": {
       "theme": "Promijeni temu (trenutna: {mode})",
@@ -1975,7 +1980,37 @@
     "origenDelTrafico": "Odakle dolaze posjetitelji",
     "fondoDeSolidaridad": "Fondo de Solidaridad (naknada za diplomirane studente)",
     "iass": "IASS (porez na dohodak od mirovine)",
-    "trabajoZafral": "Sezonski (zafral) rad"
+    "trabajoZafral": "Sezonski (zafral) rad",
+    "cluster": {
+      "money": "Tvoj novac",
+      "life": "Svakodnevni život",
+      "more": "Alati i web-mjesto"
+    },
+    "sectionBlurb": {
+      "market": "Dolar danas, njegova povijest i što ga pokreće.",
+      "houses": "Gdje zamijeniti: kuće, poslovnice i radno vrijeme.",
+      "banking": "Banke, kartice, popusti i računi.",
+      "credit": "Krediti, rate i kako se riješiti duga.",
+      "invest": "Ulaganja, porez na dohodak i osnivanje tvrtke.",
+      "housing": "Najam, kupnja i troškovi kuće.",
+      "cars": "Rabljeni automobili i motocikli, porez na vozila, gorivo i cijene autobusnih karata.",
+      "work": "Plaća, dopust, otkaz i mirovina.",
+      "consumer": "Koliko stvari danas koštaju, trgovina po trgovina.",
+      "imports": "Bescarinski popust, carina, kurirske službe i uvoz.",
+      "claims": "UTE, OSE, Antel, pružatelji zdravstvenih usluga i kako se žaliti.",
+      "paperwork": "Osobna iskaznica, putovnica, potvrde i dozvole.",
+      "tools": "Pretvarači, indikatori i direktoriji.",
+      "learn": "Vodiči, glosar i često postavljana pitanja.",
+      "news": "Vijesti, gospodarstvo i ono o čemu ljudi pričaju.",
+      "connect": "API, otvoreni podaci i umjetna inteligencija za vaš tim.",
+      "site": "O nama, kontakt i pravne informacije."
+    },
+    "topics": "Teme",
+    "moreIn": "Više u {section}",
+    "seeAllIn": "Pogledajte sve {n} stranice u {section}",
+    "seeAllCount": "Pogledajte sve {n} stranice",
+    "notFound": "Ne možete pronaći?",
+    "searchAll": "Pretražite cijelu stranicu"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay mapa stranice",

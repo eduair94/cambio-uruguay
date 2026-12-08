@@ -1698,11 +1698,16 @@
       "banking": "Banques et cartes",
       "credit": "Crédit et dette",
       "invest": "Investissement, impôts et entreprises",
-      "imports": "Achats, douanes et expédition",
-      "consumer": "Logement, consommation et protection",
+      "imports": "Achat à l'étranger",
+      "consumer": "Prix et produits",
       "services": "Services financiers",
       "connect": "Données et connexions",
-      "site": "Site"
+      "site": "Site",
+      "housing": "Logements et locations",
+      "cars": "Voitures et transports",
+      "work": "Travaillez, payez et BPS",
+      "claims": "Services publics et réclamations",
+      "paperwork": "Documents et papiers"
     },
     "action": {
       "theme": "Changer de thème (actuel : {mode})",
@@ -1975,7 +1980,37 @@
     "origenDelTrafico": "D'où viennent les visiteurs ?",
     "fondoDeSolidaridad": "Fondo de Solidaridad (prélèvement pour les diplômés)",
     "iass": "IASS (impôt sur le revenu des pensions)",
-    "trabajoZafral": "Travail saisonnier (zafral)"
+    "trabajoZafral": "Travail saisonnier (zafral)",
+    "cluster": {
+      "money": "Votre argent",
+      "life": "La vie quotidienne",
+      "more": "Outils et site"
+    },
+    "sectionBlurb": {
+      "market": "Le dollar aujourd'hui : son histoire et ses facteurs d'influence.",
+      "houses": "Où effectuer le change : adresses des bureaux, des agences et horaires d’ouverture.",
+      "banking": "Banques, cartes, remises et comptes.",
+      "credit": "Prêts, mensualités et comment se désendetter.",
+      "invest": "Investissements, impôt sur le revenu et création d'entreprise.",
+      "housing": "Location, achat et coûts d'un logement.",
+      "cars": "Voitures et motos d'occasion, taxe sur les véhicules, carburant et titres de transport en bus.",
+      "work": "Rémunération, congés, licenciement et retraite.",
+      "consumer": "Voici les prix des articles aujourd'hui, magasin par magasin.",
+      "imports": "Franchise douanière, douanes, coursiers et importation.",
+      "claims": "UTE, OSE, Antel, les prestataires de soins de santé et comment porter plainte.",
+      "paperwork": "Carte d'identité, passeport, certificats et permis.",
+      "tools": "Convertisseurs, indicateurs et répertoires.",
+      "learn": "Guides, glossaire et foire aux questions.",
+      "news": "L'actualité, l'économie et les sujets de conversation.",
+      "connect": "API, données ouvertes et IA pour votre équipe.",
+      "site": "À propos de nous, contact et mentions légales."
+    },
+    "topics": "Sujets",
+    "moreIn": "Plus d'informations sur {section}",
+    "seeAllIn": "Voir toutes les pages {n} dans {section}",
+    "seeAllCount": "Voir toutes les pages {n}",
+    "notFound": "Vous ne le trouvez pas ?",
+    "searchAll": "Rechercher sur l'ensemble du site"
   },
   "sitemapPage": {
     "h1": "Plan du site Cambio Uruguay",

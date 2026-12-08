@@ -1698,11 +1698,16 @@
       "banking": "Bank dan kartu",
       "credit": "Kredit dan hutang",
       "invest": "Investasi, pajak, dan bisnis",
-      "imports": "Belanja, bea cukai, dan pengiriman",
-      "consumer": "Perumahan, konsumen, dan perlindungan",
+      "imports": "Membeli dari luar negeri",
+      "consumer": "Harga dan produk",
       "services": "Layanan keuangan",
       "connect": "Data dan koneksi",
-      "site": "Lokasi"
+      "site": "Lokasi",
+      "housing": "Rumah dan sewa",
+      "cars": "Mobil dan transportasi",
+      "work": "Pekerjaan, gaji, dan BPS",
+      "claims": "Layanan publik dan pengaduan",
+      "paperwork": "Surat-surat dan dokumen"
     },
     "action": {
       "theme": "Tema Switch (saat ini: {mode})",
@@ -1975,7 +1980,37 @@
     "origenDelTrafico": "Dari mana pengunjung berasal",
     "fondoDeSolidaridad": "Fondo de Solidaridad (retribusi pascasarjana)",
     "iass": "IASS (pajak penghasilan pensiun)",
-    "trabajoZafral": "Pekerjaan musiman (zafral)"
+    "trabajoZafral": "Pekerjaan musiman (zafral)",
+    "cluster": {
+      "money": "Uangmu",
+      "life": "Kehidupan sehari-hari",
+      "more": "Alat dan situs"
+    },
+    "sectionBlurb": {
+      "market": "Nilai tukar dolar saat ini, sejarahnya, dan faktor-faktor yang memengaruhinya.",
+      "houses": "Tempat penukaran: kantor, cabang, dan jam buka.",
+      "banking": "Bank, kartu, diskon, dan rekening.",
+      "credit": "Pinjaman, cicilan, dan cara keluar dari jerat utang.",
+      "invest": "Investasi, pajak penghasilan, dan pendirian perusahaan.",
+      "housing": "Menyewa, membeli, dan biaya sebuah rumah.",
+      "cars": "Mobil dan sepeda motor bekas, pajak kendaraan, bahan bakar, dan ongkos bus.",
+      "work": "Gaji, cuti, pemberhentian kerja, dan pensiun.",
+      "consumer": "Harga barang-barang hari ini, toko demi toko.",
+      "imports": "Jatah bebas bea, bea cukai, kurir, dan impor.",
+      "claims": "UTE, OSE, Antel, penyedia layanan kesehatan, dan cara mengajukan keluhan.",
+      "paperwork": "Kartu identitas, paspor, sertifikat, dan izin.",
+      "tools": "Konverter, indikator, dan direktori.",
+      "learn": "Panduan, glosarium, dan pertanyaan yang sering diajukan.",
+      "news": "Berita, ekonomi, dan hal-hal yang sedang dibicarakan orang.",
+      "connect": "API, data terbuka, dan AI untuk tim Anda.",
+      "site": "Tentang kami, kontak, dan hukum."
+    },
+    "topics": "Topik",
+    "moreIn": "Selengkapnya di {section}",
+    "seeAllIn": "Lihat semua halaman {n} di {section}",
+    "seeAllCount": "Lihat semua halaman {n}",
+    "notFound": "Tidak dapat menemukannya?",
+    "searchAll": "Cari di seluruh situs"
   },
   "sitemapPage": {
     "h1": "Peta situs Cambio Uruguay",

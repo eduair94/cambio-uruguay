@@ -1698,11 +1698,16 @@
       "banking": "Pankit ja kortit",
       "credit": "Luotto ja velka",
       "invest": "Sijoittaminen, verotus ja liiketoiminta",
-      "imports": "Ostokset, tulli ja toimitus",
-      "consumer": "Asuminen, kuluttaja ja suojelu",
+      "imports": "Ostaminen ulkomailta",
+      "consumer": "Hinnat ja tuotteet",
       "services": "Rahoituspalvelut",
       "connect": "Data ja yhteydet",
-      "site": "Sivusto"
+      "site": "Sivusto",
+      "housing": "Asunnot ja vuokraus",
+      "cars": "Autot ja liikenne",
+      "work": "Työ, palkka ja BPS",
+      "claims": "Apuohjelmat ja valitukset",
+      "paperwork": "Paperityöt ja asiakirjat"
     },
     "action": {
       "theme": "Vaihda teemaa (nykyinen: {mode})",
@@ -1975,7 +1980,37 @@
     "origenDelTrafico": "Mistä vierailijat tulevat",
     "fondoDeSolidaridad": "Fondo de Solidaridad (tutkinnon suorittaneiden maksu)",
     "iass": "IASS (eläketulovero)",
-    "trabajoZafral": "Kausityö (zafral)"
+    "trabajoZafral": "Kausityö (zafral)",
+    "cluster": {
+      "money": "Rahasi",
+      "life": "Arkielämä",
+      "more": "Työkalut ja sivusto"
+    },
+    "sectionBlurb": {
+      "market": "Dollari tänään, sen historia ja mikä sitä liikuttaa.",
+      "houses": "Missä vaihtaa: talot, konttorit ja aukioloajat.",
+      "banking": "Pankit, kortit, alennukset ja tilit.",
+      "credit": "Lainat, osamaksut ja miten päästä veloista eroon.",
+      "invest": "Sijoitukset, tuloverotus ja yrityksen perustaminen.",
+      "housing": "Vuokraaminen, ostaminen ja asunnon kustannukset.",
+      "cars": "Käytetyt autot ja moottoripyörät, ajoneuvovero, polttoaine ja bussiliput.",
+      "work": "Palkka, loma, irtisanominen ja eläkkeelle siirtyminen.",
+      "consumer": "Mitä asiat maksavat tänään, kauppa kaupalta.",
+      "imports": "Veroton myyntimäärä, tulli, kuriiripalvelut ja tuonti.",
+      "claims": "UTE, OSE, Antel, terveydenhuollon tarjoajat ja valitusohjeet.",
+      "paperwork": "Henkilökortti, passi, todistukset ja luvat.",
+      "tools": "Muuntimet, indikaattorit ja hakemistot.",
+      "learn": "Oppaat, sanasto ja usein kysytyt kysymykset.",
+      "news": "Uutiset, talous ja mistä ihmiset puhuvat.",
+      "connect": "API, avoin data ja tekoäly tiimillesi.",
+      "site": "Tietoa meistä, yhteystiedot ja lakiasiat."
+    },
+    "topics": "Aiheet",
+    "moreIn": "Lisää {section}:ssa",
+    "seeAllIn": "Katso kaikki {n}-sivut {section}:ssä",
+    "seeAllCount": "Katso kaikki {n}-sivut",
+    "notFound": "Eikö sitä löydy?",
+    "searchAll": "Hae koko sivustolta"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay-sivustokartta",

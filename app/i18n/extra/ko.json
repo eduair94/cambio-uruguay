@@ -1698,11 +1698,16 @@
       "banking": "은행과 카드",
       "credit": "신용과 부채",
       "invest": "투자, 세금 및 사업",
-      "imports": "쇼핑, 통관 및 배송",
-      "consumer": "주택, 소비자 및 보호",
+      "imports": "해외에서 구매하기",
+      "consumer": "가격 및 제품",
       "services": "금융 서비스",
       "connect": "데이터 및 연결",
-      "site": "대지"
+      "site": "대지",
+      "housing": "주택 및 임대",
+      "cars": "자동차 및 교통",
+      "work": "일, 급여 및 BPS",
+      "claims": "공공 서비스 및 불만 사항",
+      "paperwork": "서류 및 문서"
     },
     "action": {
       "theme": "스위치 테마(현재: {mode})",
@@ -1975,7 +1980,37 @@
     "origenDelTrafico": "방문객들이 오는 곳",
     "fondoDeSolidaridad": "Fondo de Solidaridad(졸업세)",
     "iass": "IASS(연금소득세)",
-    "trabajoZafral": "계절별 (zafral) 작업"
+    "trabajoZafral": "계절별 (zafral) 작업",
+    "cluster": {
+      "money": "당신의 돈",
+      "life": "일상생활",
+      "more": "도구 및 사이트"
+    },
+    "sectionBlurb": {
+      "market": "오늘날 달러의 가치, 그 역사, 그리고 달러 환율을 움직이는 요인들.",
+      "houses": "환전 장소: 지점, 영업 시간 및 가맹점 정보.",
+      "banking": "은행, 카드, 할인 및 계좌.",
+      "credit": "대출, 할부, 그리고 빚에서 벗어나는 방법.",
+      "invest": "투자, 소득세 및 회사 설립.",
+      "housing": "주택 임대, 구매 및 관련 비용.",
+      "cars": "중고차 및 오토바이, 차량세, 연료비 및 버스 요금.",
+      "work": "급여, 휴가, 해고 및 퇴직.",
+      "consumer": "오늘 각 상점별 물가를 알아보세요.",
+      "imports": "면세 한도, 세관, 택배 및 수입.",
+      "claims": "UTE, OSE, Antel, 의료 서비스 제공업체 및 불만 제기 방법.",
+      "paperwork": "신분증, 여권, 증명서 및 허가증.",
+      "tools": "변환기, 표시기 및 디렉토리.",
+      "learn": "가이드, 용어집 및 자주 묻는 질문.",
+      "news": "뉴스, 경제, 그리고 사람들이 이야기하는 주제들.",
+      "connect": "API, 오픈 데이터 및 AI를 활용하여 팀을 지원하세요.",
+      "site": "회사 소개, 연락처 및 법적 고지 사항."
+    },
+    "topics": "주제",
+    "moreIn": "{section}에서 더 자세히 알아보세요.",
+    "seeAllIn": "{section}에서 {n}의 모든 페이지를 확인하세요",
+    "seeAllCount": "{n} 페이지 전체 보기",
+    "notFound": "못 찾으셨나요?",
+    "searchAll": "사이트 전체를 검색하세요"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay 사이트맵",

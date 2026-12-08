@@ -93,15 +93,16 @@
           {{ navLabel(item) }}
         </VBtn>
 
-        <!-- "Más" is grouped by section rather than a flat list of links. The
-             panel is a mega-menu of `MEGA_MENU_COLUMNS` explicit columns (not a
-             single-column VList) so 11 sections / ~56 links reflow into short
-             columns instead of one column behind a ~78vh scrollbar. Columns are
-             pre-balanced by entry count (see `bucketIntoColumns` below) rather
-             than left to CSS `columns: N`, whose auto-balance heuristic proved
-             ~20% less even than a plain greedy bin-pack against this section's
-             very uneven section sizes (3 to 8 entries each). -->
-        <VMenu location="bottom start" transition="slide-y-transition">
+        <!-- "Más" opens a panel of topics (components/NavMoreMenu.vue): a rail of the 17 topics
+             and the chosen topic's key pages, never the whole site at once. The panel closes
+             itself on a link (it navigates through one delegated handler), so the menu keeps
+             its content open on clicks inside it: picking a topic must not close it. -->
+        <VMenu
+          v-model="moreOpen"
+          location="bottom start"
+          transition="slide-y-transition"
+          :close-on-content-click="false"
+        >
           <template #activator="{ props, isActive }">
             <VBtn
               v-bind="props"
@@ -114,50 +115,12 @@
               <VIcon end size="small">mdi-chevron-down</VIcon>
             </VBtn>
           </template>
-          <div class="mega-menu">
-            <nav class="mega-menu__grid" :aria-label="$t('navMore')">
-              <div v-for="(column, ci) in megaMenuColumns" :key="ci" class="mega-menu__col">
-                <div v-for="section in column" :key="section.id" class="mega-menu__section">
-                  <p class="mega-menu__heading">{{ $t(section.titleKey) }}</p>
-                  <ul class="cu-list-reset">
-                    <li v-for="entry in section.entries" :key="entry.to ?? entry.href">
-                      <NuxtLink
-                        v-if="entry.to"
-                        :to="localePath(entry.to)"
-                        class="mega-menu__link"
-                        :class="{ 'mega-menu__link--active': isActiveRoute(entry.to) }"
-                      >
-                        <VIcon size="18" class="mega-menu__icon">{{ entry.icon }}</VIcon>
-                        <span class="mega-menu__label">{{ $t(entry.labelKey) }}</span>
-                        <span
-                          v-if="entry.fresh"
-                          class="mega-menu__live"
-                          :title="$t('nav.liveDataHint')"
-                          :aria-label="$t('nav.liveDataHint')"
-                        />
-                      </NuxtLink>
-                      <a
-                        v-else
-                        :href="entry.href"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="mega-menu__link"
-                      >
-                        <VIcon size="18" class="mega-menu__icon">{{ entry.icon }}</VIcon>
-                        <span class="mega-menu__label">{{ $t(entry.labelKey) }}</span>
-                      </a>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </nav>
-            <div class="mega-menu__footer">
-              <NuxtLink :to="localePath('/mapa-del-sitio')" class="mega-menu__all">
-                {{ $t('nav.viewFullSitemap') }}
-                <VIcon size="16">mdi-arrow-right</VIcon>
-              </NuxtLink>
-            </div>
-          </div>
+          <NavMoreMenu
+            :open="moreOpen"
+            :search-href="searchHref"
+            @close="moreOpen = false"
+            @search="onMoreSearch"
+          />
         </VMenu>
       </nav>
 
@@ -293,7 +256,7 @@ import { useLoadingStore } from '~/stores/loading'
 import { normalizeAdPath } from '~/utils/ads'
 import { isNavPathActive } from '~/utils/navActive'
 import { authorReference } from '~/utils/authorEntity'
-import { NAV_SECTIONS, type NavEntry, type NavSection } from '~/utils/siteNav'
+import { NAV_SECTIONS, type NavEntry } from '~/utils/siteNav'
 import { feedDiscoveryLinks } from '~/utils/publicFeeds'
 
 const route = useRoute()
@@ -351,13 +314,17 @@ onScopeDispose(() => {
   removeAfterEach()
 })
 
-// Watch for route changes and ensure drawer is closed
+// The «Más» panel (components/NavMoreMenu.vue).
+const moreOpen = ref(false)
+
+// Watch for route changes and ensure the drawer and the «Más» panel are closed
 watch(
   () => route.path,
   () => {
     if (drawer.value) {
       drawer.value = false
     }
+    moreOpen.value = false
   }
 )
 
@@ -365,7 +332,7 @@ watch(
 const isActiveRoute = (path: string) => isNavPathActive(route.path, path)
 
 // Every navigation surface below is a projection of NAV_SECTIONS (app/utils/siteNav.ts):
-// the inline bar, the grouped "Más" menu, the mobile drawer and the footer. Add a
+// the inline bar, the «Más» topics panel, the mobile drawer and the footer. Add a
 // page there and it appears in all of them; a page that is in none fails the
 // `siteNav-coverage` unit test.
 const { t } = useI18n()
@@ -374,46 +341,6 @@ const navRow = ref<HTMLElement | null>(null)
 const navActions = ref<HTMLElement | null>(null)
 const navBar = computed(() => navRow.value?.parentElement ?? null)
 const { cramped: navCramped } = useNavFits(navRow, navBar, navActions)
-const moreGroups = computed(() =>
-  NAV_SECTIONS.map(s => ({ ...s, entries: s.entries.filter(e => !e.primary) })).filter(
-    s => s.entries.length > 0
-  )
-)
-
-/**
- * Split sections into `columnCount` columns balanced by entry count (a header
- * plus one row per entry), longest section first (LPT scheduling) so no
- * single column ends up disproportionately tall. Columns keep each section's
- * relative order intact and are themselves ordered by their earliest section,
- * so column 1 still opens with whatever leads `NAV_SECTIONS`.
- */
-function bucketIntoColumns(sections: readonly NavSection[], columnCount: number) {
-  const weighted = sections.map((section, index) => ({
-    section,
-    index,
-    weight: section.entries.length + 1,
-  }))
-  const byWeightDesc = [...weighted].sort((a, b) => b.weight - a.weight)
-  const columns = Array.from({ length: columnCount }, () => ({
-    items: [] as typeof weighted,
-    total: 0,
-  }))
-  for (const item of byWeightDesc) {
-    const shortest = columns.reduce((min, col) => (col.total < min.total ? col : min))
-    shortest.items.push(item)
-    shortest.total += item.weight
-  }
-  return columns
-    .map(col => ({
-      minIndex: Math.min(...col.items.map(item => item.index)),
-      sections: col.items.sort((a, b) => a.index - b.index).map(item => item.section),
-    }))
-    .sort((a, b) => a.minIndex - b.minIndex)
-    .map(col => col.sections)
-}
-
-const MEGA_MENU_COLUMNS = 4
-const megaMenuColumns = computed(() => bucketIntoColumns(moreGroups.value, MEGA_MENU_COLUMNS))
 const navLabel = (entry: NavEntry): string => t(entry.labelKey)
 
 // Search palette. `paletteActivated` defers loading the component (and, inside
@@ -453,6 +380,12 @@ function onSearchTrigger(event: MouseEvent) {
   event.preventDefault()
   drawer.value = false
   openPalette()
+}
+
+/** The panel's own search link: close the panel, then the usual trigger. */
+function onMoreSearch(event: MouseEvent) {
+  moreOpen.value = false
+  onSearchTrigger(event)
 }
 
 // Only Ctrl/⌘+K. A bare «/» used to open the search too, and a single-key shortcut fires by
@@ -685,164 +618,6 @@ useSchemaOrg([
 .nav-btn--active {
   color: var(--cu-info-ink) !important;
   background-color: rgba(var(--v-theme-info), 0.12) !important;
-}
-
-/* "Más" mega-menu panel. `megaMenuColumns` (default.vue script) pre-balances
-   sections into MEGA_MENU_COLUMNS real columns, so the panel stays a few
-   short columns tall instead of a single ~57-row column capped at 78vh
-   behind a scrollbar. A max-height + scroll is kept only as a safety net for
-   short viewports. */
-.mega-menu {
-  width: min(880px, 92vw);
-  max-height: 88vh;
-  overflow-y: auto;
-  padding: 18px 22px 12px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background-color: rgb(var(--v-theme-surface));
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32);
-}
-
-.mega-menu__grid {
-  display: flex;
-  align-items: flex-start;
-  gap: 24px;
-}
-
-.mega-menu__col {
-  display: flex;
-  flex: 1 1 0;
-  min-width: 0;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.mega-menu__section {
-  min-width: 0;
-}
-
-.mega-menu__heading {
-  margin: 0 0 6px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  opacity: 0.55;
-}
-
-.mega-menu__link {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-  border-radius: 8px;
-  color: inherit;
-  text-decoration: none;
-  font-size: 0.86rem;
-  line-height: 1.3;
-  transition: background-color 0.15s ease;
-}
-
-.mega-menu__icon {
-  flex: 0 0 auto;
-  opacity: 0.7;
-}
-
-.mega-menu__label {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.mega-menu__link:hover,
-.mega-menu__link:focus-visible {
-  background-color: rgba(255, 255, 255, 0.08);
-}
-
-.mega-menu__link:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-info));
-  outline-offset: -2px;
-}
-
-.mega-menu__link--active {
-  color: rgb(var(--v-theme-info));
-  background-color: rgba(var(--v-theme-info), 0.12);
-}
-
-/* Live-data signal: a quiet pulse on the ~1 in 4 links backed by data that
-   updates on its own (rates, scraped news, daily-refreshed rankings), so
-   "fresh" isn't just internal sitemap metadata — it tells the visitor which
-   destinations are worth a second look today. */
-.mega-menu__live {
-  flex: 0 0 auto;
-  width: 6px;
-  height: 6px;
-  margin-inline-start: 4px;
-  border-radius: 50%;
-  background-color: rgb(var(--v-theme-info));
-  animation: mega-menu-live-pulse 2.2s ease-in-out infinite;
-}
-
-@keyframes mega-menu-live-pulse {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: scale(0.85);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.15);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mega-menu__live {
-    animation: none;
-  }
-}
-
-.mega-menu__footer {
-  margin-top: 4px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  display: flex;
-  justify-content: flex-end;
-}
-
-.mega-menu__all {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 6px;
-  border-radius: 8px;
-  color: rgb(var(--v-theme-info));
-  text-decoration: none;
-  font-size: 0.82rem;
-  font-weight: 600;
-}
-
-.mega-menu__all:hover,
-.mega-menu__all:focus-visible {
-  text-decoration: var(--cu-link-hover, underline);
-}
-
-.v-theme--light .mega-menu {
-  border-color: #e3e6ea;
-  box-shadow: 0 16px 40px rgba(20, 25, 40, 0.14);
-}
-
-.v-theme--light .mega-menu__heading {
-  border-bottom-color: #e3e6ea;
-}
-
-.v-theme--light .mega-menu__link:hover,
-.v-theme--light .mega-menu__link:focus-visible {
-  background-color: rgba(0, 0, 0, 0.05);
-}
-
-.v-theme--light .mega-menu__footer {
-  border-top-color: #e3e6ea;
 }
 
 /* Search triggers. Both reserve their footprint in the SSR HTML so hydration

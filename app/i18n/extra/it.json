@@ -1698,11 +1698,16 @@
       "banking": "Banche e carte",
       "credit": "Credito e debito",
       "invest": "Investimenti, tasse e affari",
-      "imports": "Acquisti, dogana e spedizione",
-      "consumer": "Alloggi, tutela dei consumatori",
+      "imports": "Acquistare dall'estero",
+      "consumer": "Prezzi e prodotti",
       "services": "Servizi finanziari",
       "connect": "Dati e connessioni",
-      "site": "Posizione"
+      "site": "Posizione",
+      "housing": "Case e affitto",
+      "cars": "Automobili e trasporti",
+      "work": "Lavoro, paga e BPS",
+      "claims": "Servizi e reclami",
+      "paperwork": "Documenti e pratiche burocratiche"
     },
     "action": {
       "theme": "Cambia tema (attuale: {mode})",
@@ -1975,7 +1980,37 @@
     "origenDelTrafico": "Da dove provengono i visitatori",
     "fondoDeSolidaridad": "Fondo de Solidaridad (prelievo di laurea)",
     "iass": "IASS (imposta sul reddito da pensione)",
-    "trabajoZafral": "Lavoro stagionale (zafral)"
+    "trabajoZafral": "Lavoro stagionale (zafral)",
+    "cluster": {
+      "money": "I tuoi soldi",
+      "life": "Vita quotidiana",
+      "more": "Strumenti e sito"
+    },
+    "sectionBlurb": {
+      "market": "Il dollaro oggi, la sua storia e i fattori che ne influenzano il valore.",
+      "houses": "Dove effettuare il cambio: indirizzi, filiali e orari di apertura.",
+      "banking": "Banche, carte, sconti e conti.",
+      "credit": "Prestiti, rate e come uscire dai debiti.",
+      "invest": "Investimenti, imposte sul reddito e costituzione di una società.",
+      "housing": "Affitto, acquisto e costi di una casa.",
+      "cars": "Auto e moto usate, tassa di circolazione, carburante e biglietti dell'autobus.",
+      "work": "Retribuzione, ferie, licenziamento e pensionamento.",
+      "consumer": "Quanto costano le cose oggi, negozio per negozio.",
+      "imports": "Franchigia doganale, spese doganali, corrieri e importazione.",
+      "claims": "UTE, OSE, Antel, fornitori di servizi sanitari e come presentare un reclamo.",
+      "paperwork": "Carta d'identità, passaporto, certificati e permessi.",
+      "tools": "Convertitori, indicatori e directory.",
+      "learn": "Guide, glossario e domande frequenti.",
+      "news": "Notizie, economia e argomenti di cui si parla.",
+      "connect": "API, dati aperti e intelligenza artificiale per il tuo team.",
+      "site": "Chi siamo, contatti e note legali."
+    },
+    "topics": "Argomenti",
+    "moreIn": "Maggiori informazioni in {section}",
+    "seeAllIn": "Visualizza tutte le pagine {n} in {section}",
+    "seeAllCount": "Visualizza tutte le pagine di {n}",
+    "notFound": "Non riesci a trovarlo?",
+    "searchAll": "Cerca nell'intero sito"
   },
   "sitemapPage": {
     "h1": "Mappa del sito Cambio Uruguay",

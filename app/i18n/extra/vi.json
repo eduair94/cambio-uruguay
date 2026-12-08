@@ -1698,11 +1698,16 @@
       "banking": "Ngân hàng và thẻ",
       "credit": "Tín dụng và nợ",
       "invest": "Đầu tư, thuế và kinh doanh",
-      "imports": "Mua sắm, hải quan và vận chuyển",
-      "consumer": "Nhà ở, người tiêu dùng và bảo vệ",
+      "imports": "Mua hàng từ nước ngoài",
+      "consumer": "Giá cả và sản phẩm",
       "services": "Dịch vụ tài chính",
       "connect": "Dữ liệu và kết nối",
-      "site": "Địa điểm"
+      "site": "Địa điểm",
+      "housing": "Nhà ở và cho thuê",
+      "cars": "Ô tô và phương tiện giao thông",
+      "work": "Làm việc, trả lương và BPS",
+      "claims": "Tiện ích và khiếu nại",
+      "paperwork": "Giấy tờ và tài liệu"
     },
     "action": {
       "theme": "Chuyển đổi chủ đề (hiện tại: {mode})",
@@ -1975,7 +1980,37 @@
     "origenDelTrafico": "Khách du lịch đến từ đâu",
     "fondoDeSolidaridad": "Fondo de Solidaridad (thuế sau đại học)",
     "iass": "IASS (thuế thu nhập hưu trí)",
-    "trabajoZafral": "Công việc thời vụ (zafral)"
+    "trabajoZafral": "Công việc thời vụ (zafral)",
+    "cluster": {
+      "money": "Tiền của bạn",
+      "life": "Cuộc sống thường nhật",
+      "more": "Công cụ và trang web"
+    },
+    "sectionBlurb": {
+      "market": "Đồng đô la hiện nay, lịch sử của nó và những yếu tố tác động đến nó.",
+      "houses": "Địa điểm giao dịch: nhà riêng, chi nhánh và giờ mở cửa.",
+      "banking": "Ngân hàng, thẻ tín dụng, giảm giá và tài khoản.",
+      "credit": "Vay vốn, trả góp và cách thoát khỏi nợ nần.",
+      "invest": "Đầu tư, thuế thu nhập và thành lập công ty.",
+      "housing": "Thuê nhà, mua nhà và chi phí liên quan đến nhà ở.",
+      "cars": "Xe hơi và xe máy đã qua sử dụng, thuế xe, nhiên liệu và giá vé xe buýt.",
+      "work": "Lương, nghỉ phép, sa thải và nghỉ hưu.",
+      "consumer": "Giá cả các mặt hàng hôm nay, theo từng cửa hàng.",
+      "imports": "Miễn thuế, hải quan, phí chuyển phát nhanh và nhập khẩu.",
+      "claims": "UTE, OSE, Antel, các nhà cung cấp dịch vụ y tế và cách thức khiếu nại.",
+      "paperwork": "Chứng minh thư, hộ chiếu, giấy chứng nhận và giấy phép.",
+      "tools": "Bộ chuyển đổi, chỉ báo và thư mục.",
+      "learn": "Hướng dẫn, thuật ngữ và câu hỏi thường gặp.",
+      "news": "Tin tức, kinh tế và những chủ đề mọi người đang bàn tán.",
+      "connect": "API, dữ liệu mở và trí tuệ nhân tạo dành cho nhóm của bạn.",
+      "site": "Về chúng tôi, liên hệ và pháp lý."
+    },
+    "topics": "Chủ đề",
+    "moreIn": "Xem thêm tại {section}",
+    "seeAllIn": "Xem tất cả các trang {n} trong {section}",
+    "seeAllCount": "Xem tất cả các trang {n}",
+    "notFound": "Không tìm thấy à?",
+    "searchAll": "Tìm kiếm trên toàn bộ trang web"
   },
   "sitemapPage": {
     "h1": "Sơ đồ trang web Cambio Uruguay",

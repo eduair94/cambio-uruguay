@@ -1698,11 +1698,16 @@
       "banking": "Bănci și carduri",
       "credit": "Credit și datorii",
       "invest": "Investiții, impozite și afaceri",
-      "imports": "Cumpărături, vamă și transport",
-      "consumer": "Locuințe, consumatori și protecție",
+      "imports": "Cumpărarea din străinătate",
+      "consumer": "Prețuri și produse",
       "services": "Servicii financiare",
       "connect": "Date și conexiuni",
-      "site": "Site"
+      "site": "Site",
+      "housing": "Locuințe și închirieri",
+      "cars": "Mașini și transport",
+      "work": "Muncă, salariu și BPS",
+      "claims": "Utilități și reclamații",
+      "paperwork": "Documente și documente"
     },
     "action": {
       "theme": "Schimbă tema (actuală: {mode})",
@@ -1975,7 +1980,37 @@
     "origenDelTrafico": "De unde provin vizitatorii",
     "fondoDeSolidaridad": "Fondo de Solidaridad (taxa pentru absolvenți)",
     "iass": "IASS (impozit pe venitul din pensii)",
-    "trabajoZafral": "Muncă sezonieră (zafral)"
+    "trabajoZafral": "Muncă sezonieră (zafral)",
+    "cluster": {
+      "money": "Banii tăi",
+      "life": "Viața de zi cu zi",
+      "more": "Instrumente și site"
+    },
+    "sectionBlurb": {
+      "market": "Dolarul astăzi, istoria sa și ce îl mișcă.",
+      "houses": "Unde se poate face schimb valutar: case, sucursale și ore de funcționare.",
+      "banking": "Bănci, carduri, reduceri și conturi.",
+      "credit": "Împrumuturi, rate și cum să scapi de datorii.",
+      "invest": "Investiții, impozit pe venit și înființarea unei companii.",
+      "housing": "Închirierea, cumpărarea și costurile unei locuințe.",
+      "cars": "Mașini și motociclete second-hand, taxă auto, combustibil și bilete de autobuz.",
+      "work": "Salariu, concediu, concediere și pensionare.",
+      "consumer": "Cât costă lucrurile astăzi, magazin cu magazin.",
+      "imports": "Scutire de taxe vamale, vamă, curierat și import.",
+      "claims": "UTE, OSE, Antel, furnizorii de servicii medicale și cum se poate depune o plângere.",
+      "paperwork": "Carte de identitate, pașaport, certificate și permise.",
+      "tools": "Convertoare, indicatori și directoare.",
+      "learn": "Ghiduri, glosar și întrebări frecvente.",
+      "news": "Știri, economie și despre ce vorbesc oamenii.",
+      "connect": "API, date deschise și inteligență artificială pentru echipa ta.",
+      "site": "Despre noi, contact și aspecte legale."
+    },
+    "topics": "Subiecte",
+    "moreIn": "Mai multe în {section}",
+    "seeAllIn": "Vedeți toate paginile {n} din {section}",
+    "seeAllCount": "Vedeți toate paginile {n}",
+    "notFound": "Nu îl găsești?",
+    "searchAll": "Caută pe întregul site"
   },
   "sitemapPage": {
     "h1": "Harta site-ului Cambio Uruguay",

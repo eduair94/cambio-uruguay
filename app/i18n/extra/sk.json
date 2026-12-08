@@ -1698,11 +1698,16 @@
       "banking": "Banky a karty",
       "credit": "Úver a dlh",
       "invest": "Investovanie, dane a podnikanie",
-      "imports": "Nakupovanie, colné poplatky a doprava",
-      "consumer": "Bývanie, spotrebiteľ a ochrana",
+      "imports": "Nákup zo zahraničia",
+      "consumer": "Ceny a produkty",
       "services": "Finančné služby",
       "connect": "Dáta a pripojenia",
-      "site": "Stránka"
+      "site": "Stránka",
+      "housing": "Domy a prenájom",
+      "cars": "Autá a doprava",
+      "work": "Práca, plat a BPS",
+      "claims": "Verejné služby a sťažnosti",
+      "paperwork": "Papierovanie a dokumenty"
     },
     "action": {
       "theme": "Prepnúť tému (aktuálna: {mode})",
@@ -1975,7 +1980,37 @@
     "origenDelTrafico": "Odkiaľ pochádzajú návštevníci",
     "fondoDeSolidaridad": "Fondo de Solidaridad (odvod pre absolventov)",
     "iass": "IASS (daň z príjmu z dôchodku)",
-    "trabajoZafral": "Sezónna (zafral) práca"
+    "trabajoZafral": "Sezónna (zafral) práca",
+    "cluster": {
+      "money": "Vaše peniaze",
+      "life": "Každodenný život",
+      "more": "Nástroje a stránka"
+    },
+    "sectionBlurb": {
+      "market": "Dolár dnes, jeho história a čo ním hýbe.",
+      "houses": "Kde vymeniť: domy, pobočky a otváracie hodiny.",
+      "banking": "Banky, karty, zľavy a účty.",
+      "credit": "Pôžičky, splátky a ako sa zbaviť dlhov.",
+      "invest": "Investície, daň z príjmu a založenie spoločnosti.",
+      "housing": "Prenájom, kúpa a náklady na dom.",
+      "cars": "Ojazdené autá a motocykle, daň z vozidiel, palivo a cestovné autobusom.",
+      "work": "Plat, dovolenka, prepustenie a odchod do dôchodku.",
+      "consumer": "Koľko dnes stoja veci, obchod po obchode.",
+      "imports": "Bezcolné povolenie, clo, kuriérske služby a dovoz.",
+      "claims": "UTE, OSE, Antel, poskytovatelia zdravotnej starostlivosti a ako sa sťažovať.",
+      "paperwork": "Občiansky preukaz, pas, osvedčenia a povolenia.",
+      "tools": "Prevodníky, indikátory a adresáre.",
+      "learn": "Sprievodcovia, glosár a často kladené otázky.",
+      "news": "Správy, ekonomika a to, o čom ľudia hovoria.",
+      "connect": "API, otvorené dáta a umelá inteligencia pre váš tím.",
+      "site": "O nás, kontakt a právne informácie."
+    },
+    "topics": "Témy",
+    "moreIn": "Viac v {section}",
+    "seeAllIn": "Zobraziť všetky stránky {n} v {section}",
+    "seeAllCount": "Zobraziť všetky stránky {n}",
+    "notFound": "Neviete to nájsť?",
+    "searchAll": "Vyhľadať na celej stránke"
   },
   "sitemapPage": {
     "h1": "Mapa stránok Cambio Uruguay",
