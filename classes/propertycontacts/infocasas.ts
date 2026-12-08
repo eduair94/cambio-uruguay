@@ -116,9 +116,7 @@ export async function revealIcPhone(page: Page, timeoutMs = 8000): Promise<{ ans
   };
   page.on("request", listener);
   try {
-    for (let attempt = 0; attempt < 2 && !wa; attempt++) {
-      if (attempt) await sleep(1200);
-      const clicked = await page.evaluate(() => {
+    const clicked = await page.evaluate(() => {
         const card = document.querySelector("[class*=contact]");
         card?.scrollIntoView({ block: "center" });
         const el = [...document.querySelectorAll("button, a")].find(candidate =>
@@ -128,9 +126,9 @@ export async function revealIcPhone(page: Page, timeoutMs = 8000): Promise<{ ans
         el.click();
         return true;
       }).catch(() => false);
-      if (!clicked) break;
-      const deadline = Date.now() + Math.min(timeoutMs, 4000);
-      while (!wa && Date.now() < deadline) await sleep(200);
+    if (clicked) {
+      const deadline = Date.now() + Math.min(timeoutMs, 2800);
+      while (!wa && Date.now() < deadline) await sleep(150);
     }
     if (wa) return { answer: "ui_whatsapp", phone: wa };
 
