@@ -85,6 +85,74 @@ export async function deleteDocs(ids: readonly string[]): Promise<void> {
   if (ids.length) await FbItemPhotoModel.deleteMany({ id: { $in: [...ids] } });
 }
 
+/** Empties the photos of records the prune keeps (their B2 files are already gone). */
+export async function dropPhotos(ids: readonly string[]): Promise<void> {
+  if (ids.length) await FbItemPhotoModel.updateMany({ id: { $in: [...ids] } }, { $set: { photos: [] } });
+}
+
+/**
+ * The directories whose rows outlive a harvest, so a mark set now is what the API filters on until
+ * the next one. The catalogs that are rebuilt whole (autos, motos, computadoras) get the verdict
+ * from their publisher instead.
+ */
+export const LISTING_ROW_COLLECTIONS = ["equiparlistings", "movilidadlistings", "cortacespedlistings"] as const;
+
+export interface ListingRowMark {
+  state: Exclude<FacebookItemState, "live">;
+  since: string;
+}
+
+/** The update for the rows of one item: the mark while it is unavailable, none once it is live. */
+export function markListingRowsUpdate(mark: ListingRowMark | null): Record<string, unknown> {
+  return mark ? { $set: { unavailable: { state: mark.state, since: mark.since } } } : { $unset: { unavailable: "" } };
+}
+
+/**
+ * Marks (or unmarks) the directory rows of one Facebook item, so a sold item leaves the directory
+ * within minutes and not at the next harvest. An id can be in more than one directory. Every
+ * collection is tried even if one fails, and then the failure is thrown: the caller counts it.
+ */
+export async function markListingRows(id: string, mark: ListingRowMark | null): Promise<number> {
+  const db = appConnection().db!;
+  const update = markListingRowsUpdate(mark);
+  let modified = 0;
+  let failure: unknown = null;
+  for (const name of LISTING_ROW_COLLECTIONS) {
+    try {
+      const result = await db.collection(name).updateMany({ listingId: `fb:${id}` }, update);
+      modified += result.modifiedCount;
+    } catch (error) {
+      failure ??= error;
+    }
+  }
+  if (failure) throw failure;
+  return modified;
+}
+
+/**
+ * The Facebook items someone follows (`listing-watch` subscriptions, APP DB `rentalalerts`): they
+ * are re-read daily and their records are never deleted. An unreachable collection reads as "nobody
+ * watches" for this run: the watched lane waits, the rest of the run does not.
+ */
+export async function loadWatchedItemIds(): Promise<Set<string>> {
+  try {
+    const rows = await appConnection()
+      .db!.collection("rentalalerts")
+      .find({ kind: "listing-watch", active: true }, { projection: { _id: 0, "filters.item": 1 }, maxTimeMS: 30_000 })
+      .toArray();
+    const ids = new Set<string>();
+    for (const row of rows) {
+      const item = (row as { filters?: { item?: unknown } }).filters?.item;
+      if (typeof item === "string" && /^\d{6,20}$/.test(item)) ids.add(item);
+    }
+    return ids;
+  } catch (error) {
+    // Only the error class: a driver message can carry the connection string.
+    console.log(`[fb-photos] sin seguimientos: ${String((error as Error)?.name || "Error")}`);
+    return new Set();
+  }
+}
+
 export async function readRunState(): Promise<Record<string, unknown> | null> {
   return appConnection().db!.collection(META).findOne({ key: "state" });
 }
