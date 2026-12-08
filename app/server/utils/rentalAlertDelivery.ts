@@ -154,6 +154,10 @@ const WATCH_COPY: Record<
     reserved: string
     soldCount: (n: number) => string
     reservedCount: (n: number) => string
+    /** The push names the advert: «Se vendió: <título>». */
+    soldPrefix: string
+    reservedPrefix: string
+    more: (n: number) => string
     intro: string
     soldNote: string
     reservedNote: string
@@ -167,6 +171,9 @@ const WATCH_COPY: Record<
     reserved: 'Reservaron un aviso que seguías',
     soldCount: n => (n === 1 ? '1 aviso se vendió' : `${n} avisos se vendieron`),
     reservedCount: n => (n === 1 ? '1 aviso reservado' : `${n} avisos reservados`),
+    soldPrefix: 'Se vendió',
+    reservedPrefix: 'Lo reservaron',
+    more: n => `y ${n} más`,
     intro: 'Un aviso de Facebook Marketplace que seguías cambió de estado.',
     soldNote: 'Como se vendió, dejamos de seguirlo: no vas a recibir más avisos sobre él.',
     reservedNote: 'Una reserva puede caerse: si después se vende, te avisamos.',
@@ -180,6 +187,9 @@ const WATCH_COPY: Record<
     reserved: 'A listing you were following was reserved',
     soldCount: n => (n === 1 ? '1 listing sold' : `${n} listings sold`),
     reservedCount: n => (n === 1 ? '1 listing reserved' : `${n} listings reserved`),
+    soldPrefix: 'Sold',
+    reservedPrefix: 'Reserved',
+    more: n => `and ${n} more`,
     intro: 'A Facebook Marketplace listing you were following changed status.',
     soldNote: 'Since it sold, we stopped following it: you will not get more notices about it.',
     reservedNote: 'A reservation can fall through: if it sells later, we will tell you.',
@@ -193,6 +203,9 @@ const WATCH_COPY: Record<
     reserved: 'Um anúncio que você seguia foi reservado',
     soldCount: n => (n === 1 ? '1 anúncio vendido' : `${n} anúncios vendidos`),
     reservedCount: n => (n === 1 ? '1 anúncio reservado' : `${n} anúncios reservados`),
+    soldPrefix: 'Vendido',
+    reservedPrefix: 'Reservado',
+    more: n => `e mais ${n}`,
     intro: 'Um anúncio do Facebook Marketplace que você seguia mudou de status.',
     soldNote: 'Como foi vendido, deixamos de segui-lo: você não receberá mais avisos sobre ele.',
     reservedNote: 'Uma reserva pode não se concretizar: se for vendido depois, avisaremos.',
@@ -229,6 +242,25 @@ export function rentalAlertCountLine(locale: Locale, candidates: RentalAlertCand
   return [fresh ? COUNTS[locale].fresh(fresh) : '', drops ? COUNTS[locale].drops(drops) : '']
     .filter(Boolean)
     .join(' · ')
+}
+
+/**
+ * The push body of a followed advert: «Se vendió: <título>». A person can follow 60 adverts and the
+ * push opens the directory, not the advert, so the notice itself has to say which one. The sold one
+ * leads when there is one (it is what the title announces); more events add «y N más». A candidate
+ * without a title falls back to the count line.
+ */
+export function listingWatchPushLine(locale: Locale, candidates: RentalAlertCandidate[]): string {
+  const lead =
+    candidates.find(item => item.watchState === 'sold') ?? candidates.find(item => item.watchState)
+  // By code point, so an emoji at the limit is never cut in half.
+  const title = Array.from(plain(lead?.title, 400).replace(/\s+/g, ' ').trim())
+    .slice(0, 120)
+    .join('')
+  if (!lead?.watchState || !title) return rentalAlertCountLine(locale, candidates)
+  const copy = WATCH_COPY[locale]
+  const head = `${lead.watchState === 'sold' ? copy.soldPrefix : copy.reservedPrefix}: ${title}`
+  return candidates.length > 1 ? `${head} ${copy.more(candidates.length - 1)}` : head
 }
 
 export function rentalAlertTitle(
@@ -439,7 +471,10 @@ export async function deliverRentalAlertChannel(input: {
       .lean()
     if (!registrations.length) return { status: 'unavailable', reason: 'no_push_device' }
     const title = rentalAlertTitle(alert, candidates)
-    const body = rentalAlertCountLine(localeOf(alert), candidates)
+    const body =
+      alert.kind === 'listing-watch'
+        ? listingWatchPushLine(localeOf(alert), candidates)
+        : rentalAlertCountLine(localeOf(alert), candidates)
     const tag = `rental-${createHash('sha256').update(deliveryId).digest('hex').slice(0, 32)}`
     const outcomes: Array<'sent' | 'invalid' | 'failed' | 'uncertain'> = []
     for (const device of registrations) {

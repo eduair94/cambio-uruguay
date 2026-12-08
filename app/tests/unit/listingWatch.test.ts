@@ -33,7 +33,11 @@ import {
   refreshRentalAlertIndex,
 } from '../../server/utils/rentalAlertIndex'
 import { endListingWatchIfSold, rentalAlertCursor } from '../../server/utils/rentalAlertRunner'
-import { deliverRentalAlertChannel, rentalAlertEmail } from '../../server/utils/rentalAlertDelivery'
+import {
+  deliverRentalAlertChannel,
+  listingWatchPushLine,
+  rentalAlertEmail,
+} from '../../server/utils/rentalAlertDelivery'
 
 const h = vi.hoisted(() => ({
   events: new Map<string, Record<string, unknown>>(),
@@ -355,7 +359,7 @@ describe('listing-watch matching and delivery', () => {
     expect(rentalAlertEmail(alert(), [sold!], 'digest4').text).toMatch(/: —/)
   })
 
-  it('pushes the same subject with a count line', async () => {
+  it('pushes the same subject and names the advert', async () => {
     h.alertExists.mockResolvedValue(true)
     h.getUser.mockResolvedValue({ email: 'me@example.com', emailVerified: true, disabled: false })
     h.devices.mockResolvedValue([{ _id: 'hash1', uid: 'u1', token: 'token1' }])
@@ -370,8 +374,32 @@ describe('listing-watch matching and delivery', () => {
     expect(h.sendPush).toHaveBeenCalledWith(
       'token1',
       'Se vendió un aviso que seguías',
-      '1 aviso se vendió',
+      'Se vendió: Toyota Corolla 2015',
       expect.objectContaining({ url: '/autos-usados-uruguay' })
     )
+  })
+
+  it('names the advert in every locale, plain and capped, and counts the rest', () => {
+    const [sold] = matchListingWatchCandidates(watch, [soldId]) as RentalAlertCandidate[]
+    const [reserved] = matchListingWatchCandidates(watch, [reservedId]) as RentalAlertCandidate[]
+    expect(listingWatchPushLine('es', [reserved!])).toBe('Lo reservaron: Toyota Corolla 2015')
+    expect(listingWatchPushLine('en', [sold!])).toBe('Sold: Toyota Corolla 2015')
+    expect(listingWatchPushLine('pt', [reserved!])).toBe('Reservado: Toyota Corolla 2015')
+    // The sold one leads, as the title announces a sale.
+    expect(listingWatchPushLine('es', [reserved!, sold!])).toBe(
+      'Se vendió: Toyota Corolla 2015 y 1 más'
+    )
+    expect(listingWatchPushLine('en', [sold!, reserved!, reserved!])).toBe(
+      'Sold: Toyota Corolla 2015 and 2 more'
+    )
+    expect(listingWatchPushLine('pt', [sold!, reserved!])).toBe(
+      'Vendido: Toyota Corolla 2015 e mais 1'
+    )
+    const long = { ...sold!, title: `Moto\n\u0007${'x'.repeat(200)}` }
+    const line = listingWatchPushLine('es', [long])
+    expect(line).toBe(`Se vendió: Moto ${'x'.repeat(115)}`)
+    expect(line).not.toMatch(/[\u0000-\u001F]/)
+    // Without a title there is nothing to name: the count line, as for the other kinds.
+    expect(listingWatchPushLine('es', [{ ...sold!, title: ' ' }])).toBe('1 aviso se vendió')
   })
 })
