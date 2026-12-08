@@ -490,7 +490,8 @@
   "promo": {
     "heading": "Betal ikke for meget, når du bytter",
     "subtitle": "Sammenlign mere end 40 byttehuse og få dagens bedste pris.",
-    "cta": "Sammenlign priser"
+    "cta": "Sammenlign priser",
+    "videoLabel": "Animeret gravering: tre personer veksler penge, hver på et forskelligt vekselkontor."
   },
   "tour": {
     "start": "Hvordan fungerer det? (30 sekunder)",
@@ -1785,7 +1786,7 @@
     "coeficienteReajusteAlquileres": "Lejejusteringskoefficient",
     "cobrarEnDolares": "Betalt i dollars, brugt i pesos",
     "comisionesTransferencia": "Bankoverførselsgebyrer i Uruguay",
-    "cambiarDolaresItauPrex": "Veksl dollars: fra Itaú til Prex",
+    "cambiarDolaresItauPrex": "Veksle dollars: fra Itaú til Prex",
     "clonacionTarjetas": "Kloning af kort i Uruguay: hvad beskytter dig",
     "declaracionIrpf": "Indgivelse af din IRPF-opgørelse",
     "creditoFiscalAlquiler": "Lejeskattefradrag (IRPF)",

@@ -49,9 +49,15 @@ describe('la línea de un enlace en reposo', () => {
       /@layer vuetify-core\.cu-links \{\s*(?:\/\*[\s\S]*?\*\/\s*)?a:any-link \{[^}]*text-decoration-line: none;/
     )
     // Dentro de una oración, el peso reemplaza a la línea (WCAG 1.4.1: el color solo no alcanza).
-    expect(css).toMatch(
-      /:where\(p, dd, blockquote, figcaption\) > a:any-link \{\s*font-weight: 600;\s*\}/
-    )
+    // También en una fila de lista con texto, en una celda y en un span dentro del párrafo; no en
+    // las listas que son sólo enlaces (`.cu-list-reset`) ni en las migas.
+    const sentence = css.match(/:where\(([^{}]*)\)\s*> a:any-link \{\s*font-weight: 600;\s*\}/)
+    expect(sentence).not.toBeNull()
+    const contexts = sentence![1]!.replace(/\s+/g, ' ')
+    for (const ctx of ['p,', 'dd,', 'blockquote,', 'figcaption,', 'td,', 'p > span']) {
+      expect(contexts).toContain(ctx)
+    }
+    expect(contexts).toContain(':is(ul, ol):not(.cu-list-reset, .v-breadcrumbs) > li')
     // Un `.v-icon` es una caja flex: dentro de un enlace que también es flex recibía la línea.
     // Y en la capa de overrides, no suelta: sin capa le ganaba a `d-none` y mostraba íconos ocultos.
     expect(css).toMatch(

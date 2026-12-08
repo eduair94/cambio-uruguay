@@ -443,27 +443,12 @@ function onSearchTrigger(event: MouseEvent) {
   openPalette()
 }
 
-function isTypingTarget(target: EventTarget | null): boolean {
-  const el = target as HTMLElement | null
-  if (!el) return false
-  return (
-    el.tagName === 'INPUT' ||
-    el.tagName === 'TEXTAREA' ||
-    el.tagName === 'SELECT' ||
-    el.isContentEditable
-  )
-}
-
+// Only Ctrl/⌘+K. A bare «/» used to open the search too, and a single-key shortcut fires by
+// accident under voice control (saying «barra» outside a field): WCAG 2.1.4, site-audit 2026-12-08.
 function onGlobalKeydown(event: KeyboardEvent) {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
     event.preventDefault()
     track('search_open', { search_trigger: 'hotkey' })
-    openPalette()
-    return
-  }
-  if (event.key === '/' && !event.metaKey && !event.ctrlKey && !isTypingTarget(event.target)) {
-    event.preventDefault()
-    track('search_open', { search_trigger: 'hotkey_slash' })
     openPalette()
   }
 }
@@ -685,7 +670,7 @@ useSchemaOrg([
 /* Active route: tinted pill + accent underline so the current section reads
    clearly without shouting. */
 .nav-btn--active {
-  color: rgb(var(--v-theme-info)) !important;
+  color: var(--cu-info-ink) !important;
   background-color: rgba(var(--v-theme-info), 0.12) !important;
 }
 

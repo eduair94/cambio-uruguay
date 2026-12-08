@@ -490,7 +490,8 @@
   "promo": {
     "heading": "Ära maksa vahetamisel üle",
     "subtitle": "Võrdle enam kui 40 vahetuskohta ja leia päeva parim hind.",
-    "cta": "Võrdle hindu"
+    "cta": "Võrdle hindu",
+    "videoLabel": "Animeeritud graveering: kolm inimest vahetavad raha, igaüks erinevas valuutavahetuspunktis."
   },
   "tour": {
     "start": "Kuidas see töötab? (30 sekundit)",
@@ -1785,7 +1786,7 @@
     "coeficienteReajusteAlquileres": "Üüri korrigeerimise koefitsient",
     "cobrarEnDolares": "Makstud dollarites, kulutatud peesodes",
     "comisionesTransferencia": "Pangaülekande tasud Uruguays",
-    "cambiarDolaresItauPrex": "Dollarite vahetus: Itaúst Prexi",
+    "cambiarDolaresItauPrex": "Dollarite vahetus: Itaúst Prexiks",
     "clonacionTarjetas": "Kaardi kloonimine Uruguays: mis teid kaitseb",
     "declaracionIrpf": "IRPF-deklaratsiooni esitamine",
     "creditoFiscalAlquiler": "Üürimaksukrediit (IRPF)",

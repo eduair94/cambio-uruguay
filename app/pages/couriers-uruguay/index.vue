@@ -584,7 +584,7 @@ useHead(() => ({
 
 <style scoped>
 .bg-gradient-couriers {
-  background: linear-gradient(135deg, #2f81f7 0%, #16c784 100%);
+  background: rgb(var(--v-theme-primary));
 }
 
 /* Guard against any child (e.g. the share-buttons row) forcing a few px of horizontal scroll. */

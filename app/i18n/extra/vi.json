@@ -490,7 +490,8 @@
   "promo": {
     "heading": "Đừng trả giá quá cao khi đổi hàng.",
     "subtitle": "So sánh hơn 40 căn nhà để trao đổi và nhận được tỷ giá tốt nhất trong ngày.",
-    "cta": "So sánh giá cả"
+    "cta": "So sánh giá cả",
+    "videoLabel": "Hình khắc động: ba người đổi tiền, mỗi người tại một điểm đổi tiền khác nhau."
   },
   "tour": {
     "start": "Nó hoạt động như thế nào? (30 giây)",
@@ -1785,7 +1786,7 @@
     "coeficienteReajusteAlquileres": "Hệ số điều chỉnh tiền thuê",
     "cobrarEnDolares": "Nhận lương bằng đô la, chi tiêu bằng peso.",
     "comisionesTransferencia": "Phí chuyển khoản ngân hàng tại Uruguay",
-    "cambiarDolaresItauPrex": "Đổi đô la: từ Itaú sang Prex",
+    "cambiarDolaresItauPrex": "Đổi đô la Mỹ: từ Itaú sang Prex",
     "clonacionTarjetas": "Sao chép thẻ tín dụng tại Uruguay: Điều gì bảo vệ bạn?",
     "declaracionIrpf": "Nộp tờ khai thuế IRPF của bạn",
     "creditoFiscalAlquiler": "Tín dụng thuế tiền thuê nhà (IRPF)",

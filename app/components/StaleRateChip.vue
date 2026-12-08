@@ -12,6 +12,8 @@
     distingue el ámbar del gris.
   * El tooltip cuelga de un elemento enfocable con `aria-label`, así que el dato también llega por
     teclado y por lector de pantalla en vez de vivir sólo en el hover.
+    El tooltip lleva el mismo `aria-label`: Vuetify deja su caja `role="tooltip"` en el DOM al
+    cerrarse, oculta, y sin nombre axe la marcaba (aria-tooltip-name, site-audit 2026-12-08).
   * NO dice "precio incorrecto". No lo sabemos: una casa chica puede tener de verdad el mismo precio
     hace tres semanas. Dice lo único que medimos —hace cuánto no cambia— y sugiere confirmar.
 -->
@@ -27,7 +29,7 @@
     class="stale-rate-chip"
   >
     {{ label }}
-    <VTooltip activator="parent" location="top" max-width="280">
+    <VTooltip activator="parent" location="top" max-width="280" :aria-label="tooltipText">
       <span class="stale-rate-tooltip">{{ tooltipText }}</span>
     </VTooltip>
   </VChip>

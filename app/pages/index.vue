@@ -830,7 +830,7 @@
             <p class="section-subtitle">{{ t('promo.subtitle') }}</p>
           </VCol>
         </VRow>
-        <PromoVideo :label="t('promo.heading')" />
+        <PromoVideo :label="t('promo.videoLabel')" />
         <div class="d-flex justify-center flex-wrap ga-3 mt-6 cu-actions">
           <VBtn :to="localePath('/comparar')" color="primary" variant="elevated" size="large">
             <VIcon start>mdi-chart-multiple</VIcon>
@@ -977,7 +977,7 @@
         </VRow>
         <VRow>
           <VCol cols="12" class="text-center">
-            <NuxtLink to="/paginas-mas-visitadas" class="home-guides-more">
+            <NuxtLink to="/paginas-mas-visitadas" class="home-guides-more cu-target">
               Ver las 100 páginas más visitadas
             </NuxtLink>
           </VCol>
@@ -4098,6 +4098,6 @@ useSeoMeta({
 }
 
 .v-theme--light .home-container .best-rates-card .rate-position {
-  color: #b45309 !important;
+  color: var(--cu-warning-ink) !important;
 }
 </style>

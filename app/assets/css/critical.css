@@ -565,6 +565,13 @@ button:focus-visible,
   .v-chip:not(.v-chip--label) {
     border-radius: calc(var(--v-chip-height, 2em) / 2);
   }
+
+  /* Vuetify writes an x-small chip at 10px, under the site's 12px label floor (DESIGN.md,
+     Typography): 173 chips of the site, and the creator mention of the home counted 7 nodes at
+     10px (site-audit 2026-12-08). The chip keeps its own height; only the letters grow. */
+  .v-chip--size-x-small {
+    font-size: var(--cu-font-label);
+  }
 }
 
 /* The site's card is 12px (DESIGN.md, «Shapes»), and Vuetify's is 4px with no 12px step on its
@@ -613,8 +620,21 @@ button:focus-visible,
 
   /* A link inside a sentence is told apart by weight, not by a line (point 3 above).
      `:where` keeps it at zero specificity, so a page or a button that sets its own
-     weight still wins. */
-  :where(p, dd, blockquote, figcaption) > a:any-link {
+     weight still wins. A sentence is not only a paragraph: a list item with text around its
+     link ("Por cadena: … Ver la tabla"), a table cell and a span inside a paragraph read the
+     same way, and axe counted 47 such links told apart by colour alone (site-audit
+     2026-12-08, WCAG 1.4.1). A list whose rows ARE links (footer, guide index, family nav)
+     carries `.cu-list-reset`, and breadcrumbs are their own control: both stay regular. */
+  :where(
+      p,
+      dd,
+      blockquote,
+      figcaption,
+      td,
+      :is(ul, ol):not(.cu-list-reset, .v-breadcrumbs) > li,
+      p > span
+    )
+    > a:any-link {
     font-weight: 600;
   }
 }
@@ -846,6 +866,22 @@ textarea {
    disabled controls: Vuetify's 38 % measured 2.67:1 on white. 60 % clears AA in both themes. */
 .text-disabled {
   color: rgba(var(--v-theme-on-surface), 0.6);
+}
+/* The words of an outlined or text alert sit on the canvas too. In the light theme the teal of
+   `info` measured 4.03:1 there (/calculadora-de-patente-uruguay, site-audit 2026-12-08), so the
+   words take the ink tokens of tokens.css. The border and the icon are strokes: they keep the
+   theme colour, as tokens.css says. */
+:is(.v-alert--variant-outlined, .v-alert--variant-text, .v-alert--variant-plain).text-info
+  .v-alert__content {
+  color: var(--cu-info-ink);
+}
+:is(.v-alert--variant-outlined, .v-alert--variant-text, .v-alert--variant-plain).text-warning
+  .v-alert__content {
+  color: var(--cu-warning-ink);
+}
+:is(.v-alert--variant-outlined, .v-alert--variant-text, .v-alert--variant-plain).text-success
+  .v-alert__content {
+  color: var(--cu-success-ink);
 }
 
 /*

@@ -490,7 +490,8 @@
   "promo": {
     "heading": "兑换时不要支付过高的价格。",
     "subtitle": "比较 40 多家外汇兑换机构，获取当日最佳汇率。",
-    "cta": "比较价格"
+    "cta": "比较价格",
+    "videoLabel": "动态雕刻：三个人在不同的兑换处兑换货币。"
   },
   "tour": {
     "start": "它是如何运作的？（30秒）",
@@ -1785,7 +1786,7 @@
     "coeficienteReajusteAlquileres": "租金调整系数",
     "cobrarEnDolares": "以美元支付，以比索消费",
     "comisionesTransferencia": "乌拉圭银行转账费用",
-    "cambiarDolaresItauPrex": "兑换美元：从 Itaú 到 Prex",
+    "cambiarDolaresItauPrex": "美元兑换：从伊塔乌美元兑换成普雷克斯美元",
     "clonacionTarjetas": "乌拉圭的银行卡克隆：如何保护您？",
     "declaracionIrpf": "提交您的IRPF申报表",
     "creditoFiscalAlquiler": "租金税收抵免（IRPF）",

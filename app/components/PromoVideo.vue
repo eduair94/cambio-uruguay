@@ -9,8 +9,11 @@
       preload="none"
       disablepictureinpicture
       :aria-label="label"
+      tabindex="0"
       @ended="ended = true"
-      @click="replay"
+      @click="toggle"
+      @keydown.enter.prevent="toggle"
+      @keydown.space.prevent="toggle"
     >
       <source :src="src" type="video/mp4" />
     </video>
@@ -22,7 +25,9 @@
 // DESIGN.md "Engravings") brought to life for six seconds. It plays ONCE when it scrolls into
 // view and rests on its last frame — three people, each at a different exchange house — which
 // is a finished engraving on its own; a loop would show the jump back to the first frame.
-// No audio, so no mute button. Design: docs/superpowers/specs/2026-11-29-home-video-grabado-design.md
+// No audio, so no mute button. The clip runs 6.25 s, past the 5 s after which WCAG 2.2.2 asks
+// for a way to stop motion: a click, Enter or Space pauses and resumes it, and replays it once
+// it has ended (site-audit 2026-12-08). Design: docs/superpowers/specs/2026-11-29-home-video-grabado-design.md
 const props = withDefaults(
   defineProps<{
     src?: string
@@ -75,12 +80,20 @@ onBeforeUnmount(() => {
   io?.disconnect()
 })
 
-function replay() {
+function toggle() {
   const el = vid.value
-  if (!el || !ended.value) return
-  ended.value = false
-  el.currentTime = 0
-  el.play().catch(() => {})
+  if (!el) return
+  if (ended.value) {
+    ended.value = false
+    el.currentTime = 0
+    el.play().catch(() => {})
+  } else if (el.paused) {
+    el.play().catch(() => {})
+  } else {
+    el.pause()
+    // A pause by hand holds until the next click: scrolling back into view must not undo it.
+    io?.disconnect()
+  }
 }
 </script>
 
@@ -114,7 +127,7 @@ function replay() {
   filter: invert(1) hue-rotate(180deg);
 }
 
-.promo-video--ended .promo-video__el {
+.promo-video__el {
   cursor: pointer;
 }
 </style>

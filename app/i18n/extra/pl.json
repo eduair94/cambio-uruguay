@@ -490,7 +490,8 @@
   "promo": {
     "heading": "Nie przepłacaj przy wymianie",
     "subtitle": "Porównaj oferty ponad 40 kantorów i uzyskaj najlepszy kurs dnia.",
-    "cta": "Porównaj stawki"
+    "cta": "Porównaj stawki",
+    "videoLabel": "Animowana rycina: trzy osoby wymieniające pieniądze, każda w innym kantorze."
   },
   "tour": {
     "start": "Jak to działa? (30 s)",
@@ -1785,7 +1786,7 @@
     "coeficienteReajusteAlquileres": "Współczynnik korekty czynszu",
     "cobrarEnDolares": "Zapłacono w dolarach, wydano w pesos",
     "comisionesTransferencia": "Opłaty za przelewy bankowe w Urugwaju",
-    "cambiarDolaresItauPrex": "Wymiana dolarów: z Itaú do Prex",
+    "cambiarDolaresItauPrex": "Wymiana dolarów: z Itaú na Prex",
     "clonacionTarjetas": "Klonowanie kart w Urugwaju: co Cię chroni",
     "declaracionIrpf": "Składanie zeznania podatkowego IRPF",
     "creditoFiscalAlquiler": "Ulga podatkowa od czynszu (IRPF)",

@@ -490,7 +490,8 @@
   "promo": {
     "heading": "Nepermokėkite keisdami",
     "subtitle": "Palyginkite daugiau nei 40 mainų namų ir gaukite geriausią dienos kainą.",
-    "cta": "Palyginti įkainius"
+    "cta": "Palyginti įkainius",
+    "videoLabel": "Animuotas graviūros paveikslas: trys žmonės keičia pinigus, kiekvienas skirtingose valiutų keityklose."
   },
   "tour": {
     "start": "Kaip tai veikia? (30 sek.)",
@@ -1785,7 +1786,7 @@
     "coeficienteReajusteAlquileres": "Nuomos koregavimo koeficientas",
     "cobrarEnDolares": "Mokėta doleriais, išleista pesais",
     "comisionesTransferencia": "Banko pavedimų mokesčiai Urugvajuje",
-    "cambiarDolaresItauPrex": "Dolerių keitimas: iš Itaú į Prex",
+    "cambiarDolaresItauPrex": "Keitimas doleriais: iš Itaú į Prex",
     "clonacionTarjetas": "Kortelių klonavimas Urugvajuje: kas jus apsaugo",
     "declaracionIrpf": "IRPF deklaracijos pateikimas",
     "creditoFiscalAlquiler": "Nuomos mokesčio kreditas (IRPF)",

@@ -173,12 +173,12 @@ useHead(() => ({
 
 <style scoped>
 .hero {
-  background: linear-gradient(135deg, #2f81f7 0%, #16c784 100%);
+  background: rgb(var(--v-theme-primary));
 }
 
 /* Hero surface is hardcoded bright in BOTH themes, but the global light-mode
    `text-grey-lighten-*` -> dark-ink remap (higher specificity, see
-   critical.css) drops the subtitle contrast on this saturated gradient.
+   critical.css) drops the subtitle contrast on this primary band.
    Re-pin it light under the light theme so it stays legible. */
 .v-theme--light .hero .text-grey-lighten-2 {
   color: rgba(255, 255, 255, 0.92) !important;

@@ -236,7 +236,7 @@
             <tbody>
               <tr v-for="row in visibleArticles" :key="row.articleId">
                 <td data-label="">
-                  <NuxtLink :to="localePath(`/precio/${preciosSlug(row.name)}`)">
+                  <NuxtLink class="cu-target" :to="localePath(`/precio/${preciosSlug(row.name)}`)">
                     {{ row.name }}
                   </NuxtLink>
                   <span class="d-block text-caption text-medium-emphasis">

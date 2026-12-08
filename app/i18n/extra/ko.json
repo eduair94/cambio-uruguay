@@ -490,7 +490,8 @@
   "promo": {
     "heading": "환전할 때 과도한 금액을 지불하지 마세요",
     "subtitle": "40개 이상의 환전소를 비교하고 당일 최고의 환율을 확인하세요.",
-    "cta": "요금을 비교해 보세요"
+    "cta": "요금을 비교해 보세요",
+    "videoLabel": "생동감 넘치는 판화: 세 사람이 각기 다른 환전소에서 환전하는 모습."
   },
   "tour": {
     "start": "어떻게 작동하나요? (30초)",
@@ -1785,7 +1786,7 @@
     "coeficienteReajusteAlquileres": "임대료 조정 계수",
     "cobrarEnDolares": "달러로 지불하고 페소로 지출함",
     "comisionesTransferencia": "우루과이 은행 송금 수수료",
-    "cambiarDolaresItauPrex": "달러 환전: Itaú에서 Prex로",
+    "cambiarDolaresItauPrex": "달러 환전: 이타우에서 프렉스로",
     "clonacionTarjetas": "우루과이 카드 복제: 당신을 보호하는 방법은 무엇일까요?",
     "declaracionIrpf": "IRPF 신고서 제출",
     "creditoFiscalAlquiler": "임대 소득세 공제(IRPF)",

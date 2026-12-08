@@ -19,12 +19,16 @@
   ocho fotos para mostrar una (7,8 MB por página de 24 en un teléfono, medido el 2026-11-08). Y
   cada foto va en el tamaño de la tarjeta (`cardPhotoUrl`), no en el de la galería; si ese archivo
   falla se reintenta una vez el original antes de darla por perdida.
+
+  Es un `group` y no una `region` (el patrón de carrusel de la APG admite los dos): una lista de 24
+  tarjetas eran 24 regiones, o sea 24 puntos de referencia en la navegación por regiones, y dos
+  avisos con el mismo título repetían el nombre (axe landmark-unique, site-audit 2026-12-08).
 -->
 <template>
   <div
     class="photo-carousel"
     :class="{ 'is-raised': raisedIndicator }"
-    role="region"
+    role="group"
     :aria-roledescription="t('photoViewer.carouselRole')"
     :aria-label="t('photoViewer.carousel', { title })"
     @keydown.left.prevent="go(index - 1)"

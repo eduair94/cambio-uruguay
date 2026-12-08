@@ -490,7 +490,8 @@
   "promo": {
     "heading": "Älä maksa liikaa vaihdossa",
     "subtitle": "Vertaile yli 40 vaihtokohdetta ja löydä päivän paras hinta.",
-    "cta": "Vertaile hintoja"
+    "cta": "Vertaile hintoja",
+    "videoLabel": "Animoitu kaiverrus: kolme ihmistä vaihtamassa rahaa, kukin eri valuutanvaihtopisteessä."
   },
   "tour": {
     "start": "Miten se toimii? (30 sekuntia)",
@@ -1785,7 +1786,7 @@
     "coeficienteReajusteAlquileres": "Vuokran mukautuskerroin",
     "cobrarEnDolares": "Maksettu dollareissa, kulutettu pesoissa",
     "comisionesTransferencia": "Pankkisiirtomaksut Uruguayssa",
-    "cambiarDolaresItauPrex": "Dollarien vaihto: Itaústa Prexiin",
+    "cambiarDolaresItauPrex": "Dollarin vaihto: Itaústa Prexiin",
     "clonacionTarjetas": "Korttien kloonaus Uruguayssa: mikä suojaa sinua",
     "declaracionIrpf": "IRPF-ilmoituksen tekeminen",
     "creditoFiscalAlquiler": "Vuokraverohyvitys (IRPF)",

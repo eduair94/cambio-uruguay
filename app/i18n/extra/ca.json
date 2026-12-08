@@ -490,7 +490,8 @@
   "promo": {
     "heading": "No paguis de més quan facis un intercanvi",
     "subtitle": "Compara més de 40 cases de canvi i aconsegueix la millor tarifa del dia.",
-    "cta": "Compara tarifes"
+    "cta": "Compara tarifes",
+    "videoLabel": "Gravat animat: tres persones canviant diners, cadascuna en una casa de canvi diferent."
   },
   "tour": {
     "start": "Com funciona? (30 segons)",
@@ -1785,7 +1786,7 @@
     "coeficienteReajusteAlquileres": "Coeficient d'ajustament del lloguer",
     "cobrarEnDolares": "Pagat en dòlars, gastat en pesos",
     "comisionesTransferencia": "Comissions de transferència bancària a l'Uruguai",
-    "cambiarDolaresItauPrex": "Canviar dòlars: d’Itaú a Prex",
+    "cambiarDolaresItauPrex": "Canvi de dòlars: d'Itaú a Prex",
     "clonacionTarjetas": "Clonació de targetes a l'Uruguai: què et protegeix",
     "declaracionIrpf": "Presentació de la declaració de l'IRPF",
     "creditoFiscalAlquiler": "Crèdit fiscal per lloguer (IRPF)",

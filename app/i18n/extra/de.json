@@ -490,7 +490,8 @@
   "promo": {
     "heading": "Zahlen Sie beim Umtausch nicht zu viel.",
     "subtitle": "Vergleichen Sie über 40 Wechselstuben und sichern Sie sich den besten Kurs des Tages.",
-    "cta": "Preise vergleichen"
+    "cta": "Preise vergleichen",
+    "videoLabel": "Animierter Kupferstich: Drei Personen tauschen Geld, jede in einer anderen Wechselstube."
   },
   "tour": {
     "start": "Wie funktioniert es? (30 Sekunden)",
@@ -1785,7 +1786,7 @@
     "coeficienteReajusteAlquileres": "Mietanpassungskoeffizient",
     "cobrarEnDolares": "Bezahlt in Dollar, ausgegeben in Pesos",
     "comisionesTransferencia": "Banküberweisungsgebühren in Uruguay",
-    "cambiarDolaresItauPrex": "Dollar wechseln: von Itaú zu Prex",
+    "cambiarDolaresItauPrex": "Dollar umtauschen: von Itaú nach Prex",
     "clonacionTarjetas": "Kreditkartenbetrug in Uruguay: Was schützt Sie?",
     "declaracionIrpf": "Einreichung Ihrer IRPF-Erklärung",
     "creditoFiscalAlquiler": "Mietsteuergutschrift (IRPF)",
