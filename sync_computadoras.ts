@@ -102,7 +102,8 @@ async function readFacebook(fast: boolean, day: string, sources: SourceRun[]): P
   return rows;
 }
 
-async function readFacebookDetails(targets: readonly RawComputerListing[], fast: boolean): Promise<FacebookComputerDetail[]> {
+/** `record`: whether the state each page shows is written to `fbitemphotos` (never in a dry run: it is production). */
+async function readFacebookDetails(targets: readonly RawComputerListing[], fast: boolean, record: boolean): Promise<FacebookComputerDetail[]> {
   if (!targets.length || process.env.COMPUTADORAS_FB_ENABLED === "0" || !(await facebookAnySessionOk())) return [];
   const seat = await acquireFacebookSeat(fast ? "currency-computadoras-hourly-fichas" : "currency-computadoras-fichas", 8 * 60_000);
   if (!seat) return [];
@@ -121,7 +122,7 @@ async function readFacebookDetails(targets: readonly RawComputerListing[], fast:
         rows.push(facebookDetailFromTexts(target.sourceId, texts, readAt));
         // The same page says which of the four states the item is in: the directories hide it by that.
         const state = facebookItemState(facebookItemFromTexts(target.sourceId, texts, readAt));
-        if (state) await recordFacebookAvailability(target.sourceId, state, "page", readAt);
+        if (record && state) await recordFacebookAvailability(target.sourceId, state, "page", readAt);
         await sleep(number("COMPUTADORAS_FB_DETAIL_GAP_MS", 6_000));
       }
     } catch (error) {
@@ -248,7 +249,7 @@ async function main(): Promise<void> {
     if (isMachineKind(specs.kind) && !specs.faults.length) priority.add(raw.sourceId);
   }
   const targets = facebookDetailTargets(fresh, details, now, number(fast ? "COMPUTADORAS_FB_DETAIL_FAST_MAX" : "COMPUTADORAS_FB_DETAIL_MAX", fast ? 40 : 60), priority);
-  const readDetails = await readFacebookDetails(targets, fast);
+  const readDetails = await readFacebookDetails(targets, fast, db && !dryRun);
   for (const detail of readDetails) details.set(detail.id, detail);
   if (db && !dryRun) await saveFacebookDetails(readDetails);
 

@@ -50,6 +50,23 @@ describe("los lectores que ya ven el estado lo anotan", () => {
     expect(read("sync_computadoras.ts")).toContain("facebookItemState(");
   });
 
+  // The local .env points at production: a dry run reads, it never writes a verdict.
+  it("ningún lector anota en un --dry-run", () => {
+    const computadoras = read("sync_computadoras.ts");
+    expect(computadoras).toContain("readFacebookDetails(targets, fast, db && !dryRun)");
+    expect(computadoras).toContain("if (record && state) await recordFacebookAvailability(");
+    const autos = read("classes/autos/facebookRun.ts");
+    const autosGate = autos.indexOf("if (!options.dryRun) {");
+    expect(autosGate).toBeGreaterThan(0);
+    expect(autos.indexOf("recordFacebookAvailability(")).toBeGreaterThan(autosGate);
+    expect(autos.indexOf("recordFacebookAvailability(")).toBeLessThan(autos.indexOf("const cards = options.dryRun"));
+    const motos = read("sync_motos.ts");
+    const motosGate = motos.indexOf('if (motoSourceEnabled("facebook") && !dryRun) {');
+    expect(motosGate).toBeGreaterThan(0);
+    expect(motos.indexOf("recordFacebookAvailability(")).toBeGreaterThan(motosGate);
+    expect(motos.indexOf("recordFacebookAvailability(")).toBeLessThan(motos.indexOf("const saved = await saveFbMotos("));
+  });
+
   it("las tarjetas sólo prueban lo que dicen explícitamente", () => {
     expect(read("classes/autos/facebookRun.ts")).toContain("availabilityFromCard(");
     expect(read("sync_motos.ts")).toContain("availabilityFromCard(");
