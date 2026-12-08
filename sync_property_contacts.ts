@@ -70,12 +70,22 @@ async function main(): Promise<void> {
           sessionInvalid = true;
           break;
         }
+        // La tarjeta de contacto se monta al hidratar: sin esperarla, el clic temprano no encuentra
+        // botones y todo cae al respaldo o a "sin número".
+        await session.page
+          .waitForFunction(
+            () => [...document.querySelectorAll("button, a")].some(
+              element => /^(?:whatsapp|llamar)$/i.test((element.textContent || "").trim()),
+            ),
+            { timeout: 6000 },
+          )
+          .catch(() => undefined);
         const { answer, phone } = await revealIcPhone(session.page);
         stats[answer]++;
         if (!phone) {
           streak++;
-          // Cinco fichas seguidas sin nada y con sesión válida son un muro, no cinco avisos sin teléfono.
-          if (streak >= 5) {
+          // Ocho fichas seguidas sin nada y con sesión válida son un muro, no ocho avisos sin teléfono.
+          if (streak >= 8) {
             note = "sin revelar cinco seguidas";
             break;
           }
