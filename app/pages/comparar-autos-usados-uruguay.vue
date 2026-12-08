@@ -68,7 +68,7 @@
             class="bench__add"
             @update:model-value="addModel"
           >
-            <template #item="{ props: itemProps, item }">
+            <template #item="{ props: itemProps, internalItem: item }">
               <VListItem v-bind="itemProps" :subtitle="item.raw.subtitle" />
             </template>
           </VAutocomplete>
@@ -130,7 +130,7 @@
             class="bench__year"
             @update:model-value="setYear"
           >
-            <template #item="{ props: itemProps, item }">
+            <template #item="{ props: itemProps, internalItem: item }">
               <VListItem v-bind="itemProps" :subtitle="item.raw.subtitle" />
             </template>
           </VSelect>
