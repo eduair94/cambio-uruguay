@@ -73,6 +73,7 @@ const FUERA_DE_TEMA_POR_DISENO = [
   '/opinion-detallada', // se llega por un enlace compartido; noindex
   '/contactos-comerciales', // privada, noindex
   '/contactos-inmobiliarios-uruguay', // herramienta B2B, números censurados
+  '/contactos-autos-uruguay', // herramienta B2B, números censurados
   '/oportunidades-reddit', // noindex, se comparte por enlace
   '/origen-del-trafico', // sobre el propio sitio, como /estadisticas-del-sitio
   '/paginas-mas-visitadas', // sobre el propio sitio, como /estadisticas-del-sitio

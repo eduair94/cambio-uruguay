@@ -1,7 +1,7 @@
 import mongoose, { Schema } from 'mongoose'
 
-// Private: one phone record per published advert, written by the backend job (sync_autos.ts). Read
-// ONLY by /api/cars/contact/[key], which rebuilds the answer through server/utils/carContacts.ts.
+// Private: one phone record per published car advert (sync_autos.ts / sync_ml_contacts.ts).
+// Read ONLY by /api/cars/contact/[key] and /api/car-leads (list and CSV).
 export interface CarContactDocument {
   key: string
   source: string
@@ -10,7 +10,8 @@ export interface CarContactDocument {
   phones: Array<{ value: string; mobile: boolean }>
   sourceUrl: string
   observedAt: string
-  updatedAt: string
+  updatedAt?: string
+  dealer: string | null
 }
 
 export const CarContactModel =
