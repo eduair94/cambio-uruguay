@@ -15,7 +15,7 @@ export interface PropertyContactRecord {
   agency: string | null;
   sellerType: string | null;
   phone: string;
-  origin: "ui_whatsapp" | "ui_call" | "page_json";
+  origin: "ui_whatsapp" | "ui_call" | "page_json" | "ml_session";
   observedAt: string;
   updatedAt?: string;
   /** `lastSeen` del aviso al momento de la lectura: con eso se poda lo que ya no está. */
@@ -137,6 +137,79 @@ export async function contactTargets(limit: number, operation: "rent" | "sale" |
     }
   }
   return out.slice(0, limit)
+}
+
+/**
+ * A quién revelarle el número en Mercado Libre: avisos de ML de vivienda sin contacto todavía. El
+ * cupo de ML es diario y mínimo, así que va lo más nuevo y se salta lo que ya tiene cualquier número
+ * (InfoCasas primero, que no gasta cupo).
+ */
+export async function mlPropertyTargets(limit: number): Promise<ContactTarget[]> {
+  await ready()
+  const PAGE = 300
+  const out: ContactTarget[] = []
+  const seen = new Set<string>()
+  const push = async (rows: unknown[], horizontal: "rent" | "sale", origin: "offers" | "listing"): Promise<number> => {
+    const page: ContactTarget[] = []
+    for (const raw of rows) {
+      const row = raw as Record<string, unknown>
+      const source = origin === "offers"
+        ? ((row.offers as Array<Record<string, unknown>> | undefined) ?? [])
+        : [(row.listing as Record<string, unknown> | undefined) ?? {}]
+      for (const offer of source) {
+        if (offer.source !== "mercadolibre" || typeof offer.listingId !== "string") continue
+        if (!offer.url || seen.has(offer.listingId)) continue
+        seen.add(offer.listingId)
+        page.push({
+          listingId: offer.listingId,
+          propertyKey: String((horizontal === "rent" ? row.key : row.id) ?? "") || null,
+          operation: horizontal,
+          url: String(offer.url),
+          agency: agencyName(offer.agency),
+          sellerType: typeof offer.sellerType === "string" ? offer.sellerType : null,
+          propertyLastSeen: typeof row.lastSeen === "string" ? row.lastSeen : null,
+        })
+      }
+    }
+    const known = await propertyContactedIds(page.map(target => target.listingId))
+    const added = page.filter(target => !known.has(target.listingId))
+    out.push(...added)
+    return added.length
+  }
+  const cap = Math.ceil(limit / 2)
+  let added = 0
+  for (let page = 0; page < 12 && added < cap; page++) {
+    const rows = await appConnection()
+      .collection("rentallistings")
+      .find({}, { projection: { _id: 0, key: 1, lastSeen: 1, offers: 1 } })
+      .sort({ lastSeen: -1 })
+      .skip(page * PAGE)
+      .limit(PAGE)
+      .toArray()
+    if (!rows.length) break
+    added += await push(rows, "rent", "offers")
+  }
+  added = 0
+  for (let page = 0; page < 12 && added < cap; page++) {
+    const rows = await appConnection()
+      .collection("propertysalelistings")
+      .find({}, { projection: { _id: 0, id: 1, lastSeen: 1, listing: 1 } })
+      .sort({ lastSeen: -1 })
+      .skip(page * PAGE)
+      .limit(PAGE)
+      .toArray()
+    if (!rows.length) break
+    added += await push(rows, "sale", "listing")
+  }
+  return out.slice(0, limit)
+}
+
+/** Los listingId de vivienda que ya tienen contacto (de cualquier origen). */
+export async function propertyContactedIds(ids: readonly string[]): Promise<Set<string>> {
+  await ready()
+  if (!ids.length) return new Set()
+  const rows = await contacts().find({ listingId: { $in: [...ids] } }, { projection: { listingId: 1 } }).toArray()
+  return new Set(rows.map(row => String(row.listingId)))
 }
 
 export async function saveContact(record: PropertyContactRecord): Promise<void> {
