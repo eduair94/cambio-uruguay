@@ -89,22 +89,29 @@ export function leadPipeline(
   // operación del contacto y se toma el primero que exista.
   const pipeline: Record<string, unknown>[] = [
     { $match: base },
+    // El Mongo del VPS no acepta `localField`/`foreignField` junto con `pipeline`: va `let`+`$expr`.
     {
       $lookup: {
         from: 'rentallistings',
-        localField: 'propertyKey',
-        foreignField: 'key',
+        let: { propertyKey: '$propertyKey' },
         as: 'rent',
-        pipeline: [{ $project: PROPERTY_FIELDS }],
+        pipeline: [
+          { $match: { $expr: { $eq: ['$key', '$$propertyKey'] } } },
+          { $project: PROPERTY_FIELDS },
+          { $limit: 1 },
+        ],
       },
     },
     {
       $lookup: {
         from: 'propertysalelistings',
-        localField: 'propertyKey',
-        foreignField: 'id',
+        let: { propertyKey: '$propertyKey' },
         as: 'sale',
-        pipeline: [{ $project: { listing: PROPERTY_FIELDS } }],
+        pipeline: [
+          { $match: { $expr: { $eq: ['$id', '$$propertyKey'] } } },
+          { $project: { listing: PROPERTY_FIELDS } },
+          { $limit: 1 },
+        ],
       },
     },
     {
