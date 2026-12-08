@@ -85,7 +85,7 @@ export function parseOwnerWhatsapp(html: string): { phone: string | null; hasWha
  * El HTML del servidor SIEMPRE trae "Ingresar" y la sesión aparece al hidratar (medido el 2026-12-08:
  * leído enseguida daba anónimo con una sesión válida), así que se espera a que cambie.
  */
-export async function icSessionValid(page: Page, timeoutMs = 7000): Promise<boolean> {
+export async function icSessionValid(page: Page, timeoutMs = 20000): Promise<boolean> {
   const deadline = Date.now() + timeoutMs;
   let header = "";
   do {

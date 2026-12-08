@@ -5,6 +5,8 @@ import { appConnection } from "../appdb";
 export const PROPERTY_CONTACT_COLLECTION = "propertycontacts";
 export const PROPERTY_CONTACT_META_COLLECTION = "propertycontactmetas";
 const HEALTH_KEY = "uy-property-contacts";
+/** La corrida de Mercado Libre anota en su propio documento: la salud de InfoCasas no se mezcla. */
+export const ML_HEALTH_KEY = "uy-property-contacts-ml";
 export const PROPERTY_CONTACT_MAX_AGE_DAYS = 30;
 
 export interface PropertyContactRecord {
@@ -229,9 +231,9 @@ export async function pruneContacts(now: Date): Promise<number> {
   return removed.deletedCount ?? 0;
 }
 
-export async function loadHealth(): Promise<PropertyContactsHealth> {
+export async function loadHealth(key = HEALTH_KEY): Promise<PropertyContactsHealth> {
   await ready();
-  const doc = await meta().findOne({ key: HEALTH_KEY });
+  const doc = await meta().findOne({ key });
   const data = (doc?.data ?? {}) as Partial<PropertyContactsHealth>;
   return {
     lastAttemptAt: data.lastAttemptAt ?? null,
@@ -241,11 +243,11 @@ export async function loadHealth(): Promise<PropertyContactsHealth> {
   };
 }
 
-export async function saveHealth(patch: Partial<PropertyContactsHealth>): Promise<void> {
+export async function saveHealth(patch: Partial<PropertyContactsHealth>, key = HEALTH_KEY): Promise<void> {
   await ready();
-  const current = await loadHealth();
+  const current = await loadHealth(key);
   await meta().updateOne(
-    { key: HEALTH_KEY },
+    { key },
     { $set: { updatedAt: new Date().toISOString(), data: { ...current, ...patch } } },
     { upsert: true },
   );

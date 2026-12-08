@@ -65,10 +65,15 @@ async function main(): Promise<void> {
       try {
         await session.page.goto(target.url, { waitUntil: "domcontentloaded", timeout: 45_000 });
         if (!(await icSessionValid(session.page))) {
-          stats.session++;
-          note = "sesión caída";
-          sessionInvalid = true;
-          break;
+          // La hidratación se cuelga a veces con la máquina cargada y el HTML del servidor SIEMPRE
+          // dice "Ingresar": una recarga con más plazo decide antes de matar la corrida.
+          await session.page.reload({ waitUntil: "domcontentloaded", timeout: 45_000 }).catch(() => undefined);
+          if (!(await icSessionValid(session.page, 12_000))) {
+            stats.session++;
+            note = "sesión caída";
+            sessionInvalid = true;
+            break;
+          }
         }
         // La tarjeta de contacto se monta al hidratar: sin esperarla, el clic temprano no encuentra
         // botones y todo cae al respaldo o a "sin número".

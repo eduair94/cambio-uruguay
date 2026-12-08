@@ -17,7 +17,7 @@ import {
   saveMlContact, saveMlContactsHealth,
 } from "./classes/autos/store";
 import {
-  mlPropertyTargets, saveContact as savePropertyContact, saveHealth as savePropertyHealth,
+  ML_HEALTH_KEY, mlPropertyTargets, saveContact as savePropertyContact, saveHealth as savePropertyHealth,
   type ContactTarget,
 } from "./classes/propertycontacts/store";
 import type { CarContactRecord } from "./classes/autos/contacts/build";
@@ -37,7 +37,7 @@ const VERTICAL = process.argv.find(arg => arg.startsWith("--vertical="))?.split(
 const REFRESH_DAYS = number("ML_CONTACTS_REFRESH_DAYS", 14);
 
 async function health(patch: Record<string, unknown>): Promise<void> {
-  if (VERTICAL === "properties") await savePropertyHealth(patch as never);
+  if (VERTICAL === "properties") await savePropertyHealth(patch as never, ML_HEALTH_KEY);
   else await saveMlContactsHealth(patch as never, new Date().toISOString());
 }
 
