@@ -5,6 +5,7 @@ import { facebookItemGone, facebookItemState } from "../facebook/item";
 import { FbItemPhotoModel } from "../models/FbItemPhoto";
 import { rentalDescription } from "../rentals/details";
 import { retryDelayDays, type QueueDoc } from "./queue";
+import { effectiveState } from "./state";
 import { FB_DIRECTORY_SOURCES, FB_ROW_PROJECTION, freshCutoff, mergeListed } from "./sources";
 import type { FbItemPhotoDocument, ListedItem, StoredPhoto } from "./types";
 
@@ -35,14 +36,15 @@ export async function loadQueueDocs(): Promise<Map<string, QueueDoc & { photos: 
   return new Map(docs.map(doc => [doc.id, doc]));
 }
 
-/** What the document says before this read: the failed reads in a row and the state it has been in. */
+/** What the document says before this read: the failed reads in a row. */
 export interface PreviousRead {
   failures: number;
-  state: FacebookItemState | null;
-  stateSince: string | null;
 }
 
-/** What one read leaves in the document, given what the document said before it. */
+/**
+ * What one read leaves in the document, given what the document said before it. The date the state
+ * began is not decided here but by `saveRead`, against what is stored at the moment of the write.
+ */
 export function readUpdate(
   item: FacebookItem,
   photos: StoredPhoto[] | null,
@@ -63,8 +65,6 @@ export function readUpdate(
     found: true,
     gone,
     state,
-    // The same state read again keeps the date it began; only a change moves it.
-    stateSince: state === previous.state && previous.stateSince ? previous.stateSince : now.toISOString(),
     // By code point: a UTF-16 slice can keep half of an emoji, which the notice would print as garbage.
     title: item.title ? Array.from(item.title).slice(0, 120).join("") : null,
     ...(photos ? { photos } : {}),
@@ -77,8 +77,31 @@ export function readUpdate(
   };
 }
 
-export async function saveRead(id: string, update: Partial<FbItemPhotoDocument>): Promise<void> {
-  await FbItemPhotoModel.updateOne({ id }, { $set: update, $setOnInsert: { id } }, { upsert: true });
+/** A state a read moved the document out of, and the date the new one began. */
+export interface StateMove {
+  before: FacebookItemState;
+  since: string;
+}
+
+/**
+ * Saves one read. The state goes in a second, conditional write that matches only a document in
+ * another state (or one without a date), so `stateSince` moves only when the STORED state changes:
+ * a card reader that recorded the same state while this run was reading keeps its date, and the
+ * watcher gets one event, not two (`<id>~<state>~<stateSince>` is the event id). Returns the state
+ * the document was in when it moved, read from the document itself and not from the run's
+ * snapshot, or null when the read changed no state (a failed read, or the same state again).
+ */
+export async function saveRead(id: string, update: Partial<FbItemPhotoDocument>, now: Date): Promise<StateMove | null> {
+  const { state, gone, stateSince: _decidedHere, ...rest } = update;
+  await FbItemPhotoModel.updateOne({ id }, { $set: rest, $setOnInsert: { id } }, { upsert: true });
+  if (!state) return null;
+  const since = now.toISOString();
+  const before = (await FbItemPhotoModel.findOneAndUpdate(
+    { id, $or: [{ state: { $ne: state } }, { stateSince: null }] },
+    { $set: { state, gone, stateSince: since } },
+    { projection: { _id: 0, state: 1, gone: 1 }, returnDocument: "before" },
+  ).lean()) as { state?: FacebookItemState | null; gone?: boolean } | null;
+  return before ? { before: effectiveState(before), since } : null;
 }
 
 export async function deleteDocs(ids: readonly string[]): Promise<void> {

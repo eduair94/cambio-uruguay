@@ -32,7 +32,6 @@ import { usableFacebookInstances } from "./classes/facebook/instances";
 import { B2Bucket, fbPhotosB2Config } from "./classes/media/b2";
 import { mirrorPhotos } from "./classes/fbphotos/photos";
 import { FB_PHOTOS_PAUSE_HOURS, ReadBreaker, listedLooksWhole, pausedUntil, pruneTargets, selectTargets } from "./classes/fbphotos/queue";
-import { effectiveState } from "./classes/fbphotos/state";
 import {
   deleteDocs, dropPhotos, loadListedItems, loadQueueDocs, loadWatchedItemIds, markListingRows, readRunState, readUpdate, saveRead, saveRunState,
 } from "./classes/fbphotos/store";
@@ -108,22 +107,23 @@ async function main(): Promise<void> {
     const update = readUpdate(
       item,
       stored ?? (item.found && !gone && !item.photos.length ? [] : null),
-      { failures: previous?.failures ?? 0, state: previous?.state ?? null, stateSince: previous?.stateSince ?? null },
+      { failures: previous?.failures ?? 0 },
       now,
     );
     if (update.found === false) summary.failed++;
-    await saveRead(id, update);
-    // A record from before the state existed reads as paused (effectiveState), so a re-read that
-    // confirms paused does not mark again; an item never read before was live for the directories.
-    const stateBefore = previous ? effectiveState(previous) : "live";
-    if (update.state && update.state !== stateBefore) {
-      const mark = update.state === "live" ? null : { state: update.state, since: update.stateSince ?? now.toISOString() };
+    // What the document was in when the read moved it, not the run's snapshot: a card reader may have
+    // recorded the same state meanwhile, and then there is nothing to mark. A record from before the
+    // state existed reads as paused (effectiveState), so a re-read that confirms paused does not mark
+    // again; an item never read before was live for the directories.
+    const moved = await saveRead(id, update, now);
+    if (update.state && moved && update.state !== moved.before) {
+      const mark = update.state === "live" ? null : { state: update.state, since: moved.since };
       if (mark) summary.becameUnavailable[mark.state]++;
       else summary.cameBack++;
       try {
         summary.rowsMarked += await markListingRows(id, mark);
       } catch {
-        // The record is saved, so the next harvest applies the verdict anyway: not worth stopping.
+        // The record is saved, so the next run of each publisher re-asserts the verdict on its rows.
         summary.markFailures++;
       }
     }

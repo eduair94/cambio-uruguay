@@ -29,7 +29,7 @@ const item: FacebookItem = {
   isHidden: false,
 };
 const photo = { name: "fb/1/a.jpg", fileId: "f", width: 960, height: 720, bytes: 100 };
-const fresh = { failures: 0, state: null, stateSince: null };
+const fresh = { failures: 0 };
 
 describe("readUpdate", () => {
   it("stores the photos, the sanitized description, the condition and the brand", () => {
@@ -54,24 +54,18 @@ describe("readUpdate", () => {
   });
 
   it("records the state with `gone` meaning anything but live", () => {
-    expect(readUpdate(item, [photo], fresh, now)).toMatchObject({ state: "live", gone: false, stateSince: now.toISOString() });
+    expect(readUpdate(item, [photo], fresh, now)).toMatchObject({ state: "live", gone: false });
     expect(readUpdate({ ...item, isPending: true }, null, fresh, now)).toMatchObject({ state: "reserved", gone: true });
     expect(readUpdate({ ...item, isHidden: true }, null, fresh, now)).toMatchObject({ state: "paused", gone: true });
   });
-  it("keeps stateSince when the state repeats and moves it when it changes", () => {
-    const prev = { failures: 0, state: "sold" as const, stateSince: "2026-12-01T00:00:00.000Z" };
-    const soldItem = { ...item, isSold: true };
-    const reservedItem = { ...item, isPending: true };
-    expect(readUpdate(soldItem, null, prev, now).stateSince).toBe("2026-12-01T00:00:00.000Z");
-    expect(readUpdate(reservedItem, null, prev, now).stateSince).toBe(now.toISOString());
-  });
-  it("starts stateSince now when an earlier document had a state but no date", () => {
-    const prev = { failures: 0, state: "live" as const, stateSince: null };
-    expect(readUpdate(item, [photo], prev, now).stateSince).toBe(now.toISOString());
+  // The date a state began is decided against the stored document at write time (saveRead,
+  // tests/fbphotos/save_read.test.ts), never from what the run loaded before reading.
+  it("never decides stateSince itself", () => {
+    expect(readUpdate({ ...item, isSold: true }, null, fresh, now)).not.toHaveProperty("stateSince");
+    expect(readUpdate(item, [photo], fresh, now)).not.toHaveProperty("stateSince");
   });
   it("a failed read leaves state and stateSince untouched", () => {
-    const prev = { failures: 0, state: "reserved" as const, stateSince: "x" };
-    for (const update of [readUpdate({ ...item, found: false }, null, prev, now), readUpdate(item, null, prev, now)]) {
+    for (const update of [readUpdate({ ...item, found: false }, null, fresh, now), readUpdate(item, null, fresh, now)]) {
       expect(update).not.toHaveProperty("state");
       expect(update).not.toHaveProperty("stateSince");
       expect(update).not.toHaveProperty("title");
