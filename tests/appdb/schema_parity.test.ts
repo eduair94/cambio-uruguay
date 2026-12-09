@@ -64,6 +64,9 @@ import { EmprendimientoSuggestionModel } from "../../classes/models/Emprendimien
 import { EmprendimientoOptOutModel } from "../../classes/models/EmprendimientoOptOut";
 import { AppUyModel } from "../../classes/models/AppUy";
 import { AppUyShotModel } from "../../classes/models/AppUyShot";
+import { TiktokDemandVideoModel } from "../../classes/models/TiktokDemandVideo";
+import { TiktokDemandQueueModel } from "../../classes/models/TiktokDemandQueue";
+import { TiktokDemandMetaModel } from "../../classes/models/TiktokDemandMeta";
 
 const appModel = (name: string): string =>
   fs.readFileSync(path.join(__dirname, "..", "..", "app", "server", "models", `${name}.ts`), "utf8");
@@ -526,5 +529,19 @@ describe("app-Mongo schema parity", () => {
     expect(Object.keys(AppUyShotModel.schema.obj).sort()).toEqual(appFields(appModel("AppUyShot")).sort());
     expect(AppUyShotModel.collection.name).toBe("hechasenuyshots");
     expect(appModel("AppUyShot")).toContain("'hechasenuyshots'");
+  });
+
+  // La cola de TikTok: el app escribe los videos que manda la OMEN 15 y el job escribe `analysis` y
+  // la cola. Un campo de un solo lado se pierde en silencio (docs/app/TIKTOK_DEMAND.md).
+  it("las tres colecciones de la demanda de TikTok declaran exactamente los campos del app", () => {
+    for (const [model, name, collection] of [
+      [TiktokDemandVideoModel, "TiktokDemandVideo", "tiktokdemandvideos"],
+      [TiktokDemandQueueModel, "TiktokDemandQueue", "tiktokdemandqueues"],
+      [TiktokDemandMetaModel, "TiktokDemandMeta", "tiktokdemandmetas"],
+    ] as const) {
+      expect(Object.keys(model.schema.obj).sort()).toEqual(appFields(appModel(name)).sort());
+      expect(model.collection.name).toBe(collection);
+      expect(appModel(name)).toContain(`'${collection}'`);
+    }
   });
 });

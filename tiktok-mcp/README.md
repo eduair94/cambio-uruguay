@@ -53,3 +53,9 @@ readers in `../classes/`, so it runs from the main checkout, not from a worktree
 `https://cambio-uruguay.com`).
 
 Check: `npm run typecheck`; tests live in the root suite (`tests/tiktok/`).
+
+## The collector (`src/collect.ts`)
+
+The same package holds the OMEN 15's half of the weekly TikTok demand queue: `npm run collect`
+reads the curated accounts and posts every video to the app. It runs from the box's scheduled task;
+see [`docs/app/TIKTOK_DEMAND.md`](../docs/app/TIKTOK_DEMAND.md).

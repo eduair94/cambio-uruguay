@@ -77,3 +77,8 @@ La biblioteca:
 - Fase 2 (trabajo semanal + cola privada) y fase 3 (hub de videos): PRs siguientes, con la lista de
   creadores elegida usando este MCP.
 - Publicar el MCP en npm: no (términos de TikTok).
+
+## Fase 2, hecha (9/12/2026)
+
+El enfoque 2 quedó como `currency-tiktok-demand` con la lectura en la OMEN 15 (pedido del dueño):
+`docs/app/TIKTOK_DEMAND.md`. El 3 lo hizo #735.

@@ -5,10 +5,12 @@
   "description": "MCP privado (stdio) para leer TikTok público y decidir si un tema merece una página de cambio-uruguay.com. No se publica ni se despliega: ver README.md.",
   "scripts": {
     "start": "node --import tsx src/index.ts",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "collect": "node --import tsx src/collect.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.29.0",
+    "cheerio": "^1.2.0",
     "tsx": "4.22.4",
     "zod": "3.25.76"
   },
