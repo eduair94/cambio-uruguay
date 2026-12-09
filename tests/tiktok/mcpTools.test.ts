@@ -32,6 +32,7 @@ const deps = (over: Partial<Deps> = {}): Deps => ({
     { start: 0, text: "hola" },
     { start: 65, text: "son 13 500 pesos" },
   ]),
+  speechToText: vi.fn(async () => ({ note: "No hay clave de OpenAI." })),
   fetch: vi.fn() as unknown as typeof fetch,
   ...over,
 });
@@ -52,6 +53,20 @@ describe("videoReport", () => {
     expect(none.transcriptNote).toMatch(/no publicó/);
     const expired = await videoReport(detail.post.url, false, deps({ fetchTranscript: vi.fn(async () => null) }));
     expect(expired.transcriptNote).toMatch(/vencido/);
+  });
+
+  it("falls back to Whisper when TikTok publishes no transcript, and says so", async () => {
+    const speechToText = vi.fn(async () => ({ cues: [{ start: 0, text: "rigen nuevas tarifas" }, { start: 4.2, text: "212,84 pesos" }] }));
+    const none = await videoReport(detail.post.url, true, deps({ readDetail: vi.fn(async () => ({ ...detail, subtitles: [] })), speechToText }));
+    expect(none.transcript).toEqual({ language: "es", source: "whisper", text: "[0:00] rigen nuevas tarifas\n[0:04] 212,84 pesos", truncated: false });
+    expect(none.transcriptNote).toMatch(/no publicó.*Whisper/);
+    // An expired TikTok track also falls back; TikTok's own track, when it answers, never calls Whisper.
+    const expired = await videoReport(detail.post.url, false, deps({ fetchTranscript: vi.fn(async () => null), speechToText }));
+    expect(expired.transcript?.source).toBe("whisper");
+    expect(expired.transcriptNote).toMatch(/vencido/);
+    speechToText.mockClear();
+    await videoReport(detail.post.url, false, deps({ speechToText }));
+    expect(speechToText).not.toHaveBeenCalled();
   });
 
   it("explains a URL that is not a video and a video TikTok does not return", async () => {

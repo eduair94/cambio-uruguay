@@ -14,7 +14,7 @@ done by the Claude session that calls the tools (no API cost); the server only f
 | tool | what it returns |
 |---|---|
 | `tiktok_channel` | the last ~10 public videos of an account (the creator's official embed) |
-| `tiktok_video` | author, caption, date, length, plays/likes/comments/shares/saves, hashtags, country, the searches TikTok suggests and the **automatic transcript** when TikTok publishes one |
+| `tiktok_video` | author, caption, date, length, plays/likes/comments/shares/saves, hashtags, country, the searches TikTok suggests and the **transcript**: TikTok's own when it publishes one, otherwise the audio through OpenAI Whisper (needs a key, see below) |
 | `tiktok_frames` | contact sheets (3×2 frames, up to 6) for what the video shows and the transcript does not say; the mp4 is deleted right away. Needs `ffmpeg` on PATH |
 | `tiktok_download` | saves the mp4 to `.scratch/tiktok/` (gitignored), for personal viewing only |
 | `site_coverage` | what the site's search and the nightly text index return for a topic |
@@ -32,6 +32,20 @@ embeds the official player.
 cd tiktok-mcp && npm install          # once (own package.json; root node_modules must exist too)
 claude mcp add --scope local tiktok -- node --import tsx <repo>/tiktok-mcp/src/index.ts
 ```
+
+**Whisper fallback.** Many short clips have no TikTok transcript (2 of the first 2 measured on
+2026-12-09). Then `tiktok_video` downloads the video to a temp dir, extracts the audio with ffmpeg
+and sends it to OpenAI's `whisper-1` (US$ 0.006 a minute; videos over 30 minutes are skipped), and
+says in `transcriptNote` that the text is machine-heard. The key is never in the repo nor in a
+machine-wide variable: pass the path of a dotenv file that holds `OPENAI_API_KEY` in the server's
+own env, read at the moment of use:
+
+```bash
+claude mcp add --scope local tiktok -e OPENAI_ENV_FILE=<path to openai.env> -- node --import tsx <repo>/tiktok-mcp/src/index.ts
+```
+
+Without it, the report says no key was configured and returns everything else.
+`TIKTOK_MCP_WHISPER_MODEL` changes the model.
 
 `--scope local` keeps it to this checkout and out of the versioned config. It imports the shared
 readers in `../classes/`, so it runs from the main checkout, not from a worktree without

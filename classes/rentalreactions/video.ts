@@ -7,7 +7,7 @@
 //    el video entero en ~25 imágenes en vez de 125 (un video de 4 minutos cada 2 s).
 //  - CUADROS SUELTOS a un segundo dado, más grandes, para comparar contra las fotos de un aviso.
 import { spawn } from "node:child_process";
-import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { TIKTOK_HEADERS } from "../rentals/sources/tiktok/page";
@@ -101,6 +101,22 @@ export async function extractSheets(file: string, dir: string, layout: SheetLayo
   if (out.code !== 0) return [];
   const names = (await readdir(dir)).filter(name => /^sheet_\d+\.jpg$/.test(name)).sort();
   return Promise.all(names.map(name => readFile(join(dir, name))));
+}
+
+/**
+ * El audio del video, mono a 16 kHz en MP3 (lo que pide un modelo de voz: ~0,4 MB por minuto, así
+ * que 30 minutos entran holgados en los 25 MB de la API de OpenAI). null si ffmpeg no pudo o el video
+ * no tiene audio.
+ */
+export async function extractAudio(file: string, dir: string): Promise<string | null> {
+  const out = join(dir, "audio.mp3");
+  const result = await run(FFMPEG, ["-v", "error", "-y", "-i", file, "-vn", "-ac", "1", "-ar", "16000", "-b:a", "48k", out], 180_000);
+  if (result.code !== 0) return null;
+  try {
+    return (await stat(out)).size > 1_000 ? out : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Un cuadro a `second`, `width` px de ancho; null si ffmpeg no pudo. */
