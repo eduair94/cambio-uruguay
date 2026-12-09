@@ -61,6 +61,31 @@ export function itemStructFromVideoHtml(html: string): unknown {
   }
 }
 
+/**
+ * The video page answers a ~1.5 KB WAF challenge ("TikTok - Make Your Day", no rehydration state)
+ * depending on the FORMAT of the user agent. Measured 2026-12-09: `Chrome/128.0.0.0` and
+ * `Chrome/131.0.0.0` got the challenge on every try while `Chrome/131` and Safari got the 427 KB page,
+ * from the same line and the same second. The creator embed is not affected. So the video page tries
+ * these in order and keeps the first answer that is not a challenge (`RENTALS_TIKTOK_USER_AGENT`,
+ * when set, goes first).
+ */
+const VIDEO_PAGE_USER_AGENTS: readonly string[] = [
+  TIKTOK_HEADERS["user-agent"]!,
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36",
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+];
+
+/** The header sets to try on a video page, in order. */
+export function videoPageHeaders(): Record<string, string>[] {
+  return [...new Set(VIDEO_PAGE_USER_AGENTS)].map(userAgent => ({ ...TIKTOK_HEADERS, "user-agent": userAgent }));
+}
+
+/** A WAF interstitial: small and without the embedded state. A real video page is ~400 KB. */
+export function isTiktokChallenge(html: string): boolean {
+  const text = String(html || "");
+  return text.length < 20_000 && !EMBEDDED.test(text);
+}
+
 export function postFromVideoHtml(html: string): TiktokPost | null {
   return postFromItemStruct(itemStructFromVideoHtml(html));
 }
@@ -68,6 +93,11 @@ export function postFromVideoHtml(html: string): TiktokPost | null {
 export async function readVideoPage(url: string, fetchTextImpl: typeof fetchText = fetchText): Promise<TiktokPost | null> {
   const canonical = canonicalVideoUrl(url);
   if (!canonical) return null;
-  const html = await fetchTextImpl(canonical, { headers: TIKTOK_HEADERS, timeoutMs: 30_000, retries: 1 });
-  return html ? postFromVideoHtml(html) : null;
+  for (const headers of videoPageHeaders()) {
+    const html = await fetchTextImpl(canonical, { headers, timeoutMs: 30_000, retries: 1 });
+    // A network or HTTP failure is not about the user agent: another one would not help.
+    if (!html) return null;
+    if (!isTiktokChallenge(html)) return postFromVideoHtml(html);
+  }
+  return null;
 }
