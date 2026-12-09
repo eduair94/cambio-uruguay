@@ -38,6 +38,23 @@ export const NUDGE_SESSION_KEY = 'cu_adfree_nudge_session'
 /** The card waits for a reader who comes back for a second page with ads: that reader is the one
  * who buys "without ads"; a single visit from Google is not. */
 export const NUDGE_MIN_PAGEVIEWS = 2
+
+/** Pages with ads read this calendar month in this browser: `YYYY-MM:<count>` (localStorage). */
+export const MONTH_READS_KEY = 'cu_adfree_month'
+/** From this many pages the card says how many the reader read (The Guardian's article count). */
+export const MONTH_READS_SHOWN = 3
+
+/**
+ * One more page this month: the new stored value and the count. A month that changed starts over,
+ * so the number the card shows is always "this month", never a lifetime total that only grows.
+ */
+export function bumpMonthReads(raw: string | null, now: Date): { raw: string; count: number } {
+  const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+  const match = /^(\d{4}-\d{2}):(\d{1,5})$/.exec(raw ?? '')
+  const previous = match && match[1] === month ? Number(match[2]) : 0
+  const count = Math.min(99_999, previous + 1)
+  return { raw: `${month}:${count}`, count }
+}
 export const NUDGE_DISMISS_DAYS = 30
 
 export function nudgeVariant(opts: {

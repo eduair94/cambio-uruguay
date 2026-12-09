@@ -76,8 +76,9 @@ export default defineNuxtPlugin({
 
     const router = useRouter()
     onNuxtReady(() => {
-      // A «Quitar anuncios» sign-in that left the page (Discord comes back to /cuenta) goes on to
-      // the offer once the account is in (composables/useAdFreeOffer.ts).
+      // The sign-in that activates a payment made without an account, when it left the page
+      // (Discord comes back to /cuenta), goes back to the offer once the account is in
+      // (composables/useAdFreeOffer.ts → signInThen).
       resumeAdFreeAfterSignIn(store, router)
       const plan = decideFromHint(readAdFreeHint(), new Date())
       if (plan.status !== 'wait') viewer.value = plan.status

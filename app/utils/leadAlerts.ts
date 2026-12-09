@@ -10,9 +10,11 @@ import { LEAD_FILTER_KEYS, leadDeskLink, type LeadVertical } from './propertyLea
 export const LEAD_ALERT_VERTICALS: readonly LeadVertical[] = ['viviendas', 'autos']
 
 /** Saved lead searches per account: three with the donation, twenty with the Empresa tier. */
-export const LEAD_ALERT_LIMITS = { aporte: 3, empresa: 20 } as const
+/** Searches with a daily email per plan; below Completo there are none (the numbers are masked). */
+export const LEAD_ALERT_LIMITS = { completo: 3, empresa: 20 } as const
 export function leadAlertLimit(tier: string | null | undefined): number {
-  return tier === 'empresa' ? LEAD_ALERT_LIMITS.empresa : LEAD_ALERT_LIMITS.aporte
+  if (tier === 'empresa') return LEAD_ALERT_LIMITS.empresa
+  return tier === 'completo' ? LEAD_ALERT_LIMITS.completo : 0
 }
 
 /** Paging and order are how the desk shows rows; the alert only ever looks at what is new. */

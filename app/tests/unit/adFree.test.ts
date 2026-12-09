@@ -74,37 +74,37 @@ describe('validateAmount', () => {
   it('keeps the owner-decided limits', () => {
     expect(AD_FREE_AMOUNTS.mercadopago).toMatchObject({
       currency: 'UYU',
-      suggested: [200, 400, 800],
-      min: 150,
+      suggested: [199, 590, 2000],
+      min: 199,
       max: 20000,
       decimals: 0,
     })
     expect(AD_FREE_AMOUNTS.paypal).toMatchObject({
       currency: 'USD',
-      suggested: [5, 10, 20],
-      min: 4,
+      suggested: [5, 15, 50],
+      min: 5,
       max: 500,
       decimals: 2,
     })
   })
 
   it('accepts whole pesos within the range, from a number or a numeric string', () => {
-    expect(validateAmount('mercadopago', 150)).toEqual({ ok: true, amount: 150 })
+    expect(validateAmount('mercadopago', 199)).toEqual({ ok: true, amount: 199 })
     expect(validateAmount('mercadopago', '400')).toEqual({ ok: true, amount: 400 })
     expect(validateAmount('mercadopago', 20000)).toEqual({ ok: true, amount: 20000 })
   })
 
   it('rejects pesos below the minimum, above the maximum or with cents', () => {
-    expect(validateAmount('mercadopago', 149).ok).toBe(false)
+    expect(validateAmount('mercadopago', 198).ok).toBe(false)
     expect(validateAmount('mercadopago', 20001).ok).toBe(false)
     expect(validateAmount('mercadopago', 400.5).ok).toBe(false)
   })
 
   it('accepts dollars with up to two decimals', () => {
-    expect(validateAmount('paypal', 4.5)).toEqual({ ok: true, amount: 4.5 })
+    expect(validateAmount('paypal', 5.5)).toEqual({ ok: true, amount: 5.5 })
     expect(validateAmount('paypal', '10.25')).toEqual({ ok: true, amount: 10.25 })
     expect(validateAmount('paypal', 4.555).ok).toBe(false)
-    expect(validateAmount('paypal', 3.99).ok).toBe(false)
+    expect(validateAmount('paypal', 4.99).ok).toBe(false)
   })
 
   it('rejects anything that is not a finite amount', () => {

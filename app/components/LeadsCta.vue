@@ -47,7 +47,7 @@ const COPY = {
     title: '¿Trabajás con inmobiliarias o con quienes alquilan y venden?',
     noun: 'teléfonos de avisos de viviendas',
     fallback: 'Los teléfonos de las inmobiliarias y particulares que publican viviendas',
-    tail: 'Filtralos por zona, tipo y precio y descargalos; los números completos se abren con el aporte.',
+    tail: 'Filtralos por zona, tipo y precio y descargalos; los números completos se abren con el plan Completo.',
     button: 'Ver los contactos',
   },
   autos: {
@@ -55,7 +55,7 @@ const COPY = {
     title: '¿Comprás autos, vendés seguros o financiás?',
     noun: 'teléfonos de quienes venden autos',
     fallback: 'Los teléfonos de las automotoras y particulares que venden autos',
-    tail: 'Filtralos por marca, año y precio y descargalos; los números completos se abren con el aporte.',
+    tail: 'Filtralos por marca, año y precio y descargalos; los números completos se abren con el plan Completo.',
     button: 'Ver los contactos',
   },
 } as const

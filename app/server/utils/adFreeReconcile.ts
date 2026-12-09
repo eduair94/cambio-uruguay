@@ -26,10 +26,13 @@ export async function reconcileOrder(
       if ((await applyProviderPayment(payment)).matched) statuses.push(payment.status)
     }
   } else if (order.provider === 'paypal' && ppConfigured() && order.providerRef) {
-    const { captures, customId, declined } = await reconcilePpOrder(order.providerRef, order._id)
+    const { captures, customId, declined, payerEmail } = await reconcilePpOrder(
+      order.providerRef,
+      order._id
+    )
     if (declined) statuses.push('rejected')
     for (const raw of captures) {
-      const payment = mapPpCapture(raw, customId ?? order._id)
+      const payment = mapPpCapture(raw, customId ?? order._id, payerEmail)
       if (!payment) continue
       if ((await applyProviderPayment(payment)).matched) statuses.push(payment.status)
     }

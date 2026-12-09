@@ -14,6 +14,15 @@ export interface ProviderPayment {
   status: DonationStatus
   statusDetail: string | null
   approvedAt: Date | null
+  /** The payer's address if the provider says it (lowercased), for claiming a guest order. */
+  payerEmail?: string | null
+}
+
+function emailOf(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null
+  const email = raw.trim().toLowerCase()
+  // The newsletter's pattern: no two quantifiers that can trade characters (no backtracking).
+  return email.length <= 254 && /^[^\s@]+@[^\s@][^\s.@]*\.[^\s@]+$/.test(email) ? email : null
 }
 
 const MP_STATUS: Record<string, DonationStatus> = {
@@ -68,12 +77,14 @@ export function mapMpPayment(raw: Record<string, any> | null | undefined): Provi
     status,
     statusDetail: typeof raw.status_detail === 'string' ? raw.status_detail : null,
     approvedAt: dateOf(raw.date_approved),
+    payerEmail: emailOf(raw.payer?.email),
   }
 }
 
 export function mapPpCapture(
   raw: Record<string, any> | null | undefined,
-  fallbackOrderId?: string
+  fallbackOrderId?: string,
+  payerEmail?: string | null
 ): ProviderPayment | null {
   if (!raw || typeof raw.id !== 'string' || !raw.id) return null
   const orderId =
@@ -93,6 +104,8 @@ export function mapPpCapture(
     statusDetail: typeof reason === 'string' ? reason : null,
     // A capture can sit PENDING for days: the period starts when it completed (its last update).
     approvedAt: status === 'approved' ? (dateOf(raw.update_time) ?? dateOf(raw.create_time)) : null,
+    // A capture does not carry the payer: the order does (reconcilePpOrder passes it).
+    payerEmail: emailOf(payerEmail),
   }
 }
 

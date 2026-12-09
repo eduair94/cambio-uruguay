@@ -3,12 +3,9 @@
     <header class="sin-publicidad__head">
       <h1 class="text-h4 font-weight-bold mb-3">Navegá sin anuncios</h1>
       <p class="text-body-1 sin-publicidad__lead">
-        Con un aporte único, tu cuenta queda sin anuncios durante {{ AD_FREE_MONTHS }} meses, en
-        todos los dispositivos donde inicies sesión. No es una suscripción: no se renueva sola y no
-        te vamos a cobrar nada más. El mismo aporte desbloquea los
-        <NuxtLink to="/contactos-inmobiliarios-uruguay">teléfonos de inmobiliarias</NuxtLink> y los
-        <NuxtLink to="/contactos-autos-uruguay">de quienes venden autos</NuxtLink>, que sin aporte
-        se ven censurados.
+        Un aporte único, sin suscripción: no se renueva solo y no te vamos a cobrar nada más. Elegí
+        el plan según para qué usás el sitio. Todos duran {{ AD_FREE_MONTHS }} meses y funcionan en
+        todos los dispositivos donde inicies sesión.
       </p>
     </header>
 
@@ -33,6 +30,23 @@
       </p>
     </VAlert>
     <VAlert
+      v-else-if="returnState === 'claim'"
+      type="success"
+      variant="tonal"
+      class="mb-6"
+      role="status"
+      data-testid="claim-step"
+    >
+      <div class="font-weight-bold mb-1">¡Gracias por tu aporte! Falta un paso</div>
+      <p class="mb-3">
+        Iniciá sesión (Google, Discord o correo) para activarlo en tu cuenta: así queda sin anuncios
+        en el celular, la compu y donde entres. El pago ya está hecho.
+      </p>
+      <VBtn color="primary" variant="flat" class="text-none" @click="claimSignIn">
+        Activar mi aporte
+      </VBtn>
+    </VAlert>
+    <VAlert
       v-else-if="returnState === 'pending'"
       type="info"
       variant="tonal"
@@ -41,7 +55,14 @@
     >
       <div class="font-weight-bold mb-1">Tu pago está pendiente</div>
       Si pagaste en efectivo (Abitab o RedPagos) o el medio de pago lo está revisando, la cuenta
-      queda sin anuncios sola apenas se acredite. No tenés que hacer nada más.
+      queda sin anuncios sola apenas se acredite.
+      <template v-if="needsClaim">
+        Iniciá sesión ahora y se activa en tu cuenta apenas se acredite.
+        <VBtn variant="text" size="small" class="ml-1 text-none" @click="claimSignIn">
+          Iniciar sesión
+        </VBtn>
+      </template>
+      <template v-else>No tenés que hacer nada más.</template>
     </VAlert>
     <VAlert
       v-else-if="returnState === 'failed'"
@@ -82,195 +103,202 @@
           >: descargas de hasta {{ EMPRESA_ROWS }} contactos, la API con el cupo Empresa y el
           <NuxtLink :to="localePath('/empresas')">monitor de competencia</NuxtLink>.
         </p>
+        <p v-else-if="summary.tier === 'completo' && summary.completoUntil" class="mt-2 mb-0">
+          Plan Completo hasta el <strong>{{ formatDay(summary.completoUntil) }}</strong
+          >: los teléfonos completos de las
+          <NuxtLink :to="localePath('/contactos-inmobiliarios-uruguay')">inmobiliarias</NuxtLink>
+          y de
+          <NuxtLink :to="localePath('/contactos-autos-uruguay')">quienes venden autos</NuxtLink>,
+          con sus descargas y avisos.
+        </p>
       </template>
     </VAlert>
 
-    <div class="sin-publicidad__grid">
-      <!-- Spacing is owned here, not by utility classes: 8px inside a group, 24px between groups
-           (DESIGN.md). A utility on an element whose class also sets that side loses silently;
-           tests/unit/utilitySpacingConflict.test.ts catches it. -->
-      <VCard variant="outlined" class="sin-publicidad__card">
-        <h2 class="text-h6 font-weight-bold sin-publicidad__card-title">Elegí tu aporte</h2>
+    <VAlert v-if="!providers.length" type="info" variant="tonal" density="compact">
+      Los aportes todavía no están habilitados. Mientras tanto podés apoyar el sitio desde la
+      portada, con una donación que no quita los anuncios.
+    </VAlert>
 
-        <VAlert v-if="!providers.length" type="info" variant="tonal" density="compact">
-          Los aportes todavía no están habilitados. Mientras tanto podés apoyar el sitio desde la
-          portada, con una donación que no quita los anuncios.
+    <!-- Spacing is owned here, not by utility classes: 8px inside a group, 24px between groups
+         (DESIGN.md). A utility on an element whose class also sets that side loses silently;
+         tests/unit/utilitySpacingConflict.test.ts catches it. -->
+    <div v-else class="sin-publicidad__form">
+      <!-- Two payment media as two pressable tiles (currency + what each accepts): the choice
+           reads at a glance and wraps on a phone, which a segmented toggle did not. -->
+      <div
+        v-if="providers.length > 1"
+        class="sin-publicidad__providers"
+        role="group"
+        aria-label="Moneda y medio de pago"
+      >
+        <button
+          v-for="p in providers"
+          :key="p"
+          type="button"
+          class="sin-publicidad__provider"
+          :class="{ 'is-active': provider === p }"
+          :aria-pressed="provider === p"
+          @click="provider = p"
+        >
+          <span class="sin-publicidad__provider-name">{{ PROVIDER_LABEL[p].toggle }}</span>
+          <span class="sin-publicidad__provider-methods">{{ PROVIDER_LABEL[p].methods }}</span>
+        </button>
+      </div>
+      <p v-else class="text-body-2 text-medium-emphasis">
+        {{ PROVIDER_LABEL[provider].methods }}
+      </p>
+
+      <!-- The plans, dearest first: the price read first anchors the next ones (Suk, Lee and
+           Lichtenstein 2012). Completo is labelled «Recomendado», never «el más elegido»: there is no
+           data that says so. Which one starts selected depends on where the reader came from
+           (`?plan=`), Lector by default. -->
+      <VRadioGroup
+        v-model="plan"
+        class="sin-publicidad__plans"
+        color="primary"
+        hide-details
+        aria-label="Plan"
+      >
+        <VRadio
+          v-for="p in PLANS_SHOWN"
+          :key="p.id"
+          :value="p.id"
+          class="sin-publicidad__plan"
+          :class="{ 'is-active': plan === p.id, 'is-recommended': p.id === 'completo' }"
+          :data-testid="`plan-${p.id}`"
+        >
+          <!-- A <label> takes phrasing content only: spans laid out as blocks by the CSS. -->
+          <template #label>
+            <span class="sin-publicidad__plan-body">
+              <span class="sin-publicidad__plan-head">
+                <span class="sin-publicidad__plan-name">{{ p.name }}</span>
+                <VChip
+                  v-if="p.id === 'completo'"
+                  size="small"
+                  color="primary"
+                  variant="flat"
+                  class="sin-publicidad__plan-badge"
+                  >Recomendado</VChip
+                >
+              </span>
+              <span class="sin-publicidad__plan-for">{{ p.for }}</span>
+              <span class="sin-publicidad__plan-price">
+                {{ formatAdFreeAmount(planPrice(p.id), limits.currency) }}
+              </span>
+              <span class="sin-publicidad__plan-month">
+                {{ monthlyEquivalent(planPrice(p.id), limits.currency) }} por mes · pago único por
+                {{ AD_FREE_MONTHS }} meses
+              </span>
+              <span class="sin-publicidad__plan-list">
+                <span v-for="line in p.lines" :key="line" class="sin-publicidad__plan-line">
+                  <VIcon color="success" size="18" aria-hidden="true">mdi-check</VIcon>
+                  <span>{{ line }}</span>
+                </span>
+              </span>
+            </span>
+          </template>
+        </VRadio>
+      </VRadioGroup>
+
+      <div class="sin-publicidad__group">
+        <VBtn
+          v-if="plan !== 'otro'"
+          variant="text"
+          size="small"
+          class="text-none sin-publicidad__other"
+          @click="plan = 'otro'"
+        >
+          Prefiero aportar otro monto
+        </VBtn>
+        <template v-else>
+          <VTextField
+            v-model="custom"
+            variant="filled"
+            type="number"
+            inputmode="decimal"
+            :min="limits.min"
+            :max="limits.max"
+            :step="limits.decimals ? '0.01' : '1'"
+            :prefix="limits.currency === 'USD' ? 'US$' : '$'"
+            :label="`Tu monto (mínimo ${formatAdFreeAmount(limits.min, limits.currency)})`"
+            :error-messages="customError ? [customError] : []"
+            hide-details="auto"
+            density="comfortable"
+            class="sin-publicidad__amount"
+            autofocus
+            @keydown.enter.prevent="start"
+          />
+          <p v-if="validAmount" class="text-body-2" data-testid="plan-reached">
+            Con {{ formatAdFreeAmount(validAmount, limits.currency) }} tu cuenta queda en plan
+            <strong>{{ PLAN_NAME[reachedPlan ?? 'lector'] }}</strong> por {{ AD_FREE_MONTHS }}
+            meses.
+          </p>
+        </template>
+        <p
+          v-if="plan !== 'otro' && reachedPlan && reachedPlan !== plan"
+          class="text-body-2"
+          data-testid="plan-reached"
+        >
+          Sumado a lo que aportaste este año, tu cuenta queda en plan
+          <strong>{{ PLAN_NAME[reachedPlan] }}</strong
+          >.
+        </p>
+      </div>
+
+      <div class="sin-publicidad__group">
+        <VAlert v-if="error" type="error" variant="tonal" density="compact">
+          {{ error }}
         </VAlert>
 
-        <div v-else class="sin-publicidad__form">
-          <!-- Two payment media as two pressable tiles (currency + what each accepts): the choice
-               reads at a glance and wraps on a phone, which a segmented toggle did not. -->
-          <div
-            v-if="providers.length > 1"
-            class="sin-publicidad__providers"
-            role="group"
-            aria-label="Moneda y medio de pago"
-          >
-            <button
-              v-for="p in providers"
-              :key="p"
-              type="button"
-              class="sin-publicidad__provider"
-              :class="{ 'is-active': provider === p }"
-              :aria-pressed="provider === p"
-              @click="provider = p"
-            >
-              <span class="sin-publicidad__provider-name">{{ PROVIDER_LABEL[p].toggle }}</span>
-              <span class="sin-publicidad__provider-methods">{{ PROVIDER_LABEL[p].methods }}</span>
-            </button>
-          </div>
-          <p v-else class="text-body-2 text-medium-emphasis">
-            {{ PROVIDER_LABEL[provider].methods }}
-          </p>
+        <!-- One button, signed in or not: paying needs no account. The sign-in comes after, to put
+             the benefit on the account (POST /api/me/ad-free/claim). -->
+        <VBtn
+          color="primary"
+          size="large"
+          block
+          class="text-none sin-publicidad__cta"
+          :loading="starting"
+          :disabled="!validAmount"
+          data-testid="ad-free-pay"
+          @click="start"
+        >
+          {{
+            validAmount
+              ? `Aportar ${formatAdFreeAmount(validAmount, limits.currency)} con ${PROVIDER_LABEL[provider].name}`
+              : 'Elegí un monto'
+          }}
+        </VBtn>
+        <p v-if="!store.isLoggedIn" class="text-body-2 text-medium-emphasis">
+          Para pagar no hace falta cuenta. Después iniciás sesión (Google, Discord o correo) y el
+          beneficio queda en tu cuenta, en todos tus dispositivos.
+        </p>
+      </div>
 
-          <div class="sin-publicidad__group">
-            <VChipGroup
-              v-model="choice"
-              mandatory
-              column
-              selected-class="text-primary"
-              aria-label="Monto del aporte"
-            >
-              <VChip
-                v-for="value in limits.suggested"
-                :key="value"
-                :value="value"
-                variant="outlined"
-                size="large"
-                filter
-              >
-                {{ formatAdFreeAmount(value, limits.currency) }}
-                <!-- The middle amount is the default and is labelled as the suggestion: the anchor
-                     that most people keep. Never «el más elegido»: there is no data that says so. -->
-                <span v-if="value === suggestedDefault" class="sin-publicidad__pill">sugerido</span>
-              </VChip>
-              <VChip value="other" variant="outlined" size="large" filter>Otro monto</VChip>
-            </VChipGroup>
-
-            <VTextField
-              v-if="choice === 'other'"
-              v-model="custom"
-              variant="filled"
-              type="number"
-              inputmode="decimal"
-              :min="limits.min"
-              :max="limits.max"
-              :step="limits.decimals ? '0.01' : '1'"
-              :prefix="limits.currency === 'USD' ? 'US$' : '$'"
-              :label="`Tu monto (mínimo ${formatAdFreeAmount(limits.min, limits.currency)})`"
-              :error-messages="customError ? [customError] : []"
-              hide-details="auto"
-              density="comfortable"
-              class="sin-publicidad__amount"
-              @keydown.enter.prevent="start"
-            />
-
-            <p v-if="validAmount" class="text-body-2 text-medium-emphasis">
-              Equivale a
-              <strong>{{ monthlyEquivalent(validAmount, limits.currency) }} por mes</strong>
-              sin anuncios, pagado una sola vez.
-            </p>
-            <p class="text-body-2 text-medium-emphasis" data-testid="empresa-hint">
-              <template v-if="reachesEmpresa">
-                <strong>Con este aporte tu cuenta pasa a plan Empresa</strong> por
-                {{ AD_FREE_MONTHS }} meses.
-              </template>
-              <template v-else>
-                Desde
-                {{ formatAdFreeAmount(AD_FREE_EMPRESA_MIN[limits.currency], limits.currency) }}
-                en el año, tu cuenta pasa a plan Empresa.
-              </template>
-            </p>
-          </div>
-
-          <div class="sin-publicidad__group">
-            <VAlert v-if="error" type="error" variant="tonal" density="compact">
-              {{ error }}
-            </VAlert>
-
-            <!-- One button, signed in or not: the amount is chosen first and the sign-in comes only
-                 when it is needed, then the checkout continues by itself (`continueAfterSignIn`). -->
-            <VBtn
-              color="primary"
-              size="large"
-              block
-              class="text-none sin-publicidad__cta"
-              :loading="starting"
-              :disabled="!validAmount"
-              @click="start"
-            >
-              {{
-                validAmount
-                  ? `Aportar ${formatAdFreeAmount(validAmount, limits.currency)} con ${PROVIDER_LABEL[provider].name}`
-                  : 'Elegí un monto'
-              }}
-            </VBtn>
-            <p v-if="!store.isLoggedIn" class="text-body-2 text-medium-emphasis">
-              Te vamos a pedir que inicies sesión (Google, Discord o correo): el beneficio queda en
-              tu cuenta y así funciona en el celular, la compu y donde entres.
-            </p>
-          </div>
-
-          <ul class="sin-publicidad__trust cu-list-reset" aria-label="Garantías del aporte">
-            <li>
-              <VIcon size="16">mdi-lock</VIcon>
-              Pagás en la página de {{ PROVIDER_LABEL[provider].name }}: nunca vemos tu tarjeta.
-            </li>
-            <li>
-              <VIcon size="16">mdi-calendar-check</VIcon>
-              Pago único: sin renovación ni cobros automáticos.
-            </li>
-            <li>
-              <VIcon size="16">mdi-cash-refund</VIcon>
-              Si te arrepentís, te lo devolvemos dentro de los 5 días hábiles.
-            </li>
-          </ul>
-        </div>
-      </VCard>
-
-      <section class="sin-publicidad__includes" aria-labelledby="sp-includes">
-        <h2 id="sp-includes" class="text-h6 font-weight-bold mb-3">Qué incluye</h2>
-        <ul class="sin-publicidad__list cu-list-reset">
-          <li>
-            <VIcon color="success" size="20">mdi-check-circle</VIcon>
-            <span
-              ><strong>Sin anuncios en todo el sitio</strong>: ni los automáticos ni los de las
-              páginas, tampoco la fila patrocinada.</span
-            >
-          </li>
-          <li>
-            <VIcon color="success" size="20">mdi-check-circle</VIcon>
-            <span
-              ><strong>En todos tus dispositivos</strong>: alcanza con iniciar sesión con la misma
-              cuenta.</span
-            >
-          </li>
-          <li>
-            <VIcon color="success" size="20">mdi-check-circle</VIcon>
-            <span
-              ><strong>Todo lo demás sigue igual</strong>: cotizaciones, herramientas, alertas y
-              directorios son gratis para todos, aportes o no.</span
-            >
-          </li>
-          <li>
-            <VIcon color="success" size="20">mdi-check-circle</VIcon>
-            <span
-              ><strong>Plan Empresa</strong>, desde {{ EMPRESA_UYU }} o {{ EMPRESA_USD }} en el año:
-              descargas de hasta {{ EMPRESA_ROWS }} contactos y {{ EMPRESA_PER_HOUR }} por hora, las
-              claves de la API con el cupo Empresa y el monitor de competencia para casas de
-              cambio.</span
-            >
-          </li>
-          <li>
-            <VIcon color="success" size="20">mdi-check-circle</VIcon>
-            <span
-              ><strong>Sostenés el sitio</strong>: el aporte paga los servidores y el tiempo de
-              mantener más de 40 casas de cambio al día.</span
-            >
-          </li>
-        </ul>
-      </section>
+      <ul class="sin-publicidad__trust cu-list-reset" aria-label="Garantías del aporte">
+        <li>
+          <VIcon size="16">mdi-lock</VIcon>
+          Pagás en la página de {{ PROVIDER_LABEL[provider].name }}: nunca vemos tu tarjeta.
+        </li>
+        <li>
+          <VIcon size="16">mdi-calendar-check</VIcon>
+          Pago único: sin renovación ni cobros automáticos.
+        </li>
+        <li>
+          <VIcon size="16">mdi-cash-refund</VIcon>
+          Si te arrepentís, te lo devolvemos dentro de los 5 días hábiles.
+        </li>
+      </ul>
     </div>
+
+    <section class="mt-10 sin-publicidad__why" aria-labelledby="sp-why">
+      <h2 id="sp-why" class="text-h6 font-weight-bold mb-3">Por qué aportar</h2>
+      <p class="text-body-1">
+        Cambio Uruguay es gratis y se sostiene con los anuncios: las cotizaciones de más de 40 casas
+        de cambio, las herramientas, las alertas y los directorios siguen gratis para todos, aportes
+        o no. El aporte paga los servidores y el tiempo de mantener todo eso al día, y a cambio te
+        da lo de tu plan.
+      </p>
+    </section>
 
     <section v-if="summary?.donations.length" class="mt-10" aria-labelledby="sp-history">
       <h2 id="sp-history" class="text-h6 font-weight-bold mb-3">Tus aportes</h2>
@@ -303,18 +331,27 @@
             guardamos tu tarjeta y no hay cobros automáticos.
           </VExpansionPanelText>
         </VExpansionPanel>
+        <VExpansionPanel title="Pagué sin cuenta, ¿cómo lo activo?">
+          <VExpansionPanelText>
+            Al volver del pago te pedimos iniciar sesión, y el aporte queda en esa cuenta. Si
+            cerraste la página o pagaste desde otro dispositivo, entrá con una cuenta cuyo correo
+            sea el mismo que usaste en Mercado Pago o PayPal: se activa solo. Si no, volvé a esta
+            página en el mismo navegador donde pagaste, o
+            <NuxtLink :to="localePath('/contacto')">escribinos</NuxtLink>.
+          </VExpansionPanelText>
+        </VExpansionPanel>
         <VExpansionPanel :title="`¿Qué pasa cuando terminan los ${AD_FREE_MONTHS} meses?`">
           <VExpansionPanelText>
             Vuelven los anuncios. Si querés, podés aportar de nuevo; si lo hacés antes de que
             termine, los {{ AD_FREE_MONTHS }} meses nuevos se suman al final de los que te quedan.
           </VExpansionPanelText>
         </VExpansionPanel>
-        <VExpansionPanel title="¿Qué es el plan Empresa?">
+        <VExpansionPanel title="¿Cómo se decide mi plan?">
           <VExpansionPanelText>
-            Si lo que aportaste en los últimos {{ AD_FREE_MONTHS }} meses suma {{ EMPRESA_UYU }} o
-            más (o {{ EMPRESA_USD }} por PayPal), tu cuenta pasa a plan Empresa: las descargas de
-            las mesas de contactos bajan hasta {{ EMPRESA_ROWS }} filas y hasta
-            {{ EMPRESA_PER_HOUR }} veces por hora, tus claves de la
+            Por lo que aportaste en los últimos {{ AD_FREE_MONTHS }} meses: desde
+            {{ planLadder('UYU') }} por Mercado Pago, o {{ planLadder('USD') }} por PayPal. Si
+            aportás de nuevo, se suma. En Empresa las descargas de las mesas de contactos llegan a
+            {{ EMPRESA_ROWS }} filas y {{ EMPRESA_PER_HOUR }} veces por hora, tus claves de la
             <NuxtLink :to="localePath('/empresas')">API</NuxtLink> pasan al cupo Empresa y se abre
             el monitor de competencia. Pesos y dólares no se suman entre sí. Dura mientras la suma
             de los últimos {{ AD_FREE_MONTHS }} meses alcance; después las claves vuelven solas al
@@ -358,25 +395,30 @@
 import type { AdFreeSummary } from '~/composables/useAdFree'
 import { adFreeItems, monthlyEquivalent } from '~/utils/adFreeFunnel'
 import { LEAD_EXPORT_LIMITS } from '~/utils/propertyLeads'
+import { LEAD_ALERT_LIMITS } from '~/utils/leadAlerts'
 import {
   AD_FREE_AMOUNTS,
-  AD_FREE_EMPRESA_MIN,
   AD_FREE_MONTHS,
-  empresaUntil,
+  AD_FREE_PLAN_MIN,
+  AD_FREE_PLAN_ORDER,
   formatAdFreeAmount,
+  tierUntil,
   validateAmount,
   type AdFreeCurrency,
+  type AdFreePlan,
   type AdFreeProvider,
   type DonationStatus,
 } from '~/utils/adFree'
+import { forgetClaim, readClaim, readClaims, rememberClaim } from '~/utils/adFreeClaim'
 
 // Account plumbing under /cuenta: no ads, no edge cache, out of the sitemap and of Clarity by the
 // /cuenta prefix (utils/ads.ts, utils/edgeCache.ts, utils/sitemapFilters.ts, utils/clarityPolicy.ts).
-// No `auth` middleware on purpose: the offer is readable signed out, and the button asks to sign in.
+// No `auth` middleware on purpose: the offer is readable and payable signed out (a guest order,
+// claimed by the account the buyer signs in with afterwards: utils/adFreeClaim.ts).
 useSeoMeta({
   title: 'Navegá sin anuncios',
   description:
-    'Un aporte único deja tu cuenta de Cambio Uruguay sin anuncios durante 12 meses, en todos tus dispositivos.',
+    'Un aporte único de 12 meses: sin anuncios, los teléfonos de las mesas de contactos o el plan Empresa, en todos tus dispositivos.',
   robots: 'noindex, nofollow',
 })
 
@@ -417,18 +459,69 @@ const providers = computed(() => (['mercadopago', 'paypal'] as const).filter(p =
 const provider = ref<AdFreeProvider>(providers.value[0] ?? 'mercadopago')
 const limits = computed(() => AD_FREE_AMOUNTS[provider.value])
 
-// The middle suggestion is the default (and labelled «sugerido»).
-const suggestedDefault = computed(() => limits.value.suggested[1] ?? limits.value.suggested[0]!)
-const choice = ref<number | 'other'>(suggestedDefault.value)
+const EMPRESA_ROWS = LEAD_EXPORT_LIMITS.empresa.rows.toLocaleString('es-UY')
+const EMPRESA_PER_HOUR = LEAD_EXPORT_LIMITS.empresa.perHour
+const STANDARD_ROWS = LEAD_EXPORT_LIMITS.standard.rows.toLocaleString('es-UY')
+
+const PLAN_NAME: Record<AdFreePlan, string> = {
+  lector: 'Lector',
+  completo: 'Completo',
+  empresa: 'Empresa',
+}
+
+/** «$ 199 Lector, $ 590 Completo y $ 2.000 Empresa» in one currency. */
+function planLadder(currency: AdFreeCurrency): string {
+  const parts = AD_FREE_PLAN_ORDER.map(
+    p => `${formatAdFreeAmount(AD_FREE_PLAN_MIN[p][currency], currency)} ${PLAN_NAME[p]}`
+  )
+  return `${parts.slice(0, -1).join(', ')} y ${parts.at(-1)}`
+}
+
+/** Dearest first (the anchor); each plan says who it is for and what it adds, in its own words. */
+const PLANS_SHOWN: { id: AdFreePlan; name: string; for: string; lines: string[] }[] = [
+  {
+    id: 'empresa',
+    name: PLAN_NAME.empresa,
+    for: 'Para equipos que trabajan con los datos.',
+    lines: [
+      'Todo lo del plan Completo',
+      'La API con el plan business en tus claves',
+      `Descargas de hasta ${EMPRESA_ROWS} filas, ${EMPRESA_PER_HOUR} por hora`,
+      `${LEAD_ALERT_LIMITS.empresa} búsquedas con aviso diario de contactos nuevos`,
+    ],
+  },
+  {
+    id: 'completo',
+    name: PLAN_NAME.completo,
+    for: 'Para quien busca clientes, casa o auto.',
+    lines: [
+      'Sin anuncios en todo el sitio',
+      'Teléfonos completos de inmobiliarias y de quienes venden autos',
+      `Descargas en CSV (abre en Excel) y vCard de hasta ${STANDARD_ROWS} contactos`,
+      `${LEAD_ALERT_LIMITS.completo} búsquedas con aviso diario de contactos nuevos`,
+    ],
+  },
+  {
+    id: 'lector',
+    name: PLAN_NAME.lector,
+    for: 'Para leer tranquilo.',
+    lines: ['Sin anuncios en todo el sitio', 'En el celular, la compu y donde inicies sesión'],
+  },
+]
+
+function planFromQuery(raw: unknown): AdFreePlan {
+  return raw === 'completo' || raw === 'empresa' ? raw : 'lector'
+}
+const plan = ref<AdFreePlan | 'otro'>(planFromQuery(route.query.plan))
 const custom = ref('')
+const planPrice = (p: AdFreePlan) => AD_FREE_PLAN_MIN[p][limits.value.currency]
 watch(provider, () => {
-  choice.value = suggestedDefault.value
   custom.value = ''
   error.value = ''
 })
 
 const customResult = computed(() =>
-  choice.value === 'other' ? validateAmount(provider.value, custom.value.trim()) : null
+  plan.value === 'otro' ? validateAmount(provider.value, custom.value.trim()) : null
 )
 const customError = computed(() =>
   custom.value.trim() && customResult.value && customResult.value.ok === false
@@ -436,33 +529,30 @@ const customError = computed(() =>
     : ''
 )
 const validAmount = computed<number | null>(() => {
-  if (choice.value !== 'other') return choice.value
+  if (plan.value !== 'otro') return planPrice(plan.value)
   return customResult.value?.ok ? customResult.value.amount : null
 })
 
-const EMPRESA_UYU = formatAdFreeAmount(AD_FREE_EMPRESA_MIN.UYU, 'UYU')
-const EMPRESA_USD = formatAdFreeAmount(AD_FREE_EMPRESA_MIN.USD, 'USD')
-const EMPRESA_ROWS = LEAD_EXPORT_LIMITS.empresa.rows.toLocaleString('es-UY')
-const EMPRESA_PER_HOUR = LEAD_EXPORT_LIMITS.empresa.perHour
-/** Whether this amount, added to what the account gave in the last twelve months, reaches Empresa. */
-const reachesEmpresa = computed(() => {
-  if (!validAmount.value) return false
+/** The plan this amount, added to what the account gave in the last twelve months, reaches. */
+const reachedPlan = computed<AdFreePlan | null>(() => {
+  if (!validAmount.value) return null
   const now = new Date()
-  const past = (summary.value?.donations ?? [])
-    .filter(d => d.status === 'approved' && d.approvedAt)
-    .map(d => ({ amount: d.amount, currency: d.currency, approvedAt: d.approvedAt as string }))
-  return Boolean(
-    empresaUntil(
-      [...past, { amount: validAmount.value, currency: limits.value.currency, approvedAt: now }],
-      now
-    )
-  )
+  const donations = [
+    ...(summary.value?.donations ?? [])
+      .filter(d => d.status === 'approved' && d.approvedAt)
+      .map(d => ({ amount: d.amount, currency: d.currency, approvedAt: d.approvedAt as string })),
+    { amount: validAmount.value, currency: limits.value.currency, approvedAt: now },
+  ]
+  let reached: AdFreePlan | null = null
+  for (const p of AD_FREE_PLAN_ORDER) {
+    if (tierUntil(donations, AD_FREE_PLAN_MIN[p], now)) reached = p
+  }
+  return reached
 })
 
 const starting = ref(false)
 const error = ref('')
-// Set when the button was pressed signed out: the checkout continues once the sign-in lands.
-const continueAfterSignIn = ref(false)
+const { signInThen } = useAdFreeOffer()
 
 /**
  * GA4 `begin_checkout`, then the provider's page. The navigation waits for the hit (capped):
@@ -488,22 +578,28 @@ function beginCheckoutThenGo(url: string, amount: number) {
   setTimeout(go, 1500)
 }
 
+/** A real account (not a guest Firebase session, which is a browser): the order is its own. */
+const hasAccount = computed(() => store.isLoggedIn && !store.user?.isAnonymous)
+
 async function start() {
   const amount = validAmount.value
   if (!amount || starting.value) return
-  if (!store.isLoggedIn) {
-    continueAfterSignIn.value = true
-    track('ad_free_sign_in_prompt', { value: amount, currency: limits.value.currency })
-    store.openDialog('ad-free')
-    return
-  }
   starting.value = true
   error.value = ''
   try {
-    const res = await authFetch<{ orderId: string; url: string }>('/api/me/ad-free/checkout', {
-      method: 'POST',
-      body: { provider: provider.value, amount },
-    })
+    // Signed out, the same request makes a guest order and answers its claim token once; the tab
+    // keeps it to move the order to the account after the payment (utils/adFreeClaim.ts).
+    const body = { provider: provider.value, amount }
+    const res = hasAccount.value
+      ? await authFetch<{ orderId: string; url: string; claimToken?: string }>(
+          '/api/me/ad-free/checkout',
+          { method: 'POST', body }
+        )
+      : await $fetch<{ orderId: string; url: string; claimToken?: string }>(
+          '/api/me/ad-free/checkout',
+          { method: 'POST', body }
+        )
+    if (res.claimToken) rememberClaim(res.orderId, res.claimToken)
     beginCheckoutThenGo(res.url, amount)
   } catch (e: any) {
     error.value =
@@ -513,16 +609,9 @@ async function start() {
   }
 }
 
-// Closing the dialog without signing in drops the pending checkout.
-watch(
-  () => store.dialogOpen,
-  open => {
-    if (!open && !store.isLoggedIn) continueAfterSignIn.value = false
-  }
-)
-
 // ── Coming back from the provider ────────────────────────────────────────────────────────────
-type ReturnState = 'idle' | 'confirming' | 'approved' | 'pending' | 'failed' | 'unknown'
+// `claim`: a guest order was paid and the account to put it on is missing (the sign-in step).
+type ReturnState = 'idle' | 'confirming' | 'approved' | 'claim' | 'pending' | 'failed' | 'unknown'
 const returnState = ref<ReturnState>('idle')
 // Read once: the id leaves the address bar after the first check, and «Volver a revisar» still
 // needs it.
@@ -533,6 +622,8 @@ const returnOrder = ref(
 )
 const returnCancelled = route.query.cancelado === '1'
 const returnProvider = ref<AdFreeProvider | null>(null)
+// A guest order this tab paid, waiting for the account: the sign-in buttons show while it is.
+const needsClaim = ref(false)
 const returnProviderName = computed(() =>
   returnProvider.value ? `de ${PROVIDER_LABEL[returnProvider.value].name}` : 'del medio de pago'
 )
@@ -564,16 +655,17 @@ async function runConfirm() {
   // Card payments settle in seconds; keep asking a little before calling it pending.
   for (let attempt = 0; attempt < 6; attempt++) {
     try {
-      const res = await authFetch<{
-        status: DonationStatus | 'none' | 'unknown'
-        order: { amount: number; currency: AdFreeCurrency; provider: AdFreeProvider }
-        summary: AdFreeSummary
-      }>('/api/me/ad-free/confirm', { method: 'POST', body: { orderId } })
-      summary.value = res.summary
+      const res = await askOrder(orderId)
+      if (res.summary) summary.value = res.summary
       returnProvider.value = res.order.provider
+      needsClaim.value = res.guest
       if (res.status === 'approved') {
-        returnState.value = 'approved'
         trackPurchaseOnce(orderId, res.order)
+        if (res.guest) {
+          returnState.value = 'claim'
+          return
+        }
+        returnState.value = 'approved'
         await refresh()
         return
       }
@@ -586,6 +678,11 @@ async function runConfirm() {
         return
       }
     } catch (e: any) {
+      if (e?.signIn) {
+        needsClaim.value = true
+        returnState.value = 'claim'
+        return
+      }
       if (e?.statusCode === 404 || e?.status === 404) {
         returnState.value = 'idle'
         return
@@ -594,6 +691,46 @@ async function runConfirm() {
     await sleep(2500)
   }
   returnState.value = 'unknown'
+}
+
+type OrderAnswer = {
+  status: DonationStatus | 'none' | 'unknown'
+  order: { amount: number; currency: AdFreeCurrency; provider: AdFreeProvider }
+  summary?: AdFreeSummary
+  /** Paid by a guest and not on an account yet: the page asks to sign in. */
+  guest: boolean
+}
+
+/**
+ * What the provider says about the order, by whichever door fits: with an account and the tab's
+ * claim token the order moves to the account as it is confirmed; with an account and no token it
+ * is the account's own order; without one, the token alone opens it (a guest order).
+ */
+async function askOrder(orderId: string): Promise<OrderAnswer> {
+  const claim = readClaim(orderId)
+  if (hasAccount.value) {
+    const res = await authFetch<Omit<OrderAnswer, 'guest'>>(
+      claim ? '/api/me/ad-free/claim' : '/api/me/ad-free/confirm',
+      { method: 'POST', body: claim ? { orderId, token: claim.token } : { orderId } }
+    )
+    if (claim) forgetClaim(orderId)
+    return { ...res, guest: false }
+  }
+  if (!claim) {
+    // Back on a browser that has neither the session nor the token: the sign-in finds the order
+    // (by the account, or by the payer's verified address).
+    throw Object.assign(new Error('sign-in needed'), { signIn: true })
+  }
+  const res = await $fetch<Omit<OrderAnswer, 'guest' | 'summary'>>('/api/ad-free/guest-confirm', {
+    method: 'POST',
+    body: { orderId, token: claim.token },
+  })
+  return { ...res, guest: true }
+}
+
+/** The sign-in step of a guest order: back here with the order once the account is in. */
+function claimSignIn() {
+  signInThen(`${route.path}?orden=${returnOrder.value}`)
 }
 
 /** GA4 `purchase` once per order in this browser, whatever path confirmed it. */
@@ -629,38 +766,51 @@ function formatDay(iso: string) {
 }
 
 onMounted(async () => {
-  // GA4 funnel step: the offer itself, at the amount it opens with.
-  if (providers.value.length && !returnOrder.value) {
+  // GA4 funnel step: the offer itself, at the plan it opens with.
+  if (providers.value.length && !returnOrder.value && validAmount.value) {
     track('view_item', {
       currency: limits.value.currency,
-      value: suggestedDefault.value,
-      items: adFreeItems(suggestedDefault.value, limits.value.currency),
+      value: validAmount.value,
+      items: adFreeItems(validAmount.value, limits.value.currency),
     })
   }
   // Wait for the session (the return from the provider is a cold page load).
   await store.getToken()
-  if (!store.isLoggedIn) return
   if (returnOrder.value) {
     await confirmReturn()
-  } else {
-    await refresh()
+    return
   }
+  if (!hasAccount.value) return
+  await claimLeftovers()
+  await refresh()
 })
+
+/** Guest orders this browser paid and never came back for (a closed tab): onto the account. */
+async function claimLeftovers() {
+  for (const claim of readClaims()) {
+    try {
+      const res = await authFetch<{ summary: AdFreeSummary }>('/api/me/ad-free/claim', {
+        method: 'POST',
+        body: { orderId: claim.orderId, token: claim.token },
+      })
+      summary.value = res.summary
+      forgetClaim(claim.orderId)
+    } catch (e: any) {
+      // Someone else's or unknown: never ask again. A network error keeps it for the next visit.
+      if (e?.statusCode === 404 || e?.status === 404) forgetClaim(claim.orderId)
+    }
+  }
+}
 
 watch(
   () => store.user?.uid,
   (uid, previous) => {
-    if (uid && uid !== previous && returnState.value === 'idle') {
-      // Back from the provider with the session gone: confirm once the person signs in again.
+    const waiting = returnState.value === 'idle' || returnState.value === 'claim'
+    if (uid && uid !== previous && waiting && hasAccount.value) {
+      // Back from the provider without the session, or a guest order's sign-in step: confirm (and
+      // claim) once the account is in.
       if (returnOrder.value) void confirmReturn()
-      else {
-        void refresh()
-        // Pressed «Aportar» signed out: the sign-in was the only step left, so go on to pay.
-        if (continueAfterSignIn.value) {
-          continueAfterSignIn.value = false
-          void start()
-        }
-      }
+      else void claimLeftovers().then(() => refresh())
     }
     if (!uid) summary.value = null
   }
@@ -681,23 +831,8 @@ watch(
   line-height: 1.6;
 }
 
-.sin-publicidad__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 40px;
-  align-items: start;
-}
-
-/* The card's rhythm, owned in one place (DESIGN.md: 8px inside a group, 24px between groups):
-   title → medium → amount → action → guarantees. */
-.sin-publicidad__card {
-  padding: 24px;
-}
-
-.sin-publicidad__card-title {
-  margin-bottom: 16px;
-}
-
+/* The form's rhythm, owned in one place (DESIGN.md: 8px inside a group, 24px between groups):
+   medium → plans → other amount → action → guarantees. */
 .sin-publicidad__form {
   display: grid;
   gap: 24px;
@@ -713,13 +848,6 @@ watch(
    2026-11-24: 22px inside a group). */
 .sin-publicidad__form p {
   margin: 0;
-}
-
-@media (max-width: 760px) {
-  .sin-publicidad__grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-  }
 }
 
 .sin-publicidad__providers {
@@ -773,33 +901,117 @@ watch(
   max-width: 260px;
 }
 
-.sin-publicidad__list {
+.sin-publicidad__plans :deep(.v-selection-control-group) {
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
+  align-items: stretch;
 }
 
-.sin-publicidad__list li {
-  display: flex;
-  gap: 8px;
+/* Below the md breakpoint the three plans stack (DESIGN.md: «mobile» is < 960 px). */
+@media (max-width: 959.98px) {
+  .sin-publicidad__plans :deep(.v-selection-control-group) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+
+/* Each radio is a tile: the whole label is the target, the control sits at the top left. */
+.sin-publicidad__plan {
   align-items: flex-start;
-  line-height: 1.5;
+  padding: 16px 16px 20px 8px;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  border-radius: 12px;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
 }
 
-.sin-publicidad__list .v-icon {
-  margin-top: 2px;
+.sin-publicidad__plan:hover {
+  border-color: rgba(var(--v-theme-primary), 0.6);
+}
+
+.sin-publicidad__plan.is-recommended {
+  border-color: rgba(var(--v-theme-primary), 0.5);
+}
+
+.sin-publicidad__plan.is-active {
+  border-color: rgb(var(--v-theme-primary));
+  background: rgba(var(--v-theme-primary), 0.08);
+  box-shadow: inset 0 0 0 1px rgb(var(--v-theme-primary));
+}
+
+.sin-publicidad__plan :deep(.v-label) {
+  display: block;
+  width: 100%;
+  opacity: 1;
+  white-space: normal;
+  color: rgb(var(--v-theme-on-surface));
+  cursor: pointer;
+}
+
+.sin-publicidad__plan-body {
+  display: grid;
+  gap: 4px;
+  padding-top: 8px;
+}
+
+.sin-publicidad__plan-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sin-publicidad__plan-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.sin-publicidad__plan-for,
+.sin-publicidad__plan-month {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+
+.sin-publicidad__plan-price {
+  margin-top: 8px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.sin-publicidad__plan-list {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.sin-publicidad__plan-line {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.sin-publicidad__plan-line .v-icon {
+  margin-top: 1px;
   flex: none;
 }
 
-.sin-publicidad__pill {
-  margin-left: 8px;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: rgba(var(--v-theme-primary), 0.12);
-  color: var(--cu-primary-ink);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.0333em;
-  text-transform: uppercase;
+.sin-publicidad__other {
+  justify-self: start;
+}
+
+.sin-publicidad__why {
+  max-width: 760px;
+}
+
+.sin-publicidad__why p {
   line-height: 1.6;
 }
 

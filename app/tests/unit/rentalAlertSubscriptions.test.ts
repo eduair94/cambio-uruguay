@@ -318,8 +318,15 @@ describe('authenticated rental subscription lifecycle', () => {
       expect(mocks.baseline).not.toHaveBeenCalled()
     })
 
-    it('is daily, without price drops, and drops the paging', async () => {
+    it('needs Completo: the Lector plan only removes ads', async () => {
       mocks.leadTier.mockResolvedValue('aporte')
+      await expect(createRentalAlertSubscription(user, leadRequest)).rejects.toThrow(
+        'donation_required'
+      )
+    })
+
+    it('is daily, without price drops, and drops the paging', async () => {
+      mocks.leadTier.mockResolvedValue('completo')
       await createRentalAlertSubscription(user, leadRequest)
       expect(mocks.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -333,9 +340,9 @@ describe('authenticated rental subscription lifecycle', () => {
       expect(mocks.baseline).toHaveBeenCalledWith('lead-search')
     })
 
-    it('counts apart, three with the donation and twenty with Empresa', async () => {
-      mocks.count.mockResolvedValue(LEAD_ALERT_LIMITS.aporte)
-      mocks.leadTier.mockResolvedValue('aporte')
+    it('counts apart, three with Completo and twenty with Empresa', async () => {
+      mocks.count.mockResolvedValue(LEAD_ALERT_LIMITS.completo)
+      mocks.leadTier.mockResolvedValue('completo')
       await expect(createRentalAlertSubscription(user, leadRequest)).rejects.toThrow(
         'limit_reached'
       )

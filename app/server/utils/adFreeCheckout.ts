@@ -7,20 +7,14 @@ export interface CheckoutRequest {
   amount: number
 }
 
+/**
+ * Who pays is not checked here: a signed-in person or nobody (a guest order, claimed after the
+ * payment; a guest Firebase session counts as nobody, since it is a browser and not a person).
+ */
 export function parseCheckoutRequest(
-  user: { anonymous: boolean },
   body: unknown,
   configured: Record<AdFreeProvider, boolean>
 ): { ok: true; value: CheckoutRequest } | { ok: false; status: number; message: string } {
-  // A guest session is a browser, not a person: the twelve months would be lost with its storage.
-  if (user.anonymous) {
-    return {
-      ok: false,
-      status: 403,
-      message:
-        'Para aportar necesitás una cuenta: entrá con Google, Discord o correo. Así el beneficio te sigue en todos tus dispositivos.',
-    }
-  }
   const b = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>
   const provider = b.provider
   if (provider !== 'mercadopago' && provider !== 'paypal') {
@@ -36,10 +30,9 @@ export function parseCheckoutRequest(
 
 /** The status and message to answer with, or null when the request may go ahead. */
 export function checkoutRequestError(
-  user: { anonymous: boolean },
   body: unknown,
   configured: Record<AdFreeProvider, boolean>
 ): { status: number; message: string } | null {
-  const parsed = parseCheckoutRequest(user, body, configured)
+  const parsed = parseCheckoutRequest(body, configured)
   return parsed.ok ? null : { status: parsed.status, message: parsed.message }
 }

@@ -72,9 +72,16 @@ describe('who sees ads', () => {
     expect(button).not.toMatch(/ClientOnly|viewerLoadsAdsense/)
   })
 
-  it('asks a signed-out reader to sign in first, then goes on to the offer by itself', () => {
+  // 2026-12-09: the sign-in popup used to come BEFORE the offer, and almost nobody got past it.
+  // The offer opens straight away; the sign-in comes after the payment (`signInThen`).
+  it('takes a signed-out reader straight to the offer, and signs in only after paying', () => {
     const offer = source('composables/useAdFreeOffer.ts')
-    expect(offer).toMatch(/store\.openDialog\('ad-free'\)/)
+    const start = offer.slice(
+      offer.indexOf('function start('),
+      offer.indexOf('function signInThen(')
+    )
+    expect(start).toMatch(/router\.push\(offerUrl\(plan\)\)/)
+    expect(start).not.toMatch(/openDialog|isLoggedIn/)
     expect(offer).toMatch(/router\.push\(to\)/)
     for (const file of [
       'components/AdFreeHeaderButton.vue',
@@ -88,13 +95,15 @@ describe('who sees ads', () => {
     }
   })
 
-  it('says why it asks, and offers no guest account on the way to removing ads', () => {
+  it('says why it asks, and offers no guest account on the way to activating a donation', () => {
     const dialog = source('components/AuthDialog.vue')
     expect(dialog).toMatch(/store\.dialogReason === 'ad-free'/)
     expect(dialog).toMatch(/engagementAccount\.signInAdFree/)
     const guest = dialog.indexOf('signInAsGuest')
     expect(dialog.lastIndexOf('<template v-if="!adFree">', guest)).toBeGreaterThan(-1)
-    expect(source('pages/cuenta/sin-publicidad.vue')).toMatch(/store\.openDialog\('ad-free'\)/)
+    // The offer and the payment need no account; the sign-in comes after, to activate it.
+    expect(source('composables/useAdFreeOffer.ts')).toMatch(/store\.openDialog\('ad-free'\)/)
+    expect(source('pages/cuenta/sin-publicidad.vue')).toMatch(/signInThen\(/)
   })
 
   it('resumes the step after a sign-in that left the page, only inside the site and for a while', () => {

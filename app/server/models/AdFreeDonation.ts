@@ -11,7 +11,11 @@ import type { AdFreeCurrency, AdFreeProvider, DonationStatus } from '../../utils
 export interface AdFreeDonationDoc {
   _id: string
   orderId: string
-  uid: string
+  /** null until its guest order is claimed. */
+  uid: string | null
+  /** The payer's address as the provider reported it, lowercased; only kept for guest orders, to
+   * match a verified session when the claim token was lost. */
+  payerEmail: string | null
   provider: AdFreeProvider
   amount: number
   currency: AdFreeCurrency
@@ -27,7 +31,8 @@ const AdFreeDonationSchema = new Schema<AdFreeDonationDoc>(
   {
     _id: { type: String },
     orderId: { type: String, required: true, index: true },
-    uid: { type: String, required: true, index: true },
+    uid: { type: String, default: null, index: true },
+    payerEmail: { type: String, default: null, index: true, sparse: true },
     provider: { type: String, required: true, enum: ['mercadopago', 'paypal'] },
     amount: { type: Number, required: true },
     currency: { type: String, required: true, enum: ['UYU', 'USD'] },

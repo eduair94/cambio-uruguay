@@ -1,11 +1,13 @@
 # Aporte para navegar sin anuncios (`/cuenta/sin-publicidad`)
 
 Un aporte único deja la cuenta sin anuncios 12 meses (decisión del 23/11/2026). No es suscripción.
-Diseño: `docs/superpowers/specs/2026-11-23-sin-publicidad-design.md`.
+Diseño: `docs/superpowers/specs/2026-11-23-sin-publicidad-design.md`. Planes y pago sin cuenta
+(9/12/2026): `docs/superpowers/specs/2026-12-09-aporte-conversion-design.md`.
 
 ## Cómo funciona
 
-1. La persona, con sesión (no invitado), elige monto y medio en `/cuenta/sin-publicidad`.
+1. La persona elige plan (o monto) y medio en `/cuenta/sin-publicidad`, **con o sin sesión** (ver
+   «Pago sin cuenta»).
 2. `POST /api/me/ad-free/checkout` crea una orden en `adfreeorders` (APP DB) y le pide al proveedor
    una página de pago alojada: preferencia de Checkout Pro (Mercado Pago, UYU) u orden de la Orders
    API v2 (PayPal, USD). El navegador va a esa página. Sin SDK de terceros en el sitio.
@@ -82,9 +84,51 @@ panel del proveedor; el webhook (`refunded` / `PAYMENT.CAPTURE.REFUNDED`) termin
 Un contracargo (`charged_back` / `REVERSED`) también. El admin recibe aviso por Telegram de cada
 aporte nuevo y de cada devolución.
 
-## Montos
+## Planes (desde el 9/12/2026)
 
-`app/utils/adFree.ts` → `AD_FREE_AMOUNTS` (sugeridos, mínimo, máximo). Cambiarlos es un commit.
+Un aporte sigue siendo un pago único de 12 meses que se encadena; lo que cambia es qué destraba
+cada monto. `AD_FREE_PLAN_MIN` en `app/utils/adFree.ts` (los sugeridos y el mínimo de
+`AD_FREE_AMOUNTS` salen de ahí; cambiarlos es un commit):
+
+| Plan | Pesos | Dólares | Nivel (`tier`) | Da |
+|---|---|---|---|---|
+| Lector | $ 199 | US$ 5 | `aporte` | Sin anuncios en todos los dispositivos (es el mínimo) |
+| Completo | $ 590 | US$ 15 | `completo` | + teléfonos completos y descargas de las mesas de contactos, 3 avisos diarios |
+| Empresa | $ 2.000 | US$ 50 | `empresa` | + plan `business` de la API, 20.000 filas por descarga, 20 avisos |
+
+El nivel lo decide lo aprobado en 12 meses en UNA moneda (`tierUntil`: `completoUntil`,
+`empresaUntil`), nunca un pago suelto, así que dos aportes de Lector en pesos llegan a Completo. Los
+permisos preguntan `tierAtLeast(tier, 'completo')`, nunca por igualdad. «Otro monto» queda: la página
+dice qué plan alcanza (`planForAmount`).
+
+La página muestra los tres de mayor a menor (el precio alto ancla), Completo marcado «Recomendado»,
+el equivalente por mes bajo cada precio y lo que incluye; llega con `?plan=completo` desde las
+mesas de contactos. Las técnicas elegidas, la evidencia y las descartadas (nada de cuentas
+regresivas, escasez ni prueba social inventada: Ley 17.250) están en el diseño.
+
+## Pago sin cuenta (desde el 9/12/2026)
+
+Pedir la cuenta ANTES de mostrar la oferta perdía a casi todos los que tocaban «Quitar anuncios»,
+así que el botón va directo a la oferta (`useAdFreeOffer().start`) y se paga sin sesión:
+
+1. Sin sesión (o con sesión de invitado, que es un navegador y no una persona) el checkout crea una
+   orden con `uid: null` y un **token de reclamo** de 48 hex; se guarda sólo su SHA-256
+   (`claimHash`) y la respuesta lo devuelve UNA vez. El navegador lo guarda en `localStorage`
+   (`cu_adfree_claims`, `utils/adFreeClaim.ts`, 60 días). Tope por IP: 10 órdenes por hora.
+2. Los pagos de esa orden se asientan igual, con `uid: null` y el correo del pagador que informa el
+   proveedor (`payerEmail`, en minúsculas): no hay período que recalcular todavía.
+3. A la vuelta, `POST /api/ad-free/guest-confirm` (orden + token) le pregunta al proveedor como el
+   confirm de siempre. Aprobado: «Último paso: iniciá sesión para activarlo» (`signInThen`).
+4. Con sesión, `POST /api/me/ad-free/claim` (orden + token) pasa la orden y sus pagos a la cuenta
+   (`claimOrderForUser`: condicional sobre `uid: null`), recalcula el período, sincroniza las claves
+   de API y manda el correo de gracias. Repetirlo no cambia nada; una orden de otra cuenta contesta
+   404, igual que un token equivocado.
+5. Token perdido (otro dispositivo, navegador limpio): `GET /api/me/ad-free` pasa a la cuenta los
+   pagos aprobados sin dueño cuyo `payerEmail` es el correo **verificado** de la sesión
+   (`claimByPayerEmail`).
+
+La tarjeta del final del contenido (`AdFreeNudge`) dice cuántas páginas leyó la persona este mes en
+este navegador (`cu_adfree_month`, desde 3) y pide en ese momento, con el precio del plan Lector.
 
 ## Plan Empresa (desde el 9/12/2026)
 
@@ -93,7 +137,8 @@ El mismo aporte, por encima de un umbral: si lo aprobado en los últimos 12 mese
 9/12/2026) en UNA moneda, la cuenta es Empresa. Pesos y dólares nunca se convierten entre sí.
 `empresaUntil()` suma los aportes más nuevos hasta llegar al umbral; el más viejo de ese grupo decide
 cuándo vence (es el primero que sale de la ventana). `adFreeSummary` devuelve `tier`
-(`none`/`aporte`/`empresa`) y `empresaUntil`; una cuenta del equipo es Empresa sin fecha.
+(`none`/`aporte`/`completo`/`empresa`), `completoUntil` y `empresaUntil`; una cuenta del equipo es
+Empresa sin fecha.
 
 Qué da:
 

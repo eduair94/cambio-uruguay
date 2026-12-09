@@ -11,9 +11,10 @@
         <h1 class="text-h4">Contactos de autos</h1>
         <p class="lead-desk__intro">
           Teléfonos de quienes venden autos —particulares y automotoras— con marca, modelo, año,
-          kilómetros y precio del aviso. Los números salen censurados: con el
-          <NuxtLink to="/cuenta/sin-publicidad">aporte sin anuncios</NuxtLink> se ven completos y se
-          pueden descargar.
+          kilómetros y precio del aviso. Los números salen censurados, salvo una muestra gratis: con
+          el
+          <NuxtLink to="/cuenta/sin-publicidad?plan=completo">plan Completo</NuxtLink> se ven
+          enteros y se pueden descargar.
         </p>
       </template>
     </LeadDesk>
@@ -24,7 +25,7 @@
 useSeoMeta({
   title: 'Contactos de autos en Uruguay',
   description:
-    'Teléfonos de particulares y automotoras que venden autos en Uruguay, por marca, año y precio. Con el aporte sin anuncios se ven completos.',
+    'Teléfonos de particulares y automotoras que venden autos en Uruguay, por marca, año y precio. Con el plan Completo se ven enteros.',
 })
 useHead({
   link: [{ rel: 'canonical', href: 'https://cambio-uruguay.com/contactos-autos-uruguay' }],

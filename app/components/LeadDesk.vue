@@ -27,12 +27,19 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
       data-testid="lead-unlock"
     >
       <div class="font-weight-bold mb-1">Desbloqueá los números completos</div>
-      <p class="mb-2">{{ CENSOR_NOTE }} Con un aporte único se abre todo:</p>
+      <p class="mb-2">
+        {{ CENSOR_NOTE }} Los que ves completos, marcados «muestra gratis», son reales: uno de cada
+        {{ LEAD_SAMPLE_ONE_IN }}. Con el plan Completo ({{ COMPLETO_UYU }} o {{ COMPLETO_USD }}, una
+        vez por {{ AD_FREE_MONTHS }} meses) se abre todo:
+      </p>
       <ul class="cu-list mb-3">
         <li>los números completos, con copiar y WhatsApp en cada fila;</li>
         <li>las descargas completas: un aviso por fila o un anunciante por fila, en CSV;</li>
         <li>la libreta .vcf para importar los contactos en el celular o en Google Contacts;</li>
-        <li>un correo por día con los contactos nuevos de tu búsqueda;</li>
+        <li>
+          un correo por día con los contactos nuevos de hasta {{ LEAD_ALERT_LIMITS.completo }}
+          búsquedas;
+        </li>
         <li>y {{ AD_FREE_MONTHS }} meses sin anuncios en todo el sitio.</li>
       </ul>
       <p class="text-body-2 mb-2">
@@ -41,8 +48,8 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
         la API con el cupo Empresa y el monitor de competencia.
       </p>
       <p class="text-body-2 mb-3">
-        Aporte único desde {{ MIN_UYU }} o {{ MIN_USD }}: no es una suscripción y no se renueva
-        solo.
+        Es un aporte único: no es una suscripción y no se renueva solo. Para pagar no hace falta
+        cuenta.
       </p>
       <div class="cu-actions">
         <VBtn
@@ -52,7 +59,7 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
           :href="offerPath"
           @click.prevent="unlock('lead-desk')"
         >
-          Ver los números completos
+          Ver los números completos por {{ COMPLETO_UYU }}
         </VBtn>
         <VBtn v-if="!data.access.signedIn" variant="outlined" @click="auth.openDialog()">
           Ya aporté: iniciar sesión
@@ -416,6 +423,15 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
           <span class="lead-phone__value" :class="{ 'is-masked': item.masked }">{{
             item.phone
           }}</span>
+          <VChip
+            v-if="item.sample"
+            size="x-small"
+            color="success"
+            variant="tonal"
+            class="lead-phone__sample"
+            :title="`Uno de cada ${LEAD_SAMPLE_ONE_IN} números se ve completo para todos, para que veas que los datos existen.`"
+            >muestra gratis</VChip
+          >
           <VBtn
             v-if="!item.masked"
             icon="mdi-content-copy"
@@ -483,7 +499,7 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
 <script setup lang="ts">
 import { VDataTableServer, VPagination } from 'vuetify/components'
 import {
-  AD_FREE_AMOUNTS,
+  AD_FREE_COMPLETO_MIN,
   AD_FREE_EMPRESA_MIN,
   AD_FREE_MONTHS,
   formatAdFreeAmount,
@@ -493,6 +509,7 @@ import { observeFirstImpression } from '~/utils/newsletterFunnel'
 import {
   LEAD_EXPORT_LIMITS,
   LEAD_FILTER_KEYS,
+  LEAD_SAMPLE_ONE_IN,
   leadExportLimits,
   type LeadExportFormat,
 } from '~/utils/propertyLeads'
@@ -511,11 +528,11 @@ interface DeskData {
 
 const CENSOR_NOTE =
   'Se ve el prefijo y los últimos dígitos, suficiente para reconocer un número que ya tenés.'
-const MIN_UYU = formatAdFreeAmount(AD_FREE_AMOUNTS.mercadopago.min, 'UYU')
+const COMPLETO_UYU = formatAdFreeAmount(AD_FREE_COMPLETO_MIN.UYU, 'UYU')
+const COMPLETO_USD = formatAdFreeAmount(AD_FREE_COMPLETO_MIN.USD, 'USD')
 const EMPRESA_UYU = formatAdFreeAmount(AD_FREE_EMPRESA_MIN.UYU, 'UYU')
 const EMPRESA_USD = formatAdFreeAmount(AD_FREE_EMPRESA_MIN.USD, 'USD')
 const EMPRESA_ROWS = LEAD_EXPORT_LIMITS.empresa.rows.toLocaleString('es-UY')
-const MIN_USD = formatAdFreeAmount(AD_FREE_AMOUNTS.paypal.min, 'USD')
 
 const COPY = {
   viviendas: {
@@ -830,8 +847,9 @@ async function copyPhone(phone: string) {
   }
 }
 // The offer, from the panel, a censored number or a locked download: same promotion, its own slot.
+// The offer opens on the Completo plan: what a desk sells.
 function unlock(slot: AdFreeSlot) {
-  start(slot, { content_path: route.path })
+  start(slot, { content_path: route.path }, 'completo')
 }
 /**
  * The daily email of new contacts for these filters. It sends full numbers, so it comes with the

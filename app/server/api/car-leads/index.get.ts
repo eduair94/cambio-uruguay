@@ -4,7 +4,7 @@ import { carContactRateOk } from '../../utils/carContacts'
 import { connectDb } from '../../utils/db'
 import { leadAccess } from '../../utils/propertyLeadAccess'
 import { carLeadPipeline, parseCarLeadQuery } from '../../utils/carLeadQuery'
-import { CAR_LEAD_PAGE_MAX, maskPhone, type CarLeadRow } from '../../../utils/propertyLeads'
+import { CAR_LEAD_PAGE_MAX, presentLeadRow, type CarLeadRow } from '../../../utils/propertyLeads'
 import { CarContactModel } from '../../models/CarContact'
 
 const bucket = new Map<string, { count: number; resetAt: number }>()
@@ -26,9 +26,7 @@ export default defineEventHandler(async event => {
   const [result] = await CarContactModel.aggregate<{ rows: CarLeadRow[]; total: { n: number }[] }>(
     carLeadPipeline(query, (page - 1) * perPage, perPage)
   ).exec()
-  const rows = (result?.rows ?? []).map(row =>
-    access.full ? { ...row, masked: false } : { ...row, phone: maskPhone(row.phone), masked: true }
-  )
+  const rows = (result?.rows ?? []).map(row => presentLeadRow(row, access.full))
   const total = result?.total?.[0]?.n ?? 0
 
   setResponseHeader(event, 'cache-control', 'private, no-store')

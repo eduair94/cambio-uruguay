@@ -1,10 +1,10 @@
 // Lista de contactos inmobiliarios para leads B2B. Pública y compartible: el teléfono viaja
-// censurado salvo que la sesión tenga el aporte sin anuncios (utils/propertyLeadAccess.ts).
+// censurado salvo el plan Completo o la muestra gratis (utils/propertyLeadAccess.ts, presentLeadRow).
 import { connectDb } from '../../utils/db'
 import { carContactRateOk } from '../../utils/carContacts'
 import { leadAccess } from '../../utils/propertyLeadAccess'
 import { leadPipeline, parseLeadQuery } from '../../utils/propertyLeadQuery'
-import { LEAD_PAGE_MAX, maskPhone, type LeadRow } from '../../../utils/propertyLeads'
+import { LEAD_PAGE_MAX, presentLeadRow, type LeadRow } from '../../../utils/propertyLeads'
 import { PropertyContactModel } from '../../models/PropertyContact'
 
 const bucket = new Map<string, { count: number; resetAt: number }>()
@@ -29,9 +29,7 @@ export default defineEventHandler(async event => {
     total: { n: number }[]
   }>(leadPipeline(query, (page - 1) * perPage, perPage)).exec()
 
-  const rows = (result?.rows ?? []).map(row =>
-    access.full ? { ...row, masked: false } : { ...row, phone: maskPhone(row.phone), masked: true }
-  )
+  const rows = (result?.rows ?? []).map(row => presentLeadRow(row, access.full))
   const total = result?.total?.[0]?.n ?? 0
 
   setResponseHeader(event, 'cache-control', 'private, no-store')

@@ -2,7 +2,7 @@ export const engagementAccountMessages = {
   es: {
     signInBenefit: 'Guardá tus favoritos y resultados para volver a consultarlos desde tu cuenta.',
     signInAdFree:
-      'Entrá para quitar los anuncios: el beneficio queda en tu cuenta y vale en el celular, la compu y donde entres. Después elegís el monto.',
+      'Entrá para activar tu aporte: el beneficio queda en tu cuenta y vale en el celular, la compu y donde entres.',
     signInChoice:
       'Vos elegís si querés recibir alertas o el newsletter. Iniciar sesión no te suscribe.',
     pushIntro:
@@ -21,7 +21,7 @@ export const engagementAccountMessages = {
   en: {
     signInBenefit: 'Save your favorites and results so you can revisit them from your account.',
     signInAdFree:
-      'Sign in to remove ads: the benefit stays on your account and works on your phone, your computer and wherever you sign in. You choose the amount next.',
+      'Sign in to activate your contribution: the benefit stays on your account and works on your phone, your computer and wherever you sign in.',
     signInChoice:
       'You choose whether to receive alerts or the newsletter. Signing in does not subscribe you.',
     pushIntro:
@@ -40,7 +40,7 @@ export const engagementAccountMessages = {
   pt: {
     signInBenefit: 'Salve seus favoritos e resultados para consultá-los novamente na sua conta.',
     signInAdFree:
-      'Entre para remover os anúncios: o benefício fica na sua conta e vale no celular, no computador e onde você entrar. Depois você escolhe o valor.',
+      'Entre para ativar a sua contribuição: o benefício fica na sua conta e vale no celular, no computador e onde você entrar.',
     signInChoice:
       'Você escolhe se quer receber alertas ou a newsletter. Entrar não ativa nenhuma assinatura.',
     pushIntro:

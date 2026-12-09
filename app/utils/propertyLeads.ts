@@ -117,6 +117,8 @@ export interface LeadRow {
   listingId: string
   phone: string
   masked: boolean
+  /** One number in LEAD_SAMPLE_ONE_IN shows in full to everyone: the free sample. */
+  sample?: boolean
   origin: LeadOrigin
   operation: LeadOperation
   sellerType: string | null
@@ -149,6 +151,37 @@ export function maskPhone(phone: string): string {
   return `+598 ${head} *** ${tail}`
 }
 
+/**
+ * La muestra gratis (2026-12-09): uno de cada LEAD_SAMPLE_ONE_IN números se ve completo para todos,
+ * marcado como muestra, para que quien no aportó vea que los datos existen antes de pagar. Decide
+ * el número y no el aviso, así el mismo teléfono es muestra en todas sus filas y en las dos mesas;
+ * y es fijo, así recorrer filtros no destapa más que esa fracción.
+ */
+export const LEAD_SAMPLE_ONE_IN = 20
+
+export function isLeadSample(phone: string): boolean {
+  const digits = phone.replace(/\D/g, '')
+  const national = digits.startsWith('598') ? digits.slice(3) : digits
+  if (national.length < 6) return false
+  // FNV-1a de 32 bits: igual en el servidor y en los tests, sin depender de node:crypto.
+  let h = 0x811c9dc5
+  for (const ch of `cu-muestra:${national}`) {
+    h ^= ch.charCodeAt(0)
+    h = Math.imul(h, 0x01000193) >>> 0
+  }
+  return h % LEAD_SAMPLE_ONE_IN === 0
+}
+
+/** Cómo sale una fila de una mesa según el acceso: completa, muestra gratis o censurada. */
+export function presentLeadRow<T extends { phone: string }>(
+  row: T,
+  full: boolean
+): T & { masked: boolean; sample?: boolean } {
+  if (full) return { ...row, masked: false }
+  if (isLeadSample(row.phone)) return { ...row, masked: false, sample: true }
+  return { ...row, phone: maskPhone(row.phone), masked: true }
+}
+
 /** Un `q` libre se usa como regex: se escapa para que un punto o un paréntesis no rompan la consulta. */
 export function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -172,6 +205,8 @@ export interface CarLeadRow {
   listingId: string
   phone: string
   masked: boolean
+  /** One number in LEAD_SAMPLE_ONE_IN shows in full to everyone: the free sample. */
+  sample?: boolean
   origin: CarLeadOrigin
   sellerType: string | null
   dealerName: string | null
