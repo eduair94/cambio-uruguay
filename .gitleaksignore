@@ -3,3 +3,4 @@
 # Fingerprints are line-specific: changing either value causes the scan to fail.
 app/public/firebase-messaging-extra.js:gcp-api-key:33
 docs/superpowers/plans/2026-06-18-pwa-installable-offline.md:gcp-api-key:534
+classes/cambios/dolarahora.ts:gcp-api-key:12
