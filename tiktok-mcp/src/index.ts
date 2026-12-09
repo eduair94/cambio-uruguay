@@ -59,7 +59,7 @@ server.registerTool(
   {
     title: "Un video de TikTok con su transcripción",
     description:
-      "Datos públicos de un video: autor, texto, fecha, duración, reproducciones, me gusta, comentarios, guardados, hashtags, país, búsquedas que TikTok sugiere y la TRANSCRIPCIÓN automática de lo que se dice (cuando TikTok la publica). Es la base para analizar el tema.",
+      "Datos públicos de un video: autor, texto, fecha, duración, reproducciones, me gusta, comentarios, guardados, hashtags, país, búsquedas que TikTok sugiere y la TRANSCRIPCIÓN de lo que se dice: la de TikTok cuando la publica y, si no, la del audio por Whisper (OpenAI), marcada en transcriptNote. Es la base para analizar el tema.",
     inputSchema: {
       url: videoUrl,
       timestamps: z.boolean().optional().describe("Transcripción con minuto:segundo por frase (para citar o ubicar un cuadro). Por defecto, texto corrido."),
