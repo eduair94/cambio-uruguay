@@ -272,7 +272,9 @@ test('el popup de WhatsApp muestra el perfil de la empresa y el botón para escr
   await expect(dialog.getByText('Cuenta de empresa')).toBeVisible()
   await expect(dialog.getByText('Inmobiliaria', { exact: true })).toBeVisible()
   await expect(dialog.getByRole('link', { name: /Avenida Brasil 2500/ })).toBeVisible()
-  await expect(dialog.getByRole('link', { name: 'inmobiliaria-de-prueba.com.uy' })).toBeVisible()
+  await expect(
+    dialog.getByRole('link', { name: 'inmobiliaria-de-prueba.com.uy', exact: true })
+  ).toBeVisible()
   await expect(dialog.getByText('Abierto las 24 horas')).toBeVisible()
   await expect(dialog.getByTestId('lead-whatsapp-write')).toHaveAttribute('href', DETAIL.waUrl)
   if (SHOTS)
