@@ -73,6 +73,7 @@ ga4_key.json
 
 proxy.txt
 dolarahora_session.json
+dolarahora_refresh_token
 oca_session.json
 prex_session.txt
 prex_login_attempt.txt

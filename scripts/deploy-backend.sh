@@ -81,6 +81,36 @@ if ! flock -n 9; then
   exit 1
 fi
 
+# Secrets that CI delivers on stdin (since 2026-12-08). The forced command of the CI deploy key
+# (ci-deploy-gate on the server) only lets this exact script run, so a credential cannot travel as
+# a separate ssh command; it comes in the script's own stdin, one `NAME=value` line, and is written
+# to a gitignored file in the repo root, 0600, atomically, never echoed. Today only the Firebase
+# refresh token of the DólarAhora scraping account (GitHub secret DOLAR_AHORA_REFRESH_TOKEN, read
+# by classes/cambios/dolarahora.ts from `dolarahora_refresh_token`). Run by hand from a terminal,
+# the `read` gives up after 10 s and nothing changes.
+if [ ! -t 0 ]; then
+  while IFS= read -r -t 10 secret_line; do
+    case "$secret_line" in
+      DOLAR_AHORA_REFRESH_TOKEN=*)
+        secret_value="${secret_line#DOLAR_AHORA_REFRESH_TOKEN=}"
+        secret_file="$REPO_DIR/dolarahora_refresh_token"
+        if [[ ! "$secret_value" =~ ^[A-Za-z0-9_-]{20,}$ ]]; then
+          log "DOLAR_AHORA_REFRESH_TOKEN from CI does not look like a refresh token; left unchanged"
+        elif [ -f "$secret_file" ] && [ "$(cat "$secret_file")" = "$secret_value" ]; then
+          log "dolarahora_refresh_token unchanged"
+        else
+          secret_tmp="$(umask 077 && mktemp "$secret_file.XXXXXX")"
+          printf '%s\n' "$secret_value" > "$secret_tmp"
+          chmod 600 "$secret_tmp"
+          mv -f "$secret_tmp" "$secret_file"
+          log "dolarahora_refresh_token updated from CI"
+        fi
+        ;;
+    esac
+  done || true
+  unset secret_line secret_value secret_file secret_tmp
+fi
+
 cd "$REPO_DIR"
 
 log "Pulling latest main…"

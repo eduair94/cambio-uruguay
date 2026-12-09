@@ -13,13 +13,11 @@ const DOLAR_AHORA_FIREBASE_API_KEY = "AIzaSyDJjfILg6qHDh-V1Ax807Dwn6sH1Hk1bgU";
 const DOLAR_AHORA_TOKEN_URL = `https://securetoken.googleapis.com/v1/token?key=${DOLAR_AHORA_FIREBASE_API_KEY}`;
 const CACHE_TTL_MS = 60_000;
 const SESSION_COOKIE_NAME = "auth_user";
-// Firebase refresh token of the scraping account (airaudoeduardo@gmail.com,
-// authorized 2026-12-08). It only mints tokens for the `dolarahoruy` Firebase
-// project, so it is safe in the public repo; DOLAR_AHORA_REFRESH_TOKEN in the
-// environment overrides it after a revocation. The session cache never stores
-// it: a token cached there would outlive the one a later deploy ships here.
-const DEFAULT_REFRESH_TOKEN =
-  "AMf-vBzux0cz167jYtk68loVuVh1ux3bJFNurxY8UKLD24S5D-WsvyzZQSCLQFIq4RHZKfY0YfVQ2H9RzUKhNDsA6KypXM-7VcKMKQfYWqoZPLGc3e4iMH6BwN8Wv7Kb1dRun4lxQqg101sXQleE3kLms0gBL5ueMReiVwhlAe_3VvBCMelCqA3M1s3EudBqCBLGtDbLJxmNoEV7iRAj2vfUPt7gpMXWpBnIvCchNgvY-74uSNeQVCWANfOQUvZ3VbZ8Fp8LE8E3UPA2SI7s7D5m8VA65BqsUigcGn4AMv50zUv6fQiVbX9VD8CYbZqLWjESsyfqpvHOVL7ys3iG5SWPPLYhZd_WI5bJs356E1K0ml538-Hh35YiOnEAzc6BIyRPHRVt-UYQVQabx_jWUFD20tQyZ_V_sugaJDsvBIFy1pj-6X9w690GkG7inNHPyrLPOAQju7H_";
+// The Firebase refresh token of the scraping account never lives in the repo:
+// DOLAR_AHORA_REFRESH_TOKEN in the environment, or the gitignored file below,
+// which the backend deploy writes (0600) from the repository secret of the same
+// name. The session cache never stores it either.
+const REFRESH_TOKEN_FILE_NAME = "dolarahora_refresh_token";
 
 export type DolarAhoraInstitution =
   | "brou"
@@ -67,7 +65,10 @@ const INSTITUTIONS: Record<DolarAhoraInstitution, InstitutionProfile> = {
   bbva: {
     origin: "bbva",
     host: "bbva.com.uy",
-    row: { code: "USD", type: "TRANSFERENCIA", name: "Dólar online" },
+    // DólarAhora's BBVA card is the bank's pizarra (same 4-peso spread as its
+    // own public table), so the fallback publishes the same identity as
+    // classes/cambios/bbva.ts and the series never switches type.
+    row: { code: "USD", type: "", name: "Dólar" },
   },
   prex: {
     origin: "prex",
@@ -194,6 +195,12 @@ type Session = {
    * Network errors and 5xx never set it.
    */
   authFailedAt?: number;
+  /**
+   * Fingerprint of the refresh token that was refused. A different token (a
+   * rotation shipped by the deploy) is tried at once instead of waiting out
+   * the cooldown earned by the old one.
+   */
+  authFailedToken?: string;
 };
 
 /** After a refusal, wait this long before asking Firebase again. */
@@ -208,10 +215,43 @@ function sessionFilePath(): string {
   );
 }
 
+function refreshTokenFilePath(): string {
+  return (
+    process.env.DOLAR_AHORA_REFRESH_TOKEN_FILE ||
+    path.join(process.cwd(), REFRESH_TOKEN_FILE_NAME)
+  );
+}
+
+function configuredRefreshToken(): string | undefined {
+  const fromEnv = process.env.DOLAR_AHORA_REFRESH_TOKEN?.trim();
+  if (fromEnv) return fromEnv;
+  try {
+    const file = refreshTokenFilePath();
+    if (!fs.existsSync(file)) return undefined;
+    return fs.readFileSync(file, "utf8").trim() || undefined;
+  } catch (error) {
+    console.warn(
+      "DólarAhora: could not read the refresh token file",
+      (error as Error).message
+    );
+    return undefined;
+  }
+}
+
+/** Short non-reversible fingerprint (FNV-1a) to tell two tokens apart. */
+function tokenFingerprint(token: string | undefined): string | undefined {
+  if (!token) return undefined;
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < token.length; i++) {
+    hash ^= token.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(16).padStart(8, "0");
+}
+
 function loadSession(): Session {
   if (session) return session;
 
-  const envToken = process.env.DOLAR_AHORA_REFRESH_TOKEN?.trim();
   const envCookie = process.env.DOLAR_AHORA_SESSION_COOKIE?.trim();
   let stored: Partial<Session> = {};
   try {
@@ -235,11 +275,15 @@ function loadSession(): Session {
         ? stored.cookie
         : undefined),
     // A refresh token cached by an older build is ignored on purpose.
-    refreshToken: envToken || DEFAULT_REFRESH_TOKEN,
+    refreshToken: configuredRefreshToken(),
     authFailedAt:
       typeof stored.authFailedAt === "number" &&
       Number.isFinite(stored.authFailedAt)
         ? stored.authFailedAt
+        : undefined,
+    authFailedToken:
+      typeof stored.authFailedToken === "string"
+        ? stored.authFailedToken
         : undefined,
   };
   return session;
@@ -257,6 +301,7 @@ function storeSession(): void {
     const cache: Omit<Session, "refreshToken"> = {
       cookie: session?.cookie,
       authFailedAt: session?.authFailedAt,
+      authFailedToken: session?.authFailedToken,
     };
     fs.writeFileSync(temp, JSON.stringify(cache), {
       encoding: "utf8",
@@ -282,7 +327,12 @@ function storeSession(): void {
 }
 
 function markAuthFailure(reason: string): void {
-  session = { ...loadSession(), authFailedAt: Date.now() };
+  const current = loadSession();
+  session = {
+    ...current,
+    authFailedAt: Date.now(),
+    authFailedToken: tokenFingerprint(current.refreshToken),
+  };
   storeSession();
   console.warn(
     `DólarAhora: ${reason}; not retrying the login for ${AUTH_COOLDOWN_MS / 3_600_000} h`
@@ -290,8 +340,14 @@ function markAuthFailure(reason: string): void {
 }
 
 function inAuthCooldown(): boolean {
-  const failedAt = loadSession().authFailedAt;
-  return failedAt !== undefined && Date.now() - failedAt < AUTH_COOLDOWN_MS;
+  const current = loadSession();
+  const failedAt = current.authFailedAt;
+  if (failedAt === undefined || Date.now() - failedAt >= AUTH_COOLDOWN_MS) {
+    return false;
+  }
+  // Older caches carry no fingerprint: their refusal applies to any token.
+  if (current.authFailedToken === undefined) return true;
+  return current.authFailedToken === tokenFingerprint(current.refreshToken);
 }
 
 function authCookieFrom(setCookie: unknown): string | null {
@@ -324,7 +380,7 @@ async function createSession(): Promise<string | null> {
   const refreshToken = loadSession().refreshToken;
   if (!refreshToken) {
     console.warn(
-      "DólarAhora: no session cookie and no DOLAR_AHORA_REFRESH_TOKEN configured"
+      "DólarAhora: no DOLAR_AHORA_REFRESH_TOKEN (env or dolarahora_refresh_token file) configured"
     );
     return null;
   }
@@ -398,7 +454,12 @@ async function createSession(): Promise<string | null> {
       return null;
     }
 
-    session = { ...loadSession(), cookie, authFailedAt: undefined };
+    session = {
+      ...loadSession(),
+      cookie,
+      authFailedAt: undefined,
+      authFailedToken: undefined,
+    };
     storeSession();
     return cookie;
   } catch (error) {
