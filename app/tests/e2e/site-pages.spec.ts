@@ -26,6 +26,18 @@ test.beforeEach(async ({ context }) => {
 async function visit(page: Page, path: string, theme: 'light' | 'dark' = 'light') {
   await page.addInitScript(value => localStorage.setItem('cu_theme', value), theme)
   await page.goto(path)
+  // The search answers once Vue is up: text typed into the server-rendered field before
+  // hydration reaches no handler (that was the first-attempt failure of 2026-12-09).
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const root = document.getElementById('__nuxt') as HTMLElement & {
+          __vue_app__?: { config: { globalProperties: { $nuxt?: { isHydrating: boolean } } } }
+        }
+        return root?.__vue_app__?.config.globalProperties.$nuxt?.isHydrating === false
+      })
+    )
+    .toBe(true)
 }
 
 async function shot(page: Page, name: string, fullPage = false) {
