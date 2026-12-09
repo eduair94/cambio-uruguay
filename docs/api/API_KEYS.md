@@ -40,6 +40,11 @@ Diseño: `docs/superpowers/specs/2026-09-27-api-empresas-claves-design.md`. Cód
   `curl -X PATCH -H "X-Admin-Token: $API_ADMIN_TOKEN" -H 'content-type: application/json' -d '{"plan":"business"}' http://127.0.0.1:3528/admin/api-keys/<id>`
 - Quién usa la API sin clave: el mismo panel, tabla "Sin clave", o
   `curl -H "X-Admin-Token: $API_ADMIN_TOKEN" 'http://127.0.0.1:3528/admin/api-usage?days=7'`.
+- **Plan Empresa del aporte** (desde el 9/12/2026): una cuenta cuyo aporte sin anuncios llega a
+  $ 2.000 o US$ 50 en 12 meses ve sus claves `free` pasar solas a `business`, y volver a `free` cuando
+  vence. Lo hace el app (`app/server/utils/apiKeyPlanSync.ts`, colección `apikeyplangrants` en la base
+  del app) por esta misma ruta de administración; el backend no cambió. Una clave puesta en `business`
+  a mano no se baja nunca. Ver `docs/app/SIN_PUBLICIDAD.md`, «Plan Empresa».
 - Un cambio de plan rige ya en la instancia que lo recibe y en ≤ 60 s en la otra (caché por proceso).
 
 ## Qué no hace (todavía)

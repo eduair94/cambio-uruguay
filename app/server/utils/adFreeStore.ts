@@ -9,15 +9,19 @@ import { AdFreeDonationModel } from '../models/AdFreeDonation'
 import { AdFreeOrderModel } from '../models/AdFreeOrder'
 import { UserModel } from '../models/User'
 import {
+  adFreeTier,
   computeAdFreeUntil,
+  empresaUntil,
   formatAdFreeAmount,
   isAdFreeActive,
   type AdFreeCurrency,
   type AdFreeProvider,
+  type AdFreeTier,
   type DonationStatus,
 } from '../../utils/adFree'
 import { adFreeThanksEmail } from '../../utils/transactionalEmails'
 import { checkAgainstOrder, type ProviderPayment } from './adFreeMapping'
+import { syncApiKeyPlans } from './apiKeyPlanSync'
 import { isComplimentaryAdFree } from './adFreeOwners'
 import { connectDb } from './db'
 import { isMailerConfigured, sendMail } from './mailer'
@@ -37,6 +41,10 @@ export interface AdFreeSummary {
   until: string | null
   /** A site owner's account (server/utils/adFreeOwners.ts): no ads, no date, nothing paid. */
   complimentary: boolean
+  /** `empresa` above AD_FREE_EMPRESA_MIN in twelve months (utils/adFree.ts), or a site owner. */
+  tier: AdFreeTier
+  /** Until when the account stays Empresa; null if it is not (or is a site owner's). */
+  empresaUntil: string | null
   donations: AdFreeDonationSummary[]
 }
 
@@ -80,11 +88,20 @@ export async function adFreeSummary(
   ])
   const until = user?.adFreeUntil ? new Date(user.adFreeUntil) : null
   const complimentary = Boolean(opts.complimentary)
+  const active = complimentary || isAdFreeActive(until)
+  // The newest fifty are enough: the threshold is reached with one or two donations.
+  const empresa = empresaUntil(
+    donations
+      .filter(d => d.status === 'approved' && d.approvedAt)
+      .map(d => ({ amount: d.amount, currency: d.currency, approvedAt: d.approvedAt as Date }))
+  )
   return {
-    active: complimentary || isAdFreeActive(until),
+    active,
     // The client hint stores this date; a far one keeps an owner's page loads from waiting.
     until: complimentary ? COMPLIMENTARY_UNTIL : until ? until.toISOString() : null,
     complimentary,
+    tier: adFreeTier({ active, complimentary, empresaUntil: empresa }),
+    empresaUntil: complimentary || !empresa ? null : empresa.toISOString(),
     donations: donations.map(d => ({
       provider: d.provider,
       amount: d.amount,
@@ -142,6 +159,9 @@ export async function applyProviderPayment(
     newlyApproved = claim.modifiedCount === 1
   }
   const until = await recomputeUser(order.uid)
+  // The Empresa tier includes the API's business plan: a donation that reaches it (or a refund
+  // that loses it) moves the account's keys. Never decides or fails the confirmation.
+  if (newlyApproved || before?.status !== p.status) void syncApiKeyPlans(order.uid)
 
   const lost =
     before?.status === 'approved' && (p.status === 'refunded' || p.status === 'charged_back')

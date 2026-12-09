@@ -10,6 +10,7 @@ import {
   type AdFreeCurrency,
   type AdFreeHint,
   type AdFreeProvider,
+  type AdFreeTier,
   type DonationStatus,
   type ViewerStatus,
 } from '~/utils/adFree'
@@ -19,6 +20,9 @@ export interface AdFreeSummary {
   until: string | null
   /** A site owner's account: no ads, no date, nothing paid. */
   complimentary?: boolean
+  /** `empresa` above AD_FREE_EMPRESA_MIN in twelve months (utils/adFree.ts). */
+  tier?: AdFreeTier
+  empresaUntil?: string | null
   donations: {
     provider: AdFreeProvider
     amount: number

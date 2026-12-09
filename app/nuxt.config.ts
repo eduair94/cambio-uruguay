@@ -1223,6 +1223,10 @@ export default defineNuxtConfig({
       // whose new generation mid-scan would force a retry. Both workers fire; the disk lock and the
       // 6-day freshness check make it run once.
       '13 7 * * 1': ['rentals:analysis-weekly'],
+      // 06:37 UTC ≈ 03:37 Uruguay: an API key moved to `business` by the Empresa tier of the
+      // ad-free donation goes back to `free` once the tier ends (server/utils/apiKeyPlanSync.ts).
+      // Both workers fire; every step is idempotent.
+      '37 6 * * *': ['adfree:empresa'],
     },
   },
 

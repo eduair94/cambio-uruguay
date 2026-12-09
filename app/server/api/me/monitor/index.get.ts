@@ -5,6 +5,7 @@ import { CompetitorMonitorStateModel } from '../../../models/CompetitorMonitorSt
 import { UserModel } from '../../../models/User'
 import { monitorAccess } from '../../../../utils/competitorMonitor'
 import { apiAdminFetch } from '../../../utils/apiAdmin'
+import { syncApiKeyPlans } from '../../../utils/apiKeyPlanSync'
 import { requireUser } from '../../../utils/auth'
 import { connectDb } from '../../../utils/db'
 import { loadMonitorHouses } from '../../../utils/monitorHouses'
@@ -12,6 +13,8 @@ import { loadMonitorHouses } from '../../../utils/monitorHouses'
 /** true/false según las claves de la cuenta; null si la API de claves no contestó. */
 async function hasBusinessKey(uid: string): Promise<boolean | null> {
   try {
+    // El plan Empresa del aporte incluye el plan business de la API y, con él, el monitor.
+    await syncApiKeyPlans(uid)
     const { keys } = await apiAdminFetch<{ keys: { status: string; plan: string }[] }>(
       '/admin/api-keys',
       {

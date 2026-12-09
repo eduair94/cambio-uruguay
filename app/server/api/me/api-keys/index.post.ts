@@ -2,6 +2,7 @@
 // cuerpo: el formulario no puede crear claves a nombre de otro ni pedir un plan.
 import type { ApiKeyRecord } from '../../../../utils/apiKeys'
 import { apiAdminFetch } from '../../../utils/apiAdmin'
+import { syncApiKeyPlans } from '../../../utils/apiKeyPlanSync'
 import { requireUser } from '../../../utils/auth'
 
 export default defineEventHandler(async event => {
@@ -24,7 +25,7 @@ export default defineEventHandler(async event => {
     })
   }
   const text = (v: unknown) => (typeof v === 'string' ? v : '')
-  return apiAdminFetch<{ key: string; apiKey: ApiKeyRecord }>('/admin/api-keys', {
+  const created = await apiAdminFetch<{ key: string; apiKey: ApiKeyRecord }>('/admin/api-keys', {
     method: 'POST',
     body: {
       ownerUid: uid,
@@ -35,4 +36,7 @@ export default defineEventHandler(async event => {
       website: text(b.website),
     },
   })
+  // Plan Empresa del aporte: la clave nueva sale con el plan `business` (server/utils/apiKeyPlanSync.ts).
+  await syncApiKeyPlans(uid)
+  return created
 })

@@ -12,7 +12,22 @@ export const LEAD_SORTS = ['observedAt', 'price', 'agency', 'department'] as con
 export type LeadSort = (typeof LEAD_SORTS)[number]
 
 export const LEAD_PAGE_MAX = 100
-export const LEAD_EXPORT_MAX = 5000
+
+/**
+ * Cuánto baja una descarga y cuántas por hora, de las dos mesas: el plan Empresa (aporte de
+ * AD_FREE_EMPRESA_MIN en doce meses, utils/adFree.ts) baja cuatro veces más, más seguido.
+ */
+export const LEAD_EXPORT_LIMITS = {
+  standard: { rows: 5000, perHour: 10 },
+  empresa: { rows: 20000, perHour: 50 },
+} as const
+
+export function leadExportLimits(tier: string | null | undefined): {
+  rows: number
+  perHour: number
+} {
+  return tier === 'empresa' ? LEAD_EXPORT_LIMITS.empresa : LEAD_EXPORT_LIMITS.standard
+}
 
 /**
  * ¿El teléfono tiene WhatsApp? (`currency-wa-check`, docs/app/CONTACTOS_WHATSAPP.md). El filtro
@@ -151,7 +166,6 @@ export type CarLeadSort = (typeof CAR_LEAD_SORTS)[number]
 
 export const CAR_CONTACT_FRESH_DAYS = 21
 export const CAR_LEAD_PAGE_MAX = 100
-export const CAR_LEAD_EXPORT_MAX = 5000
 
 export interface CarLeadRow {
   id: string

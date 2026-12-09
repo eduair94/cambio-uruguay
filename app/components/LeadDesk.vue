@@ -34,6 +34,10 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
         <li>la libreta .vcf para importar los contactos en el celular o en Google Contacts;</li>
         <li>y {{ AD_FREE_MONTHS }} meses sin anuncios en todo el sitio.</li>
       </ul>
+      <p class="text-body-2 mb-2">
+        Desde {{ EMPRESA_UYU }} o {{ EMPRESA_USD }} en el año, plan Empresa: descargas de hasta
+        {{ EMPRESA_ROWS }} filas, la API con el cupo Empresa y el monitor de competencia.
+      </p>
       <p class="text-body-2 mb-3">
         Aporte único desde {{ MIN_UYU }} o {{ MIN_USD }}: no es una suscripción y no se renueva
         solo.
@@ -465,10 +469,20 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
 
 <script setup lang="ts">
 import { VDataTableServer, VPagination } from 'vuetify/components'
-import { AD_FREE_AMOUNTS, AD_FREE_MONTHS, formatAdFreeAmount } from '~/utils/adFree'
+import {
+  AD_FREE_AMOUNTS,
+  AD_FREE_EMPRESA_MIN,
+  AD_FREE_MONTHS,
+  formatAdFreeAmount,
+} from '~/utils/adFree'
 import { promotionParams, type AdFreeSlot } from '~/utils/adFreeFunnel'
 import { observeFirstImpression } from '~/utils/newsletterFunnel'
-import { LEAD_FILTER_KEYS, type LeadExportFormat } from '~/utils/propertyLeads'
+import {
+  LEAD_EXPORT_LIMITS,
+  LEAD_FILTER_KEYS,
+  leadExportLimits,
+  type LeadExportFormat,
+} from '~/utils/propertyLeads'
 
 const props = defineProps<{ vertical: 'viviendas' | 'autos'; eyebrow: string }>()
 
@@ -477,12 +491,15 @@ interface DeskData {
   rows: Row[]
   total: number
   pages: number
-  access: { full: boolean; signedIn: boolean }
+  access: { full: boolean; signedIn: boolean; tier?: string }
 }
 
 const CENSOR_NOTE =
   'Se ve el prefijo y los últimos dígitos, suficiente para reconocer un número que ya tenés.'
 const MIN_UYU = formatAdFreeAmount(AD_FREE_AMOUNTS.mercadopago.min, 'UYU')
+const EMPRESA_UYU = formatAdFreeAmount(AD_FREE_EMPRESA_MIN.UYU, 'UYU')
+const EMPRESA_USD = formatAdFreeAmount(AD_FREE_EMPRESA_MIN.USD, 'USD')
+const EMPRESA_ROWS = LEAD_EXPORT_LIMITS.empresa.rows.toLocaleString('es-UY')
 const MIN_USD = formatAdFreeAmount(AD_FREE_AMOUNTS.paypal.min, 'USD')
 
 const COPY = {
@@ -811,14 +828,16 @@ watch(unlockPanel, panel => {
     : null
 })
 
+const exportLimits = computed(() => leadExportLimits(data.value?.access.tier))
 const downloadOptions = computed(() => {
   const full = data.value?.access.full === true
+  const rows = exportLimits.value.rows.toLocaleString('es-UY')
   return [
     {
       format: 'csv' as const,
       icon: 'mdi-file-delimited-outline',
       title: 'Un aviso por fila (CSV)',
-      subtitle: full ? 'Lo filtrado, hasta 5.000 avisos' : 'Con los teléfonos censurados',
+      subtitle: full ? `Lo filtrado, hasta ${rows} avisos` : 'Con los teléfonos censurados',
       locked: false,
     },
     {
@@ -872,7 +891,7 @@ async function download(format: LeadExportFormat) {
     const status = (error as { statusCode?: number; status?: number })?.statusCode
     downloadError.value =
       status === 429
-        ? 'Llegaste al tope de 10 descargas por hora. Probá de nuevo en un rato.'
+        ? `Llegaste al tope de ${exportLimits.value.perHour} descargas por hora. Probá de nuevo en un rato.`
         : 'No se pudo descargar. Probá de nuevo.'
   } finally {
     exporting.value = false

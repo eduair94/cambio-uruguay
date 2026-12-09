@@ -105,6 +105,64 @@ export function isAdFreeActive(until: Date | string | null | undefined, now = ne
   return !Number.isNaN(end.getTime()) && end.getTime() > now.getTime()
 }
 
+// ── Empresa: the same donation, above a threshold ─────────────────────────────────────────────
+
+/**
+ * Decided 2026-12-09: what the approved donations of the last AD_FREE_MONTHS add up to, per
+ * currency, makes the account "Empresa" when either reaches this. Pesos and dollars are never
+ * converted into each other: the threshold is met in one currency or the other.
+ */
+export const AD_FREE_EMPRESA_MIN: Readonly<Record<AdFreeCurrency, number>> = Object.freeze({
+  UYU: 2000,
+  USD: 50,
+})
+
+/** `none`: no period; `aporte`: the ad-free period; `empresa`: above AD_FREE_EMPRESA_MIN. */
+export type AdFreeTier = 'none' | 'aporte' | 'empresa'
+
+export interface TierDonation {
+  amount: number
+  currency: AdFreeCurrency
+  approvedAt: Date | string
+}
+
+/**
+ * Until when the account stays Empresa, or null if it is not. For each currency, the newest
+ * donations are added until they reach the threshold; the oldest of that set decides the end (it
+ * leaves the twelve-month window first). The later of the two currencies wins.
+ */
+export function empresaUntil(approved: TierDonation[], now = new Date()): Date | null {
+  let best: Date | null = null
+  for (const currency of Object.keys(AD_FREE_EMPRESA_MIN) as AdFreeCurrency[]) {
+    const dated = approved
+      .filter(d => d.currency === currency && Number.isFinite(d.amount) && d.amount > 0)
+      .map(d => ({ amount: d.amount, at: new Date(d.approvedAt) }))
+      .filter(d => !Number.isNaN(d.at.getTime()) && d.at.getTime() <= now.getTime())
+      .sort((a, b) => b.at.getTime() - a.at.getTime())
+    // Cents, so 49,99 + 0,01 reaches 50 exactly.
+    const min = Math.round(AD_FREE_EMPRESA_MIN[currency] * 100)
+    let sum = 0
+    for (const d of dated) {
+      sum += Math.round(d.amount * 100)
+      if (sum < min) continue
+      const end = addMonths(d.at, AD_FREE_MONTHS)
+      if (end.getTime() > now.getTime() && (!best || end > best)) best = end
+      break
+    }
+  }
+  return best
+}
+
+/** The account's tier. A site owner's account (complimentary) is Empresa, with no end. */
+export function adFreeTier(
+  s: { active: boolean; complimentary?: boolean; empresaUntil?: Date | string | null },
+  now = new Date()
+): AdFreeTier {
+  if (s.complimentary) return 'empresa'
+  if (isAdFreeActive(s.empresaUntil ?? null, now)) return 'empresa'
+  return s.active ? 'aporte' : 'none'
+}
+
 // ── Who sees ads on this page view ──────────────────────────────────────────────────────────────
 
 /** `unknown` during SSR, hydration and while a signed-in visitor waits for the server. */

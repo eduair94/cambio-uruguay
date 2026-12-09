@@ -77,6 +77,11 @@
       <template v-else>
         Tu cuenta no tiene anuncios hasta el <strong>{{ formatDay(summary.until!) }}</strong
         >. Si aportás de nuevo, los {{ AD_FREE_MONTHS }} meses nuevos se suman al final.
+        <p v-if="summary.tier === 'empresa' && summary.empresaUntil" class="mt-2 mb-0">
+          Plan Empresa hasta el <strong>{{ formatDay(summary.empresaUntil) }}</strong
+          >: descargas de hasta {{ EMPRESA_ROWS }} contactos, la API con el cupo Empresa y el
+          <NuxtLink :to="localePath('/empresas')">monitor de competencia</NuxtLink>.
+        </p>
       </template>
     </VAlert>
 
@@ -165,6 +170,17 @@
               <strong>{{ monthlyEquivalent(validAmount, limits.currency) }} por mes</strong>
               sin anuncios, pagado una sola vez.
             </p>
+            <p class="text-body-2 text-medium-emphasis" data-testid="empresa-hint">
+              <template v-if="reachesEmpresa">
+                <strong>Con este aporte tu cuenta pasa a plan Empresa</strong> por
+                {{ AD_FREE_MONTHS }} meses.
+              </template>
+              <template v-else>
+                Desde
+                {{ formatAdFreeAmount(AD_FREE_EMPRESA_MIN[limits.currency], limits.currency) }}
+                en el año, tu cuenta pasa a plan Empresa.
+              </template>
+            </p>
           </div>
 
           <div class="sin-publicidad__group">
@@ -239,6 +255,15 @@
           <li>
             <VIcon color="success" size="20">mdi-check-circle</VIcon>
             <span
+              ><strong>Plan Empresa</strong>, desde {{ EMPRESA_UYU }} o {{ EMPRESA_USD }} en el año:
+              descargas de hasta {{ EMPRESA_ROWS }} contactos y {{ EMPRESA_PER_HOUR }} por hora, las
+              claves de la API con el cupo Empresa y el monitor de competencia para casas de
+              cambio.</span
+            >
+          </li>
+          <li>
+            <VIcon color="success" size="20">mdi-check-circle</VIcon>
+            <span
               ><strong>Sostenés el sitio</strong>: el aporte paga los servidores y el tiempo de
               mantener más de 40 casas de cambio al día.</span
             >
@@ -284,6 +309,18 @@
             termine, los {{ AD_FREE_MONTHS }} meses nuevos se suman al final de los que te quedan.
           </VExpansionPanelText>
         </VExpansionPanel>
+        <VExpansionPanel title="¿Qué es el plan Empresa?">
+          <VExpansionPanelText>
+            Si lo que aportaste en los últimos {{ AD_FREE_MONTHS }} meses suma {{ EMPRESA_UYU }} o
+            más (o {{ EMPRESA_USD }} por PayPal), tu cuenta pasa a plan Empresa: las descargas de
+            las mesas de contactos bajan hasta {{ EMPRESA_ROWS }} filas y hasta
+            {{ EMPRESA_PER_HOUR }} veces por hora, tus claves de la
+            <NuxtLink :to="localePath('/empresas')">API</NuxtLink> pasan al cupo Empresa y se abre
+            el monitor de competencia. Pesos y dólares no se suman entre sí. Dura mientras la suma
+            de los últimos {{ AD_FREE_MONTHS }} meses alcance; después las claves vuelven solas al
+            cupo gratis.
+          </VExpansionPanelText>
+        </VExpansionPanel>
         <VExpansionPanel title="Pagué en Abitab o RedPagos, ¿cuándo se activa?">
           <VExpansionPanelText>
             Cuando Mercado Pago acredita el pago, en general en el mismo día. No tenés que hacer
@@ -320,9 +357,12 @@
 <script setup lang="ts">
 import type { AdFreeSummary } from '~/composables/useAdFree'
 import { adFreeItems, monthlyEquivalent } from '~/utils/adFreeFunnel'
+import { LEAD_EXPORT_LIMITS } from '~/utils/propertyLeads'
 import {
   AD_FREE_AMOUNTS,
+  AD_FREE_EMPRESA_MIN,
   AD_FREE_MONTHS,
+  empresaUntil,
   formatAdFreeAmount,
   validateAmount,
   type AdFreeCurrency,
@@ -398,6 +438,25 @@ const customError = computed(() =>
 const validAmount = computed<number | null>(() => {
   if (choice.value !== 'other') return choice.value
   return customResult.value?.ok ? customResult.value.amount : null
+})
+
+const EMPRESA_UYU = formatAdFreeAmount(AD_FREE_EMPRESA_MIN.UYU, 'UYU')
+const EMPRESA_USD = formatAdFreeAmount(AD_FREE_EMPRESA_MIN.USD, 'USD')
+const EMPRESA_ROWS = LEAD_EXPORT_LIMITS.empresa.rows.toLocaleString('es-UY')
+const EMPRESA_PER_HOUR = LEAD_EXPORT_LIMITS.empresa.perHour
+/** Whether this amount, added to what the account gave in the last twelve months, reaches Empresa. */
+const reachesEmpresa = computed(() => {
+  if (!validAmount.value) return false
+  const now = new Date()
+  const past = (summary.value?.donations ?? [])
+    .filter(d => d.status === 'approved' && d.approvedAt)
+    .map(d => ({ amount: d.amount, currency: d.currency, approvedAt: d.approvedAt as string }))
+  return Boolean(
+    empresaUntil(
+      [...past, { amount: validAmount.value, currency: limits.value.currency, approvedAt: now }],
+      now
+    )
+  )
 })
 
 const starting = ref(false)
