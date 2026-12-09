@@ -7,7 +7,10 @@ import { WA_FILTERS, type WaFilter } from '../../utils/propertyLeads'
 export const WA_CHECK_COLLECTION = 'phonewachecks'
 
 export function parseWaFilter(event: H3Event): WaFilter | null {
-  const raw = getQuery(event).wa
+  return waFilterFrom(getQuery(event).wa)
+}
+
+export function waFilterFrom(raw: unknown): WaFilter | null {
   return typeof raw === 'string' && (WA_FILTERS as readonly string[]).includes(raw)
     ? (raw as WaFilter)
     : null

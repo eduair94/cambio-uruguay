@@ -21,6 +21,82 @@ export const LEAD_EXPORT_MAX = 5000
 export const WA_FILTERS = ['yes', 'no', 'unknown'] as const
 export type WaFilter = (typeof WA_FILTERS)[number]
 
+/** Las dos mesas: la página de cada una y los filtros que entiende su API (y su URL). */
+export type LeadVertical = 'viviendas' | 'autos'
+export const LEAD_DESK_PATH: Record<LeadVertical, string> = {
+  viviendas: '/contactos-inmobiliarios-uruguay',
+  autos: '/contactos-autos-uruguay',
+}
+export const LEAD_FILTER_KEYS: Record<LeadVertical, readonly string[]> = {
+  viviendas: [
+    'q',
+    'operation',
+    'department',
+    'neighborhood',
+    'propertyType',
+    'bedrooms',
+    'priceMin',
+    'priceMax',
+    'currency',
+    'agency',
+    'sellerType',
+    'origin',
+    'days',
+    'wa',
+  ],
+  autos: [
+    'q',
+    'brand',
+    'model',
+    'yearMin',
+    'yearMax',
+    'kmMax',
+    'priceMin',
+    'priceMax',
+    'currency',
+    'fuel',
+    'bodyType',
+    'sellerType',
+    'agency',
+    'department',
+    'origin',
+    'days',
+    'wa',
+  ],
+}
+
+/**
+ * El enlace a una mesa ya filtrada (los directorios y fichas la enlazan con su propio contexto:
+ * «inmobiliarias de Montevideo», «automotoras que venden Toyota»). Las claves que la mesa no
+ * entiende se descartan, y el orden es fijo para que el mismo filtro dé siempre la misma URL.
+ */
+export function leadDeskLink(
+  vertical: LeadVertical,
+  filters: Record<string, string | number | null | undefined> = {}
+): string {
+  const query = new URLSearchParams()
+  for (const key of LEAD_FILTER_KEYS[vertical]) {
+    const value = filters[key]
+    if (value !== undefined && value !== null && String(value).trim() !== '')
+      query.set(key, String(value).trim())
+  }
+  const search = query.toString()
+  return search ? `${LEAD_DESK_PATH[vertical]}?${search}` : LEAD_DESK_PATH[vertical]
+}
+
+/** Las descargas: por aviso, por anunciante (una fila por teléfono) y la libreta para el celular. */
+export const LEAD_EXPORT_FORMATS = ['csv', 'advertisers', 'vcf'] as const
+export type LeadExportFormat = (typeof LEAD_EXPORT_FORMATS)[number]
+
+/** Lo que devuelve `/api/leads/summary`: conteos, nunca un teléfono. */
+export interface LeadSummary {
+  vertical: LeadVertical
+  total: number
+  recent: number
+  whatsapp: number
+  generatedAt: string
+}
+
 export interface LeadRow {
   id: string
   listingId: string

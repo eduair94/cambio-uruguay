@@ -2,7 +2,7 @@
 // Fuente: `carcontacts` (privada) cruzada con el catálogo vigente por `key`.
 import { getQuery, type H3Event } from 'h3'
 import { CAR_CONTACT_FRESH_DAYS, escapeRegex, type WaFilter } from '../../utils/propertyLeads'
-import { parseWaFilter, withWhatsapp } from './leadWhatsapp'
+import { waFilterFrom, withWhatsapp } from './leadWhatsapp'
 
 export interface CarLeadQuery {
   q: string | null
@@ -26,37 +26,44 @@ export interface CarLeadQuery {
   order: 1 | -1
 }
 
-const text = (event: H3Event, name: string, max = 80): string | null => {
-  const raw = getQuery(event)[name]
+type RawQuery = Record<string, unknown>
+
+const text = (source: RawQuery, name: string, max = 80): string | null => {
+  const raw = source[name]
   const value = typeof raw === 'string' ? raw.trim() : ''
   return value ? value.slice(0, max) : null
 }
-const int = (event: H3Event, name: string): number | null => {
-  const value = Number(getQuery(event)[name])
+const int = (source: RawQuery, name: string): number | null => {
+  const value = Number(source[name])
   return Number.isFinite(value) && value >= 0 ? Math.floor(value) : null
 }
 
 export function parseCarLeadQuery(event: H3Event): CarLeadQuery {
-  const sortRaw = text(event, 'sort', 20)
-  const orderRaw = text(event, 'order', 6)
+  return carLeadQueryFrom(getQuery(event))
+}
+
+/** La misma lectura sobre un objeto suelto: `/api/leads/summary` arma sus conteos con ella. */
+export function carLeadQueryFrom(source: RawQuery): CarLeadQuery {
+  const sortRaw = text(source, 'sort', 20)
+  const orderRaw = text(source, 'order', 6)
   return {
-    q: text(event, 'q', 80),
-    brand: text(event, 'brand', 40),
-    model: text(event, 'model', 40),
-    yearMin: int(event, 'yearMin'),
-    yearMax: int(event, 'yearMax'),
-    kmMax: int(event, 'kmMax'),
-    priceMin: int(event, 'priceMin'),
-    priceMax: int(event, 'priceMax'),
-    currency: text(event, 'currency', 3)?.toUpperCase() ?? null,
-    fuel: text(event, 'fuel', 20),
-    bodyType: text(event, 'bodyType', 20),
-    sellerType: text(event, 'sellerType', 20),
-    agency: text(event, 'agency', 60),
-    origin: text(event, 'origin', 20),
-    department: text(event, 'department', 40),
-    days: int(event, 'days'),
-    whatsapp: parseWaFilter(event),
+    q: text(source, 'q', 80),
+    brand: text(source, 'brand', 40),
+    model: text(source, 'model', 40),
+    yearMin: int(source, 'yearMin'),
+    yearMax: int(source, 'yearMax'),
+    kmMax: int(source, 'kmMax'),
+    priceMin: int(source, 'priceMin'),
+    priceMax: int(source, 'priceMax'),
+    currency: text(source, 'currency', 3)?.toUpperCase() ?? null,
+    fuel: text(source, 'fuel', 20),
+    bodyType: text(source, 'bodyType', 20),
+    sellerType: text(source, 'sellerType', 20),
+    agency: text(source, 'agency', 60),
+    origin: text(source, 'origin', 20),
+    department: text(source, 'department', 40),
+    days: int(source, 'days'),
+    whatsapp: waFilterFrom(source.wa),
     sort: ['observedAt', 'price', 'year', 'km', 'brand'].includes(sortRaw ?? '')
       ? (sortRaw as string)
       : 'observedAt',

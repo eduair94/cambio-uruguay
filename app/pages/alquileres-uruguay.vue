@@ -578,6 +578,18 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
               class="mt-6"
             />
           </ClientOnly>
+          <!--
+            Para quien trabaja del otro lado del aviso (inmobiliarias, mudanzas, seguros): la mesa de
+            contactos, ya filtrada por la operación y el departamento que se está mirando.
+          -->
+          <LeadsCta
+            v-if="locale === 'es'"
+            vertical="viviendas"
+            :filters="{ operation: 'rent', department: query.department }"
+            :context="query.department ? `en alquiler en ${query.department}` : 'en alquiler'"
+            placement="alquileres"
+            class="mt-6"
+          />
         </section>
       </div>
     </div>

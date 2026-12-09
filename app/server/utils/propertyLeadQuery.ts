@@ -2,7 +2,7 @@
 // descarga es exactamente lo filtrado.
 import { getQuery, type H3Event } from 'h3'
 import { escapeRegex, type WaFilter } from '../../utils/propertyLeads'
-import { parseWaFilter, withWhatsapp } from './leadWhatsapp'
+import { waFilterFrom, withWhatsapp } from './leadWhatsapp'
 
 export interface LeadQuery {
   q: string | null
@@ -23,40 +23,47 @@ export interface LeadQuery {
   order: 1 | -1
 }
 
-const text = (event: H3Event, name: string, max = 80): string | null => {
-  const raw = getQuery(event)[name]
+type RawQuery = Record<string, unknown>
+
+const text = (source: RawQuery, name: string, max = 80): string | null => {
+  const raw = source[name]
   const value = typeof raw === 'string' ? raw.trim() : ''
   return value ? value.slice(0, max) : null
 }
 
-const int = (event: H3Event, name: string): number | null => {
-  const value = Number(getQuery(event)[name])
+const int = (source: RawQuery, name: string): number | null => {
+  const value = Number(source[name])
   return Number.isFinite(value) && value >= 0 ? Math.floor(value) : null
 }
 
 export function parseLeadQuery(event: H3Event): LeadQuery {
-  const sortRaw = text(event, 'sort', 20)
-  const orderRaw = text(event, 'order', 6)
+  return leadQueryFrom(getQuery(event))
+}
+
+/** La misma lectura sobre un objeto suelto: `/api/leads/summary` arma sus conteos con ella. */
+export function leadQueryFrom(source: RawQuery): LeadQuery {
+  const sortRaw = text(source, 'sort', 20)
+  const orderRaw = text(source, 'order', 6)
   return {
-    q: text(event, 'q', 80),
+    q: text(source, 'q', 80),
     operation:
-      text(event, 'operation', 8) === 'sale'
+      text(source, 'operation', 8) === 'sale'
         ? 'sale'
-        : text(event, 'operation') === 'rent'
+        : text(source, 'operation') === 'rent'
           ? 'rent'
           : null,
-    department: text(event, 'department', 40),
-    neighborhood: text(event, 'neighborhood', 60),
-    propertyType: text(event, 'propertyType', 30),
-    bedrooms: int(event, 'bedrooms'),
-    priceMin: int(event, 'priceMin'),
-    priceMax: int(event, 'priceMax'),
-    currency: text(event, 'currency', 3)?.toUpperCase() ?? null,
-    agency: text(event, 'agency', 60),
-    sellerType: text(event, 'sellerType', 20),
-    origin: text(event, 'origin', 20),
-    days: int(event, 'days'),
-    whatsapp: parseWaFilter(event),
+    department: text(source, 'department', 40),
+    neighborhood: text(source, 'neighborhood', 60),
+    propertyType: text(source, 'propertyType', 30),
+    bedrooms: int(source, 'bedrooms'),
+    priceMin: int(source, 'priceMin'),
+    priceMax: int(source, 'priceMax'),
+    currency: text(source, 'currency', 3)?.toUpperCase() ?? null,
+    agency: text(source, 'agency', 60),
+    sellerType: text(source, 'sellerType', 20),
+    origin: text(source, 'origin', 20),
+    days: int(source, 'days'),
+    whatsapp: waFilterFrom(source.wa),
     sort: ['observedAt', 'price', 'agency', 'department'].includes(sortRaw ?? '')
       ? (sortRaw as string)
       : 'observedAt',

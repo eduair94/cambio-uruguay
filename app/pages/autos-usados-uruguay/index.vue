@@ -211,6 +211,14 @@
             />
           </template>
         </FeedControls>
+        <!-- Para quien compra autos, vende seguros o financia: la mesa de contactos de autos. -->
+        <LeadsCta
+          vertical="autos"
+          :filters="{ brand: query.brand, department: query.department, sellerType: query.seller }"
+          :context="leadsContext"
+          placement="autos-usados"
+          class="mt-6"
+        />
       </template>
     </CarsSidebarLayout>
 
@@ -665,6 +673,18 @@ useHead({
     },
   ],
 })
+
+// «Toyota en Montevideo»: el contexto con el que la mesa de contactos cuenta sus teléfonos.
+const leadsContext = computed(() =>
+  [
+    query.value.brand
+      ? query.value.brand.replace(/-/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase())
+      : '',
+    query.value.department ? `en ${query.value.department}` : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+)
 </script>
 
 <style scoped>

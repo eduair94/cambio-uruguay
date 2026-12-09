@@ -14,7 +14,8 @@ origen «Mercado Libre» y se filtra como cualquier otro. Es un goteo, no un bar
 
 Abajo, lo propio de la mesa de viviendas.
 
-`/contactos-inmobiliarios-uruguay` — página pública, fuera de la navegación y del sitemap, con la
+`/contactos-inmobiliarios-uruguay` — página pública, fuera de la navegación y del sitemap (pero
+enlazada desde los directorios: ver «Enlaces desde el sitio»), con la
 tabla de teléfonos que escribe `currency-property-contacts` (ver «Con la sesión del dueño» en
 `PROPERTY_ADVERTISERS.md`).
 
@@ -37,12 +38,65 @@ censurado sin aporte, con la columna `censurado = si`.
 ## Filtros y descarga
 
 - Buscar (inmobiliaria, título, barrio), operación, departamento, barrio, tipo, dormitorios, precio
-  desde/hasta, moneda, inmobiliaria, anunciante, cómo se obtuvo el número y antigüedad de la lectura.
+  desde/hasta, moneda, inmobiliaria, anunciante, cómo se obtuvo el número, antigüedad de la lectura y
+  WhatsApp (con, sin, sin verificar; ver `CONTACTOS_WHATSAPP.md`).
 - Orden por fecha, precio, inmobiliaria o departamento; el desempate es siempre la más reciente.
 - `GET /api/property-leads` (tabla, 120 lecturas por minuto por IP) y
   `GET /api/property-leads/export` (CSV `;`, BOM para Excel, hasta 5.000 filas, 10 descargas por hora
   por IP). Los dos usan la MISMA tubería (`server/utils/propertyLeadQuery.ts`): lo que se descarga es
   exactamente lo filtrado.
+
+## Descargas (desde el 9/12/2026)
+
+El botón «Descargar» de la mesa abre tres formatos, los tres sobre las MISMAS filas filtradas
+(`format=` en `/export`, armado en `server/utils/leadExport.ts`, mismo tope de 10 por hora por IP):
+
+- **Un aviso por fila** (`csv`, por defecto): lo de siempre.
+- **Un anunciante por fila** (`advertisers`): una fila por TELÉFONO, del que más avisos publica al que
+  menos, con nombres, cuántos avisos, qué publica (alquiler/venta, o las marcas), departamentos, el
+  rango de precios en la moneda que más usa (nunca mezcla pesos y dólares) y su aviso más reciente.
+  Es la lista de prospección: quién mueve el mercado filtrado. Sin aporte baja censurado, agrupado
+  por el número real.
+- **Libreta para el celular** (`vcf`, vCard 3.0, una tarjeta por anunciante, con la etiqueta de la
+  mesa en el nombre y en `CATEGORIES`): se importa en iOS, Android o Google Contacts. **Sólo con
+  aporte**: un número censurado no sirve en una libreta, así que la API contesta 403 y la mesa abre la
+  oferta en su lugar.
+
+Cada descarga manda `lead_download` a GA4 (`lead_vertical`, `lead_format`, `lead_full`).
+
+## El gancho del aporte
+
+La mesa es la vidriera del aporte sin anuncios. Sin números completos muestra qué se abre (números,
+descargas completas, libreta, 12 meses sin anuncios) y el aporte mínimo, con tres entradas medidas
+como la promoción de GA4 de siempre (`select_promotion`, `creative_slot`): `lead-desk` (el panel, que
+además manda `view_promotion` al verse), `lead-desk-row` (el candado al lado de cada número
+censurado) y `lead-desk-download` (la libreta). El distintivo de WhatsApp se ve aunque el número esté
+censurado: saber que tiene WhatsApp es parte de lo que se compra. Después del pago, la confirmación
+de `/cuenta/sin-publicidad` enlaza las dos mesas.
+
+## Enlaces desde el sitio
+
+Las mesas siguen fuera del menú y del sitemap (`EXCLUDED_ROUTES`), así que los registros de enlazado
+(FamiliaNav, RelatedPages) no las promueven: se enlazan a mano, con `components/LeadsCta.vue`, desde
+los directorios cuyo lector puede trabajar del otro lado del aviso:
+
+| Página | Mesa y filtros |
+|---|---|
+| `/alquileres-uruguay` | viviendas, `operation=rent` + departamento elegido |
+| `/venta-viviendas-uruguay` | viviendas, `operation=sale` + departamento elegido |
+| `/inmobiliarias-uruguay` | viviendas, departamento y operación elegidos |
+| `/autos-usados-uruguay` | autos, marca + departamento + vendedor elegidos |
+| `/empresas` | las dos, como uso «Prospección comercial» |
+
+`LeadsCta` muestra conteos vivos de `/api/leads/summary` (total, leídos en 7 días, con WhatsApp
+verificado; NUNCA un teléfono): una agregación por filtro sobre la misma tubería de la tabla, caché
+de 30 min en el proceso (400 filtros) y `s-maxage=1800` en Cloudflare. Los conteos se piden en el
+navegador; el enlace está en el HTML. Sólo en español: la mesa es en español. Clic: `lead_cta_click`
+(`lead_placement`).
+
+La mesa lee sus filtros de la URL y los escribe al cambiar (`leadDeskLink` en
+`utils/propertyLeads.ts` arma el enlace con las claves que entiende cada vertical, en orden fijo), así
+que una búsqueda se comparte copiando la dirección.
 
 ## Reglas
 

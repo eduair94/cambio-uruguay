@@ -100,6 +100,18 @@
         </nav>
       </template>
     </FeedControls>
+    <!-- El directorio de inmobiliarias dice quién publica; la mesa de contactos, cómo llamarlas. -->
+    <LeadsCta
+      v-if="locale === 'es'"
+      vertical="viviendas"
+      :filters="{
+        department: query.department,
+        operation: query.operation === 'rent' || query.operation === 'sale' ? query.operation : '',
+      }"
+      :context="query.department ? `en ${query.department}` : ''"
+      placement="inmobiliarias"
+      class="my-6"
+    />
     <section class="agencies-about">
       <h2>{{ t('coverage') }}</h2>
       <p>{{ t('coverageHint') }}</p>

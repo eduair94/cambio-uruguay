@@ -1,24 +1,60 @@
-// CSV de los leads de autos filtrados: sin aporte baja censurado.
+// Descargas de los leads de autos filtrados: CSV por aviso (por defecto), CSV por anunciante
+// (`format=advertisers`) y libreta para el celular (`format=vcf`, sólo con aporte). Sin aporte los
+// CSV bajan censurados. Ver server/utils/leadExport.ts.
 import { carContactRateOk } from '../../utils/carContacts'
 import { connectDb } from '../../utils/db'
 import { leadAccess } from '../../utils/propertyLeadAccess'
 import { carLeadPipeline, parseCarLeadQuery } from '../../utils/carLeadQuery'
+import {
+  advertiserCsv,
+  advertiserVcf,
+  csvDocument,
+  exportFormat,
+  groupAdvertisers,
+  sendFile,
+} from '../../utils/leadExport'
 import { CAR_LEAD_EXPORT_MAX, maskPhone, type CarLeadRow } from '../../../utils/propertyLeads'
 import { CarContactModel } from '../../models/CarContact'
 import { whatsappCell } from '../../utils/leadWhatsapp'
 
 const downloads = new Map<string, { count: number; resetAt: number }>()
-const cell = (value: unknown): string => {
-  const text = value === null || value === undefined ? '' : String(value)
-  return `"${text.replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`
-}
-const ORIGIN_LABEL = {
+const ORIGIN_LABEL: Record<string, string> = {
   advert_text: 'texto del aviso',
   dealer_site: 'página de la automotora',
   ml_session: 'Mercado Libre',
-} as const
+}
+
+const HEADER = [
+  'marca',
+  'modelo',
+  'anio',
+  'km',
+  'precio',
+  'moneda',
+  'combustible',
+  'carroceria',
+  'vendedor',
+  'automotora',
+  'departamento',
+  'barrio',
+  'telefono',
+  'censurado',
+  'whatsapp',
+  'origen',
+  'fuente',
+  'leido',
+  'url',
+] as const
 
 export default defineEventHandler(async event => {
+  const format = exportFormat(getQuery(event).format)
+  const access = await leadAccess(event)
+  if (format === 'vcf' && !access.full) {
+    throw createError({
+      statusCode: 403,
+      statusMessage: 'La libreta de contactos se descarga con el aporte sin anuncios.',
+    })
+  }
   const ip = getRequestIP(event, { xForwardedFor: true }) ?? 'anon'
   if (!carContactRateOk(downloads, ip, 10, 3_600_000)) {
     throw createError({
@@ -27,68 +63,68 @@ export default defineEventHandler(async event => {
     })
   }
   const query = parseCarLeadQuery(event)
-  const access = await leadAccess(event)
   await connectDb()
   const [result] = await CarContactModel.aggregate<{ rows: CarLeadRow[] }>(
     carLeadPipeline(query, null, CAR_LEAD_EXPORT_MAX)
   ).exec()
   const rows = result?.rows ?? []
+  const day = new Date().toISOString().slice(0, 10)
 
-  const header = [
-    'marca',
-    'modelo',
-    'anio',
-    'km',
-    'precio',
-    'moneda',
-    'combustible',
-    'carroceria',
-    'vendedor',
-    'automotora',
-    'departamento',
-    'barrio',
-    'telefono',
-    'censurado',
-    'whatsapp',
-    'origen',
-    'fuente',
-    'leido',
-    'url',
-  ]
-  const lines = [header.join(';')]
-  for (const row of rows) {
-    lines.push(
-      [
-        cell(row.brand),
-        cell(row.model),
-        cell(row.year),
-        cell(row.km),
-        cell(row.price),
-        cell(row.currency),
-        cell(row.fuel),
-        cell(row.bodyType),
-        cell(row.sellerType),
-        cell(row.dealerName),
-        cell(row.department),
-        cell(row.neighborhood),
-        cell(access.full ? row.phone : maskPhone(row.phone)),
-        cell(access.full ? 'no' : 'si'),
-        cell(whatsappCell(row.whatsapp)),
-        ORIGIN_LABEL[row.origin] ?? row.origin,
-        cell(row.sourceName),
-        cell(row.observedAt),
-        cell(row.url),
-      ].join(';')
+  if (format !== 'csv') {
+    const advertisers = groupAdvertisers(
+      rows.map(row => ({
+        phone: row.phone,
+        name: row.dealerName,
+        sellerType: row.sellerType,
+        topic: row.brand || null,
+        department: row.department,
+        price: row.price,
+        currency: row.currency,
+        observedAt: row.observedAt,
+        url: row.url,
+        title: row.title || [row.brand, row.model, row.year].filter(Boolean).join(' ') || null,
+        whatsapp: row.whatsapp,
+      }))
+    )
+    if (format === 'vcf') {
+      return sendFile(
+        event,
+        advertiserVcf(advertisers, 'Autos'),
+        'text/vcard; charset=utf-8',
+        `contactos-autos-${day}.vcf`
+      )
+    }
+    return sendFile(
+      event,
+      advertiserCsv(advertisers, access.full),
+      'text/csv; charset=utf-8',
+      `anunciantes-autos-${day}.csv`
     )
   }
 
-  const day = new Date().toISOString().slice(0, 10)
-  setResponseHeader(event, 'cache-control', 'private, no-store')
-  setResponseHeader(event, 'content-type', 'text/csv; charset=utf-8')
-  setResponseHeader(
-    event,
-    'content-disposition',
-    `attachment; filename="contactos-autos-${day}.csv"`
+  const body = csvDocument(
+    HEADER,
+    rows.map(row => [
+      row.brand,
+      row.model,
+      row.year,
+      row.km,
+      row.price,
+      row.currency,
+      row.fuel,
+      row.bodyType,
+      row.sellerType,
+      row.dealerName,
+      row.department,
+      row.neighborhood,
+      access.full ? row.phone : maskPhone(row.phone),
+      access.full ? 'no' : 'si',
+      whatsappCell(row.whatsapp),
+      ORIGIN_LABEL[row.origin] ?? row.origin,
+      row.sourceName,
+      row.observedAt,
+      row.url,
+    ])
   )
-  return '\uFEFF' + lines.join('\r\n') + '\r\n'
+  return sendFile(event, body, 'text/csv; charset=utf-8', `contactos-autos-${day}.csv`)
 })
