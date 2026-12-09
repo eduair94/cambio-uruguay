@@ -923,6 +923,19 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // La cola de TikTok de /estadisticas-de-busqueda (privada, docs/app/TIKTOK_DEMAND.md): la
+      // OMEN 15 lee las cuentas curadas y manda cada video a /api/tiktok-demand/ingest; este job
+      // le pide a Claude el tema de cada video nuevo, agrupa, mide cobertura contra el índice propio
+      // y escribe UN documento. Domingo 07:10, después de currency-search-demand (06:40), con el
+      // índice RAG de las 04:20 fresco. NO PUBLICA NADA.
+      name: "currency-tiktok-demand",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_tiktok_demand.js",
+      cron_restart: "10 7 * * 0",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // La cola de hilos de Reddit para contestar a mano (/oportunidades-reddit, privada).
       //
       // Lee `/new` de los 11 subs uruguayos activos hasta 30 días atrás, filtra sin red, arma

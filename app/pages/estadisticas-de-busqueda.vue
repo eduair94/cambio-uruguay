@@ -385,6 +385,10 @@
         </VAlert>
       </template>
 
+      <!-- La otra fuente de qué escribir: lo que se habla en TikTok, que llega antes que la
+           demanda que mide Search Console. -->
+      <TiktokDemandSection :queue="tiktok" :collector="tiktokCollector" :hint="tiktokHint" />
+
       <h2 class="text-h6 mb-2">Demanda y plata, en la misma fila</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
         Lo que Search Console mide de demanda y lo que GA4 mide de ingreso, por familia de
@@ -621,6 +625,7 @@ import {
   type SearchDemandQueue,
 } from '~/utils/searchDemand'
 import { formatRevenue, type SiteRevenueSnapshot } from '~/utils/siteRevenue'
+import type { TiktokDemandMeta, TiktokDemandQueue } from '~/utils/tiktokDemand'
 import {
   rpBasisLabel,
   rpMoney,
@@ -648,6 +653,9 @@ const revenue = ref<SiteRevenueSnapshot | null>(null)
 const demand = ref<SearchDemandQueue | null>(null)
 const demandHint = ref('')
 const plan = ref<RevenuePlanSnapshot | null>(null)
+const tiktok = ref<TiktokDemandQueue | null>(null)
+const tiktokCollector = ref<Pick<TiktokDemandMeta, 'lastRunAt' | 'channels'> | null>(null)
+const tiktokHint = ref('')
 const planHint = ref('')
 
 try {
@@ -684,6 +692,22 @@ try {
 } catch {
   demand.value = null
   demandHint.value = 'La ruta de la cola no respondió.'
+}
+
+// La cola de TikTok en la suya: depende de que la OMEN 15 haya enviado videos, y una semana con la
+// máquina apagada no puede vaciar el resto del tablero.
+try {
+  const res = await authFetch<{
+    queue: TiktokDemandQueue | null
+    collector: Pick<TiktokDemandMeta, 'lastRunAt' | 'channels'> | null
+    hint?: string
+  }>('/api/tiktok-demand')
+  tiktok.value = res.queue
+  tiktokCollector.value = res.collector
+  tiktokHint.value = res.hint || ''
+} catch {
+  tiktok.value = null
+  tiktokHint.value = 'La ruta de la cola de TikTok no respondió.'
 }
 
 // Y el plan en la suya. Depende de los otros dos snapshots, así que es el primero que se queda sin
