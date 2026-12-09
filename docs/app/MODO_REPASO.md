@@ -3,7 +3,12 @@
 Desde el 5/12/2026, la vista rápida de los catálogos con filtros
 (`components/directory/QuickView.vue`, compartida) sirve también para **repasar** una lista: ir aviso
 por aviso, sacar de la lista lo que no interesa y guardar lo que sí, para volver o comparar después.
-Tocar la foto de una tarjeta la abre; el título sigue yendo a la ficha.
+Tocar cualquier parte de una tarjeta (la foto o el título, que la cubre) la abre, y la ficha es un
+paso que se da desde ahí, «Ver ficha completa» (desde el 9/12/2026; antes el título iba directo a la
+ficha). El enlace queda en el href: Ctrl/Cmd/Shift, el botón del medio y los buscadores siguen
+yendo a la ficha. En escritorio la vista rápida es de hasta 1280 × 880 px y tiene «Pantalla
+completa» (tecla F), con Anterior y Siguiente con su palabra; la elección se recuerda
+(`cu_quick_view_expanded_v1`, `useReviewPreferences`).
 
 | catálogo | dónde | ficha propia | guardados |
 |---|---|---|---|
@@ -94,7 +99,8 @@ descartan.
 
 Un catálogo nuevo pone tres cosas: su modelo de vista rápida (una función pura, `utils/<x>QuickView.ts`,
 que devuelve `QuickViewModel` con el ayudante `quickFacts`, y su `…ListingMark` para guardar), la
-foto de la tarjeta con `DirectoryCardPhoto` (`quick-view` + evento `quick-view`) y, en la página,
+foto y el título de la tarjeta con `DirectoryCardPhoto` y `DirectoryQuickLink` (`quick-view` +
+evento `quick-view`) y, en la página,
 `useDirectoryReview` + `DirectoryReviewDialogs` + `DirectoryHiddenNotice` + `DirectoryUnavailableNotice` +
 `DirectorySavedButton`.
 Ejemplo corto: `pages/motos-usadas-uruguay/index.vue`.
@@ -105,9 +111,10 @@ Ejemplo corto: `pages/motos-usadas-uruguay/index.vue`.
 - `components/directory/ReviewQuickView.vue`: la vista rápida de un catálogo a partir de su modelo;
   un bloque propio va en su slot (autos: costo mensual, seguridad, consumo).
   `components/directory/ReviewDialogs.vue` la junta con el panel de guardados.
-- `components/directory/CardPhoto.vue`: la foto de la tarjeta. Con vista rápida, un toque la abre y
-  Ctrl/Cmd/Shift o el botón del medio siguen abriendo el enlace; sin ella, lleva a la ficha (o al
-  aviso original, en otra pestaña).
+- `components/directory/QuickLink.vue`: el enlace del título de la tarjeta (y el de la foto, que lo
+  envuelve `components/directory/CardPhoto.vue`). Con vista rápida, un toque la abre y Ctrl/Cmd/Shift
+  o el botón del medio siguen abriendo el enlace; sin ella, lleva a la ficha (o al aviso original,
+  en otra pestaña). La tarjeta de inmuebles (`property/Card`) lo usa con su prop `quickView`.
 - `useInfiniteFeed().offset`: cuántos avisos hay antes del primero cargado, para «Aviso N de total».
 
 - `composables/useListingReview.ts`: la lista sin ocultos, «Aviso N de total», el índice del aviso

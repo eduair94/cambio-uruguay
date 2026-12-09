@@ -607,7 +607,9 @@ test('individual page keeps own photos, costs and canonical; no catalogue mounte
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await setup(page)
+  // Desde el 9/12/2026 tocar la tarjeta abre la vista rápida; la ficha se abre desde ahí.
   await page.locator('[data-sale-key]').first().locator('h3 a').click()
+  await page.getByTestId('quick-view-detail').click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(properties[0]!.title)
   await expect(page.locator('.sales-directory')).toHaveCount(0)
   await expect(page.locator('.sale-detail__facts')).toContainText('U$S 150.000')

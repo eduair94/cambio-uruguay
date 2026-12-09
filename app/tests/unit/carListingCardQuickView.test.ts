@@ -74,6 +74,23 @@ const cardPhoto = vue.defineComponent({
         slots.default?.()
       ),
 })
+/** El enlace del título (components/directory/QuickLink.vue): lo mismo, sin la etiqueta. */
+const quickLink = vue.defineComponent({
+  props: { to: String, quickView: Boolean },
+  emits: ['quick-view'],
+  setup:
+    (props, { slots, emit }) =>
+    () =>
+      vue.h(
+        'a',
+        {
+          href: props.to,
+          'data-quick': String(props.quickView),
+          onClick: () => emit('quick-view'),
+        },
+        slots.default?.()
+      ),
+})
 const stub = vue.defineComponent({ setup: () => () => vue.h('span') })
 
 // El id armado y no escrito: gitleaks lee un campo «key» con dígitos como una credencial.
@@ -117,6 +134,7 @@ function mountCard(quickView: boolean) {
   })
   app.component('NuxtLink', nuxtLink)
   app.component('DirectoryCardPhoto', cardPhoto)
+  app.component('DirectoryQuickLink', quickLink)
   app.component('VIcon', stub)
   app.component('CarsCompareLink', stub)
   app.component('CarsStars', stub)
@@ -141,6 +159,7 @@ async function renderDeal(slots: Record<string, () => vue.VNode>, row: boolean) 
   const app = vue.createSSRApp({ render: () => vue.h(loadCard(), { car, row }, slots) })
   app.component('NuxtLink', nuxtLink)
   app.component('DirectoryCardPhoto', cardPhoto)
+  app.component('DirectoryQuickLink', quickLink)
   for (const name of ['VIcon', 'CarsCompareLink', 'CarsStars']) app.component(name, stub)
   app.config.warnHandler = () => {}
   return renderToString(app)
@@ -178,6 +197,16 @@ describe('la foto de la tarjeta de autos', () => {
 
   it('sin vista rápida (otras listas) se la pide apagada', () => {
     expect(mountCard(false).photo.dataset.quick).toBe('false')
+  })
+
+  // 9/12/2026: el título cubre la tarjeta y también abre la vista rápida; la ficha se abre desde ahí.
+  it('el título también abre la vista rápida y conserva el enlace a la ficha', () => {
+    const view = mountCard(true)
+    const title = view.root.querySelector('[data-testid="car-card-title"]') as HTMLAnchorElement
+    expect(title.getAttribute('href')).toBe(FICHA)
+    expect(title.dataset.quick).toBe('true')
+    title.click()
+    expect(view.opened).toHaveLength(1)
   })
 
   it('dice cuántas fotos tiene el aviso', () => {

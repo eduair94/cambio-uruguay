@@ -73,10 +73,12 @@ describe('la tarjeta común de inmuebles', () => {
     'components/property-opportunities/OpportunityCard.vue',
   ]
 
+  // Desde el 9/12/2026 el título abre la vista rápida con un toque (directory/QuickLink.vue) y
+  // conserva el href de la ficha para Ctrl/Cmd y los buscadores.
   it('la usan alquileres, ventas y oportunidades, y el título es un enlace a la ficha', () => {
     for (const file of cards) expect(read(file), file).toMatch(/<PropertyCard\n[\s\S]*?:to="/)
     expect(read('components/property/Card.vue')).toMatch(
-      /<h3[^>]*class="property-card__title">\s*<NuxtLink v-if="to" :to="to"/
+      /<h3[^>]*class="property-card__title">\s*<DirectoryQuickLink\s+v-if="to"\s+:to="to"\s+:quick-view="quickView"/
     )
   })
 

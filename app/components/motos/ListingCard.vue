@@ -37,10 +37,16 @@
           >Único dueño</span
         >
       </div>
+      <!-- Con `quickView`, tocar la tarjeta (el título la cubre) abre la vista rápida; la ficha se
+           abre desde ahí (9/12/2026). Ctrl, Cmd o el botón del medio siguen yendo al enlace. -->
       <h3 class="moto-card__title cu-listing-card__title">
-        <NuxtLink :to="localePath(motoAvisoPath(moto.key))" class="cu-stretched-link">{{
-          motoName(moto)
-        }}</NuxtLink>
+        <DirectoryQuickLink
+          :to="localePath(motoAvisoPath(moto.key))"
+          :quick-view="quickView"
+          class="cu-stretched-link"
+          @quick-view="emit('quick-view')"
+          >{{ motoName(moto) }}</DirectoryQuickLink
+        >
       </h3>
       <p v-if="sellerTitle" class="moto-card__seller-title">«{{ sellerTitle }}»</p>
       <p class="cu-listing-card__price">

@@ -526,7 +526,9 @@ test('390px: detail and map expose the same report action without intercepting s
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const state = await setup(page)
+  // Desde el 9/12/2026 tocar la tarjeta abre la vista rápida; la ficha se abre desde ahí.
   await page.locator('.rental-card h3 a').click()
+  await page.getByTestId('quick-view-detail').click()
   await expect(page).toHaveURL(/\/alquileres\/fixture-301/)
   let dialog = await openReport(page)
   await expect(dialog.getByRole('link', { name: 'Consultar anuncio original' })).toHaveAttribute(

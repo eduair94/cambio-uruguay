@@ -792,6 +792,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A listing in a directory (autos, PCs, products)  | `.cu-listing-card`, with `--product` for products (The Listing Card)        | `listingCards.test.ts`        |
 | A property listing                               | `property/Card` (The Property Card)                                         | —                             |
 | One listing over its list                        | `directory/QuickView`                                                       | —                             |
+| A card link that opens the Quick View            | `directory/QuickLink` (title); `directory/CardPhoto` (photo)                | `directoryCardPhoto.test.ts`  |
 | Label / value facts in two columns, one box      | `<FactsGrid>` (the Quick View facts; the WhatsApp popup of the lead desks)  | —                             |
 | A saved listing no longer for sale               | `directory/FacebookStateChip`; the notice, `directory/UnavailableNotice`    | `facebookAvailability.test.ts`|
 | Following one advert until it sells              | `directory/WatchSaleButton` (opens the alert dialog; kind `listing-watch`)  | `watchSaleButton.test.ts`     |
@@ -1082,8 +1083,13 @@ the product; facts that wrap). A directory adds only what sets it apart under it
   green/yellow/orange ramp paints the size of a group with a colour nothing decodes.
 
 **The Quick View** (`app/components/directory/QuickView.vue`, shared by cars and rentals) shows
-one listing over its list: full screen with a fixed foot on a phone, a 960px two-column dialog
-from 960px up (photos on a permanently dark column, which therefore carries its own inks). It has
+one listing over its list: full screen with a fixed foot on a phone, a two-column dialog up to
+1280 × 880px from 960px up (photos on a permanently dark column, which therefore carries its own
+inks; from 1280px the photo column is the wider one). On a desktop its bar carries «Pantalla
+completa» (key F, remembered in `useReviewPreferences`): the whole screen, with worded Anterior /
+Siguiente in the bar. A tap anywhere on a card opens it (`directory/QuickLink` on the title,
+`directory/CardPhoto` on the photo), and the full page is reached from its foot; the card's href
+stays for Ctrl/Cmd-click and crawlers. It has
 no URL of its own; Back closes it (`useOverlayHistory`) and focus returns to the card. Order is
 fixed: title, what prevents a misreading, the price (the one large figure, tabular), one
 comparison, the facts grid, then whatever the directory adds. Groups are separated by space, the

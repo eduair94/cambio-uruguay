@@ -43,10 +43,16 @@
         {{ kindLine }}
       </p>
       <p v-if="identity" class="pc-card__identity" data-testid="pc-identity">{{ identity }}</p>
+      <!-- Con `quickView`, tocar la tarjeta (el título la cubre) abre la vista rápida; la ficha se
+           abre desde ahí (9/12/2026). Ctrl, Cmd o el botón del medio siguen yendo al enlace. -->
       <h3 class="pc-card__title cu-listing-card__title">
-        <NuxtLink :to="localePath(computerAvisoPath(computer.slug))" class="cu-stretched-link">{{
-          computer.title
-        }}</NuxtLink>
+        <DirectoryQuickLink
+          :to="localePath(computerAvisoPath(computer.slug))"
+          :quick-view="quickView"
+          class="cu-stretched-link"
+          @quick-view="emit('quick-view')"
+          >{{ computer.title }}</DirectoryQuickLink
+        >
       </h3>
       <p class="pc-card__price cu-listing-card__price">
         {{ price.main }}
