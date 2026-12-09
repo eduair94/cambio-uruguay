@@ -341,15 +341,21 @@ const onLinkClick = createSpaLinkHandler(path => {
   line-height: 1.4;
 }
 
-.nav-more__picks,
-.nav-more__more {
+.nav-more__picks {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 16px;
+}
+
+/* The secondary links flow down each column instead of across rows: in a grid, a label that
+   wraps to two lines stretched its whole row and left a hole under its one-line neighbour. */
+.nav-more__more {
+  columns: 2;
   column-gap: 16px;
 }
 
-.nav-more__picks {
-  row-gap: 4px;
+.nav-more__more > li {
+  break-inside: avoid;
 }
 
 .nav-more__pick {
