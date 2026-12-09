@@ -228,7 +228,7 @@ const viewsLabel = computed(() => {
 .video-card__related .v-icon {
   flex: none;
   margin-top: 0.15rem;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 
 .video-card--vertical .video-card__title {
