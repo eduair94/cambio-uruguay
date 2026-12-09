@@ -100,8 +100,10 @@ se atiende por correo (`/privacidad`).
   `robots.txt` y con 30 lecturas cada 10 minutos por IP (en memoria, por proceso).
 - La ficha (`/autos-usados-uruguay/<key>`, ya `noindex`) muestra "Ver teléfono del vendedor"; al
   hacer clic pide la API y muestra llamar + WhatsApp, la procedencia con enlace y fecha, una línea
-  de seguridad y la baja (`app/components/cars/SellerPhone.vue`). La tarjeta del directorio dice
-  "· con teléfono". GA4: `car_contact_reveal`, `car_contact_channel`, `car_contact_optout`, nunca
+  de seguridad y la baja (`app/components/cars/SellerPhone.vue`). Desde el 2026-12-09 también la
+  vista rápida del directorio (`components/cars/QuickView.vue`), y el botón, los números y la baja
+  son la pieza compartida `components/ContactReveal.vue`, la misma del teléfono de las viviendas
+  (`PROPERTY_ADVERTISERS.md`). La tarjeta del directorio dice "· con teléfono". GA4: `car_contact_reveal`, `car_contact_channel`, `car_contact_optout`, nunca
   el número.
 
 ## Mercado Libre con la sesión del dueño (`ml_session`)

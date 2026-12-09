@@ -1,6 +1,8 @@
 import { PropertySaleCatalogModel } from '../../../models/PropertySaleCatalog'
 import { connectDb } from '../../../utils/db'
 import { marketHistory } from '../../../utils/priceHistory'
+import { propertyHasContact } from '../../../utils/propertyContactStore'
+import { saleContactListing } from '../../../utils/propertyContacts'
 import { loadPropertySalesMeta } from '../../../utils/propertySales'
 import {
   propertySaleDetailProjection,
@@ -69,6 +71,8 @@ export default defineEventHandler(async (event): Promise<PropertySaleDetailRespo
         indexable: propertySaleIndexable(property),
         similar: related.map(publicPropertySaleSummary),
         priceHistory: history.get(property.key) ?? null,
+        // El botón «Ver teléfono»: sólo el booleano; el número se pide aparte. Opcional.
+        hasContact: await propertyHasContact(saleContactListing(property)),
       }
     }
   } catch (error) {

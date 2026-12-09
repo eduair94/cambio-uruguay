@@ -50,6 +50,19 @@ async function ready(): Promise<void> {
   if (connection.readyState !== 1 && typeof connection.asPromise === "function") await connection.asPromise();
 }
 
+/**
+ * Los índices de la colección. `listingId` lo usa cada guardado (upsert por aviso), `propertyKey` la
+ * ficha y el botón «Ver teléfono» del sitio (una consulta por vivienda, app/server/utils/
+ * propertyContactStore.ts) y `phone` la baja de un número, que lo borra de todos los avisos. Hasta el
+ * 2026-12-09 no había ninguno: cada guardado recorría la colección entera.
+ */
+export async function ensureIndexes(): Promise<void> {
+  await ready();
+  await contacts().createIndex({ listingId: 1 }, { name: "listingId_1" });
+  await contacts().createIndex({ propertyKey: 1 }, { name: "propertyKey_1" });
+  await contacts().createIndex({ phone: 1 }, { name: "phone_1" });
+}
+
 const agencyName = (agency: unknown): string | null => {
   const row = agency as { name?: unknown; key?: unknown } | null;
   if (typeof row?.name === "string" && row.name.trim()) return row.name.trim().slice(0, 120);

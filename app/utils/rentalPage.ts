@@ -37,4 +37,9 @@ export interface RentalPageResponse {
    * advert's raw spelling ("POCITOS").
    */
   barrioLink: { path: string; label: string } | null
+  /**
+   * ¿Hay un teléfono del anunciante para revelar con un clic (components/property/PhoneReveal.vue)?
+   * Sólo el booleano: el número se pide aparte. Lo llena el endpoint de la ficha.
+   */
+  hasContact?: boolean
 }

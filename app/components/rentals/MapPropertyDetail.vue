@@ -170,6 +170,14 @@
         </ul>
         <p class="rental-map-detail__publisher">{{ sellerLabel }}</p>
         <PropertyAdvertiserContact :publisher="offer" />
+        <PropertyPhoneReveal
+          probe
+          operation="rent"
+          :property-key="property.key"
+          :title="property.title"
+          :publishers="property.offers"
+          heading-tag="h4"
+        />
         <PropertyNearbyServices operation="rent" :property-key="property.key" />
         <p class="rental-map-detail__note">{{ t('seen', { date: seen }) }}</p>
         <p class="rental-map-detail__note">{{ t('mapLocationHint') }}</p>

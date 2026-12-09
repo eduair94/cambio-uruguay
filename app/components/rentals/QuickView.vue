@@ -8,8 +8,10 @@
     /api/rentals/propiedad/<key>, el mismo y con el mismo caché que el carrusel de la tarjeta
     (composables/usePropertyGalleries.ts), cancelado al pasar de aviso.
   - La comparación del barrio es la de la ficha (RentalsZoneBars: un pedido por página, compartido).
-  - Contacto, servicios cercanos, luz y agua, descripción y mediana del barrio quedan en la ficha:
-    «Ver ficha completa» está siempre a la vista, en el pie.
+  - El teléfono del anunciante, si lo tenemos, se revela con un clic acá mismo
+    (components/property/PhoneReveal.vue: una pregunta a /exists por aviso, el número recién al
+    tocar el botón). El contacto público del portal, servicios cercanos, luz y agua, descripción y
+    mediana del barrio quedan en la ficha: «Ver ficha completa» está siempre a la vista, en el pie.
 
   Se carga recién la primera vez que alguien la abre (LazyRentalsQuickView). Nada de lo que importa
   puede ser de uso exclusivo de la página: ver la nota de components/rentals/OfferList.vue.
@@ -87,6 +89,15 @@
         <RentalsZoneBars v-else :place="place" />
       </div>
     </template>
+
+    <PropertyPhoneReveal
+      probe
+      operation="rent"
+      :property-key="property.key"
+      :title="model.title"
+      :publishers="property.offers"
+      heading-tag="h3"
+    />
 
     <section class="rental-quick__offers" :aria-labelledby="offersId">
       <h3 :id="offersId" class="rental-quick__heading">{{ t('quickOffers') }}</h3>

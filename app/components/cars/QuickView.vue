@@ -1,6 +1,9 @@
 <template>
   <DirectoryReviewQuickView :review="review" :model="model" :offset="offset" :loading="loading">
     <template #default="{ item: car }">
+      <!-- El teléfono, con un clic, sin pasar por el portal. `:key`: al pasar de aviso no queda el
+           número revelado del anterior. -->
+      <CarsSellerPhone :key="`phone-${car.key}`" :car="car" heading-tag="h3" />
       <CarsMonthlyCost
         :key="car.key"
         :car="car"

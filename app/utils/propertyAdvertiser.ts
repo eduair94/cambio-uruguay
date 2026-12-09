@@ -265,6 +265,17 @@ export function publicAdvertiserMetadata(value: unknown, now = Date.now()): Adve
 }
 
 /**
+ * ¿El contacto público del aviso ya trae un teléfono o un WhatsApp? Entonces `AdvertiserContact` lo
+ * muestra y el botón «Ver teléfono» (components/property/PhoneReveal.vue) no se dibuja: dos bloques
+ * de teléfono para el mismo aviso confunden.
+ */
+export function publicAdvertiserHasPhone(value: unknown, now = Date.now()): boolean {
+  return (publicAdvertiserMetadata(value, now).publicContact?.channels ?? []).some(
+    channel => channel.kind === 'phone' || channel.kind === 'whatsapp'
+  )
+}
+
+/**
  * Sources whose seller field is the poster's own personal profile name. Facebook Marketplace has no
  * agency flag we can trust, so its seller is usually a private person: publishing "Joana Diaz Lopez"
  * on ~20.000 indexable rental pages put private names in search results (site audit, 2026-12-04).
