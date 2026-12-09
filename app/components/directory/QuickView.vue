@@ -21,11 +21,16 @@
     (https://claude.ai/artifact/BqhFqohKDFN8fbN7zBEmWD): en el celular «Volver a la lista» con su
     palabra, Anterior y Siguiente abajo con la suya, flechas de 48 px y «Foto 1 de 3» sobre la foto,
     «Ampliar» con texto, y los avisos de Facebook con todas sus fotos y lo que dice el vendedor.
+
+    9/12/2026: tocar una tarjeta abre siempre esta vista (la ficha se abre desde acá), así que en
+    escritorio es más grande (hasta 1280 × 880 px, la foto más ancha que el texto) y tiene
+    «Pantalla completa» (tecla F): toda la pantalla, Anterior y Siguiente con su palabra, y la
+    elección se recuerda para los demás avisos y directorios.
   -->
   <VDialog
     :model-value="open"
-    :fullscreen="compact"
-    :max-width="compact ? undefined : deckMode ? 520 : 960"
+    :fullscreen="compact || expanded"
+    :max-width="compact || expanded ? undefined : deckMode ? 520 : 1280"
     transition="quick-view-transition"
     class="quick-view-dialog"
     :close-on-back="false"
@@ -37,6 +42,7 @@
       class="quick-view"
       :class="{
         'quick-view--compact': compact,
+        'quick-view--expanded': expanded,
         'quick-view--deck': deckMode && !ended,
         'quick-view--ended': ended,
       }"
@@ -94,7 +100,33 @@
             />
           </VList>
         </VMenu>
-        <template v-if="!navInFooter">
+        <!-- A pantalla completa se recorren los avisos uno tras otro: Anterior y Siguiente dicen su
+             palabra, como en el celular. -->
+        <template v-if="expanded">
+          <VBtn
+            ref="prevBtn"
+            variant="tonal"
+            prepend-icon="mdi-chevron-left"
+            class="quick-view__step"
+            :disabled="!hasPrev"
+            :aria-label="t(nounKey('prev'))"
+            data-testid="quick-view-prev"
+            @click="emit('prev')"
+            >{{ t('prevShort') }}</VBtn
+          >
+          <VBtn
+            ref="nextBtn"
+            variant="tonal"
+            append-icon="mdi-chevron-right"
+            class="quick-view__step"
+            :disabled="!hasNext"
+            :aria-label="t(nounKey('next'))"
+            data-testid="quick-view-next"
+            @click="emit('next')"
+            >{{ t('nextShort') }}</VBtn
+          >
+        </template>
+        <template v-else-if="!navInFooter">
           <VBtn
             ref="prevBtn"
             icon="mdi-chevron-left"
@@ -114,6 +146,18 @@
             @click="emit('next')"
           />
         </template>
+        <!-- Escritorio: la vista a toda la pantalla, con su palabra (tecla F). En el celular ya lo
+             es; en las cartas, la carta es el formato. -->
+        <VBtn
+          v-if="canExpand"
+          variant="text"
+          :prepend-icon="expanded ? 'mdi-fullscreen-exit' : 'mdi-fullscreen'"
+          class="quick-view__expand"
+          :title="t(expanded ? 'expandExitKey' : 'expandKey')"
+          data-testid="quick-view-expand"
+          @click="toggleExpanded"
+          >{{ t(expanded ? 'expandExit' : 'expand') }}</VBtn
+        >
         <VBtn
           v-if="!compact"
           icon="mdi-close"
@@ -703,6 +747,14 @@ watch(listingId, () => {
 })
 /** En el celular, Anterior y Siguiente van abajo con su palabra; en las cartas, arriba. */
 const navInFooter = computed(() => compact.value && !deckMode.value && !props.ended)
+/** Pantalla completa: sólo en escritorio (el celular ya la ocupa) y fuera de las cartas. */
+const canExpand = computed(() => !compact.value && !deckMode.value)
+const expanded = computed(() => canExpand.value && preferences.expanded.value)
+function toggleExpanded() {
+  const next = !expanded.value
+  preferences.setExpanded(next)
+  track('quick_view_expand', { feed: props.review || undefined, expanded: next })
+}
 
 const startAt = () =>
   Math.min(Math.max(props.startPhoto ?? 0, 0), Math.max(gallery.value.length - 1, 0))
@@ -804,7 +856,8 @@ const { t, locale } = useI18n({
       undo: 'Deshacer',
       hintSwipe:
         'Pasá de aviso con Anterior y Siguiente, abajo. Si preferís deslizar, probá las cartas.',
-      hintKeys: 'Con el teclado: ← y → pasan de aviso, G guarda y O oculta.',
+      hintKeys:
+        'Con el teclado: ← y → pasan de aviso, G guarda, O oculta y F pone la pantalla completa.',
       hintCards:
         'Arrastrá la carta: a la derecha la guardás, a la izquierda la ocultás. Tocá el centro para ver el detalle.',
       endTitle: 'Repasaste todos los avisos cargados',
@@ -815,6 +868,10 @@ const { t, locale } = useI18n({
       prevShort: 'Anterior',
       nextShort: 'Siguiente',
       enlarge: 'Ampliar',
+      expand: 'Pantalla completa',
+      expandExit: 'Salir de pantalla completa',
+      expandKey: 'Ver los avisos a pantalla completa (tecla F)',
+      expandExitKey: 'Volver a la ventana (tecla F)',
       sellerSays: 'Lo que dice el vendedor',
       readAll: 'Leer todo',
       readLess: 'Leer menos',
@@ -866,7 +923,8 @@ const { t, locale } = useI18n({
       undo: 'Undo',
       hintSwipe:
         'Move between listings with Previous and Next, below. If you prefer swiping, try the cards.',
-      hintKeys: 'With the keyboard: ← and → move between listings, G saves and O hides.',
+      hintKeys:
+        'With the keyboard: ← and → move between listings, G saves, O hides and F goes full screen.',
       hintCards:
         'Drag the card: right to save it, left to hide it. Tap the middle to see the details.',
       endTitle: 'You went through all the loaded listings',
@@ -877,6 +935,10 @@ const { t, locale } = useI18n({
       prevShort: 'Previous',
       nextShort: 'Next',
       enlarge: 'Enlarge',
+      expand: 'Full screen',
+      expandExit: 'Exit full screen',
+      expandKey: 'See the listings full screen (F key)',
+      expandExitKey: 'Back to the window (F key)',
       sellerSays: 'What the seller says',
       readAll: 'Read all',
       readLess: 'Read less',
@@ -928,7 +990,7 @@ const { t, locale } = useI18n({
       undo: 'Desfazer',
       hintSwipe:
         'Passe de anúncio com Anterior e Próximo, embaixo. Se prefere deslizar, teste os cartões.',
-      hintKeys: 'Com o teclado: ← e → passam de anúncio, G salva e O oculta.',
+      hintKeys: 'Com o teclado: ← e → passam de anúncio, G salva, O oculta e F põe em tela cheia.',
       hintCards:
         'Arraste o cartão: para a direita salva, para a esquerda oculta. Toque no meio para ver os detalhes.',
       endTitle: 'Você viu todos os anúncios carregados',
@@ -939,6 +1001,10 @@ const { t, locale } = useI18n({
       prevShort: 'Anterior',
       nextShort: 'Próximo',
       enlarge: 'Ampliar',
+      expand: 'Tela cheia',
+      expandExit: 'Sair da tela cheia',
+      expandKey: 'Ver os anúncios em tela cheia (tecla F)',
+      expandExitKey: 'Voltar à janela (tecla F)',
       sellerSays: 'O que diz o vendedor',
       readAll: 'Ler tudo',
       readLess: 'Ler menos',
@@ -1031,12 +1097,21 @@ function onDeckDecision(decision: 'save' | 'hide') {
   else emit('hide')
 }
 
-/** G guarda y O oculta, con la misma regla que las flechas: no dentro de un campo. */
+/**
+ * F alterna la pantalla completa; en el modo repaso, G guarda y O oculta. Con la misma regla que
+ * las flechas: no dentro de un campo.
+ */
 function onReviewKey(event: KeyboardEvent) {
-  if (!props.review || props.ended || event.ctrlKey || event.metaKey || event.altKey) return
+  if (event.ctrlKey || event.metaKey || event.altKey) return
   const target = event.target as HTMLElement | null
   if (target?.closest('input, textarea, select, [contenteditable="true"]')) return
   const key = event.key.toLowerCase()
+  if (key === 'f' && canExpand.value) {
+    event.preventDefault()
+    toggleExpanded()
+    return
+  }
+  if (!props.review || props.ended) return
   if (key === 'g') {
     event.preventDefault()
     emit('save', deckMode.value)
@@ -1067,7 +1142,9 @@ watch(listingId, () => {
     'media hint'
     'media body'
     'media actions';
-  max-height: min(640px, calc(100dvh - 48px));
+  /* Hasta 880 px de alto (antes 640): en una pantalla grande entra la ficha corta entera sin
+     deslizar. */
+  max-height: min(880px, calc(100dvh - 48px));
   background: rgb(var(--v-theme-surface));
   color: rgb(var(--v-theme-on-surface));
   border-radius: 12px;
@@ -1114,8 +1191,26 @@ watch(listingId, () => {
 }
 .quick-view__gallery {
   position: relative;
-  min-height: 320px;
+  /* La foto crece con la pantalla: 320 px en una notebook chica, hasta 560 en una grande. */
+  min-height: clamp(320px, 60dvh, 560px);
   display: grid;
+}
+/* En una pantalla ancha la foto se lleva más que el texto: el texto ya entra en 520 px. */
+@media (min-width: 1280px) {
+  .quick-view:not(.quick-view--deck):not(.quick-view--ended):not(.quick-view--compact):not(
+      .quick-view--expanded
+    ) {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+}
+/* Anterior, Siguiente y Pantalla completa, con su palabra en la barra. */
+.quick-view__step,
+.quick-view__expand {
+  min-height: 40px;
+  font-weight: 600;
+}
+.quick-view__expand {
+  padding-inline: 10px 12px;
 }
 .quick-view__window,
 .quick-view__window :deep(.v-window__container),
@@ -1451,6 +1546,21 @@ watch(listingId, () => {
 }
 .quick-view__deck {
   grid-area: body;
+}
+/* Pantalla completa (escritorio): la foto ocupa lo que sobra, el texto una columna de lectura. */
+.quick-view.quick-view--expanded {
+  grid-template-columns: minmax(0, 1.7fr) minmax(400px, 1fr);
+  height: 100%;
+  max-height: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.quick-view--expanded .quick-view__gallery {
+  min-height: 0;
+}
+.quick-view--expanded .quick-view__bar {
+  gap: 8px;
+  padding: 12px 12px 4px 24px;
 }
 /* Celular: una columna, la barra arriba, los dos pasos fijos abajo, todo lo demás se desliza. */
 .quick-view--compact {

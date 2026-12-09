@@ -4,7 +4,9 @@
   Diseño aprobado por el dueño el 2026-12-03 sobre una propuesta dibujada.
 
   - El enlace del título cubre la tarjeta: tocarla abre la ficha, y en el HTML del servidor es un
-    `<a>` de verdad. La foto conserva lo suyo (el visor, o la vista rápida en alquileres) y el
+    `<a>` de verdad. Con `quickView` (alquileres y ventas, desde el 9/12/2026) un toque común abre la
+    vista rápida y la ficha se abre desde ahí; Ctrl, Cmd o el botón del medio siguen yendo a la ficha
+    (`directory/QuickLink.vue`). La foto conserva lo suyo (el visor, o la vista rápida en alquileres) y el
     pie, sus botones (`#actions` suma los de cada directorio delante de la flecha).
   - `#photo-action` va sobre la foto, arriba a la derecha (guardar, desde el 4/12/2026).
   - La flecha del pie abre el aviso original, con el `rel` y el `data-cta` de cada directorio.
@@ -64,9 +66,14 @@
       <p class="property-card__place">{{ place }}</p>
       <slot name="price" />
       <h3 :id="headingId" class="property-card__title">
-        <NuxtLink v-if="to" :to="to" @pointerdown="$emit('open')" @click="$emit('open')">{{
-          title
-        }}</NuxtLink>
+        <DirectoryQuickLink
+          v-if="to"
+          :to="to"
+          :quick-view="quickView"
+          v-on="opensDetail"
+          @quick-view="$emit('quick-view')"
+          >{{ title }}</DirectoryQuickLink
+        >
         <a v-else :href="original" target="_blank" :rel="originalRel">{{ title }}</a>
       </h3>
       <p class="property-card__facts">{{ facts }}</p>
@@ -99,18 +106,19 @@
       <slot name="notes" />
     </div>
     <div class="property-card__rail">
-      <NuxtLink
+      <DirectoryQuickLink
         v-if="to && detailLabel"
         :to="to"
+        :quick-view="quickView"
         class="property-card__detail"
         :data-testid="detailTestid"
         :aria-label="`${detailLabel}: ${title}`"
-        @pointerdown="$emit('open')"
-        @click="$emit('open')"
+        v-on="opensDetail"
+        @quick-view="$emit('quick-view')"
       >
         {{ detailLabel }}
         <VIcon icon="mdi-arrow-right" size="20" aria-hidden="true" />
-      </NuxtLink>
+      </DirectoryQuickLink>
       <div class="property-card__foot">
         <div class="property-card__source">
           <!-- Nombres de portales y anunciantes: la traducción automática los desarmaba. -->
@@ -183,6 +191,11 @@ const props = withDefaults(
     image?: string | null
     /** La foto abre el visor (`photo`) en vez de la ficha. */
     viewer?: boolean
+    /**
+     * El título y el renglón de la ficha abren la vista rápida (`quick-view`) con un toque común;
+     * la ficha queda en el href para Ctrl, Cmd, el botón del medio y los buscadores.
+     */
+    quickView?: boolean
     viewerLabel?: string
     noPhotoLabel?: string
     photoCredit?: string
@@ -207,12 +220,20 @@ const props = withDefaults(
     headingId: undefined,
     image: null,
     viewer: false,
+    quickView: false,
     viewerLabel: '',
     noPhotoLabel: '',
     photoCredit: '',
   }
 )
-defineEmits<{ open: []; photo: [] }>()
+const emit = defineEmits<{ open: []; photo: []; 'quick-view': [] }>()
+/**
+ * `open` avisa que se va a la ficha (la lista recuerda la búsqueda y el aviso para volver). Con la
+ * vista rápida el toque no navega, así que no se anuncia: la vista rápida avisa al abrir la ficha.
+ */
+const opensDetail = computed(() =>
+  props.quickView ? {} : { pointerdown: () => emit('open'), click: () => emit('open') }
+)
 const slots = useSlots()
 const failed = ref(false)
 watch(

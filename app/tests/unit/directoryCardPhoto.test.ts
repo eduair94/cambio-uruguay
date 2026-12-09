@@ -3,13 +3,16 @@ import * as vue from 'vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { compileComponent, evaluateComponent } from './helpers/sfc'
 
-// La foto de una tarjeta de catálogo (components/directory/CardPhoto.vue): un toque abre la vista
-// rápida y el título sigue yendo a la ficha. El enlace se queda en el href de la foto: Ctrl/Cmd/
-// Shift o el botón del medio lo abren como siempre, y un buscador ve el mismo enlace de antes.
+// La foto de una tarjeta de catálogo (components/directory/CardPhoto.vue) sobre el enlace que
+// comparte con el título (components/directory/QuickLink.vue): un toque abre la vista rápida. El
+// enlace se queda en el href: Ctrl/Cmd/Shift o el botón del medio lo abren como siempre, y un
+// buscador ve el mismo enlace de antes.
 
 const pushed: string[] = []
-const CardPhoto = evaluateComponent(compileComponent('components/directory/CardPhoto.vue', 'cp'), {
+const QuickLink = evaluateComponent(compileComponent('components/directory/QuickLink.vue', 'ql'), {
   useRouter: () => ({ push: (path: string) => pushed.push(path) }),
+})
+const CardPhoto = evaluateComponent(compileComponent('components/directory/CardPhoto.vue', 'cp'), {
   useI18n: () => ({
     t: (key: string, values: { title: string }) => `${key}:${values.title}`,
   }),
@@ -48,6 +51,7 @@ function mountPhoto(props: Record<string, unknown>) {
       ),
   })
   app.component('NuxtLink', nuxtLink)
+  app.component('DirectoryQuickLink', QuickLink)
   const root = document.createElement('div')
   document.body.appendChild(root)
   app.mount(root)

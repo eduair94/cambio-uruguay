@@ -712,7 +712,9 @@ test.describe('rental directory', () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
     await startFixtureSearch(page)
+    // Desde el 9/12/2026 tocar la tarjeta abre la vista rápida; la ficha se abre desde ahí.
     await page.locator('.rental-card h3 a').filter({ hasText: 'Prueba: dos avisos' }).click()
+    await page.getByTestId('quick-view-detail').click()
     await expect(page).toHaveURL(/\/alquileres\/e2e-multiple$/)
     const detail = page.getByTestId('rental-property-page')
     await expect(detail.locator('h1')).toHaveText('Prueba: dos avisos de una propiedad')
@@ -774,6 +776,7 @@ test.describe('rental directory', () => {
       .locator('.rental-card h3 a')
       .filter({ hasText: 'Prueba: gastos comunes desconocidos' })
       .click()
+    await page.getByTestId('quick-view-detail').click()
     await expect(page).toHaveURL(/\/alquileres\/e2e-unknown$/)
     const detail = page.getByTestId('rental-property-page')
     await expect(detail.locator('.rental-page__monthly-total')).toContainText('No informado')

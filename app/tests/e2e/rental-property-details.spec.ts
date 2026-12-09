@@ -237,7 +237,12 @@ async function openDossier(page: Page) {
   }).toPass({ timeout: 90000, intervals: [500, 1000] })
   await expect(async () => {
     const link = page.locator('.rental-card h3 a').first()
-    if (!/\/alquileres\//.test(new URL(page.url()).pathname)) await link.click()
+    // Desde el 9/12/2026 tocar la tarjeta abre la vista rápida; la ficha se abre desde ahí.
+    if (!/\/alquileres\//.test(new URL(page.url()).pathname)) {
+      const detail = page.getByTestId('quick-view-detail')
+      if (!(await detail.isVisible())) await link.click()
+      await detail.click({ timeout: 1500 })
+    }
     await expect(page.getByTestId('rental-property-page').locator('h1')).toHaveText(first.title, {
       timeout: 1500,
     })

@@ -19,12 +19,14 @@
     :seen-note="`${t('read')}: ${readDate}`"
     :original="property.url"
     :original-label="t('original')"
-    :detail-label="t('detail')"
+    :detail-label="t(quickView ? 'quickDetail' : 'detail')"
     :image="property.image"
     :viewer="quickView"
+    :quick-view="quickView"
     :viewer-label="t('viewPhotos')"
     :no-photo-label="t('noPhoto')"
     @photo="emit('quick-view')"
+    @quick-view="emit('quick-view')"
   >
     <template #price>
       <p class="sale-card__cost">

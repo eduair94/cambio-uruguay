@@ -65,11 +65,17 @@
         </span>
       </div>
       <!-- El enlace del título cubre la fila entera: en mobile el blanco de la tarjeta es el
-           objetivo más grande que hay y tocarlo tiene que llevar al aviso. -->
+           objetivo más grande que hay. Con `quickView` abre la vista rápida, y la ficha se abre desde
+           ahí (9/12/2026); Ctrl, Cmd o el botón del medio siguen yendo a la ficha. -->
       <h3 class="car-card__title cu-listing-card__title">
-        <NuxtLink :to="localePath(carPath(car.key))" class="cu-stretched-link">{{
-          car.title
-        }}</NuxtLink>
+        <DirectoryQuickLink
+          :to="localePath(carPath(car.key))"
+          :quick-view="quickView"
+          class="cu-stretched-link"
+          data-testid="car-card-title"
+          @quick-view="emit('quick-view')"
+          >{{ car.title }}</DirectoryQuickLink
+        >
       </h3>
       <p class="cu-listing-card__price">
         {{ formatCarPrice(car) }}

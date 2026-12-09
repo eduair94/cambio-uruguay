@@ -38,10 +38,16 @@
           producto.categoryLabel
         }}</span>
       </div>
+      <!-- Con `quickView`, tocar la tarjeta (el título la cubre) abre la vista rápida; la ficha se
+           abre desde ahí (9/12/2026). Ctrl, Cmd o el botón del medio siguen yendo al enlace. -->
       <h3 class="cu-listing-card__title cu-listing-card__title--product">
-        <a :href="producto.url" target="_blank" rel="nofollow noopener" class="cu-stretched-link">{{
-          producto.title
-        }}</a>
+        <DirectoryQuickLink
+          :href="producto.url"
+          :quick-view="quickView"
+          class="cu-stretched-link"
+          @quick-view="emit('quick-view')"
+          >{{ producto.title }}</DirectoryQuickLink
+        >
       </h3>
       <p class="cu-listing-card__price">
         {{ equiparProductoPrecio(producto) }}

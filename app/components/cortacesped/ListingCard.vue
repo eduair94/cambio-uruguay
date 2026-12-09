@@ -30,10 +30,16 @@
     </DirectoryCardPhoto>
     <div class="cu-listing-card__body">
       <p class="cc-card__kind">{{ kindLine }}</p>
+      <!-- Con `quickView`, tocar la tarjeta (el título la cubre) abre la vista rápida; la ficha se
+           abre desde ahí (9/12/2026). Ctrl, Cmd o el botón del medio siguen yendo al enlace. -->
       <h3 class="cc-card__title cu-listing-card__title">
-        <a :href="listing.url" class="cu-stretched-link" target="_blank" rel="nofollow noopener">{{
-          listing.title
-        }}</a>
+        <DirectoryQuickLink
+          :href="listing.url"
+          :quick-view="quickView"
+          class="cu-stretched-link"
+          @quick-view="emit('quick-view')"
+          >{{ listing.title }}</DirectoryQuickLink
+        >
       </h3>
       <p class="cc-card__price cu-listing-card__price">
         {{ price.main }}

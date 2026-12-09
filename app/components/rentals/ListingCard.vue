@@ -1,8 +1,9 @@
 <!--
   Un aviso de alquiler en la lista de /alquileres-uruguay, sobre la tarjeta común de inmuebles
   (`property/Card.vue`). La comparación del barrio y los avisos de cada portal están a un toque,
-  en la vista rápida (`rentals/QuickView.vue`): la abre la foto o el botón del pie, sin salir de la
-  lista. La tarjeta entera sigue siendo el enlace a la ficha.
+  en la vista rápida (`rentals/QuickView.vue`): la abre un toque en cualquier parte de la tarjeta
+  (desde el 9/12/2026), sin salir de la lista, y la ficha se abre desde ahí. El título sigue siendo
+  el enlace a la ficha para Ctrl, Cmd, el botón del medio y los buscadores.
 -->
 <template>
   <PropertyCard
@@ -31,7 +32,9 @@
     :viewer="hasPhoto"
     :viewer-label="t('quickView')"
     :no-photo-label="t('noPhoto')"
+    quick-view
     @open="$emit('open')"
+    @quick-view="$emit('quick-view', 0)"
   >
     <!-- Un carrusel: se pasan las fotos sin salir de la búsqueda y tocar una abre la vista rápida
          en esa foto. Con Ctrl, Cmd, Shift o el botón del medio, la ficha en otra pestaña. -->
