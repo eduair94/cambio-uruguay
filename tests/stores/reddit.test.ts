@@ -12,9 +12,12 @@ vi.mock("../../classes/reddit", () => ({ fetchInfoLive }));
 import { STORE_BY_KEY } from "../../classes/stores/registry";
 import {
   STORE_REDDIT_BACKFILL_MONTHS,
+  STORE_REDDIT_LISTING_MAX_DAYS,
   STORE_REDDIT_MAX_MENTIONS,
   mentionMatches,
   mergeStoredMentions,
+  needsRedditSearch,
+  planRedditListing,
   planRedditWindows,
   redditTermsKey,
   summarizeMentions,
@@ -553,8 +556,8 @@ describe("fetchRedditIncrement", () => {
     it("gives up on a query after 3 retries, and with nothing completed returns undefined", async () => {
       const { fetchRedditIncrement } = await freshReddit();
       const { calls } = fakeArctic(() => jsonResponse(TIMEOUT_BODY, 422));
-      // An incremental week: 8 days is under the 14-day floor, so the window cannot be split.
-      const result = await fetchRedditIncrement(STORE_BY_KEY.get("tushop")!, doneCursor(NOW - 7 * DAY), NOW, { calls: 100 });
+      // A 6-day incremental window is under the 7-day floor, so it cannot be split.
+      const result = await fetchRedditIncrement(STORE_BY_KEY.get("tushop")!, doneCursor(NOW - 5 * DAY), NOW, { calls: 100 });
       expect(result).toBeUndefined();
       expect(calls).toHaveLength(4);
     });
@@ -674,7 +677,7 @@ describe("fetchRedditIncrement", () => {
       for (const call of lastWindow) expect(call.before - call.from).toBeLessThanOrEqual(12 * DAY);
     });
 
-    it("splits no further than 14 days, and returns what was done with the cursor at the last complete window", async () => {
+    it("splits down to 7-day windows and no further, and returns what was done with the cursor at the last complete window", async () => {
       const { fetchRedditIncrement } = await freshReddit();
       const brokenFrom = utc("2025-03-16T00:00:00Z");
       const { calls } = fakeArctic((call) => {
@@ -697,10 +700,18 @@ describe("fetchRedditIncrement", () => {
       expect(result!.mentions.map((m) => m.id)).toEqual(["viejo"]);
 
       const broken = calls.filter((c) => c.kind === "comments" && c.sub === "uruguay" && c.from >= brokenFrom);
-      // 92 days → 46 → 23 → 11.5: each size tried 4 times (1 + 3 retries). The 11.5-day window is
-      // under the 14-day floor, so after its retries the store stops instead of splitting again.
+      // 92 days → 46 → 23 → 11.5 → 5.75: each size tried 4 times (1 + 3 retries). 11.5 days is still
+      // at least the 7-day floor, so it is split once more — down to the size full-text search still
+      // answered on 2026-12-09 (7 days); the 5.75-day window is under the floor, so after its retries
+      // the store stops instead of splitting again.
       const spans = broken.map((c) => c.before - c.from);
-      expect(spans).toEqual([...Array(4).fill(92 * DAY), ...Array(4).fill(46 * DAY), ...Array(4).fill(23 * DAY), ...Array(4).fill(11.5 * DAY)]);
+      expect(spans).toEqual([
+        ...Array(4).fill(92 * DAY),
+        ...Array(4).fill(46 * DAY),
+        ...Array(4).fill(23 * DAY),
+        ...Array(4).fill(11.5 * DAY),
+        ...Array(4).fill(5.75 * DAY),
+      ]);
       // Nothing after the failure: no later window of either kind.
       expect(calls.some((c) => c.from >= utc("2025-06-16T00:00:00Z"))).toBe(false);
     });
@@ -771,7 +782,7 @@ describe("fetchRedditIncrement", () => {
       expect([first.from, first.before]).toEqual([next, NOW]);
     });
 
-    it("does not learn from a timeout on a window shorter than 14 days (load, not size)", async () => {
+    it("does not learn from a timeout on a window shorter than 7 days (load, not size)", async () => {
       const { fetchRedditIncrement } = await freshReddit();
       const next = utc("2026-06-16T00:00:00Z");
       const cursor: RedditCursor = { backfillStartUtc: START, backfillNextUtc: next, backfillDone: false, checkedUntilUtc: next };
@@ -780,8 +791,8 @@ describe("fetchRedditIncrement", () => {
         store === "A" && call.kind === "comments" && call.sub === "uruguay" ? jsonResponse(TIMEOUT_BODY, 422) : jsonResponse({ data: [] })
       );
 
-      // Store A: its 8-day week times out on the first page.
-      expect(await fetchRedditIncrement(STORE_BY_KEY.get("tushop")!, doneCursor(NOW - 7 * DAY), NOW, { calls: 100 })).toBeUndefined();
+      // Store A: its 6-day window times out on the first page.
+      expect(await fetchRedditIncrement(STORE_BY_KEY.get("tushop")!, doneCursor(NOW - 5 * DAY), NOW, { calls: 100 })).toBeUndefined();
       store = "B";
       const before = calls.length;
       await fetchRedditIncrement(STORE_BY_KEY.get("tushop")!, cursor, NOW, { calls: 100 });
@@ -790,49 +801,49 @@ describe("fetchRedditIncrement", () => {
       expect([first.from, first.before]).toEqual([next, NOW]);
     });
 
-    it("does not learn from an answer on a window shorter than 7 days", async () => {
+    it("does not learn from an answer on a window shorter than 3.5 days", async () => {
       const { fetchRedditIncrement } = await freshReddit();
       let store: "A" | "B" | "C" = "A";
       const { calls } = fakeArctic((call) =>
-        store === "A" && call.kind === "comments" && call.sub === "uruguay" && call.before - call.from > 5 * DAY
+        store === "A" && call.kind === "comments" && call.sub === "uruguay" && call.before - call.from > 2.5 * DAY
           ? jsonResponse(TIMEOUT_BODY, 422)
           : jsonResponse({ data: [] })
       );
 
-      // Store A: 20 days time out (learned), its 10-day halves too (not split again) — nothing answered.
-      expect(await fetchRedditIncrement(STORE_BY_KEY.get("tushop")!, doneCursor(NOW - 19 * DAY), NOW, { calls: 100 })).toBeUndefined();
-      // Store B: a 3-day window answers. Too short to say how long a window can be.
+      // Store A: 10 days time out (learned), its 5-day halves too (not split again) — nothing answered.
+      expect(await fetchRedditIncrement(STORE_BY_KEY.get("tushop")!, doneCursor(NOW - 9 * DAY), NOW, { calls: 100 })).toBeUndefined();
+      // Store B: a 1.5-day window answers. Too short to say how long a window can be.
       store = "B";
-      await fetchRedditIncrement(STORE_BY_KEY.get("tushop")!, doneCursor(NOW - 2 * DAY), NOW, { calls: 100 });
-      // Store C: a 36-day window is halved (what the 20-day timeout says), not cut as small as the floor
-      // allows (5 parts of 7.2 days) as a 3-day "answer" would ask.
+      await fetchRedditIncrement(STORE_BY_KEY.get("tushop")!, doneCursor(NOW - 0.5 * DAY), NOW, { calls: 100 });
+      // Store C: an 18-day window is halved (what the 10-day timeout says), not cut as small as the
+      // floor allows (5 parts of 3.6 days) as a 1.5-day "answer" would ask.
       store = "C";
       const before = calls.length;
-      await fetchRedditIncrement(STORE_BY_KEY.get("tushop")!, doneCursor(NOW - 35 * DAY), NOW, { calls: 100 });
+      await fetchRedditIncrement(STORE_BY_KEY.get("tushop")!, doneCursor(NOW - 17 * DAY), NOW, { calls: 100 });
 
       const uyComments = calls.slice(before).filter((c) => c.kind === "comments" && c.sub === "uruguay");
-      expect(uyComments.map((c) => c.before - c.from)).toEqual([18 * DAY, 18 * DAY]);
+      expect(uyComments.map((c) => c.before - c.from)).toEqual([9 * DAY, 9 * DAY]);
     });
 
-    it("never cuts a window into parts shorter than 7 days, whatever span answered", async () => {
+    it("never cuts a window into parts shorter than 3.5 days, whatever span answered", async () => {
       const { fetchRedditIncrement } = await freshReddit();
-      // r/uruguay comments answer only up to 8 days.
+      // r/uruguay comments answer only up to 4.5 days.
       const { calls } = fakeArctic((call) =>
-        call.kind === "comments" && call.sub === "uruguay" && call.before - call.from > 8 * DAY
+        call.kind === "comments" && call.sub === "uruguay" && call.before - call.from > 4.5 * DAY
           ? jsonResponse(TIMEOUT_BODY, 422)
           : jsonResponse({ data: [] })
       );
 
-      // Store 1: a 15-day window times out and its 7.5-day halves answer.
-      const first = await fetchRedditIncrement(STORE_BY_KEY.get("tushop")!, doneCursor(NOW - 14 * DAY), NOW, { calls: 100 });
+      // Store 1: an 8-day window times out and its 4-day halves answer.
+      const first = await fetchRedditIncrement(STORE_BY_KEY.get("tushop")!, doneCursor(NOW - 7 * DAY), NOW, { calls: 100 });
       expect(first!.complete).toBe(true);
-      // Store 2: a 16-day window. Chunks of at most 7.5 days would be 3 parts of 5.3 days; the floor
-      // asks it in 2 parts of 8 days instead.
+      // Store 2: a 9-day window. Chunks of at most 4 days would be 3 parts of 3 days; the floor asks it
+      // in 2 parts of 4.5 days instead.
       const before = calls.length;
-      const second = await fetchRedditIncrement(STORE_BY_KEY.get("tushop")!, doneCursor(NOW - 15 * DAY), NOW, { calls: 100 });
+      const second = await fetchRedditIncrement(STORE_BY_KEY.get("tushop")!, doneCursor(NOW - 8 * DAY), NOW, { calls: 100 });
       expect(second!.complete).toBe(true);
       const uyComments = calls.slice(before).filter((c) => c.kind === "comments" && c.sub === "uruguay");
-      expect(uyComments.map((c) => c.before - c.from)).toEqual([8 * DAY, 8 * DAY]);
+      expect(uyComments.map((c) => c.before - c.from)).toEqual([4.5 * DAY, 4.5 * DAY]);
     });
   });
 
@@ -939,6 +950,222 @@ describe("fetchRedditIncrement", () => {
     expect(fetchMock).toHaveBeenCalled();
     const [, options] = fetchMock.mock.calls[0]!;
     expect(options?.signal).toBeInstanceOf(AbortSignal);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------
+// The shared listing (2026-12-09). Since 2026-12-04 Arctic Shift's full-text search times out on
+// r/uruguay for windows of 15+ days, while the same listing WITHOUT text always answers. Incremental
+// runs (backfill done) therefore read one listing of both subreddits per run and filter it locally per
+// store; only the backfill still searches.
+// ---------------------------------------------------------------------------------------------------
+
+const isSearch = (call: Call): boolean => {
+  const params = new URL(call.url).searchParams;
+  return params.has("query") || params.has("body");
+};
+
+describe("planRedditListing / needsRedditSearch", () => {
+  it("starts a day before the oldest finished cursor, ignores stores still backfilling, and is null without any finished one", () => {
+    const backfilling: RedditCursor = { backfillStartUtc: START, backfillNextUtc: NOW - 300 * DAY, backfillDone: false, checkedUntilUtc: NOW - 300 * DAY };
+    expect(planRedditListing([null, backfilling], NOW)).toBeNull();
+    expect(planRedditListing([doneCursor(NOW - 3 * DAY), null, doneCursor(NOW - 9 * DAY), backfilling], NOW)).toBe(NOW - 10 * DAY);
+  });
+
+  it(`never reaches further back than ${STORE_REDDIT_LISTING_MAX_DAYS} days`, () => {
+    expect(STORE_REDDIT_LISTING_MAX_DAYS).toBe(45);
+    expect(planRedditListing([doneCursor(NOW - 200 * DAY), doneCursor(NOW - 2 * DAY)], NOW)).toBe(NOW - 45 * DAY);
+  });
+
+  it("search is needed for the backfill, without a listing, and for a cursor older than the listing — never otherwise", () => {
+    const from = NOW - 10 * DAY;
+    expect(needsRedditSearch(null, from)).toBe(true);
+    expect(needsRedditSearch({ ...doneCursor(NOW - 2 * DAY), backfillDone: false }, from)).toBe(true);
+    expect(needsRedditSearch(doneCursor(NOW - 2 * DAY), null)).toBe(true);
+    expect(needsRedditSearch(doneCursor(NOW - 9 * DAY), from)).toBe(false);
+    expect(needsRedditSearch(doneCursor(NOW - 2 * DAY), from)).toBe(false);
+    expect(needsRedditSearch(doneCursor(NOW - 20 * DAY), from)).toBe(true);
+  });
+});
+
+describe("shared listing for incremental runs", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    delete process.env.STORES_REDDIT_GAP_MS;
+    delete process.env.STORES_REDDIT_RETRY_MS;
+  });
+
+  const FROM = NOW - 8 * DAY;
+  // Listing rows: a real Divino mention, the adjective "divino" (fails Divino's redditMatch), and a
+  // Tushop comment — all from the same listing, none of them pre-filtered by Arctic Shift.
+  const listingPosts = [
+    rawPost({ id: "p_divino", created_utc: NOW - 2 * DAY, title: "Colchones", selftext: "Alguien compró en Divino? busco opiniones" }),
+    rawPost({ id: "p_adjetivo", created_utc: NOW - 2 * DAY + 60, title: "juventud divino tesoro", selftext: "" }),
+  ];
+  const listingComments = [
+    rawComment({ id: "c_tushop", link_id: "t3_p_otro", created_utc: NOW - DAY, body: "pedí en tushop y llegó en dos días" }),
+  ];
+  // Like Arctic Shift: search times out, the listing answers with exactly the `fields=` it was asked.
+  const listingHandler = (call: Call): Response => {
+    if (isSearch(call)) return jsonResponse(TIMEOUT_BODY, 422);
+    if (call.sub !== "uruguay") return jsonResponse({ data: [] });
+    const fields = (new URL(call.url).searchParams.get("fields") ?? "").split(",");
+    const rows = (call.kind === "posts" ? listingPosts : listingComments)
+      .filter((row) => (row.created_utc as number) >= call.from && (row.created_utc as number) < call.before)
+      .map((row) => Object.fromEntries(Object.entries(row).filter(([key]) => fields.includes(key))));
+    return jsonResponse({ data: rows });
+  };
+
+  it("reads both subreddits, posts and comments, with no text filter and no author field, in 7-day slices", async () => {
+    const { fetchRedditListing } = await freshReddit();
+    const { calls } = fakeArctic(listingHandler);
+    const budget = { calls: 100 };
+    const listing = await fetchRedditListing(FROM, NOW, budget);
+
+    // 8 days = two slices (7 + 1), each read whole: posts and comments of r/uruguay and r/montevideo.
+    expect(calls).toHaveLength(8);
+    expect(budget.calls).toBe(92);
+    for (const call of calls) {
+      expect(isSearch(call)).toBe(false);
+      const fields = new URL(call.url).searchParams.get("fields") ?? "";
+      expect(fields).not.toBe("");
+      expect(fields).not.toContain("author");
+      expect(call.url).toContain("sort=asc");
+      expect(call.url).toContain("limit=100");
+    }
+    expect(new Set(calls.map((c) => `${c.kind}:${c.sub}`))).toEqual(
+      new Set(["posts:uruguay", "posts:montevideo", "comments:uruguay", "comments:montevideo"])
+    );
+    expect([calls[0]!.from, calls[0]!.before]).toEqual([FROM, FROM + 7 * DAY]);
+    expect(listing).toMatchObject({ fromUtc: FROM, untilUtc: NOW, complete: true });
+    expect(listing!.rows.map((row) => row.id).sort()).toEqual(["c_tushop", "p_adjetivo", "p_divino"]);
+    // `permalink` is not an allowed field for posts: the thread link is rebuilt from the id.
+    expect(listing!.rows.find((row) => row.id === "p_divino")!.permalink).toBe("/r/uruguay/comments/p_divino/");
+  });
+
+  it("attributes listing rows to the right stores locally, respecting redditMatch, with no call per store", async () => {
+    const { fetchRedditListing, fetchRedditIncrement } = await freshReddit();
+    const { calls } = fakeArctic(listingHandler);
+    const budget = { calls: 100 };
+    const listing = (await fetchRedditListing(FROM, NOW, budget))!;
+    const listingCalls = calls.length;
+
+    const divino = await fetchRedditIncrement(STORE_BY_KEY.get("divino")!, doneCursor(NOW - 7 * DAY), NOW + 3600, budget, undefined, listing);
+    const tushop = await fetchRedditIncrement(STORE_BY_KEY.get("tushop")!, doneCursor(NOW - 5 * DAY), NOW + 3600, budget, undefined, listing);
+
+    expect(calls).toHaveLength(listingCalls);
+    expect(divino!.mentions.map((m) => m.id)).toEqual(["p_divino"]);
+    expect(tushop!.mentions.map((m) => [m.id, m.kind, m.threadId])).toEqual([["c_tushop", "comment", "p_otro"]]);
+    // The cursor ends where the listing did (its run's start), not at the store's own later "now".
+    expect(divino!.cursor).toEqual({ ...doneCursor(NOW), backfillNextUtc: NOW - 7 * DAY });
+    expect(divino!.complete).toBe(true);
+    expect(JSON.stringify([divino, tushop])).not.toContain("usuario_secreto");
+  });
+
+  it("reads the listing once for many stores: the call count does not grow with the number of stores", async () => {
+    const { prepareRedditRun, fetchRedditIncrement } = await freshReddit();
+    const { calls } = fakeArctic(listingHandler);
+    const budget = { calls: 900 };
+    const stores = [...STORE_BY_KEY.values()].filter((entry) => entry.redditTerms.length > 0).slice(0, 30);
+    expect(stores.length).toBe(30);
+    const cursors = stores.map((_, i) => doneCursor(NOW - (1 + (i % 7)) * DAY));
+
+    const sources = await prepareRedditRun(cursors, NOW, budget);
+    for (let i = 0; i < stores.length; i++) {
+      const result = await fetchRedditIncrement(stores[i]!, cursors[i]!, NOW, budget, undefined, sources.listing);
+      expect(result!.cursor.checkedUntilUtc).toBe(NOW);
+    }
+
+    // One listing of 8 days (2 slices × 4 streams) and no search probe: no store needs search.
+    expect(calls).toHaveLength(8);
+    expect(calls.some(isSearch)).toBe(false);
+    expect(sources.searchDetail).toBeNull();
+  });
+
+  it("keeps reading the listing when full-text search times out, and pauses only the stores that need search", async () => {
+    const { prepareRedditRun, canReadReddit, fetchRedditIncrement } = await freshReddit();
+    const { calls } = fakeArctic(listingHandler);
+    const budget = { calls: 900 };
+    const done = doneCursor(NOW - 7 * DAY);
+
+    const sources = await prepareRedditRun([done, null], NOW, budget);
+
+    expect(sources.listing).toMatchObject({ complete: true, untilUtc: NOW });
+    expect(sources.searchUp).toBe(false);
+    expect(sources.searchDetail).toMatch(/Timeout/);
+    // Only the probe searched (one retry): no store paid search retries.
+    expect(calls.filter(isSearch)).toHaveLength(2);
+    expect(canReadReddit(done, sources)).toBe(true);
+    expect(canReadReddit(null, sources)).toBe(false);
+
+    const result = await fetchRedditIncrement(STORE_BY_KEY.get("tushop")!, done, NOW, budget, undefined, sources.listing);
+    expect(result!.mentions.map((m) => m.id)).toEqual(["c_tushop"]);
+    expect(calls.filter(isSearch)).toHaveLength(2);
+  });
+
+  it("pauses the finished stores instead when the listing itself does not answer", async () => {
+    const { prepareRedditRun, canReadReddit } = await freshReddit();
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    fakeArctic((call) => (isSearch(call) ? jsonResponse({ data: [] }) : new Response("bad gateway", { status: 502 })));
+    const done = doneCursor(NOW - 7 * DAY);
+    const sources = await prepareRedditRun([done, null], NOW, { calls: 900 });
+    expect(sources.listing).toBeUndefined();
+    expect(sources.searchUp).toBe(true);
+    expect(canReadReddit(done, sources)).toBe(false);
+    expect(canReadReddit(null, sources)).toBe(true);
+  });
+
+  it("searches only the part before the listing for a cursor older than the cap, then takes the rest from the listing", async () => {
+    const { fetchRedditListing, fetchRedditIncrement } = await freshReddit();
+    const old = doneCursor(NOW - 60 * DAY);
+    const listingFrom = NOW - 45 * DAY;
+    const { calls } = fakeArctic((call) => {
+      if (isSearch(call)) {
+        return call.kind === "comments" && call.sub === "uruguay"
+          ? jsonResponse({ data: [rawComment({ id: "c_viejo", created_utc: NOW - 50 * DAY, body: "compré en tushop" })] })
+          : jsonResponse({ data: [] });
+      }
+      return listingHandler(call);
+    });
+    const listing = (await fetchRedditListing(listingFrom, NOW, { calls: 900 }))!;
+    const listingCalls = calls.length;
+
+    const result = await fetchRedditIncrement(STORE_BY_KEY.get("tushop")!, old, NOW, { calls: 900 }, undefined, listing);
+
+    const searches = calls.slice(listingCalls);
+    expect(searches.length).toBeGreaterThan(0);
+    for (const call of searches) {
+      expect(isSearch(call)).toBe(true);
+      expect(call.from).toBeGreaterThanOrEqual(NOW - 61 * DAY);
+      expect(call.before).toBeLessThanOrEqual(listingFrom);
+    }
+    expect(result!.mentions.map((m) => m.id).sort()).toEqual(["c_tushop", "c_viejo"]);
+    expect(result!.cursor.checkedUntilUtc).toBe(NOW);
+  });
+
+  it("stops at the last whole slice when the budget runs out, and the store's cursor stops there too", async () => {
+    const { fetchRedditListing, fetchRedditIncrement } = await freshReddit();
+    const { calls } = fakeArctic(listingHandler);
+    // First slice = 4 calls; the second slice gets 2 of its 4.
+    const listing = (await fetchRedditListing(FROM, NOW, { calls: 6 }))!;
+    expect(calls).toHaveLength(6);
+    expect(listing).toMatchObject({ fromUtc: FROM, untilUtc: FROM + 7 * DAY, complete: false });
+    // Rows of the unfinished slice (the Tushop comment) are not handed out.
+    expect(listing.rows.map((row) => row.id).sort()).toEqual(["p_adjetivo", "p_divino"]);
+
+    const result = await fetchRedditIncrement(STORE_BY_KEY.get("tushop")!, doneCursor(NOW - 7 * DAY), NOW, { calls: 0 }, undefined, listing);
+    expect(result!.complete).toBe(false);
+    expect(result!.mentions).toEqual([]);
+    expect(result!.cursor.checkedUntilUtc).toBe(FROM + 7 * DAY);
+  });
+
+  it("returns undefined when not even the first slice could be read", async () => {
+    const { fetchRedditListing } = await freshReddit();
+    const { fetchMock } = fakeArctic(listingHandler);
+    expect(await fetchRedditListing(FROM, NOW, { calls: 0 })).toBeUndefined();
+    expect(await fetchRedditListing(FROM, NOW, { calls: 100 }, Date.now() - 1_000)).toBeUndefined();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 
@@ -1110,7 +1337,7 @@ describe("probeArcticSearch", () => {
     // window the job ever splits down to, so "up" means the job's own calls can succeed.
     expect(calls[0]!.kind).toBe("posts");
     expect(calls[0]!.term).not.toBe("");
-    expect(calls[0]!.before - calls[0]!.from).toBe(14 * DAY);
+    expect(calls[0]!.before - calls[0]!.from).toBe(7 * DAY);
   });
 
   it("is down when Arctic Shift keeps answering its own timeout", async () => {

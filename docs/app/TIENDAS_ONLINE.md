@@ -88,7 +88,9 @@ Corre una tienda a la vez, sobre todo el registro (o un subconjunto con `--only=
 1. Lee `site`, `age`, `trustpilot`, `google` (en modo `full`; en `--reddit-only` estas cuatro no se
    llaman en absoluto y llegan como `undefined` a `buildProfile`, que conserva el valor anterior tal
    cual — ver más abajo).
-2. Lee Reddit de forma incremental (`fetchRedditIncrement`) desde el cursor guardado.
+2. Lee Reddit de forma incremental (`fetchRedditIncrement`) desde el cursor guardado: con búsqueda de
+   texto mientras dura el backfill, o del listado compartido que la corrida leyó una sola vez antes
+   de la primera tienda (`prepareRedditRun`, ver abajo).
 3. Clasifica el tono de las menciones nuevas de esta corrida (`classifyMentions`/
    `freshMentionsToClassify`, Gemini `gemini-2.5-flash-lite`).
 4. Resuelve la presencia en catálogos propios (una sola vez para toda la corrida, no por tienda).
@@ -108,24 +110,44 @@ la rama dry-run, así que una laptop cuyo `.env` apunte a producción no puede a
 accidente. Un dry run tampoco carga los perfiles guardados, así que lee Reddit como si arrancara de
 cero (acotado por el mismo presupuesto de llamadas).
 
-### Reddit: incremental, por ventanas, con memoria de qué tamaño funciona
+### Reddit: búsqueda para el backfill, un listado compartido para lo nuevo
 
 Medido contra Arctic Shift el 2026-09-16: una búsqueda cara no vuelve como 429 sino como HTTP 422 (o
 a veces 200) con `{"error":"Timeout. Maybe slow down a bit"}`; en r/uruguay una búsqueda de
-comentarios de un mes y una de posts de tres meses ya agotan el tiempo, mientras que ventanas de
-14-21 días (comentarios) y 30 días (posts) sí contestan; una respuesta trae como máximo 100 filas;
-y `after`/`before` son **exclusivos** (una fila creada justo en `after` no vuelve).
+comentarios de un mes y una de posts de tres meses ya agotaban el tiempo, mientras que ventanas de
+14-21 días (comentarios) y 30 días (posts) sí contestaban; una respuesta trae como máximo 100 filas;
+y `after`/`before` son **exclusivos** (una fila creada justo en `after` no vuelve). Medido otra vez
+el 2026-12-09, después de una semana con toda búsqueda de texto agotando el tiempo: comentarios con
+`body=` contestan en 7 días y agotan el tiempo en 15 o más; posts con `query=` contestan en 7 días y
+agotan el tiempo en 30. El mismo pedido **sin texto** (sólo subreddit, `after`, `before`) contesta
+siempre y rápido: r/uruguay tiene ~50 posts y ~300 comentarios por día, ~5 llamadas de 100 filas.
 
-Por eso cada tienda guarda un cursor (`RedditCursor`): las primeras corridas hacen un backfill de
-**24 meses** en ventanas (posts cada 6 meses, comentarios cada 3), paginando cada ventana; una vez
-terminado, cada corrida sólo lee desde un día antes de donde quedó la anterior. Una ventana que
-sigue agotando el tiempo se parte a la mitad hasta un piso de 14 días; los tamaños que fallaron y
-los que respondieron se recuerdan **para el resto del proceso** (`spanMemory`), así la próxima
-tienda no paga los mismos reintentos — con un piso: una ventana sólo se considera "aprendida" como
-lenta si tenía al menos 14 días, y como "funciona" si tenía al menos 7, para que un tropiezo de
-carga puntual no le queme el presupuesto entero a chunks diminutos por el resto de la corrida.
-Cualquier otra falla que sobrevive los reintentos (429, 5xx, red, consulta rechazada) corta la
-lectura de Reddit de esa tienda para la corrida — partir la ventana no arregla una caída real.
+Cada tienda guarda un cursor (`RedditCursor`), y se lee de dos maneras:
+
+- **Backfill de 24 meses: búsqueda de texto por tienda**, en ventanas (posts cada 6 meses,
+  comentarios cada 3), paginando cada ventana (listar dos años de r/uruguay serían ~4.000 llamadas
+  por corrida). Una ventana que sigue agotando el tiempo se parte a la mitad hasta un piso de
+  **7 días** (desde el 9/12/2026; con el piso viejo de 14 la última partición, 11,5 días, nunca
+  llegaba a un tamaño que contesta); los tamaños que fallaron y los que respondieron se recuerdan
+  **para el resto del proceso** (`spanMemory`), así la próxima tienda no paga los mismos reintentos —
+  con un piso: una ventana sólo se considera "aprendida" como lenta si tenía al menos 7 días, y como
+  "funciona" si tenía al menos 3,5, para que un tropiezo de carga puntual no le queme el presupuesto
+  entero a chunks diminutos por el resto de la corrida.
+- **Backfill terminado: un listado compartido por corrida** (`prepareRedditRun` →
+  `fetchRedditListing`): antes de la primera tienda, la corrida lee UNA vez todos los posts y
+  comentarios de r/uruguay y r/montevideo, sin texto, desde un día antes del `checkedUntilUtc` más
+  viejo entre esas tiendas hasta ahora, en tramos de 7 días; cada tienda lo filtra acá con
+  `mentionMatches` (título+texto o cuerpo, con su `redditMatch`) y avanza su cursor hasta donde llegó
+  el listado. Cuesta lo mismo para una tienda que para todas y no depende de la búsqueda de texto. El
+  listado nunca va más de **45 días** atrás (`STORE_REDDIT_LISTING_MAX_DAYS`, ~180 llamadas): una
+  tienda con el cursor más viejo que eso busca por texto la parte anterior y toma el resto del
+  listado. Pide sólo los campos que usa (`fields=`, sin `author`); los textos viven en memoria
+  durante la corrida y nunca se guardan.
+
+Cualquier falla que no sea un timeout de búsqueda y sobrevive los reintentos (429, 5xx, red,
+consulta rechazada) corta la lectura de esa tienda — o el listado — para la corrida: partir la
+ventana no arregla una caída real. Las llamadas del listado gastan el mismo presupuesto, con las
+mismas pausas (`STORES_REDDIT_GAP_MS`) y reintentos (`STORES_REDDIT_RETRY_MS`) que las búsquedas.
 
 No hay conteo publicado de menciones hasta que el backfill de 24 meses termina: un conteo que sólo
 cubre la mitad de la ventana se leería como un hecho sobre la tienda que no es. Se guardan hasta
@@ -183,9 +205,11 @@ semanas. Por eso hay un segundo modo, sólo para Reddit, corriendo cada noche:
 | `currency-store-profiles` | `scripts/run-store-profiles.sh` | `17 7 * * 0` (domingo 07:17 UTC = 04:17 Montevideo) | corrida completa semanal: las seis señales, sobre las 76 tiendas del registro |
 | `currency-store-reddit` | `scripts/run-store-profiles.sh --reddit-only` | `41 3 * * *` (diario 03:41 UTC = 00:41 Montevideo) | sólo Reddit; `site`/`age`/`trustpilot`/`google`/catálogo no se tocan en absoluto (no sólo "no fallaron": ni se llaman) |
 
-`--reddit-only` sólo procesa tiendas cuyo backfill de 24 meses **no** terminó
-(`needsRedditBackfill`) — una tienda ya al día no le suma nada a este modo; de ahí en más su señal
-de Reddit la mantiene fresca la corrida semanal, día a día. Por noche NO se agotan las 900 llamadas
+Hasta el 9/12/2026 `--reddit-only` sólo procesaba tiendas cuyo backfill de 24 meses no había
+terminado (una tienda al día costaba una búsqueda por tienda para casi nada nuevo). Con el listado
+compartido una tienda al día no cuesta ninguna llamada propia, así que la nocturna las lee todas:
+primero las que salen del listado, después las que todavía buscan, para que el tope de reloj sólo
+corte a estas. Por noche NO se agotan las 900 llamadas
 del presupuesto: el tope de reloj de pared (`STORES_REDDIT_MAX_MINUTES`, 150 minutos) corta antes,
 y a ~16,7 s por llamada (medido en el Task 13) eso da ~540 llamadas antes de cortar (150×60/16,7 ≈
 540) — no las 900 completas. Con ~90 llamadas por tienda (arriba) y 76 tiendas (~6.840 llamadas en
@@ -200,23 +224,27 @@ Un tope de reloj de pared independiente del presupuesto de llamadas
 mitad de una) para que una noche lenta de reintentos no llegue a pisar el arranque de la corrida
 semanal del domingo.
 
-### La sonda de Arctic Shift (desde el 8/12/2026)
+### La sonda de Arctic Shift (desde el 8/12/2026; desde el 9/12 sólo frena la búsqueda)
 
-Antes de la primera tienda, el modo `--reddit-only` hace UNA búsqueda de texto barata
-(`probeArcticSearch`: posts de r/uruguay con «temu» en los últimos 14 días, la ventana más corta en
-la que el job parte las suyas; un reintento). Si no contesta con datos, escribe un aviso y sale con
-0 sin tocar ninguna tienda; la noche siguiente vuelve a preguntar.
+Antes de la primera tienda, en los dos modos, la corrida lee el listado compartido y, sólo si alguna
+tienda todavía necesita búsqueda (backfill pendiente, o un cursor más viejo que el listado), hace UNA
+búsqueda de texto barata (`probeArcticSearch`: posts de r/uruguay con «temu» en los últimos 7 días,
+la ventana más corta en la que el job parte las suyas; un reintento). Si no contesta con datos, se
+saltean sólo las tiendas que necesitan búsqueda; si el listado no contesta, sólo las que salen de él
+(`canReadReddit`): conservan su valor y su fecha, y la próxima corrida vuelve a preguntar. Si en la
+nocturna no queda ninguna tienda para leer, escribe un aviso y sale con 0.
 
 Por qué: desde el 4/12/2026 Arctic Shift contesta `{"error":"Timeout. Maybe slow down a bit"}` (422,
 en ~1 s) a toda búsqueda de texto en r/uruguay, mientras las búsquedas sin texto y `/utils/min`
 siguen en 200. Medido el 8/12 desde el VPS y desde una IP residencial con el mismo resultado, así
 que no es un bloqueo de la IP y pasarlo por el proxy de `proxy.txt` no cambia nada. Sin la sonda la
 corrida gastaba ~40 min de reintentos en diez tiendas, cortaba con «fuentes caídas» y salía con 1
-cada noche (un issue de Sentry por una caída ajena). La semanal del domingo no sondea: sus otras
-cinco señales se leen igual y Reddit queda con su valor y su fecha viejos, como toda fuente caída.
+cada noche (un issue de Sentry por una caída ajena). Hasta el 9/12 la sonda pausaba toda la
+nocturna y la semanal no sondeaba, así que con la búsqueda caída ninguna tienda avanzaba: los
+conteos quedaron congelados desde el 4/12 hasta el listado compartido.
 
 Para ver si Arctic Shift volvió:
-`curl "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=uruguay&query=temu&after=<hace 14 días>&limit=5"`.
+`curl "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=uruguay&query=temu&after=<hace 7 días>&limit=5"`.
 
 ### El flock compartido (`scripts/run-store-profiles.sh`)
 
