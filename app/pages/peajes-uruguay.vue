@@ -36,9 +36,9 @@
     <section class="mb-12">
       <h2 class="text-h5 font-weight-bold mb-2">Las tarifas por categoría</h2>
       <p class="section-intro mb-5">
-        El cuadro del MTOP, fila por fila y en el orden de la fuente. Rigen desde la hora cero del 5
-        de junio de 2026, incluyen IVA y son <strong>en cada sentido</strong>: una ida y vuelta por
-        un solo peaje son dos pasadas.
+        El cuadro del MTOP, fila por fila y en el orden de la fuente. Rigen desde la hora cero del
+        {{ effectiveFrom }}, incluyen IVA y son <strong>en cada sentido</strong>: una ida y vuelta
+        por un solo peaje son dos pasadas.
       </p>
       <VTable class="cu-mobile-cards" density="comfortable">
         <thead>
@@ -255,11 +255,11 @@
         <div class="d-flex align-start">
           <VIcon icon="mdi-calendar-clock" color="warning" class="mr-3 mt-1" />
           <div>
-            <p class="warn-title mb-2">Estas tarifas cambian el 1° de diciembre de 2026</p>
+            <p class="warn-title mb-2">Estas tarifas cambian el {{ nextAdjustment }}</p>
             <p class="mb-0">
               No es una estimación nuestra: la propia página de tarifas del MTOP establece que los
               valores «se actualizarán semestralmente a la hora cero del 1° de junio y el 1° de
-              diciembre de cada año». Los importes de acá rigen desde el 5 de junio de 2026 y se
+              diciembre de cada año». Los importes de acá rigen desde el {{ effectiveFrom }} y se
               verificaron contra la fuente el {{ verifiedAt }}. Lo que no cambia con el ajuste son
               los porcentajes de bonificación, las exoneraciones y el multiplicador de la multa, que
               están en el Reglamento y no en el cuadro.
@@ -312,8 +312,11 @@ import {
   TOLL_PLAZAS,
   TOLL_SOURCES,
   TOLL_SUCIVE_DEADLINE_DAYS,
+  TOLL_NEXT_ADJUSTMENT,
+  TOLL_TARIFF_EFFECTIVE_FROM,
   TOLLS_VERIFIED_AT,
   suciveSurchargePct,
+  tollDateLabel,
   tollCategory,
   tollPlazasByRoute,
   tollTripCostUyu,
@@ -327,12 +330,9 @@ const money = (value: number) =>
 
 const car = TOLL_CATEGORIES.find(category => category.id === TOLL_CAR_CATEGORY_ID)!
 const surcharge = Math.round(suciveSurchargePct(car))
-const verifiedAt = new Date(`${TOLLS_VERIFIED_AT}T00:00:00Z`).toLocaleDateString('es-UY', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
+const verifiedAt = tollDateLabel(TOLLS_VERIFIED_AT)
+const effectiveFrom = tollDateLabel(TOLL_TARIFF_EFFECTIVE_FROM)
+const nextAdjustment = tollDateLabel(TOLL_NEXT_ADJUSTMENT)
 const plazasByRoute = tollPlazasByRoute()
 
 const pickedCategoryId = ref(TOLL_CAR_CATEGORY_ID)
@@ -376,9 +376,9 @@ const tripRows = computed(() => {
 // Entra entera en los 155 caracteres que el SERP publica (`seoDescriptionBudget`). Las tarifas
 // cambian el 1° de diciembre y el 1° de junio (TOLL_NEXT_ADJUSTMENT): que título y descripción no
 // se despeguen de TOLL_CATEGORIES lo vigila `snippetConLaRespuesta.test.ts`.
-const title = 'Peajes: auto $ 167 con TAG, motos no pagan'
+const title = 'Peajes: auto $ 181 con TAG, motos no pagan'
 const description =
-  'Un auto paga $ 167 con TAG, $ 196,57 en la barrera y $ 214 por SUCIVE: 28 % más por el mismo paso. Las motos no pagan. Los 15 puestos y las 7 categorías.'
+  'Un auto paga $ 181 con TAG, $ 212,84 en la barrera y $ 232 por SUCIVE: 28 % más por el mismo paso. Las motos no pagan. Los 15 puestos y las 7 categorías.'
 
 defineOgImageComponent('Cambio', {
   title: 'Peajes en Uruguay',

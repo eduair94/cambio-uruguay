@@ -15,18 +15,26 @@
 // costo que aparece justo cuando se sale de Montevideo, no estaba en ninguna parte. Y las dos
 // cosas que más plata mueven no las sabe casi nadie:
 //
-//   1. El MISMO paso tiene tres precios. Para un auto: $ 167 con TAG, $ 196,57 pagando en la
-//      barrera y $ 214 si termina cobrándose por el SUCIVE. Quien lo deja caer al SUCIVE paga un
+//   1. El MISMO paso tiene tres precios. Para un auto: $ 181 con TAG, $ 212,84 pagando en la
+//      barrera y $ 232 si termina cobrándose por el SUCIVE. Quien lo deja caer al SUCIVE paga un
 //      28 % más que quien tiene el TAG, y el TAG lo entregan sin costo en cualquier peaje.
 //   2. Las MOTOS no pagan. El art. 19 del Reglamento exonera a los «vehículos de porte menor»
 //      —bicicletas, motos, triciclos, cuadriciclos con o sin motor, carros y cabalgaduras—, que es
 //      un dato que le falta a la comparación de `/conviene-auto-moto-o-omnibus-uruguay`.
 
 /** Fecha en que se verificaron contra la fuente todas las cifras de este archivo. */
-export const TOLLS_VERIFIED_AT = '2026-09-29'
+export const TOLLS_VERIFIED_AT = '2026-12-09'
 
-/** Desde cuándo rigen las tarifas publicadas acá (comunicado del MTOP). */
-export const TOLL_TARIFF_EFFECTIVE_FROM = '2026-06-05'
+/**
+ * Desde cuándo rigen las tarifas publicadas acá.
+ *
+ * La página del MTOP trae el cuadro nuevo con su regla («a la hora cero del 1° de junio y el 1° de
+ * diciembre») pero no un comunicado fechado: su encabezado siguió diciendo 5/6/2026 cuando ya
+ * mostraba las cifras de diciembre. La prensa del 4 al 7/12/2026 (Subrayado, El Observador) lo
+ * confirmó: decreto del 3/12 con vigencia desde la hora cero del 1/12. El ajuste anterior cayó el
+ * 5 de junio y no el 1, así que la fecha no se da por supuesta: se confirma cada vez.
+ */
+export const TOLL_TARIFF_EFFECTIVE_FROM = '2026-12-01'
 
 /**
  * Cuándo vuelven a cambiar.
@@ -36,7 +44,7 @@ export const TOLL_TARIFF_EFFECTIVE_FROM = '2026-06-05'
  * diciembre de cada año». Después de esa fecha las cifras de este archivo quedan sin respaldo y
  * hay que ir a buscarlas a la fuente, no arrastrarlas.
  */
-export const TOLL_NEXT_ADJUSTMENT = '2026-12-01'
+export const TOLL_NEXT_ADJUSTMENT = '2027-06-01'
 
 export interface TollSource {
   readonly label: string
@@ -45,12 +53,8 @@ export interface TollSource {
 
 export const TOLL_SOURCES: readonly TollSource[] = Object.freeze([
   {
-    label: 'MTOP — Tarifas de peajes vigentes (actualizada el 5/6/2026)',
+    label: 'MTOP — Tarifas de peajes vigentes (cuadro consultado el 9/12/2026)',
     url: 'https://www.gub.uy/ministerio-transporte-obras-publicas/politicas-y-gestion/tarifas',
-  },
-  {
-    label: 'MTOP — Ajuste de tarifas desde la hora cero del 5 de junio de 2026',
-    url: 'https://www.gub.uy/ministerio-transporte-obras-publicas/comunicacion/comunicados/ajuste-tarifas-peajes-desde-hora-cero-del-5-junio-2026',
   },
   {
     label: 'MTOP — Información sobre puestos de peaje (operadores, ubicación y contacto)',
@@ -106,51 +110,51 @@ export const TOLL_CATEGORIES: readonly TollCategory[] = Object.freeze([
   {
     id: 1,
     vehicles: 'Autos y camionetas (2 ejes y 4 ruedas no duales, con remolque de 1 eje)',
-    basicaUyu: 196.57,
-    telepeajeUyu: 167,
-    suciveUyu: 214,
+    basicaUyu: 212.84,
+    telepeajeUyu: 181,
+    suciveUyu: 232,
   },
   {
     id: 2,
     vehicles: 'Tractor sin semirremolque y ómnibus hasta 25 pasajeros',
-    basicaUyu: 196.57,
-    telepeajeUyu: 167,
-    suciveUyu: 214,
+    basicaUyu: 212.84,
+    telepeajeUyu: 181,
+    suciveUyu: 232,
   },
   {
     id: 3,
     vehicles: 'Vehículos o equipos de carga de hasta 3 ejes y 6 ruedas',
-    basicaUyu: 258.5,
-    telepeajeUyu: 220,
-    suciveUyu: 282,
+    basicaUyu: 274.63,
+    telepeajeUyu: 233,
+    suciveUyu: 299,
   },
   {
     id: 4,
     vehicles: 'Ómnibus de más de 25 pasajeros',
-    basicaUyu: 258.5,
-    telepeajeUyu: 220,
-    suciveUyu: 282,
+    basicaUyu: 274.63,
+    telepeajeUyu: 233,
+    suciveUyu: 299,
   },
   {
     id: 5,
     vehicles: 'Vehículos o equipos de carga de 3 ejes y más de 6 ruedas',
-    basicaUyu: 258.5,
-    telepeajeUyu: 220,
-    suciveUyu: 282,
+    basicaUyu: 274.63,
+    telepeajeUyu: 233,
+    suciveUyu: 299,
   },
   {
     id: 6,
     vehicles: 'Vehículos o equipos de 4 o más ejes, no tritrenes',
-    basicaUyu: 527.78,
-    telepeajeUyu: 449,
-    suciveUyu: 575,
+    basicaUyu: 560.71,
+    telepeajeUyu: 477,
+    suciveUyu: 611,
   },
   {
     id: 7,
     vehicles: 'Vehículos o equipos de carga tritrenes',
-    basicaUyu: 883.22,
-    telepeajeUyu: 751,
-    suciveUyu: 963,
+    basicaUyu: 938.33,
+    telepeajeUyu: 798,
+    suciveUyu: 1023,
   },
 ])
 
@@ -395,6 +399,21 @@ export interface TollFaqItem {
   readonly answer: string
 }
 
+/**
+ * Una fecha ISO (AAAA-MM-DD) como la escribe la página: «1 de diciembre de 2026».
+ *
+ * Las fechas del FAQ y de la página salen de las constantes de arriba y no se escriben a mano: el
+ * ajuste de diciembre de 2026 encontró la fecha de junio escrita en cuatro lugares.
+ */
+export function tollDateLabel(iso: string): string {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString('es-UY', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+}
+
 const CAR = TOLL_CATEGORIES[0]!
 const money = (value: number) =>
   value.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -402,7 +421,7 @@ const money = (value: number) =>
 export const TOLL_FAQ: readonly TollFaqItem[] = Object.freeze([
   {
     question: '¿Cuánto sale el peaje para un auto en Uruguay?',
-    answer: `Depende de cómo se pague, y la diferencia no es chica. Para un auto o camioneta (categoría 1), desde el 5 de junio de 2026 la tarifa es de $ ${money(CAR.telepeajeUyu)} con Telepeaje, $ ${money(CAR.basicaUyu)} pagando en la barrera y $ ${money(CAR.suciveUyu)} si el cobro termina enviándose al SUCIVE. Es en cada sentido: una ida y vuelta por un solo peaje son dos pasadas. Los valores incluyen IVA y los publica el MTOP.`,
+    answer: `Depende de cómo se pague, y la diferencia no es chica. Para un auto o camioneta (categoría 1), desde el ${tollDateLabel(TOLL_TARIFF_EFFECTIVE_FROM)} la tarifa es de $ ${money(CAR.telepeajeUyu)} con Telepeaje, $ ${money(CAR.basicaUyu)} pagando en la barrera y $ ${money(CAR.suciveUyu)} si el cobro termina enviándose al SUCIVE. Es en cada sentido: una ida y vuelta por un solo peaje son dos pasadas. Los valores incluyen IVA y los publica el MTOP.`,
   },
   {
     question: '¿Las motos pagan peaje?',
@@ -424,8 +443,7 @@ export const TOLL_FAQ: readonly TollFaqItem[] = Object.freeze([
   },
   {
     question: '¿Cuándo vuelven a subir los peajes?',
-    answer:
-      'El 1° de diciembre de 2026. La página de tarifas del MTOP establece que los valores se actualizan semestralmente a la hora cero del 1° de junio y del 1° de diciembre de cada año, así que las tarifas de esta página rigen hasta esa fecha.',
+    answer: `El ${tollDateLabel(TOLL_NEXT_ADJUSTMENT)}. La página de tarifas del MTOP establece que los valores se actualizan semestralmente a la hora cero del 1° de junio y del 1° de diciembre de cada año, así que las tarifas de esta página rigen hasta esa fecha.`,
   },
   {
     question: 'Vivo cerca de un peaje, ¿pago menos?',

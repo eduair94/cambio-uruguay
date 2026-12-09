@@ -27,6 +27,7 @@ import {
   suciveSurchargePct,
   telepeajeSavingUyu,
   tollCategory,
+  tollDateLabel,
   tollPlazasByRoute,
   tollPrice,
   tollTripCostUyu,
@@ -68,7 +69,7 @@ describe('el cuadro de tarifas', () => {
   it('el recargo del SUCIVE sobre el TAG del auto redondea al 28 % que publica la página', () => {
     const car = tollCategory(TOLL_CAR_CATEGORY_ID)!
     expect(Math.round(suciveSurchargePct(car))).toBe(28)
-    expect(telepeajeSavingUyu(car)).toBeCloseTo(29.57, 2)
+    expect(telepeajeSavingUyu(car)).toBeCloseTo(31.84, 2)
   })
 })
 
@@ -168,5 +169,11 @@ describe('las fuentes y las fechas', () => {
       expect(item.question.endsWith('?')).toBe(true)
       expect(item.answer.length).toBeGreaterThan(40)
     }
+  })
+  it('la FAQ fecha las tarifas con las constantes, no con una fecha escrita a mano', () => {
+    expect(tollDateLabel('2026-12-01')).toBe('1 de diciembre de 2026')
+    const answers = TOLL_FAQ.map(item => item.answer).join(' ')
+    expect(answers).toContain(tollDateLabel(TOLL_TARIFF_EFFECTIVE_FROM))
+    expect(answers).toContain(tollDateLabel(TOLL_NEXT_ADJUSTMENT))
   })
 })

@@ -410,7 +410,7 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
   '/paginas-mas-visitadas':
     'Las 100 páginas más visitadas desde Uruguay en 28 días, las que están creciendo, las que citan ChatGPT y otras IA, y cómo llega la gente.',
   '/peajes-uruguay':
-    'Un auto paga $ 167 con TAG, $ 196,57 en la barrera y $ 214 por SUCIVE: 28 % más por el mismo paso. Las motos no pagan. Los 15 puestos y las 7 categorías.',
+    'Un auto paga $ 181 con TAG, $ 212,84 en la barrera y $ 232 por SUCIVE: 28 % más por el mismo paso. Las motos no pagan. Los 15 puestos y las 7 categorías.',
   '/pension-a-la-vejez-uruguay':
     'El BPS paga $ 18.575 por mes en 2026 a mayores de 70 años (65 con cuidados) sin jubilación y con carencia de recursos. No es la asistencia del MIDES.',
   '/pension-alimenticia-uruguay':
