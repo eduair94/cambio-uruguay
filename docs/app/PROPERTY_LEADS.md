@@ -52,3 +52,10 @@ censurado sin aporte, con la columna `censurado = si`.
 - «Cómo se obtuvo» separa el gesto real (`ui_whatsapp`, `ui_call`) del respaldo del JSON
   (`page_json`): el respaldo difiere del número que sirve el sitio en 3 de 8 medidos.
 - Sin scraping en vivo desde la página: todo sale de la base que deja el job horario.
+
+## ¿Tiene WhatsApp?
+
+Desde el 2026-12-08 cada fila de las dos mesas trae `whatsapp` (`true`/`false`/`null` = sin consultar
+todavía) y las APIs aceptan `wa=yes|no|unknown`; el CSV suma la columna `whatsapp`. Lo llena el job
+`currency-wa-check` con la API del WhatsApp Checker en APP DB `phonewachecks`. Ver
+[`CONTACTOS_WHATSAPP.md`](CONTACTOS_WHATSAPP.md).

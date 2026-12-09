@@ -1,7 +1,8 @@
 // Arma la consulta de la vista de leads: misma tubería para la tabla y para el CSV, así lo que se
 // descarga es exactamente lo filtrado.
 import { getQuery, type H3Event } from 'h3'
-import { escapeRegex } from '../../utils/propertyLeads'
+import { escapeRegex, type WaFilter } from '../../utils/propertyLeads'
+import { parseWaFilter, withWhatsapp } from './leadWhatsapp'
 
 export interface LeadQuery {
   q: string | null
@@ -17,6 +18,7 @@ export interface LeadQuery {
   sellerType: string | null
   origin: string | null
   days: number | null
+  whatsapp: WaFilter | null
   sort: string
   order: 1 | -1
 }
@@ -54,6 +56,7 @@ export function parseLeadQuery(event: H3Event): LeadQuery {
     sellerType: text(event, 'sellerType', 20),
     origin: text(event, 'origin', 20),
     days: int(event, 'days'),
+    whatsapp: parseWaFilter(event),
     sort: ['observedAt', 'price', 'agency', 'department'].includes(sortRaw ?? '')
       ? (sortRaw as string)
       : 'observedAt',
@@ -168,10 +171,10 @@ export function leadPipeline(
   const sort: Record<string, 1 | -1> = { [query.sort]: query.order }
   if (query.sort !== 'observedAt') sort.observedAt = -1
 
-  const rows: Record<string, unknown>[] = [{ $sort: sort }]
-  if (skip !== null) rows.push({ $skip: skip })
-  if (limit !== null) rows.push({ $limit: limit })
-  rows.push({
+  const page: Record<string, unknown>[] = [{ $sort: sort }]
+  if (skip !== null) page.push({ $skip: skip })
+  if (limit !== null) page.push({ $limit: limit })
+  const project = {
     $project: {
       _id: 0,
       listingId: 1,
@@ -190,14 +193,17 @@ export function leadPipeline(
       observedAt: 1,
       url: 1,
       propertyKey: 1,
+      whatsapp: 1,
+      whatsappCheckedAt: 1,
     },
-  })
+  }
 
-  pipeline.push({
+  const { pipeline: filtered, rows } = withWhatsapp(query.whatsapp, pipeline, page, project)
+  filtered.push({
     $facet: {
       rows,
       total: [{ $count: 'n' }],
     },
   })
-  return pipeline
+  return filtered
 }

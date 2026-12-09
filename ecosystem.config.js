@@ -581,6 +581,18 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // ¿Los teléfonos de las mesas de contactos (autos y viviendas) tienen WhatsApp? Barrido con
+      // la API del WhatsApp Checker → APP DB `phonewachecks` (docs/app/CONTACTOS_WHATSAPP.md).
+      // A los :42, después de que la horaria de InfoCasas (:04) guardó sus números nuevos.
+      // Inerte sin WHATSAPP_CHECKER_KEY en el .env.
+      name: "currency-wa-check",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_wa_check.js",
+      cron_restart: "42 * * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // La ficha de los avisos de Facebook de /alquileres-uruguay: descripcion, barrio y esquina
       // geocodificada. :15 no pisa a autos (:29 horaria, 07:43 diaria) en el mismo Chrome.
       name: "currency-rentals-detail",
