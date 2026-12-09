@@ -49,7 +49,7 @@
             </VAvatar>
             <div class="lead-wa__who">
               <p v-if="displayName" class="lead-wa__name">{{ displayName }}</p>
-              <p class="lead-wa__phone cu-num">{{ detail.phone }}</p>
+              <p class="lead-wa__phone">{{ detail.phone }}</p>
               <div class="lead-wa__chips">
                 <VChip
                   :color="statusChip.color"
@@ -315,8 +315,11 @@ function siteLabel(url: string): string {
 </script>
 
 <style scoped>
+/* Filas a su alto: sin esto, cuando el perfil no entra en el popup la grilla encoge a 0 la fila
+   de la grilla de datos (overflow: hidden la deja sin alto mínimo). */
 .lead-wa {
   display: grid;
+  grid-auto-rows: max-content;
   gap: 20px;
 }
 .lead-wa__head {
@@ -341,6 +344,7 @@ function siteLabel(url: string): string {
 }
 .lead-wa__phone {
   margin: 0;
+  font-variant-numeric: tabular-nums;
 }
 .lead-wa__chips {
   display: flex;
