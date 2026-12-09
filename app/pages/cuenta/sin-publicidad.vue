@@ -916,6 +916,12 @@ watch(
   }
 }
 
+/* VInput puts every selection control on `grid-area: control`: without this the three tiles
+   land in the same cell, one on top of the other (shipped like that in #733, 2026-12-09). */
+.sin-publicidad__plans :deep(.v-selection-control-group > .v-selection-control) {
+  grid-area: auto;
+}
+
 /* Each radio is a tile: the whole label is the target, the control sits at the top left. */
 .sin-publicidad__plan {
   align-items: flex-start;
