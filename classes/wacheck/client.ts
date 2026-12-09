@@ -1,4 +1,4 @@
-// Cliente del WhatsApp Checker (`POST /bulk_check`). La clave vive en el `.env` del servidor
+// Cliente del WhatsApp Checker (`POST /bulk_check` y `GET /number/{n}`). La clave vive en el `.env` del servidor
 // (`WHATSAPP_CHECKER_KEY`), nunca en el repo ni en un log: un error se vuelve texto sólo con el
 // código HTTP y el mensaje del cuerpo, jamás con las cabeceras del pedido.
 import type { CheckerEntry } from "./verdict";
@@ -29,19 +29,28 @@ export class CheckerError extends Error {
 
 type Fetch = typeof fetch;
 
-/** Un pedido. 429/5xx/red = reintentable; 401/403 = la clave no sirve y no tiene sentido seguir. */
-async function postOnce(config: CheckerConfig, numbers: readonly string[], fetchImpl: Fetch): Promise<CheckerEntry[]> {
+/**
+ * Un pedido al checker, ya leído como JSON. 429/5xx/red = reintentable; 401/403 = la clave no sirve
+ * y no tiene sentido seguir; 400 = el pedido está mal y repetirlo no lo arregla. `okStatuses` deja
+ * pasar como respuesta un código que no es 2xx (el 404 de «ese número no está en WhatsApp»).
+ */
+async function requestJson(
+  config: CheckerConfig,
+  path: string,
+  init: { method: "GET" | "POST"; body?: unknown; timeoutMs: number; okStatuses?: readonly number[] },
+  fetchImpl: Fetch
+): Promise<unknown> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 180_000);
+  const timer = setTimeout(() => controller.abort(), init.timeoutMs);
   try {
-    const response = await fetchImpl(`${config.url}/bulk_check?noBanStatus=1`, {
-      method: "POST",
+    const response = await fetchImpl(`${config.url}${path}`, {
+      method: init.method,
       headers: { "content-type": "application/json", "x-rapidapi-key": config.key },
-      body: JSON.stringify({ numbers }),
+      ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
       signal: controller.signal,
     });
     const text = await response.text();
-    if (!response.ok) {
+    if (!response.ok && !init.okStatuses?.includes(response.status)) {
       let detail = "";
       try {
         const body = JSON.parse(text) as { error?: unknown; message?: unknown; code?: unknown };
@@ -52,9 +61,11 @@ async function postOnce(config: CheckerConfig, numbers: readonly string[], fetch
       const fatal = response.status === 401 || response.status === 403;
       throw new CheckerError(`HTTP ${response.status}${detail ? ` ${detail}` : ""}`, response.status, !fatal && response.status !== 400);
     }
-    const body = JSON.parse(text) as unknown;
-    if (!Array.isArray(body)) throw new CheckerError("respuesta sin array", response.status, true);
-    return body as CheckerEntry[];
+    try {
+      return JSON.parse(text) as unknown;
+    } catch {
+      throw new CheckerError("respuesta que no es JSON", response.status, true);
+    }
   } catch (error) {
     if (error instanceof CheckerError) throw error;
     const message = error instanceof Error ? error.message : String(error);
@@ -62,6 +73,38 @@ async function postOnce(config: CheckerConfig, numbers: readonly string[], fetch
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function postOnce(config: CheckerConfig, numbers: readonly string[], fetchImpl: Fetch): Promise<CheckerEntry[]> {
+  const body = await requestJson(config, "/bulk_check?noBanStatus=1", { method: "POST", body: { numbers }, timeoutMs: 180_000 }, fetchImpl);
+  if (!Array.isArray(body)) throw new CheckerError("respuesta sin array", 200, true);
+  return body as CheckerEntry[];
+}
+
+/**
+ * El perfil de UN número (`GET /number/{n}`): nombre, «info», foto y, si es empresa, su perfil
+ * comercial. El 404 es una respuesta (el número ya no está en WhatsApp), no una falla. Devuelve el
+ * cuerpo crudo: lo que se guarda lo decide `pickProfile`, campo por campo.
+ */
+export async function fetchProfile(
+  config: CheckerConfig,
+  number: string,
+  options: { fetchImpl?: Fetch; attempts?: number; backoffMs?: number } = {}
+): Promise<unknown> {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const attempts = options.attempts ?? 3;
+  const backoff = options.backoffMs ?? 3_000;
+  let lastError: CheckerError | null = null;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      return await requestJson(config, `/number/${encodeURIComponent(number)}`, { method: "GET", timeoutMs: 90_000, okStatuses: [404] }, fetchImpl);
+    } catch (error) {
+      lastError = error as CheckerError;
+      if (!lastError.retryable) throw lastError;
+      if (attempt < attempts - 1) await sleep(backoff * 2 ** attempt);
+    }
+  }
+  throw lastError ?? new CheckerError("falla", null, true);
 }
 
 /**

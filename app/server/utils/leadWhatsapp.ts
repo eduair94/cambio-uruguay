@@ -2,7 +2,13 @@
 // número), que llena el job `currency-wa-check` con la API del WhatsApp Checker. Las dos mesas de
 // contactos (viviendas y autos) lo cruzan con las mismas etapas. Ver docs/app/CONTACTOS_WHATSAPP.md.
 import { getQuery, type H3Event } from 'h3'
-import { WA_FILTERS, type WaFilter } from '../../utils/propertyLeads'
+import { WA_FILTERS, maskPhone, type WaFilter } from '../../utils/propertyLeads'
+import {
+  waGreeting,
+  waMeUrl,
+  type LeadWaProfile,
+  type LeadWhatsappDetail,
+} from '../../utils/leadWhatsapp'
 
 export const WA_CHECK_COLLECTION = 'phonewachecks'
 
@@ -76,4 +82,53 @@ export function whatsappCell(value: boolean | null | undefined): string {
   if (value === true) return 'si'
   if (value === false) return 'no'
   return 'sin verificar'
+}
+
+/** Lo que `phonewachecks` guarda de un número (classes/wacheck/store.ts + profile.ts). */
+export interface StoredWaCheck {
+  phone: string
+  status?: 'yes' | 'no' | null
+  type?: string | null
+  checkedAt?: string | null
+  profile?: (LeadWaProfile & { isBusiness?: boolean }) | null
+  profileAt?: string | null
+}
+
+/**
+ * El popup de UN contacto, con el mismo permiso que el teléfono de la fila: sin el número completo
+ * viaja sólo lo que no identifica a nadie (el veredicto, el tipo de línea, la fecha y si es una
+ * cuenta de empresa); el perfil y el botón, sólo a quien ya ve el número. El perfil se muestra sólo
+ * si el número sigue con WhatsApp: el de un número que lo perdió es de otra época.
+ */
+export function whatsappDetail(
+  phone: string,
+  stored: StoredWaCheck | null,
+  full: boolean,
+  title: string | null
+): LeadWhatsappDetail {
+  const status = stored?.status === 'yes' || stored?.status === 'no' ? stored.status : null
+  const current = status === 'yes' ? (stored?.profile ?? null) : null
+  const profile: LeadWaProfile | null =
+    full && current
+      ? {
+          name: current.name ?? null,
+          about: current.about ?? null,
+          aboutHistory: Array.isArray(current.aboutHistory) ? current.aboutHistory : [],
+          photoUrl: current.photoUrl ?? null,
+          isEnterprise: current.isEnterprise === true,
+          isVerified: current.isVerified === true,
+          business: current.business ?? null,
+        }
+      : null
+  return {
+    phone: full ? phone : maskPhone(phone),
+    masked: !full,
+    status,
+    lineType: stored?.type ?? null,
+    checkedAt: stored?.checkedAt ?? null,
+    isBusiness: current ? current.isBusiness === true : null,
+    profile,
+    profileAt: profile ? (stored?.profileAt ?? null) : null,
+    waUrl: full && status === 'yes' ? waMeUrl(phone, waGreeting(title)) : null,
+  }
 }

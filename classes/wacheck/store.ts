@@ -6,6 +6,7 @@ import { appConnection } from "../appdb";
 import { CAR_CONTACTS_COLLECTION, CAR_CONTACT_ML_COLLECTION, loadContactOptOuts } from "../autos/store";
 import { carContactHash } from "../autos/contacts/optout";
 import { PROPERTY_CONTACT_COLLECTION } from "../propertycontacts/store";
+import type { WaProfileState } from "./profile";
 import type { WaCheckRecord } from "./verdict";
 
 export const WA_CHECK_COLLECTION = "phonewachecks";
@@ -55,15 +56,17 @@ export async function contactPhones(): Promise<{ phones: string[]; bySource: Rec
   };
 }
 
-export async function loadRecords(phones: readonly string[]): Promise<Map<string, WaCheckRecord>> {
+export type StoredWaCheck = WaCheckRecord & WaProfileState;
+
+export async function loadRecords(phones: readonly string[]): Promise<Map<string, StoredWaCheck>> {
   await ready();
-  const out = new Map<string, WaCheckRecord>();
+  const out = new Map<string, StoredWaCheck>();
   const CHUNK = 2_000;
   for (let i = 0; i < phones.length; i += CHUNK) {
     const rows = await checks()
       .find({ phone: { $in: phones.slice(i, i + CHUNK) } }, { projection: { _id: 0 } })
       .toArray();
-    for (const row of rows) out.set(String(row.phone), row as unknown as WaCheckRecord);
+    for (const row of rows) out.set(String(row.phone), row as unknown as StoredWaCheck);
   }
   return out;
 }
@@ -77,6 +80,29 @@ export async function saveRecords(records: readonly WaCheckRecord[]): Promise<vo
     })),
     { ordered: false }
   );
+}
+
+/**
+ * El perfil de un número que ya tiene veredicto. Sólo `$set` de los campos del perfil y sin upsert:
+ * escribir el perfil nunca toca el veredicto ni crea un número que el barrido no conoce.
+ */
+export async function saveProfileStates(updates: ReadonlyArray<{ phone: string; state: WaProfileState }>): Promise<void> {
+  if (!updates.length) return;
+  await ready();
+  await checks().bulkWrite(
+    updates.map(({ phone, state }) => ({ updateOne: { filter: { phone }, update: { $set: state } } })),
+    { ordered: false }
+  );
+}
+
+/** Cuántos números con WhatsApp tienen perfil guardado, para el meta. */
+export async function countProfiles(): Promise<{ withProfile: number; business: number }> {
+  await ready();
+  const [withProfile, business] = await Promise.all([
+    checks().countDocuments({ status: "yes", profile: { $type: "object" } }),
+    checks().countDocuments({ status: "yes", "profile.isBusiness": true }),
+  ]);
+  return { withProfile, business };
 }
 
 /** Cuántos números con veredicto hay guardados, para el resumen y el meta. */
@@ -96,6 +122,7 @@ export interface WaCheckHealth {
   failed: number;
   due: number;
   totals: { yes: number; no: number; pending: number };
+  profiles: { read: number; failed: number; withProfile: number; business: number };
   note: string | null;
   failingSince: string | null;
 }

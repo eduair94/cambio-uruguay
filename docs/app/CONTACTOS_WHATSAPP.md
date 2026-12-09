@@ -1,4 +1,4 @@
-# ¿El teléfono del contacto tiene WhatsApp?
+# ¿El teléfono del contacto tiene WhatsApp? Y qué muestra su perfil
 
 Las dos mesas de contactos (`/contactos-inmobiliarios-uruguay` y `/contactos-autos-uruguay`)
 listan teléfonos que salen de los avisos: el texto del vendedor, la página de contacto de una
@@ -29,6 +29,48 @@ Tope por corrida `WA_CHECK_MAX` (6.000), reloj `WA_CHECK_MAX_MINUTES` (40), paus
 `WA_CHECK_GAP_MS` (700); `WA_CHECK_ENABLED=0` lo apaga. Tres lotes seguidos sin ningún veredicto
 cortan la corrida, que sale con 1 (Sentry abre el issue). `--dry-run` consulta 20 números y no
 escribe; `--limit=N`.
+
+## El perfil (desde el 9/12/2026)
+
+Después de los veredictos, la misma corrida lee el **perfil** de los números con WhatsApp
+(`GET /number/{n}`, `fetchProfile` en `client.ts`): hasta `WA_PROFILE_MAX` (150) por corrida, uno
+cada `WA_PROFILE_GAP_MS` (1,5 s), dentro del mismo reloj. Primero los nunca leídos y después los
+de más de 30 días; una lectura fallida espera 6 h, 24 h y después 3 días, y nunca borra el perfil
+guardado. Cinco seguidas sin respuesta cortan el paso (se sigue la hora que viene). Se guarda en el
+mismo documento de `phonewachecks` (`profile`, `profileAt`, `profileAttemptAt`,
+`profileFailures`, `profileError`) con `$set` y sin upsert, así nunca pisa el veredicto.
+
+`pickProfile` (`classes/wacheck/profile.ts`) es una **lista blanca** campo por campo:
+
+- de toda cuenta: nombre de perfil, «info» y sus últimas cinco versiones con fecha, la foto
+  (`urlImage`, la copia estable del checker; nunca la URL firmada de `pps.whatsapp.net`, que vence),
+  si es cuenta de empresa, empresa grande o verificada;
+- de una cuenta de empresa: nombre comercial, descripción, rubros, correo, sitios (sólo URLs http/s
+  de verdad: el campo lo escribe la empresa y trae correos), dirección, la ubicación SÓLO si la
+  empresa la marcó (el checker manda 0,0 y un geocodificado de la dirección que no se publica como
+  si fuera suyo), horario (sin «specific_hours» vacío, que es «no lo cargó»), desde cuándo es
+  empresa, nivel de verificación, si es oficial y si está vinculada a Facebook.
+
+**Nunca** se guarda el análisis facial del checker (edad, género y etnia que una IA infiere de la
+foto: el propio checker se lo saca a sus clientes de RapidAPI), ni las marcas internas, filtraciones,
+operador u otras búsquedas. El log del dry-run imprime la clase de cuenta, no nombres ni «info».
+
+## El popup
+
+En las dos mesas, el botón de WhatsApp de cada fila (verde si el número tiene WhatsApp) abre
+`components/LeadWhatsappDialog.vue`, que pide `/api/lead-whatsapp?vertical=viviendas|autos&id=…`.
+La fila se identifica por su aviso (`listingId` de viviendas, `key` de autos) y el teléfono se
+resuelve en el servidor, como en la tabla; el pedido va con el token de la sesión (`authFetch`).
+`whatsappDetail` (`app/server/utils/leadWhatsapp.ts`) aplica **el mismo permiso que el teléfono**:
+
+- con el número completo (aporte sin anuncios o cuenta del equipo): el perfil entero y el botón
+  «Escribir por WhatsApp» (`wa.me`, con un primer mensaje que nombra el aviso);
+- censurado: sólo el veredicto, el tipo de línea, la fecha de la consulta y si es cuenta de empresa
+  — nada que identifique al número ni a la persona — y el botón apagado con la invitación al aporte.
+
+El perfil de un número que dejó de tener WhatsApp no se muestra. Los datos van en la grilla
+compartida `components/FactsGrid.vue` (la misma de la vista rápida de los directorios). La mesa
+filtra además por veredicto (selector «WhatsApp», `wa=yes|no|unknown`).
 
 ## Cómo se lee la respuesta (la trampa)
 

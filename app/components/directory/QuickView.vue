@@ -357,12 +357,7 @@
           <!-- Lo que este directorio tiene para decir antes de la ficha de datos (en alquileres,
                el barrio frente a los demás: lo que ningún portal dice va arriba de lo que todos dicen). -->
           <slot name="lead" />
-          <dl v-if="shownFacts.length" class="quick-view__facts">
-            <div v-for="fact in shownFacts" :key="fact.label" class="quick-view__fact">
-              <dt>{{ fact.label }}</dt>
-              <dd>{{ fact.value }}</dd>
-            </div>
-          </dl>
+          <FactsGrid :facts="shownFacts" />
           <!-- Lo que escribió el vendedor en Facebook (la tarjeta no lo trae): leído de la ficha del
                aviso y guardado sin teléfonos, correos ni enlaces (docs/app/FB_FOTOS.md). -->
           <section
@@ -1323,42 +1318,6 @@ watch(listingId, () => {
 .quick-view__compare {
   margin: 0;
   font-size: 0.875rem;
-}
-.quick-view__facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  margin: 0;
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 12px;
-  overflow: hidden;
-}
-.quick-view__fact {
-  padding: 8px 12px;
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  min-width: 0;
-}
-.quick-view__fact:nth-child(odd) {
-  border-right: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-}
-.quick-view__fact:nth-last-child(1),
-.quick-view__fact:nth-last-child(2):nth-child(odd) {
-  border-bottom: 0;
-}
-/* Con un número impar de datos el último ocupa el renglón entero: sin celda vacía al lado. */
-.quick-view__fact:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
-  border-right: 0;
-}
-.quick-view__fact dt {
-  font-size: 0.75rem;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.quick-view__fact dd {
-  margin: 0;
-  font-size: 0.875rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
 }
 .quick-view__seller {
   display: grid;
