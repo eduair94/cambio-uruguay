@@ -43,6 +43,12 @@ los datos existen antes de pagar.
 La censura es de la API, no de la plantilla: el HTML trae el número ya tapado. El CSV también baja
 censurado sin aporte, con la columna `censurado = si`.
 
+**Uno por clic, gratis (desde el 2026-12-09):** la ficha, la vista rápida y el panel del mapa de cada
+vivienda revelan el número de ESE aviso con un clic («Ver teléfono del anunciante», llamar y
+WhatsApp), igual que la ficha de un auto. Lo que se paga es la mesa: muchos números juntos, filtros,
+descargas y avisos diarios. Ver `PROPERTY_ADVERTISERS.md`, «El teléfono de un aviso». Una baja pedida
+desde una ficha borra el número de `propertycontacts`, así que también sale de esta mesa.
+
 ## Filtros y descarga
 
 - Buscar (inmobiliaria, título, barrio), operación, departamento, barrio, tipo, dormitorios, precio
@@ -119,7 +125,7 @@ que una búsqueda se comparte copiando la dirección.
 
 ## Reglas
 
-- Sólo avisos de InfoCasas: es la única fuente con teléfono revelable hoy en viviendas.
+- Avisos de InfoCasas y, con la sesión del dueño, de Mercado Libre (ver arriba).
 - El número se lee de la tabla privada `propertycontacts`; el join trae la zona y el precio del
   aviso (`rentallistings` por `key`, `propertysalelistings` por `id`).
 - «Cómo se obtuvo» separa el gesto real (`ui_whatsapp`, `ui_call`) del respaldo del JSON

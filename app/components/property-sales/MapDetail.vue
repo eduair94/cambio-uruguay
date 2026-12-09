@@ -42,6 +42,14 @@
         <li v-for="amenity in property.amenities.slice(0, 10)" :key="amenity">{{ amenity }}</li>
       </ul>
       <PropertyAdvertiserContact :publisher="property" />
+      <PropertyPhoneReveal
+        operation="sale"
+        :property-key="property.key"
+        :title="property.title"
+        :has-contact="hasContact"
+        :publishers="[property]"
+        heading-tag="h4"
+      />
       <PropertyNearbyServices operation="sale" :property-key="property.key" />
     </template>
   </MapDetailPanel>
@@ -72,8 +80,10 @@ const props = withDefaults(
     rent?: PropertySalesQuery['rent']
     fullscreen?: boolean
     docked?: boolean
+    /** Viene con la ficha que pidió el mapa: ¿hay un teléfono para revelar con un clic? */
+    hasContact?: boolean
   }>(),
-  { areaBasis: 'built', rent: '', fullscreen: false, docked: false }
+  { areaBasis: 'built', rent: '', fullscreen: false, docked: false, hasContact: false }
 )
 const emit = defineEmits<{ close: []; retry: [] }>()
 const { t, locale } = useI18n({ useScope: 'local', messages: propertySalesMessages })

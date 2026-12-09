@@ -165,6 +165,15 @@
             </VBtn>
             <p class="sale-detail__source-hint">{{ t('sourceHint') }}</p>
             <PropertyAdvertiserContact :publisher="property" />
+            <!-- El teléfono del anunciante con un clic, cuando lo tenemos y el aviso no lo publica. -->
+            <PropertyPhoneReveal
+              operation="sale"
+              :property-key="property.key"
+              :title="property.title"
+              :has-contact="data?.hasContact === true"
+              :publishers="[property]"
+              heading-tag="h3"
+            />
             <dl class="sale-detail__dates">
               <div>
                 <dt>{{ t('source') }}</dt>
@@ -492,6 +501,9 @@ defineOgImageComponent('Cambio', {
   .sale-detail__aside {
     position: sticky;
     top: 88px;
+    /* Con el teléfono revelado la columna crece: nunca más alta que la ventana. */
+    max-height: calc(100dvh - 104px);
+    overflow-y: auto;
   }
 }
 .sale-detail__facts {

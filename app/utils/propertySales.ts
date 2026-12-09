@@ -227,6 +227,8 @@ export interface PropertySaleDetailResponse {
   /** Cómo cambió el precio pedido de ESTE aviso desde que lo medimos (`marketpricelogs`, un punto
    * sólo cuando cambia). `null` mientras no tengamos historia suya. */
   priceHistory: PriceHistorySeries | null
+  /** ¿Hay un teléfono del anunciante para revelar con un clic? Sólo el booleano, nunca el número. */
+  hasContact?: boolean
 }
 
 const text = (value: unknown, max = 90) =>

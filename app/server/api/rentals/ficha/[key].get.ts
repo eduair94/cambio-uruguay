@@ -11,6 +11,8 @@ import {
   startIndexableRentalBarrioLinks,
 } from '../../../utils/rentalBarrio'
 import { loadRentalGone } from '../../../utils/rentalGone'
+import { propertyHasContact } from '../../../utils/propertyContactStore'
+import { rentalContactListing } from '../../../utils/propertyContacts'
 
 import {
   annotateRentalAvailability,
@@ -133,6 +135,10 @@ export default defineEventHandler(async (event): Promise<RentalPageResponse | Re
       )
       page.similar = page.similar.map(row =>
         annotateRentalAvailability(publicRentalAdvertisers(row), availability)
+      )
+      // El botón «Ver teléfono»: sólo si hay un número vigente de un aviso vigente. Opcional.
+      page.hasContact = await propertyHasContact(
+        rentalContactListing(page.property.key, page.property.offers)
       )
       // Cada AVISO de esta vivienda lleva su propia variación: una vivienda publicada en tres
       // portales son tres precios pedidos distintos, y una sola línea para la propiedad sería un

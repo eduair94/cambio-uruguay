@@ -774,6 +774,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A tonal authored card                            | `<SurfaceCard>`; a plain card on the surface, `.cu-surface`                 | `styleDebt.test.ts`           |
 | A pointer to a related tool or page              | `.cu-callout`                                                               | `stylePrimitives.test.ts`     |
 | A way into a lead desk (live counts, filtered)   | `<LeadsCta>`; a plain link to a desk, `leadDeskLink()`                      | `leadExport.test.ts`          |
+| A listing's phone, revealed with one click       | `<ContactReveal>` (wrappers `cars/SellerPhone`, `property/PhoneReveal`)     | `rowLists.test.ts`            |
 | A large figure with its label and note           | `<StatTile>`                                                                | —                             |
 | Numbers in a table or breakdown                  | `.cu-num`                                                                   | `styleDebt.test.ts`           |
 | Sources at the foot                              | `.cu-sources` + `.cu-list`; chips that name the origin, `<SourceChips>`     | `styleDebt.test.ts`           |

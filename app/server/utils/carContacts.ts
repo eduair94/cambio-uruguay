@@ -8,6 +8,9 @@ import type { PublicCarContact, PublicCarSource } from '../../utils/carsPublic'
 export const CAR_CONTACT_MAX_AGE_DAYS = 21
 const VALID = /^(?:\+598(?:9[1-9]\d{6}|[24]\d{7})|0800\d{4})$/
 
+/** Celular, fijo uruguayo o 0800: lo único que una ficha muestra (autos y viviendas). */
+export const uyContactPhoneValid = (value: string): boolean => VALID.test(value)
+
 /** Igual que classes/autos/contacts/optout.ts; un test compara las dos. */
 export const carContactHash = (value: string): string =>
   createHash('sha256').update(`car-contact:${value}`).digest('hex')
@@ -73,7 +76,9 @@ export function publicCarContact(
   if (!origin || !expectedUrl || doc.sourceUrl !== expectedUrl) return null
   const phones = (Array.isArray(doc.phones) ? doc.phones : [])
     .map((phone: Loose) => String(phone?.value ?? ''))
-    .filter((value: string) => VALID.test(value) && !options.optedOut.has(carContactHash(value)))
+    .filter(
+      (value: string) => uyContactPhoneValid(value) && !options.optedOut.has(carContactHash(value))
+    )
     .slice(0, 4)
     .map((value: string) => ({
       value,

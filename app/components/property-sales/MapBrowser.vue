@@ -124,6 +124,7 @@
               v-if="selected && !rail"
               :point="selectedPoint"
               :property="detail?.property ?? null"
+              :has-contact="detail?.hasContact === true"
               :pending="detailPending"
               :error="detailError"
               :area-basis="query.areaBasis"
@@ -142,6 +143,7 @@
               fullscreen
               :point="selectedPoint"
               :property="detail?.property ?? null"
+              :has-contact="detail?.hasContact === true"
               :pending="detailPending"
               :error="detailError"
               :area-basis="query.areaBasis"

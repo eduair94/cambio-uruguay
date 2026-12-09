@@ -94,7 +94,7 @@ describe('el rojo de borrar', () => {
       .map(({ file }) => file)
     expect(solid.sort()).toEqual([
       'components/ConfirmRemoveDialog.vue',
-      'components/cars/SellerPhone.vue',
+      'components/ContactReveal.vue',
     ])
   })
 

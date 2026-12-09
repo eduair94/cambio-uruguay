@@ -1312,6 +1312,17 @@ useHead(() => ({
           </p>
           <PropertyAdvertiserContact :publisher="selectedOffer" compact />
         </div>
+        <!-- El teléfono del anunciante con un clic, sin pasar por el portal, cuando lo tenemos y
+             ningún aviso lo trae ya en su contacto público. -->
+        <PropertyPhoneReveal
+          operation="rent"
+          :property-key="property.key"
+          :title="property.title"
+          :has-contact="data?.hasContact === true"
+          :publishers="offers"
+          heading-tag="h3"
+          class="rental-page__phone"
+        />
         <VBtn
           :prepend-icon="favorite ? 'mdi-heart' : 'mdi-heart-outline'"
           :aria-pressed="favorite"
@@ -1867,6 +1878,9 @@ useHead(() => ({
   border-radius: 16px;
   padding: 24px;
   background: rgb(var(--v-theme-surface));
+  /* Con el teléfono revelado la tarjeta crece: pegada arriba, nunca más alta que la ventana. */
+  max-height: calc(100dvh - 112px);
+  overflow-y: auto;
 }
 .rental-page__decision h2 {
   font-size: 0.75rem;
@@ -2118,6 +2132,8 @@ useHead(() => ({
 @media (min-width: 960px) and (max-height: 740px) {
   .rental-page__decision {
     position: static;
+    max-height: none;
+    overflow-y: visible;
   }
 }
 @media (max-width: 959px) {
@@ -2141,6 +2157,8 @@ useHead(() => ({
   .rental-page__decision {
     grid-row: 3;
     position: static;
+    max-height: none;
+    overflow-y: visible;
     padding: 20px;
   }
   /* The chip row scrolls sideways; the fade says so before anyone swipes. */

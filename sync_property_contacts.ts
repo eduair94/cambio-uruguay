@@ -11,7 +11,9 @@ import { appConnection, appDbConfigured } from "./classes/appdb";
 import {
   icSessionValid, loadIcCookies, openIcSession, revealIcPhone,
 } from "./classes/propertycontacts/infocasas";
-import { contactTargets, pruneContacts, saveContact, saveHealth } from "./classes/propertycontacts/store";
+import { carContactHash } from "./classes/autos/contacts/optout";
+import { loadContactOptOuts } from "./classes/autos/store";
+import { contactTargets, ensureIndexes, pruneContacts, saveContact, saveHealth } from "./classes/propertycontacts/store";
 
 const number = (name: string, fallback: number): number => {
   const raw = Number(process.env[name]);
@@ -41,6 +43,10 @@ async function main(): Promise<void> {
     return;
   }
 
+  // Sin índices la ficha del sitio recorre la colección entera; si fallan, la corrida sigue igual.
+  await ensureIndexes().catch(error => console.error("[contactos-propiedades] índices", error));
+  // Un número cuyo dueño pidió la baja (en un auto o en una casa) no se vuelve a guardar.
+  const optOuts = await loadContactOptOuts();
   const targets = await contactTargets(LIMIT, VERTICAL);
   console.log(`[contactos-propiedades] objetivos: ${targets.length} (${VERTICAL}, ${cookies.length} cookies)`);
   if (!targets.length) {
@@ -97,6 +103,7 @@ async function main(): Promise<void> {
           continue;
         }
         streak = 0;
+        if (optOuts.has(carContactHash(phone))) continue;
         const observedAt = new Date().toISOString();
         if (!dryRun) {
           await saveContact({

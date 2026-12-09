@@ -44,6 +44,10 @@ vi.mock('../../server/utils/rentalBarrio', () => ({
   startIndexableRentalBarrioLinks: () => Promise.resolve(null),
   resolveIndexableBarrioLink,
 }))
+// El teléfono del anunciante: sólo el booleano viaja con la ficha (components/property/PhoneReveal.vue).
+vi.mock('../../server/utils/propertyContactStore', () => ({
+  propertyHasContact: vi.fn(async () => false),
+}))
 vi.mock('../../server/utils/rentalPage', () => ({
   buildRentalPage,
   rentalPageEvidenceStages,
@@ -88,6 +92,7 @@ describe('canonical rental page API', () => {
       similar: [],
       // La etiqueta es la de la página del barrio, no la grafía cruda del aviso.
       barrioLink: { path: '/alquiler/montevideo/pocitos', label: 'Pocitos' },
+      hasContact: false,
     })
     expect(getQuery).not.toHaveBeenCalled()
     expect(buildRentalPage).toHaveBeenCalledWith(

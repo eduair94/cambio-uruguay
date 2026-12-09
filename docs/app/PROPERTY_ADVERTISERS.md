@@ -82,10 +82,47 @@ aviso), no la cuenta.
 
 `currency-property-contacts` (`sync_property_contacts.ts`, horario al minuto 4) guarda en la privada
 **`propertycontacts`** un documento por aviso con `phone`, `origin` (`ui_whatsapp` | `ui_call` |
-`page_json`), `url`, agencia, operación y `observedAt`; poda a los 30 días del último `lastSeen` del
+`page_json`; `ml_session` lo escribe `currency-ml-contacts-properties`), `url`, agencia, operación y `observedAt`; poda a los 30 días del último `lastSeen` del
 aviso. `page_json` es el respaldo del `owner.whatsapp_phone` del `__NEXT_DATA__`, que se lee aunque
 no haya sesión pero **difiere del que sirve la UI en 3 de 8 avisos medidos**: por eso es respaldo y no
-fuente, y queda marcado. El lector de la ficha pública no cambió: esto alimenta la vista de leads.
+fuente, y queda marcado. El lector de la ficha pública no cambió: esto alimenta la vista de leads
+y, desde el 2026-12-09, el botón «Ver teléfono» de cada aviso (abajo). El job también crea los
+índices de la colección (`listingId`, `propertyKey`, `phone`; hasta ese día no había ninguno) y no
+guarda un número cuya baja se pidió.
+
+#### El teléfono de un aviso (desde el 2026-12-09)
+
+El mismo modelo que autos (`AUTOS_CONTACTOS.md`): si tenemos el número del anunciante de UNA
+vivienda, la ficha de alquiler y la de venta, la vista rápida de los dos directorios y los dos paneles
+del mapa muestran «Contactar al anunciante» → «Ver teléfono del anunciante». El clic pide
+`GET /api/property-contact/<rent|sale>/<key>` y recién ahí aparece el número, con «Llamar» (`tel:`),
+WhatsApp sólo si es celular (con el título del aviso en el mensaje), de qué aviso salió y cuándo se
+leyó, y la baja «¿Es tu número? Sacalo de este sitio». La mesa de contactos sigue siendo el producto
+pago: muchos números juntos, filtros, descargas y avisos diarios; uno por clic es gratis, como en
+autos.
+
+- **Lo que se devuelve** lo rearma `server/utils/propertyContacts.ts` campo por campo: número (sólo
+  celular, fijo uruguayo o 0800), forma de mostrarlo, si es celular, la URL del aviso VIGENTE (nunca la
+  guardada), el portal, la fecha y la inmobiliaria si el portal la nombra. Un documento cuenta sólo si
+  su aviso sigue publicado en esa vivienda (alquiler: oferta vista en los últimos `RENTAL_STALE_DAYS`;
+  venta: la ficha del catálogo vigente), si el origen es del mismo portal del aviso (`ui_*`/`page_json`
+  de InfoCasas, `ml_session` de Mercado Libre), si tiene menos de 30 días (la misma poda del job, un
+  test compara las dos) y si el número no está en la lista de bajas. Hasta cuatro números.
+- **Igual que autos:** 30 pedidos cada 10 minutos por IP, `no-store`, `noindex`, `maxTimeMS` de 3 s,
+  503 si falla la base y 404 si no hay nada.
+- **Saber si hay botón:** la ficha trae sólo el booleano `hasContact` en su payload (y el panel del mapa
+  de ventas, que pide la ficha). La vista rápida y el panel del mapa de alquileres no la traen:
+  preguntan una vez por aviso a `GET …/exists` (`{ hasContact }`, nunca un número, caché de 10 min en
+  Cloudflare). Las listas no llevan nada: serían N consultas por página.
+- **No duplica:** si el contacto público de algún aviso ya muestra un teléfono o un WhatsApp
+  (`AdvertiserContact`), el botón no se dibuja (`publicAdvertiserHasPhone`).
+- **La baja** (`POST …/optout`) guarda el hash de cada número en la MISMA lista que autos
+  (`carcontactoptouts`: un número es uno solo) y borra ese número de todos los documentos de
+  `propertycontacts`, así tampoco lo muestra la mesa. Los dos jobs de contactos leen la lista.
+- **GA4:** `contact_reveal` (`contact_vertical` alquiler/venta, `contact_source`), `contact_channel`
+  (`channel` call/whatsapp) y `contact_optout`; nunca el número. Los de autos siguen con sus nombres.
+- La pieza visual es `components/ContactReveal.vue`, la misma de autos (`cars/SellerPhone.vue` y
+  `property/PhoneReveal.vue` sólo ponen el texto de cada vertical). Sólo en español, como la mesa.
 
 La sesión caída se reconoce porque la cabecera vuelve a decir "Ingresar" (con sesión muestra el
 nombre y Notificaciones) y corta la corrida. Rotar cookies = reemplazar el archivo.
