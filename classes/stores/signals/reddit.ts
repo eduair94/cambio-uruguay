@@ -413,6 +413,43 @@ function searchUrl(kind: RedditWindow["kind"], sub: string, term: string, fromUt
     : `${BASE}/comments/search?subreddit=${sub}&body=${encodedTerm}&${range}&fields=id,link_id,created_utc,score,body`;
 }
 
+/** A common store name: the probe needs a real full-text query, not an empty one Arctic Shift answers cheaply. */
+const PROBE_TERM = "temu";
+
+/**
+ * One cheap full-text question to Arctic Shift before a run spends a store's budget: a posts search
+ * on r/uruguay over the SHORTEST window the job ever splits down to (`MIN_SPLIT_SECONDS`), so "up"
+ * means the job's own calls can succeed too. One retry, never the job's four attempts. Never throws.
+ *
+ * Why it exists: from 2026-12-04 Arctic Shift answered every r/uruguay full-text search with its own
+ * `{"error":"Timeout. Maybe slow down a bit"}` in about a second — from the VPS AND from a
+ * residential IP (measured 2026-12-08), so neither a proxy nor slower pacing helps — while searches
+ * without text still answer. The nightly `--reddit-only` run burned ~40 minutes of retries on ten
+ * stores and exited 1 every night.
+ */
+export async function probeArcticSearch(nowUtc: number): Promise<{ ok: boolean; detail: string }> {
+  const url = searchUrl("post", SUBREDDITS[0], PROBE_TERM, nowUtc - MIN_SPLIT_SECONDS, nowUtc);
+  let detail = "";
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    if (attempt > 1) await sleep(retryMs());
+    try {
+      const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(60_000) });
+      const text = await res.text();
+      detail = `HTTP ${res.status} ${text.replace(/\s+/g, " ").slice(0, 160)}`.trim();
+      let body: { data?: unknown; error?: unknown } | undefined;
+      try {
+        body = JSON.parse(text) as { data?: unknown; error?: unknown };
+      } catch {
+        body = undefined;
+      }
+      if (res.ok && body && body.error == null && Array.isArray(body.data)) return { ok: true, detail };
+    } catch (error) {
+      detail = `red: ${(error as Error)?.message || error}`;
+    }
+  }
+  return { ok: false, detail };
+}
+
 /**
  * One Arctic Shift page, paced and retried. A network error, a 429/5xx, an unreadable body, or
  * Arctic Shift's own timeout error (whatever the status: it arrives as 422 and as 200) is retried up

@@ -1085,3 +1085,56 @@ describe("verifyLiveThreads", () => {
     expect(fetchInfoLive).toHaveBeenCalledWith(["t3_abc123"]);
   });
 });
+
+// ---------------------------------------------------------------------------------------------------
+// probeArcticSearch: the nightly --reddit-only run asks ONE cheap full-text question before spending
+// a store's budget. Since 2026-12-04 Arctic Shift answers every r/uruguay full-text search with its
+// own "Timeout" in ~1 s, from the VPS and from a residential IP alike (measured 2026-12-08), so the
+// run used to burn 40 minutes of retries on ten stores and then exit 1 every night.
+// ---------------------------------------------------------------------------------------------------
+
+describe("probeArcticSearch", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete process.env.STORES_REDDIT_GAP_MS;
+    delete process.env.STORES_REDDIT_RETRY_MS;
+  });
+
+  it("is up when the full-text search answers with data", async () => {
+    const { probeArcticSearch } = await freshReddit();
+    const { calls } = fakeArctic(() => jsonResponse({ data: [] }));
+    const result = await probeArcticSearch(NOW);
+    expect(result.ok).toBe(true);
+    expect(calls).toHaveLength(1);
+    // The probe asks the same shape the job asks: a full-text posts search over the shortest
+    // window the job ever splits down to, so "up" means the job's own calls can succeed.
+    expect(calls[0]!.kind).toBe("posts");
+    expect(calls[0]!.term).not.toBe("");
+    expect(calls[0]!.before - calls[0]!.from).toBe(14 * DAY);
+  });
+
+  it("is down when Arctic Shift keeps answering its own timeout", async () => {
+    const { probeArcticSearch } = await freshReddit();
+    const { calls } = fakeArctic(() => jsonResponse(TIMEOUT_BODY, 422));
+    const result = await probeArcticSearch(NOW);
+    expect(result.ok).toBe(false);
+    expect(result.detail).toMatch(/Timeout/);
+    // One retry, not the job's four attempts: the probe is the cheap question.
+    expect(calls).toHaveLength(2);
+  });
+
+  it("recovers when the retry answers", async () => {
+    const { probeArcticSearch } = await freshReddit();
+    let n = 0;
+    fakeArctic(() => (n++ === 0 ? jsonResponse(TIMEOUT_BODY, 422) : jsonResponse({ data: [] })));
+    expect((await probeArcticSearch(NOW)).ok).toBe(true);
+  });
+
+  it("is down on a network error and never throws", async () => {
+    const { probeArcticSearch } = await freshReddit();
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("ECONNRESET"); }));
+    const result = await probeArcticSearch(NOW);
+    expect(result.ok).toBe(false);
+    expect(result.detail).toMatch(/ECONNRESET/);
+  });
+});
