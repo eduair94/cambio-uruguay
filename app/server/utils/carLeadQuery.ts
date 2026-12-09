@@ -1,7 +1,8 @@
 // Consulta de la mesa de leads de AUTOS: misma tubería para la tabla y el CSV.
 // Fuente: `carcontacts` (privada) cruzada con el catálogo vigente por `key`.
 import { getQuery, type H3Event } from 'h3'
-import { CAR_CONTACT_FRESH_DAYS, escapeRegex } from '../../utils/propertyLeads'
+import { CAR_CONTACT_FRESH_DAYS, escapeRegex, type WaFilter } from '../../utils/propertyLeads'
+import { parseWaFilter, withWhatsapp } from './leadWhatsapp'
 
 export interface CarLeadQuery {
   q: string | null
@@ -20,6 +21,7 @@ export interface CarLeadQuery {
   origin: string | null
   department: string | null
   days: number | null
+  whatsapp: WaFilter | null
   sort: string
   order: 1 | -1
 }
@@ -54,6 +56,7 @@ export function parseCarLeadQuery(event: H3Event): CarLeadQuery {
     origin: text(event, 'origin', 20),
     department: text(event, 'department', 40),
     days: int(event, 'days'),
+    whatsapp: parseWaFilter(event),
     sort: ['observedAt', 'price', 'year', 'km', 'brand'].includes(sortRaw ?? '')
       ? (sortRaw as string)
       : 'observedAt',
@@ -157,10 +160,10 @@ export function carLeadPipeline(
   const sort: Record<string, 1 | -1> = { [query.sort]: query.order }
   if (query.sort !== 'observedAt') sort.observedAt = -1
 
-  const rows: Record<string, unknown>[] = [{ $sort: sort }]
-  if (skip !== null) rows.push({ $skip: skip })
-  if (limit !== null) rows.push({ $limit: limit })
-  rows.push({
+  const page: Record<string, unknown>[] = [{ $sort: sort }]
+  if (skip !== null) page.push({ $skip: skip })
+  if (limit !== null) page.push({ $limit: limit })
+  const project = {
     $project: {
       _id: 0,
       key: 1,
@@ -183,8 +186,11 @@ export function carLeadPipeline(
       neighborhood: 1,
       observedAt: 1,
       url: 1,
+      whatsapp: 1,
+      whatsappCheckedAt: 1,
     },
-  })
-  pipeline.push({ $facet: { rows, total: [{ $count: 'n' }] } })
-  return pipeline
+  }
+  const { pipeline: filtered, rows } = withWhatsapp(query.whatsapp, pipeline, page, project)
+  filtered.push({ $facet: { rows, total: [{ $count: 'n' }] } })
+  return filtered
 }

@@ -6,6 +6,7 @@ import { leadAccess } from '../../utils/propertyLeadAccess'
 import { leadPipeline, parseLeadQuery } from '../../utils/propertyLeadQuery'
 import { LEAD_EXPORT_MAX, maskPhone, type LeadRow } from '../../../utils/propertyLeads'
 import { PropertyContactModel } from '../../models/PropertyContact'
+import { whatsappCell } from '../../utils/leadWhatsapp'
 
 const downloads = new Map<string, { count: number; resetAt: number }>()
 
@@ -42,6 +43,7 @@ export default defineEventHandler(async event => {
     'operacion',
     'telefono',
     'censurado',
+    'whatsapp',
     'origen',
     'agencia',
     'anunciante',
@@ -62,6 +64,7 @@ export default defineEventHandler(async event => {
         SALE_OR_RENT[row.operation] ?? row.operation,
         cell(access.full ? row.phone : maskPhone(row.phone)),
         cell(access.full ? 'no' : 'si'),
+        whatsappCell(row.whatsapp),
         ORIGIN_LABEL[row.origin] ?? row.origin,
         cell(row.agency),
         cell(row.sellerType),

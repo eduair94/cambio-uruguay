@@ -5,6 +5,7 @@ import { leadAccess } from '../../utils/propertyLeadAccess'
 import { carLeadPipeline, parseCarLeadQuery } from '../../utils/carLeadQuery'
 import { CAR_LEAD_EXPORT_MAX, maskPhone, type CarLeadRow } from '../../../utils/propertyLeads'
 import { CarContactModel } from '../../models/CarContact'
+import { whatsappCell } from '../../utils/leadWhatsapp'
 
 const downloads = new Map<string, { count: number; resetAt: number }>()
 const cell = (value: unknown): string => {
@@ -48,6 +49,7 @@ export default defineEventHandler(async event => {
     'barrio',
     'telefono',
     'censurado',
+    'whatsapp',
     'origen',
     'fuente',
     'leido',
@@ -71,6 +73,7 @@ export default defineEventHandler(async event => {
         cell(row.neighborhood),
         cell(access.full ? row.phone : maskPhone(row.phone)),
         cell(access.full ? 'no' : 'si'),
+        cell(whatsappCell(row.whatsapp)),
         ORIGIN_LABEL[row.origin] ?? row.origin,
         cell(row.sourceName),
         cell(row.observedAt),

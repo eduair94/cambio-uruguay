@@ -14,6 +14,13 @@ export type LeadSort = (typeof LEAD_SORTS)[number]
 export const LEAD_PAGE_MAX = 100
 export const LEAD_EXPORT_MAX = 5000
 
+/**
+ * ¿El teléfono tiene WhatsApp? (`currency-wa-check`, docs/app/CONTACTOS_WHATSAPP.md). El filtro
+ * `wa` de las dos mesas: `unknown` = todavía sin consultar o sin veredicto.
+ */
+export const WA_FILTERS = ['yes', 'no', 'unknown'] as const
+export type WaFilter = (typeof WA_FILTERS)[number]
+
 export interface LeadRow {
   id: string
   listingId: string
@@ -33,6 +40,9 @@ export interface LeadRow {
   observedAt: string
   url: string
   propertyKey: string | null
+  /** true/false según el checker; null = sin consultar todavía. */
+  whatsapp: boolean | null
+  whatsappCheckedAt: string | null
 }
 
 /**
@@ -90,4 +100,6 @@ export interface CarLeadRow {
   neighborhood: string | null
   observedAt: string
   url: string
+  whatsapp: boolean | null
+  whatsappCheckedAt: string | null
 }
