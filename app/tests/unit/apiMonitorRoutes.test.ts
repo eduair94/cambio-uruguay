@@ -14,6 +14,9 @@ const userFindById = vi.fn()
 const apiAdminFetch = vi.fn()
 
 vi.mock('../../server/utils/auth', () => ({ requireUser }))
+// El plan Empresa del aporte se prueba aparte (apiKeyPlanSync.test.ts).
+const syncApiKeyPlans = vi.fn()
+vi.mock('../../server/utils/apiKeyPlanSync', () => ({ syncApiKeyPlans }))
 vi.mock('../../server/utils/requireAdmin', () => ({ requireAdmin }))
 vi.mock('../../server/utils/db', () => ({ connectDb: vi.fn().mockResolvedValue(null) }))
 vi.mock('../../server/utils/apiAdmin', () => ({ apiAdminFetch }))

@@ -124,6 +124,7 @@
 </template>
 
 <script setup lang="ts">
+import { AD_FREE_EMPRESA_MIN, formatAdFreeAmount } from '~/utils/adFree'
 import {
   API_CONTACT_EMAIL,
   API_PLAN_LABELS,
@@ -157,6 +158,9 @@ watch(hasAccount, loggedIn => {
 })
 
 const mailto = `mailto:${API_CONTACT_EMAIL}?subject=${encodeURIComponent('Plan Empresa de la API — Cambio Uruguay')}`
+
+const EMPRESA_UYU = formatAdFreeAmount(AD_FREE_EMPRESA_MIN.UYU, 'UYU')
+const EMPRESA_USD = formatAdFreeAmount(AD_FREE_EMPRESA_MIN.USD, 'USD')
 
 const perMin = (plan: keyof typeof API_PLAN_LIMITS) => formatCount(API_PLAN_LIMITS[plan].perMinute)
 const perDay = (plan: keyof typeof API_PLAN_LIMITS) => formatCount(API_PLAN_LIMITS[plan].perDay)
@@ -264,6 +268,7 @@ const PLANS = [
       `Desde ${perDay('business')} pedidos por día`,
       'Límites a medida, uso comercial y contacto directo',
       'Monitor de competencia incluido',
+      `O con un aporte de ${EMPRESA_UYU} (o ${EMPRESA_USD}) en el año: tus claves pasan solas a este cupo`,
     ],
   },
 ]
@@ -276,7 +281,7 @@ const TERMS = [
   'La clave es de tu cuenta: no la publiques en el código de una página web. Si se filtra, revocala y creá otra.',
   'Cuando muestres los datos, citá la fuente: «Fuente: Cambio Uruguay», con enlace a cambio-uruguay.com.',
   'Las cotizaciones son las que publica cada casa y pueden tener demoras o errores. No son una oferta de cambio: verificá con la casa antes de operar.',
-  'Revender o redistribuir el dato crudo requiere un plan Empresa.',
+  'Revender o redistribuir el dato crudo requiere un plan Empresa acordado por correo: el cupo que da el aporte no lo incluye.',
   'Los techos pueden cambiar; lo avisamos en esta página con 30 días de anticipación.',
   'Medimos cuántos pedidos hace cada clave y a qué rutas, para los límites y el plan. El medidor no guarda direcciones IP.',
 ]
@@ -288,7 +293,7 @@ const FAQ = [
   },
   {
     question: '¿Cuánto cuesta?',
-    answer: `La clave gratuita no cuesta nada. El plan Empresa se acuerda según el uso y el producto: escribinos a ${API_CONTACT_EMAIL}.`,
+    answer: `La clave gratuita no cuesta nada. Con un aporte único de ${EMPRESA_UYU} o ${EMPRESA_USD} en el año, tus claves pasan al cupo Empresa, se abre el monitor de competencia y bajás las mesas de contactos completas, sin anuncios en el sitio. Para límites a medida o para redistribuir el dato, escribinos a ${API_CONTACT_EMAIL}.`,
   },
   {
     question: '¿Cada cuánto se actualizan las cotizaciones?',

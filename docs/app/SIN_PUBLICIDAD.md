@@ -86,6 +86,30 @@ aporte nuevo y de cada devolución.
 
 `app/utils/adFree.ts` → `AD_FREE_AMOUNTS` (sugeridos, mínimo, máximo). Cambiarlos es un commit.
 
+## Plan Empresa (desde el 9/12/2026)
+
+El mismo aporte, por encima de un umbral: si lo aprobado en los últimos 12 meses suma
+`AD_FREE_EMPRESA_MIN` (`app/utils/adFree.ts`: $ 2.000 o US$ 50, decidido por el dueño el
+9/12/2026) en UNA moneda, la cuenta es Empresa. Pesos y dólares nunca se convierten entre sí.
+`empresaUntil()` suma los aportes más nuevos hasta llegar al umbral; el más viejo de ese grupo decide
+cuándo vence (es el primero que sale de la ventana). `adFreeSummary` devuelve `tier`
+(`none`/`aporte`/`empresa`) y `empresaUntil`; una cuenta del equipo es Empresa sin fecha.
+
+Qué da:
+
+- **Descargas de las mesas de contactos**: hasta 20.000 filas y 50 por hora (contra 5.000 y 10),
+  `LEAD_EXPORT_LIMITS` en `app/utils/propertyLeads.ts`.
+- **Las claves de la API pasan al plan `business`** (y con él, el monitor de competencia). El plan
+  vive en la base del backend y los aportes en la del app, así que el app lo mueve por la ruta de
+  administración y anota qué claves movió en `apikeyplangrants` (`server/utils/apiKeyPlanSync.ts`):
+  SÓLO esas vuelven a `free` cuando el nivel vence. Una clave que el dueño puso en `business` a mano,
+  o que movió a otro plan después, nunca se toca. Se sincroniza al cambiar un pago, al crear o listar
+  claves, al abrir el monitor y todos los días a las 06:37 UTC (tarea `adfree:empresa`). El cupo
+  Empresa que da el aporte NO incluye redistribuir el dato: eso sigue siendo un acuerdo por correo
+  (`/empresas`, condiciones).
+
+La página del aporte dice si el monto elegido llega al umbral, sumado a lo aportado en el año.
+
 ## Qué no hace
 
 - No oculta anuncios ya cargados (política de AdSense): un donante que inicia sesión a mitad de la

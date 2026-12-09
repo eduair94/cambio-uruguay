@@ -13,7 +13,7 @@ import {
   groupAdvertisers,
   sendFile,
 } from '../../utils/leadExport'
-import { CAR_LEAD_EXPORT_MAX, maskPhone, type CarLeadRow } from '../../../utils/propertyLeads'
+import { leadExportLimits, maskPhone, type CarLeadRow } from '../../../utils/propertyLeads'
 import { CarContactModel } from '../../models/CarContact'
 import { whatsappCell } from '../../utils/leadWhatsapp'
 
@@ -55,8 +55,10 @@ export default defineEventHandler(async event => {
       statusMessage: 'La libreta de contactos se descarga con el aporte sin anuncios.',
     })
   }
+  const limits = leadExportLimits(access.tier)
   const ip = getRequestIP(event, { xForwardedFor: true }) ?? 'anon'
-  if (!carContactRateOk(downloads, ip, 10, 3_600_000)) {
+  // Separate counters per tier: a donor who reaches Empresa mid-hour starts on the bigger budget.
+  if (!carContactRateOk(downloads, `${access.tier}:${ip}`, limits.perHour, 3_600_000)) {
     throw createError({
       statusCode: 429,
       statusMessage: 'Demasiadas descargas; probá en una hora.',
@@ -65,7 +67,7 @@ export default defineEventHandler(async event => {
   const query = parseCarLeadQuery(event)
   await connectDb()
   const [result] = await CarContactModel.aggregate<{ rows: CarLeadRow[] }>(
-    carLeadPipeline(query, null, CAR_LEAD_EXPORT_MAX)
+    carLeadPipeline(query, null, limits.rows)
   ).exec()
   const rows = result?.rows ?? []
   const day = new Date().toISOString().slice(0, 10)

@@ -49,7 +49,9 @@ censurado sin aporte, con la columna `censurado = si`.
 ## Descargas (desde el 9/12/2026)
 
 El botón «Descargar» de la mesa abre tres formatos, los tres sobre las MISMAS filas filtradas
-(`format=` en `/export`, armado en `server/utils/leadExport.ts`, mismo tope de 10 por hora por IP):
+(`format=` en `/export`, armado en `server/utils/leadExport.ts`, mismo tope de 10 por hora por IP y
+5.000 filas; con el plan Empresa del aporte, 50 por hora y 20.000 filas, `LEAD_EXPORT_LIMITS`, ver
+`SIN_PUBLICIDAD.md`):
 
 - **Un aviso por fila** (`csv`, por defecto): lo de siempre.
 - **Un anunciante por fila** (`advertisers`): una fila por TELÉFONO, del que más avisos publica al que
