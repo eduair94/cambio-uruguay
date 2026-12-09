@@ -55,6 +55,26 @@ describe("DolarAhora history charts", () => {
     );
   });
 
+  it("fails loudly on an error body instead of returning no history", () => {
+    expect(() => parseDolarAhoraChartData('{"error":"login required"}')).toThrow(
+      /no institution series/
+    );
+    expect(() => parseDolarAhoraChartData('{"series":{}}')).toThrow(
+      /no institution series/
+    );
+  });
+
+  it("drops null points and keeps null values", () => {
+    const parsed = parseDolarAhoraChartData(
+      JSON.stringify({
+        series: {
+          brou: [null, { time: "2026-12-01", value: null }, { value: 40 }],
+        },
+      })
+    );
+    expect(parsed.brou).toEqual([{ time: "2026-12-01", value: null }]);
+  });
+
   it("pairs buy and sell by date using the canonical origin and rate type", () => {
     const rows = buildDolarAhoraHistoryRows(
       chart({

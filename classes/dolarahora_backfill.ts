@@ -48,19 +48,32 @@ export function parseDolarAhoraChartData(payload: string): DolarAhoraChartData {
     parsed = JSON.parse(match[1]);
   }
 
-  const series = (parsed.series ?? parsed) as Record<
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("DolarAhora chart payload is not an object");
+  }
+  const container =
+    parsed.series && typeof parsed.series === "object" ? parsed.series : parsed;
+  const series = container as Record<
     string,
-    Array<{ time?: unknown; value?: unknown }>
+    Array<{ time?: unknown; value?: unknown } | null> | undefined
   >;
+  // An error body (`{"error": ...}`) or a renamed key must fail loudly, not
+  // look like "no history" and insert nothing.
+  if (!DOLAR_AHORA_INSTITUTIONS.some((key) => Array.isArray(series[key]))) {
+    throw new Error("DolarAhora chart payload has no institution series");
+  }
   const result: DolarAhoraChartData = {};
 
   for (const institution of DOLAR_AHORA_INSTITUTIONS) {
     const points = series[institution];
     if (!Array.isArray(points)) continue;
     result[institution] = points
-      .filter((point) => typeof point?.time === "string")
+      .filter(
+        (point): point is { time: string; value?: unknown } =>
+          typeof point?.time === "string"
+      )
       .map((point) => ({
-        time: point.time as string,
+        time: point.time,
         value:
           typeof point.value === "number" && Number.isFinite(point.value)
             ? point.value
