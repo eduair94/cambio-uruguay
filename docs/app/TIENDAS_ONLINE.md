@@ -200,6 +200,24 @@ Un tope de reloj de pared independiente del presupuesto de llamadas
 mitad de una) para que una noche lenta de reintentos no llegue a pisar el arranque de la corrida
 semanal del domingo.
 
+### La sonda de Arctic Shift (desde el 8/12/2026)
+
+Antes de la primera tienda, el modo `--reddit-only` hace UNA búsqueda de texto barata
+(`probeArcticSearch`: posts de r/uruguay con «temu» en los últimos 14 días, la ventana más corta en
+la que el job parte las suyas; un reintento). Si no contesta con datos, escribe un aviso y sale con
+0 sin tocar ninguna tienda; la noche siguiente vuelve a preguntar.
+
+Por qué: desde el 4/12/2026 Arctic Shift contesta `{"error":"Timeout. Maybe slow down a bit"}` (422,
+en ~1 s) a toda búsqueda de texto en r/uruguay, mientras las búsquedas sin texto y `/utils/min`
+siguen en 200. Medido el 8/12 desde el VPS y desde una IP residencial con el mismo resultado, así
+que no es un bloqueo de la IP y pasarlo por el proxy de `proxy.txt` no cambia nada. Sin la sonda la
+corrida gastaba ~40 min de reintentos en diez tiendas, cortaba con «fuentes caídas» y salía con 1
+cada noche (un issue de Sentry por una caída ajena). La semanal del domingo no sondea: sus otras
+cinco señales se leen igual y Reddit queda con su valor y su fecha viejos, como toda fuente caída.
+
+Para ver si Arctic Shift volvió:
+`curl "https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=uruguay&query=temu&after=<hace 14 días>&limit=5"`.
+
 ### El flock compartido (`scripts/run-store-profiles.sh`)
 
 Los dos jobs leen y reescriben los MISMOS documentos de `storeprofiles`, y una corrida

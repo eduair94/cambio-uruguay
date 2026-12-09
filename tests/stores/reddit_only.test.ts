@@ -374,3 +374,16 @@ describe("scripts/run-store-profiles.sh", () => {
     expect(backendFilter).toContain("- 'scripts/run-store-profiles.sh'");
   });
 });
+
+describe("--reddit-only stands down when Arctic Shift's full-text search is down", () => {
+  it("probes once inside the reddit-only branch and exits 0, before any store is read", () => {
+    const branch = SRC.indexOf('if (mode === "reddit-only") {');
+    const probe = SRC.indexOf("probeArcticSearch(", branch);
+    const loop = SRC.indexOf("shouldStopEarly(");
+    expect(branch).toBeGreaterThan(-1);
+    expect(probe).toBeGreaterThan(branch);
+    expect(probe).toBeLessThan(loop);
+    const standDown = SRC.slice(probe, SRC.indexOf("}", SRC.indexOf("process.exit(", probe)));
+    expect(standDown).toContain("process.exit(0)");
+  });
+});

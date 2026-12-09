@@ -69,7 +69,7 @@ import { STORES, STORE_BY_KEY } from "./classes/stores/registry";
 import { fetchAge } from "./classes/stores/signals/age";
 import { loadCatalogPresence, type CatalogSignal } from "./classes/stores/signals/catalog";
 import { fetchGoogle } from "./classes/stores/signals/google";
-import { fetchRedditIncrement, verifyLiveThreads, type RedditMention } from "./classes/stores/signals/reddit";
+import { fetchRedditIncrement, probeArcticSearch, verifyLiveThreads, type RedditMention } from "./classes/stores/signals/reddit";
 import { fetchSite } from "./classes/stores/signals/site";
 import { classifyMentions, freshMentionsToClassify } from "./classes/stores/signals/tone";
 import { fetchTrustpilot } from "./classes/stores/signals/trustpilot";
@@ -332,6 +332,22 @@ async function main(): Promise<void> {
         " (el resto ya está al día y lo retoma la corrida semanal)"
     );
     stores = pending;
+
+    // A Reddit-only night with Arctic Shift's full-text search down has nothing to do: every store
+    // would spend its retries on the same "Timeout" and the early stop below would exit 1 after ~40
+    // minutes, opening a Sentry issue for an outage that is theirs. Ask once and stand down with 0;
+    // the next night asks again, so the run resumes by itself when Arctic Shift recovers. The weekly
+    // full run does not probe: its other five signals still need reading.
+    if (pending.length > 0) {
+      const probe = await probeArcticSearch(Math.floor(Date.now() / 1000));
+      if (!probe.ok) {
+        console.warn(
+          "[tiendas] --reddit-only: la búsqueda de texto de Arctic Shift no contesta " +
+            `(${probe.detail}) — no se consulta ninguna tienda esta noche; se reintenta mañana`
+        );
+        process.exit(0);
+      }
+    }
   }
 
   let catalog: Map<string, CatalogSignal> | undefined;
