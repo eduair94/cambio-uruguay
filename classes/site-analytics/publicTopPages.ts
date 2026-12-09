@@ -31,6 +31,11 @@ export const PUBLIC_TOPICS = 25;
  * (en español) hacia lo que rinde; el tramo se usa para elegir y no sale en el documento.
  */
 export const PUBLIC_GUIDES = 10;
+/**
+ * Tope de `pageOrder`: el ranking guarda 600 páginas (`MAX_PAGES` en `pageRanking.ts`), y las de
+ * cada tema del menú (~290 en total) caben de sobra.
+ */
+export const PUBLIC_PAGE_ORDER = 600;
 /** Entradas desde asistentes de IA para entrar en esa lista. Más bajo que la señal privada (5): acá
  * se ordena, no se alerta. */
 export const PUBLIC_AI_MIN_ENTRANCES = 3;
@@ -153,6 +158,12 @@ export interface PublicTopPagesSnapshot {
    * /guias. SÓLO el orden: ni vistas ni ninguna otra cifra por guía salen por acá.
    */
   guideOrder: string[];
+  /**
+   * Las rutas publicables, de la más visitada a la menos (el mismo orden que da el puesto de
+   * `pages`), para ordenar las páginas de cada tema en /paginas/<tema>. Como `guideOrder`: SÓLO el
+   * orden, ninguna cifra por página sale por acá.
+   */
+  pageOrder: string[];
 }
 
 const series = (xs: WeeklySeries[] | undefined): WeeklySeries[] =>
@@ -271,6 +282,7 @@ export function buildPublicTopPages(ranking: PageRankingSnapshot): PublicTopPage
     topics,
     guides,
     guideOrder: publicGuideOrder(ranking.guideOrder),
+    pageOrder: listable.slice(0, PUBLIC_PAGE_ORDER).map((r) => r.path),
   };
 }
 

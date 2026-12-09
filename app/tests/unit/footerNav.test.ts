@@ -67,11 +67,20 @@ describe('footerNav', () => {
     expect(only!.hidden).toBe(6)
   })
 
-  it('el mapa del sitio tiene el ancla a la que apunta «Ver las N páginas»', () => {
+  it('«Ver las N páginas» abre la página del tema; el mapa del sitio conserva sus anclas', () => {
+    // Desde 2026-12-09 el pie, el panel «Más» y el cajón llevan a /paginas/<tema>
+    // (utils/sitePages.ts). Las anclas del mapa se quedan para los enlaces que ya andan sueltos.
     const page = read('pages/mapa-del-sitio.vue')
     expect(page).toContain(':id="sitemapSectionAnchor(section.id)"')
     expect(sitemapSectionAnchor('housing')).toBe('seccion-housing')
-    const footer = read('components/Footer.vue')
-    expect(footer).toContain('#${sitemapSectionAnchor(id)}')
+    for (const file of [
+      'components/Footer.vue',
+      'components/NavMoreMenu.vue',
+      'components/MobileNavList.vue',
+    ]) {
+      const source = read(file)
+      expect(source, file).toContain('sitePagesPath(')
+      expect(source, file).not.toContain("localePath('/mapa-del-sitio')}#")
+    }
   })
 })

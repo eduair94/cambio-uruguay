@@ -1,0 +1,29 @@
+/* The head of /paginas and /paginas/<tema>: the topic's icon, a kicker, the title and the lead. */
+.sp-head {
+  padding: 8px 0 24px;
+}
+
+.sp-head-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 0 16px;
+  border-radius: 16px;
+  background: rgba(var(--v-theme-primary), 0.12);
+  color: var(--cu-primary-ink);
+}
+
+.sp-head-icon :deep(.v-icon) {
+  font-size: 30px;
+}
+
+.sp-title {
+  margin: 0 0 12px;
+}
+
+.sp-lead {
+  margin: 0;
+  max-width: 64ch;
+}

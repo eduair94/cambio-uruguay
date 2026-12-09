@@ -3,7 +3,7 @@
        Until 2026-12-08 this printed every non-primary entry of NAV_SECTIONS at once (283 links,
        4,621 px inside a 792 px box). Now the rail lists the 17 topics in their 3 groups, and the
        pane shows the topic's key pages (utils/sectionPicks.ts), a few more in small type, and a
-       link to the topic's part of /mapa-del-sitio, which lists everything.
+       link to the topic's own page, /paginas/<tema>, which lists all of them by attention.
        Plain markup, like the phone drawer and the footer: the links are ordinary <a href>
        handled by one delegated listener (utils/spaLinks.ts), so opening the panel builds no
        component instances per link. The VMenu renders this only once it is first opened. -->
@@ -113,7 +113,7 @@
 </template>
 
 <script setup lang="ts">
-import { sitemapSectionAnchor } from '~/utils/footerNav'
+import { sitePagesPath } from '~/utils/sitePages'
 import { menuSections, sectionOfPath, withCurrentEntry } from '~/utils/sectionPicks'
 import { NAV_CLUSTERS, NAV_SECTIONS } from '~/utils/siteNav'
 import { createSpaLinkHandler } from '~/utils/spaLinks'
@@ -153,9 +153,7 @@ const menu = computed(() => {
   return withCurrentEntry(found, current.value?.to)
 })
 const title = computed(() => t(menu.value.section.titleKey))
-const seeAllHref = computed(
-  () => `${localePath('/mapa-del-sitio')}#${sitemapSectionAnchor(menu.value.section.id)}`
-)
+const seeAllHref = computed(() => localePath(sitePagesPath(menu.value.section.id)))
 
 // Hover selects after a short pause, so a pointer crossing the rail on its way to the pane does
 // not flip the topic under it. Touch and pen select on tap (the click), never on enter.

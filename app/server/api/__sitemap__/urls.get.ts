@@ -26,6 +26,7 @@ import { listIndicatorSlugs } from '../../../utils/indicators'
 import { mutualistaPageSlugs } from '../../../utils/mutualistaPages'
 import { PRECIOS_MIN_OBSERVATIONS, preciosSlug } from '../../../utils/preciosCatalog'
 import { NAV_SECTIONS, UNLISTED_ROUTES } from '../../../utils/siteNav'
+import { SECTION_SLUGS } from '../../../utils/sitePages'
 import { MovilidadModelModel } from '../../models/MovilidadModel'
 import { monopatinModelFreshFloor } from '../../../utils/monopatinModelos'
 import {
@@ -210,6 +211,11 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
     addUrlsForAllLocales(`/importar/${slug}`, 0.7, 'monthly')
   )
   hubSlugs().forEach(slug => addUrlsForAllLocales(`/temas/${slug}`, 0.7, 'weekly'))
+  // Las páginas de cada tema del menú, por atención (`utils/sitePages.ts`). `daily`: el orden se
+  // rehace cada día con las visitas.
+  Object.values(SECTION_SLUGS).forEach(slug =>
+    addUrlsForAllLocales(`/paginas/${slug}`, 0.5, 'daily')
+  )
   // Video topic pages. Priority 0.7 and `daily`, like the hub: the list under each one is rebuilt
   // every six hours. All of them are submitted, including a topic that happens to have no videos
   // right now — the URL is stable and carries its own editorial copy, and dropping it from the

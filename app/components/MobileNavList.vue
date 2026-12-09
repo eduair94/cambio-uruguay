@@ -10,7 +10,7 @@
        as the footer). Collapsed topics are `<ul hidden>`: their links stay in the DOM.
        Since 2026-12-08 it is organized like the «Más» panel (components/NavMoreMenu.vue): the app
        bar's pages first, then the topics in their three groups, each with its key pages and a link
-       to its part of /mapa-del-sitio. It used to list all ~290 pages under 12 headings. -->
+       to its own page, /paginas/<tema>. It used to list all ~290 pages under 12 headings. -->
   <div class="mobile-nav" @click="onLinkClick">
     <div class="mobile-nav__header">
       <span class="mobile-nav__title text-h6">Menu</span>
@@ -51,7 +51,7 @@
 
     <!-- The topics, in their three groups. Each shows its key pages (utils/sectionPicks.ts, the
          same as the «Más» panel), the current page when it is not one of them, and a link to the
-         topic's part of /mapa-del-sitio, which lists everything. -->
+         topic's own page, /paginas/<tema>, which lists all of them by attention. -->
     <div v-for="cluster in clusters" :key="cluster.id" class="mobile-nav__group">
       <p class="mobile-nav__cluster">{{ cluster.title }}</p>
       <div v-for="section in cluster.sections" :key="section.id" class="mobile-nav__section">
@@ -105,7 +105,7 @@
 </template>
 
 <script setup lang="ts">
-import { sitemapSectionAnchor } from '~/utils/footerNav'
+import { sitePagesPath } from '~/utils/sitePages'
 import { MENU_PICKS, sectionOfPath, sectionPicks } from '~/utils/sectionPicks'
 import { NAV_CLUSTERS, NAV_SECTIONS, type NavEntry } from '~/utils/siteNav'
 import { createSpaLinkHandler } from '~/utils/spaLinks'
@@ -169,10 +169,7 @@ const clusters = computed(() =>
           picks: picks.map(toEntry),
           rest: internal.filter(entry => !picks.includes(entry)).map(toEntry),
           total: section.entries.filter(entry => entry.to).length,
-          seeAll:
-            internal.length > picks.length
-              ? `${localePath('/mapa-del-sitio')}#${sitemapSectionAnchor(section.id)}`
-              : '',
+          seeAll: internal.length > picks.length ? localePath(sitePagesPath(section.id)) : '',
         }
       }
     ),

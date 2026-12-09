@@ -21,6 +21,7 @@ const SiteTopPagesSchema = new Schema(
     topics: { type: [Schema.Types.Mixed], default: [] },
     guides: { type: [Schema.Types.Mixed], default: [] },
     guideOrder: { type: [String], default: [] },
+    pageOrder: { type: [String], default: [] },
   },
   { timestamps: true }
 );

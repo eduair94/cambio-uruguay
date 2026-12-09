@@ -1,0 +1,51 @@
+/* What the two lists of /paginas share (Directory.vue, TopicGrid.vue): a card that is one whole
+   link, on `.cu-surface`, and the tonal square that holds its icon. A card tints and steps, it
+   never underlines (DESIGN.md, «Links»). */
+.sp-card {
+  display: flex;
+  gap: 14px;
+  height: 100%;
+  min-width: 0;
+  padding: 16px;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    background-color 0.15s ease-out,
+    border-color 0.15s ease-out,
+    transform 0.15s ease-out;
+}
+
+.sp-card:hover {
+  background: rgba(var(--v-theme-primary), 0.05);
+  border-color: rgba(var(--v-theme-primary), 0.45);
+}
+
+.sp-card:active {
+  transform: translateY(1px);
+}
+
+.sp-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: rgba(var(--v-theme-primary), 0.1);
+  color: var(--cu-primary-ink);
+  font-size: 22px;
+}
+
+.sp-icon--lg {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  font-size: 26px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-card {
+    transition: none;
+  }
+}
