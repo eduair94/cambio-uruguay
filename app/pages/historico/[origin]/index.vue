@@ -661,7 +661,22 @@ onMounted(() => {
 // SSR leaves that computed undefined when Unhead reads it again, replacing the
 // intended 404 with a TypeError in pickOriginRate. An empty/unavailable board
 // does not prove the origin is unknown. Nuxt remounts this page for each origin.
-if (items.value.length > 0 && !items.value.some(item => item.origin === route.params.origin)) {
+//
+// Neither does a casa missing from TODAY's board: a scraper that failed this morning (Scotiabank
+// behind its firewall, a casa whose page changed) used to turn /historico/<casa> into a 404 for
+// the day, and Google visitors landed on it (GA4 «Página no encontrada», /historico/scotiabank and
+// /historico/bbva, 2026-12-08/09). Only a casa the API does not list at all is unknown — the same
+// test /casa/<origin> already uses (`/localData`). An unreachable list proves nothing either.
+async function originIsKnownCasa(origin: string): Promise<boolean> {
+  const localData = await apiService.getLocalData()
+  if (!localData || typeof localData !== 'object' || 'error' in localData) return true
+  return origin in localData
+}
+if (
+  items.value.length > 0 &&
+  !items.value.some(item => item.origin === route.params.origin) &&
+  !(await originIsKnownCasa(String(route.params.origin)))
+) {
   throw createError({
     statusCode: 404,
     statusMessage: `Casa de cambio "${formatOriginName(route.params.origin as string)}" no encontrada`,
