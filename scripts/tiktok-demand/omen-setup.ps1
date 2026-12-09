@@ -28,7 +28,10 @@ $action = New-ScheduledTaskAction -Execute 'conhost.exe' `
 $trigger = New-ScheduledTaskTrigger -Daily -At '06:30'
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 1) `
   -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
-$principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType S4U -RunLevel Limited
+# The real account name: over ssh USERDOMAIN reads WORKGROUP, which the scheduler cannot map.
+# S4U runs the task with nobody logged on (it needs no password and reaches the internet).
+$user = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+$principal = New-ScheduledTaskPrincipal -UserId $user -LogonType S4U -RunLevel Limited
 Register-ScheduledTask -TaskName 'TikTok-Demand-Collect' -Action $action -Trigger $trigger `
   -Settings $settings -Principal $principal -Force | Out-Null
 Write-Output "TikTok-Demand-Collect registrada; clon en $repo"

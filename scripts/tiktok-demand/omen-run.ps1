@@ -7,7 +7,9 @@
 # version of this file only takes effect next time), reinstalls tiktok-mcp's dependencies when its
 # package.json changed, and posts what it reads. One run at a time (named mutex). The ingest token
 # lives in ~\.secrets\tiktok-ingest.token on the box, never in the repo.
-$ErrorActionPreference = 'Stop'
+# Continue, not Stop: in Windows PowerShell 5.1 a native program's stderr line (an npm deprecation
+# warning) becomes a terminating error under Stop. Exit codes decide instead.
+$ErrorActionPreference = 'Continue'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $work = Split-Path $repo -Parent
 $log = Join-Path $work 'collect.log'
@@ -36,6 +38,7 @@ try {
   Push-Location $repo
   try {
     & git fetch --quiet origin main 2>&1 | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "git fetch exit $LASTEXITCODE" }
     & git reset --quiet --hard origin/main 2>&1 | Out-Null
     $head = (& git rev-parse --short HEAD).Trim()
   } finally { Pop-Location }
