@@ -3,11 +3,12 @@
 // admin token (utils/tiktokDemandIngest.ts); anything else is a 404, like the auto-translate route.
 //
 // A video is upserted by id. A post without `transcript` is a stats refresh and keeps the stored
-// transcript; `analysis`, which the backend job writes, is never touched here.
+// transcript and `analysis`; one with it drops the stored `analysis` so the backend job reads the
+// new text (videoUpdate in utils/tiktokDemandIngest.ts).
 import { TiktokDemandMetaModel } from '../../models/TiktokDemandMeta'
 import { TiktokDemandVideoModel } from '../../models/TiktokDemandVideo'
 import { connectDb } from '../../utils/db'
-import { ingestTokenMatches, parseIngest } from '../../utils/tiktokDemandIngest'
+import { ingestTokenMatches, parseIngest, videoUpdate } from '../../utils/tiktokDemandIngest'
 
 const MAX_BYTES = 4 * 1024 * 1024
 
@@ -31,7 +32,7 @@ export default defineEventHandler(async event => {
       payload.videos.map(video => ({
         updateOne: {
           filter: { videoId: video.videoId },
-          update: { $set: { ...video, readAt: now }, $setOnInsert: { firstSeenAt: now } },
+          update: videoUpdate(video, now),
           upsert: true,
         },
       })),

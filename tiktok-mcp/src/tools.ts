@@ -4,22 +4,15 @@
 // embed for a channel, the video page for one video (classes/tiktok/detail.ts) and its automatic
 // transcript. Videos are downloaded only to take frames or the audio (deleted at once) or into
 // .scratch/tiktok/ when asked. The only thing sent anywhere is that audio, to OpenAI's speech model,
-// and only when TikTok publishes no transcript and a key is configured (whisper.ts).
-import { mkdir, readFile, stat } from "node:fs/promises";
+// and only when TikTok publishes no transcript and a key is configured (speech.ts, whisper.ts).
+import { mkdir, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { readChannel, type ChannelRead } from "../../classes/rentalreactions/embed";
-import {
-  downloadVideo,
-  extractAudio,
-  extractSheets,
-  ffmpegAvailable,
-  withTempDir,
-  type SheetLayout,
-} from "../../classes/rentalreactions/video";
+import { downloadVideo, extractSheets, ffmpegAvailable, withTempDir, type SheetLayout } from "../../classes/rentalreactions/video";
 import { resolveTiktokUrl } from "../../classes/rentals/sources/tiktok/page";
 import { readVideoDetail, type VideoDetail } from "../../classes/tiktok/detail";
 import { fetchTranscript, type TranscriptCue } from "../../classes/tiktok/transcript";
-import { openaiKey, WHISPER_MAX_SECONDS, whisperTranscribe } from "./whisper";
+import { transcribeAudio, type SpeechResult } from "./speech";
 
 export const REPO_ROOT = resolve(__dirname, "..", "..");
 export const DOWNLOAD_DIR = join(REPO_ROOT, ".scratch", "tiktok");
@@ -32,8 +25,7 @@ const MAX_SHEETS = 6;
 
 export class ToolError extends Error {}
 
-/** What the speech model heard, or why it was not asked. */
-export type SpeechResult = { cues: TranscriptCue[] } | { note: string };
+export type { SpeechResult };
 
 export interface Deps {
   readChannel: typeof readChannel;
@@ -45,34 +37,12 @@ export interface Deps {
   fetch: typeof fetch;
 }
 
-async function whisperFromVideo(detail: VideoDetail): Promise<SpeechResult> {
-  const key = await openaiKey();
-  if (!key) return { note: "No hay clave de OpenAI (OPENAI_ENV_FILE u OPENAI_API_KEY en el env del servidor), así que no se transcribió el audio." };
-  if (!detail.playAddr) return { note: "TikTok no dio un archivo de video: suele ser un carrusel de fotos (el texto está en las imágenes) o un video borrado." };
-  if (detail.durationSec && detail.durationSec > WHISPER_MAX_SECONDS) {
-    return { note: `El video dura más de ${String(WHISPER_MAX_SECONDS / 60)} minutos: no se transcribe el audio.` };
-  }
-  if (!(await ffmpegAvailable())) return { note: "ffmpeg no está en el PATH: no se pudo sacar el audio para transcribirlo." };
-  try {
-    return await withTempDir(async (dir): Promise<SpeechResult> => {
-      const file = join(dir, "video.mp4");
-      if (!(await downloadVideo(detail.playAddr!, file, fetch, detail.playCookie))) return { note: "No se pudo bajar el video para transcribir el audio." };
-      const audio = await extractAudio(file, dir);
-      if (!audio) return { note: "El video no tiene audio que transcribir." };
-      const cues = await whisperTranscribe(await readFile(audio), key);
-      return cues.length ? { cues } : { note: "Whisper no reconoció habla en el audio." };
-    });
-  } catch (error) {
-    return { note: `La transcripción con Whisper falló: ${error instanceof Error ? error.message : String(error)}.` };
-  }
-}
-
 export const realDeps: Deps = {
   readChannel,
   resolveUrl: resolveTiktokUrl,
   readDetail: readVideoDetail,
   fetchTranscript,
-  speechToText: whisperFromVideo,
+  speechToText: transcribeAudio,
   fetch,
 };
 

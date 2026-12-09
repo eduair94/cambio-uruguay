@@ -35,6 +35,11 @@ try {
     if ($nodeDir -and (Test-Path (Join-Path $nodeDir 'node.exe'))) { $env:PATH = "$nodeDir;$env:PATH" }
   }
 
+  # ffmpeg for the Whisper fallback (the audio of a video without TikTok's transcript), when the
+  # box has the static build there; without it the collector posts those videos without text.
+  $ffmpegBin = 'C:\Servidor\tools\ffmpeg\bin'
+  if (Test-Path (Join-Path $ffmpegBin 'ffmpeg.exe')) { $env:PATH = "$ffmpegBin;$env:PATH" }
+
   Push-Location $repo
   try {
     & git fetch --quiet origin main 2>&1 | Out-Null

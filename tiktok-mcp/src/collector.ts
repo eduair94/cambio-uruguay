@@ -21,6 +21,11 @@ export interface CollectDeps {
   readChannel: (handle: string) => Promise<ChannelRead>;
   readDetail: (url: string) => Promise<VideoDetail | null>;
   fetchTranscript: (track: SubtitleTrack) => Promise<TranscriptCue[] | null>;
+  /**
+   * The fallback when TikTok publishes no track or it expired: what the audio says (Whisper on the
+   * OMEN 15, speech.ts). null = not asked or nothing heard; the video keeps its "none"/"expired".
+   */
+  speechToText?: (detail: VideoDetail) => Promise<TranscriptCue[] | null>;
   sleep: (ms: number) => Promise<void>;
   now: () => Date;
 }
@@ -114,6 +119,13 @@ export async function collect(
           const cues = track ? await deps.fetchTranscript(track) : null;
           row.transcript = track && cues?.length ? { language: track.language, source: track.source, text: stampedTranscript(cues) } : null;
           row.transcriptStatus = !track ? "none" : row.transcript ? "ok" : "expired";
+          if (!row.transcript && deps.speechToText) {
+            const heard = await deps.speechToText(detail);
+            if (heard?.length) {
+              row.transcript = { language: "es", source: "whisper", text: stampedTranscript(heard) };
+              row.transcriptStatus = "ok";
+            }
+          }
           seen[video.id] = video.createTime;
         }
       }
