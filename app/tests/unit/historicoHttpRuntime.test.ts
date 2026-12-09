@@ -102,6 +102,8 @@ it('returns HTTP 404 through app.vue and the installed Nuxt SSR runtime after hi
       useLocalePath: () => (path: string) => path,
       useApiService: () => ({
         getExchangeData: async () => [{ origin: 'brou', code: 'USD', type: '', buy: 40, sell: 42 }],
+        // The casa list the 404 now also asks (pages/historico/[origin]/index.vue).
+        getLocalData: async () => ({ brou: {} }),
       }),
       useAsyncData: async (_key: string, fetch: () => unknown) => ({
         data: vue.ref(await fetch()),

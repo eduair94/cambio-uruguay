@@ -20,7 +20,11 @@ const { outputText } = ts.transpileModule(script.content, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 })
 
-function setupHistory(origin: string, payload: unknown) {
+function setupHistory(
+  origin: string,
+  payload: unknown,
+  localData: unknown = { itau: {}, brou: {}, bcu: {}, gales: {}, scotiabank: {} }
+) {
   const seo = vi.fn()
   const head = vi.fn()
   // Records every key + params the page asks i18n for, so the test can prove the
@@ -56,7 +60,10 @@ function setupHistory(origin: string, payload: unknown) {
       if (name === '@/utils/casaBrandPage') return brandPage
       throw new Error(`Unexpected import: ${name}`)
     },
-    useApiService: () => ({ getExchangeData: async () => payload }),
+    useApiService: () => ({
+      getExchangeData: async () => payload,
+      getLocalData: async () => localData,
+    }),
     useAsyncData: async (
       _key: string,
       fetch: () => Promise<unknown>,
@@ -97,6 +104,25 @@ describe('historical origin SSR and metadata', () => {
     await expect(setup).rejects.toMatchObject({ statusCode: 404 })
     expect(seo).not.toHaveBeenCalled()
     expect(head).not.toHaveBeenCalled()
+  })
+
+  // GA4, 2026-12-08/09: /historico/scotiabank and /historico/bbva answered «Página no encontrada»
+  // to Google visitors on the days their scraper failed, because the casa was missing from TODAY's
+  // board. A casa the API lists is not unknown just because it has no quote today.
+  it('renders a known casa that is missing from the board of today instead of a 404', async () => {
+    const { setup, seo } = setupHistory('scotiabank', quotes)
+    const page = await setup
+    expect(page.filteredItems.value).toEqual([])
+    expect(page.usdToday.value).toBeNull()
+    expect(seo).toHaveBeenCalled()
+  })
+
+  it('404s an unknown origin only when the casa list says it is unknown', async () => {
+    const unknown = setupHistory('no-existe', quotes, { itau: {}, brou: {} })
+    await expect(unknown.setup).rejects.toMatchObject({ statusCode: 404 })
+    // An unreachable list proves nothing: render rather than 404 a real casa.
+    const down = setupHistory('no-existe', quotes, { error: 'Ha ocurrido un error' })
+    await expect(down.setup).resolves.toBeDefined()
   })
 
   it('renders the chosen origin and evaluates its SEO repeatedly without using another rate', async () => {
