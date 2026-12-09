@@ -277,6 +277,57 @@ describe("CambioScotiabank.get_data", () => {
     expect(Date.parse(cached.loginRejectedAt)).toBeLessThanOrEqual(Date.now());
   });
 
+  it("waits a day after the firewall's bare 403 instead of the 6 h credential cooldown", async () => {
+    vi.spyOn(fs, "existsSync").mockReturnValue(false);
+    const writeSpy = vi
+      .spyOn(fs, "writeFileSync")
+      .mockImplementation(() => undefined);
+    vi.spyOn(axios, "get").mockResolvedValue({
+      status: 200,
+      data: DOLAR_AHORA_HTML,
+      headers: {},
+    } as any);
+    vi.spyOn(axios, "post").mockResolvedValue({
+      status: 403,
+      data: "<html><body>Forbidden</body></html>",
+      headers: {},
+    } as any);
+    process.env.SCOTIABANK_LOGIN_USER = "12345678";
+    process.env.SCOTIABANK_LOGIN_PASSWORD = "test-password";
+
+    const data = await new CambioScotiabank("scotiabank").get_data();
+
+    expect(data).toHaveLength(1);
+    expect(data[0]).toMatchObject({ type: "TRANSFERENCIA", buy: 39.07 });
+    const cached = JSON.parse(String(writeSpy.mock.calls[0][1]));
+    expect(cached.loginRejectionCode).toBe("HTTP403");
+  });
+
+  it("keeps skipping the login 7 h after a firewall 403", async () => {
+    vi.spyOn(fs, "existsSync").mockReturnValue(true);
+    vi.spyOn(fs, "readFileSync").mockReturnValue(
+      JSON.stringify({
+        cookies: {},
+        loginRejectedAt: new Date(Date.now() - 7 * 60 * 60 * 1000).toISOString(),
+        loginRejectionCode: "HTTP403",
+      })
+    );
+    vi.spyOn(fs, "writeFileSync").mockImplementation(() => undefined);
+    vi.spyOn(axios, "get").mockResolvedValue({
+      status: 200,
+      data: DOLAR_AHORA_HTML,
+      headers: {},
+    } as any);
+    const postSpy = vi.spyOn(axios, "post");
+    process.env.SCOTIABANK_LOGIN_USER = "12345678";
+    process.env.SCOTIABANK_LOGIN_PASSWORD = "test-password";
+
+    const data = await new CambioScotiabank("scotiabank").get_data();
+
+    expect(postSpy).not.toHaveBeenCalled();
+    expect(data[0]).toMatchObject({ type: "TRANSFERENCIA", buy: 39.07 });
+  });
+
   it("skips the login while the rejection cooldown is running", async () => {
     vi.spyOn(fs, "existsSync").mockReturnValue(true);
     vi.spyOn(fs, "readFileSync").mockReturnValue(
