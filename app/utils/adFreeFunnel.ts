@@ -20,6 +20,10 @@ export type AdFreeSlot =
   | 'ad-label'
   /** The app-bar button on every page with ads (components/AdFreeHeaderButton.vue). */
   | 'header'
+  /** The lead desks (components/LeadDesk.vue): the unlock panel, a censored number, the .vcf. */
+  | 'lead-desk'
+  | 'lead-desk-row'
+  | 'lead-desk-download'
 
 /** Pages with ads seen in this browser (one per route change), the engagement signal. */
 export const NUDGE_PAGEVIEWS_KEY = 'cu_adfree_pv'

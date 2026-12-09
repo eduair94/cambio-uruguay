@@ -115,6 +115,37 @@ test('un filtro vuelve a pedir la lista sin tocar «Aplicar»', async ({ page })
   await expect.poll(() => asked.some(search => search.includes('neighborhood=Pocitos'))).toBe(true)
 })
 
+test('un enlace con filtros abre la mesa ya filtrada', async ({ page }) => {
+  const asked: string[] = []
+  await page.route('**/api/property-leads?**', route => {
+    asked.push(new URL(route.request().url()).search)
+    return route.fulfill({
+      json: { rows: ROWS, total: 3, pages: 1, access: { full: false, signedIn: false } },
+    })
+  })
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/contactos-inmobiliarios-uruguay?operation=rent&department=Montevideo&wa=yes')
+  await expect(page.locator('.lead-desk__table tbody > tr')).toHaveCount(ROWS.length, {
+    timeout: 45_000,
+  })
+  expect(asked[0]).toContain('operation=rent')
+  expect(asked[0]).toContain('department=Montevideo')
+  expect(asked[0]).toContain('wa=yes')
+})
+
+test('sin aporte ofrece desbloquear, y la libreta del celular pide el aporte', async ({ page }) => {
+  await mockApi(page)
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/contactos-inmobiliarios-uruguay')
+  await expect(page.getByTestId('lead-unlock')).toBeVisible({ timeout: 45_000 })
+  await expect(page.getByRole('link', { name: 'Ver los números completos' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Ver el número completo' }).first()).toBeVisible()
+  await page.getByRole('button', { name: /Filtros/ }).click()
+  await page.getByTestId('lead-download').click()
+  await expect(page.getByTestId('lead-download-advertisers')).toBeVisible()
+  await expect(page.getByTestId('lead-download-vcf')).toContainText('Con el aporte')
+})
+
 test('si la API falla, lo dice y deja reintentar', async ({ page }) => {
   await page.route('**/api/property-leads?**', route => route.fulfill({ status: 503, body: '' }))
   await page.setViewportSize({ width: 1280, height: 900 })

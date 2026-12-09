@@ -1,28 +1,61 @@
-// CSV de los leads filtrados. Sin aporte baja con los teléfonos censurados; con aporte, completos.
-// Misma tubería que la tabla: lo que se descarga es lo que se está mirando.
+// Descargas de los leads filtrados: CSV por aviso (por defecto), CSV por anunciante
+// (`format=advertisers`, una fila por teléfono) y libreta para el celular (`format=vcf`, sólo con
+// aporte). Sin aporte los CSV bajan con los teléfonos censurados. Misma tubería que la tabla: lo que
+// se descarga es lo que se está mirando. Ver server/utils/leadExport.ts.
 import { connectDb } from '../../utils/db'
 import { carContactRateOk } from '../../utils/carContacts'
 import { leadAccess } from '../../utils/propertyLeadAccess'
 import { leadPipeline, parseLeadQuery } from '../../utils/propertyLeadQuery'
+import {
+  advertiserCsv,
+  advertiserVcf,
+  csvDocument,
+  exportFormat,
+  groupAdvertisers,
+  sendFile,
+} from '../../utils/leadExport'
 import { LEAD_EXPORT_MAX, maskPhone, type LeadRow } from '../../../utils/propertyLeads'
 import { PropertyContactModel } from '../../models/PropertyContact'
 import { whatsappCell } from '../../utils/leadWhatsapp'
 
 const downloads = new Map<string, { count: number; resetAt: number }>()
 
-const cell = (value: unknown): string => {
-  const text = value === null || value === undefined ? '' : String(value)
-  return `"${text.replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`
-}
-
 const SALE_OR_RENT = { rent: 'alquiler', sale: 'venta' } as const
-const ORIGIN_LABEL = {
+const ORIGIN_LABEL: Record<string, string> = {
   ui_whatsapp: 'whatsapp del aviso',
   ui_call: 'teléfono del aviso',
   page_json: 'respaldo del aviso',
-} as const
+  ml_session: 'Mercado Libre',
+}
+
+const HEADER = [
+  'operacion',
+  'telefono',
+  'censurado',
+  'whatsapp',
+  'origen',
+  'agencia',
+  'anunciante',
+  'titulo',
+  'departamento',
+  'barrio',
+  'tipo',
+  'dormitorios',
+  'precio',
+  'moneda',
+  'leido',
+  'url',
+] as const
 
 export default defineEventHandler(async event => {
+  const format = exportFormat(getQuery(event).format)
+  const access = await leadAccess(event)
+  if (format === 'vcf' && !access.full) {
+    throw createError({
+      statusCode: 403,
+      statusMessage: 'La libreta de contactos se descarga con el aporte sin anuncios.',
+    })
+  }
   const ip = getRequestIP(event, { xForwardedFor: true }) ?? 'anon'
   if (!carContactRateOk(downloads, ip, 10, 3_600_000)) {
     throw createError({
@@ -32,65 +65,65 @@ export default defineEventHandler(async event => {
   }
 
   const query = parseLeadQuery(event)
-  const access = await leadAccess(event)
   await connectDb()
   const [result] = await PropertyContactModel.aggregate<{ rows: LeadRow[] }>(
     leadPipeline(query, null, LEAD_EXPORT_MAX)
   ).exec()
   const rows = result?.rows ?? []
+  const day = new Date().toISOString().slice(0, 10)
 
-  const header = [
-    'operacion',
-    'telefono',
-    'censurado',
-    'whatsapp',
-    'origen',
-    'agencia',
-    'anunciante',
-    'titulo',
-    'departamento',
-    'barrio',
-    'tipo',
-    'dormitorios',
-    'precio',
-    'moneda',
-    'leido',
-    'url',
-  ]
-  const lines = [header.join(';')]
-  for (const row of rows) {
-    lines.push(
-      [
-        SALE_OR_RENT[row.operation] ?? row.operation,
-        cell(access.full ? row.phone : maskPhone(row.phone)),
-        cell(access.full ? 'no' : 'si'),
-        whatsappCell(row.whatsapp),
-        ORIGIN_LABEL[row.origin] ?? row.origin,
-        cell(row.agency),
-        cell(row.sellerType),
-        cell(row.title),
-        cell(row.department),
-        cell(row.neighborhood),
-        cell(row.propertyType),
-        cell(row.bedrooms),
-        cell(row.price),
-        cell(row.currency),
-        cell(row.observedAt),
-        cell(row.url),
-      ]
-        .map(value => (String(value).startsWith('"') ? value : cell(value)))
-        .join(';')
+  if (format !== 'csv') {
+    const advertisers = groupAdvertisers(
+      rows.map(row => ({
+        phone: row.phone,
+        name: row.agency,
+        sellerType: row.sellerType,
+        topic: SALE_OR_RENT[row.operation] ?? row.operation,
+        department: row.department,
+        price: row.price,
+        currency: row.currency,
+        observedAt: row.observedAt,
+        url: row.url,
+        title: row.title,
+        whatsapp: row.whatsapp,
+      }))
+    )
+    if (format === 'vcf') {
+      return sendFile(
+        event,
+        advertiserVcf(advertisers, 'Inmobiliaria'),
+        'text/vcard; charset=utf-8',
+        `contactos-inmobiliarios-${day}.vcf`
+      )
+    }
+    return sendFile(
+      event,
+      advertiserCsv(advertisers, access.full),
+      'text/csv; charset=utf-8',
+      `anunciantes-inmobiliarios-${day}.csv`
     )
   }
 
-  const day = new Date().toISOString().slice(0, 10)
-  setResponseHeader(event, 'cache-control', 'private, no-store')
-  setResponseHeader(event, 'content-type', 'text/csv; charset=utf-8')
-  setResponseHeader(
-    event,
-    'content-disposition',
-    `attachment; filename="contactos-inmobiliarios-${day}.csv"`
+  const body = csvDocument(
+    HEADER,
+    rows.map(row => [
+      SALE_OR_RENT[row.operation] ?? row.operation,
+      access.full ? row.phone : maskPhone(row.phone),
+      access.full ? 'no' : 'si',
+      whatsappCell(row.whatsapp),
+      ORIGIN_LABEL[row.origin] ?? row.origin,
+      row.agency,
+      row.sellerType,
+      row.title,
+      row.department,
+      row.neighborhood,
+      row.propertyType,
+      row.bedrooms,
+      row.price,
+      row.currency,
+      row.observedAt,
+      row.url,
+    ])
   )
-  // BOM: Excel en español abre el archivo en UTF-8 sin romper las tildes.
-  return '\uFEFF' + lines.join('\r\n') + '\r\n'
+  return sendFile(event, body, 'text/csv; charset=utf-8', `contactos-inmobiliarios-${day}.csv`)
 })

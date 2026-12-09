@@ -303,6 +303,15 @@
             </nav>
           </template>
         </FeedControls>
+        <!-- Para quien compra, tasa o financia: la mesa de contactos de viviendas en venta. -->
+        <LeadsCta
+          v-if="locale === 'es'"
+          vertical="viviendas"
+          :filters="{ operation: 'sale', department: query.department }"
+          :context="query.department ? `en venta en ${query.department}` : 'en venta'"
+          placement="venta-viviendas"
+          class="my-6"
+        />
         <section id="sales-coverage" class="sales-directory__coverage">
           <h2>{{ t('coverage') }}</h2>
           <p>{{ t('coverageText') }}</p>

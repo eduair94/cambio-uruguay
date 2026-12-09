@@ -61,6 +61,16 @@
           >
             {{ use.cta }}
           </VBtn>
+          <template v-if="'links' in use">
+            <NuxtLink
+              v-for="link in use.links"
+              :key="link.to"
+              :to="localePath(link.to)"
+              class="cu-link ml-2"
+              data-cta="empresas-contactos"
+              >{{ link.label }}</NuxtLink
+            >
+          </template>
         </li>
       </ul>
 
@@ -213,6 +223,14 @@ const USES = [
   {
     title: 'Productos financieros',
     text: 'Apps, bots y paneles que necesitan el precio real de cada casa y no sólo el oficial.',
+  },
+  {
+    title: 'Prospección comercial',
+    text: 'Los teléfonos de las inmobiliarias, automotoras y particulares que publican viviendas y autos, filtrables por zona, marca y precio, con descarga en CSV y libreta para el celular. Los números completos se abren con el aporte.',
+    links: [
+      { to: '/contactos-inmobiliarios-uruguay', label: 'Contactos inmobiliarios' },
+      { to: '/contactos-autos-uruguay', label: 'Contactos de autos' },
+    ],
   },
 ]
 

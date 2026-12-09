@@ -26,6 +26,11 @@
         Tu cuenta no tiene anuncios hasta el {{ formatDay(summary.until) }}.
       </span>
       <template v-if="store.user?.email">Te mandamos la confirmación por correo.</template>
+      <p class="mt-2 mb-0">
+        Ya podés ver y descargar completos los
+        <NuxtLink to="/contactos-inmobiliarios-uruguay">teléfonos de inmobiliarias</NuxtLink> y los
+        <NuxtLink to="/contactos-autos-uruguay">de quienes venden autos</NuxtLink>.
+      </p>
     </VAlert>
     <VAlert
       v-else-if="returnState === 'pending'"

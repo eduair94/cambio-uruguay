@@ -16,21 +16,40 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
       <VTab value="autos" to="/contactos-autos-uruguay">Autos</VTab>
     </VTabs>
 
-    <VAlert v-if="data && !data.access.full" type="info" variant="tonal" class="mb-4" role="status">
-      <div class="font-weight-bold mb-1">
-        {{
-          data.access.signedIn
-            ? 'Tus números están censurados'
-            : 'Iniciá sesión para ver y descargar'
-        }}
-      </div>
-      <p class="mb-2">{{ CENSOR_NOTE }}</p>
-      <div class="d-flex flex-wrap ga-2">
-        <VBtn v-if="!data.access.signedIn" color="primary" @click="auth.openDialog()">
-          Iniciar sesión
+    <!-- The hook: what the donation unlocks here, measured as a GA4 promotion (slot `lead-desk`). -->
+    <VAlert
+      v-if="data && !data.access.full"
+      ref="unlockPanel"
+      type="info"
+      variant="tonal"
+      class="mb-4"
+      role="status"
+      data-testid="lead-unlock"
+    >
+      <div class="font-weight-bold mb-1">Desbloqueá los números completos</div>
+      <p class="mb-2">{{ CENSOR_NOTE }} Con un aporte único se abre todo:</p>
+      <ul class="cu-list mb-3">
+        <li>los números completos, con copiar y WhatsApp en cada fila;</li>
+        <li>las descargas completas: un aviso por fila o un anunciante por fila, en CSV;</li>
+        <li>la libreta .vcf para importar los contactos en el celular o en Google Contacts;</li>
+        <li>y {{ AD_FREE_MONTHS }} meses sin anuncios en todo el sitio.</li>
+      </ul>
+      <p class="text-body-2 mb-3">
+        Aporte único desde {{ MIN_UYU }} o {{ MIN_USD }}: no es una suscripción y no se renueva
+        solo.
+      </p>
+      <div class="cu-actions">
+        <VBtn
+          color="primary"
+          variant="flat"
+          prepend-icon="mdi-lock-open-variant"
+          :href="offerPath"
+          @click.prevent="unlock('lead-desk')"
+        >
+          Ver los números completos
         </VBtn>
-        <VBtn color="primary" variant="outlined" to="/cuenta/sin-publicidad">
-          Ver los números
+        <VBtn v-if="!data.access.signedIn" variant="outlined" @click="auth.openDialog()">
+          Ya aporté: iniciar sesión
         </VBtn>
       </div>
     </VAlert>
@@ -124,6 +143,13 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
           clearable
           :items="dayOptions"
           label="Leído"
+        />
+        <VSelect
+          v-model="propertyFilters.wa"
+          hide-details
+          clearable
+          :items="waOptions"
+          label="WhatsApp"
         />
       </div>
 
@@ -227,14 +253,47 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
           :items="dayOptions"
           label="Leído"
         />
+        <VSelect
+          v-model="carFilters.wa"
+          hide-details
+          clearable
+          :items="waOptions"
+          label="WhatsApp"
+        />
       </div>
 
       <div class="lead-desk__actions">
         <VBtn v-if="activeFilters" variant="text" @click="clearFilters">Limpiar filtros</VBtn>
         <VSpacer />
-        <VBtn variant="outlined" prepend-icon="mdi-download" :loading="exporting" @click="download">
-          Descargar CSV
-        </VBtn>
+        <VMenu location="bottom end">
+          <template #activator="{ props: menu }">
+            <VBtn
+              v-bind="menu"
+              variant="outlined"
+              prepend-icon="mdi-download"
+              append-icon="mdi-menu-down"
+              :loading="exporting"
+              data-testid="lead-download"
+            >
+              Descargar
+            </VBtn>
+          </template>
+          <VList density="comfortable" max-width="340">
+            <VListItem
+              v-for="option in downloadOptions"
+              :key="option.format"
+              :prepend-icon="option.icon"
+              :title="option.title"
+              :subtitle="option.subtitle"
+              :data-testid="`lead-download-${option.format}`"
+              @click="download(option.format)"
+            >
+              <template v-if="option.locked" #append>
+                <VIcon icon="mdi-lock" size="small" aria-label="Con el aporte" />
+              </template>
+            </VListItem>
+          </VList>
+        </VMenu>
       </div>
     </CollapsibleSection>
 
@@ -243,6 +302,19 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
       <span v-if="!data.access.full" class="text-medium-emphasis"> · teléfonos censurados</span>
     </p>
     <LoadingState v-else-if="!failed" class="lead-desk__count" label="Cargando contactos" />
+
+    <VAlert
+      v-if="downloadError"
+      type="warning"
+      variant="tonal"
+      density="compact"
+      class="mb-4"
+      role="alert"
+      closable
+      @click:close="downloadError = ''"
+    >
+      {{ downloadError }}
+    </VAlert>
 
     <VAlert v-if="failed" type="warning" variant="tonal" class="mb-4" role="alert">
       No se pudieron leer los contactos.
@@ -328,6 +400,26 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
           <span class="lead-phone__value" :class="{ 'is-masked': item.masked }">{{
             item.phone
           }}</span>
+          <VIcon
+            v-if="item.masked && item.whatsapp === true"
+            icon="mdi-whatsapp"
+            size="small"
+            color="success"
+            class="ms-1"
+            aria-label="Tiene WhatsApp"
+            title="Tiene WhatsApp"
+          />
+          <VBtn
+            v-if="item.masked"
+            icon="mdi-lock-open-variant-outline"
+            size="x-small"
+            variant="text"
+            color="primary"
+            :href="offerPath"
+            aria-label="Ver el número completo"
+            title="Ver el número completo"
+            @click.prevent="unlock('lead-desk-row')"
+          />
           <template v-if="!item.masked">
             <VBtn
               icon="mdi-content-copy"
@@ -373,6 +465,10 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
 
 <script setup lang="ts">
 import { VDataTableServer, VPagination } from 'vuetify/components'
+import { AD_FREE_AMOUNTS, AD_FREE_MONTHS, formatAdFreeAmount } from '~/utils/adFree'
+import { promotionParams, type AdFreeSlot } from '~/utils/adFreeFunnel'
+import { observeFirstImpression } from '~/utils/newsletterFunnel'
+import { LEAD_FILTER_KEYS, type LeadExportFormat } from '~/utils/propertyLeads'
 
 const props = defineProps<{ vertical: 'viviendas' | 'autos'; eyebrow: string }>()
 
@@ -386,6 +482,8 @@ interface DeskData {
 
 const CENSOR_NOTE =
   'Se ve el prefijo y los últimos dígitos, suficiente para reconocer un número que ya tenés.'
+const MIN_UYU = formatAdFreeAmount(AD_FREE_AMOUNTS.mercadopago.min, 'UYU')
+const MIN_USD = formatAdFreeAmount(AD_FREE_AMOUNTS.paypal.min, 'USD')
 
 const COPY = {
   viviendas: {
@@ -401,10 +499,15 @@ const copy = computed(() => COPY[props.vertical])
 
 const auth = useAuthStore()
 const { authFetch } = useAuthFetch()
+const route = useRoute()
+const router = useRouter()
+const track = useTrack()
+const { offerPath, start } = useAdFreeOffer()
 const data = ref<DeskData | null>(null)
 const pending = ref(false)
 const failed = ref(false)
 const exporting = ref(false)
+const downloadError = ref('')
 const page = ref(1)
 const perPage = ref(25)
 const sortBy = ref<{ key: string; order: 'asc' | 'desc' }[]>([{ key: 'observedAt', order: 'desc' }])
@@ -423,6 +526,7 @@ const emptyPropertyFilters = () => ({
   sellerType: '',
   origin: '',
   days: '',
+  wa: '',
 })
 const emptyCarFilters = () => ({
   q: '',
@@ -441,10 +545,44 @@ const emptyCarFilters = () => ({
   department: '',
   origin: '',
   days: '',
+  wa: '',
 })
 const propertyFilters = reactive(emptyPropertyFilters())
 const carFilters = reactive(emptyCarFilters())
 const filters = computed(() => (props.vertical === 'viviendas' ? propertyFilters : carFilters))
+
+// Los filtros viven en la URL: los directorios enlazan la mesa ya filtrada (`leadDeskLink`) y una
+// búsqueda se comparte copiando la dirección. Sólo se leen las claves de la vertical.
+const NUMERIC_KEYS = new Set([
+  'bedrooms',
+  'priceMin',
+  'priceMax',
+  'yearMin',
+  'yearMax',
+  'kmMax',
+  'days',
+])
+function filtersFromRoute() {
+  const target = filters.value as Record<string, unknown>
+  for (const key of LEAD_FILTER_KEYS[props.vertical]) {
+    const raw = route.query[key]
+    const value = typeof raw === 'string' ? raw.trim().slice(0, 80) : ''
+    if (!value || !(key in target)) continue
+    const number = Number(value)
+    target[key] = NUMERIC_KEYS.has(key) ? (Number.isFinite(number) ? number : '') : value
+  }
+}
+filtersFromRoute()
+function syncRoute() {
+  const query: Record<string, string> = {}
+  for (const [key, value] of Object.entries(filters.value)) {
+    if (value !== '' && value !== null) query[key] = String(value)
+  }
+  const same =
+    Object.keys(query).length === Object.keys(route.query).length &&
+    Object.entries(query).every(([key, value]) => route.query[key] === value)
+  if (!same) void router.replace({ query }).catch(() => {})
+}
 
 const operationOptions = [
   { title: 'Alquiler', value: 'rent' },
@@ -521,6 +659,11 @@ const bodyOptions = [
   'coupe',
   'cabriolet',
 ].map(value => ({ title: value, value }))
+const waOptions = [
+  { title: 'Con WhatsApp', value: 'yes' },
+  { title: 'Sin WhatsApp', value: 'no' },
+  { title: 'Sin verificar', value: 'unknown' },
+]
 const dayOptions = [
   { title: 'Últimas 24 h', value: 1 },
   { title: 'Últimos 7 días', value: 7 },
@@ -610,6 +753,7 @@ async function load() {
 }
 function apply() {
   page.value = 1
+  syncRoute()
   void load()
 }
 function clearFilters() {
@@ -638,18 +782,83 @@ async function copyPhone(phone: string) {
     // sin clipboard queda el enlace de WhatsApp
   }
 }
-async function download() {
+// The offer, from the panel, a censored number or a locked download: same promotion, its own slot.
+function unlock(slot: AdFreeSlot) {
+  start(slot, { content_path: route.path })
+}
+const unlockPanel = ref<{ $el?: Element } | null>(null)
+let stopImpression: (() => void) | null = null
+watch(unlockPanel, panel => {
+  stopImpression?.()
+  const el = panel?.$el
+  stopImpression = el
+    ? observeFirstImpression(el, () => track('view_promotion', promotionParams('lead-desk')))
+    : null
+})
+
+const downloadOptions = computed(() => {
+  const full = data.value?.access.full === true
+  return [
+    {
+      format: 'csv' as const,
+      icon: 'mdi-file-delimited-outline',
+      title: 'Un aviso por fila (CSV)',
+      subtitle: full ? 'Lo filtrado, hasta 5.000 avisos' : 'Con los teléfonos censurados',
+      locked: false,
+    },
+    {
+      format: 'advertisers' as const,
+      icon: 'mdi-account-group-outline',
+      title: 'Un anunciante por fila (CSV)',
+      subtitle: 'Cuántos avisos publica, dónde y a qué precios',
+      locked: false,
+    },
+    {
+      format: 'vcf' as const,
+      icon: 'mdi-card-account-phone-outline',
+      title: 'Libreta para el celular (.vcf)',
+      subtitle: full ? 'Se importa en el celular o en Google Contacts' : 'Con el aporte',
+      locked: !full,
+    },
+  ]
+})
+
+const FILE = {
+  csv: { type: 'text/csv;charset=utf-8', name: 'contactos', ext: 'csv' },
+  advertisers: { type: 'text/csv;charset=utf-8', name: 'anunciantes', ext: 'csv' },
+  vcf: { type: 'text/vcard;charset=utf-8', name: 'contactos', ext: 'vcf' },
+} as const
+async function download(format: LeadExportFormat) {
+  if (format === 'vcf' && data.value?.access.full !== true) {
+    unlock('lead-desk-download')
+    return
+  }
   exporting.value = true
+  downloadError.value = ''
   try {
-    const csv = await authFetch<string>(`${apiBase.value}/export?${params()}`, {
+    const query = params()
+    query.set('format', format)
+    const body = await authFetch<string>(`${apiBase.value}/export?${query}`, {
       responseType: 'text',
     })
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+    const file = FILE[format]
+    const url = URL.createObjectURL(new Blob([body], { type: file.type }))
     const link = document.createElement('a')
     link.href = url
-    link.download = `contactos-${props.vertical}-${new Date().toISOString().slice(0, 10)}.csv`
+    link.download = `${file.name}-${props.vertical}-${new Date().toISOString().slice(0, 10)}.${file.ext}`
     link.click()
     URL.revokeObjectURL(url)
+    track('lead_download', {
+      lead_vertical: props.vertical,
+      lead_format: format,
+      lead_full: data.value?.access.full === true ? 'yes' : 'no',
+    })
+  } catch (error) {
+    const status = (error as { statusCode?: number; status?: number })?.statusCode
+    downloadError.value =
+      status === 429
+        ? 'Llegaste al tope de 10 descargas por hora. Probá de nuevo en un rato.'
+        : 'No se pudo descargar. Probá de nuevo.'
   } finally {
     exporting.value = false
   }
@@ -677,6 +886,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   ++request
   clearTimeout(typing)
+  stopImpression?.()
 })
 </script>
 
