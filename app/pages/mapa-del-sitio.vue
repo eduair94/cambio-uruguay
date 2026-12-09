@@ -12,7 +12,8 @@
         </p>
       </header>
 
-      <!-- `seccion-<id>`: the footer's "see all" link of each section lands here (utils/footerNav.ts). -->
+      <!-- `seccion-<id>`: until 2026-12-09 the "see all" links of the menus and the footer
+           landed here; they now open /paginas/<tema>, and the anchors stay for old links. -->
       <section
         v-for="section in sections"
         :id="sitemapSectionAnchor(section.id)"

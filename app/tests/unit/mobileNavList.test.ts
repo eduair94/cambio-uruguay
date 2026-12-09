@@ -11,7 +11,7 @@ import { compileScript, parse } from '@vue/compiler-sfc'
 import ts from 'typescript'
 import * as vue from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import * as footerNav from '../../utils/footerNav'
+import * as sitePages from '../../utils/sitePages'
 import * as sectionPicks from '../../utils/sectionPicks'
 import { NAV_CLUSTERS, NAV_SECTIONS } from '../../utils/siteNav'
 import { createSpaLinkHandler } from '../../utils/spaLinks'
@@ -52,7 +52,7 @@ function mountMenu(path: string, { prefix = '' } = {}) {
       if (name === 'vue') return vue
       if (name === '~/utils/siteNav') return { NAV_CLUSTERS, NAV_SECTIONS }
       if (name === '~/utils/sectionPicks') return sectionPicks
-      if (name === '~/utils/footerNav') return footerNav
+      if (name === '~/utils/sitePages') return sitePages
       if (name === '~/utils/spaLinks') return { createSpaLinkHandler }
       throw new Error(`Unexpected import: ${name}`)
     },
@@ -149,12 +149,12 @@ describe('el menú del teléfono, sin componentes de lista de Vuetify', () => {
       const picks = sectionPicks.sectionPicks(section, sectionPicks.MENU_PICKS, e => !e.primary)
       const hrefs = [...list.querySelectorAll('a[href]')].map(a => a.getAttribute('href'))
       expect(hrefs.slice(0, picks.length), section.id).toEqual(picks.map(e => e.to))
-      const seeAll = `/mapa-del-sitio#${footerNav.sitemapSectionAnchor(section.id)}`
+      const seeAll = sitePages.sitePagesPath(section.id)
       const more = section.entries.filter(e => e.to && !e.primary).length > picks.length
       expect(hrefs.includes(seeAll), section.id).toBe(more)
       expect(hrefs.length, section.id).toBe(picks.length + (more ? 1 : 0))
     }
-    // Lo que el panel no muestra sigue a un toque: el mapa del sitio lo lista entero.
+    // Lo que el panel no muestra sigue a un toque: la página del tema (/paginas/<tema>) lo lista entero.
     expect(root.querySelectorAll('a[href]').length).toBeLessThan(150)
   })
 

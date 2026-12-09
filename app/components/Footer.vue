@@ -93,7 +93,7 @@
         </div>
 
         <!-- Link directory: a few picked pages per NAV_SECTIONS section, and a link to the rest of
-             that section on /mapa-del-sitio (utils/footerNav.ts says why and how they are picked:
+             that section on its own page, /paginas/<tema> (utils/footerNav.ts says why and how they are picked:
              printing all 279 entries made the footer 5,578 px tall and nobody navigated with it).
              Plain anchors + one delegated click handler, not NuxtLink: see utils/spaLinks.ts. -->
         <!-- En el teléfono las secciones son un acordeón de Vuetify CERRADO (regla del sitio:
@@ -212,11 +212,8 @@
 
 <script setup lang="ts">
 import { NAV_SECTIONS } from '~/utils/siteNav'
-import {
-  footerSections as pickFooterSections,
-  sitemapSectionAnchor,
-  type FooterSection,
-} from '~/utils/footerNav'
+import { footerSections as pickFooterSections, type FooterSection } from '~/utils/footerNav'
+import { sitePagesPath } from '~/utils/sitePages'
 import { createSpaLinkHandler } from '~/utils/spaLinks'
 import { siteFeedbackMessages } from '~/utils/siteFeedbackMessages'
 
@@ -308,10 +305,11 @@ useHead({
   ],
 })
 
-// A few picked pages per section; the rest are one click away on /mapa-del-sitio. Internal routes
-// only: the external links have their own icon row above.
+// A few picked pages per section; the rest are one click away on the section's own page,
+// /paginas/<tema> (utils/sitePages.ts). Internal routes only: the external links have their own
+// icon row above.
 const footerSections = pickFooterSections(NAV_SECTIONS)
-const seeAllHref = (id: string) => `${localePath('/mapa-del-sitio')}#${sitemapSectionAnchor(id)}`
+const seeAllHref = (id: string) => localePath(sitePagesPath(id))
 const seeAllLabel = (section: FooterSection) =>
   fbT('footer.seeAllLabel', { n: section.total, section: t(section.titleKey) })
 </script>

@@ -8,9 +8,10 @@
 //
 // The pattern every large site converges on (and NN/G's "Footers 101": the full map belongs on its
 // own page once a site passes ~25 pages, the footer keeps the top two levels): each section shows
-// a handful of hand-picked pages and links to its part of /mapa-del-sitio for the rest. Crawlers
-// lose nothing — /mapa-del-sitio lists every entry plus the catalogue leaves, and it is one click
-// from every page — and the section anchors (`seccion-<id>`) make "the rest" one click too.
+// a handful of hand-picked pages and links to the section's own page for the rest
+// (/paginas/<tema>, `utils/sitePages.ts`, since 2026-12-09; it was its part of /mapa-del-sitio).
+// Crawlers lose nothing — /mapa-del-sitio still lists every entry plus the catalogue leaves, one
+// click from every page, and each section page lists all of its entries.
 //
 // The picks are the topic's key pages (utils/sectionPicks.ts), shared with the «Más» panel and the
 // phone drawer. On 2026-12-08 the twelve sections became seventeen topics, so the footer shows four

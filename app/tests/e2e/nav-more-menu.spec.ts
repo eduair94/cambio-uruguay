@@ -77,10 +77,7 @@ for (const width of [1280, 1440, 1920]) {
         'href',
         '/alquileres-uruguay'
       )
-      await expect(pane.locator('.nav-more__all')).toHaveAttribute(
-        'href',
-        '/mapa-del-sitio#seccion-housing'
-      )
+      await expect(pane.locator('.nav-more__all')).toHaveAttribute('href', '/paginas/vivienda')
       await shot(page, `desktop-${width}-housing`)
 
       // Hovering a topic selects it after a short pause.
@@ -123,13 +120,16 @@ test.describe('desktop keyboard and dark theme', () => {
     await expect(panel(page)).toBeHidden()
   })
 
-  test('«Ver las N páginas» lands on the topic in the site map', async ({ page }) => {
+  test('«Ver las N páginas» opens the topic page, ordered by attention', async ({ page }) => {
     await visit(page, '/factura-de-ute-uruguay')
     await openMore(page)
     await expect(tab(page, 'claims')).toHaveAttribute('aria-selected', 'true')
     await page.locator('#nav-more-panel .nav-more__all').click()
-    await expect(page).toHaveURL(/\/mapa-del-sitio#seccion-claims$/)
-    await expect(page.locator('#seccion-claims')).toBeVisible()
+    await expect(page).toHaveURL(/\/paginas\/servicios-y-reclamos$/)
+    await expect(page.locator('h1')).toHaveText('Servicios y reclamos')
+    await expect(
+      page.locator('[data-testid="site-pages"] a[href="/factura-de-ute-uruguay"]')
+    ).toHaveCount(1)
   })
 })
 
@@ -210,7 +210,7 @@ for (const size of DRAWER_SIZES) {
         )
         await expect(housing.locator('.mobile-nav__all')).toHaveAttribute(
           'href',
-          '/mapa-del-sitio#seccion-housing'
+          '/paginas/vivienda'
         )
 
         // Nothing wider than the drawer.

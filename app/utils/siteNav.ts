@@ -5595,6 +5595,23 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         keywords: ['mapa del sitio', 'sitemap', 'todas las paginas', 'indice'],
       },
       {
+        // Las páginas de cada tema por atención (`utils/sitePages.ts`); cada tema tiene la suya en
+        // /paginas/<tema> (ruta dinámica, la lista el sitemap).
+        to: '/paginas',
+        labelKey: 'nav.sitePages',
+        icon: 'mdi-view-grid-outline',
+        priority: 0.5,
+        changefreq: 'daily',
+        keywords: [
+          'paginas',
+          'todas las paginas',
+          'por tema',
+          'temas',
+          'mas visitadas',
+          'secciones',
+        ],
+      },
+      {
         to: '/estadisticas-del-sitio',
         labelKey: 'siteStats.nav',
         icon: 'mdi-chart-timeline-variant',
@@ -5864,6 +5881,8 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'sucursales/[origin]/[[location]]': 'houses',
   'sillas-escritorio-uruguay/[slug]': 'news',
   'temas/[slug]': 'learn',
+  // Las páginas de cada tema del menú, por atención (`utils/sitePages.ts`).
+  'paginas/[tema]': 'site',
   // El informe mensual congelado del termómetro del mercado; misma sección que su portada.
   'termometro-del-mercado-uruguay/[mes]': 'consumer',
   'videos-de-economia-uruguay/[tema]': 'news',

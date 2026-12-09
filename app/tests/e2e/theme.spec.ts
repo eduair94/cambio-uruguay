@@ -143,7 +143,7 @@ test.describe('theme switcher', () => {
     await rentalsLink.focus()
     await expect(rentalsLink).toBeFocused()
     await expect(rentalsLink).toBeInViewport()
-    const seeAll = footer.locator('a.cu-footer__more[href="/mapa-del-sitio#seccion-consumer"]')
+    const seeAll = footer.locator('a.cu-footer__more[href="/paginas/precios-y-productos"]')
     await expect(seeAll).toBeVisible()
     expect(await footer.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(
       true

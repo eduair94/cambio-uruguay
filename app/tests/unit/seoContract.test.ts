@@ -296,6 +296,10 @@ const NOINDEXED = [
   'oportunidades-inmobiliarias-uruguay.vue',
   // Los hilos de Reddit para contestar: pública por enlace y noindex (casi todo es texto de Reddit).
   'oportunidades-reddit.vue',
+  // Las páginas de cada tema por atención (9/12/2026): se indexan en su URL limpia; una búsqueda,
+  // un filtro o el orden A–Z se salen, como /guias.
+  'paginas/[tema].vue',
+  'paginas/index.vue',
   // La ficha por articulo del SIPC es INDEXABLE cuando la muestra alcanza; opta
   // por salir solo cuando menos de 30 locales del pais declaran ese articulo,
   // porque ahi la pagina no puede prometer la comparacion que promete su titulo.

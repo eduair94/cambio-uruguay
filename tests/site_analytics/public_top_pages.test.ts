@@ -9,6 +9,7 @@ import {
   PUBLIC_AI,
   PUBLIC_EXCLUDED_PATHS,
   PUBLIC_GUIDES,
+  PUBLIC_PAGE_ORDER,
   PUBLIC_PAGES,
   PUBLIC_RISING,
   publicGuideOrder,
@@ -319,5 +320,30 @@ describe("guideOrder: el orden «más leídas» de /guias", () => {
 
   it("un ranking guardado antes del campo publica la lista vacía", () => {
     expect(buildPublicTopPages(ranking([row("/", [382, 415, 247, 232])])).guideOrder).toEqual([]);
+  });
+});
+
+describe("pageOrder: el orden de las páginas de cada tema (/paginas/<tema>)", () => {
+  it("lista sólo rutas publicables, en el orden del puesto, y ninguna cifra", () => {
+    const doc = buildPublicTopPages(
+      ranking([
+        row("/", [400, 400, 400, 400]),
+        row("/estadisticas-por-pagina", [300, 300, 300, 300]),
+        row("/en/pizarra", [250, 250, 250, 250]),
+        row("/alquileres/una-ficha", [200, 200, 200, 200]),
+        row("/pizarra", [100, 100, 100, 100]),
+        row("/historico", [150, 150, 150, 150]),
+      ])
+    );
+    expect(doc.pageOrder).toEqual(["/", "/historico", "/pizarra"]);
+    expect(doc.pageOrder).toEqual(doc.pages.map((p) => p.path));
+    expect(doc.pageOrder.every((p) => typeof p === "string")).toBe(true);
+  });
+
+  it("llega más lejos que la lista principal, hasta su propio tope", () => {
+    const doc = buildPublicTopPages(ranking(many(PUBLIC_PAGE_ORDER + 20)));
+    expect(doc.pages).toHaveLength(PUBLIC_PAGES);
+    expect(doc.pageOrder).toHaveLength(PUBLIC_PAGE_ORDER);
+    expect(doc.pageOrder.slice(0, PUBLIC_PAGES)).toEqual(doc.pages.map((p) => p.path));
   });
 });

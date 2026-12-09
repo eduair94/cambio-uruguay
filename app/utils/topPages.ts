@@ -66,6 +66,8 @@ export interface TopPagesSnapshot {
   guides?: TopPageRow[]
   /** Slugs de las guías, de la más leída a la menos (desde 2026-12-03). Sólo el orden. */
   guideOrder?: string[]
+  /** Rutas publicables, de la más visitada a la menos (desde 2026-12-09). Sólo el orden. */
+  pageOrder?: string[]
 }
 
 export interface Topic {
