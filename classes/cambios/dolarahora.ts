@@ -16,8 +16,8 @@ const SESSION_COOKIE_NAME = "auth_user";
 // Firebase refresh token of the scraping account (airaudoeduardo@gmail.com,
 // authorized 2026-12-08). It only mints tokens for the `dolarahoruy` Firebase
 // project, so it is safe in the public repo; DOLAR_AHORA_REFRESH_TOKEN in the
-// environment (or a newer token in the session cache) overrides it after a
-// revocation.
+// environment overrides it after a revocation. The session cache never stores
+// it: a token cached there would outlive the one a later deploy ships here.
 const DEFAULT_REFRESH_TOKEN =
   "AMf-vBzux0cz167jYtk68loVuVh1ux3bJFNurxY8UKLD24S5D-WsvyzZQSCLQFIq4RHZKfY0YfVQ2H9RzUKhNDsA6KypXM-7VcKMKQfYWqoZPLGc3e4iMH6BwN8Wv7Kb1dRun4lxQqg101sXQleE3kLms0gBL5ueMReiVwhlAe_3VvBCMelCqA3M1s3EudBqCBLGtDbLJxmNoEV7iRAj2vfUPt7gpMXWpBnIvCchNgvY-74uSNeQVCWANfOQUvZ3VbZ8Fp8LE8E3UPA2SI7s7D5m8VA65BqsUigcGn4AMv50zUv6fQiVbX9VD8CYbZqLWjESsyfqpvHOVL7ys3iG5SWPPLYhZd_WI5bJs356E1K0ml538-Hh35YiOnEAzc6BIyRPHRVt-UYQVQabx_jWUFD20tQyZ_V_sugaJDsvBIFy1pj-6X9w690GkG7inNHPyrLPOAQju7H_";
 
@@ -102,7 +102,8 @@ const BROWSER_HEADERS = {
   "X-Requested-With": "XMLHttpRequest",
 };
 
-function parseMoney(value: string): number {
+/** Parses an Uruguayan money string ("39,07", "1.234,5", "$40,7"). */
+export function parseUyMoney(value: string): number {
   const compact = value.replace(/[^\d,.-]/g, "");
   const comma = compact.lastIndexOf(",");
   const dot = compact.lastIndexOf(".");
@@ -115,7 +116,7 @@ function parseMoney(value: string): number {
 
 function labelledMoney(cardText: string, label: "Compra" | "Venta"): number {
   const match = cardText.match(new RegExp(`${label}\\s*\\$?\\s*([\\d.,]+)`, "i"));
-  return match ? parseMoney(match[1]) : Number.NaN;
+  return match ? parseUyMoney(match[1]) : Number.NaN;
 }
 
 export function parseDolarAhoraUsdRate(
@@ -147,16 +148,28 @@ export function parseDolarAhoraUsdRate(
   }
   if (card.length === 0) return null;
 
-  // A locked card renders its value spans empty, so NaN here is the lock signal.
-  const buyText = card.find(".rate-col-buy .rate-value").first().text();
-  const sellText = card.find(".rate-col-sell .rate-value").first().text();
-  let buy = buyText ? parseMoney(buyText) : Number.NaN;
-  let sell = sellText ? parseMoney(sellText) : Number.NaN;
+  // A locked card has no numbers to read; never fall through to its text.
+  if (card.hasClass("rate-card--locked")) return null;
 
-  if (!Number.isFinite(buy) || !Number.isFinite(sell)) {
-    const text = card.text().replace(/\s+/g, " ").trim();
-    if (!Number.isFinite(buy)) buy = labelledMoney(text, "Compra");
-    if (!Number.isFinite(sell)) sell = labelledMoney(text, "Venta");
+  let buy = Number.NaN;
+  let sell = Number.NaN;
+  const buyCol = card.find(".rate-col-buy .rate-value").first();
+  const sellCol = card.find(".rate-col-sell .rate-value").first();
+  if (buyCol.length > 0 || sellCol.length > 0) {
+    // Current markup: the columns are the only source. The label fallback
+    // would otherwise reach the "Último cambio" block and publish the
+    // previous value ("Compra $40,75 → $40,7") when a column is empty.
+    const buyText = buyCol.text().trim();
+    const sellText = sellCol.text().trim();
+    if (buyText) buy = parseUyMoney(buyText);
+    if (sellText) sell = parseUyMoney(sellText);
+  } else {
+    // Older markup without columns: read the labels, minus any history block.
+    const scope = card.clone();
+    scope.find(".rate-history").remove();
+    const text = scope.text().replace(/\s+/g, " ").trim();
+    buy = labelledMoney(text, "Compra");
+    sell = labelledMoney(text, "Venta");
   }
 
   if (
@@ -175,7 +188,16 @@ export function parseDolarAhoraUsdRate(
 type Session = {
   cookie?: string;
   refreshToken?: string;
+  /**
+   * When DólarAhora last refused to authenticate us (revoked/expired refresh
+   * token, rejected session, or a fresh session whose cards stay locked).
+   * Network errors and 5xx never set it.
+   */
+  authFailedAt?: number;
 };
+
+/** After a refusal, wait this long before asking Firebase again. */
+const AUTH_COOLDOWN_MS = 6 * 60 * 60 * 1000;
 
 let session: Session | null = null;
 
@@ -195,9 +217,11 @@ function loadSession(): Session {
   try {
     const file = sessionFilePath();
     if (fs.existsSync(file)) {
-      stored = JSON.parse(fs.readFileSync(file, "utf8")) as Session;
+      const parsed = JSON.parse(fs.readFileSync(file, "utf8"));
+      if (parsed && typeof parsed === "object") stored = parsed;
     }
   } catch (error) {
+    // A torn or hand-edited file only costs a new session, never the sync.
     console.warn(
       "DólarAhora: could not read the session cache",
       (error as Error).message
@@ -206,31 +230,68 @@ function loadSession(): Session {
 
   session = {
     cookie:
-      envCookie || (typeof stored.cookie === "string" ? stored.cookie : undefined),
-    refreshToken:
-      envToken ||
-      (typeof stored.refreshToken === "string" ? stored.refreshToken : undefined) ||
-      DEFAULT_REFRESH_TOKEN,
+      envCookie ||
+      (typeof stored.cookie === "string" && stored.cookie
+        ? stored.cookie
+        : undefined),
+    // A refresh token cached by an older build is ignored on purpose.
+    refreshToken: envToken || DEFAULT_REFRESH_TOKEN,
+    authFailedAt:
+      typeof stored.authFailedAt === "number" &&
+      Number.isFinite(stored.authFailedAt)
+        ? stored.authFailedAt
+        : undefined,
   };
   return session;
 }
 
+/**
+ * Writes the cache atomically (temp file + rename) so currency-sync and any
+ * other process reading it never see half a JSON document, and keeps it 0600
+ * even when an older file was created with laxer permissions.
+ */
 function storeSession(): void {
+  const file = sessionFilePath();
+  const temp = `${file}.${process.pid}.tmp`;
   try {
-    const cache: Session = {
+    const cache: Omit<Session, "refreshToken"> = {
       cookie: session?.cookie,
-      refreshToken: session?.refreshToken,
+      authFailedAt: session?.authFailedAt,
     };
-    fs.writeFileSync(sessionFilePath(), JSON.stringify(cache), {
+    fs.writeFileSync(temp, JSON.stringify(cache), {
       encoding: "utf8",
       mode: 0o600,
     });
+    fs.renameSync(temp, file);
+    try {
+      fs.chmodSync(file, 0o600);
+    } catch {
+      /* Windows dev boxes: permissions are advisory there */
+    }
   } catch (error) {
+    try {
+      fs.unlinkSync(temp);
+    } catch {
+      /* nothing to clean */
+    }
     console.warn(
       "DólarAhora: could not cache the session",
       (error as Error).message
     );
   }
+}
+
+function markAuthFailure(reason: string): void {
+  session = { ...loadSession(), authFailedAt: Date.now() };
+  storeSession();
+  console.warn(
+    `DólarAhora: ${reason}; not retrying the login for ${AUTH_COOLDOWN_MS / 3_600_000} h`
+  );
+}
+
+function inAuthCooldown(): boolean {
+  const failedAt = loadSession().authFailedAt;
+  return failedAt !== undefined && Date.now() - failedAt < AUTH_COOLDOWN_MS;
 }
 
 function authCookieFrom(setCookie: unknown): string | null {
@@ -246,6 +307,11 @@ function authCookieFrom(setCookie: unknown): string | null {
   return null;
 }
 
+/** A 4xx (other than 408/429) is a verdict on our credentials, not an outage. */
+function isRefusal(status: number): boolean {
+  return status >= 400 && status < 500 && status !== 408 && status !== 429;
+}
+
 /**
  * Trades the stored Firebase refresh token for a fresh ID token and then for
  * the site's own 30-day session cookie. DólarAhora hides six of the seven
@@ -253,6 +319,8 @@ function authCookieFrom(setCookie: unknown): string | null {
  * ever reads BROU.
  */
 async function createSession(): Promise<string | null> {
+  if (inAuthCooldown()) return null;
+
   const refreshToken = loadSession().refreshToken;
   if (!refreshToken) {
     console.warn(
@@ -278,15 +346,26 @@ async function createSession(): Promise<string | null> {
       }
     );
 
-    const tokenPayload =
-      typeof tokenResponse.data === "string"
-        ? JSON.parse(tokenResponse.data)
-        : tokenResponse.data;
+    let tokenPayload: { id_token?: unknown } | undefined;
+    try {
+      tokenPayload =
+        typeof tokenResponse.data === "string"
+          ? JSON.parse(tokenResponse.data)
+          : tokenResponse.data;
+    } catch {
+      tokenPayload = undefined;
+    }
     const idToken = tokenPayload?.id_token;
     if (tokenResponse.status !== 200 || typeof idToken !== "string") {
-      console.warn(
-        `DólarAhora: token refresh failed with HTTP ${tokenResponse.status}`
-      );
+      if (isRefusal(tokenResponse.status)) {
+        markAuthFailure(
+          `Firebase refused the refresh token (HTTP ${tokenResponse.status})`
+        );
+      } else {
+        console.warn(
+          `DólarAhora: token refresh failed with HTTP ${tokenResponse.status}`
+        );
+      }
       return null;
     }
 
@@ -307,16 +386,23 @@ async function createSession(): Promise<string | null> {
 
     const cookie = authCookieFrom(sessionResponse.headers?.["set-cookie"]);
     if (sessionResponse.status !== 200 || !cookie) {
-      console.warn(
-        `DólarAhora: session creation failed with HTTP ${sessionResponse.status}`
-      );
+      if (isRefusal(sessionResponse.status)) {
+        markAuthFailure(
+          `the site refused the session (HTTP ${sessionResponse.status})`
+        );
+      } else {
+        console.warn(
+          `DólarAhora: session creation failed with HTTP ${sessionResponse.status}`
+        );
+      }
       return null;
     }
 
-    session = { ...loadSession(), cookie };
+    session = { ...loadSession(), cookie, authFailedAt: undefined };
     storeSession();
     return cookie;
   } catch (error) {
+    // Transport failure: no cooldown, the next run simply tries again.
     console.warn(
       "DólarAhora: could not authenticate the session",
       (error as Error).message
@@ -325,56 +411,82 @@ async function createSession(): Promise<string | null> {
   }
 }
 
+type CardsResponse = { status: number; html: string | null };
+
+async function requestCards(cookie: string | null): Promise<CardsResponse | null> {
+  try {
+    const response = await axios.get(DOLAR_AHORA_CARDS_URL, {
+      params: {
+        institutions: DOLAR_AHORA_INSTITUTIONS.join(","),
+        order_field: "buy",
+        order_direction: "desc",
+      },
+      headers: cookie ? { ...BROWSER_HEADERS, Cookie: cookie } : BROWSER_HEADERS,
+      timeout: 20000,
+      validateStatus: () => true,
+    });
+    return {
+      status: response.status,
+      html: typeof response.data === "string" ? response.data : null,
+    };
+  } catch (error) {
+    console.warn(
+      "DólarAhora: could not fetch the quotation cards",
+      (error as Error).message
+    );
+    return null;
+  }
+}
+
+function isUnlocked(response: CardsResponse | null): boolean {
+  return (
+    response?.status === 200 &&
+    response.html !== null &&
+    response.html.includes("rate-card") &&
+    !response.html.includes("rate-card--locked")
+  );
+}
+
+/**
+ * Whether the answer says our session is missing or stale: the six locked
+ * cards come back as empty spans under HTTP 200, and an expired cookie lands
+ * on the login page (200 after the redirect) or a 401/403. A 5xx, a 429 or a
+ * timeout is the site being down, which a new login would not fix.
+ */
+function needsSession(response: CardsResponse): boolean {
+  return response.status === 200 || response.status === 401 || response.status === 403;
+}
+
+function readableHtml(response: CardsResponse | null): string | null {
+  return response?.status === 200 ? response.html : null;
+}
+
 async function fetchCardsHtml(): Promise<string | null> {
-  const current = loadSession();
-  let cookie = current.cookie || (await createSession());
-  if (!cookie) return null;
-
-  type CardsResponse = { status: number; html: string | null };
-
-  const request = async (usingCookie: string): Promise<CardsResponse | null> => {
-    try {
-      const response = await axios.get(DOLAR_AHORA_CARDS_URL, {
-        params: {
-          institutions: DOLAR_AHORA_INSTITUTIONS.join(","),
-          order_field: "buy",
-          order_direction: "desc",
-        },
-        headers: { ...BROWSER_HEADERS, Cookie: usingCookie },
-        timeout: 20000,
-        validateStatus: () => true,
-      });
-      return {
-        status: response.status,
-        html: typeof response.data === "string" ? response.data : null,
-      };
-    } catch (error) {
-      console.warn(
-        "DólarAhora: could not fetch the quotation cards",
-        (error as Error).message
-      );
-      return null;
+  const stored = loadSession().cookie;
+  const minted = stored ? null : await createSession();
+  const first = await requestCards(stored || minted);
+  if (isUnlocked(first)) return first!.html;
+  // A transport failure or an outage is not a session problem.
+  if (!first || !needsSession(first)) return readableHtml(first);
+  if (minted) {
+    if (first.status === 200) {
+      markAuthFailure("a fresh session still sees locked cards");
     }
-  };
+    return readableHtml(first);
+  }
 
-  const first = await request(cookie);
-  const unlocked =
-    first?.status === 200 &&
-    first.html !== null &&
-    first.html.includes("rate-card") &&
-    !first.html.includes("rate-card--locked");
-  if (unlocked) return first.html;
-  // A transport failure is not a session problem; the next run will retry.
-  if (!first) return null;
+  const cookie = await createSession();
+  // No new session (cooldown or refusal): BROU still reads from the locked page.
+  if (!cookie) return readableHtml(first);
 
-  // The six locked cards come back as empty spans under HTTP 200, so the lock
-  // has to be read out of the markup rather than a status code. An expired
-  // session lands here too (login redirect / 401).
-  cookie = await createSession();
-  if (!cookie) return first.html;
-
-  const second = await request(cookie);
-  return second?.html || first.html;
+  const second = await requestCards(cookie);
+  if (isUnlocked(second)) return second!.html;
+  if (second && second.status === 200) {
+    // A brand-new session that still sees locked cards will not unlock by
+    // logging in again every five minutes.
+    markAuthFailure("a fresh session still sees locked cards");
+  }
+  return readableHtml(second) || readableHtml(first);
 }
 
 type CardsSnapshot = {

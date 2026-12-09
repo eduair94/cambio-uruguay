@@ -2,7 +2,7 @@ import axios from "axios";
 import { load } from "cheerio";
 import { CambioObj } from "../../interfaces/Cambio";
 import { Cambio } from "../cambio";
-import { withDolarAhoraFallback } from "./dolarahora";
+import { parseUyMoney, withDolarAhoraFallback } from "./dolarahora";
 
 const BBVA_COTIZACIONES_URL =
   "https://bbvanet.bbva.com.uy/WebInst/Cotizaciones";
@@ -11,17 +11,6 @@ const currencies: Record<string, Pick<CambioObj, "code" | "type" | "name">> = {
   USD: { code: "USD", type: "", name: "Dólar" },
   EUR: { code: "EUR", type: "", name: "Euro" },
 };
-
-function parseMoney(value: string): number {
-  const compact = value.replace(/[^\d,.-]/g, "");
-  const comma = compact.lastIndexOf(",");
-  const dot = compact.lastIndexOf(".");
-  const normalized =
-    comma > dot
-      ? compact.replace(/\./g, "").replace(",", ".")
-      : compact.replace(/,/g, "");
-  return Number.parseFloat(normalized);
-}
 
 /** Parses BBVA's public quotation table (bbvanet WebInst). */
 export function parseBbvaCotizaciones(html: string): CambioObj[] {
@@ -36,8 +25,8 @@ export function parseBbvaCotizaciones(html: string): CambioObj[] {
     const currency = currencies[key];
     if (!currency) return;
 
-    const buy = parseMoney(row.find("td.buy_lat").text());
-    const sell = parseMoney(row.find("td.sell_lat").text());
+    const buy = parseUyMoney(row.find("td.buy_lat").text());
+    const sell = parseUyMoney(row.find("td.sell_lat").text());
     if (
       !Number.isFinite(buy) ||
       !Number.isFinite(sell) ||

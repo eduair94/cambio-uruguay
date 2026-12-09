@@ -82,7 +82,27 @@ function removeSession() {
   }
 }
 
+const ENV_KEYS = [
+  "DOLAR_AHORA_SESSION_FILE",
+  "DOLAR_AHORA_REFRESH_TOKEN",
+  "DOLAR_AHORA_SESSION_COOKIE",
+] as const;
+const originalEnv = Object.fromEntries(
+  ENV_KEYS.map((key) => [key, process.env[key]])
+);
+
+const LIVE_CARDS_HTML = fs.readFileSync(
+  path.join(__dirname, "fixtures", "dolarahora_cards_2026-12-08.html"),
+  "utf8"
+);
+
+function storedSession(): Record<string, unknown> {
+  return JSON.parse(fs.readFileSync(sessionFile, "utf8"));
+}
+
 beforeEach(() => {
+  // A cookie in the developer's own environment must not change the outcome.
+  delete process.env.DOLAR_AHORA_SESSION_COOKIE;
   sessionFile = path.join(
     os.tmpdir(),
     `dolarahora_session_${process.pid}_${Math.random().toString(36).slice(2)}.json`
@@ -97,6 +117,11 @@ beforeEach(() => {
 
 afterEach(() => {
   removeSession();
+  vi.restoreAllMocks();
+  for (const key of ENV_KEYS) {
+    if (originalEnv[key] === undefined) delete process.env[key];
+    else process.env[key] = originalEnv[key];
+  }
 });
 
 describe("DolarAhora card parser", () => {
@@ -182,6 +207,42 @@ describe("DolarAhora card parser", () => {
         "bbva"
       )
     ).toBeNull();
+  });
+});
+
+describe("DolarAhora card parser against the live markup", () => {
+  it("reads BROU from the anonymous response of 2026-12-08", () => {
+    expect(parseDolarAhoraUsdRate(LIVE_CARDS_HTML, "brou")).toMatchObject({
+      buy: 40.7,
+      sell: 42.1,
+    });
+  });
+
+  it("returns null for the locked BBVA and Itaú cards of that response", () => {
+    expect(parseDolarAhoraUsdRate(LIVE_CARDS_HTML, "bbva")).toBeNull();
+    expect(parseDolarAhoraUsdRate(LIVE_CARDS_HTML, "itau")).toBeNull();
+  });
+
+  it("never publishes the 'Último cambio' value when a column is empty", () => {
+    // Same card with today's buy emptied: the history block still says
+    // "Compra $40,75 → $40,7", which is yesterday's number.
+    const emptied = LIVE_CARDS_HTML.replace(
+      /(rate-col-buy[\s\S]*?<span class="rate-value[^"]*">)[\s\S]*?(<\/span>\s*<\/div>)/,
+      "$1$2"
+    );
+    expect(emptied).not.toBe(LIVE_CARDS_HTML);
+    expect(emptied).toContain("$40,75");
+    expect(parseDolarAhoraUsdRate(emptied, "brou")).toBeNull();
+  });
+
+  it("ignores the history block in the older markup too", () => {
+    const html = `
+      <div class="card">
+        <a href="https://www.brou.com.uy">BROU</a>
+        <span>Compra</span><span>Venta</span>
+        <div class="rate-history">Compra $40,75 Venta $41,95</div>
+      </div>`;
+    expect(parseDolarAhoraUsdRate(html, "brou")).toBeNull();
   });
 });
 
@@ -354,6 +415,148 @@ describe("DólarAhora authentication", () => {
     });
     expect(post).toHaveBeenCalledTimes(2);
     expect(get.mock.calls[0][1].headers.Cookie).toBe("auth_user=baked");
+  });
+});
+
+describe("DólarAhora session robustness", () => {
+  const okSession = async (url: string) => {
+    if (url.includes("securetoken")) {
+      return { status: 200, data: { id_token: "id-token" } };
+    }
+    return {
+      status: 200,
+      data: { ok: true },
+      headers: { "set-cookie": ["auth_user=fresh; Path=/"] },
+    };
+  };
+
+  it("ignores a refresh token cached by an older build", async () => {
+    fs.writeFileSync(
+      sessionFile,
+      JSON.stringify({ refreshToken: "revoked-cached-token" })
+    );
+    post.mockImplementation(okSession);
+    get.mockResolvedValue({ status: 200, data: CARDS_HTML });
+
+    await fetchDolarAhoraUsdRate("bbva");
+
+    const body = String(post.mock.calls[0][1]);
+    expect(body).toContain("refresh_token=refresh-token");
+    expect(body).not.toContain("revoked-cached-token");
+    expect(storedSession()).not.toHaveProperty("refreshToken");
+  });
+
+  it("writes the cache atomically with owner-only permissions", async () => {
+    post.mockImplementation(okSession);
+    get.mockResolvedValue({ status: 200, data: CARDS_HTML });
+
+    await fetchDolarAhoraUsdRate("bbva");
+
+    expect(storedSession()).toEqual({ cookie: "auth_user=fresh" });
+    const leftovers = fs
+      .readdirSync(path.dirname(sessionFile))
+      .filter((name) => name.startsWith(path.basename(sessionFile) + "."));
+    expect(leftovers).toEqual([]);
+    if (process.platform !== "win32") {
+      expect(fs.statSync(sessionFile).mode & 0o777).toBe(0o600);
+    }
+  });
+
+  it("survives a torn session file", async () => {
+    fs.writeFileSync(sessionFile, '{"cookie":"auth_us');
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    post.mockImplementation(okSession);
+    get.mockResolvedValue({ status: 200, data: CARDS_HTML });
+
+    await expect(fetchDolarAhoraUsdRate("bbva")).resolves.toMatchObject({
+      buy: 38,
+    });
+  });
+
+  it("does not log in again when /cards is down", async () => {
+    seedSession("auth_user=good");
+    get.mockResolvedValue({ status: 503, data: "Service Unavailable" });
+
+    await expect(fetchDolarAhoraUsdRate("brou")).resolves.toBeNull();
+    expect(post).not.toHaveBeenCalled();
+  });
+
+  it("backs off for hours after Firebase refuses the token", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    post.mockResolvedValue({
+      status: 400,
+      data: { error: { message: "TOKEN_EXPIRED" } },
+    });
+    get.mockResolvedValue({ status: 200, data: LOCKED_HTML });
+
+    // BROU still reads from the anonymous (locked) page.
+    await expect(fetchDolarAhoraUsdRate("brou")).resolves.toMatchObject({
+      buy: 39.4,
+    });
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(get.mock.calls[0][1].headers.Cookie).toBeUndefined();
+    expect(typeof storedSession().authFailedAt).toBe("number");
+
+    // Next sync run: a new process with the same session file.
+    resetDolarAhoraCache();
+    post.mockClear();
+    await fetchDolarAhoraUsdRate("brou");
+    expect(post).not.toHaveBeenCalled();
+  });
+
+  it("retries the login on the next run after a network error", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    post.mockRejectedValue(new Error("socket hang up"));
+    get.mockResolvedValue({ status: 200, data: LOCKED_HTML });
+
+    await fetchDolarAhoraUsdRate("brou");
+    expect(fs.existsSync(sessionFile)).toBe(false);
+
+    resetDolarAhoraCache();
+    post.mockClear();
+    await fetchDolarAhoraUsdRate("brou");
+    expect(post).toHaveBeenCalled();
+  });
+
+  it("backs off when a fresh session still sees locked cards", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    seedSession("auth_user=stale");
+    post.mockImplementation(okSession);
+    get.mockResolvedValue({ status: 200, data: LOCKED_HTML });
+
+    await fetchDolarAhoraUsdRate("brou");
+    expect(post).toHaveBeenCalledTimes(2);
+    expect(typeof storedSession().authFailedAt).toBe("number");
+
+    resetDolarAhoraCache();
+    post.mockClear();
+    await fetchDolarAhoraUsdRate("brou");
+    expect(post).not.toHaveBeenCalled();
+  });
+
+  it("never writes the refresh token or the cookie to the logs", async () => {
+    const lines: string[] = [];
+    const capture = (...args: unknown[]) => {
+      lines.push(args.map(String).join(" "));
+    };
+    vi.spyOn(console, "warn").mockImplementation(capture);
+    vi.spyOn(console, "log").mockImplementation(capture);
+    vi.spyOn(console, "error").mockImplementation(capture);
+    seedSession("auth_user=secret-cookie");
+    post.mockImplementation(async (url: string) =>
+      url.includes("securetoken")
+        ? { status: 200, data: "<html>not json</html>" }
+        : { status: 500, data: "" }
+    );
+    get.mockResolvedValue({ status: 200, data: LOCKED_HTML });
+
+    await withDolarAhoraFallback("bbva", "BBVA", async () => {
+      throw new Error("down");
+    });
+
+    const logged = lines.join("\n");
+    expect(logged).not.toContain("refresh-token");
+    expect(logged).not.toContain("secret-cookie");
   });
 });
 
