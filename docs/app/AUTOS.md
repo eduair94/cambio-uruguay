@@ -44,6 +44,17 @@ publicable. El host es IDN y todas las URLs, las suyas y las nuestras, van en pu
 (`vehiculos.xn--dueodirecto-3db.com.uy`); los nombres de sus fotos traen espacios y se guardan
 codificados.
 
+**Su certificado TLS venció el 20/11/2026 y el sitio no lo renovó** (el dominio principal sí tiene uno
+válido, pero ahí `/vehiculos` es 404): desde ese día cada corrida salía sin avisos. La lectura normal va
+primero; sólo si falla con `CERT_HAS_EXPIRED` el resto de la corrida pasa a
+`classes/autos/sources/expiredTls.ts`, que acepta **un solo** defecto —la cadena verifica hasta una raíz
+de confianza y el certificado nombra al host, pero la fecha pasó— y sólo durante 120 días desde el
+vencimiento. Otro nombre, autofirmado o raíz desconocida se rechazan igual que antes, y el veredicto se
+toma sobre un socket propio ANTES de que http escriba el pedido. La nota de la corrida dice «certificado
+del sitio vencido el …»; cuando lo renueven, la lectura normal vuelve sola y la nota desaparece. Pasados
+los 120 días la fuente vuelve a fallar con «certificado vencido hace más de 120 días»: ahí se decide si
+seguir leyéndola.
+
 Todas las fuentes que no son ML se **identifican contra el diccionario** (`classes/autos/catalog/`):
 marcas y modelos con los ids de ML, así un auto de Clasiautos cae en la misma cohorte que los de ML.
 Con los 16.301 títulos de ML, el reconocedor coincide con el modelo de ML en 91 % y deja sin

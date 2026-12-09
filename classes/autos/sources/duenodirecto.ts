@@ -5,8 +5,10 @@
 // Cards whose link has no slug exist (the site renders them without a detail page): they are
 // counted and dropped, because a row without a permalink cannot be checked by a reader.
 import { descriptionFlags, fuelFromText, fuelOf, transmissionOf } from "../normalize";
+import { AUTOS_USER_AGENT } from "../detail";
 import type { CarSourceResult } from "../types";
 import { addCar, autosFetchText, buildWebCar, decodeEntities, htmlText, moneyOf, sourceResult, type WebCarContext } from "./common";
+import { fetchTextAllowingExpiredTls } from "./expiredTls";
 
 export const DUENODIRECTO_BASE = "https://vehiculos.xn--dueodirecto-3db.com.uy";
 const MAX_PAGES = 15;
@@ -116,7 +118,21 @@ export async function harvestDuenoDirecto(
   options: { fetchPage?: (url: string) => Promise<string | null>; maxPages?: number } = {},
 ): Promise<CarSourceResult> {
   const result = sourceResult("duenodirecto", new Date().toISOString());
-  const fetchPage = options.fetchPage ?? (async (url: string) => (await autosFetchText(url, 30_000, "duenodirecto")).body);
+  // Its vehicle host stopped renewing its certificate (expired 2026-11-20). The normal fetch goes first,
+  // so a renewed certificate needs no change here; only its CERT_HAS_EXPIRED switches the rest of the run
+  // to the fetch that tolerates an expired date and nothing else (expiredTls.ts).
+  let certExpiredAt: string | null = null;
+  let tolerateExpiry = false;
+  const fetchPage = options.fetchPage ?? (async (url: string) => {
+    if (!tolerateExpiry) {
+      const first = await autosFetchText(url, 30_000, "duenodirecto");
+      if (first.failure !== "error de red CERT_HAS_EXPIRED") return first.body;
+      tolerateExpiry = true;
+    }
+    const fetched = await fetchTextAllowingExpiredTls(url, { timeoutMs: 30_000, headers: { "user-agent": AUTOS_USER_AGENT } });
+    certExpiredAt ??= fetched.certExpiredAt;
+    return fetched.body;
+  });
   const maxPages = options.maxPages ?? MAX_PAGES;
   const cards = new Map<string, DuenoDirectoCard>();
   let linkless = 0;
@@ -154,6 +170,7 @@ export async function harvestDuenoDirecto(
     addCar(result, duenoDirectoPdpToCar(html, card, context));
   }
   const notes: string[] = [];
+  if (certExpiredAt) notes.push(`certificado del sitio vencido el ${certExpiredAt.slice(0, 10)}`);
   if (listFailed) notes.push(`listado cortado en la página ${page}`);
   if (failed) notes.push(`${failed} fichas sin respuesta`);
   if (linkless) notes.push(`${linkless} avisos sin ficha propia`);
