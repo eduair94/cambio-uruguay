@@ -26,6 +26,14 @@ type ScotiabankSessionCache = {
 };
 
 const DEFAULT_LOGIN_RETRY_HOURS = 6;
+/**
+ * Scotiabank's firewall answers the login POST with a bare HTTP 403 (no JSON
+ * verdict) when it refuses the caller's IP: every attempt from the VPS since
+ * 2026-12-07 got one. Retrying from the same IP cannot pass, so the scraper
+ * waits a day and serves the DólarAhora online rate meanwhile.
+ */
+const BLOCKED_IP_RETRY_HOURS = 24;
+const BLOCKED_IP_CODE = "HTTP403";
 
 type ScotiabankLoginResponse = {
   returnCode?: string;
@@ -244,6 +252,9 @@ class CambioScotiabank extends Cambio {
   }
 
   private loginRetryDelayMs(): number {
+    if (this.loginRejectionCode === BLOCKED_IP_CODE) {
+      return BLOCKED_IP_RETRY_HOURS * 60 * 60 * 1000;
+    }
     const configured = Number(process.env.SCOTIABANK_LOGIN_RETRY_HOURS);
     const hours =
       Number.isFinite(configured) && configured > 0
@@ -262,9 +273,12 @@ class CambioScotiabank extends Cambio {
       (this.loginRetryDelayMs() - elapsed) / 60000
     );
     console.warn(
-      `Scotiabank: skipping login for ${minutesLeft} more minutes; the last ` +
-        `attempt was rejected (${this.loginRejectionCode || "unknown"}) and ` +
-        "retrying every sync would lock the account"
+      this.loginRejectionCode === BLOCKED_IP_CODE
+        ? `Scotiabank: its firewall refuses this server (HTTP 403); next ` +
+            `login try in ${minutesLeft} minutes`
+        : `Scotiabank: skipping login for ${minutesLeft} more minutes; the last ` +
+            `attempt was rejected (${this.loginRejectionCode || "unknown"}) and ` +
+            "retrying every sync would lock the account"
     );
     return true;
   }
@@ -369,7 +383,9 @@ class CambioScotiabank extends Cambio {
         loginData.returnCode !== "NAZ0000" ||
         loginData.critical === true
       ) {
-        const returnCode = loginData?.returnCode || "unknown";
+        const returnCode =
+          loginData?.returnCode ||
+          (login.status === 403 ? BLOCKED_IP_CODE : "unknown");
         console.warn(
           `Scotiabank: login failed with HTTP ${login.status} (${returnCode})`
         );
