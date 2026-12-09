@@ -16,6 +16,8 @@ const video = (id: string, caption: string): ChannelVideo => ({
   caption,
   createTime: Math.floor(Number(id) / 4_294_967_296),
   playAddr: "https://v77.tiktokcdn.com/v.mp4",
+  cover: null,
+  plays: null,
 });
 
 const VIDEOS = [

@@ -17,6 +17,9 @@ const VideosSnapshotSchema = new Schema(
     channels: { type: [Schema.Types.Mixed], default: [] },
     topicCounts: { type: Schema.Types.Mixed, default: {} },
     counts: { type: Schema.Types.Mixed, default: {} },
+    tiktok: { type: [Schema.Types.Mixed], default: [] },
+    tiktokChannels: { type: [Schema.Types.Mixed], default: [] },
+    tiktokRelated: { type: Schema.Types.Mixed, default: {} },
   },
   { timestamps: true }
 );

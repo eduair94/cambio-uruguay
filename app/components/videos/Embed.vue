@@ -12,13 +12,18 @@
 
   The iframe uses youtube-nocookie.com, YouTube's own reduced-tracking host. `autoplay=1` is
   correct here and is not autoplay in the bad sense: it only ever runs in response to a click.
+
+  `platform="tiktok"` (since 2026-12-09) is the same facade in a 9/16 box with TikTok's player. Its
+  cover is OUR copy (fotos.cambio-uruguay.com, classes/videos/tiktok.ts): TikTok's own covers are
+  signed and expire in hours. A clip whose cover could not be copied shows a plain tile with the
+  channel name instead of a broken image.
 -->
 <template>
-  <div class="yt" :class="{ 'yt--playing': playing }">
+  <div class="yt" :class="{ 'yt--playing': playing, 'yt--vertical': isTiktok }">
     <iframe
-      v-if="playing"
+      v-if="playing && playerSrc"
       class="yt__frame"
-      :src="`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`"
+      :src="playerSrc"
       :title="title"
       loading="lazy"
       allow="
@@ -38,20 +43,23 @@
       v-else
       type="button"
       class="yt__facade"
-      :aria-label="`Reproducir: ${title}`"
+      :aria-label="isTiktok ? `Reproducir en TikTok: ${title}` : `Reproducir: ${title}`"
       @click="play"
     >
+      <span v-if="!thumbnail" class="yt__blank">{{ label }}</span>
       <img
+        v-else
         class="yt__thumb cu-cover"
         :src="thumbnail"
         :alt="''"
-        width="480"
-        height="360"
+        :width="isTiktok ? 360 : 480"
+        :height="isTiktok ? 640 : 360"
         loading="lazy"
         decoding="async"
       />
       <span class="yt__play" aria-hidden="true">
-        <svg viewBox="0 0 68 48" width="68" height="48" focusable="false">
+        <VIcon v-if="isTiktok" icon="mdi-play-circle" size="64" class="yt__play-tt" />
+        <svg v-else viewBox="0 0 68 48" width="68" height="48" focusable="false">
           <path
             class="yt__play-bg"
             d="M66.5 7.7a8.6 8.6 0 0 0-6-6C55.2 0 34 0 34 0S12.8 0 7.5 1.7a8.6 8.6 0 0 0-6 6A90 90 0 0 0 0 24a90 90 0 0 0 1.5 16.3 8.6 8.6 0 0 0 6 6C12.8 48 34 48 34 48s21.2 0 26.5-1.7a8.6 8.6 0 0 0 6-6A90 90 0 0 0 68 24a90 90 0 0 0-1.5-16.3z"
@@ -64,19 +72,35 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
-  videoId: string
-  title: string
-  thumbnail: string
-}>()
+import { tiktokPlayerUrl } from '~/utils/rentalReactionsPublic'
+
+const props = withDefaults(
+  defineProps<{
+    videoId: string
+    title: string
+    thumbnail: string
+    platform?: 'youtube' | 'tiktok'
+    /** Shown on the tile when there is no thumbnail (the channel name). */
+    label?: string
+  }>(),
+  { platform: 'youtube', label: '' }
+)
 
 const playing = ref(false)
 const track = useTrack()
+const isTiktok = computed(() => props.platform === 'tiktok')
+
+const playerSrc = computed(() => {
+  if (!isTiktok.value)
+    return `https://www.youtube-nocookie.com/embed/${props.videoId}?autoplay=1&rel=0&modestbranding=1`
+  const url = tiktokPlayerUrl(props.videoId)
+  return url ? `${url}&autoplay=1` : null
+})
 
 function play() {
   playing.value = true
   // Pressing play is the only conversion this page has, so it is the one thing worth measuring.
-  track('video_play', { video_id: props.videoId })
+  track('video_play', { video_id: props.videoId, platform: props.platform })
 }
 </script>
 
@@ -88,6 +112,21 @@ function play() {
   border-radius: 12px;
   overflow: hidden;
   background: #0a0e1a;
+}
+
+.yt--vertical {
+  aspect-ratio: 9 / 16;
+}
+
+.yt__blank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 1rem;
+  color: rgba(255, 255, 255, 0.82);
+  font-weight: 700;
+  text-align: center;
 }
 
 .yt__frame {
@@ -130,6 +169,11 @@ function play() {
   display: grid;
   place-items: center;
   pointer-events: none;
+}
+
+.yt__play-tt {
+  color: rgba(255, 255, 255, 0.92);
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
 }
 
 .yt__play-bg {

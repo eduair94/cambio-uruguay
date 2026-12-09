@@ -67,6 +67,13 @@
       </p>
     </VAlert>
 
+    <VideosTiktokSection
+      :videos="topicTiktok"
+      :heading="`${topic.label} en TikTok`"
+      :hide-topic="topic.slug"
+      anchor
+    />
+
     <!-- Which channels are behind this topic. Unique per topic and per lectura, and it is the
          attribution the list owes: quién publicó lo que estás viendo acá. -->
     <section v-if="contributingChannels.length" class="mb-10">
@@ -178,6 +185,11 @@ const { data: snapshot } = await useFetch<VideosSnapshotDoc | null>('/api/videos
  */
 const topicVideos = computed(() =>
   (snapshot.value?.videos ?? []).filter(v => v.topics.includes(slug.value))
+)
+
+/** The TikToks of this topic (classes/videos/tiktok.ts), shown in their own section. */
+const topicTiktok = computed(() =>
+  (snapshot.value?.tiktok ?? []).filter(v => v.topics.includes(slug.value))
 )
 
 /** Channels that actually contributed to THIS topic, with their count for it. */

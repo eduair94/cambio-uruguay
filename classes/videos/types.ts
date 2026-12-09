@@ -36,8 +36,48 @@ export interface VideoChannel {
   blurb: string;
 }
 
+/**
+ * One TikTok account in the curated catalogue (`tiktokChannels.ts`).
+ *
+ * Separate from {@link VideoChannel} because the address is different (a handle, read through the
+ * creator embed, instead of a `UC…` feed id) and because the rules are: every TikTok is vertical
+ * and short, the very thing `refresh.ts` drops from YouTube, so these never mix into the YouTube
+ * list — they get their own list and their own section.
+ */
+export interface TiktokChannel {
+  id: string;
+  /** TikTok `uniqueId`, without the `@`. The embed is addressed by this and nothing else. */
+  handle: string;
+  name: string;
+  country: string;
+  kind: VideoChannel["kind"];
+  /** Same meaning as {@link VideoChannel.needsFilter}: generalist accounts must clear a topic. */
+  needsFilter: boolean;
+  weight: 1 | 2 | 3;
+  blurb: string;
+}
+
+/**
+ * The site page a TikTok is closest to, found by the site's own lexical index (no embeddings, no
+ * model): the retriever finds the page and `coverageOf` decides whether it is close enough. A card
+ * carries it as "lo explicamos en …", so a 40-second clip leads to the page with the whole answer.
+ */
+export interface VideoRelatedPage {
+  path: string;
+  title: string;
+  /** 0..1, how close (see related.ts). Kept to audit the threshold. */
+  coverage: number;
+  /**
+   * When it was looked up. The title is the page's own and carries figures ("Peajes: auto $ 167
+   * con TAG"), so a link older than a week is looked up again rather than repeating a stale price.
+   */
+  checkedAt?: string;
+}
+
 /** One published video, as it reaches the page. */
 export interface VideoItem {
+  /** Absent = YouTube (every document written before TikTok existed). */
+  platform?: "youtube" | "tiktok";
   videoId: string;
   title: string;
   /** First paragraph of the feed's <media:description>, trimmed. Never rewritten. */
@@ -60,6 +100,8 @@ export interface VideoItem {
   matchedOn: string[];
   /** Our ranking number. Recency × channel weight × topical fit. Not a quality judgement. */
   score: number;
+  /** TikTok only, and only when the index found a page close enough. */
+  relatedPage?: VideoRelatedPage | null;
 }
 
 /**
@@ -79,6 +121,8 @@ export interface VideoChannelStatus {
   country: string;
   kind: VideoChannel["kind"];
   blurb: string;
+  /** Absent = YouTube. */
+  platform?: "youtube" | "tiktok";
   ok: boolean;
   /** Videos this channel contributed to the published list (post-filter), not feed size. */
   count: number;
@@ -92,12 +136,22 @@ export interface VideosSnapshot {
   channels: VideoChannelStatus[];
   /** Published count per topic slug, so the app can hide empty topics without scanning. */
   topicCounts: Record<string, number>;
+  /**
+   * The TikTok list, apart from `videos` on purpose: the YouTube guards (empty, thin), the hourly
+   * tweet feed (`/feeds/videos.xml`) and every existing reader keep seeing exactly what they saw.
+   * A run where TikTok did not answer carries the previous list forward (see `tiktok.ts`).
+   */
+  tiktok?: VideoItem[];
+  tiktokChannels?: VideoChannelStatus[];
+  /** Backend memory, never rendered: see `RelatedMemo` in tiktok.ts. */
+  tiktokRelated?: Record<string, VideoRelatedPage | null>;
   counts: {
     videos: number;
     channelsOk: number;
     channelsDown: number;
     /** How many of the published videos are from Uruguayan channels. */
     uruguayan: number;
+    tiktok?: number;
   };
 }
 

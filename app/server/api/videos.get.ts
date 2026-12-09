@@ -1,7 +1,8 @@
 // Serves the video snapshot the backend job `currency-videos` writes every hour.
 //
 // Read-only and unauthenticated: /videos-de-economia-uruguay publishes all of it, and every row is
-// already public (YouTube's own channel feeds). Nothing per-visitor.
+// already public (YouTube's channel feeds, TikTok's creator embeds). Nothing per-visitor. The one
+// field left out is `tiktokRelated`, the job's own memory of which page each video matched.
 //
 // Cached for an hour at the edge: the writer runs hourly, so anything shorter only buys Mongo
 // trips. A missing document returns null and the page renders its own empty state — a 500 here
@@ -20,7 +21,7 @@ export default defineEventHandler(async event => {
   try {
     await connectDb()
     return await VideosSnapshotModel.findOne({ key: 'uy' })
-      .select({ _id: 0, __v: 0, createdAt: 0, updatedAt: 0 })
+      .select({ _id: 0, __v: 0, createdAt: 0, updatedAt: 0, tiktokRelated: 0 })
       .lean()
   } catch {
     return null

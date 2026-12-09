@@ -2,7 +2,7 @@
 // can be re-fetched, so unlike the prediction ledger nothing is lost by keeping only the latest.
 import { VideosSnapshotModel } from "../models/VideosSnapshot";
 import { VIDEOS_KEY } from "./types";
-import type { VideosSnapshot } from "./types";
+import type { VideoItem, VideoRelatedPage, VideosSnapshot } from "./types";
 
 export async function saveVideos(snapshot: VideosSnapshot): Promise<void> {
   await VideosSnapshotModel.updateOne(
@@ -29,4 +29,16 @@ export async function storedVideoCount(): Promise<number> {
     .lean<{ counts?: { videos?: number } }>()
     .exec();
   return doc?.counts?.videos ?? 0;
+}
+
+/**
+ * What the stored snapshot carries for TikTok: the list (covers and related pages are reused from
+ * it) and the related-page memory. Empty on a first run.
+ */
+export async function storedTiktok(): Promise<{ videos: VideoItem[]; related: Record<string, VideoRelatedPage | null> }> {
+  const doc = await VideosSnapshotModel.findOne({ key: VIDEOS_KEY })
+    .select({ tiktok: 1, tiktokRelated: 1 })
+    .lean<{ tiktok?: VideoItem[]; tiktokRelated?: Record<string, VideoRelatedPage | null> }>()
+    .exec();
+  return { videos: Array.isArray(doc?.tiktok) ? doc!.tiktok! : [], related: doc?.tiktokRelated ?? {} };
 }

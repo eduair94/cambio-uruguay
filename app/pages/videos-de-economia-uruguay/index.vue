@@ -90,6 +90,9 @@
         </div>
       </section>
 
+      <!-- TikTok: its own list (classes/videos/tiktok.ts), after the YouTube lead. -->
+      <VideosTiktokSection :videos="tiktokLatest" />
+
       <!-- Per topic -->
       <section v-for="block in topicBlocks" :key="block.topic.slug" class="mb-10">
         <div class="topic-head">
@@ -157,6 +160,40 @@
         </div>
       </section>
 
+      <section v-if="tiktokChannels.length" class="mb-10">
+        <h2 class="section-heading mb-1">Las cuentas de TikTok que leemos</h2>
+        <p class="text-body-2 text-medium-emphasis mb-4">
+          Cuentas uruguayas, leídas cada hora desde su página pública. De las generalistas (un
+          diario, un informativo) sólo pasan los clips de un tema de plata o de los que el sitio ya
+          tiene una página.
+        </p>
+        <div class="channel-grid">
+          <div v-for="channel in tiktokChannels" :key="channel.id" class="channel">
+            <div class="channel-head">
+              <a
+                :href="`https://www.tiktok.com/${channel.handle}`"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="channel-name"
+                >{{ channel.name }}</a
+              >
+              <VChip size="x-small" variant="tonal">TikTok</VChip>
+            </div>
+            <p class="channel-blurb">{{ channel.blurb }}</p>
+            <p class="channel-count">
+              <template v-if="!channel.ok">No respondió en esta lectura.</template>
+              <template v-else-if="channel.count === 0"
+                >Sin clips de economía en la ventana leída.</template
+              >
+              <template v-else
+                >{{ channel.count }} clip{{ channel.count === 1 ? '' : 's' }} en esta
+                lectura.</template
+              >
+            </p>
+          </div>
+        </div>
+      </section>
+
       <!-- Method -->
       <section class="mb-10">
         <h2 class="section-heading mb-3">Cómo se arma esta página</h2>
@@ -179,6 +216,11 @@
             <StepListItem :n="4">
               Clasificamos cada video por tema con una tabla de palabras, no con un modelo: así el
               mismo video cae siempre en el mismo lugar y podés predecir dónde va a estar.
+            </StepListItem>
+            <StepListItem :n="5">
+              Los clips de TikTok van aparte. Para cada uno buscamos, con el índice propio del
+              sitio, la página que explica lo mismo; si su dirección nombra el tema del clip, la
+              tarjeta la enlaza.
             </StepListItem>
           </StepList>
           <VAlert type="info" variant="tonal" density="comfortable" class="mt-4">
@@ -248,6 +290,15 @@ const { data: snapshot } = await useFetch<VideosSnapshotDoc | null>('/api/videos
 })
 
 const videos = computed<VideoItem[]>(() => snapshot.value?.videos ?? [])
+
+/** How many TikToks the hub shows; the rest are on the topic pages. */
+const TIKTOK_COUNT = 12
+const tiktokLatest = computed<VideoItem[]>(() =>
+  (snapshot.value?.tiktok ?? []).slice(0, TIKTOK_COUNT)
+)
+const tiktokChannels = computed(() =>
+  [...(snapshot.value?.tiktokChannels ?? [])].sort((a, b) => b.count - a.count)
+)
 
 /**
  * The lead section. NOT a date sort: `snapshot.value.videos` already arrives ordered by the
