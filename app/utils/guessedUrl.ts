@@ -1,0 +1,108 @@
+// 301 para las URL que la gente (y los chats de IA) escriben mal y hoy terminan en 404.
+//
+// Medido en GA4 (título «Página no encontrada», 28 días al 2026-12-09): `/alquiler/montevideo`
+// (5 personas), `/alquileres` (3), `/alquileres-en-uruguay`, `/alquiler/maldonado`,
+// `/herramientas/calculadora-de-sueldo-liquido`, y una familia que no es un error de tipeo sino
+// de copiado: `/autos-usados-uruguay),`, `/evolucion-precio-alquileres-uruguay.`,
+// `/franquicia-aduana-uruguay),`, `/apps-hechas-en-uruguay).` y
+// `/precios-de-supermercado-uruguay](https://cambio-uruguay.com/...`. Son enlaces en Markdown
+// o en una oración que el chat (chatgpt.com trae ~250 sesiones cada 3 días) o el foro
+// convierte en URL con la puntuación de la oración pegada.
+//
+// Reglas, en este orden y una sola vuelta (nunca una cadena de redirects):
+//  1. Se corta lo que sigue a `](` (enlace Markdown roto) y la puntuación final de oración.
+//  2. Alias exactos de rutas que existen con otro nombre.
+//  3. `/alquiler/<departamento>` sin barrio va al directorio filtrado por ese departamento:
+//     `/alquiler/<departamento>/<barrio>` sí existe, y quien borra el barrio de la URL busca eso.
+// Con prefijo de idioma, el destino conserva el prefijo. Rutas técnicas (`/api`, `/_nuxt`, `/__…`)
+// no se tocan nunca.
+
+import { slugifyDepartment } from './departments'
+import { LOCALE_PREFIX_RE } from './locales'
+import { RENTAL_DEPARTMENTS } from './rentals'
+
+/** Puntuación que una oración o un enlace Markdown deja pegada al final de la URL. */
+const TRAILING_JUNK = [
+  ')',
+  ']',
+  '}',
+  '>',
+  '.',
+  ',',
+  ';',
+  ':',
+  '!',
+  "'",
+  '"',
+  '%29',
+  '%5D',
+  '%7D',
+  '%3E',
+  '%2C',
+  '%22',
+  '%27',
+]
+
+/** Rutas que existen con otro nombre (claves en minúscula, sin prefijo de idioma). */
+export const GUESSED_URL_ALIASES: Readonly<Record<string, string>> = Object.freeze({
+  '/alquiler': '/alquileres-uruguay',
+  '/alquileres': '/alquileres-uruguay',
+  '/alquileres-en-uruguay': '/alquileres-uruguay',
+  '/alquiler-uruguay': '/alquileres-uruguay',
+  '/herramientas/calculadora-de-sueldo-liquido': '/herramientas/calculadora-sueldo-liquido',
+})
+
+const DEPARTMENT_BY_SLUG = new Map(RENTAL_DEPARTMENTS.map(name => [slugifyDepartment(name), name]))
+
+const TECHNICAL = /^\/(?:api|_nuxt|_ipx|__)/
+
+function stripTrailingJunk(path: string): string {
+  let out = path
+  const markdown = out.search(/\]\(|%5D\(|%5D%28/i)
+  if (markdown > 0) out = out.slice(0, markdown)
+  for (let changed = true; changed;) {
+    changed = false
+    for (const junk of TRAILING_JUNK) {
+      if (out.length > junk.length + 1 && out.toUpperCase().endsWith(junk.toUpperCase())) {
+        out = out.slice(0, -junk.length)
+        changed = true
+      }
+    }
+  }
+  return out
+}
+
+/**
+ * Destino del 301 para una ruta cruda (codificada, sin query), o `null` si no hay que redirigir.
+ * `query` es la query original con su `?`, o '' — se conserva.
+ */
+export function guessedUrlRedirect(path: string, query = ''): string | null {
+  if (!path.startsWith('/') || TECHNICAL.test(path)) return null
+
+  const prefixMatch = path.match(LOCALE_PREFIX_RE)
+  const prefix = prefixMatch ? prefixMatch[0] : ''
+  const rest = path.slice(prefix.length) || '/'
+  if (TECHNICAL.test(rest)) return null
+
+  const cleaned = stripTrailingJunk(rest)
+  const key = cleaned.toLowerCase().replace(/\/+$/, '') || '/'
+
+  let target: string | null = GUESSED_URL_ALIASES[key] ?? null
+  let targetQuery = query
+
+  const department = key.match(/^\/alquiler\/([a-z0-9-]+)$/)
+  if (!target && department) {
+    const name = DEPARTMENT_BY_SLUG.get(department[1])
+    if (name) {
+      target = '/alquileres-uruguay'
+      const params = new URLSearchParams({ department: name }).toString()
+      targetQuery = query ? `?${params}&${query.slice(1)}` : `?${params}`
+    }
+  }
+
+  if (!target && cleaned !== rest) target = cleaned
+  if (!target) return null
+
+  const location = `${prefix}${target}${targetQuery}`
+  return location === `${path}${query}` ? null : location
+}
