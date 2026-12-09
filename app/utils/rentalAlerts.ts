@@ -21,13 +21,15 @@ import {
   normalizeListingWatchFilters,
   type ListingWatchState,
 } from './listingWatch'
+import { LEAD_ALERT_LIMITS, leadAlertSearchUrl, normalizeLeadAlertFilters } from './leadAlerts'
 
 /**
  * Every saved-search kind. The engine started with rentals, hence the names. `listing-watch` is not
  * a search but one Facebook advert someone follows («Avisarme si se vende», utils/listingWatch.ts).
+ * `lead-search` is a lead desk's saved search, for donors only (utils/leadAlerts.ts).
  */
 export type RentalAlertKind =
-  'rental-search' | 'rental-opportunity' | ListingAlertKind | 'listing-watch'
+  'rental-search' | 'rental-opportunity' | ListingAlertKind | 'listing-watch' | 'lead-search'
 export const RENTAL_ALERT_KINDS: readonly RentalAlertKind[] = [
   'rental-search',
   'rental-opportunity',
@@ -35,6 +37,7 @@ export const RENTAL_ALERT_KINDS: readonly RentalAlertKind[] = [
   'moto-search',
   'sale-search',
   'listing-watch',
+  'lead-search',
 ]
 export type RentalAlertFrequency = 'hourly' | 'daily'
 export type RentalAlertLocale = 'es' | 'en' | 'pt'
@@ -43,11 +46,17 @@ export interface RentalAlertChannels {
   push: boolean
   email: boolean
 }
-/** Saved searches per account, all search kinds together. Watches have their own limit. */
+/**
+ * Saved searches per account, all search kinds together. Watches have their own limit, and so do
+ * lead searches (the most an Empresa account gets; the server applies the account's own).
+ */
 export const RENTAL_ALERT_LIMIT = 20
 export function rentalAlertLimit(kind: RentalAlertKind): number {
-  return kind === 'listing-watch' ? LISTING_WATCH_LIMIT : RENTAL_ALERT_LIMIT
+  if (kind === 'listing-watch') return LISTING_WATCH_LIMIT
+  return kind === 'lead-search' ? LEAD_ALERT_LIMITS.empresa : RENTAL_ALERT_LIMIT
 }
+/** Kinds that count against their own limit, not the shared one of the searches. */
+export const RENTAL_ALERT_OWN_LIMIT: readonly RentalAlertKind[] = ['listing-watch', 'lead-search']
 export interface RentalAlertMoney {
   amount: number
   currency: 'UYU' | 'USD'
@@ -117,6 +126,8 @@ export interface RentalAlertCandidate {
   link?: string
   /** Set only on a `listing-watch` candidate: what happened to the followed advert. */
   watchState?: ListingWatchState
+  /** Set only on a `lead-search` candidate: the full number and who publishes. */
+  lead?: { phone: string; advertiser: string | null; whatsapp: boolean | null }
 }
 
 // The recency window (`dias`) is not a criterion of an alert: it only ever sends new adverts.
@@ -262,6 +273,7 @@ export function normalizeRentalAlertFilters(
   input: unknown
 ): RentalAlertFilters {
   if (kind === 'listing-watch') return { ...normalizeListingWatchFilters(input) }
+  if (kind === 'lead-search') return normalizeLeadAlertFilters(input)
   if (isListingAlertKind(kind)) return normalizeListingAlertFilters(kind, input)
   if (!rentalAlertRecord(input) || Object.keys(input).length > 50)
     throw new RentalAlertValidationError('invalid_alert')
@@ -435,6 +447,8 @@ export function rentalAlertSearchUrl(alert: {
   // A watch is not a search: its filters describe the advert and never travel in the URL.
   if (alert.kind === 'listing-watch')
     return `${prefix}${LISTING_WATCH_FEEDS[alert.filters.feed ?? ''] ?? '/'}`
+  // The desks exist only in Spanish.
+  if (alert.kind === 'lead-search') return leadAlertSearchUrl(alert.filters)
   const params = new URLSearchParams(alert.filters)
   const path = isListingAlertKind(alert.kind)
     ? listingAlertPath(alert.kind)

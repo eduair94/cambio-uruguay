@@ -143,7 +143,7 @@ export function useRentalAlerts() {
       kind,
       filters: JSON.parse(JSON.stringify(matchingFilters)),
       channels: { push: false, email: false },
-      frequency: 'hourly',
+      frequency: kind === 'lead-search' ? 'daily' : 'hourly',
       priceDrops: kindSupportsPriceDrops(kind),
       name: '',
       locale: locale.value.startsWith('en') ? 'en' : locale.value.startsWith('pt') ? 'pt' : 'es',

@@ -9,6 +9,7 @@
         <span v-if="watches.length">{{
           t('watchCountOf', { n: watches.length, total: rentalAlertLimit('listing-watch') })
         }}</span>
+        <span v-if="leads.length">{{ t('leadCount', { n: leads.length }, leads.length) }}</span>
       </div>
     </header>
     <p class="rental-alert-panel__hint">{{ t('frequencyHint') }}</p>
@@ -143,6 +144,7 @@ import { RENTAL_ALERT_KIND_TITLE, rentalAlertMessages } from '~/utils/rentalAler
 import RentalAlertSummary from './RentalAlertSummary.vue'
 import { rentalAlertErrorCode } from '~/composables/useRentalAlerts'
 import {
+  RENTAL_ALERT_OWN_LIMIT,
   rentalAlertLimit,
   type RentalAlertKind,
   type RentalAlertSubscription,
@@ -155,6 +157,7 @@ const KIND_ICON: Record<RentalAlertKind, string> = {
   'moto-search': 'mdi-motorbike',
   'sale-search': 'mdi-home-city-outline',
   'listing-watch': 'mdi-bell-ring-outline',
+  'lead-search': 'mdi-card-account-phone-outline',
 }
 /** Where each kind of alert is created. */
 const DIRECTORIES = [
@@ -182,8 +185,11 @@ const removing = ref<RentalAlertSubscription | null>(null)
 const listed = computed(
   () => !alerts.pending.value && !alerts.loadError.value && Boolean(auth.user)
 )
-const searches = computed(() => alerts.items.value.filter(item => item.kind !== 'listing-watch'))
+const searches = computed(() =>
+  alerts.items.value.filter(item => !RENTAL_ALERT_OWN_LIMIT.includes(item.kind))
+)
 const watches = computed(() => alerts.items.value.filter(item => item.kind === 'listing-watch'))
+const leads = computed(() => alerts.items.value.filter(item => item.kind === 'lead-search'))
 const nameOf = (item: RentalAlertSubscription) => item.name || t(RENTAL_ALERT_KIND_TITLE[item.kind])
 /** «por correo y notificación, hasta una vez por hora»; un aviso seguido, «cuando se venda…». */
 const howOf = (item: RentalAlertSubscription) => {

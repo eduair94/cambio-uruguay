@@ -124,6 +124,27 @@ sin colecciones nuevas.
   lista pide hasta 80 filas; el `limit` de la respuesta sigue siendo 20, el de las búsquedas). Se
   pausan, reanudan y borran como las demás.
 
+## Contactos nuevos de una mesa (`lead-search`, desde el 9/12/2026)
+
+La búsqueda guardada de las mesas de contactos (`/contactos-inmobiliarios-uruguay`,
+`/contactos-autos-uruguay`): un correo por día con los contactos que la mesa no tenía, con los
+números COMPLETOS. Por eso es del aporte sin anuncios: sin él, el botón «Avisarme de contactos
+nuevos» abre la oferta (slot GA4 `lead-desk-alert`) y la API contesta 403 `donation_required`.
+
+- **Filtros**: `{ vertical: 'viviendas' | 'autos', ...los de la mesa }` (`utils/leadAlerts.ts`,
+  `LEAD_FILTER_KEYS`); paginado, orden y `days` se descartan; un filtro de la otra mesa se rechaza.
+- **Inventario** (`server/utils/leadAlertSource.ts`): contactos de viviendas vistos en 30 días y de
+  autos dentro de su frescura (21), un id por aviso: `v:<listingId>`, `a:<key>`. El cruce corre la
+  MISMA tubería de la mesa (`leadPipeline`/`carLeadPipeline` con `only`), así que el correo y la mesa
+  nunca discrepan. Sin bajas de precio.
+- **Siempre diaria** (como el aviso seguido es siempre horario). Tope propio, aparte de las 20
+  búsquedas: 3 con el aporte, 20 con el plan Empresa (`LEAD_ALERT_LIMITS`).
+- **Antes de cada envío se vuelve a mirar el aporte** (`server/utils/leadAlertAccess.ts`): si venció,
+  el resumen se cancela (no llega un atraso el día que se renueva) y la búsqueda queda guardada; si no
+  se pudo leer, queda pendiente para la corrida siguiente. Nunca se manda un número a ciegas.
+- La tarjeta pone el número primero, quién publica y si tiene WhatsApp; el botón lleva al aviso
+  original (https) y el del pie a la mesa filtrada. El correo pide contactar con respeto y una vez.
+
 ## Alquileres
 
 La búsqueda `/alquileres-uruguay` permite crear una alerta con los filtros aplicados. Las búsquedas guardadas en el dispositivo también tienen una entrada «Avisarme». La operación alquiler de `/oportunidades-inmobiliarias-uruguay` permite suscribirse a sus propios filtros de comparación. Se administran en `/cuenta?tab=alerts`, separadas de las alertas de divisas y del newsletter.

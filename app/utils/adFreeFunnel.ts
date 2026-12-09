@@ -26,6 +26,7 @@ export type AdFreeSlot =
   /** «Ver los números» del popup de WhatsApp de una fila (components/LeadWhatsappDialog.vue). */
   | 'lead-desk-whatsapp'
   | 'lead-desk-download'
+  | 'lead-desk-alert'
 
 /** Pages with ads seen in this browser (one per route change), the engagement signal. */
 export const NUDGE_PAGEVIEWS_KEY = 'cu_adfree_pv'

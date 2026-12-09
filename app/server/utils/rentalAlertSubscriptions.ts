@@ -9,6 +9,7 @@ import { rentalAlertError, type RentalAlertUser } from './rentalAlertAuth'
 import {
   RENTAL_ALERT_KINDS,
   RENTAL_ALERT_LIMIT,
+  RENTAL_ALERT_OWN_LIMIT,
   normalizeRentalAlertFilters,
   rentalAlertFiltersCurrent,
   rentalAlertLimit,
@@ -24,6 +25,8 @@ import {
 import { kindSupportsPriceDrops } from '../../utils/listingAlerts'
 import { LISTING_WATCH_LIMIT } from '../../utils/listingWatch'
 import { RentalAlertValidationError } from '../../utils/alertErrors'
+import { LEAD_ALERT_LIMITS, leadAlertLimit } from '../../utils/leadAlerts'
+import { leadAlertTier } from './leadAlertAccess'
 
 export const rentalAlertPublicProjection = {
   _id: 1,
@@ -147,9 +150,13 @@ function frequencyValue(value: unknown): 'hourly' | 'daily' {
   return value
 }
 
-/** A sale is news for an hour, not for a day: a watch is always hourly, whatever is asked. */
+/**
+ * A sale is news for an hour, not for a day: a watch is always hourly, whatever is asked. A contact
+ * list is worked once a day: a lead search is always daily.
+ */
 function kindFrequency(kind: RentalAlertKind, value: unknown): 'hourly' | 'daily' {
-  return kind === 'listing-watch' ? 'hourly' : frequencyValue(value)
+  if (kind === 'listing-watch') return 'hourly'
+  return kind === 'lead-search' ? 'daily' : frequencyValue(value)
 }
 
 const DEFAULT_NAMES: Record<RentalAlertKind, Record<RentalAlertLocale, string>> = {
@@ -167,6 +174,11 @@ const DEFAULT_NAMES: Record<RentalAlertKind, Record<RentalAlertLocale, string>> 
     en: 'Listing you follow',
     pt: 'Anúncio que você segue',
   },
+  'lead-search': {
+    es: 'Contactos nuevos',
+    en: 'New contacts',
+    pt: 'Novos contatos',
+  },
 }
 function defaultName(kind: RentalAlertKind, locale: RentalAlertLocale): string {
   return DEFAULT_NAMES[kind][locale]
@@ -183,7 +195,7 @@ export async function listRentalAlertSubscriptions(user: RentalAlertUser) {
   const items = await RentalAlertModel.find({ uid: user.uid })
     .select(rentalAlertPublicProjection)
     .sort({ createdAt: -1 })
-    .limit(RENTAL_ALERT_LIMIT + LISTING_WATCH_LIMIT)
+    .limit(RENTAL_ALERT_LIMIT + LISTING_WATCH_LIMIT + LEAD_ALERT_LIMITS.empresa)
     .lean()
   return {
     items: items.map(publicRentalAlert),
@@ -215,16 +227,25 @@ export async function createRentalAlertSubscription(user: RentalAlertUser, input
   const locale: RentalAlertLocale =
     body.locale === 'en' || body.locale === 'pt' ? body.locale : 'es'
   const name = nameValue(body.name, defaultName(kind, locale))
+  // The lead desks' saved search is what the donation pays for, and its limit grows with Empresa.
+  const leadTier =
+    kind === 'lead-search'
+      ? await leadAlertTier(user.uid, {
+          email: user.capabilities.email,
+          emailVerified: user.capabilities.emailVerified,
+        })
+      : null
+  if (leadTier === 'none') throw rentalAlertError('donation_required', 403)
   const fingerprint = createHash('sha256').update(rentalAlertSignature(kind, filters)).digest('hex')
   return withRentalAlertLease(`uid:${user.uid}`, async assertOwned => {
     const existing = await RentalAlertModel.findOne({ uid: user.uid, fingerprint }).lean()
     if (existing) return { item: publicRentalAlert(existing), alreadyExists: true }
-    // Watches and searches have separate limits; the searches keep counting all search kinds.
-    const sameLimit =
-      kind === 'listing-watch'
-        ? { uid: user.uid, kind: 'listing-watch' }
-        : { uid: user.uid, kind: { $ne: 'listing-watch' } }
-    if ((await RentalAlertModel.countDocuments(sameLimit)) >= rentalAlertLimit(kind))
+    // Watches and lead searches have their own limits; the searches keep counting the other kinds.
+    const sameLimit = RENTAL_ALERT_OWN_LIMIT.includes(kind)
+      ? { uid: user.uid, kind }
+      : { uid: user.uid, kind: { $nin: [...RENTAL_ALERT_OWN_LIMIT] } }
+    const limit = leadTier ? leadAlertLimit(leadTier) : rentalAlertLimit(kind)
+    if ((await RentalAlertModel.countDocuments(sameLimit)) >= limit)
       throw rentalAlertError('limit_reached', 409)
     const now = Date.now()
     const quota = await RentalAlertQuotaModel.findOneAndUpdate(
@@ -296,8 +317,8 @@ export async function updateRentalAlertSubscription(
     const patch: Record<string, unknown> = {
       name: nameValue(body.name, row.name),
       frequency:
-        row.kind === 'listing-watch'
-          ? 'hourly'
+        row.kind === 'listing-watch' || row.kind === 'lead-search'
+          ? kindFrequency(row.kind, body.frequency)
           : body.frequency === undefined
             ? row.frequency
             : frequencyValue(body.frequency),

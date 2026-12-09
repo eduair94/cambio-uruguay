@@ -12,6 +12,7 @@ import {
   type RentalAlertOutboxDoc,
 } from '../models/RentalAlertOutbox'
 import { connectDb } from './db'
+import { leadAlertTier } from './leadAlertAccess'
 import { refreshRentalAlertIndex, type RentalAlertIndexResult } from './rentalAlertIndex'
 import { withRentalAlertLease } from './rentalAlertLease'
 import {
@@ -275,6 +276,20 @@ export async function endListingWatchIfSold(
   return true
 }
 
+/** `unknown` when the donations could not be read: a number is never sent on a guess. */
+async function leadAlertAccess(alert: RentalAlertDoc): Promise<'yes' | 'no' | 'unknown'> {
+  try {
+    const tier = await leadAlertTier(alert.uid, {
+      email: alert.emailAddress ?? null,
+      // Stored only from a verified account (requireChannels), so it may stand for the session's.
+      emailVerified: Boolean(alert.emailAddress),
+    })
+    return tier === 'none' ? 'no' : 'yes'
+  } catch {
+    return 'unknown'
+  }
+}
+
 async function deliverOutbox(
   alert: RentalAlertDoc,
   outbox: RentalAlertOutboxDoc,
@@ -289,6 +304,20 @@ async function deliverOutbox(
     return 0
   }
   await persistCursor(alert, { at: outbox.cursorAt, id: outbox.cursorId }, guard)
+  // A lead search sends full numbers: only while the account still has the donation. A period that
+  // ended drops the digest (no backlog arrives the day it is renewed) and keeps the search saved.
+  if (alert.kind === 'lead-search') {
+    const access = await leadAlertAccess(alert)
+    // Unknown leaves the digest pending for the next run.
+    if (access === 'unknown') return 0
+    if (access === 'no') {
+      await RentalAlertOutboxModel.updateOne(
+        { _id: outbox._id },
+        { $set: { state: 'cancelled', completedAt: new Date() } }
+      )
+      return 0
+    }
+  }
   const candidates = groupAlertCandidates(
     await matchAlertCandidates(alert.kind, alert.filters, outbox.candidateIds, {
       priceDrops: alertWantsPriceDrops(alert),

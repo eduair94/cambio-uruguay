@@ -18,6 +18,7 @@ import { MUTUALISTA_SEDES } from '~/utils/mutualistaSedes'
 import type { RentalAlertKind } from '~/utils/rentalAlerts'
 import { isListingAlertKind, listingAlertChips } from '~/utils/listingAlerts'
 import { isListingWatchFeed, listingWatchChips } from '~/utils/listingWatch'
+import { leadAlertChips } from '~/utils/leadAlerts'
 
 const props = withDefaults(
   defineProps<{
@@ -39,12 +40,14 @@ const ALL_LABEL: Record<RentalAlertKind, string> = {
   'moto-search': 'allMotos',
   'sale-search': 'allSales',
   'listing-watch': 'followedListing',
+  'lead-search': 'allLeads',
 }
 /**
  * Listing directories: the same chips the page shows above its results. A followed advert has no
  * search to show: its chips are what it was (title, price, directory).
  */
 const chips = computed(() => {
+  if (props.kind === 'lead-search') return leadAlertChips(props.filters)
   if (props.kind === 'listing-watch') {
     const feed = props.filters.feed
     return listingWatchChips(
@@ -58,7 +61,10 @@ const chips = computed(() => {
     : []
 })
 /** Kinds whose chips come ready-made, not from the rental/opportunity rows below. */
-const hasChips = computed(() => props.kind === 'listing-watch' || isListingAlertKind(props.kind))
+const hasChips = computed(
+  () =>
+    props.kind === 'listing-watch' || props.kind === 'lead-search' || isListingAlertKind(props.kind)
+)
 const number = (n: number) =>
   new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(n)
 /** Filtros cuyo valor ya dice qué es: «Montevideo», «Apartamento», «Con garaje». */

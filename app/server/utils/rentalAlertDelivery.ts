@@ -81,6 +81,53 @@ function plain(value: unknown, max = 300): string {
 type Locale = keyof typeof COPY
 type Money = RentalAlertCandidate['price']
 type SearchKind = Exclude<RentalAlertKind, 'listing-watch'>
+
+/** The lead desks' saved search (utils/leadAlerts.ts): full numbers, so a word on how to use them. */
+const LEAD_COPY: Record<
+  'es' | 'en' | 'pt',
+  {
+    intro: string
+    note: string
+    reason: string
+    browse: string
+    detail: string
+    whatsapp: string
+    count: (n: number) => string
+  }
+> = {
+  es: {
+    intro:
+      'Estos contactos aparecieron desde el último correo en tu búsqueda de la mesa de contactos.',
+    note: 'Son los teléfonos que cada anunciante publicó en su aviso. Contactá con respeto y una sola vez: a quien te pida que no lo contactes, no lo contactes más.',
+    reason:
+      'Recibís este correo porque guardaste una búsqueda en una mesa de contactos de cambio-uruguay.com.',
+    browse: 'Ver todos en la mesa',
+    detail: 'Ver el aviso',
+    whatsapp: 'tiene WhatsApp',
+    count: n => (n === 1 ? '1 contacto nuevo' : `${n} contactos nuevos`),
+  },
+  en: {
+    intro: 'These contacts appeared since the last email for your saved contacts search.',
+    note: 'These are the numbers each advertiser published in their listing. Reach out respectfully and once: if someone asks not to be contacted, stop.',
+    reason:
+      'You get this email because you saved a search in a contacts table on cambio-uruguay.com.',
+    browse: 'See them all in the table',
+    detail: 'See the listing',
+    whatsapp: 'has WhatsApp',
+    count: n => (n === 1 ? '1 new contact' : `${n} new contacts`),
+  },
+  pt: {
+    intro: 'Estes contatos apareceram desde o último e-mail na sua busca salva de contatos.',
+    note: 'São os telefones que cada anunciante publicou no anúncio. Entre em contato com respeito e uma só vez: se alguém pedir para não ser contatado, pare.',
+    reason:
+      'Você recebe este e-mail porque salvou uma busca em uma tabela de contatos de cambio-uruguay.com.',
+    browse: 'Ver todos na tabela',
+    detail: 'Ver o anúncio',
+    whatsapp: 'tem WhatsApp',
+    count: n => (n === 1 ? '1 contato novo' : `${n} contatos novos`),
+  },
+}
+const HTTPS_ADVERT = /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}\/[^\s"'<>]*$/i
 const KIND_COPY: Record<SearchKind, Record<Locale, { fresh: string; updates: string }>> = {
   'rental-search': {
     es: { fresh: COPY.es.subject, updates: 'Novedades en tu búsqueda de alquileres' },
@@ -116,6 +163,14 @@ const KIND_COPY: Record<SearchKind, Record<Locale, { fresh: string; updates: str
       fresh: 'Novas motos usadas para sua busca',
       updates: 'Novidades na sua busca de motos usadas',
     },
+  },
+  'lead-search': {
+    es: {
+      fresh: 'Contactos nuevos para tu búsqueda',
+      updates: 'Contactos nuevos para tu búsqueda',
+    },
+    en: { fresh: 'New contacts for your search', updates: 'New contacts for your search' },
+    pt: { fresh: 'Novos contatos para sua busca', updates: 'Novos contatos para sua busca' },
   },
   'sale-search': {
     es: {
@@ -338,8 +393,30 @@ export function rentalAlertEmail(
       `${w.price}: ${item.price.amount > 0 && ['UYU', 'USD'].includes(item.price.currency) ? money(item.price) : '—'}`,
     ].filter(Boolean),
   })
+  const lead = alert.kind === 'lead-search'
+  const l = LEAD_COPY[locale]
+  // A contact: the full number first (it is the point), who publishes, then the advert.
+  const leadCard = (item: RentalAlertCandidate) => ({
+    title: plain(item.title),
+    lines: [
+      [
+        plain(item.lead?.phone, 40),
+        plain(item.lead?.advertiser, 100),
+        item.lead?.whatsapp ? l.whatsapp : '',
+      ]
+        .filter(Boolean)
+        .join(' · '),
+      (item.facts ?? []).map(fact => plain(fact, 100)).join(' · '),
+      item.price.amount > 0 ? money(item.price) : '',
+    ].filter(Boolean),
+    link: {
+      href: item.link && HTTPS_ADVERT.test(item.link) ? item.link : searchUrl,
+      label: l.detail,
+    },
+  })
   const cards = candidates.slice(0, 10).map(item => {
     if (watch) return watchCard(item)
+    if (lead) return leadCard(item)
     const place = listing
       ? (item.facts ?? []).map(fact => plain(fact, 100)).join(' · ')
       : [plain(item.neighborhood, 100), plain(item.department, 100)].filter(Boolean).join(', ')
@@ -360,13 +437,15 @@ export function rentalAlertEmail(
         ...(candidates.some(item => item.watchState === 'sold') ? [w.soldNote] : []),
         ...(candidates.some(item => item.watchState === 'reserved') ? [w.reservedNote] : []),
       ].join(' ')
-    : [c.note, ...(alert.kind === 'rental-opportunity' ? [c.comparison] : [])].join(' ')
-  const intro = watch ? w.intro : hasDrops ? INTRO_UPDATES[locale] : c.intro
-  const count = rentalAlertCountLine(locale, candidates)
+    : lead
+      ? l.note
+      : [c.note, ...(alert.kind === 'rental-opportunity' ? [c.comparison] : [])].join(' ')
+  const intro = watch ? w.intro : lead ? l.intro : hasDrops ? INTRO_UPDATES[locale] : c.intro
+  const count = lead ? l.count(candidates.length) : rentalAlertCountLine(locale, candidates)
   // The survey of the people who get these alerts (/opinion-alquileres, in Spanish): the alert's id
   // lets the answer keep the alert's zone, and grants nothing else — the cancel link keeps its token.
   const surveyUrl =
-    locale === 'es' && !listing && !watch
+    locale === 'es' && !listing && !watch && !lead
       ? rentalSurveyUrl(ORIGIN, 'alerta', String(alert._id))
       : ''
   const { html, text } = renderEmail({
@@ -377,7 +456,7 @@ export function rentalAlertEmail(
     blocks: [
       { type: 'paragraph', content: { text: count, strong: true } },
       { type: 'cards', items: cards },
-      { type: 'button', href: searchUrl, label: watch ? w.browse : c.browse },
+      { type: 'button', href: searchUrl, label: watch ? w.browse : lead ? l.browse : c.browse },
       { type: 'paragraph', tone: 'muted', content: note },
       ...(surveyUrl
         ? [
@@ -394,7 +473,7 @@ export function rentalAlertEmail(
         : []),
     ],
     footer: {
-      reason: watch ? w.reason : c.reason,
+      reason: watch ? w.reason : lead ? l.reason : c.reason,
       unsubscribe: { href: unsubscribeUrl, label: c.cancel },
     },
   })

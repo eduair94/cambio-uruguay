@@ -109,8 +109,9 @@
               </li>
             </ul>
           </section>
+          <p v-if="isLead" class="rental-alert-dialog__hint">{{ t('leadDaily') }}</p>
           <!-- Un aviso seguido avisa una vez por cambio: no hay resumen que espaciar. -->
-          <section v-if="!isWatch">
+          <section v-if="!isWatch && !isLead">
             <h3 :id="`${headingId}-often`">{{ t('howOften') }}</h3>
             <VBtnToggle
               v-model="draft.frequency"
@@ -206,6 +207,8 @@ useOverlayHistory(isOpen)
 const draft = alerts.draft
 /** «Avisarme si se vende»: un aviso, no una búsqueda; sin frecuencia ni bajas de precio. */
 const isWatch = computed(() => draft.value?.kind === 'listing-watch')
+/** Búsqueda de una mesa de contactos: siempre diaria (el servidor la fuerza), sin bajas de precio. */
+const isLead = computed(() => draft.value?.kind === 'lead-search')
 // GA4 `cta_click` and Clarity: rental-alert-login, car-alert-login… (the button, the same way).
 const loginCta = computed(
   () => `${(draft.value?.kind ?? 'rental-search').replace(/-search$/, '')}-alert-login`
@@ -298,6 +301,7 @@ const errorMessage: Record<string, string> = {
   push_not_registered: 'pushError',
   unsupported_filter: 'unsupportedFilter',
   limit_reached: 'limitReached',
+  donation_required: 'leadDonationRequired',
   invalid_alert: 'saveError',
   temporarily_unavailable: 'saveError',
   too_many_requests: 'retryLater',
@@ -378,8 +382,11 @@ async function submit() {
   } catch (cause) {
     const code = rentalAlertErrorCode(cause)
     error.value =
-      (code === 'limit_reached' && isWatch.value ? 'limitReachedWatch' : errorMessage[code]) ||
-      'saveError'
+      (code === 'limit_reached' && isWatch.value
+        ? 'limitReachedWatch'
+        : code === 'limit_reached' && isLead.value
+          ? 'limitReachedLead'
+          : errorMessage[code]) || 'saveError'
   } finally {
     saving.value = false
   }
