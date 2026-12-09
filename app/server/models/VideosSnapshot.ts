@@ -7,7 +7,17 @@ import mongoose, { Schema, type Model } from 'mongoose'
 
 export type MoneyVerdict = 'money' | 'maybe' | 'no'
 
+/** The site page a TikTok is about (classes/videos/related.ts). */
+export interface VideoRelatedPage {
+  path: string
+  title: string
+  coverage: number
+  checkedAt?: string
+}
+
 export interface VideoItem {
+  /** Absent = YouTube (every document written before TikTok was read). */
+  platform?: 'youtube' | 'tiktok'
   videoId: string
   title: string
   description: string
@@ -25,6 +35,8 @@ export interface VideoItem {
   money: MoneyVerdict
   matchedOn: string[]
   score: number
+  /** TikTok only, when the site's index found a page close enough. */
+  relatedPage?: VideoRelatedPage | null
 }
 
 export interface VideoChannelStatus {
@@ -34,6 +46,7 @@ export interface VideoChannelStatus {
   country: string
   kind: 'medio' | 'creador' | 'institucion' | 'broker' | 'podcast'
   blurb: string
+  platform?: 'youtube' | 'tiktok'
   ok: boolean
   count: number
   error?: string
@@ -50,7 +63,11 @@ export interface VideosSnapshotDoc {
     channelsOk: number
     channelsDown: number
     uruguayan: number
+    tiktok?: number
   }
+  /** The TikTok list, apart from `videos` (classes/videos/tiktok.ts). Absent before 2026-12. */
+  tiktok?: VideoItem[]
+  tiktokChannels?: VideoChannelStatus[]
 }
 
 const VideosSnapshotSchema = new Schema(
@@ -61,6 +78,8 @@ const VideosSnapshotSchema = new Schema(
     channels: { type: [Schema.Types.Mixed], default: [] },
     topicCounts: { type: Schema.Types.Mixed, default: {} },
     counts: { type: Schema.Types.Mixed, default: {} },
+    tiktok: { type: [Schema.Types.Mixed], default: [] },
+    tiktokChannels: { type: [Schema.Types.Mixed], default: [] },
   },
   { timestamps: true }
 )

@@ -19,7 +19,48 @@ import "dotenv/config";
 import { appDbConfigured } from "./classes/appdb";
 import { VIDEO_CHANNELS } from "./classes/videos/channels";
 import { buildVideosSnapshot, snapshotIsEmpty, snapshotIsThin } from "./classes/videos/refresh";
-import { saveVideos, storedVideoCount } from "./classes/videos/store";
+import { saveVideos, storedTiktok, storedVideoCount } from "./classes/videos/store";
+import { B2Bucket, fbPhotosB2Config } from "./classes/media/b2";
+import { readChannel } from "./classes/tiktok/creator";
+import { buildTiktokList, mirrorCoverTo } from "./classes/videos/tiktok";
+import { TIKTOK_CHANNELS } from "./classes/videos/tiktokChannels";
+import { lazyRelate } from "./classes/videos/related";
+import type { VideosSnapshot } from "./classes/videos/types";
+
+/**
+ * The TikTok half (classes/videos/tiktok.ts). Its own try: a TikTok outage or a bucket error must
+ * never cost the YouTube list its hourly write, so on any failure the stored TikTok list is carried
+ * forward as it was.
+ */
+async function addTiktok(snapshot: VideosSnapshot): Promise<void> {
+  const stored = await storedTiktok().catch(() => ({ videos: [], related: {} }));
+  try {
+    const b2 = fbPhotosB2Config();
+    const bucket = b2 ? new B2Bucket(b2) : null;
+    const result = await buildTiktokList(TIKTOK_CHANNELS, stored.videos, stored.related, {
+      read: handle => readChannel(handle),
+      mirrorCover: (videoId, cover) => (bucket ? mirrorCoverTo(bucket, videoId, cover) : Promise.resolve(null)),
+      relate: lazyRelate(),
+    });
+    snapshot.tiktok = result.videos;
+    snapshot.tiktokChannels = result.channels;
+    snapshot.tiktokRelated = result.memo;
+    snapshot.counts.tiktok = result.videos.length;
+    const down = result.channels.filter(channel => !channel.ok).map(channel => channel.id);
+    console.log(
+      `[videos] tiktok: ${result.videos.length} videos de ${result.channels.length - down.length}/${result.channels.length} cuentas` +
+        `${result.carried ? " (ninguna contestó: se conserva la lista anterior)" : ""}` +
+        `${down.length ? ` · caídas: ${down.join(", ")}` : ""}` +
+        ` · con página del sitio: ${result.videos.filter(video => video.relatedPage).length}` +
+        `${bucket ? "" : " · sin FB_PHOTOS_B2_*: tarjetas sin portada"}`
+    );
+  } catch (err) {
+    console.warn(`[videos] tiktok falló, se conserva la lista anterior: ${(err as Error).message}`);
+    snapshot.tiktok = stored.videos;
+    snapshot.tiktokRelated = stored.related;
+    snapshot.counts.tiktok = stored.videos.length;
+  }
+}
 
 async function main(): Promise<void> {
   if (!appDbConfigured()) {
@@ -68,6 +109,7 @@ async function main(): Promise<void> {
       process.exit(1);
     }
 
+    await addTiktok(snapshot);
     await saveVideos(snapshot);
     console.log(`[videos] guardado ${snapshot.capturedAt.toISOString()}`);
     process.exit(0);

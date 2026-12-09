@@ -343,3 +343,10 @@ export function videoTopicSlugs(): string[] {
 export function getVideoTopicPage(slug: string): VideoTopicPage | undefined {
   return VIDEO_TOPIC_PAGES.find(t => t.slug === slug)
 }
+
+/**
+ * Mirrors `TIKTOK_MAX_AGE_DAYS` in classes/videos/tiktok.ts: how old a TikTok may be and still be
+ * listed. A hand copy because the app cannot import the backend package;
+ * tests/unit/videoTiktokParity.test.ts reads the backend file and fails if the two drift.
+ */
+export const TIKTOK_MAX_AGE_DAYS = 60

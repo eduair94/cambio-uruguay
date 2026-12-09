@@ -9,8 +9,18 @@
   reach back four months, so a card with no date would let a February explainer read as today's.
 -->
 <template>
-  <article :id="anchor ? `video-${video.videoId}` : undefined" class="video-card">
-    <VideosEmbed :video-id="video.videoId" :title="video.title" :thumbnail="video.thumbnail" />
+  <article
+    :id="anchor ? `video-${video.videoId}` : undefined"
+    class="video-card"
+    :class="{ 'video-card--vertical': isTiktok }"
+  >
+    <VideosEmbed
+      :video-id="video.videoId"
+      :title="video.title"
+      :thumbnail="video.thumbnail"
+      :platform="isTiktok ? 'tiktok' : 'youtube'"
+      :label="video.channelName"
+    />
 
     <div class="video-card__body">
       <h3 class="video-card__title">
@@ -19,9 +29,9 @@
 
       <p class="video-card__meta">
         <a
-          v-if="video.channelHandle"
+          v-if="channelUrl"
           class="video-card__channel"
-          :href="`https://www.youtube.com/${video.channelHandle}`"
+          :href="channelUrl"
           target="_blank"
           rel="noopener noreferrer"
           >{{ video.channelName }}</a
@@ -36,6 +46,18 @@
       </p>
 
       <p v-if="video.description" class="video-card__desc">{{ video.description }}</p>
+
+      <!-- TikTok only: the page of this site that answers the same thing in full (found by the
+           site's own index, classes/videos/related.ts). A 40-second clip rarely answers it whole. -->
+      <p v-if="video.relatedPage" class="video-card__related">
+        <VIcon icon="mdi-text-box-outline" size="16" aria-hidden="true" />
+        <span>
+          Lo explicamos en
+          <NuxtLink :to="localePath(video.relatedPage.path)" class="cu-link">{{
+            video.relatedPage.title
+          }}</NuxtLink>
+        </span>
+      </p>
 
       <div v-if="chips.length" class="video-card__chips">
         <VChip
@@ -77,6 +99,15 @@ const props = withDefaults(
 
 const localePath = useLocalePath()
 
+const isTiktok = computed(() => props.video.platform === 'tiktok')
+
+/** The channel's own page: the handle is `@name` on both platforms. */
+const channelUrl = computed(() => {
+  const handle = props.video.channelHandle
+  if (!handle) return ''
+  return isTiktok.value ? `https://www.tiktok.com/${handle}` : `https://www.youtube.com/${handle}`
+})
+
 const chips = computed(() =>
   props.video.topics
     .filter(slug => slug !== props.hideTopic)
@@ -100,14 +131,18 @@ const publishedLabel = computed(() =>
   })
 )
 
-/** YouTube's own view count, rounded the way YouTube itself rounds it. Null when the feed omits it. */
+/**
+ * The platform's own count, rounded the way it rounds it: YouTube's views, TikTok's plays (read at
+ * the hour of the snapshot). Null when the source omits it.
+ */
 const viewsLabel = computed(() => {
   const n = props.video.views
   if (!n || n < 100) return ''
+  const unit = isTiktok.value ? 'reproducciones' : 'vistas'
   if (n >= 1_000_000)
-    return `${(n / 1_000_000).toFixed(1).replace('.', ',').replace(',0', '')} M de vistas`
-  if (n >= 1000) return `${Math.round(n / 1000)} mil vistas`
-  return `${n} vistas`
+    return `${(n / 1_000_000).toFixed(1).replace('.', ',').replace(',0', '')} M de ${unit}`
+  if (n >= 1000) return `${Math.round(n / 1000)} mil ${unit}`
+  return `${n} ${unit}`
 })
 </script>
 
@@ -179,6 +214,25 @@ const viewsLabel = computed(() => {
   line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+.video-card__related {
+  display: flex;
+  gap: 0.35rem;
+  align-items: flex-start;
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.video-card__related .v-icon {
+  flex: none;
+  margin-top: 0.15rem;
+  color: rgb(var(--v-theme-primary));
+}
+
+.video-card--vertical .video-card__title {
+  font-size: 0.95rem;
 }
 
 .video-card__chips {

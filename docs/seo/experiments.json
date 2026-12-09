@@ -4819,6 +4819,12 @@
       "shippedOn": "2026-12-08",
       "routes": ["/embargo-de-sueldo-uruguay"],
       "hypothesis": "Revierte la mitad de respuesta-en-el-titulo-1101 (1/11) que quedaba en pie; la de autos electricos ya volvio el 5/12 (autos-electricos-imesi-vuelve-al-titulo). Aquel cambio paso de 'Embargo de sueldo: cuanto te pueden sacar' a 'Embargo de sueldo: solo tributos y pension' y el libro lo dictamino empeoro; desde entonces la pagina sigue en la primera pagina de resultados y saca menos de la mitad del CTR que el sitio suele sacar ahi, o sea que lo perdido esta en el renglon sobre el que se hace clic y no en el ranking. Con la respuesta en el titulo el resultado se lee contestado en el propio buscador, cuando lo que la pagina publica es cuanto (los dos topes del art. 381 del CGP y el piso de la Ley 17.829) y la calculadora. Vuelve el titulo anterior, 41 caracteres sin la marca. La descripcion de 1/11 se queda (la anterior pasaba de 300 caracteres y reabriria el presupuesto); el cuerpo, la URL y los anuncios no se tocan. Medir por porcion de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
+    },
+    {
+      "id": "videos-tiktok-uruguayos",
+      "shippedOn": "2026-12-09",
+      "routes": ["/videos-de-economia-uruguay"],
+      "hypothesis": "El hub de videos suma una seccion propia con clips de ocho cuentas uruguayas de TikTok (noticias de tramites, tarjetas, derechos laborales, finanzas personales), con portada copiada y el reproductor cargado recien al tocar. Cada clip enlaza la pagina del sitio que explica lo mismo cuando el indice propio la encuentra. Apuesta: mas contenido fresco y local en la pagina, renovado cada hora, sube la porcion de clics del hub; las paginas por tema reciben la misma seccion filtrada pero quedan fuera de la medicion porque varias semanas no tendran ningun clip. Medir por porcion de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
     }
   ]
 }

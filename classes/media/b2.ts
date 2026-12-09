@@ -11,6 +11,9 @@
 // name never changes content and the edge can cache it for good.
 import crypto from "crypto";
 
+/** Where a stored name is served from (Cloudflare → B2). The app's copy is `FB_PHOTOS_BASE`. */
+export const PUBLIC_PHOTOS_BASE = "https://fotos.cambio-uruguay.com/";
+
 export interface B2Config {
   keyId: string;
   appKey: string;
