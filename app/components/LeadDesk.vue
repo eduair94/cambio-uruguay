@@ -497,6 +497,7 @@ import {
   type LeadExportFormat,
 } from '~/utils/propertyLeads'
 import { LEAD_ALERT_LIMITS } from '~/utils/leadAlerts'
+import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vue'
 
 const props = defineProps<{ vertical: 'viviendas' | 'autos'; eyebrow: string }>()
 
