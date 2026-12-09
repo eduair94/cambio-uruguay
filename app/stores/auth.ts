@@ -7,6 +7,8 @@ interface AuthUser {
   name: string | null
   photo: string | null
   emailVerified: boolean
+  /** A guest Firebase session: a browser, not a person (the ad-free offer treats it as signed out). */
+  isAnonymous?: boolean
 }
 
 const MAGIC_LINK_EMAIL_KEY = 'cu_magic_email'
@@ -52,6 +54,7 @@ export const useAuthStore = defineStore('auth', {
             name: fb.displayName ?? null,
             photo: fb.photoURL ?? null,
             emailVerified: !!fb.emailVerified,
+            isAnonymous: !!fb.isAnonymous,
           }
         : null
     },

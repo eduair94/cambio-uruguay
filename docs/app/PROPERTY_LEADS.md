@@ -29,8 +29,16 @@ filtros pensados para trabajo comercial, no para navegar el directorio.
 
 La página se comparte y el número completo es lo que se paga. Sin aporte, el teléfono viaja
 **enmascarado desde el servidor** (`+598 97 *** 772`: prefijo y final, suficiente para reconocer un
-número que ya se tiene). Con el aporte único sin anuncios (`adFreeUntil` vigente, o una cuenta del
-equipo por `NUXT_ADMIN_EMAILS` / `AD_FREE_EMAILS`) se ven completos, con copiar y WhatsApp.
+número que ya se tiene). Con el plan **Completo** del aporte o más (desde el 9/12/2026: $ 590 o
+US$ 15 en 12 meses, `tierAtLeast(tier, 'completo')` en `server/utils/propertyLeadAccess.ts`; el plan
+Lector sólo quita anuncios), o una cuenta del equipo por `NUXT_ADMIN_EMAILS` / `AD_FREE_EMAILS`, se
+ven completos, con copiar y WhatsApp. Ver `SIN_PUBLICIDAD.md`, «Planes».
+
+**Muestra gratis**: uno de cada `LEAD_SAMPLE_ONE_IN` (20) números se ve completo para todos, con la
+ficha «Muestra gratis» (`isLeadSample`/`presentLeadRow` en `utils/propertyLeads.ts`, `sample: true`
+en la fila). Decide un hash fijo del NÚMERO, no del aviso: el mismo teléfono es muestra en todas sus
+filas y en las dos mesas, y recorrer filtros no destapa más que esa fracción. Sirve de prueba de que
+los datos existen antes de pagar.
 
 La censura es de la API, no de la plantilla: el HTML trae el número ya tapado. El CSV también baja
 censurado sin aporte, con la columna `censurado = si`.
@@ -61,7 +69,7 @@ El botón «Descargar» de la mesa abre tres formatos, los tres sobre las MISMAS
   por el número real.
 - **Libreta para el celular** (`vcf`, vCard 3.0, una tarjeta por anunciante, con la etiqueta de la
   mesa en el nombre y en `CATEGORIES`): se importa en iOS, Android o Google Contacts. **Sólo con
-  aporte**: un número censurado no sirve en una libreta, así que la API contesta 403 y la mesa abre la
+  el plan Completo o más**: un número censurado no sirve en una libreta, así que la API contesta 403 y la mesa abre la
   oferta en su lugar.
 
 Cada descarga manda `lead_download` a GA4 (`lead_vertical`, `lead_format`, `lead_full`).
@@ -69,7 +77,8 @@ Cada descarga manda `lead_download` a GA4 (`lead_vertical`, `lead_format`, `lead
 ## El gancho del aporte
 
 La mesa es la vidriera del aporte sin anuncios. Sin números completos muestra qué se abre (números,
-descargas completas, libreta, 12 meses sin anuncios) y el aporte mínimo, con tres entradas medidas
+descargas completas, libreta, 12 meses sin anuncios) y el precio del plan Completo, al que llevan
+todas (`?plan=completo`, preseleccionado), con entradas medidas
 como la promoción de GA4 de siempre (`select_promotion`, `creative_slot`): `lead-desk` (el panel, que
 además manda `view_promotion` al verse), `lead-desk-row` (el candado al lado de cada número
 censurado), `lead-desk-whatsapp` (el «Ver los números» del popup de WhatsApp) y `lead-desk-download`
@@ -81,8 +90,8 @@ de `/cuenta/sin-publicidad` enlaza las dos mesas.
 ## Aviso diario de contactos nuevos (desde el 9/12/2026)
 
 «Avisarme de contactos nuevos» guarda los filtros de la mesa como alerta `lead-search`: un correo por
-día con los contactos nuevos, números completos. Sólo con el aporte (3 búsquedas; 20 con el plan
-Empresa). Ver `RENTAL_ALERTS.md`, «Contactos nuevos de una mesa».
+día con los contactos nuevos, números completos. Sólo con el plan Completo (3 búsquedas; 20 con el
+plan Empresa). Ver `RENTAL_ALERTS.md`, «Contactos nuevos de una mesa».
 
 ## Enlaces desde el sitio
 

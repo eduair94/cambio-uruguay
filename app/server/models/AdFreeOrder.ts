@@ -9,7 +9,12 @@ import type { AdFreeCurrency, AdFreeProvider } from '../../utils/adFree'
  */
 export interface AdFreeOrderDoc {
   _id: string
-  uid: string
+  /** null while a guest order waits to be claimed (docs/app/SIN_PUBLICIDAD.md, «Pago sin cuenta»). */
+  uid: string | null
+  /** SHA-256 of a guest order's claim token; the token itself only ever lives in the buyer's tab. */
+  claimHash: string | null
+  /** When a guest order was moved to an account. */
+  claimedAt: Date | null
   provider: AdFreeProvider
   amount: number
   currency: AdFreeCurrency
@@ -23,7 +28,9 @@ export interface AdFreeOrderDoc {
 const AdFreeOrderSchema = new Schema<AdFreeOrderDoc>(
   {
     _id: { type: String },
-    uid: { type: String, required: true, index: true },
+    uid: { type: String, default: null, index: true },
+    claimHash: { type: String, default: null },
+    claimedAt: { type: Date, default: null },
     provider: { type: String, required: true, enum: ['mercadopago', 'paypal'] },
     amount: { type: Number, required: true },
     currency: { type: String, required: true, enum: ['UYU', 'USD'] },

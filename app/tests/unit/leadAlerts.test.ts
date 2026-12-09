@@ -87,10 +87,11 @@ describe('normalizeLeadAlertFilters', () => {
 })
 
 describe('lead alert helpers', () => {
-  it('gives three searches with the donation and twenty with Empresa', () => {
-    expect(leadAlertLimit('aporte')).toBe(3)
+  it('gives three searches with Completo, twenty with Empresa and none below', () => {
+    expect(leadAlertLimit('completo')).toBe(3)
     expect(leadAlertLimit('empresa')).toBe(20)
-    expect(leadAlertLimit(null)).toBe(3)
+    expect(leadAlertLimit('aporte')).toBe(0)
+    expect(leadAlertLimit(null)).toBe(0)
   })
 
   it('round-trips the event ids of both desks', () => {

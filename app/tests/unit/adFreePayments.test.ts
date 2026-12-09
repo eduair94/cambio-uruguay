@@ -102,7 +102,15 @@ describe('mapMpPayment', () => {
       status: 'approved',
       statusDetail: 'accredited',
       approvedAt: new Date('2026-11-23T16:00:00.000Z'),
+      payerEmail: null,
     })
+  })
+
+  it('keeps the payer e-mail, lower-cased, and drops one that is not an address', () => {
+    expect(mapMpPayment({ ...raw, payer: { email: ' Ana@Example.COM ' } })?.payerEmail).toBe(
+      'ana@example.com'
+    )
+    expect(mapMpPayment({ ...raw, payer: { email: 'no-at-sign' } })?.payerEmail).toBeNull()
   })
 
   it.each([
@@ -144,7 +152,9 @@ describe('mapPpCapture', () => {
       status: 'approved',
       statusDetail: null,
       approvedAt: new Date('2026-11-23T16:00:00Z'),
+      payerEmail: null,
     })
+    expect(mapPpCapture(raw, undefined, 'Buyer@Example.com')?.payerEmail).toBe('buyer@example.com')
   })
 
   it.each([

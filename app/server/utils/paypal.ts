@@ -119,7 +119,12 @@ export async function createPpOrder(
 export async function reconcilePpOrder(
   paypalOrderId: string,
   orderId: string
-): Promise<{ captures: Record<string, any>[]; customId: string | null; declined: boolean }> {
+): Promise<{
+  captures: Record<string, any>[]
+  customId: string | null
+  declined: boolean
+  payerEmail: string | null
+}> {
   const path = `/v2/checkout/orders/${encodeURIComponent(paypalOrderId)}`
   let order = await call<Record<string, any>>(path)
   let declined = false
@@ -145,6 +150,7 @@ export async function reconcilePpOrder(
     captures: Array.isArray(unit.payments?.captures) ? unit.payments.captures : [],
     customId: typeof unit.custom_id === 'string' ? unit.custom_id : null,
     declined,
+    payerEmail: typeof order.payer?.email_address === 'string' ? order.payer.email_address : null,
   }
 }
 

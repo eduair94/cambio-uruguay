@@ -1,13 +1,15 @@
 // app/composables/useAdFreeOffer.ts
 //
-// The one way into the ad-free offer from a button that sits next to an ad: a signed-in reader goes
-// straight to /cuenta/sin-publicidad; a signed-out one gets the sign-in popup FIRST (the benefit
-// lives on the account, so there is nothing to do without one) and lands on the offer by itself as
-// soon as the sign-in completes. Closing the popup without signing in drops the pending step.
-// The popup says why it is asking (`openDialog('ad-free')`, components/AuthDialog.vue). A sign-in
-// that leaves the page (Discord's OAuth comes back to /cuenta) keeps the step in sessionStorage and
-// plugins/ad-free.client.ts resumes it on the way back (`resumeAdFreeAfterSignIn`).
+// The one way into the ad-free offer from a button anywhere on the site: straight to
+// /cuenta/sin-publicidad, signed in or not (2026-12-09). It used to open the sign-in popup FIRST
+// for a signed-out reader, before they had seen what they would pay for, and that step lost almost
+// everyone who clicked (docs/superpowers/specs/2026-12-09-aporte-conversion-design.md). The offer
+// page now takes the payment without an account and asks to sign in afterwards, to put the benefit
+// on the account (`signInThen`). A sign-in that leaves the page (Discord's OAuth comes back to
+// /cuenta) keeps the step in sessionStorage and plugins/ad-free.client.ts resumes it on the way back
+// (`resumeAdFreeAfterSignIn`).
 import { effectScope, watch } from 'vue'
+import type { AdFreePlan } from '~/utils/adFree'
 import { adFreeOffered, promotionParams, type AdFreeSlot } from '~/utils/adFreeFunnel'
 
 // Module-level on purpose: the button that asked can unmount before the sign-in lands (a donor's
@@ -109,17 +111,30 @@ export function useAdFreeOffer() {
   )
   const offerPath = computed(() => localePath('/cuenta/sin-publicidad'))
 
-  function start(slot: AdFreeSlot, extra: Record<string, string> = {}) {
+  /** The offer, with the plan preselected when the button knows which one fits (a lead desk). */
+  function offerUrl(plan?: AdFreePlan): string {
+    return plan ? `${offerPath.value}?plan=${plan}` : offerPath.value
+  }
+
+  function start(slot: AdFreeSlot, extra: Record<string, string> = {}, plan?: AdFreePlan) {
     track('select_promotion', { ...promotionParams(slot), ...extra })
+    void router.push(offerUrl(plan))
+  }
+
+  /**
+   * The sign-in popup, and `path` once it lands: what the offer page asks AFTER a payment without
+   * an account, to move it to the account. A full-page sign-in resumes it on the way back.
+   */
+  function signInThen(path: string) {
     if (store.isLoggedIn) {
-      void router.push(offerPath.value)
+      void router.push(path)
       return
     }
-    setPending(offerPath.value)
+    setPending(path)
     watchSignIn(store, router)
-    track('ad_free_sign_in_prompt', { creative_slot: slot })
+    track('ad_free_sign_in_prompt', { creative_slot: 'claim' })
     store.openDialog('ad-free')
   }
 
-  return { offered, offerPath, start }
+  return { offered, offerPath, offerUrl, start, signInThen }
 }

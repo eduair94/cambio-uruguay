@@ -27,6 +27,7 @@ import { LISTING_WATCH_LIMIT } from '../../utils/listingWatch'
 import { RentalAlertValidationError } from '../../utils/alertErrors'
 import { LEAD_ALERT_LIMITS, leadAlertLimit } from '../../utils/leadAlerts'
 import { leadAlertTier } from './leadAlertAccess'
+import { tierAtLeast } from '../../utils/adFree'
 
 export const rentalAlertPublicProjection = {
   _id: 1,
@@ -235,7 +236,8 @@ export async function createRentalAlertSubscription(user: RentalAlertUser, input
           emailVerified: user.capabilities.emailVerified,
         })
       : null
-  if (leadTier === 'none') throw rentalAlertError('donation_required', 403)
+  if (leadTier && !tierAtLeast(leadTier, 'completo'))
+    throw rentalAlertError('donation_required', 403)
   const fingerprint = createHash('sha256').update(rentalAlertSignature(kind, filters)).digest('hex')
   return withRentalAlertLease(`uid:${user.uid}`, async assertOwned => {
     const existing = await RentalAlertModel.findOne({ uid: user.uid, fingerprint }).lean()

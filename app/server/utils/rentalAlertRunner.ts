@@ -13,6 +13,7 @@ import {
 } from '../models/RentalAlertOutbox'
 import { connectDb } from './db'
 import { leadAlertTier } from './leadAlertAccess'
+import { tierAtLeast } from '../../utils/adFree'
 import { refreshRentalAlertIndex, type RentalAlertIndexResult } from './rentalAlertIndex'
 import { withRentalAlertLease } from './rentalAlertLease'
 import {
@@ -284,7 +285,7 @@ async function leadAlertAccess(alert: RentalAlertDoc): Promise<'yes' | 'no' | 'u
       // Stored only from a verified account (requireChannels), so it may stand for the session's.
       emailVerified: Boolean(alert.emailAddress),
     })
-    return tier === 'none' ? 'no' : 'yes'
+    return tierAtLeast(tier, 'completo') ? 'yes' : 'no'
   } catch {
     return 'unknown'
   }

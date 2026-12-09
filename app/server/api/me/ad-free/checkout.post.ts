@@ -1,20 +1,29 @@
 // Starts one ad-free donation: validates, writes the order, asks the provider for a hosted payment
-// page and returns its URL. The owner comes from the SESSION, never from the body.
+// page and returns its URL. The owner comes from the SESSION, never from the body. Without a session
+// (or with a guest Firebase session, which is a browser and not a person) the order is a GUEST
+// order: it belongs to nobody yet, and the claim token returned once moves it to the account the
+// buyer signs in with afterwards (POST /api/me/ad-free/claim). Asking for an account before showing
+// the payment page lost most buyers (docs/superpowers/specs/2026-12-09-aporte-conversion-design.md).
 import { randomBytes } from 'node:crypto'
 import { AdFreeOrderModel } from '../../../models/AdFreeOrder'
 import { AD_FREE_AMOUNTS } from '../../../../utils/adFree'
-import { requireUser } from '../../../utils/auth'
+import { optionalUser } from '../../../utils/auth'
+import { newClaimToken } from '../../../utils/adFreeStore'
+import { carContactRateOk } from '../../../utils/carContacts'
 import { parseCheckoutRequest } from '../../../utils/adFreeCheckout'
 import { connectDb } from '../../../utils/db'
 import { createMpPreference, mpConfigured } from '../../../utils/mercadoPago'
 import { createPpOrder, ppConfigured } from '../../../utils/paypal'
 
 const MAX_ORDERS_PER_HOUR = 10
+// Guest orders are counted per IP in this worker (two workers: twice this at most).
+const guestOrders = new Map<string, { count: number; resetAt: number }>()
 
 export default defineEventHandler(async event => {
-  const user = await requireUser(event)
+  const session = await optionalUser(event)
+  const user = session && !session.anonymous ? session : null
   setResponseHeader(event, 'cache-control', 'private, no-store')
-  const parsed = parseCheckoutRequest(user, await readBody(event).catch(() => null), {
+  const parsed = parseCheckoutRequest(await readBody(event).catch(() => null), {
     mercadopago: mpConfigured(),
     paypal: ppConfigured(),
   })
@@ -24,20 +33,25 @@ export default defineEventHandler(async event => {
   const { provider, amount } = parsed.value
 
   await connectDb()
-  const recent = await AdFreeOrderModel.countDocuments({
-    uid: user.uid,
-    createdAt: { $gte: new Date(Date.now() - 3_600_000) },
-  })
-  if (recent >= MAX_ORDERS_PER_HOUR) {
+  const ip = getRequestIP(event, { xForwardedFor: true }) ?? 'anon'
+  const tooMany = user
+    ? (await AdFreeOrderModel.countDocuments({
+        uid: user.uid,
+        createdAt: { $gte: new Date(Date.now() - 3_600_000) },
+      })) >= MAX_ORDERS_PER_HOUR
+    : !carContactRateOk(guestOrders, ip, MAX_ORDERS_PER_HOUR, 3_600_000)
+  if (tooMany) {
     throw createError({
       statusCode: 429,
       statusMessage: 'Demasiados intentos seguidos. Probá de nuevo en una hora.',
     })
   }
 
+  const claim = user ? null : newClaimToken()
   const order = await AdFreeOrderModel.create({
     _id: randomBytes(12).toString('hex'),
-    uid: user.uid,
+    uid: user?.uid ?? null,
+    claimHash: claim?.hash ?? null,
     provider,
     amount,
     currency: AD_FREE_AMOUNTS[provider].currency,
@@ -50,10 +64,11 @@ export default defineEventHandler(async event => {
   try {
     const created =
       provider === 'mercadopago'
-        ? await createMpPreference(order, { email: user.email, siteUrl })
+        ? await createMpPreference(order, { email: user?.email ?? null, siteUrl })
         : await createPpOrder(order, { siteUrl })
     await AdFreeOrderModel.updateOne({ _id: order._id }, { $set: { providerRef: created.id } })
-    return { orderId: order._id, url: created.url }
+    // The token is answered once and never stored in clear: the tab keeps it for the claim.
+    return { orderId: order._id, url: created.url, ...(claim ? { claimToken: claim.token } : {}) }
   } catch (error) {
     console.error(
       `[ad-free] ${provider} checkout failed`,

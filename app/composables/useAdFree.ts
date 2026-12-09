@@ -20,9 +20,10 @@ export interface AdFreeSummary {
   until: string | null
   /** A site owner's account: no ads, no date, nothing paid. */
   complimentary?: boolean
-  /** `empresa` above AD_FREE_EMPRESA_MIN in twelve months (utils/adFree.ts). */
+  /** The plan the twelve months of donations add up to (utils/adFree.ts, AD_FREE_PLAN_MIN). */
   tier?: AdFreeTier
   empresaUntil?: string | null
+  completoUntil?: string | null
   donations: {
     provider: AdFreeProvider
     amount: number

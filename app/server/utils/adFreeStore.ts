@@ -5,11 +5,13 @@
 //   - `approvedAt` is set once, the first time a payment is seen approved;
 //   - the period is recomputed from scratch, so a repeated webhook changes nothing and a refund
 //     removes exactly its own twelve months.
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { AdFreeDonationModel } from '../models/AdFreeDonation'
 import { AdFreeOrderModel } from '../models/AdFreeOrder'
 import { UserModel } from '../models/User'
 import {
   adFreeTier,
+  completoUntil,
   computeAdFreeUntil,
   empresaUntil,
   formatAdFreeAmount,
@@ -45,6 +47,8 @@ export interface AdFreeSummary {
   tier: AdFreeTier
   /** Until when the account stays Empresa; null if it is not (or is a site owner's). */
   empresaUntil: string | null
+  /** Until when the account stays Completo or above; null if it is not (or is a site owner's). */
+  completoUntil: string | null
   donations: AdFreeDonationSummary[]
 }
 
@@ -89,19 +93,20 @@ export async function adFreeSummary(
   const until = user?.adFreeUntil ? new Date(user.adFreeUntil) : null
   const complimentary = Boolean(opts.complimentary)
   const active = complimentary || isAdFreeActive(until)
-  // The newest fifty are enough: the threshold is reached with one or two donations.
-  const empresa = empresaUntil(
-    donations
-      .filter(d => d.status === 'approved' && d.approvedAt)
-      .map(d => ({ amount: d.amount, currency: d.currency, approvedAt: d.approvedAt as Date }))
-  )
+  // The newest fifty are enough: a threshold is reached with one or two donations.
+  const approved = donations
+    .filter(d => d.status === 'approved' && d.approvedAt)
+    .map(d => ({ amount: d.amount, currency: d.currency, approvedAt: d.approvedAt as Date }))
+  const empresa = empresaUntil(approved)
+  const completo = completoUntil(approved)
   return {
     active,
     // The client hint stores this date; a far one keeps an owner's page loads from waiting.
     until: complimentary ? COMPLIMENTARY_UNTIL : until ? until.toISOString() : null,
     complimentary,
-    tier: adFreeTier({ active, complimentary, empresaUntil: empresa }),
+    tier: adFreeTier({ active, complimentary, empresaUntil: empresa, completoUntil: completo }),
     empresaUntil: complimentary || !empresa ? null : empresa.toISOString(),
+    completoUntil: complimentary || !completo ? null : completo.toISOString(),
     donations: donations.map(d => ({
       provider: d.provider,
       amount: d.amount,
@@ -143,8 +148,11 @@ export async function applyProviderPayment(
         statusDetail: p.statusDetail,
         amount: p.amount,
         currency: p.currency,
+        // A guest order keeps the payer's address, to be claimed by a verified session later.
+        ...(order.uid === null && p.payerEmail ? { payerEmail: p.payerEmail } : {}),
       },
       $setOnInsert: { orderId: order._id, uid: order.uid, provider: p.provider, approvedAt: null },
+      // A guest order keeps the payer's address to be claimed by a verified session later.
     },
     { upsert: true, returnDocument: 'before', projection: { status: 1 } }
   ).lean()
@@ -158,10 +166,11 @@ export async function applyProviderPayment(
     )
     newlyApproved = claim.modifiedCount === 1
   }
-  const until = await recomputeUser(order.uid)
+  // A guest order has no account yet: nothing to recompute until it is claimed (claimGuestOrder).
+  const until = order.uid ? await recomputeUser(order.uid) : null
   // The Empresa tier includes the API's business plan: a donation that reaches it (or a refund
   // that loses it) moves the account's keys. Never decides or fails the confirmation.
-  if (newlyApproved || before?.status !== p.status) void syncApiKeyPlans(order.uid)
+  if (order.uid && (newlyApproved || before?.status !== p.status)) void syncApiKeyPlans(order.uid)
 
   const lost =
     before?.status === 'approved' && (p.status === 'refunded' || p.status === 'charged_back')
@@ -174,6 +183,88 @@ export async function applyProviderPayment(
   return { matched: true, newlyApproved, uid: order.uid }
 }
 
+// ── Guest orders: pay first, sign in after ─────────────────────────────────────────────────────
+
+/** A new claim token (shown to the buyer's tab once) and the hash the order keeps. */
+export function newClaimToken(): { token: string; hash: string } {
+  const token = randomBytes(24).toString('hex')
+  return { token, hash: claimHashOf(token) }
+}
+
+export function claimHashOf(token: string): string {
+  return createHash('sha256').update(token).digest('hex')
+}
+
+/** Whether `token` is the one this guest order was created with (constant time). */
+export function claimTokenMatches(hash: string | null | undefined, token: unknown): boolean {
+  if (!hash || typeof token !== 'string' || !/^[a-f0-9]{48}$/.test(token)) return false
+  const a = Buffer.from(hash, 'hex')
+  const b = Buffer.from(claimHashOf(token), 'hex')
+  return a.length === b.length && timingSafeEqual(a, b)
+}
+
+/**
+ * Moves one guest order, and its payments, to `uid`. Idempotent: an order already this account's
+ * answers `ok` again; one claimed by another account answers `not_found` (an id must not tell who
+ * it belongs to). Sends the thank-you mail for the approved payments it brought over.
+ */
+export async function claimOrderForUser(orderId: string, uid: string): Promise<'ok' | 'not_found'> {
+  await connectDb()
+  const claimed = await AdFreeOrderModel.updateOne(
+    { _id: orderId, uid: null },
+    { $set: { uid, claimedAt: new Date() } }
+  )
+  if (claimed.modifiedCount !== 1) {
+    const order = await AdFreeOrderModel.findById(orderId, { uid: 1 }).lean()
+    if (order?.uid !== uid) return 'not_found'
+    // A webhook that read the order just before the claim can leave a payment behind: sweep it.
+    const stray = await AdFreeDonationModel.updateMany({ orderId, uid: null }, { $set: { uid } })
+    if (stray.modifiedCount) {
+      await recomputeUser(uid)
+      void syncApiKeyPlans(uid)
+    }
+    return 'ok'
+  }
+  const moved = await AdFreeDonationModel.find(
+    { orderId, uid: null },
+    { _id: 1, status: 1, amount: 1, currency: 1, provider: 1 }
+  ).lean()
+  await AdFreeDonationModel.updateMany({ orderId, uid: null }, { $set: { uid } })
+  const until = await recomputeUser(uid)
+  void syncApiKeyPlans(uid)
+  for (const d of moved.filter(d => d.status === 'approved')) {
+    void sendThanks(uid, d.amount, d.currency, d.provider, until).catch(error =>
+      console.warn('[ad-free] claim mail failed', error instanceof Error ? error.message : error)
+    )
+  }
+  return 'ok'
+}
+
+/**
+ * The fallback when the claim token was lost (another device, a cleared tab): approved guest
+ * payments whose payer address is this session's VERIFIED address go to the account. One indexed
+ * query when there is nothing to claim, which is almost always.
+ */
+export async function claimByPayerEmail(
+  uid: string,
+  email: string | null,
+  emailVerified: boolean
+): Promise<number> {
+  if (!email || !emailVerified) return 0
+  await connectDb()
+  const found = await AdFreeDonationModel.find(
+    { uid: null, payerEmail: email.trim().toLowerCase(), status: 'approved' },
+    { orderId: 1 }
+  )
+    .limit(10)
+    .lean()
+  let claimed = 0
+  for (const orderId of new Set(found.map(d => d.orderId))) {
+    if ((await claimOrderForUser(orderId, uid)) === 'ok') claimed++
+  }
+  return claimed
+}
+
 function dateEs(d: Date): string {
   return d.toLocaleDateString('es-UY', {
     day: 'numeric',
@@ -184,7 +275,7 @@ function dateEs(d: Date): string {
 }
 
 async function notify(
-  uid: string,
+  uid: string | null,
   p: ProviderPayment,
   until: Date | null,
   kind: 'approved' | 'lost'
@@ -195,11 +286,22 @@ async function notify(
     // Plain words only: sendTelegram uses Markdown and nothing here needs it.
     const text =
       kind === 'approved'
-        ? `Nuevo aporte sin anuncios: ${formatAdFreeAmount(p.amount, p.currency)} por ${provider}.`
+        ? `Nuevo aporte sin anuncios: ${formatAdFreeAmount(p.amount, p.currency)} por ${provider}${uid ? '' : ' (sin cuenta todavía)'}.`
         : `Aporte sin anuncios devuelto o desconocido (${p.status}): ${formatAdFreeAmount(p.amount, p.currency)} por ${provider}.`
     await sendTelegram(adminChatId, text.replace(/[_*`[\]]/g, ''))
   }
-  if (kind !== 'approved' || !until || !isMailerConfigured()) return
+  if (kind !== 'approved' || !uid) return
+  await sendThanks(uid, p.amount, p.currency, p.provider, until)
+}
+
+async function sendThanks(
+  uid: string,
+  amount: number,
+  currency: AdFreeCurrency,
+  providerId: AdFreeProvider,
+  until: Date | null
+): Promise<void> {
+  if (!until || !isMailerConfigured()) return
   const user = await UserModel.findById(uid, { email: 1 }).lean()
   if (!user?.email) return
   const siteUrl = String(useRuntimeConfig().public.siteUrl || 'https://cambio-uruguay.com')
@@ -207,8 +309,8 @@ async function notify(
   await sendMail({
     to: user.email,
     ...adFreeThanksEmail({
-      amount: formatAdFreeAmount(p.amount, p.currency),
-      provider,
+      amount: formatAdFreeAmount(amount, currency),
+      provider: providerId === 'mercadopago' ? 'Mercado Pago' : 'PayPal',
       until: dateEs(until),
       pageUrl: page,
     }),

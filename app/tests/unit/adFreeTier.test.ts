@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { AD_FREE_EMPRESA_MIN, adFreeTier, empresaUntil } from '../../utils/adFree'
+import {
+  AD_FREE_AMOUNTS,
+  AD_FREE_EMPRESA_MIN,
+  AD_FREE_PLAN_MIN,
+  adFreeTier,
+  completoUntil,
+  empresaUntil,
+  planForAmount,
+  tierAtLeast,
+} from '../../utils/adFree'
 
 const now = new Date('2026-12-09T12:00:00Z')
 const uyu = (amount: number, approvedAt: string) =>
@@ -87,7 +96,66 @@ describe('adFreeTier', () => {
     expect(adFreeTier({ active: true, empresaUntil: '2026-12-01T00:00:00Z' }, now)).toBe('aporte')
   })
 
+  it('is completo between the Completo and the Empresa thresholds', () => {
+    expect(adFreeTier({ active: true, completoUntil: '2027-01-01T00:00:00Z' }, now)).toBe(
+      'completo'
+    )
+    expect(
+      adFreeTier(
+        {
+          active: true,
+          completoUntil: '2027-01-01T00:00:00Z',
+          empresaUntil: '2027-01-01T00:00:00Z',
+        },
+        now
+      )
+    ).toBe('empresa')
+  })
+
   it('gives a site owner empresa', () => {
     expect(adFreeTier({ active: true, complimentary: true }, now)).toBe('empresa')
+  })
+})
+
+describe('plans', () => {
+  // Prices are public (the offer page shows them); what they collect is never in the repo.
+  it('keeps the prices the plans were published with, the cheapest being the minimum', () => {
+    expect(AD_FREE_PLAN_MIN).toEqual({
+      lector: { UYU: 199, USD: 5 },
+      completo: { UYU: 590, USD: 15 },
+      empresa: { UYU: 2000, USD: 50 },
+    })
+    expect(AD_FREE_AMOUNTS.mercadopago.min).toBe(AD_FREE_PLAN_MIN.lector.UYU)
+    expect(AD_FREE_AMOUNTS.paypal.min).toBe(AD_FREE_PLAN_MIN.lector.USD)
+  })
+
+  it('names the plan one amount reaches', () => {
+    expect(planForAmount(198, 'UYU')).toBeNull()
+    expect(planForAmount(199, 'UYU')).toBe('lector')
+    expect(planForAmount(589, 'UYU')).toBe('lector')
+    expect(planForAmount(590, 'UYU')).toBe('completo')
+    expect(planForAmount(5000, 'UYU')).toBe('empresa')
+    expect(planForAmount(14.99, 'USD')).toBe('lector')
+    expect(planForAmount(15, 'USD')).toBe('completo')
+  })
+
+  it('orders the tiers, each one including the ones below', () => {
+    expect(tierAtLeast('empresa', 'completo')).toBe(true)
+    expect(tierAtLeast('completo', 'completo')).toBe(true)
+    expect(tierAtLeast('aporte', 'completo')).toBe(false)
+    expect(tierAtLeast(null, 'aporte')).toBe(false)
+  })
+
+  it('adds up donations of one currency to reach Completo, never mixing pesos and dollars', () => {
+    expect(completoUntil([uyu(589, '2026-12-01T00:00:00Z')], now)).toBeNull()
+    expect(
+      completoUntil(
+        [uyu(199, '2026-11-01T00:00:00Z'), uyu(400, '2026-12-01T00:00:00Z')],
+        now
+      )?.toISOString()
+    ).toBe('2027-11-01T00:00:00.000Z')
+    expect(
+      completoUntil([uyu(400, '2026-11-01T00:00:00Z'), usd(10, '2026-11-01T00:00:00Z')], now)
+    ).toBeNull()
   })
 })

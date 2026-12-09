@@ -128,7 +128,8 @@ sin colecciones nuevas.
 
 La búsqueda guardada de las mesas de contactos (`/contactos-inmobiliarios-uruguay`,
 `/contactos-autos-uruguay`): un correo por día con los contactos que la mesa no tenía, con los
-números COMPLETOS. Por eso es del aporte sin anuncios: sin él, el botón «Avisarme de contactos
+números COMPLETOS. Por eso es del plan Completo del aporte o más (el Lector sólo quita anuncios):
+sin él, el botón «Avisarme de contactos
 nuevos» abre la oferta (slot GA4 `lead-desk-alert`) y la API contesta 403 `donation_required`.
 
 - **Filtros**: `{ vertical: 'viviendas' | 'autos', ...los de la mesa }` (`utils/leadAlerts.ts`,
@@ -138,7 +139,7 @@ nuevos» abre la oferta (slot GA4 `lead-desk-alert`) y la API contesta 403 `dona
   MISMA tubería de la mesa (`leadPipeline`/`carLeadPipeline` con `only`), así que el correo y la mesa
   nunca discrepan. Sin bajas de precio.
 - **Siempre diaria** (como el aviso seguido es siempre horario). Tope propio, aparte de las 20
-  búsquedas: 3 con el aporte, 20 con el plan Empresa (`LEAD_ALERT_LIMITS`).
+  búsquedas: 3 con el plan Completo, 20 con el plan Empresa (`LEAD_ALERT_LIMITS`); por debajo, 0.
 - **Antes de cada envío se vuelve a mirar el aporte** (`server/utils/leadAlertAccess.ts`): si venció,
   el resumen se cancela (no llega un atraso el día que se renueva) y la búsqueda queda guardada; si no
   se pudo leer, queda pendiente para la corrida siguiente. Nunca se manda un número a ciegas.

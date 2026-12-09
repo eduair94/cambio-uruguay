@@ -195,7 +195,7 @@ useOverlayHistory(open)
 const { offerPath, start } = useAdFreeOffer()
 const route = useRoute()
 function unlock() {
-  start('lead-desk-whatsapp', { content_path: route.path })
+  start('lead-desk-whatsapp', { content_path: route.path }, 'completo')
 }
 // Con el token de la sesión, como la tabla: sin él la API ve un anónimo y censura todo.
 const { authFetch } = useAuthFetch()

@@ -11,10 +11,18 @@
   >
     <template v-if="variant === 'card'">
       <div class="ad-free-nudge__copy">
-        <p class="ad-free-nudge__title">¿Preferís leer sin anuncios?</p>
+        <!-- Reciprocity at the moment of value: what the reader already got (this month's pages,
+             counted in this browser) before the ask, then one concrete price. -->
+        <p class="ad-free-nudge__title">
+          <template v-if="monthReads >= MONTH_READS_SHOWN">
+            Leíste {{ monthReads }} páginas de Cambio Uruguay este mes
+          </template>
+          <template v-else>¿Preferís leer sin anuncios?</template>
+        </p>
         <p class="ad-free-nudge__text">
-          Con un aporte único desde <strong>{{ fromAmount }}</strong
-          >, tu cuenta queda sin anuncios {{ AD_FREE_MONTHS }} meses en todos tus dispositivos. Sin
+          El sitio es gratis y se sostiene con los anuncios. Si te sirve, con
+          <strong>{{ fromAmount }} por {{ AD_FREE_MONTHS }} meses</strong> (unos
+          {{ fromMonthly }} por mes) lo leés sin anuncios en todos tus dispositivos. Pago único, sin
           suscripción.
         </p>
       </div>
@@ -26,7 +34,7 @@
           :href="offerPath"
           @click.prevent="start(slot, { content_path: route.path })"
         >
-          Quitar anuncios
+          Quitar anuncios por {{ fromAmount }}
         </VBtn>
         <VBtn variant="text" size="small" class="text-none" @click="dismiss">Ahora no</VBtn>
       </div>
@@ -51,8 +59,12 @@ import {
   viewerLoadsAdsense,
 } from '~/utils/adFree'
 import {
+  MONTH_READS_KEY,
+  MONTH_READS_SHOWN,
   NUDGE_DISMISS_KEY,
   NUDGE_PAGEVIEWS_KEY,
+  bumpMonthReads,
+  monthlyEquivalent,
   NUDGE_SESSION_KEY,
   adFreeOffered,
   nudgeVariant,
@@ -70,13 +82,15 @@ const configured = (useRuntimeConfig().public.adFree ?? {}) as {
   paypal?: boolean
 }
 
-// Signed out, the sign-in popup comes first and the offer follows by itself (useAdFreeOffer).
 const { offerPath, start } = useAdFreeOffer()
-// "desde $ 200": the smallest suggestion of the first medium offered.
-const fromAmount = computed(() => {
+// The Lector plan's price in the first medium offered: the smallest suggestion.
+const lector = computed(() => {
   const limits = configured.mercadopago ? AD_FREE_AMOUNTS.mercadopago : AD_FREE_AMOUNTS.paypal
-  return formatAdFreeAmount(limits.suggested[0]!, limits.currency)
+  return { amount: limits.suggested[0]!, currency: limits.currency }
 })
+const fromAmount = computed(() => formatAdFreeAmount(lector.value.amount, lector.value.currency))
+const fromMonthly = computed(() => monthlyEquivalent(lector.value.amount, lector.value.currency))
+const monthReads = ref(0)
 
 const decided = ref<'card' | 'link' | null>(null)
 const dismissed = ref(false)
@@ -131,6 +145,9 @@ function decide() {
   try {
     pageViews = Math.min(9999, (Number(local?.getItem(NUDGE_PAGEVIEWS_KEY)) || 0) + 1)
     local?.setItem(NUDGE_PAGEVIEWS_KEY, String(pageViews))
+    const month = bumpMonthReads(local?.getItem(MONTH_READS_KEY) ?? null, new Date())
+    local?.setItem(MONTH_READS_KEY, month.raw)
+    monthReads.value = month.count
   } catch {
     // Without storage every page is a first page: the quiet link only.
   }

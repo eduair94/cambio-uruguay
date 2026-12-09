@@ -4,7 +4,11 @@
 // the page-load check in plugins/ad-free.client.ts is never held up for long; what does not finish
 // in time keeps running and shows on the next request.
 import { requireUser } from '../../../utils/auth'
-import { adFreeSummary, sessionIsComplimentary } from '../../../utils/adFreeStore'
+import {
+  adFreeSummary,
+  claimByPayerEmail,
+  sessionIsComplimentary,
+} from '../../../utils/adFreeStore'
 import { reconcileRecentOrders } from '../../../utils/adFreeReconcile'
 import { connectDb } from '../../../utils/db'
 
@@ -15,6 +19,13 @@ export default defineEventHandler(async event => {
   const { uid } = user
   setResponseHeader(event, 'cache-control', 'private, no-store')
   await connectDb()
+  // A guest payment whose claim token was lost (paid on another device) comes over by the payer's
+  // address, only when the session's address is verified. One indexed query when there is none.
+  if (!user.anonymous) {
+    await claimByPayerEmail(uid, user.email, user.emailVerified).catch(error =>
+      console.warn('[ad-free] email claim failed', error instanceof Error ? error.message : error)
+    )
+  }
   const reconciling = reconcileRecentOrders(uid).catch(() => {})
   await Promise.race([
     reconciling,

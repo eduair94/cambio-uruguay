@@ -21,9 +21,43 @@ export interface AdFreeAmounts {
   decimals: 0 | 2
 }
 
+/**
+ * Decided 2026-12-09: what the approved donations of the last AD_FREE_MONTHS add up to, per
+ * currency, decides the plan. Pesos and dollars are never converted into each other: a threshold
+ * is met in one currency or the other. Lector is any donation (the minimum); Completo opens the
+ * contact desks; Empresa (the owner's threshold) adds the API's business plan.
+ */
+export type AdFreePlan = 'lector' | 'completo' | 'empresa'
+
+export const AD_FREE_PLAN_MIN: Readonly<
+  Record<AdFreePlan, Readonly<Record<AdFreeCurrency, number>>>
+> = Object.freeze({
+  lector: Object.freeze({ UYU: 199, USD: 5 }),
+  completo: Object.freeze({ UYU: 590, USD: 15 }),
+  empresa: Object.freeze({ UYU: 2000, USD: 50 }),
+})
+
+/** Cheapest first. */
+export const AD_FREE_PLAN_ORDER: readonly AdFreePlan[] = ['lector', 'completo', 'empresa']
+
+// The suggested amounts ARE the plans' prices, cheapest first, and the minimum is the Lector plan's
+// (2026-12-09, docs/superpowers/specs/2026-12-09-aporte-conversion-design.md).
+const planPrices = (c: AdFreeCurrency) => AD_FREE_PLAN_ORDER.map(p => AD_FREE_PLAN_MIN[p][c])
 export const AD_FREE_AMOUNTS: Record<AdFreeProvider, AdFreeAmounts> = {
-  mercadopago: { currency: 'UYU', suggested: [200, 400, 800], min: 150, max: 20000, decimals: 0 },
-  paypal: { currency: 'USD', suggested: [5, 10, 20], min: 4, max: 500, decimals: 2 },
+  mercadopago: {
+    currency: 'UYU',
+    suggested: planPrices('UYU'),
+    min: AD_FREE_PLAN_MIN.lector.UYU,
+    max: 20000,
+    decimals: 0,
+  },
+  paypal: {
+    currency: 'USD',
+    suggested: planPrices('USD'),
+    min: AD_FREE_PLAN_MIN.lector.USD,
+    max: 500,
+    decimals: 2,
+  },
 }
 
 /** `$ 1.200`, `US$ 10`, `US$ 4,50`: the way the site writes money. */
@@ -105,20 +139,34 @@ export function isAdFreeActive(until: Date | string | null | undefined, now = ne
   return !Number.isNaN(end.getTime()) && end.getTime() > now.getTime()
 }
 
-// ── Empresa: the same donation, above a threshold ─────────────────────────────────────────────
+// ── Plans: the same donation, by how much it adds up to ──────────────────────────────────────
+
+/** Kept by name: the Empresa threshold the owner chose (2026-12-09). */
+export const AD_FREE_EMPRESA_MIN = AD_FREE_PLAN_MIN.empresa
+export const AD_FREE_COMPLETO_MIN = AD_FREE_PLAN_MIN.completo
 
 /**
- * Decided 2026-12-09: what the approved donations of the last AD_FREE_MONTHS add up to, per
- * currency, makes the account "Empresa" when either reaches this. Pesos and dollars are never
- * converted into each other: the threshold is met in one currency or the other.
+ * `none`: no period; `aporte`: the ad-free period (the Lector plan); `completo` and `empresa`:
+ * above their thresholds in twelve months.
  */
-export const AD_FREE_EMPRESA_MIN: Readonly<Record<AdFreeCurrency, number>> = Object.freeze({
-  UYU: 2000,
-  USD: 50,
-})
+export type AdFreeTier = 'none' | 'aporte' | 'completo' | 'empresa'
 
-/** `none`: no period; `aporte`: the ad-free period; `empresa`: above AD_FREE_EMPRESA_MIN. */
-export type AdFreeTier = 'none' | 'aporte' | 'empresa'
+const TIER_RANK: Record<AdFreeTier, number> = { none: 0, aporte: 1, completo: 2, empresa: 3 }
+
+/** Whether `tier` includes everything `atLeast` gives. */
+export function tierAtLeast(tier: AdFreeTier | null | undefined, atLeast: AdFreeTier): boolean {
+  return TIER_RANK[tier ?? 'none'] >= TIER_RANK[atLeast]
+}
+
+/** The plan one amount reaches on its own (what «Otro monto» shows), or null below the minimum. */
+export function planForAmount(amount: number, currency: AdFreeCurrency): AdFreePlan | null {
+  const cents = Math.round(amount * 100)
+  let reached: AdFreePlan | null = null
+  for (const plan of AD_FREE_PLAN_ORDER) {
+    if (cents >= Math.round(AD_FREE_PLAN_MIN[plan][currency] * 100)) reached = plan
+  }
+  return reached
+}
 
 export interface TierDonation {
   amount: number
@@ -127,24 +175,28 @@ export interface TierDonation {
 }
 
 /**
- * Until when the account stays Empresa, or null if it is not. For each currency, the newest
- * donations are added until they reach the threshold; the oldest of that set decides the end (it
- * leaves the twelve-month window first). The later of the two currencies wins.
+ * Until when the donations keep the account at or above `min`, or null if they do not. For each
+ * currency, the newest donations are added until they reach the threshold; the oldest of that set
+ * decides the end (it leaves the twelve-month window first). The later of the two currencies wins.
  */
-export function empresaUntil(approved: TierDonation[], now = new Date()): Date | null {
+export function tierUntil(
+  approved: TierDonation[],
+  min: Readonly<Record<AdFreeCurrency, number>>,
+  now = new Date()
+): Date | null {
   let best: Date | null = null
-  for (const currency of Object.keys(AD_FREE_EMPRESA_MIN) as AdFreeCurrency[]) {
+  for (const currency of Object.keys(min) as AdFreeCurrency[]) {
     const dated = approved
       .filter(d => d.currency === currency && Number.isFinite(d.amount) && d.amount > 0)
       .map(d => ({ amount: d.amount, at: new Date(d.approvedAt) }))
       .filter(d => !Number.isNaN(d.at.getTime()) && d.at.getTime() <= now.getTime())
       .sort((a, b) => b.at.getTime() - a.at.getTime())
     // Cents, so 49,99 + 0,01 reaches 50 exactly.
-    const min = Math.round(AD_FREE_EMPRESA_MIN[currency] * 100)
+    const threshold = Math.round(min[currency] * 100)
     let sum = 0
     for (const d of dated) {
       sum += Math.round(d.amount * 100)
-      if (sum < min) continue
+      if (sum < threshold) continue
       const end = addMonths(d.at, AD_FREE_MONTHS)
       if (end.getTime() > now.getTime() && (!best || end > best)) best = end
       break
@@ -153,13 +205,29 @@ export function empresaUntil(approved: TierDonation[], now = new Date()): Date |
   return best
 }
 
+/** Until when the account stays Empresa, or null if it is not. */
+export function empresaUntil(approved: TierDonation[], now = new Date()): Date | null {
+  return tierUntil(approved, AD_FREE_EMPRESA_MIN, now)
+}
+
+/** Until when the account stays Completo (or above), or null if it is not. */
+export function completoUntil(approved: TierDonation[], now = new Date()): Date | null {
+  return tierUntil(approved, AD_FREE_COMPLETO_MIN, now)
+}
+
 /** The account's tier. A site owner's account (complimentary) is Empresa, with no end. */
 export function adFreeTier(
-  s: { active: boolean; complimentary?: boolean; empresaUntil?: Date | string | null },
+  s: {
+    active: boolean
+    complimentary?: boolean
+    empresaUntil?: Date | string | null
+    completoUntil?: Date | string | null
+  },
   now = new Date()
 ): AdFreeTier {
   if (s.complimentary) return 'empresa'
   if (isAdFreeActive(s.empresaUntil ?? null, now)) return 'empresa'
+  if (isAdFreeActive(s.completoUntil ?? null, now)) return 'completo'
   return s.active ? 'aporte' : 'none'
 }
 

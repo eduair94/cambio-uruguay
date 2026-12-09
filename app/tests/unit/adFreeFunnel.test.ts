@@ -4,6 +4,7 @@ import {
   AD_FREE_PROMOTION,
   adFreeItems,
   adFreeOffered,
+  bumpMonthReads,
   monthlyEquivalent,
   nudgeVariant,
   promotionParams,
@@ -80,5 +81,20 @@ describe('adFreeOffered', () => {
     expect(adFreeOffered({ mercadopago: false, paypal: false })).toBe(false)
     expect(adFreeOffered({ mercadopago: true })).toBe(true)
     expect(adFreeOffered({ paypal: true })).toBe(true)
+  })
+})
+
+describe('bumpMonthReads', () => {
+  const dec = new Date(2026, 11, 9)
+
+  it('counts the pages of this month and starts over when the month changes', () => {
+    expect(bumpMonthReads(null, dec)).toEqual({ raw: '2026-12:1', count: 1 })
+    expect(bumpMonthReads('2026-12:4', dec)).toEqual({ raw: '2026-12:5', count: 5 })
+    expect(bumpMonthReads('2026-11:40', dec)).toEqual({ raw: '2026-12:1', count: 1 })
+  })
+
+  it('treats anything it did not write as a fresh start', () => {
+    expect(bumpMonthReads('garbage', dec).count).toBe(1)
+    expect(bumpMonthReads('2026-12:-3', dec).count).toBe(1)
   })
 })
