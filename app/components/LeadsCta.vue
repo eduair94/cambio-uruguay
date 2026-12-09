@@ -88,7 +88,9 @@ const line = computed(() => {
   const counts = summary.value
   if (!counts || counts.total <= 0) return `${copy.value.fallback}${context}.`
   const extras: string[] = []
-  if (counts.recent) extras.push(`${fmt(counts.recent)} leídos esta semana`)
+  // La mesa de viviendas relee todo cada día: «leídos esta semana» igual al total no dice nada.
+  if (counts.recent && counts.recent < counts.total)
+    extras.push(`${fmt(counts.recent)} leídos esta semana`)
   if (counts.whatsapp) extras.push(`${fmt(counts.whatsapp)} con WhatsApp verificado`)
   const head = `${fmt(counts.total)} ${copy.value.noun}${context}`
   return extras.length ? `${head}: ${extras.join(' y ')}.` : `${head}.`
