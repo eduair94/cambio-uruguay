@@ -300,6 +300,7 @@ import {
   motoUsd,
   type MotoAvisoResponse,
 } from '~/utils/motos'
+import { facebookGallery } from '~/utils/facebookItem'
 
 // Una clave con forma imposible es un 404 ANTES de tocar la base. La macro sólo ve imports, nunca
 // constantes del `<script setup>` (la trampa que documenta `carKeyValid`).
@@ -332,10 +333,18 @@ if (import.meta.server && (error.value || !data.value)) {
 // Todo lo que cuelga del aviso sigue vivo con `moto === null` (aviso vencido): una lectura ansiosa
 // adentro de setup convierte el 404 en un 500 (medido en autos el 22/9/2026).
 const moto = computed(() => data.value?.moto ?? null)
+// Un aviso de Facebook trae en la tarjeta UNA foto de 261 px: las copiadas de su ficha (960 px,
+// todas) la reemplazan apenas el job las leyó, y pedirlas lo pone en la cola (docs/app/FB_FOTOS.md).
+const facebook = useFacebookItem(
+  () => moto.value?.permalink,
+  () => true
+)
 const gallery = computed(() => {
   const own = moto.value?.pictures ?? []
-  if (own.length) return own
-  return moto.value?.picture ? [moto.value.picture] : []
+  return facebookGallery(
+    own.length ? own : moto.value?.picture ? [moto.value.picture] : [],
+    facebook.value
+  )
 })
 const activePicture = ref<string | null>(gallery.value[0] ?? null)
 watch(gallery, list => {

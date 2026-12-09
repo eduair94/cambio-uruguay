@@ -33,8 +33,8 @@ después el desglose, la comparación y las parecidas).
         <VCol cols="12" md="5">
           <div class="pc-photo">
             <img
-              v-if="computer.image && !photoFailed"
-              :src="computer.image"
+              v-if="cover && !photoFailed"
+              :src="cover"
               :alt="computer.title"
               width="720"
               height="480"
@@ -281,6 +281,7 @@ import {
   computerVerdictLabel,
   type ComputerAvisoResponse,
 } from '~/utils/computadoras'
+import { facebookGallery } from '~/utils/facebookItem'
 
 // Un slug con forma imposible es un 404 ANTES de tocar la base. La macro sólo ve imports, nunca
 // constantes del `<script setup>` (la trampa que documenta `carKeyValid`).
@@ -313,7 +314,21 @@ if (import.meta.server && (error.value || !data.value)) {
 // Todo lo que cuelga del aviso sigue vivo con `computer === null` (aviso vencido): una lectura
 // ansiosa adentro de setup convierte el 404 en un 500 (medido en autos el 22/9/2026).
 const computer = computed(() => data.value?.computer ?? null)
+// La tarjeta de Marketplace trae una foto recortada a 261 px: la primera de las copiadas de la
+// ficha (960 px) la reemplaza apenas el job la leyó, y pedirla lo pone en la cola
+// (docs/app/FB_FOTOS.md).
+const facebook = useFacebookItem(
+  () => computer.value?.url,
+  () => true
+)
+const cover = computed(
+  () =>
+    facebookGallery(computer.value?.image ? [computer.value.image] : [], facebook.value)[0] ?? null
+)
 const photoFailed = ref(false)
+watch(cover, () => {
+  photoFailed.value = false
+})
 const price = computed(() =>
   computer.value
     ? computerPriceLine(computer.value)

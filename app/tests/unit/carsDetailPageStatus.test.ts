@@ -15,6 +15,8 @@ import * as carSize from '../../utils/carSize'
 import * as carsRisk from '../../utils/carsRisk'
 import * as carsSpecs from '../../utils/carsSpecs'
 import * as vehicleCosts from '../../utils/vehicleCosts'
+import * as facebookItem from '../../utils/facebookItem'
+import type { FacebookItemView } from '../../utils/facebookItem'
 import type { PublicCarListing } from '../../utils/carsPublic'
 
 // La ficha de un aviso de auto, ejecutada tal cual está escrita, con un aviso que YA NO ESTÁ.
@@ -77,7 +79,9 @@ function listing(overrides: Partial<PublicCarListing> = {}): PublicCarListing {
 }
 
 type Scenario =
-  { kind: 'missing' } | { kind: 'unavailable' } | { kind: 'live'; car?: Partial<PublicCarListing> }
+  | { kind: 'missing' }
+  | { kind: 'unavailable' }
+  | { kind: 'live'; car?: Partial<PublicCarListing>; facebook?: FacebookItemView }
 
 async function setupPage(scenario: Scenario) {
   const head = createHead()
@@ -116,6 +120,7 @@ async function setupPage(scenario: Scenario) {
         '~/utils/carsRisk': carsRisk,
         '~/utils/carsSpecs': carsSpecs,
         '~/utils/vehicleCosts': vehicleCosts,
+        '~/utils/facebookItem': facebookItem,
       }
       if (name in modules) return modules[name]
       throw new Error(`Unexpected module ${name}`)
@@ -127,6 +132,13 @@ async function setupPage(scenario: Scenario) {
     useLocalePath: () => (path: string) => path,
     useCarEconomyUnit: () => ({ unit: vue.ref('distance'), set: () => {} }),
     useCarCostPreference: () => vue.ref(null),
+    // Lo que el job de fotos leyó de la ficha de Facebook; en el navegador llega después del SSR.
+    useFacebookItem: (href: () => string | null | undefined) =>
+      vue.computed(() =>
+        scenario.kind === 'live' && href() === scenario.car?.permalink
+          ? (scenario.facebook ?? null)
+          : null
+      ),
     $fetch: fetchAdvert,
     // Lo mismo que hace `useAsyncData` de Nuxt con un handler que tira: el error queda en
     // `error.value`, nunca sale de setup (nuxt/dist/app/composables/asyncData.js).
@@ -218,6 +230,34 @@ describe('autos advert page status (SSR setup executed as written)', () => {
     const { bindings } = await setupPage({ kind: 'live', car: { pictures: undefined } })
     expect(bindings.gallery.value).toEqual(['https://http2.mlstatic.com/D_cover.jpg'])
     expect(bindings.activePicture.value).toBe('https://http2.mlstatic.com/D_cover.jpg')
+  })
+
+  it('swaps a Facebook card crop for the photos the job copied from the advert page', async () => {
+    const permalink = 'https://www.facebook.com/marketplace/item/1883127002865431/'
+    const copied = [1, 2, 3].map(n => ({
+      url: `https://fotos.cambio-uruguay.com/fb/1883127002865431/${String(n).repeat(16)}.jpg`,
+      width: 960,
+      height: 720,
+    }))
+    const { bindings } = await setupPage({
+      kind: 'live',
+      car: {
+        permalink,
+        picture: 'https://scontent.xx.fbcdn.net/v/card_p261x260.jpg',
+        pictures: undefined,
+      },
+      facebook: {
+        status: 'ok',
+        state: null,
+        photos: copied,
+        description: null,
+        condition: null,
+        brand: null,
+        readAt: '2026-12-09T12:00:00.000Z',
+      },
+    })
+    expect(bindings.gallery.value).toEqual(copied.map(photo => photo.url))
+    expect(bindings.activePicture.value).toBe(copied[0]!.url)
   })
 
   it('rejects a malformed key in definePageMeta.validate, before any advert read', async () => {

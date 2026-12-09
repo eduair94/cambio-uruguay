@@ -462,6 +462,7 @@ import {
   carSpecTables,
 } from '~/utils/carsSpecs'
 import { carCostChoiceFor } from '~/utils/vehicleCosts'
+import { facebookGallery } from '~/utils/facebookItem'
 
 // Una clave que no tiene forma de clave (`ml-MLU1; drop`) es un 404 ANTES de tocar la base y
 // antes de que nuxt-og-image vuelva a pedir la página para leer su payload: `validate` corre
@@ -521,10 +522,21 @@ const figuresTitle = computed(() => {
     parts.length > 1 ? `${parts.slice(0, -1).join(', ')} y ${parts.at(-1)}` : (parts[0] ?? '')
   return text.charAt(0).toUpperCase() + text.slice(1)
 })
-// The advert's own gallery when its page was read; the search-card cover otherwise.
-const gallery = computed(() =>
-  car.value?.pictures?.length ? car.value.pictures : car.value?.picture ? [car.value.picture] : []
+// The advert's own gallery when its page was read; the search-card cover otherwise. A Facebook
+// Marketplace card carries ONE 261 px crop: the photos `currency-fb-photos` copied from the advert's
+// page (960 px, all of them) replace it once read, and asking for them queues the read
+// (docs/app/FB_FOTOS.md), the same as the directory's quick view.
+const facebook = useFacebookItem(
+  () => car.value?.permalink,
+  () => true
 )
+const gallery = computed(() => {
+  const own = car.value?.pictures ?? []
+  return facebookGallery(
+    own.length ? own : car.value?.picture ? [car.value.picture] : [],
+    facebook.value
+  )
+})
 const activePicture = ref<string | null>(gallery.value[0] ?? null)
 watch(gallery, list => {
   activePicture.value = list[0] ?? null
