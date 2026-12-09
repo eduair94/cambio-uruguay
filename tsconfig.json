@@ -15,5 +15,5 @@
         "skipLibCheck": true
     },
     "include": ["./**/*.ts"],
-    "exclude": ["**/node_modules", "app", "dist", "mcp", "bots", "scripts/oneoff"]
+    "exclude": ["**/node_modules", "app", "dist", "mcp", "bots", "tiktok-mcp", "scripts/oneoff"]
 }

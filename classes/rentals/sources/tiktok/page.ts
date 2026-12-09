@@ -47,17 +47,22 @@ export async function resolveTiktokUrl(url: string, fetchImpl: typeof fetch = fe
 
 const EMBEDDED = /<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application\/json">([\s\S]*?)<\/script>/;
 
-export function postFromVideoHtml(html: string): TiktokPost | null {
+/** The raw `itemStruct` a video page embeds, or null. Also read by classes/tiktok/detail.ts. */
+export function itemStructFromVideoHtml(html: string): unknown {
   const match = EMBEDDED.exec(String(html || ""));
   if (!match) return null;
   try {
     const data = JSON.parse(match[1]!) as { __DEFAULT_SCOPE__?: { "webapp.video-detail"?: { itemInfo?: { itemStruct?: unknown } } } };
     const scope = data.__DEFAULT_SCOPE__;
     const detail = scope ? scope["webapp.video-detail"] : undefined;
-    return postFromItemStruct(detail && detail.itemInfo ? detail.itemInfo.itemStruct : null);
+    return detail && detail.itemInfo ? detail.itemInfo.itemStruct ?? null : null;
   } catch {
     return null;
   }
+}
+
+export function postFromVideoHtml(html: string): TiktokPost | null {
+  return postFromItemStruct(itemStructFromVideoHtml(html));
 }
 
 export async function readVideoPage(url: string, fetchTextImpl: typeof fetchText = fetchText): Promise<TiktokPost | null> {

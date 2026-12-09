@@ -59,11 +59,19 @@ export async function withTempDir<T>(work: (dir: string) => Promise<T>): Promise
   }
 }
 
-/** El archivo del video, o null. Un playAddr vencido contesta 403: es "no se pudo", no un error del job. */
-export async function downloadVideo(playAddr: string, dest: string, fetchImpl: typeof fetch = fetch): Promise<boolean> {
+/**
+ * El archivo del video, o null. Un playAddr vencido contesta 403: es "no se pudo", no un error del
+ * job. `cookie`: el `playAddr` de la PÁGINA del video exige las cookies que esa página puso (el de la
+ * inserción del creador no; ver classes/tiktok/detail.ts).
+ */
+export async function downloadVideo(playAddr: string, dest: string, fetchImpl: typeof fetch = fetch, cookie?: string | null): Promise<boolean> {
   try {
     const response = await fetchImpl(playAddr, {
-      headers: { "user-agent": TIKTOK_HEADERS["user-agent"]!, referer: "https://www.tiktok.com/" },
+      headers: {
+        "user-agent": TIKTOK_HEADERS["user-agent"]!,
+        referer: "https://www.tiktok.com/",
+        ...(cookie ? { cookie } : {}),
+      },
       redirect: "follow",
       signal: AbortSignal.timeout(120_000),
     });
