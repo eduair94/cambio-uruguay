@@ -23,6 +23,8 @@ export type AdFreeSlot =
   /** The lead desks (components/LeadDesk.vue): the unlock panel, a censored number, the .vcf. */
   | 'lead-desk'
   | 'lead-desk-row'
+  /** «Ver los números» del popup de WhatsApp de una fila (components/LeadWhatsappDialog.vue). */
+  | 'lead-desk-whatsapp'
   | 'lead-desk-download'
 
 /** Pages with ads seen in this browser (one per route change), the engagement signal. */

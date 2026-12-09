@@ -400,14 +400,13 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
           <span class="lead-phone__value" :class="{ 'is-masked': item.masked }">{{
             item.phone
           }}</span>
-          <VIcon
-            v-if="item.masked && item.whatsapp === true"
-            icon="mdi-whatsapp"
-            size="small"
-            color="success"
-            class="ms-1"
-            aria-label="Tiene WhatsApp"
-            title="Tiene WhatsApp"
+          <VBtn
+            v-if="!item.masked"
+            icon="mdi-content-copy"
+            size="x-small"
+            variant="text"
+            :aria-label="`Copiar ${item.phone}`"
+            @click="copyPhone(item.phone)"
           />
           <VBtn
             v-if="item.masked"
@@ -420,25 +419,19 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
             title="Ver el número completo"
             @click.prevent="unlock('lead-desk-row')"
           />
-          <template v-if="!item.masked">
-            <VBtn
-              icon="mdi-content-copy"
-              size="x-small"
-              variant="text"
-              :aria-label="`Copiar ${item.phone}`"
-              @click="copyPhone(item.phone)"
-            />
-            <VBtn
-              icon="mdi-whatsapp"
-              size="x-small"
-              variant="text"
-              color="success"
-              :href="`https://wa.me/${item.phone.replace(/\D/g, '')}`"
-              target="_blank"
-              rel="noopener"
-              aria-label="WhatsApp"
-            />
-          </template>
+          <!-- El popup con lo que dijo WhatsApp y el botón para escribir (LeadWhatsappDialog.vue):
+               verde si el barrido confirmó que el número tiene WhatsApp. -->
+          <VBtn
+            icon="mdi-whatsapp"
+            size="x-small"
+            variant="text"
+            :color="item.whatsapp === true ? 'success' : undefined"
+            :class="{ 'text-medium-emphasis': item.whatsapp !== true }"
+            :aria-label="whatsappLabel(item)"
+            :title="whatsappLabel(item)"
+            data-testid="lead-whatsapp-open"
+            @click="openWhatsapp(item)"
+          />
         </div>
       </template>
 
@@ -460,6 +453,13 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
     </VDataTableServer>
 
     <p class="lead-desk__foot">{{ copy.foot }}</p>
+
+    <LeadWhatsappDialog
+      v-model:open="whatsappOpen"
+      :vertical="vertical"
+      :row-id="whatsappRow ? rowId(whatsappRow) : null"
+      :listing-title="whatsappRow?.title ?? null"
+    />
   </div>
 </template>
 
@@ -774,6 +774,21 @@ watch(
 let mounted = false
 function onOptions() {
   if (mounted) void load()
+}
+// El popup de WhatsApp de una fila: la fila se identifica por su aviso, nunca por el teléfono
+// (que puede venir censurado). Viviendas por `listingId`, autos por `key`.
+const whatsappOpen = ref(false)
+const whatsappRow = ref<Row | null>(null)
+const rowId = (row: Row): string | null =>
+  (props.vertical === 'viviendas' ? row.listingId : row.key) ?? null
+function openWhatsapp(row: Row) {
+  whatsappRow.value = row
+  whatsappOpen.value = true
+}
+function whatsappLabel(row: Row): string {
+  if (row.whatsapp === true) return 'Tiene WhatsApp: ver el perfil'
+  if (row.whatsapp === false) return 'No tiene WhatsApp: ver el detalle'
+  return 'WhatsApp sin verificar: ver el detalle'
 }
 async function copyPhone(phone: string) {
   try {

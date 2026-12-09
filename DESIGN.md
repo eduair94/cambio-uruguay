@@ -792,6 +792,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A listing in a directory (autos, PCs, products)  | `.cu-listing-card`, with `--product` for products (The Listing Card)        | `listingCards.test.ts`        |
 | A property listing                               | `property/Card` (The Property Card)                                         | —                             |
 | One listing over its list                        | `directory/QuickView`                                                       | —                             |
+| Label / value facts in two columns, one box      | `<FactsGrid>` (the Quick View facts; the WhatsApp popup of the lead desks)  | —                             |
 | A saved listing no longer for sale               | `directory/FacebookStateChip`; the notice, `directory/UnavailableNotice`    | `facebookAvailability.test.ts`|
 | Following one advert until it sells              | `directory/WatchSaleButton` (opens the alert dialog; kind `listing-watch`)  | `watchSaleButton.test.ts`     |
 | Where a directory’s listings come from           | `directory/CoverageLink` + `directory/CoverageDialog` (popup, never a jump) | `coveragePopup.test.ts`       |

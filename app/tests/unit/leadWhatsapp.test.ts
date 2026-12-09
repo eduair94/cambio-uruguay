@@ -3,7 +3,13 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { carLeadPipeline, type CarLeadQuery } from '../../server/utils/carLeadQuery'
 import { leadPipeline, type LeadQuery } from '../../server/utils/propertyLeadQuery'
-import { WA_CHECK_COLLECTION, whatsappCell } from '../../server/utils/leadWhatsapp'
+import {
+  WA_CHECK_COLLECTION,
+  whatsappCell,
+  whatsappDetail,
+  type StoredWaCheck,
+} from '../../server/utils/leadWhatsapp'
+import { categoryLabel, waGreeting, waMeUrl } from '../../utils/leadWhatsapp'
 
 const propertyQuery = (over: Partial<LeadQuery> = {}): LeadQuery => ({
   q: null,
@@ -111,5 +117,101 @@ describe('paridad con el job del backend', () => {
       'utf8'
     )
     expect(backend).toContain(`WA_CHECK_COLLECTION = "${WA_CHECK_COLLECTION}"`)
+  })
+})
+
+const stored = (over: Partial<StoredWaCheck> = {}): StoredWaCheck => ({
+  phone: '+59899123456',
+  status: 'yes',
+  type: 'MOBILE',
+  checkedAt: '2026-12-09T11:42:00.000Z',
+  profileAt: '2026-12-09T12:00:00.000Z',
+  profile: {
+    name: 'Inmobiliaria Ejemplo',
+    about: 'Atendemos de lunes a viernes',
+    aboutHistory: [],
+    photoUrl: 'https://whatsapp-db.checkleaked.com/59899123456.jpg',
+    isBusiness: true,
+    isEnterprise: false,
+    isVerified: false,
+    business: {
+      name: 'Inmobiliaria Ejemplo',
+      description: null,
+      categories: ['Real Estate'],
+      email: 'contacto@ejemplo.com.uy',
+      websites: [],
+      address: 'Calle Falsa 123',
+      location: null,
+      hours: null,
+      memberSince: null,
+      verifiedLevel: null,
+      official: false,
+      linkedToFacebook: false,
+    },
+  },
+  ...over,
+})
+
+describe('whatsappDetail: el popup tiene el permiso del teléfono', () => {
+  it('con el número completo viajan el perfil y el botón, con el aviso en el primer mensaje', () => {
+    const detail = whatsappDetail('+59899123456', stored(), true, 'Apartamento en Pocitos')
+    expect(detail).toMatchObject({
+      phone: '+59899123456',
+      masked: false,
+      status: 'yes',
+      isBusiness: true,
+    })
+    expect(detail.profile?.business?.email).toBe('contacto@ejemplo.com.uy')
+    expect(detail.waUrl).toBe(
+      `https://wa.me/59899123456?text=${encodeURIComponent('Hola, te escribo por el aviso «Apartamento en Pocitos».')}`
+    )
+  })
+
+  it('censurado: sólo el veredicto, la línea, la fecha y si es empresa; nada que identifique', () => {
+    const detail = whatsappDetail('+59899123456', stored(), false, 'x')
+    expect(detail).toMatchObject({
+      masked: true,
+      status: 'yes',
+      lineType: 'MOBILE',
+      isBusiness: true,
+      profile: null,
+      profileAt: null,
+      waUrl: null,
+    })
+    const wire = JSON.stringify(detail)
+    for (const leak of ['99123456', '123456', 'checkleaked', 'Ejemplo', 'contacto@', 'Falsa']) {
+      expect(wire).not.toContain(leak)
+    }
+  })
+
+  it('el perfil de un número que ya no tiene WhatsApp no se muestra, ni hay botón', () => {
+    const detail = whatsappDetail('+59899123456', stored({ status: 'no' }), true, null)
+    expect(detail).toMatchObject({ status: 'no', profile: null, isBusiness: null, waUrl: null })
+  })
+
+  it('un número sin consultar todavía', () => {
+    expect(whatsappDetail('+59899123456', null, true, null)).toMatchObject({
+      status: null,
+      lineType: null,
+      profile: null,
+      waUrl: null,
+    })
+  })
+})
+
+describe('waMeUrl / waGreeting / categoryLabel', () => {
+  it('sólo números uruguayos enteros', () => {
+    expect(waMeUrl('+598 99 123 456')).toBe('https://wa.me/59899123456')
+    expect(waMeUrl('+598 99 *** 456')).toBeNull()
+    expect(waMeUrl('08002525')).toBeNull()
+  })
+  it('el saludo nombra el aviso, sin saltos de línea ni títulos interminables', () => {
+    expect(waGreeting('  Auto\n usado  ')).toBe('Hola, te escribo por el aviso «Auto usado».')
+    expect(waGreeting(null)).toBe('Hola, te escribo por tu aviso.')
+    expect(waGreeting('x'.repeat(500)).length).toBeLessThan(170)
+  })
+  it('los rubros comunes en castellano y el resto tal cual', () => {
+    expect(categoryLabel('Real Estate')).toBe('Inmobiliaria')
+    expect(categoryLabel('Bakery')).toBe('Bakery')
   })
 })

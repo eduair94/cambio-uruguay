@@ -70,8 +70,10 @@ La mesa es la vidriera del aporte sin anuncios. Sin números completos muestra q
 descargas completas, libreta, 12 meses sin anuncios) y el aporte mínimo, con tres entradas medidas
 como la promoción de GA4 de siempre (`select_promotion`, `creative_slot`): `lead-desk` (el panel, que
 además manda `view_promotion` al verse), `lead-desk-row` (el candado al lado de cada número
-censurado) y `lead-desk-download` (la libreta). El distintivo de WhatsApp se ve aunque el número esté
-censurado: saber que tiene WhatsApp es parte de lo que se compra. Después del pago, la confirmación
+censurado), `lead-desk-whatsapp` (el «Ver los números» del popup de WhatsApp) y `lead-desk-download`
+(la libreta). El botón de WhatsApp de cada fila es verde aunque el número esté censurado: saber que
+tiene WhatsApp es parte de lo que se compra; el popup muestra el perfil y el botón para escribir sólo
+con el número completo. Después del pago, la confirmación
 de `/cuenta/sin-publicidad` enlaza las dos mesas.
 
 ## Enlaces desde el sitio
@@ -111,5 +113,7 @@ que una búsqueda se comparte copiando la dirección.
 
 Desde el 2026-12-08 cada fila de las dos mesas trae `whatsapp` (`true`/`false`/`null` = sin consultar
 todavía) y las APIs aceptan `wa=yes|no|unknown`; el CSV suma la columna `whatsapp`. Lo llena el job
-`currency-wa-check` con la API del WhatsApp Checker en APP DB `phonewachecks`. Ver
-[`CONTACTOS_WHATSAPP.md`](CONTACTOS_WHATSAPP.md).
+`currency-wa-check` con la API del WhatsApp Checker en APP DB `phonewachecks`. Desde el 2026-12-09
+el botón de WhatsApp de cada fila abre un popup con el perfil de la cuenta (nombre, foto, «info» y
+el perfil comercial de las empresas) y el botón para escribir, con el mismo permiso que el teléfono
+(`/api/lead-whatsapp`), y la mesa filtra por veredicto. Ver [`CONTACTOS_WHATSAPP.md`](CONTACTOS_WHATSAPP.md).

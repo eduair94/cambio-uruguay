@@ -200,3 +200,138 @@ for (const width of [1280, 360]) {
       .screenshot({ path: test.info().outputPath(`autos-${width}.png`) })
   })
 }
+
+// El popup de WhatsApp de una fila (LeadWhatsappDialog.vue, 9/12/2026): lo que dijo el checker y,
+// con el número completo, el perfil de la cuenta y el botón para escribir. Con `TABLE_AUDIT_SHOTS=1`
+// guarda capturas en los dos temas, a 390 y 1280 px.
+const SHOTS = process.env.TABLE_AUDIT_SHOTS === '1'
+const FULL_ROWS = ROWS.map(row => ({
+  ...row,
+  phone: '+598 99 000 123',
+  masked: false,
+  whatsapp: true,
+}))
+const DETAIL = {
+  phone: '+598 99 000 123',
+  masked: false,
+  status: 'yes',
+  lineType: 'MOBILE',
+  checkedAt: '2026-12-09T11:42:00.000Z',
+  isBusiness: true,
+  profileAt: '2026-12-09T12:10:00.000Z',
+  waUrl: 'https://wa.me/59899000123?text=Hola',
+  profile: {
+    name: 'Inmobiliaria de prueba 0',
+    about: 'Atendemos de lunes a sábado',
+    aboutHistory: [
+      { about: 'Atendemos de lunes a sábado', date: '2026-10-01T00:00:00.000Z' },
+      { about: 'De vacaciones hasta el 15', date: '2026-01-05T00:00:00.000Z' },
+    ],
+    photoUrl: null,
+    isEnterprise: false,
+    isVerified: false,
+    business: {
+      name: 'Inmobiliaria de prueba 0',
+      description: 'Alquiler y venta de inmuebles en Montevideo y la Costa de Oro desde 1998.',
+      categories: ['Real Estate'],
+      email: 'contacto@inmobiliaria-de-prueba.com.uy',
+      websites: ['https://inmobiliaria-de-prueba.com.uy/'],
+      address: 'Avenida Brasil 2500, Pocitos, Montevideo',
+      location: null,
+      hours: { mon: '09:00–18:00', tue: '09:00–18:00', sat: 'open_24h', sun: 'closed' },
+      memberSince: '2022-01-25T22:27:17.000Z',
+      verifiedLevel: 'low',
+      official: false,
+      linkedToFacebook: false,
+    },
+  },
+}
+
+async function openWhatsapp(page: Page, theme: 'dark' | 'light' = 'dark') {
+  await page.addInitScript(value => localStorage.setItem('cu_theme', value), theme)
+  await page.route('**/api/property-leads?**', route =>
+    route.fulfill({
+      json: { rows: FULL_ROWS, total: 3, pages: 1, access: { full: true, signedIn: true } },
+    })
+  )
+  await page.route('**/api/lead-whatsapp?**', route => route.fulfill({ json: DETAIL }))
+  await page.goto('/contactos-inmobiliarios-uruguay')
+  await page.getByTestId('lead-whatsapp-open').first().click({ timeout: 45_000 })
+  const dialog = page.getByTestId('lead-whatsapp-dialog')
+  await expect(dialog).toBeVisible()
+  return dialog
+}
+
+test('el popup de WhatsApp muestra el perfil de la empresa y el botón para escribir', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const dialog = await openWhatsapp(page)
+  await expect(dialog.getByRole('heading', { name: 'WhatsApp del contacto' })).toBeVisible()
+  await expect(dialog.getByText('Tiene WhatsApp')).toBeVisible()
+  await expect(dialog.getByText('Cuenta de empresa')).toBeVisible()
+  await expect(dialog.getByText('Inmobiliaria', { exact: true })).toBeVisible()
+  await expect(dialog.getByRole('link', { name: /Avenida Brasil 2500/ })).toBeVisible()
+  await expect(dialog.getByRole('link', { name: 'inmobiliaria-de-prueba.com.uy' })).toBeVisible()
+  await expect(dialog.getByText('Abierto las 24 horas')).toBeVisible()
+  await expect(dialog.getByTestId('lead-whatsapp-write')).toHaveAttribute('href', DETAIL.waUrl)
+  if (SHOTS)
+    await page.screenshot({
+      path: 'test-results/leads/whatsapp-1280-dark.png',
+      animations: 'disabled',
+    })
+  // Atrás cierra el popup y deja la mesa donde estaba.
+  await page.goBack()
+  await expect(dialog).toBeHidden()
+  await expect(page).toHaveURL(/contactos-inmobiliarios-uruguay/)
+})
+
+for (const theme of ['dark', 'light'] as const) {
+  test(`el popup de WhatsApp entra en un teléfono (${theme})`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 })
+    const dialog = await openWhatsapp(page, theme)
+    await expect(dialog.getByTestId('lead-whatsapp-write')).toBeVisible()
+    const overflow = await dialog.evaluate(el => {
+      const card = el.getBoundingClientRect()
+      return [...el.querySelectorAll('*')]
+        .filter(child => child.getBoundingClientRect().right > card.right + 1)
+        .slice(0, 5)
+        .map(child => `${child.tagName}.${String(child.className).slice(0, 60)}`)
+    })
+    expect(overflow).toEqual([])
+    if (SHOTS) {
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.waitForTimeout(400)
+      await page.screenshot({ path: `test-results/leads/whatsapp-390-${theme}.png` })
+    }
+  })
+}
+
+test('con el número censurado el popup no trae perfil y el botón queda apagado', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await mockApi(page)
+  await page.route('**/api/lead-whatsapp?**', route =>
+    route.fulfill({
+      json: {
+        ...DETAIL,
+        phone: '+598 99 *** 123',
+        masked: true,
+        profile: null,
+        profileAt: null,
+        waUrl: null,
+      },
+    })
+  )
+  await page.goto('/contactos-inmobiliarios-uruguay')
+  await page.getByTestId('lead-whatsapp-open').first().click({ timeout: 45_000 })
+  const dialog = page.getByTestId('lead-whatsapp-dialog')
+  await expect(dialog.getByText(/se ven con el número completo/)).toBeVisible()
+  await expect(dialog.getByTestId('lead-whatsapp-write')).toBeDisabled()
+  if (SHOTS)
+    await page.screenshot({
+      path: 'test-results/leads/whatsapp-masked-1280.png',
+      animations: 'disabled',
+    })
+})
