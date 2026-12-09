@@ -72,6 +72,7 @@ ga4_key.json
 !.env.example
 
 proxy.txt
+dolarahora_session.json
 oca_session.json
 prex_session.txt
 prex_login_attempt.txt
@@ -145,3 +146,4 @@ ml-cookies.json
 
 # InfoCasas session cookies for rental/sale phone reads (public repo)
 infocasas-cookies.json
+ml-cookies
