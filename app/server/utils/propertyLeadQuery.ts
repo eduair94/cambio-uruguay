@@ -81,13 +81,18 @@ const PROPERTY_FIELDS = {
   currency: 1,
 } as const
 
-/** La tubería común. `skip`/`limit` en `null` para el CSV (sin paginar). */
+/**
+ * La tubería común. `skip`/`limit` en `null` para el CSV (sin paginar). `only` la acota a esos
+ * avisos: el aviso diario de una búsqueda guardada (server/utils/leadAlertSource.ts).
+ */
 export function leadPipeline(
   query: LeadQuery,
   skip: number | null,
-  limit: number | null
+  limit: number | null,
+  only?: string[]
 ): Record<string, unknown>[] {
   const base: Record<string, unknown> = {}
+  if (only) base.listingId = { $in: only }
   if (query.operation) base.operation = query.operation
   if (query.origin) base.origin = query.origin
   if (query.sellerType) base.sellerType = query.sellerType

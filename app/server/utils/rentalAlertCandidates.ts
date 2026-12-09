@@ -11,6 +11,7 @@ import {
   type RentalAlertKind,
 } from '../../utils/rentalAlerts'
 import { matchListingAlertCandidates, readListingAlertInventory } from './listingAlertSources'
+import { matchLeadAlertCandidates, readLeadAlertInventory } from './leadAlertSource'
 import { matchListingWatchCandidates, readListingWatchInventory } from './listingWatchSource'
 import {
   matchRentalAlertCandidates,
@@ -25,6 +26,7 @@ export function readAlertInventory(
   guard: () => Promise<void> = async () => {}
 ): Promise<RentalAlertInventory> {
   if (kind === 'listing-watch') return readListingWatchInventory(now, guard)
+  if (kind === 'lead-search') return readLeadAlertInventory(now, guard)
   return isListingAlertKind(kind)
     ? readListingAlertInventory(kind, guard)
     : readRentalAlertInventory(kind, now, guard)
@@ -86,9 +88,11 @@ export async function matchAlertCandidates(
   const matched =
     kind === 'listing-watch'
       ? matchListingWatchCandidates(filters, [...bases])
-      : isListingAlertKind(kind)
-        ? await matchListingAlertCandidates(kind, filters, [...bases], now)
-        : await matchRentalAlertCandidates(kind, filters, [...bases], now)
+      : kind === 'lead-search'
+        ? await matchLeadAlertCandidates(filters, [...bases])
+        : isListingAlertKind(kind)
+          ? await matchListingAlertCandidates(kind, filters, [...bases], now)
+          : await matchRentalAlertCandidates(kind, filters, [...bases], now)
   const byId = new Map(matched.map(candidate => [candidate.id, candidate]))
   const result: RentalAlertCandidate[] = []
   for (const id of ids) {

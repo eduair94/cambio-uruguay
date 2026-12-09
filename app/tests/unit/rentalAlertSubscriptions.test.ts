@@ -12,6 +12,7 @@ import type { RentalAlertDoc } from '../../server/models/RentalAlert'
 import type { RentalAlertUser } from '../../server/utils/rentalAlertAuth'
 import { RENTAL_ALERT_LIMIT } from '../../utils/rentalAlerts'
 import { LISTING_WATCH_LIMIT } from '../../utils/listingWatch'
+import { LEAD_ALERT_LIMITS } from '../../utils/leadAlerts'
 
 const mocks = vi.hoisted(() => ({
   find: vi.fn(),
@@ -25,7 +26,9 @@ const mocks = vi.hoisted(() => ({
   baseline: vi.fn(),
   lease: vi.fn(),
   guard: vi.fn(),
+  leadTier: vi.fn(),
 }))
+vi.mock('../../server/utils/leadAlertAccess', () => ({ leadAlertTier: mocks.leadTier }))
 vi.mock('../../server/models/RentalAlert', () => ({
   RentalAlertModel: {
     find: mocks.find,
@@ -231,7 +234,10 @@ describe('authenticated rental subscription lifecycle', () => {
         alreadyExists: false,
       })
       expect(mocks.count).toHaveBeenCalledWith({ uid: user.uid, kind: 'listing-watch' })
-      expect(mocks.count).toHaveBeenCalledWith({ uid: user.uid, kind: { $ne: 'listing-watch' } })
+      expect(mocks.count).toHaveBeenCalledWith({
+        uid: user.uid,
+        kind: { $nin: ['listing-watch', 'lead-search'] },
+      })
       counts(LISTING_WATCH_LIMIT - 1, RENTAL_ALERT_LIMIT)
       await expect(createRentalAlertSubscription(user, request)).rejects.toThrow('limit_reached')
       await expect(createRentalAlertSubscription(user, watchRequest)).resolves.toMatchObject({
@@ -284,8 +290,65 @@ describe('authenticated rental subscription lifecycle', () => {
       const limit = vi.fn(() => ({ lean: async () => [] }))
       mocks.find.mockReturnValue({ select: () => ({ sort: () => ({ limit }) }) })
       const listed = await listRentalAlertSubscriptions(user)
-      expect(limit).toHaveBeenCalledWith(RENTAL_ALERT_LIMIT + LISTING_WATCH_LIMIT)
+      expect(limit).toHaveBeenCalledWith(
+        RENTAL_ALERT_LIMIT + LISTING_WATCH_LIMIT + LEAD_ALERT_LIMITS.empresa
+      )
       expect(listed.limit).toBe(RENTAL_ALERT_LIMIT)
+    })
+  })
+
+  describe('contactos nuevos de una mesa (lead-search)', () => {
+    const leadRequest = {
+      ...request,
+      kind: 'lead-search',
+      frequency: 'hourly',
+      priceDrops: true,
+      filters: { vertical: 'viviendas', operation: 'rent', department: 'Montevideo', page: '3' },
+    }
+
+    it('needs the donation, and asks with the verified address', async () => {
+      mocks.leadTier.mockResolvedValue('none')
+      await expect(createRentalAlertSubscription(user, leadRequest)).rejects.toThrow(
+        'donation_required'
+      )
+      expect(mocks.leadTier).toHaveBeenCalledWith(user.uid, {
+        email: 'verified@example.invalid',
+        emailVerified: true,
+      })
+      expect(mocks.baseline).not.toHaveBeenCalled()
+    })
+
+    it('is daily, without price drops, and drops the paging', async () => {
+      mocks.leadTier.mockResolvedValue('aporte')
+      await createRentalAlertSubscription(user, leadRequest)
+      expect(mocks.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          kind: 'lead-search',
+          frequency: 'daily',
+          priceDrops: false,
+          name: 'Contactos nuevos',
+          filters: { department: 'Montevideo', operation: 'rent', vertical: 'viviendas' },
+        })
+      )
+      expect(mocks.baseline).toHaveBeenCalledWith('lead-search')
+    })
+
+    it('counts apart, three with the donation and twenty with Empresa', async () => {
+      mocks.count.mockResolvedValue(LEAD_ALERT_LIMITS.aporte)
+      mocks.leadTier.mockResolvedValue('aporte')
+      await expect(createRentalAlertSubscription(user, leadRequest)).rejects.toThrow(
+        'limit_reached'
+      )
+      expect(mocks.count).toHaveBeenCalledWith({ uid: user.uid, kind: 'lead-search' })
+      mocks.leadTier.mockResolvedValue('empresa')
+      await expect(createRentalAlertSubscription(user, leadRequest)).resolves.toMatchObject({
+        alreadyExists: false,
+      })
+    })
+
+    it('never asks for the donation on other kinds', async () => {
+      await createRentalAlertSubscription(user, request)
+      expect(mocks.leadTier).not.toHaveBeenCalled()
     })
   })
 

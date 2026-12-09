@@ -25,7 +25,7 @@ export function isListingAlertKind(value: unknown): value is ListingAlertKind {
  * («Avisarme si se vende») only reports that it sold or was reserved.
  */
 export function kindSupportsPriceDrops(kind: string): boolean {
-  return kind !== 'rental-opportunity' && kind !== 'listing-watch'
+  return kind !== 'rental-opportunity' && kind !== 'listing-watch' && kind !== 'lead-search'
 }
 
 /** Layout, paging and "seen in the last N days": an alert only ever looks at what is new. */

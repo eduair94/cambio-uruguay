@@ -74,10 +74,13 @@ export function carLeadQueryFrom(source: RawQuery): CarLeadQuery {
 export function carLeadPipeline(
   query: CarLeadQuery,
   skip: number | null,
-  limit: number | null
+  limit: number | null,
+  /** Sólo esos avisos: el aviso diario de una búsqueda guardada (server/utils/leadAlertSource.ts). */
+  only?: string[]
 ): Record<string, unknown>[] {
   const freshCutoff = new Date(Date.now() - CAR_CONTACT_FRESH_DAYS * 86_400_000).toISOString()
   const base: Record<string, unknown> = { observedAt: { $gte: freshCutoff } }
+  if (only) base.key = { $in: only }
   if (query.origin) base.origin = query.origin
   if (query.sellerType) base.sellerType = query.sellerType
   if (query.agency) base.dealerName = new RegExp(escapeRegex(query.agency), 'i')

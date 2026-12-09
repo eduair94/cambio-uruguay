@@ -78,6 +78,12 @@ tiene WhatsApp es parte de lo que se compra; el popup muestra el perfil y el bot
 con el número completo. Después del pago, la confirmación
 de `/cuenta/sin-publicidad` enlaza las dos mesas.
 
+## Aviso diario de contactos nuevos (desde el 9/12/2026)
+
+«Avisarme de contactos nuevos» guarda los filtros de la mesa como alerta `lead-search`: un correo por
+día con los contactos nuevos, números completos. Sólo con el aporte (3 búsquedas; 20 con el plan
+Empresa). Ver `RENTAL_ALERTS.md`, «Contactos nuevos de una mesa».
+
 ## Enlaces desde el sitio
 
 Las mesas siguen fuera del menú y del sitemap (`EXCLUDED_ROUTES`), así que los registros de enlazado

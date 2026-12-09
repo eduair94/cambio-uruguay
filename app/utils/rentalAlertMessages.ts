@@ -112,6 +112,15 @@ const es = {
   limitReachedWatch:
     'Podés seguir hasta 60 avisos. Dejá de seguir uno en tu cuenta para seguir otro.',
   watchCountOf: '{n} de {total} avisos seguidos',
+  // Búsqueda guardada de una mesa de contactos (kind lead-search, sólo con el aporte).
+  followLead: 'Te mandamos un correo por día con los contactos nuevos',
+  leadAlert: 'Contactos nuevos',
+  allLeads: 'Todos los contactos de la mesa',
+  leadCount: '1 búsqueda de contactos | {n} búsquedas de contactos',
+  leadDonationRequired: 'El aviso de contactos nuevos viene con el aporte sin anuncios.',
+  limitReachedLead:
+    'Llegaste al tope de búsquedas de contactos de tu plan. Eliminá una en tu cuenta o pasá al plan Empresa.',
+  leadDaily: 'Un correo por día, con los números completos.',
   activeByWatch: 'por {channels}, cuando se venda o lo reserven',
   'watchFeed-autos': 'Autos usados',
   'watchFeed-motos': 'Motos usadas',
@@ -261,6 +270,14 @@ const en: Record<keyof typeof es, string> = {
   limitReachedWatch:
     'You can follow up to 60 listings. Stop following one in your account to follow another.',
   watchCountOf: '{n} of {total} followed listings',
+  followLead: 'We will email you the new contacts once a day',
+  leadAlert: 'New contacts',
+  allLeads: 'Every contact in the table',
+  leadCount: '1 contacts search | {n} contacts searches',
+  leadDonationRequired: 'The new contacts email comes with the ad-free contribution.',
+  limitReachedLead:
+    'You reached your plan’s limit of contacts searches. Delete one in your account or move to the Empresa plan.',
+  leadDaily: 'One email a day, with the full numbers.',
   activeByWatch: 'by {channels}, when it sells or gets reserved',
   'watchFeed-autos': 'Used cars',
   'watchFeed-motos': 'Used motorcycles',
@@ -411,6 +428,14 @@ const pt: Record<keyof typeof es, string> = {
   limitReachedWatch:
     'Você pode seguir até 60 anúncios. Deixe de seguir um na sua conta para seguir outro.',
   watchCountOf: '{n} de {total} anúncios seguidos',
+  followLead: 'Enviamos por e-mail os contatos novos uma vez por dia',
+  leadAlert: 'Novos contatos',
+  allLeads: 'Todos os contatos da tabela',
+  leadCount: '1 busca de contatos | {n} buscas de contatos',
+  leadDonationRequired: 'O aviso de novos contatos vem com a contribuição sem anúncios.',
+  limitReachedLead:
+    'Você chegou ao limite de buscas de contatos do seu plano. Exclua uma na sua conta ou passe ao plano Empresa.',
+  leadDaily: 'Um e-mail por dia, com os números completos.',
   activeByWatch: 'por {channels}, quando for vendido ou reservado',
   'watchFeed-autos': 'Carros usados',
   'watchFeed-motos': 'Motos usadas',
@@ -468,6 +493,7 @@ export const RENTAL_ALERT_KIND_FOLLOW = {
   'moto-search': 'followMoto',
   'sale-search': 'followSale',
   'listing-watch': 'followListing',
+  'lead-search': 'followLead',
 } as const
 
 /** The title of each saved-search kind, as a key of `rentalAlertMessages`. */
@@ -478,4 +504,5 @@ export const RENTAL_ALERT_KIND_TITLE = {
   'moto-search': 'motoAlert',
   'sale-search': 'saleAlert',
   'listing-watch': 'watchAlert',
+  'lead-search': 'leadAlert',
 } as const

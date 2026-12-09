@@ -32,11 +32,13 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
         <li>los números completos, con copiar y WhatsApp en cada fila;</li>
         <li>las descargas completas: un aviso por fila o un anunciante por fila, en CSV;</li>
         <li>la libreta .vcf para importar los contactos en el celular o en Google Contacts;</li>
+        <li>un correo por día con los contactos nuevos de tu búsqueda;</li>
         <li>y {{ AD_FREE_MONTHS }} meses sin anuncios en todo el sitio.</li>
       </ul>
       <p class="text-body-2 mb-2">
         Desde {{ EMPRESA_UYU }} o {{ EMPRESA_USD }} en el año, plan Empresa: descargas de hasta
-        {{ EMPRESA_ROWS }} filas, la API con el cupo Empresa y el monitor de competencia.
+        {{ EMPRESA_ROWS }} filas, hasta {{ LEAD_ALERT_LIMITS.empresa }} búsquedas con aviso diario,
+        la API con el cupo Empresa y el monitor de competencia.
       </p>
       <p class="text-body-2 mb-3">
         Aporte único desde {{ MIN_UYU }} o {{ MIN_USD }}: no es una suscripción y no se renueva
@@ -269,6 +271,16 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
       <div class="lead-desk__actions">
         <VBtn v-if="activeFilters" variant="text" @click="clearFilters">Limpiar filtros</VBtn>
         <VSpacer />
+        <!-- Aviso diario de contactos nuevos para estos filtros: con el aporte (kind lead-search). -->
+        <VBtn
+          id="lead-desk-alert"
+          variant="outlined"
+          prepend-icon="mdi-bell-plus-outline"
+          data-testid="lead-alert"
+          @click="followSearch"
+        >
+          Avisarme de contactos nuevos
+        </VBtn>
         <VMenu location="bottom end">
           <template #activator="{ props: menu }">
             <VBtn
@@ -464,6 +476,7 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
       :row-id="whatsappRow ? rowId(whatsappRow) : null"
       :listing-title="whatsappRow?.title ?? null"
     />
+    <RentalAlertDialogHost />
   </div>
 </template>
 
@@ -483,6 +496,7 @@ import {
   leadExportLimits,
   type LeadExportFormat,
 } from '~/utils/propertyLeads'
+import { LEAD_ALERT_LIMITS } from '~/utils/leadAlerts'
 
 const props = defineProps<{ vertical: 'viviendas' | 'autos'; eyebrow: string }>()
 
@@ -817,6 +831,26 @@ async function copyPhone(phone: string) {
 // The offer, from the panel, a censored number or a locked download: same promotion, its own slot.
 function unlock(slot: AdFreeSlot) {
   start(slot, { content_path: route.path })
+}
+/**
+ * The daily email of new contacts for these filters. It sends full numbers, so it comes with the
+ * donation: without it, the button opens the offer (slot `lead-desk-alert`). The server checks too.
+ */
+const rentalAlerts = useRentalAlerts()
+function followSearch() {
+  track('lead_alert_click', {
+    lead_vertical: props.vertical,
+    lead_full: data.value?.access.full === true ? 'yes' : 'no',
+  })
+  if (data.value?.access.full !== true) {
+    unlock('lead-desk-alert')
+    return
+  }
+  const current: Record<string, string> = { vertical: props.vertical }
+  for (const [key, value] of Object.entries(filters.value)) {
+    if (value !== '' && value !== null && value !== undefined) current[key] = String(value)
+  }
+  void rentalAlerts.begin('lead-search', current)
 }
 const unlockPanel = ref<{ $el?: Element } | null>(null)
 let stopImpression: (() => void) | null = null
