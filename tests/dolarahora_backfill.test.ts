@@ -31,6 +31,24 @@ describe("DolarAhora history charts", () => {
     });
   });
 
+  it("extracts the live application/json series payload", () => {
+    expect(
+      parseDolarAhoraChartData(
+        JSON.stringify({
+          chart_id: "usd_chart",
+          series: {
+            scotia: [{ time: "25-07-2026", t: "2026-07-25T00:00:00", value: 39.07 }],
+            oca: [{ time: "25-07-2026", value: null }],
+            ignored: [{ time: "25-07-2026", value: 1 }],
+          },
+        })
+      )
+    ).toEqual({
+      scotia: [{ time: "25-07-2026", value: 39.07 }],
+      oca: [{ time: "25-07-2026", value: null }],
+    });
+  });
+
   it("rejects an HTML response without chart data", () => {
     expect(() => parseDolarAhoraChartData("<html></html>")).toThrow(
       "chart payload was not found"

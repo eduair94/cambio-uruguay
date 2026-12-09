@@ -30,20 +30,32 @@ export type DolarAhoraChartData = Partial<
 
 const chartDataPattern = /\bconst\s+data\s*=\s*(\{[^\r\n]+\});/;
 
-export function parseDolarAhoraChartData(html: string): DolarAhoraChartData {
-  const match = html.match(chartDataPattern);
-  if (!match) {
-    throw new Error("DolarAhora chart payload was not found");
+export function parseDolarAhoraChartData(payload: string): DolarAhoraChartData {
+  const trimmed = payload.trim();
+  let parsed: {
+    series?: Record<string, unknown>;
+  } & Record<string, unknown>;
+
+  if (trimmed.startsWith("{")) {
+    // The live endpoint answers application/json with `{ series: {...} }`.
+    parsed = JSON.parse(trimmed);
+  } else {
+    // Older/embedded payload: `const data = {...};` inside an HTML script.
+    const match = trimmed.match(chartDataPattern);
+    if (!match) {
+      throw new Error("DolarAhora chart payload was not found");
+    }
+    parsed = JSON.parse(match[1]);
   }
 
-  const parsed = JSON.parse(match[1]) as Record<
+  const series = (parsed.series ?? parsed) as Record<
     string,
     Array<{ time?: unknown; value?: unknown }>
   >;
   const result: DolarAhoraChartData = {};
 
   for (const institution of DOLAR_AHORA_INSTITUTIONS) {
-    const points = parsed[institution];
+    const points = series[institution];
     if (!Array.isArray(points)) continue;
     result[institution] = points
       .filter((point) => typeof point?.time === "string")
@@ -157,8 +169,9 @@ export async function fetchDolarAhoraChart(
     }
   );
 
-  if (typeof response.data !== "string") {
-    throw new Error(`DolarAhora ${operation} chart returned a non-HTML payload`);
+  if (typeof response.data === "string") return response.data;
+  if (response.data && typeof response.data === "object") {
+    return JSON.stringify(response.data);
   }
-  return response.data;
+  throw new Error(`DolarAhora ${operation} chart returned an unusable payload`);
 }

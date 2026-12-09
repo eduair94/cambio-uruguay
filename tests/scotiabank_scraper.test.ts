@@ -8,7 +8,7 @@ import CambioScotiabank, {
 } from "../classes/cambios/scotiabank";
 
 const DOLAR_AHORA_HTML = `
-  <div class="card">
+  <div class="card rate-card">
     <a href="https://www.scotiabank.com.uy">ScotiaBank</a>
     <span>Compra</span><span>$</span><span>39,07</span>
     <span>Venta</span><span>$</span><span>41,27</span>
@@ -54,8 +54,12 @@ const QUOTATION_HTML = `
 
 const originalUser = process.env.SCOTIABANK_LOGIN_USER;
 const originalPassword = process.env.SCOTIABANK_LOGIN_PASSWORD;
+const originalDolarAhoraCookie = process.env.DOLAR_AHORA_SESSION_COOKIE;
 
 beforeEach(() => {
+  // The official widget is what these tests exercise; give DólarAhora a session
+  // so its fallback never reaches for Google.
+  process.env.DOLAR_AHORA_SESSION_COOKIE = "auth_user=test";
   resetDolarAhoraCache();
 });
 
@@ -70,6 +74,11 @@ afterEach(() => {
     delete process.env.SCOTIABANK_LOGIN_PASSWORD;
   } else {
     process.env.SCOTIABANK_LOGIN_PASSWORD = originalPassword;
+  }
+  if (originalDolarAhoraCookie === undefined) {
+    delete process.env.DOLAR_AHORA_SESSION_COOKIE;
+  } else {
+    process.env.DOLAR_AHORA_SESSION_COOKIE = originalDolarAhoraCookie;
   }
 });
 
