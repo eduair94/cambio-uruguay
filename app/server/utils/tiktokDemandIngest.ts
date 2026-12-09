@@ -120,3 +120,16 @@ export function parseIngest(body: unknown): { payload: IngestPayload } | { error
   const videos = b.videos.map(parseVideo).filter((v): v is IngestVideo => v !== null)
   return { payload: { host: text(b.host, 60), channels, videos } }
 }
+
+/**
+ * The upsert of one posted video. A post that carries `transcript` (a first reading, or a video
+ * whose page or audio could not be read before) also drops the stored `analysis`, so the backend
+ * job reads the new text next run; a stats refresh leaves both alone.
+ */
+export function videoUpdate(video: IngestVideo, now: Date) {
+  return {
+    $set: { ...video, readAt: now },
+    $setOnInsert: { firstSeenAt: now },
+    ...('transcript' in video ? { $unset: { analysis: 1 as const } } : {}),
+  }
+}

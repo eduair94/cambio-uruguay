@@ -5,6 +5,7 @@ import {
   ingestTokenMatches,
   MAX_VIDEOS_PER_POST,
   parseIngest,
+  videoUpdate,
 } from '../../server/utils/tiktokDemandIngest'
 import { claimStamp } from '../../utils/tiktokDemand'
 
@@ -85,5 +86,21 @@ describe('claimStamp', () => {
   it('writes minute:second or nothing', () => {
     expect(claimStamp(65)).toBe('[1:05]')
     expect(claimStamp(null)).toBe('')
+  })
+})
+
+describe('videoUpdate', () => {
+  it('drops the stored analysis only when the post carries a transcript', () => {
+    const now = new Date('2026-12-09T12:00:00Z')
+    const { transcript: _text, transcriptStatus: _status, ...statsOnly } = video
+    const parsed = parseIngest({ videos: [video, { ...statsOnly, id: '7700000000000000002' }] })
+    if ('error' in parsed) throw new Error(parsed.error)
+    const [fresh, refresh] = parsed.payload.videos
+    expect(videoUpdate(fresh!, now)).toMatchObject({
+      $set: { readAt: now },
+      $setOnInsert: { firstSeenAt: now },
+      $unset: { analysis: 1 },
+    })
+    expect(videoUpdate(refresh!, now)).not.toHaveProperty('$unset')
   })
 })

@@ -65,6 +65,36 @@ describe("collect", () => {
     expect(result.state.seen).toHaveProperty("7700000000000000002");
   });
 
+  it("asks Whisper only for new videos without a usable TikTok track", async () => {
+    const speechToText = vi.fn(async () => [{ start: 3, text: "rigen nuevas tarifas" }]);
+    const result = await collect(
+      ["cuenta"],
+      { seen: { "7700000000000000002": NOW_SEC - 3 * day } },
+      deps({
+        readDetail: vi.fn(async (url: string) => detail(url.split("/").pop()!, !url.endsWith("1"))),
+        fetchTranscript: vi.fn(async () => null),
+        speechToText,
+      }),
+      0,
+    );
+    const [silent, refresh, expired] = result.videos;
+    expect(silent).toMatchObject({ transcriptStatus: "ok", transcript: { source: "whisper", text: "[0:03] rigen nuevas tarifas" } });
+    expect(refresh).not.toHaveProperty("transcript");
+    expect(expired).toMatchObject({ transcriptStatus: "ok", transcript: { source: "whisper" } });
+    // The known video is a stats refresh: no audio for it.
+    expect(speechToText).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps none/expired when Whisper hears nothing", async () => {
+    const result = await collect(
+      ["cuenta"],
+      { seen: {} },
+      deps({ readDetail: vi.fn(async (url: string) => detail(url.split("/").pop()!, false)), speechToText: vi.fn(async () => null) }),
+      0,
+    );
+    expect(result.videos.every(v => v.transcriptStatus === "none" && v.transcript === null)).toBe(true);
+  });
+
   it("forgets old state and reports an account that did not answer", async () => {
     const result = await collect(
       ["caida"],

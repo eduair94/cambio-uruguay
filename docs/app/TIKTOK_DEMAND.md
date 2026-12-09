@@ -18,6 +18,7 @@ OMEN 15 (tarea TikTok-Demand-Collect, diaria + recuperación)
     inserción del creador (/embed/@cuenta)  →  últimos ~10 videos por cuenta
     página de cada video                     →  alcance, país, búsquedas sugeridas
     subtitleInfos (WebVTT ASR)               →  transcripción con [m:ss]
+    sin pista (o vencida): audio → Whisper   →  transcripción con [m:ss], source "whisper"
   POST https://cambio-uruguay.com/api/tiktok-demand/ingest   (x-ingest-token)
         │
         ▼
@@ -49,7 +50,18 @@ token correcto la ruta contesta 404.
   compartidos, guardados, país, búsquedas sugeridas, hashtags y la transcripción (≤ 30.000
   caracteres). La URL se reconstruye en el servidor, nunca se toma del cuerpo.
 - Un envío sin `transcript` es un refresco de alcance (videos de hasta 14 días ya enviados) y no
-  toca la transcripción guardada; el análisis (`analysis`) lo escribe sólo el job.
+  toca la transcripción guardada; el análisis (`analysis`) lo escribe sólo el job. Un envío CON
+  `transcript` borra el `analysis` guardado (`videoUpdate`), así el job relee el video con el texto
+  nuevo: si no, un video leído sin texto (página no servida, o antes de Whisper) quedaba analizado
+  sólo por su leyenda para siempre.
+- **Whisper** (desde el 9/12/2026): ~20 % de los videos no traen la pista de TikTok. Para esos, y
+  para los de pista vencida, el colector baja el video a una carpeta temporal, ffmpeg saca el audio y
+  va a `whisper-1` (`tiktok-mcp/src/speech.ts`, lo mismo que usa el MCP: US$ 0,006 por minuto, nada
+  de más de 30 minutos, hasta 40 por corrida). La clave vive en `~\.secrets\openai.env` de la OMEN
+  15 (dueño solo, nunca variable de máquina: una global rompe el Codex CLI) y la lee sólo el proceso
+  del colector (`OPENAI_ENV_FILE`); ffmpeg es el estático de `C:\Servidor	oolsfmpegin`, que
+  `omen-run.ps1` pone en el PATH. Sin clave o sin ffmpeg, el video va sin texto como antes y el
+  registro dice por qué.
 - Un video cuya página TikTok no sirvió se manda sin transcripción y el colector NO lo marca como
   visto: la corrida siguiente lo vuelve a intentar.
 - El estado del colector (`~\.tiktok-demand\state.json`) recuerda 60 días; la cola mira 45.

@@ -6,7 +6,9 @@
 //
 // Env: TIKTOK_INGEST_TOKEN or TIKTOK_INGEST_TOKEN_FILE (default ~/.secrets/tiktok-ingest.token),
 // TIKTOK_INGEST_URL (default https://cambio-uruguay.com/api/tiktok-demand/ingest),
-// TIKTOK_COLLECTOR_STATE (default ~/.tiktok-demand/state.json).
+// TIKTOK_COLLECTOR_STATE (default ~/.tiktok-demand/state.json), OPENAI_ENV_FILE (default
+// ~/.secrets/openai.env: a dotenv with OPENAI_API_KEY, read only by this process, never a
+// machine-wide variable) for the Whisper fallback, FFMPEG_PATH (omen-run.ps1 puts the box's on PATH).
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { homedir, hostname } from "node:os";
 import { dirname, join } from "node:path";
@@ -15,12 +17,19 @@ import { readVideoDetail } from "../../classes/tiktok/detail";
 import { fetchTranscript } from "../../classes/tiktok/transcript";
 import { TIKTOK_CHANNELS } from "../../classes/videos/tiktokChannels";
 import { collect, type CollectedVideo, type CollectorState } from "./collector";
+import { transcribeAudio } from "./speech";
 
 const INGEST_URL = process.env.TIKTOK_INGEST_URL || "https://cambio-uruguay.com/api/tiktok-demand/ingest";
 const STATE_FILE = process.env.TIKTOK_COLLECTOR_STATE || join(homedir(), ".tiktok-demand", "state.json");
 const TOKEN_FILE = process.env.TIKTOK_INGEST_TOKEN_FILE || join(homedir(), ".secrets", "tiktok-ingest.token");
 /** Below the route's 100 per post, and small enough that one bad batch loses little. */
 const BATCH = 40;
+/**
+ * Whisper calls per run. A normal day brings a handful of new videos without TikTok's track; the cap
+ * only matters when the state is lost and every video looks new (US$ 0.006 a minute, ≤ 30 min each).
+ */
+const MAX_WHISPER = 40;
+process.env.OPENAI_ENV_FILE ||= join(homedir(), ".secrets", "openai.env");
 
 async function readState(): Promise<CollectorState> {
   try {
@@ -51,6 +60,9 @@ async function main(): Promise<void> {
   const dryRun = process.argv.includes("--dry-run");
   const secret = dryRun ? "" : await token();
   const started = Date.now();
+  let whisperCalls = 0;
+  let whisperHeard = 0;
+  const notes = new Map<string, number>();
   const result = await collect(
     TIKTOK_CHANNELS.map(c => c.handle),
     await readState(),
@@ -58,6 +70,17 @@ async function main(): Promise<void> {
       readChannel: handle => readChannel(handle),
       readDetail: url => readVideoDetail(url),
       fetchTranscript: track => fetchTranscript(track),
+      speechToText: async detail => {
+        if (dryRun || whisperCalls >= MAX_WHISPER) return null;
+        whisperCalls += 1;
+        const speech = await transcribeAudio(detail);
+        if ("cues" in speech) {
+          whisperHeard += 1;
+          return speech.cues;
+        }
+        notes.set(speech.note, (notes.get(speech.note) ?? 0) + 1);
+        return null;
+      },
       sleep: ms => new Promise(resolve => setTimeout(resolve, ms)),
       now: () => new Date(),
     },
@@ -70,6 +93,8 @@ async function main(): Promise<void> {
       `${fresh.length} nuevos (${withText} con transcripción) en ${Math.round((Date.now() - started) / 1000)} s`,
   );
   for (const c of failed) console.log(`[tiktok-collect]   @${c.handle}: ${c.failure}`);
+  if (whisperCalls) console.log(`[tiktok-collect] Whisper: ${whisperHeard} de ${whisperCalls} sin pista de TikTok transcriptos`);
+  for (const [note, count] of notes) console.log(`[tiktok-collect]   ${count} × ${note}`);
   if (dryRun) {
     for (const v of fresh.slice(0, 5)) console.log(`  @${v.handle} ${v.id} ${v.plays ?? "?"} rep. ${v.transcriptStatus}: ${v.caption.slice(0, 80)}`);
     console.log("[tiktok-collect] DRY RUN: no se envió nada");
