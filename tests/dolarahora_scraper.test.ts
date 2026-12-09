@@ -69,6 +69,7 @@ const LOCKED_HTML = `
 `;
 
 let sessionFile = "";
+let tokenFile = "";
 
 function seedSession(cookie: string) {
   fs.writeFileSync(sessionFile, JSON.stringify({ cookie }));
@@ -86,6 +87,7 @@ const ENV_KEYS = [
   "DOLAR_AHORA_SESSION_FILE",
   "DOLAR_AHORA_REFRESH_TOKEN",
   "DOLAR_AHORA_SESSION_COOKIE",
+  "DOLAR_AHORA_REFRESH_TOKEN_FILE",
 ] as const;
 const originalEnv = Object.fromEntries(
   ENV_KEYS.map((key) => [key, process.env[key]])
@@ -108,6 +110,8 @@ beforeEach(() => {
     `dolarahora_session_${process.pid}_${Math.random().toString(36).slice(2)}.json`
   );
   process.env.DOLAR_AHORA_SESSION_FILE = sessionFile;
+  tokenFile = `${sessionFile}.token`;
+  process.env.DOLAR_AHORA_REFRESH_TOKEN_FILE = tokenFile;
   process.env.DOLAR_AHORA_REFRESH_TOKEN = "refresh-token";
   removeSession();
   get.mockReset();
@@ -117,6 +121,11 @@ beforeEach(() => {
 
 afterEach(() => {
   removeSession();
+  try {
+    fs.unlinkSync(tokenFile);
+  } catch {
+    /* ignore */
+  }
   vi.restoreAllMocks();
   for (const key of ENV_KEYS) {
     if (originalEnv[key] === undefined) delete process.env[key];
@@ -135,11 +144,11 @@ describe("DolarAhora card parser", () => {
     });
   });
 
-  it("extracts BBVA online USD independently from the other cards", () => {
+  it("labels BBVA's card as its pizarra, the identity of its own table", () => {
     expect(parseDolarAhoraUsdRate(CARDS_HTML, "bbva")).toEqual({
       code: "USD",
-      type: "TRANSFERENCIA",
-      name: "Dólar online",
+      type: "",
+      name: "Dólar",
       buy: 38,
       sell: 42,
     });
@@ -395,8 +404,9 @@ describe("DólarAhora authentication", () => {
     expect(post).not.toHaveBeenCalled();
   });
 
-  it("uses the baked refresh token when the environment has none", async () => {
+  it("reads the refresh token from the deploy-written file", async () => {
     delete process.env.DOLAR_AHORA_REFRESH_TOKEN;
+    fs.writeFileSync(tokenFile, "file-token\n");
     post.mockImplementation(async (url: string) => {
       if (url.includes("securetoken")) {
         return { status: 200, data: { id_token: "id-token" } };
@@ -404,7 +414,7 @@ describe("DólarAhora authentication", () => {
       return {
         status: 200,
         data: { ok: true },
-        headers: { "set-cookie": ["auth_user=baked; Path=/"] },
+        headers: { "set-cookie": ["auth_user=from-file; Path=/"] },
       };
     });
     get.mockResolvedValue({ status: 200, data: CARDS_HTML });
@@ -413,9 +423,21 @@ describe("DólarAhora authentication", () => {
       buy: 38,
       sell: 42,
     });
-    expect(post).toHaveBeenCalledTimes(2);
-    expect(get.mock.calls[0][1].headers.Cookie).toBe("auth_user=baked");
+    expect(String(post.mock.calls[0][1])).toContain("refresh_token=file-token");
+    expect(get.mock.calls[0][1].headers.Cookie).toBe("auth_user=from-file");
   });
+
+  it("never logs in without a configured token (none ships in the code)", async () => {
+    delete process.env.DOLAR_AHORA_REFRESH_TOKEN;
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    get.mockResolvedValue({ status: 200, data: LOCKED_HTML });
+
+    await expect(fetchDolarAhoraUsdRate("brou")).resolves.toMatchObject({
+      buy: 39.4,
+    });
+    expect(post).not.toHaveBeenCalled();
+  });
+
 });
 
 describe("DólarAhora session robustness", () => {
@@ -504,6 +526,32 @@ describe("DólarAhora session robustness", () => {
     expect(post).not.toHaveBeenCalled();
   });
 
+  it("tries a rotated token at once instead of waiting out the cooldown", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    post.mockResolvedValue({
+      status: 400,
+      data: { error: { message: "USER_NOT_FOUND" } },
+    });
+    get.mockResolvedValue({ status: 200, data: LOCKED_HTML });
+    await fetchDolarAhoraUsdRate("brou");
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(storedSession())).not.toContain("refresh-token");
+
+    // The deploy ships a new token; the next run must not sit out 6 h.
+    process.env.DOLAR_AHORA_REFRESH_TOKEN = "rotated-token";
+    resetDolarAhoraCache();
+    post.mockReset();
+    post.mockImplementation(okSession);
+    get.mockReset();
+    get.mockResolvedValue({ status: 200, data: CARDS_HTML });
+
+    await expect(fetchDolarAhoraUsdRate("bbva")).resolves.toMatchObject({
+      buy: 38,
+    });
+    expect(String(post.mock.calls[0][1])).toContain("refresh_token=rotated-token");
+    expect(storedSession()).toEqual({ cookie: "auth_user=fresh" });
+  });
+
   it("retries the login on the next run after a network error", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     post.mockRejectedValue(new Error("socket hang up"));
@@ -571,8 +619,8 @@ describe("bank scrapers using DólarAhora", () => {
     await expect(new CambioBbva("bbva").get_data()).resolves.toEqual([
       {
         code: "USD",
-        type: "TRANSFERENCIA",
-        name: "Dólar online",
+        type: "",
+        name: "Dólar",
         buy: 38,
         sell: 42,
       },

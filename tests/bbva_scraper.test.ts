@@ -89,7 +89,7 @@ describe("CambioBbva.get_data", () => {
     });
 
     await expect(new CambioBbva("bbva").get_data()).resolves.toEqual([
-      { code: "USD", type: "TRANSFERENCIA", name: "Dólar online", buy: 40.25, sell: 42.01 },
+      { code: "USD", type: "", name: "Dólar", buy: 40.25, sell: 42.01 },
     ]);
   });
 
@@ -107,7 +107,7 @@ describe("CambioBbva.get_data", () => {
 
     await expect(new CambioBbva("bbva").get_data()).resolves.toEqual([
       { code: "EUR", type: "", name: "Euro", buy: 40.37, sell: 48.81 },
-      { code: "USD", type: "TRANSFERENCIA", name: "Dólar online", buy: 40.25, sell: 42.01 },
+      { code: "USD", type: "", name: "Dólar", buy: 40.25, sell: 42.01 },
     ]);
   });
 });

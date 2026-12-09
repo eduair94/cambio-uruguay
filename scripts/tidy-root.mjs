@@ -54,6 +54,8 @@ const KEEP = new Set([
   "oca_session.json",
   "santander_session.json",
   "scotiabank_session.json",
+  "dolarahora_session.json",
+  "dolarahora_refresh_token",
   "ml-cookies.json",
   "infocasas-cookies.json",
   "last_sync.txt",

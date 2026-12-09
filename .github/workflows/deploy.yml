@@ -646,6 +646,10 @@ jobs:
           # Sin `--force`, deploy-backend.sh saltea npm install, tsc y el reload de la API si la
           # huella coincide con la del dist/ vivo (el registro de los jobs de pm2 corre siempre).
           FORCE_FLAG: ${{ github.event_name == 'workflow_dispatch' && inputs.force && '--force' || '' }}
+          # Credentials the backend reads from gitignored files on the server. The deploy key's
+          # forced command only runs deploy-backend.sh, so they go in on its stdin (see the
+          # "Secrets that CI delivers on stdin" block there). Empty = nothing sent, file untouched.
+          DOLAR_AHORA_REFRESH_TOKEN: ${{ secrets.DOLAR_AHORA_REFRESH_TOKEN }}
         run: |
           set -euo pipefail
           : "${SSH_KEY:?missing repository secret DEPLOY_SSH_KEY}"
@@ -665,7 +669,12 @@ jobs:
           # already exist on the server (it lands via this same `git pull`) —
           # see docs/superpowers/plans/2026-07-12-problemas-aduana-uruguay.md's
           # Deploy section.
-          ssh -i ~/.ssh/deploy_key -p "$PORT" -o IdentitiesOnly=yes \
+          secrets_payload() {
+            if [ -n "${DOLAR_AHORA_REFRESH_TOKEN:-}" ]; then
+              printf 'DOLAR_AHORA_REFRESH_TOKEN=%s\n' "$DOLAR_AHORA_REFRESH_TOKEN"
+            fi
+          }
+          secrets_payload | ssh -i ~/.ssh/deploy_key -p "$PORT" -o IdentitiesOnly=yes \
             "$DEPLOY_USER@$HOST" \
             "cd '$REPO_DIR' && bash scripts/deploy-backend.sh $FORCE_FLAG"
 
