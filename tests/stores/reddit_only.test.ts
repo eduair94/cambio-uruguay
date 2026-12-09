@@ -119,9 +119,9 @@ describe("shouldSaveStore", () => {
   });
 });
 
-// Fix round 1, ruling 3: a nightly reddit-only run must stop asking Arctic Shift about a store once
-// its 24-month backfill is complete — that store's Reddit signal moves on from then on only through
-// the weekly incremental refresh, so hitting it again every night would be pure cost for no new data.
+// Fix round 1, ruling 3 made the nightly run skip a store once its 24-month backfill was complete (a
+// per-store search for little new data). Since the shared listing (2026-12-09) a finished store costs
+// no call of its own and the nightly run reads it too; this now only counts pending backfills for the log.
 describe("needsRedditBackfill", () => {
   const cursor = (backfillDone: boolean): RedditCursor => ({
     backfillStartUtc: 0,
@@ -138,7 +138,7 @@ describe("needsRedditBackfill", () => {
     expect(needsRedditBackfill(entry(), cursor(false))).toBe(true);
   });
 
-  it("skips a store whose backfill already finished — the weekly job keeps it fresh from here", () => {
+  it("is false for a store whose backfill already finished", () => {
     expect(needsRedditBackfill(entry(), cursor(true))).toBe(false);
   });
 
@@ -232,8 +232,12 @@ describe("sync_store_profiles.ts wiring", () => {
     expect(SRC).toMatch(/shouldStopForDeadline\(/);
   });
 
-  it("filters stores in reddit-only mode through needsRedditBackfill before the main loop", () => {
-    expect(SRC).toMatch(/needsRedditBackfill\(/);
+  it("narrows the store list in reddit-only mode through canReadReddit before the main loop", () => {
+    const branch = SRC.indexOf('if (mode === "reddit-only") {', SRC.indexOf("prepareRedditRun("));
+    const filter = SRC.indexOf("canReadReddit(", branch);
+    expect(branch).toBeGreaterThan(-1);
+    expect(filter).toBeGreaterThan(branch);
+    expect(filter).toBeLessThan(SRC.indexOf("for (const entry of stores)"));
   });
 });
 
@@ -299,7 +303,7 @@ describe("sync_store_profiles.ts wiring: Task 7 tone classification", () => {
 
   it("classifies on the path shared by full and --reddit-only modes: no mode check gates it", () => {
     // Nothing between the Reddit read and buildProfile( branches on `mode` — reddit-only already
-    // narrows the STORE LIST before the loop (needsRedditBackfill), not what happens inside readStore.
+    // narrows the STORE LIST before the loop (canReadReddit), not what happens inside readStore.
     const between = SRC.slice(redditReadCall, buildProfileCall);
     expect(between).not.toMatch(/if\s*\(\s*mode\s*===/);
   });
@@ -375,15 +379,36 @@ describe("scripts/run-store-profiles.sh", () => {
   });
 });
 
-describe("--reddit-only stands down when Arctic Shift's full-text search is down", () => {
-  it("probes once inside the reddit-only branch and exits 0, before any store is read", () => {
-    const branch = SRC.indexOf('if (mode === "reddit-only") {');
-    const probe = SRC.indexOf("probeArcticSearch(", branch);
-    const loop = SRC.indexOf("shouldStopEarly(");
-    expect(branch).toBeGreaterThan(-1);
-    expect(probe).toBeGreaterThan(branch);
-    expect(probe).toBeLessThan(loop);
-    const standDown = SRC.slice(probe, SRC.indexOf("}", SRC.indexOf("process.exit(", probe)));
-    expect(standDown).toContain("process.exit(0)");
+// Since 2026-12-04 Arctic Shift's full-text search times out while the listing without text answers.
+// The run asks both once, before the first store (`prepareRedditRun`, tested in reddit.test.ts), and a
+// failure of either pauses only the stores that depend on it (`canReadReddit`). #720's probe used to
+// stop the whole nightly run instead.
+describe("Arctic Shift is asked once per run, and an outage pauses only what depends on it", () => {
+  const prepare = SRC.indexOf("prepareRedditRun(", SRC.indexOf("async function main"));
+  const loop = SRC.indexOf("for (const entry of stores)");
+  const redditRead = SRC.indexOf('read("reddit"');
+
+  it("prepares the listing and the search probe before the store loop, in both modes", () => {
+    expect(prepare).toBeGreaterThan(-1);
+    expect(prepare).toBeLessThan(loop);
+    // At main()'s top level, not inside a mode branch: the weekly run skips the stores still
+    // backfilling too when search is down.
+    expect(SRC).toMatch(/\n {2}const redditSources = await prepareRedditRun\(/);
+    expect(SRC).not.toMatch(/probeArcticSearch\(/);
+  });
+
+  it("--reddit-only stands down with 0 only when Arctic Shift answers for no store", () => {
+    const branch = SRC.indexOf('if (mode === "reddit-only") {', prepare);
+    const exit = SRC.indexOf("process.exit(", branch);
+    expect(branch).toBeGreaterThan(prepare);
+    expect(exit).toBeLessThan(loop);
+    expect(SRC.slice(exit, exit + 16)).toBe("process.exit(0);");
+    expect(SRC.slice(branch, exit)).toMatch(/readable\.length === 0/);
+  });
+
+  it("gates each store's Reddit read through canReadReddit and hands it the shared listing", () => {
+    const call = SRC.indexOf("fetchRedditIncrement(", redditRead);
+    expect(SRC.slice(redditRead, call)).toContain("canReadReddit(stored.cursor, reddit.sources)");
+    expect(SRC.slice(call, SRC.indexOf(");", call))).toContain("reddit.sources.listing");
   });
 });

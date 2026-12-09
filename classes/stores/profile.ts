@@ -484,12 +484,13 @@ export function shouldSaveStore(decision: StoreSaveDecision): boolean {
 // --- Fix round 1 (code review) ------------------------------------------------------------------
 
 /**
- * Whether the nightly `--reddit-only` run should still hit Arctic Shift for this store, given the
- * cursor `carriedReddit` handed it (already resolved for terms changes and applicability — see
- * `carriedReddit`). A store whose 24-month backfill already finished has nothing left for THIS mode
- * to add: from there its Reddit signal only moves through the weekly job's day-by-day incremental
- * read, so asking again every night would spend the shared call budget for zero new data and take a
- * slot away from a store still catching up.
+ * Whether this store's 24-month Reddit backfill is still pending, given the cursor `carriedReddit`
+ * handed it (already resolved for terms changes and applicability — see `carriedReddit`). Until
+ * 2026-12-09 the nightly `--reddit-only` run read only these stores (fix round 1, ruling 3: a
+ * finished store then cost a per-store search for little new data). Since the shared listing
+ * (classes/stores/signals/reddit.ts) a finished store costs no call of its own, so the nightly run
+ * reads them all and this only feeds its log line; what decides search vs listing is
+ * `needsRedditSearch`.
  */
 export function needsRedditBackfill(entry: StoreEntry, cursor: RedditCursor | null): boolean {
   if (!storeSignalApplies(entry, "reddit")) return false;

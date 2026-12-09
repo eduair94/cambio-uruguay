@@ -10,9 +10,12 @@
 //   * A source that fails keeps last week's value, with last week's date. Only a source that answers
 //     "there is nothing" clears a value (classes/stores/profile.ts `mergeSignal`).
 //   * Reddit is read incrementally from Arctic Shift (classes/stores/signals/reddit.ts): the first runs
-//     backfill 24 months window by window, later runs only read what is new. All stores share one
-//     budget of HTTP calls per run (`STORES_REDDIT_MAX_CALLS`, default 900); a store that runs out keeps
-//     its cursor and continues next week.
+//     backfill 24 months window by window with text search, later runs only read what is new — out of
+//     ONE listing of both subreddits, read before the first store for every store whose backfill is
+//     done (`prepareRedditRun`), and filtered locally per store. All stores share one budget of HTTP
+//     calls per run (`STORES_REDDIT_MAX_CALLS`, default 900), the listing first; a store that runs out
+//     keeps its cursor and continues next run. When full-text search is down (`probeArcticSearch`, asked
+//     only if some store still needs it) the stores that need it are skipped and the listing goes on.
 //   * Each store is saved as soon as it is read, and only if at least one outside source (site, domain
 //     age, Trustpilot, Google, Reddit) answered: a backfill that takes hours never loses what it did, and
 //     a store nobody answered for keeps its stored profile untouched. If the first 10 stores all got no
@@ -29,7 +32,8 @@
 //     (`classes/stores/profile.ts` `shouldQuerySignal`/`shouldLoadCatalog`/`shouldSaveStore`/
 //     `redditProgressed`). Meant to run nightly on the same call budget as the weekly job, so the
 //     24-month backfill finishes in ~8 nights instead of ~8 weeks (Task 12: ~90 calls/store, 900/week,
-//     76 stores).
+//     76 stores). Since the shared listing (2026-12-09) it also brings the stores whose backfill is
+//     done up to date every night: the listing costs the same for one store as for all of them.
 //   * Task 7: right after a Reddit read, `freshMentionsToClassify` narrows whatever mentions it fetched
 //     this run down to the ones that will actually survive being merged into the stored list (their
 //     raw text exists only in this run's memory — see classes/stores/signals/tone.ts's module header
@@ -69,7 +73,16 @@ import { STORES, STORE_BY_KEY } from "./classes/stores/registry";
 import { fetchAge } from "./classes/stores/signals/age";
 import { loadCatalogPresence, type CatalogSignal } from "./classes/stores/signals/catalog";
 import { fetchGoogle } from "./classes/stores/signals/google";
-import { fetchRedditIncrement, probeArcticSearch, verifyLiveThreads, type RedditMention } from "./classes/stores/signals/reddit";
+import {
+  canReadReddit,
+  fetchRedditIncrement,
+  needsRedditSearch,
+  prepareRedditRun,
+  verifyLiveThreads,
+  type RedditCursor,
+  type RedditMention,
+  type RedditRunSources,
+} from "./classes/stores/signals/reddit";
 import { fetchSite } from "./classes/stores/signals/site";
 import { classifyMentions, freshMentionsToClassify } from "./classes/stores/signals/tone";
 import { fetchTrustpilot } from "./classes/stores/signals/trustpilot";
@@ -98,6 +111,17 @@ function parseOnly(argv: readonly string[]): string[] | null {
     .filter(Boolean);
 }
 
+/** What every store's Reddit read shares in one run. */
+interface RedditRun {
+  /** HTTP calls left for the whole run, decremented in place. */
+  budget: { calls: number };
+  /** Item 7: `--reddit-only`'s wall-clock cap, threaded all the way into `fetchRedditIncrement` so one
+   * slow store cannot itself run past it — `undefined` in `full` mode, which has no per-run minute cap. */
+  deadlineAt?: number;
+  /** The shared listing and whether text search answers, asked once before the first store. */
+  sources: RedditRunSources;
+}
+
 interface StoreRun {
   doc: StoreProfileDoc;
   /** Outside signals that applied to this store. */
@@ -108,6 +132,8 @@ interface StoreRun {
   fresh: boolean;
   /** Reddit was not asked because the run's call budget was already spent. */
   redditNoBudget: boolean;
+  /** Reddit was not asked because what this store needs (search or the listing) is down this run. */
+  redditPaused: boolean;
   /** Mentions read this run, WITH their text — kept in memory for the tone classifier (Task 7). */
   redditFetched: RedditMention[];
   /** How many of them were not stored before. */
@@ -118,12 +144,8 @@ async function readStore(
   entry: StoreEntry,
   catalog: Map<string, CatalogSignal> | undefined,
   previous: StoreProfileDoc | null,
-  redditBudget: { calls: number },
-  mode: StoreRunMode,
-  /** Item 7: `--reddit-only`'s wall-clock cap, threaded all the way into `fetchRedditIncrement` so
-   * one slow store cannot itself run past it — `undefined` in `full` mode, which has no per-run
-   * minute cap. */
-  redditDeadlineAt?: number
+  reddit: RedditRun,
+  mode: StoreRunMode
 ): Promise<StoreRun> {
   const now = new Date();
   const fetched: FetchedSignals = {};
@@ -162,13 +184,19 @@ async function readStore(
   await read("google", () => fetchGoogle(entry.name, domain));
 
   // Reddit resumes from where the stored profile left it — or from scratch when the store's search
-  // terms changed (`carriedReddit` then hands no cursor and no mentions).
+  // terms changed (`carriedReddit` then hands no cursor and no mentions). A store whose backfill is
+  // done reads the run's shared listing and spends no call of its own.
   const stored = carriedReddit(entry, previous);
   let redditNoBudget = false;
+  let redditPaused = false;
   let redditFetched: RedditMention[] = [];
   let redditNew: number | undefined;
   await read("reddit", async () => {
-    if (redditBudget.calls <= 0) {
+    if (!canReadReddit(stored.cursor, reddit.sources)) {
+      redditPaused = true;
+      return undefined;
+    }
+    if (needsRedditSearch(stored.cursor, reddit.sources.listingFromUtc) && reddit.budget.calls <= 0) {
       redditNoBudget = true;
       return undefined;
     }
@@ -176,8 +204,9 @@ async function readStore(
       entry,
       stored.cursor,
       Math.floor(now.getTime() / 1000),
-      redditBudget,
-      redditDeadlineAt
+      reddit.budget,
+      reddit.deadlineAt,
+      reddit.sources.listing
     );
     if (increment) {
       const storedIds = new Set(stored.mentions.map((mention) => mention.id));
@@ -238,6 +267,7 @@ async function readStore(
     failed,
     fresh: shouldSaveStore({ mode, queried, failed, redditProgressed: progressed }),
     redditNoBudget,
+    redditPaused,
     redditFetched,
     redditNew,
   };
@@ -319,35 +349,58 @@ async function main(): Promise<void> {
     previous = await writer.loadStoreProfiles();
   }
 
-  if (mode === "reddit-only") {
-    // Fix round 1, ruling 3: a store whose 24-month backfill already finished has nothing left for
-    // this mode to add — the weekly job keeps its signal fresh from there day by day. Filtering here
-    // (not inside the loop) means a finished store never counts against the early-stop or wall-clock
-    // budgets below either.
-    const pending = stores.filter((entry) =>
-      needsRedditBackfill(entry, carriedReddit(entry, previous.get(entry.key) ?? null).cursor)
-    );
-    console.log(
-      `[tiendas] --reddit-only: ${pending.length}/${stores.length} tiendas con backfill pendiente` +
-        " (el resto ya está al día y lo retoma la corrida semanal)"
-    );
-    stores = pending;
+  const redditCursor = (entry: StoreEntry): RedditCursor | null =>
+    carriedReddit(entry, previous.get(entry.key) ?? null).cursor;
 
-    // A Reddit-only night with Arctic Shift's full-text search down has nothing to do: every store
-    // would spend its retries on the same "Timeout" and the early stop below would exit 1 after ~40
-    // minutes, opening a Sentry issue for an outage that is theirs. Ask once and stand down with 0;
-    // the next night asks again, so the run resumes by itself when Arctic Shift recovers. The weekly
-    // full run does not probe: its other five signals still need reading.
-    if (pending.length > 0) {
-      const probe = await probeArcticSearch(Math.floor(Date.now() / 1000));
-      if (!probe.ok) {
-        console.warn(
-          "[tiendas] --reddit-only: la búsqueda de texto de Arctic Shift no contesta " +
-            `(${probe.detail}) — no se consulta ninguna tienda esta noche; se reintenta mañana`
-        );
-        process.exit(0);
-      }
+  // A reddit-only night reads nothing else, so a store Reddit does not apply to has nothing to do.
+  if (mode === "reddit-only") stores = stores.filter((entry) => storeSignalApplies(entry, "reddit"));
+
+  // Asked once, before the first store: the shared listing for every store whose backfill is done
+  // (a store spends no call of its own after that), and the full-text search probe only if some store
+  // still needs search. Since 2026-12-04 Arctic Shift's search times out while the listing answers,
+  // so each one only pauses the stores that depend on it (`canReadReddit`); both modes, because a
+  // weekly run would otherwise burn ~40 min of retries on the stores still backfilling.
+  const redditSources = await prepareRedditRun(
+    stores.filter((entry) => storeSignalApplies(entry, "reddit")).map(redditCursor),
+    Math.floor(Date.now() / 1000),
+    redditBudget,
+    redditDeadlineAt
+  );
+  const reddit: RedditRun = { budget: redditBudget, deadlineAt: redditDeadlineAt, sources: redditSources };
+  const { listing, listingFromUtc } = redditSources;
+  if (listing) {
+    const day = (utc: number): string => new Date(utc * 1000).toISOString().slice(0, 10);
+    console.log(
+      `[tiendas] reddit: listado compartido ${day(listing.fromUtc)}→${day(listing.untilUtc)}` +
+        `${listing.complete ? "" : " (incompleto)"}, ${listing.rows.length} posts y comentarios, ` +
+        `${REDDIT_MAX_CALLS - redditBudget.calls} llamadas`
+    );
+  } else if (listingFromUtc !== null) {
+    console.warn("[tiendas] reddit: el listado de Arctic Shift no contesta — las tiendas al día conservan su valor");
+  }
+  if (!redditSources.searchUp) {
+    console.warn(
+      "[tiendas] reddit: la búsqueda de texto de Arctic Shift no contesta " +
+        `(${redditSources.searchDetail}) — se saltean las tiendas que la necesitan; se reintenta en la próxima corrida`
+    );
+  }
+
+  if (mode === "reddit-only") {
+    const pending = stores.filter((entry) => needsRedditBackfill(entry, redditCursor(entry))).length;
+    const readable = stores.filter((entry) => canReadReddit(redditCursor(entry), redditSources));
+    console.log(
+      `[tiendas] --reddit-only: ${readable.length}/${stores.length} tiendas a leer, ${pending} con backfill pendiente`
+    );
+    // Nothing Arctic Shift answers tonight serves any store: stand down with 0 instead of letting the
+    // early stop below exit 1 for an outage that is theirs. The next night asks again.
+    if (stores.length > 0 && readable.length === 0) {
+      console.warn("[tiendas] --reddit-only: Arctic Shift no contesta para ninguna tienda — se reintenta mañana");
+      process.exit(0);
     }
+    // Stores the listing covers cost no calls: first, so the wall-clock cap only ever cuts stores
+    // that still search.
+    const searching = (entry: StoreEntry): boolean => needsRedditSearch(redditCursor(entry), listingFromUtc);
+    stores = [...readable.filter((entry) => !searching(entry)), ...readable.filter(searching)];
   }
 
   let catalog: Map<string, CatalogSignal> | undefined;
@@ -374,10 +427,12 @@ async function main(): Promise<void> {
       console.log(`[tiendas] --reddit-only: se cumplieron ${REDDIT_ONLY_MAX_MINUTES} minutos — se corta antes de la próxima tienda`);
       break;
     }
-    const run = await readStore(entry, catalog, previous.get(entry.key) ?? null, redditBudget, mode, redditDeadlineAt);
+    const run = await readStore(entry, catalog, previous.get(entry.key) ?? null, reddit, mode);
     runs.push(run);
 
-    const unanswered = run.failed.map((name) => (name === "reddit" && run.redditNoBudget ? "reddit(sin presupuesto)" : name));
+    const unanswered = run.failed.map((name) =>
+      name !== "reddit" ? name : run.redditNoBudget ? "reddit(sin presupuesto)" : run.redditPaused ? "reddit(en pausa)" : name
+    );
     console.log(
       formatStoreLogLine(run.doc, run.redditNew) +
         (unanswered.length ? `  sin respuesta: ${unanswered.join(",")}` : "") +
