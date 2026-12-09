@@ -110,6 +110,15 @@ describe("video page", () => {
     expect(detail?.playCookie).toBe("tt_chain_token=abc; ttwid=1%7Cx");
     expect((page.mock.calls[0] as unknown as [string])[0]).toBe("https://www.tiktok.com/@creador.uy/video/7700000000000000001");
     expect(await readVideoDetail("https://www.tiktok.com/@creador.uy", page as unknown as typeof fetch)).toBeNull();
+    // A WAF challenge first: the next user agent gets the page, and the cookies are that page's.
+    const waf = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("<html><title>TikTok - Make Your Day</title></html>", { headers: [["set-cookie", "waf=1"]] }))
+      .mockResolvedValueOnce(new Response(html, { headers: [["set-cookie", "ttwid=2; HttpOnly"]] }));
+    const retried = await readVideoDetail("https://www.tiktok.com/@creador.uy/video/7700000000000000001", waf as unknown as typeof fetch);
+    expect(retried?.stats.plays).toBe(24600);
+    expect(retried?.playCookie).toBe("ttwid=2");
+    expect(waf).toHaveBeenCalledTimes(2);
     const gone = vi.fn(async () => new Response("", { status: 404 }));
     expect(await readVideoDetail("https://www.tiktok.com/@creador.uy/video/7700000000000000001", gone as unknown as typeof fetch)).toBeNull();
   });

@@ -5,7 +5,7 @@
 // Read from the public video page over plain HTTP (classes/rentals/sources/tiktok/page.ts); nothing
 // here needs a session, a browser or the search endpoint (which robots.txt disallows).
 import { postFromItemStruct, type TiktokPost } from "../rentals/sources/tiktok/post";
-import { canonicalVideoUrl, itemStructFromVideoHtml, TIKTOK_HEADERS } from "../rentals/sources/tiktok/page";
+import { canonicalVideoUrl, isTiktokChallenge, itemStructFromVideoHtml, videoPageHeaders } from "../rentals/sources/tiktok/page";
 import { subtitleTracks, type SubtitleTrack } from "./transcript";
 
 export interface VideoStats {
@@ -90,13 +90,19 @@ export async function readVideoDetail(url: string, fetchImpl: typeof fetch = fet
   const canonical = canonicalVideoUrl(url);
   if (!canonical) return null;
   try {
-    const response = await fetchImpl(canonical, { headers: TIKTOK_HEADERS, redirect: "follow", signal: AbortSignal.timeout(30_000) });
-    if (!response.ok) return null;
-    const detail = videoDetailFromItemStruct(itemStructFromVideoHtml(await response.text()));
-    if (!detail) return null;
-    // Name=value pairs only: attributes (path, expiry) do not go back in a Cookie header.
-    const cookies = response.headers.getSetCookie().map(cookie => cookie.split(";")[0]!.trim()).filter(Boolean);
-    return { ...detail, playCookie: cookies.length ? cookies.join("; ") : null };
+    for (const headers of videoPageHeaders()) {
+      const response = await fetchImpl(canonical, { headers, redirect: "follow", signal: AbortSignal.timeout(30_000) });
+      if (!response.ok) return null;
+      const html = await response.text();
+      if (isTiktokChallenge(html)) continue;
+      const detail = videoDetailFromItemStruct(itemStructFromVideoHtml(html));
+      if (!detail) return null;
+      // Name=value pairs only: attributes (path, expiry) do not go back in a Cookie header. They are
+      // the cookies of THIS response: the playAddr only downloads with the page's own cookies.
+      const cookies = response.headers.getSetCookie().map(cookie => cookie.split(";")[0]!.trim()).filter(Boolean);
+      return { ...detail, playCookie: cookies.length ? cookies.join("; ") : null };
+    }
+    return null;
   } catch {
     return null;
   }

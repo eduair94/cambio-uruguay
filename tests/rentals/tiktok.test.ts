@@ -208,6 +208,16 @@ describe("TikTok video page over plain HTTP", () => {
     vi.mocked(fetchText).mockResolvedValueOnce("<html>Please wait...</html>");
     expect(await readVideoPage("https://www.tiktok.com/@inmobiliariaalquilar/video/7688511584326454549")).toBeNull();
   });
+
+  it("readVideoPage tries the next user agent when the WAF answers a challenge", async () => {
+    vi.mocked(fetchText).mockReset();
+    vi.mocked(fetchText).mockResolvedValueOnce("<html><title>TikTok - Make Your Day</title></html>").mockResolvedValueOnce(fixture("tiktok-video"));
+    expect((await readVideoPage("https://www.tiktok.com/@inmobiliariaalquilar/video/7688511584326454549"))?.id).toBe("7688511584326454549");
+    const agents = vi.mocked(fetchText).mock.calls.map(call => (call[1]?.headers as Record<string, string>)["user-agent"]);
+    expect(agents).toHaveLength(2);
+    expect(agents[1]).not.toBe(agents[0]);
+    expect(vi.mocked(fetchText).mock.calls[1]![1]?.headers).toMatchObject({ "x-cambio-uruguay-bot": "CambioUruguayBot/1.0" });
+  });
 });
 
 // --- Task 5: list plumbing (the browser itself is never launched in the unit suite) -----------
