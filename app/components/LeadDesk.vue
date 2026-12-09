@@ -238,13 +238,11 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
       </div>
     </CollapsibleSection>
 
-    <p class="lead-desk__count" aria-live="polite">
-      <template v-if="data">
-        {{ data.total.toLocaleString('es-UY') }} {{ copy.noun }}
-        <span v-if="!data.access.full" class="text-medium-emphasis"> · teléfonos censurados</span>
-      </template>
-      <template v-else-if="!failed">Cargando…</template>
+    <p v-if="data" class="lead-desk__count" aria-live="polite">
+      {{ data.total.toLocaleString('es-UY') }} {{ copy.noun }}
+      <span v-if="!data.access.full" class="text-medium-emphasis"> · teléfonos censurados</span>
     </p>
+    <LoadingState v-else-if="!failed" class="lead-desk__count" label="Cargando contactos" />
 
     <VAlert v-if="failed" type="warning" variant="tonal" class="mb-4" role="alert">
       No se pudieron leer los contactos.
