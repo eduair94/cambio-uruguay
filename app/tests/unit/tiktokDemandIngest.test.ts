@@ -96,7 +96,11 @@ describe('videoUpdate', () => {
     const parsed = parseIngest({ videos: [video, { ...statsOnly, id: '7700000000000000002' }] })
     if ('error' in parsed) throw new Error(parsed.error)
     const [fresh, refresh] = parsed.payload.videos
-    expect(videoUpdate(fresh!, now)).toMatchObject({ $set: { readAt: now }, $setOnInsert: { firstSeenAt: now }, $unset: { analysis: 1 } })
+    expect(videoUpdate(fresh!, now)).toMatchObject({
+      $set: { readAt: now },
+      $setOnInsert: { firstSeenAt: now },
+      $unset: { analysis: 1 },
+    })
     expect(videoUpdate(refresh!, now)).not.toHaveProperty('$unset')
   })
 })
