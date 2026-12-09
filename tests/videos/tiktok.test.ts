@@ -161,7 +161,7 @@ describe("caption helpers", () => {
 
 describe("mirrorCoverTo", () => {
   const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(4_000, 1)]);
-  const ok = (bytes: Buffer): typeof fetch => (async () => new Response(bytes)) as unknown as typeof fetch;
+  const ok = (bytes: Buffer): typeof fetch => (async () => new Response(new Uint8Array(bytes))) as unknown as typeof fetch;
 
   it("stores the cover under a content-hashed name and returns its public URL", async () => {
     const put = vi.fn(async (name: string) => ({ fileName: name, fileId: "f", size: 1 }));
