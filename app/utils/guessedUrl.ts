@@ -14,6 +14,10 @@
 //  2. Alias exactos de rutas que existen con otro nombre.
 //  3. `/alquiler/<departamento>` sin barrio va al directorio filtrado por ese departamento:
 //     `/alquiler/<departamento>/<barrio>` sí existe, y quien borra el barrio de la URL busca eso.
+//  4. `/marca/<slug>` es la ficha de una marca de descuentos sin su directorio delante.
+// Y antes de todo, `/es/...` pierde el prefijo: el español es el idioma sin prefijo, así que
+// `/es/<lo que sea>` era un 404 seguro (GA4, 28 días al 2026-12-10:
+// `/es/equipar-casa-uruguay/productos/cocina`; el mismo destino responde 200 sin el prefijo).
 // Con prefijo de idioma, el destino conserva el prefijo. Rutas técnicas (`/api`, `/_nuxt`, `/__…`)
 // no se tocan nunca.
 
@@ -50,11 +54,19 @@ export const GUESSED_URL_ALIASES: Readonly<Record<string, string>> = Object.free
   '/alquileres-en-uruguay': '/alquileres-uruguay',
   '/alquiler-uruguay': '/alquileres-uruguay',
   '/herramientas/calculadora-de-sueldo-liquido': '/herramientas/calculadora-sueldo-liquido',
+  // Agregados el 2026-12-10, mismo origen (GA4, título «Página no encontrada», 28 días).
+  '/euro': '/cotizacion/euro',
+  '/alquileres-uruguay/zonas': '/barrios-alquileres-uruguay',
+  '/guias/garantia-de-alquiler': '/guias/garantias-de-alquiler-uruguay',
+  '/guias/como-leer-una-cotizacion': '/guias/como-leer-cotizacion-dolar',
 })
 
 const DEPARTMENT_BY_SLUG = new Map(RENTAL_DEPARTMENTS.map(name => [slugifyDepartment(name), name]))
 
 const TECHNICAL = /^\/(?:api|_nuxt|_ipx|__)/
+
+/** El español no lleva prefijo: `/es` y `/es/...` no existen como rutas. */
+const SPANISH_PREFIX = /^\/es(?=\/|$)/i
 
 function stripTrailingJunk(path: string): string {
   let out = path
@@ -79,6 +91,12 @@ function stripTrailingJunk(path: string): string {
 export function guessedUrlRedirect(path: string, query = ''): string | null {
   if (!path.startsWith('/') || TECHNICAL.test(path)) return null
 
+  if (SPANISH_PREFIX.test(path)) {
+    const unprefixed = path.replace(SPANISH_PREFIX, '') || '/'
+    if (TECHNICAL.test(unprefixed)) return null
+    return guessedUrlRedirect(unprefixed, query) ?? `${unprefixed}${query}`
+  }
+
   const prefixMatch = path.match(LOCALE_PREFIX_RE)
   const prefix = prefixMatch ? prefixMatch[0] : ''
   const rest = path.slice(prefix.length) || '/'
@@ -99,6 +117,9 @@ export function guessedUrlRedirect(path: string, query = ''): string | null {
       targetQuery = query ? `?${params}&${query.slice(1)}` : `?${params}`
     }
   }
+
+  const marca = key.match(/^\/marca\/([a-z0-9][a-z0-9-]*)$/)
+  if (!target && marca) target = `/descuentos-con-tarjeta-uruguay/marca/${marca[1]}`
 
   if (!target && cleaned !== rest) target = cleaned
   if (!target) return null
