@@ -72,7 +72,15 @@
                         :key="ci"
                         :data-label="ci === 0 ? '' : section.table.headers[ci]"
                       >
-                        {{ cell }}
+                        <a
+                          v-if="section.table.links?.[cell]"
+                          class="cu-link"
+                          :href="section.table.links[cell]"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          >{{ cell }}</a
+                        >
+                        <template v-else>{{ cell }}</template>
                       </td>
                     </tr>
                   </tbody>

@@ -139,6 +139,30 @@ const TOOL_MENTIONS: Array<{ phrase: RegExp; to: string }> = [
   { phrase: /calculadora de costo de vida/i, to: '/herramientas/costo-de-vida' },
 ]
 
+describe('guide table cell links', () => {
+  it('every link key is a cell of its table and points to an absolute https URL', () => {
+    for (const guide of guides) {
+      for (const section of guide.sections) {
+        const links = section.table?.links
+        if (!links) continue
+        const cells = new Set(section.table!.rows.flat())
+        for (const [cell, url] of Object.entries(links)) {
+          expect(cells.has(cell), `${guide.slug}: «${cell}» is not a cell`).toBe(true)
+          expect(url).toMatch(/^https:\/\//)
+        }
+      }
+    }
+  })
+
+  it('the guide page renders those links', () => {
+    const page = readFileSync(
+      fileURLToPath(new URL('../../pages/guias/[slug].vue', import.meta.url)),
+      'utf8'
+    )
+    expect(page).toContain('section.table.links?.[cell]')
+  })
+})
+
 describe('guides link the tools they name', () => {
   it('never names a tool in prose without linking it somewhere on the page', () => {
     const offenders: string[] = []

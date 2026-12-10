@@ -37,6 +37,13 @@ export interface GuideTable {
   headers: string[]
   /** Each row has exactly `headers.length` cells, first cell is the row label. */
   rows: string[][]
+  /**
+   * Optional external links for cells, keyed by the cell's exact text: a cell that names where
+   * something is published («El acta de tu grupo, en la página del MTSS») renders as a link to it.
+   * Clarity showed readers tapping such cells and getting nothing. Keys must match a cell
+   * (`tests/unit/guides.test.ts`); values are absolute https URLs.
+   */
+  links?: Record<string, string>
 }
 
 /** A single titled section within a guide. `body` is plain prose (no markup). */
