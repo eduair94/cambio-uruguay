@@ -96,7 +96,7 @@ export const VIDEO_CHANNELS: readonly VideoChannel[] = Object.freeze([
     // 1999") que no son de plata — de ahí el filtro, aunque sea un creador y no un medio.
     id: "javier-gutierrez-finanzas",
     channelId: "UC_1NE9RUSIvNIMUD3COfp7A",
-    name: "Javier Gutiérrez - Finanzas",
+    name: "Javier Gutiérrez | El Lado Humano del Dinero",
     handle: "@JavierGutierrezFinanzas",
     country: "UY",
     kind: "creador",

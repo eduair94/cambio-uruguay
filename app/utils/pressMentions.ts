@@ -76,7 +76,7 @@ export const PRESS_MENTIONS: readonly PressMention[] = Object.freeze([
     // cita y la respuesta, como las demás.
     pages: ['/acerca'],
     platform: 'youtube',
-    author: 'Javier Gutiérrez Finanzas',
+    author: 'Javier Gutiérrez | El Lado Humano del Dinero',
     handle: 'JavierGutierrezFinanzas',
     authorNote: 'Canal uruguayo de finanzas personales e inversión',
     url: 'https://www.youtube.com/watch?v=3pr3cvroY6s',

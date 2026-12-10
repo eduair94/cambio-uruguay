@@ -59,7 +59,7 @@ export interface CreatorVideo {
 export const CREATORS: readonly Creator[] = Object.freeze([
   {
     id: 'javier-gutierrez-finanzas',
-    name: 'Javier Gutiérrez Finanzas',
+    name: 'Javier Gutiérrez | El Lado Humano del Dinero',
     handle: '@JavierGutierrezFinanzas',
     channelId: 'UC_1NE9RUSIvNIMUD3COfp7A',
     blurb:
