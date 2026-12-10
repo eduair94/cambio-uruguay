@@ -1,6 +1,7 @@
 ﻿# Instala o actualiza el ejecutor diario en el mini PC. Idempotente. En PowerShell de administrador:
 #   powershell -ExecutionPolicy Bypass -File install.ps1
-# Las dos tareas diarias se crean UNA vez en Claude Desktop. Ver docs/seo/daily-improvement-agent.md.
+# Las tareas diarias no viven acá: las programa la OMEN 15 y las lanza en este equipo por ssh.
+# Ver docs/seo/daily-improvement-agent.md.
 $ErrorActionPreference = 'Stop'
 
 $Base = 'C:\Servidor\Agentes'
@@ -13,8 +14,8 @@ icacls $Base /inheritance:r /grant:r "${env:USERNAME}:(OI)(CI)F" '*S-1-5-18:(OI)
 
 npm install --prefix "$Base\cli" --no-audit --no-fund '@anthropic-ai/claude-code@latest' 'chrome-devtools-mcp@latest'
 if ($LASTEXITCODE) { throw 'npm install falló' }
-# npm 12 no corre el postinstall, que es el que copia el ejecutable de Claude Code. Acá sólo se usa
-# para registrar el navegador: las corridas son de Claude Desktop.
+# npm 12 no corre el postinstall, que es el que copia el ejecutable de Claude Code. Es el que usan las
+# corridas que lanza la OMEN 15.
 $Claude = "$Base\cli\node_modules\@anthropic-ai\claude-code"
 node "$Claude\install.cjs"
 
@@ -29,8 +30,8 @@ Copy-Item "$PSScriptRoot\*" "$Base\bin" -Force
 
 # Lo que la tarea puede hacer sin preguntar, sólo en esta carpeta (.claude está en .gitignore).
 # Publicar es cosa del script: `git push` y `gh` quedan negados para el agente.
-# Una sesión de Claude Desktop ve además los conectores de la cuenta y las herramientas que manejan el Chrome
-# y el escritorio del dueño: el ejecutor lee páginas ajenas, así que no tiene por qué alcanzarlos.
+# Una sesión con la cuenta del dueño puede ver además sus conectores y las herramientas que manejan el Chrome
+# y el escritorio: el ejecutor lee páginas ajenas, así que no tiene por qué alcanzarlos.
 $ajenos = @(
     'mcp__f2ff80db-32ce-4248-b9bd-1b765ec9b839'   # Gmail
     'mcp__35ce93b7-0b5c-4f90-9b6e-b3a1f883b7e6'   # Composio
@@ -60,21 +61,8 @@ $ErrorActionPreference = 'Stop'
 Pop-Location
 if ($registrado) { throw 'no se pudo registrar el navegador' }
 
-# Claude Desktop tiene que estar abierto para que sus tareas corran.
-$abrir = 'if (-not (Get-Process claude -ErrorAction SilentlyContinue | Where-Object Path -like "*WindowsApps*")) { Start-Process "shell:AppsFolder\Claude_pzs8sxrjxfjjc!Claude" }'
-[IO.File]::WriteAllText("$Base\bin\abrir-claude.ps1", $abrir)
-$opciones = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
-$visible = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Limited
-Register-ScheduledTask -Force -TaskName 'Agente-AbrirClaude' -Principal $visible -Settings $opciones `
-    -Action (New-ScheduledTaskAction -Execute 'wscript.exe' -Argument "`"C:\Servidor\oculto.vbs`" `"$Base\bin\abrir-claude.ps1`"") `
-    -Trigger (New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 10)) | Out-Null
-
-# Si una tarea del día no terminó (app cerrada, sin sesión o sin cupo), avisa por Telegram.
-$oculto = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType S4U -RunLevel Limited
-Register-ScheduledTask -Force -TaskName 'Agente-Vigilar' -Principal $oculto -Settings $opciones `
-    -Action (New-ScheduledTaskAction -Execute $Node -Argument "$Base\bin\runner.mjs vigilar" -WorkingDirectory $Base) `
-    -Trigger (New-ScheduledTaskTrigger -Daily -At '20:00') | Out-Null
-
-# Las de la versión anterior, que lanzaban Claude Code con un token propio.
-'Agente-Cambio-pagina', 'Agente-Cambio-mejora', 'Agente-Cambio-prueba' | ForEach-Object { Unregister-ScheduledTask -TaskName $_ -Confirm:$false -ErrorAction SilentlyContinue }
-Get-ScheduledTask 'Agente-*' | ForEach-Object { "$($_.TaskName): $($_.State)" }
+# Las de versiones anteriores: las que lanzaban Claude Code con un token propio y las que acompañaban a
+# Claude Desktop (reabrir la app y vigilar). Desde el 9/12/2026 el vigilante también es de la OMEN 15:
+# dos copias avisarían dos veces.
+'Agente-Cambio-pagina', 'Agente-Cambio-mejora', 'Agente-Cambio-prueba', 'Agente-AbrirClaude', 'Agente-Vigilar' | ForEach-Object { Unregister-ScheduledTask -TaskName $_ -Confirm:$false -ErrorAction SilentlyContinue }
+Get-ScheduledTask 'Agente-*' -ErrorAction SilentlyContinue | ForEach-Object { "$($_.TaskName): $($_.State)" }

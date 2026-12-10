@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Los pasos deterministas del ejecutor diario de mejoras de cambio-uruguay. Los llama, desde el mini
-// PC, la sesión que abre una tarea programada de Claude Desktop (tarea.md). Diseño, instalación y
-// permisos: docs/seo/daily-improvement-agent.md.
+// Los pasos deterministas del ejecutor diario de mejoras de cambio-uruguay. Los llama, en el mini PC, la
+// sesión de Claude Code que lanza cada día una tarea programada de la OMEN 15 por ssh. Diseño, instalación
+// y permisos: docs/seo/daily-improvement-agent.md.
 //
 //   node runner.mjs preparar --modo=mejora   termina lo abierto, deja main limpio y arma el contexto
 //   node runner.mjs entregar                 empuja, abre el PR y lo sigue hasta producción
-//   node runner.mjs vigilar                  avisa si hoy una tarea no corrió (Programador de tareas)
+//   node runner.mjs vigilar                  avisa si hoy una tarea no corrió (Diario-Vigilar, 20:00)
 //
 // Reparto: el AGENTE elige, edita, prueba y commitea en local; este script habla con GitHub. Un PR
 // propio termina siempre mergeado o cerrado: por eso no se acumulan. Cada llamada dura menos de diez
@@ -357,10 +357,10 @@ async function deliver() {
   return follow(state);
 }
 
-/** Claude Desktop cerrado o sin cupo no avisa a nadie: lo hace esto, desde el Programador de tareas. */
+/** Una corrida que no arrancó o se cortó (OMEN 15 apagada, sesión vencida, plan sin cupo) no avisa a nadie: lo hace esto. */
 async function watch() {
   const missing = missingModes(readIf(HISTORY), DAY);
-  if (missing.length) await notify(`hoy no terminó la corrida de: ${missing.join(" y ")}. Mirá si Claude Desktop está abierto en el mini PC, con sesión y con cupo.`);
+  if (missing.length) await notify(`hoy no terminó la corrida de: ${missing.join(" y ")}. Las lanza la OMEN 15 (tareas Diario-Cambio-*): mirá si está prendida, su log en C:\\Servidor\\Agentes\\logs\\omen15 y el cupo de la cuenta.`);
 }
 
 const steps = { preparar: prepare, entregar: deliver, instalar: install, vigilar: watch };
