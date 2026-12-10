@@ -390,6 +390,16 @@
       </StepList>
     </section>
 
+    <!-- En video: un creador uruguayo que contesta lo mismo (utils/creatorVideos.ts). Va junto a
+         «cómo comprar» —la otra puerta a las Letras es una cuenta remunerada o un fondo— y no al
+         pie: sólo 16 de 196 vistas uruguayas de un mes llegaron al 90 % de la página (GA4
+         read_progress, 10/12/2026). -->
+    <CreatorVideos
+      page="/letras-de-regulacion-monetaria-uruguay"
+      title="Dónde se usan las Letras, en video"
+      intro="Las cuentas remuneradas y muchos fondos en pesos compran Letras de Regulación Monetaria por dentro. Un creador uruguayo lo explica y las compara con el plazo fijo y la UI. Si te sirve, suscribite a su canal."
+    />
+
     <section class="mb-8">
       <h2 class="text-h5 font-weight-bold mb-3">Dónde comprar LRM: qué publica cada banco</h2>
       <p class="text-body-2 lead mb-3">
@@ -518,13 +528,6 @@
         <NuxtLink :to="links.bonos" class="cu-link">Cómo funcionan los bonos</NuxtLink>.
       </p>
     </section>
-
-    <!-- En video: un creador uruguayo que contesta lo mismo (utils/creatorVideos.ts) -->
-    <CreatorVideos
-      page="/letras-de-regulacion-monetaria-uruguay"
-      title="Dónde se usan las Letras, en video"
-      intro="Las cuentas remuneradas y muchos fondos en pesos compran Letras de Regulación Monetaria por dentro. Un creador uruguayo lo explica y las compara con el plazo fijo y la UI. Si te sirve, suscribite a su canal."
-    />
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
 

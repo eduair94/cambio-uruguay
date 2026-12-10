@@ -371,6 +371,16 @@
           </p>
         </section>
 
+        <!-- En video: un creador uruguayo que contesta lo mismo (utils/creatorVideos.ts). Va
+             después de la primera sección y no al final: sólo 8 de 324 vistas uruguayas de un mes
+             llegaron al 90 % de la página (GA4 read_progress, 10/12/2026), así que al pie no lo
+             veía casi nadie. -->
+        <CreatorVideos
+          page="/herramientas/calculadora-plazo-fijo"
+          title="Plazo fijo y las otras opciones en pesos, en video"
+          intro="Un creador uruguayo compara el plazo fijo con las unidades indexadas, los fondos y las Letras de Regulación Monetaria para un perfil conservador. Si te sirve, suscribite a su canal."
+        />
+
         <section>
           <h2>El canal cambia la tasa dentro del mismo banco</h2>
           <p>
@@ -474,13 +484,6 @@
             que rindan, un plazo fijo local no es el instrumento.
           </p>
         </section>
-
-        <!-- En video: un creador uruguayo que contesta lo mismo (utils/creatorVideos.ts) -->
-        <CreatorVideos
-          page="/herramientas/calculadora-plazo-fijo"
-          title="Plazo fijo y las otras opciones en pesos, en video"
-          intro="Un creador uruguayo compara el plazo fijo con las unidades indexadas, los fondos y las Letras de Regulación Monetaria para un perfil conservador. Si te sirve, suscribite a su canal."
-        />
       </div>
     </template>
 

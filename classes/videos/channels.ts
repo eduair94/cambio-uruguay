@@ -21,6 +21,11 @@
 //   - institutional channels whose uploads are convocatorias and seminars rather than money
 //     content (ANDE, OPP, FCEA, República AFAP), and agro/market channels (Valor Agregado) —
 //     the site has no agro topic to file them under.
+//   - El Observador 107.9 (@ElObservador107.9, UC-rI_XNppHJO-Ga4RW_CDKw). Despite the name it is
+//     NOT the radio of the Uruguayan newspaper: it is a Buenos Aires FM whose feed is Argentine
+//     showbiz (#Calabró1079, #Yanina1079: Tinelli, Wanda Nara). It sat here as "UY" until
+//     2026-12-10, and "ALFANO EXPUSO A TINELLI POR UNA DEUDA" cleared the filter on the word
+//     "deuda" and was tweeted by @cambio_uruguay as a related Uruguayan video.
 //
 // To add one: find the channel id (`curl -sL https://www.youtube.com/@handle | grep -o
 // 'channel_id=UC[A-Za-z0-9_-]*'`), read its feed
@@ -275,17 +280,6 @@ export const VIDEO_CHANNELS: readonly VideoChannel[] = Object.freeze([
     weight: 2,
     blurb:
       "El diario uruguayo de economía y negocios. El canal es el streaming general y mezcla deporte y política, así que se filtra por tema.",
-  },
-  {
-    id: "el-observador-radio",
-    channelId: "UC-rI_XNppHJO-Ga4RW_CDKw",
-    name: "El Observador 107.9",
-    handle: "@ElObservador107.9",
-    country: "UY",
-    kind: "medio",
-    needsFilter: true,
-    weight: 2,
-    blurb: "La radio de El Observador: entrevistas a economistas y a quienes toman las decisiones.",
   },
   {
     id: "la-diaria",
