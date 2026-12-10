@@ -20,6 +20,9 @@ describe("the money classifier", () => {
       "cotizacion del euro",
       "alquiler en Montevideo",
       "prestamo del BROU",
+      "Invertir a los 58 no es lo mismo que invertir a los 25",
+      "La verdadera diferencia entre ahorrar y tener disciplina",
+      "finanzas personales",
     ]) {
       expect(classifyMoney(term).money, term).toBe("money");
     }

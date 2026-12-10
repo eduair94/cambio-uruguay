@@ -211,6 +211,29 @@ export const CREATOR_VIDEOS: readonly CreatorVideo[] = Object.freeze([
     summary:
       'Cómo programar el año financiero paso a paso, sin fórmulas mágicas, para dejar de improvisar con la plata cada enero.',
   },
+  // Tercera tanda (10/12/2026, después de que renombrara el canal): leídos título, fecha, duración
+  // y descripción en la página de cada uno. Afuera los Shorts, el balance de su cartera (habla de
+  // una acción puntual), el resumen semanal de noticias y las reflexiones sin un tema del sitio.
+  {
+    videoId: 'MgcEj7oDJjQ',
+    title: 'La verdadera diferencia entre ahorrar y tener disciplina',
+    publishedAt: '2026-12-03',
+    creatorId: 'javier-gutierrez-finanzas',
+    pages: ['/plan-de-vida-uruguay', '/vivir-con-25000-pesos-uruguay'],
+    summary:
+      'Por qué esperar a ganar más para empezar a ahorrar es un error: lo que decide tu futuro económico son los hábitos que aplicás hoy con lo que tenés.',
+    mentionsUs: true,
+  },
+  {
+    videoId: 'GysovS7gruQ',
+    title: 'Invertir a los 58 no es lo mismo que invertir a los 25',
+    publishedAt: '2026-11-26',
+    creatorId: 'javier-gutierrez-finanzas',
+    pages: ['/inversiones-uruguay', '/plan-de-vida-uruguay'],
+    summary:
+      'El mismo mercado no pide las mismas decisiones a cualquier edad: plazo, objetivos y tolerancia al riesgo cambian la forma de invertir.',
+    mentionsUs: true,
+  },
 ])
 
 /**
