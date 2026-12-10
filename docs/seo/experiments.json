@@ -4825,6 +4825,12 @@
       "shippedOn": "2026-12-09",
       "routes": ["/videos-de-economia-uruguay"],
       "hypothesis": "El hub de videos suma una seccion propia con clips de ocho cuentas uruguayas de TikTok (noticias de tramites, tarjetas, derechos laborales, finanzas personales), con portada copiada y el reproductor cargado recien al tocar. Cada clip enlaza la pagina del sitio que explica lo mismo cuando el indice propio la encuentra. Apuesta: mas contenido fresco y local en la pagina, renovado cada hora, sube la porcion de clics del hub; las paginas por tema reciben la misma seccion filtrada pero quedan fuera de la medicion porque varias semanas no tendran ningun clip. Medir por porcion de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
+    },
+    {
+      "id": "comisiones-de-transferencia-vuelve-al-titulo",
+      "shippedOn": "2026-12-10",
+      "routes": ["/comisiones-de-transferencia-uruguay"],
+      "hypothesis": "Revierte la mitad de auto-con-deuda-y-comisiones-respuesta-en-el-titulo (1/11) que tocaba esta pagina; el libro dictamino empeoro para la fila. Aquel cambio paso de la etiqueta 'Comisiones de transferencia entre bancos' a 'Transferencias entre bancos: gratis o $ 45', y desde entonces la pagina sigue en la primera pagina de resultados con menos de la mitad del CTR que tenia antes y del que el sitio suele sacar en esa posicion: lo perdido esta en el renglon sobre el que se hace clic, no en el ranking. Las consultas nombran la comision y el banco (cuanto cobra cada uno por transferir); con la cifra en el titulo el resultado se lee contestado en el buscador. Vuelve el titulo anterior, 40 caracteres sin la marca. La descripcion (respuesta primero, Itau-Prex sin costo y $ 45 el resto) se queda; el cuerpo, la URL y los anuncios no se tocan. Mismo patron que embargo-de-sueldo-vuelve-al-titulo y autos-electricos-imesi-vuelve-al-titulo. Medir por porcion de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
     }
   ]
 }
