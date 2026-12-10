@@ -28,6 +28,8 @@ import {
   LINEAMIENTOS_MARGEN_NIVEL_2,
   LINEAMIENTOS_MESAS,
   LINEAMIENTOS_NIVELES,
+  MTSS_CONSEJOS_URL,
+  MTSS_CONSULTAS_URL,
   PUBLICO_2026_NORMA,
   PUBLICO_2026_PCT,
   PUBLICO_2026_PROMULGADO,
@@ -107,6 +109,13 @@ function quienCobra(state: AumSal2027): GuideSection {
         ]
           .filter(Boolean)
           .join('; ')}.`
+  // «Dónde se publica» nombra páginas del MTSS: cada celda enlaza a la suya (Clarity, 12/2026:
+  // la gente tocaba «El acta de tu grupo…» y no pasaba nada).
+  const dondeGrupos = 'El acta de tu grupo y subgrupo, en la página del MTSS'
+  const dondeG21 = `Acta del ${aumSalFechaCorta(GRUPO21.actaFecha)}, en el MTSS`
+  const dondeG19 = `Acta del ${aumSalFechaCorta(GRUPO19_RESIDUAL.actaFecha)}, en el MTSS`
+  const dondeG9 = `Acta del ${aumSalFechaCorta(GRUPO9_SUB01.actaFecha)}, en el MTSS`
+  const dondeConsulta = 'La página de tu grupo en el MTSS, o su consulta gratuita'
   return {
     heading: `¿Quién cobra aumento en enero de ${anio}?`,
     body: `El 1.º de enero de ${anio} sube el sueldo de casi todos los trabajadores privados que negocian en los Consejos de Salarios, porque la ronda que empezó en 2025 tiene un ajuste en esa fecha. Cuánto, depende del acta de tu grupo y de tu nivel de sueldo: la pauta del Poder Ejecutivo es ${pautaEneroTexto}, y las dos actas que leímos, la del servicio doméstico y la del Grupo 19 residual, la siguieron. Hay excepciones, como la construcción, que ajusta en abril. ${frasePublico(state)} ${fraseMinimo(state)} El aumento de enero llega con el sueldo de enero, que se cobra en los primeros días de febrero.${falta}`,
@@ -116,27 +125,27 @@ function quienCobra(state: AumSal2027): GuideSection {
         [
           'Privados en Consejos de Salarios',
           `Pauta del 1/1/${anio}: ${pautaEneroTexto} según tu nivel de sueldo. Cada grupo firma su acta.`,
-          'El acta de tu grupo y subgrupo, en la página del MTSS',
+          dondeGrupos,
         ],
         [
           'Servicio doméstico (Grupo 21)',
           `${pautaEneroTexto} según la franja; mínimo general de ${uyu(GRUPO21.minimosEnero2027[0].mensual)} por 44 horas.`,
-          `Acta del ${aumSalFechaCorta(GRUPO21.actaFecha)}, en el MTSS`,
+          dondeG21,
         ],
         [
           'Servicios no incluidos en otros grupos (Grupo 19 residual)',
           `${aumSalFranjasActa(GRUPO19_RESIDUAL.franjas)}.`,
-          `Acta del ${aumSalFechaCorta(GRUPO19_RESIDUAL.actaFecha)}, en el MTSS`,
+          dondeG19,
         ],
         [
           'Construcción (Grupo 9, subgrupo 01)',
           `Sin ajuste en enero: ajusta cada 1.º de abril; el próximo, el ${aumSalFechaCorta(GRUPO9_SUB01.proximoAjuste)}.`,
-          `Acta del ${aumSalFechaCorta(GRUPO9_SUB01.actaFecha)}, en el MTSS`,
+          dondeG9,
         ],
         [
           'Comercio (Grupo 10) y rurales',
           'Cada subgrupo tiene su acta; esta guía no las leyó una por una.',
-          'La página de tu grupo en el MTSS, o su consulta gratuita',
+          dondeConsulta,
         ],
         [
           'Funcionarios de la Administración Central',
@@ -154,6 +163,13 @@ function quienCobra(state: AumSal2027): GuideSection {
           state.smnNorma ?? `Decreto del Poder Ejecutivo, en IMPO (en 2026, el ${smn.decreto})`,
         ],
       ],
+      links: {
+        [dondeGrupos]: MTSS_CONSEJOS_URL,
+        [dondeG21]: GRUPO21.pdfUrl,
+        [dondeG19]: GRUPO19_RESIDUAL.pdfUrl,
+        [dondeG9]: GRUPO9_SUB01.pdfUrl,
+        [dondeConsulta]: MTSS_CONSULTAS_URL,
+      },
     },
   }
 }

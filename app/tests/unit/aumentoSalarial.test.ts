@@ -244,6 +244,19 @@ describe('la guía que se publica', () => {
     expect((guide.related ?? []).length).toBeLessThanOrEqual(5)
   })
 
+  it('cada celda «Dónde se publica» que nombra al MTSS enlaza a su página o acta', () => {
+    // Clarity (12/2026): tres sesiones tocaron «El acta de tu grupo y subgrupo…» y no pasaba nada.
+    const tabla = guide.sections.find(s => s.heading.includes('Quién'))!.table!
+    const donde = tabla.headers.indexOf('Dónde se publica')
+    const mtss = tabla.rows.map(r => r[donde]).filter(c => c.includes('MTSS'))
+    expect(mtss.length).toBeGreaterThanOrEqual(5)
+    for (const cell of mtss) {
+      expect(tabla.links?.[cell]).toMatch(
+        /^https:\/\/www\.gub\.uy\/ministerio-trabajo-seguridad-social\//
+      )
+    }
+  })
+
   it('contesta cada búsqueda con su sección o su pregunta', () => {
     const encabezados = [
       ...guide.sections.map(s => s.heading),
