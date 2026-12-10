@@ -107,9 +107,11 @@ const SITE_DISALLOW = [
     // rastreo. Los mismos datos, agregados y sin nombres, estan en /mercado-it-uruguay.
     '/ranking-usuarios-charruadevs',
   ].flatMap(path => [path, `/*${path}`]),
-  // El teléfono del vendedor de un auto: se pide con un clic, con noindex y sin caché. Ningún
-  // rastreador tiene nada que hacer ahí (docs/app/AUTOS_CONTACTOS.md).
+  // El teléfono del vendedor de un auto o del anunciante de una vivienda: se pide con un clic,
+  // con noindex y sin caché. Ningún rastreador tiene nada que hacer ahí
+  // (docs/app/AUTOS_CONTACTOS.md, docs/app/PROPERTY_ADVERTISERS.md).
   '/api/cars/contact/',
+  '/api/property-contact/',
   ...TRANSLATED_ADVERTS_DISALLOW,
 ]
 // The site's API, closed to crawlers that do not render pages (see the `robots` block), and the
@@ -1526,14 +1528,16 @@ export default defineNuxtConfig({
           'cohere-ai',
         ],
         allow: ['/', ...TRANSLATED_ADVERTS_ALLOW, ...API_OPEN],
-        // Un grupo propio NO hereda el disallow general: el teléfono del vendedor de un auto va
-        // repetido acá, o los rastreadores de IA quedan habilitados a pedirlo.
+        // Un grupo propio NO hereda el disallow general: el teléfono del vendedor de un auto y el
+        // del anunciante de una vivienda van repetidos acá, o los rastreadores de IA quedan
+        // habilitados a pedirlos.
         disallow: [
           '/admin/',
           '/*/admin/',
           '/server/',
           '/*/server/',
           '/api/cars/contact/',
+          '/api/property-contact/',
           ...TRANSLATED_ADVERTS_DISALLOW,
           ...API_DISALLOW,
         ],

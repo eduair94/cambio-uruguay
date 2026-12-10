@@ -77,12 +77,13 @@ describe('robots.txt rules', () => {
   // 29 adds the advert comparison with a selection (2026-11-21) and the API block with its open-data
   // exception (`/api/` + `/api/datos/`, 2026-11-22): still two orders of magnitude under 776.
   // 31 adds the moto adverts translated and the moto comparison with a selection (2026-11-23).
+  // 32 adds the property advertiser's phone, `/api/property-contact/` (2026-12-09).
   // A prefix shared by two private pages (`/estadisticas-de-`) would fit under 24, but it would also
   // block any future public `/estadisticas-de-…` page in silence, so each one keeps its own line.
   it('keep the wildcard group small enough to test every sitemap URL against', () => {
     const [wildcard] = groups()
-    expect(wildcard._rules.length).toBeLessThanOrEqual(31)
-    for (const group of groups()) expect(group._rules.length).toBeLessThanOrEqual(31)
+    expect(wildcard._rules.length).toBeLessThanOrEqual(32)
+    for (const group of groups()) expect(group._rules.length).toBeLessThanOrEqual(32)
   })
 
   // Clarity's bot activity, 2026-11-21: 4.390 bot requests to /api/ in one day, mostly AhrefsBot,
@@ -105,6 +106,7 @@ describe('robots.txt rules', () => {
     const privateOpen = PRIVATE_PAGES.filter(path => !blocked(renderers, path))
     expect(privateOpen).toEqual([])
     expect(blocked(renderers, '/api/cars/contact/ml-MLU1')).toBe(true)
+    expect(blocked(renderers, '/api/property-contact/rent/casa-en-pocitos')).toBe(true)
   })
 
   it('block each private page, bare and under every locale prefix', () => {
@@ -115,12 +117,13 @@ describe('robots.txt rules', () => {
     expect(open).toEqual([])
   })
 
-  it('block admin, server internals and the seller phone in every group', () => {
+  it('block admin, server internals and the advertiser phones in every group', () => {
     for (const group of groups()) {
       const open = [
         ...underEveryLocale('/admin/'),
         ...underEveryLocale('/server/x'),
         '/api/cars/contact/ml-MLU1',
+        '/api/property-contact/sale/casa-en-pocitos',
       ].filter(path => !blocked(group, path))
       expect(open).toEqual([])
     }
