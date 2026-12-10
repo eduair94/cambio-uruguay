@@ -197,6 +197,14 @@ export function patenteAmounts(
   }
 }
 
+/** Importes digitados o pegados en formato es-UY; no borra separadores ambiguos. */
+export function parsePatenteAmount(raw: string): number | null {
+  const value = raw.trim()
+  if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?$/.test(value)) return null
+  const amount = Number(value.replace(/\./g, '').replace(',', '.'))
+  return Number.isSafeInteger(Math.round(amount * 100)) ? amount : null
+}
+
 /** Un valor en dólares pasado a pesos con el dólar del texto ordenado (art. 8), no el de hoy. */
 export const patenteValueFromUsd = (valueUsd: number, exercise: PatenteExercise = 2026): number =>
   Math.max(0, valueUsd) * (exercise === 2027 ? PATENTE_2027.usdUyu : PATENTE_2026.usdUyu)

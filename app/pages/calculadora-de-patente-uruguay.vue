@@ -70,10 +70,13 @@
                 v-model="amountText"
                 :label="amountLabel"
                 :disabled="isUsedElectric && !electricRegistration"
-                inputmode="numeric"
+                inputmode="decimal"
                 density="comfortable"
                 variant="outlined"
-                hide-details
+                hide-details="auto"
+                :error-messages="
+                  invalidAmount ? 'Usá un importe como 20000 o 20.000,00, sin símbolo.' : undefined
+                "
                 data-testid="patente-value"
               />
               <VSelect
@@ -449,6 +452,7 @@ import { CAR_VALUATION_PATH, carValuationYears } from '~/utils/carsValuation'
 import { MOTO_VALUATION_PATH } from '~/utils/motoValuation'
 import {
   calculatePatente,
+  parsePatenteAmount,
   type ElectricRegistrationPeriod,
   PATENTE_2027,
   PATENTE_CALCULATOR_FAQ,
@@ -514,6 +518,10 @@ const CURRENCY_ITEMS = [
 const choiceId = ref(PATENTE_CHOICES[0]!.id)
 const mode = ref<'valor' | 'mercado'>('valor')
 const amountText = ref(String(EXAMPLE_USD))
+const parsedAmount = computed(() => parsePatenteAmount(amountText.value))
+const invalidAmount = computed(
+  () => Boolean(amountText.value.trim()) && parsedAmount.value === null
+)
 const currency = ref<'USD' | 'UYU'>('USD')
 const yearText = ref('')
 const ccText = ref('')
@@ -539,10 +547,8 @@ const amountLabel = computed(() => {
   return 'Base para calcular la patente'
 })
 watch(isUsedElectric, active => {
-  if (active) {
-    electricRegistration.value = null
-    amountText.value = ''
-  }
+  amountText.value = ''
+  if (active) electricRegistration.value = null
 })
 watch(electricRegistration, () => {
   if (isUsedElectric.value) amountText.value = ''
@@ -629,7 +635,7 @@ const declared = computed(
 /** El valor en dólares cuando se conoce en dólares (para decirlo y para la franja de eléctricos). */
 const valueUsd = computed(() => {
   if (estimated.value) return marketRow.value?.median ?? 0
-  return currency.value === 'USD' ? digits(amountText.value) : 0
+  return currency.value === 'USD' ? (parsedAmount.value ?? 0) : 0
 })
 const valueUyu = computed(() => {
   if (estimated.value) {
@@ -637,7 +643,7 @@ const valueUyu = computed(() => {
     if (declared.value) return declared.value.medianUyu / PATENTE_2026.usedRate
     return patenteValueFromUsd((marketRow.value?.median ?? 0) * CAR_PATENTE_DEFAULT_FACTOR)
   }
-  const amount = digits(amountText.value)
+  const amount = parsedAmount.value ?? 0
   return currency.value === 'USD' ? patenteValueFromUsd(amount, choice.value.exercise) : amount
 })
 const modelYear = computed(() => {

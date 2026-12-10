@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { estimatePatenteUyu, PATENTE_2026 } from '../../utils/carAdvisorFigures'
 import {
   calculatePatente,
+  parsePatenteAmount,
   PATENTE_2027,
   PATENTE_CALCULATOR_FAQ,
   PATENTE_CHOICES,
@@ -15,6 +16,33 @@ import {
 } from '../../utils/patenteCalculator'
 
 const usd = patenteValueFromUsd
+
+describe('importe escrito o pegado en la calculadora', () => {
+  it('reconoce miles y centésimos en formato uruguayo sin multiplicar el importe', () => {
+    for (const input of ['20000', '20.000', '20.000,00', ' 20000,00 ']) {
+      expect(parsePatenteAmount(input)).toBe(20_000)
+    }
+    expect(parsePatenteAmount('20.000,50')).toBe(20_000.5)
+  })
+
+  it('rechaza formatos ajenos, signos y separadores en posiciones inválidas', () => {
+    for (const input of ['', '20,000.00', '20,000', '-20000', '$ 20000', '20..000', '20.00']) {
+      expect(parsePatenteAmount(input)).toBeNull()
+    }
+  })
+
+  it('conserva la patente al pegar la base sin IVA de la factura', () => {
+    const amount = parsePatenteAmount('20.000,00')!
+    const result = calculatePatente({
+      kind: 'electrico-usado',
+      exercise: 2027,
+      electricRegistration: '2026',
+      valueUyu: usd(amount, 2027),
+      modelYear: 2025,
+    }).result
+    expect(result?.annualUyu).toBe(25_095.6)
+  })
+})
 
 describe('la patente de un auto usado', () => {
   it('es el 4,5 % del valor ENTERO, con el dólar del texto ordenado', () => {
