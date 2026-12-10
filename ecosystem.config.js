@@ -429,6 +429,18 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // El informe mensual a cada creador de YouTube que embebemos (docs/app/CREATOR_REPORT.md): cuánta
+      // gente vio sus videos en el sitio el mes anterior. Día 2 a las 13:00 UTC (10:00 de Montevideo),
+      // con el mes cerrado en GA4. pm2 lo lanza también al registrarlo: la marca de enviado en
+      // `creator_reports` impide mandar dos veces el mismo mes, y sin `creator_report.json` no hace nada.
+      name: "currency-creator-report",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_creator_report.js",
+      cron_restart: "0 13 2 * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // El comparador de transporte de `/conviene-auto-moto-o-omnibus-uruguay`: precios de cada modo,
       // la matriz de rutas entre las 68 zonas y los viajes en ómnibus armados con los horarios que
       // publica la Intendencia.
