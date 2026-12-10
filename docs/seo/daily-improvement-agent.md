@@ -28,14 +28,20 @@ Siete de los nueve se integraron juntos, sin lo que ya estaba repetido en `main`
 
 ## Cómo funciona
 
-Dos **tareas programadas de Claude Desktop** en el mini PC, con la cuenta eduardo.airaudo. Usan el cupo
-del plan: no hay token ni API de por medio. Cada una abre una sesión que lee `prompt.md` y llama a
+Dos **tareas del Programador de Windows en la OMEN 15** lanzan cada corrida en el mini PC por ssh: la
+programación vive en una PC y el trabajo (clon, credenciales, RAM) en la otra. Usan el cupo del plan, no
+la API: la OMEN 15 le pasa al mini PC, al arrancar, el token de acceso de una de sus cuentas de Claude, que
+no queda guardado en el mini PC, y Claude Code no lo deja ver a los comandos del agente. Cada corrida abre
+una sesión de Claude Code sin interfaz (`claude -p`, modo `dontAsk`) que lee `prompt.md` y llama a
 `scripts/agente-diario/runner.mjs`, que hace todo lo determinista:
 
-| tarea | hora (Montevideo) | qué hace |
+| tarea (OMEN 15) | hora (Montevideo) | qué hace |
 |---|---|---|
-| `cambio-pagina` | 03:00 | una página nueva, si hay una consulta que la justifique; si no, una mejora |
-| `cambio-mejora` | 13:00 | una mejora sobre lo que existe |
+| `Diario-Cambio-Pagina` | 03:00 | una página nueva, si hay una consulta que la justifique; si no, una mejora |
+| `Diario-Cambio-Mejora` | 13:00 | una mejora sobre lo que existe |
+
+Hasta el 9/12/2026 eran tareas programadas de Claude Desktop en el mini PC. El programador de Desktop se
+trabó el 8/12 y se salteó un día entero sin que nadie lo notara; por eso pasaron al Programador de Windows.
 
 1. **`preparar`** termina primero lo abierto: todo PR de rama `diaria/*` se lleva hasta un final antes de
    empezar algo nuevo. Después deja `main` limpio y arma el contexto privado FUERA del repo: el plan
@@ -69,10 +75,9 @@ powershell -ExecutionPolicy Bypass -File scripts\agente-diario\install.ps1      
 powershell -ExecutionPolicy Bypass -File scripts\agente-diario\credenciales.ps1  # el token de GitHub
 ```
 
-Las dos tareas se crean una vez, a mano, en Claude Desktop (Code → Scheduled → New task → Only on this
-computer): carpeta `C:\Servidor\Agentes\cambio-uruguay`, modelo Opus, modo Accept edits, e instrucciones
-«Leé entero C:/Servidor/Agentes/bin/prompt.md y seguilo con modo=mejora» (o `modo=pagina`). Desde ahí se
-pausan, se corren a mano y se ve cada sesión.
+Las tareas de la OMEN 15 y sus lanzadores viven fuera de este repo, con las demás tareas programadas del
+dueño. Cada corrida deja su salida en `C:\Servidor\Agentes\logs\omen15\` de la OMEN 15; los pasos del
+script, en `logs\` del mini PC. En el mini PC no hay que abrir nada: no necesita sesión de Claude propia.
 
 Todo vive en `C:\Servidor\Agentes`: `cambio-uruguay\` (clon propio), `bin\` (la copia del script que corre;
 `preparar` la renueva desde `main`, así que un cambio mergeado se aplica en la corrida siguiente), `cli\` (el
@@ -85,9 +90,8 @@ su usuario:
 | `PLAN_SSH_TARGET`, `PLAN_SSH_PORT` | el VPS, con la clave `plan_ed25519` |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | los avisos, por el bot de administración del sitio |
 
-Dos tareas del Programador de Windows las acompañan: `Agente-AbrirClaude` reabre Claude Desktop si está
-cerrado (sus tareas sólo corren con la app abierta) y `Agente-Vigilar`, a las 20:00, avisa si hoy alguna no
-terminó: app cerrada, sesión vencida o plan sin cupo.
+`Diario-Vigilar`, otra tarea de la OMEN 15, corre `runner.mjs vigilar` en el mini PC a las 20:00 y avisa por
+Telegram si hoy alguna corrida no terminó: OMEN 15 apagada, sesión vencida o plan sin cupo.
 
 En el VPS, la clave del plan va en `authorized_keys` con `restrict`, `from=` (las IP de casa) y
 `command="/usr/local/sbin/agent-plan"`, que sólo corre `npm run -s agent_plan`: no sirve para otra cosa.
@@ -97,6 +101,7 @@ En el VPS, la clave del plan va en `authorized_keys` con `restrict`, `from=` (la
 - El informe del plan no imprime montos, y el prompt prohíbe copiar el contexto al repo, que es público.
 - El navegador es un Chrome sin cabeza y sin sesiones. No usa el Chrome del dueño, que tiene abiertas
   cuentas de pago.
+- Corre una corrida a la vez: si la anterior sigue en curso, un candado en el mini PC saltea la nueva.
 - `.claude/settings.local.json` del clon permite las herramientas sin preguntar y niega `git push`, `gh`,
   leer las credenciales, los conectores de la cuenta (Gmail, Composio) y el control del Chrome y del escritorio. Es una baranda y no un sandbox: un texto hostil de la web que convenza al agente
   puede ejecutar comandos como ese usuario. Por eso las credenciales son propias, mínimas y revocables.
