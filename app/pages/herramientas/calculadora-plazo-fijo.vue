@@ -46,6 +46,26 @@
             persistent-hint
           />
         </VCol>
+        <VCol cols="12" class="pt-0">
+          <span class="text-caption text-medium-emphasis">Plazos habituales:</span>
+          <VChipGroup
+            v-model="months"
+            mandatory
+            column
+            selected-class="text-primary"
+            aria-label="Plazos habituales"
+          >
+            <VChip
+              v-for="t in PLAZO_FIJO_PLAZOS_RAPIDOS"
+              :key="t.months"
+              :value="t.months"
+              size="small"
+              variant="outlined"
+            >
+              {{ t.label }}
+            </VChip>
+          </VChipGroup>
+        </VCol>
         <VCol cols="12" sm="6">
           <VSelect
             v-model="currency"
@@ -525,6 +545,7 @@ import {
   PLAZO_FIJO_BANCOS,
   PLAZO_FIJO_BANCOS_FUERA,
   PLAZO_FIJO_BANCOS_REVIEWED,
+  PLAZO_FIJO_PLAZOS_RAPIDOS,
   comparePlazoFijo,
   readOnText,
   vigenciaText,
