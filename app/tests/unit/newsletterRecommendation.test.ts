@@ -25,9 +25,19 @@ describe('newsletterRecommendation', () => {
 
   it('keeps it in English and ends the Spanish and Portuguese month on 2026-12-31', () => {
     expect(newsletterRecommendation('2026-12-31', 'es')).not.toBeNull()
-    expect(newsletterRecommendation('2027-01-01', 'es')).toBeNull()
+    expect(newsletterRecommendation('2027-01-01', 'es')?.name).not.toBe('Montevideo Insider')
     expect(newsletterRecommendation('2027-01-01', 'pt')).toBeNull()
     expect(newsletterRecommendation('2027-06-01', 'en')?.url).toBe('https://mvdinsider.com')
+  })
+
+  it('gives the Spanish January to El Lado Humano del Dinero and nothing after', () => {
+    expect(newsletterRecommendation('2026-12-31', 'es')?.name).toBe('Montevideo Insider')
+    expect(newsletterRecommendation('2027-01-01', 'es')?.url).toBe(
+      'https://www.youtube.com/@JavierGutierrezFinanzas'
+    )
+    expect(newsletterRecommendation('2027-01-31', 'es')?.name).toBe('El Lado Humano del Dinero')
+    expect(newsletterRecommendation('2027-02-01', 'es')).toBeNull()
+    expect(newsletterRecommendation('2027-01-15', 'en')?.name).toBe('Montevideo Insider')
   })
 
   it('ignores a date that is not YYYY-MM-DD', () => {
