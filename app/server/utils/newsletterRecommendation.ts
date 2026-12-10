@@ -7,6 +7,12 @@
 // wrote to them; our first email offered a mention in the newsletter and William Pate asked for
 // it. Its readers are the expats and immigrants who read Uruguay in English, so the English
 // edition keeps it and the Spanish and Portuguese ones carry it for one month.
+//
+// Javier Gutiérrez | El Lado Humano del Dinero (2026-12-10): the Uruguayan personal-finance channel
+// whose videos sit next to our guides on the same topic (`app/utils/creatorVideos.ts`). He mentions
+// the site in his videos and asked nothing for it; this is the newsletter's half of that. Spanish
+// only (the channel is in Spanish), for January, after the Montevideo Insider month ends: the first
+// match wins, so it goes after it in the list and starts the day that one stops.
 import type { NewsletterLang } from './newsletter'
 
 interface Window {
@@ -43,6 +49,18 @@ export const NEWSLETTER_RECOMMENDATIONS: readonly NewsletterRecommendation[] = [
         from: '2026-11-29',
         until: '2026-12-31',
         text: 'as notícias do Uruguai em inglês, três vezes por dia, para quem mora aqui e ainda não lê em espanhol.',
+      },
+    },
+  },
+  {
+    id: 'javier-gutierrez-finanzas',
+    name: 'El Lado Humano del Dinero',
+    url: 'https://www.youtube.com/@JavierGutierrezFinanzas',
+    editions: {
+      es: {
+        from: '2027-01-01',
+        until: '2027-01-31',
+        text: 'el canal de YouTube de Javier Gutiérrez sobre finanzas personales desde Uruguay: dónde dejar los ahorros, débito o crédito y los errores que más cuestan.',
       },
     },
   },
