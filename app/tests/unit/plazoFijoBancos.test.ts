@@ -9,6 +9,7 @@ import {
   PLAZO_FIJO_BANCOS,
   PLAZO_FIJO_BANCOS_FUERA,
   PLAZO_FIJO_BANCOS_REVIEWED,
+  PLAZO_FIJO_PLAZOS_RAPIDOS,
   POINT_TERM_TOLERANCE_DAYS,
   bandCovers,
   comparePlazoFijo,
@@ -321,5 +322,31 @@ describe('la página', () => {
 
   it('no agrega unidades de anuncio: la calculadora conserva la única de ToolShell', () => {
     expect(page).not.toMatch(/<AdSlot/)
+  })
+
+  // Clarity, 9/12/2026: dos sesiones pulsando la flechita del campo «Plazo (meses)» 20 y 45 veces
+  // seguidas para llegar a 6 o 12 meses. Los atajos son chips de Vuetify que escriben `months`.
+  it('ofrece los plazos habituales de un toque, sin scroll horizontal y sin poder vaciarlo', () => {
+    const group = page.match(/<VChipGroup[^>]*v-model="months"[^>]*>[\s\S]*?<\/VChipGroup>/)
+    expect(group, 'falta el grupo de chips atado a months').not.toBeNull()
+    expect(group![0]).toMatch(/\bmandatory\b/)
+    expect(group![0]).toMatch(/\bcolumn\b/)
+    expect(group![0]).toMatch(/v-for="t in PLAZO_FIJO_PLAZOS_RAPIDOS"/)
+  })
+})
+
+describe('PLAZO_FIJO_PLAZOS_RAPIDOS', () => {
+  it('cada atajo tiene ofertas de bancos en pesos y en dólares', () => {
+    expect(PLAZO_FIJO_PLAZOS_RAPIDOS.length).toBeGreaterThanOrEqual(4)
+    for (const { months } of PLAZO_FIJO_PLAZOS_RAPIDOS) {
+      for (const currency of ['UYU', 'USD'] as const) {
+        const { offers } = comparePlazoFijo(currency, daysForMonths(months), 100_000)
+        expect(offers.length, `${months} meses en ${currency}`).toBeGreaterThan(0)
+      }
+    }
+  })
+
+  it('incluye el plazo con que abre la calculadora (12 meses) para que arranque marcado', () => {
+    expect(PLAZO_FIJO_PLAZOS_RAPIDOS.map(t => t.months)).toContain(12)
   })
 })

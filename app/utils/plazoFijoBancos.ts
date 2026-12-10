@@ -65,6 +65,20 @@ export const PLAZO_FIJO_BANCOS_REVIEWED = '2026-10-31'
 /** Distancia máxima, en días, entre el plazo del visitante y un plazo puntual publicado. */
 export const POINT_TERM_TOLERANCE_DAYS = 5
 
+/**
+ * Plazos de un toque de la calculadora: los que publican todos los bancos de la tabla.
+ * En Clarity (sesiones del 9/12/2026) la gente llegaba a 6 o 12 meses pulsando la flechita
+ * del campo numérico veinte o cuarenta veces; cada plazo de esta lista tiene ofertas en
+ * pesos y en dólares (lo vigila `plazoFijoBancos.test.ts`).
+ */
+export const PLAZO_FIJO_PLAZOS_RAPIDOS: readonly { months: number; label: string }[] = [
+  { months: 1, label: '1 mes' },
+  { months: 3, label: '3 meses' },
+  { months: 6, label: '6 meses' },
+  { months: 12, label: '1 año' },
+  { months: 24, label: '2 años' },
+]
+
 export type PlazoFijoChannel = 'online' | 'sucursal' | 'sin-distincion'
 
 export interface PlazoFijoTerm {
