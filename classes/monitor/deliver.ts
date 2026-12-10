@@ -27,7 +27,15 @@ export async function sendTelegramText(
 }
 
 export interface MailTransport {
-  sendMail(opts: { from: string; to: string; subject: string; text: string; html: string }): Promise<unknown>;
+  sendMail(opts: {
+    from: string;
+    to: string;
+    subject: string;
+    text: string;
+    html: string;
+    bcc?: string;
+    replyTo?: string;
+  }): Promise<unknown>;
 }
 
 /** El transporte SMTP, o null si falta configuración. `nodemailer` se carga recién acá. */

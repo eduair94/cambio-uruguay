@@ -50,7 +50,7 @@ PM2_NAME="currency-server"
 # Root-scoped pm2 apps only (no `cwd` override to ./mcp or ./bots in
 # ecosystem.config.js — those are a separate deploy surface, out of scope here).
 # currency-server is handled separately below (reload, not a plain start-if-missing).
-OTHER_APPS=(currency-sync currency-aduana currency-aduana-daily currency-sheet currency-banks-news currency-figures currency-costs currency-financing currency-debt-relief currency-bcu-rates currency-lrm currency-loans currency-loan-tiers currency-predictions currency-explain currency-bankos currency-chair-tiers currency-chairs currency-chairs-hourly currency-equipar currency-equipar-hourly currency-movilidad currency-movilidad-hourly currency-movilidad-specs currency-equipar-specs currency-phones currency-phones-hourly currency-rentals currency-rentals-hourly currency-property-opportunities currency-property-opportunities-hourly currency-seasonal-rentals currency-autos currency-autos-hourly currency-autos-guide currency-autos-ncap currency-autos-models currency-autos-care currency-autos-parts currency-autos-detail currency-ml-contacts currency-ml-contacts-properties currency-property-contacts currency-wa-check currency-rentals-detail currency-rentals-ml-detail currency-rentals-casasweb-detail currency-photo-facts currency-rental-reactions currency-property-services currency-property-zones currency-property-zones-hourly currency-power-outages currency-water-interruptions currency-site-analytics currency-gsc currency-search-demand currency-tiktok-demand currency-reddit-opportunities currency-revenue-plan currency-store-profiles currency-store-reddit currency-temas-analysis currency-rag-index currency-reddit-bot currency-reddit-bot-watch currency-reddit-stats currency-content-gaps currency-trends currency-videos currency-social-images currency-regional currency-regional-history currency-precios currency-combustibles currency-charruadevs currency-price-events currency-price-events-hourly currency-market-series currency-market-trends currency-price-changes currency-transporte currency-motos currency-motos-hourly currency-motos-detail currency-computadoras currency-computadoras-hourly currency-cortacesped currency-fb-photos currency-api-usage currency-competitor-monitor currency-mail-health currency-useful-apps currency-apps-uy currency-armadores currency-productos-vida currency-emprendimientos currency-autotranslate currency-usage-insights currency-salario-real currency-bankos-brands)
+OTHER_APPS=(currency-sync currency-aduana currency-aduana-daily currency-sheet currency-banks-news currency-figures currency-costs currency-financing currency-debt-relief currency-bcu-rates currency-lrm currency-loans currency-loan-tiers currency-predictions currency-explain currency-bankos currency-chair-tiers currency-chairs currency-chairs-hourly currency-equipar currency-equipar-hourly currency-movilidad currency-movilidad-hourly currency-movilidad-specs currency-equipar-specs currency-phones currency-phones-hourly currency-rentals currency-rentals-hourly currency-property-opportunities currency-property-opportunities-hourly currency-seasonal-rentals currency-autos currency-autos-hourly currency-autos-guide currency-autos-ncap currency-autos-models currency-autos-care currency-autos-parts currency-autos-detail currency-ml-contacts currency-ml-contacts-properties currency-property-contacts currency-wa-check currency-rentals-detail currency-rentals-ml-detail currency-rentals-casasweb-detail currency-photo-facts currency-rental-reactions currency-property-services currency-property-zones currency-property-zones-hourly currency-power-outages currency-water-interruptions currency-site-analytics currency-gsc currency-search-demand currency-tiktok-demand currency-reddit-opportunities currency-revenue-plan currency-store-profiles currency-store-reddit currency-temas-analysis currency-rag-index currency-reddit-bot currency-reddit-bot-watch currency-reddit-stats currency-content-gaps currency-trends currency-videos currency-social-images currency-regional currency-regional-history currency-precios currency-combustibles currency-charruadevs currency-price-events currency-price-events-hourly currency-market-series currency-market-trends currency-price-changes currency-transporte currency-motos currency-motos-hourly currency-motos-detail currency-computadoras currency-computadoras-hourly currency-cortacesped currency-fb-photos currency-api-usage currency-competitor-monitor currency-mail-health currency-creator-report currency-useful-apps currency-apps-uy currency-armadores currency-productos-vida currency-emprendimientos currency-autotranslate currency-usage-insights currency-salario-real currency-bankos-brands)
 STAGING="$REPO_DIR/dist_staging"
 PREV="$REPO_DIR/dist_prev"
 LOCK="/tmp/cambio-uruguay-backend-deploy.lock"
@@ -86,8 +86,10 @@ fi
 # a separate ssh command; it comes in the script's own stdin, one `NAME=value` line, and is written
 # to a gitignored file in the repo root, 0600, atomically, never echoed. Today only the Firebase
 # refresh token of the DólarAhora scraping account (GitHub secret DOLAR_AHORA_REFRESH_TOKEN, read
-# by classes/cambios/dolarahora.ts from `dolarahora_refresh_token`). Run by hand from a terminal,
-# the `read` gives up after 10 s and nothing changes.
+# by classes/cambios/dolarahora.ts from `dolarahora_refresh_token`), and the recipients of the
+# monthly creator report (GitHub secret CREATOR_REPORT_CONFIG = base64 of the JSON, written to
+# `creator_report.json`, read by classes/creatorreport/recipients.ts; see docs/app/CREATOR_REPORT.md).
+# Run by hand from a terminal, the `read` gives up after 10 s and nothing changes.
 if [ ! -t 0 ]; then
   while IFS= read -r -t 10 secret_line; do
     case "$secret_line" in
@@ -106,9 +108,41 @@ if [ ! -t 0 ]; then
           log "dolarahora_refresh_token updated from CI"
         fi
         ;;
+      CREATOR_REPORT_CONFIG=*)
+        secret_value="${secret_line#CREATOR_REPORT_CONFIG=}"
+        secret_file="$REPO_DIR/creator_report.json"
+        secret_json=""
+        # Base64 of a JSON object with a `recipients` object; anything else leaves the file alone.
+        if [[ "$secret_value" =~ ^[A-Za-z0-9+/]{16,}={0,2}$ ]]; then
+          secret_json="$(printf '%s' "$secret_value" | base64 -d 2>/dev/null | node -e '
+            let raw = "";
+            process.stdin.on("data", (d) => (raw += d)).on("end", () => {
+              try {
+                const cfg = JSON.parse(raw);
+                const r = cfg && cfg.recipients;
+                if (!r || typeof r !== "object" || Array.isArray(r)) process.exit(1);
+                process.stdout.write(JSON.stringify(cfg, null, 2));
+              } catch {
+                process.exit(1);
+              }
+            });
+          ' 2>/dev/null)" || secret_json=""
+        fi
+        if [ -z "$secret_json" ]; then
+          log "CREATOR_REPORT_CONFIG from CI is not base64 of a JSON with a recipients object; left unchanged"
+        elif [ -f "$secret_file" ] && [ "$(cat "$secret_file")" = "$secret_json" ]; then
+          log "creator_report.json unchanged"
+        else
+          secret_tmp="$(umask 077 && mktemp "$secret_file.XXXXXX")"
+          printf '%s\n' "$secret_json" > "$secret_tmp"
+          chmod 600 "$secret_tmp"
+          mv -f "$secret_tmp" "$secret_file"
+          log "creator_report.json updated from CI"
+        fi
+        ;;
     esac
   done || true
-  unset secret_line secret_value secret_file secret_tmp
+  unset secret_line secret_value secret_file secret_tmp secret_json
 fi
 
 cd "$REPO_DIR"
