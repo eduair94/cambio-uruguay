@@ -540,6 +540,16 @@
         moderado o cómodo) y la <strong>salud</strong>. Mucha gente vive con menos porque comparte,
         camina y elige una zona accesible; el buscador lo refleja.
       </p>
+
+      <!-- En video: un creador uruguayo que contesta lo mismo (utils/creatorVideos.ts). Va
+           después del primer párrafo y no al final de la nota: la nota corre debajo de la
+           calculadora y casi nadie la lee hasta el fondo. -->
+      <CreatorVideos
+        page="/herramientas/costo-de-vida"
+        title="Cuánto cuesta vivir en Uruguay, en video"
+        intro="Un creador uruguayo arma un presupuesto de Montevideo rubro por rubro y explica por qué el país es de los más caros de la región. Si te sirve, suscribite a su canal."
+      />
+
       <h2>¿Cobrás en dólares?</h2>
       <p>
         Elegí "Dólares" y la herramienta convierte tu ingreso a pesos con la
@@ -570,14 +580,6 @@
         El resultado te dice cuánto podés apartar por mes. La regla de oro: pagate a vos primero
         —automatizá el ahorro apenas cobrás— y viví con lo que queda, no al revés.
       </p>
-
-      <!-- En video: un creador uruguayo que contesta lo mismo (utils/creatorVideos.ts) -->
-      <CreatorVideos
-        page="/herramientas/costo-de-vida"
-        title="Cuánto cuesta vivir en Uruguay, en video"
-        intro="Un creador uruguayo arma un presupuesto de Montevideo rubro por rubro y explica por qué el país es de los más caros de la región. Si te sirve, suscribite a su canal."
-        class="mt-6"
-      />
     </template>
 
     <template #disclaimer>

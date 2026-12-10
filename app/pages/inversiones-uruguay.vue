@@ -489,6 +489,15 @@
       </p>
     </VCard>
 
+    <!-- Aprender en video: un creador uruguayo (utils/creatorVideos.ts). A mitad de página, no al
+         pie: sólo 6 de 130 vistas uruguayas de un mes llegaron al 90 % (GA4 read_progress,
+         10/12/2026). Lejos del anuncio intermedio, que va antes de la sección de AFAP. -->
+    <CreatorVideos
+      page="/inversiones-uruguay"
+      title="Aprender a invertir, en video"
+      intro="Un creador uruguayo que habla de inversión desde acá y, sobre todo, de la parte que más cuesta: las decisiones que tomamos con la plata. Si te sirve, suscribite a su canal."
+    />
+
     <!-- Inmobiliario editorial section -->
     <VCard variant="flat" class="inversiones-section cu-panel mb-6 pa-5 pa-sm-6">
       <h2 class="text-h6 font-weight-bold mb-3 inversiones-group-title">
@@ -715,14 +724,6 @@
         <em>“educación antes que especulación”</em>.
       </p>
     </VCard>
-
-    <!-- Aprender en video: un creador uruguayo (utils/creatorVideos.ts) -->
-    <CreatorVideos
-      page="/inversiones-uruguay"
-      title="Aprender a invertir, en video"
-      intro="Un creador uruguayo que habla de inversión desde acá y, sobre todo, de la parte que más cuesta: las decisiones que tomamos con la plata. Si te sirve, suscribite a su canal."
-      class="mt-6"
-    />
 
     <!-- CTA -->
     <VCard class="cta-inversiones mt-6 pa-6 text-center" variant="flat">
