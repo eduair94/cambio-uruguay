@@ -98,6 +98,13 @@ export const MONEY_KEYWORDS: readonly string[] = Object.freeze([
   // Investing
   "inversion",
   "inversiones",
+  // The verb and the saving words (10/12/2026): "Invertir a los 58 no es lo mismo que invertir a
+  // los 25" and "La verdadera diferencia entre ahorrar y tener disciplina" scored "no" and never
+  // reached the X feed, because only the nouns were listed.
+  "invertir",
+  "ahorrar",
+  "ahorro",
+  "finanzas",
   "bitcoin",
   "criptomoneda",
   "criptomonedas",
