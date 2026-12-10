@@ -534,7 +534,7 @@ describe('patente: consulta de deuda, medios de pago y motos (cola de demanda)',
   it('publica el estado de 2027 fechado, no como hecho definitivo', () => {
     expect(PATENTE_2027_STATUS).toMatch(/2027/)
     expect(PATENTE_2027_STATUS).toMatch(/todavía no estaban publicados/i)
-    expect(PATENTE_2027_STATUS).toMatch(/30 de noviembre de 2026/)
+    expect(PATENTE_2027_STATUS).toMatch(/10 de diciembre de 2026/)
     // Lo resuelto el 15/11/2026: combustión igual que 2026, eléctricos 0 km por franjas.
     expect(PATENTE_2027_STATUS).toMatch(/15 de noviembre de 2026/)
     expect(PATENTE_2027_STATUS).toMatch(/mantienen el valor de la patente 2026/)

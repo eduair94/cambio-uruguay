@@ -260,11 +260,19 @@ export const consumoGuides: readonly Guide[] = [
     description:
       'La patente 2026 vence el 20 de cada mes impar (el 21 en setiembre) y pagar cada cuota en fecha bonifica 10 %. Dónde se paga y si sirve OCA.',
     tag: 'SUCIVE',
-    updatedAt: '2026-09-13',
+    updatedAt: '2026-12-10',
     sections: [
       {
         heading: '¿Cuándo vence la patente en 2026?',
-        body: 'La patente se paga en seis cuotas bimestrales, y desde 2013 el cobro está centralizado para todo el país. El calendario 2026 es: 20 de enero, 20 de marzo, 20 de mayo, 20 de julio, 21 de setiembre y 20 de noviembre. La quinta cuota vence el 21 porque el 20 de setiembre de 2026 cae domingo. Y cuando una fecha cae sábado, domingo o feriado, la Intendencia de Montevideo aclara que no se aplican multas ni recargos hasta pasado el primer día hábil. A eso se suman las dos bonificaciones del artículo 31 del Texto Ordenado del SUCIVE 2026, que no se acumulan: un 20% si pagás el año entero de una vez dentro del plazo de la primera cuota que te vence, en un solo acto, y un 10% sobre lo que pagues en fecha si vas cuota por cuota. A esta altura del año el 20% ya pasó para la mayoría de los vehículos; lo que queda en juego es el 10% de las cuotas de setiembre y noviembre.',
+        body: 'La patente se paga en seis cuotas bimestrales, y desde 2013 el cobro está centralizado para todo el país. El calendario 2026 es: 20 de enero, 20 de marzo, 20 de mayo, 20 de julio, 21 de setiembre y 20 de noviembre. La quinta cuota vence el 21 porque el 20 de setiembre de 2026 cae domingo. Y cuando una fecha cae sábado, domingo o feriado, la Intendencia de Montevideo aclara que no se aplican multas ni recargos hasta pasado el primer día hábil. A eso se suman las dos bonificaciones del artículo 31 del Texto Ordenado del SUCIVE 2026, que no se acumulan: un 20% si pagás el año entero de una vez dentro del plazo de la primera cuota que te vence, en un solo acto, y un 10% sobre lo que pagues en fecha si vas cuota por cuota. Con la sexta cuota, la del 20 de noviembre, se cerró el calendario 2026: lo que viene es la patente 2027, que se explica en la sección siguiente.',
+      },
+      {
+        heading: '¿Y la patente 2027? Lo que ya está resuelto y lo que falta',
+        body: 'El 15 de noviembre de 2026 el plenario del Congreso de Intendentes votó los valores de la patente 2027. Los vehículos con motor a combustión mantienen el valor de la patente 2026 en todas las categorías, sin ajustes: si tu auto a nafta o gasoil no cambió de categoría, el monto anual de 2027 es el mismo que pagaste en 2026. Los eléctricos 0 km dejan de pagar todos la misma alícuota: el 3% sigue para los que valen menos de US$ 19.000 sin IVA, y por encima empieza un régimen de transición hacia 2028, con 4% hasta US$ 25.000 sin IVA y 5% de ahí para arriba. El mismo comunicado anuncia una campaña de reempadronamiento gratuito de un mes en 2027 y otro en 2028, para empadronar el vehículo en el departamento donde vive su dueño. Lo que todavía no es oficial es el resto: al 10 de diciembre de 2026 el SUCIVE seguía mostrando el calendario de vencimientos 2026 y no había publicado el Texto Ordenado 2027, así que las fechas de las cuotas 2027 y las bonificaciones del año no están confirmadas. El antecedente es 2026: la primera cuota venció el 20 de enero, y el 20% por pagar el año entero había que pagarlo en un solo acto dentro del plazo de esa primera cuota. Si el esquema se repite, la decisión de pagar de contado se toma en enero, así que conviene mirar el SUCIVE apenas publique el calendario. Para estimar el monto de un auto usado, la calculadora de patente trabaja con los valores ya resueltos para 2027.',
+        links: [
+          { label: 'Calculadora de patente', to: '/calculadora-de-patente-uruguay' },
+          { label: 'Multas de tránsito y patente', to: '/multas-de-transito-y-patente-uruguay' },
+        ],
       },
       {
         heading: 'Dónde se paga: en línea, en redes de cobranza o por débito',
@@ -334,6 +342,10 @@ export const consumoGuides: readonly Guide[] = [
         a: 'Se firma en cualquier intendencia, uno por cada departamento donde debas patente, en hasta 36 cuotas mensuales. Hay que pagar una entrega inicial dentro de los tres días hábiles, no menor al total dividido la cantidad de cuotas más una, y el convenio caduca con tres cuotas de atraso.',
       },
       {
+        q: '¿Cuándo vence la patente 2027?',
+        a: 'Al 10 de diciembre de 2026 el SUCIVE todavía no había publicado el calendario de vencimientos 2027 ni el Texto Ordenado del año. Lo que sí está resuelto, desde el 15 de noviembre de 2026, es el valor: los vehículos a combustión pagan lo mismo que en 2026. Como antecedente, en 2026 la primera cuota venció el 20 de enero y las otras cinco cada dos meses.',
+      },
+      {
         q: '¿Qué pasa si el vencimiento cae un sábado?',
         a: 'Según la Intendencia de Montevideo, no se aplican multas ni recargos hasta pasado el primer día hábil siguiente. En 2026 el calendario además corrió la quinta cuota al lunes 21 de setiembre, porque el 20 cae domingo.',
       },
@@ -365,6 +377,18 @@ export const consumoGuides: readonly Guide[] = [
         label:
           'Pago en línea — medios emitidos en Uruguay: Banred, otros bancos y Visa; emitidos en el extranjero: Visa (consultado el 13/09/2026)',
         url: 'https://www.sucive.gub.uy/pago_en_linea',
+        publisher: 'SUCIVE',
+      },
+      {
+        label:
+          'Congreso de Intendentes resolvió valor de patente de rodados 2027 (15/11/2026) — los vehículos a combustión: "se mantiene el valor de la patente 2026 para todas las categorías, sin ajustes"; eléctricos: 3% bajo US$ 19.000 sin IVA y "régimen de transición hacia 2028" con 4% hasta US$ 25.000 y 5% por encima; reempadronamiento gratuito un mes en 2027 y otro en 2028 (leído el 10/12/2026)',
+        url: 'https://www.gub.uy/congreso-intendentes/comunicacion/noticias/congreso-intendentes-resolvio-valor-patente-rodados-2027',
+        publisher: 'Congreso de Intendentes',
+      },
+      {
+        label:
+          'Portada del SUCIVE — al 10/12/2026 sigue publicando el "Calendario de vencimientos 2026" y no hay Texto Ordenado ni calendario 2027',
+        url: 'https://www.sucive.gub.uy/',
         publisher: 'SUCIVE',
       },
       {

@@ -495,13 +495,13 @@ export const PATENTE_DEUDA_QUE_NECESITAS =
 
 /**
  * Estado a una fecha, no un hecho permanente. El Congreso de Intendentes resolvió los valores 2027
- * el 15/11/2026 (comunicado «Patente 2027»); lo que al 30/11/2026 seguía sin publicarse es el texto
+ * el 15/11/2026 (comunicado «Patente 2027»); lo que al 10/12/2026 seguía sin publicarse es el texto
  * ordenado del ejercicio, y con él el dólar, el calendario y los eléctricos usados. Se actualiza
  * cuando salga (el de 2026 se aprobó el 14/11/2025 y se publicó el 23/12/2025). Las cifras de las
  * franjas viven en `patenteCalculator.ts#PATENTE_2027`, que es quien las calcula.
  */
 export const PATENTE_2027_STATUS =
-  'El Congreso de Intendentes resolvió la patente 2027 el 15 de noviembre de 2026: los vehículos con motor a combustión mantienen el valor de la patente 2026 en todas las categorías, sin ajustes, y los eléctricos 0 km pasan a pagar según su valor (3 % si vale menos de US$ 19.000 sin IVA, 4 % hasta US$ 25.000 y 5 % por encima). El texto ordenado de 2027, el dólar del ejercicio y el calendario de vencimientos todavía no estaban publicados al 30 de noviembre de 2026, así que para lo demás la referencia sigue siendo la tabla de 2026 de más arriba.'
+  'El Congreso de Intendentes resolvió la patente 2027 el 15 de noviembre de 2026: los vehículos con motor a combustión mantienen el valor de la patente 2026 en todas las categorías, sin ajustes, y los eléctricos 0 km pasan a pagar según su valor (3 % si vale menos de US$ 19.000 sin IVA, 4 % hasta US$ 25.000 y 5 % por encima). El texto ordenado de 2027, el dólar del ejercicio y el calendario de vencimientos todavía no estaban publicados al 10 de diciembre de 2026, así que para lo demás la referencia sigue siendo la tabla de 2026 de más arriba.'
 export interface PatentePaymentChannel {
   label: string
   detail: string
