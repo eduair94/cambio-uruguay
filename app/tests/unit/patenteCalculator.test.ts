@@ -113,9 +113,11 @@ describe('la patente 2027', () => {
 
   it('pone a los eléctricos 0 km en franjas según su valor sin IVA en dólares', () => {
     expect(patenteElectricNewRate2027(18_999)).toBe(0.03)
-    // «Menor a 19.000» es lo que dice el comunicado: exactamente 19.000 ya es la franja del medio.
-    expect(patenteElectricNewRate2027(19_000)).toBe(0.04)
+    expect(patenteElectricNewRate2027(19_000)).toBeNull()
+    expect(patenteElectricNewRate2027(19_000.5)).toBeNull()
+    expect(patenteElectricNewRate2027(19_001)).toBe(0.04)
     expect(patenteElectricNewRate2027(25_000)).toBe(0.04)
+    expect(patenteElectricNewRate2027(25_000.5)).toBeNull()
     expect(patenteElectricNewRate2027(25_001)).toBe(0.05)
   })
 
@@ -140,9 +142,74 @@ describe('la patente 2027', () => {
     ).toBe(PATENTE_2026.electricNewRate)
   })
 
-  it('cita el comunicado y la fecha en que se resolvió', () => {
-    expect(PATENTE_2027.decidedOn).toBe('2026-11-15')
-    expect(PATENTE_2027.sourceUrl).toMatch(/^https:\/\/www\.gub\.uy\/congreso-intendentes\//)
+  it('no estima en una franja oficial sin aclarar', () => {
+    expect(
+      calculatePatente({
+        kind: 'electrico-0km',
+        exercise: 2027,
+        valueUyu: usd(19_000 * 1.22, 2027),
+        modelYear: 2027,
+      })
+    ).toEqual({ result: null, miss: 'electrico-franja-no-confirmada' })
+  })
+
+  it('cita el Texto Ordenado oficial y usa su dólar y bonificaciones', () => {
+    expect(PATENTE_2027.publishedOn).toBe('2026-12-09')
+    expect(PATENTE_2027.sourceUrl).toMatch(/nota-circular-20626$/)
+    expect(usd(1, 2027)).toBe(41.826)
+    expect(patenteAmounts(30_000, 2027)).toMatchObject({
+      instalmentOnTimeUyu: 4_500,
+      yearOnTimeUyu: 27_000,
+      yearUpfrontUyu: 24_000,
+    })
+  })
+
+  const usedEv = {
+    kind: 'electrico-usado',
+    exercise: 2027,
+    valueUyu: usd(20_000, 2027),
+    modelYear: 2024,
+  } as const
+
+  it('un eléctrico empadronado en 2026 paga 3% de su valor original 0 km ya sin IVA', () => {
+    expect(calculatePatente({ ...usedEv, electricRegistration: '2026' }).result).toMatchObject({
+      annualUyu: 25_095.6,
+      taxableUyu: 836_520,
+      rate: 0.03,
+    })
+  })
+
+  it('un eléctrico empadronado hasta 2025 paga 2,25% de su aforo al 30/09/2025', () => {
+    expect(
+      calculatePatente({ ...usedEv, electricRegistration: 'hasta-2025' }).result
+    ).toMatchObject({
+      annualUyu: 18_821.7,
+      taxableUyu: 836_520,
+      rate: 0.0225,
+    })
+  })
+
+  it('no confunde el año del modelo ni un precio cualquiera con los datos fiscales', () => {
+    expect(calculatePatente({ ...usedEv, modelYear: 2026 })).toEqual({
+      result: null,
+      miss: 'electrico-sin-empadronamiento',
+    })
+    expect(calculatePatente({ ...usedEv, electricRegistration: '2026', valueUyu: 0 })).toEqual({
+      result: null,
+      miss: 'sin-valor',
+    })
+  })
+
+  it('las motos usadas mantienen el importe de 2026, no recalculan sobre los avisos', () => {
+    expect(
+      calculatePatente({
+        kind: 'moto-usada',
+        exercise: 2027,
+        modelYear: 2025,
+        valueUyu: 400_000,
+        displacement: 650,
+      })
+    ).toEqual({ result: null, miss: 'moto-importe-2026' })
   })
 })
 

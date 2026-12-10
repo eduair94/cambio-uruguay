@@ -20,46 +20,32 @@
 //   * Hay un piso: ningún modelo 1992 o posterior paga menos que la banda 1986-1991, y los
 //     modelos anteriores pagan un monto fijo por tramo de año, sin alícuota.
 //
-// LAS MOTOS: sólo tienen alícuota las de 500 cc o más, y sólo las 0 km o las usadas empadronadas
-// en los dos últimos años. Todas las demás —o sea, casi todas las motos usadas del país— arrastran
-// el importe del año anterior ajustado por IPC: no hay fórmula que aplicar y `calculatePatente`
-// devuelve null con el motivo, en vez de inventar un porcentaje.
+// LAS MOTOS: en 2027 las usadas mantienen el importe 2026. Para ese ejercicio anterior se
+// conserva la estimación histórica; donde no hay fórmula se devuelve un motivo, no un importe.
 import { PATENTE_2026 } from './carAdvisorFigures'
 import type { FaqItem } from './faqAnswers'
+import { SUCIVE_2027 } from './sucive2027'
 
 export const PATENTE_CALCULATOR_PATH = '/calculadora-de-patente-uruguay'
 /** El ejercicio del texto ordenado cuyas alícuotas, piso y dólar se aplican. */
 export const PATENTE_EXERCISE = 2026
 
-/**
- * LA PATENTE 2027, que es la que se empieza a pagar en enero. El Congreso de Intendentes la resolvió
- * el 15/11/2026 y el comunicado entero son tres frases: los vehículos con motor a combustión
- * «mantienen el valor de la patente 2026 para todas las categorías, sin ajustes» (no se actualizó la
- * tabla de aforos ni se aplicó IPC), y los eléctricos 0 km dejan de tener una sola alícuota: 3 % si
- * el valor de mercado sin IVA es menor a US$ 19.000, 4 % hasta US$ 25.000 y 5 % por encima, como
- * transición hacia 2028.
- *
- * Lo que al 30/11/2026 NO está publicado, y por eso no se afirma: el Texto Ordenado 2027 (el de
- * 2026 se aprobó el 14/11/2025 y se publicó el 23/12/2025), el dólar del ejercicio, el calendario
- * de vencimientos y qué pasa con los eléctricos usados. Los bordes de las franjas (¿exactamente
- * US$ 19.000 es 3 % o 4 %?) tampoco están escritos: acá el 3 % es «menor a 19.000», que es lo que
- * dice el comunicado, y el 4 % llega hasta 25.000 inclusive.
- */
+// Las reglas históricas de 2026 se conservan para los tasadores que no pasan un ejercicio.
 export const PATENTE_2027 = Object.freeze({
-  decidedOn: '2026-11-15',
-  checkedOn: '2026-11-30',
-  source: 'Congreso de Intendentes — comunicado «Patente 2027», sesión extraordinaria del plenario',
-  sourceUrl:
-    'https://www.gub.uy/congreso-intendentes/comunicacion/noticias/congreso-intendentes-resolvio-valor-patente-rodados-2027',
-  /** Eléctricos 0 km: alícuota según el valor de mercado sin IVA, en dólares. */
+  ...SUCIVE_2027,
+  source: 'Congreso de Intendentes — Texto Ordenado del SUCIVE 2027 (Circular DAV 206/26)',
   electricNew: Object.freeze({
     lowRate: 0.03,
     lowBelowUsd: 19_000,
     midRate: 0.04,
+    midFromUsd: 19_001,
     midUpToUsd: 25_000,
+    agreedHighFromUsd: 25_001,
     highRate: 0.05,
   }),
 })
+
+export type ElectricRegistrationPeriod = '2026' | 'hasta-2025'
 
 export type PatenteExercise = 2026 | 2027
 /** Cuotas del año: bimestrales, en los meses impares. */
@@ -138,10 +124,12 @@ export const patenteKindRule = (kind: PatenteVehicleKind): PatenteKindRule =>
 
 export interface PatenteInput {
   kind: PatenteVehicleKind
-  /** 2027 sólo cambia la alícuota de los eléctricos 0 km; por defecto, el texto ordenado vigente. */
+  /** Sin ejercicio explícito, mantiene el cálculo histórico 2026. */
   exercise?: PatenteExercise
-  /** Valor de mercado (aforo) en pesos, con IVA. */
+  /** En pesos. En un eléctrico usado 2027 es la base legal ya determinada, no el precio actual. */
   valueUyu: number
+  /** Sólo eléctricos usados en 2027: no se deduce del año del modelo. */
+  electricRegistration?: ElectricRegistrationPeriod | null
   /** Año del modelo; null se trata como un modelo 1992 o posterior. */
   modelYear: number | null
   /** Sólo motos. */
@@ -157,6 +145,9 @@ export type PatenteMiss =
   /** Moto sin cilindrada: no se puede saber de qué lado de los 500 cc cae. */
   | 'moto-sin-cilindrada'
   | 'sin-valor'
+  | 'electrico-sin-empadronamiento'
+  | 'electrico-franja-no-confirmada'
+  | 'moto-importe-2026'
 
 export interface PatenteAmounts {
   /** La patente del año, antes de bonificaciones. */
@@ -187,10 +178,15 @@ export interface PatenteResult extends PatenteAmounts {
 const round2 = (value: number): number => Math.round(value * 100) / 100
 
 /** Cuotas, bonificaciones y ahorro a partir del importe anual. Las dos bonificaciones no se suman. */
-export function patenteAmounts(annualUyu: number): PatenteAmounts {
+export function patenteAmounts(
+  annualUyu: number,
+  exercise: PatenteExercise = 2026
+): PatenteAmounts {
   const instalment = annualUyu / PATENTE_INSTALMENTS
-  const onTime = instalment * (1 - PATENTE_2026.onTimeBonus)
-  const upfront = annualUyu * (1 - PATENTE_2026.payYearBonus)
+  const bonusOnTime = exercise === 2027 ? PATENTE_2027.onTimeBonus : PATENTE_2026.onTimeBonus
+  const bonusUpfront = exercise === 2027 ? PATENTE_2027.upfrontBonus : PATENTE_2026.payYearBonus
+  const onTime = instalment * (1 - bonusOnTime)
+  const upfront = annualUyu * (1 - bonusUpfront)
   return {
     annualUyu: round2(annualUyu),
     instalmentUyu: round2(instalment),
@@ -202,8 +198,8 @@ export function patenteAmounts(annualUyu: number): PatenteAmounts {
 }
 
 /** Un valor en dólares pasado a pesos con el dólar del texto ordenado (art. 8), no el de hoy. */
-export const patenteValueFromUsd = (valueUsd: number): number =>
-  Math.max(0, valueUsd) * PATENTE_2026.usdUyu
+export const patenteValueFromUsd = (valueUsd: number, exercise: PatenteExercise = 2026): number =>
+  Math.max(0, valueUsd) * (exercise === 2027 ? PATENTE_2027.usdUyu : PATENTE_2026.usdUyu)
 
 /** Por qué una moto no tiene fórmula, o null si la tiene. */
 export function patenteMotoMiss(
@@ -219,17 +215,28 @@ export function patenteMotoMiss(
   return null
 }
 
-/** La alícuota 2027 de un eléctrico 0 km según su valor de mercado sin IVA, en dólares. */
-export function patenteElectricNewRate2027(valueWithoutIvaUsd: number): number {
+/**
+ * Sólo estima en las franjas donde coinciden el Texto Ordenado y la resolución 155/26.
+ * No inventa un criterio de redondeo en las diferencias entre ambos textos.
+ */
+export function patenteElectricNewRate2027(valueWithoutIvaUsd: number): number | null {
   const bands = PATENTE_2027.electricNew
-  if (valueWithoutIvaUsd < bands.lowBelowUsd) return bands.lowRate
-  return valueWithoutIvaUsd <= bands.midUpToUsd ? bands.midRate : bands.highRate
+  const value = round2(valueWithoutIvaUsd)
+  if (value < bands.lowBelowUsd) return bands.lowRate
+  if (value >= bands.midFromUsd && value <= bands.midUpToUsd) return bands.midRate
+  if (value >= bands.agreedHighFromUsd) return bands.highRate
+  return null
 }
 
 export function calculatePatente(
   input: PatenteInput
 ): { result: PatenteResult; miss: null } | { result: null; miss: PatenteMiss } {
   const rule = patenteKindRule(input.kind)
+  const is2027 = input.exercise === 2027
+  const usedEv2027 = is2027 && input.kind === 'electrico-usado'
+  if (usedEv2027 && !input.electricRegistration)
+    return { result: null, miss: 'electrico-sin-empadronamiento' }
+  if (is2027 && input.kind === 'moto-usada') return { result: null, miss: 'moto-importe-2026' }
   const motoMiss = patenteMotoMiss(input.kind, input.displacement, input.modelYear)
   if (motoMiss) return { result: null, miss: motoMiss }
 
@@ -242,7 +249,7 @@ export function calculatePatente(
   if (band) {
     return {
       result: {
-        ...patenteAmounts(band.amount),
+        ...patenteAmounts(band.amount, input.exercise),
         basis: 'banda',
         rate: 0,
         taxableUyu: 0,
@@ -253,22 +260,30 @@ export function calculatePatente(
     }
   }
   if (!(input.valueUyu > 0)) return { result: null, miss: 'sin-valor' }
-  const taxable = rule.withoutIva ? input.valueUyu / (1 + PATENTE_2026.ivaRate) : input.valueUyu
-  const rate =
-    input.exercise === 2027 && input.kind === 'electrico-0km'
-      ? patenteElectricNewRate2027(taxable / PATENTE_2026.usdUyu)
-      : rule.rate
+  // El usado 2027 recibe la base legal ya informada. No se le descuenta IVA otra vez.
+  const taxable =
+    rule.withoutIva && !usedEv2027 ? input.valueUyu / (1 + PATENTE_2026.ivaRate) : input.valueUyu
+  let rate: number | null = rule.rate
+  if (usedEv2027) {
+    rate =
+      input.electricRegistration === '2026'
+        ? PATENTE_2027.electricRegistered2026Rate
+        : PATENTE_2027.electricRegisteredThrough2025Rate
+  } else if (is2027 && input.kind === 'electrico-0km') {
+    rate = patenteElectricNewRate2027(taxable / PATENTE_2027.usdUyu)
+  }
+  if (rate === null) return { result: null, miss: 'electrico-franja-no-confirmada' }
   const tax = taxable * rate
   // El piso es de los autos: «ningún vehículo modelo 1992 o posterior tributa menos que la banda
   // 1986-1991». A una moto no se le aplica acá: sus mínimos los fija cada intendencia.
   const floored = !rule.moto && tax < PATENTE_2026.floorUyu
   return {
     result: {
-      ...patenteAmounts(floored ? PATENTE_2026.floorUyu : tax),
+      ...patenteAmounts(floored ? PATENTE_2026.floorUyu : tax, input.exercise),
       basis: floored ? 'piso' : 'alicuota',
       rate,
       taxableUyu: round2(taxable),
-      withoutIva: rule.withoutIva,
+      withoutIva: usedEv2027 ? input.electricRegistration === '2026' : rule.withoutIva,
       floorUyu: PATENTE_2026.floorUyu,
     },
     miss: null,
@@ -276,6 +291,12 @@ export function calculatePatente(
 }
 
 export const PATENTE_MISS_TEXT: Record<PatenteMiss, string> = {
+  'electrico-sin-empadronamiento':
+    'Elegí cuándo se empadronó el eléctrico. No es lo mismo que el año del modelo.',
+  'electrico-franja-no-confirmada':
+    'Las fuentes oficiales no coinciden en este límite de valor. Para este caso, consultá el importe oficial.',
+  'moto-importe-2026':
+    'Las motos usadas mantienen en 2027 el importe que les correspondió en 2026.',
   'moto-menor':
     'Las motos de menos de 500 cc no tienen una alícuota nacional: la de una 0 km la fija la intendencia donde se empadrona, y la de una usada es el importe del año anterior ajustado por IPC. No hay fórmula que aplicar: el monto se consulta con la matrícula.',
   'moto-arrastre':
@@ -287,6 +308,9 @@ export const PATENTE_MISS_TEXT: Record<PatenteMiss, string> = {
 
 /** Lo mismo en una línea, para un renglón de tabla: el motivo largo va en la calculadora. */
 export const PATENTE_MISS_SHORT: Record<PatenteMiss, string> = {
+  'electrico-sin-empadronamiento': 'Falta el período de empadronamiento del eléctrico',
+  'electrico-franja-no-confirmada': 'Límite sin confirmar: consultá SUCIVE',
+  'moto-importe-2026': 'Mantiene el importe de 2026: consultá SUCIVE',
   'moto-menor': 'Hasta 499 cc no hay fórmula nacional: se consulta con la matrícula',
   'moto-arrastre':
     'Empadronada hace más de dos años: arrastra el importe anterior, se consulta con la matrícula',
@@ -338,32 +362,32 @@ export const PATENTE_CHOICES: readonly PatenteChoice[] = Object.freeze([
     kind: 'electrico-0km',
     exercise: 2027,
   },
-  {
-    id: 'electrico-0km-2026',
-    label: 'Eléctrico 0 km (empadronado en 2026)',
-    kind: 'electrico-0km',
-    exercise: 2026,
-  },
   { id: 'moto-usada', label: 'Moto usada', kind: 'moto-usada', exercise: 2027 },
   { id: 'moto-0km', label: 'Moto 0 km', kind: 'moto-0km', exercise: 2027 },
 ])
 
 /**
- * Las preguntas de la página, en texto plano (van también al FAQPage). Las cifras son las del texto
- * ordenado 2026 y del comunicado de 2027: si cambian, cambian acá y en `PATENTE_2026`/`PATENTE_2027`.
+ * Las preguntas de la página, en texto plano (van también al FAQPage). Las cifras vienen del
+ * Texto Ordenado 2027: si cambian, cambian acá y en los datos del ejercicio.
  */
 export const PATENTE_CALCULATOR_FAQ: readonly FaqItem[] = Object.freeze([
   {
     id: 'patente-2027',
     question: '¿Cuánto se paga de patente en 2027?',
     answer:
-      'Lo mismo que en 2026 si el vehículo es a nafta o gasoil: el Congreso de Intendentes resolvió el 15 de noviembre de 2026 mantener el valor de la patente 2026 para todas las categorías con motor a combustión, sin ajustes. Lo que cambia es la patente de los eléctricos 0 km, que pasa a depender del valor: 3 % si vale menos de US$ 19.000 sin IVA, 4 % hasta US$ 25.000 y 5 % por encima.',
+      'Lo mismo que en 2026 si el vehículo es a nafta o gasoil: el Congreso de Intendentes resolvió el 15 de noviembre de 2026 mantener el valor de la patente 2026 para todas las categorías con motor a combustión, sin ajustes. Lo que cambia es la patente de los eléctricos 0 km, que pasa a depender del valor: 3%, 4% o 5% según el valor de mercado sin IVA. En los límites donde difieren las fuentes oficiales, consultá el importe en SUCIVE.',
+  },
+  {
+    id: 'patente-electrico-usado',
+    question: '¿Cuánto paga un eléctrico usado en 2027?',
+    answer:
+      'Si se empadronó en 2026, paga 3% del valor de compra como 0 km sin IVA. Si se empadronó hasta 2025, paga 2,25% del valor de mercado vigente al 30 de setiembre de 2025. Importa el empadronamiento, no el año del modelo.',
   },
   {
     id: 'patente-formula',
     question: '¿Cómo se calcula la patente de un auto usado?',
     answer:
-      'Es el 4,5 % del valor de mercado que el SUCIVE le asigna al vehículo (el aforo), pasado a pesos con el dólar que fija el propio texto ordenado: $ 41,826 para 2026. Ningún modelo 1992 o posterior paga menos de $ 8.770,10 por año, y los modelos de 1991 o anteriores pagan un monto fijo según su año. Un 0 km paga 5 %, pero sobre el valor sin IVA.',
+      'Es el 4,5 % del valor de mercado que el SUCIVE le asigna al vehículo (el aforo), pasado a pesos con el dólar del Texto Ordenado: $ 41,826 para 2027. Ningún modelo 1992 o posterior paga menos de $ 8.770,10 por año, y los modelos de 1991 o anteriores pagan un monto fijo según su año. Un 0 km paga 5 %, pero sobre el valor sin IVA.',
   },
   {
     id: 'patente-contado',
@@ -375,7 +399,7 @@ export const PATENTE_CALCULATOR_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'patente-vencimientos',
     question: '¿Cuándo vence cada cuota de la patente?',
     answer:
-      'Son seis cuotas bimestrales que vencen el día 20 de los meses impares: enero, marzo, mayo, julio, setiembre y noviembre. Si el 20 cae sábado, domingo o feriado, no hay multas ni recargos hasta pasado el primer día hábil. El calendario de 2027 todavía no estaba publicado al 30 de noviembre de 2026.',
+      'Al 10 de diciembre de 2026 no encontramos publicado el calendario oficial de vencimientos de 2027. Como referencia, en 2026 fueron seis cuotas bimestrales de enero a noviembre. Consultá las fechas de tu vehículo en SUCIVE.',
   },
   {
     id: 'patente-diferencia',
@@ -387,6 +411,6 @@ export const PATENTE_CALCULATOR_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'patente-moto',
     question: '¿Cuánto paga de patente una moto?',
     answer:
-      'Desde 500 cc, una moto 0 km paga 5 % de su valor de mercado sin IVA y una usada empadronada en los dos últimos años, 4,5 %. Hasta 499 cc no hay una fórmula nacional: la de una 0 km la fija la intendencia donde se empadrona y la de una usada es el importe del año anterior ajustado por IPC. Para esas motos el monto se consulta con la matrícula.',
+      'En 2027, las usadas mantienen lo que les correspondió en 2026. Una moto 0 km desde 500 cc paga 5% del valor de mercado sin IVA; hasta 499 cc el monto inicial lo determina la intendencia. Consultá el importe con matrícula y padrón.',
   },
 ])

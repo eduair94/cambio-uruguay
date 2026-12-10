@@ -6,6 +6,7 @@
 // pliego de UTE vigente desde el 01/01/2026 y las páginas de tarifas de cada operador (Mercado Libre,
 // Mercado Pago, BROU/tuapp). Lo que no tenía fuente primaria se explica como mecanismo, sin número.
 import type { Guide } from './guides'
+import { SUCIVE_2027, SUCIVE_2027_BONUS_TEXT, SUCIVE_2027_DUE_TEXT } from './sucive2027'
 
 export const consumoGuides: readonly Guide[] = [
   {
@@ -268,7 +269,7 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         heading: '¿Y la patente 2027? Lo que ya está resuelto y lo que falta',
-        body: 'El 15 de noviembre de 2026 el plenario del Congreso de Intendentes votó los valores de la patente 2027. Los vehículos con motor a combustión mantienen el valor de la patente 2026 en todas las categorías, sin ajustes: si tu auto a nafta o gasoil no cambió de categoría, el monto anual de 2027 es el mismo que pagaste en 2026. Los eléctricos 0 km dejan de pagar todos la misma alícuota: el 3% sigue para los que valen menos de US$ 19.000 sin IVA, y por encima empieza un régimen de transición hacia 2028, con 4% hasta US$ 25.000 sin IVA y 5% de ahí para arriba. El mismo comunicado anuncia una campaña de reempadronamiento gratuito de un mes en 2027 y otro en 2028, para empadronar el vehículo en el departamento donde vive su dueño. Lo que todavía no es oficial es el resto: al 10 de diciembre de 2026 el SUCIVE seguía mostrando el calendario de vencimientos 2026 y no había publicado el Texto Ordenado 2027, así que las fechas de las cuotas 2027 y las bonificaciones del año no están confirmadas. El antecedente es 2026: la primera cuota venció el 20 de enero, y el 20% por pagar el año entero había que pagarlo en un solo acto dentro del plazo de esa primera cuota. Si el esquema se repite, la decisión de pagar de contado se toma en enero, así que conviene mirar el SUCIVE apenas publique el calendario. Para estimar el monto de un auto usado, la calculadora de patente trabaja con los valores ya resueltos para 2027.',
+        body: `El Congreso de Intendentes publicó el Texto Ordenado del SUCIVE 2027 el 9 de diciembre. Los vehículos a combustión mantienen el valor de 2026, sin ajustes, y los eléctricos 0 km empadronados en 2027 pagan por franjas según su valor sin IVA. El tipo de cambio para el cálculo es $ 41,826 por dólar. El Congreso también anunció una campaña de reempadronamiento gratuito de un mes en 2027 y otro en 2028. ${SUCIVE_2027_BONUS_TEXT} ${SUCIVE_2027_DUE_TEXT} Como antecedente, la primera cuota de 2026 venció el 20 de enero; no es una fecha confirmada para 2027.`,
         links: [
           { label: 'Calculadora de patente', to: '/calculadora-de-patente-uruguay' },
           { label: 'Multas de tránsito y patente', to: '/multas-de-transito-y-patente-uruguay' },
@@ -343,7 +344,7 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         q: '¿Cuándo vence la patente 2027?',
-        a: 'Al 10 de diciembre de 2026 el SUCIVE todavía no había publicado el calendario de vencimientos 2027 ni el Texto Ordenado del año. Lo que sí está resuelto, desde el 15 de noviembre de 2026, es el valor: los vehículos a combustión pagan lo mismo que en 2026. Como antecedente, en 2026 la primera cuota venció el 20 de enero y las otras cinco cada dos meses.',
+        a: `${SUCIVE_2027_DUE_TEXT} El Texto Ordenado ya está publicado. ${SUCIVE_2027_BONUS_TEXT} En 2026 la primera cuota venció el 20 de enero; no tomes esa fecha como vencimiento de 2027.`,
       },
       {
         q: '¿Qué pasa si el vencimiento cae un sábado?',
@@ -387,7 +388,12 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         label:
-          'Portada del SUCIVE — al 10/12/2026 sigue publicando el "Calendario de vencimientos 2026" y no hay Texto Ordenado ni calendario 2027',
+          'Texto Ordenado del SUCIVE 2027, Circular DAV 206/26 (9/12/2026), artículos 2, 8 y 31',
+        url: SUCIVE_2027.sourceUrl,
+        publisher: 'Congreso de Intendentes',
+      },
+      {
+        label: 'Portada del SUCIVE — consulta del calendario de vencimientos',
         url: 'https://www.sucive.gub.uy/',
         publisher: 'SUCIVE',
       },
