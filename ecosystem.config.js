@@ -70,6 +70,18 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Registro del BCU de casas de cambio y empresas de servicios financieros (sin LLM): quién
+      // está habilitado, sus sucursales y el historial de altas/bajas/aperturas/cierres/mudanzas;
+      // además mantiene `bcu_suc` (lo que dibuja /mapa), que hasta el 11/12/2026 sólo se
+      // actualizaba a mano con `npm run get_locations`. ~10 min de pedidos espaciados al BCU.
+      name: "currency-bcu-registry",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_bcu_registry.js",
+      cron_restart: "19 11 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // ANCAP fuel prices (historical HTML table, no LLM). Twice a day (07:11 and 13:11 UTC)
       // because the government can publish a new decree at an unpredictable hour.
       name: "currency-combustibles",

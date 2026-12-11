@@ -130,43 +130,73 @@ abstract class Cambio {
     }
     const locations = $("#lstSucursales tr")
       .map((idx, el) => {
-        return $(el).find("td span").eq(0).text();
+        // El NroSucursal real está en `span.sucursal`; la primera celda es el ordinal de la fila,
+        // que coincide sólo mientras el BCU no saltee números.
+        return ($(el).find("span.sucursal").first().text() || $(el).find("td span").eq(0).text()).trim();
       })
-      .get();
+      .get()
+      .filter((n: string) => /^\d+$/.test(n));
     const intNumber = new URL(bcu).searchParams.get("nroinst");
     if (!intNumber) throw new Error("No institution number");
     if (locations.length === 0) {
       throw new Error("BCU returned no branches; refusing to reconcile");
     }
 
+    console.log(this.origin, "Sucursales:", locations.length);
+    const details: Array<{ n: string; sucursal: Record<string, unknown> }> = [];
+    for (let loc of locations) {
+      const locInfo = await this.getLocation(intNumber, loc);
+      if (!locInfo?.sucursal) {
+        throw new Error(`BCU returned no details for branch ${loc}`);
+      }
+      details.push({ n: loc, sucursal: locInfo.sucursal });
+    }
+    return this.applyBcuBranches(intNumber, details, bcu);
+  }
+
+  /**
+   * Escribe en `bcu_suc` las sucursales que el BCU lista hoy para esta institución y cierra las que
+   * dejó de listar. Separado de la lectura para que el job del registro (`sync_bcu_registry.ts`),
+   * que ya bajó cada sucursal, no la vuelva a pedir. `details` = el objeto `sucursal` crudo del BCU.
+   * Devuelve los departamentos con sucursal.
+   */
+  async applyBcuBranches(
+    intNumber: string,
+    details: Array<{ n: string; sucursal: Record<string, unknown>; latitude?: number; longitude?: number }>,
+    bcu: string
+  ): Promise<string[]> {
+    if (details.length === 0) {
+      throw new Error("BCU returned no branches; refusing to reconcile");
+    }
     const existing = await this.db_suc.allEntries({ origin: this.origin });
-    const currentIds = locations.map((loc) => `${intNumber}-${loc}`);
+    const currentIds = details.map((d) => `${intNumber}-${d.n}`);
     const reconciliation = reconcileLocationIds(
       existing,
       currentIds,
       "bcu",
       (id) => id.startsWith(`${intNumber}-`)
     );
+    const existingById = new Map(existing.map((e: any) => [e.id, e]));
     const verifiedAt = new Date();
-    let departments = [];
-    console.log(this.origin, "Sucursales:", locations.length);
-    for (let loc of locations) {
-      const locInfo = await this.getLocation(intNumber, loc);
-      if (!locInfo?.sucursal) {
-        throw new Error(`BCU returned no details for branch ${loc}`);
-      }
-      const department = locInfo.sucursal.Departamento;
-      const id = intNumber + "-" + loc;
+    const departments: string[] = [];
+    for (const { n, sucursal, latitude, longitude } of details) {
+      const department = sucursal.Departamento as string | undefined;
+      const id = intNumber + "-" + n;
       const status = reconciliation.currentStatusById.get(id) ?? 1;
+      const stored: any = existingById.get(id);
+      // Coordenadas: sólo se completan si la sucursal no tenía (nunca se pisa una cargada a mano).
+      const fillCoords =
+        Number.isFinite(latitude) && Number.isFinite(longitude) && !(Number(stored?.latitude) && Number(stored?.longitude));
       await this.db_suc.getAnUpdateEntryAlt(
         { id },
         {
           origin: this.origin,
-          ...locInfo.sucursal,
+          ...sucursal,
           status,
           source: "bcu",
           sourceUrl: bcu,
           sourceLastSeenAt: verifiedAt,
+          ...(fillCoords ? { latitude, longitude, coordsSource: "google-geocode" } : {}),
           ...(status === 1 ? { closedAt: null, closedSource: null } : {}),
         }
       );
