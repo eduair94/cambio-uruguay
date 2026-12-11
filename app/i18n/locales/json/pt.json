@@ -82,7 +82,7 @@
     "emailPlaceholder": "voce{'@'}exemplo.com",
     "subscribe": "Inscrever-me",
     "consent": "Enviaremos um e-mail de confirmação. O resumo inclui, de vez em quando, como apoiar o site. Você pode cancelar quando quiser.",
-    "sent": "Confira seu e-mail! Enviamos um link para confirmar a inscrição.",
+    "sent": "Confira seu e-mail! Enviamos um link para confirmar a inscrição. Se não chegar em alguns minutos, olhe em Spam ou Promoções.",
     "error": "Não conseguimos processar sua inscrição. Tente novamente.",
     "confirmedTitle": "Inscrição confirmada!",
     "confirmedMsg": "Pronto. Você vai receber o resumo diário do dólar.",

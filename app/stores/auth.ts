@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { loadFirebaseAuth, loadedFirebaseAuth } from '~/services/firebaseLazy'
+import { isFreshAccount } from '~/utils/firstStep'
 
 interface AuthUser {
   uid: string
@@ -34,6 +35,9 @@ export const useAuthStore = defineStore('auth', {
     googlePending: false,
     error: null as string | null,
     notice: null as string | null,
+    /** The first session of an account created a moment ago (utils/firstStep.ts): the layout
+     *  then offers its first step (components/FirstStepDialog.vue). */
+    freshAccount: false,
   }),
 
   getters: {
@@ -57,6 +61,7 @@ export const useAuthStore = defineStore('auth', {
             isAnonymous: !!fb.isAnonymous,
           }
         : null
+      this.freshAccount = Boolean(fb && !fb.isAnonymous && isFreshAccount(fb.metadata, Date.now()))
     },
 
     async getToken(): Promise<string | null> {

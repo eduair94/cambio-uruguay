@@ -27,6 +27,8 @@ export type AdFreeSlot =
   | 'lead-desk-whatsapp'
   | 'lead-desk-download'
   | 'lead-desk-alert'
+  /** Under «Ahorrás $ X» of the home converter (pages/index.vue), when the saving pays a plan. */
+  | 'converter-savings'
 
 /** Pages with ads seen in this browser (one per route change), the engagement signal. */
 export const NUDGE_PAGEVIEWS_KEY = 'cu_adfree_pv'
@@ -108,4 +110,28 @@ export function promotionParams(slot: AdFreeSlot) {
     promotion_name: AD_FREE_PROMOTION.name,
     creative_slot: slot,
   }
+}
+
+/**
+ * The ask at the moment of value: the converter just showed how much the best house saves against
+ * the market average. Only when that saving, in pesos, already covers the cheapest plan (the ask
+ * then reads as «part of what you saved»), and only in Spanish, the audience the plans are priced for.
+ */
+export function savingsAskShown(savingsUyu: number, locale: string, planMinUyu: number): boolean {
+  return locale === 'es' && Number.isFinite(savingsUyu) && savingsUyu >= planMinUyu
+}
+
+/**
+ * The card's title around the turn of the year, when people plan the year ahead (and the
+ * aguinaldo arrives): an honest frame with no deadline, no countdown and no claim about what others
+ * do. December asks about next year, the first half of January about this one; otherwise null and
+ * the card keeps its usual title. Uruguay's clock (UTC−3, no daylight saving since 2015).
+ */
+export function seasonalNudgeTitle(now: number): string | null {
+  const uy = new Date(now - 3 * 3_600_000)
+  const year = uy.getUTCFullYear()
+  const month = uy.getUTCMonth()
+  if (month === 11) return `¿Empezás ${year + 1} sin anuncios?`
+  if (month === 0 && uy.getUTCDate() <= 15) return `¿Arrancás ${year} sin anuncios?`
+  return null
 }

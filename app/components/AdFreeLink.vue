@@ -1,7 +1,14 @@
 <template>
   <!-- The offer to browse without ads as a quiet, persistent entry (a donation widget, the footer).
        Nothing for a donor or while no payment medium is configured; GA4 sees it as a promotion. -->
-  <span v-if="shown" ref="root" class="ad-free-link" :class="`ad-free-link--${variant}`">
+  <span
+    v-if="shown"
+    ref="root"
+    class="ad-free-link"
+    :class="[`ad-free-link--${variant}`, { 'ad-free-link--lead': $slots.lead }]"
+  >
+    <!-- Why to look at it, hidden with it for a donor: the converter's «you just saved $ X». -->
+    <span v-if="$slots.lead" class="ad-free-link__lead"><slot name="lead" /></span>
     <VBtn
       v-if="variant === 'button'"
       :href="offerPath"
@@ -89,6 +96,15 @@ onBeforeUnmount(() => stop?.())
 </script>
 
 <style scoped>
+.ad-free-link--lead {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 8px;
+  text-align: center;
+}
+
 .ad-free-link__a {
   display: inline-flex;
   align-items: center;

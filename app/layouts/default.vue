@@ -241,6 +241,7 @@
 
     <Footer />
     <ClientOnly><LazyAuthDialog v-if="authDialogActivated" /></ClientOnly>
+    <ClientOnly><LazyFirstStepDialog v-if="firstStepActivated" /></ClientOnly>
     <ClientOnly><ExternalNavigationDialog /></ClientOnly>
 
     <!-- Memory Monitor for debugging (only shows in development) -->
@@ -358,6 +359,17 @@ watch(
   () => authStore.dialogOpen,
   open => {
     if (open) authDialogActivated.value = true
+  },
+  { immediate: true }
+)
+
+// The first step of a new account (components/FirstStepDialog.vue): loaded only when one is created,
+// and kept mounted so the alert dialog it opens survives its own popup closing.
+const firstStepActivated = ref(false)
+watch(
+  () => authStore.freshAccount,
+  fresh => {
+    if (fresh) firstStepActivated.value = true
   },
   { immediate: true }
 )
