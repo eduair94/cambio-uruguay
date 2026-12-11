@@ -30,6 +30,8 @@ Hasta este job, `bcu_suc` (lo que dibuja `/mapa` y las páginas de sucursales) s
 
 `classes/bcuregistry/research.json` guarda, por `nroinst`, la marca con la que atiende al público, su web y redes, si publica la cotización y dónde (`ratesSource`), si sigue abierta y si atiende al público. Lo mantiene la tarea programada «Casas-Cambio-Guardian» de la OMEN 15 (`scripts/agente-casas/prompt.md`) por PR; `research.ts` y `tests/bcuregistry/misc.test.ts` lo validan. La ruta lo une a cada institución.
 
+**Lo que ya salió del registro (11/12/2026).** De las 20 instituciones habilitadas que el sitio no seguía, siete publican su pizarra en HTML y pasaron a ser orígenes con cotización: Iberia (2470), Delta (2564), Monex (2450), Nixus (2587), Brimar (2460), Bacacay (2575) y VAL (2556), las siete sobre el lector común `classes/cambios/board.ts`. Avenida (2582) tiene un recuadro de cotización que no se mueve con el mercado y no se publica; las otras doce no publican pizarra legible (`research.json`). Sus sucursales entran al mapa en la corrida siguiente de `currency-bcu-registry`, que reconcilia `bcu_suc` por origen.
+
 ## Hallazgos de la primera lectura (2026-12-11)
 
 - 11 casas de cambio y 9 empresas de servicios financieros habilitadas que el sitio no seguía.
