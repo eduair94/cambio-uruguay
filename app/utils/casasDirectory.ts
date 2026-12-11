@@ -644,7 +644,7 @@ export const CASAS_REPUTATION: CasaReputation[] = [
     ],
     strengths: [
       'Larga trayectoria: opera desde 1981 (Cambiox Casa de Cambio S.A., perfil EMIS)',
-      'Autorizada y supervisada por el Banco Central del Uruguay (institución nº 2555)',
+      'Figuró en el registro del Banco Central del Uruguay como institución nº 2555. Al 11/12/2026 esa ficha está vacía y el nombre «Cambio Argentino» no aparece en las listas de habilitadas: puede seguir operando bajo otra razón social, así que conviene confirmarlo con la casa',
       'Ubicación céntrica: casa central en Av. 18 de Julio 975 y sucursal en Almenara Mall (Canelones)',
       'Ofrecía giros Western Union además del cambio de divisas (sitio archivado 2023)',
     ],
