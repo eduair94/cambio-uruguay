@@ -127,7 +127,7 @@
         <div v-for="item in sameModelPicks" :key="item.car.key" class="car-insight__pick">
           <p class="car-insight__pick-label">{{ pickLabel(item) }}</p>
           <p class="car-insight__pick-diff">{{ diffText(item.car) }}</p>
-          <CarsListingCard :car="item.car" />
+          <CarsListingCard :car="item.car" row />
         </div>
       </div>
     </template>
@@ -144,7 +144,7 @@
         <div v-for="item in otherPicks" :key="item.car.key" class="car-insight__pick">
           <p class="car-insight__pick-label">{{ pickLabel(item) }}</p>
           <p class="car-insight__pick-diff">{{ diffText(item.car) }}</p>
-          <CarsListingCard :car="item.car" />
+          <CarsListingCard :car="item.car" row />
         </div>
       </div>
       <VTable
@@ -410,9 +410,13 @@ function diffText(other: PublicCarListing): string {
   gap: 8px;
   flex-wrap: wrap;
 }
+/* Tarjetas en fila (foto a la izquierda) y columnas de 380 px o más: suelen ser una o dos, y en
+   columnas de tarjeta de 220 px una sola quedaba arrinconada a la izquierda con media página vacía
+   (2026-12-11). Una sola ocupa el ancho; dos van lado a lado desde ~800 px. En el teléfono la tarjeta
+   ya era la fila. */
 .car-insight__picks {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
   gap: 16px;
 }
 /* Tres filas compartidas con las vecinas (subgrid): etiqueta, diferencia y tarjeta. Una etiqueta de

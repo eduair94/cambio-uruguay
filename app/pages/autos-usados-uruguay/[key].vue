@@ -400,7 +400,7 @@
         </p>
       </section>
 
-      <CarsDealerOffer :car="car" class="mt-8" />
+      <CarsDealerOffer id="automotora" :car="car" class="mt-8" />
 
       <section v-if="data.opportunity" class="mt-8">
         <h2 class="text-h6 mb-2">Por qué aparece como oportunidad</h2>

@@ -36,6 +36,30 @@ describe("buildCarDictionary", () => {
     // Without the official list the mined one decides, as before.
     expect(buildCarDictionary(rows, mined).models.map(model => model.model)).not.toContain("Onix");
   });
+
+  // 2026-12-11: a Facebook "Saveiro Cross 2018" landed in a "Saveiro Cross" id with 11 adverts and
+  // came out with no body type, size or dealer offer.
+  it("folds a thin model named like a sibling plus one of its versions, and nothing bigger", () => {
+    const times = (count: number, row: ReturnType<typeof ml>) => Array.from({ length: count }, () => row);
+    const rows = [
+      ...times(60, ml("60249", "Volkswagen", "60262", "Saveiro")), ...times(3, ml("60249", "Volkswagen", "60263", "Saveiro Cross")),
+      ...times(40, ml("60297", "Toyota", "60315", "Corolla")), ...times(15, ml("60297", "Toyota", "60318", "Corolla Cross")),
+      ...times(200, ml("67781", "Chevrolet", "67801", "Onix")), ...times(25, ml("67781", "Chevrolet", "67802", "Onix Plus")),
+    ];
+    const mined = [
+      { brandId: "60249", modelId: "60262", trims: ["Cross 1.6", "Trendline"] },
+      // Sellers file Corolla Cross adverts under Corolla, so the miner can read "Cross" there too.
+      { brandId: "60297", modelId: "60315", trims: ["Cross", "XEI"] },
+      { brandId: "67781", modelId: "67801", trims: ["LT", "Plus"] },
+    ];
+    const dictionary = buildCarDictionary(rows, mined, []);
+    const names = dictionary.models.map(model => model.model);
+    expect(names).not.toContain("Saveiro Cross");
+    // Corolla is not three times bigger, Onix Plus is not thin: both stay models.
+    expect(names).toEqual(expect.arrayContaining(["Saveiro", "Corolla", "Corolla Cross", "Onix", "Onix Plus"]));
+    expect(matchCar("2018 Volkswagen Saveiro Cross Vendo Permuto Financio", dictionary, {}, MAX)).toMatchObject({ modelId: "60262", year: 2018 });
+    expect(matchCar("Toyota Corolla Cross 2022", dictionary, {}, MAX)).toMatchObject({ modelId: "60318" });
+  });
 });
 
 describe("matchCar", () => {

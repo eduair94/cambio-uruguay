@@ -49,6 +49,31 @@ const MODEL_ALIASES: Readonly<Record<string, readonly string[]>> = {
 
 const phrase = (text: string): string => wordText(text).trim();
 
+/**
+ * A thin model id named "<sibling> <a version of the sibling>" is that sibling with that version:
+ * sellers pick "Saveiro Cross" as the MODEL on Mercado Libre, so the dictionary held a "Saveiro
+ * Cross" with 11 adverts next to Saveiro with 556, and every Facebook "Saveiro Cross" landed in the
+ * thin one, which has no year cohort: no body type, size, measurements, safety stars or dealer offer
+ * (2026-12-11). The mined versions decide here (Saveiro titles say "Cross"), so two guards keep a
+ * real model out: the id must be too thin to stand on its own, and the sibling much bigger. Onix
+ * Plus (108 adverts vs 844) and Corolla Cross (57 vs 129) are models and stay.
+ */
+export const FOLD_MAX_LISTINGS = 20;
+export const FOLD_MIN_RATIO = 3;
+function foldThinVersionModels(models: Map<string, CarDictionaryModel>): void {
+  const tokens = (text: string): string[] => slugify(text).split("-").filter(Boolean);
+  const thin = [...models].filter(([, model]) => model.listings < FOLD_MAX_LISTINGS);
+  for (const [key, model] of thin) {
+    const folds = [...models.values()].some(sibling => {
+      if (sibling === model || sibling.brandId !== model.brandId) return false;
+      if (!model.slug.startsWith(`${sibling.slug}-`) || sibling.listings < model.listings * FOLD_MIN_RATIO) return false;
+      const versionWords = new Set(sibling.trims.flatMap(tokens));
+      return model.slug.slice(sibling.slug.length + 1).split("-").every(word => versionWords.has(word));
+    });
+    if (folds) models.delete(key);
+  }
+}
+
 export function buildCarDictionary(
   listings: readonly Pick<RawCarListing, "source" | "brandId" | "brand" | "modelId" | "model">[],
   vocabularies: readonly CarModelVocabulary[],
@@ -113,6 +138,7 @@ export function buildCarDictionary(
     const namesVersion = trimsByBrand.get(model.brandId)!.has(model.slug) && !ownTrims.has(model.slug);
     if (namesBrand || namesVersion) models.delete(key);
   }
+  foldThinVersionModels(models);
   return {
     brands: [...brands.values()].sort((a, b) => a.slug.localeCompare(b.slug) || a.brandId.localeCompare(b.brandId)),
     models: [...models.values()].sort((a, b) => `${a.brandId}|${a.modelId}`.localeCompare(`${b.brandId}|${b.modelId}`)),

@@ -156,6 +156,15 @@ sólo para candidatas a oportunidad.
   con año 5.130 → 5.501 (25 cambian de modelo, todas hacia el nombre que el título dice primero:
   "Frontier NP300" es Frontier, "Chevrolet 2" pasa a Corsa u Onix); webs de automotoras +23, ninguna
   cambia ni se pierde.
+- **Un modelo flaco con nombre de «hermano + versión» es esa versión (2026-12-11).** El vendedor de ML
+  también elige «Saveiro Cross» como MODELO: el diccionario tenía un «Saveiro Cross» de 11 avisos al
+  lado de Saveiro con 556, y todo «Saveiro Cross» de Facebook caía en el flaco, sin cohorte de año: sin
+  carrocería, tamaño, medidas, estrellas ni oferta de automotora. `foldThinVersionModels` lo saca si
+  tiene menos de 20 avisos de ML (`FOLD_MAX_LISTINGS`), el hermano es al menos 3 veces más grande
+  (`FOLD_MIN_RATIO`) y cada palabra que sobra es palabra de una versión del hermano (acá cuentan las
+  minadas: los títulos de Saveiro dicen «Cross»). Onix Plus (108 contra 844) y Corolla Cross (57 contra
+  129) quedan como modelos. Sólo cambia a qué modelo va un aviso que no es de ML; los de ML conservan
+  su id.
 - En Uruguay **todos los campos `vehicle_*` vienen vacíos** y la moneda es siempre "UYU" aunque el
   monto sea en dólares. El auto sale del título y la descripción; la moneda se lee **pegada al monto**
   ("U$S 4.000", "4 mil dólares" — "debe 52 mil pesos" no cuenta) y si no está escrita se deduce: de
@@ -669,7 +678,7 @@ Cada ficha de `/autos-usados-uruguay/<key>` lleva **«¿Cuánto pagaría una aut
 entera. **Nadie publica lo que paga una automotora**, así que no es una cifra observada sino una
 cuenta, y la ficha la muestra renglón por renglón con la marca de si sale de lo medido o de un
 supuesto. La hace `classes/autos/dealerOffer.ts` en `currency-autos` (campo `dealerOffer` del
-catálogo); el tasador la repite para un auto escrito a mano con `app/utils/carDealerOffer.ts`
+catálogo); la vista rápida del directorio muestra un resumen (`DealerOfferSummary.vue`: rango, distancia y lo que vio la IA, con enlace a `#automotora` de la ficha); el tasador la repite para un auto escrito a mano con `app/utils/carDealerOffer.ts`
 (`/api/cars/tasar` → `dealerOffer`), y `app/tests/unit/carDealerOfferParity.test.ts` exige que los dos
 lados den el mismo número y tengan la misma política.
 
