@@ -3,9 +3,9 @@
     <header class="sin-publicidad__head">
       <h1 class="text-h4 font-weight-bold mb-3">Navegá sin anuncios</h1>
       <p class="text-body-1 sin-publicidad__lead">
-        Un aporte único, sin suscripción: no se renueva solo y no te vamos a cobrar nada más. Elegí
-        el plan según para qué usás el sitio. Todos duran {{ AD_FREE_MONTHS }} meses y funcionan en
-        todos los dispositivos donde inicies sesión.
+        Aportá una vez y la cuenta queda sin anuncios {{ AD_FREE_MONTHS }} meses, sin renovación; o
+        todos los meses, y lo cancelás cuando quieras desde esta página. Elegí el plan según para
+        qué usás el sitio: funciona en todos los dispositivos donde inicies sesión.
       </p>
     </header>
 
@@ -97,7 +97,9 @@
       </template>
       <template v-else>
         Tu cuenta no tiene anuncios hasta el <strong>{{ formatDay(summary.until!) }}</strong
-        >. Si aportás de nuevo, los {{ AD_FREE_MONTHS }} meses nuevos se suman al final.
+        ><template v-if="!liveSubscriptions.length"
+          >. Si aportás de nuevo, los {{ AD_FREE_MONTHS }} meses nuevos se suman al final.</template
+        ><template v-else>, y se extiende con cada cobro mensual.</template>
         <p v-if="summary.tier === 'empresa' && summary.empresaUntil" class="mt-2 mb-0">
           Plan Empresa hasta el <strong>{{ formatDay(summary.empresaUntil) }}</strong
           >: descargas de hasta {{ EMPRESA_ROWS }} contactos, la API con el cupo Empresa y el
@@ -112,6 +114,51 @@
           con sus descargas y avisos.
         </p>
       </template>
+    </VAlert>
+
+    <!-- The monthly donation that charges: what, how much, when next, and the way out. -->
+    <VAlert
+      v-for="sub in liveSubscriptions"
+      :key="sub.orderId"
+      type="info"
+      variant="tonal"
+      class="mb-6"
+      data-testid="ad-free-subscription"
+    >
+      <div class="font-weight-bold mb-1">
+        Aporte mensual: plan {{ PLAN_NAME[sub.plan] }},
+        {{ formatAdFreeAmount(sub.amount, sub.currency) }} por mes con
+        {{ PROVIDER_LABEL[sub.provider].name }}
+      </div>
+      <span v-if="sub.status === 'paused'">
+        Está en pausa: {{ PROVIDER_LABEL[sub.provider].name }} no lo está cobrando.
+      </span>
+      <span v-else-if="sub.nextChargeAt">Próximo cobro: {{ formatDay(sub.nextChargeAt) }}.</span>
+      <span v-else>Se cobra todos los meses.</span>
+      <div class="mt-2">
+        <VBtn
+          variant="text"
+          size="small"
+          class="text-none"
+          color="link"
+          data-testid="ad-free-cancel-open"
+          @click="cancelTarget = sub.orderId"
+        >
+          Dejar de aportar todos los meses
+        </VBtn>
+      </div>
+    </VAlert>
+    <ConfirmRemoveDialog
+      :model-value="Boolean(cancelTarget)"
+      title="¿Dejar de aportar todos los meses?"
+      :text="cancelText"
+      action="Dejar de aportar"
+      :loading="cancelling"
+      @update:model-value="open => !open && (cancelTarget = '')"
+      @confirm="cancelSubscription"
+    />
+    <VAlert v-if="cancelError" type="error" variant="tonal" density="compact" class="mb-6">
+      {{ cancelError }}
     </VAlert>
 
     <VAlert v-if="!providers.length" type="info" variant="tonal" density="compact">
@@ -147,6 +194,22 @@
       <p v-else class="text-body-2 text-medium-emphasis">
         {{ PROVIDER_LABEL[provider].methods }}
       </p>
+
+      <!-- Once (twelve months, the cheap option) or every month (a subscription, lower first
+           step). Monthly is a fixed plan: no free amount. -->
+      <VBtnToggle
+        v-model="period"
+        mandatory
+        divided
+        variant="outlined"
+        color="primary"
+        class="sin-publicidad__period"
+        aria-label="Frecuencia del aporte"
+        data-testid="ad-free-period"
+      >
+        <VBtn value="once" class="text-none">Una vez · {{ AD_FREE_MONTHS }} meses</VBtn>
+        <VBtn value="month" class="text-none">Todos los meses</VBtn>
+      </VBtnToggle>
 
       <!-- The plans, dearest first: the price read first anchors the next ones (Suk, Lee and
            Lichtenstein 2012). Completo is labelled «Recomendado», never «el más elegido»: there is no
@@ -185,7 +248,10 @@
               <span class="sin-publicidad__plan-price">
                 {{ formatAdFreeAmount(planPrice(p.id), limits.currency) }}
               </span>
-              <span class="sin-publicidad__plan-month">
+              <span v-if="period === 'month'" class="sin-publicidad__plan-month">
+                por mes · se cobra todos los meses, lo cancelás cuando quieras
+              </span>
+              <span v-else class="sin-publicidad__plan-month">
                 {{ monthlyEquivalent(planPrice(p.id), limits.currency) }} por mes · pago único por
                 {{ AD_FREE_MONTHS }} meses
               </span>
@@ -202,7 +268,7 @@
 
       <div class="sin-publicidad__group">
         <VBtn
-          v-if="plan !== 'otro'"
+          v-if="plan !== 'otro' && period === 'once'"
           variant="text"
           size="small"
           class="text-none sin-publicidad__other"
@@ -210,7 +276,7 @@
         >
           Prefiero aportar otro monto
         </VBtn>
-        <template v-else>
+        <template v-else-if="plan === 'otro'">
           <VTextField
             v-model="custom"
             variant="filled"
@@ -263,7 +329,21 @@
         />
         <!-- One button, signed in or not: paying needs no account. The sign-in comes after, to put
              the benefit on the account (POST /api/me/ad-free/claim). -->
+        <!-- A monthly donation needs an account (to see and cancel it here): signed out, the
+             button signs in first and comes back to the same choice. -->
         <VBtn
+          v-if="period === 'month' && !hasAccount"
+          color="primary"
+          size="large"
+          block
+          class="text-none sin-publicidad__cta"
+          data-testid="ad-free-pay"
+          @click="monthlySignIn"
+        >
+          Iniciá sesión para aportar todos los meses
+        </VBtn>
+        <VBtn
+          v-else
           color="primary"
           size="large"
           block
@@ -275,11 +355,15 @@
         >
           {{
             validAmount
-              ? `Aportar ${formatAdFreeAmount(validAmount, limits.currency)} con ${PROVIDER_LABEL[provider].name}`
+              ? `Aportar ${formatAdFreeAmount(validAmount, limits.currency)}${period === 'month' ? ' por mes' : ''} con ${PROVIDER_LABEL[provider].name}`
               : 'Elegí un monto'
           }}
         </VBtn>
-        <p v-if="!store.isLoggedIn" class="text-body-2 text-medium-emphasis">
+        <p v-if="!store.isLoggedIn && period === 'month'" class="text-body-2 text-medium-emphasis">
+          Con una cuenta (Google, Discord o correo) ves el aporte mensual acá y lo cancelás con un
+          botón, cuando quieras.
+        </p>
+        <p v-else-if="!store.isLoggedIn" class="text-body-2 text-medium-emphasis">
           Para pagar no hace falta cuenta. Después iniciás sesión (Google, Discord o correo) y el
           beneficio queda en tu cuenta, en todos tus dispositivos.
         </p>
@@ -290,7 +374,11 @@
           <VIcon size="16">mdi-lock</VIcon>
           Pagás en la página de {{ PROVIDER_LABEL[provider].name }}: nunca vemos tu tarjeta.
         </li>
-        <li>
+        <li v-if="period === 'month'">
+          <VIcon size="16">mdi-calendar-check</VIcon>
+          Lo cancelás desde esta página cuando quieras; lo ya pagado sigue hasta fin de su mes.
+        </li>
+        <li v-else>
           <VIcon size="16">mdi-calendar-check</VIcon>
           Pago único: sin renovación ni cobros automáticos.
         </li>
@@ -326,7 +414,9 @@
           <tr v-for="(d, i) in summary.donations" :key="i">
             <td data-label="">{{ formatDay(d.approvedAt || d.createdAt) }}</td>
             <td data-label="Monto">{{ formatAdFreeAmount(d.amount, d.currency) }}</td>
-            <td data-label="Medio">{{ PROVIDER_LABEL[d.provider].name }}</td>
+            <td data-label="Medio">
+              {{ PROVIDER_LABEL[d.provider].name }}{{ d.months === 1 ? ' · mensual' : '' }}
+            </td>
             <td data-label="Estado">{{ STATUS_LABEL[d.status] }}</td>
           </tr>
         </tbody>
@@ -338,8 +428,17 @@
       <VExpansionPanels variant="accordion">
         <VExpansionPanel title="¿Es una suscripción?">
           <VExpansionPanelText>
-            No. Pagás una vez y la cuenta queda sin anuncios {{ AD_FREE_MONTHS }} meses. No
-            guardamos tu tarjeta y no hay cobros automáticos.
+            Si elegís «Una vez», no: pagás una vez, la cuenta queda sin anuncios
+            {{ AD_FREE_MONTHS }} meses y no hay cobros automáticos. Si elegís «Todos los meses», sí:
+            {{ PROVIDER_LABEL[provider].name }} te cobra el plan cada mes hasta que lo canceles. La
+            tarjeta la guarda el medio de pago, nunca nosotros.
+          </VExpansionPanelText>
+        </VExpansionPanel>
+        <VExpansionPanel title="¿Cómo cancelo el aporte mensual?">
+          <VExpansionPanelText>
+            En esta página, con tu cuenta iniciada: «Dejar de aportar todos los meses». No se te
+            cobra más, y lo que ya pagaste sigue hasta el final de su mes. También podés cancelarlo
+            desde Mercado Pago o PayPal; acá se ve solo.
           </VExpansionPanelText>
         </VExpansionPanel>
         <VExpansionPanel title="Pagué sin cuenta, ¿cómo lo activo?">
@@ -409,6 +508,7 @@ import { LEAD_EXPORT_LIMITS } from '~/utils/propertyLeads'
 import { LEAD_ALERT_LIMITS } from '~/utils/leadAlerts'
 import {
   AD_FREE_AMOUNTS,
+  AD_FREE_MONTHLY_PRICE,
   AD_FREE_MONTHS,
   AD_FREE_PLAN_MIN,
   AD_FREE_PLAN_ORDER,
@@ -416,6 +516,7 @@ import {
   tierUntil,
   validateAmount,
   type AdFreeCurrency,
+  type AdFreePeriod,
   type AdFreePlan,
   type AdFreeProvider,
   type DonationStatus,
@@ -429,7 +530,7 @@ import { forgetClaim, readClaim, readClaims, rememberClaim } from '~/utils/adFre
 useSeoMeta({
   title: 'Navegá sin anuncios',
   description:
-    'Un aporte único de 12 meses: sin anuncios, los teléfonos de las mesas de contactos o el plan Empresa, en todos tus dispositivos.',
+    'Una vez por 12 meses o todos los meses: sin anuncios, los teléfonos de las mesas de contactos o el plan Empresa, en todos tus dispositivos.',
   robots: 'noindex, nofollow',
 })
 
@@ -525,9 +626,17 @@ function planFromQuery(raw: unknown): AdFreePlan {
 }
 const plan = ref<AdFreePlan | 'otro'>(planFromQuery(route.query.plan))
 const custom = ref('')
-const planPrice = (p: AdFreePlan) => AD_FREE_PLAN_MIN[p][limits.value.currency]
+// `?periodo=mes` comes back from the sign-in a monthly donation asks for (monthlySignIn).
+const period = ref<AdFreePeriod>(route.query.periodo === 'mes' ? 'month' : 'once')
+const planPrice = (p: AdFreePlan) =>
+  (period.value === 'month' ? AD_FREE_MONTHLY_PRICE : AD_FREE_PLAN_MIN)[p][limits.value.currency]
 watch(provider, () => {
   custom.value = ''
+  error.value = ''
+})
+watch(period, value => {
+  // A subscription is a fixed plan: «otro monto» goes back to the cheapest.
+  if (value === 'month' && plan.value === 'otro') plan.value = 'lector'
   error.value = ''
 })
 
@@ -546,7 +655,8 @@ const validAmount = computed<number | null>(() => {
 
 /** The plan this amount, added to what the account gave in the last twelve months, reaches. */
 const reachedPlan = computed<AdFreePlan | null>(() => {
-  if (!validAmount.value) return null
+  // A monthly plan is what it says: nothing is added up.
+  if (!validAmount.value || period.value === 'month') return null
   const now = new Date()
   const donations = [
     ...(summary.value?.donations ?? [])
@@ -605,6 +715,7 @@ async function start() {
     const body = {
       provider: provider.value,
       amount,
+      ...(period.value === 'month' ? { period: 'month' as const } : {}),
       ...(hasAccount.value && remindIfUnpaid.value ? { remindIfUnpaid: true } : {}),
     }
     const res = hasAccount.value
@@ -745,6 +856,45 @@ async function askOrder(orderId: string): Promise<OrderAnswer> {
   return { ...res, guest: true }
 }
 
+/** A monthly donation needs an account: sign in, then back here with the same choice. */
+function monthlySignIn() {
+  const chosen = plan.value === 'otro' ? 'lector' : plan.value
+  signInThen(`${route.path}?periodo=mes&plan=${chosen}`)
+}
+
+// ── The monthly donation that charges ───────────────────────────────────────────────────────────
+const liveSubscriptions = computed(() =>
+  (summary.value?.subscriptions ?? []).filter(s => s.status === 'active' || s.status === 'paused')
+)
+const cancelTarget = ref('')
+const cancelling = ref(false)
+const cancelError = ref('')
+const cancelText = computed(() =>
+  summary.value?.until && summary.value.active
+    ? `No se te cobra más. Lo que ya pagaste sigue: sin anuncios hasta el ${formatDay(summary.value.until)}.`
+    : 'No se te cobra más. Lo que ya pagaste sigue hasta el final de su mes.'
+)
+
+async function cancelSubscription() {
+  if (!cancelTarget.value || cancelling.value) return
+  cancelling.value = true
+  cancelError.value = ''
+  try {
+    summary.value = await authFetch<AdFreeSummary>('/api/me/ad-free/subscription/cancel', {
+      method: 'POST',
+      body: { orderId: cancelTarget.value },
+    })
+    track('ad_free_subscription_cancel', {})
+    cancelTarget.value = ''
+  } catch (e: any) {
+    cancelError.value =
+      e?.data?.statusMessage || e?.statusMessage || 'No pudimos cancelarlo. Probá de nuevo.'
+    cancelTarget.value = ''
+  } finally {
+    cancelling.value = false
+  }
+}
+
 /** The sign-in step of a guest order: back here with the order once the account is in. */
 function claimSignIn() {
   signInThen(`${route.path}?orden=${returnOrder.value}`)
@@ -865,6 +1015,19 @@ watch(
    2026-11-24: 22px inside a group). */
 .sin-publicidad__form p {
   margin: 0;
+}
+
+/* Once or monthly: the two halves share the width, so neither label wraps alone on a phone. */
+.sin-publicidad__period {
+  display: flex;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+}
+
+.sin-publicidad__period .v-btn {
+  flex: 1 1 0;
+  min-height: 44px;
 }
 
 .sin-publicidad__providers {

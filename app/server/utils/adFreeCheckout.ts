@@ -1,10 +1,21 @@
 // What a checkout request must clear before anything is written or any provider is called.
 // Pure, so the rules are tested without a database or a network (tests/unit/adFreeCheckout.test.ts).
-import { validateAmount, type AdFreeProvider } from '../../utils/adFree'
+import {
+  AD_FREE_AMOUNTS,
+  monthlyPlanForAmount,
+  validateAmount,
+  type AdFreePeriod,
+  type AdFreePlan,
+  type AdFreeProvider,
+} from '../../utils/adFree'
 
 export interface CheckoutRequest {
   provider: AdFreeProvider
   amount: number
+  /** `month`: a subscription to one of the monthly prices (only with an account). */
+  period: AdFreePeriod
+  /** The plan a monthly amount pays for; null for a one-off payment. */
+  plan: AdFreePlan | null
   /** «Avisame si el pago no se completa»: only a literal `true` counts (an unticked box by default). */
   remindIfUnpaid: boolean
 }
@@ -25,11 +36,21 @@ export function parseCheckoutRequest(
   if (!configured[provider]) {
     return { ok: false, status: 503, message: 'Ese medio de pago no está disponible ahora.' }
   }
+  const remindIfUnpaid = b.remindIfUnpaid === true
+  if (b.period === 'month') {
+    // A subscription is a fixed plan: only the monthly prices, never a free amount.
+    const amount = typeof b.amount === 'number' ? b.amount : Number.NaN
+    const plan = Number.isFinite(amount)
+      ? monthlyPlanForAmount(amount, AD_FREE_AMOUNTS[provider].currency)
+      : null
+    if (!plan) return { ok: false, status: 400, message: 'Elegí uno de los planes mensuales.' }
+    return { ok: true, value: { provider, amount, period: 'month', plan, remindIfUnpaid } }
+  }
   const amount = validateAmount(provider, b.amount)
   if (!amount.ok) return { ok: false, status: 400, message: amount.error }
   return {
     ok: true,
-    value: { provider, amount: amount.amount, remindIfUnpaid: b.remindIfUnpaid === true },
+    value: { provider, amount: amount.amount, period: 'once', plan: null, remindIfUnpaid },
   }
 }
 

@@ -4,6 +4,8 @@
 // order: it belongs to nobody yet, and the claim token returned once moves it to the account the
 // buyer signs in with afterwards (POST /api/me/ad-free/claim). Asking for an account before showing
 // the payment page lost most buyers (docs/superpowers/specs/2026-12-09-aporte-conversion-design.md).
+// A monthly donation (`period: 'month'`) is the exception: a subscription needs an account to be
+// seen and cancelled from, so it is refused without one.
 import { randomBytes } from 'node:crypto'
 import { AdFreeOrderModel } from '../../../models/AdFreeOrder'
 import { AD_FREE_AMOUNTS } from '../../../../utils/adFree'
@@ -12,8 +14,12 @@ import { newClaimToken } from '../../../utils/adFreeStore'
 import { carContactRateOk } from '../../../utils/carContacts'
 import { parseCheckoutRequest } from '../../../utils/adFreeCheckout'
 import { connectDb } from '../../../utils/db'
-import { createMpPreference, mpConfigured } from '../../../utils/mercadoPago'
-import { createPpOrder, ppConfigured } from '../../../utils/paypal'
+import {
+  createMpPreference,
+  createMpSubscriptionPlan,
+  mpConfigured,
+} from '../../../utils/mercadoPago'
+import { createPpOrder, createPpSubscription, ppConfigured } from '../../../utils/paypal'
 
 const MAX_ORDERS_PER_HOUR = 10
 // Guest orders are counted per IP in this worker (two workers: twice this at most).
@@ -30,7 +36,13 @@ export default defineEventHandler(async event => {
   if (parsed.ok === false) {
     throw createError({ statusCode: parsed.status, statusMessage: parsed.message })
   }
-  const { provider, amount, remindIfUnpaid } = parsed.value
+  const { provider, amount, remindIfUnpaid, period, plan } = parsed.value
+  if (period === 'month' && !user) {
+    throw createError({
+      statusCode: 401,
+      statusMessage: 'Para aportar todos los meses, iniciá sesión: así lo ves y lo cancelás acá.',
+    })
+  }
 
   await connectDb()
   const ip = getRequestIP(event, { xForwardedFor: true }) ?? 'anon'
@@ -55,6 +67,8 @@ export default defineEventHandler(async event => {
     provider,
     amount,
     currency: AD_FREE_AMOUNTS[provider].currency,
+    period,
+    plan,
     providerRef: null,
     // A guest order has nobody to write to: the box only shows with an account, and only an account
     // with an address can ask for it.
@@ -66,9 +80,16 @@ export default defineEventHandler(async event => {
 
   try {
     const created =
-      provider === 'mercadopago'
-        ? await createMpPreference(order, { email: user?.email ?? null, siteUrl })
-        : await createPpOrder(order, { siteUrl })
+      period === 'month' && plan
+        ? provider === 'mercadopago'
+          ? await createMpSubscriptionPlan(
+              { _id: order._id, amount: order.amount, currency: order.currency, plan },
+              { siteUrl }
+            )
+          : await createPpSubscription(order, { siteUrl })
+        : provider === 'mercadopago'
+          ? await createMpPreference(order, { email: user?.email ?? null, siteUrl })
+          : await createPpOrder(order, { siteUrl })
     await AdFreeOrderModel.updateOne({ _id: order._id }, { $set: { providerRef: created.id } })
     // The token is answered once and never stored in clear: the tab keeps it for the claim.
     return { orderId: order._id, url: created.url, ...(claim ? { claimToken: claim.token } : {}) }

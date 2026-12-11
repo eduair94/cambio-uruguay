@@ -9,6 +9,7 @@ import {
   sessionVerdict,
   type AdFreeCurrency,
   type AdFreeHint,
+  type AdFreePlan,
   type AdFreeProvider,
   type AdFreeTier,
   type DonationStatus,
@@ -31,6 +32,18 @@ export interface AdFreeSummary {
     status: DonationStatus
     approvedAt: string | null
     createdAt: string
+    /** 1 for a monthly charge, 12 for a one-off donation. */
+    months?: number
+  }[]
+  /** Monthly donations still on (pending, active or paused), by their order. */
+  subscriptions?: {
+    orderId: string
+    provider: AdFreeProvider
+    plan: AdFreePlan
+    amount: number
+    currency: AdFreeCurrency
+    status: 'pending' | 'active' | 'paused' | 'cancelled'
+    nextChargeAt: string | null
   }[]
 }
 

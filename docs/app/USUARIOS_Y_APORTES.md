@@ -129,6 +129,9 @@ demás:
 6. **Aporte mensual** como opción además del pago único: los aportes recurrentes suman más en el año
    que los únicos (Wikipedia, NPR). Necesita suscripciones de Mercado Pago y el permiso de
    Subscriptions en la app de PayPal, que hoy no tiene.
+   *Hecho el 11/12/2026: «Todos los meses» en `/cuenta/sin-publicidad` (Lector $ 49 / US$ 2, Completo
+   $ 99 / US$ 4, Empresa $ 299 / US$ 9), con cuenta, cancelable desde la página. Ver
+   `docs/app/SIN_PUBLICIDAD.md`, «Aporte mensual».*
 7. **Agradecer y mostrar a quién sostiene el sitio**: el correo de gracias ya existe; un recuento real
    de aportantes («lo sostienen N personas») sólo cuando N sale de la base y no es chico.
 8. **Diciembre**: el aguinaldo y el fin de año concentran las donaciones en línea. Un pedido de

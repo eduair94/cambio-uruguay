@@ -1232,6 +1232,10 @@ export default defineNuxtConfig({
       // 13:40 UTC = 10:40 Uruguay: los avisos de que vence el aporte (30 y 3 días antes) y el único
       // correo de un pago que no se completó, si la persona lo pidió (server/tasks/adfree/reminders.ts).
       '40 13 * * *': ['adfree:reminders'],
+      // 01:29 y 13:29 UTC: cada aporte mensual se vuelve a preguntar al medio de pago, la red para
+      // un cobro cuyo aviso no llegó; la de las 13:29 corre antes de los avisos de vencimiento
+      // (server/tasks/adfree/subscriptions.ts). Los dos workers la corren: cada paso es idempotente.
+      '29 1,13 * * *': ['adfree:subscriptions'],
       // Cada 30 min (:17, :47): la lista de promociones de Brevo sigue a los permisos guardados.
       // Inerte sin la clave de Brevo que deja la CI (server/tasks/marketing/brevo-sync.ts).
       '17,47 * * * *': ['marketing:brevo-sync'],

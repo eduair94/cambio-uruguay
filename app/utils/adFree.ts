@@ -4,7 +4,8 @@
 // how approved donations add up to a period, and how a page load decides whether this viewer gets
 // ads. Shared by the server (server/utils/adFreeStore.ts) and the client (plugins/ad-free.client.ts).
 // Decided 2026-11-23: one donation = twelve months, no renewal; suggested amounts plus a free amount
-// above a minimum; Mercado Pago in pesos and PayPal in dollars.
+// above a minimum; Mercado Pago in pesos and PayPal in dollars. Since 2026-12-11 a plan can also be
+// paid every month (a subscription): each monthly charge is a donation of one month for its plan.
 
 export type AdFreeProvider = 'mercadopago' | 'paypal'
 export type AdFreeCurrency = 'UYU' | 'USD'
@@ -12,6 +13,9 @@ export type DonationStatus =
   'pending' | 'approved' | 'rejected' | 'cancelled' | 'refunded' | 'charged_back'
 
 export const AD_FREE_MONTHS = 12
+
+/** `once`: one payment for AD_FREE_MONTHS; `month`: a subscription charged every month. */
+export type AdFreePeriod = 'once' | 'month'
 
 export interface AdFreeAmounts {
   currency: AdFreeCurrency
@@ -39,6 +43,34 @@ export const AD_FREE_PLAN_MIN: Readonly<
 
 /** Cheapest first. */
 export const AD_FREE_PLAN_ORDER: readonly AdFreePlan[] = ['lector', 'completo', 'empresa']
+
+/**
+ * The monthly price of each plan, decided by the owner on 2026-12-11. Twelve of them cost two to
+ * three times the one-off payment on purpose: paying once stays the cheap option, paying monthly
+ * lowers the first step. Only these amounts: a subscription is a fixed plan, never a free amount.
+ */
+export const AD_FREE_MONTHLY_PRICE: Readonly<
+  Record<AdFreePlan, Readonly<Record<AdFreeCurrency, number>>>
+> = Object.freeze({
+  lector: Object.freeze({ UYU: 49, USD: 2 }),
+  completo: Object.freeze({ UYU: 99, USD: 4 }),
+  empresa: Object.freeze({ UYU: 299, USD: 9 }),
+})
+
+/**
+ * Days a monthly period lasts past its month: a charge that fails is retried by the provider over
+ * a few days, and the reader must not see ads while it is. Added once, at the end of the chain.
+ */
+export const AD_FREE_MONTHLY_GRACE_DAYS = 5
+
+/** The plan a monthly amount pays for, or null if it is not one of the monthly prices. */
+export function monthlyPlanForAmount(amount: number, currency: AdFreeCurrency): AdFreePlan | null {
+  const cents = Math.round(amount * 100)
+  return (
+    AD_FREE_PLAN_ORDER.find(p => Math.round(AD_FREE_MONTHLY_PRICE[p][currency] * 100) === cents) ??
+    null
+  )
+}
 
 // The suggested amounts ARE the plans' prices, cheapest first, and the minimum is the Lector plan's
 // (2026-12-09, docs/superpowers/specs/2026-12-09-aporte-conversion-design.md).
@@ -116,21 +148,35 @@ export function addMonths(date: Date, months: number): Date {
   return out
 }
 
+/** What a donation adds to the chain: AD_FREE_MONTHS for a one-off payment, one for a monthly one. */
+export interface ChainDonation {
+  approvedAt: Date
+  /** 1 for a monthly charge; anything else (or nothing: the donations before 2026-12-11) is twelve. */
+  months?: number | null
+}
+
+const monthsOf = (d: { months?: number | null }) => (d.months === 1 ? 1 : AD_FREE_MONTHS)
+
+const addDays = (date: Date, days: number) => new Date(date.getTime() + days * 86_400_000)
+
 /**
  * The end of the ad-free period the approved donations add up to: each one starts when it was
- * approved or when the previous one ends, whichever is later, and adds AD_FREE_MONTHS.
+ * approved or when the previous one ends, whichever is later, and adds its months. When the chain
+ * ends on a monthly charge it lasts AD_FREE_MONTHLY_GRACE_DAYS more, for the next charge's retries.
  */
-export function computeAdFreeUntil(approved: { approvedAt: Date }[]): Date | null {
+export function computeAdFreeUntil(approved: ChainDonation[]): Date | null {
   const sorted = approved
-    .map(d => new Date(d.approvedAt))
-    .filter(d => !Number.isNaN(d.getTime()))
-    .sort((a, b) => a.getTime() - b.getTime())
+    .map(d => ({ at: new Date(d.approvedAt), months: monthsOf(d) }))
+    .filter(d => !Number.isNaN(d.at.getTime()))
+    .sort((a, b) => a.at.getTime() - b.at.getTime())
   let until: Date | null = null
-  for (const approvedAt of sorted) {
-    const start: Date = until && until > approvedAt ? until : approvedAt
-    until = addMonths(start, AD_FREE_MONTHS)
+  let lastMonths = AD_FREE_MONTHS
+  for (const d of sorted) {
+    const start: Date = until && until > d.at ? until : d.at
+    until = addMonths(start, d.months)
+    lastMonths = d.months
   }
-  return until
+  return until && lastMonths === 1 ? addDays(until, AD_FREE_MONTHLY_GRACE_DAYS) : until
 }
 
 export function isAdFreeActive(until: Date | string | null | undefined, now = new Date()): boolean {
@@ -172,12 +218,17 @@ export interface TierDonation {
   amount: number
   currency: AdFreeCurrency
   approvedAt: Date | string
+  /** 1 for a monthly charge (it gives its `plan` for its month and is not added up). */
+  months?: number | null
+  /** The plan a monthly charge paid for. */
+  plan?: AdFreePlan | null
 }
 
 /**
- * Until when the donations keep the account at or above `min`, or null if they do not. For each
- * currency, the newest donations are added until they reach the threshold; the oldest of that set
- * decides the end (it leaves the twelve-month window first). The later of the two currencies wins.
+ * Until when the donations keep the account at or above `min`, or null if they do not. One-off
+ * donations: for each currency, the newest are added until they reach the threshold; the oldest of
+ * that set decides the end (it leaves the twelve-month window first). A monthly charge is not added
+ * up: it gives the plan it paid for, for its month (plus the grace days). The latest end wins.
  */
 export function tierUntil(
   approved: TierDonation[],
@@ -185,11 +236,23 @@ export function tierUntil(
   now = new Date()
 ): Date | null {
   let best: Date | null = null
+  const consider = (end: Date) => {
+    if (end.getTime() > now.getTime() && (!best || end > best)) best = end
+  }
+  const valid = approved
+    .filter(d => Number.isFinite(d.amount) && d.amount > 0)
+    .map(d => ({ ...d, at: new Date(d.approvedAt) }))
+    .filter(d => !Number.isNaN(d.at.getTime()) && d.at.getTime() <= now.getTime())
+  for (const d of valid) {
+    if (d.months !== 1 || !d.plan) continue
+    // The monthly plan reaches `min` when its own one-off threshold does.
+    if (AD_FREE_PLAN_MIN[d.plan][d.currency] >= min[d.currency]) {
+      consider(addDays(addMonths(d.at, 1), AD_FREE_MONTHLY_GRACE_DAYS))
+    }
+  }
   for (const currency of Object.keys(min) as AdFreeCurrency[]) {
-    const dated = approved
-      .filter(d => d.currency === currency && Number.isFinite(d.amount) && d.amount > 0)
-      .map(d => ({ amount: d.amount, at: new Date(d.approvedAt) }))
-      .filter(d => !Number.isNaN(d.at.getTime()) && d.at.getTime() <= now.getTime())
+    const dated = valid
+      .filter(d => d.currency === currency && d.months !== 1)
       .sort((a, b) => b.at.getTime() - a.at.getTime())
     // Cents, so 49,99 + 0,01 reaches 50 exactly.
     const threshold = Math.round(min[currency] * 100)
@@ -197,8 +260,7 @@ export function tierUntil(
     for (const d of dated) {
       sum += Math.round(d.amount * 100)
       if (sum < threshold) continue
-      const end = addMonths(d.at, AD_FREE_MONTHS)
-      if (end.getTime() > now.getTime() && (!best || end > best)) best = end
+      consider(addMonths(d.at, AD_FREE_MONTHS))
       break
     }
   }

@@ -1,10 +1,14 @@
 // PayPal Orders API v2 for the ad-free donation, over REST (no JS SDK on the page): the server
 // creates the order, the browser approves it on paypal.com and comes back, and the server captures
 // it. A webhook covers the person who closes the tab before coming back (CHECKOUT.ORDER.APPROVED →
-// capture) and refunds/reversals afterwards.
+// capture) and refunds/reversals afterwards. A monthly donation is a Subscriptions API subscription
+// to one billing plan per monthly price (made on first use and kept in `adfreeproviderplans`),
+// carrying our order id as `custom_id`.
 import type { AdFreeOrderDoc } from '../models/AdFreeOrder'
-import { AD_FREE_MONTHS } from '../../utils/adFree'
+import { AdFreeProviderPlanModel } from '../models/AdFreeProviderPlan'
+import { AD_FREE_MONTHS, type AdFreeCurrency } from '../../utils/adFree'
 import { ppVerifyBody } from './adFreeMapping'
+import { connectDb } from './db'
 
 interface PaypalConfig {
   paypalClientId?: string
@@ -156,6 +160,130 @@ export async function reconcilePpOrder(
 
 export function getPpCapture(captureId: string): Promise<Record<string, any>> {
   return call(`/v2/payments/captures/${encodeURIComponent(captureId)}`)
+}
+
+// ── Subscriptions (monthly donations) ─────────────────────────────────────────────────────────
+
+/** A provider object made once and remembered; the request id makes a concurrent create return
+ * the same object instead of a second one. */
+async function remembered(key: string, create: () => Promise<string>): Promise<string> {
+  await connectDb()
+  const known = await AdFreeProviderPlanModel.findById(key, { providerId: 1 }).lean()
+  if (known?.providerId) return known.providerId
+  const providerId = await create()
+  await AdFreeProviderPlanModel.updateOne(
+    { _id: key },
+    { $setOnInsert: { providerId } },
+    { upsert: true }
+  )
+  const stored = await AdFreeProviderPlanModel.findById(key, { providerId: 1 }).lean()
+  return stored?.providerId ?? providerId
+}
+
+function ppProduct(): Promise<string> {
+  return remembered('pp:product', async () => {
+    const res = await call<{ id: string }>('/v1/catalogs/products', {
+      method: 'POST',
+      requestId: 'adfree-product-v1',
+      body: {
+        name: 'Cambio Uruguay sin anuncios',
+        description: 'Aporte mensual a Cambio Uruguay',
+        type: 'SERVICE',
+      },
+    })
+    if (!res?.id) throw new Error('PayPal did not return a product')
+    return res.id
+  })
+}
+
+/** The billing plan for one monthly price (`4.00 USD` every month, until cancelled). */
+export function ppMonthlyPlan(amount: number, currency: AdFreeCurrency): Promise<string> {
+  const value = amount.toFixed(2)
+  return remembered(`pp:plan:${currency}:${value}`, async () => {
+    const product = await ppProduct()
+    const res = await call<{ id: string }>('/v1/billing/plans', {
+      method: 'POST',
+      requestId: `adfree-plan-${currency}-${value}-v1`,
+      body: {
+        product_id: product,
+        name: `Aporte mensual ${currency} ${value}`,
+        status: 'ACTIVE',
+        billing_cycles: [
+          {
+            frequency: { interval_unit: 'MONTH', interval_count: 1 },
+            tenure_type: 'REGULAR',
+            sequence: 1,
+            total_cycles: 0,
+            pricing_scheme: { fixed_price: { value, currency_code: currency } },
+          },
+        ],
+        payment_preferences: { auto_bill_outstanding: true, payment_failure_threshold: 2 },
+      },
+    })
+    if (!res?.id) throw new Error('PayPal did not return a plan')
+    return res.id
+  })
+}
+
+export async function createPpSubscription(
+  order: Pick<AdFreeOrderDoc, '_id' | 'amount' | 'currency'>,
+  opts: { siteUrl: string }
+): Promise<{ id: string; url: string }> {
+  const back = `${opts.siteUrl}/cuenta/sin-publicidad?orden=${encodeURIComponent(order._id)}`
+  const planId = await ppMonthlyPlan(order.amount, order.currency)
+  const res = await call<{ id: string; links?: { rel: string; href: string }[] }>(
+    '/v1/billing/subscriptions',
+    {
+      method: 'POST',
+      requestId: `adfree-sub-${order._id}`,
+      body: {
+        plan_id: planId,
+        custom_id: order._id,
+        application_context: {
+          brand_name: 'Cambio Uruguay',
+          shipping_preference: 'NO_SHIPPING',
+          user_action: 'SUBSCRIBE_NOW',
+          return_url: back,
+          cancel_url: `${back}&cancelado=1`,
+        },
+      },
+    }
+  )
+  const url = res.links?.find(l => l.rel === 'approve')?.href
+  if (!res.id || !url) throw new Error('PayPal did not return an approval link')
+  return { id: res.id, url }
+}
+
+export function getPpSubscription(id: string): Promise<Record<string, any>> {
+  return call(`/v1/billing/subscriptions/${encodeURIComponent(id)}`)
+}
+
+/**
+ * The charges of one subscription since it was made (PayPal asks for a window). PayPal answers 404
+ * for a subscription that has none yet (measured 2026-12-11): that is an empty list, not a failure.
+ */
+export async function listPpSubscriptionTransactions(
+  id: string,
+  since: Date
+): Promise<Record<string, any>[]> {
+  const start = new Date(since.getTime() - 86_400_000).toISOString()
+  const end = new Date(Date.now() + 86_400_000).toISOString()
+  try {
+    const res = await call<{ transactions?: Record<string, any>[] }>(
+      `/v1/billing/subscriptions/${encodeURIComponent(id)}/transactions?start_time=${encodeURIComponent(start)}&end_time=${encodeURIComponent(end)}`
+    )
+    return Array.isArray(res?.transactions) ? res.transactions : []
+  } catch (error: any) {
+    if ((error?.statusCode ?? error?.status) === 404) return []
+    throw error
+  }
+}
+
+export async function cancelPpSubscription(id: string): Promise<void> {
+  await call(`/v1/billing/subscriptions/${encodeURIComponent(id)}/cancel`, {
+    method: 'POST',
+    body: { reason: 'Cancelado por la persona desde cambio-uruguay.com' },
+  })
 }
 
 /**

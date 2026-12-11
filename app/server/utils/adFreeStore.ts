@@ -8,6 +8,7 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { AdFreeDonationModel } from '../models/AdFreeDonation'
 import { AdFreeOrderModel } from '../models/AdFreeOrder'
+import { AdFreeSubscriptionModel, type SubscriptionStatus } from '../models/AdFreeSubscription'
 import { UserModel } from '../models/User'
 import {
   adFreeTier,
@@ -17,6 +18,7 @@ import {
   formatAdFreeAmount,
   isAdFreeActive,
   type AdFreeCurrency,
+  type AdFreePlan,
   type AdFreeProvider,
   type AdFreeTier,
   type DonationStatus,
@@ -36,6 +38,19 @@ export interface AdFreeDonationSummary {
   status: DonationStatus
   approvedAt: string | null
   createdAt: string
+  /** 1 for a monthly charge, 12 for a one-off donation. */
+  months: number
+}
+
+/** A monthly subscription, by its order (never a provider id): what the cancel button sends. */
+export interface AdFreeSubscriptionSummary {
+  orderId: string
+  provider: AdFreeProvider
+  plan: AdFreePlan
+  amount: number
+  currency: AdFreeCurrency
+  status: SubscriptionStatus
+  nextChargeAt: string | null
 }
 
 export interface AdFreeSummary {
@@ -50,6 +65,8 @@ export interface AdFreeSummary {
   /** Until when the account stays Completo or above; null if it is not (or is a site owner's). */
   completoUntil: string | null
   donations: AdFreeDonationSummary[]
+  /** Subscriptions that still charge or could (pending, active, paused), newest first. */
+  subscriptions: AdFreeSubscriptionSummary[]
 }
 
 const COMPLIMENTARY_UNTIL = '2099-12-31T23:59:59.000Z'
@@ -70,9 +87,11 @@ export function sessionIsComplimentary(user: {
 export async function recomputeUser(uid: string): Promise<Date | null> {
   const approved = await AdFreeDonationModel.find(
     { uid, status: 'approved', approvedAt: { $ne: null } },
-    { approvedAt: 1 }
+    { approvedAt: 1, months: 1 }
   ).lean()
-  const until = computeAdFreeUntil(approved.map(d => ({ approvedAt: d.approvedAt as Date })))
+  const until = computeAdFreeUntil(
+    approved.map(d => ({ approvedAt: d.approvedAt as Date, months: d.months }))
+  )
   await UserModel.updateOne({ _id: uid }, { $set: { adFreeUntil: until } }, { upsert: true })
   return until
 }
@@ -86,9 +105,13 @@ export async function adFreeSummary(
   opts: { complimentary?: boolean } = {}
 ): Promise<AdFreeSummary> {
   await connectDb()
-  const [user, donations] = await Promise.all([
+  const [user, donations, subscriptions] = await Promise.all([
     UserModel.findById(uid, { adFreeUntil: 1 }).lean(),
     AdFreeDonationModel.find({ uid }).sort({ createdAt: -1 }).limit(50).lean(),
+    AdFreeSubscriptionModel.find({ uid, status: { $ne: 'cancelled' } })
+      .sort({ createdAt: -1 })
+      .limit(5)
+      .lean(),
   ])
   const until = user?.adFreeUntil ? new Date(user.adFreeUntil) : null
   const complimentary = Boolean(opts.complimentary)
@@ -96,7 +119,13 @@ export async function adFreeSummary(
   // The newest fifty are enough: a threshold is reached with one or two donations.
   const approved = donations
     .filter(d => d.status === 'approved' && d.approvedAt)
-    .map(d => ({ amount: d.amount, currency: d.currency, approvedAt: d.approvedAt as Date }))
+    .map(d => ({
+      amount: d.amount,
+      currency: d.currency,
+      approvedAt: d.approvedAt as Date,
+      months: d.months,
+      plan: d.plan,
+    }))
   const empresa = empresaUntil(approved)
   const completo = completoUntil(approved)
   return {
@@ -114,6 +143,16 @@ export async function adFreeSummary(
       status: d.status,
       approvedAt: d.approvedAt ? new Date(d.approvedAt).toISOString() : null,
       createdAt: new Date(d.createdAt).toISOString(),
+      months: d.months === 1 ? 1 : 12,
+    })),
+    subscriptions: subscriptions.map(s => ({
+      orderId: s.orderId,
+      provider: s.provider,
+      plan: s.plan,
+      amount: s.amount,
+      currency: s.currency,
+      status: s.status,
+      nextChargeAt: s.nextChargeAt ? new Date(s.nextChargeAt).toISOString() : null,
     })),
   }
 }
@@ -151,8 +190,14 @@ export async function applyProviderPayment(
         // A guest order keeps the payer's address, to be claimed by a verified session later.
         ...(order.uid === null && p.payerEmail ? { payerEmail: p.payerEmail } : {}),
       },
-      $setOnInsert: { orderId: order._id, uid: order.uid, provider: p.provider, approvedAt: null },
-      // A guest order keeps the payer's address to be claimed by a verified session later.
+      $setOnInsert: {
+        orderId: order._id,
+        uid: order.uid,
+        provider: p.provider,
+        approvedAt: null,
+        months: p.months ?? 12,
+        plan: p.plan ?? null,
+      },
     },
     { upsert: true, returnDocument: 'before', projection: { status: 1 } }
   ).lean()
@@ -287,11 +332,19 @@ async function notify(
     // Plain words only: sendTelegram uses Markdown and nothing here needs it.
     const text =
       kind === 'approved'
-        ? `Nuevo aporte sin anuncios: ${formatAdFreeAmount(p.amount, p.currency)} por ${provider}${uid ? '' : ' (sin cuenta todavía)'}.`
+        ? `${p.months === 1 ? 'Cobro mensual' : 'Nuevo aporte'} sin anuncios: ${formatAdFreeAmount(p.amount, p.currency)} por ${provider}${uid ? '' : ' (sin cuenta todavía)'}.`
         : `Aporte sin anuncios devuelto o desconocido (${p.status}): ${formatAdFreeAmount(p.amount, p.currency)} por ${provider}.`
     await sendTelegram(adminChatId, text.replace(/[_*`[\]]/g, ''))
   }
   if (kind !== 'approved' || !uid) return
+  // A subscription thanks once, for its first charge: a mail every month would be noise.
+  if (p.months === 1) {
+    const charges = await AdFreeDonationModel.countDocuments({
+      orderId: p.orderId,
+      approvedAt: { $ne: null },
+    })
+    if (charges > 1) return
+  }
   await sendThanks(uid, p.amount, p.currency, p.provider, until)
 }
 

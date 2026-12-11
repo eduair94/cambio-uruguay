@@ -1,5 +1,5 @@
 import mongoose, { Schema, type Model } from 'mongoose'
-import type { AdFreeCurrency, AdFreeProvider } from '../../utils/adFree'
+import type { AdFreeCurrency, AdFreePeriod, AdFreePlan, AdFreeProvider } from '../../utils/adFree'
 
 /**
  * One click on «Aportar»: what the person asked to pay, before any provider said anything. Its
@@ -18,7 +18,12 @@ export interface AdFreeOrderDoc {
   provider: AdFreeProvider
   amount: number
   currency: AdFreeCurrency
-  /** Mercado Pago preference id / PayPal order id, once the provider created it. */
+  /** `month`: a subscription (only with an account); `once` (or missing): a one-off payment. */
+  period: AdFreePeriod
+  /** The plan a subscription pays for, from AD_FREE_MONTHLY_PRICE; null for a one-off payment. */
+  plan: AdFreePlan | null
+  /** Mercado Pago preference id / PayPal order id, once the provider created it. For a
+   * subscription: the Mercado Pago plan made for this order / the PayPal subscription id. */
   providerRef: string | null
   /** Last time this order was reconciled against the provider (throttles the fallback check). */
   checkedAt: Date | null
@@ -39,6 +44,8 @@ const AdFreeOrderSchema = new Schema<AdFreeOrderDoc>(
     provider: { type: String, required: true, enum: ['mercadopago', 'paypal'] },
     amount: { type: Number, required: true },
     currency: { type: String, required: true, enum: ['UYU', 'USD'] },
+    period: { type: String, default: 'once', enum: ['once', 'month'] },
+    plan: { type: String, default: null, enum: ['lector', 'completo', 'empresa', null] },
     providerRef: { type: String, default: null, index: true, sparse: true },
     checkedAt: { type: Date, default: null },
     remindIfUnpaid: { type: Boolean, default: false },
