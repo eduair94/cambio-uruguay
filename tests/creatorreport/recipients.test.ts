@@ -59,7 +59,7 @@ describe("destinatarios del informe", () => {
     expect(read("scripts/tidy-root.mjs")).toContain('"creator_report.json"');
     const deploy = read("scripts/deploy-backend.sh");
     expect(deploy).toContain("CREATOR_REPORT_CONFIG=*)");
-    expect(deploy).toContain('secret_file="$REPO_DIR/creator_report.json"');
+    expect(deploy).toContain('write_ci_secret creator_report.json "$secret_json"');
     const workflow = read(".github/workflows/deploy.yml");
     expect(workflow).toContain("CREATOR_REPORT_CONFIG: ${{ secrets.CREATOR_REPORT_CONFIG }}");
     expect(workflow).toMatch(/printf 'CREATOR_REPORT_CONFIG=%s\\n'/);
