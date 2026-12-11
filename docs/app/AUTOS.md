@@ -222,8 +222,13 @@ dedupe entre fuentes:
   32 copias en Facebook, 109 en Mercado Libre, 1 en Julio, ninguna en las otras webs.
 - **Facebook sin kilometraje**: el mismo título palabra por palabra, el mismo precio y moneda, el mismo
   departamento (y barrio si los dos lo dicen), un título de tres palabras o más («Peugeot 208» lo
-  escriben también desconocidos) y ningún vendedor distinto. Mismo vendedor solo no alcanza: una
-  automotora tiene un Saveiro a 10.990 y un Saveiro Cross a 15.490, los dos 2018.
+  escriben también desconocidos). Mismo vendedor solo no alcanza: una automotora tiene un Saveiro a
+  10.990 y un Saveiro Cross a 15.490, los dos 2018.
+- **El mismo texto desde otra cuenta de Facebook**: la automotora publica también desde los perfiles
+  de sus vendedores (el mismo teléfono en el texto de cuatro cuentas; 452 grupos de 2 a 8 cuentas el
+  11/12/2026). Sólo si el título dice tres palabras propias además del año, la marca y el modelo:
+  «Kia Picanto 2017» a 7.500 desde dos cuentas pueden ser dos Picanto, «Saveiro Cross vendo permuto
+  financio» a 15.490 es uno. Con kilometrajes distintos, nunca.
 - Dos versiones distintas son dos autos, coincida lo que coincida.
 
 Queda la copia más vieja entre las que se vieron el último día (su enlace es el que ya circula), con la
