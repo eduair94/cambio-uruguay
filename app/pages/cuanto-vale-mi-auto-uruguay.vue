@@ -24,7 +24,8 @@
       </p>
       <VAlert type="info" variant="outlined" density="comfortable">
         Es lo que se <strong>pide</strong>, no lo que se paga. Si vendés a una automotora que te lo
-        toma, la oferta va a ser menor que estos números: ellos también lo tienen que vender.
+        toma, la oferta va a ser menor que estos números: ellos también lo tienen que vender. Debajo
+        del resultado calculamos cuánto menor, renglón por renglón.
       </VAlert>
     </header>
 
@@ -268,6 +269,25 @@
             :car="appraisal.subject"
             class="valuation-panel mt-6"
           />
+
+          <CarsDealerOffer
+            id="automotora"
+            :seller="{
+              offer: appraisal.dealerOffer,
+              askingUsd: query.priceUsd,
+              model: `${appraisal.market.brand} ${appraisal.market.model}`,
+            }"
+            class="valuation-panel valuation-dealer mt-6"
+          >
+            <CarsSellRequestForm
+              class="mt-6"
+              :market-slug="appraisal.market.slug"
+              :year="appraisal.subject.year"
+              :km="query.km"
+              :version="query.version"
+              :expected-usd="query.priceUsd"
+            />
+          </CarsDealerOffer>
 
           <section v-if="appraisal.comparables.length" class="mt-8" data-testid="valuation-similar">
             <h2 class="text-h6 mb-1">
@@ -684,6 +704,9 @@ useHead({
   border: 1px solid rgba(var(--v-border-color), 0.2);
   border-radius: 12px;
   padding: 20px;
+}
+.valuation-dealer {
+  scroll-margin-top: 80px;
 }
 .valuation-panel {
   border: 1px solid rgba(var(--v-border-color), 0.2);

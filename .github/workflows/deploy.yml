@@ -513,6 +513,9 @@ jobs:
               - 'classes/autos/declaredCosts.ts'
               - 'classes/autos/ownership.ts'
               - 'classes/autos/size.ts'
+              # carDealerOfferParity.test.ts corre la oferta de automotora del backend contra la del app
+              - 'classes/autos/dealerOffer.ts'
+              - 'tests/autos/dealerOfferFixtures.ts'
             backendContracts:
               - 'app/utils/**'
               # La copia del MCP de la regla de "fuera de mercado": tests/market_outlier_parity.test.ts

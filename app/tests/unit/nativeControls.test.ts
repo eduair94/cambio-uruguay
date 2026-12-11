@@ -67,6 +67,10 @@ const KEEP: Readonly<Record<Kind, Readonly<Record<string, readonly [number, stri
       1,
       'Campo trampa para bots (name="website", tabindex="-1", oculto): una persona nunca lo ve ni lo llena.',
     ],
+    'components/cars/SellRequestForm.vue': [
+      1,
+      'Campo trampa para bots (name="website", tabindex="-1", oculto): una persona nunca lo ve ni lo llena.',
+    ],
     'components/emprendimientos/EmprendimientosForm.vue': [
       1,
       'Campo trampa para bots (name="website", tabindex="-1", oculto): una persona nunca lo ve ni lo llena.',

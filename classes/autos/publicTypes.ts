@@ -233,6 +233,68 @@ export interface PublicCarCostBase {
   insuranceAdverts: number;
 }
 
+/** Dónde está y qué es un daño visto en una foto (lista cerrada en classes/autos/llm/vision.ts). */
+export type PublicCarDamageZone =
+  | "paragolpes_delantero" | "paragolpes_trasero" | "capot" | "techo" | "baul" | "puerta" | "guardabarros"
+  | "lateral" | "zocalo" | "optica" | "parabrisas" | "vidrio" | "espejo" | "llanta" | "interior" | "tablero" | "motor";
+export type PublicCarDamageKind =
+  | "abolladura" | "rayon" | "pintura" | "oxido" | "rotura" | "pieza_faltante" | "vidrio_roto" | "desgaste"
+  | "golpe_estructural" | "airbag";
+/**
+ * Lo que una IA vio en las fotos del propio aviso: cada daño con LA FOTO que lo muestra, para que el
+ * lector la mire y juzgue. Nunca un rótulo ni texto libre del modelo. `items: []` con `damage:
+ * "ninguno"` = se miró y no se vio ninguno.
+ */
+export interface PublicCarPhotoInspection {
+  readAt: string;
+  photos: number;
+  damage: "ninguno" | "leve" | "grave" | "no_se_ve";
+  items: Array<{ picture: string; zone: PublicCarDamageZone; kind: PublicCarDamageKind; severity: "leve" | "grave" }>;
+}
+
+/**
+ * Qué tan cerca está lo que pide el aviso de lo que pagaría una automotora: "debajo" = pide menos que
+ * eso; "cerca" = hasta 10 % arriba; "negociable" = hasta 25 %; "lejos" = más.
+ */
+export type PublicCarDealerFit = "debajo" | "cerca" | "negociable" | "lejos";
+/**
+ * Cuánto pagaría una automotora por el auto: una ESTIMACIÓN armada con lo medido en los avisos y tres
+ * supuestos declarados (margen, costo de capital, preparación base). Cada componente viaja para que
+ * la ficha muestre la cuenta entera (classes/autos/dealerOffer.ts).
+ */
+export interface PublicCarDealerOffer {
+  version: 1;
+  /** Dólares, redondeados a 100: `low` con el margen alto, `high` con el bajo. */
+  low: number;
+  mid: number;
+  high: number;
+  /** precio pedido / mid − 1. */
+  gap: number;
+  fit: PublicCarDealerFit;
+  /** El precio de mercado de ESTE auto: la mediana pedida de su cohorte limpia, corregida por sus km. */
+  value: { usd: number; basis: "version" | "year"; n: number; kmFactor: number | null };
+  /** Cuánto más pide una automotora que un particular por el mismo modelo y año (medido). */
+  dealerPremium: { share: number; basis: "model" | "market"; cohorts: number | null };
+  /** A cuánto la publicaría la automotora: valor × (1 + premio). */
+  listUsd: number;
+  /** Lo que se rebaja un aviso cuando se rebaja (medido), y a cuánto se vendería con eso. */
+  negotiationCut: number;
+  resaleUsd: number;
+  /** Días hasta venderlo: la rotación medida del mercado, o el supuesto si todavía no se mide. */
+  holding: { days: number; measured: boolean; monthlyRate: number; usd: number };
+  /** Preparación (lavado, service, detalles): base supuesta × índice de repuestos MEDIDO del modelo. */
+  preparation: { usd: number; baseUsd: number; partsIndex: number | null };
+  /**
+   * El daño visto en las fotos, valuado con lo que se pide de menos por los avisos que DECLARAN un daño
+   * así contra los mismos autos limpios. "sin_revisar" = las fotos todavía no se miraron.
+   */
+  damage: { level: "ninguno" | "leve" | "grave" | "sin_revisar"; share: number; adverts: number; usd: number };
+  /** El margen bruto que se le deja a la automotora (supuesto): `low` arma `high` y al revés. */
+  margin: { low: number; high: number };
+  /** El vendedor escribe que el precio se negocia ("negociable", "escucho ofertas"). */
+  saysNegotiable: boolean;
+}
+
 export interface PublicCarListing {
   key: string;
   source: PublicCarSource;
@@ -295,6 +357,10 @@ export interface PublicCarListing {
   specs: PublicCarSpecs | null;
   /** Hay un teléfono publicable para este aviso; se pide aparte, a /api/cars/contact/<key>. */
   hasContact?: boolean;
+  /** Cuánto pagaría una automotora y qué tan cerca está el precio pedido; ausente antes del 2026-12-11. */
+  dealerOffer?: PublicCarDealerOffer | null;
+  /** Los daños que se ven en las fotos del aviso, cada uno con su foto; sólo la sirve la ficha. */
+  photoInspection?: PublicCarPhotoInspection | null;
 }
 
 /** Un teléfono del vendedor: `value` se marca ("+59899123456", "08002525"), `display` se lee. */

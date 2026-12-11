@@ -41,6 +41,7 @@ import type {
 } from '../../utils/carsPublic'
 import { validCarAdvisorSnapshot } from '../../utils/carAdvisor'
 import { carOwnershipRow } from '../../utils/carOwnership'
+import { carDealerOfferRow, carPhotoInspectionRow } from '../../utils/carDealerOffer'
 import { validCarCare, type PublicCarCare } from '../../utils/carCare'
 import { validCarModelInfo, type PublicCarModelInfo } from '../../utils/carModelInfo'
 import { connectDb } from './db'
@@ -105,6 +106,9 @@ export const carFichaProjection: Record<string, 0 | 1> = {
   specs: 1,
   dimensions: 1,
   modelFacts: 1,
+  // «¿Cuánto pagaría una automotora?» con su cuenta y los daños de las fotos: sólo la ficha los muestra.
+  dealerOffer: 1,
+  photoInspection: 1,
 }
 
 const sourceOf = (value: unknown): PublicCarSource =>
@@ -408,6 +412,8 @@ export function publicCarRow(row: Record<string, any>): PublicCarListing {
     modelFacts: modelFactsOf(row.modelFacts),
     safety: safetyOf(row.safety),
     hasContact: row.hasContact === true,
+    dealerOffer: carDealerOfferRow(row.dealerOffer),
+    photoInspection: carPhotoInspectionRow(row.photoInspection, url => carSafePicture(source, url)),
   }
 }
 

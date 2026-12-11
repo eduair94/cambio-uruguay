@@ -16,6 +16,12 @@
           <NuxtLink to="/cuenta/sin-publicidad?plan=completo">plan Completo</NuxtLink> se ven
           enteros y se pueden descargar.
         </p>
+        <p class="lead-desk__intro">
+          Para automotoras: el filtro <strong>Precio vs. automotora</strong> deja sólo los
+          particulares que piden cerca de lo que pagaría una automotora por ese auto (la misma
+          estimación de cada ficha, con la cuenta a la vista), ordenados del más cercano al más
+          lejano.
+        </p>
       </template>
     </LeadDesk>
   </VContainer>

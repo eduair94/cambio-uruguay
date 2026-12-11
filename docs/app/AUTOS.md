@@ -642,7 +642,10 @@ primero los avisos nunca mirados y después los mirados con el esquema 1, que no
 misma regla que retira; hasta el 23/11 contaba también `matchesAdvert: false`, que no retira nada
 desde el 18/9), `odometerRead`, `kmRejected`, `rechecked` y `costUsd`.
 
-**La IA no publica, filtra.** Dos usos y ninguno más:
+**Hasta el 11/12/2026 la IA no publicaba, filtraba.** Desde esa fecha (esquema 3, pedido del dueño
+para «¿Cuánto pagaría una automotora?», abajo) hay un tercer uso, y es el único que publica: **cada
+daño que se ve, con la foto que lo muestra**. Ver «Lo que pagaría una automotora». Los dos usos de
+antes siguen igual:
 
 1. Retirar en silencio una oportunidad que sus propias fotos contradicen (`photo_damage`,
    `photo_catalog` y `photo_km` en `rejectedByDetail`). `photo_km` es el tablero que marca **mucho
@@ -658,6 +661,57 @@ equivocarse de un lado cuesta una oportunidad; del otro, difama a una persona cu
 están en el aviso. Sólo lo inequívoco descalifica: "no se ve" no retira nada y el daño leve tampoco.
 El esquema le prohíbe al modelo transcribir matrículas, teléfonos o cualquier texto de las fotos. Sin
 ningún modelo configurado el módulo es inerte y el resto del pipeline no cambia.
+
+## Lo que pagaría una automotora (2026-12-11)
+
+Cada ficha de `/autos-usados-uruguay/<key>` lleva **«¿Cuánto pagaría una automotora?»**
+(`components/cars/DealerOffer.vue`): un rango, qué tan lejos está lo que pide el aviso y la cuenta
+entera. **Nadie publica lo que paga una automotora**, así que no es una cifra observada sino una
+cuenta, y la ficha la muestra renglón por renglón con la marca de si sale de lo medido o de un
+supuesto. La hace `classes/autos/dealerOffer.ts` en `currency-autos` (campo `dealerOffer` del
+catálogo); el tasador la repite para un auto escrito a mano con `app/utils/carDealerOffer.ts`
+(`/api/cars/tasar` → `dealerOffer`), y `app/tests/unit/carDealerOfferParity.test.ts` exige que los dos
+lados den el mismo número y tengan la misma política.
+
+| renglón | de dónde sale |
+|---|---|
+| valor | mediana pedida de la cohorte limpia (versión → año, n ≥ 5), corregida por sus km con el coeficiente del informe (tope ±25 %) |
+| lo que publica una automotora | valor × (1 + lo que pide de más una automotora por el mismo modelo y año: `sellerGaps` del informe, del modelo o la mediana del sitio, acotado a 0–30 %) |
+| lo que termina cobrando | × (1 − recorte mediano de un aviso que baja, `negotiation`, con ≥ 50 cambios) |
+| daño de las fotos | grave: lo que se pide de menos por los avisos que declaran siniestro; leve: por los que declaran arreglos pendientes (`riskAnalysis.categories`, ≥ 10 medidos); sin esa medida, US$ 300 por daño × índice de repuestos. Un daño grave sin medida no lleva número |
+| espera | 1 % por mes (SUPUESTO) × días que tarda en irse un aviso (`rotation` cuando sea medible; mientras tanto 45 días, SUPUESTO) |
+| preparación | US$ 250 (SUPUESTO) × índice de repuestos del modelo (asesor, acotado 0,6–2,5) |
+| margen | 8–15 % (SUPUESTO): es el que hace el rango |
+
+Los tres supuestos (margen, tasa, base de preparación) están en `DEALER_OFFER_POLICY` y **se ajustan
+cuando se hable con las automotoras**. Un aviso con un riesgo declarado (deuda, papeles, choque,
+recupero…), con moneda deducida o sin cohorte no lleva número: lo que vale depende de lo que no está en
+el aviso. La distancia (`gap` = pide / punto medio − 1) se corta en `debajo` / `cerca` (≤ 10 %) /
+`negociable` (≤ 25 %) / `lejos`, y `saysNegotiable` lee «negociable», «escucho ofertas»… del título y la
+descripción, sin lo negado («precio firme», «no negociable»).
+
+**Las fotos (esquema 3 de la visión).** El modelo devuelve cada daño visible como
+`{foto, zona, tipo, gravedad}` con zona y tipo de **listas cerradas** (`CAR_DAMAGE_ZONES`,
+`CAR_DAMAGE_KINDS`, hasta 6); `damagesOf` lo ata a la URL de la foto y descarta lo que no ubica. Se
+publica en `photoInspection` sólo si las fotos son del auto (no de catálogo, `matchesAdvert` no falso)
+y cada foto pasa el filtro de host de su fuente. La ficha muestra la miniatura, «Abolladura en la
+puerta» y la gravedad, con la aclaración de que lo marcó una IA y puede equivocarse. **Nunca texto
+libre del modelo, nunca una conclusión** («chocado», «km adulterados»): la foto es la evidencia y el
+lector la mira. La cola de `currency-autos-detail` mira primero los baratos y los que declaran algo,
+y después los **particulares que piden hasta 1,2 veces la mediana**, que son los de la lista para
+automotoras.
+
+**Para automotoras** (`/contactos-autos-uruguay`): la mesa de contactos filtra por «Precio vs.
+automotora» (`fit`, cada escalón incluye los de abajo) y «Negociable», ordena por la distancia y la
+exporta en el CSV (`pagaria_automotora_usd`, `distancia_automotora`, `dice_negociable`).
+
+**Para quien vende** (`/cuanto-vale-mi-auto-uruguay`): debajo del resultado, lo que le pagaría una
+automotora y el formulario «¿Querés que automotoras te hagan una oferta?»
+(`components/cars/SellRequestForm.vue` → `POST /api/cars/sell-request`, prueba de trabajo, trampa y
+límite por IP). **Hoy el pedido sólo se guarda** (APP DB privada `carsellrequests`, con la oferta
+recalculada en el servidor) y le avisa al dueño por correo (contacto completo) y Telegram (sin
+teléfono): **no se le manda a ninguna automotora** hasta que el dueño hable con cada una, y el
+formulario lo dice antes de pedir el teléfono.
 
 ## Versiones: el vocabulario se mina del corpus
 

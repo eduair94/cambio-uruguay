@@ -10,6 +10,7 @@ import { carMarketSlugValid } from '../../../utils/cars'
 import type { PublicCarListing, PublicCarMarketSnapshot } from '../../../utils/carsPublic'
 import { carValuationRowKey, estimateCarValue } from '../../../utils/carsValuation'
 import { CarCatalogModel } from '../../models/CarCatalog'
+import { carDealerOfferFor } from '../../utils/carDealerOffer'
 import { loadCarInsight } from '../../utils/carInsight'
 import {
   carListingProjection,
@@ -84,8 +85,16 @@ export default defineEventHandler(async (event): Promise<CarAppraisalResponse> =
     priceUsd
   )
   const fresh = new Date(Date.now() - freshDays * 86_400_000).toISOString()
-  const [insight, peers] = await Promise.all([
+  const [insight, dealerOffer, peers] = await Promise.all([
     loadCarInsight(subject, market, freshDays, INSIGHT_TIMEOUT_MS),
+    carDealerOfferFor(market, {
+      year,
+      km: query.km,
+      trim: version?.trim ?? null,
+      engine: version?.engine ?? null,
+      transmission: version?.transmission ?? null,
+      priceUsd: query.priceUsd,
+    }).catch(() => null),
     CarCatalogModel.find({
       marketSlug: market.slug,
       year: { $gte: year - 1, $lte: year + 1 },
@@ -112,6 +121,7 @@ export default defineEventHandler(async (event): Promise<CarAppraisalResponse> =
       listings: market.listings,
     },
     insight,
+    dealerOffer,
     comparables: carAppraisalComparables(
       peers,
       subject,

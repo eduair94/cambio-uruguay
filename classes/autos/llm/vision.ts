@@ -3,11 +3,14 @@
 // Por qué existe: de las cuatro brechas más grandes de la primera corrida en vivo, TRES eran autos
 // chocados que el título no decía (2026-09-17). El texto no alcanzaba y las fotos sí lo mostraban.
 //
-// Qué se hace con el veredicto, y esto es la regla y no un detalle: la IA **no publica, filtra**.
-// Sirve para (a) retirar en silencio una oportunidad cuyas propias fotos la contradicen y (b)
-// corroborar lo que el vendedor YA declaró. Nunca para acusar: el sitio jamás publica "este auto
-// está chocado" sobre un aviso que no lo dice. Un modelo que se equivoca de un lado deja pasar una
-// oportunidad; del otro lado difama a una persona con nombre y teléfono en el aviso.
+// Qué se hace con el veredicto, y esto es la regla y no un detalle: la IA **no publica una
+// conclusión**. Sirve para (a) retirar en silencio una oportunidad cuyas propias fotos la
+// contradicen, (b) corroborar lo que el vendedor YA declaró y, desde el 11/12/2026 (decisión del
+// dueño, para el precio que pagaría una automotora), (c) mostrar en la ficha QUÉ SE VE y EN QUÉ FOTO:
+// «abolladura en el paragolpes trasero, foto 3». Nunca un rótulo ("chocado") sobre un aviso que no lo
+// dice: el lector ve la foto al lado y juzga. Un modelo que se equivoca de un lado deja pasar una
+// oportunidad; del otro lado difama a una persona con nombre y teléfono en el aviso. Por eso cada
+// daño publicado lleva su foto, una zona y un tipo de una lista cerrada, y nunca texto libre del modelo.
 import { askJSONWithImagesDetailed, llmConfigured } from "../../llm";
 import { fetchBuffer } from "../../rentals/net";
 import { preparePhotos } from "../../vision/photos";
@@ -17,10 +20,34 @@ export type CarPhotoDamage = "ninguno" | "leve" | "grave" | "no_se_ve";
 export type CarGearbox = "manual" | "automatica";
 
 /**
- * Versión del esquema del veredicto. La 2 (2026-11-23) agrega el odómetro y la palanca; un veredicto
- * sin `schema` es de la 1 y se vuelve a mirar cuando no quedan avisos nunca mirados.
+ * Versión del esquema del veredicto. La 2 (2026-11-23) agrega el odómetro y la palanca; la 3
+ * (2026-12-11) cada daño visible con su foto, zona y tipo. Un veredicto sin `schema` es de la 1 y se
+ * vuelve a mirar cuando no quedan avisos nunca mirados.
  */
-export const CAR_VISION_SCHEMA = 2;
+export const CAR_VISION_SCHEMA = 3;
+
+/** Dónde está el daño: lista cerrada, para que la ficha nunca muestre texto libre del modelo. */
+export const CAR_DAMAGE_ZONES = [
+  "paragolpes_delantero", "paragolpes_trasero", "capot", "techo", "baul", "puerta", "guardabarros",
+  "lateral", "zocalo", "optica", "parabrisas", "vidrio", "espejo", "llanta", "interior", "tablero", "motor",
+] as const;
+export type CarDamageZone = (typeof CAR_DAMAGE_ZONES)[number];
+/** Qué se ve. "golpe_estructural" y "airbag" son los únicos que una foto puede mostrar como graves por sí solos. */
+export const CAR_DAMAGE_KINDS = [
+  "abolladura", "rayon", "pintura", "oxido", "rotura", "pieza_faltante", "vidrio_roto", "desgaste",
+  "golpe_estructural", "airbag",
+] as const;
+export type CarDamageKind = (typeof CAR_DAMAGE_KINDS)[number];
+
+/** Un daño que se ve en UNA foto del aviso; `picture` es la URL de esa foto, tal como la publica el aviso. */
+export interface CarPhotoDamageItem {
+  picture: string;
+  zone: CarDamageZone;
+  kind: CarDamageKind;
+  severity: "leve" | "grave";
+}
+/** Hasta cuántos daños se guardan por aviso: más que esto ya es "el auto entero". */
+export const CAR_DAMAGE_MAX_ITEMS = 6;
 
 export interface CarPhotoVerdict {
   schema?: number;
@@ -44,6 +71,8 @@ export interface CarPhotoVerdict {
   gearbox?: CarGearbox | null;
   /** Lo que costó mirar, estimado por classes/anthropic.ts (0 si contestó Gemini). */
   costUsd?: number;
+  /** Esquema 3: cada daño que se ve, con la foto que lo muestra. `[]` = se miró y no se vio ninguno. */
+  damages?: CarPhotoDamageItem[];
 }
 
 export interface CarPhotoSubject {
@@ -66,9 +95,22 @@ const SCHEMA = {
     catalogPhotos: { type: "boolean" },
     odometerKm: { type: "integer", nullable: true },
     gearbox: { type: "string", enum: ["manual", "automatica", "no_se"] },
+    damages: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          photo: { type: "integer" },
+          zone: { type: "string", enum: [...CAR_DAMAGE_ZONES] },
+          kind: { type: "string", enum: [...CAR_DAMAGE_KINDS] },
+          severity: { type: "string", enum: ["leve", "grave"] },
+        },
+        required: ["photo", "zone", "kind", "severity"],
+      },
+    },
     note: { type: "string" },
   },
-  required: ["matchesAdvert", "damage", "catalogPhotos", "odometerKm", "gearbox", "note"],
+  required: ["matchesAdvert", "damage", "catalogPhotos", "odometerKm", "gearbox", "damages", "note"],
 } as const;
 
 const SYSTEM = [
@@ -85,6 +127,10 @@ const SYSTEM = [
   "Nunca copies los kilómetros que dice el aviso.",
   "'gearbox' es 'manual' si se ve una palanca con las marchas numeradas (1-2-3-4-5-R), 'automatica' si",
   "se ve un selector P-R-N-D; si no se ve la palanca, 'no_se'.",
+  "'damages' lista cada daño que SE VE, uno por foto y zona: 'photo' es el número de la foto (1 es la",
+  "primera que recibiste), 'zone' dónde está y 'kind' qué es. 'grave' sólo si se ve estructural, un airbag",
+  "disparado, una pieza que falta o una rotura grande; el resto es 'leve'. Suciedad, reflejos, barro o",
+  "sombras no son daños. Un detalle que no se distingue bien no va. Si no se ve ningún daño, lista vacía.",
   "No transcribas matrículas, teléfonos ni ningún otro texto de las fotos.",
   "La nota va en español, máximo 25 palabras, y describe lo que se ve, no lo que suponés.",
 ].join(" ");
@@ -100,11 +146,43 @@ export const visionConfigured = (): boolean => llmConfigured();
 export async function downloadPhotos(
   urls: readonly string[],
   options: { max?: number; fetcher?: (url: string) => Promise<Buffer | null> } = {},
-): Promise<Array<{ data: Buffer; mimeType: string }>> {
+): Promise<Array<{ data: Buffer; mimeType: string; url: string }>> {
   const fetcher = options.fetcher ?? (async (url: string) =>
     fetchBuffer(url, { timeoutMs: 20_000, headers: { "user-agent": AUTOS_USER_AGENT } }));
   const { photos } = await preparePhotos(urls, { max: options.max ?? MAX_PHOTOS, fetcher });
-  return photos.map(photo => ({ data: photo.data, mimeType: photo.mimeType }));
+  return photos.map(photo => ({ data: photo.data, mimeType: photo.mimeType, url: photo.url }));
+}
+
+interface RawDamage {
+  photo?: unknown;
+  zone?: unknown;
+  kind?: unknown;
+  severity?: unknown;
+}
+
+/**
+ * Los daños de la respuesta, llevados a la foto que los muestra. Se descarta todo lo que no cierra:
+ * una foto que no existe, una zona o un tipo fuera de la lista, el mismo daño dos veces. Un daño sin
+ * foto no se puede mostrar, y lo que no se puede mostrar no se publica.
+ */
+export function damagesOf(raw: unknown, pictures: readonly string[]): CarPhotoDamageItem[] {
+  if (!Array.isArray(raw)) return [];
+  const items: CarPhotoDamageItem[] = [];
+  const seen = new Set<string>();
+  for (const entry of raw as RawDamage[]) {
+    const photo = typeof entry?.photo === "number" && Number.isInteger(entry.photo) ? entry.photo : 0;
+    const picture = pictures[photo - 1];
+    const zone = CAR_DAMAGE_ZONES.find(item => item === entry?.zone);
+    const kind = CAR_DAMAGE_KINDS.find(item => item === entry?.kind);
+    if (!picture || !zone || !kind) continue;
+    const severity: CarPhotoDamageItem["severity"] = entry?.severity === "grave" ? "grave" : "leve";
+    const key = `${photo}|${zone}|${kind}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    items.push({ picture, zone, kind, severity });
+    if (items.length >= CAR_DAMAGE_MAX_ITEMS) break;
+  }
+  return items;
 }
 
 export function visionPrompt(subject: CarPhotoSubject): string {
@@ -124,6 +202,7 @@ interface VisionReply {
   catalogPhotos: boolean;
   odometerKm?: number | null;
   gearbox?: "manual" | "automatica" | "no_se";
+  damages?: RawDamage[];
   note: string;
 }
 
@@ -161,6 +240,7 @@ export async function inspectCarPhotos(
     odometerKm: odometerOf(reply.odometerKm),
     gearbox: reply.gearbox === "manual" || reply.gearbox === "automatica" ? reply.gearbox : null,
     costUsd: answer.costUsd ?? 0,
+    damages: damagesOf(reply.damages, images.map(image => image.url)),
   };
 }
 

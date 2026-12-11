@@ -30,6 +30,7 @@ import { attachSize } from "./classes/autos/size";
 import { IS_A_PART } from "./classes/autos/sources/common";
 import { buildCarCatalog, buildOpportunitySnapshot, buildRiskSnapshot, CAR_CATALOG_FRESH_DAYS } from "./classes/autos/project";
 import { buildCarAdvisor } from "./classes/autos/advisor";
+import { createDealerOffer } from "./classes/autos/dealerOffer";
 import { buildCarReport, CAR_REPORT_POLICY } from "./classes/autos/report";
 import { quantile } from "./classes/autos/stats";
 import { analyzeCarRisk } from "./classes/autos/riskAnalyze";
@@ -404,8 +405,20 @@ async function main(): Promise<void> {
   const fuelPrices = await fetchCarFuelPrices();
   if (!fuelPrices) console.warn("[autos] sin precios de combustible: el catálogo sale sin costo mensual");
   const ownershipOf = createOwnership({ patente, costs: costBase, fuel: fuelPrices, advisor });
+  // Cuánto pagaría una automotora: lo medido en esta misma corrida (cohortes, premio de la automotora,
+  // rebajas, rotación, repuestos y el descuento de los daños declarados) más tres supuestos declarados.
+  const dealerOfferOf = createDealerOffer({
+    markets,
+    valuation: report.valuation,
+    negotiation: report.negotiation,
+    rotation: report.rotation,
+    sellerGaps: report.sellerGaps,
+    partsIndex: new Map((advisor?.models ?? []).flatMap(model =>
+      model.parts?.index != null ? [[model.marketSlug, model.parts.index] as const] : [])),
+    riskCategories: riskAnalysis.categories,
+  });
   const catalog = buildCarCatalog(listings, analysis, {
-    now, generatedAt, usdUyu, contactKeys, ownershipOf,
+    now, generatedAt, usdUyu, contactKeys, ownershipOf, dealerOfferOf,
     lastFullReadAt: (lastFull?.lastOkAt as string | undefined) ?? (harvest?.mode === "full" ? harvest.finishedAt : null),
     lastReadAt: (lastRun?.finishedAt as string | undefined) ?? harvest?.finishedAt ?? null,
     reportedTotal: (lastFull?.reportedTotal as number | undefined) ?? harvest?.reportedTotal ?? null,

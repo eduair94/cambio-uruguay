@@ -244,6 +244,20 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
           :items="carSellerOptions"
           label="Vendedor"
         />
+        <VSelect
+          v-model="carFilters.fit"
+          hide-details
+          clearable
+          :items="fitOptions"
+          label="Precio vs. automotora"
+        />
+        <VSelect
+          v-model="carFilters.negotiable"
+          hide-details
+          clearable
+          :items="negotiableOptions"
+          label="Negociable"
+        />
         <VTextField v-model="carFilters.agency" hide-details clearable label="Automotora" />
         <VSelect
           v-model="carFilters.department"
@@ -414,8 +428,17 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
       </template>
 
       <template #item.price="{ item }">
-        <span v-if="item.price" class="text-no-wrap">{{ money(item.price, item.currency) }}</span>
-        <span v-else class="text-medium-emphasis">—</span>
+        <div class="lead-price">
+          <span v-if="item.price" class="text-no-wrap">{{ money(item.price, item.currency) }}</span>
+          <span v-else class="text-medium-emphasis">—</span>
+          <span
+            v-if="typeof item.dealerMid === 'number'"
+            class="lead-price__dealer"
+            :title="`Lo que pagaría una automotora, estimado: ${money(item.dealerMid, 'USD')}`"
+            >Automotora {{ money(item.dealerMid, 'USD') }} · {{ dealerGapText(item.dealerGap)
+            }}<template v-if="item.saysNegotiable"> · negociable</template></span
+          >
+        </div>
       </template>
 
       <template #item.phone="{ item }">
@@ -595,6 +618,8 @@ const emptyCarFilters = () => ({
   origin: '',
   days: '',
   wa: '',
+  fit: '',
+  negotiable: '',
 })
 const propertyFilters = reactive(emptyPropertyFilters())
 const carFilters = reactive(emptyCarFilters())
@@ -708,6 +733,17 @@ const bodyOptions = [
   'coupe',
   'cabriolet',
 ].map(value => ({ title: value, value }))
+const fitOptions = [
+  { title: 'Pide menos de lo que pagaría', value: 'debajo' },
+  { title: 'Hasta 10 % arriba', value: 'cerca' },
+  { title: 'Hasta 25 % arriba', value: 'negociable' },
+]
+const negotiableOptions = [{ title: 'Dice que se negocia', value: '1' }]
+const dealerGapText = (gap: number | null | undefined): string => {
+  if (typeof gap !== 'number') return ''
+  const value = Math.round(Math.abs(gap) * 100)
+  return gap <= 0 ? `pide ${value} % menos` : `pide ${value} % más`
+}
 const waOptions = [
   { title: 'Con WhatsApp', value: 'yes' },
   { title: 'Sin WhatsApp', value: 'no' },
@@ -774,7 +810,12 @@ const params = () => {
     if (value !== '' && value !== null) query.set(key, String(value))
   }
   const sort = sortBy.value[0]
-  if (sort) {
+  // Con el filtro de precio para automotora, el orden de partida es la cercanía: lo más barato contra
+  // lo que pagaría una automotora primero. Un orden elegido en la tabla manda.
+  if (props.vertical === 'autos' && carFilters.fit && (!sort || sort.key === 'observedAt')) {
+    query.set('sort', 'dealerGap')
+    query.set('order', 'asc')
+  } else if (sort) {
     query.set('sort', sort.key)
     query.set('order', sort.order)
   }
@@ -1060,5 +1101,15 @@ onBeforeUnmount(() => {
 }
 .lead-place {
   display: grid;
+}
+.lead-price {
+  display: grid;
+  gap: 2px;
+  justify-items: end;
+}
+.lead-price__dealer {
+  font-size: 0.75rem;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  text-align: end;
 }
 </style>

@@ -1,8 +1,20 @@
 // Consulta de la mesa de leads de AUTOS: misma tubería para la tabla y el CSV.
 // Fuente: `carcontacts` (privada) cruzada con el catálogo vigente por `key`.
 import { getQuery, type H3Event } from 'h3'
-import { CAR_CONTACT_FRESH_DAYS, escapeRegex, type WaFilter } from '../../utils/propertyLeads'
+import {
+  CAR_CONTACT_FRESH_DAYS,
+  CAR_LEAD_SORTS,
+  escapeRegex,
+  type WaFilter,
+} from '../../utils/propertyLeads'
 import { waFilterFrom, withWhatsapp } from './leadWhatsapp'
+
+/** Qué valores de `dealerOffer.fit` entran con cada filtro: cada escalón incluye a los de abajo. */
+const FIT_UP_TO: Record<'debajo' | 'cerca' | 'negociable', string[]> = {
+  debajo: ['debajo'],
+  cerca: ['debajo', 'cerca'],
+  negociable: ['debajo', 'cerca', 'negociable'],
+}
 
 export interface CarLeadQuery {
   q: string | null
@@ -22,6 +34,10 @@ export interface CarLeadQuery {
   department: string | null
   days: number | null
   whatsapp: WaFilter | null
+  /** Hasta qué distancia de lo que pagaría una automotora: 'cerca' incluye 'debajo', y así. */
+  fit: 'debajo' | 'cerca' | 'negociable' | null
+  /** Sólo los avisos que dicen que el precio se negocia. */
+  negotiable: boolean
   sort: string
   order: 1 | -1
 }
@@ -64,7 +80,9 @@ export function carLeadQueryFrom(source: RawQuery): CarLeadQuery {
     department: text(source, 'department', 40),
     days: int(source, 'days'),
     whatsapp: waFilterFrom(source.wa),
-    sort: ['observedAt', 'price', 'year', 'km', 'brand'].includes(sortRaw ?? '')
+    fit: (['debajo', 'cerca', 'negociable'] as const).find(value => value === source.fit) ?? null,
+    negotiable: source.negotiable === '1' || source.negotiable === 'true',
+    sort: (CAR_LEAD_SORTS as readonly string[]).includes(sortRaw ?? '')
       ? (sortRaw as string)
       : 'observedAt',
     order: orderRaw === 'asc' ? 1 : -1,
@@ -113,6 +131,10 @@ export function carLeadPipeline(
               neighborhood: 1,
               permalink: 1,
               lastSeen: 1,
+              'dealerOffer.mid': 1,
+              'dealerOffer.gap': 1,
+              'dealerOffer.fit': 1,
+              'dealerOffer.saysNegotiable': 1,
             },
           },
           { $limit: 1 },
@@ -137,6 +159,10 @@ export function carLeadPipeline(
         neighborhood: '$car.neighborhood',
         sourceName: '$car.sourceName',
         url: '$car.permalink',
+        dealerMid: { $ifNull: ['$car.dealerOffer.mid', null] },
+        dealerGap: { $ifNull: ['$car.dealerOffer.gap', null] },
+        dealerFit: { $ifNull: ['$car.dealerOffer.fit', null] },
+        saysNegotiable: { $eq: ['$car.dealerOffer.saysNegotiable', true] },
       },
     },
   ]
@@ -155,6 +181,8 @@ export function carLeadPipeline(
     }
   }
   if (query.kmMax !== null) car.km = { $lte: query.kmMax }
+  if (query.fit) car.dealerFit = { $in: FIT_UP_TO[query.fit] }
+  if (query.negotiable) car.saysNegotiable = true
   if (query.priceMin !== null || query.priceMax !== null) {
     car.price = {
       ...(query.priceMin !== null ? { $gte: query.priceMin } : {}),
@@ -167,6 +195,8 @@ export function carLeadPipeline(
   }
   if (Object.keys(car).length) pipeline.push({ $match: car })
 
+  // Ordenar por cercanía deja al final los avisos sin estimación (un null ordena primero en Mongo).
+  if (query.sort === 'dealerGap') pipeline.push({ $match: { dealerGap: { $type: 'number' } } })
   const sort: Record<string, 1 | -1> = { [query.sort]: query.order }
   if (query.sort !== 'observedAt') sort.observedAt = -1
 
@@ -198,6 +228,10 @@ export function carLeadPipeline(
       url: 1,
       whatsapp: 1,
       whatsappCheckedAt: 1,
+      dealerMid: 1,
+      dealerGap: 1,
+      dealerFit: 1,
+      saysNegotiable: 1,
     },
   }
   const { pipeline: filtered, rows } = withWhatsapp(query.whatsapp, pipeline, page, project)
