@@ -191,6 +191,9 @@ const LIGHT = [
   // dos tablas que se escanean y se cierran, no una lectura larga. Una unidad después del
   // contenido, como las demás superficies de datos del directorio.
   '/casas-de-cambio-en-el-interior-uruguay',
+  // El registro del BCU (11/12/2026): una lista de habilitados con filtros, que se escanea y se
+  // cierra. Una unidad después del contenido, como el resto del directorio de casas.
+  '/casas-de-cambio-habilitadas-bcu',
   '/sucursales',
   '/frontera',
   '/mapa',

@@ -78,6 +78,10 @@
           "label": "Casas de cambio en el interior"
         },
         {
+          "to": "/casas-de-cambio-habilitadas-bcu",
+          "label": "Casas de cambio habilitadas por el BCU"
+        },
+        {
           "to": "/donde-conseguir-monedas-uruguay",
           "label": "Dónde conseguir monedas"
         },

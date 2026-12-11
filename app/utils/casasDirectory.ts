@@ -2505,6 +2505,8 @@ export interface CasasContent {
   border: string[]
   safetyTitle: string
   safety: string[]
+  /** Enlace a /casas-de-cambio-habilitadas-bcu (el registro entero, con las que no cotizan). */
+  safetyRegistryLink: string
   faqTitle: string
   faq: CasaFaqItem[]
   disclaimer: string
@@ -2627,6 +2629,8 @@ const CONTENT: Record<'es' | 'en' | 'pt', CasasContent> = {
       'En el interior, la oferta se concentra en una o dos casas por ciudad (Cambio Young en Young, Cambio Minas en Minas, Cambio Openn en Melo). Con menos competencia, comparar contra la cotización de Montevideo antes de cambiar montos grandes siempre paga.',
       'En Punta del Este y Maldonado la competencia es fuerte en temporada (Aeromar, Maiorano, y las cadenas grandes): los precios se mueven más rápido y conviene mirar la cotización del día.',
     ],
+    safetyRegistryLink:
+      'La lista entera de casas de cambio y empresas de servicios financieros habilitadas por el BCU, también las que no publican su cotización',
     safetyTitle: 'Seguridad y regulación',
     safety: [
       'Todas las casas listadas están autorizadas y supervisadas por el Banco Central del Uruguay (BCU), que publica el registro oficial de casas de cambio habilitadas. El enlace «BCU» de cada casa lleva a su ficha en ese registro.',
@@ -2794,6 +2798,8 @@ const CONTENT: Record<'es' | 'en' | 'pt', CasasContent> = {
       'Inland, supply concentrates in one or two houses per town (Cambio Young in Young, Cambio Minas in Minas, Cambio Openn in Melo). With less competition, checking Montevideo rates before exchanging large amounts always pays.',
       'In Punta del Este and Maldonado competition is fierce in season (Aeromar, Maiorano and the big chains): prices move faster, so check the day’s rate.',
     ],
+    safetyRegistryLink:
+      'The full list of exchange houses and financial service companies licensed by the Central Bank, including those that do not publish rates (in Spanish)',
     safetyTitle: 'Safety and regulation',
     safety: [
       'Every house listed here is authorized and supervised by the Central Bank of Uruguay (BCU), which publishes the official registry of licensed exchange houses. Each house’s “BCU” link goes to its entry in that registry.',
@@ -2961,6 +2967,8 @@ const CONTENT: Record<'es' | 'en' | 'pt', CasasContent> = {
       'No interior, a oferta se concentra em uma ou duas casas por cidade (Cambio Young em Young, Cambio Minas em Minas, Cambio Openn em Melo). Com menos concorrência, comparar com a cotação de Montevidéu antes de trocar valores grandes sempre compensa.',
       'Em Punta del Este e Maldonado a concorrência é forte na temporada (Aeromar, Maiorano e as grandes redes): os preços mudam mais rápido, vale olhar a cotação do dia.',
     ],
+    safetyRegistryLink:
+      'A lista completa de casas de câmbio e empresas de serviços financeiros habilitadas pelo BCU, inclusive as que não publicam a cotação (em espanhol)',
     safetyTitle: 'Segurança e regulação',
     safety: [
       'Todas as casas listadas são autorizadas e supervisionadas pelo Banco Central do Uruguai (BCU), que publica o registro oficial de casas habilitadas. O link “BCU” de cada casa leva à sua ficha nesse registro.',

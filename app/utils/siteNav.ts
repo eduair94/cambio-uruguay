@@ -539,6 +539,24 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // El registro del BCU entero (casas de cambio y empresas de servicios financieros), con las
+        // que el sitio cotiza y las que no, sus sucursales y el libro de altas, bajas y mudanzas que
+        // lleva el job `currency-bcu-registry`. Sólo en español: el registro y sus fichas lo están.
+        to: '/casas-de-cambio-habilitadas-bcu',
+        labelKey: 'nav.casasHabilitadasBcu',
+        icon: 'mdi-bank-check',
+        priority: 0.7,
+        changefreq: 'weekly',
+        keywords: [
+          'casas de cambio habilitadas',
+          'casas de cambio habilitadas bcu',
+          'lista de casas de cambio bcu',
+          'esta habilitada la casa de cambio',
+          'empresas de servicios financieros',
+          'registro bcu casas de cambio',
+        ],
+      },
+      {
         to: '/feriados-que-se-corren-uruguay',
         labelKey: 'nav.feriadosCorrimiento',
         icon: 'mdi-calendar-star',
