@@ -39,6 +39,40 @@ describe("dedupeAcrossSources", () => {
   });
 });
 
+describe("Facebook copies", () => {
+  const fb = (key: string, overrides: Partial<CarListing> = {}) => car(key, "facebook", {
+    title: "2018 Volkswagen Saveiro Cross Vendo Permuto Financio", km: null, price: 15_490, priceUsd: 15_490,
+    department: "Montevideo", sellerId: null, ...overrides,
+  });
+  it("folds a dealer's reposts into the oldest copy still seen, with the first sighting", () => {
+    const { kept, duplicates } = dedupeAcrossSources([
+      fb("fb-3", { firstSeen: "2026-12-11T08:00:00.000Z", lastSeen: "2026-12-11T09:00:00.000Z" }),
+      fb("fb-2", { firstSeen: "2026-12-09T08:00:00.000Z", lastSeen: "2026-12-11T09:00:00.000Z", title: "2018 Volkswagen Saveiro CROSS, vendo permuto financio!" }),
+      // Gone from Facebook two days ago but still inside the catalog window: it gives up its row.
+      fb("fb-1", { firstSeen: "2026-12-01T08:00:00.000Z", lastSeen: "2026-12-09T09:00:00.000Z" }),
+    ]);
+    expect(kept.map(item => item.key)).toEqual(["fb-2"]);
+    expect(kept[0]!.firstSeen).toBe("2026-12-01T08:00:00.000Z");
+    expect(duplicates).toEqual({ facebook: 2 });
+  });
+  it("keeps adverts that only look alike", () => {
+    const { kept } = dedupeAcrossSources([
+      fb("fb-1"), fb("fb-2", { department: "Canelones" }), fb("fb-3", { price: 15_000, priceUsd: 15_000 }),
+      fb("fb-4", { title: "Saveiro Cross 2018 impecable" }), fb("fb-5", { department: null }), fb("fb-6", { department: null }),
+      // Strangers write two-word titles too: without two equal readings they stay apart.
+      fb("fb-7", { title: "Peugeot 208" }), fb("fb-8", { title: "Peugeot 208" }),
+      fb("fb-9", { title: "Renault Sandero Stepway 2013", km: 186_574 }), fb("fb-10", { title: "Renault Sandero Stepway 2013", km: 167_000 }),
+    ]);
+    expect(kept).toHaveLength(10);
+    const { kept: same } = dedupeAcrossSources([fb("fb-1", { title: "Peugeot 208", km: 90_000 }), fb("fb-2", { title: "Peugeot 208", km: 90_000 })]);
+    expect(same).toHaveLength(1);
+  });
+  it("never folds adverts of other sources", () => {
+    const { kept } = dedupeAcrossSources([car("dd-1", "duenodirecto", { km: null }), car("dd-2", "duenodirecto", { km: null })]);
+    expect(kept).toHaveLength(2);
+  });
+});
+
 describe("references", () => {
   it("attaches the guide reference to each listing", () => {
     const key = guideKey("chevrolet", "onix", 2023);
