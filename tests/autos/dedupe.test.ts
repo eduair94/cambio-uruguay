@@ -24,14 +24,14 @@ describe("dedupeAcrossSources", () => {
     expect(kept.map(item => item.key)).toEqual(["ml-MLU1"]);
     expect(duplicates).toEqual({ carone: 1, facebook: 1 });
   });
-  it("keeps same-source copies (analysis handles those) and different cars", () => {
+  it("keeps different cars of one source, and folds one seller's repost", () => {
     const { kept, duplicates } = dedupeAcrossSources([
       car("ml-MLU1", "mercadolibre"), car("ml-MLU2", "mercadolibre"),
       car("carone-1", "carone", { km: 120_000 }), car("carone-2", "carone", { priceUsd: 14_000 }),
       car("carone-3", "carone", { year: 2022 }), car("fb-4", "facebook", { km: null }),
     ]);
-    expect(kept.map(item => item.key).sort()).toEqual(["carone-1", "carone-2", "carone-3", "fb-4", "ml-MLU1", "ml-MLU2"]);
-    expect(duplicates).toEqual({});
+    expect(kept.map(item => item.key).sort()).toEqual(["carone-1", "carone-2", "carone-3", "fb-4", "ml-MLU1"]);
+    expect(duplicates).toEqual({ mercadolibre: 1 });
   });
   it("prefers a dealer website over Facebook when ML does not have the car", () => {
     const { kept } = dedupeAcrossSources([car("fb-1", "facebook"), car("carper-2", "carper")]);
@@ -67,9 +67,33 @@ describe("Facebook copies", () => {
     const { kept: same } = dedupeAcrossSources([fb("fb-1", { title: "Peugeot 208", km: 90_000 }), fb("fb-2", { title: "Peugeot 208", km: 90_000 })]);
     expect(same).toHaveLength(1);
   });
-  it("never folds adverts of other sources", () => {
+  it("folds by text only on Facebook, and only without another seller", () => {
     const { kept } = dedupeAcrossSources([car("dd-1", "duenodirecto", { km: null }), car("dd-2", "duenodirecto", { km: null })]);
     expect(kept).toHaveLength(2);
+    expect(dedupeAcrossSources([fb("fb-1", { sellerId: "a" }), fb("fb-2", { sellerId: "b" })]).kept).toHaveLength(2);
+    expect(dedupeAcrossSources([fb("fb-1", { sellerId: "a" }), fb("fb-2", { sellerId: "a" })]).kept).toHaveLength(1);
+  });
+});
+
+describe("one seller's copies", () => {
+  const ad = (key: string, overrides: Partial<CarListing> = {}) => car(key, "facebook", { sellerId: "s1", km: 138_000, ...overrides });
+  it("is one car with the same kilometres, whatever the price and the title say", () => {
+    const { kept, duplicates } = dedupeAcrossSources([
+      ad("fb-1", { price: 4_500, priceUsd: 4_500, title: "Camioneta Nissan D22 2.4 nafta cabina simple" }),
+      ad("fb-2", { price: 8_590, priceUsd: 8_590, title: "Camioneta cabina simple Nissan D22 2.4 nafta", department: "Canelones" }),
+      car("ml-MLU1", "mercadolibre", { sellerId: "77", km: 144_000 }), car("ml-MLU2", "mercadolibre", { sellerId: "77", km: 144_000, priceUsd: 7_500 }),
+    ]);
+    expect(kept.map(item => item.key).sort()).toEqual(["fb-1", "ml-MLU1"]);
+    expect(duplicates).toEqual({ facebook: 1, mercadolibre: 1 });
+  });
+  it("needs the same seller, the same reading to the unit, a real reading and no version in conflict", () => {
+    const apart = (a: CarListing, b: CarListing) => expect(dedupeAcrossSources([a, b]).kept).toHaveLength(2);
+    // A dealer's fleet: an Onix LT and an Onix Premier, 400 km apart.
+    apart(car("carper-1", "carper", { km: 93_295 }), car("carper-2", "carper", { km: 93_688 }));
+    apart(ad("fb-1"), ad("fb-2", { sellerId: "s2", title: "otro título" }));
+    apart(ad("fb-1", { trim: "lt" }), ad("fb-2", { trim: "premier", title: "otro título" }));
+    apart(ad("fb-1", { km: 0, kmQuality: "placeholder" }), ad("fb-2", { km: 0, kmQuality: "placeholder", title: "otro título" }));
+    apart(ad("fb-1", { year: 2018 }), ad("fb-2", { year: 2019 }));
   });
 });
 

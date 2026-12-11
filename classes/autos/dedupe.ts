@@ -1,8 +1,8 @@
 // Dealers publish the same car on Mercado Libre, on their own website and on Facebook (multiaviso
 // does it in one click). Counting it three times would fake a cohort, so a car seen in several
 // sources keeps ONE row: the source with the lowest priority number (ML, then websites, then
-// Facebook). Same brand, model and year, km within max(500, 1 %) and price within 3 %. Facebook's
-// own reposts of one advert are folded first (facebookCopies).
+// Facebook). Same brand, model and year, km within max(500, 1 %) and price within 3 %. Before that, a
+// seller's own reposts inside one source are folded (advertCopies).
 import { EXCLUDING_FLAGS } from "./analyze";
 import { referenceFor, type CarGuideEntry } from "./catalog/guide";
 import type { PublicCarListing, PublicCarSourceCoverage } from "./publicTypes";
@@ -21,49 +21,59 @@ export function carTwins(a: CarListing, b: CarListing): boolean {
 }
 
 /**
- * Facebook copies of one advert. Dealers repost the same car every few days (Marketplace ranks the
- * fresh one higher) and the old copy stays live, so a Saveiro Cross showed up three times, each
- * counted in its cohort (2026-12-11: 65 groups, 80 extra rows in 4,101 published Facebook cars).
- * Facebook gives no seller id and recompresses every photo, so the copy is the TEXT: the same title
- * word for word, the same listed price and currency, the same car and year, the same department
- * (and neighbourhood when both say one), and no kilometre reading that disagrees. A title under
- * three words ("Peugeot 208") is what strangers also write, so it needs both readings and equal.
+ * Two adverts of ONE car in the same source: the seller reposts it (Marketplace ranks the fresh copy
+ * higher, and the old one stays live), so a Saveiro Cross showed up three times and counted three
+ * times in its cohort (2026-12-11). Two ways to know, measured that day on the published catalog:
+ *
+ * - **Same seller, same car and year, the same kilometres to the unit** (a real reading, not a
+ *   placeholder): the same car whatever the price or the title say. Reposts change both (9 of the 32
+ *   Facebook copies had another price). Exact, not ±1 %: on a dealer's website every car has the
+ *   same "seller", and at ±1 % an Onix LT azul and an Onix Premier gris were "one car". Exact: 32
+ *   copies on Facebook, 109 on Mercado Libre, 1 on Julio, none on the other websites.
+ * - **Facebook without kilometres**: the same title word for word, the same price and currency, the
+ *   same department (and neighbourhood when both say one), a title of three words or more
+ *   ("Peugeot 208" is what strangers also write) and no other seller. Same seller alone is not
+ *   enough there: a dealer has a Saveiro at 10,990 and a Saveiro Cross at 15,490, both 2018.
+ *
+ * Two versions that disagree are two cars, whatever else matches.
  */
 const COPY_MIN_TITLE_WORDS = 3;
+const COPY_MIN_KM = 1_000;
 const copyTitle = (title: string): string => wordText(title).trim();
-export function facebookCopies(a: CarListing, b: CarListing): boolean {
-  if (a.source !== "facebook" || b.source !== "facebook") return false;
-  if (a.brandId !== b.brandId || a.modelId !== b.modelId || a.year !== b.year) return false;
+const realKm = (listing: CarListing): listing is CarListing & { km: number } =>
+  listing.km !== null && listing.km >= COPY_MIN_KM && listing.kmQuality === "ok";
+
+export function advertCopies(a: CarListing, b: CarListing): boolean {
+  if (a.source !== b.source || a.brandId !== b.brandId || a.modelId !== b.modelId || a.year !== b.year) return false;
+  if (a.trim && b.trim && a.trim !== b.trim) return false;
+  if (a.sellerId && a.sellerId === b.sellerId && realKm(a) && realKm(b)) return a.km === b.km;
+  if (a.source !== "facebook" || (a.sellerId && b.sellerId && a.sellerId !== b.sellerId)) return false;
   if (a.price !== b.price || a.currency !== b.currency || !a.department || a.department !== b.department) return false;
   if (a.neighborhood && b.neighborhood && a.neighborhood !== b.neighborhood) return false;
   const title = copyTitle(a.title);
   if (!title || title !== copyTitle(b.title)) return false;
-  if (a.km !== null && b.km !== null) return Math.abs(a.km - b.km) <= Math.max(DUPLICATE.kmAbsolute, a.km * DUPLICATE.kmRatio);
+  if (a.km !== null && b.km !== null) return a.km === b.km;
   return title.split(" ").length >= COPY_MIN_TITLE_WORDS;
 }
 
 /**
- * One row per Facebook copy group. The survivor is the oldest copy still seen on the latest day it
- * was read (its URL is the one already shared and indexed), and it carries the group's first
- * sighting: a repost is not a new car, so "publicado en los últimos N días" must not believe it.
+ * One row per copy group. The survivor is the oldest copy still seen on the latest day it was read
+ * (its URL is the one already shared and indexed), and it carries the group's first sighting: a
+ * repost is not a new car, so "publicado en los últimos N días" must not believe it.
  */
-function collapseFacebookCopies(listings: readonly CarListing[]): { kept: CarListing[]; copies: number } {
+function collapseCopies(listings: readonly CarListing[]): { kept: CarListing[]; copies: Partial<Record<CarSource, number>> } {
   const day = (iso: string) => iso.slice(0, 10);
   const order = [...listings].sort((a, b) =>
     day(b.lastSeen).localeCompare(day(a.lastSeen)) || a.firstSeen.localeCompare(b.firstSeen) || a.key.localeCompare(b.key));
   const groups = new Map<string, CarListing[]>();
   const kept: CarListing[] = [];
-  let copies = 0;
+  const copies: Partial<Record<CarSource, number>> = {};
   for (const listing of order) {
-    if (listing.source !== "facebook") {
-      kept.push(listing);
-      continue;
-    }
-    const car = `${listing.brandId}|${listing.modelId}|${listing.year}|${listing.price}`;
+    const car = `${listing.source}|${listing.brandId}|${listing.modelId}|${listing.year}`;
     const group = groups.get(car) ?? [];
-    const survivor = group.find(peer => facebookCopies(peer, listing));
+    const survivor = group.find(peer => advertCopies(peer, listing));
     if (survivor) {
-      copies++;
+      copies[listing.source] = (copies[listing.source] ?? 0) + 1;
       if (listing.firstSeen < survivor.firstSeen) survivor.firstSeen = listing.firstSeen;
       continue;
     }
@@ -76,11 +86,11 @@ function collapseFacebookCopies(listings: readonly CarListing[]): { kept: CarLis
 }
 
 export function dedupeAcrossSources(listings: readonly CarListing[]): { kept: CarListing[]; duplicates: Partial<Record<CarSource, number>> } {
-  const collapsed = collapseFacebookCopies(listings);
+  const collapsed = collapseCopies(listings);
   const sorted = [...collapsed.kept].sort((a, b) => CAR_SOURCES[a.source].priority - CAR_SOURCES[b.source].priority || a.key.localeCompare(b.key));
   const keptByCar = new Map<string, CarListing[]>();
   const kept: CarListing[] = [];
-  const duplicates: Partial<Record<CarSource, number>> = collapsed.copies ? { facebook: collapsed.copies } : {};
+  const duplicates: Partial<Record<CarSource, number>> = { ...collapsed.copies };
   for (const listing of sorted) {
     const car = `${listing.brandId}|${listing.modelId}|${listing.year}`;
     const peers = keptByCar.get(car) ?? [];
