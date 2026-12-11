@@ -1,5 +1,5 @@
 import mongoose, { Schema, type Model } from 'mongoose'
-import type { AdFreeCurrency, AdFreeProvider, DonationStatus } from '../../utils/adFree'
+import type { AdFreeCurrency, AdFreePlan, AdFreeProvider, DonationStatus } from '../../utils/adFree'
 
 /**
  * One real payment, as the provider reported it the last time we asked. Keyed by the provider's
@@ -23,6 +23,10 @@ export interface AdFreeDonationDoc {
   statusDetail: string | null
   /** Set the first time the payment is seen approved, never moved afterwards. */
   approvedAt: Date | null
+  /** 1 for a monthly charge of a subscription; 12 (or missing, before 2026-12-11) otherwise. */
+  months: number
+  /** The plan a monthly charge paid for (null for a one-off donation: its amount decides). */
+  plan: AdFreePlan | null
   createdAt: Date
   updatedAt: Date
 }
@@ -43,6 +47,8 @@ const AdFreeDonationSchema = new Schema<AdFreeDonationDoc>(
     },
     statusDetail: { type: String, default: null },
     approvedAt: { type: Date, default: null },
+    months: { type: Number, default: 12 },
+    plan: { type: String, default: null, enum: ['lector', 'completo', 'empresa', null] },
   },
   { timestamps: true, _id: false, collection: 'adfreedonations' }
 )

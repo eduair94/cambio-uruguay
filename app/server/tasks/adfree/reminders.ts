@@ -8,6 +8,7 @@
 // reclamo y la corrida de mañana lo reintenta.
 import { AdFreeDonationModel } from '../../models/AdFreeDonation'
 import { AdFreeOrderModel } from '../../models/AdFreeOrder'
+import { AdFreeSubscriptionModel } from '../../models/AdFreeSubscription'
 import { UserModel } from '../../models/User'
 import { formatAdFreeAmount } from '../../../utils/adFree'
 import {
@@ -34,8 +35,17 @@ async function expiryNotices(now: Date, pageUrl: string): Promise<number> {
   )
     .limit(MAX_PER_RUN)
     .lean()
+  // A monthly donor's period always ends within a month and renews itself: nothing to warn about
+  // while the subscription charges.
+  const paying = new Set(
+    await AdFreeSubscriptionModel.distinct('uid', {
+      uid: { $in: due.map(u => u._id) },
+      status: 'active',
+    })
+  )
   let sent = 0
   for (const user of due) {
+    if (paying.has(user._id)) continue
     const until = new Date(user.adFreeUntil as Date)
     const stage = reminderStageFor(until, now)
     if (!stage) continue

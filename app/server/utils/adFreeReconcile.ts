@@ -7,15 +7,30 @@ import { AdFreeOrderModel } from '../models/AdFreeOrder'
 import type { DonationStatus } from '../../utils/adFree'
 import { applyProviderPayment } from './adFreeStore'
 import { mapMpPayment, mapPpCapture } from './adFreeMapping'
+import { reconcileSubscriptionOrder, type SubscriptionOrder } from './adFreeSubscriptions'
 import { getMpPayment, mpConfigured, searchMpPayments } from './mercadoPago'
 import { ppConfigured, reconcilePpOrder } from './paypal'
 
+export type ReconcilableOrder = SubscriptionOrder & Pick<AdFreeOrderDoc, 'period'>
+
+/** What every caller of reconcileOrder reads of an order. */
+export const RECONCILE_FIELDS = {
+  uid: 1,
+  provider: 1,
+  providerRef: 1,
+  amount: 1,
+  currency: 1,
+  plan: 1,
+  period: 1,
+  createdAt: 1,
+} as const
+
 /** The statuses of the payments that matched this order, as the provider reports them now. */
-export async function reconcileOrder(
-  order: Pick<AdFreeOrderDoc, '_id' | 'provider' | 'providerRef'>
-): Promise<DonationStatus[]> {
+export async function reconcileOrder(order: ReconcilableOrder): Promise<DonationStatus[]> {
   const statuses: DonationStatus[] = []
   await AdFreeOrderModel.updateOne({ _id: order._id }, { $set: { checkedAt: new Date() } })
+  // A monthly order is a subscription: its charges come from the subscription, not from the order.
+  if (order.period === 'month') return reconcileSubscriptionOrder(order)
   if (order.provider === 'mercadopago' && mpConfigured()) {
     for (const found of await searchMpPayments(order._id)) {
       // The search index can lag behind the payment (an approval shown after its refund): read
@@ -58,7 +73,7 @@ export async function reconcileRecentOrders(uid: string): Promise<void> {
       createdAt: { $gte: new Date(now - RECENT_MS) },
       $or: [{ checkedAt: null }, { checkedAt: { $lt: new Date(now - RECHECK_MS) } }],
     },
-    { provider: 1, providerRef: 1 }
+    RECONCILE_FIELDS
   )
     .sort({ createdAt: -1 })
     .limit(3)

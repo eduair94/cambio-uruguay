@@ -1,9 +1,12 @@
 // Mercado Pago Checkout Pro for the ad-free donation, over its REST API (no SDK): a preference per
 // order, the payment page hosted by Mercado Pago, and the payment read back with our own token.
+// A monthly donation is a subscription: a plan (preapproval_plan) made for its order, whose hosted
+// page lets any Mercado Pago account subscribe. A subscription made without a plan needs the
+// payer's Mercado Pago address up front, which is not the site account's address for many people.
 // The browser's return URL and the webhook body are only hints; the status always comes from
 // `GET /v1/payments/<id>`.
 import type { AdFreeOrderDoc } from '../models/AdFreeOrder'
-import { AD_FREE_MONTHS } from '../../utils/adFree'
+import { AD_FREE_MONTHS, type AdFreePlan } from '../../utils/adFree'
 import { mpNotificationUrl } from './adFreeMapping'
 
 const API = 'https://api.mercadopago.com'
@@ -74,4 +77,90 @@ export async function searchMpPayments(orderId: string): Promise<Record<string, 
     timeout: 15_000,
   })
   return Array.isArray(res?.results) ? res.results : []
+}
+
+// ── Subscriptions (monthly donations) ─────────────────────────────────────────────────────────
+
+const PLAN_LABEL: Record<AdFreePlan, string> = {
+  lector: 'Lector',
+  completo: 'Completo',
+  empresa: 'Empresa',
+}
+
+/**
+ * A monthly plan made for ONE order: the subscriptions made from it are that order's, with no
+ * reference to carry (a preapproval keeps its plan's id). `url` is the hosted subscription page.
+ */
+export async function createMpSubscriptionPlan(
+  order: Pick<AdFreeOrderDoc, '_id' | 'amount' | 'currency'> & { plan: AdFreePlan },
+  opts: { siteUrl: string }
+): Promise<{ id: string; url: string }> {
+  const back = `${opts.siteUrl}/cuenta/sin-publicidad?orden=${encodeURIComponent(order._id)}`
+  const res = await $fetch<{ id: string; init_point: string }>(`${API}/preapproval_plan`, {
+    method: 'POST',
+    headers: headers({ 'X-Idempotency-Key': `adfree-plan-${order._id}` }),
+    body: {
+      reason: `Aporte mensual a Cambio Uruguay: plan ${PLAN_LABEL[order.plan]}`,
+      auto_recurring: {
+        frequency: 1,
+        frequency_type: 'months',
+        transaction_amount: order.amount,
+        currency_id: order.currency,
+      },
+      back_url: back,
+    },
+    timeout: 15_000,
+  })
+  if (!res?.id || !res.init_point) throw new Error('Mercado Pago did not return a plan')
+  return { id: res.id, url: res.init_point }
+}
+
+/** The subscriptions made from one plan (filtered here too: the search may ignore the filter). */
+export async function searchMpPreapprovals(planId: string): Promise<Record<string, any>[]> {
+  const res = await $fetch<{ results?: Record<string, any>[] }>(`${API}/preapproval/search`, {
+    headers: headers(),
+    query: { preapproval_plan_id: planId, limit: 10 },
+    timeout: 15_000,
+  })
+  const found = Array.isArray(res?.results) ? res.results : []
+  return found.filter(p => p?.preapproval_plan_id === planId)
+}
+
+export function getMpPreapproval(id: string): Promise<Record<string, any>> {
+  return $fetch(`${API}/preapproval/${encodeURIComponent(id)}`, {
+    headers: headers(),
+    timeout: 15_000,
+  })
+}
+
+export function getMpAuthorizedPayment(id: string): Promise<Record<string, any>> {
+  return $fetch(`${API}/authorized_payments/${encodeURIComponent(id)}`, {
+    headers: headers(),
+    timeout: 15_000,
+  })
+}
+
+/** The charges of one subscription, newest first: each points to its payment, once there is one. */
+export async function searchMpAuthorizedPayments(
+  preapprovalId: string
+): Promise<Record<string, any>[]> {
+  const res = await $fetch<{ results?: Record<string, any>[] }>(
+    `${API}/authorized_payments/search`,
+    {
+      headers: headers(),
+      query: { preapproval_id: preapprovalId, limit: 50 },
+      timeout: 15_000,
+    }
+  )
+  const found = Array.isArray(res?.results) ? res.results : []
+  return found.filter(p => p?.preapproval_id === preapprovalId)
+}
+
+export async function cancelMpPreapproval(id: string): Promise<void> {
+  await $fetch(`${API}/preapproval/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: headers(),
+    body: { status: 'cancelled' },
+    timeout: 15_000,
+  })
 }

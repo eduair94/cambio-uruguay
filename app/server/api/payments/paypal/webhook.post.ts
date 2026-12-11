@@ -2,11 +2,17 @@
 // raw body (PayPal signs the bytes; a re-serialized event fails verification).
 //   CHECKOUT.ORDER.APPROVED  → capture (the buyer approved but never came back to the site);
 //   PAYMENT.CAPTURE.*        → read the capture back and apply its status (refunds, reversals).
+//   BILLING.SUBSCRIPTION.*, PAYMENT.SALE.* → a monthly donation: its order is read again whole
+//                             (a sale refund carries only the sale id: found by the donation).
 import { AdFreeOrderModel } from '../../../models/AdFreeOrder'
 import { AdFreeDonationModel } from '../../../models/AdFreeDonation'
 import { applyProviderPayment } from '../../../utils/adFreeStore'
-import { mapPpCapture, ppCaptureIdFromEvent } from '../../../utils/adFreeMapping'
-import { reconcileOrder } from '../../../utils/adFreeReconcile'
+import {
+  mapPpCapture,
+  ppCaptureIdFromEvent,
+  ppSubscriptionIdFromEvent,
+} from '../../../utils/adFreeMapping'
+import { RECONCILE_FIELDS, reconcileOrder } from '../../../utils/adFreeReconcile'
 import { connectDb } from '../../../utils/db'
 import { getPpCapture, ppConfigured, verifyPpWebhook } from '../../../utils/paypal'
 
@@ -34,8 +40,30 @@ export default defineEventHandler(async event => {
     if (body.event_type === 'CHECKOUT.ORDER.APPROVED') {
       const paypalOrderId = String(body.resource?.id ?? '')
       const order = paypalOrderId
-        ? await AdFreeOrderModel.findOne({ provider: 'paypal', providerRef: paypalOrderId }).lean()
+        ? await AdFreeOrderModel.findOne(
+            { provider: 'paypal', providerRef: paypalOrderId },
+            RECONCILE_FIELDS
+          ).lean()
         : null
+      if (order) await reconcileOrder(order)
+      return { ok: true }
+    }
+    const type = String(body.event_type ?? '')
+    if (type.startsWith('BILLING.SUBSCRIPTION.') || type.startsWith('PAYMENT.SALE.')) {
+      const subscriptionId = ppSubscriptionIdFromEvent(body)
+      const saleId = String(body.resource?.sale_id ?? '')
+      const known =
+        !subscriptionId && saleId
+          ? await AdFreeDonationModel.findById(`pp:${saleId}`, { orderId: 1 }).lean()
+          : null
+      const order = subscriptionId
+        ? await AdFreeOrderModel.findOne(
+            { provider: 'paypal', period: 'month', providerRef: subscriptionId },
+            RECONCILE_FIELDS
+          ).lean()
+        : known
+          ? await AdFreeOrderModel.findById(known.orderId, RECONCILE_FIELDS).lean()
+          : null
       if (order) await reconcileOrder(order)
       return { ok: true }
     }

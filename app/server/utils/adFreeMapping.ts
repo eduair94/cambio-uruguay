@@ -2,7 +2,8 @@
 // decide whether to believe it. Pure (node:crypto only), so it is tested without a network:
 // tests/unit/adFreePayments.test.ts.
 import { createHmac, timingSafeEqual } from 'node:crypto'
-import type { AdFreeCurrency, AdFreeProvider, DonationStatus } from '../../utils/adFree'
+import type { AdFreeCurrency, AdFreePlan, AdFreeProvider, DonationStatus } from '../../utils/adFree'
+import type { SubscriptionStatus } from '../models/AdFreeSubscription'
 
 export interface ProviderPayment {
   /** `mp:<paymentId>` / `pp:<captureId>`: the donation's id. */
@@ -16,6 +17,15 @@ export interface ProviderPayment {
   approvedAt: Date | null
   /** The payer's address if the provider says it (lowercased), for claiming a guest order. */
   payerEmail?: string | null
+  /** A monthly charge of a subscription: one month of `plan` (utils/adFree.ts, computeAdFreeUntil). */
+  months?: 1
+  plan?: AdFreePlan
+}
+
+/** What a subscription charge carries on top of the payment: its order, one month, its plan. */
+export interface SubscriptionCharge {
+  orderId: string
+  plan: AdFreePlan
 }
 
 function emailOf(raw: unknown): string | null {
@@ -59,9 +69,17 @@ function dateOf(raw: unknown): Date | null {
   return Number.isNaN(d.getTime()) ? null : d
 }
 
-export function mapMpPayment(raw: Record<string, any> | null | undefined): ProviderPayment | null {
+/**
+ * A Mercado Pago payment. A subscription's charge carries no reference of ours (the plan was made
+ * per order, the reference is the plan's): `charge` gives it its order and marks it a month.
+ */
+export function mapMpPayment(
+  raw: Record<string, any> | null | undefined,
+  charge?: SubscriptionCharge
+): ProviderPayment | null {
   if (!raw || raw.id === undefined || raw.id === null) return null
-  const orderId = typeof raw.external_reference === 'string' ? raw.external_reference : ''
+  const orderId =
+    charge?.orderId ?? (typeof raw.external_reference === 'string' ? raw.external_reference : '')
   let status = MP_STATUS[String(raw.status)]
   // A chargeback the seller won ("reimbursed") gives the money back to us: the period stands.
   if (status === 'charged_back' && raw.status_detail === 'reimbursed') status = 'approved'
@@ -78,6 +96,7 @@ export function mapMpPayment(raw: Record<string, any> | null | undefined): Provi
     statusDetail: typeof raw.status_detail === 'string' ? raw.status_detail : null,
     approvedAt: dateOf(raw.date_approved),
     payerEmail: emailOf(raw.payer?.email),
+    ...(charge ? { months: 1 as const, plan: charge.plan } : {}),
   }
 }
 
@@ -107,6 +126,136 @@ export function mapPpCapture(
     // A capture does not carry the payer: the order does (reconcilePpOrder passes it).
     payerEmail: emailOf(payerEmail),
   }
+}
+
+// ── Subscriptions ───────────────────────────────────────────────────────────────────────────
+
+const MP_SUBSCRIPTION_STATUS: Record<string, SubscriptionStatus> = {
+  pending: 'pending',
+  authorized: 'active',
+  paused: 'paused',
+  cancelled: 'cancelled',
+}
+
+const PP_SUBSCRIPTION_STATUS: Record<string, SubscriptionStatus> = {
+  APPROVAL_PENDING: 'pending',
+  APPROVED: 'pending',
+  ACTIVE: 'active',
+  SUSPENDED: 'paused',
+  CANCELLED: 'cancelled',
+  EXPIRED: 'cancelled',
+}
+
+export interface ProviderSubscription {
+  /** `mp:<preapprovalId>` / `pp:<subscriptionId>`. */
+  id: string
+  status: SubscriptionStatus
+  amount: number
+  currency: AdFreeCurrency
+  nextChargeAt: Date | null
+}
+
+/** A Mercado Pago preapproval (the subscription a payer made from our plan). */
+export function mapMpPreapproval(
+  raw: Record<string, any> | null | undefined
+): ProviderSubscription | null {
+  if (!raw || typeof raw.id !== 'string' || !raw.id) return null
+  const status = MP_SUBSCRIPTION_STATUS[String(raw.status)]
+  const currency = currencyOf(raw.auto_recurring?.currency_id)
+  const amount = Number(raw.auto_recurring?.transaction_amount)
+  if (!status || !currency || !Number.isFinite(amount)) return null
+  return {
+    id: `mp:${raw.id}`,
+    status,
+    amount,
+    currency,
+    nextChargeAt: dateOf(raw.next_payment_date),
+  }
+}
+
+/** A PayPal subscription; its amount is the plan's, so the caller passes what the order asked. */
+export function mapPpSubscription(
+  raw: Record<string, any> | null | undefined,
+  order: { amount: number; currency: AdFreeCurrency }
+): ProviderSubscription | null {
+  if (!raw || typeof raw.id !== 'string' || !raw.id) return null
+  const status = PP_SUBSCRIPTION_STATUS[String(raw.status)]
+  if (!status) return null
+  return {
+    id: `pp:${raw.id}`,
+    status,
+    amount: order.amount,
+    currency: order.currency,
+    nextChargeAt: dateOf(raw.billing_info?.next_billing_time),
+  }
+}
+
+/**
+ * One transaction of a PayPal subscription (`GET /v1/billing/subscriptions/<id>/transactions`): a
+ * monthly charge. Its id is the sale's, so a refund of that sale lands on the same donation.
+ */
+export function mapPpSubscriptionTransaction(
+  raw: Record<string, any> | null | undefined,
+  charge: SubscriptionCharge,
+  payerEmail?: string | null
+): ProviderPayment | null {
+  if (!raw || typeof raw.id !== 'string' || !raw.id) return null
+  const status = PP_STATUS[String(raw.status)]
+  const gross = raw.amount_with_breakdown?.gross_amount
+  const currency = currencyOf(gross?.currency_code)
+  const amount = Number(gross?.value)
+  if (!status || !currency || !Number.isFinite(amount)) return null
+  return {
+    id: `pp:${raw.id}`,
+    orderId: charge.orderId,
+    provider: 'paypal',
+    amount,
+    currency,
+    status,
+    statusDetail: null,
+    approvedAt: status === 'approved' ? dateOf(raw.time) : null,
+    payerEmail: emailOf(payerEmail),
+    months: 1,
+    plan: charge.plan,
+  }
+}
+
+/**
+ * What a Mercado Pago subscription notification is about: the preapproval itself, or one of its
+ * charges (an authorized payment, which points to its preapproval). Null for anything else.
+ */
+export function mpSubscriptionNotification(
+  query: Record<string, unknown>,
+  body: unknown
+): { kind: 'preapproval' | 'authorized_payment'; id: string } | null {
+  const b = (body && typeof body === 'object' ? body : {}) as Record<string, any>
+  const type = String(query.type ?? b.type ?? query.topic ?? b.topic ?? '')
+  const kind =
+    type === 'subscription_preapproval' || type === 'preapproval'
+      ? 'preapproval'
+      : type === 'subscription_authorized_payment' || type === 'authorized_payment'
+        ? 'authorized_payment'
+        : null
+  if (!kind) return null
+  const id = query['data.id'] ?? b.data?.id ?? query.id ?? b.id
+  const text = typeof id === 'number' ? String(id) : typeof id === 'string' ? id : ''
+  return text ? { kind, id: text } : null
+}
+
+/** The subscription a PayPal `BILLING.SUBSCRIPTION.*` or subscription `PAYMENT.SALE.*` event is about. */
+export function ppSubscriptionIdFromEvent(
+  event: Record<string, any> | null | undefined
+): string | null {
+  if (!event || typeof event.event_type !== 'string') return null
+  const resource = event.resource ?? {}
+  if (event.event_type.startsWith('BILLING.SUBSCRIPTION.')) {
+    return typeof resource.id === 'string' && resource.id ? resource.id : null
+  }
+  if (event.event_type.startsWith('PAYMENT.SALE.')) {
+    const id = resource.billing_agreement_id
+    return typeof id === 'string' && id ? id : null
+  }
+  return null
 }
 
 /** The payment belongs to this order and is for exactly what the order asked. */

@@ -1,6 +1,7 @@
 # Aporte para navegar sin anuncios (`/cuenta/sin-publicidad`)
 
-Un aporte único deja la cuenta sin anuncios 12 meses (decisión del 23/11/2026). No es suscripción.
+Un aporte único deja la cuenta sin anuncios 12 meses (decisión del 23/11/2026). Desde el 11/12/2026
+también se puede aportar todos los meses (suscripción): ver «Aporte mensual».
 Diseño: `docs/superpowers/specs/2026-11-23-sin-publicidad-design.md`. Planes y pago sin cuenta
 (9/12/2026): `docs/superpowers/specs/2026-12-09-aporte-conversion-design.md`.
 
@@ -173,6 +174,50 @@ La tarea `adfree:reminders` (13:40 UTC, `server/tasks/adfree/reminders.ts`, regl
 
 Los dos workers corren la tarea; cada envío se reclama con una escritura condicional y un envío
 fallido devuelve el reclamo para el día siguiente.
+
+## Aporte mensual (desde el 11/12/2026)
+
+Los mismos tres planes, cobrados todos los meses hasta que la persona cancela. Precios del dueño
+(`AD_FREE_MONTHLY_PRICE` en `app/utils/adFree.ts`): Lector $ 49 / US$ 2, Completo $ 99 / US$ 4,
+Empresa $ 299 / US$ 9. Doce meses cuestan dos a tres veces el pago único a propósito: el único sigue
+siendo el barato y el mensual baja el primer paso. Sólo esos montos (nada de «otro monto»), y sólo
+con cuenta: la suscripción se ve y se cancela en la página.
+
+- **Cada cobro es un aporte de un mes** (`AdFreeDonation.months: 1`, `plan`). Se encadena como los
+  de 12 meses (`computeAdFreeUntil`) y, si la cadena termina en un cobro mensual, suma
+  `AD_FREE_MONTHLY_GRACE_DAYS` (5) al final: el medio de pago reintenta un cobro fallido durante días.
+- **El plan de un cobro mensual vale su mes**: no se suma a los umbrales anuales (`tierUntil`), así
+  que doce cobros de Lector nunca llegan a Completo, y un mes de Completo es Completo ese mes.
+- **Mercado Pago**: un plan (`preapproval_plan`) hecho para CADA orden; su página deja suscribirse a
+  cualquier cuenta de Mercado Pago. La suscripción sin plan pide de antemano el correo de la cuenta
+  de Mercado Pago del pagador, que para mucha gente no es el del sitio. La orden guarda el id del plan
+  (`providerRef`) y la suscripción (preapproval) lleva ese id: así se une sin referencia propia. Los
+  cobros salen de `authorized_payments/search` → el pago (`mapMpPayment` con la orden y el plan).
+- **PayPal**: un producto y un plan de facturación por precio, creados la primera vez y guardados en
+  `adfreeproviderplans`; la suscripción lleva la orden en `custom_id`. Los cobros salen de
+  `/v1/billing/subscriptions/<id>/transactions` (el id de la venta es el del aporte, así que una
+  devolución cae sobre el mismo).
+- `adfreesubscriptions` guarda el estado (pendiente, activa, en pausa, cancelada) y el próximo cobro.
+  No da nada por sí misma: dice si la cuenta sigue pagando (el aviso de vencimiento no le llega a quien
+  tiene una activa) y qué revisa la tarea.
+- **Cancelar**: `POST /api/me/ad-free/subscription/cancel` (por la orden, nunca un id del proveedor) la
+  cancela en el medio de pago; lo ya pagado sigue hasta el final de su mes. También se puede cancelar
+  desde Mercado Pago o PayPal: el aviso o la tarea lo ven.
+- **Avisos y red**: el webhook de Mercado Pago atiende `subscription_preapproval` y
+  `subscription_authorized_payment`, el de PayPal `BILLING.SUBSCRIPTION.*` y `PAYMENT.SALE.*`. La tarea
+  `adfree:subscriptions` (01:29 y 13:29 UTC) vuelve a preguntar por cada suscripción activa o en pausa
+  y por las órdenes mensuales de los últimos 3 días, así que un aviso perdido se ve en horas.
+- El correo de gracias sale con el primer cobro, no todos los meses; Telegram avisa cada cobro.
+
+### Configuración (una vez, en los paneles)
+
+- **Mercado Pago**: la credencial de siempre ya permite suscripciones (verificado el 11/12/2026). En
+  la app → Webhooks, sumar los eventos **Planes y suscripciones** (`subscription_preapproval`,
+  `subscription_authorized_payment`). El panel pide aprobar el cambio con el celular. Sin esos eventos
+  los cobros se ven igual, por la tarea.
+- **PayPal**: en la app Live, activar **Subscriptions** (sin eso la API de planes contesta 403
+  `NOT_AUTHORIZED`). En el webhook, sumar `Billing subscription activated`, `cancelled`, `suspended`,
+  `expired`, `payment failed`, y `Payment sale completed`, `refunded`, `reversed`.
 
 ## Qué no hace
 
