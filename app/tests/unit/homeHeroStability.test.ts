@@ -27,6 +27,7 @@ import {
 import * as vue from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { describe, expect, it } from 'vitest'
+import * as rateStats from '../../utils/rateStats'
 import { compileComponent, evaluateComponent, registerStubs } from './helpers/sfc'
 
 const APP = join(__dirname, '..', '..')
@@ -453,7 +454,7 @@ describe('DollarMomentum and its skeleton render the same card while loading', (
     'dollar-momentum-skeleton'
   )
   const momentumSource = compileComponent('components/DollarMomentum.vue', 'dollar-momentum')
-    // The only import besides vue; injected below as a global.
+    // formatUYU is injected below as a global; ~/utils/rateStats (the chip) is passed as a module.
     .replace(/^import \{ formatUYU \} from '~\/utils\/format'\s*$/m, '')
 
   const stub = (tag: string, cls: string) => ({
@@ -466,7 +467,7 @@ describe('DollarMomentum and its skeleton render the same card while loading', (
   async function render(which: 'skeleton' | 'momentum', pending: boolean) {
     const globals = {
       useLocalePath: () => (path: string) => path,
-      useI18n: () => ({ t: (key: string) => key }),
+      useI18n: () => ({ t: (key: string) => key, locale: vue.ref('es') }),
       useDollarTrend: () => ({
         pending: vue.ref(pending),
         momentum: vue.ref({
@@ -483,7 +484,7 @@ describe('DollarMomentum and its skeleton render the same card while loading', (
       formatUYU: (n: number) => `$ ${n.toFixed(2)}`,
     }
     const Skeleton = evaluateComponent(skeletonSource, globals)
-    const Momentum = evaluateComponent(momentumSource, globals)
+    const Momentum = evaluateComponent(momentumSource, globals, { '~/utils/rateStats': rateStats })
     const app = vue.createSSRApp(which === 'skeleton' ? Skeleton : Momentum)
     registerStubs(app)
     app.component('VCard', stub('div', 'v-card'))
