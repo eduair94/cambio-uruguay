@@ -85,7 +85,7 @@
                   class="cu-btn-grid"
                   aria-label="Cotización en el sitio"
                 >
-                  <VBtn value="all">Con y sin cotización</VBtn>
+                  <VBtn value="all">Todas</VBtn>
                   <VBtn value="with">Con cotización</VBtn>
                   <VBtn value="without">Sin cotización</VBtn>
                 </VBtnToggle>
@@ -191,7 +191,8 @@
 
                     <div v-if="!item.hasRates && item.research" class="bcu-research mt-3">
                       <p class="text-body-2 mt-0 mb-1">
-                        <strong>{{ REGISTRY_RESEARCH_STATUS_LABEL[item.research.status] }}.</strong>
+                        <strong>{{ REGISTRY_RESEARCH_STATUS_LABEL[item.research.status] }}.</strong
+                        >{{ ' ' }}
                         <template v-if="item.research.ratesUrl">
                           <a
                             :href="item.research.ratesUrl"
@@ -631,7 +632,7 @@ useHead(() => ({
 <style scoped>
 .bcu-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
   gap: var(--cu-space-4);
 }
 

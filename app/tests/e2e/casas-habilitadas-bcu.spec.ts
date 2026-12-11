@@ -4,9 +4,9 @@ import { expect, test, type Page } from '@playwright/test'
 import type { RegistryBranch, RegistryInstitution, RegistryResponse } from '../../utils/bcuRegistry'
 
 /**
- * /casas-de-cambio-habilitadas-bcu. El CI no tiene API: el render del servidor sale con el estado
- * «todavía no hay lectura», y eso es lo primero que se prueba (la página contesta 200 y no publica
- * ceros). Para ver la lista llena se entra navegando desde /casas-de-cambio, así el pedido a
+ * /casas-de-cambio-habilitadas-bcu. El render del servidor lee el API de producción: sale con la
+ * lista o, si no contesta, con el aviso «todavía no hay lectura»; las dos formas contestan 200 y
+ * ninguna publica ceros. Para ver la lista llena se entra navegando desde /casas-de-cambio, así el pedido a
  * /api/bcu-registry sale del navegador y se contesta con un registro de prueba. Las capturas quedan
  * en test-results/casas-habilitadas-bcu/.
  */
@@ -109,17 +109,23 @@ async function noSlide(page: Page) {
   expect(slide).toBeLessThanOrEqual(1)
 }
 
-test('sin API el servidor contesta 200 y dice que todavía no hay lectura', async ({ request }) => {
+test('el servidor contesta 200 con la lista o diciendo que no hay lectura', async ({ request }) => {
+  // El build del CI lee el API de producción: si ya sirve el registro, el HTML trae la lista; si
+  // no contesta, trae el aviso. Nunca una página rota ni ceros.
   const response = await request.get(ROUTE)
   expect(response.status()).toBe(200)
   const html = await response.text()
   expect(html).toContain('Casas de cambio habilitadas por el BCU')
-  expect(html).toContain('Todavía no tenemos una lectura del registro')
+  expect(
+    html.includes('Todavía no tenemos una lectura del registro') ||
+      html.includes('Todos los habilitados')
+  ).toBe(true)
+  expect(html).not.toMatch(/NaN|undefined habilitados/)
   expect(html).toContain('emp_Serv_Fin_Lst.aspx')
 })
 
 for (const width of [360, 1280]) {
-  test(`estado vacío sin scroll horizontal (${width} px)`, async ({ page }) => {
+  test(`primera carga sin scroll horizontal (${width} px)`, async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('cu_theme', 'light'))
     await page.setViewportSize({ width, height: 900 })
     await page.goto(ROUTE, { waitUntil: 'domcontentloaded' })
@@ -127,7 +133,7 @@ for (const width of [360, 1280]) {
     await expect(page.locator('h1')).toHaveText('Casas de cambio habilitadas por el BCU')
     await noSlide(page)
     mkdirSync(OUT, { recursive: true })
-    await page.screenshot({ path: join(OUT, `vacio-${width}.png`), fullPage: true })
+    await page.screenshot({ path: join(OUT, `primera-carga-${width}.png`), fullPage: true })
   })
 
   for (const theme of ['light', 'dark'] as const) {
