@@ -1,0 +1,95 @@
+# Usuarios, listas de correo y aportes
+
+Qué se mide de la gente que se registra, qué correos se le pueden mandar y cómo pedirle un aporte sin
+romper la ley ni su confianza. Lo lee el ejecutor diario (`docs/seo/daily-improvement-agent.md`) cuando el
+plan privado trae una señal de usuarios o aportes.
+
+Este repositorio es público: acá van formas y reglas. Los conteos medidos viven en el plan privado y en
+la conversación con el dueño.
+
+## Qué se mide y dónde
+
+`npm run agent_plan` (VPS) imprime la sección «Usuarios, listas y aportes», armada por
+`classes/audience/` sobre la base del app. Sólo conteos, nunca un correo ni un monto:
+
+- **Cuentas**: total, con correo, altas en 7 y 30 días, altas por mes.
+- **Activación**: cuentas con al menos una acción real después de entrar. Real quiere decir que la
+  persona la hizo: una alerta activa, un cálculo guardado, tarjetas cargadas en Bankos, un carrito con
+  productos, una zona vigilada, push, Telegram, un monitor de competencia, un aporte. Los documentos
+  que el sitio crea vacíos al primer inicio de sesión (preferencias de Bankos, carrito, lista de
+  cotizaciones) no cuentan: con ellos casi todas las cuentas parecían activas.
+- **Listas**: newsletter, avisos por tema y alertas sin cuenta, confirmados contra sin confirmar.
+- **Aportes**: pagos iniciados y aprobados en 30 días (y cuántos sin cuenta), aprobados en total,
+  cuentas aportantes, períodos sin anuncios vigentes y los que vencen en 30 días.
+
+Después vienen las señales en palabras («más de la mitad no confirma el correo», «la mayoría de las
+cuentas no hace nada después de entrar»…). Una señal es un motivo para mirar, no un veredicto.
+
+En GA4 el embudo del aporte es `ad_free_sign_in_prompt` → checkout → `purchase` (evento clave, con
+valor y moneda); los demás eventos clave están en `KEY_EVENTS` (`app/utils/siteAnalytics.ts`).
+
+## Qué correos se pueden mandar
+
+Todo correo sale por el SMTP de Brevo (`app/server/utils/mailer.ts`) y con la plantilla única
+(`app/utils/emailTemplate.ts`). **No hay campañas de marketing en Brevo** (ni clave de API, ni
+contactos sincronizados) **y ninguna lista guarda un consentimiento para promociones.** Hoy cada
+dirección dio permiso para una sola cosa:
+
+| Lista | Para qué dio el correo | Prueba del permiso |
+|---|---|---|
+| Newsletter | el newsletter diario de cotizaciones | doble confirmación |
+| Avisos por tema | el aviso de ese tema | doble confirmación |
+| Alertas (con y sin cuenta) | esa alerta | cuenta con correo verificado, o doble confirmación |
+| Cuenta del sitio | iniciar sesión | Firebase |
+| Aportantes | el recibo y el período pagado | el pago |
+
+Reglas (Ley 18.331 de protección de datos, arts. 9 y 21, y su Decreto 414/009; Ley 17.250 de
+defensa del consumidor):
+
+- **Transaccional, siempre**: confirmaciones, alertas pedidas, recibo, y avisar que el período pagado
+  está por vencer (es información del servicio que la persona compró, sin cargo automático).
+- **Promoción o pedido de aporte por correo, sólo con consentimiento propio**: una casilla aparte, sin
+  marcar, con el texto exacto de lo que va a recibir; se guarda cuándo, desde dónde y con qué texto,
+  y cada correo trae la baja en un clic (`List-Unsubscribe`, que `sendMail` ya agrega). Un permiso no
+  se estira a otra lista: quien pidió una alerta del dólar no pidió promociones.
+- **Dentro del newsletter**, un pedido de aporte es parte del contenido editorial siempre que el
+  formulario lo diga antes de suscribirse («incluye, de vez en cuando, cómo apoyar el sitio»). Sin
+  esa línea no se agrega.
+- Nada de urgencia o escasez inventadas, prueba social sin datos, ni renovación automática escondida
+  (ver `docs/superpowers/specs/2026-12-09-aporte-conversion-design.md`).
+
+Para usar campañas de Brevo hace falta, en este orden: el consentimiento guardado por dirección, una
+clave de API de Brevo con permiso de contactos, y sincronizar SÓLO las direcciones con consentimiento
+vigente (y borrarlas al darse de baja). Mientras no exista lo primero, no se sube ninguna lista.
+
+## Cómo convertir usuarios en aportantes
+
+El orden sale de dónde está la pérdida, no de qué técnica suena mejor. Primero lo que destraba a las
+demás:
+
+1. **Que la lista exista.** Una suscripción que no confirma es una persona que quiso y se perdió. Se
+   mira el asunto y el remitente del correo de confirmación, la página de «revisá tu correo» (decir en
+   qué bandeja buscar, reenviar) y el tiempo hasta que llega. Recién después, más formularios.
+2. **Un primer paso después de registrarse.** Una cuenta sin una alerta ni nada guardado no vuelve.
+   Al crear la cuenta, ofrecer la acción de la página de donde vino (la alerta de esa moneda, la
+   búsqueda de alquiler con sus filtros) en un toque. Lo que vuelve es lo que después paga: el 88 %
+   del tráfico llega una vez desde Google.
+3. **Pedir en el momento de valor** (reciprocidad; The Guardian y Wikipedia piden justo después de que
+   la persona usó lo que buscaba). Acá: cuando el conversor muestra cuánto se ahorra en la mejor casa,
+   cuando llega una alerta que se cumplió, cuando una búsqueda de alquiler encuentra avisos nuevos.
+   Una línea, con el monto real del ahorro que la persona acaba de ver, y el enlace al aporte.
+4. **Avisar antes de que venza el período** (30 y 3 días antes). Un aporte de 12 meses que nadie
+   recuerda renovar es un aportante perdido. Es transaccional: no necesita consentimiento extra.
+5. **Pago que no terminó**: si la persona inició el pago con sesión y no se aprobó, un solo correo al
+   día siguiente, únicamente si marcó «avisame si no se completa» al pagar. Nunca más de uno.
+6. **Aporte mensual** como opción además del pago único: los aportes recurrentes suman más en el año
+   que los únicos (Wikipedia, NPR). Necesita suscripciones de Mercado Pago y el permiso de
+   Subscriptions en la app de PayPal, que hoy no tiene.
+7. **Agradecer y mostrar a quién sostiene el sitio**: el correo de gracias ya existe; un recuento real
+   de aportantes («lo sostienen N personas») sólo cuando N sale de la base y no es chico.
+8. **Diciembre**: el aguinaldo y el fin de año concentran las donaciones en línea. Un pedido de
+   temporada vale si dice lo que es; nada de cuentas regresivas.
+
+Cada cambio de este tipo se mide en GA4 (el evento de su paso y `purchase`) y en la sección del plan:
+no lleva fila en `docs/seo/experiments.json`, que mide clics de búsqueda. El cuerpo del PR dice qué
+evento y qué conteo tiene que moverse, y la corrida siguiente lo mira.
