@@ -6,6 +6,7 @@ import ts from 'typescript'
 import * as vue from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import * as funnel from '../../utils/newsletterFunnel'
+import * as marketingConsent from '../../utils/marketingConsent'
 
 // Execute the actual form's setup without mounting Nuxt or making network requests.
 // This covers its wiring and payload, beyond the pure submit helper's ordering.
@@ -33,6 +34,7 @@ function createForm(post: () => Promise<unknown>) {
         ) => {
           email: vue.Ref<string>
           website: vue.Ref<string>
+          marketing: vue.Ref<boolean>
           state: vue.Ref<string>
           submit: () => Promise<void>
         }
@@ -42,6 +44,7 @@ function createForm(post: () => Promise<unknown>) {
       if (name === 'vue') return vue
       if (name === 'vue-i18n') return { useI18n: () => ({ locale: vue.ref('es') }) }
       if (name === '~/utils/newsletterFunnel') return funnel
+      if (name === '~/utils/marketingConsent') return marketingConsent
       throw new Error(`Unexpected import: ${name}`)
     },
     useRoute: () => route,
@@ -100,5 +103,22 @@ describe('newsletter form measurement', () => {
       ['newsletter_error', { content_path: '/tarjetas-de-credito-uruguay', locale: 'es' }],
     ])
     expect(emit).not.toHaveBeenCalled()
+  })
+
+  it('sends the promotions permission, with the page, only when its box was ticked', async () => {
+    const { form, fetch } = createForm(async () => {})
+    expect(form.marketing.value).toBe(false)
+    form.marketing.value = true
+    await form.submit()
+    expect(fetch).toHaveBeenCalledWith('/api/newsletter/subscribe', {
+      method: 'POST',
+      body: {
+        email: 'private@example.com',
+        locale: 'es',
+        website: '',
+        marketing: true,
+        path: '/tarjetas-de-credito-uruguay',
+      },
+    })
   })
 })

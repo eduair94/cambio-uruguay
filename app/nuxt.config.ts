@@ -1233,7 +1233,7 @@ export default defineNuxtConfig({
       // correo de un pago que no se completó, si la persona lo pidió (server/tasks/adfree/reminders.ts).
       '40 13 * * *': ['adfree:reminders'],
       // Cada 30 min (:17, :47): la lista de promociones de Brevo sigue a los permisos guardados.
-      // Inerte sin BREVO_API_KEY y BREVO_MARKETING_LIST_ID (server/tasks/marketing/brevoSync.ts).
+      // Inerte sin BREVO_API_KEY y BREVO_MARKETING_LIST_ID (server/tasks/marketing/brevo-sync.ts).
       '17,47 * * * *': ['marketing:brevo-sync'],
     },
   },

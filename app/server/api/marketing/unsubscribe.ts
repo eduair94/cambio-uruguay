@@ -3,7 +3,7 @@
 // Same contract as the other unsubscribe links: GET only asks (mail scanners follow links and must
 // not withdraw anybody's permission, nor confirm it), POST withdraws without a login, which is also
 // what a mail client's one-click List-Unsubscribe sends (RFC 8058). The next Brevo sync takes the
-// address out of the list (server/tasks/marketing/brevoSync.ts).
+// address out of the list (server/tasks/marketing/brevo-sync.ts).
 import { actionPageHtml } from '../../utils/actionPage'
 import {
   marketingUnsubscribeInfo,

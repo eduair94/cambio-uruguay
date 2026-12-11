@@ -4,7 +4,7 @@
 //
 // INERT until both values exist in app/.env: BREVO_API_KEY (a key with contacts permission) and
 // BREVO_MARKETING_LIST_ID. Only addresses with a GRANTED permission are ever sent
-// (server/tasks/marketing/brevoSync.ts), and a withdrawal takes the address out.
+// (server/tasks/marketing/brevo-sync.ts), and a withdrawal takes the address out.
 const BASE = 'https://api.brevo.com/v3'
 
 export interface BrevoConfig {

@@ -132,7 +132,7 @@ describe('the rules of the stored permission', () => {
 
 describe('Brevo only ever gets granted addresses', () => {
   it('uploads granted and removes the rest, and stays inert without its two values', () => {
-    const task = readFileSync(join(APP, 'server/tasks/marketing/brevoSync.ts'), 'utf8')
+    const task = readFileSync(join(APP, 'server/tasks/marketing/brevo-sync.ts'), 'utf8')
     expect(task).toContain("{ status: 'granted', brevoState: { $ne: 'in' } }")
     expect(task).toContain("{ status: { $ne: 'granted' }, brevoState: 'in' }")
     expect(task).toContain("if (!cfg) return { result: 'brevo-off' }")
