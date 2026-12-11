@@ -16,6 +16,7 @@ import { LINKEDIN_POSTS, LINKEDIN_SEASONAL } from './linkedinPosts'
 import { DATA_KINDS, DATA_VARIANTS, dataBackground, type DataKind } from './socialCards'
 import { VIDEO_TWEET_TOPIC } from './videoPosts'
 import { X_GUIDES } from './xPosts'
+import { FOUNDER_BACKGROUND, FOUNDER_SCENE } from './founderPosts'
 
 export interface BackgroundRequest {
   key: string
@@ -68,6 +69,8 @@ export function socialBackgroundRequests(): BackgroundRequest[] {
       out.push({ key: dataBackground(kind, n), scene: DATA_SCENES[kind][n]! })
     }
   }
+  // The «socio fundador» announcement goes out first: its launch tweet is the soonest post.
+  out.push({ key: FOUNDER_BACKGROUND, scene: FOUNDER_SCENE })
   for (const g of X_GUIDES) out.push({ key: `x-guia:${g.id}`, text: g.text })
   for (const p of [...LINKEDIN_POSTS, ...Object.values(LINKEDIN_SEASONAL)]) {
     out.push({ key: `li:${p.id}`, text: p.text })

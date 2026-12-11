@@ -670,6 +670,8 @@ export function travelTweet(r: CurrencySnapshot, date: string): XPost {
 // ---- el feed -----------------------------------------------------------------------------------
 
 const urlFor = (path: string) => (path === '/' ? `${LINKEDIN_SITE}/` : `${LINKEDIN_SITE}${path}`)
+/** The full URL of a site path, as a tweet links it (also for items built elsewhere). */
+export const xLink = urlFor
 
 /** El tuit tal como se publica: el texto y la URL al pie. */
 export function xMessage(post: XPost): string {

@@ -3,6 +3,8 @@
 import { fetchUsdSnapshot } from '../../utils/linkedinUsd'
 import { loadLatestTrendReport } from '../../utils/marketTrendReport'
 import { socialCardUrl } from '../../utils/socialCardUrl'
+import { founderStatus } from '../../utils/adFreeFounders'
+import { FOUNDER_LINKEDIN_DAYS, founderLinkedinPost } from '../../../utils/founderPosts'
 import {
   linkedinCard,
   linkedinFeedCacheControl,
@@ -25,14 +27,17 @@ export default defineEventHandler(async event => {
   const date = linkedinPostDate(now)
   // El informe del termómetro gana su día (el siguiente al que se escribió); si la base no contesta,
   // sale lo que tocaba sin él.
-  const [usd, report] = await Promise.all([
+  // On a «socio fundador» day the post is the announcement, with the spot count of real payments;
+  // the count is read only on those days. If the base does not answer, the day's normal post.
+  const [usd, report, founder] = await Promise.all([
     wantsUsd(date) ? fetchUsdSnapshot(now) : Promise.resolve(null),
     loadLatestTrendReport(),
+    FOUNDER_LINKEDIN_DAYS[date] ? founderStatus().catch(() => null) : Promise.resolve(null),
   ])
   // A report the builder still cannot read falls back to the day's normal post.
   let post: ReturnType<typeof pickLinkedinPost>
   try {
-    post = pickLinkedinPost(date, usd, report)
+    post = founderLinkedinPost(date, founder) ?? pickLinkedinPost(date, usd, report)
   } catch {
     post = pickLinkedinPost(date, usd)
   }

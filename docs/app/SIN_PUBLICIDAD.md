@@ -253,6 +253,11 @@ Ley 17.250).
   Sin «avergonzar» al que dice que no: el botón sigue siendo «Ahora no».
 - **Medición**: `view_promotion` / `select_promotion` con `promotion_id: socio-fundador` (los
   mismos eventos del embudo, otra promoción) y `ad_free_founder_choose` al elegirlo en la página.
+- **Anuncio por IFTTT** (`app/utils/founderPosts.ts`): en X (`/feeds/x.xml`, @cambio_uruguay) el
+  lanzamiento el 11/12 a las 18:00 y recordatorios el 15/1, el 29/1 y el 31/1; en LinkedIn
+  (`/feeds/linkedin.xml`) el lanzamiento el 15/12 y un recordatorio el 26/1, cada uno en lugar del
+  post de ese día. Salen sólo si la oferta sigue abierta, con el conteo real (debajo de 5, «es para
+  los primeros 100»). La tarjeta usa el grabado `socio-fundador`, con escena escrita a mano.
 - **Al cerrar** (31/1 o 100 lugares) todo vuelve solo a la oferta normal, sin deploy: la API
   contesta `open: false` y cada lugar deja de mostrar el bloque.
 
