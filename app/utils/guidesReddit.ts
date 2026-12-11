@@ -4971,7 +4971,7 @@ export const redditGuides: readonly Guide[] = [
   },
   {
     slug: 'me-certifique-subsidio-por-enfermedad-uruguay',
-    title: 'Me certifiqué: cobro el 70 % desde el día 4',
+    title: 'Me certifiqué: cuánto cobro y desde qué día',
     description:
       'El BPS paga el 70 % desde el cuarto día certificado —el primero si hay internación—, tope de $ 67.754 (01/2026). Despedirte certificado cuesta el doble.',
     tag: 'ENFERMEDAD',

@@ -4831,6 +4831,12 @@
       "shippedOn": "2026-12-10",
       "routes": ["/comisiones-de-transferencia-uruguay"],
       "hypothesis": "Revierte la mitad de auto-con-deuda-y-comisiones-respuesta-en-el-titulo (1/11) que tocaba esta pagina; el libro dictamino empeoro para la fila. Aquel cambio paso de la etiqueta 'Comisiones de transferencia entre bancos' a 'Transferencias entre bancos: gratis o $ 45', y desde entonces la pagina sigue en la primera pagina de resultados con menos de la mitad del CTR que tenia antes y del que el sitio suele sacar en esa posicion: lo perdido esta en el renglon sobre el que se hace clic, no en el ranking. Las consultas nombran la comision y el banco (cuanto cobra cada uno por transferir); con la cifra en el titulo el resultado se lee contestado en el buscador. Vuelve el titulo anterior, 40 caracteres sin la marca. La descripcion (respuesta primero, Itau-Prex sin costo y $ 45 el resto) se queda; el cuerpo, la URL y los anuncios no se tocan. Mismo patron que embargo-de-sueldo-vuelve-al-titulo y autos-electricos-imesi-vuelve-al-titulo. Medir por porcion de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
+    },
+    {
+      "id": "me-certifique-vuelve-a-la-pregunta",
+      "shippedOn": "2026-12-11",
+      "routes": ["/guias/me-certifique-subsidio-por-enfermedad-uruguay"],
+      "hypothesis": "Revierte la parte de titulos-de-las-guias-respuesta-primero-7 (30/10) que toca esta guia; el libro dictamino empeoro para la fila y la parte de no-pagar-prestamo ya se revirtio el 4/12 (no-pagar-prestamo-vuelve-a-la-pregunta). Aquel cambio reemplazo la pregunta del lector ('Me certifique: cuanto cobro, desde que dia...') por la respuesta ('cobro el 70 % desde el dia 4'): con la cifra en el titulo el resultado se lee contestado en el buscador, y la pagina sigue en primera pagina con bastante menos CTR del que el sitio saca en esa posicion. Vuelve la pregunta, ahora en 43 caracteres sin la marca ('Me certifique: cuanto cobro y desde que dia'), asi que no reabre el pozo de titulos de guideSnippetBudget. La descripcion, que ya contesta con el 70 %, el cuarto dia y el tope, no se toca, ni el cuerpo, la URL, los enlaces o los anuncios. Medir por porcion de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
     }
   ]
 }
