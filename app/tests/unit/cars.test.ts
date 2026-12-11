@@ -62,6 +62,7 @@ describe('normalizeCarsQuery', () => {
       priceDrop: false,
       opportunity: false,
       noRisk: false,
+      dealerBelow: false,
       sinceDays: null,
       sort: 'price_asc',
       page: 2,
@@ -132,6 +133,15 @@ describe('carsMatch / carsSort', () => {
   it('sorts deterministically', () => {
     expect(carsSort(normalizeCarsQuery({ sort: 'price_asc' }))).toEqual({ priceUsd: 1, key: 1 })
     expect(carsSort(normalizeCarsQuery({}))).toEqual({ firstSeen: -1, key: 1 })
+  })
+  it('filters and sorts by what a dealer would pay', () => {
+    const query = normalizeCarsQuery({ dealerBelow: '1', sort: 'dealer_gap' })
+    expect(carsMatch(query, NOW, 4)['dealerOffer.fit']).toBe('debajo')
+    expect(carsSort(query)).toEqual({ 'dealerOffer.gap': 1, priceUsd: 1, key: 1 })
+    expect(carsQueryParams(query)).toEqual({ dealerBelow: '1', sort: 'dealer_gap' })
+    expect(carsFilterChips(query).map(chip => chip.key)).toEqual(['dealerBelow'])
+    expect(carsQueryWithout(query, ['dealerBelow']).dealerBelow).toBe(false)
+    expect(carsQueryWithout(query, ['priceDrop']).dealerBelow).toBe(true)
   })
 })
 

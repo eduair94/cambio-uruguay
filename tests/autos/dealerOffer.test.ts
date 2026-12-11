@@ -87,8 +87,11 @@ describe("createDealerOffer", () => {
     expect(catalog.damage.level).toBe("sin_revisar");
   });
 
+  it("prices an advert whose currency was deduced: the ficha says so", () => {
+    expect(offerOf(dealerCar({ currencyInferred: true }))).toEqual(offerOf(dealerCar()));
+  });
+
   it("puts no number on what it cannot price", () => {
-    expect(offerOf(dealerCar({ currencyInferred: true }))).toBeNull();
     expect(offerOf(dealerCar({ year: 2001 }))).toBeNull();
     expect(offerOf(dealerCar({ marketSlug: "otro-modelo" }))).toBeNull();
     expect(offerOf(dealerCar({ detail: { description: "Tiene deuda de SUCIVE" } as CarListing["detail"] }))).toBeNull();

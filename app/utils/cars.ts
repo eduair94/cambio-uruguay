@@ -59,8 +59,12 @@ export const CAR_SORTS = [
   'consumption_asc',
   'cost_asc',
   'patente_asc',
+  'dealer_gap',
 ] as const
 export type CarSort = (typeof CAR_SORTS)[number]
+/** Los filtros de sí o no: viajan como "1" en la URL. */
+export const CAR_SWITCHES = ['priceDrop', 'opportunity', 'noRisk', 'dealerBelow'] as const
+export const CAR_DEALER_BELOW_LABEL = 'Piden lo que pagaría una automotora, o menos'
 /** Orden de las oportunidades: por defecto, la diferencia contra la mediana. */
 export const CAR_OPPORTUNITY_SORTS = [
   'gap',
@@ -311,6 +315,8 @@ export interface CarsQuery {
   opportunity: boolean
   /** Saca los avisos donde el vendedor declara deuda, choque, recupero o papeles. */
   noRisk: boolean
+  /** Sólo los que piden lo mismo o menos que lo que pagaría una automotora (classes/autos/dealerOffer.ts). */
+  dealerBelow: boolean
   /** Publicados en los últimos N días (la primera vez que los vimos). */
   sinceDays: number | null
   /** Con qué kilómetros por año y qué cobertura se mira el costo de tenerlo (utils/carOwnership.ts). */
@@ -503,6 +509,7 @@ export function normalizeCarsQuery(input: Record<string, unknown>): CarsQuery {
     priceDrop: flag(input.priceDrop),
     opportunity: flag(input.opportunity),
     noRisk: flag(input.noRisk),
+    dealerBelow: flag(input.dealerBelow),
     sinceDays: integer(input.sinceDays, 1, 365),
     costKm: CAR_COST_KM.find(km => km === integer(input.costKm, 1, 100_000)) ?? CAR_COST_DEFAULT_KM,
     cover: oneOf(input.cover, CAR_COST_COVERS) || 'soa',
@@ -585,6 +592,9 @@ export function carsMatch(query: CarsQuery, now: Date, freshDays: number): Recor
   // Sin riesgo declarado = el aviso no dice nada. La ausencia no es una afirmación de que el auto
   // esté limpio, sólo de que el vendedor no declaró nada; por eso el filtro se llama así.
   if (query.noRisk) match['risks.0'] = { $exists: false }
+  // Lo que pide es igual o menor que el punto medio de lo que pagaría una automotora: el mismo
+  // escalón «debajo» que filtra la mesa de contactos.
+  if (query.dealerBelow) match['dealerOffer.fit'] = 'debajo'
   if (query.sinceDays !== null)
     match.firstSeen = { $gte: new Date(now.getTime() - query.sinceDays * 86_400_000).toISOString() }
   if (query.patenteMax !== null) match['ownership.patente.annualUyu'] = { $lte: query.patenteMax }
@@ -626,6 +636,7 @@ export function carsSortField(query: Pick<CarsQuery, 'sort' | 'costKm' | 'cover'
   if (query.sort === 'consumption_asc') return 'fuelEconomy.litersPer100Km'
   if (query.sort === 'cost_asc') return carCostField(query)
   if (query.sort === 'patente_asc') return 'ownership.patente.annualUyu'
+  if (query.sort === 'dealer_gap') return 'dealerOffer.gap'
   return null
 }
 
@@ -931,6 +942,7 @@ export function carsFilterChips(
   if (query.priceDrop) add('priceDrop', 'Bajó de precio', ['priceDrop'])
   if (query.opportunity) add('opportunity', 'Sólo oportunidades', ['opportunity'])
   if (query.noRisk) add('noRisk', 'Sin deuda ni choque declarados', ['noRisk'])
+  if (query.dealerBelow) add('dealerBelow', CAR_DEALER_BELOW_LABEL, ['dealerBelow'])
 
   return chips
 }
@@ -944,7 +956,7 @@ export function carsQueryWithout(query: CarsQuery, keys: Array<keyof CarsQuery>)
   for (const key of keys) next[key] = ''
   // Los interruptores viajan como "1"; cualquier otra cosa los apaga, así que '' alcanza para
   // los tres tipos de campo y el normalizador vuelve a decidir la forma final.
-  for (const key of ['priceDrop', 'opportunity', 'noRisk'] as const) {
+  for (const key of CAR_SWITCHES) {
     if (!keys.includes(key)) next[key] = query[key] ? '1' : ''
   }
   return normalizeCarsQuery({ ...next, sort: query.sort, page: 1 })

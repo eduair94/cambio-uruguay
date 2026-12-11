@@ -402,6 +402,11 @@ const sortItems: Array<{ title: string; value: CarSort; short: string }> = [
   { title: 'Menor consumo', value: 'consumption_asc', short: 'Menor consumo' },
   { title: 'Menor costo de tenerlo', value: 'cost_asc', short: 'Menor costo' },
   { title: 'Menor patente', value: 'patente_asc', short: 'Menor patente' },
+  {
+    title: 'Más cerca de lo que pagaría una automotora',
+    value: 'dealer_gap',
+    short: 'Vs. automotora',
+  },
 ]
 
 const query = computed(() => normalizeCarsQuery(route.query as Record<string, unknown>))

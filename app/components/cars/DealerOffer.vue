@@ -42,6 +42,9 @@
         Supone que el auto no tiene daños más allá del uso normal: nadie miró sus fotos. Con un
         golpe o algo para arreglar, una automotora va a ofrecer menos.
       </p>
+      <p v-if="car?.currencyInferred" class="text-body-2 text-medium-emphasis mb-2">
+        {{ CAR_DEALER_INFERRED_NOTE }}
+      </p>
       <p v-if="offer.saysNegotiable" class="text-body-2 mb-4">
         El vendedor escribe que el precio se negocia.
       </p>
@@ -139,6 +142,7 @@
 <script setup lang="ts">
 import {
   CAR_DEALER_FIT_LABELS,
+  CAR_DEALER_INFERRED_NOTE,
   CAR_DEALER_LEADS_PATH,
   CAR_SELL_TO_DEALERS_PATH,
   carDamageText,

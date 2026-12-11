@@ -21,6 +21,9 @@
         {{ formatCarUsd(offer.low) }} – {{ formatCarUsd(offer.high) }}
       </p>
       <p class="car-dealer-summary__text">{{ carDealerOfferSentence(offer, car.priceUsd) }}</p>
+      <p v-if="car.currencyInferred" class="car-dealer-summary__text text-medium-emphasis">
+        {{ CAR_DEALER_INFERRED_NOTE }}
+      </p>
     </template>
     <p v-else class="car-dealer-summary__text text-medium-emphasis">
       {{ carDealerNoOfferReason(car) }}
@@ -41,6 +44,7 @@
 
 <script setup lang="ts">
 import {
+  CAR_DEALER_INFERRED_NOTE,
   carDamageText,
   carDealerFitColor,
   carDealerGapText,

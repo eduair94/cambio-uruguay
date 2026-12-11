@@ -16,7 +16,10 @@
 //
 // Un aviso con un riesgo declarado (deuda, papeles, choque, recupero…) no lleva número: lo que vale
 // depende de cuánto es la deuda o qué tan grave el choque, y eso no está en el aviso. Tampoco uno cuyas
-// fotos muestran un daño grave sin una cohorte declarada con qué valuarlo.
+// fotos muestran un daño grave sin una cohorte declarada con qué valuarlo. Uno cuya moneda se dedujo
+// (Facebook dice pesos aunque sean dólares) sí lleva número: la deducción ya lo comparó contra autos
+// iguales, y la ficha avisa que si la moneda era otra la cuenta no vale. Sin eso, 8 de cada 10 avisos
+// de Facebook se quedaban sin estimación (11/12/2026).
 // Sólo módulos puros: el test de paridad del app corre este archivo sin las dependencias de la raíz.
 import { EXCLUDING_FLAGS } from "./normalize";
 import { declaredRisks } from "./risk";
@@ -130,7 +133,7 @@ export function createDealerOffer(context: DealerOfferContext): (listing: CarLis
   const minor = damageStat("reparaciones");
 
   return listing => {
-    if (listing.currencyInferred || !(listing.priceUsd > 0)) return null;
+    if (!(listing.priceUsd > 0)) return null;
     if (listing.flags.some(flag => EXCLUDING_FLAGS.has(flag)) || declaredRisks(listing.title, listing.detail?.description ?? "").length) return null;
     const market = markets.get(listing.marketSlug);
     const cohort = market ? cohortOf(listing, market) : null;
