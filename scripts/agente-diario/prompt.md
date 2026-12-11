@@ -24,11 +24,12 @@ No hay nadie mirando: no hagas preguntas.
 
 1. `AGENTS.md` en la raíz (es la fuente canónica; atención a «Dos reglas al publicar») y `app/AGENTS.md`.
 2. El contexto privado de hoy, en `C:/Servidor/Agentes/contexto` (está fuera del repo y no se copia a él):
-   - `plan.md`: qué páginas y consultas pagan más, cuáles están perdiendo clics, qué se busca en Uruguay y el sitio no contesta, y **el veredicto de los cambios anteriores**. Si dice NO DISPONIBLE, trabajá con el repo y no inventes números.
+   - `plan.md`: qué páginas y consultas pagan más, cuáles están perdiendo clics, qué se busca en Uruguay y el sitio no contesta, y **el veredicto de los cambios anteriores**. Al final, «Usuarios, listas y aportes»: cuántos se registran, qué hacen después, cuántos confirman las listas y cuántos aportan, con las señales para mirar. Si dice NO DISPONIBLE, trabajá con el repo y no inventes números.
    - `deuda-seo.txt`: la salida de `npm run seo_debt`: qué se puede tocar hoy y qué reserva una ventana de medición.
    - `prs-abiertos.md`: rutas y archivos que otra sesión está tocando. No los toques.
    - `corridas-anteriores.jsonl`: qué hicieron las últimas corridas y cómo terminaron.
 3. `docs/seo/experiments.json` y `docs/seo/adsense-growth-loop.md`. No repitas lo que figura como descartado.
+4. `docs/app/USUARIOS_Y_APORTES.md` si vas a tocar el registro, las listas de correo o el aporte: qué correos se pueden mandar y en qué orden se ataca la conversión.
 
 ## Si hay un encargo
 
@@ -41,8 +42,9 @@ Si el encargo es terminar un PR de otra rama, traé su contenido con `git merge 
 1. **Defender**: una página o consulta que ya pagaba y está perdiendo clics (`plan.md`, «En riesgo»).
 2. **Las acciones de más valor relativo** de `plan.md`, siempre que su ruta esté libre.
 3. **Más de lo que funcionó**: si el libro dice «mejoró», aplicá el mismo tipo de cambio a una página hermana que esté libre. Si dice «empeoró», no lo repitas, y si la causa está clara, revertilo.
-4. **Demanda sin contestar** (modo `pagina`): una consulta marcada «escribir». Antes mirá la página de resultados de verdad con WebSearch: no se entra donde hay caja de respuesta ni donde mandan las calculadoras.
-5. **Deuda SEO declarada** que esté libre. Es la última opción: casi todos los pozos están pagados.
+4. **Usuarios y aportes** (modo `mejora`): si «Qué mirar de usuarios y aportes» trae una señal y el arreglo es claro (la confirmación de una lista, el primer paso después de registrarse, el pedido de aporte en un momento de valor), es una mejora tan válida como una de clics. Seguí el orden y las reglas de `docs/app/USUARIOS_Y_APORTES.md`: ningún correo promocional sin consentimiento guardado, nada de urgencia ni escasez inventadas. No lleva fila en el libro; el PR dice qué evento de GA4 y qué conteo del plan tiene que moverse.
+5. **Demanda sin contestar** (modo `pagina`): una consulta marcada «escribir». Antes mirá la página de resultados de verdad con WebSearch: no se entra donde hay caja de respuesta ni donde mandan las calculadoras.
+6. **Deuda SEO declarada** que esté libre. Es la última opción: casi todos los pozos están pagados.
 
 **No reescribas el título ni la descripción de una página que ya recibe clics**, salvo que el dato publicado esté mal o desactualizado. Al 2/12/2026 el libro midió ese retoque, el favorito de las corridas anteriores, y empeoró muchas más veces de las que mejoró; las páginas nuevas no empeoraron ninguna. Lo que falta en una página que cae suele estar en el contenido, en la vigencia de sus cifras o en los enlaces que recibe.
 

@@ -69,6 +69,17 @@ describe('renderEmail: the standard frame', () => {
     expect(html).toContain('>Darme de baja</a>')
   })
 
+  it('draws links without underline, in weight 600, like the site', () => {
+    const { html } = renderEmail({
+      ...base,
+      intro: ['Mirá ', { text: 'el dólar', href: 'https://cambio-uruguay.com/' }, '.'],
+    })
+    expect(html).not.toMatch(/text-decoration:\s*underline/)
+    expect(html).toContain(
+      'href="https://cambio-uruguay.com/" class="cu-link" style="color:#1565c0;text-decoration:none;font-weight:600;"'
+    )
+  })
+
   it('needs no external image or font', () => {
     expect(html).not.toMatch(/<img\b/)
     expect(html).not.toMatch(/<link\b/)

@@ -6,9 +6,13 @@
  * Corre en el VPS, que es donde está la base, y lo pide el mini PC por una clave SSH cuyo comando
  * forzado sólo sabe ejecutar esto. SÓLO LEE, y A PROPÓSITO no imprime ningún monto: el agente trabaja
  * sobre un repo público y para elegir le alcanza el valor relativo (`weightedClicks`, `multiplier`).
+ * La sección de usuarios y aportes son conteos (classes/audience/): cuántos se registran, qué hacen
+ * después y cuántos aportan, para que una mejora también pueda apuntar a eso y no sólo al clic.
  */
 import "dotenv/config";
 import { appDbConfigured } from "../../classes/appdb";
+import { loadAudience } from "../../classes/audience/load";
+import { audienceLines, audienceSignals } from "../../classes/audience/summary";
 import { loadDemandQueue } from "../../classes/demand/store";
 import { loadRevenuePlan } from "../../classes/revenueplan/store";
 import type { ExperimentResult, PricedAction } from "../../classes/revenueplan/types";
@@ -50,6 +54,14 @@ async function main(): Promise<void> {
       (queue?.items ?? []).slice(0, TOP).map((c) => `- [${c.serp?.verdict ?? "sin SERP"}] «${c.query}» · cobertura ${c.coverage.toFixed(2)} · más parecida: ${c.bestPath ?? "ninguna"}\n  ${c.why}`)
     )
   );
+  // Aparte y en su propio try: una colección del app que no contesta no puede dejar al agente sin el plan.
+  try {
+    const audience = await loadAudience();
+    console.log(section("Usuarios, listas y aportes (conteos, sin montos)", audienceLines(audience)));
+    console.log(section("Qué mirar de usuarios y aportes", audienceSignals(audience)));
+  } catch (error) {
+    console.log(section("Usuarios, listas y aportes", [`NO DISPONIBLE: ${(error as Error).message}`]));
+  }
 }
 
 main().then(

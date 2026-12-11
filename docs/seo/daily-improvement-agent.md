@@ -45,7 +45,8 @@ trabó el 8/12 y se salteó un día entero sin que nadie lo notara; por eso pasa
 
 1. **`preparar`** termina primero lo abierto: todo PR de rama `diaria/*` se lleva hasta un final antes de
    empezar algo nuevo. Después deja `main` limpio y arma el contexto privado FUERA del repo: el plan
-   (`npm run agent_plan` en el VPS, por una clave SSH de comando forzado), la deuda libre, los PRs
+   (`npm run agent_plan` en el VPS, por una clave SSH de comando forzado; desde el 10/12/2026 termina con
+   los conteos de usuarios, listas y aportes de `classes/audience/`, ver `docs/app/USUARIOS_Y_APORTES.md`), la deuda libre, los PRs
    abiertos y las corridas anteriores.
 2. **El agente** elige, edita, prueba (tests enteros y navegador propio) y commitea en local. Describe el
    PR en `contexto/pr.json`.

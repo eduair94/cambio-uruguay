@@ -114,8 +114,10 @@ function inlines(rich: EmailRich | undefined): EmailInline[] {
   return Array.isArray(rich) ? rich : [rich]
 }
 
+// No underline, like every link on the site (DESIGN.md, 7/12/2026): weight 600 is what tells a
+// link from the text around it (WCAG 1.4.1), and the colour carries the rest.
 function linkHtml(href: string, label: string, extraStyle = ''): string {
-  return `<a href="${esc(href)}" class="cu-link" style="color:${C.link};text-decoration:underline;${extraStyle}">${esc(label)}</a>`
+  return `<a href="${esc(href)}" class="cu-link" style="color:${C.link};text-decoration:none;font-weight:600;${extraStyle}">${esc(label)}</a>`
 }
 
 function richHtml(rich: EmailRich | undefined, preserveLines = false): string {
