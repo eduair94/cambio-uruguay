@@ -234,6 +234,19 @@ export const CREATOR_VIDEOS: readonly CreatorVideo[] = Object.freeze([
       'El mismo mercado no pide las mismas decisiones a cualquier edad: plazo, objetivos y tolerancia al riesgo cambian la forma de invertir.',
     mentionsUs: true,
   },
+  // Cuarta tanda (11/12/2026): el video que anunció al renombrar el canal. Título, fecha e id del
+  // feed del canal (el listado de /videos-de-economia-uruguay). Repasa las carteras de varios
+  // inversores conocidos y termina en que no conviene copiarlas, que es lo que dice la guía; no es
+  // un video sobre una acción puntual. `mentionsUs` queda afuera hasta leer la descripción entera.
+  {
+    videoId: 'flDZHA_J4DU',
+    title: 'Qué compran en Wall Street y por qué no copiarlos',
+    publishedAt: '2026-12-10',
+    creatorId: 'javier-gutierrez-finanzas',
+    pages: ['/inversiones-uruguay'],
+    summary:
+      'Los movimientos del tercer trimestre de 2026 en las carteras de inversores conocidos como Bill Ackman y Terry Smith, y por qué copiarlos no es una estrategia.',
+  },
 ])
 
 /**
