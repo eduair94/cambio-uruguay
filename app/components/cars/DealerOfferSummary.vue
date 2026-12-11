@@ -2,11 +2,10 @@
   «¿Cuánto pagaría una automotora?» en la vista rápida de un aviso: el rango, qué tan cerca está lo
   que pide y lo que una IA vio en las fotos, en un bloque del mismo marco que «Consumo» y «Medidas».
   La cuenta renglón por renglón queda en la ficha (DealerOffer.vue, `#automotora`): acá se enlaza.
-  Sin oferta ni revisión de fotos no dibuja nada.
+  Sin oferta dice por qué (lo mismo que la ficha): un bloque que desaparece parece un dato perdido.
 -->
 <template>
   <CarsFigureBlock
-    v-if="offer || inspection"
     title="Lo que pagaría una automotora"
     icon="mdi-handshake-outline"
     data-testid="car-dealer-summary"
@@ -23,6 +22,9 @@
       </p>
       <p class="car-dealer-summary__text">{{ carDealerOfferSentence(offer, car.priceUsd) }}</p>
     </template>
+    <p v-else class="car-dealer-summary__text text-medium-emphasis">
+      {{ carDealerNoOfferReason(car) }}
+    </p>
 
     <p v-if="inspection" class="car-dealer-summary__text">
       <template v-if="inspection.items.length"> En las fotos, una IA vio: {{ damages }}. </template>
@@ -32,7 +34,7 @@
     </p>
 
     <NuxtLink :to="`${detailTo}#automotora`" class="car-dealer-summary__link">
-      {{ offer ? 'Ver la cuenta y las fotos' : 'Ver las fotos' }}
+      {{ offer ? 'Ver la cuenta y las fotos' : 'Ver en la ficha' }}
     </NuxtLink>
   </CarsFigureBlock>
 </template>
@@ -42,6 +44,7 @@ import {
   carDamageText,
   carDealerFitColor,
   carDealerGapText,
+  carDealerNoOfferReason,
   carDealerOfferSentence,
 } from '~/utils/carDealerOffer'
 import { carPath, formatCarUsd } from '~/utils/cars'
