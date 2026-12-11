@@ -34,12 +34,12 @@
               </div>
               <VChip
                 v-if="momentum.latest !== null"
-                :color="chipColor"
+                :color="chip.color"
                 variant="tonal"
-                :prepend-icon="chipIcon"
+                :prepend-icon="chip.icon"
                 class="cu-trail"
               >
-                {{ changeLabel }}
+                {{ chip.label }}
               </VChip>
             </div>
 
@@ -83,40 +83,17 @@
 
 <script setup lang="ts">
 import { formatUYU } from '~/utils/format'
+import { momentumChip } from '~/utils/rateStats'
 
 const localePath = useLocalePath()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { momentum, pending } = useDollarTrend()
 const { bestBuy, bestSell } = useExchangeRates()
 
 const buy = computed(() => bestBuy('USD'))
 const sell = computed(() => bestSell('USD'))
 
-const chipColor = computed(() =>
-  momentum.value.direction === 'up'
-    ? 'success'
-    : momentum.value.direction === 'down'
-      ? 'error'
-      : 'grey'
-)
-const chipIcon = computed(() =>
-  momentum.value.direction === 'up'
-    ? 'mdi-trending-up'
-    : momentum.value.direction === 'down'
-      ? 'mdi-trending-down'
-      : 'mdi-trending-neutral'
-)
-const changeLabel = computed(() => {
-  const m = momentum.value
-  const word =
-    m.direction === 'up'
-      ? t('dolarHoy.up')
-      : m.direction === 'down'
-        ? t('dolarHoy.down')
-        : t('dolarHoy.flat')
-  const pct = m.direction === 'flat' ? '' : ` ${Math.abs(m.changePct)}%`
-  return `${word}${pct} ${t('dolarHoy.vsYesterday')}`
-})
+const chip = computed(() => momentumChip(momentum.value, t, locale.value))
 
 const canonical = computed(() => 'https://cambio-uruguay.com/dolar-hoy')
 
