@@ -53,6 +53,14 @@ class CambioInfo extends Cambio {
   async getMarkets(entry: any): Promise<any> {
     return this.db_suc.allEntries(entry);
   }
+  /** Saca del mapa todas las sucursales de un origen cuyo negocio cerró. Devuelve cuántas cerró. */
+  async retireOriginBranches(origin: string, closedSource: string, sourceUrl: string): Promise<number> {
+    const res = await this.db_suc.updateMany(
+      { origin, status: { $ne: 0 } },
+      { status: 0, closedAt: new Date(), closedSource, sourceUrl }
+    );
+    return Number(res?.modifiedCount ?? 0);
+  }
   async getMapLocations(): Promise<any[]> {
     const sucs = await this.db_suc.allEntries({
       latitude: { $exists: true, $ne: null },

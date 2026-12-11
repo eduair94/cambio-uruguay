@@ -172,6 +172,14 @@
       "status": "operating",
       "checkedAt": "2026-12-11",
       "notes": "Google Maps (11/12/2026) la muestra abierta en Melo; atiende junto a Redpagos en Aparicio Saravia 676. La web sólo responde por http y su recuadro de cotizaciones embebe un servicio externo que no contesta; en Facebook no se vio pizarra."
+    },
+    "2948": {
+      "brand": "Cambio Pampex",
+      "ratesSource": "none",
+      "status": "closed",
+      "origin": "cambio_pampex",
+      "checkedAt": "2026-12-11",
+      "notes": "J.C.B. Casa Cambiaria S.A., fuera de las listas del BCU (estaba en proceso de baja). Búsqueda (abr. 2025) la encontró sin operar y con los carteles tapados; cambiopampex.com no responde. Su Casa Central sale del mapa. https://www.busqueda.com.uy/informacion/nueva-denuncia-estafa-contra-campomar-incluye-operativa-irregular-una-casa-cambios-y-un-presunto-socio-n5395850"
     }
   }
 }
