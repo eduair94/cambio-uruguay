@@ -68,7 +68,7 @@ import {
 } from "./classes/precios/store";
 import { REGIONAL_COUNTRY_CURRENCY } from "./classes/regional/types";
 import { origins } from "./classes/origins";
-import { buildRegistryResponse } from "./classes/bcuregistry/api";
+import { buildRegistryResponse, REGISTRY_CACHE_KEY } from "./classes/bcuregistry/api";
 import { loadResearch } from "./classes/bcuregistry/research";
 import { loadEvents as loadRegistryEvents, loadInstitutions as loadRegistryInstitutions, loadRegistryMeta } from "./classes/bcuregistry/store";
 import { redisCache } from "./classes/redis_cache";
@@ -2914,7 +2914,7 @@ const main = async () => {
    */
   server.getJson("bcu-registry", async (): Promise<any> => {
     return await redisCache.getOrSet(
-      "bcu-registry:v1",
+      REGISTRY_CACHE_KEY,
       async () => {
         const [docs, events, meta] = await Promise.all([loadRegistryInstitutions(), loadRegistryEvents(300), loadRegistryMeta()]);
         return buildRegistryResponse(docs, events, meta, loadResearch(), new Set(Object.keys(origins)));

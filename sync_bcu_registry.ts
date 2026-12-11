@@ -6,7 +6,9 @@
 import "./sentry_job";
 import "dotenv/config";
 
+import { REGISTRY_CACHE_KEY } from "./classes/bcuregistry/api";
 import { refreshRegistry } from "./classes/bcuregistry/refresh";
+import { redisCache } from "./classes/redis_cache";
 import { MongooseServer, withTimeout } from "./classes/database";
 
 async function main(): Promise<void> {
@@ -23,10 +25,24 @@ async function main(): Promise<void> {
     geocodeMax: geoArg ? Number(geoArg.split("=")[1]) : undefined,
     syncTracked: !process.argv.includes("--no-tracked"),
   });
+  if (!dryRun) await dropApiCache();
   const failedTracked = meta.trackedSynced.filter((t) => t.error);
   for (const t of failedTracked) console.error(`[bcu-registry] bcu_suc ${t.origin}: ${t.error}`);
   const listFailed = Object.values(meta.lists).some((l) => l?.error);
   process.exit(listFailed ? 1 : 0);
+}
+
+// La API guarda la respuesta 30 min: sin esto, la primera lectura del día (o una vacía, antes del
+// primer guardado) se serviría hasta que venza. Redis caído no frena el job.
+async function dropApiCache(): Promise<void> {
+  try {
+    if (!redisCache.isEnabled()) return;
+    if (!(await withTimeout(redisCache.connect(), 5000))) return;
+    await redisCache.del(REGISTRY_CACHE_KEY);
+    await redisCache.disconnect();
+  } catch (e: any) {
+    console.warn("[bcu-registry] no pude borrar la caché de la API:", e?.message || e);
+  }
 }
 
 main().catch((e) => {

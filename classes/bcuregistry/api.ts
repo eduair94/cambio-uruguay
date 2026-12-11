@@ -6,6 +6,9 @@ import { normalizeWebsite } from "./parse";
 import type { RegistryResearch } from "./research";
 import type { RegistryMeta, StoredInstitutionDoc } from "./store";
 
+/** Clave de Redis de `GET /bcu-registry`. El job la borra al guardar, para que la API no sirva media hora la lectura anterior. */
+export const REGISTRY_CACHE_KEY = "bcu-registry:v1";
+
 export interface RegistryBranchOut {
   n: string;
   name: string;
