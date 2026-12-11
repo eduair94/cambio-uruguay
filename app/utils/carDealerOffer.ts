@@ -108,12 +108,14 @@ export function carDealerFitColor(fit: PublicCarDealerFit): string | undefined {
   return undefined
 }
 
+/** Lo que acompaña a la oferta de un aviso cuya moneda se dedujo: la ficha y la vista rápida lo dicen igual. */
+export const CAR_DEALER_INFERRED_NOTE =
+  'El aviso no dice la moneda y la dedujimos comparando con autos iguales: si el vendedor pide pesos y no dólares (o al revés), esta cuenta no vale.'
+
 /** Por qué un aviso del directorio no tiene oferta: la ficha y la vista rápida lo dicen igual. */
 export function carDealerNoOfferReason(car: PublicCarListing): string {
   if (car.risks.length || car.flags.length)
     return 'Este aviso declara algo (deuda, papeles, choque…) que cambia lo que vale según cuánto sea, y eso no está en el aviso: no se estima un número.'
-  if (car.currencyInferred)
-    return 'El aviso no dice en qué moneda está el precio: no se estima un número.'
   return `No hay avisos suficientes del ${car.brand} ${car.model} ${car.year} para estimarlo.`
 }
 

@@ -719,8 +719,10 @@ lados den el mismo número y tengan la misma política.
 
 Los tres supuestos (margen, tasa, base de preparación) están en `DEALER_OFFER_POLICY` y **se ajustan
 cuando se hable con las automotoras**. Un aviso con un riesgo declarado (deuda, papeles, choque,
-recupero…), con moneda deducida o sin cohorte no lleva número: lo que vale depende de lo que no está en
-el aviso. La distancia (`gap` = pide / punto medio − 1) se corta en `debajo` / `cerca` (≤ 10 %) /
+recupero…) o sin cohorte no lleva número: lo que vale depende de lo que no está en el aviso. **Uno
+con moneda deducida sí** (desde el 11/12/2026: sin eso 3.264 de 4.022 avisos de Facebook, el 81 %, no
+tenían estimación), porque la deducción ya lo comparó contra autos iguales; la ficha y la vista rápida
+dicen que si la moneda era otra la cuenta no vale (`CAR_DEALER_INFERRED_NOTE`). La distancia (`gap` = pide / punto medio − 1) se corta en `debajo` / `cerca` (≤ 10 %) /
 `negociable` (≤ 25 %) / `lejos`, y `saysNegotiable` lee «negociable», «escucho ofertas»… del título y la
 descripción, sin lo negado («precio firme», «no negociable»).
 
@@ -734,6 +736,11 @@ libre del modelo, nunca una conclusión** («chocado», «km adulterados»): la 
 lector la mira. La cola de `currency-autos-detail` mira primero los baratos y los que declaran algo,
 y después los **particulares que piden hasta 1,2 veces la mediana**, que son los de la lista para
 automotoras.
+
+**En el directorio**: el filtro «Piden lo que pagaría una automotora, o menos» (`dealerBelow=1`,
+`dealerOffer.fit = debajo`, el mismo escalón de la mesa de contactos; 1.158 avisos el 11/12, 740 de
+particulares, antes de sumar Facebook) y el orden «Más cerca de lo que pagaría una automotora»
+(`sort=dealer_gap`, `dealerOffer.gap` ascendente; los avisos sin estimación quedan afuera).
 
 **Para automotoras** (`/contactos-autos-uruguay`): la mesa de contactos filtra por «Precio vs.
 automotora» (`fit`, cada escalón incluye los de abajo) y «Negociable», ordena por la distancia y la

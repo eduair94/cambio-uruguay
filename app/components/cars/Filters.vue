@@ -282,10 +282,17 @@
           density="compact"
           hide-details
         />
+        <VCheckbox
+          v-model="draft.dealerBelow"
+          :label="CAR_DEALER_BELOW_LABEL"
+          density="compact"
+          hide-details
+        />
         <p class="text-caption text-medium-emphasis mb-0">
           Puertas y color salen de la ficha del aviso; un aviso que no los declara no aparece cuando
           filtrás por ellos. «Sin deuda ni choque declarados» quiere decir que el vendedor no lo
-          menciona, no que el auto esté libre.
+          menciona, no que el auto esté libre. Lo que pagaría una automotora es una estimación (la
+          cuenta está en cada ficha), no una oferta.
         </p>
       </div>
     </CollapsibleSection>
@@ -299,6 +306,7 @@ import {
   CAR_COLORS,
   CAR_COLOR_LABELS,
   CAR_DEPARTMENTS,
+  CAR_DEALER_BELOW_LABEL,
   CAR_DOOR_OPTIONS,
   CAR_FUELS,
   CAR_FUEL_LABELS,
@@ -306,6 +314,7 @@ import {
   CAR_SELLERS,
   CAR_SELLER_LABELS,
   CAR_SINCE_STEPS,
+  CAR_SWITCHES,
   CAR_TRANSMISSIONS,
   CAR_TRANSMISSION_LABELS,
   normalizeCarsQuery,
@@ -365,6 +374,7 @@ const toDraft = (query: CarsQuery) => ({
   priceDrop: query.priceDrop,
   opportunity: query.opportunity,
   noRisk: query.noRisk,
+  dealerBelow: query.dealerBelow,
   sinceDays: query.sinceDays?.toString() ?? '',
   costKm: String(query.costKm),
   cover: query.cover as string,
@@ -390,8 +400,7 @@ const moreCount = computed(
       draft.seller,
       draft.sinceDays,
       draft.source,
-    ].filter(Boolean).length +
-    [draft.priceDrop, draft.opportunity, draft.noRisk].filter(Boolean).length
+    ].filter(Boolean).length + CAR_SWITCHES.filter(key => draft[key]).length
 )
 const moreOpen = ref(moreCount.value > 0)
 const costCount = computed(
@@ -519,9 +528,7 @@ function apply() {
       // `clearable` deja null en una lista.
       fuel: draft.fuel ?? [],
       size: draft.size ?? [],
-      priceDrop: draft.priceDrop ? '1' : '',
-      opportunity: draft.opportunity ? '1' : '',
-      noRisk: draft.noRisk ? '1' : '',
+      ...Object.fromEntries(CAR_SWITCHES.map(key => [key, draft[key] ? '1' : ''])),
       sort: props.query.sort,
     })
   )
