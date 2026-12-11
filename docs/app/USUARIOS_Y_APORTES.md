@@ -89,14 +89,28 @@ demás:
 1. **Que la lista exista.** Una suscripción que no confirma es una persona que quiso y se perdió. Se
    mira el asunto y el remitente del correo de confirmación, la página de «revisá tu correo» (decir en
    qué bandeja buscar, reenviar) y el tiempo hasta que llega. Recién después, más formularios.
+   *11/12/2026: el «revisá tu correo» dice que mire en Spam o Promociones. Las tres suscripciones
+   pendientes son anteriores a la autenticación del dominio en Brevo (22/11), así que su correo de
+   confirmación probablemente nunca llegó; no se reenvió nada.*
 2. **Un primer paso después de registrarse.** Una cuenta sin una alerta ni nada guardado no vuelve.
    Al crear la cuenta, ofrecer la acción de la página de donde vino (la alerta de esa moneda, la
    búsqueda de alquiler con sus filtros) en un toque. Lo que vuelve es lo que después paga: el 88 %
    del tráfico llega una vez desde Google.
+   *Hecho el 11/12/2026: `components/FirstStepDialog.vue`. Lo dispara la primera sesión de una cuenta
+   creada hace menos de 15 minutos (`utils/firstStep.ts`, con los metadatos de Firebase), una vez por
+   cuenta y navegador, nunca en `/cuenta` ni tras el ingreso que lleva al pago sin anuncios. Ofrece la
+   alerta que declara la página (`useFollowUpAlert`) o, si no hay, la del dólar. Eventos
+   `first_step_view`, `first_step_click` (`step`: `page_alert`/`rate_alert`) y `first_step_dismiss`;
+   lo que tiene que moverse es la activación del resumen de audiencia.*
 3. **Pedir en el momento de valor** (reciprocidad; The Guardian y Wikipedia piden justo después de que
    la persona usó lo que buscaba). Acá: cuando el conversor muestra cuánto se ahorra en la mejor casa,
    cuando llega una alerta que se cumplió, cuando una búsqueda de alquiler encuentra avisos nuevos.
    Una línea, con el monto real del ahorro que la persona acaba de ver, y el enlace al aporte.
+   *Hecho el 11/12/2026 en el conversor de la portada: debajo de «Ahorrás $ X», sólo en español y
+   sólo cuando el ahorro ya paga el plan más barato (`savingsAskShown`). Va por `AdFreeLink`, así que
+   no aparece a quien aportó ni sin medio de pago. Se mide como promoción con `creative_slot`
+   `converter-savings` (`view_promotion` → `select_promotion` → `purchase`). Las alertas cumplidas y
+   las búsquedas de alquiler quedan para después.*
 4. **Avisar antes de que venza el período** (30 y 3 días antes). Un aporte de 12 meses que nadie
    recuerda renovar es un aportante perdido. Es transaccional: no necesita consentimiento extra.
    *Hecho el 11/12/2026: tarea `adfree:reminders`, ver `SIN_PUBLICIDAD.md`.*
@@ -110,6 +124,10 @@ demás:
    de aportantes («lo sostienen N personas») sólo cuando N sale de la base y no es chico.
 8. **Diciembre**: el aguinaldo y el fin de año concentran las donaciones en línea. Un pedido de
    temporada vale si dice lo que es; nada de cuentas regresivas.
+   *Hecho el 11/12/2026: la tarjeta de `AdFreeNudge` se titula «¿Empezás 2027 sin anuncios?» en
+   diciembre y «¿Arrancás 2027 sin anuncios?» hasta el 15 de enero (`seasonalNudgeTitle`, hora de
+   Uruguay); el resumen diario ya lleva su línea fija de apoyo. Sin plazos ni afirmaciones sobre lo
+   que hacen otros lectores.*
 
 Cada cambio de este tipo se mide en GA4 (el evento de su paso y `purchase`) y en la sección del plan:
 no lleva fila en `docs/seo/experiments.json`, que mide clics de búsqueda. El cuerpo del PR dice qué

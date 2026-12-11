@@ -17,7 +17,7 @@
           <template v-if="monthReads >= MONTH_READS_SHOWN">
             Leíste {{ monthReads }} páginas de Cambio Uruguay este mes
           </template>
-          <template v-else>¿Preferís leer sin anuncios?</template>
+          <template v-else>{{ seasonalTitle ?? '¿Preferís leer sin anuncios?' }}</template>
         </p>
         <p class="ad-free-nudge__text">
           El sitio es gratis y se sostiene con los anuncios. Si te sirve, con
@@ -69,6 +69,7 @@ import {
   adFreeOffered,
   nudgeVariant,
   promotionParams,
+  seasonalNudgeTitle,
   type AdFreeSlot,
 } from '~/utils/adFreeFunnel'
 import { observeFirstImpression } from '~/utils/newsletterFunnel'
@@ -91,6 +92,8 @@ const lector = computed(() => {
 const fromAmount = computed(() => formatAdFreeAmount(lector.value.amount, lector.value.currency))
 const fromMonthly = computed(() => monthlyEquivalent(lector.value.amount, lector.value.currency))
 const monthReads = ref(0)
+// Set on mount with the card (client only): the turn-of-the-year title, or null.
+const seasonalTitle = ref<string | null>(null)
 
 const decided = ref<'card' | 'link' | null>(null)
 const dismissed = ref(false)
@@ -151,6 +154,7 @@ function decide() {
   } catch {
     // Without storage every page is a first page: the quiet link only.
   }
+  seasonalTitle.value = seasonalNudgeTitle(Date.now())
   const dismissedAt = Number(local?.getItem(NUDGE_DISMISS_KEY)) || null
   decided.value = nudgeVariant({
     pageViews,

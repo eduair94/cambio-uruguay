@@ -82,7 +82,7 @@
     "emailPlaceholder": "tucorreo{'@'}ejemplo.com",
     "subscribe": "Suscribirme",
     "consent": "Te enviaremos un correo para confirmar. El resumen incluye, de vez en cuando, cómo apoyar el sitio. Podés cancelar cuando quieras.",
-    "sent": "¡Revisá tu correo! Te enviamos un enlace para confirmar la suscripción.",
+    "sent": "¡Revisá tu correo! Te enviamos un enlace para confirmar la suscripción. Si no llega en unos minutos, mirá en Spam o Promociones.",
     "error": "No pudimos procesar tu suscripción. Intentá de nuevo.",
     "confirmedTitle": "¡Suscripción confirmada!",
     "confirmedMsg": "Listo. Vas a recibir el resumen diario del dólar.",

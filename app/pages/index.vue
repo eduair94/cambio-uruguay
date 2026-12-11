@@ -352,6 +352,16 @@
                             {{ savingsText }}
                           </VChip>
                         </div>
+                        <!-- The ask where the value was just shown: AdFreeLink hides it for a donor
+                             and when no payment medium is set; savingsAskShown keeps it to savings
+                             that already pay the cheapest plan, in Spanish. -->
+                        <div v-if="showSavingsAsk" class="savings-ask mt-2">
+                          <AdFreeLink placement="converter-savings">
+                            <template #lead>
+                              Cambio Uruguay es gratis: lo sostienen los anuncios y quienes aportan.
+                            </template>
+                          </AdFreeLink>
+                        </div>
 
                         <!-- Copy result to clipboard -->
                         <div class="d-flex justify-center mt-3">
@@ -1206,7 +1216,8 @@
 import { VAutocomplete } from 'vuetify/components'
 import { useLocalePath } from '#imports'
 import { prLabel } from '~/utils/pageRanking'
-import { viewerShowsAds } from '~/utils/adFree'
+import { AD_FREE_PLAN_MIN, viewerShowsAds } from '~/utils/adFree'
+import { savingsAskShown } from '~/utils/adFreeFunnel'
 import { topicOf, type TopPageRow, type TopPagesSnapshot } from '~/utils/topPages'
 import DirectionToggle from '@/components/DirectionToggle.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, onServerPrefetch, ref, watch } from 'vue'
@@ -2129,6 +2140,11 @@ const showSavings = computed(
     savingsInfo.value.savings > 0 &&
     selectedExchangeHouse.value === 'best' &&
     (selectedCurrency.value === 'UYU' || selectedTargetCurrency.value === 'UYU')
+)
+const showSavingsAsk = computed(
+  () =>
+    showSavings.value &&
+    savingsAskShown(savingsInfo.value.savings, locale.value, AD_FREE_PLAN_MIN.lector.UYU)
 )
 const savingsText = computed(() =>
   t('quickExchangeSavings', {
