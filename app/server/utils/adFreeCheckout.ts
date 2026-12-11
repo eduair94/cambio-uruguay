@@ -5,6 +5,8 @@ import { validateAmount, type AdFreeProvider } from '../../utils/adFree'
 export interface CheckoutRequest {
   provider: AdFreeProvider
   amount: number
+  /** «Avisame si el pago no se completa»: only a literal `true` counts (an unticked box by default). */
+  remindIfUnpaid: boolean
 }
 
 /**
@@ -25,7 +27,10 @@ export function parseCheckoutRequest(
   }
   const amount = validateAmount(provider, b.amount)
   if (!amount.ok) return { ok: false, status: 400, message: amount.error }
-  return { ok: true, value: { provider, amount: amount.amount } }
+  return {
+    ok: true,
+    value: { provider, amount: amount.amount, remindIfUnpaid: b.remindIfUnpaid === true },
+  }
 }
 
 /** The status and message to answer with, or null when the request may go ahead. */

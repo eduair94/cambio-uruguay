@@ -4,6 +4,7 @@
 // follow links and must not unsubscribe anybody), POST unsubscribes without a login — that is also
 // what a mail client's one-click List-Unsubscribe sends (RFC 8058). Only the EMAIL channel is
 // turned off; push is consent given on a device and is managed on the page.
+import { actionPageHtml } from '../../utils/actionPage'
 import { connectDb } from '../../utils/db'
 import { BankosUserCardsModel } from '../../models/BankosUserCards'
 
@@ -33,11 +34,16 @@ const COPY: Record<State, { title: string; body: string }> = {
 
 function page(state: State, token = ''): string {
   const c = COPY[state]
-  const form =
-    state === 'confirm' && validToken(token)
-      ? `<form method="post" action="/api/bankos-alerts/unsubscribe?token=${token}"><button type="submit">Dejar de recibirlos</button></form>`
-      : ''
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${c.title} · Cambio Uruguay</title><style>html{color-scheme:light dark;font-family:system-ui,sans-serif}body{margin:0;padding:24px}main{max-width:580px;margin:8vh auto}h1{font-size:1.8rem;line-height:1.25}p{line-height:1.7}button,a{min-height:44px;display:inline-flex;align-items:center;font:inherit}button{padding:10px 18px;border-radius:8px;cursor:pointer}form{margin:24px 0}a{color:LinkText}</style></head><body><main><h1>${c.title}</h1><p>${c.body}</p>${form}<a href="/descuentos-con-tarjeta-uruguay">Ir a descuentos con tarjeta</a></main></body></html>`
+  return actionPageHtml({
+    lang: 'es',
+    title: c.title,
+    body: c.body,
+    form:
+      state === 'confirm' && validToken(token)
+        ? { action: `/api/bankos-alerts/unsubscribe?token=${token}`, label: 'Dejar de recibirlos' }
+        : null,
+    link: { href: '/descuentos-con-tarjeta-uruguay', label: 'Ir a descuentos con tarjeta' },
+  })
 }
 
 export default defineEventHandler(async event => {

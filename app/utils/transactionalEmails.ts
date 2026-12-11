@@ -86,3 +86,88 @@ export function adFreeThanksEmail(opts: {
   })
   return { subject, html, text }
 }
+
+/**
+ * Before the ad-free period ends (server/tasks/adfree/reminders.ts): 30 and 3 days before. A
+ * contribution never renews itself, so this is the only way a reader learns the ads are coming back.
+ * Information about the service bought, without pressure: no countdown, no «last chance».
+ */
+export function adFreeExpiryEmail(opts: {
+  /** Already formatted, in Spanish: `1 de diciembre de 2027`. */
+  until: string
+  daysLeft: number
+  pageUrl: string
+}): TransactionalEmail {
+  const when = opts.daysLeft <= 1 ? 'mañana' : `en ${opts.daysLeft} días`
+  const subject = `Tu cuenta sin anuncios vence el ${opts.until}`
+  const { html, text } = renderEmail({
+    lang: 'es',
+    preheader: `Tu aporte deja de cubrir la cuenta ${when}. No se renueva solo.`,
+    title: 'Tu período sin anuncios está por terminar',
+    intro: [
+      'Tu aporte cubre la cuenta hasta el ',
+      { text: opts.until, strong: true },
+      `, ${when}. Después vas a ver anuncios de nuevo, como cualquier lector.`,
+    ],
+    blocks: [
+      {
+        type: 'paragraph',
+        content:
+          'No se renueva solo y no vamos a cobrarte nada. Si querés seguir sin anuncios, un aporte nuevo suma otros 12 meses desde el día en que termina el actual: no perdés los días que te quedan.',
+      },
+      { type: 'button', href: opts.pageUrl, label: 'Ver los planes' },
+      {
+        type: 'paragraph',
+        tone: 'muted',
+        content:
+          'Si no querés renovar, no tenés que hacer nada. Gracias por haber sostenido el sitio este año.',
+      },
+    ],
+    footer: {
+      reason:
+        'Recibís este correo porque hiciste un aporte sin anuncios en cambio-uruguay.com y está por vencer.',
+    },
+  })
+  return { subject, html, text }
+}
+
+/**
+ * The payment that did not finish (server/tasks/adfree/reminders.ts): one email, only to whoever
+ * ticked «avisame si el pago no se completa» at checkout. Never a second one.
+ */
+export function adFreeUnpaidEmail(opts: {
+  /** Already formatted: `$ 590`, `US$ 15`. */
+  amount: string
+  provider: string
+  pageUrl: string
+}): TransactionalEmail {
+  const subject = 'Tu aporte no se completó'
+  const { html, text } = renderEmail({
+    lang: 'es',
+    preheader: `El pago de ${opts.amount} por ${opts.provider} no llegó a aprobarse.`,
+    title: 'El pago de tu aporte no se completó',
+    intro: [
+      'Empezaste un aporte de ',
+      { text: opts.amount, strong: true },
+      ` por ${opts.provider} y el pago no llegó a aprobarse, así que no te cobramos nada.`,
+    ],
+    blocks: [
+      {
+        type: 'paragraph',
+        content:
+          'Si fue un problema con la tarjeta o se cerró la página, podés volver a intentarlo cuando quieras. Si cambiaste de idea, no tenés que hacer nada.',
+      },
+      { type: 'button', href: opts.pageUrl, label: 'Volver al aporte' },
+      {
+        type: 'paragraph',
+        tone: 'muted',
+        content: 'Te escribimos una sola vez, porque lo pediste al pagar. No vas a recibir otro.',
+      },
+    ],
+    footer: {
+      reason:
+        'Recibís este correo porque al empezar un aporte en cambio-uruguay.com pediste que te avisáramos si el pago no se completaba.',
+    },
+  })
+  return { subject, html, text }
+}

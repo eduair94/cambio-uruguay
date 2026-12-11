@@ -155,6 +155,25 @@ Qué da:
 
 La página del aporte dice si el monto elegido llega al umbral, sumado a lo aportado en el año.
 
+## Avisos de vencimiento y pago que no se completó (desde el 11/12/2026)
+
+La tarea `adfree:reminders` (13:40 UTC, `server/tasks/adfree/reminders.ts`, reglas puras en
+`utils/adFreeReminders.ts`) manda dos correos de servicio, con la plantilla única:
+
+- **Antes de que venza el período**: 30 y 3 días antes de `User.adFreeUntil`. El aporte no se renueva
+  solo, así que sin este aviso el lector se entera cuando vuelven los anuncios. Es información del
+  servicio comprado (no promoción): no pide permiso aparte. El reclamo queda en
+  `User.adFreeReminded` como `<fecha de fin>:<30|3>`, así que una renovación (otra fecha de fin) arma
+  su propio par, y el aviso de 3 días reclama también el de 30: nadie recibe dos seguidos.
+- **Pago que no se completó**: UNO, entre 20 y 68 horas después de la orden, sólo si la persona marcó
+  «Si el pago no se completa, avisame una vez por correo» (casilla sin marcar, sólo con cuenta y
+  correo: una orden sin cuenta no tiene a quién escribir; `AdFreeOrder.remindIfUnpaid`). No sale si la
+  orden tiene un pago aprobado o pendiente, ni si la persona pagó otra orden después.
+  `unpaidRemindedAt` se reclama antes de mandar.
+
+Los dos workers corren la tarea; cada envío se reclama con una escritura condicional y un envío
+fallido devuelve el reclamo para el día siguiente.
+
 ## Qué no hace
 
 - No oculta anuncios ya cargados (política de AdSense): un donante que inicia sesión a mitad de la

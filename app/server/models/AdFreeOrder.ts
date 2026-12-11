@@ -22,6 +22,11 @@ export interface AdFreeOrderDoc {
   providerRef: string | null
   /** Last time this order was reconciled against the provider (throttles the fallback check). */
   checkedAt: Date | null
+  /** The buyer ticked «avisame si el pago no se completa» (only with an account: a guest order has
+   * no address until the provider reports one). */
+  remindIfUnpaid: boolean
+  /** When the one «your payment did not finish» email was claimed (server/tasks/adfree/reminders.ts). */
+  unpaidRemindedAt: Date | null
   createdAt: Date
 }
 
@@ -36,6 +41,8 @@ const AdFreeOrderSchema = new Schema<AdFreeOrderDoc>(
     currency: { type: String, required: true, enum: ['UYU', 'USD'] },
     providerRef: { type: String, default: null, index: true, sparse: true },
     checkedAt: { type: Date, default: null },
+    remindIfUnpaid: { type: Boolean, default: false },
+    unpaidRemindedAt: { type: Date, default: null },
   },
   { timestamps: { createdAt: true, updatedAt: false }, _id: false, collection: 'adfreeorders' }
 )

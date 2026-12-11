@@ -84,7 +84,8 @@ describe('email unsubscribe', () => {
       expect(html).toContain('<h1>')
       expect(html).toContain('/cuenta?tab=alerts')
       expect(html).not.toContain('owner')
-      expect(html).not.toContain('@')
+      // No address on the page (the shared frame's `@media` is CSS, not an address).
+      expect(html).not.toMatch(/[\w.+-]+@[\w-]+\.[a-z]/i)
       expect(html).not.toContain('<script')
     }
   )
