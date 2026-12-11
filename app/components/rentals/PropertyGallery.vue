@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { withFacebookPhotos } from '~/utils/facebookItem'
 import { largePhotoUrl } from '~/utils/photoSizes'
 import { rentalPageMessages } from '~/utils/rentalPageMessages'
-import { rentalPhotos } from '~/utils/rentalPresentation'
+import { RENTAL_PHOTO_LIMIT, rentalPhotos } from '~/utils/rentalPresentation'
+import { rentalSavedSafeUrl } from '~/utils/rentalSaved'
 import { RENTAL_SOURCE_LABEL, type RentalPublicProperty } from '~/utils/rentals'
 
 const props = defineProps<{ property: RentalPublicProperty }>()
@@ -11,7 +13,36 @@ const { t } = useI18n({ useScope: 'local', messages: rentalPageMessages })
 // el payload) y no contra el reloj de cada lado: una foto que vence entre el render y la hidratación,
 // o un teléfono con la hora corrida, dejaba otra lista en el cliente y Vue repintaba la galería.
 const renderedAt = useState('rental-rendered-at', () => Date.now())
-const photos = computed(() => rentalPhotos(props.property, { now: renderedAt.value }))
+// Un aviso de Facebook trae en la tarjeta UNA foto de 261 px: las copiadas de su ficha (960 px,
+// todas) la reemplazan apenas el job las leyó, y pedirlas lo pone en la cola (docs/app/FB_FOTOS.md).
+// Las pide el navegador después de hidratar: el HTML de la ficha no cambia.
+const offers = computed(() =>
+  props.property.matchingOffer
+    ? [props.property.matchingOffer, ...props.property.offers]
+    : props.property.offers
+)
+const offerUrls = computed(() => offers.value.flatMap(offer => rentalSavedSafeUrl(offer.url) ?? []))
+const facebook = useFacebookItems(
+  () => offerUrls.value,
+  () => true
+)
+const photos = computed(() =>
+  withFacebookPhotos(
+    rentalPhotos(props.property, { now: renderedAt.value }),
+    offerUrls.value,
+    facebook,
+    (url, sourceUrl) => {
+      const offer = offers.value.find(row => rentalSavedSafeUrl(row.url) === sourceUrl)
+      return {
+        url,
+        sourceUrl,
+        source: offer?.source ?? 'facebook',
+        title: offer?.title ?? props.property.title,
+        listingId: offer?.listingId ?? '',
+      }
+    }
+  ).slice(0, RENTAL_PHOTO_LIMIT)
+)
 const media = computed(() =>
   photos.value.map((photo, index) => ({
     url: largePhotoUrl(photo.url),

@@ -43,3 +43,24 @@ export function useFacebookItem(
   }
   return computed(() => (id.value ? (items.get(id.value) ?? null) : null))
 }
+
+/**
+ * Lo mismo para todos los avisos de una propiedad (alquileres junta los de cada portal): pide la
+ * ficha de cada enlace de Marketplace y devuelve con qué leer cada una por id, null mientras no
+ * llegó. Leída dentro de un `computed`, lo vuelve a calcular cuando llega.
+ */
+export function useFacebookItems(
+  hrefs: () => readonly (string | null | undefined)[],
+  active: () => boolean
+): (id: string) => FacebookItemView | null {
+  if (import.meta.client) {
+    watch(
+      () => (active() ? hrefs().map(facebookItemIdFromUrl).filter(Boolean).join(',') : ''),
+      ids => {
+        for (const id of ids ? ids.split(',') : []) load(id)
+      },
+      { immediate: true }
+    )
+  }
+  return id => items.get(id) ?? null
+}

@@ -1,6 +1,6 @@
 # Fotos y texto de los avisos de Facebook Marketplace
 
-Job `currency-fb-photos` (`sync_fb_photos.ts`, cada 15 minutos) → APP DB `fbitemphotos` → `GET /api/facebook/aviso/<id>` → la vista rápida de todos los directorios (`app/components/directory/QuickView.vue`). Desde el 8/12/2026 el mismo registro dice también **si el aviso sigue a la venta**: ver «El estado de un aviso».
+Job `currency-fb-photos` (`sync_fb_photos.ts`, cada 15 minutos) → APP DB `fbitemphotos` → `GET /api/facebook/aviso/<id>` → la vista rápida de todos los directorios (`app/components/directory/QuickView.vue`), las fichas de autos, motos y computadoras (#745) y, desde el 10/12/2026, la ficha y la vista rápida de alquileres (ver «Alquileres»). Desde el 8/12/2026 el mismo registro dice también **si el aviso sigue a la venta**: ver «El estado de un aviso».
 
 ## Por qué
 
@@ -38,8 +38,8 @@ https://fotos.cambio-uruguay.com/fb/<id del aviso>/<sha1 de 16>.jpg
 5. **Avisos nunca leídos**, por tramo y después del más nuevo al más viejo.
    - Tramo 1: cortadoras, monopatines y bicis, motos.
    - Tramo 2: computadoras.
-   - Tramo 3: autos y equipar.
-   - Medido el 7/12: unos 23.000 avisos de Facebook publicados, 13.555 de ellos en equipar.
+   - Tramo 3: autos, equipar y alquileres.
+   - Medido el 7/12: unos 23.000 avisos de Facebook publicados, 13.555 de ellos en equipar. El 10/12 se sumaron 21.745 avisos de alquiler (ninguno con fotos copiadas hasta ese día).
 6. **Relecturas**, una vez por mes, la más vieja primero.
 
 Reglas que valen para toda la cola:
@@ -160,3 +160,13 @@ Se calcula en el navegador sobre la descripción que ya se sirve: no hay campo n
 ## Comandos
 
 - `node dist/sync_fb_photos.js --dry-run` lee 5 fichas y muestra qué guardaría, sin tocar el bucket ni la base.
+
+## Alquileres
+
+Desde el 10/12/2026. Hasta ese día la vista rápida de `/alquileres-uruguay` no consultaba las fotos copiadas y la ficha `/alquileres/<key>` tampoco, y aunque lo hubieran hecho no había nada: `rentallistings` no estaba entre las fuentes del job, así que el carril 2 (lo que un visitante abrió) nunca leía un aviso de alquiler. Una propiedad de Facebook mostraba para siempre la foto de su tarjeta, una sola y recortada a 261 px, que además vence a los ~4 días.
+
+- **La fuente** (`classes/fbphotos/sources.ts`): `rentallistings` guarda propiedades y los avisos van en `offers[]`, así que la fuente lleva `offers: true`. Cada oferta de Facebook es un aviso, vigente por su propio `lastSeen` durante 10 días (`RENTAL_STALE_DAYS`, lo que el directorio sigue mostrando); una propiedad puede traer también un aviso de InfoCasas, o uno de Facebook que la cosecha dejó de ver hace semanas, y ésos no cuentan. La consulta filtra además por el `lastSeen` de la propiedad (nunca más viejo que el de su oferta más nueva) para usar el índice `lastSeen_-1_priceUyu_1`: medido el 10/12, 21.745 avisos en 0,85 s, contra un COLLSCAN de las 91.000 propiedades.
+- **Las vistas**: `withFacebookPhotos` (`app/utils/facebookItem.ts`) pone las copiadas de cada aviso de Facebook en el lugar de su recorte, con la regla de `facebookGallery` (sólo si hay al menos tantas), y las de un aviso cuya foto de tarjeta ya venció las agrega al final, porque las copiadas no vencen. La usan `components/rentals/PropertyGallery.vue` (la grilla y el visor de la ficha) y `components/rentals/QuickView.vue`, con `useFacebookItems`, que pide la ficha de cada aviso de Marketplace de la propiedad. Pedirlas es lo que pone el aviso en el carril 2.
+- **El HTML de la ficha no cambia**: las fotos las pide el navegador después de hidratar, igual que las de autos. La ficha está dentro de ventanas de medición (`docs/seo/experiments.json`), y un cambio del HTML las ensuciaría.
+- **No se escriben en `rentallistings`**: el registro de `fbitemphotos` es la única copia, así que la poda de fotos (14 días fuera de toda lista) no deja enlaces rotos en ninguna ficha.
+- El carrusel de la tarjeta de la lista sigue con el recorte: el lugar es de ~170 px de alto, y una foto copiada pesa 60–200 KB contra ~15 KB.
