@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkoutRequestError } from '../../server/utils/adFreeCheckout'
+import { checkoutRequestError, parseCheckoutRequest } from '../../server/utils/adFreeCheckout'
 
 const both = { mercadopago: true, paypal: true }
 
@@ -32,5 +32,16 @@ describe('checkoutRequestError', () => {
   it('lets a valid request through', () => {
     expect(checkoutRequestError({ provider: 'mercadopago', amount: 400 }, both)).toBeNull()
     expect(checkoutRequestError({ provider: 'paypal', amount: '10' }, both)).toBeNull()
+  })
+
+  it('keeps «avisame si no se completa» only when the box was ticked', () => {
+    const value = (body: Record<string, unknown>) => {
+      const parsed = parseCheckoutRequest({ provider: 'mercadopago', amount: 590, ...body }, both)
+      return parsed.ok ? parsed.value.remindIfUnpaid : null
+    }
+    expect(value({})).toBe(false)
+    expect(value({ remindIfUnpaid: 'true' })).toBe(false)
+    expect(value({ remindIfUnpaid: 1 })).toBe(false)
+    expect(value({ remindIfUnpaid: true })).toBe(true)
   })
 })

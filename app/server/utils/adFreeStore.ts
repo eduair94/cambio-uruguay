@@ -265,7 +265,8 @@ export async function claimByPayerEmail(
   return claimed
 }
 
-function dateEs(d: Date): string {
+/** `1 de diciembre de 2027`, in Montevideo: how every ad-free email writes a date. */
+export function dateEs(d: Date): string {
   return d.toLocaleDateString('es-UY', {
     day: 'numeric',
     month: 'long',

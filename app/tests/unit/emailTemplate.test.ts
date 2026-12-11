@@ -2,7 +2,12 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { escapeEmailHtml, renderEmail, type EmailInput } from '../../utils/emailTemplate'
-import { adFreeThanksEmail, rateAlertEmail } from '../../utils/transactionalEmails'
+import {
+  adFreeExpiryEmail,
+  adFreeThanksEmail,
+  adFreeUnpaidEmail,
+  rateAlertEmail,
+} from '../../utils/transactionalEmails'
 import { bankosAlertEmail } from '../../utils/bankosAlerts'
 import { feedbackEmail, sanitizeFeedback } from '../../utils/siteFeedback'
 import { buildConfirmEmail, buildDailyEmail } from '../../server/utils/newsletter'
@@ -252,6 +257,16 @@ describe('every app email uses the standard template', () => {
       amount: '$ 400',
       provider: 'Mercado Pago',
       until: '1 de diciembre de 2027',
+      pageUrl: 'https://cambio-uruguay.com/cuenta/sin-publicidad',
+    }),
+    adFreeExpiry: adFreeExpiryEmail({
+      until: '1 de diciembre de 2027',
+      daysLeft: 30,
+      pageUrl: 'https://cambio-uruguay.com/cuenta/sin-publicidad',
+    }),
+    adFreeUnpaid: adFreeUnpaidEmail({
+      amount: '$ 590',
+      provider: 'Mercado Pago',
       pageUrl: 'https://cambio-uruguay.com/cuenta/sin-publicidad',
     }),
   }

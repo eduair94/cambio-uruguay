@@ -250,6 +250,17 @@
           {{ error }}
         </VAlert>
 
+        <!-- Opt-in, unticked: the one email the day after if the payment does not finish
+             (server/tasks/adfree/reminders.ts). Only with an account: a guest order has no address. -->
+        <VCheckbox
+          v-if="hasAccount && store.user?.email"
+          v-model="remindIfUnpaid"
+          density="compact"
+          hide-details
+          class="sin-publicidad__remind"
+          data-testid="ad-free-remind"
+          label="Si el pago no se completa, avisame una vez por correo"
+        />
         <!-- One button, signed in or not: paying needs no account. The sign-in comes after, to put
              the benefit on the account (POST /api/me/ad-free/claim). -->
         <VBtn
@@ -580,6 +591,8 @@ function beginCheckoutThenGo(url: string, amount: number) {
 
 /** A real account (not a guest Firebase session, which is a browser): the order is its own. */
 const hasAccount = computed(() => store.isLoggedIn && !store.user?.isAnonymous)
+/** «Avisame si el pago no se completa»: unticked until the person asks for it. */
+const remindIfUnpaid = ref(false)
 
 async function start() {
   const amount = validAmount.value
@@ -589,7 +602,11 @@ async function start() {
   try {
     // Signed out, the same request makes a guest order and answers its claim token once; the tab
     // keeps it to move the order to the account after the payment (utils/adFreeClaim.ts).
-    const body = { provider: provider.value, amount }
+    const body = {
+      provider: provider.value,
+      amount,
+      ...(hasAccount.value && remindIfUnpaid.value ? { remindIfUnpaid: true } : {}),
+    }
     const res = hasAccount.value
       ? await authFetch<{ orderId: string; url: string; claimToken?: string }>(
           '/api/me/ad-free/checkout',

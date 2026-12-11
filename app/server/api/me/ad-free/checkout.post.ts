@@ -30,7 +30,7 @@ export default defineEventHandler(async event => {
   if (parsed.ok === false) {
     throw createError({ statusCode: parsed.status, statusMessage: parsed.message })
   }
-  const { provider, amount } = parsed.value
+  const { provider, amount, remindIfUnpaid } = parsed.value
 
   await connectDb()
   const ip = getRequestIP(event, { xForwardedFor: true }) ?? 'anon'
@@ -56,6 +56,9 @@ export default defineEventHandler(async event => {
     amount,
     currency: AD_FREE_AMOUNTS[provider].currency,
     providerRef: null,
+    // A guest order has nobody to write to: the box only shows with an account, and only an account
+    // with an address can ask for it.
+    remindIfUnpaid: Boolean(user?.email) && remindIfUnpaid,
   })
   const siteUrl = String(
     useRuntimeConfig(event).public.siteUrl || 'https://cambio-uruguay.com'

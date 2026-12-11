@@ -1229,6 +1229,9 @@ export default defineNuxtConfig({
       // ad-free donation goes back to `free` once the tier ends (server/utils/apiKeyPlanSync.ts).
       // Both workers fire; every step is idempotent.
       '37 6 * * *': ['adfree:empresa'],
+      // 13:40 UTC = 10:40 Uruguay: los avisos de que vence el aporte (30 y 3 días antes) y el único
+      // correo de un pago que no se completó, si la persona lo pidió (server/tasks/adfree/reminders.ts).
+      '40 13 * * *': ['adfree:reminders'],
     },
   },
 

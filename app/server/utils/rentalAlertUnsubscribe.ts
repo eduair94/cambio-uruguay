@@ -1,6 +1,7 @@
 import { RentalAlertModel } from '../models/RentalAlert'
 import { connectDb } from './db'
 import { withRentalAlertLease } from './rentalAlertLease'
+import { actionPageHtml } from './actionPage'
 
 export const validRentalUnsubscribeToken = (token: unknown): token is string =>
   typeof token === 'string' && /^[a-f\d]{64}$/.test(token)
@@ -112,9 +113,14 @@ export function rentalUnsubscribeHtml(
     unavailableRead: c.unavailableReadBody,
   }[state]
   const prefix = lang === 'es' ? '' : `/${lang}`
-  const form =
-    state === 'confirm' && validRentalUnsubscribeToken(token)
-      ? `<form method="post" action="${action}?token=${token}"><button type="submit">${c.action}</button></form>`
-      : ''
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${title} · Cambio Uruguay</title><style>html{color-scheme:light dark;font-family:system-ui,sans-serif}body{margin:0;padding:24px}main{max-width:580px;margin:8vh auto}h1{font-size:1.8rem;line-height:1.25}p{line-height:1.7}button,a{min-height:44px;display:inline-flex;align-items:center;font:inherit}button{padding:10px 18px;border-radius:8px;cursor:pointer}form{margin:24px 0}a{color:LinkText}</style></head><body><main><h1>${title}</h1><p>${body}</p>${form}<a href="${prefix}/cuenta?tab=alerts">${c.account}</a></main></body></html>`
+  return actionPageHtml({
+    lang,
+    title,
+    body,
+    form:
+      state === 'confirm' && validRentalUnsubscribeToken(token)
+        ? { action: `${action}?token=${token}`, label: c.action }
+        : null,
+    link: { href: `${prefix}/cuenta?tab=alerts`, label: c.account },
+  })
 }

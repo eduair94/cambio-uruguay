@@ -80,8 +80,10 @@ demás:
    Una línea, con el monto real del ahorro que la persona acaba de ver, y el enlace al aporte.
 4. **Avisar antes de que venza el período** (30 y 3 días antes). Un aporte de 12 meses que nadie
    recuerda renovar es un aportante perdido. Es transaccional: no necesita consentimiento extra.
+   *Hecho el 11/12/2026: tarea `adfree:reminders`, ver `SIN_PUBLICIDAD.md`.*
 5. **Pago que no terminó**: si la persona inició el pago con sesión y no se aprobó, un solo correo al
    día siguiente, únicamente si marcó «avisame si no se completa» al pagar. Nunca más de uno.
+   *Hecho el 11/12/2026, en la misma tarea.*
 6. **Aporte mensual** como opción además del pago único: los aportes recurrentes suman más en el año
    que los únicos (Wikipedia, NPR). Necesita suscripciones de Mercado Pago y el permiso de
    Subscriptions en la app de PayPal, que hoy no tiene.

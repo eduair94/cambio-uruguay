@@ -15,6 +15,9 @@ export interface UserDoc {
   discordId: string | null
   /** Last day without ads, derived from the approved donations (server/utils/adFreeStore.ts). */
   adFreeUntil: Date | null
+  /** Notices before the period ends already claimed, `<until yyyy-mm-dd>:<30|3>`
+   * (utils/adFreeReminders.ts, server/tasks/adfree/reminders.ts). */
+  adFreeReminded: string[]
 }
 
 const UserSchema = new Schema<UserDoc>(
@@ -35,6 +38,7 @@ const UserSchema = new Schema<UserDoc>(
     },
     discordId: { type: String, default: null, index: true, sparse: true },
     adFreeUntil: { type: Date, default: null },
+    adFreeReminded: { type: [String], default: undefined },
   },
   { timestamps: true, _id: false }
 )
