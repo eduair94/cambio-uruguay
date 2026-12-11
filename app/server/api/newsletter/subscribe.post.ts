@@ -11,6 +11,8 @@ import {
   normalizeEmail,
   normalizeNewsletterLang,
 } from '../../utils/newsletter'
+import { requestMarketingConsent } from '../../utils/marketingConsent'
+import { consentPath, marketingLang } from '../../../utils/marketingConsent'
 
 // Light in-memory per-IP rate limit (best-effort; resets on server restart).
 const hits = new Map<string, { count: number; resetAt: number }>()
@@ -29,7 +31,14 @@ function rateOk(ip: string): boolean {
 }
 
 export default defineEventHandler(async event => {
-  const body = await readBody<{ email?: string; locale?: string; website?: string }>(event)
+  const body = await readBody<{
+    email?: string
+    locale?: string
+    website?: string
+    /** The separate, unticked promotions box (utils/marketingConsent.ts): only a literal true. */
+    marketing?: unknown
+    path?: unknown
+  }>(event)
 
   // Honeypot: bots fill hidden fields. Pretend success, do nothing.
   if (body?.website) return { ok: true }
@@ -50,16 +59,33 @@ export default defineEventHandler(async event => {
   const lang = normalizeNewsletterLang(body?.locale)
   await connectDb()
 
+  const marketing = body?.marketing === true
   const existing = await NewsletterSubscriberModel.findOne({ email })
-  // Already confirmed → do nothing (don't re-send, don't leak status).
-  if (existing?.status === 'confirmed') return { ok: true }
+  // Already confirmed → do nothing (don't re-send, don't leak status), unless the promotions box was
+  // ticked: that permission still needs this address to confirm, so the link goes out again.
+  if (existing?.status === 'confirmed' && !marketing) return { ok: true }
+  if (marketing) {
+    // Pending until the link below is opened (server/api/newsletter/confirm.get.ts).
+    await requestMarketingConsent({
+      email,
+      lang: marketingLang(lang),
+      source: 'newsletter-form',
+      path: consentPath(body?.path),
+    })
+  }
 
   const confirmToken = newToken()
   const unsubToken = existing?.unsubToken || newToken()
   await NewsletterSubscriberModel.updateOne(
     { email },
     {
-      $set: { language: lang, status: 'pending', confirmToken, unsubToken },
+      // A confirmed subscriber stays confirmed: only the promotions permission is waiting.
+      $set: {
+        language: lang,
+        status: existing?.status === 'confirmed' ? 'confirmed' : 'pending',
+        confirmToken,
+        unsubToken,
+      },
       $setOnInsert: { email },
     },
     { upsert: true }
@@ -73,7 +99,7 @@ export default defineEventHandler(async event => {
     ''
   )
   const confirmUrl = `${origin}/api/newsletter/confirm?token=${confirmToken}`
-  const built = buildConfirmEmail(lang, confirmUrl)
+  const built = buildConfirmEmail(lang, confirmUrl, { marketing })
   try {
     await sendMail({ to: email, subject: built.subject, html: built.html, text: built.text })
   } catch (err) {

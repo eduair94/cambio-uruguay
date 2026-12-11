@@ -115,6 +115,7 @@
         </RowItem>
         <AccountTelegramLink @change="newsletter?.refresh()" />
         <AccountNewsletterPanel ref="newsletter" />
+        <AccountMarketingPanel />
       </RowList>
     </section>
 

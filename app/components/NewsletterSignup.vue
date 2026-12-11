@@ -26,6 +26,22 @@
       class="cu-honeypot"
     />
 
+    <!-- Promotions are a separate permission (utils/marketingConsent.ts): its own box, unticked,
+         and its label is word for word the text stored as agreed. Not offered where that text has
+         no translation. -->
+    <VCheckbox
+      v-if="marketingText"
+      v-model="marketing"
+      density="compact"
+      hide-details
+      class="newsletter-signup__marketing mt-2"
+      :disabled="state === 'submitting' || state === 'sent'"
+      data-testid="newsletter-marketing"
+    >
+      <template #label>
+        <span class="text-body-2">{{ marketingText }}</span>
+      </template>
+    </VCheckbox>
     <VBtn
       type="submit"
       color="primary"
@@ -47,10 +63,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { runNewsletterSubmit } from '~/utils/newsletterFunnel'
+import { MARKETING_CONSENT_TEXT, type MarketingLang } from '~/utils/marketingConsent'
 
 // Emitted once the subscribe request succeeds, so a host (the end-of-article
 // capture card) can stop asking. The form stays the single implementation of
@@ -62,6 +79,12 @@ const route = useRoute()
 const track = useTrack()
 const email = ref('')
 const website = ref('') // honeypot
+const marketing = ref(false)
+const marketingText = computed(() =>
+  ['es', 'en', 'pt'].includes(locale.value)
+    ? MARKETING_CONSENT_TEXT[locale.value as MarketingLang]
+    : ''
+)
 const state = ref<'idle' | 'submitting' | 'sent' | 'error'>('idle')
 
 // Los tres momentos van separados porque un éxito sin denominador no es una tasa:
@@ -79,7 +102,12 @@ async function submit(): Promise<void> {
     post: () =>
       $fetch('/api/newsletter/subscribe', {
         method: 'POST',
-        body: { email: email.value, locale: locale.value, website: website.value },
+        body: {
+          email: email.value,
+          locale: locale.value,
+          website: website.value,
+          ...(marketing.value && marketingText.value ? { marketing: true, path: route.path } : {}),
+        },
       }),
     onSubmit: () => track('newsletter_submit', analytics),
     // Keep the existing GA4 key-event name: this counts an accepted API request,

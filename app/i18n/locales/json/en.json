@@ -81,7 +81,7 @@
     "emailLabel": "Your email",
     "emailPlaceholder": "you{'@'}example.com",
     "subscribe": "Subscribe",
-    "consent": "We'll send a confirmation email. You can unsubscribe anytime.",
+    "consent": "We'll send a confirmation email. The summary sometimes includes how to support the site. You can unsubscribe anytime.",
     "sent": "Check your inbox! We sent you a link to confirm your subscription.",
     "error": "We couldn't process your subscription. Please try again.",
     "confirmedTitle": "Subscription confirmed!",

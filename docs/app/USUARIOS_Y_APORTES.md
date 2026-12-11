@@ -31,9 +31,10 @@ valor y moneda); los demás eventos clave están en `KEY_EVENTS` (`app/utils/sit
 ## Qué correos se pueden mandar
 
 Todo correo sale por el SMTP de Brevo (`app/server/utils/mailer.ts`) y con la plantilla única
-(`app/utils/emailTemplate.ts`). **No hay campañas de marketing en Brevo** (ni clave de API, ni
-contactos sincronizados) **y ninguna lista guarda un consentimiento para promociones.** Hoy cada
-dirección dio permiso para una sola cosa:
+(`app/utils/emailTemplate.ts`). Desde el 11/12/2026 existe además un **permiso aparte para
+promociones** (`app/utils/marketingConsent.ts`, colección `marketingconsents`): es la única lista que
+habilita novedades, promociones propias o de empresas que apoyan el sitio, y pedidos de aporte por
+correo. Cada dirección dio permiso para lo suyo y nada más:
 
 | Lista | Para qué dio el correo | Prueba del permiso |
 |---|---|---|
@@ -41,7 +42,8 @@ dirección dio permiso para una sola cosa:
 | Avisos por tema | el aviso de ese tema | doble confirmación |
 | Alertas (con y sin cuenta) | esa alerta | cuenta con correo verificado, o doble confirmación |
 | Cuenta del sitio | iniciar sesión | Firebase |
-| Aportantes | el recibo y el período pagado | el pago |
+| Aportantes | el recibo, el período pagado y el aviso de vencimiento | el pago |
+| **Promociones** | novedades, promociones (propias o de empresas que apoyan el sitio) y pedidos de aporte, como mucho dos por mes | casilla aparte sin marcar; desde el formulario, doble confirmación; desde la cuenta, correo verificado. Se guarda el texto exacto, su versión, dónde y cuándo |
 
 Reglas (Ley 18.331 de protección de datos, arts. 9 y 21, y su Decreto 414/009; Ley 17.250 de
 defensa del consumidor):
@@ -58,9 +60,26 @@ defensa del consumidor):
 - Nada de urgencia o escasez inventadas, prueba social sin datos, ni renovación automática escondida
   (ver `docs/superpowers/specs/2026-12-09-aporte-conversion-design.md`).
 
-Para usar campañas de Brevo hace falta, en este orden: el consentimiento guardado por dirección, una
-clave de API de Brevo con permiso de contactos, y sincronizar SÓLO las direcciones con consentimiento
-vigente (y borrarlas al darse de baja). Mientras no exista lo primero, no se sube ninguna lista.
+### El permiso para promociones, en concreto
+
+- **Dónde se pide**: una casilla sin marcar debajo del formulario del newsletter
+  (`components/NewsletterSignup.vue`) y un interruptor en la cuenta, pestaña de alertas, junto a los
+  canales (`components/account/MarketingPanel.vue`). El texto de la casilla es, palabra por palabra,
+  `MARKETING_CONSENT_TEXT` de la versión vigente, y eso se guarda con cada permiso. Cambiar lo que
+  promete exige una versión nueva; los permisos viejos conservan el texto que aceptaron.
+- **Cuándo vale**: desde el formulario queda `pending` hasta que la persona abre el enlace de
+  confirmación del newsletter (el correo lo dice); desde la cuenta, al toque si el correo está
+  verificado. Retirarlo (cuenta, enlace de cada correo `/api/marketing/unsubscribe` o la baja de una
+  campaña de Brevo) siempre gana y nunca lo deshace un enlace viejo.
+- **Brevo**: la tarea `marketing:brevo-sync` (cada 30 min) sube a la lista SÓLO direcciones
+  `granted`, saca las retiradas y aprende las bajas hechas desde una campaña. Está **inerte** hasta
+  que el `app/.env` del VPS tenga `BREVO_API_KEY` (clave con permiso de contactos) y
+  `BREVO_MARKETING_LIST_ID` (la lista creada en Brevo para esto). Las campañas se escriben y se
+  mandan desde Brevo; cada una lleva su propia baja, que la tarea trae de vuelta.
+- **Lo que promete el texto y hay que cumplir a mano**: como mucho dos correos por mes y nunca
+  compartir la lista. Una promoción de una empresa la manda el sitio; la empresa no recibe direcciones.
+- **Dentro del newsletter**: el formulario avisa que el resumen «incluye, de vez en cuando, cómo
+  apoyar el sitio», y el número en español trae una línea con el precio real del plan Lector.
 
 ## Cómo convertir usuarios en aportantes
 

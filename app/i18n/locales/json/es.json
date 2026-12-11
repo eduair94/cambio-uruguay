@@ -81,7 +81,7 @@
     "emailLabel": "Tu correo electrónico",
     "emailPlaceholder": "tucorreo{'@'}ejemplo.com",
     "subscribe": "Suscribirme",
-    "consent": "Te enviaremos un correo para confirmar. Podés cancelar cuando quieras.",
+    "consent": "Te enviaremos un correo para confirmar. El resumen incluye, de vez en cuando, cómo apoyar el sitio. Podés cancelar cuando quieras.",
     "sent": "¡Revisá tu correo! Te enviamos un enlace para confirmar la suscripción.",
     "error": "No pudimos procesar tu suscripción. Intentá de nuevo.",
     "confirmedTitle": "¡Suscripción confirmada!",

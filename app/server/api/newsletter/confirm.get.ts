@@ -2,6 +2,7 @@
 // localized newsletter page with a success state.
 import { connectDb } from '../../utils/db'
 import { NewsletterSubscriberModel } from '../../models/NewsletterSubscriber'
+import { confirmPendingMarketingConsent } from '../../utils/marketingConsent'
 
 function localePrefix(lang: string): string {
   return lang === 'en' || lang === 'pt' ? `/${lang}` : ''
@@ -22,6 +23,10 @@ export default defineEventHandler(async event => {
       sub.confirmedAt = new Date()
       await sub.save()
     }
+    // The same link proves the address for a promotions permission ticked on the form.
+    await confirmPendingMarketingConsent(sub.email).catch(error =>
+      console.warn('[marketing] confirm failed', error instanceof Error ? error.message : error)
+    )
     return sendRedirect(event, `${localePrefix(lang)}/newsletter?state=confirmed`, 302)
   }
   return sendRedirect(event, `${localePrefix(lang)}/newsletter?state=invalid`, 302)
