@@ -1,0 +1,42 @@
+# Registro del BCU: agentes habilitados para cambiar moneda
+
+Desde el 2026-12-11. Código en `classes/bcuregistry/`, job `sync_bcu_registry.ts` (pm2 `currency-bcu-registry`, diario 11:19 UTC), ruta `GET /bcu-registry` del API.
+
+## Qué lee
+
+La Superintendencia de Servicios Financieros publica dos listas de instituciones que pueden comprar y vender moneda al público:
+
+- **Casas de cambio**: `casas_cambio.aspx` (43 el 2026-12-11).
+- **Empresas de servicios financieros**: `emp_Serv_Fin_Lst.aspx` (18 el 2026-12-11). Muchas casas conocidas están acá y no en la primera (Gales, Cambilex, Varlix, Indumex, Cambio 18, La Favorita, Aeromar, Fortex, Sir).
+
+Las listas son grillas de ASP.NET **paginadas de a 30 por postback** (`__doPostBack(grilla, 'Page$2')`): sin seguir el postback se pierden las 13 últimas casas de cambio. De cada institución se lee su ficha (`InformacionInstitucion.aspx?nroinst=N`: nombre de fantasía, dirección, teléfono, web, correo y la tabla de sucursales) y cada sucursal (`RegistrosHandler.ashx?op=getsucursalbynroinstitucionandnrosucursal`, JSON sin coordenadas). Los ids de las etiquetas de la ficha cambian de prefijo con cada edición del sitio (`ctl63` → `ctl66`), así que se buscan por sufijo. El TLS va por `bcuAgent()` (intermedias embebidas).
+
+## Qué guarda (base del backend `cambio-uy`)
+
+- `bcu_registry`: una institución por documento, con sus sucursales, el origen del sitio que la sigue (`origin`, leído del campo `bcu` de cada scraper) y fechas (`firstSeenAt`, `removedAt`, y por sucursal `firstSeenAt`, `closedSeenAt`, `geo`).
+- `bcu_registry_events`: el historial, sólo se agrega: `institution_added|removed|returned|changed`, `branch_opened|closed|reopened|moved`.
+- `bcu_registry_meta`: última lectura, conteos, fichas que fallaron y el resultado de la sincronización de `bcu_suc`.
+
+**La ausencia no es un veredicto salvo con lectura completa** (`diff.ts`): una institución se da de baja sólo si su lista se leyó entera y trajo al menos el 60 % de las activas guardadas; una sucursal se cierra sólo si la ficha y todas sus sucursales se leyeron, y una ficha que vuelve sin sucursales no cierra ninguna. La primera corrida es la línea de base y no escribe eventos.
+
+## El mapa
+
+Hasta este job, `bcu_suc` (lo que dibuja `/mapa` y las páginas de sucursales) sólo se actualizaba cuando una persona corría `npm run get_locations`, y una sucursal nueva entraba sin coordenadas, o sea invisible en el mapa. Ahora el job:
+
+1. escribe `bcu_suc` de cada casa seguida con la MISMA reconciliación de `get_locations` (`Cambio.applyBcuBranches`), sin volver a pedir las sucursales; las instituciones seguidas que no están en las dos listas (los bancos) siguen con `getLocations()`;
+2. geocodifica las sucursales sin punto por el proxy de Google del sitio, hasta 60 por corrida, con la regla de alquileres (`acceptGeocode`) más una propia: el departamento de la respuesta tiene que ser el del BCU. Una sucursal que no pasa se reintenta a los 30 días; una mudanza borra el punto. Nunca pisa coordenadas cargadas a mano.
+
+## Lo que el BCU no dice: `research.json`
+
+`classes/bcuregistry/research.json` guarda, por `nroinst`, la marca con la que atiende al público, su web y redes, si publica la cotización y dónde (`ratesSource`), si sigue abierta y si atiende al público. Lo mantiene la tarea programada «Casas-Cambio-Guardian» de la OMEN 15 (`scripts/agente-casas/prompt.md`) por PR; `research.ts` y `tests/bcuregistry/misc.test.ts` lo validan. La ruta lo une a cada institución.
+
+## Hallazgos de la primera lectura (2026-12-11)
+
+- 11 casas de cambio y 9 empresas de servicios financieros habilitadas que el sitio no seguía.
+- Cuatro orígenes del sitio cuya institución ya no figura en el registro (ficha vacía): `cambio_argentino` (2555) y `cambio_pampex` (2948), activos, y `aspen` (2466) y `cambio_vexel` (2562), ya apagados.
+- Fichas con datos viejos: Cambio Galimir figura activa con su única sucursal «cerrada por Covid-19» desde 2021.
+- `bcu_details.ts` buscaba las etiquetas con el prefijo `ctl63`, que el BCU ya cambió: devolvía vacío.
+
+## Correr a mano
+
+`npm run bcu_registry -- --dry-run` lee y compara sin escribir. **Ojo: el `.env` local apunta a la base de producción**; sin `--dry-run` escribe en ella.

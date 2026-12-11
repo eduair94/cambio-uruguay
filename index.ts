@@ -68,6 +68,9 @@ import {
 } from "./classes/precios/store";
 import { REGIONAL_COUNTRY_CURRENCY } from "./classes/regional/types";
 import { origins } from "./classes/origins";
+import { buildRegistryResponse } from "./classes/bcuregistry/api";
+import { loadResearch } from "./classes/bcuregistry/research";
+import { loadEvents as loadRegistryEvents, loadInstitutions as loadRegistryInstitutions, loadRegistryMeta } from "./classes/bcuregistry/store";
 import { redisCache } from "./classes/redis_cache";
 import { createApiKeyMiddleware, type ApiClientInfo } from "./classes/apikeys/middleware";
 import { checkCustomPrompt } from "./classes/ai_custom_prompt";
@@ -2895,6 +2898,29 @@ const main = async () => {
    */
   server.getJson("uy-figures", async (req: Request): Promise<any> => {
     return await redisCache.getOrSet("uy-figures", async () => (await loadFigures()) ?? BASELINE_FIGURES, 1800);
+  });
+
+  /**
+   * @openapi
+   * /bcu-registry:
+   *   get:
+   *     tags:
+   *       - BCU
+   *     summary: Agentes habilitados por el BCU para cambiar moneda (casas de cambio y empresas de servicios financieros)
+   *     description: Registro público de la Superintendencia de Servicios Financieros leído a diario por el job `currency-bcu-registry`, con sus sucursales, si el sitio publica la cotización de cada uno y el historial de altas, bajas, aperturas, cierres y mudanzas desde la primera lectura. `updatedAt` es null antes de la primera corrida.
+   *     responses:
+   *       200:
+   *         description: counts, institutions y events (los 300 más recientes)
+   */
+  server.getJson("bcu-registry", async (): Promise<any> => {
+    return await redisCache.getOrSet(
+      "bcu-registry:v1",
+      async () => {
+        const [docs, events, meta] = await Promise.all([loadRegistryInstitutions(), loadRegistryEvents(300), loadRegistryMeta()]);
+        return buildRegistryResponse(docs, events, meta, loadResearch(), new Set(Object.keys(origins)));
+      },
+      1800
+    );
   });
 
   /**

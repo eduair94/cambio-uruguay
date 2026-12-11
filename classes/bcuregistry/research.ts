@@ -1,0 +1,58 @@
+// La investigación curada de cada agente habilitado por el BCU (`research.json`): lo que el registro
+// no dice. La escribe la tarea programada de casas de cambio, por PR, y la valida este módulo (y su
+// test) para que un dato mal cargado no llegue a la página.
+import data from "./research.json";
+
+export const RATES_SOURCES = ["none", "web", "instagram", "facebook", "whatsapp", "phone", "app", "other"] as const;
+export type RatesSource = (typeof RATES_SOURCES)[number];
+export const OPERATING_STATES = ["operating", "closed", "unknown", "not_retail"] as const;
+export type OperatingState = (typeof OPERATING_STATES)[number];
+
+export interface RegistryResearch {
+  /** Marca con la que atiende al público ("Cambio Galimir"), si difiere de la razón social. */
+  brand?: string;
+  website?: string;
+  instagram?: string;
+  facebook?: string;
+  googleMaps?: string;
+  /** Dónde publica su cotización; "none" si se buscó y no la publica en ningún lado. */
+  ratesSource: RatesSource;
+  ratesUrl?: string;
+  /** `not_retail`: habilitada pero no atiende al público (sólo empresas, remesas, etc.). */
+  status: OperatingState;
+  /** Origen del sitio que ya la sigue con otro número de institución, si es el caso. */
+  origin?: string;
+  checkedAt: string;
+  notes?: string;
+}
+
+const URL_FIELDS = ["website", "instagram", "facebook", "googleMaps", "ratesUrl"] as const;
+
+/** Errores de una entrada; vacío si es válida. */
+export function researchErrors(nroinst: string, entry: unknown): string[] {
+  const errors: string[] = [];
+  const e = entry as Partial<RegistryResearch> | null;
+  if (!/^\d{3,5}$/.test(nroinst)) errors.push(`${nroinst}: la clave tiene que ser el nroinst del BCU`);
+  if (!e || typeof e !== "object") return [...errors, `${nroinst}: no es un objeto`];
+  if (!RATES_SOURCES.includes(e.ratesSource as RatesSource)) errors.push(`${nroinst}: ratesSource inválido`);
+  if (!OPERATING_STATES.includes(e.status as OperatingState)) errors.push(`${nroinst}: status inválido`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(e.checkedAt || ""))) errors.push(`${nroinst}: checkedAt tiene que ser AAAA-MM-DD`);
+  for (const field of URL_FIELDS) {
+    const value = e[field];
+    if (value === undefined || value === "") continue;
+    if (typeof value !== "string" || !/^https:\/\/[^\s]+$/.test(value)) errors.push(`${nroinst}: ${field} tiene que ser una URL https`);
+  }
+  if (e.ratesSource !== "none" && e.ratesSource && !e.ratesUrl && e.ratesSource !== "phone") errors.push(`${nroinst}: falta ratesUrl`);
+  if (e.notes && e.notes.length > 400) errors.push(`${nroinst}: notes pasa de 400 caracteres`);
+  if (e.brand && e.brand.length > 80) errors.push(`${nroinst}: brand pasa de 80 caracteres`);
+  return errors;
+}
+
+export function loadResearch(): Record<string, RegistryResearch> {
+  const entries = (data as { entries?: Record<string, unknown> }).entries ?? {};
+  const out: Record<string, RegistryResearch> = {};
+  for (const [nroinst, entry] of Object.entries(entries)) {
+    if (researchErrors(nroinst, entry).length === 0) out[nroinst] = entry as RegistryResearch;
+  }
+  return out;
+}

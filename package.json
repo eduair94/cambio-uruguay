@@ -69,6 +69,7 @@
     "sync_favicon": "ts-node scripts/oneoff/sync_favicon.ts",
     "build": "tsc -p tsconfig.production.json",
     "get_locations": "ts-node scripts/oneoff/get_locations.ts",
+    "bcu_registry": "ts-node sync_bcu_registry.ts",
     "geo": "ts-node test_geo.ts",
     "test": "vitest run",
     "test:watch": "vitest",

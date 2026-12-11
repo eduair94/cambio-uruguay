@@ -1,0 +1,4 @@
+{
+  "note": "Lo que el BCU no dice de cada agente de cambio habilitado: marca comercial, redes, si publica cotización y dónde, y si sigue abierto. Lo mantiene la tarea programada «Casas-Cambio-Guardian» (scripts/agente-casas/prompt.md) con fuentes públicas; cada entrada lleva la fecha en que se verificó. La clave es el número de institución del BCU (nroinst).",
+  "entries": {}
+}
