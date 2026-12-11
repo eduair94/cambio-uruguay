@@ -6,7 +6,7 @@ import { FbItemPhotoModel } from "../models/FbItemPhoto";
 import { rentalDescription } from "../rentals/details";
 import { retryDelayDays, type QueueDoc } from "./queue";
 import { effectiveState } from "./state";
-import { FB_DIRECTORY_SOURCES, FB_ROW_PROJECTION, freshCutoff, mergeListed } from "./sources";
+import { FB_DIRECTORY_SOURCES, FB_OFFER_PROJECTION, FB_ROW_PROJECTION, facebookSourceFilter, facebookSourceRows, mergeListed } from "./sources";
 import type { FbItemPhotoDocument, ListedItem, StoredPhoto } from "./types";
 
 const META = "fbitemphotometas";
@@ -17,11 +17,10 @@ export async function loadListedItems(now: Date): Promise<{ listed: Map<string, 
   const rows: Array<{ tier: number; row: Record<string, unknown> }> = [];
   const failedSources: string[] = [];
   for (const source of FB_DIRECTORY_SOURCES) {
-    const filter: Record<string, unknown> = { source: "facebook" };
-    if (source.freshDays !== null) filter.lastSeen = { $gte: freshCutoff(now, source.freshDays) };
+    const projection = source.offers ? FB_OFFER_PROJECTION : FB_ROW_PROJECTION;
     try {
-      const found = await db.collection(source.collection).find(filter, { projection: FB_ROW_PROJECTION, maxTimeMS: 60_000 }).toArray();
-      for (const row of found) rows.push({ tier: source.tier, row });
+      const found = await db.collection(source.collection).find(facebookSourceFilter(source, now), { projection, maxTimeMS: 60_000 }).toArray();
+      for (const doc of found) for (const row of facebookSourceRows(source, doc, now)) rows.push({ tier: source.tier, row });
     } catch {
       failedSources.push(source.collection);
     }

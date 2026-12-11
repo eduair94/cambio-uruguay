@@ -177,6 +177,53 @@ export function facebookGallery(
   return item.photos.length >= pictures.length ? item.photos.map(photo => photo.url) : pictures
 }
 
+/**
+ * Las fotos de una propiedad que junta avisos de varios portales (alquileres) con las copiadas de
+ * cada aviso de Facebook en lugar de su recorte de 261 px, con la regla de `facebookGallery`: las de
+ * un aviso van juntas donde iba la primera de él. Un aviso cuya foto de tarjeta ya no se muestra (la
+ * firma de Facebook vence a los ~4 días) igual suma las copiadas, al final: ésas no vencen.
+ *
+ * `hrefs` son los enlaces de los avisos de la propiedad, en orden; `photoOf` arma la foto con el
+ * aviso del que viene. Sin nada que cambiar devuelve la misma lista.
+ */
+export function withFacebookPhotos<T extends { url: string; sourceUrl: string }>(
+  photos: readonly T[],
+  hrefs: readonly string[],
+  itemOf: (id: string) => FacebookItemView | null,
+  photoOf: (url: string, href: string) => T
+): readonly T[] {
+  const own = new Map<string, string[]>()
+  for (const photo of photos) {
+    const id = facebookItemIdFromUrl(photo.sourceUrl)
+    if (id) own.set(id, [...(own.get(id) ?? []), photo.url])
+  }
+  const replaced = new Map<string, { href: string; urls: readonly string[] }>()
+  const asked = new Set<string>()
+  for (const href of hrefs) {
+    const id = facebookItemIdFromUrl(href)
+    if (!id || asked.has(id)) continue
+    asked.add(id)
+    const card = own.get(id) ?? []
+    const urls = facebookGallery(card, itemOf(id))
+    if (urls !== card) replaced.set(id, { href, urls })
+  }
+  if (!replaced.size) return photos
+  const out: T[] = []
+  const placed = new Set<string>()
+  const put = (id: string) => {
+    const entry = replaced.get(id)!
+    placed.add(id)
+    for (const url of entry.urls) out.push(photoOf(url, entry.href))
+  }
+  for (const photo of photos) {
+    const id = facebookItemIdFromUrl(photo.sourceUrl)
+    if (!id || !replaced.has(id)) out.push(photo)
+    else if (!placed.has(id)) put(id)
+  }
+  for (const id of replaced.keys()) if (!placed.has(id)) put(id)
+  return out
+}
+
 const sameLabel = (a: string, b: string) => a.localeCompare(b, 'es', { sensitivity: 'base' }) === 0
 
 /**

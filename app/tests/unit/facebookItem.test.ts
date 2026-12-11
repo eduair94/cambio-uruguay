@@ -5,6 +5,7 @@ import {
   facebookItemIdFromUrl,
   publicFacebookItem,
   withFacebookFacts,
+  withFacebookPhotos,
   type FacebookItemView,
 } from '~/utils/facebookItem'
 
@@ -157,5 +158,58 @@ describe('withFacebookFacts', () => {
   it('sin ficha no cambia nada', () => {
     const facts = [{ label: 'Estado', value: 'Usado' }]
     expect(withFacebookFacts(facts, null, labels)).toBe(facts)
+  })
+})
+
+describe('withFacebookPhotos', () => {
+  // Una propiedad de alquiler con un aviso de InfoCasas y uno de Facebook (pages/alquileres/[key].vue
+  // y la vista rápida de /alquileres-uruguay).
+  const FB = `https://www.facebook.com/marketplace/item/${ID}/`
+  const IC = 'https://www.infocasas.com.uy/alquiler/1'
+  type Photo = { url: string; sourceUrl: string; from: string }
+  const photoOf = (url: string, sourceUrl: string): Photo => ({ url, sourceUrl, from: 'copia' })
+  const photos: Photo[] = [
+    { url: 'https://cdn/ic-1.jpg', sourceUrl: IC, from: 'tarjeta' },
+    { url: 'https://scontent/crop.jpg', sourceUrl: FB, from: 'tarjeta' },
+    { url: 'https://cdn/ic-2.jpg', sourceUrl: IC, from: 'tarjeta' },
+  ]
+  const copied = okItem().photos.map(photo => photo.url)
+
+  it('las copiadas van en lugar del recorte, donde iba él, y lo demás no se mueve', () => {
+    const out = withFacebookPhotos(photos, [IC, FB], () => okItem(), photoOf)
+    expect(out.map(photo => photo.url)).toEqual([
+      'https://cdn/ic-1.jpg',
+      ...copied,
+      'https://cdn/ic-2.jpg',
+    ])
+    expect(out[1]).toEqual({ url: copied[0], sourceUrl: FB, from: 'copia' })
+  })
+
+  it('un aviso cuya foto de tarjeta venció igual suma las copiadas, al final', () => {
+    const out = withFacebookPhotos(
+      photos.filter(photo => photo.sourceUrl === IC),
+      [FB, IC],
+      () => okItem(),
+      photoOf
+    )
+    expect(out.map(photo => photo.url)).toEqual([
+      'https://cdn/ic-1.jpg',
+      'https://cdn/ic-2.jpg',
+      ...copied,
+    ])
+  })
+
+  it('sin ficha leída, pendiente, o sin aviso de Facebook, devuelve la misma lista', () => {
+    expect(withFacebookPhotos(photos, [IC, FB], () => null, photoOf)).toBe(photos)
+    expect(withFacebookPhotos(photos, [IC, FB], () => okItem({ status: 'pending' }), photoOf)).toBe(
+      photos
+    )
+    expect(withFacebookPhotos(photos, [IC], () => okItem(), photoOf)).toBe(photos)
+  })
+
+  it('pregunta por el id de cada aviso de Facebook, no por los demás', () => {
+    const asked: string[] = []
+    withFacebookPhotos(photos, [IC, FB, FB], id => (asked.push(id), null), photoOf)
+    expect(asked).toEqual([ID])
   })
 })

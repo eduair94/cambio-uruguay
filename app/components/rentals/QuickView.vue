@@ -113,16 +113,18 @@
 </template>
 
 <script setup lang="ts">
+import { withFacebookPhotos } from '~/utils/facebookItem'
 import type { PropertyGallerySource } from '~/utils/photoViewer'
 import { rentalMessages } from '~/utils/rentalMessages'
 import { rentalCardPhotoRefs, rentalPropertyPath } from '~/utils/rentalPresentation'
+import { rentalSavedSafeUrl } from '~/utils/rentalSaved'
 import {
   rentalQuickView,
   rentalQuickViewNeedsGallery,
   rentalQuickViewOffer,
 } from '~/utils/rentalQuickView'
 import { rentalZoneScoreId } from '~/utils/rentalZoneServices'
-import type { RentalListItem } from '~/utils/rentals'
+import { RENTAL_SOURCE_LABEL, type RentalListItem } from '~/utils/rentals'
 
 type RentalGallerySource = Extract<PropertyGallerySource, { kind: 'rental' }>
 
@@ -234,13 +236,29 @@ watch(
   { immediate: true }
 )
 
+// Las fotos copiadas de cada aviso de Facebook (960 px, todas) en lugar de su recorte de 261 px
+// (docs/app/FB_FOTOS.md); pedirlas pone el aviso en la cola del job.
+const offerUrls = computed(() => {
+  const item = property.value
+  const offers = item?.matchingOffer ? [item.matchingOffer, ...item.offers] : (item?.offers ?? [])
+  return offers.flatMap(offer => rentalSavedSafeUrl(offer.url) ?? [])
+})
+const facebook = useFacebookItems(
+  () => offerUrls.value,
+  () => props.index !== null
+)
 const photos = computed(() => {
   const item = property.value
   if (!item) return []
   const preview = rentalCardPhotoRefs(item)
   const gallery = cached(props.gallerySource(item))
   // El mismo orden que el carrusel de la tarjeta: la galería completa sólo agrega fotos al final.
-  return real(gallery && gallery.length >= preview.length ? gallery : preview)
+  return withFacebookPhotos(
+    real(gallery && gallery.length >= preview.length ? gallery : preview),
+    offerUrls.value,
+    facebook,
+    (url, sourceUrl) => ({ url, sourceUrl, sourceName: RENTAL_SOURCE_LABEL.facebook })
+  )
 })
 const pictures = computed(() => photos.value.map(photo => photo.url))
 const credits = computed(() =>
