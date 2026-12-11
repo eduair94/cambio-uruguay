@@ -32,28 +32,41 @@ export function carTwins(a: CarListing, b: CarListing): boolean {
  *   copies on Facebook, 109 on Mercado Libre, 1 on Julio, none on the other websites.
  * - **Facebook without kilometres**: the same title word for word, the same price and currency, the
  *   same department (and neighbourhood when both say one), a title of three words or more
- *   ("Peugeot 208" is what strangers also write) and no other seller. Same seller alone is not
- *   enough there: a dealer has a Saveiro at 10,990 and a Saveiro Cross at 15,490, both 2018.
+ *   ("Peugeot 208" is what strangers also write). Same seller alone is not enough there: a dealer
+ *   has a Saveiro at 10,990 and a Saveiro Cross at 15,490, both 2018.
+ * - **The same text from another Facebook account**: a dealer posts from the salespeople's
+ *   profiles too (the same phone number in the text of four accounts; 452 groups of 2 to 8
+ *   accounts on 2026-12-11). Only when the title says three words of its own beyond the year, the
+ *   brand and the model: "Kia Picanto 2017" at 7,500 from two accounts can be two Picantos,
+ *   "Saveiro Cross vendo permuto financio" at 15,490 is one.
  *
  * Two versions that disagree are two cars, whatever else matches.
  */
 const COPY_MIN_TITLE_WORDS = 3;
+const COPY_OTHER_ACCOUNT_OWN_WORDS = 3;
 const COPY_MIN_KM = 1_000;
 const copyTitle = (title: string): string => wordText(title).trim();
 const realKm = (listing: CarListing): listing is CarListing & { km: number } =>
   listing.km !== null && listing.km >= COPY_MIN_KM && listing.kmQuality === "ok";
 
+/** Distinct words of the title that are not the year, the brand or the model. */
+function ownWords(listing: CarListing, title: string): number {
+  const generic = new Set([String(listing.year), ...copyTitle(`${listing.brand ?? ""} ${listing.model ?? ""}`).split(" ")]);
+  return new Set(title.split(" ").filter(word => word && !generic.has(word))).size;
+}
+
 export function advertCopies(a: CarListing, b: CarListing): boolean {
   if (a.source !== b.source || a.brandId !== b.brandId || a.modelId !== b.modelId || a.year !== b.year) return false;
   if (a.trim && b.trim && a.trim !== b.trim) return false;
   if (a.sellerId && a.sellerId === b.sellerId && realKm(a) && realKm(b)) return a.km === b.km;
-  if (a.source !== "facebook" || (a.sellerId && b.sellerId && a.sellerId !== b.sellerId)) return false;
+  if (a.source !== "facebook") return false;
   if (a.price !== b.price || a.currency !== b.currency || !a.department || a.department !== b.department) return false;
   if (a.neighborhood && b.neighborhood && a.neighborhood !== b.neighborhood) return false;
   const title = copyTitle(a.title);
   if (!title || title !== copyTitle(b.title)) return false;
-  if (a.km !== null && b.km !== null) return a.km === b.km;
-  return title.split(" ").length >= COPY_MIN_TITLE_WORDS;
+  if (a.km !== null && b.km !== null && a.km !== b.km) return false;
+  if (a.sellerId && b.sellerId && a.sellerId !== b.sellerId) return ownWords(a, title) >= COPY_OTHER_ACCOUNT_OWN_WORDS;
+  return a.km !== null && b.km !== null || title.split(" ").length >= COPY_MIN_TITLE_WORDS;
 }
 
 /**

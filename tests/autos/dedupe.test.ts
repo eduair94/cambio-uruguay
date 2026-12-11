@@ -67,11 +67,22 @@ describe("Facebook copies", () => {
     const { kept: same } = dedupeAcrossSources([fb("fb-1", { title: "Peugeot 208", km: 90_000 }), fb("fb-2", { title: "Peugeot 208", km: 90_000 })]);
     expect(same).toHaveLength(1);
   });
-  it("folds by text only on Facebook, and only without another seller", () => {
+  it("folds by text only on Facebook", () => {
     const { kept } = dedupeAcrossSources([car("dd-1", "duenodirecto", { km: null }), car("dd-2", "duenodirecto", { km: null })]);
     expect(kept).toHaveLength(2);
-    expect(dedupeAcrossSources([fb("fb-1", { sellerId: "a" }), fb("fb-2", { sellerId: "b" })]).kept).toHaveLength(2);
     expect(dedupeAcrossSources([fb("fb-1", { sellerId: "a" }), fb("fb-2", { sellerId: "a" })]).kept).toHaveLength(1);
+  });
+  it("folds another account's copy only when the title says something of its own", () => {
+    const vw = { brand: "Volkswagen", model: "Saveiro" };
+    // The salesperson's profile posts the dealer's text: one Saveiro Cross.
+    expect(dedupeAcrossSources([fb("fb-1", { ...vw, sellerId: "a" }), fb("fb-2", { ...vw, sellerId: "b" })]).kept).toHaveLength(1);
+    // Year, brand and model plus one word: two Saveiros at one price can be two cars.
+    const plain = { ...vw, title: "2018 Volkswagen Saveiro G7" };
+    expect(dedupeAcrossSources([fb("fb-1", { ...plain, sellerId: "a" }), fb("fb-2", { ...plain, sellerId: "b" })]).kept).toHaveLength(2);
+    // Other readings on the clock are other cars, whatever the text.
+    expect(dedupeAcrossSources([
+      fb("fb-1", { ...vw, sellerId: "a", km: 90_000 }), fb("fb-2", { ...vw, sellerId: "b", km: 120_000 }),
+    ]).kept).toHaveLength(2);
   });
 });
 
