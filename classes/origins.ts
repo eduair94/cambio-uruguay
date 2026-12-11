@@ -1,4 +1,6 @@
 import Aeromar from "./cambios/aeromar";
+import Bacacay from "./cambios/bacacay";
+import Brimar from "./cambios/brimar";
 import AlterCambio from "./cambios/alter_cambio";
 import BalumaCambio from "./cambios/baluma_cambio";
 import CambioBbva from "./cambios/bbva";
@@ -14,6 +16,7 @@ import CambioArgentino from "./cambios/cambio_argentino";
 import CambioAspen from "./cambios/cambio_aspen";
 import CambioFederal from "./cambios/cambio_federal";
 import CambioFenix from "./cambios/cambio_fenix";
+import CambioIberia from "./cambios/cambio_iberia";
 import CambioIngles from "./cambios/cambio_ingles";
 import CambioMaiorano from "./cambios/cambio_maiorano";
 import CambioMatriz from "./cambios/cambio_matriz";
@@ -35,12 +38,15 @@ import CambioVelso from "./cambios/cambio_velso";
 import CambioVexel from "./cambios/cambio_vexel";
 import CambioYoung from "./cambios/cambio_young";
 import Eurodracma from "./cambios/eurodracma";
+import Delta from "./cambios/delta";
 import CambioFortex from "./cambios/fortex";
 import CambioGales from "./cambios/gales";
 import CambioIndumex from "./cambios/indumex";
 import Itau from "./cambios/itau";
 import CambioLaFavorita from "./cambios/lafavorita";
 import MasCambio from "./cambios/mas_cambio";
+import Monex from "./cambios/monex";
+import Nixus from "./cambios/nixus";
 import Nonica from "./cambios/nonica";
 import CambioOca from "./cambios/oca";
 import CambioPrex from "./cambios/prex";
@@ -49,6 +55,7 @@ import CambioScotiabank from "./cambios/scotiabank";
 import CambioSantander from "./cambios/santander";
 import CambioSuizo from "./cambios/suizo";
 import Tradelix from "./cambios/tradelix";
+import Val from "./cambios/val";
 import CambioVarlix from "./cambios/varlix";
 
 export const origins = {
@@ -104,6 +111,15 @@ export const origins = {
   cambio18: Cambio18,
   indumex: CambioIndumex,
   varlix: CambioVarlix,
+  // 2026-12-11: empresas de servicios financieros habilitadas por el BCU que el sitio no seguía y
+  // publican su pizarra en HTML (las encontró el registro del BCU, `classes/bcuregistry/`).
+  cambio_iberia: CambioIberia,
+  delta: Delta,
+  monex: Monex,
+  nixus: Nixus,
+  brimar: Brimar,
+  bacacay: Bacacay,
+  val: Val,
 };
 
 /**

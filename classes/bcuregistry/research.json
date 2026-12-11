@@ -10,6 +10,14 @@
       "checkedAt": "2026-12-11",
       "notes": "Su web (11/12/2026) da horario L a V 8-19 y S 8-12 en Alfredo J. Puig 683; la ficha del BCU sigue con el aviso de cierre de marzo de 2021. El recuadro de cotizaciones de la web es el widget del BROU (con eBROU), no una pizarra propia."
     },
+    "2362": {
+      "brand": "Cambio Maestro",
+      "website": "https://www.cambiomaestro.com/",
+      "ratesSource": "none",
+      "status": "unknown",
+      "checkedAt": "2026-12-11",
+      "notes": "La sección «cotizaciones» de la web muestra una imagen de 2013, no una pizarra (11/12/2026)."
+    },
     "2366": {
       "brand": "Cambio Central",
       "facebook": "https://www.facebook.com/cambiocentralMinas",
@@ -18,6 +26,49 @@
       "status": "operating",
       "checkedAt": "2026-12-11",
       "notes": "Google Maps (11/12/2026) la muestra abierta como «Redpagos y Cambio Central» en 25 de Mayo 559, Minas. La web sólo responde por http y su página de cotizaciones embebe un servicio externo que no contesta; en Facebook no se vio pizarra."
+    },
+    "2441": {
+      "brand": "Cambio Lerga",
+      "website": "https://www.cambiocarmelo.com/",
+      "ratesSource": "none",
+      "status": "unknown",
+      "checkedAt": "2026-12-11",
+      "notes": "Web de Carmelo sin pizarra (11/12/2026)."
+    },
+    "2450": {
+      "brand": "Monex",
+      "website": "https://www.monex.com.uy/",
+      "ratesSource": "web",
+      "ratesUrl": "https://www.monex.com.uy/",
+      "status": "operating",
+      "checkedAt": "2026-12-11",
+      "notes": "Publica su pizarra en la web y el 11/12/2026 coincidía con el mercado del día; el sitio la lee desde ese día (origen `monex`). La web aclara que la pizarra vale sólo para Casa Central."
+    },
+    "2460": {
+      "brand": "Brimar",
+      "website": "https://www.brimar.com.uy/",
+      "ratesSource": "web",
+      "ratesUrl": "https://www.brimar.com.uy/",
+      "status": "operating",
+      "checkedAt": "2026-12-11",
+      "notes": "Publica su pizarra en la web y el 11/12/2026 coincidía con el mercado del día; el sitio la lee desde ese día (origen `brimar`)."
+    },
+    "2470": {
+      "brand": "Cambio Iberia",
+      "website": "https://www.cambioiberia.com/",
+      "ratesSource": "web",
+      "ratesUrl": "https://www.cambioiberia.com/",
+      "status": "operating",
+      "checkedAt": "2026-12-11",
+      "notes": "Publica su pizarra en la web y el 11/12/2026 coincidía con el mercado del día; el sitio la lee desde ese día (origen `cambio_iberia`)."
+    },
+    "2492": {
+      "brand": "Cambio San José",
+      "website": "https://www.cambiosanjose.com.uy/",
+      "ratesSource": "none",
+      "status": "unknown",
+      "checkedAt": "2026-12-11",
+      "notes": "Web con servicios y dos locales (Libertad y Redpagos Herrera), sin pizarra (11/12/2026)."
     },
     "2501": {
       "brand": "Cambio del Litoral",
@@ -28,6 +79,15 @@
       "checkedAt": "2026-12-11",
       "notes": "Su web (11/12/2026) lista la casa central de Bella Unión y la sucursal Salto «Fanáticos» (Uruguay 508), con cambio, Western Union y pago de facturas; no publica cotización."
     },
+    "2550": {
+      "brand": "Cambio Revatur",
+      "website": "https://cambiorevatur.com/",
+      "ratesSource": "other",
+      "ratesUrl": "https://cambiorevatur.com/",
+      "status": "unknown",
+      "checkedAt": "2026-12-11",
+      "notes": "La web (11/12/2026) muestra la cotización dentro de un diseño de Canva incrustado, una imagen que no se puede leer como texto."
+    },
     "2554": {
       "brand": "Cambio Fagalde",
       "googleMaps": "https://www.google.com/maps/search/Cambio+Fagalde+Paysand%C3%BA",
@@ -35,6 +95,75 @@
       "status": "operating",
       "checkedAt": "2026-12-11",
       "notes": "El dominio que declara el BCU (cambiofagalde.com.uy) no resuelve (11/12/2026). Google Maps la muestra abierta en Av. España 1618 y en Treinta y Tres Orientales 950, Paysandú; el BCU lista 18 de Julio 1004, Av. España 1614 y Mercedes."
+    },
+    "2556": {
+      "brand": "Cambio VAL",
+      "website": "https://www.valsf.com.uy/",
+      "ratesSource": "web",
+      "ratesUrl": "https://www.valsf.com.uy/Servicios-Online/Cotizaciones-del-dia-uc3865",
+      "status": "operating",
+      "checkedAt": "2026-12-11",
+      "notes": "Publica su pizarra en la web y el 11/12/2026 coincidía con el mercado del día; el sitio la lee desde ese día (origen `val`)."
+    },
+    "2564": {
+      "brand": "Delta Servicios Financieros",
+      "website": "https://www.delta.uy/",
+      "ratesSource": "web",
+      "ratesUrl": "https://www.delta.uy/",
+      "status": "operating",
+      "checkedAt": "2026-12-11",
+      "notes": "Publica su pizarra en la web y el 11/12/2026 coincidía con el mercado del día; el sitio la lee desde ese día (origen `delta`). Su sucursal de Gorlero entre 27 y 28 (Punta del Este) queda en la misma cuadra que la de Aspen («Gorlero y 28»): sin confirmar si es la misma casa."
+    },
+    "2575": {
+      "brand": "Bacacay",
+      "website": "https://www.bacacaysf.com/",
+      "ratesSource": "web",
+      "ratesUrl": "https://www.bacacaysf.com/cotizaciones.php",
+      "status": "operating",
+      "checkedAt": "2026-12-11",
+      "notes": "Publica su pizarra en la web y el 11/12/2026 coincidía con el mercado del día; el sitio la lee desde ese día (origen `bacacay`)."
+    },
+    "2582": {
+      "brand": "Avenida Servicios Financieros",
+      "website": "https://avenida.com.uy/",
+      "ratesSource": "web",
+      "ratesUrl": "https://cotizador.avenida.com.uy/cotizaciones-home/",
+      "status": "unknown",
+      "checkedAt": "2026-12-11",
+      "notes": "El recuadro de la web (cotizador.avenida.com.uy) decía dólar 38,90/41,30 el 11/12/2026 con el mercado en 40,30/42,80: no se mueve con el mercado, así que no se publica como cotización."
+    },
+    "2585": {
+      "brand": "Cambio Las Piedras",
+      "website": "https://www.cambiolaspiedras.com/",
+      "ratesSource": "none",
+      "status": "unknown",
+      "checkedAt": "2026-12-11",
+      "notes": "El dominio sirve una copia de 2023 del Internet Archive (11/12/2026): no hay información actual en la web."
+    },
+    "2587": {
+      "brand": "Nixus",
+      "website": "https://www.nixus.com.uy/",
+      "ratesSource": "web",
+      "ratesUrl": "https://www.nixus.com.uy/cotizaciones-hoy/",
+      "status": "operating",
+      "checkedAt": "2026-12-11",
+      "notes": "Publica su pizarra en la web y el 11/12/2026 coincidía con el mercado del día; el sitio la lee desde ese día (origen `nixus`)."
+    },
+    "2596": {
+      "brand": "Global Exchange",
+      "website": "https://www.global-exchange.com/",
+      "ratesSource": "none",
+      "status": "unknown",
+      "checkedAt": "2026-12-11",
+      "notes": "Cadena internacional de cambio en aeropuertos; en Uruguay, Aeropuerto de Carrasco. Su web no publica la pizarra de Uruguay (11/12/2026)."
+    },
+    "2638": {
+      "brand": "Finacam",
+      "website": "https://finacam.com.uy/",
+      "ratesSource": "none",
+      "status": "unknown",
+      "checkedAt": "2026-12-11",
+      "notes": "La web (11/12/2026) ofrece cambio online por formulario y WhatsApp y una red de corresponsales; no publica pizarra."
     },
     "2692": {
       "brand": "Cambio Centro",

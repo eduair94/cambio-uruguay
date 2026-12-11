@@ -3,8 +3,8 @@
 One scraper per casa de cambio / bank: each fetches its own USD (+ARS/BRL/EUR/…) buy/sell and returns normalized rate rows.
 
 ## Layout
-- 54 `.ts` files: 53 casa scrapers plus the shared `dolarahora.ts` parser. Casa classes `extend Cambio` (../cambio.ts) and `export default`.
-- Registered in `../origins.ts` `origins` map: **47 active keys, 5 commented-out** with inline reasons (cambio_salto_grande, mas_cambio, cambio_vexel, cambio_velso, aspen). Only registered keys run.
+- 62 `.ts` files: 60 casa scrapers plus the shared `dolarahora.ts` parser and `board.ts` (HTML rate-board reader). Casa classes `extend Cambio` (../cambio.ts) and `export default`.
+- Registered in `../origins.ts` `origins` map: **53 active keys, 6 commented-out** with inline reasons (cambio_salto_grande, mas_cambio, cambio_vexel, cambio_velso, cambio_sicurezza, aspen). Only registered keys run.
 - **Registry KEY = the `origin` string** (DB identifier + display-name lookup via ../cambioInfo.ts), passed to `new Class(key)`. Key ≠ filename often: `la_favorita`→lafavorita.ts, `cambio_rynder`→rynder.ts, `matriz`→cambio_matriz.ts, `itau`→itau.ts, `bcu`→bcu.ts.
 
 ## Contract (../cambio.ts `abstract class Cambio`)
@@ -16,6 +16,7 @@ Subclass sets instance fields + implements one method:
 - `../sync_cambio.ts` `sync_cambios()` loops `origins`, `new Class(key)`, `await sync_data()`, 500ms throttle, writes `last_sync.txt` + `last_sync_results.json`. Driven by root `sync.ts` (`npm run sync`).
 
 ## get_data patterns
+- **Shared board reader — `board.ts` (since 2026-12-11):** `fetchBoardHtml(url)` downloads bytes and decodes by what they ARE (strict UTF-8, else Latin-1; Bacacay's header says iso-8859-1 over a UTF-8 body), and `boardRows(origin, cells, conversions, fix_money)` turns `{label, buy, sell}` cells into rows: the label must match a `conversions` key WHOLE after `normLabel` (accents, `&nbsp;`, case) — never "contains", because Bacacay/Delta/VAL print dollar cross-parities next to the peso board —, first row per currency wins, zero amounts drop, and zero rows THROWS (markup changed). Its seven users, all added from the BCU registry: `cambio_iberia` (`ul.cotizaciones`), `delta` (`#cotizaciones-todas`, skips its «Usd Tt Bco Local» transfer row), `monex` (refuses a «Fecha de vigencia» older than 7 days), `nixus` (currency from the icon class), `brimar` (Joomla article, «/» or «|»), `bacacay` (only the «contra Pesos Uruguayos» table), `val` (the AJAX fragment `mvdexchange/acotizaciondeldia.aspx`; `website` stays the human page). Fixtures in `tests/fixtures/casas_bcu/`, tests in `tests/casas_bcu_scrapers.test.ts`. **A new HTML casa starts here**, not by copying gales.ts.
 - **Plain HTML+cheerio (most, e.g. gales.ts):** `axios.get(website)` → `load` → map table rows → `.filter(el => conversions[label])` → `fix_money`. Copy gales.ts for a new simple casa.
 - **BROU (brou.ts):** POST portlet endpoint; emits USD `""` + USD `EBROU`, plus EUR/ARS/BRL/GBP/CHF/PYG/UI/XAU. Canonical source others mirror.
 - **DB-derived — NO own site fetch:** `cambio_federal`, `cambio_argentino`, `cambio_romantico` do `db.allEntries({origin:"brou", date})` and mirror BROU rows (federal drops `EBROU`); `fortex` writes to DB after `/api/ex`. **These throw/false-fail without a live Mongo connection** — not broken.
