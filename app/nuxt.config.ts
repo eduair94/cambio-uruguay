@@ -1233,7 +1233,7 @@ export default defineNuxtConfig({
       // correo de un pago que no se completó, si la persona lo pidió (server/tasks/adfree/reminders.ts).
       '40 13 * * *': ['adfree:reminders'],
       // Cada 30 min (:17, :47): la lista de promociones de Brevo sigue a los permisos guardados.
-      // Inerte sin BREVO_API_KEY y BREVO_MARKETING_LIST_ID (server/tasks/marketing/brevo-sync.ts).
+      // Inerte sin la clave de Brevo que deja la CI (server/tasks/marketing/brevo-sync.ts).
       '17,47 * * * *': ['marketing:brevo-sync'],
     },
   },
@@ -1838,8 +1838,9 @@ export default defineNuxtConfig({
     newsletter: {
       delayMs: process.env.NEWSLETTER_SEND_DELAY_MS || '1000',
     },
-    // The promotional list in Brevo (server/utils/brevo.ts). Both empty: the sync does nothing. Only
-    // addresses with a stored permission are uploaded (docs/app/USUARIOS_Y_APORTES.md).
+    // The promotional list in Brevo (server/utils/brevo.ts). On the server the key comes from the
+    // file CI writes, not from here (app/.env is baked into the build); these are for development
+    // and overrides. Only addresses with a stored permission are uploaded.
     brevo: {
       apiKey: process.env.BREVO_API_KEY || '',
       marketingListId: process.env.BREVO_MARKETING_LIST_ID || '',

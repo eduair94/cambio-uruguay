@@ -655,6 +655,8 @@ jobs:
           DOLAR_AHORA_REFRESH_TOKEN: ${{ secrets.DOLAR_AHORA_REFRESH_TOKEN }}
           # base64 of creator_report.json (recipients of the monthly creator report, docs/app/CREATOR_REPORT.md).
           CREATOR_REPORT_CONFIG: ${{ secrets.CREATOR_REPORT_CONFIG }}
+          # Contacts-only key of the promotional list in Brevo (app/server/utils/brevo.ts).
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
         run: |
           set -euo pipefail
           : "${SSH_KEY:?missing repository secret DEPLOY_SSH_KEY}"
@@ -681,6 +683,9 @@ jobs:
             if [ -n "${CREATOR_REPORT_CONFIG:-}" ]; then
               # One line: a base64 that some tool wrapped at 76 columns would split into many.
               printf 'CREATOR_REPORT_CONFIG=%s\n' "$(printf '%s' "$CREATOR_REPORT_CONFIG" | tr -d '\r\n ')"
+            fi
+            if [ -n "${BREVO_API_KEY:-}" ]; then
+              printf 'BREVO_API_KEY=%s\n' "$(printf '%s' "$BREVO_API_KEY" | tr -d '\r\n ')"
             fi
           }
           secrets_payload | ssh -i ~/.ssh/deploy_key -p "$PORT" -o IdentitiesOnly=yes \

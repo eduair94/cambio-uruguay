@@ -72,10 +72,19 @@ defensa del consumidor):
   verificado. Retirarlo (cuenta, enlace de cada correo `/api/marketing/unsubscribe` o la baja de una
   campaña de Brevo) siempre gana y nunca lo deshace un enlace viejo.
 - **Brevo**: la tarea `marketing:brevo-sync` (cada 30 min) sube a la lista SÓLO direcciones
-  `granted`, saca las retiradas y aprende las bajas hechas desde una campaña. Está **inerte** hasta
-  que el `app/.env` del VPS tenga `BREVO_API_KEY` (clave con permiso de contactos) y
-  `BREVO_MARKETING_LIST_ID` (la lista creada en Brevo para esto). Las campañas se escriben y se
-  mandan desde Brevo; cada una lleva su propia baja, que la tarea trae de vuelta.
+  `granted`, saca las retiradas y aprende las bajas hechas desde una campaña. Las campañas se
+  escriben y se mandan desde Brevo; cada una lleva su propia baja, que la tarea trae de vuelta.
+  - **Cuenta y lista** (11/12/2026): la cuenta Brevo del sitio (la del SMTP), lista «Cambio Uruguay ·
+    Promociones», id 11 (`BREVO_MARKETING_LIST_ID` en `server/utils/brevo.ts`; no es secreto). Los
+    atributos `IDIOMA`, `ORIGEN` y `PERMISO` se crean solos la primera vez.
+  - **La clave** es de sólo contactos («cambio-uruguay-promociones», vence el 11/12/2027 y Brevo la
+    da de baja tras 90 días sin uso; la tarea la usa cada 30 min). Viaja por la CI: secreto de
+    GitHub `BREVO_API_KEY` → stdin de `scripts/deploy-backend.sh` → archivo `brevo_api_key` en la
+    raíz del repo del VPS (0600, gitignored), que el app lee en cada corrida. Nunca va al
+    `app/.env`, que se hornea en el bundle. Sin ese archivo la tarea devuelve `brevo-off`.
+  - **Rotarla**: crear la nueva en Brevo (sólo «contacto»), `gh secret set BREVO_API_KEY` y correr el
+    deploy; el app la toma en ≤ 10 min sin reiniciar. Brevo sólo acepta llamadas desde IPs
+    autorizadas: la del VPS ya está.
 - **Lo que promete el texto y hay que cumplir a mano**: como mucho dos correos por mes y nunca
   compartir la lista. Una promoción de una empresa la manda el sitio; la empresa no recibe direcciones.
 - **Dentro del newsletter**: el formulario avisa que el resumen «incluye, de vez en cuando, cómo
