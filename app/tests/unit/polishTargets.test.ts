@@ -128,7 +128,7 @@ describe('la foto principal de la ficha del auto pide prioridad', () => {
   const page = sfc('pages/autos-usados-uruguay/[key].vue').template
   const gallery = sfc('components/directory/Gallery.vue').template
   const tag = page.match(/<DirectoryGallery\b([^>]*)\/>/)
-  const photo = gallery.match(/<img\b([^>]*class="dir-gallery__photo"[^>]*)\/>/)
+  const photo = gallery.match(/<img\s([^>]*class="dir-gallery__photo"[^>]*)\/>/)
 
   it('la ficha usa la galería compartida y le pide prioridad', () => {
     expect(tag, 'la ficha dejó de usar DirectoryGallery').not.toBeNull()
