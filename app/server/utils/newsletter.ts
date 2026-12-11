@@ -9,6 +9,7 @@ import { rentalSurveyUrl } from '../../utils/rentalFeedback'
 import { isExtraLocale } from '../../utils/locales'
 import { offMarketSide } from '../../utils/marketOutlier'
 import { newsletterRecommendation } from './newsletterRecommendation'
+import { AD_FREE_MONTHS, AD_FREE_PLAN_MIN, formatAdFreeAmount } from '../../utils/adFree'
 
 export type NewsletterLang = 'es' | 'en' | 'pt'
 
@@ -377,6 +378,23 @@ export function buildDailyEmail(
       ],
     })
   }
+  // How to support the site: part of the issue because the signup form says so before anyone
+  // subscribes («incluye, de vez en cuando, cómo apoyar el sitio»; docs/app/USUARIOS_Y_APORTES.md).
+  // One quiet line, Spanish only (the offer page is in Spanish), with the real minimum price.
+  if (lang === 'es') {
+    blocks.push({
+      type: 'paragraph',
+      tone: 'muted',
+      content: [
+        'Cambio Uruguay es gratis y lo sostienen los anuncios y quienes aportan. ',
+        {
+          text: `Leelo sin anuncios desde ${formatAdFreeAmount(AD_FREE_PLAN_MIN.lector.UYU, 'UYU')} por ${AD_FREE_MONTHS} meses`,
+          href: dailyEmailLink('https://cambio-uruguay.com/cuenta/sin-publicidad', data.date),
+        },
+        '.',
+      ],
+    })
+  }
 
   const { html, text } = renderEmail({
     lang,
@@ -393,7 +411,7 @@ export function buildDailyEmail(
 
 const CONFIRM_COPY: Record<
   NewsletterLang,
-  { subject: string; heading: string; body: string; cta: string; ignore: string }
+  { subject: string; heading: string; body: string; cta: string; ignore: string; marketing: string }
 > = {
   es: {
     subject: 'Confirmá tu suscripción — Cambio Uruguay',
@@ -401,6 +419,8 @@ const CONFIRM_COPY: Record<
     body: 'Hacé clic en el botón para empezar a recibir el resumen diario del dólar en Uruguay.',
     cta: 'Confirmar suscripción',
     ignore: 'Si no fuiste vos, ignorá este correo.',
+    marketing:
+      'También pediste recibir novedades y promociones de Cambio Uruguay (como mucho dos por mes). El mismo botón confirma las dos cosas; cada correo trae su baja en un clic.',
   },
   en: {
     subject: 'Confirm your subscription — Cambio Uruguay',
@@ -408,6 +428,8 @@ const CONFIRM_COPY: Record<
     body: 'Click the button to start receiving the daily Uruguay dollar summary.',
     cta: 'Confirm subscription',
     ignore: "If this wasn't you, just ignore this email.",
+    marketing:
+      'You also asked to receive Cambio Uruguay news and offers (at most two a month). The same button confirms both; every email has a one-click unsubscribe.',
   },
   pt: {
     subject: 'Confirme sua inscrição — Cambio Uruguay',
@@ -415,17 +437,25 @@ const CONFIRM_COPY: Record<
     body: 'Clique no botão para começar a receber o resumo diário do dólar no Uruguai.',
     cta: 'Confirmar inscrição',
     ignore: 'Se não foi você, ignore este e-mail.',
+    marketing:
+      'Você também pediu para receber novidades e promoções do Cambio Uruguay (no máximo duas por mês). O mesmo botão confirma as duas coisas; cada e-mail tem cancelamento com um clique.',
   },
 }
 
 /** Pure: render the double-opt-in confirmation email. */
-export function buildConfirmEmail(lang: NewsletterLang, confirmUrl: string): BuiltEmail {
+export function buildConfirmEmail(
+  lang: NewsletterLang,
+  confirmUrl: string,
+  opts: { marketing?: boolean } = {}
+): BuiltEmail {
   const C = CONFIRM_COPY[lang] ?? CONFIRM_COPY.es
   const { html, text } = renderEmail({
     lang,
     preheader: C.body,
     title: C.heading,
     intro: C.body,
+    // The box ticked on the form waits for this link (server/utils/marketingConsent.ts): say so.
+    ...(opts.marketing ? { blocks: [{ type: 'paragraph' as const, content: C.marketing }] } : {}),
     cta: { href: confirmUrl, label: C.cta },
     footer: { reason: C.ignore },
   })

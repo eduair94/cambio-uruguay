@@ -144,8 +144,9 @@ describe('buildDailyEmail', () => {
       const out = buildDailyEmail(data, lang, unsub)
       const links = [...out.html.matchAll(/href="([^"]+)"/g)].map(m => m[1]!.replace(/&amp;/g, '&'))
       const editorial = links.filter(link => new URL(link).searchParams.has('utm_source'))
-      // The site, the internal news link and, in the Spanish issue, the rentals survey.
-      expect(editorial).toHaveLength(lang === 'es' ? 3 : 2)
+      // The site, the internal news link and, in the Spanish issue, the rentals survey and how to
+      // support the site.
+      expect(editorial).toHaveLength(lang === 'es' ? 4 : 2)
       for (const link of editorial) {
         const url = new URL(link)
         expect(url.searchParams.get('utm_source')).toBe('newsletter')
@@ -178,6 +179,23 @@ describe('buildDailyEmail', () => {
     // The survey is in Spanish: the other issues do not link it.
     expect(buildDailyEmail(sample, 'en', unsub).html).not.toContain('/opinion-alquileres')
     expect(buildDailyEmail(sample, 'pt', unsub).text).not.toContain('/opinion-alquileres')
+  })
+
+  it('says how to support the site in the Spanish issue only, with the real minimum', () => {
+    const unsub = 'https://cambio-uruguay.com/api/newsletter/unsubscribe?token=abc'
+    const es = buildDailyEmail(sample, 'es', unsub)
+    expect(es.text).toContain('Leelo sin anuncios desde $ 199 por 12 meses')
+    expect(es.html).toContain('/cuenta/sin-publicidad?utm_source=newsletter')
+    expect(buildDailyEmail(sample, 'en', unsub).html).not.toContain('/cuenta/sin-publicidad')
+  })
+
+  it('tells the reader the confirmation also covers the promotions box, only when ticked', () => {
+    const confirm = 'https://cambio-uruguay.com/api/newsletter/confirm?token=abc'
+    expect(buildConfirmEmail('es', confirm, { marketing: true }).text).toContain(
+      'También pediste recibir novedades y promociones'
+    )
+    expect(buildConfirmEmail('es', confirm).text).not.toContain('promociones')
+    expect(buildConfirmEmail('pt', confirm, { marketing: true }).text).toContain('promoções')
   })
 
   it('keeps account actions and other delivery channels free of email attribution', () => {

@@ -96,6 +96,10 @@ export async function loadAudience(now = new Date()): Promise<AudienceSnapshot> 
     lists: {
       newsletter: await listCounts(db, "newslettersubscribers"),
       topics: await listCounts(db, "topicsubscriptions"),
+      marketing: {
+        confirmed: await db.collection("marketingconsents").countDocuments({ status: "granted" }),
+        pending: await db.collection("marketingconsents").countDocuments({ status: "pending" }),
+      },
       guestRateAlerts: {
         confirmed: await db.collection("alerts").countDocuments({ uid: /^email:/, confirmedAt: { $type: "date" } }),
         pending: await db.collection("alerts").countDocuments({ uid: /^email:/, confirmedAt: { $not: { $type: "date" } } }),

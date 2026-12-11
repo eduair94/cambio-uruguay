@@ -85,6 +85,18 @@
                 volver a suscribirla sin que lo pidas.
               </li>
               <li>
+                <strong>Novedades y promociones (opcional, aparte):</strong> sólo si marcás la
+                casilla que lo pide, en el formulario del newsletter o en tu cuenta. Está siempre
+                sin marcar y es independiente del newsletter, las alertas y los avisos: ninguno de
+                ellos te suscribe a esto. Guardamos tu correo, el texto exacto que aceptaste y su
+                versión, dónde y cuándo lo marcaste y, si lo retirás, cuándo y cómo. Desde el
+                formulario vale recién cuando confirmás desde el correo que te mandamos; desde tu
+                cuenta, si tu correo está verificado. Te escribimos como mucho dos veces por mes, no
+                compartimos tu correo con nadie (las promociones de empresas que apoyan el sitio te
+                las mandamos nosotros) y cada correo trae un enlace para darte de baja con un clic,
+                que también podés hacer desde tu cuenta.
+              </li>
+              <li>
                 <strong>Avisos de un tema (opcional):</strong> si pedís que te avisemos cuando salga
                 un dato (por ejemplo, el aumento de las jubilaciones), guardamos tu correo, el tema
                 y el idioma. Te pedimos que lo confirmes desde el correo que te mandamos, te
@@ -241,6 +253,12 @@
                 la familia y versión de tu navegador; como cualquier servidor, ve la IP desde la que
                 llega el aviso. No le enviamos lo que escribiste en formularios, lo que buscaste ni
                 tus cookies.
+              </li>
+              <li>
+                <strong>Brevo:</strong> envía los correos del sitio (confirmaciones, alertas,
+                newsletter, recibos) y, si aceptaste recibir novedades y promociones, guarda tu
+                correo en esa lista para mandarlas. Recibe tu correo y el contenido de cada envío.
+                Es una empresa de la Unión Europea (Francia).
               </li>
               <li>
                 <strong>Cloudflare:</strong> todo el tráfico del sitio y de su API pasa por la red
@@ -512,7 +530,7 @@
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
 
-const LAST_UPDATED = '2026-12-01'
+const LAST_UPDATED = '2026-12-11'
 const rentalAlertPrivacy = computed(() => {
   if (locale.value.startsWith('en'))
     return 'Search alerts (rentals, homes for sale, used cars and motorcycles) are optional. We store your chosen filters, frequency, channels, whether you want price drops, your verified email address and delivery records to avoid repeating notifications. To detect price drops we keep the last and lowest price of each public listing, with no data about you. Push uses a device registration identifier. You can pause or delete an alert in your account; deleting it also removes its delivery history. Each email includes a link to unsubscribe from that alert’s emails independently of push notifications.'

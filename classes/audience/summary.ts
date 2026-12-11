@@ -29,6 +29,8 @@ export interface AudienceSnapshot {
     topics: ListCounts;
     /** Alertas de cotización sin cuenta (`uid = email:<hash>`). */
     guestRateAlerts: ListCounts;
+    /** Permiso para promociones (app/utils/marketingConsent.ts): `confirmed` = vigente. */
+    marketing: ListCounts;
   };
   contributions: {
     ordersLast30: number;
@@ -69,6 +71,7 @@ export function audienceLines(s: AudienceSnapshot): string[] {
     listLine("Newsletter", lists.newsletter),
     listLine("Avisos por tema", lists.topics),
     listLine("Alertas de cotización sin cuenta", lists.guestRateAlerts),
+    listLine("Permiso para promociones (lo único que habilita campañas por correo)", lists.marketing),
     `- Aportes: ${c.ordersLast30} pagos iniciados en 30 días (${c.guestOrdersLast30} sin cuenta), ${c.approvedLast30} aprobados en 30 días, ${c.approvedTotal} aprobados en total, ${c.donors} cuentas aportantes.`,
     `- Sin anuncios vigente: ${c.activeAdFree} cuentas; vencen en 30 días: ${c.expiringIn30}.`,
   ];

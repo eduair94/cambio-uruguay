@@ -22,6 +22,7 @@ const base = (): AudienceSnapshot => ({
     newsletter: { confirmed: 0, pending: 3 },
     topics: { confirmed: 9, pending: 12 },
     guestRateAlerts: { confirmed: 0, pending: 0 },
+    marketing: { confirmed: 0, pending: 0 },
   },
   contributions: {
     ordersLast30: 2,
@@ -69,6 +70,7 @@ describe("audienceSignals", () => {
       newsletter: { confirmed: 50, pending: 2 },
       topics: { confirmed: 20, pending: 1 },
       guestRateAlerts: { confirmed: 5, pending: 0 },
+      marketing: { confirmed: 4, pending: 1 },
     };
     s.contributions.ordersLast30 = 3;
     s.contributions.approvedLast30 = 3;
