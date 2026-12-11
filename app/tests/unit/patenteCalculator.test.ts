@@ -305,6 +305,13 @@ describe('los registros de la página', () => {
     expect(Object.keys(PATENTE_MISS_SHORT).sort()).toEqual(Object.keys(PATENTE_MISS_TEXT).sort())
   })
 
+  it('aclara que el mínimo de 2026 por marca y modelo no entra en la estimación 0 km', () => {
+    const faq = PATENTE_CALCULATOR_FAQ.find(item => item.id === 'patente-minimo-0km')!
+    expect(faq.answer).toMatch(/No incluye el mínimo por marca y modelo/)
+    expect(faq.answer).toMatch(/motos 0 km de más de 500 cc/)
+    expect(faq.answer).toMatch(/SUCIVE/)
+  })
+
   it('las preguntas dicen las cifras de la norma y no las de una cuenta rápida', () => {
     expect(new Set(PATENTE_CALCULATOR_FAQ.map(item => item.id)).size).toBe(
       PATENTE_CALCULATOR_FAQ.length

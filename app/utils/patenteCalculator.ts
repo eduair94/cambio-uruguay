@@ -413,7 +413,13 @@ export const PATENTE_CALCULATOR_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'patente-diferencia',
     question: '¿Por qué mi patente no coincide con lo que da la calculadora?',
     answer:
-      'Porque la fórmula es pública pero el valor sobre el que se aplica no: el aforo de cada vehículo lo fija el SUCIVE una vez por año y sólo se consulta con la matrícula y el padrón. Si no lo sabés, la calculadora usa lo que se pide hoy por ese modelo en los avisos, que puede quedar arriba o abajo del aforo. Para 2027, además, el aforo quedó congelado en los valores de 2026.',
+      'Porque la fórmula es pública pero el valor sobre el que se aplica no: el aforo de cada vehículo lo fija el SUCIVE una vez por año y sólo se consulta con la matrícula y el padrón. Si no lo sabés, la calculadora usa lo que se pide hoy por ese modelo en los avisos, que puede quedar arriba o abajo del aforo. Para 2027, además, el aforo de los usados a combustión quedó congelado en los valores de 2026.',
+  },
+  {
+    id: 'patente-minimo-0km',
+    question: '¿La estimación incluye la patente mínima para un 0 km?',
+    answer:
+      'No incluye el mínimo por marca y modelo: para un auto o camioneta 0 km, la patente 2027 no puede quedar por debajo de la que le correspondió en 2026 a un 0 km de la misma marca y modelo. El artículo 2.3 fija ese mismo mínimo para motos 0 km de más de 500 cc. Confirmá el importe oficial en SUCIVE con matrícula y padrón.',
   },
   {
     id: 'patente-moto',

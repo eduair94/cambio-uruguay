@@ -11,7 +11,7 @@
     <header class="mb-6">
       <h1 class="text-h4 font-weight-bold mb-2">Calculadora de patente 2027: autos y motos</h1>
       <p class="text-body-1 mb-3">
-        En 2027 los autos, camionetas y motos a nafta o gasoil pagan
+        En 2027 los autos, camionetas y motos a nafta o gasoil ya empadronados pagan
         <strong>lo mismo que en 2026</strong>: el Congreso de Intendentes mantuvo los valores, sin
         ajustes. Poné el tipo de vehículo y su valor y te decimos la patente del año, cada una de
         las seis cuotas y cuánto ahorrás pagando contado, con la fórmula del Texto Ordenado del
@@ -155,6 +155,15 @@
             <span class="text-body-1 font-weight-regular">por año</span>
           </p>
           <p class="text-body-1 mb-4">{{ basisText }}</p>
+          <p
+            v-if="showSameModelFloorNote"
+            class="text-body-2 mb-4"
+            data-testid="patente-2026-floor"
+          >
+            Esta estimación no incluye el mínimo de patente del 0 km de la misma marca y modelo
+            empadronado en 2026. La patente oficial puede ser mayor. Confirmala en la
+            <a :href="PATENTE_CONSULTA_URL" v-bind="NEW_TAB">consulta del SUCIVE</a>.
+          </p>
 
           <div class="patente__options">
             <div class="patente__option">
@@ -197,10 +206,6 @@
               <NuxtLink :to="aforoTo">Ver los casos</NuxtLink>.
             </li>
             <li v-if="exerciseNote">{{ exerciseNote }}</li>
-            <li v-if="rule.zeroKm && !rule.moto">
-              Un 0 km no puede pagar menos que los de su misma marca y modelo empadronados el año
-              anterior: si tu resultado da menos, manda ese piso.
-            </li>
             <li>
               El número exacto, con la matrícula y el padrón, sale de la
               <a :href="PATENTE_CONSULTA_URL" v-bind="NEW_TAB">consulta del SUCIVE</a>.
@@ -229,9 +234,9 @@
       <h2 class="text-h5 mb-3">Qué se resolvió para 2027</h2>
       <ul class="text-body-1 pl-5">
         <li>
-          <strong>Vehículos a nafta o gasoil:</strong> «se mantiene el valor de la patente 2026 para
-          todas las categorías, sin ajustes». No se actualizó la tabla de aforos ni se aplicó
-          inflación: lo que pagaste en 2026 es lo que vas a pagar en 2027.
+          <strong>Vehículos a nafta o gasoil:</strong> si ya estaban empadronados, mantienen los
+          valores de 2026 sin ajuste. Si vas a empadronar un 0 km en 2027, se aplica la regla de su
+          categoría.
         </li>
         <li>
           <strong>Eléctricos 0 km empadronados en 2027:</strong> pagan 3%, 4% o 5% según el valor de
@@ -672,10 +677,14 @@ const usd = (value: number): string => `US$ ${Math.round(value).toLocaleString('
 const percent = (value: number): string =>
   `${(Math.round(value * 10_000) / 100).toLocaleString('es-UY')} %`
 
-const combustion = computed(() => !choice.value.kind.startsWith('electrico'))
-const resultLabel = computed(() =>
-  combustion.value ? 'Patente 2027 (la misma que en 2026)' : 'Patente 2027'
+const showSameModelFloorNote = computed(
+  () => rule.value.zeroKm && (!rule.value.moto || digits(ccText.value) > 500)
 )
+const resultLabel = computed(() => {
+  if (rule.value.zeroKm) return 'Estimación de patente 2027'
+  if (choice.value.kind === 'auto-usado') return 'Patente 2027 (la misma que en 2026)'
+  return 'Patente 2027'
+})
 const basisText = computed(() => {
   const value = result.value
   if (!value) return ''
