@@ -11,6 +11,8 @@
         adjustable
         @use="emit('use-costs', $event)"
       />
+      <!-- Sólo la ficha trae la oferta y la revisión de fotos: la lista no las proyecta. -->
+      <CarsDealerOfferSummary v-if="fichaOf(car)" :car="fichaOf(car)!.car" />
       <CarsSafety :safety="car.safety" />
       <CarsConsumption
         :fuel="car.fuel"
@@ -60,8 +62,8 @@ import { slugifyText } from '~/utils/longform'
  * La vista rápida de un aviso del directorio de autos, sobre la de todos los catálogos
  * (components/directory/ReviewQuickView.vue). Todo lo que muestra ya vino con la lista, así que se
  * pinta al instante; lo que se pide aparte sólo lo sirve la ficha (`/api/cars/ficha/<key>`): la
- * galería (hasta 6 fotos), las medidas y los precios del combustible con que se calcula cuánto
- * cuestan 100 km.
+ * galería (hasta 6 fotos), las medidas, los precios del combustible con que se calcula cuánto
+ * cuestan 100 km y lo que pagaría una automotora.
  */
 const props = defineProps<{
   review: DirectoryReview<PublicCarListing>

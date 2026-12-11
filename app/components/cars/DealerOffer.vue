@@ -138,22 +138,19 @@
 
 <script setup lang="ts">
 import {
-  CAR_DAMAGE_KIND_LABELS,
-  CAR_DAMAGE_ZONE_LABELS,
   CAR_DEALER_FIT_LABELS,
   CAR_DEALER_LEADS_PATH,
   CAR_SELL_TO_DEALERS_PATH,
+  carDamageText,
+  carDealerFitColor,
+  carDealerGapText,
   carDealerOfferSentence,
   carDealerOfferSteps,
   type CarDealerOfferBasis,
   type CarDealerOfferStep,
 } from '~/utils/carDealerOffer'
 import { formatCarDate, formatCarUsd } from '~/utils/cars'
-import type {
-  PublicCarDealerOffer,
-  PublicCarListing,
-  PublicCarPhotoInspection,
-} from '~/utils/carsPublic'
+import type { PublicCarDealerOffer, PublicCarListing } from '~/utils/carsPublic'
 
 const props = defineProps<{
   /** La ficha: la oferta, el precio, las fotos y el motivo cuando no hay número salen del aviso. */
@@ -188,18 +185,8 @@ const askingLabel = computed(() =>
 )
 const steps = computed(() => (offer.value ? carDealerOfferSteps(offer.value) : []))
 
-const gapText = computed(() => {
-  const gap = offer.value?.gap ?? 0
-  const value = (Math.abs(gap) * 100).toLocaleString('es-UY', { maximumFractionDigits: 0 })
-  return gap <= 0 ? `${value} % debajo` : `${value} % arriba`
-})
-const fitColor = computed(() =>
-  offer.value?.fit === 'debajo' || offer.value?.fit === 'cerca'
-    ? 'success'
-    : offer.value?.fit === 'negociable'
-      ? 'info'
-      : undefined
-)
+const gapText = computed(() => carDealerGapText(offer.value?.gap ?? 0))
+const fitColor = computed(() => (offer.value ? carDealerFitColor(offer.value.fit) : undefined))
 
 const noOfferReason = computed(() => {
   if (!props.car)
@@ -211,8 +198,7 @@ const noOfferReason = computed(() => {
   return `No hay avisos suficientes del ${props.car.brand} ${props.car.model} ${props.car.year} para estimarlo.`
 })
 
-const damageText = (item: PublicCarPhotoInspection['items'][number]): string =>
-  `${CAR_DAMAGE_KIND_LABELS[item.kind]} en ${item.kind === 'airbag' ? 'el habitáculo' : `el ${CAR_DAMAGE_ZONE_LABELS[item.zone]}`}`
+const damageText = carDamageText
 
 const signed = (step: CarDealerOfferStep): string => {
   if (step.usd === null) return ''

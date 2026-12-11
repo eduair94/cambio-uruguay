@@ -94,6 +94,25 @@ export const CAR_DEALER_FITS: readonly PublicCarDealerFit[] = [
   'lejos',
 ]
 
+/** «12 % debajo» / «8 % arriba»: lo que pide contra el punto medio, en una etiqueta corta. */
+export function carDealerGapText(gap: number): string {
+  const value = (Math.abs(gap) * 100).toLocaleString('es-UY', { maximumFractionDigits: 0 })
+  return gap <= 0 ? `${value} % debajo` : `${value} % arriba`
+}
+
+/** Color del rótulo de la distancia. «Lejos» va neutro: no es un error, es un precio de particular. */
+export function carDealerFitColor(fit: PublicCarDealerFit): string | undefined {
+  if (fit === 'debajo' || fit === 'cerca') return 'success'
+  if (fit === 'negociable') return 'info'
+  return undefined
+}
+
+/** «Abolladura en el paragolpes delantero»: un daño de la revisión de fotos, en palabras. */
+export function carDamageText(item: PublicCarPhotoInspection['items'][number]): string {
+  const where = item.kind === 'airbag' ? 'el habitáculo' : `el ${CAR_DAMAGE_ZONE_LABELS[item.zone]}`
+  return `${CAR_DAMAGE_KIND_LABELS[item.kind]} en ${where}`
+}
+
 const ZONES = Object.keys(CAR_DAMAGE_ZONE_LABELS) as PublicCarDamageZone[]
 const KINDS = Object.keys(CAR_DAMAGE_KIND_LABELS) as PublicCarDamageKind[]
 
