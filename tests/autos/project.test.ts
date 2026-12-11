@@ -25,9 +25,9 @@ describe("publicCarListing", () => {
   it("projects only public fields and cleans contact data", () => {
     const row = publicCarListing(car(), null)!;
     expect(Object.keys(row).sort()).toEqual([
-      "body", "brand", "brandSlug", "color", "currency", "currencyInferred", "dealerName", "department", "dimensions", "doors", "engine", "firstSeen",
+      "body", "brand", "brandSlug", "color", "currency", "currencyInferred", "dealerName", "dealerOffer", "department", "dimensions", "doors", "engine", "firstSeen",
       "flags", "fuel", "fuelEconomy", "hasContact",
-      "key", "km", "lastSeen", "listedPrice", "marketSlug", "model", "modelFacts", "modelSlug", "neighborhood", "opportunity", "ownership", "permalink", "picture",
+      "key", "km", "lastSeen", "listedPrice", "marketSlug", "model", "modelFacts", "modelSlug", "neighborhood", "opportunity", "ownership", "permalink", "photoInspection", "picture",
       "pictureCount", "pictures", "price", "priceConverted", "priceDrop", "priceUsd", "reference", "risks", "safety", "sellerType", "size", "source",
       "sourceName", "specs",
       "title", "transmission", "trim", "year",
@@ -35,6 +35,27 @@ describe("publicCarListing", () => {
     expect(row.title).toBe("Peugeot 208 1.5 Allure llamar");
     expect(row.dealerName).toBe("Automotora X");
     expect(JSON.stringify(row)).not.toMatch(/PRIVATE|SELLERID/);
+  });
+
+  it("publishes the damage the photos show only with a photo of the advert itself", () => {
+    const check = {
+      schema: 3, readAt: NOW.toISOString(), model: "haiku", matchesAdvert: true, damage: "leve" as const, catalogPhotos: false,
+      note: "PRIVATE NOTE", photos: 6,
+      damages: [
+        { picture: "https://http2.mlstatic.com/D_2.webp", zone: "puerta" as const, kind: "abolladura" as const, severity: "leve" as const },
+        { picture: "https://evil.example/x.jpg", zone: "capot" as const, kind: "rayon" as const, severity: "leve" as const },
+      ],
+    };
+    const row = publicCarListing(car({ photoCheck: check }), null)!;
+    expect(row.photoInspection).toEqual({
+      readAt: NOW.toISOString(), photos: 6, damage: "leve",
+      items: [{ picture: "https://http2.mlstatic.com/D_2.webp", zone: "puerta", kind: "abolladura", severity: "leve" }],
+    });
+    expect(JSON.stringify(row)).not.toMatch(/PRIVATE NOTE/);
+    expect(publicCarListing(car({ photoCheck: { ...check, catalogPhotos: true } }), null)!.photoInspection).toBeNull();
+    expect(publicCarListing(car({ photoCheck: { ...check, damages: [check.damages[1]] } }), null)!.photoInspection).toBeNull();
+    // Older verdicts (schema 2) have no located damage: nothing is published.
+    expect(publicCarListing(car({ photoCheck: { ...check, schema: 2, damages: undefined } }), null)!.photoInspection).toBeNull();
   });
   it("publishes the advert's own spec sheet and gallery, and nothing of either when the page was not read", () => {
     const row = publicCarListing(car({ detail: { ...car().detail!, specs: { "Potencia": "115 hp", "Frenos ABS": "Sí", "Único dueño": "Sí" },

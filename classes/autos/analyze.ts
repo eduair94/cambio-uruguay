@@ -5,7 +5,7 @@
 import { quantile } from "./stats";
 import { buildTrimIndex, matchTrim, type TrimIndex } from "./catalog/trims";
 import { photoRejection } from "./llm/vision";
-import { engineOf, slugify } from "./normalize";
+import { engineOf, EXCLUDING_FLAGS, slugify } from "./normalize";
 import { declaredRisks, type CarRiskCategory } from "./risk";
 import type { PublicCarOpportunityStats } from "./publicTypes";
 import type { CarDetail, CarListing, CarTextFlag } from "./types";
@@ -56,7 +56,9 @@ export interface CarAnalysis {
 }
 
 const DAY = 86_400_000;
-export const EXCLUDING_FLAGS: ReadonlySet<CarTextFlag> = new Set<CarTextFlag>(["damaged", "financing", "foreign_plate", "paperwork", "price_mismatch", "recovered"]);
+// Vive en normalize.ts (junto a los lectores de esas marcas) para que dealerOffer.ts no arrastre
+// la visión ni el SDK de Anthropic al test de paridad del app; se re-exporta para los demás.
+export { EXCLUDING_FLAGS };
 /**
  * What the advert itself declares, read with the risk vocabulary at analysis time. The flags are
  * frozen when a page is read, and their vocabulary never had a word for fines, SUCIVE or a lien: a

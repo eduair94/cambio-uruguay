@@ -77,6 +77,8 @@ export const LEAD_FILTER_KEYS: Record<LeadVertical, readonly string[]> = {
     'origin',
     'days',
     'wa',
+    'fit',
+    'negotiable',
   ],
 }
 
@@ -194,7 +196,7 @@ export function escapeRegex(value: string): string {
 export const CAR_LEAD_ORIGINS = ['advert_text', 'dealer_site', 'ml_session'] as const
 export type CarLeadOrigin = (typeof CAR_LEAD_ORIGINS)[number]
 
-export const CAR_LEAD_SORTS = ['observedAt', 'price', 'year', 'km', 'brand'] as const
+export const CAR_LEAD_SORTS = ['observedAt', 'price', 'year', 'km', 'brand', 'dealerGap'] as const
 export type CarLeadSort = (typeof CAR_LEAD_SORTS)[number]
 
 export const CAR_CONTACT_FRESH_DAYS = 21
@@ -227,4 +229,10 @@ export interface CarLeadRow {
   url: string
   whatsapp: boolean | null
   whatsappCheckedAt: string | null
+  /** Lo que pagaría una automotora (punto medio, US$) y qué tan arriba pide el aviso; null sin estimación. */
+  dealerMid?: number | null
+  dealerGap?: number | null
+  dealerFit?: 'debajo' | 'cerca' | 'negociable' | 'lejos' | null
+  /** El vendedor escribe que el precio se negocia. */
+  saysNegotiable?: boolean
 }

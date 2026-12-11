@@ -6,8 +6,8 @@ import { safeSourcePermalink, safeSourcePicture } from "./sources/registry";
 import { risksOf, type CarRiskItem } from "./riskAnalyze";
 import { carSpecsOf } from "./specs";
 import type {
-  PublicCarCatalogMeta, PublicCarComparable, PublicCarListing, PublicCarOpportunityItem, PublicCarOpportunitySnapshot,
-  PublicCarOwnership, PublicCarRiskCategoryStat, PublicCarRiskItem, PublicCarRiskSnapshot, PublicCarRiskStats, PublicCarSourceCoverage,
+  PublicCarCatalogMeta, PublicCarComparable, PublicCarDealerOffer, PublicCarListing, PublicCarOpportunityItem, PublicCarOpportunitySnapshot,
+  PublicCarOwnership, PublicCarPhotoInspection, PublicCarRiskCategoryStat, PublicCarRiskItem, PublicCarRiskSnapshot, PublicCarRiskStats, PublicCarSourceCoverage,
 } from "./publicTypes";
 import type { CarListing } from "./types";
 
@@ -33,9 +33,28 @@ function galleryOf(listing: CarListing): string[] {
   return pictures;
 }
 
+/**
+ * Lo que la IA vio en las fotos (classes/autos/llm/vision.ts), rearmado campo por campo: sólo veredictos
+ * del esquema 3 (los que ubican cada daño en una foto), sólo fotos del host de la fuente, y nunca la
+ * nota libre del modelo ni el odómetro.
+ */
+function photoInspectionOf(listing: CarListing): PublicCarPhotoInspection | null {
+  const check = listing.photoCheck;
+  if (!check || !Array.isArray(check.damages) || check.catalogPhotos || check.matchesAdvert === false) return null;
+  const items: PublicCarPhotoInspection["items"] = [];
+  for (const item of check.damages) {
+    const picture = safeSourcePicture(listing.source, item.picture);
+    if (picture) items.push({ picture, zone: item.zone, kind: item.kind, severity: item.severity });
+  }
+  // Un daño cuya foto no pasa el filtro no se publica; si era el único, no se afirma "sin daños".
+  if (check.damages.length && !items.length) return null;
+  return { readAt: check.readAt, photos: check.photos, damage: items.length ? check.damage : check.damage === "no_se_ve" ? "no_se_ve" : "ninguno", items };
+}
+
 /** `hasContact`: the advert has a phone in `carcontacts` (classes/autos/contacts/build.ts); never the phone itself. */
 export function publicCarListing(
   listing: CarListing, opportunity: PublicCarListing["opportunity"], hasContact = false, ownership: PublicCarOwnership | null = null,
+  dealerOffer: PublicCarDealerOffer | null = null,
 ): PublicCarListing | null {
   if (!safeSourcePermalink(listing.source, listing.permalink)) return null;
   return {
@@ -92,6 +111,8 @@ export function publicCarListing(
     reference: listing.reference ? { ...listing.reference } : null,
     specs: carSpecsOf(listing.detail),
     hasContact,
+    dealerOffer,
+    photoInspection: photoInspectionOf(listing),
   };
 }
 
@@ -101,9 +122,12 @@ const badgeOf = (candidate: CarCandidate): NonNullable<PublicCarListing["opportu
 
 /** El costo de tener cada auto (./ownership.ts), el mismo en el catálogo, las oportunidades y el riesgo. */
 type OwnershipOf = (listing: CarListing) => PublicCarOwnership;
+/** Cuánto pagaría una automotora (./dealerOffer.ts): sólo el catálogo lo lleva. */
+type DealerOfferOf = (listing: CarListing) => PublicCarDealerOffer | null;
 
 export interface CatalogContext {
   ownershipOf?: OwnershipOf;
+  dealerOfferOf?: DealerOfferOf;
   now: Date;
   generatedAt: string;
   usdUyu: number;
@@ -120,7 +144,10 @@ export function buildCarCatalog(listings: readonly CarListing[], analysis: CarAn
   const cutoff = context.now.getTime() - CAR_CATALOG_FRESH_DAYS * 86_400_000;
   const rows = listings
     .filter(listing => Date.parse(listing.lastSeen) >= cutoff)
-    .map(listing => publicCarListing(listing, badges.get(listing.key) ?? null, !!context.contactKeys?.has(listing.key), context.ownershipOf?.(listing) ?? null))
+    .map(listing => publicCarListing(
+      listing, badges.get(listing.key) ?? null, !!context.contactKeys?.has(listing.key), context.ownershipOf?.(listing) ?? null,
+      context.dealerOfferOf?.(listing) ?? null,
+    ))
     .filter((row): row is PublicCarListing => !!row)
     .sort((a, b) => a.key.localeCompare(b.key));
   const models = new Map<string, { slug: string; brand: string; model: string; listings: number }>();

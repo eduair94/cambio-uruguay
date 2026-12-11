@@ -145,7 +145,7 @@
         </p>
       </section>
 
-      <section class="mb-10">
+      <section id="automotora" class="mb-10 vender-anchor">
         <h2 class="text-h5 mb-3">6. Automotora o por tu cuenta</h2>
         <p v-if="report.sellerGaps.median !== null" class="text-body-1 mb-2">
           Por el mismo modelo y año, una automotora pide
@@ -158,7 +158,11 @@
         <p class="text-body-1 mb-2">
           Eso es lo que <strong>pide</strong> la automotora cuando vende. Lo que te
           <strong>ofrece</strong> por tu auto si se lo dejás en parte de pago es otro número, más
-          bajo, y no lo publicamos porque no lo tenemos: ninguna automotora publica cuánto paga.
+          bajo, y ninguna automotora publica cuánto paga. Por eso lo estimamos: el
+          <NuxtLink :to="localePath(CAR_VALUATION_PATH)">tasador</NuxtLink> calcula cuánto te
+          pagaría una por tu auto, con la cuenta entera —precio de reventa, lo que se rebaja al
+          negociar, cuánto tarda en venderlo, la preparación y su margen— y cada renglón dice si
+          sale de los avisos o de un supuesto.
         </p>
         <p class="text-body-2 text-medium-emphasis mb-0">
           La cuenta que sí podés hacer: el precio de mercado que te da el tasador menos lo que te
@@ -463,6 +467,9 @@ useHead({
 </script>
 
 <style scoped>
+.vender-anchor {
+  scroll-margin-top: 80px;
+}
 .sell-endings,
 .sell-chips {
   display: flex;

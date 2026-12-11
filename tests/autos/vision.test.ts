@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { detailPictures } from "../../classes/autos/detail";
 import { encode } from "jpeg-js";
 import {
+  CAR_DAMAGE_MAX_ITEMS,
+  CAR_DAMAGE_ZONES,
   CAR_VISION_SCHEMA,
+  damagesOf,
   downloadPhotos,
   needsRecheck,
   odometerContradicts,
@@ -136,5 +139,33 @@ describe("needsRecheck", () => {
     expect(needsRecheck(verdict())).toBe(true);
     expect(needsRecheck(verdict({ schema: CAR_VISION_SCHEMA }))).toBe(false);
     expect(needsRecheck(null)).toBe(false);
+  });
+});
+
+describe("damagesOf", () => {
+  const pictures = ["https://x/1.jpg", "https://x/2.jpg"];
+  it("ties each damage to the photo that shows it, from closed lists only", () => {
+    expect(damagesOf([
+      { photo: 2, zone: "puerta", kind: "abolladura", severity: "leve" },
+      { photo: 1, zone: "lateral", kind: "golpe_estructural", severity: "grave" },
+    ], pictures)).toEqual([
+      { picture: "https://x/2.jpg", zone: "puerta", kind: "abolladura", severity: "leve" },
+      { picture: "https://x/1.jpg", zone: "lateral", kind: "golpe_estructural", severity: "grave" },
+    ]);
+  });
+  it("drops what it cannot place: a photo that was not sent, a zone or kind outside the lists, a repeat", () => {
+    expect(damagesOf([
+      { photo: 3, zone: "puerta", kind: "rayon", severity: "leve" },
+      { photo: 0, zone: "puerta", kind: "rayon", severity: "leve" },
+      { photo: 1, zone: "rueda de auxilio", kind: "rayon", severity: "leve" },
+      { photo: 1, zone: "puerta", kind: "sucio", severity: "leve" },
+      { photo: 1, zone: "puerta", kind: "rayon", severity: "rarísimo" },
+      { photo: 1, zone: "puerta", kind: "rayon", severity: "leve" },
+    ], pictures)).toEqual([{ picture: "https://x/1.jpg", zone: "puerta", kind: "rayon", severity: "leve" }]);
+    expect(damagesOf(null, pictures)).toEqual([]);
+  });
+  it("keeps at most the declared number", () => {
+    const many = Array.from({ length: 12 }, (_, index) => ({ photo: 1, zone: CAR_DAMAGE_ZONES[index], kind: "rayon", severity: "leve" }));
+    expect(damagesOf(many, pictures)).toHaveLength(CAR_DAMAGE_MAX_ITEMS);
   });
 });

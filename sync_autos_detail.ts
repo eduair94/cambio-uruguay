@@ -32,8 +32,10 @@ const number = (name: string, fallback: number): number => {
 
 /**
  * A cuáles les miramos las fotos: los baratos contra su marca+modelo+año y los que declaran algo, que
- * son los dos casos donde una foto cambia la conclusión. Tope por corrida, y si Gemini no está
- * configurado no pasa nada: el veredicto es opcional en todo el pipeline.
+ * son los dos casos donde una foto cambia la conclusión; y después los de PARTICULARES que piden
+ * cerca del mercado (hasta 20 % arriba de la mediana), que son los que una automotora querría comprar
+ * y donde el daño visible mueve el precio que pagaría (classes/autos/dealerOffer.ts). Tope por corrida,
+ * y si el modelo no está configurado no pasa nada: el veredicto es opcional en todo el pipeline.
  */
 async function runVision(
   stored: readonly StoredCar[],
@@ -46,17 +48,22 @@ async function runVision(
   // Presupuesto propio: el job es HORARIO y una tanda de visión sin techo lo hace solaparse consigo
   // mismo (medido: 25 llamadas con cuatro fotos se fueron a 25 minutos).
   const deadline = Date.now() + number("AUTOS_VISION_MINUTES", 8) * 60_000;
-  const eligible = stored
+  const ranked = stored
     .map(doc => ({ doc, detail: fresh.get(doc.key) ?? doc.detail }))
-    .filter(({ doc, detail }) => {
-      if ((doc.photoCheck && !needsRecheck(doc.photoCheck)) || !detail?.pictures?.length) return false;
+    .map(({ doc, detail }) => {
+      if ((doc.photoCheck && !needsRecheck(doc.photoCheck)) || !detail?.pictures?.length) return { doc, detail, rank: 0 };
       const group = medians.get(`${doc.listing.brandId}|${doc.listing.modelId}|${doc.listing.year}`);
       const priceUsd = doc.listing.currency === "USD" ? doc.listing.price : doc.listing.price / Math.max(1, usdUyu);
       const cheap = !!group && priceUsd > 0 && 1 - priceUsd / group.price >= 0.12;
-      return cheap || declaredRisks(doc.listing.title, detail.description).length > 0;
-    });
-  // Primero los que nunca se miraron; después los mirados con el esquema viejo, que no leía el tablero.
-  const candidates = [...eligible.filter(({ doc }) => !doc.photoCheck), ...eligible.filter(({ doc }) => !!doc.photoCheck)].slice(0, max);
+      if (cheap || declaredRisks(doc.listing.title, detail.description).length > 0) return { doc, detail, rank: 1 };
+      const lead = doc.listing.sellerType === "private" && !!group && priceUsd > 0 && priceUsd / group.price <= 1.2;
+      return { doc, detail, rank: lead ? 2 : 0 };
+    })
+    .filter(item => item.rank > 0);
+  // Primero los que nunca se miraron (dudosos antes que particulares); después los mirados con un
+  // esquema viejo, que no leía el tablero ni ubicaba los daños en una foto.
+  const order = (item: (typeof ranked)[number]): number => (item.doc.photoCheck ? 2 : 0) + item.rank;
+  const candidates = [...ranked].sort((a, b) => order(a) - order(b)).slice(0, max);
   const checks = new Map<string, CarPhotoVerdict>();
   const summary: VisionSummary = { asked: 0, rejected: 0, odometerRead: 0, kmRejected: 0, rechecked: 0, costUsd: 0, skipped: "" };
   for (const { doc, detail } of candidates) {

@@ -14,6 +14,7 @@
 import { carInsightClean, carInsightTrustedKm, type CarInsight } from './carInsight'
 import { CAR_FUELS } from './cars'
 import type {
+  PublicCarDealerOffer,
   PublicCarFuel,
   PublicCarListing,
   PublicCarMarketRow,
@@ -206,5 +207,10 @@ export interface CarAppraisalResponse {
   market: { slug: string; brand: string; model: string; listings: number }
   /** null si el análisis no llegó a tiempo: la página sigue mostrando el rango. */
   insight: CarInsight | null
+  /**
+   * Lo que pagaría una automotora (utils/carDealerOffer.ts), sin fotos revisadas; null si el año no
+   * junta avisos. Sin precio pedido, la distancia se mide contra el valor de mercado.
+   */
+  dealerOffer: PublicCarDealerOffer | null
   comparables: PublicCarListing[]
 }

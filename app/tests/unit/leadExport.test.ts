@@ -158,6 +158,18 @@ describe('resumen de las mesas', () => {
     })
   })
 
+  it('autos filtra por la distancia a lo que pagaría una automotora', () => {
+    expect(
+      carLeadQueryFrom({ fit: 'negociable', negotiable: '1', sort: 'dealerGap' })
+    ).toMatchObject({ fit: 'negociable', negotiable: true, sort: 'dealerGap' })
+    // Un valor fuera de la lista no filtra ni ordena por nada raro.
+    expect(carLeadQueryFrom({ fit: 'lejos', sort: '$where' })).toMatchObject({
+      fit: null,
+      negotiable: false,
+      sort: 'observedAt',
+    })
+  })
+
   it('lee conteos vacíos como cero', () => {
     expect(readSummary('autos', undefined, 0)).toMatchObject({ total: 0, recent: 0, whatsapp: 0 })
   })
