@@ -92,7 +92,10 @@ const PLAN_LABEL: Record<AdFreePlan, string> = {
  * reference to carry (a preapproval keeps its plan's id). `url` is the hosted subscription page.
  */
 export async function createMpSubscriptionPlan(
-  order: Pick<AdFreeOrderDoc, '_id' | 'amount' | 'currency'> & { plan: AdFreePlan },
+  order: Pick<AdFreeOrderDoc, '_id' | 'amount' | 'currency'> & {
+    plan: AdFreePlan
+    founder?: boolean
+  },
   opts: { siteUrl: string }
 ): Promise<{ id: string; url: string }> {
   const back = `${opts.siteUrl}/cuenta/sin-publicidad?orden=${encodeURIComponent(order._id)}`
@@ -100,7 +103,7 @@ export async function createMpSubscriptionPlan(
     method: 'POST',
     headers: headers({ 'X-Idempotency-Key': `adfree-plan-${order._id}` }),
     body: {
-      reason: `Aporte mensual a Cambio Uruguay: plan ${PLAN_LABEL[order.plan]}`,
+      reason: `Aporte mensual a Cambio Uruguay: plan ${PLAN_LABEL[order.plan]}${order.founder ? ' (socio fundador)' : ''}`,
       auto_recurring: {
         frequency: 1,
         frequency_type: 'months',

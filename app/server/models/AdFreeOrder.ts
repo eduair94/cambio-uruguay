@@ -30,6 +30,9 @@ export interface AdFreeOrderDoc {
   /** The buyer ticked «avisame si el pago no se completa» (only with an account: a guest order has
    * no address until the provider reports one). */
   remindIfUnpaid: boolean
+  /** A «socio fundador» subscription (utils/adFree.ts AD_FREE_FOUNDER): its first approved charge
+   * takes one of the spots. */
+  founder: boolean
   /** When the one «your payment did not finish» email was claimed (server/tasks/adfree/reminders.ts). */
   unpaidRemindedAt: Date | null
   createdAt: Date
@@ -49,6 +52,11 @@ const AdFreeOrderSchema = new Schema<AdFreeOrderDoc>(
     providerRef: { type: String, default: null, index: true, sparse: true },
     checkedAt: { type: Date, default: null },
     remindIfUnpaid: { type: Boolean, default: false },
+    founder: {
+      type: Boolean,
+      default: false,
+      index: { partialFilterExpression: { founder: true } },
+    },
     unpaidRemindedAt: { type: Date, default: null },
   },
   { timestamps: { createdAt: true, updatedAt: false }, _id: false, collection: 'adfreeorders' }

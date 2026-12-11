@@ -10,7 +10,13 @@
 // (`resumeAdFreeAfterSignIn`).
 import { effectScope, watch } from 'vue'
 import type { AdFreePlan } from '~/utils/adFree'
-import { adFreeOffered, promotionParams, type AdFreeSlot } from '~/utils/adFreeFunnel'
+import {
+  adFreeOffered,
+  FOUNDER_QUERY,
+  founderPromotionParams,
+  promotionParams,
+  type AdFreeSlot,
+} from '~/utils/adFreeFunnel'
 
 // Module-level on purpose: the button that asked can unmount before the sign-in lands (a donor's
 // ads disappear the moment the account is known), and the step must still finish. One watcher per
@@ -121,6 +127,14 @@ export function useAdFreeOffer() {
     void router.push(offerUrl(plan))
   }
 
+  /** The offer page with the «socio fundador» choice made (monthly, Lector, founder price). */
+  const founderUrl = computed(() => `${offerPath.value}?${FOUNDER_QUERY}`)
+
+  function startFounder(slot: AdFreeSlot, extra: Record<string, string> = {}) {
+    track('select_promotion', { ...founderPromotionParams(slot), ...extra })
+    void router.push(founderUrl.value)
+  }
+
   /**
    * The sign-in popup, and `path` once it lands: what the offer page asks AFTER a payment without
    * an account, to move it to the account. A full-page sign-in resumes it on the way back.
@@ -136,5 +150,5 @@ export function useAdFreeOffer() {
     store.openDialog('ad-free')
   }
 
-  return { offered, offerPath, offerUrl, start, signInThen }
+  return { offered, offerPath, offerUrl, start, founderUrl, startFounder, signInThen }
 }

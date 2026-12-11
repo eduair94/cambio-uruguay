@@ -44,6 +44,7 @@ export interface AdFreeSummary {
     currency: AdFreeCurrency
     status: 'pending' | 'active' | 'paused' | 'cancelled'
     nextChargeAt: string | null
+    founder?: boolean
   }[]
 }
 

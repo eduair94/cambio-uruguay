@@ -30,6 +30,7 @@ import { isComplimentaryAdFree } from './adFreeOwners'
 import { connectDb } from './db'
 import { isMailerConfigured, sendMail } from './mailer'
 import { sendTelegram } from './telegram'
+import { forgetFounderCount } from './adFreeFounders'
 
 export interface AdFreeDonationSummary {
   provider: AdFreeProvider
@@ -51,6 +52,7 @@ export interface AdFreeSubscriptionSummary {
   currency: AdFreeCurrency
   status: SubscriptionStatus
   nextChargeAt: string | null
+  founder: boolean
 }
 
 export interface AdFreeSummary {
@@ -153,6 +155,7 @@ export async function adFreeSummary(
       currency: s.currency,
       status: s.status,
       nextChargeAt: s.nextChargeAt ? new Date(s.nextChargeAt).toISOString() : null,
+      founder: s.founder === true,
     })),
   }
 }
@@ -326,6 +329,8 @@ async function notify(
   until: Date | null,
   kind: 'approved' | 'lost'
 ): Promise<void> {
+  // A first monthly charge may be a new founder: the counter the site shows reads again.
+  if (kind === 'approved' && p.months === 1) forgetFounderCount()
   const adminChatId = (useRuntimeConfig().telegram as { adminChatId?: string })?.adminChatId
   const provider = p.provider === 'mercadopago' ? 'Mercado Pago' : 'PayPal'
   if (adminChatId) {
