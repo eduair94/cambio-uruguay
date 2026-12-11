@@ -187,7 +187,6 @@ const KEEP: Readonly<Record<Kind, Readonly<Record<string, readonly [number, stri
       1,
       'Nombre de la zona en cada fila del gráfico de rangos: se lee como enlace y tiene que partirse en varias líneas en una columna de 130–170 px; VBtn no parte el texto.',
     ],
-    'pages/autos-usados-uruguay/[key].vue': [1, 'Miniaturas de la galería de la ficha.'],
     'pages/clonacion-de-tarjetas-uruguay.vue': [
       1,
       'Nombre del emisor dentro de la tarjeta apilada: tiene que partirse en dos renglones; como VBtn ensanchaba la tarjeta a 557 px y la página 168 px a 390 px (medido).',
@@ -209,7 +208,6 @@ const KEEP: Readonly<Record<Kind, Readonly<Record<string, readonly [number, stri
       'Fila de la lista de los tres primeros (nombre, puntaje y «Ver ficha») y ficha del tier list con monograma y animación.',
     ],
     'pages/mejores-prestamos-uruguay.vue': [1, 'Ficha del tier list con monograma y animación.'],
-    'pages/motos-usadas-uruguay/aviso/[key].vue': [1, 'Miniaturas de la galería de la ficha.'],
     'pages/motos-usadas-uruguay/index.vue': [
       3,
       'Filas de lista clickeables (rótulo, mediana y cantidad de avisos) que aplican un filtro.',

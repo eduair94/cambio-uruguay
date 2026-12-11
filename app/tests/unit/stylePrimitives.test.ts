@@ -37,6 +37,7 @@ const CATALOG = [
   'cu-list-reset',
   'cu-surface',
   'cu-cover',
+  'cu-edge-fade',
   'cu-page-title',
   'cu-section-title',
 ]

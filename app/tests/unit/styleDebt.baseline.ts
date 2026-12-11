@@ -11,7 +11,7 @@ export const STYLE_DEBT: Record<string, Record<string, number>> = {
   'components/productosVida/ProductosVidaFilters.vue': { ownSrOnly: 1 },
   'components/property/Card.vue': { copiedStretched: 1 },
   'pages/apps-hechas-en-uruguay/[slug].vue': { copiedSectionTitle: 1 },
-  'pages/autos-usados-uruguay/[key].vue': { copiedCover: 1, copiedListReset: 1 },
+  'pages/autos-usados-uruguay/[key].vue': { copiedListReset: 1 },
   'pages/comprar-auto-con-deuda-uruguay.vue': { copiedPageTitle: 1 },
   'pages/equipar-casa-uruguay/index.vue': { copiedSectionTitle: 1 },
   'pages/index.vue': { copiedSectionTitle: 1 },

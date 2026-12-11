@@ -793,6 +793,8 @@ and one had already lost the rule that kept its source line at the foot.
 | A listing in a directory (autos, PCs, products)  | `.cu-listing-card`, with `--product` for products (The Listing Card)        | `listingCards.test.ts`        |
 | A property listing                               | `property/Card` (The Property Card)                                         | —                             |
 | One listing over its list                        | `directory/QuickView`                                                       | —                             |
+| A listing's photos (thumbnails, full screen)     | `directory/Gallery` (`framed` on a page); zoom: `directory/PhotoViewer`     | `polishTargets.test.ts`       |
+| A row that scrolls sideways                      | `.cu-edge-fade` + `useScrollEdges(track)` (arrows only when it overflows)   | `stylePrimitives.test.ts`     |
 | A card link that opens the Quick View            | `directory/QuickLink` (title); `directory/CardPhoto` (photo)                | `directoryCardPhoto.test.ts`  |
 | Label / value facts in two columns, one box      | `<FactsGrid>` (the Quick View facts; the WhatsApp popup of the lead desks)  | —                             |
 | A saved listing no longer for sale               | `directory/FacebookStateChip`; the notice, `directory/UnavailableNotice`    | `facebookAvailability.test.ts`|
@@ -1096,6 +1098,11 @@ fixed: title, what prevents a misreading, the price (the one large figure, tabul
 comparison, the facts grid, then whatever the directory adds. Groups are separated by space, the
 facts grid is the only box, and the step to the full page is always visible in the foot. A
 directory adds content through the slot, never a second scroll or a card inside the dialog.
+Its photos are `directory/Gallery`, the same piece the full pages of a car, a motorbike and a
+computer show in a frame (`framed`): the whole photo on Midnight Canvas, never cropped, «Foto n
+de N», «Ampliar» to the viewer, and a thumbnail strip with no browser scrollbar that fades on the
+side with more photos, shows its arrows only to a mouse when it overflows, and keeps the current
+thumbnail in view.
 
 ### Step lists
 

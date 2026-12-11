@@ -123,20 +123,23 @@ describe('los botones «Usar» de la calculadora de plazo fijo', () => {
 })
 
 describe('la foto principal de la ficha del auto pide prioridad', () => {
-  const { template } = sfc('pages/autos-usados-uruguay/[key].vue')
-  const photo = template.match(/<div class="car-photo">\s*<img\b([^>]*)\/>/)
+  // Desde el 11/12/2026 la foto la dibuja la galería compartida (directory/Gallery): la ficha le
+  // pide prioridad y la galería se la da a la primera foto, sin lazy.
+  const page = sfc('pages/autos-usados-uruguay/[key].vue').template
+  const gallery = sfc('components/directory/Gallery.vue').template
+  const tag = page.match(/<DirectoryGallery\b([^>]*)\/>/)
+  const photo = gallery.match(/<img\s([^>]*class="dir-gallery__photo"[^>]*)\/>/)
 
-  it('es la imagen de la foto activa', () => {
-    expect(photo, 'cambió el marcado de la foto principal').not.toBeNull()
-    expect(photo![1]).toMatch(/:src="activePicture"/)
+  it('la ficha usa la galería compartida y le pide prioridad', () => {
+    expect(tag, 'la ficha dejó de usar DirectoryGallery').not.toBeNull()
+    expect(tag![1]).toMatch(/\spriority\b/)
+    expect(tag![1]).toMatch(/:pictures="gallery"/)
   })
 
-  it('lleva fetchpriority="high" y decoding="async", sin lazy', () => {
-    expect(photo![1]).toMatch(/\sfetchpriority="high"/)
+  it('la galería da fetchpriority="high" a la primera foto, decoding="async" y eager a la actual', () => {
+    expect(photo, 'cambió el marcado de la foto de la galería').not.toBeNull()
+    expect(photo![1]).toMatch(/:fetchpriority="priority && position === 0 \? 'high' : undefined"/)
     expect(photo![1]).toMatch(/\sdecoding="async"/)
-    expect(photo![1]).not.toMatch(/loading="lazy"/)
-    // La caja ya está reservada: el ancho y el alto siguen ahí.
-    expect(photo![1]).toMatch(/width="720"/)
-    expect(photo![1]).toMatch(/height="480"/)
+    expect(photo![1]).toMatch(/:loading="position === current \? 'eager' : 'lazy'"/)
   })
 })

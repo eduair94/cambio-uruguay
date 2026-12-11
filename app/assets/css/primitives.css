@@ -178,6 +178,19 @@
   width: 100%;
 }
 
+/* A row that scrolls sideways fades out on the side that has more (thumbnails, assistant cards).
+   The row sets how much: `--cu-edge-fade-start` / `--cu-edge-fade-end` (0px = sharp edge), from
+   `useScrollEdges`. A mask and not an overlay, so it works on any background, light or dark. */
+.cu-edge-fade {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--cu-edge-fade-start, 0px),
+    #000 calc(100% - var(--cu-edge-fade-end, 0px)),
+    transparent
+  );
+}
+
 /* The page's H1 on the editorial pages: big, tight, balanced over its lines. */
 .cu-page-title {
   font-size: clamp(1.55rem, 4.4vw, 2.5rem);
