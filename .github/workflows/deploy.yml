@@ -146,6 +146,18 @@ jobs:
           cache: npm
           cache-dependency-path: app/package-lock.json
 
+      # El SSH del servidor sólo se alcanza por la tailnet desde los runners de GitHub: DEPLOY_HOST
+      # es su IP de Tailscale. Cada job que abre SSH (`build-app`, `deploy`, `discard-app-build` y
+      # `backend-deploy`) entra antes a la tailnet con este paso (`*tailnet` en los otros).
+      - &tailnet
+        name: Join the tailnet (104 SSH is reachable only there)
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+          ping: 100.108.202.47
+
       # Los tres jobs que hablan con el servidor (`build-app`, `deploy` y `discard-app-build`) abren
       # la conexión con este mismo paso: el ancla lo escribe una vez y los otros dos lo repiten con
       # `*ssh-prod`.
@@ -361,6 +373,7 @@ jobs:
     env:
       APP_DIR: ${{ vars.DEPLOY_APP_DIR || '/root/cambio-uruguay/app' }}
     steps:
+      - *tailnet
       - *ssh-prod
 
       # El registro que dejó `build-app` al lado del tarball (huella y sha256; por qué no son outputs,
@@ -427,6 +440,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - *tailnet
       - *ssh-prod
       - name: Remove the build from the server
         run: |
@@ -639,6 +653,7 @@ jobs:
       (github.event_name == 'push' && (needs.changes.outputs.backend == 'true' || needs.changes.outputs.mcp == 'true')))
     runs-on: ubuntu-latest
     steps:
+      - *tailnet
       - name: Run remote backend deploy over SSH
         env:
           SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
