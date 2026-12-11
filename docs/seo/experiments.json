@@ -4837,6 +4837,19 @@
       "shippedOn": "2026-12-11",
       "routes": ["/guias/me-certifique-subsidio-por-enfermedad-uruguay"],
       "hypothesis": "Revierte la parte de titulos-de-las-guias-respuesta-primero-7 (30/10) que toca esta guia; el libro dictamino empeoro para la fila y la parte de no-pagar-prestamo ya se revirtio el 4/12 (no-pagar-prestamo-vuelve-a-la-pregunta). Aquel cambio reemplazo la pregunta del lector ('Me certifique: cuanto cobro, desde que dia...') por la respuesta ('cobro el 70 % desde el dia 4'): con la cifra en el titulo el resultado se lee contestado en el buscador, y la pagina sigue en primera pagina con bastante menos CTR del que el sitio saca en esa posicion. Vuelve la pregunta, ahora en 43 caracteres sin la marca ('Me certifique: cuanto cobro y desde que dia'), asi que no reabre el pozo de titulos de guideSnippetBudget. La descripcion, que ya contesta con el 70 %, el cuarto dia y el tope, no se toca, ni el cuerpo, la URL, los enlaces o los anuncios. Medir por porcion de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
+    },
+    {
+      "id": "casas-habilitadas-bcu-pagina-nueva",
+      "shippedOn": "2026-12-11",
+      "routes": ["/casas-de-cambio-habilitadas-bcu"],
+      "queries": [
+        "casas de cambio habilitadas",
+        "casas de cambio habilitadas bcu",
+        "lista de casas de cambio bcu",
+        "empresas de servicios financieros uruguay",
+        "registro bcu casas de cambio"
+      ],
+      "hypothesis": "Pagina nueva. El sitio compara la pizarra de las casas que publican su precio, pero el universo de quienes pueden cambiar moneda lo fija el Banco Central en dos listas (casas de cambio y empresas de servicios financieros) que ninguna pagina del sitio mostraba enteras. El job currency-bcu-registry las lee a diario con sus sucursales y lleva el libro de altas, bajas, aperturas, cierres y mudanzas; la pagina muestra el registro completo, marca cuales cotizan en el sitio y cuales no (con direccion, telefono, ficha del BCU y lo averiguado a mano) y los cambios con su fecha. Sin lectura del registro dice que no la hay y no publica ceros. Entra con un enlace de contexto desde /casas-de-cambio (seccion de regulacion) y desde /mapa, que no tienen ventana de medicion abierta. Pagina nueva: el antes es cero; se mira si entra al indice, con que consultas y en que posicion a 28 dias, sin el dia del deploy."
     }
   ]
 }

@@ -86,6 +86,11 @@
           @map-point="setLocation"
         />
         <p class="text-caption mt-1 mb-0">{{ t('map.tapMapHint') }}</p>
+        <p class="text-caption mt-1 mb-0">
+          <NuxtLink to="/casas-de-cambio-habilitadas-bcu" class="cu-link">
+            {{ t('map.registryHint') }}
+          </NuxtLink>
+        </p>
       </v-col>
       <v-col cols="12" md="4">
         <v-card variant="outlined" class="ranked-panel">

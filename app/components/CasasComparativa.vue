@@ -563,6 +563,11 @@
     <VCard variant="flat" class="casas-section mt-4 pa-5">
       <h2 class="text-h6 font-weight-bold mb-2">{{ c.safetyTitle }}</h2>
       <p v-for="(p, i) in c.safety" :key="i" class="casas-prose">{{ p }}</p>
+      <p class="casas-prose mb-0">
+        <NuxtLink to="/casas-de-cambio-habilitadas-bcu" class="cu-link">
+          {{ c.safetyRegistryLink }}
+        </NuxtLink>
+      </p>
     </VCard>
 
     <!-- Department index: one link per department, so every /dolar/<dept> page

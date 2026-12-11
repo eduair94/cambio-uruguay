@@ -185,6 +185,11 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/casas-de-cambio-en-el-interior-uruguay',
       },
       {
+        label: 'Casas de cambio habilitadas por el BCU',
+        description: 'El registro del Banco Central entero, con las que no publican su cotización.',
+        to: '/casas-de-cambio-habilitadas-bcu',
+      },
+      {
         label: 'Dónde conseguir monedas',
         // «y qué cobran» prometía un precio que la página no publica porque no existe: nadie cobra
         // por darte sencillo, lo que decide es el stock de moneda fraccionaria de cada sucursal y
