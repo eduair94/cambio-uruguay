@@ -199,7 +199,7 @@
           <s class="sin-publicidad__was"><span class="d-sr-only">antes </span>{{ monthlyWas }}</s>
           {{ founderPriceText }} al mes
         </h2>
-        <ul class="sin-publicidad__founder-list">
+        <ul class="cu-list-reset sin-publicidad__founder-list">
           <li>
             <VIcon color="success" size="18" aria-hidden="true">mdi-check</VIcon>
             <span
@@ -1184,7 +1184,7 @@ watch(
 
 .sin-publicidad__founder-eyebrow {
   margin: 0;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -1206,9 +1206,6 @@ watch(
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .sin-publicidad__founder-list li {
