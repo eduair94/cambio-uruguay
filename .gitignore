@@ -74,6 +74,9 @@ ga4_key.json
 proxy.txt
 dolarahora_session.json
 dolarahora_refresh_token
+# Brevo contacts key of the promotional list (written by deploy-backend.sh from CI)
+/brevo_api_key
+/brevo_api_key.*
 # Recipients of the monthly creator report (written by deploy-backend.sh from CI, docs/app/CREATOR_REPORT.md)
 /creator_report.json
 /creator_report.json.*

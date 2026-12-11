@@ -1,7 +1,7 @@
 // Tarea Nitro, cada 30 minutos: la lista de promociones de Brevo sigue a los permisos guardados
 // (models/MarketingConsent.ts). Sube SÓLO direcciones con permiso vigente, saca las que lo
-// retiraron y aprende las bajas hechas desde el enlace de una campaña de Brevo. Inerte sin
-// BREVO_API_KEY y BREVO_MARKETING_LIST_ID (server/utils/brevo.ts).
+// retiraron y aprende las bajas hechas desde el enlace de una campaña de Brevo. Inerte sin la clave
+// (el archivo `brevo_api_key` que deja la CI, o BREVO_API_KEY; server/utils/brevo.ts).
 //
 // Corre en los dos workers: cada cambio es idempotente (agregar dos veces deja el contacto igual,
 // sacar dos veces también) y `brevoState` sólo se escribe después de que Brevo contestó.
@@ -10,6 +10,7 @@ import {
   brevoAddToList,
   brevoBlocklistedSince,
   brevoConfig,
+  brevoEnsureAttributes,
   brevoRemoveFromList,
 } from '../../utils/brevo'
 import { connectDb } from '../../utils/db'
@@ -23,7 +24,7 @@ export default defineTask({
     description: 'Keep the Brevo promotional list equal to the stored email permissions',
   },
   async run() {
-    const cfg = brevoConfig()
+    const cfg = await brevoConfig()
     if (!cfg) return { result: 'brevo-off' }
     await connectDb()
 
@@ -61,6 +62,7 @@ export default defineTask({
       .limit(BATCH)
       .lean()
     let added = 0
+    if (joining.length) await brevoEnsureAttributes(cfg)
     for (const d of joining) {
       try {
         await brevoAddToList(cfg, d.email, {

@@ -84,33 +84,44 @@ fi
 # Secrets that CI delivers on stdin (since 2026-12-08). The forced command of the CI deploy key
 # (ci-deploy-gate on the server) only lets this exact script run, so a credential cannot travel as
 # a separate ssh command; it comes in the script's own stdin, one `NAME=value` line, and is written
-# to a gitignored file in the repo root, 0600, atomically, never echoed. Today only the Firebase
-# refresh token of the DólarAhora scraping account (GitHub secret DOLAR_AHORA_REFRESH_TOKEN, read
-# by classes/cambios/dolarahora.ts from `dolarahora_refresh_token`), and the recipients of the
-# monthly creator report (GitHub secret CREATOR_REPORT_CONFIG = base64 of the JSON, written to
-# `creator_report.json`, read by classes/creatorreport/recipients.ts; see docs/app/CREATOR_REPORT.md).
-# Run by hand from a terminal, the `read` gives up after 10 s and nothing changes.
+# to a gitignored file in the repo root, 0600, atomically, never echoed:
+# - DOLAR_AHORA_REFRESH_TOKEN → `dolarahora_refresh_token`, the Firebase refresh token of the
+#   DólarAhora scraping account (classes/cambios/dolarahora.ts).
+# - CREATOR_REPORT_CONFIG (base64 of the JSON) → `creator_report.json`, the recipients of the
+#   monthly creator report (classes/creatorreport/recipients.ts; docs/app/CREATOR_REPORT.md).
+# - BREVO_API_KEY → `brevo_api_key`, the contacts-only key of the promotional list, read at
+#   runtime by the app (app/server/utils/brevo.ts; docs/app/USUARIOS_Y_APORTES.md).
+# Run by hand from a terminal, the `read` gives up after 10 s and nothing changes. A change to this
+# block takes effect on the deploy AFTER the one that ships it (bash already read the old copy).
+
+# write_ci_secret <file name> <content>: atomic 0600 write, skipped when the content is the same.
+write_ci_secret() {
+  local name="$1" content="$2" file tmp
+  file="$REPO_DIR/$1"
+  if [ -f "$file" ] && [ "$(cat "$file")" = "$content" ]; then
+    log "$name unchanged"
+    return
+  fi
+  tmp="$(umask 077 && mktemp "$file.XXXXXX")"
+  printf '%s\n' "$content" > "$tmp"
+  chmod 600 "$tmp"
+  mv -f "$tmp" "$file"
+  log "$name updated from CI"
+}
+
 if [ ! -t 0 ]; then
   while IFS= read -r -t 10 secret_line; do
     case "$secret_line" in
       DOLAR_AHORA_REFRESH_TOKEN=*)
         secret_value="${secret_line#DOLAR_AHORA_REFRESH_TOKEN=}"
-        secret_file="$REPO_DIR/dolarahora_refresh_token"
-        if [[ ! "$secret_value" =~ ^[A-Za-z0-9_-]{20,}$ ]]; then
-          log "DOLAR_AHORA_REFRESH_TOKEN from CI does not look like a refresh token; left unchanged"
-        elif [ -f "$secret_file" ] && [ "$(cat "$secret_file")" = "$secret_value" ]; then
-          log "dolarahora_refresh_token unchanged"
+        if [[ "$secret_value" =~ ^[A-Za-z0-9_-]{20,}$ ]]; then
+          write_ci_secret dolarahora_refresh_token "$secret_value"
         else
-          secret_tmp="$(umask 077 && mktemp "$secret_file.XXXXXX")"
-          printf '%s\n' "$secret_value" > "$secret_tmp"
-          chmod 600 "$secret_tmp"
-          mv -f "$secret_tmp" "$secret_file"
-          log "dolarahora_refresh_token updated from CI"
+          log "DOLAR_AHORA_REFRESH_TOKEN from CI does not look like a refresh token; left unchanged"
         fi
         ;;
       CREATOR_REPORT_CONFIG=*)
         secret_value="${secret_line#CREATOR_REPORT_CONFIG=}"
-        secret_file="$REPO_DIR/creator_report.json"
         secret_json=""
         # Base64 of a JSON object with a `recipients` object; anything else leaves the file alone.
         if [[ "$secret_value" =~ ^[A-Za-z0-9+/]{16,}={0,2}$ ]]; then
@@ -128,21 +139,23 @@ if [ ! -t 0 ]; then
             });
           ' 2>/dev/null)" || secret_json=""
         fi
-        if [ -z "$secret_json" ]; then
-          log "CREATOR_REPORT_CONFIG from CI is not base64 of a JSON with a recipients object; left unchanged"
-        elif [ -f "$secret_file" ] && [ "$(cat "$secret_file")" = "$secret_json" ]; then
-          log "creator_report.json unchanged"
+        if [ -n "$secret_json" ]; then
+          write_ci_secret creator_report.json "$secret_json"
         else
-          secret_tmp="$(umask 077 && mktemp "$secret_file.XXXXXX")"
-          printf '%s\n' "$secret_json" > "$secret_tmp"
-          chmod 600 "$secret_tmp"
-          mv -f "$secret_tmp" "$secret_file"
-          log "creator_report.json updated from CI"
+          log "CREATOR_REPORT_CONFIG from CI is not base64 of a JSON with a recipients object; left unchanged"
+        fi
+        ;;
+      BREVO_API_KEY=*)
+        secret_value="${secret_line#BREVO_API_KEY=}"
+        if [[ "$secret_value" =~ ^xkeysib-[A-Za-z0-9-]{20,}$ ]]; then
+          write_ci_secret brevo_api_key "$secret_value"
+        else
+          log "BREVO_API_KEY from CI does not look like a Brevo API key; left unchanged"
         fi
         ;;
     esac
   done || true
-  unset secret_line secret_value secret_file secret_tmp secret_json
+  unset secret_line secret_value secret_json
 fi
 
 cd "$REPO_DIR"
