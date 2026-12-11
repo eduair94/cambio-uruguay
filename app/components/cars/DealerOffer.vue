@@ -144,6 +144,7 @@ import {
   carDamageText,
   carDealerFitColor,
   carDealerGapText,
+  carDealerNoOfferReason,
   carDealerOfferSentence,
   carDealerOfferSteps,
   type CarDealerOfferBasis,
@@ -188,15 +189,11 @@ const steps = computed(() => (offer.value ? carDealerOfferSteps(offer.value) : [
 const gapText = computed(() => carDealerGapText(offer.value?.gap ?? 0))
 const fitColor = computed(() => (offer.value ? carDealerFitColor(offer.value.fit) : undefined))
 
-const noOfferReason = computed(() => {
-  if (!props.car)
-    return `No hay avisos suficientes del ${props.seller?.model ?? 'modelo'} de ese año para estimarlo.`
-  if (props.car.risks.length || props.car.flags.length)
-    return 'Este aviso declara algo (deuda, papeles, choque…) que cambia lo que vale según cuánto sea, y eso no está en el aviso: no se estima un número.'
-  if (props.car.currencyInferred)
-    return 'El aviso no dice en qué moneda está el precio: no se estima un número.'
-  return `No hay avisos suficientes del ${props.car.brand} ${props.car.model} ${props.car.year} para estimarlo.`
-})
+const noOfferReason = computed(() =>
+  props.car
+    ? carDealerNoOfferReason(props.car)
+    : `No hay avisos suficientes del ${props.seller?.model ?? 'modelo'} de ese año para estimarlo.`
+)
 
 const damageText = carDamageText
 
