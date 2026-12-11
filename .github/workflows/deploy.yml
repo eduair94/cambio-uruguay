@@ -179,7 +179,17 @@ jobs:
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           # Pin the host key (TOFU on first run) so the SSH session can't be MITM'd.
-          ssh-keyscan -p "$PORT" -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          # Retried: right after joining the tailnet the server can take a few seconds to accept
+          # the new node's connections (2026-12-11 a scan 2 s after `tailscale up` timed out).
+          for attempt in 1 2 3 4 5 6; do
+            if ssh-keyscan -T 10 -p "$PORT" -H "$HOST" > ~/.ssh/known_hosts.scan 2>/dev/null \
+              && [ -s ~/.ssh/known_hosts.scan ]; then
+              cat ~/.ssh/known_hosts.scan >> ~/.ssh/known_hosts && rm -f ~/.ssh/known_hosts.scan
+              break
+            fi
+            if [ "$attempt" -eq 6 ]; then echo "::error::ssh-keyscan of the server failed 6 times"; exit 1; fi
+            sleep 5
+          done
           # One alias for the steps below, so none of them repeats host, port, user or key.
           printf 'Host prod\n  HostName %s\n  Port %s\n  User %s\n  IdentityFile ~/.ssh/deploy_key\n  IdentitiesOnly yes\n  ServerAliveInterval 30\n' \
             "$HOST" "$PORT" "$DEPLOY_USER" > ~/.ssh/config
@@ -686,7 +696,17 @@ jobs:
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           # Pin the host key (TOFU on first run) so the SSH session can't be MITM'd.
-          ssh-keyscan -p "$PORT" -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          # Retried: right after joining the tailnet the server can take a few seconds to accept
+          # the new node's connections (2026-12-11 a scan 2 s after `tailscale up` timed out).
+          for attempt in 1 2 3 4 5 6; do
+            if ssh-keyscan -T 10 -p "$PORT" -H "$HOST" > ~/.ssh/known_hosts.scan 2>/dev/null \
+              && [ -s ~/.ssh/known_hosts.scan ]; then
+              cat ~/.ssh/known_hosts.scan >> ~/.ssh/known_hosts && rm -f ~/.ssh/known_hosts.scan
+              break
+            fi
+            if [ "$attempt" -eq 6 ]; then echo "::error::ssh-keyscan of the server failed 6 times"; exit 1; fi
+            sleep 5
+          done
 
           # deploy-backend.sh pulls main, builds into a staging dir, atomically
           # swaps dist/ and rolling-`pm2 reload`s currency-server — the live API
