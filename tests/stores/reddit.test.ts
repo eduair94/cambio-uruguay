@@ -1116,6 +1116,26 @@ describe("shared listing for incremental runs", () => {
     expect(canReadReddit(null, sources)).toBe(true);
   });
 
+  it("pauses only the finished stores whose cursor is past where an incomplete listing stopped", async () => {
+    // 2026-12-11: one stale cursor started the listing 45 days back, Arctic Shift timed out two weeks
+    // in, and the stores read up to yesterday could not advance; they were counted as "sources down"
+    // and the night exited 1. They wait now; the stale store still reads what the listing reached.
+    const { canReadReddit, fetchRedditIncrement } = await freshReddit();
+    const stale = doneCursor(NOW - 44 * DAY);
+    const fresh = doneCursor(NOW - 1 * DAY);
+    const listing = { fromUtc: NOW - 45 * DAY, untilUtc: NOW - 31 * DAY, complete: false, rows: [] };
+    const sources = { listingFromUtc: NOW - 45 * DAY, listing, searchUp: false, searchDetail: "Timeout" };
+
+    expect(canReadReddit(stale, sources)).toBe(true);
+    expect(canReadReddit(fresh, sources)).toBe(false);
+    expect(canReadReddit(fresh, { ...sources, listing: { ...listing, complete: true, untilUtc: NOW } })).toBe(true);
+
+    const advanced = await fetchRedditIncrement(STORE_BY_KEY.get("tushop")!, stale, NOW, { calls: 900 }, undefined, listing);
+    expect(advanced!.cursor.checkedUntilUtc).toBe(NOW - 31 * DAY);
+    const stuck = await fetchRedditIncrement(STORE_BY_KEY.get("tushop")!, fresh, NOW, { calls: 900 }, undefined, listing);
+    expect(stuck).toBeUndefined();
+  });
+
   it("searches only the part before the listing for a cursor older than the cap, then takes the rest from the listing", async () => {
     const { fetchRedditListing, fetchRedditIncrement } = await freshReddit();
     const old = doneCursor(NOW - 60 * DAY);

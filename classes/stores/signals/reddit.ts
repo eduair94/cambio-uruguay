@@ -809,11 +809,17 @@ export async function prepareRedditRun(
 
 /**
  * Whether this run can read a store's Reddit at all: one that needs text search waits while search is
- * down; one the listing covers waits while the listing could not be read. Either way its stored
+ * down; one the listing covers waits while the listing could not be read, or stopped short before
+ * this store's own cursor (2026-12-11: one stale cursor started the listing 45 days back, Arctic
+ * Shift timed out two weeks in, and every store already read up to yesterday "did not advance", so
+ * the sources-down guard exited 1 although nothing of ours had failed). Either way its stored
  * mentions, cursor and signal stay as they were, and the next run asks again.
  */
 export function canReadReddit(cursor: RedditCursor | null, sources: RedditRunSources): boolean {
-  return needsRedditSearch(cursor, sources.listingFromUtc) ? sources.searchUp : sources.listing !== undefined;
+  if (needsRedditSearch(cursor, sources.listingFromUtc)) return sources.searchUp;
+  const { listing } = sources;
+  if (!listing) return false;
+  return listing.complete || listing.untilUtc > cursor!.checkedUntilUtc;
 }
 
 /**
