@@ -1,4 +1,48 @@
 {
   "note": "Lo que el BCU no dice de cada agente de cambio habilitado: marca comercial, redes, si publica cotización y dónde, y si sigue abierto. Lo mantiene la tarea programada «Casas-Cambio-Guardian» (scripts/agente-casas/prompt.md) con fuentes públicas; cada entrada lleva la fecha en que se verificó. La clave es el número de institución del BCU (nroinst).",
-  "entries": {}
+  "entries": {
+    "2360": {
+      "brand": "Cambio Galimir",
+      "website": "https://cambiogalimir.com/",
+      "googleMaps": "https://www.google.com/maps/place/Cambio+Galimir/@-33.5184641,-56.8963735,17z",
+      "ratesSource": "none",
+      "status": "operating",
+      "checkedAt": "2026-12-11",
+      "notes": "Su web (11/12/2026) da horario L a V 8-19 y S 8-12 en Alfredo J. Puig 683; la ficha del BCU sigue con el aviso de cierre de marzo de 2021. El recuadro de cotizaciones de la web es el widget del BROU (con eBROU), no una pizarra propia."
+    },
+    "2366": {
+      "brand": "Cambio Central",
+      "facebook": "https://www.facebook.com/cambiocentralMinas",
+      "googleMaps": "https://www.google.com/maps/place/Redpagos+y+Cambio+Central+25+de+Mayo/@-34.3765863,-55.2366764,17z",
+      "ratesSource": "none",
+      "status": "operating",
+      "checkedAt": "2026-12-11",
+      "notes": "Google Maps (11/12/2026) la muestra abierta como «Redpagos y Cambio Central» en 25 de Mayo 559, Minas. La web sólo responde por http y su página de cotizaciones embebe un servicio externo que no contesta; en Facebook no se vio pizarra."
+    },
+    "2501": {
+      "brand": "Cambio del Litoral",
+      "website": "https://www.cambiodellitoral.com.uy/",
+      "googleMaps": "https://www.google.com/maps/place/Cambio+del+Litoral/@-30.2606701,-57.6018261,17z",
+      "ratesSource": "none",
+      "status": "operating",
+      "checkedAt": "2026-12-11",
+      "notes": "Su web (11/12/2026) lista la casa central de Bella Unión y la sucursal Salto «Fanáticos» (Uruguay 508), con cambio, Western Union y pago de facturas; no publica cotización."
+    },
+    "2554": {
+      "brand": "Cambio Fagalde",
+      "googleMaps": "https://www.google.com/maps/search/Cambio+Fagalde+Paysand%C3%BA",
+      "ratesSource": "none",
+      "status": "operating",
+      "checkedAt": "2026-12-11",
+      "notes": "El dominio que declara el BCU (cambiofagalde.com.uy) no resuelve (11/12/2026). Google Maps la muestra abierta en Av. España 1618 y en Treinta y Tres Orientales 950, Paysandú; el BCU lista 18 de Julio 1004, Av. España 1614 y Mercedes."
+    },
+    "2692": {
+      "brand": "Cambio Centro",
+      "facebook": "https://www.facebook.com/profile.php?id=100057331643323",
+      "ratesSource": "none",
+      "status": "operating",
+      "checkedAt": "2026-12-11",
+      "notes": "Google Maps (11/12/2026) la muestra abierta en Melo; atiende junto a Redpagos en Aparicio Saravia 676. La web sólo responde por http y su recuadro de cotizaciones embebe un servicio externo que no contesta; en Facebook no se vio pizarra."
+    }
+  }
 }
