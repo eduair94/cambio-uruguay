@@ -20,7 +20,10 @@ export interface RegistryResearch {
   ratesUrl?: string;
   /** `not_retail`: habilitada pero no atiende al público (sólo empresas, remesas, etc.). */
   status: OperatingState;
-  /** Origen del sitio que ya la sigue con otro número de institución, si es el caso. */
+  /**
+   * Origen del sitio que ya la sigue con otro número de institución, si es el caso; o el que la
+   * siguió, cuando `status: "closed"` (ver `closedResearchOrigins`).
+   */
   origin?: string;
   checkedAt: string;
   notes?: string;
@@ -55,4 +58,20 @@ export function loadResearch(): Record<string, RegistryResearch> {
     if (researchErrors(nroinst, entry).length === 0) out[nroinst] = entry as RegistryResearch;
   }
   return out;
+}
+
+/**
+ * Negocios que la investigación dio por CERRADOS (con fuente en `notes`) y cuyo origen ya no tiene
+ * scraper activo: el job del registro saca sus sucursales del mapa. Es la única vía para retirar una
+ * casa que ya no figura en ninguna lista del BCU, porque la reconciliación sólo ve las listadas.
+ * Regla del dueño (11/12/2026): faltar en el BCU no alcanza —puede estar con otro nombre—; se apaga
+ * sólo si el negocio dejó de existir. Un origen con pizarra activa nunca se retira por acá.
+ */
+export function closedResearchOrigins(
+  research: Record<string, RegistryResearch>,
+  activeOrigins: ReadonlySet<string>
+): Array<{ nroinst: string; origin: string }> {
+  return Object.entries(research)
+    .filter(([, r]) => r.status === "closed" && !!r.origin && !activeOrigins.has(r.origin))
+    .map(([nroinst, r]) => ({ nroinst, origin: r.origin as string }));
 }

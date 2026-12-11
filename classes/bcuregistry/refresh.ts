@@ -12,6 +12,7 @@ import { locationOrigins, origins } from "../origins";
 import { diffRegistry, isListComplete, type FetchedInstitution, type StoredBranch } from "./diff";
 import { bcuRegistryClient, fetchBranches, fetchInstitution, fetchRegistryList, institutionUrl, REGISTRY_LISTS, sleep } from "./fetch";
 import { geocodeBranch } from "./geocode";
+import { closedResearchOrigins, loadResearch } from "./research";
 import type { BranchDetail, RegistryCategory } from "./parse";
 import { appendEvents, loadInstitutions, loadRegistryMeta, saveInstitutions, saveRegistryMeta, type RegistryMeta, type StoredInstitutionDoc } from "./store";
 
@@ -173,6 +174,20 @@ export async function refreshRegistry(opts: RefreshOptions = {}): Promise<Regist
         } catch (e) {
           trackedSynced.push({ origin, active: 0, closed: 0, error: (e as Error).message });
         }
+      }
+    }
+  }
+
+  // Negocios que la investigación dio por cerrados (sin scraper activo): fuera del mapa.
+  if (opts.syncTracked !== false && !opts.dryRun) {
+    const { cambio_info } = await import("../cambioInfo");
+    for (const { nroinst, origin } of closedResearchOrigins(loadResearch(), new Set(Object.keys(origins)))) {
+      try {
+        const closed = await cambio_info.retireOriginBranches(origin, "research", institutionUrl(nroinst));
+        if (closed > 0) log(`${origin}: ${closed} sucursal(es) fuera del mapa (negocio cerrado según research.json)`);
+        trackedSynced.push({ origin, active: 0, closed });
+      } catch (e) {
+        trackedSynced.push({ origin, active: 0, closed: 0, error: (e as Error).message });
       }
     }
   }

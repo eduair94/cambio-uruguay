@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 import { buildRegistryResponse } from "../../classes/bcuregistry/api";
 import { acceptBranchGeocode, branchGeocodeQuery, geocodeBranch } from "../../classes/bcuregistry/geocode";
 import data from "../../classes/bcuregistry/research.json";
-import { researchErrors } from "../../classes/bcuregistry/research";
+import { closedResearchOrigins, loadResearch, researchErrors, type RegistryResearch } from "../../classes/bcuregistry/research";
+import { origins } from "../../classes/origins";
 import type { StoredInstitutionDoc } from "../../classes/bcuregistry/store";
 
 const ROOT = path.join(__dirname, "../..");
@@ -62,6 +63,21 @@ describe("research.json", () => {
     expect(researchErrors("2360", { ratesSource: "none", status: "operating", checkedAt: "2026-12-11", website: "http://x.com" })).toHaveLength(1);
     expect(researchErrors("abc", { ratesSource: "none", status: "operating", checkedAt: "2026-12-11" })).toHaveLength(1);
     expect(researchErrors("2360", { ratesSource: "none", status: "operating", checkedAt: "2026-12-11" })).toEqual([]);
+  });
+
+  it("sólo saca del mapa negocios cerrados sin pizarra activa", () => {
+    const base = { ratesSource: "none", checkedAt: "2026-12-11" } as const;
+    const research: Record<string, RegistryResearch> = {
+      "1": { ...base, status: "closed", origin: "cerrada" },
+      "2": { ...base, status: "closed", origin: "con_pizarra" },
+      "3": { ...base, status: "closed" },
+      "4": { ...base, status: "unknown", origin: "dudosa" },
+    };
+    expect(closedResearchOrigins(research, new Set(["con_pizarra"]))).toEqual([{ nroinst: "1", origin: "cerrada" }]);
+  });
+
+  it("Pampex (cerrada, sin scraper) es la única que hoy sale del mapa por research.json", () => {
+    expect(closedResearchOrigins(loadResearch(), new Set(Object.keys(origins)))).toEqual([{ nroinst: "2948", origin: "cambio_pampex" }]);
   });
 });
 

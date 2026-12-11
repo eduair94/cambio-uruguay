@@ -32,6 +32,8 @@ Hasta este job, `bcu_suc` (lo que dibuja `/mapa` y las páginas de sucursales) s
 
 **Lo que ya salió del registro (11/12/2026).** De las 20 instituciones habilitadas que el sitio no seguía, siete publican su pizarra en HTML y pasaron a ser orígenes con cotización: Iberia (2470), Delta (2564), Monex (2450), Nixus (2587), Brimar (2460), Bacacay (2575) y VAL (2556), las siete sobre el lector común `classes/cambios/board.ts`. Avenida (2582) tiene un recuadro de cotización que no se mueve con el mercado y no se publica; las otras doce no publican pizarra legible (`research.json`). Sus sucursales entran al mapa en la corrida siguiente de `currency-bcu-registry`, que reconcilia `bcu_suc` por origen.
 
+**Un negocio cerrado sale del mapa por `research.json`, no por faltar en el BCU.** La reconciliación sólo ve a las instituciones listadas, así que una casa que salió de las listas dejaba su sucursal dibujada para siempre (Cambio Pampex, Gabriel Pereira 3150, hasta el 11/12/2026). Faltar en el BCU no prueba nada —puede estar habilitada con otro nombre, como la sucursal de Baluma que figura como «Cambio Enjoy»—, así que la regla es la del dueño: se apaga sólo si el negocio dejó de existir, con la fuente en `notes`. Una entrada con `status: "closed"` y `origin` hace que `currency-bcu-registry` pase a `status: 0` (`closedSource: "research"`) todas las sucursales de ese origen, siempre que no tenga scraper activo (`closedResearchOrigins`).
+
 ## Hallazgos de la primera lectura (2026-12-11)
 
 - 11 casas de cambio y 9 empresas de servicios financieros habilitadas que el sitio no seguía.
