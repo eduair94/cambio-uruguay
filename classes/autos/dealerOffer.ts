@@ -17,8 +17,9 @@
 // Un aviso con un riesgo declarado (deuda, papeles, choque, recupero…) no lleva número: lo que vale
 // depende de cuánto es la deuda o qué tan grave el choque, y eso no está en el aviso. Tampoco uno cuyas
 // fotos muestran un daño grave sin una cohorte declarada con qué valuarlo.
-import { EXCLUDING_FLAGS } from "./analyze";
-import { risksOf } from "./riskAnalyze";
+// Sólo módulos puros: el test de paridad del app corre este archivo sin las dependencias de la raíz.
+import { EXCLUDING_FLAGS } from "./normalize";
+import { declaredRisks } from "./risk";
 import type {
   PublicCarDealerFit,
   PublicCarDealerOffer,
@@ -130,7 +131,7 @@ export function createDealerOffer(context: DealerOfferContext): (listing: CarLis
 
   return listing => {
     if (listing.currencyInferred || !(listing.priceUsd > 0)) return null;
-    if (listing.flags.some(flag => EXCLUDING_FLAGS.has(flag)) || risksOf(listing).length) return null;
+    if (listing.flags.some(flag => EXCLUDING_FLAGS.has(flag)) || declaredRisks(listing.title, listing.detail?.description ?? "").length) return null;
     const market = markets.get(listing.marketSlug);
     const cohort = market ? cohortOf(listing, market) : null;
     if (!cohort || !(cohort.row.median >= 1_000)) return null;

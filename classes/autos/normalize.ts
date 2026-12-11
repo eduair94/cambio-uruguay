@@ -201,6 +201,9 @@ function affirmed(text: string, source: string): boolean {
 }
 
 // Plural/gender tolerant on purpose: `rueda\b` never matched "Ruedas" in the chair directory.
+/** Las marcas del texto que sacan a un aviso de toda comparación (oportunidades, mercado, oferta de automotora). */
+export const EXCLUDING_FLAGS: ReadonlySet<CarTextFlag> = new Set<CarTextFlag>(["damaged", "financing", "foreign_plate", "paperwork", "price_mismatch", "recovered"]);
+
 const DESCRIPTION_FLAGS: ReadonlyArray<[CarTextFlag, string]> = [
   // 2026-09-17: the largest gaps of the first live run were damaged cars this used to miss —
   // "SIN AIRBAGS POR SINIESTRO. El choque fue de atras", "NO tiene los airbags", "puertas para repararla".
