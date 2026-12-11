@@ -4,6 +4,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   buildVideosSnapshot,
+  isTransientFeedError,
   MAX_AGE_DAYS,
   scoreVideo,
   snapshotIsEmpty,
@@ -57,7 +58,13 @@ const fixtures = vi.hoisted(() => {
       blurb: "No responde.",
     },
   ];
-  return { channels, feeds: new Map<string, ChannelFeed | Error>() };
+  return {
+    channels,
+    feeds: new Map<string, ChannelFeed | Error>(),
+    // One answer per call, in order, before falling back to `feeds`: a feed that fails and then recovers.
+    sequences: new Map<string, Array<ChannelFeed | Error>>(),
+    calls: new Map<string, number>(),
+  };
 });
 
 const feeds = fixtures.feeds;
@@ -69,7 +76,9 @@ vi.mock("../../classes/videos/sources", async importOriginal => {
   return {
     ...actual,
     fetchChannelFeed: vi.fn(async (channelId: string) => {
-      const entry = fixtures.feeds.get(channelId);
+      fixtures.calls.set(channelId, (fixtures.calls.get(channelId) ?? 0) + 1);
+      const queued = fixtures.sequences.get(channelId);
+      const entry = queued && queued.length > 0 ? queued.shift() : fixtures.feeds.get(channelId);
       if (!entry) throw new Error("sin fixture");
       if (entry instanceof Error) throw entry;
       return entry;
@@ -100,6 +109,8 @@ function feed(name: string, videos: RawVideo[]): ChannelFeed {
 
 beforeEach(() => {
   feeds.clear();
+  fixtures.sequences.clear();
+  fixtures.calls.clear();
   feeds.set("UCecon", feed("Economía UY", []));
   feeds.set("UCtele", feed("Informativo", []));
   feeds.set("UCcaido", new Error("HTTP 404"));
@@ -186,6 +197,31 @@ describe("buildVideosSnapshot", () => {
     expect(snap.counts.channelsOk).toBe(2);
   });
 
+  it("retries a feed that answered 503 and publishes it when the retry works", async () => {
+    // BACKEND-27, 2026-12-11 07:26 UTC: YouTube's Atom feeds answered 503 to 35 of 45 channels at
+    // once, the thin-run guard kept the old snapshot and the job exited 1. One more pass recovers them.
+    fixtures.sequences.set("UCecon", [
+      new Error("HTTP 503"),
+      feed("Economía UY", [video({ videoId: "a1", title: "El dólar hoy" })]),
+    ]);
+    const snap = await buildVideosSnapshot(NOW, { retryDelayMs: 0 });
+    expect(fixtures.calls.get("UCecon")).toBe(2);
+    expect(snap.videos.map(v => v.videoId)).toEqual(["a1"]);
+    expect(snap.channels.find(c => c.id === "econ-uy")!.ok).toBe(true);
+  });
+
+  it("does not retry a channel that answered 404", async () => {
+    await buildVideosSnapshot(NOW, { retryDelayMs: 0 });
+    expect(fixtures.calls.get("UCcaido")).toBe(1);
+  });
+
+  it("keeps a channel down when the retry fails too", async () => {
+    feeds.set("UCecon", new Error("HTTP 503"));
+    const snap = await buildVideosSnapshot(NOW, { retryDelayMs: 0 });
+    expect(fixtures.calls.get("UCecon")).toBe(2);
+    expect(snap.channels.find(c => c.id === "econ-uy")!.ok).toBe(false);
+  });
+
   it("trusts the feed's own channel name over the catalogue's", async () => {
     feeds.set("UCecon", feed("Economía UY — Oficial", [video({ videoId: "a1", title: "El dólar hoy" })]));
     const snap = await buildVideosSnapshot(NOW);
@@ -251,6 +287,17 @@ describe("buildVideosSnapshot", () => {
     feeds.set("UCecon", feed("Economía UY", [video({ videoId: "a1", title: "El dólar hoy" })]));
     const snap = await buildVideosSnapshot(NOW);
     expect(snap.videos[0]!.embedUrl).toBe("https://www.youtube.com/embed/a1");
+  });
+});
+
+describe("isTransientFeedError", () => {
+  it("retries overload, rate limit and network failures, never a dead channel", () => {
+    for (const m of ["HTTP 503", "HTTP 500", "HTTP 429", "The operation was aborted due to timeout", "fetch failed"]) {
+      expect(isTransientFeedError(m)).toBe(true);
+    }
+    for (const m of ["HTTP 404", "HTTP 410", "no es un feed Atom", undefined]) {
+      expect(isTransientFeedError(m)).toBe(false);
+    }
   });
 });
 

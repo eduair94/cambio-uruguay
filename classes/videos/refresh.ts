@@ -108,8 +108,45 @@ export function scoreVideo(
   return Math.round((recency + channel + money + topical + local + views) * 100) / 100;
 }
 
-export async function buildVideosSnapshot(now: Date = new Date()): Promise<VideosSnapshot> {
+/**
+ * A feed failure worth one more try in the same run.
+ *
+ * YouTube's Atom feeds answer 503 to most channels for a few minutes at a time (11-27, 11-28,
+ * 12-09 and 12-11, always around 04-07 UTC: 32 to 43 of 46 channels at once), and the next hourly
+ * run reads them all again. Without a second pass the thin-run guard keeps the old snapshot and the
+ * job exits 1, so the list and the video feed wait an hour. A 404 or a page without `<feed>` is a
+ * dead channel, not a hiccup, and is not retried.
+ */
+export function isTransientFeedError(message: string | undefined): boolean {
+  if (!message) return false;
+  return /^HTTP (?:429|5\d\d)$/.test(message) || /timeout|aborted|fetch failed|ECONNRESET/i.test(message);
+}
+
+/** Pause before the second pass. Long enough to outlast a short burst, short of the hourly slot. */
+const RETRY_DELAY_MS = 45_000;
+
+export async function buildVideosSnapshot(
+  now: Date = new Date(),
+  { retryDelayMs = RETRY_DELAY_MS }: { retryDelayMs?: number } = {}
+): Promise<VideosSnapshot> {
   const results = await pool(VIDEO_CHANNELS, CONCURRENCY, readChannel);
+  const transient = results
+    .map((result, index) => ({ result, index }))
+    .filter(({ result }) => isTransientFeedError(result.error));
+  if (transient.length > 0) {
+    console.warn(`[videos] ${transient.length} canales con falla pasajera; reintento en ${Math.round(retryDelayMs / 1000)} s`);
+    if (retryDelayMs > 0) await new Promise(resolve => setTimeout(resolve, retryDelayMs));
+    const retried = await pool(
+      transient.map(({ result }) => result.channel),
+      2,
+      readChannel
+    );
+    retried.forEach((result, i) => {
+      results[transient[i]!.index] = result;
+    });
+    const recovered = retried.filter(result => !result.error).length;
+    console.warn(`[videos] reintento: ${recovered}/${transient.length} canales respondieron`);
+  }
   const cutoff = now.getTime() - MAX_AGE_DAYS * 86_400_000;
 
   const seenIds = new Set<string>();
