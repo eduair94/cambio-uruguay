@@ -210,17 +210,25 @@ Las automotoras publican el mismo auto en su web, en ML y en Facebook (multiavis
 Mismo modelo y año, km a ±max(500, 1 %) y precio en dólares a ±3 % ⇒ queda una sola fila: ML, después
 las webs, después Facebook. Los descartes se cuentan por fuente en `carcatalogmetas.meta.sources`.
 
-**Copias dentro de Facebook (2026-12-11).** Una automotora vuelve a publicar el mismo auto cada pocos
-días (Marketplace sube lo nuevo) y la copia vieja sigue viva: un Saveiro Cross aparecía tres veces y
-contaba tres veces en su cohorte (65 grupos, 80 filas de más sobre 4.101 autos de Facebook
-publicados). Facebook no da id de vendedor y recomprime cada foto, así que la copia es el TEXTO
-(`facebookCopies` en `classes/autos/dedupe.ts`): el mismo título palabra por palabra, el mismo precio
-y moneda, el mismo modelo y año, el mismo departamento (y barrio si los dos lo dicen) y ningún
-kilometraje que no coincida. Un título de menos de tres palabras («Peugeot 208») lo escriben también
-desconocidos: ahí hacen falta los dos kilometrajes, iguales. Queda la copia más vieja entre las que se
-vieron el último día (su enlace es el que ya circula) con la primera vez que se vio el grupo: volver a
-publicar no hace nuevo a un auto. Simulado sobre lo publicado ese día: 74 copias unidas. Se cuentan
-como descartes de Facebook en la misma cobertura.
+**Copias de un mismo vendedor (2026-12-11).** Un vendedor vuelve a publicar el mismo auto (Marketplace
+sube lo nuevo) y la copia vieja sigue viva: un Saveiro Cross aparecía tres veces y contaba tres veces
+en su cohorte. `advertCopies` (`classes/autos/dedupe.ts`) une dentro de una misma fuente, antes del
+dedupe entre fuentes:
+
+- **Mismo vendedor, mismo modelo y año y el mismo kilometraje exacto** (lectura real, no de relleno,
+  ≥ 1.000): el mismo auto aunque cambien el precio o el título (9 de las 32 copias de Facebook tenían
+  otro precio). Exacto y no ±1 %: en la web de una automotora todos los autos tienen el mismo
+  "vendedor", y a ±1 % un Onix LT azul y un Onix Premier gris eran "un auto". Medido sobre lo publicado:
+  32 copias en Facebook, 109 en Mercado Libre, 1 en Julio, ninguna en las otras webs.
+- **Facebook sin kilometraje**: el mismo título palabra por palabra, el mismo precio y moneda, el mismo
+  departamento (y barrio si los dos lo dicen), un título de tres palabras o más («Peugeot 208» lo
+  escriben también desconocidos) y ningún vendedor distinto. Mismo vendedor solo no alcanza: una
+  automotora tiene un Saveiro a 10.990 y un Saveiro Cross a 15.490, los dos 2018.
+- Dos versiones distintas son dos autos, coincida lo que coincida.
+
+Queda la copia más vieja entre las que se vieron el último día (su enlace es el que ya circula), con la
+primera vez que se vio el grupo: volver a publicar no hace nuevo a un auto. Las copias se cuentan
+como descartes de su fuente en la misma cobertura.
 
 ## Guía de precios de Mercado Libre
 
