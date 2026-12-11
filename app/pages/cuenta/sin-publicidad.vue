@@ -125,6 +125,16 @@
       class="mb-6"
       data-testid="ad-free-subscription"
     >
+      <VChip
+        v-if="sub.founder"
+        size="small"
+        color="primary"
+        variant="flat"
+        prepend-icon="mdi-star"
+        class="mb-2"
+        data-testid="ad-free-founder-badge"
+        >Socio fundador</VChip
+      >
       <div class="font-weight-bold mb-1">
         Aporte mensual: plan {{ PLAN_NAME[sub.plan] }},
         {{ formatAdFreeAmount(sub.amount, sub.currency) }} por mes con
@@ -170,6 +180,74 @@
          (DESIGN.md). A utility on an element whose class also sets that side loses silently;
          tests/unit/utilitySpacingConflict.test.ts catches it. -->
     <div v-else class="sin-publicidad__form">
+      <!-- «Socio fundador», the launch price of the monthly donation (utils/adFree.ts
+           AD_FREE_FOUNDER). The numbers are the server's, counted from real payments, and the
+           close is a fixed date the checkout enforces: true scarcity, a true deadline, the normal
+           price as the anchor and the one true loss (the price holds only while the subscription
+           does). Not for whoever already pays monthly, nor on the way back from a payment. -->
+      <section
+        v-if="founderShown && founder"
+        class="sin-publicidad__founder"
+        aria-labelledby="founder-title"
+        data-testid="ad-free-founder"
+      >
+        <p class="sin-publicidad__founder-eyebrow">
+          Oferta de lanzamiento · {{ founderSpotsText(founder) }}
+        </p>
+        <h2 id="founder-title" class="sin-publicidad__founder-title">
+          Socio fundador: sin anuncios por
+          <s class="sin-publicidad__was"><span class="d-sr-only">antes </span>{{ monthlyWas }}</s>
+          {{ founderPriceText }} al mes
+        </h2>
+        <ul class="sin-publicidad__founder-list">
+          <li>
+            <VIcon color="success" size="18" aria-hidden="true">mdi-check</VIcon>
+            <span
+              >El precio queda congelado mientras sigas aportando. Si lo cancelás y volvés, se paga
+              el precio normal.</span
+            >
+          </li>
+          <li>
+            <VIcon color="success" size="18" aria-hidden="true">mdi-check</VIcon>
+            <span>Lo cancelás cuando quieras desde esta página, con un botón.</span>
+          </li>
+          <li>
+            <VIcon color="success" size="18" aria-hidden="true">mdi-check</VIcon>
+            <span>Tu cuenta queda como socio fundador del sitio.</span>
+          </li>
+        </ul>
+        <VProgressLinear
+          v-if="founder.taken >= FOUNDER_COUNT_SHOWN"
+          :model-value="(founder.taken / founder.spots) * 100"
+          color="primary"
+          height="8"
+          rounded
+          class="sin-publicidad__founder-progress"
+          :aria-label="`${founder.taken} de ${founder.spots} lugares ocupados`"
+        />
+        <p class="sin-publicidad__founder-meta">
+          La oferta {{ founderCloseText(founder.daysLeft) }} (el
+          {{ founderCloseDate(founder.endsAt) }}) o cuando se completen los
+          {{ founder.spots }} lugares.<template v-if="founderJoinedAgo">
+            El último socio fundador se sumó {{ founderJoinedAgo }}.</template
+          >
+        </p>
+        <VBtn
+          v-if="!founderApplies"
+          color="primary"
+          variant="flat"
+          class="text-none sin-publicidad__founder-cta"
+          data-testid="ad-free-founder-choose"
+          @click="chooseFounder"
+        >
+          Quiero ser socio fundador
+        </VBtn>
+        <p v-else class="sin-publicidad__founder-chosen" role="status">
+          <VIcon color="success" size="18" aria-hidden="true">mdi-check-circle</VIcon>
+          Elegiste el precio de socio fundador: elegí el medio de pago y confirmá abajo.
+        </p>
+      </section>
+
       <!-- Two payment media as two pressable tiles (currency + what each accepts): the choice
            reads at a glance and wraps on a phone, which a segmented toggle did not. -->
       <div
@@ -243,12 +321,26 @@
                   class="sin-publicidad__plan-badge"
                   >Recomendado</VChip
                 >
+                <VChip
+                  v-else-if="isFounderPlan(p.id)"
+                  size="small"
+                  color="primary"
+                  variant="tonal"
+                  class="sin-publicidad__plan-badge"
+                  >Precio fundador</VChip
+                >
               </span>
               <span class="sin-publicidad__plan-for">{{ p.for }}</span>
               <span class="sin-publicidad__plan-price">
+                <span v-if="isFounderPlan(p.id)" class="d-sr-only">antes</span>
+                <s v-if="isFounderPlan(p.id)" class="sin-publicidad__was">{{ monthlyWas }}</s>
                 {{ formatAdFreeAmount(planPrice(p.id), limits.currency) }}
               </span>
-              <span v-if="period === 'month'" class="sin-publicidad__plan-month">
+              <span v-if="isFounderPlan(p.id)" class="sin-publicidad__plan-month">
+                por mes · precio de socio fundador, congelado mientras sigas; lo cancelás cuando
+                quieras
+              </span>
+              <span v-else-if="period === 'month'" class="sin-publicidad__plan-month">
                 por mes · se cobra todos los meses, lo cancelás cuando quieras
               </span>
               <span v-else class="sin-publicidad__plan-month">
@@ -434,6 +526,18 @@
             tarjeta la guarda el medio de pago, nunca nosotros.
           </VExpansionPanelText>
         </VExpansionPanel>
+        <VExpansionPanel title="¿Qué es ser socio fundador?">
+          <VExpansionPanelText>
+            El precio de lanzamiento del aporte mensual: el plan Lector a
+            {{ formatAdFreeAmount(AD_FREE_FOUNDER.price.UYU, 'UYU') }} (o
+            {{ formatAdFreeAmount(AD_FREE_FOUNDER.price.USD, 'USD') }}) por mes en vez de
+            {{ formatAdFreeAmount(AD_FREE_MONTHLY_PRICE.lector.UYU, 'UYU') }}, sólo para los
+            primeros {{ AD_FREE_FOUNDER.spots }} y hasta el
+            {{ founderCloseDate(AD_FREE_FOUNDER.endsAt) }}. Un lugar se ocupa con el primer cobro, y
+            el contador de esta página cuenta pagos reales. El precio se mantiene mientras la
+            suscripción siga activa; si la cancelás, un aporte nuevo va al precio normal.
+          </VExpansionPanelText>
+        </VExpansionPanel>
         <VExpansionPanel title="¿Cómo cancelo el aporte mensual?">
           <VExpansionPanelText>
             En esta página, con tu cuenta iniciada: «Dejar de aportar todos los meses». No se te
@@ -503,11 +607,20 @@
 
 <script setup lang="ts">
 import type { AdFreeSummary } from '~/composables/useAdFree'
-import { adFreeItems, monthlyEquivalent } from '~/utils/adFreeFunnel'
+import {
+  adFreeItems,
+  FOUNDER_COUNT_SHOWN,
+  founderCloseDate,
+  founderCloseText,
+  founderSpotsText,
+  joinedAgoText,
+  monthlyEquivalent,
+} from '~/utils/adFreeFunnel'
 import { LEAD_EXPORT_LIMITS } from '~/utils/propertyLeads'
 import { LEAD_ALERT_LIMITS } from '~/utils/leadAlerts'
 import {
   AD_FREE_AMOUNTS,
+  AD_FREE_FOUNDER,
   AD_FREE_MONTHLY_PRICE,
   AD_FREE_MONTHS,
   AD_FREE_PLAN_MIN,
@@ -628,8 +741,28 @@ const plan = ref<AdFreePlan | 'otro'>(planFromQuery(route.query.plan))
 const custom = ref('')
 // `?periodo=mes` comes back from the sign-in a monthly donation asks for (monthlySignIn).
 const period = ref<AdFreePeriod>(route.query.periodo === 'mes' ? 'month' : 'once')
+// ── «Socio fundador» ─────────────────────────────────────────────────────────────────────────
+const { offer: founder, open: founderOpen, reload: reloadFounder } = useFounderOffer()
+/** The Lector card of the monthly prices carries the founder price while the offer is open. */
+const isFounderPlan = (p: AdFreePlan | 'otro') =>
+  founderOpen.value && period.value === 'month' && p === AD_FREE_FOUNDER.plan
+const founderApplies = computed(() => isFounderPlan(plan.value))
+const monthlyWas = computed(() =>
+  formatAdFreeAmount(AD_FREE_MONTHLY_PRICE.lector[limits.value.currency], limits.value.currency)
+)
+const founderPriceText = computed(() =>
+  formatAdFreeAmount(AD_FREE_FOUNDER.price[limits.value.currency], limits.value.currency)
+)
+const founderJoinedAgo = computed(() =>
+  joinedAgoText(founder.value?.lastJoinedAt ?? null, Date.now())
+)
+
 const planPrice = (p: AdFreePlan) =>
-  (period.value === 'month' ? AD_FREE_MONTHLY_PRICE : AD_FREE_PLAN_MIN)[p][limits.value.currency]
+  isFounderPlan(p)
+    ? AD_FREE_FOUNDER.price[limits.value.currency]
+    : (period.value === 'month' ? AD_FREE_MONTHLY_PRICE : AD_FREE_PLAN_MIN)[p][
+        limits.value.currency
+      ]
 watch(provider, () => {
   custom.value = ''
   error.value = ''
@@ -716,6 +849,7 @@ async function start() {
       provider: provider.value,
       amount,
       ...(period.value === 'month' ? { period: 'month' as const } : {}),
+      ...(founderApplies.value ? { founder: true } : {}),
       ...(hasAccount.value && remindIfUnpaid.value ? { remindIfUnpaid: true } : {}),
     }
     const res = hasAccount.value
@@ -732,6 +866,8 @@ async function start() {
   } catch (e: any) {
     error.value =
       e?.data?.statusMessage || e?.statusMessage || 'No pudimos abrir el pago. Probá de nuevo.'
+    // The offer closed while the page was open: read it again, and the card shows the normal price.
+    if ((e?.statusCode ?? e?.response?.status) === 409) void reloadFounder()
     track('ad_free_checkout_error', { payment_type: PROVIDER_LABEL[provider.value].name })
     starting.value = false
   }
@@ -866,6 +1002,24 @@ function monthlySignIn() {
 const liveSubscriptions = computed(() =>
   (summary.value?.subscriptions ?? []).filter(s => s.status === 'active' || s.status === 'paused')
 )
+
+/** The founder block: while it takes founders, not for whoever already pays monthly, and not on
+ * the way back from a payment (the result is what that page is about). */
+const founderShown = computed(
+  () => founderOpen.value && !liveSubscriptions.value.length && returnState.value === 'idle'
+)
+
+/** «Quiero ser socio fundador»: monthly, Lector, founder price, and the pay button in view. */
+function chooseFounder() {
+  period.value = 'month'
+  plan.value = AD_FREE_FOUNDER.plan
+  track('ad_free_founder_choose', {})
+  void nextTick(() => {
+    document
+      .querySelector('[data-testid="ad-free-pay"]')
+      ?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  })
+}
 const cancelTarget = ref('')
 const cancelling = ref(false)
 const cancelError = ref('')
@@ -1018,6 +1172,80 @@ watch(
 }
 
 /* Once or monthly: the two halves share the width, so neither label wraps alone on a phone. */
+.sin-publicidad__founder {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border: 2px solid rgb(var(--v-theme-primary));
+  border-radius: 12px;
+  background: rgba(var(--v-theme-primary), 0.04);
+}
+
+.sin-publicidad__founder-eyebrow {
+  margin: 0;
+  color: rgb(var(--v-theme-primary));
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.sin-publicidad__founder-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.sin-publicidad__was {
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  font-weight: 400;
+}
+
+.sin-publicidad__founder-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sin-publicidad__founder-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.5;
+}
+
+.sin-publicidad__founder-list .v-icon {
+  margin-top: 2px;
+}
+
+.sin-publicidad__founder-progress {
+  max-width: 420px;
+}
+
+.sin-publicidad__founder-meta {
+  margin: 0;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  font-size: 0.9375rem;
+}
+
+.sin-publicidad__founder-cta {
+  align-self: flex-start;
+  min-height: 44px;
+  font-weight: 700;
+}
+
+.sin-publicidad__founder-chosen {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-weight: 600;
+}
+
 .sin-publicidad__period {
   display: flex;
   width: 100%;

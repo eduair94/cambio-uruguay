@@ -16,6 +16,8 @@ export interface AdFreeSubscriptionDoc {
   uid: string
   provider: AdFreeProvider
   plan: AdFreePlan
+  /** A «socio fundador» subscription (utils/adFree.ts AD_FREE_FOUNDER). */
+  founder: boolean
   amount: number
   currency: AdFreeCurrency
   status: SubscriptionStatus
@@ -35,6 +37,7 @@ const AdFreeSubscriptionSchema = new Schema<AdFreeSubscriptionDoc>(
     uid: { type: String, required: true, index: true },
     provider: { type: String, required: true, enum: ['mercadopago', 'paypal'] },
     plan: { type: String, required: true, enum: ['lector', 'completo', 'empresa'] },
+    founder: { type: Boolean, default: false },
     amount: { type: Number, required: true },
     currency: { type: String, required: true, enum: ['UYU', 'USD'] },
     status: {

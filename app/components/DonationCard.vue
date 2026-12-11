@@ -8,8 +8,21 @@
       <div class="donation-actions">
         <!-- The one donation that also buys something: twelve months without ads for the account
              (/cuenta/sin-publicidad). The two below stay as plain tips. -->
+        <!-- While the «socio fundador» launch takes founders, the Spanish home offers it instead:
+             the price and the limit the offer page explains (GET /api/ad-free/founders). -->
         <VBtn
-          v-if="offered && !isDonor"
+          v-if="offered && !isDonor && founderShown"
+          :to="founderUrl"
+          variant="flat"
+          color="primary"
+          prepend-icon="mdi-star-outline"
+          class="donation-link"
+          @click="selectFounder"
+        >
+          Socio fundador: {{ founderPrice }} al mes
+        </VBtn>
+        <VBtn
+          v-else-if="offered && !isDonor"
           :to="localePath('/cuenta/sin-publicidad')"
           variant="flat"
           color="primary"
@@ -59,7 +72,8 @@
 
 <script setup lang="ts">
 import { isExtraLocale } from '~/utils/locales'
-import { adFreeOffered, promotionParams } from '~/utils/adFreeFunnel'
+import { adFreeOffered, founderPromotionParams, promotionParams } from '~/utils/adFreeFunnel'
+import { AD_FREE_FOUNDER, formatAdFreeAmount } from '~/utils/adFree'
 
 const localePath = useLocalePath()
 const { locale } = useI18n()
@@ -76,6 +90,18 @@ const viewer = useAdFreeViewer()
 const isDonor = computed(() => viewer.value === 'free')
 const offered = adFreeOffered(useRuntimeConfig().public.adFree as any)
 const track = useTrack()
+const { founderUrl } = useAdFreeOffer()
+const { open: founderOpen } = useFounderOffer()
+const founderShown = computed(() => founderOpen.value && locale.value === 'es')
+const adFreeConfig = useRuntimeConfig().public.adFree as { mercadopago?: boolean } | undefined
+const founderPrice = computed(() =>
+  adFreeConfig?.mercadopago
+    ? formatAdFreeAmount(AD_FREE_FOUNDER.price.UYU, 'UYU')
+    : formatAdFreeAmount(AD_FREE_FOUNDER.price.USD, 'USD')
+)
+function selectFounder() {
+  track('select_promotion', founderPromotionParams('donation-card'))
+}
 function selectAdFree() {
   track('select_promotion', promotionParams('donation-card'))
 }

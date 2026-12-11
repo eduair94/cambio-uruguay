@@ -2,6 +2,8 @@
 // Pure, so the rules are tested without a database or a network (tests/unit/adFreeCheckout.test.ts).
 import {
   AD_FREE_AMOUNTS,
+  AD_FREE_FOUNDER,
+  isFounderAmount,
   monthlyPlanForAmount,
   validateAmount,
   type AdFreePeriod,
@@ -18,6 +20,11 @@ export interface CheckoutRequest {
   plan: AdFreePlan | null
   /** «Avisame si el pago no se completa»: only a literal `true` counts (an unticked box by default). */
   remindIfUnpaid: boolean
+  /**
+   * A «socio fundador» subscription (AD_FREE_FOUNDER): the founder price for the Lector plan. Whether
+   * the offer is still open is the route's call: it needs the spot count from the database.
+   */
+  founder: boolean
 }
 
 /**
@@ -40,17 +47,42 @@ export function parseCheckoutRequest(
   if (b.period === 'month') {
     // A subscription is a fixed plan: only the monthly prices, never a free amount.
     const amount = typeof b.amount === 'number' ? b.amount : Number.NaN
-    const plan = Number.isFinite(amount)
-      ? monthlyPlanForAmount(amount, AD_FREE_AMOUNTS[provider].currency)
-      : null
+    const currency = AD_FREE_AMOUNTS[provider].currency
+    if (b.founder === true) {
+      if (!Number.isFinite(amount) || !isFounderAmount(amount, currency)) {
+        return { ok: false, status: 400, message: 'Ese no es el precio de socio fundador.' }
+      }
+      return {
+        ok: true,
+        value: {
+          provider,
+          amount,
+          period: 'month',
+          plan: AD_FREE_FOUNDER.plan,
+          remindIfUnpaid,
+          founder: true,
+        },
+      }
+    }
+    const plan = Number.isFinite(amount) ? monthlyPlanForAmount(amount, currency) : null
     if (!plan) return { ok: false, status: 400, message: 'Elegí uno de los planes mensuales.' }
-    return { ok: true, value: { provider, amount, period: 'month', plan, remindIfUnpaid } }
+    return {
+      ok: true,
+      value: { provider, amount, period: 'month', plan, remindIfUnpaid, founder: false },
+    }
   }
   const amount = validateAmount(provider, b.amount)
   if (!amount.ok) return { ok: false, status: 400, message: amount.error }
   return {
     ok: true,
-    value: { provider, amount: amount.amount, period: 'once', plan: null, remindIfUnpaid },
+    value: {
+      provider,
+      amount: amount.amount,
+      period: 'once',
+      plan: null,
+      remindIfUnpaid,
+      founder: false,
+    },
   }
 }
 

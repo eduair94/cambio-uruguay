@@ -135,3 +135,72 @@ export function seasonalNudgeTitle(now: number): string | null {
   if (month === 0 && uy.getUTCDate() <= 15) return `¿Arrancás ${year} sin anuncios?`
   return null
 }
+
+// ── «Socio fundador» (utils/adFree.ts AD_FREE_FOUNDER) ─────────────────────────────────────────
+// Every number these lines print comes from GET /api/ad-free/founders, counted from real payments,
+// and the close date is fixed: urgency from true limits, never a counter that resets.
+
+export const FOUNDER_PROMOTION = { id: 'socio-fundador', name: 'Socio fundador' } as const
+
+/** What the page and the card read (server/api/ad-free/founders.get.ts). */
+export interface FounderOffer {
+  open: boolean
+  spots: number
+  taken: number
+  left: number
+  endsAt: string
+  daysLeft: number
+  lastJoinedAt: string | null
+}
+
+/**
+ * Below this many founders the card does not print «quedan N de 100»: «quedan 99» reads as
+ * «nobody joined», which argues against joining. It prints the limit instead («los primeros 100»),
+ * just as true.
+ */
+export const FOUNDER_COUNT_SHOWN = 5
+
+export function founderPromotionParams(slot: AdFreeSlot) {
+  return {
+    promotion_id: FOUNDER_PROMOTION.id,
+    promotion_name: FOUNDER_PROMOTION.name,
+    creative_slot: slot,
+  }
+}
+
+/** The close as a phrase: «cierra hoy», «cierra mañana», «cierra en 12 días». */
+export function founderCloseText(daysLeft: number): string {
+  if (daysLeft <= 1) return 'cierra hoy'
+  if (daysLeft === 2) return 'cierra mañana'
+  return `cierra en ${daysLeft} días`
+}
+
+/** «el 31/1», the fixed close date in Uruguay's calendar. */
+export function founderCloseDate(endsAt: string): string {
+  // The instant is midnight of the next day in Uruguay: the last day is the one before.
+  const uy = new Date(Date.parse(endsAt) - 3 * 3_600_000 - 1)
+  return `${uy.getUTCDate()}/${uy.getUTCMonth() + 1}`
+}
+
+/** «Quedan 73 de 100 lugares» once enough joined, else «Sólo para los primeros 100». */
+export function founderSpotsText(offer: Pick<FounderOffer, 'taken' | 'left' | 'spots'>): string {
+  if (offer.taken < FOUNDER_COUNT_SHOWN) return `Sólo para los primeros ${offer.spots}`
+  return offer.left === 1
+    ? `Queda 1 lugar de ${offer.spots}`
+    : `Quedan ${offer.left} de ${offer.spots} lugares`
+}
+
+/** «hace 3 horas», «hace 2 días», for the last founder who joined; null without one. */
+export function joinedAgoText(iso: string | null, now: number): string | null {
+  if (!iso) return null
+  const ms = now - Date.parse(iso)
+  if (!Number.isFinite(ms) || ms < 0) return null
+  const hours = Math.floor(ms / 3_600_000)
+  if (hours < 1) return 'hace menos de una hora'
+  if (hours < 24) return hours === 1 ? 'hace 1 hora' : `hace ${hours} horas`
+  const days = Math.floor(hours / 24)
+  return days === 1 ? 'ayer' : `hace ${days} días`
+}
+
+/** The offer page with the founder choice made: monthly, Lector, founder price. */
+export const FOUNDER_QUERY = 'periodo=mes&plan=lector&fundador=1'

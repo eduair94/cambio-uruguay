@@ -34,7 +34,7 @@ import {
 export type SubscriptionOrder = Pick<
   AdFreeOrderDoc,
   '_id' | 'uid' | 'provider' | 'providerRef' | 'amount' | 'currency' | 'plan' | 'createdAt'
->
+> & { founder?: boolean }
 
 /** Store what the provider says about the subscription; never with a price other than the order's. */
 async function saveSubscription(order: SubscriptionOrder, sub: ProviderSubscription) {
@@ -55,6 +55,7 @@ async function saveSubscription(order: SubscriptionOrder, sub: ProviderSubscript
         uid: order.uid,
         provider: order.provider,
         plan: order.plan,
+        founder: order.founder === true,
         amount: order.amount,
         currency: order.currency,
       },
@@ -130,6 +131,7 @@ export async function reconcileSubscriptionOrder(
 }
 
 const ORDER_FIELDS = {
+  founder: 1,
   uid: 1,
   provider: 1,
   providerRef: 1,

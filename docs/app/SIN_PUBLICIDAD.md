@@ -219,6 +219,43 @@ con cuenta: la suscripción se ve y se cancela en la página.
   `NOT_AUTHORIZED`). En el webhook, sumar `Billing subscription activated`, `cancelled`, `suspended`,
   `expired`, `payment failed`, y `Payment sale completed`, `refunded`, `reversed`.
 
+## Socio fundador (lanzamiento del aporte mensual, desde el 11/12/2026)
+
+Pedido del dueño: «stock limitado, tiempo limitado, generar urgencia» para conseguir los primeros
+aportantes. Los límites son **reales y los hace cumplir el servidor**; ninguna cuenta regresiva que
+se reinicia ni contador inventado (además de quemar la confianza, es publicidad engañosa según la
+Ley 17.250).
+
+- **Oferta** (`AD_FREE_FOUNDER` en `app/utils/adFree.ts`): el plan Lector mensual a $ 29 / US$ 1,50
+  en vez de $ 49 / US$ 2, para los primeros 100, hasta el 31/1/2027 a las 24:00 de Uruguay. El
+  precio se mantiene mientras la suscripción siga viva; un aporte nuevo después de cancelar va al
+  precio normal. US$ 1,50 y no US$ 1: la comisión fija de PayPal se come casi todo un dólar.
+- **Lugares**: uno se ocupa con el **primer cobro aprobado** de una orden `founder: true`, nunca con
+  una orden abierta y abandonada (`server/utils/adFreeFounders.ts`). Quien cancela después conserva
+  el lugar ocupado. Cuenta por proceso, recordada un minuto; el checkout cuenta en fresco y responde
+  409 si la oferta cerró o se completó. Dos procesos pueden vender el último lugar a la vez: queda un
+  fundador de más, honrado, nunca uno de menos.
+- **API pública** `GET /api/ad-free/founders`: abierta, lugares, ocupados, cierre, días que faltan y
+  cuándo se sumó el último (sólo si fue en la última semana). Se lee desde el navegador
+  (`useFounderOffer`): un número horneado en una página cacheada estaría viejo. Deja ver cuántos
+  aportan; el dueño eligió el contador visible.
+- **Dónde se ofrece**: la tarjeta del final del contenido (`AdFreeNudge`) y su enlace corto, el botón
+  de la portada (`DonationCard`, sólo en español) y un bloque arriba de `/cuenta/sin-publicidad`
+  (no para quien ya aporta todos los meses ni al volver de un pago). La tarjeta del plan Lector
+  mensual muestra el precio normal tachado y «Precio fundador». La suscripción de un fundador lleva
+  la insignia «Socio fundador» en su cuenta.
+- **Técnicas, todas verdaderas**: escasez (100, con barra de progreso), plazo fijo («cierra en N
+  días», «cierra mañana», «cierra hoy»), ancla (el precio normal tachado), aversión a la pérdida
+  verdadera (el precio vale sólo mientras siga), identidad («socio fundador»), prueba social («el
+  último se sumó hace 3 horas», sólo si pasó), reciprocidad («leíste N páginas este mes») y precio
+  por día («menos de $ 1 por día», sólo en pesos). Debajo de 5 fundadores no se imprime «quedan 97
+  de 100», que se lee como «nadie se sumó»: se imprime el límite («sólo para los primeros 100»).
+  Sin «avergonzar» al que dice que no: el botón sigue siendo «Ahora no».
+- **Medición**: `view_promotion` / `select_promotion` con `promotion_id: socio-fundador` (los
+  mismos eventos del embudo, otra promoción) y `ad_free_founder_choose` al elegirlo en la página.
+- **Al cerrar** (31/1 o 100 lugares) todo vuelve solo a la oferta normal, sin deploy: la API
+  contesta `open: false` y cada lugar deja de mostrar el bloque.
+
 ## Qué no hace
 
 - No oculta anuncios ya cargados (política de AdSense): un donante que inicia sesión a mitad de la

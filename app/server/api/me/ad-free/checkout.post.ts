@@ -13,6 +13,7 @@ import { optionalUser } from '../../../utils/auth'
 import { newClaimToken } from '../../../utils/adFreeStore'
 import { carContactRateOk } from '../../../utils/carContacts'
 import { parseCheckoutRequest } from '../../../utils/adFreeCheckout'
+import { founderStatus } from '../../../utils/adFreeFounders'
 import { connectDb } from '../../../utils/db'
 import {
   createMpPreference,
@@ -36,7 +37,7 @@ export default defineEventHandler(async event => {
   if (parsed.ok === false) {
     throw createError({ statusCode: parsed.status, statusMessage: parsed.message })
   }
-  const { provider, amount, remindIfUnpaid, period, plan } = parsed.value
+  const { provider, amount, remindIfUnpaid, period, plan, founder } = parsed.value
   if (period === 'month' && !user) {
     throw createError({
       statusCode: 401,
@@ -45,6 +46,20 @@ export default defineEventHandler(async event => {
   }
 
   await connectDb()
+  if (founder) {
+    // The limits the page announces are the server's: no founder price after the close or once
+    // the spots are gone, whatever the page still shows.
+    const offer = await founderStatus({ fresh: true })
+    if (!offer.open) {
+      throw createError({
+        statusCode: 409,
+        statusMessage:
+          offer.left === 0
+            ? 'Los lugares de socio fundador ya se completaron. Podés aportar con el plan mensual común.'
+            : 'La oferta de socio fundador ya cerró. Podés aportar con el plan mensual común.',
+      })
+    }
+  }
   const ip = getRequestIP(event, { xForwardedFor: true }) ?? 'anon'
   const tooMany = user
     ? (await AdFreeOrderModel.countDocuments({
@@ -69,6 +84,7 @@ export default defineEventHandler(async event => {
     currency: AD_FREE_AMOUNTS[provider].currency,
     period,
     plan,
+    founder,
     providerRef: null,
     // A guest order has nobody to write to: the box only shows with an account, and only an account
     // with an address can ask for it.
@@ -83,7 +99,7 @@ export default defineEventHandler(async event => {
       period === 'month' && plan
         ? provider === 'mercadopago'
           ? await createMpSubscriptionPlan(
-              { _id: order._id, amount: order.amount, currency: order.currency, plan },
+              { _id: order._id, amount: order.amount, currency: order.currency, plan, founder },
               { siteUrl }
             )
           : await createPpSubscription(order, { siteUrl })

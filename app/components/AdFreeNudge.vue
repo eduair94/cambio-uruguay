@@ -9,7 +9,55 @@
     :class="`ad-free-nudge--${variant}`"
     aria-label="Navegar sin anuncios"
   >
-    <template v-if="variant === 'card'">
+    <!-- «Socio fundador»: the launch price of the monthly donation, while it takes founders. Every
+         number is the server's (GET /api/ad-free/founders, real payments) and the close is a fixed
+         date: scarcity and a deadline that are true, an anchor (the normal price, struck), loss
+         aversion that is true (the price holds only while the subscription does) and the last
+         founder's join time as social proof, shown only when there is one this week. -->
+    <template v-if="variant === 'card' && founder?.open">
+      <div class="ad-free-nudge__copy">
+        <p class="ad-free-nudge__eyebrow">Socio fundador · {{ founderSpotsText(founder) }}</p>
+        <p class="ad-free-nudge__title">
+          Sin anuncios por
+          <s class="ad-free-nudge__was"><span class="d-sr-only">antes </span>{{ founderWas }}</s>
+          {{ founderNow }} al mes
+        </p>
+        <p class="ad-free-nudge__text">
+          <template v-if="monthReads >= MONTH_READS_SHOWN">
+            Leíste {{ monthReads }} páginas de Cambio Uruguay este mes.
+          </template>
+          Precio de lanzamiento: queda congelado mientras sigas aportando<template v-if="perDay"
+            >, {{ perDay }}</template
+          >, y lo cancelás cuando quieras. La oferta {{ founderCloseText(founder.daysLeft) }} (el
+          {{ founderCloseDate(founder.endsAt) }}).
+        </p>
+        <VProgressLinear
+          v-if="founder.taken >= FOUNDER_COUNT_SHOWN"
+          :model-value="(founder.taken / founder.spots) * 100"
+          color="primary"
+          height="6"
+          rounded
+          class="ad-free-nudge__progress"
+          :aria-label="`${founder.taken} de ${founder.spots} lugares ocupados`"
+        />
+        <p v-if="joinedAgo" class="ad-free-nudge__meta">
+          El último socio fundador se sumó {{ joinedAgo }}.
+        </p>
+      </div>
+      <div class="ad-free-nudge__actions">
+        <VBtn
+          color="primary"
+          variant="flat"
+          class="text-none ad-free-nudge__cta"
+          :href="founderUrl"
+          @click.prevent="startFounder(slot, { content_path: route.path })"
+        >
+          Quiero ser socio fundador
+        </VBtn>
+        <VBtn variant="text" size="small" class="text-none" @click="dismiss">Ahora no</VBtn>
+      </div>
+    </template>
+    <template v-else-if="variant === 'card'">
       <div class="ad-free-nudge__copy">
         <!-- Reciprocity at the moment of value: what the reader already got (this month's pages,
              counted in this browser) before the ask, then one concrete price. -->
@@ -40,6 +88,15 @@
       </div>
     </template>
     <a
+      v-else-if="founder?.open"
+      :href="founderUrl"
+      class="ad-free-nudge__link"
+      @click.prevent="startFounder(slot, { content_path: route.path })"
+    >
+      <VIcon size="16">mdi-cancel</VIcon>
+      Socio fundador: sin anuncios por {{ founderNow }} al mes
+    </a>
+    <a
       v-else
       :href="offerPath"
       class="ad-free-nudge__link"
@@ -54,6 +111,8 @@
 <script setup lang="ts">
 import {
   AD_FREE_AMOUNTS,
+  AD_FREE_FOUNDER,
+  AD_FREE_MONTHLY_PRICE,
   AD_FREE_MONTHS,
   formatAdFreeAmount,
   viewerLoadsAdsense,
@@ -64,6 +123,12 @@ import {
   NUDGE_DISMISS_KEY,
   NUDGE_PAGEVIEWS_KEY,
   bumpMonthReads,
+  FOUNDER_COUNT_SHOWN,
+  founderCloseDate,
+  founderCloseText,
+  founderPromotionParams,
+  founderSpotsText,
+  joinedAgoText,
   monthlyEquivalent,
   NUDGE_SESSION_KEY,
   adFreeOffered,
@@ -83,7 +148,8 @@ const configured = (useRuntimeConfig().public.adFree ?? {}) as {
   paypal?: boolean
 }
 
-const { offerPath, start } = useAdFreeOffer()
+const { offerPath, start, founderUrl, startFounder } = useAdFreeOffer()
+const { offer: founder } = useFounderOffer()
 // The Lector plan's price in the first medium offered: the smallest suggestion.
 const lector = computed(() => {
   const limits = configured.mercadopago ? AD_FREE_AMOUNTS.mercadopago : AD_FREE_AMOUNTS.paypal
@@ -91,6 +157,18 @@ const lector = computed(() => {
 })
 const fromAmount = computed(() => formatAdFreeAmount(lector.value.amount, lector.value.currency))
 const fromMonthly = computed(() => monthlyEquivalent(lector.value.amount, lector.value.currency))
+// The founder price against the normal monthly price, in the same currency as the card.
+const founderWas = computed(() =>
+  formatAdFreeAmount(AD_FREE_MONTHLY_PRICE.lector[lector.value.currency], lector.value.currency)
+)
+const founderNow = computed(() =>
+  formatAdFreeAmount(AD_FREE_FOUNDER.price[lector.value.currency], lector.value.currency)
+)
+// «menos de $ 1 por día», only where it is true and reads well: pesos.
+const perDay = computed(() =>
+  lector.value.currency === 'UYU' && AD_FREE_FOUNDER.price.UYU < 30 ? 'menos de $ 1 por día' : null
+)
+const joinedAgo = computed(() => joinedAgoText(founder.value?.lastJoinedAt ?? null, Date.now()))
 const monthReads = ref(0)
 // Set on mount with the card (client only): the turn-of-the-year title, or null.
 const seasonalTitle = ref<string | null>(null)
@@ -125,7 +203,10 @@ function onVisible() {
     if (session?.getItem(`${NUDGE_SESSION_KEY}:link`) === '1') return
     session?.setItem(`${NUDGE_SESSION_KEY}:link`, '1')
   }
-  track('view_promotion', { ...promotionParams(slot.value), content_path: route.path })
+  const params = founder.value?.open
+    ? founderPromotionParams(slot.value)
+    : promotionParams(slot.value)
+  track('view_promotion', { ...params, content_path: route.path })
 }
 
 function dismiss() {
@@ -211,6 +292,30 @@ onBeforeUnmount(() => stop?.())
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.4;
+}
+
+.ad-free-nudge__eyebrow {
+  margin: 0 0 2px;
+  color: rgb(var(--v-theme-primary));
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.ad-free-nudge__was {
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  font-weight: 400;
+}
+
+.ad-free-nudge__progress {
+  max-width: 320px;
+  margin-top: 10px;
+}
+
+.ad-free-nudge__meta {
+  margin: 6px 0 0;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  font-size: 0.875rem;
 }
 
 .ad-free-nudge__text {

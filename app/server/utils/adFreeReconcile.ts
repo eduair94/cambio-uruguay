@@ -22,6 +22,7 @@ export const RECONCILE_FIELDS = {
   currency: 1,
   plan: 1,
   period: 1,
+  founder: 1,
   createdAt: 1,
 } as const
 

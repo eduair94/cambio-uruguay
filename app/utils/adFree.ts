@@ -72,6 +72,55 @@ export function monthlyPlanForAmount(amount: number, currency: AdFreeCurrency): 
   )
 }
 
+/**
+ * «Socio fundador», the launch offer of the monthly donation (owner, 2026-12-11): the first
+ * AD_FREE_FOUNDER.spots people who start paying monthly get the Lector plan at this price, kept for
+ * as long as their subscription stays alive (a new subscription after a cancellation pays the
+ * normal price). Both limits are REAL and the server enforces them: a spot is taken by the first
+ * approved charge of a founder subscription (server/utils/adFreeFounders.ts), and after `endsAt`
+ * or with no spots left the checkout refuses the price. Never a counter that resets or a deadline
+ * that moves: that is misleading advertising (Ley 17.250), not urgency.
+ */
+export const AD_FREE_FOUNDER = Object.freeze({
+  plan: 'lector' as AdFreePlan,
+  price: Object.freeze({ UYU: 29, USD: 1.5 }) as Readonly<Record<AdFreeCurrency, number>>,
+  spots: 100,
+  /** 31/1/2027 at 24:00 in Uruguay (UTC−3). */
+  endsAt: '2027-02-01T03:00:00.000Z',
+})
+
+export interface FounderOfferState {
+  /** The offer takes new founders: before `endsAt` and with spots left. */
+  open: boolean
+  spots: number
+  taken: number
+  left: number
+  endsAt: string
+  /** Whole days until the close, counting today: 1 on the last day; 0 once closed. */
+  daysLeft: number
+}
+
+/** The offer as of `now`, given how many spots are taken. Pure: the page and the server agree. */
+export function founderOfferState(now: number, taken: number): FounderOfferState {
+  const ends = Date.parse(AD_FREE_FOUNDER.endsAt)
+  const safeTaken = Math.max(0, Math.floor(Number.isFinite(taken) ? taken : 0))
+  const left = Math.max(0, AD_FREE_FOUNDER.spots - safeTaken)
+  const daysLeft = now < ends ? Math.ceil((ends - now) / 86_400_000) : 0
+  return {
+    open: now < ends && left > 0,
+    spots: AD_FREE_FOUNDER.spots,
+    taken: safeTaken,
+    left,
+    endsAt: AD_FREE_FOUNDER.endsAt,
+    daysLeft,
+  }
+}
+
+/** Whether an amount is the founder price in that currency. */
+export function isFounderAmount(amount: number, currency: AdFreeCurrency): boolean {
+  return Math.round(amount * 100) === Math.round(AD_FREE_FOUNDER.price[currency] * 100)
+}
+
 // The suggested amounts ARE the plans' prices, cheapest first, and the minimum is the Lector plan's
 // (2026-12-09, docs/superpowers/specs/2026-12-09-aporte-conversion-design.md).
 const planPrices = (c: AdFreeCurrency) => AD_FREE_PLAN_ORDER.map(p => AD_FREE_PLAN_MIN[p][c])
