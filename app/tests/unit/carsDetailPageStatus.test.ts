@@ -186,7 +186,7 @@ describe('autos advert page status (SSR setup executed as written)', () => {
     // y el head se renderizan igual.
     expect(bindings.car.value).toBeNull()
     expect(bindings.gallery.value).toEqual([])
-    expect(bindings.activePicture.value).toBeNull()
+    expect(bindings.photo.value).toBe(0)
     expect(bindings.specTables.value).toEqual({ mechanics: [], dimensions: [], deal: [] })
     expect(bindings.equipmentGroups.value).toEqual([])
     expect(bindings.hasSpecSheet.value).toBe(false)
@@ -218,7 +218,7 @@ describe('autos advert page status (SSR setup executed as written)', () => {
       'https://http2.mlstatic.com/D_1.jpg',
       'https://http2.mlstatic.com/D_2.jpg',
     ])
-    expect(bindings.activePicture.value).toBe('https://http2.mlstatic.com/D_1.jpg')
+    expect(bindings.gallery.value[bindings.photo.value]).toBe('https://http2.mlstatic.com/D_1.jpg')
     const { headTags } = await renderSSRHead(head)
     expect(headTags).toContain('<title>Peugeot 208 Allure 2017 | Cambio Uruguay</title>')
     expect(headTags).toContain(`https://cambio-uruguay.com/autos-usados-uruguay/${ADVERT}`)
@@ -229,7 +229,9 @@ describe('autos advert page status (SSR setup executed as written)', () => {
   it('falls back to the search-card cover when the advert page was never read', async () => {
     const { bindings } = await setupPage({ kind: 'live', car: { pictures: undefined } })
     expect(bindings.gallery.value).toEqual(['https://http2.mlstatic.com/D_cover.jpg'])
-    expect(bindings.activePicture.value).toBe('https://http2.mlstatic.com/D_cover.jpg')
+    expect(bindings.gallery.value[bindings.photo.value]).toBe(
+      'https://http2.mlstatic.com/D_cover.jpg'
+    )
   })
 
   it('swaps a Facebook card crop for the photos the job copied from the advert page', async () => {
@@ -257,7 +259,7 @@ describe('autos advert page status (SSR setup executed as written)', () => {
       },
     })
     expect(bindings.gallery.value).toEqual(copied.map(photo => photo.url))
-    expect(bindings.activePicture.value).toBe(copied[0]!.url)
+    expect(bindings.gallery.value[bindings.photo.value]).toBe(copied[0]!.url)
   })
 
   it('rejects a malformed key in definePageMeta.validate, before any advert read', async () => {

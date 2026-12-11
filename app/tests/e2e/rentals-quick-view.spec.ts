@@ -359,7 +359,7 @@ for (const size of sizes) {
         'noopener noreferrer nofollow'
       )
       // Las fotos son de los portales: no se ofrecen para descargar.
-      await expect(page.getByTestId('quick-view-download')).toHaveCount(0)
+      await expect(page.getByTestId('gallery-download')).toHaveCount(0)
 
       // Cerrar devuelve el foco a la tarjeta del aviso.
       await page.getByTestId('quick-view-close').click()
@@ -499,7 +499,7 @@ for (const size of sizes) {
       // Anidados: Atrás cierra el visor a pantalla completa y deja la vista rápida.
       await openFromButton(page, 0)
       await expect(quickView(page)).toBeVisible()
-      await page.getByTestId('quick-view-fullscreen').click()
+      await page.getByTestId('gallery-fullscreen').click()
       const viewer = page.locator('.photo-viewer')
       await expect(viewer).toBeVisible()
       await expect(page.getByTestId('photo-viewer-download')).toHaveCount(0)
@@ -582,22 +582,22 @@ for (const size of sizes) {
 
       // Más fotos que las que mandó la lista: el contador ya dice cuántas son y se piden una vez.
       await openFromButton(page, 0)
-      await expect(page.locator('.quick-view__counter')).toHaveText('Foto 1 de 4')
-      await expect(page.locator('.quick-view__credit')).toHaveText('Foto: InfoCasas')
+      await expect(page.locator('.dir-gallery__counter')).toHaveText('Foto 1 de 4')
+      await expect(page.locator('.dir-gallery__credit')).toHaveText('Foto: InfoCasas')
       await expect.poll(() => state.galleryReads[slug(0)]).toBe(1)
       // Ir y volver a ese aviso no vuelve a pedirla.
       await page.getByTestId('quick-view-next').click()
       await expect(position(page)).toHaveText('Aviso 2 de 6')
       await page.getByTestId('quick-view-prev').click()
       await expect(position(page)).toHaveText('Aviso 1 de 6')
-      await expect(page.locator('.quick-view__counter')).toHaveText('Foto 1 de 4')
+      await expect(page.locator('.dir-gallery__counter')).toHaveText('Foto 1 de 4')
       expect(state.galleryReads[slug(0)]).toBe(1)
 
       // La lista ya mandó todas sus fotos: no se pide nada.
       await page.getByTestId('quick-view-next').click()
       await page.getByTestId('quick-view-next').click()
       await expect(position(page)).toHaveText('Aviso 3 de 6')
-      await expect(page.locator('.quick-view__counter')).toHaveCount(0)
+      await expect(page.locator('.dir-gallery__counter')).toHaveCount(0)
       expect(state.galleryReads[slug(1)]).toBeUndefined()
       expect(state.galleryReads[slug(2)]).toBeUndefined()
 
@@ -609,11 +609,11 @@ for (const size of sizes) {
       await expect(retry).toBeVisible()
       await expect(quickView(page)).toContainText('No pudimos traer el resto de las fotos.')
       await expect(page.getByTestId('quick-view-price')).toContainText(/\$\s24\.000/)
-      await expect(page.locator('.quick-view__photo').first()).toBeVisible()
+      await expect(page.locator('.dir-gallery__photo').first()).toBeVisible()
       state.galleryDown = false
       await retry.click()
       await expect(retry).toHaveCount(0)
-      await expect(page.locator('.quick-view__counter')).toHaveText('Foto 1 de 3')
+      await expect(page.locator('.dir-gallery__counter')).toHaveText('Foto 1 de 3')
     })
 
     test('nada se sale de costado ni se parte', async ({ page }) => {
@@ -627,7 +627,7 @@ for (const size of sizes) {
         const frame = root.getBoundingClientRect()
         const wide = [...root.querySelectorAll<HTMLElement>('*')]
           // La tira de fotos se desliza a propósito: lo que tiene adentro no cuenta.
-          .filter(element => !element.closest('.v-window, .quick-view__thumbs, .d-sr-only'))
+          .filter(element => !element.closest('.v-window, .dir-gallery__thumbs, .d-sr-only'))
           .filter(element => {
             const box = element.getBoundingClientRect()
             return box.width > 0 && (box.left < frame.left - 0.5 || box.right > frame.right + 0.5)

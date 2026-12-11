@@ -257,93 +257,24 @@
 
       <div v-else ref="scrollEl" class="quick-view__scroll">
         <div class="quick-view__media">
-          <div
+          <!-- Una nueva por aviso: al cambiarle las fotos, VWindow conservaba la selección
+               anterior y un aviso abría en su sexta foto. -->
+          <DirectoryGallery
             ref="galleryEl"
+            :key="listingId"
+            v-model:index="photo"
+            v-model:viewer="viewerOpen"
             class="quick-view__gallery"
-            :aria-label="t('photos')"
-            :aria-busy="pendingPictures > 0"
-          >
-            <!-- Uno nuevo por aviso: al cambiarle las fotos, VWindow conservaba la selección
-                 anterior y un aviso abría en su sexta foto. -->
-            <!-- Las flechas también en el celular, de 48 px: deslizar la foto no se descubre solo. -->
-            <VWindow
-              v-if="gallery.length"
-              :key="listingId"
-              v-model="photo"
-              :show-arrows="gallery.length < 2 ? false : compact ? true : 'hover'"
-              class="quick-view__window"
-            >
-              <VWindowItem v-for="(url, index) in gallery" :key="url" :value="index">
-                <img
-                  v-if="!failed.has(url)"
-                  :src="url"
-                  :alt="t('photoOf', { n: index + 1, total: gallery.length, title })"
-                  class="quick-view__photo"
-                  referrerpolicy="no-referrer"
-                  :loading="index === 0 ? 'eager' : 'lazy'"
-                  @click="viewerOpen = true"
-                  @error="markFailed(url)"
-                />
-                <span v-else class="quick-view__nophoto">
-                  <VIcon icon="mdi-image-off-outline" size="48" />
-                </span>
-              </VWindowItem>
-            </VWindow>
-            <span v-else class="quick-view__nophoto">
-              <VIcon :icon="noPhotoIcon" size="56" />
-              <span v-if="noPhotoLabel">{{ noPhotoLabel }}</span>
-            </span>
-            <div v-if="gallery.length" class="quick-view__tools">
-              <VBtn
-                v-if="downloadable"
-                icon="mdi-download"
-                size="small"
-                variant="flat"
-                :loading="saving"
-                :aria-label="t('download')"
-                data-testid="quick-view-download"
-                @click="download"
-              />
-              <VBtn
-                prepend-icon="mdi-arrow-expand"
-                size="small"
-                variant="flat"
-                :title="t('fullscreen')"
-                data-testid="quick-view-fullscreen"
-                @click="viewerOpen = true"
-                >{{ t('enlarge') }}</VBtn
-              >
-            </div>
-            <!-- De qué portal es la foto: las de alquileres son de terceros. -->
-            <span v-if="galleryCredits[photo]" class="quick-view__credit">{{
-              galleryCredits[photo]
-            }}</span>
-            <span v-if="pictureCount > 1" class="quick-view__counter">
-              {{ t('photoN', { n: photo + 1, total: pictureCount }) }}
-            </span>
-          </div>
-          <div v-if="showThumbs" class="quick-view__thumbs">
-            <VBtn
-              v-for="(url, index) in gallery"
-              :key="url"
-              variant="text"
-              :ripple="false"
-              class="quick-view__thumb"
-              :class="{ 'quick-view__thumb--active': index === photo }"
-              :aria-label="t('photoN', { n: index + 1, total: gallery.length })"
-              :aria-pressed="index === photo"
-              @click="photo = index"
-            >
-              <img class="cu-cover" :src="url" alt="" loading="lazy" referrerpolicy="no-referrer" />
-            </VBtn>
-            <!-- Las fotos que todavía no llegaron ya ocupan su lugar: la tira no salta al cargar. -->
-            <span
-              v-for="n in pendingPictures"
-              :key="`pending-${n}`"
-              class="quick-view__thumb-pending"
-              aria-hidden="true"
-            />
-          </div>
+            :pictures="gallery"
+            :credits="galleryCredits"
+            :picture-total="pictureTotal"
+            :title="title"
+            :download-name="downloadName || slugifyText(title)"
+            :downloadable="downloadable"
+            :thumbs="compactThumbs || !compact"
+            :no-photo-icon="noPhotoIcon"
+            :no-photo-label="noPhotoLabel"
+          />
           <div v-if="$slots['media-note']" class="quick-view__media-note">
             <slot name="media-note" />
           </div>
@@ -550,19 +481,11 @@
         >
       </footer>
     </div>
-    <DirectoryPhotoViewer
-      v-model:open="viewerOpen"
-      v-model:index="photo"
-      :pictures="gallery"
-      :credits="galleryCredits"
-      :downloadable="downloadable"
-      :title="title"
-      :download-name="downloadName || slugifyText(title)"
-    />
   </VDialog>
 </template>
 
 <script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
 import { useDisplay } from 'vuetify'
 import type { QuickViewFact, QuickViewNotice } from '~/utils/directoryQuickView'
 import { facebookGallery, facebookItemIdFromUrl, withFacebookFacts } from '~/utils/facebookItem'
@@ -697,7 +620,8 @@ const emit = defineEmits<{
 const { smAndDown } = useDisplay()
 const compact = computed(() => smAndDown.value)
 const titleId = useId()
-const galleryEl = ref<HTMLElement | null>(null)
+/** La galería maneja sus propias flechas (de foto en foto): ver `onArrow`. */
+const galleryEl = ref<ComponentPublicInstance | null>(null)
 /** Uno por aviso: al cambiar, la galería se arma de nuevo (ver el VWindow). */
 const listingId = computed(() => props.title + props.position)
 
@@ -759,29 +683,11 @@ function toggleExpanded() {
 const startAt = () =>
   Math.min(Math.max(props.startPhoto ?? 0, 0), Math.max(gallery.value.length - 1, 0))
 const photo = ref(startAt())
-const failed = ref(new Set<string>())
 // Otro aviso empieza en su primera foto, o en la que se tocó en su tarjeta.
 watch(listingId, () => {
   photo.value = startAt()
 })
-watch(
-  () => gallery.value.length,
-  length => {
-    if (photo.value >= length) photo.value = 0
-  }
-)
-const pictureCount = computed(() => Math.max(gallery.value.length, props.pictureTotal ?? 0))
-/** Lugares reservados en la tira; con un tope, que una galería de 60 no la llene de cuadros. */
-const pendingPictures = computed(() =>
-  gallery.value.length ? Math.min(pictureCount.value - gallery.value.length, 12) : 0
-)
-const showThumbs = computed(
-  () =>
-    pictureCount.value > 1 && gallery.value.length > 0 && (props.compactThumbs || !compact.value)
-)
-function markFailed(url: string) {
-  failed.value = new Set(failed.value).add(url)
-}
+// La galería vuelve a la primera foto si se queda sin la elegida (components/directory/Gallery.vue).
 const viewerOpen = ref(false)
 
 // Atrás cierra la vista rápida en vez de salir de la lista; el de Vuetify queda apagado arriba.
@@ -812,13 +718,6 @@ watch(
     emit('closed')
   }
 )
-const { saving, download: downloadPhoto } = usePhotoDownload()
-const download = () =>
-  downloadPhoto(
-    gallery.value[photo.value],
-    props.downloadName || slugifyText(props.title),
-    photo.value + 1
-  )
 
 const { t, locale } = useI18n({
   useScope: 'local',
@@ -833,15 +732,10 @@ const { t, locale } = useI18n({
       modelNext: 'Modelo siguiente',
       modelPosition: 'Modelo {n} de {total}',
       modelPositionAlone: 'Modelo {n}',
-      photos: 'Fotos del aviso',
-      photoN: 'Foto {n} de {total}',
-      photoOf: 'Foto {n} de {total}: {title}',
       loading: 'Cargando las fotos del aviso',
       detail: 'Ver ficha completa',
       detailShort: 'Ver ficha',
       original: 'Aviso original',
-      download: 'Descargar la foto',
-      fullscreen: 'Ver las fotos a pantalla completa',
       hide: 'Ocultar',
       hideKey: 'Ocultar este aviso de la lista (tecla O)',
       save: 'Guardar',
@@ -867,7 +761,6 @@ const { t, locale } = useI18n({
       more: 'Más opciones',
       prevShort: 'Anterior',
       nextShort: 'Siguiente',
-      enlarge: 'Ampliar',
       expand: 'Pantalla completa',
       expandExit: 'Salir de pantalla completa',
       expandKey: 'Ver los avisos a pantalla completa (tecla F)',
@@ -900,15 +793,10 @@ const { t, locale } = useI18n({
       modelNext: 'Next model',
       modelPosition: 'Model {n} of {total}',
       modelPositionAlone: 'Model {n}',
-      photos: 'Listing photos',
-      photoN: 'Photo {n} of {total}',
-      photoOf: 'Photo {n} of {total}: {title}',
       loading: 'Loading the listing photos',
       detail: 'See full listing',
       detailShort: 'Full listing',
       original: 'Original listing',
-      download: 'Download the photo',
-      fullscreen: 'See the photos full screen',
       hide: 'Hide',
       hideKey: 'Hide this listing from the list (O key)',
       save: 'Save',
@@ -934,7 +822,6 @@ const { t, locale } = useI18n({
       more: 'More options',
       prevShort: 'Previous',
       nextShort: 'Next',
-      enlarge: 'Enlarge',
       expand: 'Full screen',
       expandExit: 'Exit full screen',
       expandKey: 'See the listings full screen (F key)',
@@ -967,15 +854,10 @@ const { t, locale } = useI18n({
       modelNext: 'Próximo modelo',
       modelPosition: 'Modelo {n} de {total}',
       modelPositionAlone: 'Modelo {n}',
-      photos: 'Fotos do anúncio',
-      photoN: 'Foto {n} de {total}',
-      photoOf: 'Foto {n} de {total}: {title}',
       loading: 'Carregando as fotos do anúncio',
       detail: 'Ver anúncio completo',
       detailShort: 'Ver anúncio',
       original: 'Anúncio original',
-      download: 'Baixar a foto',
-      fullscreen: 'Ver as fotos em tela cheia',
       hide: 'Ocultar',
       hideKey: 'Ocultar este anúncio da lista (tecla O)',
       save: 'Salvar',
@@ -1000,7 +882,6 @@ const { t, locale } = useI18n({
       more: 'Mais opções',
       prevShort: 'Anterior',
       nextShort: 'Próximo',
-      enlarge: 'Ampliar',
       expand: 'Tela cheia',
       expandExit: 'Sair da tela cheia',
       expandKey: 'Ver os anúncios em tela cheia (tecla F)',
@@ -1064,7 +945,7 @@ watch(
  */
 function onArrow(event: KeyboardEvent, direction: 'prev' | 'next') {
   const target = event.target as HTMLElement | null
-  if (target && galleryEl.value?.contains(target)) return
+  if (target && (galleryEl.value?.$el as HTMLElement | undefined)?.contains(target)) return
   if (target?.closest('input, textarea, select, [role="slider"]')) return
   if (direction === 'prev' ? !props.hasPrev : !props.hasNext) return
   event.preventDefault()
@@ -1190,10 +1071,8 @@ watch(listingId, () => {
   min-height: 0;
 }
 .quick-view__gallery {
-  position: relative;
   /* La foto crece con la pantalla: 320 px en una notebook chica, hasta 560 en una grande. */
-  min-height: clamp(320px, 60dvh, 560px);
-  display: grid;
+  --gallery-min: clamp(320px, 60dvh, 560px);
 }
 /* En una pantalla ancha la foto se lleva más que el texto: el texto ya entra en 520 px. */
 @media (min-width: 1280px) {
@@ -1211,132 +1090,6 @@ watch(listingId, () => {
 }
 .quick-view__expand {
   padding-inline: 10px 12px;
-}
-.quick-view__window,
-.quick-view__window :deep(.v-window__container),
-.quick-view__window :deep(.v-window-item) {
-  height: 100%;
-}
-.quick-view__photo {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-  cursor: zoom-in;
-}
-/* Descargar y pantalla completa, sobre la foto: botones redondos claros sobre el fondo oscuro. */
-.quick-view__tools {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  display: flex;
-  gap: 8px;
-  z-index: 1;
-}
-.quick-view__tools .v-btn {
-  /* on-dark */
-  background: rgba(255, 255, 255, 0.92);
-  color: #141a2b;
-  min-height: 40px;
-}
-.quick-view__tools .v-btn:not(.v-btn--icon) {
-  padding-inline: 12px 14px;
-  font-weight: 600;
-}
-/* Las flechas de la foto, también en el celular: 48 px, claras sobre el fondo oscuro. */
-.quick-view__window :deep(.v-window__controls) {
-  padding-inline: 8px;
-}
-.quick-view__window :deep(.v-window__controls .v-btn) {
-  /* on-dark */
-  width: 48px;
-  height: 48px;
-  background: rgba(255, 255, 255, 0.92);
-  color: #141a2b;
-}
-.quick-view__nophoto {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 8px;
-  height: 100%;
-  min-height: 240px;
-  color: #5d6780;
-  font-size: 0.875rem;
-}
-/* El texto sobre el fondo oscuro fijo lleva su propia tinta (4,5:1), no la del ícono. */
-.quick-view__nophoto span {
-  color: #aab2c5;
-}
-.quick-view__counter {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.62);
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-}
-.quick-view__credit {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
-  max-width: calc(100% - 96px);
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.62);
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  pointer-events: none;
-}
-.quick-view__thumbs {
-  display: flex;
-  gap: 8px;
-  padding: 12px;
-  overflow-x: auto;
-  /* Se desliza con el dedo o la rueda; la barra gris sobre el fondo oscuro sólo ensuciaba. */
-  scrollbar-width: none;
-}
-/* Un VBtn sin su caja: la miniatura es la foto, con el borde de la elegida. */
-.quick-view__thumb.v-btn {
-  flex: 0 0 auto;
-  width: 72px;
-  min-width: 0;
-  height: auto;
-  aspect-ratio: 4 / 3;
-  padding: 0;
-  border: 2px solid transparent;
-  border-radius: 8px;
-  overflow: hidden;
-  background: #121a2e;
-  cursor: pointer;
-}
-.quick-view__thumb :deep(.v-btn__content) {
-  width: 100%;
-  height: 100%;
-}
-.quick-view__thumb.quick-view__thumb--active {
-  border-color: rgb(var(--v-theme-primary));
-}
-.quick-view__thumb:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
-}
-/* El lugar de una foto que todavía no llegó: la misma caja, sin foto. */
-.quick-view__thumb-pending {
-  flex: 0 0 auto;
-  width: 72px;
-  aspect-ratio: 4 / 3;
-  border-radius: 8px;
-  background: #121a2e;
 }
 /* Una nota sobre la galería (no se pudo traer el resto), en la columna oscura. */
 .quick-view__media-note {
@@ -1556,7 +1309,7 @@ watch(listingId, () => {
   box-shadow: none;
 }
 .quick-view--expanded .quick-view__gallery {
-  min-height: 0;
+  --gallery-min: 0px;
 }
 .quick-view--expanded .quick-view__bar {
   gap: 8px;
@@ -1595,8 +1348,8 @@ watch(listingId, () => {
   overflow: visible;
 }
 .quick-view--compact .quick-view__gallery {
-  min-height: 0;
-  aspect-ratio: 4 / 3;
+  --gallery-min: 0px;
+  --gallery-ratio: 4 / 3;
 }
 /* Dos renglones: el paso principal a todo el ancho y, abajo, una barra de hasta cuatro botones
    iguales (Anterior, Ocultar, Guardar, Siguiente), ícono sobre palabra, de 56 px. */

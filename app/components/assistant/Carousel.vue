@@ -41,7 +41,8 @@
     <ul
       :id="trackId"
       ref="track"
-      :class="['track', { 'fade-end': canNext, 'fade-start': canPrev }]"
+      class="track cu-edge-fade"
+      :style="edgeFade"
       data-link-area="assistant_cards"
       @scroll.passive="measure"
     >
@@ -76,41 +77,7 @@ const countLabel = computed(() => {
 const label = computed(() => `${props.block.title}: ${countLabel.value} resultados`)
 
 const track = ref<HTMLElement | null>(null)
-const canPrev = ref(false)
-const canNext = ref(false)
-const overflows = ref(false)
-
-function measure() {
-  const el = track.value
-  if (!el) return
-  const max = el.scrollWidth - el.clientWidth
-  overflows.value = max > 4
-  canPrev.value = el.scrollLeft > 4
-  canNext.value = el.scrollLeft < max - 4
-}
-
-const reducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-
-/** One screenful at a time, landing on a card edge (the track snaps). */
-function page(direction: 1 | -1) {
-  const el = track.value
-  if (!el) return
-  el.scrollBy({
-    left: direction * el.clientWidth * 0.85,
-    behavior: reducedMotion() ? 'auto' : 'smooth',
-  })
-}
-
-let observer: ResizeObserver | null = null
-onMounted(() => {
-  measure()
-  if (typeof ResizeObserver !== 'undefined' && track.value) {
-    observer = new ResizeObserver(measure)
-    observer.observe(track.value)
-  }
-})
-onBeforeUnmount(() => observer?.disconnect())
+const { overflows, canPrev, canNext, measure, page, edgeFade } = useScrollEdges(track)
 </script>
 
 <style scoped>
@@ -181,22 +148,6 @@ onBeforeUnmount(() => observer?.disconnect())
 .slide {
   min-width: 0;
   scroll-snap-align: start;
-}
-/* The fade says "there is more this way"; it only exists while there is. */
-.track.fade-end {
-  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
-}
-.track.fade-start {
-  mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent);
-}
-.track.fade-start.fade-end {
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 40px,
-    #000 calc(100% - 40px),
-    transparent
-  );
 }
 @media (max-width: 599.98px) {
   /* A phone swipes; a peek of the next card is the affordance, and the arrows would crowd the

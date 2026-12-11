@@ -31,20 +31,15 @@ después el desglose, la comparación y las parecidas).
     <template v-else>
       <VRow>
         <VCol cols="12" md="5">
-          <div class="pc-photo">
-            <img
-              v-if="cover && !photoFailed"
-              :src="cover"
-              :alt="computer.title"
-              width="720"
-              height="480"
-              fetchpriority="high"
-              decoding="async"
-              referrerpolicy="no-referrer"
-              @error="photoFailed = true"
-            />
-            <VIcon v-else icon="mdi-laptop" size="64" />
-          </div>
+          <DirectoryGallery
+            v-model:index="photo"
+            framed
+            priority
+            :pictures="gallery"
+            :title="computer.title"
+            no-photo-icon="mdi-laptop"
+            data-testid="pc-gallery"
+          />
         </VCol>
         <VCol cols="12" md="7">
           <p class="pc-kind">{{ kindLine }}</p>
@@ -314,20 +309,19 @@ if (import.meta.server && (error.value || !data.value)) {
 // Todo lo que cuelga del aviso sigue vivo con `computer === null` (aviso vencido): una lectura
 // ansiosa adentro de setup convierte el 404 en un 500 (medido en autos el 22/9/2026).
 const computer = computed(() => data.value?.computer ?? null)
-// La tarjeta de Marketplace trae una foto recortada a 261 px: la primera de las copiadas de la
-// ficha (960 px) la reemplaza apenas el job la leyó, y pedirla lo pone en la cola
-// (docs/app/FB_FOTOS.md).
+// La tarjeta de Marketplace trae una foto recortada a 261 px: las copiadas de la ficha (960 px,
+// todas) la reemplazan apenas el job la leyó, y pedirlas lo pone en la cola (docs/app/FB_FOTOS.md).
 const facebook = useFacebookItem(
   () => computer.value?.url,
   () => true
 )
-const cover = computed(
-  () =>
-    facebookGallery(computer.value?.image ? [computer.value.image] : [], facebook.value)[0] ?? null
+const gallery = computed(() =>
+  facebookGallery(computer.value?.image ? [computer.value.image] : [], facebook.value)
 )
-const photoFailed = ref(false)
-watch(cover, () => {
-  photoFailed.value = false
+// Otra galería (las fotos copiadas llegan después) empieza en su primera foto.
+const photo = ref(0)
+watch(gallery, () => {
+  photo.value = 0
 })
 const price = computed(() =>
   computer.value
@@ -513,20 +507,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.pc-photo {
-  aspect-ratio: 3 / 2;
-  border-radius: 12px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(var(--v-theme-on-surface), 0.06);
-}
-.pc-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
 .pc-kind {
   margin: 0 0 4px;
   font-size: 0.75rem;

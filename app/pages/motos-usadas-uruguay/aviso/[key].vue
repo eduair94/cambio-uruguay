@@ -30,41 +30,15 @@ ficha técnica, historia de precio, comparación, parecidas).
     <template v-else>
       <VRow>
         <VCol cols="12" md="6">
-          <div class="moto-photo">
-            <img
-              v-if="activePicture"
-              :src="activePicture"
-              :alt="moto.title"
-              width="720"
-              height="480"
-              fetchpriority="high"
-              decoding="async"
-              referrerpolicy="no-referrer"
-            />
-            <VIcon v-else icon="mdi-motorbike" size="64" />
-          </div>
-          <div v-if="gallery.length > 1" class="moto-gallery mt-2" data-testid="moto-gallery">
-            <button
-              v-for="(url, index) in gallery"
-              :key="url"
-              type="button"
-              class="moto-gallery__thumb"
-              :class="{ 'moto-gallery__thumb--active': url === activePicture }"
-              :aria-label="`Foto ${index + 1} de ${gallery.length}`"
-              :aria-pressed="url === activePicture"
-              @click="activePicture = url"
-            >
-              <img
-                class="cu-cover"
-                :src="url"
-                alt=""
-                loading="lazy"
-                width="120"
-                height="80"
-                referrerpolicy="no-referrer"
-              />
-            </button>
-          </div>
+          <DirectoryGallery
+            v-model:index="photo"
+            framed
+            priority
+            :pictures="gallery"
+            :title="moto.title"
+            no-photo-icon="mdi-motorbike"
+            data-testid="moto-gallery"
+          />
         </VCol>
         <VCol cols="12" md="6">
           <h1 class="text-h5 font-weight-bold mb-1">{{ motoName(moto) }} {{ moto.year }}</h1>
@@ -346,9 +320,10 @@ const gallery = computed(() => {
     facebook.value
   )
 })
-const activePicture = ref<string | null>(gallery.value[0] ?? null)
-watch(gallery, list => {
-  activePicture.value = list[0] ?? null
+// Otra galería (las fotos copiadas de Facebook llegan después) empieza en su primera foto.
+const photo = ref(0)
+watch(gallery, () => {
+  photo.value = 0
 })
 const displacement = computed(() => (moto.value ? motoDisplacementText(moto.value) : null))
 const sellerTitle = computed(() => (moto.value ? motoSellerTitle(moto.value) : null))
@@ -496,44 +471,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.moto-photo {
-  aspect-ratio: 3 / 2;
-  border-radius: 12px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(var(--v-theme-on-surface), 0.06);
-}
-.moto-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.moto-gallery {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-}
-.moto-gallery__thumb {
-  flex: 0 0 auto;
-  width: 88px;
-  aspect-ratio: 3 / 2;
-  padding: 0;
-  border: 2px solid transparent;
-  border-radius: 8px;
-  overflow: hidden;
-  cursor: pointer;
-  background: rgba(var(--v-theme-on-surface), 0.06);
-}
-.moto-gallery__thumb--active {
-  border-color: rgb(var(--v-theme-primary));
-}
-.moto-gallery__thumb:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-link));
-  outline-offset: 2px;
-}
 /* La cita del vendedor como en la ficha de autos: texto y procedencia apilados, sin adornos. */
 .moto-declared__quote {
   display: flex;

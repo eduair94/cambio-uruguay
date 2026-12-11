@@ -23,40 +23,15 @@
     <template v-else>
       <VRow>
         <VCol cols="12" md="6">
-          <div class="car-photo">
-            <img
-              v-if="activePicture"
-              :src="activePicture"
-              :alt="car.title"
-              width="720"
-              height="480"
-              fetchpriority="high"
-              decoding="async"
-              referrerpolicy="no-referrer"
-            />
-            <VIcon v-else icon="mdi-car-outline" size="64" />
-          </div>
-          <div v-if="gallery.length > 1" class="car-gallery mt-2" data-testid="car-gallery">
-            <button
-              v-for="(url, index) in gallery"
-              :key="url"
-              type="button"
-              class="car-gallery__thumb"
-              :class="{ 'car-gallery__thumb--active': url === activePicture }"
-              :aria-label="`Foto ${index + 1} de ${gallery.length}`"
-              :aria-pressed="url === activePicture"
-              @click="activePicture = url"
-            >
-              <img
-                :src="url"
-                alt=""
-                loading="lazy"
-                width="120"
-                height="80"
-                referrerpolicy="no-referrer"
-              />
-            </button>
-          </div>
+          <DirectoryGallery
+            v-model:index="photo"
+            framed
+            priority
+            :pictures="gallery"
+            :title="car.title"
+            no-photo-icon="mdi-car-outline"
+            data-testid="car-gallery"
+          />
           <ListingPresentationButton
             :source="{ kind: 'car', car, cohort: data.cohort }"
             class="mt-3"
@@ -539,9 +514,10 @@ const gallery = computed(() => {
     facebook.value
   )
 })
-const activePicture = ref<string | null>(gallery.value[0] ?? null)
-watch(gallery, list => {
-  activePicture.value = list[0] ?? null
+// Otra galería (las fotos copiadas de Facebook llegan después) empieza en su primera foto.
+const photo = ref(0)
+watch(gallery, () => {
+  photo.value = 0
 })
 const specTables = computed(() =>
   car.value ? carSpecTables(car.value) : { mechanics: [], dimensions: [], deal: [] }
@@ -680,46 +656,6 @@ useHead(() => ({
   flex-direction: column;
   gap: 2px;
   margin: 0;
-}
-.car-photo {
-  aspect-ratio: 3 / 2;
-  border-radius: 12px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(var(--v-theme-on-surface), 0.06);
-}
-.car-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.car-gallery {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-}
-.car-gallery__thumb {
-  flex: 0 0 auto;
-  width: 96px;
-  aspect-ratio: 3 / 2;
-  padding: 0;
-  border: 2px solid transparent;
-  border-radius: 8px;
-  overflow: hidden;
-  background: rgba(var(--v-theme-on-surface), 0.06);
-  cursor: pointer;
-}
-.car-gallery__thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.car-gallery__thumb--active {
-  border-color: rgb(var(--v-theme-primary));
 }
 .car-specs__table th {
   white-space: nowrap;
