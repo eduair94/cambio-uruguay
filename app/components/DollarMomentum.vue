@@ -13,12 +13,12 @@
 
         <VChip
           v-if="momentum.latest !== null"
-          :color="chipColor"
+          :color="chip.color"
           variant="tonal"
           size="small"
-          :prepend-icon="chipIcon"
+          :prepend-icon="chip.icon"
         >
-          {{ changeLabel }}
+          {{ chip.label }}
         </VChip>
 
         <div class="spark-wrap flex-grow-1">
@@ -36,11 +36,12 @@
 
 <script setup lang="ts">
 import { formatUYU } from '~/utils/format'
+import { momentumChip } from '~/utils/rateStats'
 
 // The card shell (the Hoy row with its link) and the loading bars live in DollarMomentumSkeleton,
 // which the home also renders as the <ClientOnly> fallback: while the trend is pending this
 // component renders exactly that, and once loaded it fills the same shell with its row.
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { momentum, pending } = useDollarTrend()
 const { bestBuy, bestSell } = useExchangeRates()
 
@@ -62,31 +63,7 @@ watch(
   { flush: 'post' }
 )
 
-const chipColor = computed(() =>
-  momentum.value.direction === 'up'
-    ? 'success'
-    : momentum.value.direction === 'down'
-      ? 'error'
-      : 'grey'
-)
-const chipIcon = computed(() =>
-  momentum.value.direction === 'up'
-    ? 'mdi-trending-up'
-    : momentum.value.direction === 'down'
-      ? 'mdi-trending-down'
-      : 'mdi-trending-neutral'
-)
-const changeLabel = computed(() => {
-  const m = momentum.value
-  const word =
-    m.direction === 'up'
-      ? t('dolarHoy.up')
-      : m.direction === 'down'
-        ? t('dolarHoy.down')
-        : t('dolarHoy.flat')
-  const pct = m.direction === 'flat' ? '' : ` ${Math.abs(m.changePct)}%`
-  return `${word}${pct} ${t('dolarHoy.vsYesterday')}`
-})
+const chip = computed(() => momentumChip(momentum.value, t, locale.value))
 </script>
 
 <style scoped>

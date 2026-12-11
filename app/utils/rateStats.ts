@@ -30,6 +30,44 @@ export function computeMomentum(series: SeriesPoint[], sparkN = 7): Momentum {
   return { latest, prev, changePct, direction, sparkline: vals.slice(-sparkN) }
 }
 
+/** What the "vs yesterday" chip shows: Vuetify color, icon and text. */
+export interface MomentumChip {
+  color: 'success' | 'error' | 'grey'
+  icon: string
+  label: string
+}
+
+/**
+ * The chip next to the dollar on the home page and on /dolar-hoy, built once for both.
+ *
+ * The percentage goes through the page's locale: before 2026-12-11 both copies printed
+ * `Math.abs(changePct)` raw, so a Spanish page that writes "$ 41,24" said "subió 0.53%".
+ */
+export function momentumChip(
+  m: Momentum,
+  t: (key: string) => string,
+  locale: string
+): MomentumChip {
+  const color = m.direction === 'up' ? 'success' : m.direction === 'down' ? 'error' : 'grey'
+  const icon =
+    m.direction === 'up'
+      ? 'mdi-trending-up'
+      : m.direction === 'down'
+        ? 'mdi-trending-down'
+        : 'mdi-trending-neutral'
+  const word =
+    m.direction === 'up'
+      ? t('dolarHoy.up')
+      : m.direction === 'down'
+        ? t('dolarHoy.down')
+        : t('dolarHoy.flat')
+  const pct =
+    m.direction === 'flat'
+      ? ''
+      : ` ${Math.abs(m.changePct).toLocaleString(locale, { maximumFractionDigits: 2 })}%`
+  return { color, icon, label: `${word}${pct} ${t('dolarHoy.vsYesterday')}` }
+}
+
 export interface Records {
   max: { value: number; date: string } | null
   min: { value: number; date: string } | null

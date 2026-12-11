@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
 import { describe, expect, it } from 'vitest'
 
-import { computePageRecords } from '../../utils/rateStats'
+import { computeMomentum, computePageRecords, momentumChip } from '../../utils/rateStats'
 
 describe('computePageRecords — el bundle que publican las páginas', () => {
   const day = (n: number, value: number) => ({
@@ -45,6 +48,48 @@ describe('computePageRecords — el bundle que publican las páginas', () => {
     if (r) {
       expect(Number.isFinite(r.max.value)).toBe(true)
       expect(Number.isFinite(r.min.value)).toBe(true)
+    }
+  })
+})
+
+describe('momentumChip — la ficha «vs ayer» de la portada y de /dolar-hoy', () => {
+  const words: Record<string, string> = {
+    'dolarHoy.up': 'subió',
+    'dolarHoy.down': 'bajó',
+    'dolarHoy.flat': 'sin cambios',
+    'dolarHoy.vsYesterday': 'vs ayer',
+  }
+  const t = (key: string) => words[key] ?? key
+  const series = (a: number, b: number) => [
+    { date: '2026-12-10', value: a },
+    { date: '2026-12-11', value: b },
+  ]
+
+  it('escribe el porcentaje con coma en español, como el resto de la página', () => {
+    // Producción el 2026-12-11 decía «subió 0.53% vs ayer» junto a «$ 41,24».
+    const chip = momentumChip(computeMomentum(series(41.02, 41.24)), t, 'es')
+    expect(chip.label).toBe('subió 0,54% vs ayer')
+    expect(chip.color).toBe('success')
+    expect(chip.icon).toBe('mdi-trending-up')
+  })
+
+  it('respeta el idioma de la página', () => {
+    expect(momentumChip(computeMomentum(series(41.24, 41.02)), t, 'en').label).toBe(
+      'bajó 0.53% vs ayer'
+    )
+  })
+
+  it('sin movimiento no inventa un porcentaje', () => {
+    const chip = momentumChip(computeMomentum(series(41, 41)), t, 'es')
+    expect(chip.label).toBe('sin cambios vs ayer')
+    expect(chip.color).toBe('grey')
+  })
+
+  it('las dos fichas salen de la misma función', () => {
+    for (const file of ['../../pages/dolar-hoy.vue', '../../components/DollarMomentum.vue']) {
+      const src = readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8')
+      expect(src).toContain('momentumChip(')
+      expect(src).not.toContain('Math.abs(m.changePct)')
     }
   })
 })
