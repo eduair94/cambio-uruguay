@@ -222,7 +222,7 @@ function cardMeta(item: ListingSequenceItem) {
 }
 .listing-seq__chevron {
   flex: none;
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .listing-seq__photo {
   flex: none;
@@ -236,7 +236,7 @@ function cardMeta(item: ListingSequenceItem) {
   min-width: 0;
 }
 .listing-seq__kicker {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   font-size: 0.9375rem;
   font-weight: 600;
 }
