@@ -14,6 +14,7 @@ const READERS = [
   "sync_rentals_detail.ts",
   "sync_fb_photos.ts",
   "classes/fbgroups/run.ts",
+  "classes/fbgroups/reply.ts",
 ];
 
 /** Telling a lost session apart, by class or by name. */
