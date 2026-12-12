@@ -15,8 +15,12 @@
       with a short fade.
     - It can never stay: without scripts it is not drawn (`scripting: none`), and if the app never
       starts it gives the page back after 10 s by CSS alone.
+    - It leaves with `v-show`, never `v-if` (2026-12-12, Sentry BACKEND-13): when something outside
+      Vue had already pulled the veil out of the document (a translator, an extension, a page
+      restored from cache), the `v-if` patch inserted its placeholder into a null parent and threw
+      "Cannot read a property of null" from Vue's scheduler. A style toggle needs no parent.
   -->
-  <div v-if="!gone" ref="veil" class="cu-boot" aria-hidden="true" data-testid="boot-veil">
+  <div v-show="!gone" ref="veil" class="cu-boot" aria-hidden="true" data-testid="boot-veil">
     <LoadingState :label="t('loading')" class="cu-boot__pill" />
   </div>
 </template>

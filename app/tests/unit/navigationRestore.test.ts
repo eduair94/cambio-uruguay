@@ -135,4 +135,13 @@ describe('the first load', () => {
     expect(veil).toMatch(/@media \(scripting: none\)/)
     expect(veil).toMatch(/cu-boot-failsafe/)
   })
+
+  it('hides the veil with v-show, so a veil already detached from the page cannot crash the patch', () => {
+    // Sentry CAMBIO-URUGUAY-BACKEND-13 (2026-12-10, 2026-12-12, component AppBootVeil): with v-if,
+    // Vue replaced the div by a comment inside its parentNode, which was null once something outside
+    // Vue had removed the veil, and the update threw.
+    const veil = read('components/AppBootVeil.vue')
+    expect(veil).toMatch(/<div v-show="!gone"[^>]*class="cu-boot"/)
+    expect(veil).not.toMatch(/v-if="!gone"/)
+  })
 })
