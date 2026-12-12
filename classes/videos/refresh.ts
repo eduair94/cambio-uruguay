@@ -122,20 +122,27 @@ export function isTransientFeedError(message: string | undefined): boolean {
   return /^HTTP (?:429|5\d\d)$/.test(message) || /timeout|aborted|fetch failed|ECONNRESET/i.test(message);
 }
 
-/** Pause before the second pass. Long enough to outlast a short burst, short of the hourly slot. */
-const RETRY_DELAY_MS = 45_000;
+/**
+ * Pauses before each extra pass over the channels that failed transiently. One 45 s pass was not
+ * enough on 2026-12-12 05:26 UTC (BACKEND-27: only 8 of 33 recovered), so a second, longer pass
+ * follows. About three minutes in the worst case, well inside the hourly slot.
+ */
+const RETRY_DELAYS_MS = [45_000, 120_000];
 
 export async function buildVideosSnapshot(
   now: Date = new Date(),
-  { retryDelayMs = RETRY_DELAY_MS }: { retryDelayMs?: number } = {}
+  { retryDelaysMs = RETRY_DELAYS_MS }: { retryDelaysMs?: number[] } = {}
 ): Promise<VideosSnapshot> {
   const results = await pool(VIDEO_CHANNELS, CONCURRENCY, readChannel);
-  const transient = results
-    .map((result, index) => ({ result, index }))
-    .filter(({ result }) => isTransientFeedError(result.error));
-  if (transient.length > 0) {
-    console.warn(`[videos] ${transient.length} canales con falla pasajera; reintento en ${Math.round(retryDelayMs / 1000)} s`);
-    if (retryDelayMs > 0) await new Promise(resolve => setTimeout(resolve, retryDelayMs));
+  for (const [round, delayMs] of retryDelaysMs.entries()) {
+    const transient = results
+      .map((result, index) => ({ result, index }))
+      .filter(({ result }) => isTransientFeedError(result.error));
+    if (transient.length === 0) break;
+    console.warn(
+      `[videos] ${transient.length} canales con falla pasajera; reintento ${round + 1}/${retryDelaysMs.length} en ${Math.round(delayMs / 1000)} s`
+    );
+    if (delayMs > 0) await new Promise(resolve => setTimeout(resolve, delayMs));
     const retried = await pool(
       transient.map(({ result }) => result.channel),
       2,
@@ -145,7 +152,7 @@ export async function buildVideosSnapshot(
       results[transient[i]!.index] = result;
     });
     const recovered = retried.filter(result => !result.error).length;
-    console.warn(`[videos] reintento: ${recovered}/${transient.length} canales respondieron`);
+    console.warn(`[videos] reintento ${round + 1}: ${recovered}/${transient.length} canales respondieron`);
   }
   const cutoff = now.getTime() - MAX_AGE_DAYS * 86_400_000;
 
