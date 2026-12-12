@@ -15,8 +15,8 @@
       "website": "https://www.cambiomaestro.com/",
       "ratesSource": "none",
       "status": "unknown",
-      "checkedAt": "2026-12-11",
-      "notes": "La sección «cotizaciones» de la web muestra una imagen de 2013, no una pizarra (11/12/2026)."
+      "checkedAt": "2026-12-12",
+      "notes": "La sección «cotizaciones» de la web muestra una imagen de 2013, no una pizarra (11/12/2026). Google Maps no encuentra un local con ese nombre en Las Piedras (12/12/2026); la web sólo da la dirección Av. Artigas 673."
     },
     "2366": {
       "brand": "Cambio Central",
@@ -31,9 +31,10 @@
       "brand": "Cambio Lerga",
       "website": "https://www.cambiocarmelo.com/",
       "ratesSource": "none",
-      "status": "unknown",
-      "checkedAt": "2026-12-11",
-      "notes": "Web de Carmelo sin pizarra (11/12/2026)."
+      "status": "operating",
+      "checkedAt": "2026-12-12",
+      "notes": "Google Maps (12/12/2026) la muestra abierta como «Cambio Lerga - Casa de Cambio Carmelo S.A.» en 19 de Abril 300, Carmelo, con respuestas del propietario de 2026. La web no publica pizarra.",
+      "googleMaps": "https://www.google.com/maps/place/Cambio+Lerga+-+Casa+de+Cambio+Carmelo+S.A./@-33.999173,-58.283909,17z"
     },
     "2450": {
       "brand": "Monex",
@@ -66,9 +67,10 @@
       "brand": "Cambio San José",
       "website": "https://www.cambiosanjose.com.uy/",
       "ratesSource": "none",
-      "status": "unknown",
-      "checkedAt": "2026-12-11",
-      "notes": "Web con servicios y dos locales (Libertad y Redpagos Herrera), sin pizarra (11/12/2026)."
+      "status": "operating",
+      "checkedAt": "2026-12-12",
+      "notes": "Google Maps (12/12/2026) la muestra abierta en 25 de Mayo 560, San José de Mayo, con el teléfono que declara el BCU. La web lista servicios y dos locales, sin pizarra.",
+      "googleMaps": "https://www.google.com/maps/place/Cambio+San+Jos%C3%A9/@-34.3391973,-56.7131739,17z"
     },
     "2501": {
       "brand": "Cambio del Litoral",
@@ -84,9 +86,10 @@
       "website": "https://cambiorevatur.com/",
       "ratesSource": "other",
       "ratesUrl": "https://cambiorevatur.com/",
-      "status": "unknown",
-      "checkedAt": "2026-12-11",
-      "notes": "La web (11/12/2026) muestra la cotización dentro de un diseño de Canva incrustado, una imagen que no se puede leer como texto."
+      "status": "operating",
+      "checkedAt": "2026-12-12",
+      "notes": "Google Maps (12/12/2026) la muestra abierta en Av. Cnel. Carlos Lecueder 313, Artigas. La web muestra la cotización dentro de un diseño de Canva incrustado, una imagen que no se puede leer como texto (11/12/2026).",
+      "googleMaps": "https://www.google.com/maps/place/Cambio+Revatur./@-30.400698,-56.4652459,17z"
     },
     "2554": {
       "brand": "Cambio Fagalde",
@@ -136,9 +139,10 @@
       "brand": "Cambio Las Piedras",
       "website": "https://www.cambiolaspiedras.com/",
       "ratesSource": "none",
-      "status": "unknown",
-      "checkedAt": "2026-12-11",
-      "notes": "El dominio sirve una copia de 2023 del Internet Archive (11/12/2026): no hay información actual en la web."
+      "status": "operating",
+      "checkedAt": "2026-12-12",
+      "notes": "Google Maps (12/12/2026) la muestra abierta en Rivera 623, Las Piedras, con el teléfono que declara el BCU. El dominio sirve una copia de 2023 del Internet Archive: no publica pizarra.",
+      "googleMaps": "https://www.google.com/maps/place/Cambio+Las+Piedras/@-34.7276812,-56.2158568,17z"
     },
     "2587": {
       "brand": "Nixus",
@@ -153,9 +157,10 @@
       "brand": "Global Exchange",
       "website": "https://www.global-exchange.com/",
       "ratesSource": "none",
-      "status": "unknown",
-      "checkedAt": "2026-12-11",
-      "notes": "Cadena internacional de cambio en aeropuertos; en Uruguay, Aeropuerto de Carrasco. Su web no publica la pizarra de Uruguay (11/12/2026)."
+      "status": "operating",
+      "checkedAt": "2026-12-12",
+      "notes": "Google Maps (12/12/2026) la muestra abierta las 24 horas en el Aeropuerto de Carrasco. Su web internacional no publica la pizarra de Uruguay y el dominio globalexchange.com.uy que figura en Maps no resuelve.",
+      "googleMaps": "https://www.google.com/maps/place/Global+Exchange/@-34.8372077,-56.0167122,17z"
     },
     "2638": {
       "brand": "Finacam",
