@@ -21,13 +21,21 @@ const RETAIL = [...EQUIPAR_CATEGORIES, ...MOVILIDAD_CATEGORIES, ...CORTACESPED_C
 
 const fold = (value: string): string => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-const REQUEST = /^\W*(?:busco|buscamos|necesito|necesitamos|se busca|estoy buscando|alguien (?:que )?(?:alquile|venda|tenga))\b/;
+/** «Hola», «buenas tardes», «buen día gente»: what a request often opens with before saying it. */
+const GREETING = String.raw`(?:(?:hola|buenas|buenos|buen|tardes|noches|dias?|gente|grupo|a todos|todo bien|que tal)\W+)*`;
+const REQUEST = new RegExp(String.raw`^\W*${GREETING}(?:busco|buscamos|necesito|necesitamos|se busca|estoy buscando|estamos buscando|alguien (?:que )?(?:alquile|venda|tenga))\b`);
 /** Marketplace's own title for a home: «2 dormitorios · 1 baño · Departamento/condominio». */
 const HOME_TITLE = /^\d+\s+dormitorios?\s+·\s+\d+\s+baños?\s+·/i;
 const SELLS = /\b(?:vend[oe]|vendemos|venta)\b/;
 const RENTS = /\b(?:alquil|arriend)/;
 const CAR_WORD = /\b(?:auto|autos|camioneta|pick ?up|sedan|hatch(?:back)?|utilitario|furgon)\b/;
 const MOTO_WORD = /\b(?:moto|motos|motocicleta|scooter|ciclomotor|cuatriciclo)\b/;
+/**
+ * Brands that only make motorbikes (in Uruguay). A brand that makes cars too (Honda, Suzuki, BMW)
+ * is not here: «Suzuki 2015 90.000 km» stays a car. Measured gap: «Yamaha YBR 125 2019 15.000 km»
+ * names no motorbike word and fell into the car rule.
+ */
+const MOTO_ONLY_BRAND = /\b(?:yamaha|kawasaki|bajaj|yumbo|winner|baccio|vince|keeway|zanella|motomel|mondial|ktm|royal enfield|harley|ducati|benelli|gilera|corven|kymco|husqvarna|triumph|piaggio|vespa|tvs)\b/;
 
 function rentalLike(lines: string[], text: string, title: string | null): boolean {
   if (title && HOME_TITLE.test(title)) return true;
@@ -39,7 +47,9 @@ function vehicleKind(text: string, title: string): "auto" | "moto" | null {
   if (motoRejection(title) === null && MOTO_WORD.test(words) && (displacementOf(text) !== null || motoTypeFromTitle(title) !== null || yearFromText(text, new Date().getUTCFullYear() + 1) !== null)) {
     return "moto";
   }
-  if (yearFromText(text, new Date().getUTCFullYear() + 1) !== null && (kmFromText(text) !== null || CAR_WORD.test(words))) return "auto";
+  const dated = yearFromText(text, new Date().getUTCFullYear() + 1) !== null;
+  if (MOTO_ONLY_BRAND.test(words) && !CAR_WORD.test(words) && motoRejection(title) === null && (dated || kmFromText(text) !== null)) return "moto";
+  if (dated && (kmFromText(text) !== null || CAR_WORD.test(words))) return "auto";
   return null;
 }
 
