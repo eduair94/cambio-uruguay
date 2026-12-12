@@ -136,6 +136,7 @@ async function setupPage(scenario: Scenario) {
     useLocalePath: () => (path: string) => path,
     useCarEconomyUnit: () => ({ unit: vue.ref('distance'), set: () => {} }),
     useCarCostPreference: () => vue.ref(null),
+    useListingNeighbors: () => ({ neighbors: vue.ref(null), trackStep: () => {} }),
     // Lo que el job de fotos leyó de la ficha de Facebook; en el navegador llega después del SSR.
     useFacebookItem: (href: () => string | null | undefined) =>
       vue.computed(() =>

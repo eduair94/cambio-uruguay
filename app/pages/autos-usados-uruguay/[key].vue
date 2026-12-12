@@ -1,5 +1,13 @@
 <template>
   <VContainer class="car-page py-6 py-md-10">
+    <!-- Vino de una búsqueda: anterior, siguiente y volver, como en la vista rápida. -->
+    <ListingSequenceNav
+      v-if="sequence.neighbors.value"
+      :neighbors="sequence.neighbors.value"
+      :to="sequenceTo"
+      noun="auto"
+      @step="direction => sequence.trackStep(direction, 'bar')"
+    />
     <VBreadcrumbs :items="breadcrumbs" class="px-0 mb-2" />
 
     <template v-if="!data || !car">
@@ -365,6 +373,15 @@
           </template>
         </section>
 
+        <ListingSequenceNav
+          v-if="sequence.neighbors.value"
+          :neighbors="sequence.neighbors.value"
+          :to="sequenceTo"
+          noun="auto"
+          variant="cards"
+          @step="direction => sequence.trackStep(direction, 'cards')"
+        />
+
         <p class="car-page__fine car-page__provenance">
           Datos del aviso publicado en {{ car.sourceName }}: lo vimos por primera vez el
           {{ formatCarDate(car.firstSeen) }} y lo leímos por última vez el
@@ -445,6 +462,9 @@ const route = useRoute()
 const localePath = useLocalePath()
 const costPreference = useCarCostPreference()
 const key = computed(() => String(route.params.key || ''))
+/** La búsqueda de la que vino (utils/listingSequence.ts): anterior, siguiente y volver. */
+const sequenceTo = (other: string) => localePath(carPath(other))
+const sequence = useListingNeighbors({ feed: 'autos', key: () => key.value, to: sequenceTo })
 const { data, error } = await useAsyncData<CarDetailResponse>(
   () => `car-${key.value}`,
   () => $fetch<CarDetailResponse>(`/api/cars/ficha/${encodeURIComponent(key.value)}`)
