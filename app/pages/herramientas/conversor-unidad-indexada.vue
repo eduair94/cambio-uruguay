@@ -41,8 +41,11 @@
         </VBtn>
       </VBtnToggle>
 
+      <!-- El resultado va pegado al monto en el teléfono: con el teclado abierto, abajo del segundo
+           campo y del separador quedaba tapado, y la gente tocaba la página para cerrarlo
+           (Clarity, 9-12/12/2026). En escritorio sigue debajo de los dos campos. -->
       <VRow class="g-input" align="center">
-        <VCol cols="12" sm="7">
+        <VCol cols="12" sm="7" order="1">
           <VTextField
             v-model.number="amount"
             type="number"
@@ -54,7 +57,19 @@
             hide-details
           />
         </VCol>
-        <VCol cols="12" sm="5">
+        <VCol cols="12" order="2" order-sm="3">
+          <VDivider class="d-none d-sm-block mb-6 mt-2" />
+          <div class="result-grid">
+            <div class="result-box cu-keep-together" aria-live="polite" data-testid="ui-result">
+              <div class="text-overline text-grey">Resultado</div>
+              <div class="text-h4 font-weight-bold text-primary">
+                <template v-if="mode === 'uiToPesos'">{{ formatUYU(result) }}</template>
+                <template v-else>{{ formatNumber(result, 2) }} UI</template>
+              </div>
+            </div>
+          </div>
+        </VCol>
+        <VCol cols="12" sm="5" order="3" order-sm="2">
           <VTextField
             v-model.number="uiValue"
             type="number"
@@ -70,18 +85,6 @@
           />
         </VCol>
       </VRow>
-
-      <VDivider class="my-6" />
-
-      <div class="result-grid">
-        <div class="result-box cu-keep-together">
-          <div class="text-overline text-grey">Resultado</div>
-          <div class="text-h4 font-weight-bold text-primary">
-            <template v-if="mode === 'uiToPesos'">{{ formatUYU(result) }}</template>
-            <template v-else>{{ formatNumber(result, 2) }} UI</template>
-          </div>
-        </div>
-      </div>
     </VCard>
 
     <VCard v-if="equivalences.length" variant="elevated" class="pa-4 pa-sm-6 mt-4">
