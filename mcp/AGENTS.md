@@ -84,4 +84,4 @@ at initialisation; `src/register/prompts.ts` holds 7 guided workflows.
 ## Production
 - pm2 app **`currency-mcp`** in repo-root `../ecosystem.config.js` (fork mode, `cwd: ./mcp`, `script: dist/index.js`, env `MCP_TRANSPORT=http` / `MCP_HTTP_PORT=8788` / `API_BASE_URL`). Live at `https://mcp.cambio-uruguay.com/mcp`.
 - **Deployed by the merge** (since 2026-12-03): `scripts/deploy-backend.sh` ends with `scripts/deploy-mcp.sh` (own fingerprint, staging build, reload, `/health` check with rollback), and `deploy.yml` runs this package's tests when `mcp/` changes. Not in `OTHER_APPS`: the backend build never touches `mcp/`. Manual fallback and first-time setup: DEPLOY.md. Health: `curl -s localhost:8788/health`.
-- npm publish auto-builds (`prepublishOnly`); `files` ships `dist` + README + LICENSE only.
+- Released to npm by CI: bump `version` in `mcp/package.json` and push to main; `.github/workflows/publish.yml` publishes it (npm trusted publishing, no token) and tags `cambio-uruguay-mcp@<version>`. `prepublishOnly` builds; `files` ships `dist` + README + LICENSE only.

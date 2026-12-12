@@ -1,0 +1,75 @@
+# Publishes to npm every package listed in PACKAGES whose package.json version
+# is not on npm yet, then tags the commit. To release: bump "version" in the
+# package.json and push to main. No token: npm trusted publishing (OIDC).
+#
+# One-time setup per package on npmjs.com -> <package> -> Settings -> Trusted
+# Publisher -> GitHub Actions: owner eduair94 (lowercase, npm matches it exactly),
+# repository cambio-uruguay, workflow publish.yml, environment empty.
+# Packages: cambio-uruguay-mcp
+name: Publish
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mcp/package.json'
+      - '.github/workflows/publish.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write # push the release tag
+  id-token: write # npm trusted publishing
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@latest
+      - name: Publish versions missing from npm
+        env:
+          PACKAGES: mcp
+          PM: npm
+        run: |
+          set -euo pipefail
+          for dir in $PACKAGES; do
+            name=$(node -p "require('./$dir/package.json').name")
+            version=$(node -p "require('./$dir/package.json').version")
+            if npm view "$name@$version" version >/dev/null 2>&1; then
+              echo "$name@$version is already on npm"
+              continue
+            fi
+            echo "::group::Publish $name@$version"
+            tag=latest
+            case "$version" in *-*) tag=next ;; esac
+            if [ "$PM" = pnpm ]; then
+              # pnpm pack rewrites workspace:* ranges to real versions
+              pnpm --filter "$name" run --if-present build
+              rm -rf "$RUNNER_TEMP/pack" && mkdir -p "$RUNNER_TEMP/pack"
+              (cd "$dir" && pnpm pack --pack-destination "$RUNNER_TEMP/pack" >/dev/null)
+              npm publish "$RUNNER_TEMP"/pack/*.tgz --access public --tag "$tag"
+            else
+              (
+                cd "$dir"
+                if node -e "const s=require('./package.json').scripts||{};process.exit(s.build||s.prepare||s.prepublishOnly?0:1)"; then
+                  if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+                  npm run build --if-present
+                fi
+                npm publish --access public --tag "$tag"
+              )
+            fi
+            echo "::endgroup::"
+            if [ "$dir" = . ]; then git_tag="v$version"; else git_tag="$name@$version"; fi
+            if ! git ls-remote --exit-code --tags origin "refs/tags/$git_tag" >/dev/null; then
+              git tag "$git_tag"
+              git push origin "refs/tags/$git_tag"
+            fi
+          done
