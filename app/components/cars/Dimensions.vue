@@ -121,12 +121,15 @@ const stageStyle = computed(() => {
   line-height: 1.4;
 }
 .car-dims__size span {
-  font-size: 0.8125rem;
+  font-size: 0.8rem;
   line-height: 1.45;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
+/* Aire arriba para el rótulo del largo, que va sobre el techo del auto y no puede pisar el texto
+   de arriba (la captura del dueño del 12/12/2026: «5,26 m de largo» sobre «pick-up mediana»). */
 .car-dims__stage {
   margin: 0;
+  padding-top: 28px;
   container-type: inline-size;
 }
 .car-dims__plot {
@@ -222,13 +225,16 @@ const stageStyle = computed(() => {
 }
 .car-dims__list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
-  gap: 4px;
-  margin: 0;
+  /* Una sola fila de partes iguales: con `auto-fit` el teléfono dejaba tres arriba y «Entre ejes»
+     sola abajo. Las cuatro entran desde 300 px. */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 4px 0 0;
   text-align: center;
 }
 .car-dims__list div {
-  padding: 6px 2px;
+  padding: 8px 4px;
   border-radius: 8px;
   background: rgba(var(--v-theme-on-surface), 0.04);
 }
@@ -244,7 +250,7 @@ const stageStyle = computed(() => {
 }
 .car-dims__note {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   line-height: 1.45;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }

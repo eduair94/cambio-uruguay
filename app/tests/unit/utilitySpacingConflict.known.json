@@ -3,7 +3,6 @@
   "pages/accidente-de-trabajo-uruguay.vue: .wacc__eyebrow + mb-3 (margin-bottom)",
   "pages/alquilar-sin-recibo-de-sueldo.vue: .rent-np__eyebrow + mb-3 (margin-bottom)",
   "pages/apps-de-beneficios-uruguay.vue: .benefits-facts + mb-3 (margin-bottom)",
-  "pages/autos-usados-uruguay/[key].vue: .car-declared__quote + mb-1 (margin-bottom)",
   "pages/certificados-bps-uruguay.vue: .cert-quote + mb-3 (margin-bottom)",
   "pages/ciberlunes-y-black-friday-uruguay.vue: .articles + mb-3 (margin-bottom)",
   "pages/ciberlunes-y-black-friday-uruguay.vue: .method-list + mb-3 (margin-bottom)",

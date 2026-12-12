@@ -9,13 +9,13 @@
 -->
 <template>
   <section class="car-insight" data-testid="car-price-insight">
-    <h2 class="text-h6 mb-3">{{ offer ? '¿Vale lo que te piden?' : '¿Vale lo que piden?' }}</h2>
+    <h2 class="cu-block-title mb-4">
+      {{ offer ? '¿Vale lo que te piden?' : '¿Vale lo que piden?' }}
+    </h2>
 
     <template v-if="position">
       <div class="car-insight__verdict mb-3">
-        <span class="car-insight__badge" :class="`car-insight__badge--${position.verdict}`">
-          {{ VERDICT_LABELS[position.verdict] }}
-        </span>
+        <CarsVerdictBadge :verdict="position.verdict" />
         <span class="text-body-2 text-medium-emphasis">{{ cohortLabel }}</span>
       </div>
 
@@ -47,11 +47,18 @@
         <span>{{ formatCarUsd(domain.max) }}</span>
       </div>
 
-      <p class="text-body-1 mb-2">
-        Hay <strong>{{ position.n }} avisos comparables</strong> sin deuda ni choque declarados: la
-        mitad pide menos de <strong>{{ formatCarUsd(position.median) }}</strong
-        >. {{ asks }} {{ formatCarUsd(car.priceUsd) }}, {{ gapText(position.gap) }} la mediana, y es
-        <strong>{{ cheaperText }}</strong
+      <!-- Las cifras que sostienen el veredicto, una por casillero: en dos párrafos de seis renglones
+           había que leer todo para encontrar un número (2026-12-12). La oración de abajo las une. -->
+      <FactsGrid :facts="evidence" class="mb-3" />
+      <p class="text-body-1 mb-3" :data-testid="insight.km ? 'car-insight-km' : undefined">
+        {{ position.n }} avisos comparables, sin deuda ni choque declarados. {{ asks }}
+        <strong>{{ formatCarUsd(car.priceUsd) }}</strong
+        >: {{ gapText(position.gap) }} la mediana<template v-if="insight.km">
+          y {{ gapText(insight.km.gap) }} lo esperable por sus {{ formatCarKm(car.km) }} (la mediana
+          de {{ KM_BASIS_LABELS[insight.km.basis] }} es
+          {{ formatCarKm(insight.km.kmMedian) }})</template
+        ><template v-if="position.verdictBasis === 'km'"
+          >. El veredicto va contra lo esperable por sus kilómetros</template
         >.
       </p>
       <VAlert
@@ -85,124 +92,45 @@
         Todavía no hay cinco avisos de {{ car.model }} {{ car.year }} sin deuda ni choque
         declarados, así que no damos un veredicto: con tan pocos, cualquier promedio es ruido.
       </p>
+      <p v-if="insight.km" class="text-body-2 mb-2" data-testid="car-insight-km">
+        Por sus {{ formatCarKm(car.km) }}, el mercado pide unos
+        <strong>{{ formatCarUsd(insight.km.expected) }}</strong> (entre
+        {{ formatCarUsd(insight.km.low) }} y {{ formatCarUsd(insight.km.high) }}).
+      </p>
     </template>
 
-    <p v-if="insight.km" class="text-body-1 mb-2" data-testid="car-insight-km">
-      <strong>Corregido por kilómetros:</strong> con {{ formatCarKm(car.km) }} (la mediana de
-      {{ KM_BASIS_LABELS[insight.km.basis] }} es {{ formatCarKm(insight.km.kmMedian) }}), el mercado
-      pide entre {{ formatCarUsd(insight.km.low) }} y {{ formatCarUsd(insight.km.high) }}, unos
-      <strong>{{ formatCarUsd(insight.km.expected) }}</strong
-      >. {{ offer ? 'Lo que te piden' : 'Este aviso' }} está
-      {{ gapText(insight.km.gap) }} eso<template v-if="position?.verdictBasis === 'km'"
-        >, y es contra ese número que va el veredicto de arriba</template
-      >.
-      <template v-if="insight.km.perTenThousandUsd">
-        Con lo que descuenta el mercado por kilómetro, en un {{ car.model }} de este año cada 10.000
-        km de más son unos {{ formatCarUsd(insight.km.perTenThousandUsd) }} menos.
-      </template>
-    </p>
-    <p v-else-if="insight.kmDoubtful" class="text-body-2 text-medium-emphasis mb-2">
+    <p v-if="!insight.km && insight.kmDoubtful" class="text-body-2 text-medium-emphasis mb-2">
       Los {{ formatCarKm(car.km) }} que {{ offer ? 'pusiste' : 'dice el aviso' }} son pocos para un
       auto de {{ car.year }} (o parecen un número de relleno), así que no los usamos para comparar:
       preguntá el kilometraje real.
     </p>
-    <p v-if="insight.kmValue" class="text-body-2 mb-2">
-      Si se ordenan los {{ insight.kmValue.of }} {{ car.model }} de años parecidos por lo que piden
-      contra lo esperable para su año y sus km (1º es el que menos pide para lo que es),
-      {{ offer ? 'el que te ofrecen quedaría' : 'este queda' }}
-      <strong>{{ insight.kmValue.rank }}º</strong>.
-    </p>
 
-    <template v-if="sameModelPicks.length">
-      <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-1">
-        Qué más hay de {{ car.brand }} {{ car.model }}
-      </h3>
-      <p class="text-body-2 text-medium-emphasis mb-3">
-        Sólo avisos vigentes sin deuda, choque ni moneda dudosa. "Por esta plata" es hasta un 5 %
-        más de lo que {{ offer ? 'te piden' : 'pide este aviso' }}; "el más barato por km recorrido"
-        es el que menos pide contra lo esperable para su año y sus km. Pueden ser otra versión,
-        cabina o motor: mirá el título antes de comparar.
-      </p>
-      <div class="car-insight__picks">
-        <div v-for="item in sameModelPicks" :key="item.car.key" class="car-insight__pick">
-          <p class="car-insight__pick-label">{{ pickLabel(item) }}</p>
-          <p class="car-insight__pick-diff">{{ diffText(item.car) }}</p>
-          <CarsListingCard :car="item.car" row />
-        </div>
-      </div>
-    </template>
-
-    <template v-if="otherPicks.length || insight.alternatives.length">
-      <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-1">Otros modelos por la misma plata</h3>
-      <p v-if="insight.band" class="text-body-2 text-medium-emphasis mb-3">
-        Avisos de {{ formatCarUsd(insight.band.from) }} a {{ formatCarUsd(insight.band.to) }}
-        <template v-if="insight.band.body">
-          con carrocería {{ CAR_BODY_LABELS[insight.band.body].toLowerCase() }}</template
-        >.
-      </p>
-      <div v-if="otherPicks.length" class="car-insight__picks mb-4">
-        <div v-for="item in otherPicks" :key="item.car.key" class="car-insight__pick">
-          <p class="car-insight__pick-label">{{ pickLabel(item) }}</p>
-          <p class="car-insight__pick-diff">{{ diffText(item.car) }}</p>
-          <CarsListingCard :car="item.car" row />
-        </div>
-      </div>
-      <VTable
-        v-if="insight.alternatives.length"
-        density="compact"
-        class="car-insight__table cu-mobile-cards"
-      >
-        <thead>
-          <tr>
-            <th scope="col">Modelo</th>
-            <th scope="col" class="text-end">Avisos</th>
-            <th scope="col" class="text-end">Año típico</th>
-            <th scope="col" class="text-end">Km típicos</th>
-            <th scope="col" class="text-end">Precio típico</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="option in insight.alternatives" :key="option.marketSlug">
-            <td data-label="" class="car-insight__model">
-              <NuxtLink :to="localePath(carMarketPath(option.marketSlug))">
-                {{ option.brand }} {{ option.model }}
-              </NuxtLink>
-            </td>
-            <td class="text-end" data-label="Avisos">{{ option.adverts }}</td>
-            <td class="text-end" data-label="Año típico">{{ option.medianYear }}</td>
-            <td class="text-end" data-label="Km típicos">{{ formatCarKm(option.medianKm) }}</td>
-            <td class="text-end" data-label="Precio típico">
-              {{ formatCarUsd(option.medianUsd) }}
-            </td>
-          </tr>
-        </tbody>
-      </VTable>
-    </template>
+    <CarsInsightPicks v-if="picks" :insight="insight" :car="car" :offer="offer" class="mt-6" />
   </section>
 </template>
 
 <script setup lang="ts">
-import type { CarInsight, CarInsightPick, CarInsightVerdict } from '~/utils/carInsight'
-import { CAR_BODY_LABELS, carMarketPath, formatCarKm, formatCarUsd } from '~/utils/cars'
+import type { CarInsight } from '~/utils/carInsight'
+import { formatCarKm, formatCarUsd } from '~/utils/cars'
+import { quickFacts } from '~/utils/directoryQuickView'
 import type { PublicCarListing, PublicCarMarketRow } from '~/utils/carsPublic'
 
-const props = defineProps<{
-  insight: CarInsight
-  car: PublicCarListing
-  /** La cohorte del snapshot de mercado (todos los avisos), para cuando no hay veredicto. */
-  cohort?: PublicCarMarketRow | null
-  /** El auto no es un aviso del directorio: lo escribió la persona en el tasador. */
-  offer?: boolean
-}>()
-const localePath = useLocalePath()
-
-const VERDICT_LABELS: Record<CarInsightVerdict, string> = {
-  'muy-bajo': 'Muy por debajo del mercado',
-  bajo: 'Por debajo del mercado',
-  justo: 'En el precio del mercado',
-  alto: 'Por encima del mercado',
-  'muy-alto': 'Muy por encima del mercado',
-}
+const props = withDefaults(
+  defineProps<{
+    insight: CarInsight
+    car: PublicCarListing
+    /** La cohorte del snapshot de mercado (todos los avisos), para cuando no hay veredicto. */
+    cohort?: PublicCarMarketRow | null
+    /** El auto no es un aviso del directorio: lo escribió la persona en el tasador. */
+    offer?: boolean
+    /**
+     * Las alternativas (CarsInsightPicks) debajo del análisis. La ficha las apaga y las muestra en su
+     * propia sección al final; el tasador las deja acá.
+     */
+    picks?: boolean
+  }>(),
+  { cohort: null, offer: false, picks: true }
+)
 
 const position = computed(() => props.insight.position)
 const asks = computed(() => (props.offer ? 'Te piden' : 'Este aviso pide'))
@@ -257,62 +185,37 @@ const gapText = (gap: number): string =>
       ? `${percent(gap)} por debajo de`
       : `${percent(gap)} por encima de`
 
-const cheaperText = computed(() => {
+/** «Más barato que…» en pocas palabras, para su casillero. */
+const cheaperShort = computed(() => {
   const value = position.value
   if (!value) return ''
-  const cheaper = value.cheaperShare
-  if (cheaper === 0) return 'el más barato de los comparables'
+  if (value.cheaperShare === 0) return 'todos los comparables'
   // Hacia abajo y nunca 10: si hay un solo comparable más barato, "10 de cada 10" sería falso.
-  const ofTen = Math.min(9, Math.floor((1 - cheaper) * 10))
-  if (ofTen <= 0) return 'de los más caros de los comparables'
-  return `más barato que ${ofTen} de cada 10`
+  const ofTen = Math.min(9, Math.floor((1 - value.cheaperShare) * 10))
+  return ofTen <= 0 ? 'casi ninguno' : `${ofTen} de cada 10`
 })
 
-const PICK_LABELS: Record<CarInsightPick['kind'], string> = {
-  'cheapest-same': 'El más barato del mismo año',
-  'best-km-value': 'El más barato por km recorrido',
-  'lowest-km-for-price': 'Por esta plata, el de menos km',
-  'newest-for-price': 'Por esta plata, el más nuevo',
-  'other-newest': 'El más nuevo de otro modelo',
-  'other-lowest-km': 'El de menos km de otro modelo',
-}
-function pickLabel(item: CarInsightPick): string {
-  // Si este aviso es el más barato, la tarjeta es el siguiente: "del mismo año" mentiría.
-  if (item.kind === 'cheapest-same' && position.value?.cheaperShare === 0)
-    return 'El más barato de los demás'
-  if (item.kind === 'cheapest-same' && position.value?.basis === 'version')
-    return 'El más barato de la misma versión y año'
-  if (item.kind === 'cheapest-same' && position.value?.basis === 'years')
-    return 'El más barato de años parecidos'
-  return PICK_LABELS[item.kind]
-}
-
-const sameModelPicks = computed(() =>
-  props.insight.picks.filter(item => !item.kind.startsWith('other-'))
-)
-const otherPicks = computed(() =>
-  props.insight.picks.filter(item => item.kind.startsWith('other-'))
-)
-
-const grouped = (value: number): string => Math.round(value).toLocaleString('es-UY')
-/** Contra este aviso: plata, km y año, en una línea. */
-function diffText(other: PublicCarListing): string {
-  const parts: string[] = []
-  const money = other.priceUsd - props.car.priceUsd
-  if (Math.abs(money) >= 50)
-    parts.push(`US$ ${grouped(Math.abs(money))} ${money < 0 ? 'menos' : 'más'}`)
-  else parts.push('mismo precio')
-  if (other.km !== null && props.car.km !== null) {
-    const km = other.km - props.car.km
-    if (Math.abs(km) >= 500) parts.push(`${grouped(Math.abs(km))} km ${km < 0 ? 'menos' : 'más'}`)
-  }
-  const years = other.year - props.car.year
-  if (years)
-    parts.push(
-      `${Math.abs(years)} año${Math.abs(years) > 1 ? 's' : ''} ${years > 0 ? 'más nuevo' : 'más viejo'}`
-    )
-  return `${parts.join(' · ')} que ${props.offer ? 'el que te ofrecen' : 'este'}`
-}
+/** Las cifras del veredicto, una por casillero; las que no hay, no se dibujan. */
+const evidence = computed(() => {
+  const value = position.value
+  const km = props.insight.km
+  const rank = props.insight.kmValue
+  return quickFacts([
+    [`Mediana de ${value?.n ?? 0} comparables`, value && formatCarUsd(value.median)],
+    ['Más barato que', cheaperShort.value],
+    ['Esperable por sus km', km && formatCarUsd(km.expected)],
+    [
+      'Rango por sus km',
+      km && `${formatCarUsd(km.low)}–${Math.round(km.high).toLocaleString('es-UY')}`,
+    ],
+    [
+      'Cada 10.000 km de más',
+      km?.perTenThousandUsd ? `${formatCarUsd(km.perTenThousandUsd)} menos` : null,
+    ],
+    // 1º es el que menos pide para su año y sus km, entre los del mismo modelo y años parecidos.
+    ['Puesto por precio para su año y km', rank && `${rank.rank}º de ${rank.of}`],
+  ])
+})
 </script>
 
 <style scoped>
@@ -321,25 +224,6 @@ function diffText(other: PublicCarListing): string {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-}
-.car-insight__badge {
-  display: inline-block;
-  font-weight: 700;
-  font-size: 0.875rem;
-  border-radius: 999px;
-  padding: 4px 12px;
-  border: 1px solid currentColor;
-}
-.car-insight__badge--muy-bajo,
-.car-insight__badge--bajo {
-  color: rgb(var(--v-theme-success));
-}
-.car-insight__badge--justo {
-  color: rgb(var(--v-theme-info));
-}
-.car-insight__badge--alto,
-.car-insight__badge--muy-alto {
-  color: rgb(var(--v-theme-warning));
 }
 .car-insight__bar {
   position: relative;
@@ -404,40 +288,33 @@ function diffText(other: PublicCarListing): string {
   right: 0;
   transform: none;
 }
+/* Las puntas quedan en sus bordes y la mitad central se parte en su columna: con `flex-wrap` el
+   máximo caía solo al renglón de abajo en el teléfono (2026-12-12). */
 .car-insight__scale {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-/* Tarjetas en fila (foto a la izquierda) y columnas de 380 px o más: suelen ser una o dos, y en
-   columnas de tarjeta de 220 px una sola quedaba arrinconada a la izquierda con media página vacía
-   (2026-12-11). Una sola ocupa el ancho; dos van lado a lado desde ~800 px. En el teléfono la tarjeta
-   ya era la fila. */
-.car-insight__picks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
-  gap: 16px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'min mid max';
+  gap: 4px 8px;
+  font-variant-numeric: tabular-nums;
 }
-/* Tres filas compartidas con las vecinas (subgrid): etiqueta, diferencia y tarjeta. Una etiqueta de
-   dos líneas baja la fila entera y las tarjetas arrancan a la misma altura. */
-.car-insight__pick {
-  display: grid;
-  grid-row: span 3;
-  grid-template-rows: subgrid;
-  row-gap: 0;
+.car-insight__scale > :nth-child(1) {
+  grid-area: min;
 }
-.car-insight__pick-label {
-  font-weight: 700;
-  font-size: 0.875rem;
-  margin: 0;
+.car-insight__scale > :nth-child(2) {
+  grid-area: mid;
+  text-align: center;
 }
-.car-insight__pick-diff {
-  font-size: 0.8rem;
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  margin: 0 0 6px;
+.car-insight__scale > :nth-child(3) {
+  grid-area: max;
+  text-align: end;
 }
-.car-insight__model {
-  font-weight: 500;
+/* En el teléfono la mitad central no entra entre las puntas sin partirse en dos renglones: baja a su
+   propio renglón, centrada bajo la barra. */
+@media (max-width: 599.98px) {
+  .car-insight__scale {
+    grid-template-columns: auto auto;
+    grid-template-areas: 'min max' 'mid mid';
+    justify-content: space-between;
+  }
 }
 </style>

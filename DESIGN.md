@@ -768,6 +768,7 @@ and one had already lost the rule that kept its source line at the foot.
 | The page needs                                   | Use                                                                         | Kept by                       |
 | ------------------------------------------------ | --------------------------------------------------------------------------- | ----------------------------- |
 | An editorial H1 / H2                             | `.cu-page-title` / `.cu-section-title`                                      | `stylePrimitives.test.ts`     |
+| A block's H2 in a listing sheet or a tool        | `.cu-block-title`                                                           | `stylePrimitives.test.ts`     |
 | A kicker over a title                            | `.cu-eyebrow`                                                               | `stylePrimitives.test.ts`     |
 | An opening paragraph                             | `.cu-lead` (with `.cu-ink-soft` in guides)                                  | `stylePrimitives.test.ts`     |
 | A quiet bordered box                             | `.cu-panel`                                                                 | `styleDebt.test.ts`           |
@@ -797,6 +798,10 @@ and one had already lost the rule that kept its source line at the foot.
 | A row that scrolls sideways                      | `.cu-edge-fade` + `useScrollEdges(track)` (arrows only when it overflows)   | `stylePrimitives.test.ts`     |
 | A card link that opens the Quick View            | `directory/QuickLink` (title); `directory/CardPhoto` (photo)                | `directoryCardPhoto.test.ts`  |
 | Label / value facts in two columns, one box      | `<FactsGrid>` (the Quick View facts; the WhatsApp popup of the lead desks)  | —                             |
+| A listing sheet's key facts under its title      | `listing/KeyFacts` (icon + word, wraps)                                     | `carDetailHead.test.ts`       |
+| «On this page» chips that stick under the bar    | `listing/SectionNav` (targets set `scroll-margin-top`)                      | —                             |
+| A listing sheet's price + action bar on a phone  | `listing/MobileBar` (below 960 px; leaves its own spacer)                   | `fixedBarsBelowDrawer.test.ts` |
+| A car's alternatives (same model, same money)    | `cars/InsightPicks` (sheet: «Alternativas»; tasador: under its verdict)     | —                             |
 | A saved listing no longer for sale               | `directory/FacebookStateChip`; the notice, `directory/UnavailableNotice`    | `facebookAvailability.test.ts`|
 | Following one advert until it sells              | `directory/WatchSaleButton` (opens the alert dialog; kind `listing-watch`)  | `watchSaleButton.test.ts`     |
 | Where a directory’s listings come from           | `directory/CoverageLink` + `directory/CoverageDialog` (popup, never a jump) | `coveragePopup.test.ts`       |

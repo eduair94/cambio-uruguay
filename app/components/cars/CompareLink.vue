@@ -7,7 +7,7 @@
   <VBtn
     :to="carKey ? undefined : localePath(carComparisonLocation())"
     variant="outlined"
-    size="small"
+    :size="size"
     prepend-icon="mdi-compare-horizontal"
     class="car-compare-link"
     @click="openOwnComparison"
@@ -19,7 +19,14 @@
 <script setup lang="ts">
 import { carComparisonLocation } from '~/utils/carComparison'
 
-const props = defineProps<{ carKey?: string }>()
+const props = withDefaults(
+  defineProps<{
+    carKey?: string
+    /** En la ficha va junto al botón del aviso y lleva su altura. */
+    size?: 'small' | 'default'
+  }>(),
+  { carKey: undefined, size: 'small' }
+)
 const localePath = useLocalePath()
 const { t } = useI18n({
   useScope: 'local',

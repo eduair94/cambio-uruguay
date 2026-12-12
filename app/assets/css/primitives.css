@@ -206,3 +206,13 @@
   font-weight: 700;
   line-height: 1.2;
 }
+
+/* The H2 of a block inside a listing sheet or a tool (¿Vale lo que piden?, Cuánto cuesta tenerlo,
+   Medidas): DESIGN.md's Title size with Headline's weight, the Quick View title. Vuetify's
+   `text-h6` gave these 500 next to bold card titles and read as a step down, not up (2026-12-12).
+   No margin here: this file is unlayered and would beat the `mb-*` utility each use sets. */
+.cu-block-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}

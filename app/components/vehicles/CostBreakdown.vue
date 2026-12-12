@@ -9,10 +9,10 @@
 -->
 <template>
   <section class="vehicle-costs" data-testid="vehicle-cost-breakdown">
-    <h2 class="text-h6 mb-1">
+    <h2 class="cu-block-title mb-2">
       {{ heading || `Cuánto cuesta ${vehicle === 'moto' ? 'tenerla' : 'tenerlo'}` }}
     </h2>
-    <p class="text-body-2 text-medium-emphasis mb-4">
+    <p class="text-body-2 text-medium-emphasis mt-0 mb-4">
       Calculado sobre {{ priceLabel }} ({{ priceText }}). Cambiá los kilómetros por los tuyos.
     </p>
 

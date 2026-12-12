@@ -40,6 +40,7 @@ const CATALOG = [
   'cu-edge-fade',
   'cu-page-title',
   'cu-section-title',
+  'cu-block-title',
 ]
 
 describe('primitives.css', () => {

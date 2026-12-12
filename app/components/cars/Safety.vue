@@ -97,7 +97,7 @@ const olderLead = (test: PublicCarSafetyTest) => {
 }
 .car-safety__note {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   line-height: 1.45;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }

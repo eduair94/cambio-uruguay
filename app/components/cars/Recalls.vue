@@ -5,14 +5,21 @@
 -->
 <template>
   <section v-if="recalls.length" data-testid="car-recalls">
-    <h2 class="text-h6 mb-2">
+    <!-- En la ficha la campaña vive dentro de «Antes de señar»: es un subtítulo de esa sección, no
+         otro título del mismo tamaño apilado debajo. -->
+    <component
+      :is="advert ? 'h3' : 'h2'"
+      :class="
+        advert ? 'car-recalls__lead text-subtitle-1 font-weight-bold mb-2' : 'cu-block-title mb-2'
+      "
+    >
       {{
         advert
           ? `${recalls.length === 1 ? 'Hay una campaña' : `Hay ${recalls.length} campañas`} de retiro que ${recalls.length === 1 ? 'puede' : 'pueden'} alcanzarlo`
           : `Campañas de retiro del ${name}`
       }}
-    </h2>
-    <p class="text-body-2 mb-3">
+    </component>
+    <p class="text-body-2 mt-0 mb-3">
       Alcanzan a números de chasis puntuales y el arreglo lo hace el representante. Pedile el chasis
       al vendedor y buscalo en la lista de cada aviso.
     </p>
@@ -60,3 +67,11 @@ const source = (recall: PublicCarRecall): string =>
     : 'Aviso del Ministerio de Economía'
 const capitalized = (value: string): string => value.charAt(0).toUpperCase() + value.slice(1)
 </script>
+
+<style scoped>
+/* Un subtítulo de dos renglones con el interlineado de párrafo (1,75) se leía como dos títulos. */
+.car-recalls__lead {
+  line-height: 1.4;
+  text-wrap: balance;
+}
+</style>

@@ -857,6 +857,51 @@ El informe gana arriba una sección **"Lo que dicen los datos"** (`carReportFind
 calculadas, cada una aparece sólo si la medición que la sostiene está y dice su número. Ninguna es texto
 fijo, porque un hallazgo escrito a mano sigue diciéndose el día que deja de ser cierto.
 
+## La ficha (rediseño 2026-12-12)
+
+Qué mostraban los datos antes del cambio:
+
+- **Clarity (3 días):** en el celular la ficha se leía en promedio hasta el 23 % de su alto (13,8 % en escritorio). Hubo clics muertos y casi nada de tiempo activo (25 s en el celular).
+- **GA4 (28 días, sólo Uruguay):** el 90 % de la página lo alcanzan 61 de 804 vistas. La acción que importa es `outbound_click` («Ver aviso»).
+- **La ficha:** medía 24.466 px en el celular. El veredicto «¿Vale lo que piden?» estaba a ~6.900 px y el botón del aviso venía detrás de una tabla de 17 filas con explicaciones dentro de las celdas.
+
+Cómo quedó:
+
+- **Arriba va lo que decide**, en este orden:
+  - fotos;
+  - título con los **datos clave** (año, km, combustible, caja, lugar: `ListingKeyFacts`);
+  - precio con el **veredicto en una línea** (`carVerdictSummary` en `app/utils/carDetailHead.ts`: la misma cuenta de la sección de precio, contra los km cuando el análisis los usa);
+  - avisos que cambian la decisión (moneda deducida, riesgo declarado, campaña de retiro), cada uno con un enlace a su sección;
+  - «Ver aviso» y «Comparar»;
+  - el teléfono;
+  - el resto de los datos en `FactsGrid` (`carSpecFacts`).
+- **El índice de secciones** (`ListingSectionNav`) queda fijo bajo la barra del sitio. Lleva a Precio, Antes de señar, Costos, Seguridad y medidas, Ficha técnica, Automotora y Parecidos sin deslizar.
+- **Las secciones siguen ese orden.** Todas tienen el mismo ritmo: 32/40 px y un filete arriba, título `cu-block-title`. Ese título reemplaza a `text-h6`, que en 500 de peso quedaba por debajo de los títulos de tarjeta en negrita.
+- **En el celular, una barra fija abajo** (`ListingMobileBar`) muestra el precio, el veredicto y «Ver aviso». Se esconde mientras el precio o los botones de arriba están en pantalla (`hide-while`), así no se repiten en la primera pantalla. Escondida queda `inert`.
+- **El veredicto usa las tintas de estado** (`CarsVerdictBadge`, `--cu-*-ink`). El amarillo crudo de antes no llegaba al contraste en el tema claro.
+
+Medido en el celular (390 px) sobre el mismo aviso, antes → después:
+
+| | Antes | Después |
+|---|---|---|
+| Alto de la página | 24.466 px | ~20.200 px |
+| Veredicto | 6.902 px | 1.339 px |
+| «Ver aviso» | 1.463 px | 880 px, y siempre a mano en la barra |
+
+**Segunda vuelta, el mismo día (auditoría del resto de la página):**
+
+- «¿Vale lo que piden?» bajó de 4.752 a ~930 px en el celular.
+  - Las alternativas («Qué más hay de…», «Otros modelos por la misma plata», la tabla de modelos) pasaron a `CarsInsightPicks`, en una sección «Alternativas» al final, seguidas de los parecidos que no aparecieron ya arriba. Antes, varios autos salían dos veces.
+  - El tasador sigue mostrando las alternativas bajo su análisis (`CarsPriceInsight`, `picks` en `true` por defecto).
+- Las cifras del veredicto (mediana, esperable y rango por km, cuántos piden más, puesto, descuento cada 10.000 km) van en un `FactsGrid` con una sola oración que las une. Antes iban en dos párrafos de seis renglones.
+- El historial de precio va dentro de «Precio» con un solo título. Antes era una sección con dos títulos apilados.
+- Un solo ritmo vertical, medido elemento por elemento en el celular:
+  - del título de bloque a su bajada, 8 px (la bajada lleva `mt-0`: el margen de navegador del párrafo, 14 px, ganaba al colapsar);
+  - del título o la bajada al contenido, 16 px;
+  - entre grupos de una sección, 24 px.
+
+Las piezas `listing/*` no saben nada de autos. La ficha de alquiler tiene sus propias copias de datos clave, índice y barra, y es la próxima candidata a usarlas.
+
 ## La ficha técnica y la galería del aviso (2026-09-22)
 
 La página de cada aviso (`/autos-usados-uruguay/<key>`) publica la **ficha técnica** que la página
