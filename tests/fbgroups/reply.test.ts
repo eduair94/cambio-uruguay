@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import { describe, expect, it, vi } from "vitest";
 import { FacebookSessionError } from "../../classes/facebook/browser";
-import { rulesOf } from "../../classes/fbgroups/comment";
+import { COMMENT_FINDER_VERSION, postIdOfUrl, rulesOf } from "../../classes/fbgroups/comment";
 import { replyText, runReplies, type ReplyCandidate, type ReplyDeps, type ReplyRecord } from "../../classes/fbgroups/reply";
 import { parseRequest } from "../../classes/fbgroups/requests";
 
@@ -25,7 +25,7 @@ function deps(over: { candidates?: ReplyCandidate[]; replies?: ReplyRecord[]; ru
     saveReply: vi.fn(async (record: ReplyRecord) => { saved.push(record); }),
     groupRules: vi.fn(async () => (over.rules === undefined ? { rulesText: null, promoBanned: false, rulesCheckedAt: ago(60) } : over.rules ? { rulesText: null, ...over.rules } : null)),
     saveGroupRules: vi.fn(async () => undefined),
-    readMeta: vi.fn(async () => (over.meta === undefined ? { verifiedAt: ago(24 * 60) } : over.meta) as never),
+    readMeta: vi.fn(async () => (over.meta === undefined ? { verifiedAt: ago(24 * 60), verifiedFinder: COMMENT_FINDER_VERSION } : over.meta) as never),
     saveMeta: vi.fn(async () => undefined),
   };
   const base: ReplyDeps = {
@@ -120,7 +120,7 @@ describe("runReplies", () => {
   });
 
   it("does nothing while paused or switched off", async () => {
-    expect((await runReplies(deps({ meta: { pausedUntil: ago(-60), verifiedAt: ago(60) } }).deps, { dryRun: false })).note).toMatch(/pausa/);
+    expect((await runReplies(deps({ meta: { pausedUntil: ago(-60), verifiedAt: ago(60), verifiedFinder: COMMENT_FINDER_VERSION } }).deps, { dryRun: false })).note).toMatch(/pausa/);
     expect((await runReplies(deps({ env: { FB_GROUPS_REPLY_ENABLED: "0" } }).deps, { dryRun: false })).note).toMatch(/apagado/);
   });
 
@@ -129,8 +129,21 @@ describe("runReplies", () => {
     const summary = await runReplies(t.deps, { dryRun: false });
     expect((t.deps.comment as ReturnType<typeof vi.fn>).mock.calls[0]![4]).toEqual({ submit: false });
     expect(summary).toMatchObject({ status: "dry-run", note: expect.stringMatching(/habilitadas/) });
-    expect(t.store.saveMeta).toHaveBeenCalledWith({ verifiedAt: NOW.toISOString() });
+    expect(t.store.saveMeta).toHaveBeenCalledWith({ verifiedAt: NOW.toISOString(), verifiedFinder: COMMENT_FINDER_VERSION });
     expect(t.saved).toEqual([]);
+  });
+
+  it("a new way of finding the box rehearses again before sending", async () => {
+    const t = deps({ meta: { verifiedAt: ago(60) }, result: "unconfirmed" });
+    await runReplies(t.deps, { dryRun: false });
+    expect((t.deps.comment as ReturnType<typeof vi.fn>).mock.calls[0]![4]).toEqual({ submit: false });
+    expect(t.saved).toEqual([]);
+  });
+
+  it("finds the post id the comment box must belong to", () => {
+    expect(postIdOfUrl("https://www.facebook.com/groups/1158254596511432/posts/1482170897453132/")).toBe("1482170897453132");
+    expect(postIdOfUrl("https://www.facebook.com/groups/1/permalink/1482170897453132/")).toBe("1482170897453132");
+    expect(postIdOfUrl("https://www.facebook.com/")).toBeNull();
   });
 
   it("a rehearsal that finds no box keeps the replies off", async () => {

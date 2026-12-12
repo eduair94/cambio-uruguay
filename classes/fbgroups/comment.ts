@@ -63,8 +63,79 @@ export async function readGroupRules(browser: Browser, groupId: string): Promise
 
 export type CommentResult = "posted" | "no-box" | "refused" | "unconfirmed";
 
+/**
+ * Bumped whenever the way the box is found changes: the reply job rehearses again (types without
+ * sending) before its next real comment. 2: scoped to the post's dialog (the first version took the
+ * first comment box of the whole page, which could be under a home-feed post behind the dialog).
+ */
+export const COMMENT_FINDER_VERSION = 2;
+
 /** The post's own comment box: the textbox whose label invites a comment. */
 const BOX = "div[role=\"textbox\"][contenteditable=\"true\"]";
+
+type Box = NonNullable<Awaited<ReturnType<Page["$"]>>>;
+
+/** The post id of a group permalink (`/groups/<g>/posts/<id>/` or `/permalink/<id>/`). */
+export function postIdOfUrl(url: string): string | null {
+  return /\/(?:posts|permalink)\/(\d{6,25})/.exec(url)?.[1] ?? null;
+}
+
+/**
+ * Where THIS post's comment box may be, in the page. A group permalink opens the post as a dialog
+ * over the account's home feed (measured 2026-12-12: behind it sat a relative's post with its own
+ * comment box, and Facebook had even rewritten that post's date link to the permalink's URL), so
+ * when a dialog holds the post only that dialog counts. Without a dialog, only a main region with no
+ * feed in it (the permalink page itself) that links to the post. Anything else: nowhere.
+ */
+function scopeScript(): string {
+  return `(() => {
+    const linksTo = (node, id) => Array.from(node.querySelectorAll("a[href]")).some(a => new RegExp("/(?:posts|permalink)/" + id + "(?:\\\\D|$)").test(a.getAttribute("href") || ""));
+    window.__cuPostScope = id => {
+      const dialogs = Array.from(document.querySelectorAll("[role=dialog]")).filter(node => linksTo(node, id));
+      if (dialogs.length) return dialogs[dialogs.length - 1];
+      if (document.querySelector("[role=dialog] [role=textbox]")) return null;
+      const main = document.querySelector("[role=main]");
+      return main && !main.querySelector("[role=feed]") && linksTo(main, id) ? main : null;
+    };
+  })()`;
+}
+
+/** The post's own comment box ("Comentar como…", "Escribe un comentario…"), never a reply box. */
+async function commentBox(page: Page, postId: string): Promise<Box | null> {
+  await page.evaluate(scopeScript());
+  const handle = await page.evaluateHandle((selector: string, id: string) => {
+    const scope = (window as unknown as { __cuPostScope: (id: string) => Element | null }).__cuPostScope(id);
+    if (!scope) return null;
+    return Array.from(scope.querySelectorAll<HTMLElement>(selector)).find(box => /^(?:comentar|escrib[ea] un comentario|comment|write a comment)/i.test((box.getAttribute("aria-label") || "").trim())) ?? null;
+  }, BOX, postId);
+  return handle.asElement() as Box | null;
+}
+
+/**
+ * The post's comment box. Facebook draws it late, and on some loads only after the post's
+ * "Comentar" button is pressed: measured 2026-12-12, the same post had a box on one load and none
+ * five seconds into the next. So: wait for it, then press that post's button once and wait again.
+ */
+async function findCommentBox(page: Page, postId: string): Promise<Box | null> {
+  const wait = async (ms: number): Promise<Box | null> => {
+    for (const end = Date.now() + ms; ; ) {
+      const box = await commentBox(page, postId);
+      if (box || Date.now() >= end) return box;
+      await sleep(1_000);
+    }
+  };
+  const box = await wait(10_000);
+  if (box) return box;
+  const pressed = await page.evaluate((id: string) => {
+    const scope = (window as unknown as { __cuPostScope: (id: string) => Element | null }).__cuPostScope(id);
+    const button = scope
+      ? Array.from(scope.querySelectorAll<HTMLElement>("[role=\"button\"]")).find(node => /^(?:comentar|comment)\b/i.test((node.getAttribute("aria-label") || node.textContent || "").trim()))
+      : undefined;
+    button?.click();
+    return !!button;
+  }, postId).catch(() => false);
+  return pressed ? wait(8_000) : null;
+}
 
 /**
  * Writes `text` as a comment on the post at `url`. Types like a person (a pause per character), sends
@@ -75,11 +146,8 @@ export async function commentOnPost(browser: Browser, url: string, text: string,
   const page = await open(browser, url);
   try {
     if (COMMENT_REFUSED.test(await visibleText(page))) return "refused";
-    const handle = await page.evaluateHandle((selector: string) => {
-      const boxes = Array.from(document.querySelectorAll<HTMLElement>(selector));
-      return boxes.find(box => /coment|comment|respuesta|reply/i.test(box.getAttribute("aria-label") || "")) ?? null;
-    }, BOX);
-    const box = handle.asElement() as Awaited<ReturnType<Page["$"]>>;
+    const postId = postIdOfUrl(url);
+    const box = postId ? await findCommentBox(page, postId) : null;
     if (!box) return "no-box";
     await box.click();
     await sleep(800 + Math.random() * 1_200);

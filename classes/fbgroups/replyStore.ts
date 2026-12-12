@@ -48,7 +48,7 @@ export const replyStore: ReplyStore = {
   },
 
   async readMeta() {
-    return (await appConnection().db!.collection(META).findOne({ key: "reply" }, { projection: { _id: 0 } })) as { pausedUntil?: string | null } | null;
+    return (await appConnection().db!.collection(META).findOne({ key: "reply" }, { projection: { _id: 0 } })) as { pausedUntil?: string | null; verifiedAt?: string | null; verifiedFinder?: number | null } | null;
   },
 
   async saveMeta(patch) {
