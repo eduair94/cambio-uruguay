@@ -129,15 +129,20 @@ describe("rotationOf", () => {
     expect(rotation.medianDays).toBeNull();
     expect(rotation.note).toContain("14");
   });
-  it("only counts the adverts it saw APPEAR: the ones already published are cut short", () => {
-    // La serie arranca el 1/8. Los del 1/8 ya estaban publicados vaya a saber desde cuándo.
-    const older = Array.from({ length: 300 }, () => span("2026-08-01T00:00:00.000Z", "2026-08-06T00:00:00.000Z"));
-    const born = Array.from({ length: 200 }, () => span("2026-08-20T00:00:00.000Z", "2026-09-09T00:00:00.000Z"));
-    const rotation = rotationOf([live("2026-08-01T00:00:00.000Z")], [...older, ...born], NOW);
+  it("never publishes a median life: on Mercado Libre that is the day the advert expires", () => {
+    // La serie arranca el 1/8; 200 avisos nacidos después viven 30 días, el vencimiento de ML.
+    const born = Array.from({ length: 200 }, () => span("2026-08-20T00:00:00.000Z", "2026-09-19T00:00:00.000Z"));
+    const rotation = rotationOf([live("2026-08-01T00:00:00.000Z")], born, NOW, { base: 0.28, observed: 26_250 });
     expect(rotation.measurable).toBe(true);
-    expect(rotation.retired).toBe(200);
-    // Si contara los 300 truncados, la mediana caería a 5 días.
-    expect(rotation.medianDays).toBeCloseTo(20, 0);
+    expect(rotation.medianDays).toBeNull();
+    expect(rotation.earlyShare).toBe(0.28);
+    expect(rotation.observed).toBe(26_250);
+  });
+  it("does not publish the early share without the sale-speed fit", () => {
+    const born = Array.from({ length: 200 }, () => span("2026-08-20T00:00:00.000Z", "2026-09-09T00:00:00.000Z"));
+    const rotation = rotationOf([live("2026-08-01T00:00:00.000Z")], born, NOW);
+    expect(rotation.measurable).toBe(false);
+    expect(rotation.earlyShare).toBeNull();
   });
   it("says nothing when the retired adverts were never loaded", () => {
     const rotation = rotationOf(Array.from({ length: 50 }, () => live("2026-08-01T00:00:00.000Z")), [], NOW);

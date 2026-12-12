@@ -789,6 +789,11 @@ aviso en desaparecer—, que se calcula todos los días y **no se publica** hast
 y 150 avisos retirados. La serie propia arrancó el 2026-09-17: con día y medio, "los avisos duran 1,1
 días" mide cuándo empezamos a mirar, no el mercado.
 
+**Y cuando se encendió, medía otra cosa** (corregido el 2026-12-12): desde octubre el informe
+publicaba «la mitad de los avisos desaparece en 30 días», y 30 días es el **vencimiento** de los
+avisos de Mercado Libre. Ver «Velocidad de venta», abajo: ahora se publica cuántos se van antes de
+las 4 semanas, y `medianDays` queda en null.
+
 Tres defectos que sólo aparecieron mirando el informe ya calculado, y que valen como advertencia para
 el próximo agregado:
 
@@ -856,6 +861,56 @@ en parte de pago (ninguna lo publica).
 El informe gana arriba una sección **"Lo que dicen los datos"** (`carReportFindings`): conclusiones
 calculadas, cada una aparece sólo si la medición que la sostiene está y dice su número. Ninguna es texto
 fijo, porque un hallazgo escrito a mano sigue diciéndose el día que deja de ser cierto.
+
+## Velocidad de venta (2026-12-12)
+
+Pedido del dueño: ordenar y filtrar el directorio por «tiempo estimado de venta, según la demanda del
+vehículo y su precio frente al resto». Diseño y cifras en
+`docs/superpowers/specs/2026-12-12-autos-velocidad-de-venta-design.md`; código en
+`classes/autos/saleSpeed.ts` (job) y `app/utils/carSaleSpeed.ts` (sitio).
+
+**Lo que la base no puede medir: días hasta la venta.** Medido el 12/12/2026 sobre `carlistings`:
+- de 28.440 retiros de Mercado Libre, 12.953 caen entre los días 27 y 33: ML vence los avisos a los
+  30 días;
+- un tercio de esos vencidos reaparece publicado por el mismo vendedor (mismo modelo y año, km a
+  ±5 %) en la semana siguiente;
+- Facebook casi no registra retiros (49 en tres meses).
+
+La «rotación» que el informe publicaba (mediana 30 días) era ese vencimiento, y la oferta de
+automotora la usaba como días de tenencia «medidos». Las dos cosas se corrigieron en el mismo cambio:
+`report.rotation.medianDays` queda en null, y la oferta vuelve a su supuesto declarado de 45 días.
+
+**Lo que sí distingue autos: irse antes de vencer.** Retirado en menos de 27 días y sin republicarse:
+- 28 % de los avisos de ML vistos 35 días completos;
+- por precio contra la mediana de su modelo y año: 37 % si pide más de 15 % menos, 22 % si pide más
+  de 15 % más;
+- por modelo: de 14 % (Peugeot 207, Hyundai Accent) a 54 % (BYD Yuan Pro), estable entre mitades
+  del período (r = 0,70);
+- por vendedor: automotora 36 %, particular 22 %.
+
+**El estimador** suma en log-odds la tasa del modelo (contraída hacia la de su marca, y ésta hacia
+la del mercado, con peso 40 avisos), el corrimiento medido de su tramo de precio y el de su tipo de
+vendedor. Se reentrena en cada corrida de `currency-autos` con los avisos de ML de 120 días. Medido
+fuera de muestra (entrenado hasta el 19/10, medido después):
+- AUC 0,64;
+- calibrado por deciles (predicho 15 % → real 16 %; 47 % → 48 %);
+- los tramos separan: lenta (< 22 %) 17 % real, normal 26 %, rápida (≥ 34 %) 41 %.
+
+**Lo que se publica**: `saleSpeed { tier, share, basis, adverts }` en cada fila del catálogo.
+- `null` sin modelo ni marca con 30+ avisos observados, porque sería el promedio del mercado.
+- `null` también con la moneda deducida.
+
+**En el sitio**:
+- filtro «Velocidad de venta» (`sale=fast,normal,slow`, con faceta);
+- orden «Se venden más rápido» (`sale_fast`, deja afuera a los que no tienen dato, como los demás
+  órdenes por un dato);
+- una línea «Venta rápida/normal/lenta · estimada» en la tarjeta;
+- en la ficha, «Qué tan rápido se vende», dentro de Precio, con la cifra («unos 4 de cada 10 se van
+  en menos de 4 semanas») y su base.
+
+Nunca se escriben días. `/mercado-de-autos-usados-uruguay` y `/vender-mi-auto-uruguay` dicen la
+proporción del mercado (`carMarketSaleSentence`). Con un informe guardado antes del cambio no dicen
+nada nuevo, y la vida mediana no vuelve a mostrarse.
 
 ## La ficha (rediseño 2026-12-12)
 

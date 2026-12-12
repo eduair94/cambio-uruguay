@@ -101,6 +101,20 @@
         <span class="car-card__kml-value">{{ fuelEconomy }}</span>
         <span v-if="car.fuelEconomy?.basis !== 'advert'" class="car-card__kml-note">estimado</span>
       </p>
+      <!-- Velocidad de venta estimada (utils/carSaleSpeed.ts): el tramo; la cifra y su base, en la ficha. -->
+      <p
+        v-if="car.saleSpeed"
+        class="car-card__kml"
+        :title="carSaleSpeedSentence(car.saleSpeed)"
+        data-testid="car-sale-speed"
+      >
+        <VIcon size="16" aria-hidden="true">mdi-timer-outline</VIcon>
+        <span class="car-card__kml-label">Venta</span>
+        <span class="car-card__kml-value">{{
+          CAR_SALE_SPEED_LABELS[car.saleSpeed.tier].toLowerCase()
+        }}</span>
+        <span class="car-card__kml-note">estimada</span>
+      </p>
       <!-- Latin NCAP, sólo con un único ensayo que aplica; con versiones el detalle queda en la vista rápida. -->
       <p v-if="safetyLine" class="car-card__safety" data-testid="car-safety-line">
         <span class="car-card__kml-label">{{ safetyCardLabel(safetyLine) }}</span>
@@ -142,6 +156,7 @@
 </template>
 
 <script setup lang="ts">
+import { CAR_SALE_SPEED_LABELS, carSaleSpeedSentence } from '~/utils/carSaleSpeed'
 import {
   carFuelEconomySource,
   carListedPriceNote,

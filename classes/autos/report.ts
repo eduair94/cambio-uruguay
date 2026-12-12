@@ -14,6 +14,7 @@
 import { quantile } from "./stats";
 import { buildValuationCoefficients } from "./valuation";
 import { declaredRisks, type CarRiskCategory } from "./risk";
+import { SALE_SPEED_POLICY } from "./saleSpeed";
 import type { CarFuel, CarListing, CarSellerType, CarTransmission, StoredCar } from "./types";
 import type {
   PublicCarReportBudget as CarReportBudget,
@@ -209,46 +210,50 @@ export interface CarRetirementSpan {
 }
 
 /**
- * Cuánto tarda un aviso en irse. Dos cosas la hacen honesta y las dos costaron un defecto:
+ * Qué tan rápido se van los avisos. Tres cosas la hacen honesta, y las tres costaron un defecto:
  *
  * 1. Los avisos retirados hay que PEDIRLOS: `loadStoredCars` filtra `retiredAt: null`, así que la
  *    primera versión medía la rotación sobre cero retirados y la sección no se iba a encender nunca.
- * 2. Sólo cuentan los avisos que vimos APARECER. Todo aviso que ya estaba publicado cuando
- *    empezamos a mirar lleva un tiempo previo que no conocemos, y medir desde que lo vimos por
- *    primera vez da una vida más corta que la real. Ese sesgo no se corrige con más datos: se
- *    corrige descartando a los que ya estaban.
+ * 2. Sólo cuentan los avisos que vimos APARECER: los que ya estaban publicados llevan una vida previa
+ *    que no conocemos.
+ * 3. **No se publica la vida mediana**: Mercado Libre vence los avisos a los 30 días, y la mediana que
+ *    se publicó desde que hubo serie (30 días) era esa fecha de vencimiento, no el tiempo de venta
+ *    (medido el 12/12/2026). Lo que se publica es cuántos se van ANTES de vencer, sin volver a
+ *    publicarse (`earlyShare`), que viene del ajuste de ./saleSpeed.ts. `medianDays` queda en null.
  */
 export function rotationOf(
   live: readonly StoredCar[],
   retired: readonly CarRetirementSpan[],
   now: Date,
+  sale: { base: number; observed: number } | null = null,
 ): CarReportRotation {
   const firstSeens = [...live.map(doc => doc.firstSeen), ...retired.map(span => span.firstSeen)]
     .map(value => Date.parse(value))
     .filter(Number.isFinite);
+  const earlyDays = SALE_SPEED_POLICY.earlyDays;
   if (!firstSeens.length) {
-    return { measurable: false, historyDays: 0, retired: 0, medianDays: null, note: "todavía no hay serie propia." };
+    return { measurable: false, historyDays: 0, retired: 0, medianDays: null, earlyShare: null, earlyDays, observed: 0, note: "todavía no hay serie propia." };
   }
   const seriesStart = Math.min(...firstSeens);
   const historyDays = round3((now.getTime() - seriesStart) / DAY);
   const censorCutoff = seriesStart + CAR_REPORT_POLICY.rotationCensorDays * DAY;
-  const lifespans = retired
-    .filter(span => Date.parse(span.firstSeen) >= censorCutoff)
-    .map(span => (Date.parse(span.retiredAt) - Date.parse(span.firstSeen)) / DAY)
-    .filter(value => Number.isFinite(value) && value >= 0);
+  const retiredCount = retired.filter(span => Date.parse(span.firstSeen) >= censorCutoff).length;
+  const observed = sale?.observed ?? 0;
   const measurable =
-    historyDays >= CAR_REPORT_POLICY.rotationMinimumDays && lifespans.length >= CAR_REPORT_POLICY.rotationMinimumRetired;
+    !!sale && historyDays >= CAR_REPORT_POLICY.rotationMinimumDays && observed >= CAR_REPORT_POLICY.rotationMinimumRetired;
   const days = Math.floor(historyDays);
   return {
     measurable,
     historyDays,
-    retired: lifespans.length,
-    medianDays: measurable ? round3(quantile(lifespans, 0.5)) : null,
+    retired: retiredCount,
+    medianDays: null,
+    earlyShare: measurable ? round3(sale!.base) : null,
+    earlyDays,
+    observed,
     note: measurable
       ? ""
-      : `La serie propia arrancó hace ${days} día${days === 1 ? "" : "s"} y hacen falta ${CAR_REPORT_POLICY.rotationMinimumDays}, ` +
-        `contando sólo los avisos que vimos aparecer (${lifespans.length} de ${retired.length} retirados hasta ahora), ` +
-        `para que "cuánto tarda en venderse" signifique algo.`,
+      : `La serie propia arrancó hace ${days} día${days === 1 ? "" : "s"}; hacen falta ${CAR_REPORT_POLICY.rotationMinimumDays} días ` +
+        `y ${CAR_REPORT_POLICY.rotationMinimumRetired} avisos vistos de punta a punta para decir cuántos se van antes de vencer.`,
   };
 }
 
@@ -261,7 +266,7 @@ export interface CarReportRiskInput {
 export function buildCarReport(
   listings: readonly CarListing[],
   docs: readonly StoredCar[],
-  options: { now: Date; maxYear: number; retired?: readonly CarRetirementSpan[]; risk?: CarReportRiskInput },
+  options: { now: Date; maxYear: number; retired?: readonly CarRetirementSpan[]; risk?: CarReportRiskInput; sale?: { base: number; observed: number } | null },
 ): CarReportSnapshotData {
   const rows = listings.filter(reportable);
   const total = rows.length;
@@ -417,7 +422,7 @@ export function buildCarReport(
       models: sellerGapModels,
     },
     negotiation: negotiationOf(docs, options.now),
-    rotation: rotationOf(docs, options.retired ?? [], options.now),
+    rotation: rotationOf(docs, options.retired ?? [], options.now, options.sale ?? null),
     // Lo que mueve el precio dentro del mismo modelo y año (classes/autos/valuation.ts): es lo que el
     // tasador necesita para corregir por kilómetros y caja, y lo que quien vende necesita para saber
     // qué suma y qué resta en su propio auto.

@@ -32,6 +32,7 @@ import { buildCarCatalog, buildOpportunitySnapshot, buildRiskSnapshot, CAR_CATAL
 import { buildCarAdvisor } from "./classes/autos/advisor";
 import { createDealerOffer } from "./classes/autos/dealerOffer";
 import { buildCarReport, CAR_REPORT_POLICY } from "./classes/autos/report";
+import { fitSaleSpeed, saleSpeedOf, type SaleSpeedModel } from "./classes/autos/saleSpeed";
 import { quantile } from "./classes/autos/stats";
 import { analyzeCarRisk } from "./classes/autos/riskAnalyze";
 import { harvestWebSource, sourceEnabled, WEB_SOURCES } from "./classes/autos/sources";
@@ -39,7 +40,7 @@ import type { WebCarContext } from "./classes/autos/sources/common";
 import { harvestMercadoLibreCars } from "./classes/autos/sources/mercadolibre";
 import {
   collapseRefusal, loadCatalogMeta, loadContactOptOuts, loadCostClaims, loadCostReader, loadDealerContacts, loadGuideEntries, loadHarvestMeta, loadMlContacts, loadNcapSnapshot, loadOpportunityStats, loadPastCarsWithCosts,
-  loadRetiredCarSpans, loadSourceMetas, loadStoredCars,
+  loadRetiredCarSpans, loadSaleSpeedObservations, loadSourceMetas, loadStoredCars,
   loadVocabularies, mergeVocabularies, publishCarCatalog, publishCarContacts, publishCarMarkets, saveCarDetails, saveCarHarvest,
   loadCarPartsRecords, saveCarAdvisorSnapshot, saveCarOpportunitySnapshot, saveCarReportSnapshot, saveCarRiskSnapshot, saveCostClaims, saveCostReader, saveDealerContacts, saveFbWanted, saveHarvestMeta, saveRefusal,
   saveSourceHarvest, saveSourceMeta, saveVocabularies,
@@ -373,10 +374,22 @@ async function main(): Promise<void> {
   // Los retirados se piden aparte: `loadStoredCars` filtra `retiredAt: null`, y sin ellos la rotación
   // mediría sobre cero avisos. El bloque de riesgo sale del análisis para no publicar dos cifras.
   const retiredSpans = dryRun ? [] : await loadRetiredCarSpans(now);
+  // Velocidad de venta (classes/autos/saleSpeed.ts): se entrena en cada corrida con los avisos de ML
+  // de 120 días, vivos y retirados. Si falla, el catálogo sale sin el dato y la corrida sigue.
+  let saleModel: SaleSpeedModel | null = null;
+  if (!dryRun) {
+    try {
+      saleModel = fitSaleSpeed(await loadSaleSpeedObservations(now, usdUyu), now);
+      console.log(`[autos] velocidad de venta: ${saleModel.observed} avisos observados, ${Math.round(saleModel.base * 100)} % se fue antes de 4 semanas, ${saleModel.models.size} modelos`);
+    } catch (error) {
+      console.warn(`[autos] velocidad de venta sin calcular: ${(error as Error).message}`);
+    }
+  }
   const report = buildCarReport(listings, stored, {
     now,
     maxYear,
     retired: retiredSpans,
+    sale: saleModel ? { base: saleModel.base, observed: saleModel.observed } : null,
     risk: {
       adverts: riskAnalysis.stats.declared,
       share: riskAnalysis.stats.input ? Math.round((riskAnalysis.stats.declared / riskAnalysis.stats.input) * 1000) / 1000 : 0,
@@ -419,6 +432,7 @@ async function main(): Promise<void> {
   });
   const catalog = buildCarCatalog(listings, analysis, {
     now, generatedAt, usdUyu, contactKeys, ownershipOf, dealerOfferOf,
+    saleSpeedOf: saleModel ? listing => saleSpeedOf(saleModel!, listing) : undefined,
     lastFullReadAt: (lastFull?.lastOkAt as string | undefined) ?? (harvest?.mode === "full" ? harvest.finishedAt : null),
     lastReadAt: (lastRun?.finishedAt as string | undefined) ?? harvest?.finishedAt ?? null,
     reportedTotal: (lastFull?.reportedTotal as number | undefined) ?? harvest?.reportedTotal ?? null,
@@ -432,7 +446,7 @@ async function main(): Promise<void> {
   console.log(`[autos] informe: ${report.models.length} modelos con ${CAR_REPORT_POLICY.minimumAdverts}+ avisos, ` +
     `mediana US$ ${report.market.price.median}, ${report.depreciation.length} curvas de depreciación, ` +
     `automotora vs dueño ${report.sellerGaps.median === null ? "sin dato" : `${Math.round(report.sellerGaps.median * 100)}%`}, ` +
-    `rotación ${report.rotation.measurable ? `${report.rotation.medianDays} días` : "todavía no"}`);
+    `antes de 4 semanas ${report.rotation.earlyShare === null ? "sin medir" : `${Math.round(report.rotation.earlyShare * 100)} %`}`);
   if (advisor) console.log(`[autos] asesor: ${advisor.models.length} modelos, ${advisor.models.filter(model => model.parts?.index != null).length} con índice de repuestos`);
   console.log(`[autos] riesgo declarado ${riskAnalysis.stats.declared} avisos, ${riskAnalysis.stats.measured} con descuento medido`,
     JSON.stringify(riskAnalysis.categories.map(category => `${category.category}:${category.adverts}${category.medianGap === null ? "" : `/${Math.round(category.medianGap * 100)}%`}`)));

@@ -99,6 +99,19 @@
       variant="outlined"
       hide-details
     />
+    <VSelect
+      v-model="draft.sale"
+      :items="saleItems"
+      label="Velocidad de venta"
+      placeholder="Cualquier velocidad"
+      hint="Cuántos autos como éste se van en menos de 4 semanas, por modelo, precio y vendedor"
+      persistent-hint
+      multiple
+      clearable
+      density="comfortable"
+      variant="outlined"
+      data-testid="car-filter-sale"
+    />
     <!-- El costo de tenerlo: con qué kilómetros y seguro se mira, y los dos topes. Abierto en la
          columna de escritorio; en el cajón de mobile, cerrado salvo que ya haya uno puesto. -->
     <CollapsibleSection
@@ -300,6 +313,7 @@
 </template>
 
 <script setup lang="ts">
+import { CAR_SALE_SPEEDS, CAR_SALE_SPEED_LABELS } from '~/utils/carSaleSpeed'
 import { CAR_SIZES, CAR_SIZE_LABELS } from '~/utils/carSize'
 import {
   CAR_BODY_LABELS,
@@ -342,6 +356,7 @@ const props = withDefaults(
       sources: CarFacet[]
       bodies: CarFacet[]
       sizes?: CarFacet[]
+      saleSpeeds?: CarFacet[]
     }
     /** En mobile los filtros son un cajón a pantalla completa; en desktop, la columna de siempre. */
     mobile?: boolean
@@ -366,6 +381,7 @@ const toDraft = (query: CarsQuery) => ({
   transmission: query.transmission as string,
   body: query.body as string,
   size: [...query.size] as string[],
+  sale: [...query.sale] as string[],
   doors: query.doors?.toString() ?? '',
   color: query.color,
   department: query.department,
@@ -462,6 +478,11 @@ const sizeItems = computed(() =>
     ? facet(props.facets.sizes)
     : CAR_SIZES.map(value => ({ title: CAR_SIZE_LABELS[value], value }))
 )
+const saleItems = computed(() =>
+  props.facets.saleSpeeds?.length
+    ? facet(props.facets.saleSpeeds)
+    : CAR_SALE_SPEEDS.map(value => ({ title: CAR_SALE_SPEED_LABELS[value], value }))
+)
 const fuelItems = CAR_FUELS.map(value => ({ title: CAR_FUEL_LABELS[value], value }))
 const consumptionItems = [
   { title: 'Cualquier consumo', value: '' },
@@ -528,6 +549,7 @@ function apply() {
       // `clearable` deja null en una lista.
       fuel: draft.fuel ?? [],
       size: draft.size ?? [],
+      sale: draft.sale ?? [],
       ...Object.fromEntries(CAR_SWITCHES.map(key => [key, draft[key] ? '1' : ''])),
       sort: props.query.sort,
     })

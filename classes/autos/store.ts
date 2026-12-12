@@ -19,6 +19,7 @@ import { carKey } from "./enrich";
 import { slugify } from "./normalize";
 import { COST_CLAIM_MAX_AGE_DAYS, type CarCostClaim } from "./declaredCosts";
 import type { DetailFetchResult } from "./detail";
+import type { SaleSpeedObservation } from "./saleSpeed";
 import type { CarPartsRecord } from "./repuestos";
 import type { NcapTest } from "./ncap";
 import type {
@@ -147,6 +148,47 @@ export async function loadRetiredCarSpans(now: Date, days = 120): Promise<Array<
   return rows
     .filter(row => typeof row.firstSeen === "string" && typeof row.retiredAt === "string")
     .map(row => ({ firstSeen: row.firstSeen as string, retiredAt: row.retiredAt as string }));
+}
+
+/**
+ * Lo que necesita la velocidad de venta (./saleSpeed.ts): los avisos de Mercado Libre de la ventana,
+ * vivos y retirados, con lo mínimo para ubicarlos. Sólo ML: es la única fuente donde un retiro dice
+ * algo (Facebook casi no registra retiros y las webs tienen decenas de avisos).
+ */
+export async function loadSaleSpeedObservations(now: Date, usdUyu: number, days = 120): Promise<SaleSpeedObservation[]> {
+  await nativeReady();
+  const cutoff = new Date(now.getTime() - days * 86_400_000).toISOString();
+  const rows = await listingsCollection()
+    .find(
+      { "listing.source": "mercadolibre", firstSeen: { $gte: cutoff } },
+      {
+        projection: {
+          _id: 0, firstSeen: 1, retiredAt: 1, "listing.sellerId": 1, "listing.sellerType": 1, "listing.brand": 1,
+          "listing.model": 1, "listing.year": 1, "listing.km": 1, "listing.price": 1, "listing.currency": 1,
+        },
+      },
+    )
+    .toArray();
+  const out: SaleSpeedObservation[] = [];
+  for (const row of rows) {
+    const listing = (row.listing ?? {}) as Partial<RawCarListing>;
+    const price = Number(listing.price);
+    const priceUsd = listing.currency === "UYU" ? price / usdUyu : listing.currency === "USD" ? price : Number.NaN;
+    if (typeof row.firstSeen !== "string" || !listing.brand || !listing.model || !Number.isFinite(listing.year) || !(priceUsd > 0)) continue;
+    const brandSlug = slugify(listing.brand);
+    out.push({
+      firstSeen: row.firstSeen,
+      retiredAt: typeof row.retiredAt === "string" ? row.retiredAt : null,
+      sellerId: listing.sellerId ?? null,
+      sellerType: listing.sellerType ?? null,
+      marketSlug: `${brandSlug}-${slugify(listing.model)}`,
+      brandSlug,
+      year: listing.year as number,
+      km: typeof listing.km === "number" ? listing.km : null,
+      priceUsd,
+    });
+  }
+  return out;
 }
 
 async function upsertListings(listings: readonly RawCarListing[], details: ReadonlyMap<string, CarDetail> | null): Promise<number> {

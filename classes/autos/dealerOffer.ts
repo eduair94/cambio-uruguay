@@ -45,7 +45,11 @@ export const DEALER_OFFER_POLICY = {
   margin: { low: 0.08, high: 0.15 },
   /** SUPUESTO. Costo de tener la plata parada en el auto: 1 % por mes (≈ 12 % anual en dólares). */
   monthlyCapitalRate: 0.01,
-  /** SUPUESTO, sólo hasta que la rotación propia se pueda medir (classes/autos/report.ts). */
+  /**
+   * SUPUESTO. La base no mide cuánto tiene una automotora un auto parado: la vida de un aviso de
+   * Mercado Libre termina en su vencimiento (30 días), y desde el 12/12/2026 el informe ya no la
+   * publica (`rotation.medianDays` en null, classes/autos/report.ts), así que esto rige siempre.
+   */
   fallbackHoldingDays: 45,
   /** SUPUESTO. Lavado, service y detalles de un auto promedio; se escala por el índice de repuestos. */
   preparationBaseUsd: 250,

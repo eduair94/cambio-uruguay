@@ -21,6 +21,7 @@ import {
 } from './carOwnership'
 import type { PublicCarCare } from './carCare'
 import type { PublicCarModelInfo } from './carModelInfo'
+import { CAR_SALE_SPEEDS, CAR_SALE_SPEED_LABELS } from './carSaleSpeed'
 import { CAR_SIZES, CAR_SIZE_LABELS } from './carSize'
 import type {
   PublicCarBody,
@@ -36,6 +37,7 @@ import type {
   PublicCarMarketSnapshot,
   PublicCarOpportunityItem,
   PublicCarOpportunitySnapshot,
+  PublicCarSaleSpeedTier,
   PublicCarSeller,
   PublicCarSizeType,
   PublicCarSource,
@@ -60,6 +62,7 @@ export const CAR_SORTS = [
   'cost_asc',
   'patente_asc',
   'dealer_gap',
+  'sale_fast',
 ] as const
 export type CarSort = (typeof CAR_SORTS)[number]
 /** Los filtros de sí o no: viajan como "1" en la URL. */
@@ -247,6 +250,7 @@ export const CAR_TRACKED_VALUES: Readonly<Record<string, readonly string[]>> = {
   transmission: CAR_TRANSMISSIONS,
   body: CAR_BODY_TYPES,
   size: CAR_SIZES,
+  sale: CAR_SALE_SPEEDS,
   color: CAR_COLORS,
   department: CAR_DEPARTMENTS,
   seller: CAR_SELLERS,
@@ -303,6 +307,8 @@ export interface CarsQuery {
   body: PublicCarBodyType | ''
   /** Uno o varios tamaños («chico o mediano»), separados por coma en la URL. Ver utils/carSize.ts. */
   size: PublicCarSizeType[]
+  /** Velocidad de venta estimada, una o varias (utils/carSaleSpeed.ts). Sin estimación, no aparece. */
+  sale: PublicCarSaleSpeedTier[]
   /** Puertas y color, que sólo conocemos de la ficha propia del aviso. */
   doors: number | null
   color: string
@@ -349,6 +355,7 @@ export interface CarsResponse {
     sources: CarFacet[]
     bodies: CarFacet[]
     sizes?: CarFacet[]
+    saleSpeeds?: CarFacet[]
   }
   /** El seguro de híbridos y eléctricos contra la nafta: sólo si se filtran los híbridos, que es donde se lee. */
   insuranceFuel?: PublicCarCostBase['insuranceFuel']
@@ -501,6 +508,7 @@ export function normalizeCarsQuery(input: Record<string, unknown>): CarsQuery {
     transmission: oneOf(input.transmission, CAR_TRANSMISSIONS),
     body: oneOf(input.body, CAR_BODY_TYPES),
     size: listOf(input.size, CAR_SIZES),
+    sale: listOf(input.sale, CAR_SALE_SPEEDS),
     doors: integer(input.doors, 1, 9),
     color: oneOf(input.color, CAR_COLORS),
     department: oneOf(input.department, CAR_DEPARTMENTS),
@@ -582,6 +590,8 @@ export function carsMatch(query: CarsQuery, now: Date, freshDays: number): Recor
   if (query.body) match['body.type'] = query.body
   // Un aviso sin medidas no tiene tamaño, así que nunca cumple el filtro.
   if (query.size.length) match['size.type'] = { $in: query.size }
+  // Lo mismo con la velocidad de venta: sin modelo ni marca medidos no hay estimación.
+  if (query.sale.length) match['saleSpeed.tier'] = { $in: query.sale }
   if (query.doors !== null) match.doors = query.doors
   if (query.color) match.color = query.color
   if (query.department) match.department = query.department
@@ -637,6 +647,7 @@ export function carsSortField(query: Pick<CarsQuery, 'sort' | 'costKm' | 'cover'
   if (query.sort === 'cost_asc') return carCostField(query)
   if (query.sort === 'patente_asc') return 'ownership.patente.annualUyu'
   if (query.sort === 'dealer_gap') return 'dealerOffer.gap'
+  if (query.sort === 'sale_fast') return 'saleSpeed.share'
   return null
 }
 
@@ -645,6 +656,8 @@ export function carsSort(
 ): Record<string, 1 | -1> {
   const { sort } = query
   if (sort === 'km_asc') return { km: 1, key: 1 }
+  // El único orden por un dato que va de mayor a menor: primero los que más rápido se van.
+  if (sort === 'sale_fast') return { 'saleSpeed.share': -1, priceUsd: 1, key: 1 }
   const field = carsSortField(query)
   if (field) return { [field]: 1, priceUsd: 1, key: 1 }
   if (sort === 'price_asc') return { priceUsd: 1, key: 1 }
@@ -904,6 +917,12 @@ export function carsFilterChips(
       'size',
       `Tamaño ${query.size.map(size => CAR_SIZE_LABELS[size].toLowerCase()).join(' o ')}`,
       ['size']
+    )
+  if (query.sale.length)
+    add(
+      'sale',
+      `Venta ${query.sale.map(speed => CAR_SALE_SPEED_LABELS[speed].toLowerCase()).join(' o ')}`,
+      ['sale']
     )
 
   if (query.yearMin && query.yearMax)

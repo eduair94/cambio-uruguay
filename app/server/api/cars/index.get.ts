@@ -9,6 +9,7 @@ import {
   type CarFacet,
   type CarsResponse,
 } from '../../../utils/cars'
+import { CAR_SALE_SPEEDS, CAR_SALE_SPEED_LABELS } from '../../../utils/carSaleSpeed'
 import { CAR_SIZES, CAR_SIZE_LABELS } from '../../../utils/carSize'
 import { CarCatalogModel } from '../../models/CarCatalog'
 import {
@@ -49,7 +50,7 @@ export default defineEventHandler(async event => {
     // ascending order with the cars that lack its figure: a missing one would sort first.
     const sortField = carsSortField(query)
     if (sortField) match[sortField] = { ...((match[sortField] as object) || {}), $ne: null }
-    const [total, rows, brands, models, departments, sources, bodies, sizes, advisor] =
+    const [total, rows, brands, models, departments, sources, bodies, sizes, saleSpeeds, advisor] =
       await Promise.all([
         CarCatalogModel.countDocuments(match).maxTimeMS(10_000),
         CarCatalogModel.find(match)
@@ -82,6 +83,12 @@ export default defineEventHandler(async event => {
         facet(carsMatch({ ...query, source: '' }, now, meta.freshDays), 'source', 'source', 10),
         facet(carsMatch({ ...query, body: '' }, now, meta.freshDays), 'body.type', 'body.type', 12),
         facet(carsMatch({ ...query, size: [] }, now, meta.freshDays), 'size.type', 'size.type', 5),
+        facet(
+          carsMatch({ ...query, sale: [] }, now, meta.freshDays),
+          'saleSpeed.tier',
+          'saleSpeed.tier',
+          3
+        ),
         // Opcional y con caché propia: sin él la lista sale igual.
         query.fuel.includes('hibrido') ? loadCarAdvisor().catch(() => null) : null,
       ])
@@ -113,6 +120,11 @@ export default defineEventHandler(async event => {
         sizes: CAR_SIZES.flatMap(size => {
           const found = sizes.find(item => item.slug === size)
           return found ? [{ ...found, name: CAR_SIZE_LABELS[size] }] : []
+        }),
+        // De rápida a lenta, también una escala.
+        saleSpeeds: CAR_SALE_SPEEDS.flatMap(speed => {
+          const found = saleSpeeds.find(item => item.slug === speed)
+          return found ? [{ ...found, name: CAR_SALE_SPEED_LABELS[speed] }] : []
         }),
       },
       insuranceFuel: advisor?.data.costs?.insuranceFuel,
