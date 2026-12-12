@@ -60,9 +60,11 @@ function memoryCollection(key: string) {
       return { modifiedCount: 0, upsertedCount: 1 };
     }),
     find: (filter: Doc) => query(docs.filter(doc => matches(doc, filter))),
-    findOne: async (filter: Doc) => {
+    // Awaited directly (driver collections) or through `.lean()` (models).
+    findOne: (filter: Doc) => {
       const found = docs.find(doc => matches(doc, filter));
-      return found ? { ...found } : null;
+      const value = found ? { ...found } : null;
+      return Object.assign(Promise.resolve(value), { lean: async () => value });
     },
     deleteMany: vi.fn(async (filter: Doc) => {
       const keep = docs.filter(doc => !matches(doc, filter));
@@ -114,6 +116,29 @@ describe("upsertPost", () => {
     expect(posts.docs.find(item => item.postId === "p1")).toMatchObject({ groupIds: ["g1", "g2"], lastSeen: "2026-12-11T10:00:00.000Z" });
     // A copy is never the original of another copy.
     expect(await store.findCopyOf(["item:5"], "p3")).toBe("p1");
+  });
+});
+
+describe("re-reading", () => {
+  it("a copy read again keeps its original seen and adds the group to it", async () => {
+    await store.upsertPost(doc({ postId: "p1", groupIds: ["g1"] }), new Date("2026-12-10T10:00:00Z"));
+    await store.upsertPost(doc({ postId: "p2", groupIds: ["g2"], copyOf: "p1" }), new Date("2026-12-10T11:00:00Z"));
+    // The job only looks for an original when a post is new: a re-read comes with copyOf null.
+    await store.upsertPost(doc({ postId: "p2", groupIds: ["g3"], copyOf: null }), new Date("2026-12-20T10:00:00Z"));
+    expect(posts.docs.find(item => item.postId === "p1")).toMatchObject({ groupIds: ["g1", "g2", "g3"], lastSeen: "2026-12-20T10:00:00.000Z" });
+  });
+
+  it("knows which posts are stored at all, whichever group they came from", async () => {
+    await store.upsertPost(doc({ postId: "a", groupIds: ["g1"] }), new Date("2026-12-10T10:00:00Z"));
+    expect([...(await store.storedPostIds(["a", "b"]))]).toEqual(["a"]);
+    expect([...(await store.storedPostIds([]))]).toEqual([]);
+  });
+
+  it("counts a group's new posts with each read", async () => {
+    await store.saveJoinedGroups([{ id: "g1", name: "Alquileres", joinState: "MEMBER" }], new Date("2026-12-12T10:00:00Z"));
+    await store.markGroupRead("g1", { lastReadAt: "2026-12-12T10:00:00.000Z" }, 4);
+    await store.markGroupRead("g1", { lastReadAt: "2026-12-12T12:00:00.000Z" }, 2);
+    expect(groups.docs[0]).toMatchObject({ reads: 2, posts: 6 });
   });
 });
 

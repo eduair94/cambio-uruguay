@@ -14,7 +14,7 @@ import type { mirrorPhotos } from "../fbphotos/photos";
 import { rentalDescription } from "../rentals/details";
 import { classifyPost } from "./classify";
 import { authorKey, copyKeys, suspectByPhoto } from "./identity";
-import { ReadBreaker, type GroupState, pagesLeft, pickGroups, postsPerDay, uruguayDay } from "./plan";
+import { ReadBreaker, type GroupState, newestPost, pagesLeft, pickGroups, postsPerDay, uruguayDay } from "./plan";
 import type * as Store from "./store";
 import { FB_POST_KINDS, FB_POST_KINDS_WITH_PHOTOS, type FbGroupKind, type FbGroupPostDocument, type FbGroupPostRaw, type FbPostKind } from "./types";
 
@@ -38,7 +38,7 @@ export interface FbGroupsDeps {
   acquireSeat: () => Promise<FacebookSeat | null>;
   connect: (cdpUrl: string) => Promise<Browser>;
   scroll: (browser: Browser, url: string, options: FacebookListScroll) => ReturnType<typeof scrollFacebookList>;
-  store: Pick<typeof Store, "loadGroups" | "saveJoinedGroups" | "knownPostIds" | "findCopyOf" | "photoNeighbours" | "upsertPost" | "markGroupRead" | "readMeta" | "saveMeta" | "prunePosts">;
+  store: Pick<typeof Store, "loadGroups" | "saveJoinedGroups" | "knownPostIds" | "storedPostIds" | "findCopyOf" | "photoNeighbours" | "upsertPost" | "markGroupRead" | "readMeta" | "saveMeta" | "prunePosts">;
   /** Null when the server has no bucket credentials: posts are stored without photos. */
   bucket: Pick<B2Bucket, "put" | "remove"> | null;
   mirror: typeof mirrorPhotos;
@@ -84,7 +84,9 @@ export async function runFbGroups(deps: FbGroupsDeps, options: { dryRun: boolean
   if (env.FB_GROUPS_ENABLED === "0") return { ...summary, note: "apagado (FB_GROUPS_ENABLED=0)" };
 
   const dry = options.dryRun;
-  const meta = dry ? null : await store.readMeta();
+  // Read in a dry run too (reading writes nothing): a manual dry run must not load Facebook pages
+  // while the job is paused or out of pages for the day.
+  const meta = await store.readMeta();
   if (meta?.pausedUntil && Date.parse(meta.pausedUntil) > now.getTime()) return { ...summary, pausedUntil: meta.pausedUntil, note: "en pausa" };
   const maxDay = number(env, "FB_GROUPS_MAX_DAY", 100);
   let budget = pagesLeft(meta, now, maxDay);
@@ -96,6 +98,7 @@ export async function runFbGroups(deps: FbGroupsDeps, options: { dryRun: boolean
   const deadline = now.getTime() + number(env, "FB_GROUPS_MINUTES", 25) * 60_000;
   const maxScrolls = number(env, "FB_GROUPS_SCROLLS", 3);
   const adminToken = env.API_ADMIN_TOKEN ?? "";
+  if (!adminToken) deps.log("[fb-groups] sin API_ADMIN_TOKEN: no hay huella de autor, así que no se agrupan copias por autor y toda foto repetida queda sospechosa");
   let pauseHours = 0;
   let browser: Browser | null = null;
   // Anything but a wall: the database or the browser failing as a whole. The run still records the
@@ -163,21 +166,24 @@ export async function runFbGroups(deps: FbGroupsDeps, options: { dryRun: boolean
       const posts = extractGroupPosts(texts);
       summary.groups++;
       summary.posts += posts.length;
+      // New for this group (its posting rate) is not new at all: the same post may be stored
+      // already from another group, with its photos.
+      const stored = dry ? new Set<string>() : await store.storedPostIds(posts.map(post => post.postId));
       let fresh = 0;
       for (const post of posts) {
-        const isNew = !known.has(post.postId);
-        if (isNew) fresh++;
+        if (!known.has(post.postId)) fresh++;
+        const isNew = !stored.has(post.postId);
+        if (isNew) summary.newPosts++;
         await keepPost(deps, post, group, isNew, adminToken, now, dry, summary);
       }
-      summary.newPosts += fresh;
       if (!dry) {
         const hours = group.lastReadAt ? (now.getTime() - Date.parse(group.lastReadAt)) / 3_600_000 : 24;
-        const newest = [...posts].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))[0];
+        const newest = newestPost(posts);
         await store.markGroupRead(group.id, {
           lastReadAt: now.toISOString(),
           postsPerDay: postsPerDay(group.postsPerDay, fresh, hours),
           ...(newest ? { newestPostId: newest.postId, newestAt: newest.createdAt } : {}),
-        });
+        }, fresh);
       }
       if (breaker.record(posts.length)) {
         summary.tripped = true;
@@ -193,7 +199,8 @@ export async function runFbGroups(deps: FbGroupsDeps, options: { dryRun: boolean
       pauseHours = WALL_PAUSE_HOURS;
       // Every reader of this session stops, not only this one (a dry run read the page too).
       deps.pauseInstance(seat.instance, WALL_PAUSE_HOURS, error.reason);
-      await deps.notify(`Grupos de Facebook: la sesión ${FB_GROUPS_INSTANCE} mostró «${error.reason}». Todos los lectores de esa sesión quedan en pausa ${WALL_PAUSE_HOURS} h.`);
+      // A notice that cannot go out must not cost the pause and the pages below.
+      await deps.notify(`Grupos de Facebook: la sesión ${FB_GROUPS_INSTANCE} mostró «${error.reason}». Todos los lectores de esa sesión quedan en pausa ${WALL_PAUSE_HOURS} h.`).catch(() => undefined);
     } else {
       // Only the error class: messages can name URLs.
       summary.note = `falla: ${String((error as Error)?.name || "Error")}`;
@@ -238,7 +245,10 @@ async function keepPost(
   if (post.marketplaceItemId) summary.withItemId++;
   const key = authorKey(post.authorId, adminToken);
   const text = rentalDescription(post.text ?? "", 4_000) || null;
-  const keys = copyKeys({ authorKey: key, text: text ?? "", attachmentTitle: post.attachmentTitle, priceText: post.sale?.priceText ?? null, marketplaceItemId: post.marketplaceItemId });
+  // The attachment's title and place are the author's words too: phones, links and handles go.
+  const attachmentTitle = post.attachmentTitle ? rentalDescription(post.attachmentTitle, 300) || null : null;
+  const sale = post.sale ? { priceText: post.sale.priceText, location: post.sale.location ? rentalDescription(post.sale.location, 200) || null : null } : null;
+  const keys = copyKeys({ authorKey: key, text: text ?? "", attachmentTitle, priceText: post.sale?.priceText ?? null, marketplaceItemId: post.marketplaceItemId });
   if (dry) {
     deps.log(`[fb-groups] ${JSON.stringify({ postId: post.postId, kind: verdict.kind, reason: verdict.reason, item: post.marketplaceItemId, images: post.images.length, text: (text ?? "").slice(0, 80) })}`);
     return;
@@ -267,8 +277,8 @@ async function keepPost(
     lastSeen: now.toISOString(),
     authorKey: key,
     text,
-    attachmentTitle: post.attachmentTitle,
-    sale: post.sale,
+    attachmentTitle,
+    sale,
     marketplaceItemId: post.marketplaceItemId,
     marketplaceItemFrom: post.marketplaceItemFrom,
     itemLinkInText: post.itemLinkInText,

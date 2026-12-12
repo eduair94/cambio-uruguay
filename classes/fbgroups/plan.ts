@@ -57,3 +57,10 @@ export function postsPerDay(previous: number | null, newPosts: number, hoursSinc
   const measured = (newPosts * 24) / Math.max(1, hoursSinceLastRead);
   return previous === null ? measured : previous + 0.3 * (measured - previous);
 }
+
+/** The latest dated post of a read: an undated one never wins (it would sort first as "null"). */
+export function newestPost<T extends { postId: string; createdAt: string | null }>(posts: readonly T[]): T | null {
+  let newest: T | null = null;
+  for (const post of posts) if (post.createdAt && (!newest || post.createdAt > newest.createdAt!)) newest = post;
+  return newest;
+}
