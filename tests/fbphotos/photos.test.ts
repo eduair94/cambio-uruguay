@@ -51,4 +51,14 @@ describe("mirrorPhotos", () => {
     const result = await mirrorPhotos("123", [cdn("a"), cdn("b")], { put }, [], fetcherFor({ a: jpeg(1), b: jpeg(2) }));
     expect(result).toMatchObject({ failed: 1, photos: [{ fileId: "ok" }] });
   });
+
+  it("stores under another prefix and up to another cap when asked (the groups reader)", async () => {
+    const put = vi.fn(async (name: string) => ({ fileName: name, fileId: name, size: 1 }));
+    const names = ["a", "b", "c", "d", "e", "f", "g", "h"];
+    const bodies = Object.fromEntries(names.map((name, index) => [name, jpeg(index + 1)]));
+    const result = await mirrorPhotos("123", names.map(cdn), { put }, [], fetcherFor(bodies), { prefix: "fbg", max: 6 });
+    expect(result.photos).toHaveLength(6);
+    expect(result.photos.every(photo => photo.name.startsWith("fbg/123/"))).toBe(true);
+    expect(photoName("123", jpeg(1), "jpg")).toMatch(/^fb\/123\//);
+  });
 });
