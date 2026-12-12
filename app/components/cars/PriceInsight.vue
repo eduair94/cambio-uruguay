@@ -9,13 +9,13 @@
 -->
 <template>
   <section class="car-insight" data-testid="car-price-insight">
-    <h2 class="text-h6 mb-3">{{ offer ? '¿Vale lo que te piden?' : '¿Vale lo que piden?' }}</h2>
+    <h2 class="cu-block-title mb-3">
+      {{ offer ? '¿Vale lo que te piden?' : '¿Vale lo que piden?' }}
+    </h2>
 
     <template v-if="position">
       <div class="car-insight__verdict mb-3">
-        <span class="car-insight__badge" :class="`car-insight__badge--${position.verdict}`">
-          {{ VERDICT_LABELS[position.verdict] }}
-        </span>
+        <CarsVerdictBadge :verdict="position.verdict" />
         <span class="text-body-2 text-medium-emphasis">{{ cohortLabel }}</span>
       </div>
 
@@ -182,7 +182,7 @@
 </template>
 
 <script setup lang="ts">
-import type { CarInsight, CarInsightPick, CarInsightVerdict } from '~/utils/carInsight'
+import type { CarInsight, CarInsightPick } from '~/utils/carInsight'
 import { CAR_BODY_LABELS, carMarketPath, formatCarKm, formatCarUsd } from '~/utils/cars'
 import type { PublicCarListing, PublicCarMarketRow } from '~/utils/carsPublic'
 
@@ -195,14 +195,6 @@ const props = defineProps<{
   offer?: boolean
 }>()
 const localePath = useLocalePath()
-
-const VERDICT_LABELS: Record<CarInsightVerdict, string> = {
-  'muy-bajo': 'Muy por debajo del mercado',
-  bajo: 'Por debajo del mercado',
-  justo: 'En el precio del mercado',
-  alto: 'Por encima del mercado',
-  'muy-alto': 'Muy por encima del mercado',
-}
 
 const position = computed(() => props.insight.position)
 const asks = computed(() => (props.offer ? 'Te piden' : 'Este aviso pide'))
@@ -322,25 +314,6 @@ function diffText(other: PublicCarListing): string {
   align-items: center;
   gap: 8px 12px;
 }
-.car-insight__badge {
-  display: inline-block;
-  font-weight: 700;
-  font-size: 0.875rem;
-  border-radius: 999px;
-  padding: 4px 12px;
-  border: 1px solid currentColor;
-}
-.car-insight__badge--muy-bajo,
-.car-insight__badge--bajo {
-  color: rgb(var(--v-theme-success));
-}
-.car-insight__badge--justo {
-  color: rgb(var(--v-theme-info));
-}
-.car-insight__badge--alto,
-.car-insight__badge--muy-alto {
-  color: rgb(var(--v-theme-warning));
-}
 .car-insight__bar {
   position: relative;
   height: 44px;
@@ -404,11 +377,34 @@ function diffText(other: PublicCarListing): string {
   right: 0;
   transform: none;
 }
+/* Las puntas quedan en sus bordes y la mitad central se parte en su columna: con `flex-wrap` el
+   máximo caía solo al renglón de abajo en el teléfono (2026-12-12). */
 .car-insight__scale {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'min mid max';
+  gap: 4px 8px;
+  font-variant-numeric: tabular-nums;
+}
+.car-insight__scale > :nth-child(1) {
+  grid-area: min;
+}
+.car-insight__scale > :nth-child(2) {
+  grid-area: mid;
+  text-align: center;
+}
+.car-insight__scale > :nth-child(3) {
+  grid-area: max;
+  text-align: end;
+}
+/* En el teléfono la mitad central no entra entre las puntas sin partirse en dos renglones: baja a su
+   propio renglón, centrada bajo la barra. */
+@media (max-width: 599.98px) {
+  .car-insight__scale {
+    grid-template-columns: auto auto;
+    grid-template-areas: 'min max' 'mid mid';
+    justify-content: space-between;
+  }
 }
 /* Tarjetas en fila (foto a la izquierda) y columnas de 380 px o más: suelen ser una o dos, y en
    columnas de tarjeta de 220 px una sola quedaba arrinconada a la izquierda con media página vacía

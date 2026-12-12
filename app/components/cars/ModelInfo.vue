@@ -6,7 +6,7 @@
 -->
 <template>
   <section class="car-model-info" data-testid="car-model-info">
-    <h2 class="text-h6 mb-1">Qué es el {{ info.brand }} {{ info.model }}</h2>
+    <h2 class="cu-block-title mb-1">Qué es el {{ info.brand }} {{ info.model }}</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       Para conocer el modelo antes de ir a verlo: qué dice la enciclopedia y quién lo probó.
     </p>

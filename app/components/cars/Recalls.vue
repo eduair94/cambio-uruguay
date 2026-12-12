@@ -5,13 +5,18 @@
 -->
 <template>
   <section v-if="recalls.length" data-testid="car-recalls">
-    <h2 class="text-h6 mb-2">
+    <!-- En la ficha la campaña vive dentro de «Antes de señar»: es un subtítulo de esa sección, no
+         otro título del mismo tamaño apilado debajo. -->
+    <component
+      :is="advert ? 'h3' : 'h2'"
+      :class="advert ? 'text-subtitle-1 font-weight-bold mb-1' : 'cu-block-title mb-2'"
+    >
       {{
         advert
           ? `${recalls.length === 1 ? 'Hay una campaña' : `Hay ${recalls.length} campañas`} de retiro que ${recalls.length === 1 ? 'puede' : 'pueden'} alcanzarlo`
           : `Campañas de retiro del ${name}`
       }}
-    </h2>
+    </component>
     <p class="text-body-2 mb-3">
       Alcanzan a números de chasis puntuales y el arreglo lo hace el representante. Pedile el chasis
       al vendedor y buscalo en la lista de cada aviso.

@@ -5,7 +5,7 @@
 -->
 <template>
   <section class="car-owning" data-testid="car-ownership-insight">
-    <h2 class="text-h6 mb-3">Lo que el precio no dice</h2>
+    <h2 class="cu-block-title mb-3">Lo que el precio no dice</h2>
     <VRow>
       <VCol v-if="insight.depreciation" cols="12" md="6">
         <h3 class="text-subtitle-1 font-weight-bold mb-1">Cuánto pierde por año</h3>

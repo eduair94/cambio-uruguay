@@ -9,7 +9,7 @@
 -->
 <template>
   <section class="car-dealer" data-testid="car-dealer-offer">
-    <h2 class="text-h6 mb-1">
+    <h2 class="cu-block-title mb-1">
       {{ seller ? '¿Cuánto te pagaría una automotora?' : '¿Cuánto pagaría una automotora?' }}
     </h2>
     <p class="text-body-2 text-medium-emphasis mb-4">

@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="py-6 py-md-10">
+  <VContainer class="car-page py-6 py-md-10">
     <VBreadcrumbs :items="breadcrumbs" class="px-0 mb-2" />
 
     <template v-if="!data || !car">
@@ -21,8 +21,13 @@
     </template>
 
     <template v-else>
-      <VRow>
-        <VCol cols="12" md="6">
+      <!-- Rediseño del 12/12/2026 (comp: ver docs/app/AUTOS.md, «La ficha»). Clarity y GA4: en el
+           celular se lee en promedio el 23 % de la página y el veredicto sobre el precio estaba a
+           ~7.000 px. Arriba va lo que decide: fotos, datos clave, precio con su veredicto y el
+           paso siguiente; abajo, cada análisis en el orden en que la gente lo usa, con un índice
+           fijo para llegar a cualquiera sin deslizar. -->
+      <div class="car-page__hero">
+        <div class="car-page__media">
           <DirectoryGallery
             v-model:index="photo"
             framed
@@ -32,164 +37,157 @@
             no-photo-icon="mdi-car-outline"
             data-testid="car-gallery"
           />
-          <ListingPresentationButton
-            :source="{ kind: 'car', car, cohort: data.cohort }"
-            class="mt-3"
-          />
-        </VCol>
-        <VCol cols="12" md="6">
-          <h1 class="text-h5 font-weight-bold mb-2">{{ car.title }}</h1>
-          <CarsCompareLink :car-key="car.key" />
-          <!-- El precio es un grupo (cifra + sus notas) con el MISMO aire arriba y abajo: el
-               margen propio del <p class="text-h4"> (1rem) contra su mb-1 dejaba el triple de
-               hueco bajo «Comparar este auto» que sobre el aviso de moneda (owner, 2026-12-03). -->
-          <div class="d-flex flex-column ga-1 my-3" data-testid="car-price-block">
-            <p class="text-h4 font-weight-bold ma-0">{{ formatCarPrice(car) }}</p>
+          <ListingPresentationButton :source="{ kind: 'car', car, cohort: data.cohort }" />
+        </div>
+
+        <div class="car-page__summary">
+          <header class="car-page__heading cu-keep-together">
+            <h1 class="cu-section-title">{{ car.title }}</h1>
+            <ListingKeyFacts :facts="keyFacts" label="Datos clave del auto" />
+          </header>
+
+          <div ref="priceEl" class="car-page__price" data-testid="car-price-block">
+            <p class="car-page__amount">{{ formatCarPrice(car) }}</p>
             <p
               v-if="carListedPriceNote(car)"
-              class="text-body-2 ma-0"
+              class="car-page__price-note"
               data-testid="car-listed-price"
             >
               {{ carListedPriceNote(car) }}
             </p>
-            <p v-if="car.priceConverted" class="text-body-2 text-medium-emphasis ma-0">
+            <p v-if="car.priceConverted" class="car-page__price-note">
               ≈ {{ formatCarUsd(car.priceUsd) }} a la cotización del día
             </p>
+            <p v-if="car.priceDrop" class="car-page__price-note">
+              Bajó de
+              {{ formatCarPrice({ price: car.priceDrop.from, currency: car.priceDrop.currency }) }}
+              el {{ formatCarDate(car.priceDrop.since) }}.
+            </p>
+            <div v-if="verdict" class="car-page__verdict" data-testid="car-hero-verdict">
+              <CarsVerdictBadge :verdict="verdict.verdict" />
+              <p class="car-page__verdict-text">
+                {{ verdict.text }}
+                <a href="#precio" class="cu-link">Ver el análisis</a>
+              </p>
+            </div>
           </div>
-          <VAlert
-            v-if="car.currencyInferred"
-            type="info"
-            variant="outlined"
-            density="compact"
-            class="mb-3"
-          >
-            El aviso no dice la moneda: la dedujimos comparando con autos iguales.
-          </VAlert>
-          <p v-if="car.priceDrop" class="text-body-2 mb-2">
-            Bajó de
-            {{ formatCarPrice({ price: car.priceDrop.from, currency: car.priceDrop.currency }) }}
-            el {{ formatCarDate(car.priceDrop.since) }}.
+
+          <div v-if="notices.length" class="car-page__notices">
+            <VAlert
+              v-for="notice in notices"
+              :key="notice.text"
+              :type="notice.type"
+              variant="tonal"
+              density="compact"
+            >
+              {{ notice.text }}
+              <a v-if="notice.href" :href="notice.href" class="cu-link">{{ notice.link }}</a>
+            </VAlert>
+          </div>
+
+          <div ref="actionsEl" class="cu-actions car-page__actions">
+            <VBtn
+              v-if="car.permalink"
+              color="primary"
+              class="cu-cta-btn"
+              :href="car.permalink"
+              target="_blank"
+              rel="nofollow noopener"
+              append-icon="mdi-open-in-new"
+            >
+              Ver aviso en {{ car.sourceName }}
+            </VBtn>
+            <CarsCompareLink :car-key="car.key" size="default" class="cu-cta-btn" />
+          </div>
+          <CarsSellerPhone :car="car" />
+
+          <section class="car-page__facts" aria-labelledby="car-facts-title">
+            <h2 id="car-facts-title" class="d-sr-only">Datos del auto</h2>
+            <FactsGrid :facts="specFacts" />
+            <p v-if="specEstimated" class="car-page__fine">
+              ≈ estimado: lo declaran otros avisos del mismo modelo, no este.
+            </p>
+            <p v-if="car.fuel === 'electrico' && data.care?.electric" class="car-page__fine">
+              La autonomía es la de sus versiones 0 km en el registro de URSEA. En uso real, y con
+              los años, es menos: pedí el estado de la batería.
+            </p>
+          </section>
+        </div>
+      </div>
+
+      <ListingSectionNav :items="sections" label="En esta ficha" class="car-page__nav" />
+
+      <div class="car-page__sections">
+        <section id="precio" class="car-page__section" data-testid="car-price-section">
+          <CarsPriceInsight
+            v-if="data.insight"
+            :insight="data.insight"
+            :car="car"
+            :cohort="data.cohort"
+          />
+          <template v-else-if="data.cohort">
+            <h2 class="cu-block-title mb-2">¿Cómo está el precio?</h2>
+            <p class="text-body-1 mb-0">
+              Para {{ car.brand }} {{ car.model }} {{ data.cohort.trim || '' }} {{ car.year }} hay
+              {{ data.cohort.n }} avisos comparables: la mitad pide menos de
+              <strong>{{ formatCarUsd(data.cohort.median) }}</strong> y el rango central va de
+              {{ formatCarUsd(data.cohort.p25) }} a {{ formatCarUsd(data.cohort.p75) }}, con
+              {{ formatCarKm(data.cohort.kmMedian) }} de mediana. Este aviso pide
+              {{ formatCarUsd(car.priceUsd) }}.
+            </p>
+          </template>
+          <p v-if="car.reference" class="car-page__fine car-page__reference">
+            Guía de precios de Mercado Libre: {{ formatCarUsd(car.reference.priceUsd) }}
+            <template v-if="car.reference.basis === 'year'">
+              (promedio del año, todas las versiones)</template
+            >.
           </p>
-          <VTable density="compact" class="mb-4">
-            <tbody>
-              <tr>
-                <th scope="row">Año</th>
-                <td>{{ car.year }}</td>
-              </tr>
-              <tr>
-                <th scope="row">Kilómetros</th>
-                <td>{{ formatCarKm(car.km) }}</td>
-              </tr>
-              <tr v-if="car.trim || car.engine">
-                <th scope="row">Versión</th>
-                <td>{{ [car.trim, car.engine].filter(Boolean).join(' · ') }}</td>
-              </tr>
-              <tr v-if="car.body" data-testid="car-body">
-                <th scope="row">Carrocería</th>
-                <td>
-                  <strong>{{ formatCarBody(car.body) }}</strong>
-                  <span class="d-block text-body-2 text-medium-emphasis">
-                    {{ carBodySource(car.body) }}
-                  </span>
-                </td>
-              </tr>
-              <tr v-if="car.size" data-testid="car-size-row">
-                <th scope="row">Tamaño</th>
-                <td>{{ formatCarSize(car.size) }}</td>
-              </tr>
-              <tr v-if="car.doors || car.color">
-                <th scope="row">Puertas y color</th>
-                <td>
-                  {{
-                    [
-                      car.doors ? `${car.doors} puertas` : null,
-                      car.color ? (CAR_COLOR_LABELS[car.color] ?? car.color) : null,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')
-                  }}
-                </td>
-              </tr>
-              <tr v-if="car.transmission">
-                <th scope="row">Caja</th>
-                <td>{{ CAR_TRANSMISSION_LABELS[car.transmission] }}</td>
-              </tr>
-              <tr v-if="car.fuel">
-                <th scope="row">Combustible</th>
-                <td>{{ CAR_FUEL_LABELS[car.fuel] }}</td>
-              </tr>
-              <tr v-if="car.fuelEconomy" data-testid="car-fuel-economy">
-                <th scope="row">Consumo</th>
-                <td>
-                  <strong>{{ formatCarFuelEconomy(car.fuelEconomy, economyUnit) }}</strong>
-                  <span class="d-block text-body-2 text-medium-emphasis">
-                    {{ carFuelEconomySource(car.fuelEconomy, economyUnit) }}
-                  </span>
-                </td>
-              </tr>
-              <tr
-                v-if="car.fuel === 'electrico' && data.care?.electric"
-                data-testid="car-electric-range"
-              >
-                <th scope="row">Autonomía oficial</th>
-                <td>
-                  <strong>{{ carElectricText(data.care.electric) }}</strong>
-                  <span class="d-block text-body-2 text-medium-emphasis">
-                    De sus versiones 0 km en el registro de URSEA. En uso real, y con los años, es
-                    menos: pedí el estado de la batería.
-                  </span>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">Ubicación</th>
-                <td>{{ [car.neighborhood, car.department].filter(Boolean).join(', ') || '—' }}</td>
-              </tr>
-              <tr v-if="car.sellerType">
-                <th scope="row">Vende</th>
-                <td>{{ car.dealerName || CAR_SELLER_LABELS[car.sellerType] }}</td>
-              </tr>
-              <tr v-if="car.reference">
-                <th scope="row">Referencia (guía de Mercado Libre)</th>
-                <td>
-                  {{ formatCarUsd(car.reference.priceUsd) }}
-                  <span v-if="car.reference.basis === 'year'" class="text-medium-emphasis">
-                    (promedio del año, todas las versiones)
-                  </span>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row">Fuente</th>
-                <td>{{ car.sourceName }}</td>
-              </tr>
-              <tr>
-                <th scope="row">Visto por primera vez</th>
-                <td>{{ formatCarDate(car.firstSeen) }}</td>
-              </tr>
-              <tr>
-                <th scope="row">Última lectura</th>
-                <td>{{ formatCarDate(car.lastSeen) }}</td>
-              </tr>
-            </tbody>
-          </VTable>
+        </section>
+
+        <section
+          v-if="data.priceHistory"
+          class="car-page__section"
+          aria-labelledby="car-history-title"
+          data-testid="car-price-history"
+        >
+          <h2 id="car-history-title" class="cu-block-title mb-3">
+            Cómo cambió el precio de este aviso
+          </h2>
+          <PriceHistoryBlock
+            id="car-price-history"
+            :series="data.priceHistory"
+            title="Lo que pidió este vendedor"
+          />
+        </section>
+
+        <!-- La unidad intermedia de la ficha, en el primer corte después de lo que la persona vino
+             a ver (fotos, precio, contacto y si el precio está bien). La ficha es densidad normal:
+             con el cierre del layout son dos, el tope de maxAdSlots. Ver
+             docs/seo/adsense-growth-loop.md, decimotercera iteración. -->
+        <AdSlot placement="in-article" />
+
+        <section
+          id="antes-de-senar"
+          class="car-page__section car-page__check"
+          aria-labelledby="car-check-title"
+        >
+          <h2 id="car-check-title" class="cu-block-title mb-3">Antes de señar</h2>
           <VAlert
             v-for="flag in car.flags"
             :key="flag"
             type="warning"
-            variant="outlined"
+            variant="tonal"
             density="compact"
-            class="mb-2"
           >
             {{ CAR_FLAG_LABELS[flag] }}.
           </VAlert>
-          <section v-if="car.risks?.length" class="car-declared mb-4">
-            <h2 class="text-subtitle-1 font-weight-bold mb-2">Lo que declara este aviso</h2>
-            <div v-for="risk in car.risks" :key="risk.category" class="mb-3">
-              <p class="text-body-2 font-weight-bold mb-1">
-                {{ CAR_RISK_GUIDE[risk.category].label }}
-              </p>
-              <blockquote class="car-declared__quote mb-1">
+          <div v-if="car.risks?.length" class="car-declared">
+            <h3 class="car-page__subtitle">Lo que declara este aviso</h3>
+            <div v-for="risk in car.risks" :key="risk.category" class="car-declared__item">
+              <p class="car-declared__label">{{ CAR_RISK_GUIDE[risk.category].label }}</p>
+              <blockquote class="car-declared__quote">
                 <q>{{ risk.quote }}</q>
-                <span class="text-caption text-medium-emphasis">
+                <span class="car-page__fine">
                   — {{ risk.from === 'title' ? 'título del aviso' : 'descripción del aviso' }}
                 </span>
               </blockquote>
@@ -203,205 +201,179 @@
               cada motivo, en
               <NuxtLink :to="localePath(CAR_RISKS_PATH)">autos con deuda o chocados</NuxtLink>.
             </p>
-          </section>
-          <div class="d-flex flex-wrap ga-2 cu-actions">
-            <VBtn
-              v-if="car.permalink"
-              color="primary"
-              :href="car.permalink"
-              target="_blank"
-              rel="nofollow noopener"
-              append-icon="mdi-open-in-new"
-            >
-              Ver aviso en {{ car.sourceName }}
-            </VBtn>
-            <VBtn variant="outlined" :to="localePath('/comprar-auto-con-deuda-uruguay')">
-              Revisar deudas antes de señar
-            </VBtn>
           </div>
-          <CarsSellerPhone :car="car" />
-        </VCol>
-      </VRow>
-
-      <CarsRecalls
-        v-if="recalls.length"
-        :recalls="recalls"
-        :name="`${car.brand} ${car.model}`"
-        advert
-        class="mt-8"
-      />
-
-      <CarsOwnershipCosts
-        v-if="data.insight?.costs"
-        :car="car"
-        :costs="data.insight.costs"
-        :care="data.care"
-        :preference="carCostChoiceFor(costPreference, car.key)"
-        class="mt-8"
-      />
-
-      <!-- La unidad intermedia de la ficha, en el primer corte después de lo que la persona vino
-           a ver (fotos, precio y contacto). La ficha es densidad normal: con el cierre del layout
-           son dos, el tope de maxAdSlots. Ver docs/seo/adsense-growth-loop.md, decimotercera
-           iteración. -->
-      <AdSlot placement="in-article" />
-
-      <!-- Los mismos bloques que la vista rápida del directorio (components/cars/). -->
-      <section
-        v-if="car.safety || hasConsumption || car.dimensions"
-        class="mt-8"
-        data-testid="car-figures"
-      >
-        <h2 class="text-h6 mb-3">{{ figuresTitle }}</h2>
-        <VRow>
-          <VCol
-            v-if="car.safety || hasConsumption"
-            cols="12"
-            :md="car.dimensions ? 5 : 12"
-            class="car-figures__stack"
-          >
-            <CarsSafety :safety="car.safety" />
-            <CarsConsumption
-              v-if="hasConsumption"
-              :fuel="car.fuel"
-              :economy="car.fuelEconomy"
-              :costs="data.insight?.costs"
-            />
-          </VCol>
-          <VCol v-if="car.dimensions" cols="12" :md="car.safety || hasConsumption ? 7 : 12">
-            <CarsDimensions :dimensions="car.dimensions" :body="car.body?.type" :size="car.size" />
-          </VCol>
-        </VRow>
-      </section>
-
-      <CarsModelFacts :facts="car.modelFacts" class="mt-4" />
-
-      <section v-if="car.specs && hasSpecSheet" class="mt-8" data-testid="car-specs">
-        <h2 class="text-h6 mb-1">Ficha técnica</h2>
-        <p class="text-body-2 text-medium-emphasis mb-4">
-          Según la ficha del aviso en {{ car.sourceName }}, leída el
-          {{ formatCarDate(car.specs.readAt) }}. La cargó el vendedor; no la verificamos.
-        </p>
-        <VRow>
-          <VCol v-if="specTables.mechanics.length > 1" cols="12" md="4">
-            <h3 class="text-subtitle-1 font-weight-bold mb-2">Motor y mecánica</h3>
-            <VTable density="compact" class="car-specs__table">
-              <tbody>
-                <tr v-for="item in specTables.mechanics" :key="item.label">
-                  <th scope="row">{{ item.label }}</th>
-                  <td>{{ item.value }}</td>
-                </tr>
-              </tbody>
-            </VTable>
-          </VCol>
-          <VCol v-if="specTables.dimensions.length > 1" cols="12" md="4">
-            <h3 class="text-subtitle-1 font-weight-bold mb-2">Medidas y capacidad</h3>
-            <VTable density="compact" class="car-specs__table">
-              <tbody>
-                <tr v-for="item in specTables.dimensions" :key="item.label">
-                  <th scope="row">{{ item.label }}</th>
-                  <td>{{ item.value }}</td>
-                </tr>
-              </tbody>
-            </VTable>
-          </VCol>
-          <VCol v-if="specTables.deal.length" cols="12" md="4">
-            <h3 class="text-subtitle-1 font-weight-bold mb-2">Condiciones del aviso</h3>
-            <VTable density="compact" class="car-specs__table">
-              <tbody>
-                <tr v-for="item in specTables.deal" :key="item.label">
-                  <th scope="row">{{ item.label }}</th>
-                  <td>{{ item.value }}</td>
-                </tr>
-              </tbody>
-            </VTable>
-          </VCol>
-        </VRow>
-        <template v-if="equipmentGroups.length">
-          <h3 class="text-subtitle-1 font-weight-bold mt-4 mb-1">Equipamiento</h3>
-          <p class="text-body-2 text-medium-emphasis mb-3">
-            Lo que el vendedor marcó en la ficha. Tachado, lo que marcó que el auto no tiene.
+          <CarsRecalls
+            v-if="recalls.length"
+            :recalls="recalls"
+            :name="`${car.brand} ${car.model}`"
+            advert
+          />
+          <p class="text-body-2 mb-0">
+            Pedí la libreta y el número de chasis, y
+            <NuxtLink :to="localePath('/comprar-auto-con-deuda-uruguay')"
+              >revisá las deudas antes de señar</NuxtLink
+            >.
           </p>
-          <div
-            v-for="group in equipmentGroups"
-            :key="group.title"
-            class="mb-3"
-            data-testid="car-equipment-group"
-          >
-            <h4 class="text-body-2 font-weight-bold mb-1">{{ group.title }}</h4>
-            <ul class="car-equipment">
-              <li v-for="label in group.has" :key="label" class="car-equipment__item">
-                <VIcon size="14" aria-hidden="true">mdi-check</VIcon>
-                {{ label }}
-              </li>
-              <li
-                v-for="label in group.lacks"
-                :key="`no-${label}`"
-                class="car-equipment__item car-equipment__item--missing"
-              >
-                <VIcon size="14" aria-hidden="true">mdi-close</VIcon>
-                <s>{{ label }}</s>
-              </li>
-            </ul>
-          </div>
-        </template>
-      </section>
+        </section>
 
-      <section v-if="data.priceHistory" class="mt-8" data-testid="car-price-history">
-        <h2 class="text-h6 mb-2">Cómo cambió el precio de este aviso</h2>
-        <PriceHistoryBlock
-          id="car-price-history"
-          :series="data.priceHistory"
-          title="Lo que pidió este vendedor"
-        />
-      </section>
-
-      <CarsPriceInsight
-        v-if="data.insight"
-        :insight="data.insight"
-        :car="car"
-        :cohort="data.cohort"
-        class="mt-8"
-      />
-      <section v-else-if="data.cohort" class="mt-8">
-        <h2 class="text-h6 mb-2">¿Cómo está el precio?</h2>
-        <p class="text-body-1">
-          Para {{ car.brand }} {{ car.model }} {{ data.cohort.trim || '' }} {{ car.year }} hay
-          {{ data.cohort.n }} avisos comparables: la mitad pide menos de
-          <strong>{{ formatCarUsd(data.cohort.median) }}</strong> y el rango central va de
-          {{ formatCarUsd(data.cohort.p25) }} a {{ formatCarUsd(data.cohort.p75) }}, con
-          {{ formatCarKm(data.cohort.kmMedian) }} de mediana. Este aviso pide
-          {{ formatCarUsd(car.priceUsd) }}.
-        </p>
-      </section>
-
-      <CarsDealerOffer id="automotora" :car="car" class="mt-8" />
-
-      <section v-if="data.opportunity" class="mt-8">
-        <h2 class="text-h6 mb-2">Por qué aparece como oportunidad</h2>
-        <CarsOpportunityCard :item="data.opportunity" hide-subject-link />
-      </section>
-
-      <CarsOwnershipInsight
-        v-if="data.insight && hasOwnership"
-        :insight="data.insight"
-        :car="car"
-        class="mt-8"
-      />
-
-      <CarsModelInfo v-if="data.modelInfo" :info="data.modelInfo" for-advert class="mt-8" />
-
-      <section v-if="data.similar.length" class="mt-8">
-        <h2 class="text-h6 mb-3">Otros {{ car.brand }} {{ car.model }} parecidos</h2>
-        <div class="cars-grid">
-          <CarsListingCard v-for="other in data.similar" :key="other.key" :car="other" />
+        <!-- El separador de la sección va a todo el ancho, como las demás; el desglose conserva su
+             ancho de lectura adentro (CarsOwnershipCosts). -->
+        <div v-if="data.insight?.costs" id="costos" class="car-page__section">
+          <CarsOwnershipCosts
+            :car="car"
+            :costs="data.insight.costs"
+            :care="data.care"
+            :preference="carCostChoiceFor(costPreference, car.key)"
+          />
         </div>
-      </section>
 
-      <p class="text-body-2 text-medium-emphasis mt-8">
-        Datos del aviso publicado en {{ car.sourceName }}. Es un precio pedido, no una tasación;
-        confirmá estado, papeles y deudas del vehículo antes de pagar.
-      </p>
+        <!-- Los mismos bloques que la vista rápida del directorio (components/cars/). -->
+        <section
+          v-if="car.safety || hasConsumption || car.dimensions"
+          id="seguridad-y-medidas"
+          class="car-page__section"
+          aria-labelledby="car-figures-title"
+          data-testid="car-figures"
+        >
+          <h2 id="car-figures-title" class="cu-block-title mb-4">{{ figuresTitle }}</h2>
+          <div class="car-figures">
+            <div v-if="car.safety || hasConsumption" class="car-figures__stack">
+              <CarsSafety :safety="car.safety" />
+              <CarsConsumption
+                v-if="hasConsumption"
+                :fuel="car.fuel"
+                :economy="car.fuelEconomy"
+                :costs="data.insight?.costs"
+              />
+            </div>
+            <CarsDimensions
+              v-if="car.dimensions"
+              :dimensions="car.dimensions"
+              :body="car.body?.type"
+              :size="car.size"
+            />
+          </div>
+          <CarsModelFacts :facts="car.modelFacts" class="mt-4" />
+        </section>
+        <CarsModelFacts v-else :facts="car.modelFacts" class="car-page__section" />
+
+        <section
+          v-if="car.specs && hasSpecSheet"
+          id="ficha-tecnica"
+          class="car-page__section"
+          aria-labelledby="car-specs-title"
+          data-testid="car-specs"
+        >
+          <h2 id="car-specs-title" class="cu-block-title mb-1">Ficha técnica</h2>
+          <p class="text-body-2 text-medium-emphasis mb-4">
+            Según la ficha del aviso en {{ car.sourceName }}, leída el
+            {{ formatCarDate(car.specs.readAt) }}. La cargó el vendedor; no la verificamos.
+          </p>
+          <div class="car-specs">
+            <div v-if="specTables.mechanics.length > 1">
+              <h3 class="car-page__subtitle">Motor y mecánica</h3>
+              <FactsGrid :facts="specTables.mechanics" />
+            </div>
+            <div v-if="specTables.dimensions.length > 1">
+              <h3 class="car-page__subtitle">Medidas y capacidad</h3>
+              <FactsGrid :facts="specTables.dimensions" />
+            </div>
+            <div v-if="specTables.deal.length">
+              <h3 class="car-page__subtitle">Condiciones del aviso</h3>
+              <FactsGrid :facts="specTables.deal" />
+            </div>
+          </div>
+          <div v-if="equipmentGroups.length" class="car-page__equipment">
+            <h3 class="car-page__subtitle">Equipamiento</h3>
+            <p class="text-body-2 text-medium-emphasis mb-3">
+              Lo que el vendedor marcó en la ficha. Tachado, lo que marcó que el auto no tiene.
+            </p>
+            <div
+              v-for="group in equipmentGroups"
+              :key="group.title"
+              class="mb-4"
+              data-testid="car-equipment-group"
+            >
+              <h4 class="text-body-2 font-weight-bold mb-2">{{ group.title }}</h4>
+              <ul class="car-equipment">
+                <li v-for="label in group.has" :key="label" class="car-equipment__item">
+                  <VIcon size="16" aria-hidden="true">mdi-check</VIcon>
+                  {{ label }}
+                </li>
+                <li
+                  v-for="label in group.lacks"
+                  :key="`no-${label}`"
+                  class="car-equipment__item car-equipment__item--missing"
+                >
+                  <VIcon size="16" aria-hidden="true">mdi-close</VIcon>
+                  <s>{{ label }}</s>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <CarsDealerOffer id="automotora" :car="car" class="car-page__section" />
+
+        <section v-if="data.opportunity" class="car-page__section" aria-labelledby="car-opp-title">
+          <h2 id="car-opp-title" class="cu-block-title mb-3">Por qué aparece como oportunidad</h2>
+          <CarsOpportunityCard :item="data.opportunity" hide-subject-link />
+        </section>
+
+        <CarsOwnershipInsight
+          v-if="data.insight && hasOwnership"
+          :insight="data.insight"
+          :car="car"
+          class="car-page__section"
+        />
+
+        <CarsModelInfo
+          v-if="data.modelInfo"
+          :info="data.modelInfo"
+          for-advert
+          class="car-page__section"
+        />
+
+        <section
+          v-if="data.similar.length"
+          id="parecidos"
+          class="car-page__section"
+          aria-labelledby="car-similar-title"
+        >
+          <h2 id="car-similar-title" class="cu-block-title mb-4">
+            Otros {{ car.brand }} {{ car.model }} parecidos
+          </h2>
+          <div class="cars-grid">
+            <CarsListingCard v-for="other in data.similar" :key="other.key" :car="other" />
+          </div>
+        </section>
+
+        <p class="car-page__fine car-page__provenance">
+          Datos del aviso publicado en {{ car.sourceName }}: lo vimos por primera vez el
+          {{ formatCarDate(car.firstSeen) }} y lo leímos por última vez el
+          {{ formatCarDate(car.lastSeen) }}. Es un precio pedido, no una tasación; confirmá estado,
+          papeles y deudas del vehículo antes de pagar.
+        </p>
+      </div>
+
+      <ListingMobileBar
+        v-if="car.permalink"
+        :price="formatCarPrice(car)"
+        :note="verdict?.label ?? null"
+        :note-class="verdict ? `car-page__bar-note--${verdictTone}` : undefined"
+        :hide-while="[priceEl, actionsEl]"
+      >
+        <VBtn
+          color="primary"
+          :href="car.permalink"
+          target="_blank"
+          rel="nofollow noopener"
+          append-icon="mdi-open-in-new"
+          data-cta="car-advert-bar"
+        >
+          Ver aviso
+        </VBtn>
+      </ListingMobileBar>
     </template>
   </VContainer>
 </template>
@@ -409,14 +381,18 @@
 <script setup lang="ts">
 import { carElectricText, carRecallsFor } from '~/utils/carCare'
 import { CAR_RISKS_PATH, CAR_RISK_GUIDE } from '~/utils/carsRisk'
-import { formatCarSize } from '~/utils/carSize'
 import { carConsumptionFigure } from '~/utils/carConsumption'
+import {
+  carKeyFacts,
+  carSpecFacts,
+  carSpecFactsEstimated,
+  carVerdictSummary,
+} from '~/utils/carDetailHead'
 import {
   CAR_BODY_LABELS,
   CAR_COLOR_LABELS,
   CAR_FLAG_LABELS,
   CAR_FUEL_LABELS,
-  CAR_SELLER_LABELS,
   CAR_TRANSMISSION_LABELS,
   CARS_PATH,
   carMarketPath,
@@ -425,10 +401,6 @@ import {
   formatCarKm,
   formatCarPrice,
   carListedPriceNote,
-  formatCarBody,
-  carBodySource,
-  formatCarFuelEconomy,
-  carFuelEconomySource,
   formatCarUsd,
   type CarDetailResponse,
 } from '~/utils/cars'
@@ -528,6 +500,94 @@ const recalls = computed(() => (car.value ? carRecallsFor(data.value?.care, car.
 const hasOwnership = computed(() => {
   const insight = data.value?.insight
   return !!insight && !!(insight.depreciation || insight.parts)
+})
+/** La tira bajo el título y la grilla de datos: lo mismo que la vista rápida, sin repetirse. */
+const keyFacts = computed(() => (car.value ? carKeyFacts(car.value) : []))
+const specFacts = computed(() =>
+  car.value
+    ? carSpecFacts(car.value, {
+        economyUnit: economyUnit.value,
+        electricRange:
+          car.value.fuel === 'electrico' && data.value?.care?.electric
+            ? carElectricText(data.value.care.electric)
+            : null,
+      })
+    : []
+)
+const specEstimated = computed(() => carSpecFactsEstimated(specFacts.value))
+/** El veredicto en una línea junto al precio; el análisis entero sigue en «¿Vale lo que piden?». */
+// El precio y el botón de arriba: mientras alguno se ve, la barra fija del celular se esconde.
+const priceEl = ref<HTMLElement | null>(null)
+const actionsEl = ref<HTMLElement | null>(null)
+
+const verdict = computed(() =>
+  car.value ? carVerdictSummary(data.value?.insight, car.value) : null
+)
+const verdictTone = computed(() => {
+  const value = verdict.value?.verdict
+  return value === 'justo' ? 'fair' : value === 'bajo' || value === 'muy-bajo' ? 'low' : 'high'
+})
+/**
+ * Lo que el aviso declara o lo que hay que revisar, arriba del botón: es lo primero que hay que
+ * saber, como en la vista rápida. El detalle está en «Antes de señar».
+ */
+const notices = computed(() => {
+  const value = car.value
+  if (!value) return []
+  const out: {
+    type: 'warning' | 'info'
+    text: string
+    href?: string
+    link?: string
+  }[] = []
+  const declared = [...new Set((value.risks ?? []).map(r => CAR_RISK_GUIDE[r.category].label))]
+  if (declared.length)
+    out.push({
+      type: 'warning',
+      text: `El vendedor declara: ${declared.join(', ').toLowerCase()}.`,
+      href: '#antes-de-senar',
+      link: 'Qué revisar',
+    })
+  else if (value.flags.length)
+    out.push({
+      type: 'warning',
+      text: `${CAR_FLAG_LABELS[value.flags[0]!]}.`,
+      href: '#antes-de-senar',
+      link: 'Qué revisar',
+    })
+  if (recalls.value.length)
+    out.push({
+      type: 'warning',
+      text:
+        recalls.value.length === 1
+          ? 'Hay una campaña de retiro que puede alcanzarlo.'
+          : `Hay ${recalls.value.length} campañas de retiro que pueden alcanzarlo.`,
+      href: '#antes-de-senar',
+      link: 'Ver cuál',
+    })
+  if (value.currencyInferred)
+    out.push({
+      type: 'info',
+      text: 'El aviso no dice la moneda: la dedujimos comparando con autos iguales.',
+    })
+  return out
+})
+/** El índice fijo: sólo las secciones que esta ficha tiene. */
+const sections = computed(() => {
+  const value = car.value
+  const d = data.value
+  if (!value || !d) return []
+  return [
+    d.insight || d.cohort ? { href: '#precio', label: 'Precio' } : null,
+    { href: '#antes-de-senar', label: 'Antes de señar' },
+    d.insight?.costs ? { href: '#costos', label: 'Costos' } : null,
+    value.safety || hasConsumption.value || value.dimensions
+      ? { href: '#seguridad-y-medidas', label: 'Seguridad y medidas' }
+      : null,
+    value.specs && hasSpecSheet.value ? { href: '#ficha-tecnica', label: 'Ficha técnica' } : null,
+    { href: '#automotora', label: 'Automotora' },
+    d.similar.length ? { href: '#parecidos', label: 'Parecidos' } : null,
+  ].filter((item): item is { href: string; label: string } => !!item)
 })
 const breadcrumbs = computed(() => [
   { title: 'Autos usados', to: localePath(CARS_PATH) },
@@ -645,26 +705,154 @@ useHead(() => ({
 </script>
 
 <style scoped>
+/* La ficha arma su ritmo con un solo juego de distancias (DESIGN.md, Layout): 8 px dentro de un
+   grupo, 24 px entre grupos de la cabecera, y una línea con 32 px de cada lado entre secciones. */
+.car-page__hero {
+  display: grid;
+  gap: 24px;
+}
+.car-page__media {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+.car-page__summary {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+  min-width: 0;
+}
+.car-page__heading {
+  display: grid;
+  gap: 12px;
+}
+.car-page__heading h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.car-page__price {
+  display: grid;
+  gap: 4px;
+}
+.car-page__amount {
+  margin: 0;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.car-page__price-note {
+  margin: 0;
+  font-size: 0.875rem;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+.car-page__verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 8px;
+}
+.car-page__verdict-text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.car-page__notices {
+  display: grid;
+  gap: 8px;
+}
+.car-page__facts {
+  display: grid;
+  gap: 8px;
+}
+.car-page__fine {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+.car-page__nav {
+  margin-top: 32px;
+}
+.car-page__section {
+  margin-top: 32px;
+  padding-top: 32px;
+  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  /* Debajo de la barra del sitio y del índice fijo. */
+  scroll-margin-top: calc(var(--cu-anchor-offset) + 56px);
+}
+.car-page__nav + .car-page__sections > .car-page__section:first-child {
+  margin-top: 0;
+  border-top: 0;
+}
+.car-page__subtitle {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.car-page__check {
+  display: grid;
+  gap: 16px;
+}
+.car-page__provenance {
+  margin-top: 40px;
+}
+.car-page__reference {
+  margin-top: 16px;
+}
+.car-page__equipment {
+  margin-top: 24px;
+}
+.car-page :deep(.car-page__bar-note--low) {
+  color: var(--cu-success-ink);
+}
+.car-page :deep(.car-page__bar-note--fair) {
+  color: var(--cu-info-ink);
+}
+.car-page :deep(.car-page__bar-note--high) {
+  color: var(--cu-warning-ink);
+}
+.car-declared {
+  display: grid;
+  gap: 16px;
+}
+.car-declared__item {
+  display: grid;
+  gap: 4px;
+}
+.car-declared__label {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.car-declared__quote {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
 /* Seguridad y consumo apilados en la columna angosta, con el mismo aire que la grilla. */
+.car-figures {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
 .car-figures__stack {
   display: grid;
   gap: 16px;
   align-content: start;
 }
-.car-declared__quote {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0;
-}
-.car-specs__table th {
-  white-space: nowrap;
-  padding-right: 16px;
+.car-specs {
+  display: grid;
+  gap: 24px;
 }
 .car-equipment {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 8px;
+  gap: 8px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -673,17 +861,41 @@ useHead(() => ({
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.8125rem;
+  padding: 4px 12px 4px 8px;
+  font-size: 0.8rem;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 999px;
-  padding: 2px 10px 2px 8px;
 }
 .car-equipment__item--missing {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .cars-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 216px), 1fr));
   gap: 16px;
+}
+@media (min-width: 600px) {
+  .car-figures:has(> .car-figures__stack + *) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+@media (min-width: 960px) {
+  .car-page__hero {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 40px;
+  }
+  /* La galería acompaña mientras se leen los datos de al lado. */
+  .car-page__media {
+    position: sticky;
+    top: 80px;
+  }
+  .car-page__section {
+    margin-top: 40px;
+    padding-top: 40px;
+  }
+  .car-specs {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    align-items: start;
+  }
 }
 </style>

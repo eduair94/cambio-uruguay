@@ -24,8 +24,9 @@ const titleId = useId()
 <style scoped>
 .car-figure {
   display: grid;
-  gap: 8px;
-  padding: 12px;
+  gap: 12px;
+  align-content: start;
+  padding: 16px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 12px;
   min-width: 0;

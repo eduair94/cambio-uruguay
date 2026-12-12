@@ -21,6 +21,8 @@ const FILES = [
   'components/rentals/MapPropertyDetail.vue',
   // The shared frame of a map's selected-point panel (the sale map): the same sheet on a phone.
   'components/map/DetailPanel.vue',
+  // The bottom action bar of a listing sheet on a phone (the car sheet: price, verdict, «Ver aviso»).
+  'components/listing/MobileBar.vue',
 ]
 const BELOW_APP_BAR = 1003
 const LEAFLET_CONTROLS = 1000
@@ -52,8 +54,9 @@ const fixedRules = FILES.flatMap(file =>
 )
 
 describe('fixed bars of the rental pages stay below the navigation drawer', () => {
-  it('finds the three fixed bars it guards', () => {
+  it('finds the four fixed bars it guards', () => {
     expect(fixedRules.map(r => r.selector).sort()).toEqual([
+      '.listing-mobile-bar',
       '.map-detail:not(.map-detail--docked)',
       '.rental-map-detail',
       '.rental-page__mobile-action',
