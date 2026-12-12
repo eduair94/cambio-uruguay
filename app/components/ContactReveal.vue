@@ -5,6 +5,9 @@
   que lee un buscador ni en el payload de la lista. La procedencia la escribe quien lo usa (slot
   `shown`), porque cada vertical la cuenta distinto; tiene que ir siempre al lado del número.
 
+  Con `profile-url`, cada celular suma «Ver quién es»: el popup de WhatsApp (LeadWhatsappDialog.vue)
+  con lo que la cuenta muestra a quien la agenda, y desde ahí llamar o escribir.
+
   Lo usan components/cars/SellerPhone.vue (autos) y components/property/PhoneReveal.vue (viviendas).
   Política: docs/app/AUTOS_CONTACTOS.md y docs/app/PROPERTY_ADVERTISERS.md.
 -->
@@ -39,8 +42,26 @@
           >
             WhatsApp
           </VBtn>
+          <VBtn
+            v-if="phone.mobile && profileUrl"
+            variant="text"
+            color="link"
+            prepend-icon="mdi-account-search-outline"
+            class="contact-reveal__whatsapp"
+            data-testid="contact-reveal-profile"
+            @click="openProfile(phone.value)"
+          >
+            Ver quién es
+          </VBtn>
         </li>
       </ul>
+      <LeadWhatsappDialog
+        v-if="profileUrl"
+        v-model:open="profileOpen"
+        :detail-url="profilePhone ? profileUrl(profilePhone) : null"
+        heading="Quién es el vendedor"
+        @channel="channel => emit('channel', channel)"
+      />
       <slot name="shown" :contact="contact" />
       <div class="contact-reveal__optout text-body-2">
         <template v-if="!confirming">
@@ -105,13 +126,19 @@ const props = withDefaults(
     /** Qué decir cuando el número ya no está (404). */
     goneText: string
     testid?: string
+    /**
+     * La API del popup «Ver quién es» para un celular de este contacto (devuelve un
+     * `LeadWhatsappDetail`). Sin ella no hay botón.
+     */
+    profileUrl?: ((phone: string) => string) | null
   }>(),
-  { headingTag: 'h2', testid: undefined }
+  { headingTag: 'h2', testid: undefined, profileUrl: null }
 )
 const emit = defineEmits<{
   revealed: [contact: T]
   channel: [channel: 'call' | 'whatsapp']
   removed: []
+  profile: []
 }>()
 defineSlots<{
   /** Lo que se lee antes de tocar el botón: de quién es el número. */
@@ -157,6 +184,14 @@ async function optOut() {
     removing.value = false
     confirming.value = false
   }
+}
+
+const profileOpen = ref(false)
+const profilePhone = ref<string | null>(null)
+function openProfile(value: string) {
+  profilePhone.value = value
+  profileOpen.value = true
+  emit('profile')
 }
 
 const whatsappHref = (value: string): string =>

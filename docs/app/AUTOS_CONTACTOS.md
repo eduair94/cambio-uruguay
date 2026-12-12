@@ -103,8 +103,20 @@ se atiende por correo (`/privacidad`).
   de seguridad y la baja (`app/components/cars/SellerPhone.vue`). Desde el 2026-12-09 también la
   vista rápida del directorio (`components/cars/QuickView.vue`), y el botón, los números y la baja
   son la pieza compartida `components/ContactReveal.vue`, la misma del teléfono de las viviendas
-  (`PROPERTY_ADVERTISERS.md`). La tarjeta del directorio dice "· con teléfono". GA4: `car_contact_reveal`, `car_contact_channel`, `car_contact_optout`, nunca
+  (`PROPERTY_ADVERTISERS.md`). La tarjeta del directorio dice "· con teléfono". GA4: `car_contact_reveal`, `car_contact_channel`, `car_contact_optout`, `car_contact_profile`, nunca
   el número.
+- **«Ver quién es»** (desde el 2026-12-12, pedido del dueño): al lado de cada celular revelado, un
+  botón abre el popup de WhatsApp de las mesas de contactos (`components/LeadWhatsappDialog.vue`)
+  con lo que la cuenta muestra a cualquiera que la agende —nombre, foto, «info» y su historial,
+  perfil de empresa— más «Llamar» y «Escribir por WhatsApp». Lo arma
+  `GET /api/cars/contact/<key>/whatsapp?phone=<número>` con lo que guardó `currency-wa-check` en
+  `phonewachecks` (`docs/app/CONTACTOS_WHATSAPP.md`). El número tiene que ser un celular que la
+  ficha YA publica de ese aviso (`carContactMobile`, misma carga y mismas reglas que el teléfono:
+  `server/utils/carContactLookup.ts`), así que no abre nada que la ficha no muestre y no sirve
+  para consultar un número cualquiera; mismo límite por IP, `no-store`, `noindex`. **El perfil va
+  completo a cualquiera** porque sigue la regla de las mesas («el perfil tiene el permiso del
+  número») y en la ficha el número ya es público; nunca el análisis facial. Una baja del número
+  lo saca también de acá (404).
 
 ## Mercado Libre con la sesión del dueño (`ml_session`)
 

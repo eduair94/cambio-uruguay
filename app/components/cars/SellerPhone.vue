@@ -16,7 +16,9 @@
     :whatsapp-text="`Hola, te escribo por tu aviso: ${car.title}`"
     :gone-text="`El teléfono de este aviso ya no está disponible. Podés escribirle al vendedor desde el aviso en ${car.sourceName}.`"
     testid="car-seller-phone"
+    :profile-url="profileUrl"
     @revealed="onRevealed"
+    @profile="track('car_contact_profile', { car_source: car.source })"
     @channel="channel => track('car_contact_channel', { channel })"
     @removed="track('car_contact_optout', { car_source: car.source })"
   >
@@ -68,6 +70,10 @@ const track = useTrack()
 function onRevealed(contact: PublicCarContact) {
   track('car_contact_reveal', { car_source: props.car.source, contact_origin: contact.origin })
 }
+
+// «Ver quién es»: el perfil de WhatsApp de un celular que la ficha ya muestra de este aviso.
+const profileUrl = (phone: string) =>
+  `/api/cars/contact/${encodeURIComponent(props.car.key)}/whatsapp?phone=${encodeURIComponent(phone)}`
 
 const provenance = (contact: PublicCarContact) =>
   contact.origin === 'dealer_site'

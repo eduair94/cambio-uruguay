@@ -2,8 +2,9 @@
   El popup de WhatsApp de una fila de las mesas de contactos (LeadDesk.vue): lo que el checker dijo
   del número (si tiene WhatsApp, celular o fijo, cuándo se consultó) y, a quien ve el número
   completo, el perfil de la cuenta (nombre, foto, «info», y el perfil comercial de las empresas) y
-  el botón para escribirle. Los datos los arma `/api/lead-whatsapp` con el mismo permiso que el
-  teléfono de la tabla. Ver docs/app/CONTACTOS_WHATSAPP.md.
+  los botones para llamarle y escribirle. Los datos los arma `/api/lead-whatsapp` con el mismo permiso
+  que el teléfono de la tabla. La ficha de un auto lo abre como «Ver quién es» con `detail-url`
+  (/api/cars/contact/<key>/whatsapp), donde el número ya es público. Ver docs/app/CONTACTOS_WHATSAPP.md.
 -->
 <template>
   <VDialog
@@ -17,7 +18,7 @@
     <VCard data-testid="lead-whatsapp-dialog">
       <DialogHeader
         icon="mdi-whatsapp"
-        title="WhatsApp del contacto"
+        :title="heading"
         :title-id="titleId"
         close-label="Cerrar"
         @close="open = false"
@@ -148,6 +149,17 @@
 
       <VCardActions v-if="detail" class="cu-actions lead-wa__foot">
         <VBtn
+          v-if="telHref"
+          variant="tonal"
+          size="large"
+          prepend-icon="mdi-phone-outline"
+          :href="telHref"
+          data-testid="lead-whatsapp-call"
+          @click="emit('channel', 'call')"
+        >
+          Llamar
+        </VBtn>
+        <VBtn
           color="success"
           variant="flat"
           size="large"
@@ -157,6 +169,7 @@
           target="_blank"
           rel="noopener"
           data-testid="lead-whatsapp-write"
+          @click="emit('channel', 'whatsapp')"
         >
           Escribir por WhatsApp
         </VBtn>
@@ -179,13 +192,29 @@ import {
   type LeadWhatsappDetail,
 } from '~/utils/leadWhatsapp'
 
-const props = defineProps<{
-  vertical: LeadWaVertical
-  /** `listingId` de viviendas, `key` de autos: la fila, no el teléfono. */
-  rowId: string | null
-  /** El título del aviso, para el primer mensaje que propone el botón. */
-  listingTitle?: string | null
-}>()
+const props = withDefaults(
+  defineProps<{
+    vertical?: LeadWaVertical
+    /** `listingId` de viviendas, `key` de autos: la fila, no el teléfono. */
+    rowId?: string | null
+    /** El título del aviso, para el primer mensaje que propone el botón. */
+    listingTitle?: string | null
+    /**
+     * Otra API que devuelve el mismo `LeadWhatsappDetail` (la ficha de un auto). Si está, manda
+     * sobre `vertical` + `rowId`.
+     */
+    detailUrl?: string | null
+    heading?: string
+  }>(),
+  {
+    vertical: undefined,
+    rowId: null,
+    listingTitle: null,
+    detailUrl: null,
+    heading: 'WhatsApp del contacto',
+  }
+)
+const emit = defineEmits<{ channel: [channel: 'call' | 'whatsapp'] }>()
 const open = defineModel<boolean>('open', { default: false })
 const titleId = useId()
 const { smAndDown: compact } = useDisplay()
@@ -204,15 +233,22 @@ const pending = ref(false)
 const error = ref(false)
 let request = 0
 
+const requestUrl = computed(() => {
+  if (props.detailUrl) return props.detailUrl
+  if (!props.vertical || !props.rowId) return null
+  const query = new URLSearchParams({ vertical: props.vertical, id: props.rowId })
+  if (props.listingTitle) query.set('title', props.listingTitle)
+  return `/api/lead-whatsapp?${query}`
+})
+
 async function refresh(): Promise<void> {
-  if (!props.rowId) return
+  const url = requestUrl.value
+  if (!url) return
   const mine = ++request
   pending.value = true
   error.value = false
   try {
-    const query = new URLSearchParams({ vertical: props.vertical, id: props.rowId })
-    if (props.listingTitle) query.set('title', props.listingTitle)
-    const answer = await authFetch<LeadWhatsappDetail>(`/api/lead-whatsapp?${query}`)
+    const answer = await authFetch<LeadWhatsappDetail>(url)
     if (mine === request) detail.value = answer
   } catch {
     if (mine === request) error.value = true
@@ -222,10 +258,10 @@ async function refresh(): Promise<void> {
 }
 
 watch(
-  () => [open.value, props.rowId] as const,
-  ([isOpen, id], previous) => {
-    if (!isOpen || !id) return
-    if (previous && previous[1] === id && detail.value) return
+  () => [open.value, requestUrl.value] as const,
+  ([isOpen, url], previous) => {
+    if (!isOpen || !url) return
+    if (previous && previous[1] === url && detail.value) return
     detail.value = null
     void refresh()
   },
@@ -233,6 +269,13 @@ watch(
 )
 
 const profile = computed(() => detail.value?.profile ?? null)
+// Llamar sólo con el número entero: uno censurado no se marca.
+const telHref = computed(() => {
+  const d = detail.value
+  if (!d || d.masked) return null
+  const digits = d.phone.replace(/[^\d+]/g, '')
+  return /^\+?\d{8,15}$/.test(digits) ? `tel:${digits}` : null
+})
 const business = computed(() => profile.value?.business ?? null)
 const displayName = computed(() => business.value?.name ?? profile.value?.name ?? null)
 const olderAbout = computed(() =>

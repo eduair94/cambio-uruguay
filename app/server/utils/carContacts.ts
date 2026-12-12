@@ -119,3 +119,15 @@ export function carContactRateOk(
   record.count++
   return record.count <= limit
 }
+
+/**
+ * El celular de UN aviso para el popup «Ver quién es»: sólo uno de los que la ficha ya muestra de
+ * ese aviso, y sólo si es celular (WhatsApp no existe en un fijo ni en un 0800). Así el popup nunca
+ * sirve para consultar un número cualquiera: la entrada se valida contra el contacto publicado.
+ */
+export function carContactMobile(contact: PublicCarContact | null, raw: unknown): string | null {
+  if (!contact || typeof raw !== 'string') return null
+  const wanted = raw.replace(/[^\d+]/g, '')
+  const phone = contact.phones.find(item => item.value === wanted)
+  return phone?.mobile ? phone.value : null
+}
