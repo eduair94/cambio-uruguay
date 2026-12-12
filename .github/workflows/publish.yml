@@ -33,7 +33,8 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      - run: npm install -g npm@latest
+      # npm 11.5.1+ does trusted publishing; npm 12 refuses remote/git dependencies by default
+      - run: npm install -g npm@11
       - name: Publish versions missing from npm
         env:
           PACKAGES: mcp
