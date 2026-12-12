@@ -68,6 +68,8 @@ const keep = (name) =>
   KEEP.has(name) ||
   name === ".env" ||
   name.startsWith(".env.") ||
+  // Extra Mercado Libre accounts for the phone reveals (classes/autos/contacts/mlAccounts.ts).
+  /^ml-cookies-\d{1,2}\.json$/.test(name) ||
   // Google service-account keys (`<project>-<12 hex>.json`), referenced by path from .env files.
   /-[0-9a-f]{12}\.json$/.test(name);
 

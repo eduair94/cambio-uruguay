@@ -82,7 +82,7 @@ aviso), no la cuenta.
 
 `currency-property-contacts` (`sync_property_contacts.ts`, horario al minuto 4) guarda en la privada
 **`propertycontacts`** un documento por aviso con `phone`, `origin` (`ui_whatsapp` | `ui_call` |
-`page_json`; `ml_session` lo escribe `currency-ml-contacts-properties`), `url`, agencia, operación y `observedAt`; poda a los 30 días del último `lastSeen` del
+`page_json`; `ml_session` lo escribe `currency-ml-contacts`), `url`, agencia, operación y `observedAt`; poda a los 30 días del último `lastSeen` del
 aviso. `page_json` es el respaldo del `owner.whatsapp_phone` del `__NEXT_DATA__`, que se lee aunque
 no haya sesión pero **difiere del que sirve la UI en 3 de 8 avisos medidos**: por eso es respaldo y no
 fuente, y queda marcado. El lector de la ficha pública no cambió: esto alimenta la vista de leads

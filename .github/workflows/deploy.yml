@@ -685,6 +685,11 @@ jobs:
           CREATOR_REPORT_CONFIG: ${{ secrets.CREATOR_REPORT_CONFIG }}
           # Contacts-only key of the promotional list in Brevo (app/server/utils/brevo.ts).
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          # base64 of the cookie JSON of each extra Mercado Libre account for the phone reveals
+          # (classes/autos/contacts/mlAccounts.ts). Empty = that file is left as it is.
+          ML_COOKIES_2: ${{ secrets.ML_COOKIES_2 }}
+          ML_COOKIES_3: ${{ secrets.ML_COOKIES_3 }}
+          ML_COOKIES_4: ${{ secrets.ML_COOKIES_4 }}
         run: |
           set -euo pipefail
           : "${SSH_KEY:?missing repository secret DEPLOY_SSH_KEY}"
@@ -725,6 +730,12 @@ jobs:
             if [ -n "${BREVO_API_KEY:-}" ]; then
               printf 'BREVO_API_KEY=%s\n' "$(printf '%s' "$BREVO_API_KEY" | tr -d '\r\n ')"
             fi
+            for ml_n in 2 3 4; do
+              ml_var="ML_COOKIES_$ml_n"
+              if [ -n "${!ml_var:-}" ]; then
+                printf '%s=%s\n' "$ml_var" "$(printf '%s' "${!ml_var}" | tr -d '\r\n ')"
+              fi
+            done
           }
           secrets_payload | ssh -i ~/.ssh/deploy_key -p "$PORT" -o IdentitiesOnly=yes \
             "$DEPLOY_USER@$HOST" \

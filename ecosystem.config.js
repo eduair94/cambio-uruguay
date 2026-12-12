@@ -582,14 +582,17 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
-      // Teléfonos de Mercado Libre con la sesión del dueño (docs/app/AUTOS_CONTACTOS.md): el gesto
-      // "Ver teléfono" del propio aviso. El cupo de ML es DIARIO y de la cuenta, así que una corrida
-      // al día, después del barrido de autos (07:43) y antes de que el catálogo se vuelva a publicar.
+      // Teléfonos de Mercado Libre con sesiones del dueño (docs/app/AUTOS_CONTACTOS.md y
+      // PROPERTY_LEADS.md): el gesto "Ver teléfono" del propio aviso, para autos Y viviendas. Cada
+      // cuenta revela un número cada 24 h rodantes, así que el job corre seguido y cada cuenta espera
+      // su ventana (classes/autos/contacts/mlAccounts.ts); sin cuenta libre termina sin abrir Chrome.
+      // Hasta el 12/12/2026 eran dos corridas diarias (09:17 autos, 09:37 viviendas) y viviendas se
+      // quedaba siempre con el cupo.
       name: "currency-ml-contacts",
       autorestart: false,
       exec_mode: "fork",
       script: "dist/sync_ml_contacts.js",
-      cron_restart: "17 9 * * *",
+      cron_restart: "7,27,47 * * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
@@ -601,17 +604,6 @@ module.exports = {
       exec_mode: "fork",
       script: "dist/sync_property_contacts.js",
       cron_restart: "4 * * * *",
-      log_date_format: "YYYY-MM-DD HH:mm Z",
-    },
-    {
-      // La misma sesión de Mercado Libre, para los teléfonos de VIVIENDAS (docs/app/PROPERTY_LEADS.md).
-      // Va después de la de autos porque el cupo es uno por cuenta: 37 minutos más tarde, otra tanda.
-      name: "currency-ml-contacts-properties",
-      autorestart: false,
-      exec_mode: "fork",
-      script: "dist/sync_ml_contacts.js",
-      args: "--vertical=properties",
-      cron_restart: "37 9 * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
