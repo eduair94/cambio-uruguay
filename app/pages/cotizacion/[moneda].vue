@@ -74,6 +74,44 @@
 
     <!-- Quotes table -->
     <template v-else>
+      <!-- Gold only: price per gram by karat, derived from the per-ounce quote. Goes FIRST: the
+           page's searches ask for the gram (18k, 24k), and below the per-casa table it sat under
+           four identical rows (GSC 28 d to 12/12/2026: 9,4k impressions, CTR 0,5 %). -->
+      <v-row v-if="goldGrams.length" class="mt-2" data-testid="cotizacion-gold-grams">
+        <v-col cols="12">
+          <v-card variant="elevated">
+            <v-card-title class="d-flex align-center py-3 text-wrap">
+              <v-icon start>mdi-gold</v-icon>
+              Precio del oro por gramo en Uruguay
+            </v-card-title>
+            <v-card-text>
+              <p class="text-body-2 text-grey mb-4">
+                El oro se cotiza por onza troy (31,1 gramos de oro puro). A partir del mejor precio
+                de venta disponible, este es el valor aproximado por gramo según la pureza:
+              </p>
+              <v-table density="comfortable">
+                <thead>
+                  <tr>
+                    <th>Pureza</th>
+                    <th class="text-end">Precio por gramo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="g in goldGrams" :key="g.karat">
+                    <td class="font-weight-medium">Oro {{ g.karat }}k</td>
+                    <td class="text-end">{{ formatRate(g.pricePerGram) }}</td>
+                  </tr>
+                </tbody>
+              </v-table>
+              <p class="text-caption text-grey mt-3 mb-0">
+                Valores estimados a partir de la cotización de venta más baja; el precio final puede
+                variar según la casa de cambio y la forma del oro.
+              </p>
+            </v-card-text>
+          </v-card>
+        </v-col>
+      </v-row>
+
       <v-row class="mt-2">
         <v-col cols="12">
           <v-card variant="elevated">
@@ -202,42 +240,6 @@
                 </v-expansion-panel-text>
               </v-expansion-panel>
             </v-expansion-panels>
-          </v-card>
-        </v-col>
-      </v-row>
-
-      <!-- Gold only: price per gram by karat, derived from the per-ounce quote -->
-      <v-row v-if="goldGrams.length" class="mt-2">
-        <v-col cols="12">
-          <v-card variant="elevated">
-            <v-card-title class="d-flex align-center py-3 text-wrap">
-              <v-icon start>mdi-gold</v-icon>
-              Precio del oro por gramo en Uruguay
-            </v-card-title>
-            <v-card-text>
-              <p class="text-body-2 text-grey mb-4">
-                El oro se cotiza por onza troy (31,1 gramos de oro puro). A partir del mejor precio
-                de venta disponible, este es el valor aproximado por gramo según la pureza:
-              </p>
-              <v-table density="comfortable">
-                <thead>
-                  <tr>
-                    <th>Pureza</th>
-                    <th class="text-end">Precio por gramo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="g in goldGrams" :key="g.karat">
-                    <td class="font-weight-medium">Oro {{ g.karat }}k</td>
-                    <td class="text-end">{{ formatRate(g.pricePerGram) }}</td>
-                  </tr>
-                </tbody>
-              </v-table>
-              <p class="text-caption text-grey mt-3 mb-0">
-                Valores estimados a partir de la cotización de venta más baja; el precio final puede
-                variar según la casa de cambio y la forma del oro.
-              </p>
-            </v-card-text>
           </v-card>
         </v-col>
       </v-row>
