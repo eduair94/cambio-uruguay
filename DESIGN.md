@@ -196,6 +196,11 @@ The palette combines a midnight financial canvas with cool blue actions and sema
 signal colors. Each semantic role is defined twice — the light theme deepens the hue rather than
 reusing the dark one, because the same swatch cannot clear 4.5:1 on both `#0a0e1a` and `#ffffff`.
 
+The values below are a copy for reading. The code holds the real ones: the theme colors in
+`app/utils/vuetifyBlueprint.ts`, most of them as Vuetify's Material names (`colors.blue.darken2`
+is `#1976d2`, so a search for the hex finds nothing), and the `--cu-*` tokens in
+`app/assets/css/tokens.css`. A color changes there first and then here.
+
 ### Primary
 
 - **Action Blue** (`#1976d2`): The main action, active navigation, selected state, focus ring, and
@@ -808,7 +813,7 @@ and one had already lost the rule that kept its source line at the foot.
 | Where a directory’s listings come from           | `directory/CoverageLink` + `directory/CoverageDialog` (popup, never a jump) | `coveragePopup.test.ts`       |
 | The bar of a full-screen map                     | `directory/MapBar` (filters, count, chips, way to the list)                 | `rentalsMap.test.ts`          |
 | The panel of a map’s selected point              | `map/DetailPanel` (side panel; a sheet on a phone; or docked)               | —                             |
-| A menu of the site (topics, key pages)           | `<NavMoreMenu>` / `<MobileNavList>` over `utils/sectionPicks.ts`            | `sectionPicks.test.ts`        |
+| A menu of the site (topics, key pages)           | `<NavMoreMenu>` / `<MobileNavList>` over `app/utils/sectionPicks.ts`        | `sectionPicks.test.ts`        |
 | A short note where a list would be               | `.cu-note`                                                                  | `stylePrimitives.test.ts`     |
 | A formula line (terms and operators)             | `.cu-formula` + `.cu-term` (`.cu-term-law`, `.cu-term-result`)              | `stylePrimitives.test.ts`     |
 | Price bands by variant (new / used)              | `equipar/VariantBands`                                                      | —                             |
