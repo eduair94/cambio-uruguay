@@ -116,6 +116,35 @@ describe("runFbGroups", () => {
     expect(callsOf(t.deps.mirror).map(call => call[0])).not.toContain("1000000000000001");
   });
 
+  it("a group whose page does not load is marked read and the run goes on", async () => {
+    const t = deps({ groups: [group("901"), group("902")], feeds: { "902": FEED } });
+    const scroll = t.deps.scroll;
+    t.deps.scroll = vi.fn(async (browser, url: string, options) => {
+      if (url.includes("/groups/901/")) throw new Error("Navigation timeout of 30000 ms exceeded");
+      return scroll(browser, url, options);
+    }) as FbGroupsDeps["scroll"];
+    const summary = await runFbGroups(t.deps, { dryRun: false });
+    expect(summary).toMatchObject({ groups: 1, groupFailures: 1, posts: 5 });
+    // Read now, so it waits its turn again instead of heading every run's list.
+    expect(t.store.markGroupRead).toHaveBeenCalledWith("901", { lastReadAt: NOW.toISOString() });
+  });
+
+  it("three groups in a row that do not load stop the run", async () => {
+    const t = deps({ groups: ["901", "902", "903", "904"].map(group) });
+    t.deps.scroll = vi.fn(async () => { throw new Error("Target closed"); }) as FbGroupsDeps["scroll"];
+    const summary = await runFbGroups(t.deps, { dryRun: false });
+    expect(summary.groupFailures).toBe(3);
+    expect(summary.note).toMatch(/tres grupos seguidos/);
+  });
+
+  it("a database error fails the run, after recording the pages it spent", async () => {
+    const t = deps();
+    t.store.upsertPost.mockRejectedValue(new Error("MongoServerError: not primary"));
+    await expect(runFbGroups(t.deps, { dryRun: false })).rejects.toThrow(/not primary/);
+    expect(t.store.saveMeta).toHaveBeenCalledWith(expect.objectContaining({ pages: 1 }));
+    expect(t.release).toHaveBeenCalled();
+  });
+
   it("a dry run writes nothing anywhere", async () => {
     const t = deps({ meta: null });
     await runFbGroups(t.deps, { dryRun: true });

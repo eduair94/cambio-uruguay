@@ -9,7 +9,7 @@ import type { FbGroupPostRaw } from "../../classes/fbgroups/types";
 const feed = (JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "feed.json"), "utf8")) as unknown[]).map(blob => JSON.stringify(blob));
 
 const post = (text: string, attachmentTitle: string | null = null): FbGroupPostRaw => ({
-  postId: "1", url: null, createdAt: null, authorId: null, groupId: null, text, attachmentTitle, sale: null, marketplaceItemId: null, images: [],
+  postId: "1", url: null, createdAt: null, authorId: null, groupId: null, text, attachmentTitle, sale: null, marketplaceItemId: null, marketplaceItemFrom: null, itemLinkInText: null, images: [],
 });
 
 describe("classifyPost", () => {

@@ -88,7 +88,7 @@ import type { FbGroupPostDocument } from "../../classes/fbgroups/types";
 
 const doc = (over: Partial<FbGroupPostDocument>): FbGroupPostDocument => ({
   postId: "p1", groupIds: ["g1"], groupKind: "alquiler", url: null, createdAt: null, firstSeen: "", lastSeen: "", authorKey: "k1",
-  text: "Alquilo", attachmentTitle: null, sale: null, marketplaceItemId: null, photos: [], photoHashes: [], kind: "alquiler",
+  text: "Alquilo", attachmentTitle: null, sale: null, marketplaceItemId: null, marketplaceItemFrom: null, itemLinkInText: null, photos: [], photoHashes: [], kind: "alquiler",
   kindReason: "x", category: null, copyKeys: [], copyOf: null, suspectOf: null, ...over,
 });
 

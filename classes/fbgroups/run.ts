@@ -25,6 +25,7 @@ const WALL_PAUSE_HOURS = 24;
 const EMPTY_PAUSE_HOURS = 2;
 const MAX_PHOTOS = 6;
 const DRY_RUN_GROUPS = 2;
+const MAX_FAILED_IN_A_ROW = 3;
 
 type Env = Readonly<Record<string, string | undefined>>;
 
@@ -57,6 +58,8 @@ export interface FbGroupsSummary {
   photos: number;
   photoFailures: number;
   pruned: number;
+  /** Group pages that did not load (a timeout, a closed tab): marked read, the run goes on. */
+  groupFailures: number;
   sessionLost: boolean;
   tripped: boolean;
   pausedUntil: string | null;
@@ -76,7 +79,7 @@ export async function runFbGroups(deps: FbGroupsDeps, options: { dryRun: boolean
   const summary: FbGroupsSummary = {
     groups: 0, pages: 0, posts: 0, newPosts: 0, copies: 0, suspects: 0,
     byKind: Object.fromEntries(FB_POST_KINDS.map(kind => [kind, 0])) as Record<FbPostKind, number>,
-    withItemId: 0, photos: 0, photoFailures: 0, pruned: 0, sessionLost: false, tripped: false, pausedUntil: null, note: null,
+    withItemId: 0, photos: 0, photoFailures: 0, pruned: 0, groupFailures: 0, sessionLost: false, tripped: false, pausedUntil: null, note: null,
   };
   if (env.FB_GROUPS_ENABLED === "0") return { ...summary, note: "apagado (FB_GROUPS_ENABLED=0)" };
 
@@ -95,6 +98,9 @@ export async function runFbGroups(deps: FbGroupsDeps, options: { dryRun: boolean
   const adminToken = env.API_ADMIN_TOKEN ?? "";
   let pauseHours = 0;
   let browser: Browser | null = null;
+  // Anything but a wall: the database or the browser failing as a whole. The run still records the
+  // pages it spent, then fails, so the job exits 1 and Sentry sees it.
+  let failure: unknown = null;
   try {
     browser = await deps.connect(seat.instance.cdpUrl);
     const readPage = async (url: string, readySelector: string, scrolls: number, enough?: (texts: string[]) => boolean): Promise<string[]> => {
@@ -133,11 +139,27 @@ export async function runFbGroups(deps: FbGroupsDeps, options: { dryRun: boolean
     const perRun = dry ? DRY_RUN_GROUPS : number(env, "FB_GROUPS_PER_RUN", 12);
     const picked = pickGroups(groups, now, Math.min(perRun, budget));
     const breaker = new ReadBreaker();
+    let failedInARow = 0;
     for (const [index, group] of picked.entries()) {
       if (deps.now().getTime() >= deadline || budget <= 0) break;
       if (index > 0) await deps.sleep(6_000 + deps.random() * 6_000);
       const known = dry ? new Set<string>() : await store.knownPostIds(group.id, 7, now);
-      const texts = await readPage(groupUrl(group.id), "[role=\"feed\"]", maxScrolls, seen => seen.length > 0 && extractGroupPosts(seen).some(post => known.has(post.postId)));
+      let texts: string[];
+      try {
+        texts = await readPage(groupUrl(group.id), "[role=\"feed\"]", maxScrolls, seen => seen.length > 0 && extractGroupPosts(seen).some(post => known.has(post.postId)));
+      } catch (error) {
+        if (error instanceof FacebookSessionError) throw error;
+        // One page that does not load (a timeout, a closed tab) is that group's, not the run's.
+        // Marked read, it waits its turn again instead of heading every run's list forever.
+        summary.groupFailures++;
+        if (!dry) await store.markGroupRead(group.id, { lastReadAt: now.toISOString() });
+        if (++failedInARow >= MAX_FAILED_IN_A_ROW) {
+          summary.note = "tres grupos seguidos sin cargar: corrida cortada";
+          break;
+        }
+        continue;
+      }
+      failedInARow = 0;
       const posts = extractGroupPosts(texts);
       summary.groups++;
       summary.posts += posts.length;
@@ -174,14 +196,18 @@ export async function runFbGroups(deps: FbGroupsDeps, options: { dryRun: boolean
       await deps.notify(`Grupos de Facebook: la sesión ${FB_GROUPS_INSTANCE} mostró «${error.reason}». Todos los lectores de esa sesión quedan en pausa ${WALL_PAUSE_HOURS} h.`);
     } else {
       // Only the error class: messages can name URLs.
-      summary.note = `falla del navegador: ${String((error as Error)?.name || "Error")}`;
+      summary.note = `falla: ${String((error as Error)?.name || "Error")}`;
+      failure = error;
     }
   } finally {
     browser?.disconnect();
     seat.release();
   }
 
-  if (dry) return summary;
+  if (dry) {
+    if (failure) throw failure;
+    return summary;
+  }
   if (pauseHours) summary.pausedUntil = new Date(now.getTime() + pauseHours * 3_600_000).toISOString();
   const sameDay = meta?.day === uruguayDay(now);
   await store.saveMeta({
@@ -189,6 +215,7 @@ export async function runFbGroups(deps: FbGroupsDeps, options: { dryRun: boolean
     pages: (sameDay ? meta?.pages ?? 0 : 0) + summary.pages,
     ...(summary.pausedUntil ? { pausedUntil: summary.pausedUntil } : {}),
   });
+  if (failure) throw failure;
   const pruned = await store.prunePosts(now);
   summary.pruned = pruned.deleted;
   if (deps.bucket) for (const photo of pruned.photos) await deps.bucket.remove({ fileName: photo.name, fileId: photo.fileId }).catch(() => undefined);

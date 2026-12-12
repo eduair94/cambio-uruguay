@@ -41,6 +41,13 @@ Cada corrida (`35 11-23/2 * * *`, cada dos horas de día):
 - **Muro** (pantalla de login, checkpoint o un texto de bloqueo como «temporalmente bloqueado»):
   la corrida corta, avisa una vez por Telegram y **pausa la cuenta 24 h para todos los lectores**.
 - **Cuatro grupos vacíos seguidos** (un muro blando que sirve el feed vacío): pausa 2 h.
+- **Un grupo que no carga** (tiempo agotado, pestaña cerrada) se marca leído y la corrida sigue con
+  el siguiente; tres seguidos la cortan. Un error de la base corta la corrida, guarda igual las
+  páginas gastadas y sale con 1 (Sentry lo ve).
+- **Un grupo que la página de grupos ya no lista** desde hace más de 3 días (la cuenta salió, la
+  sacaron o el grupo se borró) deja de leerse.
+- **La revisión del muro por texto deja afuera los posts** (`[role="feed"]`, `[role="article"]`):
+  los grupos fijan avisos contra estafas con las mismas palabras que Facebook.
 - **La pausa es compartida.** Vive junto al candado de cada instancia
   (`<lockDir>.paused-until`, `pauseFacebookInstance` en `classes/facebook/instances.ts`), y
   `acquireFacebookSeat` no entrega una instancia pausada. Un freno visto por este job frena
