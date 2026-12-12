@@ -3,8 +3,8 @@ import os from "os";
 import path from "path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
-  acquireFacebookSeat, facebookAnySessionOk, facebookInstanceOrder, facebookInstanceUsable, facebookInstances,
-  firstUsableFacebookInstance, usableFacebookInstances, type FacebookInstance,
+  acquireFacebookSeat, facebookAnySessionOk, facebookInstanceOrder, facebookInstancePausedUntil, facebookInstanceUsable, facebookInstances,
+  facebookPauseFile, firstUsableFacebookInstance, pauseFacebookInstance, usableFacebookInstances, type FacebookInstance,
 } from "../../classes/facebook/instances";
 
 const VALID = { sessionStatus: "valid", sessionPresent: true, browserConnected: true };
@@ -190,5 +190,57 @@ describe("acquireFacebookSeat when the health reports cannot be trusted", () => 
     expect(holder?.instance?.id).toBe("primary");
     expect(await acquireFacebookSeat("alquileres", 0, options)).toBeNull();
     holder!.release();
+  });
+});
+
+describe("acquireFacebookSeat with `only`", () => {
+  it("only takes the named instance and never falls back to the primary", async () => {
+    const missing = { env, health: health({ primary: VALID, "backup-1": MISSING }), only: "backup-1", ...quiet };
+    expect(await acquireFacebookSeat("fb-groups", 0, missing)).toBeNull();
+    const valid = { env, health: health({ primary: VALID, "backup-1": VALID }), only: "backup-1", ...quiet };
+    const seat = await acquireFacebookSeat("fb-groups", 0, valid);
+    expect(seat?.instance?.id).toBe("backup-1");
+    seat!.release();
+  });
+
+  it("does not read a primary that nobody reports when only a backup was asked for", async () => {
+    expect(await acquireFacebookSeat("fb-groups", 0, { env, health: health({}), only: "backup-1", ...quiet })).toBeNull();
+  });
+});
+
+describe("the shared pause of a session", () => {
+  const instance = (id: string) => facebookInstances(env).find(candidate => candidate.id === id)!;
+
+  it("a paused instance is not usable and is not the fallback", async () => {
+    pauseFacebookInstance(instance("backup-1"), 24, "checkpoint");
+    const usable = await usableFacebookInstances({ env, health: health({ primary: VALID, "backup-1": VALID }) });
+    expect(usable.map(candidate => candidate.id)).toEqual(["primary"]);
+    pauseFacebookInstance(instance("primary"), 24, "login");
+    // Nobody reports a session: the fallback to the primary must not take a paused one either.
+    expect(await acquireFacebookSeat("retail", 0, { env, health: health({}), ...quiet })).toBeNull();
+    expect(await facebookAnySessionOk({ env, health: health({ primary: VALID, "backup-1": VALID }) })).toBe(false);
+  });
+
+  it("a pause never shortens a longer one and expires", () => {
+    const now = new Date("2026-12-12T10:00:00Z");
+    pauseFacebookInstance(instance("backup-1"), 24, "block-text", now);
+    pauseFacebookInstance(instance("backup-1"), 2, "login", now);
+    expect(facebookInstancePausedUntil(instance("backup-1"), now)).toBe("2026-12-13T10:00:00.000Z");
+    expect(facebookInstancePausedUntil(instance("backup-1"), new Date("2026-12-13T11:00:00Z"))).toBeNull();
+  });
+
+  it("the pause file sits beside the lock, so releasing the seat keeps it", async () => {
+    const seat = await acquireFacebookSeat("autos", 0, { env, health: health({ primary: VALID, "backup-1": VALID }), ...quiet });
+    expect(seat?.instance?.id).toBe("backup-1");
+    pauseFacebookInstance(seat!.instance, 6, "login");
+    seat!.release();
+    expect(facebookPauseFile(seat!.instance!)).toBe(`${seat!.instance!.lockDir}.paused-until`);
+    expect(fs.existsSync(facebookPauseFile(seat!.instance!))).toBe(true);
+  });
+
+  it("does nothing for a seat without an instance and reads an unreadable file as no pause", () => {
+    expect(() => pauseFacebookInstance(null, 6, "login")).not.toThrow();
+    fs.writeFileSync(facebookPauseFile(instance("primary")), "not json");
+    expect(facebookInstancePausedUntil(instance("primary"))).toBeNull();
   });
 });

@@ -21,6 +21,7 @@
 // `invalid`, every reader behaves exactly as before. The day it says `valid`, the readers start
 // using it on their next run, with no deploy and no pm2 change. `FB_PROFILE_BACKUPS=0` turns the
 // whole thing off.
+import fs from "fs";
 import os from "os";
 import path from "path";
 import { facebookSessionUsable, sleep } from "./browser";
@@ -107,9 +108,48 @@ export interface FacebookInstanceOptions {
   health?: (instance: FacebookInstance) => Promise<unknown>;
 }
 
-/** The instances a reader may take right now, primary first. */
+// --- The shared pause of a session -------------------------------------------------------------
+//
+// A login page, a checkpoint or a «temporarily blocked» notice seen by ANY reader on a session
+// stops every reader of that session for a while, not only the one that saw it: reading on
+// through a soft block is what turns it into a checkpoint (2026-12-11, docs/app/FB_GRUPOS.md).
+// The mark is a file BESIDE the session's lock directory, because the lock directory itself is
+// removed when the seat is released.
+
+/** How long a lost session (login or checkpoint page) stops every reader of that session. */
+export const FACEBOOK_SESSION_PAUSE_HOURS = 6;
+
+export const facebookPauseFile = (instance: Pick<FacebookInstance, "lockDir">): string => `${instance.lockDir}.paused-until`;
+
+/** The ISO instant the instance's pause ends, or null when it is not paused (or the file is unreadable). */
+export function facebookInstancePausedUntil(instance: Pick<FacebookInstance, "lockDir">, now: Date = new Date()): string | null {
+  try {
+    const until = (JSON.parse(fs.readFileSync(facebookPauseFile(instance), "utf8")) as { until?: unknown }).until;
+    return typeof until === "string" && Date.parse(until) > now.getTime() ? new Date(Date.parse(until)).toISOString() : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Pauses every reader of `instance` for `hours`. A shorter pause never replaces a longer one that is
+ * still running. Never throws: a reader that cannot write the mark still stops its own run.
+ */
+export function pauseFacebookInstance(instance: Pick<FacebookInstance, "lockDir"> | null, hours: number, reason: string, now: Date = new Date()): void {
+  if (!instance) return;
+  try {
+    const until = new Date(now.getTime() + hours * 3_600_000);
+    const current = facebookInstancePausedUntil(instance, now);
+    if (current && Date.parse(current) >= until.getTime()) return;
+    fs.writeFileSync(facebookPauseFile(instance), JSON.stringify({ until: until.toISOString(), reason: reason.slice(0, 80), at: now.toISOString() }));
+  } catch {
+    // The run that saw the wall stops anyway.
+  }
+}
+
+/** The instances a reader may take right now, primary first. A paused instance is never one of them. */
 export async function usableFacebookInstances(options: FacebookInstanceOptions = {}): Promise<FacebookInstance[]> {
-  const instances = facebookInstances(options.env);
+  const instances = facebookInstances(options.env).filter(instance => !facebookInstancePausedUntil(instance));
   const health = options.health ?? (instance => readHealth(instance.healthUrl));
   const reports = await Promise.all(instances.map(instance => health(instance).catch(() => null)));
   return instances.filter((instance, index) => facebookInstanceUsable(instance, reports[index]));
@@ -144,10 +184,20 @@ export async function acquireFacebookSeat(
     pollMs?: number;
     lock?: typeof acquireFacebookProfile;
     log?: (line: string) => void;
+    /**
+     * Only this instance (`backup-1`, …), with no fallback: a reader whose work only one session can
+     * do (the Facebook groups that session joined) reads nothing rather than read on another one.
+     */
+    only?: string;
   } = {},
 ): Promise<FacebookSeat | null> {
   const usable = await usableFacebookInstances(options);
-  const candidates = usable.length ? usable : facebookInstances(options.env).filter(instance => instance.primary);
+  const candidates = options.only
+    ? usable.filter(instance => instance.id === options.only)
+    : usable.length
+      ? usable
+      : facebookInstances(options.env).filter(instance => instance.primary && !facebookInstancePausedUntil(instance));
+  if (!candidates.length) return null;
   const order = facebookInstanceOrder(owner, candidates, options.env);
   const lock = options.lock ?? acquireFacebookProfile;
   const deadline = Date.now() + waitMs;
