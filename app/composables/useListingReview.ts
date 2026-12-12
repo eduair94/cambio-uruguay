@@ -4,6 +4,8 @@ import {
   reviewTotal,
   type ListingMark,
 } from '~/utils/listingMarks'
+import { buildListingSequence } from '~/utils/listingSequence'
+import { writeListingSequence } from '~/composables/useListingNeighbors'
 
 /**
  * El modo repaso de un directorio (docs/app/MODO_REPASO.md): la lista sin los avisos ocultos, el
@@ -29,6 +31,8 @@ export interface ListingReviewOptions<T> {
   isSaved: (key: string) => boolean
   /** false si no se pudo (el tope de guardados): la página ya le explicó por qué. */
   setSaved: (item: T, saved: boolean) => boolean
+  /** Cuántos avisos hay antes del primero cargado (las páginas anteriores); 0 si no se dice. */
+  offset?: () => number
 }
 
 export function useListingReview<T>(options: ListingReviewOptions<T>) {
@@ -59,6 +63,31 @@ export function useListingReview<T>(options: ListingReviewOptions<T>) {
   watch(visible, () => {
     if (current.value !== null && !isVisible(current.value)) current.value = null
   })
+
+  // La lista que se ve, para que la ficha recorra «Anterior» y «Siguiente» (utils/listingSequence.ts).
+  if (import.meta.client) {
+    const route = useRoute()
+    // Al salir hacia la ficha la lista sigue montada un momento: lo que cambie ahí no es la búsqueda.
+    const page = route.path
+    watch(
+      visible,
+      list => {
+        // Una lista vacía es una búsqueda que se está pidiendo de nuevo: no borra la anterior.
+        if (!list.length || route.path !== page) return
+        writeListingSequence(
+          options.feed,
+          buildListingSequence({
+            path: route.fullPath,
+            offset: options.offset?.() ?? 0,
+            total: options.total(),
+            items: list.map(item => options.snapshot(item)),
+            now: Date.now(),
+          })
+        )
+      },
+      { immediate: true }
+    )
+  }
 
   /** Se repasó hasta el último aviso cargado: la vista rápida muestra cómo seguir. */
   const ended = ref(false)

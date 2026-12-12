@@ -566,6 +566,7 @@ const review = useDirectoryReview<PublicCarListing>({
   cardAttribute: 'data-car-key',
   // Otra búsqueda es otra lista.
   resetOn: query,
+  offset: () => feed.offset,
 })
 /** Los guardados se comparan en /autos-usados-uruguay/comparar, de a tres. */
 const carCompare = { limit: CAR_COMPARISON_LIMIT, location: carComparisonLocation }

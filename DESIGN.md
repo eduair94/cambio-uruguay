@@ -800,6 +800,7 @@ and one had already lost the rule that kept its source line at the foot.
 | Label / value facts in two columns, one box      | `<FactsGrid>` (the Quick View facts; the WhatsApp popup of the lead desks)  | —                             |
 | A listing sheet's key facts under its title      | `listing/KeyFacts` (icon + word, wraps)                                     | `carDetailHead.test.ts`       |
 | «On this page» chips that stick under the bar    | `listing/SectionNav` (targets set `scroll-margin-top`)                      | —                             |
+| Previous / next result from a listing sheet      | `listing/SequenceNav` + `useListingNeighbors` (`bar` top, `cards` at end)   | `listingSequence.test.ts`     |
 | A listing sheet's price + action bar on a phone  | `listing/MobileBar` (below 960 px; leaves its own spacer)                   | `fixedBarsBelowDrawer.test.ts` |
 | A car's alternatives (same model, same money)    | `cars/InsightPicks` (sheet: «Alternativas»; tasador: under its verdict)     | —                             |
 | A saved listing no longer for sale               | `directory/FacebookStateChip`; the notice, `directory/UnavailableNotice`    | `facebookAvailability.test.ts`|

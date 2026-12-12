@@ -143,3 +143,21 @@ Ejemplo corto: `pages/motos-usadas-uruguay/index.vue`.
 - `composables/usePointerSwipe.ts`: el gesto con pointer events (captura sólo cuando el eje es x y
   se traga el clic que sigue a un arrastre).
 - `composables/useReviewPreferences.ts`: ficha o cartas, y la ayuda.
+
+## De la ficha al siguiente resultado (12/12/2026)
+
+Pedido del dueño: desde la ficha de un auto, pasar al anterior o al siguiente de la búsqueda «como
+en el popup», amigable para personas mayores. `useListingReview` escribe en `sessionStorage`
+(`cu_sequence_v1:<feed>`) la lista que se ve, sin ocultos y en el orden de la pantalla, con la
+búsqueda, el desplazamiento de páginas y el total; la ficha la lee con `useListingNeighbors` y
+`listing/SequenceNav` la dibuja dos veces: arriba una fila («Volver a los resultados», «Auto 3 de
+48», «Anterior», «Siguiente», 48 px y con palabras) y al final dos tarjetas con foto, título y precio
+de adónde llevan. Las flechas del teclado hacen lo mismo salvo dentro de un campo, la galería, unas
+pestañas o un diálogo. Un aviso que no estaba en la lista (un «parecido», un enlace compartido) no
+muestra nada; la lista caduca a las 2 h. Al llegar desde la lista se lee antes de dibujar (sin
+salto); en una carga completa se lee al montar, para no romper la hidratación. Hoy la usa la ficha
+de autos (evento GA4 `listing_sequence`, con `via` bar/cards/key); otra ficha la suma con las dos
+líneas de `pages/autos-usados-uruguay/[key].vue`.
+
+- `utils/listingSequence.ts` (+ `tests/unit/listingSequence.test.ts`), `composables/useListingNeighbors.ts`,
+  `components/listing/SequenceNav.vue`.

@@ -34,6 +34,8 @@ export interface DirectoryReviewOptions<T> {
   }
   /** Otra búsqueda es otra lista: la vista rápida se cierra. */
   resetOn?: WatchSource
+  /** Cuántos avisos hay antes del primero cargado: la ficha numera «Auto 3 de 120» con esto. */
+  offset?: () => number
 }
 
 export function useDirectoryReview<T>(options: DirectoryReviewOptions<T>) {
@@ -76,6 +78,7 @@ export function useDirectoryReview<T>(options: DirectoryReviewOptions<T>) {
     snapshot: options.snapshot,
     isSaved: saved.isSaved,
     setSaved: saved.setSaved,
+    offset: options.offset,
   })
 
   function open(key: string) {
