@@ -1,0 +1,122 @@
+# Grupos de Facebook (`currency-fb-groups`)
+
+Diseño: `docs/superpowers/specs/2026-12-11-fb-grupos-ingesta-design.md`. Plan de la fase 1:
+`docs/superpowers/plans/2026-12-11-fb-grupos-fase-1.md`.
+
+**Estado: fase 1. El job lee y guarda; no publica nada.** Ningún directorio lee todavía lo que
+junta. Cada consumidor (alquileres, autos/motos, compraventa) llega en su propia fase, detrás de
+su propia llave, y sólo después de la semana de medición.
+
+## Qué lee
+
+Los grupos de compraventa, alquileres y vehículos a los que se unió la cuenta de Facebook de
+**respaldo** (`backup-1`, CDP `:9226`). Se unió de a pocos por día una tarea aparte en la OMEN 15;
+este job no se une a nada, no comenta ni escribe: sólo lee el feed.
+
+Por qué esa sesión y ninguna otra: es la única cuenta miembro de los grupos. El job pide su lugar
+con `acquireFacebookSeat("fb-groups", espera, { only: "backup-1" })`, que nunca cae a la principal
+(`:9224`). Si `backup-1` no tiene sesión válida o está pausada, la corrida termina sin leer.
+
+Cada corrida (`35 11-23/2 * * *`, cada dos horas de día):
+
+1. Una vez por día lee la lista de grupos a los que pertenece la cuenta (`/groups/joins/`) y la
+   guarda en `fbgroups`. Los grupos que todavía no aceptaron la solicitud no se leen.
+2. Elige hasta `FB_GROUPS_PER_RUN` (12) grupos: primero los nunca leídos, después los más
+   atrasados según cuánto publican (horas desde la última lectura × posts por día).
+3. En cada grupo, hasta `FB_GROUPS_SCROLLS` (3) desplazamientos del feed, cortando en cuanto
+   aparece un post ya guardado. Entre grupo y grupo espera entre 6 y 12 s.
+4. Lee los posts del GraphQL que la propia página baja (`classes/facebook/groupPosts.ts`), nunca
+   del HTML: texto, fecha, adjunto de Marketplace (título, precio, id del artículo) y fotos.
+
+## Topes y frenos
+
+| qué | valor | variable |
+|---|---|---|
+| grupos por corrida | 12 | `FB_GROUPS_PER_RUN` |
+| páginas por día (la lista de grupos cuenta) | 100 | `FB_GROUPS_MAX_DAY` |
+| desplazamientos por grupo | 3 | `FB_GROUPS_SCROLLS` |
+| reloj por corrida | 25 min | `FB_GROUPS_MINUTES` |
+| espera entre grupos | 6–12 s | — |
+
+- **Muro** (pantalla de login, checkpoint o un texto de bloqueo como «temporalmente bloqueado»):
+  la corrida corta, avisa una vez por Telegram y **pausa la cuenta 24 h para todos los lectores**.
+- **Cuatro grupos vacíos seguidos** (un muro blando que sirve el feed vacío): pausa 2 h.
+- **La pausa es compartida.** Vive junto al candado de cada instancia
+  (`<lockDir>.paused-until`, `pauseFacebookInstance` en `classes/facebook/instances.ts`), y
+  `acquireFacebookSeat` no entrega una instancia pausada. Un freno visto por este job frena
+  también a autos, computadoras, armadores, alquileres y `currency-fb-photos` en esa sesión, y al
+  revés: cualquiera de ellos que vea un muro pausa 6 h (`FACEBOOK_SESSION_PAUSE_HOURS`). Lo vigila
+  `tests/facebook/session_pause_writers.test.ts`: un lector nuevo que atrape `FacebookSessionError`
+  sin pausar pone la CI en rojo.
+
+## Qué es cada post
+
+Reglas, precisión sobre recall, sin modelo de lenguaje (`classes/fbgroups/classify.ts`), en este
+orden: `busco` (un pedido trae precio y lugar, por eso va primero), `alquiler` y
+`vivienda-venta` (título de vivienda de Marketplace o el lector de leyendas de alquileres),
+`auto` y `moto` (año con km o palabra de auto; cilindrada o tipo con palabra de moto), `producto`
+con su categoría del registro de equipar, movilidad o cortadoras, y `otro`. El tipo del grupo
+(`classes/fbgroups/registry.ts`) sólo desempata; nunca convierte en aviso un post que ninguna regla
+reconoce.
+
+## Colecciones (APP DB, privadas)
+
+- `fbgroupposts`: un documento por post (`postId`), con los grupos donde apareció, tipo y motivo,
+  texto saneado, adjunto, id del artículo de Marketplace, fotos copiadas, llaves de copia,
+  `copyOf`, `suspectOf`, `firstSeen`/`lastSeen`. Se poda a los 45 días sin verse, con sus fotos.
+- `fbgroups`: un documento por grupo (id, nombre, tipo, lecturas, posts por día, última lectura).
+- `fbgroupmetas`: `key: state` con el día, las páginas gastadas, la pausa y la última lectura de
+  la lista de grupos.
+
+## Copias
+
+- Mismo artículo de Marketplace (`item:<id>`), o misma huella de autor + texto (≥ 30 letras), o
+  misma huella + título y precio: es el mismo aviso; el post nuevo guarda `copyOf` y el original
+  suma los grupos.
+- La misma foto con **otro** autor no se une: queda `suspectOf` y no se publicará en v1.
+
+## Privacidad
+
+- **Nunca el autor**: ni nombre, ni perfil, ni id crudo. Sólo una huella HMAC
+  (`classes/fbgroups/identity.ts`) con una clave derivada de `API_ADMIN_TOKEN` y el rótulo
+  `fb-groups-author`, sin variable nueva. Rotar ese token cambia las huellas; los posts se podan a
+  los 45 días, así que la pérdida es acotada.
+- El texto pasa por `rentalDescription(text, 4_000)`: sin teléfonos, correos, enlaces ni usuarios.
+- Fotos: hasta 6 por post, sólo de los tipos que podrían publicarse, copiadas al bucket de fotos
+  con prefijo `fbg/<post>/`. Ningún enlace de `fbcdn` se guarda (vencen a los pocos días).
+- Los logs sólo dicen la clase del error, nunca el mensaje entero (puede llevar una URL de la base).
+
+## Apagarlo
+
+`FB_GROUPS_ENABLED=0` en el `.env` del VPS (por CI, como todo cambio de producción). `--dry-run`
+lee sin escribir ni pausar nada salvo ante un muro.
+
+## La semana de medición
+
+```
+~/.claude/tools/mongo147 run -- npm run fb_groups_report -- --days=7 --sample=50
+```
+
+(o en el VPS, desde `/root/cambio-uruguay`). Sólo lectura. Imprime:
+
+- posts por grupo (lecturas, posts por día) y por tipo;
+- de los posts con id de artículo de Marketplace, cuántos lo escriben también en su propio texto:
+  es la prueba de que el id que se toma del adjunto ES el artículo;
+- copias, sospechosos por foto, fotos;
+- **alquileres escritos a mano que el directorio ya tiene** (mismo precio, moneda, dormitorios y
+  barrio, visto en los últimos 10 días): si es una porción alta, hace falta una guarda contra los
+  portales antes de la fase 2;
+- las páginas del día;
+- `--sample=50`: 50 posts al azar con su tipo, el motivo y 160 letras del texto saneado, para
+  revisar a mano las clasificaciones. Nunca la huella del autor.
+
+Lo que decide: se prende un consumidor sólo si la muestra clasifica bien y el id de Marketplace
+se confirma en el texto.
+
+## Fases pendientes
+
+| fase | qué | llave |
+|---|---|---|
+| 2 | alquileres: red `fbgroups` en `SOCIAL_SOURCES` (los escritos a mano); los que traen id de Marketplace entran como `facebook:<id>` | `FB_GROUPS_RENTALS_ENABLED` |
+| 3 | autos y motos: fuente nueva `fbgroup` (`fbg:`), con `FbCard` en `carfbcards` | `FB_GROUPS_AUTOS_ENABLED` |
+| 4 | compraventa: `harvestFacebookGroups` en `classes/retail/sources/` para equipar, movilidad y cortadoras (computadoras queda fuera) | `FB_GROUPS_RETAIL_ENABLED` |
