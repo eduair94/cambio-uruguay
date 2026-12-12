@@ -454,7 +454,7 @@ export function carDealerOfferSteps(offer: PublicCarDealerOffer): CarDealerOffer
     usd: -holding.usd,
     basis: holding.measured ? 'mixto' : 'supuesto',
     note:
-      `${holding.days} días ${holding.measured ? '(lo que tarda en irse un aviso, medido)' : '(supuesto: la rotación todavía no se mide)'}` +
+      `${holding.days} días ${holding.measured ? '(lo que tarda en irse un aviso, medido)' : '(supuesto: lo que tarda una automotora en revenderlo no se puede medir con los avisos)'}` +
       ` a ${pct(holding.monthlyRate)} por mes.`,
   })
   steps.push({

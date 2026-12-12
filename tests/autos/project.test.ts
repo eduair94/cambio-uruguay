@@ -28,7 +28,7 @@ describe("publicCarListing", () => {
       "body", "brand", "brandSlug", "color", "currency", "currencyInferred", "dealerName", "dealerOffer", "department", "dimensions", "doors", "engine", "firstSeen",
       "flags", "fuel", "fuelEconomy", "hasContact",
       "key", "km", "lastSeen", "listedPrice", "marketSlug", "model", "modelFacts", "modelSlug", "neighborhood", "opportunity", "ownership", "permalink", "photoInspection", "picture",
-      "pictureCount", "pictures", "price", "priceConverted", "priceDrop", "priceUsd", "reference", "risks", "safety", "sellerType", "size", "source",
+      "pictureCount", "pictures", "price", "priceConverted", "priceDrop", "priceUsd", "reference", "risks", "safety", "saleSpeed", "sellerType", "size", "source",
       "sourceName", "specs",
       "title", "transmission", "trim", "year",
     ]);

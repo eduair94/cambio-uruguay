@@ -285,17 +285,16 @@
 
       <section class="mb-10">
         <h2 class="text-h5 mb-3">Cuánto tarda en venderse</h2>
-        <VAlert v-if="!rotation.measurable" type="info" variant="outlined" density="comfortable">
-          {{ rotation.note }} Se calcula todos los días y aparece acá solo, sin que haya que tocar
-          nada, cuando la serie sea lo bastante larga. Es la medición que más se parece a "cuáles se
-          venden", y por eso no la vamos a inventar antes de tiempo.
-        </VAlert>
-        <p v-else class="text-body-1 mb-0">
-          La mitad de los avisos desaparece en
-          <strong>{{ rotation.medianDays }} días</strong> o menos, sobre
-          {{ rotation.retired.toLocaleString('es-UY') }} avisos que salieron del mercado mientras
-          los mirábamos.
+        <p v-if="marketSale" class="text-body-1 mb-0" data-testid="car-report-sale">
+          {{ marketSale }} Medido sobre
+          {{ (rotation.observed ?? 0).toLocaleString('es-UY') }} avisos de Mercado Libre que vimos
+          aparecer y seguimos 35 días.
         </p>
+        <VAlert v-else type="info" variant="outlined" density="comfortable">
+          {{ rotation.note || 'La medición se recalcula en la próxima corrida diaria.' }} Se calcula
+          todos los días y aparece acá sola. Es la medición que más se parece a "cuáles se venden",
+          y por eso no la vamos a inventar antes de tiempo.
+        </VAlert>
       </section>
 
       <section class="mb-10">
@@ -382,6 +381,7 @@
 </template>
 
 <script setup lang="ts">
+import { carMarketSaleSentence } from '~/utils/carSaleSpeed'
 import { CAR_OPPORTUNITIES_PATH, CARS_PATH, carMarketPath, formatCarDate } from '~/utils/cars'
 import { carBudgetPath, parseCarBudget } from '~/utils/carBudget'
 import { CAR_RISKS_PATH, type CarRisksResponse } from '~/utils/carsRisk'
@@ -425,6 +425,7 @@ const findings = computed(() =>
 const market = computed(() => data.value!.data.market)
 const negotiation = computed(() => data.value!.data.negotiation)
 const rotation = computed(() => data.value!.data.rotation)
+const marketSale = computed(() => carMarketSaleSentence(rotation.value))
 const topModels = computed(() => data.value!.data.models.slice(0, 25))
 const maxBand = computed(() => Math.max(...market.value.priceBands.map(band => band.adverts), 1))
 const sellers = computed(() =>

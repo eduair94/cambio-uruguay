@@ -54,6 +54,7 @@ describe('normalizeCarsQuery', () => {
       transmission: '',
       body: '',
       size: [],
+      sale: [],
       doors: null,
       color: '',
       department: 'Montevideo',

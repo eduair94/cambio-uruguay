@@ -362,7 +362,7 @@ export interface PublicCarDealerOffer {
   /** Lo que se rebaja un aviso cuando se rebaja (medido), y a cuánto se vendería con eso. */
   negotiationCut: number
   resaleUsd: number
-  /** Días hasta venderlo: la rotación medida del mercado, o el supuesto si todavía no se mide. */
+  /** Días hasta venderlo: un supuesto declarado (los avisos no miden lo que tarda una automotora en revender). */
   holding: { days: number; measured: boolean; monthlyRate: number; usd: number }
   /** Preparación (lavado, service, detalles): base supuesta × índice de repuestos MEDIDO del modelo. */
   preparation: { usd: number; baseUsd: number; partsIndex: number | null }
@@ -380,6 +380,23 @@ export interface PublicCarDealerOffer {
   margin: { low: number; high: number }
   /** El vendedor escribe que el precio se negocia ('negociable', 'escucho ofertas'). */
   saysNegotiable: boolean
+}
+
+export type PublicCarSaleSpeedTier = 'fast' | 'normal' | 'slow'
+
+/**
+ * Velocidad de venta estimada (classes/autos/saleSpeed.ts): no son días, porque Mercado Libre vence
+ * los avisos a los 30 y eso corta la medición; es cuántos de cada 100 autos como éste se van antes
+ * de las 4 semanas sin volver a publicarse.
+ */
+export interface PublicCarSaleSpeed {
+  tier: PublicCarSaleSpeedTier
+  /** 0..1, redondeado al por ciento. */
+  share: number
+  /** De qué sale la tasa de base: el propio modelo o, con pocos avisos del modelo, su marca. */
+  basis: 'model' | 'brand'
+  /** Avisos observados de esa base. */
+  adverts: number
 }
 
 export interface PublicCarListing {
@@ -446,6 +463,8 @@ export interface PublicCarListing {
   hasContact?: boolean
   /** Cuánto pagaría una automotora y qué tan cerca está el precio pedido; ausente antes del 2026-12-11. */
   dealerOffer?: PublicCarDealerOffer | null
+  /** Qué tan rápido se van los autos como éste (classes/autos/saleSpeed.ts). Null sin modelo ni marca medidos. */
+  saleSpeed?: PublicCarSaleSpeed | null
   /** Los daños que se ven en las fotos del aviso, cada uno con su foto; sólo la sirve la ficha. */
   photoInspection?: PublicCarPhotoInspection | null
 }
@@ -769,7 +788,16 @@ export interface PublicCarReportRotation {
   historyDays: number
   retired: number
   note: string
+  /**
+   * Siempre null desde el 12/12/2026: la vida mediana de un aviso de Mercado Libre es su vencimiento
+   * (30 días), no el tiempo de venta. Queda en la forma para los informes guardados antes.
+   */
   medianDays: number | null
+  /** Proporción de los avisos que se va antes de `earlyDays` sin volver a publicarse (classes/autos/saleSpeed.ts). */
+  earlyShare?: number | null
+  earlyDays?: number
+  /** Avisos de Mercado Libre vistos de punta a punta sobre los que se mide `earlyShare`. */
+  observed?: number
 }
 
 export interface PublicCarCoefficient {

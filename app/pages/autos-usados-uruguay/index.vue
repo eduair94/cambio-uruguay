@@ -391,7 +391,15 @@ const filtersOpen = ref(false)
 watch(smAndDown, mobile => {
   if (!mobile) filtersOpen.value = false
 })
-const emptyFacets = { brands: [], models: [], departments: [], sources: [], bodies: [], sizes: [] }
+const emptyFacets = {
+  brands: [],
+  models: [],
+  departments: [],
+  sources: [],
+  bodies: [],
+  sizes: [],
+  saleSpeeds: [],
+}
 // `short` es lo que dice el boton de la barra en mobile; `title`, lo que dice el menu.
 const sortItems: Array<{ title: string; value: CarSort; short: string }> = [
   { title: 'Vistos más recientemente', value: 'recent', short: 'Más recientes' },
@@ -407,6 +415,7 @@ const sortItems: Array<{ title: string; value: CarSort; short: string }> = [
     value: 'dealer_gap',
     short: 'Vs. automotora',
   },
+  { title: 'Se venden más rápido', value: 'sale_fast', short: 'Venta rápida' },
 ]
 
 const query = computed(() => normalizeCarsQuery(route.query as Record<string, unknown>))

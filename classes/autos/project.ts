@@ -6,7 +6,7 @@ import { safeSourcePermalink, safeSourcePicture } from "./sources/registry";
 import { risksOf, type CarRiskItem } from "./riskAnalyze";
 import { carSpecsOf } from "./specs";
 import type {
-  PublicCarCatalogMeta, PublicCarComparable, PublicCarDealerOffer, PublicCarListing, PublicCarOpportunityItem, PublicCarOpportunitySnapshot,
+  PublicCarCatalogMeta, PublicCarComparable, PublicCarDealerOffer, PublicCarListing, PublicCarOpportunityItem, PublicCarSaleSpeed, PublicCarOpportunitySnapshot,
   PublicCarOwnership, PublicCarPhotoInspection, PublicCarRiskCategoryStat, PublicCarRiskItem, PublicCarRiskSnapshot, PublicCarRiskStats, PublicCarSourceCoverage,
 } from "./publicTypes";
 import type { CarListing } from "./types";
@@ -54,7 +54,7 @@ function photoInspectionOf(listing: CarListing): PublicCarPhotoInspection | null
 /** `hasContact`: the advert has a phone in `carcontacts` (classes/autos/contacts/build.ts); never the phone itself. */
 export function publicCarListing(
   listing: CarListing, opportunity: PublicCarListing["opportunity"], hasContact = false, ownership: PublicCarOwnership | null = null,
-  dealerOffer: PublicCarDealerOffer | null = null,
+  dealerOffer: PublicCarDealerOffer | null = null, saleSpeed: PublicCarSaleSpeed | null = null,
 ): PublicCarListing | null {
   if (!safeSourcePermalink(listing.source, listing.permalink)) return null;
   return {
@@ -112,6 +112,7 @@ export function publicCarListing(
     specs: carSpecsOf(listing.detail),
     hasContact,
     dealerOffer,
+    saleSpeed,
     photoInspection: photoInspectionOf(listing),
   };
 }
@@ -128,6 +129,8 @@ type DealerOfferOf = (listing: CarListing) => PublicCarDealerOffer | null;
 export interface CatalogContext {
   ownershipOf?: OwnershipOf;
   dealerOfferOf?: DealerOfferOf;
+  /** Velocidad de venta estimada (./saleSpeed.ts); sin ella el catálogo sale sin el dato. */
+  saleSpeedOf?: (listing: CarListing) => PublicCarSaleSpeed | null;
   now: Date;
   generatedAt: string;
   usdUyu: number;
@@ -146,7 +149,7 @@ export function buildCarCatalog(listings: readonly CarListing[], analysis: CarAn
     .filter(listing => Date.parse(listing.lastSeen) >= cutoff)
     .map(listing => publicCarListing(
       listing, badges.get(listing.key) ?? null, !!context.contactKeys?.has(listing.key), context.ownershipOf?.(listing) ?? null,
-      context.dealerOfferOf?.(listing) ?? null,
+      context.dealerOfferOf?.(listing) ?? null, context.saleSpeedOf?.(listing) ?? null,
     ))
     .filter((row): row is PublicCarListing => !!row)
     .sort((a, b) => a.key.localeCompare(b.key));

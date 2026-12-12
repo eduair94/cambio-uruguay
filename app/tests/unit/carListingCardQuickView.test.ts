@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import * as carSaleSpeed from '../../utils/carSaleSpeed'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { compileScript, parse } from '@vue/compiler-sfc'
@@ -39,6 +40,7 @@ function loadCard(): vue.Component {
       if (name === '~/utils/cars') return carsUtils
       if (name === '~/utils/carOwnership') return carOwnershipUtils
       if (name === '~/utils/carSafety') return carSafety
+      if (name === '~/utils/carSaleSpeed') return carSaleSpeed
       throw new Error(`Unexpected module ${name}`)
     },
     vue.ref,

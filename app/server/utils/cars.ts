@@ -15,6 +15,7 @@ import {
   carSafePermalink,
   carSafePicture,
 } from '../../utils/cars'
+import { carSaleSpeedRow } from '../../utils/carSaleSpeed'
 import { CAR_SIZES } from '../../utils/carSize'
 import { CAR_DRIVETRAINS, CAR_EQUIPMENT, CAR_STEERINGS } from '../../utils/carsSpecs'
 import type {
@@ -70,6 +71,7 @@ const CAR_FIELDS = [
   'ownership',
   'body',
   'size',
+  'saleSpeed',
   'doors',
   'color',
   'engine',
@@ -409,6 +411,7 @@ export function publicCarRow(row: Record<string, any>): PublicCarListing {
     specs: specsOf(row.specs),
     dimensions: dimensionsOf(row.dimensions),
     size: sizeOf(row.size),
+    saleSpeed: carSaleSpeedRow(row.saleSpeed),
     modelFacts: modelFactsOf(row.modelFacts),
     safety: safetyOf(row.safety),
     hasContact: row.hasContact === true,

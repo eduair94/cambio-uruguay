@@ -238,9 +238,8 @@
           <li class="mb-1">
             <strong>Cuánto tarda en venderse.</strong>
             {{
-              report.rotation.measurable
-                ? `La mitad de los avisos desaparece en ${report.rotation.medianDays} días.`
-                : report.rotation.note
+              carMarketSaleSentence(report.rotation) ??
+              (report.rotation.note || 'La medición se recalcula en la próxima corrida diaria.')
             }}
           </li>
           <li class="mb-0">
@@ -265,6 +264,7 @@
 </template>
 
 <script setup lang="ts">
+import { carMarketSaleSentence } from '~/utils/carSaleSpeed'
 import { CARS_PATH, formatCarDate } from '~/utils/cars'
 import {
   CAR_REPORT_PATH,

@@ -145,6 +145,19 @@
           </p>
           <!-- El historial va con el precio y con un solo título: como sección propia eran dos títulos
                apilados para decir, casi siempre, que el precio no cambió (2026-12-12). -->
+          <!-- Velocidad de venta estimada (utils/carSaleSpeed.ts): el tramo, la cifra y de dónde sale.
+               Nunca días: el vencimiento de Mercado Libre corta la medición a los 30. -->
+          <div v-if="car.saleSpeed" class="car-page__group" data-testid="car-sale-speed">
+            <h3 class="text-subtitle-1 font-weight-bold mb-2">
+              Qué tan rápido se vende:
+              {{ CAR_SALE_SPEED_LABELS[car.saleSpeed.tier].toLowerCase() }}
+            </h3>
+            <p class="text-body-2 mt-0 mb-1">{{ carSaleSpeedSentence(car.saleSpeed) }}</p>
+            <p class="text-caption text-medium-emphasis mb-0">
+              Estimado por el modelo, lo que pide contra los iguales y quién lo vende. Que un aviso
+              se retire antes de vencer suele ser una venta, pero no siempre.
+            </p>
+          </div>
           <PriceHistoryBlock
             v-if="data.priceHistory"
             id="car-price-history"
@@ -383,6 +396,7 @@
 </template>
 
 <script setup lang="ts">
+import { CAR_SALE_SPEED_LABELS, carSaleSpeedSentence } from '~/utils/carSaleSpeed'
 import { carElectricText, carRecallsFor } from '~/utils/carCare'
 import { CAR_RISKS_PATH, CAR_RISK_GUIDE } from '~/utils/carsRisk'
 import { carConsumptionFigure } from '~/utils/carConsumption'
