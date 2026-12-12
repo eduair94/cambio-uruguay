@@ -13,6 +13,7 @@ const READERS = [
   "sync_computadoras.ts",
   "sync_rentals_detail.ts",
   "sync_fb_photos.ts",
+  "classes/fbgroups/run.ts",
 ];
 
 /** Lines that handle a FacebookSessionError (a bare rethrow passes it on and does not count). */
@@ -32,7 +33,8 @@ describe("every Facebook reader writes the shared pause when its session is lost
       expect(sites.length).toBeGreaterThan(0);
       for (const site of sites) {
         const around = lines.slice(Math.max(0, site - 2), site + 7).join("\n");
-        expect(around, `${file}:${site + 1}`).toContain("pauseFacebookInstance(");
+        // `pauseInstance(` is the same function injected (classes/fbgroups/run.ts).
+        expect(around, `${file}:${site + 1}`).toMatch(/pause(?:Facebook)?Instance\(/);
       }
     });
   }
@@ -48,7 +50,6 @@ describe("every Facebook reader writes the shared pause when its session is lost
     const roots = fs.readdirSync(ROOT).filter(name => /^sync_.*\.ts$/.test(name));
     const unlisted = [...roots, ...walk("classes")]
       .filter(file => !listed.has(file) && handlers(fs.readFileSync(path.join(ROOT, file), "utf8")).length > 0);
-    // The groups reader (sync_fb_groups.ts / classes/fbgroups/run.ts) joins the list when it exists.
     expect(unlisted).toEqual([]);
   });
 });

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 // A tiny in-memory collection with the Mongo semantics the store uses: upsert, $set, $setOnInsert,
 // $addToSet with $each, $in on scalars and arrays, $ne, $gte/$lt, null matching an absent field,
@@ -80,7 +80,10 @@ vi.mock("../../classes/models/FbGroupPost", () => ({ FbGroupPostModel: posts }))
 vi.mock("../../classes/models/FbGroup", () => ({ FbGroupModel: groups }));
 vi.mock("../../classes/appdb", () => ({ appConnection: () => ({ db: { collection: () => metas } }), appModel: () => ({}) }));
 
-const store = await import("../../classes/fbgroups/store");
+let store: typeof import("../../classes/fbgroups/store");
+beforeAll(async () => {
+  store = await import("../../classes/fbgroups/store");
+});
 import type { FbGroupPostDocument } from "../../classes/fbgroups/types";
 
 const doc = (over: Partial<FbGroupPostDocument>): FbGroupPostDocument => ({
