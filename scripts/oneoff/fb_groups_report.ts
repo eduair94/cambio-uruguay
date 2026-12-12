@@ -32,7 +32,7 @@ async function main(): Promise<void> {
   const since = new Date(now.getTime() - days * DAY_MS).toISOString();
   const posts = (await FbGroupPostModel.find(
     { firstSeen: { $gte: since } },
-    { _id: 0, postId: 1, groupIds: 1, kind: 1, kindReason: 1, text: 1, marketplaceItemId: 1, copyOf: 1, suspectOf: 1, photos: 1, firstSeen: 1 },
+    { _id: 0, postId: 1, groupIds: 1, kind: 1, kindReason: 1, text: 1, marketplaceItemId: 1, marketplaceItemFrom: 1, itemLinkInText: 1, copyOf: 1, suspectOf: 1, photos: 1, firstSeen: 1 },
   ).maxTimeMS(60_000).lean()) as unknown as ReportPost[];
   const groups = (await FbGroupModel.find({}, { _id: 0, id: 1, kind: 1, reads: 1, lastReadAt: 1 }).lean()) as unknown as ReportGroup[];
 
@@ -56,7 +56,8 @@ async function main(): Promise<void> {
   const t = report.totals;
   const share = (part: number, whole: number) => (whole ? `${Math.round((part / whole) * 100)} %` : "—");
   console.log(`Grupos de Facebook, últimos ${days} días`);
-  console.log(`posts ${t.posts} | con artículo de Marketplace ${t.withItemId} (el texto lo confirma: ${t.itemIdInText}, ${share(t.itemIdInText, t.withItemId)})`);
+  console.log(`posts ${t.posts} | con artículo de Marketplace ${t.withItemId}, ${t.itemFromAttachment} del adjunto`);
+  console.log(`  del adjunto y con enlace escrito ${t.attachmentWithTextLink}: el enlace nombra el mismo artículo en ${t.attachmentLinkAgrees} (${share(t.attachmentLinkAgrees, t.attachmentWithTextLink)})`);
   console.log(`copias ${t.copies} | sospechosos por foto ${t.suspects} | fotos ${t.photos} en ${t.postsWithPhotos} posts`);
   console.log(`alquileres escritos a mano ${t.handwrittenRentals} | ya en el directorio ${t.handwrittenMatched} (${share(t.handwrittenMatched, t.handwrittenRentals)})`);
   console.log(`páginas del día ${report.pages.day ?? "—"}: ${report.pages.pages}`);

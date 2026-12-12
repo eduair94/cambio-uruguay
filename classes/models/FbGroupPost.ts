@@ -31,6 +31,8 @@ const FbGroupPostSchema = new Schema(
     attachmentTitle: { type: String, default: null },
     sale: { type: new Schema({ priceText: { type: String, default: null }, location: { type: String, default: null } }, { _id: false }), default: null },
     marketplaceItemId: { type: String, default: null },
+    marketplaceItemFrom: { type: String, default: null },
+    itemLinkInText: { type: String, default: null },
     photos: { type: [PhotoSchema], default: [] },
     photoHashes: { type: [String], default: [] },
     kind: { type: String, required: true },

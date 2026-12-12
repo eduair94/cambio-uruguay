@@ -5,29 +5,35 @@ const NOW = new Date("2026-12-12T15:00:00Z");
 
 const post = (over: Partial<ReportPost>): ReportPost => ({
   postId: "p", groupIds: ["g1"], kind: "otro", kindReason: "ninguna regla", text: "", marketplaceItemId: null,
-  copyOf: null, suspectOf: null, photos: [], firstSeen: "2026-12-11T10:00:00.000Z", ...over,
+  marketplaceItemFrom: null, itemLinkInText: null, copyOf: null, suspectOf: null, photos: [], firstSeen: "2026-12-11T10:00:00.000Z", ...over,
 });
 
 describe("buildFbGroupsReport", () => {
   it("prints zeros, not a crash, when nothing was collected", () => {
     const report = buildFbGroupsReport({ posts: [], groups: [], rentals: [], meta: null, now: NOW, days: 7, sample: 0 });
-    expect(report.totals).toEqual({ posts: 0, withItemId: 0, itemIdInText: 0, copies: 0, suspects: 0, photos: 0, postsWithPhotos: 0, handwrittenRentals: 0, handwrittenMatched: 0 });
+    expect(report.totals).toEqual({ posts: 0, withItemId: 0, itemFromAttachment: 0, attachmentWithTextLink: 0, attachmentLinkAgrees: 0, copies: 0, suspects: 0, photos: 0, postsWithPhotos: 0, handwrittenRentals: 0, handwrittenMatched: 0 });
     expect(report.byKind).toEqual({});
     expect(report.groups).toEqual([]);
     expect(report.sample).toEqual([]);
   });
 
-  it("checks that a stored item id is the one the post's own text links to", () => {
+  it("checks the attachment's item id against the link the author wrote, from what was stored at ingest", () => {
     const report = buildFbGroupsReport({
       posts: [
-        post({ postId: "a", marketplaceItemId: "500000000000001", text: "mirá facebook.com/marketplace/item/500000000000001/" }),
-        post({ postId: "b", marketplaceItemId: "500000000000002", text: "sin enlace" }),
+        // Attachment and link agree: target.id IS the item.
+        post({ postId: "a", marketplaceItemId: "500000000000001", marketplaceItemFrom: "attachment", itemLinkInText: "500000000000001", text: "texto saneado sin enlaces" }),
+        // Attachment and link disagree.
+        post({ postId: "b", marketplaceItemId: "500000000000002", marketplaceItemFrom: "attachment", itemLinkInText: "500000000000009" }),
+        // Attachment, no link to compare with.
+        post({ postId: "e", marketplaceItemId: "500000000000003", marketplaceItemFrom: "attachment" }),
+        // The id came from the link itself: agreeing proves nothing, so it is not counted.
+        post({ postId: "f", marketplaceItemId: "500000000000004", marketplaceItemFrom: "text", itemLinkInText: "500000000000004" }),
         post({ postId: "c", copyOf: "a", suspectOf: null }),
         post({ postId: "d", suspectOf: "a", photos: [{ name: "fbg/d/x.jpg" }] }),
       ],
       groups: [], rentals: [], meta: null, now: NOW, days: 7, sample: 0,
     });
-    expect(report.totals).toMatchObject({ posts: 4, withItemId: 2, itemIdInText: 1, copies: 1, suspects: 1, photos: 1, postsWithPhotos: 1 });
+    expect(report.totals).toMatchObject({ posts: 6, withItemId: 4, itemFromAttachment: 3, attachmentWithTextLink: 2, attachmentLinkAgrees: 1, copies: 1, suspects: 1, photos: 1, postsWithPhotos: 1 });
   });
 
   it("counts per group with posts per day over the window and never shows an author", () => {

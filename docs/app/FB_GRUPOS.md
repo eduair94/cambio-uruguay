@@ -100,8 +100,10 @@ lee sin escribir ni pausar nada salvo ante un muro.
 (o en el VPS, desde `/root/cambio-uruguay`). Sólo lectura. Imprime:
 
 - posts por grupo (lecturas, posts por día) y por tipo;
-- de los posts con id de artículo de Marketplace, cuántos lo escriben también en su propio texto:
-  es la prueba de que el id que se toma del adjunto ES el artículo;
+- de los posts cuyo id de artículo de Marketplace sale del adjunto y que además traen un enlace
+  `/marketplace/item/<id>` escrito por el autor, en cuántos el enlace nombra el mismo artículo: es
+  la prueba de que el id del adjunto ES el artículo. Se compara con `itemLinkInText`, guardado al
+  leer el texto crudo, porque el texto guardado ya pasó por el saneado y no tiene enlaces;
 - copias, sospechosos por foto, fotos;
 - **alquileres escritos a mano que el directorio ya tiene** (mismo precio, moneda, dormitorios y
   barrio, visto en los últimos 10 días): si es una porción alta, hace falta una guarda contra los

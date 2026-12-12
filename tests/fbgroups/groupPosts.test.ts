@@ -18,6 +18,11 @@ describe("extractGroupPosts", () => {
     expect(byId.get("1000000000000001")!.marketplaceItemId).toBe("500000000000001");
     expect(byId.get("1000000000000002")!.marketplaceItemId).toBe("500000000000002");
     expect(byId.get("1000000000000003")!.marketplaceItemId).toBeNull();
+    // Where the id came from, and the id a link in the text names: the report checks the first
+    // against the second (the stored text loses its links to the sanitizer).
+    expect(byId.get("1000000000000001")).toMatchObject({ marketplaceItemFrom: "attachment", itemLinkInText: null });
+    expect(byId.get("1000000000000002")).toMatchObject({ marketplaceItemFrom: "text", itemLinkInText: "500000000000002" });
+    expect(byId.get("1000000000000003")).toMatchObject({ marketplaceItemFrom: null, itemLinkInText: null });
   });
 
   it("reads the attachment's title, price, place and the group", () => {

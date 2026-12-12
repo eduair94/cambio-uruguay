@@ -243,6 +243,8 @@ async function keepPost(
     attachmentTitle: post.attachmentTitle,
     sale: post.sale,
     marketplaceItemId: post.marketplaceItemId,
+    marketplaceItemFrom: post.marketplaceItemFrom,
+    itemLinkInText: post.itemLinkInText,
     photos,
     photoHashes: photos.map(photo => hashOf(photo.name)),
     kind: verdict.kind,

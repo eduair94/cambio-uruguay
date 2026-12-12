@@ -26,6 +26,10 @@ export interface FbGroupPostRaw {
   sale: { priceText: string | null; location: string | null } | null;
   /** The Marketplace item the post shares, when it shares one. */
   marketplaceItemId: string | null;
+  /** Where that id came from: the shared attachment's target, or a link written in the text. */
+  marketplaceItemFrom: "attachment" | "text" | null;
+  /** The item id of a `/marketplace/item/<id>` link written in the raw text (before sanitizing). */
+  itemLinkInText: string | null;
   /** Signed Facebook CDN URLs: valid for hours. */
   images: string[];
 }
@@ -60,6 +64,9 @@ export interface FbGroupPostDocument {
   attachmentTitle: string | null;
   sale: { priceText: string | null; location: string | null } | null;
   marketplaceItemId: string | null;
+  marketplaceItemFrom: "attachment" | "text" | null;
+  /** The id a link in the raw text named: the report checks `marketplaceItemId` against it. */
+  itemLinkInText: string | null;
   photos: StoredPhoto[];
   /** The content hash in each stored photo's name. */
   photoHashes: string[];

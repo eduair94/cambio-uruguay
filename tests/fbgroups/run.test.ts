@@ -79,6 +79,10 @@ describe("runFbGroups", () => {
     // Never the author's raw id; the photos' hashes come from their stored names.
     expect(JSON.stringify(stored)).not.toContain("700000000000001");
     expect(stored.find(doc => doc.postId === "1000000000000001")).toMatchObject({ kind: "alquiler", photoHashes: ["h0", "h1", "h2"], groupIds: ["900000000000001"] });
+    // The link is gone from the sanitized text, but where the item id came from is kept.
+    const linked = stored.find(doc => doc.postId === "1000000000000002")!;
+    expect(String(linked.text)).not.toContain("marketplace/item");
+    expect(linked).toMatchObject({ marketplaceItemFrom: "text", itemLinkInText: "500000000000002" });
     expect(t.release).toHaveBeenCalled();
     expect(t.disconnect).toHaveBeenCalled();
   });

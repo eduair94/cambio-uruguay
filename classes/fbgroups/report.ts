@@ -3,9 +3,12 @@
 // collections and prints this. It never carries an author (no `authorKey`, no name, no profile).
 //
 // The two numbers that decide phase 2:
-// - `itemIdInText` against `withItemId`: of the posts whose Marketplace item id came from the
-//   post's attachment, how many write the same `/marketplace/item/<id>` in their own text. It is
-//   the check that `target.id` IS the item and not some other object of the story.
+// - `attachmentLinkAgrees` against `attachmentWithTextLink`: of the posts whose Marketplace item id
+//   came from the shared attachment AND whose author also pasted a `/marketplace/item/<id>` link,
+//   how many links name the same item. It is the check that `target.id` IS the item and not some
+//   other object of the story. Both come from fields stored at ingest from the RAW text: the stored
+//   text went through the sanitizer and has no links left. An id taken from the link itself agrees
+//   with it by construction and is left out.
 // - `handwrittenMatched` against `handwrittenRentals`: of the rentals written by hand in a group
 //   (no Marketplace item), how many the directory already has (same price, bedrooms and barrio,
 //   seen in the last 10 days). A high share means the guard against duplicates matters more than
@@ -20,6 +23,8 @@ export interface ReportPost {
   kindReason: string;
   text: string;
   marketplaceItemId: string | null;
+  marketplaceItemFrom?: "attachment" | "text" | null;
+  itemLinkInText?: string | null;
   copyOf: string | null;
   suspectOf: string | null;
   photos: Array<{ name: string }>;
@@ -56,7 +61,9 @@ export interface FbGroupsReport {
   totals: {
     posts: number;
     withItemId: number;
-    itemIdInText: number;
+    itemFromAttachment: number;
+    attachmentWithTextLink: number;
+    attachmentLinkAgrees: number;
     copies: number;
     suspects: number;
     photos: number;
@@ -84,7 +91,7 @@ const rentalKey = (price: number, currency: string | null, bedrooms: number | nu
 
 export function buildFbGroupsReport(input: FbGroupsReportInput): FbGroupsReport {
   const { posts, days } = input;
-  const totals = { posts: posts.length, withItemId: 0, itemIdInText: 0, copies: 0, suspects: 0, photos: 0, postsWithPhotos: 0, handwrittenRentals: 0, handwrittenMatched: 0 };
+  const totals = { posts: posts.length, withItemId: 0, itemFromAttachment: 0, attachmentWithTextLink: 0, attachmentLinkAgrees: 0, copies: 0, suspects: 0, photos: 0, postsWithPhotos: 0, handwrittenRentals: 0, handwrittenMatched: 0 };
   const byKind: Record<string, number> = {};
   const perGroup = new Map<string, number>();
   const directory = new Set(input.rentals.map(rental => rentalKey(rental.price, rental.currency, rental.bedrooms, rental.neighborhood)));
@@ -92,9 +99,13 @@ export function buildFbGroupsReport(input: FbGroupsReportInput): FbGroupsReport 
   for (const post of posts) {
     byKind[post.kind] = (byKind[post.kind] ?? 0) + 1;
     for (const id of post.groupIds) perGroup.set(id, (perGroup.get(id) ?? 0) + 1);
-    if (post.marketplaceItemId) {
-      totals.withItemId++;
-      if (post.text.includes(`/marketplace/item/${post.marketplaceItemId}`)) totals.itemIdInText++;
+    if (post.marketplaceItemId) totals.withItemId++;
+    if (post.marketplaceItemId && post.marketplaceItemFrom === "attachment") {
+      totals.itemFromAttachment++;
+      if (post.itemLinkInText) {
+        totals.attachmentWithTextLink++;
+        if (post.itemLinkInText === post.marketplaceItemId) totals.attachmentLinkAgrees++;
+      }
     }
     if (post.copyOf) totals.copies++;
     if (post.suspectOf) totals.suspects++;

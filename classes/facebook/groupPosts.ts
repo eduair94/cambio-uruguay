@@ -96,6 +96,7 @@ export function extractGroupPosts(texts: readonly string[]): FbGroupPostRaw[] {
     let attachmentTitle: string | null = null;
     let sale: FbGroupPostRaw["sale"] = null;
     let itemId: string | null = null;
+    let itemFrom: "attachment" | "text" | null = null;
     for (const attachment of attachments) {
       const style = attachment?.styles?.attachment;
       attachmentTitle = attachmentTitle || text(style?.title_with_entities) || text(attachment?.title_with_entities);
@@ -108,11 +109,20 @@ export function extractGroupPosts(texts: readonly string[]): FbGroupPostRaw[] {
         // A shared Marketplace item: its id is the attachment target's (to be confirmed by the
         // phase-1 report against the links authors paste, see docs/app/FB_GRUPOS.md).
         const commerce = !!(target.formatted_price || target.location_text) || /Marketplace|CommerceProduct/.test(String(target.__typename ?? ""));
-        if (commerce) itemId = itemId ?? fbId(target.id);
+        if (commerce && !itemId) {
+          itemId = fbId(target.id);
+          if (itemId) itemFrom = "attachment";
+        }
       }
     }
     const message = findFirst(obj, o => (isObj(o.message) ? text(o.message) ?? undefined : undefined), NOT_THE_STORY_ITSELF) ?? null;
-    itemId = itemId ?? (message ? ITEM_LINK.exec(message)?.[1] ?? null : null);
+    // The link the author pasted, if any: the stored text loses it to the sanitizer, so it is kept
+    // apart for the report to check the attachment's id against it.
+    const linkId = message ? ITEM_LINK.exec(message)?.[1] ?? null : null;
+    if (!itemId && linkId) {
+      itemId = linkId;
+      itemFrom = "text";
+    }
     const authorId = findFirst(obj, o => (Array.isArray(o.actors) && o.actors.length && str(o.actors[0]?.id) ? (o.actors[0].id as string) : undefined), NOT_THE_STORY_ITSELF) ?? null;
     const created = isoFromUnix(obj.creation_time) || isoFromUnix(findFirst(obj, o => (num(o.creation_time) ? o.creation_time : undefined), NOT_THE_STORY_ITSELF));
     mergeInto(posts, obj.post_id as string, {
@@ -125,6 +135,8 @@ export function extractGroupPosts(texts: readonly string[]): FbGroupPostRaw[] {
       attachmentTitle,
       sale,
       marketplaceItemId: itemId,
+      marketplaceItemFrom: itemFrom,
+      itemLinkInText: linkId,
       images: [...images.values()].slice(0, MAX_IMAGES),
     });
   });
