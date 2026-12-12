@@ -128,6 +128,11 @@
               {{ $t('casaPage.tableTitle', { casa: casaName }) }}
             </v-card-title>
 
+            <!-- Su pizarra no se mueve hace días: sin otra casa al lado, nadie lo notaría. -->
+            <v-card-text v-if="rates.length && casaFrozen" class="pt-0 pb-3">
+              <StaleRateNotice :entry="casaFrozen" />
+            </v-card-text>
+
             <DataTableTools
               v-if="rates.length"
               :tools="false"
@@ -141,6 +146,7 @@
                   {{ item.code }}
                 </span>
                 <span class="text-grey ms-2">{{ item.name }}</span>
+                <StaleRateChip :entry="rowFrozen(item.code)" dense class="ms-2" />
               </template>
               <template #item.buy="{ item }">
                 {{ formatRate(item.buy) }}
@@ -340,6 +346,7 @@ import { ratesForOrigin, type CasaRate } from '~/utils/currencyPages'
 import { pickOriginRate } from '~/utils/rateSource'
 import { mirrorOf, mirrorSourcePath } from '~/utils/rateMirrors'
 import { casaHubPath } from '~/utils/casaBrandPage'
+import { casaFrozenNotice, frozenForCode } from '~/utils/frozenQuotes'
 import type { HowItWorksRow } from '~/utils/casaHowItWorks'
 import { hreflangLinksFor } from '~/utils/historyCanonical'
 import { computePageRecords } from '~/utils/rateStats'
@@ -558,6 +565,11 @@ const casaName = computed(() => data.value?.name ?? '')
 const website = computed(() => data.value?.website ?? '')
 const bcu = computed(() => data.value?.bcu ?? '')
 const rates = computed<CasaRate[]>(() => data.value?.rates ?? [])
+
+// Pizarras que llevan días con el mismo precio (`/api/frozen-quotes`): aviso arriba y marca por moneda.
+const { frozenEntries } = useFrozenQuotes()
+const casaFrozen = computed(() => casaFrozenNotice(frozenEntries.value, origin.value))
+const rowFrozen = (code: string) => frozenForCode(frozenEntries.value, origin.value, code)
 const departments = computed<CasaDepartment[]>(() => data.value?.departments ?? [])
 
 const headers = computed(() => [

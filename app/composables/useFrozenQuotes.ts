@@ -33,5 +33,10 @@ export function useFrozenQuotes() {
     return data.value?.entries?.[`${origin}|${code}|${type || ''}`] ?? null
   }
 
-  return { frozenFor, frozenGeneratedAt: computed(() => data.value?.generatedAt ?? null) }
+  return {
+    frozenFor,
+    /** El informe entero, para la página de una casa (`utils/frozenQuotes.ts`). */
+    frozenEntries: computed(() => data.value?.entries ?? {}),
+    frozenGeneratedAt: computed(() => data.value?.generatedAt ?? null),
+  }
 }

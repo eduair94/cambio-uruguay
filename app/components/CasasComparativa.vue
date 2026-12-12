@@ -191,6 +191,7 @@
                 :data-label="c.colSell"
               >
                 {{ rateLabel(r.usd?.sell) }}
+                <StaleRateChip :entry="usdFrozen(r)" dense class="d-block ms-auto mt-1" />
               </td>
               <td class="text-right" :data-label="c.colSpread">
                 {{ r.usd ? `${fmt(r.usd.spreadPct)}%` : '—' }}
@@ -309,6 +310,7 @@
               <dt>{{ c.colSell }}</dt>
               <dd :class="{ 'best-cell': isBestSell(r) }">
                 {{ rateLabel(r.usd?.sell) }}
+                <StaleRateChip :entry="usdFrozen(r)" dense class="ms-1" />
               </dd>
             </div>
             <div>
@@ -669,6 +671,7 @@ import {
 } from '~/utils/casasDirectory'
 import type { StoredTrustpilot } from '~/utils/casasReviews'
 import { frozenAheadIn } from '~/utils/marketOutlier'
+import { frozenForCode } from '~/utils/frozenQuotes'
 import { dedupeDepartmentNames, slugifyDepartment } from '~/utils/departments'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import { servesDepartment } from '~/utils/exchangeChannel'
@@ -1012,6 +1015,11 @@ const isLowSample = (r: CasaRow): boolean =>
 // Picks describe the slice on screen, so filtering by department answers "best
 // here". Quotes flagged as off-market are excluded: an unverified board must
 // not be crowned the best price in the country.
+// Una pizarra quieta hace días lleva la misma marca que en la portada: acá se compara la casa entera.
+const { frozenEntries } = useFrozenQuotes()
+const usdFrozen = (r: CasaRow) =>
+  r.usd ? frozenForCode(frozenEntries.value, r.usd.origin, 'USD', r.usd.type) : null
+
 /**
  * The rows of a slice that may be crowned on one side: off-market prices out (judged against the
  * whole market by `buildUsdComparison`), and no frozen board ahead of the slice's best live one —
