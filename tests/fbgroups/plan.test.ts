@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ReadBreaker, pagesLeft, pickGroups, postsPerDay, uruguayDay, type GroupState } from "../../classes/fbgroups/plan";
+import { ReadBreaker, newestPost, pagesLeft, pickGroups, postsPerDay, uruguayDay, type GroupState } from "../../classes/fbgroups/plan";
 
 const now = new Date("2026-12-12T15:00:00Z");
 const group = (id: string, hoursAgo: number | null, perDay: number | null): GroupState => ({
@@ -54,5 +54,13 @@ describe("postsPerDay", () => {
   });
   it("never divides by less than an hour", () => {
     expect(postsPerDay(null, 2, 0)).toBe(48);
+  });
+});
+
+describe("newestPost", () => {
+  it("is the latest dated post; an undated one never wins", () => {
+    const posts = [{ postId: "a", createdAt: "2026-12-10T10:00:00.000Z" }, { postId: "b", createdAt: null }, { postId: "c", createdAt: "2026-12-11T10:00:00.000Z" }];
+    expect(newestPost(posts)?.postId).toBe("c");
+    expect(newestPost([{ postId: "b", createdAt: null }])).toBeNull();
   });
 });

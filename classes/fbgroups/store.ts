@@ -80,14 +80,30 @@ export async function upsertPost(doc: FbGroupPostDocument, now: Date): Promise<"
     { $setOnInsert: { ...fields, firstSeen: seen }, $set: { lastSeen: seen }, $addToSet: { groupIds: { $each: groupIds } } },
     { upsert: true },
   );
-  if (doc.copyOf) {
-    await FbGroupPostModel.updateOne({ postId: doc.copyOf }, { $set: { lastSeen: seen }, $addToSet: { groupIds: { $each: groupIds } } });
+  // A copy keeps its original seen. On a re-read the job does not look for the original again
+  // (copyOf comes null), so the stored one is used.
+  const original = doc.copyOf ?? (result.upsertedCount ? null : await storedCopyOf(doc.postId));
+  if (original) {
+    await FbGroupPostModel.updateOne({ postId: original }, { $set: { lastSeen: seen }, $addToSet: { groupIds: { $each: groupIds } } });
   }
   return result.upsertedCount ? "new" : "seen";
 }
 
-export async function markGroupRead(id: string, update: Partial<FbGroupDocument>): Promise<void> {
-  await FbGroupModel.updateOne({ id }, { $set: update, $inc: { reads: 1 } });
+async function storedCopyOf(postId: string): Promise<string | null> {
+  const stored = (await FbGroupPostModel.findOne({ postId }, { _id: 0, copyOf: 1 }).lean()) as { copyOf?: string | null } | null;
+  return stored?.copyOf ?? null;
+}
+
+/** The ones of `postIds` already stored, from any group: a post is new only if it is not. */
+export async function storedPostIds(postIds: readonly string[]): Promise<Set<string>> {
+  if (!postIds.length) return new Set();
+  const docs = (await FbGroupPostModel.find({ postId: { $in: [...postIds] } }, { _id: 0, postId: 1 }).maxTimeMS(30_000).lean()) as unknown as Array<{ postId: string }>;
+  return new Set(docs.map(doc => doc.postId));
+}
+
+/** One read of a group, with how many posts it brought that were new for the group. */
+export async function markGroupRead(id: string, update: Partial<FbGroupDocument>, newPosts = 0): Promise<void> {
+  await FbGroupModel.updateOne({ id }, { $set: update, $inc: { reads: 1, posts: newPosts } });
 }
 
 export interface FbGroupsMeta {

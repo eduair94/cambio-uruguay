@@ -14,7 +14,7 @@ const callsOf = (fn: unknown) => (fn as { mock: { calls: unknown[][] } }).mock.c
 const group = (id: string): GroupState => ({ id, name: id, kind: "alquiler", lastReadAt: "2026-12-12T10:00:00.000Z", postsPerDay: 20, newestPostId: null });
 
 /** Deps where every group page serves `feeds[groupId]` (default: the fixture feed). */
-function deps(over: Partial<FbGroupsDeps> & { groups?: GroupState[]; feeds?: Record<string, string[]>; known?: string[]; meta?: object | null } = {}) {
+function deps(over: Partial<FbGroupsDeps> & { groups?: GroupState[]; feeds?: Record<string, string[]>; known?: string[]; stored?: string[]; meta?: object | null } = {}) {
   const release = vi.fn();
   const disconnect = vi.fn();
   const visited: string[] = [];
@@ -22,6 +22,7 @@ function deps(over: Partial<FbGroupsDeps> & { groups?: GroupState[]; feeds?: Rec
     loadGroups: vi.fn(async () => over.groups ?? [group("900000000000001")]),
     saveJoinedGroups: vi.fn(async () => 2),
     knownPostIds: vi.fn(async () => new Set(over.known ?? [])),
+    storedPostIds: vi.fn(async () => new Set(over.stored ?? over.known ?? [])),
     findCopyOf: vi.fn(async () => null),
     photoNeighbours: vi.fn(async () => []),
     upsertPost: vi.fn(async () => "new" as const),
@@ -116,6 +117,37 @@ describe("runFbGroups", () => {
     expect(callsOf(t.deps.mirror).map(call => call[0])).not.toContain("1000000000000001");
   });
 
+  it("a post already stored from another group is not new: no second copy of its photos", async () => {
+    const t = deps({ known: [], stored: ["1000000000000001"] });
+    await runFbGroups(t.deps, { dryRun: false });
+    expect(callsOf(t.deps.mirror).map(call => call[0])).not.toContain("1000000000000001");
+    expect(callsOf(t.store.findCopyOf).map(call => call[1])).not.toContain("1000000000000001");
+  });
+
+  it("strips phones from the attachment's title and place too", async () => {
+    const feed = FEED.map(text => text.replace("Departamento/condominio", "Departamento/condominio 099 123 456").replace('"text": "Montevideo"', '"text": "Montevideo 099123456"').replace('"text":"Montevideo"', '"text":"Montevideo 099123456"'));
+    const t = deps({ feeds: { "900000000000001": feed } });
+    await runFbGroups(t.deps, { dryRun: false });
+    const stored = callsOf(t.store.upsertPost).map(call => call[0] as { postId: string; attachmentTitle: string | null; sale: { location: string | null } | null });
+    const first = stored.find(doc => doc.postId === "1000000000000001")!;
+    expect(first.attachmentTitle).toContain("Departamento");
+    expect(JSON.stringify(first)).not.toMatch(/099\s?123\s?456|099123456/);
+  });
+
+  it("says once when there is no key for the author's fingerprint", async () => {
+    const lines: string[] = [];
+    const t = deps({ env: {}, log: line => { lines.push(line); } });
+    await runFbGroups(t.deps, { dryRun: false });
+    expect(lines.filter(line => /API_ADMIN_TOKEN/.test(line))).toHaveLength(1);
+  });
+
+  it("a notice that cannot be sent does not lose the pause", async () => {
+    const t = deps({ scroll: vi.fn(async () => { throw new FacebookSessionError("x", "checkpoint"); }) as never, notify: vi.fn(async () => { throw new Error("telegram down"); }) });
+    const summary = await runFbGroups(t.deps, { dryRun: false });
+    expect(summary.sessionLost).toBe(true);
+    expect(t.store.saveMeta).toHaveBeenCalledWith(expect.objectContaining({ pausedUntil: "2026-12-13T15:00:00.000Z" }));
+  });
+
   it("a group whose page does not load is marked read and the run goes on", async () => {
     const t = deps({ groups: [group("901"), group("902")], feeds: { "902": FEED } });
     const scroll = t.deps.scroll;
@@ -151,6 +183,14 @@ describe("runFbGroups", () => {
     for (const write of [t.store.saveJoinedGroups, t.store.upsertPost, t.store.markGroupRead, t.store.saveMeta, t.store.prunePosts]) expect(write).not.toHaveBeenCalled();
     expect(t.deps.mirror).not.toHaveBeenCalled();
     expect(t.bucket.remove).not.toHaveBeenCalled();
+  });
+
+  it("a dry run honours the job's own pause and the daily cap", async () => {
+    const paused = deps({ meta: { pausedUntil: "2026-12-12T16:00:00.000Z" } });
+    expect((await runFbGroups(paused.deps, { dryRun: true })).note).toMatch(/pausa/);
+    const spent = deps({ meta: { day: "2026-12-12", pages: 100 } });
+    expect((await runFbGroups(spent.deps, { dryRun: true })).note).toMatch(/tope/);
+    expect(paused.visited.concat(spent.visited)).toEqual([]);
   });
 
   it("the daily page cap counts the groups page too", async () => {

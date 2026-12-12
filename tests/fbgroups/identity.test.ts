@@ -55,6 +55,8 @@ describe("suspectByPhoto", () => {
     expect(suspectByPhoto(["h2"], "k1", others)).toBe("p9");
   });
   it("is not suspicious when the same author repeats a photo", () => {
+    // Without an author key nobody can say the authors are the same: the shared photo is suspect.
+    expect(suspectByPhoto(["h2"], null, [{ postId: "p8", authorKey: null, photoHashes: ["h2"] }])).toBe("p8");
     expect(suspectByPhoto(["h3"], "k1", others)).toBeNull();
     expect(suspectByPhoto(["zz"], "k1", others)).toBeNull();
   });

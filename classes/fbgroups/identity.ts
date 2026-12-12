@@ -59,6 +59,8 @@ export function suspectByPhoto(
 ): string | null {
   if (!photoHashes.length) return null;
   const mine = new Set(photoHashes);
-  const hit = others.find(other => other.authorKey !== key && other.photoHashes.some(hash => mine.has(hash)));
+  // Without a key on either side nobody can say the authors are the same: the photo is suspect.
+  const otherAuthor = (other: { authorKey: string | null }) => key === null || other.authorKey === null || other.authorKey !== key;
+  const hit = others.find(other => otherAuthor(other) && other.photoHashes.some(hash => mine.has(hash)));
   return hit?.postId ?? null;
 }
