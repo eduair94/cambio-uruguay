@@ -464,6 +464,13 @@ const { t } = useI18n({
   border-radius: var(--cu-radius-md);
   /* Las fotos de los avisos vienen de cualquier tamaño: un fondo oscuro las enmarca a todas igual. */
   background: #0a0e1a;
+  border: 1px solid var(--cu-panel-stroke);
+}
+/* En el tema oscuro ese fondo es el de la página: el marco desaparecía y «Foto n de N» quedaba
+   suelto en una esquina sin nada alrededor (dueño, 12/12/2026). La superficie de las tarjetas lo
+   devuelve a la vista sin aclarar la foto. */
+.v-theme--dark .dir-gallery--framed .dir-gallery__stage {
+  background: rgb(var(--v-theme-surface));
 }
 .dir-gallery--framed .dir-gallery__thumbs {
   padding: 8px 2px 4px;

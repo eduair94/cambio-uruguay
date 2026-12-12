@@ -35,17 +35,23 @@ const { measure, edgeFade } = useScrollEdges(track)
 </script>
 
 <style scoped>
+/* A bar, not a line of links: it stays on screen over the content, so it needs its own surface to
+   be seen at all (with the page background it read as more text, owner 12/12/2026). The inner
+   padding also keeps every hover pill inside the scroller: a negative margin on the first link put
+   12 px of it in the scroller's start overflow, which is clipped. */
 .listing-section-nav {
   position: sticky;
   top: 64px;
   z-index: 2;
   display: flex;
   gap: 4px;
-  padding-block: 4px;
+  padding: 4px;
   overflow-x: auto;
   scrollbar-width: none;
-  background: rgb(var(--v-theme-background));
-  border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  background: rgb(var(--v-theme-surface));
+  border: 1px solid var(--cu-panel-stroke);
+  border-radius: var(--cu-radius-md);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }
 .listing-section-nav::-webkit-scrollbar {
   display: none;
@@ -56,7 +62,8 @@ const { measure, edgeFade } = useScrollEdges(track)
   align-items: center;
   min-height: 44px;
   padding: 0 12px;
-  border-radius: 999px;
+  /* Concentric with the bar: its 12 px corner minus the 4 px padding. */
+  border-radius: var(--cu-radius-sm);
   color: rgb(var(--v-theme-on-surface));
   font-size: 0.875rem;
   font-weight: 600;
@@ -66,11 +73,6 @@ const { measure, edgeFade } = useScrollEdges(track)
 .listing-section-nav a:hover,
 .listing-section-nav a:focus-visible {
   background: rgba(var(--v-theme-primary), 0.08);
-}
-/* Keep the padding, move the box: the first label sits on the column edge like the headings
-   below it, and its hover pill still breathes on both sides (the `cu-btn-flush` idiom). */
-.listing-section-nav a:first-child {
-  margin-inline-start: -12px;
 }
 @media (max-width: 767px) {
   .listing-section-nav {
