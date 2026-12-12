@@ -6,7 +6,9 @@ import { FacebookSessionError, scrollFacebookList } from "../../classes/facebook
  * A fake tab whose every scroll makes Facebook send the next batch over GraphQL, as the real grid
  * does. `batches[0]` is what the page embeds on load.
  */
-function fakeBrowser(batches: string[][], bodyText = "") {
+// `feedText` is what the posts of a feed say; Facebook's own notices live outside the feed. The page
+// only leaves it out when the reader asks it to skip the feed (the selector it passes).
+function fakeBrowser(batches: string[][], bodyText = "", feedText = "") {
   let respond: ((response: HTTPResponse) => void) | null = null;
   let scrolled = 0;
   const page = {
@@ -19,9 +21,9 @@ function fakeBrowser(batches: string[][], bodyText = "") {
     waitForSelector: vi.fn(async () => null),
     close: vi.fn(async () => undefined),
     // Two kinds of call: reading the embedded scripts (on load) and scrolling (each round).
-    evaluate: async (fn: () => unknown) => {
-      if (String(fn).includes("innerText")) return bodyText;
-      if (String(fn).includes("querySelectorAll")) return [JSON.stringify(batches[0] ?? [])];
+    evaluate: async (fn: (...args: never[]) => unknown, skip?: string) => {
+      if (String(fn).includes("application/json")) return [JSON.stringify(batches[0] ?? [])];
+      if (/innerText|textContent/.test(String(fn))) return skip?.includes("role=\"feed\"") ? bodyText : `${bodyText} ${feedText}`;
       // The bounce before each scroll to the bottom loads nothing by itself.
       if (!String(fn).includes("scrollTo")) return undefined;
       scrolled++;
@@ -88,6 +90,12 @@ describe("scrollFacebookList outside Marketplace", () => {
     await expect(run).rejects.toBeInstanceOf(FacebookSessionError);
     await expect(run).rejects.toMatchObject({ reason: expect.stringMatching(/^block-text/) });
     expect(page.close).toHaveBeenCalled();
+  });
+
+  it("does not take a group post quoting a wall for the wall itself", async () => {
+    // Buy/sell groups pin anti-phishing warnings that use Facebook's own words.
+    const { browser } = fakeBrowser([["1"], []], "Grupo de compraventa", "Cuidado: nadie de Facebook te va a pedir que confirma tu identidad por mensaje");
+    await expect(scrollFacebookList(browser, "https://x", { ...collect(), maxScrolls: 1, stagnantRounds: 2, deadline: Date.now() + 60_000, gapMs: 0, checkBlock: true })).resolves.toBeTruthy();
   });
 
   it("does not read the page text unless asked", async () => {

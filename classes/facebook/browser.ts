@@ -89,9 +89,22 @@ function guard(url: string): void {
   }
 }
 
-/** The block notices a page writes in place (no redirect): throws when one is there. */
+/**
+ * What the readers' posts say, left out of the wall check: buy/sell groups pin anti-phishing
+ * warnings in Facebook's own words («confirmá tu identidad», «tu cuenta fue suspendida»), and one
+ * of them would pause the session for every reader, on every read of that group.
+ */
+const USER_CONTENT = "[role=\"feed\"], [role=\"article\"]";
+
+/** The block notices a page writes in place (no redirect), outside the posts: throws when one is there. */
 async function guardText(page: Page): Promise<void> {
-  const text = String(await page.evaluate(() => (document.body?.innerText || "").slice(0, 4_000)).catch(() => ""));
+  const text = String(await page.evaluate((skip: string) => {
+    const body = document.body;
+    if (!body) return "";
+    const copy = body.cloneNode(true) as HTMLElement;
+    copy.querySelectorAll(skip).forEach(node => node.remove());
+    return (copy.textContent || "").replace(/\s+/g, " ").slice(0, 4_000);
+  }, USER_CONTENT).catch(() => ""));
   const reason = facebookBlockReason(page.url(), text);
   if (reason) throw new FacebookSessionError("Facebook frenó la sesión", reason);
 }
