@@ -124,9 +124,10 @@
             :insight="data.insight"
             :car="car"
             :cohort="data.cohort"
+            :picks="false"
           />
           <template v-else-if="data.cohort">
-            <h2 class="cu-block-title mb-2">¿Cómo está el precio?</h2>
+            <h2 class="cu-block-title mb-4">¿Cómo está el precio?</h2>
             <p class="text-body-1 mb-0">
               Para {{ car.brand }} {{ car.model }} {{ data.cohort.trim || '' }} {{ car.year }} hay
               {{ data.cohort.n }} avisos comparables: la mitad pide menos de
@@ -142,21 +143,15 @@
               (promedio del año, todas las versiones)</template
             >.
           </p>
-        </section>
-
-        <section
-          v-if="data.priceHistory"
-          class="car-page__section"
-          aria-labelledby="car-history-title"
-          data-testid="car-price-history"
-        >
-          <h2 id="car-history-title" class="cu-block-title mb-3">
-            Cómo cambió el precio de este aviso
-          </h2>
+          <!-- El historial va con el precio y con un solo título: como sección propia eran dos títulos
+               apilados para decir, casi siempre, que el precio no cambió (2026-12-12). -->
           <PriceHistoryBlock
+            v-if="data.priceHistory"
             id="car-price-history"
+            class="car-page__history"
             :series="data.priceHistory"
-            title="Lo que pidió este vendedor"
+            title="Cómo cambió su precio"
+            data-testid="car-price-history"
           />
         </section>
 
@@ -171,7 +166,7 @@
           class="car-page__section car-page__check"
           aria-labelledby="car-check-title"
         >
-          <h2 id="car-check-title" class="cu-block-title mb-3">Antes de señar</h2>
+          <h2 id="car-check-title" class="cu-block-title mb-0">Antes de señar</h2>
           <VAlert
             v-for="flag in car.flags"
             :key="flag"
@@ -264,8 +259,8 @@
           aria-labelledby="car-specs-title"
           data-testid="car-specs"
         >
-          <h2 id="car-specs-title" class="cu-block-title mb-1">Ficha técnica</h2>
-          <p class="text-body-2 text-medium-emphasis mb-4">
+          <h2 id="car-specs-title" class="cu-block-title mb-2">Ficha técnica</h2>
+          <p class="text-body-2 text-medium-emphasis mt-0 mb-4">
             Según la ficha del aviso en {{ car.sourceName }}, leída el
             {{ formatCarDate(car.specs.readAt) }}. La cargó el vendedor; no la verificamos.
           </p>
@@ -316,7 +311,7 @@
         <CarsDealerOffer id="automotora" :car="car" class="car-page__section" />
 
         <section v-if="data.opportunity" class="car-page__section" aria-labelledby="car-opp-title">
-          <h2 id="car-opp-title" class="cu-block-title mb-3">Por qué aparece como oportunidad</h2>
+          <h2 id="car-opp-title" class="cu-block-title mb-4">Por qué aparece como oportunidad</h2>
           <CarsOpportunityCard :item="data.opportunity" hide-subject-link />
         </section>
 
@@ -334,18 +329,27 @@
           class="car-page__section"
         />
 
+        <!-- Las alternativas, juntas y al final: lo mejor del mismo modelo y de otros por la misma
+             plata (CarsInsightPicks) y después los parecidos que no aparecieron ya arriba. -->
         <section
-          v-if="data.similar.length"
-          id="parecidos"
+          v-if="hasPicks || similar.length"
+          id="alternativas"
           class="car-page__section"
           aria-labelledby="car-similar-title"
         >
-          <h2 id="car-similar-title" class="cu-block-title mb-4">
-            Otros {{ car.brand }} {{ car.model }} parecidos
-          </h2>
-          <div class="cars-grid">
-            <CarsListingCard v-for="other in data.similar" :key="other.key" :car="other" />
-          </div>
+          <h2 id="car-similar-title" class="cu-block-title mb-4">Alternativas</h2>
+          <CarsInsightPicks v-if="hasPicks && data.insight" :insight="data.insight" :car="car" />
+          <template v-if="similar.length">
+            <h3
+              class="text-subtitle-1 font-weight-bold mb-2"
+              :class="{ 'car-page__group': hasPicks }"
+            >
+              Más {{ car.brand }} {{ car.model }} parecidos
+            </h3>
+            <div class="cars-grid">
+              <CarsListingCard v-for="other in similar" :key="other.key" :car="other" />
+            </div>
+          </template>
         </section>
 
         <p class="car-page__fine car-page__provenance">
@@ -516,6 +520,17 @@ const specFacts = computed(() =>
 )
 const specEstimated = computed(() => carSpecFactsEstimated(specFacts.value))
 /** El veredicto en una línea junto al precio; el análisis entero sigue en «¿Vale lo que piden?». */
+// Las alternativas que arma el análisis, y los parecidos sin repetir los que ya están ahí.
+const hasPicks = computed(
+  () =>
+    !!data.value?.insight &&
+    (data.value.insight.picks.length > 0 || data.value.insight.alternatives.length > 0)
+)
+const similar = computed(() => {
+  const shown = new Set(data.value?.insight?.picks.map(pick => pick.car.key) ?? [])
+  return (data.value?.similar ?? []).filter(other => !shown.has(other.key))
+})
+
 // El precio y el botón de arriba: mientras alguno se ve, la barra fija del celular se esconde.
 const priceEl = ref<HTMLElement | null>(null)
 const actionsEl = ref<HTMLElement | null>(null)
@@ -586,7 +601,9 @@ const sections = computed(() => {
       : null,
     value.specs && hasSpecSheet.value ? { href: '#ficha-tecnica', label: 'Ficha técnica' } : null,
     { href: '#automotora', label: 'Automotora' },
-    d.similar.length ? { href: '#parecidos', label: 'Parecidos' } : null,
+    hasPicks.value || similar.value.length
+      ? { href: '#alternativas', label: 'Alternativas' }
+      : null,
   ].filter((item): item is { href: string; label: string } => !!item)
 })
 const breadcrumbs = computed(() => [
@@ -798,11 +815,21 @@ useHead(() => ({
   display: grid;
   gap: 16px;
 }
+/* En la grilla los márgenes no se colapsan: el margen de navegador del párrafo se sumaba al hueco. */
+.car-page__check > p {
+  margin-block: 0;
+}
 .car-page__provenance {
   margin-top: 40px;
 }
 .car-page__reference {
   margin-top: 16px;
+}
+/* Un grupo dentro de una sección (el historial bajo el precio, los parecidos bajo las alternativas):
+   el aire entre grupos, 24 px. */
+.car-page__history,
+.car-page__group {
+  margin-top: 24px;
 }
 .car-page__equipment {
   margin-top: 24px;

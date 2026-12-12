@@ -888,6 +888,18 @@ Medido en el celular (390 px) sobre el mismo aviso, antes → después:
 | Veredicto | 6.902 px | 1.339 px |
 | «Ver aviso» | 1.463 px | 880 px, y siempre a mano en la barra |
 
+**Segunda vuelta, el mismo día (auditoría del resto de la página):**
+
+- «¿Vale lo que piden?» bajó de 4.752 a ~930 px en el celular.
+  - Las alternativas («Qué más hay de…», «Otros modelos por la misma plata», la tabla de modelos) pasaron a `CarsInsightPicks`, en una sección «Alternativas» al final, seguidas de los parecidos que no aparecieron ya arriba. Antes, varios autos salían dos veces.
+  - El tasador sigue mostrando las alternativas bajo su análisis (`CarsPriceInsight`, `picks` en `true` por defecto).
+- Las cifras del veredicto (mediana, esperable y rango por km, cuántos piden más, puesto, descuento cada 10.000 km) van en un `FactsGrid` con una sola oración que las une. Antes iban en dos párrafos de seis renglones.
+- El historial de precio va dentro de «Precio» con un solo título. Antes era una sección con dos títulos apilados.
+- Un solo ritmo vertical, medido elemento por elemento en el celular:
+  - del título de bloque a su bajada, 8 px (la bajada lleva `mt-0`: el margen de navegador del párrafo, 14 px, ganaba al colapsar);
+  - del título o la bajada al contenido, 16 px;
+  - entre grupos de una sección, 24 px.
+
 Las piezas `listing/*` no saben nada de autos. La ficha de alquiler tiene sus propias copias de datos clave, índice y barra, y es la próxima candidata a usarlas.
 
 ## La ficha técnica y la galería del aviso (2026-09-22)

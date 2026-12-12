@@ -6,8 +6,8 @@
 -->
 <template>
   <section class="car-model-info" data-testid="car-model-info">
-    <h2 class="cu-block-title mb-1">Qué es el {{ info.brand }} {{ info.model }}</h2>
-    <p class="text-body-2 text-medium-emphasis mb-4">
+    <h2 class="cu-block-title mb-2">Qué es el {{ info.brand }} {{ info.model }}</h2>
+    <p class="text-body-2 text-medium-emphasis mt-0 mb-4">
       Para conocer el modelo antes de ir a verlo: qué dice la enciclopedia y quién lo probó.
     </p>
 
@@ -50,8 +50,8 @@
     </article>
 
     <template v-if="info.videos.length">
-      <h3 class="text-subtitle-1 font-weight-bold mb-1">Videos que lo prueban</h3>
-      <p class="text-body-2 text-medium-emphasis mb-3">
+      <h3 class="text-subtitle-1 font-weight-bold mb-2">Videos que lo prueban</h3>
+      <p class="text-body-2 text-medium-emphasis mt-0 mb-4">
         Reseñas publicadas en YouTube por sus autores; no son nuestras ni las patrocinamos. Pueden
         mostrar otra versión o año{{ forAdvert ? ' que el del aviso' : '' }}.
       </p>

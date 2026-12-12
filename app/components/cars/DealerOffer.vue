@@ -9,10 +9,10 @@
 -->
 <template>
   <section class="car-dealer" data-testid="car-dealer-offer">
-    <h2 class="cu-block-title mb-1">
+    <h2 class="cu-block-title mb-2">
       {{ seller ? '¿Cuánto te pagaría una automotora?' : '¿Cuánto pagaría una automotora?' }}
     </h2>
-    <p class="text-body-2 text-medium-emphasis mb-4">
+    <p class="text-body-2 text-medium-emphasis mt-0 mb-4">
       Una estimación para comprarlo y revenderlo, no una oferta: nadie publica lo que paga una
       automotora, así que se arma con lo que miden los avisos y tres supuestos que se dicen abajo.
     </p>
@@ -85,7 +85,7 @@
     <slot />
 
     <template v-if="car">
-      <h3 class="text-subtitle-1 font-weight-bold mb-2">Lo que se ve en las fotos</h3>
+      <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">Lo que se ve en las fotos</h3>
       <template v-if="inspection && inspection.items.length">
         <ul class="car-dealer__damages cu-list-reset mb-2">
           <li v-for="(item, index) in inspection.items" :key="`${item.picture}-${index}`">
