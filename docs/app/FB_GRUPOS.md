@@ -199,8 +199,17 @@ decisiones: **sólo en grupos cuyas reglas lo permiten**, **hasta 10 por día**,
 - **El rastro.** Cada intento en APP DB `fbgroupreplies` (privada, un documento por post: estado,
   enlace, texto, grupo, huella del autor), cada comentario por Telegram.
 - **El ensayo.** La primera corrida de todas escribe en el cuadro de un post real y no envía; sólo si
-  encontró el cuadro guarda `verifiedAt` en la meta, avisa por Telegram y las siguientes envían. Para
-  volver a ensayar (por ejemplo, si Facebook cambió la página), se borra `verifiedAt`.
+  encontró el cuadro guarda `verifiedAt` y `verifiedFinder` en la meta, avisa por Telegram y las
+  siguientes envían. Vuelve a ensayar sola cuando cambia `COMMENT_FINDER_VERSION` (la forma de
+  encontrar el cuadro); a mano, se borra `verifiedAt`.
+- **El cuadro tiene que ser DE ESE POST.** El enlace de un post de grupo abre el post como diálogo
+  encima del inicio de la cuenta, y detrás quedan posts de amigos y familiares con su propio cuadro
+  (medido el 12/12/2026; Facebook hasta había reescrito el enlace de fecha de uno de ellos con la URL
+  del post del grupo). Por eso el cuadro se busca sólo dentro del diálogo que enlaza al post; sin
+  diálogo, sólo en una región principal sin feed. Sólo cuadros «Comentar…» / «Escribe un
+  comentario…», nunca «Responder a…». La primera versión tomaba el primer cuadro de la página: el
+  12/12 se pausó el job (`pausedUntil` de la meta) hasta desplegar el arreglo. Facebook dibuja el
+  cuadro tarde: se espera hasta 10 s y, si no aparece, se toca una vez el botón «Comentar» del post.
 - `--dry-run` lee las reglas y escribe el comentario sin enviarlo (no guarda nada): es la prueba de
   que encuentra el cuadro. `--force` ignora horario y espaciado (nunca reglas, tope ni pausa).
   `--post=<id>` sólo ese post. `FB_GROUPS_REPLY_ENABLED=0` en el `.env` del VPS lo apaga.

@@ -15,7 +15,7 @@
 import type { Browser } from "puppeteer-core";
 import { FacebookSessionError } from "../facebook/browser";
 import type { FacebookSeat } from "../facebook/instances";
-import type { CommentResult, GroupRules } from "./comment";
+import { COMMENT_FINDER_VERSION, type CommentResult, type GroupRules } from "./comment";
 import { requestLink } from "./links";
 import { uruguayDay } from "./plan";
 import { describeRequest, parseRequest, type ParsedRequest } from "./requests";
@@ -59,8 +59,8 @@ export interface ReplyStore {
   saveReply: (record: ReplyRecord) => Promise<void>;
   groupRules: (groupId: string) => Promise<CachedRules | null>;
   saveGroupRules: (groupId: string, rules: GroupRules, now: Date) => Promise<void>;
-  readMeta: () => Promise<{ pausedUntil?: string | null; verifiedAt?: string | null } | null>;
-  saveMeta: (patch: { pausedUntil?: string | null; pauseReason?: string | null; verifiedAt?: string | null }) => Promise<void>;
+  readMeta: () => Promise<{ pausedUntil?: string | null; verifiedAt?: string | null; verifiedFinder?: number | null } | null>;
+  saveMeta: (patch: { pausedUntil?: string | null; pauseReason?: string | null; verifiedAt?: string | null; verifiedFinder?: number }) => Promise<void>;
 }
 
 export interface ReplyDeps {
@@ -151,7 +151,8 @@ export async function runReplies(deps: ReplyDeps, options: ReplyOptions): Promis
   // The first run ever is a rehearsal: it types into a real post's box and does not send. Only a
   // box found and typed into lets the next runs send: a Facebook page that changed never gets a
   // comment written somewhere else in the owner's name.
-  const rehearsal = !options.dryRun && !meta?.verifiedAt;
+  // A new way of finding the box (COMMENT_FINDER_VERSION) rehearses again too.
+  const rehearsal = !options.dryRun && (!meta?.verifiedAt || meta.verifiedFinder !== COMMENT_FINDER_VERSION);
 
   const maxDay = number(env, "FB_GROUPS_REPLY_MAX_DAY", 10);
   const recent = await store.replies(new Date(now.getTime() - AUTHOR_DAYS * 24 * HOUR).toISOString());
@@ -209,7 +210,7 @@ export async function runReplies(deps: ReplyDeps, options: ReplyOptions): Promis
       if (options.dryRun) break;
       if (rehearsal) {
         if (result === "unconfirmed") {
-          await store.saveMeta({ verifiedAt: now.toISOString() });
+          await store.saveMeta({ verifiedAt: now.toISOString(), verifiedFinder: COMMENT_FINDER_VERSION });
           await deps.notify(`Grupos de Facebook: ensayo de respuesta bien (escribió en el cuadro de comentarios sin enviar). Desde la próxima corrida responde los «busco» de verdad, hasta ${maxDay} por día.`).catch(() => undefined);
           summary.note = "ensayo bien: respuestas habilitadas";
         } else {
