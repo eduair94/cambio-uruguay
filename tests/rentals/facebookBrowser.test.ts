@@ -1,6 +1,8 @@
+import fs from "fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Browser } from "puppeteer-core";
 import { FacebookSessionError, scrollFacebookList } from "../../classes/facebook/browser";
+import { facebookInstancePausedUntil, facebookInstances, facebookPauseFile } from "../../classes/facebook/instances";
 import { marketplaceListUrl } from "../../classes/facebook/search";
 import { FB_RENTALS_CATEGORY, readFacebookRentals } from "../../classes/rentals/sources/facebookBrowser";
 
@@ -163,6 +165,10 @@ describe("readFacebookRentals", () => {
     expect(read).toMatchObject({ lists: 1, sessionLost: true });
     expect(read.cards).toHaveLength(2);
     expect(browser.disconnect).toHaveBeenCalled();
+    // The wall paused the session for every reader; the owner restored it before the next run.
+    const paused = facebookInstances().filter(instance => facebookInstancePausedUntil(instance) !== null);
+    expect(paused).toHaveLength(1);
+    fs.rmSync(facebookPauseFile(paused[0]!));
     const down = await readFacebookRentals({ ...plan(["a"]), connect: async () => { throw new Error("ECONNREFUSED"); } });
     expect(down).toMatchObject({ lists: 0, unreachable: true, cards: [] });
   });
