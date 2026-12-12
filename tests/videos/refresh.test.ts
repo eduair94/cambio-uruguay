@@ -204,21 +204,33 @@ describe("buildVideosSnapshot", () => {
       new Error("HTTP 503"),
       feed("Economía UY", [video({ videoId: "a1", title: "El dólar hoy" })]),
     ]);
-    const snap = await buildVideosSnapshot(NOW, { retryDelayMs: 0 });
+    const snap = await buildVideosSnapshot(NOW, { retryDelaysMs: [0, 0] });
     expect(fixtures.calls.get("UCecon")).toBe(2);
     expect(snap.videos.map(v => v.videoId)).toEqual(["a1"]);
     expect(snap.channels.find(c => c.id === "econ-uy")!.ok).toBe(true);
   });
 
   it("does not retry a channel that answered 404", async () => {
-    await buildVideosSnapshot(NOW, { retryDelayMs: 0 });
+    await buildVideosSnapshot(NOW, { retryDelaysMs: [0, 0] });
     expect(fixtures.calls.get("UCcaido")).toBe(1);
   });
 
-  it("keeps a channel down when the retry fails too", async () => {
+  it("recovers a feed on the second retry when the outage outlasts the first", async () => {
+    // BACKEND-27, 2026-12-12 05:26 UTC: the 45 s retry recovered only 8 of 33 channels.
+    fixtures.sequences.set("UCecon", [
+      new Error("HTTP 503"),
+      new Error("HTTP 503"),
+      feed("Economía UY", [video({ videoId: "a1", title: "El dólar hoy" })]),
+    ]);
+    const snap = await buildVideosSnapshot(NOW, { retryDelaysMs: [0, 0] });
+    expect(fixtures.calls.get("UCecon")).toBe(3);
+    expect(snap.channels.find(c => c.id === "econ-uy")!.ok).toBe(true);
+  });
+
+  it("keeps a channel down when every retry fails too", async () => {
     feeds.set("UCecon", new Error("HTTP 503"));
-    const snap = await buildVideosSnapshot(NOW, { retryDelayMs: 0 });
-    expect(fixtures.calls.get("UCecon")).toBe(2);
+    const snap = await buildVideosSnapshot(NOW, { retryDelaysMs: [0, 0] });
+    expect(fixtures.calls.get("UCecon")).toBe(3);
     expect(snap.channels.find(c => c.id === "econ-uy")!.ok).toBe(false);
   });
 
