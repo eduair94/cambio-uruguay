@@ -66,6 +66,15 @@ describe("buildFbGroupsReport", () => {
     expect(report.totals).toMatchObject({ handwrittenRentals: 1, handwrittenMatched: 1 });
   });
 
+  it("takes a post stored without text (only photos) like an empty one", () => {
+    const report = buildFbGroupsReport({
+      posts: [post({ postId: "a", kind: "alquiler", text: null }), post({ postId: "b", text: null })],
+      groups: [], rentals: [], meta: null, now: NOW, days: 7, sample: 2,
+    });
+    expect(report.totals).toMatchObject({ posts: 2, handwrittenRentals: 0 });
+    expect(report.sample.map(row => row.text)).toEqual(["", ""]);
+  });
+
   it("samples posts with their kind, reason and at most 160 characters of text", () => {
     const report = buildFbGroupsReport({
       posts: Array.from({ length: 5 }, (_, index) => post({ postId: `p${index}`, text: "x".repeat(400) })),

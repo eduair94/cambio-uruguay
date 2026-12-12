@@ -21,7 +21,8 @@ export interface ReportPost {
   groupIds: string[];
   kind: string;
   kindReason: string;
-  text: string;
+  /** Null for a post with only photos (the job stores no empty text). */
+  text: string | null;
   marketplaceItemId: string | null;
   marketplaceItemFrom?: "attachment" | "text" | null;
   itemLinkInText?: string | null;
@@ -114,7 +115,7 @@ export function buildFbGroupsReport(input: FbGroupsReportInput): FbGroupsReport 
       totals.photos += post.photos.length;
     }
     if (post.kind === "alquiler" && !post.marketplaceItemId) {
-      const facts = handwrittenRentalFacts(post.text);
+      const facts = handwrittenRentalFacts(post.text ?? "");
       if (facts && facts.neighborhood) {
         totals.handwrittenRentals++;
         if (directory.has(rentalKey(facts.price!, facts.currency, facts.bedrooms, facts.neighborhood))) totals.handwrittenMatched++;
@@ -138,7 +139,7 @@ export function buildFbGroupsReport(input: FbGroupsReportInput): FbGroupsReport 
     postId: post.postId,
     kind: post.kind,
     kindReason: post.kindReason,
-    text: post.text.replace(/\s+/g, " ").slice(0, 160),
+    text: (post.text ?? "").replace(/\s+/g, " ").slice(0, 160),
   }));
 
   return { days, totals, byKind, groups, pages: { day: input.meta?.day ?? null, pages: input.meta?.pages ?? 0 }, sample };
