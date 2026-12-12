@@ -16,6 +16,10 @@ export interface FbGroupDocument {
   newestAt: string | null;
   reads: number;
   posts: number;
+  /** The group's rules as the reply job last read them (classes/fbgroups/comment.ts). */
+  rulesText?: string | null;
+  promoBanned?: boolean | null;
+  rulesCheckedAt?: string | null;
 }
 
 const FbGroupSchema = new Schema(
@@ -30,6 +34,9 @@ const FbGroupSchema = new Schema(
     newestAt: { type: String, default: null },
     reads: { type: Number, default: 0 },
     posts: { type: Number, default: 0 },
+    rulesText: { type: String, default: null },
+    promoBanned: { type: Boolean, default: null },
+    rulesCheckedAt: { type: String, default: null },
   },
   { timestamps: false }
 );

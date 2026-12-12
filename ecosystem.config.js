@@ -417,6 +417,17 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Responde los «busco alquiler / auto» de los grupos con el enlace al directorio filtrado
+      // (pedido del dueño 12/12/2026): un comentario por corrida como mucho, sólo en grupos cuyas
+      // reglas lo permiten, ≤ 10 por día, 09–20 h de Uruguay. FB_GRUPOS.md, «Respuestas».
+      name: "currency-fb-groups-reply",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_fb_groups_reply.js",
+      cron_restart: "12-59/20 12-23 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Medidor de uso de la API (claves de empresas, classes/apikeys/): copia el hash de Redis de
       // ayer y de hoy a Mongo `api_usage_days` y anota el último uso de cada clave. Fuera de la API
       // porque currency-server es cluster ×2 y nada programado puede vivir adentro.

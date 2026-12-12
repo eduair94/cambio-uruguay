@@ -159,6 +159,44 @@ de los posts llega sin texto. `node dist/sync_fb_groups.js --dry-run --group=<id
 Lo que decide: se prende un consumidor sólo si la muestra clasifica bien y el id de Marketplace
 se confirma en el texto.
 
+## Respuestas a los «busco» (`currency-fb-groups-reply`)
+
+Pedido del dueño, 12/12/2026: «si alguien busca alquiler / comprar un auto usado compartir el
+enlace de cambio uruguay pertinente con los filtros de acuerdo a lo solicitado». Sus tres
+decisiones: **sólo en grupos cuyas reglas lo permiten**, **hasta 10 por día**, texto útil y breve.
+
+- **Qué responde.** Los posts `busco` de las últimas 48 h que el lector de pedidos entiende
+  (`classes/fbgroups/requests.ts`). Alquiler: departamento o barrios de un mismo departamento,
+  dormitorios (mínimo), casa o apartamento y un tope en pesos. Auto: marca, modelo (de una lista de
+  modelos sin ambigüedad: «uno», «rio», «alto» y los Peugeot numéricos necesitan la marca escrita),
+  año mínimo y un tope en dólares. No se responde una estadía corta («alojamiento», «por la noche»,
+  «temporada»), un pedido sin lugar, uno que pide dos cosas, ni servicios alrededor del auto
+  (chofer, repuestos). Un tope en la otra moneda se descarta: los directorios filtran alquileres en
+  pesos y autos en dólares, y el texto del comentario no dice nada que el enlace no muestre.
+- **El enlace** (`links.ts`) usa los parámetros que leen las páginas (`normalizeRentalQuery`,
+  `normalizeCarsQuery`) y lleva `utm_source=facebook&utm_medium=grupos&utm_campaign=respuesta-busco`
+  para medirlo en GA4.
+- **Las reglas.** Antes de comentar en un grupo se leen sus reglas en `/about` (guardadas en su
+  documento de `fbgroups`: `rulesText`, `promoBanned`, `rulesCheckedAt`; se releen si tienen más de
+  un día). La plantilla de Facebook «No publiques promociones ni spam», o reglas que nombran
+  publicidad o enlaces, = no se comenta y el post queda anotado (`status: "rules"`).
+- **El ritmo.** Un comentario por corrida (cada 20 min, 09–20 h de Uruguay), 45–75 min entre uno y
+  otro, ≤ `FB_GROUPS_REPLY_MAX_DAY` (10) por día, uno por grupo por día, nunca dos veces al mismo
+  autor en 30 días ni dos veces al mismo post. Escribe como una persona (una pausa por letra) y
+  confirma buscando el enlace en la página.
+- **Los frenos.** Facebook negando el comentario («no puedes comentar», comentarios desactivados) =
+  respuestas en pausa 72 h (`fbgroupmetas`, `key: reply`) y aviso por Telegram. Un muro (login,
+  checkpoint, «bloqueado temporalmente») = la sesión `backup-1` en pausa 24 h para todos los
+  lectores, igual que en la lectura.
+- **El rastro.** Cada intento en APP DB `fbgroupreplies` (privada, un documento por post: estado,
+  enlace, texto, grupo, huella del autor), cada comentario por Telegram.
+- **El ensayo.** La primera corrida de todas escribe en el cuadro de un post real y no envía; sólo si
+  encontró el cuadro guarda `verifiedAt` en la meta, avisa por Telegram y las siguientes envían. Para
+  volver a ensayar (por ejemplo, si Facebook cambió la página), se borra `verifiedAt`.
+- `--dry-run` lee las reglas y escribe el comentario sin enviarlo (no guarda nada): es la prueba de
+  que encuentra el cuadro. `--force` ignora horario y espaciado (nunca reglas, tope ni pausa).
+  `--post=<id>` sólo ese post. `FB_GROUPS_REPLY_ENABLED=0` en el `.env` del VPS lo apaga.
+
 ## Fases pendientes
 
 | fase | qué | llave |
