@@ -6,7 +6,8 @@ import { classifyPost } from "../../classes/fbgroups/classify";
 import { FB_GROUP_REGISTRY, groupKind } from "../../classes/fbgroups/registry";
 import type { FbGroupPostRaw } from "../../classes/fbgroups/types";
 
-const feed = (JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "feed.json"), "utf8")) as unknown[]).map(blob => JSON.stringify(blob));
+const fixture = (name: string) => (JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", name), "utf8")) as unknown[]).map(blob => JSON.stringify(blob));
+const feed = fixture("feed.json");
 
 const post = (text: string, attachmentTitle: string | null = null): FbGroupPostRaw => ({
   postId: "1", url: null, createdAt: null, authorId: null, groupId: null, text, attachmentTitle, sale: null, marketplaceItemId: null, marketplaceItemFrom: null, itemLinkInText: null, images: [],
@@ -22,6 +23,11 @@ describe("classifyPost", () => {
       "1000000000000004": "busco",
       "1000000000000005": "otro",
     });
+  });
+
+  it("a shared advert in a buy/sell group is a product", () => {
+    const [shared] = extractGroupPosts(fixture("shared.json"));
+    expect(classifyPost(shared, "compraventa").kind).toBe("producto");
   });
 
   it("a request is a request even with a price and a place in it", () => {
