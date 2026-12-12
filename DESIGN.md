@@ -200,6 +200,9 @@ The values below are a copy for reading. The code holds the real ones: the theme
 `app/utils/vuetifyBlueprint.ts`, most of them as Vuetify's Material names (`colors.blue.darken2`
 is `#1976d2`, so a search for the hex finds nothing), and the `--cu-*` tokens in
 `app/assets/css/tokens.css`. A color changes there first and then here.
+`app/tests/unit/designPalette.test.ts` checks that every color below is in the file where it
+lives, and that the copy in `.impeccable/design.json` equals this list. `impeccable doctor` reads
+that copy, since it only searches the CSS files named here.
 
 ### Primary
 
