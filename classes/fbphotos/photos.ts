@@ -23,8 +23,9 @@ export function imageKind(bytes: Buffer): { ext: string; type: string } | null {
   return null;
 }
 
-export const photoName = (itemId: string, bytes: Buffer, ext: string): string =>
-  `fb/${itemId}/${crypto.createHash("sha1").update(bytes).digest("hex").slice(0, 16)}.${ext}`;
+/** `<prefix>/<id>/<sha1 prefix>.<ext>`: `fb` for Marketplace items, `fbg` for group posts. */
+export const photoName = (itemId: string, bytes: Buffer, ext: string, prefix = "fb"): string =>
+  `${prefix}/${itemId}/${crypto.createHash("sha1").update(bytes).digest("hex").slice(0, 16)}.${ext}`;
 
 /** Only Facebook's own CDN: the job never fetches a URL a page could point anywhere. */
 export const isFacebookCdn = (uri: string): boolean => {
@@ -69,18 +70,19 @@ export async function mirrorPhotos(
   bucket: Pick<B2Bucket, "put">,
   previous: readonly StoredPhoto[],
   fetcher: typeof fetch = fetch,
+  options: { prefix?: string; max?: number } = {},
 ): Promise<MirrorResult> {
   const known = new Map(previous.map(photo => [photo.name, photo]));
   const out: StoredPhoto[] = [];
   let failed = 0;
-  for (const photo of photos.filter(candidate => isFacebookCdn(candidate.uri)).slice(0, FB_PHOTOS_MAX_PER_ITEM)) {
+  for (const photo of photos.filter(candidate => isFacebookCdn(candidate.uri)).slice(0, options.max ?? FB_PHOTOS_MAX_PER_ITEM)) {
     const bytes = await download(photo.uri, fetcher);
     const kind = bytes ? imageKind(bytes) : null;
     if (!bytes || !kind) {
       failed++;
       continue;
     }
-    const name = photoName(itemId, bytes, kind.ext);
+    const name = photoName(itemId, bytes, kind.ext, options.prefix);
     if (out.some(stored => stored.name === name)) continue;
     const reused = known.get(name);
     if (reused) {

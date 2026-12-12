@@ -1,0 +1,171 @@
+import fs from "fs";
+import path from "path";
+import { describe, expect, it, vi } from "vitest";
+import { FacebookSessionError } from "../../classes/facebook/browser";
+import { runFbGroups, type FbGroupsDeps } from "../../classes/fbgroups/run";
+import type { GroupState } from "../../classes/fbgroups/plan";
+
+const blobs = (name: string) => (JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", name), "utf8")) as unknown[]).map(blob => JSON.stringify(blob));
+const FEED = blobs("feed.json");
+const JOINS = blobs("joins.json");
+const NOW = new Date("2026-12-12T15:00:00Z");
+const callsOf = (fn: unknown) => (fn as { mock: { calls: unknown[][] } }).mock.calls;
+
+const group = (id: string): GroupState => ({ id, name: id, kind: "alquiler", lastReadAt: "2026-12-12T10:00:00.000Z", postsPerDay: 20, newestPostId: null });
+
+/** Deps where every group page serves `feeds[groupId]` (default: the fixture feed). */
+function deps(over: Partial<FbGroupsDeps> & { groups?: GroupState[]; feeds?: Record<string, string[]>; known?: string[]; meta?: object | null } = {}) {
+  const release = vi.fn();
+  const disconnect = vi.fn();
+  const visited: string[] = [];
+  const store = {
+    loadGroups: vi.fn(async () => over.groups ?? [group("900000000000001")]),
+    saveJoinedGroups: vi.fn(async () => 2),
+    knownPostIds: vi.fn(async () => new Set(over.known ?? [])),
+    findCopyOf: vi.fn(async () => null),
+    photoNeighbours: vi.fn(async () => []),
+    upsertPost: vi.fn(async () => "new" as const),
+    markGroupRead: vi.fn(async () => undefined),
+    readMeta: vi.fn(async () => (over.meta === undefined ? { joinsReadAt: NOW.toISOString(), day: "2026-12-12", pages: 0 } : over.meta)),
+    saveMeta: vi.fn(async () => undefined),
+    prunePosts: vi.fn(async () => ({ deleted: 0, photos: [] })),
+  };
+  const bucket = { put: vi.fn(), remove: vi.fn(async () => undefined) };
+  const base: FbGroupsDeps = {
+    env: { API_ADMIN_TOKEN: "token" },
+    now: () => NOW,
+    sleep: async () => undefined,
+    random: () => 0,
+    log: () => undefined,
+    acquireSeat: async () => ({ instance: { id: "backup-1", cdpUrl: "http://cdp", healthUrl: "", lockDir: "/tmp/x", primary: false }, release }),
+    connect: async () => ({ disconnect }) as never,
+    scroll: vi.fn(async (_browser, url: string, options) => {
+      visited.push(url);
+      const id = /groups\/(\d+)\//.exec(url)?.[1];
+      const texts = url.includes("/groups/joins/") ? JOINS : (over.feeds?.[id!] ?? FEED);
+      texts.forEach(options.onText);
+      return { scrolls: 0, exhausted: true, satisfied: !!options.enough?.(), initial: texts.length };
+    }),
+    store,
+    bucket,
+    mirror: vi.fn(async (postId: string, photos: unknown[]) => ({
+      photos: (photos as unknown[]).map((_, index) => ({ name: `fbg/${postId}/h${index}.jpg`, fileId: "f", width: null, height: null, bytes: 1 })),
+      failed: 0,
+    })) as unknown as FbGroupsDeps["mirror"],
+    pauseInstance: vi.fn(),
+    notify: vi.fn(async () => true),
+    ...over,
+  };
+  return { deps: base, store, release, disconnect, visited, bucket };
+}
+
+describe("runFbGroups", () => {
+  it("reads nothing without the backup-1 seat", async () => {
+    const t = deps({ acquireSeat: async () => null });
+    const summary = await runFbGroups(t.deps, { dryRun: false });
+    expect(summary.note).toMatch(/backup-1/);
+    expect(t.visited).toEqual([]);
+  });
+
+  it("stores a group's posts by kind and copies photos only of what could be published", async () => {
+    const t = deps();
+    const summary = await runFbGroups(t.deps, { dryRun: false });
+    expect(summary).toMatchObject({ groups: 1, posts: 5, newPosts: 5, withItemId: 2 });
+    expect(summary.byKind).toMatchObject({ alquiler: 3, busco: 1, otro: 1 });
+    const mirrored = callsOf(t.deps.mirror).map(call => call[0]);
+    expect(mirrored.sort()).toEqual(["1000000000000001", "1000000000000002", "1000000000000003"]);
+    expect(callsOf(t.deps.mirror)[0]![5]).toEqual({ prefix: "fbg", max: 6 });
+    const stored = callsOf(t.store.upsertPost).map(call => call[0] as Record<string, unknown>);
+    // Never the author's raw id; the photos' hashes come from their stored names.
+    expect(JSON.stringify(stored)).not.toContain("700000000000001");
+    expect(stored.find(doc => doc.postId === "1000000000000001")).toMatchObject({ kind: "alquiler", photoHashes: ["h0", "h1", "h2"], groupIds: ["900000000000001"] });
+    // The link is gone from the sanitized text, but where the item id came from is kept.
+    const linked = stored.find(doc => doc.postId === "1000000000000002")!;
+    expect(String(linked.text)).not.toContain("marketplace/item");
+    expect(linked).toMatchObject({ marketplaceItemFrom: "text", itemLinkInText: "500000000000002" });
+    expect(t.release).toHaveBeenCalled();
+    expect(t.disconnect).toHaveBeenCalled();
+  });
+
+  it("a wall pauses the session for every reader for a day and tells the owner once", async () => {
+    const t = deps({ scroll: vi.fn(async () => { throw new FacebookSessionError("x", "checkpoint"); }) as never });
+    const summary = await runFbGroups(t.deps, { dryRun: false });
+    expect(summary.sessionLost).toBe(true);
+    expect(t.deps.pauseInstance).toHaveBeenCalledWith(expect.objectContaining({ id: "backup-1" }), 24, "checkpoint");
+    expect(t.store.saveMeta).toHaveBeenCalledWith(expect.objectContaining({ pausedUntil: "2026-12-13T15:00:00.000Z" }));
+    expect(t.deps.notify).toHaveBeenCalledTimes(1);
+    expect(t.release).toHaveBeenCalled();
+  });
+
+  it("four empty groups in a row stop the run and pause the job for two hours", async () => {
+    const groups = ["1", "2", "3", "4", "5"].map(n => group(`90000000000000${n}`));
+    const feeds = Object.fromEntries(groups.map(g => [g.id, [] as string[]]));
+    const t = deps({ groups, feeds });
+    const summary = await runFbGroups(t.deps, { dryRun: false });
+    expect(summary.tripped).toBe(true);
+    expect(t.visited).toHaveLength(4);
+    expect(t.store.saveMeta).toHaveBeenCalledWith(expect.objectContaining({ pausedUntil: "2026-12-12T17:00:00.000Z" }));
+  });
+
+  it("stops scrolling where the stored posts begin, and does not copy their photos again", async () => {
+    const t = deps({ known: ["1000000000000001"] });
+    const summary = await runFbGroups(t.deps, { dryRun: false });
+    const options = (t.deps.scroll as ReturnType<typeof vi.fn>).mock.calls[0]![2];
+    expect(options.enough()).toBe(true);
+    expect(summary.newPosts).toBe(4);
+    expect(callsOf(t.deps.mirror).map(call => call[0])).not.toContain("1000000000000001");
+  });
+
+  it("a group whose page does not load is marked read and the run goes on", async () => {
+    const t = deps({ groups: [group("901"), group("902")], feeds: { "902": FEED } });
+    const scroll = t.deps.scroll;
+    t.deps.scroll = vi.fn(async (browser, url: string, options) => {
+      if (url.includes("/groups/901/")) throw new Error("Navigation timeout of 30000 ms exceeded");
+      return scroll(browser, url, options);
+    }) as FbGroupsDeps["scroll"];
+    const summary = await runFbGroups(t.deps, { dryRun: false });
+    expect(summary).toMatchObject({ groups: 1, groupFailures: 1, posts: 5 });
+    // Read now, so it waits its turn again instead of heading every run's list.
+    expect(t.store.markGroupRead).toHaveBeenCalledWith("901", { lastReadAt: NOW.toISOString() });
+  });
+
+  it("three groups in a row that do not load stop the run", async () => {
+    const t = deps({ groups: ["901", "902", "903", "904"].map(group) });
+    t.deps.scroll = vi.fn(async () => { throw new Error("Target closed"); }) as FbGroupsDeps["scroll"];
+    const summary = await runFbGroups(t.deps, { dryRun: false });
+    expect(summary.groupFailures).toBe(3);
+    expect(summary.note).toMatch(/tres grupos seguidos/);
+  });
+
+  it("a database error fails the run, after recording the pages it spent", async () => {
+    const t = deps();
+    t.store.upsertPost.mockRejectedValue(new Error("MongoServerError: not primary"));
+    await expect(runFbGroups(t.deps, { dryRun: false })).rejects.toThrow(/not primary/);
+    expect(t.store.saveMeta).toHaveBeenCalledWith(expect.objectContaining({ pages: 1 }));
+    expect(t.release).toHaveBeenCalled();
+  });
+
+  it("a dry run writes nothing anywhere", async () => {
+    const t = deps({ meta: null });
+    await runFbGroups(t.deps, { dryRun: true });
+    for (const write of [t.store.saveJoinedGroups, t.store.upsertPost, t.store.markGroupRead, t.store.saveMeta, t.store.prunePosts]) expect(write).not.toHaveBeenCalled();
+    expect(t.deps.mirror).not.toHaveBeenCalled();
+    expect(t.bucket.remove).not.toHaveBeenCalled();
+  });
+
+  it("the daily page cap counts the groups page too", async () => {
+    const groups = ["1", "2", "3", "4", "5"].map(n => group(`90000000000000${n}`));
+    const t = deps({ groups, meta: { day: "2026-12-12", pages: 97, joinsReadAt: null } });
+    const summary = await runFbGroups(t.deps, { dryRun: false });
+    expect(t.visited).toHaveLength(3);
+    expect(t.visited[0]).toContain("/groups/joins/");
+    expect(summary.pages).toBe(3);
+    expect(t.store.saveMeta).toHaveBeenCalledWith(expect.objectContaining({ day: "2026-12-12", pages: 100 }));
+  });
+
+  it("does nothing while paused, switched off or out of pages", async () => {
+    expect((await runFbGroups(deps({ meta: { pausedUntil: "2026-12-12T16:00:00.000Z" } }).deps, { dryRun: false })).note).toMatch(/pausa/);
+    expect((await runFbGroups(deps({ env: { FB_GROUPS_ENABLED: "0" } }).deps, { dryRun: false })).note).toMatch(/apagado/);
+    expect((await runFbGroups(deps({ meta: { day: "2026-12-12", pages: 100 } }).deps, { dryRun: false })).note).toMatch(/tope/);
+  });
+});

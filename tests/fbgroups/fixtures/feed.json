@@ -1,0 +1,297 @@
+[
+ {
+  "data": {
+   "node": {
+    "group_feed": {
+     "edges": [
+      {
+       "node": {
+        "__typename": "Story",
+        "id": "S:1000000000000001",
+        "post_id": "1000000000000001",
+        "creation_time": 1765400060,
+        "permalink_url": "https://www.facebook.com/groups/900000000000001/permalink/1000000000000001/",
+        "to": {
+         "__typename": "Group",
+         "id": "900000000000001"
+        },
+        "actors": [
+         {
+          "__typename": "User",
+          "id": "700000000000001",
+          "name": "Persona Inventada Uno",
+          "url": "https://www.facebook.com/profile.php?id=700000000000001"
+         }
+        ],
+        "comet_sections": {
+         "content": {
+          "story": {
+           "message": {
+            "text": "Disponible desde enero, ideal pareja."
+           }
+          }
+         }
+        },
+        "attachments": [
+         {
+          "styles": {
+           "attachment": {
+            "title_with_entities": {
+             "text": "2 dormitorios · 1 baño · Departamento/condominio"
+            },
+            "media": {
+             "photo_image": {
+              "uri": "https://scontent.xx.fbcdn.net/v/t1/a1.jpg?stp=dst-jpg_s960x960&oh=x"
+             }
+            },
+            "all_subattachments": {
+             "count": 3,
+             "nodes": [
+              {
+               "media": {
+                "image": {
+                 "uri": "https://scontent.xx.fbcdn.net/v/t1/a1.jpg?stp=dst-jpg_s960x960&oh=x"
+                }
+               }
+              },
+              {
+               "media": {
+                "image": {
+                 "uri": "https://scontent.xx.fbcdn.net/v/t1/a2.jpg?stp=dst-jpg_s960x960&oh=x"
+                }
+               }
+              },
+              {
+               "media": {
+                "image": {
+                 "uri": "https://scontent.xx.fbcdn.net/v/t1/a3.jpg?stp=dst-jpg_s960x960&oh=x"
+                }
+               }
+              }
+             ]
+            },
+            "target": {
+             "__typename": "GroupCommerceProductItem",
+             "id": "500000000000001",
+             "formatted_price": {
+              "text": "$U27.000"
+             },
+             "location_text": {
+              "text": "Montevideo"
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      },
+      {
+       "node": {
+        "__typename": "Story",
+        "id": "S:1000000000000002",
+        "post_id": "1000000000000002",
+        "creation_time": 1765400120,
+        "permalink_url": "https://www.facebook.com/groups/900000000000001/permalink/1000000000000002/",
+        "to": {
+         "__typename": "Group",
+         "id": "900000000000001"
+        },
+        "actors": [
+         {
+          "__typename": "User",
+          "id": "700000000000002",
+          "name": "Persona Inventada Uno",
+          "url": "https://www.facebook.com/profile.php?id=700000000000002"
+         }
+        ],
+        "comet_sections": {
+         "content": {
+          "story": {
+           "message": {
+            "text": "Lo publiqué acá también https://www.facebook.com/marketplace/item/500000000000002/ consultas por privado"
+           }
+          }
+         }
+        },
+        "attachments": [
+         {
+          "styles": {
+           "attachment": {
+            "title_with_entities": {
+             "text": "1 dormitorio · 1 baño · Departamento/condominio"
+            },
+            "media": {
+             "photo_image": {
+              "uri": "https://scontent.xx.fbcdn.net/v/t1/b1.jpg?stp=dst-jpg_s960x960&oh=x"
+             }
+            },
+            "all_subattachments": {
+             "count": 2,
+             "nodes": [
+              {
+               "media": {
+                "image": {
+                 "uri": "https://scontent.xx.fbcdn.net/v/t1/b1.jpg?stp=dst-jpg_s960x960&oh=x"
+                }
+               }
+              },
+              {
+               "media": {
+                "image": {
+                 "uri": "https://scontent.xx.fbcdn.net/v/t1/b2.jpg?stp=dst-jpg_s960x960&oh=x"
+                }
+               }
+              }
+             ]
+            },
+            "target": {
+             "__typename": "GroupCommerceProductItem",
+             "formatted_price": {
+              "text": "$U19.500"
+             },
+             "location_text": {
+              "text": "Montevideo"
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      },
+      {
+       "node": {
+        "__typename": "Story",
+        "id": "S:1000000000000003",
+        "post_id": "1000000000000003",
+        "creation_time": 1765400180,
+        "permalink_url": "https://www.facebook.com/groups/900000000000001/permalink/1000000000000003/",
+        "to": {
+         "__typename": "Group",
+         "id": "900000000000001"
+        },
+        "actors": [
+         {
+          "__typename": "User",
+          "id": "700000000000003",
+          "name": "Persona Inventada Uno",
+          "url": "https://www.facebook.com/profile.php?id=700000000000003"
+         }
+        ],
+        "comet_sections": {
+         "content": {
+          "story": {
+           "message": {
+            "text": "Alquilo apartamento en Pocitos, 2 dormitorios, 1 baño, 60 m2.\nPrecio $ 28.000 + gastos comunes $ 4.500.\nGarantía ANDA o depósito. Montevideo."
+           }
+          }
+         }
+        },
+        "attachments": [
+         {
+          "styles": {
+           "attachment": {
+            "media": {
+             "photo_image": {
+              "uri": "https://scontent.xx.fbcdn.net/v/t1/c1.jpg?stp=dst-jpg_s960x960&oh=x"
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      },
+      {
+       "node": {
+        "__typename": "Story",
+        "id": "S:1000000000000004",
+        "post_id": "1000000000000004",
+        "creation_time": 1765400240,
+        "permalink_url": "https://www.facebook.com/groups/900000000000001/permalink/1000000000000004/",
+        "to": {
+         "__typename": "Group",
+         "id": "900000000000001"
+        },
+        "actors": [
+         {
+          "__typename": "User",
+          "id": "700000000000004",
+          "name": "Persona Inventada Uno",
+          "url": "https://www.facebook.com/profile.php?id=700000000000004"
+         }
+        ],
+        "comet_sections": {
+         "content": {
+          "story": {
+           "message": {
+            "text": "Busco apartamento 2 dormitorios en Montevideo hasta $ 25.000, con garantía."
+           }
+          }
+         }
+        },
+        "attachments": []
+       }
+      },
+      {
+       "node": {
+        "__typename": "Story",
+        "id": "S:1000000000000005",
+        "post_id": "1000000000000005",
+        "creation_time": 1765400300,
+        "permalink_url": "https://www.facebook.com/groups/900000000000001/permalink/1000000000000005/",
+        "to": {
+         "__typename": "Group",
+         "id": "900000000000001"
+        },
+        "actors": [
+         {
+          "__typename": "User",
+          "id": "700000000000005",
+          "name": "Persona Inventada Uno",
+          "url": "https://www.facebook.com/profile.php?id=700000000000005"
+         }
+        ],
+        "attachments": []
+       }
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "data": {
+   "node": {
+    "__typename": "Story",
+    "id": "S:1000000000000001",
+    "post_id": "1000000000000001",
+    "creation_time": 1765400060,
+    "permalink_url": "https://www.facebook.com/groups/900000000000001/permalink/1000000000000001/",
+    "to": {
+     "__typename": "Group",
+     "id": "900000000000001"
+    },
+    "actors": [
+     {
+      "__typename": "User",
+      "id": "700000000000001",
+      "name": "Persona Inventada Uno",
+      "url": "https://www.facebook.com/profile.php?id=700000000000001"
+     }
+    ],
+    "comet_sections": {
+     "content": {
+      "story": {
+       "message": {
+        "text": "Disponible desde enero, ideal pareja."
+       }
+      }
+     }
+    },
+    "attachments": []
+   }
+  }
+ }
+]

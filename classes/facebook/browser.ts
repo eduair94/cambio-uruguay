@@ -9,7 +9,40 @@
 // for as long as they scroll, so two jobs never scroll the same session at once.
 import type { Browser, HTTPResponse, Page } from "puppeteer-core";
 
-export class FacebookSessionError extends Error {}
+/** Facebook stopped serving the session. `reason`: `login`, `checkpoint` or `block-text:<pattern>`. */
+export class FacebookSessionError extends Error {
+  constructor(message: string, readonly reason: string = "login") {
+    super(message);
+  }
+}
+
+// The notices Facebook writes on an ordinary page when it throttles or restricts a session (ported
+// from trustpilot's FacebookAgent, measured there on 2026-12-06). A redirect is not the only wall:
+// «temporarily blocked» is shown in place, at the page's own URL.
+const BLOCK_TEXT = [
+  /temporalmente bloquead/i,
+  /has ido demasiado r[aá]pido/i,
+  /you(?:'|’)re temporarily blocked/i,
+  /you(?:'|’)re going too fast/i,
+  /it looks like you were misusing/i,
+  /parece que hiciste un uso indebido/i,
+  /tu cuenta (?:est[aá]|fue) (?:restringida|suspendida|inhabilitada)/i,
+  /your account (?:has been|is) (?:restricted|suspended|disabled)/i,
+  /confirma tu identidad|confirm your identity/i,
+];
+
+/** Why Facebook stopped serving this session, or null. `url` is the final URL after redirects. */
+export function facebookBlockReason(url: string, visibleText: string): string | null {
+  let pathname = "";
+  try {
+    pathname = new URL(url).pathname;
+  } catch {
+    pathname = "";
+  }
+  if (/^\/(?:login(?:\.php)?|checkpoint)(?:[/?#]|$)/i.test(pathname)) return pathname.startsWith("/checkpoint") ? "checkpoint" : "login";
+  const hit = BLOCK_TEXT.find(pattern => pattern.test(visibleText));
+  return hit ? `block-text:${hit.source.slice(0, 40)}` : null;
+}
 
 export const FB_ITEM_URL = (id: string): string => `https://www.facebook.com/marketplace/item/${id}/`;
 export const sleep = (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms));
@@ -51,7 +84,29 @@ export async function connectFacebookBrowser(cdpUrl = process.env.FB_PROFILE_CDP
 }
 
 function guard(url: string): void {
-  if (/facebook\.com\/(?:login|checkpoint)|\/login\.php/.test(url)) throw new FacebookSessionError("la sesión de Facebook no es válida");
+  if (/facebook\.com\/(?:login|checkpoint)|\/login\.php/.test(url)) {
+    throw new FacebookSessionError("la sesión de Facebook no es válida", /\/checkpoint/.test(url) ? "checkpoint" : "login");
+  }
+}
+
+/**
+ * What the readers' posts say, left out of the wall check: buy/sell groups pin anti-phishing
+ * warnings in Facebook's own words («confirmá tu identidad», «tu cuenta fue suspendida»), and one
+ * of them would pause the session for every reader, on every read of that group.
+ */
+const USER_CONTENT = "[role=\"feed\"], [role=\"article\"]";
+
+/** The block notices a page writes in place (no redirect), outside the posts: throws when one is there. */
+async function guardText(page: Page): Promise<void> {
+  const text = String(await page.evaluate((skip: string) => {
+    const body = document.body;
+    if (!body) return "";
+    const copy = body.cloneNode(true) as HTMLElement;
+    copy.querySelectorAll(skip).forEach(node => node.remove());
+    return (copy.textContent || "").replace(/\s+/g, " ").slice(0, 4_000);
+  }, USER_CONTENT).catch(() => ""));
+  const reason = facebookBlockReason(page.url(), text);
+  if (reason) throw new FacebookSessionError("Facebook frenó la sesión", reason);
 }
 
 /**
@@ -100,6 +155,10 @@ export interface FacebookListScroll {
    * stop scrolling there, reported as `satisfied`, not `exhausted`.
    */
   enough?: () => boolean;
+  /** What the page shows once its list is there. Default: a Marketplace item link. */
+  readySelector?: string;
+  /** Read the page's text after loading and after the last scroll, and stop on a block notice. */
+  checkBlock?: boolean;
 }
 
 /**
@@ -133,8 +192,9 @@ export async function scrollFacebookList(
     await page.bringToFront().catch(() => undefined);
     await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45_000 });
     guard(page.url());
-    await page.waitForSelector("a[href*=\"/marketplace/item/\"]", { timeout: 30_000 }).catch(() => null);
+    await page.waitForSelector(options.readySelector ?? "a[href*=\"/marketplace/item/\"]", { timeout: 30_000 }).catch(() => null);
     guard(page.url());
+    if (options.checkBlock) await guardText(page);
     const embedded = (await page.evaluate(() =>
       Array.from(document.querySelectorAll("script[type=\"application/json\"]")).map(node => node.textContent || ""),
     )) as string[];
@@ -161,6 +221,7 @@ export async function scrollFacebookList(
       satisfied = !!options.enough?.();
     }
     guard(page.url());
+    if (options.checkBlock) await guardText(page);
     await Promise.all(pending.splice(0));
     return { scrolls, exhausted: !satisfied && stagnant >= options.stagnantRounds, satisfied, initial };
   } finally {

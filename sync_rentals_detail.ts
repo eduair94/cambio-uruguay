@@ -20,7 +20,7 @@ import "./sentry_job";
 import "dotenv/config";
 import { appConnection, appDbConfigured } from "./classes/appdb";
 import { FB_ITEM_URL, FacebookSessionError, connectFacebookBrowser, readFacebookPageTexts, sleep } from "./classes/facebook/browser";
-import { firstUsableFacebookInstance } from "./classes/facebook/instances";
+import { FACEBOOK_SESSION_PAUSE_HOURS, firstUsableFacebookInstance, pauseFacebookInstance } from "./classes/facebook/instances";
 import type { RentalFacebookDetailDocument } from "./classes/models/RentalFacebookDetail";
 import { areaLocator } from "./classes/propertyzones/geo";
 import { INE_DISPLAY_NAMES } from "./classes/propertyzones/names";
@@ -118,6 +118,8 @@ async function main(): Promise<void> {
     }
   } catch (error) {
     if (error instanceof FacebookSessionError) {
+      // Every reader of this session stops, not only this one.
+      pauseFacebookInstance(instance, FACEBOOK_SESSION_PAUSE_HOURS, error.reason);
       summary.sessionLost = true;
       summary.note = error.message;
     } else {

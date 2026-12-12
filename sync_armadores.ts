@@ -24,7 +24,7 @@ import { mlEntry, readMlServices } from "./classes/armadores/sources/mercadolibr
 import { FACEBOOK_DETAIL_REREAD_DAYS, loadArmadores, loadFacebookDetails, saveArmadores, saveFacebookDetails } from "./classes/armadores/store";
 import { ARMADORES_KEY, GOOGLE_EVERY_DAYS, type ArmadorEntry, type ArmadorSnapshot, type ArmadorSource } from "./classes/armadores/types";
 import { FB_ITEM_URL, FacebookSessionError, connectFacebookBrowser, readFacebookPageTexts, sleep } from "./classes/facebook/browser";
-import { acquireFacebookSeat, facebookAnySessionOk } from "./classes/facebook/instances";
+import { FACEBOOK_SESSION_PAUSE_HOURS, acquireFacebookSeat, facebookAnySessionOk, pauseFacebookInstance } from "./classes/facebook/instances";
 import { readMarketplaceSearches } from "./classes/facebook/search";
 import type { ArmadorFacebookDetailDocument } from "./classes/models/ArmadorFacebookDetail";
 import { areaLocator } from "./classes/propertyzones/geo";
@@ -129,7 +129,9 @@ async function readFacebookDetails(cards: FacebookCardLike[], day: string, dryRu
         await sleep(number("ARMADORES_FB_DETAIL_GAP_MS", 6_000));
       }
     } catch (error) {
-      if (!(error instanceof FacebookSessionError)) console.warn(`[armadores] fichas: ${String((error as Error)?.name || "Error")}`);
+      // A lost session stops every reader of it, not only this one.
+      if (error instanceof FacebookSessionError) pauseFacebookInstance(seat.instance, FACEBOOK_SESSION_PAUSE_HOURS, error.reason);
+      else console.warn(`[armadores] fichas: ${String((error as Error)?.name || "Error")}`);
     } finally {
       browser.disconnect();
     }

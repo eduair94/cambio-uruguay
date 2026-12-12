@@ -407,6 +407,16 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Lee los grupos de Facebook de los que es miembro la sesión backup-1 (la única que se unió) y
+      // guarda sus posts clasificados en la colección privada fbgroupposts. No publica nada. FB_GRUPOS.md.
+      name: "currency-fb-groups",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_fb_groups.js",
+      cron_restart: "35 11-23/2 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Medidor de uso de la API (claves de empresas, classes/apikeys/): copia el hash de Redis de
       // ayer y de hoy a Mongo `api_usage_days` y anota el último uso de cada clave. Fuera de la API
       // porque currency-server es cluster ×2 y nada programado puede vivir adentro.

@@ -1,0 +1,37 @@
+[
+ {
+  "data": {
+   "viewer": {
+    "groups": {
+     "edges": [
+      {
+       "node": {
+        "__typename": "Group",
+        "id": "900000000000001",
+        "name": "Grupo Inventado Alquileres",
+        "viewer_join_state": "MEMBER",
+        "url": "https://www.facebook.com/groups/900000000000001/"
+       }
+      },
+      {
+       "node": {
+        "__typename": "Group",
+        "id": "900000000000002",
+        "name": "Grupo Inventado Compra Venta",
+        "viewer_join_state": "MEMBER"
+       }
+      },
+      {
+       "node": {
+        "__typename": "Group",
+        "id": "900000000000003",
+        "name": "Sugerido Inventado",
+        "viewer_join_state": "CAN_JOIN"
+       }
+      }
+     ]
+    }
+   }
+  }
+ }
+]

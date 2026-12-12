@@ -11,7 +11,7 @@
 // were first read more than 2 h after they were published.
 import type { Browser } from "puppeteer-core";
 import { FacebookSessionError, connectFacebookBrowser, readFacebookPageTexts, scrollFacebookList, sleep } from "../../facebook/browser";
-import { acquireFacebookSeat, type FacebookSeat } from "../../facebook/instances";
+import { FACEBOOK_SESSION_PAUSE_HOURS, acquireFacebookSeat, pauseFacebookInstance, type FacebookSeat } from "../../facebook/instances";
 import type { ReleaseFacebookProfile } from "../../facebook/lock";
 import { FACEBOOK_BUSY_NOTE, marketplaceListUrl, type MarketplaceSearch } from "../../facebook/search";
 import { FB_VEHICLES_CATEGORY, fbCardsFromText, fbItemFromTexts, type FbCard, type FbItem } from "./facebook";
@@ -257,6 +257,8 @@ export async function readFacebookVehicles(options: {
     }
   } catch (error) {
     if (error instanceof FacebookSessionError) {
+      // Every reader of this session stops, not only this one.
+      pauseFacebookInstance(seat.instance, FACEBOOK_SESSION_PAUSE_HOURS, error.reason);
       result.sessionLost = true;
       result.note = error.message;
     } else {
