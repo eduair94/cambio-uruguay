@@ -59,6 +59,24 @@ describe("classifyPost", () => {
     expect(result.category).toBeTruthy();
   });
 
+  it("anything offered for a price in a selling post is a product, with no category", () => {
+    // Measured posts of 2026-12-12 that the first rules left as `otro`.
+    expect(classifyPost(post("mesa rectangular de vidrio con estructura de aluminio medida ; 1.25 x 68 $1300"), "compraventa")).toMatchObject({ kind: "producto", reason: "precio en un aviso de venta" });
+    expect(classifyPost(post("farol $500 extensible $500 lampara de techo colgante $500 jabonera $250"), "compraventa").kind).toBe("producto");
+    expect(classifyPost(post("Pack de limpieza económico!!! $990 realizamos envíos"), "mixto").kind).toBe("producto");
+    expect(classifyPost(post("Vendo bicicleta rodado 26, 1500 pesos"), "mixto").kind).toBe("producto");
+    expect(classifyPost(post("Campera de cuero"), "mixto").kind).toBe("otro");
+  });
+
+  it("a shared Marketplace item with a price is a product", () => {
+    expect(classifyPost({ ...post("", "Sillón 3 cuerpos"), sale: { priceText: "$5.000", location: "Montevideo" } }, "mixto").kind).toBe("producto");
+  });
+
+  it("a price alone, outside a buy-and-sell group and without a selling word, is not an advert", () => {
+    expect(classifyPost(post("La entrada al recital está $1200, ¿alguien va?"), "mixto").kind).toBe("otro");
+    expect(classifyPost(post("Busco heladera usada hasta $5000"), "compraventa").kind).toBe("busco");
+  });
+
   it("never turns an unrecognised post into an advert because of its group", () => {
     expect(classifyPost(post("Buen día a todos, ¿alguien sabe de una mudadora?"), "alquiler").kind).toBe("otro");
     expect(classifyPost(post("Buen día a todos"), "compraventa").kind).toBe("otro");
@@ -87,5 +105,8 @@ describe("groupKind", () => {
     expect(groupKind("999", "Alquileres zona este")).toBe("alquiler");
     expect(groupKind("999", "Autos usados Uruguay")).toBe("autos");
     expect(groupKind("999", "Vecinos del barrio")).toBe("mixto");
+    // Measured on 2026-12-12: the busiest selling group was read as mixed.
+    expect(groupKind("999", "Vende Manga Piedras Blancas y Curva de Maroñas")).toBe("compraventa");
+    expect(groupKind("999", "Punta de rieles ventas y tranzas")).toBe("compraventa");
   });
 });

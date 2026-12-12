@@ -101,6 +101,6 @@ export function groupKind(id: string, name: string): FbGroupKind {
   const words = fold(name);
   if (/alquil|arriend/.test(words)) return "alquiler";
   if (/\b(autos?|motos?|camionetas?|vehiculos?)\b/.test(words)) return "autos";
-  if (/\b(?:compras?|ventas?|vendo|feria|usados?|compraventa)\b/.test(words)) return "compraventa";
+  if (/\b(?:compras?|ventas?|vend[eo]|venden|vendemos|feria|usados?|compraventa|tranzas?|trueques?|remates?|ofertas?|segunda mano)\b/.test(words)) return "compraventa";
   return "mixto";
 }

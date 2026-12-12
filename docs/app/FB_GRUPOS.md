@@ -21,10 +21,18 @@ Cada corrida (`35 11-23/2 * * *`, cada dos horas de día):
 
 1. Una vez por día lee la lista de grupos a los que pertenece la cuenta (`/groups/joins/`) y la
    guarda en `fbgroups`. Los grupos que todavía no aceptaron la solicitud no se leen.
-2. Elige hasta `FB_GROUPS_PER_RUN` (12) grupos: primero los nunca leídos, después los más
-   atrasados según cuánto publican (horas desde la última lectura × posts por día).
-3. En cada grupo, hasta `FB_GROUPS_SCROLLS` (3) desplazamientos del feed, cortando en cuanto
-   aparece un post ya guardado. Entre grupo y grupo espera entre 6 y 12 s.
+2. Elige hasta `FB_GROUPS_PER_RUN` (12) grupos: primero los nunca leídos (los de compraventa,
+   alquiler y autos antes que el resto), después los más atrasados según cuánto publican y **qué
+   rinden** (horas desde la última lectura × posts por día × peso, `plan.ts::yieldWeight`). La
+   cuenta es el perfil real del dueño y está también en grupos que no venden nada: el 12/12/2026
+   eran 80 de sus 100 grupos (gatos, series, debates), y 354 de los 373 posts guardados eran `otro`
+   porque la rotación los leía tanto como a los de compraventa. Un grupo de compraventa, alquiler o
+   autos pesa 1; cualquier otro, después de dos lecturas, pesa lo que dicen sus posts guardados
+   (0,3 + la porción de avisos y pedidos, tope 1) y **0,1 si no trajo ninguno** — nunca cero, así
+   un grupo de barrio que empieza a vender vuelve solo.
+3. En cada grupo, hasta `FB_GROUPS_SCROLLS` (3) desplazamientos del feed —`FB_GROUPS_SCROLLS_USEFUL`
+   (6) en los que rinden—, cortando en cuanto aparece un post ya guardado. Entre grupo y grupo
+   espera entre 6 y 12 s.
 4. Lee los posts del GraphQL que la propia página baja (`classes/facebook/groupPosts.ts`), nunca
    del HTML: texto, fecha, adjunto de Marketplace (título, precio, id del artículo) y fotos.
 
@@ -35,6 +43,7 @@ Cada corrida (`35 11-23/2 * * *`, cada dos horas de día):
 | grupos por corrida | 12 | `FB_GROUPS_PER_RUN` |
 | páginas por día (la lista de grupos cuenta) | 100 | `FB_GROUPS_MAX_DAY` |
 | desplazamientos por grupo | 3 | `FB_GROUPS_SCROLLS` |
+| desplazamientos en un grupo que rinde | 6 | `FB_GROUPS_SCROLLS_USEFUL` |
 | reloj por corrida | 25 min | `FB_GROUPS_MINUTES` |
 | espera entre grupos | 6–12 s | — |
 
@@ -78,9 +87,18 @@ Reglas, precisión sobre recall, sin modelo de lenguaje (`classes/fbgroups/class
 orden: `busco` (un pedido trae precio y lugar, por eso va primero), `alquiler` y
 `vivienda-venta` (título de vivienda de Marketplace o el lector de leyendas de alquileres),
 `auto` y `moto` (año con km o palabra de auto; cilindrada o tipo con palabra de moto), `producto`
-con su categoría del registro de equipar, movilidad o cortadoras, y `otro`. El tipo del grupo
-(`classes/fbgroups/registry.ts`) sólo desempata; nunca convierte en aviso un post que ninguna regla
-reconoce.
+con su categoría del registro de equipar, movilidad o cortadoras, **`producto` sin categoría**
+(un artículo compartido de Marketplace con precio, o un precio escrito —«$1300», «U$S 150», «1500
+pesos»— con una palabra de venta, una señal de vendedor como «envíos» o «consultas», o en un grupo
+de compraventa: «mesa de vidrio $1300», medido el 12/12) y `otro`. Un número suelto nunca es un
+precio (años, km, teléfonos y medidas también lo son). El tipo del grupo
+(`classes/fbgroups/registry.ts`, por su id o por su nombre: «vende», «tranza», «remate» también son
+compraventa) sólo desempata; nunca convierte en aviso un post sin ninguna señal.
+
+Cuando cambian las reglas se sube `CLASSIFY_VERSION` y la corrida siguiente **reclasifica todo lo
+guardado** antes de leer (`reclassified` en el resumen): un post conserva los campos de su primera
+lectura, y sin esto una regla mejor sólo alcanzaría a los nuevos y el peso de cada grupo quedaría
+semanas atrás.
 
 ## Colecciones (APP DB, privadas)
 
@@ -112,7 +130,10 @@ reconoce.
 ## Apagarlo
 
 `FB_GROUPS_ENABLED=0` en el `.env` del VPS (por CI, como todo cambio de producción). `--dry-run`
-lee sin escribir ni pausar nada salvo ante un muro.
+lee sin escribir ni pausar nada salvo ante un muro. Con él, `--group=<id>` lee ese grupo en lugar
+de los dos primeros y `--dump` guarda lo que Facebook mandó de cada página en
+`.scratch/fb-groups-dump/<grupo>-<hora>.json` (ignorado por git): es cómo se mira por qué la mitad
+de los posts llega sin texto. `node dist/sync_fb_groups.js --dry-run --group=<id> --dump`.
 
 ## La semana de medición
 

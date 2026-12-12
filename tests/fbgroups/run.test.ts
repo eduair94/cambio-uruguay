@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { describe, expect, it, vi } from "vitest";
 import { FacebookSessionError } from "../../classes/facebook/browser";
+import { CLASSIFY_VERSION } from "../../classes/fbgroups/classify";
 import { runFbGroups, type FbGroupsDeps } from "../../classes/fbgroups/run";
 import type { GroupState } from "../../classes/fbgroups/plan";
 
@@ -27,9 +28,10 @@ function deps(over: Partial<FbGroupsDeps> & { groups?: GroupState[]; feeds?: Rec
     photoNeighbours: vi.fn(async () => []),
     upsertPost: vi.fn(async () => "new" as const),
     markGroupRead: vi.fn(async () => undefined),
-    readMeta: vi.fn(async () => (over.meta === undefined ? { joinsReadAt: NOW.toISOString(), day: "2026-12-12", pages: 0 } : over.meta)),
+    readMeta: vi.fn(async () => (over.meta === undefined ? { joinsReadAt: NOW.toISOString(), day: "2026-12-12", pages: 0, classifyVersion: CLASSIFY_VERSION } : over.meta)),
     saveMeta: vi.fn(async () => undefined),
     prunePosts: vi.fn(async () => ({ deleted: 0, photos: [] })),
+    reclassifyPosts: vi.fn(async () => 0),
   };
   const bucket = { put: vi.fn(), remove: vi.fn(async () => undefined) };
   const base: FbGroupsDeps = {
@@ -59,6 +61,39 @@ function deps(over: Partial<FbGroupsDeps> & { groups?: GroupState[]; feeds?: Rec
   };
   return { deps: base, store, release, disconnect, visited, bucket };
 }
+
+describe("runFbGroups: rules and raw pages", () => {
+  it("sorts the stored posts again once when the rules changed, before reading", async () => {
+    const t = deps({ meta: { joinsReadAt: NOW.toISOString(), day: "2026-12-12", pages: 0, classifyVersion: 1 } });
+    t.store.reclassifyPosts.mockResolvedValueOnce(40);
+    const summary = await runFbGroups(t.deps, { dryRun: false });
+    expect(summary.reclassified).toBe(40);
+    expect(t.store.saveMeta).toHaveBeenCalledWith({ classifyVersion: CLASSIFY_VERSION });
+    expect(t.store.reclassifyPosts.mock.invocationCallOrder[0]!).toBeLessThan(t.store.loadGroups.mock.invocationCallOrder[0]!);
+  });
+
+  it("does not sort again when the stored posts carry the current rules", async () => {
+    const t = deps({ meta: { joinsReadAt: NOW.toISOString(), day: "2026-12-12", pages: 0, classifyVersion: CLASSIFY_VERSION } });
+    await runFbGroups(t.deps, { dryRun: false });
+    expect(t.store.reclassifyPosts).not.toHaveBeenCalled();
+  });
+
+  it("scrolls a selling group deeper than the base", async () => {
+    const t = deps();
+    await runFbGroups(t.deps, { dryRun: false });
+    const groupCall = callsOf(t.deps.scroll).find(call => String(call[1]).includes("/groups/9"))!;
+    expect((groupCall[2] as { maxScrolls: number }).maxScrolls).toBe(6);
+  });
+
+  it("a dry run with --group reads that group and hands its raw texts to --dump", async () => {
+    const writeDump = vi.fn();
+    const t = deps({ writeDump });
+    await runFbGroups(t.deps, { dryRun: true, group: "777777777777", dump: true });
+    expect(t.visited.filter(url => !url.includes("/joins/"))).toEqual(["https://www.facebook.com/groups/777777777777/?sorting_setting=CHRONOLOGICAL"]);
+    expect(writeDump).toHaveBeenCalledWith("777777777777", FEED);
+    expect(t.store.reclassifyPosts).not.toHaveBeenCalled();
+  });
+});
 
 describe("runFbGroups", () => {
   it("reads nothing without the backup-1 seat", async () => {

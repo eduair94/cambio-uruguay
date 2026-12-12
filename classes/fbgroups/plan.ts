@@ -11,18 +11,50 @@ export interface GroupState {
   lastReadAt: string | null;
   postsPerDay: number | null;
   newestPostId: string | null;
+  /** Times the group was read. Absent = unknown (counted as never measured). */
+  reads?: number;
+  /** Stored posts of the group, and how many of them are adverts or requests (not `otro`). */
+  stored?: number;
+  useful?: number;
 }
 
 /** A group nobody has measured yet is assumed this busy. */
 const DEFAULT_POSTS_PER_DAY = 10;
+/** Reads after which a group's yield is believed: before that, every group gets the benefit of the doubt. */
+const MEASURED_AFTER_READS = 2;
+/** A measured group that never brought an advert: read about once every ten turns of a buy-and-sell one. */
+const BARREN_WEIGHT = 0.1;
 
-function score(group: GroupState, now: Date): number {
-  if (!group.lastReadAt) return Number.POSITIVE_INFINITY;
-  const hours = Math.max(0, (now.getTime() - Date.parse(group.lastReadAt)) / 3_600_000);
-  return hours * (1 + Math.min(group.postsPerDay ?? DEFAULT_POSTS_PER_DAY, 100) / 10);
+/** The groups whose posts are adverts by design: read at full weight whatever their measured yield. */
+const SELLING_KINDS = new Set<FbGroupKind>(["alquiler", "autos", "compraventa"]);
+
+/**
+ * How much of a group's feed is worth reading. The session also belongs to groups that have nothing
+ * to do with buying and selling (measured 2026-12-12: 80 of its 100 groups, and 354 of 373 stored
+ * posts were `otro`); reading them at the same rate spent most of every run on pet photos and TV
+ * series. A buy-and-sell group weighs 1; any other weighs what its stored posts say once it was read
+ * twice: never zero, so a neighbourhood group that starts selling comes back.
+ */
+export function yieldWeight(group: GroupState): number {
+  if (SELLING_KINDS.has(group.kind)) return 1;
+  if ((group.reads ?? 0) < MEASURED_AFTER_READS || !group.stored) return 1;
+  const share = (group.useful ?? 0) / group.stored;
+  return share > 0 ? Math.min(1, 0.3 + share) : BARREN_WEIGHT;
 }
 
-/** The `n` groups that most need a read: time since the last one, weighted by how busy each is. */
+function score(group: GroupState, now: Date): number {
+  // Never read: first, buy-and-sell groups before the rest.
+  if (!group.lastReadAt) return Number.MAX_SAFE_INTEGER - (SELLING_KINDS.has(group.kind) ? 0 : 1);
+  const hours = Math.max(0, (now.getTime() - Date.parse(group.lastReadAt)) / 3_600_000);
+  return hours * (1 + Math.min(group.postsPerDay ?? DEFAULT_POSTS_PER_DAY, 100) / 10) * yieldWeight(group);
+}
+
+/** How deep to scroll a group: further where its posts are adverts (a newest-first read stops at the first known post anyway). */
+export function scrollsFor(group: GroupState, base: number, productive: number): number {
+  return yieldWeight(group) >= 1 && (SELLING_KINDS.has(group.kind) || (group.useful ?? 0) > 0) ? Math.max(base, productive) : base;
+}
+
+/** The `n` groups that most need a read: time since the last one, weighted by how busy each is and by what it yields. */
 export function pickGroups(groups: readonly GroupState[], now: Date, n: number): GroupState[] {
   if (n <= 0) return [];
   return [...groups]

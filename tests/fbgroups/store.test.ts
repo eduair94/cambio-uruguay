@@ -86,7 +86,7 @@ let store: typeof import("../../classes/fbgroups/store");
 beforeAll(async () => {
   store = await import("../../classes/fbgroups/store");
 });
-import type { FbGroupPostDocument } from "../../classes/fbgroups/types";
+import type { FbGroupKind, FbGroupPostDocument, FbGroupPostRaw, FbPostClass } from "../../classes/fbgroups/types";
 
 const doc = (over: Partial<FbGroupPostDocument>): FbGroupPostDocument => ({
   postId: "p1", groupIds: ["g1"], groupKind: "alquiler", url: null, createdAt: null, firstSeen: "", lastSeen: "", authorKey: "k1",
@@ -169,6 +169,33 @@ describe("the reads of a group", () => {
     const loaded = (await store.loadGroups()).map(group => group.id);
     expect(loaded).toContain("911");
     expect(loaded).not.toContain("910");
+  });
+});
+
+describe("what each group yields", () => {
+  it("counts a group's stored posts and those that are not `otro`, for every group a post was seen in", async () => {
+    await store.saveJoinedGroups([{ id: "920", name: "Vecinos del km 16", joinState: "MEMBER" }, { id: "921", name: "Gatos", joinState: "MEMBER" }], new Date());
+    await store.upsertPost(doc({ postId: "y1", groupIds: ["920"], kind: "producto" }), new Date());
+    await store.upsertPost(doc({ postId: "y2", groupIds: ["920", "921"], kind: "otro" }), new Date());
+    const loaded = Object.fromEntries((await store.loadGroups()).map(group => [group.id, [group.stored, group.useful]]));
+    expect(loaded["920"]).toEqual([2, 1]);
+    expect(loaded["921"]).toEqual([1, 0]);
+  });
+
+  it("sorts stored posts again with new rules and says how many changed kind", async () => {
+    await store.upsertPost(doc({ postId: "r1", groupKind: "compraventa", text: "mesa de vidrio $1300", kind: "otro", kindReason: "ninguna regla" }), new Date());
+    await store.upsertPost(doc({ postId: "r2", groupKind: "compraventa", text: "Buen día a todos", kind: "otro", kindReason: "ninguna regla" }), new Date());
+    // The rules themselves are classify.test.ts's: here, one that sees a price, and what it is handed.
+    const seen: Array<[string | null, string]> = [];
+    const rules = (post: FbGroupPostRaw, kind: FbGroupKind): FbPostClass => {
+      seen.push([post.text, kind]);
+      return post.text?.includes("$") ? { kind: "producto", reason: "precio" } : { kind: "otro", reason: "ninguna regla" };
+    };
+    expect(await store.reclassifyPosts(rules)).toBe(1);
+    expect(seen).toContainEqual(["mesa de vidrio $1300", "compraventa"]);
+    expect(posts.docs.find(item => item.postId === "r1")).toMatchObject({ kind: "producto", kindReason: "precio", category: null });
+    expect(posts.docs.find(item => item.postId === "r2")).toMatchObject({ kind: "otro", kindReason: "ninguna regla" });
+    expect(await store.reclassifyPosts(rules)).toBe(0);
   });
 });
 

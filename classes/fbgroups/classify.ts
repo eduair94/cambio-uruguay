@@ -37,6 +37,14 @@ const MOTO_WORD = /\b(?:moto|motos|motocicleta|scooter|ciclomotor|cuatriciclo)\b
  */
 const MOTO_ONLY_BRAND = /\b(?:yamaha|kawasaki|bajaj|yumbo|winner|baccio|vince|keeway|zanella|motomel|mondial|ktm|royal enfield|harley|ducati|benelli|gilera|corven|kymco|husqvarna|triumph|piaggio|vespa|tvs)\b/;
 
+/**
+ * A price as group sellers write it: «$1300», «$ 9.000», «U$S 150», «usd 80», «1500 pesos». A bare
+ * number is not one (years, km, phone numbers, sizes all are bare numbers).
+ */
+const PRICE = /(?:\bu\$s|\bus\$|\bu\$d|\busd|\$)\s?\d|\b\d[\d.,]*\s?(?:pesos|dolares|usd)\b/;
+/** What a seller writes around a price besides «vendo»: the selling words of a buy-and-sell group. */
+const SELLING_HINT = /\b(?:envios?|enviamos|disponibles?|liquido|liquidamos|oferta|ofertas|consult[ae]s?|precio|impecable|como nuevo|nuevo sin uso|retirar en|retiro en|entrega en|tranzo|permuto)\b/;
+
 function rentalLike(lines: string[], text: string, title: string | null): boolean {
   if (title && HOME_TITLE.test(title)) return true;
   return parseCaption(lines, hashtagsIn(text)).rejected === null;
@@ -52,6 +60,12 @@ function vehicleKind(text: string, title: string): "auto" | "moto" | null {
   if (dated && (kmFromText(text) !== null || CAR_WORD.test(words))) return "auto";
   return null;
 }
+
+/**
+ * Bump on every rule change: the next run sorts every stored post again (store.reclassifyPosts).
+ * 2 (2026-12-12): anything offered for a price in a selling post is a `producto`.
+ */
+export const CLASSIFY_VERSION = 2;
 
 export function classifyPost(post: FbGroupPostRaw, groupKind: FbGroupKind): FbPostClass {
   const title = (post.attachmentTitle ?? "").trim();
@@ -79,5 +93,12 @@ export function classifyPost(post: FbGroupPostRaw, groupKind: FbGroupKind): FbPo
   const category = categoryFor(firstLine, body, RETAIL);
   if (category) return { kind: "producto", reason: `categoría ${category.key}`, category: category.key };
   if (home) return { kind: "alquiler", reason: "leyenda de alquiler" };
+  // Anything else offered for a price: what most buy-and-sell posts are («mesa de vidrio $1300»,
+  // «farol $500, lámpara $500»). No category (the retail directories take it only once they
+  // recognise it); the price has to come with a reason to read it as a sale, never on its own.
+  if (post.sale?.priceText) return { kind: "producto", reason: "aviso de Marketplace con precio" };
+  if (PRICE.test(folded) && (SELLS.test(folded) || SELLING_HINT.test(folded) || groupKind === "compraventa")) {
+    return { kind: "producto", reason: "precio en un aviso de venta" };
+  }
   return { kind: "otro", reason: "ninguna regla" };
 }
