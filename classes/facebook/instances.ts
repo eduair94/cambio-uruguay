@@ -141,7 +141,11 @@ export function pauseFacebookInstance(instance: Pick<FacebookInstance, "lockDir"
     const until = new Date(now.getTime() + hours * 3_600_000);
     const current = facebookInstancePausedUntil(instance, now);
     if (current && Date.parse(current) >= until.getTime()) return;
-    fs.writeFileSync(facebookPauseFile(instance), JSON.stringify({ until: until.toISOString(), reason: reason.slice(0, 80), at: now.toISOString() }));
+    // Whole or nothing: a reader that opens it mid-write must not take half a file for no pause.
+    const file = facebookPauseFile(instance);
+    const temporary = `${file}.${process.pid}.tmp`;
+    fs.writeFileSync(temporary, JSON.stringify({ until: until.toISOString(), reason: reason.slice(0, 80), at: now.toISOString() }));
+    fs.renameSync(temporary, file);
   } catch {
     // The run that saw the wall stops anyway.
   }

@@ -1,7 +1,7 @@
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   acquireFacebookSeat, facebookAnySessionOk, facebookInstanceOrder, facebookInstancePausedUntil, facebookInstanceUsable, facebookInstances,
   facebookPauseFile, firstUsableFacebookInstance, pauseFacebookInstance, usableFacebookInstances, type FacebookInstance,
@@ -236,6 +236,14 @@ describe("the shared pause of a session", () => {
     seat!.release();
     expect(facebookPauseFile(seat!.instance!)).toBe(`${seat!.instance!.lockDir}.paused-until`);
     expect(fs.existsSync(facebookPauseFile(seat!.instance!))).toBe(true);
+  });
+
+  it("writes the pause whole (a temporary file renamed), so a reader never sees half of it", () => {
+    const rename = vi.spyOn(fs, "renameSync");
+    pauseFacebookInstance(instance("backup-1"), 6, "login");
+    expect(rename).toHaveBeenCalledWith(expect.stringContaining(".tmp"), facebookPauseFile(instance("backup-1")));
+    rename.mockRestore();
+    expect(facebookInstancePausedUntil(instance("backup-1"))).not.toBeNull();
   });
 
   it("does nothing for a seat without an instance and reads an unreadable file as no pause", () => {

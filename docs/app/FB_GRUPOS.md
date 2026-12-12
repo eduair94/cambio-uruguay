@@ -56,6 +56,22 @@ Cada corrida (`35 11-23/2 * * *`, cada dos horas de día):
   `tests/facebook/session_pause_writers.test.ts`: un lector nuevo que atrape `FacebookSessionError`
   sin pausar pone la CI en rojo.
 
+### Levantar una pausa
+
+Cuando el dueño ya devolvió la sesión (inició sesión de nuevo o pasó la verificación), la pausa se
+puede levantar antes de que venza. Son dos marcas distintas:
+
+- **La de la sesión**, que frena a TODOS los lectores: el archivo junto al candado de esa
+  instancia. En el VPS, con el directorio por defecto, `/tmp/cambio-facebook-profile.lock-backup-1.paused-until`
+  para `backup-1` y `/tmp/cambio-facebook-profile.lock.paused-until` para la principal
+  (`FB_PROFILE_LOCK_DIR` cambia la base). Borrar el archivo la levanta; adentro dice hasta cuándo y
+  por qué (`{ until, reason, at }`).
+- **La propia del job**: `pausedUntil` en `fbgroupmetas` (`key: state`), la que ponen los cuatro
+  grupos vacíos seguidos. Vence sola en 2 h.
+
+No es un deploy ni toca código: es la misma marca que el job escribe y vence sola. Levantarla con la
+sesión todavía caída sólo hace que el próximo lector vuelva a ver el muro y la ponga otra vez.
+
 ## Qué es cada post
 
 Reglas, precisión sobre recall, sin modelo de lenguaje (`classes/fbgroups/classify.ts`), en este
