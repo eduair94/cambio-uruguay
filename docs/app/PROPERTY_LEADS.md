@@ -7,10 +7,12 @@ combustible, carrocería, vendedor) y su fuente es `carcontacts` (`advert_text`,
 
 ## Mercado Libre en viviendas
 
-`currency-ml-contacts-properties` usa la misma sesión del dueño para los avisos de vivienda de ML
-(`--vertical=properties`), con el cupo diario que también gasta la mesa de autos: por eso corre 20
-minutos después y salta lo que ya tiene cualquier número (InfoCasas primero). Lo revelado entra como
-origen «Mercado Libre» y se filtra como cualquier otro. Es un goteo, no un barrido.
+`currency-ml-contacts` usa las mismas sesiones de Mercado Libre para los avisos de vivienda de ML y
+salta lo que ya tiene cualquier número (InfoCasas primero). El cupo (un número por cuenta cada 24 h)
+lo comparte con la mesa de autos, y cada revelación va al vertical que hace más que no recibe una
+(`docs/app/AUTOS_CONTACTOS.md`). Hasta el 12/12/2026 era su propio job, `currency-ml-contacts-properties`,
+a las 09:37: se quedaba con todo el cupo. Lo revelado entra como origen «Mercado Libre» y se filtra
+como cualquier otro. Es un goteo, no un barrido.
 
 Abajo, lo propio de la mesa de viviendas.
 

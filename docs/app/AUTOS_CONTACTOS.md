@@ -131,16 +131,33 @@ Mintear el token por fuera da 403 (probado con y sin `x-requested-with`, y con t
 se toca el botón y se lee la respuesta. El muro `/captcha/wall/web-risk-verification` aparece por
 volumen y se abre solo en segundos si se sale por el proxy de autos.
 
-- `currency-ml-contacts` (`sync_ml_contacts.ts`, diario 09:17 UTC) revela hasta `ML_CONTACTS_MAX`
-  (40) avisos ya publicados sin teléfono, particulares primero; guarda en **`carcontactml`** con
+- `currency-ml-contacts` (`sync_ml_contacts.ts`, a los :07, :27 y :47 de cada hora desde el
+  12/12/2026) revela avisos ya publicados sin teléfono, particulares primero, para autos Y para
+  viviendas (`PROPERTY_LEADS.md`); hasta `ML_CONTACTS_MAX` (40) candidatos por vertical. Autos se
+  guarda en **`carcontactml`** con
   `origin: "ml_session"`, el permalink como `sourceUrl` y su `observedAt`. `sync_autos.ts` los
   mezcla al publicar (el texto propio y la automotora ganan) y la app los sirve con la misma regla
   de 21 días, las mismas bajas y sólo para avisos de Mercado Libre.
-- **El cupo es DIARIO y de la CUENTA**: a las pocas revelaciones el endpoint contesta "Superaste el
-  límite de contactos diarios" y la corrida corta ahí (`quotaAt`). Por eso no es un barrido de los
-  16.7 k: es un goteo. Una segunda cuenta multiplica el cupo; `ML_CONTACTS_ENABLED=0` lo apaga.
+- **El cupo es de la CUENTA y rueda: UN número cada 24 h** (medido del 9 al 12/12/2026 con las
+  horas exactas de cada revelación). La corrida que llega antes cobra "Superaste el límite de
+  contactos diarios". Hasta el 12/12 había dos corridas fijas (autos 09:17, viviendas 09:37):
+  viviendas se quedaba siempre con el número y autos llegaba 20 minutos antes de que se liberara,
+  así que autos no reveló nada desde el 9/12.
+- **Varias cuentas** (`classes/autos/contacts/mlAccounts.ts`): cada archivo de cookies es una
+  cuenta, `ml-cookies.json` (la principal, puesta a mano) y `ml-cookies-<N>.json` (N = 2…9), que
+  llegan por CI: el secreto del repo `ML_COOKIES_<N>` (base64 del JSON de cookies; `deploy.yml`
+  manda hoy 2 a 4) viaja en la entrada de `scripts/deploy-backend.sh`, que lo valida y lo escribe
+  0600 en la raíz. Cada cuenta guarda en `carharvestmetas{key:"uy-ml-contacts-accounts"}` cuándo
+  reveló y cuándo cobró el límite, y no se abre Chrome con ella hasta que su ventana se libera
+  (`accountFreeAt`: 24 h y 5 min desde la primera revelación de su última corrida, o 2 h desde un
+  límite que ninguna revelación nuestra explica). Una corrida sin cuenta libre termina sin abrir
+  Chrome. Un aviso que cobró el límite vuelve a la cola para la cuenta siguiente.
+- **Autos y viviendas se turnan**: cada revelación va al vertical que hace más que no recibe una
+  (`pickVertical`). `--ignore-window` prueba a mano una cuenta recién cargada;
+  `ML_CONTACTS_ENABLED=0` lo apaga.
 - La sesión caída se reconoce por `"isGuest":true` (no es un aviso sin número) y se anota
-  `sessionInvalidAt`. Rotar cookies = reemplazar el archivo, nada más.
+  `sessionInvalidAt` en esa cuenta, que queda afuera hasta que su archivo cambie. Rotar cookies =
+  reemplazar el archivo (o el secreto y un deploy), nada más.
 - `contact-info/show-phones` (el fijo) pide un segundo captcha con otra clave; no se usa todavía: el
   celular ya habilita llamar y WhatsApp.
 
@@ -151,8 +168,9 @@ volumen y se abre solo en segundos si se sale por el proxy de autos.
   (stock + `contactPage`) se reconoce sola en ML por los autos que comparte. La alternativa, una
   tabla cuenta → web, tiene que salir de evidencia verificable, nunca de un nombre parecido.
 - **Más clasificados** donde el número está en el aviso y a la vista sin cuenta.
-- **Más cuentas de Mercado Libre**: el cupo de contactos es por cuenta y por día; cada cookie nueva
-  suma su propio cupo. Nunca la misma cuenta en dos perfiles a la vez.
+- **Más cuentas de Mercado Libre**: el cupo es un número por cuenta cada 24 h; cada cuenta suma el
+  suyo (`ml-cookies-<N>.json`, arriba). No hay cupo pago conocido. Nunca la misma cuenta en dos
+  perfiles a la vez.
 - Meta sólo con su autorización escrita (como El País en alquileres).
 
 ## Pruebas

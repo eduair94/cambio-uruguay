@@ -14,6 +14,7 @@ import { CarRiskSnapshotModel } from "../models/CarRiskSnapshot";
 import type { CarPhotoVerdict } from "./llm/vision";
 import type { CarContactRecord } from "./contacts/build";
 import type { DealerContactRecord } from "./contacts/dealers";
+import type { MlAccountsState } from "./contacts/mlAccounts";
 import { guideKey, type CarGuideEntry, type CarGuideTarget } from "./catalog/guide";
 import { carKey } from "./enrich";
 import { slugify } from "./normalize";
@@ -658,6 +659,30 @@ export async function saveMlContactsHealth(patch: Partial<MlContactsHealth>, now
   await CarHarvestMetaModel.updateOne(
     { key: ML_CONTACTS_HEALTH_KEY },
     { $set: { updatedAt: now, data: { ...current, ...patch } } },
+    { upsert: true },
+  );
+}
+
+// El estado de cada cuenta de Mercado Libre y de cada vertical (classes/autos/contacts/mlAccounts.ts).
+const ML_ACCOUNTS_STATE_KEY = "uy-ml-contacts-accounts";
+
+export async function loadMlAccountsState(): Promise<MlAccountsState> {
+  const doc = await CarHarvestMetaModel.findOne({ key: ML_ACCOUNTS_STATE_KEY }).lean();
+  const data = (doc?.data ?? {}) as Partial<MlAccountsState>;
+  // Sin importar mlAccounts.ts en valor: arrastraría puppeteer a todos los jobs que leen esta tienda.
+  return {
+    accounts: { ...(data.accounts ?? {}) },
+    verticals: {
+      cars: { lastOkAt: data.verticals?.cars?.lastOkAt ?? null },
+      properties: { lastOkAt: data.verticals?.properties?.lastOkAt ?? null },
+    },
+  };
+}
+
+export async function saveMlAccountsState(state: MlAccountsState, now: string): Promise<void> {
+  await CarHarvestMetaModel.updateOne(
+    { key: ML_ACCOUNTS_STATE_KEY },
+    { $set: { updatedAt: now, data: state } },
     { upsert: true },
   );
 }

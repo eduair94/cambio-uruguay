@@ -143,8 +143,9 @@ _wt/
 # impeccable detector triage of this machine (references local _wt/ paths); design.json + surfaces/ stay tracked
 .impeccable/config.json
 
-# MercadoLibre session cookies for portal phone reads (public repo)
+# MercadoLibre session cookies for portal phone reads (public repo); one file per account
 ml-cookies.json
+ml-cookies-*.json
 # Scratch of agent sessions (screenshots, logs, dumped pages, probes): `npm run tidy-root` moves
 # stray root files here. Write new scratch here from the start (AGENTS.md, "Archivos de trabajo").
 .scratch/

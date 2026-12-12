@@ -50,7 +50,7 @@ PM2_NAME="currency-server"
 # Root-scoped pm2 apps only (no `cwd` override to ./mcp or ./bots in
 # ecosystem.config.js — those are a separate deploy surface, out of scope here).
 # currency-server is handled separately below (reload, not a plain start-if-missing).
-OTHER_APPS=(currency-sync currency-aduana currency-aduana-daily currency-sheet currency-banks-news currency-figures currency-costs currency-financing currency-debt-relief currency-bcu-rates currency-bcu-registry currency-lrm currency-loans currency-loan-tiers currency-predictions currency-explain currency-bankos currency-chair-tiers currency-chairs currency-chairs-hourly currency-equipar currency-equipar-hourly currency-movilidad currency-movilidad-hourly currency-movilidad-specs currency-equipar-specs currency-phones currency-phones-hourly currency-rentals currency-rentals-hourly currency-property-opportunities currency-property-opportunities-hourly currency-seasonal-rentals currency-autos currency-autos-hourly currency-autos-guide currency-autos-ncap currency-autos-models currency-autos-care currency-autos-parts currency-autos-detail currency-ml-contacts currency-ml-contacts-properties currency-property-contacts currency-wa-check currency-rentals-detail currency-rentals-ml-detail currency-rentals-casasweb-detail currency-photo-facts currency-rental-reactions currency-property-services currency-property-zones currency-property-zones-hourly currency-power-outages currency-water-interruptions currency-site-analytics currency-gsc currency-search-demand currency-tiktok-demand currency-reddit-opportunities currency-revenue-plan currency-store-profiles currency-store-reddit currency-temas-analysis currency-rag-index currency-reddit-bot currency-reddit-bot-watch currency-reddit-stats currency-content-gaps currency-trends currency-videos currency-social-images currency-regional currency-regional-history currency-precios currency-combustibles currency-charruadevs currency-price-events currency-price-events-hourly currency-market-series currency-market-trends currency-price-changes currency-transporte currency-motos currency-motos-hourly currency-motos-detail currency-computadoras currency-computadoras-hourly currency-cortacesped currency-fb-photos currency-fb-groups currency-api-usage currency-competitor-monitor currency-mail-health currency-creator-report currency-useful-apps currency-apps-uy currency-armadores currency-productos-vida currency-emprendimientos currency-autotranslate currency-usage-insights currency-salario-real currency-bankos-brands)
+OTHER_APPS=(currency-sync currency-aduana currency-aduana-daily currency-sheet currency-banks-news currency-figures currency-costs currency-financing currency-debt-relief currency-bcu-rates currency-bcu-registry currency-lrm currency-loans currency-loan-tiers currency-predictions currency-explain currency-bankos currency-chair-tiers currency-chairs currency-chairs-hourly currency-equipar currency-equipar-hourly currency-movilidad currency-movilidad-hourly currency-movilidad-specs currency-equipar-specs currency-phones currency-phones-hourly currency-rentals currency-rentals-hourly currency-property-opportunities currency-property-opportunities-hourly currency-seasonal-rentals currency-autos currency-autos-hourly currency-autos-guide currency-autos-ncap currency-autos-models currency-autos-care currency-autos-parts currency-autos-detail currency-ml-contacts currency-property-contacts currency-wa-check currency-rentals-detail currency-rentals-ml-detail currency-rentals-casasweb-detail currency-photo-facts currency-rental-reactions currency-property-services currency-property-zones currency-property-zones-hourly currency-power-outages currency-water-interruptions currency-site-analytics currency-gsc currency-search-demand currency-tiktok-demand currency-reddit-opportunities currency-revenue-plan currency-store-profiles currency-store-reddit currency-temas-analysis currency-rag-index currency-reddit-bot currency-reddit-bot-watch currency-reddit-stats currency-content-gaps currency-trends currency-videos currency-social-images currency-regional currency-regional-history currency-precios currency-combustibles currency-charruadevs currency-price-events currency-price-events-hourly currency-market-series currency-market-trends currency-price-changes currency-transporte currency-motos currency-motos-hourly currency-motos-detail currency-computadoras currency-computadoras-hourly currency-cortacesped currency-fb-photos currency-fb-groups currency-api-usage currency-competitor-monitor currency-mail-health currency-creator-report currency-useful-apps currency-apps-uy currency-armadores currency-productos-vida currency-emprendimientos currency-autotranslate currency-usage-insights currency-salario-real currency-bankos-brands)
 STAGING="$REPO_DIR/dist_staging"
 PREV="$REPO_DIR/dist_prev"
 LOCK="/tmp/cambio-uruguay-backend-deploy.lock"
@@ -91,6 +91,9 @@ fi
 #   monthly creator report (classes/creatorreport/recipients.ts; docs/app/CREATOR_REPORT.md).
 # - BREVO_API_KEY → `brevo_api_key`, the contacts-only key of the promotional list, read at
 #   runtime by the app (app/server/utils/brevo.ts; docs/app/USUARIOS_Y_APORTES.md).
+# - ML_COOKIES_<N> (base64 of the cookie JSON array, N = 2..9) → `ml-cookies-<N>.json`, the session
+#   of one more Mercado Libre account for the phone reveals (classes/autos/contacts/mlAccounts.ts;
+#   docs/app/AUTOS_CONTACTOS.md). The main account stays in `ml-cookies.json`, put there by hand.
 # Run by hand from a terminal, the `read` gives up after 10 s and nothing changes. A change to this
 # block takes effect on the deploy AFTER the one that ships it (bash already read the old copy).
 
@@ -145,6 +148,35 @@ if [ ! -t 0 ]; then
           log "CREATOR_REPORT_CONFIG from CI is not base64 of a JSON with a recipients object; left unchanged"
         fi
         ;;
+      ML_COOKIES_[2-9]=*)
+        secret_name="${secret_line%%=*}"
+        secret_value="${secret_line#*=}"
+        secret_json=""
+        # Base64 of a JSON array with Mercado Libre session cookies; anything else leaves the file alone.
+        if [[ "$secret_value" =~ ^[A-Za-z0-9+/]{16,}={0,2}$ ]]; then
+          secret_json="$(printf '%s' "$secret_value" | base64 -d 2>/dev/null | node -e '
+            let raw = "";
+            process.stdin.on("data", (d) => (raw += d)).on("end", () => {
+              try {
+                const cookies = JSON.parse(raw);
+                const ml = Array.isArray(cookies)
+                  ? cookies.filter((c) => c && typeof c.name === "string" && typeof c.value === "string"
+                      && /mercadolibre\.com\.uy$/i.test(String(c.domain || "")))
+                  : [];
+                if (ml.length < 5) process.exit(1);
+                process.stdout.write(JSON.stringify(cookies));
+              } catch {
+                process.exit(1);
+              }
+            });
+          ' 2>/dev/null)" || secret_json=""
+        fi
+        if [ -n "$secret_json" ]; then
+          write_ci_secret "ml-cookies-${secret_name#ML_COOKIES_}.json" "$secret_json"
+        else
+          log "$secret_name from CI is not base64 of a Mercado Libre cookie array; left unchanged"
+        fi
+        ;;
       BREVO_API_KEY=*)
         secret_value="${secret_line#BREVO_API_KEY=}"
         if [[ "$secret_value" =~ ^xkeysib-[A-Za-z0-9-]{20,}$ ]]; then
@@ -155,7 +187,7 @@ if [ ! -t 0 ]; then
         ;;
     esac
   done || true
-  unset secret_line secret_value secret_json
+  unset secret_line secret_name secret_value secret_json
 fi
 
 cd "$REPO_DIR"
@@ -509,6 +541,17 @@ while IFS=$'\037' read -r -u 3 app action status live wanted; do
   esac
 done 3<<<"$REGISTRATION_PLAN"
 log "  $registered_ok apps already registered, left as-is."
+
+# Apps que salieron de ecosystem.config.js: pm2 las seguiría corriendo con su cron congelado, porque
+# el registro de arriba sólo arranca y recrea. Se borran acá, una vez, si siguen registradas.
+# - currency-ml-contacts-properties: desde el 12/12/2026 viviendas va en currency-ml-contacts.
+RETIRED_APPS=(currency-ml-contacts-properties)
+for app in "${RETIRED_APPS[@]}"; do
+  if pm2 describe "$app" >/dev/null 2>&1; then
+    log "  $app: ya no está en ecosystem.config.js — se borra de pm2."
+    pm2 delete "$app" >/dev/null 2>&1 || true
+  fi
+done
 
 log "Persisting pm2 process list (survives a reboot)…"
 pm2 save
