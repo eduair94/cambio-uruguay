@@ -1,12 +1,12 @@
 import type { Browser, HTTPResponse } from "puppeteer-core";
 import { describe, expect, it, vi } from "vitest";
-import { scrollFacebookList } from "../../classes/facebook/browser";
+import { FacebookSessionError, scrollFacebookList } from "../../classes/facebook/browser";
 
 /**
  * A fake tab whose every scroll makes Facebook send the next batch over GraphQL, as the real grid
  * does. `batches[0]` is what the page embeds on load.
  */
-function fakeBrowser(batches: string[][]) {
+function fakeBrowser(batches: string[][], bodyText = "") {
   let respond: ((response: HTTPResponse) => void) | null = null;
   let scrolled = 0;
   const page = {
@@ -16,10 +16,11 @@ function fakeBrowser(batches: string[][]) {
     bringToFront: vi.fn(async () => undefined),
     goto: async () => undefined,
     url: () => "https://www.facebook.com/marketplace/montevideo/vehicles",
-    waitForSelector: async () => null,
+    waitForSelector: vi.fn(async () => null),
     close: vi.fn(async () => undefined),
     // Two kinds of call: reading the embedded scripts (on load) and scrolling (each round).
     evaluate: async (fn: () => unknown) => {
+      if (String(fn).includes("innerText")) return bodyText;
       if (String(fn).includes("querySelectorAll")) return [JSON.stringify(batches[0] ?? [])];
       // The bounce before each scroll to the bottom loads nothing by itself.
       if (!String(fn).includes("scrollTo")) return undefined;
@@ -65,5 +66,32 @@ describe("scrollFacebookList", () => {
     const run = await scrollFacebookList(browser, "https://x", { ...list, maxScrolls: 2, stagnantRounds: 2, deadline: Date.now() + 60_000, gapMs: 0 });
     expect(list.seen.size).toBe(3);
     expect(run).toMatchObject({ exhausted: false, satisfied: false, scrolls: 2 });
+  });
+});
+
+describe("scrollFacebookList outside Marketplace", () => {
+  it("waits for the selector the caller names", async () => {
+    const { browser, page } = fakeBrowser([["1"], []]);
+    await scrollFacebookList(browser, "https://x", { ...collect(), maxScrolls: 1, stagnantRounds: 2, deadline: Date.now() + 60_000, gapMs: 0, readySelector: "[role=\"feed\"]" });
+    expect(page.waitForSelector).toHaveBeenCalledWith("[role=\"feed\"]", expect.anything());
+  });
+
+  it("keeps the Marketplace selector by default", async () => {
+    const { browser, page } = fakeBrowser([["1"], []]);
+    await scrollFacebookList(browser, "https://x", { ...collect(), maxScrolls: 1, stagnantRounds: 2, deadline: Date.now() + 60_000, gapMs: 0 });
+    expect(page.waitForSelector).toHaveBeenCalledWith("a[href*=\"/marketplace/item/\"]", expect.anything());
+  });
+
+  it("stops on a block notice written in the page when asked to check", async () => {
+    const { browser, page } = fakeBrowser([["1"], ["2"]], "Estás temporalmente bloqueado para usar esta función");
+    const run = scrollFacebookList(browser, "https://x", { ...collect(), maxScrolls: 3, stagnantRounds: 2, deadline: Date.now() + 60_000, gapMs: 0, checkBlock: true });
+    await expect(run).rejects.toBeInstanceOf(FacebookSessionError);
+    await expect(run).rejects.toMatchObject({ reason: expect.stringMatching(/^block-text/) });
+    expect(page.close).toHaveBeenCalled();
+  });
+
+  it("does not read the page text unless asked", async () => {
+    const { browser } = fakeBrowser([["1"], []], "Estás temporalmente bloqueado");
+    await expect(scrollFacebookList(browser, "https://x", { ...collect(), maxScrolls: 1, stagnantRounds: 2, deadline: Date.now() + 60_000, gapMs: 0 })).resolves.toBeTruthy();
   });
 });

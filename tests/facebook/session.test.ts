@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { facebookSessionOk, facebookSessionUsable } from "../../classes/facebook/browser";
+import { FacebookSessionError, facebookBlockReason, facebookSessionOk, facebookSessionUsable } from "../../classes/facebook/browser";
 import { facebookSessionOk as autosGate } from "../../classes/autos/sources/facebookBrowser";
 
 // The profile browser's /health on 2026-10-05, while every Marketplace read worked.
@@ -34,5 +34,27 @@ describe("facebookSessionUsable", () => {
     expect(await facebookSessionOk("http://health.test")).toBe(false);
     vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("ECONNREFUSED"); }));
     expect(await facebookSessionOk("http://health.test")).toBe(false);
+  });
+});
+
+describe("facebookBlockReason", () => {
+  it("names a login or checkpoint page by its path", () => {
+    expect(facebookBlockReason("https://www.facebook.com/checkpoint/123/", "")).toBe("checkpoint");
+    expect(facebookBlockReason("https://www.facebook.com/login.php?next=x", "")).toBe("login");
+  });
+
+  it("reads the notices Facebook writes on an ordinary page", () => {
+    expect(facebookBlockReason("https://www.facebook.com/groups/1/", "Estás temporalmente bloqueado")).toMatch(/^block-text:/);
+    expect(facebookBlockReason("https://www.facebook.com/groups/1/", "You're Temporarily Blocked")).toMatch(/^block-text:/);
+    expect(facebookBlockReason("https://www.facebook.com/groups/1/", "Confirma tu identidad para continuar")).toMatch(/^block-text:/);
+  });
+
+  it("says nothing about a normal page", () => {
+    expect(facebookBlockReason("https://www.facebook.com/groups/1/", "Alquilo apartamento 2 dormitorios")).toBeNull();
+  });
+
+  it("keeps the reason on the error, login by default", () => {
+    expect(new FacebookSessionError("x").reason).toBe("login");
+    expect(new FacebookSessionError("x", "checkpoint").reason).toBe("checkpoint");
   });
 });
