@@ -256,20 +256,20 @@ function cardMeta(item: ListingSequenceItem) {
 }
 
 @media (max-width: 599.98px) {
-  /* En el teléfono: volver arriba, y la posición entre las dos flechas, cada una la mitad. */
+  /* En el teléfono: volver; las dos flechas, cada una la mitad; y la posición centrada debajo,
+     como un paginador. En una fila no entran en 390 px (medido en producción: «Siguiente» quedaba
+     cortado), y «Volver a los resultados» solo ya ocupa 274 px. */
   .listing-seq__steps {
-    flex: 1 1 100%;
+    display: contents;
   }
   .listing-seq__step.v-btn {
-    flex: 1 1 0;
+    flex: 1 1 calc(50% - 8px);
   }
   .listing-seq__where {
     order: 1;
+    flex: 1 1 100%;
     margin: 0;
     text-align: center;
-  }
-  .listing-seq__step:last-child {
-    order: 2;
   }
   /* Una tarjeta por fila, la siguiente primero: es lo que se busca al terminar de leer. */
   .listing-seq__cards {
@@ -277,6 +277,11 @@ function cardMeta(item: ListingSequenceItem) {
   }
   .listing-seq__card--next {
     order: -1;
+    justify-content: flex-start;
+    text-align: start;
+  }
+  .listing-seq__card--next .listing-seq__chevron {
+    margin-inline-start: auto;
   }
   .listing-seq__spacer {
     display: none;
