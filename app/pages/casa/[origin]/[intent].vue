@@ -171,6 +171,7 @@
                     <td>Dólar hoy (compra / venta)</td>
                     <td data-label="Valor">
                       $ {{ formatRateEs(facts.usd.buy) }} / $ {{ formatRateEs(facts.usd.sell) }}
+                      <StaleRateChip :entry="usdFrozen" dense class="ms-2" />
                     </td>
                   </tr>
                   <tr v-if="facts.sellRank && facts.marketSize">
@@ -377,6 +378,7 @@
                   </tr>
                 </tbody>
               </VTable>
+              <StaleRateNotice :entry="usdFrozen" class="mt-3" />
               <p class="text-caption text-medium-emphasis mt-3 mb-0">
                 Precios de la pizarra pública de hoy, sin comisiones ni condiciones especiales. Para
                 montos grandes muchas casas mejoran la cotización si se la pedís: llevar el mejor
@@ -471,6 +473,7 @@
 </template>
 
 <script setup lang="ts">
+import { frozenForCode } from '~/utils/frozenQuotes'
 import type { ExchangeRate } from '~/types/api'
 import { displayableHours, telHref, weeklyHoursTable, type BranchPage } from '~/utils/branches'
 import { buildUsdComparison, CASAS_REPUTATION } from '~/utils/casasDirectory'
@@ -663,6 +666,14 @@ const { data: payload } = await useAsyncData(
 )
 
 const facts = computed(() => payload.value)
+
+// Si su pizarra del dólar lleva días quieta, la página lo dice: acá no hay otra casa al lado.
+const { frozenEntries } = useFrozenQuotes()
+const usdFrozen = computed(() =>
+  facts.value?.usd
+    ? frozenForCode(frozenEntries.value, origin.value, 'USD', facts.value.usd.type)
+    : null
+)
 
 // An unknown casa, or an intent this casa has no data for, is a 404 — not an
 // empty section. `intentIsAvailable` is the same gate the sitemap uses, so we

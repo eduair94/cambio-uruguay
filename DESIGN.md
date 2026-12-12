@@ -815,6 +815,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A control that stands alone (24 px floor)        | `.cu-target`                                                                | `stylePrimitives.test.ts`     |
 | A coloured band with light text (a tool head)    | `--cu-band-fill`                                                            | —                             |
 | Small coloured text                              | `--cu-primary-ink`, `--cu-warning-ink`, `--cu-info-ink`, `--cu-success-ink` | `polishTargets.test.ts`       |
+| A price that has not moved in days               | `<StaleRateChip>` in a row, `<StaleRateNotice>` on a casa page              | `staleRateNotice.test.ts`     |
 
 Paths: components under `app/components/`, primitives in `app/assets/css/primitives.css`, tokens in
 `app/assets/css/tokens.css`, tests under `app/tests/unit/`.
