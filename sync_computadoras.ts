@@ -30,7 +30,7 @@ import { countPublished, loadFacebookDetails, loadMeta, loadOpportunityCandidate
 import { median, round } from "./classes/computadoras/text";
 import { COMPUTER_FRESH_DAYS, COMPUTER_META_ID, isMachineKind, type ComputerCatalogRow, type ComputerMeta, type FacebookComputerDetail, type PartObservation, type PartRow, type Preset, type NotebookReport, type RawComputerListing, type SourceRun, NOTEBOOK_REPORT_ID } from "./classes/computadoras/types";
 import { FB_ITEM_URL, FacebookSessionError, connectFacebookBrowser, readFacebookPageTexts, sleep } from "./classes/facebook/browser";
-import { acquireFacebookSeat, facebookAnySessionOk } from "./classes/facebook/instances";
+import { FACEBOOK_SESSION_PAUSE_HOURS, acquireFacebookSeat, facebookAnySessionOk, pauseFacebookInstance } from "./classes/facebook/instances";
 import { facebookItemFromTexts, facebookItemState } from "./classes/facebook/item";
 import { dropUnavailableFacebook, loadFacebookUnavailable, recordFacebookAvailability } from "./classes/fbphotos/unavailable";
 import { readMarketplaceSearches } from "./classes/facebook/search";
@@ -126,7 +126,9 @@ async function readFacebookDetails(targets: readonly RawComputerListing[], fast:
         await sleep(number("COMPUTADORAS_FB_DETAIL_GAP_MS", 6_000));
       }
     } catch (error) {
-      if (!(error instanceof FacebookSessionError)) console.warn(`[computadoras] fichas: ${String((error as Error)?.name || "Error")}`);
+      // A lost session stops every reader of it, not only this one.
+      if (error instanceof FacebookSessionError) pauseFacebookInstance(seat.instance, FACEBOOK_SESSION_PAUSE_HOURS, error.reason);
+      else console.warn(`[computadoras] fichas: ${String((error as Error)?.name || "Error")}`);
     } finally {
       browser.disconnect();
     }

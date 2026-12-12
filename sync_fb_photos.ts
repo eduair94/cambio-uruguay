@@ -28,7 +28,7 @@ import "dotenv/config";
 import { appConnection, appDbConfigured } from "./classes/appdb";
 import { FB_ITEM_URL, FacebookSessionError, connectFacebookBrowser, readFacebookPageTexts, sleep } from "./classes/facebook/browser";
 import { type FacebookItem, facebookItemFromTexts, facebookItemGone } from "./classes/facebook/item";
-import { usableFacebookInstances } from "./classes/facebook/instances";
+import { FACEBOOK_SESSION_PAUSE_HOURS, pauseFacebookInstance, usableFacebookInstances } from "./classes/facebook/instances";
 import { B2Bucket, fbPhotosB2Config } from "./classes/media/b2";
 import { mirrorPhotos } from "./classes/fbphotos/photos";
 import { FB_PHOTOS_PAUSE_HOURS, ReadBreaker, listedLooksWhole, pausedUntil, pruneTargets, selectTargets } from "./classes/fbphotos/queue";
@@ -177,6 +177,8 @@ async function main(): Promise<void> {
       }
     } catch (error) {
       if (error instanceof FacebookSessionError) {
+        // Every reader of this session stops, not only this one.
+        pauseFacebookInstance(instance, FACEBOOK_SESSION_PAUSE_HOURS, error.reason);
         summary.sessionLost = true;
         summary.note = error.message;
         pauseHours = FB_PHOTOS_PAUSE_HOURS.sessionLost;

@@ -10,7 +10,7 @@
 import type { Browser } from "puppeteer-core";
 import { FacebookSessionError, connectFacebookBrowser, scrollFacebookList, sleep } from "./browser";
 import { marketplaceCardsFromText, type MarketplaceCard } from "./cards";
-import { acquireFacebookSeat, type FacebookSeat } from "./instances";
+import { FACEBOOK_SESSION_PAUSE_HOURS, acquireFacebookSeat, pauseFacebookInstance, type FacebookSeat } from "./instances";
 import type { ReleaseFacebookProfile } from "./lock";
 
 export const marketplaceSearchUrl = (location: string, query: string, sort?: "newest"): string =>
@@ -251,6 +251,8 @@ export async function readMarketplaceSearches(options: {
       }
     } catch (error) {
       if (!(error instanceof FacebookSessionError)) throw error;
+      // Every reader of this session stops, not only this one.
+      pauseFacebookInstance(seat.instance, FACEBOOK_SESSION_PAUSE_HOURS, error.reason);
       result.sessionLost = true;
       result.note = error.message;
     } finally {
