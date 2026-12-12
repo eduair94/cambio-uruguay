@@ -3225,6 +3225,7 @@ export const redditGuides: readonly Guide[] = [
       { label: 'Dónde invertir en Uruguay', to: '/inversiones-uruguay' },
       { label: 'Impuestos a las inversiones', to: '/impuestos-inversiones-uruguay' },
       { label: 'Cómo empezar a invertir', to: '/guias/como-empezar-a-invertir-uruguay' },
+      { label: 'Bonos globales de Uruguay', to: '/guias/bonos-globales-de-uruguay' },
     ],
     steps: [
       {
