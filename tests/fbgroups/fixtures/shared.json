@@ -1,0 +1,64 @@
+[
+  {
+    "data": {
+      "node": {
+        "__typename": "Story",
+        "id": "S:1000000000000006",
+        "post_id": "1000000000000006",
+        "creation_time": 1765400600,
+        "permalink_url": "https://www.facebook.com/groups/900000000000002/permalink/1000000000000006/",
+        "to": {
+          "__typename": "Group",
+          "id": "900000000000002"
+        },
+        "actors": [
+          {
+            "__typename": "User",
+            "id": "700000000000006",
+            "name": "Persona Inventada Seis"
+          }
+        ],
+        "attachments": [],
+        "comet_sections": {
+          "content": {
+            "story": {
+              "attached_story": {
+                "__typename": "Story",
+                "id": "S:1000000000000099",
+                "actors": [
+                  {
+                    "__typename": "User",
+                    "id": "700000000000099",
+                    "name": "Persona Inventada Original"
+                  }
+                ],
+                "comet_sections": {
+                  "message": {
+                    "story": {
+                      "message": {
+                        "text": "Vendo 2 heladeras, prenden pero no enfrían, $ 2000 las dos."
+                      }
+                    }
+                  }
+                },
+                "attachments": [
+                  {
+                    "styles": {
+                      "attachment": {
+                        "media": {
+                          "photo_image": {
+                            "uri": "https://scontent.example/v/t39/heladeras.jpg?x=1"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+]

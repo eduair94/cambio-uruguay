@@ -4,7 +4,8 @@
 // these posts later, each behind its own switch (FB_GROUPS_RENTALS|AUTOS|RETAIL_ENABLED), after a
 // week of measuring (`npm run fb_groups_report`). See docs/app/FB_GRUPOS.md.
 //
-// --dry-run reads the groups page and two groups and prints what it would store: no Mongo, no bucket.
+// --dry-run reads the groups page and two groups and prints what it would store: it reads Mongo (the
+// pause, the day's pages, the posts already kept) but writes nothing, and copies no photo.
 // With it, --group=<id> reads that group instead, and --dump keeps each group page's raw texts in
 // .scratch/fb-groups-dump/ (gitignored): what Facebook sent, to see where a post's missing text went.
 import "./sentry_job";
@@ -26,10 +27,9 @@ async function main(): Promise<void> {
   const dump = process.argv.includes("--dump");
   if ((group || dump) && !dryRun) throw new Error("--group and --dump only go with --dry-run");
   const dumpDir = path.resolve(".scratch", "fb-groups-dump");
-  if (!dryRun) {
-    if (!appDbConfigured()) throw new Error("APP_MONGO_URI is required; refusing to use a different database");
-    await appConnection().asPromise();
-  }
+  // A dry run reads the database too (it must not read pages while the job is paused), so it needs it.
+  if (!appDbConfigured()) throw new Error("APP_MONGO_URI is required; refusing to use a different database");
+  await appConnection().asPromise();
   const config = fbPhotosB2Config();
   if (!config && !dryRun) console.log("[fb-groups] sin FB_PHOTOS_B2_*: los posts se guardan sin fotos");
   const summary = await runFbGroups(

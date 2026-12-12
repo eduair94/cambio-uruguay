@@ -47,6 +47,17 @@ describe("extractGroupPosts", () => {
     expect(byId.get("1000000000000001")!.images).toHaveLength(3);
     expect(byId.get("1000000000000005")!.images).toEqual([]);
   });
+  it("reads a shared post's text and photos from the story it shares, keeping the sharer as author", () => {
+    // A seller reposting their advert into a group: the post has no text of its own.
+    const [shared] = extractGroupPosts(texts("shared.json"));
+    expect(shared).toMatchObject({
+      postId: "1000000000000006",
+      text: "Vendo 2 heladeras, prenden pero no enfrían, $ 2000 las dos.",
+      images: ["https://scontent.example/v/t39/heladeras.jpg?x=1"],
+      authorId: "700000000000006",
+      groupId: "900000000000002",
+    });
+  });
 });
 
 describe("extractJoinedGroups", () => {

@@ -130,10 +130,18 @@ semanas atrás.
 ## Apagarlo
 
 `FB_GROUPS_ENABLED=0` en el `.env` del VPS (por CI, como todo cambio de producción). `--dry-run`
-lee sin escribir ni pausar nada salvo ante un muro. Con él, `--group=<id>` lee ese grupo en lugar
-de los dos primeros y `--dump` guarda lo que Facebook mandó de cada página en
-`.scratch/fb-groups-dump/<grupo>-<hora>.json` (ignorado por git): es cómo se mira por qué la mitad
-de los posts llega sin texto. `node dist/sync_fb_groups.js --dry-run --group=<id> --dump`.
+lee sin escribir ni pausar nada salvo ante un muro (lee la base: la pausa, las páginas del día y
+los posts ya guardados, así que también necesita `APP_MONGO_URI`). Con él, `--group=<id>` lee ese
+grupo en lugar de los dos primeros y `--dump` guarda lo que Facebook mandó de cada página en
+`.scratch/fb-groups-dump/<grupo>-<hora>.json` (ignorado por git).
+`node dist/sync_fb_groups.js --dry-run --group=<id> --dump`.
+
+Así se encontró, el 12/12/2026, por qué la mitad de los posts llegaba sin texto (192 de 373): eran
+**compartidos**. Un vendedor que repite su aviso en un grupo lo comparte, y el post del grupo no
+tiene texto propio: el mensaje, las fotos y el precio están en la historia compartida
+(`attached_story`). El lector ahora los toma de ahí cuando el post no trae los suyos; el autor sigue
+siendo el que lo compartió. Los posts ya guardados sin texto no se releen (la lectura corta donde
+empiezan los conocidos), así que el arreglo se ve en lo nuevo.
 
 ## La semana de medición
 

@@ -71,6 +71,12 @@ function mergeInto<T extends object>(map: Map<string, T>, id: string, next: T): 
 
 const ITEM_LINK = /facebook\.com\/marketplace\/item\/(\d{6,20})/;
 
+/** Where a shared post's original lives: the shallowest `attached_story` that is a story. */
+const NOT_THE_SHARED_STORY = new Set(["attachments", "all_subattachments", "comet_footer_renderer", "notif"]);
+function sharedStoryOf(story: FbNode): FbNode | null {
+  return findFirst(story, o => (isObj(o.attached_story) ? (o.attached_story as FbNode) : undefined), NOT_THE_SHARED_STORY) ?? null;
+}
+
 function docsOf(texts: readonly string[]): unknown[] {
   return texts.flatMap(item => fbBlobs(item));
 }
@@ -80,7 +86,12 @@ export function extractGroupPosts(texts: readonly string[]): FbGroupPostRaw[] {
   const posts = new Map<string, FbGroupPostRaw>();
   visitObjects(docsOf(texts), obj => {
     if (obj.__typename !== "Story" || !str(obj.post_id)) return;
-    const attachments: FbNode[] = Array.isArray(obj.attachments) ? obj.attachments : [];
+    // A post that SHARES another one (a seller reposting their advert into the group) has no text of
+    // its own: the advert's words, photos and price sit in the shared story. Measured 2026-12-12:
+    // 192 of the 373 stored posts had no text, and the ones read were shares ("Vendo 2 heladeras…").
+    const shared = sharedStoryOf(obj);
+    const ownAttachments: FbNode[] = Array.isArray(obj.attachments) ? obj.attachments : [];
+    const attachments: FbNode[] = ownAttachments.length || !shared ? ownAttachments : Array.isArray(shared.attachments) ? shared.attachments : [];
     // The same photo comes in several renditions (the query differs): keyed on the file path.
     const images = new Map<string, string>();
     const addImage = (uri: string | null): void => {
@@ -115,7 +126,8 @@ export function extractGroupPosts(texts: readonly string[]): FbGroupPostRaw[] {
         }
       }
     }
-    const message = findFirst(obj, o => (isObj(o.message) ? text(o.message) ?? undefined : undefined), NOT_THE_STORY_ITSELF) ?? null;
+    const messageOf = (root: unknown): string | null => findFirst(root, o => (isObj(o.message) ? text(o.message) ?? undefined : undefined), NOT_THE_STORY_ITSELF) ?? null;
+    const message = messageOf(obj) ?? (shared ? messageOf(shared) : null);
     // The link the author pasted, if any: the stored text loses it to the sanitizer, so it is kept
     // apart for the report to check the attachment's id against it.
     const linkId = message ? ITEM_LINK.exec(message)?.[1] ?? null : null;
