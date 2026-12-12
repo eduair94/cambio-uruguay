@@ -30,6 +30,7 @@ import { viviendaGuides } from './guidesVivienda'
 import { aumentoSalarialGuide } from './guideAumentoSalarial'
 import { sucursalesItauCajaGuide } from './guideSucursalesItauCaja'
 import { serviciosEnLineaDgiGuide } from './guideServiciosEnLineaDgi'
+import { bonosGlobalesGuide } from './guideBonosGlobales'
 
 /** An optional comparison table rendered below a section's prose. */
 export interface GuideTable {
@@ -1861,6 +1862,8 @@ export const guides: readonly Guide[] = [
   aumentoSalarialGuide,
   // Cómo entrar a los servicios en línea de la DGI, 2026-12-07: datos en `utils/serviciosEnLineaDgi.ts`.
   serviciosEnLineaDgiGuide,
+  // Los bonos globales en circulación con cupón y vencimiento, 2026-12-12: datos en `utils/bonosGlobales.ts`.
+  bonosGlobalesGuide,
 ]
 
 /**

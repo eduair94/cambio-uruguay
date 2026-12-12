@@ -4850,6 +4850,19 @@
         "registro bcu casas de cambio"
       ],
       "hypothesis": "Pagina nueva. El sitio compara la pizarra de las casas que publican su precio, pero el universo de quienes pueden cambiar moneda lo fija el Banco Central en dos listas (casas de cambio y empresas de servicios financieros) que ninguna pagina del sitio mostraba enteras. El job currency-bcu-registry las lee a diario con sus sucursales y lleva el libro de altas, bajas, aperturas, cierres y mudanzas; la pagina muestra el registro completo, marca cuales cotizan en el sitio y cuales no (con direccion, telefono, ficha del BCU y lo averiguado a mano) y los cambios con su fecha. Sin lectura del registro dice que no la hay y no publica ceros. Entra con un enlace de contexto desde /casas-de-cambio (seccion de regulacion) y desde /mapa, que no tienen ventana de medicion abierta. Pagina nueva: el antes es cero; se mira si entra al indice, con que consultas y en que posicion a 28 dias, sin el dia del deploy."
+    },
+    {
+      "id": "bonos-globales-guia-nueva",
+      "shippedOn": "2026-12-12",
+      "routes": [
+        "/guias/bonos-globales-de-uruguay"
+      ],
+      "queries": [
+        "bonos uruguayos 2031 cotizacion",
+        "bonos globales uruguay",
+        "bono global uruguay 2031"
+      ],
+      "hypothesis": "Guia nueva. El autocompletado uruguayo pide la cotizacion de los bonos uruguayos 2031 y el sitio no tenia ninguna pagina con los bonos globales: /guias/bonos-y-renta-fija-uruguay explica que es la renta fija en general y no nombra un solo bono, y la pagina de resultados es del MEF (notas de cada emision, el reporte de deuda en PDF) y de cierres sueltos de la Bolsa de Valores de Montevideo, sin una lista legible. La guia publica la Tabla 8 del Reporte de Deuda Soberana del MEF (agosto 2026, datos al 7/8/2026, leida el 12/12/2026): los 21 bonos globales en dolares, pesos y UI con cupon, vencimiento, monto en circulacion y si amortizan en cuotas; separa los dos de 2031 (USD 4,375 % y UYU 8,25 %), explica como leer un precio cada 100 de valor nominal y donde ve el cierre del dia (BVM, Operativa), y resume la reapertura del 28/7/2026. No publica ningun precio: el sitio no tiene la serie y un numero viejo presentado como cotizacion seria peor que nada. Datos fechados en app/utils/bonosGlobales.ts con su test. Entra al tema ahorrar-e-invertir-uruguay y recibe un enlace de contexto desde /guias/invertir-en-la-bolsa-de-usa-desde-uruguay (sin ventana abierta); las vecinas naturales (/guias/bonos-y-renta-fija-uruguay, /letras-de-regulacion-monetaria-uruguay, /inversiones-uruguay) no se tocan porque sus ventanas siguen abiertas. Se mide como pagina nueva: porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy; sin historia previa, el antes es cero."
     }
   ]
 }
