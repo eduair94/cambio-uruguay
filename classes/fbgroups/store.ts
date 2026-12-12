@@ -12,8 +12,19 @@ import type { FbGroupPostDocument, FbJoinedGroup } from "./types";
 const META = "fbgroupmetas";
 const DAY_MS = 86_400_000;
 
+/** How long a group may be missing from the groups page and still be read: the page can come short. */
+const LISTED_GRACE_DAYS = 3;
+
+/**
+ * The groups to read: the ones the groups page listed within `LISTED_GRACE_DAYS` of its latest
+ * listing. A group the account left, was removed from, or that was deleted stops coming; read
+ * anyway it returns an empty feed every time, spends pages and trips the empty-groups breaker.
+ */
 export async function loadGroups(): Promise<GroupState[]> {
-  const docs = (await FbGroupModel.find({}).maxTimeMS(30_000).lean()) as unknown as FbGroupDocument[];
+  const all = (await FbGroupModel.find({}).maxTimeMS(30_000).lean()) as unknown as FbGroupDocument[];
+  const latest = all.reduce((max, doc) => (doc.joinedSeenAt && doc.joinedSeenAt > max ? doc.joinedSeenAt : max), "");
+  const since = latest ? new Date(Date.parse(latest) - LISTED_GRACE_DAYS * DAY_MS).toISOString() : "";
+  const docs = all.filter(doc => !!doc.joinedSeenAt && doc.joinedSeenAt >= since);
   return docs.map(doc => ({
     id: doc.id, name: doc.name ?? "", kind: doc.kind ?? "mixto", lastReadAt: doc.lastReadAt ?? null,
     postsPerDay: doc.postsPerDay ?? null, newestPostId: doc.newestPostId ?? null,

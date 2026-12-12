@@ -137,6 +137,14 @@ describe("the reads of a group", () => {
     const loaded = await store.loadGroups();
     expect(loaded.map(group => [group.id, group.kind])).toEqual([["900", "compraventa"], ["901", "mixto"]]);
   });
+
+  it("stops reading a group the groups page has not listed for more than 3 days (left, removed or deleted)", async () => {
+    await store.saveJoinedGroups([{ id: "910", name: "Ya no", joinState: "MEMBER" }], new Date("2026-12-01T10:00:00Z"));
+    await store.saveJoinedGroups([{ id: "911", name: "Sigue", joinState: "MEMBER" }], new Date("2026-12-12T10:00:00Z"));
+    const loaded = (await store.loadGroups()).map(group => group.id);
+    expect(loaded).toContain("911");
+    expect(loaded).not.toContain("910");
+  });
 });
 
 describe("prunePosts", () => {
