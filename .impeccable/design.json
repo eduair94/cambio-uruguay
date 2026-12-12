@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T10:48:01.090Z",
+  "generatedAt": "2026-12-12T17:24:06.000Z",
   "title": "Design System: Cambio Uruguay",
   "extensions": {
     "colorMeta": {
@@ -588,7 +588,7 @@
     {
       "name": "Navigation Item",
       "kind": "nav",
-      "description": "A rounded desktop navigation action. Every route here is generated from utils/siteNav.ts.",
+      "description": "A rounded desktop navigation action. Every route comes from app/utils/siteNav.ts, grouped into topics; the «Más» panel and the phone drawer show each topic's key pages from app/utils/sectionPicks.ts plus a «Ver las N páginas» link, never the whole site.",
       "html": "<a class=\"ds-nav\" href=\"#\">Herramientas</a>",
       "css": ".ds-nav { display:inline-flex; align-items:center; min-height:40px; padding:0 14px; border-radius:8px; color:#fff; text-decoration:none; font:600 .875rem/1 'Open Sans',sans-serif; transition:background-color .2s ease,transform .2s ease; } .ds-nav:hover { background:rgba(255,255,255,.08); transform:translateY(-1px); } .ds-nav:focus-visible { outline:2px solid #1976d2; outline-offset:2px; }"
     },
@@ -626,7 +626,7 @@
     {
       "name": "Listing Card",
       "kind": "card",
-      "description": "The classified directories' listing (autos, motos, computers, mowers): a row on phones, a card with the photo on top from 600px. One sheet, app/assets/css/listing-cards.css.",
+      "description": "The classified directories' listing (autos, motos, computers, mowers): a row on phones, a card with the photo on top from 600px. One sheet, app/assets/css/listing-cards.css. A tap anywhere on the card opens the Quick View (directory/QuickLink on the title, directory/CardPhoto on the photo); the full page is reached from the Quick View's foot, and from there listing/SequenceNav steps to the previous or next result.",
       "html": "<article class=\"ds-listing\"><span class=\"ds-listing__photo\"></span><div class=\"ds-listing__body\"><div><span class=\"ds-listing__tag ds-listing__tag--drop\">Bajó US$ 900</span></div><h3 class=\"ds-listing__title\">Volkswagen Gol 1.6 Trendline 2019</h3><p class=\"ds-listing__price\">US$ 11.900</p><p class=\"ds-listing__meta\">2019 · 84.000 km · Nafta</p><p class=\"ds-listing__meta\">Montevideo · Mercado Libre</p></div></article>",
       "css": ".ds-listing { display:grid; grid-template-columns:116px minmax(0,1fr); gap:12px; align-items:start; max-width:360px; padding:12px; border:1px solid rgba(255,255,255,.12); border-radius:12px; background:#111827; color:#fff; font-family:'Open Sans',sans-serif; } .ds-listing__photo { display:block; aspect-ratio:4/3; border-radius:8px; background:rgba(255,255,255,.06); } .ds-listing__body { display:flex; flex-direction:column; gap:4px; min-width:0; } .ds-listing__tag { display:inline-block; font-size:.75rem; font-weight:600; line-height:1.3; border-radius:8px; padding:3px 10px; border:1px solid currentColor; } .ds-listing__tag--drop { color:#26a69a; } .ds-listing__title { margin:0; font-size:.875rem; font-weight:400; line-height:1.35; } .ds-listing__price { margin:4px 0 0; font-size:1.25rem; font-weight:700; line-height:1.25; } .ds-listing__meta { margin:0; font-size:.8rem; color:rgba(255,255,255,.7); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }"
     }
