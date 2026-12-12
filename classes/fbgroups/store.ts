@@ -7,7 +7,7 @@ import { FbGroupPostModel } from "../models/FbGroupPost";
 import type { StoredPhoto } from "../fbphotos/types";
 import type { GroupState } from "./plan";
 import { groupKind } from "./registry";
-import type { FbGroupPostDocument, FbJoinedGroup } from "./types";
+import type { FbGroupKind, FbGroupPostDocument, FbGroupPostRaw, FbJoinedGroup, FbPostClass } from "./types";
 
 const META = "fbgroupmetas";
 const DAY_MS = 86_400_000;
@@ -25,10 +25,50 @@ export async function loadGroups(): Promise<GroupState[]> {
   const latest = all.reduce((max, doc) => (doc.joinedSeenAt && doc.joinedSeenAt > max ? doc.joinedSeenAt : max), "");
   const since = latest ? new Date(Date.parse(latest) - LISTED_GRACE_DAYS * DAY_MS).toISOString() : "";
   const docs = all.filter(doc => !!doc.joinedSeenAt && doc.joinedSeenAt >= since);
+  const yields = await yieldByGroup();
   return docs.map(doc => ({
     id: doc.id, name: doc.name ?? "", kind: doc.kind ?? "mixto", lastReadAt: doc.lastReadAt ?? null,
     postsPerDay: doc.postsPerDay ?? null, newestPostId: doc.newestPostId ?? null,
+    reads: doc.reads ?? 0, stored: yields.get(doc.id)?.stored ?? 0, useful: yields.get(doc.id)?.useful ?? 0,
   }));
+}
+
+/** Per group, the posts stored (within the 45-day retention) and how many are not `otro`: what plan.ts weighs. */
+async function yieldByGroup(): Promise<Map<string, { stored: number; useful: number }>> {
+  const docs = (await FbGroupPostModel.find({}, { _id: 0, groupIds: 1, kind: 1 }).maxTimeMS(30_000).lean()) as unknown as Array<{ groupIds?: string[]; kind?: string }>;
+  const out = new Map<string, { stored: number; useful: number }>();
+  for (const doc of docs) {
+    for (const id of doc.groupIds ?? []) {
+      const row = out.get(id) ?? { stored: 0, useful: 0 };
+      row.stored++;
+      if (doc.kind && doc.kind !== "otro") row.useful++;
+      out.set(id, row);
+    }
+  }
+  return out;
+}
+
+/**
+ * Sorts every stored post again with the current rules, when they changed (`CLASSIFY_VERSION`):
+ * a post keeps its first reading's fields, so without this a better rule would only reach new
+ * posts and the groups' measured yield would lag weeks behind. Returns how many changed kind.
+ */
+export async function reclassifyPosts(classify: (post: FbGroupPostRaw, kind: FbGroupKind) => FbPostClass): Promise<number> {
+  // The 45-day retention keeps this to a few thousand small documents: one read, no cursor.
+  const all = (await FbGroupPostModel.find({}, { _id: 0, postId: 1, groupKind: 1, text: 1, attachmentTitle: 1, sale: 1, marketplaceItemId: 1, kind: 1, kindReason: 1, category: 1 }).maxTimeMS(60_000).lean()) as unknown[];
+  let changed = 0;
+  for (const raw of all) {
+    const doc = raw as unknown as Pick<FbGroupPostDocument, "postId" | "groupKind" | "text" | "attachmentTitle" | "sale" | "marketplaceItemId" | "kind" | "kindReason" | "category">;
+    const verdict = classify({
+      postId: doc.postId, url: null, createdAt: null, authorId: null, groupId: null, text: doc.text ?? null, attachmentTitle: doc.attachmentTitle ?? null,
+      sale: doc.sale ?? null, marketplaceItemId: doc.marketplaceItemId ?? null, marketplaceItemFrom: null, itemLinkInText: null, images: [],
+    }, doc.groupKind ?? "mixto");
+    const category = verdict.category ?? null;
+    if (verdict.kind === doc.kind && verdict.reason === doc.kindReason && category === (doc.category ?? null)) continue;
+    if (verdict.kind !== doc.kind) changed++;
+    await FbGroupPostModel.updateOne({ postId: doc.postId }, { $set: { kind: verdict.kind, kindReason: verdict.reason, category } });
+  }
+  return changed;
 }
 
 /** Records the groups the session's groups page listed. A group that did not come is kept: the page can come short. */
@@ -111,6 +151,8 @@ export interface FbGroupsMeta {
   pages?: number;
   pausedUntil?: string | null;
   joinsReadAt?: string | null;
+  /** The `CLASSIFY_VERSION` the stored posts were last sorted with. */
+  classifyVersion?: number;
 }
 
 export async function readMeta(): Promise<FbGroupsMeta | null> {

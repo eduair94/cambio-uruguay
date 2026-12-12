@@ -12,9 +12,9 @@ import type { FacebookSeat } from "../facebook/instances";
 import type { B2Bucket } from "../media/b2";
 import type { mirrorPhotos } from "../fbphotos/photos";
 import { rentalDescription } from "../rentals/details";
-import { classifyPost } from "./classify";
+import { CLASSIFY_VERSION, classifyPost } from "./classify";
 import { authorKey, copyKeys, suspectByPhoto } from "./identity";
-import { ReadBreaker, type GroupState, newestPost, pagesLeft, pickGroups, postsPerDay, uruguayDay } from "./plan";
+import { ReadBreaker, type GroupState, newestPost, pagesLeft, pickGroups, postsPerDay, scrollsFor, uruguayDay } from "./plan";
 import type * as Store from "./store";
 import { FB_POST_KINDS, FB_POST_KINDS_WITH_PHOTOS, type FbGroupKind, type FbGroupPostDocument, type FbGroupPostRaw, type FbPostKind } from "./types";
 
@@ -38,12 +38,22 @@ export interface FbGroupsDeps {
   acquireSeat: () => Promise<FacebookSeat | null>;
   connect: (cdpUrl: string) => Promise<Browser>;
   scroll: (browser: Browser, url: string, options: FacebookListScroll) => ReturnType<typeof scrollFacebookList>;
-  store: Pick<typeof Store, "loadGroups" | "saveJoinedGroups" | "knownPostIds" | "storedPostIds" | "findCopyOf" | "photoNeighbours" | "upsertPost" | "markGroupRead" | "readMeta" | "saveMeta" | "prunePosts">;
+  store: Pick<typeof Store, "loadGroups" | "saveJoinedGroups" | "knownPostIds" | "storedPostIds" | "findCopyOf" | "photoNeighbours" | "upsertPost" | "markGroupRead" | "readMeta" | "saveMeta" | "prunePosts" | "reclassifyPosts">;
   /** Null when the server has no bucket credentials: posts are stored without photos. */
   bucket: Pick<B2Bucket, "put" | "remove"> | null;
   mirror: typeof mirrorPhotos;
   pauseInstance: (instance: FacebookSeat["instance"], hours: number, reason: string) => void;
   notify: (text: string) => Promise<unknown>;
+  /** `--dump`: keeps a group page's raw texts (dry run only), to see what the extractor misses. */
+  writeDump?: (groupId: string, texts: readonly string[]) => void;
+}
+
+export interface FbGroupsOptions {
+  dryRun: boolean;
+  /** Dry run only: read this group instead of the first two of the groups page. */
+  group?: string;
+  /** Dry run only: hand each group page's raw texts to `deps.writeDump`. */
+  dump?: boolean;
 }
 
 export interface FbGroupsSummary {
@@ -58,6 +68,8 @@ export interface FbGroupsSummary {
   photos: number;
   photoFailures: number;
   pruned: number;
+  /** Stored posts whose kind changed because the rules did (CLASSIFY_VERSION). */
+  reclassified: number;
   /** Group pages that did not load (a timeout, a closed tab): marked read, the run goes on. */
   groupFailures: number;
   sessionLost: boolean;
@@ -73,13 +85,13 @@ const number = (env: Env, name: string, fallback: number): number => {
 
 const hashOf = (name: string): string => name.split("/").pop()!.split(".")[0]!;
 
-export async function runFbGroups(deps: FbGroupsDeps, options: { dryRun: boolean }): Promise<FbGroupsSummary> {
+export async function runFbGroups(deps: FbGroupsDeps, options: FbGroupsOptions): Promise<FbGroupsSummary> {
   const { env, store } = deps;
   const now = deps.now();
   const summary: FbGroupsSummary = {
     groups: 0, pages: 0, posts: 0, newPosts: 0, copies: 0, suspects: 0,
     byKind: Object.fromEntries(FB_POST_KINDS.map(kind => [kind, 0])) as Record<FbPostKind, number>,
-    withItemId: 0, photos: 0, photoFailures: 0, pruned: 0, groupFailures: 0, sessionLost: false, tripped: false, pausedUntil: null, note: null,
+    withItemId: 0, photos: 0, photoFailures: 0, pruned: 0, reclassified: 0, groupFailures: 0, sessionLost: false, tripped: false, pausedUntil: null, note: null,
   };
   if (env.FB_GROUPS_ENABLED === "0") return { ...summary, note: "apagado (FB_GROUPS_ENABLED=0)" };
 
@@ -87,6 +99,12 @@ export async function runFbGroups(deps: FbGroupsDeps, options: { dryRun: boolean
   // Read in a dry run too (reading writes nothing): a manual dry run must not load Facebook pages
   // while the job is paused or out of pages for the day.
   const meta = await store.readMeta();
+  // Rules changed since the stored posts were sorted: sort them again first, so this run already
+  // weighs each group by what the current rules find in it. Database only, no page.
+  if (!dry && meta?.classifyVersion !== CLASSIFY_VERSION) {
+    summary.reclassified = await store.reclassifyPosts(classifyPost);
+    await store.saveMeta({ classifyVersion: CLASSIFY_VERSION });
+  }
   if (meta?.pausedUntil && Date.parse(meta.pausedUntil) > now.getTime()) return { ...summary, pausedUntil: meta.pausedUntil, note: "en pausa" };
   const maxDay = number(env, "FB_GROUPS_MAX_DAY", 100);
   let budget = pagesLeft(meta, now, maxDay);
@@ -97,6 +115,8 @@ export async function runFbGroups(deps: FbGroupsDeps, options: { dryRun: boolean
 
   const deadline = now.getTime() + number(env, "FB_GROUPS_MINUTES", 25) * 60_000;
   const maxScrolls = number(env, "FB_GROUPS_SCROLLS", 3);
+  // Groups whose posts are adverts: deeper, so a first read or a busy day brings its backlog.
+  const productiveScrolls = number(env, "FB_GROUPS_SCROLLS_USEFUL", 6);
   const adminToken = env.API_ADMIN_TOKEN ?? "";
   if (!adminToken) deps.log("[fb-groups] sin API_ADMIN_TOKEN: no hay huella de autor, así que no se agrupan copias por autor y toda foto repetida queda sospechosa");
   let pauseHours = 0;
@@ -140,7 +160,8 @@ export async function runFbGroups(deps: FbGroupsDeps, options: { dryRun: boolean
     }
 
     const perRun = dry ? DRY_RUN_GROUPS : number(env, "FB_GROUPS_PER_RUN", 12);
-    const picked = pickGroups(groups, now, Math.min(perRun, budget));
+    const chosen = dry && options.group ? groups.find(item => item.id === options.group) ?? { id: options.group, name: options.group, kind: "mixto" as FbGroupKind, lastReadAt: null, postsPerDay: null, newestPostId: null } : null;
+    const picked = chosen ? [chosen] : pickGroups(groups, now, Math.min(perRun, budget));
     const breaker = new ReadBreaker();
     let failedInARow = 0;
     for (const [index, group] of picked.entries()) {
@@ -149,7 +170,7 @@ export async function runFbGroups(deps: FbGroupsDeps, options: { dryRun: boolean
       const known = dry ? new Set<string>() : await store.knownPostIds(group.id, 7, now);
       let texts: string[];
       try {
-        texts = await readPage(groupUrl(group.id), "[role=\"feed\"]", maxScrolls, seen => seen.length > 0 && extractGroupPosts(seen).some(post => known.has(post.postId)));
+        texts = await readPage(groupUrl(group.id), "[role=\"feed\"]", scrollsFor(group, maxScrolls, productiveScrolls), seen => seen.length > 0 && extractGroupPosts(seen).some(post => known.has(post.postId)));
       } catch (error) {
         if (error instanceof FacebookSessionError) throw error;
         // One page that does not load (a timeout, a closed tab) is that group's, not the run's.
@@ -163,6 +184,7 @@ export async function runFbGroups(deps: FbGroupsDeps, options: { dryRun: boolean
         continue;
       }
       failedInARow = 0;
+      if (dry && options.dump) deps.writeDump?.(group.id, texts);
       const posts = extractGroupPosts(texts);
       summary.groups++;
       summary.posts += posts.length;
