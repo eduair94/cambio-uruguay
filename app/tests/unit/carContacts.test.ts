@@ -3,6 +3,7 @@ import { carContactHash as backendHash } from '../../../classes/autos/contacts/o
 import { displayCarPhone as backendDisplay } from '../../../classes/autos/contacts/phones'
 import {
   carContactHash,
+  carContactMobile,
   carContactRateOk,
   displayCarPhone,
   publicCarContact,
@@ -174,5 +175,22 @@ describe('carContactRateOk', () => {
     expect(carContactRateOk(bucket, 'ip', 3, 1000, 10)).toBe(false)
     expect(carContactRateOk(bucket, 'other', 3, 1000, 10)).toBe(true)
     expect(carContactRateOk(bucket, 'ip', 3, 1000, 2000)).toBe(true)
+  })
+})
+
+describe('carContactMobile', () => {
+  const contact = publicCarContact(doc, row, options)
+
+  it('accepts only a mobile the listing already publishes', () => {
+    expect(carContactMobile(contact, '+59899123456')).toBe('+59899123456')
+    expect(carContactMobile(contact, '+598 99 123 456')).toBe('+59899123456')
+  })
+
+  it('refuses a landline, another number, garbage and a missing contact', () => {
+    expect(carContactMobile(contact, '+59829012345')).toBeNull()
+    expect(carContactMobile(contact, '+59899000000')).toBeNull()
+    expect(carContactMobile(contact, ['+59899123456'])).toBeNull()
+    expect(carContactMobile(contact, undefined)).toBeNull()
+    expect(carContactMobile(null, '+59899123456')).toBeNull()
   })
 })

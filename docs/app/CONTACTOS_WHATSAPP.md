@@ -72,6 +72,13 @@ El perfil de un número que dejó de tener WhatsApp no se muestra. Los datos van
 compartida `components/FactsGrid.vue` (la misma de la vista rápida de los directorios). La mesa
 filtra además por veredicto (selector «WhatsApp», `wa=yes|no|unknown`).
 
+Con el número completo el pie suma «Llamar» (`tel:`) al lado de «Escribir por WhatsApp».
+
+**La ficha de un auto** abre el mismo popup como «Ver quién es» (desde el 2026-12-12), con
+`detail-url` = `/api/cars/contact/<key>/whatsapp?phone=…`: ahí el número ya es público (lo muestra
+«Ver teléfono del vendedor» a cualquiera), así que por la misma regla el perfil va completo. Sólo
+acepta un celular que la ficha publica de ese aviso. Ver `AUTOS_CONTACTOS.md`.
+
 ## Cómo se lee la respuesta (la trampa)
 
 `success: false` **no** quiere decir "no tiene WhatsApp". El checker lo pone también cuando el
