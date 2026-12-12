@@ -38,7 +38,7 @@ async function main(): Promise<void> {
 
   // Only the directory rentals that could match: same price as some handwritten one, seen lately.
   const prices = [...new Set(posts.filter(post => post.kind === "alquiler" && !post.marketplaceItemId)
-    .map(post => handwrittenRentalFacts(post.text)?.price).filter((price): price is number => typeof price === "number"))];
+    .map(post => handwrittenRentalFacts(post.text ?? "")?.price).filter((price): price is number => typeof price === "number"))];
   const rentalSince = new Date(now.getTime() - RENTAL_WINDOW_DAYS * DAY_MS).toISOString().slice(0, 10);
   const rentals = prices.length
     ? ((await RentalListingModel.find(
