@@ -77,4 +77,33 @@ describe("harvest", () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response('{"error":"bad"}', { status: 400 })));
     await expect(fetchRange("posts", 1, 2)).rejects.toThrow(/400/);
   });
+
+  it("asks Arctic Shift in windows of at most 7 days and keeps going past an empty one", async () => {
+    const DAY = 86400;
+    const from = 1_000_000;
+    const to = from + 20 * DAY;
+    const urls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        urls.push(url);
+        const q = new URL(url).searchParams;
+        const after = Number(q.get("after"));
+        const before = Number(q.get("before"));
+        // Un hilo el día 2 y otro el día 16; la ventana del medio viene vacía.
+        const items = [
+          { id: "x", created_utc: from + 2 * DAY },
+          { id: "y", created_utc: from + 16 * DAY },
+        ].filter((o) => o.created_utc > after && o.created_utc < before);
+        return page(items);
+      })
+    );
+    const out = await fetchRange("posts", from, to);
+    expect(out.map((o) => o.id)).toEqual(["x", "y"]);
+    for (const u of urls) {
+      const q = new URL(u).searchParams;
+      expect(Number(q.get("before")) - Number(q.get("after"))).toBeLessThanOrEqual(7 * DAY + 1);
+    }
+    expect(Number(new URL(urls[urls.length - 1]).searchParams.get("before"))).toBe(to);
+  });
 });
