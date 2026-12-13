@@ -20,6 +20,15 @@ describe("phonesInText", () => {
     expect(values("2901 2345", { contactPage: true })).toEqual(["+59829012345"]);
   });
 
+  it("acepta fijos agrupados de a dos sólo con etiqueta y sin confundir precios ni fechas", () => {
+    expect(values("Teléfono: 2901 23 45")).toEqual(["+59829012345"]);
+    expect(values("Tel. (+598) 2 901 23 45")).toEqual(["+59829012345"]);
+    expect(values("Fijo: 4 222-33-44")).toEqual(["+59842223344"]);
+    expect(values("Código 2901 23 45. Consultas en el local")).toEqual([]);
+    expect(values("Teléfono: $ 2901 23 45, tel. 2019 20 20, fijo: 4 222 33 44 55")).toEqual([]);
+    expect(values("Tel. +54 2901 23 45")).toEqual([]);
+  });
+
   it("never reads a price, a year pair, km or an amount in pesos", () => {
     expect(values("consultas precio $ 2.450.000")).toEqual([]);
     expect(values("tel. modelo 2019 2020")).toEqual([]);

@@ -14,6 +14,18 @@ lo comparte con la mesa de autos, y cada revelación va al vertical que hace má
 a las 09:37: se quedaba con todo el cupo. Lo revelado entra como origen «Mercado Libre» y se filtra
 como cualquier otro. Es un goteo, no un barrido.
 
+La cola de ML sólo recorre alquileres. Hoy las ventas provienen de InfoCasas y Casasweb.
+Por vivienda se elige el aviso de ML visto más recientemente entre los últimos 10 días, con ID
+y enlace coincidentes. De `propertycontacts` sólo se leen metadatos. Un contacto de hasta
+30 días cubre la vivienda si todavía coinciden el aviso, el portal y la vivienda. Si el aviso
+de ML cambió de grupo, se evita volver a consultarlo durante ese plazo y el teléfono queda
+donde se leyó.
+
+Dentro de cada página de 300 viviendas se dejan para el final las que ya muestran un teléfono
+o WhatsApp comercial de Casasweb o El País. Se valida el enlace del aviso vigente, su referencia
+y el canal público de hasta 21 días. Esto sólo cambia el orden de consulta. El canal sigue
+en la oferta que lo publicó y nunca se guarda como contacto de ML.
+
 Abajo, lo propio de la mesa de viviendas.
 
 `/contactos-inmobiliarios-uruguay` — página pública, fuera de la navegación y del sitemap (pero

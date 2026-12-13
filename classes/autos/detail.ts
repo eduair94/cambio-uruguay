@@ -3,6 +3,7 @@
 // does not block them, and they carry what the search card cannot — the "Versión" spec row, the
 // seller's description ("motor a reparar"), the dealer name and whether the advert is active. Only
 // candidates are read (hundreds a day, spaced by the shared per-host throttle).
+import { load } from "cheerio/slim";
 import { fetchText } from "../rentals/net";
 import { descriptionFlags } from "./normalize";
 import { detailSpecs } from "./specs";
@@ -65,6 +66,23 @@ export function detailPictures(html: string, max = 6): string[] {
   return [...pictures];
 }
 
+/** Sólo el texto de la descripción propia. Los atributos y las recomendaciones nunca son del aviso. */
+function advertDescription(html: string): string {
+  if (!html.includes("ui-pdp-description__content")) return "";
+  const $ = load(html);
+  const node = $("#description.ui-pdp-description .ui-pdp-description__content").first();
+  const hidden = 'script, style, template, noscript, [hidden], [aria-hidden="true"]';
+  const hiddenStyle = (style?: string) => /(?:display\s*:\s*none|visibility\s*:\s*hidden)/i.test(style ?? "");
+  if (!node.length || node.closest(hidden).length || hiddenStyle(node.attr("style"))) return "";
+  if (node.parents("[style]").toArray().some(parent => hiddenStyle($(parent).attr("style")))) return "";
+  node.find(hidden).remove();
+  node.find("[style]").filter((_, child) => hiddenStyle($(child).attr("style"))).remove();
+  // Dos saltos impiden tomar el final y el principio de dos bloques como un solo teléfono.
+  node.find("br").replaceWith("\n\n");
+  node.find("p, div, li, tr").before("\n\n").after("\n\n");
+  return node.text().replace(/\u00a0/g, " ").trim();
+}
+
 export function parseCarDetail(html: string, readAt: string): CarDetail | null {
   const vehicle = vehicleLd(html);
   const price = Number(vehicle?.offers?.price);
@@ -72,13 +90,7 @@ export function parseCarDetail(html: string, readAt: string): CarDetail | null {
   if (!vehicle || !(price > 0) || (currency !== "USD" && currency !== "UYU")) return null;
   const status = /"item_status":"([a-z_]+)"/.exec(html)?.[1] ?? null;
   const descriptionMatch = new RegExp(`"type":"description","state":"VISIBLE","title":${STRING},"content":${STRING}`).exec(html);
-  // The server-rendered fallback: `<div id="description" class="ui-pdp-description">…<p
-  // class="ui-pdp-description__content">…</p></div>` — real text with real newlines, never JSON,
-  // so it is taken as-is rather than run through `decode`.
-  const htmlDescriptionMatch = descriptionMatch
-    ? null
-    : /<div id="description" class="ui-pdp-description">[\s\S]*?<p class="ui-pdp-description__content">([\s\S]*?)<\/p>/.exec(html);
-  const description = descriptionMatch ? decode(descriptionMatch[2]!) : htmlDescriptionMatch ? htmlDescriptionMatch[1]!.trim() : "";
+  const description = descriptionMatch ? decode(descriptionMatch[2]!) : advertDescription(html);
   const kmText = attribute(html, "Kilómetros");
   const yearText = attribute(html, "Año");
   const sellerJson = new RegExp(`"seller_name":\\{"title":\\{"text":${STRING}`).exec(html)?.[1];

@@ -16,6 +16,43 @@ describe("dealer contact pages", () => {
     expect(dealerPagePhones('<script>var phone = "099 999 999"</script><p>Horario 9 a 18</p>')).toEqual([]);
   });
 
+  it("lee los enlaces comerciales aunque cambien el orden de parámetros, los espacios o la codificación", () => {
+    const html = '<a href = "tel:%2B598%202901%202345">Central</a>' +
+      '<a href="https://api.whatsapp.com/send/?text=Hola&amp;phone=59899123456">Ventas</a>' +
+      '<a href="https://wa.me/%2B59898765432?text=Hola">Usados</a>' +
+      '<a href="whatsapp://send?text=Hola&amp;phone=59899123456">Ventas</a>' +
+      '<p>0800&nbsp;2525</p>';
+    expect(dealerPagePhones(html).map(phone => phone.value)).toEqual(["+59899123456", "+59898765432", "+59829012345", "08002525"]);
+  });
+
+  it("excluye enlaces y texto ocultos, scripts y atributos que no son un href", () => {
+    const html = '<script>const link = "https://wa.me/59899123456"</script>' +
+      '<!-- <a href="tel:29012345">Central</a> -->' +
+      '<div hidden><a href="tel:29012345">2901 2345</a></div>' +
+      '<a aria-hidden="true" href="https://wa.me/59898765432">Ventas</a>' +
+      '<div style="display: none"><a href="tel:08002525">0800 2525</a></div>' +
+      '<template><a href="tel:29012345">2901 2345</a></template>' +
+      '<a data-href="tel:29012345">Ver horarios</a>';
+    expect(dealerPagePhones(html)).toEqual([]);
+  });
+
+  it("toma sólo el destino de WhatsApp y no une números de distintos bloques", () => {
+    const html = '<a href="whatsapp://send?text=098765432&amp;phone=%2B59899123456">Ventas</a>' +
+      '<div>2901</div><div>2345</div><a href="/contacto">https://example.org/?next=https://wa.me/59898765432</a>';
+    expect(dealerPagePhones(html)).toEqual([{ value: "+59899123456", mobile: true }]);
+  });
+
+  it("no atribuye redirecciones, dominios parecidos ni enlaces mal formados a la automotora", () => {
+    const html = [
+      "https://example.org/?url=https://wa.me/59899123456", "https://falsa-wa.me/59899123456",
+      "https://x@wa.me/59899123456", "https://wa.me:8443/59899123456", "https://wa.me/59899123456/extra",
+      "https://api.whatsapp.com/path?phone=59899123456", "https://api.whatsapp.com/send?phone=59899123456&phone=59898765432",
+      "javascript:https://wa.me/59899123456", "tel:foo29012345", "tel:%ZZ29012345", "tel://otro/29012345",
+      "https://wa.me/59829012345", "tel:+5429012345",
+    ].map(href => `<a href="${href}">Ventas</a>`).join("");
+    expect(dealerPagePhones(html)).toEqual([]);
+  });
+
   it("only dealer websites have a contact page, on their own host", () => {
     expect([...DEALER_CONTACT_SOURCES].sort()).toEqual(["carone", "carper", "fidocar", "julio", "motorlider", "shoppingdeautos"]);
     for (const source of DEALER_CONTACT_SOURCES) {

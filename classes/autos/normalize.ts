@@ -274,7 +274,9 @@ export function cleanPublicText(text: string): string {
     // before the dot so "1.6" or "111.111" never match, and "Full.Com" (a title idiom) is kept.
     .replace(/\b(?!full\.)[a-z0-9-]*[a-z][a-z0-9-]*\.(?:com\.uy|com|uy|net|org)\b(?:\/\S*)?/gi, " ")
     // Phones: "099 123 456", "099.123.456", "(099) 123-456", "+598 99 123 456".
-    .replace(/(?:\+?598[\s.-]?)?\(?\b0?9\d\)?[\s.-]?\d{3}[\s.-]?\d{3}\b/g, " ")
+    .replace(/(?<!\d)(?:\(?\+?598\)?[\s.-]*)?\(?0?9\d\)?(?:[\s.-]?\d){6}(?!\d)/g, " ")
+    // También en citas sin la etiqueta original, cubrir los fijos separados en grupos de dos.
+    .replace(/(?<!\d)(?:\(?\+?598\)?[\s.-]*)?[24] ?\d{3}[ .-]\d{2}[ .-]\d{2}(?!\d)/g, " ")
     // Landlines ("2901 2345", "4732 1234"), but never a pair of years ("2019 2020").
     .replace(/(?:\+?598[\s.-]?)?\b(?!(?:19|20)\d{2}[\s.-]?(?:19|20)\d{2}\b)[24]\d{3}[\s.-]?\d{4}\b/g, " ")
     .replace(/\s+/g, " ")

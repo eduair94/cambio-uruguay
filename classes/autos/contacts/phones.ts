@@ -2,6 +2,7 @@
 // pelados también son un precio en pesos, así que un celular sin el 0 ni el 598, o un fijo, sólo
 // cuentan con una palabra de contacto cerca (en la página de contacto de una automotora el contexto
 // ya es de contacto). Ver docs/app/AUTOS_CONTACTOS.md.
+import { load, type CheerioAPI } from "cheerio/slim";
 import { fold } from "../normalize";
 
 export interface CarPhone {
@@ -33,23 +34,50 @@ export function displayCarPhone(value: string): string {
 }
 
 const WHATSAPP_LINK = /(?:wa\.me\/|api\.whatsapp\.com\/send\/?\?phone=|whatsapp:\/\/send\?phone=)\+?(\d{8,13})/gi;
-const TEL_LINK = /href=["']tel:([^"']+)["']/gi;
 
 const dedupe = (phones: readonly CarPhone[]): CarPhone[] => [...new Map(phones.map(phone => [phone.value, phone])).values()];
 
-/** `tel:` y enlaces de WhatsApp de una página: WhatsApp primero, que es como se contacta acá. */
-export function phonesInLinks(html: string): CarPhone[] {
-  const source = String(html || "");
-  const found: CarPhone[] = [];
-  for (const match of source.matchAll(WHATSAPP_LINK)) {
-    const phone = normalizeCarPhone(match[1]!);
-    if (phone?.mobile) found.push(phone);
+/** La página de la automotora se parsea una vez para leer los enlaces y el texto impreso. */
+export function visibleContactPage(html: string): CheerioAPI {
+  const $ = load(html);
+  $('head, title, script, style, template, noscript, [hidden], [aria-hidden="true"]').remove();
+  $("[style]").filter((_, node) => /(?:display\s*:\s*none|visibility\s*:\s*hidden)/i.test($(node).attr("style") ?? "")).remove();
+  return $;
+}
+
+/** Sólo el destino del enlace. El texto sugerido, los redireccionamientos y otros parámetros pueden traer números ajenos. */
+export function phonesInLinks(page: string | CheerioAPI): CarPhone[] {
+  const $ = typeof page === "string" ? visibleContactPage(page) : page;
+  const whatsapp: CarPhone[] = [];
+  const telephone: CarPhone[] = [];
+  for (const anchor of $("a[href]").toArray()) {
+    try {
+      const url = new URL($(anchor).attr("href")!);
+      if (url.username || url.password || url.port) continue;
+      const tel = url.protocol === "tel:" && !url.host;
+      let number: string;
+      if (tel) {
+        number = decodeURIComponent(url.pathname);
+      } else if (url.origin === "https://wa.me" && /^\/[^/]+\/?$/.test(url.pathname)) {
+        number = decodeURIComponent(url.pathname.slice(1).replace(/\/$/, ""));
+      } else if (
+        (url.origin === "https://api.whatsapp.com" && /^\/send\/?$/.test(url.pathname)) ||
+        (url.protocol === "whatsapp:" && url.host === "send" && !url.pathname)
+      ) {
+        const targets = url.searchParams.getAll("phone");
+        if (targets.length !== 1) continue;
+        number = targets[0]!;
+      } else continue;
+      if (!/^(?:\+598)?[\d ().-]+$/.test(number.trim())) continue;
+      const phone = normalizeCarPhone(number);
+      if (phone && tel) telephone.push(phone);
+      else if (phone?.mobile) whatsapp.push(phone);
+    } catch {
+      // Un href relativo o mal codificado no invalida el resto de la página.
+      continue;
+    }
   }
-  for (const match of source.matchAll(TEL_LINK)) {
-    const phone = normalizeCarPhone(match[1]!);
-    if (phone) found.push(phone);
-  }
-  return dedupe(found);
+  return dedupe([...whatsapp, ...telephone]);
 }
 
 const CONTACT_WORD = /\b(?:cel(?:ular)?|tel(?:efono|ef)?|whats?app|whats|wsp|wpp|llam(?:ar|en|a|ame)|contacto|contactar(?:se)?|consultas?|comunicarse|comunicate|escribime|escribir|numero|nro)\b/;
@@ -59,6 +87,9 @@ const MONEY_BEFORE = /(?:\$|u\$s|us\$|usd|u\$d|precio|pesos)\s*[:.]?\s*$/;
 const MOBILE = /(?<!\d)(\+?\s?598[\s.-]*)?\(?(0)?9[1-9]\)?(?:[\s.-]?\d){6}(?!\d)/g;
 // Fijo: agrupación estricta, porque "2.450.000" con agrupación libre también son ocho dígitos.
 const LANDLINE = /(?<!\d)(?:\+?\s?598[\s.-]*)?([24]\d{3})[\s.-]?(\d{4})(?!\d)/g;
+// "Teléfono: 2901 23 45" o "Fijo: 4 222-33-44". Una etiqueta inmediata evita armar un
+// teléfono pegando cifras sueltas del aviso, incluso si más adelante dice «consultas».
+const GROUPED_LANDLINE = /\b(?:tel(?:[eé]fono|ef)?|fijo)\.?\s{0,3}(?::\s{0,3})?(?:(?:\(\+?598\)|\+?598)\s{0,3})?([24] ?\d{3})[ .-](\d{2})[ .-](\d{2})(?![\s.-]*\d)/gi;
 const TOLL_FREE = /(?<!\d)0800[\s.-]?\d{4}(?!\d)/g;
 const YEAR = /^(?:19|20)\d{2}$/;
 
@@ -90,6 +121,13 @@ export function phonesInText(text: string, options: { contactPage?: boolean; max
     if (!nearContact(start, start + match[0].length) || afterMoney(start)) continue;
     const phone = normalizeCarPhone(match[0]);
     if (phone) hits.push({ index: start, phone });
+  }
+  for (const match of source.matchAll(GROUPED_LANDLINE)) {
+    const prefix = match[1]!.replace(" ", "");
+    const suffix = match[2]! + match[3]!;
+    if (YEAR.test(prefix) && YEAR.test(suffix)) continue;
+    const phone = normalizeCarPhone(prefix + suffix);
+    if (phone) hits.push({ index: match.index, phone });
   }
   const phones = dedupe(hits.sort((a, b) => a.index - b.index).map(hit => hit.phone));
   // Más de cinco números distintos no es un vendedor: es una lista (una agencia, un grupo, un spam).
