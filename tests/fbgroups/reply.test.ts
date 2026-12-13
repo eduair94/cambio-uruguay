@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import { describe, expect, it, vi } from "vitest";
 import { FacebookSessionError } from "../../classes/facebook/browser";
-import { COMMENT_FINDER_VERSION, postIdOfUrl, rulesOf } from "../../classes/fbgroups/comment";
+import { COMMENT_FINDER_VERSION, postIdOfUrl, postSnippet, rulesOf } from "../../classes/fbgroups/comment";
 import { replyText, runReplies, type ReplyCandidate, type ReplyDeps, type ReplyRecord } from "../../classes/fbgroups/reply";
 import { describeRequest, parseRequest } from "../../classes/fbgroups/requests";
 
@@ -58,7 +58,7 @@ describe("runReplies", () => {
     expect(url).toBe("https://www.facebook.com/groups/g1/posts/p1");
     expect(text).toMatch(/apartamentos de 2 dormitorios en Pocitos hasta \$ 25\.000: https:\/\/cambio-uruguay\.com\/alquileres-uruguay\?department=Montevideo&neighborhood=Pocitos/);
     expect(marker).toBe("cambio-uruguay.com");
-    expect(options).toEqual({ submit: true });
+    expect(options).toMatchObject({ submit: true, postText: expect.stringContaining("Pocitos") });
     expect(t.saved).toMatchObject([{ postId: "p1", groupId: "g1", status: "posted", vertical: "alquiler" }]);
     expect(t.deps.notify).toHaveBeenCalledOnce();
     expect(t.release).toHaveBeenCalled();
@@ -127,7 +127,7 @@ describe("runReplies", () => {
   it("the first run ever rehearses: types without sending, then lets the next runs send", async () => {
     const t = deps({ meta: null, result: "unconfirmed" });
     const summary = await runReplies(t.deps, { dryRun: false });
-    expect((t.deps.comment as ReturnType<typeof vi.fn>).mock.calls[0]![4]).toEqual({ submit: false });
+    expect((t.deps.comment as ReturnType<typeof vi.fn>).mock.calls[0]![4]).toMatchObject({ submit: false });
     expect(summary).toMatchObject({ status: "dry-run", note: expect.stringMatching(/habilitadas/) });
     expect(t.store.saveMeta).toHaveBeenCalledWith({ verifiedAt: NOW.toISOString(), verifiedFinder: COMMENT_FINDER_VERSION });
     expect(t.saved).toEqual([]);
@@ -136,7 +136,7 @@ describe("runReplies", () => {
   it("a new way of finding the box rehearses again before sending", async () => {
     const t = deps({ meta: { verifiedAt: ago(60) }, result: "unconfirmed" });
     await runReplies(t.deps, { dryRun: false });
-    expect((t.deps.comment as ReturnType<typeof vi.fn>).mock.calls[0]![4]).toEqual({ submit: false });
+    expect((t.deps.comment as ReturnType<typeof vi.fn>).mock.calls[0]![4]).toMatchObject({ submit: false });
     expect(t.saved).toEqual([]);
   });
 
@@ -144,6 +144,13 @@ describe("runReplies", () => {
     expect(postIdOfUrl("https://www.facebook.com/groups/1158254596511432/posts/1482170897453132/")).toBe("1482170897453132");
     expect(postIdOfUrl("https://www.facebook.com/groups/1/permalink/1482170897453132/")).toBe("1482170897453132");
     expect(postIdOfUrl("https://www.facebook.com/")).toBeNull();
+  });
+
+  it("knows an anonymous post's dialog by its first words", () => {
+    expect(postSnippet("Hola buenas, busco alquiler con dos dormitorios, en lo posible que acepten mascotas")).toBe("hola buenas busco alquiler con dos");
+    expect(postSnippet("🏠 Busco apto 2 dorm. en Pocitos!!")).toBe("busco apto 2 dorm en pocitos");
+    expect(postSnippet("Busco apto")).toBeNull();
+    expect(postSnippet(null)).toBeNull();
   });
 
   it("a rehearsal that finds no box keeps the replies off", async () => {
@@ -157,7 +164,7 @@ describe("runReplies", () => {
     const t = deps({ rules: null });
     const summary = await runReplies(t.deps, { dryRun: true });
     expect(summary.status).toBe("dry-run");
-    expect((t.deps.comment as ReturnType<typeof vi.fn>).mock.calls[0]![4]).toEqual({ submit: false });
+    expect((t.deps.comment as ReturnType<typeof vi.fn>).mock.calls[0]![4]).toMatchObject({ submit: false });
     expect(t.saved).toEqual([]);
     expect(t.store.saveGroupRules).not.toHaveBeenCalled();
   });

@@ -15,7 +15,7 @@
 import type { Browser } from "puppeteer-core";
 import { FacebookSessionError } from "../facebook/browser";
 import type { FacebookSeat } from "../facebook/instances";
-import { COMMENT_FINDER_VERSION, type CommentResult, type GroupRules } from "./comment";
+import { COMMENT_FINDER_VERSION, type CommentOptions, type CommentResult, type GroupRules } from "./comment";
 import { requestLink } from "./links";
 import { uruguayDay } from "./plan";
 import { describeRequest, parseRequest, type ParsedRequest } from "./requests";
@@ -72,7 +72,7 @@ export interface ReplyDeps {
   connect: (cdpUrl: string) => Promise<Browser>;
   store: ReplyStore;
   readRules: (browser: Browser, groupId: string) => Promise<GroupRules>;
-  comment: (browser: Browser, url: string, text: string, marker: string, options: { submit: boolean }) => Promise<CommentResult>;
+  comment: (browser: Browser, url: string, text: string, marker: string, options: CommentOptions) => Promise<CommentResult>;
   pauseInstance: (instance: FacebookSeat["instance"], hours: number, reason: string) => void;
   notify: (text: string) => Promise<unknown>;
 }
@@ -203,7 +203,7 @@ export async function runReplies(deps: ReplyDeps, options: ReplyOptions): Promis
         if (!options.dryRun) await store.saveReply({ postId: candidate.postId, groupId, authorKey: candidate.authorKey, at: now.toISOString(), status: "rules", vertical: request.vertical, link, text });
         continue;
       }
-      const result = await deps.comment(browser, candidate.url!, text, SITE, { submit: !options.dryRun && !rehearsal });
+      const result = await deps.comment(browser, candidate.url!, text, SITE, { submit: !options.dryRun && !rehearsal, postText: candidate.text });
       summary.status = options.dryRun || rehearsal ? "dry-run" : result;
       summary.postId = candidate.postId;
       deps.log(`[fb-groups-reply] ${JSON.stringify({ postId: candidate.postId, groupId, result, dryRun: options.dryRun, rehearsal, text })}`);

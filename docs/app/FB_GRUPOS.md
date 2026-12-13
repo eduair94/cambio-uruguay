@@ -223,6 +223,12 @@ decisiones: **sólo en grupos cuyas reglas lo permiten**, **hasta 10 por día**,
   comentario…», nunca «Responder a…». La primera versión tomaba el primer cuadro de la página: el
   12/12 se pausó el job (`pausedUntil` de la meta) hasta desplegar el arreglo. Facebook dibuja el
   cuadro tarde: se espera hasta 10 s y, si no aparece, se toca una vez el botón «Comentar» del post.
+  **Un post anónimo no enlaza a sí mismo** (13/12/2026, «InventivePeacock5919» en Alquileres en
+  Montevideo): el enlace de su fecha recibe el `href` recién al pasar el mouse, así que ningún
+  diálogo «enlazaba al post» y el buscador devolvía `no-box`. Si ningún diálogo enlaza, vale el
+  diálogo con cuadro que muestra las primeras palabras del propio post (`postSnippet`: hasta 40
+  letras y números, mínimo 15; los emojis son imágenes en la página). Cambiar el buscador sube
+  `COMMENT_FINDER_VERSION`, y el job vuelve a ensayar sin enviar antes de comentar.
 - `--dry-run` lee las reglas y escribe el comentario sin enviarlo (no guarda nada): es la prueba de
   que encuentra el cuadro. `--force` ignora horario y espaciado (nunca reglas, tope ni pausa).
   `--post=<id>` sólo ese post. `FB_GROUPS_REPLY_ENABLED=0` en el `.env` del VPS lo apaga.
