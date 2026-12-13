@@ -68,12 +68,18 @@ export type CommentResult = "posted" | "no-box" | "refused" | "unconfirmed";
  * sending) before its next real comment. 2: scoped to the post's dialog (the first version took the
  * first comment box of the whole page, which could be under a home-feed post behind the dialog).
  */
-export const COMMENT_FINDER_VERSION = 2;
+export const COMMENT_FINDER_VERSION = 3;
 
 /** The post's own comment box: the textbox whose label invites a comment. */
 const BOX = "div[role=\"textbox\"][contenteditable=\"true\"]";
 
 type Box = NonNullable<Awaited<ReturnType<Page["$"]>>>;
+
+export interface CommentOptions {
+  submit: boolean;
+  /** The post's own text, to find its dialog when nothing in it links to the post. */
+  postText?: string | null;
+}
 
 /** The post id of a group permalink (`/groups/<g>/posts/<id>/` or `/permalink/<id>/`). */
 export function postIdOfUrl(url: string): string | null {
@@ -81,18 +87,36 @@ export function postIdOfUrl(url: string): string | null {
 }
 
 /**
+ * The start of the post's own words, letters and digits only (emojis are images on the page), to
+ * recognise the post's dialog when it has no link to itself: an anonymous post's date link gets its
+ * href only on hover (measured 2026-12-13, «InventivePeacock5919» in Alquileres en Montevideo). Too
+ * short to tell one post from another: null.
+ */
+export function postSnippet(text: string | null | undefined): string | null {
+  const words = (text ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  // Cut at 40 characters, on a word boundary: the page may wrap or truncate a longer text.
+  const snippet = words.length > 40 ? words.slice(0, 41).replace(/\s\S*$/, "").trim() : words;
+  return snippet.length >= 15 ? snippet : null;
+}
+
+/**
  * Where THIS post's comment box may be, in the page. A group permalink opens the post as a dialog
  * over the account's home feed (measured 2026-12-12: behind it sat a relative's post with its own
  * comment box, and Facebook had even rewritten that post's date link to the permalink's URL), so
- * when a dialog holds the post only that dialog counts. Without a dialog, only a main region with no
- * feed in it (the permalink page itself) that links to the post. Anything else: nowhere.
+ * when a dialog holds the post only that dialog counts: the one that links to the post or, when none
+ * does (anonymous posts), the one that shows the post's own words. Without a dialog, only a main
+ * region with no feed in it (the permalink page itself) that links to the post. Anything else: nowhere.
  */
 function scopeScript(): string {
   return `(() => {
     const linksTo = (node, id) => Array.from(node.querySelectorAll("a[href]")).some(a => new RegExp("/(?:posts|permalink)/" + id + "(?:\\\\D|$)").test(a.getAttribute("href") || ""));
-    window.__cuPostScope = id => {
-      const dialogs = Array.from(document.querySelectorAll("[role=dialog]")).filter(node => linksTo(node, id));
+    const words = node => (node.innerText || "").toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, " ");
+    window.__cuPostScope = (id, snippet) => {
+      const all = Array.from(document.querySelectorAll("[role=dialog]"));
+      const dialogs = all.filter(node => linksTo(node, id));
       if (dialogs.length) return dialogs[dialogs.length - 1];
+      const showing = snippet ? all.filter(node => node.querySelector("[role=textbox]") && words(node).includes(snippet)) : [];
+      if (showing.length) return showing[showing.length - 1];
       if (document.querySelector("[role=dialog] [role=textbox]")) return null;
       const main = document.querySelector("[role=main]");
       return main && !main.querySelector("[role=feed]") && linksTo(main, id) ? main : null;
@@ -101,13 +125,13 @@ function scopeScript(): string {
 }
 
 /** The post's own comment box ("Comentar como…", "Escribe un comentario…"), never a reply box. */
-async function commentBox(page: Page, postId: string): Promise<Box | null> {
+async function commentBox(page: Page, postId: string, snippet: string | null): Promise<Box | null> {
   await page.evaluate(scopeScript());
-  const handle = await page.evaluateHandle((selector: string, id: string) => {
-    const scope = (window as unknown as { __cuPostScope: (id: string) => Element | null }).__cuPostScope(id);
+  const handle = await page.evaluateHandle((selector: string, id: string, snippet: string | null) => {
+    const scope = (window as unknown as { __cuPostScope: (id: string, snippet: string | null) => Element | null }).__cuPostScope(id, snippet);
     if (!scope) return null;
     return Array.from(scope.querySelectorAll<HTMLElement>(selector)).find(box => /^(?:comentar|escrib[ea] un comentario|comment|write a comment)/i.test((box.getAttribute("aria-label") || "").trim())) ?? null;
-  }, BOX, postId);
+  }, BOX, postId, snippet);
   return handle.asElement() as Box | null;
 }
 
@@ -116,24 +140,24 @@ async function commentBox(page: Page, postId: string): Promise<Box | null> {
  * "Comentar" button is pressed: measured 2026-12-12, the same post had a box on one load and none
  * five seconds into the next. So: wait for it, then press that post's button once and wait again.
  */
-async function findCommentBox(page: Page, postId: string): Promise<Box | null> {
+async function findCommentBox(page: Page, postId: string, snippet: string | null): Promise<Box | null> {
   const wait = async (ms: number): Promise<Box | null> => {
     for (const end = Date.now() + ms; ; ) {
-      const box = await commentBox(page, postId);
+      const box = await commentBox(page, postId, snippet);
       if (box || Date.now() >= end) return box;
       await sleep(1_000);
     }
   };
   const box = await wait(10_000);
   if (box) return box;
-  const pressed = await page.evaluate((id: string) => {
-    const scope = (window as unknown as { __cuPostScope: (id: string) => Element | null }).__cuPostScope(id);
+  const pressed = await page.evaluate((id: string, snippet: string | null) => {
+    const scope = (window as unknown as { __cuPostScope: (id: string, snippet: string | null) => Element | null }).__cuPostScope(id, snippet);
     const button = scope
       ? Array.from(scope.querySelectorAll<HTMLElement>("[role=\"button\"]")).find(node => /^(?:comentar|comment)\b/i.test((node.getAttribute("aria-label") || node.textContent || "").trim()))
       : undefined;
     button?.click();
     return !!button;
-  }, postId).catch(() => false);
+  }, postId, snippet).catch(() => false);
   return pressed ? wait(8_000) : null;
 }
 
@@ -142,12 +166,12 @@ async function findCommentBox(page: Page, postId: string): Promise<Box | null> {
  * with Enter and confirms by finding `marker` (the link) on the page. `submit: false` types and stops:
  * the dry run that proves the box is found, leaving an unsent draft that closing the tab discards.
  */
-export async function commentOnPost(browser: Browser, url: string, text: string, marker: string, options: { submit: boolean }): Promise<CommentResult> {
+export async function commentOnPost(browser: Browser, url: string, text: string, marker: string, options: CommentOptions): Promise<CommentResult> {
   const page = await open(browser, url);
   try {
     if (COMMENT_REFUSED.test(await visibleText(page))) return "refused";
     const postId = postIdOfUrl(url);
-    const box = postId ? await findCommentBox(page, postId) : null;
+    const box = postId ? await findCommentBox(page, postId, postSnippet(options.postText)) : null;
     if (!box) return "no-box";
     await box.click();
     await sleep(800 + Math.random() * 1_200);
