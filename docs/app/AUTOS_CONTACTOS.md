@@ -54,13 +54,29 @@ dominante. Son ~450 avisos de ML con número comercial.
 - Ninguna unión por número: no hay "avisos de este teléfono", ni búsqueda por número, ni
   exportación. La base es por **aviso**, no por persona.
 
+## Medir la cobertura de la API oficial de Mercado Libre
+
+Para comprobar qué devuelve una integración autorizada, ejecutá
+`npx ts-node scripts/oneoff/ml_contacts_api.ts <ID_MLU> [otros_ID_MLU]` con el token OAuth en la
+variable de entorno `ML_ACCESS_TOKEN`. Usá únicamente publicaciones para las que tengas permiso
+de consultar los datos de contacto. El script hace una consulta, sin navegador ni escrituras.
+
+[Multiget](https://developers.mercadolibre.com.uy/items-y-busquedas) permite consultar hasta 20
+publicaciones distintas por lote. El script pide el ID y `seller_contact`, comprueba el resultado
+de cada publicación e imprime sólo cantidades y tiempo. Una publicación sin lectura puede ser
+un error de permisos. Una leída sin teléfono válido puede tener el campo omitido o enmascarado.
+Que el concesionario deba [informar un número al publicar](https://developers.mercadolibre.com.uy/publica-vehiculos)
+no garantiza que otra aplicación pueda leerlo. El diagnóstico no guarda datos en la mesa.
+
 ## Extracción (`classes/autos/contacts/phones.ts`)
 
 Precisión antes que cobertura. Celular con el `0` o el `598`, en cualquier agrupación
 (`099 123 456`, `(094) 44 22 99`, `+598 99 123 456`). Sin el `0` ni el `598` (`99123456`) y los
 fijos (`2901 2345`) sólo cuentan con una palabra de contacto cerca ("cel", "tel", "whatsapp", "wsp",
 "llamar", "consultas"…) y nunca detrás de una moneda, porque ocho dígitos también son un monto en
-pesos. Nunca un par de años. Los 0800 se aceptan siempre. Máximo 3 por aviso; más de 5 distintos en
+pesos. Para un fijo agrupado 4-2-2 o 1-3-2-2 se exige «teléfono», «tel.» o «fijo» justo antes.
+La ficha HTML de ML se lee en el bloque de descripción del aviso y se descartan las etiquetas y los
+atributos. Nunca un par de años. Los 0800 se aceptan siempre. Máximo 3 por aviso; más de 5 distintos en
 un mismo texto es una lista y no se publica ninguno. Contra 100 avisos reales de Clasiautos: 18
 con número, cero que un patrón más laxo viera y este no.
 

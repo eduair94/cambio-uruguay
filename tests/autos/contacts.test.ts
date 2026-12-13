@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { buildCarContacts, carContactFor, CAR_CONTACT_MAX_AGE_DAYS, contactSummary, type ContactOptions } from "../../classes/autos/contacts/build";
 import { nextDealerContact, type DealerContactRecord } from "../../classes/autos/contacts/dealers";
 import { carContactHash } from "../../classes/autos/contacts/optout";
+import { parseCarDetail } from "../../classes/autos/detail";
+import { declaredRisks } from "../../classes/autos/risk";
 import type { CarListing, CarSource } from "../../classes/autos/types";
 
 const NOW = new Date("2026-09-21T12:00:00.000Z");
@@ -30,6 +32,29 @@ const dealer = (source: CarSource, at: string): DealerContactRecord =>
 const options = (overrides: Partial<ContactOptions> = {}): ContactOptions => ({ now: NOW, dealers: new Map(), optOuts: new Set(), ...overrides });
 
 describe("carContactFor", () => {
+  it("lee el fijo comercial del texto visible del aviso de ML, sin datos ocultos o recomendados", () => {
+    const page = '<script type="application/ld+json">{"@type":"Vehicle","offers":{"price":7900,"priceCurrency":"USD"}}</script>' +
+      '<div class="ui-pdp-description" id="description"><p class="ui-pdp-description__content" data-id="099123456">' +
+      'Motor a reparar, Tel&eacute;fono: <b>2901</b>&nbsp;23&nbsp;45<br><span hidden>099123456</span>' +
+      '<span style="display: none">098765432</span></p></div>' +
+      '<aside class="ui-pdp-description__content">Tel: 2900 0000</aside>';
+    const listing = car({ sellerType: "dealer", detail: parseCarDetail(page, daysAgo(1)) });
+    const contact = carContactFor(listing, options());
+    expect(contact?.origin).toBe("advert_text");
+    expect(contact?.phones).toEqual([{ value: "+59829012345", mobile: false }]);
+    const risks = declaredRisks("", listing.detail!.description);
+    expect(risks[0]?.quote).toContain("Motor a reparar");
+    expect(risks[0]?.quote).not.toMatch(/\d/);
+    expect(carContactFor(listing, options({ optOuts: new Set([carContactHash("+59829012345")]) }))).toBeNull();
+  });
+
+  it("no inventa un fijo uniendo números de párrafos distintos", () => {
+    const page = '<script type="application/ld+json">{"@type":"Vehicle","offers":{"price":7900,"priceCurrency":"USD"}}</script>' +
+      '<div id="description" class="ui-pdp-description"><div class="ui-pdp-description__content">' +
+      '<p>Tel. 2901</p><p>2345 km</p></div></div>';
+    expect(carContactFor(car({ detail: parseCarDetail(page, daysAgo(1)) }), options())).toBeNull();
+  });
+
   it("takes the number the seller wrote in the advert, dated by the advert's own read", () => {
     expect(carContactFor(car(), options())).toEqual({
       key: "ml-MLU1", source: "mercadolibre", sellerType: "private", origin: "advert_text",

@@ -172,6 +172,10 @@ describe("text flags", () => {
     expect(cleanPublicText("Tel (099) 123-456 Pocitos")).toBe("Tel Pocitos");
     expect(cleanPublicText("+598 99 123 456 whatsapp")).toBe("whatsapp");
     expect(cleanPublicText("Fijo 2901 2345")).toBe("Fijo");
+    expect(cleanPublicText("Teléfono: 2901 23 45")).toBe("Teléfono:");
+    expect(cleanPublicText("Fijo 4 222-33-44")).toBe("Fijo");
+    expect(cleanPublicText("Tel. (+598) 2 901 23 45")).toBe("Tel.");
+    expect(cleanPublicText("Cel. (094) 44 22 99")).toBe("Cel.");
     expect(cleanPublicText("Escribime wa.me/59899123456 ya")).toBe("Escribime ya");
     expect(cleanPublicText("Info bit.ly/abc123")).toBe("Info");
     expect(cleanPublicText("Autosdelsur.com.uy/oferta-123 Gol")).toBe("Gol");
