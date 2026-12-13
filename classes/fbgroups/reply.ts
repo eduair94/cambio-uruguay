@@ -116,9 +116,9 @@ const SITE = "cambio-uruguay.com";
  */
 const TEXTS: Readonly<Record<ParsedRequest["vertical"], readonly string[]>> = {
   alquiler: [
-    "¡Hola! En cambio-uruguay.com juntamos avisos de alquiler de varios portales. Acá tenés los de {what}: {link}",
-    "Hola, por si te sirve: estos son los alquileres de {what} de InfoCasas, Mercado Libre, Facebook y otros portales, todos juntos en cambio-uruguay.com: {link}",
-    "¡Buenas! Te dejo una búsqueda ya armada con {what}, con avisos de varios portales en un solo lugar: {link}",
+    "¡Hola! En cambio-uruguay.com juntamos avisos de alquiler de varios portales. Acá tenés {what}: {link}",
+    "Hola, por si te sirve: en cambio-uruguay.com juntamos avisos de InfoCasas, Mercado Libre, Facebook y otros portales. Estos son {what}: {link}",
+    "¡Buenas! Te dejo una búsqueda ya armada de {what}, con avisos de varios portales en un solo lugar: {link}",
   ],
   auto: [
     "¡Hola! En cambio-uruguay.com juntamos avisos de autos usados de Mercado Libre, Facebook y automotoras. Acá tenés los {what}: {link}",
