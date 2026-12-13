@@ -4878,6 +4878,14 @@
         "precio oro 18k hoy"
       ],
       "hypothesis": "Orden del contenido, sin tocar titulo ni descripcion. /cotizacion/oro tiene 9,4 mil impresiones en 28 dias (GSC al 12/12/2026) con CTR 0,5 % y posicion 7,1, y las consultas que la traen preguntan por el GRAMO (18k, 24k), no por la onza: el titulo ya promete el gramo de 18k, pero la tabla del gramo por pureza estaba al final, despues de la tabla por casa (cuatro filas iguales que copian al BROU), el termometro, el texto y las preguntas frecuentes. Pasa a ser lo primero despues de las tarjetas de mejor compra y venta, con el mismo texto y los mismos numeros (goldGramPrices sobre el mejor precio de venta). La ruta no tiene ventana abierta: la ultima fila que la toca es cotizaciones-con-la-cifra-en-el-titulo del 31/10. Se mide la porcion de clics del sitio que trae /cotizacion/oro a 28 dias archivados del deploy, sin el dia del deploy, contra los 28 anteriores."
+    },
+    {
+      "id": "renunciar-vuelve-a-la-pregunta",
+      "shippedOn": "2026-12-13",
+      "routes": [
+        "/renunciar-al-trabajo-uruguay"
+      ],
+      "hypothesis": "Revierte la parte de respuesta-en-el-titulo-1031 (31/10) que toca esta pagina; el libro dictamino empeoro para la fila. Aquel cambio paso de la pregunta del lector ('Renuncie en Uruguay: que cobro y en 10 dias') a la respuesta ('Liquidacion por renuncia: plazo de 10 dias'), y desde entonces la pagina sigue en la primera pagina de resultados con bastante menos CTR del que el sitio suele sacar en esa posicion: lo perdido esta en el renglon sobre el que se hace clic, no en el ranking. Con el plazo dicho como respuesta el resultado se lee contestado en el buscador, cuando lo que la pagina publica es que partidas se cobran, como se calculan y que hacer si no pagan. Vuelve la pregunta, 43 caracteres sin la marca (60 con ella), asi que no reabre ningun presupuesto de titulos. La descripcion (los 10 dias corridos y el recargo del 10 % de la Ley 18.572) se queda, igual que el cuerpo, la URL, los enlaces y los anuncios. Las otras cuatro paginas de la fila no se tocan: no hay medicion propia que diga que cayeron. Mismo patron que embargo-de-sueldo-vuelve-al-titulo y me-certifique-vuelve-a-la-pregunta. Medir por porcion de clics del sitio con 28 dias archivados antes y despues, sin el dia del deploy."
     }
   ]
 }
