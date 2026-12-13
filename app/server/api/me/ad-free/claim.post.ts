@@ -1,6 +1,7 @@
 // Moves a guest order (paid without an account) to the signed-in account: the order id and the
 // claim token the checkout answered once. Asks the provider first, so a payment whose webhook has
 // not arrived yet is brought over too. Repeating it changes nothing.
+import { adFreeOrderInfo } from '../../../utils/adFreeCheckout'
 import { requireUser } from '../../../utils/auth'
 import {
   adFreeSummary,
@@ -41,7 +42,7 @@ export default defineEventHandler(async event => {
   }
   return {
     status,
-    order: { amount: order.amount, currency: order.currency, provider: order.provider },
+    order: adFreeOrderInfo(order),
     summary: await adFreeSummary(user.uid, { complimentary: sessionIsComplimentary(user) }),
   }
 })

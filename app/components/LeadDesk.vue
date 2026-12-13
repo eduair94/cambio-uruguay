@@ -26,45 +26,67 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
       role="status"
       data-testid="lead-unlock"
     >
-      <div class="font-weight-bold mb-1">Desbloqueá los números completos</div>
+      <div class="font-weight-bold mb-1">Con el plan Completo ves todos los teléfonos</div>
       <p class="mb-2">
-        {{ CENSOR_NOTE }} Los que ves completos, marcados «muestra gratis», son reales: uno de cada
-        {{ LEAD_SAMPLE_ONE_IN }}. Con el plan Completo ({{ COMPLETO_UYU }} o {{ COMPLETO_USD }}, una
-        vez por {{ AD_FREE_MONTHS }} meses) se abre todo:
+        {{ CENSOR_NOTE }} Podés probar con uno de cada {{ LEAD_SAMPLE_ONE_IN }} números, marcado
+        como «muestra gratis».
       </p>
       <ul class="cu-list mb-3">
-        <li>los números completos, con copiar y WhatsApp en cada fila;</li>
-        <li>las descargas completas: un aviso por fila o un anunciante por fila, en CSV;</li>
-        <li>la libreta .vcf para importar los contactos en el celular o en Google Contacts;</li>
+        <li>Copiá los teléfonos o abrí WhatsApp desde cada fila.</li>
+        <li>Descargá un CSV con una fila por aviso o por anunciante, o una libreta .vcf.</li>
         <li>
-          un correo por día con los contactos nuevos de hasta {{ LEAD_ALERT_LIMITS.completo }}
-          búsquedas;
+          Recibí por correo los contactos nuevos de hasta {{ LEAD_ALERT_LIMITS.completo }}
+          búsquedas cada día.
         </li>
-        <li>y {{ AD_FREE_MONTHS }} meses sin anuncios en todo el sitio.</li>
+        <li>Navegá sin anuncios en todo el sitio.</li>
       </ul>
-      <p class="text-body-2 mb-2">
-        Desde {{ EMPRESA_UYU }} o {{ EMPRESA_USD }} en el año, plan Empresa: descargas de hasta
-        {{ EMPRESA_ROWS }} filas, hasta {{ LEAD_ALERT_LIMITS.empresa }} búsquedas con aviso diario,
-        la API con el cupo Empresa y el monitor de competencia.
+      <p class="mb-2">
+        <strong>Pago único de {{ completoOnce }} por {{ AD_FREE_MONTHS }} meses.</strong>
+        Podés pagar sin cuenta y activarlo después. No se renueva solo.
       </p>
-      <p class="text-body-2 mb-3">
-        Es un aporte único: no es una suscripción y no se renueva solo. Para pagar no hace falta
-        cuenta.
+      <p class="mb-3">
+        También podés
+        <NuxtLink
+          class="cu-link"
+          data-cta="lead-completo-mensual"
+          :to="`${offerUrl('completo')}&periodo=mes`"
+          @click="trackPlanLink"
+          >suscribirte por {{ completoMonthly }} al mes</NuxtLink
+        >. Necesitás una cuenta y podés cancelar cuando quieras.
       </p>
       <div class="cu-actions">
         <VBtn
           color="primary"
           variant="flat"
+          class="cu-cta-btn"
           prepend-icon="mdi-lock-open-variant"
-          :href="offerPath"
-          @click.prevent="unlock('lead-desk')"
+          :href="offerUrl('completo')"
+          @click.exact.prevent="unlock('lead-desk')"
         >
-          Ver los números completos por {{ COMPLETO_UYU }}
+          Ver los números completos
         </VBtn>
-        <VBtn v-if="!data.access.signedIn" variant="outlined" @click="auth.openDialog()">
-          Ya aporté: iniciar sesión
+        <VBtn
+          v-if="!data.access.signedIn"
+          variant="outlined"
+          class="cu-cta-btn"
+          @click="auth.openDialog()"
+        >
+          Iniciar sesión si ya aportaste
         </VBtn>
       </div>
+      <p class="text-body-2 mt-3 mb-0">
+        El
+        <NuxtLink
+          class="cu-link"
+          data-cta="lead-empresa"
+          :to="offerUrl('empresa')"
+          @click="trackPlanLink"
+          >plan Empresa</NuxtLink
+        >
+        ({{ empresaOnce }} por {{ AD_FREE_MONTHS }} meses) incluye descargas de hasta
+        {{ EMPRESA_ROWS }} filas, {{ LEAD_ALERT_LIMITS.empresa }} búsquedas con aviso diario, la API
+        con el cupo Empresa y el monitor de competencia con una clave activa.
+      </p>
     </VAlert>
 
     <CollapsibleSection icon="mdi-filter" class="mb-4">
@@ -469,10 +491,10 @@ FIRST VIEWPORT: What it is, the censored-number notice, the vertical switch, the
             size="x-small"
             variant="text"
             color="primary"
-            :href="offerPath"
+            :href="offerUrl('completo')"
             aria-label="Ver el número completo"
             title="Ver el número completo"
-            @click.prevent="unlock('lead-desk-row')"
+            @click.exact.prevent="unlock('lead-desk-row')"
           />
           <!-- El popup con lo que dijo WhatsApp y el botón para escribir (LeadWhatsappDialog.vue):
                verde si el barrido confirmó que el número tiene WhatsApp. -->
@@ -524,8 +546,8 @@ import { VDataTableServer, VPagination } from 'vuetify/components'
 import {
   AD_FREE_COMPLETO_MIN,
   AD_FREE_EMPRESA_MIN,
+  AD_FREE_MONTHLY_PRICE,
   AD_FREE_MONTHS,
-  formatAdFreeAmount,
 } from '~/utils/adFree'
 import { promotionParams, type AdFreeSlot } from '~/utils/adFreeFunnel'
 import { observeFirstImpression } from '~/utils/newsletterFunnel'
@@ -551,10 +573,10 @@ interface DeskData {
 
 const CENSOR_NOTE =
   'Se ve el prefijo y los últimos dígitos, suficiente para reconocer un número que ya tenés.'
-const COMPLETO_UYU = formatAdFreeAmount(AD_FREE_COMPLETO_MIN.UYU, 'UYU')
-const COMPLETO_USD = formatAdFreeAmount(AD_FREE_COMPLETO_MIN.USD, 'USD')
-const EMPRESA_UYU = formatAdFreeAmount(AD_FREE_EMPRESA_MIN.UYU, 'UYU')
-const EMPRESA_USD = formatAdFreeAmount(AD_FREE_EMPRESA_MIN.USD, 'USD')
+const { offerUrl, start, priceText } = useAdFreeOffer()
+const completoOnce = priceText(AD_FREE_COMPLETO_MIN)
+const completoMonthly = priceText(AD_FREE_MONTHLY_PRICE.completo)
+const empresaOnce = priceText(AD_FREE_EMPRESA_MIN)
 const EMPRESA_ROWS = LEAD_EXPORT_LIMITS.empresa.rows.toLocaleString('es-UY')
 
 const COPY = {
@@ -574,7 +596,6 @@ const { authFetch } = useAuthFetch()
 const route = useRoute()
 const router = useRouter()
 const track = useTrack()
-const { offerPath, start } = useAdFreeOffer()
 const data = ref<DeskData | null>(null)
 const pending = ref(false)
 const failed = ref(false)
@@ -891,6 +912,9 @@ async function copyPhone(phone: string) {
 // The offer opens on the Completo plan: what a desk sells.
 function unlock(slot: AdFreeSlot) {
   start(slot, { content_path: route.path }, 'completo')
+}
+function trackPlanLink() {
+  track('select_promotion', { ...promotionParams('lead-desk'), content_path: route.path })
 }
 /**
  * The daily email of new contacts for these filters. It sends full numbers, so it comes with the

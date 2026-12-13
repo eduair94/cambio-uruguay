@@ -1,11 +1,26 @@
 <template>
   <VContainer class="sin-publicidad py-6">
     <header class="sin-publicidad__head">
-      <h1 class="text-h4 font-weight-bold mb-3">Navegá sin anuncios</h1>
-      <p class="text-body-1 sin-publicidad__lead">
-        Aportá una vez y la cuenta queda sin anuncios {{ AD_FREE_MONTHS }} meses, sin renovación; o
-        todos los meses, y lo cancelás cuando quieras desde esta página. Elegí el plan según para
-        qué usás el sitio: funciona en todos los dispositivos donde inicies sesión.
+      <h1 class="text-h4 font-weight-bold mb-3">
+        {{ directPlan ? `Plan ${PLAN_NAME[directPlan]}` : 'Navegá sin anuncios' }}
+      </h1>
+      <p v-if="!showCheckout" class="text-body-1 sin-publicidad__lead">
+        Consultá el estado de tu aporte y los beneficios de tu cuenta.
+      </p>
+      <p v-else-if="directPlan === 'completo'" class="text-body-1 sin-publicidad__lead">
+        Accedé a los teléfonos completos de inmobiliarias y vendedores de autos. Descargá hasta
+        {{ STANDARD_ROWS }} contactos por archivo y recibí avisos diarios de hasta
+        {{ LEAD_ALERT_LIMITS.completo }} búsquedas. Incluye navegación sin anuncios.
+      </p>
+      <p v-else-if="directPlan === 'empresa'" class="text-body-1 sin-publicidad__lead">
+        Hacé hasta {{ formatCount(API_PLAN_LIMITS.business.perDay) }} consultas diarias por clave y
+        descargá hasta {{ EMPRESA_ROWS }} contactos por archivo. El cupo Empresa y el monitor de
+        competencia requieren correo verificado y una clave activa.
+        <NuxtLink class="cu-link" :to="termsPath">Condiciones de uso</NuxtLink>
+      </p>
+      <p v-else class="text-body-1 sin-publicidad__lead">
+        Elegí un pago único por {{ AD_FREE_MONTHS }} meses sin renovación o un aporte mensual que
+        podés cancelar cuando quieras. El plan funciona en todos tus dispositivos.
       </p>
     </header>
 
@@ -23,11 +38,30 @@
         Tu cuenta no tiene anuncios hasta el {{ formatDay(summary.until) }}.
       </span>
       <template v-if="store.user?.email">Te mandamos la confirmación por correo.</template>
-      <p class="mt-2 mb-0">
+      <p v-if="tierAtLeast(summary?.tier, 'completo')" class="mt-2 mb-0">
         Ya podés ver y descargar completos los
         <NuxtLink to="/contactos-inmobiliarios-uruguay">teléfonos de inmobiliarias</NuxtLink> y los
         <NuxtLink to="/contactos-autos-uruguay">de quienes venden autos</NuxtLink>.
       </p>
+      <p v-if="summary?.tier === 'empresa'" class="mt-2 mb-0">
+        <NuxtLink :to="localePath('/cuenta') + '?tab=api'"
+          >Gestioná tus claves y el monitor de competencia</NuxtLink
+        >.
+      </p>
+    </VAlert>
+    <VAlert
+      v-else-if="returnState === 'verify'"
+      type="info"
+      variant="tonal"
+      class="mb-6"
+      role="status"
+    >
+      <p class="mb-3">
+        Iniciá sesión para consultar el estado de tu pago y activar el aporte si ya se acreditó.
+      </p>
+      <VBtn color="primary" variant="flat" class="text-none" @click="claimSignIn">
+        Consultar mi pago
+      </VBtn>
     </VAlert>
     <VAlert
       v-else-if="returnState === 'claim'"
@@ -179,7 +213,7 @@
     <!-- Spacing is owned here, not by utility classes: 8px inside a group, 24px between groups
          (DESIGN.md). A utility on an element whose class also sets that side loses silently;
          tests/unit/utilitySpacingConflict.test.ts catches it. -->
-    <div v-else class="sin-publicidad__form">
+    <div v-else-if="showCheckout" class="sin-publicidad__form">
       <!-- «Socio fundador», the launch price of the monthly donation (utils/adFree.ts
            AD_FREE_FOUNDER). The numbers are the server's, counted from real payments, and the
            close is a fixed date the checkout enforces: true scarcity, a true deadline, the normal
@@ -266,11 +300,11 @@
           @click="provider = p"
         >
           <span class="sin-publicidad__provider-name">{{ PROVIDER_LABEL[p].toggle }}</span>
-          <span class="sin-publicidad__provider-methods">{{ PROVIDER_LABEL[p].methods }}</span>
+          <span class="sin-publicidad__provider-methods">{{ paymentMethods(p) }}</span>
         </button>
       </div>
       <p v-else class="text-body-2 text-medium-emphasis">
-        {{ PROVIDER_LABEL[provider].methods }}
+        {{ paymentMethods(provider) }}
       </p>
 
       <!-- Once (twelve months, the cheap option) or every month (a subscription, lower first
@@ -293,7 +327,31 @@
            Lichtenstein 2012). Completo is labelled «Recomendado», never «el más elegido»: there is no
            data that says so. Which one starts selected depends on where the reader came from
            (`?plan=`), Lector by default. -->
+      <div v-if="directPlan" class="sin-publicidad__group">
+        <p class="text-h6 font-weight-bold" aria-live="polite" data-testid="direct-price">
+          {{ formatAdFreeAmount(planPrice(directPlan), limits.currency) }}
+          {{
+            period === 'month'
+              ? 'por mes hasta que canceles'
+              : `por ${AD_FREE_MONTHS} meses, sin renovación`
+          }}
+        </p>
+        <p v-if="annualSaving > 0" class="text-body-2">
+          Con un solo pago ahorrás {{ formatAdFreeAmount(annualSaving, limits.currency) }} frente a
+          {{ AD_FREE_MONTHS }} pagos mensuales del mismo plan.
+        </p>
+        <VBtn
+          variant="text"
+          color="link"
+          class="text-none sin-publicidad__other"
+          data-testid="compare-plans"
+          @click="comparePlans = true"
+        >
+          {{ period === 'once' ? 'Ver otros planes y montos' : 'Comparar los tres planes' }}
+        </VBtn>
+      </div>
       <VRadioGroup
+        v-else
         v-model="plan"
         class="sin-publicidad__plans"
         color="primary"
@@ -358,9 +416,12 @@
         </VRadio>
       </VRadioGroup>
 
-      <div class="sin-publicidad__group">
+      <div
+        v-if="period === 'once' && (!directPlan || (reachedPlan && reachedPlan !== plan))"
+        class="sin-publicidad__group"
+      >
         <VBtn
-          v-if="plan !== 'otro' && period === 'once'"
+          v-if="!directPlan && plan !== 'otro'"
           variant="text"
           size="small"
           class="text-none sin-publicidad__other"
@@ -432,7 +493,7 @@
           data-testid="ad-free-pay"
           @click="monthlySignIn"
         >
-          Iniciá sesión para aportar todos los meses
+          Iniciá sesión para continuar
         </VBtn>
         <VBtn
           v-else
@@ -440,8 +501,8 @@
           size="large"
           block
           class="text-none sin-publicidad__cta"
-          :loading="starting"
-          :disabled="!validAmount"
+          :loading="starting || checkingPrice"
+          :disabled="!validAmount || checkingPrice"
           data-testid="ad-free-pay"
           @click="start"
         >
@@ -451,11 +512,11 @@
               : 'Elegí un monto'
           }}
         </VBtn>
-        <p v-if="!store.isLoggedIn && period === 'month'" class="text-body-2 text-medium-emphasis">
+        <p v-if="!hasAccount && period === 'month'" class="text-body-2 text-medium-emphasis">
           Con una cuenta (Google, Discord o correo) ves el aporte mensual acá y lo cancelás con un
           botón, cuando quieras.
         </p>
-        <p v-else-if="!store.isLoggedIn" class="text-body-2 text-medium-emphasis">
+        <p v-else-if="!hasAccount" class="text-body-2 text-medium-emphasis">
           Para pagar no hace falta cuenta. Después iniciás sesión (Google, Discord o correo) y el
           beneficio queda en tu cuenta, en todos tus dispositivos.
         </p>
@@ -562,14 +623,15 @@
         </VExpansionPanel>
         <VExpansionPanel title="¿Cómo se decide mi plan?">
           <VExpansionPanelText>
-            Por lo que aportaste en los últimos {{ AD_FREE_MONTHS }} meses: desde
-            {{ planLadder('UYU') }} por Mercado Pago, o {{ planLadder('USD') }} por PayPal. Si
-            aportás de nuevo, se suma. En Empresa las descargas de las mesas de contactos llegan a
-            {{ EMPRESA_ROWS }} filas y {{ EMPRESA_PER_HOUR }} veces por hora, tus claves de la
+            El aporte mensual te da el plan que elegiste. Los cobros mensuales no se suman para
+            cambiar de nivel. Para los pagos únicos se suma lo que aportaste en la misma moneda en
+            los últimos {{ AD_FREE_MONTHS }} meses. Los mínimos son {{ planLadder('UYU') }} por
+            Mercado Pago, o {{ planLadder('USD') }} por PayPal. Si hacés otro pago único, se suma.
+            En Empresa las descargas de las mesas de contactos llegan a {{ EMPRESA_ROWS }} filas y
+            {{ EMPRESA_PER_HOUR }} veces por hora, tus claves de la
             <NuxtLink :to="localePath('/empresas')">API</NuxtLink> pasan al cupo Empresa y se abre
-            el monitor de competencia. Pesos y dólares no se suman entre sí. Dura mientras la suma
-            de los últimos {{ AD_FREE_MONTHS }} meses alcance; después las claves vuelven solas al
-            cupo gratis.
+            el monitor de competencia con una clave activa. Cuando termina el plan, las claves que
+            pasaron a Empresa con tu aporte vuelven al cupo gratis.
           </VExpansionPanelText>
         </VExpansionPanel>
         <VExpansionPanel title="Pagué en Abitab o RedPagos, ¿cuándo se activa?">
@@ -609,6 +671,9 @@
 import type { AdFreeSummary } from '~/composables/useAdFree'
 import {
   adFreeItems,
+  initialOffer,
+  monthlyReturnPath,
+  type AdFreeItemChoice,
   FOUNDER_COUNT_SHOWN,
   founderCloseDate,
   founderCloseText,
@@ -616,6 +681,8 @@ import {
   joinedAgoText,
   monthlyEquivalent,
 } from '~/utils/adFreeFunnel'
+import { hasAdFreeAccount } from '~/composables/useAdFreeOffer'
+import { API_PLAN_LIMITS, formatCount } from '~/utils/apiKeys'
 import { LEAD_EXPORT_LIMITS } from '~/utils/propertyLeads'
 import { LEAD_ALERT_LIMITS } from '~/utils/leadAlerts'
 import {
@@ -626,6 +693,7 @@ import {
   AD_FREE_PLAN_MIN,
   AD_FREE_PLAN_ORDER,
   formatAdFreeAmount,
+  tierAtLeast,
   tierUntil,
   validateAmount,
   type AdFreeCurrency,
@@ -660,6 +728,13 @@ const PROVIDER_LABEL: Record<AdFreeProvider, { name: string; toggle: string; met
   },
 }
 
+function paymentMethods(medium: AdFreeProvider) {
+  if (period.value === 'month' && medium === 'mercadopago') {
+    return 'Elegí en Mercado Pago un medio para los cobros mensuales.'
+  }
+  return PROVIDER_LABEL[medium].methods
+}
+
 const STATUS_LABEL: Record<DonationStatus, string> = {
   approved: 'Acreditado',
   pending: 'Pendiente',
@@ -671,6 +746,7 @@ const STATUS_LABEL: Record<DonationStatus, string> = {
 
 const store = useAuthStore()
 const localePath = useLocalePath()
+const termsPath = computed(() => localePath('/empresas') + '#condiciones')
 const route = useRoute()
 const router = useRouter()
 const track = useTrack()
@@ -681,7 +757,8 @@ const configured = (useRuntimeConfig().public.adFree ?? {}) as Partial<
   Record<AdFreeProvider, boolean>
 >
 const providers = computed(() => (['mercadopago', 'paypal'] as const).filter(p => configured[p]))
-const provider = ref<AdFreeProvider>(providers.value[0] ?? 'mercadopago')
+const initial = initialOffer(route.query, providers.value)
+const provider = ref<AdFreeProvider>(initial.provider)
 const limits = computed(() => AD_FREE_AMOUNTS[provider.value])
 
 const EMPRESA_ROWS = LEAD_EXPORT_LIMITS.empresa.rows.toLocaleString('es-UY')
@@ -710,7 +787,8 @@ const PLANS_SHOWN: { id: AdFreePlan; name: string; for: string; lines: string[] 
     for: 'Para equipos que trabajan con los datos.',
     lines: [
       'Todo lo del plan Completo',
-      'La API con el plan business en tus claves',
+      `API con hasta ${formatCount(API_PLAN_LIMITS.business.perDay)} consultas diarias por clave`,
+      'Monitor de competencia con correo verificado y una clave activa',
       `Descargas de hasta ${EMPRESA_ROWS} filas, ${EMPRESA_PER_HOUR} por hora`,
       `${LEAD_ALERT_LIMITS.empresa} búsquedas con aviso diario de contactos nuevos`,
     ],
@@ -734,19 +812,37 @@ const PLANS_SHOWN: { id: AdFreePlan; name: string; for: string; lines: string[] 
   },
 ]
 
-function planFromQuery(raw: unknown): AdFreePlan {
-  return raw === 'completo' || raw === 'empresa' ? raw : 'lector'
-}
-const plan = ref<AdFreePlan | 'otro'>(planFromQuery(route.query.plan))
+const plan = ref<AdFreePlan | 'otro'>(initial.plan)
 const custom = ref('')
-// `?periodo=mes` comes back from the sign-in a monthly donation asks for (monthlySignIn).
-const period = ref<AdFreePeriod>(route.query.periodo === 'mes' ? 'month' : 'once')
+const period = ref<AdFreePeriod>(initial.period)
+// Professional links already identify the product. Keep comparison one click away.
+const comparePlans = ref(initial.plan === 'lector')
+const directPlan = computed(() =>
+  !comparePlans.value && (plan.value === 'completo' || plan.value === 'empresa') ? plan.value : null
+)
+const annualSaving = computed(() => {
+  if (!directPlan.value || period.value !== 'once') return 0
+  const currency = limits.value.currency
+  return (
+    AD_FREE_MONTHS * AD_FREE_MONTHLY_PRICE[directPlan.value][currency] -
+    AD_FREE_PLAN_MIN[directPlan.value][currency]
+  )
+})
 // ── «Socio fundador» ─────────────────────────────────────────────────────────────────────────
-const { offer: founder, open: founderOpen, reload: reloadFounder } = useFounderOffer()
+const {
+  offer: founder,
+  open: founderOpen,
+  ready: founderReady,
+  checked: founderChecked,
+  reload: reloadFounder,
+} = useFounderOffer()
 /** The Lector card of the monthly prices carries the founder price while the offer is open. */
 const isFounderPlan = (p: AdFreePlan | 'otro') =>
   founderOpen.value && period.value === 'month' && p === AD_FREE_FOUNDER.plan
 const founderApplies = computed(() => isFounderPlan(plan.value))
+const checkingPrice = computed(
+  () => period.value === 'month' && plan.value === AD_FREE_FOUNDER.plan && !founderChecked.value
+)
 const monthlyWas = computed(() =>
   formatAdFreeAmount(AD_FREE_MONTHLY_PRICE.lector[limits.value.currency], limits.value.currency)
 )
@@ -763,10 +859,14 @@ const planPrice = (p: AdFreePlan) =>
     : (period.value === 'month' ? AD_FREE_MONTHLY_PRICE : AD_FREE_PLAN_MIN)[p][
         limits.value.currency
       ]
-watch(provider, () => {
-  custom.value = ''
-  error.value = ''
-})
+watch(
+  provider,
+  () => {
+    custom.value = ''
+    error.value = ''
+  },
+  { flush: 'sync' }
+)
 watch(period, value => {
   // A subscription is a fixed plan: «otro monto» goes back to the cheapest.
   if (value === 'month' && plan.value === 'otro') plan.value = 'lector'
@@ -793,7 +893,7 @@ const reachedPlan = computed<AdFreePlan | null>(() => {
   const now = new Date()
   const donations = [
     ...(summary.value?.donations ?? [])
-      .filter(d => d.status === 'approved' && d.approvedAt)
+      .filter(d => d.status === 'approved' && d.approvedAt && d.months !== 1)
       .map(d => ({ amount: d.amount, currency: d.currency, approvedAt: d.approvedAt as string })),
     { amount: validAmount.value, currency: limits.value.currency, approvedAt: now },
   ]
@@ -813,8 +913,13 @@ const { signInThen } = useAdFreeOffer()
  * leaving the page right after `gtag()` can drop it. Without gtag (consent, blocker) the cap
  * still lets the person go on.
  */
-function beginCheckoutThenGo(url: string, amount: number) {
-  const currency = limits.value.currency
+function beginCheckoutThenGo(
+  url: string,
+  amount: number,
+  medium: AdFreeProvider,
+  choice: AdFreeItemChoice
+) {
+  const currency = AD_FREE_AMOUNTS[medium].currency
   let gone = false
   const go = () => {
     if (gone) return
@@ -824,8 +929,8 @@ function beginCheckoutThenGo(url: string, amount: number) {
   track('begin_checkout', {
     currency,
     value: amount,
-    payment_type: PROVIDER_LABEL[provider.value].name,
-    items: adFreeItems(amount, currency),
+    payment_type: PROVIDER_LABEL[medium].name,
+    items: adFreeItems(amount, currency, choice),
     event_callback: go,
     event_timeout: 1200,
   })
@@ -833,23 +938,30 @@ function beginCheckoutThenGo(url: string, amount: number) {
 }
 
 /** A real account (not a guest Firebase session, which is a browser): the order is its own. */
-const hasAccount = computed(() => store.isLoggedIn && !store.user?.isAnonymous)
+const hasAccount = computed(() => hasAdFreeAccount(store))
 /** «Avisame si el pago no se completa»: unticked until the person asks for it. */
 const remindIfUnpaid = ref(false)
 
+function currentChoice(): AdFreeItemChoice {
+  return { period: period.value, plan: plan.value, founder: founderApplies.value }
+}
+
 async function start() {
   const amount = validAmount.value
-  if (!amount || starting.value) return
+  if (!showCheckout.value || !amount || starting.value || checkingPrice.value) return
   starting.value = true
   error.value = ''
   try {
     // Signed out, the same request makes a guest order and answers its claim token once; the tab
     // keeps it to move the order to the account after the payment (utils/adFreeClaim.ts).
+    const choice = currentChoice()
     const body = {
       provider: provider.value,
       amount,
-      ...(period.value === 'month' ? { period: 'month' as const } : {}),
-      ...(founderApplies.value ? { founder: true } : {}),
+      ...(choice.period === 'month'
+        ? { period: 'month' as const }
+        : { oneTimeChoice: choice.plan }),
+      ...(choice.founder ? { founder: true } : {}),
       ...(hasAccount.value && remindIfUnpaid.value ? { remindIfUnpaid: true } : {}),
     }
     const res = hasAccount.value
@@ -862,7 +974,23 @@ async function start() {
           { method: 'POST', body }
         )
     if (res.claimToken) rememberClaim(res.orderId, res.claimToken)
-    beginCheckoutThenGo(res.url, amount)
+    // PayPal cancellation must not capture an order. Remember just the last form in this tab.
+    if (body.provider === 'paypal') {
+      try {
+        window.sessionStorage.setItem(
+          RETRY_KEY,
+          JSON.stringify({
+            orderId: res.orderId,
+            plan: choice.plan,
+            period: choice.period,
+            amount: choice.plan === 'otro' ? amount : undefined,
+          })
+        )
+      } catch {
+        // Without storage the buyer can still choose the plan again.
+      }
+    }
+    beginCheckoutThenGo(res.url, amount, body.provider, choice)
   } catch (e: any) {
     error.value =
       e?.data?.statusMessage || e?.statusMessage || 'No pudimos abrir el pago. Probá de nuevo.'
@@ -875,7 +1003,8 @@ async function start() {
 
 // ── Coming back from the provider ────────────────────────────────────────────────────────────
 // `claim`: a guest order was paid and the account to put it on is missing (the sign-in step).
-type ReturnState = 'idle' | 'confirming' | 'approved' | 'claim' | 'pending' | 'failed' | 'unknown'
+type ReturnState =
+  'idle' | 'verify' | 'confirming' | 'approved' | 'claim' | 'pending' | 'failed' | 'unknown'
 const returnState = ref<ReturnState>('idle')
 // Read once: the id leaves the address bar after the first check, and «Volver a revisar» still
 // needs it.
@@ -884,6 +1013,25 @@ const returnOrder = ref(
     ? route.query.orden
     : ''
 )
+// Keep a second checkout away from a pending payment, the sign-in to claim it and the receipt.
+const showCheckout = computed(
+  () => returnState.value === 'failed' || (returnState.value === 'idle' && !returnOrder.value)
+)
+const RETRY_KEY = 'cu_adfree_paypal_retry'
+
+function restoreSelection(medium: AdFreeProvider, choice: AdFreeItemChoice & { amount?: number }) {
+  if (!providers.value.includes(medium)) return
+  provider.value = medium
+  period.value = choice.period === 'month' ? 'month' : 'once'
+  plan.value = AD_FREE_PLAN_ORDER.find(p => p === choice.plan) ?? 'lector'
+  comparePlans.value = plan.value === 'lector'
+  if (choice.plan === 'otro' && period.value === 'once') {
+    const result = validateAmount(medium, choice.amount)
+    plan.value = 'otro'
+    custom.value = result.ok ? String(result.amount) : ''
+  }
+}
+
 const returnCancelled = route.query.cancelado === '1'
 const returnProvider = ref<AdFreeProvider | null>(null)
 // A guest order this tab paid, waiting for the account: the sign-in buttons show while it is.
@@ -913,6 +1061,12 @@ async function runConfirm() {
   // PayPal sends a cancelled buyer back with our own flag: nothing was charged.
   if (returnCancelled) {
     returnProvider.value = 'paypal'
+    try {
+      const retry = JSON.parse(window.sessionStorage.getItem(RETRY_KEY) || 'null')
+      if (retry?.orderId === orderId) restoreSelection('paypal', retry)
+    } catch {
+      // Storage blocked or unreadable. No automatic retry.
+    }
     returnState.value = 'failed'
     return
   }
@@ -934,6 +1088,7 @@ async function runConfirm() {
         return
       }
       if (res.status === 'rejected' || res.status === 'cancelled') {
+        restoreSelection(res.order.provider, res.order)
         returnState.value = 'failed'
         return
       }
@@ -943,11 +1098,11 @@ async function runConfirm() {
       }
     } catch (e: any) {
       if (e?.signIn) {
-        needsClaim.value = true
-        returnState.value = 'claim'
+        returnState.value = 'verify'
         return
       }
       if (e?.statusCode === 404 || e?.status === 404) {
+        returnOrder.value = ''
         returnState.value = 'idle'
         return
       }
@@ -959,7 +1114,7 @@ async function runConfirm() {
 
 type OrderAnswer = {
   status: DonationStatus | 'none' | 'unknown'
-  order: { amount: number; currency: AdFreeCurrency; provider: AdFreeProvider }
+  order: AdFreeItemChoice & { amount: number; currency: AdFreeCurrency; provider: AdFreeProvider }
   summary?: AdFreeSummary
   /** Paid by a guest and not on an account yet: the page asks to sign in. */
   guest: boolean
@@ -995,7 +1150,7 @@ async function askOrder(orderId: string): Promise<OrderAnswer> {
 /** A monthly donation needs an account: sign in, then back here with the same choice. */
 function monthlySignIn() {
   const chosen = plan.value === 'otro' ? 'lector' : plan.value
-  signInThen(`${route.path}?periodo=mes&plan=${chosen}`)
+  signInThen(monthlyReturnPath(route.path, chosen, provider.value), 'monthly')
 }
 
 // ── The monthly donation that charges ───────────────────────────────────────────────────────────
@@ -1006,7 +1161,12 @@ const liveSubscriptions = computed(() =>
 /** The founder block: while it takes founders, not for whoever already pays monthly, and not on
  * the way back from a payment (the result is what that page is about). */
 const founderShown = computed(
-  () => founderOpen.value && !liveSubscriptions.value.length && returnState.value === 'idle'
+  () =>
+    !directPlan.value &&
+    initial.plan === 'lector' &&
+    founderOpen.value &&
+    !liveSubscriptions.value.length &&
+    returnState.value === 'idle'
 )
 
 /** «Quiero ser socio fundador»: monthly, Lector, founder price, and the pay button in view. */
@@ -1055,10 +1215,7 @@ function claimSignIn() {
 }
 
 /** GA4 `purchase` once per order in this browser, whatever path confirmed it. */
-function trackPurchaseOnce(
-  orderId: string,
-  order: { amount: number; currency: AdFreeCurrency; provider: AdFreeProvider }
-) {
+function trackPurchaseOnce(orderId: string, order: OrderAnswer['order']) {
   const key = `cu_adfree_purchase_${orderId}`
   try {
     if (window.sessionStorage.getItem(key)) return
@@ -1073,7 +1230,7 @@ function trackPurchaseOnce(
     value: order.amount,
     currency: order.currency,
     payment_type: PROVIDER_LABEL[order.provider].name,
-    items: adFreeItems(order.amount, order.currency),
+    items: adFreeItems(order.amount, order.currency, order),
   })
 }
 
@@ -1086,15 +1243,20 @@ function formatDay(iso: string) {
   })
 }
 
-onMounted(async () => {
-  // GA4 funnel step: the offer itself, at the plan it opens with.
+async function trackInitialOffer() {
+  // The founder price arrives from the server. A cold monthly link must not report list price.
+  if (initial.period === 'month' && initial.plan === AD_FREE_FOUNDER.plan) await founderReady()
   if (providers.value.length && !returnOrder.value && validAmount.value) {
     track('view_item', {
       currency: limits.value.currency,
       value: validAmount.value,
-      items: adFreeItems(validAmount.value, limits.value.currency),
+      items: adFreeItems(validAmount.value, limits.value.currency, currentChoice()),
     })
   }
+}
+
+onMounted(async () => {
+  void trackInitialOffer()
   // Wait for the session (the return from the provider is a cold page load).
   await store.getToken()
   if (returnOrder.value) {
@@ -1110,11 +1272,14 @@ onMounted(async () => {
 async function claimLeftovers() {
   for (const claim of readClaims()) {
     try {
-      const res = await authFetch<{ summary: AdFreeSummary }>('/api/me/ad-free/claim', {
+      const res = await authFetch<
+        Pick<OrderAnswer, 'status' | 'order'> & { summary: AdFreeSummary }
+      >('/api/me/ad-free/claim', {
         method: 'POST',
         body: { orderId: claim.orderId, token: claim.token },
       })
       summary.value = res.summary
+      if (res.status === 'approved') trackPurchaseOnce(claim.orderId, res.order)
       forgetClaim(claim.orderId)
     } catch (e: any) {
       // Someone else's or unknown: never ask again. A network error keeps it for the next visit.
@@ -1124,9 +1289,13 @@ async function claimLeftovers() {
 }
 
 watch(
-  () => store.user?.uid,
+  () => (hasAccount.value ? store.user?.uid : null),
   (uid, previous) => {
-    const waiting = returnState.value === 'idle' || returnState.value === 'claim'
+    const waiting =
+      returnState.value === 'idle' ||
+      returnState.value === 'claim' ||
+      returnState.value === 'verify' ||
+      (returnState.value === 'pending' && needsClaim.value)
     if (uid && uid !== previous && waiting && hasAccount.value) {
       // Back from the provider without the session, or a guest order's sign-in step: confirm (and
       // claim) once the account is in.
@@ -1252,7 +1421,16 @@ watch(
 
 .sin-publicidad__period .v-btn {
   flex: 1 1 0;
+  min-width: 0;
+  white-space: normal;
+  height: auto;
+  padding: 8px;
   min-height: 44px;
+}
+
+.sin-publicidad__period :deep(.v-btn__content) {
+  white-space: normal;
+  line-height: 1.3;
 }
 
 .sin-publicidad__providers {

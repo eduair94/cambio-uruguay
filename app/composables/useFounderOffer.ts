@@ -12,15 +12,21 @@ let inflight: Promise<void> | null = null
 export function useFounderOffer() {
   const offer = useState<FounderOffer | null>('ad-free-founder', () => null)
 
+  const checked = useState('ad-free-founder-checked', () => false)
+
   function load(force = false) {
     if (import.meta.server) return Promise.resolve()
     if (inflight && !force) return inflight
-    inflight = $fetch<FounderOffer>('/api/ad-free/founders')
+    checked.value = false
+    inflight = $fetch<FounderOffer>('/api/ad-free/founders', { timeout: 5000, retry: 0 })
       .then(res => {
         offer.value = res
       })
       .catch(() => {
         offer.value = null
+      })
+      .finally(() => {
+        checked.value = true
       })
     return inflight
   }
@@ -31,5 +37,11 @@ export function useFounderOffer() {
 
   /** Only while it takes new founders. */
   const open = computed(() => Boolean(offer.value?.open))
-  return { offer, open, reload: () => load(true) }
+  return {
+    offer,
+    open,
+    checked,
+    ready: () => (offer.value ? Promise.resolve() : load()),
+    reload: () => load(true),
+  }
 }

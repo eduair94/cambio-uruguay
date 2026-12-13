@@ -22,6 +22,8 @@ export interface AdFreeOrderDoc {
   period: AdFreePeriod
   /** The plan a subscription pays for, from AD_FREE_MONTHLY_PRICE; null for a one-off payment. */
   plan: AdFreePlan | null
+  /** Analytics only. The choice on the one-off form never grants access. */
+  oneTimeChoice?: AdFreePlan | 'otro' | null
   /** Mercado Pago preference id / PayPal order id, once the provider created it. For a
    * subscription: the Mercado Pago plan made for this order / the PayPal subscription id. */
   providerRef: string | null
@@ -49,6 +51,7 @@ const AdFreeOrderSchema = new Schema<AdFreeOrderDoc>(
     currency: { type: String, required: true, enum: ['UYU', 'USD'] },
     period: { type: String, default: 'once', enum: ['once', 'month'] },
     plan: { type: String, default: null, enum: ['lector', 'completo', 'empresa', null] },
+    oneTimeChoice: { type: String, enum: ['lector', 'completo', 'empresa', 'otro', null] },
     providerRef: { type: String, default: null, index: true, sparse: true },
     checkedAt: { type: Date, default: null },
     remindIfUnpaid: { type: Boolean, default: false },

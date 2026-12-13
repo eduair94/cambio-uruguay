@@ -87,9 +87,9 @@ aporte nuevo y de cada devolución.
 
 ## Planes (desde el 9/12/2026)
 
-Un aporte sigue siendo un pago único de 12 meses que se encadena; lo que cambia es qué destraba
-cada monto. `AD_FREE_PLAN_MIN` en `app/utils/adFree.ts` (los sugeridos y el mínimo de
-`AD_FREE_AMOUNTS` salen de ahí; cambiarlos es un commit):
+Los pagos únicos se encadenan por períodos de 12 meses. También se puede contratar el plan
+mensual, detallado más abajo. La tabla toma los mínimos de pago único de `AD_FREE_PLAN_MIN`
+en `app/utils/adFree.ts`.
 
 | Plan | Pesos | Dólares | Nivel (`tier`) | Da |
 |---|---|---|---|---|
@@ -97,15 +97,40 @@ cada monto. `AD_FREE_PLAN_MIN` en `app/utils/adFree.ts` (los sugeridos y el mín
 | Completo | $ 590 | US$ 15 | `completo` | + teléfonos completos y descargas de las mesas de contactos, 3 avisos diarios |
 | Empresa | $ 2.000 | US$ 50 | `empresa` | + plan `business` de la API, 20.000 filas por descarga, 20 avisos |
 
-El nivel lo decide lo aprobado en 12 meses en UNA moneda (`tierUntil`: `completoUntil`,
-`empresaUntil`), nunca un pago suelto, así que dos aportes de Lector en pesos llegan a Completo. Los
+Los pagos únicos aprobados se suman por moneda durante 12 meses (`tierUntil`, `completoUntil`,
+`empresaUntil`). Los cobros mensuales dan el plan contratado durante su período y no se suman. Los
 permisos preguntan `tierAtLeast(tier, 'completo')`, nunca por igualdad. «Otro monto» queda: la página
 dice qué plan alcanza (`planForAmount`).
 
-La página muestra los tres de mayor a menor (el precio alto ancla), Completo marcado «Recomendado»,
-el equivalente por mes bajo cada precio y lo que incluye; llega con `?plan=completo` desde las
-mesas de contactos. Las técnicas elegidas, la evidencia y las descartadas (nada de cuentas
-regresivas, escasez ni prueba social inventada: Ley 17.250) están en el diseño.
+## Contratación y medición por plan
+
+En las mesas de contactos, el botón principal abre `?plan=completo` y el enlace mensual suma
+`&periodo=mes`. La página de empresas, las claves gratuitas en uso y el monitor con la prueba
+vencida permiten abrir `?plan=empresa`. Se mantiene el contacto por correo para los acuerdos de
+redistribución y los cupos a medida.
+
+Ambas entradas muestran el plan elegido con sus beneficios, la moneda, la frecuencia y el total.
+El ahorro del pago único compara los 12 pagos mensuales del mismo plan en la misma moneda. Se
+puede volver a comparar los tres planes. La oferta general conserva el precio de fundador para
+Lector cuando está abierto. El inicio de sesión de una suscripción conserva plan, medio y frecuencia.
+Si se cancela en PayPal, la pestaña recuerda la última selección para esa orden. Reintentar siempre
+requiere confirmar de nuevo.
+
+### Cómo medir el resultado
+
+- En GA4, compará `view_promotion` y `select_promotion` por `creative_slot` (`empresas`, `api-keys`,
+  `monitor`, `lead-desk`). Los candados de cada fila son accesos adicionales sin impresión propia.
+- Seguí `view_item` → `begin_checkout` → `purchase` por sesión. El artículo distingue pago único y
+  mensual. `item_variant` guarda la elección y `item_category3` identifica al fundador. La compra usa
+  la orden confirmada por el servidor. En pagos únicos, `oneTimeChoice` registra la opción del
+  formulario y nunca decide permisos. No se deduce de un monto ni se completa en órdenes antiguas.
+- Contrastá dos ventanas cerradas de igual duración antes y después de publicar. Medí el importe
+  neto por cada mil visitas a las páginas de entrada, por moneda, descontando comisiones y devoluciones.
+  Separá altas de renovaciones. Para el neto usá las liquidaciones de los proveedores. GA4 puede
+  omitir pagos acreditados sin el navegador presente y no registra renovaciones automáticas.
+  La serie anterior a este cambio agrupaba ambas modalidades como pago único.
+- Revisá también los errores de pago y las cancelaciones. Una suba de clics o de inicios de pago
+  por sí sola no demuestra una mejora de ingresos.
 
 ## Pago sin cuenta (desde el 9/12/2026)
 

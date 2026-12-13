@@ -1,6 +1,7 @@
 // The return page asks this after coming back from the provider. It never reads the status from
 // the return URL: it asks the provider about the order (Mercado Pago by external_reference,
 // PayPal by the order id we stored, capturing it if the buyer approved and nobody captured yet).
+import { adFreeOrderInfo } from '../../../utils/adFreeCheckout'
 import { AdFreeOrderModel } from '../../../models/AdFreeOrder'
 import { requireUser } from '../../../utils/auth'
 import { adFreeSummary, sessionIsComplimentary } from '../../../utils/adFreeStore'
@@ -25,7 +26,7 @@ export default defineEventHandler(async event => {
     throw createError({ statusCode: 404, statusMessage: 'No encontramos ese aporte.' })
   }
   // What the page needs for the GA4 `purchase` (value, currency); never a provider id.
-  const orderInfo = { amount: order.amount, currency: order.currency, provider: order.provider }
+  const orderInfo = adFreeOrderInfo(order)
   try {
     const statuses = await reconcileOrder(order)
     return {

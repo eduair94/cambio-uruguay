@@ -5,32 +5,46 @@
         <VIcon color="indigo" size="32">mdi-domain</VIcon>
         <h1 class="text-h4 font-weight-bold">Datos de cotizaciones para empresas</h1>
       </div>
-      <p class="text-body-1 text-medium-emphasis mb-6 empresas-page__lead">
-        Las cotizaciones de más de 40 casas de cambio de Uruguay, leídas cada cinco minutos, con su
-        historial dentro del día y el de la región, por una API. Sin clave funciona; con una clave
-        gratuita ves tu consumo, y un plan Empresa te da más capacidad y uso comercial.
+      <p class="text-body-1 text-medium-emphasis mb-4 empresas-page__lead">
+        Consultá por API las cotizaciones de más de 40 casas de cambio de Uruguay, actualizadas cada
+        cinco minutos. Podés probarla sin clave o crear una gratis para medir tu consumo.
       </p>
-      <div class="d-flex flex-wrap ga-3 mb-10 cu-actions">
+      <p v-if="showEmpresa" ref="empresaOffer" class="text-body-1 mb-4 empresas-page__lead">
+        Con el <strong>plan Empresa</strong>, cada clave activa te da hasta
+        {{ perDay('business') }} pedidos por día y acceso al monitor de competencia. Pagá
+        <strong>{{ annualPrice }}</strong> por {{ AD_FREE_MONTHS }} meses sin renovación automática
+        o suscribite por <strong>{{ monthlyPrice }}</strong> al mes hasta que canceles.
+      </p>
+      <div class="cu-actions mb-4">
         <VBtn
+          v-if="showEmpresa"
+          :href="offerUrl('empresa')"
           color="primary"
           variant="flat"
           size="large"
+          class="cu-cta-btn"
+          data-cta="empresas-plan"
+          @click.exact.prevent="start('empresas', { content_path: route.path }, 'empresa')"
+        >
+          Elegir plan Empresa
+        </VBtn>
+        <VBtn
+          color="primary"
+          :variant="showEmpresa ? 'outlined' : 'flat'"
+          size="large"
+          class="cu-cta-btn"
           prepend-icon="mdi-key-plus"
           data-cta="empresas-crear-clave"
           @click="startKey"
         >
           Crear una clave gratis
         </VBtn>
-        <VBtn
-          :href="mailto"
-          variant="tonal"
-          size="large"
-          prepend-icon="mdi-email-outline"
-          data-cta="empresas-contacto"
-        >
-          Escribinos por un plan Empresa
-        </VBtn>
       </div>
+      <p class="text-body-2 mb-10">
+        Si necesitás un cupo a medida o querés revender o redistribuir los datos,
+        <a :href="mailto" class="cu-link" data-cta="empresas-contacto">pedí un acuerdo por correo</a
+        >.
+      </p>
 
       <h2 class="text-h5 font-weight-bold mb-3">Qué datos hay</h2>
       <VRow class="mb-8">
@@ -124,7 +138,9 @@
 </template>
 
 <script setup lang="ts">
-import { AD_FREE_EMPRESA_MIN, formatAdFreeAmount } from '~/utils/adFree'
+import { AD_FREE_EMPRESA_MIN, AD_FREE_MONTHLY_PRICE, AD_FREE_MONTHS } from '~/utils/adFree'
+import { promotionParams } from '~/utils/adFreeFunnel'
+import { observeFirstImpression } from '~/utils/newsletterFunnel'
 import {
   API_CONTACT_EMAIL,
   API_PLAN_LABELS,
@@ -159,8 +175,23 @@ watch(hasAccount, loggedIn => {
 
 const mailto = `mailto:${API_CONTACT_EMAIL}?subject=${encodeURIComponent('Plan Empresa de la API — Cambio Uruguay')}`
 
-const EMPRESA_UYU = formatAdFreeAmount(AD_FREE_EMPRESA_MIN.UYU, 'UYU')
-const EMPRESA_USD = formatAdFreeAmount(AD_FREE_EMPRESA_MIN.USD, 'USD')
+const route = useRoute()
+const track = useTrack()
+const { summary } = useAdFree()
+const { offered, offerUrl, start, priceText } = useAdFreeOffer()
+const showEmpresa = computed(() => offered && summary.value?.tier !== 'empresa')
+const empresaOffer = ref<HTMLElement | null>(null)
+watch(empresaOffer, (el, _, onCleanup) => {
+  if (!el) return
+  onCleanup(
+    observeFirstImpression(el, () =>
+      track('view_promotion', { ...promotionParams('empresas'), content_path: route.path })
+    )
+  )
+})
+
+const monthlyPrice = priceText(AD_FREE_MONTHLY_PRICE.empresa)
+const annualPrice = priceText(AD_FREE_EMPRESA_MIN)
 
 const perMin = (plan: keyof typeof API_PLAN_LIMITS) => formatCount(API_PLAN_LIMITS[plan].perMinute)
 const perDay = (plan: keyof typeof API_PLAN_LIMITS) => formatCount(API_PLAN_LIMITS[plan].perDay)
@@ -262,13 +293,12 @@ const PLANS = [
   {
     id: 'business',
     title: API_PLAN_LABELS.business,
-    who: 'Para productos comerciales y para redistribuir el dato.',
+    who: 'Para equipos que necesitan más consultas y avisos de cambios de pizarra.',
     lines: [
-      `Desde ${perMin('business')} pedidos por minuto`,
-      `Desde ${perDay('business')} pedidos por día`,
-      'Límites a medida, uso comercial y contacto directo',
-      'Monitor de competencia incluido',
-      `O con un aporte de ${EMPRESA_UYU} (o ${EMPRESA_USD}) en el año: tus claves pasan solas a este cupo`,
+      `${perMin('business')} pedidos por minuto`,
+      `${perDay('business')} pedidos por día`,
+      'Monitor de competencia incluido con una clave activa',
+      'La redistribución de datos requiere un acuerdo aparte',
     ],
   },
 ]
@@ -293,7 +323,9 @@ const FAQ = [
   },
   {
     question: '¿Cuánto cuesta?',
-    answer: `La clave gratuita no cuesta nada. Con un aporte único de ${EMPRESA_UYU} o ${EMPRESA_USD} en el año, tus claves pasan al cupo Empresa, se abre el monitor de competencia y bajás las mesas de contactos completas, sin anuncios en el sitio. Para límites a medida o para redistribuir el dato, escribinos a ${API_CONTACT_EMAIL}.`,
+    answer: offered
+      ? `La clave es gratis. El plan Empresa cuesta ${monthlyPrice} por mes o ${annualPrice} en un pago por ${AD_FREE_MONTHS} meses. Tus claves gratuitas pasan al cupo Empresa. Para crear una clave y usar el monitor necesitás una cuenta con correo verificado. También podés descargar las mesas de contactos completas y navegar sin anuncios.`
+      : `La clave es gratis. Para consultar por el plan Empresa, escribinos a ${API_CONTACT_EMAIL}.`,
   },
   {
     question: '¿Cada cuánto se actualizan las cotizaciones?',

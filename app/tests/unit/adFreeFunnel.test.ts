@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { AD_FREE_FOUNDER, AD_FREE_MONTHLY_PRICE, AD_FREE_PLAN_MIN } from '../../utils/adFree'
 import {
   AD_FREE_ITEM_ID,
+  AD_FREE_MONTHLY_ITEM_ID,
   AD_FREE_PROMOTION,
   adFreeItems,
   adFreeOffered,
@@ -62,6 +64,68 @@ describe('GA4 ecommerce payload', () => {
         quantity: 1,
       },
     ])
+  })
+
+  it.each(['lector', 'completo', 'empresa'] as const)(
+    'counts a single monthly charge for %s',
+    plan => {
+      const amount = AD_FREE_MONTHLY_PRICE[plan].UYU
+      expect(adFreeItems(amount, 'UYU', { period: 'month', plan })).toEqual([
+        {
+          item_id: AD_FREE_MONTHLY_ITEM_ID,
+          item_name: 'Navegá sin anuncios (mensual)',
+          item_category: 'aporte',
+          item_category2: 'mensual',
+          item_variant: plan,
+          price: amount,
+          quantity: 1,
+        },
+      ])
+    }
+  )
+
+  it('keeps the annual product and the selected variant, even at identical prices', () => {
+    const amount = AD_FREE_PLAN_MIN.completo.USD
+    for (const plan of ['completo', 'otro'] as const) {
+      expect(adFreeItems(amount, 'USD', { period: 'once', plan })[0]).toMatchObject({
+        item_id: 'sin-anuncios-12-meses',
+        item_category2: 'pago-unico',
+        item_variant: plan,
+        price: amount,
+      })
+    }
+    expect(adFreeItems(amount, 'USD', { period: 'once', plan: null })[0]).not.toHaveProperty(
+      'item_variant'
+    )
+  })
+
+  it('only labels an explicit monthly founder choice, keeping its plan and fractional price', () => {
+    const amount = AD_FREE_FOUNDER.price.USD
+    const choice = { period: 'month', plan: 'lector' } as const
+    expect(adFreeItems(amount, 'USD', { ...choice, founder: true })[0]).toMatchObject({
+      item_category3: 'fundador',
+      item_variant: 'lector',
+      price: amount,
+    })
+    expect(adFreeItems(amount, 'USD', choice)[0]).not.toHaveProperty('item_category3')
+    expect(
+      adFreeItems(AD_FREE_PLAN_MIN.lector.USD, 'USD', {
+        ...choice,
+        period: 'once',
+        founder: true,
+      })[0]
+    ).not.toHaveProperty('item_category3')
+  })
+
+  it('never passes arbitrary order fields or unknown variants on to analytics', () => {
+    const order = { period: 'month', plan: 'unexpected', uid: 'private' } as const
+    // @ts-expect-error An untrusted response at runtime can break the declared contract.
+    const [item] = adFreeItems(29, 'UYU', order)
+    expect(item).not.toHaveProperty('item_variant')
+    expect(item).not.toHaveProperty('uid')
+    expect(adFreeItems(29, 'UYU', { period: 'month', plan: 'otro' })[0]).not.toHaveProperty(
+      'item_variant'
+    )
   })
 
   it('names the promotion and where it was shown, never with campaign fields', () => {

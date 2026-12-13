@@ -4,13 +4,26 @@
 // The funnel uses GA4's recommended events (view_promotion → select_promotion → view_item →
 // begin_checkout → purchase) so the standard funnel and promotion reports work without custom
 // definitions, and `purchase` carries `transaction_id` so GA4 counts a confirmation once.
-import { AD_FREE_MONTHS, formatAdFreeAmount, type AdFreeCurrency } from './adFree'
+import {
+  AD_FREE_FOUNDER,
+  AD_FREE_MONTHS,
+  AD_FREE_PLAN_ORDER,
+  formatAdFreeAmount,
+  type AdFreeCurrency,
+  type AdFreePeriod,
+  type AdFreePlan,
+  type AdFreeProvider,
+} from './adFree'
 
 export const AD_FREE_ITEM_ID = 'sin-anuncios-12-meses'
+export const AD_FREE_MONTHLY_ITEM_ID = 'sin-anuncios-mensual'
 export const AD_FREE_PROMOTION = { id: 'sin-anuncios', name: 'Navegá sin anuncios' } as const
 
 /** Where the offer was shown: the `creative_slot` of the promotion events. */
 export type AdFreeSlot =
+  | 'empresas'
+  | 'api-keys'
+  | 'monitor'
   | 'content-end'
   | 'content-end-link'
   | 'donation-card'
@@ -86,12 +99,48 @@ export function monthlyEquivalent(amount: number, currency: AdFreeCurrency): str
   )
 }
 
-export function adFreeItems(amount: number, _currency: AdFreeCurrency) {
+/** Sólo las opciones públicas del formulario sobreviven al cambio de página durante el acceso. */
+export function monthlyReturnPath(path: string, plan: AdFreePlan, provider: AdFreeProvider) {
+  return `${path}?periodo=mes&plan=${plan}&medio=${provider}`
+}
+
+export function initialOffer(
+  query: { plan?: unknown; periodo?: unknown; medio?: unknown },
+  providers: readonly AdFreeProvider[]
+): { plan: AdFreePlan; period: AdFreePeriod; provider: AdFreeProvider } {
+  return {
+    plan: AD_FREE_PLAN_ORDER.find(p => p === query.plan) ?? 'lector',
+    period: query.periodo === 'mes' ? 'month' : 'once',
+    provider: providers.find(p => p === query.medio) ?? providers[0] ?? 'mercadopago',
+  }
+}
+
+export interface AdFreeItemChoice {
+  period: AdFreePeriod
+  plan?: AdFreePlan | 'otro' | null
+  founder?: boolean
+}
+
+/**
+ * One item per charge. Never infer the choice from the price: a free amount can match a plan
+ * exactly, and the benefits reached by adding previous donations are a different question.
+ * The two-argument call keeps the original payload for one-off orders without choice data.
+ */
+export function adFreeItems(amount: number, _currency: AdFreeCurrency, choice?: AdFreeItemChoice) {
+  const monthly = choice?.period === 'month'
+  const plan = choice?.plan
+  const variant = !monthly && plan === 'otro' ? 'otro' : AD_FREE_PLAN_ORDER.find(p => p === plan)
+  const founder = monthly && plan === AD_FREE_FOUNDER.plan && choice.founder === true
   return [
     {
-      item_id: AD_FREE_ITEM_ID,
-      item_name: `Navegá sin anuncios (${AD_FREE_MONTHS} meses)`,
+      item_id: monthly ? AD_FREE_MONTHLY_ITEM_ID : AD_FREE_ITEM_ID,
+      item_name: monthly
+        ? 'Navegá sin anuncios (mensual)'
+        : `Navegá sin anuncios (${AD_FREE_MONTHS} meses)`,
       item_category: 'aporte',
+      ...(choice && { item_category2: monthly ? 'mensual' : 'pago-unico' }),
+      ...(founder && { item_category3: 'fundador' }),
+      ...(variant && { item_variant: variant }),
       price: amount,
       quantity: 1,
     },

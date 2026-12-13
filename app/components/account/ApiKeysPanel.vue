@@ -1,5 +1,5 @@
 <template>
-  <section class="api-keys-panel" data-clarity-mask="true">
+  <section id="claves-api" class="api-keys-panel" data-clarity-mask="true">
     <!-- Masked in session recordings: a new key is printed in full, and the list names companies. -->
     <h2 class="text-h6 font-weight-bold mb-1">Claves de la API</h2>
     <p class="text-body-2 text-medium-emphasis mb-4 api-keys-panel__intro">
@@ -171,6 +171,11 @@
       </RecordCard>
     </div>
 
+    <AccountEmpresaPlanLink v-if="showUpgrade" placement="api-keys">
+      Pasá a Empresa para consultar hasta {{ formatCount(API_PLAN_LIMITS.business.perDay) }} veces
+      por día con cada clave
+    </AccountEmpresaPlanLink>
+
     <ConfirmRemoveDialog
       v-model="revokeOpen"
       :title="`¿Revocar «${revoking?.label ?? ''}»?`"
@@ -185,6 +190,7 @@
 <script setup lang="ts">
 import {
   API_PLAN_LABELS,
+  API_PLAN_LIMITS,
   FIELD_LIMITS,
   MAX_KEYS_PER_ACCOUNT,
   curlExample,
@@ -216,6 +222,15 @@ const revoking = ref<ApiKeyRecord | null>(null)
 const revokingBusy = ref(false)
 
 const activeCount = computed(() => keys.value.filter(k => k.status === 'active').length)
+// Once per account, after the first actual use. A custom quota needs a separate agreement.
+const showUpgrade = computed(() => {
+  if (loading.value || loadError.value || !eligible.value) return false
+  const active = keys.value.filter(k => k.status === 'active')
+  return (
+    active.some(k => k.lastUsedAt) &&
+    active.every(k => k.plan === 'free' && !k.limits?.perDay && !k.limits?.perMinute)
+  )
+})
 const canCreate = computed(
   () =>
     !creating.value &&

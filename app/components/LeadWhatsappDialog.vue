@@ -131,7 +131,9 @@
           <VAlert v-if="detail.masked" type="info" variant="tonal" class="lead-wa__locked">
             El perfil de WhatsApp y el botón para escribir se ven con el número completo.
             <template #append>
-              <VBtn variant="text" :href="offerPath" @click.prevent="unlock">Ver los números</VBtn>
+              <VBtn variant="text" :href="offerUrl('completo')" @click.exact.prevent="unlock">
+                Ver los números
+              </VBtn>
             </template>
           </VAlert>
           <p v-else-if="detail.status === 'yes' && !profile" class="cu-note">
@@ -221,7 +223,7 @@ const { smAndDown: compact } = useDisplay()
 useOverlayHistory(open)
 
 // La oferta del aporte, como el candado de cada fila de la mesa: misma promoción, su propia entrada.
-const { offerPath, start } = useAdFreeOffer()
+const { offerUrl, start } = useAdFreeOffer()
 const route = useRoute()
 function unlock() {
   start('lead-desk-whatsapp', { content_path: route.path }, 'completo')
