@@ -21,7 +21,7 @@ import {
 } from "./classes/autos/contacts/mlAccounts";
 import {
   loadCatalogKeys, loadContactOptOuts, loadMlAccountsState, loadMlContacts, loadMlContactTargets,
-  mlContactStillPending, pruneMlContacts, saveMlAccountsState, saveMlContact, saveMlContactsHealth, type MlContactTarget,
+  mlContactStillPending, pruneMlContacts, sameMlCar, saveMlAccountsState, saveMlContact, saveMlContactsHealth, type MlContactTarget,
 } from "./classes/autos/store";
 import {
   ML_HEALTH_KEY, mlPropertyTargets, saveContact as savePropertyContact, saveHealth as savePropertyHealth,
@@ -189,7 +189,7 @@ async function main(): Promise<void> {
           await sleep(1200);
           if (target.vertical === "cars") {
             const freshSince = new Date(Date.now() - REFRESH_DAYS * 86_400_000).toISOString();
-            if (!await mlContactStillPending(target.car, freshSince)) {
+            if (!sameMlCar(target.car.key, session.page.url()) || !await mlContactStillPending(target.car, freshSince)) {
               stats.cars.skipped++;
               continue;
             }

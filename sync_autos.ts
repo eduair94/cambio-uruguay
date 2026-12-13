@@ -41,7 +41,7 @@ import { harvestWebSource, sourceEnabled, WEB_SOURCES } from "./classes/autos/so
 import type { WebCarContext } from "./classes/autos/sources/common";
 import { harvestMercadoLibreCars } from "./classes/autos/sources/mercadolibre";
 import {
-  collapseRefusal, loadBranchSnapshots, saveBranchSnapshots, loadCatalogMeta, loadContactOptOuts, loadCostClaims, loadCostReader, loadDealerContacts, loadGuideEntries, loadHarvestMeta, loadMlContacts, loadNcapSnapshot, loadOpportunityStats, loadPastCarsWithCosts,
+  collapseRefusal, loadBranchSnapshots, saveBranchSnapshots, sameMlCar, loadCatalogMeta, loadContactOptOuts, loadCostClaims, loadCostReader, loadDealerContacts, loadGuideEntries, loadHarvestMeta, loadMlContacts, loadNcapSnapshot, loadOpportunityStats, loadPastCarsWithCosts,
   loadRetiredCarSpans, loadSaleSpeedObservations, loadSourceMetas, loadStoredCars,
   loadVocabularies, mergeVocabularies, publishCarCatalog, publishCarContacts, publishCarMarkets, saveCarDetails, saveCarHarvest,
   loadCarPartsRecords, saveCarAdvisorSnapshot, saveCarOpportunitySnapshot, saveCarReportSnapshot, saveCarRiskSnapshot, saveCostClaims, saveCostReader, saveDealerContacts, saveFbWanted, saveHarvestMeta, saveRefusal,
@@ -348,14 +348,18 @@ async function main(): Promise<void> {
   // Si ya se obtuvo el número del aviso con la sesión, se conserva antes de usar la sucursal.
   if (!dryRun) {
     const coveredContacts = new Set(contacts.map(contact => contact.key));
-    const catalogFreshKeys = new Set(listings.filter(listing => Date.parse(listing.lastSeen) >= freshCutoff).map(listing => listing.key));
+    const mlUrls = new Map(listings.filter(car => car.source === "mercadolibre" && Date.parse(car.lastSeen) >= freshCutoff)
+      .map(car => [car.key, car.permalink] as const));
     for (const record of await loadMlContacts()) {
-      if (record.source !== "mercadolibre" || coveredContacts.has(record.key) || !catalogFreshKeys.has(record.key)) continue;
+      const sourceUrl = mlUrls.get(record.key);
+      if (record.source !== "mercadolibre" || record.origin !== "ml_session" || coveredContacts.has(record.key) || !sourceUrl) continue;
+      // Si cambió el título puede cambiar el enlace. Sólo se conserva el contacto del mismo MLU.
+      if (!sameMlCar(record.key, sourceUrl) || !sameMlCar(record.key, record.sourceUrl)) continue;
       const observed = Date.parse(record.observedAt);
       if (!Number.isFinite(observed) || now.getTime() - observed > CAR_CONTACT_MAX_AGE_DAYS * 86_400_000) continue;
       const phones = (record.phones || []).filter(phone => !optOuts.has(carContactHash(phone.value)));
       if (!phones.length) continue;
-      contacts.push({ ...record, phones });
+      contacts.push({ ...record, sourceUrl, phones });
       coveredContacts.add(record.key);
     }
   }

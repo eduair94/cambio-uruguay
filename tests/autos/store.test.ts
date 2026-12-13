@@ -38,7 +38,7 @@ vi.mock("../../classes/appdb", () => ({
 }));
 
 import {
-  collapseRefusal, harvestMetaRecord, mergeVocabularies, mlContactStillPending, loadMlContactTargets, nextPriceHistory, publishCarCatalog, publishCarContacts, publishCarMarkets,
+  collapseRefusal, harvestMetaRecord, mergeVocabularies, mlContactStillPending, loadMlContactTargets, sameMlCar, nextPriceHistory, publishCarCatalog, publishCarContacts, publishCarMarkets,
   saveCarHarvest, saveRefusal, saveSourceHarvest, sourceMetaRecord, sweepUpdate,
 } from "../../classes/autos/store";
 import { CarHarvestMetaModel } from "../../classes/models/CarHarvestMeta";
@@ -213,8 +213,14 @@ describe("cola de contactos de autos", () => {
   const target = { key: "ml-MLU1", permalink: "https://auto.mercadolibre.com.uy/MLU-1-x-_JM", sellerType: "dealer" as const };
   const since = "2026-09-20T00:00:00.000Z";
 
+  it("admite el cambio de título, pero no una redirección a otro auto o sitio", () => {
+    expect(sameMlCar(target.key, target.permalink.replace("-x-", "-otra-version-"))).toBe(true);
+    expect(sameMlCar(target.key, target.permalink.replace("MLU-1", "MLU-11"))).toBe(false);
+    expect(sameMlCar(target.key, target.permalink.replace(".uy/", ".uy.example/"))).toBe(false);
+  });
+
   it("filtra antes del límite y vuelve a consultar la clave antes de gastar un desbloqueo", async () => {
-    const pending = { source: "mercadolibre", hasContact: { $ne: true }, retiredAt: null };
+    const pending = { source: "mercadolibre", hasContact: { $ne: true }, retiredAt: null, lastSeen: { $gte: expect.any(String) } };
     const findOne = vi.fn().mockResolvedValue({ key: target.key });
     const saved = vi.fn().mockResolvedValue(null);
     const find = vi.fn(() => ({ sort: () => ({ limit: () => ({ toArray: async () => [target] }) }) }));

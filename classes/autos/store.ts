@@ -18,6 +18,7 @@ import type { DealerContactRecord } from "./contacts/dealers";
 import type { MlAccountsState } from "./contacts/mlAccounts";
 import { guideKey, type CarGuideEntry, type CarGuideTarget } from "./catalog/guide";
 import { carKey } from "./enrich";
+import { CAR_CATALOG_FRESH_DAYS } from "./project";
 import { slugify } from "./normalize";
 import { COST_CLAIM_MAX_AGE_DAYS, type CarCostClaim } from "./declaredCosts";
 import type { DetailFetchResult } from "./detail";
@@ -631,7 +632,16 @@ export interface MlContactTarget {
   sellerType: CarSellerType | null;
 }
 
-const pendingMlContact = { source: "mercadolibre", hasContact: { $ne: true }, retiredAt: null };
+const pendingMlContact = () => ({
+  source: "mercadolibre", hasContact: { $ne: true }, retiredAt: null,
+  lastSeen: { $gte: new Date(Date.now() - CAR_CATALOG_FRESH_DAYS * 86_400_000).toISOString() },
+});
+
+/** Una redirección a otro auto nunca habilita gastar el cupo del aviso original. */
+export function sameMlCar(key: string, url: string): boolean {
+  const id = /^https:\/\/auto\.mercadolibre\.com\.uy\/MLU-(\d+)(?:[-/?#]|$)/.exec(url)?.[1];
+  return !!id && key === "ml-MLU" + id;
+}
 
 /** Una republicación o una corrida simultánea puede resolver el aviso mientras espera en la cola. */
 export async function mlContactStillPending(target: MlContactTarget, freshSince: string): Promise<boolean> {
@@ -639,7 +649,7 @@ export async function mlContactStillPending(target: MlContactTarget, freshSince:
   const options = { projection: { _id: 0, key: 1 }, maxTimeMS: 3_000 };
   const [pending, saved] = await Promise.all([
     appConnection().collection(CAR_CATALOG_COLLECTION).findOne(
-      { ...pendingMlContact, key: target.key, permalink: target.permalink }, options),
+      { ...pendingMlContact(), key: target.key, permalink: target.permalink }, options),
     mlContactCollection().findOne({ key: target.key, observedAt: { $gte: freshSince } }, options),
   ]);
   return !!pending && !saved;
@@ -655,14 +665,14 @@ export async function loadMlContactTargets(limit: number, skip: ReadonlySet<stri
   const rows = await appConnection()
     .collection(CAR_CATALOG_COLLECTION)
     .find(
-      pendingMlContact,
+      pendingMlContact(),
       { projection: { _id: 0, key: 1, permalink: 1, sellerType: 1, firstSeen: 1 } },
     )
     .sort({ firstSeen: -1 })
     .limit(Math.max(limit * 5, limit))
     .toArray() as unknown as Array<MlContactTarget & { firstSeen?: string }>;
   return rows
-    .filter(row => row.key && row.permalink && !skip.has(row.key))
+    .filter(row => row.key && sameMlCar(row.key, row.permalink) && !skip.has(row.key))
     .sort((a, b) => Number(b.sellerType === "private") - Number(a.sellerType === "private"))
     .slice(0, limit)
     .map(row => ({ key: row.key, permalink: row.permalink, sellerType: row.sellerType ?? null }));
