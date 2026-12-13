@@ -336,11 +336,10 @@ const RELATED = [
 ]
 
 const canonicalUrl = 'https://cambio-uruguay.com/renunciar-al-trabajo-uruguay'
-// Las dos consultas con más impresiones preguntan el plazo con la palabra "liquidación"
-// ("cuántos días tiene una empresa para pagar la liquidación por renuncia", posición 5,8 y cero
-// clics en octubre de 2026): el título las nombra tal cual y la descripción abre con el plazo.
-// Que el número no se despegue de PLAZO_EXIGIBILIDAD_DIAS lo vigila `snippetConLaRespuesta.test.ts`.
-const title = 'Liquidación por renuncia: plazo de 10 días'
+// La respuesta en el título se midió peor (fila respuesta-en-el-titulo-1031): vuelve el anterior.
+// La descripción, que abre con el plazo, se queda. Que el número no se despegue de
+// PLAZO_EXIGIBILIDAD_DIAS lo vigila `snippetConLaRespuesta.test.ts`.
+const title = 'Renuncié en Uruguay: qué cobro y en 10 días'
 const description =
   'La empresa tiene 10 días corridos para pagarte licencia no gozada, salario vacacional y aguinaldo; después corre un recargo del 10 % (Ley 18.572).'
 

@@ -127,7 +127,7 @@ describe('/renunciar-al-trabajo-uruguay', () => {
 
   it('título y descripción dicen el plazo de la constante, en días corridos', () => {
     expect(title).toContain(`${PLAZO_EXIGIBILIDAD_DIAS} días`)
-    expect(title.toLowerCase()).toContain('liquidación por renuncia')
+    expect(title).toMatch(/^Renuncié en Uruguay/)
     expect(description).toContain(`${PLAZO_EXIGIBILIDAD_DIAS} días corridos`)
   })
 
