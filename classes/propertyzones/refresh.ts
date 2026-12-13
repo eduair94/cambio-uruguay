@@ -106,7 +106,9 @@ export async function refreshPropertyZones(options: { dryRun?: boolean; forceSou
   let services = previous?.geometry.source.version === geometry.source.version ? previous.services : null;
   if (previous?.geometry.source.version !== geometry.source.version) crime = null;
   try {
-    sources = await loadPropertyZoneSources({ previous: cachedSources || undefined, force: options.forceSources });
+    sources = await loadPropertyZoneSources({
+      previous: cachedSources || undefined, force: options.forceSources, resume: !options.dryRun,
+    });
     crime = sources.crime;
   } catch (error) {
     // The catalog drops the VPS mid-download (Sentry CAMBIO-URUGUAY-BACKEND-1R): with a compatible

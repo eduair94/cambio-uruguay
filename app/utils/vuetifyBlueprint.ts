@@ -24,6 +24,7 @@ import { defineComponent, h } from 'vue'
 import type { Blueprint } from 'vuetify'
 import { aliases as mdiAliases, mdi } from 'vuetify/iconsets/mdi'
 import colors from 'vuetify/util/colors'
+import { blockDialogScroll } from './dialogScroll'
 import { DEFAULT_THEME_MODE } from './theme'
 import { VUETIFY_DEFAULTS } from './vuetifyDefaults'
 
@@ -68,7 +69,13 @@ const MediumIcon = brandIcon(
 export const VUETIFY_BLUEPRINT: Blueprint = {
   // El estilo de cada componente, dicho una vez (utils/vuetifyDefaults.ts): un componente sin props
   // ya sale con borde, 48 px, tarjeta plana, aviso tonal… y una página sólo escribe lo que la aparta.
-  defaults: VUETIFY_DEFAULTS,
+  defaults: {
+    ...VUETIFY_DEFAULTS,
+    // VBottomSheet le pasa su propia estrategia a VDialog. Ambos esperan el montaje
+    // antes de bloquear. Una estrategia explícita de la página sigue teniendo prioridad.
+    VDialog: { scrollStrategy: blockDialogScroll },
+    VBottomSheet: { scrollStrategy: blockDialogScroll },
+  },
   display: { thresholds: { ...DISPLAY_THRESHOLDS } },
   icons: {
     defaultSet: 'mdi',

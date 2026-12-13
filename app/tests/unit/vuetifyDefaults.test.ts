@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { VUETIFY_BLUEPRINT } from '../../utils/vuetifyBlueprint'
 import { VUETIFY_DEFAULTS, VUETIFY_FACTORY_VALUES } from '../../utils/vuetifyDefaults'
 
 /**
@@ -48,11 +49,13 @@ function vueFiles(dir: string): string[] {
 describe('valores por defecto de Vuetify', () => {
   // El blueprint llega a createVuetify por el plugin: eso lo fija tests/unit/vuetifyBlueprint.test.ts.
   it('el blueprint del sitio los lleva', () => {
-    const blueprint = readFileSync(join(APP, 'utils/vuetifyBlueprint.ts'), 'utf8')
-    expect(blueprint).toMatch(/import \{ VUETIFY_DEFAULTS \} from '\.\/vuetifyDefaults'/)
-    expect(blueprint).toMatch(
-      /VUETIFY_BLUEPRINT: Blueprint = \{[\s\S]*?\n {2}defaults: VUETIFY_DEFAULTS,/
-    )
+    // La única adaptación de comportamiento es esperar al montaje antes de bloquear
+    // el scroll de un diálogo. Su efecto se comprueba en dialogScroll.test.ts.
+    expect(VUETIFY_BLUEPRINT.defaults).toEqual({
+      ...VUETIFY_DEFAULTS,
+      VDialog: { scrollStrategy: expect.any(Function) },
+      VBottomSheet: { scrollStrategy: expect.any(Function) },
+    })
   })
 
   it('son los del sitio', () => {

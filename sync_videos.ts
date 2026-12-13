@@ -1,4 +1,4 @@
-// Daily video snapshot (pm2 app `currency-videos`). Reads the public YouTube Atom feed of every
+// Scheduled video snapshot (pm2 app `currency-videos`). Reads the public YouTube Atom feed of every
 // channel in `classes/videos/channels.ts`, drops the Shorts and the off-topic uploads, classifies
 // each survivor by money topic, and writes ONE aggregate document (`videossnapshots`) into the
 // NUXT APP's database, which /api/videos serves to /videos-de-economia-uruguay and its per-topic

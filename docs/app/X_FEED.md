@@ -86,8 +86,9 @@ del mismo plan, sin applet.
 
 - Feed: `https://cambio-uruguay.com/feeds/videos.xml` (`app/server/routes/feeds/videos.xml.ts`).
   Lógica y textos: `app/utils/videoPosts.ts`. Test: `app/tests/unit/videoPosts.test.ts`.
-- Lee el snapshot `videossnapshots` que escribe `currency-videos`, que **desde el 13/11/2026 corre
-  cada hora** (antes cada 6 h: "cuando sale" habría sido hasta 6 h tarde).
+- `currency-videos` actualiza `videossnapshots` cada hora a los 26 minutos, salvo de 04 a 07 UTC
+  inclusive por los 503 recurrentes de YouTube. Las lecturas de las 08:26, 09:26 y 10:26 UTC
+  permiten recoger los videos de la noche antes del primer turno de las 08:30 de Montevideo.
 - **Qué video**: canal uruguayo, clasificador de plata `money` y con tema. Afuera los programas
   diarios con la fecha completa en el título (IMPOUY "Hoy en el Diario Oficial • 13 de noviembre
   2026" saldría todos los días). El título va sin hashtags: en X serían nuestros.

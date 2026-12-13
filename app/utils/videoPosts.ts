@@ -37,9 +37,9 @@ export interface ScheduledVideo {
 }
 
 /**
- * Cuánto después de publicado sale el tuit. `currency-videos` relee los canales cada hora (a los
- * :26), así que a los 90 minutos el video ya está en el snapshot aunque el feed de YouTube haya
- * tardado en mostrarlo.
+ * Cuánto después de publicado sale el tuit. `currency-videos` relee los canales cada hora
+ * mientras hay tuits. Tras la pausa nocturna vuelve a las 05:26 de Montevideo, antes de
+ * que se publiquen los videos de la noche a las 08:30.
  */
 export const VIDEO_TWEET_LAG_MINUTES = 90
 /** Tope por día de Montevideo. Medido el 13/11/2026: entran de 1 a 4 videos relacionados por día. */

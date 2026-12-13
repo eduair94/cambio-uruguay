@@ -62,10 +62,9 @@ export const RENTAL_DIRECTORY_WARM_QUERIES: ReadonlyArray<Readonly<Record<string
 export type RentalDirectoryWarmFetcher = (query: Record<string, string>) => Promise<unknown>
 
 /**
- * Una consulta del calentamiento: primero el memo interno (la ventana 0 y la faceta, forzadas y en
- * el carril de fondo: server/utils/rentalDirectoryData.ts), después la respuesta entera por la ruta,
- * para el memo de Nitro, que entonces se arma desde aciertos. La tarea de :51/:56 y el arranque usan
- * esta misma.
+ * Primero la ventana 0 y la faceta en el carril de fondo, después la respuesta entera por la ruta
+ * para el memo de Nitro. La tarea de :51/:56 fuerza la actualización tras la cosecha. Al arrancar
+ * se aprovecha lo que ya cargaron los visitantes durante la espera de cada worker.
  */
 export function rentalDirectoryWarmFetcher(
   warmInner: (query: Record<string, string>) => Promise<unknown>,

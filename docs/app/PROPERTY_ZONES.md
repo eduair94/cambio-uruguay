@@ -36,25 +36,19 @@ La única conexión es `classes/appdb.ts` (`APP_MONGO_URI`). Colección `propert
 
 El mercado lee un cursor proyectado con límite de 100.000 propiedades, 200.000 observaciones y 128 MiB de observaciones compactas. Superar cualquier límite cancela la captura; nunca se publica una muestra truncada. Rechaza capturas inferiores a 200 viviendas, con menos de diez cohortes o una caída a menos del 40 % del volumen anterior. La lectura de servicios exige la cantidad exacta de puntos de la generación activa.
 
-La fuente de delitos consulta primero metadatos oficiales. Si no cambió la versión, reutiliza el agregado validado. Si cambió, procesa el CSV completo en streaming y conserva sólo agregados anuales. Las fuentes se actualizan de forma independiente: un fallo de delitos no impide actualizar precios; una nueva lectura de precios no renueva el período de delitos. Cambiar la versión geométrica impide reutilizar conteos incompatibles. Los fallos devuelven salida no exitosa para que el operador los pueda detectar, conservando la última lectura válida.
+La fuente de delitos consulta primero los metadatos oficiales. Si no cambió la versión, reutiliza el agregado validado. Si cambió, procesa el CSV completo en streaming y publica sólo agregados anuales. Las fuentes se actualizan de forma independiente. Un fallo de delitos permite seguir actualizando precios y una nueva lectura de precios conserva el período de delitos. Cambiar la versión geométrica impide reutilizar conteos incompatibles.
 
 La API Nuxt lee exclusivamente `market` y `context`, con caché corta compartida y proyección pública. No consulta portales, no recorre el catálogo ni descarga fuentes externas. Mercado: vigente hasta 36 horas, advertencia entre 36 y 72; después oculta cifras. Servicios: vigente hasta 14 días, advertencia hasta 45; después sin dato. Denuncias: período terminado hace hasta 180 días vigente, hasta 365 con advertencia; después sin dato. El período histórico siempre se muestra. Una capa ausente no oculta las otras.
 
 Comandos operativos: `npm run sync_property_zones`; `--dry-run` lee y valida sin escribir; `--force-sources` vuelve a leer la fuente oficial. No ejecutar dos refrescos simultáneos: el bloqueo de APP DB vence a los 30 minutos y sólo su propietario lo libera.
 
-### Delitos: el CSV se baja desde Uruguay (2026-11-22)
+### Cómo se reanuda la descarga de denuncias
 
-El catálogo (catalogodatos.gub.uy) le sirve el CSV de denuncias al VPS a ~80 KB/s y corta la conexión a los ~225 s: de 383 MB llegan 18. Desde Uruguay baja a 3,7 MB/s. Por eso el import también lee el archivo desde disco: `~/.cache/cambio-uruguay/crime/<id del recurso>.csv` en el VPS (`PROPERTY_ZONES_CRIME_DIR` cambia la carpeta), y sólo si pesa EXACTAMENTE lo que el catálogo declara para ese recurso. El nombre lleva el id, así que un archivo de una subida vieja nunca se lee como la nueva, y el contenido se valida igual que una descarga (encabezado, 12 meses, mínimo de eventos, ≤ 10 % sin barrio).
+El catálogo le sirve el CSV al VPS a unos 80 KB/s y corta la conexión a los 225 s. De los 383 MB llegan unos 18 por intento. La corrida diaria puede continuar desde el último byte recibido, incluso si el corte cayó en medio de una fila. Hace como máximo un pedido del CSV por corrida. A esa velocidad, una versión nueva puede demorar unas tres semanas en completarse.
 
-Cuando el Ministerio sube una versión nueva, el job falla con exit 1 (Sentry, «currency-property-zones exited with code 1») y deja en el log, y en Sentry Logs, la línea `[property-zones] crime CSV not imported (...): download <url> from Uruguay and copy it to <ruta> (exactly <N> bytes)`. Desde una máquina en Uruguay:
+El avance se guarda en la carpeta privada del importador. El modo `--dry-run` deja esos archivos intactos. La [validación del recurso y del rango](PROPERTY_ZONES_SOURCES.md) impide unir dos versiones. Al completarse el archivo, se valida el contenido entero y se borra el parcial. Si la transferencia falla y la capa anterior es compatible, se conserva con sus fechas originales y se registra una advertencia. Con una capa incompatible o ausente, metadatos inválidos o un archivo completo defectuoso, el proceso informa un error.
 
-```sh
-curl -fo <id>.csv '<url de esa línea>'          # verificar que pese <N> bytes
-gzip -k <id>.csv
-scp -P 2223 <id>.csv.gz root@104.234.204.107:/root/.cache/cambio-uruguay/crime/
-ssh -p 2223 root@104.234.204.107 'cd /root/.cache/cambio-uruguay/crime && gunzip -f <id>.csv.gz'
-ssh -p 2223 root@104.234.204.107 'pm2 restart currency-property-zones'   # o esperar a las 06:53 UTC
-```
+Una copia manual de `<id del recurso>.csv` en `~/.cache/cambio-uruguay/crime/` o en la carpeta configurada por `PROPERTY_ZONES_CRIME_DIR` sigue teniendo prioridad cuando coincide el tamaño oficial. Se le aplican las mismas validaciones y el importador nunca la modifica.
 
 **La cobertura declarada puede ir un mes adelante del archivo**: la subida del 2026-10-20 dice «2013-01 – 2026-10» y su último evento es de 2026-09, así que la ventana declarada tiene 11 meses y se rechaza bien. El import prueba entonces la ventana que termina un mes antes (`previousCrimePeriod`), en la misma pasada; la ventana publicada es la que el archivo prueba completa, y `dataAsOf` la sigue. Dos meses adelante sigue fallando. El 2026-11-22 quedó Oct 2025 – Sep 2026: 84.985 denuncias en Montevideo, 874 sin barrio (1 %).
 

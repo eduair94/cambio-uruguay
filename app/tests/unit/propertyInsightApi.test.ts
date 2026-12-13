@@ -10,7 +10,8 @@ vi.mock('../../server/utils/propertyInsight', () => ({
 const { getRouterParam } = installNitroGlobals()
 vi.stubGlobal('setResponseHeader', vi.fn())
 const handler = (await import('../../server/api/property-insight/[operation]/[key].get')).default
-const { resetPropertyInsightCache } = await import('../../server/utils/propertyInsightCache')
+const { cachedPropertyInsight, resetPropertyInsightCache } =
+  await import('../../server/utils/propertyInsightCache')
 
 const route = (operation: string, key: string) =>
   getRouterParam.mockImplementation((_event: unknown, name: string) =>
@@ -110,5 +111,24 @@ describe('/api/property-insight', () => {
     await Promise.all([handler({} as never), handler({} as never)])
     await handler({} as never)
     expect(loadPropertySaleInsight).toHaveBeenCalledTimes(1)
+  })
+
+  it('evicts only the oldest comparison when the cache fills, and still expires on time', async () => {
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(0)
+    try {
+      const load = vi.fn(async () => null)
+      const read = (id: number) => cachedPropertyInsight(`venta:${id}`, load)
+      for (let id = 1; id <= 2_001; id++) await read(id)
+      await read(2)
+      await read(2_000)
+      expect(load).toHaveBeenCalledTimes(2_001)
+      await read(1)
+      expect(load).toHaveBeenCalledTimes(2_002)
+      clock.mockReturnValue(10 * 60_000)
+      await read(2_000)
+      expect(load).toHaveBeenCalledTimes(2_003)
+    } finally {
+      clock.mockRestore()
+    }
   })
 })

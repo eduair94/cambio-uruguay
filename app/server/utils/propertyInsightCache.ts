@@ -42,6 +42,7 @@ export function cachedPropertyInsight(
 ): Promise<PropertyInsight | null> {
   const hit = cache.get(id)
   if (hit && hit.until > Date.now()) return Promise.resolve(hit.value)
+  if (hit) cache.delete(id)
   const running = pending.get(id)
   if (running) return running
   // Una sola vez y sólo ante una falla transitoria: un error de la consulta misma no mejora
@@ -52,7 +53,8 @@ export function cachedPropertyInsight(
       return load()
     })
     .then(value => {
-      if (cache.size >= MAX_ENTRIES) cache.clear()
+      // Con un TTL fijo, la primera en entrar también es la primera en vencer.
+      if (cache.size >= MAX_ENTRIES) cache.delete(cache.keys().next().value!)
       cache.set(id, { until: Date.now() + TTL_MS, value })
       return value
     })

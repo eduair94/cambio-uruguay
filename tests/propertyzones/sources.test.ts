@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { aggregateCrimeCsv, crimeCsvRows, crimeReportingPeriod } from '../../classes/propertyzones/sources/crime';
@@ -257,6 +257,122 @@ describe('offline metadata-versioned source loader', () => {
         expect({ ...again.crime, source: { ...again.crime.source, fetchedAt: '' } }).toEqual({ ...first.crime, source: { ...first.crime.source, fetchedAt: '' } });
       }
     }
+  });
+});
+
+describe('resuming the official CSV between scheduled runs', () => {
+  const bytes = Buffer.from(csv(1200));
+  const tag = '"published-v1"';
+  const cut = bytes.indexOf('Ñ') + 1; // inside the two-byte header character
+  let dir: string;
+  afterEach(() => {
+    vi.restoreAllMocks();
+    if (dir) rmSync(dir, { recursive: true, force: true });
+  });
+
+  function setup() {
+    dir = mkdtempSync(join(tmpdir(), 'crime-resume-'));
+    const run = async (response: Response, offset = 0, override = {}, resume = true) => {
+      const fetcher = vi.fn(async (url: string | URL | Request, _init?: RequestInit) =>
+        url === CRIME_METADATA_URL ? jsonResponse(metadata(bytes.length, override)) : response);
+      try {
+        return await loadPropertyZoneSources({ now: NOW, fetchImpl: fetcher as typeof fetch, localDir: dir, resume });
+      } finally {
+        expect(fetcher).toHaveBeenCalledTimes(2);
+        const headers = new Headers(fetcher.mock.calls[1][1]?.headers);
+        expect(headers.get('range')).toBe(offset ? `bytes=${offset}-` : null);
+        expect(headers.get('if-range')).toBe(offset ? tag : null);
+        expect(headers.get('accept-encoding')).toBe('identity');
+      }
+    };
+    return run;
+  }
+
+  const start = (etag = tag) => new Response(bytes.subarray(0, cut), {
+    headers: { etag, 'content-length': String(bytes.length) },
+  });
+  const remaining = (offset: number, end = bytes.length, headers = {}) => new Response(bytes.subarray(offset, end), {
+    status: 206,
+    headers: { etag: tag, 'content-range': `bytes ${offset}-${bytes.length - 1}/${bytes.length}`, ...headers },
+  });
+
+  it('retains a byte prefix over two cuts and a 503, then validates the whole stream and cleans up', async () => {
+    const run = setup();
+    await expect(run(start())).rejects.toBeInstanceOf(CrimeDownloadError);
+    await expect(run(new Response('', { status: 503 }), cut)).rejects.toBeInstanceOf(CrimeDownloadError);
+    await expect(run(remaining(cut, 5000), cut)).rejects.toBeInstanceOf(CrimeDownloadError);
+    const loaded = await run(remaining(5000), 5000);
+    expect(loaded.crime.countsByOfficialCode['4'].total).toBe(1200);
+    expect(readdirSync(dir)).toEqual([]);
+  });
+
+  it('resumes after a socket reset and accepts a validated local file in preference to the prefix', async () => {
+    const run = setup();
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) { controller.enqueue(bytes.subarray(0, cut)); },
+      pull(controller) { controller.error(new Error('ECONNRESET')); },
+    });
+    await expect(run(new Response(stream, { headers: { etag: tag } }))).rejects.toBeInstanceOf(CrimeDownloadError);
+    await expect(run(remaining(cut, 5000), cut)).rejects.toBeInstanceOf(CrimeDownloadError);
+    const file = `${CRIME_RESOURCE_ID}.csv`;
+    writeFileSync(join(dir, file), bytes);
+    const fetcher = fixtureFetcher();
+    const result = await loadPropertyZoneSources({ now: NOW, fetchImpl: fetcher as typeof fetch, localDir: dir, resume: true });
+    expect(result.crime.countsByOfficialCode['4'].total).toBe(1200);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(readdirSync(dir)).toEqual([file]);
+  });
+
+  it('starts over on a full response to If-Range and never overwrites a manual file', async () => {
+    const run = setup();
+    const local = join(dir, `${CRIME_RESOURCE_ID}.csv`);
+    writeFileSync(local, 'operator file');
+    await expect(run(start())).rejects.toBeInstanceOf(CrimeDownloadError);
+    const loaded = await run(new Response(bytes, { headers: { etag: '"replaced"' } }), cut);
+    expect(loaded.crime.countsByDepartment.Montevideo.total).toBe(1200);
+    expect(readFileSync(local, 'utf8')).toBe('operator file');
+    expect(readdirSync(dir)).toHaveLength(1);
+  });
+
+  it.each([
+    { etag: '"changed"' }, { etag: 'W/"published-v1"' }, { 'content-range': 'bytes 0-10/11' },
+    { 'content-range': `bytes ${cut - 1}-${bytes.length - 1}/${bytes.length}` },
+    { 'content-range': `bytes ${cut}-${bytes.length - 1}/${bytes.length + 1}` },
+    { 'content-encoding': 'gzip' }, { 'content-length': '1' },
+  ])('never splices mismatched responses %j', async headers => {
+    const run = setup();
+    await expect(run(start())).rejects.toBeInstanceOf(CrimeDownloadError);
+    await expect(run(remaining(cut, bytes.length, headers), cut)).rejects.toBeInstanceOf(CrimeDownloadError);
+    await run(new Response(bytes));
+  });
+
+  it('does not resume with a weak validator or across metadata versions', async () => {
+    const run = setup();
+    await expect(run(start('W/"weak"'))).rejects.toBeInstanceOf(CrimeDownloadError);
+    expect(readdirSync(dir)).toEqual([]);
+    await expect(run(start())).rejects.toBeInstanceOf(CrimeDownloadError);
+    await run(new Response(bytes), 0, { last_modified: '2026-08-01T00:00:00' });
+    expect(readdirSync(dir)).toEqual([]);
+  });
+
+  it('ignores partial files in read-only mode and rejects a modified prefix of the same length', async () => {
+    const run = setup();
+    await expect(run(start())).rejects.toBeInstanceOf(CrimeDownloadError);
+    await run(new Response(bytes), 0, {}, false);
+    const prefix = readdirSync(dir).find(file => file.endsWith('.part'))!;
+    writeFileSync(join(dir, prefix), Buffer.alloc(cut));
+    await run(new Response(bytes));
+    expect(readdirSync(dir)).toEqual([]);
+  });
+
+  it('reports a complete but invalid CSV as a content error, not a transfer warning', async () => {
+    const run = setup();
+    await expect(run(start())).rejects.toBeInstanceOf(CrimeDownloadError);
+    const invalid = remaining(cut);
+    const body = Buffer.from(await invalid.arrayBuffer());
+    body[2] = 88;
+    await expect(run(new Response(body, { status: 206, headers: invalid.headers }), cut)).rejects.toThrow(/header/);
+    expect(readdirSync(dir)).toEqual([]);
   });
 });
 
