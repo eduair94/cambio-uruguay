@@ -8,6 +8,8 @@ const UA = "cambio-uruguay/1.0 (+https://cambio-uruguay.com/mercado-it-uruguay)"
 // Los posts NO llevan `fields`: la lista blanca de Arctic Shift rechaza permalink/upvote_ratio con
 // un 400, y un 400 acá significa "la consulta está mal", nunca "el mes vino vacío".
 const COMMENT_FIELDS = "id,link_id,parent_id,created_utc,body,author,score";
+// Ventana máxima de cada pedido (segundos).
+const WINDOW_S = 7 * 86400;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function getPage(url: string): Promise<Array<{ id: string; created_utc: number }>> {
@@ -56,9 +58,18 @@ export async function fetchRange<T extends { id: string; created_utc: number }>(
   let after = fromUtc - 1;
   for (let guard = 0; guard < 20000; guard++) {
     const fields = kind === "comments" ? `&fields=${COMMENT_FIELDS}` : "";
-    const url = `${BASE}/${kind}/search?subreddit=${SUB}&after=${after}&before=${toUtc}&sort=asc&limit=auto${fields}`;
+    // Nunca se pide el rango entero: Arctic Shift agota SU tiempo con ventanas largas y contesta
+    // 422 "Timeout. Maybe slow down a bit" aunque se espere (CAMBIO-URUGUAY-BACKEND-1T, 13/12/2026,
+    // seis reintentos sobre los dos meses completos). Con 7 días contesta (medido en tiendas, 9/12).
+    const before = Math.min(toUtc, after + WINDOW_S);
+    const url = `${BASE}/${kind}/search?subreddit=${SUB}&after=${after}&before=${before}&sort=asc&limit=auto${fields}`;
     const data = await getPage(url);
-    if (!data.length) break;
+    if (!data.length) {
+      // Una ventana vacía no es el final del rango: se pasa a la siguiente.
+      if (before >= toUtc) break;
+      after = before - 1;
+      continue;
+    }
     let fresh = 0;
     for (const o of data) {
       if (seen.has(o.id)) continue;
