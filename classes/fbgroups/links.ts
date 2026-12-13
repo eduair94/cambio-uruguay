@@ -23,6 +23,7 @@ export function requestLink(request: ParsedRequest): string {
     // A minimum: «2 dormitorios» also shows the 3-bedroom ones; a monoambiente is exact (0).
     if (request.bedrooms !== null) params.set("bedrooms", String(request.bedrooms));
     if (request.maxPrice && request.currency === "UYU") params.set("priceMax", String(request.maxPrice));
+    if (request.pets) params.set("pets", "1");
   } else {
     if (request.brand) params.set("brand", slugify(request.brand));
     if (request.brand && request.model) params.set("model", `${slugify(request.brand)}-${slugify(request.model)}`);

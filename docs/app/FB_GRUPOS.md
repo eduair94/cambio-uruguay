@@ -183,10 +183,15 @@ decisiones: **sólo en grupos cuyas reglas lo permiten**, **hasta 10 por día**,
 
 - **Qué responde.** Los posts `busco` de las últimas 48 h que el lector de pedidos entiende
   (`classes/fbgroups/requests.ts`). Alquiler: departamento o barrios de un mismo departamento,
-  dormitorios (mínimo), casa o apartamento y un tope en pesos. Auto: marca, modelo (de una lista de
+  dormitorios (mínimo), casa o apartamento, un tope en pesos y «que acepten mascotas» (el filtro
+  `pets` del directorio; «sin mascotas» o «no tengo mascotas» no cuentan). Sin lugar (desde el
+  13/12/2026, pedido del dueño: dos de los primeros pedidos de alquiler no lo decían) se responde
+  sólo si el post dice «alquiler/alquilar/arriendo» y pide dormitorios o un tope en pesos, y el
+  enlace va a todo el país: «busco casa para mi perro» o «busco alquiler urgente» no reciben nada.
+  Auto: marca, modelo (de una lista de
   modelos sin ambigüedad: «uno», «rio», «alto» y los Peugeot numéricos necesitan la marca escrita),
   año mínimo y un tope en dólares. No se responde una estadía corta («alojamiento», «por la noche»,
-  «temporada»), un pedido sin lugar, uno que pide dos cosas, ni servicios alrededor del auto
+  «temporada»), uno que pide dos cosas, ni servicios alrededor del auto
   (chofer, repuestos). Un tope en la otra moneda se descarta: los directorios filtran alquileres en
   pesos y autos en dólares, y el texto del comentario no dice nada que el enlace no muestre.
 - **El enlace** (`links.ts`) usa los parámetros que leen las páginas (`normalizeRentalQuery`,

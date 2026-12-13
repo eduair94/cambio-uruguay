@@ -28,8 +28,30 @@ describe("parseRequest: rentals", () => {
     expect(parseRequest("Busco apto en Punta Carretas hasta U$S 800")).toMatchObject({ maxPrice: null, currency: null });
   });
 
-  it("a request that names no place is not one a link can answer", () => {
-    expect(parseRequest("Busco alquiler de 2 dormitorios, urgente")).toBeNull();
+  it("with no place, answers «alquiler» plus a filter, for the whole country", () => {
+    const request = parseRequest("Busco alquiler con dos dormitorios, que acepten mascotas");
+    expect(request).toMatchObject({ vertical: "alquiler", department: null, neighborhoods: [], bedrooms: 2, pets: true });
+    expect(describeRequest(request!)).toBe("alquileres de 2 dormitorios que aceptan mascotas");
+    expect(parseRequest("Busco alquiler de 2 dormitorios, urgente")).toMatchObject({ department: null, bedrooms: 2, pets: false });
+    expect(describeRequest(parseRequest("busco para alquilar hasta 20 mil pesos")!)).toBe("alquileres hasta $ 20.000");
+  });
+
+  it("with no place and nothing to filter, or no «alquiler», says nothing", () => {
+    expect(parseRequest("Busco alquiler urgente!!")).toBeNull();
+    expect(parseRequest("Busco alquiler que acepten mascotas")).toBeNull();
+    expect(parseRequest("Busco casa para mi perro de 2 años")).toBeNull();
+    expect(parseRequest("Busco cuarto de 2 dormitorios")).toBeNull();
+  });
+
+  it("reads pets only when asked, not when denied", () => {
+    expect(parseRequest("Busco apto en Pocitos, tengo un perro")).toMatchObject({ pets: false });
+    expect(parseRequest("Busco apto en Pocitos con mi perro")).toMatchObject({ pets: true });
+    expect(parseRequest("Busco apto en Pocitos, no tengo mascotas")).toMatchObject({ pets: false });
+    expect(parseRequest("Busco apto en Pocitos sin mascotas")).toMatchObject({ pets: false });
+  });
+
+  it("a place alone is still a noun phrase", () => {
+    expect(describeRequest(parseRequest("Busco alquiler en Maldonado")!)).toBe("alquileres en Maldonado");
   });
 
   it("a request that is both or neither is not guessed", () => {
@@ -68,9 +90,15 @@ describe("requestLink", () => {
   });
 
   it("several barrios go as one list", () => {
-    const link = new URL(requestLink({ vertical: "alquiler", department: "Montevideo", neighborhoods: ["Cerro", "La Teja"], bedrooms: null, maxPrice: null, currency: null, propertyType: null }));
+    const link = new URL(requestLink({ vertical: "alquiler", department: "Montevideo", neighborhoods: ["Cerro", "La Teja"], bedrooms: null, maxPrice: null, currency: null, propertyType: null, pets: false }));
     expect(link.searchParams.get("neighborhoods")).toBe("Cerro,La Teja");
     expect(link.searchParams.has("neighborhood")).toBe(false);
+  });
+
+  it("no place means no department; pets is the page's own flag", () => {
+    const link = new URL(requestLink(parseRequest("Busco alquiler con dos dormitorios, que acepten mascotas")!));
+    expect(link.searchParams.has("department")).toBe(false);
+    expect(Object.fromEntries(link.searchParams)).toMatchObject({ bedrooms: "2", pets: "1" });
   });
 
   it("a car model carries its brand, the price is dollars", () => {

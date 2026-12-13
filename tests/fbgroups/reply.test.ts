@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { FacebookSessionError } from "../../classes/facebook/browser";
 import { COMMENT_FINDER_VERSION, postIdOfUrl, rulesOf } from "../../classes/fbgroups/comment";
 import { replyText, runReplies, type ReplyCandidate, type ReplyDeps, type ReplyRecord } from "../../classes/fbgroups/reply";
-import { parseRequest } from "../../classes/fbgroups/requests";
+import { describeRequest, parseRequest } from "../../classes/fbgroups/requests";
 
 // 15:00 UTC = 12:00 in Uruguay, inside the replies' hours.
 const NOW = new Date("2026-12-12T15:00:00Z");
@@ -180,6 +180,17 @@ describe("replyText", () => {
     const texts = [0, 1, 2].map(variant => replyText(request, "L", variant));
     expect(new Set(texts).size).toBe(3);
     for (const text of texts) expect(text).toContain("Volkswagen Gol desde 2015 hasta US$ 9.000");
+  });
+
+  it("a rental reads as a sentence in every text, with or without a place", () => {
+    for (const ask of ["Busco alquiler en Maldonado", "Busco alquiler con dos dormitorios, que acepten mascotas"]) {
+      const request = parseRequest(ask)!;
+      for (const variant of [0, 1, 2]) {
+        const text = replyText(request, "L", variant);
+        expect(text).toContain(describeRequest(request));
+        expect(text).not.toMatch(/\b(?:los de|de) (?:en|de|que)\b/);
+      }
+    }
   });
 });
 

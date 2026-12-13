@@ -3,7 +3,9 @@
 // (reply.ts) turns it into a link to the directory with those filters set, and answers only when
 // the request is clear enough that the link shows what the person asked for.
 //
-// Nothing here guesses: a request that names no place is not a rental request we can answer, a
+// Nothing here guesses: a request that names no place is answered only when it says «alquiler» and
+// asks for something the link can filter (bedrooms, a ceiling in pesos), and then the link covers
+// the whole country (a group's name is never stored, so its town is not a hint we have); a
 // short stay («alojamiento para mañana», «por la noche», «temporada») is not a rental, and a price
 // without a currency in a car request stays unread unless its size says which (no car costs $ 8.000
 // pesos; no rent costs US$ 25.000 a month).
@@ -19,6 +21,8 @@ export interface RentalRequest {
   maxPrice: number | null;
   currency: "UYU" | "USD" | null;
   propertyType: "apartamento" | "casa" | null;
+  /** «que acepten mascotas»: the directory's `pets` filter (only listings that say so). */
+  pets: boolean;
 }
 
 export interface CarRequest {
@@ -34,6 +38,9 @@ export type ParsedRequest = RentalRequest | CarRequest;
 
 const fold = (value: string): string => flatten(value).replace(/[^\p{L}\p{N}$.,/\s-]/gu, " ").replace(/\s+/g, " ");
 
+/** The words that make a placeless request a rental one: «casa» or «dormitorio» alone is not enough. */
+const RENT_WORD = /\b(?:alquil\w*|arriend\w*)\b/;
+const PETS = /(?<!\b(?:sin|no tengo|no tenemos) )\b(?:mascotas?|(?:acepten?|aceptan|con) (?:mi |mis |un |una |dos )?(?:perros?|perritos?|gatos?|gatitos?))\b/;
 const RENT = /\b(?:alquil\w*|arriend\w*|apto|apartamento|monoambiente|casa|vivienda|habitaci[oó]n(?:es)?|dormitorios?|cuartos?|garant[ií]a|anda|luc|deposito)\b/;
 const SHORT_STAY = /\b(?:alojamiento|hospedaje|por la noche|por noche|esta noche|fin de semana|finde|por dia|por dias|temporada|vacaciones|airbnb|pension|pieza para (?:una|1) persona|compartir)\b/;
 const CAR = /\b(?:auto|autos|camioneta|pick ?up|coche|vehiculo|utilitario|furgon|sedan|hatch)\b/;
@@ -121,20 +128,23 @@ function rentalRequest(text: string): RentalRequest | null {
   const departments = new Set(places.map(place => place.department));
   const where = departments.size === 1 ? [...departments][0]! : department;
   const neighborhoods = departments.size === 1 ? places.map(place => place.neighborhood) : [];
-  if (!where) return null;
   const price = priceOf(text);
   // A rent is a monthly amount: in pesos 3.000–300.000, in dollars 150–10.000; outside, abstain.
   const currency = price ? price.currency ?? (price.amount >= 3_000 ? "UYU" : price.amount >= 150 ? "USD" : null) : null;
   // The directory filters rents in pesos only: a dollar ceiling is dropped, not converted.
   const plausible = price && currency === "UYU" && price.amount >= 3_000 && price.amount <= 300_000;
+  const bedrooms = bedroomsOf(text);
+  // No place: only «alquiler» plus a filter, so «busco casa para mi perro» never gets a link.
+  if (!where && !(RENT_WORD.test(text) && (bedrooms !== null || plausible))) return null;
   return {
     vertical: "alquiler",
-    department: where,
+    department: where ?? null,
     neighborhoods: [...new Set(neighborhoods)].slice(0, 3),
-    bedrooms: bedroomsOf(text),
+    bedrooms,
     maxPrice: plausible ? price!.amount : null,
     currency: plausible ? "UYU" : null,
     propertyType: /\bcasa\b/.test(text) && !/\b(?:apto|apartamento)\b/.test(text) ? "casa" : /\b(?:apto|apartamento)\b/.test(text) && !/\bcasa\b/.test(text) ? "apartamento" : null,
+    pets: PETS.test(text),
   };
 }
 
@@ -175,17 +185,21 @@ export function parseRequest(text: string): ParsedRequest | null {
   return rent ? rentalRequest(folded) : carRequest(folded);
 }
 
-/** «2 dormitorios en Pocitos hasta $ 25.000»: the request in the reply's words. */
+/**
+ * «apartamentos de 2 dormitorios en Pocitos hasta $ 25.000»: the request in the reply's words, always
+ * a noun phrase (the reply texts say «Acá tenés {what}»).
+ */
 export function describeRequest(request: ParsedRequest): string {
   const money = (amount: number, currency: "UYU" | "USD" | null) => `${currency === "USD" ? "US$" : "$"} ${amount.toLocaleString("es-UY")}`;
   if (request.vertical === "alquiler") {
     const parts: string[] = [];
-    if (request.propertyType) parts.push(request.propertyType === "casa" ? "casas" : "apartamentos");
     if (request.bedrooms === 0) parts.push("monoambientes");
-    else if (request.bedrooms !== null) parts.push(`${request.propertyType ? "de " : ""}${request.bedrooms} dormitorio${request.bedrooms === 1 ? "" : "s"}`);
-    const place = request.neighborhoods.length ? request.neighborhoods.join(", ").replace(/, ([^,]*)$/, " y $1") : request.department!;
-    parts.push(`en ${place}`);
+    else parts.push(request.propertyType === "casa" ? "casas" : request.propertyType === "apartamento" ? "apartamentos" : "alquileres");
+    if (request.bedrooms) parts.push(`de ${request.bedrooms} dormitorio${request.bedrooms === 1 ? "" : "s"}`);
+    const place = request.neighborhoods.length ? request.neighborhoods.join(", ").replace(/, ([^,]*)$/, " y $1") : request.department;
+    if (place) parts.push(`en ${place}`);
     if (request.maxPrice) parts.push(`hasta ${money(request.maxPrice, request.currency)}`);
+    if (request.pets) parts.push("que aceptan mascotas");
     return parts.join(" ");
   }
   const parts: string[] = [[request.brand, request.model].filter(Boolean).join(" ") || "autos"];
