@@ -1332,7 +1332,8 @@ module.exports = {
       autorestart: false,
       exec_mode: "fork",
       script: "dist/sync_videos.js",
-      cron_restart: "26 0-3,8-23 * * *",
+      // PM2's Croner rejects comma-separated ranges while loading the entire ecosystem.
+      cron_restart: "26 0,1,2,3,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23 * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
