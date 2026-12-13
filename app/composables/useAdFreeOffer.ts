@@ -9,7 +9,7 @@
 // /cuenta) keeps the step in sessionStorage and plugins/ad-free.client.ts resumes it on the way back
 // (`resumeAdFreeAfterSignIn`).
 import { effectScope, watch } from 'vue'
-import type { AdFreePlan } from '~/utils/adFree'
+import { formatAdFreeAmount, type AdFreeCurrency, type AdFreePlan } from '~/utils/adFree'
 import {
   adFreeOffered,
   FOUNDER_QUERY,
@@ -64,12 +64,17 @@ function go(store: Store, router: Router) {
   void router.push(to)
 }
 
+// A guest Firebase login is still a browser, never the account that owns a subscription.
+export function hasAdFreeAccount(store: Pick<Store, 'user'>) {
+  return Boolean(store.user && !store.user.isAnonymous)
+}
+
 function watchSignIn(store: Store, router: Router) {
   if (watching) return
   watching = true
   effectScope(true).run(() => {
     watch(
-      () => store.isLoggedIn,
+      () => hasAdFreeAccount(store),
       loggedIn => {
         if (loggedIn) go(store, router)
       }
@@ -77,12 +82,12 @@ function watchSignIn(store: Store, router: Router) {
     watch(
       () => store.dialogOpen,
       open => {
-        if (open || store.isLoggedIn) return
+        if (open || hasAdFreeAccount(store)) return
         // The store closes the popup as soon as `signInWithPopup` resolves, and the user object
         // arrives through `onAuthStateChanged` a moment later: wait for it before calling the
         // close a refusal.
         setTimeout(() => {
-          if (pendingPath && !store.isLoggedIn && !store.dialogOpen) setPending(null)
+          if (pendingPath && !hasAdFreeAccount(store) && !store.dialogOpen) setPending(null)
         }, 4000)
       }
     )
@@ -104,7 +109,7 @@ export function resumeAdFreeAfterSignIn(store: Store, router: Router) {
   }
   pendingPath = path
   watchSignIn(store, router)
-  if (store.isLoggedIn) go(store, router)
+  if (hasAdFreeAccount(store)) go(store, router)
 }
 
 export function useAdFreeOffer() {
@@ -112,9 +117,17 @@ export function useAdFreeOffer() {
   const router = useRouter()
   const localePath = useLocalePath()
   const track = useTrack()
-  const offered = adFreeOffered(
-    useRuntimeConfig().public.adFree as { mercadopago?: boolean; paypal?: boolean }
-  )
+  const config = useRuntimeConfig().public.adFree as
+    { mercadopago?: boolean; paypal?: boolean } | undefined
+  const offered = adFreeOffered(config)
+
+  function priceText(prices: Readonly<Record<AdFreeCurrency, number>>) {
+    const uyu = formatAdFreeAmount(prices.UYU, 'UYU')
+    const usd = formatAdFreeAmount(prices.USD, 'USD')
+    if (config?.mercadopago && !config.paypal) return uyu
+    if (config?.paypal && !config.mercadopago) return usd
+    return `${uyu} o ${usd}`
+  }
   const offerPath = computed(() => localePath('/cuenta/sin-publicidad'))
 
   /** The offer, with the plan preselected when the button knows which one fits (a lead desk). */
@@ -136,19 +149,19 @@ export function useAdFreeOffer() {
   }
 
   /**
-   * The sign-in popup, and `path` once it lands: what the offer page asks AFTER a payment without
-   * an account, to move it to the account. A full-page sign-in resumes it on the way back.
+   * Sign in to claim a guest payment or to start a monthly subscription. A full-page sign-in
+   * resumes the selected step when the account is ready.
    */
-  function signInThen(path: string) {
-    if (store.isLoggedIn) {
+  function signInThen(path: string, step: 'claim' | 'monthly' = 'claim') {
+    if (hasAdFreeAccount(store)) {
       void router.push(path)
       return
     }
     setPending(path)
     watchSignIn(store, router)
-    track('ad_free_sign_in_prompt', { creative_slot: 'claim' })
+    track('ad_free_sign_in_prompt', { creative_slot: step })
     store.openDialog('ad-free')
   }
 
-  return { offered, offerPath, offerUrl, start, founderUrl, startFounder, signInThen }
+  return { offered, priceText, offerPath, offerUrl, start, founderUrl, startFounder, signInThen }
 }

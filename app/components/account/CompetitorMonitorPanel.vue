@@ -34,8 +34,19 @@
             No pudimos confirmar tu plan en este momento. Probá de nuevo en un rato.
           </template>
           <template v-else>
-            Terminó la prueba. Para que siga avisándote, escribinos a {{ API_CONTACT_EMAIL }} por el
-            plan Empresa. Tu configuración queda guardada.
+            Terminó la prueba. Tu configuración queda guardada.
+            <template v-if="summary?.tier === 'empresa'">
+              Ya tenés el plan Empresa. Revisá que tengas una
+              <a class="cu-link" href="#claves-api">clave de API activa</a>.
+            </template>
+            <AccountEmpresaPlanLink v-else placement="monitor">
+              <template #default
+                >Reactivá el monitor con el plan Empresa y una clave de API activa</template
+              >
+              <template #fallback
+                >Para seguir recibiendo avisos, escribinos a {{ API_CONTACT_EMAIL }}.</template
+              >
+            </AccountEmpresaPlanLink>
           </template>
           <span v-if="data.lastSentAt"> Último aviso: {{ formatDateTime(data.lastSentAt) }}.</span>
         </VAlert>
@@ -211,6 +222,7 @@ interface MonitorResponse {
 }
 
 const { authFetch } = useAuthFetch()
+const { summary } = useAdFree()
 const route = useRoute()
 const root = ref<HTMLElement | null>(null)
 const data = ref<MonitorResponse | null>(null)

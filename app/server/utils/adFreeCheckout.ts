@@ -3,6 +3,8 @@
 import {
   AD_FREE_AMOUNTS,
   AD_FREE_FOUNDER,
+  AD_FREE_PLAN_MIN,
+  AD_FREE_PLAN_ORDER,
   isFounderAmount,
   monthlyPlanForAmount,
   validateAmount,
@@ -10,8 +12,28 @@ import {
   type AdFreePlan,
   type AdFreeProvider,
 } from '../../utils/adFree'
+import type { AdFreeOrderDoc } from '../models/AdFreeOrder'
+
+/** Only the fields used on the return page. Never expose account, provider or claim identifiers. */
+export function adFreeOrderInfo(
+  order: Pick<
+    AdFreeOrderDoc,
+    'amount' | 'currency' | 'provider' | 'period' | 'plan' | 'founder' | 'oneTimeChoice'
+  >
+) {
+  const monthly = order.period === 'month'
+  return {
+    amount: order.amount,
+    currency: order.currency,
+    provider: order.provider,
+    period: order.period ?? 'once',
+    plan: monthly ? order.plan : (order.oneTimeChoice ?? null),
+    founder: monthly && order.founder === true,
+  }
+}
 
 export interface CheckoutRequest {
+  oneTimeChoice?: AdFreeOrderDoc['oneTimeChoice']
   provider: AdFreeProvider
   amount: number
   /** `month`: a subscription to one of the monthly prices (only with an account). */
@@ -73,9 +95,18 @@ export function parseCheckoutRequest(
   }
   const amount = validateAmount(provider, b.amount)
   if (!amount.ok) return { ok: false, status: 400, message: amount.error }
+  // A free amount can equal a plan price. Keep the explicit selection, never infer it.
+  const currency = AD_FREE_AMOUNTS[provider].currency
+  const oneTimeChoice =
+    b.oneTimeChoice === 'otro'
+      ? 'otro'
+      : AD_FREE_PLAN_ORDER.find(
+          p => p === b.oneTimeChoice && amount.amount === AD_FREE_PLAN_MIN[p][currency]
+        )
   return {
     ok: true,
     value: {
+      ...(oneTimeChoice && { oneTimeChoice }),
       provider,
       amount: amount.amount,
       period: 'once',

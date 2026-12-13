@@ -85,6 +85,7 @@ export default defineEventHandler(async event => {
     period,
     plan,
     founder,
+    oneTimeChoice: parsed.value.oneTimeChoice,
     providerRef: null,
     // A guest order has nobody to write to: the box only shows with an account, and only an account
     // with an address can ask for it.
