@@ -196,7 +196,11 @@ decisiones: **sólo en grupos cuyas reglas lo permiten**, **hasta 10 por día**,
   pesos y autos en dólares, y el texto del comentario no dice nada que el enlace no muestre.
 - **El enlace** (`links.ts`) usa los parámetros que leen las páginas (`normalizeRentalQuery`,
   `normalizeCarsQuery`) y lleva `utm_source=facebook&utm_medium=grupos&utm_campaign=respuesta-busco`
-  para medirlo en GA4.
+  para medirlo en GA4. **Es el único enlace del comentario y va al final**: el texto nombra el sitio
+  como «Cambio Uruguay», nunca por su dominio, porque Facebook arma la tarjeta con el PRIMER enlace
+  que encuentra. El primer comentario (13/12/2026) decía «en cambio-uruguay.com juntamos…» y salió
+  con la tarjeta de la portada («Dólar hoy en Uruguay») bajo una búsqueda de alquileres; se le sacó
+  la vista previa a mano. Lo vigila `tests/fbgroups/reply.test.ts`.
 - **Las reglas.** Antes de comentar en un grupo se leen sus reglas en `/about` (guardadas en su
   documento de `fbgroups`: `rulesText`, `promoBanned`, `rulesCheckedAt`; se releen si tienen más de
   un día). La plantilla de Facebook «No publiques promociones ni spam», o reglas que nombran
