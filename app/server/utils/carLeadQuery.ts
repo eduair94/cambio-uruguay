@@ -89,6 +89,11 @@ export function carLeadQueryFrom(source: RawQuery): CarLeadQuery {
   }
 }
 
+/** La línea de una sucursal se consulta sólo en la ficha, donde se revalidan las bajas. */
+export function carLeadOriginFilter(origin?: string | null) {
+  return { $ne: 'dealer_branch', ...(origin ? { $eq: origin } : {}) }
+}
+
 export function carLeadPipeline(
   query: CarLeadQuery,
   skip: number | null,
@@ -97,9 +102,11 @@ export function carLeadPipeline(
   only?: string[]
 ): Record<string, unknown>[] {
   const freshCutoff = new Date(Date.now() - CAR_CONTACT_FRESH_DAYS * 86_400_000).toISOString()
-  const base: Record<string, unknown> = { observedAt: { $gte: freshCutoff } }
+  const base: Record<string, unknown> = {
+    observedAt: { $gte: freshCutoff },
+    origin: carLeadOriginFilter(query.origin),
+  }
   if (only) base.key = { $in: only }
-  if (query.origin) base.origin = query.origin
   if (query.sellerType) base.sellerType = query.sellerType
   if (query.agency) base.dealerName = new RegExp(escapeRegex(query.agency), 'i')
   if (query.days)

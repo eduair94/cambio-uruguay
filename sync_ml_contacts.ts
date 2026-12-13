@@ -21,7 +21,7 @@ import {
 } from "./classes/autos/contacts/mlAccounts";
 import {
   loadCatalogKeys, loadContactOptOuts, loadMlAccountsState, loadMlContacts, loadMlContactTargets,
-  pruneMlContacts, saveMlAccountsState, saveMlContact, saveMlContactsHealth, type MlContactTarget,
+  mlContactStillPending, pruneMlContacts, saveMlAccountsState, saveMlContact, saveMlContactsHealth, type MlContactTarget,
 } from "./classes/autos/store";
 import {
   ML_HEALTH_KEY, mlPropertyTargets, saveContact as savePropertyContact, saveHealth as savePropertyHealth,
@@ -46,6 +46,18 @@ const REFRESH_DAYS = number("ML_CONTACTS_REFRESH_DAYS", 14);
 
 type Target = { vertical: "cars"; car: MlContactTarget } | { vertical: "properties"; property: ContactTarget };
 const urlOf = (target: Target): string => (target.vertical === "cars" ? target.car.permalink : target.property.url);
+
+async function loadQueues(): Promise<Record<MlVertical, Target[]>> {
+  const fresh = new Set(
+    (await loadMlContacts())
+      .filter(record => Date.now() - Date.parse(record.observedAt) < REFRESH_DAYS * 86_400_000)
+      .map(record => record.key),
+  );
+  return {
+    cars: (await loadMlContactTargets(LIMIT, fresh)).map(car => ({ vertical: "cars" as const, car })),
+    properties: (await mlPropertyTargets(LIMIT)).map(property => ({ vertical: "properties" as const, property })),
+  };
+}
 
 async function saveReveal(target: Target, phone: CarContactRecord["phones"][number], observedAt: string): Promise<void> {
   if (dryRun) return;
@@ -91,6 +103,12 @@ async function main(): Promise<void> {
     console.log("[ml-contactos] --vertical ya no se usa: autos y viviendas van en currency-ml-contacts");
     return;
   }
+  // Un clic consume cupo aunque no se guarde su respuesta. El diagnóstico sólo lee la cola.
+  if (dryRun) {
+    const queues = await loadQueues();
+    console.log(`[ml-contactos] simulación sin abrir ML: autos ${queues.cars.length}, viviendas ${queues.properties.length}`);
+    return;
+  }
   const accounts = loadSessionAccounts();
   if (!accounts.length) {
     console.log("[ml-contactos] sin cookies: copiá ml-cookies.json al servidor");
@@ -117,15 +135,7 @@ async function main(): Promise<void> {
   }
 
   const optOuts = await loadContactOptOuts();
-  const fresh = new Set(
-    (await loadMlContacts())
-      .filter(record => Date.now() - Date.parse(record.observedAt) < REFRESH_DAYS * 86_400_000)
-      .map(record => record.key),
-  );
-  const queues: Record<MlVertical, Target[]> = {
-    cars: (await loadMlContactTargets(LIMIT, fresh)).map(car => ({ vertical: "cars" as const, car })),
-    properties: (await mlPropertyTargets(LIMIT)).map(property => ({ vertical: "properties" as const, property })),
-  };
+  const queues = await loadQueues();
   console.log(
     `[ml-contactos] cuentas libres ${ready.map(account => account.label).join(", ")} de ${accounts.length}; ` +
       `objetivos autos ${queues.cars.length}, viviendas ${queues.properties.length}`,
@@ -136,7 +146,7 @@ async function main(): Promise<void> {
   }
 
   const stats = {
-    cars: { ok: 0, captcha: 0, empty: 0, optedOut: 0 },
+    cars: { ok: 0, captcha: 0, empty: 0, optedOut: 0, skipped: 0 },
     properties: { ok: 0, captcha: 0, empty: 0, optedOut: 0 },
     limit: 0,
   };
@@ -177,6 +187,13 @@ async function main(): Promise<void> {
             break;
           }
           await sleep(1200);
+          if (target.vertical === "cars") {
+            const freshSince = new Date(Date.now() - REFRESH_DAYS * 86_400_000).toISOString();
+            if (!await mlContactStillPending(target.car, freshSince)) {
+              stats.cars.skipped++;
+              continue;
+            }
+          }
           const { answer, phone } = await revealMlPhone(session.page);
           if (answer === "limit") {
             // El aviso no tuvo la culpa: queda para la cuenta siguiente.

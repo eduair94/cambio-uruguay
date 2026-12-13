@@ -1,4 +1,5 @@
 import mongoose, { Schema } from 'mongoose'
+import type { CAR_BRANCH_RULES } from '../../utils/carBranchRules'
 
 // Private: one phone record per published car advert (sync_autos.ts / sync_ml_contacts.ts).
 // Read ONLY by /api/cars/contact/[key] and /api/car-leads (list and CSV).
@@ -12,6 +13,10 @@ export interface CarContactDocument {
   observedAt: string
   updatedAt?: string
   dealer: string | null
+  accountTwins?: number | null
+  branchId?: keyof typeof CAR_BRANCH_RULES
+  branchEvidence?: 'catalog_link' | 'address'
+  branchAds?: number
 }
 
 export const CarContactModel =

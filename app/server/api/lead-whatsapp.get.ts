@@ -6,6 +6,7 @@
 import mongoose from 'mongoose'
 import { connectDb } from '../utils/db'
 import { carContactRateOk } from '../utils/carContacts'
+import { carLeadOriginFilter } from '../utils/carLeadQuery'
 import { leadAccess } from '../utils/propertyLeadAccess'
 import { WA_CHECK_COLLECTION, whatsappDetail, type StoredWaCheck } from '../utils/leadWhatsapp'
 import { CarContactModel } from '../models/CarContact'
@@ -30,7 +31,10 @@ async function phoneOf(vertical: LeadWaVertical, id: string): Promise<string | n
     return typeof row?.phone === 'string' && row.phone ? row.phone : null
   }
   // La mesa de autos muestra el primer teléfono del aviso (carLeadQuery.ts, `$first`).
-  const row = await CarContactModel.findOne({ key: id }, { _id: 0, phones: 1 }).lean()
+  const row = await CarContactModel.findOne(
+    { key: id, origin: carLeadOriginFilter() },
+    { _id: 0, phones: 1 }
+  ).lean()
   const first = Array.isArray(row?.phones) ? row.phones[0]?.value : null
   return typeof first === 'string' && first ? first : null
 }

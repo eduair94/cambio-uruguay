@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { installNitroGlobals } from './helpers/nitro'
 import { carLeadPipeline, type CarLeadQuery } from '../../server/utils/carLeadQuery'
 import { leadPipeline, type LeadQuery } from '../../server/utils/propertyLeadQuery'
 import {
@@ -57,6 +58,59 @@ const carQuery = (over: Partial<CarLeadQuery> = {}): CarLeadQuery => ({
 type Stage = Record<string, any>
 const isWaLookup = (stage: Stage) => stage.$lookup?.from === WA_CHECK_COLLECTION
 const facetOf = (pipeline: Stage[]) => pipeline[pipeline.length - 1]!.$facet
+
+const contacts = vi.hoisted(() => ({
+  find: vi.fn(() => ({ maxTimeMS: () => ({ lean: async () => [] }) })),
+  findOne: vi.fn(() => ({ lean: async () => null })),
+}))
+vi.mock('../../server/models/CarContact', () => ({ CarContactModel: contacts }))
+vi.mock('mongoose', () => ({ default: { connection: {} } }))
+vi.mock('../../server/utils/carContacts', () => ({ carContactRateOk: () => true }))
+vi.mock('../../server/models/PropertyContact', () => ({
+  PropertyContactModel: { find: () => ({ maxTimeMS: () => ({ lean: async () => [] }) }) },
+}))
+vi.mock('../../server/utils/db', () => ({ connectDb: async () => {} }))
+vi.mock('../../server/utils/propertyLeadAccess', () => ({
+  leadAccess: async () => ({ full: true }),
+}))
+
+describe('las líneas de sucursal sólo se consultan desde la ficha del auto', () => {
+  it('las excluye antes de contar o exportar, aun con un origen explícito o claves de alerta', () => {
+    for (const origin of [null, 'dealer_branch', 'dealer_site', 'advert_text', 'ml_session']) {
+      const [first] = carLeadPipeline(carQuery({ origin }), null, null, ['ml-MLU1']) as Stage[]
+      expect(first!.$match.origin).toEqual({
+        $ne: 'dealer_branch',
+        ...(origin ? { $eq: origin } : {}),
+      })
+    }
+  })
+
+  it('las excluye del inventario de alertas', async () => {
+    const { readLeadAlertInventory } = await import('../../server/utils/leadAlertSource')
+    await readLeadAlertInventory()
+    expect(contacts.find).toHaveBeenCalledWith(
+      expect.objectContaining({ origin: { $ne: 'dealer_branch' } }),
+      expect.anything()
+    )
+  })
+
+  it('el popup de la mesa rechaza una consulta directa por clave incluso con acceso completo', async () => {
+    const { getQuery } = installNitroGlobals()
+    vi.stubGlobal('getRequestIP', () => 'local')
+    vi.stubGlobal('setResponseHeader', vi.fn())
+    try {
+      getQuery.mockReturnValue({ vertical: 'autos', id: 'ml-MLU1' })
+      const { default: popup } = await import('../../server/api/lead-whatsapp.get')
+      await expect(popup({} as never)).rejects.toMatchObject({ statusCode: 404 })
+      expect(contacts.findOne).toHaveBeenCalledWith(
+        { key: 'ml-MLU1', origin: { $ne: 'dealer_branch' } },
+        expect.anything()
+      )
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+})
 
 describe.each([
   [

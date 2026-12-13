@@ -15,6 +15,8 @@ import { dropImpossibleYears } from "./classes/autos/modelYears";
 import { dropImplausiblePrices, priceDropSummary } from "./classes/autos/priceSanity";
 import { attachFuelEconomy } from "./classes/autos/fuelEconomy";
 import { inferDealerAccounts } from "./classes/autos/contacts/accounts";
+import { branchContacts, refreshBranchSites } from "./classes/autos/contacts/branchContacts";
+import type { DealerWeb } from "./classes/autos/contacts/dealerWeb";
 import { buildCarContacts, CAR_CONTACT_MAX_AGE_DAYS, contactSummary } from "./classes/autos/contacts/build";
 import { carContactHash } from "./classes/autos/contacts/optout";
 import { DEALER_CONTACT_SOURCES, readDealerContacts, type DealerContactRecord } from "./classes/autos/contacts/dealers";
@@ -39,7 +41,7 @@ import { harvestWebSource, sourceEnabled, WEB_SOURCES } from "./classes/autos/so
 import type { WebCarContext } from "./classes/autos/sources/common";
 import { harvestMercadoLibreCars } from "./classes/autos/sources/mercadolibre";
 import {
-  collapseRefusal, loadCatalogMeta, loadContactOptOuts, loadCostClaims, loadCostReader, loadDealerContacts, loadGuideEntries, loadHarvestMeta, loadMlContacts, loadNcapSnapshot, loadOpportunityStats, loadPastCarsWithCosts,
+  collapseRefusal, loadBranchSnapshots, saveBranchSnapshots, loadCatalogMeta, loadContactOptOuts, loadCostClaims, loadCostReader, loadDealerContacts, loadGuideEntries, loadHarvestMeta, loadMlContacts, loadNcapSnapshot, loadOpportunityStats, loadPastCarsWithCosts,
   loadRetiredCarSpans, loadSaleSpeedObservations, loadSourceMetas, loadStoredCars,
   loadVocabularies, mergeVocabularies, publishCarCatalog, publishCarContacts, publishCarMarkets, saveCarDetails, saveCarHarvest,
   loadCarPartsRecords, saveCarAdvisorSnapshot, saveCarOpportunitySnapshot, saveCarReportSnapshot, saveCarRiskSnapshot, saveCostClaims, saveCostReader, saveDealerContacts, saveFbWanted, saveHarvestMeta, saveRefusal,
@@ -343,8 +345,7 @@ async function main(): Promise<void> {
   const optOuts = dryRun ? new Set<string>() : await loadContactOptOuts();
   const freshCutoff = now.getTime() - CAR_CATALOG_FRESH_DAYS * 86_400_000;
   const contacts = buildCarContacts(listings.filter(listing => Date.parse(listing.lastSeen) >= freshCutoff), { now, dealers, optOuts, accounts: dealerAccounts });
-  // Lo revelado con la sesión de Mercado Libre (sync_ml_contacts.ts) entra acá: es la única forma de
-  // tener el número de los avisos que no lo escriben. Lo del texto propio o de la automotora gana.
+  // Si ya se obtuvo el número del aviso con la sesión, se conserva antes de usar la sucursal.
   if (!dryRun) {
     const coveredContacts = new Set(contacts.map(contact => contact.key));
     const catalogFreshKeys = new Set(listings.filter(listing => Date.parse(listing.lastSeen) >= freshCutoff).map(listing => listing.key));
@@ -357,6 +358,20 @@ async function main(): Promise<void> {
       contacts.push({ ...record, phones });
       coveredContacts.add(record.key);
     }
+  }
+  // La sucursal se ofrece sólo si falta otro contacto. La misma marca que habilita el botón
+  // de la ficha excluye la clave de la próxima cola de ML. No se guarda nada en carcontactml.
+  if (mlEnabled && process.env.AUTOS_ML_BRANCHES_ENABLED !== "0") {
+    const sites: DealerWeb[] = ["arispe", "silca"];
+    if (sourceEnabled("fidocar")) sites.push("fidocar");
+    const previous = dryRun ? [] : (await loadBranchSnapshots()).filter(s => sites.includes(s.dealer));
+    const at = new Date();
+    const { snapshots, changed } = analyzeOnly ? { snapshots: previous, changed: false }
+      : await refreshBranchSites(previous, sites, at);
+    if (changed && !dryRun) await saveBranchSnapshots(snapshots, at.toISOString());
+    const extra = branchContacts(listings, snapshots, new Set(contacts.map(c => c.key)), optOuts, at);
+    contacts.push(...extra);
+    console.log(`[autos] sucursales ML: ${snapshots.reduce((n, s) => n + s.branches.length, 0)} locales, ${extra.length} avisos cubiertos`);
   }
   const contactKeys = new Set(contacts.map(contact => contact.key));
   const contactStats = contactSummary(contacts);

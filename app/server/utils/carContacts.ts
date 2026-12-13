@@ -2,6 +2,7 @@
 // todo —número, URL de procedencia, antigüedad, bajas— sin confiar en lo que quedó en la base.
 // Política: docs/app/AUTOS_CONTACTOS.md.
 import { createHash } from 'node:crypto'
+import { CAR_BRANCH_RULES } from '../../utils/carBranchRules'
 import { CAR_SOURCE_RULES, CAR_SOURCES_PUBLIC, carSafePermalink } from '../../utils/cars'
 import type { PublicCarContact, PublicCarSource } from '../../utils/carsPublic'
 
@@ -27,6 +28,35 @@ export function displayCarPhone(value: string): string {
 
 type Loose = Record<string, any>
 
+/** El número de una sucursal sólo vale en el aviso y la zona que respaldan esa asociación. */
+function verifiedBranch(doc: Loose, row: Loose) {
+  if (
+    row.source !== 'mercadolibre' ||
+    doc.source !== row.source ||
+    row.sellerType !== 'dealer' ||
+    doc.sellerType !== row.sellerType ||
+    doc.dealer !== null ||
+    doc.accountTwins !== null ||
+    typeof doc.branchId !== 'string' ||
+    !Object.hasOwn(CAR_BRANCH_RULES, doc.branchId)
+  )
+    return null
+  const permalink = carSafePermalink('mercadolibre', row.permalink)
+  const id = permalink.match(/^https:\/\/[^/]+\/MLU-(\d+)(?:[-/?#]|$)/)?.[1]
+  if (!id || row.key !== `ml-MLU${id}`) return null
+  const rule = CAR_BRANCH_RULES[doc.branchId as keyof typeof CAR_BRANCH_RULES]
+  if (
+    row.dealerName !== rule.name ||
+    row.department !== rule.department ||
+    row.neighborhood !== rule.neighborhood ||
+    doc.branchEvidence !== rule.evidence ||
+    !Number.isSafeInteger(doc.branchAds) ||
+    doc.branchAds < (rule.evidence === 'address' ? 10 : 1)
+  )
+    return null
+  return rule
+}
+
 export function publicCarContact(
   doc: Loose | null,
   row: Loose | null,
@@ -42,9 +72,14 @@ export function publicCarContact(
     options.now.getTime() - observed > CAR_CONTACT_MAX_AGE_DAYS * 86_400_000
   )
     return null
+  const branch =
+    doc.origin === 'dealer_branch' && observed <= options.now.getTime()
+      ? verifiedBranch(doc, row)
+      : null
   const origin =
     doc.origin === 'advert_text' ||
     doc.origin === 'dealer_site' ||
+    branch ||
     (doc.origin === 'ml_session' && source === 'mercadolibre')
       ? (doc.origin as PublicCarContact['origin'])
       : null
@@ -72,7 +107,7 @@ export function publicCarContact(
       ? carSafePermalink(source, row.permalink)
       : dealer
         ? CAR_SOURCE_RULES[dealer].contactPage
-        : null
+        : branch?.url
   if (!origin || !expectedUrl || doc.sourceUrl !== expectedUrl) return null
   const phones = (Array.isArray(doc.phones) ? doc.phones : [])
     .map((phone: Loose) => String(phone?.value ?? ''))
@@ -93,7 +128,8 @@ export function publicCarContact(
     phones,
     sourceUrl: expectedUrl,
     observedAt: new Date(observed).toISOString(),
-    dealerName: dealer ? CAR_SOURCE_RULES[dealer].name : null,
+    dealerName: dealer ? CAR_SOURCE_RULES[dealer].name : (branch?.name ?? null),
+    ...(branch ? { branchOffice: branch.office } : {}),
     accountTwins: dealer && source === 'mercadolibre' ? accountTwins : null,
   }
 }

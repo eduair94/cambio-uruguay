@@ -4,11 +4,14 @@
 //     avisos de su web, y los de las cuentas de Mercado Libre que ./accounts.ts reconoce como suyas;
 //   * "ml_session": el número que Mercado Libre devuelve al tocar "Ver teléfono" con la sesión del
 //     dueño (./mlSession.ts). Lo escribe otro job; acá sólo se mezcla y se publica.
+//   * "dealer_branch": línea de la sucursal para los avisos que quedaron sin contacto después
+//     de los tres pasos anteriores (./branchContacts.ts).
 // Facebook nunca (su texto se lee con sesión). Vence a los 21 días de su propia lectura, como en
 // viviendas (docs/app/PROPERTY_ADVERTISERS.md). Ver docs/app/AUTOS_CONTACTOS.md.
 import { CAR_SOURCES, safeSourcePermalink } from "../sources/registry";
 import type { CarListing, CarSellerType, CarSource } from "../types";
 import type { DealerAccount } from "./accounts";
+import type { BranchId } from "./dealerWeb";
 import type { DealerContactRecord } from "./dealers";
 import { carContactHash } from "./optout";
 import { phonesInText, type CarPhone } from "./phones";
@@ -20,7 +23,10 @@ export interface CarContactRecord {
   key: string;
   source: CarSource;
   sellerType: CarSellerType | null;
-  origin: "advert_text" | "dealer_site" | "ml_session";
+  origin: "advert_text" | "dealer_site" | "ml_session" | "dealer_branch";
+  branchId?: BranchId;
+  branchEvidence?: "address" | "catalog_link";
+  branchAds?: number;
   phones: CarPhone[];
   sourceUrl: string;
   observedAt: string;

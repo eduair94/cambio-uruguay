@@ -17,7 +17,7 @@ import {
 import type { RentalAlertCandidate, RentalAlertFilters } from '../../utils/rentalAlerts'
 import { CarContactModel } from '../models/CarContact'
 import { PropertyContactModel } from '../models/PropertyContact'
-import { carLeadPipeline, carLeadQueryFrom } from './carLeadQuery'
+import { carLeadOriginFilter, carLeadPipeline, carLeadQueryFrom } from './carLeadQuery'
 import { connectDb } from './db'
 import { leadPipeline, leadQueryFrom } from './propertyLeadQuery'
 import type { RentalAlertInventory } from './rentalAlertMatching'
@@ -43,7 +43,10 @@ export async function readLeadAlertInventory(
     )
       .maxTimeMS(MAX_TIME_MS)
       .lean(),
-    CarContactModel.find({ observedAt: { $gte: carFrom } }, { _id: 0, key: 1, observedAt: 1 })
+    CarContactModel.find(
+      { observedAt: { $gte: carFrom }, origin: carLeadOriginFilter() },
+      { _id: 0, key: 1, observedAt: 1 }
+    )
       .maxTimeMS(MAX_TIME_MS)
       .lean(),
   ])

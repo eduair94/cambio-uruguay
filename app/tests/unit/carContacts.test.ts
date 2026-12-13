@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { carContactHash as backendHash } from '../../../classes/autos/contacts/optout'
 import { displayCarPhone as backendDisplay } from '../../../classes/autos/contacts/phones'
+import { CAR_BRANCH_RULES } from '../../utils/carBranchRules'
 import {
   carContactHash,
   carContactMobile,
@@ -165,6 +166,92 @@ describe('publicCarContact', () => {
       expect(carContactHash(value)).toBe(backendHash(value))
       expect(displayCarPhone(value)).toBe(backendDisplay(value))
     }
+  })
+})
+
+describe('publicCarContact — sucursal comercial de un aviso de Mercado Libre', () => {
+  function fixture(id: keyof typeof CAR_BRANCH_RULES) {
+    const rule = CAR_BRANCH_RULES[id]
+    const listing = {
+      ...row,
+      sellerType: 'dealer',
+      dealerName: rule.name,
+      department: rule.department,
+      neighborhood: rule.neighborhood,
+    }
+    const record = {
+      ...doc,
+      source: listing.source,
+      sellerType: listing.sellerType,
+      origin: 'dealer_branch',
+      dealer: null,
+      accountTwins: null,
+      branchId: id,
+      branchEvidence: rule.evidence,
+      branchAds: rule.evidence === 'catalog_link' ? 1 : 10,
+      sourceUrl: rule.url,
+    }
+    return { listing, record }
+  }
+
+  it('identifica la sucursal con los datos de la regla y aplica las bajas', () => {
+    for (const id of Object.keys(CAR_BRANCH_RULES) as (keyof typeof CAR_BRANCH_RULES)[]) {
+      const { listing, record } = fixture(id)
+      const stored = { ...record, branchOffice: 'otra', sellerId: 'privado', dealerName: 'falso' }
+      const optedOut = new Set([carContactHash('+59899123456')])
+      expect(publicCarContact(stored, listing, { now: NOW, optedOut })).toEqual({
+        key: listing.key,
+        origin: 'dealer_branch',
+        dealerName: listing.dealerName,
+        branchOffice: CAR_BRANCH_RULES[id].office,
+        sourceUrl: record.sourceUrl,
+        observedAt: record.observedAt,
+        accountTwins: null,
+        phones: [{ value: '+59829012345', display: '2901 2345', mobile: false }],
+      })
+      optedOut.add(carContactHash('+59829012345'))
+      expect(publicCarContact(stored, listing, { now: NOW, optedOut })).toBeNull()
+    }
+  })
+
+  it('rechaza fichas, sucursales o ubicaciones distintas aunque compartan URL', () => {
+    const { record, listing } = fixture('silca-cruces')
+    for (const changed of [
+      { key: 'ml-MLU2' },
+      { source: 'julio' },
+      { sellerType: 'private' },
+      { dealerName: 'Suartil' },
+      { department: 'Canelones' },
+      { neighborhood: 'Las Piedras' },
+      { permalink: 'https://auto.mercadolibre.com.uy/MLU-12-otro-_JM' },
+      { permalink: 'https://auto.mercadolibre.com.uy/MLU-otro/MLU-1' },
+    ]) {
+      expect(publicCarContact(record, { ...listing, ...changed }, options)).toBeNull()
+    }
+    expect(publicCarContact(fixture('silca-piedras').record, listing, options)).toBeNull()
+  })
+
+  it('exige una fuente conocida, evidencia suficiente y fecha vigente', () => {
+    const { record, listing } = fixture('fidocar-costa')
+    for (const changed of [
+      { branchId: 'constructor' },
+      { branchId: 'desconocida' },
+      { sourceUrl: 'https://ejemplo.uy/' },
+      { source: 'facebook' },
+      { sellerType: 'private' },
+      { accountTwins: 20 },
+      { dealer: 'fidocar' },
+      { branchEvidence: 'catalog_link' },
+      { branchAds: 9 },
+      { branchAds: 10.5 },
+      { branchAds: '15' },
+      { observedAt: '2026-08-20T12:00:00Z' },
+      { observedAt: '2026-10-20T12:00:00Z' },
+    ]) {
+      expect(publicCarContact({ ...record, ...changed }, listing, options)).toBeNull()
+    }
+    const direct = fixture('arispe-prado')
+    expect(publicCarContact({ ...direct.record, branchAds: 0 }, direct.listing, options)).toBeNull()
   })
 })
 
