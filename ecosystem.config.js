@@ -1323,16 +1323,16 @@ module.exports = {
     },
     {
       // Videos de economía (/videos-de-economia-uruguay). Reads the public YouTube Atom feed of
-      // every channel in classes/videos/channels.ts — no API key, no quota — so it is cheap enough
-      // to run every hour. Hourly since 2026-11-13 (was every six): /feeds/videos.xml tweets each
-      // new video 90 minutes after it was published (app/utils/videoPosts.ts), which assumes the
-      // snapshot is at most an hour old. Offset from the other :00 jobs so the box is not doing
-      // everything at once. Needs APP_MONGO_URI: the snapshot lives in the Nuxt app's database.
+      // every channel in classes/videos/channels.ts. Skip 04:26 through 07:26 UTC, when YouTube
+      // repeatedly returned 503 even after both retries (BACKEND-27). The 08:26 UTC refresh
+      // catches up before /feeds/x.xml can publish overnight videos at 08:30 Montevideo (11:30 UTC).
+      // Keep hourly reads elsewhere for the 90-minute delay in app/utils/videoPosts.ts.
+      // Needs APP_MONGO_URI: the snapshot lives in the Nuxt app's database.
       name: "currency-videos",
       autorestart: false,
       exec_mode: "fork",
       script: "dist/sync_videos.js",
-      cron_restart: "26 * * * *",
+      cron_restart: "26 0-3,8-23 * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {

@@ -19,8 +19,9 @@ export default defineNitroPlugin(() => {
   if (delay === null) return
   const timer = setTimeout(() => {
     runRentalDirectoryWarm(
-      rentalDirectoryWarmFetcher(rentalDirectoryData.warm, query =>
-        $fetch('/api/rentals', { query })
+      rentalDirectoryWarmFetcher(
+        query => rentalDirectoryData.warm(query, 'boot'),
+        query => $fetch('/api/rentals', { query })
       )
     )
       .then(result => console.info('[rental-directory] boot warm', result))

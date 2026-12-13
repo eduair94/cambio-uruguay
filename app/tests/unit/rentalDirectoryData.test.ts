@@ -718,6 +718,17 @@ describe('the keys of the memo', () => {
 })
 
 describe('the warm-up', () => {
+  it('at boot fills only the entries visitors have not already built', async () => {
+    const h = harness()
+    await h.data.page(h.inputs({}), [])
+    const partial = await h.issued(() => h.data.warm({}, 'boot'))
+    expect(partial.roles).toEqual(['facet'])
+    const fresh = await h.issued(() => h.data.warm({}, 'boot'))
+    expect(fresh.roles).toEqual([])
+    const cold = await h.issued(() => h.data.warm({ department: 'Montevideo' }, 'boot'))
+    expect(cold.roles).toEqual(['win', 'facet'])
+  })
+
   it('forces window 0 and the facet of a search in the background slot', async () => {
     const h = harness()
     await h.data.page(h.inputs({ department: 'Montevideo' }), [])

@@ -1,10 +1,10 @@
-// Serves the video snapshot the backend job `currency-videos` writes every hour.
+// Serves the shared YouTube and TikTok snapshot from the backend job `currency-videos`.
 //
 // Read-only and unauthenticated: /videos-de-economia-uruguay publishes all of it, and every row is
 // already public (YouTube's channel feeds, TikTok's creator embeds). Nothing per-visitor. The one
 // field left out is `tiktokRelated`, the job's own memory of which page each video matched.
 //
-// Cached for an hour at the edge: the writer runs hourly, so anything shorter only buys Mongo
+// Cached for an hour at the edge: the writer runs at most hourly, so anything shorter only buys Mongo
 // trips. A missing document returns null and the page renders its own empty state — a 500 here
 // would turn "the job has not run yet" into a broken page, and the per-topic routes would 404 for
 // a reason that has nothing to do with the topic.

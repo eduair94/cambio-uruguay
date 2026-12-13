@@ -279,8 +279,8 @@ export interface RentalDirectoryData {
   ): Promise<RentalDirectoryCounts>
   /** The catalogue, from the default facet entry; never a pass on the request path. */
   coverage(inputs: Pick<RentalDirectoryInputs, 'usdUyu'>): RentalCoverage | null
-  /** Forced window 0 and facet of one search, in the background slot (the warm-up). */
-  warm(input: Record<string, unknown>): Promise<void>
+  /** Warm window 0 and the facet in the background. Only a harvest needs to replace fresh data. */
+  warm(input: Record<string, unknown>, trigger?: 'boot' | 'harvest'): Promise<void>
 }
 
 export interface RentalDirectoryDataOptions {
@@ -663,12 +663,16 @@ export function createRentalDirectoryData(
     }
   }
 
-  async function warm(input: Record<string, unknown>): Promise<void> {
+  async function warm(
+    input: Record<string, unknown>,
+    trigger: 'boot' | 'harvest' = 'harvest'
+  ): Promise<void> {
     const { inputs } = await load(normalizeRentalQuery(input))
     const s = searchOf(inputs)
+    const force = trigger === 'harvest'
     await Promise.all([
-      memo.get('win', windowKey(s, 0), windowBuild(s, 0, true), { priority: 'warm', force: true }),
-      memo.get('facet', facetKey(s), facetBuild(s), { priority: 'warm', force: true }),
+      memo.get('win', windowKey(s, 0), windowBuild(s, 0, true), { priority: 'warm', force }),
+      memo.get('facet', facetKey(s), facetBuild(s), { priority: 'warm', force }),
     ])
   }
 

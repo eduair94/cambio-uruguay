@@ -329,6 +329,7 @@ describe("independent offline layer refresh", () => {
     expect(fake.loadSources).toHaveBeenCalledWith({
       previous: { geometry, crime: previousCrime },
       force: undefined,
+      resume: false,
     });
   });
 
@@ -341,7 +342,7 @@ describe("independent offline layer refresh", () => {
       expect.objectContaining({ geometry }),
     );
     expect(fake.loadSources).toHaveBeenCalledWith(
-      expect.objectContaining({ force: true }),
+      expect.objectContaining({ force: true, resume: true }),
     );
   });
 

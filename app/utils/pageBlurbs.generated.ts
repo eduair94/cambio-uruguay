@@ -556,7 +556,7 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
   '/venta-viviendas-uruguay':
     'Buscá casas y apartamentos en venta en Uruguay. Filtros por zona, precio, superficie y características, mapa, favoritos y fichas con fuente y fecha de lectura.',
   '/videos-de-economia-uruguay':
-    'Los videos de YouTube sobre economía uruguaya en 13 temas —dólar, inflación, sueldos, impuestos, inversiones, vivienda—, releídos cada hora.',
+    'Videos de YouTube y TikTok sobre economía uruguaya en 13 temas, como dólar, inflación, sueldos, impuestos, inversiones y vivienda.',
   '/vivir-con-25000-pesos-uruguay':
     'El mínimo es $ 25.383 desde julio de 2026, y a ese sueldo se le suman asignación familiar del BPS, Tarjeta Uruguay Social y Bono Social de UTE.',
   '/vivir-con-el-salario-minimo-uruguay':

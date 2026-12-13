@@ -3,9 +3,11 @@ import { createReadStream, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { aggregateCrimeCsvWindows, CRIME_DEPARTMENTS, CRIME_MAX_BYTES, type CrimePeriod, crimeReportingPeriod, previousCrimePeriod } from './crime';
+import { discardCrimePrefix, downloadCrimeCsv, responseChunks } from './crimeDownload';
 import { loadOfficialPropertyZoneGeometry } from './geometry';
 import { CRIME_OFFENSES, CrimeCounts, PropertyZoneSources } from './types';
 export * from './types';
+export { CrimeDownloadError } from './crimeDownload';
 export { loadOfficialPropertyZoneGeometry, officialZoneName } from './geometry';
 
 export const CRIME_DATASET_URL = 'https://catalogodatos.gub.uy/dataset/ministerio-del-interior-delitos_denunciados_en_el_uruguay';
@@ -46,6 +48,8 @@ export interface PropertyZoneSourcesOptions {
   signal?: AbortSignal;
   /** Where a CSV downloaded by hand is looked for (default: crimeCsvLocalDir()). */
   localDir?: string;
+  /** Only the leased refresh may write a resumable prefix. */
+  resume?: boolean;
 }
 
 /**
@@ -60,20 +64,6 @@ export function crimeCsvLocalDir(): string {
   return process.env.PROPERTY_ZONES_CRIME_DIR || join(homedir(), '.cache', 'cambio-uruguay', 'crime');
 }
 
-/**
- * The CSV did not arrive as published: HTTP error, dropped connection, timeout, or a byte count that
- * is not the declared one. The file itself was never judged, so the refresh keeps the previous layer
- * and warns (the VPS loses the connection after ~225 s, see crimeCsvLocalDir) instead of failing the
- * job every day until someone copies the file over. A CSV that arrives whole and is invalid is a
- * plain Error, and so is everything before the download (metadata, version, resource).
- */
-export class CrimeDownloadError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'CrimeDownloadError';
-  }
-}
-
 function localFileSize(path: string): number {
   try {
     return statSync(path).size;
@@ -84,27 +74,6 @@ function localFileSize(path: string): number {
 
 function object(value: unknown): Record<string, any> {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, any> : {};
-}
-
-async function* responseChunks(response: Response, maximumBytes: number): AsyncGenerator<Uint8Array> {
-  const length = response.headers.get('content-length');
-  if (!response.body) throw new Error('Official source body unavailable');
-  const reader = response.body.getReader();
-  let bytes = 0;
-  try {
-    if (length && (!/^\d+$/.test(length) || Number(length) > maximumBytes)) throw new Error('Official source exceeds byte limit');
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      bytes += value.byteLength;
-      if (bytes > maximumBytes) throw new Error('Official source exceeds byte limit');
-      yield value;
-    }
-    if (length && bytes !== Number(length)) throw new Error('Official source truncated');
-  } finally {
-    await reader.cancel().catch(() => {});
-    reader.releaseLock();
-  }
 }
 
 function projectCounts(raw: unknown): CrimeCounts | null {
@@ -185,41 +154,26 @@ export async function loadPropertyZoneSources(options: PropertyZoneSourcesOption
     if (cached) return { geometry, crime: { ...cached, source: { ...source, dataAsOf: cached.periodTo } } };
     clearTimeout(timeout);
     timeout = setTimeout(abort, 240_000);
-    const localPath = join(options.localDir ?? crimeCsvLocalDir(), `${resource.id}.csv`);
-    let received = 0;
-    let aggregated: Awaited<ReturnType<typeof aggregateCrimeCsvWindows>>;
-    if (localFileSize(localPath) === resource.size) {
-      clearTimeout(timeout);
-      async function* fromDisk() {
-        for await (const chunk of createReadStream(localPath, { highWaterMark: 1024 * 1024 })) {
-          received += (chunk as Buffer).byteLength;
-          yield chunk as Uint8Array;
-        }
+    const directory = options.localDir ?? crimeCsvLocalDir();
+    const localPath = join(directory, `${resource.id}.csv`);
+    const manual = localFileSize(localPath) === resource.size;
+    if (manual) clearTimeout(timeout);
+    const input = manual ? createReadStream(localPath, { highWaterMark: 1024 * 1024 }) : downloadCrimeCsv({
+      url: resource.url, size: resource.size, version, directory: options.resume ? directory : undefined,
+      request: headers => fetcher(resource.url, {
+        signal: controller.signal, redirect: 'error', headers: { 'User-Agent': USER_AGENT, ...headers },
+      }),
+    });
+    async function* counted() {
+      let received = 0;
+      for await (const chunk of input) {
+        received += chunk.byteLength;
+        yield chunk;
       }
-      aggregated = await aggregateCrimeCsvWindows(fromDisk(), geometry.zones, periods);
-    } else {
-      const failed = (error: unknown) => new CrimeDownloadError(`Official crime CSV download failed: ${error instanceof Error ? error.message : 'error'}`);
-      try {
-        const response = await fetcher(resource.url, { signal: controller.signal, redirect: 'error', headers: { 'User-Agent': USER_AGENT, Accept: 'text/csv' } })
-          .catch(error => { throw failed(error); });
-        if (response.status !== 200) throw new CrimeDownloadError('Official crime CSV unavailable');
-        // Only the transfer is classified here: a read that rejects (reset, abort, timeout) or a body
-        // that ends short of the catalog's size. When the aggregator rejects the content it stops
-        // pulling, and that early stop is not a short transfer, so it stays a plain Error.
-        async function* counted() {
-          try {
-            for await (const chunk of responseChunks(response, Math.min(resource.size, CRIME_MAX_BYTES))) { received += chunk.byteLength; yield chunk; }
-          } catch (error) { throw failed(error); }
-          if (received !== resource.size) throw new CrimeDownloadError('Official crime CSV does not match metadata size');
-        }
-        aggregated = await aggregateCrimeCsvWindows(counted(), geometry.zones, periods);
-      } catch (error) {
-        // The one line an operator needs, in the job's log and in Sentry Logs.
-        console.warn(`[property-zones] crime CSV not imported (${error instanceof Error ? error.message : 'error'}): download ${resource.url} from Uruguay and copy it to ${localPath} (exactly ${resource.size} bytes)`);
-        throw error;
-      }
+      if (received !== resource.size) throw new Error('Official crime CSV does not match metadata size');
     }
-    if (received !== resource.size) throw new Error('Official crime CSV does not match metadata size');
+    const aggregated = await aggregateCrimeCsvWindows(counted(), geometry.zones, periods);
+    if (manual && options.resume) await discardCrimePrefix(directory);
     return {
       geometry,
       crime: {

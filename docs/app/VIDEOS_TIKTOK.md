@@ -1,8 +1,9 @@
 # Videos de TikTok en /videos-de-economia-uruguay
 
-Desde el 9/12/2026 el job `currency-videos` (cada hora, `sync_videos.ts`) lee además un catálogo de
+Desde el 9/12/2026 el job `currency-videos` (`sync_videos.ts`) lee además un catálogo de
 cuentas uruguayas de TikTok (`classes/videos/tiktokChannels.ts`) y publica sus clips en una sección
-propia del hub y de cada página por tema.
+propia del hub y de cada página por tema. Comparte con YouTube la pausa de madrugada de 01:00 a
+05:00 de Montevideo. El resto del día se actualiza cada hora.
 
 ## Cómo se lee
 

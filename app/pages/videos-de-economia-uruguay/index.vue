@@ -9,8 +9,8 @@
       <p class="text-body-1 text-medium-emphasis mb-4 lead">
         Lo último que se publicó en YouTube sobre el dólar, la inflación, los sueldos, los
         impuestos, las inversiones y todo lo que toca el bolsillo en Uruguay. Leemos los canales de
-        los medios uruguayos, de los analistas y de los divulgadores de finanzas personales cuatro
-        veces por día, dejamos afuera lo que no es de plata, y ordenamos lo que queda por tema.
+        los medios uruguayos, de los analistas y de los divulgadores de finanzas personales. Dejamos
+        afuera lo que no es de plata y ordenamos lo que queda por tema.
       </p>
 
       <VAlert
@@ -21,7 +21,7 @@
         icon="mdi-clock-outline"
       >
         Última lectura: <strong>{{ capturedLabel }}</strong
-        >. Se releen los canales cada hora. <strong>{{ snapshot.counts.videos }} videos</strong> de
+        >. <strong>{{ snapshot.counts.videos }} videos</strong> de
         <strong>{{ snapshot.counts.channelsOk }} canales</strong>, de los cuales
         {{ snapshot.counts.uruguayan }} son de canales uruguayos. Los videos son de sus autores: acá
         sólo los listamos, con el enlace a YouTube y al canal.
@@ -36,8 +36,7 @@
       class="mb-8"
       icon="mdi-cloud-off-outline"
     >
-      Todavía no hay una lectura guardada. El proceso que lee los canales corre cada hora; si esto
-      sigue así, es que no llegó a escribir ninguna.
+      Todavía no hay una lectura guardada. Volvé a consultar más tarde.
     </VAlert>
 
     <template v-else>
@@ -163,9 +162,9 @@
       <section v-if="tiktokChannels.length" class="mb-10">
         <h2 class="section-heading mb-1">Las cuentas de TikTok que leemos</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
-          Cuentas uruguayas, leídas cada hora desde su página pública. De las generalistas (un
-          diario, un informativo) sólo pasan los clips de un tema de plata o de los que el sitio ya
-          tiene una página.
+          Leemos la página pública de cada cuenta uruguaya. De las generalistas (un diario, un
+          informativo) sólo pasan los clips de un tema de plata o de los que el sitio ya tiene una
+          página.
         </p>
         <div class="channel-grid">
           <div v-for="channel in tiktokChannels" :key="channel.id" class="channel">
@@ -374,7 +373,7 @@ const faqItems = [
     id: 'cada-cuanto',
     question: '¿Cada cuánto se actualiza?',
     answer:
-      'Los canales se releen cada hora, todos los días. La fecha y la hora de la última lectura están arriba de todo, y cada video muestra su propia fecha de publicación.',
+      'Leemos los canales de YouTube y las cuentas de TikTok cada hora, con una pausa de 1:00 a 5:00 de la madrugada (hora de Uruguay). Arriba podés ver la fecha y la hora de la última lectura.',
   },
   {
     id: 'como-se-eligen',
@@ -404,7 +403,7 @@ const faqItems = [
 
 const title = 'Videos de economía en Uruguay: 13 temas'
 const description =
-  'Los videos de YouTube sobre economía uruguaya en 13 temas —dólar, inflación, sueldos, impuestos, inversiones, vivienda—, releídos cada hora.'
+  'Videos de YouTube y TikTok sobre economía uruguaya en 13 temas, como dólar, inflación, sueldos, impuestos, inversiones y vivienda.'
 const canonicalUrl = `${SITE_URL}/videos-de-economia-uruguay`
 
 // Branded OG image, same template as the rest of the site.

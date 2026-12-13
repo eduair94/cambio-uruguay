@@ -215,14 +215,16 @@ describe('the warm-up at boot', () => {
     expect(plugin).toMatch(/const timer = setTimeout\(/)
     expect(plugin).toContain('timer.unref?.()')
     expect(plugin).not.toMatch(/setInterval\(/)
-    // The same warm-up as the task at :51 and :56: inner memo first, then the route.
+    // Only the scheduled task forces a rebuild of fresh data after the harvest.
     const task = readFileSync(
       join(__dirname, '../../server/tasks/rentals/directory-warm.ts'),
       'utf8'
     )
-    for (const source of [plugin, task])
-      expect(source).toMatch(
-        /runRentalDirectoryWarm\(\s*rentalDirectoryWarmFetcher\(rentalDirectoryData\.warm, query =>\s*\$fetch\('\/api\/rentals', \{ query \}\)\s*\)\s*\)/
-      )
+    expect(plugin).toContain("query => rentalDirectoryData.warm(query, 'boot')")
+    expect(task).toContain('rentalDirectoryWarmFetcher(rentalDirectoryData.warm,')
+    for (const source of [plugin, task]) {
+      expect(source).toMatch(/runRentalDirectoryWarm\(\s*rentalDirectoryWarmFetcher\(/)
+      expect(source).toMatch(/query =>\s*\$fetch\('\/api\/rentals', \{ query \}\)/)
+    }
   })
 })
