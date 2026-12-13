@@ -201,6 +201,23 @@ describe("replyText", () => {
   });
 });
 
+describe("the link card", () => {
+  it("names no domain before the link, so Facebook's card is the search's and not the home page's", () => {
+    // Facebook previews the FIRST link of a comment: a bare «cambio-uruguay.com» before the
+    // filtered search gave the 13/12/2026 comment the home page's card under a rentals search.
+    const link = "https://cambio-uruguay.com/alquileres-uruguay?bedrooms=2";
+    const asks = ["Busco alquiler con dos dormitorios en Pocitos", "Busco Volkswagen Gol del 2015 en adelante, hasta U$S 9.000"];
+    for (const ask of asks) {
+      for (const variant of [0, 1, 2]) {
+        const text = replyText(parseRequest(ask)!, link, variant);
+        const before = text.slice(0, text.indexOf(link));
+        expect(before).not.toMatch(/[a-z0-9-]+\.(?:com|uy|net|org)\b|https?:\/\/|www\./i);
+        expect(text.endsWith(link)).toBe(true);
+      }
+    }
+  });
+});
+
 describe("the job is registered", () => {
   it("in pm2 and in the deploy's list, so it starts on the VPS", () => {
     const root = path.join(__dirname, "..", "..");

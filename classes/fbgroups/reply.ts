@@ -113,17 +113,22 @@ const SITE = "cambio-uruguay.com";
 /**
  * The comment, in the owner's chosen tone (2026-12-12: «útil y breve»), rotated so the account never
  * repeats one text. It says whose site it is: the account is the owner's.
+ *
+ * The site is named «Cambio Uruguay», never by its domain: Facebook builds the link card from the
+ * FIRST link it finds in the comment, and a bare «cambio-uruguay.com» before the filtered link is a
+ * link. The first comment (13/12/2026) went out with the home page's card («Dólar hoy…») under a
+ * rentals search. `tests/fbgroups/reply.test.ts` keeps any domain out of the text before {link}.
  */
 const TEXTS: Readonly<Record<ParsedRequest["vertical"], readonly string[]>> = {
   alquiler: [
-    "¡Hola! En cambio-uruguay.com juntamos avisos de alquiler de varios portales. Acá tenés {what}: {link}",
-    "Hola, por si te sirve: en cambio-uruguay.com juntamos avisos de InfoCasas, Mercado Libre, Facebook y otros portales. Estos son {what}: {link}",
+    "¡Hola! En Cambio Uruguay juntamos avisos de alquiler de varios portales. Acá tenés {what}: {link}",
+    "Hola, por si te sirve: en Cambio Uruguay juntamos avisos de InfoCasas, Mercado Libre, Facebook y otros portales. Estos son {what}: {link}",
     "¡Buenas! Te dejo una búsqueda ya armada de {what}, con avisos de varios portales en un solo lugar: {link}",
   ],
   auto: [
-    "¡Hola! En cambio-uruguay.com juntamos avisos de autos usados de Mercado Libre, Facebook y automotoras. Acá tenés los {what}: {link}",
+    "¡Hola! En Cambio Uruguay juntamos avisos de autos usados de Mercado Libre, Facebook y automotoras. Acá tenés los {what}: {link}",
     "Hola, por si te sirve: acá están los {what} de varios sitios juntos, con el precio comparado contra autos iguales: {link}",
-    "¡Buenas! Te dejo una búsqueda ya armada de {what} en cambio-uruguay.com: {link}",
+    "¡Buenas! Te dejo una búsqueda ya armada de {what} en Cambio Uruguay: {link}",
   ],
 };
 
