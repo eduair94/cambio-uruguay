@@ -143,6 +143,14 @@ tiene texto propio: el mensaje, las fotos y el precio están en la historia comp
 siendo el que lo compartió. Los posts ya guardados sin texto no se releen (la lectura corta donde
 empiezan los conocidos), así que el arreglo se ve en lo nuevo.
 
+El mismo día, otro dump (un grupo de autos) explicó el resto de los vacíos: aunque se pida
+`sorting_setting=CHRONOLOGICAL`, el feed de un grupo mezcla posts de 2016 y 2024, y los posts sin
+nada son grupos compartidos (una tarjeta de «unirse», sin texto, foto ni precio). En la corrida de
+las 19:37 UTC fueron 83 de 126 posts nuevos. Ahora no se guardan: un post de más de
+`FB_GROUPS_MAX_AGE_DAYS` (30) días cuenta en `skippedOld` y uno sin texto, título, foto, precio ni
+artículo (o con sólo el aviso «El contenido no está disponible») cuenta en `skippedEmpty`
+(`skipReason` en `classes/fbgroups/run.ts`).
+
 ## La semana de medición
 
 ```

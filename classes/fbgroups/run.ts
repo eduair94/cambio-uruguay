@@ -70,6 +70,9 @@ export interface FbGroupsSummary {
   pruned: number;
   /** Stored posts whose kind changed because the rules did (CLASSIFY_VERSION). */
   reclassified: number;
+  /** Read and not kept: a post older than FB_GROUPS_MAX_AGE_DAYS, and one with nothing in it. */
+  skippedOld: number;
+  skippedEmpty: number;
   /** Group pages that did not load (a timeout, a closed tab): marked read, the run goes on. */
   groupFailures: number;
   sessionLost: boolean;
@@ -91,7 +94,7 @@ export async function runFbGroups(deps: FbGroupsDeps, options: FbGroupsOptions):
   const summary: FbGroupsSummary = {
     groups: 0, pages: 0, posts: 0, newPosts: 0, copies: 0, suspects: 0,
     byKind: Object.fromEntries(FB_POST_KINDS.map(kind => [kind, 0])) as Record<FbPostKind, number>,
-    withItemId: 0, photos: 0, photoFailures: 0, pruned: 0, reclassified: 0, groupFailures: 0, sessionLost: false, tripped: false, pausedUntil: null, note: null,
+    withItemId: 0, photos: 0, photoFailures: 0, pruned: 0, reclassified: 0, skippedOld: 0, skippedEmpty: 0, groupFailures: 0, sessionLost: false, tripped: false, pausedUntil: null, note: null,
   };
   if (env.FB_GROUPS_ENABLED === "0") return { ...summary, note: "apagado (FB_GROUPS_ENABLED=0)" };
 
@@ -115,6 +118,7 @@ export async function runFbGroups(deps: FbGroupsDeps, options: FbGroupsOptions):
 
   const deadline = now.getTime() + number(env, "FB_GROUPS_MINUTES", 25) * 60_000;
   const maxScrolls = number(env, "FB_GROUPS_SCROLLS", 3);
+  const maxAgeDays = number(env, "FB_GROUPS_MAX_AGE_DAYS", 30);
   // Groups whose posts are adverts: deeper, so a first read or a busy day brings its backlog.
   const productiveScrolls = number(env, "FB_GROUPS_SCROLLS_USEFUL", 6);
   const adminToken = env.API_ADMIN_TOKEN ?? "";
@@ -193,6 +197,10 @@ export async function runFbGroups(deps: FbGroupsDeps, options: FbGroupsOptions):
       const stored = dry ? new Set<string>() : await store.storedPostIds(posts.map(post => post.postId));
       let fresh = 0;
       for (const post of posts) {
+        const skip = skipReason(post, now, maxAgeDays);
+        if (skip === "old") summary.skippedOld++;
+        if (skip === "empty") summary.skippedEmpty++;
+        if (skip) continue;
         if (!known.has(post.postId)) fresh++;
         const isNew = !stored.has(post.postId);
         if (isNew) summary.newPosts++;
@@ -249,6 +257,21 @@ export async function runFbGroups(deps: FbGroupsDeps, options: FbGroupsOptions):
   summary.pruned = pruned.deleted;
   if (deps.bucket) for (const photo of pruned.photos) await deps.bucket.remove({ fileName: photo.name, fileId: photo.fileId }).catch(() => undefined);
   return summary;
+}
+
+/**
+ * Why a read post is not kept. Measured 2026-12-12 (a dump of a cars group, 10 posts): even asked for
+ * CHRONOLOGICAL, a group feed mixes in posts from 2016 and 2024 (adverts dead for years), and the
+ * posts with nothing in them are shares of another GROUP (an invite card: no text, photo or price).
+ * 83 of the 126 new posts of that day's 19:37 run were one of the two.
+ */
+export function skipReason(post: FbGroupPostRaw, now: Date, maxAgeDays: number): "old" | "empty" | null {
+  const created = post.createdAt ? Date.parse(post.createdAt) : NaN;
+  if (Number.isFinite(created) && now.getTime() - created > maxAgeDays * 86_400_000) return "old";
+  // A share whose original was deleted keeps only Facebook's own notice as its title.
+  const title = post.attachmentTitle && !/contenido no est[aá] disponible|content isn.t available/i.test(post.attachmentTitle) ? post.attachmentTitle.trim() : "";
+  const hasSomething = !!(post.text?.trim() || title || post.images.length || post.sale?.priceText || post.marketplaceItemId);
+  return hasSomething ? null : "empty";
 }
 
 /** Classifies one post, finds whether it repeats another, copies its photos and stores it. */
