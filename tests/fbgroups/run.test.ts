@@ -3,7 +3,8 @@ import path from "path";
 import { describe, expect, it, vi } from "vitest";
 import { FacebookSessionError } from "../../classes/facebook/browser";
 import { CLASSIFY_VERSION } from "../../classes/fbgroups/classify";
-import { runFbGroups, type FbGroupsDeps } from "../../classes/fbgroups/run";
+import { runFbGroups, skipReason, type FbGroupsDeps } from "../../classes/fbgroups/run";
+import type { FbGroupPostRaw } from "../../classes/fbgroups/types";
 import type { GroupState } from "../../classes/fbgroups/plan";
 
 const blobs = (name: string) => (JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", name), "utf8")) as unknown[]).map(blob => JSON.stringify(blob));
@@ -35,7 +36,8 @@ function deps(over: Partial<FbGroupsDeps> & { groups?: GroupState[]; feeds?: Rec
   };
   const bucket = { put: vi.fn(), remove: vi.fn(async () => undefined) };
   const base: FbGroupsDeps = {
-    env: { API_ADMIN_TOKEN: "token" },
+    // The fixture's posts are from December 2025: a year before NOW.
+    env: { API_ADMIN_TOKEN: "token", FB_GROUPS_MAX_AGE_DAYS: "400" },
     now: () => NOW,
     sleep: async () => undefined,
     random: () => 0,
@@ -61,6 +63,36 @@ function deps(over: Partial<FbGroupsDeps> & { groups?: GroupState[]; feeds?: Rec
   };
   return { deps: base, store, release, disconnect, visited, bucket };
 }
+
+describe("skipReason", () => {
+  const raw = (over: Partial<FbGroupPostRaw>): FbGroupPostRaw => ({
+    postId: "1", url: null, createdAt: "2026-12-10T12:00:00.000Z", authorId: null, groupId: null, text: null, attachmentTitle: null, sale: null,
+    marketplaceItemId: null, marketplaceItemFrom: null, itemLinkInText: null, images: [], ...over,
+  });
+
+  it("drops a post older than the window, however full", () => {
+    expect(skipReason(raw({ createdAt: "2016-11-18T14:29:05.000Z", text: "Vendo equipo" }), NOW, 30)).toBe("old");
+    expect(skipReason(raw({ text: "Vendo equipo" }), NOW, 30)).toBeNull();
+  });
+
+  it("drops a post with nothing in it: a shared group's card, a deleted share", () => {
+    expect(skipReason(raw({}), NOW, 30)).toBe("empty");
+    expect(skipReason(raw({ attachmentTitle: "El contenido no está disponible en este momento" }), NOW, 30)).toBe("empty");
+    expect(skipReason(raw({ images: ["https://x/a.jpg"] }), NOW, 30)).toBeNull();
+    expect(skipReason(raw({ sale: { priceText: "$U 2.000", location: null } }), NOW, 30)).toBeNull();
+  });
+
+  it("keeps a post with no date (it cannot be called old)", () => {
+    expect(skipReason(raw({ createdAt: null, text: "Alquilo" }), NOW, 30)).toBeNull();
+  });
+
+  it("the run keeps none of a year-old feed with the default window, and says so", async () => {
+    const t = deps({ env: { API_ADMIN_TOKEN: "token" } });
+    const summary = await runFbGroups(t.deps, { dryRun: false });
+    expect(summary.skippedOld + summary.skippedEmpty).toBe(summary.posts);
+    expect(t.store.upsertPost).not.toHaveBeenCalled();
+  });
+});
 
 describe("runFbGroups: rules and raw pages", () => {
   it("sorts the stored posts again once when the rules changed, before reading", async () => {
@@ -106,8 +138,9 @@ describe("runFbGroups", () => {
   it("stores a group's posts by kind and copies photos only of what could be published", async () => {
     const t = deps();
     const summary = await runFbGroups(t.deps, { dryRun: false });
-    expect(summary).toMatchObject({ groups: 1, posts: 5, newPosts: 5, withItemId: 2 });
-    expect(summary.byKind).toMatchObject({ alquiler: 3, busco: 1, otro: 1 });
+    // The fifth post has nothing in it (no text, title, photo or price): read, not kept.
+    expect(summary).toMatchObject({ groups: 1, posts: 5, newPosts: 4, skippedEmpty: 1, withItemId: 2 });
+    expect(summary.byKind).toMatchObject({ alquiler: 3, busco: 1, otro: 0 });
     const mirrored = callsOf(t.deps.mirror).map(call => call[0]);
     expect(mirrored.sort()).toEqual(["1000000000000001", "1000000000000002", "1000000000000003"]);
     expect(callsOf(t.deps.mirror)[0]![5]).toEqual({ prefix: "fbg", max: 6 });
@@ -148,7 +181,7 @@ describe("runFbGroups", () => {
     const summary = await runFbGroups(t.deps, { dryRun: false });
     const options = (t.deps.scroll as ReturnType<typeof vi.fn>).mock.calls[0]![2];
     expect(options.enough()).toBe(true);
-    expect(summary.newPosts).toBe(4);
+    expect(summary.newPosts).toBe(3);
     expect(callsOf(t.deps.mirror).map(call => call[0])).not.toContain("1000000000000001");
   });
 
