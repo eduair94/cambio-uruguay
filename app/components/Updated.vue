@@ -10,7 +10,11 @@ const { getHealthStatus } = useApiService()
 const { locale } = useI18n()
 
 // Use server-side data fetching with automatic hydration
-const { data: healthData, error: _error } = await useLazyAsyncData('health-status', async () => {
+const {
+  data: healthData,
+  error: _error,
+  status,
+} = await useLazyAsyncData('health-status', async () => {
   const { data, error } = await getHealthStatus()
 
   if (error || !data) {
@@ -54,27 +58,18 @@ const minutesAgo = computed(() => {
   return Math.max(0, Math.round((now.value - lastSyncDate.value.getTime()) / 60_000))
 })
 
+// Mientras /health no contestó, el chip va neutro (ver utils/syncFreshness.ts).
+const loading = computed(() => status.value === 'idle' || status.value === 'pending')
+
 // Locale-aware "5 minutes ago" via native Intl (no extra deps or i18n keys)
-const relativeTime = computed(() => {
-  const mins = minutesAgo.value
-  if (mins === null) return 'N/A'
-  const rtf = new Intl.RelativeTimeFormat(locale.value, { numeric: 'auto' })
-  if (mins < 60) return rtf.format(-mins, 'minute')
-  const hours = Math.round(mins / 60)
-  if (hours < 24) return rtf.format(-hours, 'hour')
-  return rtf.format(-Math.round(hours / 24), 'day')
-})
+const relativeTime = computed(() =>
+  syncFreshnessLabel(minutesAgo.value, loading.value, locale.value)
+)
 
 const absoluteTime = computed(() =>
   lastSyncDate.value ? lastSyncDate.value.toLocaleString() : 'N/A'
 )
 
-// Green when fresh, amber when aging, red when clearly stale / unknown
-const freshnessColor = computed(() => {
-  const mins = minutesAgo.value
-  if (mins === null) return 'error'
-  if (mins <= 30) return 'success'
-  if (mins <= 120) return 'warning'
-  return 'error'
-})
+// Green when fresh, amber when aging, red when clearly stale / unknown; neutral while loading
+const freshnessColor = computed(() => syncFreshnessColor(minutesAgo.value, loading.value))
 </script>
