@@ -38,7 +38,7 @@ vi.mock("../../classes/appdb", () => ({
 }));
 
 import {
-  collapseRefusal, harvestMetaRecord, mergeVocabularies, nextPriceHistory, publishCarCatalog, publishCarContacts, publishCarMarkets,
+  collapseRefusal, harvestMetaRecord, mergeVocabularies, mlContactStillPending, loadMlContactTargets, sameMlCar, nextPriceHistory, publishCarCatalog, publishCarContacts, publishCarMarkets,
   saveCarHarvest, saveRefusal, saveSourceHarvest, sourceMetaRecord, sweepUpdate,
 } from "../../classes/autos/store";
 import { CarHarvestMetaModel } from "../../classes/models/CarHarvestMeta";
@@ -206,6 +206,35 @@ describe("saveSourceHarvest", () => {
   it("keeps the last good read of a failing source", () => {
     const record = sourceMetaRecord(result({ ok: false, complete: false, note: "página 1 sin respuesta" }), { lastOkAt: "2026-09-15T10:00:00.000Z", failingSince: null });
     expect(record).toMatchObject({ ok: false, lastOkAt: "2026-09-15T10:00:00.000Z", failingSince: "2026-09-16T10:30:00.000Z", source: "carone" });
+  });
+});
+
+describe("cola de contactos de autos", () => {
+  const target = { key: "ml-MLU1", permalink: "https://auto.mercadolibre.com.uy/MLU-1-x-_JM", sellerType: "dealer" as const };
+  const since = "2026-09-20T00:00:00.000Z";
+
+  it("admite el cambio de título, pero no una redirección a otro auto o sitio", () => {
+    expect(sameMlCar(target.key, target.permalink.replace("-x-", "-otra-version-"))).toBe(true);
+    expect(sameMlCar(target.key, target.permalink.replace("MLU-1", "MLU-11"))).toBe(false);
+    expect(sameMlCar(target.key, target.permalink.replace(".uy/", ".uy.example/"))).toBe(false);
+  });
+
+  it("filtra antes del límite y vuelve a consultar la clave antes de gastar un desbloqueo", async () => {
+    const pending = { source: "mercadolibre", hasContact: { $ne: true }, retiredAt: null, lastSeen: { $gte: expect.any(String) } };
+    const findOne = vi.fn().mockResolvedValue({ key: target.key });
+    const saved = vi.fn().mockResolvedValue(null);
+    const find = vi.fn(() => ({ sort: () => ({ limit: () => ({ toArray: async () => [target] }) }) }));
+    collections.set("carcatalog", { find, findOne });
+    collections.set("carcontactml", { findOne: saved });
+    expect(await loadMlContactTargets(1, new Set())).toEqual([target]);
+    expect(find).toHaveBeenCalledWith(pending, expect.anything());
+    expect(await mlContactStillPending(target, since)).toBe(true);
+    expect(findOne).toHaveBeenCalledWith({ ...pending, key: target.key, permalink: target.permalink }, expect.anything());
+    findOne.mockResolvedValueOnce(null);
+    expect(await mlContactStillPending(target, since)).toBe(false);
+    saved.mockResolvedValueOnce({ key: target.key });
+    expect(await mlContactStillPending(target, since)).toBe(false);
+    expect(saved).toHaveBeenCalledWith({ key: target.key, observedAt: { $gte: since } }, expect.anything());
   });
 });
 

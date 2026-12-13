@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { buildCarContacts, carContactFor, CAR_CONTACT_MAX_AGE_DAYS, contactSummary, type ContactOptions } from "../../classes/autos/contacts/build";
 import { nextDealerContact, type DealerContactRecord } from "../../classes/autos/contacts/dealers";
 import { carContactHash } from "../../classes/autos/contacts/optout";
+import { branchContacts, type BranchSnapshot } from "../../classes/autos/contacts/branchContacts";
+import { readBranches } from "../../classes/autos/contacts/dealerWeb";
+import { publicCarListing } from "../../classes/autos/project";
 import { parseCarDetail } from "../../classes/autos/detail";
 import { declaredRisks } from "../../classes/autos/risk";
 import type { CarListing, CarSource } from "../../classes/autos/types";
@@ -30,6 +33,45 @@ const JULIO = "https://julioautomoviles.com.uy/vehiculo/fiat-uno/";
 const dealer = (source: CarSource, at: string): DealerContactRecord =>
   nextDealerContact(null, { phones: [{ value: "+59891000111", mobile: true }], failure: null }, source, at);
 const options = (overrides: Partial<ContactOptions> = {}): ContactOptions => ({ now: NOW, dealers: new Map(), optOuts: new Set(), ...overrides });
+
+describe("contacto de sucursal antes de buscar en ML", () => {
+  const snapshot: BranchSnapshot = { dealer: "silca", observedAt: daysAgo(1), branches: readBranches("silca",
+    "Silca Tres Cruces Gral. Pagola 2333 esq. Bv. Artigas Tel. 2111 1111 Ventas") };
+  const listings = Array.from({ length: 10 }, (_, i) => car({
+    id: "MLU" + i, key: "ml-MLU" + i, sellerId: "1234", sellerType: "dealer", neighborhood: "Tres Cruces",
+    permalink: "https://auto.mercadolibre.com.uy/MLU-" + i + "-peugeot-_JM",
+    detail: { ...car().detail!, readAt: daysAgo(2), sellerName: "Silca", description: "Silca, Pagola 2333" },
+  }));
+  const build = (rows: CarListing[], site = snapshot, excluded = new Set<string>()) =>
+    branchContacts(rows, [site], new Set(["ml-MLU0"]), excluded, NOW);
+
+  it("cuenta todos los avisos como evidencia, respeta el número existente y separa la bandera del teléfono", () => {
+    const records = build(listings);
+    expect(records).toHaveLength(9);
+    expect(records.some(r => r.key === "ml-MLU0")).toBe(false);
+    expect(records[0]).toEqual({
+      key: "ml-MLU1", origin: "dealer_branch", source: "mercadolibre", sellerType: "dealer",
+      dealer: null, accountTwins: null, phones: [{ value: "+59821111111", mobile: false }],
+      observedAt: daysAgo(2), sourceUrl: "https://silca.uy/usados/",
+      branchEvidence: "address", branchId: "silca-cruces", branchAds: 10,
+    });
+    const catalog = publicCarListing(listings[1], null, records.some(r => r.key === listings[1].key));
+    expect(catalog?.hasContact).toBe(true);
+    expect(JSON.stringify(catalog)).not.toMatch(/21111111|branchId|sellerId/);
+    expect(build(listings, { ...snapshot, observedAt: daysAgo(6) })[0].observedAt).toBe(daysAgo(6));
+    expect(build(listings, { ...snapshot, observedAt: daysAgo(22) })).toEqual([]);
+    expect(build(listings, snapshot, new Set([carContactHash("+59821111111")]))).toEqual([]);
+  });
+
+  it("un particular, un aviso vencido o una URL ajena no completan el mínimo", () => {
+    const base = listings[0];
+    for (const change of [
+      { sellerType: "private" as const }, { lastSeen: daysAgo(5) }, { permalink: listings[1].permalink },
+      { detail: { ...base.detail!, active: false } }, { detail: { ...base.detail!, readAt: daysAgo(22) } },
+      { detail: { ...base.detail!, sellerName: "Suartil" } }, { detail: null },
+    ]) expect(build([{ ...base, ...change }, ...listings.slice(1)])).toEqual([]);
+  });
+});
 
 describe("carContactFor", () => {
   it("lee el fijo comercial del texto visible del aviso de ML, sin datos ocultos o recomendados", () => {

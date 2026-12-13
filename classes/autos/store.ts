@@ -13,10 +13,12 @@ import { CarPartsPriceModel } from "../models/CarPartsPrice";
 import { CarRiskSnapshotModel } from "../models/CarRiskSnapshot";
 import type { CarPhotoVerdict } from "./llm/vision";
 import type { CarContactRecord } from "./contacts/build";
+import type { BranchSnapshot } from "./contacts/branchContacts";
 import type { DealerContactRecord } from "./contacts/dealers";
 import type { MlAccountsState } from "./contacts/mlAccounts";
 import { guideKey, type CarGuideEntry, type CarGuideTarget } from "./catalog/guide";
 import { carKey } from "./enrich";
+import { CAR_CATALOG_FRESH_DAYS } from "./project";
 import { slugify } from "./normalize";
 import { COST_CLAIM_MAX_AGE_DAYS, type CarCostClaim } from "./declaredCosts";
 import type { DetailFetchResult } from "./detail";
@@ -525,6 +527,17 @@ export async function saveCarOpportunitySnapshot(snapshot: PublicCarOpportunityS
 
 export const CAR_CONTACTS_COLLECTION = "carcontacts";
 export const CAR_CONTACT_OPTOUTS_COLLECTION = "carcontactoptouts";
+const BRANCHES_KEY = "uy-cars-ml-branches";
+
+export async function loadBranchSnapshots(): Promise<BranchSnapshot[]> {
+  const data = await loadHarvestMeta(BRANCHES_KEY);
+  return Array.isArray(data?.snapshots) ? data.snapshots : [];
+}
+
+export async function saveBranchSnapshots(snapshots: BranchSnapshot[], updatedAt: string): Promise<void> {
+  await CarHarvestMetaModel.updateOne({ key: BRANCHES_KEY }, { $set: { updatedAt, data: { snapshots } } }, { upsert: true });
+}
+
 const dealerContactKey = (source: CarSource): string => `uy-cars-dealer-contact-${source}`;
 
 /**
@@ -619,6 +632,29 @@ export interface MlContactTarget {
   sellerType: CarSellerType | null;
 }
 
+const pendingMlContact = () => ({
+  source: "mercadolibre", hasContact: { $ne: true }, retiredAt: null,
+  lastSeen: { $gte: new Date(Date.now() - CAR_CATALOG_FRESH_DAYS * 86_400_000).toISOString() },
+});
+
+/** Una redirección a otro auto nunca habilita gastar el cupo del aviso original. */
+export function sameMlCar(key: string, url: string): boolean {
+  const id = /^https:\/\/auto\.mercadolibre\.com\.uy\/MLU-(\d+)(?:[-/?#]|$)/.exec(url)?.[1];
+  return !!id && key === "ml-MLU" + id;
+}
+
+/** Una republicación o una corrida simultánea puede resolver el aviso mientras espera en la cola. */
+export async function mlContactStillPending(target: MlContactTarget, freshSince: string): Promise<boolean> {
+  await nativeReady();
+  const options = { projection: { _id: 0, key: 1 }, maxTimeMS: 3_000 };
+  const [pending, saved] = await Promise.all([
+    appConnection().collection(CAR_CATALOG_COLLECTION).findOne(
+      { ...pendingMlContact(), key: target.key, permalink: target.permalink }, options),
+    mlContactCollection().findOne({ key: target.key, observedAt: { $gte: freshSince } }, options),
+  ]);
+  return !!pending && !saved;
+}
+
 /**
  * A quién se le revela el número: avisos de Mercado Libre publicados que todavía no lo tienen, los
  * particulares primero (son la venta que no está en ninguna automotora) y el resto por novedad. Lo ya
@@ -629,14 +665,14 @@ export async function loadMlContactTargets(limit: number, skip: ReadonlySet<stri
   const rows = await appConnection()
     .collection(CAR_CATALOG_COLLECTION)
     .find(
-      { source: "mercadolibre", hasContact: { $ne: true }, retiredAt: null },
+      pendingMlContact(),
       { projection: { _id: 0, key: 1, permalink: 1, sellerType: 1, firstSeen: 1 } },
     )
     .sort({ firstSeen: -1 })
     .limit(Math.max(limit * 5, limit))
     .toArray() as unknown as Array<MlContactTarget & { firstSeen?: string }>;
   return rows
-    .filter(row => row.key && row.permalink && !skip.has(row.key))
+    .filter(row => row.key && sameMlCar(row.key, row.permalink) && !skip.has(row.key))
     .sort((a, b) => Number(b.sellerType === "private") - Number(a.sellerType === "private"))
     .slice(0, limit)
     .map(row => ({ key: row.key, permalink: row.permalink, sellerType: row.sellerType ?? null }));

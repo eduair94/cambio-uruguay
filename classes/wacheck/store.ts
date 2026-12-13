@@ -34,7 +34,8 @@ export async function contactPhones(): Promise<{ phones: string[]; bySource: Rec
   await ready();
   const db = appConnection();
   const [cars, carsMl, properties, optOuts] = await Promise.all([
-    db.collection(CAR_CONTACTS_COLLECTION).distinct("phones.value"),
+    // La línea de sucursal se consulta sólo desde la ficha, no alimenta la mesa.
+    db.collection(CAR_CONTACTS_COLLECTION).distinct("phones.value", { origin: { $ne: "dealer_branch" } }),
     db.collection(CAR_CONTACT_ML_COLLECTION).distinct("phones.value"),
     db.collection(PROPERTY_CONTACT_COLLECTION).distinct("phone"),
     loadContactOptOuts(),

@@ -26,7 +26,17 @@ export async function loadPublicCarContact(key: string): Promise<CarContactLooku
       key,
       lastSeen: { $gte: new Date(Date.now() - freshDays * 86_400_000).toISOString() },
     })
-      .select({ _id: 0, key: 1, source: 1, permalink: 1, title: 1 })
+      .select({
+        _id: 0,
+        key: 1,
+        source: 1,
+        permalink: 1,
+        title: 1,
+        sellerType: 1,
+        dealerName: 1,
+        department: 1,
+        neighborhood: 1,
+      })
       .maxTimeMS(3_000)
       .lean(),
     CarContactModel.findOne({ key }).select({ _id: 0 }).maxTimeMS(3_000).lean(),

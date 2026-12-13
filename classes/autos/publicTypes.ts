@@ -393,15 +393,18 @@ export interface PublicCarContactPhone {
  * Cómo contactar al vendedor de UN aviso, pedido aparte y con un clic: nunca viaja con el catálogo.
  * "advert_text" = lo escribió el vendedor en el texto público de su aviso (`sourceUrl` es el aviso);
  * "dealer_site" = el número comercial de la automotora en su propia web (`sourceUrl` es esa página).
+ * "dealer_branch" = la línea comercial de la sucursal identificada en este aviso de Mercado Libre.
  */
 export interface PublicCarContact {
   key: string;
-  origin: "advert_text" | "dealer_site" | "ml_session";
+  origin: "advert_text" | "dealer_site" | "dealer_branch" | "ml_session";
   phones: PublicCarContactPhone[];
   sourceUrl: string;
   observedAt: string;
-  /** "dealer_site": el nombre de la automotora dueña del número. */
+  /** Nombre de la automotora que publica el número comercial. */
   dealerName: string | null;
+  /** Sólo para "dealer_branch". El nombre proviene de la lista de sucursales verificadas. */
+  branchOffice?: string;
   /** Aviso de Mercado Libre: cuántos autos de la web de la automotora publica también esa cuenta. */
   accountTwins: number | null;
 }

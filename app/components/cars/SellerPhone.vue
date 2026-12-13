@@ -75,10 +75,17 @@ function onRevealed(contact: PublicCarContact) {
 const profileUrl = (phone: string) =>
   `/api/cars/contact/${encodeURIComponent(props.car.key)}/whatsapp?phone=${encodeURIComponent(phone)}`
 
-const provenance = (contact: PublicCarContact) =>
-  contact.origin === 'dealer_site'
+function provenance(contact: PublicCarContact) {
+  if (contact.origin === 'dealer_branch')
+    return `Línea comercial de la sucursal ${contact.branchOffice} de ${contact.dealerName}, publicada en`
+  return contact.origin === 'dealer_site'
     ? `Número comercial que ${contact.dealerName ?? props.car.sourceName} publica en`
     : `Lo escribió el vendedor en`
-const provenanceLink = (contact: PublicCarContact) =>
-  contact.origin === 'dealer_site' ? 'su página de contacto' : `su aviso de ${props.car.sourceName}`
+}
+function provenanceLink(contact: PublicCarContact) {
+  if (contact.origin === 'dealer_branch') return 'la web de la automotora'
+  return contact.origin === 'dealer_site'
+    ? 'su página de contacto'
+    : `su aviso de ${props.car.sourceName}`
+}
 </script>

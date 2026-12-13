@@ -28,6 +28,8 @@ es el número de las automotoras y el que algunos vendedores escriben igual en s
   `classes/autos/sources/registry.ts`, espejado en `app/utils/cars.ts`). Sólo para avisos de esa
   automotora y sólo si el aviso no trae número propio. Incluye los avisos de **Mercado Libre** de las
   cuentas que son de esa automotora (ver abajo).
+- `dealer_branch` como último recurso para un aviso de automotora de ML sin otro contacto.
+  La ficha identifica la sucursal y enlaza la página donde publicó su línea comercial.
 
 ## Cuentas de Mercado Libre de las automotoras (`classes/autos/contacts/accounts.ts`)
 
@@ -67,6 +69,62 @@ de cada publicación e imprime sólo cantidades y tiempo. Una publicación sin l
 un error de permisos. Una leída sin teléfono válido puede tener el campo omitido o enmascarado.
 Que el concesionario deba [informar un número al publicar](https://developers.mercadolibre.com.uy/publica-vehiculos)
 no garantiza que otra aplicación pueda leerlo. El diagnóstico no guarda datos en la mesa.
+
+## Evitar desbloqueos cuando hay una sucursal verificada
+
+En cada publicación, `sync_autos.ts` conserva primero los contactos del aviso, de la automotora
+por inventario y de la sesión. Para las claves restantes, `branchContacts.ts` cruza las fichas
+vigentes con las líneas de ventas que publican las empresas. El conteo de respaldo usa todo el
+catálogo deduplicado, incluidos los avisos con teléfono. Así la próxima corrida conserva la evidencia.
+
+El resultado se guarda como `dealer_branch` en `carcontacts` y el catálogo sólo recibe
+`hasContact`. La cola de Mercado Libre excluye esas claves antes de limitar los resultados.
+Si el catálogo cambia con un aviso ya en espera, `mlContactStillPending` vuelve a comprobar la clave,
+el enlace, la marca de contacto y los números de sesión recién guardados antes del clic.
+El comando `npx ts-node sync_ml_contacts.ts --dry-run` sólo cuenta los candidatos de ambos rubros
+sin abrir sesiones, revelar números ni guardar datos.
+
+La primera sincronización de autos lee las webs disponibles. Las siguientes reutilizan cada
+lectura durante un día desde `carharvestmetas` con la clave `uy-cars-ml-branches`.
+Una caída transitoria conserva la lectura anterior con su fecha original y se reintenta en la
+próxima corrida. Si la página deja de publicar la línea, se retira. La fecha del contacto es
+la más antigua entre ficha y web, con un máximo de 21 días. `--analyze-only` usa lo guardado.
+`AUTOS_ML_BRANCHES_ENABLED=0` desactiva el cruce a partir de la siguiente publicación.
+
+La API exige que la clave, el nombre, el departamento, la zona, el tipo de vendedor, la fuente y
+la evidencia concuerden con la regla de sucursal. Comprueba las bajas por cada teléfono.
+La línea se ofrece en la ficha individual y su vista rápida. Queda fuera de la mesa de contactos,
+sus descargas, sus alertas y su consulta de WhatsApp.
+
+### Comprobar la cobertura
+
+Con acceso de lectura a la base de la app (`APP_MONGO_URI`), desde la raíz del proyecto se puede
+medir cuántos avisos de automotoras sin contacto tienen una línea comercial candidata.
+
+```sh
+npx ts-node scripts/oneoff/ml_dealer_web.ts
+npx ts-node scripts/oneoff/ml_dealer_web.ts MLU1234567890
+```
+
+El primer comando muestra los avisos que cumplen las reglas ahora, los que ya llevan la marca
+y el desglose por sucursal. El segundo
+acepta el ID de **un** aviso y permite comprobar la sucursal, el motivo, la fuente y sus líneas
+comerciales. El ID de arriba es ilustrativo. El diagnóstico usa el catálogo y las fichas ya leídas.
+Lee una página por empresa y su robots.txt, sin entrar a ML ni abrir WhatsApp. No escribe en la base,
+no interviene en la publicación y no exporta listas de teléfonos.
+
+- [G. Arispe](https://garispe.com/) enlaza su catálogo de ML. Se exige el mismo identificador
+  de vendedor, el nombre comercial y la zona. El WhatsApp debe coincidir con el número visible.
+- [Usados Fidocar](https://www.usadosfidocar.com.uy/contacto) y [Silca](https://silca.uy/usados/)
+  tienen varias sucursales. Cada aviso debe nombrar la empresa y la dirección o ruta del local
+  de ventas y coincidir en departamento y zona. Se requieren al menos diez avisos distintos
+  de esa cuenta con la misma sucursal. No se asigna el contacto al resto de la cuenta.
+
+Se excluyen las fichas inactivas, vencidas, con datos contradictorios o con un contacto existente,
+y se respetan las bajas. Las líneas son las que cada comercio ofrece en su web. Una coincidencia
+no demuestra que ML muestre ese teléfono para el vehículo. Un sitio sin lectura o con formato
+nuevo puede reducir el resultado. Ver `classes/autos/contacts/dealerWeb.ts` y
+`tests/autos/dealerWeb.test.ts`.
 
 ## Extracción (`classes/autos/contacts/phones.ts`)
 
@@ -111,7 +169,7 @@ se atiende por correo (`/privacidad`).
 
 - `GET /api/cars/contact/<key>`: exige un aviso vigente del catálogo y rearma la respuesta campo
   por campo (`app/server/utils/carContacts.ts`): número válido, `sourceUrl` exacto (el permalink del
-  aviso o el `contactPage` de la fuente), 21 días, bajas, Facebook nunca, WhatsApp sólo si el
+  aviso, el `contactPage` de la fuente o la página verificada de la sucursal), 21 días, bajas, Facebook nunca, WhatsApp sólo si el
   número es celular. `cache-control: private, no-store`, `x-robots-tag: noindex, nofollow`, fuera de
   `robots.txt` y con 30 lecturas cada 10 minutos por IP (en memoria, por proceso).
 - La ficha (`/autos-usados-uruguay/<key>`, ya `noindex`) muestra "Ver teléfono del vendedor"; al

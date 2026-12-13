@@ -14,7 +14,7 @@ import type { CarListing } from "./types";
 export const CAR_CATALOG_FRESH_DAYS = 4;
 const round3 = (value: number): number => Math.round(value * 1000) / 1000;
 
-function dealerNameOf(listing: CarListing): string | null {
+export function dealerNameOf(listing: CarListing): string | null {
   // A dealer's own website names itself; ML names the dealer only on the advert's page.
   if (listing.dealerName) return cleanPublicText(listing.dealerName) || null;
   if (listing.sellerType !== "dealer" || !listing.detail?.sellerName) return null;
