@@ -2,7 +2,6 @@
 // pelados también son un precio en pesos, así que un celular sin el 0 ni el 598, o un fijo, sólo
 // cuentan con una palabra de contacto cerca (en la página de contacto de una automotora el contexto
 // ya es de contacto). Ver docs/app/AUTOS_CONTACTOS.md.
-import { load, type CheerioAPI } from "cheerio/slim";
 import { fold } from "../normalize";
 
 export interface CarPhone {
@@ -37,22 +36,13 @@ const WHATSAPP_LINK = /(?:wa\.me\/|api\.whatsapp\.com\/send\/?\?phone=|whatsapp:
 
 const dedupe = (phones: readonly CarPhone[]): CarPhone[] => [...new Map(phones.map(phone => [phone.value, phone])).values()];
 
-/** La página de la automotora se parsea una vez para leer los enlaces y el texto impreso. */
-export function visibleContactPage(html: string): CheerioAPI {
-  const $ = load(html);
-  $('head, title, script, style, template, noscript, [hidden], [aria-hidden="true"]').remove();
-  $("[style]").filter((_, node) => /(?:display\s*:\s*none|visibility\s*:\s*hidden)/i.test($(node).attr("style") ?? "")).remove();
-  return $;
-}
-
 /** Sólo el destino del enlace. El texto sugerido, los redireccionamientos y otros parámetros pueden traer números ajenos. */
-export function phonesInLinks(page: string | CheerioAPI): CarPhone[] {
-  const $ = typeof page === "string" ? visibleContactPage(page) : page;
+export function phonesInLinks(hrefs: readonly string[]): CarPhone[] {
   const whatsapp: CarPhone[] = [];
   const telephone: CarPhone[] = [];
-  for (const anchor of $("a[href]").toArray()) {
+  for (const href of hrefs) {
     try {
-      const url = new URL($(anchor).attr("href")!);
+      const url = new URL(href);
       if (url.username || url.password || url.port) continue;
       const tel = url.protocol === "tel:" && !url.host;
       let number: string;

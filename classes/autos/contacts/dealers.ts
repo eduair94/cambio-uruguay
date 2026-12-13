@@ -5,10 +5,11 @@
 //
 // Medido el 2026-09-21: las seis publican su número ahí, en `tel:`, en un enlace de WhatsApp o
 // impreso; dos de ellas un 0800. Ninguna lo pone en la descripción de sus autos (0 de 90).
+import { load } from "cheerio/slim";
 import { autosFetchText } from "../sources/common";
 import { CAR_SOURCES, CAR_SOURCE_LIST } from "../sources/registry";
 import type { CarSource } from "../types";
-import { phonesInLinks, phonesInText, visibleContactPage, type CarPhone } from "./phones";
+import { phonesInLinks, phonesInText, type CarPhone } from "./phones";
 
 export interface DealerContactRecord {
   source: CarSource;
@@ -27,11 +28,15 @@ const MAX_DEALER_PHONES = 4;
 
 /** Enlaces primero (WhatsApp, después `tel:`), después lo impreso en el texto visible. */
 export function dealerPagePhones(html: string): CarPhone[] {
-  const $ = visibleContactPage(html);
+  // El formateador de phones.ts también se carga desde la app, que no instala Cheerio.
+  const $ = load(html);
+  $('head, title, script, style, template, noscript, [hidden], [aria-hidden="true"]').remove();
+  $("[style]").filter((_, node) => /(?:display\s*:\s*none|visibility\s*:\s*hidden)/i.test($(node).attr("style") ?? "")).remove();
+  const hrefs = $("a[href]").toArray().map(anchor => $(anchor).attr("href")!);
   // Separar bloques evita armar un número con dos fragmentos de secciones distintas.
   $("br, p, div, li, header, footer, section, address, td, a").before("\n\n").after("\n\n");
   const text = $.root().text().replace(/\u00a0/g, " ").replace(/(?:https?:\/\/|whatsapp:\/\/)\S+/gi, " ");
-  const phones = [...phonesInLinks($), ...phonesInText(text, { contactPage: true, max: 10 })];
+  const phones = [...phonesInLinks(hrefs), ...phonesInText(text, { contactPage: true, max: 10 })];
   return [...new Map(phones.map(phone => [phone.value, phone])).values()].slice(0, MAX_DEALER_PHONES);
 }
 
