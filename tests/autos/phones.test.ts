@@ -79,9 +79,11 @@ describe("normalize, display and links", () => {
   });
 
   it("reads WhatsApp hrefs first, then tel:", () => {
-    const html = '<a href="https://wa.me/+59899123456">wa</a><a href="tel:0800 2525">x</a><a href="tel:+59829012345">y</a>' +
-      '<a href="https://api.whatsapp.com/send?phone=59898765432">z</a><a href="tel:08003451473">roto</a>';
-    expect(phonesInLinks(html)).toEqual([
+    const hrefs = [
+      "https://wa.me/+59899123456", "tel:0800 2525", "tel:+59829012345",
+      "https://api.whatsapp.com/send?phone=59898765432", "tel:08003451473",
+    ];
+    expect(phonesInLinks(hrefs)).toEqual([
       { value: "+59899123456", mobile: true },
       { value: "+59898765432", mobile: true },
       { value: "08002525", mobile: false },
