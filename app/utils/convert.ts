@@ -104,6 +104,33 @@ export function relatedAmounts(entry: ConvertEntry): ConvertEntry[] {
   )
 }
 
+/** A row of the "cuántos pesos son" table on `/cotizacion/<moneda>`. */
+export interface PesoAmountRow {
+  entry: ConvertEntry
+  /** Pesos the best casa pays for the amount (its buy price), or `null` without a reading. */
+  youGet: number | null
+  /** Pesos the best casa charges for the amount (its sell price), or `null` without a reading. */
+  youPay: number | null
+}
+
+/**
+ * The catalogue amounts of `code` → pesos with today's best buy and sell, in catalogue order.
+ * Empty for a currency without conversion pages (oro, yen…), so the table hides itself.
+ */
+export function pesoAmountRows(
+  code: string,
+  bestBuy: number | null | undefined,
+  bestSell: number | null | undefined
+): PesoAmountRow[] {
+  return convertEntries
+    .filter(entry => entry.to === 'UYU' && entry.from === code)
+    .map(entry => ({
+      entry,
+      youGet: convertAmount(entry, bestBuy),
+      youPay: convertAmount(entry, bestSell),
+    }))
+}
+
 /** Format an amount with the currency noun, e.g. `(1, 'USD')` -> `'1 dólar'`. */
 export function amountLabel(amount: number, code: ConvertCode): string {
   const cur = CONVERT_CURRENCIES[code]

@@ -200,6 +200,52 @@
         </v-col>
       </v-row>
 
+      <!-- Montos habituales a pesos con la mejor compra y venta de hoy; cada fila lleva a su
+           página de /convertir. Sólo dólar, euro, real y peso argentino tienen esas páginas. -->
+      <v-row v-if="pesoRows.length" class="mt-2" data-testid="cotizacion-peso-amounts">
+        <v-col cols="12">
+          <v-card variant="elevated">
+            <v-card-title class="d-flex align-center py-3 text-wrap">
+              <v-icon start>mdi-calculator-variant</v-icon>
+              Cuántos pesos son hoy
+            </v-card-title>
+            <v-card-text>
+              <p class="text-body-2 mb-4">
+                Si vendés, te pagan la mejor compra de hoy ({{ formatRate(bestBuy!.buy) }} en
+                {{ bestBuy!.name }}); si comprás, pagás la mejor venta ({{
+                  formatRate(bestSell!.sell)
+                }}
+                en {{ bestSell!.name }}).
+              </p>
+              <v-table class="cu-mobile-cards">
+                <thead>
+                  <tr>
+                    <th>Monto</th>
+                    <th class="text-end">Si los vendés, te dan</th>
+                    <th class="text-end">Si los comprás, pagás</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="row in pesoRows" :key="row.entry.slug">
+                    <td data-label="">
+                      <NuxtLink :to="localePath(`/convertir/${row.entry.slug}`)">
+                        {{ amountLabel(row.entry.amount, row.entry.from) }}
+                      </NuxtLink>
+                    </td>
+                    <td data-label="Si los vendés, te dan" class="text-end">
+                      {{ formatPesos(row.youGet) }}
+                    </td>
+                    <td data-label="Si los comprás, pagás" class="text-end">
+                      {{ formatPesos(row.youPay) }}
+                    </td>
+                  </tr>
+                </tbody>
+              </v-table>
+            </v-card-text>
+          </v-card>
+        </v-col>
+      </v-row>
+
       <!-- Termómetro del mercado: dólar, euro, real y peso argentino; las demás no tienen serie. -->
       <v-row v-if="trendRenders(trend)" class="mt-2">
         <v-col cols="12">
@@ -342,6 +388,7 @@ import {
   type CurrencyQuote,
 } from '~/utils/currencyPages'
 import { bestOf, pickDescription, pickTitle, seoRate } from '~/utils/liveRateSeo'
+import { amountLabel, pesoAmountRows } from '~/utils/convert'
 import { actionsHeaderLabel } from '~/utils/a11yLabels'
 import { currencyFaqIds, type FaqItem } from '~/utils/faqAnswers'
 import { fronteraRoutesForCode, type FronteraCode } from '~/utils/frontera'
@@ -420,6 +467,22 @@ const bestSell = computed<CurrencyQuote | null>(() => quotes.value.find(q => q.b
 const goldGrams = computed(() =>
   code.value === 'XAU' && bestSell.value?.sell ? goldGramPrices(bestSell.value.sell) : []
 )
+
+// "Cuántos pesos son 100 reales": the /convertir amounts of this currency with today's best buy and
+// sell. Only when both exist, so a row never pairs a reading with a dash.
+const pesoRows = computed(() =>
+  bestBuy.value?.buy && bestSell.value?.sell
+    ? pesoAmountRows(code.value, bestBuy.value.buy, bestSell.value.sell)
+    : []
+)
+const formatPesos = (value: number | null): string =>
+  typeof value === 'number'
+    ? value.toLocaleString('es-UY', {
+        style: 'currency',
+        currency: 'UYU',
+        maximumFractionDigits: value >= 100 ? 0 : 2,
+      })
+    : '-'
 
 // Live, data-grounded FAQ for this currency (only the four majors have grammatical
 // FAQ copy in faqAnswers). Reuses the cached /api/faq route, and the transform keeps
