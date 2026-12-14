@@ -6,6 +6,7 @@ import { isMarketSeriesKey, type MarketSeriesDoc } from '../../utils/marketSerie
 import {
   CAR_FILTERS,
   CAR_PRICES_MIN_ROW,
+  freshMarketRows,
   carPricesCsv,
   carPricesQuery,
   internalListingQuery,
@@ -161,6 +162,35 @@ describe('open data: public shapes', () => {
       ultimo: { fecha: '2026-11-12', mediana: 34000, medianaPorM2: 520, variacion30d: 0.012 },
     })
     expect(row.url).toContain('/evolucion-precio-alquileres-uruguay?')
+  })
+
+  it('publishes a place only in the scope that defines it', () => {
+    const country = openMarketRow({
+      ...doc,
+      key: 'alquiler|UYU|apartamento|2|uy',
+      dims: { ...doc.dims, scope: 'uy' },
+      label: 'Uruguay',
+    } as unknown as MarketSeriesDoc)
+    expect(country).toMatchObject({ departamento: null, barrio: null })
+    const department = openMarketRow({
+      ...doc,
+      key: 'alquiler|UYU|apartamento|2|d:montevideo',
+      dims: { ...doc.dims, scope: 'department' },
+      label: 'Montevideo',
+    } as unknown as MarketSeriesDoc)
+    expect(department).toMatchObject({ departamento: 'Montevideo', barrio: null })
+  })
+
+  it('leaves out cohorts with no data in the last week (the dead «45 M2» rows)', () => {
+    const row = (clave: string, fecha: string) => ({ clave, ultimo: { fecha } })
+    const rows = [
+      row('pocitos', '2026-12-13'),
+      row('cordon', '2026-12-06'),
+      row('45-m2-45-m2', '2026-11-08'),
+      row('centro', '2026-12-05'),
+    ]
+    expect(freshMarketRows(rows).map(r => r.clave)).toEqual(['pocitos', 'cordon'])
+    expect(freshMarketRows([])).toEqual([])
   })
 
   it('never lets a rental leak photos, contacts, coordinates or the source URL', () => {

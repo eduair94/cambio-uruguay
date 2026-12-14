@@ -133,6 +133,7 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
             variant="tonal"
             color="primary"
             :close-label="t('remove', { name: chip.label })"
+            :translate="chip.verbatim ? 'no' : undefined"
             @click:close="removeFilter(chip.keys)"
             >{{ chip.label }}</VChip
           >
@@ -1144,12 +1145,20 @@ async function loadNeighborhoods(department: string) {
 }
 const filterChips = computed(() => {
   const q = query.value
-  const chips: Array<{ key: string; keys: string[]; label: string }> = []
-  const add = (key: string, label: string, keys = [key]) => chips.push({ key, keys, label })
+  // `verbatim`: el texto es un nombre propio o lo que escribió el lector, y la traducción por
+  // máquina no lo toca (sin esto «Durazno» salía «Peach» en inglés).
+  const chips: Array<{ key: string; keys: string[]; label: string; verbatim?: boolean }> = []
+  const add = (key: string, label: string, keys = [key], verbatim = false) =>
+    chips.push({ key, keys, label, verbatim })
   if (q.department)
-    add('department', q.department, ['department', 'neighborhood', 'neighborhoods', 'sinBarrios'])
+    add(
+      'department',
+      q.department,
+      ['department', 'neighborhood', 'neighborhoods', 'sinBarrios'],
+      true
+    )
   if (q.neighborhoods.length)
-    add('neighborhoods', q.neighborhoods.join(', '), ['neighborhood', 'neighborhoods'])
+    add('neighborhoods', q.neighborhoods.join(', '), ['neighborhood', 'neighborhoods'], true)
   if (q.excludeNeighborhoods?.length)
     add('sinBarrios', t('without', { items: q.excludeNeighborhoods.join(', ') }))
   for (const type of q.types) add(`type:${type}`, typeLabel(type))
@@ -1160,7 +1169,7 @@ const filterChips = computed(() => {
   if (q.sinceDays)
     add('dias', q.sinceDays === 1 ? t('sinceYesterday') : t('sinceLastDays', { n: q.sinceDays }))
   if (q.priceDropped) add('bajo', t('priceDroppedChip'))
-  if (q.q) add('q', q.q)
+  if (q.q) add('q', q.q, ['q'], true)
   if (q.agency) add('agency', agencyName.value || t('selectedAgency'))
   if (q.bedrooms !== null)
     add(

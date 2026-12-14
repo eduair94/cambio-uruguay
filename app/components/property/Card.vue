@@ -63,7 +63,9 @@
       </div>
     </div>
     <div class="property-card__main">
-      <p class="property-card__place">{{ place }}</p>
+      <!-- translate="no": un lugar es un nombre propio. Sin esto, la traducción por máquina de
+           /en/alquileres-uruguay mostraba «Durazno» como «Peach» (avisado por Montevideo Insider). -->
+      <p class="property-card__place" translate="no">{{ place }}</p>
       <slot name="price" />
       <h3 :id="headingId" class="property-card__title">
         <DirectoryQuickLink

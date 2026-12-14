@@ -107,7 +107,7 @@ export async function refreshBcuRates(previous: BcuRateTable | null, now: string
   }
   if (!text.trim()) return { table: current, updated: false, problems: ["el PDF no devolvió texto"] };
 
-  const { table: parsed, problems } = parseBcuText(text, current.rows);
+  const { table: parsed, problems } = parseBcuText(text);
   if (!parsed) return { table: current, updated: false, problems };
 
   const candidate: BcuRateTable = { ...parsed, asOf: now };

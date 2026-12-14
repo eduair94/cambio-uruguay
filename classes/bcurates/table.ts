@@ -11,7 +11,7 @@
 // published averages — tope = media × 1,55 and tope de mora = media × 1,80 for capital under
 // 2.000.000 UI. So whatever the source (grounded search here, like every other self-updating
 // figure in this repo), a candidate table can be PROVEN internally consistent before it is
-// stored: six rows that all close to four decimals are not a hallucination. `validateTable` is
+// stored: four rows that all close to four decimals are not a hallucination. `validateTable` is
 // that proof, and it is a strictly stronger guard than the plausibility bands used elsewhere.
 //
 // Anything that fails validation is discarded and the previous good snapshot (or this baseline)
@@ -25,7 +25,14 @@ export const MARKUP_MORA = 0.8;
 export const ARITHMETIC_EPSILON = 0.0005;
 
 export type Bracket = "menor10kUI" | "mayor10kUI";
-export type Currency = "UYU" | "USD";
+/**
+ * Only pesos since 2026-12-14. The grid used to carry two dollar rows that the parser never read
+ * from the PDF: they were copied forward from the April–June 2026 transcription and served under
+ * every later period's label. The August–October 2026 table has no consumer cell in dollars at all
+ * (Montevideo Insider noticed, comparing our /bcu-rates with the PDF it cites). A row we cannot read
+ * from the source is not served.
+ */
+export type Currency = "UYU";
 
 /** One row of the "Familias › Consumo › sin autorización de descuento" grid. */
 export interface BcuRateRow {
@@ -73,8 +80,6 @@ export const BASELINE_TABLE: BcuRateTable = {
     { bracket: "menor10kUI", cortoPlazo: false, currency: "UYU", media: 82.36, tope: 127.658, topeMora: 148.248 },
     { bracket: "mayor10kUI", cortoPlazo: true, currency: "UYU", media: 41.02, tope: 63.581, topeMora: 73.836 },
     { bracket: "mayor10kUI", cortoPlazo: false, currency: "UYU", media: 57.32, tope: 88.846, topeMora: 103.176 },
-    { bracket: "menor10kUI", cortoPlazo: true, currency: "USD", media: 8.26, tope: 12.803, topeMora: 14.868 },
-    { bracket: "menor10kUI", cortoPlazo: false, currency: "USD", media: 12.26, tope: 19.003, topeMora: 22.068 },
   ],
 };
 
@@ -93,8 +98,6 @@ export const MEDIA_BANDS: Record<string, readonly [number, number]> = {
   "UYU|menor10kUI|largo": [40, 140],
   "UYU|mayor10kUI|corto": [15, 90],
   "UYU|mayor10kUI|largo": [15, 90],
-  "USD|menor10kUI|corto": [2, 30],
-  "USD|menor10kUI|largo": [2, 35],
 };
 
 export function rowKey(r: Pick<BcuRateRow, "currency" | "bracket" | "cortoPlazo">): string {
@@ -112,7 +115,7 @@ const close = (a: number, b: number) => Math.abs(a - b) <= ARITHMETIC_EPSILON;
 /**
  * Prove a candidate table before storing it.
  *
- * A table passes only when it (a) covers exactly the same six row keys as the baseline, (b) has
+ * A table passes only when it (a) covers exactly the same four row keys as the baseline, (b) has
  * finite positive numbers throughout, (c) sits inside its plausibility band, and (d) satisfies
  * Ley 18.212 arithmetic on EVERY row. (d) is the real guard: it is trivial to satisfy when the
  * numbers were actually read off the BCU table and essentially impossible otherwise.

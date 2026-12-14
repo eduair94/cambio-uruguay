@@ -57,7 +57,7 @@ describe('provesOut — the Ley 18.212 arithmetic guard', () => {
   })
 
   it('rejects a short table', () => {
-    expect(provesOut(goodRows().slice(0, 5))).toBe(false)
+    expect(provesOut(goodRows().slice(0, 3))).toBe(false)
   })
 
   it('rejects duplicates even when the count matches', () => {
@@ -114,6 +114,28 @@ describe('plausibleFractions — the unit guard', () => {
         BCU_CAPS.map(r => ({ ...r, media: r.media / 100, topeMora: r.topeMora / 100 }))
       )
     ).toBe(false)
+  })
+})
+
+describe('the live grid carries pesos only (since 2026-12-14)', () => {
+  const pesosOnly = () => goodRows().filter(r => r.currency === 'UYU')
+
+  it('accepts the four peso rows without any dollar row', () => {
+    expect(pesosOnly()).toHaveLength(4)
+    expect(provesOut(pesosOnly())).toBe(true)
+    expect(applyBcuRates(payload({ rows: pesosOnly() })).live).toBe(true)
+  })
+
+  it('keeps the dollar rows of the baseline and ignores any sent live', () => {
+    const rows = goodRows().map(r =>
+      r.currency === 'USD' ? { ...r, media: 50, tope: 77.5, topeMora: 90 } : r
+    )
+    const merged = applyBcuRates(payload({ rows }))
+    expect(merged.live).toBe(true)
+    expect(merged.rows.filter(r => r.currency === 'USD')).toEqual(
+      BCU_CAPS.filter(r => r.currency === 'USD').map(r => ({ ...r }))
+    )
+    expect(merged.rows).toHaveLength(BCU_CAPS.length)
   })
 })
 
