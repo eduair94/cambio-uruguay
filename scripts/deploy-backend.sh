@@ -559,6 +559,12 @@ pm2 save
 log "Cleaning previous build…"
 rm -rf "$PREV"
 
+# 8b. Las fichas de /apps-hechas-en-uruguay versionadas en classes/apps-uy/fichas/ (las suma, entre otros,
+# el ejecutor diario cuando alguien propone una app por el buzón) se cargan en la base ahora, para que la
+# ficha esté en línea cuando el deploy termina. Sólo escribe Mongo, sin Chrome; una falla no frena el deploy.
+log "Fichas versionadas de apps hechas en Uruguay…"
+node "$REPO_DIR/dist/sync_apps_uy.js" --seed-only || log "!!! las fichas de apps no se cargaron (el deploy sigue)"
+
 # 9. El MCP (mcp/, pm2 currency-mcp) tiene su build y su huella en su propio script. Va al final a
 # propósito: una falla del MCP deja el job en rojo pero nunca frena la API ni los jobs. Se llama con
 # bash y no con source para que corra la copia que el pull acaba de escribir, no la de este inodo.
