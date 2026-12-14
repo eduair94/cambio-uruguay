@@ -11,6 +11,7 @@ import {
   REPLY_MAX_AGE_DAYS,
   REPLYABLE_KINDS,
   checkReply,
+  replyCopies,
   replyEmail,
   replyTokenMatches,
 } from '../utils/feedbackReply'
@@ -54,11 +55,14 @@ export default defineEventHandler(async event => {
   if (!claimed) throw createError({ statusCode: 409, statusMessage: 'already answered' })
 
   const owner = String((config.feedback as { to?: string } | undefined)?.to || '')
+  // Hidden copies: the box (where a person's answer lands) and the inboxes of the copy file.
+  const bcc = [...new Set([owner, ...(await replyCopies())].filter(Boolean))].join(', ')
   try {
     await sendMail({
       to: record.email!,
       ...replyEmail(record, checked.text),
-      ...(owner ? { replyTo: owner, bcc: owner } : {}),
+      ...(owner ? { replyTo: owner } : {}),
+      ...(bcc ? { bcc } : {}),
     })
   } catch (error) {
     await SiteFeedbackModel.updateOne(

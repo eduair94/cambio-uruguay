@@ -77,6 +77,8 @@ dolarahora_refresh_token
 # Brevo contacts key of the promotional list (written by deploy-backend.sh from CI)
 /brevo_api_key
 /brevo_api_key.*
+/feedback_reply_copy
+/feedback_reply_copy.*
 # Recipients of the monthly creator report (written by deploy-backend.sh from CI, docs/app/CREATOR_REPORT.md)
 /creator_report.json
 /creator_report.json.*

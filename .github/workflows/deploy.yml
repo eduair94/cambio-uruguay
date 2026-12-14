@@ -685,6 +685,8 @@ jobs:
           CREATOR_REPORT_CONFIG: ${{ secrets.CREATOR_REPORT_CONFIG }}
           # Contacts-only key of the promotional list in Brevo (app/server/utils/brevo.ts).
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          # Who else gets a hidden copy of each answer to the suggestion box (feedbackReply.ts).
+          FEEDBACK_REPLY_COPY: ${{ secrets.FEEDBACK_REPLY_COPY }}
           # base64 of the cookie JSON of each extra Mercado Libre account for the phone reveals
           # (classes/autos/contacts/mlAccounts.ts). Empty = that file is left as it is.
           ML_COOKIES_2: ${{ secrets.ML_COOKIES_2 }}
@@ -729,6 +731,9 @@ jobs:
             fi
             if [ -n "${BREVO_API_KEY:-}" ]; then
               printf 'BREVO_API_KEY=%s\n' "$(printf '%s' "$BREVO_API_KEY" | tr -d '\r\n ')"
+            fi
+            if [ -n "${FEEDBACK_REPLY_COPY:-}" ]; then
+              printf 'FEEDBACK_REPLY_COPY=%s\n' "$(printf '%s' "$FEEDBACK_REPLY_COPY" | tr -d '\r\n ')"
             fi
             for ml_n in 2 3 4; do
               ml_var="ML_COOKIES_$ml_n"

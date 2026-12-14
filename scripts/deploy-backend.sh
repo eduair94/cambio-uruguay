@@ -91,6 +91,9 @@ fi
 #   monthly creator report (classes/creatorreport/recipients.ts; docs/app/CREATOR_REPORT.md).
 # - BREVO_API_KEY → `brevo_api_key`, the contacts-only key of the promotional list, read at
 #   runtime by the app (app/server/utils/brevo.ts; docs/app/USUARIOS_Y_APORTES.md).
+# - FEEDBACK_REPLY_COPY (one to three addresses, comma-separated) → `feedback_reply_copy`, who
+#   gets a hidden copy of every answer to the suggestion box besides the box itself
+#   (app/server/utils/feedbackReply.ts). The owner's addresses never go in the repo: it is public.
 # - ML_COOKIES_<N> (base64 of the cookie JSON array, N = 2..9) → `ml-cookies-<N>.json`, the session
 #   of one more Mercado Libre account for the phone reveals (classes/autos/contacts/mlAccounts.ts;
 #   docs/app/AUTOS_CONTACTOS.md). The main account stays in `ml-cookies.json`, put there by hand.
@@ -183,6 +186,14 @@ if [ ! -t 0 ]; then
           write_ci_secret brevo_api_key "$secret_value"
         else
           log "BREVO_API_KEY from CI does not look like a Brevo API key; left unchanged"
+        fi
+        ;;
+      FEEDBACK_REPLY_COPY=*)
+        secret_value="${secret_line#FEEDBACK_REPLY_COPY=}"
+        if [[ "$secret_value" =~ ^[^@,[:space:]]+@[^@,[:space:]]+\.[^@,[:space:]]+(,[^@,[:space:]]+@[^@,[:space:]]+\.[^@,[:space:]]+){0,2}$ ]]; then
+          write_ci_secret feedback_reply_copy "$secret_value"
+        else
+          log "FEEDBACK_REPLY_COPY from CI is not one to three comma-separated addresses; left unchanged"
         fi
         ;;
     esac
