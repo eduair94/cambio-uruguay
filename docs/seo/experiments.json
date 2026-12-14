@@ -4912,6 +4912,17 @@
         "peso argentino hoy uruguay"
       ],
       "hypothesis": "Contenido, sin tocar titulo ni descripcion. /cotizacion/real viene perdiendo clics en la temporada en que mas se cambia el real, con la posicion estable o mejor: la pagina daba el precio de una unidad y la tabla por casa, y la pregunta que acompana a esas busquedas es cuantos pesos son los montos que la gente lleva (100, 500, 1.000 reales), que el sitio contesta en /convertir pero esta pagina no enlazaba. Ahora, despues de la tabla por casa, 'Cuantos pesos son hoy': los montos del catalogo de /convertir (utils/convert.ts) con lo que paga la mejor compra y lo que cobra la mejor venta de hoy, las de las filas que la tabla corona (rankUsableQuotes), y cada monto enlaza a su pagina de /convertir. Mismo bloque en dolar, euro y peso argentino, las otras tres monedas con paginas de conversion; oro y las demas no cambian. Es el patron de oro-precio-por-gramo-primero (12/12): la cuenta que la consulta pide, con la cifra del dia, en la pagina que rankea. Se mide la porcion de clics del sitio de las doce rutas a 28 dias archivados del deploy, sin el dia del deploy, contra los 28 anteriores."
+    },
+    {
+      "id": "alcohol-al-volante-pagina-propia",
+      "shippedOn": "2026-12-14",
+      "routes": ["/multa-por-alcohol-al-volante-uruguay"],
+      "queries": [
+        "multa por alcohol al volante uruguay",
+        "multa espirometria positiva",
+        "cuanto tiempo te sacan la libreta por alcohol"
+      ],
+      "hypothesis": "Pagina nueva. Medido el 14/12 con grep sobre pages/ y utils/, el sitio no tenia una sola linea sobre manejar con alcohol: ni la Ley 19.360 (alcohol cero), ni la espirometria salvo una frase sobre convenios de multas. En las fiestas es la consulta de transito del momento y el SERP es institucional (IMPO, gub.uy, notas de prensa viejas) sin respuesta directa. La pagina contesta las cuatro cosas que esas fuentes dejan repartidas: el limite de 0,0 g/l para todos (Ley 18.191 art. 45), la multa unificada del codigo 4.2.1 en UR 15 pasada a pesos con la UR del dia, la tabla de suspension por concentracion del Decreto 303/023 art. 4 (6, 8, 10 y 12 meses la primera vez; negarse cae en el tramo mas alto) y lo que casi nadie publica: sin descuento por pronto pago ni rebaja departamental (arts. 3 y 7) y, desde el Decreto 18/026, la libreta no vuelve hasta pagar la multa entera aunque se haya financiado. Mas la contraprueba de sangre del Decreto 285/016 (dos horas, prestador integral). Todo leido el 14/12/2026 en la fuente primaria. Entra al tema de tramites y documentos junto a la libreta de conducir y recibe el enlace de contexto desde /libreta-de-conducir-uruguay. Se mide la porcion de clics del sitio a 28 dias archivados del deploy."
     }
   ]
 }

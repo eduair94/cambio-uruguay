@@ -1884,6 +1884,10 @@
           "label": "Libreta de conducir"
         },
         {
+          "to": "/multa-por-alcohol-al-volante-uruguay",
+          "label": "Multa por manejar con alcohol"
+        },
+        {
           "to": "/carne-de-salud-uruguay",
           "label": "Carné de salud"
         },

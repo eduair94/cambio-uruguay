@@ -2143,6 +2143,11 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/libreta-de-conducir-uruguay',
       },
       {
+        label: 'Multa por manejar con alcohol',
+        description: '15 UR y de 6 a 12 meses sin libreta, según lo que marque la espirometría.',
+        to: '/multa-por-alcohol-al-volante-uruguay',
+      },
+      {
         label: 'Carné de salud',
         description: 'Dónde hacerlo y cuánto sale.',
         to: '/carne-de-salud-uruguay',

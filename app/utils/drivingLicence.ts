@@ -407,6 +407,10 @@ export interface DrivingLicenceRelated {
 export const DRIVING_LICENCE_RELATED: readonly DrivingLicenceRelated[] = Object.freeze([
   { to: '/indicadores/unidad-reajustable', label: 'Cuánto vale hoy la Unidad Reajustable' },
   { to: '/multas-de-transito-y-patente-uruguay', label: 'Multas de tránsito y patente' },
+  {
+    to: '/multa-por-alcohol-al-volante-uruguay',
+    label: 'Manejar con alcohol: la multa y cuánto tiempo sin libreta',
+  },
   { to: '/carne-de-salud-uruguay', label: 'Carné de salud: cuándo es gratis' },
   // El otro carné que cobra la intendencia, y el contraste exacto de esta página: acá el costo se
   // unificó a nivel nacional en 2023 y allá sigue decidiéndolo cada una.
