@@ -4,6 +4,7 @@ import {
   REPLY_TOKEN_LABEL,
   checkReply,
   linkify,
+  parseReplyCopies,
   replyEmail,
   replyTokenMatches,
 } from '../../server/utils/feedbackReply'
@@ -63,5 +64,17 @@ describe('replyEmail', () => {
       { text: 'https://cambio-uruguay.com/x', href: 'https://cambio-uruguay.com/x' },
       '.',
     ])
+  })
+})
+
+describe('parseReplyCopies', () => {
+  it('keeps up to three valid addresses, once, lowercased', () => {
+    expect(parseReplyCopies(' A@Example.com,b@example.com\n')).toEqual([
+      'a@example.com',
+      'b@example.com',
+    ])
+    expect(parseReplyCopies('a@example.com,a@example.com,nada,x@y')).toEqual(['a@example.com'])
+    expect(parseReplyCopies('a@e.com,b@e.com,c@e.com,d@e.com')).toHaveLength(3)
+    expect(parseReplyCopies('')).toEqual([])
   })
 })

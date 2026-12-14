@@ -6,6 +6,8 @@
 // that can do exactly this: answer, once, a message that is already stored, at the address the
 // person left. It cannot choose the recipient, write HTML or link outside the site, so a stolen
 // token sends at most one short plain note to each person who asked for an answer.
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { renderEmail, type EmailInline } from '../../utils/emailTemplate'
 import type { FeedbackKind } from '../../utils/siteFeedback'
 import { derivedTokenMatches } from './derivedToken'
@@ -19,6 +21,38 @@ export const REPLYABLE_KINDS: readonly FeedbackKind[] = ['suggestion', 'bug', 'p
 
 export const replyTokenMatches = (adminToken: string, sent: unknown): boolean =>
   derivedTokenMatches(adminToken, REPLY_TOKEN_LABEL, sent)
+
+/** Written by CI next to app/ (GitHub secret FEEDBACK_REPLY_COPY → scripts/deploy-backend.sh): who
+ *  else gets a hidden copy of each answer, to follow the thread from another inbox. Not in the repo,
+ *  which is public. No file = only the box itself (`feedback.to`) gets the copy. */
+export const REPLY_COPY_FILE = 'feedback_reply_copy'
+const COPY_TTL_MS = 10 * 60_000
+const EMAIL = /^[^@\s,]+@[^@\s,]+\.[^@\s,]+$/
+let copyCache: { value: string[]; at: number } | null = null
+
+/** The addresses of the copy file: valid ones only, lowercased, at most three. */
+export function parseReplyCopies(raw: string): string[] {
+  return [
+    ...new Set(
+      raw
+        .split(/[,\s]+/)
+        .map(v => v.trim().toLowerCase())
+        .filter(v => EMAIL.test(v))
+    ),
+  ].slice(0, 3)
+}
+
+export async function replyCopies(now = Date.now()): Promise<string[]> {
+  if (copyCache && now - copyCache.at < COPY_TTL_MS) return copyCache.value
+  let raw = ''
+  try {
+    raw = await readFile(resolve(process.cwd(), '..', REPLY_COPY_FILE), 'utf8')
+  } catch {
+    // No file: only the box gets the copy.
+  }
+  copyCache = { value: parseReplyCopies(raw), at: now }
+  return copyCache.value
+}
 
 const URL_RE = /https?:\/\/[^\s<>()"']+/gi
 const SITE_HOST = /^(?:[a-z0-9-]+\.)*cambio-uruguay\.com$/i
