@@ -7,6 +7,10 @@
 // 1280×800 y celular 390×844. Una captura en blanco o de un desafío anti-bot NO reemplaza la anterior.
 // Los bytes van a `hechasenuyshots`; la ficha guarda sólo sus metadatos. Nunca toca el contenido.
 //
+// Antes de todo carga las fichas versionadas en `classes/apps-uy/fichas/` (ver classes/apps-uy/seed.ts):
+// si una no pasa el validador no se carga ninguna. `--seed-only` hace sólo eso y es lo que corre el
+// deploy del backend, para que una ficha sumada por commit esté en línea cuando el deploy termina.
+//
 // Una Chrome por corrida, cerrada en `finally`, con tope de 15 minutos. Sale con 1 si ninguna web
 // contestó (la red o el VPS, no los proyectos). `--dry-run` no escribe; `--only=<slug>` una sola.
 import "./sentry_job";
@@ -23,6 +27,8 @@ import {
   shotHash,
 } from "./classes/apps-uy/capture";
 import type { AppUy, AppUyShotKind, AppUyShotMeta } from "./classes/apps-uy/types";
+import { readSeedFichas } from "./classes/apps-uy/seed";
+import { planUpsert } from "./classes/apps-uy/upsert";
 import { AppUyModel } from "./classes/models/AppUy";
 import { AppUyShotModel } from "./classes/models/AppUyShot";
 import { launchChrome, sleep } from "./classes/rentals/sources/social/chrome";
@@ -49,6 +55,27 @@ async function checkSite(url: string): Promise<{ ok: boolean; status: number; ti
   }
 }
 
+/** Las fichas del repo a la base. false = alguna no pasa el validador y no se cargó ninguna. */
+async function applySeed(dryRun: boolean): Promise<boolean> {
+  const files = readSeedFichas();
+  const bad = files.filter(f => f.errors.length);
+  for (const f of bad) console.error(`[apps-uy] ${f.file}: ${f.errors.join("; ")}`);
+  if (bad.length) {
+    console.error(`[apps-uy] ${bad.length} ficha(s) del repo con errores: no se carga ninguna.`);
+    return false;
+  }
+  const now = new Date().toISOString();
+  for (const { input } of files) {
+    if (!input) continue;
+    const existing = await AppUyModel.findOne({ slug: input.slug }, { _id: 0 }).lean<AppUy>();
+    const { doc, changed } = planUpsert(existing, input, now, "repo");
+    if (!changed.length) continue;
+    console.log(`[apps-uy] ficha del repo ${input.slug}: ${changed.join(", ")}${dryRun ? " (dry-run)" : ""}`);
+    if (!dryRun) await AppUyModel.replaceOne({ slug: input.slug }, doc, { upsert: true });
+  }
+  return true;
+}
+
 async function main(): Promise<number> {
   const dryRun = process.argv.includes("--dry-run");
   const only = process.argv.find(a => a.startsWith("--only="))?.slice("--only=".length);
@@ -56,6 +83,8 @@ async function main(): Promise<number> {
     console.error("[apps-uy] APP_MONGO_URI no está: las fichas viven en la base del app.");
     return 1;
   }
+  const seeded = await applySeed(dryRun);
+  if (process.argv.includes("--seed-only")) return seeded ? 0 : 1;
   const started = Date.now();
   const filter: Record<string, unknown> = { status: "published" };
   if (only) filter.slug = only;
