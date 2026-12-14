@@ -27,7 +27,7 @@ export const replyTokenMatches = (adminToken: string, sent: unknown): boolean =>
  *  which is public. No file = only the box itself (`feedback.to`) gets the copy. */
 export const REPLY_COPY_FILE = 'feedback_reply_copy'
 const COPY_TTL_MS = 10 * 60_000
-const EMAIL = /^[^@\s,]+@[^@\s,]+\.[^@\s,]+$/
+const EMAIL = /^[^@\s,]+@[^@\s,.]+(?:\.[^@\s,.]+)+$/
 let copyCache: { value: string[]; at: number } | null = null
 
 /** The addresses of the copy file: valid ones only, lowercased, at most three. */
