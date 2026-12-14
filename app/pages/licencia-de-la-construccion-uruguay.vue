@@ -34,7 +34,12 @@
               >, en cualquier red de cobranza o directo en tu cuenta si cobrás por banco o dinero
               electrónico. Los recibos se ven desde el {{ editionReceiptsDay }} con Usuario personal
               BPS.
-              <a :href="edition.sourceUrl" class="cu-link" target="_blank" rel="noopener noreferrer">
+              <a
+                :href="edition.sourceUrl"
+                class="cu-link"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 Anuncio del BPS
               </a>
             </VAlert>
