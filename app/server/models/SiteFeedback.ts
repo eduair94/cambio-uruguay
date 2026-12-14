@@ -11,6 +11,9 @@ export interface SiteFeedbackDoc extends FeedbackRecord {
   _id: mongoose.Types.ObjectId
   userAgent: string | null
   emailed: boolean
+  /** When the owner's answer went out (server/api/site-feedback-reply.post.ts), and its text. */
+  repliedAt: Date | null
+  replyText: string | null
   createdAt: Date
   updatedAt: Date
 }
@@ -27,6 +30,8 @@ const schema = new Schema<SiteFeedbackDoc>(
     userAgent: { type: String, default: null },
     clientId: { type: String, default: null },
     emailed: { type: Boolean, default: false },
+    repliedAt: { type: Date, default: null },
+    replyText: { type: String, default: null },
   },
   { timestamps: true, minimize: false, collection: 'sitefeedbacks' }
 )
