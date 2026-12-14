@@ -27,8 +27,7 @@ import {
   shotHash,
 } from "./classes/apps-uy/capture";
 import type { AppUy, AppUyShotKind, AppUyShotMeta } from "./classes/apps-uy/types";
-import { readSeedFichas } from "./classes/apps-uy/seed";
-import { planUpsert } from "./classes/apps-uy/upsert";
+import { planSeedWrite, readSeedFichas } from "./classes/apps-uy/seed";
 import { AppUyModel } from "./classes/models/AppUy";
 import { AppUyShotModel } from "./classes/models/AppUyShot";
 import { launchChrome, sleep } from "./classes/rentals/sources/social/chrome";
@@ -68,10 +67,15 @@ async function applySeed(dryRun: boolean): Promise<boolean> {
   for (const { input } of files) {
     if (!input) continue;
     const existing = await AppUyModel.findOne({ slug: input.slug }, { _id: 0 }).lean<AppUy>();
-    const { doc, changed } = planUpsert(existing, input, now, "repo");
-    if (!changed.length) continue;
-    console.log(`[apps-uy] ficha del repo ${input.slug}: ${changed.join(", ")}${dryRun ? " (dry-run)" : ""}`);
-    if (!dryRun) await AppUyModel.replaceOne({ slug: input.slug }, doc, { upsert: true });
+    const write = planSeedWrite(existing, input, now);
+    if (!write) continue;
+    if (!dryRun) {
+      const applied = write.kind === "replace"
+        ? (await AppUyModel.replaceOne(write.filter, write.doc)).matchedCount
+        : (await AppUyModel.updateOne(write.filter, { $setOnInsert: write.doc }, { upsert: true })).upsertedCount;
+      if (!applied) continue;
+    }
+    console.log(`[apps-uy] ficha del repo ${input.slug}: ${write.changed.join(", ")}${dryRun ? " (dry-run)" : ""}`);
   }
   return true;
 }
