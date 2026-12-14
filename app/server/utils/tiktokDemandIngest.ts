@@ -4,7 +4,7 @@
 // The token is DERIVED from the app's admin token (the precedent is the proof-of-work key in
 // proofOfWork.ts): no new variable on the server, and the box that holds it can only post TikTok
 // readings, never call an admin route. Rotating NUXT_API_ADMIN_TOKEN rotates it too.
-import { createHmac, timingSafeEqual } from 'node:crypto'
+import { derivedToken, derivedTokenMatches } from './derivedToken'
 
 export const INGEST_TOKEN_LABEL = 'cambio-uruguay/tiktok-demand-ingest/v1'
 export const MAX_VIDEOS_PER_POST = 100
@@ -13,17 +13,11 @@ const ID = /^\d{15,25}$/
 const HANDLE = /^[\w.-]{1,80}$/
 const STATUSES = new Set(['ok', 'none', 'expired', 'unread'])
 
-export function ingestToken(adminToken: string): string | null {
-  return adminToken
-    ? createHmac('sha256', adminToken).update(INGEST_TOKEN_LABEL).digest('hex')
-    : null
-}
+export const ingestToken = (adminToken: string): string | null =>
+  derivedToken(adminToken, INGEST_TOKEN_LABEL)
 
-export function ingestTokenMatches(adminToken: string, sent: unknown): boolean {
-  const expected = ingestToken(adminToken)
-  if (!expected || typeof sent !== 'string' || sent.length !== expected.length) return false
-  return timingSafeEqual(Buffer.from(sent), Buffer.from(expected))
-}
+export const ingestTokenMatches = (adminToken: string, sent: unknown): boolean =>
+  derivedTokenMatches(adminToken, INGEST_TOKEN_LABEL, sent)
 
 export interface IngestVideo {
   videoId: string

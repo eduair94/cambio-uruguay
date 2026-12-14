@@ -47,6 +47,8 @@ export interface SendMailOptions {
   messageId?: string
   /** Where a reply goes (e.g. the person who left feedback), instead of the no-reply sender. */
   replyTo?: string
+  /** A hidden copy (the owner's record of an answer sent from the site). */
+  bcc?: string
   /** Files sent along (the screenshots of a detailed review). */
   attachments?: Array<{ filename: string; content: Buffer; contentType: string }>
 }
@@ -67,6 +69,7 @@ export async function sendMail(opts: SendMailOptions): Promise<void> {
     headers,
     ...(opts.messageId ? { messageId: opts.messageId } : {}),
     ...(opts.replyTo ? { replyTo: opts.replyTo } : {}),
+    ...(opts.bcc ? { bcc: opts.bcc } : {}),
     ...(opts.attachments?.length ? { attachments: opts.attachments } : {}),
   })
 }

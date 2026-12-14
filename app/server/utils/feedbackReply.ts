@@ -1,0 +1,95 @@
+// The answer to someone who left a message in the suggestion box (utils/siteFeedback.ts) and an
+// address to be answered at, sent from the site's own domain by /api/site-feedback-reply.
+//
+// Who calls it: the owner's daily task on the OMEN 15, after it reads the suggestion, acts on it
+// and writes the answer. That box holds a token derived from the admin token (derivedToken.ts)
+// that can do exactly this: answer, once, a message that is already stored, at the address the
+// person left. It cannot choose the recipient, write HTML or link outside the site, so a stolen
+// token sends at most one short plain note to each person who asked for an answer.
+import { renderEmail, type EmailInline } from '../../utils/emailTemplate'
+import type { FeedbackKind } from '../../utils/siteFeedback'
+import { derivedTokenMatches } from './derivedToken'
+
+export const REPLY_TOKEN_LABEL = 'cambio-uruguay/feedback-reply/v1'
+export const REPLY_MIN = 40
+export const REPLY_MAX = 1500
+/** An answer after two months reads as spam; past it the message is closed without one. */
+export const REPLY_MAX_AGE_DAYS = 60
+export const REPLYABLE_KINDS: readonly FeedbackKind[] = ['suggestion', 'bug', 'praise']
+
+export const replyTokenMatches = (adminToken: string, sent: unknown): boolean =>
+  derivedTokenMatches(adminToken, REPLY_TOKEN_LABEL, sent)
+
+const URL_RE = /https?:\/\/[^\s<>()"']+/gi
+const SITE_HOST = /^(?:[a-z0-9-]+\.)*cambio-uruguay\.com$/i
+
+function siteUrl(raw: string): boolean {
+  try {
+    const url = new URL(raw)
+    return url.protocol === 'https:' && SITE_HOST.test(url.hostname)
+  } catch {
+    return false
+  }
+}
+
+/** The answer as written, or why it cannot be sent. */
+export function checkReply(raw: unknown): { text: string } | { error: string } {
+  if (typeof raw !== 'string') return { error: 'text' }
+  const text = raw.replace(/\r\n?/g, '\n').trim()
+  if (text.length < REPLY_MIN || text.length > REPLY_MAX) return { error: 'length' }
+  if (/<\/?[a-z!]/i.test(text)) return { error: 'html' }
+  if ((text.match(URL_RE) ?? []).some(url => !siteUrl(url))) return { error: 'link' }
+  // A bare domain ("visitá ejemplo.com") is a link in most mail clients too.
+  if (/\bwww\.(?!cambio-uruguay\.com)/i.test(text)) return { error: 'link' }
+  return { text }
+}
+
+/** Plain text with its site links made clickable; everything else stays text (and is escaped). */
+export function linkify(text: string): EmailInline[] {
+  const parts: EmailInline[] = []
+  let last = 0
+  for (const match of text.matchAll(URL_RE)) {
+    const url = match[0].replace(/[.,;:!?]+$/, '')
+    const at = match.index ?? 0
+    if (at > last) parts.push(text.slice(last, at))
+    parts.push(siteUrl(url) ? { text: url, href: url } : url)
+    last = at + url.length
+  }
+  if (last < text.length) parts.push(text.slice(last))
+  return parts
+}
+
+const WHAT: Record<string, string> = {
+  suggestion: 'tu sugerencia',
+  bug: 'el error que nos avisaste',
+  praise: 'tu comentario',
+}
+
+export function replyEmail(
+  record: { kind: FeedbackKind; message: string; createdAt: Date },
+  reply: string
+): { subject: string; text: string; html: string } {
+  const what = WHAT[record.kind] ?? 'tu mensaje'
+  const day = record.createdAt.toLocaleDateString('es-UY', {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'America/Montevideo',
+  })
+  const subject = `Re: ${what} en Cambio Uruguay`
+  const { html, text } = renderEmail({
+    lang: 'es',
+    preheader: reply.replace(/\s+/g, ' ').slice(0, 140),
+    title: `Sobre ${what}`,
+    blocks: [
+      { type: 'paragraph', content: linkify(reply), preserveLines: true },
+      { type: 'divider' },
+      { type: 'paragraph', tone: 'muted', content: `Lo que nos escribiste el ${day}:` },
+      { type: 'paragraph', tone: 'muted', content: record.message, preserveLines: true },
+    ],
+    footer: {
+      reason:
+        'Te escribimos porque dejaste tu correo en el buzón de opiniones de cambio-uruguay.com para que te respondiéramos. Si contestás este correo, nos llega.',
+    },
+  })
+  return { subject, text, html }
+}
