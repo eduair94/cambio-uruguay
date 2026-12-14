@@ -4,6 +4,7 @@ import {
   AUC_COMPONENTS,
   AUC_TOTAL_RATE,
   AUC_WAGE_CHARGES_RATE,
+  CONSTRUCTION_CURRENT_EDITION,
   CONSTRUCTION_FAQ,
   CONSTRUCTION_PATH,
   CONSTRUCTION_PAYOUTS,
@@ -12,6 +13,7 @@ import {
   DECEMBER_LICENCIA_CAP_DAYS,
   POSTPONEMENT_RULES,
   aguinaldoTrancheFor,
+  constructionDayLabel,
   licenciaSplit,
 } from '../../utils/constructionWages'
 
@@ -160,5 +162,38 @@ describe('el contrato de contenido de la página', () => {
   it('no repite una pregunta del FAQ', () => {
     const questions = CONSTRUCTION_FAQ.map(faq => faq.question)
     expect(new Set(questions).size).toBe(questions.length)
+  })
+})
+
+describe('la edición de diciembre de 2026', () => {
+  // El BPS anunció el 10/12/2026 el pago desde el 15 de diciembre. Hasta ese día la página decía
+  // «la de 2026 no está publicada»; mantenerlo después del anuncio es contestar mal la consulta que
+  // más impresiones trae en diciembre («cuándo se cobra el aguinaldo de la construcción 2026»).
+  it('publica el día del anuncio del BPS y no lo sigue listando como no publicado', () => {
+    expect(CONSTRUCTION_CURRENT_EDITION.payFrom).toBe('2026-12-15')
+    expect(CONSTRUCTION_CURRENT_EDITION.receiptsFrom).toBe('2026-12-13')
+    expect(CONSTRUCTION_UNPUBLISHED.map(item => item.id)).not.toContain('fecha-exacta')
+  })
+
+  it('apunta a una fila del calendario y a una fuente citada', () => {
+    expect(CONSTRUCTION_PAYOUTS.map(p => p.id)).toContain(CONSTRUCTION_CURRENT_EDITION.payoutId)
+    expect(CONSTRUCTION_SOURCES.map(s => s.url)).toContain(CONSTRUCTION_CURRENT_EDITION.sourceUrl)
+    expect(
+      CONSTRUCTION_CURRENT_EDITION.announcedAt <= CONSTRUCTION_CURRENT_EDITION.receiptsFrom
+    ).toBe(true)
+    expect(CONSTRUCTION_CURRENT_EDITION.receiptsFrom <= CONSTRUCTION_CURRENT_EDITION.payFrom).toBe(
+      true
+    )
+  })
+
+  it('escribe el día igual en el servidor y en el navegador', () => {
+    expect(constructionDayLabel('2026-12-15')).toBe('martes 15 de diciembre')
+    expect(constructionDayLabel('2026-12-13', false)).toBe('13 de diciembre')
+    expect(constructionDayLabel('2026-09-01')).toBe('martes 1 de setiembre')
+  })
+
+  it('la pregunta de cuándo cobro ya trae la fecha', () => {
+    const faq = CONSTRUCTION_FAQ.find(item => item.question.startsWith('¿Cuándo cobro'))
+    expect(faq?.answer).toContain(constructionDayLabel(CONSTRUCTION_CURRENT_EDITION.payFrom))
   })
 })

@@ -4923,6 +4923,18 @@
         "cuanto tiempo te sacan la libreta por alcohol"
       ],
       "hypothesis": "Pagina nueva. Medido el 14/12 con grep sobre pages/ y utils/, el sitio no tenia una sola linea sobre manejar con alcohol: ni la Ley 19.360 (alcohol cero), ni la espirometria salvo una frase sobre convenios de multas. En las fiestas es la consulta de transito del momento y el SERP es institucional (IMPO, gub.uy, notas de prensa viejas) sin respuesta directa. La pagina contesta las cuatro cosas que esas fuentes dejan repartidas: el limite de 0,0 g/l para todos (Ley 18.191 art. 45), la multa unificada del codigo 4.2.1 en UR 15 pasada a pesos con la UR del dia, la tabla de suspension por concentracion del Decreto 303/023 art. 4 (6, 8, 10 y 12 meses la primera vez; negarse cae en el tramo mas alto) y lo que casi nadie publica: sin descuento por pronto pago ni rebaja departamental (arts. 3 y 7) y, desde el Decreto 18/026, la libreta no vuelve hasta pagar la multa entera aunque se haya financiado. Mas la contraprueba de sangre del Decreto 285/016 (dos horas, prestador integral). Todo leido el 14/12/2026 en la fuente primaria. Entra al tema de tramites y documentos junto a la libreta de conducir y recibe el enlace de contexto desde /libreta-de-conducir-uruguay. Se mide la porcion de clics del sitio a 28 dias archivados del deploy."
+    },
+    {
+      "id": "licencia-construccion-fecha-diciembre-2026",
+      "shippedOn": "2026-12-14",
+      "routes": ["/licencia-de-la-construccion-uruguay"],
+      "queries": [
+        "aguinaldo de la construccion 2026",
+        "pago de licencia de la construccion 2026",
+        "cuando se cobra el aguinaldo de la construccion",
+        "licencia de la construccion 2026"
+      ],
+      "hypothesis": "Cambio de contenido, no de snippet. Search Console, 28 dias al 13/12/2026: la pagina tuvo 61 clics sobre 7.217 impresiones (CTR 0,8 %, posicion 7,7), y casi todas las consultas que crecen en diciembre preguntan el DIA (cuando se cobra o paga el aguinaldo o la licencia de la construccion 2026), en posiciones 8 a 11 y con cero clics. La pagina contestaba que la fecha de diciembre de 2026 no estaba publicada; el BPS la anuncio el 10/12/2026 (pago desde el martes 15 de diciembre, recibos desde el 13). Se publica arriba del todo con el enlace al anuncio, en la respuesta frecuente de cuando cobro y en la nota de la tabla, y sale de la lista de lo no publicado. Titulo y descripcion no se tocan. Se mide la porcion de clics del sitio a 28 dias archivados del deploy; el pico de busqueda del pago cae dentro de la ventana."
     }
   ]
 }

@@ -174,6 +174,63 @@ export const CONSTRUCTION_PAYOUTS: readonly ConstructionPayout[] = Object.freeze
  */
 export const DECEMBER_LICENCIA_CAP_DAYS = 16
 
+/** La edición del pago que el BPS ya anunció con fecha: lo que la tabla de meses no puede decir. */
+export interface ConstructionEdition {
+  readonly year: number
+  /** Qué fila de `CONSTRUCTION_PAYOUTS` es. */
+  readonly payoutId: string
+  /** Desde qué día se cobra (AAAA-MM-DD). */
+  readonly payFrom: string
+  /** Desde qué día se ven los recibos con Usuario personal BPS (AAAA-MM-DD). */
+  readonly receiptsFrom: string
+  /** El día en que el BPS lo publicó (AAAA-MM-DD). */
+  readonly announcedAt: string
+  readonly sourceUrl: string
+}
+
+/**
+ * El pago de diciembre de 2026, tal como lo anunció el BPS el 10/12/2026: «Desde el 15 de diciembre
+ * estará disponible el pago de la licencia, salario vacacional y aguinaldo de la construcción», con
+ * los recibos «a partir del 13 de diciembre». Hasta ese día la página decía que la fecha no estaba
+ * publicada, y era verdad; desde ese día es la respuesta a «¿cuándo se cobra el aguinaldo de la
+ * construcción 2026?», que buscan cientos de personas por semana en diciembre. La duración de la
+ * licencia de la industria que sale en prensa NO va acá: no está en la novedad del BPS.
+ */
+export const CONSTRUCTION_CURRENT_EDITION: ConstructionEdition = Object.freeze({
+  year: 2026,
+  payoutId: 'diciembre',
+  payFrom: '2026-12-15',
+  receiptsFrom: '2026-12-13',
+  announcedAt: '2026-12-10',
+  sourceUrl: 'https://www.bps.gub.uy/24893/pago-de-licencia-y-aguinaldo-de-la-construccion.html',
+})
+
+const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
+const MONTH_NAMES = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'setiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+]
+
+/**
+ * «martes 15 de diciembre» a partir de «2026-12-15», sin `toLocaleDateString`: el servidor y el
+ * navegador tienen que escribir lo mismo, o la hidratación avisa de un desajuste.
+ */
+export function constructionDayLabel(iso: string, withWeekday = true): string {
+  const date = new Date(`${iso}T12:00:00Z`)
+  const day = `${date.getUTCDate()} de ${MONTH_NAMES[date.getUTCMonth()]}`
+  return withWeekday ? `${WEEKDAYS[date.getUTCDay()]} ${day}` : day
+}
+
 export interface LicenciaSplit {
   /** Días que se pagan en diciembre. */
   readonly december: number
@@ -336,17 +393,13 @@ export interface UnpublishedItem {
 }
 
 /**
- * Cuatro cifras que se buscaron y no se publican.
+ * Tres cifras que se buscaron y no se publican. La cuarta, el día exacto del pago de diciembre de
+ * 2026, salió el 10/12/2026 y pasó a `CONSTRUCTION_CURRENT_EDITION`.
  *
  * La regla del repo: un número sin fuente vigente que citar no entra, y se dice por qué en la
  * propia página en vez de dejar el hueco sin explicar.
  */
 export const CONSTRUCTION_UNPUBLISHED: readonly UnpublishedItem[] = Object.freeze([
-  {
-    id: 'fecha-exacta',
-    question: '¿Qué día exacto de diciembre de 2026 paga el BPS?',
-    why: 'El BPS lo anuncia por edición, no por norma: la última fecha documentada es la de diciembre de 2025 y la de 2026 no está publicada al día de esta verificación. Poner un día acá sería inventarlo, así que va el mes.',
-  },
   {
     id: 'semana-de-turismo',
     question: '¿Qué fechas son la Semana de Turismo del año que viene?',
@@ -382,7 +435,7 @@ export const CONSTRUCTION_FAQ: readonly ConstructionFaq[] = Object.freeze([
   {
     question: '¿Cuándo cobro la licencia y el salario vacacional?',
     answer:
-      'En dos pagos. En diciembre, junto con la segunda parte del aguinaldo, con un tope de 16 días de licencia. Los días que pasen de 16 se cobran en Semana de Turismo, junto con la licencia por antigüedad.',
+      'En dos pagos. En diciembre, junto con la segunda parte del aguinaldo, con un tope de 16 días de licencia: en 2026 el BPS lo paga desde el martes 15 de diciembre. Los días que pasen de 16 se cobran en Semana de Turismo, junto con la licencia por antigüedad.',
   },
   {
     question: 'Trabajé en setiembre, ¿cuándo me viene ese aguinaldo?',
@@ -416,7 +469,7 @@ export interface ConstructionSource {
   readonly url: string
 }
 
-/** Las cinco fuentes, todas oficiales: tres fichas del BPS y dos normas en IMPO. */
+/** Las fuentes, todas oficiales: cuatro páginas del BPS y tres normas en IMPO. */
 export const CONSTRUCTION_SOURCES: readonly ConstructionSource[] = Object.freeze([
   {
     label: 'BPS — Partidas salariales de Construcción (el calendario y los 16 días)',
@@ -429,6 +482,11 @@ export const CONSTRUCTION_SOURCES: readonly ConstructionSource[] = Object.freeze
   {
     label: 'BPS — Pago de licencia a trabajadores de la construcción (medios de cobro y recibos)',
     url: 'https://www.bps.gub.uy/23990/pago-de-licencia-a-trabajadores-de-la-construccion.html',
+  },
+  {
+    label:
+      'BPS — Pago de licencia y aguinaldo de la construcción (10/12/2026: desde el 15 de diciembre, recibos desde el 13)',
+    url: 'https://www.bps.gub.uy/24893/pago-de-licencia-y-aguinaldo-de-la-construccion.html',
   },
   {
     label: 'Decreto-Ley 14.411 (el régimen, su alcance y el pagador del art. 5)',

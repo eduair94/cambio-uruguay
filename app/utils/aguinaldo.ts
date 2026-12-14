@@ -21,8 +21,8 @@
 // normas.
 //
 // LO QUE DELIBERADAMENTE NO SE PUBLICA: ningún monto ni porcentaje de descuento (el aguinaldo es la
-// doceava parte de lo cobrado, un número propio de cada recibo), una fecha de junio 2026 para la
-// construcción (el BPS no la anunció; la última edición documentada es la de diciembre de 2025), y
+// doceava parte de lo cobrado, un número propio de cada recibo), una fecha de la construcción que el
+// BPS no haya anunciado (la vigente es la de diciembre de 2026, anunciada el 10/12/2026), y
 // quién liquida la cuota parte de aguinaldo de un accidentado en el BSE (ninguna fuente primaria lo
 // dice). En cada caso se nombra el organismo y se linkea su página, en vez de inventar la respuesta.
 //
@@ -356,7 +356,7 @@ export const AGUINALDO_CONSTRUCTION = {
   periods:
     'Los períodos no son los del régimen general: en junio el BPS paga la primera parte, que cubre de noviembre del año anterior a abril; en diciembre paga la segunda, de mayo a octubre, junto con el primer período de licencia y salario vacacional (máximo 16 días). No cobran los trabajadores cuyas nóminas no estaban pagas al liquidarse las partidas.',
   lastEdition:
-    'La última edición documentada por el BPS es la de diciembre de 2025: el pago estuvo disponible desde el 12 de diciembre de 2025 en redes de cobranza y en el Edificio Sede, con una liquidación complementaria por nóminas tardías desde el 19 de diciembre. Para junio de 2026 el BPS no publicó una fecha: esta página no la inventa.',
+    'La edición vigente es la de diciembre de 2026: el BPS anunció el 10 de diciembre que el pago está disponible desde el 15 de diciembre de 2026 en cualquier red de cobranza del país y, en Montevideo, en el Edificio Sede; quien cobra por banco o dinero electrónico lo recibe en su cuenta. Los recibos se ven desde el 13 de diciembre con Usuario personal BPS.',
   notFondoSocial:
     'El Fondo Social de la Construcción es otra cosa: un fondo creado por convenio colectivo del grupo 9 (subgrupo 01), homologado por el Decreto 466/008, con aportes propios (patronal 1,2691 % y personal 0,5809 % desde enero de 2014). Su página oficial no menciona el aguinaldo.',
   irpfNote:
@@ -656,8 +656,8 @@ export const AGUINALDO_SOURCES: readonly AguinaldoSource[] = [
   },
   {
     label:
-      'BPS — Pago de licencia y aguinaldo de la construcción: disponible desde el 12 de diciembre de 2025 (última edición publicada)',
-    url: 'https://www.bps.gub.uy/23733/pago-de-licencia-y-aguinaldo-de-la-construccion.html',
+      'BPS — Pago de licencia y aguinaldo de la construcción: disponible desde el 15 de diciembre de 2026 (anuncio del 10/12/2026)',
+    url: 'https://www.bps.gub.uy/24893/pago-de-licencia-y-aguinaldo-de-la-construccion.html',
   },
   {
     label:

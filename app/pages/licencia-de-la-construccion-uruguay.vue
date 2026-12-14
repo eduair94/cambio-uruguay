@@ -21,6 +21,23 @@
               propio, con <strong>tres pagos al año</strong> y un tope de
               {{ DECEMBER_LICENCIA_CAP_DAYS }} días de licencia en diciembre.
             </p>
+            <VAlert
+              class="mt-4"
+              color="primary"
+              density="compact"
+              variant="tonal"
+              icon="mdi-calendar-check"
+              data-testid="construction-edition"
+            >
+              <strong>Diciembre de {{ edition.year }}:</strong> el BPS paga la licencia, el salario
+              vacacional y el aguinaldo desde el <strong>{{ editionPayDay }}</strong
+              >, en cualquier red de cobranza o directo en tu cuenta si cobrás por banco o dinero
+              electrónico. Los recibos se ven desde el {{ editionReceiptsDay }} con Usuario personal
+              BPS.
+              <a :href="edition.sourceUrl" class="cu-link" target="_blank" rel="noopener noreferrer">
+                Anuncio del BPS
+              </a>
+            </VAlert>
             <ShareButtons
               class="mt-4"
               :url="canonicalUrl"
@@ -66,7 +83,7 @@
             </VTable>
             <p class="text-caption text-medium-emphasis constr-note">
               La fecha exacta de cada pago la anuncia el BPS por edición y no está en ninguna norma,
-              así que acá va el mes. El
+              así que en la tabla va el mes; la de diciembre de {{ edition.year }} está arriba. El
               <NuxtLink :to="localePath('/cuando-se-cobra-el-aguinaldo-uruguay')" class="cu-link">
                 aguinaldo del resto del sector privado </NuxtLink
               >tiene otro calendario, fijado por ley y por un decreto cada año.
@@ -368,6 +385,7 @@ import {
   AUC_WAGE_CHARGES_RATE,
   CAJA_PROFESIONALES_RATES,
   CONSTRUCTION_CONDITIONS,
+  CONSTRUCTION_CURRENT_EDITION,
   CONSTRUCTION_FAQ,
   CONSTRUCTION_PATH,
   CONSTRUCTION_PAYMENT_CHANNELS,
@@ -380,6 +398,7 @@ import {
   POSTPONEMENT_NO_SPLIT_NOTE,
   POSTPONEMENT_RULES,
   aguinaldoTrancheFor,
+  constructionDayLabel,
   licenciaSplit,
 } from '~/utils/constructionWages'
 
@@ -456,6 +475,10 @@ const numberFrom = (raw: string): number | null => {
 const split = computed(() => licenciaSplit(numberFrom(daysInput.value)))
 
 const formatRate = (n: number): string => n.toLocaleString('es-UY', { maximumFractionDigits: 1 })
+
+const edition = CONSTRUCTION_CURRENT_EDITION
+const editionPayDay = constructionDayLabel(edition.payFrom)
+const editionReceiptsDay = constructionDayLabel(edition.receiptsFrom, false)
 
 const verifiedDisplay = computed(() =>
   new Date(`${CONSTRUCTION_VERIFIED_AT}T00:00:00Z`).toLocaleDateString('es-UY', {

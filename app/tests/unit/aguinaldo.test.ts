@@ -276,9 +276,9 @@ describe('régimen especial de la construcción', () => {
   })
 
   // La ventana «11 de junio / 14 al 17 de junio» era de la página del BPS de 2021. No se publica
-  // una fecha de junio 2026 que el BPS no anunció; la última edición documentada es dic-2025.
-  it('no publica una ventana de junio inventada: fecha la última edición (diciembre de 2025)', () => {
-    expect(AGUINALDO_CONSTRUCTION.lastEdition).toMatch(/12 de diciembre de 2025/)
+  // una fecha que el BPS no anunció; la edición vigente es la de diciembre de 2026 (anuncio 10/12).
+  it('no publica una ventana de junio inventada: fecha la edición vigente (diciembre de 2026)', () => {
+    expect(AGUINALDO_CONSTRUCTION.lastEdition).toMatch(/15 de diciembre de 2026/)
     expect(ALL_TEXT).not.toMatch(/11 de junio/)
     expect(ALL_TEXT).not.toMatch(/14 al 17 de junio/)
     const urls = AGUINALDO_SOURCES.map(s => s.url)
