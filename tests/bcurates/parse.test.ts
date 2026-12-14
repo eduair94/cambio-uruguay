@@ -31,16 +31,22 @@ describe("parsePeriodo / parseVigenteDesde", () => {
 });
 
 describe("parseBcuText against the real August 2026 document", () => {
-  const { table, problems } = parseBcuText(FIXTURE, BASELINE_TABLE.rows);
+  const { table, problems } = parseBcuText(FIXTURE);
 
   it("parses without complaints", () => {
     expect(problems).toEqual([]);
     expect(table).not.toBeNull();
   });
 
-  it("recovers exactly the six rows the page needs", () => {
-    expect(table!.rows).toHaveLength(6);
-    expect(new Set(table!.rows.map(rowKey)).size).toBe(6);
+  it("recovers exactly the four peso rows the page needs", () => {
+    expect(table!.rows).toHaveLength(4);
+    expect(new Set(table!.rows.map(rowKey)).size).toBe(4);
+  });
+
+  it("serves no dollar row it did not read from the document", () => {
+    // Until 2026-12-14 two USD rows were copied forward from an older period and served under
+    // the new period's label.
+    expect(table!.rows.every((r) => r.currency === "UYU")).toBe(true);
   });
 
   it("passes the Ley 18.212 proof on figures taken from the document", () => {
@@ -72,7 +78,7 @@ describe("parseBcuText against the real August 2026 document", () => {
 
 describe("parseBcuText refuses to guess", () => {
   it("returns null when the capital section is missing", () => {
-    const { table, problems } = parseBcuText("un documento cualquiera sin la tabla", BASELINE_TABLE.rows);
+    const { table, problems } = parseBcuText("un documento cualquiera sin la tabla");
     expect(table).toBeNull();
     expect(problems.join(" ")).toMatch(/capital menor/i);
   });
@@ -83,7 +89,7 @@ describe("parseBcuText refuses to guess", () => {
       /^días 12\.0280%.*$/m,
       "días 12.0280% 20.0415% 34.6270%"
     );
-    const { table } = parseBcuText(broken, BASELINE_TABLE.rows);
+    const { table } = parseBcuText(broken);
     // Either it refuses outright, or the arithmetic proof rejects what it produced.
     if (table) expect(validateTable(table).ok).toBe(false)
     else expect(table).toBeNull()
@@ -91,7 +97,7 @@ describe("parseBcuText refuses to guess", () => {
 
   it("reports the missing effective date instead of inventing one", () => {
     const noDate = FIXTURE.replace(/vigentes a partir del[^\n]*/i, "")
-    const { problems } = parseBcuText(noDate, BASELINE_TABLE.rows)
+    const { problems } = parseBcuText(noDate)
     expect(problems.join(" ")).toMatch(/vigencia/i)
   });
 });

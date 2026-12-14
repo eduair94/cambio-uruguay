@@ -3173,7 +3173,8 @@ const main = async () => {
    *     description: |
    *       La grilla que publica el BCU cada mes (ventana trimestral móvil) para
    *       Familias > Consumo > SIN autorización de descuento, capital menor a 2:000.000 UI.
-   *       Seis filas: pesos y dólares, por tramo de 10.000 UI y por plazo.
+   *       Cuatro filas en pesos, por tramo de 10.000 UI y por plazo. Sin filas en dólares: la
+   *       tabla del BCU no publica tasa de consumo en dólares con ese corte (desde 2026-12-14).
    *
    *       Cada fila trae la tasa media publicada y los dos topes. Los topes se validan contra
    *       la aritmética de la Ley 18.212 (media x 1,55 y x 1,80) antes de almacenarse, así que
@@ -3199,7 +3200,7 @@ const main = async () => {
    *                     properties:
    *                       bracket: { type: string, enum: [menor10kUI, mayor10kUI] }
    *                       cortoPlazo: { type: boolean }
-   *                       currency: { type: string, enum: [UYU, USD] }
+   *                       currency: { type: string, enum: [UYU] }
    *                       media: { type: number, example: 84.47 }
    *                       tope: { type: number, example: 130.9285 }
    *                       topeMora: { type: number, example: 152.046 }
@@ -3212,7 +3213,16 @@ const main = async () => {
    *                       url: { type: string }
    */
   server.getJson("bcu-rates", async (req: Request): Promise<any> => {
-    return await redisCache.getOrSet("bcu-rates", async () => (await loadBcuRates()) ?? baselineBcuRates(), 1800);
+    return await redisCache.getOrSet(
+      "bcu-rates",
+      async () => {
+        const table = (await loadBcuRates()) ?? baselineBcuRates();
+        // A table stored before 2026-12-14 still carries the two dollar rows copied forward from
+        // April–June; the daily job rewrites it, and until then they are not served.
+        return { ...table, rows: table.rows.filter((r) => r.currency === "UYU") };
+      },
+      1800,
+    );
   });
 
   /**

@@ -38,6 +38,17 @@ export interface BcuRatesPayload {
 const EPSILON = 0.0005
 
 /**
+ * The rows the live grid refreshes: the four in pesos. Since 2026-12-14 the backend serves no
+ * dollar rows (it never read them from the BCU PDF: they were copied forward from April–June
+ * 2026, and the August–October table has no consumer cell in dollars). The dollar rows of
+ * `BCU_CAPS` stay as the dated baseline they always were; a live dollar row, if an older backend
+ * still sends one, is ignored rather than trusted.
+ */
+const LIVE_CURRENCY = 'UYU'
+const rowKeyOf = (r: Pick<LiveBcuRow, 'currency' | 'bracket' | 'cortoPlazo'>) =>
+  `${r.currency}|${r.bracket}|${r.cortoPlazo}`
+
+/**
  * UNIT BOUNDARY — the reason this file has a test.
  *
  * The backend stores the grid the way the BCU PRINTS it (84.47 = 84,47 %), because that is what
@@ -93,13 +104,16 @@ export function baselineBcuRates(): BcuRatesPayload {
 
 /**
  * Ley 18.212 derives both caps from the published average, so a table that does not close is a
- * table we did not read correctly. Six rows, all matching to four decimals, is the proof.
+ * table we did not read correctly. The four peso rows, all matching to four decimals, are the proof.
  */
 export function provesOut(rows: LiveBcuRow[] | undefined): boolean {
-  if (!Array.isArray(rows) || rows.length !== BCU_CAPS.length) return false
+  if (!Array.isArray(rows)) return false
+  if (rows.some(r => !r || typeof r !== 'object')) return false
+  const pesos = rows.filter(r => r.currency === LIVE_CURRENCY)
+  const expected = new Set(BCU_CAPS.filter(r => r.currency === LIVE_CURRENCY).map(r => rowKeyOf(r)))
+  if (pesos.length !== expected.size) return false
   const keys = new Set<string>()
-  for (const r of rows) {
-    if (!r || typeof r !== 'object') return false
+  for (const r of pesos) {
     if (
       ![r.media, r.tope, r.topeMora].every(
         n => typeof n === 'number' && Number.isFinite(n) && n > 0
@@ -107,14 +121,13 @@ export function provesOut(rows: LiveBcuRow[] | undefined): boolean {
     ) {
       return false
     }
-    const key = `${r.currency}|${r.bracket}|${r.cortoPlazo}`
+    const key = rowKeyOf(r)
     if (keys.has(key)) return false
     keys.add(key)
     if (Math.abs(r.tope - r.media * (1 + USURY_MARKUP.menor2M)) > EPSILON) return false
     if (Math.abs(r.topeMora - r.media * (1 + USURY_MARKUP.menor2MMora)) > EPSILON) return false
   }
-  // The live table must describe the same six cells the page renders.
-  const expected = new Set(BCU_CAPS.map(r => `${r.currency}|${r.bracket}|${r.cortoPlazo}`))
+  // The live table must describe the same peso cells the page renders.
   for (const k of expected) if (!keys.has(k)) return false
   return true
 }
@@ -125,7 +138,11 @@ export function applyBcuRates(live: LiveBcuRatesResponse | null): BcuRatesPayloa
   if (!/^\d{4}-\d{2}-\d{2}$/.test(live.vigenteDesde ?? '')) return base
   // Never move backwards: the BCU only supersedes forward.
   if (live.vigenteDesde < base.vigenteDesde) return base
-  const rows = live.rows.map(toFraction)
+  // Live peso rows over the baseline, in the baseline's order; dollar rows stay the baseline's.
+  const liveByKey = new Map(
+    live.rows.filter(r => r.currency === LIVE_CURRENCY).map(r => [rowKeyOf(r), toFraction(r)])
+  )
+  const rows = base.rows.map(r => liveByKey.get(rowKeyOf(r)) ?? { ...r })
   // The backend speaks percent, this app speaks fractions. If the conversion did not land in a
   // plausible band, something changed on the other side of the wire — keep the baseline.
   if (!plausibleFractions(rows)) return base

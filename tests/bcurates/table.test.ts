@@ -31,12 +31,12 @@ describe("the verified baseline is internally consistent", () => {
     }
   });
 
-  it("covers both currencies and both brackets", () => {
+  it("covers both brackets and both terms, in pesos only", () => {
     const keys = new Set(BASELINE_TABLE.rows.map(rowKey));
-    expect(keys.size).toBe(6);
+    expect(keys.size).toBe(4);
     expect(keys.has("UYU|menor10kUI|corto")).toBe(true);
     expect(keys.has("UYU|mayor10kUI|largo")).toBe(true);
-    expect(keys.has("USD|menor10kUI|corto")).toBe(true);
+    expect([...keys].some((k) => k.startsWith("USD"))).toBe(false);
   });
 
   it("keeps the small-ticket cap far above the large-ticket one", () => {

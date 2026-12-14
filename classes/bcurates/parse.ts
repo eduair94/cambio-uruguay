@@ -98,14 +98,14 @@ export interface ParseResult {
 }
 
 /**
- * Parse the extracted text into the six rows the page needs.
+ * Parse the extracted text into the four peso rows the page needs.
  *
  * Only the "PARA UN CAPITAL MENOR A 2:000.000 DE UI" bracket is read: a consumer credit card is
  * never above two million UI. The caps are taken from the document (not derived), so that
  * `validateTable` can still prove them against Ley 18.212 afterwards — deriving them here would
  * make that check vacuous.
  */
-export function parseBcuText(text: string, carryUsd: readonly BcuRateRow[]): ParseResult {
+export function parseBcuText(text: string): ParseResult {
   const problems: string[] = [];
 
   const periodo = parsePeriodo(text);
@@ -190,17 +190,11 @@ export function parseBcuText(text: string, carryUsd: readonly BcuRateRow[]): Par
     },
   ];
 
-  // The dollar rows are CARRIED FORWARD, not parsed, and that is deliberate.
-  //
-  // Identifying them from the document is not safely possible: the USD rows have a different
-  // column count from the peso rows (no "con autorización" columns, no ≥10.000 UI split), so
-  // counting from either end is guesswork — and the Ley 18.212 arithmetic cannot break the tie,
-  // because the VIVIENDA cell satisfies it just as well as the consumo one (6,00 × 1,55 = 9,30).
-  // The law proves a cell is valid, never which cell it is.
-  //
-  // Since the page renders only the peso caps, refreshing four of six rows deterministically is
-  // strictly better than refreshing none — and a wrong USD row would be worse than a stale one.
-  rows.push(...carryUsd.filter((r) => r.currency === "USD").map((r) => ({ ...r })));
+  // No dollar rows. Identifying them from the document is not safely possible (different column
+  // count, and the Ley 18.212 arithmetic proves a cell is valid, never WHICH cell it is), and the
+  // August–October 2026 table has no consumer cell in dollars at all. Until 2026-12-14 two dollar
+  // rows were carried forward from the April–June transcription and served under each new
+  // period's label: a stale number presented as current. Not serving them is the honest choice.
 
   return {
     table: {

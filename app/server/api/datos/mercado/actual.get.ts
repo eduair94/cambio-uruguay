@@ -1,6 +1,7 @@
 import type { MarketSeriesDoc } from '../../../../utils/marketSeries'
 import {
   escapeRegex,
+  freshMarketRows,
   marketSnapshotPrefix,
   OPEN_DATA_PAGE,
   openDataEnvelope,
@@ -38,10 +39,9 @@ export default defineEventHandler(async event => {
   } catch {
     openDataError(event, 503, 'datos no disponibles por un momento')
   }
-  const rows = docs
-    .filter(doc => doc.latest && typeof doc.latest.d === 'string')
-    .map(openMarketRow)
-    .sort((a, b) => (b.ultimo.avisos ?? 0) - (a.ultimo.avisos ?? 0))
+  const rows = freshMarketRows(
+    docs.filter(doc => doc.latest && typeof doc.latest.d === 'string').map(openMarketRow)
+  ).sort((a, b) => (b.ultimo.avisos ?? 0) - (a.ultimo.avisos ?? 0))
   const day = rows.reduce<string | null>(
     (latest, row) => (!latest || row.ultimo.fecha > latest ? row.ultimo.fecha : latest),
     null

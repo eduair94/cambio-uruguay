@@ -273,14 +273,18 @@ export function openMarketPoint(point: MarketSeriesPoint): OpenMarketPoint {
 type MarketRowSource = Pick<MarketSeriesDoc, 'key' | 'dims' | 'labels' | 'label' | 'latest'>
 
 export function openMarketRow(doc: MarketRowSource): OpenMarketRow {
+  // `labels` guarda el lugar de alguna observación de la cohorte, también en las de todo el país o
+  // todo un departamento: la cohorte «Uruguay» salía con departamento Montevideo y barrio Cordón.
+  // Un lugar sólo se publica en el ámbito que lo define.
+  const scope = doc.dims.scope
   return {
     clave: doc.key,
     etiqueta: doc.label,
     mercado: doc.dims.vertical,
     moneda: doc.dims.currency,
-    ambito: doc.dims.scope,
-    departamento: doc.labels.department,
-    barrio: doc.labels.neighborhood,
+    ambito: scope,
+    departamento: scope === 'department' || scope === 'neighborhood' ? doc.labels.department : null,
+    barrio: scope === 'neighborhood' ? doc.labels.neighborhood : null,
     tipo: doc.dims.propertyType,
     dormitorios: doc.dims.bedrooms,
     marca: doc.labels.brand,
@@ -289,6 +293,26 @@ export function openMarketRow(doc: MarketRowSource): OpenMarketRow {
     ultimo: openMarketPoint(doc.latest),
     url: marketPageUrl(doc.key),
   }
+}
+
+/**
+ * Días que una cohorte puede quedar sin dato nuevo y seguir en la foto de `/actual`.
+ *
+ * Las series de `marketseries` no se borran: una cohorte que dejó de tener avisos conserva su
+ * último punto para siempre. Las «45 M2 45 M2» del 8/11/2026 (Casasweb metió la superficie en el
+ * barrio) seguían saliendo un mes después como si fueran barrios, y quien lee `/actual` no tiene
+ * cómo distinguir la foto de hoy de una de hace un mes sin mirar cada fecha.
+ */
+export const OPEN_MARKET_STALE_DAYS = 7
+
+/** Sólo las filas cuyo último dato está a menos de `OPEN_MARKET_STALE_DAYS` del más nuevo. */
+export function freshMarketRows<T extends { ultimo: { fecha: string } }>(rows: readonly T[]): T[] {
+  const newest = rows.reduce<string>((max, r) => (r.ultimo.fecha > max ? r.ultimo.fecha : max), '')
+  if (!newest) return [...rows]
+  const cutoff = new Date(`${newest}T00:00:00Z`)
+  cutoff.setUTCDate(cutoff.getUTCDate() - OPEN_MARKET_STALE_DAYS)
+  const floor = cutoff.toISOString().slice(0, 10)
+  return rows.filter(r => r.ultimo.fecha >= floor)
 }
 
 // ── Avisos (búsqueda) ─────────────────────────────────────────────────────────
