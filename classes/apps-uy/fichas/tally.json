@@ -1,0 +1,66 @@
+{
+  "slug": "tally",
+  "status": "published",
+  "name": "Tally",
+  "url": "https://tally.uy/",
+  "platforms": ["web", "android", "ios"],
+  "android": { "id": "com.gerenlo.tally" },
+  "ios": { "id": "6818717164" },
+  "category": "dia-a-dia",
+  "summary": "Divide gastos entre amigos, pareja o la gente con la que compartís casa: anotás quién pagó y te dice a quién pagarle, con la menor cantidad de pagos. Maneja pesos y dólares en el mismo grupo.",
+  "tagline": "para dividir gastos y saber quién le debe a quién",
+  "howItWorks": [
+    {
+      "title": "Creá un grupo",
+      "text": "Armá un grupo para el viaje, la casa o la pareja y compartí el enlace con los demás."
+    },
+    {
+      "title": "Anotá quién pagó",
+      "text": "Cargá cada gasto y elegí cómo se divide: en partes iguales, por montos, por porcentajes o ítem por ítem."
+    },
+    {
+      "title": "Mirá a quién le pagás",
+      "text": "Tally calcula la menor cantidad de pagos para saldar las cuentas y te dice a quién pagarle."
+    },
+    {
+      "title": "Seguí desde cualquier lado",
+      "text": "La misma cuenta funciona en iPhone, en Android y en el navegador."
+    }
+  ],
+  "features": [
+    "Gastos divididos en partes iguales, por montos, por porcentajes o ítem por ítem.",
+    "Pesos y dólares en un mismo grupo.",
+    "Calcula la menor cantidad de pagos para saldar las deudas del grupo.",
+    "Tus gastos personales junto a los compartidos.",
+    "Recordatorios semanales e importación desde Splitwise.",
+    "Con Premium: carga por foto de la factura, gastos fijos automáticos, objetivos y análisis del mes."
+  ],
+  "audience": "Para quien comparte gastos seguido: un viaje con amigos, la pareja o una casa con compañeros.",
+  "price": "Gratis para empezar; Tally Premium es una suscripción mensual que el App Store de Uruguay lista a USD 1,99.",
+  "priceKind": "freemium",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su política de privacidad dice que se opera desde Montevideo, Uruguay, y sus términos se rigen por las leyes de Uruguay.",
+  "originSource": "https://tally.uy/privacy_policy",
+  "faq": [
+    {
+      "q": "¿Tally es gratis?",
+      "a": "Se puede empezar gratis. Algunas funciones, como cargar un gasto con la foto de la factura o el análisis del mes, son de Tally Premium, una suscripción mensual que se paga por Apple o Google."
+    },
+    {
+      "q": "¿Sirve si unos gastos son en pesos y otros en dólares?",
+      "a": "Sí. Su web dice que maneja pesos y dólares en un mismo grupo."
+    },
+    {
+      "q": "¿En qué dispositivos funciona?",
+      "a": "En iPhone, en Android y en el navegador, con la misma cuenta."
+    }
+  ],
+  "sources": [
+    { "label": "Web de Tally", "url": "https://tally.uy/", "readAt": "2026-12-14" },
+    { "label": "Política de privacidad de Tally", "url": "https://tally.uy/privacy_policy", "readAt": "2026-12-14" },
+    { "label": "Términos de uso de Tally", "url": "https://tally.uy/terms_of_use", "readAt": "2026-12-14" },
+    { "label": "Ficha en el App Store", "url": "https://apps.apple.com/uy/app/tally-dividir-gastos/id6818717164", "readAt": "2026-12-14" },
+    { "label": "Ficha en Google Play", "url": "https://play.google.com/store/apps/details?id=com.gerenlo.tally&hl=es&gl=UY", "readAt": "2026-12-14" }
+  ],
+  "verifiedAt": "2026-12-14"
+}
