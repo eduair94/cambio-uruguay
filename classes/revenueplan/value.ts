@@ -651,6 +651,9 @@ export const CONTENIDO_PATHS = new Set([
   // dice de tu sueldo—. Su tema es `sueldo-trabajo-e-impuestos-uruguay`, cuyas vecinas de lectura
   // (`/cuanto-me-tienen-que-pagar-uruguay`, `/salario-vacacional-uruguay`) ya están acá.
   "/salario-real-uruguay",
+  // 2026-12-14: pagina nueva, clasificada en el mismo commit que la publica. Norma sobre un catalogo
+  // fijo (app/utils/drunkDriving.ts); su unica lectura viva es la UR que pasa la multa a pesos.
+  "/multa-por-alcohol-al-volante-uruguay",
 ]);
 
 export function tierOf(bucket: string): Tier {

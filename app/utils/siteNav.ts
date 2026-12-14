@@ -2878,6 +2878,26 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // Tolerancia cero (Ley 19.360), la multa unificada del código 4.2.1 y la tabla de suspensión
+        // por concentración del Decreto 303/023; ninguna página del sitio lo contestaba.
+        to: '/multa-por-alcohol-al-volante-uruguay',
+        labelKey: 'nav.alcoholAlVolante',
+        icon: 'mdi-glass-mug-variant-off',
+        priority: 0.7,
+        changefreq: 'monthly',
+        fresh: true,
+        keywords: [
+          'multa por alcohol al volante uruguay',
+          'multa espirometria positiva',
+          'cuanto es la multa por manejar alcoholizado',
+          'alcohol cero uruguay',
+          'cuanto tiempo te sacan la libreta por alcohol',
+          'negarse a la espirometria',
+          'contraprueba de sangre espirometria',
+          'recuperar libreta suspendida por alcohol',
+        ],
+      },
+      {
         // «cuanto sale la libreta de conducir» se busca como precio y afuera se
         // contesta «depende de tu intendencia». Dejó de depender en 2023: el
         // Congreso de Intendentes y el Sucive unificaron la emisión en UR 1,25,
