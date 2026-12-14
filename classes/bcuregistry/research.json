@@ -108,6 +108,15 @@
       "checkedAt": "2026-12-11",
       "notes": "Publica su pizarra en la web y el 11/12/2026 coincidía con el mercado del día; el sitio la lee desde ese día (origen `val`)."
     },
+    "2558": {
+      "brand": "Indumex",
+      "website": "https://www.indumex.com/",
+      "ratesSource": "web",
+      "ratesUrl": "https://www.indumex.com/",
+      "status": "operating",
+      "checkedAt": "2026-12-14",
+      "notes": "Su página de sucursales (14/12/2026) dice que la atención presencial de Colonia Shopping está suspendida hasta nuevo aviso y que atiende por WhatsApp y correo; el BCU la lista como «cierre temporal». Google Maps sigue mostrando la ficha, sin horario."
+    },
     "2564": {
       "brand": "Delta Servicios Financieros",
       "website": "https://www.delta.uy/",
