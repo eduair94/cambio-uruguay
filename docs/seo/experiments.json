@@ -4935,6 +4935,20 @@
         "licencia de la construccion 2026"
       ],
       "hypothesis": "Cambio de contenido, no de snippet. Search Console, 28 dias al 13/12/2026: la pagina tuvo 61 clics sobre 7.217 impresiones (CTR 0,8 %, posicion 7,7), y casi todas las consultas que crecen en diciembre preguntan el DIA (cuando se cobra o paga el aguinaldo o la licencia de la construccion 2026), en posiciones 8 a 11 y con cero clics. La pagina contestaba que la fecha de diciembre de 2026 no estaba publicada; el BPS la anuncio el 10/12/2026 (pago desde el martes 15 de diciembre, recibos desde el 13). Se publica arriba del todo con el enlace al anuncio, en la respuesta frecuente de cuando cobro y en la nota de la tabla, y sale de la lista de lo no publicado. Titulo y descripcion no se tocan. Se mide la porcion de clics del sitio a 28 dias archivados del deploy; el pico de busqueda del pago cae dentro de la ventana."
+    },
+    {
+      "id": "credencial-civica-guia-nueva",
+      "shippedOn": "2026-12-15",
+      "routes": [
+        "/guias/credencial-civica-uruguay"
+      ],
+      "queries": [
+        "credencial civica",
+        "cuanto sale la credencial civica",
+        "renovacion credencial civica",
+        "perdi la credencial civica"
+      ],
+      "hypothesis": "Guia nueva. El sitio no tenia ninguna pagina sobre como sacar, renovar o trasladar la credencial civica: la palabra solo aparecia en las keywords de /multa-por-no-votar-uruguay. La pagina de resultados es institucional (las fichas de tramite de la Corte Electoral en gub.uy, una por tramite, y su pagina de preguntas frecuentes) y ninguna junta las tres respuestas. La guia junta lo que esas cuatro publicaciones dicen, leidas el 15/12/2026: la primera vez es gratis y obligatoria para quien cumple 18 al 12/5/2030, la renovacion por perdida, robo o deterioro y el traslado cuestan 200 pesos en efectivo, nada se agenda, la renovacion se hace en cualquier oficina y sin denuncia, el periodo de inscripcion y traslados cierra en abril de 2029, la credencial no se entrega en el momento y el comprobante sirve para todo salvo el pasaporte, y quien no voto en mas de dos nacionales seguidas queda excluido y se inscribe de nuevo. Datos fechados en app/utils/credencialCivica.ts con su test. Entra al tema tramites-y-documentos-uruguay y recibe un enlace de contexto desde /multa-por-no-votar-uruguay, cuya ventana de medicion esta cerrada. Se mide como pagina nueva: porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy; sin historia previa, el antes es cero."
     }
   ]
 }

@@ -214,7 +214,11 @@
         credencial, la Junta emite una constancia del pago. Hoy la Corte Electoral además publica un
         <strong>formulario en línea</strong> para pagar y otro para pedir la
         <strong>devolución</strong> de una multa que no correspondía. Lo que no cambia es que
-        <strong>no hay plazo</strong> para pagar y que se debe una multa por cada elección.
+        <strong>no hay plazo</strong> para pagar y que se debe una multa por cada elección. Si la
+        credencial se te perdió, reponerla es otro trámite:
+        <NuxtLink :to="localePath('/guias/credencial-civica-uruguay')" class="cu-link">
+          cuánto sale y cómo se renueva la credencial cívica</NuxtLink
+        >.
       </p>
       <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn
