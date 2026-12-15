@@ -12,6 +12,7 @@ import {
   type AumJubEstado,
 } from '../../utils/aumentoJubilaciones'
 import { renderEmail } from '../../utils/emailTemplate'
+import { TOPIC_CONFIRM_SUBJECT } from '../../utils/topicMessages'
 import type { BuiltEmail, NewsletterLang } from './newsletter'
 
 export const TOPIC_IDS = ['aumento-jubilaciones-2027'] as const
@@ -60,24 +61,21 @@ const TOPIC_NAME: Record<TopicId, Record<NewsletterLang, string>> = {
 
 const CONFIRM: Record<
   NewsletterLang,
-  { subject: string; heading: string; body: string; cta: string; ignore: string }
+  { heading: string; body: string; cta: string; ignore: string }
 > = {
   es: {
-    subject: 'Confirmá el aviso — Cambio Uruguay',
     heading: 'Confirmá el aviso',
     body: 'Confirmá y te escribimos una sola vez cuando salga {topic}. No te suscribe al newsletter.',
     cta: 'Confirmar el aviso',
     ignore: 'Si no fuiste vos, ignorá este correo: sin confirmar no te escribimos.',
   },
   en: {
-    subject: 'Confirm your notice — Cambio Uruguay',
     heading: 'Confirm your notice',
     body: 'Confirm and we will email you once when {topic} is published. This does not subscribe you to the newsletter.',
     cta: 'Confirm the notice',
     ignore: "If this wasn't you, ignore this email: without confirmation we won't write.",
   },
   pt: {
-    subject: 'Confirme o aviso — Cambio Uruguay',
     heading: 'Confirme o aviso',
     body: 'Confirme e escrevemos uma única vez quando sair {topic}. Não inscreve você na newsletter.',
     cta: 'Confirmar o aviso',
@@ -100,7 +98,8 @@ export function buildTopicConfirmEmail(
     cta: { href: confirmUrl, label: C.cta },
     footer: { reason: C.ignore },
   })
-  return { subject: C.subject, html, text }
+  const subjects = TOPIC_CONFIRM_SUBJECT[topic]
+  return { subject: subjects[lang] ?? subjects.es, html, text }
 }
 
 /** El correo del dato. Los números salen del mismo catálogo que la guía. */

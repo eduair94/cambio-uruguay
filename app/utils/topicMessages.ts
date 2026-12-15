@@ -3,14 +3,28 @@
 // siteFeedbackMessages: una clave global tendría que traducirse a máquina a los idiomas extra en
 // el mismo commit, y esos caen a es. Voseo y la voz del sitio.
 
+/** Asunto del correo de confirmación, que el formulario repite para que la persona lo busque. */
+export const TOPIC_CONFIRM_SUBJECT: Record<
+  'aumento-jubilaciones-2027',
+  Record<'es' | 'en' | 'pt', string>
+> = {
+  'aumento-jubilaciones-2027': {
+    es: 'Confirmá tu aviso del aumento de las jubilaciones 2027',
+    en: 'Confirm your notice on the 2027 pension increase',
+    pt: 'Confirme seu aviso do aumento das aposentadorias 2027',
+  },
+}
+
 const es = {
   topic: {
     title: 'Avisame cuando salga la cifra',
     lead: 'Te escribimos una sola vez, el día que se publique. No te suscribe al newsletter.',
     emailLabel: 'Tu correo',
     submit: 'Avisame',
-    sent: 'Listo. Te mandamos un correo para confirmar: sin confirmar no te escribimos.',
-    already: 'Ya pediste este aviso desde este navegador.',
+    sent: 'Listo. Te mandamos un correo a {email} con el asunto «{subject}». Si no llega en unos minutos, mirá en spam o promociones: sin confirmar no te escribimos.',
+    fix: 'Corregir el correo',
+    already:
+      'Ya pediste este aviso desde este navegador. Si no te llegó el correo para confirmarlo, pedilo de nuevo.',
     error: 'No pudimos guardarlo. Revisá el correo y probá de nuevo.',
     confirmed: 'Aviso confirmado: te escribimos cuando salga.',
     unsubscribed: 'Listo, no te escribimos más sobre este tema.',
@@ -48,8 +62,10 @@ const en: typeof es = {
     lead: 'We email you once, the day it is published. This does not subscribe you to the newsletter.',
     emailLabel: 'Your email',
     submit: 'Notify me',
-    sent: 'Done. We sent you an email to confirm: without confirmation we will not write.',
-    already: 'You already asked for this notice from this browser.',
+    sent: 'Done. We sent an email to {email} with the subject “{subject}”. If it does not arrive in a few minutes, check spam or promotions: without confirmation we will not write.',
+    fix: 'Fix the email',
+    already:
+      'You already asked for this notice from this browser. If the confirmation email never arrived, ask again.',
     error: 'We could not save it. Check the email and try again.',
     confirmed: 'Notice confirmed: we will write when it is out.',
     unsubscribed: 'Done, no more emails on this topic.',
@@ -87,8 +103,10 @@ const pt: typeof es = {
     lead: 'Escrevemos uma única vez, no dia em que for publicado. Não inscreve você na newsletter.',
     emailLabel: 'Seu e-mail',
     submit: 'Me avise',
-    sent: 'Pronto. Enviamos um e-mail para confirmar: sem confirmação não escrevemos.',
-    already: 'Você já pediu este aviso neste navegador.',
+    sent: 'Pronto. Enviamos um e-mail para {email} com o assunto “{subject}”. Se não chegar em alguns minutos, veja em spam ou promoções: sem confirmação não escrevemos.',
+    fix: 'Corrigir o e-mail',
+    already:
+      'Você já pediu este aviso neste navegador. Se o e-mail de confirmação não chegou, peça de novo.',
     error: 'Não foi possível salvar. Confira o e-mail e tente de novo.',
     confirmed: 'Aviso confirmado: escrevemos quando sair.',
     unsubscribed: 'Pronto, não escrevemos mais sobre este tema.',
