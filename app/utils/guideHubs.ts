@@ -2080,6 +2080,7 @@ export const guideHubs: readonly GuideHub[] = [
       'casarse-por-civil-uruguay',
       'cuanto-tiempo-guardar-recibos-y-facturas-uruguay',
       'servicios-en-linea-dgi-uruguay',
+      'credencial-civica-uruguay',
     ],
     resources: [
       {
