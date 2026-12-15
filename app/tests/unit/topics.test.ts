@@ -9,6 +9,7 @@ import {
   topicState,
   topicStateToNotify,
 } from '../../server/utils/topics'
+import { TOPIC_CONFIRM_SUBJECT } from '../../utils/topicMessages'
 
 describe('avisos por tema', () => {
   it('sólo acepta los temas de la lista', () => {
@@ -54,6 +55,16 @@ describe('avisos por tema', () => {
     expect(mail.text).toContain('No te suscribe al newsletter')
     expect(mail.html).not.toContain('"<b>')
     expect(mail.html).toContain('&quot;&lt;b&gt;')
+  })
+
+  it('el asunto nombra el tema y es el mismo que el formulario le dice que busque', () => {
+    for (const topic of TOPIC_IDS) {
+      for (const lang of ['es', 'en', 'pt'] as const) {
+        const mail = buildTopicConfirmEmail(topic, lang, 'https://x.test/c')
+        expect(mail.subject).toBe(TOPIC_CONFIRM_SUBJECT[topic][lang])
+        expect(mail.subject).toMatch(/2027/)
+      }
+    }
   })
 
   it('el aviso trae la cifra del estado, la página y la baja', () => {

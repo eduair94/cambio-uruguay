@@ -101,6 +101,11 @@ demás:
    *11/12/2026: el «revisá tu correo» dice que mire en Spam o Promociones. Las tres suscripciones
    pendientes son anteriores a la autenticación del dominio en Brevo (22/11), así que su correo de
    confirmación probablemente nunca llegó; no se reenvió nada.*
+   *15/12/2026: el aviso por tema (`components/TopicSubscribe.vue`) no tenía ese arreglo. Ahora dice
+   a qué dirección salió el correo y con qué asunto, manda a mirar en spam o promociones y ofrece
+   «Corregir el correo» (evento `topic_subscribe_fix`); el asunto nombra el tema
+   (`TOPIC_CONFIRM_SUBJECT`) en vez de un «Confirmá el aviso» genérico. Tiene que subir la
+   proporción de confirmados de «Avisos por tema» en el plan.*
 2. **Un primer paso después de registrarse.** Una cuenta sin una alerta ni nada guardado no vuelve.
    Al crear la cuenta, ofrecer la acción de la página de donde vino (la alerta de esa moneda, la
    búsqueda de alquiler con sus filtros) en un toque. Lo que vuelve es lo que después paga: el 88 %
