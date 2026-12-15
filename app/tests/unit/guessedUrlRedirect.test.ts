@@ -108,6 +108,24 @@ describe('guessedUrlRedirect', () => {
     )
   })
 
+  it('lleva `/autos-usados-uruguay/hasta-<monto>` a la página del tope o al directorio filtrado', () => {
+    // GA4, 2026-11-24: llegó desde chatgpt.com y era un 404.
+    expect(guessedUrlRedirect('/autos-usados-uruguay/hasta-6000', '?utm_source=chatgpt.com')).toBe(
+      '/autos-usados-uruguay/hasta-6000-dolares?utm_source=chatgpt.com'
+    )
+    expect(guessedUrlRedirect('/autos-usados-uruguay/hasta-8000')).toBe(
+      '/autos-usados-uruguay?priceMax=8000'
+    )
+    expect(guessedUrlRedirect('/autos-usados-uruguay/hasta-8000-usd', '?q=1')).toBe(
+      '/autos-usados-uruguay?priceMax=8000&q=1'
+    )
+    expect(guessedUrlRedirect('/pt/autos-usados-uruguay/hasta-10000')).toBe(
+      '/pt/autos-usados-uruguay/hasta-10000-dolares'
+    )
+    // La página real del tope no se toca.
+    expect(guessedUrlRedirect('/autos-usados-uruguay/hasta-6000-dolares')).toBeNull()
+  })
+
   it('no toca rutas canónicas, técnicas ni la raíz', () => {
     for (const path of [
       '/',

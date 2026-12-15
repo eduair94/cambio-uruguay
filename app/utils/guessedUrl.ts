@@ -15,12 +15,17 @@
 //  3. `/alquiler/<departamento>` sin barrio va al directorio filtrado por ese departamento:
 //     `/alquiler/<departamento>/<barrio>` sí existe, y quien borra el barrio de la URL busca eso.
 //  4. `/marca/<slug>` es la ficha de una marca de descuentos sin su directorio delante.
+//  5. `/autos-usados-uruguay/hasta-<monto>` (sin «-dolares»: GA4, 2026-11-24, desde chatgpt.com)
+//     va a la página del tope si el monto es uno de los publicados y, si no, al directorio
+//     filtrado por ese precio máximo, que es lo que la URL pide.
 // Y antes de todo, `/es/...` pierde el prefijo: el español es el idioma sin prefijo, así que
 // `/es/<lo que sea>` era un 404 seguro (GA4, 28 días al 2026-12-10:
 // `/es/equipar-casa-uruguay/productos/cocina`; el mismo destino responde 200 sin el prefijo).
 // Con prefijo de idioma, el destino conserva el prefijo. Rutas técnicas (`/api`, `/_nuxt`, `/__…`)
 // no se tocan nunca.
 
+import { carBudgetPath, parseCarBudget } from './carBudget'
+import { CARS_PATH } from './cars'
 import { slugifyDepartment } from './departments'
 import { LOCALE_PREFIX_RE } from './locales'
 import { RENTAL_DEPARTMENTS } from './rentals'
@@ -120,6 +125,19 @@ export function guessedUrlRedirect(path: string, query = ''): string | null {
 
   const marca = key.match(/^\/marca\/([a-z0-9][a-z0-9-]*)$/)
   if (!target && marca) target = `/descuentos-con-tarjeta-uruguay/marca/${marca[1]}`
+
+  const carBudget = key.match(
+    /^\/autos-usados-uruguay\/hasta-([1-9]\d{2,6})(?:-(?:usd|u\$s|dolares))?$/
+  )
+  if (!target && carBudget) {
+    const budget = parseCarBudget(carBudget[1])
+    if (budget) target = carBudgetPath(budget)
+    else {
+      target = CARS_PATH
+      const params = new URLSearchParams({ priceMax: carBudget[1] }).toString()
+      targetQuery = query ? `?${params}&${query.slice(1)}` : `?${params}`
+    }
+  }
 
   if (!target && cleaned !== rest) target = cleaned
   if (!target) return null
