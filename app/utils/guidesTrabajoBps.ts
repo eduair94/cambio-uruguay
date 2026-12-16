@@ -1658,6 +1658,7 @@ export const trabajoBpsGuides: readonly Guide[] = [
     related: [
       { label: '¿Cuándo me puedo jubilar?', to: '/cuando-me-puedo-jubilar-uruguay' },
       { label: 'Suplemento solidario', to: '/suplemento-solidario-bps' },
+      { label: 'Trabajar estando jubilado', to: '/guias/trabajar-estando-jubilado-uruguay' },
       { label: 'IASS: impuesto a las jubilaciones', to: '/iass-uruguay' },
     ],
     sources: [

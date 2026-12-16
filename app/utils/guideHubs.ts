@@ -1662,6 +1662,7 @@ export const guideHubs: readonly GuideHub[] = [
       'asistente-personal-bps-uruguay',
       'cobrar-jubilacion-uruguaya-desde-el-exterior',
       'jubilacion-parcial-uruguay',
+      'trabajar-estando-jubilado-uruguay',
       'historia-laboral-bps-uruguay',
       'usuario-personal-bps-uruguay',
       'aumento-de-jubilaciones-uruguay',

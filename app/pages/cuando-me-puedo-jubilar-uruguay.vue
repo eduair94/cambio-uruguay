@@ -231,6 +231,16 @@
         El tope por acumulación de pasividades sólo rige para quien acumula más de una pasividad del
         régimen de transición; no es el tope máximo de una jubilación individual.
       </p>
+      <div class="mt-4">
+        <p class="body-text mb-0">
+          Jubilarte no te obliga a dejar de trabajar, pero si volvés a hacerlo el ajuste al mínimo
+          no se mantiene mientras dure la actividad. Los casos, los seis meses para volver a la
+          misma empresa y lo que sumás después están en
+          <NuxtLink :to="localePath('/guias/trabajar-estando-jubilado-uruguay')"
+            >trabajar estando jubilado</NuxtLink
+          >.
+        </p>
+      </div>
     </section>
 
     <!-- Incapacidad -->
