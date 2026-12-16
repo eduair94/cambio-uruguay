@@ -4975,6 +4975,20 @@
         "jubilarse y seguir trabajando como unipersonal"
       ],
       "hypothesis": "Guia nueva. El sitio tenia la jubilacion parcial flexible (/guias/jubilacion-parcial-uruguay), que es un solo caso: el dependiente que recorta horario en su propio trabajo. No tenia el caso de quien YA se jubilo y quiere volver a trabajar, ni el de varios empleos ni el del no dependiente, que la Ley 20.130 habilito desde el 1/8/2023 y el BPS reparte en seis fichas sueltas. La pagina de resultados es institucional (esas fichas del BPS, IMPO y un estudio juridico) y ninguna junta los casos. La guia los junta, leidos el 16/12/2026: se sigue cobrando la jubilacion, a la misma empresa o su grupo economico se vuelve a los 6 meses del cese, el ajuste a minimos no se mantiene mientras se trabaja, el trabajo nuevo no da seguro de paro ni subsidio transitorio por incapacidad parcial, con 2 anios de actividad nueva se puede pedir incluirla en el calculo, las incompatibilidades (incapacidad total, STIP, SEIC, misma naturaleza bonificada, civil sobre civil, salvo docentes), el multiempleo y las dos opciones del no dependiente desde los 65 (jubilarse y seguir con un empleado, o seguir sin aportar con 30 anios reconocidos). Datos fechados en app/utils/trabajarJubilado.ts con su test. Entra al tema de jubilacion y recibe un enlace de contexto desde /cuando-me-puedo-jubilar-uruguay, sin fila abierta. Se mide como pagina nueva: porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy; sin historia previa, el antes es cero."
+    },
+    {
+      "id": "latin-ncap-ensayos-al-dia",
+      "shippedOn": "2026-12-16",
+      "routes": [
+        "/latin-ncap-uruguay"
+      ],
+      "queries": [
+        "latin ncap uruguay",
+        "latin ncap chery tiggo 2",
+        "latin ncap nissan kicks",
+        "cuantas estrellas tiene mi auto"
+      ],
+      "hypothesis": "La pagina perdia clics y su tabla tenia la vigencia del 24/9/2026. Latin NCAP mudo su sitio a direcciones sin numero: las viejas redirigen, salvo la del Nissan Nuevo Kicks 2025 (id 194), que daba 404, y la de ese ensayo ahora es otra. Ademas publico en 2026 el Chery Tiggo 2 / Tiggo 2 Pro con 0 de 5, un modelo que el sitio listaba entre los que se venden aca SIN ningun ensayo. Se re-verificaron hoy los 124 ensayos uno por uno contra su pagina oficial (estrellas, ano y, en los protocolos viejos, adulto y nino): todos coinciden salvo el enlace del Kicks. Se arregla ese enlace, entra el Tiggo 2 y la fecha de verificacion pasa al 16/12/2026; el titulo y la descripcion se calculan de la tabla, asi que pasan solos de 61 a 62 modelos. No se suman modelos que la tabla no tenia (Fastback, Kardian, Taos, Baleno): la lista sigue siendo la del asesor de compra. Se espera que la pagina recupere clics de las consultas por modelo, que son las que una tabla vieja pierde."
     }
   ]
 }

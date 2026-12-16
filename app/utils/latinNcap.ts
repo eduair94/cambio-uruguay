@@ -1,6 +1,6 @@
 // Resultados de Latin NCAP para los modelos del asesor de compra (/que-auto-comprar-uruguay).
 //
-// Verificados uno por uno en latinncap.com el 2026-09-24: cada estrella sale de la página del
+// Verificados uno por uno en latinncap.com el 2026-12-16: cada estrella sale de la página del
 // resultado y coincide con los datos del propio sitio. Quedaron afuera los resultados cuyo nombre
 // coincide pero cuyo auto no es el que se vende acá (el Vento hecho en India, el Sentra B13, el
 // Dolphin Plus para el Dolphin).
@@ -10,11 +10,12 @@
 // el asesor no la usa para puntuar ni asigna un ensayo al año recomendado: la muestra como lo que es,
 // la lista de ensayos del modelo, y la persona confirma cuál corresponde al auto que mira.
 //
-// Modelos sin ningún ensayo (13): chevrolet-s10, chevrolet-spin, peugeot-partner, volkswagen-saveiro, volkswagen-voyage, suzuki-alto-800, suzuki-vitara, renault-oroch, citroen-c4-cactus, jeep-compass, chery-tiggo-2, jac-s2, byd-dolphin-mini.
+// Modelos sin ningún ensayo (12): chevrolet-s10, chevrolet-spin, peugeot-partner, volkswagen-saveiro, volkswagen-voyage, suzuki-alto-800, suzuki-vitara, renault-oroch, citroen-c4-cactus, jeep-compass, jac-s2, byd-dolphin-mini.
 import type { LatinNcapEntry } from './carAdvisorFigures'
 
 // prettier-ignore
 export const LATIN_NCAP: readonly LatinNcapEntry[] = [
+  { marketSlug: 'chery-tiggo-2', testedName: 'Chery - Chirey Tiggo 2 / Tiggo 2 Pro / Tiggo 2 Pro Max + 4 Airbags', testYear: 2026, protocol: '2020+', adultStars: null, childStars: null, stars: 0, url: 'https://www.latinncap.com/es/resultado/chery-chirey-tiggo-2-tiggo-2-pro-tiggo-2-pro-max-4-airbags' },
   { marketSlug: 'chevrolet-celta', testedName: 'Chevrolet Celta - NO Airbags', testYear: 2011, protocol: '2010-2015', adultStars: 1, childStars: 2, stars: null, url: 'https://www.latinncap.com/es/resultado/11/chevrolet-celta-no-airbags' },
   { marketSlug: 'chevrolet-corsa', testedName: 'Chevrolet Corsa Classic - NO Airbags', testYear: 2011, protocol: '2010-2015', adultStars: 1, childStars: 1, stars: null, url: 'https://www.latinncap.com/es/resultado/13/chevrolet-corsa-classic-no-airbags' },
   { marketSlug: 'chevrolet-cruze', testedName: 'Chevrolet Cruze + 6 Airbags (desde 21/05/2019) VIN 8AGBB69S0LR100117', testYear: 2019, protocol: '2016-2019', adultStars: 5, childStars: 4, stars: null, url: 'https://www.latinncap.com/es/resultado/126/chevrolet-cruze-+-6-airbags-desde-21052019-vin-8agbb69s0lr100117' },
@@ -75,7 +76,7 @@ export const LATIN_NCAP: readonly LatinNcapEntry[] = [
   { marketSlug: 'kia-sportage', testedName: 'Kia Sportage + 6 Airbags', testYear: 2022, protocol: '2020+', adultStars: null, childStars: null, stars: 3, url: 'https://www.latinncap.com/es/resultado/175/kia-sportage-+-6-airbags' },
   { marketSlug: 'kia-sportage', testedName: 'Kia Sportage + 2 Airbags', testYear: 2021, protocol: '2020+', adultStars: null, childStars: null, stars: 0, url: 'https://www.latinncap.com/es/resultado/158/kia-sportage-+-2-airbags' },
   { marketSlug: 'nissan-frontier', testedName: 'Nissan Frontier / NP300 Navara (double cabs) + 2 Airbags', testYear: 2019, protocol: '2016-2019', adultStars: 4, childStars: 4, stars: null, url: 'https://www.latinncap.com/es/resultado/127/nissan-frontier--np300-navara-double-cabs-+-2-airbags' },
-  { marketSlug: 'nissan-kicks', testedName: 'Nissan Nuevo Kicks + 6 Airbags', testYear: 2025, protocol: '2020+', adultStars: null, childStars: null, stars: 5, url: 'https://www.latinncap.com/es/resultado/194/nissan-nuevo-kicks-+-6-airbags' },
+  { marketSlug: 'nissan-kicks', testedName: 'Nissan Nuevo Kicks + 6 Airbags', testYear: 2025, protocol: '2020+', adultStars: null, childStars: null, stars: 5, url: 'https://www.latinncap.com/es/resultado/nissan-nuevo-kicks-6-airbags-2025' },
   { marketSlug: 'nissan-kicks', testedName: 'Nissan Kicks + 2 Airbags', testYear: 2017, protocol: '2016-2019', adultStars: 4, childStars: 4, stars: null, url: 'https://www.latinncap.com/es/resultado/100/nissan-kicks-+-2-airbags' },
   { marketSlug: 'nissan-march', testedName: 'Nissan March + 2 Airbags', testYear: 2018, protocol: '2016-2019', adultStars: 1, childStars: 2, stars: null, url: 'https://www.latinncap.com/es/resultado/109/nissan-march-+-2-airbags' },
   { marketSlug: 'nissan-march', testedName: 'Nissan March + 2 Airbags', testYear: 2016, protocol: '2010-2015', adultStars: 3, childStars: 1, stars: null, url: 'https://www.latinncap.com/es/resultado/85/nissan-march-+-2-airbags' },
