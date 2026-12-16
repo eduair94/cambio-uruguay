@@ -4961,6 +4961,20 @@
         "licencia por fallecimiento de abuelo uruguay"
       ],
       "hypothesis": "Cambio de snippet. Search Console, 28 dias al 14/12/2026: la pagina tuvo 19 clics sobre 5.893 impresiones (CTR 0,3 %, posicion 8,2) y nunca tuvo fila en este libro. Las consultas que la traen preguntan por el DUELO con las palabras de quien busca: licencia por duelo uruguay (116 impresiones, posicion 9,8), dias por fallecimiento de familiar en uruguay (97) y si los dias de luto son pagos (76, posicion 4,5), mas las variantes por abuelo. El titulo decia Licencias especiales, que es el nombre de la ley y no lo que se escribe, y la descripcion gastaba la mitad en matrimonio y estudio. Titulo nuevo: Licencia por duelo en Uruguay: dias pagos. Descripcion nueva: los 3 dias habiles pagos por los ocho parentescos del art. 7 y el negativo que nadie contesta (abuelos, tios y suegros no tienen). El contenido no cambia. Se mide la porcion de clics del sitio a 28 dias archivados del deploy."
+    },
+    {
+      "id": "trabajar-estando-jubilado-guia-nueva",
+      "shippedOn": "2026-12-16",
+      "routes": [
+        "/guias/trabajar-estando-jubilado-uruguay"
+      ],
+      "queries": [
+        "trabajar estando jubilado uruguay",
+        "jubilado puede trabajar bps",
+        "volver a trabajar jubilado uruguay",
+        "jubilarse y seguir trabajando como unipersonal"
+      ],
+      "hypothesis": "Guia nueva. El sitio tenia la jubilacion parcial flexible (/guias/jubilacion-parcial-uruguay), que es un solo caso: el dependiente que recorta horario en su propio trabajo. No tenia el caso de quien YA se jubilo y quiere volver a trabajar, ni el de varios empleos ni el del no dependiente, que la Ley 20.130 habilito desde el 1/8/2023 y el BPS reparte en seis fichas sueltas. La pagina de resultados es institucional (esas fichas del BPS, IMPO y un estudio juridico) y ninguna junta los casos. La guia los junta, leidos el 16/12/2026: se sigue cobrando la jubilacion, a la misma empresa o su grupo economico se vuelve a los 6 meses del cese, el ajuste a minimos no se mantiene mientras se trabaja, el trabajo nuevo no da seguro de paro ni subsidio transitorio por incapacidad parcial, con 2 anios de actividad nueva se puede pedir incluirla en el calculo, las incompatibilidades (incapacidad total, STIP, SEIC, misma naturaleza bonificada, civil sobre civil, salvo docentes), el multiempleo y las dos opciones del no dependiente desde los 65 (jubilarse y seguir con un empleado, o seguir sin aportar con 30 anios reconocidos). Datos fechados en app/utils/trabajarJubilado.ts con su test. Entra al tema de jubilacion y recibe un enlace de contexto desde /cuando-me-puedo-jubilar-uruguay, sin fila abierta. Se mide como pagina nueva: porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy; sin historia previa, el antes es cero."
     }
   ]
 }

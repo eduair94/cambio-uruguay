@@ -141,11 +141,10 @@ const GUIAS_SIN_ENLACE = [
   'proyeccion-dolar-uruguay-se-puede-predecir',
   'saldo-a-favor-tarjeta-de-credito-uruguay',
   'tipo-de-cambio-fiscal-dgi-uruguay',
-  'usuario-personal-bps-uruguay',
 ]
 
 /** Igual a la lista, a propósito: la holgura de un trinquete absorbe en silencio la página nueva. */
-const GUIAS_DEUDA_MAXIMA = 29
+const GUIAS_DEUDA_MAXIMA = 28
 
 /**
  * Cuántas guías mide este pozo. Si el lector dejara de ver el catálogo —o alguien cambiara la forma
