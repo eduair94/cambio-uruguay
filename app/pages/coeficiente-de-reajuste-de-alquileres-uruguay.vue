@@ -182,10 +182,13 @@
                   <td data-label="Coeficiente" class="text-end">{{ row.coefficient }}</td>
                   <td data-label="Aumento" class="text-end">{{ row.percent }}</td>
                   <td data-label="Decreto">
-                    class="cu-link"
-                    <a :href="row.decreeUrl" target="_blank" rel="noopener noreferrer">{{
-                      row.decree
-                    }}</a>
+                    <a
+                      class="cu-link"
+                      :href="row.decreeUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >{{ row.decree }}</a
+                    >
                   </td>
                 </tr>
               </tbody>
@@ -221,8 +224,11 @@
               </li>
             </ul>
             <p class="text-body-2 cra-prose">
-              Qué mirar en la cláusula de reajuste antes de firmar está en class="cu-link"
-              <NuxtLink :to="localePath('/guias/que-revisar-antes-de-firmar-alquiler')">
+              Qué mirar en la cláusula de reajuste antes de firmar está en
+              <NuxtLink
+                class="cu-link"
+                :to="localePath('/guias/que-revisar-antes-de-firmar-alquiler')"
+              >
                 qué revisar antes de firmar </NuxtLink
               >. Cuánto vale hoy la unidad que muchos contratos pactan, en
               <NuxtLink :to="localePath('/indicadores/unidad-reajustable')" class="cu-link">

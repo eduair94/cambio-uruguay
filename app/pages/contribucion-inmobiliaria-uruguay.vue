@@ -66,7 +66,11 @@
       <p class="section-intro text-medium-emphasis mb-3">
         La base es el <strong>valor real del padrón (tierra y mejoras)</strong> que fija la
         Dirección Nacional de Catastro. En la factura del ejercicio figura como «valor imponible».
-        Dos casas que se venden al mismo precio pueden tener valores imponibles distintos.
+        Dos casas que se venden al mismo precio pueden tener valores imponibles distintos. El de tu
+        padrón está en la cédula catastral:
+        <NuxtLink :to="localePath('/valor-catastral-uruguay')"
+          >cómo sacar la cédula catastral y qué valor dice</NuxtLink
+        >.
       </p>
 
       <VTable density="comfortable" class="cu-mobile-cards data-table mb-3">
