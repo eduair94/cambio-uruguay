@@ -319,7 +319,7 @@ const faq: FaqItem[] = [
   },
   {
     question: '¿De dónde salen estos datos?',
-    answer: `De las páginas de resultados de Latin NCAP (latinncap.com), una por ensayo. Son ${stats.tests} ensayos de ${stats.models} modelos que se venden en Uruguay, verificados uno por uno el 24/9/2026, y cada fila enlaza a la página del resultado para que se pueda controlar.`,
+    answer: `De las páginas de resultados de Latin NCAP (latinncap.com), una por ensayo. Son ${stats.tests} ensayos de ${stats.models} modelos que se venden en Uruguay, verificados uno por uno el ${verifiedAt.value}, y cada fila enlaza a la página del resultado para que se pueda controlar.`,
   },
 ]
 

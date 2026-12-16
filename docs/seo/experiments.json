@@ -4986,6 +4986,20 @@
         "cedula catastral informada"
       ],
       "hypothesis": "Enlace interno de contexto. Search Console, 28 dias al 15/12/2026: la ruta tuvo 50 clics sobre 13.600 impresiones (CTR 0,4 %, posicion 9,5), y casi todas vienen de cedula catastral (4.600 impresiones, posicion 10), cedula catastral comun (2.600) y cedula catastral informada (709): la pagina esta en el borde de la primera pagina. El snippet ya se reescribio el 16/11 (fila cedula-catastral-paso-a-paso) sin mover la posicion, y las notas del sitio dicen que reescribir titulos casi siempre empeora, asi que la palanca es otra: enlazado. La pagina solo recibia enlaces de contexto desde /impuesto-a-las-trasmisiones-patrimoniales-uruguay; /contribucion-inmobiliaria-uruguay, que explica que el impuesto se calcula sobre el valor que fija Catastro, no decia donde se mira ese valor. Ahora lo dice en la seccion de la escala, con el ancla 'como sacar la cedula catastral y que valor dice'. Se mide la porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy."
+    },
+    {
+      "id": "latin-ncap-ensayos-al-dia",
+      "shippedOn": "2026-12-16",
+      "routes": [
+        "/latin-ncap-uruguay"
+      ],
+      "queries": [
+        "latin ncap uruguay",
+        "latin ncap chery tiggo 2",
+        "latin ncap nissan kicks",
+        "cuantas estrellas tiene mi auto"
+      ],
+      "hypothesis": "La pagina perdia clics y su tabla tenia la vigencia del 24/9/2026. Latin NCAP mudo su sitio a direcciones sin numero: las viejas redirigen, salvo la del Nissan Nuevo Kicks 2025 (id 194), que daba 404, y la de ese ensayo ahora es otra. Ademas publico en 2026 el Chery Tiggo 2 / Tiggo 2 Pro con 0 de 5, un modelo que el sitio listaba entre los que se venden aca SIN ningun ensayo. Se re-verificaron hoy los 124 ensayos uno por uno contra su pagina oficial (estrellas, ano y, en los protocolos viejos, adulto y nino): todos coinciden salvo el enlace del Kicks. Se arregla ese enlace, entra el Tiggo 2 y la fecha de verificacion pasa al 16/12/2026; el titulo y la descripcion se calculan de la tabla, asi que pasan solos de 61 a 62 modelos. No se suman modelos que la tabla no tenia (Fastback, Kardian, Taos, Baleno): la lista sigue siendo la del asesor de compra. Se espera que la pagina recupere clics de las consultas por modelo, que son las que una tabla vieja pierde."
     }
   ]
 }

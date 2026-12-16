@@ -29,11 +29,12 @@ import { LATIN_NCAP } from './latinNcap'
 export const LATIN_NCAP_PATH = '/latin-ncap-uruguay'
 export const LATIN_NCAP_URL = `https://cambio-uruguay.com${LATIN_NCAP_PATH}`
 /** El día en que se verificó cada resultado contra su propia página en latinncap.com. */
-export const LATIN_NCAP_VERIFIED_AT = '2026-09-24'
+export const LATIN_NCAP_VERIFIED_AT = '2026-12-16'
 export const LATIN_NCAP_SOURCE = 'https://www.latinncap.com/es/resultados'
 
 /** Las marcas de los `marketSlug`, con el nombre que la marca usa. */
 const BRAND_LABELS: Record<string, string> = {
+  chery: 'Chery',
   chevrolet: 'Chevrolet',
   citroen: 'Citroën',
   fiat: 'Fiat',
