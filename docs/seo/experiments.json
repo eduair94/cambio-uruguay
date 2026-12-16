@@ -4975,6 +4975,17 @@
         "jubilarse y seguir trabajando como unipersonal"
       ],
       "hypothesis": "Guia nueva. El sitio tenia la jubilacion parcial flexible (/guias/jubilacion-parcial-uruguay), que es un solo caso: el dependiente que recorta horario en su propio trabajo. No tenia el caso de quien YA se jubilo y quiere volver a trabajar, ni el de varios empleos ni el del no dependiente, que la Ley 20.130 habilito desde el 1/8/2023 y el BPS reparte en seis fichas sueltas. La pagina de resultados es institucional (esas fichas del BPS, IMPO y un estudio juridico) y ninguna junta los casos. La guia los junta, leidos el 16/12/2026: se sigue cobrando la jubilacion, a la misma empresa o su grupo economico se vuelve a los 6 meses del cese, el ajuste a minimos no se mantiene mientras se trabaja, el trabajo nuevo no da seguro de paro ni subsidio transitorio por incapacidad parcial, con 2 anios de actividad nueva se puede pedir incluirla en el calculo, las incompatibilidades (incapacidad total, STIP, SEIC, misma naturaleza bonificada, civil sobre civil, salvo docentes), el multiempleo y las dos opciones del no dependiente desde los 65 (jubilarse y seguir con un empleado, o seguir sin aportar con 30 anios reconocidos). Datos fechados en app/utils/trabajarJubilado.ts con su test. Entra al tema de jubilacion y recibe un enlace de contexto desde /cuando-me-puedo-jubilar-uruguay, sin fila abierta. Se mide como pagina nueva: porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy; sin historia previa, el antes es cero."
+    },
+    {
+      "id": "valor-catastral-enlace-desde-contribucion",
+      "shippedOn": "2026-12-16",
+      "routes": ["/valor-catastral-uruguay"],
+      "queries": [
+        "cedula catastral",
+        "cedula catastral comun",
+        "cedula catastral informada"
+      ],
+      "hypothesis": "Enlace interno de contexto. Search Console, 28 dias al 15/12/2026: la ruta tuvo 50 clics sobre 13.600 impresiones (CTR 0,4 %, posicion 9,5), y casi todas vienen de cedula catastral (4.600 impresiones, posicion 10), cedula catastral comun (2.600) y cedula catastral informada (709): la pagina esta en el borde de la primera pagina. El snippet ya se reescribio el 16/11 (fila cedula-catastral-paso-a-paso) sin mover la posicion, y las notas del sitio dicen que reescribir titulos casi siempre empeora, asi que la palanca es otra: enlazado. La pagina solo recibia enlaces de contexto desde /impuesto-a-las-trasmisiones-patrimoniales-uruguay; /contribucion-inmobiliaria-uruguay, que explica que el impuesto se calcula sobre el valor que fija Catastro, no decia donde se mira ese valor. Ahora lo dice en la seccion de la escala, con el ancla 'como sacar la cedula catastral y que valor dice'. Se mide la porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy."
     }
   ]
 }
