@@ -78,7 +78,8 @@
             <VAutocomplete
               v-model="marketBrand"
               :items="brandItems"
-              label="Marca"
+              :loading="brandsLoading"
+              :label="brandsLoading ? 'Cargando marcas…' : 'Marca'"
               density="comfortable"
               variant="outlined"
               hide-details
@@ -88,7 +89,8 @@
               v-model="marketModel"
               :items="modelItems"
               :disabled="!marketBrand || !modelItems.length"
-              label="Modelo"
+              :loading="modelsLoading"
+              :label="modelsLoading ? 'Cargando modelos…' : 'Modelo'"
               density="comfortable"
               variant="outlined"
               hide-details
@@ -98,7 +100,8 @@
               v-model="marketYear"
               :items="yearItems"
               :disabled="!yearItems.length"
-              label="Año"
+              :loading="marketLoading"
+              :label="marketLoading ? 'Cargando años…' : 'Año'"
               density="comfortable"
               variant="outlined"
               hide-details
@@ -518,7 +521,7 @@ const digits = (value: string): number => Number(String(value).replace(/\D/g, ''
 
 // Los datos del mercado se piden recién cuando la persona elige «Estimarlo»: la calculadora abre
 // sin ningún pedido extra.
-const { data: brandsData } = await useLazyAsyncData(
+const { data: brandsData, status: brandsStatus } = await useLazyAsyncData(
   'patente-brands',
   () =>
     mode.value === 'mercado'
@@ -526,7 +529,7 @@ const { data: brandsData } = await useLazyAsyncData(
       : Promise.resolve(null),
   { watch: [mode] }
 )
-const { data: modelsData } = await useLazyAsyncData(
+const { data: modelsData, status: modelsStatus } = await useLazyAsyncData(
   'patente-models',
   () =>
     marketBrand.value
@@ -534,7 +537,7 @@ const { data: modelsData } = await useLazyAsyncData(
       : Promise.resolve(null),
   { watch: [marketBrand] }
 )
-const { data: marketData } = await useLazyAsyncData(
+const { data: marketData, status: marketStatus } = await useLazyAsyncData(
   'patente-market',
   () =>
     marketModel.value
@@ -548,6 +551,13 @@ const { data: reportData } = await useAsyncData('car-report', () =>
   $fetch<CarReportResponse>('/api/car-report').catch(() => null)
 )
 
+// Mientras llega la lista siguiente, el campo lo dice (barra y rótulo) y no muestra la de la marca o
+// el modelo anterior: en Clarity (sesión js1i84, 15/12) una persona tocaba el campo deshabilitado
+// una y otra vez después de elegir la marca, sin nada que dijera que estaba cargando.
+const brandsLoading = computed(() => brandsStatus.value === 'pending')
+const modelsLoading = computed(() => modelsStatus.value === 'pending')
+const marketLoading = computed(() => marketStatus.value === 'pending')
+
 const brandItems = computed(() =>
   (brandsData.value?.facets.brands ?? []).map(item => ({
     title: `${item.name} (${item.count})`,
@@ -555,12 +565,12 @@ const brandItems = computed(() =>
   }))
 )
 const modelItems = computed(() =>
-  (modelsData.value?.facets.models ?? []).map(item => ({
+  (modelsLoading.value ? [] : (modelsData.value?.facets.models ?? [])).map(item => ({
     title: `${item.name} (${item.count})`,
     value: item.slug,
   }))
 )
-const market = computed(() => marketData.value?.market ?? null)
+const market = computed(() => (marketLoading.value ? null : (marketData.value?.market ?? null)))
 const yearItems = computed(() => (market.value ? carValuationYears(market.value) : []))
 const marketRow = computed(
   () => market.value?.years.find(row => row.year === marketYear.value) ?? null
