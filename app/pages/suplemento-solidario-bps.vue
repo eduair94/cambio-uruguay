@@ -92,6 +92,13 @@
     <VAlert type="info" variant="tonal" density="comfortable" class="mb-6">
       {{ RESIDENCY_RULE }}
     </VAlert>
+    <p class="text-body-2 text-medium-emphasis mb-6" style="max-width: 68ch">
+      Con una jubilación baja y sin casa propia, el BPS también tiene viviendas y alquileres para
+      pasivos:
+      <NuxtLink :to="localePath('/guias/viviendas-para-jubilados-bps-uruguay')" class="cu-link">
+        viviendas del BPS para jubilados </NuxtLink
+      >.
+    </p>
 
     <!-- Cómo se calcula -->
     <h2 class="text-h6 font-weight-bold mb-2">Cómo se calcula</h2>

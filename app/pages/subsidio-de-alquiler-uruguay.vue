@@ -202,6 +202,17 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
                 cómo salir del clearing </NuxtLink
               >explica los dos registros por separado.
             </p>
+            <p class="text-body-2 text-medium-emphasis subsidy-prose mt-4">
+              Si sos jubilado o pensionista por sobrevivencia del BPS, hay otro camino: el BPS
+              presta viviendas y alquila casas para pasivos con ingresos bajos. Requisitos y cómo
+              anotarse en
+              <NuxtLink
+                :to="localePath('/guias/viviendas-para-jubilados-bps-uruguay')"
+                class="cu-link"
+              >
+                viviendas del BPS para jubilados </NuxtLink
+              >.
+            </p>
           </section>
 
           <!-- 5. Lo que no publicamos -->

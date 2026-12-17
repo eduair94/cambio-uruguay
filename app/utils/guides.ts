@@ -32,6 +32,7 @@ import { sucursalesItauCajaGuide } from './guideSucursalesItauCaja'
 import { serviciosEnLineaDgiGuide } from './guideServiciosEnLineaDgi'
 import { credencialCivicaGuide } from './guideCredencialCivica'
 import { trabajarJubiladoGuide } from './guideTrabajarJubilado'
+import { viviendasJubiladosBpsGuide } from './guideViviendasJubiladosBps'
 import { bonosGlobalesGuide } from './guideBonosGlobales'
 
 /** An optional comparison table rendered below a section's prose. */
@@ -1870,6 +1871,8 @@ export const guides: readonly Guide[] = [
   credencialCivicaGuide,
   // Trabajar estando jubilado (Ley 20.130), 2026-12-16: datos en `utils/trabajarJubilado.ts`.
   trabajarJubiladoGuide,
+  // Viviendas del BPS para jubilados (Soluciones Habitacionales), 2026-12-17: datos en `utils/viviendasJubiladosBps.ts`.
+  viviendasJubiladosBpsGuide,
 ]
 
 /**
