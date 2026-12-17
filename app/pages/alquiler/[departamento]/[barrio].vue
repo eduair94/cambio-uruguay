@@ -121,7 +121,7 @@
                 {{ listing.title || 'Vivienda en alquiler' }}
               </p>
               <p class="text-h6 mb-0">{{ rentalMoney(listing.price, listing.currency) }}</p>
-              <p class="text-body-2 mb-1">{{ rentalBarrioCardCost(listing) }}</p>
+              <p class="text-body-2 mt-3 mb-1">{{ rentalBarrioCardCost(listing) }}</p>
               <p class="text-body-2 text-medium-emphasis mb-0">
                 {{ listingFacts(listing) }}
               </p>

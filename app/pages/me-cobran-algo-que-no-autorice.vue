@@ -386,7 +386,6 @@ useHead({
 .norm-quote {
   border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding: 4px 0 4px 14px;
-  margin: 0;
   font-style: italic;
   line-height: 1.7;
   color: rgba(var(--v-theme-on-surface), 0.9);

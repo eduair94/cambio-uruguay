@@ -758,7 +758,6 @@ useHead(() => ({
 }
 
 .method-list {
-  margin: 0;
   padding-left: 20px;
   display: flex;
   flex-direction: column;
@@ -794,7 +793,6 @@ useHead(() => ({
 }
 
 .articles {
-  margin: 0;
   padding-left: 18px;
   font-size: 0.8rem;
   opacity: 0.75;

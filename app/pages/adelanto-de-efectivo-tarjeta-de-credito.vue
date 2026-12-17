@@ -1287,18 +1287,21 @@ function fmtDate(iso: string): string {
   margin-bottom: 0.15rem;
 }
 .result-big {
+  margin-top: 24px;
   font-size: clamp(1.6rem, 5vw, 2.1rem);
   font-weight: 800;
   line-height: 1.1;
   margin-bottom: 0.2rem;
 }
 .result-mid {
+  margin-top: 20px;
   font-size: clamp(1.3rem, 4vw, 1.7rem);
   font-weight: 800;
   line-height: 1.1;
   margin-bottom: 0.2rem;
 }
 .result-sub {
+  margin-top: 12px;
   font-size: 0.85rem;
   opacity: 0.75;
   margin-bottom: 0;
@@ -1448,6 +1451,7 @@ function fmtDate(iso: string): string {
   margin-bottom: 0.15rem;
 }
 .route-sub {
+  margin-top: 12px;
   font-size: 0.82rem;
   opacity: 0.72;
   margin-bottom: 0.5rem;
@@ -1470,6 +1474,7 @@ function fmtDate(iso: string): string {
   line-height: 1.4;
 }
 .procon-detail {
+  margin-top: 12px;
   font-size: 0.88rem;
   opacity: 0.85;
   line-height: 1.5;

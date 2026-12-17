@@ -55,7 +55,9 @@
     <template v-if="snap">
       <section class="block" aria-labelledby="veredicto">
         <div class="kicker">El veredicto</div>
-        <h2 id="veredicto" class="text-h5 text-md-h4 font-weight-bold mb-4">{{ verdictTitle }}</h2>
+        <h2 id="veredicto" class="text-h5 text-md-h4 font-weight-bold mt-5 mb-4">
+          {{ verdictTitle }}
+        </h2>
         <div class="verdict">
           <VCard v-for="c in verdictCards" :key="c.title" variant="outlined" class="pa-4">
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ c.title }}</h3>
@@ -66,7 +68,7 @@
 
       <section class="block" aria-labelledby="curva">
         <div class="kicker">La curva</div>
-        <h2 id="curva" class="text-h5 font-weight-bold mb-2">{{ curveTitle }}</h2>
+        <h2 id="curva" class="text-h5 font-weight-bold mt-5 mb-2">{{ curveTitle }}</h2>
         <p class="lead">{{ curveText }}</p>
         <VCard variant="outlined" class="pa-4">
           <div class="fig-title">Opiniones negativas y positivas sobre el mercado y la carrera</div>
@@ -107,7 +109,7 @@
 
       <section class="block" aria-labelledby="temas">
         <div class="kicker">De qué se habla cuando se habla mal</div>
-        <h2 id="temas" class="text-h5 font-weight-bold mb-2">{{ themesTitle }}</h2>
+        <h2 id="temas" class="text-h5 font-weight-bold mt-5 mb-2">{{ themesTitle }}</h2>
         <p class="lead">{{ themesText }}</p>
         <VCard variant="outlined" class="pa-4">
           <div class="fig-title mb-3">Temas de los últimos 12 meses</div>
@@ -117,7 +119,7 @@
 
       <section class="block" aria-labelledby="ia">
         <div class="kicker">La IA</div>
-        <h2 id="ia" class="text-h5 font-weight-bold mb-2">
+        <h2 id="ia" class="text-h5 font-weight-bold mt-5 mb-2">
           La IA pasó de nota al pie a tema central
         </h2>
         <p class="lead">{{ aiText }}</p>
@@ -166,7 +168,7 @@
 
       <section class="block" aria-labelledby="lanzamientos">
         <div class="kicker">Los lanzamientos</div>
-        <h2 id="lanzamientos" class="text-h5 font-weight-bold mb-2">{{ releasesTitle }}</h2>
+        <h2 id="lanzamientos" class="text-h5 font-weight-bold mt-5 mb-2">{{ releasesTitle }}</h2>
         <p class="lead">{{ releasesText }}</p>
         <VCard variant="outlined" class="pa-4">
           <div class="fig-title">Los lanzamientos marcados, uno por uno</div>
@@ -218,7 +220,7 @@
 
       <section class="block" aria-labelledby="quien">
         <div class="kicker">A quién le pega</div>
-        <h2 id="quien" class="text-h5 font-weight-bold mb-2">{{ personaTitle }}</h2>
+        <h2 id="quien" class="text-h5 font-weight-bold mt-5 mb-2">{{ personaTitle }}</h2>
         <p class="lead">{{ personaText }}</p>
         <VCard variant="outlined" class="pa-4">
           <div class="fig-title mb-3">Posts negativos según quién escribe (últimos 12 meses)</div>
@@ -239,7 +241,7 @@
 
       <section class="block" aria-labelledby="relatos">
         <div class="kicker">Lo que la gente cuenta que le pasa</div>
-        <h2 id="relatos" class="text-h5 font-weight-bold mb-2">
+        <h2 id="relatos" class="text-h5 font-weight-bold mt-5 mb-2">
           Menos «conseguí laburo», más «me echaron»
         </h2>
         <p class="lead">{{ eventsText }}</p>
@@ -264,7 +266,7 @@
 
       <section class="block" aria-labelledby="votos">
         <div class="kicker">¿El sub premia el pesimismo?</div>
-        <h2 id="votos" class="text-h5 font-weight-bold mb-2">{{ votesTitle }}</h2>
+        <h2 id="votos" class="text-h5 font-weight-bold mt-5 mb-2">{{ votesTitle }}</h2>
         <p class="lead">{{ votesText }}</p>
         <VCard variant="outlined" class="pa-4">
           <div class="fig-title">Votos promedio de un comentario, según su tono</div>
@@ -286,7 +288,7 @@
 
       <section class="block" aria-labelledby="voces">
         <div class="kicker">Las voces</div>
-        <h2 id="voces" class="text-h5 font-weight-bold mb-2">Lo más votado del último año</h2>
+        <h2 id="voces" class="text-h5 font-weight-bold mt-5 mb-2">Lo más votado del último año</h2>
         <p class="lead">
           Los comentarios negativos con más votos de los últimos 12 meses, tal como se escribieron
           (sin nombres de usuario). Debajo, la otra campana.
@@ -302,7 +304,7 @@
 
       <section v-if="snap.authors" class="block" aria-labelledby="quienes">
         <div class="kicker">Quiénes</div>
-        <h2 id="quienes" class="text-h5 font-weight-bold mb-2">
+        <h2 id="quienes" class="text-h5 font-weight-bold mt-5 mb-2">
           ¿Y quiénes lo dicen? Un ranking aparte
         </h2>
         <p class="lead">{{ rankingTeaser }}</p>
@@ -330,7 +332,7 @@
 
     <section id="buscador" class="block" aria-labelledby="buscador-titulo">
       <div class="kicker">Buscador</div>
-      <h2 id="buscador-titulo" class="text-h5 font-weight-bold mb-2">
+      <h2 id="buscador-titulo" class="text-h5 font-weight-bold mt-5 mb-2">
         Leelo vos: los posts y comentarios, con su tono
       </h2>
       <p class="lead">
@@ -343,7 +345,7 @@
     <template v-if="snap">
       <section class="block" aria-labelledby="afuera">
         <div class="kicker">Contexto</div>
-        <h2 id="afuera" class="text-h5 font-weight-bold mb-2">¿Exagera el sub?</h2>
+        <h2 id="afuera" class="text-h5 font-weight-bold mt-5 mb-2">¿Exagera el sub?</h2>
         <p class="lead">{{ contextText }}</p>
         <!-- Sin serie no hay gráfico: un eje vacío se lee como "cero avisos". -->
         <VCard v-if="fredRows.length" variant="outlined" class="pa-4">
@@ -383,7 +385,7 @@
 
     <section v-if="snap" class="block" aria-labelledby="metodo">
       <div class="kicker">Cómo se hizo</div>
-      <h2 id="metodo" class="text-h5 font-weight-bold mb-3">Método, validación y límites</h2>
+      <h2 id="metodo" class="text-h5 font-weight-bold mt-5 mb-3">Método, validación y límites</h2>
       <div class="method">
         <div class="method-text">
           <p>

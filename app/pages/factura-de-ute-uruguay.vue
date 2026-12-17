@@ -19,7 +19,7 @@
           <div v-for="(b, i) in simpleBrackets" :key="b.label" class="bracket-item">
             <div class="bracket-h">{{ b.label }}</div>
             <div class="bracket-n">$ {{ b.pricePerKwh }}</div>
-            <p class="mb-0">
+            <p class="mt-4 mb-0">
               <template v-if="i === 0">
                 Los primeros 100 kWh siempre se pagan a este precio, consumas 100 o 900.
               </template>
@@ -106,7 +106,7 @@
               color="success"
               thumb-label
             />
-            <p class="text-caption text-medium-emphasis mb-0">
+            <p class="text-caption text-medium-emphasis mt-3 mb-0">
               Sólo cuenta en la Triple Horario. Es lo que podés correr a la madrugada con
               temporizador.
             </p>

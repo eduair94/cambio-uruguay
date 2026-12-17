@@ -54,7 +54,7 @@
 
     <section id="correo-uruguayo" class="mb-9">
       <div class="section-kicker">SIN COURIER PRIVADO</div>
-      <h2 class="section-heading mb-2">Si llega por Correo Uruguayo: lo declarás en Ahíva</h2>
+      <h2 class="section-heading mt-4 mb-2">Si llega por Correo Uruguayo: lo declarás en Ahíva</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Esta es la ruta típica del envío estándar de AliExpress, eBay, Etsy, Shein o Temu cuando no
         contrataron un courier privado. También incluye EMS y paquetes enviados directamente por un
@@ -180,7 +180,9 @@
 
     <section id="plataformas" class="mb-9">
       <div class="section-kicker">IMPORTACIÓN GESTIONADA</div>
-      <h2 class="section-heading mb-2">Amazon Global, Temu y servicios que “hacen todo por vos”</h2>
+      <h2 class="section-heading mt-4 mb-2">
+        Amazon Global, Temu y servicios que “hacen todo por vos”
+      </h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         “Gestionada” no significa que la compra quede fuera de Aduanas. Significa que autorizás a la
         plataforma a designar un transportista o agente para presentar la declaración y pagar los
@@ -211,7 +213,7 @@
 
     <section id="regimen-general" class="mb-9">
       <div class="section-kicker">CUANDO EL ENVÍO POSTAL NO ALCANZA</div>
-      <h2 class="section-heading mb-2">Cuándo necesitás una importación general</h2>
+      <h2 class="section-heading mt-4 mb-2">Cuándo necesitás una importación general</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         El régimen postal simplificado llega hasta US$ 800 de valor y 20 kg. Si la operación queda
         fuera, Aduanas indica que debe tramitarse como importación general mediante DUA y con
@@ -225,7 +227,7 @@
               <VIcon color="warning" class="mt-1">{{ item.icon }}</VIcon>
               <div>
                 <div class="font-weight-bold">{{ item.title }}</div>
-                <p class="text-body-2 text-medium-emphasis mb-0">{{ item.text }}</p>
+                <p class="text-body-2 text-medium-emphasis mt-3 mb-0">{{ item.text }}</p>
               </div>
             </div>
           </VCol>

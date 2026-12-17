@@ -206,7 +206,7 @@
                       <h3 class="text-h6 font-weight-bold mb-0">
                         {{ origin.localData?.name || formatOriginName(origin.name) }}
                       </h3>
-                      <p class="text-caption text-grey mb-0">
+                      <p class="text-caption text-grey mt-1 mb-0">
                         {{ origin.departments?.length || 0 }} departamentos
                       </p>
                     </div>

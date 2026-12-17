@@ -1,0 +1,51 @@
+/*
+ * The browser's stylesheet decides nothing on this site.
+ *
+ * Two parts, both in Vuetify's lowest layer (`vuetify-core`), so every component, every utility
+ * (`mt-*`, `mb-*`, `ga-*`) and every rule a page writes beats them without a fight:
+ *
+ * 1. `modern-normalize` (sindresorhus/modern-normalize) in `vuetify-core.reset`: the same
+ *    rendering in every browser — box model, form fonts, `sub`/`sup`, tables, search inputs.
+ *    Measured on 31 routes at 1280px before shipping: it moves nothing on this site.
+ *
+ * 2. Our own base in `vuetify-core.base`: spacing that WE declare. Vuetify 4 does not reset
+ *    text margins, so until 2026-12 every <p>, heading and list kept the browser's
+ *    `margin-block: 1em`. That one default produced the same bug again and again: a title 16px
+ *    under the icon it belongs to (first child of a padded box), a card that reads with more air
+ *    at its foot than at its head (last child), a `<h3 class="mb-1">` whose 4px nobody ever saw
+ *    because the paragraph's own 16px won the collapse, an eyebrow chip 48px above its <h1>, and
+ *    gaps that doubled inside flex and grid boxes. Patching each position (`:first-child`, a
+ *    loader sibling, display paragraphs, chips) only moved the bug to the next position.
+ *
+ *    The rule now: a text block never pushes from above. It leaves room BELOW itself — 1em after
+ *    a paragraph, list, quote, pre or figure; 0.5em after a heading, so a title sits closer to
+ *    what it names than to what came before — and the last child of any box leaves nothing.
+ *    Whatever a page needs beyond that it declares with a utility or its own rule, and that
+ *    declaration always wins because everything here scores zero (`:where()`) in the lowest
+ *    layer. DESIGN.md, "The Spacing Is Declared Rule"; tests/unit/cssReset.test.ts.
+ */
+@import 'modern-normalize/modern-normalize.css' layer(vuetify-core.reset);
+
+@layer vuetify-core.base {
+  :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, blockquote, figure, pre, menu) {
+    margin: 0;
+  }
+
+  :where(p, ul, ol, dl, blockquote, pre, figure) {
+    margin-block-end: 1em;
+  }
+
+  :where(h1, h2, h3, h4, h5, h6) {
+    margin-block-end: 0.5em;
+  }
+
+  /* A figure set in display type (`<p class="text-h4">`, the price of a car, a stat tile) leaves
+     a paragraph's room, not 1em of its own letter: 1em of a .text-h4 is 34px. */
+  :where(p.text-h1, p.text-h2, p.text-h3, p.text-h4, p.text-h5) {
+    margin-block-end: 1rem;
+  }
+
+  :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, blockquote, pre, figure):last-child {
+    margin-block-end: 0;
+  }
+}

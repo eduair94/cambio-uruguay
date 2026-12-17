@@ -333,7 +333,7 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
                 comercial, puede quedar exonerado de todo tributo, aunque consume cupo. Una compra
                 propia no se vuelve regalo por declararla así.
               </p>
-              <p class="text-medium-emphasis mb-0">
+              <p class="text-medium-emphasis mt-4 mb-0">
                 Si realmente trasladás tu residencia y menaje, existe un trámite separado de mudanza
                 Mercosur. Una visita de seis meses no lo habilita automáticamente.
               </p>

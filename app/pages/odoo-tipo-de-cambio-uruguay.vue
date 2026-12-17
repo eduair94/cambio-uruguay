@@ -544,6 +544,7 @@ useHead(() => ({
   margin-bottom: 12px;
 }
 .odoo-prose--small {
+  margin-top: 12px;
   font-size: 0.9rem;
   opacity: 0.85;
 }

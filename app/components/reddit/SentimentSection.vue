@@ -212,7 +212,6 @@ function displayName(e: RedditEntitySentiment): string {
   font-size: 0.75rem;
   opacity: 0.75;
   margin-top: 6px;
-  margin-bottom: 0;
 }
 .reddit-summary {
   font-size: 0.85rem;

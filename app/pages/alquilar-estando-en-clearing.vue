@@ -989,6 +989,7 @@ useHead(() => ({
   margin-bottom: 2px;
 }
 .route-detail-summary {
+  margin-top: 12px;
   font-size: 0.83rem;
   line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), 0.68);
@@ -1041,6 +1042,7 @@ useHead(() => ({
   margin-bottom: 3px;
 }
 .pattern p {
+  margin-top: 12px;
   font-size: 0.83rem;
   line-height: 1.5;
   color: rgba(var(--v-theme-on-surface), 0.72);

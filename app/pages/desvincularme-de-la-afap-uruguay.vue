@@ -332,7 +332,7 @@
             </tbody>
           </VTable>
         </div>
-        <p class="text-caption text-medium-emphasis px-4 pb-4 mb-0">
+        <p class="text-caption text-medium-emphasis px-4 pb-4 mt-3 mb-0">
           Los máximos los fija la ley, no el regulador: son el cuadro del artículo 123-BIS de la Ley
           16.713, agregado por el artículo 119 de la Ley 20.130. El BCU publica el uso efectivo
           contra ellos, al {{ portfolioDate }}, en el cuadro «Inversiones según literales art. 123».
@@ -358,7 +358,7 @@
             </tr>
           </tbody>
         </VTable>
-        <p class="text-caption text-medium-emphasis px-4 pb-4 mb-0">
+        <p class="text-caption text-medium-emphasis px-4 pb-4 mt-3 mb-0">
           Fondo consolidado de {{ totalMillones }} millones de pesos:
           {{ pct(AFAP_PORTFOLIO_TOTALS.monedaNacional) }} en moneda nacional,
           {{ pct(AFAP_PORTFOLIO_TOTALS.monedaExtranjera) }} en moneda extranjera y
@@ -416,7 +416,7 @@
             </tbody>
           </VTable>
         </div>
-        <p class="text-caption text-medium-emphasis px-4 pb-4 mb-0">
+        <p class="text-caption text-medium-emphasis px-4 pb-4 mt-3 mb-0">
           BCU, cuadros de comisiones y primas por mes de cargo. El aporte es el 15% del ingreso de
           aportación, así que las dos columnas son la misma plata mirada de dos maneras. Los mismos
           valores rigen en los tres subfondos.

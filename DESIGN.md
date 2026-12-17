@@ -415,8 +415,8 @@ breadcrumb was farther from the bar than from the title it belongs to. A breadcr
 page is the layout's on both sides: no top padding, 8px below it, the `<ul>`'s browser margin
 zeroed and the next block's `margin-top` zeroed, with or without the family bar. Measured the same
 day across the 47 pages that open with one, the crumb-to-title gap was 20, 24, 31, 32 or 40px:
-`VBreadcrumbs` renders a `<ul>` that keeps its 16px `margin-bottom` (The Text Block Owns Its Top
-Margin Rule), a direct `<h1>` adds 22.8 that collapse with it, and two headers brought 16–20 of
+`VBreadcrumbs` renders a `<ul>` that kept its 16px `margin-bottom` (before The Spacing Is Declared
+Rule), a direct `<h1>` adds 22.8 that collapse with it, and two headers brought 16–20 of
 their own. The one thing the rule cannot reach is a margin that collapses _through_ the next
 block — equipar's eyebrow carried 12px from `.equipar p` and surfaced above its `<header>` — and
 that is the page's to zero.
@@ -435,7 +435,7 @@ title and a form (40 above the chip, 48 from chip to title, 40 below). Those hea
 component, `<PageHead>`: nothing above the chip on a phone and 16px from 960px (the layout's 28 is
 the top), 12px from chip to title, 12 to the lead, 16 to whatever follows, 24 (32 from 960px) to
 the page. Elsewhere a chip directly over an `h1`/`h2` has its own `mb-*` as the only gap, at every
-width (`critical.css`, reset layer).
+width (The Spacing Is Declared Rule).
 
 **The Rail Is Not The Column Rule.** A desktop ad rail comes out of the 1280px cap; it never
 widens it. At lg the reading column already fills the cap edge to edge — there is no free gutter
@@ -546,19 +546,30 @@ one inside a group, the generous one between groups. If a spacing value has to s
 the grouping is being carried by labels alone, and the reader has to do the work the layout was
 supposed to.
 
-**The Text Block Owns Its Top Margin Rule.** Vuetify 4's reset does not zero the margins of `<p>`,
-`<h1>`–`<h6>`, lists, `<blockquote>` or `<pre>`, so every text block still carries the browser's
-`margin-block: 1em`. Between stacked siblings it collapses and looks deliberate; inside a padded box
-or a flex/grid item it cannot collapse, and against a smaller declared gap it simply wins. Both
-failures read as _our_ spacing, which is why they survived on 20 pages: a callout title rendered
-16px below the icon it belongs beside, and an intro asking for 2px rendered at 14px.
-`critical.css` neutralises the `:first-child` case with a zero-specificity `:where()` rule, so any
-authored margin — including an `mt-*` utility — still wins. Everything else is on the author: a text
-block whose vertical position matters declares its own `margin-top`, and a page that wants the whole
-question closed resets `:is(p, h1, h2, h3, ul, ol, pre) { margin-top: 0 }` in its scoped block and
-declares each gap (see `app/pages/recibir-regalos-del-exterior-uruguay.vue`). Never read a gap off the
-screen and assume the CSS asked for it — `npm run audit:margins` reports every element still spaced
-by the browser rather than by us.
+**The Spacing Is Declared Rule** (until 2026-12-17, "The Text Block Owns Its Top Margin Rule"). The
+browser's stylesheet decides no spacing here. `app/assets/css/reset.css` loads `modern-normalize`
+and our own base into Vuetify's lowest layer, `vuetify-core`: every `<p>`, heading, list, quote,
+`pre` and figure starts at `margin: 0`; a text block then leaves room **below** itself (1em after
+text, 0.5em after a heading, so a title sits closer to what it names than to what came before;
+1rem after a figure set in display type) and the last child of any box leaves nothing. Nothing
+pushes from above by default. Every rule there scores zero in the lowest layer, so a Vuetify
+component, an `mt-*`/`mb-*`/`ga-*` utility or a page rule always wins — the gap you write is the gap
+you get.
+Why it is built this way: Vuetify 4 does not reset text margins, and for months the browser's
+`margin-block: 1em` produced the same defect in a new position each time — a title 16px under its
+own icon (first child of a padded box), more air at a card's foot than at its head (last child), a
+`<h3 class="mb-1">` whose 4px nobody saw because the next paragraph's 16 won the collapse, a chip
+48px above its `<h1>`, gaps doubled inside flex and grid boxes. Each was patched by position in
+`critical.css` and the next position broke. Measured on production before shipping (2026-12-17,
+31 routes at 390 and 1280px): restating the browser's margins and trimming only the edges moved
+one element per page; pushing headings from above moved title rows out of line with their icons;
+bottom-only spacing removed 100–880px of unrequested air per page and left 66 elements touching
+their neighbour, all in four patterns fixed where they live.
+How to space: put the gap on the block that owns it — `mb-*` under a title, `mt-*` on a block that
+opens a new group, `ga-*` in a flex or grid box. A block that needs air from something that is not
+a text block above it (a card after an image, a caption under a `div`) declares it; nothing
+inherits it. `npm run audit:margins` still sweeps for any element spaced by the browser and should
+report nothing.
 
 **The Four-Pixel Grid Rule.** Vuetify's own spacing scale is multiples of four — `pa-1` is 4px,
 `pa-2` is 8px, `ga-3` is 12px — so every gap, padding and margin we author by hand must land on that

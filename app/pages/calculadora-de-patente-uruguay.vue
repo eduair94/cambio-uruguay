@@ -149,7 +149,7 @@
               <p class="text-h6 font-weight-bold mb-0">
                 {{ uyu(result.instalmentOnTimeUyu) }} <span class="text-body-2">cada una</span>
               </p>
-              <p class="text-caption mb-0">
+              <p class="text-caption mt-3 mb-0">
                 10 % menos que la cuota de {{ uyu(result.instalmentUyu) }}. En el año:
                 {{ uyu(result.yearOnTimeUyu) }}.
               </p>
@@ -159,7 +159,7 @@
               <p class="text-h6 font-weight-bold mb-0">
                 {{ uyu(result.yearUpfrontUyu) }} <span class="text-body-2">el año</span>
               </p>
-              <p class="text-caption mb-0">
+              <p class="text-caption mt-3 mb-0">
                 20 % menos. Ahorrás {{ uyu(result.upfrontSavingUyu) }} contra las cuotas en fecha.
               </p>
             </div>

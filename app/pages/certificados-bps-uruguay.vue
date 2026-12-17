@@ -314,7 +314,6 @@ useHead(() => ({
 }
 
 .cert-quote {
-  margin: 0;
   padding-left: 0.9rem;
   border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   font-style: italic;

@@ -162,7 +162,7 @@
           <a :href="c.sourceUrl" target="_blank" rel="noopener noreferrer">Fuente</a>
         </li>
       </ul>
-      <p class="text-body-2 mb-0">
+      <p class="text-body-2 mt-3 mb-0">
         Lo que cuestan los antecedentes está en la tabla: ANDA puede pedir una garantía y Volvé
         empieza con un préstamo de $ 1.000. En tasas, {{ clearingRates }} Está también el
         <NuxtLink :to="localePath({ path: '/mejores-prestamos-uruguay', hash: '#con-clearing' })"
@@ -721,7 +721,6 @@ useHead({
   letter-spacing: 0.18em;
   text-transform: uppercase;
   opacity: 0.85;
-  margin: 0;
 }
 .door-card {
   border-radius: 12px;

@@ -229,7 +229,7 @@
             <FeedEdge :feed="feed" edge="bottom" tag="li" />
           </ul>
         </DirectoryResultsLoading>
-        <FeedControls :feed="feed">
+        <FeedControls :feed="feed" class="mt-4">
           <template #pagination>
             <VPagination
               v-if="data.pages > 1"

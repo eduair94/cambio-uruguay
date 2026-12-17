@@ -20,6 +20,8 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = join(__dirname, '..', '..')
 const LAYER = 'vuetify-overrides.cu-reset'
+/** The site-wide base of `assets/css/reset.css` sits lower still, in Vuetify's own core layer. */
+const LAYERS = [`@layer ${LAYER}`, '@layer vuetify-core.base']
 const DIRS = ['assets', 'components', 'layouts', 'pages']
 /** Un selector que elige elementos de texto pelados: la forma de un reset. */
 const RESET_SELECTOR =
@@ -67,7 +69,7 @@ export function unlayeredResets(file: string, css: string): string[] {
       if (RESET_SELECTOR.test(head) && !head.startsWith('@')) {
         const close = css.indexOf('}', i)
         const body = css.slice(i + 1, close === -1 ? css.length : close)
-        const inLayer = stack.some(s => s.replace(/\s+/g, ' ') === `@layer ${LAYER}`)
+        const inLayer = stack.some(s => LAYERS.includes(s.replace(/\s+/g, ' ')))
         if (SPACING_DECL.test(body) && !inLayer)
           found.push(`${relative(ROOT, file)}: ${head.replace(/\s+/g, ' ')}`)
       }

@@ -27,7 +27,7 @@
       <VRow>
         <VCol v-for="l in WAGE_LAYERS" :key="l.n" cols="12" md="4">
           <VCard variant="flat" class="cu-panel pa-5 h-100">
-            <div class="layer-n">{{ l.n }}</div>
+            <div class="layer-n mb-2">{{ l.n }}</div>
             <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ l.label }}</h3>
             <p class="mb-0 text-medium-emphasis">{{ l.detail }}</p>
           </VCard>

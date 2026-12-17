@@ -230,65 +230,20 @@ ins.adsbygoogle {
 }
 
 /* ------------------------------------------------------------------ */
-/* Text-block margins: no spacing from the browser's default sheet      */
+/* Text-block margins                                                   */
 /* ------------------------------------------------------------------ */
 
-/* Vuetify 4's reset does not zero the margins of text blocks, so <p>, <h1>-<h6>,
-   lists, <blockquote>, <pre> and <figure> still carry the UA `margin-block: 1em`.
-   Between stacked siblings it collapses and nobody notices. It does NOT collapse
-   when the element opens a padded box or a flex/grid item — which is how every
-   callout, alert head and icon+title row on the site is built — so the first line
-   of text lands ~14px BELOW the icon it belongs to and the box grows a gap nobody
-   authored. That defect was live on 20 pages (194 elements).
-   Killing the margin only in that position leaves sibling rhythm untouched, so no
-   page that leans on the collapsed margin between paragraphs is affected.
-   It lives in `@layer vuetify-overrides.cu-reset`, and the layer is the part that
-   matters: Vuetify 4 ships `mt-*` and `mb-*` inside `@layer vuetify-utilities`
-   with no `!important`, and ANY rule outside a layer beats a layered one whatever
-   its specificity — `:where()` at 0 included. Unlayered, this rule erased the
-   `mt-*` of every first child on the site. In the layer it still beats the UA
-   sheet and loses to the utilities and to every unlayered rule we write
-   (tests/unit/resetsInLayer.test.ts, docs/app/CSS_RESET_SPECIFICITY.md).
-   Verify with `node scripts/ua-margin-audit.mjs` (see DESIGN.md, "The Text Block
-   Owns Its Top Margin Rule"). */
+/* The browser's margins on <p>, headings and lists are gone: `assets/css/reset.css` loads
+   modern-normalize and our base spacing into Vuetify's lowest layer (a text block leaves room
+   below itself, never above; the last child of a box leaves nothing). The rules that used to
+   patch one position at a time here — `:first-child`, the sibling of a card loader, display
+   paragraphs, a chip over its heading — are covered by that base and were removed with it
+   (DESIGN.md, "The Spacing Is Declared Rule").
+
+   The centred head of /guias and /paginas still on `.cu-page-head`: on a phone the header's own
+   utilities set every gap (12 from chip to title, the title's `mb-4`, the header's `pb-6`).
+   Heads that open a page with the h1 use `<PageHead>`, which owns all of its gaps. */
 @layer vuetify-overrides.cu-reset {
-  :where(p, h1, h2, h3, h4, h5, h6, ul, ol, dl, blockquote, pre, figure):first-child {
-    margin-block-start: 0;
-  }
-
-  /* A VCard renders a hidden `.v-card__loader` BEFORE its slot, so the title of every padded
-     card was never a `:first-child` and kept the browser's 16px on top: the card read with
-     twice the air above its title as below its last line (owner,
-     /tarjetas-sin-recibo-de-sueldo-uruguay, 2026-11-30; ten cards on that page alone). */
-  :where(.v-card__loader):first-child
-    + :where(p, h1, h2, h3, h4, h5, h6, ul, ol, dl, blockquote, pre, figure) {
-    margin-block-start: 0;
-  }
-
-  /* A paragraph set in display type keeps a paragraph's top margin. The site does not reset
-     `p`, so a `<p class="text-h4">` kept the browser's `margin-block: 1em`, and 1em of a
-     .text-h4 is 34px: the price of a used car sat 46px under «Comparar este auto» on a phone
-     (owner, fb-1185847877272541, 2026-12-02). The same pattern draws the price of a motorbike,
-     a computer, the valuation tools and two dozen stat tiles. `1rem` is the gap every other
-     paragraph already has, so a label above a figure keeps its air and only the inflated part
-     goes; in this layer any `mt-*` still wins (tests/unit/displayParagraphMargin.test.ts). */
-  :where(p.text-h1, p.text-h2, p.text-h3, p.text-h4, p.text-h5) {
-    margin-block-start: 1rem;
-  }
-}
-
-/* An eyebrow chip and the heading it announces are one group, at every width.
-   ~90 guides open with `<VChip class="mb-4">` + `<h1>`, and from 960px the h1 kept the 0.67em a
-   browser gives it, which does not collapse against an inline chip: 48px from the chip to its
-   title on /buscar (production, 1287px, 2026-12-17), three times the gap the chip declared. The
-   chip's own `mb-*` is now the only gap; any `mt-*` on the heading still wins (same layer).
-   Heads that open a page with the h1 use `<PageHead>` (components/PageHead.vue), which owns all
-   of its gaps; `.cu-page-head` is left on the three heads that draw their own (/guias, /paginas). */
-@layer vuetify-overrides.cu-reset {
-  :where(.v-chip) + :where(h1, h2) {
-    margin-block-start: 0;
-  }
-
   @media (max-width: 959.98px) {
     .cu-page-head > :where(h1, p) {
       margin-block: 0;

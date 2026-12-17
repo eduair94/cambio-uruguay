@@ -32,7 +32,7 @@
       <VRow>
         <VCol v-for="r in DEBT_REGIMES" :key="r.label" cols="12" md="4">
           <VCard variant="flat" class="cu-panel pa-5 h-100 d-flex flex-column">
-            <div class="regime-h">{{ r.label }}</div>
+            <div class="regime-h mb-2">{{ r.label }}</div>
             <p class="regime-who mb-3">{{ r.who }}</p>
             <p class="mb-3 text-medium-emphasis flex-grow-1">{{ r.rule }}</p>
             <VBtn

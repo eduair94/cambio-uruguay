@@ -414,6 +414,9 @@ export default defineNuxtConfig({
   // legacy-vuetify.css restores the MD2 elevation shadows + overline/button case.
   css: [
     '~/assets/variables.scss',
+    // Right after Vuetify, which declares the layer order: modern-normalize and our base text
+    // spacing go into its lowest layer, `vuetify-core` (assets/css/reset.css).
+    '~/assets/css/reset.css',
     // Tokens and primitives first: every other global sheet and every page may use them
     // (docs/app/ESTILOS.md).
     '~/assets/css/tokens.css',

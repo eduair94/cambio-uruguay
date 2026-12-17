@@ -188,7 +188,7 @@
             </p>
           </div>
         </div>
-        <p v-else class="text-caption text-medium-emphasis mb-0">
+        <p v-else class="text-caption text-medium-emphasis mt-3 mb-0">
           Completá al menos un monto para ver el veredicto.
         </p>
       </VCard>

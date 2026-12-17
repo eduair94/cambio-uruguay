@@ -90,7 +90,7 @@
         dot-color="primary"
       >
         <div class="text-subtitle-2 font-weight-bold">{{ s.label }}</div>
-        <p class="text-body-2 mb-1">{{ s.detail }}</p>
+        <p class="text-body-2 mt-3 mb-1">{{ s.detail }}</p>
         <div class="text-caption text-medium-emphasis">{{ s.articulo }}</div>
       </VTimelineItem>
     </VTimeline>
@@ -377,7 +377,6 @@ useHead(() => ({
 }
 .content-list {
   padding-left: 1.2rem;
-  margin: 0;
 }
 .content-list li {
   font-size: 0.9rem;
