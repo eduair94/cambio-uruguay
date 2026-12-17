@@ -1,8 +1,29 @@
 <template>
-  <div class="price-moves-chart" role="img" :aria-label="t('porQueDolar.chartTitle')">
-    <Line v-if="hasData" class="price-moves-chart__canvas" :data="chartData" :options="options" />
-    <div v-else class="price-moves-chart__empty" aria-hidden="true">
-      <VIcon icon="mdi-chart-line" size="40" />
+  <div>
+    <div class="price-moves-chart" role="img" :aria-label="t('porQueDolar.chartTitle')">
+      <Line
+        v-if="hasData"
+        ref="chartRef"
+        class="price-moves-chart__canvas"
+        :data="chartData"
+        :options="options"
+      />
+      <div v-else class="price-moves-chart__empty" aria-hidden="true">
+        <VIcon icon="mdi-chart-line" size="40" />
+      </div>
+    </div>
+    <div v-if="hasData" class="d-flex align-center flex-wrap ga-2 mt-2">
+      <span class="text-caption text-medium-emphasis">{{ tz('chartZoom.hint') }}</span>
+      <VBtn
+        v-if="zoomed"
+        class="ms-auto"
+        size="small"
+        variant="tonal"
+        prepend-icon="mdi-magnify-minus-outline"
+        @click="reset"
+      >
+        {{ tz('chartZoom.reset') }}
+      </VBtn>
     </div>
   </div>
 </template>
@@ -20,6 +41,8 @@ import {
 } from 'chart.js'
 import { format, parseISO } from 'date-fns'
 import { Line } from 'vue-chartjs'
+import { nearestMarkedIndex } from '~/utils/chartMoveMarkers'
+import { chartZoomMessages } from '~/utils/chartZoomMessages'
 
 // Register only the pieces this single-line chart needs (mirrors the
 // historico page's local `ChartJS.register(...)` rather than a global plugin,
@@ -48,11 +71,16 @@ interface MovePoint {
 const props = defineProps<{
   base: BasePoint[]
   moves: MovePoint[]
+  /** The move picked in the timeline: drawn larger, with a ring. */
+  selected?: string | null
 }>()
 
 const emit = defineEmits<{ select: [date: string] }>()
 
 const { t } = useI18n()
+const { t: tz } = useI18n({ useScope: 'local', messages: chartZoomMessages })
+
+const { chartRef, zoomed, zoomOptions, reset } = useChartZoom({ minRange: 14 })
 
 // The line gets its own chart-specific blue so it never gets mistaken for the
 // app's primary brand blue; the up/down marker colors reuse the exact hex
@@ -71,6 +99,21 @@ const hasData = computed(() => props.base.length > 0)
 // date -> move, for O(1) lookups while building per-point style arrays.
 const moveByDate = computed(() => new Map(props.moves.map(m => [m.date, m])))
 
+/** Indices of the base series that are move days: what a click snaps to. */
+const markedIndices = computed(() =>
+  props.base.flatMap((p, i) => (moveByDate.value.has(p.date) ? [i] : []))
+)
+
+/** The move nearest the pointer, within snapping distance; `undefined` if none. */
+const moveIndexAt = (evt: any, chart: any): number | undefined => {
+  const x = chart?.scales?.x
+  if (!x || typeof evt?.x !== 'number') return undefined
+  return (
+    nearestMarkedIndex(markedIndices.value, i => x.getPixelForValue(i), evt.x, chart.chartArea) ??
+    undefined
+  )
+}
+
 const markerColor = (direction: MovePoint['direction']) =>
   direction === 'up' ? UP_COLOR : direction === 'down' ? DOWN_COLOR : LINE_COLOR
 
@@ -87,11 +130,15 @@ const chartData = computed(() => ({
       // Only move days get a visible marker; every other point stays at
       // radius 0 so the line itself carries the trend and the eye lands on
       // the days that actually matter.
-      pointRadius: props.base.map(p => (moveByDate.value.has(p.date) ? 5 : 0)),
+      pointRadius: props.base.map(p =>
+        moveByDate.value.has(p.date) ? (p.date === props.selected ? 8 : 5) : 0
+      ),
+      pointBorderColor: props.base.map(p => (p.date === props.selected ? '#ffffff' : LINE_COLOR)),
+      pointBorderWidth: props.base.map(p => (p.date === props.selected ? 3 : 1)),
       // Hover/hit affordance is restricted to move markers only (0 elsewhere).
       // A scalar hit radius made the whole line hoverable + cursor:pointer,
       // implying non-move points were clickable when only markers are.
-      pointHoverRadius: props.base.map(p => (moveByDate.value.has(p.date) ? 7 : 0)),
+      pointHoverRadius: props.base.map(p => (moveByDate.value.has(p.date) ? 8 : 0)),
       pointHitRadius: props.base.map(p => (moveByDate.value.has(p.date) ? 6 : 0)),
       pointBackgroundColor: props.base.map(p => {
         const move = moveByDate.value.get(p.date)
@@ -106,6 +153,7 @@ const options = computed(() => ({
   maintainAspectRatio: false,
   plugins: {
     legend: { display: false },
+    zoom: zoomOptions,
     tooltip: {
       backgroundColor: TOOLTIP_BG,
       titleColor: '#ffffff',
@@ -143,16 +191,16 @@ const options = computed(() => ({
       ticks: { color: AXIS_COLOR, maxTicksLimit: 6, font: AXIS_FONT },
     },
   },
-  onHover: (evt: any, elements: any[]) => {
-    // Only the move markers are clickable, so only they get a pointer cursor.
+  onHover: (evt: any, _elements: any[], chart: any) => {
+    // Only the move markers are clickable, so only near one does the cursor turn into a pointer.
     const target = evt?.native?.target
-    if (target) target.style.cursor = elements.length ? 'pointer' : 'default'
+    if (target) target.style.cursor = moveIndexAt(evt, chart) === undefined ? 'default' : 'pointer'
   },
   onClick: (evt: any, _elements: any, chart: any) => {
-    const hits = chart.getElementsAtEventForMode(evt, 'nearest', { intersect: true }, true)
-    const index = hits?.[0]?.index
-    const date = typeof index === 'number' ? props.base[index]?.date : undefined
-    if (date && moveByDate.value.has(date)) emit('select', date)
+    // Snaps to the nearest marker: a 5 px dot is too small a target for a finger.
+    const index = moveIndexAt(evt, chart)
+    const date = index === undefined ? undefined : props.base[index]?.date
+    if (date) emit('select', date)
   },
 }))
 </script>

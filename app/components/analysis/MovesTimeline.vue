@@ -27,39 +27,12 @@
             </span>
           </button>
 
-          <p class="text-caption text-medium-emphasis mb-1 mt-2">
-            {{ t('porQueDolar.timelineAttribution') }}
-          </p>
-          <div class="d-flex flex-wrap ga-2 mb-3">
-            <VChip
-              v-for="a in attribution(move.date)"
-              :key="a.key"
-              size="x-small"
-              variant="tonal"
-              :color="a.dayMovePct >= 0 ? 'success' : 'error'"
-            >
-              {{ chipLabel(a) }}
-            </VChip>
-          </div>
-
-          <p v-if="move.narrative" class="text-body-2 mb-2">{{ move.narrative }}</p>
-
-          <div v-if="move.headlines.length" class="headline-list">
-            <a
-              v-for="(headline, i) in move.headlines"
-              :key="i"
-              :href="safeHref(headline.link)"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="headline-link d-block text-body-2"
-            >
-              {{ headline.title }}
-              <span class="text-caption text-medium-emphasis">— {{ headline.source }}</span>
-            </a>
-          </div>
-          <p v-else-if="!move.narrative" class="text-caption text-medium-emphasis font-italic mb-0">
-            {{ t('porQueDolar.timelineNoNews') }}
-          </p>
+          <MoveExplanation
+            class="mt-2"
+            :move="move"
+            :driver-series="driverSeries"
+            :driver-labels="driverLabels"
+          />
         </div>
       </li>
     </ul>
@@ -68,8 +41,7 @@
 
 <script setup lang="ts">
 import { format, parseISO } from 'date-fns'
-import { attributeMove, type DriverDayMove } from '~/utils/attribution'
-import { safeHref } from '~/utils/safeHref'
+import MoveExplanation from '~/components/analysis/MoveExplanation.vue'
 
 const props = defineProps<{
   moves: {
@@ -90,16 +62,9 @@ const { t } = useI18n()
 
 const ordered = computed(() => [...props.moves].sort((a, b) => b.date.localeCompare(a.date)))
 
-const attribution = (date: string) => attributeMove(date, props.driverSeries).slice(0, 3)
-
 const formatDate = (date: string) => format(parseISO(date), 'dd/MM/yyyy')
 
 const signedPct = (pctChange: number) => `${pctChange >= 0 ? '+' : ''}${pctChange.toFixed(2)}%`
-
-const chipLabel = (a: DriverDayMove) => {
-  const label = props.driverLabels[a.key] ?? a.key
-  return `${label} ${a.dayMovePct >= 0 ? '+' : ''}${a.dayMovePct.toFixed(1)}%`
-}
 
 const dotClass = (direction: 'up' | 'down' | 'flat') =>
   direction === 'up' ? 'bg-success' : direction === 'down' ? 'bg-error' : 'bg-grey'
@@ -174,22 +139,6 @@ const pctClass = (direction: 'up' | 'down' | 'flat') =>
 .stat-value {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-
-.headline-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.headline-link {
-  color: var(--cu-primary-ink);
-  text-decoration: none;
-}
-
-.headline-link:hover,
-.headline-link:focus-visible {
-  text-decoration: var(--cu-link-hover, underline);
 }
 
 @media (prefers-reduced-motion: reduce) {

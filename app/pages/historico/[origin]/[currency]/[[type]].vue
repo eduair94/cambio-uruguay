@@ -150,11 +150,18 @@
                   <VProgressLinear v-if="loading" indeterminate color="link" absolute />
                   <Line
                     v-if="chartType === 'line'"
+                    ref="chartRef"
                     :data="chartData"
                     :options="chartOptions"
                     :aria-label="chartLabel"
                   />
-                  <Bar v-else :data="chartData" :options="chartOptions" :aria-label="chartLabel" />
+                  <Bar
+                    v-else
+                    ref="chartRef"
+                    :data="chartData"
+                    :options="chartOptions"
+                    :aria-label="chartLabel"
+                  />
                 </div>
                 <div class="cu-hist__under">
                   <ul class="cu-hist__legend">
@@ -166,6 +173,24 @@
                       />
                       {{ dataset.label }}
                     </li>
+                    <template v-if="movesOnChart.length">
+                      <li>
+                        <span
+                          class="cu-hist__dot"
+                          :style="{ backgroundColor: MOVE_COLORS.up }"
+                          aria-hidden="true"
+                        />
+                        {{ tx('jumps.up') }}
+                      </li>
+                      <li>
+                        <span
+                          class="cu-hist__dot"
+                          :style="{ backgroundColor: MOVE_COLORS.down }"
+                          aria-hidden="true"
+                        />
+                        {{ tx('jumps.down') }}
+                      </li>
+                    </template>
                   </ul>
                   <VBtnToggle
                     v-model="chartType"
@@ -184,6 +209,77 @@
                     </VBtn>
                   </VBtnToggle>
                 </div>
+
+                <div v-if="chartRows.length" class="cu-hist__zoom">
+                  <span class="cu-hist__soft">{{ tx('chartZoom.hint') }}</span>
+                  <VBtn
+                    v-if="zoomed"
+                    size="small"
+                    variant="tonal"
+                    prepend-icon="mdi-magnify-minus-outline"
+                    data-testid="history-zoom-reset"
+                    @click="resetZoom"
+                  >
+                    {{ tx('chartZoom.reset') }}
+                  </VBtn>
+                </div>
+
+                <!-- Los puntos del gráfico, como lista: elegir un día es un toque en una ficha, no
+                     apuntarle a un círculo de 5 px. Del día elegido, lo que se sabe de ese salto. -->
+                <section
+                  v-if="movesOnChart.length"
+                  class="cu-hist__jumps"
+                  aria-labelledby="cu-hist-jumps-title"
+                  data-testid="history-jumps"
+                >
+                  <h3 id="cu-hist-jumps-title" class="text-subtitle-1 font-weight-bold">
+                    {{ tx('jumps.title') }}
+                  </h3>
+                  <p class="cu-hist__soft">{{ tx('jumps.about', { ref: jumpRef }) }}</p>
+                  <VChipGroup
+                    :model-value="selectedMove"
+                    column
+                    :aria-label="tx('jumps.list')"
+                    @update:model-value="pickMove($event, true)"
+                  >
+                    <VChip
+                      v-for="move in jumpList"
+                      :key="move.date"
+                      :value="move.date"
+                      class="cu-hist__jump"
+                      size="small"
+                      variant="tonal"
+                      filter
+                      :color="move.direction === 'down' ? 'error' : 'success'"
+                    >
+                      {{ formatDate(move.date) }}
+                      <span class="cu-hist__jump-pct">
+                        {{ formatChangePct(move.pctChange, localeTag) }}
+                      </span>
+                    </VChip>
+                  </VChipGroup>
+                  <VCard
+                    v-if="pickedMove"
+                    ref="jumpDetail"
+                    variant="tonal"
+                    class="cu-hist__jump-detail"
+                    data-testid="history-jump-detail"
+                  >
+                    <p class="font-weight-medium mb-2">{{ pickedSentence }}</p>
+                    <MoveExplanation
+                      :move="pickedMove"
+                      :driver-series="driverSeriesArr"
+                      :driver-labels="driverLabels"
+                    />
+                    <NuxtLink
+                      v-if="currencyUpper === 'USD'"
+                      :to="localePath('/por-que-sube-el-dolar')"
+                      class="cu-link d-inline-block mt-3"
+                    >
+                      {{ tx('jumps.more') }}
+                    </NuxtLink>
+                  </VCard>
+                </section>
 
                 <p v-if="answerFacts && !isBcu" class="cu-hist__answer">
                   {{ answerSentence }}
@@ -588,10 +684,11 @@ import {
 import { format, parseISO } from 'date-fns'
 import { computed, nextTick, ref } from 'vue'
 import { Bar, Line } from 'vue-chartjs'
+import MoveExplanation from '~/components/analysis/MoveExplanation.vue'
 import { useRoute, useRouter } from 'vue-router'
 import { currencyFaqIds, type FaqItem } from '~/utils/faqAnswers'
 import { useTheme } from 'vuetify'
-import { markPoints } from '~/utils/chartMoveMarkers'
+import { focusWindow, markPoints, MOVE_COLORS, nearestMarkedIndex } from '~/utils/chartMoveMarkers'
 import { attributeMove } from '~/utils/attribution'
 import {
   historyDetailCanonicalPath,
@@ -791,6 +888,8 @@ interface AnalysisMove {
   date: string
   pctChange: number
   direction: 'up' | 'down' | 'flat'
+  headlines: { title: string; source: string; link: string }[]
+  narrative: string | null
 }
 interface AnalysisResponse {
   moves: AnalysisMove[]
@@ -837,6 +936,19 @@ const driverLabels = computed<Record<string, string>>(() =>
   Object.fromEntries((driversData.value?.drivers ?? []).map(d => [d.key, d.label]))
 )
 const driverSeriesArr = computed(() => driversData.value?.series ?? [])
+
+// Zoom del gráfico (rueda, pellizco, arrastre) y el salto elegido, en el gráfico o en la lista.
+const {
+  chartRef,
+  zoomed,
+  zoomOptions,
+  reset: resetZoom,
+  focus: focusZoom,
+} = useChartZoom({
+  minRange: 7,
+})
+const selectedMove = ref<string | null>(null)
+const jumpDetail = ref<{ $el?: HTMLElement } | null>(null)
 
 const periodLabel = (months: number) => {
   if (months === ALL_MONTHS) return tx('period.all')
@@ -1098,6 +1210,75 @@ const bcuScope = computed(() => {
 })
 const chartRows = computed(() => (isBcu.value ? bcuRows.value : seriesRows.value))
 
+/** Los saltos que caen dentro de la serie en pantalla, con su posición en ella. */
+const movesOnChart = computed(() => {
+  const indexByDay = new Map(chartRows.value.map((row, index) => [row.date.slice(0, 10), index]))
+  return moves.value.flatMap(move => {
+    const index = indexByDay.get(move.date)
+    return index === undefined ? [] : [{ ...move, index }]
+  })
+})
+/** La lista bajo el gráfico: el más reciente primero. */
+const jumpList = computed(() => [...movesOnChart.value].reverse())
+const pickedMove = computed(
+  () => movesOnChart.value.find(move => move.date === selectedMove.value) ?? null
+)
+/** De qué serie salen los saltos: la de referencia de la moneda, no la de esta casa. */
+const jumpRef = computed(() => tx(`jumps.ref${currencyUpper.value}`))
+const pickedSentence = computed(() => {
+  const move = pickedMove.value
+  if (!move) return ''
+  return tx('jumps.picked', {
+    date: formatDate(move.date),
+    ref: jumpRef.value,
+    dir: tx(move.direction === 'down' ? 'jumps.downVerb' : 'jumps.upVerb'),
+    pct: formatRate(Math.abs(move.pctChange), localeTag.value),
+  })
+})
+
+/** El salto más cercano al puntero, si hay uno a tiro; el índice en la serie. */
+const moveIndexAt = (evt: any, chart: any): number | undefined => {
+  const x = chart?.scales?.x
+  if (!x || typeof evt?.x !== 'number') return undefined
+  const marked = movesOnChart.value.map(move => move.index)
+  return (
+    nearestMarkedIndex(marked, index => x.getPixelForValue(index), evt.x, chart.chartArea) ??
+    undefined
+  )
+}
+
+/**
+ * Elige un salto. Desde la lista además acerca el gráfico a las semanas de ese día (si la serie es
+ * larga) y deja su recuadro abierto; desde el gráfico, que ya lo muestra, trae el detalle a la vista.
+ */
+const pickMove = async (day: unknown, fromList: boolean) => {
+  const move = movesOnChart.value.find(m => m.date === day)
+  selectedMove.value = move ? move.date : null
+  if (!move) return
+  await nextTick()
+  if (!fromList) {
+    jumpDetail.value?.$el?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+    return
+  }
+  const chart = chartRef.value?.chart
+  if (!chart) return
+  const x = chart.scales.x
+  const range = focusWindow(move.index, chartRows.value.length)
+  if (x && range && (move.index < x.min || move.index > x.max || x.max - x.min > 180)) {
+    focusZoom(range)
+  }
+  const active = chart.data.datasets.map((_, datasetIndex) => ({ datasetIndex, index: move.index }))
+  chart.setActiveElements(active)
+  chart.tooltip?.setActiveElements(active, { x: 0, y: 0 })
+  chart.update()
+}
+
+// Otro período u otro tipo de gráfico: el zoom y el salto elegido eran de la serie anterior.
+watch([chartRows, chartType], () => {
+  resetZoom()
+  if (!movesOnChart.value.some(move => move.date === selectedMove.value)) selectedMove.value = null
+})
+
 /** The most recent date in the series, as `DD/MM/AAAA` in Montevideo. */
 const asOfDate = computed(() => (answerFacts.value ? formatDay(answerFacts.value.asOf) : ''))
 
@@ -1306,6 +1487,7 @@ const palette = computed(() => {
     buy: colors.success as string,
     sell: colors.link as string,
     ink: colors['on-surface'] as string,
+    surface: colors.surface as string | undefined,
   }
 })
 
@@ -1318,8 +1500,9 @@ const chartData = computed(() => {
   )
   const dates = evolution.map(item => item.date)
   // Sólo los días de movimiento llevan punto; el resto es la línea.
-  const buyMarks = markPoints(dates, moves.value, buy, 0, 5)
-  const sellMarks = markPoints(dates, moves.value, sell, 0, 5)
+  const { surface } = palette.value
+  const buyMarks = markPoints(dates, moves.value, buy, 0, 5, selectedMove.value, surface)
+  const sellMarks = markPoints(dates, moves.value, sell, 0, 5, selectedMove.value, surface)
 
   return {
     labels,
@@ -1338,6 +1521,8 @@ const chartData = computed(() => {
         fill: false,
         pointRadius: buyMarks.pointRadius,
         pointBackgroundColor: buyMarks.pointBackgroundColor,
+        pointBorderColor: buyMarks.pointBorderColor,
+        pointBorderWidth: buyMarks.pointBorderWidth,
         // Over each point's own radius, so hovering never shrinks a move marker.
         pointHoverRadius: buyMarks.pointRadius.map(r => r + 4),
       },
@@ -1351,6 +1536,8 @@ const chartData = computed(() => {
         fill: false,
         pointRadius: sellMarks.pointRadius,
         pointBackgroundColor: sellMarks.pointBackgroundColor,
+        pointBorderColor: sellMarks.pointBorderColor,
+        pointBorderWidth: sellMarks.pointBorderWidth,
         pointHoverRadius: sellMarks.pointRadius.map(r => r + 4),
       },
     ].filter((_, index) => !singleReference || index === 0),
@@ -1367,6 +1554,7 @@ const chartOptions = computed(() => ({
   plugins: {
     // El título es el <h2> y la leyenda es HTML: en el lienzo no los lee nadie más que el ojo.
     legend: { display: false },
+    zoom: zoomOptions,
     tooltip: {
       mode: 'index' as const,
       intersect: false,
@@ -1416,6 +1604,17 @@ const chartOptions = computed(() => ({
         },
       },
     },
+  },
+  onHover: (evt: any, _elements: unknown, chart: any) => {
+    // Sólo cerca de un salto el cursor promete un clic.
+    const target = evt?.native?.target
+    if (target) target.style.cursor = moveIndexAt(evt, chart) === undefined ? '' : 'pointer'
+  },
+  onClick: (evt: any, _elements: unknown, chart: any) => {
+    // El clic se imanta al salto más cercano: un punto de 5 px es poco blanco para un dedo.
+    const index = moveIndexAt(evt, chart)
+    const move = movesOnChart.value.find(m => m.index === index)
+    if (move) pickMove(move.date, false)
   },
   scales: {
     x: {
@@ -1829,6 +2028,35 @@ useHead(() => ({
   padding: 0;
   list-style: none;
   font-size: 0.875rem;
+}
+.cu-hist__dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+.cu-hist__zoom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.cu-hist__jumps {
+  display: grid;
+  gap: 8px;
+}
+.cu-hist__jump {
+  font-variant-numeric: tabular-nums;
+}
+.cu-hist__jump-pct {
+  margin-inline-start: 6px;
+  font-weight: 600;
+}
+.cu-hist__jump-detail {
+  padding: 16px;
 }
 .cu-hist__key {
   display: inline-block;

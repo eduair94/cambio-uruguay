@@ -43,6 +43,7 @@
             <PriceMovesChart
               :base="analysis?.base ?? []"
               :moves="analysis?.moves ?? []"
+              :selected="selected"
               @select="selected = $event"
             />
             <template #fallback>

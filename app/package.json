@@ -41,6 +41,7 @@
     "@vue-leaflet/vue-leaflet": "^0.10.1",
     "autolinker": "^4.1.5",
     "chart.js": "^4.5.1",
+    "chartjs-plugin-zoom": "^3.0.2",
     "date-fns": "^4.4.0",
     "driver.js": "^1.8.0",
     "echarts": "^6.1.0",

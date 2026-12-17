@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { safeHeadlines, safeHref } from '../../utils/safeHref'
 
-// MovesTimeline.vue renders each stored headline's `link` as `href`. Vue escapes the attribute but
+// MoveExplanation.vue (the /por-que-sube-el-dolar timeline and the /historico picked move) renders each stored headline's `link` as `href`. Vue escapes the attribute but
 // not the scheme: a `javascript:` link written through /api/analysis/backfill was stored XSS.
 
 describe('safeHref', () => {
