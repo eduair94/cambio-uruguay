@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   MP_FEES,
   MP_FEES_VERIFIED_AT,
+  MP_HELP_VERIFIED_AT,
   MP_FAQ,
   MP_INSTALLMENT_SURCHARGE,
   MP_POINT_DEVICES,
@@ -26,7 +27,8 @@ describe('comisiones de Mercado Pago', () => {
     expect(MP_FEES.filter(r => r.method === 'point').length).toBeGreaterThanOrEqual(9)
     expect(MP_INSTALLMENT_SURCHARGE.qr).toBe(2.99)
     expect(MP_INSTALLMENT_SURCHARGE.link).toBe(2.49)
-    expect(MP_FEES_VERIFIED_AT).toBe('2026-09-15')
+    expect(MP_FEES_VERIFIED_AT).toBe('2026-12-17')
+    expect(MP_HELP_VERIFIED_AT).toBe('2026-09-15')
   })
   it('feeForSale reparte comisión, IVA y neto', () => {
     expect(feeForSale(1000, 5.99)).toEqual({ fee: 59.9, iva: 13.18, net: 926.92 })
@@ -40,6 +42,10 @@ describe('comisiones de Mercado Pago', () => {
   })
   it('catálogo', () => {
     expect(MP_POINT_DEVICES.length).toBeGreaterThanOrEqual(1)
+    const smart = MP_POINT_DEVICES[0]!
+    expect(smart.rutPrice).toBe(1999)
+    expect(smart.rutPrice!).toBeLessThan(smart.price)
+    expect(MP_FAQ.find(f => f.id === 'cuanto-sale-point')?.answer).toContain('$ 1.999')
     expect(MP_FAQ.length).toBeGreaterThanOrEqual(6)
     expect(MP_SOURCES.length).toBeGreaterThanOrEqual(4)
     for (const s of MP_SOURCES)
