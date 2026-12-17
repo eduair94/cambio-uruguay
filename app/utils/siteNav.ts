@@ -5842,6 +5842,7 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'alquiler/[departamento]/[barrio]': 'housing',
   'autos-usados-uruguay/hasta-[monto]-dolares': 'cars',
   'precio/[slug]': 'consumer',
+  'supermercado/[slug]': 'consumer',
   'venta-viviendas-uruguay/[key]': 'housing',
   'autos-usados-uruguay/[key]': 'cars',
   'motos-usadas-uruguay/[key]': 'cars',

@@ -1,0 +1,642 @@
+<template>
+  <VContainer class="page py-6 py-md-10">
+    <VBreadcrumbs
+      :items="[
+        { title: 'Inicio', to: localePath('/') },
+        { title: DIRECTORIOS_HUB.label, to: localePath(DIRECTORIOS_HUB.path) },
+        { title: 'Precios de supermercado', to: localePath('/precios-de-supermercado-uruguay') },
+        { title: label, disabled: true },
+      ]"
+      class="px-0 mb-2"
+    />
+
+    <header class="mb-6">
+      <p class="cu-eyebrow">{{ kindWord }} · {{ place }}</p>
+      <h1 class="text-h4 font-weight-bold mb-2">{{ label }}</h1>
+      <p v-if="store?.address" class="text-body-1 text-medium-emphasis mb-3">
+        {{ store.address }}{{ place ? `, ${place}` : '' }}
+      </p>
+      <p class="text-body-1 cu-measure mb-4">{{ answer }}</p>
+      <div class="cu-actions">
+        <VBtn
+          :href="mapsUrl"
+          target="_blank"
+          rel="noopener"
+          variant="tonal"
+          color="primary"
+          prepend-icon="mdi-map-marker-outline"
+          class="text-none"
+        >
+          Cómo llegar
+        </VBtn>
+        <VBtn
+          v-if="telHref"
+          :href="telHref"
+          variant="outlined"
+          prepend-icon="mdi-phone-outline"
+          class="text-none"
+        >
+          {{ store?.phone }}
+        </VBtn>
+        <VBtn
+          variant="text"
+          :to="localePath('/precios-de-supermercado-uruguay#locales-canasta')"
+          class="text-none"
+        >
+          Ver todos los locales
+        </VBtn>
+      </div>
+    </header>
+
+    <VAlert
+      v-if="!data?.indexable"
+      type="info"
+      variant="tonal"
+      density="comfortable"
+      icon="mdi-information-outline"
+      class="mb-6"
+    >
+      Este local declara pocos precios vigentes al sistema oficial ({{ counts.current }}). Alcanza
+      para ver lo que declara, no para compararlo con el resto del país.
+    </VAlert>
+
+    <section class="kpis mb-8" aria-label="El local en cifras">
+      <div class="cu-panel pa-4">
+        <StatTile label="Nivel de precios" :value="levelValue" :note="levelNote" />
+      </div>
+      <div class="cu-panel pa-4">
+        <StatTile label="Puesto en el país" :value="rankNationalValue" :note="rankNationalNote" />
+      </div>
+      <div class="cu-panel pa-4">
+        <StatTile
+          :label="`Puesto en ${store?.department || 'su departamento'}`"
+          :value="rankDepartmentValue"
+          :note="rankDepartmentNote"
+        />
+      </div>
+      <div class="cu-panel pa-4">
+        <StatTile label="Precios vigentes" :value="String(counts.current)" :note="latestNote" />
+      </div>
+    </section>
+
+    <section id="precios" class="mb-10">
+      <h2 class="text-h5 font-weight-bold mb-2">Qué precios declara</h2>
+      <p class="text-body-2 text-medium-emphasis cu-measure mb-4">
+        Cada precio con el día en que el local lo informó al SIPC y contra la mediana del país.
+        <template v-if="counts.current">
+          De sus {{ counts.current }} precios vigentes, {{ counts.belowMedian }} están por debajo de
+          la mediana, {{ counts.atMedian }} en la mediana y {{ counts.aboveMedian }} por encima.
+        </template>
+        <template v-if="counts.stale">
+          {{ counts.stale }} tienen más de dos semanas: se muestran con su fecha y no cuentan.
+        </template>
+      </p>
+
+      <div class="precios-toolbar mb-3">
+        <VTextField
+          v-model="query"
+          class="precios-toolbar__field"
+          density="compact"
+          hide-details
+          clearable
+          prepend-inner-icon="mdi-magnify"
+          label="Buscar un artículo"
+          autocomplete="off"
+        />
+        <VSwitch
+          v-model="hideStale"
+          density="compact"
+          hide-details
+          color="primary"
+          label="Sólo precios vigentes"
+        />
+      </div>
+
+      <VTable v-if="visibleRows.length" density="comfortable" class="cu-mobile-cards store-prices">
+        <caption class="d-sr-only">
+          Precios que declara
+          {{
+            label
+          }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col"><span class="d-sr-only">Foto</span></th>
+            <PreciosSortTh
+              label="Artículo"
+              sort-key="nombre"
+              :current="sort"
+              :dir="dir"
+              @sort="toggleSort"
+            />
+            <PreciosSortTh
+              label="Precio"
+              sort-key="precio"
+              :current="sort"
+              :dir="dir"
+              align="right"
+              @sort="toggleSort"
+            />
+            <PreciosSortTh
+              label="Contra la mediana"
+              sort-key="mediana"
+              :current="sort"
+              :dir="dir"
+              align="right"
+              @sort="toggleSort"
+            />
+            <PreciosSortTh
+              label="Dato del"
+              sort-key="fecha"
+              :current="sort"
+              :dir="dir"
+              @sort="toggleSort"
+            />
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in visibleRows" :key="row.articleId">
+            <td data-label="" class="store-prices__thumb">
+              <PreciosArticleThumb :image="row.image" :name="row.name" @open="openArticle(row)" />
+            </td>
+            <td data-label="">
+              <NuxtLink :to="localePath(`/precio/${preciosSlug(row.name)}`)" class="cu-link">
+                {{ row.name }}
+              </NuxtLink>
+              <span v-if="row.unitRaw" class="d-block text-caption text-medium-emphasis">
+                {{ row.unitRaw }}
+              </span>
+            </td>
+            <td data-label="Precio" class="text-right">
+              <strong>{{ money(row.price) }}</strong>
+              <VChip v-if="row.promo" size="x-small" color="success" variant="tonal" class="ml-1">
+                oferta
+              </VChip>
+            </td>
+            <td data-label="Contra la mediana" class="text-right">
+              <VChip
+                size="small"
+                variant="tonal"
+                :color="preciosLevelTone(row.vsMedian === null ? null : 1 + row.vsMedian)"
+              >
+                {{ preciosVsMedianLabel(row.vsMedian) }}
+              </VChip>
+              <span v-if="row.median" class="d-block text-caption text-medium-emphasis">
+                mediana {{ money(row.median) }}
+              </span>
+            </td>
+            <td data-label="Dato del">
+              <VChip
+                size="x-small"
+                :color="PRECIOS_FRESHNESS_COLOR[row.freshness] || 'default'"
+                variant="tonal"
+              >
+                {{ preciosDayLabel(row.sourceDay) }}
+              </VChip>
+            </td>
+          </tr>
+        </tbody>
+      </VTable>
+      <EmptyResults
+        v-if="!visibleRows.length"
+        title="Ningún artículo de este local coincide con la búsqueda"
+        art="busqueda"
+        clearable
+        class="mt-4"
+        @clear="clearFilters"
+      />
+      <p v-if="sortedRows.length > visibleRows.length" class="mt-3">
+        <VBtn variant="text" size="small" class="text-none" @click="showAll = true">
+          Ver los {{ sortedRows.length }} artículos
+        </VBtn>
+      </p>
+    </section>
+
+    <section v-if="chainPeers.length > 1" id="cadena" class="mb-10">
+      <h2 class="text-h5 font-weight-bold mb-2">Contra los otros locales de {{ chainName }}</h2>
+      <p class="text-body-2 text-medium-emphasis cu-measure mb-4">
+        {{ data?.chainStores }} locales de la cadena declaran lo suficiente de la canasta para
+        compararlos. El orden es el de la canasta emparejada: cada local contra la mediana del país
+        en los mismos artículos.
+      </p>
+      <PreciosStorePeersTable
+        :rows="chainPeers"
+        :self-id="storeId"
+        :self-rank="level?.rankChain"
+        :caption="`Locales de ${chainName} por nivel de precios`"
+        show-department
+      />
+    </section>
+
+    <section v-if="departmentPeers.length > 1" id="departamento" class="mb-10">
+      <h2 class="text-h5 font-weight-bold mb-2">
+        Contra los otros locales de {{ store?.department }}
+      </h2>
+      <p class="text-body-2 text-medium-emphasis cu-measure mb-4">
+        {{ data?.departmentStores }} locales de {{ store?.department }} califican para la
+        comparación. Los más baratos primero.
+      </p>
+      <PreciosStorePeersTable
+        :rows="departmentPeers"
+        :self-id="storeId"
+        :self-rank="level?.rankDepartment"
+        :caption="`Locales de ${store?.department} por nivel de precios`"
+      />
+    </section>
+
+    <section id="metodo" class="mb-10">
+      <h2 class="text-h5 font-weight-bold mb-2">De dónde salen estos números</h2>
+      <p class="text-body-2 cu-measure mb-3">
+        Los precios son los que el local declara al Sistema de Información de Precios al Consumidor
+        (SIPC) del Ministerio de Economía; cada uno lleva la fecha en que lo informó. El nivel de
+        precios compara al local contra la mediana del país en los artículos de la canasta que
+        declara, y sólo se calcula si declara al menos el 70 % de ella. Vale para esa canasta y ese
+        día, no para todo lo que vende.
+      </p>
+      <VBtn
+        variant="outlined"
+        size="small"
+        class="text-none"
+        :to="localePath('/precios-de-supermercado-uruguay')"
+      >
+        Ver la canasta y el método completo
+      </VBtn>
+    </section>
+
+    <PreciosArticleDialog v-model:open="articleOpen" :article="articleShown" :day="data?.day" />
+  </VContainer>
+</template>
+
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import type { PreciosStorePayload, PreciosStoreRow } from '~/server/utils/preciosStoreProjection'
+import {
+  PRECIOS_FRESHNESS_COLOR,
+  preciosSlug,
+  type PreciosArticleRow,
+} from '~/utils/preciosCatalog'
+import { preciosNormalize, preciosSortBy, type PreciosSortDir } from '~/utils/preciosTable'
+import {
+  preciosLevelLabel,
+  preciosLevelTone,
+  preciosMapsUrl,
+  preciosPhotoUrl,
+  preciosStoreIdFromSlug,
+  preciosStoreKind,
+  preciosStorePath,
+  preciosVsMedianLabel,
+} from '~/utils/preciosStores'
+import { preciosDayLabel, preciosStoreLabel } from '~/utils/preciosSummary'
+import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
+import { pickTitle } from '~/utils/liveRateSeo'
+
+const route = useRoute()
+const localePath = useLocalePath()
+const rawSlug = computed(() => String(route.params.slug || ''))
+const storeId = preciosStoreIdFromSlug(rawSlug.value) ?? 0
+
+if (!storeId) {
+  throw createError({ statusCode: 404, statusMessage: 'Ese local no existe', fatal: true })
+}
+
+const { data, error } = await useFetch<PreciosStorePayload>('/api/precios/store', {
+  key: `precios-store-${storeId}`,
+  query: { id: storeId },
+  default: () => null as unknown as PreciosStorePayload,
+})
+
+if (error.value) {
+  throw createError({
+    statusCode: 503,
+    statusMessage: 'Los precios de este local no cargaron. Probá de nuevo en un rato.',
+    fatal: true,
+  })
+}
+
+if (!data.value?.store) {
+  throw createError({
+    statusCode: 404,
+    statusMessage: 'Ese local no está en el catálogo',
+    fatal: true,
+  })
+}
+
+const store = computed(() => data.value?.store ?? null)
+const canonicalPath = computed(() =>
+  store.value
+    ? preciosStorePath({
+        id: store.value.id,
+        name: store.value.name,
+        department: store.value.department,
+      })
+    : ''
+)
+
+// El id manda: si el origen renombró el local, la dirección vieja lleva a la nueva.
+if (canonicalPath.value && `/supermercado/${rawSlug.value}` !== canonicalPath.value) {
+  await navigateTo(localePath(canonicalPath.value), { redirectCode: 301 })
+}
+
+const label = computed(() => preciosStoreLabel(store.value?.name ?? ''))
+const level = computed(() => data.value?.level ?? null)
+const counts = computed(
+  () =>
+    data.value?.counts ?? {
+      declared: 0,
+      current: 0,
+      stale: 0,
+      promo: 0,
+      belowMedian: 0,
+      atMedian: 0,
+      aboveMedian: 0,
+      latestDay: null,
+    }
+)
+const kind = computed(() =>
+  preciosStoreKind({ name: store.value?.name, chain: store.value?.chain })
+)
+const kindWord = computed(() => (kind.value === 'farmacia' ? 'Farmacia' : 'Supermercado'))
+const place = computed(() => {
+  const department = store.value?.department || ''
+  const locality = (store.value?.locality || '').split(',')[0]?.trim() ?? ''
+  return locality && locality !== department ? `${locality}, ${department}` : department
+})
+const chainName = computed(() => store.value?.chain || label.value)
+const chainPeers = computed(() => data.value?.chainPeers ?? [])
+const departmentPeers = computed(() => data.value?.departmentPeers ?? [])
+
+const mapsUrl = computed(() =>
+  preciosMapsUrl({
+    lat: store.value?.lat,
+    lon: store.value?.lon,
+    name: label.value,
+    address: store.value?.address,
+    department: store.value?.department,
+  })
+)
+const telHref = computed(() => {
+  const digits = (store.value?.phone || '').replace(/[^\d+]/g, '')
+  return digits.length >= 7 ? `tel:${digits}` : ''
+})
+
+const pct = (value: number): string => `${Math.round(value * 100)} %`
+
+const answer = computed(() => {
+  if (!level.value) {
+    return `Declara ${counts.value.current} precios vigentes, menos del 70 % de la canasta que usamos para comparar locales: por eso no tiene nivel de precios. Abajo está cada precio contra la mediana del país.`
+  }
+  const where = level.value.rankDepartment
+    ? ` y ${level.value.rankDepartment}.º de ${level.value.rankedDepartment} en ${store.value?.department}`
+    : ''
+  return `En los artículos de la canasta que declara, queda ${preciosLevelLabel(level.value.ratio)} que la mediana del país: puesto ${level.value.rankNational} de ${level.value.rankedNational} locales${where}.`
+})
+
+const levelValue = computed(() =>
+  level.value ? preciosLevelLabel(level.value.ratio) : 'Sin nivel'
+)
+const levelNote = computed(() =>
+  level.value
+    ? `contra la mediana, con el ${pct(level.value.coverage)} de la canasta`
+    : 'declara menos del 70 % de la canasta'
+)
+const rankNationalValue = computed(() => (level.value ? `${level.value.rankNational}.º` : '—'))
+const rankNationalNote = computed(() =>
+  level.value
+    ? `de ${level.value.rankedNational} locales comparables`
+    : 'no califica para el ranking'
+)
+const rankDepartmentValue = computed(() =>
+  level.value?.rankDepartment ? `${level.value.rankDepartment}.º` : '—'
+)
+const rankDepartmentNote = computed(() =>
+  level.value?.rankDepartment
+    ? `de ${level.value.rankedDepartment} en ${store.value?.department}`
+    : 'no califica para el ranking'
+)
+const latestNote = computed(() =>
+  counts.value.latestDay
+    ? `último dato del ${preciosDayLabel(counts.value.latestDay)}`
+    : 'sin datos recientes'
+)
+
+// ---------------------------------------------------------------------------
+// Tabla de precios
+// ---------------------------------------------------------------------------
+
+type SortKey = 'nombre' | 'precio' | 'mediana' | 'fecha'
+const DEFAULT_DIR: Record<SortKey, PreciosSortDir> = {
+  nombre: 'asc',
+  precio: 'asc',
+  mediana: 'asc',
+  fecha: 'desc',
+}
+const sort = ref<SortKey>('nombre')
+const dir = ref<PreciosSortDir>('asc')
+const query = ref<string | null>('')
+const hideStale = ref(false)
+const showAll = ref(false)
+
+function toggleSort(key: string) {
+  if (!(key in DEFAULT_DIR)) return
+  const next = key as SortKey
+  if (sort.value === next) {
+    dir.value = dir.value === 'asc' ? 'desc' : 'asc'
+    return
+  }
+  sort.value = next
+  dir.value = DEFAULT_DIR[next]
+}
+
+const filteredRows = computed(() => {
+  const needle = preciosNormalize(query.value || '')
+  return (data.value?.rows ?? []).filter(
+    row =>
+      (!hideStale.value || row.freshness !== 'stale') &&
+      (!needle || preciosNormalize(`${row.name} ${row.unitRaw}`).includes(needle))
+  )
+})
+
+const valueOf: Record<SortKey, (row: PreciosStoreRow) => string | number | null> = {
+  nombre: row => preciosNormalize(row.name),
+  precio: row => row.price,
+  mediana: row => row.vsMedian,
+  fecha: row => row.sourceDay,
+}
+
+const sortedRows = computed(() =>
+  preciosSortBy(filteredRows.value, valueOf[sort.value], dir.value, row => row.name)
+)
+const visibleRows = computed(() =>
+  showAll.value ? sortedRows.value : sortedRows.value.slice(0, 60)
+)
+function clearFilters() {
+  query.value = ''
+  hideStale.value = false
+}
+watch([query, hideStale], () => {
+  showAll.value = false
+})
+
+function money(value?: number | null): string {
+  return value === undefined || value === null
+    ? '—'
+    : `$ ${value.toLocaleString('es-UY', { maximumFractionDigits: 2 })}`
+}
+
+// ---------------------------------------------------------------------------
+// Ficha del artículo: la fila del local alcanza para abrirla; el catálogo, que
+// trae el más barato y el más caro del país, se pide recién al primer clic.
+// ---------------------------------------------------------------------------
+
+const articleOpen = ref(false)
+const articleShown = ref<PreciosArticleRow | null>(null)
+let catalogue: Promise<PreciosArticleRow[]> | null = null
+
+function openArticle(row: PreciosStoreRow) {
+  articleShown.value = {
+    articleId: row.articleId,
+    name: row.name,
+    unitRaw: row.unitRaw,
+    image: row.image,
+    p50: row.median ?? undefined,
+    n: row.n ?? undefined,
+  }
+  articleOpen.value = true
+  catalogue ??= $fetch<{ articles?: PreciosArticleRow[] }>('/api/precios')
+    .then(payload => payload?.articles ?? [])
+    .catch(() => {
+      catalogue = null
+      return []
+    })
+  catalogue.then(articles => {
+    const full = articles.find(article => article.articleId === row.articleId)
+    if (full && articleShown.value?.articleId === row.articleId) {
+      articleShown.value = { ...full, image: full.image ?? row.image }
+    }
+  })
+}
+
+// ---------------------------------------------------------------------------
+// SEO
+// ---------------------------------------------------------------------------
+
+const canonicalUrl = computed(() => `https://cambio-uruguay.com${canonicalPath.value}`)
+const department = computed(() => store.value?.department || '')
+
+const seoTitle = computed(() =>
+  pickTitle(
+    [`Precios en ${label.value}, ${department.value}`, `Precios en ${label.value}`],
+    label.value
+  )
+)
+
+const description = computed(() => {
+  const where = [store.value?.address, department.value].filter(Boolean).join(', ')
+  const lead = `${label.value}${where ? `, ${where}` : ''}.`
+  const levelText = level.value
+    ? ` Queda ${preciosLevelLabel(level.value.ratio)} que la mediana del país (puesto ${level.value.rankNational} de ${level.value.rankedNational}).`
+    : ''
+  return `${lead}${levelText} ${counts.value.current} precios oficiales del SIPC con su fecha.`
+})
+
+useSeoMeta({
+  title: () => `${seoTitle.value} | Cambio Uruguay`,
+  description,
+  ogTitle: seoTitle,
+  ogDescription: description,
+  ogType: 'website',
+  ogUrl: canonicalUrl,
+  twitterCard: 'summary_large_image',
+  twitterTitle: seoTitle,
+  twitterDescription: description,
+  // Un local con pocos precios vigentes existe como página —alguien llega desde
+  // la tabla del hub— pero no entra al índice: no hay nada que comparar.
+  robots: () => (data.value?.indexable ? 'index, follow' : 'noindex, follow'),
+})
+
+const sampleImage = computed(
+  () => (data.value?.rows ?? []).map(row => preciosPhotoUrl(row.image)).find(Boolean) ?? undefined
+)
+
+useHead(() => ({
+  link: [{ rel: 'canonical', href: canonicalUrl.value }],
+  script: [
+    {
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': kind.value === 'farmacia' ? 'Pharmacy' : 'GroceryStore',
+            '@id': `${canonicalUrl.value}#local`,
+            name: label.value,
+            url: canonicalUrl.value,
+            ...(store.value?.chain ? { brand: { '@type': 'Brand', name: store.value.chain } } : {}),
+            ...(sampleImage.value ? { image: sampleImage.value } : {}),
+            ...(store.value?.phone ? { telephone: store.value.phone } : {}),
+            address: {
+              '@type': 'PostalAddress',
+              ...(store.value?.address ? { streetAddress: store.value.address } : {}),
+              ...(store.value?.locality
+                ? { addressLocality: store.value.locality.split(',')[0]?.trim() }
+                : {}),
+              ...(department.value ? { addressRegion: department.value } : {}),
+              addressCountry: 'UY',
+            },
+            ...(store.value?.lat && store.value?.lon
+              ? {
+                  geo: {
+                    '@type': 'GeoCoordinates',
+                    latitude: store.value.lat,
+                    longitude: store.value.lon,
+                  },
+                }
+              : {}),
+            hasMap: mapsUrl.value,
+            currenciesAccepted: 'UYU',
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: 'Inicio',
+                item: 'https://cambio-uruguay.com/',
+              },
+              directoriosHubListItem(2),
+              {
+                '@type': 'ListItem',
+                position: 3,
+                name: 'Precios de supermercado',
+                item: 'https://cambio-uruguay.com/precios-de-supermercado-uruguay',
+              },
+              { '@type': 'ListItem', position: 4, name: label.value, item: canonicalUrl.value },
+            ],
+          },
+        ],
+      }),
+    },
+  ],
+}))
+</script>
+
+<style scoped>
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+  gap: 12px;
+}
+.precios-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.precios-toolbar__field {
+  flex: 1 1 260px;
+}
+.store-prices__thumb {
+  width: 64px;
+}
+</style>

@@ -22,10 +22,21 @@
     <template v-else>
       <header class="mb-6">
         <p class="eyebrow">Precio en {{ rows.length }} locales · lectura del {{ day }}</p>
-        <h1 class="text-h4 font-weight-bold mb-2">{{ articleName }}</h1>
-        <p v-if="article.unitRaw" class="text-body-2 text-medium-emphasis mb-3">
-          Envase declarado: {{ article.unitRaw }}
-        </p>
+        <div class="precio-head mb-3">
+          <PreciosArticleThumb
+            v-if="article.image"
+            :image="article.image"
+            :name="articleName"
+            :size="88"
+            @open="articleOpen = true"
+          />
+          <div>
+            <h1 class="text-h4 font-weight-bold mb-2">{{ articleName }}</h1>
+            <p v-if="article.unitRaw" class="text-body-2 text-medium-emphasis mb-0">
+              Envase declarado: {{ article.unitRaw }}
+            </p>
+          </div>
+        </div>
 
         <VAlert
           v-if="!indexable"
@@ -276,7 +287,20 @@
             <tbody>
               <tr v-for="row in visibleRows" :key="row.storeId">
                 <td data-label="">
-                  {{ row.storeName }}
+                  <NuxtLink
+                    :to="
+                      localePath(
+                        preciosStorePath({
+                          id: row.storeId,
+                          name: row.storeName,
+                          department: row.department,
+                        })
+                      )
+                    "
+                    class="cu-link"
+                  >
+                    {{ row.storeName }}
+                  </NuxtLink>
                   <span v-if="row.address" class="d-block text-caption text-medium-emphasis">
                     {{ row.address }}
                   </span>
@@ -399,6 +423,7 @@
         </VBtn>
       </section>
     </template>
+    <PreciosArticleDialog v-model:open="articleOpen" :article="dialogArticle" :day="day" />
   </VContainer>
 </template>
 
@@ -430,6 +455,7 @@ import {
   type PreciosStoreSortKey,
 } from '~/utils/preciosTable'
 import { pickTitle } from '~/utils/liveRateSeo'
+import { preciosPhotoUrl, preciosStorePath } from '~/utils/preciosStores'
 
 const route = useRoute()
 const localePath = useLocalePath()
@@ -461,6 +487,15 @@ const cheapest = computed<PreciosStoreRow | null>(() => detail.value?.cheapest ?
 
 // La fila más barata sin filtrar, para poder decir en la cara cuál se dejó
 // fuera del titular y por qué. Ocultarla sería tan malo como publicarla.
+// La foto grande y la ficha corta del artículo, en el mismo popup que abre el hub.
+const articleOpen = ref(false)
+const dialogArticle = computed<PreciosArticleRow | null>(() =>
+  article.value
+    ? { ...(catalogueEntry.value ?? {}), ...article.value, ...(stats.value ?? {}) }
+    : null
+)
+const photoUrl = computed(() => preciosPhotoUrl(article.value?.image))
+
 const rawCheapest = computed<PreciosStoreRow | null>(() => rows.value[0] ?? null)
 
 // ---------------------------------------------------------------------------
@@ -768,6 +803,7 @@ useHead(() => ({
         name: articleName.value,
         description: description.value,
         url: canonicalUrl.value,
+        ...(photoUrl.value ? { image: photoUrl.value } : {}),
         ...(stats.value?.p50 && cheapest.value
           ? {
               offers: {
@@ -787,6 +823,11 @@ useHead(() => ({
 </script>
 
 <style scoped>
+.precio-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
 .table-scroll {
   overflow-x: auto;
 }

@@ -5028,6 +5028,23 @@
         "mercado pago point uruguay"
       ],
       "hypothesis": "La pagina decia en la primera pantalla que su ultima lectura era del 15/9/2026: una tabla de comisiones con tres meses de antiguedad en un buscador de tarifas que cambian sin aviso. Se relee hoy, 17/12/2026, en las landings comerciales de mercadopago.com.uy (QR, link de pago, checkout, suscripciones y Point Smart, con la tabla de cuotas desplegada): los 21 porcentajes siguen iguales y la fecha de lectura pasa a hoy. Lo que cambio es el aparato: la landing de Point Smart publica ahora un precio de $ 1.999 para quien compra desde una cuenta registrada con RUT, ademas de los $ 3.699 de oferta, y la pagina no lo decia; se suma a la tarjeta del Point y a la pregunta frecuente de cuanto sale. El recargo por cuotas sin interes, los plazos y el retiro salen de paginas de ayuda que hoy no cargaron sin sesion, asi que conservan su fecha del 15/9 y la pagina dice por separado que fecha tiene cada parte. Titulo y descripcion no se tocan. Se mide la porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy."
+    },
+    {
+      "id": "super-pagina-por-local-y-foto-del-articulo",
+      "shippedOn": "2026-12-17",
+      "routes": [
+        "/supermercado/",
+        "/precio/"
+      ],
+      "queries": [
+        "devoto 18 de julio precios",
+        "tienda inglesa precios",
+        "ta ta precios",
+        "farmashop precios",
+        "disco precios montevideo",
+        "precio aceite girasol uruguay"
+      ],
+      "hypothesis": "Familia nueva: una pagina por local del SIPC (/supermercado/<cadena-sucursal-id>), con su direccion, su nivel de precios en la canasta emparejada, su puesto en el pais, en su departamento y en su cadena, y cada precio que declara con su fecha y contra la mediana del pais. Hasta hoy el local solo existia como fila de tabla en el hub y en cada /precio/: quien busca los precios de UN supermercado (marca mas sucursal) no tenia a donde llegar. Entra al sitemap e indexa solo con 30 precios vigentes o mas (779 de 784 locales con filas el 17/12/2026), con marcado GroceryStore o Pharmacy con direccion y coordenada. La misma entrega le pone a cada /precio/ la foto del articulo (servida por una ruta propia, con image en el marcado Product) y enlaza cada local de su tabla a su pagina. Se mide la porcion de clics del sitio que traen las dos familias a 28 dias archivados del deploy, sin el dia del deploy."
     }
   ]
 }

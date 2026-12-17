@@ -450,3 +450,67 @@ export async function loadChanges(filter: {
     { $project: { _id: 0 } },
   ]);
 }
+
+/** Un local del catálogo por id, o null. */
+export async function loadStore(storeId: number): Promise<PrecioStore | null> {
+  const rows = await storesDb().aggregate([{ $match: { id: storeId } }, { $limit: 1 }, { $project: { _id: 0 } }]);
+  return (rows[0] as PrecioStore | undefined) ?? null;
+}
+
+/** Las filas vigentes de un local, con el nombre, la unidad y la foto de cada artículo. */
+export async function loadStorePrices(storeId: number): Promise<any[]> {
+  return pricesDb().aggregate([
+    { $match: { storeId } },
+    { $lookup: { from: COLLECTIONS.articles, localField: "articleId", foreignField: "id", as: "article" } },
+    { $unwind: "$article" },
+    {
+      $project: {
+        _id: 0,
+        articleId: 1,
+        price: 1,
+        sourceDay: 1,
+        promo: 1,
+        freshness: 1,
+        verdict: 1,
+        name: "$article.name",
+        unitRaw: "$article.unitRaw",
+        image: "$article.image",
+      },
+    },
+  ]);
+}
+
+/** Mediana nacional y cantidad de locales de cada artículo en el día pedido. */
+export async function loadNationalStats(day: string): Promise<Array<{ articleId: number; p50: number; n: number }>> {
+  return statsDb().aggregate([
+    { $match: { day, scope: "nacional" } },
+    { $project: { _id: 0, articleId: 1, p50: 1, n: 1 } },
+  ]);
+}
+
+/** Todos los locales del catálogo, sin `_id`. */
+export async function loadAllStores(): Promise<PrecioStore[]> {
+  return storesDb().aggregate([{ $project: { _id: 0 } }]);
+}
+
+/**
+ * Cuántas filas tiene cada local, cuántas no son viejas y el día más nuevo que
+ * declara. Agrupa la colección de estado entera (~75.000 documentos): se sirve
+ * con caché, nunca por visita.
+ */
+export async function loadStoreDeclarationCounts(): Promise<
+  Array<{ storeId: number; declared: number; current: number; latestDay: string | null }>
+> {
+  return pricesDb().aggregate([
+    { $match: { verdict: { $ne: "reject" } } },
+    {
+      $group: {
+        _id: "$storeId",
+        declared: { $sum: 1 },
+        current: { $sum: { $cond: [{ $eq: ["$freshness", "stale"] }, 0, 1] } },
+        latestDay: { $max: "$sourceDay" },
+      },
+    },
+    { $project: { _id: 0, storeId: "$_id", declared: 1, current: 1, latestDay: 1 } },
+  ]);
+}
