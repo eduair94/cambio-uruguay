@@ -16,7 +16,7 @@
       <span class="text-caption text-medium-emphasis">{{ tz('chartZoom.hint') }}</span>
       <VBtn
         v-if="zoomed"
-        class="ms-auto"
+        class="cu-trail"
         size="small"
         variant="tonal"
         prepend-icon="mdi-magnify-minus-outline"
