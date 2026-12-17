@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isBlankCapture, isStale, needsCapture, nextHealth, shotHash } from "../../classes/apps-uy/capture";
+import { captureUrl, isBlankCapture, isStale, lacksShots, needsCapture, nextHealth, shotHash } from "../../classes/apps-uy/capture";
 import type { AppUyShotMeta } from "../../classes/apps-uy/types";
 
 const NOW = new Date("2026-12-10T12:00:00Z");
@@ -59,5 +59,32 @@ describe("shotHash", () => {
     expect(h).toMatch(/^[0-9a-f]{12}$/);
     expect(shotHash(Buffer.from("a"))).toBe(h);
     expect(shotHash(Buffer.from("b"))).not.toBe(h);
+  });
+});
+
+describe("captureUrl", () => {
+  it("la web propia primero", () => {
+    expect(captureUrl({ url: "https://bigu.ai/uy/", android: { id: "a.b" } })).toBe("https://bigu.ai/uy/");
+  });
+  it("sin web, la ficha de Google Play y después la del App Store", () => {
+    expect(captureUrl({ android: { id: "com.martin.kidsscreentimer" }, ios: { id: "123456789" } })).toBe(
+      "https://play.google.com/store/apps/details?id=com.martin.kidsscreentimer&hl=es&gl=UY",
+    );
+    expect(captureUrl({ ios: { id: "123456789" } })).toBe("https://apps.apple.com/uy/app/id123456789");
+  });
+  it("sin nada que abrir, null", () => {
+    expect(captureUrl({})).toBeNull();
+  });
+});
+
+describe("lacksShots", () => {
+  it("una ficha nueva sin captura, sí", () => {
+    expect(lacksShots({ shots: [], listedAt: "2026-12-09T00:00:00Z" }, NOW)).toBe(true);
+  });
+  it("con alguna captura, no", () => {
+    expect(lacksShots({ ...shot("2026-12-08T00:00:00Z"), listedAt: "2026-12-09T00:00:00Z" }, NOW)).toBe(false);
+  });
+  it("sumada hace más de 30 días, espera al semanal", () => {
+    expect(lacksShots({ shots: [], listedAt: "2026-11-01T00:00:00Z" }, NOW)).toBe(false);
   });
 });

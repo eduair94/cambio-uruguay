@@ -21,6 +21,31 @@ export const APPS_UY_VIEWPORTS: Readonly<Record<AppUyShotKind, { width: number; 
 
 const DAY_MS = 86_400_000;
 
+/**
+ * Qué se fotografía: la web propia y, si la app no tiene, su ficha de tienda (Google Play antes que el
+ * App Store). Sin captura la ficha queda sin imagen en la lista y en su página, y Clara (sólo Android)
+ * estuvo así desde que se sumó porque el job salteaba toda app sin `url`.
+ */
+export function captureUrl(app: Pick<AppUy, "url" | "android" | "ios">): string | null {
+  if (app.url) return app.url;
+  if (app.android) return `https://play.google.com/store/apps/details?id=${encodeURIComponent(app.android.id)}&hl=es&gl=UY`;
+  if (app.ios) return `https://apps.apple.com/uy/app/id${app.ios.id}`;
+  return null;
+}
+
+/** `--missing-shots` (lo lanza el deploy): sólo fichas sin ninguna captura sumadas en estos días. */
+export const APPS_UY_MISSING_SHOTS_DAYS = 30;
+
+/**
+ * Una ficha nueva sin captura se fotografía en el deploy que la carga, no el martes siguiente. Las de
+ * más de 30 días esperan al semanal: una web que siempre bloquea a Chrome no lo relanza en cada deploy.
+ */
+export function lacksShots(app: Pick<AppUy, "shots" | "listedAt">, now: Date): boolean {
+  if ((app.shots ?? []).length) return false;
+  const age = now.getTime() - Date.parse(app.listedAt);
+  return Number.isFinite(age) && age <= APPS_UY_MISSING_SHOTS_DAYS * DAY_MS;
+}
+
 /** Hace falta capturar: no hay captura, tiene más de 30 días o la web cambió de `<title>`. */
 export function needsCapture(app: Pick<AppUy, "shots">, kind: AppUyShotKind, siteTitle: string | null, now: Date): boolean {
   const shot = app.shots.find(s => s.kind === kind);

@@ -11,6 +11,11 @@
 // si una no pasa el validador no se carga ninguna. `--seed-only` hace sólo eso y es lo que corre el
 // deploy del backend, para que una ficha sumada por commit esté en línea cuando el deploy termina.
 //
+// Una app sin web propia se fotografía en su ficha de tienda (`captureUrl`); la salud sólo se mide
+// sobre la web propia. `--missing-shots` (lo lanza el deploy en segundo plano, después de
+// `--seed-only`) hace sólo las fichas sin ninguna captura sumadas en los últimos 30 días: una ficha
+// nueva tiene imagen cuando termina su deploy y no el martes siguiente.
+//
 // Una Chrome por corrida, cerrada en `finally`, con tope de 15 minutos. Sale con 1 si ninguna web
 // contestó (la red o el VPS, no los proyectos). `--dry-run` no escribe; `--only=<slug>` una sola.
 import "./sentry_job";
@@ -21,7 +26,9 @@ import { appConnection, appDbConfigured } from "./classes/appdb";
 import {
   APPS_UY_HIDE_BANNERS_CSS,
   APPS_UY_VIEWPORTS,
+  captureUrl,
   isBlankCapture,
+  lacksShots,
   needsCapture,
   nextHealth,
   shotHash,
@@ -92,25 +99,34 @@ async function main(): Promise<number> {
   const started = Date.now();
   const filter: Record<string, unknown> = { status: "published" };
   if (only) filter.slug = only;
-  const apps = await AppUyModel.find(filter, { history: 0 }).lean<AppUy[]>();
-  console.log(`[apps-uy] ${apps.length} ficha(s)${dryRun ? " (dry-run)" : ""}`);
+  const missingOnly = process.argv.includes("--missing-shots");
+  const all = await AppUyModel.find(filter, { history: 0 }).lean<AppUy[]>();
+  const apps = missingOnly ? all.filter(app => lacksShots(app, new Date())) : all;
+  console.log(`[apps-uy] ${apps.length} ficha(s)${missingOnly ? " sin captura" : ""}${dryRun ? " (dry-run)" : ""}`);
+  if (!apps.length) return 0;
 
   let answered = 0;
   let checked = 0;
   const toShoot: { app: AppUy; kinds: AppUyShotKind[] }[] = [];
 
   for (const app of apps) {
-    if (!app.url) continue;
+    const target = captureUrl(app);
+    if (!target) continue;
     checked++;
     const now = new Date();
-    const site = await checkSite(app.url);
+    const site = await checkSite(target);
     if (site.status > 0) answered++;
-    const health = nextHealth(app.health, site.ok, site.status, now.toISOString());
-    console.log(`[apps-uy] ${app.slug}: ${site.status || "sin respuesta"}${health.downSince ? ` (caída desde ${health.downSince.slice(0, 10)})` : ""}`);
-    if (!dryRun) await AppUyModel.updateOne({ slug: app.slug }, { $set: { health } });
+    if (app.url) {
+      // La salud es la de la web propia: una ficha de tienda caída no dice nada del proyecto.
+      const health = nextHealth(app.health, site.ok, site.status, now.toISOString());
+      console.log(`[apps-uy] ${app.slug}: ${site.status || "sin respuesta"}${health.downSince ? ` (caída desde ${health.downSince.slice(0, 10)})` : ""}`);
+      if (!dryRun) await AppUyModel.updateOne({ slug: app.slug }, { $set: { health } });
+    } else {
+      console.log(`[apps-uy] ${app.slug}: ficha de tienda ${site.status || "sin respuesta"}`);
+    }
     if (!site.ok) continue;
     const kinds = (["desktop", "mobile"] as AppUyShotKind[]).filter(kind => needsCapture(app, kind, site.title, now));
-    if (kinds.length) toShoot.push({ app, kinds });
+    if (kinds.length) toShoot.push({ app: { ...app, url: target }, kinds });
   }
 
   if (toShoot.length) {

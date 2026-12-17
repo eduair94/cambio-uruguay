@@ -575,6 +575,14 @@ rm -rf "$PREV"
 # ficha esté en línea cuando el deploy termina. Sólo escribe Mongo, sin Chrome; una falla no frena el deploy.
 log "Fichas versionadas de apps hechas en Uruguay…"
 node "$REPO_DIR/dist/sync_apps_uy.js" --seed-only || log "!!! las fichas de apps no se cargaron (el deploy sigue)"
+# Y la captura de las fichas que todavía no tienen ninguna (una recién sumada esperaba al job semanal
+# de los martes y quedaba días sin imagen). Con Chrome, así que va en segundo plano y suelto de la
+# sesión: el deploy no espera ni se cae por él, y el job ya tiene su tope de 15 minutos y cierra su
+# Chrome en `finally`. `9>&-`: sin eso el hijo heredaría el candado de deploys y el próximo abortaría.
+# Sin fichas sin captura no abre Chrome y termina en un segundo.
+log "Capturas de las fichas que no tienen (en segundo plano, log en ~/.pm2/logs/currency-apps-uy-missing-shots.log)…"
+setsid nohup node "$REPO_DIR/dist/sync_apps_uy.js" --missing-shots \
+  >>"$HOME/.pm2/logs/currency-apps-uy-missing-shots.log" 2>&1 </dev/null 9>&- &
 
 # 9. El MCP (mcp/, pm2 currency-mcp) tiene su build y su huella en su propio script. Va al final a
 # propósito: una falla del MCP deja el job en rojo pero nunca frena la API ni los jobs. Se llama con
