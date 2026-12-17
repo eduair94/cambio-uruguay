@@ -2,16 +2,7 @@
 <template>
   <section class="ai-insights-section py-8 py-sm-12">
     <v-container>
-      <v-row justify="center">
-        <v-col cols="12" md="10" lg="8" class="mb-8">
-          <h2 class="text-h4 font-weight-bold mb-4">
-            {{ t('ai.title') }}
-          </h2>
-          <p class="text-body-1 text-grey-lighten-1">
-            {{ t('ai.subtitle') }}
-          </p>
-        </v-col>
-      </v-row>
+      <HomeSectionHeading :title="t('ai.title')" :subtitle="t('ai.subtitle')" />
 
       <v-row justify="center">
         <v-col cols="12" md="10" lg="8">

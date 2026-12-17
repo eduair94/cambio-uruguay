@@ -784,6 +784,7 @@ and one had already lost the rule that kept its source line at the foot.
 | ------------------------------------------------ | --------------------------------------------------------------------------- | ----------------------------- |
 | The head that opens a page (chip, H1, lead)      | `<PageHead>` (`align="start"` for tools and results)                        | `seoContract.test.ts`         |
 | An editorial H1 / H2                             | `.cu-page-title` / `.cu-section-title`                                      | `stylePrimitives.test.ts`     |
+| The title + subtitle that open a home section    | `<HomeSectionHeading>` (`centered`, `wide`)                                 | —                             |
 | A block's H2 in a listing sheet or a tool        | `.cu-block-title`                                                           | `stylePrimitives.test.ts`     |
 | A kicker over a title                            | `.cu-eyebrow`                                                               | `stylePrimitives.test.ts`     |
 | An opening paragraph                             | `.cu-lead` (with `.cu-ink-soft` in guides)                                  | `stylePrimitives.test.ts`     |
