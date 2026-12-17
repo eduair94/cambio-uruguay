@@ -5014,6 +5014,20 @@
         "cupo cama bps"
       ],
       "hypothesis": "Guia nueva. El sitio no nombraba en ninguna pagina el programa de Soluciones Habitacionales del BPS (medido con grep sobre pages/ y utils/ el 17/12/2026: cero menciones de soluciones habitacionales y de cupo cama), justo cuando la audiencia de jubilados es la mas grande del sitio por el aumento de enero. La pagina de resultados es institucional (fichas sueltas del BPS y notas de prensa de Presidencia) y ninguna junta las cuatro modalidades. La guia las junta, leidas el 17/12/2026: tope de 12 UR nominales (el BPS lo publica como $ 23.412,12), sin vivienda propia ni de otro programa tambien para quien convive, los cuatro ingresos que no cuentan, quienes quedan afuera aunque ganen poco (pension a la vejez e invalidez, prestaciones a termino y subsidio transitorio por incapacidad parcial), vivienda en comodato de los complejos o alquilada por el BPS con tope de 18 UR, cupo cama para quien no es autovalido, e inscripcion presencial con sus documentos y telefonos. Datos fechados en app/utils/viviendasJubiladosBps.ts con su test. Entra al tema de jubilacion y recibe enlaces de contexto desde /suplemento-solidario-bps y /subsidio-de-alquiler-uruguay, sin fila abierta en ninguna de las dos. Se mide como pagina nueva: porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy; sin historia previa, el antes es cero."
+    },
+    {
+      "id": "comisiones-mercado-pago-relectura-y-point-con-rut",
+      "shippedOn": "2026-12-17",
+      "routes": [
+        "/comisiones-mercado-pago-uruguay"
+      ],
+      "queries": [
+        "comision mercado pago uruguay",
+        "cuanto cobra mercado pago",
+        "point smart precio uruguay",
+        "mercado pago point uruguay"
+      ],
+      "hypothesis": "La pagina decia en la primera pantalla que su ultima lectura era del 15/9/2026: una tabla de comisiones con tres meses de antiguedad en un buscador de tarifas que cambian sin aviso. Se relee hoy, 17/12/2026, en las landings comerciales de mercadopago.com.uy (QR, link de pago, checkout, suscripciones y Point Smart, con la tabla de cuotas desplegada): los 21 porcentajes siguen iguales y la fecha de lectura pasa a hoy. Lo que cambio es el aparato: la landing de Point Smart publica ahora un precio de $ 1.999 para quien compra desde una cuenta registrada con RUT, ademas de los $ 3.699 de oferta, y la pagina no lo decia; se suma a la tarjeta del Point y a la pregunta frecuente de cuanto sale. El recargo por cuotas sin interes, los plazos y el retiro salen de paginas de ayuda que hoy no cargaron sin sesion, asi que conservan su fecha del 15/9 y la pagina dice por separado que fecha tiene cada parte. Titulo y descripcion no se tocan. Se mide la porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy."
     }
   ]
 }

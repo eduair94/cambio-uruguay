@@ -1,11 +1,14 @@
 // Cuánto cobra Mercado Pago por cobrar en Uruguay, por medio de cobro y plazo de liberación.
 // Fuente: páginas oficiales de mercadopago.com.uy (ayuda + landings comerciales), leídas con
-// navegador real el 2026-09-15 — el fetch simple da 403. Ver dossier-mercadopago.md para las
-// citas verbatim y las URLs de cada fila. Puro: sin Vue/Nuxt, sin I/O, así que se testea con
+// navegador real — el fetch simple da 403. Ver dossier-mercadopago.md para las citas verbatim y
+// las URLs de cada fila. Puro: sin Vue/Nuxt, sin I/O, así que se testea con
 // Vitest plano y es la única fuente de verdad para la tabla, la calculadora y el FAQ de la página.
 import type { FaqItem } from './faqAnswers'
 
-export const MP_FEES_VERIFIED_AT = '2026-09-15'
+/** La tabla de comisiones y el Point, releídos en las landings comerciales. */
+export const MP_FEES_VERIFIED_AT = '2026-12-17'
+/** Recargo por cuotas, plazos y retiro: páginas de ayuda, que el 17/12 no cargaron sin sesión. */
+export const MP_HELP_VERIFIED_AT = '2026-09-15'
 
 export type MpMethod = 'qr' | 'link' | 'checkout' | 'suscripcion' | 'point'
 export type MpRelease = 'instante' | '21 días'
@@ -184,6 +187,8 @@ export interface MpPointDevice {
   price: number
   /** Qué es ese precio de oferta y a qué fecha se leyó: una oferta caduca, el de lista no. */
   priceNote: string
+  /** Precio para quien compra desde una cuenta registrada con RUT, si la landing lo publica. */
+  rutPrice?: number
   note: string
 }
 
@@ -197,7 +202,8 @@ export const MP_POINT_DEVICES: readonly MpPointDevice[] = [
     name: 'Point Smart (2)',
     listPrice: 5000,
     price: 3699,
-    priceNote: 'en oferta al 15/9/2026 (26 % de descuento sobre el precio de lista)',
+    priceNote: 'en oferta al 17/12/2026 (26 % de descuento sobre el precio de lista)',
+    rutPrice: 1999,
     note: 'Se puede pagar en 12 cuotas de $ 308,25. Envío gratis a todo el país. Incluye rollos de impresión gratis de por vida, SIM 4G gratis, QR impreso gratis y 1 año de garantía. Pantalla táctil 6,0", batería 3.300 mAh, 4G + WiFi, Android 12. Point Mini y Point Tap no están a la venta en Uruguay.',
   },
 ]
@@ -241,6 +247,14 @@ export const MP_SOURCES: readonly MpSource[] = [
     url: 'https://www.mercadopago.com.uy/ayuda/3605',
   },
   {
+    label: 'Mercado Pago — Código QR: comisiones',
+    url: 'https://www.mercadopago.com.uy/como-cobrar/codigo-qr',
+  },
+  {
+    label: 'Mercado Pago — Link de pago: comisiones',
+    url: 'https://www.mercadopago.com.uy/herramientas-para-vender/link-de-pago',
+  },
+  {
     label: 'Mercado Pago — Costos del link de pago',
     url: 'https://www.mercadopago.com.uy/ayuda/33392',
   },
@@ -281,7 +295,7 @@ export const MP_FAQ: readonly FaqItem[] = [
     id: 'cuanto-sale-point',
     question: '¿Cuánto sale el lector Point de Mercado Pago?',
     answer:
-      'El único modelo a la venta en Uruguay es el Point Smart (2), a $ 3.699 de oferta (26 % off sobre $ 5.000 de lista) o 12 cuotas de $ 308,25, con envío gratis. Point Mini y Point Tap no están disponibles en Uruguay.',
+      'El único modelo a la venta en Uruguay es el Point Smart (2), a $ 3.699 de oferta (26 % off sobre $ 5.000 de lista) o 12 cuotas de $ 308,25, con envío gratis. Si lo comprás desde una cuenta de Mercado Pago registrada con RUT, sale $ 1.999. Point Mini y Point Tap no están disponibles en Uruguay.',
   },
   {
     id: 'iva-de-la-comision',

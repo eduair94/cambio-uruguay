@@ -119,7 +119,8 @@
         <strong>{{ pctLabel(MP_INSTALLMENT_SURCHARGE.qr) }} % + IVA</strong> en QR y
         <strong>{{ pctLabel(MP_INSTALLMENT_SURCHARGE.link) }} % + IVA</strong> en link de pago y
         checkout. En Point Smart no hay recargo aparte: el costo de la financiación ya está
-        integrado en el porcentaje según el tramo de cuotas de la tabla de arriba.
+        integrado en el porcentaje según el tramo de cuotas de la tabla de arriba. El recargo sale
+        de la ayuda de Mercado Pago leída el {{ helpVerifiedAt }}.
       </p>
     </section>
 
@@ -141,6 +142,10 @@
               {{ formatUYU(device.price, 0) }}
             </p>
             <p class="text-caption text-medium-emphasis mb-2">{{ device.priceNote }}</p>
+            <p v-if="device.rutPrice" class="mb-2">
+              <strong>{{ formatUYU(device.rutPrice, 0) }}</strong> si lo comprás desde una cuenta de
+              Mercado Pago registrada con RUT, según la misma página.
+            </p>
             <p class="mb-0 text-medium-emphasis">{{ device.note }}</p>
           </div>
         </div>
@@ -225,8 +230,10 @@
     <section>
       <h2 class="text-h6 font-weight-bold mb-3">Fuentes</h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
-        Contrastado contra mercadopago.com.uy el {{ verifiedAt }}. El monto que vale es el que
-        muestre tu cuenta: Mercado Pago puede cambiar estos porcentajes sin aviso previo.
+        La tabla de comisiones y el Point, contrastados contra mercadopago.com.uy el
+        {{ verifiedAt }}; el recargo por cuotas, los plazos y el retiro, contra su ayuda el
+        {{ helpVerifiedAt }}. El monto que vale es el que muestre tu cuenta: Mercado Pago puede
+        cambiar estos porcentajes sin aviso previo.
       </p>
       <ul class="sources-list">
         <li v-for="src in MP_SOURCES" :key="src.url">
@@ -246,6 +253,7 @@ import {
   MP_FAQ,
   MP_FEES,
   MP_FEES_VERIFIED_AT,
+  MP_HELP_VERIFIED_AT,
   MP_INSTALLMENT_SURCHARGE,
   MP_POINT_DEVICES,
   MP_RELEASE,
@@ -299,12 +307,15 @@ const feeHeaders: DataTableToolsHeader<MpFeeRow>[] = [
 
 const faq = MP_FAQ as FaqItem[]
 
-const verifiedAt = new Date(`${MP_FEES_VERIFIED_AT}T00:00:00Z`).toLocaleDateString('es-UY', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
+const dayLabel = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('es-UY', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+const verifiedAt = dayLabel(MP_FEES_VERIFIED_AT)
+const helpVerifiedAt = dayLabel(MP_HELP_VERIFIED_AT)
 
 const canonicalUrl = 'https://cambio-uruguay.com/comisiones-mercado-pago-uruguay'
 // "Cuánto cobra Mercado Pago por venta" llega en posición 5 y no hacía clic: el título ahora dice
