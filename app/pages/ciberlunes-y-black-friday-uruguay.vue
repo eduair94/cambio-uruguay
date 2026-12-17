@@ -189,7 +189,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
           al menos 10 % más alto que el máximo que registramos para esa misma oferta.
         </li>
       </ul>
-      <p class="text-body-2 mt-3 mb-3">
+      <p class="text-body-2 mb-3">
         Una oferta recién entra a esta comparación cuando lleva al menos 21 días en nuestro
         historial y tiene al menos 10 días con precio dentro de esos 60. Y una salvedad que vale
         para toda la página: <strong>sólo vemos las tiendas que relevamos</strong> para {{ ' '
@@ -380,7 +380,7 @@ FORM: página de lectura; sin calculadora ni estado que el visitante edite.
       <ul class="articles mb-3">
         <li v-for="(article, index) in legalScenario.articles" :key="index">{{ article }}</li>
       </ul>
-      <p class="text-body-2 mt-3">
+      <p class="text-body-2">
         Guía completa, con plantilla de reclamo:
         <NuxtLink :to="localePath('/derechos-consumidor-compras-online')"
           >derechos del consumidor en compras online</NuxtLink
@@ -758,7 +758,6 @@ useHead(() => ({
 }
 
 .method-list {
-  margin: 0;
   padding-left: 20px;
   display: flex;
   flex-direction: column;
@@ -794,7 +793,6 @@ useHead(() => ({
 }
 
 .articles {
-  margin: 0;
   padding-left: 18px;
   font-size: 0.8rem;
   opacity: 0.75;

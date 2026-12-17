@@ -377,7 +377,6 @@ useHead(() => ({
 }
 .content-list {
   padding-left: 1.2rem;
-  margin: 0;
 }
 .content-list li {
   font-size: 0.9rem;

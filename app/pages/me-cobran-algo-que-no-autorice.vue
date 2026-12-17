@@ -133,7 +133,7 @@
       <VCard v-for="q in NORM_QUOTES" :key="q.id" variant="flat" class="quote-card pa-5 mb-3">
         <p class="text-subtitle-2 font-weight-bold mb-2">{{ q.topic }}</p>
         <blockquote class="norm-quote mb-2">«{{ q.quote }}»</blockquote>
-        <p class="text-caption text-medium-emphasis mt-3 mb-2">{{ q.article }}</p>
+        <p class="text-caption text-medium-emphasis mb-2">{{ q.article }}</p>
         <p class="text-body-2 body-text mb-2">{{ q.useFor }}</p>
         <SourceChips :sources="q.sources" />
       </VCard>
@@ -386,7 +386,6 @@ useHead({
 .norm-quote {
   border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding: 4px 0 4px 14px;
-  margin: 0;
   font-style: italic;
   line-height: 1.7;
   color: rgba(var(--v-theme-on-surface), 0.9);

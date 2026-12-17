@@ -174,7 +174,7 @@
                 </div>
               </dl>
 
-              <p class="text-body-2 mt-3 mb-2"><strong>Cómo se usa.</strong> {{ program.how }}</p>
+              <p class="text-body-2 mb-2"><strong>Cómo se usa.</strong> {{ program.how }}</p>
               <p class="text-body-2 mt-3 mb-2"><strong>Cómo entrás.</strong> {{ program.join }}</p>
               <p class="text-body-2 mt-3 mb-3">
                 <strong>Retorno.</strong>
@@ -615,7 +615,6 @@ useHead(() => ({
 .benefits-facts {
   display: grid;
   gap: 8px 16px;
-  margin: 0;
 }
 
 @media (min-width: 600px) {

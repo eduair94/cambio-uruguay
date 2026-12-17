@@ -49,7 +49,7 @@
                 BPS
               </a>
             </blockquote>
-            <p class="mt-4 mb-0 text-medium-emphasis flex-grow-1">{{ cert.useFor }}</p>
+            <p class="mb-0 text-medium-emphasis flex-grow-1">{{ cert.useFor }}</p>
           </VCard>
         </VCol>
       </VRow>
@@ -314,7 +314,6 @@ useHead(() => ({
 }
 
 .cert-quote {
-  margin: 0;
   padding-left: 0.9rem;
   border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   font-style: italic;

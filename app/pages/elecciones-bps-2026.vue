@@ -366,7 +366,6 @@ useHead(() => ({
 .excluded-list,
 .causes-list {
   padding-left: 1.1rem;
-  margin: 0;
 }
 .excluded-list li,
 .causes-list li {

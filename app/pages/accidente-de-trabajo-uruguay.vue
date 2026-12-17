@@ -15,7 +15,7 @@
     <VCard variant="elevated" class="overflow-hidden mb-5" elevation="4">
       <div class="wacc__hero on-dark pa-6 pa-md-8">
         <p class="wacc__eyebrow mb-3">Trabajo · Accidentes y BSE</p>
-        <h1 class="text-h5 text-md-h4 font-weight-bold text-white mt-4 mb-3">
+        <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-3">
           Accidente de trabajo en Uruguay: qué te corresponde
         </h1>
         <p class="text-body-1 text-grey-lighten-2 mb-0">
@@ -210,7 +210,6 @@ useHead({
   letter-spacing: 0.18em;
   text-transform: uppercase;
   opacity: 0.85;
-  margin: 0;
 }
 .law-quote {
   border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));

@@ -16,7 +16,7 @@
     <VCard variant="elevated" class="overflow-hidden mb-5" elevation="4">
       <div class="rent-np__hero on-dark pa-6 pa-md-8">
         <p class="rent-np__eyebrow mb-3">Alquiler · Trabajadores independientes</p>
-        <h1 class="text-h5 text-md-h4 font-weight-bold text-white mt-4 mb-3">
+        <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-3">
           Alquilar sin recibo de sueldo en Uruguay
         </h1>
         <p class="text-body-1 text-grey-lighten-2 mb-0">
@@ -309,7 +309,6 @@ useHead({
   letter-spacing: 0.18em;
   text-transform: uppercase;
   opacity: 0.85;
-  margin: 0;
 }
 .opt-card {
   border-radius: 12px;
