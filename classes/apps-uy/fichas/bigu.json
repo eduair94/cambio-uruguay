@@ -1,0 +1,68 @@
+{
+  "slug": "bigu",
+  "status": "published",
+  "name": "Bigu",
+  "url": "https://bigu.ai/uy/",
+  "platforms": ["web", "api"],
+  "category": "negocios",
+  "summary": "Gestión para comercios y servicios: agenda con reservas en línea, ventas, caja, stock y facturación electrónica ante DGI, manejada con un asistente al que le escribís por la web o por WhatsApp y que te pide confirmar cada operación.",
+  "tagline": "para reservas, ventas y e-Factura desde un asistente",
+  "howItWorks": [
+    {
+      "title": "Armá tu página de reservas",
+      "text": "Creás tu sitio de reservas a partir de tu Instagram o conversando con el asistente; nada se publica hasta que lo confirmás."
+    },
+    {
+      "title": "Compartí el enlace",
+      "text": "Lo ponés en Instagram, WhatsApp o Google y tus clientes reservan solos a cualquier hora: eligen el servicio, quién los atiende y el horario."
+    },
+    {
+      "title": "Pedile las cosas al asistente",
+      "text": "Le escribís por la web o por WhatsApp, por ejemplo «¿qué tengo mañana?» o una venta para facturar; prepara la operación y vos la confirmás."
+    },
+    {
+      "title": "Facturá ante DGI",
+      "text": "Emite e-Ticket, e-Factura y notas de crédito, en pesos o en dólares al tipo de cambio del BCU, y lleva el IVA del mes."
+    }
+  ],
+  "features": [
+    "Agenda gratis para una persona, sin límite de turnos ni comisión por reserva.",
+    "Recordatorios de turnos por correo y mensajes listos para mandar por WhatsApp.",
+    "e-Ticket, e-Factura y notas de crédito ante DGI, también facturas recurrentes.",
+    "Ventas, cobros, caja y ventas fiadas.",
+    "Stock que se descuenta solo y compras cargadas desde la foto de la factura.",
+    "Agenda de equipo y varias sucursales, con señas.",
+    "Reportes por audio y API incluida."
+  ],
+  "audience": "Para comercios, emprendimientos y profesionales que venden productos, toman turnos o cobran servicios u honorarios.",
+  "price": "La agenda para una persona es gratis. Los planes de facturación y gestión son mensuales en pesos con IVA incluido, según cuánto se vende por mes, con 30 días de prueba sin tarjeta.",
+  "priceKind": "freemium",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Sus términos dicen que la presta KRAKENMIND SAS, con domicilio en Montevideo, y que se rigen por el derecho de Uruguay; la DGI la lista entre los proveedores de facturación electrónica.",
+  "originSource": "https://bigu.ai/terminos-y-condiciones",
+  "faq": [
+    {
+      "q": "¿La agenda es gratis?",
+      "a": "Sí. Su web dice que la agenda de una persona, con su página de reservas, es gratis para siempre, sin tarjeta, sin límite de turnos y sin comisión por reserva."
+    },
+    {
+      "q": "¿Qué pasa cuando terminan los 30 días de prueba?",
+      "a": "Según su web no se cobra nada automáticamente: elegís si activás el plan o seguís con la agenda gratis, y tus datos se conservan."
+    },
+    {
+      "q": "¿Puedo pasarme si ya facturo con otro proveedor?",
+      "a": "Su web dice que sí: se carga el número de la última factura emitida y Bigu coordina el cambio con DGI."
+    }
+  ],
+  "sources": [
+    { "label": "Web de Bigu", "url": "https://bigu.ai/uy/", "readAt": "2026-12-17" },
+    { "label": "Términos y condiciones de Bigu", "url": "https://bigu.ai/terminos-y-condiciones", "readAt": "2026-12-17" },
+    { "label": "Política de privacidad de Bigu", "url": "https://bigu.ai/privacidad", "readAt": "2026-12-17" },
+    {
+      "label": "Proveedores de facturación electrónica (DGI)",
+      "url": "https://www.efactura.dgi.gub.uy/media/Descargas/_ProveedoresInfo_B.PDF",
+      "readAt": "2026-12-17"
+    }
+  ],
+  "verifiedAt": "2026-12-17"
+}
