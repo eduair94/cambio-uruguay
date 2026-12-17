@@ -81,8 +81,12 @@ describe("lacksShots", () => {
   it("una ficha nueva sin captura, sí", () => {
     expect(lacksShots({ shots: [], listedAt: "2026-12-09T00:00:00Z" }, NOW)).toBe(true);
   });
-  it("con alguna captura, no", () => {
-    expect(lacksShots({ ...shot("2026-12-08T00:00:00Z"), listedAt: "2026-12-09T00:00:00Z" }, NOW)).toBe(false);
+  it("le falta una de las dos (la de celular falló), sí", () => {
+    expect(lacksShots({ ...shot("2026-12-08T00:00:00Z"), listedAt: "2026-12-09T00:00:00Z" }, NOW)).toBe(true);
+  });
+  it("con las dos, no", () => {
+    const both = [...shot("2026-12-08T00:00:00Z").shots, { ...shot("2026-12-08T00:00:00Z").shots[0], kind: "mobile" as const }];
+    expect(lacksShots({ shots: both, listedAt: "2026-12-09T00:00:00Z" }, NOW)).toBe(false);
   });
   it("sumada hace más de 30 días, espera al semanal", () => {
     expect(lacksShots({ shots: [], listedAt: "2026-11-01T00:00:00Z" }, NOW)).toBe(false);
