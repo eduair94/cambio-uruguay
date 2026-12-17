@@ -14,7 +14,7 @@ const STOP = new Set(
   )
 )
 
-const LOCALE_PREFIX = /^\/(?:[a-z]{2}(?:-[a-z]{2})?)(?=\/|$)/i
+const LOCALE_PREFIX = /^\/[a-z]{2}(?:-[a-z]{2})?(?=\/|$)/i
 
 /**
  * The words of a dead path, in order, as a search: `/en/alquileres-en-pocitos-2` → `alquileres
