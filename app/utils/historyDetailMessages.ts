@@ -3,6 +3,7 @@
 // a / te compra a», para que la misma cosa se llame igual en el encabezado y en el bloque.
 
 import { casaHowItWorksMessages } from './casaHowItWorksMessages'
+import { chartZoomMessages } from './chartZoomMessages'
 
 const shared = (language: keyof typeof casaHowItWorksMessages) => {
   const { sellsAt, buysAt, channel } = casaHowItWorksMessages[language]
@@ -36,6 +37,22 @@ const es = {
   },
   stale: 'Último precio publicado: {date}. Desde entonces no hay otro.',
   chartType: 'Tipo de gráfico',
+  ...chartZoomMessages.es,
+  jumps: {
+    title: 'Saltos fuertes',
+    list: 'Días de salto',
+    about:
+      'Los puntos del gráfico marcan los días en que {ref} subió (verde) o bajó (rojo) más de 1 % de un día al otro. Tocá un día, acá o en el gráfico, para ver qué pasó.',
+    refUSD: 'el dólar billete del BCU',
+    refEUR: 'el euro del BROU',
+    refARS: 'el peso argentino billete del BCU',
+    picked: 'El {date}, {ref} {dir} {pct} %.',
+    upVerb: 'subió',
+    downVerb: 'bajó',
+    up: 'Sube',
+    down: 'Baja',
+    more: 'Todos los saltos explicados',
+  },
   departments: 'Departamentos',
   branchesTitle: 'Sucursales de {casa}',
   answer1:
@@ -71,6 +88,22 @@ const en: typeof es = {
   },
   stale: 'Last published price: {date}. Nothing newer since then.',
   chartType: 'Chart type',
+  ...chartZoomMessages.en,
+  jumps: {
+    title: 'Big moves',
+    list: 'Big move days',
+    about:
+      'The dots on the chart mark the days when {ref} rose (green) or fell (red) more than 1% from one day to the next. Tap a day, here or on the chart, to see what happened.',
+    refUSD: 'the BCU cash dollar',
+    refEUR: 'the BROU euro',
+    refARS: 'the BCU cash Argentine peso',
+    picked: 'On {date}, {ref} {dir} {pct}%.',
+    upVerb: 'rose',
+    downVerb: 'fell',
+    up: 'Rise',
+    down: 'Fall',
+    more: 'All big moves, explained',
+  },
   departments: 'Departments',
   branchesTitle: '{casa} branches',
   answer1:
@@ -106,6 +139,22 @@ const pt: typeof es = {
   },
   stale: 'Último preço publicado: {date}. Desde então não há outro.',
   chartType: 'Tipo de gráfico',
+  ...chartZoomMessages.pt,
+  jumps: {
+    title: 'Saltos fortes',
+    list: 'Dias de salto',
+    about:
+      'Os pontos do gráfico marcam os dias em que {ref} subiu (verde) ou caiu (vermelho) mais de 1 % de um dia para o outro. Toque em um dia, aqui ou no gráfico, para ver o que aconteceu.',
+    refUSD: 'o dólar em espécie do BCU',
+    refEUR: 'o euro do BROU',
+    refARS: 'o peso argentino em espécie do BCU',
+    picked: 'Em {date}, {ref} {dir} {pct} %.',
+    upVerb: 'subiu',
+    downVerb: 'caiu',
+    up: 'Sobe',
+    down: 'Cai',
+    more: 'Todos os saltos explicados',
+  },
   departments: 'Departamentos',
   branchesTitle: 'Agências do {casa}',
   answer1:

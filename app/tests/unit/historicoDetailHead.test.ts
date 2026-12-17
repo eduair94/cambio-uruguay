@@ -127,6 +127,7 @@ function setupHistory(
     'vuetify/components': vuetifyComponents,
     'chart.js': { Chart: { register: vi.fn() } },
     'vue-chartjs': {},
+    '~/components/analysis/MoveExplanation.vue': { default: {} },
     'date-fns': dates,
     '~/utils/faqAnswers': faq,
     '~/utils/chartMoveMarkers': markers,
@@ -205,6 +206,14 @@ function setupHistory(
       refresh: vi.fn(),
     }),
     onMounted: () => {},
+    // The chart zoom (Chart.js plugin): nothing to zoom without a canvas.
+    useChartZoom: () => ({
+      chartRef: vue.shallowRef(null),
+      zoomed: vue.ref(false),
+      zoomOptions: {},
+      reset: () => {},
+      focus: () => {},
+    }),
     onBeforeMount: () => {},
     watch: () => {},
     // Auto-imported by Nuxt (no explicit `import` in the page, same as onMounted/

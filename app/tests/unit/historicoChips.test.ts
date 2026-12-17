@@ -87,13 +87,13 @@ describe('historico detail: chips', () => {
     expect(offenders).toEqual([])
   })
 
-  it('the table chips (buy, sell, type) are three, and the rest are the department links', () => {
+  it('the table chips (buy, sell, type) are three, and the rest are the jump days and the department links', () => {
     const table = all.find(el => isTag(el, 'vdatatable'))
     expect(table).toBeDefined()
     const tableChips = inside(table!).filter(el => isTag(el, 'vchip'))
     expect(tableChips.length).toBe(3)
     const others = all.filter(el => isTag(el, 'vchip') && !tableChips.includes(el))
-    expect(others.map(el => attr(el, 'class'))).toEqual(['cu-hist__dept'])
+    expect(others.map(el => attr(el, 'class'))).toEqual(['cu-hist__jump', 'cu-hist__dept'])
   })
 })
 
