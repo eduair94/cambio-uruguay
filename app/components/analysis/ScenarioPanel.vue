@@ -184,6 +184,9 @@ const liveText = computed(() => {
 .cu-scenario__body {
   margin-top: 8px;
 }
+.cu-scenario__body > p {
+  margin-bottom: 8px;
+}
 .cu-scenario__soft {
   color: var(--cu-ink-soft);
   font-size: 0.875rem;

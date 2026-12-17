@@ -25,7 +25,6 @@ import * as periodStorage from '../../utils/periodStorage'
 import * as rateSeries from '../../utils/rateSeries'
 import * as stats from '../../utils/rateStats'
 import * as scenarioChart from '../../utils/scenarioChart'
-import * as scenarioMessages from '../../utils/scenarioMessages'
 
 const filename = resolve(__dirname, '../../pages/historico/[origin]/[currency]/[[type]].vue')
 const { descriptor } = parse(readFileSync(filename, 'utf8'), { filename })
@@ -132,7 +131,6 @@ function setupHistory(
     '~/components/analysis/MoveExplanation.vue': { default: {} },
     '~/components/analysis/ScenarioPanel.vue': { default: {} },
     '~/utils/scenarioChart': scenarioChart,
-    '~/utils/scenarioMessages': scenarioMessages,
     'date-fns': dates,
     '~/utils/faqAnswers': faq,
     '~/utils/chartMoveMarkers': markers,

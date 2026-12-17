@@ -182,7 +182,7 @@
                         :style="{ borderColor: palette.sell }"
                         aria-hidden="true"
                       />
-                      {{ ts('scenario.legend') }}
+                      {{ tx('scenario.legend') }}
                     </li>
                     <template v-if="movesOnChart.length">
                       <li>
@@ -712,7 +712,6 @@ import { currencyFaqIds, type FaqItem } from '~/utils/faqAnswers'
 import { useTheme } from 'vuetify'
 import { focusWindow, markPoints, MOVE_COLORS, nearestMarkedIndex } from '~/utils/chartMoveMarkers'
 import { projectionDatasets } from '~/utils/scenarioChart'
-import { scenarioMessages } from '~/utils/scenarioMessages'
 import { attributeMove } from '~/utils/attribution'
 import {
   historyDetailCanonicalPath,
@@ -975,7 +974,7 @@ const selectedMove = ref<string | null>(null)
 const jumpDetail = ref<{ $el?: HTMLElement } | null>(null)
 
 // La proyección de escenarios (sólo el dólar, sólo en líneas): se pide al prenderla y el panel de
-// abajo saca o pone eventos. Sus textos del lienzo (leyenda, tooltip) son los del panel.
+// abajo saca o pone eventos. Los textos del lienzo (leyenda, tooltip) están en historyDetailMessages.
 const {
   enabled: projectionEnabled,
   scenario: projectionScenario,
@@ -987,7 +986,6 @@ const {
   showing: projectionShowing,
   toggleEvent: toggleProjectionEvent,
 } = useScenarioProjection(currencyUpper)
-const { t: ts } = useI18n({ useScope: 'local', messages: scenarioMessages })
 const projectionOn = computed(() => projectionShowing.value && chartType.value === 'line')
 
 const periodLabel = (months: number) => {
@@ -1617,12 +1615,12 @@ function projectionFor(evolution: { buy: number; sell: number }[], singleReferen
       eventDays: projectionEvents.value.map(event => event.day),
       colors: { line: sell, band80: withAlpha(sell, 0.12), band50: withAlpha(sell, 0.22) },
       labels: {
-        median: ts('scenario.median'),
-        low80: ts('scenario.low80'),
-        high80: ts('scenario.high80'),
-        low50: ts('scenario.low50'),
-        high50: ts('scenario.high50'),
-        events: ts('scenario.events'),
+        median: tx('scenario.median'),
+        low80: tx('scenario.low80'),
+        high80: tx('scenario.high80'),
+        low50: tx('scenario.low50'),
+        high50: tx('scenario.high50'),
+        events: tx('scenario.events'),
       },
     }),
   }
@@ -1672,7 +1670,7 @@ const chartOptions = computed(() => ({
           const date = chartDates.value[dataIndex]
           if (!date) return ''
           if (dataIndex >= chartRows.value.length) {
-            return `${format(parseISO(date), 'dd/MM/yyyy')} · ${ts('scenario.legend')}`
+            return `${format(parseISO(date), 'dd/MM/yyyy')} · ${tx('scenario.legend')}`
           }
           return isBcu.value ? formatDay(date) : format(parseISO(date), 'dd/MM/yyyy')
         },
