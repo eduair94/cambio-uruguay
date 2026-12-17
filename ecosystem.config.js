@@ -866,6 +866,21 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Escenarios del dólar para el gráfico de /historico: proyección del día (abanico por
+      // bootstrap + eventos fechados con fuente), evaluación de lo vencido con su corrección
+      // explicada, y calibración. Escribe el LIBRO `scenarioforecasts` (+ `scenarioevaluations`,
+      // `scenariometas`) en la base del APP; se niega sin APP_MONGO_URI. 11:33 UTC ≈ 08:33
+      // America/Montevideo: después de currency-explain (10:07), cuyas explicaciones usa, y lejos de
+      // currency-banks-news (10:37), la otra corrida de búsquedas. Ver
+      // docs/superpowers/specs/2026-12-17-escenarios-dolar-design.md.
+      name: "currency-scenarios",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_scenarios.js",
+      cron_restart: "33 11 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Bankos discount-map snapshot for /descuentos-con-tarjeta-uruguay. Pulls the whole country's
       // bank/card discounts (brands + GeoJSON locations + per-bank discount text) from the Bankos
       // backend and upserts ONE row (`bankossnapshots.key:"latest"`) in the NUXT APP's database

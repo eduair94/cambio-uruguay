@@ -135,12 +135,12 @@ function toSeries(points: RawEvolutionPoint[] | undefined): SeriesPoint[] {
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 
-/** ~2 months of daily points for USD/EUR/ARS, read in-process — the backend IS the rates source,
- *  unlike the app's version of this code which had to $fetch its own /evolution/... route. */
-export async function fetchCanonicalSeries(currency: string): Promise<SeriesPoint[]> {
+/** `months` (default ~2) of daily points for USD/EUR/ARS, read in-process — the backend IS the rates
+ *  source, unlike the app's version of this code which had to $fetch its own /evolution/... route. */
+export async function fetchCanonicalSeries(currency: string, months = 2): Promise<SeriesPoint[]> {
   const anchor = CANONICAL[currency] ?? CANONICAL.USD!;
   try {
-    const res = await cambio_info.get_currency_evolution(anchor.origin, anchor.code, 2, anchor.type || undefined);
+    const res = await cambio_info.get_currency_evolution(anchor.origin, anchor.code, months, anchor.type || undefined);
     return toSeries(res?.evolution);
   } catch {
     return [];

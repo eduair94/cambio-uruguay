@@ -67,6 +67,9 @@ import { AppUyShotModel } from "../../classes/models/AppUyShot";
 import { TiktokDemandVideoModel } from "../../classes/models/TiktokDemandVideo";
 import { TiktokDemandQueueModel } from "../../classes/models/TiktokDemandQueue";
 import { TiktokDemandMetaModel } from "../../classes/models/TiktokDemandMeta";
+import { ScenarioForecastModel } from "../../classes/models/ScenarioForecast";
+import { ScenarioEvaluationModel } from "../../classes/models/ScenarioEvaluation";
+import { ScenarioMetaModel } from "../../classes/models/ScenarioMeta";
 
 const appModel = (name: string): string =>
   fs.readFileSync(path.join(__dirname, "..", "..", "app", "server", "models", `${name}.ts`), "utf8");
@@ -538,6 +541,20 @@ describe("app-Mongo schema parity", () => {
       [TiktokDemandVideoModel, "TiktokDemandVideo", "tiktokdemandvideos"],
       [TiktokDemandQueueModel, "TiktokDemandQueue", "tiktokdemandqueues"],
       [TiktokDemandMetaModel, "TiktokDemandMeta", "tiktokdemandmetas"],
+    ] as const) {
+      expect(Object.keys(model.schema.obj).sort()).toEqual(appFields(appModel(name)).sort());
+      expect(model.collection.name).toBe(collection);
+      expect(appModel(name)).toContain(`'${collection}'`);
+    }
+  });
+
+  // Los escenarios del dólar: el job escribe el libro de proyecciones, las evaluaciones y la meta;
+  // el app las sirve. El libro se puntúa: un campo de un solo lado se pierde para siempre.
+  it("las tres colecciones de escenarios declaran exactamente los campos del app", () => {
+    for (const [model, name, collection] of [
+      [ScenarioForecastModel, "ScenarioForecast", "scenarioforecasts"],
+      [ScenarioEvaluationModel, "ScenarioEvaluation", "scenarioevaluations"],
+      [ScenarioMetaModel, "ScenarioMeta", "scenariometas"],
     ] as const) {
       expect(Object.keys(model.schema.obj).sort()).toEqual(appFields(appModel(name)).sort());
       expect(model.collection.name).toBe(collection);
