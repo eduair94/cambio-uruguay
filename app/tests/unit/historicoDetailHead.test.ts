@@ -24,6 +24,7 @@ import * as detailMessages from '../../utils/historyDetailMessages'
 import * as periodStorage from '../../utils/periodStorage'
 import * as rateSeries from '../../utils/rateSeries'
 import * as stats from '../../utils/rateStats'
+import * as scenarioChart from '../../utils/scenarioChart'
 
 const filename = resolve(__dirname, '../../pages/historico/[origin]/[currency]/[[type]].vue')
 const { descriptor } = parse(readFileSync(filename, 'utf8'), { filename })
@@ -128,6 +129,8 @@ function setupHistory(
     'chart.js': { Chart: { register: vi.fn() } },
     'vue-chartjs': {},
     '~/components/analysis/MoveExplanation.vue': { default: {} },
+    '~/components/analysis/ScenarioPanel.vue': { default: {} },
+    '~/utils/scenarioChart': scenarioChart,
     'date-fns': dates,
     '~/utils/faqAnswers': faq,
     '~/utils/chartMoveMarkers': markers,
@@ -213,6 +216,18 @@ function setupHistory(
       zoomOptions: {},
       reset: () => {},
       focus: () => {},
+    }),
+    // The scenario projection is fetched only when the reader switches it on: off in a render.
+    useScenarioProjection: () => ({
+      enabled: vue.ref(false),
+      scenario: vue.shallowRef(null),
+      status: vue.ref('idle'),
+      excluded: vue.ref([]),
+      available: vue.ref(false),
+      activeEvents: vue.ref([]),
+      fan: vue.ref([]),
+      showing: vue.ref(false),
+      toggleEvent: () => {},
     }),
     onBeforeMount: () => {},
     watch: () => {},

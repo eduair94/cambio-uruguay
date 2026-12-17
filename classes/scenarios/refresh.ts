@@ -32,6 +32,8 @@ import {
   acceptEvents,
   buildEventsPrompt,
   impactCapFromMoves,
+  openedPages,
+  openedSourceFor,
   parseEventsReply,
   type ScenarioEvent,
 } from "./events";
@@ -142,7 +144,11 @@ export async function buildForecast(
 ): Promise<ScenarioForecastDoc> {
   const last = series[series.length - 1]!;
   const horizonDates = nextBusinessDays(last.date, HORIZON);
-  const returns = demeanedLogReturns(series.slice(-(WINDOW_DAYS + 1)).map((p) => p.value));
+  // Redondeados ANTES de usarlos: el navegador recalcula el abanico con los mismos números que se
+  // guardan y, con los mismos eventos, tiene que dar exactamente la curva guardada.
+  const returns = demeanedLogReturns(series.slice(-(WINDOW_DAYS + 1)).map((p) => p.value)).map((r) =>
+    Number(r.toFixed(7)),
+  );
   const base = scenarioFan({ returns, horizon: HORIZON });
   const impactCapPct = impactCapFromMoves(detectMoves(series, 1).map((m) => m.pctChange));
 
@@ -157,9 +163,11 @@ export async function buildForecast(
   if (reply) {
     ({ events, rejected: rejectedEvents } = acceptEvents(parseEventsReply(reply.text), {
       horizonDates,
-      sourceUris: reply.sourceUris,
+      opened: openedPages(reply),
       impactCapPct,
     }));
+    for (const r of rejectedEvents)
+      console.log(`[scenarios] ${currency}: descartado «${r.title}»: ${r.reason}`);
   } else {
     console.warn(`[scenarios] ${currency}: la búsqueda de eventos no contestó; proyección sin eventos`);
   }
@@ -182,7 +190,7 @@ export async function buildForecast(
     asOf: last.date,
     anchor: last.value,
     horizonDates,
-    returns: returns.map((r) => Number(r.toFixed(7))),
+    returns,
     base,
     mixed,
     events,
@@ -296,25 +304,17 @@ async function resolveOutcomes(currency: string, today: string, outcomes: Outcom
   });
   if (!reply) return 0;
   const parsed = parseEventsReply(reply.text) as { outcomes?: unknown } | null;
-  const opened = new Set(reply.sourceUris.map((u) => hostOf(u)).filter(Boolean));
+  const opened = openedPages(reply);
   let resolved = 0;
   for (const row of Array.isArray(parsed?.outcomes) ? parsed!.outcomes : []) {
     const r = row as { id?: unknown; outcome?: unknown; source?: unknown };
     if (typeof r.id !== "string" || !pending.has(r.id)) continue;
     const outcome = OUTCOMES.includes(r.outcome as EventOutcome) ? (r.outcome as EventOutcome) : "unknown";
-    const source = typeof r.source === "string" && opened.has(hostOf(r.source)) ? r.source : null;
+    const source = typeof r.source === "string" ? openedSourceFor(r.source, opened) : null;
     // Sin fuente abierta no hay resultado firme: no se guarda y se vuelve a preguntar.
     if (outcome === "unknown" || !source) continue;
     outcomes[r.id] = { outcome, source, checkedAt: today };
     resolved++;
   }
   return resolved;
-}
-
-function hostOf(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./i, "").toLowerCase();
-  } catch {
-    return "";
-  }
 }

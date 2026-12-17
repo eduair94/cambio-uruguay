@@ -4,6 +4,7 @@
 
 import { casaHowItWorksMessages } from './casaHowItWorksMessages'
 import { chartZoomMessages } from './chartZoomMessages'
+import { scenarioMessages } from './scenarioMessages'
 
 const shared = (language: keyof typeof casaHowItWorksMessages) => {
   const { sellsAt, buysAt, channel } = casaHowItWorksMessages[language]
@@ -38,6 +39,7 @@ const es = {
   stale: 'Último precio publicado: {date}. Desde entonces no hay otro.',
   chartType: 'Tipo de gráfico',
   ...chartZoomMessages.es,
+  ...scenarioMessages.es,
   jumps: {
     title: 'Saltos fuertes',
     list: 'Días de salto',
@@ -89,6 +91,7 @@ const en: typeof es = {
   stale: 'Last published price: {date}. Nothing newer since then.',
   chartType: 'Chart type',
   ...chartZoomMessages.en,
+  ...scenarioMessages.en,
   jumps: {
     title: 'Big moves',
     list: 'Big move days',
@@ -140,6 +143,7 @@ const pt: typeof es = {
   stale: 'Último preço publicado: {date}. Desde então não há outro.',
   chartType: 'Tipo de gráfico',
   ...chartZoomMessages.pt,
+  ...scenarioMessages.pt,
   jumps: {
     title: 'Saltos fortes',
     list: 'Dias de salto',

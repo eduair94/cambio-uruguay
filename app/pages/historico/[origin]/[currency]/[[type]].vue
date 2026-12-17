@@ -165,13 +165,24 @@
                 </div>
                 <div class="cu-hist__under">
                   <ul class="cu-hist__legend">
-                    <li v-for="dataset in chartData.datasets" :key="dataset.label">
+                    <li
+                      v-for="dataset in chartData.datasets.filter(d => !('cuProjection' in d))"
+                      :key="dataset.label"
+                    >
                       <span
                         class="cu-hist__key"
                         :style="{ backgroundColor: dataset.borderColor }"
                         aria-hidden="true"
                       />
                       {{ dataset.label }}
+                    </li>
+                    <li v-if="projectionOn">
+                      <span
+                        class="cu-hist__key cu-hist__key--dashed"
+                        :style="{ borderColor: palette.sell }"
+                        aria-hidden="true"
+                      />
+                      {{ tx('scenario.legend') }}
                     </li>
                     <template v-if="movesOnChart.length">
                       <li>
@@ -223,6 +234,16 @@
                     {{ tx('chartZoom.reset') }}
                   </VBtn>
                 </div>
+
+                <ScenarioPanel
+                  v-if="projectionAvailable && chartType === 'line' && chartRows.length"
+                  v-model:enabled="projectionEnabled"
+                  :scenario="projectionScenario"
+                  :status="projectionStatus"
+                  :excluded="projectionExcluded"
+                  :driver-labels="driverLabels"
+                  @toggle-event="toggleProjectionEvent"
+                />
 
                 <!-- Los puntos del gráfico, como lista: elegir un día es un toque en una ficha, no
                      apuntarle a un círculo de 5 px. Del día elegido, lo que se sabe de ese salto. -->
@@ -685,10 +706,12 @@ import { format, parseISO } from 'date-fns'
 import { computed, nextTick, ref } from 'vue'
 import { Bar, Line } from 'vue-chartjs'
 import MoveExplanation from '~/components/analysis/MoveExplanation.vue'
+import ScenarioPanel from '~/components/analysis/ScenarioPanel.vue'
 import { useRoute, useRouter } from 'vue-router'
 import { currencyFaqIds, type FaqItem } from '~/utils/faqAnswers'
 import { useTheme } from 'vuetify'
 import { focusWindow, markPoints, MOVE_COLORS, nearestMarkedIndex } from '~/utils/chartMoveMarkers'
+import { projectionDatasets } from '~/utils/scenarioChart'
 import { attributeMove } from '~/utils/attribution'
 import {
   historyDetailCanonicalPath,
@@ -949,6 +972,21 @@ const {
 })
 const selectedMove = ref<string | null>(null)
 const jumpDetail = ref<{ $el?: HTMLElement } | null>(null)
+
+// La proyección de escenarios (sólo el dólar, sólo en líneas): se pide al prenderla y el panel de
+// abajo saca o pone eventos. Los textos del lienzo (leyenda, tooltip) están en historyDetailMessages.
+const {
+  enabled: projectionEnabled,
+  scenario: projectionScenario,
+  status: projectionStatus,
+  excluded: projectionExcluded,
+  available: projectionAvailable,
+  activeEvents: projectionEvents,
+  fan: projectionFan,
+  showing: projectionShowing,
+  toggleEvent: toggleProjectionEvent,
+} = useScenarioProjection(currencyUpper)
+const projectionOn = computed(() => projectionShowing.value && chartType.value === 'line')
 
 const periodLabel = (months: number) => {
   if (months === ALL_MONTHS) return tx('period.all')
@@ -1503,9 +1541,10 @@ const chartData = computed(() => {
   const { surface } = palette.value
   const buyMarks = markPoints(dates, moves.value, buy, 0, 5, selectedMove.value, surface)
   const sellMarks = markPoints(dates, moves.value, sell, 0, 5, selectedMove.value, surface)
+  const projection = projectionFor(evolution, singleReference)
 
   return {
-    labels,
+    labels: projection ? [...labels, ...projection.labels] : labels,
     datasets: [
       {
         label: isBcu.value
@@ -1540,8 +1579,64 @@ const chartData = computed(() => {
         pointBorderWidth: sellMarks.pointBorderWidth,
         pointHoverRadius: sellMarks.pointRadius.map(r => r + 4),
       },
-    ].filter((_, index) => !singleReference || index === 0),
+    ]
+      .filter((_, index) => !singleReference || index === 0)
+      .concat(projection ? (projection.datasets as never[]) : []),
   }
+})
+
+/** Fechas del eje x: las de la serie y, con la proyección prendida, las del horizonte. */
+const chartDates = computed(() => {
+  const dates = chartRows.value.map(row => row.date)
+  const horizon = projectionOn.value ? (projectionScenario.value?.horizonDates ?? []) : []
+  return [...dates, ...horizon]
+})
+
+/**
+ * El abanico a continuación de la serie, anclado en el último precio de esta pizarra (la venta;
+ * la compra si es la única serie). Los movimientos son los del billete del BCU: la pizarra los
+ * sigue con su propio margen.
+ */
+function projectionFor(evolution: { buy: number; sell: number }[], singleReference: boolean) {
+  const scenario = projectionScenario.value
+  const last = evolution[evolution.length - 1]
+  if (!projectionOn.value || !scenario || !last) return null
+  const anchor = singleReference ? last.buy : last.sell || last.buy
+  if (!(anchor > 0)) return null
+  const { sell } = palette.value
+  return {
+    labels: scenario.horizonDates.map(date =>
+      axisLabel(date, selectedPeriodLoaded.value, localeTag.value)
+    ),
+    datasets: projectionDatasets({
+      fan: projectionFan.value,
+      anchor,
+      histLength: evolution.length,
+      eventDays: projectionEvents.value.map(event => event.day),
+      colors: { line: sell, band80: withAlpha(sell, 0.12), band50: withAlpha(sell, 0.22) },
+      labels: {
+        median: tx('scenario.median'),
+        low80: tx('scenario.low80'),
+        high80: tx('scenario.high80'),
+        low50: tx('scenario.low50'),
+        high50: tx('scenario.high50'),
+        events: tx('scenario.events'),
+      },
+    }),
+  }
+}
+
+// Al prender la proyección se muestran los últimos seis meses y el horizonte entero: sobre 24
+// meses el abanico ocuparía un décimo del ancho. Al apagarla, la serie completa de nuevo.
+watch(projectionOn, async on => {
+  resetZoom()
+  if (!on) return
+  await nextTick()
+  requestAnimationFrame(() => {
+    const total = chartDates.value.length
+    const history = chartRows.value.length
+    focusZoom({ min: Math.max(0, history - 126), max: total - 1 })
+  })
 })
 
 const chartOptions = computed(() => ({
@@ -1558,6 +1653,13 @@ const chartOptions = computed(() => ({
     tooltip: {
       mode: 'index' as const,
       intersect: false,
+      // De la proyección, el medio y la banda del 80 %, y sólo sobre el horizonte: la del 50 % y
+      // los rombos repiten valores, y el día de hoy (su anclaje) ya lo dice la serie.
+      filter: (item: any) => {
+        const role = item.dataset?.cuProjection
+        if (!role) return true
+        return item.dataIndex >= chartRows.value.length && role !== 'band50' && role !== 'events'
+      },
       backgroundColor: 'rgba(0, 0, 0, 0.8)',
       titleColor: '#ffffff',
       bodyColor: '#ffffff',
@@ -1565,8 +1667,11 @@ const chartOptions = computed(() => ({
         title: (context: any) => {
           // Include year in the tooltip title
           const dataIndex = context[0].dataIndex
-          const evolution = chartRows.value
-          const date = evolution[dataIndex].date
+          const date = chartDates.value[dataIndex]
+          if (!date) return ''
+          if (dataIndex >= chartRows.value.length) {
+            return `${format(parseISO(date), 'dd/MM/yyyy')} · ${tx('scenario.legend')}`
+          }
           return isBcu.value ? formatDay(date) : format(parseISO(date), 'dd/MM/yyyy')
         },
         label: (context: any) => {
@@ -1585,6 +1690,11 @@ const chartOptions = computed(() => ({
         afterBody: (context: any) => {
           const dataIndex = context[0]?.dataIndex
           if (dataIndex === undefined) return []
+          if (dataIndex >= chartRows.value.length) {
+            const day = dataIndex - chartRows.value.length + 1
+            const titles = projectionEvents.value.filter(e => e.day === day).map(e => e.title)
+            return titles.length ? ['', ...titles] : []
+          }
           const evolution = chartRows.value
           const date = evolution[dataIndex]?.date
           if (!date) return []
@@ -2065,6 +2175,12 @@ useHead(() => ({
   margin-inline-end: 6px;
   border-radius: 2px;
   vertical-align: middle;
+}
+/* La proyección: la misma marca, punteada como su línea. */
+.cu-hist__key--dashed {
+  height: 0;
+  border-top: 2px dashed;
+  border-radius: 0;
 }
 
 /* Últimos cambios: fecha a la izquierda y los movimientos de ese día a la derecha. Sin colores de

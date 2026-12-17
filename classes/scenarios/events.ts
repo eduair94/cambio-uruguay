@@ -92,11 +92,53 @@ const slug = (text: string): string =>
 
 const clamp = (value: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, value));
 
+/** Una página que la búsqueda abrió, con los dominios por los que se la puede citar. */
+export interface OpenedPage {
+  url: string;
+  hosts: string[];
+}
+
+/**
+ * Lo que abrió la búsqueda, desde el GroundedReply. Claude devuelve URLs directas; Gemini, una
+ * redirección resuelta aparte (`resolvedByChunk`) y el dominio como título del chunk, que es lo
+ * único que su texto puede citar (las URLs que escribe no son las que abrió).
+ */
+export function openedPages(reply: {
+  sourceUris: string[];
+  chunks?: { web?: { uri?: string; title?: string } }[];
+  resolvedByChunk?: Array<string | null>;
+}): OpenedPage[] {
+  const pages: OpenedPage[] = [];
+  const resolved = reply.resolvedByChunk ?? reply.sourceUris;
+  resolved.forEach((url, i) => {
+    if (!url) return;
+    const hosts = [hostOf(url), hostOf(`https://${reply.chunks?.[i]?.web?.title ?? ""}`)].filter(
+      (h): h is string => Boolean(h && h.includes(".")),
+    );
+    if (hosts.length) pages.push({ url, hosts: [...new Set(hosts)] });
+  });
+  for (const url of reply.sourceUris) {
+    const host = hostOf(url);
+    if (host && !pages.some((p) => p.url === url)) pages.push({ url, hosts: [host] });
+  }
+  return pages;
+}
+
+/**
+ * La página abierta que respalda una cita: la exacta si el modelo la citó tal cual, si no la
+ * primera abierta del mismo dominio. Una URL que el modelo escribió y nadie abrió no sale nunca.
+ */
+export function openedSourceFor(cited: string, opened: OpenedPage[]): string | null {
+  if (opened.some((p) => p.url === cited)) return cited;
+  const host = hostOf(cited);
+  return host ? (opened.find((p) => p.hosts.includes(host))?.url ?? null) : null;
+}
+
 export interface AcceptContext {
   /** Los días hábiles del horizonte, en orden (el primero es el día 1). */
   horizonDates: string[];
-  /** Las URL que la búsqueda abrió en esta llamada. */
-  sourceUris: string[];
+  /** Las páginas que la búsqueda abrió en esta llamada (`openedPages`). */
+  opened: OpenedPage[];
   /** Tope del impacto en %, de la historia propia (p. ej. el p95 de los saltos fuertes). */
   impactCapPct: number;
 }
@@ -111,7 +153,6 @@ export function acceptEvents(
   const rejected: { title: string; reason: string }[] = [];
   if (!Array.isArray(list)) return { events, rejected };
 
-  const openedHosts = new Set(ctx.sourceUris.map(hostOf).filter((h): h is string => Boolean(h)));
   const first = ctx.horizonDates[0];
   const last = ctx.horizonDates[ctx.horizonDates.length - 1];
 
@@ -139,13 +180,14 @@ export function acceptEvents(
     const sources = (Array.isArray(e.sources) ? e.sources : [])
       .map((s) => {
         const src = s as Record<string, unknown>;
-        const link = typeof s === "string" ? s : typeof src?.link === "string" ? src.link : "";
-        const host = hostOf(link);
-        return host && openedHosts.has(host)
-          ? { title: typeof src?.title === "string" ? src.title.slice(0, 140) : host, link }
+        const cited = typeof s === "string" ? s : typeof src?.link === "string" ? src.link : "";
+        const link = openedSourceFor(cited, ctx.opened);
+        return link
+          ? { title: typeof src?.title === "string" ? src.title.slice(0, 140) : (hostOf(link) ?? link), link }
           : null;
       })
       .filter((s): s is ScenarioEventSource => s !== null)
+      .filter((s, i, all) => all.findIndex((o) => o.link === s.link) === i)
       .slice(0, 3);
     if (!sources.length) {
       reject("ninguna fuente abierta por la búsqueda");
