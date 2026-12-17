@@ -606,6 +606,9 @@
         </div>
       </section>
 
+      <!-- Quien compara la góndola también compara lo que pide: Antojo, precios de platos -->
+      <AntojoPromo placement="supermercado" content="precios-de-supermercado" class="mb-10" />
+
       <!-- Método -->
       <section id="metodo" class="mb-10">
         <h2 class="text-h5 font-weight-bold mb-3">Cómo se mide, y qué se descarta</h2>
