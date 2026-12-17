@@ -5000,6 +5000,20 @@
         "cuantas estrellas tiene mi auto"
       ],
       "hypothesis": "La pagina perdia clics y su tabla tenia la vigencia del 24/9/2026. Latin NCAP mudo su sitio a direcciones sin numero: las viejas redirigen, salvo la del Nissan Nuevo Kicks 2025 (id 194), que daba 404, y la de ese ensayo ahora es otra. Ademas publico en 2026 el Chery Tiggo 2 / Tiggo 2 Pro con 0 de 5, un modelo que el sitio listaba entre los que se venden aca SIN ningun ensayo. Se re-verificaron hoy los 124 ensayos uno por uno contra su pagina oficial (estrellas, ano y, en los protocolos viejos, adulto y nino): todos coinciden salvo el enlace del Kicks. Se arregla ese enlace, entra el Tiggo 2 y la fecha de verificacion pasa al 16/12/2026; el titulo y la descripcion se calculan de la tabla, asi que pasan solos de 61 a 62 modelos. No se suman modelos que la tabla no tenia (Fastback, Kardian, Taos, Baleno): la lista sigue siendo la del asesor de compra. Se espera que la pagina recupere clics de las consultas por modelo, que son las que una tabla vieja pierde."
+    },
+    {
+      "id": "viviendas-para-jubilados-bps-guia-nueva",
+      "shippedOn": "2026-12-17",
+      "routes": [
+        "/guias/viviendas-para-jubilados-bps-uruguay"
+      ],
+      "queries": [
+        "viviendas para jubilados bps",
+        "soluciones habitacionales bps",
+        "vivienda bps jubilados requisitos",
+        "cupo cama bps"
+      ],
+      "hypothesis": "Guia nueva. El sitio no nombraba en ninguna pagina el programa de Soluciones Habitacionales del BPS (medido con grep sobre pages/ y utils/ el 17/12/2026: cero menciones de soluciones habitacionales y de cupo cama), justo cuando la audiencia de jubilados es la mas grande del sitio por el aumento de enero. La pagina de resultados es institucional (fichas sueltas del BPS y notas de prensa de Presidencia) y ninguna junta las cuatro modalidades. La guia las junta, leidas el 17/12/2026: tope de 12 UR nominales (el BPS lo publica como $ 23.412,12), sin vivienda propia ni de otro programa tambien para quien convive, los cuatro ingresos que no cuentan, quienes quedan afuera aunque ganen poco (pension a la vejez e invalidez, prestaciones a termino y subsidio transitorio por incapacidad parcial), vivienda en comodato de los complejos o alquilada por el BPS con tope de 18 UR, cupo cama para quien no es autovalido, e inscripcion presencial con sus documentos y telefonos. Datos fechados en app/utils/viviendasJubiladosBps.ts con su test. Entra al tema de jubilacion y recibe enlaces de contexto desde /suplemento-solidario-bps y /subsidio-de-alquiler-uruguay, sin fila abierta en ninguna de las dos. Se mide como pagina nueva: porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy; sin historia previa, el antes es cero."
     }
   ]
 }

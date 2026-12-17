@@ -1663,6 +1663,7 @@ export const guideHubs: readonly GuideHub[] = [
       'cobrar-jubilacion-uruguaya-desde-el-exterior',
       'jubilacion-parcial-uruguay',
       'trabajar-estando-jubilado-uruguay',
+      'viviendas-para-jubilados-bps-uruguay',
       'historia-laboral-bps-uruguay',
       'usuario-personal-bps-uruguay',
       'aumento-de-jubilaciones-uruguay',
