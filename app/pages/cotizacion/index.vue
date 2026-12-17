@@ -1,23 +1,17 @@
 <template>
   <div class="cotizacion-hub">
     <VContainer>
-      <header class="cu-page-head text-center pt-0 pb-6 py-md-12">
-        <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
-          <VIcon start size="small">mdi-cash-multiple</VIcon>
-          COTIZACIONES
-        </VChip>
-        <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-          Cotizaciones de todas las monedas en Uruguay hoy
-        </h1>
-        <p class="text-body-1 text-grey-lighten-1 mx-auto cotizacion-intro">
-          Compará la cotización de compra y venta del dólar, el euro, el real y muchas otras monedas
-          —incluido el oro— entre las casas de cambio de Uruguay. Precios actualizados
-          automáticamente para que encuentres dónde comprar y vender al mejor precio.
-        </p>
-        <div class="d-flex justify-center mt-4">
-          <ShareButtons :url="canonicalUrl" />
-        </div>
-      </header>
+      <PageHead
+        eyebrow="COTIZACIONES"
+        icon="mdi-cash-multiple"
+        title="Cotizaciones de todas las monedas en Uruguay hoy"
+        lead-class="cotizacion-intro"
+      >
+        Compará la cotización de compra y venta del dólar, el euro, el real y muchas otras monedas
+        —incluido el oro— entre las casas de cambio de Uruguay. Precios actualizados automáticamente
+        para que encuentres dónde comprar y vender al mejor precio.
+        <template #after><ShareButtons :url="canonicalUrl" /></template>
+      </PageHead>
 
       <section v-for="group in groups" :key="group.titleKey" class="mb-8">
         <h2 class="text-h6 font-weight-bold mb-4 d-flex align-center">
@@ -279,10 +273,6 @@ useHead({
 </script>
 
 <style scoped>
-.cotizacion-intro {
-  max-width: 780px;
-  line-height: 1.7;
-}
 .cur-card {
   transition: transform 0.15s ease;
 }

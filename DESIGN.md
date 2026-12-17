@@ -429,10 +429,13 @@ the gap; when it does not, the layout does. `app/tests/unit/layoutTop.test.ts` r
 `/contacto` (2026-11-30) the head took 250px for 147 of chip, title and lead: 39px separated the
 chip from the title it announces (its own 16 plus the 0.67em a browser gives an `h1`, which cannot
 collapse against an inline chip), and the lead's browser margin added 16 under the header's 24.
-`.cu-page-head` on that `<header>` (17 pages) zeroes the browser's margins below 960px, inside the
-reset layer, so the declared utilities are the only spacing left: nothing above the chip (the
-layout's 28px is the top), 12px from chip to title, 16 to the lead, 24 to what follows — 199px for
-the same content. From 960px the header's `py-md-*` sets a roomier scene and is not touched.
+`.cu-page-head` on that `<header>` zeroed the browser's margins below 960px and left the desktop
+alone, and on 2026-12-17 the desktop was the complaint: /buscar at 1287px spent 272px on a chip, a
+title and a form (40 above the chip, 48 from chip to title, 40 below). Those heads are now one
+component, `<PageHead>`: nothing above the chip on a phone and 16px from 960px (the layout's 28 is
+the top), 12px from chip to title, 12 to the lead, 16 to whatever follows, 24 (32 from 960px) to
+the page. Elsewhere a chip directly over an `h1`/`h2` has its own `mb-*` as the only gap, at every
+width (`critical.css`, reset layer).
 
 **The Rail Is Not The Column Rule.** A desktop ad rail comes out of the 1280px cap; it never
 widens it. At lg the reading column already fills the cap edge to edge — there is no free gutter
@@ -742,6 +745,10 @@ feedback) and four durations (0.14 s feedback, 0.24 s state, 0.56 s arrival, 0.9
 - **Reduced motion** skips every scripted movement and flattens CSS durations; the press feedback
   is removed too. Nothing on the site needs to move to be understood.
 
+- **The 404** (`components/NotFoundView.vue`) spends its one board on the code itself: the 404 rolls
+  into place, and when the page is drawn on the client the street lamp's plate prints in from the
+  bottom (`clip-path`, 0.9 s, `EASE_ARRIVE`). Server-rendered, the plate is simply there.
+
 **The One Board Rule.** The rolling digits are the site's signature and appear once per page, on
 the figure the page exists to answer. A second board on the same screen turns a signature into a
 slot machine.
@@ -775,6 +782,7 @@ and one had already lost the rule that kept its source line at the foot.
 
 | The page needs                                   | Use                                                                         | Kept by                       |
 | ------------------------------------------------ | --------------------------------------------------------------------------- | ----------------------------- |
+| The head that opens a page (chip, H1, lead)      | `<PageHead>` (`align="start"` for tools and results)                        | `seoContract.test.ts`         |
 | An editorial H1 / H2                             | `.cu-page-title` / `.cu-section-title`                                      | `stylePrimitives.test.ts`     |
 | A block's H2 in a listing sheet or a tool        | `.cu-block-title`                                                           | `stylePrimitives.test.ts`     |
 | A kicker over a title                            | `.cu-eyebrow`                                                               | `stylePrimitives.test.ts`     |

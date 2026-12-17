@@ -2,17 +2,16 @@
   <div class="news-page">
     <VContainer>
       <!-- Header -->
-      <header class="cu-page-head text-center pt-0 pb-6 py-md-12">
-        <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">{{ t('noticias.title') }}</h1>
-        <p class="text-body-1 text-grey-lighten-1 mx-auto news-intro">{{ t('noticias.intro') }}</p>
-        <VChip class="mt-4" color="success" size="small" variant="tonal">
-          <VIcon start size="small">mdi-autorenew</VIcon>
-          {{ t('noticias.updatedAuto') }}
-        </VChip>
-        <div class="d-flex justify-center mt-4">
-          <ShareButtons :text="t('noticias.metaTitle')" />
-        </div>
-      </header>
+      <PageHead :title="t('noticias.title')">
+        {{ t('noticias.intro') }}
+        <template #after>
+          <VChip color="success" size="small" variant="tonal">
+            <VIcon start size="small">mdi-autorenew</VIcon>
+            {{ t('noticias.updatedAuto') }}
+          </VChip>
+          <ShareButtons class="mt-4" :text="t('noticias.metaTitle')" />
+        </template>
+      </PageHead>
 
       <!-- AI pulse: news summary + dollar trend (client-only, never blocks SSR) -->
       <ClientOnly>
@@ -245,11 +244,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.news-intro {
-  max-width: 720px;
-  line-height: 1.7;
-}
-
 .ai-pulse {
   background: linear-gradient(135deg, rgba(33, 150, 243, 0.1), rgba(124, 77, 255, 0.07));
   border: 1px solid rgba(33, 150, 243, 0.25);

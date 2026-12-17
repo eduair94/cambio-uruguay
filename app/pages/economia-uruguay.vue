@@ -2,19 +2,16 @@
   <div class="economia-page">
     <VContainer>
       <!-- Header -->
-      <header class="cu-page-head text-center pt-0 pb-6 py-md-10">
-        <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">{{ t('economia.title') }}</h1>
-        <p class="text-body-1 text-grey-lighten-1 mx-auto economia-intro">
-          {{ t('economia.intro') }}
-        </p>
-        <VChip class="mt-4" color="success" size="small" variant="tonal">
-          <VIcon start size="small">mdi-autorenew</VIcon>
-          {{ t('economia.updatedAuto') }}
-        </VChip>
-        <div class="d-flex justify-center mt-4">
-          <ShareButtons :text="t('economia.metaTitle')" />
-        </div>
-      </header>
+      <PageHead :title="t('economia.title')">
+        {{ t('economia.intro') }}
+        <template #after>
+          <VChip color="success" size="small" variant="tonal">
+            <VIcon start size="small">mdi-autorenew</VIcon>
+            {{ t('economia.updatedAuto') }}
+          </VChip>
+          <ShareButtons class="mt-4" :text="t('economia.metaTitle')" />
+        </template>
+      </PageHead>
 
       <!-- AI briefing: economy analysis (client-only, never blocks SSR) -->
       <ClientOnly>
@@ -341,11 +338,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.economia-intro {
-  max-width: 760px;
-  line-height: 1.7;
-}
-
 .economia-topic-title {
   scroll-margin-top: 90px;
 }

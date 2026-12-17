@@ -1,17 +1,14 @@
 <template>
   <VContainer>
-    <header class="cu-page-head text-center pt-0 pb-6 py-md-12">
-      <VChip color="primary" size="small" variant="tonal" class="mb-3 mb-md-4">
-        <VIcon start size="small">mdi-credit-card-plus-outline</VIcon>
-        Guías por tarjeta
-      </VChip>
-      <h1 class="cu-page-title mb-3">Cómo sacar cada tarjeta</h1>
-      <p class="hub-lead cu-lead mx-auto mb-0">
-        Quién la puede pedir, dónde se pide, qué cuesta y lo que el emisor no publica, para las
-        {{ debit.length }} tarjetas de débito y los {{ credit.length }} programas de crédito del
-        ranking. Cada dato enlaza a la página oficial de donde salió.
-      </p>
-    </header>
+    <PageHead
+      eyebrow="Guías por tarjeta"
+      icon="mdi-credit-card-plus-outline"
+      title="Cómo sacar cada tarjeta"
+    >
+      Quién la puede pedir, dónde se pide, qué cuesta y lo que el emisor no publica, para las
+      {{ debit.length }} tarjetas de débito y los {{ credit.length }} programas de crédito del
+      ranking. Cada dato enlaza a la página oficial de donde salió.
+    </PageHead>
 
     <VRow justify="center">
       <VCol cols="12" md="10" lg="9">
@@ -142,9 +139,6 @@ useHead({
 </script>
 
 <style scoped>
-.hub-lead {
-  color: rgba(var(--v-theme-on-surface), 0.86);
-}
 .hub-link:hover {
   text-decoration: var(--cu-link-hover, underline);
 }

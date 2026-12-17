@@ -1,39 +1,41 @@
 <template>
   <div class="search-page">
     <VContainer>
-      <header class="pt-2 pb-6 py-md-10">
-        <VChip class="mb-4" color="primary" size="small" variant="tonal">
-          <VIcon start size="small">mdi-magnify</VIcon>
-          {{ $t('search.triggerLabel').toUpperCase() }}
-        </VChip>
-        <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-          {{ query ? $t('search.resultsFor', { q: query }) : $t('search.pageTitle') }}
-        </h1>
-        <p v-if="!query" class="text-body-1 text-grey-lighten-1 search-page__intro">
-          {{ $t('search.pageIntro') }}
-        </p>
+      <PageHead
+        align="start"
+        :title="query ? $t('search.resultsFor', { q: query }) : $t('search.pageTitle')"
+      >
+        <template v-if="!query" #default>{{ $t('search.pageIntro') }}</template>
+        <template #after>
+          <!-- A real GET form: without JavaScript (and before hydration) it still lands here with
+               ?q=, and it is the target of the WebSite SearchAction. Once the app runs, Enter is
+               a client-side navigation: the query changes, the page does not reload. -->
+          <form
+            class="search-page__form"
+            method="get"
+            :action="localePath('/buscar')"
+            role="search"
+            @submit.prevent="submit"
+          >
+            <VTextField
+              v-model="input"
+              class="search-page__input"
+              type="text"
+              name="q"
+              autocomplete="off"
+              prepend-inner-icon="mdi-magnify"
+              :aria-label="$t('search.ariaInput')"
+              :placeholder="$t('search.placeholder')"
+              hide-details
+            />
+            <VBtn type="submit" color="primary" variant="flat" height="48">{{
+              $t('search.triggerLabel')
+            }}</VBtn>
+          </form>
+        </template>
+      </PageHead>
 
-        <!-- A real GET form: this page is the no-JS and pre-hydration fallback
-             for the palette, and the target of the WebSite SearchAction. -->
-        <form class="search-page__form" method="get" :action="localePath('/buscar')" role="search">
-          <VTextField
-            v-model="input"
-            class="search-page__input"
-            type="text"
-            name="q"
-            autocomplete="off"
-            prepend-inner-icon="mdi-magnify"
-            :aria-label="$t('search.ariaInput')"
-            :placeholder="$t('search.placeholder')"
-            hide-details
-          />
-          <VBtn type="submit" color="primary" variant="flat" height="48">{{
-            $t('search.triggerLabel')
-          }}</VBtn>
-        </form>
-      </header>
-
-      <p v-if="query" class="text-body-2 text-grey-lighten-1 mb-4">
+      <p v-if="query" class="text-body-2 text-medium-emphasis mb-4">
         {{
           results.length === 1
             ? $t('search.oneResult')
@@ -68,31 +70,33 @@
 
       <SearchResults v-if="results.length" mode="links" :groups="groups" />
 
-      <VCard
+      <EmptyResults
         v-else-if="query && !amountHit"
-        class="search-page__empty pa-8 text-center"
-        variant="flat"
+        class="search-page__empty"
+        art="busqueda"
+        :title="$t('search.empty', { q: query })"
       >
-        <VIcon size="40" class="mb-3">mdi-magnify-close</VIcon>
-        <p class="text-body-1 mb-4">{{ $t('search.empty', { q: query }) }}</p>
-        <!-- The index has no car, motorbike or phone models; the directories do. -->
-        <SearchDirectoryLinks :q="query" variant="page" />
-        <VBtn
-          :to="askAiTo"
-          color="primary"
-          variant="flat"
-          class="mb-3 mr-sm-2"
-          data-cta="search-ask-ai"
-          @click="trackAskAi"
-        >
-          <VIcon start>mdi-chat-processing-outline</VIcon>
-          {{ $t('search.askAiEmpty') }}
-        </VBtn>
-        <VBtn :to="localePath('/mapa-del-sitio')" color="primary" variant="tonal" class="mb-3">
-          <VIcon start>mdi-sitemap-outline</VIcon>
-          {{ $t('search.browseSitemap') }}
-        </VBtn>
-      </VCard>
+        <template #actions>
+          <!-- The index has no car, motorbike or phone models; the directories do. -->
+          <SearchDirectoryLinks :q="query" variant="page" />
+          <div class="cu-actions">
+            <VBtn
+              :to="askAiTo"
+              color="primary"
+              variant="flat"
+              data-cta="search-ask-ai"
+              @click="trackAskAi"
+            >
+              <VIcon start>mdi-chat-processing-outline</VIcon>
+              {{ $t('search.askAiEmpty') }}
+            </VBtn>
+            <VBtn :to="localePath('/mapa-del-sitio')" color="primary" variant="tonal">
+              <VIcon start>mdi-sitemap-outline</VIcon>
+              {{ $t('search.browseSitemap') }}
+            </VBtn>
+          </div>
+        </template>
+      </EmptyResults>
 
       <!-- No query: an indexable landing that links the whole site. -->
       <section v-else-if="!query" class="search-page__popular">
@@ -156,14 +160,25 @@ const popular = computed(() =>
   )
 )
 
-onMounted(() => {
+// Enter navigates on the client: same page, new `?q=`. `push` (not `replace`) so Back returns to
+// the previous search; the same query twice is a no-op instead of a duplicate history entry.
+function submit() {
+  const q = input.value.trim()
+  if (q === query.value) return
+  navigateTo({ path: localePath('/buscar'), query: q ? { q } : {} })
+}
+
+// Once per search shown: on the landing, and again after each client-side search.
+function trackResultsView() {
   if (query.value)
     track('search_results_view', {
       q: query.value,
       search_term: query.value,
       count: results.value.length,
     })
-})
+}
+onMounted(trackResultsView)
+watch(query, trackResultsView)
 
 // Result pages are infinite and thin, so they are noindex. The bare landing is
 // worth indexing — but go through @nuxtjs/robots rather than emitting the tag
@@ -202,16 +217,11 @@ useHead({
 </script>
 
 <style scoped lang="scss">
-.search-page__intro {
-  max-width: 640px;
-}
-
 .search-page__form {
   display: flex;
   align-items: center;
   gap: 8px;
   max-width: 640px;
-  margin-top: 20px;
 }
 
 .search-page__input {
@@ -230,10 +240,6 @@ useHead({
   span {
     flex: 1 1 auto;
   }
-}
-
-.search-page__empty {
-  border: 1px dashed rgba(var(--v-border-color), 0.16);
 }
 
 .search-page__ask-ai a {

@@ -1,20 +1,15 @@
 <template>
   <div class="glossary-hub">
     <VContainer>
-      <header class="cu-page-head text-center pt-0 pb-6 py-md-12">
-        <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
-          <VIcon start size="small">mdi-book-alphabet</VIcon>
-          GLOSARIO
-        </VChip>
-        <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-          Glosario financiero y cambiario de Uruguay
-        </h1>
-        <p class="text-body-1 text-grey-lighten-1 mx-auto glossary-intro">
-          Definiciones claras de los términos del dólar, el cambio de divisas, los impuestos y la
-          economía uruguaya. Desde spread y cotización hasta IVA, IRPF, UI y BCU, en lenguaje simple
-          y con ejemplos locales.
-        </p>
-      </header>
+      <PageHead
+        eyebrow="GLOSARIO"
+        icon="mdi-book-alphabet"
+        title="Glosario financiero y cambiario de Uruguay"
+      >
+        Definiciones claras de los términos del dólar, el cambio de divisas, los impuestos y la
+        economía uruguaya. Desde spread y cotización hasta IVA, IRPF, UI y BCU, en lenguaje simple y
+        con ejemplos locales.
+      </PageHead>
 
       <section v-for="group in groups" :key="group.category" class="mb-8">
         <h2 class="text-h6 font-weight-bold mb-4 d-flex align-center">
@@ -123,10 +118,6 @@ useHead({
 </script>
 
 <style scoped>
-.glossary-intro {
-  max-width: 760px;
-  line-height: 1.7;
-}
 .term-card {
   text-decoration: none;
   transition:

@@ -1,16 +1,13 @@
 <template>
   <div class="sitemap-page">
     <VContainer>
-      <header class="cu-page-head text-center pt-0 pb-6 py-md-10">
-        <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
-          <VIcon start size="small">mdi-sitemap-outline</VIcon>
-          {{ $t('nav.sitemap').toUpperCase() }}
-        </VChip>
-        <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">{{ $t('sitemapPage.h1') }}</h1>
-        <p class="text-body-1 text-grey-lighten-1 mx-auto sitemap-page__intro">
-          {{ $t('sitemapPage.intro') }}
-        </p>
-      </header>
+      <PageHead
+        :eyebrow="$t('nav.sitemap').toUpperCase()"
+        icon="mdi-sitemap-outline"
+        :title="$t('sitemapPage.h1')"
+      >
+        {{ $t('sitemapPage.intro') }}
+      </PageHead>
 
       <!-- `seccion-<id>`: until 2026-12-09 the "see all" links of the menus and the footer
            landed here; they now open /paginas/<tema>, and the anchors stay for old links. -->
@@ -186,10 +183,6 @@ useHead({
 // Below the sticky app bar when the footer's "see all" link scrolls here.
 .sitemap-page__section {
   scroll-margin-top: 80px;
-}
-
-.sitemap-page__intro {
-  max-width: 640px;
 }
 
 .sitemap-page__links {

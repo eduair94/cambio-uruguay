@@ -2,19 +2,10 @@
   <div class="import-cart-page">
     <VContainer>
       <!-- Header -->
-      <header class="cu-page-head text-center pt-0 pb-6 py-md-10">
-        <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
-          <VIcon start size="small">mdi-cart-outline</VIcon>
-          {{ t('importCart.tag') }}
-        </VChip>
-        <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">{{ t('importCart.h1') }}</h1>
-        <p class="text-body-1 text-medium-emphasis mx-auto page-intro">
-          {{ t('importCart.intro') }}
-        </p>
-        <div class="d-flex justify-center mt-4">
-          <ShareButtons :url="canonicalUrl" />
-        </div>
-      </header>
+      <PageHead :eyebrow="t('importCart.tag')" icon="mdi-cart-outline" :title="t('importCart.h1')">
+        {{ t('importCart.intro') }}
+        <template #after><ShareButtons :url="canonicalUrl" /></template>
+      </PageHead>
 
       <VRow>
         <!-- Cart + add -->
@@ -361,10 +352,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.page-intro {
-  max-width: 720px;
-  line-height: 1.7;
-}
 .summary-sticky {
   position: sticky;
   top: 88px;

@@ -1,18 +1,9 @@
 <template>
   <VContainer class="archive-page">
-    <header class="cu-page-head text-center pt-0 pb-6 py-md-10">
-      <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
-        <VIcon start size="small">mdi-archive-outline</VIcon>
-        ARCHIVO
-      </VChip>
-      <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-        {{ $t('newsletterArchive.title') }}
-      </h1>
-      <p class="text-body-1 text-medium-emphasis mx-auto archive-page__intro">
-        {{ $t('newsletterArchive.subtitle') }}
-      </p>
-      <RssFeedLink id="newsletter" class="mt-2" />
-    </header>
+    <PageHead eyebrow="ARCHIVO" icon="mdi-archive-outline" :title="$t('newsletterArchive.title')">
+      {{ $t('newsletterArchive.subtitle') }}
+      <template #after><RssFeedLink id="newsletter" /></template>
+    </PageHead>
 
     <VRow v-if="issues.length" data-testid="newsletter-archive-list">
       <VCol v-for="issue in issues" :key="issue.date" cols="12" sm="6" md="4">
@@ -126,10 +117,6 @@ useHead({
 </script>
 
 <style scoped>
-.archive-page__intro {
-  max-width: 60ch;
-  line-height: 1.7;
-}
 .archive-page__empty,
 .archive-page__cta {
   max-width: 640px;
