@@ -133,7 +133,10 @@
     "geoDenied": "Konumunuzu belirleyemedik. Lütfen bir adres girin veya haritaya dokunun.",
     "viewOnMap": "Haritada görüntüle",
     "cashPoints": "Nakit çekme noktaları",
-    "withdrawCash": "Nakit çekme"
+    "withdrawCash": "Nakit çekme",
+    "registryPoints": "Lisanslı döviz büroları (fiyatsız)",
+    "registryPointTag": "Merkez Bankası tarafından lisanslanmıştır · faiz oranlarını yayınlamaz",
+    "registryPointLink": "Merkez Bankası siciline bakın."
   },
   "nearbyCasas": {
     "title": "Size en yakın en iyi döviz bürosunu bulun.",

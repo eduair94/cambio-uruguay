@@ -133,7 +133,10 @@
     "geoDenied": "Nu am putut obține locația dvs. Introduceți o adresă sau atingeți harta.",
     "viewOnMap": "Vizualizare pe hartă",
     "cashPoints": "Puncte de retragere numerar",
-    "withdrawCash": "Retragere de numerar"
+    "withdrawCash": "Retragere de numerar",
+    "registryPoints": "Case de schimb valutar autorizate fără rate",
+    "registryPointTag": "Licențiat de Banca Centrală · nu își publică ratele dobânzii",
+    "registryPointLink": "Consultați registrul Băncii Centrale"
   },
   "nearbyCasas": {
     "title": "Găsește cea mai bună casă de schimb valutar din apropierea ta",

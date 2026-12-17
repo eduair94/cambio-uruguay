@@ -133,7 +133,10 @@
     "geoDenied": "Kami tidak dapat mendapatkan lokasi anda. Taip alamat atau ketik peta.",
     "viewOnMap": "Lihat di peta",
     "cashPoints": "Mata pengeluaran tunai",
-    "withdrawCash": "Pengeluaran tunai"
+    "withdrawCash": "Pengeluaran tunai",
+    "registryPoints": "Rumah pertukaran berlesen tanpa kadar",
+    "registryPointTag": "Dilesenkan oleh Bank Pusat · tidak menerbitkan kadarnya",
+    "registryPointLink": "Lihat daftar Bank Pusat"
   },
   "nearbyCasas": {
     "title": "Cari rumah pertukaran terbaik berhampiran anda",

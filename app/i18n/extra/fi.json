@@ -133,7 +133,10 @@
     "geoDenied": "Sijaintiasi ei saatu. Kirjoita osoite tai napauta karttaa.",
     "viewOnMap": "Näytä kartalla",
     "cashPoints": "Käteisnostopisteet",
-    "withdrawCash": "Käteisnosto"
+    "withdrawCash": "Käteisnosto",
+    "registryPoints": "Lisensoidut vaihtotalot ilman korkoja",
+    "registryPointTag": "Keskuspankin lisensoima · ei julkaise korkojaan",
+    "registryPointLink": "Katso keskuspankin rekisteri"
   },
   "nearbyCasas": {
     "title": "Löydä paras vaihtoasunto läheltäsi",

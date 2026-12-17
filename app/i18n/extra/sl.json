@@ -133,7 +133,10 @@
     "geoDenied": "Vaše lokacije nismo mogli določiti. Vnesite naslov ali se dotaknite zemljevida.",
     "viewOnMap": "Prikaži na zemljevidu",
     "cashPoints": "Točke za dvig gotovine",
-    "withdrawCash": "Dvig gotovine"
+    "withdrawCash": "Dvig gotovine",
+    "registryPoints": "Licencirane menjalnice brez provizij",
+    "registryPointTag": "Licencirano s strani centralne banke · ne objavlja svojih obrestnih mer",
+    "registryPointLink": "Glejte register centralne banke"
   },
   "nearbyCasas": {
     "title": "Poiščite najboljšo menjalnico v vaši bližini",

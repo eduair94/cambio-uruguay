@@ -133,7 +133,10 @@
     "geoDenied": "We konden uw locatie niet achterhalen. Voer een adres in of tik op de kaart.",
     "viewOnMap": "Bekijk op de kaart",
     "cashPoints": "Geldopnamepunten",
-    "withdrawCash": "Geldopname"
+    "withdrawCash": "Geldopname",
+    "registryPoints": "Erkende wisselkantoren zonder tarieven",
+    "registryPointTag": "Gelicentieerd door de Centrale Bank · publiceert zijn koersen niet",
+    "registryPointLink": "Zie het register van de Centrale Bank"
   },
   "nearbyCasas": {
     "title": "Vind het beste ruilcentrum bij jou in de buurt.",

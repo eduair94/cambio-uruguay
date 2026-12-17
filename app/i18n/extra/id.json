@@ -133,7 +133,10 @@
     "geoDenied": "Kami tidak dapat mengetahui lokasi Anda. Ketik alamat atau ketuk peta.",
     "viewOnMap": "Lihat di peta",
     "cashPoints": "Tempat penarikan tunai",
-    "withdrawCash": "Penarikan tunai"
+    "withdrawCash": "Penarikan tunai",
+    "registryPoints": "Lembaga penukaran uang berlisensi tanpa tarif.",
+    "registryPointTag": "Dilisensikan oleh Bank Sentral · tidak mempublikasikan suku bunganya",
+    "registryPointLink": "Lihat daftar Bank Sentral"
   },
   "nearbyCasas": {
     "title": "Temukan tempat penukaran uang terbaik di dekat Anda",

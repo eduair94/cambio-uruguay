@@ -133,7 +133,10 @@
     "geoDenied": "Nepavyko nustatyti jūsų buvimo vietos. Įveskite adresą arba palieskite žemėlapį.",
     "viewOnMap": "Žiūrėti žemėlapyje",
     "cashPoints": "Grynųjų pinigų išėmimo punktai",
-    "withdrawCash": "Grynųjų pinigų išėmimas"
+    "withdrawCash": "Grynųjų pinigų išėmimas",
+    "registryPoints": "Licencijuoti keityklos be jokių tarifų",
+    "registryPointTag": "Centrinio banko licencijuota · neskelbia savo palūkanų normų",
+    "registryPointLink": "Žr. Centrinio banko registrą"
   },
   "nearbyCasas": {
     "title": "Raskite geriausius mainų namus šalia jūsų",

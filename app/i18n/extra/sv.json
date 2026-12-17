@@ -133,7 +133,10 @@
     "geoDenied": "Vi kunde inte hitta din plats. Skriv en adress eller tryck på kartan.",
     "viewOnMap": "Visa på karta",
     "cashPoints": "Kontantuttagspunkter",
-    "withdrawCash": "Kontantuttag"
+    "withdrawCash": "Kontantuttag",
+    "registryPoints": "Licensierade växlingshus utan avgifter",
+    "registryPointTag": "Licensierad av centralbanken · publicerar inte sina räntor",
+    "registryPointLink": "Se centralbanksregistret"
   },
   "nearbyCasas": {
     "title": "Hitta det bästa byteshuset nära dig",

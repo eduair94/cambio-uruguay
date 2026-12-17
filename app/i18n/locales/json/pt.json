@@ -133,7 +133,10 @@
     "geoDenied": "Não foi possível obter sua localização. Digite um endereço ou toque no mapa.",
     "viewOnMap": "Ver no mapa",
     "cashPoints": "Pontos de saque de dinheiro",
-    "withdrawCash": "Saque de dinheiro"
+    "withdrawCash": "Saque de dinheiro",
+    "registryPoints": "Casas habilitadas sem cotação",
+    "registryPointTag": "Habilitada pelo BCU · não publica a cotação",
+    "registryPointLink": "Ver o registro do BCU"
   },
   "nearbyCasas": {
     "title": "Encontre a melhor casa de câmbio perto de você",

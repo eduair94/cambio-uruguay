@@ -133,7 +133,10 @@
     "geoDenied": "We couldn't get your location. Type an address or tap the map.",
     "viewOnMap": "View on map",
     "cashPoints": "Cash withdrawal points",
-    "withdrawCash": "Cash withdrawal"
+    "withdrawCash": "Cash withdrawal",
+    "registryPoints": "Licensed exchange houses without rates",
+    "registryPointTag": "Licensed by the Central Bank · does not publish its rates",
+    "registryPointLink": "See the Central Bank registry"
   },
   "nearbyCasas": {
     "title": "Find the best exchange house near you",

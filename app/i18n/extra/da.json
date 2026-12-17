@@ -133,7 +133,10 @@
     "geoDenied": "Vi kunne ikke finde din placering. Indtast en adresse, eller tryk på kortet.",
     "viewOnMap": "Se på kort",
     "cashPoints": "Kontanthævningspunkter",
-    "withdrawCash": "Kontantudbetaling"
+    "withdrawCash": "Kontantudbetaling",
+    "registryPoints": "Licenserede vekselhuse uden renter",
+    "registryPointTag": "Licenseret af Centralbanken · offentliggør ikke sine renter",
+    "registryPointLink": "Se centralbankens register"
   },
   "nearbyCasas": {
     "title": "Find det bedste byttehus i nærheden af dig",

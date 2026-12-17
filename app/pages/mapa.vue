@@ -56,6 +56,16 @@
           @update:model-value="onToggleCash"
         />
       </v-col>
+      <v-col cols="12" sm="6" md="3" class="d-flex align-center">
+        <v-switch
+          v-model="showRegistry"
+          :label="t('map.registryPoints')"
+          color="deep-purple"
+          density="compact"
+          hide-details
+          @update:model-value="onToggleRegistry"
+        />
+      </v-col>
     </v-row>
 
     <v-alert
@@ -79,7 +89,7 @@
           :radius-km="userLocation ? radiusKm : 0"
           :highlight-id="highlightId"
           :popup-for="popupFor"
-          :cash-points="showCash ? cashPoints : []"
+          :cash-points="extraPoints"
           :cash-label="t('map.withdrawCash')"
           height="72vh"
           @marker-click="onMarkerClick"
@@ -141,6 +151,11 @@ import { computed, onMounted, ref } from 'vue'
 import LocationsMap from '~/components/map/LocationsMap.vue'
 import ReferenceAddress from '~/components/rentals/ReferenceAddress.vue'
 import { buildRatesByOrigin, rankNearby, type RatesByOrigin } from '~/utils/nearbyRates'
+import {
+  registryMapPoints,
+  type RegistryMapPoint,
+  type RegistryResponse,
+} from '~/utils/bcuRegistry'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -160,6 +175,28 @@ const geoError = ref('')
 const mapRef = ref<any>(null)
 const showCash = ref(false)
 const cashPoints = ref<any[]>([])
+// The casas the BCU licenses that publish no rate the site can read: on the map too, in their own
+// colour and off by default, so the visitor who only cares about the price is not handed points
+// that cannot answer it.
+const showRegistry = ref(false)
+const registryPoints = ref<RegistryMapPoint[]>([])
+const localePath = useLocalePath()
+
+const extraPoints = computed(() => [
+  ...(showCash.value ? cashPoints.value : []),
+  ...(showRegistry.value
+    ? registryPoints.value.map(p => ({
+        ...p,
+        tag: t('map.registryPointTag'),
+        color: '#5e35b1',
+        glyph: 'B',
+        link: {
+          url: localePath('/casas-de-cambio-habilitadas-bcu'),
+          label: t('map.registryPointLink'),
+        },
+      }))
+    : []),
+])
 
 // Currencies actually present in today's rate data, USD first.
 const currencyItems = computed(() => {
@@ -232,11 +269,24 @@ onMounted(() => {
     showCash.value = true
     onToggleCash(true)
   }
+  if (route.query.habilitadas) {
+    showRegistry.value = true
+    onToggleRegistry(true)
+  }
 })
 
 async function onToggleCash(v: boolean) {
   if (v && cashPoints.value.length === 0) {
     cashPoints.value = await getCashPoints()
+  }
+}
+
+async function onToggleRegistry(v: boolean) {
+  if (!v || registryPoints.value.length) return
+  try {
+    registryPoints.value = registryMapPoints(await $fetch<RegistryResponse>('/api/bcu-registry'))
+  } catch {
+    registryPoints.value = []
   }
 }
 
@@ -298,7 +348,6 @@ watch(
 // The map reads its state (currency, casa, coordinates) from the query string,
 // so a shared link like /mapa?casa=brou is a distinct URL Google will index
 // alongside this one unless the page points every variant back here.
-const localePath = useLocalePath()
 const canonicalUrl = computed(() => `https://cambio-uruguay.com${localePath('/mapa')}`)
 
 useSeoMeta({

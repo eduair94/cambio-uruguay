@@ -133,7 +133,10 @@
     "geoDenied": "No hem pogut obtenir la teva ubicació. Escriu una adreça o toca el mapa.",
     "viewOnMap": "Veure al mapa",
     "cashPoints": "Punts de retirada d'efectiu",
-    "withdrawCash": "Retirada d'efectiu"
+    "withdrawCash": "Retirada d'efectiu",
+    "registryPoints": "Cases de canvi amb llicència sense tipus d'interès",
+    "registryPointTag": "Amb llicència del Banc Central · no publica els seus tipus d'interès",
+    "registryPointLink": "Vegeu el registre del Banc Central"
   },
   "nearbyCasas": {
     "title": "Troba la millor casa de canvi a prop teu",

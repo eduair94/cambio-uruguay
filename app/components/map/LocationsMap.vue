@@ -111,6 +111,15 @@ interface CashPoint {
   hours: string
   lat: number
   lng: number
+  /**
+   * Optional overrides so another kind of point can share this layer (the BCU-licensed casas
+   * without published rates on /mapa): the line under the name, the pin colour and glyph, and an
+   * internal link drawn above the directions.
+   */
+  tag?: string
+  color?: string
+  glyph?: string
+  link?: { url: string; label: string }
 }
 
 interface AreaZone {
@@ -698,10 +707,12 @@ function focusPoint(point: { lat: number; lng: number }) {
   map.setView([point.lat, point.lng], 16, { animate: false })
 }
 
-function cashIcon() {
+function cashIcon(p: CashPoint) {
+  const color = /^#[0-9a-f]{3,8}$/i.test(p.color || '') ? p.color : '#00897b'
+  const glyph = (p.glyph || '$').replace(/[&<>"]/g, '')
   return L.divIcon({
     className: 'cash-pin',
-    html: `<span style="display:flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;background:#00897b;border:2px solid #fff;box-shadow:0 0 3px rgba(0,0,0,.5);color:#fff;font-size:10px;font-weight:700;line-height:1">$</span>`,
+    html: `<span style="display:flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;background:${color};border:2px solid #fff;box-shadow:0 0 3px rgba(0,0,0,.5);color:#fff;font-size:10px;font-weight:700;line-height:1">${glyph}</span>`,
     iconSize: [16, 16],
     iconAnchor: [8, 8],
   })
@@ -715,12 +726,18 @@ function cashPopup(p: CashPoint): string {
     )
   const q = encodeURIComponent(`${p.name} ${p.address} ${p.locality}`)
   const dir = esc(`https://www.google.com/maps/search/${q}`)
+  const color = /^#[0-9a-f]{3,8}$/i.test(p.color || '') ? p.color : '#00897b'
+  const link =
+    p.link && /^\/[^/]/.test(p.link.url)
+      ? `<br><a href="${esc(p.link.url)}">${esc(p.link.label)} →</a>`
+      : ''
   return (
-    `<strong>${esc(p.name || p.label)}</strong><br><span style="color:#00897b;font-weight:600">${esc(p.label)} · ${esc(props.cashLabel)}</span>` +
+    `<strong>${esc(p.name || p.label)}</strong><br><span style="color:${color};font-weight:600">${esc(p.tag ?? `${p.label} · ${props.cashLabel}`)}</span>` +
     (p.address ? `<br>${esc(p.address)}` : '') +
     (p.locality ? `<br>${esc(p.locality)}` : '') +
     (p.hours ? `<br><em>${esc(p.hours)}</em>` : '') +
     (p.phone ? `<br>📞 ${esc(p.phone)}` : '') +
+    link +
     `<br><a href="${dir}" target="_blank" rel="noopener">${esc(props.directionsLabel)} →</a>`
   )
 }
@@ -730,7 +747,7 @@ function renderCashPoints() {
   cashCluster.clearLayers()
   for (const p of props.cashPoints || []) {
     const label = p.name || p.label
-    const m = L.marker([p.lat, p.lng], { icon: cashIcon(), title: label, alt: label })
+    const m = L.marker([p.lat, p.lng], { icon: cashIcon(p), title: label, alt: label })
     if (props.popups) m.bindPopup(cashPopup(p))
     cashCluster.addLayer(m)
   }

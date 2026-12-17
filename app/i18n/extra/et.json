@@ -133,7 +133,10 @@
     "geoDenied": "Me ei saanud teie asukohta määrata. Sisestage aadress või puudutage kaarti.",
     "viewOnMap": "Vaata kaardil",
     "cashPoints": "Sularaha väljavõtmise punktid",
-    "withdrawCash": "Sularaha väljavõtmine"
+    "withdrawCash": "Sularaha väljavõtmine",
+    "registryPoints": "Litsentseeritud vahetuskodud ilma intressimääradeta",
+    "registryPointTag": "Keskpanga litsents · ei avalda oma intressimäärasid",
+    "registryPointLink": "Vaata keskpanga registrit"
   },
   "nearbyCasas": {
     "title": "Leia parim vahetuskodu enda lähedalt",

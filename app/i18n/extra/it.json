@@ -133,7 +133,10 @@
     "geoDenied": "Non siamo riusciti a rilevare la tua posizione. Digita un indirizzo o tocca la mappa.",
     "viewOnMap": "Visualizza sulla mappa",
     "cashPoints": "Punti di prelievo contanti",
-    "withdrawCash": "Prelievo di contanti"
+    "withdrawCash": "Prelievo di contanti",
+    "registryPoints": "Uffici di cambio autorizzati senza commissioni",
+    "registryPointTag": "Autorizzata dalla Banca Centrale · non pubblica i suoi tassi",
+    "registryPointLink": "Consultare il registro della Banca Centrale"
   },
   "nearbyCasas": {
     "title": "Trova la migliore casa di scambio vicino a te",
