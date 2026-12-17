@@ -144,7 +144,12 @@ const composableSource = readFileSync(resolve(__dirname, '../../composables/useA
 const PLACEMENTS = ['content-end', 'in-article', 'sidebar', 'after-tool'] as const
 const SLOTS = { contentEnd: 'close', inArticle: 'inside', sidebar: 'rail' }
 
-function useAdsAt(path: string, config: Record<string, unknown> = {}, landing = '') {
+function useAdsAt(
+  path: string,
+  config: Record<string, unknown> = {},
+  landing = '',
+  error: unknown = null
+) {
   const { outputText } = ts.transpileModule(composableSource, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   })
@@ -160,6 +165,7 @@ function useAdsAt(path: string, config: Record<string, unknown> = {}, landing = 
     useState: <T>(_key: string, init: () => T) => vue.ref(init()),
     useAdFreeViewer: () => vue.ref('unknown'),
     useRoute: () => ({ path, meta: {} }),
+    useError: () => vue.ref(error),
     useRuntimeConfig: () => ({
       public: { adsensePubId: 'ca-pub-test', adsenseSlots: SLOTS, ...config },
     }),
@@ -241,6 +247,20 @@ describe('useAds: calculadoras con el interruptor encendido', () => {
 // ---------------------------------------------------------------------------------------------
 // 3. Dónde va la unidad.
 // ---------------------------------------------------------------------------------------------
+
+describe('useAds: una página de error no lleva publicidad', () => {
+  // El 404 se dibuja dentro del layout desde el 17/12/2026: sin esta guarda llevaría el cierre y el
+  // riel, y AdSense considera infracción una pantalla sin contenido del editor.
+  it('no carga el loader ni dibuja ninguna unidad mientras haya un error', () => {
+    const api = useAdsAt('/no-existe', { adsTools: '1' }, '', { statusCode: 404 })
+    expect(api.scriptAllowed.value).toBe(false)
+    for (const placement of PLACEMENTS) expect(api.canRender(placement), placement).toBe(false)
+  })
+
+  it('la misma ruta sin error sigue la tabla de rutas', () => {
+    expect(useAdsAt('/no-existe').scriptAllowed.value).toBe(true)
+  })
+})
 
 describe('ToolShell: la unidad va después de la calculadora y antes de su explicación', () => {
   // Hasta el 2026-10-31 iba después de la explicación y de la advertencia. En el teléfono la

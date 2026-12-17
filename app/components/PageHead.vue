@@ -1,0 +1,111 @@
+<!--
+  The head that opens a page: an optional eyebrow chip, the h1, the lead and whatever follows them
+  (a share row, a feed link, a search form). One component so the gaps are decided once.
+
+    <PageHead eyebrow="GLOSARIO" icon="mdi-book-alphabet" title="Glosario financiero">
+      Definiciones claras de los términos del dólar…
+      <template #after><ShareButtons :url="canonicalUrl" /></template>
+    </PageHead>
+
+  Why it exists (owner, /buscar, 2026-12-17): eighteen pages wrote this head by hand, each with its
+  own `py-md-10`/`py-md-12`, and on a desktop the h1 kept the 0.67em a browser gives it, which
+  does not collapse against an inline chip. Measured in production at 1287 px: 40 px above the
+  chip, 48 px from the chip to the title it announces, a 48 px title and 40 px under the form —
+  272 px of head for 136 px of content. Here the layout owns the top (DESIGN.md, «The Layout Owns
+  The Top Rule»), the chip sits 12 px over its title, the lead 12 px under it, anything after
+  16 px below, and the head ends 24 px (32 from 960 px) above the page.
+  The twelve copies of «max-width: 760px; line-height: 1.7» on the leads live here as the
+  lead's measure.
+-->
+<template>
+  <header class="page-head" :class="[`page-head--${align}`]">
+    <VChip v-if="eyebrow" class="page-head__eyebrow" color="primary" size="small" variant="tonal">
+      <VIcon v-if="icon" start size="small">{{ icon }}</VIcon>
+      {{ eyebrow }}
+    </VChip>
+    <h1 :id="titleId" class="page-head__title cu-page-title" tabindex="-1">
+      <slot name="title">{{ title }}</slot>
+    </h1>
+    <p v-if="$slots.default" class="page-head__lead cu-lead cu-ink-soft" :class="leadClass">
+      <slot />
+    </p>
+    <div v-if="$slots.after" class="page-head__after">
+      <slot name="after" />
+    </div>
+  </header>
+</template>
+
+<script setup lang="ts">
+withDefaults(
+  defineProps<{
+    /** The h1's text; the `title` slot wins when the title needs markup. */
+    title?: string
+    /** The chip over the title. One per page at most (DESIGN.md, «The One Eyebrow Rule»). */
+    eyebrow?: string
+    /** An mdi icon for the chip. */
+    icon?: string
+    /** `center` for index pages, `start` for tools and results that read down the left edge. */
+    align?: 'center' | 'start'
+    /** Extra classes for the lead (the speakable selector some pages declare, `cu-links`). */
+    leadClass?: string | string[]
+    /** The h1's id, for a skip link or an aria-labelledby. */
+    titleId?: string
+  }>(),
+  { title: '', eyebrow: '', icon: '', align: 'center', leadClass: '', titleId: undefined }
+)
+</script>
+
+<style scoped>
+.page-head {
+  display: flex;
+  flex-direction: column;
+  padding-block: 0;
+  margin-bottom: var(--cu-space-5);
+}
+.page-head--center {
+  align-items: center;
+  text-align: center;
+}
+.page-head--start {
+  align-items: flex-start;
+}
+
+/* Every gap is the next element's top margin, so a head without a chip or a lead keeps the same
+   rhythm and nothing inherits the browser's 0.67em or 1em. */
+.page-head__title,
+.page-head__lead {
+  margin: 0;
+}
+.page-head__title {
+  max-width: 28ch;
+}
+.page-head__title:focus {
+  outline: none;
+}
+.page-head__eyebrow + .page-head__title {
+  margin-top: var(--cu-space-3);
+}
+.page-head__lead {
+  margin-top: var(--cu-space-3);
+  max-width: 68ch;
+  text-wrap: pretty;
+}
+.page-head__after {
+  margin-top: var(--cu-space-4);
+}
+.page-head--center .page-head__after {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.page-head--start .page-head__after {
+  align-self: stretch;
+}
+
+@media (min-width: 960px) {
+  .page-head {
+    padding-top: var(--cu-space-4);
+    margin-bottom: 32px;
+  }
+}
+</style>

@@ -2,16 +2,17 @@
 <template>
   <div class="legal-page">
     <VContainer>
-      <header class="cu-page-head text-center pt-0 pb-6 py-md-12">
-        <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
-          <VIcon start size="small">mdi-file-document-outline</VIcon>
-          {{ t('legal.termsNav') }}
-        </VChip>
-        <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">{{ t('legal.terms.h1') }}</h1>
-        <p class="text-caption text-grey-darken-1">
-          Última actualización: {{ lastUpdatedDisplay }}
-        </p>
-      </header>
+      <PageHead
+        :eyebrow="t('legal.termsNav')"
+        icon="mdi-file-document-outline"
+        :title="t('legal.terms.h1')"
+      >
+        <template #after>
+          <p class="text-caption text-medium-emphasis mb-0">
+            Última actualización: {{ lastUpdatedDisplay }}
+          </p>
+        </template>
+      </PageHead>
 
       <VRow justify="center">
         <VCol cols="12" md="9" lg="8">

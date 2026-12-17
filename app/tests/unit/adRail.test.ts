@@ -150,6 +150,7 @@ function useAdsAt(
     useState: <T>(_key: string, init: () => T) => vue.ref(init()),
     useAdFreeViewer: () => vue.ref(viewer),
     useRoute: () => ({ path, meta }),
+    useError: () => vue.ref(null),
     useRuntimeConfig: () => ({ public: { adsensePubId: 'ca-pub-test', ...config } }),
   }
   runInNewContext(outputText, context)

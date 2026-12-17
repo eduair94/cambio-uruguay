@@ -84,9 +84,14 @@ export function useAds() {
   // Auto Ads in the console (utils/ads.ts → isCalculator).
   const toolsAds = adsFlagOn(publicConfig.adsTools)
 
-  // `definePageMeta({ ads: false })` wins over the route table.
+  // `definePageMeta({ ads: false })` wins over the route table, and an error page (the 404 renders
+  // inside the layout since 2026-12-17) never carries a unit: AdSense counts a screen with no
+  // publisher content as a policy violation, and a dead link is exactly that.
+  const nuxtError = useError()
   const density = computed<AdDensity>(() =>
-    route.meta.ads === false ? 'none' : adDensityForPath(route.path, { toolsAds })
+    route.meta.ads === false || nuxtError.value
+      ? 'none'
+      : adDensityForPath(route.path, { toolsAds })
   )
   const onCalculator = computed(() => isCalculatorPath(route.path))
 

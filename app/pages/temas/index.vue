@@ -2,21 +2,15 @@
   <div class="temas-page">
     <VContainer>
       <!-- Header -->
-      <header class="cu-page-head text-center pt-0 pb-6 py-md-10">
-        <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
-          <VIcon start size="small">mdi-shape-outline</VIcon>
-          TEMAS
-        </VChip>
-        <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-          Educación financiera para Uruguay, por tema
-        </h1>
-        <p class="text-body-1 text-grey-lighten-1 mx-auto temas-intro">
-          Reunimos nuestras guías en temas para que encuentres rápido lo que necesitás: alquiler y
-          vivienda, herencias, deudas y crédito, sueldo e impuestos, ahorro e inversión, y más.
-          Elegí un tema y accedé a todas las respuestas, con información práctica y fuentes
-          oficiales.
-        </p>
-      </header>
+      <PageHead
+        eyebrow="TEMAS"
+        icon="mdi-shape-outline"
+        title="Educación financiera para Uruguay, por tema"
+      >
+        Reunimos nuestras guías en temas para que encuentres rápido lo que necesitás: alquiler y
+        vivienda, herencias, deudas y crédito, sueldo e impuestos, ahorro e inversión, y más. Elegí
+        un tema y accedé a todas las respuestas, con información práctica y fuentes oficiales.
+      </PageHead>
 
       <!-- Hubs grid -->
       <VRow data-testid="temas-list">
@@ -139,10 +133,6 @@ useHead({
 </script>
 
 <style scoped>
-.temas-intro {
-  max-width: 760px;
-  line-height: 1.7;
-}
 .tema-card {
   text-decoration: none;
   transition:

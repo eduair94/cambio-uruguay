@@ -1,21 +1,16 @@
 <template>
   <div class="blog-hub">
     <VContainer>
-      <header class="cu-page-head text-center pt-0 pb-6 py-md-12">
-        <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
-          <VIcon start size="small">mdi-newspaper-variant-multiple</VIcon>
-          BLOG DIARIO
-        </VChip>
-        <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-          Blog del dólar: análisis diario de noticias
-        </h1>
-        <p class="text-body-1 text-grey-lighten-1 mx-auto blog-intro">
-          Cada día resumimos las noticias del mundo que pueden mover el dólar y las novedades
-          locales que afectan al peso uruguayo y la cotización en Uruguay. Análisis generado con IA,
-          revisado y aterrizado en datos de mercado reales.
-        </p>
-        <RssFeedLink id="blog" class="mt-2" />
-      </header>
+      <PageHead
+        eyebrow="BLOG DIARIO"
+        icon="mdi-newspaper-variant-multiple"
+        title="Blog del dólar: análisis diario de noticias"
+      >
+        Cada día resumimos las noticias del mundo que pueden mover el dólar y las novedades locales
+        que afectan al peso uruguayo y la cotización en Uruguay. Análisis generado con IA, revisado
+        y aterrizado en datos de mercado reales.
+        <template #after><RssFeedLink id="blog" /></template>
+      </PageHead>
 
       <!-- Category legend -->
       <div class="d-flex justify-center flex-wrap ga-2 mb-8">
@@ -215,10 +210,6 @@ useHead({
 </script>
 
 <style scoped>
-.blog-intro {
-  max-width: 760px;
-  line-height: 1.7;
-}
 .post-card {
   text-decoration: none;
   transition:

@@ -2,19 +2,20 @@
 <template>
   <div class="legal-page">
     <VContainer>
-      <header class="cu-page-head text-center pt-0 pb-6 py-md-12">
-        <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
-          <VIcon start size="small">mdi-shield-lock-outline</VIcon>
-          {{ t('legal.privacyNav') }}
-        </VChip>
-        <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">{{ t('legal.privacy.h1') }}</h1>
-        <p class="text-caption text-grey-darken-1">
-          {{ t('legal.lastUpdated') }}: {{ lastUpdatedDisplay }}
-        </p>
-        <p v-if="locale !== 'es'" class="text-caption text-grey-darken-1 mt-1">
-          {{ t('legal.machineTranslated') }}
-        </p>
-      </header>
+      <PageHead
+        :eyebrow="t('legal.privacyNav')"
+        icon="mdi-shield-lock-outline"
+        :title="t('legal.privacy.h1')"
+      >
+        <template #after>
+          <p class="text-caption text-medium-emphasis mb-0">
+            {{ t('legal.lastUpdated') }}: {{ lastUpdatedDisplay }}
+          </p>
+          <p v-if="locale !== 'es'" class="text-caption text-medium-emphasis mt-1 mb-0">
+            {{ t('legal.machineTranslated') }}
+          </p>
+        </template>
+      </PageHead>
 
       <VRow justify="center">
         <VCol cols="12" md="9" lg="8">

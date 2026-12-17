@@ -9,19 +9,18 @@
 <template>
   <div class="publicidad-page">
     <VContainer>
-      <header class="cu-page-head text-center pt-0 pb-6 py-md-12">
-        <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
-          <VIcon start size="small">mdi-bullhorn-outline</VIcon>
-          {{ t('publicidad.tag') }}
-        </VChip>
-        <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">{{ t('publicidad.h1') }}</h1>
-        <p class="text-body-1 text-grey-lighten-1 mx-auto publicidad-intro">
-          {{ t('publicidad.intro') }}
-        </p>
-        <p class="text-caption text-grey-darken-1 mt-4">
-          {{ t('publicidad.lastReviewed', { date: lastReviewedDisplay }) }}
-        </p>
-      </header>
+      <PageHead
+        :eyebrow="t('publicidad.tag')"
+        icon="mdi-bullhorn-outline"
+        :title="t('publicidad.h1')"
+      >
+        {{ t('publicidad.intro') }}
+        <template #after>
+          <p class="text-caption text-medium-emphasis mb-0">
+            {{ t('publicidad.lastReviewed', { date: lastReviewedDisplay }) }}
+          </p>
+        </template>
+      </PageHead>
 
       <VRow justify="center">
         <VCol cols="12" md="9" lg="8">
@@ -243,11 +242,6 @@ useHead({
 </script>
 
 <style scoped>
-.publicidad-intro {
-  max-width: 640px;
-  line-height: 1.7;
-}
-
 .publicidad-prose {
   line-height: 1.7;
 }

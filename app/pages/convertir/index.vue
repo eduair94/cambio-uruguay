@@ -1,24 +1,18 @@
 <template>
   <div class="convert-hub">
     <VContainer>
-      <header class="cu-page-head text-center pt-0 pb-6 py-md-12">
-        <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
-          <VIcon start size="small">mdi-cash-sync</VIcon>
-          CONVERSIONES
-        </VChip>
-        <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-          Conversiones de monedas a pesos uruguayos
-        </h1>
-        <p class="text-body-1 text-grey-lighten-1 mx-auto convert-intro cu-links">
-          ¿Cuánto es 100 dólares en pesos uruguayos? ¿Y 1.000 pesos en dólares? Encontrá la
-          conversión exacta con la cotización en vivo de más de 40 casas de cambio. Elegí un monto
-          frecuente o usá el
-          <NuxtLink :to="localePath('/herramientas/conversor-de-monedas')">conversor</NuxtLink>.
-        </p>
-        <div class="d-flex justify-center mt-4">
-          <ShareButtons :url="canonicalUrl" />
-        </div>
-      </header>
+      <PageHead
+        eyebrow="CONVERSIONES"
+        icon="mdi-cash-sync"
+        title="Conversiones de monedas a pesos uruguayos"
+        lead-class="convert-intro cu-links"
+      >
+        ¿Cuánto es 100 dólares en pesos uruguayos? ¿Y 1.000 pesos en dólares? Encontrá la conversión
+        exacta con la cotización en vivo de más de 40 casas de cambio. Elegí un monto frecuente o
+        usá el
+        <NuxtLink :to="localePath('/herramientas/conversor-de-monedas')">conversor</NuxtLink>.
+        <template #after><ShareButtons :url="canonicalUrl" /></template>
+      </PageHead>
 
       <section v-for="group in groups" :key="group.key" class="mb-8">
         <h2 class="text-h6 font-weight-bold mb-4 d-flex align-center">
@@ -147,13 +141,3 @@ useHead({
   ],
 })
 </script>
-
-<style scoped>
-.convert-intro {
-  max-width: 760px;
-  line-height: 1.7;
-}
-.convert-intro :deep(a:hover) {
-  text-decoration: var(--cu-link-hover, underline);
-}
-</style>

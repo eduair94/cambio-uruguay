@@ -1,23 +1,17 @@
 <template>
   <div class="indicadores-hub">
     <VContainer>
-      <header class="cu-page-head text-center pt-0 pb-6 py-md-12">
-        <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
-          <VIcon start size="small">mdi-finance</VIcon>
-          INDICADORES
-        </VChip>
-        <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-          Indicadores económicos de Uruguay hoy
-        </h1>
-        <p class="text-body-1 text-grey-lighten-1 mx-auto indicadores-intro">
-          Consultá el valor actualizado de la Unidad Indexada (UI), la Unidad Reajustable (UR) y la
-          Base de Prestaciones y Contribuciones (BPC). Entendé para qué sirve cada una y convertilas
-          a pesos en segundos.
-        </p>
-        <div class="d-flex justify-center mt-4">
-          <ShareButtons :url="canonicalUrl" />
-        </div>
-      </header>
+      <PageHead
+        eyebrow="INDICADORES"
+        icon="mdi-finance"
+        title="Indicadores económicos de Uruguay hoy"
+        lead-class="indicadores-intro"
+      >
+        Consultá el valor actualizado de la Unidad Indexada (UI), la Unidad Reajustable (UR) y la
+        Base de Prestaciones y Contribuciones (BPC). Entendé para qué sirve cada una y convertilas a
+        pesos en segundos.
+        <template #after><ShareButtons :url="canonicalUrl" /></template>
+      </PageHead>
 
       <VRow>
         <VCol v-for="item in items" :key="item.slug" cols="12" md="4">
@@ -218,10 +212,6 @@ useHead({
 </script>
 
 <style scoped>
-.indicadores-intro {
-  max-width: 800px;
-  line-height: 1.7;
-}
 .indicador-card {
   transition: transform 0.15s ease;
 }

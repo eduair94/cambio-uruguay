@@ -2,23 +2,16 @@
   <div class="tools-hub">
     <VContainer>
       <!-- Header -->
-      <header class="cu-page-head text-center pt-0 pb-6 py-md-12">
-        <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
-          <VIcon start size="small">mdi-tools</VIcon>
-          HERRAMIENTAS
-        </VChip>
-        <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
-          Herramientas y calculadoras financieras para Uruguay
-        </h1>
-        <p class="text-body-1 text-grey-lighten-1 mx-auto tools-intro">
-          Calculadoras gratuitas para el día a día en Uruguay: impuestos de importación, IVA, IRPF,
-          conversor de monedas en vivo, plazo fijo, préstamos, inflación y más. Todas pensadas para
-          el mercado uruguayo y actualizadas con datos reales.
-        </p>
-        <div class="d-flex justify-center mt-4">
-          <ShareButtons :url="canonicalUrl" />
-        </div>
-      </header>
+      <PageHead
+        eyebrow="HERRAMIENTAS"
+        icon="mdi-tools"
+        title="Herramientas y calculadoras financieras para Uruguay"
+      >
+        Calculadoras gratuitas para el día a día en Uruguay: impuestos de importación, IVA, IRPF,
+        conversor de monedas en vivo, plazo fijo, préstamos, inflación y más. Todas pensadas para el
+        mercado uruguayo y actualizadas con datos reales.
+        <template #after><ShareButtons :url="canonicalUrl" /></template>
+      </PageHead>
 
       <!-- Grouped by category -->
       <section v-for="group in groups" :key="group.category" class="mb-8">
@@ -131,11 +124,6 @@ useHead({
 </script>
 
 <style scoped>
-.tools-intro {
-  max-width: 760px;
-  line-height: 1.7;
-}
-
 .tool-card {
   text-decoration: none;
   transition:

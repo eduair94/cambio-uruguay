@@ -10,35 +10,24 @@
     <!-- eslint-disable-next-line vue/no-v-html -->
     <div data-startup-content @submit.prevent v-html="recoveredHtml" />
   </section>
+  <!-- A 404 is the app working: the route just does not exist. It renders as a page of the site,
+       inside its layout (header, menu, footer, theme), and every way out is a client-side
+       navigation. Only the failures below keep the bare page that renders without the app. -->
+  <NuxtLayout v-else-if="notFound">
+    <VContainer>
+      <NotFoundView :path="localPath" />
+    </VContainer>
+  </NuxtLayout>
   <main v-else class="error-page">
     <!-- The same skip link as the layout (critical.css `.skip-link`): the brand link comes first. -->
     <a class="skip-link" href="#error-title">{{ text.skip }}</a>
     <a :href="`${prefix}/`" class="error-brand">Cambio Uruguay</a>
-    <!-- A street lamp of the Ciudad Vieja and a coin someone lost under it (public/img/grabados/).
-         A plain static <img>: this page has to render even when the app's modules did not. -->
-    <img
-      class="error-art"
-      src="/img/grabados/farol.webp"
-      alt=""
-      width="397"
-      height="454"
-      decoding="async"
-    />
-    <h1 id="error-title" tabindex="-1">{{ notFound ? text.notFoundTitle : text.genericTitle }}</h1>
-    <p>{{ notFound ? text.notFoundBody : text.genericBody }}</p>
-    <!-- Reloading cannot bring back a page that does not exist; it only helps a failed render. -->
-    <button v-if="!notFound" type="button" :disabled="reloading" @click="reload">
+    <h1 id="error-title" tabindex="-1">{{ text.genericTitle }}</h1>
+    <p>{{ text.genericBody }}</p>
+    <button type="button" :disabled="reloading" @click="reload">
       {{ text.reload }}
     </button>
-    <form v-if="notFound" :action="`${prefix}/buscar`" method="get" class="error-search">
-      <label for="error-search">{{ text.searchLabel }}</label>
-      <div>
-        <input id="error-search" name="q" type="search" required />
-        <button type="submit">{{ text.search }}</button>
-      </div>
-    </form>
     <nav :aria-label="text.linksLabel">
-      <a v-if="section" :href="`${prefix}${section.path}`">{{ text[section.label] }}</a>
       <a :href="`${prefix}/dolar-hoy`">{{ text.dollar }}</a>
       <a :href="`${prefix}/casas-de-cambio`">{{ text.exchanges }}</a>
       <a :href="`${prefix}/guias`">{{ text.guides }}</a>
@@ -73,20 +62,13 @@ const messages = {
     reload: 'Recargar',
     skip: 'Saltar al contenido principal',
     notFoundTitle: 'Página no encontrada',
-    notFoundBody:
-      'No encontramos esta página. Puede que el enlace haya cambiado o ya no esté disponible.',
     genericTitle: 'No pudimos mostrar esta página',
     genericBody: 'Algo falló al mostrar esta página. Probá recargar.',
-    searchLabel: 'Buscar en el sitio',
-    search: 'Buscar',
     linksLabel: 'Páginas para seguir',
     dollar: 'Dólar hoy',
     exchanges: 'Casas de cambio',
     guides: 'Guías',
     tools: 'Herramientas',
-    rentals: 'Alquileres en Uruguay',
-    sales: 'Viviendas en venta',
-    cars: 'Autos usados',
   },
   en: {
     incomplete: 'This page did not finish loading.',
@@ -94,20 +76,13 @@ const messages = {
     reload: 'Reload',
     skip: 'Skip to main content',
     notFoundTitle: 'Page not found',
-    notFoundBody:
-      'We could not find this page. The link may have changed or is no longer available.',
     genericTitle: 'We could not display this page',
     genericBody: 'Something went wrong while displaying this page. Try reloading.',
-    searchLabel: 'Search the site',
-    search: 'Search',
     linksLabel: 'Pages to explore',
     dollar: 'Dollar today',
     exchanges: 'Exchange houses',
     guides: 'Guides',
     tools: 'Tools',
-    rentals: 'Rentals in Uruguay',
-    sales: 'Homes for sale',
-    cars: 'Used cars',
   },
   pt: {
     incomplete: 'Esta página não terminou de carregar.',
@@ -115,33 +90,18 @@ const messages = {
     reload: 'Recarregar',
     skip: 'Pular para o conteúdo principal',
     notFoundTitle: 'Página não encontrada',
-    notFoundBody:
-      'Não encontramos esta página. O link pode ter mudado ou não estar mais disponível.',
     genericTitle: 'Não foi possível exibir esta página',
     genericBody: 'Ocorreu um erro ao exibir esta página. Tente recarregar.',
-    searchLabel: 'Buscar no site',
-    search: 'Buscar',
     linksLabel: 'Páginas para explorar',
     dollar: 'Dólar hoje',
     exchanges: 'Casas de câmbio',
     guides: 'Guias',
     tools: 'Ferramentas',
-    rentals: 'Aluguéis no Uruguai',
-    sales: 'Imóveis à venda',
-    cars: 'Carros usados',
   },
 }
 const text = messages[locale ?? 'es']
-// A broken link inside a family sends the reader back to that family's directory first: a dead
-// rental ficha or barrio URL ended on «Dólar hoy» (site audit, 2026-12-04).
-const SECTIONS = [
-  { re: /^\/alquiler/, path: '/alquileres-uruguay', label: 'rentals' },
-  { re: /^\/venta-viviendas/, path: '/venta-viviendas-uruguay', label: 'sales' },
-  { re: /^\/autos/, path: '/autos-usados-uruguay', label: 'cars' },
-] as const
-const section = notFound
-  ? SECTIONS.find(entry => entry.re.test(locale ? path.slice(locale.length + 1) : path))
-  : undefined
+/** The asked-for path without its locale prefix: what NotFoundView reads the words from. */
+const localPath = locale ? path.slice(locale.length + 1) || '/' : path
 const snapshot = import.meta.client ? ssrRecovery.forUrl(window.location.href) : null
 const recoveredHtml =
   snapshot && isChunkLoadError(props.error) ? staticSsrHtml(snapshot.html, document) : ''
@@ -176,8 +136,11 @@ function reload() {
   font-family: 'Open Sans', system-ui, sans-serif;
   line-height: 1.6;
 }
-:global(html[data-theme='dark']) .recovery-notice,
-:global(html[data-theme='dark']) .error-page {
+/* The whole selector inside :global(): Vue keeps only what is inside it. With just the `html`
+   part inside, the rule compiled to `html[data-theme='dark']` alone and the page kept its light
+   ink on the dark canvas (owner's capture, 2026-12-17). */
+:global(html[data-theme='dark'] .recovery-notice),
+:global(html[data-theme='dark'] .error-page) {
   --error-ink: #e8eef7;
   --error-link: #90caf9;
   --error-action: #1976d2;
@@ -186,7 +149,7 @@ function reload() {
 .recovery-notice {
   background: #fff;
 }
-:global(html[data-theme='dark']) .recovery-notice {
+:global(html[data-theme='dark'] .recovery-notice) {
   background: #0a0e1a;
 }
 .recovery-notice {
@@ -230,12 +193,6 @@ input:focus-visible {
   margin: 0 auto;
   padding: 48px 28px;
 }
-.error-art {
-  display: block;
-  width: clamp(140px, 32vw, 200px);
-  height: auto;
-  margin-top: 32px;
-}
 .error-page h1 {
   margin: 24px 0 16px;
   font-size: clamp(1.75rem, 5vw, 2.5rem);
@@ -246,37 +203,17 @@ input:focus-visible {
 }
 .error-page a {
   color: var(--error-link);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  font-weight: 600;
+  text-decoration: none;
 }
 .error-brand {
   font-size: 1.125rem;
   font-weight: 700;
 }
-.error-search {
-  margin-top: 32px;
-}
-.error-search label {
-  display: block;
-  margin-bottom: 8px;
-}
-.error-search div,
 .error-page nav {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-}
-.error-search input {
-  flex: 1 1 180px;
-  min-width: 0;
-  padding: 8px 12px;
-  border: 1px solid #6b7785;
-  background: transparent;
-  color: inherit;
-  border-radius: 8px;
-  font: inherit;
-}
-.error-page nav {
   margin-top: 32px;
 }
 </style>

@@ -140,7 +140,9 @@ describe('every programmatic page declares its own SEO', () => {
 
   it.each(PROGRAMMATIC_PAGES.map(page => page.file))('%s renders a single H1', file => {
     const template = read(file).split('<script setup')[0] ?? ''
-    const h1s = template.match(/<h1[\s>]/g) ?? []
+    // A component that always renders the page's one h1 counts as one (H1_COMPONENTS, below).
+    const h1s =
+      template.match(new RegExp(`<(?:h1|${Object.keys(H1_COMPONENTS).join('|')})[\\s>]`, 'g')) ?? []
     expect(h1s).toHaveLength(1)
   })
 
@@ -528,9 +530,13 @@ function missing(predicate: (source: string) => boolean): string[] {
 /**
  * Components whose template always renders the page's one `<h1>`, so a page that uses them owns
  * its heading the same way `heading-tag="h1"` does. `components/rentals/FamilyHeader.vue` is the
- * head of every page of the rental family (site audit 2026-12-04).
+ * head of every page of the rental family (site audit 2026-12-04); `components/PageHead.vue` the
+ * head of the index and legal pages (2026-12-17).
  */
-const H1_COMPONENTS: Record<string, string> = { RentalsFamilyHeader: 'rentals/FamilyHeader.vue' }
+const H1_COMPONENTS: Record<string, string> = {
+  RentalsFamilyHeader: 'rentals/FamilyHeader.vue',
+  PageHead: 'PageHead.vue',
+}
 
 /** Count headings that can coexist, including templates placed after script setup. */
 function maximumHeadings(nodes: TemplateChildNode[]): number {

@@ -2,16 +2,13 @@
 <template>
   <div class="legal-page">
     <VContainer>
-      <header class="cu-page-head text-center pt-0 pb-6 py-md-12">
-        <VChip class="mb-3 mb-md-4" color="primary" size="small" variant="tonal">
-          <VIcon start size="small">mdi-email-outline</VIcon>
-          {{ t('legal.contactNav') }}
-        </VChip>
-        <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">{{ t('legal.contact.h1') }}</h1>
-        <p class="text-body-1 text-grey-lighten-1 mx-auto contact-intro">
-          {{ t('legal.contact.intro') }}
-        </p>
-      </header>
+      <PageHead
+        :eyebrow="t('legal.contactNav')"
+        icon="mdi-email-outline"
+        :title="t('legal.contact.h1')"
+      >
+        {{ t('legal.contact.intro') }}
+      </PageHead>
 
       <VRow justify="center">
         <VCol cols="12" md="8" lg="6">
@@ -137,10 +134,6 @@ useHead({
 </script>
 
 <style scoped>
-.contact-intro {
-  max-width: 640px;
-  line-height: 1.7;
-}
 .contact-email {
   color: var(--cu-primary-ink);
   text-decoration: none;

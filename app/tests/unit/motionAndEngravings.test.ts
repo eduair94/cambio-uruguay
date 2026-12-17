@@ -95,10 +95,13 @@ describe('la pizarra', () => {
 })
 
 describe('the engravings', () => {
-  const sources = ['pages/index.vue', 'error.vue'].map(read).join('\n')
+  // The 404 moved into components/NotFoundView.vue (2026-12-17); error.vue keeps the bare failure page.
+  const sources = ['pages/index.vue', 'error.vue', 'components/NotFoundView.vue']
+    .map(read)
+    .join('\n')
   const referenced = [...new Set(sources.match(/\/img\/grabados\/[a-z0-9-]+\.webp/g) ?? [])]
 
-  it('the home and the error page use them', () => {
+  it('the home and the 404 use them', () => {
     expect(referenced.length).toBeGreaterThanOrEqual(8)
   })
 
