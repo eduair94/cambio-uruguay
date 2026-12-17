@@ -1,12 +1,12 @@
 <template>
   <section v-reveal class="ecosystem-section py-8 py-sm-10">
     <VContainer>
-      <VRow>
-        <VCol cols="12" class="text-center mb-6">
-          <h2 class="text-h4 font-weight-bold mb-4">{{ t('ecosystem.title') }}</h2>
-          <p class="text-body-1 text-grey-lighten-1">{{ t('ecosystem.subtitle') }}</p>
-        </VCol>
-      </VRow>
+      <HomeSectionHeading
+        :title="t('ecosystem.title')"
+        :subtitle="t('ecosystem.subtitle')"
+        centered
+        wide
+      />
 
       <ul class="ecosystem-list">
         <li v-for="link in ECOSYSTEM_LINKS" :key="link.id" class="ecosystem-item">

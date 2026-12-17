@@ -10,16 +10,10 @@
 <template>
   <section class="where-to-change-section py-8 py-sm-12" data-testid="where-to-change">
     <VContainer>
-      <VRow justify="center">
-        <VCol cols="12" md="10" lg="8" class="mb-8">
-          <h2 class="text-h4 font-weight-bold mb-4">
-            {{ t('whereToChange.title') }}
-          </h2>
-          <p class="text-body-1 text-grey-lighten-1">
-            {{ t('whereToChange.subtitle') }}
-          </p>
-        </VCol>
-      </VRow>
+      <HomeSectionHeading
+        :title="t('whereToChange.title')"
+        :subtitle="t('whereToChange.subtitle')"
+      />
 
       <VRow justify="center">
         <VCol cols="12" md="10" lg="8">

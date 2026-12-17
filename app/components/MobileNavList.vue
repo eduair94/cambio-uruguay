@@ -239,7 +239,7 @@ const onLinkClick = createSpaLinkHandler(path => {
 .mobile-nav__row {
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 12px;
   width: 100%;
   min-height: 48px;
   padding: 8px 16px;
@@ -279,10 +279,13 @@ const onLinkClick = createSpaLinkHandler(path => {
   text-transform: uppercase;
 }
 
-/* A topic's pages sit under its label, past the icon column (16 + 24 + 32). */
+/* A topic's pages sit under its label, past the icon column (16 + 24 + 12). The gap was 32 px
+   (the Material 2 list inset) and put the pages 72 px in: on a phone that is a quarter of the
+   drawer, and a long page name wrapped into three lines (owner, 2026-12-17). 12 px is Material 3's
+   navigation-drawer gap. */
 .mobile-nav__sub {
   min-height: 44px;
-  padding-inline-start: 72px;
+  padding-inline-start: 52px;
   font-size: var(--cu-font-list);
 }
 
