@@ -53,6 +53,7 @@
               class="photo-viewer__frame"
               :class="{ 'photo-viewer__frame--zoomed': zoomed && index === current }"
               @dblclick="toggleZoom($event)"
+              @wheel.prevent="onWheel"
               @pointerdown="onPointerDown"
               @pointermove="onPointerMove"
               @pointerup="onPointerUp"
@@ -132,7 +133,8 @@ function step(delta: number) {
   if (next >= 0 && next < props.pictures.length) current.value = next
 }
 
-// --- Zoom: doble clic o doble toque alterna 2,5×; con dos dedos, pellizco; acercada, se arrastra.
+// --- Zoom: doble clic o doble toque alterna 2,5×; con dos dedos, pellizco; con la rueda, de a
+// poco hacia el cursor; acercada, se arrastra.
 const MAX_SCALE = 4
 const scale = ref(1)
 const offset = reactive({ x: 0, y: 0 })
@@ -168,6 +170,22 @@ function toggleZoom(event: MouseEvent) {
   scale.value = next
   offset.x = (frame.width / 2 - (event.clientX - frame.left)) * (next - 1)
   offset.y = (frame.height / 2 - (event.clientY - frame.top)) * (next - 1)
+}
+
+/**
+ * La rueda (o el gesto de dos dedos de un panel táctil) acerca y aleja de a poco, dejando quieto el
+ * punto que está bajo el cursor: la foto gira alrededor de su centro, así que el desplazamiento se
+ * recalcula para ese punto. De vuelta en 1× se centra sola.
+ */
+function onWheel(event: WheelEvent) {
+  const frame = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  const next = Math.min(MAX_SCALE, Math.max(1, scale.value * Math.exp(-event.deltaY * 0.0015)))
+  if (next <= 1.01) return resetZoom()
+  const x = event.clientX - frame.left - frame.width / 2
+  const y = event.clientY - frame.top - frame.height / 2
+  offset.x = x - ((x - offset.x) * next) / scale.value
+  offset.y = y - ((y - offset.y) * next) / scale.value
+  scale.value = next
 }
 
 const pointers = new Map<number, { x: number; y: number }>()
@@ -231,7 +249,7 @@ const { t } = useI18n({
       photoN: 'Foto {n} de {total}',
       photoOf: 'Foto {n} de {total}: {title}',
       hintTouch: 'Deslizá para pasar · pellizcá para acercar',
-      hintMouse: 'Flechas para pasar · doble clic para acercar',
+      hintMouse: 'Flechas para pasar · rueda o doble clic para acercar',
     },
     en: {
       dialog: 'Photos of {title}',
@@ -241,7 +259,7 @@ const { t } = useI18n({
       photoN: 'Photo {n} of {total}',
       photoOf: 'Photo {n} of {total}: {title}',
       hintTouch: 'Swipe to move · pinch to zoom',
-      hintMouse: 'Arrow keys to move · double-click to zoom',
+      hintMouse: 'Arrow keys to move · scroll or double-click to zoom',
     },
     pt: {
       dialog: 'Fotos de {title}',
@@ -251,7 +269,7 @@ const { t } = useI18n({
       photoN: 'Foto {n} de {total}',
       photoOf: 'Foto {n} de {total}: {title}',
       hintTouch: 'Deslize para passar · pince para ampliar',
-      hintMouse: 'Setas para passar · clique duplo para ampliar',
+      hintMouse: 'Setas para passar · roda ou clique duplo para ampliar',
     },
   },
 })

@@ -63,9 +63,15 @@ import {
   loadArticlesWithStats,
   loadChanges as loadPrecioChanges,
   loadLatestBasketDaily,
+  loadAllStores,
   loadLatestStatDay,
+  loadNationalStats,
+  loadStore,
+  loadStoreDeclarationCounts,
+  loadStorePrices,
   loadStoresNear,
 } from "./classes/precios/store";
+import { buildStoreDetail, buildStoreIndex } from "./classes/precios/storePage";
 import { REGIONAL_COUNTRY_CURRENCY } from "./classes/regional/types";
 import { origins } from "./classes/origins";
 import { buildRegistryResponse, REGISTRY_CACHE_KEY } from "./classes/bcuregistry/api";
@@ -1159,6 +1165,84 @@ const main = async () => {
       async () => {
         const stores = await loadStoresNear(lat, lon, km);
         return { near: { lat, lon }, radiusKm: km, count: stores.length, stores };
+      },
+      900
+    );
+  });
+
+  /**
+   * @openapi
+   * /precios/store/{id}:
+   *   get:
+   *     tags: [Precios]
+   *     summary: Un local, con los precios que declara contra la mediana del pais
+   *     description: |
+   *       El `id` es el del catalogo de locales (`/precios/stores`), no el de
+   *       las filas de precio del SIPC: la union se hace por coordenada al
+   *       guardar.
+   *
+   *       `level` es el nivel de precios de la canasta emparejada y su puesto
+   *       en el pais, el departamento y la cadena. Solo existe para los locales
+   *       que declaran al menos el 70 % de la canasta; para los demas viene
+   *       `null` y `counts` dice, articulo por articulo, cuantos precios estan
+   *       por debajo o por encima de la mediana nacional.
+   *     parameters:
+   *       - { name: id, in: path, required: true, schema: { type: integer } }
+   *     responses:
+   *       200:
+   *         description: Local, filas con su mediana, nivel y vecinos de cadena y departamento
+   *       404:
+   *         description: El id no esta en el catalogo
+   */
+  server.getJson("precios/store/:id", async (req: Request): Promise<any> => {
+    const storeId = Number(req.params.id);
+    if (!Number.isInteger(storeId) || storeId < 1) {
+      throw new ValidationError(
+        "Invalid id parameter",
+        createValidationError("id", String(req.params.id), [], "Use a store id from /precios/store-index")
+      );
+    }
+    return redisCache.getOrSet(
+      `precios:store:${storeId}`,
+      async () => {
+        const store = await loadStore(storeId);
+        if (!store) return { day: null, store: null };
+        const [day, basket, prices] = await Promise.all([
+          loadLatestStatDay(),
+          loadLatestBasketDaily(),
+          loadStorePrices(storeId),
+        ]);
+        const stats = day ? await loadNationalStats(day) : [];
+        return buildStoreDetail({ day, store, prices, stats, rankedStores: basket?.rankedStores ?? [] });
+      },
+      900
+    );
+  });
+
+  /**
+   * @openapi
+   * /precios/store-index:
+   *   get:
+   *     tags: [Precios]
+   *     summary: Todos los locales que declaran precios, con cuantos declaran
+   *     description: |
+   *       Un local entra si tiene al menos una fila guardada. `current` cuenta
+   *       las filas de las ultimas dos semanas; `indexable` es `current >= 30`.
+   *     responses:
+   *       200:
+   *         description: Locales del catalogo con sus conteos
+   */
+  server.getJson("precios/store-index", async (): Promise<any> => {
+    return redisCache.getOrSet(
+      "precios:store-index",
+      async () => {
+        const [stores, counts, day] = await Promise.all([
+          loadAllStores(),
+          loadStoreDeclarationCounts(),
+          loadLatestStatDay(),
+        ]);
+        const entries = buildStoreIndex(stores, counts);
+        return { day, count: entries.length, stores: entries };
       },
       900
     );

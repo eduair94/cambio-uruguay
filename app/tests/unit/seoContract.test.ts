@@ -313,6 +313,9 @@ const NOINDEXED = [
   'ranking-usuarios-charruadevs.vue',
   // Los enlaces guardados de Compartir: selecciones del lector, nunca contenido propio.
   's/[id].vue',
+  // La página de un local del SIPC: indexable con 30 precios vigentes o más, como su entrada del
+  // sitemap; con menos existe (la abre la tabla del hub) pero no promete una comparación.
+  'supermercado/[slug].vue',
   // Sale dossiers use the same reviewed, fresh pilot gate as their sitemap entries.
   'venta-viviendas-uruguay/[key].vue',
   // Las formas de vivir con el salario mínimo se indexan en su URL; cada combinación de decisiones

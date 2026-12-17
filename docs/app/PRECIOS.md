@@ -289,6 +289,32 @@ a actualizar todos los días": su FAQ dice que los establecimientos obligados
 Consumidor (MEF). Los precios declarados incluyen impuestos (Decreto 503/006,
 art. 2).
 
+### Página por local y fotos de los artículos (2026-12-17)
+
+- **`/supermercado/<cadena-sucursal-id>`** (`app/pages/supermercado/[slug].vue`): la página de UN
+  local. Lo que identifica es el id del catálogo del final del slug
+  (`preciosStoreSlug`/`preciosStoreIdFromSlug` en `app/utils/preciosStores.ts`); si el SIPC
+  renombra el local, la dirección vieja redirige con 301 a la nueva. `prices.storeId` ya es el id
+  del catálogo (el barrido une por coordenada antes de guardar), así que no hace falta otra unión.
+- **API**: `GET /precios/store/:id` (backend, `buildStoreDetail` en
+  `classes/precios/storePage.ts`, puro y con tests) y `GET /precios/store-index` (id, nombre,
+  departamento e `indexable` de cada local con filas, para el sitemap). El app los proyecta campo
+  por campo (`app/server/utils/preciosStoreProjection.ts`, `/api/precios/store`).
+- **Nivel y puestos** salen de `rankedStores` del día, la misma lista que ordena la tabla del hub:
+  el puesto de la página y el de la tabla son el mismo número. Un local que no declara el 70 % de
+  la canasta no tiene nivel; la página lo dice y muestra cada precio contra la mediana del país
+  (±1 % = "en la mediana"). Una fila `stale` se muestra con su fecha y no cuenta como vigente.
+- **Índice**: entra al sitemap y se indexa con 30 precios vigentes o más
+  (`STORE_PAGE_MIN_FRESH`): 779 de 784 locales con filas el 17/12/2026. Con menos, la página existe
+  con `noindex, follow`.
+- **Fotos**: el SIPC sirve cada artículo en `https://www.precios.uy/fotos/chicas/<imagen>`
+  (lo dice `getImage` del bundle de su SPA; 210 de 212 existen). Se sirven por
+  `/precios-foto/<archivo>` (ruta del servidor, fuera de `/api/` porque `robots.txt` lo excluye y
+  la URL va en el `image` del marcado), con caché larga. El nombre conserva las mayúsculas: 20
+  archivos terminan en `.JPG`/`.PNG` y el origen distingue. Miniatura con tamaño fijo y carga
+  perezosa (`PreciosArticleThumb`), popup con la foto y su zoom (`PreciosArticleDialog` +
+  `directory/PhotoViewer`, que suma la rueda del mouse a doble clic y pellizco).
+
 ## 8. Lo que NO tenemos medido (habilita los subproyectos B y C)
 
 Todo esto está hoy **hardcodeado** en `app/utils/costOfLiving.ts` como estimación

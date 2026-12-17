@@ -25,6 +25,7 @@ import { guides } from '../../../utils/guides'
 import { listIndicatorSlugs } from '../../../utils/indicators'
 import { mutualistaPageSlugs } from '../../../utils/mutualistaPages'
 import { PRECIOS_MIN_OBSERVATIONS, preciosSlug } from '../../../utils/preciosCatalog'
+import { preciosStorePath } from '../../../utils/preciosStores'
 import { NAV_SECTIONS, UNLISTED_ROUTES } from '../../../utils/siteNav'
 import { SECTION_SLUGS } from '../../../utils/sitePages'
 import { MovilidadModelModel } from '../../models/MovilidadModel'
@@ -944,6 +945,36 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
       console.warn('[sitemap] no se pudo listar los articulos de precios:', error)
     }
 
+    // --- /supermercado/<slug>: un local del SIPC por pagina ------------------
+    // Solo espanol (el cuerpo son precios de gondola de un local uruguayo, como autos y motos) y
+    // solo los locales que la pagina declara indexables: al menos 30 precios de las ultimas dos
+    // semanas (`STORE_PAGE_MIN_FRESH` en classes/precios/storePage.ts). Un local que casi no
+    // declara tiene su pagina, noindex, y no se ofrece aca.
+    let precioStorePages = 0
+    try {
+      const apiBase = useRuntimeConfig().apiBaseServer
+      const index = await $fetch<{
+        day?: unknown
+        stores?: Array<{ id: number; name: string; department?: string; indexable?: boolean }>
+      }>(`${apiBase}/precios/store-index`, { timeout: 15000 })
+      const storeLastmod = isSitemapDay(index?.day) ? index.day : undefined
+      for (const store of Array.isArray(index?.stores) ? index.stores : []) {
+        if (!store?.indexable) continue
+        const path = preciosStorePath(store)
+        if (!path) continue
+        urls.push({
+          loc: path,
+          changefreq: 'daily',
+          priority: 0.5,
+          ...(storeLastmod ? { lastmod: storeLastmod } : {}),
+        })
+        precioStorePages++
+      }
+    } catch (error) {
+      complete = false
+      console.warn('[sitemap] no se pudo listar los locales de precios:', error)
+    }
+
     console.log(
       `Generated ${urls.length} sitemap URLs:`,
       `\n- Static + catalogue: ${staticCount} URLs`,
@@ -953,6 +984,7 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
       `\n- Sucursales location pairs: ${sucursalesLocationPairs.size} routes`,
       `\n- Dolar department pages: ${departmentSlugs.size} routes`,
       `\n- Precio article pages: ${precioArticleSlugs} routes`,
+      `\n- Precio store pages: ${precioStorePages} routes`,
       `\n- Cotizacion currency pages: ${currencySlugs.length} routes`,
       `\n- Casa pages: ${sucursalesOrigins.size} routes`,
       `\n- Total across ${CORE_LOCALES.length + EXTRA_LOCALES.length} locales: ${urls.length} URLs`
