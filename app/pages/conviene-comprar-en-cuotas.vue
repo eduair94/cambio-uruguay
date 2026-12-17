@@ -253,7 +253,7 @@
                 {{ result.tasaImplicitaTEA.toFixed(2).replace('.', ',') }}%
                 <span class="tea-sub">anual</span>
               </div>
-              <p class="text-caption text-medium-emphasis mb-4">
+              <p class="text-caption text-medium-emphasis mt-3 mb-4">
                 <template v-if="result.tasaImplicitaTEA === 0">
                   Sin recargo: {{ form.cuotas }} cuotas × {{ money(form.cuota) }} =
                   {{ money(result.totalCuotas) }}, el mismo precio contado.

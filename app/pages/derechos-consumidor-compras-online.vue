@@ -775,6 +775,7 @@ useHead(() => ({
   font-weight: 800;
 }
 .builder-caption {
+  margin-top: 12px;
   font-size: 0.75rem;
   line-height: 1.4;
   opacity: 0.68;

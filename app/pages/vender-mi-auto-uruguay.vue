@@ -94,7 +94,9 @@
         <div class="sell-endings">
           <div v-for="ending in endings" :key="ending.ending" class="sell-ending">
             <p class="text-h6 font-weight-bold mb-0">{{ ending.label }}</p>
-            <p class="text-body-2 mb-0">{{ carReportPercent(ending.share, 0) }} de los avisos</p>
+            <p class="text-body-2 mt-3 mb-0">
+              {{ carReportPercent(ending.share, 0) }} de los avisos
+            </p>
           </div>
         </div>
       </section>

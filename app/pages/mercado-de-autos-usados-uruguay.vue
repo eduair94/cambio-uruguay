@@ -37,7 +37,7 @@
             <div class="report-card">
               <p class="text-caption text-medium-emphasis mb-1">{{ card.label }}</p>
               <p class="text-h6 font-weight-bold mb-0">{{ card.value }}</p>
-              <p class="text-caption text-medium-emphasis mb-0">{{ card.note }}</p>
+              <p class="text-caption text-medium-emphasis mt-3 mb-0">{{ card.note }}</p>
             </div>
           </VCol>
         </VRow>

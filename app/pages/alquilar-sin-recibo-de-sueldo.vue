@@ -16,7 +16,7 @@
     <VCard variant="elevated" class="overflow-hidden mb-5" elevation="4">
       <div class="rent-np__hero on-dark pa-6 pa-md-8">
         <p class="rent-np__eyebrow mb-3">Alquiler · Trabajadores independientes</p>
-        <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-3">
+        <h1 class="text-h5 text-md-h4 font-weight-bold text-white mt-4 mb-3">
           Alquilar sin recibo de sueldo en Uruguay
         </h1>
         <p class="text-body-1 text-grey-lighten-2 mb-0">
@@ -51,7 +51,7 @@
       <h2 id="opciones-title" class="text-h6 font-weight-bold mb-1">
         Qué sirve y qué no, sin recibo de sueldo
       </h2>
-      <p class="text-body-2 text-medium-emphasis mb-3">
+      <p class="text-body-2 text-medium-emphasis mt-3 mb-3">
         {{ works.length }} de las {{ GUARANTEE_OPTIONS.length }} opciones del mercado funcionan sin
         recibo. La que más gente intenta primero es justamente la que no.
       </p>
@@ -65,7 +65,7 @@
         <div class="d-flex align-start flex-wrap ga-2 mb-2">
           <div class="flex-grow-1">
             <h3 class="text-subtitle-1 font-weight-bold mb-0">{{ o.name }}</h3>
-            <p class="text-caption text-medium-emphasis mb-0">{{ o.provider }}</p>
+            <p class="text-caption text-medium-emphasis mt-3 mb-0">{{ o.provider }}</p>
           </div>
           <VChip
             size="small"
@@ -125,7 +125,7 @@
       <h2 id="pasos-title" class="text-h6 font-weight-bold mb-1">
         Si hoy no podés probar ingresos
       </h2>
-      <p class="text-body-2 text-medium-emphasis mb-3">
+      <p class="text-body-2 text-medium-emphasis mt-3 mb-3">
         No es una lista de consejos: es la secuencia que te convierte en alguien a quien una
         garantía puede evaluar. Toma unos tres meses, que es la antigüedad mínima que pide el
         sistema.

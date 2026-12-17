@@ -12,7 +12,7 @@
     <VCard variant="elevated" class="overflow-hidden mb-5" elevation="4">
       <div class="loan-np__hero on-dark pa-6 pa-md-8">
         <p class="loan-np__eyebrow mb-3">Préstamos · Sin recibo de sueldo</p>
-        <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-3">
+        <h1 class="text-h5 text-md-h4 font-weight-bold text-white mt-4 mb-3">
           Préstamos sin recibo de sueldo en Uruguay
         </h1>
         <p class="text-body-1 text-grey-lighten-2 mb-0">
@@ -162,7 +162,7 @@
           <a :href="c.sourceUrl" target="_blank" rel="noopener noreferrer">Fuente</a>
         </li>
       </ul>
-      <p class="text-body-2 mb-0">
+      <p class="text-body-2 mt-3 mb-0">
         Lo que cuestan los antecedentes está en la tabla: ANDA puede pedir una garantía y Volvé
         empieza con un préstamo de $ 1.000. En tasas, {{ clearingRates }} Está también el
         <NuxtLink :to="localePath({ path: '/mejores-prestamos-uruguay', hash: '#con-clearing' })"

@@ -49,7 +49,7 @@
                 BPS
               </a>
             </blockquote>
-            <p class="mb-0 text-medium-emphasis flex-grow-1">{{ cert.useFor }}</p>
+            <p class="mt-4 mb-0 text-medium-emphasis flex-grow-1">{{ cert.useFor }}</p>
           </VCard>
         </VCol>
       </VRow>

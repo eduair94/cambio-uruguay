@@ -125,7 +125,7 @@
             <h3 class="text-subtitle-1 font-weight-bold mb-0">
               {{ p.name }} <span class="prod-provider">· {{ p.provider }}</span>
             </h3>
-            <p class="text-caption text-medium-emphasis mb-0">
+            <p class="text-caption text-medium-emphasis mt-3 mb-0">
               En Uruguay desde el {{ fmtDate(p.launched) }}
             </p>
           </div>

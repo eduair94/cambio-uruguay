@@ -71,7 +71,7 @@
         </article>
       </div>
 
-      <p class="debt-reading-measure">
+      <p class="debt-reading-measure mt-4">
         La casa tiene una figura propia, el
         <NuxtLink :to="localePath('/guias/bien-de-familia-uruguay')">bien de familia</NuxtLink>: una
         vez inscripto, el inmueble no se embarga por deudas contraídas después de su constitución,

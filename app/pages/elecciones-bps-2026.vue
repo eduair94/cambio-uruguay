@@ -123,7 +123,7 @@
         <div class="text-subtitle-2 font-weight-bold">
           {{ longDate(c.from) }}<template v-if="c.to"> al {{ longDate(c.to) }}</template>
         </div>
-        <p class="text-body-2 mb-0">{{ c.label }}</p>
+        <p class="text-body-2 mt-3 mb-0">{{ c.label }}</p>
       </VTimelineItem>
     </VTimeline>
 

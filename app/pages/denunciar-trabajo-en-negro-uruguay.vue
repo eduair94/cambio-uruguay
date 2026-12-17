@@ -35,7 +35,7 @@
               <div class="door-n">{{ d.n }}</div>
               <div class="flex-grow-1" style="min-width: 220px">
                 <div class="text-overline text-medium-emphasis">{{ d.organism }}</div>
-                <h3 class="text-h6 font-weight-bold mb-0">{{ d.goal }}</h3>
+                <h3 class="text-h6 font-weight-bold mt-5 mb-0">{{ d.goal }}</h3>
               </div>
             </div>
 

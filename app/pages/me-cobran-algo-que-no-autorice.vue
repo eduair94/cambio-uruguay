@@ -133,7 +133,7 @@
       <VCard v-for="q in NORM_QUOTES" :key="q.id" variant="flat" class="quote-card pa-5 mb-3">
         <p class="text-subtitle-2 font-weight-bold mb-2">{{ q.topic }}</p>
         <blockquote class="norm-quote mb-2">«{{ q.quote }}»</blockquote>
-        <p class="text-caption text-medium-emphasis mb-2">{{ q.article }}</p>
+        <p class="text-caption text-medium-emphasis mt-3 mb-2">{{ q.article }}</p>
         <p class="text-body-2 body-text mb-2">{{ q.useFor }}</p>
         <SourceChips :sources="q.sources" />
       </VCard>

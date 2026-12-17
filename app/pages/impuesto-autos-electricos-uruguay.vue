@@ -287,7 +287,7 @@
             (Título 11 T.O. 2023, art. 1).
           </li>
         </ul>
-        <p class="text-body-2 mb-3">
+        <p class="text-body-2 mt-3 mb-3">
           Lo que queda <strong>sin resolver por norma expresa</strong> es qué pasa con una unidad
           importada en 2026 —con su anticipo pagado a la tasa de hoy— cuya primera enajenación (la
           venta al distribuidor o a vos) ocurre ya en 2027. No hay norma publicada que lo aclare.

@@ -216,7 +216,7 @@ npx skills add eduair94/cambio-uruguay           # Codex, Gemini CLI, Cursor…<
         <VList density="compact" bg-color="transparent" class="py-0 mb-3">
           <VListItem v-for="feed in PUBLIC_FEEDS" :key="feed.id" class="px-0">
             <VListItemTitle class="font-weight-medium text-wrap">{{ feed.title }}</VListItemTitle>
-            <p class="text-body-2 text-medium-emphasis mb-1">
+            <p class="text-body-2 text-medium-emphasis mt-3 mb-1">
               {{ feed.description }} Frecuencia: {{ feed.cadence }}.
             </p>
             <div class="d-flex flex-wrap align-center ga-2">

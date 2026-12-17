@@ -20,7 +20,7 @@
           <div v-for="c in CAUSALES" :key="c.id" class="causal-item">
             <div class="causal-h">{{ c.label }}</div>
             <div class="causal-n">{{ c.months }} meses</div>
-            <p class="mb-0">{{ c.what }}</p>
+            <p class="mt-4 mb-0">{{ c.what }}</p>
           </div>
         </div>
       </VCard>
