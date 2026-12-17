@@ -218,7 +218,7 @@ describe('la guía que se publica', () => {
     expect(guide.slug).toBe('aumento-salarial-uruguay')
     expect(guide.tag).toBe('TRABAJO')
     expect(guide.updatedAt).toBe(AUMSAL_VERIFIED_AT)
-    expect(AUMSAL_VERIFIED_AT).toBe('2026-12-07')
+    expect(AUMSAL_VERIFIED_AT).toBe('2026-12-17')
     expect(guide).toEqual(buildAumentoSalarialGuide(AUMSAL_2027))
   })
 
@@ -242,6 +242,45 @@ describe('la guía que se publica', () => {
     for (const faq of guide.faqs ?? []) expect(faq.q.trim().endsWith('?')).toBe(true)
     expect((guide.related ?? []).length).toBeGreaterThanOrEqual(3)
     expect((guide.related ?? []).length).toBeLessThanOrEqual(5)
+  })
+
+  it('el salario mínimo de 2027 anunciado el 16/12/2026 está en la guía, con «falta el decreto»', () => {
+    // Clarity (14–17/12/2026): «Todavía no se publicó. En…» era la celda más tocada de la página,
+    // con el anuncio oficial ya hecho (Presidencia, 16/12/2026).
+    expect(texto).toContain('$ 26.300')
+    expect(texto).toContain('$ 27.150')
+    expect(texto).toContain('3,6 %')
+    expect(texto).toContain('3,2 %')
+    expect(texto).toMatch(/falta que se firme el decreto/)
+    expect(texto).not.toMatch(/salario mínimo nacional de 2027 todavía no se publicó/)
+    expect(texto).not.toContain('Todavía no se publicó. Hoy es')
+  })
+
+  it('con el decreto en IMPO ya no dice que falta', () => {
+    const texto = textoDe(buildAumentoSalarialGuide(SOLO_MINIMO))
+    expect(texto).toContain('$ 99.999')
+    expect(texto).not.toMatch(/falta que se firme el decreto|falta el decreto/)
+  })
+
+  it('las celdas del decreto (funcionarios y salario mínimo) enlazan a la norma', () => {
+    // Clarity (14–17/12/2026): «Decreto del Poder Ejecuti…» se tocaba y no pasaba nada.
+    for (const [state, publico, minimo] of [
+      [
+        PENDIENTE,
+        'https://www.impo.com.uy/bases/decretos/10-2026',
+        'https://www.impo.com.uy/bases/decretos/319-2025',
+      ],
+      [AUMSAL_2027, 'https://www.impo.com.uy/bases/decretos/10-2026', SMN_2027_URL],
+      [DEFINITIVO, DEFINITIVO.publicoUrl, DEFINITIVO.smnUrl],
+    ] as const) {
+      const tabla = buildAumentoSalarialGuide(state).sections.find(s =>
+        s.heading.includes('Quién')
+      )!.table!
+      const donde = tabla.headers.indexOf('Dónde se publica')
+      const fila = (quien: string) => tabla.rows.find(r => r[0].startsWith(quien))![donde]
+      expect(tabla.links?.[fila('Funcionarios')]).toBe(publico)
+      expect(tabla.links?.[fila('Salario mínimo')]).toBe(minimo)
+    }
   })
 
   it('cada celda «Dónde se publica» que nombra al MTSS enlaza a su página o acta', () => {
