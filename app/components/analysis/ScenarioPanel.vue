@@ -12,7 +12,7 @@
     />
 
     <template v-if="enabled">
-      <p v-if="status === 'loading'" class="cu-scenario__soft">{{ t('scenario.loading') }}</p>
+      <LoadingState v-if="status === 'loading'" :label="t('scenario.loading')" />
       <p v-else-if="status === 'empty'" class="cu-scenario__soft">{{ t('scenario.empty') }}</p>
       <p v-else-if="status === 'error'" class="cu-scenario__soft">{{ t('scenario.error') }}</p>
 
@@ -25,7 +25,7 @@
         <h4 class="text-subtitle-2 font-weight-bold mt-4">{{ t('scenario.eventsTitle') }}</h4>
         <p class="cu-scenario__soft">{{ t('scenario.eventsAbout') }}</p>
         <p v-if="!scenario.events.length" class="text-body-2">{{ t('scenario.noEvents') }}</p>
-        <ul v-else class="cu-scenario__events" data-testid="scenario-events">
+        <ul v-else class="cu-scenario__events cu-list-reset" data-testid="scenario-events">
           <li v-for="event in scenario.events" :key="event.id">
             <VCheckbox
               :model-value="!excluded.includes(event.id)"
@@ -68,7 +68,7 @@
             {{ t('scenario.correctionsTitle') }}
           </h4>
           <p class="cu-scenario__soft">{{ t('scenario.correctionsAbout') }}</p>
-          <ul class="cu-scenario__corrections" data-testid="scenario-corrections">
+          <ul class="cu-scenario__corrections cu-list-reset" data-testid="scenario-corrections">
             <li v-for="c in scenario.corrections" :key="`${c.forecastDate}-${c.lag}`">
               <p class="text-body-2 mb-1">
                 {{
@@ -194,9 +194,6 @@ const liveText = computed(() => {
 }
 .cu-scenario__events,
 .cu-scenario__corrections {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   display: grid;
   gap: 12px;
 }
