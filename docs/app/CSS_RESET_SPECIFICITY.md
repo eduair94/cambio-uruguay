@@ -150,3 +150,27 @@ Tiene el mismo efecto sobre un `<p class="mt-3">` dentro de `.x`. Si un `mt-*` �
 buscá la regla sin capa que toca ese elemento: en la consola, recorré `document.styleSheets`,
 quedate con las reglas que `el.matches(r.selectorText)` y declaran `margin`, y fijate cuáles
 **no** están dentro de un `CSSLayerBlockRule`.
+
+## Tercera vuelta — 17 de diciembre de 2026: un reset de verdad, en la capa más baja
+
+Las dos vueltas anteriores arreglaron _dónde_ vivía cada parche, no _por qué_ hacía falta un
+parche. La causa era una sola: Vuetify 4 no resetea los márgenes de texto, así que el
+`margin-block: 1em` del navegador decidía el espacio, y `critical.css` lo corregía posición por
+posición (`:first-child`, el hermano del loader de una tarjeta, los párrafos con letra de título,
+un chip sobre su título). Cada parche movía el defecto a la posición siguiente.
+
+Ahora `app/assets/css/reset.css` carga `modern-normalize` en `@layer vuetify-core.reset` y nuestra
+base en `@layer vuetify-core.base`, la capa más baja de Vuetify: márgenes de texto en cero, espacio
+sólo **abajo** (1em después de texto, 0,5em después de un título, nada en el último hijo), nunca
+arriba. Todo en `:where()`. Los parches de `critical.css` se borraron.
+
+Lo que sigue valiendo de este documento: un reset **de página** (`:where(.x) :where(p, h2) {
+margin: 0 }`) va en `@layer vuetify-overrides.cu-reset`, nunca suelto. Con la base nueva casi
+ninguno hace falta; los existentes se dejaron como estaban porque no cambian nada.
+
+Medido antes de elegir (producción, 31 rutas a 390 y 1280 px, la hoja inyectada por CDP):
+`modern-normalize` solo no movió nada; reescribir los márgenes del navegador recortando los bordes
+movía ~1 elemento por página; empujar los títulos desde arriba los desalineaba de su ícono; la base
+de sólo-abajo sacó entre 100 y 880 px de aire que nadie pidió por página y dejó 66 elementos
+pegados a su vecino, en cuatro patrones que se arreglaron en su página. DESIGN.md, «The Spacing Is
+Declared Rule».

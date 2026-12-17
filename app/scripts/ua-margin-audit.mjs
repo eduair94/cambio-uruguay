@@ -1,7 +1,8 @@
 // Sweep every route for spacing that comes from the BROWSER's default stylesheet
 // instead of from our CSS.
 //
-// Why this exists: Vuetify 4's reset does not zero the margins of <p>, <h1>-<h6>,
+// Since 2026-12-17 assets/css/reset.css zeroes these margins, so a sweep should
+// report nothing; it stays as the regression check. Original reason: Vuetify 4 does not zero <p>, <h1>-<h6>,
 // <ul>, <ol>, <dl>, <blockquote>, <pre> or <figure>, so each of them still carries
 // the UA `margin-block: 1em`. Between two stacked siblings that margin collapses
 // and nobody notices. It does NOT collapse when the element is the first child of
