@@ -33,7 +33,7 @@ export function captureUrl(app: Pick<AppUy, "url" | "android" | "ios">): string 
   return null;
 }
 
-/** `--missing-shots` (lo lanza el deploy): sólo fichas sin ninguna captura sumadas en estos días. */
+/** `--missing-shots` (lo lanza el deploy): sólo fichas a las que les falta alguna captura, sumadas en estos días. */
 export const APPS_UY_MISSING_SHOTS_DAYS = 30;
 
 /**
@@ -41,7 +41,8 @@ export const APPS_UY_MISSING_SHOTS_DAYS = 30;
  * más de 30 días esperan al semanal: una web que siempre bloquea a Chrome no lo relanza en cada deploy.
  */
 export function lacksShots(app: Pick<AppUy, "shots" | "listedAt">, now: Date): boolean {
-  if ((app.shots ?? []).length) return false;
+  const kinds = new Set((app.shots ?? []).map(s => s.kind));
+  if (kinds.has("desktop") && kinds.has("mobile")) return false;
   const age = now.getTime() - Date.parse(app.listedAt);
   return Number.isFinite(age) && age <= APPS_UY_MISSING_SHOTS_DAYS * DAY_MS;
 }

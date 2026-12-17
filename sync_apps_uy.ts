@@ -37,11 +37,26 @@ import type { AppUy, AppUyShotKind, AppUyShotMeta } from "./classes/apps-uy/type
 import { planSeedWrite, readSeedFichas } from "./classes/apps-uy/seed";
 import { AppUyModel } from "./classes/models/AppUy";
 import { AppUyShotModel } from "./classes/models/AppUyShot";
-import { launchChrome, sleep } from "./classes/rentals/sources/social/chrome";
+import { launchChrome, sleep, type Page } from "./classes/rentals/sources/social/chrome";
 
 const RUN_BUDGET_MS = 15 * 60_000;
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 (+https://cambio-uruguay.com/apps-hechas-en-uruguay)";
+
+/**
+ * Espera a que la red se aquiete; si eso no pasa en 45 s pero la página ya cargó, sigue igual. bigu.ai en
+ * celular nunca deja la red quieta (17/12/2026: escritorio 99 KB, celular «Navigation timeout of 45000 ms»).
+ * Una página que no llegó a cargar sigue siendo una falla, y una en blanco la descarta `isBlankCapture`.
+ */
+async function gotoForCapture(page: Page, url: string): Promise<void> {
+  try {
+    await page.goto(url, { waitUntil: "networkidle2", timeout: 45_000 });
+  } catch (error) {
+    const ready = await page.evaluate(() => document.readyState).catch(() => "loading");
+    if (ready === "loading") throw error;
+    console.warn(`[apps-uy] ${url}: la red no se aquietó en 45 s, se captura la página ya cargada (${ready})`);
+  }
+}
 
 async function checkSite(url: string): Promise<{ ok: boolean; status: number; title: string | null }> {
   try {
@@ -145,7 +160,7 @@ async function main(): Promise<number> {
             const vp = APPS_UY_VIEWPORTS[kind];
             try {
               await page.setViewport(vp);
-              await page.goto(app.url!, { waitUntil: "networkidle2", timeout: 45_000 });
+              await gotoForCapture(page, app.url!);
               await page.addStyleTag({ content: APPS_UY_HIDE_BANNERS_CSS }).catch(() => undefined);
               await sleep(2000);
               const title = (await page.title()).trim();
