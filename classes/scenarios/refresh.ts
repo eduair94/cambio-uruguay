@@ -142,7 +142,11 @@ export async function buildForecast(
 ): Promise<ScenarioForecastDoc> {
   const last = series[series.length - 1]!;
   const horizonDates = nextBusinessDays(last.date, HORIZON);
-  const returns = demeanedLogReturns(series.slice(-(WINDOW_DAYS + 1)).map((p) => p.value));
+  // Redondeados ANTES de usarlos: el navegador recalcula el abanico con los mismos números que se
+  // guardan y, con los mismos eventos, tiene que dar exactamente la curva guardada.
+  const returns = demeanedLogReturns(series.slice(-(WINDOW_DAYS + 1)).map((p) => p.value)).map((r) =>
+    Number(r.toFixed(7)),
+  );
   const base = scenarioFan({ returns, horizon: HORIZON });
   const impactCapPct = impactCapFromMoves(detectMoves(series, 1).map((m) => m.pctChange));
 
@@ -182,7 +186,7 @@ export async function buildForecast(
     asOf: last.date,
     anchor: last.value,
     horizonDates,
-    returns: returns.map((r) => Number(r.toFixed(7))),
+    returns,
     base,
     mixed,
     events,
