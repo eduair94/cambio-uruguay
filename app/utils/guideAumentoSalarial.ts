@@ -138,61 +138,68 @@ function quienCobra(state: AumSal2027): GuideSection {
     state.publicoNorma ?? `Decreto del Poder Ejecutivo, en IMPO (en 2026, el ${PUBLICO_2026_NORMA})`
   const dondeMinimo =
     state.smnNorma ?? `Decreto del Poder Ejecutivo, en IMPO (en 2026, el ${smn.decreto})`
+  const links: Record<string, string> = {
+    [dondeGrupos]: MTSS_CONSEJOS_URL,
+    [dondeG21]: GRUPO21.pdfUrl,
+    [dondeG19]: GRUPO19_RESIDUAL.pdfUrl,
+    [dondeG9]: GRUPO9_SUB01.pdfUrl,
+    [dondeConsulta]: MTSS_CONSULTAS_URL,
+    [dondePublico]: state.publicoUrl ?? PUBLICO_2026_URL,
+    [dondeMinimo]: state.smnUrl ?? SMN_2026_URL,
+  }
+  const rows: string[][] = [
+    [
+      'Privados en Consejos de Salarios',
+      `Pauta del 1/1/${anio}: ${pautaEneroTexto} según tu nivel de sueldo. Cada grupo firma su acta.`,
+      dondeGrupos,
+    ],
+    [
+      'Servicio doméstico (Grupo 21)',
+      `${pautaEneroTexto} según la franja; mínimo general de ${uyu(GRUPO21.minimosEnero2027[0].mensual)} por 44 horas.`,
+      dondeG21,
+    ],
+    [
+      'Servicios no incluidos en otros grupos (Grupo 19 residual)',
+      `${aumSalFranjasActa(GRUPO19_RESIDUAL.franjas)}.`,
+      dondeG19,
+    ],
+    [
+      'Construcción (Grupo 9, subgrupo 01)',
+      `Sin ajuste en enero: ajusta cada 1.º de abril; el próximo, el ${aumSalFechaCorta(GRUPO9_SUB01.proximoAjuste)}.`,
+      dondeG9,
+    ],
+    [
+      'Comercio (Grupo 10) y rurales',
+      'Cada subgrupo tiene su acta; esta guía no las leyó una por una.',
+      dondeConsulta,
+    ],
+    [
+      'Funcionarios de la Administración Central',
+      state.publicoPct !== null
+        ? `${pct(state.publicoPct)} desde el 1/1/${anio}.`
+        : `Todavía no se publicó. En 2026 fue ${pct(PUBLICO_2026_PCT)}.`,
+      dondePublico,
+    ],
+    [
+      'Salario mínimo nacional',
+      state.smnEnero !== null
+        ? `${uyu(state.smnEnero)} desde el 1/1/${anio}${state.smnJulio != null ? ` y ${uyu(state.smnJulio)} desde el 1/7/${anio}` : ''}.${aumSalSmnDecretado(state) ? '' : ' Anunciado; falta el decreto.'}`
+        : `Todavía no se publicó. Hoy es ${uyu(smn.julio)}.`,
+      dondeMinimo,
+    ],
+  ]
+  // La primera celda (quién) lleva al mismo lugar que la última: «Funcionarios de la Admini…»,
+  // «Comercio (Grupo…» y «Construcción (Grupo…» se tocaban sin respuesta (Clarity, 14–17/12/2026).
+  for (const [quien, , donde] of rows) {
+    if (quien && donde && links[donde]) links[quien] = links[donde]
+  }
   return {
     heading: `¿Quién cobra aumento en enero de ${anio}?`,
     body: `El 1.º de enero de ${anio} sube el sueldo de casi todos los trabajadores privados que negocian en los Consejos de Salarios, porque la ronda que empezó en 2025 tiene un ajuste en esa fecha. Cuánto, depende del acta de tu grupo y de tu nivel de sueldo: la pauta del Poder Ejecutivo es ${pautaEneroTexto}, y las dos actas que leímos, la del servicio doméstico y la del Grupo 19 residual, la siguieron. Hay excepciones, como la construcción, que ajusta en abril. ${frasePublico(state)} ${fraseMinimo(state)} El aumento de enero llega con el sueldo de enero, que se cobra en los primeros días de febrero.${falta}`,
     table: {
       headers: ['Quién', 'Qué se sabe hoy', 'Dónde se publica'],
-      rows: [
-        [
-          'Privados en Consejos de Salarios',
-          `Pauta del 1/1/${anio}: ${pautaEneroTexto} según tu nivel de sueldo. Cada grupo firma su acta.`,
-          dondeGrupos,
-        ],
-        [
-          'Servicio doméstico (Grupo 21)',
-          `${pautaEneroTexto} según la franja; mínimo general de ${uyu(GRUPO21.minimosEnero2027[0].mensual)} por 44 horas.`,
-          dondeG21,
-        ],
-        [
-          'Servicios no incluidos en otros grupos (Grupo 19 residual)',
-          `${aumSalFranjasActa(GRUPO19_RESIDUAL.franjas)}.`,
-          dondeG19,
-        ],
-        [
-          'Construcción (Grupo 9, subgrupo 01)',
-          `Sin ajuste en enero: ajusta cada 1.º de abril; el próximo, el ${aumSalFechaCorta(GRUPO9_SUB01.proximoAjuste)}.`,
-          dondeG9,
-        ],
-        [
-          'Comercio (Grupo 10) y rurales',
-          'Cada subgrupo tiene su acta; esta guía no las leyó una por una.',
-          dondeConsulta,
-        ],
-        [
-          'Funcionarios de la Administración Central',
-          state.publicoPct !== null
-            ? `${pct(state.publicoPct)} desde el 1/1/${anio}.`
-            : `Todavía no se publicó. En 2026 fue ${pct(PUBLICO_2026_PCT)}.`,
-          dondePublico,
-        ],
-        [
-          'Salario mínimo nacional',
-          state.smnEnero !== null
-            ? `${uyu(state.smnEnero)} desde el 1/1/${anio}${state.smnJulio != null ? ` y ${uyu(state.smnJulio)} desde el 1/7/${anio}` : ''}.${aumSalSmnDecretado(state) ? '' : ' Anunciado; falta el decreto.'}`
-            : `Todavía no se publicó. Hoy es ${uyu(smn.julio)}.`,
-          dondeMinimo,
-        ],
-      ],
-      links: {
-        [dondeGrupos]: MTSS_CONSEJOS_URL,
-        [dondeG21]: GRUPO21.pdfUrl,
-        [dondeG19]: GRUPO19_RESIDUAL.pdfUrl,
-        [dondeG9]: GRUPO9_SUB01.pdfUrl,
-        [dondeConsulta]: MTSS_CONSULTAS_URL,
-        [dondePublico]: state.publicoUrl ?? PUBLICO_2026_URL,
-        [dondeMinimo]: state.smnUrl ?? SMN_2026_URL,
-      },
+      rows,
+      links,
     },
   }
 }

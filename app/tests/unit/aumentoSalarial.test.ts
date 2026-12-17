@@ -283,6 +283,17 @@ describe('la guía que se publica', () => {
     }
   })
 
+  it('la celda «Quién» de cada fila lleva al mismo lugar que su «Dónde se publica»', () => {
+    // Clarity (14–17/12/2026): «Funcionarios de la Admini…», «Comercio (Grupo…» y
+    // «Construcción (Grupo…» se tocaban y no pasaba nada.
+    const tabla = guide.sections.find(s => s.heading.includes('Quién'))!.table!
+    const donde = tabla.headers.indexOf('Dónde se publica')
+    for (const row of tabla.rows) {
+      expect(tabla.links?.[row[donde]], row[donde]).toMatch(/^https:\/\//)
+      expect(tabla.links?.[row[0]], row[0]).toBe(tabla.links?.[row[donde]])
+    }
+  })
+
   it('cada celda «Dónde se publica» que nombra al MTSS enlaza a su página o acta', () => {
     // Clarity (12/2026): tres sesiones tocaron «El acta de tu grupo y subgrupo…» y no pasaba nada.
     const tabla = guide.sections.find(s => s.heading.includes('Quién'))!.table!
