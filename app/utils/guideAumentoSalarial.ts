@@ -33,16 +33,19 @@ import {
   PUBLICO_2026_NORMA,
   PUBLICO_2026_PCT,
   PUBLICO_2026_PROMULGADO,
+  PUBLICO_2026_URL,
   PUBLICO_MARGEN_CORRECTIVO_2027,
   SMN_2026_ANUNCIO_FECHA,
   SMN_2026_ENERO_PCT,
   SMN_2026_JULIO_PCT,
+  SMN_2026_URL,
   type AumSal2027,
   aumSalEstado,
   aumSalFecha,
   aumSalFechaCorta,
   aumSalFranjaTexto,
   aumSalFranjasActa,
+  aumSalSmnDecretado,
   aumSalSources,
   formatAumSalPct,
   formatAumSalUyu,
@@ -84,11 +87,22 @@ function frasePublico(state: AumSal2027): string {
     : `Los funcionarios de la Administración Central también tienen ajuste el 1.º de enero por ley, pero el porcentaje de ${anio} todavía no se publicó: sale por decreto del Poder Ejecutivo, y el de 2026 se firmó el ${aumSalFecha(PUBLICO_2026_PROMULGADO)}.`
 }
 
-/** Una frase sobre el salario mínimo nacional, según esté o no el decreto de 2027. */
+/** El tramo de julio del salario mínimo de 2027, si se conoce: `', y a $ 27.150 desde el 1.º de julio, 3,2 % más'`. */
+function tramoJulio(state: AumSal2027): string {
+  const julio = state.smnJulio ?? null
+  if (julio === null) return ''
+  const julioPct = state.smnJulioPct ?? null
+  return `, y a ${uyu(julio)} desde el 1.º de julio${julioPct !== null ? `, ${pct(julioPct)} más` : ''}`
+}
+
+/** Una frase sobre el salario mínimo nacional: decretado, sólo anunciado o todavía sin publicar. */
 function fraseMinimo(state: AumSal2027): string {
-  return state.smnEnero !== null
-    ? `El salario mínimo nacional pasa a ${uyu(state.smnEnero)} por mes desde el 1.º de enero de ${anio}${state.smnEneroPct !== null ? `, ${pct(state.smnEneroPct)} más` : ''}${state.smnNorma ? ` (${state.smnNorma})` : ''}.`
-    : `El salario mínimo nacional de ${anio} todavía no se publicó: el de 2026 lo presentó el Gobierno el ${aumSalFecha(SMN_2026_ANUNCIO_FECHA)} y el decreto se firmó el ${aumSalFecha(smn.promulgado)}.`
+  if (state.smnEnero === null)
+    return `El salario mínimo nacional de ${anio} todavía no se publicó: el de 2026 lo presentó el Gobierno el ${aumSalFecha(SMN_2026_ANUNCIO_FECHA)} y el decreto se firmó el ${aumSalFecha(smn.promulgado)}.`
+  const sube = `El salario mínimo nacional pasa a ${uyu(state.smnEnero)} por mes desde el 1.º de enero de ${anio}${state.smnEneroPct !== null ? `, ${pct(state.smnEneroPct)} más` : ''}${tramoJulio(state)}`
+  if (!aumSalSmnDecretado(state) && state.smnFecha)
+    return `${sube}: lo anunció el Gobierno el ${aumSalFecha(state.smnFecha)} y falta que se firme el decreto.`
+  return `${sube}${state.smnNorma ? ` (${state.smnNorma})` : ''}.`
 }
 
 function quienCobra(state: AumSal2027): GuideSection {
@@ -102,7 +116,9 @@ function quienCobra(state: AumSal2027): GuideSection {
             : '',
           state.smnEnero === null
             ? 'el salario mínimo, en su decreto, que en 2025 salió a fin de diciembre'
-            : '',
+            : aumSalSmnDecretado(state)
+              ? ''
+              : 'el decreto del salario mínimo, que el Gobierno ya anunció',
           state.ipc2026Pct === null
             ? `la inflación de 2026, en el IPC de diciembre del INE, que publicó el de noviembre el ${aumSalFechaCorta(IPC_REFERENCIA.publicadoEl)}`
             : '',
@@ -116,6 +132,12 @@ function quienCobra(state: AumSal2027): GuideSection {
   const dondeG19 = `Acta del ${aumSalFechaCorta(GRUPO19_RESIDUAL.actaFecha)}, en el MTSS`
   const dondeG9 = `Acta del ${aumSalFechaCorta(GRUPO9_SUB01.actaFecha)}, en el MTSS`
   const dondeConsulta = 'La página de tu grupo en el MTSS, o su consulta gratuita'
+  // Las celdas del decreto también enlazan: «Decreto del Poder Ejecuti…» era la tercera celda más
+  // tocada de la página sin respuesta (Clarity, 14–17/12/2026).
+  const dondePublico =
+    state.publicoNorma ?? `Decreto del Poder Ejecutivo, en IMPO (en 2026, el ${PUBLICO_2026_NORMA})`
+  const dondeMinimo =
+    state.smnNorma ?? `Decreto del Poder Ejecutivo, en IMPO (en 2026, el ${smn.decreto})`
   return {
     heading: `¿Quién cobra aumento en enero de ${anio}?`,
     body: `El 1.º de enero de ${anio} sube el sueldo de casi todos los trabajadores privados que negocian en los Consejos de Salarios, porque la ronda que empezó en 2025 tiene un ajuste en esa fecha. Cuánto, depende del acta de tu grupo y de tu nivel de sueldo: la pauta del Poder Ejecutivo es ${pautaEneroTexto}, y las dos actas que leímos, la del servicio doméstico y la del Grupo 19 residual, la siguieron. Hay excepciones, como la construcción, que ajusta en abril. ${frasePublico(state)} ${fraseMinimo(state)} El aumento de enero llega con el sueldo de enero, que se cobra en los primeros días de febrero.${falta}`,
@@ -152,15 +174,14 @@ function quienCobra(state: AumSal2027): GuideSection {
           state.publicoPct !== null
             ? `${pct(state.publicoPct)} desde el 1/1/${anio}.`
             : `Todavía no se publicó. En 2026 fue ${pct(PUBLICO_2026_PCT)}.`,
-          state.publicoNorma ??
-            `Decreto del Poder Ejecutivo, en IMPO (en 2026, el ${PUBLICO_2026_NORMA})`,
+          dondePublico,
         ],
         [
           'Salario mínimo nacional',
           state.smnEnero !== null
-            ? `${uyu(state.smnEnero)} desde el 1/1/${anio}.`
+            ? `${uyu(state.smnEnero)} desde el 1/1/${anio}${state.smnJulio != null ? ` y ${uyu(state.smnJulio)} desde el 1/7/${anio}` : ''}.${aumSalSmnDecretado(state) ? '' : ' Anunciado; falta el decreto.'}`
             : `Todavía no se publicó. Hoy es ${uyu(smn.julio)}.`,
-          state.smnNorma ?? `Decreto del Poder Ejecutivo, en IMPO (en 2026, el ${smn.decreto})`,
+          dondeMinimo,
         ],
       ],
       links: {
@@ -169,6 +190,8 @@ function quienCobra(state: AumSal2027): GuideSection {
         [dondeG19]: GRUPO19_RESIDUAL.pdfUrl,
         [dondeG9]: GRUPO9_SUB01.pdfUrl,
         [dondeConsulta]: MTSS_CONSULTAS_URL,
+        [dondePublico]: state.publicoUrl ?? PUBLICO_2026_URL,
+        [dondeMinimo]: state.smnUrl ?? SMN_2026_URL,
       },
     },
   }
@@ -237,7 +260,7 @@ function funcionariosPublicos(state: AumSal2027): GuideSection {
 function salarioMinimo(state: AumSal2027): GuideSection {
   return {
     heading: `¿Cuánto aumenta el salario mínimo en enero de ${anio}?`,
-    body: `${fraseMinimo(state)} En 2026 el ${smn.decreto} lo subió en dos tramos: ${pct(SMN_2026_ENERO_PCT)} desde el 1.º de enero, a ${uyu(smn.enero)}, y ${pct(SMN_2026_JULIO_PCT)} más desde el 1.º de julio, a ${uyu(smn.julio)}, un ${pct(smn.aumentoAnualPct)} en el año. Ese decreto no dice nada de ${anio}.${state.smnEnero === null ? ` Hasta que salga el nuevo, el piso sigue en ${uyu(smn.julio)} por mes de jornada completa.` : ''} El salario mínimo nacional es el piso para todos; los Consejos de Salarios fijan además un mínimo por categoría en cada grupo, y el que te toca es el más alto de los dos.`,
+    body: `${fraseMinimo(state)} En 2026 el ${smn.decreto} lo subió en dos tramos: ${pct(SMN_2026_ENERO_PCT)} desde el 1.º de enero, a ${uyu(smn.enero)}, y ${pct(SMN_2026_JULIO_PCT)} más desde el 1.º de julio, a ${uyu(smn.julio)}, un ${pct(smn.aumentoAnualPct)} en el año. Ese decreto no dice nada de ${anio}.${state.smnEnero === null ? ` Hasta que salga el nuevo, el piso sigue en ${uyu(smn.julio)} por mes de jornada completa.` : ` Hasta el 31 de diciembre el piso sigue en ${uyu(smn.julio)} por mes de jornada completa.`} El salario mínimo nacional es el piso para todos; los Consejos de Salarios fijan además un mínimo por categoría en cada grupo, y el que te toca es el más alto de los dos.`,
     links: [{ label: 'Salario mínimo: cuánto es', to: '/guias/salario-minimo-uruguay-cuanto-es' }],
   }
 }
@@ -289,7 +312,7 @@ export function buildAumentoSalarialGuide(state: AumSal2027 = AUMSAL_2027): Guid
       : `Todavía no se publicó. Lo fija un decreto del Poder Ejecutivo con la meta de inflación y un correctivo por el IPC con exclusiones de 2026, por la Ley 20.446. En 2026 fue ${pct(PUBLICO_2026_PCT)} (${PUBLICO_2026_NORMA}).`
   const minimo =
     state.smnEnero !== null
-      ? `${uyu(state.smnEnero)} por mes desde el 1.º de enero de ${anio}${state.smnEneroPct !== null ? `, ${pct(state.smnEneroPct)} más` : ''}.`
+      ? `${uyu(state.smnEnero)} por mes desde el 1.º de enero de ${anio}${state.smnEneroPct !== null ? `, ${pct(state.smnEneroPct)} más` : ''}${tramoJulio(state)}.${aumSalSmnDecretado(state) ? '' : ' Lo anunció el Gobierno; falta que se firme el decreto.'}`
       : `Todavía no se publicó. El de 2026 se anunció el ${aumSalFecha(SMN_2026_ANUNCIO_FECHA)} y el decreto se firmó el ${aumSalFecha(smn.promulgado)}. Hasta que salga, el piso es ${uyu(smn.julio)}.`
   return {
     slug: AUMENTO_SALARIAL_SLUG,

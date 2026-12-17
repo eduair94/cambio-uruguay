@@ -31,7 +31,7 @@ import { DOMESTIC_WORK_CATEGORIES } from './domesticWork'
 import { SMN_2026 } from './lowWage'
 
 /** Día en que se leyeron todas las fuentes de este archivo. */
-export const AUMSAL_VERIFIED_AT = '2026-12-07'
+export const AUMSAL_VERIFIED_AT = '2026-12-17'
 
 /** El año del aumento que contesta la guía; el título lo toma de acá. */
 export const AUMSAL_ANIO = 2027
@@ -252,16 +252,22 @@ export const SMN_2026_ENERO_PCT = 4.1
 export const SMN_2026_JULIO_PCT = 3.3
 
 /**
- * El salario mínimo nacional desde el 1/1/2027, en pesos por mes. `null` hasta el decreto: el de
- * 2026 se anunció el 9/12/2025 y se promulgó el 26/12/2025 (Decreto 319/025, publicado el
- * 12/1/2026). Cargar con el decreto a la vista, con su porcentaje, la norma, la fecha y la URL.
+ * El salario mínimo nacional desde el 1/1/2027, en pesos por mes. El Gobierno lo anunció el
+ * 16/12/2026 (Presidencia: 3,6 % en enero, a $ 26.300, y 3,2 % en julio, a $ 27.150); el decreto
+ * todavía no se firmó (el de 2026 se anunció el 9/12/2025 y se promulgó el 26/12/2025). Mientras
+ * la URL no sea de IMPO la prosa dice «anunciado, falta el decreto» (`aumSalSmnDecretado`).
+ * CUANDO SALGA EL DECRETO: norma = «Decreto N/026», fecha de promulgación y URL de IMPO.
  */
-export const SMN_2027_ENERO: number | null = null
+export const SMN_2027_ENERO: number | null = 26300
 /** Aumento de enero de 2027 sobre el mínimo vigente, en porcentaje. */
-export const SMN_2027_ENERO_PCT: number | null = null
-export const SMN_2027_NORMA: string | null = null
-export const SMN_2027_FECHA: string | null = null
-export const SMN_2027_URL: string | null = null
+export const SMN_2027_ENERO_PCT: number | null = 3.6
+export const SMN_2027_NORMA: string | null = 'Anuncio del Gobierno del 16/12/2026'
+export const SMN_2027_FECHA: string | null = '2026-12-16'
+export const SMN_2027_URL: string | null =
+  'https://www.gub.uy/presidencia/comunicacion/noticias/gobierno-definio-aumento-7-para-salario-minimo-nacional-2027'
+/** El segundo tramo de 2027, desde el 1/7/2027, con su porcentaje sobre el de enero. */
+export const SMN_2027_JULIO: number | null = 27150
+export const SMN_2027_JULIO_PCT: number | null = 3.2
 
 // ---------------------------------------------------------------------------
 // Inflación (INE)
@@ -307,6 +313,9 @@ export interface AumSal2027 {
   readonly smnNorma: string | null
   readonly smnFecha: string | null
   readonly smnUrl: string | null
+  /** El tramo de julio, si la norma o el anuncio lo trae. */
+  readonly smnJulio?: number | null
+  readonly smnJulioPct?: number | null
   readonly ipc2026Pct: number | null
   readonly ipc2026Url: string | null
 }
@@ -321,11 +330,18 @@ export const AUMSAL_2027: AumSal2027 = Object.freeze({
   smnNorma: SMN_2027_NORMA,
   smnFecha: SMN_2027_FECHA,
   smnUrl: SMN_2027_URL,
+  smnJulio: SMN_2027_JULIO,
+  smnJulioPct: SMN_2027_JULIO_PCT,
   ipc2026Pct: IPC_2026_PCT,
   ipc2026Url: IPC_2026_URL,
 })
 
 export type AumSalEstado = 'pendiente' | 'parcial' | 'definitivo'
+
+/** El salario mínimo de 2027 ya tiene decreto en IMPO, o sólo el anuncio del Gobierno. */
+export function aumSalSmnDecretado(state: AumSal2027): boolean {
+  return state.smnUrl?.includes('impo.com.uy') ?? false
+}
 
 /** Pendiente: ni el ajuste público ni el salario mínimo de 2027; parcial: uno; definitivo: los dos. */
 export function aumSalEstado(state: AumSal2027 = AUMSAL_2027): AumSalEstado {
@@ -361,9 +377,12 @@ export function aumSalPctsPermitidos(state: AumSal2027 = AUMSAL_2027): readonly 
     IPC_REFERENCIA.doceMesesPct,
     AUMSAL_PASIVIDADES_2026_PCT,
   ]
-  const variables = [state.publicoPct, state.smnEneroPct, state.ipc2026Pct].filter(
-    (v): v is number => v !== null
-  )
+  const variables = [
+    state.publicoPct,
+    state.smnEneroPct,
+    state.smnJulioPct ?? null,
+    state.ipc2026Pct,
+  ].filter((v): v is number => v !== null)
   return Object.freeze([...fijos, ...variables])
 }
 
