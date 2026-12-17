@@ -3,13 +3,15 @@ import {
   acceptEvents,
   impactCapFromMoves,
   MAX_EVENTS,
+  openedPages,
+  openedSourceFor,
   parseEventsReply,
 } from "../../classes/scenarios/events";
 
 const horizonDates = ["2026-12-18", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-28"];
 const ctx = {
   horizonDates,
-  sourceUris: ["https://www.bcu.gub.uy/comunicado", "https://federalreserve.gov/x"],
+  opened: openedPages({ sourceUris: ["https://www.bcu.gub.uy/comunicado", "https://federalreserve.gov/x"] }),
   impactCapPct: 1.5,
 };
 const event = (over: Record<string, unknown> = {}) => ({
@@ -36,6 +38,8 @@ describe("acceptEvents", () => {
     const { events, rejected } = acceptEvents({ events: [event()] }, ctx);
     expect(rejected).toEqual([]);
     expect(events).toHaveLength(1);
+    // Citó otra URL del mismo dominio: se publica la que la búsqueda abrió.
+    expect(events[0]!.sources[0]!.link).toBe("https://www.bcu.gub.uy/comunicado");
     expect(events[0]).toMatchObject({
       id: "2026-12-22-copom-del-bcu",
       day: 3,
@@ -92,5 +96,36 @@ describe("impactCapFromMoves", () => {
   it("usa el p95 del tamaño de los saltos, o el respaldo con poca historia", () => {
     expect(impactCapFromMoves([1, -2])).toBe(2);
     expect(impactCapFromMoves([1.1, -1.2, 1.3, -1.5, 2.5, 1.05])).toBeCloseTo(2.25, 2);
+  });
+});
+
+describe("openedPages / openedSourceFor", () => {
+  it("con Gemini, el dominio del título del chunk respalda la cita y sale la URL resuelta", () => {
+    const opened = openedPages({
+      sourceUris: ["https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"],
+      chunks: [
+        {
+          web: {
+            uri: "https://vertexaisearch.cloud.google.com/grounding-api-redirect/abc",
+            title: "federalreserve.gov",
+          },
+        },
+      ],
+      resolvedByChunk: ["https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"],
+    });
+    expect(openedSourceFor("https://federalreserve.gov/inventada", opened)).toBe(
+      "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+    );
+    expect(openedSourceFor("https://otro.com/x", opened)).toBeNull();
+    expect(openedSourceFor("no es url", opened)).toBeNull();
+  });
+
+  it("un chunk sin resolver no abre nada", () => {
+    const opened = openedPages({
+      sourceUris: [],
+      chunks: [{ web: { title: "bcu.gub.uy" } }],
+      resolvedByChunk: [null],
+    });
+    expect(opened).toEqual([]);
   });
 });
