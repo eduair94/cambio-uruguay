@@ -5045,6 +5045,20 @@
         "precio aceite girasol uruguay"
       ],
       "hypothesis": "Familia nueva: una pagina por local del SIPC (/supermercado/<cadena-sucursal-id>), con su direccion, su nivel de precios en la canasta emparejada, su puesto en el pais, en su departamento y en su cadena, y cada precio que declara con su fecha y contra la mediana del pais. Hasta hoy el local solo existia como fila de tabla en el hub y en cada /precio/: quien busca los precios de UN supermercado (marca mas sucursal) no tenia a donde llegar. Entra al sitemap e indexa solo con 30 precios vigentes o mas (779 de 784 locales con filas el 17/12/2026), con marcado GroceryStore o Pharmacy con direccion y coordenada. La misma entrega le pone a cada /precio/ la foto del articulo (servida por una ruta propia, con image en el marcado Product) y enlaza cada local de su tabla a su pagina. Se mide la porcion de clics del sitio que traen las dos familias a 28 dias archivados del deploy, sin el dia del deploy."
+    },
+    {
+      "id": "super-hub-respuestas-en-tarjetas-y-metodo-plegado",
+      "shippedOn": "2026-12-19",
+      "routes": [
+        "/precios-de-supermercado-uruguay"
+      ],
+      "queries": [
+        "precios supermercado uruguay",
+        "que supermercado es mas barato",
+        "supermercado mas barato uruguay",
+        "supermercado mas barato de montevideo"
+      ],
+      "hypothesis": "El bloque de arriba del hub era un muro de texto: las cuatro respuestas que busca la gente (cadena mas barata, departamento mas barato, local mas barato y cuanto sale la canasta) quedaban dentro de parrafos. Ahora van primero como cuatro tarjetas con la cifra grande y un enlace a su tabla, y las explicaciones de metodo (mediana, canasta de 33 y 70 % de cobertura, vale para esta canasta y este dia, frescura de dos semanas) quedan en el HTML pero plegadas en paneles. La misma entrega pone la foto de cada articulo en sus tablas, con popup de la foto ampliada, y abre un popup por local con su direccion, nivel y cobertura que lleva a su pagina /supermercado/. Se mide la porcion de clics del sitio que trae el hub a 28 dias archivados del deploy, sin el dia del deploy."
     }
   ]
 }

@@ -15,21 +15,11 @@
         Compará el precio de <strong>{{ articleCount }} artículos</strong> en supermercados,
         autoservicios y farmacias de {{ departmentsLabel }}, con lo que los comercios declaran al
         <strong>SIPC</strong>, el sistema oficial de precios del Ministerio de Economía y Finanzas.
-        <template v-if="mostDeclared">
-          El artículo más declarado lo informan {{ mostDeclared }} locales.
-        </template>
-        <template v-if="basket?.qualifiedStores">
-          <strong>{{ basket.qualifiedStores }}</strong> declaran al menos el 70 % de una canasta
-          fija de {{ basket.basketItems }} artículos y son los que se comparan entre sí.
-        </template>
+        Cada precio dice de qué día es.
       </p>
       <p v-else class="hero-lead text-body-1 mb-4">
         Compará precios de góndola con lo que los comercios declaran al <strong>SIPC</strong>, el
         sistema oficial de precios del Ministerio de Economía y Finanzas.
-      </p>
-      <p class="hero-lead text-body-2 mb-4">
-        Cada precio dice <strong>de qué día es</strong>: una góndola que no se actualiza hace más de
-        dos semanas no puede encabezar un «más barato».
       </p>
       <div class="d-flex flex-wrap ga-2 cu-actions">
         <VBtn color="white" variant="flat" size="small" prepend-icon="mdi-magnify" href="#buscador">
@@ -69,43 +59,146 @@
       <!-- Resumen: la respuesta en frases, antes que las tablas -->
       <section v-if="hasSummary" id="resumen" class="mb-10">
         <h2 class="text-h5 font-weight-bold mb-2">Qué supermercado es más barato</h2>
-        <p class="text-body-2 text-medium-emphasis mb-3">
-          Lectura del {{ summary.dayLabel }}. El nivel de precios compara lo que cobra cada local
-          por los artículos de la canasta que declara con la mediana del país de esos mismos
-          artículos.
+        <p class="text-body-2 text-medium-emphasis mb-4">
+          Lectura del {{ summary.dayLabel }}, con la canasta de {{ basket?.basketItems }} artículos
+          contra la mediana del país.
         </p>
-        <ul class="precios-resumen text-body-1 mb-3">
-          <li v-if="summaryLines.chains">
-            <strong>Por cadena:</strong> {{ summaryLines.chains }}
-            <a href="#cadenas">Ver la tabla</a>
-          </li>
-          <li v-if="summaryLines.depts">
-            <strong>Por departamento:</strong> {{ summaryLines.depts }}
-            <a href="#departamentos">Ver la tabla</a>
-          </li>
-          <li v-if="summaryLines.montevideo">
-            <strong>Montevideo:</strong> {{ summaryLines.montevideo }}
-          </li>
-          <li v-if="summaryLines.cheapest">
-            <strong
-              >El local comparable más barato<template v-if="basket?.qualifiedStores">
-                de {{ basket.qualifiedStores }}</template
-              >:</strong
+        <div class="precios-kpis mb-4">
+          <div v-if="summary.chains" class="cu-panel pa-4 precios-kpi">
+            <StatTile
+              label="Cadena más barata"
+              :value="namesLabel(summary.chains.lowest.names)"
+              :note="preciosLevelText(summary.chains.lowest.ratio)"
+            />
+            <a href="#cadenas" class="cu-link precios-kpi__link">Ver la tabla</a>
+          </div>
+          <div v-if="summary.depts" class="cu-panel pa-4 precios-kpi">
+            <StatTile
+              label="Departamento más barato"
+              :value="namesLabel(summary.depts.lowest.names)"
+              :note="preciosLevelText(summary.depts.lowest.ratio)"
+            />
+            <a href="#departamentos" class="cu-link precios-kpi__link">Ver la tabla</a>
+          </div>
+          <div v-if="summary.cheapestStore" class="cu-panel pa-4 precios-kpi">
+            <StatTile
+              label="Local más barato"
+              :value="summary.cheapestStore.label"
+              :note="
+                [summary.cheapestStore.department, preciosLevelText(summary.cheapestStore.ratio)]
+                  .filter(Boolean)
+                  .join(' · ')
+              "
+            />
+            <a
+              v-if="cheapestStoreRow"
+              :href="localePath(storePagePath(cheapestStoreRow))"
+              class="cu-link precios-kpi__link"
+              aria-haspopup="dialog"
+              @click.prevent="openStore(cheapestStoreRow)"
             >
-            {{ summaryLines.cheapest }}
-          </li>
-          <li v-if="summaryLines.basket">
-            <strong>La canasta:</strong> {{ summaryLines.basket }}
-            <a href="#canasta-articulos">Ver artículo por artículo</a>
-          </li>
-        </ul>
-        <p class="text-caption text-medium-emphasis mb-0" style="max-width: 75ch">
-          Vale para esta canasta y este día. La mediana de cada artículo se calcula con todos los
-          comercios que lo declaran, también farmacias y autoservicios, y no sólo con los locales
-          comparables<template v-if="nationalLevel"
-            >; el local comparable mediano queda {{ nationalLevel }}</template
-          >.
-        </p>
+              Ver el local
+            </a>
+          </div>
+          <div v-if="summary.basketCost" class="cu-panel pa-4 precios-kpi">
+            <StatTile
+              label="La canasta"
+              :value="preciosPesos(summary.basketCost.total)"
+              :note="basketKpiNote"
+            />
+            <a href="#canasta-articulos" class="cu-link precios-kpi__link">
+              Ver artículo por artículo
+            </a>
+          </div>
+        </div>
+
+        <VExpansionPanels multiple class="precios-method">
+          <VExpansionPanel eager>
+            <VExpansionPanelTitle>El resumen en frases</VExpansionPanelTitle>
+            <VExpansionPanelText>
+              <ul class="precios-resumen text-body-1 mb-0">
+                <li v-if="summaryLines.chains">
+                  <strong>Por cadena:</strong> {{ summaryLines.chains }}
+                  <a href="#cadenas">Ver la tabla</a>
+                </li>
+                <li v-if="summaryLines.depts">
+                  <strong>Por departamento:</strong> {{ summaryLines.depts }}
+                  <a href="#departamentos">Ver la tabla</a>
+                </li>
+                <li v-if="summaryLines.montevideo">
+                  <strong>Montevideo:</strong> {{ summaryLines.montevideo }}
+                </li>
+                <li v-if="summaryLines.cheapest">
+                  <strong
+                    >El local comparable más barato<template v-if="basket?.qualifiedStores">
+                      de {{ basket.qualifiedStores }}</template
+                    >:</strong
+                  >
+                  {{ summaryLines.cheapest }}
+                </li>
+                <li v-if="summaryLines.basket">
+                  <strong>La canasta:</strong> {{ summaryLines.basket }}
+                  <a href="#canasta-articulos">Ver artículo por artículo</a>
+                </li>
+              </ul>
+            </VExpansionPanelText>
+          </VExpansionPanel>
+          <VExpansionPanel eager>
+            <VExpansionPanelTitle
+              >Qué es el nivel de precios y por qué la mediana</VExpansionPanelTitle
+            >
+            <VExpansionPanelText>
+              <p class="text-body-2 mb-0 cu-measure">
+                El nivel de precios compara lo que cobra cada local por los artículos de la canasta
+                que declara con la mediana del país de esos mismos artículos. La mediana de cada
+                artículo se calcula con todos los comercios que lo declaran, también farmacias y
+                autoservicios, y no sólo con los locales comparables<template v-if="nationalLevel"
+                  >; el local comparable mediano queda {{ nationalLevel }}</template
+                >. Se usa la mediana y no el promedio porque el precio de un mismo producto llega a
+                abrirse {{ maxSpreadLabel }} entre el local más barato y el más caro.
+              </p>
+            </VExpansionPanelText>
+          </VExpansionPanel>
+          <VExpansionPanel eager>
+            <VExpansionPanelTitle>
+              La canasta de {{ basket?.basketItems }} artículos y el 70 % de cobertura
+            </VExpansionPanelTitle>
+            <VExpansionPanelText>
+              <p class="text-body-2 mb-0 cu-measure">
+                <template v-if="basket?.qualifiedStores">
+                  <strong>{{ basket.qualifiedStores }}</strong> locales declaran al menos el 70 % de
+                  una canasta fija de {{ basket.basketItems }} artículos y son los que se comparan
+                  entre sí.
+                </template>
+                Un local que declara menos no recibe un nivel parecido: sumar sólo lo que declara le
+                bajaría el total por faltarle productos, no por ser barato.
+                <template v-if="mostDeclared">
+                  El artículo más declarado del catálogo lo informan {{ mostDeclared }} locales.
+                </template>
+              </p>
+            </VExpansionPanelText>
+          </VExpansionPanel>
+          <VExpansionPanel eager>
+            <VExpansionPanelTitle>Vale para esta canasta y este día</VExpansionPanelTitle>
+            <VExpansionPanelText>
+              <p class="text-body-2 mb-0 cu-measure">
+                Es un nivel de precios sobre la canasta y la lectura del {{ summary.dayLabel }}, no
+                un veredicto sobre una cadena ni sobre todo lo que vende un local. Mañana, con otra
+                lectura, el orden puede cambiar.
+              </p>
+            </VExpansionPanelText>
+          </VExpansionPanel>
+          <VExpansionPanel eager>
+            <VExpansionPanelTitle>Precios de más de dos semanas</VExpansionPanelTitle>
+            <VExpansionPanelText>
+              <p class="text-body-2 mb-0 cu-measure">
+                Cada precio dice <strong>de qué día es</strong>: una góndola que no se actualiza
+                hace más de dos semanas se muestra con su fecha, pero no puede encabezar un «más
+                barato» ni cuenta para el nivel de un local.
+              </p>
+            </VExpansionPanelText>
+          </VExpansionPanel>
+        </VExpansionPanels>
       </section>
 
       <!-- Buscador -->
@@ -236,27 +329,40 @@
             <tbody>
               <tr v-for="row in visibleArticles" :key="row.articleId">
                 <td data-label="">
-                  <NuxtLink class="cu-target" :to="localePath(`/precio/${preciosSlug(row.name)}`)">
-                    {{ row.name }}
-                  </NuxtLink>
-                  <span class="d-block text-caption text-medium-emphasis">
-                    {{
-                      [row.unitRaw, preciosCategoryLabel(preciosCategory(row))]
-                        .filter(Boolean)
-                        .join(' · ')
-                    }}
-                  </span>
-                  <VChip
-                    v-if="bestInGroup.has(row.articleId)"
-                    size="x-small"
-                    color="success"
-                    variant="tonal"
-                    prepend-icon="mdi-trophy-outline"
-                    class="mt-1"
-                  >
-                    mejor precio por {{ perUnitShort(row) }} de {{ bestInGroup.get(row.articleId) }}
-                    marcas
-                  </VChip>
+                  <div class="precios-name">
+                    <PreciosArticleThumb
+                      :image="row.image"
+                      :name="row.name"
+                      @open="openArticle(row)"
+                    />
+                    <div>
+                      <NuxtLink
+                        class="cu-target"
+                        :to="localePath(`/precio/${preciosSlug(row.name)}`)"
+                      >
+                        {{ row.name }}
+                      </NuxtLink>
+                      <span class="d-block text-caption text-medium-emphasis">
+                        {{
+                          [row.unitRaw, preciosCategoryLabel(preciosCategory(row))]
+                            .filter(Boolean)
+                            .join(' · ')
+                        }}
+                      </span>
+                      <VChip
+                        v-if="bestInGroup.has(row.articleId)"
+                        size="x-small"
+                        color="success"
+                        variant="tonal"
+                        prepend-icon="mdi-trophy-outline"
+                        class="mt-1"
+                      >
+                        mejor precio por {{ perUnitShort(row) }} de
+                        {{ bestInGroup.get(row.articleId) }}
+                        marcas
+                      </VChip>
+                    </div>
+                  </div>
                 </td>
                 <td data-label="Más barato" class="text-right">{{ money(row.min) }}</td>
                 <td data-label="Mediana" class="text-right font-weight-medium">
@@ -369,14 +475,23 @@
                 </tr>
                 <tr v-for="line in group.lines" :key="line.articleId">
                   <td data-label="">
-                    <!-- Texto plano a propósito hasta el 30/11/2026: la familia /precio/*
-                         está en una ventana de medición (super-mediana-en-el-titulo) y 33
-                         enlaces nuevos la contaminarían. Después, volver a NuxtLink con
-                         `/precio/${line.slug}`. -->
-                    {{ line.name }}
-                    <span v-if="line.pack" class="d-block text-caption text-medium-emphasis">
-                      {{ line.pack }}
-                    </span>
+                    <div class="precios-name">
+                      <PreciosArticleThumb
+                        :image="articleById.get(line.articleId)?.image"
+                        :name="line.name"
+                        :size="40"
+                        @open="openArticle(articleById.get(line.articleId))"
+                      />
+                      <div>
+                        <NuxtLink v-if="line.slug" :to="localePath(`/precio/${line.slug}`)">
+                          {{ line.name }}
+                        </NuxtLink>
+                        <template v-else>{{ line.name }}</template>
+                        <span v-if="line.pack" class="d-block text-caption text-medium-emphasis">
+                          {{ line.pack }}
+                        </span>
+                      </div>
+                    </div>
                   </td>
                   <td data-label="Precio mediano" class="text-right">
                     {{ line.median === null ? 'sin precio' : money(line.median) }}
@@ -487,14 +602,20 @@
             <tbody>
               <tr v-for="store in visibleStores" :key="store.storeId">
                 <td data-label="">
-                  {{ store.storeName }}
+                  <a
+                    :href="localePath(storePagePath(store))"
+                    class="cu-link"
+                    aria-haspopup="dialog"
+                    @click.prevent="openStore(store)"
+                    >{{ store.storeName }}</a
+                  >
                   <span v-if="store.address" class="d-block text-caption text-medium-emphasis">
                     {{ store.address }}
                   </span>
                 </td>
                 <td data-label="Departamento">{{ store.department || '—' }}</td>
                 <td data-label="Nivel de precios" class="text-right">
-                  <strong>{{ levelLabel(store.ratio) }}</strong>
+                  <strong>{{ preciosLevelLabel(store.ratio) }}</strong>
                 </td>
                 <td data-label="Cobertura" class="text-right">
                   {{ Math.round(store.coverage * 100) }} %
@@ -540,14 +661,20 @@
               <tr v-for="scope in rankedDepartments" :key="scope.scope">
                 <td data-label="">{{ scopeName(scope.scope) }}</td>
                 <td data-label="Nivel de precios" class="text-right">
-                  {{ levelLabel(scope.median) }}
+                  {{ preciosLevelLabel(scope.median) }}
                 </td>
                 <td data-label="Locales" class="text-right">{{ scope.stores }}</td>
                 <td v-if="hasRankedStores" data-label="Local más barato">
                   <template v-if="cheapestByDept.get(scopeName(scope.scope))">
-                    {{ cheapestByDept.get(scopeName(scope.scope))?.storeName }}
+                    <a
+                      :href="localePath(storePagePath(cheapestByDept.get(scopeName(scope.scope))!))"
+                      class="cu-link"
+                      aria-haspopup="dialog"
+                      @click.prevent="openStore(cheapestByDept.get(scopeName(scope.scope))!)"
+                      >{{ cheapestByDept.get(scopeName(scope.scope))?.storeName }}</a
+                    >
                     <span class="d-block text-caption text-medium-emphasis">
-                      {{ levelLabel(cheapestByDept.get(scopeName(scope.scope))?.ratio) }}
+                      {{ preciosLevelLabel(cheapestByDept.get(scopeName(scope.scope))?.ratio) }}
                     </span>
                   </template>
                   <VBtn
@@ -597,7 +724,7 @@
                   {{ preciosChainLabel(scopeName(scope.scope), rankedStores) }}
                 </td>
                 <td data-label="Nivel de precios" class="text-right">
-                  {{ levelLabel(scope.median) }}
+                  {{ preciosLevelLabel(scope.median) }}
                 </td>
                 <td data-label="Locales" class="text-right">{{ scope.stores }}</td>
               </tr>
@@ -636,6 +763,9 @@
         </VRow>
       </section>
     </template>
+
+    <PreciosArticleDialog v-model:open="articleOpen" :article="articleShown" :day="data?.day" />
+    <PreciosStoreDialog v-model:open="storeOpen" :store="storeShown" />
   </VContainer>
 </template>
 
@@ -695,6 +825,8 @@ import {
   preciosPesos,
   preciosWorkedExample,
 } from '~/utils/preciosSummary'
+import { preciosLevelLabel, preciosStorePath } from '~/utils/preciosStores'
+import type { PreciosStoreDialogRow } from '~/components/precios/StoreDialog.vue'
 
 const localePath = useLocalePath()
 const route = useRoute()
@@ -741,6 +873,52 @@ const summaryLines = computed(() => ({
 const hasSummary = computed(() => hasData.value && Object.values(summaryLines.value).some(Boolean))
 const nationalLevel = computed(() => preciosLevelText(summary.value.nationalRatio))
 const workedExample = computed(() => preciosWorkedExample(summary.value.cheapestStore))
+
+const namesLabel = (names: string[]): string =>
+  names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} y ${names.at(-1)}`
+
+const basketKpiNote = computed(() => {
+  const cost = summary.value.basketCost
+  if (!cost) return ''
+  return cost.itemsPriced < cost.items
+    ? `${cost.itemsPriced} de ${cost.items} artículos a precio mediano (parcial)`
+    : `${cost.items} artículos a precio mediano del país`
+})
+
+// ---------------------------------------------------------------------------
+// Popups: la ficha de un artículo y la de un local
+// ---------------------------------------------------------------------------
+
+const articleById = computed(() => new Map(articles.value.map(row => [row.articleId, row])))
+const articleOpen = ref(false)
+const articleShown = ref<PreciosArticleRow | null>(null)
+function openArticle(row?: PreciosArticleRow | null) {
+  if (!row) return
+  articleShown.value = row
+  articleOpen.value = true
+}
+
+const storeOpen = ref(false)
+const storeShown = ref<PreciosStoreDialogRow | null>(null)
+function openStore(row: PreciosStoreDialogRow) {
+  storeShown.value = row
+  storeOpen.value = true
+}
+const storePagePath = (row: PreciosStoreDialogRow): string =>
+  preciosStorePath({ id: row.storeId, name: row.storeName, department: row.department })
+
+// El local más barato del resumen, con lo que el popup necesita para abrirse sin esperar.
+const cheapestStoreRow = computed<PreciosStoreDialogRow | null>(() => {
+  const store = summary.value.cheapestStore
+  if (!store?.storeId) return null
+  return {
+    storeId: store.storeId,
+    storeName: store.storeName,
+    department: store.department,
+    ratio: store.ratio,
+    coverage: store.coverage,
+  }
+})
 
 /**
  * Las filas de la canasta, sólo si suman lo mismo que el total que publicó el backend para ESE
@@ -1150,20 +1328,6 @@ const money = (value?: number): string =>
 
 const scopeName = (scope: string): string => scope.replace(/^(dept|chain):/, '')
 
-/**
- * El nivel de precios en palabras. Se publica el cociente y NO un total
- * completado: escalarlo a la canasta entera daría una cifra linda y comparable
- * pero sería inventar el precio de los artículos que el local no vende.
- */
-const levelLabel = (ratio?: number | null): string => {
-  if (ratio === undefined || ratio === null || !Number.isFinite(ratio)) return '—'
-  const pct = (ratio - 1) * 100
-  if (Math.abs(pct) < 1) return 'como la mediana'
-  return pct < 0
-    ? `${preciosDecimal(Math.abs(pct))} % más barato`
-    : `${preciosDecimal(pct)} % más caro`
-}
-
 const methodCards = [
   {
     title: 'La fuente es el Estado, no nosotros',
@@ -1431,6 +1595,25 @@ useHead(() => ({
 }
 .precios-resumen li + li {
   margin-top: 0.5rem;
+}
+.precios-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+  gap: 12px;
+}
+.precios-kpi {
+  display: grid;
+  align-content: space-between;
+  gap: 8px;
+}
+.precios-kpi__link {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.precios-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 .precios-basket__group td {
   font-weight: 600;

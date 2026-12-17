@@ -174,6 +174,9 @@ export interface PreciosHubSummary {
     cheapest: { label: string; ratio: number } | null
   } | null
   cheapestStore: {
+    /** Para abrir su ficha y su página: el id del catálogo y el nombre tal cual lo da el SIPC. */
+    storeId: number | null
+    storeName: string
     label: string
     department: string
     ratio: number
@@ -252,6 +255,8 @@ export function preciosHubSummary(payload: any): PreciosHubSummary {
     finite(first.coverage) &&
     items
       ? {
+          storeId: Number.isInteger(first.storeId) ? first.storeId : null,
+          storeName: collapse(first.storeName),
           label: preciosStoreLabel(first.storeName),
           department: collapse(first.department),
           ratio: first.ratio,
