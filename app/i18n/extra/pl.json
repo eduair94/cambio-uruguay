@@ -133,7 +133,10 @@
     "geoDenied": "Nie udało nam się ustalić Twojej lokalizacji. Wpisz adres lub dotknij mapy.",
     "viewOnMap": "Zobacz na mapie",
     "cashPoints": "Punkty wypłaty gotówki",
-    "withdrawCash": "Wypłata gotówki"
+    "withdrawCash": "Wypłata gotówki",
+    "registryPoints": "Licencjonowane domy wymiany walut bez stawek",
+    "registryPointTag": "Posiada licencję Banku Centralnego · nie publikuje swoich stawek",
+    "registryPointLink": "Zobacz rejestr Banku Centralnego"
   },
   "nearbyCasas": {
     "title": "Znajdź najlepszy dom wymiany walut w swojej okolicy",

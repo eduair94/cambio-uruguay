@@ -133,7 +133,10 @@
     "geoDenied": "Mēs nevarējām noteikt jūsu atrašanās vietu. Ievadiet adresi vai pieskarieties kartei.",
     "viewOnMap": "Skatīt kartē",
     "cashPoints": "Skaidras naudas izņemšanas punkti",
-    "withdrawCash": "Skaidras naudas izņemšana"
+    "withdrawCash": "Skaidras naudas izņemšana",
+    "registryPoints": "Licencētas maiņas mājas bez likmēm",
+    "registryPointTag": "Centrālās bankas licencēta · nepublicē savas likmes",
+    "registryPointLink": "Skatīt Centrālās bankas reģistru"
   },
   "nearbyCasas": {
     "title": "Atrodi labāko maiņas māju savā tuvumā",

@@ -133,7 +133,10 @@
     "geoDenied": "Nismo mogli odrediti vašu lokaciju. Upišite adresu ili dodirnite kartu.",
     "viewOnMap": "Prikaži na karti",
     "cashPoints": "Mjesta za podizanje gotovine",
-    "withdrawCash": "Isplata gotovine"
+    "withdrawCash": "Isplata gotovine",
+    "registryPoints": "Licencirane mjenjačnice bez provizije",
+    "registryPointTag": "Licencirano od strane Središnje banke · ne objavljuje svoje stope",
+    "registryPointLink": "Pogledajte registar Središnje banke"
   },
   "nearbyCasas": {
     "title": "Pronađite najbolju mjenjačnicu u vašoj blizini",

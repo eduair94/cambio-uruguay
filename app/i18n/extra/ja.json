@@ -133,7 +133,10 @@
     "geoDenied": "お客様の現在地を取得できませんでした。住所を入力するか、地図をタップしてください。",
     "viewOnMap": "地図で表示",
     "cashPoints": "現金引き出しポイント",
-    "withdrawCash": "現金引き出し"
+    "withdrawCash": "現金引き出し",
+    "registryPoints": "手数料無料の認可両替所",
+    "registryPointTag": "中央銀行の認可を受けているが、金利は公表していない。",
+    "registryPointLink": "中央銀行の登録簿を参照"
   },
   "nearbyCasas": {
     "title": "お近くの最適な両替所を見つけましょう",

@@ -8,6 +8,7 @@ import {
   registryDepartments,
   registryDisplayName,
   registryEventDetail,
+  registryMapPoints,
   registryWebsiteUrl,
   sortRegistry,
   sortRegistryEvents,
@@ -211,5 +212,64 @@ describe('bcuRegistry: lo que se muestra', () => {
       '2026-12-09',
       '2026-12-01',
     ])
+  })
+})
+
+describe('bcuRegistry: puntos del mapa de los que no cotizan', () => {
+  const research = (status: 'operating' | 'closed' | 'unknown' | 'not_retail') => ({
+    ratesSource: 'none' as const,
+    status,
+    checkedAt: '2026-12-11',
+  })
+
+  it('dibuja las sucursales activas con punto de los habilitados sin origen', () => {
+    const points = registryMapPoints(
+      registry([
+        institution({
+          nombreFantasia: 'Cambio Ejemplo',
+          branches: [
+            branch({ n: '1', lat: -34.9, lng: -56.2, locality: 'MONTEVIDEO' }),
+            branch({ n: '2', lat: null, lng: null }),
+            branch({ n: '3', lat: -34.8, lng: -56.1, status: 'closed' }),
+          ],
+        }),
+      ])
+    )
+    expect(points).toEqual([
+      {
+        network: 'bcu',
+        id: 'bcu-100-1',
+        nroinst: '100',
+        name: 'Cambio Ejemplo',
+        label: 'Cambio Ejemplo',
+        address: '18 de Julio 1000',
+        locality: 'Montevideo',
+        dept: 'Montevideo',
+        phone: '2900 0000',
+        hours: 'L a V 10 a 18',
+        lat: -34.9,
+        lng: -56.2,
+      },
+    ])
+  })
+
+  it('deja afuera a los que el sitio ya cotiza, a los dados de baja y a los cerrados', () => {
+    const withPoint = [branch({ lat: -34.9, lng: -56.2 })]
+    const points = registryMapPoints(
+      registry([
+        institution({ nroinst: '1', origin: 'gales', hasRates: true, branches: withPoint }),
+        institution({ nroinst: '2', status: 'removed', branches: withPoint }),
+        institution({ nroinst: '3', research: research('closed'), branches: withPoint }),
+        institution({ nroinst: '4', research: research('not_retail'), branches: withPoint }),
+        institution({ nroinst: '5', research: research('unknown'), branches: withPoint }),
+        institution({ nroinst: '6', research: research('operating'), branches: withPoint }),
+      ])
+    )
+    expect(points.map(point => point.nroinst)).toEqual(['5', '6'])
+  })
+
+  it('sin lectura no hay puntos', () => {
+    expect(registryMapPoints(null)).toEqual([])
+    expect(registryMapPoints(emptyRegistry())).toEqual([])
   })
 })

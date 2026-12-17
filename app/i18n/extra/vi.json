@@ -133,7 +133,10 @@
     "geoDenied": "Chúng tôi không thể xác định vị trí của bạn. Vui lòng nhập địa chỉ hoặc nhấn vào bản đồ.",
     "viewOnMap": "Xem trên bản đồ",
     "cashPoints": "Điểm rút tiền mặt",
-    "withdrawCash": "Rút tiền mặt"
+    "withdrawCash": "Rút tiền mặt",
+    "registryPoints": "Các công ty trao đổi ngoại tệ được cấp phép, không tính phí.",
+    "registryPointTag": "Được cấp phép bởi Ngân hàng Trung ương · không công bố tỷ giá.",
+    "registryPointLink": "Xem sổ đăng ký của Ngân hàng Trung ương"
   },
   "nearbyCasas": {
     "title": "Tìm nhà trao đổi tốt nhất gần bạn",

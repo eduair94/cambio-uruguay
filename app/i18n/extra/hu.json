@@ -133,7 +133,10 @@
     "geoDenied": "Nem tudtuk meghatározni a tartózkodási helyét. Írjon be egy címet, vagy koppintson a térképre.",
     "viewOnMap": "Térképen való megtekintés",
     "cashPoints": "Készpénzfelvételi pontok",
-    "withdrawCash": "Készpénzfelvétel"
+    "withdrawCash": "Készpénzfelvétel",
+    "registryPoints": "Engedéllyel rendelkező csereházak díjszabás nélkül",
+    "registryPointTag": "Központi Banki engedéllyel rendelkezik · nem teszi közzé az árfolyamait",
+    "registryPointLink": "Lásd a Központi Bank nyilvántartását"
   },
   "nearbyCasas": {
     "title": "Találd meg a legjobb csereházat a közeledben",

@@ -133,7 +133,10 @@
     "geoDenied": "현재 위치를 가져올 수 없습니다. 주소를 입력하거나 지도를 탭하세요.",
     "viewOnMap": "지도에서 보기",
     "cashPoints": "현금 인출 지점",
-    "withdrawCash": "현금 인출"
+    "withdrawCash": "현금 인출",
+    "registryPoints": "수수료를 부과하지 않는 인가된 환전소",
+    "registryPointTag": "중앙은행의 인가를 받았으며, 금리를 공개하지 않습니다.",
+    "registryPointLink": "중앙은행 등록부를 참조하십시오."
   },
   "nearbyCasas": {
     "title": "가까운 곳에서 최고의 교환 사무소를 찾아보세요",

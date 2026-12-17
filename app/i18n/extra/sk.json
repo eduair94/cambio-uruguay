@@ -133,7 +133,10 @@
     "geoDenied": "Nepodarilo sa nám určiť vašu polohu. Zadajte adresu alebo klepnite na mapu.",
     "viewOnMap": "Zobraziť na mape",
     "cashPoints": "Výberné miesta hotovosti",
-    "withdrawCash": "Výber hotovosti"
+    "withdrawCash": "Výber hotovosti",
+    "registryPoints": "Licencované zmenárne bez sadzieb",
+    "registryPointTag": "Licencované centrálnou bankou · nezverejňuje svoje sadzby",
+    "registryPointLink": "Pozrite si register centrálnej banky"
   },
   "nearbyCasas": {
     "title": "Nájdite si najlepšiu zmenáreň vo vašom okolí",

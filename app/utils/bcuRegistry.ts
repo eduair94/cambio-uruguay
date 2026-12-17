@@ -222,6 +222,61 @@ export function registryDepartments(institutions: readonly RegistryInstitution[]
   return [...names].sort((a, b) => a.localeCompare(b, 'es'))
 }
 
+/** Un punto del mapa para una sucursal de un habilitado que el sitio no cotiza. */
+export interface RegistryMapPoint {
+  network: 'bcu'
+  id: string
+  /** La institución, para enlazar su ficha. */
+  nroinst: string
+  name: string
+  label: string
+  address: string
+  locality: string
+  dept: string
+  phone: string
+  hours: string
+  lat: number
+  lng: number
+}
+
+/**
+ * Las sucursales de los habilitados por el BCU que el sitio no cotiza, para dibujarlas en `/mapa`
+ * aparte de las que tienen precio. Sólo las que el BCU lista hoy y tienen punto; quedan afuera los
+ * dados de baja, los que el sitio ya sigue (ésos ya están en el mapa con su cotización) y los que lo
+ * averiguado a mano dice que cerraron o no atienden al público.
+ */
+export function registryMapPoints(
+  registry: RegistryResponse | null | undefined
+): RegistryMapPoint[] {
+  const points: RegistryMapPoint[] = []
+  for (const institution of registry?.institutions ?? []) {
+    if (institution.status !== 'active' || institution.origin) continue
+    const researched = institution.research?.status
+    if (researched === 'closed' || researched === 'not_retail') continue
+    const name = registryDisplayName(institution)
+    for (const branch of registryActiveBranches(institution)) {
+      const { lat, lng } = branch
+      if (typeof lat !== 'number' || typeof lng !== 'number') continue
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue
+      points.push({
+        network: 'bcu',
+        id: `bcu-${institution.nroinst}-${branch.n}`,
+        nroinst: institution.nroinst,
+        name,
+        label: name,
+        address: branch.address.trim(),
+        locality: registryDepartmentName(branch.locality),
+        dept: registryDepartmentName(branch.department),
+        phone: branch.phone.trim(),
+        hours: branch.hours.trim(),
+        lat,
+        lng,
+      })
+    }
+  }
+  return points
+}
+
 export type RatesFilter = 'all' | 'with' | 'without'
 
 export interface RegistryFilters {

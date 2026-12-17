@@ -133,7 +133,10 @@
     "geoDenied": "Wir konnten Ihren Standort nicht ermitteln. Geben Sie eine Adresse ein oder tippen Sie auf die Karte.",
     "viewOnMap": "Auf Karte anzeigen",
     "cashPoints": "Bargeldabhebungsstellen",
-    "withdrawCash": "Bargeldabhebung"
+    "withdrawCash": "Bargeldabhebung",
+    "registryPoints": "Lizenzierte Wechselstuben ohne Gebühren",
+    "registryPointTag": "Von der Zentralbank lizenziert · veröffentlicht keine Zinssätze",
+    "registryPointLink": "Siehe das Zentralbankregister."
   },
   "nearbyCasas": {
     "title": "Finde die beste Wechselstube in deiner Nähe",

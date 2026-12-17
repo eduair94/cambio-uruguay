@@ -133,7 +133,10 @@
     "geoDenied": "我们无法获取您的位置信息。请输入地址或点击地图。",
     "viewOnMap": "查看地图",
     "cashPoints": "取款点",
-    "withdrawCash": "现金提取"
+    "withdrawCash": "现金提取",
+    "registryPoints": "无利率的持牌外汇兑换机构",
+    "registryPointTag": "获得中央银行许可，但不公布利率",
+    "registryPointLink": "请参阅中央银行登记册"
   },
   "nearbyCasas": {
     "title": "找到离您最近的最佳外汇兑换处",

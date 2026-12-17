@@ -133,7 +133,10 @@
     "geoDenied": "Nous n'avons pas pu déterminer votre position. Saisissez une adresse ou appuyez sur la carte.",
     "viewOnMap": "Afficher sur la carte",
     "cashPoints": "Points de retrait d'espèces",
-    "withdrawCash": "Retrait d'espèces"
+    "withdrawCash": "Retrait d'espèces",
+    "registryPoints": "Bureaux de change agréés sans taux",
+    "registryPointTag": "Agréée par la Banque centrale, elle ne publie pas ses taux.",
+    "registryPointLink": "Consultez le registre de la Banque centrale"
   },
   "nearbyCasas": {
     "title": "Trouvez le meilleur bureau de change près de chez vous",

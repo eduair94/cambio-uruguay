@@ -133,7 +133,10 @@
     "geoDenied": "Vi fant ikke posisjonen din. Skriv inn en adresse eller trykk på kartet.",
     "viewOnMap": "Vis på kart",
     "cashPoints": "Kontantuttakspunkter",
-    "withdrawCash": "Kontantuttak"
+    "withdrawCash": "Kontantuttak",
+    "registryPoints": "Lisensierte byttehus uten renter",
+    "registryPointTag": "Lisensiert av sentralbanken · publiserer ikke sine renter",
+    "registryPointLink": "Se sentralbankregisteret"
   },
   "nearbyCasas": {
     "title": "Finn det beste byttehuset i nærheten av deg",
