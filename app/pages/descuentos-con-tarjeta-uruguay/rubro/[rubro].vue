@@ -171,6 +171,14 @@
       </p>
     </VAlert>
 
+    <!-- Rubros de comida: el precio del plato, en Antojo (utils/ownSitePromos.ts) -->
+    <AntojoPromo
+      v-if="antojoPlacement"
+      :placement="antojoPlacement"
+      :content="`descuentos-${slug}`"
+      class="mb-8"
+    />
+
     <section class="mb-8">
       <h2 class="text-h6 font-weight-bold mb-3">Descuentos en otros rubros</h2>
       <div class="d-flex flex-wrap ga-2">
@@ -243,6 +251,7 @@ import {
 } from '~/utils/bankosPages'
 import type { FaqItem } from '~/utils/faqAnswers'
 import { pickTitle } from '~/utils/liveRateSeo'
+import { ANTOJO_RUBROS } from '~/utils/ownSitePromos'
 
 definePageMeta({
   validate: async route => {
@@ -256,6 +265,7 @@ const route = useRoute()
 
 const slug = computed(() => String(route.params.rubro ?? ''))
 const page = computed(() => getCategoryPage(slug.value))
+const antojoPlacement = computed(() => ANTOJO_RUBROS[slug.value])
 if (!page.value) {
   throw createError({ statusCode: 404, statusMessage: 'Rubro no encontrado' })
 }

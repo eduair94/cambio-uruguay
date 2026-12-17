@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Regiones repetidas en componentes propios (axe `landmark-unique` y
 // `landmark-complementary-is-top-level`, sondas del 19/11/2026). Ninguna es un anuncio de AdSense:
-//  - ConLaTuyaBanner era un `<aside aria-label="Publicidad">`, el mismo nombre que cada unidad de
+//  - ConLaTuyaBanner (hoy OwnSitePromo) era un `<aside aria-label="Publicidad">`, el mismo nombre que cada unidad de
 //    anuncio, así que la lista de regiones del lector de pantalla decía "Publicidad" una vez más. La
 //    etiqueta VISIBLE "Publicidad" sigue adentro y es la que lo anuncia.
 //  - AssistantCta era un `<aside>` montado DENTRO de la sección de resultados de /alquileres-uruguay
@@ -31,17 +31,20 @@ const template = (path: string) => {
 const rootTag = (path: string) => /<template>\s*(<[a-zA-Z][^>]*>)/.exec(template(path))?.[1] ?? ''
 
 describe('root elements of the components axe flagged', () => {
-  it('ConLaTuyaBanner is a plain block with no accessible name, and still SAYS it is an ad', () => {
-    const root = rootTag('components/ConLaTuyaBanner.vue')
+  it('OwnSitePromo (Con la tuya, Antojo) is a plain block with no accessible name, and SAYS what it is', () => {
+    const root = rootTag('components/OwnSitePromo.vue')
     expect(root).toMatch(/^<div\b/)
-    expect(root).toContain('class="conlatuya-banner on-dark"')
+    expect(root).toContain('class="own-site-promo on-dark"')
     // The IntersectionObserver that counts the view still finds its element.
     expect(root).toContain('ref="banner"')
     expect(root).not.toMatch(/aria-label/)
-    expect(template('components/ConLaTuyaBanner.vue')).not.toMatch(/<\/?aside\b/)
-    expect(template('components/ConLaTuyaBanner.vue')).toContain(
-      `<span class="conlatuya-banner__label">{{ $t('ads.label') }}</span>`
+    expect(template('components/OwnSitePromo.vue')).not.toMatch(/<\/?aside\b/)
+    expect(template('components/OwnSitePromo.vue')).toContain(
+      `<span class="own-site-promo__label">{{ label }}</span>`
     )
+    // Con la tuya is another domain: it still reads "Publicidad" and stays rel="sponsored".
+    expect(template('components/ConLaTuyaBanner.vue')).toContain(`:label="$t('ads.label')"`)
+    expect(template('components/ConLaTuyaBanner.vue')).toMatch(/\n\s+sponsored\n/)
   })
 
   it('AssistantCta is a named section (a region may nest), not a complementary landmark', () => {
