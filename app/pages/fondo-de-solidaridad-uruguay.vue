@@ -170,30 +170,58 @@
 
     <!-- El adicional -->
     <section class="mb-12">
-      <h2 class="text-h5 font-weight-bold mb-2">El adicional: por qué acá no hay una cifra</h2>
-      <VCard class="note-card pa-5 pa-md-6" variant="flat">
+      <h2 class="text-h5 font-weight-bold mb-2">
+        El adicional: quién lo paga y cuánto en {{ year }}
+      </h2>
+      <p class="section-intro mb-5">
+        Es un segundo aporte, aparte de la escala de arriba, y lo cobra el mismo Fondo. Se paga en
+        anticipos mensuales, junto con el aporte.
+      </p>
+      <VRow class="mb-6">
+        <VCol v-for="item in additionalFacts" :key="item.title" cols="12" md="4">
+          <VCard class="fact-card pa-5 h-100" variant="flat">
+            <VIcon :icon="item.icon" color="primary" class="mb-3" />
+            <p class="fact-title mb-2">{{ item.title }}</p>
+            <p class="mb-0">{{ item.body }}</p>
+          </VCard>
+        </VCol>
+      </VRow>
+      <VCard class="warn-card pa-5 pa-md-6 mb-6" variant="flat">
         <div class="d-flex align-start">
-          <VIcon icon="mdi-scale-balance" color="info" class="mr-3 mt-1" />
+          <VIcon icon="mdi-alert-outline" color="warning" class="mr-3 mt-1" />
           <div>
-            <p class="note-title mb-2">Está bajando, y el monto del año lo fija otra norma</p>
-            <p class="mb-3">
-              Además del aporte de la escala, quienes egresaron de carreras de cinco años o más
-              pagaron durante años una <strong>contribución adicional</strong>, creada por el art.
-              542 de la Ley 17.296. Viene en baja: el <strong>art. 493 de la Ley 20.075</strong>
-              la redujo un 25 % desde 2024 y un 25 % adicional desde 2025, y ese mismo artículo dejó
-              <em>la reducción del 50 % restante</em> a la Ley de Presupuesto Nacional 2025-2029,
-              «para los ejercicios 2026 y 2027».
-            </p>
+            <p class="warn-title mb-2">La duración que cuenta no es la de tu plan de hoy</p>
             <p class="mb-0">
-              Por eso esta página <strong>no publica un monto del adicional</strong>: cuánto queda
-              vigente este año depende de esa norma posterior, y publicar el número equivocado sería
-              justo el dato por el que alguien entra. El importe que rige lo liquida el propio Fondo
-              de Solidaridad, y es donde hay que confirmarlo. Lo que sí está verificado y arriba es
-              el aporte de la escala, que es el que paga la enorme mayoría.
+              Para el adicional, el Fondo mide la carrera con el plan de estudios que regía el
+              <strong>{{ SOLIDARITY_CAREER_LENGTH_DATES.additional }}</strong> (la Ley 17.451); para
+              el aporte de la escala, con el del
+              <strong>{{ SOLIDARITY_CAREER_LENGTH_DATES.fund }}</strong> (la Ley 19.355). Por eso
+              hay egresados de carreras que hoy duran cuatro años y pagan el adicional: si en 2002
+              su carrera duraba cinco, el cobro no es un error.
             </p>
           </div>
         </div>
       </VCard>
+      <VCard class="note-card pa-5 pa-md-6 mb-8" variant="flat">
+        <div class="d-flex align-start">
+          <VIcon icon="mdi-scale-balance" color="info" class="mr-3 mt-1" />
+          <div>
+            <p class="note-title mb-2">¿Lo derogaron? Todavía no</p>
+            <p class="mb-0">
+              El art. 493 de la Ley 20.075 lo bajó un 25 % en 2024 y otro 25 % en 2025, y dejó el
+              resto para la Ley de Presupuesto 2025-2029. Esa ley, la 20.446, no consideró nuevas
+              reducciones, así que en {{ year }} se paga la mitad del monto original.
+            </p>
+          </div>
+        </div>
+      </VCard>
+
+      <h3 class="text-h6 font-weight-bold mb-3">Si te lo cobran y creés que no corresponde</h3>
+      <StepList>
+        <StepListItem v-for="s in claimSteps" :key="s.n" :n="s.n" :title="s.title">
+          <p class="mb-0 text-medium-emphasis">{{ s.detail }}</p>
+        </StepListItem>
+      </StepList>
     </section>
 
     <!-- Dónde entra en tu bolsillo -->
@@ -254,11 +282,16 @@
 
 <script setup lang="ts">
 import {
+  SOLIDARITY_ADDITIONAL_BPC,
+  SOLIDARITY_ADDITIONAL_CAREER_YEARS,
+  SOLIDARITY_ADDITIONAL_INCOME_THRESHOLD_BPC,
   SOLIDARITY_BPC_UYU,
   SOLIDARITY_BRACKETS,
+  SOLIDARITY_CAREER_LENGTH_DATES,
   SOLIDARITY_END_CAUSES,
   SOLIDARITY_FAQ,
   SOLIDARITY_INCOME_THRESHOLD_BPC,
+  SOLIDARITY_LATE_EXEMPTION_FINE_BPC,
   SOLIDARITY_SOURCES,
   SOLIDARITY_VERIFIED_AT,
   solidarityBpcToUyu,
@@ -299,6 +332,54 @@ const whoPays = [
     icon: 'mdi-cash-multiple',
     title: `Con ingresos de más de ${String(SOLIDARITY_INCOME_THRESHOLD_BPC)} BPC por mes`,
     body: `Hoy son $ ${money(threshold)} mensuales. Por debajo de ese piso no nace la obligación, pero la norma remite a la reglamentación para justificar ese nivel de ingresos: hay que declararlo, no basta con no pagar.`,
+  },
+]
+
+const additionalUyu = solidarityBpcToUyu(SOLIDARITY_ADDITIONAL_BPC, bpc)
+const additionalThreshold = solidarityBpcToUyu(SOLIDARITY_ADDITIONAL_INCOME_THRESHOLD_BPC, bpc)
+
+// El adicional en tres datos; los montos salen de la BPC del año, como la escala.
+const additionalFacts = [
+  {
+    icon: 'mdi-school-outline',
+    title: `Sólo UdelaR, carreras de ${SOLIDARITY_ADDITIONAL_CAREER_YEARS} años o más`,
+    body: 'Lo crea el art. 542 de la Ley 17.296 para los egresados de la Universidad de la República. Quien egresó de UTU o de UTEC no lo paga.',
+  },
+  {
+    icon: 'mdi-cash-multiple',
+    title: `Con ingresos de más de ${SOLIDARITY_ADDITIONAL_INCOME_THRESHOLD_BPC} BPC por mes`,
+    body: `Hoy son $ ${money(additionalThreshold)} mensuales, un piso más bajo que el del aporte. Se empieza a pagar en enero del año en que se cumplen cinco años del egreso.`,
+  },
+  {
+    icon: 'mdi-calendar-month-outline',
+    title: `$ ${money(additionalUyu)} al año en ${year}`,
+    body: 'Son 5/6 de BPC, el mismo monto desde el quinto año del egreso hasta el cese: a diferencia del aporte, no sube a los diez años.',
+  },
+]
+
+// Qué hacer ante un cobro que no cuadra, en el orden en que conviene hacerlo.
+const claimSteps = [
+  {
+    n: 1,
+    title: 'Mirá qué tiene registrado el Fondo',
+    detail:
+      'En el Portal de Autogestión del Egresado figuran tu carrera y tu fecha de egreso. La fecha que cuenta es la del último examen o requisito aprobado, no la de expedición del título.',
+  },
+  {
+    n: 2,
+    title: 'Pedí por escrito la duración que tomaron',
+    detail: `Por el formulario de contacto del Fondo, preguntá qué duración le asignaron a tu carrera al ${SOLIDARITY_CAREER_LENGTH_DATES.additional}. Si el plan de esa fecha duraba menos de ${SOLIDARITY_ADDITIONAL_CAREER_YEARS} años, el adicional no corresponde; si duraba ${SOLIDARITY_ADDITIONAL_CAREER_YEARS} o más, sí, aunque hoy dure menos.`,
+  },
+  {
+    n: 3,
+    title: 'Si ganás menos del piso, pedí la exención',
+    detail: `Si tus ingresos laborales en Uruguay promediaron menos de $ ${money(additionalThreshold)} por mes, el adicional se exonera, y por debajo de $ ${money(threshold)} también el aporte. Se pide en el Portal con declaración jurada y comprobantes en los primeros 90 días del año siguiente; fuera de plazo se puede igual, con una multa de ${String(SOLIDARITY_LATE_EXEMPTION_FINE_BPC).replace('.', ',')} BPC por aporte y por año.`,
+  },
+  {
+    n: 4,
+    title: 'Si ya sabés que este año vas a quedar debajo',
+    detail:
+      'Si estás al día con los años anteriores, podés pedir la omisión de pago de los anticipos del año en curso: no los pagás y seguís pudiendo sacar el certificado de estar al día, que te pueden pedir para cobrar un sueldo o una factura.',
   },
 ]
 

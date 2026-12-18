@@ -5045,6 +5045,22 @@
         "precio aceite girasol uruguay"
       ],
       "hypothesis": "Familia nueva: una pagina por local del SIPC (/supermercado/<cadena-sucursal-id>), con su direccion, su nivel de precios en la canasta emparejada, su puesto en el pais, en su departamento y en su cadena, y cada precio que declara con su fecha y contra la mediana del pais. Hasta hoy el local solo existia como fila de tabla en el hub y en cada /precio/: quien busca los precios de UN supermercado (marca mas sucursal) no tenia a donde llegar. Entra al sitemap e indexa solo con 30 precios vigentes o mas (779 de 784 locales con filas el 17/12/2026), con marcado GroceryStore o Pharmacy con direccion y coordenada. La misma entrega le pone a cada /precio/ la foto del articulo (servida por una ruta propia, con image en el marcado Product) y enlaza cada local de su tabla a su pagina. Se mide la porcion de clics del sitio que traen las dos familias a 28 dias archivados del deploy, sin el dia del deploy."
+    },
+    {
+      "id": "fondo-de-solidaridad-adicional-con-cifra",
+      "shippedOn": "2026-12-18",
+      "routes": [
+        "/fondo-de-solidaridad-uruguay"
+      ],
+      "queries": [
+        "adicional fondo de solidaridad",
+        "adicional fondo de solidaridad 2026",
+        "quienes pagan adicional al fondo de solidaridad",
+        "reduccion adicional fondo de solidaridad",
+        "fondo de solidaridad psicologia",
+        "fondo de solidaridad contador"
+      ],
+      "hypothesis": "La pagina tenia una seccion titulada 'El adicional: por que aca no hay una cifra', porque el monto de 2026 dependia de la Ley de Presupuesto 2025-2029 y el portal del Fondo no se habia podido leer. Hoy se leyo: la tabla 2026 del Fondo publica 5/6 de BPC por anio, la guia del contribuyente dice que la Ley 20.446 no considero nuevas reducciones, y las preguntas frecuentes dicen que para el adicional la duracion de la carrera se mide con el plan vigente al 10/01/2002 (y para el aporte, al 19/12/2015). Ese ultimo dato es la duda que se repite entre egresados de carreras que hoy duran cuatro anios y reciben el cobro del adicional, y el autocompletado de Google en Uruguay sugiere 'adicional fondo de solidaridad 2026' y 'quienes pagan adicional al fondo de solidaridad'. La seccion pasa a decir quien lo paga, cuanto en pesos (calculado con la BPC del sitio), que duracion cuenta, que no se derogo, y un paso a paso para verificar el cobro, pedir la exencion en plazo (multa de media BPC fuera de el) o la omision de anticipos. Suma tres preguntas frecuentes. Titulo y descripcion no se tocan. Se mide la porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy."
     }
   ]
 }

@@ -15,14 +15,12 @@
 //      Ley 19.355— y la escala pasó a estar en BPC (0,5 / 1 / 2) con un umbral de 8 BPC. Publicar
 //      la vieja habría dado un número mal por un factor grande, con fuente y todo.
 //
-//   2. EL ADICIONAL NO LLEVA CIFRA ACÁ, A PROPÓSITO. El adicional del art. 542 de la Ley 17.296
-//      viene bajando por el art. 493 de la Ley 20.075: 25 % desde 2024 y otro 25 % desde 2025,
-//      y ese mismo artículo deja el 50 % restante a la Ley de Presupuesto Nacional 2025-2029
-//      "para los ejercicios 2026 y 2027". O sea que el monto del año en curso depende de una norma
-//      posterior que este archivo no pudo leer, y el portal del propio Fondo responde con un
-//      desafío de Cloudflare. Entonces se publica la MECÁNICA y la cadena de normas, con sus
-//      citas, y el monto se manda a buscar a la fuente. Un número inventado acá sería justo el
-//      dato por el que alguien entra.
+//   2. EL ADICIONAL TIENE CIFRA DESDE EL 18/12/2026. Hasta entonces no la tenía, a propósito: el
+//      art. 493 de la Ley 20.075 lo bajó 25 % desde 2024 y otro 25 % desde 2025 y dejó el 50 %
+//      restante a la Ley de Presupuesto 2025-2029. Esa ley es la 20.446 y, según el propio Fondo,
+//      no consideró nuevas reducciones: rige el monto de 2025 (5/6 de BPC, la mitad de los 5/3
+//      originales). La cifra sale de la tabla del Fondo, que es quien lo liquida, y cuadra con la
+//      cuenta de las normas: si una de las dos cambia, el test de abajo lo dice.
 //
 // POR QUÉ ESTA PÁGINA. El Fondo de Solidaridad aparecía en nueve archivos del sitio (la
 // calculadora de sueldo líquido, las deducciones del IRPF, los gastos del hogar) SIEMPRE como un
@@ -33,7 +31,7 @@
 import { URUGUAY } from './calculators'
 
 /** Fecha en que se verificaron contra la fuente todas las cifras de este archivo. */
-export const SOLIDARITY_VERIFIED_AT = '2026-09-30'
+export const SOLIDARITY_VERIFIED_AT = '2026-12-18'
 
 /**
  * La BPC con la que se convierten los aportes a pesos.
@@ -58,6 +56,31 @@ export const SOLIDARITY_LONG_CAREER_YEARS = 4
 
 /** Tope de años de aportación (literal B del art. 3). */
 export const SOLIDARITY_MAX_CONTRIBUTION_YEARS = 25
+
+/**
+ * El adicional (art. 542 de la Ley 17.296), en BPC por año. Eran 5/3; la Ley 20.075 los bajó dos
+ * veces un 25 % y la Ley 20.446 no siguió bajándolos, así que en 2026 quedan 5/6.
+ */
+export const SOLIDARITY_ADDITIONAL_BPC = 5 / 6
+
+/** Ingresos mensuales, en BPC, por debajo de los cuales se puede pedir la exención del adicional. */
+export const SOLIDARITY_ADDITIONAL_INCOME_THRESHOLD_BPC = 6
+
+/** Años de carrera desde los cuales se paga el adicional (sólo egresados de la UdelaR). */
+export const SOLIDARITY_ADDITIONAL_CAREER_YEARS = 5
+
+/**
+ * La duración de la carrera NO es la de hoy: el Fondo la mide con el plan vigente a la promulgación
+ * de la Ley 19.355 para el aporte y de la Ley 17.451 para el adicional. Por eso hay carreras que
+ * hoy duran cuatro años y pagan adicional.
+ */
+export const SOLIDARITY_CAREER_LENGTH_DATES = Object.freeze({
+  fund: '19 de diciembre de 2015',
+  additional: '10 de enero de 2002',
+})
+
+/** Multa por pedir la exención fuera de plazo, en BPC por aporte y por año. */
+export const SOLIDARITY_LATE_EXEMPTION_FINE_BPC = 0.5
 
 export interface SolidaritySource {
   readonly label: string
@@ -91,6 +114,26 @@ export const SOLIDARITY_SOURCES: readonly SolidaritySource[] = Object.freeze([
   {
     label: 'Ley 17.856: la BPC sustituye al salario mínimo nacional como unidad de cuenta',
     url: 'https://www.impo.com.uy/bases/leyes/17856-2004',
+  },
+  {
+    label: 'Ley 17.296, art. 542 (texto vigente): el adicional, sólo para egresados de la UdelaR',
+    url: 'https://www.impo.com.uy/bases/leyes/17296-2001/542',
+  },
+  {
+    label: 'Ley 20.446, Presupuesto Nacional 2025-2029',
+    url: 'https://www.impo.com.uy/bases/leyes/20446-2025',
+  },
+  {
+    label: 'Fondo de Solidaridad: aportes y montos 2026 (el aporte, el adicional y sus pisos)',
+    url: 'https://egresados.fondodesolidaridad.edu.uy/aportes-y-montos',
+  },
+  {
+    label: 'Fondo de Solidaridad: preguntas frecuentes (qué duración de carrera cuenta)',
+    url: 'https://egresados.fondodesolidaridad.edu.uy/preguntas-frecuentes',
+  },
+  {
+    label: 'Fondo de Solidaridad: guía del contribuyente (exención, plazos y multa)',
+    url: 'https://egresados.fondodesolidaridad.edu.uy/guia-del-contribuyente',
   },
   {
     label: 'BPC 2026: $ 6.864 desde el 1° de enero (valor de referencia del Estado)',
@@ -214,8 +257,8 @@ export interface SolidarityFaqItem {
 }
 
 /**
- * Las preguntas, con la respuesta primero. Ninguna afirma un monto del adicional: la única
- * respuesta honesta que este archivo puede dar sobre eso es la cadena de normas y a dónde ir.
+ * Las preguntas, con la respuesta primero. Los montos del adicional se escriben en BPC y no en pesos:
+ * la página los pasa a pesos con la BPC del año, y un literal acá envejecería cada enero.
  */
 export const SOLIDARITY_FAQ: readonly SolidarityFaqItem[] = Object.freeze([
   {
@@ -231,7 +274,22 @@ export const SOLIDARITY_FAQ: readonly SolidarityFaqItem[] = Object.freeze([
   {
     question: '¿Qué pasa si gano menos de 8 BPC por mes?',
     answer:
-      'No nace la obligación de aportar, pero la norma remite a la reglamentación para los requisitos con que se justifica ese nivel de ingresos: no alcanza con no pagar, hay que declararlo ante el Fondo.',
+      'No nace la obligación de aportar, pero no alcanza con no pagar: hay que pedir la exención en el Portal de Autogestión del Fondo, con una declaración jurada y comprobantes, en los primeros 90 días del año siguiente. Fuera de ese plazo se puede pedir igual, con una multa de media BPC por aporte y por año.',
+  },
+  {
+    question: '¿Quién paga el adicional del Fondo de Solidaridad?',
+    answer:
+      'Sólo los egresados de la Universidad de la República de carreras de 5 años o más, desde el quinto año del egreso y con ingresos de más de 6 BPC por mes. Los egresados de UTU y de UTEC no lo pagan.',
+  },
+  {
+    question: 'Mi carrera hoy dura 4 años y me cobran el adicional, ¿es un error?',
+    answer:
+      'No necesariamente. Para el adicional el Fondo toma la duración que tenía el plan de estudios el 10 de enero de 2002, no la de hoy ni la del plan con que egresaste. Si en 2002 tu carrera duraba 5 años, el adicional corresponde aunque tu plan haya pasado a 4.',
+  },
+  {
+    question: '¿Se eliminó el adicional en 2026?',
+    answer:
+      'No. Bajó un 25 % en 2024 y otro 25 % en 2025, y la Ley de Presupuesto 2025-2029 no siguió bajándolo: en 2026 se paga la mitad del monto original, 5/6 de BPC por año.',
   },
   {
     question: '¿Hasta cuándo se aporta?',
