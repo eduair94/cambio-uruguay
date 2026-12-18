@@ -56,6 +56,7 @@ function setup(environment: string) {
       },
       './utils/consent': { CONSENT_STRICT_REGIONS },
       './utils/locales': { EXTRA_LOCALES: [] },
+      './utils/organizationProfiles': { ORGANIZATION_SAME_AS: [] },
       './utils/sitemapFilters': {
         ANY_LOCALE_PREFIX_PATTERN: /^$/,
         SITEMAP_NOINDEX_PATTERN: /^$/,

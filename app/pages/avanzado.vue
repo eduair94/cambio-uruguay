@@ -252,6 +252,7 @@
 import { computed, onMounted, ref } from 'vue'
 import type { PreferentialRatesCatalog } from '~/types/api'
 import { departmentsInclude } from '~/utils/departments'
+import { ORGANIZATION_SAME_AS } from '~/utils/organizationProfiles'
 import { applyPreferentialRates, type AppliedPreferentialRate } from '~/utils/preferentialRates'
 
 // Initialize API service
@@ -1201,12 +1202,7 @@ const structuredData = computed(() => ({
           '@type': 'ImageObject',
           url: 'https://cambio-uruguay.com/img/logo.png',
         },
-        sameAs: [
-          'https://twitter.com/cambio_uruguay',
-          'https://www.linkedin.com/company/cambio-uruguay/',
-          'https://github.com/eduair94/cambio-uruguay',
-          'https://medium.com/@cambio-uruguay',
-        ],
+        sameAs: [...ORGANIZATION_SAME_AS],
         address: {
           '@type': 'PostalAddress',
           streetAddress: 'Montevideo',
