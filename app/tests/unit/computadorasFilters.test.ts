@@ -64,7 +64,6 @@ const loadFilters = () =>
     source,
     {},
     {
-      'vuetify/components': { VAutocomplete: field },
       '~/utils/computadoras': computerUtils,
       '~/utils/cars': carsUtils,
     }
@@ -109,7 +108,8 @@ function mountFilters(initial: ComputerQuery) {
   })
   app.component('DirectoryFilterPanel', panel)
   app.component('CollapsibleSection', collapsible)
-  for (const name of ['VSelect', 'VTextField', 'VCheckbox']) app.component(name, field)
+  for (const name of ['ComputadorasManySelect', 'VSelect', 'VTextField', 'VCheckbox'])
+    app.component(name, field)
   app.config.warnHandler = () => {}
   const root = document.createElement('div')
   document.body.appendChild(root)
@@ -231,5 +231,99 @@ describe('components/computadoras/Filters: selección múltiple', () => {
     const panelOf = mountFilters(q({ orden: 'rendimiento' }))
     await panelOf.set('Placa de video', ['rtx-4060'])
     expect((await panelOf.apply()).orden).toBe('rendimiento')
+  })
+})
+
+// El control de selección múltiple del panel, compilado de verdad. Lo que importa de él: que sea
+// múltiple, que con `search` sea un buscador, y que la ficha de lo elegido lleve el nombre solo
+// (el conteo queda en la lista), que es lo que deja entrar las fichas en la columna de 205 px.
+describe('el control de selección múltiple', () => {
+  interface Item {
+    title: string
+    value: string
+    label?: string
+  }
+  const list = (kind: string) =>
+    vue.defineComponent({
+      inheritAttrs: false,
+      props: {
+        items: { type: Array as () => Item[], default: () => [] },
+        modelValue: { type: Array as () => string[], default: () => [] },
+        multiple: Boolean,
+        chips: Boolean,
+        closableChips: Boolean,
+        clearOnSelect: Boolean,
+      },
+      setup:
+        (props, { slots, attrs }) =>
+        () =>
+          vue.h(
+            'div',
+            {
+              'data-kind': kind,
+              'data-label': attrs.label,
+              'data-flags': [props.multiple, props.chips, props.closableChips, props.clearOnSelect]
+                .map(flag => (flag ? 1 : 0))
+                .join(''),
+            },
+            props.items
+              .filter(item => props.modelValue.includes(item.value))
+              .map(item => slots.chip?.({ item, props: { closable: true } }))
+          ),
+    })
+  const chip = vue.defineComponent({
+    props: { text: { type: String, default: '' } },
+    setup: props => () => vue.h('span', { class: 'chip' }, props.text),
+  })
+  const ManySelect = evaluateComponent(
+    compileComponent('components/computadoras/ManySelect.vue', 'pc-many'),
+    {},
+    {
+      'vuetify/components': {
+        VSelect: list('select'),
+        VAutocomplete: list('autocomplete'),
+        VChip: chip,
+      },
+    }
+  )
+  const ITEMS: Item[] = [
+    { title: 'RTX 4060 (35)', value: 'rtx-4060', label: 'RTX 4060' },
+    { title: 'RTX 5050 (24)', value: 'rtx-5050', label: 'RTX 5050' },
+    { title: 'DDR4', value: 'ddr4' },
+  ]
+  const render = (props: Record<string, unknown>) => {
+    const root = document.createElement('div')
+    const app = vue.createApp({ render: () => vue.h(ManySelect, props) })
+    app.mount(root)
+    const out = {
+      kind: root.firstElementChild?.getAttribute('data-kind'),
+      label: root.firstElementChild?.getAttribute('data-label'),
+      flags: root.firstElementChild?.getAttribute('data-flags'),
+      chips: [...root.querySelectorAll('.chip')].map(el => el.textContent),
+    }
+    app.unmount()
+    return out
+  }
+
+  it('es múltiple y con fichas, y la ficha lleva el nombre sin el conteo', () => {
+    const out = render({
+      items: ITEMS,
+      modelValue: ['rtx-4060', 'rtx-5050', 'ddr4'],
+      label: 'Placa de video',
+    })
+    expect(out).toEqual({
+      kind: 'select',
+      label: 'Placa de video',
+      flags: '1110',
+      // Sin `label`, la ficha muestra el `title`.
+      chips: ['RTX 4060', 'RTX 5050', 'DDR4'],
+    })
+  })
+
+  it('con `search` es un buscador que se vacía al elegir', () => {
+    const out = render({ items: ITEMS, modelValue: ['rtx-5050'], search: true })
+    expect(out.kind).toBe('autocomplete')
+    expect(out.flags).toBe('1111')
+    expect(out.chips).toEqual(['RTX 5050'])
   })
 })

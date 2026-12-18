@@ -19,6 +19,15 @@ describe('un chip nunca cede su rótulo', () => {
     expect(readFileSync(resolve(APP, 'assets/css/legacy-vuetify.css'), 'utf8')).toMatch(RULE)
   })
 
+  // Vuetify fija en 1,5rem cada selección de un autocompletar: un chip de dos líneas se salía de
+  // esa caja y pisaba la etiqueta del campo (filtro de placa de /computadoras-usadas-uruguay,
+  // 18/12/2026). La altura fija pasa a ser un mínimo.
+  it('un chip que parte dentro de un autocompletar tiene lugar', () => {
+    expect(readFileSync(resolve(APP, 'assets/css/legacy-vuetify.css'), 'utf8')).toMatch(
+      /:where\(\.v-autocomplete--chips, \.v-combobox--chips\)\s+:where\(\.v-autocomplete__selection, \.v-combobox__selection\) \{\s*height: auto;\s*min-height: 1\.5rem;/
+    )
+  })
+
   it('la auditoría en el navegador mide la misma regla', () => {
     expect(readFileSync(resolve(APP, 'scripts/chip-clip-audit.mjs'), 'utf8')).toMatch(RULE)
   })

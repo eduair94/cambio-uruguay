@@ -17,31 +17,29 @@
       clearable
     />
     <!--
-      Los filtros de lista aceptan varias opciones a la vez (`many`), como «Combustible» en autos:
-      quien busca una notebook Lenovo casi siempre mira también las HP. Vacío es «cualquiera», y lo
-      dice el texto del campo.
+      Los filtros de lista aceptan varias opciones a la vez (`ComputadorasManySelect`), como
+      «Combustible» en autos: quien busca una notebook Lenovo casi siempre mira también las HP.
+      Vacío es «cualquiera», y lo dice el texto del campo.
     -->
-    <VSelect
+    <ComputadorasManySelect
       v-model="draft.tipo"
       :items="tipoItems"
       label="Qué buscás"
       placeholder="Computadoras (todas)"
-      v-bind="many"
       data-testid="filtro-tipo"
     />
-    <VSelect
+    <ComputadorasManySelect
       v-if="(facets.brands?.length ?? 0) > 0 || draft.marcaEquipo.length > 0"
       v-model="draft.marcaEquipo"
       :items="equipmentBrandItems"
       label="Marca del equipo"
       placeholder="Cualquier marca"
-      v-bind="many"
       data-testid="filtro-marca-equipo"
       @update:model-value="draft.linea = []"
     />
     <!-- La línea sólo con una marca elegida, y sólo las de las marcas APLICADAS: sin marca serían
          cien opciones, y con la marca a medio cambiar mostraría las líneas de la anterior. -->
-    <VSelect
+    <ComputadorasManySelect
       v-if="
         draft.marcaEquipo.length > 0 &&
         sameList(draft.marcaEquipo, query.marcaEquipo) &&
@@ -51,24 +49,21 @@
       :items="lineItems"
       label="Línea"
       placeholder="Cualquier línea"
-      v-bind="many"
       data-testid="filtro-linea"
     />
-    <VSelect
+    <ComputadorasManySelect
       v-model="draft.marca"
       :items="brandItems"
       label="Marca del procesador"
       placeholder="Cualquier marca"
-      v-bind="many"
       @update:model-value="draft.familia = []"
     />
-    <VSelect
+    <ComputadorasManySelect
       v-if="(facets.cpuFamilies?.length ?? 0) > 0 || draft.familia.length > 0"
       v-model="draft.familia"
       :items="familyItems"
       label="Familia del procesador"
       placeholder="Cualquier familia"
-      v-bind="many"
       data-testid="filtro-familia"
     />
     <VSelect
@@ -83,14 +78,13 @@
     />
     <!-- Con buscador: son más de cien modelos, y se la busca por el número («5050»). Vale para
          la placa de una notebook y la de una PC, que el aviso nombra igual. -->
-    <VAutocomplete
+    <ComputadorasManySelect
       v-if="(facets.gpuModels?.length ?? 0) > 0 || draft.gpu.length > 0"
       v-model="draft.gpu"
       :items="gpuItems"
       label="Placa de video"
       placeholder="Cualquiera (ej.: RTX 5050)"
-      clear-on-select
-      v-bind="many"
+      search
       data-testid="filtro-placa"
     />
     <VCheckbox
@@ -164,12 +158,11 @@
           hide-details
           data-testid="filtro-evidencia"
         />
-        <VSelect
+        <ComputadorasManySelect
           v-model="draft.ramTipo"
           :items="ramTypeItems"
           label="Tipo de RAM"
           placeholder="Cualquiera"
-          v-bind="many"
         />
         <VSelect
           v-model="draft.discoMin"
@@ -179,12 +172,11 @@
           variant="outlined"
           hide-details
         />
-        <VSelect
+        <ComputadorasManySelect
           v-model="draft.pantalla"
           :items="screenItems"
           label="Pantalla"
           placeholder="Cualquier tamaño"
-          v-bind="many"
         />
         <VSelect
           v-model="draft.vramMin"
@@ -194,12 +186,11 @@
           variant="outlined"
           hide-details
         />
-        <VSelect
+        <ComputadorasManySelect
           v-model="draft.estado"
           :items="conditionItems"
           label="Estado declarado"
           placeholder="Cualquiera"
-          v-bind="many"
         />
         <VSelect
           v-model="draft.vendedor"
@@ -210,12 +201,11 @@
           density="comfortable"
           variant="outlined"
         />
-        <VSelect
+        <ComputadorasManySelect
           v-model="draft.departamento"
           :items="departmentItems"
           label="Departamento"
           placeholder="Todo el país"
-          v-bind="many"
         />
         <VSelect
           v-if="(facets.sources?.length ?? 0) > 1"
@@ -260,7 +250,6 @@
 </template>
 
 <script setup lang="ts">
-import { VAutocomplete } from 'vuetify/components'
 import {
   COMPUTER_CONDITION_LABEL,
   COMPUTER_CPU_YEAR_STEPS,
@@ -296,18 +285,6 @@ const props = withDefaults(
   { mobile: false, open: false, total: null }
 )
 const emit = defineEmits<{ apply: [query: ComputerQuery]; 'update:open': [value: boolean] }>()
-
-/** Lo que comparten los campos de selección múltiple (el patrón de «Combustible» en autos). */
-const many = {
-  multiple: true,
-  chips: true,
-  closableChips: true,
-  clearable: true,
-  persistentPlaceholder: true,
-  density: 'comfortable',
-  variant: 'outlined',
-  hideDetails: true,
-} as const
 
 const text = (value: number | null) => (value == null ? '' : String(value))
 // Los filtros de selección múltiple (`COMPUTER_MULTI_KEYS`) son listas en el borrador y vuelven a
@@ -386,12 +363,17 @@ watch(moreCount, count => {
 })
 
 /*
- * Toda faceta se lee con `?? []`: durante una ventana de despliegue el navegador puede tener el JS
+ * Cada opción lleva `title` (lo que se lee en la lista, con su conteo) y `label` (el nombre solo,
+ * que es lo que muestra la ficha de lo elegido). Toda faceta se lee con `?? []`: durante una ventana de despliegue el navegador puede tener el JS
  * nuevo y la API contestar el JSON viejo, sin la faceta recién agregada (medido en autos con
  * `bodies`: el panel no abría y no había error).
  */
 const facet = (rows: ComputerFacet[] | undefined) =>
-  (rows ?? []).map(row => ({ title: `${row.label} (${row.count})`, value: row.value }))
+  (rows ?? []).map(row => ({
+    title: `${row.label} (${row.count})`,
+    value: row.value,
+    label: row.label,
+  }))
 const kindCount = (kind: string) => props.facets.kinds?.find(row => row.value === kind)?.count
 
 /** El tipo en dos grupos (computadoras y piezas). Sin nada elegido es la vista por defecto, las
@@ -400,7 +382,7 @@ const tipoItems = computed(() => {
   const withCount = (kind: string) => {
     const count = kindCount(kind)
     const label = COMPUTER_KIND_LABEL[kind as keyof typeof COMPUTER_KIND_LABEL] ?? kind
-    return { title: count != null ? `${label} (${count})` : label, value: kind }
+    return { title: count != null ? `${label} (${count})` : label, value: kind, label }
   }
   return [
     ...COMPUTER_MACHINE_KINDS.map(withCount),

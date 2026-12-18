@@ -263,6 +263,15 @@ con alternativas; la pantalla, un `$or` de rangos: entre 14,5″ y 15″ hay un 
 («HP o Lenovo»); su cruz lo saca entero y el panel es donde se quita una sola. Los mínimos (RAM,
 disco, memoria de video, año del procesador, días) no son listas: un mínimo ya incluye lo de arriba.
 
+En el panel los diez usan un solo control, `components/computadoras/ManySelect.vue` (un `VSelect`
+múltiple con fichas; con `search`, un `VAutocomplete`). La lista muestra cada opción con su conteo
+(«RTX 4060 (35)») y la ficha de lo elegido el nombre solo (`label` de cada ítem): en escritorio, al
+lado del riel de anuncios, la columna de filtros mide unos 205 px y con el conteo cada ficha partía
+en dos líneas. Una ficha que igual parte (un nombre largo) necesita su lugar: Vuetify fija en 1,5rem
+la selección de un autocompletar y la ficha de dos líneas pisaba la etiqueta del campo; la regla que
+lo corrige es global (`assets/css/legacy-vuetify.css`, la vigila `chipNeverShrinks.test.ts`). La
+prueba de navegador no carga anuncios, así que angosta el campo a mano para medirlo.
+
 **Placa de video.** El control viejo filtraba por `gpuSlug`, la identidad de PIEZA, que una placa
 de notebook no tiene (una RTX 3050 de notebook no es la de escritorio): no se podía filtrar una
 notebook por su placa. Cada fila lleva ahora `gpuModel` (`gpuModelSlug` en
