@@ -1,21 +1,25 @@
 // Fecha y lugar de cobro de las prestaciones del BPS.
 //
-// Verificado el 2026-12-02 contra las páginas y los PDF oficiales del BPS (BPS_COBRO_SOURCES).
+// Verificado el 2026-12-18 contra las páginas y los PDF oficiales del BPS (BPS_COBRO_SOURCES).
 //
 // Las fechas de un mes vencen el 1.º del siguiente: viven sólo en BPS_MONTH_CALENDARS y la página
-// las muestra sólo durante su mes. Un mes sin cargar manda al calendario oficial.
+// las muestra durante su mes y el anterior. Un mes sin cargar manda al calendario oficial.
 //
 // Módulo PURO (sin Vue/Nuxt, imports relativos) para que vitest lo cargue en Node.
 
 import type { FaqItem } from './faqAnswers'
 
 /** Fecha de la última verificación contra las páginas del BPS. */
-export const BPS_COBRO_VERIFIED_AT = '2026-12-02'
+export const BPS_COBRO_VERIFIED_AT = '2026-12-18'
 
 export interface BpsSourceLink {
   label: string
   url: string
 }
+
+/** La resolución del Directorio con las fechas de pago de todo 2027 (24/11/2026). */
+const BPS_RD_2027_URL =
+  'https://www.bps.gub.uy/24848/rd-40-56-2026----fechas-de-pagos-de-pasividades-periodo-enero---diciembre-2027.html'
 
 export const BPS_COBRO_SOURCES: readonly BpsSourceLink[] = Object.freeze([
   {
@@ -33,6 +37,10 @@ export const BPS_COBRO_SOURCES: readonly BpsSourceLink[] = Object.freeze([
   {
     label: 'BPS — R.D. 37-3/2025, fechas de pago de pasividades y activos de 2026 (PDF)',
     url: 'https://www.bps.gub.uy/bps/file/23695/1/37-3-2025---fechas-de-pago-de-pasividades-y-activos-periodo-enero---diciembre-2026.pdf',
+  },
+  {
+    label: 'BPS — R.D. 40-56/2026, fechas de pago de pasividades y activos de 2027 (PDF)',
+    url: BPS_RD_2027_URL,
   },
 ])
 
@@ -56,6 +64,89 @@ export interface BpsMonthCalendar {
   paysFor: string
   rows: readonly BpsPaymentRow[]
   sources: readonly BpsSourceLink[]
+}
+
+/** Una fila de la R.D. 40-56/2026: día de banco y los tres períodos presenciales, DD de su mes. */
+type BpsRdRow = readonly [banco: number, red: Span, sede: Span, giras: Span]
+type Span = readonly [number, number]
+
+/** La tabla de la R.D. 40-56/2026, mes por mes (enero = índice 0). */
+const BPS_RD_2027: readonly BpsRdRow[] = [
+  [5, [5, 20], [5, 20], [5, 13]],
+  [2, [3, 17], [2, 17], [3, 5]],
+  [2, [3, 18], [2, 18], [3, 5]],
+  [2, [5, 21], [2, 21], [6, 8]],
+  [4, [5, 19], [4, 19], [5, 7]],
+  [2, [3, 21], [2, 21], [3, 8]],
+  [2, [5, 21], [2, 21], [6, 8]],
+  [3, [4, 19], [3, 19], [4, 6]],
+  [2, [3, 21], [2, 21], [3, 8]],
+  [4, [5, 20], [4, 20], [5, 7]],
+  [3, [4, 18], [3, 18], [4, 9]],
+  [2, [3, 22], [2, 22], [3, 8]],
+]
+
+const MONTH_NAMES = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'setiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+] as const
+
+/** Los doce meses de 2027 de la R.D.; construcción y trabajo a domicilio no están en ella. */
+function bps2027Calendars(): BpsMonthCalendar[] {
+  return BPS_RD_2027.map(([banco, red, sede, giras], index) => {
+    const month = `2027-${String(index + 1).padStart(2, '0')}`
+    const day = (n: number) => `${month}-${String(n).padStart(2, '0')}`
+    return {
+      month,
+      label: `${MONTH_NAMES[index]} de 2027`,
+      paysFor: index === 0 ? 'diciembre de 2026' : `${MONTH_NAMES[index - 1]} de 2027`,
+      rows: [
+        {
+          id: 'banco',
+          how: 'Banco o dinero electrónico',
+          who: 'Pasivos y activos, en todo el país; incluye la tarjeta de asignaciones con beneficio de IVA',
+          from: day(banco),
+          to: null,
+        },
+        {
+          id: 'red',
+          how: 'Locales de la red de cobranza',
+          // Nota (**) de la R.D.: en enero El Dorado arranca un día después que las demás redes.
+          who:
+            index === 0
+              ? 'Pasivos y activos, en Montevideo y el interior; los supermercados El Dorado empiezan el 6'
+              : 'Pasivos y activos, en Montevideo y el interior',
+          from: day(red[0]),
+          to: day(red[1]),
+        },
+        {
+          id: 'sede',
+          how: 'Oficinas centrales del BPS',
+          who: 'Pasivos y activos, en Montevideo',
+          from: day(sede[0]),
+          to: day(sede[1]),
+        },
+        {
+          id: 'giras',
+          how: 'Giras de pago del BPS',
+          who: 'Pasivos, en el interior',
+          from: day(giras[0]),
+          to: day(giras[1]),
+        },
+      ],
+      sources: [{ label: 'R.D. 40-56/2026 del Directorio del BPS', url: BPS_RD_2027_URL }],
+    }
+  })
 }
 
 export const BPS_MONTH_CALENDARS: readonly BpsMonthCalendar[] = Object.freeze([
@@ -126,12 +217,33 @@ export const BPS_MONTH_CALENDARS: readonly BpsMonthCalendar[] = Object.freeze([
       },
     ],
   },
+  ...bps2027Calendars(),
 ])
+
+/** El mes de `now` en Uruguay, YYYY-MM. */
+function uruguayMonth(now: Date): string {
+  return now.toLocaleDateString('en-CA', { timeZone: 'America/Montevideo' }).slice(0, 7)
+}
 
 /** El calendario del mes de `now` en Uruguay, o null si ese mes no está cargado. */
 export function bpsCalendarFor(now: Date): BpsMonthCalendar | null {
-  const month = now.toLocaleDateString('en-CA', { timeZone: 'America/Montevideo' }).slice(0, 7)
+  const month = uruguayMonth(now)
   return BPS_MONTH_CALENDARS.find(calendar => calendar.month === month) ?? null
+}
+
+/** El calendario del mes siguiente al de `now` en Uruguay, o null si no está cargado. */
+export function bpsNextCalendarFor(now: Date): BpsMonthCalendar | null {
+  const [year, month] = uruguayMonth(now).split('-').map(Number) as [number, number]
+  const next = month === 12 ? `${year + 1}-01` : `${year}-${String(month + 1).padStart(2, '0')}`
+  return BPS_MONTH_CALENDARS.find(calendar => calendar.month === next) ?? null
+}
+
+/** Los meses cargados de `year` que todavía no terminaron en Uruguay, para la tabla del año. */
+export function bpsYearCalendars(now: Date, year: number): BpsMonthCalendar[] {
+  const current = uruguayMonth(now)
+  return BPS_MONTH_CALENDARS.filter(
+    calendar => calendar.month.startsWith(`${year}-`) && calendar.month >= current
+  )
 }
 
 /** «2 de diciembre» o «Del 3 al 21 de diciembre»; las dos puntas caen en el mismo mes. */

@@ -11,7 +11,9 @@ import {
   BPS_NETWORKS_MONTEVIDEO,
   BPS_REQUIRED_DOCUMENTS,
   bpsCalendarFor,
+  bpsNextCalendarFor,
   bpsPaymentRange,
+  bpsYearCalendars,
   cobroSmsHref,
   cobroSmsText,
 } from '../../utils/bpsPaymentDates'
@@ -85,7 +87,7 @@ describe('el catálogo de cobro del BPS', () => {
       expect(source.url).toMatch(/^https:\/\/www\.bps\.gub\.uy\//)
       expect(source.label.length).toBeGreaterThan(5)
     }
-    expect(BPS_COBRO_VERIFIED_AT).toBe('2026-12-02')
+    expect(BPS_COBRO_VERIFIED_AT).toBe('2026-12-18')
   })
 
   it('el FAQ contesta con texto propio y sin ids repetidos', () => {
@@ -117,7 +119,39 @@ describe('el calendario del mes', () => {
     expect(bpsCalendarFor(new Date('2026-12-01T02:59:00Z'))).toBeNull()
     expect(bpsCalendarFor(new Date('2026-12-01T03:01:00Z'))?.month).toBe('2026-12')
     expect(bpsCalendarFor(new Date('2027-01-01T02:59:00Z'))?.month).toBe('2026-12')
-    expect(bpsCalendarFor(new Date('2027-01-01T03:01:00Z'))).toBeNull()
+    expect(bpsCalendarFor(new Date('2027-01-01T03:01:00Z'))?.month).toBe('2027-01')
+    expect(bpsCalendarFor(new Date('2028-01-01T03:01:00Z'))).toBeNull()
+  })
+
+  it('el mes siguiente se adelanta apenas está cargado, también al cambiar de año', () => {
+    expect(bpsNextCalendarFor(new Date('2026-12-18T15:00:00Z'))?.month).toBe('2027-01')
+    expect(bpsNextCalendarFor(new Date('2027-06-10T15:00:00Z'))?.month).toBe('2027-07')
+    expect(bpsNextCalendarFor(new Date('2027-12-10T15:00:00Z'))).toBeNull()
+  })
+
+  // R.D. 40-56/2026: el pago de enero va al banco el 5, no entre el 2 y el 4 como en 2026.
+  it('2027 copia la R.D. 40-56/2026', () => {
+    const enero = bpsCalendarFor(new Date('2027-01-10T15:00:00Z'))
+    expect(enero?.paysFor).toBe('diciembre de 2026')
+    expect(enero?.rows.map(r => [r.id, r.from, r.to])).toEqual([
+      ['banco', '2027-01-05', null],
+      ['red', '2027-01-05', '2027-01-20'],
+      ['sede', '2027-01-05', '2027-01-20'],
+      ['giras', '2027-01-05', '2027-01-13'],
+    ])
+    const diciembre = bpsCalendarFor(new Date('2027-12-10T15:00:00Z'))
+    expect(diciembre?.paysFor).toBe('noviembre de 2027')
+    expect(diciembre?.rows.find(r => r.id === 'red')).toMatchObject({
+      from: '2027-12-03',
+      to: '2027-12-22',
+    })
+  })
+
+  it('la tabla del año lista los meses que faltan', () => {
+    expect(bpsYearCalendars(new Date('2026-12-18T15:00:00Z'), 2027)).toHaveLength(12)
+    const desdeJunio = bpsYearCalendars(new Date('2027-06-10T15:00:00Z'), 2027)
+    expect(desdeJunio.map(m => m.month)[0]).toBe('2027-06')
+    expect(desdeJunio).toHaveLength(7)
   })
 
   it('cada fila cae en su mes, en orden, y cada fuente es del BPS', () => {

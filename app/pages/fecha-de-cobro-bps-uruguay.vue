@@ -19,41 +19,57 @@
       reglas que no cambian de un mes al otro.
     </p>
 
-    <!-- El calendario del mes: sólo durante su mes -->
+    <!-- El calendario del mes, y el del mes que viene apenas está cargado -->
     <section class="mb-6" data-testid="bps-calendario">
-      <template v-if="calendar">
-        <h2 class="text-h6 font-weight-bold mb-2">Cuándo paga el BPS en {{ calendar.label }}</h2>
-        <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
-          Lo de pasivos y activos es el pago que corresponde a {{ calendar.paysFor }}. Donde hay dos
-          fechas, la segunda es el último día en que queda habilitado el cobro.
-        </p>
-        <VTable class="cu-mobile-cards mb-3">
-          <thead>
-            <tr>
-              <th scope="col">Cómo cobrás</th>
-              <th scope="col">Para quién</th>
-              <th scope="col">Cuándo</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in calendar.rows" :key="row.id">
-              <td data-label="" class="font-weight-medium">{{ row.how }}</td>
-              <td data-label="Para quién" class="cu-cell-prose">{{ row.who }}</td>
-              <td data-label="Cuándo" class="font-weight-bold">{{ bpsPaymentRange(row) }}</td>
-            </tr>
-          </tbody>
-        </VTable>
-        <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
-          El BPS llama «empresas contratistas» a la red de cobranza. Estos son sus calendarios
-          oficiales del mes, en PDF:
-        </p>
-        <ul class="sources">
-          <li v-for="src in calendar.sources" :key="src.url">
-            <a :href="src.url" target="_blank" rel="noopener noreferrer" class="cu-link">
-              {{ src.label }}
-            </a>
-          </li>
-        </ul>
+      <template v-if="calendars.length">
+        <div v-for="(month, index) in calendars" :key="month.month" :class="{ 'mt-6': index > 0 }">
+          <h2 class="text-h6 font-weight-bold mb-2">Cuándo paga el BPS en {{ month.label }}</h2>
+          <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+            Lo de pasivos y activos es el pago que corresponde a {{ month.paysFor }}. Donde hay dos
+            fechas, la segunda es el último día en que queda habilitado el cobro.
+          </p>
+          <VTable class="cu-mobile-cards mb-3">
+            <thead>
+              <tr>
+                <th scope="col">Cómo cobrás</th>
+                <th scope="col">Para quién</th>
+                <th scope="col">Cuándo</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in month.rows" :key="row.id">
+                <td data-label="" class="font-weight-medium">{{ row.how }}</td>
+                <td data-label="Para quién" class="cu-cell-prose">{{ row.who }}</td>
+                <td data-label="Cuándo" class="font-weight-bold">{{ bpsPaymentRange(row) }}</td>
+              </tr>
+            </tbody>
+          </VTable>
+          <p
+            v-if="!month.rows.some(row => row.id === 'construccion')"
+            class="text-body-2 text-medium-emphasis mb-2"
+            style="max-width: 68ch"
+          >
+            Construcción y trabajo a domicilio tienen calendario propio, que el BPS publica cerca de
+            cada mes en su
+            <a
+              href="https://www.bps.gub.uy/22437/calendario-de-cobros.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="cu-link"
+              >calendario de cobros</a
+            >.
+          </p>
+          <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
+            El BPS llama «empresas contratistas» a la red de cobranza. Fuente oficial, en PDF:
+          </p>
+          <ul class="sources">
+            <li v-for="src in month.sources" :key="src.url">
+              <a :href="src.url" target="_blank" rel="noopener noreferrer" class="cu-link">
+                {{ src.label }}
+              </a>
+            </li>
+          </ul>
+        </div>
       </template>
       <template v-else>
         <h2 class="text-h6 font-weight-bold mb-2">Las fechas de este mes</h2>
@@ -69,6 +85,39 @@
           de abril, que se adelantó al 30 de marzo.
         </p>
       </template>
+    </section>
+
+    <!-- El año entero, de la resolución del Directorio: lo que se busca para planificar -->
+    <section v-if="year.length > 1" class="mb-6" data-testid="bps-calendario-anual">
+      <h2 class="text-h6 font-weight-bold mb-2">Las fechas de cobro del BPS en {{ YEAR }}</h2>
+      <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 68ch">
+        El Directorio del BPS aprobó el 24 de noviembre de 2026 las fechas de pago de pasivos y
+        activos de todo {{ YEAR }} (R.D. 40-56/2026). Por banco o dinero electrónico se cobra el día
+        indicado; en persona, dentro del período.
+      </p>
+      <div class="table-wrap mb-2">
+        <VTable density="comfortable" class="cu-mobile-cards">
+          <thead>
+            <tr>
+              <th scope="col">Mes de cobro</th>
+              <th scope="col">Banco</th>
+              <th scope="col">Red de cobranza</th>
+              <th scope="col">Oficinas centrales</th>
+              <th scope="col">Giras del interior</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="month in year" :key="month.month">
+              <td data-label="" class="font-weight-medium text-capitalize">
+                {{ month.label.replace(` de ${YEAR}`, '') }}
+              </td>
+              <td v-for="id in YEAR_COLUMNS" :key="id" :data-label="YEAR_LABELS[id]">
+                {{ rangeOf(month, id) }}
+              </td>
+            </tr>
+          </tbody>
+        </VTable>
+      </div>
     </section>
 
     <!-- El SMS, que es la vía más rápida -->
@@ -207,8 +256,8 @@
 
     <h2 class="text-h6 font-weight-bold mt-8 mb-2">De dónde sale esto</h2>
     <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 68ch">
-      Todo lo de arriba está contrastado contra el propio BPS. Última lectura: {{ verifiedAt }}. Las
-      fechas se muestran sólo durante el mes al que corresponden.
+      Todo lo de arriba está contrastado contra el propio BPS. Última lectura: {{ verifiedAt }}.
+      Cada mes se muestra hasta que termina.
     </p>
     <ul class="sources mb-6">
       <li v-for="src in BPS_COBRO_SOURCES" :key="src.url">
@@ -242,6 +291,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import type { BpsMonthCalendar } from '~/utils/bpsPaymentDates'
 import type { FaqItem } from '~/utils/faqAnswers'
 import {
   BPS_COBRO_FAQ,
@@ -253,7 +303,9 @@ import {
   BPS_NETWORKS_MONTEVIDEO,
   BPS_REQUIRED_DOCUMENTS,
   bpsCalendarFor,
+  bpsNextCalendarFor,
   bpsPaymentRange,
+  bpsYearCalendars,
   cobroSmsHref,
   cobroSmsText,
 } from '~/utils/bpsPaymentDates'
@@ -262,7 +314,26 @@ const localePath = useLocalePath()
 
 // El instante viaja en el payload: servidor y navegador eligen el mismo mes al hidratar.
 const now = useState('bps-cobro-now', () => Date.now())
-const calendar = computed(() => bpsCalendarFor(new Date(now.value)))
+const calendars = computed(() =>
+  [bpsCalendarFor(new Date(now.value)), bpsNextCalendarFor(new Date(now.value))].filter(
+    (month): month is BpsMonthCalendar => month !== null
+  )
+)
+
+const YEAR = 2027
+const year = computed(() => bpsYearCalendars(new Date(now.value), YEAR))
+const YEAR_COLUMNS = ['banco', 'red', 'sede', 'giras'] as const
+const YEAR_LABELS: Record<(typeof YEAR_COLUMNS)[number], string> = {
+  banco: 'Banco',
+  red: 'Red de cobranza',
+  sede: 'Oficinas centrales',
+  giras: 'Giras del interior',
+}
+/** «5 de enero» o «Del 5 al 20 de enero»; una raya si el mes no trae esa forma de cobro. */
+function rangeOf(month: BpsMonthCalendar, id: string): string {
+  const row = month.rows.find(r => r.id === id)
+  return row ? bpsPaymentRange(row) : '—'
+}
 
 const cedula = ref('')
 const smsText = computed(() => cobroSmsText(cedula.value))
