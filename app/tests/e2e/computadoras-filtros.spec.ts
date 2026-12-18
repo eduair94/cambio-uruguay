@@ -239,6 +239,11 @@ test('several options per filter, the card of a notebook and the performance sor
   await pickOption(page, /HP \(2\)/)
   await pickOption(page, /Lenovo \(2\)/)
   await closeMenu(page)
+  // The list shows each option with its count; the chip of what was picked, the name alone.
+  await expect(page.locator('[data-testid="filtro-marca-equipo"]:visible .v-chip')).toHaveText([
+    'HP',
+    'Lenovo',
+  ])
   await shot(page, 'desktop-two-brands-draft')
   await apply.click()
   await expect(page).toHaveURL(/marcaEquipo=HP(?:,|%2C)Lenovo/)
@@ -269,6 +274,29 @@ test('several options per filter, the card of a notebook and the performance sor
   await expect(page).toHaveURL(/gpu=rtx-4060(?:,|%2C)rtx-5050/)
   await expect(results).toContainText('3 avisos')
   await expect(chips).toContainText('RTX 4060 o RTX 5050')
+
+  // Beside the ad rail (which this build does not load) the filter column is about 205px wide and
+  // a chip has to wrap. Vuetify fixes an autocomplete's selection at 1.5rem, so the wrapped chip
+  // used to spill out of it and sit on the field's label: narrow the field and measure.
+  await page.addStyleTag({ content: '[data-testid="filtro-placa"] { max-width: 150px; }' })
+  const boxes = await gpu.evaluate(field =>
+    [...field.querySelectorAll('.v-autocomplete__selection')].map(selection => {
+      const outer = selection.getBoundingClientRect()
+      const chip = selection.querySelector('.v-chip')!.getBoundingClientRect()
+      return {
+        height: Math.round(chip.height),
+        above: Math.round(outer.top - chip.top),
+        below: Math.round(chip.bottom - outer.bottom),
+      }
+    })
+  )
+  expect(boxes).toHaveLength(2)
+  for (const box of boxes) {
+    expect(box.height, 'the chip wraps in the narrow field').toBeGreaterThan(30)
+    expect(box.above, 'the chip stays inside its selection').toBeLessThanOrEqual(1)
+    expect(box.below, 'the chip stays inside its selection').toBeLessThanOrEqual(1)
+  }
+  await shot(page, 'desktop-narrow-card-field')
 
   // Best to worst by the index of each advert; the one without an index stays, at the end.
   await page.getByTestId('car-active-clear').click()

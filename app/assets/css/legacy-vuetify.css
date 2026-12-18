@@ -551,6 +551,21 @@
   white-space: nowrap;
 }
 
+/* A chip that wraps inside a field needs the room too.
+ *
+ * Vuetify fixes each selection of an autocomplete or a combobox at `height: 1.5rem` (a select has
+ * no such rule) and centres the chip in it. Chips may wrap (above), so a two-line chip in a narrow
+ * field spilled out of that box and sat on the field's own label («RTX 4060 (35)» in the 205px
+ * filter column of /computadoras-usadas-uruguay beside the ad rail, 2026-12-18). The fixed
+ * height becomes a minimum, so a one-line chip keeps its exact place.
+ * tests/unit/chipNeverShrinks.test.ts keeps the rule here.
+ */
+:where(.v-autocomplete--chips, .v-combobox--chips)
+  :where(.v-autocomplete__selection, .v-combobox__selection) {
+  height: auto;
+  min-height: 1.5rem;
+}
+
 /* ───────────────────────────────────────────────────────────────────────────
  * A call to action whose label may take two lines (the closing buttons of the guides and
  * of CasasComparativa): a 44px touch floor, room above and below a wrapped label, never

@@ -175,8 +175,22 @@ describe('components/computadoras: la tarjeta, los filtros y el desglose', () =>
   })
 
   it('los filtros de lista dejan elegir varias opciones, y la placa se busca escribiendo', () => {
-    // Un solo objeto de props para todos (`many`): el que se agregue sin él vuelve a ser de a uno.
-    expect(filtersSrc).toMatch(/const many = \{\s*multiple: true,/)
+    // Un solo componente para todos (`ComputadorasManySelect`): el que se agregue como VSelect
+    // suelto vuelve a ser de a uno, y a mostrar el conteo en la ficha.
+    const many = read('components/computadoras/ManySelect.vue')
+    for (const prop of [
+      'multiple',
+      'chips',
+      'closable-chips',
+      'clearable',
+      'persistent-placeholder',
+    ])
+      expect(many, prop).toMatch(new RegExp(`\\n\\s+${prop}\\n`))
+    expect(many).toContain(':is="search ? VAutocomplete : VSelect"')
+    // La ficha lleva el nombre solo: el conteo queda en la lista.
+    expect(many).toMatch(
+      /<template #chip="\{ item, props: chip \}">\s*<VChip v-bind="chip" :text="item\.label \?\? item\.title" \/>/
+    )
     for (const field of [
       'tipo',
       'marcaEquipo',
@@ -189,10 +203,14 @@ describe('components/computadoras: la tarjeta, los filtros y el desglose', () =>
       'estado',
       'departamento',
     ]) {
-      const control = filtersSrc.slice(filtersSrc.indexOf(`v-model="draft.${field}"`))
-      expect(control.slice(0, control.indexOf('/>')), field).toContain('v-bind="many"')
+      const at = filtersSrc.indexOf(`v-model="draft.${field}"`)
+      const tag = filtersSrc.slice(filtersSrc.lastIndexOf('<', at), at)
+      expect(tag, field).toMatch(/^<ComputadorasManySelect\b/)
     }
-    expect(filtersSrc).toMatch(/<VAutocomplete[\s\S]{0,200}v-model="draft\.gpu"/)
+    const placa = filtersSrc.slice(filtersSrc.indexOf('v-model="draft.gpu"'))
+    expect(placa.slice(0, placa.indexOf('/>'))).toMatch(/\n\s+search\n/)
+    // Cada opción trae su nombre solo, para la ficha.
+    expect(filtersSrc).toContain('label: row.label,')
     // Lo que se elige en la lista vuelve a la URL como texto con comas, para todas las claves.
     expect(filtersSrc).toContain('COMPUTER_MULTI_KEYS.map(')
   })
