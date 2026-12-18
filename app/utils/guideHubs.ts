@@ -1242,6 +1242,7 @@ export const guideHubs: readonly GuideHub[] = [
       'licencia-y-salario-vacacional-uruguay',
       'me-certifique-subsidio-por-enfermedad-uruguay',
       'despido-y-liquidacion-uruguay',
+      'despido-por-embarazo-uruguay',
       'trabajo-en-negro-uruguay',
       'acoso-laboral-uruguay',
       'como-funciona-el-irpf-uruguay',

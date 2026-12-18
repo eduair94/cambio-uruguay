@@ -252,6 +252,14 @@
             trabajo zafral o de temporada </NuxtLink
           >.
         </p>
+        <p class="text-body-2 mt-3 mb-0">
+          Y al revés, hay un despido que cuesta más que todo lo de arriba: el de una trabajadora
+          embarazada o recién vuelta de la licencia, que paga seis meses de sueldo además de la
+          común, y los paga incluso cuando la común no corresponde. Está en
+          <NuxtLink :to="localePath('/guias/despido-por-embarazo-uruguay')" class="cu-link">
+            despido por embarazo</NuxtLink
+          >.
+        </p>
       </VCard>
     </section>
 

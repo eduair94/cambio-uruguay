@@ -193,6 +193,14 @@
           </VCard>
         </VCol>
       </VRow>
+      <p class="text-body-2 text-medium-emphasis mt-5 mb-0" style="max-width: 68ch">
+        La vuelta también está protegida: si a la madre la despiden embarazada o al volver, la
+        empresa paga seis meses de sueldo además de la indemnización común, y al padre, tres meses
+        si lo despiden antes de los 30 días de su reintegro. Cuándo corre y cómo reclamarlo, en
+        <NuxtLink :to="localePath('/guias/despido-por-embarazo-uruguay')" class="cu-link">
+          despido por embarazo</NuxtLink
+        >.
+      </p>
     </section>
 
     <!-- Casos especiales -->
