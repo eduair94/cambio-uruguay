@@ -62,9 +62,25 @@
           <div class="result-grid">
             <div class="result-box cu-keep-together" aria-live="polite" data-testid="ui-result">
               <div class="text-overline text-grey">Resultado</div>
-              <div class="text-h4 font-weight-bold text-primary">
-                <template v-if="mode === 'uiToPesos'">{{ formatUYU(result) }}</template>
-                <template v-else>{{ formatNumber(result, 2) }} UI</template>
+              <!-- «Copiar» al lado de la cifra (18/12/2026): en Clarity la gente toca el resultado y
+                   lo selecciona para llevárselo a un contrato o a una planilla (12-15: culrml/keqt5a
+                   toca «UYU ▫,▫▫», 18in88g/1dobuut lo selecciona). Copia el número sin símbolo. -->
+              <div class="d-flex align-center flex-wrap ga-3">
+                <div class="text-h4 font-weight-bold text-primary">
+                  <template v-if="mode === 'uiToPesos'">{{ formatUYU(result) }}</template>
+                  <template v-else>{{ formatNumber(result, 2) }} UI</template>
+                </div>
+                <VBtn
+                  data-testid="ui-result-copy"
+                  variant="tonal"
+                  color="primary"
+                  size="small"
+                  :prepend-icon="copied ? 'mdi-check' : 'mdi-content-copy'"
+                  :disabled="!result"
+                  @click="copyResult"
+                >
+                  {{ copied ? 'Copiado' : 'Copiar' }}
+                </VBtn>
               </div>
             </div>
           </div>
@@ -152,7 +168,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { ExchangeRate } from '~/types/api'
 import { round } from '~/utils/calculators'
 import { formatNumber, formatUYU } from '~/utils/format'
@@ -198,6 +214,30 @@ const result = computed(() => {
     ? round((amount.value || 0) * v)
     : round((amount.value || 0) / v, 2)
 })
+
+/** Lo que va al portapapeles: el número tal como se lee en Uruguay, sin «$» ni «UI». */
+const resultText = computed(() => formatNumber(result.value, 2))
+
+const track = useTrack()
+const copied = ref(false)
+let copiedTimer: ReturnType<typeof setTimeout> | undefined
+
+async function copyResult() {
+  try {
+    await navigator.clipboard.writeText(resultText.value)
+  } catch {
+    // sin portapapeles (contexto inseguro, permiso negado) la cifra sigue seleccionable
+    return
+  }
+  copied.value = true
+  track('result_copy', { tool: 'conversor-unidad-indexada', direction: mode.value })
+  clearTimeout(copiedTimer)
+  copiedTimer = setTimeout(() => (copied.value = false), 2000)
+}
+
+// Otra cifra en pantalla: el «Copiado» ya no habla de ella.
+watch([result, mode], () => (copied.value = false))
+onBeforeUnmount(() => clearTimeout(copiedTimer))
 
 const equivalences = computed(() =>
   live.value ? equivalenceTable(EQUIVALENCE_AMOUNTS['unidad-indexada'] ?? [], live.value.value) : []

@@ -101,11 +101,33 @@
               :items="yearItems"
               :disabled="!yearItems.length"
               :loading="marketLoading"
-              :label="marketLoading ? 'Cargando años…' : 'Año'"
+              :label="marketLoading ? 'Cargando años…' : marketMissing ? 'Año (sin datos)' : 'Año'"
               density="comfortable"
               variant="outlined"
               hide-details
             />
+            <!-- Un modelo con pocos avisos no tiene foto de mercado (`/api/cars/market/<modelo>`
+                 contesta 404) y el campo Año quedaba deshabilitado sin decir por qué: en Clarity
+                 (33ywfa/80nesz, 16/12) una persona elige Mitsubishi Triton y toca «Tipo de
+                 vehículo» y «Elegí marca, modelo y año» con furor hasta pasarse a «Sé el valor». -->
+            <VAlert
+              v-if="marketMissing"
+              type="info"
+              variant="tonal"
+              density="compact"
+              data-testid="patente-no-market"
+            >
+              Hay muy pocos avisos de este modelo para estimar su valor. Elegí otro modelo o
+              <VBtn
+                variant="text"
+                density="compact"
+                color="primary"
+                class="px-1 text-none"
+                @click="mode = 'valor'"
+              >
+                poné el valor
+              </VBtn>
+            </VAlert>
           </template>
 
           <VTextField
@@ -204,7 +226,9 @@
           <p class="text-body-1 mb-0">
             {{
               mode === 'mercado' && canEstimate
-                ? 'Elegí marca, modelo y año: usamos la mediana de los avisos de hoy como valor.'
+                ? marketMissing
+                  ? 'Ese modelo no tiene avisos suficientes: elegí otro o poné el valor del vehículo.'
+                  : 'Elegí marca, modelo y año: usamos la mediana de los avisos de hoy como valor.'
                 : 'Poné el valor del vehículo para ver la patente.'
             }}
           </p>
@@ -572,6 +596,10 @@ const modelItems = computed(() =>
 )
 const market = computed(() => (marketLoading.value ? null : (marketData.value?.market ?? null)))
 const yearItems = computed(() => (market.value ? carValuationYears(market.value) : []))
+/** Modelo elegido y ya leído, pero sin ningún año con mediana: no hay con qué estimar. */
+const marketMissing = computed(
+  () => Boolean(marketModel.value) && !marketLoading.value && !yearItems.value.length
+)
 const marketRow = computed(
   () => market.value?.years.find(row => row.year === marketYear.value) ?? null
 )
