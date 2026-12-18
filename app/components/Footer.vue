@@ -80,8 +80,8 @@
               v-for="link in socialLinks"
               :key="link.key"
               v-bind="link.to ? { to: localePath(link.to) } : linkAttrs(link.href)"
-              :aria-label="$t(link.labelKey)"
-              :title="$t(link.labelKey)"
+              :aria-label="socialLabel(link)"
+              :title="socialLabel(link)"
               icon
               size="small"
               variant="text"
@@ -214,6 +214,7 @@
 import { NAV_SECTIONS } from '~/utils/siteNav'
 import { footerSections as pickFooterSections, type FooterSection } from '~/utils/footerNav'
 import { sitePagesPath } from '~/utils/sitePages'
+import { YOUTUBE_CHANNEL_URL } from '~/utils/organizationProfiles'
 import { createSpaLinkHandler } from '~/utils/spaLinks'
 import { siteFeedbackMessages } from '~/utils/siteFeedbackMessages'
 
@@ -236,7 +237,19 @@ const linkAttrs = (href?: string) => ({
 
 // The "connect with us" cluster. Internal entries carry `to`; external ones
 // carry `href`. Order runs share-adjacent (API, dev channels) → social reach.
-const socialLinks = [
+// A name that reads the same in every language carries a literal `label` instead of a `labelKey`:
+// a message key has to exist in all 41 locale files, and machine translation renames brands
+// ("Discord" came back as "Discorde" in French).
+type SocialLink = {
+  key: string
+  icon: string
+  to?: string
+  href?: string
+  label?: string
+  labelKey?: string
+}
+const socialLabel = (link: SocialLink) => link.label ?? t(link.labelKey!)
+const socialLinks: readonly SocialLink[] = [
   { key: 'api', to: '/desarrolladores', labelKey: 'dev.title', icon: 'mdi-api' },
   {
     key: 'twitter',
@@ -264,6 +277,7 @@ const socialLinks = [
     labelKey: 'siguenos.linkedin',
     icon: 'mdi-linkedin',
   },
+  { key: 'youtube', href: YOUTUBE_CHANNEL_URL, label: 'YouTube', icon: 'mdi-youtube' },
   {
     key: 'medium',
     href: 'https://medium.com/@cambio-uruguay',
@@ -276,7 +290,7 @@ const socialLinks = [
     labelKey: 'siguenos.kofi',
     icon: 'mdi-heart',
   },
-] as const
+]
 
 // The directory folds on phones (see the template). `compact` starts false so the server and the
 // first client render agree; the media query decides after mount and follows a rotation.
