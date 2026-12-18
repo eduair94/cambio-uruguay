@@ -3,6 +3,7 @@ import path from "path";
 import { describe, expect, it } from "vitest";
 import { buildComputerCatalog, readListings } from "../../classes/computadoras/catalog";
 import { opportunityOf, type OpportunityInput } from "../../classes/computadoras/opportunity";
+import { createPhotoAsker, type PhotoAsk } from "../../classes/computadoras/photos/ask";
 import { digitsHeld, driveCapacity, photoSpecsOf, ramCapacity } from "../../classes/computadoras/photos/evidence";
 import { buildPhotoQueue, nextPhotoTry, photoNeed, photoSig } from "../../classes/computadoras/photos/queue";
 import { COMPUTER_PHOTOS_JSON_SCHEMA, COMPUTER_PHOTOS_SYSTEM, COMPUTER_PHOTOS_VERSION, computerPhotoLabel, normalizePhotoRead } from "../../classes/computadoras/photos/schema";
@@ -315,6 +316,113 @@ describe("la cola", () => {
   });
 });
 
+// Lo que la sonda de Gemini (18/12/2026, las mismas 27 galerías) mostró que el filtro dejaba pasar.
+describe("lo que el renglón no escribe no se acepta", () => {
+  it("la familia del procesador tiene que estar escrita, o el renglón alcanzar solo", () => {
+    // La etiqueta de una Lenovo C240: el modelo devolvió «Intel Celeron 847». Acertó de memoria.
+    expect(specsOf([finding("cpu", "CPU: Intel ICP 847", "Intel Celeron 847", 0, "etiqueta")], "all-in-one")).toBeNull();
+    expect(specsOf([finding("cpu", "Procesador Intel Celeron CPU 847 @ 1.10GHz", "Intel Celeron 847")], "all-in-one")?.cpu?.slug).toBe("cpu:celeron-847");
+    expect(specsOf([finding("cpu", "Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz", "Intel Core i5-10400")])?.cpu?.slug).toBe("cpu:i5-10400");
+    expect(specsOf([finding("cpu", "10400 2.90GHz", "Intel Core i5-10400")])).toBeNull();
+  });
+
+  it("la serie de la placa también", () => {
+    expect(specsOf([finding("gpu", "5070 12GB", "NVIDIA GeForce RTX 5070 12GB")])).toBeNull();
+    expect(specsOf([finding("gpu", "GPU MSI GeForce RTX 5070 Shadow 3X OC 12GB", "MSI GeForce RTX 5070 12GB", 0, "caja_o_ficha")])?.gpu?.slug).toMatch(/^gpu:rtx-5070/);
+  });
+
+  it("el espacio libre no es la capacidad de un disco", () => {
+    expect(driveCapacity(264, "264 GB disponibles")).toBeNull();
+    expect(driveCapacity(120, "120 GB libres")).toBeNull();
+    expect(driveCapacity(120, "Espacio libre: 120 GB")).toBeNull();
+    expect(driveCapacity(1000, "875 GB disponibles de 930 GB")).toBe(1000);
+    // Un número que no es un tamaño de disco pasa por la cuenta, no se publica tal cual.
+    expect(driveCapacity(300, "297 GB")).toBe(320);
+    expect(driveCapacity(264, "264 GB")).toBeNull();
+  });
+
+  it("el tipo de disco sólo si el renglón lo escribe", () => {
+    expect(specsOf([finding("storage", "Disco local (C:) - 237 GB", "SSD 240 GB")], "notebook")?.storage).toEqual([{ type: "unknown", gb: 256 }]);
+    expect(specsOf([finding("storage", "875 GB disponibles de 930 GB", "HDD 1 TB")], "notebook")?.storage).toEqual([{ type: "unknown", gb: 1000 }]);
+    expect(specsOf([finding("storage", "SSD Kingston FURY Renegade PCIe 4.0 NVMe M.2 1Tb", "SSD NVMe 1 TB", 0, "caja_o_ficha")])?.storage).toEqual([{ type: "nvme", gb: 1000 }]);
+    // El Administrador de dispositivos nombra el aparato: de qué tipo es ese modelo no es una suposición.
+    expect(specsOf([finding("storage", "Kingston SA400S37480G 447 GB", "SSD 480 GB")])?.storage).toEqual([{ type: "ssd", gb: 480 }]);
+    expect(specsOf([finding("storage", "Disco 1000GB 7200rpm", "HDD 1 TB")])?.storage).toEqual([{ type: "hdd", gb: 1000 }]);
+    expect(specsOf([finding("storage", "Almacenamiento 1000GB", "SSD 1 TB")])?.storage).toEqual([{ type: "unknown", gb: 1000 }]);
+  });
+});
+
+describe("quién lee las fotos", () => {
+  const answer = (model: string) => ({ raw: {}, model, costUsd: 0, usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 } });
+  const setup = (opts: { claude?: Array<"ok" | "null" | "out">; geminiMax?: number; geminiKey?: boolean } = {}) => {
+    const script = [...(opts.claude ?? [])];
+    let claudeUp = true;
+    const calls = { claude: 0, gemini: 0, configured: 0 };
+    const askClaude: PhotoAsk = async () => {
+      calls.claude++;
+      const next = script.shift() ?? "ok";
+      if (next === "out") claudeUp = false;
+      return next === "ok" ? answer("claude") : null;
+    };
+    const asker = createPhotoAsker({
+      claudeAvailable: () => claudeUp,
+      askClaude,
+      geminiConfigured: () => (calls.configured++, opts.geminiKey ?? true),
+      askGemini: async () => (calls.gemini++, answer("gemini")),
+      geminiMax: opts.geminiMax ?? 2,
+    });
+    return { asker, calls, claudeDown: () => (claudeUp = false) };
+  };
+
+  it("mientras Claude contesta, Gemini no se toca", async () => {
+    const { asker, calls } = setup();
+    expect((await asker.ask([]))?.model).toBe("claude");
+    expect(calls).toMatchObject({ claude: 1, gemini: 0 });
+    expect(asker.geminiUsed()).toBe(0);
+  });
+
+  it("una respuesta mala de Claude que sigue en pie es una falla del aviso, no un pase a Gemini", async () => {
+    const { asker, calls } = setup({ claude: ["null"] });
+    expect(await asker.ask([])).toBeNull();
+    expect(calls.gemini).toBe(0);
+    expect(asker.available()).toBe(true);
+  });
+
+  it("si Claude se queda sin claves en esa llamada, el mismo aviso lo lee Gemini", async () => {
+    // El 18/12/2026: dos claves en su tope mensual y la tercera sin crédito; 946 avisos en cola.
+    const { asker, calls } = setup({ claude: ["out"] });
+    expect((await asker.ask([]))?.model).toBe("gemini");
+    expect((await asker.ask([]))?.model).toBe("gemini");
+    expect(calls).toMatchObject({ claude: 1, gemini: 2 });
+  });
+
+  it("Gemini tiene tope por corrida: agotado, nadie contesta y la corrida corta sin culpar al aviso", async () => {
+    const { asker, calls, claudeDown } = setup({ geminiMax: 1 });
+    claudeDown();
+    expect(asker.available()).toBe(true);
+    expect((await asker.ask([]))?.model).toBe("gemini");
+    expect(asker.available()).toBe(false);
+    expect(await asker.ask([])).toBeNull();
+    expect(calls.gemini).toBe(1);
+    expect(asker.geminiUsed()).toBe(1);
+  });
+
+  it("con tope 0 o sin clave de Gemini no hay respaldo, y la clave se pregunta una sola vez", async () => {
+    const off = setup({ geminiMax: 0 });
+    off.claudeDown();
+    expect(off.asker.available()).toBe(false);
+    expect(await off.asker.ask([])).toBeNull();
+    expect(off.calls).toMatchObject({ gemini: 0, configured: 0 });
+
+    const noKey = setup({ geminiKey: false });
+    noKey.claudeDown();
+    expect(noKey.asker.available()).toBe(false);
+    expect(await noKey.asker.ask([])).toBeNull();
+    expect(noKey.asker.available()).toBe(false);
+    expect(noKey.calls).toMatchObject({ gemini: 0, configured: 1 });
+  });
+});
+
 describe("currency-computadoras-photos", () => {
   const read = (file: string) => fs.readFileSync(path.join(ROOT, file), "utf8");
 
@@ -324,10 +432,13 @@ describe("currency-computadoras-photos", () => {
     expect(read("scripts/deploy-backend.sh")).toMatch(/OTHER_APPS=\([^)]*\bcurrency-computadoras-photos\b[^)]*\)/);
   });
 
-  it("no cae a Gemini, no le pide nada a Facebook y no escribe el catálogo", () => {
+  it("lee con Claude y con Gemini sólo de respaldo acotado; no le pide nada a Facebook y no escribe el catálogo", () => {
     const job = read("sync_computadoras_photos.ts");
-    expect(job).not.toMatch(/from\s+["'][^"']*(gemini|classes\/llm|facebook\/(browser|instances|search))["']/i);
+    // El enrutador común (classes/llm) cae a Gemini en CADA respuesta nula de Claude y sin tope.
+    expect(job).not.toMatch(/from\s+["'][^"']*(classes\/llm|facebook\/(browser|instances|search))["']/i);
     expect(job).toMatch(/from\s+["']\.\/classes\/anthropic["']/);
+    expect(job).toMatch(/createPhotoAsker\(/);
+    expect(job).toMatch(/COMPUTADORAS_PHOTOS_GEMINI_MAX/);
     const sources = [job, read("classes/computadoras/photos/store.ts")].join("\n");
     expect(sources).not.toMatch(/ComputerCatalogModel|ComputerListingModel|\bpublish\(/);
   });

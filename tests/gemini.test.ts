@@ -4,7 +4,7 @@ const post = vi.fn();
 const get = vi.fn();
 vi.mock("axios", () => ({ default: { post: (...a: unknown[]) => post(...a), get: (...a: unknown[]) => get(...a) } }));
 
-import { askGrounded, askJSON, askPlain, geminiConfigured, groundedHeadlines } from "../classes/gemini";
+import { askGrounded, askJSON, askJSONWithImages, askPlain, geminiConfigured, groundedHeadlines } from "../classes/gemini";
 
 const reply = (text: string, chunks: unknown[], supports: unknown[] = []) => ({
   data: {
@@ -122,5 +122,27 @@ describe("askJSON", () => {
     expect(await askJSON("p", {})).toBeNull();
     delete process.env.GEMINI_API_KEY;
     expect(await askJSON("p", {})).toBeNull();
+  });
+});
+
+describe("askJSONWithImages", () => {
+  beforeEach(() => {
+    post.mockReset();
+    process.env.GEMINI_API_KEY = "k";
+  });
+  afterEach(() => {
+    delete process.env.GEMINI_API_KEY;
+  });
+
+  it("puts each image's label right before it, and sends none when there is no label", async () => {
+    post.mockResolvedValue({ data: { candidates: [{ content: { parts: [{ text: '{"ok":true}' }] } }] } });
+    const image = (label?: string) => ({ data: Buffer.from("x"), mimeType: "image/jpeg", ...(label ? { label } : {}) });
+
+    expect(await askJSONWithImages<{ ok: boolean }>("p", [image("Foto 0"), image("Foto 1")], { type: "object" })).toEqual({ ok: true });
+    const parts = (call: number) => post.mock.calls[call][1].contents[0].parts.map((part: { text?: string }) => part.text ?? "<imagen>");
+    expect(parts(0)).toEqual(["p", "Foto 0", "<imagen>", "Foto 1", "<imagen>"]);
+
+    await askJSONWithImages("p", [image(), image()], { type: "object" });
+    expect(parts(1)).toEqual(["p", "<imagen>", "<imagen>"]);
   });
 });

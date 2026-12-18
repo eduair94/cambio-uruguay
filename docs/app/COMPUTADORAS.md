@@ -327,9 +327,18 @@ especificaciones en una foto y 14 pasan a tener índice. Diseño:
     si `currency-fb-photos` copia fotos nuevas, se relee. Una falla espera 1/3/7/30 días y nunca
     borra una lectura buena anterior.
   - Topes: 40 avisos y 8 minutos por corrida, `COMPUTADORAS_PHOTOS_MONTHLY_USD` (3) sumado de
-    `spend.<AAAA-MM>` de la propia colección. Sin clave de Claude no hace nada y **no cae a Gemini**
-    (como `currency-photo-facts`). `COMPUTADORAS_PHOTOS_ENABLED=0` lo apaga; `--dry-run` y
+    `spend.<AAAA-MM>` de la propia colección. `COMPUTADORAS_PHOTOS_ENABLED=0` lo apaga; `--dry-run` y
     `--probe=N` no escriben.
+  - **Respaldo de Gemini, acotado** (`photos/ask.ts`). El primer día en producción las tres claves de
+    Claude del sitio estaban agotadas por el mes y el job no leyó ninguno de los 946 avisos en cola.
+    Cuando ninguna clave de Claude puede contestar, lee Gemini (`gemini-2.5-flash-lite`, la misma
+    pregunta y los mismos rótulos), hasta `COMPUTADORAS_PHOTOS_GEMINI_MAX` (10) avisos por corrida;
+    `=0` lo apaga. El tope es de avisos porque su cupo no se cobra pero lo comparten los demás jobs,
+    que caen a Gemini todos a la vez cuando Claude se agota. No es una segunda opinión: una respuesta
+    mala de Claude con Claude en pie es una falla del aviso. Acá se puede (y en
+    `currency-photo-facts` no) porque el modelo sólo transcribe y el filtro es el mismo: sobre las
+    mismas 27 galerías, Claude deja 16 avisos con datos y 14 con índice, Gemini 15 y 13, y 20 de 27
+    quedan idénticos.
   - El bucle (precarga de fotos, topes, corte a las tres llamadas sin respuesta) es
     `classes/vision/run.ts`, extraído de `photofacts`; `runPhotoFacts` quedó como envoltorio.
 - **El modelo transcribe, el lector del directorio decide** (`photos/schema.ts`, `photos/evidence.ts`).
@@ -338,13 +347,18 @@ especificaciones en una foto y 14 pasan a tener índice. Diseño:
   1. `value` pasa por los MISMOS lectores que un título (`readCpu`, `readGpu`, `readRam`…). Lo que
      no reconocen no existe: «Intel ICP 847» se lee perfecto y no es nada.
   2. Todo número de `value` tiene que estar en `read`: «Core i5» en una calcomanía no puede volverse
-     «i5-8350U», y una placa «GEFORCE RTX» sin modelo no gana uno.
+     «i5-8350U», y una placa «GEFORCE RTX» sin modelo no gana uno. Y el nombre también: la familia
+     del procesador y la serie de la placa tienen que estar escritas, o el renglón solo alcanzar
+     para identificarlos (Gemini leyó «CPU: Intel ICP 847» y devolvió «Intel Celeron 847»: acertó de
+     memoria). El tipo de un disco vale si el renglón lo escribe o nombra el aparato
+     («SA400S37480G»); si no, queda sin tipo.
   3. Entre fotos manda la de mayor rango (pantalla de sistema > texto del vendedor > etiqueta y
      factura > captura de tienda > foto del equipo); dos del mismo rango que se contradicen anulan
      el campo.
 - **La cuenta es del código.** El modelo transcribió bien y sumó mal en la sonda, así que la RAM y
   los discos salen del renglón: «15,8 GB utilizable» → 16, «2x16» o «(cantidad 2)» → 32, «932 GB» →
-  1 TB, «232 GB» → 250 (el tamaño comercial más cercano, a menos de 2 %).
+  1 TB, «232 GB» → 250 (el tamaño comercial más cercano, a menos de 2 %). El espacio libre no es una
+  capacidad: «264 GB disponibles» no es un disco de 264, y «875 GB disponibles de 930 GB» es 1 TB.
 - **Cada foto va rotulada** («Foto 0», «Foto 1»…, un bloque de texto antes de cada imagen:
   `askClaudeWithImages` acepta `label`). Sin el rótulo el modelo contó seis fotos donde había cinco;
   un dato atribuido a una foto que no existe se descarta.
