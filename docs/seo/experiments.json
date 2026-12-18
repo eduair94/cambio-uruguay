@@ -5061,6 +5061,21 @@
         "fondo de solidaridad contador"
       ],
       "hypothesis": "La pagina tenia una seccion titulada 'El adicional: por que aca no hay una cifra', porque el monto de 2026 dependia de la Ley de Presupuesto 2025-2029 y el portal del Fondo no se habia podido leer. Hoy se leyo: la tabla 2026 del Fondo publica 5/6 de BPC por anio, la guia del contribuyente dice que la Ley 20.446 no considero nuevas reducciones, y las preguntas frecuentes dicen que para el adicional la duracion de la carrera se mide con el plan vigente al 10/01/2002 (y para el aporte, al 19/12/2015). Ese ultimo dato es la duda que se repite entre egresados de carreras que hoy duran cuatro anios y reciben el cobro del adicional, y el autocompletado de Google en Uruguay sugiere 'adicional fondo de solidaridad 2026' y 'quienes pagan adicional al fondo de solidaridad'. La seccion pasa a decir quien lo paga, cuanto en pesos (calculado con la BPC del sitio), que duracion cuenta, que no se derogo, y un paso a paso para verificar el cobro, pedir la exencion en plazo (multa de media BPC fuera de el) o la omision de anticipos. Suma tres preguntas frecuentes. Titulo y descripcion no se tocan. Se mide la porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy."
+    },
+    {
+      "id": "despido-por-embarazo-guia-nueva",
+      "shippedOn": "2026-12-18",
+      "routes": [
+        "/guias/despido-por-embarazo-uruguay"
+      ],
+      "queries": [
+        "despido embarazada uruguay",
+        "despido por embarazo uruguay",
+        "indemnizacion por embarazo uruguay",
+        "despido despues de licencia maternal",
+        "despido despues de licencia por paternidad"
+      ],
+      "hypothesis": "Guia nueva. El sitio nombraba el despido de la trabajadora embarazada en una sola frase de /guias/despido-y-liquidacion-uruguay ('puede corresponder una indemnizacion mayor a la comun') y en una fuente del trabajo domestico, sin la cifra ni las condiciones; la proteccion del padre que vuelve de la licencia (Ley 19.161 art. 8 bis, redaccion de la Ley 20.364 de 2024) no aparecia en ninguna pagina (medido con grep sobre pages/ y utils/ el 18/12/2026). La pagina de resultados es institucional (la ficha del MTSS) y de estudios juridicos, sin caja de respuesta ni calculadoras. La guia junta, leidas hoy en IMPO y en el MTSS: seis meses de sueldo ademas de la indemnizacion comun (Ley 11.577 arts. 16 y 17), responsabilidad objetiva pero con el empleador en conocimiento del embarazo y aviso por telegrama colacionado, el plazo despues del reintegro que la ley no fija (30 o 180 dias segun la jurisprudencia) y los 180 dias escritos del servicio domestico (Ley 18.065 art. 8), que se cobra aun en periodo de prueba o cierre y se pierde por notoria mala conducta, los 30 dias y tres meses del padre, el subsidio por maternidad que sigue (Ley 19.161 art. 1) y el cambio de tareas (Ley 17.215), y como reclamar con la prescripcion de un anio (Ley 18.091). Datos fechados en app/utils/despidoEmbarazo.ts con su test. Entra al tema de trabajo y recibe enlaces de contexto desde /indemnizacion-por-despido-uruguay y /licencia-por-maternidad-y-paternidad-uruguay, sin fila abierta en ninguna de las dos; su enlace a /guias/pedir-que-me-despidan-uruguay le da a esa guia su primera puerta de entrada (deuda de guias sin enlace 27 -> 26). Se mide como pagina nueva: porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy; sin historia previa, el antes es cero."
     }
   ]
 }

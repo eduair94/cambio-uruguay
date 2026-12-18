@@ -135,7 +135,6 @@ const GUIAS_SIN_ENLACE = [
   'horarios-casas-de-cambio-uruguay',
   'inflacion-y-dolar-uruguay',
   'no-pagar-prestamo-e-irse-del-pais-uruguay',
-  'pedir-que-me-despidan-uruguay',
   'precio-del-oro-en-uruguay',
   'proyeccion-dolar-uruguay-se-puede-predecir',
   'saldo-a-favor-tarjeta-de-credito-uruguay',
@@ -143,7 +142,7 @@ const GUIAS_SIN_ENLACE = [
 ]
 
 /** Igual a la lista, a propósito: la holgura de un trinquete absorbe en silencio la página nueva. */
-const GUIAS_DEUDA_MAXIMA = 27
+const GUIAS_DEUDA_MAXIMA = 26
 
 /**
  * Cuántas guías mide este pozo. Si el lector dejara de ver el catálogo —o alguien cambiara la forma

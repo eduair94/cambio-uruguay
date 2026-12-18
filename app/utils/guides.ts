@@ -33,6 +33,7 @@ import { serviciosEnLineaDgiGuide } from './guideServiciosEnLineaDgi'
 import { credencialCivicaGuide } from './guideCredencialCivica'
 import { trabajarJubiladoGuide } from './guideTrabajarJubilado'
 import { viviendasJubiladosBpsGuide } from './guideViviendasJubiladosBps'
+import { despidoEmbarazoGuide } from './guideDespidoEmbarazo'
 import { bonosGlobalesGuide } from './guideBonosGlobales'
 
 /** An optional comparison table rendered below a section's prose. */
@@ -1873,6 +1874,8 @@ export const guides: readonly Guide[] = [
   trabajarJubiladoGuide,
   // Viviendas del BPS para jubilados (Soluciones Habitacionales), 2026-12-17: datos en `utils/viviendasJubiladosBps.ts`.
   viviendasJubiladosBpsGuide,
+  // Despido por embarazo y al volver de la licencia (Ley 11.577, art. 17), 2026-12-18: datos en `utils/despidoEmbarazo.ts`.
+  despidoEmbarazoGuide,
 ]
 
 /**
