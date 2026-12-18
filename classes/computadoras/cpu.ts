@@ -268,6 +268,9 @@ function readApple(text: string): CpuIdentity | null {
     const before = text.slice(Math.max(0, match.index! - 8), match.index!);
     const after = text.slice(match.index! + match[0].length, match.index! + match[0].length + 8);
     if (/(ssd|nvme|disco|tb|gb|sata)\s*$/.test(before) || /^\s*(ssd|nvme|sata|2280|pcie|\.)/.test(after)) continue;
+    // …ni el final de un número de parte: «placa h310ch5-m2» en un lote con un MacBook de 2009 se
+    // leyó como un Apple M2 (18/12/2026).
+    if (/\d[a-z0-9]*-$/.test(before)) continue;
     const generation = Number(match[1]);
     const variant = match[2] ? ` ${match[2][0]!.toUpperCase()}${match[2].slice(1)}` : "";
     return {

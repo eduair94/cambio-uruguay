@@ -157,6 +157,11 @@ describe("la moneda de una máquina potente (18/12/2026)", () => {
   const tope = raw("PC Gamer Tope de gama Leer!!", 10000, "UYU");
   const i7 = raw("PC GAMER | i7 13700k RTX 4070ti", 2600, "UYU");
   const sinTitulo = raw("Pc gamer", 6500, "UYU");
+  const tope5090 = raw("PC Gamer RTX 5090 Ryzen 9 9950X3D", 7500, "UYU");
+  const relleno = raw("Pc gamer", 1111, "UYU");
+  const rotaEnDolares = raw("PC Gamer i7 13700k RTX 4070 ti no enciende", 2600, "UYU");
+  const lote = raw("Macbook 6.1 2009", 2000, "UYU");
+  const paraPiezas = raw("MacBook Pro a2338 repuestos", 500, "UYU");
   const strix = raw("Notebook Gamer Asus Rog Strix G18, Ultra Core9 275HX , RTX5070TI 12gb", 3950, "UYU");
   const soloDisco = raw("PC Gamer i9 14900K RTX 4090", 3500, "UYU");
   const niPesosNiDolares = raw("PC GAMER", 2900, "UYU");
@@ -170,13 +175,18 @@ describe("la moneda de una máquina potente (18/12/2026)", () => {
     sold(["Notebook MSI Raider GE78 Core i9-14900HX, RTX 4090, 32 GB RAM", "Notebook Gamer MSI Titan i9-13980HX RTX 4090 64gb ram", "Notebook Asus ROG Zephyrus Ryzen 9 7945HX RTX 4080 32gb ram"][index % 3]!, price)
   );
   const desktops = [2900, 3000, 3100, 3200, 3400, 3600, 3900, 4000].map((price) => sold("PC Gamer Ryzen 7 7800X3D RTX 4080 32GB SSD 2TB", price));
-  const listings = [tope, i7, sinTitulo, strix, soloDisco, niPesosNiDolares, macI9, rota, pentium, prodesk, ...notebooks, ...desktops];
+  const listings = [tope, i7, sinTitulo, tope5090, relleno, rotaEnDolares, lote, paraPiezas, strix, soloDisco, niPesosNiDolares, macI9, rota, pentium, prodesk, ...notebooks, ...desktops];
   const details = new Map<string, FacebookComputerDetail>([
     read(tope, 'Monitor Samsung Odyssey g8 32" 4k olde 240hz\nintel core ultra 7 265k\nAero Rtx 5080\nplaca Asus AYW Gaming z890 ddr5\nRam Predator ddr5 32gb 6800hz\nFuente Bquiet 1000w gold\nNvme 2TB\nTodos sus cables y cajas correspondientes. Precio: 10mil dolares'),
     read(i7, "32gb ram ddr5\nSSD nvme 1tb\nmother z790\nfuente 1000w"),
     read(sinTitulo, "i5 14600kf\nrtx 5070 ti 16gb\n64gb ram ddr4\nnvme 2tb\nmother z690"),
     read(strix, "CPU Intel Core Ultra 9 275HX 2.7GHz\nGPU NVIDIA GeForce RTX 5070TI GDDR7 12gb vRAM\nRAM 32GB DDR5 5600Hz"),
     read(soloDisco, "ssd 240gb"),
+    read(tope5090, "64gb ram ddr5\nnvme 2tb"),
+    read(relleno, "i7 9700\n32gb ram ddr4"),
+    read(rotaEnDolares, "32gb ram ddr5\nSSD nvme 1tb"),
+    read(lote, "vendo todo 7000 o se negocia\n1:macbook 6,1 especificaciones en foto, viene con funda y cargador\n2:PC de escitorio placa h310ch5-m2, Pentium gold 5420g, 8gb de ram, lectora, fuente y gt zotac 640 no da video, la pc prende con los graficos integrados! va sin disco duro."),
+    read(paraPiezas, "consultar"),
     read(niPesosNiDolares, "Core i9\nrtx 3060\n32gb ram\nssd 1tb"),
     read(macI9, "impecable"),
     read(rota, "32gb ram ddr5\nSSD nvme 1tb"),
@@ -190,6 +200,8 @@ describe("la moneda de una máquina potente (18/12/2026)", () => {
         ...["a", "b", "c"].map((seller, index) => newObs("storage:nvme:1000", "storage", 240 + index * 10, seller)),
         ...["a", "b", "c"].map((seller, index) => newObs("storage:nvme:2000", "storage", 485 + index * 10, seller)),
         ...["a", "b", "c"].map((seller, index) => newObs("gpu:rtx-5070-ti", "gpu", 1990 + index * 10, seller)),
+        ...["a", "b", "c"].map((seller, index) => newObs("gpu:rtx-5090", "gpu", 4490 + index * 10, seller)),
+        ...["a", "b", "c"].map((seller, index) => newObs("ram:ddr4:32", "ram", 457 + index * 10, seller)),
         ...["a", "b", "c"].map((seller, index) => newObs("gpu:rtx-3060", "gpu", 813 + index * 10, seller)),
         ...["a", "b", "c"].map((seller, index) => newObs("storage:ssd:1000", "storage", 199 + index * 10, seller)),
         ...["a", "b", "c"].map((seller, index) => newObs("storage:ssd:256", "storage", 60 + index * 5, seller)),
@@ -213,8 +225,30 @@ describe("la moneda de una máquina potente (18/12/2026)", () => {
     expect(bySlug.get(i7.slug)).toMatchObject({ currency: "USD", currencyInferred: true, priceUsd: 2600 });
   });
 
-  it("por encima de $ 6.000 también se mira: «Pc gamer — $ 6.500» con una RTX 5070 Ti", () => {
-    expect(bySlug.get(sinTitulo.slug)).toMatchObject({ currency: "USD", currencyInferred: true, priceUsd: 6500 });
+  it("por encima de $ 6.000 también se mira: 7.500 dólares por una PC con RTX 5090", () => {
+    expect(bySlug.get(tope5090.slug)).toMatchObject({ currency: "USD", currencyInferred: true, priceUsd: 7500 });
+  });
+
+  it("el techo no es un cheque en blanco: más que sus piezas nuevas por dos y que los más caros de su nivel, no se deduce", () => {
+    // «Pc gamer — $ 6.500» (i5-14600KF + RTX 5070 Ti): US$ 162 en pesos no puede ser, y 6.500 dólares
+    // es más de lo que cuesta nueva. Nada en el aviso dice dólares: no se publica.
+    expect(bySlug.has(sinTitulo.slug)).toBe(false);
+    // «Pc gamer — $ 1.111»: un i7-9700 sin placa de video y un precio de relleno.
+    expect(bySlug.has(relleno.slug)).toBe(false);
+  });
+
+  it("con una falla declarada el techo no se ensancha: la PC rota a $ 2.600 queda en pesos", () => {
+    expect(bySlug.get(rotaEnDolares.slug)).toMatchObject({ currency: "UYU", currencyInferred: false, priceUsd: 65 });
+  });
+
+  it("«placa h310ch5-m2» no es un Apple M2: el lote con un MacBook de 2009 sigue en pesos", () => {
+    const row = bySlug.get(lote.slug)!;
+    expect(row).toMatchObject({ currency: "UYU", currencyInferred: false, priceUsd: 50 });
+    expect(row.cpu?.family).not.toBe("apple-m");
+  });
+
+  it("un título que termina en «repuestos» declara que el equipo es para piezas", () => {
+    expect(readAll.find(({ raw: listing }) => listing.slug === paraPiezas.slug)?.specs.faults).toContain("para-repuesto");
   });
 
   it("una notebook sin iguales se mide contra lo que se pide por su nivel de rendimiento", () => {
@@ -226,7 +260,7 @@ describe("la moneda de una máquina potente (18/12/2026)", () => {
   });
 
   it("lo deducido no tiene veredicto ni es oportunidad", () => {
-    for (const listing of [i7, sinTitulo, strix, soloDisco]) {
+    for (const listing of [i7, tope5090, strix, soloDisco]) {
       const row = bySlug.get(listing.slug)!;
       expect(row.valuation?.verdict ?? null).toBeNull();
       expect(row.opportunity).toBeNull();
@@ -236,7 +270,8 @@ describe("la moneda de una máquina potente (18/12/2026)", () => {
   it("ni en pesos ni en dólares: no se publica, y se cuenta", () => {
     // Core i9 + RTX 3060 a «$ 2.900»: US$ 72 en pesos, y 2.900 dólares es el triple de sus piezas nuevas.
     expect(bySlug.has(niPesosNiDolares.slug)).toBe(false);
-    expect(stats.impossiblePrice).toBe(1);
+    // …y las dos de «el techo no es un cheque en blanco».
+    expect(stats.impossiblePrice).toBe(3);
   });
 
   it("un «Core i9» sin modelo es una pieza moderna: a US$ 30 no se publica", () => {

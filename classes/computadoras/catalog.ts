@@ -337,6 +337,14 @@ export const PRICE_CEIL_USD = 20_000;
 export const CURRENCY_DOUBT_MAX_UYU = 20_000;
 /** Con menos referencia que esto no se decide nada (el piso de `readCurrency`). */
 const MIN_REFERENCE_USD = 150;
+/**
+ * El techo de un precio en dólares. Las piezas declaradas a precio de nuevas, por dos: casi siempre
+ * les falta el procesador o la placa. Lo que piden los más caros de su nivel, con un cuarto de
+ * margen y no más: con el doble, «Pc gamer — $ 1.111» (un i7-9700 sin placa de video, un precio de
+ * relleno) salió publicado a 1.111 dólares el día que se estrenó la regla (18/12/2026).
+ */
+export const CEILING_NEW_PARTS = 2;
+export const CEILING_LEVEL = 1.25;
 
 export function buildComputerCatalog(input: CatalogInput): ComputerCatalogRow[] {
   const { usdUyu, table } = input;
@@ -378,12 +386,13 @@ export function buildComputerCatalog(input: CatalogInput): ComputerCatalogRow[] 
       // iguales o su nivel dicen cuánto más. Con esto se juzga si el número puede ser en pesos; el
       // piso en dólares sigue midiéndose contra las piezas, que un usado barato sí respeta.
       typicalUsd = Math.max(referenceUsd ?? 0, central ?? 0);
-      // El techo en dólares: las piezas declaradas a precio de nuevas (les suele faltar el procesador
-      // o la placa) o lo que piden los más caros de su nivel. «PC GAMER | i7 13700k RTX 4070ti —
-      // $ 2.600» tenía US$ 1.007 de referencia con la placa y el procesador sin precio, y por US$ 83
-      // quedaba «demasiado cara para ser dólares»: la misma máquina estaba publicada dos veces más a
-      // 2.500 dólares.
-      ceilingUsd = Math.max(newDeclared, level?.p90Usd ?? 0) || null;
+      // El techo en dólares: las piezas declaradas a precio de nuevas o lo que piden los más caros de
+      // su nivel. «PC GAMER | i7 13700k RTX 4070ti — $ 2.600» tenía US$ 1.007 de referencia con la
+      // placa y el procesador sin precio, y por US$ 83 quedaba «demasiado cara para ser dólares»: la
+      // misma máquina estaba publicada dos veces más a 2.500 dólares. Con una falla declarada no se
+      // ensancha: un equipo roto no vale más que los sanos («Macbook 6.1 2009», un lote con fallas a
+      // $ 2.000, salió a 2.000 dólares).
+      ceilingUsd = specs.faults.length ? null : Math.max(newDeclared * CEILING_NEW_PARTS, (level?.p90Usd ?? 0) * CEILING_LEVEL) || null;
     }
     const currency = readCurrency({ amount: raw.price, currency: raw.currency, text: `${raw.title} ${detail?.description ?? ""}`, referenceUsd, ceilingUsd, maxAmount, usdUyu });
     const priceUsd = currency.currency === "USD" ? raw.price : raw.price / usdUyu;

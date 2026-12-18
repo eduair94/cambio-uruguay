@@ -6,8 +6,8 @@
 //  1. El texto lo DICE: «(USD)», «US$ 1.350», «u$s 950», «950 dólares», «10mil dolares» con el
 //     mismo número que la tarjeta. Es un dato del aviso, no una deducción: `inferred: false`.
 //  2. Sólo cierra en dólares: en pesos el precio sería menos de un quinto de lo que vale lo mismo
-//     en otro lado, y en dólares cae entre 0,3 y 2,5 veces eso (o hasta el doble de su techo, si
-//     quien llama lo conoce). Se marca `inferred: true`, y quien lo usa decide: computadoras lo deja
+//     en otro lado, y en dólares cae entre 0,3 y 2,5 veces eso (o hasta su techo, si quien llama
+//     lo conoce). Se marca `inferred: true`, y quien lo usa decide: computadoras lo deja
 //     fuera de todo veredicto y de toda comparación (la regla de autos y alquileres); equipar y
 //     movilidad no lo publican (classes/retail/fbCurrency.ts).
 //
@@ -64,9 +64,9 @@ export function readCurrency(input: {
   referenceUsd: number | null;
   usdUyu: number;
   /**
-   * Lo más que se pide por algo así (sus piezas nuevas, los más caros de su nivel), en dólares. La
-   * referencia suele quedarse corta —piezas sin precio, iguales más modestos—, y con sólo 2,5 veces
-   * eso un precio real en dólares quedaba «demasiado caro» y se leía en pesos.
+   * Hasta cuánto se puede pedir en dólares por algo así, cuando quien llama lo sabe mejor que «2,5
+   * veces la referencia». La referencia suele quedarse corta —piezas sin precio, iguales más
+   * modestos—, y un precio real en dólares quedaba «demasiado caro» y se leía en pesos.
    */
   ceilingUsd?: number | null;
   /** Hasta qué monto de la tarjeta se deduce; por defecto {@link INFER_MAX_AMOUNT}. */
@@ -77,7 +77,7 @@ export function readCurrency(input: {
   const reference = input.referenceUsd;
   if (!reference || reference < 150 || !(input.usdUyu > 0)) return { currency: "UYU", inferred: false };
   const asPesos = input.amount / input.usdUyu;
-  const top = Math.max(reference * 2.5, (input.ceilingUsd ?? 0) * 2);
+  const top = Math.max(reference * 2.5, input.ceilingUsd ?? 0);
   if (input.amount <= (input.maxAmount ?? INFER_MAX_AMOUNT) && asPesos < reference * PESOS_IMPOSSIBLE_SHARE && input.amount >= reference * 0.3 && input.amount <= top) {
     return { currency: "USD", inferred: true };
   }
