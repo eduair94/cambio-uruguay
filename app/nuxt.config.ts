@@ -1105,6 +1105,18 @@ export default defineNuxtConfig({
       redis: {
         driver: 'memory', // Use memory storage for development
       },
+      // What every defineCachedEventHandler/defineCachedFunction keeps (Nitro's base `/cache`),
+      // per worker, bounded in BYTES. Unmounted, it falls into Nitro's root memory storage, which
+      // never evicts: Nitro hands its `ttl` to a driver that ignores it, so every distinct key
+      // (each filter combination of /api/rentals, each store of /api/precios/store…) stays until
+      // the worker dies. Measured 2026-12-18 with a bot crawling every variant: a fresh worker grew
+      // ~70 MiB a minute and pm2 restarted it at the 1400M limit in under two hours ("exceeds
+      // --max-memory-restart"), against 780–880 MB of RSS on 2026-11-22. The entry is the handler's
+      // object, not a string, so its heap is a few times the JSON length the driver counts: 64 MB
+      // of JSON keeps it well inside a 1024 MB heap while the hot keys stay. Same driver and reason
+      // as `ogImage.runtimeCacheStorage` below; `getKeys`/`removeItem` (drivers/ingest,
+      // analysis/backfill) work the same. Rollback: remove this entry.
+      cache: { driver: 'lru-cache', max: 4000, maxSize: 64 * 1024 * 1024 },
       // Durable store for the AI daily blog (one post per category per day).
       // Filesystem-backed so posts survive restarts and accumulate as history.
       blog: {
