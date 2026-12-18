@@ -1764,7 +1764,8 @@ export function computerPerformanceText(
   return `${performance.approx ? '≈ ' : ''}${performance.score} de 100`
 }
 
-/** De qué sale el índice: «procesador 54 · placa de video 47 · memoria 60 · disco 85». Lo que el
+/** De qué sale el índice: «procesador 54 · gráficos 47 · memoria 60 · disco 85». «Gráficos» y no
+ * «placa de video»: sin placa dedicada es el nivel de los integrados del procesador. Lo que el
  * aviso no declara no aparece (en la cuenta vale lo más básico). */
 export function computerPerformanceBreakdown(
   listing: Pick<ComputerPublicListing, 'performance'>
@@ -1773,7 +1774,7 @@ export function computerPerformanceBreakdown(
   if (!performance) return null
   const parts: Array<[string, number | null]> = [
     ['procesador', performance.cpu],
-    ['placa de video', performance.gpu],
+    ['gráficos', performance.gpu],
     ['memoria', performance.ram],
     ['disco', performance.storage],
   ]

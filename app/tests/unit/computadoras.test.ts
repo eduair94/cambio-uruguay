@@ -466,14 +466,14 @@ describe('orden por rendimiento estimado', () => {
           performance: { score: 55, cpu: 54, gpu: 47, ram: 60, storage: 85, approx: false },
         })
       )
-    ).toBe('procesador 54 · placa de video 47 · memoria 60 · disco 85')
+    ).toBe('procesador 54 · gráficos 47 · memoria 60 · disco 85')
     expect(
       computerPerformanceBreakdown(
         listing({
           performance: { score: 47, cpu: null, gpu: 47, ram: null, storage: null, approx: false },
         })
       )
-    ).toBe('placa de video 47')
+    ).toBe('gráficos 47')
     expect(computerPerformanceBreakdown(listing())).toBeNull()
   })
 })
