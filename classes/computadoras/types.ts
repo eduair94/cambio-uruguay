@@ -31,8 +31,11 @@ export type Fault =
 
 export type Verdict = "muy-por-debajo" | "por-debajo" | "parejo" | "por-encima";
 
-/** De dónde sale un dato: el título, la descripción de la ficha, o el selector de la plataforma. */
-export type Basis = "title" | "description" | "facebook" | "mercadolibre";
+/**
+ * De dónde sale un dato: el título, la descripción de la ficha, el selector de la plataforma, o una
+ * foto del aviso donde se lee (`photo`, classes/computadoras/photos/).
+ */
+export type Basis = "title" | "description" | "facebook" | "mercadolibre" | "photo";
 
 export type RamType = "ddr3" | "ddr4" | "ddr5";
 
@@ -97,6 +100,8 @@ export interface ComputerSpecs {
   faults: Fault[];
   condition: Condition | null;
   basis: Partial<Record<"ram" | "storage" | "psu" | "chipset" | "screen", Basis>>;
+  /** Qué campos salieron de una foto del aviso y de cuál; ausente si ninguno. */
+  photoRead?: PhotoRead | null;
   /** Notebook: la línea (`macbook-air`, `thinkpad`), su etiqueta, el modelo que la sigue y, en Mac, el año del título. */
   line?: string | null;
   lineLabel?: string | null;
@@ -141,6 +146,75 @@ export interface FacebookComputerDetail {
   createdAt: string | null;
   /** Vendido, pausado o borrado al leer la ficha. */
   gone: boolean;
+}
+
+/** Qué muestra una foto de un aviso, para lo único que importa acá: si en ella se leen especificaciones. */
+export type SpecPhotoKind = "pantalla_sistema" | "etiqueta" | "caja_o_ficha" | "texto_vendedor" | "captura_web" | "producto" | "otro";
+
+/** Lo que se le pide al modelo que transcriba de una foto. */
+export type PhotoFindingField = "cpu" | "gpu" | "ram" | "storage" | "screen" | "psu" | "motherboard";
+
+/** Un dato leído en una foto: el renglón tal cual (`read`) y normalizado al estilo de un aviso (`value`). */
+export interface PhotoFinding {
+  field: PhotoFindingField;
+  /** Posición de la foto entre las que se mandaron (indexa `ComputerPhotoRead.sent`). */
+  photo: number;
+  kind: SpecPhotoKind;
+  read: string;
+  value: string;
+}
+
+/**
+ * La lectura de las fotos de un aviso de Facebook. Privada (`computerphotospecs`): `read` es texto de
+ * una foto que sacó una persona, y nunca sale de acá. Un documento con `found: false` es un aviso que
+ * todavía no tiene una lectura buena (falló y espera su reintento).
+ */
+export interface ComputerPhotoRead {
+  slug: string;
+  /** Versión de la pregunta (`COMPUTER_PHOTOS_VERSION`): si sube, todo se vuelve a leer. */
+  version: number;
+  readAt: string;
+  found: boolean;
+  /** Huella de la galería que se miró: si el vendedor cambia las fotos, se vuelve a leer. */
+  photoSig: string;
+  /** Las fotos que vio el modelo, en orden (`fb/<id>/<sha1>.jpg`, el nombre en el bucket). */
+  sent: string[];
+  /** Qué es cada una de `sent`. */
+  kinds: SpecPhotoKind[];
+  findings: PhotoFinding[];
+  /** El modelo que la leyó (`claude-haiku-5-5`). */
+  modelId: string | null;
+  /** Fallas seguidas desde la última lectura buena; una falla no borra lo que esa lectura guardó. */
+  failures: number;
+  nextTryAt: string | null;
+  failedAt?: string | null;
+  lastError?: string | null;
+  /** Lo gastado en este aviso, por mes (`2026-12`): el tope mensual se suma de acá. */
+  spend?: Record<string, number>;
+}
+
+/** Los campos de la fila que una foto puede llenar. */
+export type PhotoSpecField = "cpu" | "gpu" | "ram" | "storage" | "screen" | "psu" | "chipset";
+
+/** Lo que las fotos de un aviso aportan, ya pasado por los lectores (`photoSpecsOf`). */
+export interface PhotoSpecs {
+  cpu: CpuIdentity | null;
+  gpu: GpuIdentity | null;
+  ramGb: number | null;
+  ramType: RamType | null;
+  storage: Drive[];
+  screenInches: number | null;
+  psuWatts: number | null;
+  chipset: string | null;
+  /** La foto (nombre en el bucket) de la que salió cada campo. */
+  photos: Partial<Record<PhotoSpecField, string>>;
+}
+
+/** Lo que la fila pública dice de las fotos: qué campos salieron de una y cuál mirar. */
+export interface PhotoRead {
+  fields: PhotoSpecField[];
+  /** La foto que sostiene más campos (nombre en el bucket de fotos). */
+  photo: string | null;
 }
 
 export interface PriceStat {
@@ -295,6 +369,8 @@ export interface ComputerCatalogRow {
   modelYear: number | null;
   opportunity: Opportunity | null;
   performance: Performance | null;
+  /** Los campos que se leyeron de una foto del aviso; null si todo salió del texto. */
+  photoRead: PhotoRead | null;
   firstSeen: string;
   lastSeen: string;
   publishedAt: string;
@@ -334,6 +410,8 @@ export interface ComputerMeta {
     /** Máquinas de Facebook con precio dudoso que esperan la lectura de su ficha. */
     heldForDetail?: number;
     detailRead: number;
+    /** Avisos con algún dato leído de una foto. */
+    photoRead?: number;
   };
   sources: SourceRun[];
   partsPriced: number;

@@ -277,6 +277,13 @@ describe('aviso/[slug].vue: la ficha del aviso', () => {
     expect(avisoSrc).toContain('computerSeriesYearText(')
   })
 
+  it('lo leído en una foto se dice dato por dato, con la advertencia y la foto', () => {
+    expect(avisoSrc).toContain('computerFromPhoto(item, field) ? COMPUTER_BASIS_LABEL.photo')
+    expect(avisoSrc).toContain('data-testid="pc-photo-read"')
+    expect(avisoSrc).toContain('computerPhotoReadUrl(')
+    expect(avisoSrc).toMatch(/lo transcribió una IA[\s\S]{0,160}puede tener\s+errores/)
+  })
+
   it('enlaza el original sólo si es de una fuente conocida', () => {
     expect(avisoSrc).toContain('computerSafePermalink(')
     expect(avisoSrc).toContain('rel="nofollow noopener"')

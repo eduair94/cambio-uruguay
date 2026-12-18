@@ -39,6 +39,8 @@ export interface OpportunityInput {
   valuation: Valuation | null;
   /** Los iguales, con `strict` cuando la cohorte es por procesador/placa/chip exactos. */
   comparables: (Comparables & { strict?: boolean }) | null;
+  /** Alguna pieza se leyó de una foto del aviso, no de su texto: la oportunidad nunca es sólida. */
+  photoRead?: boolean;
 }
 
 export function opportunityOf(input: OpportunityInput): Opportunity | null {
@@ -86,6 +88,9 @@ export function opportunityOf(input: OpportunityInput): Opportunity | null {
   if (!reference || !(referenceUsd > 0)) return null;
   const ratio = input.priceUsd / referenceUsd;
   if (ratio > policy.maxRatio || ratio < policy.minRatio) return null;
+  // Lo leído en una foto es una transcripción de un modelo, no una declaración del vendedor: alcanza
+  // para mostrar el aviso, no para afirmar con la vara de las sólidas.
+  if (input.photoRead) solid = false;
   return {
     tier: solid ? "solida" : "exploratoria",
     reference,

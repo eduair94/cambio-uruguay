@@ -382,6 +382,20 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Lee en las FOTOS de los avisos de computadoras de Facebook lo que su texto no dice (la
+      // captura de «Acerca de», la etiqueta, la factura): Claude Haiku transcribe y el lector del
+      // directorio decide qué pieza es (docs/app/COMPUTADORAS.md, «Especificaciones leídas de las
+      // fotos»). Escribe sólo la privada `computerphotospecs`; lo publica la horaria de arriba en su
+      // corrida siguiente. Mira las copias del bucket del sitio, no Facebook. Al :31, entre autos
+      // (:29) e imágenes sociales (:34): no usa el puente de ML ni un Chrome.
+      name: "currency-computadoras-photos",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_computadoras_photos.js",
+      cron_restart: "31 * * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // /cortadoras-de-cesped-uruguay: tractores cortacésped, cortadoras y robots de Mercado Libre,
       // Facebook Marketplace y cinco tiendas de jardín (Sodimac por FlareSolverr). Una vez por día:
       // ~12 min, a una hora sin otra diaria del puente de ML ni del Chrome de Facebook.

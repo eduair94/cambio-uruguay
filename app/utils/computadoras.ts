@@ -23,6 +23,7 @@
 //     publicó, y al lado lo comparable (`priceUsd`, convertido por el job con la cotización de la
 //     corrida). El filtro y el orden de precio van en dólares por eso, igual que autos y motos.
 
+import { facebookPhotoUrl } from './facebookItem'
 import { dateLocale } from './format'
 import type {
   ComputerPublicBasis,
@@ -37,6 +38,7 @@ import type {
   ComputerPublicMeta,
   ComputerPublicPart,
   ComputerPublicPartRole,
+  ComputerPublicPhotoField,
   ComputerPublicPreset,
   ComputerPublicSource,
   ComputerPublicSourceRun,
@@ -251,7 +253,23 @@ export const COMPUTER_BASIS_LABEL: Readonly<Record<ComputerPublicBasis, string>>
   description: 'Según la descripción del aviso',
   facebook: 'Según los datos que el vendedor cargó en Facebook',
   mercadolibre: 'Según la ficha de Mercado Libre',
+  photo: 'Leído en una foto del aviso por una IA',
 })
+
+/** ¿Ese dato salió de una foto del aviso y no de su texto? */
+export function computerFromPhoto(
+  item: Pick<ComputerPublicListing, 'photoRead'>,
+  field: ComputerPublicPhotoField
+): boolean {
+  return !!item.photoRead?.fields?.includes(field)
+}
+
+/** La foto del aviso donde se leyó lo que el texto no dice; null si no es una copia del bucket. */
+export function computerPhotoReadUrl(
+  item: Pick<ComputerPublicListing, 'photoRead'>
+): string | null {
+  return item.photoRead?.fields?.length ? facebookPhotoUrl(item.photoRead.photo) : null
+}
 
 // ── Rutas a la fuente ──────────────────────────────────────────────────────
 

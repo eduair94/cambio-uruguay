@@ -20,6 +20,7 @@ import { fetchUsdUyuRate } from "./classes/chairs/catalog";
 import { previousUsdUyu } from "./classes/autos/rateFallback";
 import { HOLD_MAX_UYU, buildComputerCatalog, notebookRefKey, readListings, usageOf, usedPartObservations } from "./classes/computadoras/catalog";
 import { isBareCase, buildPartTable, partIdentityOf } from "./classes/computadoras/parts";
+import { loadPhotoReads } from "./classes/computadoras/photos/store";
 import { buildPresets } from "./classes/computadoras/presets";
 import { buildNotebookReport } from "./classes/computadoras/report";
 import { facebookDetailFromTexts, facebookDetailTargets, facebookRaw, facebookSearches } from "./classes/computadoras/sources/facebook";
@@ -28,7 +29,7 @@ import { harvestPartStores } from "./classes/computadoras/sources/stores";
 import { readComputerSpecs } from "./classes/computadoras/specs";
 import { countPublished, loadFacebookDetails, loadMeta, loadOpportunityCandidates, loadParts, loadRawListings, pruneRawListings, publish, saveFacebookDetails, saveMeta, saveRawListings } from "./classes/computadoras/store";
 import { median, round } from "./classes/computadoras/text";
-import { COMPUTER_FRESH_DAYS, COMPUTER_META_ID, isMachineKind, type ComputerCatalogRow, type ComputerMeta, type FacebookComputerDetail, type PartObservation, type PartRow, type Preset, type NotebookReport, type RawComputerListing, type SourceRun, NOTEBOOK_REPORT_ID } from "./classes/computadoras/types";
+import { COMPUTER_FRESH_DAYS, COMPUTER_META_ID, isMachineKind, type ComputerCatalogRow, type ComputerMeta, type ComputerPhotoRead, type FacebookComputerDetail, type PartObservation, type PartRow, type Preset, type NotebookReport, type RawComputerListing, type SourceRun, NOTEBOOK_REPORT_ID } from "./classes/computadoras/types";
 import { FB_ITEM_URL, FacebookSessionError, connectFacebookBrowser, readFacebookPageTexts, sleep } from "./classes/facebook/browser";
 import { FACEBOOK_SESSION_PAUSE_HOURS, acquireFacebookSeat, facebookAnySessionOk, pauseFacebookInstance } from "./classes/facebook/instances";
 import { facebookItemFromTexts, facebookItemState } from "./classes/facebook/item";
@@ -255,7 +256,15 @@ async function main(): Promise<void> {
   for (const detail of readDetails) details.set(detail.id, detail);
   if (db && !dryRun) await saveFacebookDetails(readDetails);
 
-  const readWindow = readListings(raws, details);
+  // Lo que `currency-computadoras-photos` leyó en las fotos de los avisos. Si la colección no
+  // contesta, la corrida sigue con el texto solo: un dato de menos no es una corrida de menos.
+  const photoReads: ReadonlyMap<string, ComputerPhotoRead> = db
+    ? await loadPhotoReads().catch((error) => {
+        console.warn(`[computadoras] sin lecturas de fotos: ${String((error as Error)?.name || "Error")}`);
+        return new Map<string, ComputerPhotoRead>();
+      })
+    : new Map<string, ComputerPhotoRead>();
+  const readWindow = readListings(raws, details, photoReads);
   const readFresh = readWindow.filter(({ raw }) => raw.lastSeen >= freshCut);
   const usage = usageOf(readFresh);
 
@@ -311,7 +320,7 @@ async function main(): Promise<void> {
 
   const dumpFile = process.argv.find((arg) => arg.startsWith("--dump="))?.slice("--dump=".length);
   if (dumpFile) {
-    const dump: Dump = { at: now.toISOString(), usdUyu, raws, details: [...details.values()], newObservations, newOk, notebookRefs, previousParts, sources, previousMeta };
+    const dump: Dump = { at: now.toISOString(), usdUyu, raws, details: [...details.values()], photoReads: [...photoReads.values()], newObservations, newOk, notebookRefs, previousParts, sources, previousMeta };
     mkdirSync(dirname(dumpFile), { recursive: true });
     writeFileSync(dumpFile, JSON.stringify(dump));
     console.log(`[computadoras] lo leído quedó en ${dumpFile} (--replay=${dumpFile} lo rearma sin fuentes)`);
@@ -319,7 +328,7 @@ async function main(): Promise<void> {
   // Sold, reserved or paused on Facebook (classes/fbphotos/unavailable.ts): read once, after the
   // fichas of this run were recorded, so what they just saw already counts.
   const unavailable = db ? await loadFacebookUnavailable() : new Map<string, unknown>();
-  const { rows, parts, meta, presets, report } = assemble({ now, fast, usdUyu, raws, details, newObservations, newOk, notebookRefs, previousParts, sources, previousMeta, unavailable });
+  const { rows, parts, meta, presets, report } = assemble({ now, fast, usdUyu, raws, details, photoReads, newObservations, newOk, notebookRefs, previousParts, sources, previousMeta, unavailable });
   console.log(`[computadoras] ${JSON.stringify(meta.counts)} · piezas con precio ${meta.partsPriced} · dólar ${meta.usdUyu}`);
   for (const preset of presets) console.log(`[computadoras] ${preset.label}: ${preset.totalUsd ? `US$ ${preset.totalUsd}` : `falta ${preset.missing.join(", ")}`}`);
 
@@ -356,6 +365,8 @@ interface Dump {
   usdUyu: number;
   raws: RawComputerListing[];
   details: FacebookComputerDetail[];
+  /** Lo leído en las fotos (`computerphotospecs`); ausente en un volcado anterior al 18/12/2026. */
+  photoReads?: ComputerPhotoRead[];
   newObservations: PartObservation[];
   newOk: boolean;
   notebookRefs: Refs["notebooks"];
@@ -364,10 +375,11 @@ interface Dump {
   previousMeta: ComputerMeta | null;
 }
 
-interface AssembleInput extends Omit<Dump, "at" | "details"> {
+interface AssembleInput extends Omit<Dump, "at" | "details" | "photoReads"> {
   now: Date;
   fast: boolean;
   details: ReadonlyMap<string, FacebookComputerDetail>;
+  photoReads?: ReadonlyMap<string, ComputerPhotoRead>;
   /** Facebook items not on offer, by id (`loadFacebookUnavailable`): they are not published. */
   unavailable: ReadonlyMap<string, unknown>;
 }
@@ -376,7 +388,7 @@ interface AssembleInput extends Omit<Dump, "at" | "details"> {
 export function assemble(input: AssembleInput): { rows: ComputerCatalogRow[]; parts: PartRow[]; meta: ComputerMeta; presets: Preset[]; report: NotebookReport | null } {
   const { now, usdUyu, sources, previousMeta } = input;
   const freshCut = daysBefore(now, COMPUTER_FRESH_DAYS);
-  const readWindow = readListings(input.raws, input.details);
+  const readWindow = readListings(input.raws, input.details, input.photoReads);
   // Only what is published leaves: a sold machine's price still was a price, so the 30-day window
   // of used-part observations keeps it.
   const available = dropUnavailableFacebook(
@@ -417,6 +429,7 @@ export function assemble(input: AssembleInput): { rows: ComputerCatalogRow[]; pa
       opportunities: rows.filter((row) => row.opportunity).length,
       heldForDetail: stats.heldForDetail,
       detailRead: rows.filter((row) => row.detailRead).length,
+      photoRead: rows.filter((row) => row.photoRead).length,
     },
     sources,
     partsPriced: parts.filter((row) => row.new || row.used).length,
@@ -428,7 +441,14 @@ export function assemble(input: AssembleInput): { rows: ComputerCatalogRow[]; pa
 /** `--replay=<archivo>`: rearma la vista previa desde un `--dump`, sin leer ninguna fuente ni la base. */
 function replay(file: string, jsonOut: string | undefined): void {
   const dump = JSON.parse(readFileSync(file, "utf8")) as Dump;
-  const { rows, parts, meta, presets, report } = assemble({ ...dump, now: new Date(dump.at), fast: false, details: new Map(dump.details.map((detail) => [detail.id, detail])), unavailable: new Map() });
+  const { rows, parts, meta, presets, report } = assemble({
+    ...dump,
+    now: new Date(dump.at),
+    fast: false,
+    details: new Map(dump.details.map((detail) => [detail.id, detail])),
+    photoReads: new Map((dump.photoReads ?? []).map((read) => [read.slug, read])),
+    unavailable: new Map(),
+  });
   const opportunities = rows.filter((row) => row.opportunity);
   console.log(`[computadoras] (replay) oportunidades ${opportunities.length} (${opportunities.filter((row) => row.opportunity!.tier === "solida").length} sólidas) · informe de notebooks: ${report ? `${report.total} avisos` : "sin muestra"}`);
   console.log(`[computadoras] (replay) ${JSON.stringify(meta.counts)} · piezas con precio ${meta.partsPriced}`);

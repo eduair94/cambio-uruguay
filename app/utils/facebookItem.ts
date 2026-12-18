@@ -51,6 +51,11 @@ export function facebookItemIdsOfMarks(
 /** Un nombre del bucket tal como lo escribe el job: `fb/<id>/<hash>.<ext>`. */
 const PHOTO_NAME = /^fb\/\d{6,20}\/[0-9a-f]{16}\.(?:jpg|png|webp)$/
 
+/** La URL pública de una foto copiada, sólo si el nombre tiene la forma que escribe el job. */
+export function facebookPhotoUrl(name: string | null | undefined): string | null {
+  return typeof name === 'string' && PHOTO_NAME.test(name) ? FB_PHOTOS_BASE + name : null
+}
+
 export interface FacebookItemPhotoView {
   url: string
   width: number | null
