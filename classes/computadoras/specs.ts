@@ -456,6 +456,8 @@ const FAULTS: Array<[Fault, RegExp]> = [
 /** Sólo en el TÍTULO de un usado: «… (detalles)» al final y «detalles en fotos» avisan que algo no
  * está bien. En una descripción «más detalles por privado» es otra cosa, así que ahí no se lee. */
 const TITLE_FAULT = /\bdetalles?[\s.,!:-]*$|\bdetalles?\s*en\s*(?:las?\s*)?(?:fotos?|imagenes)\b/;
+/** «MacBook Pro a2338 repuestos»: el título termina ahí. Es el equipo para piezas o lo que queda de él. */
+const TITLE_SPARE = /\b(?:repuestos?|respuestos?)[\s.,!:-]*$/;
 const NEGATED = /\b(?:no|sin|nunca|ningun|ninguna|cero)\s*$/;
 const MORE_INFO = /\b(?:mas|ver|leer|consultar|consulte|por|preguntar|pregunte|pedir)\s*$/;
 
@@ -479,6 +481,10 @@ export function readFaults(text: string, title = ""): Fault[] {
       const before = title.slice(Math.max(0, match.index - 12), match.index);
       if (!NEGATED.test(before) && !MORE_INFO.test(before)) found.push("falla");
     }
+  }
+  if (!found.includes("para-repuesto")) {
+    const match = TITLE_SPARE.exec(title);
+    if (match && !NEGATED.test(title.slice(Math.max(0, match.index - 12), match.index))) found.push("para-repuesto");
   }
   return found;
 }

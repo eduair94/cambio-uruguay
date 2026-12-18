@@ -194,11 +194,13 @@ describe("moneda de Facebook", () => {
     const pc = { amount: 2600, currency: "UYU" as const, text: "PC GAMER | i7 13700k RTX 4070ti", referenceUsd: 1007, usdUyu: 40 };
     // 2.600 es más de 2,5 veces la referencia (piezas a medias): sin techo, pesos.
     expect(readCurrency(pc)).toEqual({ currency: "UYU", inferred: false });
-    expect(readCurrency({ ...pc, ceilingUsd: 1881 })).toEqual({ currency: "USD", inferred: true });
-    // Más del doble del techo ya no es un precio en dólares de eso.
-    expect(readCurrency({ ...pc, amount: 4000, ceilingUsd: 1881 })).toEqual({ currency: "UYU", inferred: false });
+    expect(readCurrency({ ...pc, ceilingUsd: 3762 })).toEqual({ currency: "USD", inferred: true });
+    // Por encima del techo ya no es un precio en dólares de eso.
+    expect(readCurrency({ ...pc, amount: 4000, ceilingUsd: 3762 })).toEqual({ currency: "UYU", inferred: false });
+    // Un techo más bajo que 2,5 veces la referencia no achica nada: sólo ensancha.
+    expect(readCurrency({ ...pc, amount: 2500, ceilingUsd: 1200 })).toEqual({ currency: "USD", inferred: true });
     // Por defecto nada por encima de $ 6.000 se deduce; computadoras mira hasta $ 20.000.
-    const cara = { amount: 6500, currency: "UYU" as const, text: "Pc gamer", referenceUsd: 1326, ceilingUsd: 3500, usdUyu: 40 };
+    const cara = { amount: 6500, currency: "UYU" as const, text: "Pc gamer", referenceUsd: 1326, ceilingUsd: 7000, usdUyu: 40 };
     expect(readCurrency(cara)).toEqual({ currency: "UYU", inferred: false });
     expect(readCurrency({ ...cara, maxAmount: 20_000 })).toEqual({ currency: "USD", inferred: true });
     // En pesos sí puede ser (más de un quinto de la referencia): no se toca, con techo o sin él.

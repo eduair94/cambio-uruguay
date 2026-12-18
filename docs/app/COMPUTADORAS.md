@@ -171,7 +171,7 @@ PEDIDOS, no ventas. Las referencias de notebook nueva vencen a los 14 días.
 
 La tarjeta dice UYU por defecto. Dólares si el texto lo dice («(USD)», «US$ 1.350», «10mil dolares»
 con el mismo número) o si sólo cierra en dólares: en pesos menos de un quinto de su referencia y en
-dólares entre 0,3 y 2,5 veces (o hasta el doble de su techo, ver abajo). Lo deducido se marca
+dólares entre 0,3 y 2,5 veces (o hasta su techo, ver abajo). Lo deducido se marca
 `currencyInferred` y queda fuera de veredictos y comparables. Equipar y movilidad deducen hasta
 $ 6.000; computadoras, hasta $ 20.000.
 
@@ -188,8 +188,9 @@ Ti) a US$ 152, «PC GAMER | i7 13700k RTX 4070ti» a US$ 61 (la misma máquina e
 - **El techo en dólares se medía contra una referencia a medias.** La referencia son las piezas
   DECLARADAS con precio, y a las máquinas caras les falta justo el procesador o la placa: la del
   i7-13700K tenía US$ 1.007 de referencia y «2.600 dólares» quedaba 83 dólares por encima de 2,5
-  veces eso. Ahora el techo es lo mayor entre 2,5 veces la referencia y el doble de `ceilingUsd`:
-  sus piezas declaradas a precio de nuevas, o lo que piden los más caros de su nivel.
+  veces eso. Ahora el techo es lo mayor entre 2,5 veces la referencia y `ceilingUsd`: sus piezas
+  declaradas a precio de nuevas por dos (`CEILING_NEW_PARTS`), o lo que piden los más caros de su
+  nivel más un cuarto (`CEILING_LEVEL`). Con una falla declarada no se ensancha.
 - **Sin piezas con precio ni iguales no había referencia.** Una notebook no se valúa por piezas y
   las más potentes no juntan cuatro iguales. La referencia de último recurso es **lo que se pide por
   su nivel de rendimiento** (`levelPrices`): la mediana y el percentil 90 de los avisos sin duda de
@@ -213,6 +214,24 @@ $ 1.200» estaba a US$ 28.
 Simulado sobre las 4.732 máquinas publicadas ese día: 6 pasan a dólares, 1 se retira y ninguna de
 las baratas de verdad cambia («Torre de pc Intel pentium dual e2200» a $ 800, «Pc torre HP Prodesk»
 a $ 5.500, los MacBook Pro de 2012 a $ 2.000).
+
+**Lo que la simulación no vio, y la primera corrida sí** (14:03 UTC del mismo día). La simulación
+corrió sobre lo PUBLICADO, y la regla también alcanza a lo que antes no se publicaba: aparecieron 25
+avisos nuevos con dólares deducidos. Revisados uno por uno, 23 estaban bien (una MacBook Pro M5 Pro
+a 2.990, una Predator con RTX 5070 Ti a 1.699) y dos no:
+
+- «Macbook 6.1 2009 — $ 2.000», un lote con fallas, salió a 2.000 dólares. Dos causas: el techo
+  ensanchado valía también para equipos con falla, y «placa h310ch5-m2» de la descripción se leyó
+  como un Apple M2 (y de ahí salieron sus «iguales»). Con falla el techo ya no se ensancha, y el
+  final de un número de parte no es un chip.
+- «Pc gamer — $ 1.111» (un i7-9700 sin placa de video, precio de relleno) salió a 1.111 dólares: el
+  techo era el DOBLE de lo que piden los más caros de su nivel. Ahora es un cuarto más. Con eso
+  «Pc gamer — $ 6.500» (i5-14600KF + RTX 5070 Ti) tampoco se deduce: 6.500 dólares es más de lo que
+  cuesta nueva y nada en el aviso dice dólares, así que no se publica.
+
+Además, un título que termina en «repuestos» («MacBook Pro a2338 repuestos») declara la falla
+`para-repuesto`. Regla para la próxima: una regla que decide qué se publica se mide también sobre lo
+que hoy NO se publica, y eso sólo está en la primera corrida real.
 
 Sin referencia no se deduce nada, y eso tiene un caso que no se puede publicar: «Rtx 3090 24gb evga
 ftw3 — $ 825» sería una 3090 a US$ 20 encabezando «las más baratas». Un aviso de Facebook en pesos de
