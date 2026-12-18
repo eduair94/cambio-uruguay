@@ -19,6 +19,7 @@ const context: Record<string, any> = {
   URL,
   CONSENT_STRICT_REGIONS: [],
   EXTRA_LOCALES: [],
+  ORGANIZATION_SAME_AS: [],
   ANY_LOCALE_PREFIX_PATTERN: /^$/,
   SITEMAP_NOINDEX_PATTERN: /^$/,
   SHARED_LINK_PATTERN: /^$/,
