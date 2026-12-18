@@ -24,7 +24,7 @@ const plazoPedidos = `del ${fechaCorta(UTE_ON.solicitudesDesde)} al ${fechaCorta
 
 export const invertirEnUteGuide: Guide = {
   slug: 'invertir-en-ute-obligaciones-negociables',
-  title: `Invertir en UTE: desde ${minimo} al ${tasa}`,
+  title: `UTE: obligaciones desde ${minimo} al ${tasa}`,
   description: `Obligaciones negociables de UTE en dólares al ${tasa} anual a ${UTE_ON.plazoAnios} años, desde ${minimo}, para un parque solar. Cómo pedirlas, el corte, la recompra y el IRPF.`,
   tag: 'RENTA FIJA',
   updatedAt: UTE_ON_VERIFIED_AT,
