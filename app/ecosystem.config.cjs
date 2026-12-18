@@ -37,7 +37,17 @@ module.exports = {
       // deploy. El box tiene 64 GB con ~17 GB disponibles, así que 1400M x 2 instancias entra
       // holgado. Si hiciera falta volver atrás, es esta línea y un redeploy. 900M dejaba un worker
       // de 1024 MB de heap a ~20 MB del corte (ver node_args): 1400M acompaña al heap.
-      max_memory_restart: '1400M',
+      //
+      // 2026-12-18: 1400M quedaba DEBAJO de lo que un worker sano ocupa con carga. Medido en
+      // /proc/<pid>/smaps con una granja de bots recorriendo el sitio: heap de V8 comprometido
+      // ~800 MiB (usado 520-740, sube y baja: el GC alcanza, no hay fuga de JS), malloc nativo
+      // ([heap]: Buffers, zlib, wasm de las tarjetas) 243-260 MiB y ~50 MiB de archivos: 1.27-1.31
+      // GiB sin fuga ninguna, y pm2 lo reiniciaba al cruzar 1400 ("exceeds --max-memory-restart",
+      // 02:52 UTC). La cuenta es heap máximo + nativo + margen: 1024 + ~400 + ~350. Sigue siendo
+      // el freno de una fuga de verdad, no un techo que el tráfico normal toca. El box tiene 62 GB
+      // con ~15 GB disponibles: dos workers a 1800M entran. tests/unit/workerMemoryBudget.test.ts
+      // vigila que el corte deje lugar al nativo por encima del heap.
+      max_memory_restart: '1800M',
     },
   ],
 }
