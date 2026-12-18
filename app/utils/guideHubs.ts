@@ -1538,6 +1538,7 @@ export const guideHubs: readonly GuideHub[] = [
       'invertir-en-la-bolsa-de-usa-desde-uruguay',
       'bonos-y-renta-fija-uruguay',
       'bonos-globales-de-uruguay',
+      'invertir-en-ute-obligaciones-negociables',
       'conviene-ahorrar-en-dolares-uruguay',
       // La de al lado contesta "¿conviene?" y ésta "¿en qué moneda, según en qué vas a gastar?":
       // dos preguntas distintas sobre la misma plata, y por eso las etiquetas no se repiten.

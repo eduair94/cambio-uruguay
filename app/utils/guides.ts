@@ -34,6 +34,7 @@ import { credencialCivicaGuide } from './guideCredencialCivica'
 import { trabajarJubiladoGuide } from './guideTrabajarJubilado'
 import { viviendasJubiladosBpsGuide } from './guideViviendasJubiladosBps'
 import { despidoEmbarazoGuide } from './guideDespidoEmbarazo'
+import { invertirEnUteGuide } from './guideInvertirEnUte'
 import { bonosGlobalesGuide } from './guideBonosGlobales'
 
 /** An optional comparison table rendered below a section's prose. */
@@ -1876,6 +1877,8 @@ export const guides: readonly Guide[] = [
   viviendasJubiladosBpsGuide,
   // Despido por embarazo y al volver de la licencia (Ley 11.577, art. 17), 2026-12-18: datos en `utils/despidoEmbarazo.ts`.
   despidoEmbarazoGuide,
+  // Obligaciones negociables de UTE para el parque solar de Fray Bentos, 2026-12-18: datos en `utils/uteObligaciones.ts`.
+  invertirEnUteGuide,
 ]
 
 /**
