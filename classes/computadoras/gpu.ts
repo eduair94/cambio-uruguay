@@ -179,6 +179,16 @@ export function readGpu(text: string, notebook = false): GpuIdentity | null {
   return readIntegrated(text);
 }
 
+/**
+ * El MODELO de una placa dedicada como slug (`rtx-4060-ti`, `gtx-970m`, `mx450`, `rx-580`), o null en
+ * una integrada. Es la identidad del filtro «Placa de video»: a diferencia de `baseSlug`, vale también
+ * para la placa de una notebook, que no se vende suelta y por eso no tiene identidad de pieza.
+ */
+export function gpuModelSlug(gpu: Pick<GpuIdentity, "model" | "integrated"> | null | undefined): string | null {
+  if (!gpu || gpu.integrated || !gpu.model) return null;
+  return gpu.model.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || null;
+}
+
 /** La integrada de un procesador que la tiene (Ryzen G, Intel sin F, Apple M). */
 export function integratedFor(cpu: { brand: string; model: string | null; family: string } | null): GpuIdentity | null {
   if (!cpu?.model) return null;

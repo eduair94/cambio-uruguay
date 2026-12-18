@@ -87,6 +87,19 @@ describe("el catálogo público", () => {
     expect(part.valuation).toMatchObject({ reference: "used", verdict: "parejo" });
   });
 
+  it("cada fila lleva el modelo de su placa y su índice de rendimiento", () => {
+    const pc = bySlug.get(listings[0]!.slug)!;
+    expect(pc.gpuModel).toBe("rtx-4060");
+    expect(pc.performance).toMatchObject({ approx: false, ram: 40, storage: 100 });
+    // La placa suelta lleva el índice de la pieza; lo que no declara piezas, ninguno.
+    const part = bySlug.get(listings[1]!.slug)!;
+    expect(part).toMatchObject({ gpuModel: "rtx-3060", performance: { cpu: null } });
+    expect(part.performance!.score).toBe(part.performance!.gpu);
+    expect(bySlug.get(listings[12]!.slug)).toMatchObject({ gpuModel: null, performance: null });
+    // La PC con la ficha leída (i5 10400F + RTX 3060) rinde menos que la del Ryzen 5 5600 + RTX 4060.
+    expect(pc.performance!.score).toBeGreaterThan(bySlug.get(listings[4]!.slug)!.performance!.score);
+  });
+
   it("la ficha completa lo que el título no dice, y su fecha de publicación manda", () => {
     const pc = bySlug.get(listings[4]!.slug)!;
     expect(pc).toMatchObject({ detailRead: true, condition: "good", ramGb: 16, publishedAt: "2026-11-20T10:00:00.000Z" });

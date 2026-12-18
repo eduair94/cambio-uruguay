@@ -184,6 +184,12 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
             Ordenado por el año del procesador: sólo entran los avisos que dicen el modelo exacto,
             que es lo que deja saber de qué año es la serie.
           </template>
+          <template v-else-if="query.orden === 'rendimiento'">
+            Ordenado por rendimiento estimado, de mejor a peor: un índice propio de 0 a 100 según
+            las piezas que declara el aviso (el procesador y la placa de video pesan casi todo; la
+            memoria y el disco, poco). No es un benchmark. «≈» es un procesador del que el aviso
+            sólo dice la familia, y los avisos sin procesador ni placa identificados van al final.
+          </template>
         </p>
 
         <DirectoryUnavailableNotice :review="review" />
@@ -225,6 +231,7 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
               <ComputadorasListingCard
                 v-else
                 :computer="item"
+                :show-performance="query.orden === 'rendimiento'"
                 quick-view
                 @quick-view="review.open(item.slug)"
               />
@@ -288,6 +295,14 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
           los precios en pesos por defecto; cuando un monto sólo cierra en dólares («PC gamer RTX
           4060 $ 950») lo leemos en dólares, lo decimos en la tarjeta y ese aviso no entra en
           ninguna comparación.
+        </li>
+        <li>
+          <strong>El rendimiento estimado</strong> (el orden «Mejor rendimiento») es un índice
+          propio de 0 a 100 armado con las piezas que declara el aviso: 45 % el procesador, 40 % la
+          placa de video, 10 % la memoria y 5 % el disco. Lo que el aviso no dice cuenta como lo más
+          básico, y un procesador del que sólo se sabe la familia («i7», sin modelo) se toma como el
+          más viejo de esa familia y se marca con «≈». Sirve para ordenar la lista, no reemplaza un
+          benchmark: no mide la refrigeración, la pantalla ni el estado de la máquina.
         </li>
         <li>
           «Pide menos de lo que vale» compara una PC contra lo que salen hoy sus mismas piezas, y

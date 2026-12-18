@@ -245,8 +245,60 @@ En el directorio y en las oportunidades, tocar la foto abre la vista rápida com
 de comparación. Las dos páginas comparten lo oculto y lo guardado (`composables/useComputerReview.ts`).
 Ver `docs/app/MODO_REPASO.md`.
 
+## Selección múltiple, filtro de placa y orden por rendimiento (18/12/2026)
+
+Pedido del dueño: elegir varias opciones en un filtro, filtrar por placa («RTX 5050») y ordenar de
+mejor a peor según las piezas. Diseño en
+`docs/superpowers/specs/2026-12-18-computadoras-filtros-multiples-gpu-rendimiento-design.md`.
+
+**Selección múltiple.** Diez filtros aceptan varias opciones (`COMPUTER_MULTI_KEYS` en
+`app/utils/computadoras.ts`): `tipo`, `marcaEquipo`, `linea`, `marca`, `familia`, `gpu`, `ramTipo`,
+`pantalla`, `estado`, `departamento`. En la consulta siguen siendo un texto, con comas
+(`marcaEquipo=HP,Lenovo`), validado, sin repetir y en un orden fijo: un solo valor es exactamente lo
+que esas claves llevaron siempre, así que los enlaces compartidos, el MCP y los enlaces del informe
+no cambian, y la misma selección es siempre la misma URL. `computerList()` da la lista;
+`computerMatch` arma igualdad con un valor y `$in` con varios (la marca del equipo, una expresión
+con alternativas; la pantalla, un `$or` de rangos: entre 14,5″ y 15″ hay un hueco a propósito).
+`piezas` y `todos` son vistas enteras y van solas. Un filtro con varias opciones es UN chip
+(«HP o Lenovo»); su cruz lo saca entero y el panel es donde se quita una sola. Los mínimos (RAM,
+disco, memoria de video, año del procesador, días) no son listas: un mínimo ya incluye lo de arriba.
+
+**Placa de video.** El control viejo filtraba por `gpuSlug`, la identidad de PIEZA, que una placa
+de notebook no tiene (una RTX 3050 de notebook no es la de escritorio): no se podía filtrar una
+notebook por su placa. Cada fila lleva ahora `gpuModel` (`gpuModelSlug` en
+`classes/computadoras/gpu.ts`: «RTX 4060 Ti» → `rtx-4060-ti`, el mismo para notebook y PC; sin la
+memoria; `null` en una integrada), el parámetro es `gpu` y su faceta `gpuModels`, con buscador en el
+panel. `placa` (`gpu:rtx-3060`) sigue valiendo como parámetro de enlace (la tabla de componentes) y
+su faceta `gpus` sólo se cuenta cuando la consulta lo trae.
+
+**Rendimiento estimado** (`classes/computadoras/performance.ts`, campo `performance` de cada fila,
+orden `rendimiento`). Un índice propio de 0 a 100, no un benchmark: 45 % el procesador, 40 % la
+placa, 10 % la memoria y 5 % el disco (`PERFORMANCE_WEIGHTS`).
+
+- El nivel de cada pieza es una aproximación propia por gama y generación (un i5 de 12ª de
+  escritorio, un Ryzen 5 serie 5000 de notebook, una RTX 4060 de notebook), con unas pocas
+  excepciones por modelo donde la gama engaña. No se copió ninguna base de puntajes: alcanza para
+  ordenar una lista y no para afirmar cuadros por segundo.
+- La escala es una raíz (`100·√(nivel/tope)`): entre una placa media y la más cara hay 4× de puntaje
+  y nadie siente 4× de computadora.
+- Lo que el aviso no declara cuenta como lo más básico: decir la pieza nunca deja peor que callarla.
+- Un «i7» sin modelo se toma como el más viejo de esa familia que todavía se publica, y el índice
+  queda `approx` (la página lo escribe con «≈»). En una notebook, un modelo sin sufijo es el de
+  notebook, y sólo una placa dedicada de juego sube a la clase H un procesador sin modelo.
+- Sin procesador ni placa dedicada identificados no hay índice (`null`): con memoria y disco solos
+  no se ordena una máquina. Esos avisos NO salen de la lista: quedan al final (el orden es
+  descendente y Mongo deja lo que falta al fondo), y a igual índice va primero el más barato.
+- Una placa o un procesador sueltos llevan el índice de la pieza; el resto de las piezas, ninguno.
+
+La tarjeta muestra el índice sólo cuando la lista está ordenada por él (es el número que explica el
+orden); la vista rápida y la ficha lo muestran siempre, la ficha con el desglose por pieza.
+`computercatalog` se reescribe entero en cada corrida, así que los dos campos aparecen con la
+primera horaria posterior al despliegue del backend; hasta entonces el control de placa no se
+dibuja (faceta vacía) y el orden por rendimiento cae al precio.
+
 ## Lo que queda
 
-- Puntajes de rendimiento: PassMark prohíbe copiar; Blender Open Data se declara libre de derechos y
-  es el candidato para ordenar procesadores y placas por rendimiento.
+- Puntajes medidos por modelo: el índice de rendimiento usa niveles propios por gama y generación.
+  PassMark prohíbe copiar; Blender Open Data se declara libre de derechos y es el candidato para
+  reemplazarlos por una medición por modelo.
 - r/UruguayMarketplace como fuente; las tiendas que no son WooCommerce (Banifox, Infinit, PC Store…).

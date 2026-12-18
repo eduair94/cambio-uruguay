@@ -231,6 +231,12 @@ describe('GET /api/computadoras', () => {
       if (text.includes('"_id":"$cpuFamily"')) return [{ _id: 'ryzen-5', count: 12 }]
       if (text.includes('"_id":"$gpuSlug"'))
         return [{ _id: 'gpu:rtx-3060', label: 'RTX 3060', count: 7 }]
+      if (text.includes('"_id":"$gpuModel"'))
+        return [
+          { _id: 'rtx-5050', label: 'RTX 5050', count: 6 },
+          // Sin etiqueta (una fila que no trae `gpu.model`): se arma desde el modelo.
+          { _id: 'rtx-4060-ti', count: 2 },
+        ]
       return []
     })
     catalogCount.mockReturnValue(5)
@@ -243,8 +249,37 @@ describe('GET /api/computadoras', () => {
       { value: 'gpu', label: 'Placa de video', count: 9 },
     ])
     expect(response.facets.cpuFamilies).toEqual([{ value: 'ryzen-5', label: 'Ryzen 5', count: 12 }])
-    expect(response.facets.gpus).toEqual([{ value: 'gpu:rtx-3060', label: 'RTX 3060', count: 7 }])
+    // El filtro «Placa de video» sale del modelo, que también tiene la placa de una notebook.
+    expect(response.facets.gpuModels).toEqual([
+      { value: 'rtx-5050', label: 'RTX 5050', count: 6 },
+      { value: 'rtx-4060-ti', label: 'RTX 4060 Ti', count: 2 },
+    ])
+    // La de identidad de pieza no se cuenta sin un enlace que la traiga.
+    expect(response.facets.gpus).toEqual([])
     expect(response.facets.rams.map(facet => facet.value)).toEqual(['8', '16', '32'])
+  })
+
+  it('la placa por identidad de pieza sólo se cuenta cuando un enlace la trae', async () => {
+    metaFindOneLean.mockReturnValue(META_DOC)
+    getQuery.mockReturnValue({ tipo: 'todos', placa: 'gpu:rtx-3060' })
+    aggregateResult.mockImplementation((pipeline: unknown[]) =>
+      JSON.stringify(pipeline).includes('"_id":"$gpuSlug"')
+        ? [{ _id: 'gpu:rtx-3060', label: 'RTX 3060', count: 7 }]
+        : []
+    )
+    const response = await (await listHandler())({} as never)
+    expect(response.facets.gpus).toEqual([{ value: 'gpu:rtx-3060', label: 'RTX 3060', count: 7 }])
+  })
+
+  it('varias placas y el orden por rendimiento llegan a la base', async () => {
+    metaFindOneLean.mockReturnValue(META_DOC)
+    getQuery.mockReturnValue({ gpu: 'rtx-5050,rtx-4060', orden: 'rendimiento' })
+    await (
+      await listHandler()
+    )({} as never)
+    expect(catalogFindFilters.at(-1)).toMatchObject({
+      gpuModel: { $in: ['rtx-4060', 'rtx-5050'] },
+    })
   })
 
   it('no publica un valor vacío como opción de filtro', async () => {

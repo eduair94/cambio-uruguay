@@ -78,6 +78,22 @@ export interface ComputerPublicGpu {
   basis: ComputerPublicBasis
 }
 
+/**
+ * El rendimiento esperado según las piezas declaradas (`classes/computadoras/performance.ts`): un
+ * índice de 0 a 100 que ordena la lista, no un benchmark. Espejo de `Performance`.
+ */
+export interface ComputerPublicPerformance {
+  /** El índice del equipo; en una placa o un procesador sueltos, el de la pieza. */
+  score: number
+  cpu: number | null
+  gpu: number | null
+  /** null cuando el aviso no declara la memoria o el disco (cuentan como lo más básico). */
+  ram: number | null
+  storage: number | null
+  /** Alguna pieza se estimó por su gama («i7» sin modelo): el índice es un piso. */
+  approx: boolean
+}
+
 export interface ComputerPublicDrive {
   /** `unknown`: el aviso dice la capacidad pero no si es SSD o disco rígido («1tb»). Con sólo
    * discos `unknown`, `hasSsd` queda null: la ausencia no es un veredicto. */
@@ -181,8 +197,11 @@ export interface ComputerPublicListing {
   cpuBrand: 'intel' | 'amd' | 'apple' | null
   cpuFamily: string | null
   gpu: ComputerPublicGpu | null
-  /** Sólo dedicada: la faceta de placa de video. */
+  /** Sólo dedicada de escritorio: la identidad de PIEZA de la placa (`gpu:rtx-3060`). */
   gpuSlug: string | null
+  /** El modelo de la placa dedicada (`rtx-4060`), también en una notebook: el filtro «Placa de
+   * video». Opcional: las filas escritas antes del 18/12/2026 no lo traen. */
+  gpuModel?: string | null
   gpuDedicated: boolean | null
   ramGb: number | null
   ramType: 'ddr3' | 'ddr4' | 'ddr5' | null
@@ -208,6 +227,8 @@ export interface ComputerPublicListing {
   modelYear?: number | null
   /** El aviso pide bastante menos que su referencia, con las reglas de classes/computadoras/opportunity.ts. */
   opportunity?: ComputerPublicOpportunity | null
+  /** Opcional por lo mismo que `gpuModel`; null sin procesador ni placa identificados. */
+  performance?: ComputerPublicPerformance | null
   firstSeen: string
   lastSeen: string
   /** Fecha de publicación del aviso cuando el origen la da (Facebook), si no la primera vista. */

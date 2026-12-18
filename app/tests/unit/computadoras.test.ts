@@ -52,6 +52,8 @@ import {
   computerNotebookLink,
   computerOpportunityDetail,
   computerOpportunityLine,
+  computerPerformanceBreakdown,
+  computerPerformanceText,
   type ComputerQuery,
 } from '../../utils/computadoras'
 import type {
@@ -244,6 +246,235 @@ describe('computerNormalizeQuery', () => {
       rams: [],
     })
     expect(chips.map(chip => chip.label)).toEqual(['RTX 3060 12 GB', 'Pide menos de lo que vale'])
+  })
+})
+
+describe('filtros de selección múltiple', () => {
+  const facets = {
+    kinds: [],
+    cpuBrands: [],
+    cpuFamilies: [],
+    gpus: [],
+    departments: [],
+    sources: [],
+    rams: [],
+    brands: [{ value: 'Lenovo', label: 'Lenovo', count: 9 }],
+    gpuModels: [{ value: 'rtx-5050', label: 'RTX 5050', count: 3 }],
+  }
+
+  it('varios valores viajan juntos: sin repetir, en un orden fijo y sin lo que no existe', () => {
+    const query = q({
+      tipo: 'notebook,tostadora,desktop,notebook',
+      marcaEquipo: 'Lenovo,HP,lenovo',
+      marca: 'intel,via,amd',
+      familia: 'ryzen-5,Core-I5',
+      gpu: 'RTX-5050,rtx-4060,<script>',
+      ramTipo: 'ddr5,ddr4',
+      pantalla: 'grande,enorme,chica',
+      estado: 'good,roto',
+      departamento: 'Salto,Canelones',
+    })
+    expect(query).toMatchObject({
+      tipo: 'notebook,desktop',
+      marcaEquipo: 'HP,Lenovo',
+      marca: 'intel,amd',
+      familia: 'core-i5,ryzen-5',
+      gpu: 'rtx-4060,rtx-5050',
+      ramTipo: 'ddr4,ddr5',
+      pantalla: 'chica,grande',
+      estado: 'good',
+      departamento: 'Canelones,Salto',
+    })
+    // La misma selección elegida en otro orden es la misma URL.
+    expect(computerQueryParams(q({ gpu: 'rtx-5050,rtx-4060' }))).toEqual({
+      gpu: 'rtx-4060,rtx-5050',
+    })
+  })
+
+  it('el parámetro repetido en la URL vale lo mismo que la lista con comas', () => {
+    expect(q({ gpu: ['rtx-5050', 'rtx-4060'] }).gpu).toBe('rtx-4060,rtx-5050')
+  })
+
+  it('un solo valor es el filtro de siempre: los enlaces viejos no cambian', () => {
+    expect(q({ tipo: 'notebook', marcaEquipo: 'Lenovo', marca: 'amd' })).toMatchObject({
+      tipo: 'notebook',
+      marcaEquipo: 'Lenovo',
+      marca: 'amd',
+    })
+    expect(
+      computerMatch(q({ tipo: 'notebook', marca: 'amd', estado: 'good' }), TODAY, 4)
+    ).toMatchObject({ kind: 'notebook', cpuBrand: 'amd', condition: 'good' })
+  })
+
+  it('«piezas» y «todos» son vistas enteras y van solas', () => {
+    expect(q({ tipo: 'notebook,piezas' }).tipo).toBe('piezas')
+    expect(q({ tipo: 'piezas,todos,gpu' }).tipo).toBe('todos')
+  })
+
+  it('varios valores son «cualquiera de ellos» en la base', () => {
+    const match = computerMatch(
+      q({
+        tipo: 'notebook,desktop',
+        marcaEquipo: 'Lenovo,HP',
+        marca: 'intel,amd',
+        gpu: 'rtx-4060,rtx-5050',
+        departamento: 'Salto,Canelones',
+      }),
+      TODAY,
+      4
+    )
+    expect(match.kind).toEqual({ $in: ['notebook', 'desktop'] })
+    expect(match.kindGroup).toBeUndefined()
+    expect(match.cpuBrand).toEqual({ $in: ['intel', 'amd'] })
+    expect(match.gpuModel).toEqual({ $in: ['rtx-4060', 'rtx-5050'] })
+    expect(match.department).toEqual({ $in: ['Canelones', 'Salto'] })
+    expect(match.brand).toEqual({ $regex: '^(?:HP|Lenovo)$', $options: 'i' })
+  })
+
+  it('el filtro de placa encuentra la de una notebook, que no tiene identidad de pieza', () => {
+    const gamer = listing({ kind: 'notebook', gpuSlug: null, gpuModel: 'rtx-5050' })
+    const office = listing({ kind: 'notebook', gpuSlug: null, gpuModel: null })
+    const match = (raw: Record<string, unknown>) => computerMatch(q(raw), TODAY, 4)
+    expect(computerFilterMatches(match({ gpu: 'rtx-5050' }), gamer)).toBe(true)
+    expect(computerFilterMatches(match({ gpu: 'rtx-4060,rtx-5050' }), gamer)).toBe(true)
+    expect(computerFilterMatches(match({ gpu: 'rtx-4060' }), gamer)).toBe(false)
+    expect(computerFilterMatches(match({ gpu: 'rtx-5050' }), office)).toBe(false)
+  })
+
+  it('varias marcas de equipo se comparan enteras y sin distinguir mayúsculas', () => {
+    const match = computerMatch(q({ marcaEquipo: 'hp,Lenovo' }), TODAY, 4)
+    expect(computerFilterMatches(match, listing({ brand: 'HP' }))).toBe(true)
+    expect(computerFilterMatches(match, listing({ brand: 'Lenovo' }))).toBe(true)
+    expect(computerFilterMatches(match, listing({ brand: 'HPE' }))).toBe(false)
+    expect(computerFilterMatches(match, listing({ brand: null }))).toBe(false)
+  })
+
+  it('dos tamaños de pantalla son cualquiera de sus rangos, sin tapar el hueco del medio', () => {
+    const match = computerMatch(q({ pantalla: 'chica,grande' }), TODAY, 4)
+    expect(match.screenInches).toBeUndefined()
+    expect(computerFilterMatches(match, listing({ screenInches: 14 }))).toBe(true)
+    expect(computerFilterMatches(match, listing({ screenInches: 17.3 }))).toBe(true)
+    expect(computerFilterMatches(match, listing({ screenInches: 15.6 }))).toBe(false)
+    expect(computerFilterMatches(match, listing({ screenInches: null }))).toBe(false)
+    expect(computerMatch(q({ pantalla: 'media' }), TODAY, 4).screenInches).toEqual({
+      $gte: 15,
+      $lte: 16.5,
+    })
+  })
+
+  it('un filtro con varias opciones es UN chip, y su cruz lo saca entero', () => {
+    const query = q({
+      marcaEquipo: 'Lenovo,HP',
+      gpu: 'rtx-4060,rtx-5050',
+      tipo: 'notebook,desktop',
+    })
+    const chips = computerFilterChips(query, facets)
+    expect(chips.map(chip => chip.label)).toEqual([
+      'Notebook o PC de escritorio',
+      'HP o Lenovo',
+      // La que está en la faceta lleva su etiqueta; la que no, se arma desde el modelo.
+      'RTX 4060 o RTX 5050',
+    ])
+    const gpuChip = chips.find(chip => chip.keys.includes('gpu'))!
+    expect(computerQueryWithout(query, gpuChip.keys).gpu).toBe('')
+  })
+
+  it('la faceta de placas se cuenta sin su propio filtro y sale del modelo', () => {
+    const spec = COMPUTER_FACET_SPECS.find(item => item.name === 'gpuModels')!
+    expect(spec.field).toBe('gpuModel')
+    expect(spec.relax(q({ gpu: 'rtx-5050', marca: 'amd' }))).toMatchObject({
+      gpu: '',
+      marca: 'amd',
+    })
+    // La de identidad de pieza sólo se cuenta cuando un enlace la trae (le da nombre a su chip).
+    const pieces = COMPUTER_FACET_SPECS.find(item => item.name === 'gpus')!
+    expect(pieces.when?.(q())).toBe(false)
+    expect(pieces.when?.(q({ placa: 'gpu:rtx-3060' }))).toBe(true)
+    const rows = [
+      listing({
+        slug: 'a',
+        kind: 'notebook',
+        gpuModel: 'rtx-5050',
+        gpu: { model: 'RTX 5050' } as never,
+      }),
+      listing({
+        slug: 'b',
+        kind: 'desktop',
+        gpuModel: 'rtx-5050',
+        gpu: { model: 'RTX 5050' } as never,
+      }),
+      listing({ slug: 'c', kind: 'desktop', gpuModel: null }),
+    ]
+    const response = computerListInMemory(rows, null, q({ gpu: 'rtx-5050' }), TODAY)
+    expect(response.total).toBe(2)
+    expect(response.facets.gpuModels).toEqual([{ value: 'rtx-5050', label: 'RTX 5050', count: 2 }])
+  })
+})
+
+describe('orden por rendimiento estimado', () => {
+  const perf = (score: number, approx = false) => ({
+    score,
+    cpu: score,
+    gpu: score,
+    ram: 40,
+    storage: 85,
+    approx,
+  })
+
+  it('va de mejor a peor, y lo que no tiene índice queda al final', () => {
+    const rows = [
+      listing({ slug: 'medio', performance: perf(45) }),
+      listing({ slug: 'sin-dato', performance: null }),
+      listing({ slug: 'mejor', performance: perf(80) }),
+      listing({ slug: 'peor', performance: perf(12) }),
+      // Una fila de antes del índice: el campo ni existe.
+      listing({ slug: 'vieja' }),
+    ]
+    const sorted = computerSortRows(rows, computerSortSpec('rendimiento'))
+    expect(sorted.map(row => row.slug)).toEqual(['mejor', 'medio', 'peor', 'sin-dato', 'vieja'])
+  })
+
+  it('a igual índice, primero la más barata', () => {
+    const rows = [
+      listing({ slug: 'cara', priceUsd: 900, performance: perf(60) }),
+      listing({ slug: 'barata', priceUsd: 500, performance: perf(60) }),
+    ]
+    expect(computerSortRows(rows, computerSortSpec('rendimiento')).map(row => row.slug)).toEqual([
+      'barata',
+      'cara',
+    ])
+  })
+
+  it('no saca de la lista a los avisos sin índice ni vuelve no indexable a la página', () => {
+    const match = computerMatch(q({ orden: 'rendimiento' }), TODAY, 4)
+    expect(computerFilterMatches(match, listing({ performance: null }))).toBe(true)
+    expect(computerFiltered(q({ orden: 'rendimiento' }))).toBe(false)
+    expect(computerQueryParams(q({ orden: 'rendimiento' }))).toEqual({ orden: 'rendimiento' })
+  })
+
+  it('el índice se dice sobre 100, y con «≈» cuando el procesador se estimó por su familia', () => {
+    expect(computerPerformanceText(listing({ performance: perf(62) }))).toBe('62 de 100')
+    expect(computerPerformanceText(listing({ performance: perf(18, true) }))).toBe('≈ 18 de 100')
+    expect(computerPerformanceText(listing({ performance: null }))).toBeNull()
+    expect(computerPerformanceText(listing())).toBeNull()
+  })
+
+  it('el desglose nombra cada parte, y calla la que la fila no tiene', () => {
+    expect(
+      computerPerformanceBreakdown(
+        listing({
+          performance: { score: 55, cpu: 54, gpu: 47, ram: 60, storage: 85, approx: false },
+        })
+      )
+    ).toBe('procesador 54 · placa de video 47 · memoria 60 · disco 85')
+    expect(
+      computerPerformanceBreakdown(
+        listing({
+          performance: { score: 47, cpu: null, gpu: 47, ram: null, storage: null, approx: false },
+        })
+      )
+    ).toBe('placa de video 47')
+    expect(computerPerformanceBreakdown(listing())).toBeNull()
   })
 })
 

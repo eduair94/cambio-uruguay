@@ -159,7 +159,7 @@ describe('components/computadoras: la tarjeta, los filtros y el desglose', () =>
       'draft.tipo',
       'draft.marca',
       'draft.familia',
-      'draft.placa',
+      'draft.gpu',
       'draft.dedicada',
       'draft.ramMin',
       'draft.ssd',
@@ -172,6 +172,36 @@ describe('components/computadoras: la tarjeta, los filtros y el desglose', () =>
       'draft.dias',
     ])
       expect(filtersSrc).toContain(`v-model="${field}"`)
+  })
+
+  it('los filtros de lista dejan elegir varias opciones, y la placa se busca escribiendo', () => {
+    // Un solo objeto de props para todos (`many`): el que se agregue sin él vuelve a ser de a uno.
+    expect(filtersSrc).toMatch(/const many = \{\s*multiple: true,/)
+    for (const field of [
+      'tipo',
+      'marcaEquipo',
+      'linea',
+      'marca',
+      'familia',
+      'gpu',
+      'ramTipo',
+      'pantalla',
+      'estado',
+      'departamento',
+    ]) {
+      const control = filtersSrc.slice(filtersSrc.indexOf(`v-model="draft.${field}"`))
+      expect(control.slice(0, control.indexOf('/>')), field).toContain('v-bind="many"')
+    }
+    expect(filtersSrc).toMatch(/<VAutocomplete[\s\S]{0,200}v-model="draft\.gpu"/)
+    // Lo que se elige en la lista vuelve a la URL como texto con comas, para todas las claves.
+    expect(filtersSrc).toContain('COMPUTER_MULTI_KEYS.map(')
+  })
+
+  it('el orden por rendimiento muestra el índice en la tarjeta y explica de dónde sale', () => {
+    expect(cardSrc).toContain('showPerformance && performance')
+    expect(indexSrc).toContain(`:show-performance="query.orden === 'rendimiento'"`)
+    expect(indexSrc).toContain(`v-else-if="query.orden === 'rendimiento'"`)
+    expect(indexSrc).toContain('No es un benchmark')
   })
 
   it('el desglose sólo escribe un total si el job lo publicó entero', () => {
