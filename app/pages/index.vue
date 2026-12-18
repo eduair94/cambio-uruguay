@@ -1216,6 +1216,7 @@
 import { VAutocomplete } from 'vuetify/components'
 import { useLocalePath } from '#imports'
 import { prLabel } from '~/utils/pageRanking'
+import { ORGANIZATION_SAME_AS } from '~/utils/organizationProfiles'
 import { AD_FREE_PLAN_MIN, viewerShowsAds } from '~/utils/adFree'
 import { savingsAskShown } from '~/utils/adFreeFunnel'
 import { topicOf, type TopPageRow, type TopPagesSnapshot } from '~/utils/topPages'
@@ -2553,11 +2554,7 @@ const webApplicationSchema = computed(() => ({
       '@type': 'ImageObject',
       url: 'https://cambio-uruguay.com/img/logo.png',
     },
-    sameAs: [
-      'https://twitter.com/cambio_uruguay',
-      'https://www.linkedin.com/company/cambio-uruguay/',
-      'https://github.com/eduair94/cambio-uruguay',
-    ],
+    sameAs: [...ORGANIZATION_SAME_AS],
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'Montevideo',
@@ -2635,11 +2632,7 @@ const currencyServiceSchema = computed(() => ({
         '@type': 'ImageObject',
         url: 'https://cambio-uruguay.com/img/logo.png',
       },
-      sameAs: [
-        'https://twitter.com/cambio_uruguay',
-        'https://www.linkedin.com/company/cambio-uruguay/',
-        'https://github.com/eduair94/cambio-uruguay',
-      ],
+      sameAs: [...ORGANIZATION_SAME_AS],
       address: {
         '@type': 'PostalAddress',
         streetAddress: 'Montevideo',

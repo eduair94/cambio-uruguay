@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import { CONSENT_STRICT_REGIONS } from './utils/consent'
 import { EXTRA_LOCALES } from './utils/locales'
+import { ORGANIZATION_SAME_AS } from './utils/organizationProfiles'
 import {
   ANY_LOCALE_PREFIX_PATTERN,
   SHARED_LINK_PATTERN,
@@ -262,12 +263,7 @@ export default defineNuxtConfig({
       // que Google resuelve para la página pasó de tres campos a trece. El residuo —el logo en un
       // nodo que nada referencia— queda así a propósito: doblarlo requiere leer el código de la
       // librería, y no vale lo que costaría.
-      sameAs: [
-        'https://twitter.com/cambio_uruguay',
-        'https://www.linkedin.com/company/cambio-uruguay/',
-        'https://github.com/eduair94/cambio-uruguay',
-        'https://medium.com/@cambio-uruguay',
-      ],
+      sameAs: [...ORGANIZATION_SAME_AS],
     },
     twitter: '@cambio_uruguay',
     trailingSlash: false,

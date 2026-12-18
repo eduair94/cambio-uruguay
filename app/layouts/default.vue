@@ -257,6 +257,7 @@ import { useLoadingStore } from '~/stores/loading'
 import { normalizeAdPath } from '~/utils/ads'
 import { isNavPathActive } from '~/utils/navActive'
 import { authorReference } from '~/utils/authorEntity'
+import { ORGANIZATION_SAME_AS } from '~/utils/organizationProfiles'
 import { NAV_SECTIONS, type NavEntry } from '~/utils/siteNav'
 import { feedDiscoveryLinks } from '~/utils/publicFeeds'
 
@@ -509,18 +510,9 @@ useSchemaOrg([
       areaServed: 'UY',
       availableLanguage: ['Spanish', 'English', 'Portuguese'],
     },
-    // Perfiles que ya existen y que alguien puede verificar. No es una lista de deseos: cada URL
-    // de acá tiene que devolver 200 y hablar de este proyecto, porque `sameAs` es lo que un motor
-    // usa para atar la entidad a sus perfiles. Trustpilot estaba reclamado desde 2023 y faltaba;
-    // npm es el paquete del servidor MCP.
-    sameAs: [
-      'https://twitter.com/cambio_uruguay',
-      'https://www.linkedin.com/company/cambio-uruguay/',
-      'https://github.com/eduair94/cambio-uruguay',
-      'https://medium.com/@cambio-uruguay',
-      'https://www.trustpilot.com/review/cambio-uruguay.com',
-      'https://www.npmjs.com/package/cambio-uruguay-mcp',
-    ],
+    // Perfiles que ya existen y que alguien puede verificar: la lista y su regla de entrada viven
+    // en `utils/organizationProfiles.ts`, la misma que usan `nuxt.config.ts` y las páginas.
+    sameAs: [...ORGANIZATION_SAME_AS],
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'Montevideo',
