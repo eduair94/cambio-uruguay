@@ -261,6 +261,8 @@ import {
   computerOpportunityDetail,
   computerOpportunityLine,
   computerGpuLabel,
+  computerPerformanceBreakdown,
+  computerPerformanceText,
   computerIncludesText,
   computerLongDate,
   computerPlace,
@@ -423,6 +425,18 @@ const specRows = computed(() => {
   if (includes) rows.push({ label: 'Qué trae', value: includes })
   if (item.condition)
     rows.push({ label: 'Estado declarado', value: COMPUTER_CONDITION_LABEL[item.condition] })
+  const performance = computerPerformanceText(item)
+  if (performance)
+    rows.push({
+      label: 'Rendimiento estimado',
+      value: performance,
+      detail: [
+        computerPerformanceBreakdown(item),
+        'Índice propio según las piezas que declara el aviso: ordena la lista, no es un benchmark',
+      ]
+        .filter(Boolean)
+        .join('. '),
+    })
   // La línea y el modelo van primero: es lo que se busca («una ThinkPad T490»).
   const identity = computerIdentityLine(item)
   if (identity)

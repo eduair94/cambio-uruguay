@@ -72,6 +72,14 @@
       <ul v-if="chips.length" class="pc-card__specs" aria-label="Lo que dice el aviso">
         <li v-for="chip in chips" :key="chip">{{ chip }}</li>
       </ul>
+      <!-- Sólo con la lista ordenada por rendimiento: es el número que explica el orden. -->
+      <p
+        v-if="showPerformance && performance"
+        class="pc-card__performance"
+        data-testid="pc-performance"
+      >
+        Rendimiento estimado: <strong>{{ performance }}</strong>
+      </p>
       <div v-if="valuationLines.length" class="pc-card__valuation" data-testid="pc-valuation">
         <p
           v-for="line in valuationLines"
@@ -99,6 +107,7 @@ import {
   computerFaultsLine,
   computerIdentityLine,
   computerOpportunityLine,
+  computerPerformanceText,
   computerPlace,
   computerPriceLine,
   computerSpecChips,
@@ -112,8 +121,10 @@ const props = withDefaults(
     computer: ComputerPublicListing
     /** La foto abre la vista rápida de la lista (docs/app/MODO_REPASO.md); sin ella, la ficha. */
     quickView?: boolean
+    /** Muestra el índice de rendimiento (la lista ordenada «de mejor a peor»). */
+    showPerformance?: boolean
   }>(),
-  { quickView: false }
+  { quickView: false, showPerformance: false }
 )
 const emit = defineEmits<{ 'quick-view': [] }>()
 const localePath = useLocalePath()
@@ -142,6 +153,7 @@ const identity = computed(() => computerIdentityLine(props.computer))
 const deal = computed(() => computerOpportunityLine(props.computer.opportunity ?? null))
 
 const valuationLines = computed(() => computerValuationLines(props.computer))
+const performance = computed(() => computerPerformanceText(props.computer))
 </script>
 
 <style scoped>
@@ -204,6 +216,11 @@ const valuationLines = computed(() => computerValuationLines(props.computer))
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.pc-card__performance {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
 }
 .pc-card__valuation {
   margin-top: 4px;

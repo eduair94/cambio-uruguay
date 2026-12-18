@@ -16,55 +16,59 @@
       hide-details
       clearable
     />
+    <!--
+      Los filtros de lista aceptan varias opciones a la vez (`many`), como «Combustible» en autos:
+      quien busca una notebook Lenovo casi siempre mira también las HP. Vacío es «cualquiera», y lo
+      dice el texto del campo.
+    -->
     <VSelect
       v-model="draft.tipo"
       :items="tipoItems"
       label="Qué buscás"
-      density="comfortable"
-      variant="outlined"
-      hide-details
+      placeholder="Computadoras (todas)"
+      v-bind="many"
       data-testid="filtro-tipo"
     />
     <VSelect
-      v-if="(facets.brands?.length ?? 0) > 0"
+      v-if="(facets.brands?.length ?? 0) > 0 || draft.marcaEquipo.length > 0"
       v-model="draft.marcaEquipo"
       :items="equipmentBrandItems"
       label="Marca del equipo"
-      density="comfortable"
-      variant="outlined"
-      hide-details
+      placeholder="Cualquier marca"
+      v-bind="many"
       data-testid="filtro-marca-equipo"
-      @update:model-value="draft.linea = ''"
+      @update:model-value="draft.linea = []"
     />
-    <!-- La línea sólo con una marca elegida, y sólo la de la marca APLICADA: sin marca serían cien
-         opciones, y con la marca a medio cambiar mostraría las líneas de la anterior. -->
+    <!-- La línea sólo con una marca elegida, y sólo las de las marcas APLICADAS: sin marca serían
+         cien opciones, y con la marca a medio cambiar mostraría las líneas de la anterior. -->
     <VSelect
-      v-if="draft.marcaEquipo && draft.marcaEquipo === query.marcaEquipo && lineItems.length > 1"
+      v-if="
+        draft.marcaEquipo.length > 0 &&
+        sameList(draft.marcaEquipo, query.marcaEquipo) &&
+        lineItems.length > 0
+      "
       v-model="draft.linea"
       :items="lineItems"
       label="Línea"
-      density="comfortable"
-      variant="outlined"
-      hide-details
+      placeholder="Cualquier línea"
+      v-bind="many"
       data-testid="filtro-linea"
     />
     <VSelect
       v-model="draft.marca"
       :items="brandItems"
       label="Marca del procesador"
-      density="comfortable"
-      variant="outlined"
-      hide-details
-      @update:model-value="draft.familia = ''"
+      placeholder="Cualquier marca"
+      v-bind="many"
+      @update:model-value="draft.familia = []"
     />
     <VSelect
-      v-if="(facets.cpuFamilies?.length ?? 0) > 0"
+      v-if="(facets.cpuFamilies?.length ?? 0) > 0 || draft.familia.length > 0"
       v-model="draft.familia"
       :items="familyItems"
       label="Familia del procesador"
-      density="comfortable"
-      variant="outlined"
-      hide-details
+      placeholder="Cualquier familia"
+      v-bind="many"
       data-testid="filtro-familia"
     />
     <VSelect
@@ -77,14 +81,16 @@
       variant="outlined"
       data-testid="filtro-cpu-anio"
     />
-    <VSelect
-      v-if="(facets.gpus?.length ?? 0) > 0"
-      v-model="draft.placa"
+    <!-- Con buscador: son más de cien modelos, y se la busca por el número («5050»). Vale para
+         la placa de una notebook y la de una PC, que el aviso nombra igual. -->
+    <VAutocomplete
+      v-if="(facets.gpuModels?.length ?? 0) > 0 || draft.gpu.length > 0"
+      v-model="draft.gpu"
       :items="gpuItems"
       label="Placa de video"
-      density="comfortable"
-      variant="outlined"
-      hide-details
+      placeholder="Cualquiera (ej.: RTX 5050)"
+      clear-on-select
+      v-bind="many"
       data-testid="filtro-placa"
     />
     <VCheckbox
@@ -162,9 +168,8 @@
           v-model="draft.ramTipo"
           :items="ramTypeItems"
           label="Tipo de RAM"
-          density="comfortable"
-          variant="outlined"
-          hide-details
+          placeholder="Cualquiera"
+          v-bind="many"
         />
         <VSelect
           v-model="draft.discoMin"
@@ -178,9 +183,8 @@
           v-model="draft.pantalla"
           :items="screenItems"
           label="Pantalla"
-          density="comfortable"
-          variant="outlined"
-          hide-details
+          placeholder="Cualquier tamaño"
+          v-bind="many"
         />
         <VSelect
           v-model="draft.vramMin"
@@ -194,9 +198,8 @@
           v-model="draft.estado"
           :items="conditionItems"
           label="Estado declarado"
-          density="comfortable"
-          variant="outlined"
-          hide-details
+          placeholder="Cualquiera"
+          v-bind="many"
         />
         <VSelect
           v-model="draft.vendedor"
@@ -211,9 +214,8 @@
           v-model="draft.departamento"
           :items="departmentItems"
           label="Departamento"
-          density="comfortable"
-          variant="outlined"
-          hide-details
+          placeholder="Todo el país"
+          v-bind="many"
         />
         <VSelect
           v-if="(facets.sources?.length ?? 0) > 1"
@@ -258,12 +260,14 @@
 </template>
 
 <script setup lang="ts">
+import { VAutocomplete } from 'vuetify/components'
 import {
   COMPUTER_CONDITION_LABEL,
   COMPUTER_CPU_YEAR_STEPS,
   COMPUTER_DISK_STEPS,
   COMPUTER_KIND_LABEL,
   COMPUTER_MACHINE_KINDS,
+  COMPUTER_MULTI_KEYS,
   COMPUTER_PART_KINDS,
   COMPUTER_RAM_STEPS,
   COMPUTER_RAM_TYPES,
@@ -273,6 +277,7 @@ import {
   COMPUTER_TIER_LABEL,
   COMPUTER_VRAM_STEPS,
   computerGbLabel,
+  computerList,
   computerNormalizeQuery,
   type ComputerFacet,
   type ComputerFacets,
@@ -292,16 +297,30 @@ const props = withDefaults(
 )
 const emit = defineEmits<{ apply: [query: ComputerQuery]; 'update:open': [value: boolean] }>()
 
+/** Lo que comparten los campos de selección múltiple (el patrón de «Combustible» en autos). */
+const many = {
+  multiple: true,
+  chips: true,
+  closableChips: true,
+  clearable: true,
+  persistentPlaceholder: true,
+  density: 'comfortable',
+  variant: 'outlined',
+  hideDetails: true,
+} as const
+
 const text = (value: number | null) => (value == null ? '' : String(value))
+// Los filtros de selección múltiple (`COMPUTER_MULTI_KEYS`) son listas en el borrador y vuelven a
+// ser el texto de la URL al aplicar.
 const toDraft = (query: ComputerQuery) => ({
   q: query.q as string | null,
-  tipo: query.tipo as string,
-  marcaEquipo: query.marcaEquipo,
-  linea: query.linea,
-  marca: query.marca as string,
-  familia: query.familia,
+  tipo: computerList(query.tipo),
+  marcaEquipo: computerList(query.marcaEquipo),
+  linea: computerList(query.linea),
+  marca: computerList(query.marca),
+  familia: computerList(query.familia),
   cpuAnio: text(query.cpuAnio),
-  placa: query.placa,
+  gpu: computerList(query.gpu),
   dedicada: query.dedicada,
   ramMin: text(query.ramMin),
   ssd: query.ssd,
@@ -310,13 +329,13 @@ const toDraft = (query: ComputerQuery) => ({
   oportunidad: query.oportunidad,
   debajo: query.debajo,
   evidencia: query.evidencia as string,
-  ramTipo: query.ramTipo as string,
+  ramTipo: computerList(query.ramTipo),
   discoMin: text(query.discoMin),
-  pantalla: query.pantalla as string,
+  pantalla: computerList(query.pantalla),
   vramMin: text(query.vramMin),
-  estado: query.estado as string,
+  estado: computerList(query.estado),
   vendedor: query.vendedor as string,
-  departamento: query.departamento,
+  departamento: computerList(query.departamento),
   fuente: query.fuente as string,
   dias: text(query.dias),
   conDatos: query.conDatos,
@@ -329,17 +348,33 @@ watch(
   next => Object.assign(draft, toDraft(next))
 )
 
+/** `piezas` y `todos` son vistas enteras: elegir una reemplaza lo demás, y elegir un tipo la saca. */
+const isWholeView = (tipo: string) => tipo === 'piezas' || tipo === 'todos'
+watch(
+  () => draft.tipo,
+  (next, previous) => {
+    const added = next.find(tipo => !previous.includes(tipo))
+    if (!added || next.length < 2) return
+    if (isWholeView(added)) draft.tipo = [added]
+    else if (next.some(isWholeView)) draft.tipo = next.filter(tipo => !isWholeView(tipo))
+  }
+)
+
+/** La misma selección, se haya elegido en el orden que sea (la URL la guarda en un orden fijo). */
+const sameList = (list: readonly string[], applied: string) =>
+  [...list].sort().join(',') === computerList(applied).sort().join(',')
+
 const moreCount = computed(
   () =>
     [
       draft.evidencia,
-      draft.ramTipo,
+      draft.ramTipo.length,
       draft.discoMin,
-      draft.pantalla,
+      draft.pantalla.length,
       draft.vramMin,
-      draft.estado,
+      draft.estado.length,
       draft.vendedor,
-      draft.departamento,
+      draft.departamento.length,
       draft.fuente,
       draft.dias,
     ].filter(Boolean).length +
@@ -359,8 +394,8 @@ const facet = (rows: ComputerFacet[] | undefined) =>
   (rows ?? []).map(row => ({ title: `${row.label} (${row.count})`, value: row.value }))
 const kindCount = (kind: string) => props.facets.kinds?.find(row => row.value === kind)?.count
 
-/** El tipo en dos grupos (computadoras y piezas), cada uno con su «todas»: el valor vacío es la
- * vista por defecto, que son las computadoras enteras. */
+/** El tipo en dos grupos (computadoras y piezas). Sin nada elegido es la vista por defecto, las
+ * computadoras enteras; las piezas tienen su «todas» y «Computadoras y piezas» junta los dos. */
 const tipoItems = computed(() => {
   const withCount = (kind: string) => {
     const count = kindCount(kind)
@@ -368,45 +403,31 @@ const tipoItems = computed(() => {
     return { title: count != null ? `${label} (${count})` : label, value: kind }
   }
   return [
-    { title: 'Computadoras (todas)', value: '' },
     ...COMPUTER_MACHINE_KINDS.map(withCount),
     { title: 'Piezas sueltas (todas)', value: 'piezas' },
     ...COMPUTER_PART_KINDS.map(withCount),
     { title: 'Computadoras y piezas', value: 'todos' },
   ]
 })
-const equipmentBrandItems = computed(() => [
-  { title: 'Cualquier marca', value: '' },
-  ...facet(props.facets.brands),
-])
-const lineItems = computed(() => [
-  { title: 'Cualquier línea', value: '' },
-  ...facet(props.facets.lines),
-])
-const brandItems = computed(() => [
-  { title: 'Cualquier marca', value: '' },
-  ...(props.facets.cpuBrands?.length
+const equipmentBrandItems = computed(() => facet(props.facets.brands))
+const lineItems = computed(() => facet(props.facets.lines))
+const brandItems = computed(() =>
+  props.facets.cpuBrands?.length
     ? facet(props.facets.cpuBrands)
     : [
         { title: 'Intel', value: 'intel' },
         { title: 'AMD', value: 'amd' },
         { title: 'Apple', value: 'apple' },
-      ]),
-])
-const familyItems = computed(() => [
-  { title: 'Cualquier familia', value: '' },
-  ...facet(props.facets.cpuFamilies),
-])
+      ]
+)
+const familyItems = computed(() => facet(props.facets.cpuFamilies))
 const cpuYearItems = [
   { title: 'Cualquiera', value: '' },
   ...[...COMPUTER_CPU_YEAR_STEPS]
     .reverse()
     .map(year => ({ title: `Procesador de ${year} o más nuevo`, value: String(year) })),
 ]
-const gpuItems = computed(() => [
-  { title: 'Cualquier placa', value: '' },
-  ...facet(props.facets.gpus),
-])
+const gpuItems = computed(() => facet(props.facets.gpuModels))
 const ramItems = computed(() => [
   { title: 'Cualquier cantidad', value: '' },
   ...COMPUTER_RAM_STEPS.map(step => {
@@ -421,36 +442,32 @@ const tierItems = [
   { title: 'Cualquiera', value: '' },
   ...Object.entries(COMPUTER_TIER_LABEL).map(([value, title]) => ({ title, value })),
 ]
-const ramTypeItems = [
-  { title: 'Cualquiera', value: '' },
-  ...COMPUTER_RAM_TYPES.map(value => ({ title: value.toUpperCase(), value })),
-]
+const ramTypeItems = COMPUTER_RAM_TYPES.map(value => ({ title: value.toUpperCase(), value }))
 const diskItems = [
   { title: 'Cualquiera', value: '' },
   ...COMPUTER_DISK_STEPS.map(gb => ({ title: `${computerGbLabel(gb)} o más`, value: String(gb) })),
 ]
-const screenItems = [
-  { title: 'Cualquier tamaño', value: '' },
-  ...Object.entries(COMPUTER_SCREEN_SIZES).map(([value, size]) => ({ title: size.label, value })),
-]
+const screenItems = Object.entries(COMPUTER_SCREEN_SIZES).map(([value, size]) => ({
+  title: size.label,
+  value,
+}))
 const vramItems = [
   { title: 'Cualquiera', value: '' },
   ...COMPUTER_VRAM_STEPS.map(gb => ({ title: `${gb} GB o más`, value: String(gb) })),
 ]
-const conditionItems = [
-  { title: 'Cualquiera', value: '' },
-  ...Object.entries(COMPUTER_CONDITION_LABEL).map(([value, title]) => ({ title, value })),
-]
+const conditionItems = Object.entries(COMPUTER_CONDITION_LABEL).map(([value, title]) => ({
+  title,
+  value,
+}))
 const sellerItems = [
   { title: 'Tienda o particular', value: '' },
   ...Object.entries(COMPUTER_SELLER_LABEL).map(([value, title]) => ({ title, value })),
 ]
-const departmentItems = computed(() => [
-  { title: 'Todo el país', value: '' },
-  ...(props.facets.departments?.length
+const departmentItems = computed(() =>
+  props.facets.departments?.length
     ? facet(props.facets.departments)
-    : CAR_DEPARTMENTS.map(value => ({ title: value, value }))),
-])
+    : CAR_DEPARTMENTS.map(value => ({ title: value, value }))
+)
 const sourceItems = computed(() => [
   { title: 'Todas las fuentes', value: '' },
   ...facet(props.facets.sources),
@@ -464,18 +481,22 @@ const sinceItems = [
 ]
 
 function apply() {
-  // `clearable` deja el texto en null; los interruptores viajan como "1".
+  // `clearable` deja el texto en null y una lista, vacía; los interruptores viajan como "1".
+  const lists = Object.fromEntries(COMPUTER_MULTI_KEYS.map(name => [name, draft[name].join(',')]))
   emit(
     'apply',
     computerNormalizeQuery({
       ...draft,
+      ...lists,
       q: draft.q ?? '',
       // El procesador exacto llega sólo por enlace (la tabla de componentes) y no tiene control
       // propio: se conserva mientras la marca y la familia no cambien.
       procesador:
-        draft.marca === props.query.marca && draft.familia === props.query.familia
+        sameList(draft.marca, props.query.marca) && sameList(draft.familia, props.query.familia)
           ? props.query.procesador
           : '',
+      // Igual la placa exacta de esa tabla: vale hasta que se elige un modelo en «Placa de video».
+      placa: draft.gpu.length ? '' : props.query.placa,
       dedicada: draft.dedicada ? '1' : '',
       ssd: draft.ssd ? '1' : '',
       sinFallas: draft.sinFallas ? '1' : '',

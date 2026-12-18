@@ -232,6 +232,22 @@ export interface Opportunity {
   savingsPct: number;
 }
 
+/**
+ * El rendimiento esperado de un aviso según sus piezas declaradas (classes/computadoras/performance.ts):
+ * un índice que ordena la lista, no un benchmark. Espejo: `ComputerPublicPerformance`.
+ */
+export interface Performance {
+  /** 0–100: el índice del equipo; en una pieza suelta (placa, procesador, combo), el de la pieza. */
+  score: number;
+  cpu: number | null;
+  gpu: number | null;
+  /** null cuando el aviso no declara la memoria (cuenta como la más chica). */
+  ram: number | null;
+  storage: number | null;
+  /** Alguna pieza se estimó por su gama o no se pudo identificar: el índice es un piso, no una lectura. */
+  approx: boolean;
+}
+
 /** La fila pública: espejo de `ComputerPublicListing` (`app/utils/computadorasPublic.ts`). */
 export interface ComputerCatalogRow {
   slug: string;
@@ -256,6 +272,8 @@ export interface ComputerCatalogRow {
   cpuFamily: string | null;
   gpu: (Omit<GpuIdentity, "baseSlug" | "mobile"> & { basis: Basis }) | null;
   gpuSlug: string | null;
+  /** El modelo de la placa dedicada (`rtx-4060`), también en una notebook: el filtro «Placa de video». */
+  gpuModel: string | null;
   gpuDedicated: boolean | null;
   ramGb: number | null;
   ramType: RamType | null;
@@ -276,6 +294,7 @@ export interface ComputerCatalogRow {
   model: string | null;
   modelYear: number | null;
   opportunity: Opportunity | null;
+  performance: Performance | null;
   firstSeen: string;
   lastSeen: string;
   publishedAt: string;

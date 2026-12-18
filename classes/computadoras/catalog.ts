@@ -6,8 +6,10 @@
 // que valen sus piezas o sus iguales), así que también va después de la tabla.
 import { canonicalDepartment } from "../rentals/normalize";
 import { readCurrency } from "../facebook/currency";
+import { gpuModelSlug } from "./gpu";
 import { capBySeller, opportunityOf } from "./opportunity";
 import { cpuLacksGraphics, partIdentityOf, partsOf } from "./parts";
+import { performanceOf } from "./performance";
 import { readComputerSpecs, specCount } from "./specs";
 import { median, norm, round } from "./text";
 import { isMachineKind, type Comparables, type ComputerCatalogRow, type ComputerSpecs, type FacebookComputerDetail, type PartObservation, type PartRow, type RawComputerListing, type Valuation } from "./types";
@@ -358,6 +360,7 @@ export function buildComputerCatalog(input: CatalogInput): ComputerCatalogRow[] 
       cpuFamily: specs.cpu?.family ?? null,
       gpu: specs.gpu ? (gpu as ComputerCatalogRow["gpu"]) : null,
       gpuSlug: specs.gpu && !specs.gpu.integrated ? specs.gpu.baseSlug ?? null : null,
+      gpuModel: gpuModelSlug(specs.gpu),
       gpuDedicated: specs.gpu ? (!specs.gpu.integrated ? true : specs.gpu.inferred ? null : false) : null,
       ramGb: specs.ramGb,
       ramType: specs.ramType,
@@ -389,6 +392,7 @@ export function buildComputerCatalog(input: CatalogInput): ComputerCatalogRow[] 
         valuation,
         comparables,
       }),
+      performance: performanceOf(specs),
       firstSeen: raw.firstSeen,
       lastSeen: raw.lastSeen,
       publishedAt: detail?.createdAt ?? raw.firstSeen,
