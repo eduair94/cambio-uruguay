@@ -88,7 +88,7 @@
       v-model="draft.gpu"
       :items="gpuItems"
       label="Placa de video"
-      placeholder="Cualquier placa (escribí el modelo)"
+      placeholder="Cualquiera (ej.: RTX 5050)"
       clear-on-select
       v-bind="many"
       data-testid="filtro-placa"
