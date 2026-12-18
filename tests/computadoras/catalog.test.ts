@@ -145,3 +145,108 @@ describe("el catálogo público", () => {
     expect(locationOf(raw("pc", 1, "UYU", { location: "Montevideo, Uruguay" }))).toEqual({ department: "Montevideo", city: "Montevideo" });
   });
 });
+
+describe("la moneda de una máquina potente (18/12/2026)", () => {
+  // Los seis avisos son de producción: estaban publicados en pesos, entre US$ 56 y US$ 234.
+  const read = (listing: RawComputerListing, description: string): [string, FacebookComputerDetail] => [
+    listing.sourceId,
+    { id: listing.sourceId, readAt: "2026-12-18T00:00:00Z", found: true, description, attributes: {}, createdAt: null, gone: false },
+  ];
+  const sold = (title: string, priceUsd: number): RawComputerListing => raw(title, priceUsd, "USD", { source: "mercadolibre", condition: "Usado" });
+
+  const tope = raw("PC Gamer Tope de gama Leer!!", 10000, "UYU");
+  const i7 = raw("PC GAMER | i7 13700k RTX 4070ti", 2600, "UYU");
+  const sinTitulo = raw("Pc gamer", 6500, "UYU");
+  const strix = raw("Notebook Gamer Asus Rog Strix G18, Ultra Core9 275HX , RTX5070TI 12gb", 3950, "UYU");
+  const soloDisco = raw("PC Gamer i9 14900K RTX 4090", 3500, "UYU");
+  const niPesosNiDolares = raw("PC GAMER", 2900, "UYU");
+  const macI9 = raw("Macbook Pro Core i9+32Gb RAM", 1200, "UYU");
+  const rota = raw("PC Gamer i7 13700k RTX 4070 ti no enciende", 9000, "UYU");
+  const pentium = raw("Torre de pc Intel pentium dual e2200", 800, "UYU");
+  const prodesk = raw("Pc torre HP Prodesk i5-6500 8gb ssd 240gb", 5500, "UYU");
+  // Lo que se pide, sin duda de moneda, por máquinas del mismo nivel y de OTRO procesador: no son
+  // «iguales» de ninguna de las de arriba, sólo dicen cuánto cuesta ese rendimiento.
+  const notebooks = [3200, 3400, 3500, 3600, 3800, 3900, 4000, 4200].map((price, index) =>
+    sold(["Notebook MSI Raider GE78 Core i9-14900HX, RTX 4090, 32 GB RAM", "Notebook Gamer MSI Titan i9-13980HX RTX 4090 64gb ram", "Notebook Asus ROG Zephyrus Ryzen 9 7945HX RTX 4080 32gb ram"][index % 3]!, price)
+  );
+  const desktops = [2900, 3000, 3100, 3200, 3400, 3600, 3900, 4000].map((price) => sold("PC Gamer Ryzen 7 7800X3D RTX 4080 32GB SSD 2TB", price));
+  const listings = [tope, i7, sinTitulo, strix, soloDisco, niPesosNiDolares, macI9, rota, pentium, prodesk, ...notebooks, ...desktops];
+  const details = new Map<string, FacebookComputerDetail>([
+    read(tope, 'Monitor Samsung Odyssey g8 32" 4k olde 240hz\nintel core ultra 7 265k\nAero Rtx 5080\nplaca Asus AYW Gaming z890 ddr5\nRam Predator ddr5 32gb 6800hz\nFuente Bquiet 1000w gold\nNvme 2TB\nTodos sus cables y cajas correspondientes. Precio: 10mil dolares'),
+    read(i7, "32gb ram ddr5\nSSD nvme 1tb\nmother z790\nfuente 1000w"),
+    read(sinTitulo, "i5 14600kf\nrtx 5070 ti 16gb\n64gb ram ddr4\nnvme 2tb\nmother z690"),
+    read(strix, "CPU Intel Core Ultra 9 275HX 2.7GHz\nGPU NVIDIA GeForce RTX 5070TI GDDR7 12gb vRAM\nRAM 32GB DDR5 5600Hz"),
+    read(soloDisco, "ssd 240gb"),
+    read(niPesosNiDolares, "Core i9\nrtx 3060\n32gb ram\nssd 1tb"),
+    read(macI9, "impecable"),
+    read(rota, "32gb ram ddr5\nSSD nvme 1tb"),
+    read(pentium, "funciona bien"),
+  ]);
+  const readAll = readListings(listings, details);
+  const table = new Map(
+    buildPartTable({
+      newObservations: [
+        ...["a", "b", "c"].map((seller, index) => newObs("ram:ddr5:32", "ram", 1050 + index * 10, seller)),
+        ...["a", "b", "c"].map((seller, index) => newObs("storage:nvme:1000", "storage", 240 + index * 10, seller)),
+        ...["a", "b", "c"].map((seller, index) => newObs("storage:nvme:2000", "storage", 485 + index * 10, seller)),
+        ...["a", "b", "c"].map((seller, index) => newObs("gpu:rtx-5070-ti", "gpu", 1990 + index * 10, seller)),
+        ...["a", "b", "c"].map((seller, index) => newObs("gpu:rtx-3060", "gpu", 813 + index * 10, seller)),
+        ...["a", "b", "c"].map((seller, index) => newObs("storage:ssd:1000", "storage", 199 + index * 10, seller)),
+        ...["a", "b", "c"].map((seller, index) => newObs("storage:ssd:256", "storage", 60 + index * 5, seller)),
+      ],
+      usedObservations: usedPartObservations(readAll, USD_UYU),
+      previous: [],
+      newOk: true,
+      day: "2026-12-18",
+      usage: usageOf(readAll),
+    }).map((row) => [row.slug, row])
+  );
+  const stats = { heldForDetail: 0, impossiblePrice: 0 };
+  const rows = buildComputerCatalog({ read: readAll, table, notebookRefs: new Map(), usdUyu: USD_UYU, stats });
+  const bySlug = new Map(rows.map((row) => [row.slug, row]));
+
+  it("«Precio: 10mil dolares» en la descripción: son dólares dichos, no deducidos", () => {
+    expect(bySlug.get(tope.slug)).toMatchObject({ currency: "USD", currencyInferred: false, priceUsd: 10000 });
+  });
+
+  it("con la placa y el procesador sin precio, sus piezas nuevas ponen el techo: 2.600 dólares, no US$ 65", () => {
+    expect(bySlug.get(i7.slug)).toMatchObject({ currency: "USD", currencyInferred: true, priceUsd: 2600 });
+  });
+
+  it("por encima de $ 6.000 también se mira: «Pc gamer — $ 6.500» con una RTX 5070 Ti", () => {
+    expect(bySlug.get(sinTitulo.slug)).toMatchObject({ currency: "USD", currencyInferred: true, priceUsd: 6500 });
+  });
+
+  it("una notebook sin iguales se mide contra lo que se pide por su nivel de rendimiento", () => {
+    expect(bySlug.get(strix.slug)).toMatchObject({ kind: "notebook", currency: "USD", currencyInferred: true, priceUsd: 3950 });
+  });
+
+  it("si de sus piezas sólo tiene precio el disco, la referencia es su nivel y no el disco", () => {
+    expect(bySlug.get(soloDisco.slug)).toMatchObject({ currency: "USD", currencyInferred: true, priceUsd: 3500 });
+  });
+
+  it("lo deducido no tiene veredicto ni es oportunidad", () => {
+    for (const listing of [i7, sinTitulo, strix, soloDisco]) {
+      const row = bySlug.get(listing.slug)!;
+      expect(row.valuation?.verdict ?? null).toBeNull();
+      expect(row.opportunity).toBeNull();
+    }
+  });
+
+  it("ni en pesos ni en dólares: no se publica, y se cuenta", () => {
+    // Core i9 + RTX 3060 a «$ 2.900»: US$ 72 en pesos, y 2.900 dólares es el triple de sus piezas nuevas.
+    expect(bySlug.has(niPesosNiDolares.slug)).toBe(false);
+    expect(stats.impossiblePrice).toBe(1);
+  });
+
+  it("un «Core i9» sin modelo es una pieza moderna: a US$ 30 no se publica", () => {
+    expect(bySlug.has(macI9.slug)).toBe(false);
+  });
+
+  it("lo que sí vale pocos pesos sigue en pesos", () => {
+    expect(bySlug.get(pentium.slug)).toMatchObject({ currency: "UYU", currencyInferred: false, priceUsd: 20 });
+    expect(bySlug.get(prodesk.slug)).toMatchObject({ currency: "UYU", currencyInferred: false });
+    // Una falla declarada explica el precio: la misma PC que arriba, rota, a $ 9.000.
+    expect(bySlug.get(rota.slug)).toMatchObject({ currency: "UYU", currencyInferred: false, priceUsd: 225 });
+  });
+});
