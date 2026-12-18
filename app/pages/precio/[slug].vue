@@ -2,8 +2,10 @@
   <VContainer class="page py-6 py-md-10">
     <VBreadcrumbs
       :items="[
+        { title: 'Inicio', to: localePath('/') },
+        { title: DIRECTORIOS_HUB.label, to: localePath(DIRECTORIOS_HUB.path) },
         { title: 'Precios de supermercado', to: localePath('/precios-de-supermercado-uruguay') },
-        { title: articleName },
+        { title: articleName, disabled: true },
       ]"
       class="px-0 mb-2"
     />
@@ -455,6 +457,8 @@ import {
   type PreciosStoreSortKey,
 } from '~/utils/preciosTable'
 import { pickTitle } from '~/utils/liveRateSeo'
+import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
+import { preciosDayLabel } from '~/utils/preciosSummary'
 import { preciosPhotoUrl, preciosStorePath } from '~/utils/preciosStores'
 
 const route = useRoute()
@@ -787,6 +791,39 @@ useSeoMeta({
   robots: () => (indexable.value ? 'index, follow' : 'noindex, follow'),
 })
 
+// La tarjeta social con las tres cifras que se buscan (el más barato publicable, la mediana y el
+// más caro) y la foto del catálogo, en vez del título con la descripción cortada.
+defineOgImageComponent('Precios', {
+  title: () => articleName.value,
+  eyebrow: () =>
+    stats.value?.n ? `${article.value?.group || 'Supermercado'} · ${stats.value.n} locales` : '',
+  subtitle: () => [article.value?.variant, article.value?.unitRaw].filter(Boolean).join(' · '),
+  image: () => photoUrl.value || '',
+  stats: () =>
+    stats.value?.p50
+      ? [
+          {
+            label: 'El más barato',
+            value: money(cheapest.value?.price ?? stats.value.min),
+            tone: 'good',
+          },
+          { label: 'Mediana', value: money(stats.value.p50) },
+          { label: 'El más caro', value: money(stats.value.max) },
+        ]
+      : [],
+  footer: () =>
+    day.value ? `SIPC (MEF), lectura del ${preciosDayLabel(day.value)}` : 'SIPC (MEF)',
+})
+
+useSchemaOrg([
+  defineWebPage({
+    about: () => ({ '@id': `${canonicalUrl.value}#producto` }),
+    mainEntity: () => ({ '@id': `${canonicalUrl.value}#producto` }),
+    primaryImageOfPage: () => photoUrl.value || undefined,
+    dateModified: () => detail.value?.day || undefined,
+  }),
+])
+
 useHead(() => ({
   link: [{ rel: 'canonical', href: canonicalUrl.value }],
   script: [
@@ -799,23 +836,57 @@ useHead(() => ({
       // encabezar sería contradecirse en el marcado.
       innerHTML: JSON.stringify({
         '@context': 'https://schema.org',
-        '@type': 'Product',
-        name: articleName.value,
-        description: description.value,
-        url: canonicalUrl.value,
-        ...(photoUrl.value ? { image: photoUrl.value } : {}),
-        ...(stats.value?.p50 && cheapest.value
-          ? {
-              offers: {
-                '@type': 'AggregateOffer',
-                priceCurrency: 'UYU',
-                lowPrice: cheapest.value.price,
-                highPrice: stats.value.max,
-                offerCount: stats.value.n,
-                availability: 'https://schema.org/InStock',
+        '@graph': [
+          {
+            '@type': 'Product',
+            '@id': `${canonicalUrl.value}#producto`,
+            name: articleName.value,
+            description: description.value,
+            url: canonicalUrl.value,
+            ...(photoUrl.value ? { image: photoUrl.value } : {}),
+            // El SIPC parte el artículo en grupo (qué es) y variante (la marca).
+            ...(article.value?.variant
+              ? { brand: { '@type': 'Brand', name: article.value.variant } }
+              : {}),
+            ...(article.value?.group ? { category: article.value.group } : {}),
+            ...(stats.value?.p50 && cheapest.value
+              ? {
+                  offers: {
+                    '@type': 'AggregateOffer',
+                    priceCurrency: 'UYU',
+                    lowPrice: cheapest.value.price,
+                    highPrice: stats.value.max,
+                    offerCount: stats.value.n,
+                    availability: 'https://schema.org/InStock',
+                  },
+                }
+              : {}),
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: 'Inicio',
+                item: 'https://cambio-uruguay.com/',
               },
-            }
-          : {}),
+              directoriosHubListItem(2),
+              {
+                '@type': 'ListItem',
+                position: 3,
+                name: 'Precios de supermercado',
+                item: 'https://cambio-uruguay.com/precios-de-supermercado-uruguay',
+              },
+              {
+                '@type': 'ListItem',
+                position: 4,
+                name: articleName.value,
+                item: canonicalUrl.value,
+              },
+            ],
+          },
+        ],
       }),
     },
   ],

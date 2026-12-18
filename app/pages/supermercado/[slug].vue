@@ -280,13 +280,12 @@ import {
   preciosLevelLabel,
   preciosLevelTone,
   preciosMapsUrl,
-  preciosPhotoUrl,
   preciosStoreIdFromSlug,
   preciosStoreKind,
   preciosStorePath,
   preciosVsMedianLabel,
 } from '~/utils/preciosStores'
-import { preciosDayLabel, preciosStoreLabel } from '~/utils/preciosSummary'
+import { preciosDayLabel, preciosDecimal, preciosStoreLabel } from '~/utils/preciosSummary'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import { pickTitle } from '~/utils/liveRateSeo'
 
@@ -554,9 +553,57 @@ useSeoMeta({
   robots: () => (data.value?.indexable ? 'index, follow' : 'noindex, follow'),
 })
 
-const sampleImage = computed(
-  () => (data.value?.rows ?? []).map(row => preciosPhotoUrl(row.image)).find(Boolean) ?? undefined
+// La tarjeta social dice las cifras (nivel, puesto, precios vigentes), no la descripción cortada.
+// Su URL es además la imagen del local en el marcado: el SIPC no tiene fotos de locales, y la foto
+// de un artículo cualquiera (lo que iba antes) no es una imagen del comercio.
+const ogImageUrl = computed(
+  () => `https://cambio-uruguay.com/__og-image__/image${canonicalPath.value}/og.png`
 )
+const ogTone = (ratio?: number | null): 'good' | 'bad' | '' => {
+  const tone = preciosLevelTone(ratio)
+  return tone === 'success' ? 'good' : tone === 'warning' ? 'bad' : ''
+}
+// En la tarjeta la cifra va sola ("1,7 %") y el sentido en el rótulo: "1,7 % más barato" no
+// entra en una línea de la ficha a ese tamaño.
+const ogLevelTile = (ratio: number) => {
+  const pctOff = Math.abs((ratio - 1) * 100)
+  if (pctOff < 1) return { label: 'Contra la mediana', value: 'Igual' }
+  return {
+    label: ratio < 1 ? 'Bajo la mediana' : 'Sobre la mediana',
+    value: `${preciosDecimal(pctOff)} %`,
+    tone: ogTone(ratio),
+  }
+}
+defineOgImageComponent('Precios', {
+  title: () => label.value,
+  eyebrow: () => [kindWord.value, place.value].filter(Boolean).join(' · '),
+  subtitle: () => store.value?.address || '',
+  stats: () =>
+    level.value
+      ? [
+          ogLevelTile(level.value.ratio),
+          {
+            label: `Puesto entre ${level.value.rankedNational}`,
+            value: `${level.value.rankNational}.º`,
+          },
+          { label: 'Precios vigentes', value: String(counts.value.current) },
+        ]
+      : [{ label: 'Precios vigentes', value: String(counts.value.current) }],
+  footer: () =>
+    counts.value.latestDay
+      ? `SIPC (MEF), dato del ${preciosDayLabel(counts.value.latestDay)}`
+      : 'SIPC (MEF)',
+})
+
+// El #webpage que arma el módulo habla del sitio; esta página es sobre el local.
+useSchemaOrg([
+  defineWebPage({
+    about: () => ({ '@id': `${canonicalUrl.value}#local` }),
+    mainEntity: () => ({ '@id': `${canonicalUrl.value}#local` }),
+    primaryImageOfPage: () => ogImageUrl.value,
+    dateModified: () => counts.value.latestDay ?? undefined,
+  }),
+])
 
 useHead(() => ({
   link: [{ rel: 'canonical', href: canonicalUrl.value }],
@@ -571,8 +618,19 @@ useHead(() => ({
             '@id': `${canonicalUrl.value}#local`,
             name: label.value,
             url: canonicalUrl.value,
-            ...(store.value?.chain ? { brand: { '@type': 'Brand', name: store.value.chain } } : {}),
-            ...(sampleImage.value ? { image: sampleImage.value } : {}),
+            ...(store.value?.chain
+              ? {
+                  brand: {
+                    '@type': 'Brand',
+                    name: store.value.chain,
+                    // El sitio que declara al SIPC es el de la cadena, no el de la sucursal.
+                    ...(/^https?:\/\//i.test(store.value.web || '')
+                      ? { url: store.value.web }
+                      : {}),
+                  },
+                }
+              : {}),
+            image: ogImageUrl.value,
             ...(store.value?.phone ? { telephone: store.value.phone } : {}),
             address: {
               '@type': 'PostalAddress',
@@ -594,6 +652,49 @@ useHead(() => ({
               : {}),
             hasMap: mapsUrl.value,
             currenciesAccepted: 'UYU',
+          },
+          {
+            '@type': 'Dataset',
+            '@id': `${canonicalUrl.value}#precios`,
+            name: `Precios declarados por ${label.value} al SIPC`,
+            description: `Precios de góndola que ${label.value}${department.value ? `, en ${department.value},` : ''} declara al Sistema de Información de Precios al Consumidor del Ministerio de Economía y Finanzas, cada uno con su fecha y contra la mediana del país.`,
+            url: canonicalUrl.value,
+            inLanguage: 'es-UY',
+            isAccessibleForFree: true,
+            creator: { '@type': 'Organization', name: 'Cambio Uruguay' },
+            isBasedOn: 'https://www.precios.uy/',
+            about: { '@id': `${canonicalUrl.value}#local` },
+            spatialCoverage: {
+              '@type': 'Place',
+              name: [store.value?.address, place.value].filter(Boolean).join(', ') || label.value,
+              ...(store.value?.lat && store.value?.lon
+                ? {
+                    geo: {
+                      '@type': 'GeoCoordinates',
+                      latitude: store.value.lat,
+                      longitude: store.value.lon,
+                    },
+                  }
+                : {}),
+            },
+            ...(counts.value.latestDay
+              ? { dateModified: counts.value.latestDay, temporalCoverage: counts.value.latestDay }
+              : {}),
+            variableMeasured: [
+              'Precio en pesos uruguayos',
+              'Diferencia contra la mediana del país',
+            ],
+            ...(store.value?.id
+              ? {
+                  distribution: [
+                    {
+                      '@type': 'DataDownload',
+                      encodingFormat: 'application/json',
+                      contentUrl: `https://api.cambio-uruguay.com/precios/store/${store.value.id}`,
+                    },
+                  ],
+                }
+              : {}),
           },
           {
             '@type': 'BreadcrumbList',
