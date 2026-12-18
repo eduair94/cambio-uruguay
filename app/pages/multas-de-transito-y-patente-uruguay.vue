@@ -193,7 +193,10 @@
           departamental. Es el único lugar donde sale tu número.
         </p>
         <p class="mb-3 text-medium-emphasis">{{ PATENTE_DEUDA_QUE_NECESITAS }}</p>
-        <p class="mb-3 text-medium-emphasis">{{ PATENTE_2027_STATUS }}</p>
+        <p class="mb-3 text-medium-emphasis">
+          {{ PATENTE_2027_STATUS }}
+          <a :href="SUCIVE_2027.sourceUrl">Ver el Texto Ordenado 2027</a>.
+        </p>
         <p class="mb-3">
           <NuxtLink :to="localePath('/calculadora-de-patente-uruguay')"
             >Calculadora de patente</NuxtLink
@@ -518,6 +521,7 @@
 </template>
 
 <script setup lang="ts">
+import { SUCIVE_2027 } from '~/utils/sucive2027'
 import { finesNavigationMessages } from '~/utils/finesNavigationMessages'
 import {
   CONVENIO_FACTS,

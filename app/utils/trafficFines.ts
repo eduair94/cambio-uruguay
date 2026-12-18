@@ -86,6 +86,11 @@
 //     https://www.impo.com.uy/bases/leyes/19824-2019/40
 
 /** Fecha en que plazos y procedimiento se contrastaron con las fuentes. */
+import {
+  SUCIVE_2027_BONUS_TEXT,
+  SUCIVE_2027_DUE_TEXT,
+  SUCIVE_2027_USED_EV_TEXT,
+} from './sucive2027'
 export const FINES_VERIFIED_AT = '2026-08-10'
 
 export interface FinesSource {
@@ -493,15 +498,8 @@ export const PATENTE_DEUDA_VERIFIED_AT = '2026-09-16'
 export const PATENTE_DEUDA_QUE_NECESITAS =
   'La consulta de deuda agrupa lo que debés por patente, convenios, peajes e infracciones. Para entrar hace falta la matrícula del vehículo (con letras) y el número de padrón; es gratis y no requiere crear usuario. No es la misma consulta que la del valor de la patente del ejercicio: esa calcula cuánto te toca pagar, ésta muestra lo que ya venció y no pagaste.'
 
-/**
- * Estado a una fecha, no un hecho permanente. El Congreso de Intendentes resolvió los valores 2027
- * el 15/11/2026 (comunicado «Patente 2027»); lo que al 10/12/2026 seguía sin publicarse es el texto
- * ordenado del ejercicio, y con él el dólar, el calendario y los eléctricos usados. Se actualiza
- * cuando salga (el de 2026 se aprobó el 14/11/2025 y se publicó el 23/12/2025). Las cifras de las
- * franjas viven en `patenteCalculator.ts#PATENTE_2027`, que es quien las calcula.
- */
-export const PATENTE_2027_STATUS =
-  'El Congreso de Intendentes resolvió la patente 2027 el 15 de noviembre de 2026: los vehículos con motor a combustión mantienen el valor de la patente 2026 en todas las categorías, sin ajustes, y los eléctricos 0 km pasan a pagar según su valor (3 % si vale menos de US$ 19.000 sin IVA, 4 % hasta US$ 25.000 y 5 % por encima). El texto ordenado de 2027, el dólar del ejercicio y el calendario de vencimientos todavía no estaban publicados al 10 de diciembre de 2026, así que para lo demás la referencia sigue siendo la tabla de 2026 de más arriba.'
+// Confirmado por el Texto Ordenado 2027. La fecha de las cuotas se verifica por separado.
+export const PATENTE_2027_STATUS = `El Congreso de Intendentes publicó el Texto Ordenado 2027 el 9 de diciembre de 2026. Los vehículos a combustión mantienen los valores de 2026 y el dólar de cálculo es $ 41,826. ${SUCIVE_2027_USED_EV_TEXT} ${SUCIVE_2027_BONUS_TEXT} ${SUCIVE_2027_DUE_TEXT}`
 export interface PatentePaymentChannel {
   label: string
   detail: string

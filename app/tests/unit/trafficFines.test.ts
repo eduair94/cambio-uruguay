@@ -529,16 +529,13 @@ describe('patente: consulta de deuda, medios de pago y motos (cola de demanda)',
     expect(PATENTE_DEUDA_VERIFIED_AT).toMatch(/^\d{4}-\d{2}-\d{2}$/)
   })
 
-  // Estado a una fecha, no un hecho permanente: el 15/11/2026 se resolvieron los valores, y lo que
-  // «todavía no» está publicado es el texto ordenado del ejercicio (dólar, calendario).
-  it('publica el estado de 2027 fechado, no como hecho definitivo', () => {
-    expect(PATENTE_2027_STATUS).toMatch(/2027/)
-    expect(PATENTE_2027_STATUS).toMatch(/todavía no estaban publicados/i)
-    expect(PATENTE_2027_STATUS).toMatch(/10 de diciembre de 2026/)
-    // Lo resuelto el 15/11/2026: combustión igual que 2026, eléctricos 0 km por franjas.
-    expect(PATENTE_2027_STATUS).toMatch(/15 de noviembre de 2026/)
-    expect(PATENTE_2027_STATUS).toMatch(/mantienen el valor de la patente 2026/)
-    expect(PATENTE_2027_STATUS).toMatch(/US\$ 19\.000 sin IVA/)
+  it('separa las reglas oficiales de 2027 del calendario todavía no verificado', () => {
+    expect(PATENTE_2027_STATUS).toMatch(/publicó el Texto Ordenado 2027 el 9 de diciembre/)
+    expect(PATENTE_2027_STATUS).toMatch(/41,826/)
+    expect(PATENTE_2027_STATUS).toMatch(/20%.*10%/)
+    expect(PATENTE_2027_STATUS).toMatch(/no se acumulan/i)
+    expect(PATENTE_2027_STATUS).toMatch(/no encontramos publicado el calendario oficial/)
+    expect(PATENTE_2027_STATUS).toMatch(/2026 pagan 3%.*hasta 2025 pagan 2,25%/)
   })
 
   it('trae los cuatro canales de pago confirmados', () => {
