@@ -109,7 +109,8 @@ después el desglose, la comparación y las parecidas).
         <h2 class="text-h6 mb-1">Lo que dice el aviso</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
           Leído {{ computer.detailRead ? 'del título y de la descripción' : 'del título' }} del
-          aviso. Es lo que escribió el vendedor: no lo verificamos.
+          aviso{{ computer.photoRead?.fields?.length ? ' y de sus fotos' : '' }}. Es lo que publicó
+          el vendedor: no lo verificamos.
         </p>
         <div v-if="specRows.length" class="pc-scroll">
           <VTable class="pc-table">
@@ -124,7 +125,18 @@ después el desglose, la comparación y las parecidas).
             </tbody>
           </VTable>
         </div>
-        <p v-else class="text-body-1">
+        <p
+          v-if="computer.photoRead?.fields?.length"
+          class="text-body-2 text-medium-emphasis mt-3 mb-0"
+          data-testid="pc-photo-read"
+        >
+          Lo marcado «leído en una foto» no está en el texto del aviso: lo transcribió una IA de una
+          de sus fotos (una captura del sistema, una etiqueta o una factura) y puede tener errores.
+          <template v-if="photoReadUrl">
+            <a :href="photoReadUrl" target="_blank" rel="noopener" class="cu-link">Ver la foto</a>
+          </template>
+        </p>
+        <p v-if="!specRows.length" class="text-body-1">
           El aviso no dice qué tiene adentro: ni procesador, ni memoria, ni disco. Preguntalo antes
           de comparar el precio.
         </p>
@@ -254,6 +266,8 @@ import {
   COMPUTER_KIND_PLURAL,
   COMPUTER_SOURCE_LABEL,
   computerAvisoPath,
+  computerFromPhoto,
+  computerPhotoReadUrl,
   computerComparablesText,
   computerCpuFamilyLabel,
   computerFaultsLine,
@@ -413,14 +427,28 @@ const specRows = computed(() => {
         .join('. '),
     })
   }
+  // Memoria, disco, pantalla, mother y fuente sólo dicen de dónde salieron cuando NO es del texto.
+  const fromPhoto = (field: Parameters<typeof computerFromPhoto>[1]) =>
+    computerFromPhoto(item, field) ? COMPUTER_BASIS_LABEL.photo : undefined
   const ram = computerRamLabel(item)
-  if (ram) rows.push({ label: 'Memoria RAM', value: ram })
+  if (ram) rows.push({ label: 'Memoria RAM', value: ram, detail: fromPhoto('ram') })
   const storage = computerStorageLabel(item.storage)
-  if (storage) rows.push({ label: 'Almacenamiento', value: storage })
+  if (storage) rows.push({ label: 'Almacenamiento', value: storage, detail: fromPhoto('storage') })
   const screen = computerScreenLabel(item.screenInches)
-  if (screen) rows.push({ label: 'Pantalla', value: screen.replace('Pantalla de ', '') })
-  if (item.chipset) rows.push({ label: 'Mother (chipset)', value: item.chipset.toUpperCase() })
-  if (item.psuWatts) rows.push({ label: 'Fuente', value: `${item.psuWatts} W` })
+  if (screen)
+    rows.push({
+      label: 'Pantalla',
+      value: screen.replace('Pantalla de ', ''),
+      detail: fromPhoto('screen'),
+    })
+  if (item.chipset)
+    rows.push({
+      label: 'Mother (chipset)',
+      value: item.chipset.toUpperCase(),
+      detail: fromPhoto('chipset'),
+    })
+  if (item.psuWatts)
+    rows.push({ label: 'Fuente', value: `${item.psuWatts} W`, detail: fromPhoto('psu') })
   const includes = computerIncludesText(item.includes)
   if (includes) rows.push({ label: 'Qué trae', value: includes })
   if (item.condition)
@@ -443,6 +471,9 @@ const specRows = computed(() => {
     rows.unshift({ label: 'Línea y modelo', value: identity, detail: 'Según el título' })
   return rows
 })
+
+/** La foto donde se leyó lo que el texto no dice (sólo una copia del bucket del sitio). */
+const photoReadUrl = computed(() => (computer.value ? computerPhotoReadUrl(computer.value) : null))
 
 const similarTitle = computed(() => {
   const item = computer.value

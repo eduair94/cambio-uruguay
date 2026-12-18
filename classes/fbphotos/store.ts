@@ -35,6 +35,26 @@ export async function loadQueueDocs(): Promise<Map<string, QueueDoc & { photos: 
   return new Map(docs.map(doc => [doc.id, doc]));
 }
 
+/**
+ * The copied photos of these items, as bucket names in gallery order: what a job that LOOKS at the
+ * photos reads (the computers directory reads specs off them). Only items on offer whose page was
+ * read; an item without photos is absent.
+ */
+export async function loadItemPhotos(ids: readonly string[]): Promise<Map<string, string[]>> {
+  const out = new Map<string, string[]>();
+  for (let index = 0; index < ids.length; index += 2_000) {
+    const docs = (await FbItemPhotoModel.find({ id: { $in: ids.slice(index, index + 2_000) }, found: true }, { _id: 0, id: 1, state: 1, gone: 1, "photos.name": 1 })
+      .maxTimeMS(60_000)
+      .lean()) as unknown as Array<Pick<FbItemPhotoDocument, "id" | "state" | "gone"> & { photos?: Array<{ name?: string }> }>;
+    for (const doc of docs) {
+      if (effectiveState(doc) !== "live") continue;
+      const names = (doc.photos ?? []).map(photo => photo.name).filter((name): name is string => !!name);
+      if (names.length) out.set(doc.id, names);
+    }
+  }
+  return out;
+}
+
 /** What the document says before this read: the failed reads in a row. */
 export interface PreviousRead {
   failures: number;

@@ -13,7 +13,7 @@ import { exactCpu, readCpu } from "./cpu";
 import { integratedFor, readGpu } from "./gpu";
 import { readNotebookLine } from "./notebook";
 import { norm, num, uniq } from "./text";
-import type { Basis, ComputerKind, ComputerSpecs, Condition, Drive, DriveType, Fault, RamType } from "./types";
+import type { Basis, ComputerKind, ComputerSpecs, Condition, Drive, DriveType, Fault, PhotoSpecField, PhotoSpecs, RamType } from "./types";
 
 export interface SpecsInput {
   title: string;
@@ -24,6 +24,11 @@ export interface SpecsInput {
   mlCondition?: string | null;
   /** `attribute_data` de la ficha de Facebook, como `{ Condition: "used_like_new", Brand: "Apple" }`. */
   fbAttributes?: Record<string, string> | null;
+  /**
+   * Lo que se leyó en las fotos del aviso, para el tipo que el TEXTO decidió
+   * (classes/computadoras/photos/evidence.ts). Sólo llena lo que el texto dejó vacío.
+   */
+  photos?: ((kind: ComputerKind) => PhotoSpecs | null) | null;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -555,6 +560,9 @@ export function readComputerSpecs(input: SpecsInput): ComputerSpecs {
   const notebookish = kind === "notebook";
   const both = `${title} | ${description}`;
   const specs: ComputerSpecs = { ...empty, brand: machine ? readBrand(title, input.fbAttributes?.Brand) : null };
+  // Las fotos sólo completan una MÁQUINA: en una pieza suelta la foto es de la pieza, y el título ya la nombra.
+  const photo = machine ? input.photos?.(kind) ?? null : null;
+  const fromPhotos: PhotoSpecField[] = [];
   if (kind === "notebook") {
     const line = readNotebookLine(title);
     if (line) {
@@ -573,6 +581,12 @@ export function readComputerSpecs(input: SpecsInput): ComputerSpecs {
     const fromDescription = description ? readCpu(description) : null;
     if (fromTitle && (fromTitle.slug || !fromDescription?.slug || fromDescription.family !== fromTitle.family)) specs.cpu = { ...fromTitle, basis: "title" };
     else if (fromDescription) specs.cpu = { ...fromDescription, basis: "description" };
+    // La foto pone el procesador que el texto no nombra, o el modelo de uno que sólo dice la familia
+    // («i5» en el título, «i5-10400» en la captura). Si nombran familias distintas manda el texto.
+    if (photo?.cpu && (!specs.cpu || (!specs.cpu.slug && !!photo.cpu.slug && photo.cpu.family === specs.cpu.family))) {
+      specs.cpu = { ...photo.cpu, basis: "photo" };
+      fromPhotos.push("cpu");
+    }
   }
 
   // Placa de video.
@@ -581,8 +595,18 @@ export function readComputerSpecs(input: SpecsInput): ComputerSpecs {
     const fromTitle = readGpu(title, notebookish);
     const fromDescription = description && kind !== "gpu" ? readGpu(description, notebookish) : null;
     const pick = fromTitle && !(fromTitle.integrated && fromDescription && !fromDescription.integrated) ? { ...fromTitle, basis: "title" as Basis } : fromDescription ? { ...fromDescription, basis: "description" as Basis } : null;
-    if (pick) specs.gpu = pick;
-    else if (machine) {
+    const seen = photo?.gpu ?? null;
+    // Una placa dedicada leída en una foto le gana a «no dice» y a una integrada del texto.
+    if (seen && !seen.integrated && (!pick || pick.integrated)) {
+      specs.gpu = { ...seen, basis: "photo" };
+      fromPhotos.push("gpu");
+    } else if (pick) specs.gpu = pick;
+    else if (seen) {
+      // Una integrada en la foto no prueba que no haya dedicada (dxdiag muestra una por pestaña):
+      // vale lo mismo que deducirla del procesador.
+      specs.gpu = { ...seen, basis: "photo", inferred: true };
+      fromPhotos.push("gpu");
+    } else if (machine) {
       // La integrada del procesador existe; si además hay una dedicada que el aviso no nombra, no se
       // sabe: `inferred` hace que el catálogo publique `gpuDedicated: null` y no `false`.
       const integrated = integratedFor(specs.cpu);
@@ -601,8 +625,13 @@ export function readComputerSpecs(input: SpecsInput): ComputerSpecs {
     if (ram) {
       specs.ramGb = ram.gb;
       specs.basis.ram = fromTitle ? "title" : "description";
+    } else if (photo?.ramGb) {
+      specs.ramGb = photo.ramGb;
+      specs.basis.ram = "photo";
+      fromPhotos.push("ram");
     }
-    const declared = readRamType(cleanTitle) ?? readRamType(cleanDescription);
+    // El tipo que dice la foto vale si habla de la misma memoria que quedó.
+    const declared = readRamType(cleanTitle) ?? readRamType(cleanDescription) ?? (photo?.ramGb && photo.ramGb === specs.ramGb ? photo.ramType : null);
     if (declared) specs.ramType = declared;
     else if (specs.ramGb && kind === "desktop" && RAM_FROM_CPU(specs.cpu)) {
       specs.ramType = RAM_FROM_CPU(specs.cpu);
@@ -618,6 +647,11 @@ export function readComputerSpecs(input: SpecsInput): ComputerSpecs {
     const drives = fromTitle.length ? fromTitle : readStorage(withoutRam(cleanDescription));
     specs.storage = dedupeDrives(drives);
     if (specs.storage.length) specs.basis.storage = fromTitle.length ? "title" : "description";
+    else if (photo?.storage.length) {
+      specs.storage = dedupeDrives(photo.storage);
+      specs.basis.storage = "photo";
+      fromPhotos.push("storage");
+    }
   }
 
   if (kind === "desktop" || kind === "psu" || kind === "combo") {
@@ -625,6 +659,10 @@ export function readComputerSpecs(input: SpecsInput): ComputerSpecs {
     if (watts) {
       specs.psuWatts = watts;
       specs.basis.psu = readPsuWatts(title, kind === "psu") ? "title" : "description";
+    } else if (kind === "desktop" && photo?.psuWatts) {
+      specs.psuWatts = photo.psuWatts;
+      specs.basis.psu = "photo";
+      fromPhotos.push("psu");
     }
   }
   if (kind === "desktop" || kind === "motherboard" || kind === "combo") {
@@ -632,6 +670,10 @@ export function readComputerSpecs(input: SpecsInput): ComputerSpecs {
     if (chipset) {
       specs.chipset = chipset;
       specs.basis.chipset = chipsetOf(title) ? "title" : "description";
+    } else if (kind === "desktop" && photo?.chipset) {
+      specs.chipset = photo.chipset;
+      specs.basis.chipset = "photo";
+      fromPhotos.push("chipset");
     }
   }
   if (kind === "notebook" || kind === "all-in-one") {
@@ -639,11 +681,26 @@ export function readComputerSpecs(input: SpecsInput): ComputerSpecs {
     if (inches) {
       specs.screenInches = inches;
       specs.basis.screen = readScreenInches(title, kind) ? "title" : "description";
+    } else if (photo?.screenInches) {
+      specs.screenInches = photo.screenInches;
+      specs.basis.screen = "photo";
+      fromPhotos.push("screen");
     }
   }
   if (kind === "desktop") specs.includes = readIncludes(both);
   specs.faults = uniq(readFaults(both, title));
+  if (photo && fromPhotos.length) specs.photoRead = { fields: fromPhotos, photo: mainPhoto(fromPhotos, photo.photos) };
   return specs;
+}
+
+/** La foto que sostiene más de los campos que se usaron: la que la ficha invita a mirar. */
+function mainPhoto(fields: readonly PhotoSpecField[], photos: PhotoSpecs["photos"]): string | null {
+  const votes = new Map<string, number>();
+  for (const field of fields) {
+    const name = photos[field];
+    if (name) votes.set(name, (votes.get(name) ?? 0) + 1);
+  }
+  return [...votes.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 }
 
 /** Un mismo disco nombrado dos veces («ssd 240gb» y «240 ssd») cuenta una vez. */

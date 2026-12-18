@@ -273,9 +273,11 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
         </li>
         <li>
           <strong>Las especificaciones son lo que dice el aviso</strong>, leídas del título y, en
-          Facebook, de la descripción. No las verificamos: un «i7» puede ser de 2012 o de 2024, y
-          por eso un procesador sin modelo exacto queda sin precio en vez de valuarse como el más
-          caro o el más barato de su familia.
+          Facebook, de la descripción. Cuando el vendedor no las escribe y sube una captura del
+          sistema, la etiqueta o la factura, las leemos de esa foto con una IA, y la ficha del aviso
+          lo dice. No las verificamos: un «i7» puede ser de 2012 o de 2024, y por eso un procesador
+          sin modelo exacto queda sin precio en vez de valuarse como el más caro o el más barato de
+          su familia.
         </li>
         <li>
           <strong>Cuánto saldría armarla</strong> suma, pieza por pieza, la mediana de hoy de cada
@@ -607,7 +609,7 @@ const faq = computed<FaqItem[]>(() => [
     id: 'pc-especificaciones',
     question: '¿Las especificaciones están verificadas?',
     answer:
-      'No. Son lo que dice el aviso, leído del título y de la descripción. Un procesador sin modelo exacto («i7») no se valúa como ningún i7 concreto: queda sin precio, porque un i7 de 2012 y uno de 2024 valen cosas muy distintas. Antes de pagar, pedí ver la máquina encendida y el modelo exacto de cada pieza.',
+      'No. Son lo que dice el aviso, leído del título y de la descripción y, cuando el vendedor sube una captura o una etiqueta con las especificaciones, de esa foto (la ficha aclara qué dato salió de una foto). Un procesador sin modelo exacto («i7») no se valúa como ningún i7 concreto: queda sin precio, porque un i7 de 2012 y uno de 2024 valen cosas muy distintas. Antes de pagar, pedí ver la máquina encendida y el modelo exacto de cada pieza.',
   },
   {
     id: 'pc-moneda',

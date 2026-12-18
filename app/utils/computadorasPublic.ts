@@ -44,8 +44,23 @@ export type ComputerPublicFault =
 
 export type ComputerPublicVerdict = 'muy-por-debajo' | 'por-debajo' | 'parejo' | 'por-encima'
 
-/** De dónde sale cada dato leído: el título, la descripción de la ficha o el selector de Facebook. */
-export type ComputerPublicBasis = 'title' | 'description' | 'facebook' | 'mercadolibre'
+/** De dónde sale cada dato leído: el título, la descripción de la ficha, el selector de Facebook o
+ * una foto del aviso (`photo`: lo transcribió un modelo de visión de una captura o una etiqueta). */
+export type ComputerPublicBasis = 'title' | 'description' | 'facebook' | 'mercadolibre' | 'photo'
+
+/** Los datos que una foto del aviso puede completar (`PhotoSpecField` del backend). */
+export type ComputerPublicPhotoField =
+  'cpu' | 'gpu' | 'ram' | 'storage' | 'screen' | 'psu' | 'chipset'
+
+/**
+ * Lo que salió de las fotos del aviso (`currency-computadoras-photos`): qué datos, y la foto que
+ * sostiene más de ellos, como nombre en el bucket de fotos (`fb/<id>/<hash>.jpg`). El renglón
+ * transcrito no se publica: una captura de pantalla puede mostrar datos del vendedor.
+ */
+export interface ComputerPublicPhotoRead {
+  fields: ComputerPublicPhotoField[]
+  photo: string | null
+}
 
 export interface ComputerPublicCpu {
   brand: 'intel' | 'amd' | 'apple'
@@ -229,6 +244,9 @@ export interface ComputerPublicListing {
   opportunity?: ComputerPublicOpportunity | null
   /** Opcional por lo mismo que `gpuModel`; null sin procesador ni placa identificados. */
   performance?: ComputerPublicPerformance | null
+  /** Los datos leídos de una foto del aviso; null si todo salió del texto. Opcional: las filas
+   * escritas antes del 18/12/2026 no lo traen. */
+  photoRead?: ComputerPublicPhotoRead | null
   firstSeen: string
   lastSeen: string
   /** Fecha de publicación del aviso cuando el origen la da (Facebook), si no la primera vista. */
@@ -303,6 +321,8 @@ export interface ComputerPublicMeta {
     heldForDetail?: number
     opportunities?: number
     detailRead: number
+    /** Avisos con algún dato leído de una foto. */
+    photoRead?: number
   }
   sources: ComputerPublicSourceRun[]
   partsPriced: number

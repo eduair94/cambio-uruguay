@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
+  COMPUTER_BASIS_LABEL,
   COMPUTER_FACET_SPECS,
   COMPUTER_USED_FROM_NEW_NOTE,
   computerAvisoSlugValid,
@@ -20,6 +21,7 @@ import {
   computerFilterChips,
   computerFilterMatches,
   computerFiltered,
+  computerFromPhoto,
   computerGpuLabel,
   computerListInMemory,
   computerMatch,
@@ -54,6 +56,7 @@ import {
   computerOpportunityLine,
   computerPerformanceBreakdown,
   computerPerformanceText,
+  computerPhotoReadUrl,
   type ComputerQuery,
 } from '../../utils/computadoras'
 import type {
@@ -879,6 +882,41 @@ describe('rutas', () => {
       query: { tipo: 'todos', placa: 'gpu:rtx-3060' },
     })
     expect(computerDirectoryLinkForPart({ slug: 'ram:ddr4:16', role: 'ram' })).toBeNull()
+  })
+})
+
+describe('lo leído en una foto del aviso', () => {
+  const photo = 'fb/1000000001/0123456789abcdef.jpg'
+
+  it('la ficha puede decir qué dato salió de una foto y enlazar la foto', () => {
+    const row = listing({ photoRead: { fields: ['cpu', 'ram'], photo } })
+    expect(computerFromPhoto(row, 'ram')).toBe(true)
+    expect(computerFromPhoto(row, 'storage')).toBe(false)
+    expect(computerPhotoReadUrl(row)).toBe(`https://fotos.cambio-uruguay.com/${photo}`)
+    expect(COMPUTER_BASIS_LABEL.photo).toMatch(/foto del aviso/)
+    expect(COMPUTER_BASIS_LABEL.photo).toMatch(/IA/)
+  })
+
+  it('sin lectura de fotos (o en una fila vieja) no afirma nada', () => {
+    expect(computerFromPhoto(listing(), 'cpu')).toBe(false)
+    expect(computerPhotoReadUrl(listing())).toBeNull()
+    expect(computerPhotoReadUrl(listing({ photoRead: null }))).toBeNull()
+    expect(computerPhotoReadUrl(listing({ photoRead: { fields: [], photo } }))).toBeNull()
+  })
+
+  it('sólo enlaza una copia del bucket de fotos: nunca una URL que venga en el dato', () => {
+    for (const name of [
+      'https://example.com/x.jpg',
+      '../secreto.jpg',
+      'fb/1000000001/corto.jpg',
+      '',
+    ])
+      expect(
+        computerPhotoReadUrl(listing({ photoRead: { fields: ['cpu'], photo: name } }))
+      ).toBeNull()
+    expect(
+      computerPhotoReadUrl(listing({ photoRead: { fields: ['cpu'], photo: null } }))
+    ).toBeNull()
   })
 })
 

@@ -233,6 +233,8 @@ espacios («Computadora+para+respuesto+»).
 ## Datos (APP DB)
 
 `computerlistings` y `computerfbdetails` (privadas: lo crudo y las fichas, con la descripción),
+`computerphotospecs` (privada: lo que se leyó en las fotos de cada aviso, con el renglón
+transcripto; ver «Especificaciones leídas de las fotos»),
 `computercatalog` (pública, una fila por aviso, sin descripción ni vendedor), `computerparts`
 (pública, una fila por pieza), `computermetas` (`uy-computadoras` la corrida, `uy-computadoras-refs`
 las notebooks nuevas de referencia, `uy-computadoras-refusal` la última negativa).
@@ -304,6 +306,63 @@ orden); la vista rápida y la ficha lo muestran siempre, la ficha con el desglos
 `computercatalog` se reescribe entero en cada corrida, así que los dos campos aparecen con la
 primera horaria posterior al despliegue del backend; hasta entonces el control de placa no se
 dibuja (faceta vacía) y el orden por rendimiento cae al precio.
+
+## Especificaciones leídas de las fotos (18/12/2026)
+
+Un aviso que no escribe sus piezas a veces las MUESTRA: la pantalla «Acerca de» de Windows, dxdiag,
+«Acerca de esta Mac», la etiqueta del equipo, la factura de la tienda, una captura de la página del
+modelo o texto escrito sobre la foto. Medido el 18/12/2026: 1.470 de 4.724 máquinas no tenían índice
+de rendimiento (928 de Facebook); de 27 de esas con fotos ya copiadas, 16 (59 %) muestran las
+especificaciones en una foto y 14 pasan a tener índice. Diseño:
+`docs/superpowers/specs/2026-12-18-computadoras-specs-de-fotos-design.md`.
+
+- **Job `currency-computadoras-photos`** (`sync_computadoras_photos.ts`, `31 * * * *`). Lee
+  `computerlistings` + `computerfbdetails`, calcula con el lector de TEXTO qué le falta a cada máquina
+  de Facebook de la ventana fresca y con la ficha ya leída, toma sus fotos de `fbitemphotos` (las
+  copias de `fotos.cambio-uruguay.com`; nunca abre Facebook) y le muestra hasta 12 a Claude Haiku.
+  Guarda en la privada `computerphotospecs`. No publica: lo toma la horaria (:03).
+  - Cola (`photos/queue.ts`): primero las que no tienen procesador ni placa dedicada (las sin
+    índice), después las que sólo tienen huecos (procesador sin modelo, RAM, disco); más nuevas
+    primero. Un aviso se lee una vez por galería (`photoSig`, la huella de los nombres de sus fotos):
+    si `currency-fb-photos` copia fotos nuevas, se relee. Una falla espera 1/3/7/30 días y nunca
+    borra una lectura buena anterior.
+  - Topes: 40 avisos y 8 minutos por corrida, `COMPUTADORAS_PHOTOS_MONTHLY_USD` (3) sumado de
+    `spend.<AAAA-MM>` de la propia colección. Sin clave de Claude no hace nada y **no cae a Gemini**
+    (como `currency-photo-facts`). `COMPUTADORAS_PHOTOS_ENABLED=0` lo apaga; `--dry-run` y
+    `--probe=N` no escriben.
+  - El bucle (precarga de fotos, topes, corte a las tres llamadas sin respuesta) es
+    `classes/vision/run.ts`, extraído de `photofacts`; `runPhotoFacts` quedó como envoltorio.
+- **El modelo transcribe, el lector del directorio decide** (`photos/schema.ts`, `photos/evidence.ts`).
+  Por cada dato el modelo devuelve el renglón tal cual (`read`) y su versión normalizada como la
+  escribiría un aviso (`value`). Tres filtros:
+  1. `value` pasa por los MISMOS lectores que un título (`readCpu`, `readGpu`, `readRam`…). Lo que
+     no reconocen no existe: «Intel ICP 847» se lee perfecto y no es nada.
+  2. Todo número de `value` tiene que estar en `read`: «Core i5» en una calcomanía no puede volverse
+     «i5-8350U», y una placa «GEFORCE RTX» sin modelo no gana uno.
+  3. Entre fotos manda la de mayor rango (pantalla de sistema > texto del vendedor > etiqueta y
+     factura > captura de tienda > foto del equipo); dos del mismo rango que se contradicen anulan
+     el campo.
+- **La cuenta es del código.** El modelo transcribió bien y sumó mal en la sonda, así que la RAM y
+  los discos salen del renglón: «15,8 GB utilizable» → 16, «2x16» o «(cantidad 2)» → 32, «932 GB» →
+  1 TB, «232 GB» → 250 (el tamaño comercial más cercano, a menos de 2 %).
+- **Cada foto va rotulada** («Foto 0», «Foto 1»…, un bloque de texto antes de cada imagen:
+  `askClaudeWithImages` acepta `label`). Sin el rótulo el modelo contó seis fotos donde había cinco;
+  un dato atribuido a una foto que no existe se descarta.
+- **La foto sólo llena lo que el texto calla** (`readComputerSpecs`, base `"photo"`), y sólo en
+  máquinas. Dos excepciones, las mismas que ya valen para la descripción: completa un procesador del
+  que el texto dice sólo la familia (misma familia) y nombra la placa dedicada cuando el texto trae
+  sólo la integrada.
+- **Privacidad**: la pregunta prohíbe nombres, nombre del dispositivo, series, identificadores,
+  teléfonos y correos; un renglón con un correo o un celular se descarta; y `read` no sale de la
+  colección privada. La fila pública lleva sólo `photoRead: { fields, photo }` (qué campos y de cuál
+  foto), que la ficha usa para decir «Leído en una foto del aviso por una IA» en cada dato y enlazar
+  la foto. `tests/computadoras/photos.test.ts` vigila que el texto transcripto no llegue a la fila.
+- **Oportunidades**: una oportunidad apoyada en piezas leídas de una foto es «exploratoria», nunca
+  «sólida».
+
+Fuera de v1: Mercado Libre (del aviso usado sólo se tiene la portada), las piezas sueltas, y un
+«¿Está mal?» por dato. La cobertura sigue a la cola de `currency-fb-photos` (docs/app/FB_FOTOS.md):
+un aviso sin fotos copiadas espera.
 
 ## Lo que queda
 

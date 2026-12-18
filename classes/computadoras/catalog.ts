@@ -10,9 +10,10 @@ import { gpuModelSlug } from "./gpu";
 import { capBySeller, opportunityOf } from "./opportunity";
 import { cpuLacksGraphics, partIdentityOf, partsOf } from "./parts";
 import { performanceOf } from "./performance";
+import { photoSpecsOf } from "./photos/evidence";
 import { readComputerSpecs, specCount } from "./specs";
 import { median, norm, round } from "./text";
-import { isMachineKind, type Comparables, type ComputerCatalogRow, type ComputerSpecs, type FacebookComputerDetail, type PartObservation, type PartRow, type RawComputerListing, type Valuation } from "./types";
+import { isMachineKind, type Comparables, type ComputerCatalogRow, type ComputerPhotoRead, type ComputerSpecs, type FacebookComputerDetail, type PartObservation, type PartRow, type RawComputerListing, type Valuation } from "./types";
 import { valueListing, valuePart } from "./valuation";
 
 export interface ReadListing {
@@ -21,18 +22,28 @@ export interface ReadListing {
   specs: ComputerSpecs;
 }
 
-/** Las especificaciones de cada aviso; los que no son computadoras ni piezas quedan afuera. */
-export function readListings(raws: readonly RawComputerListing[], details: ReadonlyMap<string, FacebookComputerDetail>): ReadListing[] {
+/**
+ * Las especificaciones de cada aviso; los que no son computadoras ni piezas quedan afuera.
+ * `photoReads` (por slug) es lo que un modelo leyó en las fotos del aviso
+ * (`currency-computadoras-photos`): completa lo que el texto no dice. Sin él, sólo el texto.
+ */
+export function readListings(
+  raws: readonly RawComputerListing[],
+  details: ReadonlyMap<string, FacebookComputerDetail>,
+  photoReads: ReadonlyMap<string, Pick<ComputerPhotoRead, "found" | "findings" | "sent">> = new Map()
+): ReadListing[] {
   const out: ReadListing[] = [];
   for (const raw of raws) {
     const detail = raw.source === "facebook" ? details.get(raw.sourceId) ?? null : null;
     if (detail?.gone) continue;
+    const photoRead = photoReads.get(raw.slug);
     const specs = readComputerSpecs({
       title: raw.title,
       description: detail?.description ?? null,
       mlCategory: raw.source === "mercadolibre" ? raw.category : null,
       mlCondition: raw.source === "mercadolibre" ? raw.condition : null,
       fbAttributes: detail?.attributes ?? null,
+      photos: photoRead?.found && photoRead.findings.length ? (kind) => photoSpecsOf(photoRead, kind) : null,
     });
     if (!specs.kind) continue;
     out.push({ raw, detail, specs });
@@ -391,8 +402,10 @@ export function buildComputerCatalog(input: CatalogInput): ComputerCatalogRow[] 
         ageDays: input.day ? Math.max(0, Math.round((Date.parse(input.day) - Date.parse(raw.lastSeen.slice(0, 10))) / 86_400_000)) : 0,
         valuation,
         comparables,
+        photoRead: !!specs.photoRead,
       }),
       performance: performanceOf(specs),
+      photoRead: specs.photoRead ?? null,
       firstSeen: raw.firstSeen,
       lastSeen: raw.lastSeen,
       publishedAt: detail?.createdAt ?? raw.firstSeen,

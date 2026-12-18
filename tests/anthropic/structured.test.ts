@@ -120,6 +120,18 @@ describe("askClaudeJSON / askClaudeWithImages", () => {
     ]);
   });
 
+  it("askClaudeWithImages puts each image's label right before it", async () => {
+    // Without labels the model loses count: asked about five photos it answered about six.
+    const calls = fakeClient(() => message("ok"));
+    const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0]);
+    await askClaudeWithImages("¿qué dicen?", [
+      { data: jpeg, mimeType: "image/jpeg", label: "Foto 0" },
+      { data: jpeg, mimeType: "image/jpeg", label: "Foto 1" },
+    ]);
+    const image = { type: "image", source: { type: "base64", media_type: "image/jpeg", data: jpeg.toString("base64") } };
+    expect(calls[0].messages[0].content).toEqual([{ type: "text", text: "Foto 0" }, image, { type: "text", text: "Foto 1" }, image, { type: "text", text: "¿qué dicen?" }]);
+  });
+
   it("askClaudeWithImages with a schema returns the parsed value", async () => {
     fakeClient(() => message('{"matchesAdvert":"no_se","damage":"no_se_ve","catalogPhotos":true,"note":"render"}'));
     const out = await askClaudeWithImages("x", [{ data: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), mimeType: "image/png" }], { schema: CAR_VISION_SCHEMA });

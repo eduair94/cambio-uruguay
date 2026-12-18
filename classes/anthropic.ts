@@ -627,19 +627,26 @@ export function sniffImageMime(data: Buffer): ClaudeImageMime | null {
 /**
  * A question about images we already downloaded, images first and the question after them.
  * With `schema`, the reply is parsed and returned as `value`.
+ *
+ * An image's `label` goes in a text block right before it («Foto 0»): a job whose answer points
+ * back at one image by number needs it, because a model that only counts the images miscounts
+ * (measured 2026-12-18: six verdicts for five photos, and the finding pinned on the sixth).
  */
 export async function askClaudeWithImages(
   prompt: string,
-  images: ReadonlyArray<{ data: Buffer; mimeType: string }>,
+  images: ReadonlyArray<{ data: Buffer; mimeType: string; label?: string }>,
   opts: ClaudeCallOptions & { schema?: unknown } = {}
 ): Promise<{ text: string; value?: unknown; model: string; usage: ClaudeUsage; costUsd: number } | null> {
   const mimes = images.map((image) => sniffImageMime(image.data));
   if (!images.length || mimes.some((mime) => !mime)) return null;
   const content: Anthropic.ContentBlockParam[] = [
-    ...images.map((image, i) => ({
-      type: "image" as const,
-      source: { type: "base64" as const, media_type: mimes[i] as ClaudeImageMime, data: image.data.toString("base64") },
-    })),
+    ...images.flatMap((image, i): Anthropic.ContentBlockParam[] => [
+      ...(image.label ? [{ type: "text" as const, text: image.label }] : []),
+      {
+        type: "image" as const,
+        source: { type: "base64" as const, media_type: mimes[i] as ClaudeImageMime, data: image.data.toString("base64") },
+      },
+    ]),
     { type: "text" as const, text: prompt },
   ];
   const format = opts.schema ? { format: { type: "json_schema" as const, schema: toClaudeSchema(opts.schema) } } : {};
