@@ -1514,9 +1514,44 @@ useSeoMeta({
   twitterDescription: description,
 })
 
+// La tarjeta social responde lo mismo que las tarjetas de arriba de la página: qué cadena y qué
+// departamento salen más baratos y cuánto cuesta la canasta, con el día de la lectura.
+defineOgImageComponent('Precios', {
+  title: 'Qué supermercado es más barato',
+  eyebrow: () =>
+    summary.value.dayLabel ? `Uruguay · lectura del ${summary.value.dayLabel}` : 'Uruguay',
+  subtitle: () =>
+    basket.value?.basketItems
+      ? `Canasta de ${basket.value.basketItems} artículos contra la mediana del país`
+      : 'Precios oficiales del SIPC, local por local',
+  stats: () =>
+    [
+      summary.value.chains
+        ? { label: 'Cadena más barata', value: namesLabel(summary.value.chains.lowest.names) }
+        : null,
+      summary.value.depts
+        ? { label: 'Depto. más barato', value: namesLabel(summary.value.depts.lowest.names) }
+        : null,
+      summary.value.basketCost
+        ? { label: 'La canasta', value: preciosPesos(summary.value.basketCost.total) }
+        : null,
+    ].filter(stat => stat !== null),
+  footer: 'SIPC (MEF)',
+})
+
 const datasetDay = computed(() =>
   preciosDayLabel(data.value?.day) ? (data.value.day as string) : ''
 )
+
+// El #webpage que arma el módulo habla del sitio; esta página es sobre el conjunto de precios.
+useSchemaOrg([
+  defineWebPage({
+    about: { '@id': `${canonicalUrl}#dataset` },
+    mainEntity: { '@id': `${canonicalUrl}#dataset` },
+    primaryImageOfPage: `https://cambio-uruguay.com/__og-image__/image/precios-de-supermercado-uruguay/og.png`,
+    dateModified: () => datasetDay.value || undefined,
+  }),
+])
 
 useHead(() => ({
   link: [{ rel: 'canonical', href: canonicalUrl }],
@@ -1526,6 +1561,7 @@ useHead(() => ({
       innerHTML: JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'Dataset',
+        '@id': `${canonicalUrl}#dataset`,
         name: 'Precios de supermercado en Uruguay (SIPC)',
         description,
         url: canonicalUrl,

@@ -32,16 +32,24 @@ const props = withDefaults(
   { title: '', eyebrow: '', subtitle: '', stats: () => [], image: '', footer: '', description: '' }
 )
 
-const title = props.title.slice(0, 110)
-const subtitle = props.subtitle.slice(0, 120)
-const eyebrow = props.eyebrow.slice(0, 60)
-const footer = props.footer.slice(0, 90)
+// satori has no line clamp: a long string is cut here, at a word, with an ellipsis.
+const clip = (text: string, max: number): string => {
+  const value = String(text ?? '').trim()
+  if (value.length <= max) return value
+  const cut = value.slice(0, max - 1)
+  const space = cut.lastIndexOf(' ')
+  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,·-]+$/, '')}…`
+}
+const title = clip(props.title, 110)
+const subtitle = clip(props.subtitle, 120)
+const eyebrow = clip(props.eyebrow, 60)
+const footer = clip(props.footer, 90)
 const stats = (props.stats ?? [])
   .filter(stat => stat && stat.label && stat.value)
   .slice(0, 3)
   .map(stat => ({
-    label: String(stat.label).slice(0, 32),
-    value: String(stat.value).slice(0, 22),
+    label: clip(stat.label, 32),
+    value: clip(stat.value, 22),
     tone: stat.tone ?? '',
   }))
 // satori decodes PNG and JPEG; anything else (a GIF from the catalogue) would break the render.
