@@ -7,7 +7,10 @@
 //  2. Los números. Todo número de `value` tiene que estar escrito en `read`, el renglón tal cual:
 //     «Core i5» en una calcomanía no puede volverse «i5-8350U». La RAM y los discos tienen su propia
 //     cuenta, porque una pantalla muestra la capacidad utilizable («15,8 GB», «932 GB») y lo que se
-//     publica es la nominal.
+//     publica es la nominal. Y el NOMBRE también: la familia del procesador y la serie de la placa
+//     tienen que estar escritas en el renglón, o el renglón solo tiene que alcanzar para
+//     identificarlos. Gemini leyó «CPU: Intel ICP 847» y devolvió «Intel Celeron 847»: acertó de
+//     memoria, y de memoria es justo como no se acepta nada.
 //  3. El acuerdo entre fotos. Si dos dicen cosas distintas manda la de mayor rango: la pantalla de
 //     sistema es el equipo HOY, la etiqueta es el de fábrica, y una captura de tienda es el modelo
 //     del catálogo. Dos del mismo rango que se contradicen anulan el campo (el aviso vende dos
@@ -17,7 +20,7 @@ import { readCpu } from "../cpu";
 import { readGpu } from "../gpu";
 import { chipsetOf, readPsuWatts, readRam, readRamType, readScreenInches, readStorage } from "../specs";
 import { norm } from "../text";
-import type { ComputerKind, ComputerPhotoRead, CpuIdentity, Drive, GpuIdentity, PhotoFinding, PhotoSpecField, PhotoSpecs, RamType, SpecPhotoKind } from "../types";
+import type { ComputerKind, ComputerPhotoRead, CpuIdentity, Drive, DriveType, GpuIdentity, PhotoFinding, PhotoSpecField, PhotoSpecs, RamType, SpecPhotoKind } from "../types";
 
 const RANK: Record<SpecPhotoKind, number> = {
   pantalla_sistema: 4,
@@ -71,17 +74,22 @@ export function ramCapacity(gb: number, read: string): number | null {
 }
 
 /** Las capacidades con las que se vende un disco. */
-const DRIVE_SIZES = [32, 64, 120, 128, 240, 250, 256, 320, 480, 500, 512, 750, 960, 1000, 2000, 3000, 4000, 6000, 8000];
+const DRIVE_SIZES = [16, 32, 60, 64, 80, 120, 128, 160, 180, 240, 250, 256, 320, 480, 500, 512, 640, 750, 960, 1000, 1500, 2000, 3000, 4000, 6000, 8000];
+
+/** «264 GB disponibles», «120 GB libres», «Espacio libre: 80 GB»: lo que queda, no lo que el disco mide. */
+const FREE_SPACE = /\d+(?:[.,]\d+)?\s*(?:[kmgt]i?b)?\s*(?:disponibles?|libres?|free|available)|(?:disponibles?|libres?|free|available)\s*:?\s*\d+(?:[.,]\d+)?\s*(?:[kmgt]i?b)?/gi;
 
 /**
  * La capacidad que se publica de un disco, o `null` si el renglón no la sostiene. Escrita en el
- * renglón (en gigas, en teras, o el binario «1024»), vale tal cual. Si el renglón trae lo que muestra
- * el sistema («232 GB», «931 GB», «1,82 TB»), la capacidad comercial se calcula ACÁ y manda sobre la
- * del modelo: en la sonda del 18/12/2026 convirtió «232 GB» en 256, y son 250.
+ * renglón (en gigas, en teras, o el binario «1024»), vale tal cual si es un tamaño con el que se
+ * vende un disco. Si el renglón trae lo que muestra el sistema («232 GB», «931 GB», «1,82 TB»), la
+ * capacidad comercial se calcula ACÁ y manda sobre la del modelo: en la sonda del 18/12/2026
+ * convirtió «232 GB» en 256, y son 250. El espacio libre no es una capacidad: Gemini publicó un
+ * disco de «264 GB» leído de «264 GB disponibles».
  */
 export function driveCapacity(gb: number, read: string): number | null {
-  const numbers = numbersOf(read);
-  if (numbers.some((n) => n === gb || n * 1000 === gb || Math.round(n / 1.024) === gb)) return gb;
+  const numbers = numbersOf(read.replace(FREE_SPACE, " "));
+  if (DRIVE_SIZES.includes(gb) && numbers.some((n) => n === gb || n * 1000 === gb || Math.round(n / 1.024) === gb)) return gb;
   for (const n of numbers) {
     for (const shown of [n * 1.073741824, n * 1099.511627776]) {
       const size = DRIVE_SIZES.reduce((best, nominal) => (Math.abs(nominal - shown) < Math.abs(best - shown) ? nominal : best));
@@ -154,6 +162,70 @@ const mergeGpu: Merge<GpuIdentity> = (a, b) => {
 
 const mergeEqual: Merge<number | string> = (a, b) => (a === b ? a : null);
 
+/** Las palabras con las que un renglón dice de qué tipo es un disco. */
+const DRIVE_WORDS: Record<Exclude<DriveType, "unknown">, RegExp> = {
+  nvme: /nvme|pcie|m\.?2/,
+  ssd: /ssd|solido|solid state/,
+  hdd: /hdd|disco duro|hard dis[ck]|rigido|mecanico|\d\s?rpm/,
+  emmc: /emmc/,
+};
+
+/**
+ * El renglón nombra el aparato por su código («SA400S37480G», «WD10EZEX», «ST1000DM010»): saber de
+ * qué tipo es ESE disco es conocer un modelo, no adivinar por el tamaño.
+ */
+const namesDevice = (read: string): boolean =>
+  norm(read)
+    .split(/[^a-z0-9]+/)
+    .some((token) => token.length >= 6 && (token.match(/[a-z]/g) ?? []).length >= 2 && (token.match(/\d/g) ?? []).length >= 2 && !/^\d+[a-z]{1,3}$/.test(token));
+
+/**
+ * El tipo del disco sólo si el renglón lo escribe o nombra el aparato: «Disco local (C:) 237 GB» no
+ * dice que sea SSD, y Gemini lo dio por hecho.
+ */
+const writtenDriveType = (type: DriveType, read: string): DriveType =>
+  type !== "unknown" && (DRIVE_WORDS[type].test(norm(read)) || namesDevice(read)) ? type : "unknown";
+
+/** Sin espacios ni signos: «GeForce RTX 3060 Ti» y «rtx3060ti» son el mismo renglón. */
+const squash = (text: string): string => norm(text).replace(/[^a-z0-9]+/g, "");
+
+/** La palabra que nombra a la familia está escrita en el renglón («Intel 847» no dice «Celeron»). */
+function familyWritten(cpu: CpuIdentity, read: string): boolean {
+  const text = norm(read);
+  const { family } = cpu;
+  if (family.startsWith("core-i")) return new RegExp(`(?<![a-z0-9])i\\s?${family.slice(-1)}(?![a-z])`).test(text);
+  if (family.startsWith("core-ultra")) return /ultra/.test(text);
+  if (family.startsWith("ryzen")) return /r[yi][sz]en/.test(text);
+  if (family === "apple-m") return /(?<![a-z0-9])m\s?[1-5](?![0-9])/.test(text);
+  if (family === "core-2") return /core\s*2|duo|quad/.test(text);
+  if (family === "intel-n") return /(?<![a-z0-9])n\s?\d{2,3}(?![0-9])/.test(text);
+  if (family === "a-series") return /(?<![a-z0-9])a(?:4|6|8|9|10|12)(?![0-9])/.test(text);
+  return text.includes(family);
+}
+
+/**
+ * El procesador de `value`, si el renglón lo sostiene: sus números están escritos y, además, o el
+ * renglón solo ya lo identifica («N4020» alcanza) o nombra a su familia.
+ */
+function cpuOf(finding: PhotoFinding): CpuIdentity | null {
+  if (!digitsHeld(finding.value, finding.read)) return null;
+  const cpu = readCpu(norm(finding.value));
+  if (!cpu) return null;
+  const alone = readCpu(norm(finding.read));
+  const same = !!alone && (cpu.slug ? alone.slug === cpu.slug : alone.family === cpu.family);
+  return same || familyWritten(cpu, finding.read) ? cpu : null;
+}
+
+/** Las palabras del modelo de la placa («rtx», «ti», «super») están en el renglón. */
+function seriesWritten(gpu: GpuIdentity, read: string): boolean {
+  if (!gpu.model) return true;
+  const text = squash(read);
+  return norm(gpu.model)
+    .split(/[^a-z0-9]+/)
+    .filter((token) => /[a-z]/.test(token))
+    .every((token) => text.includes(token));
+}
+
 const VRAM = /\b\d{1,2}\s*gb\b|\bgddr\d\b/gi;
 
 /**
@@ -161,9 +233,10 @@ const VRAM = /\b\d{1,2}\s*gb\b|\bgddr\d\b/gi;
  * la misma pantalla: si el modelo la sumó y el renglón no la dice, la placa se acepta sin ella.
  */
 function gpuOf(finding: PhotoFinding, notebook: boolean): GpuIdentity | null {
-  if (digitsHeld(finding.value, finding.read)) return readGpu(norm(finding.value), notebook);
   const bare = finding.value.replace(VRAM, " ");
-  return digitsHeld(bare, finding.read) ? readGpu(norm(bare), notebook) : null;
+  const value = digitsHeld(finding.value, finding.read) ? finding.value : digitsHeld(bare, finding.read) ? bare : null;
+  const gpu = value === null ? null : readGpu(norm(value), notebook);
+  return gpu && seriesWritten(gpu, finding.read) ? gpu : null;
 }
 
 /**
@@ -186,7 +259,7 @@ export function photoSpecsOf(read: Pick<ComputerPhotoRead, "findings" | "sent">,
     const at = { rank: RANK[finding.kind] ?? 0, photo: finding.photo };
     const text = norm(finding.value);
     if (finding.field === "cpu") {
-      const cpu = digitsHeld(finding.value, finding.read) ? readCpu(text) : null;
+      const cpu = cpuOf(finding);
       if (cpu) cpus.push({ ...at, value: cpu });
     } else if (finding.field === "gpu") {
       const gpu = gpuOf(finding, notebook);
@@ -201,7 +274,7 @@ export function photoSpecsOf(read: Pick<ComputerPhotoRead, "findings" | "sent">,
     } else if (finding.field === "storage") {
       const found = readStorage(text).flatMap((drive): Drive[] => {
         const gb = driveCapacity(drive.gb, finding.read);
-        return gb ? [{ ...drive, gb }] : [];
+        return gb ? [{ type: writtenDriveType(drive.type, finding.read), gb }] : [];
       });
       if (found.length) drives.push({ ...at, value: found });
     } else if (finding.field === "screen") {

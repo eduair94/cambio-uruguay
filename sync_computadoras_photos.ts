@@ -8,9 +8,10 @@
 // (classes/computadoras/photos/evidence.ts decide qué se acepta). Mira las fotos que
 // `currency-fb-photos` ya copió al bucket del sitio: no le pide nada a Facebook.
 //
-// Claude Haiku 5.5 con los créditos de API (classes/anthropic.ts), sin respaldo de Gemini, como
-// `currency-photo-facts`: sin crédito la corrida no hace nada. docs/app/COMPUTADORAS.md,
-// «Especificaciones leídas de las fotos».
+// Claude Haiku 5.5 con los créditos de API (classes/anthropic.ts). Cuando ninguna clave de Claude
+// puede contestar (tope mensual, sin crédito), lee Gemini con un tope de avisos por corrida
+// (classes/computadoras/photos/ask.ts dice por qué acá sí y en `currency-photo-facts` no).
+// docs/app/COMPUTADORAS.md, «Especificaciones leídas de las fotos».
 //
 //   --dry-run   arma la cola y la muestra; no baja fotos ni llama al modelo.
 //   --probe=N   mira N avisos de punta a punta e imprime el resultado; no escribe nada.
@@ -19,6 +20,7 @@ import "dotenv/config";
 import { anthropicConfigured, askClaudeWithImages } from "./classes/anthropic";
 import { appConnection, appDbConfigured } from "./classes/appdb";
 import { readListings } from "./classes/computadoras/catalog";
+import { createPhotoAsker } from "./classes/computadoras/photos/ask";
 import { photoSpecsOf } from "./classes/computadoras/photos/evidence";
 import { PHOTOS_PER_LISTING, buildPhotoQueue, photoNeed, type PhotoQueueSubject } from "./classes/computadoras/photos/queue";
 import { COMPUTER_PHOTOS_JSON_SCHEMA, COMPUTER_PHOTOS_SYSTEM, COMPUTER_PHOTOS_VERSION, computerPhotoLabel, computerPhotosPrompt, normalizePhotoRead, type NormalizedPhotoRead } from "./classes/computadoras/photos/schema";
@@ -26,6 +28,7 @@ import { loadPhotoReads, monthSpendUsd, prunePhotoReads, savePhotoFailure, saveP
 import { loadFacebookDetails, loadRawListings } from "./classes/computadoras/store";
 import { COMPUTER_FRESH_DAYS } from "./classes/computadoras/types";
 import { loadItemPhotos } from "./classes/fbphotos/store";
+import { GEMINI_MODEL, askJSONWithImages, geminiConfigured } from "./classes/gemini";
 import { PUBLIC_PHOTOS_BASE } from "./classes/media/b2";
 import { fetchBuffer } from "./classes/rentals/net";
 import { preparePhotos, type PreparedPhoto } from "./classes/vision/photos";
@@ -50,14 +53,30 @@ const fetchPhoto = (url: string): Promise<Buffer | null> => fetchBuffer(url, { t
 
 const photoName = (photo: PreparedPhoto): string => photo.url.slice(PUBLIC_PHOTOS_BASE.length);
 
-async function ask(_subject: PhotoQueueSubject, photos: PreparedPhoto[]): Promise<ModelAnswer | null> {
-  const reply = await askClaudeWithImages(
-    computerPhotosPrompt(photos.length),
-    photos.map((photo, index) => ({ data: photo.data, mimeType: photo.mimeType, label: computerPhotoLabel(index) })),
-    { system: COMPUTER_PHOTOS_SYSTEM, schema: COMPUTER_PHOTOS_JSON_SCHEMA, cacheSystem: true, effort: "low", maxTokens: 2_500, timeoutMs: 90_000 }
-  );
+/** Cada foto con su rótulo («Foto 0»): el modelo cita las fotos por ese número. */
+const labelled = (photos: PreparedPhoto[]) => photos.map((photo, index) => ({ data: photo.data, mimeType: photo.mimeType, label: computerPhotoLabel(index) }));
+
+async function askClaude(photos: PreparedPhoto[]): Promise<ModelAnswer | null> {
+  const reply = await askClaudeWithImages(computerPhotosPrompt(photos.length), labelled(photos), {
+    system: COMPUTER_PHOTOS_SYSTEM,
+    schema: COMPUTER_PHOTOS_JSON_SCHEMA,
+    cacheSystem: true,
+    effort: "low",
+    maxTokens: 2_500,
+    timeoutMs: 90_000,
+  });
   if (!reply || reply.value === undefined) return null;
   return { raw: reply.value, model: reply.model, costUsd: reply.costUsd, usage: reply.usage };
+}
+
+/** La misma pregunta a Gemini. Su cupo no se cobra: costo 0, y por eso su tope es de avisos y no de plata. */
+async function askGemini(photos: PreparedPhoto[]): Promise<ModelAnswer | null> {
+  const raw = await askJSONWithImages<unknown>(computerPhotosPrompt(photos.length), labelled(photos), COMPUTER_PHOTOS_JSON_SCHEMA, {
+    system: COMPUTER_PHOTOS_SYSTEM,
+    maxOutputTokens: 2_500,
+    timeoutMs: 90_000,
+  });
+  return raw === null ? null : { raw, model: GEMINI_MODEL, costUsd: 0, usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 } };
 }
 
 async function main(): Promise<void> {
@@ -69,8 +88,15 @@ async function main(): Promise<void> {
   const dryRun = flag("dry-run") !== null;
   const probeArg = flag("probe");
   const probe = probeArg === null ? 0 : Math.max(1, Number(probeArg) || 3);
-  if (!dryRun && !anthropicConfigured()) {
-    console.log(`${TAG} sin clave de Claude utilizable: la corrida no hace nada`);
+  const asker = createPhotoAsker({
+    claudeAvailable: anthropicConfigured,
+    askClaude,
+    geminiConfigured,
+    askGemini,
+    geminiMax: process.env.COMPUTADORAS_PHOTOS_GEMINI_MAX === "0" ? 0 : number("COMPUTADORAS_PHOTOS_GEMINI_MAX", 10),
+  });
+  if (!dryRun && !asker.available()) {
+    console.log(`${TAG} sin clave de Claude ni de Gemini utilizable: la corrida no hace nada`);
     return;
   }
   await appConnection().asPromise();
@@ -112,10 +138,10 @@ async function main(): Promise<void> {
     // Un poco más de lo que se va a mirar: algunos no tienen fotos utilizables y se saltean gratis.
     subjects: queue.slice(0, Math.ceil(max * 1.5)),
     prepare: (subject) => preparePhotos(subject.photos.map((name) => PUBLIC_PHOTOS_BASE + name), { max: PHOTOS_PER_LISTING, maxAttempts: PHOTOS_PER_LISTING, fetcher: fetchPhoto }),
-    ask,
+    ask: (_subject, photos) => asker.ask(photos),
     normalize: normalizePhotoRead,
     minPhotos: 1,
-    modelAvailable: anthropicConfigured,
+    modelAvailable: asker.available,
     save: async (row) => {
       const sent = row.sent.map(photoName);
       const accepted = photoSpecsOf({ findings: row.result.findings, sent }, row.subject.kind);
@@ -143,7 +169,7 @@ async function main(): Promise<void> {
     spentUsd,
   });
   if (probe) {
-    console.log(JSON.stringify({ summary, withSpecs, results }, null, 2));
+    console.log(JSON.stringify({ summary, withSpecs, gemini: asker.geminiUsed(), results }, null, 2));
     return;
   }
   // La poda es limpieza: si falla, la corrida ya guardó lo que leyó y no tiene por qué salir con 1.
@@ -156,8 +182,9 @@ async function main(): Promise<void> {
   });
   const monthUsd = spentUsd + summary.costUsd;
   const finishedAt = new Date();
-  await savePhotoRunMeta({ finishedAt: finishedAt.toISOString(), ...summary, withSpecs, queued: queue.length, scanned, pruned, monthUsd, monthlyUsd }, finishedAt);
-  console.log(`${TAG} ${JSON.stringify({ ...summary, withSpecs, queued: queue.length, pruned, monthUsd: Math.round(monthUsd * 1e4) / 1e4 })}`);
+  const gemini = asker.geminiUsed();
+  await savePhotoRunMeta({ finishedAt: finishedAt.toISOString(), ...summary, withSpecs, gemini, queued: queue.length, scanned, pruned, monthUsd, monthlyUsd }, finishedAt);
+  console.log(`${TAG} ${JSON.stringify({ ...summary, withSpecs, gemini, queued: queue.length, pruned, monthUsd: Math.round(monthUsd * 1e4) / 1e4 })}`);
 }
 
 main()

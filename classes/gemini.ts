@@ -356,10 +356,13 @@ export async function askWithImage(
  * {@link askWithImage} plus {@link askJSON}: the used-car directory asks it whether an advert's own
  * photos show the car its own text describes. Images travel base64, so the caller keeps them small
  * and few — a handful of thumbnails, never a full gallery at full size.
+ *
+ * An image may carry a `label` («Foto 0»): it travels as a text part right before that image, the
+ * same contract as `askClaudeWithImages`, so an answer that cites photos by number cites the caller's.
  */
 export async function askJSONWithImages<T>(
   prompt: string,
-  images: ReadonlyArray<{ data: Buffer; mimeType: string }>,
+  images: ReadonlyArray<{ data: Buffer; mimeType: string; label?: string }>,
   schema: unknown,
   opts: { system?: string; model?: string; temperature?: number; maxOutputTokens?: number; timeoutMs?: number } = {}
 ): Promise<T | null> {
@@ -375,9 +378,10 @@ export async function askJSONWithImages<T>(
             role: "user",
             parts: [
               { text: prompt },
-              ...images.map((image) => ({
-                inline_data: { mime_type: image.mimeType, data: image.data.toString("base64") },
-              })),
+              ...images.flatMap((image) => [
+                ...(image.label ? [{ text: image.label }] : []),
+                { inline_data: { mime_type: image.mimeType, data: image.data.toString("base64") } },
+              ]),
             ],
           },
         ],

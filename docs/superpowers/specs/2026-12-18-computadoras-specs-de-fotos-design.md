@@ -58,8 +58,14 @@ título → descripción → foto, por campo, y la foto sólo llena lo que el te
     después las que sólo tienen huecos (RAM, disco, pantalla), más nuevas primero. Un aviso se lee
     una vez por galería (`photoSig`); una falla espera 1/3/7 días y a la cuarta, 30.
   - Topes: 40 avisos y 8 minutos por corrida, `COMPUTADORAS_PHOTOS_MONTHLY_USD` (3) sumado de la
-    propia colección. Sin clave de Claude no hace nada; sin respaldo de Gemini, como
-    `currency-photo-facts`. `COMPUTADORAS_PHOTOS_ENABLED=0` lo apaga. `--dry-run`, `--probe=N`.
+    propia colección. `COMPUTADORAS_PHOTOS_ENABLED=0` lo apaga. `--dry-run`, `--probe=N`.
+  - **Corregido el mismo día**: el diseño decía «sin respaldo de Gemini, como
+    `currency-photo-facts`». La primera corrida en producción encontró las tres claves de Claude
+    agotadas por el mes (946 avisos en cola, cero leídos). Ahora, cuando ninguna clave de Claude
+    contesta, lee Gemini hasta `COMPUTADORAS_PHOTOS_GEMINI_MAX` (10) avisos por corrida
+    (`classes/computadoras/photos/ask.ts`). La sonda con Gemini sobre las mismas 27 galerías: 15
+    avisos con datos y 13 con índice (Claude: 16 y 14), y tres huecos del filtro que se cerraron
+    para los dos modelos (nombre de familia o serie escrito, espacio libre, tipo de disco).
 - **La lectura** (`classes/computadoras/photos/`): `schema.ts` (pregunta fija y cacheada, esquema,
   normalización), `evidence.ts` (qué se acepta), `queue.ts`, `store.ts`.
   - Cada foto lleva su rótulo («Foto 0») en la pregunta: sin él el modelo contó seis fotos donde
