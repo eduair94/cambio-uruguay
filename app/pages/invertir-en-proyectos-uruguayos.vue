@@ -69,6 +69,16 @@
       .
     </VAlert>
 
+    <!-- Una empresa pública también emite deuda para pequeños ahorristas: la guía de la de UTE. -->
+    <VAlert type="info" variant="tonal" density="comfortable" class="mb-4" icon="mdi-solar-power">
+      Las empresas públicas también emiten obligaciones negociables abiertas a pequeños ahorristas:
+      UTE financia su parque solar de Fray Bentos con títulos en dólares desde US$ 500. Cómo se
+      piden, cuánto pagan y cómo salir antes, en
+      <NuxtLink :to="localePath('/guias/invertir-en-ute-obligaciones-negociables')" class="cu-link">
+        invertir en UTE</NuxtLink
+      >.
+    </VAlert>
+
     <!-- Comparison groups -->
     <div v-for="group in groups" :key="group.category" class="mb-6">
       <h2 class="text-h6 font-weight-bold mb-3 proyectos-group-title">
