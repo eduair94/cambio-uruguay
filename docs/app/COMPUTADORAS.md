@@ -169,10 +169,50 @@ PEDIDOS, no ventas. Las referencias de notebook nueva vencen a los 14 días.
 
 ## Moneda de Facebook (`classes/facebook/currency.ts`, compartido con equipar y movilidad desde el 5/12/2026)
 
-La tarjeta dice UYU por defecto. Dólares si el texto lo dice («(USD)», «US$ 1.350» con el mismo
-número) o si sólo cierra en dólares: ≤ $ 6.000, en pesos menos de un quinto de su referencia y en
-dólares entre 0,3 y 2,5 veces. Lo deducido se marca `currencyInferred` y queda fuera de veredictos y
-comparables.
+La tarjeta dice UYU por defecto. Dólares si el texto lo dice («(USD)», «US$ 1.350», «10mil dolares»
+con el mismo número) o si sólo cierra en dólares: en pesos menos de un quinto de su referencia y en
+dólares entre 0,3 y 2,5 veces (o hasta el doble de su techo, ver abajo). Lo deducido se marca
+`currencyInferred` y queda fuera de veredictos y comparables. Equipar y movilidad deducen hasta
+$ 6.000; computadoras, hasta $ 20.000.
+
+### Las máquinas potentes en pesos (18/12/2026)
+
+El dueño lo vio en el orden por rendimiento: lo mejor del directorio estaba publicado en pesos.
+«PC Gamer Tope de gama» (Core Ultra 7 265K + RTX 5080) a US$ 234, «Pc gamer» (i5-14600KF + RTX 5070
+Ti) a US$ 152, «PC GAMER | i7 13700k RTX 4070ti» a US$ 61 (la misma máquina estaba dos veces más a
+2.500 dólares), una ROG Strix G18 con Core Ultra 9 275HX a US$ 92. Cuatro agujeros, uno por aviso:
+
+- **Nadie miraba por encima de $ 6.000.** La referencia sólo se calculaba hasta ese monto. Ahora
+  hasta `CURRENCY_DOUBT_MAX_UYU` ($ 20.000): más arriba la lectura en pesos ya es un precio de
+  computadora. Con una falla declarada sigue en $ 6.000: un equipo roto a $ 9.000 es lo normal.
+- **El techo en dólares se medía contra una referencia a medias.** La referencia son las piezas
+  DECLARADAS con precio, y a las máquinas caras les falta justo el procesador o la placa: la del
+  i7-13700K tenía US$ 1.007 de referencia y «2.600 dólares» quedaba 83 dólares por encima de 2,5
+  veces eso. Ahora el techo es lo mayor entre 2,5 veces la referencia y el doble de `ceilingUsd`:
+  sus piezas declaradas a precio de nuevas, o lo que piden los más caros de su nivel.
+- **Sin piezas con precio ni iguales no había referencia.** Una notebook no se valúa por piezas y
+  las más potentes no juntan cuatro iguales. La referencia de último recurso es **lo que se pide por
+  su nivel de rendimiento** (`levelPrices`): la mediana y el percentil 90 de los avisos sin duda de
+  moneda, por tramo de 10 puntos del índice, notebooks y PCs por separado, con 8 avisos o más; un
+  tramo sin avisos toma el más cercano hacia abajo, nunca uno más caro. Medido ese día, la mediana
+  sube sin un retroceso (notebooks de 30 a 79 puntos: 585, 1.006, 1.404, 2.380 y 2.700 dólares).
+  Por debajo de 30 puntos no se usa: ahí viven las torres viejas que sí valen $ 800. El orden es
+  piezas (si suman US$ 150 o más) → iguales → nivel.
+- **«Precio: 10mil dolares».** La PC de la RTX 5080 lo decía en la descripción y el lector no
+  entendía los miles escritos con la palabra. «4k» no cuenta como miles: es una pantalla.
+
+Y lo que no cierra de ninguna forma **no se publica**: una máquina de Facebook en pesos, sin falla,
+a menos del 15 % (`IMPOSSIBLE_SHARE`) de lo que vale —lo mayor entre sus piezas y sus iguales o su
+nivel— y que en dólares tampoco entra en la ventana («PC GAMER» con Core i9 y RTX 3060 a «$ 3.300»:
+US$ 77 en pesos, y 3.300 dólares es el triple de sus piezas nuevas). El precio no se corrige: no se
+sabe qué es el número. Esos avisos tampoco entran en los comparables de nadie, y la corrida los
+cuenta en su log («moneda: N avisos con dólares deducidos, M sin publicar…»). Un «Core i9» o un
+«Ryzen» sin modelo cuentan como pieza moderna (los dos nacieron en 2017): «Macbook Pro Core i9 —
+$ 1.200» estaba a US$ 28.
+
+Simulado sobre las 4.732 máquinas publicadas ese día: 6 pasan a dólares, 1 se retira y ninguna de
+las baratas de verdad cambia («Torre de pc Intel pentium dual e2200» a $ 800, «Pc torre HP Prodesk»
+a $ 5.500, los MacBook Pro de 2012 a $ 2.000).
 
 Sin referencia no se deduce nada, y eso tiene un caso que no se puede publicar: «Rtx 3090 24gb evga
 ftw3 — $ 825» sería una 3090 a US$ 20 encabezando «las más baratas». Un aviso de Facebook en pesos de

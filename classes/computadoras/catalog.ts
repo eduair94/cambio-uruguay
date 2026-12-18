@@ -5,14 +5,14 @@
 // recibe su valuación y sus comparables. La moneda deducida de Facebook necesita una referencia (lo
 // que valen sus piezas o sus iguales), así que también va después de la tabla.
 import { canonicalDepartment } from "../rentals/normalize";
-import { readCurrency } from "../facebook/currency";
+import { INFER_MAX_AMOUNT, readCurrency } from "../facebook/currency";
 import { gpuModelSlug } from "./gpu";
 import { capBySeller, opportunityOf } from "./opportunity";
 import { cpuLacksGraphics, partIdentityOf, partsOf } from "./parts";
 import { performanceOf } from "./performance";
 import { photoSpecsOf } from "./photos/evidence";
 import { readComputerSpecs, specCount } from "./specs";
-import { median, norm, round } from "./text";
+import { median, norm, quantile, round } from "./text";
 import { isMachineKind, type Comparables, type ComputerCatalogRow, type ComputerPhotoRead, type ComputerSpecs, type FacebookComputerDetail, type PartObservation, type PartRow, type RawComputerListing, type Valuation } from "./types";
 import { valueListing, valuePart } from "./valuation";
 
@@ -117,12 +117,19 @@ interface Priced {
   priceUsd: number;
   inferred: boolean;
   ambiguous?: boolean;
+  /** En pesos no puede ser el precio de esa máquina y en dólares tampoco cierra: no se publica. */
+  impossible?: boolean;
 }
 
-/** Placa dedicada de 2016 en adelante, procesador de 2017 en adelante o un Apple M. */
+/**
+ * Placa dedicada de 2016 en adelante, procesador de 2017 en adelante o un Apple M. Un «Core i9» o un
+ * «Ryzen» sin modelo no traen año, y los dos nacieron en 2017: «Macbook Pro Core i9+32Gb RAM —
+ * $ 1.200» estaba publicado a US$ 28 (18/12/2026).
+ */
 export function hasModernParts(specs: ComputerSpecs): boolean {
   const gpu = specs.gpu && !specs.gpu.integrated && (specs.gpu.year ?? 0) >= 2016;
-  const cpu = (specs.cpu?.year ?? 0) >= 2017 || specs.cpu?.family === "apple-m";
+  const family = specs.cpu?.family ?? "";
+  const cpu = (specs.cpu?.year ?? 0) >= 2017 || family === "apple-m" || family === "core-i9" || family === "threadripper" || family.startsWith("ryzen-");
   return !!gpu || cpu;
 }
 
@@ -210,8 +217,9 @@ function comparablesFor(specs: ComputerSpecs, pool: ReadonlyMap<string, number[]
 
 function poolOf(priced: readonly Priced[]): Map<string, number[]> {
   const pool = new Map<string, number[]>();
-  for (const { item, priceUsd, inferred } of priced) {
-    if (inferred || item.specs.faults.length || !isMachineKind(item.specs.kind)) continue;
+  for (const { item, priceUsd, inferred, ambiguous, impossible } of priced) {
+    // Un precio que no se publica por no saberse qué es tampoco es un comparable de nadie.
+    if (inferred || ambiguous || impossible || item.specs.faults.length || !isMachineKind(item.specs.kind)) continue;
     for (const cohort of cohortKeys(item.specs)) {
       const list = pool.get(cohort.key) ?? [];
       list.push(priceUsd);
@@ -219,6 +227,63 @@ function poolOf(priced: readonly Priced[]): Map<string, number[]> {
     }
   }
   return pool;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Lo que se pide por un nivel de rendimiento: la referencia de último recurso para la moneda.
+//
+// Las máquinas más potentes son las que menos iguales tienen (una notebook con Core Ultra 9 275HX y
+// RTX 5070 Ti no junta cuatro avisos), y una notebook no se valúa por piezas: sin referencia su
+// «$ 3.950» se publicaba en pesos, a US$ 92. El índice de rendimiento sí existe para todas, y el
+// precio lo sigue: medido el 18/12/2026 sobre los avisos sin duda de moneda, la mediana por tramo de
+// 10 puntos sube sin un solo retroceso (notebooks: 585, 1.006, 1.404, 2.380, 2.700 dólares de 30 a
+// 79 puntos). Por debajo de 30 puntos no se usa: ahí viven las torres viejas de $ 800 de verdad.
+
+/** Por debajo de este índice el nivel no dice nada del precio (equipos viejos de pocos pesos). */
+export const LEVEL_MIN_SCORE = 30;
+/** Avisos que hacen falta en un tramo para creerle a su mediana. */
+export const LEVEL_MIN_N = 8;
+
+export interface LevelPrice {
+  medianUsd: number;
+  /** Lo que piden los más caros del tramo: el techo de un precio en dólares. */
+  p90Usd: number;
+  n: number;
+}
+
+const levelGroup = (kind: string | null): "notebook" | "desktop" | null => (kind === "notebook" || kind === "desktop" ? kind : null);
+const levelBand = (score: number): number => Math.min(9, Math.floor(score / 10));
+
+function levelPrices(sure: readonly Priced[]): Map<string, LevelPrice> {
+  const prices = new Map<string, number[]>();
+  for (const { item, priceUsd } of sure) {
+    const group = levelGroup(item.specs.kind);
+    // Sólo precios que el catálogo publicaría: uno de relleno o fuera de rango movería el percentil 90.
+    if (!group || item.specs.faults.length || priceUsd < PRICE_FLOOR_USD || priceUsd > PRICE_CEIL_USD || isPlaceholderPrice(item.raw.price)) continue;
+    const score = performanceOf(item.specs)?.score;
+    if (score == null || score < LEVEL_MIN_SCORE) continue;
+    const band = `${group}:${levelBand(score)}`;
+    const list = prices.get(band);
+    if (list) list.push(priceUsd);
+    else prices.set(band, [priceUsd]);
+  }
+  const levels = new Map<string, LevelPrice>();
+  for (const [band, list] of prices) {
+    if (list.length >= LEVEL_MIN_N) levels.set(band, { medianUsd: round(median(list)), p90Usd: round(quantile(list, 0.9)), n: list.length });
+  }
+  return levels;
+}
+
+/** El tramo del aviso o, si no junta avisos, el más cercano hacia abajo: nunca uno más caro que el suyo. */
+function levelOf(specs: ComputerSpecs, levels: ReadonlyMap<string, LevelPrice>): LevelPrice | null {
+  const group = levelGroup(specs.kind);
+  const score = group ? performanceOf(specs)?.score : null;
+  if (!group || score == null || score < LEVEL_MIN_SCORE) return null;
+  for (let band = levelBand(score); band >= levelBand(LEVEL_MIN_SCORE); band--) {
+    const level = levels.get(`${group}:${band}`);
+    if (level) return level;
+  }
+  return null;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -232,7 +297,7 @@ export interface CatalogInput {
   /** El día de la corrida (`AAAA-MM-DD`): una oportunidad tiene que haberse visto ayer u hoy. */
   day?: string;
   /** Lo que la corrida no publicó y por qué (lo llena `buildComputerCatalog`). */
-  stats?: { heldForDetail: number };
+  stats?: { heldForDetail: number; impossiblePrice?: number };
 }
 
 /**
@@ -263,6 +328,15 @@ export const IMPOSSIBLE_SHARE = 0.15;
 /** Más que estas veces la mediana de sus iguales (≥ 5) tampoco. */
 export const IMPOSSIBLE_MULTIPLE = 5;
 export const PRICE_CEIL_USD = 20_000;
+/**
+ * Hasta este monto una tarjeta de Facebook en pesos puede estar en dólares. Eran $ 6.000, y por
+ * encima nadie miraba: «PC Gamer Tope de gama» (Core Ultra 7 265K + RTX 5080) a «$ 10.000» y «Pc
+ * gamer» (i5-14600KF + RTX 5070 Ti) a «$ 6.500» estaban publicadas a US$ 234 y US$ 152 (18/12/2026).
+ * Arriba de $ 20.000 la lectura en pesos ya es un precio de computadora y la de dólares no lo es.
+ */
+export const CURRENCY_DOUBT_MAX_UYU = 20_000;
+/** Con menos referencia que esto no se decide nada (el piso de `readCurrency`). */
+const MIN_REFERENCE_USD = 150;
 
 export function buildComputerCatalog(input: CatalogInput): ComputerCatalogRow[] {
   const { usdUyu, table } = input;
@@ -273,37 +347,61 @@ export function buildComputerCatalog(input: CatalogInput): ComputerCatalogRow[] 
     .filter(({ raw }) => !(raw.source === "facebook" && raw.currency === "UYU" && raw.price <= 6_000))
     .map((item) => ({ item, priceUsd: cardUsd(item.raw, usdUyu), inferred: false }));
   const firstPool = poolOf(sure);
+  const levels = levelPrices(sure);
 
   // La moneda de cada aviso, con lo que valen sus piezas o sus iguales como referencia.
   const priced: Priced[] = usable.map((item) => {
     const { raw, specs, detail } = item;
+    const machine = isMachineKind(specs.kind!);
     let referenceUsd: number | null = null;
-    if (raw.source === "facebook" && raw.currency === "UYU" && raw.price <= 6_000) {
-      const valuation = valueListing({ specs, priceUsd: 1, table, comparables: comparablesFor(specs, firstPool), sameNew: null, currencyInferred: false });
+    let ceilingUsd: number | null = null;
+    let typicalUsd = 0;
+    // Una falla declarada explica un precio bajo: con ella se deduce como siempre (hasta $ 6.000) y
+    // no más arriba, donde un equipo roto en pesos es lo más probable.
+    const maxAmount = specs.faults.length ? INFER_MAX_AMOUNT : CURRENCY_DOUBT_MAX_UYU;
+    if (raw.source === "facebook" && raw.currency === "UYU" && raw.price <= maxAmount) {
+      const equals = comparablesFor(specs, firstPool);
+      const valuation = valueListing({ specs, priceUsd: 1, table, comparables: equals, sameNew: null, currencyInferred: false });
       // Sólo las piezas DECLARADAS: fuente y gabinete supuestos suman lo mismo para cualquier PC y no
       // dicen nada de ésta («PC GAMER RTX 3090 … $ 2.500» tenía US$ 220 de referencia sólo por ellos).
       const declared = (valuation?.parts ?? []).filter((part) => !part.estimated);
-      const partial = Math.max(
-        declared.reduce((total, part) => total + (part.usedUsd ?? 0), 0),
-        declared.reduce((total, part) => total + (part.newUsd ?? 0), 0) * 0.5
-      );
+      const newDeclared = declared.reduce((total, part) => total + (part.newUsd ?? 0), 0);
+      const partial = Math.max(declared.reduce((total, part) => total + (part.usedUsd ?? 0), 0), newDeclared * 0.5);
+      const level = machine ? levelOf(specs, levels) : null;
       const identity = partIdentityOf(specs, raw.title)[0];
       const part = identity ? table.get(identity.slug) : null;
-      referenceUsd = partial || comparablesFor(specs, firstPool)?.medianUsd || part?.used?.medianUsd || (part?.new ? part.new.medianUsd * 0.6 : null) || null;
+      // Sus piezas primero. Si no llegan a decir nada (una PC con RTX 4090 de la que sólo tiene
+      // precio el disco), sus iguales, y si no los hay, lo que se pide por su nivel de rendimiento.
+      const central = equals?.medianUsd ?? level?.medianUsd ?? null;
+      referenceUsd = (partial >= MIN_REFERENCE_USD ? partial : null) ?? central ?? (partial || part?.used?.medianUsd || (part?.new ? part.new.medianUsd * 0.6 : null) || null);
+      // Lo que vale de verdad: las piezas con precio son un piso (casi siempre falta alguna), y sus
+      // iguales o su nivel dicen cuánto más. Con esto se juzga si el número puede ser en pesos; el
+      // piso en dólares sigue midiéndose contra las piezas, que un usado barato sí respeta.
+      typicalUsd = Math.max(referenceUsd ?? 0, central ?? 0);
+      // El techo en dólares: las piezas declaradas a precio de nuevas (les suele faltar el procesador
+      // o la placa) o lo que piden los más caros de su nivel. «PC GAMER | i7 13700k RTX 4070ti —
+      // $ 2.600» tenía US$ 1.007 de referencia con la placa y el procesador sin precio, y por US$ 83
+      // quedaba «demasiado cara para ser dólares»: la misma máquina estaba publicada dos veces más a
+      // 2.500 dólares.
+      ceilingUsd = Math.max(newDeclared, level?.p90Usd ?? 0) || null;
     }
-    const currency = readCurrency({ amount: raw.price, currency: raw.currency, text: `${raw.title} ${detail?.description ?? ""}`, referenceUsd, usdUyu });
+    const currency = readCurrency({ amount: raw.price, currency: raw.currency, text: `${raw.title} ${detail?.description ?? ""}`, referenceUsd, ceilingUsd, maxAmount, usdUyu });
     const priceUsd = currency.currency === "USD" ? raw.price : raw.price / usdUyu;
+    // Quedó en pesos y en pesos no puede ser: menos del 15 % de lo que valen sus piezas, sus iguales o
+    // su nivel, sin una falla que lo explique («PC GAMER» con Core i9 y RTX 3060 a «$ 3.300»: US$ 77 en
+    // pesos, y 3.300 dólares tampoco los vale). No se sabe qué es el número: el aviso no se publica.
+    const impossible = machine && currency.currency === "UYU" && !specs.faults.length && typicalUsd >= MIN_REFERENCE_USD && priceUsd < typicalUsd * IMPOSSIBLE_SHARE;
     // «Rtx 3090 24gb evga ftw3 — $ 825» (23/11/2026): sin referencia la moneda no se puede deducir,
     // y en pesos sería una 3090 a US$ 20 encabezando «las más baratas». Un precio así con piezas
     // modernas no se publica; uno sin piezas que lo contradigan («Laptop dell $ 1000») sí.
     const ambiguous = raw.source === "facebook" && currency.currency === "UYU" && raw.price <= 6_000 && !referenceUsd && hasModernParts(specs) && priceUsd < 80;
-    return { item: { ...item, raw: { ...raw, currency: currency.currency } }, priceUsd, inferred: currency.inferred, ambiguous };
+    return { item: { ...item, raw: { ...raw, currency: currency.currency } }, priceUsd, inferred: currency.inferred, ambiguous, impossible };
   });
 
   const pool = poolOf(priced);
   const rows: ComputerCatalogRow[] = [];
   const sellers = new Map<string, string | null>();
-  for (const { item, priceUsd, inferred, ambiguous } of priced) {
+  for (const { item, priceUsd, inferred, ambiguous, impossible } of priced) {
     if (ambiguous || isPlaceholderPrice(item.raw.price)) continue;
     if (priceUsd < PRICE_FLOOR_USD || priceUsd > PRICE_CEIL_USD) continue;
     const { raw, specs, detail } = item;
@@ -311,6 +409,11 @@ export function buildComputerCatalog(input: CatalogInput): ComputerCatalogRow[] 
     const machine = isMachineKind(kind);
     if (waitsForDetail({ source: raw.source, price: raw.price, currency: raw.currency, inferred, machine, faults: specs.faults, detailRead: !!detail?.found })) {
       if (input.stats) input.stats.heldForDetail++;
+      continue;
+    }
+    // Después de la espera: la ficha todavía puede decir «dólares», y entonces el precio sí cierra.
+    if (impossible) {
+      if (input.stats) input.stats.impossiblePrice = (input.stats.impossiblePrice ?? 0) + 1;
       continue;
     }
     // La ficha se leyó y no resolvió nada: «PC Gamer — $ 650», sin una pieza declarada. Una máquina

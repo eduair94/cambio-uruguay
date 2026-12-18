@@ -403,8 +403,9 @@ export function assemble(input: AssembleInput): { rows: ComputerCatalogRow[]; pa
   const parts = buildPartTable({ newObservations: input.newObservations, usedObservations, previous: input.previousParts, newOk: input.newOk, day: dayOf(now), usage });
   const table = new Map(parts.map((row) => [row.slug, row]));
   const notebookRefs = new Map(Object.entries(input.notebookRefs));
-  const stats = { heldForDetail: 0 };
+  const stats = { heldForDetail: 0, impossiblePrice: 0 };
   const rows = buildComputerCatalog({ read: readFresh, table, notebookRefs, usdUyu, day: dayOf(now), stats });
+  console.log(`[computadoras] moneda: ${rows.filter((row) => row.currencyInferred).length} avisos con dólares deducidos, ${stats.impossiblePrice} sin publicar porque su precio no cierra en pesos ni en dólares`);
   const report = buildNotebookReport(rows, notebookRefs, now.toISOString());
   const presets = buildPresets(table);
 
