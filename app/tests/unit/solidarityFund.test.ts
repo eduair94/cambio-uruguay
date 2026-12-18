@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { URUGUAY } from '../../utils/calculators'
 import {
+  SOLIDARITY_ADDITIONAL_BPC,
+  SOLIDARITY_ADDITIONAL_INCOME_THRESHOLD_BPC,
   SOLIDARITY_BPC_UYU,
   SOLIDARITY_BRACKETS,
   SOLIDARITY_END_CAUSES,
@@ -119,10 +121,13 @@ describe('el catálogo se puede publicar', () => {
 
   // Toda fuente es una URL real y primaria: impo para la norma, el propio indicador para la BPC.
   // Es la regla que evita que una cifra entre sin respaldo.
-  it('cada fuente tiene una URL absoluta de impo o del propio sitio', () => {
+  // El Fondo entra como fuente porque es quien liquida el aporte: sus tablas son el dato primario.
+  it('cada fuente tiene una URL absoluta de impo, del Fondo o del propio sitio', () => {
     expect(SOLIDARITY_SOURCES.length).toBeGreaterThanOrEqual(5)
     for (const source of SOLIDARITY_SOURCES) {
-      expect(source.url).toMatch(/^https:\/\/(www\.)?(impo\.com\.uy|cambio-uruguay\.com)\//)
+      expect(source.url).toMatch(
+        /^https:\/\/(www\.)?(impo\.com\.uy|cambio-uruguay\.com|egresados\.fondodesolidaridad\.edu\.uy)\//
+      )
       expect(source.label.length).toBeGreaterThan(10)
     }
   })
@@ -181,5 +186,24 @@ describe('la descripción del snippet', () => {
 
   it('se mueve con la BPC en vez de quedar congelada', () => {
     expect(solidaritySeoDescription(6864)).not.toBe(solidaritySeoDescription(9999))
+  })
+})
+
+describe('el adicional', () => {
+  // La cadena de normas y la tabla del Fondo tienen que dar lo mismo: 5/3 de BPC originales,
+  // menos 25 % en 2024 y 25 % más en 2025 (Ley 20.075), sin bajas nuevas en la Ley 20.446.
+  it('es la mitad de los 5/3 originales', () => {
+    expect(SOLIDARITY_ADDITIONAL_BPC).toBeCloseTo((5 / 3) * 0.5, 10)
+  })
+
+  // Los montos que publica el Fondo para 2026, con la BPC de 2026.
+  it('da los pesos de la tabla del Fondo de 2026', () => {
+    expect(solidarityBpcToUyu(SOLIDARITY_ADDITIONAL_BPC, 6864)).toBe(5720)
+    expect(solidarityBpcToUyu(SOLIDARITY_ADDITIONAL_INCOME_THRESHOLD_BPC, 6864)).toBe(41184)
+  })
+
+  it('las preguntas explican qué duración de carrera cuenta', () => {
+    const text = SOLIDARITY_FAQ.map(item => item.answer).join(' ')
+    expect(text).toContain('10 de enero de 2002')
   })
 })
