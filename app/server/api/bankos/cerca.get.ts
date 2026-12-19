@@ -9,10 +9,9 @@
 // distancia va del lado del servidor y lo que viaja es del orden de unos kilobytes.
 //
 // El radio se acota a 1 km: más que eso ya no es "acá" y devolvería la mitad de Montevideo.
-import { getRawCatalog, flattenForCards } from '../../utils/bankos'
+import { getDiscountCatalog, flattenForCards } from '../../utils/bankos'
+import { bankosCatalogIndex } from '../../utils/bankosCatalogIndex'
 import { BANKOS_CARDS } from '../../../utils/bankos'
-import { buildBrandPageIndex } from '../../../utils/bankosBrandPage'
-import { reduceBrands, type BrandsRawData } from '../../../utils/bankosBrands'
 import { nearbyBrands, type NearbyBrand, type NearbyPoint } from '../../../utils/bankosNearby'
 import { getBrandSummaryMap } from '../../utils/bankosBrandInfo'
 import { attachBrandSummaries, type BrandSummaryFields } from '../../../utils/bankosBrandSummary'
@@ -56,7 +55,7 @@ export default defineEventHandler(async (event): Promise<BankosNearbyResponse> =
     return { lat, lng, radiusM, brands: [], found: 0, source: 'cache', generatedAt: null }
   }
 
-  const { catalog, source } = await getRawCatalog()
+  const { catalog, source, bankosData } = await getDiscountCatalog()
   // `flattenForCards` ya deja sólo los locales donde alguna de SUS tarjetas sirve, y marca con
   // cuál — así el veredicto no le muestra el texto de crédito a quien tiene la de débito.
   const points = flattenForCards(catalog.data, cards) as unknown as NearbyPoint[]
@@ -66,11 +65,7 @@ export default defineEventHandler(async (event): Promise<BankosNearbyResponse> =
   // nombre en la pantalla daría un enlace a un 404 para el 85 % de las marcas, que no tienen
   // página. Sólo se calcula el índice si hay algo cerca: es una reducción del catálogo entero.
   if (all.length) {
-    const slugByBrand = new Map(
-      buildBrandPageIndex(reduceBrands(catalog.data as unknown as BrandsRawData, {}).brands).map(
-        e => [e.brandId, e.slug]
-      )
-    )
+    const { slugByBrand } = bankosCatalogIndex(catalog.data, bankosData)
     for (const brand of all) brand.pageSlug = slugByBrand.get(brand.brandId) ?? null
   }
 

@@ -74,9 +74,9 @@ const SOURCE_LABELS: Record<FinderFact['source'], string> = {
         Santander, BBVA, Scotiabank, OCA, Prex, Mercado Pago, ANDA y Club El País.
       </p>
       <p class="text-body-2 text-medium-emphasis">
-        <strong>De dónde sale:</strong> los descuentos son datos de la app Bankos, la misma fuente
-        de la ficha de abajo; no tenemos afiliación con Bankos ni con los bancos. Lo que agregamos
-        es el mapa, el filtro por día y el "cerca mío".
+        <strong>De dónde sale:</strong> los descuentos son datos de las apps Bankos (la de la ficha
+        de abajo) y Tengui; no tenemos afiliación con ellas ni con los bancos. Lo que agregamos es
+        juntarlas en un mapa, el filtro por día y el "cerca mío".
       </p>
       <div class="d-flex flex-wrap ga-2 mt-2 cu-actions">
         <VBtn :to="localePath('/descuentos-con-tarjeta-uruguay')" color="primary" size="small">

@@ -72,7 +72,7 @@ export const BANKOS_SHARED_FAQ: readonly BankosPageFaq[] = Object.freeze([
     id: 'de-donde-salen',
     question: '¿De dónde salen estos descuentos?',
     answer:
-      'De la app Bankos (bankos.uy), que releva los beneficios que publican los emisores uruguayos. Esta página los reordena por marca y por rubro, y muestra el texto del beneficio tal como lo publica el emisor. No estamos afiliados a Bankos ni a los bancos: ante cualquier diferencia manda la letra chica del emisor.',
+      'De las apps Bankos (bankos.uy) y Tengui (tengui.app), que relevan los beneficios que publican los emisores uruguayos. Esta página los reordena por marca y por rubro, y muestra el texto del beneficio como lo trae cada fuente. No estamos afiliados a ninguna de las dos ni a los bancos: ante cualquier diferencia manda la letra chica del emisor.',
   },
   {
     id: 'cada-cuanto',

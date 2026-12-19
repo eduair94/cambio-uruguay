@@ -6,13 +6,14 @@
 //
 // Misma fuente que /api/bankos/marca/<slug> (catálogo vivo, snapshot del backend si Bankos está
 // caído). Un id que no está en el catálogo es 404: la página no puede ser una plantilla vacía.
-import { getRawCatalog } from '../../../utils/bankos'
+import { getDiscountCatalog } from '../../../utils/bankos'
 import { bankosCatalogIndex } from '../../../utils/bankosCatalogIndex'
 import { bankosLocationAddress } from '../../../utils/bankosLocationAddress'
 import { BANKOS_BANK_BY_ID } from '../../../../utils/bankos'
 import {
   BANKOS_LOCATION_ID_RE,
   nearbyOtherBrands,
+  shortAddress,
   type BrandIssuerOffer,
 } from '../../../../utils/bankosBrandDetail'
 import {
@@ -75,8 +76,8 @@ export default defineEventHandler(async (event): Promise<BankosLocationDetail> =
     throw createError({ statusCode: 404, statusMessage: 'Local no encontrado' })
   }
 
-  const { catalog, source } = await getRawCatalog()
-  const index = bankosCatalogIndex(catalog.data)
+  const { catalog, source, bankosData } = await getDiscountCatalog()
+  const index = bankosCatalogIndex(catalog.data, bankosData)
   const point = index.pointById.get(id)
   const row = point ? index.rowByBrand.get(point.brandId) : undefined
   // Sin emisores no hay nada que contar: un local de una marca que ya no tiene descuento deja de
@@ -110,7 +111,10 @@ export default defineEventHandler(async (event): Promise<BankosLocationDetail> =
   })
 
   const [address, info] = await Promise.all([
-    bankosLocationAddress(point),
+    // Un local que aporta Tengui ya trae su dirección: no se gasta una consulta a Google.
+    point.source === 'kingui'
+      ? Promise.resolve(shortAddress(point.sourceAddress))
+      : bankosLocationAddress(point),
     // Una base caída no tumba la página: sin ficha, la página sale sin "qué es" y con noindex.
     getBrandInfoPublic(point.brandId).catch(() => null),
   ])
@@ -138,7 +142,11 @@ export default defineEventHandler(async (event): Promise<BankosLocationDetail> =
     address,
     displayAddress,
     info,
-    indexable: locationPageIndexable({ brandSummary: info?.summary, address: displayAddress }),
+    indexable: locationPageIndexable({
+      brandSummary: info?.summary,
+      address: displayAddress,
+      source: point.source,
+    }),
     nearby,
     source,
     generatedAt: catalog.generatedAt,

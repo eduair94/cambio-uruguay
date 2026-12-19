@@ -250,7 +250,8 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
   // Mongo si el proveedor está caído; si fallan los dos, el sitemap sale sin esta familia en vez
   // de no salir. El corte de qué marcas tienen página es el MISMO que usa la ruta
   // /api/bankos/marca/<slug>, importado del mismo módulo: si se separaran, el sitemap declararía
-  // URLs que contestan 404.
+  // URLs que contestan 404. Bankos solo, a propósito: la segunda fuente (Tengui) suma cobertura al
+  // buscador pero no páginas — ver docs/app/DESCUENTOS_FUENTES.md, «Páginas».
   try {
     const { catalog } = await getRawCatalog()
     const brands = reduceBrands(catalog.data as unknown as BrandsRawData, {}).brands

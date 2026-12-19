@@ -59,6 +59,8 @@ export default defineTask({
     }
 
     // --- 2. What the catalog says now ---------------------------------------
+    // Bankos solo: el libro de abajo sólo conoce pares de Bankos, y con el catálogo de dos fuentes
+    // (getDiscountCatalog) avisaría de golpe todo lo que agrega Tengui como «descuento nuevo».
     const { catalog } = await getRawCatalog()
     const bankBrands = (catalog.data?.bankBrands ?? {}) as Record<string, Record<string, unknown>>
     const pairs = currentPairs(bankBrands)

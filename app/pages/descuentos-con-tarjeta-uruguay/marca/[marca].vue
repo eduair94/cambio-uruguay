@@ -190,6 +190,8 @@ interface BrandDetail {
     lng: number
     rating: number | null
     address?: string | null
+    /** El local lo aporta Tengui. Ausente = local de Bankos. */
+    source?: 'kingui'
   }[]
   siblings: { slug: string; name: string; locations: number; issuers: number }[]
   similar?: SimilarBrand[]
@@ -376,7 +378,8 @@ const indexableLocations = computed(() =>
       brandAddress: info.value?.address,
       geocodedAddress: p.address,
     })
-    return address && locationPageIndexable({ brandSummary: summary.value, address })
+    return address &&
+      locationPageIndexable({ brandSummary: summary.value, address, source: p.source })
       ? [{ locationId: p.locationId, address: address.text }]
       : []
   })
