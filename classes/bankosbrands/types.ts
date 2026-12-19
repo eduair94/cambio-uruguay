@@ -49,7 +49,7 @@ export interface BrandCandidate {
   locations: number;
   /** Departamentos aproximados de sus locales (el más cercano a cada punto), de más a menos locales. */
   departments: string[];
-  /** Instagram que declara el propio catálogo de Bankos (3 marcas de 2.523). */
+  /** Instagram que declara el propio catálogo de origen (Bankos: 3 marcas de 2.523; o Tengui). */
   bankosInstagram: string | null;
 }
 

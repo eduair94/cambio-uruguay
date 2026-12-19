@@ -104,3 +104,23 @@ La fusión tarda ~150 ms y se hace una vez por catálogo de Bankos, por snapshot
 
 `app/tests/unit/discountCatalog.test.ts` (la fusión), `discountCatalogServer.test.ts` (cargador,
 listas por local, páginas de marca) y `kinguiCatalog.test.ts` (el snapshot y su estado).
+
+## Qué es cada comercio nuevo (`currency-bankos-brands`)
+
+Las marcas que sólo publica Tengui aparecen en el buscador con su rubro y nada más, igual que
+pasaba con las de Bankos antes de ese job. Desde el 19/12/2026 el job las suma a su lista:
+
+- **Sólo las que no tienen `bankosBrandId`.** Una marca que el cruce ató a Bankos ya se pregunta
+  con el id de Bankos; preguntarla otra vez con el id de Tengui duplicaría el resumen.
+- **Sólo con alguna oferta vigente**: una marca sin ofertas no se muestra.
+- **Detrás de las de Bankos.** `dueAcrossSources` reparte el presupuesto de la corrida
+  (`BANKOS_BRANDS_MAX`, 400): primero las de Bankos, nuevas y vencidas, y lo que sobra para las de
+  Tengui. Sumar ~1.300 marcas no atrasa ninguna relectura de las que ya tienen página.
+- **Si el snapshot de Tengui falta, no se lee o tiene más de 14 días**, la corrida sigue con
+  Bankos solo y lo dice en el log.
+- Una marca sin local con coordenadas se pregunta sin inventarle una cantidad de locales.
+
+La ficha se guarda en la misma colección (`bankosbrandinfos`) con el id `kingui-*`, que es el que
+lleva la marca en el catálogo unido: `/api/bankos/brand-info` la devuelve sin cambios. No nace
+ninguna página: un local de Tengui sigue en `noindex` aunque su marca tenga resumen
+(`locationPageIndexable`).

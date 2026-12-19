@@ -4,7 +4,9 @@
 // búsqueda de Google y aceptada sólo si las fuentes la sostienen (classes/bankosbrands/accept.ts).
 //
 // La lista de marcas sale del snapshot que ya escribe `currency-bankos` (APP DB `bankossnapshots`):
-// ninguna llamada extra a Bankos. Escribe APP DB `bankosbrandinfos`, un documento por marca, apenas
+// ninguna llamada extra a Bankos. Detrás van las marcas que sólo publica Tengui (`kinguisnapshots`,
+// job `currency-kingui`), con lo que sobre del presupuesto; si ese snapshot falta, no se lee o
+// tiene más de 14 días, la corrida sigue con Bankos solo. Escribe APP DB `bankosbrandinfos`, un documento por marca, apenas
 // tiene cada resultado. Presupuesto BANKOS_BRANDS_MAX (400) preguntas por corrida, de 2 en 2; tres
 // respuestas vacías seguidas (cuota) cortan la corrida y salen con 0.
 //
@@ -19,7 +21,19 @@ import { appDbConfigured } from "./classes/appdb";
 import { geminiConfigured } from "./classes/gemini";
 import { BankosSnapshotModel } from "./classes/models/BankosSnapshot";
 import { BankosBrandInfoModel } from "./classes/models/BankosBrandInfo";
-import { candidatesFromSnapshot, dueCandidates, ERROR_TTL_DAYS, OK_TTL_DAYS, type StoredState } from "./classes/bankosbrands/candidates";
+import { KinguiSnapshotModel } from "./classes/models/KinguiSnapshot";
+import {
+  candidatesFromKingui,
+  candidatesFromSnapshot,
+  dueAcrossSources,
+  ERROR_TTL_DAYS,
+  kinguiSnapshotUsable,
+  montevideoDay,
+  OK_TTL_DAYS,
+  type KinguiBrandInput,
+  type StoredState,
+} from "./classes/bankosbrands/candidates";
+import type { BrandCandidate } from "./classes/bankosbrands/types";
 import { runBrands } from "./classes/bankosbrands/run";
 import type { BankosBrandInfo } from "./classes/bankosbrands/types";
 
@@ -29,6 +43,45 @@ function arg(name: string): string | null {
   const hit = process.argv.find((a) => a === `--${name}` || a.startsWith(`--${name}=`));
   if (!hit) return null;
   return hit.includes("=") ? hit.slice(hit.indexOf("=") + 1) : "";
+}
+
+/**
+ * Las marcas que sólo trae Tengui. Nunca corta la corrida: la segunda fuente es un agregado, y si
+ * no está, las marcas de Bankos se preguntan igual.
+ */
+async function kinguiOnlyCandidates(bankosBrandIds: ReadonlySet<string>, now: Date): Promise<BrandCandidate[]> {
+  try {
+    // Sólo lo que hace falta: el documento entero lleva la copia cruda de cada registro de origen.
+    const doc = (await KinguiSnapshotModel.findOne(
+      { key: "latest" },
+      {
+        _id: 0,
+        generatedAt: 1,
+        "data.brands.id": 1,
+        "data.brands.name": 1,
+        "data.brands.category": 1,
+        "data.brands.subcategory": 1,
+        "data.brands.subcategories": 1,
+        "data.brands.instagram": 1,
+        "data.brands.bankosBrandId": 1,
+        "data.brands.points.latitude": 1,
+        "data.brands.points.longitude": 1,
+        "data.brands.offers.endsAt": 1,
+      }
+    ).lean()) as { generatedAt?: Date | string; data?: { brands?: KinguiBrandInput[] } } | null;
+    if (!doc?.data?.brands?.length) {
+      console.log("[bankos-brands] no Tengui snapshot — asking about Bankos brands only.");
+      return [];
+    }
+    if (!kinguiSnapshotUsable(doc.generatedAt, now)) {
+      console.warn(`[bankos-brands] the Tengui snapshot is too old (${String(doc.generatedAt)}) — asking about Bankos brands only.`);
+      return [];
+    }
+    return candidatesFromKingui(doc.data.brands, bankosBrandIds, montevideoDay(now));
+  } catch (error) {
+    console.warn("[bankos-brands] could not read the Tengui snapshot — asking about Bankos brands only:", (error as Error)?.message || error);
+    return [];
+  }
 }
 
 async function main(): Promise<void> {
@@ -57,8 +110,11 @@ async function main(): Promise<void> {
   const stored = (await BankosBrandInfoModel.find({}, { brandId: 1, status: 1, checkedAt: 1, _id: 0 }).lean()) as unknown as StoredState[];
   const storedById = new Map(stored.map((s) => [s.brandId, s]));
   const now = new Date();
-  const due = dueCandidates(candidates, stored, now, max);
-  console.log(`[bankos-brands] brands=${candidates.length} stored=${stored.length} due(this run)=${due.length} dryRun=${dryRun}`);
+  const kinguiOnly = await kinguiOnlyCandidates(new Set(candidates.map((c) => c.brandId)), now);
+  const due = dueAcrossSources(candidates, kinguiOnly, stored, now, max);
+  console.log(
+    `[bankos-brands] brands=${candidates.length} tengui_only=${kinguiOnly.length} stored=${stored.length} due(this run)=${due.length} dryRun=${dryRun}`
+  );
 
   const samples: BankosBrandInfo[] = [];
   const save = async (info: BankosBrandInfo): Promise<void> => {
