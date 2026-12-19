@@ -34,6 +34,7 @@ import { credencialCivicaGuide } from './guideCredencialCivica'
 import { trabajarJubiladoGuide } from './guideTrabajarJubilado'
 import { viviendasJubiladosBpsGuide } from './guideViviendasJubiladosBps'
 import { despidoEmbarazoGuide } from './guideDespidoEmbarazo'
+import { fertilidadFnrGuide } from './guideFertilidadFnr'
 import { invertirEnUteGuide } from './guideInvertirEnUte'
 import { bonosGlobalesGuide } from './guideBonosGlobales'
 
@@ -1879,6 +1880,8 @@ export const guides: readonly Guide[] = [
   despidoEmbarazoGuide,
   // Obligaciones negociables de UTE para el parque solar de Fray Bentos, 2026-12-18: datos en `utils/uteObligaciones.ts`.
   invertirEnUteGuide,
+  // Fertilización in vitro financiada por el FNR (Ley 19.167, copagos 2026), 2026-12-19: datos en `utils/fertilidadFnr.ts`.
+  fertilidadFnrGuide,
 ]
 
 /**

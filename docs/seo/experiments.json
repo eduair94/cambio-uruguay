@@ -5091,6 +5091,21 @@
         "parque solar ute"
       ],
       "hypothesis": "Guia nueva. Desde el 15/12/2026 UTE recibe pedidos de pequenos ahorristas para sus obligaciones negociables del parque solar de Fray Bentos (hasta US$ 30 millones, 5,25 % anual fijo en dolares a 5 anos, desde US$ 500), y el sitio no la nombraba en ninguna pagina: ni 'UTE' ni 'fotovoltaico' aparecian en las paginas de inversion (grep sobre pages/ y utils/ el 18/12/2026). La consulta llega por Reddit (hilo del 18/12 con el aviso de la suscripcion) y el autocompletado de Google en Uruguay sugiere 'invertir en ute 2026', 'como invertir en ute por brou 2026', 'invertir en ute energia solar' e 'inversion parque solar ute'. La pagina de resultados son notas de prensa; ninguna explica el corte de adjudicacion, la recompra por aniversario con sus topes ni el IRPF. La guia lo junta, leido hoy en el prospecto inscripto en el BCU, la pagina de la emision en ute.com.uy, la nota de Presidencia y la tabla de IRPF de la DGI: condiciones (tabla), como se piden y ante quien, el mecanismo de corte, el ejemplo con US$ 1.000 (26,25 por semestre, 24,41 despues del 7 % de IRPF retenido), la recompra a valor nominal con topes de 33,3 % y 66,6 % y la venta en bolsa, lo que no es (no es deposito ni accion; la emision parecida de 2024 en Punta del Tigre) y que hacer despues del plazo (mercado secundario, Baygorria sin fecha). Datos fechados en app/utils/uteObligaciones.ts con su test. Entra al tema ahorrar-e-invertir-uruguay y recibe un enlace de contexto desde /invertir-en-proyectos-uruguayos (ultima fila 20/9, ventana cerrada); las vecinas con ventana abierta (/inversiones-uruguay, /guias/bonos-y-renta-fija-uruguay, /guias/bonos-globales-de-uruguay) no se tocan. Se mide como pagina nueva: porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy; sin historia previa, el antes es cero. La demanda es de temporada (el plazo cierra el 21/12), asi que un veredicto bajo no dice que el tema no sirva: la proxima emision de UTE para pequenos ahorristas volveria a traerla."
+    },
+    {
+      "id": "fertilizacion-in-vitro-fnr-guia-nueva",
+      "shippedOn": "2026-12-19",
+      "routes": [
+        "/guias/fertilizacion-in-vitro-fnr-uruguay"
+      ],
+      "queries": [
+        "fertilizacion in vitro uruguay",
+        "fertilizacion in vitro fnr",
+        "reproduccion asistida fondo nacional de recursos",
+        "copago fnr reproduccion asistida",
+        "fertilizacion in vitro gratis uruguay"
+      ],
+      "hypothesis": "Guia nueva. El sitio no nombraba la reproduccion asistida en ninguna pagina (medido con grep sobre pages/ y utils/ el 19/12/2026: cero menciones de fertilizacion in vitro, reproduccion asistida o Ley 19.167), y lo que se pregunta es plata: cuanto se paga y si es gratis. La pagina de resultados es institucional (MSP, IMPO, FNR, con la tabla de copagos dentro de un PDF), sin caja de respuesta ni calculadoras. La guia junta, leidas hoy en IMPO y en el FNR: baja complejidad a cargo del prestador hasta los 40 anios y tres intentos de alta complejidad por el FNR (Ley 19.167 art. 5), que es un intento (Decreto 84/015 art. 1), el tope de 40 anios para iniciar ciclos (art. 7), los cinco tramos de ingreso en BPC por persona (art. 33) con los porcentajes de copago (art. 34) y la tabla 2026 del FNR en pesos (ciclo completo, transferencia diferida, semen donado, biopsia testicular), la criopreservacion de dos anios (art. 18), los criterios de inclusion y lo que posterga la solicitud segun la normativa del FNR (mayo 2024), el diagnostico genetico preimplantatorio desde junio 2024, y el tramite (ginecologo del prestador, formulario 3913 de DGI, clinica, plazos y pago de una vez al BROU). Datos fechados en app/utils/fertilidadFnr.ts con su test, que verifica los topes contra la BPC 2026. Entra al tema de pareja y familia y recibe un enlace de contexto desde /licencia-por-maternidad-y-paternidad-uruguay, sin fila abierta sobre esa ruta. Se mide como pagina nueva: porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy; sin historia previa, el antes es cero."
     }
   ]
 }
