@@ -7,6 +7,7 @@ import {
   type CortacespedPublicListing,
 } from '~/utils/cortacesped'
 import { cardPriceOf, quickFacts, type QuickViewModel } from '~/utils/directoryQuickView'
+import { EQUIPAR_CURRENCY_INFERRED_NOTE } from '~/utils/equiparProductos'
 import type { ListingMark } from '~/utils/listingMarks'
 
 /**
@@ -47,7 +48,7 @@ function cortacespedPriceNote(
   listing: CortacespedPublicListing,
   price: ReturnType<typeof cortacespedPriceLine>
 ): string | null {
-  const parts = [price.usd]
+  const parts = [price.usd, listing.currencyInferred ? EQUIPAR_CURRENCY_INFERRED_NOTE : null]
   if (price.before)
     parts.push(
       `Antes ${price.before}${listing.discountPct ? ` · ${listing.discountPct} % menos` : ''}`

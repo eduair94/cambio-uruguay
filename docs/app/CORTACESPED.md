@@ -66,6 +66,13 @@ Hyundai Herramientas se midió y quedó afuera: no muestra precios sin cuenta.
   declarado, a nafta. El título manda y la descripción sólo llena un hueco.
 - **El resumen sale de las filas publicadas**, después del piso y de la banda: si no, lo que la
   página descarta igual movería el precio típico que imprime.
+- **Marketplace dice pesos y el tractor usado se vende en dólares** (19/12/2026). «Tractor
+  cortacésped Poulan Pro 42”» a «$U 2 900» se leía como US$ 68, caía bajo el piso del tractor y no
+  aparecía: el 18/12 había 79 tractores de Mercado Libre publicados y 5 de Facebook. La corrida pasa
+  ahora por `applyFacebookCurrency` (`classes/retail/fbCurrency.ts`, la de equipar y movilidad): un
+  título que dice dólares es dólares, y un monto absurdo en pesos y normal en dólares contra la
+  mediana de ML de la misma categoría se lee en dólares, marcado `currencyInferred`. La tarjeta y la
+  vista rápida lo dicen, y esas filas no entran en las bandas ni en el resumen.
 
 ## Lo que la página NO dice
 

@@ -53,6 +53,9 @@ export interface CortacespedPublicListing {
   location: string | null
   department: string | null
   freeShipping: boolean | null
+  /** Facebook dijo pesos y el monto sólo cierra en dólares (classes/retail/fbCurrency.ts): el precio
+   * está en dólares por deducción y la tarjeta lo dice. Ausente en filas guardadas antes del 19/12/2026. */
+  currencyInferred?: boolean
   firstSeen: string
   lastSeen: string
   motor: CortacespedMotor | null
@@ -95,6 +98,7 @@ export const CORTACESPED_ROW_PROJECTION: Readonly<Record<string, 0 | 1>> = Objec
   location: 1,
   department: 1,
   freeShipping: 1,
+  currencyInferred: 1,
   firstSeen: 1,
   lastSeen: 1,
   motor: 1,

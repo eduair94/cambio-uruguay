@@ -37,6 +37,7 @@ import { dropUnavailableFacebook, loadFacebookUnavailable, markDroppedFacebookRo
 import { harvestRetail } from "./classes/retail/harvest";
 import { retailStores } from "./classes/retail/stores";
 import { applyUnitGuard } from "./classes/retail/unitGuard";
+import { applyFacebookCurrency, currencyInferred } from "./classes/retail/fbCurrency";
 
 /**
  * Budgets for the shared bridges. 26 MercadoLibre scans (up to 4 pages each) cover the three ML
@@ -107,9 +108,24 @@ export async function main(): Promise<void> {
       `[cortacesped] unidad: ${drop.sellerKey} en ${drop.spec} mediana $${drop.storeMedianUyu} contra $${drop.mlMedianUyu} de ML — descartada`
     );
   }
-  const listings = guarded.listings;
+  // Marketplace says UYU unless the seller picks otherwise, and a used ride-on is priced in dollars:
+  // "Tractor cortacésped Poulan Pro 42\"" at "$U 2 900" (18/12/2026) read as US$ 68, fell under the
+  // tractor floor and never reached the directory — no Facebook tractor under ~$U 21.000 could. A title
+  // that says dollars is dollars; a price that only makes sense in dollars against MercadoLibre's
+  // median for the same category is read as dollars, marked as deduced and kept out of every band
+  // (classes/retail/fbCurrency.ts, the reader equipar and movilidad already use).
+  const fbCurrency = applyFacebookCurrency(guarded.listings, usdUyu);
+  if (fbCurrency.said || fbCurrency.inferred)
+    console.log(
+      `[cortacesped] moneda de Marketplace: ${fbCurrency.said} en dólares por el título, ${fbCurrency.inferred} por el monto (deducidos, fuera de las bandas)`
+    );
+  const listings = fbCurrency.listings;
 
-  const items = buildEquiparCatalog({ listings, usdUyu, registry: CORTACESPED_CATEGORIES });
+  const items = buildEquiparCatalog({
+    listings: listings.filter((listing) => !currencyInferred(listing)),
+    usdUyu,
+    registry: CORTACESPED_CATEGORIES,
+  });
   const built = buildEquiparListings({ listings, usdUyu, registry: CORTACESPED_CATEGORIES });
   const descriptions = descriptionsById(listings);
   const rows = built.rows
