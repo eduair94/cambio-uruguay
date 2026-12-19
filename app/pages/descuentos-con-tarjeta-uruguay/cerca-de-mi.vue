@@ -142,6 +142,8 @@
           <div v-for="offer in withBenefit(brand)" :key="offer.bankId" class="text-body-2 mb-1">
             <span class="bank-dot" :style="{ background: offer.color }" aria-hidden="true" />
             <strong>{{ offer.bankName }}</strong>
+            <!-- El número de SU tarjeta (con el producto que eligió en el mapa), antes de la frase. -->
+            <strong v-if="offerLabel(offer)"> {{ offerLabel(offer) }}</strong>
             <template v-if="offer.debit"> · {{ offer.debit }}</template>
             <template v-if="offer.credit"> · {{ offer.credit }}</template>
             <span v-if="dayLabel(offer.days)" class="text-medium-emphasis">
@@ -180,6 +182,7 @@ import {
 } from '~/utils/bankos'
 import { NEARBY_RADII, distanceLabel, verdictFor, type NearbyBrand } from '~/utils/bankosNearby'
 import { useBankosCardsStore } from '~/stores/bankosCards'
+import { pickBest, productFor, resolveBenefit } from '~/utils/bankosBenefit'
 
 // Herramienta, no documento: la respuesta depende de dónde está parado quien la abre, así que no
 // hay nada que indexar. Va enlazada desde el mapa, no desde el sitemap.
@@ -192,6 +195,19 @@ useHead({
 const localePath = useLocalePath()
 const cardsStore = useBankosCardsStore()
 const cards = computed(() => cardsStore.cards)
+
+/** «25%» / «hasta 25%»: lo mejor que le toca con ese emisor, o '' si la frase no trae número. */
+function offerLabel(offer: NearbyBrand['yours'][number]): string {
+  const best = pickBest(
+    (['credit', 'debit'] as const).flatMap(kind => {
+      const text = offer[kind]
+      if (!text) return []
+      const product = productFor(`${offer.bankId}_${kind}`, cardsStore.products)
+      return [{ ...resolveBenefit(text, kind, product), bankId: offer.bankId, kind }]
+    })
+  )
+  return best?.label ?? ''
+}
 // Sin tarjetas elegidas el selector arranca abierto (también en el HTML del servidor, donde todavía
 // no se leyó la selección guardada) y se vuelve a abrir cuando se quitan todas: sin tarjetas no hay
 // nada más que hacer en la página.

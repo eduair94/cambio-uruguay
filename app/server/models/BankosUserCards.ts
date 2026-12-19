@@ -5,6 +5,8 @@ import mongoose, { Schema, type Model } from 'mongoose'
 export interface BankosUserCardsDoc {
   uid: string
   cards: string[]
+  /** Producto elegido por tarjeta (`{ scotiabank_credit: 'platinum' }`); se sanea al leer. */
+  products?: Record<string, string>
   /**
    * Legacy opt-in (push only), from before the two channels existed. Kept in step with
    * `notifyPush` so an old client reading it still sees the truth.
@@ -22,6 +24,7 @@ const BankosUserCardsSchema = new Schema(
   {
     uid: { type: String, required: true, unique: true, index: true },
     cards: { type: [String], default: [] },
+    products: { type: Schema.Types.Mixed, default: undefined },
     notify: { type: Boolean, default: false },
     notifyEmail: { type: Boolean, default: false },
     notifyPush: { type: Boolean, default: false },
