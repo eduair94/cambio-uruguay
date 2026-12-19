@@ -17,14 +17,14 @@
         las seis cuotas y cuánto ahorrás pagando contado, con la fórmula del Texto Ordenado del
         SUCIVE.
       </p>
+      <!-- Antes del aviso: debajo de él, en un teléfono quedaba fuera de la primera pantalla. -->
+      <OwnVideoHook page="/calculadora-de-patente-uruguay" class="mb-4" />
       <VAlert type="info" variant="outlined" density="comfortable">
         La fórmula es pública; el valor sobre el que se aplica, no. El <strong>aforo</strong> de
         cada vehículo lo fija el SUCIVE y sólo se ve con la matrícula y el padrón. Si no lo sabés,
         lo estimamos con lo que se pide hoy por ese modelo, y el resultado es una estimación.
       </VAlert>
     </header>
-
-    <OwnVideoHook page="/calculadora-de-patente-uruguay" class="mb-6" />
 
     <VRow>
       <VCol cols="12" md="5">
