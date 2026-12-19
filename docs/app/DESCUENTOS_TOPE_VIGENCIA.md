@@ -63,6 +63,11 @@ fecha de su última lectura buena. Si ninguna fuente contesta, el job no escribe
   hace más de 7 días (`BANK_TERMS_MAX_AGE_DAYS`: la fuente está caída y ya no sabemos si sigue
   igual).
 - La página lo pide desde el navegador, como `brand-info`: no cambia el HTML que se sirve.
+- En `/descuentos-con-tarjeta-uruguay`: una línea debajo del comercio («Tope de compra $ 10.000
+  por mes y por cuenta · hasta el 31 de enero»), con el nombre del banco adelante si el comercio
+  tiene más de un emisor; en el globo del mapa, la frase textual del banco, la fecha de fin y el
+  enlace a su página con el día en que se leyó. Un comercio del que el banco no publica nada no
+  lleva línea: la ausencia no es «sin tope».
 
 ## Probarlo
 
@@ -73,4 +78,5 @@ npx ts-node sync_bank_benefits.ts --dry-run --brands-json=/tmp/brands.json
 ```
 
 Tests: `tests/bankbenefits/` (lector de topes, página de Scotiabank, cruce, guardas) y
-`app/tests/unit/bankosTerms.test.ts` (vigencia y rótulos).
+`app/tests/unit/bankosTerms.test.ts` (vigencia y rótulos). En pantalla:
+`app/tests/e2e/bankos-terms.spec.ts` (API simulada).
