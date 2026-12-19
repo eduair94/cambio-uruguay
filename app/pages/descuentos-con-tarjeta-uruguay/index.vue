@@ -654,6 +654,13 @@
                       <v-icon size="x-small" class="mr-1">mdi-calendar-clock</v-icon
                       >{{ dayNote(item) }}
                     </div>
+                    <div
+                      v-for="note in termsNotes(item)"
+                      :key="note"
+                      class="text-caption mt-1 bank-terms"
+                    >
+                      <v-icon size="x-small" class="mr-1">mdi-gauge</v-icon>{{ note }}
+                    </div>
                     <div v-if="mpCapNote(item)" class="text-caption mt-1 mp-cap">
                       <v-icon size="x-small" class="mr-1">mdi-gauge</v-icon>{{ mpCapNote(item) }}
                     </div>
@@ -999,6 +1006,14 @@ import {
   type ResolvedBenefit,
 } from '~/utils/bankosBenefit'
 import { BANKOS_CATEGORY_PAGES, bankPageForBankId } from '~/utils/bankosPages'
+import {
+  capLabel,
+  dayLabel,
+  termsFor,
+  termsLine,
+  untilLabel,
+  type BankTermsResponse,
+} from '~/utils/bankosTerms'
 import { inGeoBox, type MapView } from '~/utils/mapFit'
 import { formatUYU } from '~/utils/format'
 import { IVA_NINE_POINTS_LAST_DAY, IVA_REGIMES } from '~/utils/ivaTarjeta'
@@ -1287,6 +1302,12 @@ const BANKOS_FAQ: FaqItem[] = [
     question: '¿Cada cuánto se actualizan los descuentos?',
     answer:
       'Los descuentos se leen en vivo y, si la fuente no está disponible, se muestra un respaldo que se actualiza a diario. La fecha de la última actualización aparece junto al mapa.',
+  },
+  {
+    id: 'tope',
+    question: '¿El descuento tiene tope o fecha de fin?',
+    answer:
+      'Cuando el banco publica el tope y la fecha de fin en su página de beneficios, aparecen debajo del comercio y en su globo del mapa, con la frase del banco y el enlace a esa página. Hoy se leen los de Scotiabank; de los demás emisores el dato no se muestra, y eso no quiere decir que no tengan tope.',
   },
   {
     id: 'fuente',
@@ -1639,6 +1660,24 @@ function brandSummary(item: BankosItem): string {
     : ''
 }
 
+// Tope y fecha de fin, como los publica el BANCO en su página de beneficios (Bankos no los trae).
+// Pedido desde el navegador después de dibujar: la lista funciona sin esto y, si la ruta falla o
+// el banco no publica nada de una marca, la fila simplemente no lleva la línea.
+const { data: bankTerms } = useLazyFetch<BankTermsResponse>('/api/bankos/terms', {
+  server: false,
+  default: () => ({ generatedAt: null, terms: {} }),
+})
+/** Una línea por banco: «Tope de compra $ 10.000 · hasta el 31 de enero». */
+function termsNotes(item: BankosItem): string[] {
+  const notes: string[] = []
+  for (const bank of item.banks) {
+    const terms = termsFor(bankTerms.value?.terms, bank.bankId, item.brandId)
+    const line = terms ? termsLine(terms) : ''
+    if (line) notes.push(item.banks.length > 1 ? `${bank.bankName}: ${line}` : line)
+  }
+  return notes
+}
+
 /** Lower case without accents: "cafeteria" finds "Cafeterías", "optica" finds "Ópticas". */
 function fold(text: string): string {
   return text
@@ -1857,6 +1896,19 @@ function popupFor(b: any): string {
       if (bk.debitDescription) parts.push(`Débito: ${esc(bk.debitDescription)}`)
       const days = dayRestrictionLabel(bk.availableDays)
       if (days) parts.push(`<em>${esc(days)}</em>`)
+      // Las condiciones del banco, con su frase textual y el enlace a donde las publica.
+      const terms = termsFor(bankTerms.value?.terms, bk.bankId, it.brandId)
+      if (terms) {
+        const cap = terms.capText ?? capLabel(terms)
+        if (cap) parts.push(esc(cap))
+        const until = untilLabel(terms)
+        if (until) parts.push(esc(`Vigente ${until}`))
+        if (cap || until) {
+          parts.push(
+            `<a href="${esc(terms.sourceUrl)}" target="_blank" rel="noopener">Según ${esc(bk.bankName)}</a>, leído el ${esc(dayLabel(terms.checkedOn))}`
+          )
+        }
+      }
       // Colour lives in a swatch, never the label text — a light brand colour as text
       // fails contrast on the popup's white background (Club El País, Mercado Pago).
       const swatch = `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${esc(bk.color)};margin-right:4px;vertical-align:middle"></span>`
@@ -2226,7 +2278,8 @@ useHead(() => ({
 }
 /* El tope y su advertencia se apoyan en el lienzo de la tarjeta, no en un panel tintado, así que
    el color va mezclado hacia `on-surface` para llegar a 4,5:1 en los dos temas. */
-.mp-cap {
+.mp-cap,
+.bank-terms {
   color: color-mix(in srgb, rgb(var(--v-theme-info)) 62%, rgb(var(--v-theme-on-surface)));
 }
 .mp-warn {
