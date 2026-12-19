@@ -201,6 +201,14 @@
           despido por embarazo</NuxtLink
         >.
       </p>
+      <p class="text-body-2 text-medium-emphasis mt-3 mb-0" style="max-width: 68ch">
+        Y si el embarazo todavía no llega: la fertilización in vitro la financia el Fondo Nacional
+        de Recursos, hasta tres intentos y con un copago que depende del ingreso de la pareja. Los
+        tramos y cómo se pide, en
+        <NuxtLink :to="localePath('/guias/fertilizacion-in-vitro-fnr-uruguay')" class="cu-link">
+          fertilización in vitro con el FNR</NuxtLink
+        >.
+      </p>
     </section>
 
     <!-- Casos especiales -->

@@ -870,6 +870,7 @@ export const guideHubs: readonly GuideHub[] = [
       'divorcio-por-sola-voluntad-uruguay',
       'proteger-tu-patrimonio-en-pareja-uruguay',
       'asignacion-familiar-doble-uruguay',
+      'fertilizacion-in-vitro-fnr-uruguay',
     ],
     resources: [
       {
