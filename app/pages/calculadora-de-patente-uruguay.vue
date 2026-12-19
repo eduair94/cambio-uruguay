@@ -24,6 +24,8 @@
       </VAlert>
     </header>
 
+    <OwnVideoHook page="/calculadora-de-patente-uruguay" class="mb-6" />
+
     <VRow>
       <VCol cols="12" md="5">
         <form class="patente__form" @submit.prevent>

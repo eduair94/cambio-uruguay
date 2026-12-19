@@ -17,9 +17,13 @@
   cover is OUR copy (fotos.cambio-uruguay.com, classes/videos/tiktok.ts): TikTok's own covers are
   signed and expire in hours. A clip whose cover could not be copied shows a plain tile with the
   channel name instead of a broken image.
+
+  `vertical` is the 9/16 box for a YouTube Short (the site's own channel, utils/ownVideos.ts).
+  `play` is emitted on the click, for a parent that gives the player more room once it runs, and
+  exposed, for a parent whose own «Ver el video» button starts the same player.
 -->
 <template>
-  <div class="yt" :class="{ 'yt--playing': playing, 'yt--vertical': isTiktok }">
+  <div class="yt" :class="{ 'yt--playing': playing, 'yt--vertical': isVertical }">
     <iframe
       v-if="playing && playerSrc"
       class="yt__frame"
@@ -52,8 +56,8 @@
         class="yt__thumb cu-cover"
         :src="thumbnail"
         :alt="''"
-        :width="isTiktok ? 360 : 480"
-        :height="isTiktok ? 640 : 360"
+        :width="isVertical ? 360 : 480"
+        :height="isVertical ? 640 : 360"
         loading="lazy"
         decoding="async"
       />
@@ -82,13 +86,18 @@ const props = withDefaults(
     platform?: 'youtube' | 'tiktok'
     /** Shown on the tile when there is no thumbnail (the channel name). */
     label?: string
+    /** A YouTube Short: the 9/16 box. TikTok is always vertical. */
+    vertical?: boolean
   }>(),
-  { platform: 'youtube', label: '' }
+  { platform: 'youtube', label: '', vertical: false }
 )
+
+const emit = defineEmits<{ play: [] }>()
 
 const playing = ref(false)
 const track = useTrack()
 const isTiktok = computed(() => props.platform === 'tiktok')
+const isVertical = computed(() => props.vertical || isTiktok.value)
 
 const playerSrc = computed(() => {
   if (!isTiktok.value)
@@ -98,10 +107,14 @@ const playerSrc = computed(() => {
 })
 
 function play() {
+  if (playing.value) return
   playing.value = true
   // Pressing play is the only conversion this page has, so it is the one thing worth measuring.
   track('video_play', { video_id: props.videoId, platform: props.platform })
+  emit('play')
 }
+
+defineExpose({ play })
 </script>
 
 <style scoped>
@@ -169,6 +182,12 @@ function play() {
   display: grid;
   place-items: center;
   pointer-events: none;
+}
+
+/* A Short drawn small (the 88 px cover of OwnVideoHook): the glyph follows the box. */
+.yt--vertical .yt__play svg {
+  width: min(68px, 52%);
+  height: auto;
 }
 
 .yt__play-tt {

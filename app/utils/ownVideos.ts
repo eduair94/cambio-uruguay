@@ -1,0 +1,158 @@
+// app/utils/ownVideos.ts
+// Los videos cortos del canal propio (@CambioUruguay) y la página del sitio que cada uno resume.
+//
+// PARA QUÉ: el que llega a una guía larga puede preferir los 30 segundos del video antes que la
+// lectura, y el que mira el video puede querer después la cuenta entera. `OwnVideoHook.vue` dibuja
+// el gancho arriba de la página que el video resume, y `/videos-de-economia-uruguay` los lista
+// todos con el enlace de vuelta a su página.
+//
+// No es `creatorVideos.ts` (videos de OTROS, elegidos a mano para mandarles audiencia) ni el
+// listado de `/videos-de-economia-uruguay` (el feed de cada canal). Acá sólo entra lo que publica
+// el sitio, y cada video cuelga de UNA página: la que tiene la cuenta completa y las fuentes.
+//
+// Reglas de una fila:
+//   - `videoId`, `title` y `publishedAt` son los de YouTube, tal cual (el título se lee del oEmbed
+//     público: `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=<id>&format=json`).
+//   - `hook` y `summary` no agregan ninguna cifra que el video no diga: el video ya se verificó
+//     contra la fuente oficial antes de publicarse, este texto sólo lo anuncia. El gancho es una
+//     línea (≤ 60 caracteres) y el resumen una oración (≤ 140): van al lado de una miniatura de
+//     88 px en un teléfono.
+//   - `until` es el último día en que el video sigue siendo cierto. Un video es una foto: si
+//     resume una cifra provisoria (la proyección de un aumento) o una ventana (el descuento de
+//     enero), deja de mostrarse solo al día siguiente. Sin `until` vale hasta que alguien lo saque.
+//   - Un video reemplazado por otro (misma página) se borra de acá: el viejo queda privado en
+//     YouTube y un reproductor de un video privado es un cuadro roto.
+//
+// Los videos son verticales (9:16). `hqdefault` trae el cuadro vertical centrado entre dos barras
+// difuminadas, así que recortado a 9:16 da la portada limpia y pesa ~8 KB (el `oardefault`
+// vertical pesa más de 100).
+//
+// Módulo PURO (sin Vue/Nuxt): el componente y el test comparten la misma fuente.
+
+import { YOUTUBE_CHANNEL_URL } from './organizationProfiles'
+
+export interface OwnVideo {
+  /** Id de YouTube (11 caracteres). */
+  videoId: string
+  /** Título tal cual está publicado en YouTube. */
+  title: string
+  /** YYYY-MM-DD de publicación en YouTube. */
+  publishedAt: string
+  /** Duración redondeada: el lector la ve antes de apretar play («30 s»). */
+  seconds: number
+  /** Ruta del sitio (sin locale) que el video resume. */
+  page: string
+  /** El gancho, en una línea corta: la cifra o la pregunta con la que abre el video. */
+  hook: string
+  /** Qué cuenta el video, en una oración. */
+  summary: string
+  /** Cómo se llama el enlace a su página desde un listado («Leer la guía completa»). */
+  readLabel: string
+  /** Último día (YYYY-MM-DD) en que el video sigue siendo cierto. */
+  until?: string
+}
+
+export const OWN_CHANNEL = Object.freeze({
+  name: 'Cambio Uruguay',
+  handle: '@CambioUruguay',
+  url: YOUTUBE_CHANNEL_URL,
+})
+
+/** Dónde vive el video que presenta al sitio: no resume una página, las presenta todas. */
+export const ABOUT_PAGE = '/acerca'
+
+export const OWN_VIDEOS: readonly OwnVideo[] = Object.freeze([
+  {
+    videoId: '0n-hMZsNgTI',
+    title: 'Salario mínimo 2027 en Uruguay: $ 26.300 desde enero',
+    publishedAt: '2026-12-18',
+    seconds: 30,
+    page: '/guias/aumento-salarial-uruguay',
+    hook: 'El salario mínimo sube a $ 26.300 en enero',
+    summary:
+      'Cuánto es hoy, cuánto sube en enero y qué pasa en julio. La guía sigue con el resto de los sueldos.',
+    readLabel: 'Leer la guía del aumento de enero',
+    // Dice «hoy es de 25.383» y «todavía falta la firma del decreto»: es un video de la previa.
+    until: '2027-01-31',
+  },
+  {
+    videoId: '02SDvdhak8g',
+    title: 'Aumento de jubilaciones 2027 en Uruguay: cuánto y cuándo',
+    publishedAt: '2026-12-18',
+    seconds: 31,
+    page: '/guias/aumento-de-jubilaciones-uruguay',
+    hook: '¿Cuánto suben las jubilaciones en enero?',
+    summary:
+      'Con qué índice se ajustan, cuánto acumula hasta octubre y cuándo sale el dato definitivo.',
+    readLabel: 'Leer la guía del aumento de jubilaciones',
+    // El video dice el acumulado «hasta octubre» y anuncia el dato siguiente para el 30 de
+    // diciembre: ese día queda viejo.
+    until: '2026-12-30',
+  },
+  {
+    videoId: 'bLTxbXdLlHE',
+    title: 'Patente 2027 Uruguay: 20 % menos pagando contado en enero',
+    publishedAt: '2026-12-18',
+    seconds: 36,
+    page: '/calculadora-de-patente-uruguay',
+    hook: 'Patente 2027: 20 % menos pagando contado',
+    summary:
+      'Cuánto se ahorra en un auto de ejemplo y el error que hace perder el descuento. La calculadora hace la cuenta con el tuyo.',
+    readLabel: 'Calcular mi patente',
+    // El descuento por contado es del vencimiento de enero.
+    until: '2027-01-31',
+  },
+  {
+    videoId: 'U6npyoHL35g',
+    title: 'Cambio Uruguay: el dólar y tu plata, en claro',
+    publishedAt: '2026-12-18',
+    seconds: 20,
+    page: ABOUT_PAGE,
+    hook: 'Cambio Uruguay, en 20 segundos',
+    summary:
+      'Más de 40 casas de cambio y bancos comparados, y también sueldos, impuestos, jubilaciones, alquileres y precios.',
+    readLabel: 'Conocer el sitio',
+  },
+])
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
+
+/** ¿Se muestra el día `today` (YYYY-MM-DD)? Un `today` ilegible no esconde nada. */
+export function isCurrent(video: Pick<OwnVideo, 'until'>, today: string): boolean {
+  if (!video.until || !ISO_DAY.test(today)) return true
+  return today <= video.until
+}
+
+/** El video vigente de una ruta (sin locale); el más nuevo si hubiera dos. */
+export function ownVideoFor(page: string, today: string): OwnVideo | undefined {
+  return OWN_VIDEOS.filter(v => v.page === page && isCurrent(v, today)).sort((a, b) =>
+    b.publishedAt.localeCompare(a.publishedAt)
+  )[0]
+}
+
+/** Todos los vigentes, del más nuevo al más viejo, con el del sitio al final. */
+export function currentOwnVideos(today: string): OwnVideo[] {
+  return OWN_VIDEOS.filter(v => isCurrent(v, today)).sort(
+    (a, b) =>
+      Number(a.page === ABOUT_PAGE) - Number(b.page === ABOUT_PAGE) ||
+      b.publishedAt.localeCompare(a.publishedAt)
+  )
+}
+
+export function ownVideoUrl(video: Pick<OwnVideo, 'videoId'>): string {
+  return `https://www.youtube.com/shorts/${video.videoId}`
+}
+
+/** Ver la nota del encabezado: el cuadro vertical va centrado dentro de este 4:3. */
+export function ownVideoThumbnail(video: Pick<OwnVideo, 'videoId'>): string {
+  return `https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`
+}
+
+/** «30 s» o «1 min 5 s»: lo que el lector quiere saber antes de apretar play. */
+export function ownVideoLength(seconds: number): string {
+  const total = Math.max(1, Math.round(seconds))
+  const minutes = Math.floor(total / 60)
+  const rest = total % 60
+  if (!minutes) return `${total} s`
+  return rest ? `${minutes} min ${rest} s` : `${minutes} min`
+}
