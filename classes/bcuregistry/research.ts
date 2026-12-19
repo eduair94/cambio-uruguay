@@ -27,7 +27,25 @@ export interface RegistryResearch {
   origin?: string;
   checkedAt: string;
   notes?: string;
+  /**
+   * Punto del mapa verificado a mano para una sucursal que el BCU no ubica (su "dirección" es
+   * "Casa Central" o un hall de aeropuerto, y el geocodificador la rechaza con razón). La clave es
+   * el número de sucursal del BCU (`n`); `source` es la ficha de Google Maps donde se vio el local.
+   * Sólo se usa si el registro no trae punto propio (`api.ts`).
+   */
+  pins?: Record<string, RegistryPin>;
 }
+
+export interface RegistryPin {
+  lat: number;
+  lng: number;
+  source: string;
+  checkedAt: string;
+}
+
+// Uruguay con un margen: un punto afuera es un tipeo (lat/lng invertidos, signo perdido).
+const inUruguay = (lat: unknown, lng: unknown) =>
+  typeof lat === "number" && typeof lng === "number" && lat > -35.2 && lat < -30 && lng > -58.6 && lng < -53;
 
 const URL_FIELDS = ["website", "instagram", "facebook", "googleMaps", "ratesUrl"] as const;
 
@@ -48,6 +66,17 @@ export function researchErrors(nroinst: string, entry: unknown): string[] {
   if (e.ratesSource !== "none" && e.ratesSource && !e.ratesUrl && e.ratesSource !== "phone") errors.push(`${nroinst}: falta ratesUrl`);
   if (e.notes && e.notes.length > 400) errors.push(`${nroinst}: notes pasa de 400 caracteres`);
   if (e.brand && e.brand.length > 80) errors.push(`${nroinst}: brand pasa de 80 caracteres`);
+  if (e.pins !== undefined) {
+    if (!e.pins || typeof e.pins !== "object") errors.push(`${nroinst}: pins tiene que ser un objeto`);
+    else
+      for (const [n, pin] of Object.entries(e.pins)) {
+        const p = pin as Partial<RegistryPin> | null;
+        if (!/^\d{1,4}$/.test(n)) errors.push(`${nroinst}: pins.${n}: la clave es el número de sucursal`);
+        if (!p || !inUruguay(p.lat, p.lng)) errors.push(`${nroinst}: pins.${n}: punto fuera de Uruguay`);
+        if (!p || typeof p.source !== "string" || !/^https:\/\/[^\s]+$/.test(p.source)) errors.push(`${nroinst}: pins.${n}: source tiene que ser una URL https`);
+        if (!p || !/^\d{4}-\d{2}-\d{2}$/.test(String(p.checkedAt || ""))) errors.push(`${nroinst}: pins.${n}: checkedAt tiene que ser AAAA-MM-DD`);
+      }
+  }
   return errors;
 }
 

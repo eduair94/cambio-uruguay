@@ -89,7 +89,15 @@
       "status": "operating",
       "checkedAt": "2026-12-12",
       "notes": "Google Maps (12/12/2026) la muestra abierta en Av. Cnel. Carlos Lecueder 313, Artigas. La web muestra la cotización dentro de un diseño de Canva incrustado, una imagen que no se puede leer como texto (11/12/2026).",
-      "googleMaps": "https://www.google.com/maps/place/Cambio+Revatur./@-30.400698,-56.4652459,17z"
+      "googleMaps": "https://www.google.com/maps/place/Cambio+Revatur./@-30.400698,-56.4652459,17z",
+      "pins": {
+        "1": {
+          "lat": -30.400698,
+          "lng": -56.4652459,
+          "source": "https://www.google.com/maps/place/Cambio+Revatur./@-30.400698,-56.4652459,17z",
+          "checkedAt": "2026-12-19"
+        }
+      }
     },
     "2554": {
       "brand": "Cambio Fagalde",
@@ -168,8 +176,22 @@
       "ratesSource": "none",
       "status": "operating",
       "checkedAt": "2026-12-12",
-      "notes": "Google Maps (12/12/2026) la muestra abierta las 24 horas en el Aeropuerto de Carrasco. Su web internacional no publica la pizarra de Uruguay y el dominio globalexchange.com.uy que figura en Maps no resuelve.",
-      "googleMaps": "https://www.google.com/maps/place/Global+Exchange/@-34.8372077,-56.0167122,17z"
+      "notes": "Google Maps (12/12/2026) la muestra abierta las 24 horas en el Aeropuerto de Carrasco. Su web internacional no publica la pizarra de Uruguay y el dominio globalexchange.com.uy que figura en Maps no resuelve. Maps (19/12/2026) también la muestra en el Aeropuerto de Punta del Este; en el puente de Fray Bentos no la encuentra.",
+      "googleMaps": "https://www.google.com/maps/place/Global+Exchange/@-34.8372077,-56.0167122,17z",
+      "pins": {
+        "1": {
+          "lat": -34.8372077,
+          "lng": -56.0167122,
+          "source": "https://www.google.com/maps/place/Global+Exchange/@-34.8372077,-56.0167122,17z",
+          "checkedAt": "2026-12-19"
+        },
+        "3": {
+          "lat": -34.8611216,
+          "lng": -55.0983711,
+          "source": "https://www.google.com/maps/place/Global+Exchange/@-34.8611216,-55.0983711,17z",
+          "checkedAt": "2026-12-19"
+        }
+      }
     },
     "2638": {
       "brand": "Finacam",
