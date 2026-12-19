@@ -11,11 +11,14 @@ import { connectDb } from './db'
 import { retryUpsertRace } from './upsertRace'
 import { BankosUserCardsModel } from '../models/BankosUserCards'
 import { sanitizeCardIds } from '../../utils/bankos'
+import { readAlertDepartments, sanitizeAlertDepartments } from '../../utils/alertDepartments'
 
 export interface BankosAlertPrefs {
   email: boolean
   push: boolean
   cards: number
+  /** Departments the alerts are limited to; empty = all of Uruguay. */
+  alertDepartments: string[]
   capabilities: {
     accountEligible: boolean
     email: string | null
@@ -35,6 +38,7 @@ type StoredPrefs = {
   notify?: boolean
   notifyEmail?: boolean
   notifyPush?: boolean
+  alertDepartments?: unknown
 } | null
 
 function shape(doc: StoredPrefs, capabilities: BankosAlertPrefs['capabilities']): BankosAlertPrefs {
@@ -43,6 +47,7 @@ function shape(doc: StoredPrefs, capabilities: BankosAlertPrefs['capabilities'])
     // A document from before the channels existed only has `notify`, which meant push.
     push: Boolean(doc?.notifyPush || doc?.notify),
     cards: sanitizeCardIds(doc?.cards).length,
+    alertDepartments: sanitizeAlertDepartments(doc?.alertDepartments),
     capabilities,
   }
 }
@@ -56,10 +61,18 @@ export async function readBankosAlertPrefs(event: H3Event): Promise<BankosAlertP
 
 export async function writeBankosAlertPrefs(event: H3Event): Promise<BankosAlertPrefs> {
   const { uid, capabilities } = await requireRentalAlertUser(event)
-  const body = (await readBody(event).catch(() => null)) as { email?: unknown; push?: unknown }
+  const body = (await readBody(event).catch(() => null)) as {
+    email?: unknown
+    push?: unknown
+    alertDepartments?: unknown
+  }
   const email = typeof body?.email === 'boolean' ? body.email : undefined
   const push = typeof body?.push === 'boolean' ? body.push : undefined
-  if (email === undefined && push === undefined) refuse('invalid_request')
+  const departments = readAlertDepartments(body?.alertDepartments)
+  if (departments === null) refuse('invalid_request')
+  if (email === undefined && push === undefined && departments === undefined) {
+    refuse('invalid_request')
+  }
 
   // Turning a channel OFF is always allowed (even during an outage); turning one ON needs it ready.
   if (email || push) {
@@ -81,6 +94,7 @@ export async function writeBankosAlertPrefs(event: H3Event): Promise<BankosAlert
     set.notifyPush = push
     set.notify = push
   }
+  if (departments !== undefined) set.alertDepartments = departments
   const current = await BankosUserCardsModel.findOne({ uid }).select({ unsubscribeToken: 1 }).lean()
   if (email && !current?.unsubscribeToken) set.unsubscribeToken = randomBytes(32).toString('hex')
 

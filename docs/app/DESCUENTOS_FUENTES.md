@@ -25,7 +25,7 @@ El app **nunca** le pide nada a Tengui por pedido: lee el snapshot que el job ya
 |---|---|---|
 | `/api/bankos/discounts`, `/cerca`, `/brands`, `/analysis`, `/marca/<slug>`, `/location/<id>` | `getDiscountCatalog()` | es la cobertura que ve la gente |
 | qué marcas tienen página y con qué slug; sitemap; `/api/stores/<slug>` | Bankos solo | ver «Páginas» |
-| tarea `bankos:alerts` | `getRawCatalog()` | su libro sólo conoce pares de Bankos: con el catálogo fusionado avisaría 1.400 «descuentos nuevos» el primer día. Cambia cuando el libro pase a ofertas activas con huella |
+| tarea `bankos:alerts` | `getDiscountCatalog()` | avisa de lo que ve la gente; desde el 19/12/2026 lleva un libro de ofertas activas con huella (ver «Alertas») |
 
 ## Reglas de la fusión
 
@@ -61,6 +61,62 @@ El app **nunca** le pide nada a Tengui por pedido: lee el snapshot que el job ya
 10. **Texto para las pantallas que leen la forma de Bankos.** Un par que sólo publica Tengui recibe
     `creditDescription`/`debitDescription` armados de sus datos: el titular si ya dice el número; si
     no, el número adelante; con varios niveles, «Hasta N% de descuento según la tarjeta».
+
+## Alertas
+
+La tarea diaria `bankos:alerts` (`app/server/tasks/bankos/alerts.ts`; las decisiones, puras, en
+`app/utils/bankosAlerts.ts`) avisa por correo y notificación de tres cosas: un descuento **nuevo**,
+uno que **cambió** (porcentaje, productos, condiciones, días o vigencia) y uno que **volvió**. Un
+descuento que se va queda inactivo en el libro, sin aviso.
+
+- **Identidad: un id por beneficio, nunca dos.** Un par emisor+marca con ofertas de Tengui se sigue
+  por ESAS ofertas, una por id (`<emisor>~<marca>~<id de la oferta>`); el texto de Bankos del mismo
+  par no es un segundo id, así que el mismo beneficio visto por las dos fuentes no se avisa dos
+  veces. Un par sin ofertas se sigue por el texto de Bankos, uno por tipo de tarjeta
+  (`<emisor>~<marca>~bankos~c|d`).
+- **Huella.** De una oferta: porcentaje, extra, productos, tipo de tarjeta, días (y si están
+  confirmados), alta, fin, condiciones (como conjunto: espacios, mayúsculas y orden no son un cambio)
+  y alcance. Del texto de Bankos: el texto (sin mayúsculas, tildes ni puntuación: una frase
+  retocada no es una novedad) y sus días. A→B→A son dos cambios y se avisan los dos.
+  El id de una oferta de Tengui sin id nativo incluye su porcentaje: si el porcentaje cambia, se
+  avisa como «nuevo», no como «cambió».
+- **El libro** (`bankosalertstate`, `key: 'offers-v2'`) guarda cada id con su última huella, si
+  está activo y el último día que lo estuvo. Los inactivos se guardan 180 días (y 20.000 como
+  mucho), para reconocer una vuelta. Es una lista, no un mapa: los ids pueden tener puntos. El libro
+  viejo de pares (`key: 'latest'`) quedó como estaba.
+- **La primera corrida siembra en silencio**: sin libro, escribe todo lo activo y no avisa a nadie.
+  Si se sembró sin Tengui, la primera vez que Tengui aparece sus pares también se siembran en
+  silencio (`kinguiSeeded`).
+- **Cambio de fuente = mismo beneficio.** Un par que pasa del texto de Bankos a ofertas de Tengui
+  (o al revés) se vuelve a sembrar en silencio.
+- **Una caída no es una novedad.** Sin Bankos (o con su mitad vacía) la corrida no escribe nada.
+  Sin Tengui (estado distinto de `ok`/`stale`, o ningún par con ofertas), los pares que el libro
+  sigue por Tengui quedan intactos: ni se inactivan ni pasan a Bankos, y la vuelta de Tengui no
+  avisa nada. Si lo activo de hoy es menos del 60 % de lo activo del libro (sobre los pares que se
+  comparan), la corrida no escribe y lo dice en su resultado. **Lo que venció por fecha no cuenta
+  como caída**: el libro guarda el fin de cada oferta (`ends`) y una oferta que se va después de
+  ese día se fue cuando tenía que irse. Medido el 19/12/2026: 1.715 de las 3.471 ofertas de la
+  fuente terminan el 31/12; sin esa regla el 1 de enero la corrida saldría flaca, no escribiría, y
+  al día siguiente otra vez, para siempre.
+- **Lo que este libro no sigue.** En un par con ofertas de Tengui el texto de Bankos no tiene id:
+  si Bankos publica ahí un medio de pago que Tengui no trae, sus cambios no se avisan. Es el precio
+  de no avisar dos veces el mismo beneficio.
+- **Uno por par.** Cada persona recibe a lo sumo una línea por emisor+marca y por corrida, con el
+  evento más fuerte (nuevo > volvió > cambió), aunque se hayan movido varias ofertas del par. Una
+  oferta de crédito va a quien tiene la de crédito de ese emisor, una de débito a quien tiene la de
+  débito, y una sin tipo confirmado a quien tenga cualquiera de las dos, con la aclaración «sin
+  confirmar si es con crédito o débito». Los textos que se envían son los de la fuente; ninguno dice
+  «todos los días».
+- **Departamentos.** La preferencia `alertDepartments` (vacía = todo Uruguay, lo que tiene toda
+  cuenta vieja) se elige en el diálogo de avisos. Un beneficio entra si alguno de los locales donde
+  aplica (los de su alcance, `onlyLocationIds`/`locationIds`, o si no todos los de la marca) cae en
+  un departamento elegido. El departamento de un local sale de su dirección («…, Departamento de
+  X», los de Tengui) o, si no, de su coordenada (`app/utils/alertDepartments.ts`: caja del
+  departamento + capital más cercana, una aproximación). Una marca sin ningún local ubicado no está
+  atada a un lugar y le llega a todos; un local cuyo departamento no se puede saber, o un alcance
+  que no se pudo ubicar, no cuenta para un filtro.
+- Se conservan los canales, los enlaces de baja, la agrupación por emisor, los topes por mensaje y
+  la corrida única por día del clúster. El libro se escribe ANTES de enviar.
 
 ## Estado de cada fuente
 
@@ -103,7 +159,8 @@ La fusión tarda ~150 ms y se hace una vez por catálogo de Bankos, por snapshot
 ## Pruebas
 
 `app/tests/unit/discountCatalog.test.ts` (la fusión), `discountCatalogServer.test.ts` (cargador,
-listas por local, páginas de marca) y `kinguiCatalog.test.ts` (el snapshot y su estado).
+listas por local, páginas de marca), `kinguiCatalog.test.ts` (el snapshot y su estado),
+`bankosAlertsLedger.test.ts` y `alertDepartments.test.ts` (las alertas).
 
 ## Qué es cada comercio nuevo (`currency-bankos-brands`)
 

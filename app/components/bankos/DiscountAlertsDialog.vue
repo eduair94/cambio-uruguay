@@ -47,8 +47,9 @@
         />
         <VCardText>
           <p class="mb-4">
-            Una vez por día revisamos el catálogo. Si aparece un comercio nuevo con descuento para
-            alguna de tus tarjetas, te avisamos con el nombre del comercio y el descuento.
+            Una vez por día revisamos el catálogo. Si aparece un descuento nuevo para alguna de tus
+            tarjetas, si cambia uno que ya estaba o si vuelve uno que se había ido, te avisamos con
+            el nombre del comercio y el descuento.
           </p>
 
           <VAlert v-if="!cardCount" type="info" class="mb-4">
@@ -132,6 +133,21 @@
                   </template>
                 </VSwitch>
                 <p v-if="pushHint" class="text-caption mb-2">{{ pushHint }}</p>
+
+                <!-- Where: the discount has to apply at a store in a chosen department. -->
+                <VSelect
+                  :model-value="prefs.alertDepartments ?? []"
+                  :items="departmentOptions"
+                  label="Departamentos"
+                  hint="Sin elegir: todo Uruguay"
+                  persistent-hint
+                  multiple
+                  chips
+                  closable-chips
+                  class="mt-4"
+                  data-cta="bankos-alerts-departments"
+                  @update:model-value="setDepartments"
+                />
                 <!-- Quiet save state instead of a spinner inside the switch: the switch already
                      moved, this only confirms it stuck. -->
                 <p
@@ -159,6 +175,9 @@
 </template>
 
 <script setup lang="ts">
+import { UY_DEPARTMENT_NAMES, sanitizeAlertDepartments } from '~/utils/alertDepartments'
+import { listInSpanish } from '~/utils/casaCoverage'
+
 defineProps<{
   /** How many cards the visitor has marked: alerts follow their issuers. */
   cardCount: number
@@ -168,6 +187,8 @@ interface Prefs {
   email: boolean
   push: boolean
   cards: number
+  /** Departments the alerts are limited to; empty = all of Uruguay. */
+  alertDepartments?: string[]
   capabilities: {
     accountEligible: boolean
     email: string | null
@@ -188,13 +209,16 @@ const triggerId = useId()
 const open = ref(false)
 const prefs = ref<Prefs | null>(null)
 const loading = ref(false)
-/** Writes in flight. Never disables a switch: each channel's writes queue in order. */
+/** Writes in flight. Never disables a control: each field's writes queue in order. */
 const savingCount = ref(0)
-const queues: Record<'email' | 'push', Promise<unknown>> = {
+type Field = 'email' | 'push' | 'alertDepartments'
+const queues: Record<Field, Promise<unknown>> = {
   email: Promise.resolve(),
   push: Promise.resolve(),
+  alertDepartments: Promise.resolve(),
 }
-const latest: Record<'email' | 'push', number> = { email: 0, push: 0 }
+const latest: Record<Field, number> = { email: 0, push: 0, alertDepartments: 0 }
+const departmentOptions = [...UY_DEPARTMENT_NAMES]
 const verifying = ref(false)
 const error = ref('')
 const saved = ref('')
@@ -248,7 +272,9 @@ function errorCode(cause: unknown): string {
   return c?.data?.data?.code || c?.data?.code || c?.data?.statusMessage || ''
 }
 
-async function call(method: 'GET' | 'PUT', body?: Record<string, boolean>): Promise<Prefs> {
+type PrefsBody = { email?: boolean; push?: boolean; alertDepartments?: string[] }
+
+async function call(method: 'GET' | 'PUT', body?: PrefsBody): Promise<Prefs> {
   const token = await auth.getToken()
   if (!token) throw Object.assign(new Error('auth'), { data: { code: 'auth_required' } })
   return $fetch<Prefs>('/api/me/bankos-alerts', {
@@ -317,11 +343,8 @@ async function setChannel(channel: 'email' | 'push', value: boolean) {
     }
   }
 
-  savingCount.value++
-  const write = queues[channel].then(() => call('PUT', { [channel]: value }))
-  queues[channel] = write.catch(() => {})
   try {
-    const stored = await write
+    const stored = await write(channel, { [channel]: value })
     if (ticket !== latest[channel]) return
     prefs.value = stored
     if (stored[channel] !== value) {
@@ -339,8 +362,46 @@ async function setChannel(channel: 'email' | 'push', value: boolean) {
     if (ticket !== latest[channel]) return
     if (prefs.value) prefs.value = { ...prefs.value, [channel]: before }
     error.value = ERRORS[errorCode(cause)] || 'No pudimos guardar el cambio. Probá de nuevo.'
+  }
+}
+
+/** One PUT, queued behind the previous write of the same field so they land in order. */
+async function write(field: Field, body: PrefsBody): Promise<Prefs> {
+  savingCount.value++
+  const request = queues[field].then(() => call('PUT', body))
+  queues[field] = request.catch(() => {})
+  try {
+    return await request
   } finally {
     savingCount.value--
+  }
+}
+
+/** Same optimistic flow as the switches: the chips change at once, a failure puts them back. */
+async function setDepartments(value: unknown) {
+  if (!prefs.value) return
+  error.value = ''
+  saved.value = ''
+  const chosen = sanitizeAlertDepartments(value)
+  const before = prefs.value.alertDepartments ?? []
+  prefs.value = { ...prefs.value, alertDepartments: chosen }
+  const ticket = ++latest.alertDepartments
+  try {
+    const stored = await write('alertDepartments', { alertDepartments: chosen })
+    if (ticket !== latest.alertDepartments) return
+    prefs.value = stored
+    const kept = stored.alertDepartments ?? []
+    if (kept.join('|') !== chosen.join('|')) {
+      error.value = 'No se guardó el cambio. Probá de nuevo.'
+      return
+    }
+    saved.value = kept.length
+      ? `Sólo descuentos en ${listInSpanish(kept)}.`
+      : 'Descuentos de todo Uruguay.'
+  } catch (cause) {
+    if (ticket !== latest.alertDepartments) return
+    if (prefs.value) prefs.value = { ...prefs.value, alertDepartments: before }
+    error.value = ERRORS[errorCode(cause)] || 'No pudimos guardar el cambio. Probá de nuevo.'
   }
 }
 

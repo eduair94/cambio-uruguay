@@ -156,8 +156,8 @@ const merged = new WeakMap<object, { stamp: string; data: RawData; stats: MergeS
 
 /**
  * El catálogo de descuentos con las dos fuentes. Es lo que leen el mapa, las listas, las marcas,
- * los locales y el análisis. {@link getRawCatalog} sigue devolviendo Bankos solo, para quien lo
- * necesita así (los avisos de descuentos nuevos comparan contra un libro que sólo conoce Bankos).
+ * los locales, el análisis y los avisos de descuentos (`bankos:alerts`). {@link getRawCatalog}
+ * sigue devolviendo Bankos solo, para quien lo necesita así (qué marcas tienen página y el sitemap).
  *
  * Una fuente caída no tapa a la otra: sin Tengui la salida es el objeto de Bankos tal cual; sin
  * Bankos queda lo que publica Tengui, y `sources` dice cuál falta.
