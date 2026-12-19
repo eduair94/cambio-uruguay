@@ -120,7 +120,11 @@ test('the chosen product sets the number, hides what asks for another card, and 
   await expect(row(page, 'Café del Centro').locator('.comercio-pct__value')).toHaveText('15%')
 
   // «Mayor descuento» ordena por el número de SU tarjeta.
-  await page.getByRole('combobox', { name: 'Ordenar' }).click()
+  // El texto elegido tapa al input del VSelect: se abre desde el campo.
+  await page
+    .locator('.v-select', { has: page.getByRole('combobox', { name: 'Ordenar' }) })
+    .locator('.v-field')
+    .click()
   await page.getByRole('option', { name: 'Mayor descuento' }).click()
   await expect(page.locator('.comercios-lista .v-list-item').first()).toContainText(
     'Parrilla del Este'
@@ -168,7 +172,10 @@ test('phone: the product row and the list fit without sideways scroll', async ({
     await page.screenshot({ path: test.info().outputPath('exact-phone-dark-list.png') })
     await page.locator('.view-toggle').getByRole('button', { name: 'Mapa' }).click()
     await page.locator('.locations-map').scrollIntoViewIfNeeded()
-    await page.waitForTimeout(1500)
+    await expect(page.locator('.locations-map .map-pill__text').first()).toBeVisible({
+      timeout: 20_000,
+    })
+    await page.waitForTimeout(800)
     await page.screenshot({ path: test.info().outputPath('exact-phone-dark-map.png') })
   }
 })

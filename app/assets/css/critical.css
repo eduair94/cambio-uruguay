@@ -531,6 +531,15 @@ button:focus-visible,
   .v-chip--size-x-small {
     font-size: var(--cu-font-label);
   }
+
+  /* A filled chip is a chosen one. Selected, hovered and focused at once (the moment after the
+     click that chose it), Vuetify lays its state overlay in the LABEL colour over the fill: a
+     primary chip with a white label washed to a pale blue the label could not be read on. Seen
+     and patched per page on /guias (2026-12-03) and the topic nav, then again on the card
+     products of /descuentos-con-tarjeta-uruguay (2026-12-18): it lives here now. */
+  .v-chip--variant-flat .v-chip__overlay {
+    opacity: 0;
+  }
 }
 
 /* The site's card is 12px (DESIGN.md, «Shapes»), and Vuetify's is 4px with no 12px step on its
