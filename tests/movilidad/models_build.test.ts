@@ -162,6 +162,22 @@ describe("buildModels", () => {
   });
 });
 
+describe("modelos con un solo aviso", () => {
+  it("no se publican, pero vuelven como retirados con la ficha del aviso que queda", () => {
+    const { models, singles, slugByListing } = buildModels(
+      [row({ specs: specs({ rangeKm: 50 }) }), row({ title: "Monopatin Xiaomi Electric Scooter 6 Lite" })],
+      TODAY,
+      NOW
+    );
+    expect(models).toHaveLength(0);
+    expect(slugByListing.size).toBe(0);
+    expect(singles.map((single) => single.slug).sort()).toEqual(["xiaomi-6-lite", "xiaomi-6-pro"]);
+    const pro = singles.find((single) => single.slug === "xiaomi-6-pro")!;
+    expect(pro).toMatchObject({ retired: true, indexable: false, listings: 1 });
+    expect(pro.specs.values.rangeKm).toBe(50);
+  });
+});
+
 describe("mergeHistory", () => {
   const point = (day: string) => ({ day, newMin: 1, newMedian: 2, n: 3 });
   it("reemplaza el punto de hoy y guarda el resto", () => {

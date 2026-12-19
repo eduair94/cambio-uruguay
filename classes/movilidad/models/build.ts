@@ -254,7 +254,7 @@ export function buildModels(
   today: string,
   generatedAt: string,
   category: MovilidadSpecCategory = MONOPATIN_CATEGORY
-): { models: MovilidadModelDoc[]; slugByListing: Map<string, string> } {
+): { models: MovilidadModelDoc[]; singles: MovilidadModelDoc[]; slugByListing: Map<string, string> } {
   const identified = unifyByCatalog(
     rows
       .filter((row) => !row.suspect && row.source !== "facebook" && row.priceUyu > 0)
@@ -267,11 +267,12 @@ export function buildModels(
           fichaModel: row.fichaModel,
           source: row.source,
           category,
+          condition: row.condition,
         }),
       }))
   );
 
-  const groups = new Map<string, { identity: ModelIdentity; rows: ModelRow[] }>();
+  const groups = new Map<string, { identity: ModelIdentity; rows: IdentifiedRow[] }>();
   for (const row of identified) {
     if (!row.identity) continue;
     const group = groups.get(row.identity.key) ?? { identity: row.identity, rows: [] };
@@ -280,48 +281,69 @@ export function buildModels(
   }
 
   const models: MovilidadModelDoc[] = [];
+  const singles: MovilidadModelDoc[] = [];
   const slugByListing = new Map<string, string>();
   for (const [slug, { identity, rows: members }] of groups) {
     // Un slug que la página rechazaría sería un enlace a un 404 en la tabla, el asesor y el sitemap.
-    if (members.length < MODEL_MIN_LISTINGS || !MODEL_SLUG_RE.test(slug)) continue;
-    const offers = members.map(toOffer).sort((a, b) => a.priceUyu - b.priceUyu || a.listingId.localeCompare(b.listingId));
-    const fresh = offers.filter((offer) => offer.condition === "new");
-    const used = offers.filter((offer) => offer.condition === "used");
-    const specs = consensus(members);
-    const numericSpecs = NUMERIC.filter((field) => specs.values[field] !== null).length;
-    const sellers = new Set(members.map((row) => row.sellerKey)).size;
-    const image = [...fresh, ...used].find((offer) => offer.image)?.image ?? null;
-    // La forma más repetida de la marca entre sus avisos: el primero de la base cambia entre corridas, y
-    // con él el H1 y el título ("XIAOMI Electric Scooter" si una tienda Fenicio venía primero).
-    const brandLabel = mode(identified.filter((row) => row.identity?.key === slug).map((row) => row.identity!.brandLabel));
-    models.push({
-      slug,
-      category,
-      name: `${brandLabel} ${identity.label}`,
-      brandKey: identity.brandKey,
-      brandLabel,
-      modelLabel: identity.label,
-      variant: mode(members.map((row) => row.variant)),
-      image,
-      offers: offers.slice(0, MODEL_OFFERS_MAX),
-      newBand: band(fresh),
-      usedBand: band(used),
-      specs,
-      fichas: members.filter((row) => row.specs && Object.values(row.specs.from).some((s) => s !== "titulo")).length,
-      listings: members.length,
-      sellers,
-      indexable: sellers >= MODEL_INDEXABLE_SELLERS && numericSpecs >= MODEL_INDEXABLE_SPECS,
-      retired: false,
-      firstSeen: members.map((row) => row.firstSeen ?? today).sort()[0]!,
-      lastSeen: today,
-      generatedAt,
-      history: [],
-    });
+    if (!MODEL_SLUG_RE.test(slug)) continue;
+    const doc = modelDoc(slug, identity, members, today, generatedAt, category);
+    if (members.length < MODEL_MIN_LISTINGS) {
+      // No se publica, pero si su página ya existe (retirada) se refresca con el aviso que queda.
+      if (members.length === 1) singles.push({ ...doc, indexable: false, retired: true });
+      continue;
+    }
+    models.push(doc);
     for (const member of members) slugByListing.set(member.listingId, slug);
   }
 
   models.sort((a, b) => b.sellers - a.sellers || b.listings - a.listings || a.slug.localeCompare(b.slug));
-  return { models, slugByListing };
+  return { models, singles, slugByListing };
+}
+
+type IdentifiedRow = ModelRow & { identity: ModelIdentity | null };
+
+/** El documento de un modelo con sus avisos: el mismo para uno publicado y para uno retirado. */
+function modelDoc(
+  slug: string,
+  identity: ModelIdentity,
+  members: IdentifiedRow[],
+  today: string,
+  generatedAt: string,
+  category: MovilidadSpecCategory
+): MovilidadModelDoc {
+  const offers = members.map(toOffer).sort((a, b) => a.priceUyu - b.priceUyu || a.listingId.localeCompare(b.listingId));
+  const fresh = offers.filter((offer) => offer.condition === "new");
+  const used = offers.filter((offer) => offer.condition === "used");
+  const specs = consensus(members);
+  const numericSpecs = NUMERIC.filter((field) => specs.values[field] !== null).length;
+  const sellers = new Set(members.map((row) => row.sellerKey)).size;
+  const image = [...fresh, ...used].find((offer) => offer.image)?.image ?? null;
+  // La forma más repetida de la marca entre sus avisos: el primero de la base cambia entre corridas, y
+  // con él el H1 y el título ("XIAOMI Electric Scooter" si una tienda Fenicio venía primero).
+  const brandLabel = mode(members.map((row) => row.identity!.brandLabel));
+  return {
+    slug,
+    category,
+    name: `${brandLabel} ${identity.label}`,
+    brandKey: identity.brandKey,
+    brandLabel,
+    modelLabel: identity.label,
+    variant: mode(members.map((row) => row.variant)),
+    image,
+    offers: offers.slice(0, MODEL_OFFERS_MAX),
+    newBand: band(fresh),
+    usedBand: band(used),
+    specs,
+    fichas: members.filter((row) => row.specs && Object.values(row.specs.from).some((s) => s !== "titulo")).length,
+    listings: members.length,
+    sellers,
+    indexable: sellers >= MODEL_INDEXABLE_SELLERS && numericSpecs >= MODEL_INDEXABLE_SPECS,
+    retired: false,
+    firstSeen: members.map((row) => row.firstSeen ?? today).sort()[0]!,
+    lastSeen: today,
+    generatedAt,
+    history: [],
+  };
 }
 
 /** La serie del modelo: un punto por día con el precio nuevo, el de hoy reemplazado, tope 400. */
