@@ -911,6 +911,20 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Tope y vigencia de los descuentos de /descuentos-con-tarjeta-uruguay, leídos de la página
+      // OFICIAL de beneficios de cada banco (classes/bankbenefits/; hoy Scotiabank: una página HTML,
+      // un pedido más su robots.txt). Bankos no trae ninguno de los dos datos. Cruza por nombre
+      // igual con el snapshot de currency-bankos (ninguna llamada a Bankos) y escribe APP DB
+      // `bankbenefitsnapshots`. 08:41 UTC: ocho minutos después de currency-bankos, para cruzar
+      // contra el catálogo del día.
+      name: "currency-bank-benefits",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_bank_benefits.js",
+      cron_restart: "41 8 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Qué es cada comercio de /descuentos-con-tarjeta-uruguay: una línea, descripción, etiquetas,
       // sitio, Instagram y fotos del sitio propio, preguntado a Gemini CON búsqueda de Google y
       // aceptado sólo si las fuentes nombran a la marca (classes/bankosbrands/). Lee la lista del
