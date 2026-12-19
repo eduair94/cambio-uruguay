@@ -45,6 +45,11 @@
         {{ price.main }}
         <span v-if="price.usd" class="cc-card__usd">({{ price.usd }})</span>
       </p>
+      <!-- Marketplace dice pesos por defecto: cuando el monto sólo cierra en dólares el backend lo
+           lee en dólares (classes/retail/fbCurrency.ts) y la tarjeta no lo esconde. -->
+      <p v-if="listing.currencyInferred" class="cu-listing-card__meta">
+        {{ EQUIPAR_CURRENCY_INFERRED_NOTE }}
+      </p>
       <p v-if="price.before" class="cc-card__before" data-testid="cc-discount">
         Antes <s>{{ price.before }}</s>
         <span v-if="listing.discountPct"> · {{ listing.discountPct }} % menos</span>
@@ -71,6 +76,7 @@ import {
   cortacespedSpecChips,
   type CortacespedPublicListing,
 } from '~/utils/cortacesped'
+import { EQUIPAR_CURRENCY_INFERRED_NOTE } from '~/utils/equiparProductos'
 
 const props = withDefaults(
   defineProps<{

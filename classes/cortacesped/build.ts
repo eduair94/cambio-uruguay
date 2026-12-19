@@ -89,7 +89,8 @@ export function enrichCortacespedRow(
 export function summaryOf(rows: readonly CortacespedListingRow[]): CortacespedSummaryRow[] {
   const groups = new Map<string, CortacespedListingRow[]>();
   for (const row of rows) {
-    if (row.suspect) continue;
+    // A deduced currency never counts toward a price band (classes/retail/fbCurrency.ts).
+    if (row.suspect || row.currencyInferred) continue;
     const key = `${row.kind}|${row.variant}`;
     const list = groups.get(key);
     if (list) list.push(row);
