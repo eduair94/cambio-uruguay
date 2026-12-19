@@ -2725,5 +2725,62 @@
   },
   "frozenFilter": {
     "label": "Hide frozen prices"
+  },
+  "advancedGuide": {
+    "start": "Guided tour (1 min)",
+    "title": "Everything you can do with the advanced comparison",
+    "intro": "The table brings together the rates of more than 40 exchange houses and banks and sorts them for your operation. This is what you can adjust:",
+    "allDepartments": "Whole country",
+    "swapCurrencies": "Swap currencies",
+    "resetFilters": "Reset filters",
+    "undoDistances": "Remove distances",
+    "welcome": {
+      "title": "The advanced comparison",
+      "desc": "A one-minute walk through every control of the table. Close it whenever you like."
+    },
+    "panel": {
+      "title": "Today's best, at a glance",
+      "desc": "The best buy and sell rates for the dollar, euro, real and Argentine peso across every house, and how the dollar moved these days."
+    },
+    "operation": {
+      "title": "Buying or selling?",
+      "desc": "When you buy, the table sorts by the lowest selling price; when you sell, by the highest buying price."
+    },
+    "amount": {
+      "title": "How much",
+      "desc": "Type the amount and every row tells you what you pay or get at that house. The arrows swap both currencies. If a bank pays better for your amount, the table already uses that rate and tells you."
+    },
+    "currencies": {
+      "title": "Any currency pair",
+      "desc": "Not only against pesos: pick, say, euros against dollars and we compute the cross rate from each house's quotes."
+    },
+    "departments": {
+      "title": "One or more departments",
+      "desc": "Keep only the houses with a branch in the departments you pick. You can choose several; with none, you see the whole country."
+    },
+    "distances": {
+      "title": "Closest to you",
+      "desc": "\"Distances\" uses your location or an address to show how many kilometres away each house's nearest branch is, with an optional radius. The button next to it undoes it."
+    },
+    "houses": {
+      "title": "Compare specific houses",
+      "desc": "Search one or more houses by name to see only those."
+    },
+    "date": {
+      "title": "Another day",
+      "desc": "Pick a past date to see that day's rates. The circular arrow goes back to today."
+    },
+    "hide": {
+      "title": "What to hide",
+      "desc": "Interbank rates, which you cannot trade at a counter, are hidden by default. You can also hide rates that require a condition, such as being a client or using the bank's app."
+    },
+    "table": {
+      "title": "The table",
+      "desc": "Rank is the position by price and \"Dif (%)\" the gap between that house's buy and sell. Each row has the website, branches, BCU registry and history; the star saves it to your favourites."
+    },
+    "share": {
+      "title": "Save or share your search",
+      "desc": "The page address keeps all your filters: copy it to come back to the same search or send it to someone."
+    }
   }
 }

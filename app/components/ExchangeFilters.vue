@@ -2,7 +2,7 @@
   <div>
     <!-- Exchange House and Date Search -->
     <VRow class="mb-4">
-      <VCol cols="12" md="6">
+      <VCol cols="12" md="6" data-tour="adv-houses">
         <VAutocomplete
           density="default"
           :model-value="selectedExchangeHouse"
@@ -23,7 +23,7 @@
           @click:clear="$emit('clearExchangeHouseFilter')"
         />
       </VCol>
-      <VCol cols="12" md="6">
+      <VCol cols="12" md="6" data-tour="adv-date">
         <div class="d-flex align-center ga-2">
           <VMenu
             :model-value="datePickerMenu"
@@ -47,7 +47,6 @@
             <VDatePicker :model-value="selectedDate" @update:model-value="handleDateChange" />
           </VMenu>
           <VBtn
-            class="primary"
             icon
             variant="text"
             color="primary"
@@ -63,17 +62,17 @@
 
     <!-- Currency and Amount Controls -->
     <VRow class="mb-4">
-      <VCol cols="12" md="6" lg="2">
+      <VCol cols="12" md="6" lg="2" data-tour="adv-operation">
         <VRadioGroup
           :model-value="wantTo"
           hide-details
           @update:model-value="$emit('update:wantTo', $event ? $event : '')"
         >
-          <VRadio color="blue darken-2" :label="$t('wantToSell')" value="sell" />
-          <VRadio color="blue darken-2" :label="$t('wantToBuy')" value="buy" />
+          <VRadio color="primary" :label="$t('wantToSell')" value="sell" />
+          <VRadio color="primary" :label="$t('wantToBuy')" value="buy" />
         </VRadioGroup>
       </VCol>
-      <VCol cols="12" md="6" lg="2">
+      <VCol cols="12" md="6" lg="2" data-tour="adv-amount">
         <VTextField
           density="default"
           class="d-flex align-center amount_input"
@@ -85,13 +84,20 @@
           @update:model-value="$emit('update:amount', $event)"
         >
           <template #append>
-            <VBtn size="small" icon color="primary" @click="changeCode(code, codeWith)">
-              <VIcon>mdi-cached</VIcon>
+            <VBtn
+              size="small"
+              icon
+              color="primary"
+              :title="$t('advancedGuide.swapCurrencies')"
+              :aria-label="$t('advancedGuide.swapCurrencies')"
+              @click="changeCode(code, codeWith)"
+            >
+              <VIcon>mdi-swap-vertical</VIcon>
             </VBtn>
           </template>
         </VTextField>
       </VCol>
-      <VCol cols="12" md="6" lg="3">
+      <VCol cols="12" md="6" lg="3" data-tour="adv-currencies">
         <VSelect
           density="default"
           :model-value="code"
@@ -136,25 +142,28 @@
           </template>
         </VSelect>
       </VCol>
-      <VCol cols="12" md="6" lg="3">
+      <VCol cols="12" md="6" lg="3" data-tour="adv-departments">
+        <!-- Varios a la vez (2026-12-18): vacío = todo el país. Una casa entra si tiene sucursal en
+             CUALQUIERA de los marcados (avanzado.vue, updateTable). -->
         <VSelect
           density="default"
-          :model-value="location"
+          :model-value="departments"
           hide-details
           variant="underlined"
           :items="formattedLocations"
+          item-title="text"
+          item-value="value"
           :label="$t('departments')"
-          @update:model-value="$emit('update:location', $event)"
-        >
-          <template #selection="{ internalItem: item }">
-            <span>{{ capitalize(item.value) }}</span>
-          </template>
-          <template #item="{ internalItem: item, props: itemProps }">
-            <VListItem v-bind="itemProps" :title="capitalize(item.raw.value)" />
-          </template>
-        </VSelect>
+          :placeholder="$t('advancedGuide.allDepartments')"
+          persistent-placeholder
+          multiple
+          chips
+          closable-chips
+          clearable
+          @update:model-value="$emit('update:departments', $event ?? [])"
+        />
       </VCol>
-      <VCol cols="12" md="6" lg="2">
+      <VCol cols="12" md="6" lg="2" data-tour="adv-distances">
         <div class="mt-lg-3 d-flex flex-wrap ga-2">
           <div>
             <LocationPopup
@@ -163,19 +172,21 @@
             />
           </div>
           <VBtn
-            :aria-label="$t('deshacerCargaDistancias')"
-            :disabled="!latitude"
-            color="blue-darken-3"
+            v-if="latitude"
+            variant="tonal"
+            prepend-icon="mdi-undo"
+            class="text-none"
             @click="$emit('undoDistances')"
           >
-            <VIcon>mdi-undo</VIcon>
+            {{ $t('advancedGuide.undoDistances') }}
           </VBtn>
           <VBtn
-            :title="$t('resetFilters')"
-            color="orange-darken-3"
+            variant="text"
+            prepend-icon="mdi-restore"
+            class="text-none"
             @click="$emit('resetAllFilters')"
           >
-            <VIcon>mdi-restore</VIcon>
+            {{ $t('advancedGuide.resetFilters') }}
           </VBtn>
         </div>
       </VCol>
@@ -187,9 +198,9 @@
         <span>{{ getText() }}</span
         ><br />
         <VAlert
-          v-if="amount"
-          variant="flat"
-          class="bg-green-darken-4 mb-0 mt-3"
+          v-if="amount && savings"
+          variant="tonal"
+          class="mb-0 mt-3"
           type="success"
           density="compact"
         >
@@ -200,7 +211,7 @@
 
     <VRow class="mb-4">
       <VCol class="pt-0 mb-5" cols="12">
-        <div style="gap: 10px" class="d-flex flex-wrap">
+        <div class="d-flex flex-wrap ga-3" data-tour="adv-hide">
           <VCheckbox
             color="primary"
             :model-value="notInterBank"
@@ -234,7 +245,7 @@ interface Props {
   amount: number
   code: string
   codeWith: string
-  location: string
+  departments: string[]
   latitude: number
   longitude: number
   notInterBank: boolean
@@ -259,7 +270,7 @@ const emit = defineEmits<{
   'update:amount': [value: string]
   'update:code': [value: string]
   'update:codeWith': [value: string]
-  'update:location': [value: string]
+  'update:departments': [value: string[]]
   geoLocationSuccess: [value: any]
   undoDistances: []
   resetAllFilters: []
@@ -311,41 +322,29 @@ const getTexts = (data: any) => {
   return t('codes.' + data.value)
 }
 
-const capitalize = (entry: string) => {
-  let str = entry
-  if (entry === 'TODOS') {
-    const tr: any = {
-      es: 'TODOS',
-      en: 'ALL',
-      pt: 'TODOS',
-    }
-    str = tr[locale.value] ?? 'TODOS'
-  }
-  return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase()
-}
-
 const getText = () => {
   if (!props.items.length) return ''
   const m = formatMoney(props.items[0].amount)
+  const amount = props.amount.toLocaleString(dateLocale(locale.value), { maximumFractionDigits: 2 })
   if (props.wantTo === 'buy') {
     const loc: any = {
-      es: `Comprar ${props.amount} ${props.code} te costará un total de ${m}.`,
-      en: `Buying ${props.amount} ${props.code} will cost you a total of ${m}.`,
-      pt: `Comprar ${props.amount} ${props.code} lhe custará um total de ${m}.`,
+      es: `Comprar ${amount} ${props.code} te costará un total de ${m}.`,
+      en: `Buying ${amount} ${props.code} will cost you a total of ${m}.`,
+      pt: `Comprar ${amount} ${props.code} lhe custará um total de ${m}.`,
     }
     return loc[locale.value] ?? loc.es
   } else {
     const loc: any = {
-      es: `Te darán ${m} por tus ${props.amount} ${props.code}.`,
-      en: `You will receive ${m} for your ${props.amount} ${props.code}.`,
-      pt: `Você receberá ${m} por seus ${props.amount} ${props.code}.`,
+      es: `Te darán ${m} por tus ${amount} ${props.code}.`,
+      en: `You will receive ${m} for your ${amount} ${props.code}.`,
+      pt: `Você receberá ${m} por seus ${amount} ${props.code}.`,
     }
     return loc[locale.value] ?? loc.es
   }
 }
 
 const formatMoney = (number: number) => {
-  return number.toLocaleString('es-ES', {
+  return number.toLocaleString(dateLocale(locale.value), {
     style: 'currency',
     currency: props.codeWith,
   })
@@ -357,7 +356,6 @@ const changeCode = (currentCode: string, currentCodeWith: string) => {
 }
 
 const updateSelectedExchangeHouse = (value: any[]) => {
-  console.log('Updating selected exchange house:', value)
   emit('update:selectedExchangeHouse', value)
 }
 

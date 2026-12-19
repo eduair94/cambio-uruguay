@@ -13,8 +13,14 @@
       <tbody>
         <tr v-for="c in currencies" :key="c">
           <td class="font-weight-medium" data-label="">{{ c }}</td>
-          <td class="text-right" :data-label="$t('panel.buy')">{{ fmt(bestBuy(c)) }}</td>
-          <td class="text-right" :data-label="$t('panel.sell')">{{ fmt(bestSell(c)) }}</td>
+          <td class="text-right" :data-label="$t('panel.buy')">
+            <VProgressCircular v-if="loading" indeterminate size="14" width="2" />
+            <template v-else>{{ fmt(bestBuy(c)) }}</template>
+          </td>
+          <td class="text-right" :data-label="$t('panel.sell')">
+            <VProgressCircular v-if="loading" indeterminate size="14" width="2" />
+            <template v-else>{{ fmt(bestSell(c)) }}</template>
+          </td>
           <td class="trend-col" :data-label="$t('panel.trend')">
             <Sparkline
               v-if="c === 'USD' && momentum.sparkline.length > 1"
@@ -33,10 +39,12 @@
 import { formatNumber } from '~/utils/format'
 import type { CurrencyCode } from '~/utils/currencyPages'
 
-const { bestBuy, bestSell } = useExchangeRates()
+const { bestBuy, bestSell, rows, pending } = useExchangeRates()
 const { momentum } = useDollarTrend()
 const currencies: CurrencyCode[] = ['USD', 'EUR', 'BRL', 'ARS']
-const fmt = (n: number | null) => (n !== null ? formatNumber(n) : '-')
+/** Mientras llega la primera lectura: una ruedita, no un «-» que parece «no hay cotización». */
+const loading = computed(() => pending.value && !rows.value?.length)
+const fmt = (n: number | null) => (n !== null ? formatNumber(n) : '—')
 </script>
 
 <style scoped>

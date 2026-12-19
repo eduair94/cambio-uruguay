@@ -1066,80 +1066,55 @@ const resultsAnnouncement = computed(() =>
   pending.value ? '' : `${fmt(items.value.length)} comercios con descuento con tus tarjetas`
 )
 
-const track = useTrack()
+const { startTour: runTour } = useGuidedTour()
 /**
  * The guided tour (driver.js, loaded on the first tap, like the home's SiteTour). It points only at
  * the controls on screen, so a visitor with no cards gets the short version.
  */
-async function startTour() {
-  if (!import.meta.client) return
-  const [{ driver }] = await Promise.all([
-    import('driver.js'),
-    import('driver.js/dist/driver.css'),
-    import('~/assets/css/cu-tour.css'),
+function startTour() {
+  runTour('descuentos', [
+    {
+      element: '[data-tour="cards"]',
+      title: 'Marcá tus tarjetas',
+      description:
+        'Tocá Débito o Crédito en cada banco que tengas. Quedan guardadas para la próxima vez.',
+    },
+    {
+      element: '[data-tour="results"]',
+      title: 'Tus comercios',
+      description: 'Cuántos comercios te hacen descuento con esas tarjetas. Tocá para ir a verlos.',
+    },
+    {
+      element: '[data-tour="near"]',
+      title: '¿Estás en la caja?',
+      description:
+        'Usa tu ubicación y te muestra sólo los comercios de esa cuadra con descuento para vos.',
+    },
+    {
+      element: '[data-tour="alerts"]',
+      title: 'Descuentos nuevos',
+      description:
+        'Te avisamos por correo o con una notificación cuando aparece un descuento para tus tarjetas.',
+    },
+    {
+      element: '[data-tour="filters"]',
+      title: 'Filtros rápidos',
+      description:
+        '«Hoy» deja sólo lo que aplica hoy, y la estrella de cada comercio lo guarda en tus favoritos.',
+    },
+    {
+      element: '[data-tour="view"]',
+      title: 'Mapa o lista',
+      description:
+        'Cambiá entre el mapa y la lista. En el mapa, dos dedos lo mueven y el botón de la esquina lo abre en pantalla completa.',
+    },
+    {
+      element: '[data-tour="map"]',
+      title: 'El mapa',
+      description:
+        'Cada punto es un local con descuento. Ctrl + rueda acerca, y el botón de la esquina lo abre en pantalla completa.',
+    },
   ])
-  const visible = (selector: string) => {
-    const el = document.querySelector<HTMLElement>(selector)
-    return Boolean(el && el.offsetParent !== null)
-  }
-  const step = (element: string, title: string, description: string) => ({
-    element,
-    popover: { title, description },
-  })
-  const candidate = [
-    step(
-      '[data-tour="cards"]',
-      'Marcá tus tarjetas',
-      'Tocá Débito o Crédito en cada banco que tengas. Quedan guardadas para la próxima vez.'
-    ),
-    step(
-      '[data-tour="results"]',
-      'Tus comercios',
-      'Cuántos comercios te hacen descuento con esas tarjetas. Tocá para ir a verlos.'
-    ),
-    step(
-      '[data-tour="near"]',
-      '¿Estás en la caja?',
-      'Usa tu ubicación y te muestra sólo los comercios de esa cuadra con descuento para vos.'
-    ),
-    step(
-      '[data-tour="alerts"]',
-      'Descuentos nuevos',
-      'Te avisamos por correo o con una notificación cuando aparece un descuento para tus tarjetas.'
-    ),
-    step(
-      '[data-tour="filters"]',
-      'Filtros rápidos',
-      '«Hoy» deja sólo lo que aplica hoy, y la estrella de cada comercio lo guarda en tus favoritos.'
-    ),
-    step(
-      '[data-tour="view"]',
-      'Mapa o lista',
-      'Cambiá entre el mapa y la lista. En el mapa, dos dedos lo mueven y el botón de la esquina lo abre en pantalla completa.'
-    ),
-    step(
-      '[data-tour="map"]',
-      'El mapa',
-      'Cada punto es un local con descuento. Ctrl + rueda acerca, y el botón de la esquina lo abre en pantalla completa.'
-    ),
-  ]
-  const steps = candidate.filter(s => visible(s.element))
-  const tour = driver({
-    showProgress: true,
-    allowClose: true,
-    overlayOpacity: 0.6,
-    stagePadding: 6,
-    stageRadius: 12,
-    popoverClass: 'cu-tour',
-    nextBtnText: 'Siguiente',
-    prevBtnText: 'Atrás',
-    doneBtnText: 'Listo',
-    progressText: '{{current}}/{{total}}',
-    steps,
-    onDestroyed: () => track('tour_end', { tour_trigger: 'descuentos' }),
-  })
-  tour.drive()
-  track('tour_start', { tour_trigger: 'descuentos', steps: steps.length })
 }
 
 function scrollToResults() {

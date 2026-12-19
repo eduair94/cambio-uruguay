@@ -2718,5 +2718,62 @@
   },
   "frozenFilter": {
     "label": "Ocultar preços congelados"
+  },
+  "advancedGuide": {
+    "start": "Tour guiado (1 min)",
+    "title": "Tudo o que você pode fazer com o comparador avançado",
+    "intro": "A tabela reúne as cotações de mais de 40 casas de câmbio e bancos e as ordena conforme a sua operação. Isto é o que você pode ajustar:",
+    "allDepartments": "Todo o país",
+    "swapCurrencies": "Inverter moedas",
+    "resetFilters": "Restaurar filtros",
+    "undoDistances": "Remover distâncias",
+    "welcome": {
+      "title": "O comparador avançado",
+      "desc": "Um passeio por cada controle da tabela, em um minuto. Feche quando quiser."
+    },
+    "panel": {
+      "title": "As melhores de hoje, num relance",
+      "desc": "A melhor compra e a melhor venda do dólar, do euro, do real e do peso argentino entre todas as casas, e como o dólar se moveu nos últimos dias."
+    },
+    "operation": {
+      "title": "Comprar ou vender?",
+      "desc": "Se você compra, a tabela ordena pelo menor preço de venda; se vende, pela maior compra."
+    },
+    "amount": {
+      "title": "Quanto",
+      "desc": "Digite o valor e cada linha mostra quanto você paga ou recebe naquela casa. As setas invertem as duas moedas. Se um banco paga melhor conforme o valor, a tabela já usa essa taxa e avisa."
+    },
+    "currencies": {
+      "title": "Qualquer par de moedas",
+      "desc": "Não só contra pesos: escolha, por exemplo, euros contra dólares e calculamos o câmbio cruzado com as cotações de cada casa."
+    },
+    "departments": {
+      "title": "Um ou vários departamentos",
+      "desc": "Deixa só as casas com agência nos departamentos que você marcar. Pode escolher mais de um; sem nenhum, vê o país inteiro."
+    },
+    "distances": {
+      "title": "O mais perto de você",
+      "desc": "«Distâncias» usa a sua localização ou um endereço para mostrar a quantos quilômetros fica a agência mais próxima de cada casa, com um raio opcional. O botão ao lado desfaz."
+    },
+    "houses": {
+      "title": "Compare casas específicas",
+      "desc": "Procure uma ou várias casas pelo nome para ver só essas."
+    },
+    "date": {
+      "title": "Outro dia",
+      "desc": "Escolha uma data passada para ver as cotações daquele dia. A seta circular volta para hoje."
+    },
+    "hide": {
+      "title": "O que ocultar",
+      "desc": "Ocultamos de início as cotações interbancárias, que não se operam no balcão. Você também pode ocultar as que exigem uma condição, como ser cliente ou usar o app do banco."
+    },
+    "table": {
+      "title": "A tabela",
+      "desc": "Rank é a posição por preço e «Dif (%)» a distância entre a compra e a venda daquela casa. Cada linha traz o site, as agências, o registro do BCU e o histórico; a estrela salva nos favoritos."
+    },
+    "share": {
+      "title": "Salve ou compartilhe a sua busca",
+      "desc": "O endereço da página guarda todos os seus filtros: copie para voltar à mesma busca ou enviar a alguém."
+    }
   }
 }

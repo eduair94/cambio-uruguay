@@ -40,6 +40,16 @@ describe('useExchangeRates acepta un filtro de monedas', () => {
   })
 })
 
+describe('un consumidor dentro de <ClientOnly> recibe las cotizaciones', () => {
+  it('el useAsyncData no declara `default`', () => {
+    // Nuxt 4.4 marca «success» sin pedir nada si al hidratar `data !== undefined`. Con
+    // `default: () => []` el panel de /avanzado y el «Dólar hoy» de la portada (los dos dentro de
+    // <ClientOnly>) quedaron en «- / -» (2026-12-18).
+    const options = composable.slice(composable.indexOf('useAsyncData<'))
+    expect(options.slice(0, options.indexOf('transform:'))).not.toMatch(/^\s*default:/m)
+  })
+})
+
 describe('/convertir pide sólo su moneda', () => {
   it('pasa el par de la conversión', () => {
     expect(pagina).toContain('useExchangeRates([foreign.value as CurrencyCode])')

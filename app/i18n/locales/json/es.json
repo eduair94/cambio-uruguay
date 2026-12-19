@@ -2736,5 +2736,62 @@
   },
   "frozenFilter": {
     "label": "Ocultar precios congelados"
+  },
+  "advancedGuide": {
+    "start": "Recorrido guiado (1 min)",
+    "title": "Todo lo que podés hacer con el comparador avanzado",
+    "intro": "La tabla reúne las cotizaciones de más de 40 casas de cambio y bancos y las ordena según tu operación. Esto es lo que podés ajustar:",
+    "allDepartments": "Todo el país",
+    "swapCurrencies": "Invertir monedas",
+    "resetFilters": "Restablecer filtros",
+    "undoDistances": "Quitar distancias",
+    "welcome": {
+      "title": "El comparador avanzado",
+      "desc": "Un recorrido por cada control de la tabla, en un minuto. Podés cerrarlo cuando quieras."
+    },
+    "panel": {
+      "title": "Las mejores de hoy, de un vistazo",
+      "desc": "La mejor compra y la mejor venta del dólar, el euro, el real y el peso argentino entre todas las casas, y cómo se movió el dólar estos días."
+    },
+    "operation": {
+      "title": "¿Comprás o vendés?",
+      "desc": "Si comprás, la tabla ordena por el precio de venta más bajo; si vendés, por la compra más alta."
+    },
+    "amount": {
+      "title": "Cuánto",
+      "desc": "Escribí el monto y cada fila te dice cuánto pagás o recibís en esa casa. Las flechas invierten las dos monedas. Si un banco paga mejor según el monto, la tabla ya usa esa tasa y te lo avisa."
+    },
+    "currencies": {
+      "title": "Cualquier par de monedas",
+      "desc": "No sólo contra pesos: elegí, por ejemplo, euros contra dólares y calculamos el cruce con las cotizaciones de cada casa."
+    },
+    "departments": {
+      "title": "Uno o varios departamentos",
+      "desc": "Deja sólo las casas con sucursal en los departamentos que marques. Podés elegir más de uno; sin ninguno, ves todo el país."
+    },
+    "distances": {
+      "title": "Lo más cerca tuyo",
+      "desc": "«Distancias» usa tu ubicación o una dirección para mostrar a cuántos kilómetros está la sucursal más cercana de cada casa, con un radio opcional. El botón de al lado lo deshace."
+    },
+    "houses": {
+      "title": "Compará casas puntuales",
+      "desc": "Buscá una o varias casas por nombre para ver sólo esas."
+    },
+    "date": {
+      "title": "Otro día",
+      "desc": "Elegí una fecha pasada para ver las cotizaciones de ese día. La flecha circular vuelve a hoy."
+    },
+    "hide": {
+      "title": "Qué no mostrar",
+      "desc": "Ocultamos de entrada las cotizaciones interbancarias, que no se operan en ventanilla. También podés ocultar las que piden una condición, como ser cliente u operar en la app del banco."
+    },
+    "table": {
+      "title": "La tabla",
+      "desc": "Rank es la posición por precio y «Dif (%)» la distancia entre la compra y la venta de esa casa. Cada fila trae el sitio web, las sucursales, el registro del BCU y el histórico; la estrella la guarda en tus favoritos."
+    },
+    "share": {
+      "title": "Guardá o compartí tu búsqueda",
+      "desc": "La dirección de la página guarda todos tus filtros: copiala para volver a la misma búsqueda o mandársela a alguien."
+    }
   }
 }

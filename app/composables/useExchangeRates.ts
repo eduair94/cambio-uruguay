@@ -40,7 +40,14 @@ export function useExchangeRates(codes?: readonly CurrencyCode[]) {
       return (res?.exchangeData ?? []) as ExchangeRate[]
     },
     {
-      default: () => [] as ExchangeRate[],
+      // SIN `default`, a propósito (2026-12-18). Nuxt 4.4 da por buena una lectura que hidrata con
+      // `data !== undefined` (asyncData.js: `fetchOnServer && isHydrating && data !== void 0` →
+      // status «success» sin pedir nada), y un `default: () => []` deja `data = []` desde el
+      // primer instante. Un consumidor dentro de <ClientOnly> monta mientras `isHydrating` sigue
+      // en true, su clave no está en el payload del servidor, y con el default nunca pedía las
+      // cotizaciones: el panel de /avanzado y el «Dólar hoy» de la portada mostraban «- / -» para
+      // siempre. Sin default, `data` arranca en undefined y Nuxt hace la lectura. Todo lector de
+      // `rows` ya usa `rows.value ?? []`. Lo vigila tests/unit/exchangeRatesFilter.test.ts.
       // El recorte va en `transform` y no en un computed: lo que se serializa en __NUXT_DATA__ es
       // lo que devuelve el transform, así que filtrar después no ahorraría un solo byte.
       transform: (rows: ExchangeRate[]) =>

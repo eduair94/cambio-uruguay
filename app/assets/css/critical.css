@@ -346,6 +346,10 @@ button:focus-visible,
 .v-theme--light .bg-grey-darken-3,
 .v-theme--light .bg-grey-darken-2 {
   background-color: #eef1f5 !important;
+  /* Vuetify's bg-grey-darken-* also sets white text; without this the
+     remapped light surface kept it (the donation box of /avanzado read
+     white on #eef1f5, 2026-12-18). */
+  color: rgba(0, 0, 0, 0.87) !important;
 }
 
 /* Subtle borders that were tuned for dark surfaces. */
