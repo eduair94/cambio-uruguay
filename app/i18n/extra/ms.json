@@ -2736,5 +2736,62 @@
   },
   "frozenFilter": {
     "label": "Sembunyikan harga beku"
+  },
+  "advancedGuide": {
+    "start": "Lawatan berpandu (1 minit)",
+    "title": "Semua yang anda boleh lakukan dengan perbandingan lanjutan",
+    "intro": "Jadual ini mengumpulkan kadar lebih daripada 40 rumah pertukaran dan bank dan menyusunnya untuk operasi anda. Inilah yang anda boleh laraskan:",
+    "allDepartments": "Seluruh negara",
+    "swapCurrencies": "Mata wang pertukaran",
+    "resetFilters": "Tetapkan semula penapis",
+    "undoDistances": "Alih keluar jarak",
+    "welcome": {
+      "title": "Perbandingan lanjutan",
+      "desc": "Berjalan kaki selama satu minit melalui setiap kawalan meja. Tutup bila-bila masa anda suka."
+    },
+    "panel": {
+      "title": "Terbaik hari ini, sepintas lalu",
+      "desc": "Kadar beli dan jual terbaik untuk dolar, euro, real dan peso Argentina merentasi setiap rumah, dan bagaimana dolar bergerak pada masa kini."
+    },
+    "operation": {
+      "title": "Membeli atau menjual?",
+      "desc": "Apabila anda membeli, jadual akan disusun mengikut harga jualan terendah; apabila anda menjual, mengikut harga belian tertinggi."
+    },
+    "amount": {
+      "title": "Berapa banyak",
+      "desc": "Taip jumlah tersebut dan setiap baris memberitahu anda berapa banyak yang anda bayar atau dapat di rumah tersebut. Anak panah menukar kedua-dua mata wang. Jika bank membayar lebih baik untuk jumlah anda, jadual tersebut sudah menggunakan kadar tersebut dan memberitahu anda."
+    },
+    "currencies": {
+      "title": "Mana-mana pasangan mata wang",
+      "desc": "Bukan sahaja berbanding peso: pilih, katakan, euro berbanding dolar dan kami mengira kadar silang daripada sebut harga setiap rumah."
+    },
+    "departments": {
+      "title": "Satu atau lebih jabatan",
+      "desc": "Kekalkan hanya rumah-rumah yang mempunyai cawangan di jabatan yang anda pilih. Anda boleh memilih beberapa; tanpa satu pun, anda dapat melihat seluruh negara."
+    },
+    "distances": {
+      "title": "Paling dekat dengan anda",
+      "desc": "\"Jarak\" menggunakan lokasi atau alamat anda untuk menunjukkan berapa kilometer jarak cawangan terdekat setiap rumah, dengan jejari pilihan. Butang di sebelahnya akan membatalkannya."
+    },
+    "houses": {
+      "title": "Bandingkan rumah-rumah tertentu",
+      "desc": "Cari satu atau lebih rumah mengikut nama untuk melihat hanya rumah tersebut."
+    },
+    "date": {
+      "title": "Hari lain",
+      "desc": "Pilih tarikh lepas untuk melihat kadar hari tersebut. Anak panah bulat kembali ke hari ini."
+    },
+    "hide": {
+      "title": "Apa yang perlu disembunyikan",
+      "desc": "Kadar antara bank, yang tidak boleh anda dagangkan di kaunter, disembunyikan secara lalai. Anda juga boleh menyembunyikan kadar yang memerlukan syarat, seperti menjadi pelanggan atau menggunakan aplikasi bank."
+    },
+    "table": {
+      "title": "Meja itu",
+      "desc": "Kedudukan ialah kedudukan mengikut harga dan \"Dif (%)\" jurang antara belian dan jual rumah tersebut. Setiap baris mempunyai laman web, cawangan, pendaftaran BCU dan sejarah; bintang menyimpannya ke kegemaran anda."
+    },
+    "share": {
+      "title": "Simpan atau kongsi carian anda",
+      "desc": "Alamat halaman menyimpan semua penapis anda: salinnya untuk kembali ke carian yang sama atau hantarkannya kepada seseorang."
+    }
   }
 }

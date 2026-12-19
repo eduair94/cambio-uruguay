@@ -2736,5 +2736,62 @@
   },
   "frozenFilter": {
     "label": "Ausblenden der eingefrorenen Preise"
+  },
+  "advancedGuide": {
+    "start": "Geführte Tour (1 Min.)",
+    "title": "Alles, was Sie mit dem erweiterten Vergleich tun können",
+    "intro": "Die Tabelle fasst die Kurse von über 40 Wechselstuben und Banken zusammen und sortiert sie für Ihre Transaktionen. Folgendes können Sie anpassen:",
+    "allDepartments": "Das ganze Land",
+    "swapCurrencies": "Währungen tauschen",
+    "resetFilters": "Filter zurücksetzen",
+    "undoDistances": "Entfernungen entfernen",
+    "welcome": {
+      "title": "Der erweiterte Vergleich",
+      "desc": "Ein einminütiger Rundgang durch alle Bedienelemente des Tisches. Sie können ihn jederzeit schließen."
+    },
+    "panel": {
+      "title": "Die besten Angebote des Tages auf einen Blick",
+      "desc": "Die besten An- und Verkaufskurse für Dollar, Euro, Real und argentinischen Peso in allen Häusern und wie sich der Dollar in den letzten Tagen entwickelt hat."
+    },
+    "operation": {
+      "title": "Kaufen oder verkaufen?",
+      "desc": "Beim Kauf sortiert die Tabelle nach dem niedrigsten Verkaufspreis; beim Verkauf nach dem höchsten Kaufpreis."
+    },
+    "amount": {
+      "title": "Wie viel",
+      "desc": "Geben Sie den Betrag ein, und jede Zeile zeigt Ihnen den Preis für das jeweilige Haus an. Die Pfeile tauschen die Währungen. Falls eine Bank einen besseren Kurs für Ihren Betrag bietet, ist dieser bereits in der Tabelle berücksichtigt."
+    },
+    "currencies": {
+      "title": "Beliebiges Währungspaar",
+      "desc": "Nicht nur gegenüber Pesos: Nehmen wir zum Beispiel Euro gegenüber Dollar, dann berechnen wir den Kreuzkurs aus den Kursen der einzelnen Banken."
+    },
+    "departments": {
+      "title": "Eine oder mehrere Abteilungen",
+      "desc": "Behalten Sie nur die Häuser mit einer Filiale in den von Ihnen ausgewählten Abteilungen im Blick. Sie können mehrere auswählen; wenn Sie keines auswählen, sehen Sie das ganze Land."
+    },
+    "distances": {
+      "title": "Am nächsten zu Ihnen",
+      "desc": "Die Funktion „Entfernungen“ verwendet Ihren Standort oder eine Adresse, um anzuzeigen, wie viele Kilometer die nächstgelegene Filiale jedes Hauses entfernt ist, optional mit einem Radius. Die Schaltfläche daneben macht die Einstellung rückgängig."
+    },
+    "houses": {
+      "title": "Vergleichen Sie bestimmte Häuser",
+      "desc": "Suchen Sie nach einem oder mehreren Häusern anhand ihres Namens, um nur diese anzuzeigen."
+    },
+    "date": {
+      "title": "Ein weiterer Tag",
+      "desc": "Wählen Sie ein vergangenes Datum, um die Preise dieses Tages anzuzeigen. Der kreisförmige Pfeil führt zurück zum heutigen Tag."
+    },
+    "hide": {
+      "title": "Was zu verbergen ist",
+      "desc": "Interbankenzinssätze, die nicht an einer Filiale gehandelt werden können, sind standardmäßig ausgeblendet. Sie können auch Zinssätze ausblenden, die an bestimmte Bedingungen geknüpft sind, z. B. eine Kundenbeziehung oder die Nutzung der Bank-App."
+    },
+    "table": {
+      "title": "Der Tisch",
+      "desc": "Der Rang gibt die Position nach Preis an, „Dif (%)“ die Differenz zwischen Kauf- und Verkaufspreis des jeweiligen Hauses. Jede Zeile enthält die Website, Filialen, das BCU-Register und die Historie; mit dem Stern wird das Haus zu Ihren Favoriten hinzugefügt."
+    },
+    "share": {
+      "title": "Suche speichern oder teilen",
+      "desc": "Die Seitenadresse speichert alle Ihre Filter: Kopieren Sie sie, um zur selben Suche zurückzukehren, oder senden Sie sie an jemanden."
+    }
   }
 }

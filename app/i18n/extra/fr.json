@@ -2736,5 +2736,62 @@
   },
   "frozenFilter": {
     "label": "Masquer les prix gelés"
+  },
+  "advancedGuide": {
+    "start": "Visite guidée (1 min)",
+    "title": "Tout ce que vous pouvez faire avec la comparaison avancée",
+    "intro": "Le tableau regroupe les taux de plus de 40 bureaux de change et banques et les classe pour faciliter votre opération. Voici ce que vous pouvez ajuster :",
+    "allDepartments": "Tout le pays",
+    "swapCurrencies": "Échanger des devises",
+    "resetFilters": "Réinitialiser les filtres",
+    "undoDistances": "Supprimer les distances",
+    "welcome": {
+      "title": "La comparaison avancée",
+      "desc": "Une présentation d'une minute de chaque commande de la table. Fermez-la quand vous le souhaitez."
+    },
+    "panel": {
+      "title": "Les meilleures offres du jour, en bref",
+      "desc": "Les meilleurs taux d'achat et de vente pour le dollar, l'euro, le real et le peso argentin dans toutes les maisons de marché, et l'évolution du dollar ces derniers jours."
+    },
+    "operation": {
+      "title": "Achat ou vente ?",
+      "desc": "Lors d'un achat, le tableau est trié par prix de vente décroissant ; lors d'une vente, par prix d'achat décroissant."
+    },
+    "amount": {
+      "title": "Combien",
+      "desc": "Saisissez le montant et chaque ligne vous indiquera le prix à payer ou le montant à recevoir dans cette maison. Les flèches permettent d'inverser les deux devises. Si une banque propose un taux plus avantageux pour votre montant, le tableau l'indiquera automatiquement."
+    },
+    "currencies": {
+      "title": "N'importe quelle paire de devises",
+      "desc": "Pas seulement par rapport aux pesos : prenez par exemple l’euro par rapport au dollar et nous calculons le taux de change croisé à partir des cotations de chaque maison de change."
+    },
+    "departments": {
+      "title": "Un ou plusieurs départements",
+      "desc": "Ne conservez que les maisons ayant une succursale dans les départements sélectionnés. Vous pouvez en choisir plusieurs ; si vous n’en choisissez aucune, vous verrez tout le pays."
+    },
+    "distances": {
+      "title": "Le plus proche de vous",
+      "desc": "La fonction « Distances » utilise votre position ou une adresse pour afficher la distance en kilomètres qui sépare chaque agence de l'agence la plus proche, avec la possibilité de définir un rayon. Le bouton situé à côté permet d'annuler cette fonction."
+    },
+    "houses": {
+      "title": "Comparez des maisons spécifiques",
+      "desc": "Recherchez une ou plusieurs maisons par leur nom pour ne voir que celles-ci."
+    },
+    "date": {
+      "title": "Un autre jour",
+      "desc": "Sélectionnez une date passée pour consulter les tarifs de ce jour-là. La flèche circulaire permet de revenir à aujourd'hui."
+    },
+    "hide": {
+      "title": "Que cacher",
+      "desc": "Les taux interbancaires, non négociables au guichet, sont masqués par défaut. Vous pouvez également masquer les taux soumis à certaines conditions, comme être client ou utiliser l'application bancaire."
+    },
+    "table": {
+      "title": "La table",
+      "desc": "Le classement correspond à la position par prix et le pourcentage d'écart entre le prix d'achat et le prix de vente de cette maison. Chaque ligne affiche le site web, les succursales, le numéro d'enregistrement BCU et l'historique ; l'étoile permet de l'ajouter à vos favoris."
+    },
+    "share": {
+      "title": "Enregistrez ou partagez votre recherche",
+      "desc": "L'adresse de la page conserve tous vos filtres : copiez-la pour revenir à la même recherche ou envoyez-la à quelqu'un."
+    }
   }
 }

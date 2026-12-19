@@ -2736,5 +2736,62 @@
   },
   "frozenFilter": {
     "label": "Sakrij zamrznute cijene"
+  },
+  "advancedGuide": {
+    "start": "Vođeni obilazak (1 min)",
+    "title": "Sve što možete učiniti s naprednom usporedbom",
+    "intro": "Tablica objedinjuje tečajeve više od 40 mjenjačnica i banaka te ih sortira za vaše poslovanje. Evo što možete prilagoditi:",
+    "allDepartments": "Cijela zemlja",
+    "swapCurrencies": "Zamijenite valute",
+    "resetFilters": "Resetiraj filtere",
+    "undoDistances": "Ukloni udaljenosti",
+    "welcome": {
+      "title": "Napredna usporedba",
+      "desc": "Jednominutni pregled svake kontrole tablice. Zatvorite je kad god želite."
+    },
+    "panel": {
+      "title": "Današnje najbolje, na prvi pogled",
+      "desc": "Najbolji tečajevi kupnje i prodaje dolara, eura, reala i argentinskog peza u svakoj kući, te kako se dolar kretao ovih dana."
+    },
+    "operation": {
+      "title": "Kupnja ili prodaja?",
+      "desc": "Kada kupujete, tablica sortira prema najnižoj prodajnoj cijeni; kada prodajete, prema najvišoj kupovnoj cijeni."
+    },
+    "amount": {
+      "title": "Koliko",
+      "desc": "Upišite iznos i svaki redak će vam reći koliko plaćate ili dobivate u toj kući. Strelice zamjenjuju obje valute. Ako banka plaća bolje za vaš iznos, tablica već koristi taj tečaj i to vam govori."
+    },
+    "currencies": {
+      "title": "Bilo koji valutni par",
+      "desc": "Ne samo u odnosu na pezose: recimo, odaberite eure u odnosu na dolare i mi izračunavamo unakrsni tečaj iz kotacija svake kuće."
+    },
+    "departments": {
+      "title": "Jedan ili više odjela",
+      "desc": "Zadržite samo kuće s podružnicom u odabranim odjelima. Možete odabrati nekoliko; ako nemate nijednu, vidite cijelu zemlju."
+    },
+    "distances": {
+      "title": "Najbliže tebi",
+      "desc": "\"Udaljenosti\" koriste vašu lokaciju ili adresu kako bi prikazale koliko kilometara je udaljena najbliža poslovnica svake kuće, s opcionalnim radijusom. Gumb pored njega poništava to."
+    },
+    "houses": {
+      "title": "Usporedite određene kuće",
+      "desc": "Pretražite jednu ili više kuća po imenu da biste vidjeli samo njih."
+    },
+    "date": {
+      "title": "Još jedan dan",
+      "desc": "Odaberite prošli datum da biste vidjeli cijene za taj dan. Kružna strelica se vraća na danas."
+    },
+    "hide": {
+      "title": "Što sakriti",
+      "desc": "Međubankarske stope, kojima ne možete trgovati na šalteru, skrivene su prema zadanim postavkama. Također možete sakriti stope koje zahtijevaju uvjet, poput toga da ste klijent ili da koristite aplikaciju banke."
+    },
+    "table": {
+      "title": "Stol",
+      "desc": "Rang je pozicija prema cijeni, a \"Razlika (%) razlika između kupnje i prodaje te kuće. Svaki redak sadrži web stranicu, poslovnice, BCU registar i povijest; zvjezdica ga sprema u vaše favorite."
+    },
+    "share": {
+      "title": "Spremi ili podijeli svoju pretragu",
+      "desc": "Adresa stranice čuva sve vaše filtere: kopirajte je da biste se vratili na istu pretragu ili je pošaljite nekome."
+    }
   }
 }

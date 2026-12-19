@@ -2736,5 +2736,62 @@
   },
   "frozenFilter": {
     "label": "Amaga els preus congelats"
+  },
+  "advancedGuide": {
+    "start": "Visita guiada (1 minut)",
+    "title": "Tot el que pots fer amb la comparació avançada",
+    "intro": "La taula reuneix els tipus de canvi de més de 40 cases de canvi i bancs i els classifica per a la vostra operació. Això és el que podeu ajustar:",
+    "allDepartments": "Tot el país",
+    "swapCurrencies": "Intercanviar divises",
+    "resetFilters": "Restableix els filtres",
+    "undoDistances": "Elimina les distàncies",
+    "welcome": {
+      "title": "La comparació avançada",
+      "desc": "Un passeig d'un minut per tots els controls de la taula. Tanca-la quan vulguis."
+    },
+    "panel": {
+      "title": "El millor d'avui, d'un cop d'ull",
+      "desc": "Els millors tipus de canvi de compra i venda del dòlar, l'euro, el real i el peso argentí a totes les cases, i com s'ha mogut el dòlar aquests dies."
+    },
+    "operation": {
+      "title": "Comprar o vendre?",
+      "desc": "Quan compres, la taula ordena pel preu de venda més baix; quan vens, pel preu de compra més alt."
+    },
+    "amount": {
+      "title": "Quant",
+      "desc": "Escriu l'import i cada fila t'indicarà quant pagues o reps en aquella casa. Les fletxes intercanvien les dues monedes. Si un banc paga millor pel teu import, la taula ja utilitza aquest tipus de canvi i t'ho indica."
+    },
+    "currencies": {
+      "title": "Qualsevol parell de divises",
+      "desc": "No només contra pesos: triem, per exemple, euros contra dòlars i calculem el tipus de canvi creuat a partir de les cotitzacions de cada casa."
+    },
+    "departments": {
+      "title": "Un o més departaments",
+      "desc": "Conserva només les cases amb una sucursal als departaments que triïs. Pots triar-ne diverses; sense cap, veus tot el país."
+    },
+    "distances": {
+      "title": "El més a prop teu",
+      "desc": "\"Distàncies\" utilitza la vostra ubicació o una adreça per mostrar a quants quilòmetres es troba la sucursal més propera de cada casa, amb un radi opcional. El botó que hi ha al costat ho desfà."
+    },
+    "houses": {
+      "title": "Comparar cases específiques",
+      "desc": "Cerca una o més cases pel nom per veure només aquestes."
+    },
+    "date": {
+      "title": "Un altre dia",
+      "desc": "Trieu una data passada per veure els tipus de canvi d'aquell dia. La fletxa circular torna a avui."
+    },
+    "hide": {
+      "title": "Què amagar",
+      "desc": "Els tipus d'interès interbancaris, que no es poden operar a la finestreta, estan ocults per defecte. També podeu ocultar els tipus d'interès que requereixen una condició, com ara ser client o utilitzar l'aplicació del banc."
+    },
+    "table": {
+      "title": "La taula",
+      "desc": "El rànquing és la posició per preu i \"Dif (%)\" la diferència entre la compra i la venda d'aquesta casa. Cada fila té el lloc web, les sucursals, el registre BCU i l'historial; l'estrella la desa als preferits."
+    },
+    "share": {
+      "title": "Desa o comparteix la teva cerca",
+      "desc": "L'adreça de la pàgina conserva tots els filtres: podeu copiar-la per tornar a la mateixa cerca o enviar-la a algú altre."
+    }
   }
 }

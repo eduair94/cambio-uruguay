@@ -2736,5 +2736,62 @@
   },
   "frozenFilter": {
     "label": "Rögzített árak elrejtése"
+  },
+  "advancedGuide": {
+    "start": "Idegenvezetés (1 perc)",
+    "title": "Minden, amit a fejlett összehasonlítással tehetsz",
+    "intro": "A táblázat több mint 40 pénzváltó és bank árfolyamait gyűjti össze, és az Ön igényei szerint rendezi őket. A következőket módosíthatja:",
+    "allDepartments": "Egész ország",
+    "swapCurrencies": "Valuták cseréje",
+    "resetFilters": "Szűrők visszaállítása",
+    "undoDistances": "Távolítsa el a távolságokat",
+    "welcome": {
+      "title": "A haladó összehasonlítás",
+      "desc": "Egyperces séta az asztal minden vezérlőpontján. Zárd be, amikor csak akarod."
+    },
+    "panel": {
+      "title": "A mai legjobbak egy pillantásra",
+      "desc": "A legjobb vételi és eladási árfolyamok dollárra, euróra, realra és argentin pesóra minden házra, és hogyan mozgott a dollár manapság."
+    },
+    "operation": {
+      "title": "Vétel vagy eladás?",
+      "desc": "Vásárláskor a táblázat a legalacsonyabb eladási ár szerint rendezi az adatokat, eladáskor pedig a legmagasabb vételi ár szerint."
+    },
+    "amount": {
+      "title": "Mennyi",
+      "desc": "Írd be az összeget, és minden sor megmutatja, hogy mennyit fizetsz vagy kapsz az adott házban. A nyilak felcserélik a két pénznemet. Ha egy bank jobban fizet az általad megadott összegért, a táblázat már ezt az árfolyamot használja, és ezt jelzi."
+    },
+    "currencies": {
+      "title": "Bármely devizapár",
+      "desc": "Nem csak a pesókkal szemben: válasszunk például eurót a dollárral szemben, és mi kiszámítjuk a keresztárfolyamot az egyes házak árfolyamaiból."
+    },
+    "departments": {
+      "title": "Egy vagy több részleg",
+      "desc": "Csak azokat a házakat tartsd meg, amelyeknek a kiválasztott megyékben van fiókja. Többet is választhatsz; ha egy sem, akkor az egész országot látod."
+    },
+    "distances": {
+      "title": "Hozzád legközelebb",
+      "desc": "A „Távolságok” a tartózkodási helyed vagy egy címed alapján mutatja, hogy az egyes házakhoz hány kilométerre van a legközelebbi fióktelep, opcionális sugárral. A mellette lévő gombbal visszavonhatod a műveletet."
+    },
+    "houses": {
+      "title": "Hasonlítsa össze a konkrét házakat",
+      "desc": "Keressen egy vagy több házat név szerint, hogy csak azokat lássa."
+    },
+    "date": {
+      "title": "Egy másik nap",
+      "desc": "Válasszon egy múltbeli dátumot az aznapi árfolyamok megtekintéséhez. A kör alakú nyíl a mai napra mutat vissza."
+    },
+    "hide": {
+      "title": "Mit kell elrejteni",
+      "desc": "A bankközi kamatok, amelyekkel nem lehet pénztárnál kereskedni, alapértelmezés szerint rejtve vannak. Elrejtheti azokat a kamatok is, amelyekhez feltétel teljesülése szükséges, például ha ügyfél vagy a bank alkalmazását használja."
+    },
+    "table": {
+      "title": "Az asztal",
+      "desc": "A rangsor az ár szerinti pozíció, a \"különbség (%) pedig az adott ház vételi és eladási árfolyama közötti különbség. Minden sor tartalmazza a weboldalt, a fiókokat, a BCU nyilvántartást és az előzményeket; a csillag elmenti a kedvencek közé."
+    },
+    "share": {
+      "title": "Mentse el vagy ossza meg keresését",
+      "desc": "Az oldal címe megőrzi az összes szűrődet: másold ki, hogy visszatérhess ugyanahhoz a kereséshez, vagy küldd el valakinek."
+    }
   }
 }

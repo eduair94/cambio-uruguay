@@ -6,30 +6,53 @@
         <h1 class="text-h5 text-md-h4 font-weight-bold mb-3">
           {{ t('welcome') }}
         </h1>
-        <h2 class="text-h6 mb-4 text-grey-lighten-1">
+        <h2 class="text-h6 mb-3 text-medium-emphasis">
           {{ t('subtitle') }}
         </h2>
       </header>
 
-      <!-- Enhanced SEO Content -->
-      <section class="mb-4">
-        <h3 class="sr-only">{{ t('seoTitle') }}</h3>
-        <div class="hidden-content" style="position: absolute; left: -9999px">
-          <p>{{ t('seoDescription') }}</p>
-          <span>{{ t('seoKeywords') }}</span>
-        </div>
-      </section>
+      <!-- La ayuda (2026-12-18): un recorrido sobre los controles y, para quien prefiere leer,
+           la misma lista en un plegable. Los dos salen de `advancedGuide.*`, así que no se
+           desincronizan. El bloque de palabras clave escondido a -9999px que vivía acá se sacó:
+           texto oculto para buscadores es spam según las pautas de Google. -->
+      <div class="d-flex flex-wrap align-center ga-2 mb-3">
+        <VBtn
+          variant="tonal"
+          color="primary"
+          size="small"
+          rounded="pill"
+          class="text-none font-weight-bold"
+          prepend-icon="mdi-gesture-tap"
+          data-testid="advanced-tour-start"
+          @click="startAdvancedTour"
+        >
+          {{ t('advancedGuide.start') }}
+        </VBtn>
+      </div>
+      <CollapsibleSection
+        :title="t('advancedGuide.title')"
+        icon="mdi-help-circle-outline"
+        class="mb-4"
+      >
+        <p class="text-body-2 text-medium-emphasis mb-3">{{ t('advancedGuide.intro') }}</p>
+        <ul class="advanced-guide">
+          <li v-for="key in GUIDE_KEYS" :key="key">
+            <strong>{{ t(`advancedGuide.${key}.title`) }}.</strong>
+            {{ t(`advancedGuide.${key}.desc`) }}
+          </li>
+        </ul>
+      </CollapsibleSection>
     </div>
 
     <ClientOnly>
-      <MultiCurrencyPanel class="mb-4" />
+      <MultiCurrencyPanel class="mb-4" data-tour="adv-panel" />
     </ClientOnly>
 
     <div class="my-4">
       <ExchangeDataTable
         :items="items"
         :headers="getHeaders()"
-        :location="location"
+        :location="searchLocation"
         :latitude="latitude"
         :longitude="longitude"
         :code-with="codeWith"
@@ -43,8 +66,8 @@
               <DonationSection :day="day" />
               <VAlert
                 v-if="activePreferentialRate"
-                class="preferential-alert mb-4"
-                color="teal-darken-3"
+                class="mb-4"
+                type="info"
                 variant="tonal"
                 density="comfortable"
                 icon="mdi-layers-triple"
@@ -71,7 +94,7 @@
                   :amount="amount"
                   :code="code"
                   :code-with="codeWith"
-                  :location="location"
+                  :departments="departments"
                   :latitude="latitude"
                   :longitude="longitude"
                   :not-inter-bank="notInterBank"
@@ -110,9 +133,9 @@
                       updateTable()
                     }
                   "
-                  @update:location="
+                  @update:departments="
                     value => {
-                      location = value
+                      departments = value
                       updateTable()
                     }
                   "
@@ -179,10 +202,12 @@
       </div>
     </VCard>
 
-    <div class="d-flex flex-wrap grid-list-md ga-3">
+    <div class="d-flex flex-wrap ga-3">
       <v-btn
         link
-        color="red darken-4"
+        variant="tonal"
+        class="text-none"
+        prepend-icon="mdi-bank-outline"
         target="_blank"
         rel="noopener noreferrer"
         href="https://finanzas.com.uy/los-mejores-prestamos-de-bancos/"
@@ -190,27 +215,29 @@
         {{ t('infoPrestamos') }}
       </v-btn>
       <v-btn
-        color="primary"
+        variant="tonal"
+        icon="mdi-file-document"
         target="_blank"
         rel="noopener noreferrer"
         link
         href="https://docs.google.com/document/d/1BBDrsiT778SEIn5hqYltl-7dxQq9dSeG/edit"
         :aria-label="t('verDocumentoReferencia')"
-      >
-        <v-icon> mdi-file-document </v-icon>
-      </v-btn>
+        :title="t('verDocumentoReferencia')"
+      />
       <v-btn
-        aria-label="github"
+        aria-label="GitHub"
+        title="GitHub"
         link
-        color="grey darken-3"
+        variant="tonal"
+        icon="mdi-github"
         target="_blank"
         rel="noopener noreferrer"
         href="https://github.com/eduair94/cambio-uruguay"
-      >
-        <v-icon large> mdi-github </v-icon>
-      </v-btn>
+      />
       <v-btn
-        color="green darken-2"
+        variant="tonal"
+        class="text-none"
+        prepend-icon="mdi-heart-pulse"
         target="_blank"
         rel="noopener noreferrer"
         link
@@ -221,20 +248,21 @@
     </div>
     <div class="mt-3">
       {{ t('consulta') }}
-      <a class="white--text" href="mailto:admin@cambio-uruguay.com">admin@cambio-uruguay.com</a>
+      <a class="cu-link" href="mailto:admin@cambio-uruguay.com">admin@cambio-uruguay.com</a>
     </div>
 
     <!-- API Usage Alert -->
     <VAlert
       v-model="showApiAlert"
-      variant="flat"
-      class="mt-3 mb-0 mb-md-3 bg-green-darken-4"
-      type="success"
+      variant="tonal"
+      class="mt-3 mb-0 mb-md-3"
+      type="info"
       density="compact"
+      icon="mdi-api"
       closable
     >
       {{ t('apiUsageMessage') }}
-      <a class="text-white font-weight-bold" href="mailto:admin@cambio-uruguay.com">
+      <a class="cu-link font-weight-bold" href="mailto:admin@cambio-uruguay.com">
         admin@cambio-uruguay.com
       </a>
     </VAlert>
@@ -305,7 +333,6 @@ const df = {
   amount: 100,
   wantTo: 'buy' as 'buy' | 'sell',
   notInterBank: true,
-  location: 'TODOS',
   code: 'USD',
   codeWith: 'UYU',
   selectedDate: new Date().toLocaleDateString('en-CA', {
@@ -329,7 +356,8 @@ const snackbar = ref<boolean>(false)
 const snackBarText = ref<string>('')
 const showApiAlert = ref<boolean>(true)
 const onlyInterBank = ref<string[]>(['UR', 'UP'])
-const location = ref<string>(df.location)
+/** Departamentos marcados; vacío = todo el país. En la URL, `?location=MONTEVIDEO,CANELONES`. */
+const departments = ref<string[]>([])
 const selectedExchangeHouse = ref<ExchangeHouseOption[]>([])
 const exchangeHouseOptions = ref<ExchangeHouseOption[]>([])
 const locations = ref<string[]>(['TODOS', 'MONTEVIDEO'])
@@ -337,7 +365,6 @@ const money = ref<string[]>(['USD', 'ARS', 'BRL', 'EUR', 'GBP', 'UYU'])
 const amount = ref<number>(initialAmount)
 const wantTo = ref<'buy' | 'sell'>(df.wantTo)
 const notConditional = ref<boolean>(false)
-const day = ref<string>('')
 const selectedDate = ref<string>(df.selectedDate)
 const datePickerMenu = ref<boolean>(false)
 const isDateManuallySelected = ref<boolean>(false)
@@ -356,6 +383,56 @@ const scrollWidth = ref<number>(0)
 const wrapper2 = ref<HTMLElement | null>(null)
 
 // Computed properties
+/** El día de las cotizaciones que se ven, para el encabezado de la tabla («del día 18/12/2026»). */
+const day = computed(() => {
+  const [y, m, d] = selectedDate.value.split('-')
+  return y && m && d ? `${d}/${m}/${y}` : ''
+})
+
+/** Sucursales de UN departamento si hay uno solo marcado; con varios o ninguno, todas. */
+const searchLocation = computed(() =>
+  departments.value.length === 1 ? (departments.value[0] as string) : 'TODOS'
+)
+
+const GUIDE_KEYS = [
+  'panel',
+  'operation',
+  'amount',
+  'currencies',
+  'departments',
+  'distances',
+  'houses',
+  'date',
+  'hide',
+  'table',
+  'share',
+] as const
+
+/** Dónde se para cada paso del recorrido; sin selector = cartel centrado. */
+const GUIDE_TARGETS: Record<(typeof GUIDE_KEYS)[number], string | undefined> = {
+  panel: '[data-tour="adv-panel"]',
+  operation: '[data-tour="adv-operation"]',
+  amount: '[data-tour="adv-amount"]',
+  currencies: '[data-tour="adv-currencies"]',
+  departments: '[data-tour="adv-departments"]',
+  distances: '[data-tour="adv-distances"]',
+  houses: '[data-tour="adv-houses"]',
+  date: '[data-tour="adv-date"]',
+  hide: '[data-tour="adv-hide"]',
+  table: '.money_table tbody tr:first-child',
+  share: undefined,
+}
+
+const { startTour } = useGuidedTour()
+const startAdvancedTour = () =>
+  startTour('avanzado', [
+    { title: t('advancedGuide.welcome.title'), description: t('advancedGuide.welcome.desc') },
+    ...GUIDE_KEYS.map(key => ({
+      element: GUIDE_TARGETS[key],
+      title: t(`advancedGuide.${key}.title`),
+      description: t(`advancedGuide.${key}.desc`),
+    })),
+  ])
 const activePreferentialRate = computed(
   () => items.value.find(item => item.preferentialRate)?.preferentialRate ?? null
 )
@@ -386,12 +463,31 @@ const moneyOptions = computed<MoneyOption[]>(() => {
   }))
 })
 
-const formattedLocations = computed<LocationOption[]>(() => {
-  return locations.value.map((location: string) => ({
-    text: location === 'TODOS' ? 'Todos' : location,
-    value: location,
-  }))
-})
+const titleCase = (name: string) =>
+  name.toLowerCase().replace(/(^|\s)\p{L}/gu, letter => letter.toUpperCase())
+
+const formattedLocations = computed<LocationOption[]>(() =>
+  locations.value
+    .filter(location => location !== 'TODOS')
+    .map(location => ({ text: titleCase(location), value: location }))
+)
+
+/**
+ * `?location=` admite uno o varios departamentos separados por coma; `TODOS` (las URLs de antes)
+ * y los nombres que no están en la lista se descartan.
+ */
+const parseDepartments = (value: unknown): string[] | null => {
+  if (typeof value !== 'string' || !value.trim()) return null
+  const known = new Set(locations.value)
+  return [
+    ...new Set(
+      value
+        .split(',')
+        .map(name => name.trim().toUpperCase())
+        .filter(name => name && name !== 'TODOS' && known.has(name))
+    ),
+  ]
+}
 
 const savings = (): string => {
   if (!items.value.length) return ''
@@ -411,15 +507,21 @@ const savings = (): string => {
   } else {
     savePercent = ((minValue - maxValue) / maxValue) * 100
   }
+  const numberFormat = { minimumFractionDigits: 2, maximumFractionDigits: 2 }
   const saveAmount =
-    Math.abs((maxValue - minValue) * amount.value).toFixed(2) + ' ' + codeWith.value
-  const s = savePercent.toFixed(2)
+    Math.abs((maxValue - minValue) * amount.value).toLocaleString(
+      dateLocale(locale.value),
+      numberFormat
+    ) +
+    ' ' +
+    codeWith.value
+  const s = savePercent.toLocaleString(dateLocale(locale.value), numberFormat)
   const loc = {
-    es: `Puedes ahorrar hasta un ${s}% (${saveAmount}) utilizando nuestra app.`,
-    en: `You can save up to ${s}% (${saveAmount}) by using our app`,
-    pt: `Você pode economizar até ${s}% (${saveAmount}) ao utilizar nosso aplicativo`,
+    es: `Eligiendo la mejor casa ahorrás hasta un ${s} % (${saveAmount}) frente a la más cara.`,
+    en: `Picking the best house saves you up to ${s}% (${saveAmount}) versus the most expensive one.`,
+    pt: `Escolhendo a melhor casa, você economiza até ${s}% (${saveAmount}) em relação à mais cara.`,
   }
-  return loc[locale.value]
+  return loc[locale.value as keyof typeof loc] ?? loc.es
 }
 
 const getHeaders = () => {
@@ -484,13 +586,11 @@ const clearExchangeHouseFilter = () => {
 }
 
 const updateSelectedExchangeHouse = (value: any[]) => {
-  console.log('Updating selected exchange house:', value)
   selectedExchangeHouse.value = value
   updateTable()
 }
 
 const onDateChange = (newDate: string) => {
-  console.log('onDateChange', newDate)
   selectedDate.value = newDate
   isDateManuallySelected.value = true
   datePickerMenu.value = false
@@ -512,7 +612,6 @@ const geoLocationSuccess = (opt: {
   distanceData: any
   radius: number
 }) => {
-  console.log('opt', opt)
   const { distances, lat, lng, distanceData, radius } = opt
   latitude.value = lat
   longitude.value = lng
@@ -541,7 +640,7 @@ const undoDistances = () => {
 
 const resetAllFilters = () => {
   selectedExchangeHouse.value = []
-  location.value = 'TODOS'
+  departments.value = []
   notInterBank.value = true
   notConditional.value = false
   amount.value = 100
@@ -587,8 +686,6 @@ const fetchDataForDate = async () => {
     ])
     preferentialCatalog.value = preferentialRates
     if (data.error) {
-      console.log('Data', data)
-
       // Handle the new detailed error structure
       let errorMessage = 'Error fetching data'
       const error = data.error as any
@@ -641,9 +738,9 @@ const updateTable = () => {
   // houses spell PAYSANDU/PAYSANDÚ (and 3 more) both ways, and an exact match
   // drops every house that chose the other spelling.
   const inSelectedDepartment = (el: ExchangeItem) =>
-    location.value === 'TODOS' ||
+    !departments.value.length ||
     !el?.localData?.departments.length ||
-    departmentsInclude(el.localData.departments, location.value)
+    departments.value.some(name => departmentsInclude(el.localData!.departments, name))
 
   if (code.value === 'UYU') {
     items.value = sourceItems.filter(
@@ -711,7 +808,7 @@ const setPrice = () => {
     currency: getValueQuery(code.value, 'code'),
     amount: getValueQuery(amount.value, 'amount'),
     wantTo: getValueQuery(wantTo.value, 'wantTo'),
-    location: getValueQuery(location.value, 'location'),
+    location: departments.value.length ? departments.value.join(',') : undefined,
     currency_with: getValueQuery(codeWith.value, 'codeWith'),
     date: getValueQuery(selectedDate.value, 'selectedDate'),
     notInterBank: notInterBank.value ? undefined : 0,
@@ -724,7 +821,6 @@ const setPrice = () => {
 
   // Change route
   if (routeHasQuery.value && pageMounted.value) {
-    console.log('Updating route with query:', query)
     try {
       router.push({ query })
     } catch {
@@ -878,7 +974,6 @@ if (initialData.value && initialData.value.exchangeData) {
   // Set the date if it was fetched from query params
   if (initialData.value.fetchedDate) {
     selectedDate.value = initialData.value.fetchedDate
-    day.value = initialData.value.fetchedDate
 
     // Mark as manually selected if different from today
     const today = new Date().toLocaleDateString('en-CA', {
@@ -989,9 +1084,9 @@ function applyServerSideQueryParams(queryParams: any) {
     }
 
     // Location setting
-    const locationValue = validateQueryParam(queryParams.location, 'string', locations.value)
-    if (locationValue) {
-      location.value = locationValue
+    const departmentValues = parseDepartments(queryParams.location)
+    if (departmentValues) {
+      departments.value = departmentValues
     }
 
     // Filter settings
@@ -1018,17 +1113,6 @@ function applyServerSideQueryParams(queryParams: any) {
     if (Object.keys(queryParams).length > 0) {
       routeHasQuery.value = true
     }
-
-    console.log('Applied server-side query parameters:', {
-      currency: code.value,
-      currency_with: codeWith.value,
-      amount: amount.value,
-      wantTo: wantTo.value,
-      location: location.value,
-      notInterBank: notInterBank.value,
-      notConditional: notConditional.value,
-      hasCoordinates: enableDistance.value,
-    })
   } catch (error) {
     console.error('Error applying server-side query parameters:', error)
   }
@@ -1066,9 +1150,9 @@ const loadDataFromQueryParams = () => {
     }
 
     // Location setting
-    const locationValue = validateQueryParam(query.location, 'string', locations.value)
-    if (locationValue) {
-      location.value = locationValue
+    const departmentValues = parseDepartments(query.location)
+    if (departmentValues) {
+      departments.value = departmentValues
     }
 
     // Date setting (for client-side navigation)
@@ -1123,18 +1207,6 @@ const loadDataFromQueryParams = () => {
       routeHasQuery.value = true
     }
 
-    console.log('Loaded data from query parameters:', {
-      currency: code.value,
-      currency_with: codeWith.value,
-      amount: amount.value,
-      wantTo: wantTo.value,
-      location: location.value,
-      date: selectedDate.value,
-      notInterBank: notInterBank.value,
-      notConditional: notConditional.value,
-      hasCoordinates: enableDistance.value,
-    })
-
     // Update table if data is already loaded
     if (allItems.value.length > 0) {
       updateTable()
@@ -1153,7 +1225,6 @@ onMounted(() => {
   })
   // Only set default date if not already set from server-side data
   if (!selectedDate.value) {
-    day.value = currentDate
     selectedDate.value = currentDate
   }
 
@@ -1267,8 +1338,11 @@ defineOgImageComponent('Cambio', {
 </script>
 
 <style scoped>
-.preferential-alert {
-  border: 1px solid rgba(77, 182, 172, 0.45);
+.advanced-guide {
+  display: grid;
+  gap: 8px;
+  padding-left: 20px;
+  margin: 0;
 }
 
 .preferential-methodology {

@@ -2736,5 +2736,62 @@
   },
   "frozenFilter": {
     "label": "Piilota jäädytetyt hinnat"
+  },
+  "advancedGuide": {
+    "start": "Opastettu kierros (1 min)",
+    "title": "Kaikki mitä voit tehdä edistyneellä vertailulla",
+    "intro": "Taulukko kokoaa yhteen yli 40 valuutanvaihtopaikan ja pankin hinnat ja lajittelee ne toimintasi mukaan. Voit säätää seuraavia asioita:",
+    "allDepartments": "Koko maa",
+    "swapCurrencies": "Vaihda valuuttoja",
+    "resetFilters": "Palauta suodattimet",
+    "undoDistances": "Poista etäisyydet",
+    "welcome": {
+      "title": "Edistynyt vertailu",
+      "desc": "Minuutin mittainen kävelykierros pöydän jokaisen säätimen läpi. Sulje pöytä milloin haluat."
+    },
+    "panel": {
+      "title": "Tämän päivän parhaat yhdellä silmäyksellä",
+      "desc": "Parhaat osto- ja myyntikurssit dollarille, eurolle, realille ja Argentiinan pesolle jokaisessa talossa ja miten dollari on liikkunut näinä päivinä."
+    },
+    "operation": {
+      "title": "Ostaminen vai myyminen?",
+      "desc": "Kun ostat, taulukko lajittelee tiedot halvimman myyntihinnan mukaan; kun myyt, korkeimman ostohinnan mukaan."
+    },
+    "amount": {
+      "title": "Kuinka paljon",
+      "desc": "Kirjoita summa, niin jokainen rivi kertoo, mitä maksat tai saat kyseisessä talossa. Nuolet vaihtavat molemmat valuutat. Jos pankki maksaa paremman kurssin summastasi, taulukko käyttää jo kyseistä kurssia ja kertoo sen sinulle."
+    },
+    "currencies": {
+      "title": "Mikä tahansa valuuttapari",
+      "desc": "Ei pelkästään pesoja vastaan: valitse esimerkiksi euroja dollareita vastaan ja laskemme ristikurssin kunkin talon noteerauksista."
+    },
+    "departments": {
+      "title": "Yksi tai useampi osasto",
+      "desc": "Pidä vain ne talot, joilla on sivukonttori valitsemillasi departementeilla. Voit valita useita; jos ei ole yhtään, näet koko maan."
+    },
+    "distances": {
+      "title": "Lähimpänä sinua",
+      "desc": "\"Etäisyydet\" käyttää sijaintiasi tai osoitettasi näyttääkseen, kuinka monen kilometrin päässä kunkin talon lähin toimipiste on, valinnaisella säteellä. Sen vieressä oleva painike kumoaa tämän."
+    },
+    "houses": {
+      "title": "Vertaile tiettyjä taloja",
+      "desc": "Hae yhtä tai useampaa taloa nimellä nähdäksesi vain ne."
+    },
+    "date": {
+      "title": "Toinen päivä",
+      "desc": "Valitse menneisyyspäivämäärä nähdäksesi kyseisen päivän hinnat. Pyöreä nuoli palaa tähän päivään."
+    },
+    "hide": {
+      "title": "Mitä piilottaa",
+      "desc": "Pankkienväliset korot, joilla et voi käydä kauppaa tiskillä, on oletuksena piilotettu. Voit myös piilottaa korot, jotka edellyttävät ehtoa, kuten asiakkaana olemista tai pankin sovelluksen käyttöä."
+    },
+    "table": {
+      "title": "Pöytä",
+      "desc": "Sijoitus on hinnan mukainen sijainti ja \"Dif (%)\" on kyseisen talon osto- ja myyntihinnan välinen ero. Jokaisella rivillä on verkkosivusto, sivukonttorit, BCU-rekisteri ja historia; tähti tallentaa sen suosikkeihisi."
+    },
+    "share": {
+      "title": "Tallenna tai jaa hakusi",
+      "desc": "Sivun osoite säilyttää kaikki suodattimesi: kopioi se palataksesi samaan hakuun tai lähetä se jollekulle."
+    }
   }
 }

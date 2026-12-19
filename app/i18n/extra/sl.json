@@ -2736,5 +2736,62 @@
   },
   "frozenFilter": {
     "label": "Skrij zamrznjene cene"
+  },
+  "advancedGuide": {
+    "start": "Voden ogled (1 min)",
+    "title": "Vse, kar lahko storite z napredno primerjavo",
+    "intro": "Tabela združuje tečaje več kot 40 menjalnic in bank ter jih razvršča za vaše poslovanje. To lahko prilagodite:",
+    "allDepartments": "Cela država",
+    "swapCurrencies": "Zamenjaj valute",
+    "resetFilters": "Ponastavi filtre",
+    "undoDistances": "Odstrani razdalje",
+    "welcome": {
+      "title": "Napredna primerjava",
+      "desc": "Enominutni sprehod skozi vse kontrole v tabeli. Zaprite jo, kadar koli želite."
+    },
+    "panel": {
+      "title": "Današnje najboljše, na kratko",
+      "desc": "Najboljši nakupni in prodajni tečaji za dolar, evro, real in argentinski peso za vsako hišo ter kako se je dolar gibal v teh dneh."
+    },
+    "operation": {
+      "title": "Nakup ali prodaja?",
+      "desc": "Ko kupujete, tabela razvrsti po najnižji prodajni ceni; ko prodajate, po najvišji nakupni ceni."
+    },
+    "amount": {
+      "title": "Koliko",
+      "desc": "Vnesite znesek in vsaka vrstica vam pove, koliko plačate ali dobite v tej hiši. Puščici zamenjata obe valuti. Če banka plača bolje za vaš znesek, tabela že uporablja ta tečaj in vam to pove."
+    },
+    "currencies": {
+      "title": "Kateri koli valutni par",
+      "desc": "Ne samo v primerjavi s pesi: recimo izberite evre v primerjavi z dolarji in mi izračunamo navzkrižni tečaj iz kotacij vsake hiše."
+    },
+    "departments": {
+      "title": "Eden ali več oddelkov",
+      "desc": "V izbranih departmajih obdržite samo hiše s podružnico. Izberete jih lahko več; če nimate nobene, vidite celotno državo."
+    },
+    "distances": {
+      "title": "Najbližje tebi",
+      "desc": "»Razdalje« na podlagi vaše lokacije ali naslova prikaže, koliko kilometrov je oddaljena najbližja poslovalnica posamezne hiše, z neobveznim radijem. Gumb poleg njega razveljavi to nastavitev."
+    },
+    "houses": {
+      "title": "Primerjajte določene hiše",
+      "desc": "Poiščite eno ali več hiš po imenu, da si ogledate samo te."
+    },
+    "date": {
+      "title": "Še en dan",
+      "desc": "Izberite pretekli datum, da si ogledate cene za ta dan. Krožna puščica se vrne na danes."
+    },
+    "hide": {
+      "title": "Kaj skriti",
+      "desc": "Medbančne obrestne mere, s katerimi ne morete trgovati na okencu, so privzeto skrite. Skrijete lahko tudi obrestne mere, ki zahtevajo pogoj, na primer biti stranka ali uporabljati bančno aplikacijo."
+    },
+    "table": {
+      "title": "Miza",
+      "desc": "Uvrstitev je položaj glede na ceno, \"Razlika (%) pa razlika med nakupno in prodajno ceno te hiše. Vsaka vrstica vsebuje spletno mesto, poslovalnice, register BCU in zgodovino; zvezdica jo shrani med priljubljene."
+    },
+    "share": {
+      "title": "Shrani ali deli svoje iskanje",
+      "desc": "Naslov strani hrani vse vaše filtre: kopirajte ga, da se vrnete k istemu iskanju, ali pa ga pošljite nekomu."
+    }
   }
 }

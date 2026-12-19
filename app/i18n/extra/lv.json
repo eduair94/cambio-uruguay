@@ -2736,5 +2736,62 @@
   },
   "frozenFilter": {
     "label": "Slēpt iesaldētās cenas"
+  },
+  "advancedGuide": {
+    "start": "Ekskursija gida pavadībā (1 minūte)",
+    "title": "Viss, ko varat darīt ar paplašināto salīdzināšanas funkciju",
+    "intro": "Tabulā ir apkopoti vairāk nekā 40 valūtas maiņas punktu un banku kursi, kas sakārtoti atbilstoši jūsu vajadzībām. Varat pielāgot sekojošo:",
+    "allDepartments": "Visa valsts",
+    "swapCurrencies": "Apmainīt valūtas",
+    "resetFilters": "Atiestatīt filtrus",
+    "undoDistances": "Noņemt attālumus",
+    "welcome": {
+      "title": "Paplašinātā salīdzināšana",
+      "desc": "Vienas minūtes pastaiga, izmantojot katru galda vadības elementu. Aizveriet to, kad vien vēlaties."
+    },
+    "panel": {
+      "title": "Šodienas labākais īsumā",
+      "desc": "Labākās dolāra, eiro, reāla un Argentīnas peso pirkšanas un pārdošanas likmes katrā mājā un kā dolārs mainījās šajās dienās."
+    },
+    "operation": {
+      "title": "Pirkšana vai pārdošana?",
+      "desc": "Pērkot, tabula kārto pēc zemākās pārdošanas cenas; pārdodot, pēc augstākās pirkšanas cenas."
+    },
+    "amount": {
+      "title": "Cik daudz",
+      "desc": "Ievadiet summu, un katrā rindā būs redzams, cik jūs maksājat vai saņemat šajā mājā. Bultiņas maina abas valūtas. Ja banka maksā labāk par jūsu summu, tabulā jau tiek izmantota šī likme un tā jūs to norāda."
+    },
+    "currencies": {
+      "title": "Jebkurš valūtu pāris",
+      "desc": "Ne tikai pret peso: teiksim, izvēlieties eiro pret dolāriem, un mēs aprēķinām krustenisko kursu no katras mājas kotācijām."
+    },
+    "departments": {
+      "title": "Viena vai vairākas nodaļas",
+      "desc": "Paturiet tikai tās mājas, kurām ir filiāles izvēlētajos departamentos. Varat izvēlēties vairākas; ja nevienas nav, redzat visu valsti."
+    },
+    "distances": {
+      "title": "Tuvākais jums",
+      "desc": "“Attālumi” izmanto jūsu atrašanās vietu vai adresi, lai parādītu, cik kilometru attālumā atrodas katras mājas tuvākā filiāle, ar izvēles rādiusu. Blakus esošā poga to atceļ."
+    },
+    "houses": {
+      "title": "Salīdzināt konkrētas mājas",
+      "desc": "Meklējiet vienu vai vairākas mājas pēc nosaukuma, lai redzētu tikai tās."
+    },
+    "date": {
+      "title": "Vēl viena diena",
+      "desc": "Izvēlieties pagātnes datumu, lai skatītu attiecīgās dienas cenas. Apļveida bultiņa ved atpakaļ uz šodienu."
+    },
+    "hide": {
+      "title": "Ko slēpt",
+      "desc": "Starpbanku likmes, ar kurām nevar tirgoties pie bankas kases, pēc noklusējuma ir paslēptas. Varat arī paslēpt likmes, kurām ir nepieciešams nosacījums, piemēram, būt klientam vai izmantot bankas lietotni."
+    },
+    "table": {
+      "title": "Galds",
+      "desc": "Rangs ir pozīcija pēc cenas, un \"Dif (%)\" ir starpība starp šīs mājas pirkšanas un pārdošanas darījumiem. Katrā rindā ir norādīta tīmekļa vietne, filiāles, BCU reģistrs un vēsture; zvaigznīte to saglabā jūsu izlasē."
+    },
+    "share": {
+      "title": "Saglabāt vai kopīgot savu meklēšanu",
+      "desc": "Lapas adrese saglabā visus jūsu filtrus: nokopējiet to, lai atgrieztos pie tā paša meklēšanas vaicājuma, vai nosūtiet to kādam citam."
+    }
   }
 }

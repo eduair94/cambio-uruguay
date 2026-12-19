@@ -852,6 +852,7 @@ and one had already lost the rule that kept its source line at the foot.
 | Small coloured text                              | `--cu-primary-ink`, `--cu-warning-ink`, `--cu-info-ink`, `--cu-success-ink` | `polishTargets.test.ts`       |
 | A price that has not moved in days               | `<StaleRateChip>` in a row, `<StaleRateNotice>` on a casa page              | `staleRateNotice.test.ts`     |
 | A chart the reader zooms or picks points on      | `useChartZoom`; clicks snap with `nearestMarkedIndex`                       | `chartMoveMarkers.test.ts`    |
+| A guided tour over a tool's controls             | `useGuidedTour().startTour(trigger, steps)` (driver.js on the first tap)    | —                             |
 
 Paths: components under `app/components/`, primitives in `app/assets/css/primitives.css`, tokens in
 `app/assets/css/tokens.css`, tests under `app/tests/unit/`.

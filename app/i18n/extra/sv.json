@@ -2736,5 +2736,62 @@
   },
   "frozenFilter": {
     "label": "Dölj frysta priser"
+  },
+  "advancedGuide": {
+    "start": "Guidad tur (1 min)",
+    "title": "Allt du kan göra med den avancerade jämförelsen",
+    "intro": "Tabellen sammanställer kurserna från fler än 40 växlingshus och banker och sorterar dem för din verksamhet. Detta är vad du kan justera:",
+    "allDepartments": "Hela landet",
+    "swapCurrencies": "Växla valutor",
+    "resetFilters": "Återställ filter",
+    "undoDistances": "Ta bort avstånd",
+    "welcome": {
+      "title": "Den avancerade jämförelsen",
+      "desc": "En minuts genomgång av varje kontroll i tabellen. Stäng den när du vill."
+    },
+    "panel": {
+      "title": "Dagens bästa, i korthet",
+      "desc": "De bästa köp- och säljkurserna för dollar, euro, real och argentinsk peso i varje hus, och hur dollarn har rört sig dessa dagar."
+    },
+    "operation": {
+      "title": "Köpa eller sälja?",
+      "desc": "När du köper sorteras tabellen efter lägsta försäljningspris; när du säljer sorteras tabellen efter högsta köppris."
+    },
+    "amount": {
+      "title": "Hur mycket",
+      "desc": "Skriv in beloppet så visar varje rad vad du betalar eller får i det huset. Pilarna växlar mellan båda valutorna. Om en bank betalar bättre för ditt belopp använder tabellen redan den kursen och visar det för dig."
+    },
+    "currencies": {
+      "title": "Valfritt valutapar",
+      "desc": "Inte bara mot pesos: välj, säg, euro mot dollar och vi beräknar korskursen från varje hus kurser."
+    },
+    "departments": {
+      "title": "En eller flera avdelningar",
+      "desc": "Behåll bara husen med en filial i de avdelningar du väljer. Du kan välja flera; utan någon ser du hela landet."
+    },
+    "distances": {
+      "title": "Närmast dig",
+      "desc": "\"Avstånd\" använder din plats eller en adress för att visa hur många kilometer bort varje hus närmaste filial ligger, med en valfri radie. Knappen bredvid ångrar det."
+    },
+    "houses": {
+      "title": "Jämför specifika hus",
+      "desc": "Sök efter ett eller flera hus efter namn för att bara se dessa."
+    },
+    "date": {
+      "title": "En annan dag",
+      "desc": "Välj ett tidigare datum för att se den dagens priser. Den cirkulära pilen går tillbaka till idag."
+    },
+    "hide": {
+      "title": "Vad man ska dölja",
+      "desc": "Interbankräntor, som du inte kan handla vid en disk, är dolda som standard. Du kan också dölja räntor som kräver ett villkor, till exempel att vara kund eller använda bankens app."
+    },
+    "table": {
+      "title": "Bordet",
+      "desc": "Rank är positionen efter pris och \"Dif (%)\" skillnaden mellan husets köp och försäljning. Varje rad innehåller webbplatsen, filialer, BCU-register och historik; stjärnan sparar den i dina favoriter."
+    },
+    "share": {
+      "title": "Spara eller dela din sökning",
+      "desc": "Sidadressen behåller alla dina filter: kopiera den för att komma tillbaka till samma sökning eller skicka den till någon."
+    }
   }
 }

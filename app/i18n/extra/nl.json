@@ -2736,5 +2736,62 @@
   },
   "frozenFilter": {
     "label": "Verberg bevroren prijzen"
+  },
+  "advancedGuide": {
+    "start": "Begeleide rondleiding (1 min)",
+    "title": "Alles wat je kunt doen met de geavanceerde vergelijking.",
+    "intro": "De tabel combineert de koersen van meer dan 40 wisselkantoren en banken en sorteert ze voor uw transactie. Dit kunt u aanpassen:",
+    "allDepartments": "Het hele land",
+    "swapCurrencies": "Wissel valuta's",
+    "resetFilters": "Filters resetten",
+    "undoDistances": "Verwijder afstanden",
+    "welcome": {
+      "title": "De geavanceerde vergelijking",
+      "desc": "Een korte rondleiding van één minuut langs alle bedieningsknoppen van de tafel. Sluit hem wanneer u maar wilt."
+    },
+    "panel": {
+      "title": "Het beste van vandaag, in één oogopslag",
+      "desc": "De beste koop- en verkoopkoersen voor de dollar, euro, real en Argentijnse peso bij alle banken, en hoe de dollar zich de afgelopen dagen heeft ontwikkeld."
+    },
+    "operation": {
+      "title": "Kopen of verkopen?",
+      "desc": "Bij aankoop sorteert de tabel op de laagste verkoopprijs; bij verkoop op de hoogste aankoopprijs."
+    },
+    "amount": {
+      "title": "Hoe veel",
+      "desc": "Voer het bedrag in en elke rij laat je zien wat je bij dat huis betaalt of krijgt. De pijlen wisselen tussen de valuta's. Als een bank een betere prijs betaalt voor jouw bedrag, gebruikt de tabel die koers al en geeft dat aan."
+    },
+    "currencies": {
+      "title": "Elk valutapaar",
+      "desc": "Niet alleen ten opzichte van peso's: kies bijvoorbeeld euro's ten opzichte van dollars en wij berekenen de kruiswisselkoers op basis van de offertes van beide huizen."
+    },
+    "departments": {
+      "title": "Een of meer afdelingen",
+      "desc": "Behoud alleen de huizen met een vestiging in de door u gekozen departementen. U kunt er meerdere kiezen; als u er geen kiest, ziet u het hele land."
+    },
+    "distances": {
+      "title": "Het dichtst bij jou in de buurt",
+      "desc": "\"Afstanden\" gebruikt uw locatie of een adres om te laten zien hoeveel kilometer de dichtstbijzijnde vestiging van elk huis verwijderd is, met een optionele straal. De knop ernaast schakelt deze functie uit."
+    },
+    "houses": {
+      "title": "Vergelijk specifieke huizen",
+      "desc": "Zoek een of meer huizen op naam om alleen die huizen te zien."
+    },
+    "date": {
+      "title": "Nog een dag",
+      "desc": "Selecteer een datum in het verleden om de tarieven van die dag te bekijken. De cirkelvormige pijl wijst terug naar vandaag."
+    },
+    "hide": {
+      "title": "Wat te verbergen",
+      "desc": "Interbancaire koersen, die u niet aan de balie kunt verhandelen, zijn standaard verborgen. U kunt ook koersen verbergen waarvoor een bepaalde voorwaarde geldt, zoals klant zijn of de app van de bank gebruiken."
+    },
+    "table": {
+      "title": "De tafel",
+      "desc": "Rank geeft de positie op basis van prijs weer en \"Dif (%)\" het verschil tussen de koop- en verkoopprijs van dat huis. Elke rij bevat de website, vestigingen, BCU-registratie en geschiedenis; met het sterretje voeg je het toe aan je favorieten."
+    },
+    "share": {
+      "title": "Bewaar of deel je zoekopdracht",
+      "desc": "Het paginaadres bewaart al je filters: kopieer het om terug te keren naar dezelfde zoekopdracht of stuur het naar iemand anders."
+    }
   }
 }

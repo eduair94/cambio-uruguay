@@ -2736,5 +2736,62 @@
   },
   "frozenFilter": {
     "label": "Skjul frosne priser"
+  },
+  "advancedGuide": {
+    "start": "Omvisning (1 min)",
+    "title": "Alt du kan gjøre med den avanserte sammenligningen",
+    "intro": "Tabellen samler kursene til mer enn 40 vekslingshus og banker og sorterer dem for din drift. Dette er hva du kan justere:",
+    "allDepartments": "Hele landet",
+    "swapCurrencies": "Bytt valutaer",
+    "resetFilters": "Tilbakestill filtre",
+    "undoDistances": "Fjern avstander",
+    "welcome": {
+      "title": "Den avanserte sammenligningen",
+      "desc": "Ett minutts gjennomgang av alle kontroller på bordet. Lukk det når du vil."
+    },
+    "panel": {
+      "title": "Dagens beste, med et raskt blikk",
+      "desc": "De beste kjøps- og salgskursene for dollar, euro, real og argentinsk peso i alle husstander, og hvordan dollaren har utviklet seg i disse dager."
+    },
+    "operation": {
+      "title": "Kjøpe eller selge?",
+      "desc": "Når du kjøper, sorterer tabellen etter laveste salgspris; når du selger, etter høyeste kjøpspris."
+    },
+    "amount": {
+      "title": "Hvor mye",
+      "desc": "Skriv inn beløpet, og hver rad forteller deg hva du betaler eller får i det huset. Pilene bytter om begge valutaene. Hvis en bank betaler bedre for beløpet ditt, bruker tabellen allerede den kursen og forteller deg det."
+    },
+    "currencies": {
+      "title": "Ethvert valutapar",
+      "desc": "Ikke bare mot pesos: velg for eksempel euro mot dollar, og vi beregner krysskursen fra hvert hus' kurser."
+    },
+    "departments": {
+      "title": "En eller flere avdelinger",
+      "desc": "Behold bare husene med en avdeling i departementene du velger. Du kan velge flere; uten noen ser du hele landet."
+    },
+    "distances": {
+      "title": "Nærmest deg",
+      "desc": "«Avstander» bruker posisjonen din eller en adresse for å vise hvor mange kilometer unna hvert hus' nærmeste gren er, med en valgfri radius. Knappen ved siden av angrer dette."
+    },
+    "houses": {
+      "title": "Sammenlign spesifikke hus",
+      "desc": "Søk etter ett eller flere hus etter navn for å bare se disse."
+    },
+    "date": {
+      "title": "En annen dag",
+      "desc": "Velg en tidligere dato for å se dagens priser. Den sirkulære pilen går tilbake til i dag."
+    },
+    "hide": {
+      "title": "Hva man skal skjule",
+      "desc": "Interbankrenter, som du ikke kan handle ved en teller, er skjult som standard. Du kan også skjule renter som krever en betingelse, for eksempel å være kunde eller bruke bankens app."
+    },
+    "table": {
+      "title": "Bordet",
+      "desc": "Rangering er posisjonen etter pris og «Dif (%)» er gapet mellom kjøp og salg av det aktuelle huset. Hver rad inneholder nettsiden, filialene, BCU-registeret og historikken; stjernen lagrer den i favorittene dine."
+    },
+    "share": {
+      "title": "Lagre eller del søket ditt",
+      "desc": "Sideadressen beholder alle filtrene dine: kopier den for å komme tilbake til samme søk eller send den til noen."
+    }
   }
 }

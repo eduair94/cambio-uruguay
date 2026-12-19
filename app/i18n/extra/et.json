@@ -2736,5 +2736,62 @@
   },
   "frozenFilter": {
     "label": "Peida külmutatud hinnad"
+  },
+  "advancedGuide": {
+    "start": "Giidiga ekskursioon (1 minut)",
+    "title": "Kõik, mida saate teha täiustatud võrdlusega",
+    "intro": "Tabel koondab enam kui 40 valuutavahetuspunkti ja panga kursid ning sorteerib need teie tegevuse jaoks. Siin on see, mida saate kohandada:",
+    "allDepartments": "Terve riik",
+    "swapCurrencies": "Vaheta valuutasid",
+    "resetFilters": "Lähtesta filtrid",
+    "undoDistances": "Eemalda vahemaad",
+    "welcome": {
+      "title": "Täiustatud võrdlus",
+      "desc": "Üheminutiline jalutuskäik laua iga juhtelemendi juures. Sulgege see millal iganes soovite."
+    },
+    "panel": {
+      "title": "Tänase päeva parim lühidalt",
+      "desc": "Parimad dollari, euro, reaali ja Argentina peeso ostu-müügikursid igas majas ning kuidas dollar tänapäeval liigub."
+    },
+    "operation": {
+      "title": "Ostmine või müümine?",
+      "desc": "Ostmisel sorteerib tabel madalaima müügihinna järgi; müümisel kõrgeima ostuhinna järgi."
+    },
+    "amount": {
+      "title": "Kui palju",
+      "desc": "Sisesta summa ja iga rida näitab, kui palju sa selles majas maksad või saad. Nooled vahetavad mõlemat valuutat. Kui pank maksab sinu summa eest paremini, kasutab tabel juba seda kurssi ja näitab sulle seda."
+    },
+    "currencies": {
+      "title": "Mis tahes valuutapaar",
+      "desc": "Mitte ainult peesode suhtes: valime näiteks eurod dollarite vastu ja me arvutame iga maja noteeringute põhjal ristkursi."
+    },
+    "departments": {
+      "title": "Üks või mitu osakonda",
+      "desc": "Hoidke alles ainult need majad, millel on valitud osakondades filiaal. Võite valida mitu; ilma filiaalita näete kogu riiki."
+    },
+    "distances": {
+      "title": "Teile kõige lähemal",
+      "desc": "„Vahemaad” kasutab teie asukohta või aadressi, et näidata, mitme kilomeetri kaugusel asub iga maja lähim filiaal, valikulise raadiusega. Selle tühistab kõrval olev nupp."
+    },
+    "houses": {
+      "title": "Võrdle konkreetseid maju",
+      "desc": "Otsi ühe või mitme maja nime järgi, et näha ainult neid."
+    },
+    "date": {
+      "title": "Teine päev",
+      "desc": "Valige mõni varasem kuupäev, et näha selle päeva hindu. Ringikujuline nool viib tagasi tänasesse päeva."
+    },
+    "hide": {
+      "title": "Mida varjata",
+      "desc": "Pankadevahelised intressimäärad, millega pangakontoris kaubelda ei saa, on vaikimisi peidetud. Samuti saate peita intressimäärad, mis nõuavad teatud tingimust, näiteks kliendiks olemine või panga rakenduse kasutamine."
+    },
+    "table": {
+      "title": "Laud",
+      "desc": "Koht on hinna järgi positsioon ja \"Dif (%)\" on selle maja ostu- ja müügihinna vahe. Igal real on veebisait, filiaalid, BCU register ja ajalugu; tärn salvestab selle teie lemmikutesse."
+    },
+    "share": {
+      "title": "Salvesta või jaga oma otsingut",
+      "desc": "Lehe aadress säilitab kõik teie filtrid: kopeerige see sama otsingu juurde naasmiseks või saatke see kellelegi."
+    }
   }
 }

@@ -2736,5 +2736,62 @@
   },
   "frozenFilter": {
     "label": "Slėpti įšaldytas kainas"
+  },
+  "advancedGuide": {
+    "start": "Ekskursija su gidu (1 min.)",
+    "title": "Viskas, ką galite padaryti su išplėstiniu palyginimu",
+    "intro": "Lentelėje pateikiami daugiau nei 40 valiutų keityklų ir bankų kursai, surūšiuoti pagal jūsų poreikius. Štai ką galite koreguoti:",
+    "allDepartments": "Visa šalis",
+    "swapCurrencies": "Valiutų keitimas",
+    "resetFilters": "Atstatyti filtrus",
+    "undoDistances": "Pašalinkite atstumus",
+    "welcome": {
+      "title": "Išplėstinis palyginimas",
+      "desc": "Vieną minutę pasivaikščiokite po kiekvieną stalo valdymo elementą. Uždarykite jį, kada tik panorėsite."
+    },
+    "panel": {
+      "title": "Šiandienos geriausi, trumpai tariant",
+      "desc": "Geriausi dolerio, euro, realo ir Argentinos peso pirkimo ir pardavimo kursai kiekvienam namui ir kaip doleris keitėsi šiomis dienomis."
+    },
+    "operation": {
+      "title": "Pirkti ar parduoti?",
+      "desc": "Kai perkate, lentelė rūšiuojama pagal mažiausią pardavimo kainą; kai parduodate – pagal didžiausią pirkimo kainą."
+    },
+    "amount": {
+      "title": "Kiek",
+      "desc": "Įveskite sumą ir kiekvienoje eilutėje bus nurodyta, kiek mokate arba gaunate tame name. Rodyklės sukeičia abi valiutas. Jei bankas moka geriau už jūsų sumą, lentelėje jau naudojamas tas kursas ir jis jums nurodomas."
+    },
+    "currencies": {
+      "title": "Bet kuri valiutų pora",
+      "desc": "Ne tik pesų atžvilgiu: tarkime, parenkame eurus doleriais ir apskaičiuojame kryžminį kursą pagal kiekvienų namų kainas."
+    },
+    "departments": {
+      "title": "Vienas ar keli skyriai",
+      "desc": "Palikite tik tuos namus, kurių filialai yra jūsų pasirinktuose skyriuose. Galite pasirinkti kelis; jei nėra filialų, matote visą šalį."
+    },
+    "distances": {
+      "title": "Arčiausiai jūsų",
+      "desc": "„Atstumai“ naudoja jūsų buvimo vietą arba adresą, kad parodytų, kiek kilometrų yra artimiausias filialas iki kiekvieno namo, su pasirinktiniu spinduliu. Mygtukas šalia šio veiksmo atšaukia."
+    },
+    "houses": {
+      "title": "Palyginkite konkrečius namus",
+      "desc": "Ieškokite vieno ar kelių namų pagal pavadinimą, kad matytumėte tik tuos."
+    },
+    "date": {
+      "title": "Kita diena",
+      "desc": "Pasirinkite praėjusią datą, kad pamatytumėte tos dienos kursus. Apskrita rodyklė rodo atgal į šiandieną."
+    },
+    "hide": {
+      "title": "Ką slėpti",
+      "desc": "Tarpbankinės palūkanų normos, kuriomis negalite prekiauti kasoje, pagal numatytuosius nustatymus yra paslėptos. Taip pat galite paslėpti palūkanų normas, kurioms taikoma sąlyga, pavyzdžiui, būti klientu arba naudoti banko programėlę."
+    },
+    "table": {
+      "title": "Stalas",
+      "desc": "Reitingas yra pozicija pagal kainą, o „Dif (%)“ – skirtumas tarp to namo pirkimo ir pardavimo. Kiekvienoje eilutėje yra svetainė, filialai, BCU registras ir istorija; žvaigždutė išsaugo jį jūsų mėgstamiausiuose."
+    },
+    "share": {
+      "title": "Išsaugoti arba bendrinti paiešką",
+      "desc": "Puslapio adresas išsaugo visus jūsų filtrus: nukopijuokite jį, kad galėtumėte grįžti prie tos pačios paieškos, arba nusiųskite kam nors."
+    }
   }
 }

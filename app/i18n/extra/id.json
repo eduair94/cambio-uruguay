@@ -2736,5 +2736,62 @@
   },
   "frozenFilter": {
     "label": "Sembunyikan harga beku"
+  },
+  "advancedGuide": {
+    "start": "Tur berpemandu (1 menit)",
+    "title": "Semua yang dapat Anda lakukan dengan perbandingan tingkat lanjut",
+    "intro": "Tabel ini menggabungkan kurs dari lebih dari 40 perusahaan penukaran mata uang dan bank, lalu mengurutkannya sesuai kebutuhan Anda. Berikut adalah hal-hal yang dapat Anda sesuaikan:",
+    "allDepartments": "Seluruh negeri",
+    "swapCurrencies": "Tukar mata uang",
+    "resetFilters": "Atur ulang filter",
+    "undoDistances": "Hilangkan jarak",
+    "welcome": {
+      "title": "Perbandingan tingkat lanjut",
+      "desc": "Panduan singkat satu menit untuk setiap kontrol pada meja. Tutup kapan pun Anda mau."
+    },
+    "panel": {
+      "title": "Yang terbaik hari ini, sekilas",
+      "desc": "Kurs beli dan jual terbaik untuk dolar, euro, real, dan peso Argentina di setiap sektor properti, serta pergerakan dolar akhir-akhir ini."
+    },
+    "operation": {
+      "title": "Membeli atau menjual?",
+      "desc": "Saat Anda membeli, tabel diurutkan berdasarkan harga jual terendah; saat Anda menjual, diurutkan berdasarkan harga beli tertinggi."
+    },
+    "amount": {
+      "title": "Berapa harganya",
+      "desc": "Ketik jumlahnya dan setiap baris akan memberi tahu Anda berapa yang Anda bayar atau dapatkan di tempat tersebut. Panah akan menukar kedua mata uang. Jika bank membayar lebih baik untuk jumlah Anda, tabel tersebut sudah menggunakan nilai tukar tersebut dan akan memberi tahu Anda."
+    },
+    "currencies": {
+      "title": "Pasangan mata uang apa pun",
+      "desc": "Tidak hanya terhadap peso: misalnya, pilih euro terhadap dolar dan kami akan menghitung nilai tukar silang dari penawaran masing-masing bank."
+    },
+    "departments": {
+      "title": "Satu atau lebih departemen",
+      "desc": "Hanya simpan rumah-rumah yang memiliki cabang di departemen yang Anda pilih. Anda dapat memilih beberapa; jika tidak memilih satu pun, Anda akan melihat seluruh negeri."
+    },
+    "distances": {
+      "title": "Paling dekat dengan Anda",
+      "desc": "\"Jarak\" menggunakan lokasi Anda atau alamat untuk menunjukkan berapa kilometer jarak cabang terdekat dari setiap rumah, dengan radius opsional. Tombol di sebelahnya membatalkannya."
+    },
+    "houses": {
+      "title": "Bandingkan rumah-rumah tertentu",
+      "desc": "Cari satu atau lebih rumah berdasarkan nama untuk hanya melihat rumah-rumah tersebut."
+    },
+    "date": {
+      "title": "Hari lain",
+      "desc": "Pilih tanggal di masa lalu untuk melihat tarif pada hari itu. Panah melingkar mengarah kembali ke hari ini."
+    },
+    "hide": {
+      "title": "Apa yang harus disembunyikan",
+      "desc": "Suku bunga antar bank, yang tidak dapat Anda perdagangkan di konter, disembunyikan secara default. Anda juga dapat menyembunyikan suku bunga yang memerlukan syarat tertentu, seperti menjadi nasabah atau menggunakan aplikasi bank."
+    },
+    "table": {
+      "title": "Meja",
+      "desc": "Peringkat adalah posisi berdasarkan harga dan \"Dif (%)\" adalah selisih antara harga beli dan jual rumah tersebut. Setiap baris berisi situs web, cabang, registrasi BCU, dan riwayat; tanda bintang menyimpannya ke favorit Anda."
+    },
+    "share": {
+      "title": "Simpan atau bagikan pencarian Anda",
+      "desc": "Alamat halaman menyimpan semua filter Anda: salin alamat tersebut untuk kembali ke pencarian yang sama atau kirimkan ke orang lain."
+    }
   }
 }
