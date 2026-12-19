@@ -72,10 +72,4 @@ function go(value: unknown) {
   flex-wrap: wrap;
   gap: 8px;
 }
-
-/* The chosen topic is a filled chip with white text; Vuetify's state overlay over a selected,
-   hovered and focused chip washes it pale (same fix as /guias). */
-.sp-topic-chips :deep(.v-chip--variant-flat .v-chip__overlay) {
-  opacity: 0;
-}
 </style>

@@ -121,6 +121,33 @@
                     {{ cardKindLabel(bank, card) }}
                   </v-chip>
                 </span>
+                <!-- Cuál tiene, sólo en los emisores cuyo beneficio cambia con el producto. Sin
+                     elegir, la lista muestra el techo («hasta 25%») en vez de su número. -->
+                <div
+                  v-for="card in productCardsOf(bank.id)"
+                  :key="`${card.id}-product`"
+                  class="bank-row__product"
+                  role="group"
+                  :aria-label="`Cuál ${bank.name} ${cardKindLabel(bank, card)} tenés`"
+                >
+                  <span class="text-caption text-medium-emphasis">
+                    Tu {{ cardKindLabel(bank, card).toLowerCase() }}:
+                  </span>
+                  <v-chip
+                    v-for="option in productOptions(card.id)"
+                    :key="option.id || 'any'"
+                    size="small"
+                    :variant="chosenProductId(card.id) === option.id ? 'flat' : 'outlined'"
+                    :color="chosenProductId(card.id) === option.id ? 'primary' : undefined"
+                    role="button"
+                    :aria-pressed="chosenProductId(card.id) === option.id"
+                    @click="cardsStore.setProduct(card.id, option.id || null)"
+                    @keydown.enter.prevent="cardsStore.setProduct(card.id, option.id || null)"
+                    @keydown.space.prevent="cardsStore.setProduct(card.id, option.id || null)"
+                  >
+                    {{ option.label }}
+                  </v-chip>
+                </div>
               </div>
             </div>
           </div>
@@ -342,6 +369,35 @@
           {{ fmt(brandsCount) }} marcas&nbsp;· {{ fmt(todayCount) }} aplican hoy
         </span>
       </p>
+      <v-alert
+        v-if="!pending && productHint"
+        type="info"
+        variant="tonal"
+        density="compact"
+        class="mb-3"
+      >
+        Decinos cuál tenés (Platinum, Infinite, Select…) y ves tu porcentaje, no el máximo.
+        <template #append>
+          <v-btn size="small" variant="text" class="text-none" @click="scrollToPicker">
+            Elegir
+          </v-btn>
+        </template>
+      </v-alert>
+      <v-alert
+        v-if="!pending && notMineCount"
+        type="info"
+        variant="tonal"
+        density="compact"
+        class="mb-3"
+      >
+        {{ fmt(notMineCount) }}
+        {{ notMineCount === 1 ? 'comercio pide' : 'comercios piden' }} otra tarjeta del mismo banco.
+        <template #append>
+          <v-btn size="small" variant="text" class="text-none" @click="showNotMine = !showNotMine">
+            {{ showNotMine ? 'Ocultar' : 'Mostrar' }}
+          </v-btn>
+        </template>
+      </v-alert>
 
       <!-- En el celular, mapa O lista (la lista con scroll propio dentro de la página era otra
            trampa de scroll, debajo del mapa de 70vh). Desde md, los dos lado a lado. Se oculta
@@ -357,7 +413,7 @@
         >
           <v-btn value="map" prepend-icon="mdi-map-outline" class="text-none">Mapa</v-btn>
           <v-btn value="list" prepend-icon="mdi-format-list-bulleted" class="text-none">
-            Lista ({{ fmt(filtered.length) }})
+            Lista ({{ fmt(listSource.length) }})
           </v-btn>
         </v-btn-toggle>
       </div>
@@ -378,6 +434,7 @@
             fit-to-markers
             :height="mapHeight"
             @marker-click="onMarkerClick"
+            @view-change="onViewChange"
             @fullscreen-change="onFullscreenChange"
           >
             <template #fullscreen>
@@ -422,7 +479,7 @@
                   :aria-pressed="fsSheet === 'list'"
                   @click="fsSheet = 'list'"
                 >
-                  Lista ({{ fmt(filtered.length) }})
+                  Lista ({{ fmt(listSource.length) }})
                 </v-btn>
               </v-card>
             </template>
@@ -476,8 +533,17 @@
               class="ranked-panel"
               :class="{ 'ranked-panel--sheet': fsSheet === 'list' }"
             >
-              <v-card-title class="text-subtitle-1">
-                {{ userLocation ? 'Más cercanos' : 'Comercios con descuento' }}
+              <v-card-title class="ranked-panel__title text-subtitle-1">
+                <span>{{ listTitle }}</span>
+                <v-btn
+                  v-if="zoneView"
+                  size="small"
+                  variant="text"
+                  class="text-none cu-trail"
+                  @click="zoneView = null"
+                >
+                  Ver todos
+                </v-btn>
               </v-card-title>
               <v-card-text v-if="pending">
                 <LoadingState
@@ -486,7 +552,10 @@
                   label="Cargando comercios"
                 />
               </v-card-text>
-              <v-card-text v-else-if="!filtered.length">
+              <v-card-text v-else-if="zoneView && filtered.length && !listSource.length">
+                Ningún comercio en esta parte del mapa. Alejá el mapa o tocá «Ver todos».
+              </v-card-text>
+              <v-card-text v-else-if="!listSource.length">
                 Ningún comercio coincide con el filtro.
               </v-card-text>
               <!-- With the visitor's position the list is "Más cercanos", in distance order: masked
@@ -506,6 +575,19 @@
                     @click="focus(item.locationId)"
                   >
                     <template #append>
+                      <span
+                        v-if="item.best?.label"
+                        class="comercio-pct"
+                        :class="{ 'comercio-pct--ceiling': !item.best.exact }"
+                      >
+                        <strong class="comercio-pct__value">{{ item.best.label }}</strong>
+                        <span v-if="item.best.bonusPct" class="comercio-pct__note">
+                          +{{ item.best.bonusPct }}% con la app
+                        </span>
+                        <span v-else-if="item.banks.length > 1" class="comercio-pct__note">
+                          {{ bankNameOf(item.best.bankId) }}
+                        </span>
+                      </span>
                       <v-btn
                         :icon="
                           favoritesStore.has(item.locationId) ? 'mdi-star' : 'mdi-star-outline'
@@ -553,6 +635,10 @@
                     <div class="text-caption text-medium-emphasis mt-1">
                       {{ bestDiscount(item) }}
                     </div>
+                    <div v-if="item.notMine" class="text-caption mt-1">
+                      <v-icon size="x-small" class="mr-1">mdi-card-off-outline</v-icon>No aplica con
+                      el producto que elegiste.
+                    </div>
                     <NuxtLink
                       class="comercio-link text-caption"
                       :to="
@@ -592,9 +678,9 @@
                     </div>
                   </v-list-item>
                 </v-list>
-                <div v-if="filtered.length > visibleList.length" class="text-center pa-2">
+                <div v-if="listSource.length > visibleList.length" class="text-center pa-2">
                   <v-btn size="small" variant="text" @click="listLimit += 200">
-                    Ver más ({{ filtered.length - visibleList.length }})
+                    Ver más ({{ listSource.length - visibleList.length }})
                   </v-btn>
                 </div>
               </v-card-text>
@@ -902,7 +988,18 @@ import {
   type HubInput,
   type HubIssuer,
 } from '~/utils/bankosHub'
+import {
+  BANKOS_CARD_PRODUCTS,
+  benefitRank,
+  pickBest,
+  productFor,
+  resolveBenefit,
+  type BenefitKind,
+  type BestBenefit,
+  type ResolvedBenefit,
+} from '~/utils/bankosBenefit'
 import { BANKOS_CATEGORY_PAGES, bankPageForBankId } from '~/utils/bankosPages'
+import { inGeoBox, type MapView } from '~/utils/mapFit'
 import { formatUYU } from '~/utils/format'
 import { IVA_NINE_POINTS_LAST_DAY, IVA_REGIMES } from '~/utils/ivaTarjeta'
 import {
@@ -1364,9 +1461,10 @@ const search = ref('')
 const category = ref('__all__')
 /** A `?categoria=` value waiting for the catalog to load (categories come from the data). */
 const pendingCategory = ref('')
-const sortBy = ref<'distance' | 'rating' | 'name'>('rating')
+const sortBy = ref<'distance' | 'rating' | 'name' | 'discount'>('rating')
 const sortItems = [
   { title: 'Mejor puntuados', value: 'rating' },
+  { title: 'Mayor descuento', value: 'discount' },
   { title: 'Cercanía', value: 'distance' },
   { title: 'Nombre', value: 'name' },
 ]
@@ -1459,7 +1557,71 @@ function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: num
   return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s))
 }
 
-type EnrichedItem = BankosItem & { distanceKm: number | null }
+type EnrichedItem = BankosItem & {
+  distanceKm: number | null
+  /** Lo mejor que le toca acá con las tarjetas (y productos) que eligió. */
+  best: BestBenefit | null
+  /** El comercio tiene beneficio de su banco, pero no con el producto que eligió. */
+  notMine: boolean
+}
+
+// --- El número de SU tarjeta (utils/bankosBenefit.ts) ---
+/** Tarjetas elegidas de un emisor cuyo beneficio cambia con el producto. */
+function productCardsOf(bankId: string) {
+  return (cardsByBank.value[bankId] ?? []).filter(
+    card => selected.value.has(card.id) && BANKOS_CARD_PRODUCTS[card.id]
+  )
+}
+/** «No sé» primero: no elegir es una respuesta válida y es la que viene puesta. */
+function productOptions(cardId: string): Array<{ id: string; label: string }> {
+  return [{ id: '', label: 'No sé' }, ...(BANKOS_CARD_PRODUCTS[cardId] ?? [])]
+}
+function chosenProductId(cardId: string): string {
+  return cardsStore.products[cardId] ?? ''
+}
+/** Alguna tarjeta elegida distingue productos y todavía no dijo cuál tiene. */
+const productHint = computed(() =>
+  selectedCards.value.some(id => BANKOS_CARD_PRODUCTS[id] && !cardsStore.products[id])
+)
+function scrollToPicker() {
+  if (fsActive.value) {
+    fsSheet.value = 'cards'
+    return
+  }
+  document.querySelector('.card-picker')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+}
+function bankNameOf(bankId: string): string {
+  return banks.find(b => b.id === bankId)?.name ?? bankId
+}
+
+// Hay ~280 textos distintos para ~5.000 locales: se resuelve una vez por texto y producto.
+const benefitMemo = new Map<string, ResolvedBenefit>()
+function benefitOf(text: string, kind: BenefitKind, cardId: string): ResolvedBenefit {
+  const product = productFor(cardId, cardsStore.products)
+  const memoId = `${cardId}|${product?.id ?? ''}|${text}`
+  let hit = benefitMemo.get(memoId)
+  if (!hit) {
+    hit = resolveBenefit(text, kind, product)
+    benefitMemo.set(memoId, hit)
+  }
+  return hit
+}
+/** Cada beneficio del comercio que corresponde a una tarjeta elegida, ya resuelto. */
+function benefitsOf(item: BankosItem): BestBenefit[] {
+  const out: BestBenefit[] = []
+  for (const bank of item.banks) {
+    for (const kind of ['credit', 'debit'] as const) {
+      const cardId = `${bank.bankId}_${kind}`
+      const text = kind === 'credit' ? bank.creditDescription : bank.debitDescription
+      const mine = bank.matchedKinds ? bank.matchedKinds.includes(kind) : selected.value.has(cardId)
+      if (!text || !mine) continue
+      out.push({ ...benefitOf(text, kind, cardId), bankId: bank.bankId, kind })
+    }
+  }
+  return out
+}
+/** Los que quedan fuera porque piden otro producto del mismo banco: se pueden volver a mostrar. */
+const showNotMine = ref(false)
 
 // What each business IS, researched by currency-bankos-brands (one line per brand). Asked from the
 // browser after the page renders: the map of every brand is too big for the server HTML, and the
@@ -1486,14 +1648,21 @@ function fold(text: string): string {
     .trim()
 }
 
-const filtered = computed<EnrichedItem[]>(() => {
+/** Todo lo que pasa los filtros, sin ordenar y antes de sacar lo que pide otro producto. */
+const scoped = computed<EnrichedItem[]>(() => {
   const q = fold(search.value ?? '')
   const cat = category.value
   const here = userLocation.value
-  let list: EnrichedItem[] = items.value.map(it => ({
-    ...it,
-    distanceKm: here ? haversineKm(here, { lat: it.lat, lng: it.lng }) : null,
-  }))
+  let list: EnrichedItem[] = items.value.map(it => {
+    const benefits = benefitsOf(it)
+    const best = pickBest(benefits)
+    return {
+      ...it,
+      distanceKm: here ? haversineKm(here, { lat: it.lat, lng: it.lng }) : null,
+      best,
+      notMine: benefits.length > 0 && !best,
+    }
+  })
   // Search covers the source's own keywords too (≈375 brands carry them), so "farmacia" finds
   // a chain whose brand name never says it.
   if (q)
@@ -1510,12 +1679,41 @@ const filtered = computed<EnrichedItem[]>(() => {
   if (onlyFavorites.value) list = list.filter(it => favoritesStore.has(it.locationId))
   if (onlyTopRated.value) list = list.filter(it => (it.rating || 0) >= 4.5)
   if (here) list = list.filter(it => it.distanceKm == null || it.distanceKm <= radiusKm.value)
+  return list
+})
+const notMineCount = computed(() => scoped.value.filter(it => it.notMine).length)
+const filtered = computed<EnrichedItem[]>(() => {
+  const here = userLocation.value
+  const list = showNotMine.value ? [...scoped.value] : scoped.value.filter(it => !it.notMine)
+  const byRating = (a: EnrichedItem, b: EnrichedItem) => (b.rating || 0) - (a.rating || 0)
   list.sort((a, b) => {
     if (sortBy.value === 'distance' && here) return (a.distanceKm ?? 1e9) - (b.distanceKm ?? 1e9)
     if (sortBy.value === 'name') return a.brandName.localeCompare(b.brandName)
-    return (b.rating || 0) - (a.rating || 0)
+    if (sortBy.value === 'discount') {
+      const diff = (b.best ? benefitRank(b.best) : -1) - (a.best ? benefitRank(a.best) : -1)
+      return diff || byRating(a, b)
+    }
+    return byRating(a, b)
   })
   return list
+})
+
+// --- «N lugares en esta zona»: la lista sigue al mapa cuando la persona lo mueve ---
+/** El encuadre que la persona eligió; `null` mientras el mapa está donde lo dejó el encuadre automático. */
+const zoneView = ref<MapView | null>(null)
+function onViewChange(view: MapView) {
+  zoneView.value = view.user ? view : null
+}
+const listSource = computed<EnrichedItem[]>(() => {
+  const view = zoneView.value
+  return view ? filtered.value.filter(it => inGeoBox(it.lat, it.lng, view.bounds)) : filtered.value
+})
+const listTitle = computed(() => {
+  if (zoneView.value) {
+    const n = listSource.value.length
+    return `${fmt(n)} ${n === 1 ? 'lugar' : 'lugares'} en esta zona`
+  }
+  return userLocation.value ? 'Más cercanos' : 'Comercios con descuento'
 })
 
 // Apply a deep-linked ?categoria= as soon as the data offers that category.
@@ -1536,10 +1734,13 @@ watch(
 const todayCount = computed(() => items.value.filter(appliesToday).length)
 
 const listLimit = ref(200)
-watch([search, category, sortBy, cardsParam, onlyToday, onlyFavorites, onlyTopRated], () => {
-  listLimit.value = 200
-})
-const visibleList = computed(() => filtered.value.slice(0, listLimit.value))
+watch(
+  [search, category, sortBy, cardsParam, onlyToday, onlyFavorites, onlyTopRated, zoneView],
+  () => {
+    listLimit.value = 200
+  }
+)
+const visibleList = computed(() => listSource.value.slice(0, listLimit.value))
 
 // Map branches (capped so we never hand Leaflet tens of thousands of markers)
 const MAP_CAP = 4000
@@ -1557,6 +1758,8 @@ const mapBranches = computed(() =>
     lng: it.lng,
     mapUrl: `https://www.google.com/maps/search/${encodeURIComponent(it.brandName + ' Uruguay')}`,
     source: 'bankos',
+    // El número va en el pin: es lo que se compara, y un punto obliga a tocar cada uno.
+    label: it.best?.label || undefined,
     _item: it,
   }))
 )
@@ -1569,7 +1772,9 @@ const fsSheetTitle = computed(() =>
     ? 'Tus tarjetas'
     : fsSheet.value === 'filters'
       ? 'Buscar y filtrar'
-      : `${fmt(filtered.value.length)} comercios`
+      : zoneView.value
+        ? listTitle.value
+        : `${fmt(filtered.value.length)} comercios`
 )
 function onFullscreenChange(value: boolean) {
   fsActive.value = value
@@ -1610,7 +1815,12 @@ async function focus(id: string) {
   mapRef.value?.focusBranch(id)
 }
 
-function bestDiscount(it: BankosItem): string {
+function bestDiscount(it: BankosItem & { best?: BestBenefit | null }): string {
+  // La frase del beneficio que da el número de la derecha, no la del primer banco de la fila.
+  const winner = it.best && it.banks.find(b => b.bankId === it.best?.bankId)
+  const text =
+    winner && (it.best?.kind === 'credit' ? winner.creditDescription : winner.debitDescription)
+  if (winner && text) return `${winner.bankName}: ${text}`
   for (const b of it.banks) {
     if (b.creditDescription) return `${b.bankName}: ${b.creditDescription}`
     if (b.debitDescription) return `${b.bankName}: ${b.debitDescription}`
@@ -1633,7 +1843,7 @@ function readableText(hex: string): string {
 }
 
 function popupFor(b: any): string {
-  const it: BankosItem = b._item
+  const it: EnrichedItem = b._item
   const esc = (s: string) =>
     String(s).replace(
       /[&<>"]/g,
@@ -1664,6 +1874,9 @@ function popupFor(b: any): string {
     `<strong>${esc(it.brandName)}</strong>` +
     (it.rating ? ` ★${it.rating.toFixed(1)}` : '') +
     cats +
+    (it.best?.label
+      ? `<div style="margin-top:4px"><strong>Con tus tarjetas: ${esc(it.best.label)}</strong></div>`
+      : '') +
     lines +
     others +
     `<div style="margin-top:6px"><a href="${esc(localePath(`/descuentos-con-tarjeta-uruguay/local/${encodeURIComponent(it.locationId)}`))}"><strong>Ver el local</strong></a>` +
@@ -1774,6 +1987,43 @@ useHead(() => ({
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+/* Bajo las tarjetas del emisor, a todo el ancho: cinco productos no entran al lado del nombre. */
+.bank-row__product {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-block-end: 4px;
+}
+.ranked-panel__title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* El número de la fila: lo que se compara de un vistazo. Un techo («hasta 25%») va más liviano
+   que un número firme, para que no parezcan la misma promesa. */
+.comercio-pct {
+  display: grid;
+  justify-items: end;
+  margin-inline-end: 4px;
+  line-height: 1.15;
+  text-align: end;
+}
+.comercio-pct__value {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.comercio-pct--ceiling .comercio-pct__value {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.comercio-pct__note {
+  font-size: 0.75rem;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .selector-head {
   display: flex;

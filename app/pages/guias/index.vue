@@ -419,13 +419,6 @@ useHead({
   justify-content: center;
 }
 
-/* The chosen theme is a filled chip with white text. Vuetify lays a state overlay in the text's
-   colour over a chip that is selected, hovered and focused at once (the moment after a click),
-   which washed the fill to a pale blue the white label could not be read on. */
-.gi-themes :deep(.v-chip--variant-flat .v-chip__overlay) {
-  opacity: 0;
-}
-
 .gi-chip-n {
   margin-inline-start: 8px;
   font-weight: 400;

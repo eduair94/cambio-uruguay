@@ -5,6 +5,7 @@ import {
   mergeCardIds,
   sanitizeCardIds,
 } from '~/utils/bankos'
+import { BANKOS_PRODUCTS_STORAGE, sanitizeCardProducts } from '~/utils/bankosBenefit'
 
 type AuthFetch = <T>(url: string, opts?: any) => Promise<T>
 
@@ -17,12 +18,17 @@ type AuthFetch = <T>(url: string, opts?: any) => Promise<T>
  */
 export const useBankosCardsStore = defineStore('bankosCards', () => {
   const cards = ref<string[]>([])
+  /**
+   * Qué producto tiene de cada tarjeta (`{ scotiabank_credit: 'platinum' }`). Opcional: sin
+   * elegir, la página muestra el techo del beneficio en vez del número de su tarjeta.
+   */
+  const products = ref<Record<string, string>>({})
   const loggedIn = ref(false)
   // The "new discount" alert opt-in is NOT here: components/bankos/DiscountAlertsDialog.vue owns it
   // through /api/me/bankos-alerts. It used to ride on the card sync below and a failed sync left the
   // button saying "Avisos activados" with nothing saved.
 
-  let pushFn: ((ids: string[]) => Promise<unknown>) | null = null
+  let pushFn: ((ids: string[], chosen: Record<string, string>) => Promise<unknown>) | null = null
   let pushTimer: ReturnType<typeof setTimeout> | null = null
   let localLoaded = false
 
@@ -34,6 +40,12 @@ export const useBankosCardsStore = defineStore('bankosCards', () => {
       if (raw) cards.value = sanitizeCardIds(JSON.parse(raw))
     } catch {
       /* corrupt storage -> start empty */
+    }
+    try {
+      const raw = window.localStorage.getItem(BANKOS_PRODUCTS_STORAGE)
+      if (raw) products.value = sanitizeCardProducts(JSON.parse(raw))
+    } catch {
+      /* corrupt storage -> no product chosen */
     }
   }
 
@@ -53,6 +65,7 @@ export const useBankosCardsStore = defineStore('bankosCards', () => {
     if (!import.meta.client || !localLoaded) return
     try {
       window.localStorage.setItem(BANKOS_CARDS_STORAGE_KEY, JSON.stringify(cards.value))
+      window.localStorage.setItem(BANKOS_PRODUCTS_STORAGE, JSON.stringify(products.value))
     } catch {
       /* quota / private mode -> ignore */
     }
@@ -62,12 +75,12 @@ export const useBankosCardsStore = defineStore('bankosCards', () => {
     if (!loggedIn.value || !pushFn) return
     if (pushTimer) clearTimeout(pushTimer)
     pushTimer = setTimeout(() => {
-      pushFn?.([...cards.value]).catch(() => {})
+      pushFn?.([...cards.value], { ...products.value }).catch(() => {})
     }, 800)
   }
 
   watch(
-    cards,
+    [cards, products],
     () => {
       persistLocal()
       schedulePush()
@@ -84,6 +97,13 @@ export const useBankosCardsStore = defineStore('bankosCards', () => {
       ? cards.value.filter(c => c !== id)
       : sanitizeCardIds([...cards.value, id])
   }
+  /** Elegir (o, con `null`, dejar de elegir) el producto de una tarjeta. */
+  function setProduct(cardId: string, productId: string | null) {
+    const others = Object.entries(products.value).filter(([id]) => id !== cardId)
+    products.value = sanitizeCardProducts(
+      Object.fromEntries(productId ? [...others, [cardId, productId]] : others)
+    )
+  }
   function selectAll() {
     cards.value = BANKOS_CARDS.map(c => c.id)
   }
@@ -96,16 +116,21 @@ export const useBankosCardsStore = defineStore('bankosCards', () => {
   async function hydrateFromAccount(authFetch: AuthFetch) {
     loadLocal()
     loggedIn.value = true
-    pushFn = ids =>
+    pushFn = (ids, chosen) =>
       authFetch('/api/me/bankos-cards', {
         method: 'PUT',
-        body: { cards: ids },
+        body: { cards: ids, products: chosen },
       })
     try {
-      const remote = await authFetch<{ cards: string[] }>('/api/me/bankos-cards')
+      const remote = await authFetch<{ cards: string[]; products?: Record<string, string> }>(
+        '/api/me/bankos-cards'
+      )
       const merged = mergeCardIds(cards.value, remote?.cards)
+      // Lo elegido en este navegador gana: es lo último que la persona tocó.
+      const chosen = { ...sanitizeCardProducts(remote?.products), ...products.value }
       cards.value = merged
-      await pushFn(merged)
+      products.value = chosen
+      await pushFn(merged, chosen)
     } catch {
       /* offline / not configured -> keep local selection */
     }
@@ -120,9 +145,11 @@ export const useBankosCardsStore = defineStore('bankosCards', () => {
 
   return {
     cards,
+    products,
     loggedIn,
     loadLocal,
     setCards,
+    setProduct,
     toggle,
     selectAll,
     clear,
