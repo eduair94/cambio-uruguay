@@ -1,4 +1,5 @@
-// GET /api/me/bankos-alerts — the account's "new discount" alert channels and what it can enable.
+// GET /api/me/bankos-alerts — the account's discount alert channels, its departments (empty = all
+// of Uruguay) and what it can enable.
 import { readBankosAlertPrefs } from '../../../utils/bankosAlertPrefs'
 
 export default defineEventHandler(async event => {

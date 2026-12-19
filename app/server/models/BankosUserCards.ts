@@ -18,6 +18,11 @@ export interface BankosUserCardsDoc {
   notifyPush: boolean
   /** One-click email unsubscribe (64 hex). Created the first time email is turned on. */
   unsubscribeToken?: string
+  /**
+   * Departments the alerts are limited to (canonical names, utils/alertDepartments.ts). Missing or
+   * empty = all of Uruguay, which is what every account had before the field existed.
+   */
+  alertDepartments?: string[]
 }
 
 const BankosUserCardsSchema = new Schema(
@@ -31,6 +36,7 @@ const BankosUserCardsSchema = new Schema(
     // No default: a sparse unique index skips a MISSING field but indexes `null`, so a `null`
     // default would make the second document without a token a duplicate key. Never set to null.
     unsubscribeToken: { type: String, index: { unique: true, sparse: true } },
+    alertDepartments: { type: [String], default: undefined },
   },
   { timestamps: true }
 )
