@@ -204,6 +204,36 @@ export function siteBankId(sourceBankId: string): string | null {
   return BANKOS_BANK_BY_ID[id] ? id : null
 }
 
+/** Un producto de la fuente con el emisor y el tipo de tarjeta como los nombra el sitio. */
+export interface SourceProductRow {
+  id: string
+  bankId: string
+  kind: 'credit' | 'debit' | 'unknown'
+  name: string
+}
+
+/**
+ * El catálogo de productos de la fuente, para que la pantalla sepa si una oferta alcanza a TODAS
+ * las tarjetas de un emisor o sólo a las que nombra. Un producto de un emisor que el sitio no
+ * tiene no viaja.
+ */
+export function sourceProducts(
+  products: readonly KinguiProductInput[] | null | undefined
+): SourceProductRow[] {
+  const out: SourceProductRow[] = []
+  for (const product of products ?? []) {
+    const bankId = product?.id ? siteBankId(product.bankId) : null
+    if (!bankId) continue
+    out.push({
+      id: product.id,
+      bankId,
+      kind: ONLY_KIND_BY_BANK.get(bankId) ?? productKind(product.kind) ?? 'unknown',
+      name: product.name || product.id,
+    })
+  }
+  return out
+}
+
 /** Emisores con un solo medio de pago en el sitio: su tipo no depende de lo que diga la oferta. */
 const ONLY_KIND_BY_BANK: ReadonlyMap<string, 'credit' | 'debit'> = (() => {
   const kinds = new Map<string, Set<'credit' | 'debit'>>()
