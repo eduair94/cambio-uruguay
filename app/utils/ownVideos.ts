@@ -102,6 +102,17 @@ export const OWN_VIDEOS: readonly OwnVideo[] = Object.freeze([
     until: '2027-01-31',
   },
   {
+    videoId: 'goup2DPuqBs',
+    title: 'Denuncia por ruidos molestos: 1950 5000 y el límite de noche',
+    publishedAt: '2026-12-19',
+    seconds: 40,
+    page: '/denunciar-ruidos-molestos-uruguay',
+    hook: '¿Fiesta a las 3? De noche el límite es 39 dB',
+    summary:
+      'El límite de día y de noche, a quién llamar si el ruido está pasando y qué anotar antes de denunciar.',
+    readLabel: 'Ver dónde denunciar',
+  },
+  {
     videoId: 'U6npyoHL35g',
     title: 'Cambio Uruguay: el dólar y tu plata, en claro',
     publishedAt: '2026-12-18',
