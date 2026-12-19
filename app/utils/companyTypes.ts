@@ -2960,7 +2960,7 @@ export function estimateCost(
    */
   const cjppuNote = (extra: string) => {
     notes.push(
-      `NO INCLUYE TU APORTE JUBILATORIO. Tenés un título amparado por la Caja de Profesionales Universitarios (CJPPU) y ejercés la profesión, así que tu aporte jubilatorio no se rige por la tabla de BPS que usamos para todo el mundo. ${extra} Encima, la CJPPU no publica su escala de forma abierta: consultala directamente. Por eso NO te mostramos un total — sería menor que el real, y no un poco.`
+      `NO INCLUYE TU APORTE JUBILATORIO. Tenés un título amparado por la Caja de Profesionales Universitarios (CJPPU) y ejercés la profesión, así que tu aporte jubilatorio no se rige por la tabla de BPS que usamos para todo el mundo. ${extra} Y lo que pagás a la CJPPU depende de tu categoría, que depende de tus años de aporte: consultala con tu usuario de la Caja. Por eso NO te mostramos un total — sería menor que el real, y no un poco.`
     )
   }
 
@@ -3533,7 +3533,7 @@ function cannotCostReasons(regime: RegimeId, input: WizardInput, cost: CostBreak
     // its use — the exact defect this file exists to catch, one regime over.
     if (cjppuEnJuego(input)) {
       out.push(
-        'No podemos calcular tu aporte jubilatorio: tenés un título amparado por la Caja de Profesionales Universitarios (CJPPU) y ejercés la profesión, así que no se rige por la tabla de BPS que usamos para todo el mundo — y la CJPPU no publica su escala de forma abierta. Encima, la Ley 17.738 art. 43 deja expresamente abierto que ADEMÁS te corresponda aportar a BPS ("sin perjuicio de las afiliaciones a otros institutos de seguridad social que pudieran corresponder"), sin decir cuándo. Consultá a la Caja: no lo inventamos en ninguna de las dos direcciones.'
+        'No podemos calcular tu aporte jubilatorio: tenés un título amparado por la Caja de Profesionales Universitarios (CJPPU) y ejercés la profesión, así que no se rige por la tabla de BPS que usamos para todo el mundo — y lo que pagás a la CJPPU depende de tu categoría. Encima, la Ley 17.738 art. 43 deja expresamente abierto que ADEMÁS te corresponda aportar a BPS ("sin perjuicio de las afiliaciones a otros institutos de seguridad social que pudieran corresponder"), sin decir cuándo. Consultá a la Caja: no lo inventamos en ninguna de las dos direcciones.'
       )
     } else if (nadieEnLaEmpresa(input)) {
       // ROUND-3 CRITICAL 1(b). Not "we don't know how many socios" — we know exactly what you

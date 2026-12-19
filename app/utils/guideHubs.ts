@@ -1848,6 +1848,7 @@ export const guideHubs: readonly GuideHub[] = [
       'monotributo-uruguay-que-es-y-cuando-conviene',
       'abrir-empresa-unipersonal-uruguay',
       'facturar-como-freelancer-uruguay',
+      'caja-de-profesionales-aportes-2027',
       'tipo-de-cambio-fiscal-dgi-uruguay',
       'vender-por-mercado-libre-uruguay',
     ],

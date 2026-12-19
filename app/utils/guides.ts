@@ -36,6 +36,7 @@ import { viviendasJubiladosBpsGuide } from './guideViviendasJubiladosBps'
 import { despidoEmbarazoGuide } from './guideDespidoEmbarazo'
 import { fertilidadFnrGuide } from './guideFertilidadFnr'
 import { invertirEnUteGuide } from './guideInvertirEnUte'
+import { cajaProfesionalesGuide } from './guideCajaProfesionales'
 import { bonosGlobalesGuide } from './guideBonosGlobales'
 
 /** An optional comparison table rendered below a section's prose. */
@@ -1882,6 +1883,8 @@ export const guides: readonly Guide[] = [
   invertirEnUteGuide,
   // Fertilización in vitro financiada por el FNR (Ley 19.167, copagos 2026), 2026-12-19: datos en `utils/fertilidadFnr.ts`.
   fertilidadFnrGuide,
+  // Aportes a la Caja de Profesionales (tasa 2027, escala, opciones), 2026-12-19: datos en `utils/cajaProfesionales.ts`.
+  cajaProfesionalesGuide,
 ]
 
 /**

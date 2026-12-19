@@ -5119,6 +5119,21 @@
         "scotiabank beneficios internacionales uruguay"
       ],
       "hypothesis": "Pagina nueva. El buscador de descuentos pregunta por tarjetas uruguayas y la guia de IVA con tarjeta trataba al no residente en una nota; nadie del sitio contestaba que consigue aca una tarjeta emitida en otro pais. La pagina junta los dos beneficios sin mezclarlos: el IVA cero de temporada a no residentes (Decreto 271/026 sobre las operaciones del 279/024, leidos en IMPO el 19/12; las fechas salen de la misma ventana que usa /retirar-efectivo-uruguay) y el descuento que Scotiabank Uruguay publica para clientes de Scotiabank Chile, Peru y Mexico, con la tabla de comercios del snapshot diario de Tengui (dias, zona y vigencia; lo que la fuente no dice queda dicho como no publicado) y las bases de cada pais. Dice expresamente que no esta verificado que se sumen. Sin historia previa, el antes es cero: se mide la porcion de clics de la ruta a 28 dias archivados del deploy, sin el dia del deploy. La demanda es de temporada (la ventana del decreto cierra el 30/4/2027), asi que un veredicto bajo en enero no dice lo mismo que uno en abril."
+    },
+    {
+      "id": "caja-de-profesionales-aportes-2027-guia-nueva",
+      "shippedOn": "2026-12-19",
+      "routes": [
+        "/guias/caja-de-profesionales-aportes-2027"
+      ],
+      "queries": [
+        "caja de profesionales aportes 2026",
+        "caja de profesionales escala de aportes 2026",
+        "categorias aportes caja de profesionales",
+        "caja de profesionales aumento 2027",
+        "bajar de categoria caja de profesionales"
+      ],
+      "hypothesis": "Guia nueva. El sitio no tenia ninguna pagina sobre los aportes a la Caja de Profesionales (grep del 19/12) y la calculadora de empresa decia que la CJPPU no publica su escala, cosa que ya no es cierta. La tasa sube de 20,5 a 21,5 % del ficto el 1/1/2027 (Decreto 244/025, Ley 17.738 art. 58 en la redaccion de la Ley 20.410, leidos en IMPO el 19/12) y en r/uruguay la noticia y las dudas de afiliados (categoria, bajar, no ejercicio, deuda) se repiten todo 2026; el autocompletado devuelve escala, categorias y aportes 2026. La guia publica la escala 2026 de la Caja (PDF oficial), las tres opciones del decreto con sus plazos y lo que no es cierto, y se enlaza desde /que-empresa-abrir-uruguay (ventana cerrada). Sin historia previa, el antes es cero: se mide la porcion de clics de la ruta a 28 dias archivados del deploy, sin el dia del deploy. Pico esperado en enero, cuando llega la primera cuota con la tasa nueva."
     }
   ]
 }
