@@ -36,7 +36,7 @@ Medido en el dry-run del 4/12/2026 desde el VPS (1.094 publicables de 1.266 leí
 | fuente | avisos | nota |
 |---|---|---|
 | Mercado Libre | ~875 | 4 categorías (3 de cortadoras, 1 de tractores) + búsquedas por marca y estado |
-| Facebook Marketplace | ~330 | 10 listas (cada frase + 2 bandas de precio por tipo), casi todo usado |
+| Facebook Marketplace | ~330 | 34 listas (cada frase + 2 bandas de precio por tipo + la primera frase de tractor y de cortadora desde 12 capitales del interior), casi todo usado |
 | Sodimac | 18 | 403 de Cloudflare desde el VPS: FlareSolverr para el resto de la corrida |
 | Equus | 20 | sitemap |
 | Kroser | 13 | sitemap |
@@ -73,6 +73,14 @@ Hyundai Herramientas se midió y quedó afuera: no muestra precios sin cuenta.
   título que dice dólares es dólares, y un monto absurdo en pesos y normal en dólares contra la
   mediana de ML de la misma categoría se lee en dólares, marcado `currencyInferred`. La tarjeta y la
   vista rápida lo dicen, y esas filas no entran en las bandas ni en el resumen.
+- **Todo Uruguay, no sólo Montevideo** (19/12/2026). Las 10 listas de Marketplace estaban ancladas
+  en Montevideo: de los 171 avisos de Facebook publicados ese día, ninguno era de Salto, Paysandú,
+  Rivera, Tacuarembó, Colonia ni Rocha. Tractor y cortadora leen ahora su primera frase además desde
+  las 12 capitales que alquileres midió (`classes/facebook/anchors.ts`, `UY_INTERIOR_ANCHORS`), con el
+  radio medido de 40 km (más grande nunca se midió, y Colonia está a ~50 km de Buenos Aires) y como
+  listas `narrow`, que pueden terminar en su primera página. El robot no: se vende nuevo, en tiendas.
+  Son 34 listas y 45 minutos de tope; los departamentos cuyo slug Facebook no resuelve (Melo,
+  Mercedes, Florida…) siguen llegando sólo por las listas de Montevideo.
 
 ## Lo que la página NO dice
 

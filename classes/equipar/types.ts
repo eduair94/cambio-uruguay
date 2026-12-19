@@ -88,6 +88,8 @@ export interface EquiparCategory {
   fbQueries: readonly string[];
   /** See CategorySpec.fbPriceBands (classes/retail/types.ts). */
   fbPriceBands?: ReadonlyArray<readonly [number, number]>;
+  /** See CategorySpec.fbAnchors (classes/retail/types.ts). */
+  fbAnchors?: readonly string[];
   /**
    * Opt-in, default `false`: skip the shared `NOT_A_PRODUCT` veto and rely on this category's own
    * `exclude`. That list was written for a house ("cable", "rueda", "manual", "filtro" are always an

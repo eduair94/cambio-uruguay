@@ -547,7 +547,8 @@ Pedido: "tener en cuenta barrios, ubicaciones y otros parámetros". Medido igual
 - **Ubicaciones: el radio.** Sin radio, un ancla casi no filtra (la categoría «desde Rivera» era
   Paysandú, Salto y Florida). Con `radius=40` es el pueblo: Salto 79 de 80 avisos nuevos en Salto,
   Tacuarembó 86/86, Colonia 60/60, Paysandú 40/40, Rivera 24/24, Rocha 23/23, y así en 12 capitales
-  (`RENTAL_LOCAL_ANCHORS`). Siete slugs no los resuelve Facebook y devuelven la lista nacional (melo,
+  (`RENTAL_LOCAL_ANCHORS`; desde el 19/12/2026 la lista vive en `classes/facebook/anchors.ts` y la
+  usan también las cortadoras de césped). Siete slugs no los resuelve Facebook y devuelven la lista nacional (melo,
   fray-bentos, mercedes, trinidad, florida, minas, ciudad-de-la-costa con radio): quedan afuera
   hasta encontrar su id. Un pueblo chico termina en su primera página, así que esas listas son
   `narrow` (`classes/facebook/search.ts`): no cuentan como «frenadas» y no cortan la corrida.

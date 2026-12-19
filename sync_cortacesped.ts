@@ -35,6 +35,7 @@ import type { CortacespedListingRow, CortacespedMeta } from "./classes/cortacesp
 import { recordPricewatch } from "./classes/pricewatch/record";
 import { dropUnavailableFacebook, loadFacebookUnavailable, markDroppedFacebookRows } from "./classes/fbphotos/unavailable";
 import { harvestRetail } from "./classes/retail/harvest";
+import { fbSearchesFor } from "./classes/retail/sources/facebook";
 import { retailStores } from "./classes/retail/stores";
 import { applyUnitGuard } from "./classes/retail/unitGuard";
 import { applyFacebookCurrency, currencyInferred } from "./classes/retail/fbCurrency";
@@ -42,11 +43,14 @@ import { applyFacebookCurrency, currencyInferred } from "./classes/retail/fbCurr
 /**
  * Budgets for the shared bridges. 26 MercadoLibre scans (up to 4 pages each) cover the three ML
  * categories plus the brand/condition searches that page past a category's 200-result ceiling;
- * 10 Marketplace lists (each wording, plus price bands: the whole plan) at the depth movilidad measured.
+ * Marketplace reads the whole plan (each wording, its price bands and, for riders and push mowers,
+ * the interior anchors: 34 lists since 2026-12-19, when the 10 Montevideo-anchored ones left the
+ * interior to whatever Facebook ranked in) at the depth movilidad measured. The anchors are narrow
+ * lists that mostly end on their first page, so 45 minutes is room, not the expected time.
  */
 const ML_MAX_SCANS = 26;
-const FB_MAX_QUERIES = 10;
-const FB_DEPTH = { maxScrolls: 30, minutes: 15 } as const;
+const FB_MAX_QUERIES = CORTACESPED_CATEGORIES.reduce((n, category) => n + fbSearchesFor(specsFor([category])[0]).length, 0);
+const FB_DEPTH = { maxScrolls: 30, minutes: 45 } as const;
 const STORE_MAX_QUERIES = 6;
 
 /** A run that published fewer than this fraction of what is fresh in the directory is an outage. */

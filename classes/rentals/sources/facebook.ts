@@ -28,6 +28,7 @@ import type { RawRental, RentalCurrency } from "../types";
 import type { RentalSourceResult } from "./types";
 import { FB_RENTALS_CATEGORY, readFacebookRentals, type FacebookRentalRead } from "./facebookBrowser";
 import type { MarketplaceSearch } from "../../facebook/search";
+import { UY_INTERIOR_ANCHORS, UY_INTERIOR_ANCHOR_RADIUS_KM } from "../../facebook/anchors";
 
 const API_BASE = (process.env.RENTALS_FB_API || "http://104.234.204.107:9657/facebook/marketplace").replace(
   /\/+$/,
@@ -227,24 +228,12 @@ const bandLists = (location: string): MarketplaceSearch[] =>
     location, query: `categoría $ ${minPrice}–${maxPrice}`, category: FB_RENTALS_CATEGORY_SLUG, params: { minPrice, maxPrice },
   }));
 
-/**
- * Department capitals read with Marketplace's own radius. Without it an anchor barely filters: the
- * category "from Rivera" was Paysandú, Salto and Florida, and "from Tacuarembó" mostly Montevideo.
- * With `radius=40` it is the town (2026-10-11, new adverts in the anchor's own department): Salto
- * 79 of 80, Tacuarembó 86/86, Colonia 60/60, Paysandú 40/40, Rivera 24/24, Rocha 23/23, Maldonado
- * 27/35, San José 31/33, Durazno 25/29, Treinta y Tres 14/15, Artigas 12/12, Canelones 19/42 (the
- * rest Montevideo's edge). Not here because Facebook does not resolve the slug and answers the
- * national list: melo, fray-bentos, mercedes, trinidad, florida, minas and, with a radius,
- * ciudad-de-la-costa. Small towns can end on their first page, so these lists are `narrow`.
- */
-export const RENTAL_LOCAL_ANCHORS = [
-  "salto", "tacuarembo", "colonia-del-sacramento", "paysandu", "rivera", "rocha", "maldonado", "san-jose-de-mayo",
-  "durazno", "treinta-y-tres", "artigas", "canelones",
-];
+/** The department capitals the rentals read within their radius: see {@link UY_INTERIOR_ANCHORS}. */
+export const RENTAL_LOCAL_ANCHORS: readonly string[] = UY_INTERIOR_ANCHORS;
 
 const localLists = (anchors: readonly string[]): MarketplaceSearch[] =>
   anchors.map(location => ({
-    location, query: "categoría local", category: FB_RENTALS_CATEGORY_SLUG, params: { radius: 40 }, narrow: true,
+    location, query: "categoría local", category: FB_RENTALS_CATEGORY_SLUG, params: { radius: UY_INTERIOR_ANCHOR_RADIUS_KM }, narrow: true,
   }));
 
 /**
