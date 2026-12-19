@@ -307,9 +307,15 @@
                   label="Tengo un título universitario amparado por la Caja de Profesionales (contador, abogado, arquitecto, ingeniero, médico…) y lo ejerzo"
                 />
                 <p class="text-caption text-medium-emphasis mt-1 mb-0">
-                  Si es tu caso, tu jubilatorio no se rige por la tabla de BPS y la CJPPU no publica
-                  su escala: <strong>no te vamos a mostrar un número inventado</strong>. Un
-                  desarrollador de software <em>no</em> está en este grupo — BPS define “no
+                  Si es tu caso, tu jubilatorio no se rige por la tabla de BPS sino por la escala de
+                  categorías de la CJPPU, que depende de tus años de aporte:
+                  <strong>no te vamos a mostrar un número inventado</strong>. La escala vigente y la
+                  suba de 2027 están en
+                  <NuxtLink
+                    :to="localePath('/guias/caja-de-profesionales-aportes-2027')"
+                    class="cu-link"
+                    >la guía de aportes a la Caja de Profesionales</NuxtLink
+                  >. Un desarrollador de software <em>no</em> está en este grupo — BPS define “no
                   profesional” por la actividad, “tengan o no título universitario”.
                 </p>
               </VCol>
@@ -1903,7 +1909,7 @@ const unknowns = [
   },
   {
     q: '¿Un profesional con Caja (CJPPU) que factura por una unipersonal aporta a BPS, a la Caja, o a las dos?',
-    a: 'Es la incógnita más cara de la página, y no la podemos cerrar. La unipersonal no es una persona jurídica distinta de vos, así que seguís facturando "en nombre propio" — el supuesto del art. 43 de la Ley 17.738. Pero el mismo artículo dice que eso rige "sin perjuicio de las afiliaciones a otros institutos de seguridad social que pudieran corresponder", sin decir cuándo corresponden. Ninguna norma resuelve el choque y la CJPPU no publica su escala. Por eso, si marcás esa casilla, NO te damos un total en NINGÚN régimen: un número inventado en cualquiera de las dos direcciones sería peor que no darte ninguno.',
+    a: 'Es la incógnita más cara de la página, y no la podemos cerrar. La unipersonal no es una persona jurídica distinta de vos, así que seguís facturando "en nombre propio" — el supuesto del art. 43 de la Ley 17.738. Pero el mismo artículo dice que eso rige "sin perjuicio de las afiliaciones a otros institutos de seguridad social que pudieran corresponder", sin decir cuándo corresponden. Ninguna norma resuelve el choque, y lo que pagás a la CJPPU depende de tu categoría. Por eso, si marcás esa casilla, NO te damos un total en NINGÚN régimen: un número inventado en cualquiera de las dos direcciones sería peor que no darte ninguno.',
   },
   {
     q: '¿Qué títulos ampara exactamente la Caja de Profesionales?',
