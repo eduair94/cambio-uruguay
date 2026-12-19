@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { sucursalesItauCajaGuide as guide } from '../../utils/guideSucursalesItauCaja'
 import { guides } from '../../utils/guides'
-import { ITAU_BRANCHES, ITAU_SOURCE, ITAU_VERIFIED_AT } from '../../utils/itauSucursales'
+import {
+  ITAU_BRANCHES,
+  ITAU_SOURCE,
+  ITAU_VERIFIED_AT,
+  itauCashDeskNote,
+  itauCashDeskSummary,
+} from '../../utils/itauSucursales'
 
 describe('sucursales de Itaú con caja', () => {
   it('las 21 del listado oficial, 11 con caja, sin nombres repetidos', () => {
@@ -39,5 +45,28 @@ describe('sucursales de Itaú con caja', () => {
     const text = JSON.stringify(guide)
     expect(text).not.toMatch(/sábados? de \d/)
     for (const b of ITAU_BRANCHES) expect(text).toContain(b.name)
+  })
+
+  it('el aviso de /sucursales/itau cuenta las cajas del país y de cada departamento', () => {
+    expect(itauCashDeskNote().body).toContain('Sólo 11 de las 21 sucursales')
+    expect(itauCashDeskNote().body).toContain('Gorlero (Maldonado)')
+    expect(itauCashDeskNote().body).not.toContain('Salto (Salto)')
+    expect(itauCashDeskSummary('MONTEVIDEO').withCash).toHaveLength(5)
+    expect(itauCashDeskSummary('paysandu').withCash.map(b => b.name)).toEqual(['Paysandú'])
+    expect(itauCashDeskNote('montevideo', 'Montevideo').body).toContain(
+      'Sólo 5 de las 14 sucursales que lista Itaú en Montevideo tienen caja'
+    )
+    expect(itauCashDeskNote('maldonado', 'Maldonado').body).toMatch(
+      /^Las 2 sucursales .* tienen caja/
+    )
+    expect(itauCashDeskNote('salto', 'Salto').body).toContain(
+      'La sucursal que lista Itaú en Salto tiene caja'
+    )
+    expect(itauCashDeskNote('colonia', 'Colonia').body).toContain(
+      '(General Flores 558) no tiene caja'
+    )
+    expect(itauCashDeskNote('canelones', 'Canelones').body).toContain(
+      'El listado de Itaú no muestra sucursales en Canelones'
+    )
   })
 })

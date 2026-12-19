@@ -5134,6 +5134,21 @@
         "bajar de categoria caja de profesionales"
       ],
       "hypothesis": "Guia nueva. El sitio no tenia ninguna pagina sobre los aportes a la Caja de Profesionales (grep del 19/12) y la calculadora de empresa decia que la CJPPU no publica su escala, cosa que ya no es cierta. La tasa sube de 20,5 a 21,5 % del ficto el 1/1/2027 (Decreto 244/025, Ley 17.738 art. 58 en la redaccion de la Ley 20.410, leidos en IMPO el 19/12) y en r/uruguay la noticia y las dudas de afiliados (categoria, bajar, no ejercicio, deuda) se repiten todo 2026; el autocompletado devuelve escala, categorias y aportes 2026. La guia publica la escala 2026 de la Caja (PDF oficial), las tres opciones del decreto con sus plazos y lo que no es cierto, y se enlaza desde /que-empresa-abrir-uruguay (ventana cerrada). Sin historia previa, el antes es cero: se mide la porcion de clics de la ruta a 28 dias archivados del deploy, sin el dia del deploy. Pico esperado en enero, cuando llega la primera cuota con la tasa nueva."
+    },
+    {
+      "id": "sucursales-itau-dice-cuales-tienen-caja",
+      "shippedOn": "2026-12-19",
+      "routes": [
+        "/sucursales/itau",
+        "/sucursales/itau/*"
+      ],
+      "queries": [
+        "itau sucursales",
+        "sucursales itau",
+        "itau sucursales con caja",
+        "banco itau sucursales montevideo"
+      ],
+      "hypothesis": "La pagina de sucursales de Itau viene perdiendo clics con miles de impresiones y su tabla es el padron del BCU, que no dice que sucursal tiene caja, que es lo que el lector de un banco que cerro cajas necesita saber antes de ir. La guia itau-sucursales-con-caja-guia-nueva (6/12) ya tenia el dato y su fila dejaba dicho que iba a una guia porque esta plantilla estaba reservada hasta el 19/12. Ahora /sucursales/itau y cada /sucursales/itau/<departamento> dicen arriba de la tabla cuantas y cuales tienen caja en su ambito (5 de 14 en Montevideo, las dos de Maldonado, ninguna en Colonia, nada listado en Canelones), con la fuente (listado oficial de Itau, releido el 19/12/2026 sin cambios: 21 sucursales, 11 con caja), el telefono 1784 y un enlace de contexto a la guia. Solo en espanol. No cambia titulo ni descripcion. Se espera que la porcion de clics de la familia /sucursales/itau deje de caer frente a sus hermanas de /sucursales/*, medida a 28 dias archivados del deploy, sin el dia del deploy."
     }
   ]
 }
