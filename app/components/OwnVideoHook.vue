@@ -194,7 +194,9 @@ function onLink(linkKind: 'channel' | 'page') {
   min-width: 0;
 }
 
-.own-video__eyebrow {
+/* `.own-video` delante: SurfaceCard les pone 12 px de margen inferior a sus párrafos con (0,2,1),
+   y acá el ritmo lo da el `gap` de la columna. */
+.own-video .own-video__eyebrow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -218,7 +220,7 @@ function onLink(linkKind: 'channel' | 'page') {
   text-wrap: balance;
 }
 
-.own-video__summary {
+.own-video .own-video__summary {
   margin: 0;
   font-size: 0.875rem;
   line-height: 1.45;

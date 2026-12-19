@@ -96,8 +96,7 @@ export const OWN_VIDEOS: readonly OwnVideo[] = Object.freeze([
     seconds: 36,
     page: '/calculadora-de-patente-uruguay',
     hook: 'Patente 2027: 20 % menos pagando contado',
-    summary:
-      'Cuánto se ahorra en un auto de ejemplo y el error que hace perder el descuento. La calculadora hace la cuenta con el tuyo.',
+    summary: 'Cuánto se ahorra en un auto de ejemplo y el error que hace perder el descuento.',
     readLabel: 'Calcular mi patente',
     // El descuento por contado es del vencimiento de enero.
     until: '2027-01-31',
