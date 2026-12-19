@@ -845,6 +845,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A directory's results while a search loads       | `directory/ResultsLoading`; first load, `directory/ListingSkeleton`         | `resultsLoading.test.ts`      |
 | A calculator or tool page                        | `<ToolShell>`                                                               | —                             |
 | Closing share row                                | `<ShareButtons>`                                                            | —                             |
+| The site's own short video of a page (the hook)  | `<OwnVideoHook>` + its row in `app/utils/ownVideos.ts`                      | `ownVideos.test.ts`           |
 | A link with no line; a link that covers its card | `.cu-link` / `.cu-links`; `.cu-stretched-link`                              | `stylePrimitives.test.ts`     |
 | A control that stands alone (24 px floor)        | `.cu-target`                                                                | `stylePrimitives.test.ts`     |
 | A coloured band with light text (a tool head)    | `--cu-band-fill`                                                            | —                             |

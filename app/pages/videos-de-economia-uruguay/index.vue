@@ -89,6 +89,31 @@
         </div>
       </section>
 
+      <!-- Los videos del canal propio (utils/ownVideos.ts), cada uno con la página que resume. -->
+      <section v-if="ownVideos.length" class="mb-10" aria-labelledby="own-videos-heading">
+        <h2 id="own-videos-heading" class="section-heading mb-1">Los videos de Cambio Uruguay</h2>
+        <p class="text-body-2 text-medium-emphasis mb-4">
+          Videos cortos del sitio: una cifra verificada en su fuente oficial, en menos de un minuto.
+          Cada uno lleva a la página que tiene la cuenta completa.
+        </p>
+        <div class="own-grid">
+          <OwnVideoHook
+            v-for="video in ownVideos"
+            :key="video.videoId"
+            :video="video"
+            :channel="false"
+            heading-tag="h3"
+            read-more
+          />
+        </div>
+        <p class="mt-4 mb-0">
+          <a :href="OWN_CHANNEL.url" target="_blank" rel="noopener" class="cu-link cu-target">
+            Todos los videos en el canal {{ OWN_CHANNEL.handle }}
+            <VIcon size="small">mdi-arrow-right</VIcon>
+          </a>
+        </p>
+      </section>
+
       <!-- TikTok: its own list (classes/videos/tiktok.ts), after the YouTube lead. -->
       <VideosTiktokSection :videos="tiktokLatest" />
 
@@ -263,6 +288,7 @@
 
 <script setup lang="ts">
 import type { VideoItem, VideosSnapshotDoc } from '~/server/models/VideosSnapshot'
+import { OWN_CHANNEL, currentOwnVideos } from '~/utils/ownVideos'
 import { buildVideoPageSchema, SITE_URL } from '~/utils/videoSchema'
 import { VIDEO_TOPIC_PAGES } from '~/utils/videoTopics'
 
@@ -289,6 +315,10 @@ const { data: snapshot } = await useFetch<VideosSnapshotDoc | null>('/api/videos
 })
 
 const videos = computed<VideoItem[]>(() => snapshot.value?.videos ?? [])
+
+/** Los videos del canal propio que siguen vigentes hoy. */
+const ownVideoToday = useOwnVideoToday()
+const ownVideos = computed(() => currentOwnVideos(ownVideoToday.value))
 
 /** How many TikToks the hub shows; the rest are on the topic pages. */
 const TIKTOK_COUNT = 12
@@ -535,6 +565,14 @@ useHead(() => ({
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 1.25rem;
+}
+
+/* Tarjetas anchas (portada + texto): dos por fila con lugar, una en un teléfono. */
+.own-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 16px;
+  align-items: start;
 }
 
 .channel-grid {

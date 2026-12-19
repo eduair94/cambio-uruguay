@@ -17,6 +17,8 @@
         </nav>
       </header>
 
+      <OwnVideoHook page="/acerca" class="about-video" />
+
       <article class="about-content">
         <!-- ¿Qué es Cambio Uruguay? -->
         <section class="about-section">
@@ -576,6 +578,10 @@ useHead({
   min-height: 44px;
   font-size: 0.875rem;
   font-weight: 600;
+}
+
+.about-video {
+  margin-top: 24px;
 }
 
 .about-content {
