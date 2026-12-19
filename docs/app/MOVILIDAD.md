@@ -196,12 +196,16 @@ propio, mucho más chico que el de equipar (dos categorías y cinco tiendas cont
 | | diaria | horaria (`--fast`) |
 |---|---|---|
 | búsquedas de ML | 16 | 6 |
-| consultas de Facebook | 8 | 2 |
+| consultas de Facebook | 32 (8 hasta el 19/12/2026) | 2 |
 | consultas por tienda | 16 | 6 |
 
 Fijo en código (`ML_MAX_SCANS`/`FB_MAX_QUERIES`/`STORE_MAX_QUERIES`, `sync_movilidad.ts`), no una env
 de pm2 — `scripts/deploy-backend.sh` sólo reaplica el `ecosystem.config.js` de una app cuando cambia
 su cron, así que un env agregado después nunca llegaría a una app ya registrada en el VPS.
+
+**Desde el interior (19/12/2026).** Las dos categorías buscan además su primera frase desde las 12
+capitales del interior con radio de 40 km (`fbAnchors`, `classes/facebook/anchors.ts`): 32 listas, la
+diaria las lee todas con reloj de 35 min y la horaria sigue de a dos.
 
 **La diaria lee Marketplace a fondo (desde 2026-10-14).** Ocho listas: las cuatro palabras y la primera
 de cada categoría partida por el filtro de precio de Facebook (`fbPriceBands`: monopatín hasta

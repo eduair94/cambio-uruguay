@@ -3,7 +3,7 @@
 import type { CarDictionary } from "./catalog/dictionary";
 import { fbCardToCar, fbDetailQueue, type FbCard, type FbItem, type FbStoredCard } from "./sources/facebook";
 import { facebookAnySessionOk } from "../facebook/instances";
-import { FB_MODEL_LISTS, FB_MOTO_QUERIES, FB_VEHICLE_LISTS, readFacebookVehicles } from "./sources/facebookBrowser";
+import { FB_INTERIOR_LISTS, FB_MODEL_LISTS, FB_MOTO_QUERIES, FB_VEHICLE_LISTS, readFacebookVehicles } from "./sources/facebookBrowser";
 import { loadFbCards, loadFbWanted, saveFbItemMisses, saveFbItems, upsertFbCards } from "./store";
 import type { CarSourceResult } from "./types";
 import { facebookItemState } from "../facebook/item";
@@ -81,7 +81,7 @@ export async function runFacebook(options: {
   const wanted = options.dryRun ? new Set<string>() : await loadFbWanted();
   const read = await readFacebookVehicles({
     feed: budget.feed,
-    lists: options.fast ? [] : [...FB_VEHICLE_LISTS, ...FB_MODEL_LISTS],
+    lists: options.fast ? [] : [...FB_VEHICLE_LISTS, ...FB_MODEL_LISTS, ...FB_INTERIOR_LISTS],
     list: options.fast ? undefined : FB_BUDGET.full.list,
     runNovelty: options.fast ? undefined : FB_BUDGET.full.runNovelty,
     // Las de motos van al final: sólo usan lo que las marcas de autos dejaron (FB_MOTO_QUERIES).

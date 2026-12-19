@@ -85,7 +85,9 @@ async function readFacebook(fast: boolean, day: string, sources: SourceRun[]): P
     searches: facebookSearches({ fast, rotation: new Date().getUTCHours() }),
     maxScrolls: fast ? 4 : 12,
     stagnantRounds: 3,
-    maxDurationMs: number(fast ? "COMPUTADORAS_FB_FAST_MINUTES" : "COMPUTADORAS_FB_MINUTES", fast ? 7 : 28) * 60_000,
+    // La diaria: 33 listas tardaron 15 min el 19/12/2026, y desde ese día suma 22 de las capitales
+    // del interior (FB_INTERIOR_QUERIES), a ~30 s cada una.
+    maxDurationMs: number(fast ? "COMPUTADORAS_FB_FAST_MINUTES" : "COMPUTADORAS_FB_MINUTES", fast ? 7 : 40) * 60_000,
     gapMs: 6_000,
     lockWaitMs: (fast ? 8 : 20) * 60_000,
     stallFloor: 20,

@@ -45,6 +45,7 @@ import { isSpecCategory } from "./classes/movilidad/specs/profiles";
 import { recordPricewatch } from "./classes/pricewatch/record";
 import { dropUnavailableFacebook, loadFacebookUnavailable, markDroppedFacebookRows } from "./classes/fbphotos/unavailable";
 import { harvestRetail } from "./classes/retail/harvest";
+import { fbSearchesFor } from "./classes/retail/sources/facebook";
 import { retailStores } from "./classes/retail/stores";
 import { applyUnitGuard } from "./classes/retail/unitGuard";
 import { applyFacebookCurrency, currencyInferred, facebookCurrencyReference } from "./classes/retail/fbCurrency";
@@ -60,17 +61,22 @@ import { applyFacebookCurrency, currencyInferred, facebookCurrencyReference } fr
  * pm2 env var added later would silently never reach the VPS.
  */
 const ML_MAX_SCANS = { fast: 6, daily: 16 } as const;
-// Four Marketplace searches since 2026-10-11 (a synonym per category), and since 2026-10-14 each
-// category's first wording in two price bands (`fbPriceBands`): eight lists. The daily run reads them
-// all, the hourly two of them, a different pair each hour (`fbRotation`).
-const FB_MAX_QUERIES = { fast: 2, daily: 8 } as const;
+// Four Marketplace searches since 2026-10-11 (a synonym per category), since 2026-10-14 each
+// category's first wording in two price bands (`fbPriceBands`), and since 2026-12-19 that wording from
+// each of the interior's department capitals (`fbAnchors`, classes/facebook/anchors.ts): 32 lists. The
+// daily run reads them all, the hourly two of them, a different pair each hour (`fbRotation`).
+const FB_MAX_QUERIES = {
+  fast: 2,
+  daily: specsFor(MOVILIDAD_CATEGORIES).reduce((n, spec) => n + fbSearchesFor(spec).length, 0),
+} as const;
 /**
  * How deep the daily run scrolls each of them. Measured 2026-10-14: at the old 8 scrolls the four
  * searches found 12 accepted adverts the directory was not already showing; at 30, 310 — none of the
  * four had ended and a third of their cards stayed accepted to the last page. The two price bands
- * added 215 more (monopatín over $ 15.000 alone 85). Eight lists at ~80 s.
+ * added 215 more (monopatín over $ 15.000 alone 85). Eight lists at ~80 s, and since 2026-12-19 the
+ * 24 interior lists, which end in their first pages (~35 s each, measured on the lawn mowers).
  */
-const FB_DEPTH = { maxScrolls: 30, minutes: 15 } as const;
+const FB_DEPTH = { maxScrolls: 30, minutes: 35 } as const;
 const STORE_MAX_QUERIES = { fast: 6, daily: 16 } as const;
 
 /** A run that priced fewer than this fraction of what was stored is an outage, not a market. */

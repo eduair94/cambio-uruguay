@@ -13,6 +13,7 @@
 // C means it can wait months. Every category says why in `reason`, and that text is published next
 // to the row — a tier that cannot explain itself is just an opinion with a letter on it.
 import type { EquiparCategory } from "./types";
+import { UY_INTERIOR_ANCHORS } from "../facebook/anchors";
 
 /**
  * Dropped before any category is consulted. A fridge magnet is not a fridge, a door gasket is not
@@ -57,6 +58,7 @@ export const EQUIPAR_CATEGORIES: EquiparCategory[] = [
     storeQueries: ["heladera", "heladeras", "frigobar"],
     mlQueries: ["heladera", "heladera con freezer", "frigobar", "heladera no frost"],
     fbQueries: ["heladera", "frigobar"],
+    fbAnchors: UY_INTERIOR_ANCHORS,
   },
   {
     key: "colchon",
@@ -112,6 +114,7 @@ export const EQUIPAR_CATEGORIES: EquiparCategory[] = [
     storeQueries: ["lavarropas", "lavadora"],
     mlQueries: ["lavarropas", "lavarropas automatico", "lavarropas carga frontal"],
     fbQueries: ["lavarropas"],
+    fbAnchors: UY_INTERIOR_ANCHORS,
   },
   {
     key: "cocina",
@@ -137,6 +140,7 @@ export const EQUIPAR_CATEGORIES: EquiparCategory[] = [
     storeQueries: ["anafe", "cocina", "hornallas"],
     mlQueries: ["cocina a gas", "anafe", "cocina 4 hornallas"],
     fbQueries: ["cocina a gas", "anafe"],
+    fbAnchors: UY_INTERIOR_ANCHORS,
   },
   {
     key: "calefon",

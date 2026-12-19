@@ -13,6 +13,7 @@ import type { Browser } from "puppeteer-core";
 import { FacebookSessionError, connectFacebookBrowser, readFacebookPageTexts, scrollFacebookList, sleep } from "../../facebook/browser";
 import { FACEBOOK_SESSION_PAUSE_HOURS, acquireFacebookSeat, pauseFacebookInstance, type FacebookSeat } from "../../facebook/instances";
 import type { ReleaseFacebookProfile } from "../../facebook/lock";
+import { UY_INTERIOR_ANCHORS, UY_INTERIOR_ANCHOR_RADIUS_KM } from "../../facebook/anchors";
 import { FACEBOOK_BUSY_NOTE, marketplaceListUrl, type MarketplaceSearch } from "../../facebook/search";
 import { FB_VEHICLES_CATEGORY, fbCardsFromText, fbItemFromTexts, type FbCard, type FbItem } from "./facebook";
 
@@ -72,6 +73,24 @@ export const FB_VEHICLE_LISTS: readonly MarketplaceSearch[] = [
 export const FB_MODEL_LISTS: readonly MarketplaceSearch[] = [
   "kwid", "onix", "sandero", "gol", "hb20", "saveiro", "celerio", "peugeot 208", "corsa", "strada", "clio",
 ].map(query => ({ location: "montevideo", query }));
+
+/**
+ * The interior's own towns (2026-12-19). The four anchors above are read WITHOUT a radius, so each is
+ * a national slice in Facebook's order, not the town; the department capitals left out of them had
+ * no list of their own, and on 2026-12-19 72 % of the cards of the last three days were Montevideo
+ * or Canelones, where 55 % of the people live. These read the capital itself, within the radius the
+ * rentals measured (classes/facebook/anchors.ts). A text search, not the vehicles category: the
+ * category within a radius was measured on 2026-10-11 to answer mostly Montevideo (see above), while
+ * a search within it answers the town (the lawn mowers, 2026-12-19: Paysandú, Tacuarembó, Rocha,
+ * Durazno and Artigas from their own anchors, none before). Canelones is left out: within 40 km it
+ * is Montevideo's edge, which the feed already reads. A small town's list can end on its first page,
+ * so they are `narrow` and never count toward the throttle. Read after the model lists, before the
+ * brands.
+ */
+const READ_NATIONALLY = new Set(FB_VEHICLE_LISTS.map(list => list.location));
+export const FB_INTERIOR_LISTS: readonly MarketplaceSearch[] = UY_INTERIOR_ANCHORS
+  .filter(location => location !== "canelones" && !READ_NATIONALLY.has(location))
+  .map(location => ({ location, query: "auto", params: { radius: UY_INTERIOR_ANCHOR_RADIUS_KM }, narrow: true }));
 
 /**
  * Las búsquedas de MOTOS (2026-11-23). Este lector no publica motos: guarda toda tarjeta que ve en
@@ -166,7 +185,9 @@ export async function readFacebookVehicles(options: {
   const throttled: Record<Kind, boolean> = { category: false, search: false };
 
   /** Reads one list and records whether its kind is being throttled. */
-  const readList = async (url: string, kind: Kind, budget: FacebookListBudget, novelty?: { rounds: number; minNew: number }): Promise<void> => {
+  const readList = async (
+    url: string, kind: Kind, budget: FacebookListBudget, novelty?: { rounds: number; minNew: number }, narrow = false,
+  ): Promise<void> => {
     // Every card the list delivered, of any category: whether Facebook is still sending is the stop
     // signal and the throttle signal; only the vehicles are kept.
     const seenHere = new Set<string>();
@@ -200,7 +221,8 @@ export async function readFacebookVehicles(options: {
     result.pages++;
     result.lists++;
     if (run.exhausted || run.satisfied) result.exhausted++;
-    if (!run.satisfied && run.initial >= STALL_FLOOR && seenHere.size <= run.initial) {
+    // A narrow list (a small town within its radius) can honestly end on its first page.
+    if (!narrow && !run.satisfied && run.initial >= STALL_FLOOR && seenHere.size <= run.initial) {
       result.stalled++;
       stalledInARow[kind]++;
     } else {
@@ -217,8 +239,9 @@ export async function readFacebookVehicles(options: {
     const lists = [
       ...(options.lists ?? []).map(list => ({
         url: marketplaceListUrl(list), kind: (list.category ? "category" : "search") as Kind, budget: options.list ?? options.query,
+        narrow: !!list.narrow,
       })),
-      ...options.queries.map(query => ({ url: searchUrl(query), kind: "search" as Kind, budget: options.query })),
+      ...options.queries.map(query => ({ url: searchUrl(query), kind: "search" as Kind, budget: options.query, narrow: false })),
     ];
     for (const list of lists) {
       if (throttled.search) {
@@ -234,7 +257,7 @@ export async function readFacebookVehicles(options: {
         continue;
       }
       await sleep(options.itemGapMs);
-      await readList(list.url, list.kind, list.budget, options.runNovelty);
+      await readList(list.url, list.kind, list.budget, options.runNovelty, list.narrow);
     }
     if (result.skipped) {
       const skipped = `Facebook dejó de cargar las listas de categoría; ${result.skipped} salteadas`;

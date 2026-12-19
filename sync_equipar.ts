@@ -38,6 +38,7 @@ import {
 } from "./classes/equipar/store";
 import type { EquiparMeta } from "./classes/equipar/types";
 import { harvestRetail } from "./classes/retail/harvest";
+import { fbSearchesFor } from "./classes/retail/sources/facebook";
 import { retailStores } from "./classes/retail/stores";
 import { applyUnitGuard } from "./classes/retail/unitGuard";
 import { applyFacebookCurrency, currencyInferred, facebookCurrencyReference } from "./classes/retail/fbCurrency";
@@ -63,10 +64,14 @@ const ML_BUDGET = Number(process.env.EQUIPAR_ML_MAX_SCANS || 72);
  * Marketplace searches per run. Until 2026-10-11 the daily run read 26 of the plan's 47 and every
  * hourly run the same first 13, so the twelve categories from acolchado on had no Marketplace offer
  * at all. The daily run now reads the whole plan; the hourly one keeps 13 but reads a different slice
- * every hour (`fbRotation`), so each search comes up about every four hours.
+ * every hour (`fbRotation`). Since 2026-12-19 heladera, lavarropas and cocina are also read from the
+ * interior's department capitals (`fbAnchors`, classes/facebook/anchors.ts): 36 more searches (92),
+ * so each comes up in the hourly rotation about every seven hours instead of four, and the daily run
+ * reads them all. The daily budget is the plan's own length, never under the 60 it was.
  */
+const FB_PLAN_LENGTH = equiparSpecs().reduce((n, spec) => n + fbSearchesFor(spec).length, 0);
 const FB_BUDGET = {
-  daily: Number(process.env.EQUIPAR_FB_MAX_QUERIES || 60),
+  daily: Number(process.env.EQUIPAR_FB_MAX_QUERIES || Math.max(60, FB_PLAN_LENGTH)),
   fast: Number(process.env.EQUIPAR_FB_FAST_QUERIES || 13),
 };
 /**
@@ -76,9 +81,10 @@ const FB_BUDGET = {
  * the directory was not showing (seen in the last 4 days) — heladera 121, ropero 129, colchón 72.
  * At ~80 s a search that does not end, the whole plan needs about 50 minutes. On 2026-10-15, the first
  * day, it took the 60 and stopped at the 53rd of 55 searches (13.797 adverts, 4.719 the day before):
- * 75 minutes.
+ * 75 minutes. 100 since 2026-12-19, for the 36 interior lists: a small town within its radius ends
+ * in its first pages (the lawn mowers' 24 took ~35 s each that day).
  */
-const FB_DEPTH = { maxScrolls: 30, minutes: 75 } as const;
+const FB_DEPTH = { maxScrolls: 30, minutes: 100 } as const;
 
 async function main(): Promise<void> {
   // The app's own env calls this MONGO_URI; the root bridge insists on APP_MONGO_URI so a job can

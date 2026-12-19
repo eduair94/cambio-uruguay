@@ -80,7 +80,8 @@ Hyundai Herramientas se midió y quedó afuera: no muestra precios sin cuenta.
   radio medido de 40 km (más grande nunca se midió, y Colonia está a ~50 km de Buenos Aires) y como
   listas `narrow`, que pueden terminar en su primera página. El robot no: se vende nuevo, en tiendas.
   Son 34 listas y 45 minutos de tope; los departamentos cuyo slug Facebook no resuelve (Melo,
-  Mercedes, Florida…) siguen llegando sólo por las listas de Montevideo.
+  Mercedes, Florida…) siguen llegando sólo por las listas de Montevideo. El mismo día se extendió a
+  autos, computadoras, equipar (heladera, lavarropas, cocina) y movilidad; alquileres ya lo hacía.
 
 ## Lo que la página NO dice
 

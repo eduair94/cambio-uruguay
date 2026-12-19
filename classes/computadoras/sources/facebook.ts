@@ -7,6 +7,7 @@
 // a propósito: una lista partida en palabras y en bandas de precio llega más hondo que una sola
 // (docs de alquileres: «Una lista es un ranking que Facebook corta»).
 import type { MarketplaceCard } from "../../facebook/cards";
+import { UY_INTERIOR_ANCHORS, UY_INTERIOR_ANCHOR_RADIUS_KM } from "../../facebook/anchors";
 import { facebookItemNode } from "../../facebook/item";
 import type { MarketplaceSearch } from "../../facebook/search";
 import type { FacebookComputerDetail, RawComputerListing } from "../types";
@@ -45,6 +46,16 @@ export const FB_PRICE_BANDS: ReadonlyArray<readonly [number, number]> = [
   [45_000, 300_000],
 ];
 
+/**
+ * Las capitales del interior, cada una como pueblo (radio medido en classes/facebook/anchors.ts), con
+ * las dos palabras de más avisos. Sin ellas todo se buscaba desde Montevideo y el interior llegaba
+ * sólo cuando Facebook lo colaba: el 19/12/2026 el 80 % de los avisos guardados eran de Montevideo o
+ * Canelones (el 55 % de la gente). Canelones queda afuera: a 40 km es el borde de Montevideo. Van al
+ * final de la diaria, así un corte por reloj se lleva éstas y no las de Montevideo.
+ */
+export const FB_INTERIOR_QUERIES = ["notebook", "pc gamer"] as const;
+const FB_INTERIOR_ANCHORS = UY_INTERIOR_ANCHORS.filter((anchor) => anchor !== "canelones");
+
 /** La lista completa (la diaria) o un tramo rotativo de las palabras ordenadas por más nuevas (la horaria). */
 export function facebookSearches(options: { fast: boolean; rotation?: number; location?: string }): MarketplaceSearch[] {
   const location = options.location ?? "montevideo";
@@ -58,6 +69,9 @@ export function facebookSearches(options: { fast: boolean; rotation?: number; lo
     ...FB_QUERIES.map((query) => ({ location, query, narrow: true })),
     ...["pc gamer", "notebook"].flatMap((query) => FB_PRICE_BANDS.map(([minPrice, maxPrice]) => ({ location, query, params: { minPrice, maxPrice }, narrow: true }))),
     { location, query: "computers", category: "computers", narrow: true, maxScrolls: 6 },
+    ...FB_INTERIOR_ANCHORS.flatMap((anchor) => FB_INTERIOR_QUERIES.map((query) => ({
+      location: anchor, query, params: { radius: UY_INTERIOR_ANCHOR_RADIUS_KM }, narrow: true,
+    }))),
   ];
 }
 
