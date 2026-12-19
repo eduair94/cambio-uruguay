@@ -925,6 +925,19 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Kingui/Tengui: segundo catálogo de descuentos, cruzado contra Bankos con IDs canónicos.
+      // Guarda UN documento enriquecido en APP DB `kinguisnapshots` (45 productos, ofertas por
+      // porcentaje/gama, condiciones y topes, vigencias, historial, 5.038 ubicaciones, ratings y logos).
+      // Lee catalogo.json nativo + buscar.json y conserva el último snapshot si alguna fuente falta,
+      // viene flaca o pierde detalle/condiciones. 08:37 UTC, después de Bankos (08:33).
+      name: "currency-kingui",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_kingui.js",
+      cron_restart: "37 8 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Qué es cada comercio de /descuentos-con-tarjeta-uruguay: una línea, descripción, etiquetas,
       // sitio, Instagram y fotos del sitio propio, preguntado a Gemini CON búsqueda de Google y
       // aceptado sólo si las fuentes nombran a la marca (classes/bankosbrands/). Lee la lista del
