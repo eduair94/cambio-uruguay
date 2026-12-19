@@ -326,6 +326,8 @@ export interface TrackedOffer {
   /** The source's own text for the benefit, for the email. */
   text: string
   places: AlertPlaces
+  /** Last day the offer is valid (YYYY-MM-DD), when the source says so. */
+  ends?: string
 }
 
 /** Sorted-key JSON: the same data always hashes the same, whatever the key order it came in. */
@@ -371,10 +373,26 @@ export function offerFingerprint(offer: DiscountOffer): string {
   )
 }
 
-/** Whether a Bankos text benefit changed: its text and its days. */
+/** Letters and digits only, lower case, no accents: what a reworded sentence keeps. */
+const bare = (text: unknown): string =>
+  flat(text)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036F]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+
+/**
+ * Whether a Bankos text benefit changed: its text and its days. Case, accents and punctuation are
+ * not a change ("15% de descuento." edited to "15% de Descuento" tells nobody anything new).
+ */
 export function bankosFingerprint(text: string, availableDays: unknown): string {
-  return shortHash(canonicalJson({ text: flat(text), days: availableDays ?? null }))
+  return shortHash(canonicalJson({ text: bare(text), days: availableDays ?? null }))
 }
+
+/** "2026-12-31T…" → "2026-12-31"; anything that is not a date → null. */
+const dayOf = (iso: unknown): string | null =>
+  typeof iso === 'string' && /^\d{4}-\d{2}-\d{2}/.test(iso) ? iso.slice(0, 10) : null
 
 /** Card kinds a Bankos pair publishes a text for (the same rule the map uses). */
 function bankosKinds(pair: CatalogPair): Array<{ kind: 'credit' | 'debit'; text: string }> {
@@ -432,6 +450,7 @@ export function trackedOffers(data: CatalogData): TrackedOffer[] {
             kind: offer.kind,
             text: flat(offer.text) || flat(offer.cardLabel),
             places: placesOf(brandId, offer.locationIds ?? pair.onlyLocationIds),
+            ...(dayOf(offer.endsAt) ? { ends: dayOf(offer.endsAt)! } : {}),
           })
         }
         continue
@@ -483,6 +502,11 @@ export interface AlertLedgerEntry {
   active: boolean
   /** Last day (YYYY-MM-DD, Montevideo) the id was active. Trims old inactive ids. */
   seen: string
+  /**
+   * Last day the offer was valid, as the source said when it was last seen. An id that leaves
+   * AFTER this day expired on schedule: it does not count against the thin-run guard.
+   */
+  ends?: string
 }
 
 export interface AlertLedger {
@@ -546,7 +570,8 @@ export function readLedger(doc: unknown): AlertLedger | null {
       (e.ns === 'bankos' || e.ns === 'kingui') &&
       typeof e.fp === 'string' &&
       typeof e.active === 'boolean' &&
-      typeof e.seen === 'string'
+      typeof e.seen === 'string' &&
+      (e.ends === undefined || typeof e.ends === 'string')
   )
   return { entries, kinguiSeeded: raw.kinguiSeeded === true }
 }
@@ -581,7 +606,8 @@ const PAIR_SEP = '\u0000'
  * - Tengui out (`kinguiPresent` false): every pair the ledger tracks under Tengui is left exactly
  *   as it is, so neither the outage nor the return reads as removals or reappearances.
  * - A run whose active set is below {@link THIN_RUN_SHARE} of the ledger's, over the pairs it
- *   diffs, returns 'thin' and must not be written.
+ *   diffs, returns 'thin' and must not be written. Ledger ids whose offer already passed its end
+ *   date are not counted: leaving on schedule is not a broken read.
  */
 export function diffAlertLedger(
   current: readonly TrackedOffer[],
@@ -597,6 +623,7 @@ export function diffAlertLedger(
     fp: o.fp,
     active: true,
     seen: today,
+    ...(o.ends ? { ends: o.ends } : {}),
   })
   if (!ledger) {
     return {
@@ -634,7 +661,10 @@ export function diffAlertLedger(
       continue
     }
     currentCount += now.length
-    previousCount += active.length
+    // An offer past its own end date was due to leave: half the catalog ends on the last day of
+    // the month, and counting those would freeze the alerts on the 1st (thin → nothing written →
+    // thin again, forever).
+    previousCount += active.filter(e => !e.ends || e.ends >= today).length
 
     const currentNs = now[0]?.ns ?? null
     const firstKingui = options.kinguiPresent && !ledger.kinguiSeeded && currentNs === 'kingui'

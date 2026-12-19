@@ -76,7 +76,8 @@ descuento que se va queda inactivo en el libro, sin aviso.
   (`<emisor>~<marca>~bankos~c|d`).
 - **Huella.** De una oferta: porcentaje, extra, productos, tipo de tarjeta, días (y si están
   confirmados), alta, fin, condiciones (como conjunto: espacios, mayúsculas y orden no son un cambio)
-  y alcance. Del texto de Bankos: el texto y sus días. A→B→A son dos cambios y se avisan los dos.
+  y alcance. Del texto de Bankos: el texto (sin mayúsculas, tildes ni puntuación: una frase
+  retocada no es una novedad) y sus días. A→B→A son dos cambios y se avisan los dos.
   El id de una oferta de Tengui sin id nativo incluye su porcentaje: si el porcentaje cambia, se
   avisa como «nuevo», no como «cambió».
 - **El libro** (`bankosalertstate`, `key: 'offers-v2'`) guarda cada id con su última huella, si
@@ -92,7 +93,14 @@ descuento que se va queda inactivo en el libro, sin aviso.
   Sin Tengui (estado distinto de `ok`/`stale`, o ningún par con ofertas), los pares que el libro
   sigue por Tengui quedan intactos: ni se inactivan ni pasan a Bankos, y la vuelta de Tengui no
   avisa nada. Si lo activo de hoy es menos del 60 % de lo activo del libro (sobre los pares que se
-  comparan), la corrida no escribe y lo dice en su resultado.
+  comparan), la corrida no escribe y lo dice en su resultado. **Lo que venció por fecha no cuenta
+  como caída**: el libro guarda el fin de cada oferta (`ends`) y una oferta que se va después de
+  ese día se fue cuando tenía que irse. Medido el 19/12/2026: 1.715 de las 3.471 ofertas de la
+  fuente terminan el 31/12; sin esa regla el 1 de enero la corrida saldría flaca, no escribiría, y
+  al día siguiente otra vez, para siempre.
+- **Lo que este libro no sigue.** En un par con ofertas de Tengui el texto de Bankos no tiene id:
+  si Bankos publica ahí un medio de pago que Tengui no trae, sus cambios no se avisan. Es el precio
+  de no avisar dos veces el mismo beneficio.
 - **Uno por par.** Cada persona recibe a lo sumo una línea por emisor+marca y por corrida, con el
   evento más fuerte (nuevo > volvió > cambió), aunque se hayan movido varias ofertas del par. Una
   oferta de crédito va a quien tiene la de crédito de ese emisor, una de débito a quien tiene la de

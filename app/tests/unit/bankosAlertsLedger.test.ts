@@ -332,6 +332,68 @@ describe('thin run guard', () => {
   })
 })
 
+describe('offers that end on schedule', () => {
+  // Measured 2026-12-19: 1,715 of the 3,471 offers of the source end on 2026-12-31.
+  const monthEnd = (n: number, endsAt: string | null) =>
+    Object.fromEntries(
+      Array.from({ length: n }, (_, i) => [
+        `m${i}`,
+        bankosPair('10%', { source: 'both', offers: [offer(`o${i}`, { endsAt })] }),
+      ])
+    )
+
+  it('a month-end expiry is not a thin run: they go quiet and the ledger moves on', () => {
+    const before = catalog({ itau: monthEnd(8, '2026-12-31'), ...STABLE })
+    const ledger = seeded(before)
+    // 1 January: the eight offers are gone (the merge drops what is past its end date).
+    const after = catalog({ ...STABLE })
+    const diff = ok(run(after, ledger, true, '2027-01-01'))
+    expect(diff.moves).toEqual([])
+    expect(diff.inactivated).toBe(8)
+    expect(diff.ledger.entries.filter(e => e.active)).toHaveLength(4)
+  })
+
+  it('the same drop BEFORE the end date is still a thin run', () => {
+    const before = catalog({ itau: monthEnd(8, '2026-12-31'), ...STABLE })
+    const ledger = seeded(before)
+    expect(run(catalog({ ...STABLE }), ledger, true, '2026-12-21').status).toBe('thin')
+  })
+
+  it('and so is the same drop of offers without an end date', () => {
+    const before = catalog({ itau: monthEnd(8, null), ...STABLE })
+    const ledger = seeded(before)
+    expect(run(catalog({ ...STABLE }), ledger, true, '2027-01-01').status).toBe('thin')
+  })
+
+  it('a renewed offer keeps its new end date in the ledger', () => {
+    const start = catalog({ itau: monthEnd(1, '2026-12-31'), ...STABLE })
+    const renewed = catalog({ itau: monthEnd(1, '2027-01-31'), ...STABLE })
+    const diff = ok(run(renewed, seeded(start), true, '2026-12-30'))
+    expect(events(diff.moves)).toEqual(['changed:itau~m0~o0'])
+    expect(diff.ledger.entries.find(e => e.offerId === 'itau~m0~o0')?.ends).toBe('2027-01-31')
+  })
+})
+
+describe('the Bankos text fingerprint', () => {
+  it('case, accents and punctuation are not a change; a number is', () => {
+    const base = catalog({
+      itau: { superx: bankosPair('15% de descuento con crédito.') },
+      ...STABLE,
+    })
+    const ledger = seeded(base)
+    const reworded = catalog({
+      itau: { superx: bankosPair('15 % de Descuento, con credito') },
+      ...STABLE,
+    })
+    expect(ok(run(reworded, ledger)).moves).toEqual([])
+    const raised = catalog({
+      itau: { superx: bankosPair('20% de descuento con crédito.') },
+      ...STABLE,
+    })
+    expect(events(ok(run(raised, ledger)).moves)).toEqual(['changed:itau~superx~bankos~c'])
+  })
+})
+
 describe('the ledger stays bounded', () => {
   const entry = (offerId: string, active: boolean, seen: string): AlertLedgerEntry => ({
     offerId,
