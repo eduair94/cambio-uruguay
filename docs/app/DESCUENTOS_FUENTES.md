@@ -1,0 +1,106 @@
+# Descuentos con tarjeta: dos fuentes (Bankos y Tengui)
+
+`/descuentos-con-tarjeta-uruguay` y su familia (emisor, rubro, marca, local, «cerca mío», el
+análisis por banco) leen UN catálogo que junta dos fuentes:
+
+| fuente | cómo llega | quién la escribe |
+|---|---|---|
+| **Bankos** | API viva, memoizada 30 min por proceso; si falla, el respaldo `bankossnapshots` | `currency-bankos` |
+| **Tengui** (`com.favageek.descuentos`) | sólo de Mongo: `kinguisnapshots/latest` | `currency-kingui` (diario) |
+
+El app **nunca** le pide nada a Tengui por pedido: lee el snapshot que el job ya cruzó con Bankos.
+
+## Dónde vive
+
+- `app/utils/discountCatalog.ts` — la fusión, pura: `mergeDiscountSources(bankos, kingui, { today })`.
+- `app/server/utils/kinguiCatalog.ts` — el cargador del snapshot (30 min de memoria, nunca lanza).
+- `app/server/utils/bankos.ts` — `getDiscountCatalog()` (las dos fuentes) y `getRawCatalog()`
+  (Bankos solo).
+- `app/server/utils/bankosCatalogIndex.ts` — los índices por catálogo; recibe aparte el catálogo
+  que decide las páginas de marca.
+
+## Quién lee qué
+
+| lector | catálogo | por qué |
+|---|---|---|
+| `/api/bankos/discounts`, `/cerca`, `/brands`, `/analysis`, `/marca/<slug>`, `/location/<id>` | `getDiscountCatalog()` | es la cobertura que ve la gente |
+| qué marcas tienen página y con qué slug; sitemap; `/api/stores/<slug>` | Bankos solo | ver «Páginas» |
+| tarea `bankos:alerts` | `getRawCatalog()` | su libro sólo conoce pares de Bankos: con el catálogo fusionado avisaría 1.400 «descuentos nuevos» el primer día. Cambia cuando el libro pase a ofertas activas con huella |
+
+## Reglas de la fusión
+
+1. **Nada de Bankos se pisa ni se muta.** Sin Tengui, `mergeDiscountSources` devuelve el MISMO
+   objeto de Bankos. Con Tengui devuelve contenedores nuevos; los índices memoizados por objeto
+   (`WeakMap`) siguen valiendo. Un par emisor+marca que está en las dos conserva el texto, los días
+   y los ids de Bankos; las ofertas de Tengui van al lado en `offers`, cada una con su fuente.
+   Nunca se concatenan textos ni se unen días o condiciones de dos fuentes.
+2. **La identidad la resuelve el job** (`bankosBrandId`). Acá no se compara ningún nombre. Una marca
+   nueva usa el id `kingui-…` del snapshot; un local nuevo, `kingui-<hash de marca+coordenada>`
+   (cumple `BANKOS_LOCATION_ID_RE`).
+3. **Cada nivel `{ productos, pct }` es una oferta propia** (`DiscountOffer`), con SUS productos y SU
+   porcentaje. No hay «máximo para todos». El id de la oferta es `id de la fuente ~ productos ~ tipo`:
+   no cambia cuando cambia el porcentaje o el texto (eso es la huella, no la identidad).
+4. **Crédito o débito**, en este orden: los productos del nivel → lo que el titular o las condiciones
+   dicen explícitamente («tarjeta» sola no dice nada) → el tipo de Bankos para el mismo par → si nada
+   alcanza, `unknown`: el par se lista en los dos con `kindUnconfirmed` y el texto lo aclara.
+5. **Días.** Los siete = todos los días, confirmado. Sin lista (o con un día ilegible) el par lleva
+   `daysUnconfirmed`: entra en «hoy» como día no confirmado y ninguna pantalla dice «todos los días».
+6. **Vigencia.** Una oferta con fecha de fin pasada o de inicio futura (hora de Montevideo) no entra.
+   Una fecha ilegible no la saca.
+7. **Locales.** Un punto de Tengui a ≤ 300 m de un local que Bankos ya tiene de la misma marca es el
+   mismo local geocodificado distinto: no suma pin (medido el 19/12/2026 sobre 3.581 puntos de marcas
+   compartidas: 1.835 a ≤ 10 m, 779 entre 10 y 150 m, 822 a más de 500 m). A ≤ 15 m además le presta
+   su dirección al local de Bankos. Una marca sin coordenadas entra como marca, sin local inventado.
+8. **Alcance por sucursal** (`branchScope`). Un departamento se resuelve por el departamento que
+   cierra la dirección del local; otro texto sólo si es una dirección o localidad que la dirección
+   contiene. Si el par sólo tiene ofertas con alcance, lleva `onlyLocationIds` y las listas por local
+   lo muestran sólo ahí. Un alcance que no se puede ubicar («Centro») deja el par sin ningún local:
+   nunca se aplica a todas las sucursales.
+9. **Rubros.** Tabla explícita subrubro → rubro del sitio (`KINGUI_SUBCATEGORY_MAP`,
+   `KINGUI_CATEGORY_MAP`); lo que no está va a «Otros».
+10. **Texto para las pantallas que leen la forma de Bankos.** Un par que sólo publica Tengui recibe
+    `creditDescription`/`debitDescription` armados de sus datos: el titular si ya dice el número; si
+    no, el número adelante; con varios niveles, «Hasta N% de descuento según la tarjeta».
+
+## Estado de cada fuente
+
+Las respuestas de `/api/bankos/discounts` y `/brands` traen `sources`:
+
+- `bankos.state`: `live` · `snapshot` (respaldo) · `down`.
+- `kingui.state`: `ok` · `stale` (el job lleva más de 3 días sin escribir; se sigue usando) ·
+  `expired` (más de 14 días: no se usa) · `missing` · `error`.
+
+Una fuente caída no tapa a la otra: sin Tengui la salida es la de Bankos tal cual; sin Bankos (vivo
+y respaldo) queda lo que publica Tengui, con los ids de Bankos de las marcas ya cruzadas. Si la base
+deja de contestar, el cargador sigue sirviendo su última lectura buena y reintenta a los 5 minutos.
+
+## Páginas
+
+La segunda fuente suma cobertura al buscador, no URLs:
+
+- Qué marcas tienen `/marca/<slug>` y con qué slug lo decide **Bankos solo**. Con el catálogo
+  fusionado la regla «≥ 4 locales o ≥ 2 emisores» habilitaría 162 páginas más (317 → 479, medido el
+  19/12/2026) y un empate de nombre podría cambiarle el slug a una ya indexada. La página que existe
+  sí muestra los emisores y locales de las dos fuentes.
+- Un local `kingui-…` contesta en `/local/<id>` con la dirección de la fuente (sin consulta a
+  Google), va `noindex` y no entra al sitemap.
+
+Abrir esas páginas a los buscadores es un cambio de tráfico: lleva su fila en
+`docs/seo/experiments.json` y respeta las ventanas abiertas.
+
+## Medido el 19/12/2026 (snapshot de las 04:05 UTC contra el catálogo vivo)
+
+| | Bankos | con Tengui |
+|---|---|---|
+| marcas | 2.558 | 3.856 (388 sin coordenadas) |
+| pares emisor+marca | 2.743 | 4.143 (1.835 en las dos) |
+| locales | 4.946 | 7.276 |
+| páginas de marca | 317 | 317 |
+
+7.030 ofertas estructuradas; 117 sin tipo de tarjeta confirmado; 75 con alcance, 7 sin ubicar.
+La fusión tarda ~150 ms y se hace una vez por catálogo de Bankos, por snapshot de Tengui y por día.
+
+## Pruebas
+
+`app/tests/unit/discountCatalog.test.ts` (la fusión), `discountCatalogServer.test.ts` (cargador,
+listas por local, páginas de marca) y `kinguiCatalog.test.ts` (el snapshot y su estado).

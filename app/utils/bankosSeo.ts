@@ -137,7 +137,12 @@ export function resolveLocationAddress(input: {
 export function locationPageIndexable(input: {
   brandSummary?: string | null
   address: LocationAddress | null
+  /** De dónde sale el local. Ausente = Bankos. */
+  source?: 'kingui' | null
 }): boolean {
+  // Los locales que aporta la segunda fuente (Tengui) todavía no suman páginas indexables: el
+  // sitemap sale de Bankos solo (docs/app/DESCUENTOS_FUENTES.md, «Páginas»).
+  if (input.source === 'kingui') return false
   return !!String(input.brandSummary ?? '').trim() && !!input.address?.text.trim()
 }
 

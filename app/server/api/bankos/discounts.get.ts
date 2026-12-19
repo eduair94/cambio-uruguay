@@ -9,7 +9,7 @@
 // quien eligió "BROU Débito" los 1.224 locales de BROU cuando sólo 193 dan beneficio con débito
 // (medido contra la API viva el 2026-09-02). El 84 % de lo que veía no le servía.
 import {
-  getRawCatalog,
+  getDiscountCatalog,
   flattenForBanks,
   flattenForCards,
   brandCountForBanks,
@@ -54,7 +54,7 @@ export default defineEventHandler(async (event): Promise<BankosDiscountsResponse
     }
   }
 
-  const { catalog, source } = await getRawCatalog()
+  const { catalog, source, sources } = await getDiscountCatalog()
   const items = cards.length
     ? flattenForCards(catalog.data, cards)
     : flattenForBanks(catalog.data, banks)
@@ -73,5 +73,6 @@ export default defineEventHandler(async (event): Promise<BankosDiscountsResponse
       : brandCountForBanks(catalog.data, banks),
     locationsCount: items.length,
     items,
+    sources,
   }
 })

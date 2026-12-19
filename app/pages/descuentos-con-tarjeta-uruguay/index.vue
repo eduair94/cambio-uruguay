@@ -3,9 +3,10 @@
     <h1 class="text-h5 text-sm-h4 mb-2">Descuentos con tarjeta en Uruguay: el mapa por banco</h1>
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 70ch">
       Elegí tus tarjetas y mirá en el mapa qué comercios tienen descuento con cada una — Itaú, BROU,
-      Santander, BBVA, Scotiabank, OCA, Prex, Mercado Pago, ANDA y Club El País. Los datos son de la
-      app <a href="https://bankos.uy" target="_blank" rel="noopener nofollow">Bankos</a>; podés
-      agregar todas las tarjetas que quieras y se combinan en un solo mapa.
+      Santander, BBVA, Scotiabank, OCA, Prex, Mercado Pago, ANDA y Club El País. Los datos son de
+      las apps <a href="https://bankos.uy" target="_blank" rel="noopener nofollow">Bankos</a> y
+      <a href="https://tengui.app" target="_blank" rel="noopener nofollow">Tengui</a>; podés agregar
+      todas las tarjetas que quieras y se combinan en un solo mapa.
     </p>
     <!-- La respuesta a "¿qué tarjeta tiene más descuentos?" antes del mapa, contada de la lectura
          del catálogo que esta página ya pide en el servidor (utils/bankosHub.ts). Sólo un ancla
@@ -946,8 +947,8 @@
           </li>
         </ol>
         <p class="text-caption text-medium-emphasis">
-          Datos de Bankos (bankos.uy). Este sitio no está afiliado a Bankos ni a los bancos
-          mencionados. Si llegaste buscando la app, acá está
+          Datos de Bankos (bankos.uy) y Tengui (tengui.app). Este sitio no está afiliado a ninguna
+          de las dos ni a los bancos mencionados. Si llegaste buscando la app, acá está
           <NuxtLink :to="localePath('/alternativa-a-bankos-uruguay')"
             >en qué se diferencia de este mapa</NuxtLink
           >, incluido lo que la app hace mejor.
@@ -1313,7 +1314,7 @@ const BANKOS_FAQ: FaqItem[] = [
     id: 'fuente',
     question: '¿De dónde salen los datos?',
     answer:
-      'Los descuentos provienen de la app Bankos (bankos.uy). Este sitio no está afiliado a Bankos ni a los bancos; confirmá siempre las condiciones vigentes antes de pagar.',
+      'De dos apps que relevan los beneficios que publican los emisores: Bankos (bankos.uy) y Tengui (tengui.app). Cuando las dos traen el mismo comercio se muestra una sola vez; lo que trae una sola se suma. Este sitio no está afiliado a ninguna de las dos ni a los bancos; confirmá siempre las condiciones vigentes antes de pagar.',
   },
 ]
 

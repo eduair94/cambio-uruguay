@@ -4,7 +4,19 @@
 import crypto from 'node:crypto'
 import { connectDb } from './db'
 import { BankosSnapshotModel, type BankosSnapshotDoc } from '../models/BankosSnapshot'
-import { BANKOS_BANK_BY_ID, BANKOS_CARDS, type BankosItem } from '../../utils/bankos'
+import { getKinguiSource } from './kinguiCatalog'
+import {
+  BANKOS_BANK_BY_ID,
+  BANKOS_CARDS,
+  type BankosItem,
+  type DiscountSourcesState,
+} from '../../utils/bankos'
+import {
+  emptyMergeStats,
+  mergeDiscountSources,
+  type CatalogData,
+  type MergeStats,
+} from '../../utils/discountCatalog'
 
 const BASE = process.env.NUXT_BANKOS_API_BASE || 'https://bankos-backend.onrender.com/api'
 const API_KEY = process.env.NUXT_BANKOS_API_KEY || '119524fa7c27f24fc6ac040a319fbe7f'
@@ -23,7 +35,11 @@ const ALL_CARDS_PAYLOAD = BANKOS_CARDS.map(c => ({
   type: c.type,
 }))
 
-type RawData = BankosSnapshotDoc['data']
+/**
+ * La forma de Bankos, con los campos que agrega la segunda fuente (todos opcionales): lo que
+ * devuelve Bankos solo cumple este tipo tal cual.
+ */
+type RawData = CatalogData
 
 export interface RawCatalog {
   data: RawData
@@ -63,7 +79,7 @@ async function fetchLive(timeoutMs = 12_000): Promise<RawCatalog> {
     })
     if (!res.ok) throw new Error(`Bankos live HTTP ${res.status}`)
     const json: any = await res.json()
-    const data = json?.data as RawData
+    const data = json?.data as BankosSnapshotDoc['data']
     if (!data?.locations || Object.keys(data.locations).length < 100) {
       throw new Error('Bankos live returned a thin payload')
     }
@@ -114,9 +130,90 @@ export async function getRawCatalog(): Promise<{
   }
 }
 
+/** Hoy en Montevideo, AAAA-MM-DD: contra esto se decide si una oferta con fecha sigue vigente. */
+export const montevideoToday = (now: Date = new Date()): string =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Montevideo' }).format(now)
+
+/** Sin Bankos (vivo y respaldo caídos) el catálogo arranca vacío y lo llena la otra fuente. */
+const EMPTY_BANKOS: RawData = { brands: {}, locations: {}, bankBrands: {}, brandLocations: {} }
+
+export interface DiscountCatalog {
+  /** Bankos + Tengui, con la forma de Bankos. */
+  catalog: RawCatalog
+  source: 'live' | 'snapshot' | 'cache'
+  /**
+   * Sólo Bankos. De acá sale QUÉ marcas tienen página propia y con qué slug (y el sitemap): la
+   * segunda fuente suma cobertura al buscador, no URLs indexables.
+   */
+  bankosData: RawData
+  sources: DiscountSourcesState
+  stats: MergeStats
+}
+
+// La fusión se paga una vez por catálogo de Bankos (objeto nuevo cada 30 min), por snapshot de
+// Tengui y por día: el día entra porque decide qué ofertas con fecha siguen vigentes.
+const merged = new WeakMap<object, { stamp: string; data: RawData; stats: MergeStats }>()
+
+/**
+ * El catálogo de descuentos con las dos fuentes. Es lo que leen el mapa, las listas, las marcas,
+ * los locales y el análisis. {@link getRawCatalog} sigue devolviendo Bankos solo, para quien lo
+ * necesita así (los avisos de descuentos nuevos comparan contra un libro que sólo conoce Bankos).
+ *
+ * Una fuente caída no tapa a la otra: sin Tengui la salida es el objeto de Bankos tal cual; sin
+ * Bankos queda lo que publica Tengui, y `sources` dice cuál falta.
+ */
+export async function getDiscountCatalog(): Promise<DiscountCatalog> {
+  const [bankos, kingui] = await Promise.all([
+    getRawCatalog().then(
+      ok => ({ ok, error: null }),
+      (error: unknown) => ({ ok: null, error })
+    ),
+    getKinguiSource(),
+  ])
+  if (!bankos.ok && !kingui.data) throw bankos.error
+  const base: RawCatalog = bankos.ok?.catalog ?? {
+    data: EMPTY_BANKOS,
+    baseSource: 'snapshot',
+    generatedAt: kingui.generatedAt,
+  }
+  const sources: DiscountSourcesState = {
+    bankos: bankos.ok
+      ? { state: base.baseSource, generatedAt: base.generatedAt }
+      : { state: 'down', generatedAt: null },
+    kingui: { state: kingui.state, generatedAt: kingui.generatedAt },
+  }
+  const source = bankos.ok?.source ?? 'snapshot'
+  if (!kingui.data) {
+    return {
+      catalog: base,
+      source,
+      bankosData: base.data,
+      sources,
+      stats: emptyMergeStats(),
+    }
+  }
+  const today = montevideoToday()
+  const stamp = `${kingui.generatedAt}|${today}`
+  let hit = merged.get(base.data)
+  if (!hit || hit.stamp !== stamp) {
+    hit = { stamp, ...mergeDiscountSources(base.data, kingui.data, { today }) }
+    merged.set(base.data, hit)
+  }
+  return {
+    catalog: { ...base, data: hit.data },
+    source,
+    bankosData: base.data,
+    sources,
+    stats: hit.stats,
+  }
+}
+
 /** Flatten the raw catalog into per-store items for the given banks (deduped by store). */
 export function flattenForBanks(data: RawData, bankIds: string[]): BankosItem[] {
   const perBrand = new Map<string, BankosItem['banks']>()
+  // Un beneficio con alcance («sólo en Maldonado») vale en SUS locales, no en toda la marca.
+  const onlyAt = new Map<string, Set<string>>()
+  const scopeId = (bankId: string, brandId: string) => `${bankId}\n${brandId}`
   // Which issuers discount each brand but are NOT among the chosen cards. Bankos answers
   // "Obtén descuento con:" on a miss; we answer it on every store, so the reader always sees the
   // card that would have paid off — without having to search the brand first.
@@ -126,7 +223,9 @@ export function flattenForBanks(data: RawData, bankIds: string[]): BankosItem[] 
     if (selected.has(bankId)) continue
     const bank = BANKOS_BANK_BY_ID[bankId]
     if (!bank) continue
-    for (const brandId of Object.keys(brandMap ?? {})) {
+    for (const [brandId, disc] of Object.entries(brandMap ?? {})) {
+      // Con alcance por sucursal no se puede decir «acá también descuenta»: no es en todas.
+      if (disc?.onlyLocationIds) continue
       if (!othersByBrand.has(brandId)) othersByBrand.set(brandId, [])
       othersByBrand.get(brandId)!.push({ bankId, bankName: bank.name, color: bank.color })
     }
@@ -150,12 +249,17 @@ export function flattenForBanks(data: RawData, bankIds: string[]): BankosItem[] 
         availableDays: Array.isArray(disc.availableDays)
           ? (disc.availableDays as number[]).filter(n => Number.isInteger(n) && n >= 1 && n <= 7)
           : null,
+        ...(disc.source && disc.source !== 'bankos' ? { source: disc.source } : {}),
+        ...(disc.kindUnconfirmed ? { kindUnconfirmed: true } : {}),
+        ...(disc.daysUnconfirmed ? { daysUnconfirmed: true } : {}),
       })
+      if (disc.onlyLocationIds) onlyAt.set(scopeId(bankId, brandId), new Set(disc.onlyLocationIds))
     }
   }
 
   const items: BankosItem[] = []
-  for (const [brandId, banks] of perBrand) {
+  for (const [brandId, allBanks] of perBrand) {
+    const scoped = allBanks.some(bank => onlyAt.has(scopeId(bank.bankId, brandId)))
     const brand = data.brands?.[brandId]
     const brandName = brand?.name || brandId
     const categories = brand?.categories || []
@@ -164,6 +268,10 @@ export function flattenForBanks(data: RawData, bankIds: string[]): BankosItem[] 
       const loc = data.locations?.[locId]
       const coords = loc?.location?.coordinates
       if (!coords || coords.length !== 2) continue
+      const banks = scoped
+        ? allBanks.filter(bank => onlyAt.get(scopeId(bank.bankId, brandId))?.has(locId) ?? true)
+        : allBanks
+      if (!banks.length) continue
       items.push({
         locationId: locId,
         brandId,
@@ -175,6 +283,7 @@ export function flattenForBanks(data: RawData, bankIds: string[]): BankosItem[] 
         lng: coords[0],
         lat: coords[1],
         banks,
+        ...(loc?.source === 'kingui' ? { source: 'kingui' as const } : {}),
       })
     }
   }

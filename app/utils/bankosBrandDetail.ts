@@ -28,6 +28,12 @@ export interface BrandIssuerOffer {
   debit: string | null
   /** Días ISO (1 = lunes … 7 = domingo); null = el catálogo no declara restricción. */
   days: number[] | null
+  /** De dónde sale el beneficio. Ausente = Bankos. */
+  source?: 'kingui' | 'both'
+  /** La fuente no dice si es crédito o débito: va en los dos, sin confirmar. */
+  kindUnconfirmed?: boolean
+  /** La fuente no dice qué días rige: `days` null no afirma «todos los días». */
+  daysUnconfirmed?: boolean
 }
 
 export type IssuerKind = 'credit' | 'debit'
@@ -117,7 +123,7 @@ export function issuerRows(offers: readonly BrandIssuerOffer[]): IssuerRow[] {
         kindLabel: issuerKindLabel(offer.bankId, kind),
         text,
         days: offer.days,
-        daysLabel: daysLabel(offer.days),
+        daysLabel: daysLabel(offer.days, offer.daysUnconfirmed),
         bestPct: bestPercent(text),
         cardId: cardIdFor(offer.bankId, kind),
       })
@@ -131,10 +137,13 @@ export function issuerRows(offers: readonly BrandIssuerOffer[]): IssuerRow[] {
   )
 }
 
-/** "Todos los días" cuando no hay restricción; si no, "Solo miércoles, sábado y domingo". */
-export function daysLabel(days: number[] | null | undefined): string {
+/**
+ * "Todos los días" cuando no hay restricción; si no, "Solo miércoles, sábado y domingo". Cuando la
+ * fuente no publica los días (`unconfirmed`) no se afirma ninguna de las dos cosas.
+ */
+export function daysLabel(days: number[] | null | undefined, unconfirmed = false): string {
   const label = dayRestrictionLabel(days)
-  if (!label) return 'Todos los días'
+  if (!label) return unconfirmed ? 'Días sin confirmar' : 'Todos los días'
   return label.charAt(0).toUpperCase() + label.slice(1)
 }
 

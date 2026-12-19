@@ -49,6 +49,7 @@ const SELECT = {
  */
 async function findBankosBrandSlug(name: string): Promise<string | null> {
   try {
+    // Bankos solo, a propósito: las páginas de marca (y sus slugs) salen de ahí.
     const { catalog } = await getRawCatalog()
     const raw = catalog.data as unknown as BrandsRawData
     const reduced = reduceBrands(raw, {})

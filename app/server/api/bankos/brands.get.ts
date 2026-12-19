@@ -8,14 +8,14 @@
 // coordenadas (4.057 filas, ~2 MB para el catálogo entero) porque alimenta un mapa. Estas páginas
 // son texto: 300 marcas con su cuenta de locales dicen lo mismo con dos órdenes de magnitud menos
 // de payload, y ese payload viaja en el HTML del SSR.
-import { getRawCatalog } from '../../utils/bankos'
-import { BANKOS_BANKS } from '../../../utils/bankos'
+import { getDiscountCatalog } from '../../utils/bankos'
+import { bankosCatalogIndex } from '../../utils/bankosCatalogIndex'
+import { BANKOS_BANKS, type DiscountSourcesState } from '../../../utils/bankos'
 import {
   reduceBrands,
   type BankosBrandsResult,
   type BrandsRawData,
 } from '../../../utils/bankosBrands'
-import { buildBrandPageIndex } from '../../../utils/bankosBrandPage'
 import { getBrandSummaryMap } from '../../utils/bankosBrandInfo'
 import { attachBrandSummaries, type BrandSummaryFields } from '../../../utils/bankosBrandSummary'
 
@@ -32,6 +32,8 @@ export interface BankosBrandsResponse extends Omit<BankosBrandsResult, 'brands'>
   source: 'live' | 'snapshot' | 'cache'
   generatedAt: string | null
   scope: { banco: string | null; rubro: string | null }
+  /** El estado de cada fuente (Bankos y Tengui), cada una con su fecha. */
+  sources?: DiscountSourcesState
 }
 
 export default defineEventHandler(async (event): Promise<BankosBrandsResponse> => {
@@ -48,7 +50,7 @@ export default defineEventHandler(async (event): Promise<BankosBrandsResponse> =
       .trim()
       .slice(0, 80) || null
 
-  const { catalog, source } = await getRawCatalog()
+  const { catalog, source, bankosData, sources } = await getDiscountCatalog()
   const raw = catalog.data as unknown as BrandsRawData
   const result = reduceBrands(raw, {
     bankIds: banco ? [banco] : undefined,
@@ -59,19 +61,19 @@ export default defineEventHandler(async (event): Promise<BankosBrandsResponse> =
   // recorte que se está devolviendo. Es la parte que se rompe sola si no se cuida: tanto el corte
   // (>= 4 locales O >= 2 emisores) como el desempate de una colisión dependen del conjunto, así
   // que la misma marca vista desde la página de Itaú y desde la de Farmacias produciría dos slugs
-  // distintos — y uno de los dos sería un enlace a un 404.
-  const all = reduceBrands(raw, {}).brands
-  const slugByBrand = new Map(buildBrandPageIndex(all).map(e => [e.brandId, e.slug]))
+  // distintos — y uno de los dos sería un enlace a un 404. Qué marcas tienen página lo decide
+  // Bankos solo (ver bankosCatalogIndex): una marca que sólo publica Tengui va sin enlace.
+  const { slugByBrand, rowByBrand } = bankosCatalogIndex(catalog.data, bankosData)
   // Desde la página de un emisor, qué OTROS emisores descuentan en la misma marca ("También con
   // BBVA, OCA"): el recorte por banco los borra, así que salen del catálogo completo.
-  const banksByBrand = new Map(all.map(b => [b.brandId, [...new Set(b.offers.map(o => o.bankId))]]))
+  const banksOf = (brandId: string) => [
+    ...new Set((rowByBrand.get(brandId)?.offers ?? []).map(o => o.bankId)),
+  ]
   const brands = attachBrandSummaries(
     result.brands.map(b => ({
       ...b,
       pageSlug: slugByBrand.get(b.brandId) ?? null,
-      otherBankIds: banco
-        ? (banksByBrand.get(b.brandId) ?? []).filter(id => id !== banco)
-        : undefined,
+      otherBankIds: banco ? banksOf(b.brandId).filter(id => id !== banco) : undefined,
     })),
     await getBrandSummaryMap()
   )
@@ -79,5 +81,12 @@ export default defineEventHandler(async (event): Promise<BankosBrandsResponse> =
   // Igual que /api/bankos/discounts: el catálogo se mueve ~una vez por día y la reducción es pura.
   setResponseHeader(event, 'Cache-Control', 'public, max-age=600, s-maxage=3600')
 
-  return { ...result, brands, source, generatedAt: catalog.generatedAt, scope: { banco, rubro } }
+  return {
+    ...result,
+    brands,
+    source,
+    generatedAt: catalog.generatedAt,
+    scope: { banco, rubro },
+    sources,
+  }
 })

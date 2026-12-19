@@ -11,14 +11,12 @@
 //
 // Las coordenadas viajan sólo para esta marca — Farmashop son 96 puntos, no los 4.304 del mapa
 // general — así que el payload alcanza para dibujar su mapa sin traer el catálogo entero.
-import { getRawCatalog } from '../../../utils/bankos'
+import { getDiscountCatalog } from '../../../utils/bankos'
 import { bankosCatalogIndex } from '../../../utils/bankosCatalogIndex'
 import { cachedBankosAddresses, fillBankosAddresses } from '../../../utils/bankosLocationAddress'
-import { similarBrands, type SimilarBrand } from '../../../../utils/bankosBrandDetail'
-import { BANKOS_BANK_BY_ID } from '../../../../utils/bankos'
-import { reduceBrands, type BrandsRawData } from '../../../../utils/bankosBrands'
+import { shortAddress, similarBrands, type SimilarBrand } from '../../../../utils/bankosBrandDetail'
+import type { BrandsRawData } from '../../../../utils/bankosBrands'
 import {
-  buildBrandPageIndex,
   findBrandBySlug,
   brandPageRationale,
   type BrandPageEntry,
@@ -35,6 +33,12 @@ export interface BrandOfferDetail {
   debit: string | null
   /** Días ISO (1 = lunes … 7 = domingo), o null si el catálogo no declara ninguno. */
   days: number[] | null
+  /** De dónde sale el beneficio. Ausente = Bankos. */
+  source?: 'kingui' | 'both'
+  /** La fuente no dice si es crédito o débito: va en los dos, sin confirmar. */
+  kindUnconfirmed?: boolean
+  /** La fuente no dice qué días rige: `days` null no afirma «todos los días». */
+  daysUnconfirmed?: boolean
 }
 
 export interface BrandLocation {
@@ -44,6 +48,8 @@ export interface BrandLocation {
   rating: number | null
   /** Dirección aproximada ya guardada (la calcula la página de cada local); null si todavía no. */
   address: string | null
+  /** El local lo aporta Tengui (su dirección es la de esa fuente). Ausente = local de Bankos. */
+  source?: 'kingui'
 }
 
 export interface BrandSibling {
@@ -88,32 +94,20 @@ export default defineEventHandler(async (event): Promise<BankosBrandDetail> => {
     .toLowerCase()
   if (!slug) throw createError({ statusCode: 400, statusMessage: 'Falta la marca' })
 
-  const { catalog, source } = await getRawCatalog()
+  const { catalog, source, bankosData } = await getDiscountCatalog()
   const raw = catalog.data as unknown as BrandsRawData
-  const reduced = reduceBrands(raw, {})
-  const index = buildBrandPageIndex(reduced.brands)
+  // Qué marcas tienen página lo decide Bankos solo; lo que la página muestra, las dos fuentes.
+  const catalogIndex = bankosCatalogIndex(catalog.data, bankosData)
+  const index = catalogIndex.pageIndex
   const entry = findBrandBySlug(index, slug)
   // 404 y no una página vacía: una marca que cae del catálogo tiene que dejar de existir como URL,
   // no quedar como una ficha sin datos que Google siga indexando.
   if (!entry)
     throw createError({ statusCode: 404, statusMessage: 'Marca sin descuentos publicados' })
 
-  const row = reduced.brands.find(b => b.brandId === entry.brandId)!
+  const row = catalogIndex.rowByBrand.get(entry.brandId)!
 
-  const offers: BrandOfferDetail[] = row.offers
-    .map(offer => {
-      const bank = BANKOS_BANK_BY_ID[offer.bankId]
-      const creditTier = offer.credit >= 0 ? reduced.tiers[offer.credit] : null
-      const debitTier = offer.debit >= 0 ? reduced.tiers[offer.debit] : null
-      return {
-        bankId: offer.bankId,
-        bankName: bank?.name || offer.bankId,
-        color: bank?.color || '#666666',
-        credit: creditTier?.text ?? null,
-        debit: debitTier?.text ?? null,
-        days: offer.days,
-      }
-    })
+  const offers: BrandOfferDetail[] = [...(catalogIndex.offersByBrand.get(entry.brandId) ?? [])]
     // Con débito primero cuando existe: es el beneficio que menos emisores dan y el que la gente
     // no espera. Después por nombre, para que el orden no dependa del catálogo.
     .sort(
@@ -134,23 +128,27 @@ export default defineEventHandler(async (event): Promise<BankosBrandDetail> => {
       lat: Number(lat),
       lng: Number(lng),
       rating: Number.isFinite(point?.rating) && point.rating > 0 ? Number(point.rating) : null,
-      address: null,
+      // Un local que aporta Tengui ya trae su dirección.
+      ...(point?.source === 'kingui'
+        ? { address: shortAddress(point.address), source: 'kingui' as const }
+        : { address: null }),
     })
   }
 
   // Las direcciones que ya calculó la página de cada local. Las que faltan se completan de a unas
   // pocas DESPUÉS de contestar, así la lista gana direcciones visita a visita sin hacer esperar.
-  const known = await cachedBankosAddresses(points)
-  for (const p of points) {
+  // Sólo los locales de Bankos pasan por Google: los otros ya vinieron con dirección.
+  const unaddressed = points.filter(p => p.source !== 'kingui')
+  const known = await cachedBankosAddresses(unaddressed)
+  for (const p of unaddressed) {
     const hit = known.get(p.locationId)
     if (hit?.status === 'ok') p.address = hit.address
   }
-  if (known.size < points.length) {
+  if (known.size < unaddressed.length) {
     // Sin await a propósito: corre en el proceso (servidor Node) después de la respuesta.
-    void fillBankosAddresses(points, known).catch(() => undefined)
+    void fillBankosAddresses(unaddressed, known).catch(() => undefined)
   }
 
-  const catalogIndex = bankosCatalogIndex(catalog.data)
   const similar = similarBrands(
     {
       brandId: entry.brandId,

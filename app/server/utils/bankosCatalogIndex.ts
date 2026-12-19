@@ -10,9 +10,14 @@ import { BANKOS_BANK_BY_ID } from '../../utils/bankos'
 import { reduceBrands, type BrandRow, type BrandsRawData } from '../../utils/bankosBrands'
 import { buildBrandPageIndex, type BrandPageEntry } from '../../utils/bankosBrandPage'
 import type { BrandIssuerOffer, CatalogPoint } from '../../utils/bankosBrandDetail'
+import type { CatalogPair } from '../../utils/discountCatalog'
 
 export interface BankosCatalogPoint extends CatalogPoint {
   rating: number | null
+  /** El local lo aporta Tengui. Ausente = local de Bankos. */
+  source?: 'kingui'
+  /** La dirección que publica la fuente del local, si la trae (Bankos no la trae). */
+  sourceAddress?: string | null
 }
 
 export interface BankosCatalogIndex {
@@ -27,19 +32,71 @@ export interface BankosCatalogIndex {
 
 const memo = new WeakMap<object, BankosCatalogIndex>()
 
+/**
+ * Qué marcas tienen página y con qué slug lo decide `pageData` (Bankos solo); lo que la página
+ * muestra —locales, emisores, rubros— sale del catálogo completo.
+ *
+ * Van separados a propósito: con la segunda fuente adentro, la regla «≥4 locales o ≥2 emisores»
+ * habilitaría de golpe cientos de páginas nuevas y, en un empate de nombre, le cambiaría el slug a
+ * una que ya está indexada. La segunda fuente suma cobertura al buscador, no URLs.
+ */
+function pageIndexFor(rows: readonly BrandRow[], pageData: BrandsRawData): BrandPageEntry[] {
+  const rowByBrand = new Map(rows.map(row => [row.brandId, row]))
+  return buildBrandPageIndex(reduceBrands(pageData, {}).brands)
+    .map(entry => {
+      const row = rowByBrand.get(entry.brandId)
+      if (!row) return entry
+      return {
+        ...entry,
+        locations: row.locations,
+        issuers: row.offers.length,
+        categories: row.categories,
+      }
+    })
+    .sort((a, b) => b.locations - a.locations || a.name.localeCompare(b.name, 'es'))
+}
+
+/** De dónde sale un beneficio, sólo cuando no es Bankos solo (la forma de siempre no cambia). */
+type PairProvenance = Pick<CatalogPair, 'source' | 'kindUnconfirmed' | 'daysUnconfirmed'>
+
+const provenance = (
+  pair: PairProvenance | undefined
+): Pick<BrandIssuerOffer, 'source' | 'kindUnconfirmed' | 'daysUnconfirmed'> => ({
+  ...(pair?.source && pair.source !== 'bankos' ? { source: pair.source } : {}),
+  ...(pair?.kindUnconfirmed ? { kindUnconfirmed: true } : {}),
+  ...(pair?.daysUnconfirmed ? { daysUnconfirmed: true } : {}),
+})
+
 const validRating = (n: unknown): number | null =>
   typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : null
 
-export function bankosCatalogIndex(data: object): BankosCatalogIndex {
+/**
+ * @param data     el catálogo que se muestra (con las dos fuentes).
+ * @param pageData el catálogo que decide las páginas de marca (Bankos solo). Omitido = `data`.
+ *                 Tiene que ser siempre el mismo para un `data` dado: el índice se memoiza por `data`.
+ */
+export function bankosCatalogIndex(data: object, pageData: object = data): BankosCatalogIndex {
   const hit = memo.get(data)
   if (hit) return hit
 
   const raw = data as unknown as BrandsRawData & {
     brands: Record<string, { avgRating?: number }>
-    locations: Record<string, { location?: { coordinates?: unknown }; rating?: unknown }>
+    bankBrands: Record<string, Record<string, PairProvenance | undefined>>
+    locations: Record<
+      string,
+      {
+        location?: { coordinates?: unknown }
+        rating?: unknown
+        source?: string
+        address?: string | null
+      }
+    >
   }
   const reduced = reduceBrands(raw, {})
-  const pageIndex = buildBrandPageIndex(reduced.brands)
+  const pageIndex =
+    pageData === data
+      ? buildBrandPageIndex(reduced.brands)
+      : pageIndexFor(reduced.brands, pageData as BrandsRawData)
   const slugByBrand = new Map(pageIndex.map(e => [e.brandId, e.slug]))
   const rowByBrand = new Map(reduced.brands.map(b => [b.brandId, b]))
 
@@ -61,6 +118,7 @@ export function bankosCatalogIndex(data: object): BankosCatalogIndex {
           credit: offer.credit >= 0 ? (reduced.tiers[offer.credit]?.text ?? null) : null,
           debit: offer.debit >= 0 ? (reduced.tiers[offer.debit]?.text ?? null) : null,
           days: offer.days,
+          ...provenance(raw.bankBrands?.[offer.bankId]?.[row.brandId]),
         }
       })
     )
@@ -84,6 +142,9 @@ export function bankosCatalogIndex(data: object): BankosCatalogIndex {
         lat,
         lng,
         rating: validRating(loc?.rating),
+        ...(loc?.source === 'kingui'
+          ? { source: 'kingui' as const, sourceAddress: loc.address || null }
+          : {}),
       }
       if (pointById.has(locationId)) continue
       points.push(point)

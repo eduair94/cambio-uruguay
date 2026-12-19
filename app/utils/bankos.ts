@@ -82,6 +82,12 @@ export interface BankosDiscountBank {
    * sirve (medido: BROU devuelve 1.224 locales y sólo 193 dan beneficio con débito).
    */
   matchedKinds?: Array<'credit' | 'debit'>
+  /** De dónde sale el beneficio. Ausente = Bankos (la forma de siempre). */
+  source?: 'kingui' | 'both'
+  /** La fuente no dice si es crédito o débito: se lista en los dos, sin confirmar. */
+  kindUnconfirmed?: boolean
+  /** La fuente no dice qué días rige: `availableDays` null no afirma «todos los días». */
+  daysUnconfirmed?: boolean
 }
 export interface BankosItem {
   locationId: string
@@ -99,6 +105,8 @@ export interface BankosItem {
    * would have wanted here. Empty when your selection already covers every issuer for the brand.
    */
   otherBanks: { bankId: string; bankName: string; color: string }[]
+  /** El local lo aporta Tengui (id `kingui-…`). Ausente = local de Bankos. */
+  source?: 'kingui'
 }
 
 /** ISO weekday (1 = lunes … 7 = domingo) → label. */
@@ -147,6 +155,20 @@ export function dayRestrictionLabel(days: number[] | null | undefined): string {
   return `solo ${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`
 }
 
+/**
+ * El estado de la segunda fuente, con su propio reloj:
+ * `ok` snapshot del día · `stale` el job lleva días sin escribir (se sigue usando, y se dice) ·
+ * `expired` demasiado viejo, no se usa · `missing` el job nunca escribió · `error` la base no
+ * contestó y no hay lectura anterior.
+ */
+export type KinguiSourceState = 'ok' | 'stale' | 'expired' | 'missing' | 'error'
+
+/** De dónde salió cada mitad del catálogo en esta respuesta. Ninguna fuente tapa a la otra. */
+export interface DiscountSourcesState {
+  bankos: { state: 'live' | 'snapshot' | 'down'; generatedAt: string | null }
+  kingui: { state: KinguiSourceState; generatedAt: string | null }
+}
+
 export interface BankosDiscountsResponse {
   source: 'live' | 'snapshot' | 'cache'
   generatedAt: string | null
@@ -154,6 +176,8 @@ export interface BankosDiscountsResponse {
   brandsCount: number
   locationsCount: number
   items: BankosItem[]
+  /** El estado de cada fuente (Bankos y Tengui), cada una con su fecha. */
+  sources?: DiscountSourcesState
 }
 
 /** Distinct bankIds behind a set of selected card ids. */

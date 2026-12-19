@@ -98,7 +98,9 @@
         </div>
       </template>
 
-      <template #item.locations="{ item }">{{ fmt(item.locations) }}</template>
+      <template #item.locations="{ item }">{{
+        item.locations ? fmt(item.locations) : '—'
+      }}</template>
 
       <template #item.kinds="{ item }">
         <div class="bdt-chips">
@@ -477,7 +479,10 @@ function kindsOf(row: BrandTableRow) {
 
 /** "45 locales · Crédito y débito · También con BBVA, OCA", for the stacked rows. */
 function metaLine(row: BrandTableRow): string {
-  const parts = [`${fmt(row.locations)} ${row.locations === 1 ? 'local' : 'locales'}`]
+  // Una marca que la fuente publica sin dirección no tiene «0 locales»: no se sabe dónde está.
+  const parts = row.locations
+    ? [`${fmt(row.locations)} ${row.locations === 1 ? 'local' : 'locales'}`]
+    : ['Sin local en el mapa']
   const kinds = kindsOf(row)
   const kind =
     kinds.credit && kinds.debit

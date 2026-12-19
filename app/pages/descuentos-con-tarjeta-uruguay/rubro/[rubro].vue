@@ -227,10 +227,10 @@
     />
 
     <p class="text-caption text-medium-emphasis mt-6 mb-0">
-      Datos de Bankos (bankos.uy)<template v-if="generatedLabel">
+      Datos de Bankos (bankos.uy) y Tengui (tengui.app)<template v-if="generatedLabel">
         · última lectura {{ generatedLabel }}</template
-      >. Este sitio no está afiliado a Bankos ni a los emisores mencionados; confirmá siempre las
-      condiciones vigentes antes de pagar.
+      >. Este sitio no está afiliado a ninguna de las dos ni a los emisores mencionados; confirmá
+      siempre las condiciones vigentes antes de pagar.
     </p>
   </VContainer>
 </template>

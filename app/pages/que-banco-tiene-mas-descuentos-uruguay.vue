@@ -254,9 +254,9 @@
             <NuxtLink :to="localePath('/tarjetas-de-debito-uruguay')">tarjetas de débito</NuxtLink>.
           </p>
           <p class="text-caption text-medium-emphasis mb-0">
-            Datos de Bankos (bankos.uy){{
+            Datos de Bankos (bankos.uy) y Tengui (tengui.app){{
               generatedAt ? `, actualizado ${formatDate(generatedAt)}` : ''
-            }}. Este sitio no está afiliado a Bankos ni a los bancos mencionados.
+            }}. Este sitio no está afiliado a ninguna de las dos ni a los bancos mencionados.
           </p>
         </v-card-text>
       </v-card>
