@@ -2736,5 +2736,62 @@
   },
   "frozenFilter": {
     "label": "Skrýt zmrazené ceny"
+  },
+  "advancedGuide": {
+    "start": "Prohlídka s průvodcem (1 minuta)",
+    "title": "Vše, co můžete dělat s pokročilým porovnáním",
+    "intro": "Tabulka shrnuje kurzy více než 40 směnáren a bank a seřazuje je pro vaše potřeby. Zde je to, co můžete upravit:",
+    "allDepartments": "Celá země",
+    "swapCurrencies": "Swap měn",
+    "resetFilters": "Obnovit filtry",
+    "undoDistances": "Odebrat vzdálenosti",
+    "welcome": {
+      "title": "Pokročilé srovnání",
+      "desc": "Jednominutová procházka všemi ovládacími prvky tabulky. Zavřete ji, kdykoli budete chtít."
+    },
+    "panel": {
+      "title": "To nejlepší z dnešního dne, na první pohled",
+      "desc": "Nejlepší kurzy nákupu a prodeje dolaru, eura, realu a argentinského pesa v každém domě a jak se dolar v těchto dnech vyvíjel."
+    },
+    "operation": {
+      "title": "Koupě nebo prodej?",
+      "desc": "Při nákupu se tabulka seřadí podle nejnižší prodejní ceny; při prodeji podle nejvyšší nákupní ceny."
+    },
+    "amount": {
+      "title": "Kolik",
+      "desc": "Zadejte částku a každý řádek vám ukáže, kolik v daném domě zaplatíte nebo dostanete. Šipky prohodí obě měny. Pokud banka za vaši částku platí lépe, tabulka již tento kurz použije a uvede vám to."
+    },
+    "currencies": {
+      "title": "Jakýkoli měnový pár",
+      "desc": "Nejen vůči pesos: vyberte si například eura vůči dolarům a my vypočítáme křížový kurz z kotací každého domu."
+    },
+    "departments": {
+      "title": "Jedno nebo více oddělení",
+      "desc": "Ponechte si pouze domy s pobočkou ve vámi vybraných departmentech. Můžete si vybrat několik; pokud nemáte žádnou, uvidíte celou zemi."
+    },
+    "distances": {
+      "title": "Nejblíže k tobě",
+      "desc": "„Vzdálenosti“ používají vaši polohu nebo adresu k zobrazení vzdálenosti nejbližší pobočky každého domu, s volitelným poloměrem. Tlačítko vedle něj tuto volbu zruší."
+    },
+    "houses": {
+      "title": "Porovnejte konkrétní domy",
+      "desc": "Vyhledejte jeden nebo více domů podle názvu, abyste viděli pouze ty."
+    },
+    "date": {
+      "title": "Další den",
+      "desc": "Vyberte minulé datum pro zobrazení sazeb z daného dne. Kruhová šipka ukazuje zpět na dnešek."
+    },
+    "hide": {
+      "title": "Co skrývat",
+      "desc": "Mezibankovní kurzy, se kterými nelze obchodovat u přepážky, jsou ve výchozím nastavení skryté. Skrýt můžete také kurzy, které vyžadují splnění podmínky, například být klientem nebo používat bankovní aplikaci."
+    },
+    "table": {
+      "title": "Stůl",
+      "desc": "Pořadí udává pozici podle ceny a „Rozdíl (%)“ rozdíl mezi nákupní a prodejní cenou daného domu. Každý řádek obsahuje webové stránky, pobočky, registr BCU a historii; hvězdička je ukládá do oblíbených."
+    },
+    "share": {
+      "title": "Uložte nebo sdílejte své vyhledávání",
+      "desc": "Adresa stránky uchovává všechny vaše filtry: zkopírujte ji pro návrat ke stejnému vyhledávání nebo ji někomu odešlete."
+    }
   }
 }

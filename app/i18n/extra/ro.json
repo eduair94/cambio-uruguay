@@ -2736,5 +2736,62 @@
   },
   "frozenFilter": {
     "label": "Ascunde prețurile înghețate"
+  },
+  "advancedGuide": {
+    "start": "Tur ghidat (1 minut)",
+    "title": "Tot ce poți face cu comparația avansată",
+    "intro": "Tabelul reunește ratele a peste 40 de case de schimb valutar și bănci și le sortează pentru operațiunile dvs. Iată ce puteți ajusta:",
+    "allDepartments": "Întreaga țară",
+    "swapCurrencies": "Schimbați valutele",
+    "resetFilters": "Resetează filtrele",
+    "undoDistances": "Eliminați distanțele",
+    "welcome": {
+      "title": "Comparația avansată",
+      "desc": "O plimbare de un minut prin fiecare control al mesei. Închide-l oricând dorești."
+    },
+    "panel": {
+      "title": "Cele mai bune momente de astăzi, dintr-o privire",
+      "desc": "Cele mai bune cursuri de cumpărare și vânzare pentru dolar, euro, real și peso argentinian pentru fiecare casă și cum s-a mișcat dolarul în aceste zile."
+    },
+    "operation": {
+      "title": "Cumpărare sau vânzare?",
+      "desc": "Când cumperi, tabelul sortează după cel mai mic preț de vânzare; când vinzi, după cel mai mare preț de cumpărare."
+    },
+    "amount": {
+      "title": "Cât costă",
+      "desc": "Introduceți suma și fiecare rând vă va arăta cât plătiți sau primiți la casa respectivă. Săgețile schimbă ambele valute. Dacă o bancă plătește mai bine pentru suma dvs., tabelul folosește deja acel curs și vă spune asta."
+    },
+    "currencies": {
+      "title": "Orice pereche valutară",
+      "desc": "Nu doar față de pesos: alegeți, să zicem, euro împotriva dolarilor și calculăm rata de schimb pe baza cotațiilor fiecărei case."
+    },
+    "departments": {
+      "title": "Unul sau mai multe departamente",
+      "desc": "Păstrează doar casele cu o filială în departamentele pe care le alegi. Poți alege mai multe; fără niciuna, vezi întreaga țară."
+    },
+    "distances": {
+      "title": "Cel mai aproape de tine",
+      "desc": "„Distanțe” folosește locația dvs. sau o adresă pentru a arăta la câți kilometri distanță se află cea mai apropiată sucursală a fiecărei case, cu o rază opțională. Butonul de lângă acesta anulează această funcție."
+    },
+    "houses": {
+      "title": "Comparați case specifice",
+      "desc": "Căutați una sau mai multe case după nume pentru a le vedea doar pe acelea."
+    },
+    "date": {
+      "title": "Încă o zi",
+      "desc": "Alegeți o dată anterioară pentru a vedea ratele din ziua respectivă. Săgeata circulară indică ziua de azi."
+    },
+    "hide": {
+      "title": "Ce să ascunzi",
+      "desc": "Ratele interbancare, pe care nu le puteți tranzacționa la ghișeu, sunt ascunse în mod implicit. De asemenea, puteți ascunde ratele care necesită o anumită condiție, cum ar fi să fiți client sau să utilizați aplicația băncii."
+    },
+    "table": {
+      "title": "Masa",
+      "desc": "Rangul este poziția după preț, iar „Diferența (%)” reprezintă diferența dintre cumpărarea și vânzarea acelei case. Fiecare rând conține site-ul web, sucursalele, registrul BCU și istoricul; steaua îl salvează la favorite."
+    },
+    "share": {
+      "title": "Salvați sau partajați căutarea dvs.",
+      "desc": "Adresa paginii păstrează toate filtrele: copiați-o pentru a reveni la aceeași căutare sau trimiteți-o cuiva."
+    }
   }
 }

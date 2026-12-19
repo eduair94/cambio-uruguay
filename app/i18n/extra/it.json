@@ -2736,5 +2736,62 @@
   },
   "frozenFilter": {
     "label": "Nascondi i prezzi congelati"
+  },
+  "advancedGuide": {
+    "start": "Visita guidata (1 min)",
+    "title": "Tutto ciò che puoi fare con il confronto avanzato",
+    "intro": "La tabella raccoglie i tassi di cambio di oltre 40 uffici di cambio e banche e li ordina per facilitare le tue operazioni. Ecco cosa puoi modificare:",
+    "allDepartments": "L'intero paese",
+    "swapCurrencies": "Scambio di valute",
+    "resetFilters": "Reimposta i filtri",
+    "undoDistances": "Rimuovere le distanze",
+    "welcome": {
+      "title": "Il confronto avanzato",
+      "desc": "Una breve spiegazione di un minuto su tutti i comandi del tavolo. Puoi chiuderlo quando vuoi."
+    },
+    "panel": {
+      "title": "Il meglio di oggi, in sintesi",
+      "desc": "I migliori tassi di acquisto e vendita per dollaro, euro, real e peso argentino in ogni istituto di credito, e l'andamento del dollaro negli ultimi giorni."
+    },
+    "operation": {
+      "title": "Comprare o vendere?",
+      "desc": "Quando acquisti, la tabella ordina i risultati in base al prezzo di vendita più basso; quando vendi, in base al prezzo di acquisto più alto."
+    },
+    "amount": {
+      "title": "Quanto",
+      "desc": "Inserisci l'importo e ogni riga ti mostrerà quanto pagherai o riceverai presso quella abitazione. Le frecce permettono di scambiare le valute. Se una banca offre un tasso di cambio migliore per il tuo importo, la tabella lo indica già utilizzando tale tasso."
+    },
+    "currencies": {
+      "title": "Qualsiasi coppia di valute",
+      "desc": "Non solo contro il peso: scegli, ad esempio, l'euro contro il dollaro e calcoleremo il tasso di cambio incrociato in base alle quotazioni di ciascuna banca."
+    },
+    "departments": {
+      "title": "Uno o più dipartimenti",
+      "desc": "Conserva solo le case con una succursale nei dipartimenti che scegli. Puoi sceglierne diversi; se non ne scegli nessuno, vedrai l'intero paese."
+    },
+    "distances": {
+      "title": "Il più vicino a te",
+      "desc": "La funzione \"Distanze\" utilizza la tua posizione o un indirizzo per mostrare quanti chilometri dista la filiale più vicina a ciascuna abitazione, con un raggio opzionale. Il pulsante accanto annulla questa impostazione."
+    },
+    "houses": {
+      "title": "Confronta case specifiche",
+      "desc": "Cerca una o più case per nome per visualizzare solo quelle selezionate."
+    },
+    "date": {
+      "title": "Un altro giorno",
+      "desc": "Seleziona una data passata per visualizzare le tariffe di quel giorno. La freccia circolare indica la data odierna."
+    },
+    "hide": {
+      "title": "Cosa nascondere",
+      "desc": "I tassi interbancari, che non è possibile negoziare allo sportello, sono nascosti per impostazione predefinita. È inoltre possibile nascondere i tassi che richiedono il rispetto di determinate condizioni, come ad esempio essere cliente della banca o utilizzare l'app della banca."
+    },
+    "table": {
+      "title": "Il tavolo",
+      "desc": "La classifica indica la posizione in base al prezzo e la \"Dif (%)\" la differenza tra il prezzo di acquisto e quello di vendita di quella casa. Ogni riga contiene il sito web, le filiali, il registro BCU e la cronologia; la stella permette di aggiungerla ai preferiti."
+    },
+    "share": {
+      "title": "Salva o condividi la tua ricerca",
+      "desc": "L'indirizzo della pagina conserva tutti i filtri: copialo per tornare alla stessa ricerca oppure invialo a qualcuno."
+    }
   }
 }

@@ -2736,5 +2736,62 @@
   },
   "frozenFilter": {
     "label": "Ukryj zamrożone ceny"
+  },
+  "advancedGuide": {
+    "start": "Zwiedzanie z przewodnikiem (1 min)",
+    "title": "Wszystko, co możesz zrobić dzięki zaawansowanemu porównaniu",
+    "intro": "Tabela gromadzi kursy ponad 40 kantorów i banków i sortuje je pod kątem Twojej operacji. Oto, co możesz dostosować:",
+    "allDepartments": "Cały kraj",
+    "swapCurrencies": "Wymiana walut",
+    "resetFilters": "Zresetuj filtry",
+    "undoDistances": "Usuń odległości",
+    "welcome": {
+      "title": "Zaawansowane porównanie",
+      "desc": "Jednominutowy przegląd wszystkich kontrolek tabeli. Zamknij ją, kiedy tylko chcesz."
+    },
+    "panel": {
+      "title": "Najlepsze dzisiejsze w skrócie",
+      "desc": "Najlepsze kursy kupna i sprzedaży dolara, euro, reala i argentyńskiego peso dla każdego domu, a także aktualne wahania kursu dolara."
+    },
+    "operation": {
+      "title": "Kupić czy sprzedać?",
+      "desc": "Podczas zakupu tabela jest sortowana według najniższej ceny sprzedaży, a podczas sprzedaży — według najwyższej ceny zakupu."
+    },
+    "amount": {
+      "title": "Ile",
+      "desc": "Wpisz kwotę, a każdy wiersz pokaże Ci, ile płacisz lub otrzymujesz w danym domu. Strzałki zamieniają obie waluty. Jeśli bank oferuje lepszą cenę, tabela już uwzględnia ten kurs i informuje o tym."
+    },
+    "currencies": {
+      "title": "Dowolna para walutowa",
+      "desc": "Nie tylko w stosunku do pesos: wybierz, powiedzmy, euro w stosunku do dolarów, a my obliczymy kurs krzyżowy na podstawie ofert każdego domu."
+    },
+    "departments": {
+      "title": "Jeden lub więcej działów",
+      "desc": "Zachowaj tylko domy z oddziałami w wybranych przez siebie departamentach. Możesz wybrać kilka; bez żadnego zobaczysz cały kraj."
+    },
+    "distances": {
+      "title": "Najbliżej Ciebie",
+      "desc": "Funkcja „Odległości” wykorzystuje Twoją lokalizację lub adres, aby pokazać, ile kilometrów dzieli Cię od najbliższej filii każdego domu, z opcjonalnym promieniem. Przycisk obok niej cofa tę zmianę."
+    },
+    "houses": {
+      "title": "Porównaj konkretne domy",
+      "desc": "Wyszukaj jeden lub więcej domów po nazwie, aby wyświetlić tylko te."
+    },
+    "date": {
+      "title": "Kolejny dzień",
+      "desc": "Wybierz datę z przeszłości, aby zobaczyć kursy z tego dnia. Okrągła strzałka wskazuje dzień dzisiejszy."
+    },
+    "hide": {
+      "title": "Co ukryć",
+      "desc": "Kursy międzybankowe, którymi nie można handlować w kasie, są domyślnie ukryte. Można również ukryć kursy, które wymagają spełnienia pewnych warunków, takich jak bycie klientem banku lub korzystanie z aplikacji banku."
+    },
+    "table": {
+      "title": "Stół",
+      "desc": "Pozycja w rankingu to pozycja według ceny, a „Różnica (%)” to różnica między ceną kupna a sprzedaży danej nieruchomości. Każdy wiersz zawiera stronę internetową, oddziały, rejestr BCU i historię; gwiazdka zapisuje ją w ulubionych."
+    },
+    "share": {
+      "title": "Zapisz lub udostępnij swoje wyszukiwanie",
+      "desc": "Adres strony zachowuje wszystkie Twoje filtry: skopiuj go, aby powrócić do tego samego wyszukiwania lub wysłać go komuś."
+    }
   }
 }

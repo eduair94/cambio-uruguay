@@ -2736,5 +2736,62 @@
   },
   "frozenFilter": {
     "label": "Dondurulmuş fiyatları gizle"
+  },
+  "advancedGuide": {
+    "start": "Rehberli tur (1 dk)",
+    "title": "Gelişmiş karşılaştırma ile yapabileceğiniz her şey",
+    "intro": "Bu tablo, 40'tan fazla döviz bürosu ve bankanın oranlarını bir araya getirerek sizin işleminiz için sıralar. Ayarlayabileceğiniz seçenekler şunlardır:",
+    "allDepartments": "Tüm ülke",
+    "swapCurrencies": "Döviz takası",
+    "resetFilters": "Filtreleri sıfırla",
+    "undoDistances": "Mesafeleri kaldırın",
+    "welcome": {
+      "title": "Gelişmiş karşılaştırma",
+      "desc": "Tablonun tüm kontrollerini bir dakikada gösteren bir video. İstediğiniz zaman kapatabilirsiniz."
+    },
+    "panel": {
+      "title": "Bugünün en iyileri, bir bakışta",
+      "desc": "Her bir ev için dolar, euro, real ve Arjantin pesosu için en iyi alış ve satış kurları ve doların son günlerdeki hareketleri."
+    },
+    "operation": {
+      "title": "Alım mı, satım mı?",
+      "desc": "Alım yaptığınızda tablo en düşük satış fiyatına göre, satış yaptığınızda ise en yüksek alış fiyatına göre sıralanır."
+    },
+    "amount": {
+      "title": "Ne kadar",
+      "desc": "Miktarı girin ve her satır size o evde ne kadar ödeyeceğinizi veya ne kadar alacağınızı gösterir. Oklar iki para birimini değiştirir. Eğer bir banka sizin miktarınız için daha iyi bir oran sunuyorsa, tablo zaten o oranı kullanır ve size bildirir."
+    },
+    "currencies": {
+      "title": "Herhangi bir döviz çifti",
+      "desc": "Sadece peso karşısında değil: örneğin, euro karşısında doları ele alalım ve her iki döviz bürosunun fiyat tekliflerinden çapraz kuru hesaplayalım."
+    },
+    "departments": {
+      "title": "Bir veya daha fazla bölüm",
+      "desc": "Sadece seçtiğiniz departmanlarda şubesi olan evleri saklayın. Birden fazla ev seçebilirsiniz; hiç ev seçmezseniz tüm ülkeyi görürsünüz."
+    },
+    "distances": {
+      "title": "Size en yakın",
+      "desc": "\"Mesafeler\" özelliği, konumunuzu veya adresinizi kullanarak her evin en yakın şubesinin kaç kilometre uzakta olduğunu, isteğe bağlı bir yarıçapla birlikte gösterir. Yanındaki düğme ise bu işlemi geri alır."
+    },
+    "houses": {
+      "title": "Belirli evleri karşılaştırın",
+      "desc": "Yalnızca aradığınız evleri görmek için bir veya daha fazla evi isimle arayın."
+    },
+    "date": {
+      "title": "Başka bir gün",
+      "desc": "Geçmiş bir tarih seçerek o günün kurlarını görebilirsiniz. Dairesel ok ise bugüne geri döner."
+    },
+    "hide": {
+      "title": "Neyi saklamalı?",
+      "desc": "Gişede işlem yapamayacağınız bankalararası faiz oranları varsayılan olarak gizlenmiştir. Ayrıca, müşteri olmak veya bankanın uygulamasını kullanmak gibi bir koşul gerektiren faiz oranlarını da gizleyebilirsiniz."
+    },
+    "table": {
+      "title": "Masa",
+      "desc": "Sıralama, fiyata göre pozisyonu, \"Fark (%)\" ise o evin alış ve satış fiyatı arasındaki farkı gösterir. Her satırda web sitesi, şubeler, BCU kaydı ve geçmişi bulunur; yıldız işareti ise favorilerinize kaydetmenizi sağlar."
+    },
+    "share": {
+      "title": "Aramanızı kaydedin veya paylaşın",
+      "desc": "Sayfa adresi tüm filtrelerinizi korur: aynı aramaya geri dönmek için kopyalayabilir veya birine gönderebilirsiniz."
+    }
   }
 }

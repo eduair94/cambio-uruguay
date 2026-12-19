@@ -2736,5 +2736,62 @@
   },
   "frozenFilter": {
     "label": "Ẩn giá đóng băng"
+  },
+  "advancedGuide": {
+    "start": "Chuyến tham quan có hướng dẫn (1 phút)",
+    "title": "Mọi thứ bạn có thể làm với tính năng so sánh nâng cao",
+    "intro": "Bảng này tổng hợp tỷ giá của hơn 40 nhà đổi tiền và ngân hàng, được sắp xếp để thuận tiện cho giao dịch của bạn. Đây là những gì bạn có thể điều chỉnh:",
+    "allDepartments": "Cả nước",
+    "swapCurrencies": "Hoán đổi tiền tệ",
+    "resetFilters": "Đặt lại bộ lọc",
+    "undoDistances": "Loại bỏ khoảng cách",
+    "welcome": {
+      "title": "So sánh nâng cao",
+      "desc": "Video hướng dẫn ngắn gọn (chỉ một phút) về mọi chức năng của bàn. Bạn có thể đóng bàn bất cứ lúc nào."
+    },
+    "panel": {
+      "title": "Những điều tuyệt vời nhất hôm nay, tóm tắt",
+      "desc": "Tỷ giá mua và bán tốt nhất cho đô la, euro, real và peso Argentina trên mọi thị trường, và diễn biến của đồng đô la trong những ngày gần đây."
+    },
+    "operation": {
+      "title": "Mua hay bán?",
+      "desc": "Khi bạn mua, bảng sẽ được sắp xếp theo giá bán thấp nhất; khi bạn bán, bảng sẽ được sắp xếp theo giá mua cao nhất."
+    },
+    "amount": {
+      "title": "Bao nhiêu",
+      "desc": "Nhập số tiền và mỗi hàng sẽ cho bạn biết bạn phải trả bao nhiêu hoặc nhận được bao nhiêu tại ngôi nhà đó. Các mũi tên sẽ chuyển đổi giữa hai loại tiền tệ. Nếu ngân hàng trả giá cao hơn cho số tiền của bạn, bảng sẽ sử dụng tỷ giá đó và thông báo cho bạn."
+    },
+    "currencies": {
+      "title": "Bất kỳ cặp tiền tệ nào",
+      "desc": "Không chỉ so sánh với peso: ví dụ, euro so với đô la và chúng tôi sẽ tính toán tỷ giá chéo từ báo giá của mỗi nhà cung cấp."
+    },
+    "departments": {
+      "title": "Một hoặc nhiều bộ phận",
+      "desc": "Chỉ giữ lại những ngôi nhà có chi nhánh ở các tỉnh/thành phố bạn chọn. Bạn có thể chọn nhiều chi nhánh; nếu không chọn chi nhánh nào, bạn sẽ thấy toàn bộ đất nước."
+    },
+    "distances": {
+      "title": "Gần bạn nhất",
+      "desc": "Chức năng \"Khoảng cách\" sử dụng vị trí của bạn hoặc địa chỉ để hiển thị khoảng cách bao nhiêu ki-lô-mét từ nhà bạn đến chi nhánh gần nhất, kèm theo bán kính tùy chọn. Nút bên cạnh sẽ hủy bỏ tùy chọn này."
+    },
+    "houses": {
+      "title": "So sánh các ngôi nhà cụ thể",
+      "desc": "Tìm kiếm một hoặc nhiều ngôi nhà theo tên để chỉ hiển thị những ngôi nhà đó."
+    },
+    "date": {
+      "title": "Một ngày khác",
+      "desc": "Chọn một ngày trong quá khứ để xem tỷ giá của ngày đó. Mũi tên tròn sẽ đưa bạn quay lại tỷ giá hiện tại."
+    },
+    "hide": {
+      "title": "Cần giấu điều gì?",
+      "desc": "Tỷ giá liên ngân hàng, loại tỷ giá bạn không thể giao dịch tại quầy, sẽ được ẩn theo mặc định. Bạn cũng có thể ẩn các tỷ giá yêu cầu điều kiện nhất định, chẳng hạn như phải là khách hàng hoặc sử dụng ứng dụng của ngân hàng."
+    },
+    "table": {
+      "title": "Bảng",
+      "desc": "Xếp hạng thể hiện vị trí theo giá và \"Chênh lệch (%)\" là khoảng cách giữa giá mua và giá bán của ngôi nhà đó. Mỗi hàng bao gồm trang web, chi nhánh, số đăng ký BCU và lịch sử giao dịch; dấu sao (*) sẽ lưu ngôi nhà đó vào mục yêu thích của bạn."
+    },
+    "share": {
+      "title": "Lưu hoặc chia sẻ kết quả tìm kiếm của bạn",
+      "desc": "Địa chỉ trang này lưu giữ tất cả các bộ lọc của bạn: hãy sao chép nó để quay lại tìm kiếm tương tự hoặc gửi cho người khác."
+    }
   }
 }
