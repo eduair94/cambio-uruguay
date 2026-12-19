@@ -130,6 +130,21 @@ Una fuente caída no tapa a la otra: sin Tengui la salida es la de Bankos tal cu
 y respaldo) queda lo que publica Tengui, con los ids de Bankos de las marcas ya cruzadas. Si la base
 deja de contestar, el cargador sigue sirviendo su última lectura buena y reintenta a los 5 minutos.
 
+**Una sola lectura por proceso** (`getRawCatalog`, desde el 19/12/2026). El catálogo de Bankos pesa
+~1,9 MB y de su objeto cuelgan la fusión y los índices. Dos reglas:
+
+- Con la caché vacía, todos los pedidos que llegan esperan LA MISMA lectura.
+- Con la caché vencida (30 min; 5 si se está sirviendo el respaldo) nadie espera: se sirve lo que
+  hay y una sola lectura lo renueva por detrás. Si la API viva falla y el respaldo no es más nuevo
+  que lo que ya está en memoria, se conserva el objeto: el mismo respaldo no rehace la fusión, y una
+  lectura viva de hace media hora no se cambia por el respaldo de ayer. Si fallan la API viva y el
+  respaldo, se sigue con el catálogo en memoria y se reintenta a los 5 minutos.
+
+Antes cada pedido que llegaba durante una renovación hacía la suya: su descarga, su fusión y sus
+índices. Con una ráfaga de rastreadores sobre las páginas de local eran decenas de copias vivas a
+la vez, después de cada reinicio y cada media hora, con el heap del proceso en su tope: tres de
+cinco deploys del 19/12 fallaron el chequeo de salud así.
+
 ## Páginas
 
 La segunda fuente suma cobertura al buscador, no URLs:

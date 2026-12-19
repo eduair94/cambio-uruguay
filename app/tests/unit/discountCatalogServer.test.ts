@@ -310,6 +310,170 @@ describe('getDiscountCatalog: dos fuentes, cada una con su estado', () => {
   })
 })
 
+// Medido el 19/12/2026: tres de cinco deploys fallaron el chequeo de salud con los dos procesos al
+// 110 % de CPU y el heap en su tope. Cada pedido que llegaba con la caché vencida bajaba el catálogo
+// entero por su cuenta y rehacía la fusión sobre SU copia; con una ráfaga de rastreadores eran
+// decenas de copias vivas a la vez, después de cada reinicio y cada 30 minutos.
+describe('getRawCatalog: una sola lectura para todos los que esperan', () => {
+  /** Una API viva que contesta recién cuando el test la suelta, y cuenta cuántas veces la llaman. */
+  function slowLive() {
+    const releases: Array<() => void> = []
+    const fetchMock = vi.fn(
+      () =>
+        new Promise<Response>(resolve => {
+          releases.push(() =>
+            resolve({
+              ok: true,
+              status: 200,
+              json: async () => ({ data: liveBankos() }),
+            } as Response)
+          )
+        })
+    )
+    return { fetchMock, releaseAll: () => releases.splice(0).forEach(release => release()) }
+  }
+  const flush = () => new Promise(resolve => setImmediate(resolve))
+
+  it('cinco pedidos con la caché vacía: una llamada a Bankos y el mismo objeto para los cinco', async () => {
+    const { fetchMock, releaseAll } = slowLive()
+    vi.stubGlobal('fetch', fetchMock)
+    const { getRawCatalog } = await load()
+    const waiting = Array.from({ length: 5 }, () => getRawCatalog())
+    await flush()
+    releaseAll()
+    const results = await Promise.all(waiting)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    for (const result of results) expect(result.catalog).toBe(results[0]!.catalog)
+  })
+
+  it('cinco pedidos del catálogo unido: una sola fusión', async () => {
+    const { fetchMock, releaseAll } = slowLive()
+    vi.stubGlobal('fetch', fetchMock)
+    getKinguiSource.mockResolvedValue(kinguiOk())
+    const { getDiscountCatalog } = await load()
+    const waiting = Array.from({ length: 5 }, () => getDiscountCatalog())
+    await flush()
+    releaseAll()
+    const results = await Promise.all(waiting)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    for (const result of results) expect(result.catalog.data).toBe(results[0]!.catalog.data)
+  })
+
+  it('caché vencida: se sirve lo que hay sin esperar a Bankos, y se renueva una sola vez por detrás', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-19T10:00:00Z'))
+    vi.stubGlobal('fetch', fetchOk(liveBankos()))
+    const { getRawCatalog } = await load()
+    const first = await getRawCatalog()
+
+    vi.setSystemTime(new Date('2026-12-19T10:31:00Z'))
+    const { fetchMock, releaseAll } = slowLive()
+    vi.stubGlobal('fetch', fetchMock)
+    // Bankos todavía no contestó: los tres pedidos vuelven igual, con el catálogo anterior.
+    const stale = await Promise.all([getRawCatalog(), getRawCatalog(), getRawCatalog()])
+    for (const result of stale) expect(result.catalog).toBe(first.catalog)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    releaseAll()
+    await flush()
+    await flush()
+    const fresh = await getRawCatalog()
+    expect(fresh.catalog).not.toBe(first.catalog)
+    expect(fresh.catalog.generatedAt).toBe('2026-12-19T10:31:00.000Z')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('Bankos vivo caído y el respaldo sin cambios: se conserva el objeto, la fusión no se rehace', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-19T10:00:00Z'))
+    vi.stubGlobal('fetch', fetchDown())
+    findOne.mockImplementation(() => ({
+      lean: async () => ({ data: bankos(), generatedAt: new Date('2026-12-18T08:33:00Z') }),
+    }))
+    getKinguiSource.mockResolvedValue(kinguiOk())
+    const { getDiscountCatalog } = await load()
+    const first = await getDiscountCatalog()
+
+    // A los 5 minutos se vuelve a probar la API viva; sigue caída y el respaldo es el mismo.
+    vi.setSystemTime(new Date('2026-12-19T10:06:00Z'))
+    await getDiscountCatalog()
+    await flush()
+    await flush()
+    const again = await getDiscountCatalog()
+    expect(findOne).toHaveBeenCalledTimes(2)
+    expect(again.bankosData).toBe(first.bankosData)
+    expect(again.catalog.data).toBe(first.catalog.data)
+    expect(again.sources.bankos).toEqual({
+      state: 'snapshot',
+      generatedAt: '2026-12-18T08:33:00.000Z',
+    })
+  })
+
+  it('Bankos vivo se cae con una lectura viva en memoria: el respaldo de ayer no la reemplaza', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-19T10:00:00Z'))
+    vi.stubGlobal('fetch', fetchOk(liveBankos()))
+    const { getRawCatalog } = await load()
+    const first = await getRawCatalog()
+
+    vi.setSystemTime(new Date('2026-12-19T10:31:00Z'))
+    vi.stubGlobal('fetch', fetchDown())
+    findOne.mockReturnValue({
+      lean: async () => ({ data: bankos(), generatedAt: new Date('2026-12-18T08:33:00Z') }),
+    })
+    await getRawCatalog()
+    await flush()
+    await flush()
+    const again = await getRawCatalog()
+    expect(findOne).toHaveBeenCalledTimes(1)
+    expect(again.catalog).toBe(first.catalog)
+    expect(again.catalog.generatedAt).toBe('2026-12-19T10:00:00.000Z')
+  })
+
+  it('un respaldo más nuevo sí reemplaza al anterior', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-19T10:00:00Z'))
+    vi.stubGlobal('fetch', fetchDown())
+    let generatedAt = new Date('2026-12-18T08:33:00Z')
+    findOne.mockImplementation(() => ({ lean: async () => ({ data: bankos(), generatedAt }) }))
+    const { getRawCatalog } = await load()
+    const first = await getRawCatalog()
+
+    generatedAt = new Date('2026-12-19T08:33:00Z')
+    vi.setSystemTime(new Date('2026-12-19T10:06:00Z'))
+    await getRawCatalog()
+    await flush()
+    await flush()
+    const again = await getRawCatalog()
+    expect(again.catalog).not.toBe(first.catalog)
+    expect(again.catalog.generatedAt).toBe('2026-12-19T08:33:00.000Z')
+  })
+
+  it('las dos lecturas de Bankos caen con un catálogo en memoria: se sigue sirviendo, y no se reintenta en cada pedido', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-19T10:00:00Z'))
+    vi.stubGlobal('fetch', fetchOk(liveBankos()))
+    const { getRawCatalog } = await load()
+    const first = await getRawCatalog()
+
+    vi.setSystemTime(new Date('2026-12-19T10:31:00Z'))
+    const down = fetchDown()
+    vi.stubGlobal('fetch', down)
+    findOne.mockReturnValue({ lean: async () => null })
+    await getRawCatalog()
+    await flush()
+    await flush()
+    for (let i = 0; i < 4; i++) expect((await getRawCatalog()).catalog).toBe(first.catalog)
+    expect(down).toHaveBeenCalledTimes(1)
+
+    // Pasados los 5 minutos de espera, se vuelve a probar.
+    vi.setSystemTime(new Date('2026-12-19T10:37:00Z'))
+    await getRawCatalog()
+    await flush()
+    expect(down).toHaveBeenCalledTimes(2)
+  })
+})
+
 describe('listas por local con la segunda fuente adentro', () => {
   it('los locales nuevos salen con sus ids, su fuente y el beneficio del emisor', async () => {
     const { flattenForBanks } = await load()
