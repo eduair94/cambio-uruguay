@@ -366,10 +366,20 @@
           >
         </span>
         <span class="results-status__line">
-          {{ fmt(filtered.length) }} de {{ fmt(items.length) }} comercios&nbsp;·
+          {{ fmt(filtered.length) }} de
+          {{ fmt(items.length + brandOnlyRows.length) }} comercios&nbsp;·
           {{ fmt(brandsCount) }} marcas&nbsp;· {{ fmt(todayCount) }} aplican hoy
         </span>
       </p>
+      <v-alert
+        v-if="!pending && secondSourceNote"
+        type="warning"
+        variant="tonal"
+        density="compact"
+        class="mb-3"
+      >
+        {{ secondSourceNote }}
+      </v-alert>
       <v-alert
         v-if="!pending && productHint"
         type="info"
@@ -517,7 +527,7 @@
                   class="text-none"
                   @click="fsSheet = null"
                 >
-                  Ver {{ fmt(filtered.length) }} en el mapa
+                  Ver {{ fmt(mappable.length) }} en el mapa
                 </v-btn>
               </v-card-actions>
             </v-card>
@@ -573,7 +583,8 @@
                     v-for="item in visibleList"
                     :key="item.locationId"
                     :active="item.locationId === highlightId"
-                    @click="focus(item.locationId)"
+                    :data-brand-only="item.brandOnly ? 'true' : undefined"
+                    @click="onRowClick(item)"
                   >
                     <template #append>
                       <span
@@ -590,6 +601,7 @@
                         </span>
                       </span>
                       <v-btn
+                        v-if="!item.brandOnly"
                         :icon="
                           favoritesStore.has(item.locationId) ? 'mdi-star' : 'mdi-star-outline'
                         "
@@ -609,12 +621,35 @@
                     <v-list-item-title class="comercio-title d-flex align-center flex-wrap ga-1">
                       <span class="comercio-name">{{ item.brandName }}</span>
                       <span
-                        v-if="item.rating >= 4.5"
+                        v-if="reviewsLabel(item)"
+                        class="comercio-reviews text-caption"
+                        role="img"
+                        :aria-label="`Puntaje ${reviewsLabel(item)} opiniones`"
+                        ><span class="text-amber" aria-hidden="true">★</span
+                        >{{ reviewsLabel(item) }}</span
+                      >
+                      <span
+                        v-else-if="item.rating >= 4.5"
                         class="text-amber"
                         role="img"
                         aria-label="Mejor puntuado"
                         >★</span
                       >
+                      <span
+                        v-if="priceLevelLabel(item.facts?.priceLevel)"
+                        class="text-caption text-medium-emphasis"
+                        role="img"
+                        :aria-label="`Nivel de precio ${item.facts?.priceLevel} de 4`"
+                        >{{ priceLevelLabel(item.facts?.priceLevel) }}</span
+                      >
+                      <v-chip
+                        v-if="item.isNew"
+                        size="x-small"
+                        label
+                        color="success"
+                        variant="tonal"
+                        text="Nuevo"
+                      />
                       <v-chip
                         v-for="b in item.banks"
                         :key="b.bankId"
@@ -640,7 +675,39 @@
                       <v-icon size="x-small" class="mr-1">mdi-card-off-outline</v-icon>No aplica con
                       el producto que elegiste.
                     </div>
+                    <div
+                      v-if="endsNote(item)"
+                      class="text-caption mt-1"
+                      :class="{ 'offer-ends-soon': endsSoonNote(item) }"
+                    >
+                      <v-icon size="x-small" class="mr-1">mdi-calendar-end</v-icon
+                      >{{ endsNote(item) }}
+                    </div>
+                    <div v-if="item.best?.offer?.cap" class="text-caption mt-1 bank-terms">
+                      <v-icon size="x-small" class="mr-1">mdi-gauge</v-icon
+                      >{{ item.best.offer.cap }}
+                    </div>
+                    <div v-if="unconfirmedNote(item)" class="text-caption mt-1">
+                      <v-icon size="x-small" class="mr-1">mdi-help-circle-outline</v-icon
+                      >{{ unconfirmedNote(item) }}
+                    </div>
+                    <div v-if="item.brandOnly" class="text-caption text-medium-emphasis mt-1">
+                      <v-icon size="x-small" class="mr-1">mdi-map-marker-off-outline</v-icon>Sin
+                      local en el mapa.
+                    </div>
+                    <div>
+                      <v-btn
+                        variant="text"
+                        size="small"
+                        class="text-none comercio-conditions"
+                        data-cta="bankos-offer-conditions"
+                        @click.stop="openConditions(item)"
+                      >
+                        Condiciones y reportar un error
+                      </v-btn>
+                    </div>
                     <NuxtLink
+                      v-if="!item.brandOnly"
                       class="comercio-link text-caption"
                       :to="
                         localePath(
@@ -962,6 +1029,16 @@
       :expanded="true"
       :ad="false"
     />
+    <BankosOfferConditionsDialog
+      v-if="conditionsItem"
+      v-model="conditionsOpen"
+      :brand-id="conditionsItem.brandId"
+      :brand-name="conditionsItem.brandName"
+      :bank-ids="selectedBankIds"
+      :highlight-offer-id="conditionsItem.best?.offer?.id ?? ''"
+      :brand-only="!!conditionsItem.brandOnly"
+      :today="offersDay"
+    />
   </v-container>
 </template>
 
@@ -1007,6 +1084,18 @@ import {
   type ResolvedBenefit,
 } from '~/utils/bankosBenefit'
 import { BANKOS_CATEGORY_PAGES, bankPageForBankId } from '~/utils/bankosPages'
+import {
+  bayesianRating,
+  endsLabel,
+  endsSoon,
+  isNewBrand,
+  offerHeadline,
+  priceLevelLabel,
+  resolveOffers,
+  type BrandFacts,
+  type CompactOffer,
+} from '~/utils/discountOffers'
+import BankosOfferConditionsDialog from '~/components/bankos/OfferConditionsDialog.vue'
 import {
   capLabel,
   dayLabel,
@@ -1420,6 +1509,22 @@ const today = ref(isoWeekdayToday())
  */
 const nowDate = ref(new Date())
 const todayLabel = computed(() => BANKOS_DAY_LABELS[today.value] ?? '')
+
+// --- Lo que suma la segunda fuente (Tengui): ofertas por producto, opiniones, marcas sin local ---
+/** Marcas con beneficio y sin ningún local ubicable: van en la lista, nunca en el mapa. */
+const brandOnlyRows = computed(() => data.value?.brandOnly ?? [])
+const brandFacts = computed<Record<string, BrandFacts>>(() => data.value?.brandFacts ?? {})
+const sourceProductList = computed(() => data.value?.products ?? [])
+/** El día de hoy en Uruguay: el mismo con que el servidor decidió qué ofertas siguen vigentes. */
+const offersDay = computed(() => data.value?.today ?? nowDate.value.toISOString().slice(0, 10))
+/** Qué decir cuando la segunda fuente no está al día. '' = todo normal. */
+const secondSourceNote = computed(() => {
+  const state = data.value?.sources?.kingui.state
+  if (!state || state === 'ok') return ''
+  if (state === 'stale')
+    return 'Las ofertas por producto de Tengui llevan unos días sin actualizarse.'
+  return 'Hoy sólo se muestran los beneficios de Bankos: las ofertas por producto de Tengui no están disponibles.'
+})
 const onlyToday = ref(false)
 const onlyFavorites = ref(false)
 const onlyTopRated = ref(false)
@@ -1483,10 +1588,15 @@ const search = ref('')
 const category = ref('__all__')
 /** A `?categoria=` value waiting for the catalog to load (categories come from the data). */
 const pendingCategory = ref('')
-const sortBy = ref<'distance' | 'rating' | 'name' | 'discount'>('rating')
+const sortBy = ref<'distance' | 'rating' | 'name' | 'discount' | 'bayes' | 'reviews' | 'new'>(
+  'rating'
+)
 const sortItems = [
   { title: 'Mejor puntuados', value: 'rating' },
   { title: 'Mayor descuento', value: 'discount' },
+  { title: 'Mejor valorados (con opiniones)', value: 'bayes' },
+  { title: 'Más opiniones', value: 'reviews' },
+  { title: 'Nuevos', value: 'new' },
   { title: 'Cercanía', value: 'distance' },
   { title: 'Nombre', value: 'name' },
 ]
@@ -1579,12 +1689,19 @@ function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: num
   return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s))
 }
 
+/** Un beneficio ya resuelto; si salió de una oferta por producto, cuál. */
+type HubBenefit = BestBenefit & { offer?: CompactOffer | null; kindUnconfirmed?: boolean }
 type EnrichedItem = BankosItem & {
   distanceKm: number | null
   /** Lo mejor que le toca acá con las tarjetas (y productos) que eligió. */
-  best: BestBenefit | null
+  best: HubBenefit | null
   /** El comercio tiene beneficio de su banco, pero no con el producto que eligió. */
   notMine: boolean
+  /** Opiniones, precio y ofertas por producto de la marca, si la segunda fuente los trae. */
+  facts: BrandFacts | null
+  /** Puntaje con las opiniones pesadas; null cuando no se sabe cuántas opiniones hay. */
+  bayes: number | null
+  isNew: boolean
 }
 
 // --- El número de SU tarjeta (utils/bankosBenefit.ts) ---
@@ -1629,15 +1746,33 @@ function benefitOf(text: string, kind: BenefitKind, cardId: string): ResolvedBen
   return hit
 }
 /** Cada beneficio del comercio que corresponde a una tarjeta elegida, ya resuelto. */
-function benefitsOf(item: BankosItem): BestBenefit[] {
-  const out: BestBenefit[] = []
+function benefitsOf(item: BankosItem): HubBenefit[] {
+  const out: HubBenefit[] = []
+  const offers = brandFacts.value[item.brandId]?.offers
   for (const bank of item.banks) {
     for (const kind of ['credit', 'debit'] as const) {
       const cardId = `${bank.bankId}_${kind}`
       const text = kind === 'credit' ? bank.creditDescription : bank.debitDescription
       const mine = bank.matchedKinds ? bank.matchedKinds.includes(kind) : selected.value.has(cardId)
-      if (!text || !mine) continue
-      out.push({ ...benefitOf(text, kind, cardId), bankId: bank.bankId, kind })
+      if (!mine) continue
+      // Las ofertas por producto de la segunda fuente: se comparan productos, no se lee una frase.
+      const structured = resolveOffers(offers, {
+        bankId: bank.bankId,
+        kind,
+        cardId,
+        product: productFor(cardId, cardsStore.products),
+        locationId: item.brandOnly ? undefined : item.locationId,
+        today: offersDay.value,
+        products: sourceProductList.value,
+      })
+      if (structured) out.push({ ...structured, bankId: bank.bankId, kind })
+      // La frase de Bankos va aparte, como otro candidato: si las dos fuentes dicen números
+      // distintos gana el mayor y las dos se leen en «Condiciones y bases». Un par que sólo
+      // publica la segunda fuente trae una frase armada con sus mismos datos: no suma nada, salvo
+      // que no haya llegado ninguna oferta estructurada.
+      if (text && (bank.source !== 'kingui' || !structured)) {
+        out.push({ ...benefitOf(text, kind, cardId), bankId: bank.bankId, kind })
+      }
     }
   }
   return out
@@ -1679,6 +1814,50 @@ function termsNotes(item: BankosItem): string[] {
   return notes
 }
 
+/** Opiniones de la marca: «4,6 (1.234)». '' si la fuente no dice cuántas opiniones son. */
+function reviewsLabel(item: EnrichedItem): string {
+  const reviews = item.facts?.reviews
+  if (!reviews) return ''
+  return `${reviews.rating.toFixed(1).replace('.', ',')} (${fmt(reviews.count)})`
+}
+/** Hasta cuándo rige la oferta que da el número: «Termina en 3 días», «Hasta el 28 de febrero». */
+function endsNote(item: EnrichedItem): string {
+  return item.best?.offer ? endsLabel(item.best.offer, offersDay.value) : ''
+}
+function endsSoonNote(item: EnrichedItem): boolean {
+  return !!item.best?.offer && endsSoon(item.best.offer, offersDay.value)
+}
+/**
+ * Lo que la fuente NO confirma de la oferta que da el número. Se dice, no se rellena: sin el tipo
+ * de tarjeta no se afirma crédito ni débito, y sin los días no se afirma «todos los días».
+ */
+function unconfirmedNote(item: EnrichedItem): string {
+  const offer = item.best?.offer
+  const bank = item.banks.find(b => b.bankId === item.best?.bankId)
+  const parts: string[] = []
+  if (offer ? offer.kind === 'unknown' : bank?.kindUnconfirmed)
+    parts.push('la fuente no confirma si es con crédito o con débito')
+  if (offer ? !offer.days?.length && !offer.daysConfirmed : bank?.daysUnconfirmed)
+    parts.push('no confirma qué días rige')
+  if (offer?.scopeUnresolved) parts.push('vale sólo en algunos locales')
+  if (!parts.length) return ''
+  const text = parts.join(' · ')
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+// --- «Condiciones y bases»: el detalle de una marca, pedido al abrir ---
+const conditionsOpen = ref(false)
+const conditionsItem = ref<EnrichedItem | null>(null)
+function openConditions(item: EnrichedItem) {
+  conditionsItem.value = item
+  conditionsOpen.value = true
+}
+/** Tocar una fila lleva al local en el mapa; una marca sin local no tiene adónde ir. */
+function onRowClick(item: EnrichedItem) {
+  if (item.brandOnly) openConditions(item)
+  else void focus(item.locationId)
+}
+
 /** Lower case without accents: "cafeteria" finds "Cafeterías", "optica" finds "Ópticas". */
 function fold(text: string): string {
   return text
@@ -1693,14 +1872,20 @@ const scoped = computed<EnrichedItem[]>(() => {
   const q = fold(search.value ?? '')
   const cat = category.value
   const here = userLocation.value
-  let list: EnrichedItem[] = items.value.map(it => {
+  const day = offersDay.value
+  const rows = brandOnlyRows.value.length ? [...items.value, ...brandOnlyRows.value] : items.value
+  let list: EnrichedItem[] = rows.map(it => {
     const benefits = benefitsOf(it)
-    const best = pickBest(benefits)
+    const best: HubBenefit | null = pickBest(benefits)
+    const facts = brandFacts.value[it.brandId] ?? null
     return {
       ...it,
-      distanceKm: here ? haversineKm(here, { lat: it.lat, lng: it.lng }) : null,
+      distanceKm: here && !it.brandOnly ? haversineKm(here, { lat: it.lat, lng: it.lng }) : null,
       best,
       notMine: benefits.length > 0 && !best,
+      facts,
+      bayes: facts?.reviews ? bayesianRating(facts.reviews.rating, facts.reviews.count) : null,
+      isNew: isNewBrand(facts?.firstSeenAt, day),
     }
   })
   // Search covers the source's own keywords too (≈375 brands carry them), so "farmacia" finds
@@ -1718,7 +1903,11 @@ const scoped = computed<EnrichedItem[]>(() => {
   if (onlyToday.value) list = list.filter(appliesToday)
   if (onlyFavorites.value) list = list.filter(it => favoritesStore.has(it.locationId))
   if (onlyTopRated.value) list = list.filter(it => (it.rating || 0) >= 4.5)
-  if (here) list = list.filter(it => it.distanceKm == null || it.distanceKm <= radiusKm.value)
+  // «Cerca mío» es de locales: una marca sin dirección no está cerca de nadie.
+  if (here)
+    list = list.filter(
+      it => !it.brandOnly && (it.distanceKm == null || it.distanceKm <= radiusKm.value)
+    )
   return list
 })
 const notMineCount = computed(() => scoped.value.filter(it => it.notMine).length)
@@ -1733,6 +1922,14 @@ const filtered = computed<EnrichedItem[]>(() => {
       const diff = (b.best ? benefitRank(b.best) : -1) - (a.best ? benefitRank(a.best) : -1)
       return diff || byRating(a, b)
     }
+    // Sin cantidad de opiniones no hay con qué pesar el puntaje: esas van después, por su nota.
+    if (sortBy.value === 'bayes') return (b.bayes ?? -1) - (a.bayes ?? -1) || byRating(a, b)
+    if (sortBy.value === 'reviews')
+      return (b.facts?.reviews?.count ?? 0) - (a.facts?.reviews?.count ?? 0) || byRating(a, b)
+    if (sortBy.value === 'new')
+      return (
+        (b.facts?.firstSeenAt ?? '').localeCompare(a.facts?.firstSeenAt ?? '') || byRating(a, b)
+      )
     return byRating(a, b)
   })
   return list
@@ -1746,7 +1943,9 @@ function onViewChange(view: MapView) {
 }
 const listSource = computed<EnrichedItem[]>(() => {
   const view = zoneView.value
-  return view ? filtered.value.filter(it => inGeoBox(it.lat, it.lng, view.bounds)) : filtered.value
+  return view
+    ? filtered.value.filter(it => !it.brandOnly && inGeoBox(it.lat, it.lng, view.bounds))
+    : filtered.value
 })
 const listTitle = computed(() => {
   if (zoneView.value) {
@@ -1784,8 +1983,10 @@ const visibleList = computed(() => listSource.value.slice(0, listLimit.value))
 
 // Map branches (capped so we never hand Leaflet tens of thousands of markers)
 const MAP_CAP = 4000
+/** Lo que tiene un lugar en el mapa: las marcas sin local quedan sólo en la lista. */
+const mappable = computed(() => filtered.value.filter(it => !it.brandOnly))
 const mapBranches = computed(() =>
-  filtered.value.slice(0, MAP_CAP).map(it => ({
+  mappable.value.slice(0, MAP_CAP).map(it => ({
     origin: it.banks[0]?.bankId || 'bankos',
     id: it.locationId,
     name: it.brandName,
@@ -1855,9 +2056,15 @@ async function focus(id: string) {
   mapRef.value?.focusBranch(id)
 }
 
-function bestDiscount(it: BankosItem & { best?: BestBenefit | null }): string {
+function bestDiscount(it: BankosItem & { best?: HubBenefit | null }): string {
   // La frase del beneficio que da el número de la derecha, no la del primer banco de la fila.
   const winner = it.best && it.banks.find(b => b.bankId === it.best?.bankId)
+  // El número salió de una oferta por producto: se dice el beneficio y a qué tarjetas alcanza.
+  const offer = it.best?.offer
+  if (winner && offer) {
+    const what = offerHeadline(offer) || it.best?.label || 'Beneficio'
+    return `${winner.bankName}: ${what}${offer.cardLabel ? ` con ${offer.cardLabel}` : ''}`
+  }
   const text =
     winner && (it.best?.kind === 'credit' ? winner.creditDescription : winner.debitDescription)
   if (winner && text) return `${winner.bankName}: ${text}`
@@ -1929,6 +2136,12 @@ function popupFor(b: any): string {
     cats +
     (it.best?.label
       ? `<div style="margin-top:4px"><strong>Con tus tarjetas: ${esc(it.best.label)}</strong></div>`
+      : '') +
+    (it.best?.offer
+      ? [endsNote(it), it.best.offer.cap ?? '', unconfirmedNote(it)]
+          .filter(Boolean)
+          .map(line => `<div style="margin-top:2px">${esc(line)}</div>`)
+          .join('')
       : '') +
     lines +
     others +
@@ -2283,7 +2496,22 @@ useHead(() => ({
 .bank-terms {
   color: color-mix(in srgb, rgb(var(--v-theme-info)) 62%, rgb(var(--v-theme-on-surface)));
 }
-.mp-warn {
+.mp-warn,
+.offer-ends-soon {
   color: color-mix(in srgb, rgb(var(--v-theme-warning)) 55%, rgb(var(--v-theme-on-surface)));
+}
+.comercio-reviews {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* El botón de condiciones arranca en la misma vertical que el resto de la fila. */
+.comercio-conditions {
+  margin-inline-start: -8px;
+  margin-top: 2px;
+}
+/* En teléfono el rótulo parte en dos renglones: que empiecen donde empieza el resto de la fila. */
+.comercio-conditions :deep(.v-btn__content) {
+  justify-content: flex-start;
+  text-align: start;
 }
 </style>

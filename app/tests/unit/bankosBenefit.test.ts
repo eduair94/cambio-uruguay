@@ -275,3 +275,42 @@ describe('bankosBenefit: productos elegidos', () => {
     expect(productFor('itau_credit', { itau_credit: 'black' })?.label).toBe('Black')
   })
 })
+
+describe('Itaú débito: «Volar» es un producto, no una palabra de la promoción', () => {
+  const product = (id: string) => BANKOS_CARD_PRODUCTS.itau_debit!.find(p => p.id === id)!
+  const text = '15% de descuento con débito Itaú Volar'
+
+  it('con Volar elegida, es su número', () => {
+    expect(resolveBenefit(text, 'debit', product('volar'))).toMatchObject({
+      applies: true,
+      pct: 15,
+      exact: true,
+      label: '15%',
+    })
+  })
+
+  it('con otra tarjeta de débito elegida, no aplica', () => {
+    for (const id of ['comun', 'personal-bank']) {
+      expect(resolveBenefit(text, 'debit', product(id)).applies, id).toBe(false)
+    }
+  })
+
+  it('sin elegir, avisa que el número depende del producto', () => {
+    expect(resolveBenefit(text, 'debit', null)).toMatchObject({
+      applies: true,
+      pct: 15,
+      dependsOnProduct: true,
+    })
+  })
+
+  it('un beneficio de débito que no nombra producto sigue siendo de todas', () => {
+    const general = '25% de descuento con débito de cuenta Itaú (un pago)'
+    for (const id of ['comun', 'volar', 'personal-bank']) {
+      expect(resolveBenefit(general, 'debit', product(id)), id).toMatchObject({
+        applies: true,
+        pct: 25,
+        exact: true,
+      })
+    }
+  })
+})

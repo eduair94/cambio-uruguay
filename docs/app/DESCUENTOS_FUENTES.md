@@ -144,6 +144,58 @@ La segunda fuente suma cobertura al buscador, no URLs:
 Abrir esas páginas a los buscadores es un cambio de tráfico: lleva su fila en
 `docs/seo/experiments.json` y respeta las ventanas abiertas.
 
+## En pantalla (`/descuentos-con-tarjeta-uruguay`)
+
+Lo que la lista necesita además de los locales viaja en la misma respuesta de
+`/api/bankos/discounts`, en campos nuevos; los viejos no cambian:
+
+- `brandFacts[brandId]`: opiniones **con su cantidad**, nivel de precio, `firstSeenAt` y las ofertas
+  de los emisores pedidos, compactas (`CompactOffer`: productos, porcentaje, días, fin, alcance y el
+  tope como frase). Una vez por marca, no en cada local.
+- `brandOnly`: una fila por marca con beneficio y **sin ningún local ubicable** (`brand-<id>`, o
+  `kingui-brand-<id>` si la marca es de Tengui; `brandOnly: true`). Van aparte de `items`, que es lo
+  que se dibuja: están en la lista, nunca en el mapa, ni en «cerca mío», ni en «esta zona», y no
+  tienen ficha de local. Sólo las recibe quien las pide (`flattenForBanks(..., { brandOnly: true })`).
+- `products`: el catálogo de productos de la fuente para los emisores pedidos.
+- `today`: el día de Montevideo con que el servidor decidió la vigencia.
+
+**Cuánto me toca** (`app/utils/discountOffers.ts`, `resolveOffers`). Cada nivel `{ products, pct }`
+es una oferta aparte; se comparan productos, no se lee una frase:
+
+- La tabla `SOURCE_PRODUCT_IDS` dice a qué productos de la fuente equivale cada producto que el
+  visitante puede elegir (#884). Es explícita y a mano: sin fila, no hay equivalencia y el número
+  queda como techo. Una fila **vacía** es una afirmación: la fuente no tiene ofertas propias para
+  esa tarjeta (Itaú débito común), así que sólo le tocan las ofertas sin productos.
+- El número es exacto sólo si la oferta de mayor porcentaje le toca seguro a su tarjeta, no hay otra
+  con otro porcentaje (por día, por local) y el tipo de tarjeta está confirmado. Si no eligió
+  producto, es exacto sólo cuando la oferta no nombra productos o nombra **todos** los del emisor.
+  Lo demás es «hasta N%».
+- La frase de Bankos del mismo par es **otro candidato**, no se mezcla: gana el mayor y las dos se
+  leen en «Condiciones». Un par que sólo publica Tengui no suma su frase armada.
+- Una oferta con alcance cuenta sólo en sus locales; una vencida no cuenta; `kind: unknown` se
+  lista en crédito y en débito, nunca como exacta, y la fila lo dice. Sin días confirmados la fila
+  dice «no confirma qué días rige»: nunca «todos los días».
+- Itaú débito pasó a tener producto (Común, Volar, Personal Bank): Tengui publica ofertas sólo para
+  Volar y Personal Bank, y los textos de Bankos nombran «Volar» (98 locales el 19/12/2026), que el
+  lector de textos ahora reconoce como producto.
+
+**Orden.** Además de «Mayor descuento»: «Mejor valorados (con opiniones)» por
+`(nota × n + 4,3 × 50) / (n + 50)`, «Más opiniones» y «Nuevos» (`firstSeenAt`; la marca lleva la
+etiqueta «Nuevo» 14 días). Sin cantidad de opiniones no hay puntaje pesado: esas van después.
+
+**Condiciones y reportar un error** (`components/bankos/OfferConditionsDialog.vue`). Se piden al
+abrir, de a una marca: `GET /api/bankos/offers/<brandId>` (`brandOffersDetail`). Cada emisor trae la
+frase de Bankos y las ofertas de Tengui **por separado y con el nombre de la fuente y su fecha**;
+las bases se enlazan sólo si son una dirección web. El reporte usa el buzón del sitio
+(`/api/site-feedback`, tipo `bug`) con marca, emisor y oferta; no escribe en el catálogo.
+
+**Logos.** El snapshot trae logo para ~1.400 marcas, todos alojados en un servicio gratuito del
+autor de la otra aplicación. No se enlazan: `ownLogoUrl` sólo deja pasar una imagen de
+`fotos.cambio-uruguay.com`. Mostrarlos pide antes copiarlos a nuestro bucket desde `currency-kingui`.
+
+Lo que todavía lee sólo la frase: las páginas por banco, por rubro y «cerca de mí» (reciben los
+pares nuevos con su texto armado, sin el detalle por producto) y los avisos de descuentos nuevos.
+
 ## Tarjetas emitidas en el exterior (`/descuentos-tarjetas-extranjeras-uruguay`)
 
 Página aparte, a propósito: el buscador pregunta «¿qué tarjeta uruguaya tenés?» y acá lee un
@@ -196,9 +248,12 @@ La fusión tarda ~150 ms y se hace una vez por catálogo de Bankos, por snapshot
 ## Pruebas
 
 `app/tests/unit/discountCatalog.test.ts` (la fusión), `discountCatalogServer.test.ts` (cargador,
-listas por local, páginas de marca), `kinguiCatalog.test.ts` (el snapshot y su estado),
-`bankosAlertsLedger.test.ts` y `alertDepartments.test.ts` (las alertas), `foreignCards.test.ts`
-(tarjetas del exterior) y `tests/e2e/foreign-cards.spec.ts`.
+listas por local, páginas de marca, filas de marca sin local, ofertas por nivel, condiciones por
+fuente), `kinguiCatalog.test.ts` (el snapshot y su estado), `discountOffers.test.ts` (cuánto me
+toca, puntaje pesado, fechas, tope, logos), `bankosAlertsLedger.test.ts` y
+`alertDepartments.test.ts` (las alertas), `tests/e2e/bankos-offers.spec.ts` (la pantalla, con la
+API simulada, a 360, 740 y 1280 px), `foreignCards.test.ts` (tarjetas del exterior) y
+`tests/e2e/foreign-cards.spec.ts`.
 
 ## Qué es cada comercio nuevo (`currency-bankos-brands`)
 

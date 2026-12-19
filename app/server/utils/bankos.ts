@@ -14,9 +14,20 @@ import {
 import {
   emptyMergeStats,
   mergeDiscountSources,
+  sourceProducts,
   type CatalogData,
+  type DiscountOffer,
   type MergeStats,
+  type SourceProductRow,
 } from '../../utils/discountCatalog'
+import {
+  capPhrase,
+  ownLogoUrl,
+  type BrandFacts,
+  type BrandOfferDetail,
+  type BrandOffersIssuer,
+  type CompactOffer,
+} from '../../utils/discountOffers'
 
 const BASE = process.env.NUXT_BANKOS_API_BASE || 'https://bankos-backend.onrender.com/api'
 const API_KEY = process.env.NUXT_BANKOS_API_KEY || '119524fa7c27f24fc6ac040a319fbe7f'
@@ -148,6 +159,8 @@ export interface DiscountCatalog {
   bankosData: RawData
   sources: DiscountSourcesState
   stats: MergeStats
+  /** Los productos de la segunda fuente (vacío si no está). */
+  products: SourceProductRow[]
 }
 
 // La fusión se paga una vez por catálogo de Bankos (objeto nuevo cada 30 min), por snapshot de
@@ -190,6 +203,7 @@ export async function getDiscountCatalog(): Promise<DiscountCatalog> {
       bankosData: base.data,
       sources,
       stats: emptyMergeStats(),
+      products: [],
     }
   }
   const today = montevideoToday()
@@ -205,11 +219,48 @@ export async function getDiscountCatalog(): Promise<DiscountCatalog> {
     bankosData: base.data,
     sources,
     stats: hit.stats,
+    products: sourceProducts(kingui.data.products),
   }
 }
 
 /** Flatten the raw catalog into per-store items for the given banks (deduped by store). */
-export function flattenForBanks(data: RawData, bankIds: string[]): BankosItem[] {
+/**
+ * Con qué tipos de tarjeta hay ofertas por producto en un par. Una oferta sin tipo confirmado
+ * cuenta para los dos: se lista en ambos, marcada como sin confirmar.
+ */
+function offerKindsOf(offers: readonly DiscountOffer[] | undefined): {
+  offerKinds?: Array<'credit' | 'debit'>
+} {
+  if (!offers?.length) return {}
+  const kinds = (['credit', 'debit'] as const).filter(kind =>
+    offers.some(offer => offer.kind === kind || offer.kind === 'unknown')
+  )
+  return kinds.length ? { offerKinds: kinds } : {}
+}
+
+/**
+ * El id de la fila de una marca que no tiene ningún local con coordenadas. Lleva el prefijo de la
+ * fuente que la publica: no es un local de Bankos ni uno de Tengui, y no abre ninguna ficha.
+ */
+export function brandOnlyId(brandId: string): string {
+  return brandId.startsWith('kingui-')
+    ? `kingui-brand-${brandId.slice('kingui-'.length)}`
+    : `brand-${brandId}`
+}
+
+export interface FlattenOptions {
+  /**
+   * Suma una fila por cada marca con beneficio y SIN local ubicable (`brandOnly: true`, sin
+   * coordenadas reales). Sólo la pide quien sabe separarlas: nunca van al mapa ni a «cerca mío».
+   */
+  brandOnly?: boolean
+}
+
+export function flattenForBanks(
+  data: RawData,
+  bankIds: string[],
+  options: FlattenOptions = {}
+): BankosItem[] {
   const perBrand = new Map<string, BankosItem['banks']>()
   // Un beneficio con alcance («sólo en Maldonado») vale en SUS locales, no en toda la marca.
   const onlyAt = new Map<string, Set<string>>()
@@ -250,6 +301,7 @@ export function flattenForBanks(data: RawData, bankIds: string[]): BankosItem[] 
           ? (disc.availableDays as number[]).filter(n => Number.isInteger(n) && n >= 1 && n <= 7)
           : null,
         ...(disc.source && disc.source !== 'bankos' ? { source: disc.source } : {}),
+        ...offerKindsOf(disc.offers),
         ...(disc.kindUnconfirmed ? { kindUnconfirmed: true } : {}),
         ...(disc.daysUnconfirmed ? { daysUnconfirmed: true } : {}),
       })
@@ -264,10 +316,12 @@ export function flattenForBanks(data: RawData, bankIds: string[]): BankosItem[] 
     const brandName = brand?.name || brandId
     const categories = brand?.categories || []
     const keywords = brand?.keywords || []
+    let located = 0
     for (const locId of data.brandLocations?.[brandId] || []) {
       const loc = data.locations?.[locId]
       const coords = loc?.location?.coordinates
       if (!coords || coords.length !== 2) continue
+      located++
       const banks = scoped
         ? allBanks.filter(bank => onlyAt.get(scopeId(bank.bankId, brandId))?.has(locId) ?? true)
         : allBanks
@@ -286,8 +340,149 @@ export function flattenForBanks(data: RawData, bankIds: string[]): BankosItem[] 
         ...(loc?.source === 'kingui' ? { source: 'kingui' as const } : {}),
       })
     }
+    // Una marca sin ningún punto en el mapa (vende por internet, o la fuente no publica dónde
+    // queda) es un resultado de marca: figura en la lista y en ningún lugar del mapa.
+    if (options.brandOnly && !located) {
+      items.push({
+        locationId: brandOnlyId(brandId),
+        brandId,
+        brandName,
+        categories,
+        keywords,
+        otherBanks: othersByBrand.get(brandId) ?? [],
+        rating: brand?.avgRating ?? 0,
+        lng: 0,
+        lat: 0,
+        banks: allBanks,
+        brandOnly: true,
+        ...(brand?.source === 'kingui' ? { source: 'kingui' as const } : {}),
+      })
+    }
   }
   return items
+}
+
+const compactKind = (kind: DiscountOffer['kind']): CompactOffer['kind'] =>
+  kind === 'credit' || kind === 'debit' ? kind : 'unknown'
+
+/** La oferta con lo justo para que la lista resuelva, ordene y marque; el resto se pide aparte. */
+export function compactOffer(offer: DiscountOffer): CompactOffer {
+  const cap = capPhrase(offer.conditions)
+  return {
+    id: offer.id,
+    bankId: offer.bankId,
+    kind: compactKind(offer.kind),
+    productIds: offer.productIds ?? [],
+    percentage: offer.percentage ?? null,
+    extra: offer.extra ?? null,
+    days: offer.days ?? null,
+    daysConfirmed: offer.daysConfirmed !== false,
+    endsAt: offer.endsAt ?? null,
+    ...(offer.locationIds?.length ? { locationIds: offer.locationIds } : {}),
+    ...(offer.branchScope && !offer.locationIds?.length ? { scopeUnresolved: true } : {}),
+    ...(cap ? { cap } : {}),
+    ...(offer.cardLabel ? { cardLabel: offer.cardLabel } : {}),
+  }
+}
+
+/**
+ * Lo que se sabe de cada marca además de sus locales: opiniones con su cantidad, nivel de precio,
+ * cuándo apareció, logo y las ofertas estructuradas de los emisores elegidos. Va una vez por marca
+ * y no en cada local. Una marca sin ninguno de esos datos no figura.
+ */
+export function brandFactsFor(
+  data: RawData,
+  brandIds: Iterable<string>,
+  bankIds: string[]
+): Record<string, BrandFacts> {
+  const out: Record<string, BrandFacts> = {}
+  for (const brandId of new Set(brandIds)) {
+    const brand = data.brands?.[brandId]
+    const facts: BrandFacts = {}
+    const logo = ownLogoUrl(brand?.logoUrl)
+    if (logo) facts.logoUrl = logo
+    const rating = brand?.reviews?.rating
+    const count = brand?.reviews?.count ?? 0
+    if (typeof rating === 'number' && rating > 0 && count > 0) facts.reviews = { rating, count }
+    if (typeof brand?.priceLevel === 'number') facts.priceLevel = brand.priceLevel
+    if (brand?.firstSeenAt) facts.firstSeenAt = brand.firstSeenAt.slice(0, 10)
+    const offers: CompactOffer[] = []
+    const seen = new Set<string>()
+    for (const bankId of bankIds) {
+      for (const offer of data.bankBrands?.[bankId]?.[brandId]?.offers ?? []) {
+        if (seen.has(offer.id)) continue
+        seen.add(offer.id)
+        offers.push(compactOffer(offer))
+      }
+    }
+    if (offers.length) facts.offers = offers
+    if (Object.keys(facts).length) out[brandId] = facts
+  }
+  return out
+}
+
+const httpUrl = (url: string | null | undefined): string | null =>
+  typeof url === 'string' && /^https?:\/\//i.test(url) ? url : null
+
+const isoWeekdays = (days: unknown): number[] | null => {
+  const list = Array.isArray(days)
+    ? days.filter((n): n is number => Number.isInteger(n) && n >= 1 && n <= 7)
+    : []
+  return list.length ? list : null
+}
+
+/**
+ * Las condiciones completas de los beneficios de una marca, emisor por emisor; null si la marca no
+ * está en el catálogo.
+ *
+ * Cada fuente va por separado y con su nombre: lo que publica Bankos es su frase; lo que publica
+ * Tengui son ofertas por producto. Nunca se unen textos, días ni condiciones de una con la otra.
+ */
+export function brandOffersDetail(
+  data: RawData,
+  brandId: string
+): { brandName: string; issuers: BrandOffersIssuer[] } | null {
+  const brand = data.brands?.[brandId]
+  if (!brand) return null
+  const issuers: BrandOffersIssuer[] = []
+  for (const [bankId, brandMap] of Object.entries(data.bankBrands ?? {})) {
+    const pair = brandMap?.[brandId]
+    const bank = BANKOS_BANK_BY_ID[bankId]
+    if (!pair || !bank) continue
+    const offers: BrandOfferDetail[] = (pair.offers ?? []).map(offer => ({
+      id: offer.id,
+      cardLabel: offer.cardLabel || '',
+      kind: compactKind(offer.kind),
+      percentage: offer.percentage ?? null,
+      extra: offer.extra ?? null,
+      text: offer.text || '',
+      days: offer.days ?? null,
+      daysConfirmed: offer.daysConfirmed !== false,
+      startsAt: offer.startsAt ?? null,
+      endsAt: offer.endsAt ?? null,
+      branchScope: offer.branchScope ?? null,
+      scopeResolved: !offer.branchScope || !!offer.locationIds?.length,
+      termsUrl: httpUrl(offer.termsUrl),
+      conditions: (offer.conditions ?? []).filter(c => typeof c === 'string' && c.trim()),
+    }))
+    // Un par que sólo publica Tengui trae una frase armada por nosotros para las rutas viejas: no
+    // es de Bankos y no se muestra como tal.
+    const fromBankos = pair.source !== 'kingui'
+    issuers.push({
+      bankId,
+      bankName: bank.name,
+      bankos:
+        fromBankos && (pair.creditDescription || pair.debitDescription)
+          ? {
+              credit: pair.creditDescription ?? null,
+              debit: pair.debitDescription ?? null,
+              days: isoWeekdays(pair.availableDays),
+            }
+          : null,
+      offers,
+    })
+  }
+  return { brandName: brand.name || brandId, issuers }
 }
 
 /**
@@ -303,7 +498,11 @@ export function flattenForBanks(data: RawData, bankIds: string[]): BankosItem[] 
  * con `matchedKinds`, que es con cuál de los medios de pago del visitante aplica: sin eso la ficha
  * seguiría mostrando el texto de crédito a alguien que sólo tiene la de débito.
  */
-export function flattenForCards(data: RawData, cardIds: string[]): BankosItem[] {
+export function flattenForCards(
+  data: RawData,
+  cardIds: string[],
+  options: FlattenOptions = {}
+): BankosItem[] {
   const wanted = new Map<string, Set<'credit' | 'debit'>>()
   for (const card of BANKOS_CARDS) {
     if (!cardIds.includes(card.id)) continue
@@ -313,7 +512,7 @@ export function flattenForCards(data: RawData, cardIds: string[]): BankosItem[] 
   }
   if (!wanted.size) return []
 
-  const items = flattenForBanks(data, [...wanted.keys()])
+  const items = flattenForBanks(data, [...wanted.keys()], options)
   const out: BankosItem[] = []
   for (const item of items) {
     const banks: BankosItem['banks'] = []
@@ -321,8 +520,14 @@ export function flattenForCards(data: RawData, cardIds: string[]): BankosItem[] 
       const kinds = wanted.get(bank.bankId)
       if (!kinds) continue
       const matched: Array<'credit' | 'debit'> = []
-      if (kinds.has('credit') && bank.hasCredit && bank.creditDescription) matched.push('credit')
-      if (kinds.has('debit') && bank.hasDebit && bank.debitDescription) matched.push('debit')
+      // Vale la frase de Bankos o una oferta por producto de la segunda fuente: un par que Bankos
+      // publica sólo en crédito puede tener, en Tengui, una oferta de débito.
+      const has = (kind: 'credit' | 'debit') =>
+        (kind === 'credit'
+          ? bank.hasCredit && !!bank.creditDescription
+          : bank.hasDebit && !!bank.debitDescription) || !!bank.offerKinds?.includes(kind)
+      if (kinds.has('credit') && has('credit')) matched.push('credit')
+      if (kinds.has('debit') && has('debit')) matched.push('debit')
       if (!matched.length) continue
       banks.push({ ...bank, matchedKinds: matched })
     }

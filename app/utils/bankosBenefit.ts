@@ -31,12 +31,14 @@ const p = (id: string, label: string, tiers: string[], network?: CardNetwork): C
 })
 
 /**
- * Los productos que se pueden elegir por tarjeta. Sólo figuran los emisores cuyos textos
- * distinguen productos; en los demás (OCA, BBVA débito, Itaú débito, los de una sola tarjeta) el
- * beneficio es el mismo para todos y preguntar sería ruido.
+ * Los productos que se pueden elegir por tarjeta. Sólo figuran los emisores cuyos beneficios
+ * distinguen productos; en los demás (OCA, BBVA débito, los de una sola tarjeta) el beneficio es
+ * el mismo para todos y preguntar sería ruido.
  *
  * Los niveles salen de los textos del catálogo, no de los tarifarios: un producto que ningún texto
- * nombra no cambia ninguna respuesta.
+ * nombra no cambia ninguna respuesta. En Itaú débito los textos sólo nombran «Volar»; «Personal
+ * Bank» figura porque la segunda fuente publica ofertas sólo para ese producto
+ * (`SOURCE_PRODUCT_IDS` en utils/discountOffers.ts), así que sin elegir no hay número exacto.
  */
 export const BANKOS_CARD_PRODUCTS: Readonly<Record<string, CardProduct[]>> = {
   itau_credit: [
@@ -44,6 +46,11 @@ export const BANKOS_CARD_PRODUCTS: Readonly<Record<string, CardProduct[]>> = {
     p('platinum', 'Platinum', ['platinum']),
     p('infinite', 'Infinite', ['infinite']),
     p('black', 'Black', ['black']),
+  ],
+  itau_debit: [
+    p('comun', 'Común', []),
+    p('volar', 'Volar', ['volar']),
+    p('personal-bank', 'Personal Bank', []),
   ],
   bbva_credit: [
     p('internacional', 'Internacional', ['internacional']),
@@ -137,6 +144,8 @@ const TIER_WORDS: ReadonlyArray<[RegExp, string]> = [
   [/\bpymes?\b/g, 'pyme'],
   [/\bcorporativas?\b/g, 'corporativa'],
   [/\bhipermas\b/g, 'hipermas'],
+  // «15% con débito Itaú Volar»: es un producto de débito, no una palabra de la promoción.
+  [/\bvolar\b/g, 'volar'],
 ]
 
 const NETWORK_WORDS: ReadonlyArray<[RegExp, CardNetwork]> = [
@@ -332,6 +341,9 @@ const TIER_RANK: Readonly<Record<string, number>> = {
   black: 3,
   infinite: 3,
   private: 3,
+  // No es un escalón sobre el débito común: va en 2 para que un texto que sólo nombra Volar sea
+  // «no aplica» para las demás tarjetas de débito, y no un techo.
+  volar: 2,
 }
 const rankOf = (tiers: string[]): number => Math.max(1, ...tiers.map(t => TIER_RANK[t] ?? 1))
 

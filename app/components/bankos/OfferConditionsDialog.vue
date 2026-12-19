@@ -1,0 +1,334 @@
+<!--
+  «Condiciones y bases» de una marca de /descuentos-con-tarjeta-uruguay.
+
+  La lista muestra el número; acá va lo que lo condiciona: a qué tarjetas alcanza cada oferta, qué
+  días, hasta cuándo, en qué locales, el tope y las bases del banco. Se pide recién al abrir
+  (GET /api/bankos/offers/<marca>): hay marcas con ocho párrafos por oferta y casi nadie los lee.
+
+  Cada fuente va por separado y con su nombre. Lo de Bankos es su frase; lo de Tengui son ofertas
+  por producto. Si las dos dicen cosas distintas se ven las dos, tal cual: no se arbitra.
+-->
+<template>
+  <VDialog
+    :model-value="modelValue"
+    max-width="640"
+    scrollable
+    :aria-labelledby="headingId"
+    @update:model-value="emit('update:modelValue', $event)"
+    @after-enter="heading?.focus({ preventScroll: true })"
+  >
+    <VCard>
+      <DialogHeader
+        ref="heading"
+        :title="brandName ? `Condiciones: ${brandName}` : 'Condiciones y bases'"
+        :title-id="headingId"
+        close-label="Cerrar"
+        @close="emit('update:modelValue', false)"
+      />
+      <VCardText class="offer-conditions">
+        <LoadingState
+          v-if="pending"
+          variant="skeleton"
+          type="list-item-three-line@3"
+          label="Cargando condiciones"
+        />
+        <VAlert v-else-if="failed" type="warning">
+          No pudimos traer las condiciones de este comercio. Probá de nuevo en un rato.
+        </VAlert>
+        <template v-else-if="detail">
+          <p v-if="brandOnly" class="mb-4">
+            Este comercio no tiene un local ubicado en el mapa: puede vender sólo por internet o la
+            fuente no publica su dirección. El beneficio es de la marca.
+          </p>
+          <VAlert v-if="!visibleIssuers.length" type="info">
+            No hay condiciones publicadas para tus tarjetas en este comercio.
+          </VAlert>
+          <section
+            v-for="issuer in visibleIssuers"
+            :key="issuer.bankId"
+            class="offer-conditions__issuer"
+          >
+            <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ issuer.bankName }}</h3>
+
+            <div v-if="issuer.bankos" class="offer-conditions__offer">
+              <p v-if="issuer.bankos.credit" class="mb-1">
+                <strong>Crédito:</strong> {{ issuer.bankos.credit }}
+              </p>
+              <p v-if="issuer.bankos.debit" class="mb-1">
+                <strong>Débito:</strong> {{ issuer.bankos.debit }}
+              </p>
+              <p v-if="bankosDays(issuer)" class="mb-1">
+                <VIcon size="x-small" class="mr-1">mdi-calendar-clock</VIcon
+                >{{ bankosDays(issuer) }}
+              </p>
+              <p class="text-caption text-medium-emphasis mb-0">
+                Fuente: Bankos{{ readOn(detail.sources.bankos.generatedAt) }}
+              </p>
+            </div>
+
+            <div
+              v-for="offer in issuer.offers"
+              :key="offer.id"
+              class="offer-conditions__offer"
+              :class="{ 'offer-conditions__offer--mine': offer.id === highlightOfferId }"
+            >
+              <p class="mb-1">
+                <strong class="offer-conditions__pct">{{
+                  offerHeadline(offer) || 'Beneficio'
+                }}</strong>
+                <span v-if="offer.cardLabel"> con {{ offer.cardLabel }}</span>
+              </p>
+              <p v-if="offer.text" class="mb-1">{{ offer.text }}</p>
+              <ul class="offer-conditions__facts">
+                <li>{{ offerKindLabel(offer.kind) }}</li>
+                <li>
+                  <VIcon size="x-small" class="mr-1">mdi-calendar-clock</VIcon
+                  >{{ capitalize(offerDaysLabel(offer)) }}
+                </li>
+                <li v-if="validityLabel(offer, today)">
+                  <VIcon size="x-small" class="mr-1">mdi-calendar-end</VIcon
+                  >{{ validityLabel(offer, today) }}
+                </li>
+                <li v-if="offer.branchScope">
+                  <VIcon size="x-small" class="mr-1">mdi-map-marker-outline</VIcon>Sólo en:
+                  {{ offer.branchScope
+                  }}<template v-if="!offer.scopeResolved">
+                    (no pudimos ubicar ese local en el mapa)</template
+                  >
+                </li>
+              </ul>
+              <ul v-if="offer.conditions.length" class="offer-conditions__list">
+                <li v-for="condition in offer.conditions" :key="condition">{{ condition }}</li>
+              </ul>
+              <p class="text-caption text-medium-emphasis mb-0">
+                Fuente: Tengui{{ readOn(detail.sources.kingui.generatedAt) }}
+                <template v-if="offer.termsUrl">
+                  ·
+                  <a
+                    class="cu-link"
+                    :href="offer.termsUrl"
+                    target="_blank"
+                    rel="noopener nofollow"
+                    data-cta="bankos-offer-terms"
+                    >Ver bases en el sitio de {{ issuer.bankName }}</a
+                  >
+                </template>
+              </p>
+            </div>
+          </section>
+
+          <p class="text-caption text-medium-emphasis mt-4 mb-0">
+            Los beneficios los definen el banco y el comercio y pueden cambiar sin aviso. Antes de
+            pagar, confirmalo en el local.
+          </p>
+        </template>
+
+        <section v-if="detail" class="offer-conditions__report mt-4">
+          <VBtn
+            v-if="!reporting && !reported"
+            variant="outlined"
+            size="small"
+            class="text-none"
+            prepend-icon="mdi-flag-outline"
+            data-cta="bankos-offer-report-open"
+            @click="reporting = true"
+          >
+            Reportar un error
+          </VBtn>
+          <VAlert v-if="reported" type="success">
+            Gracias. Lo revisamos contra la fuente y lo corregimos si corresponde.
+          </VAlert>
+          <form v-if="reporting && !reported" novalidate @submit.prevent="sendReport">
+            <VTextarea
+              v-model="note"
+              label="¿Qué está mal?"
+              name="descuento-error"
+              hint="Por ejemplo: el descuento ya no existe, es otro porcentaje o el local cerró."
+              persistent-hint
+              rows="3"
+              auto-grow
+              variant="outlined"
+              :maxlength="600"
+              :error-messages="reportError"
+            />
+            <div class="cu-actions mt-3">
+              <VBtn
+                type="submit"
+                color="primary"
+                class="text-none"
+                :loading="sending"
+                :disabled="note.trim().length < 3"
+                data-cta="bankos-offer-report-send"
+              >
+                Enviar
+              </VBtn>
+              <VBtn variant="text" class="text-none" :disabled="sending" @click="reporting = false">
+                Cancelar
+              </VBtn>
+            </div>
+          </form>
+        </section>
+      </VCardText>
+    </VCard>
+  </VDialog>
+</template>
+
+<script setup lang="ts">
+import { computed, ref, useId, watch } from 'vue'
+import { dayRestrictionLabel } from '~/utils/bankos'
+import {
+  offerDaysLabel,
+  offerHeadline,
+  offerKindLabel,
+  offerReportMessage,
+  validityLabel,
+  longDay,
+  type BrandOffersIssuer,
+  type BrandOffersResponse,
+} from '~/utils/discountOffers'
+
+const props = withDefaults(
+  defineProps<{
+    modelValue: boolean
+    brandId: string
+    brandName: string
+    /** Los emisores de las tarjetas del visitante: sólo esos se muestran. Vacío = todos. */
+    bankIds?: string[]
+    /** La oferta que dio el número de la fila, para marcarla. */
+    highlightOfferId?: string
+    /** La marca no tiene local en el mapa. */
+    brandOnly?: boolean
+    /** El día de hoy en Uruguay (AAAA-MM-DD). */
+    today: string
+  }>(),
+  { bankIds: () => [], highlightOfferId: '', brandOnly: false }
+)
+const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
+
+const headingId = useId()
+const heading = ref<{ focus: (options?: FocusOptions) => void } | null>(null)
+
+const detail = ref<BrandOffersResponse | null>(null)
+const pending = ref(false)
+const failed = ref(false)
+
+const reporting = ref(false)
+const reported = ref(false)
+const sending = ref(false)
+const note = ref('')
+const reportError = ref('')
+const feedback = useSiteFeedback()
+
+async function load() {
+  pending.value = true
+  failed.value = false
+  detail.value = null
+  try {
+    detail.value = await $fetch<BrandOffersResponse>(
+      `/api/bankos/offers/${encodeURIComponent(props.brandId)}`
+    )
+  } catch {
+    failed.value = true
+  } finally {
+    pending.value = false
+  }
+}
+
+watch(
+  () => [props.modelValue, props.brandId] as const,
+  ([open, brandId]) => {
+    if (!open || !brandId) return
+    reporting.value = false
+    reported.value = false
+    note.value = ''
+    reportError.value = ''
+    void load()
+  },
+  { immediate: true }
+)
+
+const visibleIssuers = computed<BrandOffersIssuer[]>(() => {
+  const issuers = detail.value?.issuers ?? []
+  const mine = props.bankIds.length
+    ? issuers.filter(issuer => props.bankIds.includes(issuer.bankId))
+    : issuers
+  return mine.filter(issuer => issuer.bankos || issuer.offers.length)
+})
+
+function bankosDays(issuer: BrandOffersIssuer): string {
+  return capitalize(dayRestrictionLabel(issuer.bankos?.days))
+}
+function capitalize(text: string): string {
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : ''
+}
+/** « (leído el 19 de diciembre)», o '' si la fuente no tiene fecha. */
+function readOn(iso: string | null | undefined): string {
+  const day = longDay(iso, props.today)
+  return day ? ` (leído el ${day})` : ''
+}
+
+async function sendReport() {
+  if (sending.value) return
+  sending.value = true
+  reportError.value = ''
+  try {
+    const highlighted = visibleIssuers.value.find(issuer =>
+      issuer.offers.some(offer => offer.id === props.highlightOfferId)
+    )
+    await feedback.submit({
+      kind: 'bug',
+      message: offerReportMessage({
+        brandName: props.brandName,
+        brandId: props.brandId,
+        bankName:
+          highlighted?.bankName ?? visibleIssuers.value.map(issuer => issuer.bankName).join(', '),
+        offerId: props.highlightOfferId || undefined,
+        note: note.value,
+      }),
+    })
+    reported.value = true
+    reporting.value = false
+  } catch {
+    reportError.value = 'No se pudo enviar. Probá de nuevo en un rato.'
+  } finally {
+    sending.value = false
+  }
+}
+</script>
+
+<style scoped>
+.offer-conditions__issuer + .offer-conditions__issuer {
+  margin-top: 20px;
+}
+.offer-conditions__offer {
+  padding: 12px;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  border-radius: 8px;
+}
+.offer-conditions__offer + .offer-conditions__offer {
+  margin-top: 8px;
+}
+.offer-conditions__offer--mine {
+  border-color: rgb(var(--v-theme-primary));
+  background: rgba(var(--v-theme-primary), 0.06);
+}
+.offer-conditions__pct {
+  font-variant-numeric: tabular-nums;
+}
+.offer-conditions__facts,
+.offer-conditions__list {
+  margin: 0 0 8px;
+  padding-left: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.offer-conditions__list {
+  padding-left: 18px;
+  list-style: disc;
+}
+.offer-conditions__list li + li,
+.offer-conditions__facts li + li {
+  margin-top: 2px;
+}
+</style>

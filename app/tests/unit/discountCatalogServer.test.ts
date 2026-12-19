@@ -539,3 +539,267 @@ describe('los locales de la segunda fuente no suman páginas indexables', () => 
     )
   })
 })
+
+// ── Fase B: lo que la pantalla necesita además de los locales ────────────────────────────────
+
+/** Una marca con una oferta por niveles (crédito y débito) y otra con tope, más sus datos. */
+function kinguiWithLevels(): KinguiData {
+  const data = kingui()
+  data.products = [
+    {
+      id: 'itau-credito',
+      bankId: 'itau',
+      name: 'Internacional',
+      network: null,
+      level: null,
+      kind: 'credito',
+    },
+    {
+      id: 'itau-master-black',
+      bankId: 'itau',
+      name: 'Mastercard Black',
+      network: null,
+      level: null,
+      kind: 'credito',
+    },
+    {
+      id: 'itau-pb-debito',
+      bankId: 'itau',
+      name: 'Visa Infinite débito',
+      network: null,
+      level: null,
+      kind: 'debito',
+    },
+    {
+      id: 'otro-banco-x',
+      bankId: 'banco-que-no-existe',
+      name: 'X',
+      network: null,
+      level: null,
+      kind: 'credito',
+    },
+  ]
+  data.brands.push({
+    id: 'kingui-niveles',
+    name: 'Niveles',
+    category: 'Supermercados y mercados',
+    subcategory: 'Supermercados',
+    subcategories: ['Supermercados'],
+    logoUrl: 'https://ajeno.workers.dev/logo.png',
+    rating: 4.6,
+    reviewCount: 320,
+    priceLevel: 2,
+    website: null,
+    instagram: null,
+    firstSeenAt: '2026-12-10T08:00:00.000Z',
+    points: [MVD],
+    offers: [
+      offer({
+        sourceId: 'itau:niveles',
+        bankId: 'itau',
+        cardLabel: 'Itaú',
+        text: 'Hasta 25% con tarjetas Itaú',
+        percentage: 25,
+        endsAt: '2026-12-24',
+        conditions: ['Tope de $500 por mes', 'No acumulable'],
+        termsUrl: 'javascript:alert(1)',
+        levels: [
+          { products: ['itau-credito'], pct: 15 },
+          { products: ['itau-master-black', 'itau-pb-debito'], pct: 25 },
+        ],
+      }),
+    ],
+    bankosBrandId: null,
+  })
+  // «Cadena» de Bankos (sólo crédito Itaú) con una oferta de débito en la otra fuente.
+  data.brands.push({
+    id: 'kingui-cadena-bankos',
+    name: 'Cadena',
+    category: 'Supermercados y mercados',
+    subcategory: 'Supermercados',
+    subcategories: ['Supermercados'],
+    logoUrl: null,
+    rating: null,
+    reviewCount: 0,
+    priceLevel: null,
+    website: null,
+    instagram: null,
+    firstSeenAt: null,
+    points: [],
+    offers: [
+      offer({
+        sourceId: 'itau:cadena-debito',
+        bankId: 'itau',
+        text: '20% con débito premium',
+        termsUrl: 'https://www.itau.com.uy/bases',
+        levels: [{ products: ['itau-pb-debito'], pct: 20 }],
+      }),
+    ],
+    bankosBrandId: 'cadena',
+  })
+  return data
+}
+
+const mergedLevels = () => mergeDiscountSources(bankos(), kinguiWithLevels(), { today: TODAY }).data
+
+describe('marcas sin local: resultado de marca, nunca un punto en el mapa', () => {
+  it('sólo aparecen si se piden, con id propio, sin coordenadas y marcadas', async () => {
+    const { flattenForBanks, brandOnlyId } = await load()
+    expect(flattenForBanks(merged(), ['brou']).some(i => i.brandOnly)).toBe(false)
+    const rows = flattenForBanks(merged(), ['brou'], { brandOnly: true })
+    const only = rows.filter(i => i.brandOnly)
+    expect(only.map(i => i.brandId)).toEqual(['kingui-sin-mapa'])
+    expect(only[0]).toMatchObject({
+      locationId: 'kingui-brand-sin-mapa',
+      brandName: 'Sin Mapa',
+      lat: 0,
+      lng: 0,
+      source: 'kingui',
+    })
+    expect(only[0]!.banks.map(b => b.bankId)).toEqual(['brou'])
+    expect(brandOnlyId('kingui-sin-mapa')).toBe('kingui-brand-sin-mapa')
+    expect(brandOnlyId('abc123')).toBe('brand-abc123')
+  })
+
+  it('una marca con algún local no recibe además una fila de marca', async () => {
+    const { flattenForBanks } = await load()
+    const rows = flattenForBanks(merged(), ['brou', 'itau'], { brandOnly: true })
+    const located = new Set(rows.filter(i => !i.brandOnly).map(i => i.brandId))
+    for (const row of rows.filter(i => i.brandOnly)) expect(located.has(row.brandId)).toBe(false)
+    // Los locales con coordenadas son exactamente los de antes.
+    expect(rows.filter(i => !i.brandOnly)).toEqual(flattenForBanks(merged(), ['brou', 'itau']))
+  })
+
+  it('con tarjetas elegidas, la fila de marca respeta el tipo de tarjeta', async () => {
+    const { flattenForCards } = await load()
+    const credit = flattenForCards(merged(), ['brou_credit'], { brandOnly: true })
+    expect(credit.filter(i => i.brandOnly).map(i => i.brandId)).toEqual(['kingui-sin-mapa'])
+    const debit = flattenForCards(merged(), ['brou_debit'], { brandOnly: true })
+    expect(debit.some(i => i.brandOnly)).toBe(false)
+  })
+})
+
+describe('cada nivel de producto es una oferta aparte', () => {
+  it('un par de Bankos sólo crédito aparece con la tarjeta de débito si la otra fuente trae esa oferta', async () => {
+    const { flattenForCards } = await load()
+    const before = flattenForCards(bankos(), ['itau_debit'])
+    expect(before.some(i => i.brandId === 'cadena')).toBe(false)
+    const after = flattenForCards(mergedLevels(), ['itau_debit'])
+    const chain = after.filter(i => i.brandId === 'cadena')
+    expect(chain).toHaveLength(4)
+    const bank = chain[0]!.banks.find(b => b.bankId === 'itau')!
+    expect(bank.matchedKinds).toEqual(['debit'])
+    expect(bank.offerKinds).toEqual(['debit'])
+    // La frase de Bankos no se toca: sigue siendo sólo de crédito.
+    expect(bank.creditDescription).toBe('15% con crédito Itaú')
+    expect(bank.debitDescription).toBeNull()
+  })
+
+  it('las ofertas viajan una vez por marca, compactas, una por nivel y por tipo', async () => {
+    const { brandFactsFor } = await load()
+    const facts = brandFactsFor(mergedLevels(), ['kingui-niveles'], ['itau'])
+    const offers = facts['kingui-niveles']!.offers!
+    expect(offers.map(o => [o.kind, o.percentage, o.productIds])).toEqual([
+      ['credit', 15, ['itau-credito']],
+      ['credit', 25, ['itau-master-black']],
+      ['debit', 25, ['itau-pb-debito']],
+    ])
+    expect(new Set(offers.map(o => o.id)).size).toBe(3)
+    for (const o of offers) {
+      expect(o).toMatchObject({ bankId: 'itau', endsAt: '2026-12-24', cap: 'Tope de $500 por mes' })
+      // Lo pesado no viaja en la lista.
+      expect(o).not.toHaveProperty('conditions')
+      expect(o).not.toHaveProperty('text')
+      expect(o).not.toHaveProperty('history')
+      expect(o).not.toHaveProperty('termsUrl')
+    }
+  })
+
+  it('los datos de la marca: opiniones con su cantidad, precio y fecha; el logo ajeno no viaja', async () => {
+    const { brandFactsFor } = await load()
+    const facts = brandFactsFor(mergedLevels(), ['kingui-niveles', 'solo', 'no-existe'], ['itau'])
+    expect(facts['kingui-niveles']).toMatchObject({
+      reviews: { rating: 4.6, count: 320 },
+      priceLevel: 2,
+      firstSeenAt: '2026-12-10',
+    })
+    expect(facts['kingui-niveles']).not.toHaveProperty('logoUrl')
+    expect(facts).not.toHaveProperty('no-existe')
+  })
+
+  it('sólo viajan las ofertas de los emisores pedidos', async () => {
+    const { brandFactsFor } = await load()
+    const facts = brandFactsFor(mergedLevels(), ['kingui-niveles'], ['brou'])
+    expect(facts['kingui-niveles']?.offers).toBeUndefined()
+  })
+
+  it('el catálogo de productos sale con los ids de emisor del sitio y sin emisores ajenos', async () => {
+    const { sourceProducts } = await import('../../utils/discountCatalog')
+    expect(sourceProducts(kinguiWithLevels().products)).toEqual([
+      { id: 'itau-credito', bankId: 'itau', kind: 'credit', name: 'Internacional' },
+      { id: 'itau-master-black', bankId: 'itau', kind: 'credit', name: 'Mastercard Black' },
+      { id: 'itau-pb-debito', bankId: 'itau', kind: 'debit', name: 'Visa Infinite débito' },
+    ])
+    expect(sourceProducts(null)).toEqual([])
+  })
+})
+
+describe('condiciones de una marca: cada fuente por separado', () => {
+  it('una marca que sólo publica la otra fuente no trae frase de Bankos', async () => {
+    const { brandOffersDetail } = await load()
+    const detail = brandOffersDetail(mergedLevels(), 'kingui-niveles')!
+    expect(detail.brandName).toBe('Niveles')
+    expect(detail.issuers).toHaveLength(1)
+    const issuer = detail.issuers[0]!
+    expect(issuer).toMatchObject({ bankId: 'itau', bankName: 'Itaú', bankos: null })
+    expect(issuer.offers).toHaveLength(3)
+    expect(issuer.offers[0]).toMatchObject({
+      text: 'Hasta 25% con tarjetas Itaú',
+      conditions: ['Tope de $500 por mes', 'No acumulable'],
+      endsAt: '2026-12-24',
+      scopeResolved: true,
+      // Sólo se enlaza una dirección web.
+      termsUrl: null,
+    })
+  })
+
+  it('cuando las dos fuentes publican el par, van las dos y ninguna pisa a la otra', async () => {
+    const { brandOffersDetail } = await load()
+    const issuer = brandOffersDetail(mergedLevels(), 'cadena')!.issuers.find(
+      i => i.bankId === 'itau'
+    )!
+    expect(issuer.bankos).toEqual({ credit: '15% con crédito Itaú', debit: null, days: null })
+    expect(issuer.offers).toHaveLength(1)
+    expect(issuer.offers[0]).toMatchObject({
+      kind: 'debit',
+      percentage: 20,
+      text: '20% con débito premium',
+      termsUrl: 'https://www.itau.com.uy/bases',
+    })
+  })
+
+  it('un alcance que no se pudo ubicar lo dice', async () => {
+    const { brandOffersDetail } = await load()
+    const data = kingui()
+    data.brands.push({
+      ...data.brands[3]!,
+      id: 'kingui-alcance',
+      name: 'Alcance',
+      points: [MVD],
+      offers: [offer({ sourceId: 'brou:alcance', branchScope: 'Sucursal Tres Cruces' })],
+    })
+    const detail = brandOffersDetail(
+      mergeDiscountSources(bankos(), data, { today: TODAY }).data,
+      'kingui-alcance'
+    )!
+    expect(detail.issuers[0]!.offers[0]).toMatchObject({
+      branchScope: 'Sucursal Tres Cruces',
+      scopeResolved: false,
+    })
+  })
+
+  it('una marca que no existe devuelve null', async () => {
+    const { brandOffersDetail } = await load()
+    expect(brandOffersDetail(mergedLevels(), 'no-existe')).toBeNull()
+  })
+})

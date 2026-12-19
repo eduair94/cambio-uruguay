@@ -84,6 +84,8 @@ export interface BankosDiscountBank {
   matchedKinds?: Array<'credit' | 'debit'>
   /** De dónde sale el beneficio. Ausente = Bankos (la forma de siempre). */
   source?: 'kingui' | 'both'
+  /** Con qué tipos de tarjeta hay ofertas por producto de la segunda fuente en este par. */
+  offerKinds?: Array<'credit' | 'debit'>
   /** La fuente no dice si es crédito o débito: se lista en los dos, sin confirmar. */
   kindUnconfirmed?: boolean
   /** La fuente no dice qué días rige: `availableDays` null no afirma «todos los días». */
@@ -107,6 +109,11 @@ export interface BankosItem {
   otherBanks: { bankId: string; bankName: string; color: string }[]
   /** El local lo aporta Tengui (id `kingui-…`). Ausente = local de Bankos. */
   source?: 'kingui'
+  /**
+   * La marca no tiene ningún local con coordenadas: es un resultado de marca (id
+   * `kingui-brand-…`), sin pin. `lat`/`lng` no significan nada en estas filas.
+   */
+  brandOnly?: boolean
 }
 
 /** ISO weekday (1 = lunes … 7 = domingo) → label. */
@@ -178,6 +185,17 @@ export interface BankosDiscountsResponse {
   items: BankosItem[]
   /** El estado de cada fuente (Bankos y Tengui), cada una con su fecha. */
   sources?: DiscountSourcesState
+  /**
+   * Marcas con beneficio y sin ningún local ubicable: resultados de marca, sin pin. Van aparte de
+   * `items` para que nada que dibuje `items` en un mapa las vea.
+   */
+  brandOnly?: BankosItem[]
+  /** Lo que se sabe de cada marca además de sus locales (opiniones, precio, ofertas por producto). */
+  brandFacts?: Record<string, import('./discountOffers').BrandFacts>
+  /** Los productos de la segunda fuente, para saber a qué tarjetas alcanza cada oferta. */
+  products?: import('./discountOffers').SourceProduct[]
+  /** El día de hoy en Uruguay (AAAA-MM-DD) con el que se decidió qué ofertas siguen vigentes. */
+  today?: string
 }
 
 /** Distinct bankIds behind a set of selected card ids. */

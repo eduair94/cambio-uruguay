@@ -13,6 +13,8 @@ import {
   flattenForBanks,
   flattenForCards,
   brandCountForBanks,
+  brandFactsFor,
+  montevideoToday,
 } from '../../utils/bankos'
 import { BANKOS_BANKS, BANKOS_CARDS, type BankosDiscountsResponse } from '../../../utils/bankos'
 
@@ -54,10 +56,14 @@ export default defineEventHandler(async (event): Promise<BankosDiscountsResponse
     }
   }
 
-  const { catalog, source, sources } = await getDiscountCatalog()
-  const items = cards.length
-    ? flattenForCards(catalog.data, cards)
-    : flattenForBanks(catalog.data, banks)
+  const { catalog, source, sources, products } = await getDiscountCatalog()
+  const rows = cards.length
+    ? flattenForCards(catalog.data, cards, { brandOnly: true })
+    : flattenForBanks(catalog.data, banks, { brandOnly: true })
+  // Las marcas sin local viajan aparte: `items` es lo que se dibuja en el mapa.
+  const items = rows.filter(row => !row.brandOnly)
+  const brandOnly = rows.filter(row => row.brandOnly)
+  const brandIds = new Set(rows.map(row => row.brandId))
 
   // 30 min at the edge — matches the in-process catalog TTL; discounts change ~daily.
   setResponseHeader(event, 'Cache-Control', 'public, max-age=300, s-maxage=1800')
@@ -68,11 +74,13 @@ export default defineEventHandler(async (event): Promise<BankosDiscountsResponse
     banks,
     // Contado sobre lo que de verdad se devuelve: con tarjetas elegidas, las marcas alcanzables
     // con ESAS tarjetas, no todas las del emisor.
-    brandsCount: cards.length
-      ? new Set(items.map(i => i.brandId)).size
-      : brandCountForBanks(catalog.data, banks),
+    brandsCount: cards.length ? brandIds.size : brandCountForBanks(catalog.data, banks),
     locationsCount: items.length,
     items,
     sources,
+    brandOnly,
+    brandFacts: brandFactsFor(catalog.data, brandIds, banks),
+    products: products.filter(product => banks.includes(product.bankId)),
+    today: montevideoToday(),
   }
 })
