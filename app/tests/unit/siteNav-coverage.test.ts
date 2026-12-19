@@ -184,6 +184,8 @@ describe('the navigation model has no dead links', () => {
       // El descuento que no lo pone el emisor sino la ley: dos puntos de IVA con débito, nueve en
       // gastronomía. Va pegado al mapa porque llega al mismo ticket por otra vía.
       '/descuento-de-iva-con-tarjeta-uruguay',
+      // Lo mismo para quien paga con una tarjeta de otro país: IVA cero de temporada y bancos.
+      '/descuentos-tarjetas-extranjeras-uruguay',
       // Its data-driven companion: coverage per issuer, charted.
       '/que-banco-tiene-mas-descuentos-uruguay',
       // The other side of the counter: loyalty programmes run by the shop, not

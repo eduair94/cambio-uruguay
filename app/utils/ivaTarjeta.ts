@@ -201,8 +201,10 @@ export interface IvaNonResidentItem {
 }
 
 /**
- * Dos beneficios de todo el año y los nueve puntos generales, con fin de prórroga explícito.
- * No se infiere de ellos una exoneración estacional para tarjetas emitidas en el exterior.
+ * Dos beneficios de todo el año y dos con fecha: los nueve puntos generales, con su fin de
+ * prórroga, y el IVA cero de temporada, que tiene su propio decreto cada verano (el de 2026/2027
+ * es el 271/026, leído en IMPO el 19/12/2026). Las fechas de este último son las de
+ * `IVA_RULES.seasonalWindows` (utils/ivaStatus.ts); un test las ata.
  */
 export const IVA_NON_RESIDENT: readonly IvaNonResidentItem[] = [
   {
@@ -221,7 +223,13 @@ export const IVA_NON_RESIDENT: readonly IvaNonResidentItem[] = [
     benefit: 'Reducción general de nueve puntos en gastronomía, eventos y alquiler de autos',
     status: 'vigente-hasta',
     detail:
-      'La DGI confirma que los nueve puntos también alcanzan a no residentes, con los mismos requisitos de consumo final y pago electrónico a nombre de una persona física. El Decreto 235/026 los mantiene hasta el 30 de abril de 2027. Este beneficio general no confirma una exoneración total de temporada: para esa posibilidad, consultá a la DGI por las fechas de tu viaje.',
+      'La DGI confirma que los nueve puntos también alcanzan a no residentes, con los mismos requisitos de consumo final y pago electrónico a nombre de una persona física. El Decreto 235/026 los mantiene hasta el 30 de abril de 2027. Es un beneficio distinto del IVA cero de temporada, que va abajo.',
+  },
+  {
+    benefit: 'IVA cero de temporada con tarjeta emitida en el exterior',
+    status: 'vigente-hasta',
+    detail:
+      'Del 15 de noviembre de 2026 al 30 de abril de 2027 el IVA de restaurantes, bares, catering, servicios para eventos y alquiler de autos sin chofer se reduce en su totalidad para personas físicas no residentes que pagan con una tarjeta de débito o crédito emitida fuera de Uruguay (Decreto 271/026, sobre las operaciones del Decreto 279/024).',
   },
 ]
 
@@ -263,7 +271,7 @@ export const IVA_TARJETA_FAQ: readonly IvaFaqItem[] = [
   {
     question: 'Soy turista extranjero, ¿me devuelven el IVA?',
     answer:
-      'La reducción general de nueve puntos en gastronomía y los demás servicios comprendidos también alcanza a no residentes hasta el 30 de abril de 2027, con los requisitos de consumo final y pago electrónico de una persona física. Es distinta del IVA cero en alojamiento y del régimen Tax Free. No permite dar por vigente una exoneración total de temporada: consultá a la DGI por las fechas y condiciones de ese otro beneficio.',
+      'La reducción general de nueve puntos en gastronomía y los demás servicios comprendidos también alcanza a no residentes hasta el 30 de abril de 2027, con los requisitos de consumo final y pago electrónico de una persona física. Es distinta del IVA cero en alojamiento y del régimen Tax Free. Además, del 15 de noviembre de 2026 al 30 de abril de 2027 rige el IVA cero de temporada para no residentes que pagan con una tarjeta emitida en el exterior (Decreto 271/026).',
   },
 ]
 
@@ -312,7 +320,12 @@ export const IVA_TARJETA_SOURCES: readonly IvaSource[] = [
     url: 'https://www.gub.uy/ministerio-turismo/comunicacion/comunicados/beneficios-para-no-residentes',
   },
   {
-    label: 'Decreto N° 220/025 — última ventana verificable del reintegro a no residentes',
-    url: 'https://www.impo.com.uy/bases/decretos/220-2025',
+    label:
+      'Decreto N° 279/024 — operaciones con IVA cero para no residentes con tarjeta del exterior',
+    url: 'https://www.impo.com.uy/bases/decretos/279-2024',
+  },
+  {
+    label: 'Decreto N° 271/026 — IVA cero a no residentes del 15/11/2026 al 30/4/2027',
+    url: 'https://www.impo.com.uy/bases/decretos/271-2026',
   },
 ]

@@ -1911,6 +1911,7 @@
     "mejoresBancos": "Millors bancs (llista de nivells)",
     "descuentosTarjeta": "Mapa de descomptes de targetes",
     "descuentoIvaTarjeta": "Descompte de l'IVA en pagaments amb targeta",
+    "descuentosTarjetaExtranjera": "Descomptes amb targeta estrangera",
     "bancoMasDescuentos": "Quin banc té més descomptes?",
     "appsBeneficios": "Programes de fidelització",
     "alternativaBankos": "Alternativa a Bankos",

@@ -654,6 +654,10 @@ export const CONTENIDO_PATHS = new Set([
   // 2026-12-14: pagina nueva, clasificada en el mismo commit que la publica. Norma sobre un catalogo
   // fijo (app/utils/drunkDriving.ts); su unica lectura viva es la UR que pasa la multa a pesos.
   "/multa-por-alcohol-al-volante-uruguay",
+  // 2026-12-19: pagina nueva, clasificada en el mismo commit que la publica. Lectura de norma (el
+  // IVA cero de temporada a no residentes) con una tabla de comercios que sale del snapshot diario
+  // de Tengui; no es un directorio con fichas.
+  "/descuentos-tarjetas-extranjeras-uruguay",
 ]);
 
 export function tierOf(bucket: string): Tier {

@@ -8,6 +8,8 @@
 
 import { describe, expect, it } from 'vitest'
 
+import { IVA_RULES } from '../../utils/ivaStatus'
+
 import {
   IVA_NINE_POINTS_LAST_DAY,
   IVA_NON_RESIDENT,
@@ -119,10 +121,22 @@ describe('the confirmed gastronomía extension', () => {
 describe('the non-resident block distinguishes the general extension', () => {
   it('does not label the dated nine-point extension as a permanent benefit', () => {
     const statuses = IVA_NON_RESIDENT.map(i => i.status)
-    expect(statuses.filter(s => s === 'vigente-hasta')).toHaveLength(1)
+    expect(statuses.filter(s => s === 'vigente-hasta')).toHaveLength(2)
     expect(statuses.filter(s => s === 'vigente')).toHaveLength(2)
-    const dated = IVA_NON_RESIDENT.find(i => i.status === 'vigente-hasta')!
+    const dated = IVA_NON_RESIDENT.find(i => /nueve puntos/.test(i.benefit))!
+    expect(dated.status).toBe('vigente-hasta')
     expect(dated.detail).toContain(IVA_GASTRONOMIA_PERIOD.decree)
+  })
+
+  it('dates the seasonal exemption with the window the live status uses', () => {
+    // Las dos páginas (esta guía y /retirar-efectivo-uruguay) leen la misma ventana: si el decreto
+    // del verano siguiente cambia las fechas en ivaStatus.ts, este texto tiene que cambiar con él.
+    const seasonal = IVA_NON_RESIDENT.find(i => /IVA cero de temporada/.test(i.benefit))!
+    const window = IVA_RULES.seasonalWindows[IVA_RULES.seasonalWindows.length - 1]!
+    expect(seasonal.status).toBe('vigente-hasta')
+    expect(seasonal.detail).toContain(`Decreto ${window.decree}`)
+    expect(seasonal.detail).toContain('15 de noviembre de 2026')
+    expect(seasonal.detail).toContain('30 de abril de 2027')
   })
 })
 

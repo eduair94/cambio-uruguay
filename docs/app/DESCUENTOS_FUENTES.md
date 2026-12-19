@@ -144,6 +144,43 @@ La segunda fuente suma cobertura al buscador, no URLs:
 Abrir esas páginas a los buscadores es un cambio de tráfico: lleva su fila en
 `docs/seo/experiments.json` y respeta las ventanas abiertas.
 
+## Tarjetas emitidas en el exterior (`/descuentos-tarjetas-extranjeras-uruguay`)
+
+Página aparte, a propósito: el buscador pregunta «¿qué tarjeta uruguaya tenés?» y acá lee un
+visitante con la tarjeta de su país. Junta dos beneficios y no los mezcla:
+
+- **IVA cero de temporada** a no residentes. Las operaciones y condiciones son del Decreto 279/024
+  (`TOURIST_VAT` en `app/utils/foreignCards.ts`); las **fechas** salen de
+  `IVA_RULES.seasonalWindows` (`app/utils/ivaStatus.ts`), la misma ventana que usa
+  `/retirar-efectivo-uruguay`, así las dos páginas no pueden decir cosas distintas. Temporada
+  2026/27: Decreto 271/026, del 15/11/2026 al 30/4/2027, leído en IMPO el 19/12/2026. Cada
+  temporada es un decreto nuevo: se carga una ventana más, nunca se extiende la anterior.
+- **Descuentos de bancos a clientes de otros países.** Quién entra y dónde están las bases lo lee
+  una persona en el sitio del banco (`FOREIGN_CARD_PROGRAMS`, hoy Scotiabank para clientes de
+  Chile, Perú y México, leído el 19/12/2026). La **lista de comercios** es el bloque
+  `data.foreignProducts` del snapshot de Tengui, que el job guarda crudo;
+  `normalizeForeignCards()` lo normaliza al servirlo (`/api/bankos/foreign-cards`).
+
+Reglas del normalizador (precisión sobre recall, `app/tests/unit/foreignCards.test.ts`):
+
+- Una oferta sin banco, con un porcentaje imposible o que no nombra un producto extranjero conocido
+  no se publica. Una vencida tampoco.
+- Días que la fuente no dice quedan en «No confirma qué días rige», nunca en «todos los días». Sin
+  fecha de fin se dice «Sin fecha de fin publicada», nunca «sin vencimiento».
+- El alcance de la oferta («Punta del Este») filtra los locales: una cadena con locales en todo el
+  país muestra sólo los de la zona del beneficio. La fuente a veces deja la preposición pegada («del
+  Punta del Este»); `cleanScope` saca sólo partículas en minúscula.
+- Cada oferta es su propia fila de la tabla.
+- Los enlaces de la fuente a cada comercio (Instagram, linktr.ee) no se publican.
+
+Lo que la página no afirma: que el descuento del banco y el IVA cero se sumen. Ninguna de las dos
+fuentes lo dice y la página lo declara.
+
+Si el snapshot falta o venció, la página sigue en pie con la norma y el programa del banco, y dice
+que no pudo leer la lista. Está en el menú (sección bancos), en el tema de tarjetas, en la barra
+de familia de «Tarjetas de crédito» y enlazada desde la guía de IVA con tarjeta. Fila en
+`docs/seo/experiments.json`: `descuentos-tarjetas-extranjeras-pagina-nueva`.
+
 ## Medido el 19/12/2026 (snapshot de las 04:05 UTC contra el catálogo vivo)
 
 | | Bankos | con Tengui |
@@ -160,7 +197,8 @@ La fusión tarda ~150 ms y se hace una vez por catálogo de Bankos, por snapshot
 
 `app/tests/unit/discountCatalog.test.ts` (la fusión), `discountCatalogServer.test.ts` (cargador,
 listas por local, páginas de marca), `kinguiCatalog.test.ts` (el snapshot y su estado),
-`bankosAlertsLedger.test.ts` y `alertDepartments.test.ts` (las alertas).
+`bankosAlertsLedger.test.ts` y `alertDepartments.test.ts` (las alertas), `foreignCards.test.ts`
+(tarjetas del exterior) y `tests/e2e/foreign-cards.spec.ts`.
 
 ## Qué es cada comercio nuevo (`currency-bankos-brands`)
 

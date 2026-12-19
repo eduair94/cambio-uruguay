@@ -8,7 +8,8 @@ export interface KinguiSnapshotDoc {
   key: string
   generatedAt: Date
   sourceGeneratedAt?: string | null
-  data: KinguiData
+  /** `foreignProducts` va crudo (lo lee utils/foreignCards.ts), fuera de la fusión con Bankos. */
+  data: KinguiData & { foreignProducts?: unknown }
 }
 
 const KinguiSnapshotSchema = new Schema(

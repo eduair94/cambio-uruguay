@@ -353,6 +353,7 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     fuente: 'curado',
     tambien: Object.freeze([
       { to: '/descuentos-con-tarjeta-uruguay', label: 'Descuentos vigentes' },
+      { to: '/descuentos-tarjetas-extranjeras-uruguay', label: 'Con tarjeta extranjera' },
     ]),
     analisis: Object.freeze([
       '/cuanto-vale-una-milla-itau-uruguay',

@@ -159,7 +159,7 @@
       <h2 class="text-h5 font-weight-bold mb-2">Si sos turista y no residís en Uruguay</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Los nueve puntos generales también alcanzan a no residentes. No hay que confundirlos con el
-        IVA cero del alojamiento, el Tax Free o una exoneración total de temporada.
+        IVA cero del alojamiento, el Tax Free o el IVA cero de temporada.
       </p>
       <VCard
         v-for="item in IVA_NON_RESIDENT"
@@ -175,9 +175,12 @@
         </div>
         <p class="nonres__detail text-body-2 mb-0">{{ item.detail }}</p>
       </VCard>
-      <p class="nonres-note text-caption text-medium-emphasis mt-3 mb-0">
-        La prórroga de los nueve puntos no confirma una exoneración total de temporada. Consultá a
-        la DGI por las fechas y condiciones de ese beneficio distinto.
+      <p class="nonres-note cu-links text-caption text-medium-emphasis mt-3 mb-0">
+        Si pagás con una tarjeta emitida fuera de Uruguay, en
+        <NuxtLink :to="localePath('/descuentos-tarjetas-extranjeras-uruguay')"
+          >beneficios para tarjetas extranjeras</NuxtLink
+        >
+        está qué alcanza el IVA cero de temporada y qué descuentos dan los bancos de otros países.
       </p>
     </section>
 

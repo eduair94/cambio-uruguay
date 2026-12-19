@@ -5106,6 +5106,19 @@
         "fertilizacion in vitro gratis uruguay"
       ],
       "hypothesis": "Guia nueva. El sitio no nombraba la reproduccion asistida en ninguna pagina (medido con grep sobre pages/ y utils/ el 19/12/2026: cero menciones de fertilizacion in vitro, reproduccion asistida o Ley 19.167), y lo que se pregunta es plata: cuanto se paga y si es gratis. La pagina de resultados es institucional (MSP, IMPO, FNR, con la tabla de copagos dentro de un PDF), sin caja de respuesta ni calculadoras. La guia junta, leidas hoy en IMPO y en el FNR: baja complejidad a cargo del prestador hasta los 40 anios y tres intentos de alta complejidad por el FNR (Ley 19.167 art. 5), que es un intento (Decreto 84/015 art. 1), el tope de 40 anios para iniciar ciclos (art. 7), los cinco tramos de ingreso en BPC por persona (art. 33) con los porcentajes de copago (art. 34) y la tabla 2026 del FNR en pesos (ciclo completo, transferencia diferida, semen donado, biopsia testicular), la criopreservacion de dos anios (art. 18), los criterios de inclusion y lo que posterga la solicitud segun la normativa del FNR (mayo 2024), el diagnostico genetico preimplantatorio desde junio 2024, y el tramite (ginecologo del prestador, formulario 3913 de DGI, clinica, plazos y pago de una vez al BROU). Datos fechados en app/utils/fertilidadFnr.ts con su test, que verifica los topes contra la BPC 2026. Entra al tema de pareja y familia y recibe un enlace de contexto desde /licencia-por-maternidad-y-paternidad-uruguay, sin fila abierta sobre esa ruta. Se mide como pagina nueva: porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy; sin historia previa, el antes es cero."
+    },
+    {
+      "id": "descuentos-tarjetas-extranjeras-pagina-nueva",
+      "shippedOn": "2026-12-19",
+      "routes": [
+        "/descuentos-tarjetas-extranjeras-uruguay"
+      ],
+      "queries": [
+        "descuentos tarjeta extranjera uruguay",
+        "iva cero tarjeta extranjera uruguay",
+        "scotiabank beneficios internacionales uruguay"
+      ],
+      "hypothesis": "Pagina nueva. El buscador de descuentos pregunta por tarjetas uruguayas y la guia de IVA con tarjeta trataba al no residente en una nota; nadie del sitio contestaba que consigue aca una tarjeta emitida en otro pais. La pagina junta los dos beneficios sin mezclarlos: el IVA cero de temporada a no residentes (Decreto 271/026 sobre las operaciones del 279/024, leidos en IMPO el 19/12; las fechas salen de la misma ventana que usa /retirar-efectivo-uruguay) y el descuento que Scotiabank Uruguay publica para clientes de Scotiabank Chile, Peru y Mexico, con la tabla de comercios del snapshot diario de Tengui (dias, zona y vigencia; lo que la fuente no dice queda dicho como no publicado) y las bases de cada pais. Dice expresamente que no esta verificado que se sumen. Sin historia previa, el antes es cero: se mide la porcion de clics de la ruta a 28 dias archivados del deploy, sin el dia del deploy. La demanda es de temporada (la ventana del decreto cierra el 30/4/2027), asi que un veredicto bajo en enero no dice lo mismo que uno en abril."
     }
   ]
 }

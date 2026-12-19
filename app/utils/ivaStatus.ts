@@ -42,6 +42,9 @@ export interface BaseReductionSegment {
  * Sources: gub.uy/ministerio-turismo (beneficios-para-no-residentes), DGI
  * (reducción de 9 puntos), Decreto 220/025. As verified June 2026.
  * Base reduction only: DGI + Decreto 235/026 rechecked 2026-10-23; see ivaTarjeta.ts.
+ * Summer 2026/2027: Decreto 271/026 (promulgado 4/11/2026, publicado 11/11/2026) read at IMPO on
+ * 2026-12-19 — it grants the operations of art. 1 of Decreto 279/024 the reduction "entre el 15 de
+ * noviembre de 2026 y el 30 de abril de 2027 inclusive".
  */
 export const IVA_RULES = {
   /** Lodging is 0% IVA for non-residents, permanent (year-round). */
@@ -60,6 +63,7 @@ export const IVA_RULES = {
    */
   seasonalWindows: [
     { start: '2025-11-15', end: '2026-04-30', decree: '220/025' },
+    { start: '2026-11-15', end: '2027-04-30', decree: '271/026' },
   ] as SeasonalWindow[],
 } as const
 
