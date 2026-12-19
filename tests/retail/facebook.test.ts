@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { MarketplaceCard } from "../../classes/facebook/cards";
 import type { MarketplaceSearchRead, readMarketplaceSearches } from "../../classes/facebook/search";
-import { harvestFacebookMarketplace, RETAIL_FB_BUDGET } from "../../classes/retail/sources/facebook";
+import { UY_INTERIOR_ANCHOR_RADIUS_KM } from "../../classes/facebook/anchors";
+import { fbSearchesFor, harvestFacebookMarketplace, RETAIL_FB_BUDGET } from "../../classes/retail/sources/facebook";
 import type { CategorySpec } from "../../classes/retail/types";
 
 /** Marketplace through the profile browser (classes/facebook/search.ts); the bridge fallback is in tests/chairs/facebook.test.ts. */
@@ -69,6 +70,27 @@ describe("harvestFacebookMarketplace por el navegador", () => {
     expect(result.listings.map((listing) => [listing.listingId, listing.attributes.CATEGORY_SPEC])).toEqual([["fb:9", "monopatin"]]);
   });
 
+  // 2026-12-19: every list was anchored on Montevideo, and the cortadoras directory had no
+  // Marketplace advert from Salto, Paysandú, Rivera, Tacuarembó, Colonia or Rocha.
+  it("reads a category's first wording again from each interior anchor, within the measured radius", async () => {
+    const tractor: CategorySpec = { ...spec("tractor", /tractor/, ["tractor cortacesped", "tractor corta pasto"]), fbAnchors: ["salto", "rivera"] };
+    const reader = vi.fn<typeof readMarketplaceSearches>(async () => read([
+      [], [], [card("7", "Tractor cortacésped Poulan Pro 42", 2900)], [],
+    ]));
+    const result = await harvestFacebookMarketplace([tractor], Infinity, { reader });
+    expect(reader.mock.calls[0][0].searches).toEqual([
+      { location: "montevideo", query: "tractor cortacesped" },
+      { location: "montevideo", query: "tractor corta pasto" },
+      { location: "salto", query: "tractor cortacesped", params: { radius: UY_INTERIOR_ANCHOR_RADIUS_KM }, narrow: true },
+      { location: "rivera", query: "tractor cortacesped", params: { radius: UY_INTERIOR_ANCHOR_RADIUS_KM }, narrow: true },
+    ]);
+    expect(result.listings.map((listing) => [listing.listingId, listing.attributes.CATEGORY_SPEC])).toEqual([["fb:7", "tractor"]]);
+  });
+
+  it("plans no anchor list for a category without wordings", () => {
+    expect(fbSearchesFor({ key: "x", accept: () => true, fbAnchors: ["salto"] })).toEqual([]);
+  });
+
   it("reads deeper only in the daily run that asks for it", async () => {
     const reader = vi.fn<typeof readMarketplaceSearches>(async () => read([[]]));
     const depth = { maxScrolls: 30, minutes: 15 };
@@ -83,13 +105,13 @@ describe("harvestFacebookMarketplace por el navegador", () => {
     });
   });
 
-  it("does not send a price band to the bridge, which takes no filter", async () => {
+  it("does not send a price band or an anchor to the bridge, which takes no filter", async () => {
     const urls: string[] = [];
     vi.stubGlobal("fetch", vi.fn(async (url: string) => {
       urls.push(String(url));
       return new Response(JSON.stringify({ ok: true, results: [] }), { status: 200, headers: { "content-type": "application/json" } });
     }));
-    const banded: CategorySpec = { ...olla, fbPriceBands: [[1, 5_000]] };
+    const banded: CategorySpec = { ...olla, fbPriceBands: [[1, 5_000]], fbAnchors: ["salto"] };
     const reader = vi.fn<typeof readMarketplaceSearches>(async () => read([], { lists: 0, unreachable: true, note: "inaccesible" }));
     await harvestFacebookMarketplace([banded], Infinity, { reader });
     expect(urls).toHaveLength(1);

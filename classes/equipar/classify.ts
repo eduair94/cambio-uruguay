@@ -104,6 +104,7 @@ export function specsFor(registry: readonly EquiparCategory[]): CategorySpec[] {
     mlCategories: category.mlCategories,
     fbQueries: category.fbQueries,
     fbPriceBands: category.fbPriceBands,
+    fbAnchors: category.fbAnchors,
     usedOk: category.usedOk,
     ...(category.fromCategoryInclude
       ? {

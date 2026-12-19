@@ -142,6 +142,12 @@ export interface CategorySpec {
    */
   fbPriceBands?: ReadonlyArray<readonly [number, number]>;
   /**
+   * Places where the first `fbQueries` wording is read again within Marketplace's radius (see
+   * classes/facebook/anchors.ts). Every other search is anchored on Montevideo, so an advert in
+   * the interior only showed up when Facebook happened to rank it in.
+   */
+  fbAnchors?: readonly string[];
+  /**
    * Whether the category publishes a used band. Marketplace only feeds the used side, so its plan
    * reads these first and a category that advises against buying used (a mattress) after them.
    * Absent = true.

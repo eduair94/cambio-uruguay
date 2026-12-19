@@ -17,6 +17,7 @@
 // caller must never use these rows to build a branded product row. They belong in a used-price band
 // for a category, and nowhere else. The seller's name is never copied: on Marketplace it is usually
 // a private person's.
+import { UY_INTERIOR_ANCHOR_RADIUS_KM } from "../../facebook/anchors";
 import { readMarketplaceSearches, type MarketplaceSearchRead } from "../../facebook/search";
 import { fetchJson } from "../net";
 import type { CategorySpec, RetailListing, RetailSourceResult } from "../types";
@@ -57,13 +58,31 @@ export interface RetailFacebookDepth {
   minutes: number;
 }
 
-/** A category's Marketplace lists: its wordings, then its first wording in each price band. */
-export function fbSearchesFor(spec: CategorySpec): Array<{ query: string; params?: { minPrice: number; maxPrice: number } }> {
+/** One Marketplace list of a category's plan. */
+export interface RetailFacebookSearch {
+  query: string;
+  /** Anchor slug; absent = the run's home ({@link location}). */
+  location?: string;
+  /** Marketplace filters: a price band, or an anchor's radius. */
+  params?: Readonly<Record<string, number>>;
+  /** May end on its first page (a small town within its radius): see classes/facebook/search.ts. */
+  narrow?: boolean;
+}
+
+/**
+ * A category's Marketplace lists: its wordings, then its first wording in each price band, then its
+ * first wording from each interior anchor within the measured radius.
+ */
+export function fbSearchesFor(spec: CategorySpec): RetailFacebookSearch[] {
   const queries = spec.fbQueries ?? [];
-  const banded = queries[0];
+  const first = queries[0];
+  if (!first) return [];
   return [
     ...queries.map((query) => ({ query })),
-    ...(banded ? (spec.fbPriceBands ?? []).map(([minPrice, maxPrice]) => ({ query: banded, params: { minPrice, maxPrice } })) : []),
+    ...(spec.fbPriceBands ?? []).map(([minPrice, maxPrice]) => ({ query: first, params: { minPrice, maxPrice } })),
+    ...(spec.fbAnchors ?? []).map((anchor) => ({
+      query: first, location: anchor, params: { radius: UY_INTERIOR_ANCHOR_RADIUS_KM }, narrow: true,
+    })),
   ];
 }
 
@@ -176,7 +195,9 @@ export async function harvestFacebookMarketplace(
     const budget = options.fast ? RETAIL_FB_BUDGET.fast : { ...RETAIL_FB_BUDGET.daily, ...deep };
     const read: MarketplaceSearchRead = await (options.reader ?? readMarketplaceSearches)({
       owner: "retail",
-      searches: budgeted.map(({ query, params }) => ({ location: location(), query, ...(params ? { params } : {}) })),
+      searches: budgeted.map(({ query, location: anchor, params, narrow }) => ({
+        location: anchor ?? location(), query, ...(params ? { params } : {}), ...(narrow ? { narrow } : {}),
+      })),
       maxScrolls: budget.maxScrolls,
       stagnantRounds: deep ? RETAIL_FB_BUDGET.deepStagnantRounds : RETAIL_FB_BUDGET.stagnantRounds,
       maxDurationMs: budget.minutes * 60_000,
@@ -216,9 +237,10 @@ export async function harvestFacebookMarketplace(
   const byId = new Map<string, RetailListing>();
   let reachable = false;
   let lastError = "";
-  for (const { query, spec, params } of budgeted) {
-    // The bridge takes no filter: a price band would only repeat its wording's search.
-    if (params) continue;
+  for (const { query, spec, params, location: anchor } of budgeted) {
+    // The bridge takes no filter: a price band or an anchor's radius would only repeat its
+    // wording's search.
+    if (params || anchor) continue;
     const url = `${API_BASE}/search?${new URLSearchParams({ q: query, location: location(), limit: String(PER_QUERY) })}`;
     const payload = await fetchJson<FbResponse>(url, { timeoutMs: 120_000, retries: 1, unthrottled: true });
     if (!payload) {

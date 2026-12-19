@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { matchesCategory, specsFor, variantFor } from "../../classes/equipar/classify";
 import { CORTACESPED_BY_KEY, CORTACESPED_CATEGORIES, CORTACESPED_STORE_KEYS } from "../../classes/cortacesped/registry";
+import { UY_INTERIOR_ANCHORS } from "../../classes/facebook/anchors";
+import { fbSearchesFor } from "../../classes/retail/sources/facebook";
 import { retailStores } from "../../classes/retail/stores";
 
 // Every title below is a real one, from MercadoLibre, Sodimac and the garden stores in the first two
@@ -122,5 +124,14 @@ describe("cortacésped stores", () => {
     const stores = retailStores(CORTACESPED_STORE_KEYS);
     expect(stores.map((store) => store.key).sort()).toEqual([...CORTACESPED_STORE_KEYS].sort());
     for (const store of stores) expect(store.enabled).toBe(true);
+  });
+
+  // 2026-12-19: the 171 Marketplace adverts published were all from Montevideo and its edge.
+  it("reads riders and push mowers from every interior anchor too, robots only from Montevideo", () => {
+    const anchorsOf = (key: string) => fbSearchesFor(specs.find((spec) => spec.key === key)!)
+      .filter((search) => search.location).map((search) => search.location);
+    expect(anchorsOf("tractor-cortacesped")).toEqual([...UY_INTERIOR_ANCHORS]);
+    expect(anchorsOf("cortadora-cesped")).toEqual([...UY_INTERIOR_ANCHORS]);
+    expect(anchorsOf("robot-cortacesped")).toEqual([]);
   });
 });

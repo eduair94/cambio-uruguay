@@ -14,6 +14,7 @@
 //
 // Desmalezadoras/bordeadoras are deliberately OUT: they cut edges and tall weeds, not lawns, and ML
 // lists ~5.000 of them — the directory would become a trimmer directory with mowers in it.
+import { UY_INTERIOR_ANCHORS } from "../facebook/anchors";
 import type { EquiparCategory } from "../equipar/types";
 import { BATERIA, ELECTRICA, MANUAL, NAFTA_BY_HP, NAFTA_IMPLIED, NAFTA_STRONG, ZERO_TURN } from "./specs";
 
@@ -168,6 +169,8 @@ export const CORTACESPED_CATEGORIES: EquiparCategory[] = [
       [1, 120_000],
       [120_000, 2_000_000],
     ],
+    // Every other list is anchored on Montevideo; a rider is a country thing (2026-12-19).
+    fbAnchors: UY_INTERIOR_ANCHORS,
   },
   {
     key: "cortadora-cesped",
@@ -215,6 +218,7 @@ export const CORTACESPED_CATEGORIES: EquiparCategory[] = [
       [1, 9_000],
       [9_000, 300_000],
     ],
+    fbAnchors: UY_INTERIOR_ANCHORS,
   },
 ];
 
