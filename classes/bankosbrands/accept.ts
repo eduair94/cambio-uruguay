@@ -29,9 +29,11 @@ export function brandPrompt(brand: BrandCandidate): string {
     `Buscá en la web el comercio uruguayo «${brand.name}».`,
     brand.categories.length ? `Rubro según un catálogo de descuentos bancarios: ${brand.categories.slice(0, 3).join(", ")}.` : "",
     brand.keywords.length ? `Palabras clave del catálogo: ${brand.keywords.slice(0, 8).join(", ")}.` : "",
-    brand.departments.length
-      ? `Tiene ${brand.locations} local(es); zona aproximada: ${brand.departments.slice(0, 3).join(", ")} (Uruguay).`
-      : `Tiene ${brand.locations} local(es) en Uruguay.`,
+    brand.locations < 1
+      ? "Opera en Uruguay; el catálogo no le conoce un local con dirección (puede vender sólo por internet)."
+      : brand.departments.length
+        ? `Tiene ${brand.locations} local(es); zona aproximada: ${brand.departments.slice(0, 3).join(", ")} (Uruguay).`
+        : `Tiene ${brand.locations} local(es) en Uruguay.`,
     "",
     "Contestá SÓLO con un objeto JSON, sin texto antes ni después, con estas claves:",
     '{"found": boolean, "summary": string|null, "description": string|null, "tags": string[], "website": string|null, "instagram": string|null, "confidence": "high"|"medium"|"low"}',

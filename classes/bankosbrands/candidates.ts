@@ -1,5 +1,7 @@
 // Qué marcas preguntar en esta corrida. La lista sale del snapshot que ya escribe
 // `currency-bankos` (APP DB `bankossnapshots`, key "latest"): ninguna llamada extra a Bankos.
+// Desde el 19/12/2026 se suman, detrás, las marcas que sólo publica Tengui (`kinguisnapshots`,
+// job `currency-kingui`): el buscador ya las muestra y tampoco se sabía qué eran.
 import type { MarkersAndBrandsData } from "../bankos/client";
 import type { BrandCandidate, BrandInfoStatus } from "./types";
 
@@ -79,6 +81,89 @@ export function candidatesFromSnapshot(data: Partial<MarkersAndBrandsData> | nul
   return out.sort((a, b) => b.locations - a.locations || a.name.localeCompare(b.name, "es"));
 }
 
+/** Lo que este job lee de una marca del snapshot de Tengui (`kinguisnapshots`). */
+export interface KinguiBrandInput {
+  id?: string | null;
+  name?: string | null;
+  category?: string | null;
+  subcategory?: string | null;
+  subcategories?: Array<string | null> | null;
+  instagram?: string | null;
+  bankosBrandId?: string | null;
+  points?: Array<{ latitude?: number | null; longitude?: number | null }> | null;
+  offers?: Array<{ endsAt?: string | null }> | null;
+}
+
+/** Un snapshot de Tengui más viejo que esto no se usa: es la misma vara con que el app lo descarta. */
+export const KINGUI_MAX_AGE_DAYS = 14;
+
+/** ¿El snapshot de Tengui es lo bastante nuevo como para preguntar por sus marcas? */
+export function kinguiSnapshotUsable(generatedAt: Date | string | null | undefined, now: Date): boolean {
+  const at = generatedAt ? new Date(generatedAt).getTime() : NaN;
+  return Number.isFinite(at) && now.getTime() - at <= KINGUI_MAX_AGE_DAYS * DAY;
+}
+
+/** El día de hoy en Uruguay (AAAA-MM-DD): las vigencias de las ofertas son fechas de acá. */
+export function montevideoDay(now: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Montevideo" }).format(now);
+}
+
+const DAY_STAMP = /^\d{4}-\d{2}-\d{2}/;
+
+/** ¿Le queda a la marca alguna oferta sin vencer? Sin fecha de fin, sigue vigente. */
+function hasLiveOffer(brand: KinguiBrandInput, today: string): boolean {
+  return (brand.offers ?? []).some((offer) => {
+    const end = typeof offer?.endsAt === "string" && DAY_STAMP.test(offer.endsAt) ? offer.endsAt.slice(0, 10) : null;
+    return !end || end >= today;
+  });
+}
+
+/**
+ * Las marcas que SÓLO publica Tengui, de más locales a menos. Una marca que el cruce ya ató a
+ * Bankos (`bankosBrandId`) no entra: su ficha se pide y se guarda con el id de Bankos, una sola
+ * vez. Tampoco entra un id que no sea `kingui-*`, uno que ya esté entre los de Bankos ni una
+ * marca sin ofertas vigentes (el buscador no la muestra).
+ */
+export function candidatesFromKingui(
+  brands: readonly KinguiBrandInput[] | null | undefined,
+  bankosBrandIds: ReadonlySet<string>,
+  today: string
+): BrandCandidate[] {
+  const out: BrandCandidate[] = [];
+  const seen = new Set<string>();
+  for (const brand of brands ?? []) {
+    const brandId = String(brand?.id || "").trim();
+    const name = String(brand?.name || "").trim();
+    if (!brandId.startsWith("kingui-") || !name) continue;
+    if (brand.bankosBrandId || bankosBrandIds.has(brandId) || seen.has(brandId)) continue;
+    if (!hasLiveOffer(brand, today)) continue;
+    seen.add(brandId);
+    const byDept = new Map<string, number>();
+    let located = 0;
+    for (const point of brand.points ?? []) {
+      const lat = Number(point?.latitude);
+      const lng = Number(point?.longitude);
+      if (point?.latitude == null || point?.longitude == null || !Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+      located++;
+      const dept = nearestDepartment(lat, lng);
+      if (dept) byDept.set(dept, (byDept.get(dept) ?? 0) + 1);
+    }
+    const categories = [brand.category, brand.subcategory, ...(brand.subcategories ?? [])]
+      .map((value) => (typeof value === "string" ? value.trim() : ""))
+      .filter((value, index, all) => value && all.indexOf(value) === index);
+    out.push({
+      brandId,
+      name,
+      categories,
+      keywords: [],
+      locations: located,
+      departments: [...byDept.entries()].sort((a, b) => b[1] - a[1]).map(([dept]) => dept),
+      bankosInstagram: typeof brand.instagram === "string" && brand.instagram.trim() ? brand.instagram.trim() : null,
+    });
+  }
+  return out.sort((a, b) => b.locations - a.locations || a.name.localeCompare(b.name, "es"));
+}
+
 export interface StoredState {
   brandId: string;
   status: BrandInfoStatus;
@@ -100,4 +185,20 @@ export function dueCandidates(candidates: BrandCandidate[], stored: StoredState[
   const fresh = candidates.filter((c) => !byId.has(c.brandId));
   const stale = candidates.filter((c) => byId.has(c.brandId) && isDue(byId.get(c.brandId), now));
   return [...fresh, ...stale].slice(0, Math.max(0, max));
+}
+
+/**
+ * Las de Bankos van siempre primero, nuevas y vencidas; lo que sobra del presupuesto de la corrida
+ * es para las marcas que sólo trae la segunda fuente. Así sumar ~1.300 marcas de golpe no atrasa
+ * ni una relectura de las que ya tienen página.
+ */
+export function dueAcrossSources(
+  primary: BrandCandidate[],
+  secondary: BrandCandidate[],
+  stored: StoredState[],
+  now: Date,
+  max: number
+): BrandCandidate[] {
+  const first = dueCandidates(primary, stored, now, max);
+  return [...first, ...dueCandidates(secondary, stored, now, max - first.length)];
 }
