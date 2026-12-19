@@ -1786,6 +1786,10 @@
           "label": "Descuento de IVA con tarjeta"
         },
         {
+          "to": "/descuentos-tarjetas-extranjeras-uruguay",
+          "label": "Descuentos con tarjeta extranjera"
+        },
+        {
           "to": "/pagar-cuentas-con-tarjeta",
           "label": "Pagar cuentas con tarjeta"
         },

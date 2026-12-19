@@ -1911,6 +1911,7 @@
     "mejoresBancos": "Parimad pangad (tasemete nimekiri)",
     "descuentosTarjeta": "Kaardi allahindluste kaart",
     "descuentoIvaTarjeta": "Käibemaksusoodustus kaardiga maksmisel",
+    "descuentosTarjetaExtranjera": "Soodustused välismaise kaardiga",
     "bancoMasDescuentos": "Millisel pangal on kõige rohkem allahindlusi?",
     "appsBeneficios": "Lojaalsusprogrammid",
     "alternativaBankos": "Bankose alternatiiv",

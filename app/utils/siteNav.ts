@@ -667,6 +667,28 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // Lo que consigue acá una tarjeta emitida FUERA de Uruguay: el IVA cero de temporada a no
+        // residentes (por decreto) y los descuentos que un banco les da a sus clientes de otros
+        // países. Aparte del mapa, que pregunta por tarjetas uruguayas. La lista de comercios sale
+        // del snapshot diario de Tengui, por eso `fresh`.
+        to: '/descuentos-tarjetas-extranjeras-uruguay',
+        labelKey: 'nav.descuentosTarjetaExtranjera',
+        icon: 'mdi-earth',
+        priority: 0.7,
+        changefreq: 'weekly',
+        fresh: true,
+        keywords: [
+          'descuentos tarjeta extranjera uruguay',
+          'iva cero tarjeta extranjera',
+          'iva cero no residentes uruguay',
+          'descuento restaurantes uruguay turistas',
+          'tarjeta de credito argentina en uruguay',
+          'scotiabank beneficios internacionales uruguay',
+          'beneficios scotiabank chile peru mexico en uruguay',
+          'decreto 271/026 iva',
+        ],
+      },
+      {
         to: '/que-banco-tiene-mas-descuentos-uruguay',
         labelKey: 'nav.bancoMasDescuentos',
         icon: 'mdi-chart-bar',

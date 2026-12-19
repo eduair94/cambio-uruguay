@@ -57,9 +57,22 @@ describe('resolveIvaStatus — seasonal full exemption', () => {
     expect(resolveIvaStatus(d('2026-06-21')).seasonalWindow).toBeNull()
   })
 
+  it('is active inside the 2026/2027 window of Decreto 271/026, boundaries included', () => {
+    const s = resolveIvaStatus(d('2026-12-19'))
+    expect(s.seasonalActive).toBe(true)
+    expect(s.seasonalWindow).toEqual({ start: '2026-11-15', end: '2027-04-30', decree: '271/026' })
+    expect(resolveIvaStatus(d('2026-11-15')).seasonalActive).toBe(true)
+    expect(resolveIvaStatus(d('2027-04-30')).seasonalActive).toBe(true)
+  })
+
+  it('is inactive between the two windows and after the last one', () => {
+    expect(resolveIvaStatus(d('2026-11-14')).seasonalActive).toBe(false)
+    expect(resolveIvaStatus(d('2027-05-01')).seasonalActive).toBe(false)
+  })
+
   it('is inactive next summer until a new window is encoded', () => {
-    // Dec 2026 has no encoded window yet -> not active (watchdog should flag it).
-    expect(resolveIvaStatus(d('2026-12-01')).seasonalActive).toBe(false)
+    // Dec 2027 has no encoded window yet -> not active (watchdog should flag it).
+    expect(resolveIvaStatus(d('2027-12-01')).seasonalActive).toBe(false)
   })
 })
 
@@ -97,13 +110,15 @@ describe('getReverifyState', () => {
   })
 
   it('flags the unconfirmed next summer once the calendar reaches October', () => {
-    const r = getReverifyState(d('2026-10-15'), '2026-06-21')
+    const r = getReverifyState(d('2027-10-15'), '2027-06-21')
     expect(r.needsReverify).toBe(true)
-    expect(r.reasons.join(' ')).toMatch(/Summer 2026\/2027/)
+    expect(r.reasons.join(' ')).toMatch(/Summer 2027\/2028/)
   })
 
   it('flags an unconfirmed summer in December', () => {
-    expect(getReverifyState(d('2026-12-01'), '2026-06-21').needsReverify).toBe(true)
+    const r = getReverifyState(d('2027-12-01'), '2027-10-01')
+    expect(r.needsReverify).toBe(true)
+    expect(r.reasons.join(' ')).toMatch(/Summer 2027\/2028/)
   })
 
   it('flags stale facts independently of the season', () => {
@@ -115,7 +130,11 @@ describe('getReverifyState', () => {
   })
 
   it('clears once the next window is encoded (rules-driven)', () => {
-    // Sanity: the encoded rules currently contain exactly one window.
-    expect(IVA_RULES.seasonalWindows).toHaveLength(1)
+    // Summer 2026/2027 is encoded (Decreto 271/026): with fresh facts nothing is pending.
+    expect(IVA_RULES.seasonalWindows).toHaveLength(2)
+    expect(getReverifyState(d('2026-12-19'), '2026-12-19')).toEqual({
+      needsReverify: false,
+      reasons: [],
+    })
   })
 })

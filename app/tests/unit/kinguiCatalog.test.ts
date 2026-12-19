@@ -153,3 +153,47 @@ describe('getKinguiSource', () => {
     expect(later.data).toBeNull()
   })
 })
+
+// El bloque de tarjetas del exterior viaja crudo, con el mismo reloj que el resto del snapshot.
+describe('el bloque de tarjetas emitidas en el exterior', () => {
+  const FOREIGN = { productos: [{ id: 'scotia-extranjera' }], comercios: [{ id: 'm1' }] }
+  const withForeign = (generatedAt: Date) => {
+    const base = doc(generatedAt)
+    return { ...base, data: { ...base.data, foreignProducts: FOREIGN } }
+  }
+
+  it('se pide en la proyección y se devuelve como lo guardó el job', async () => {
+    findOne.mockReturnValue(answers(withForeign(daysAgo(0.3))))
+    const source = await (await load()).getKinguiSource()
+    expect(findOne.mock.calls[0]![1]['data.foreignProducts']).toBe(1)
+    expect(source.foreign).toEqual(FOREIGN)
+  })
+
+  it('un snapshot sin el bloque lo deja en null, sin romper el resto', async () => {
+    findOne.mockReturnValue(answers(doc(daysAgo(0.3))))
+    const source = await (await load()).getKinguiSource()
+    expect(source.state).toBe('ok')
+    expect(source.foreign).toBeNull()
+  })
+
+  it('vence junto con el snapshot, también cuando envejece sin poder releerse', async () => {
+    findOne.mockReturnValue(answers(withForeign(daysAgo(20))))
+    expect((await (await load()).getKinguiSource()).foreign).toBeNull()
+
+    findOne.mockReturnValue(answers(withForeign(daysAgo(13.5))))
+    const { getKinguiSource } = await load()
+    expect((await getKinguiSource()).foreign).toEqual(FOREIGN)
+    findOne.mockReturnValue(fails())
+    vi.setSystemTime(NOW + 86_400_000)
+    expect((await getKinguiSource()).foreign).toBeNull()
+  })
+
+  it('la base deja de contestar: se sigue sirviendo el último bloque bueno', async () => {
+    findOne.mockReturnValue(answers(withForeign(daysAgo(0.3))))
+    const { getKinguiSource } = await load()
+    await getKinguiSource()
+    findOne.mockReturnValue(fails())
+    vi.setSystemTime(NOW + 3_600_000)
+    expect((await getKinguiSource()).foreign).toEqual(FOREIGN)
+  })
+})

@@ -1911,6 +1911,7 @@
     "mejoresBancos": "Parhaat pankit (tasolista)",
     "descuentosTarjeta": "Korttialennukset kartta",
     "descuentoIvaTarjeta": "ALV-alennus kortilla maksettaessa",
+    "descuentosTarjetaExtranjera": "Alennukset ulkomaisella kortilla",
     "bancoMasDescuentos": "Millä pankilla on eniten alennuksia?",
     "appsBeneficios": "Kanta-asiakasohjelmat",
     "alternativaBankos": "Bankosin vaihtoehto",

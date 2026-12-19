@@ -2029,6 +2029,12 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/descuento-de-iva-con-tarjeta-uruguay',
       },
       {
+        label: 'Descuentos con tarjeta extranjera',
+        description:
+          'IVA cero de temporada para no residentes y los descuentos de bancos de afuera.',
+        to: '/descuentos-tarjetas-extranjeras-uruguay',
+      },
+      {
         label: 'Pagar cuentas con tarjeta',
         description: 'UTE, OSE, Antel y la patente por Totalnet, y quién paga la comisión.',
         to: '/pagar-cuentas-con-tarjeta',

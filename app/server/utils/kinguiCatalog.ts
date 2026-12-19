@@ -12,6 +12,11 @@ export interface KinguiSource {
   data: KinguiData | null
   state: KinguiSourceState
   generatedAt: string | null
+  /**
+   * El bloque de tarjetas emitidas en el exterior, crudo como lo guarda el job. No entra en la
+   * fusión con Bankos: lo normaliza `utils/foreignCards.ts` para su propia página.
+   */
+  foreign?: unknown
 }
 
 export const KINGUI_STALE_AFTER_DAYS = 3
@@ -44,6 +49,7 @@ async function read(): Promise<KinguiSource> {
       _id: 0,
       generatedAt: 1,
       'data.products': 1,
+      'data.foreignProducts': 1,
       'data.brands.id': 1,
       'data.brands.name': 1,
       'data.brands.description': 1,
@@ -74,6 +80,7 @@ async function read(): Promise<KinguiSource> {
     data: usable ? { brands: doc.data.brands, products: doc.data.products ?? [] } : null,
     state,
     generatedAt,
+    foreign: usable ? (doc.data.foreignProducts ?? null) : null,
   }
 }
 
@@ -92,7 +99,10 @@ export async function getKinguiSource(): Promise<KinguiSource> {
       const source: KinguiSource = previous?.data
         ? { ...previous, state: kinguiStateFor(previous.generatedAt, Date.now()) }
         : { data: null, state: 'error', generatedAt: null }
-      if (source.state === 'expired') source.data = null
+      if (source.state === 'expired') {
+        source.data = null
+        source.foreign = null
+      }
       cache = { source, until: Date.now() + RETRY_MS }
       return source
     })
