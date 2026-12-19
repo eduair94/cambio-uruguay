@@ -125,21 +125,22 @@
           </h3>
           <VCard v-for="tier in group.tiers" :key="tier.text" variant="outlined" class="mb-2 pa-3">
             <p class="tier-text mb-2">“{{ tier.text }}”</p>
-            <div class="d-flex flex-wrap ga-2">
-              <VChip
-                size="x-small"
-                variant="tonal"
-                :color="tier.kind === 'credit' ? 'primary' : undefined"
-              >
-                {{ tier.kind === 'credit' ? 'crédito' : 'débito' }}
-              </VChip>
-              <VChip size="x-small" variant="tonal">
-                {{ fmt(tier.brands) }} marca{{ tier.brands === 1 ? '' : 's' }}
-              </VChip>
-              <VChip size="x-small" variant="tonal">
-                {{ fmt(tier.locations) }} local{{ tier.locations === 1 ? '' : 'es' }}
-              </VChip>
-            </div>
+            <!-- Texto y no fichas: eran tres VChip tonales sin acción, y en Clarity la gente
+                 los tocaba buscando los locales (19/12/2026, heladerías: diez toques seguidos
+                 sobre «N locales» y se fue). El enlace los lleva al mapa con ese emisor, ese
+                 tipo de tarjeta y este rubro ya elegidos. -->
+            <p class="text-body-2 text-medium-emphasis mb-0">
+              {{ tier.kind === 'credit' ? 'Crédito' : 'Débito' }} · {{ fmt(tier.brands) }} marca{{
+                tier.brands === 1 ? '' : 's'
+              }}
+              · {{ fmt(tier.locations) }} local{{ tier.locations === 1 ? '' : 'es' }}
+              <template v-if="group.mapTo">
+                ·
+                <NuxtLink :to="tierMapLink(group.bankId, tier.kind)" class="cu-link">
+                  Ver los locales en el mapa
+                </NuxtLink>
+              </template>
+            </p>
           </VCard>
         </div>
       </section>
@@ -239,7 +240,7 @@
 import { computed } from 'vue'
 import BrandDiscountTable from '~/components/bankos/BrandDiscountTable.vue'
 import { bankosBrandUrl } from '~/utils/bankosSeo'
-import { BANKOS_BANK_BY_ID } from '~/utils/bankos'
+import { BANKOS_BANK_BY_ID, bankosMapPath } from '~/utils/bankos'
 import type { BankSlice, OfferTier } from '~/utils/bankosBrands'
 import type { BrandTableRow } from '~/utils/bankosBrandTable'
 import {
@@ -313,6 +314,8 @@ const tiersByBank = computed(() => {
         bankName: bank.bankName,
         color: bank.color,
         to: bankPage ? localePath(`/descuentos-con-tarjeta-uruguay/${bankPage.slug}`) : '',
+        // Sólo los emisores que el mapa sabe preseleccionar (`?banco=` valida contra la lista).
+        mapTo: Boolean(BANKOS_BANK_BY_ID[bank.bankId]),
         tiers: tiers.filter(t => t.bankId === bank.bankId),
       }
     })
@@ -334,6 +337,10 @@ const bankPages = computed(() =>
 const mapLink = computed(() =>
   localePath(`/descuentos-con-tarjeta-uruguay?categoria=${encodeURIComponent(category)}`)
 )
+
+/** El mapa con un emisor, su tipo de tarjeta y este rubro ya elegidos. */
+const tierMapLink = (bankId: string, kind: OfferTier['kind']) =>
+  localePath(bankosMapPath(bankId, kind, category))
 
 const faqItems = computed<FaqItem[]>(() => [...(page.value?.faq ?? []), ...BANKOS_SHARED_FAQ])
 

@@ -340,13 +340,20 @@ export function bankosBankName(bankId: string): string {
  *
  * `type` acota a crédito o débito (la página de crédito no debería preseleccionar el débito del
  * mismo banco). Si el banco no tiene ese tipo en el catálogo se cae al banco completo, que es lo
- * que el mapa sabe resolver.
+ * que el mapa sabe resolver. `category` (opcional) deja el mapa filtrado en ese rubro.
  */
-export function bankosMapPath(bankId: string, type?: BankosCard['type']): string {
+export function bankosMapPath(
+  bankId: string,
+  type?: BankosCard['type'],
+  category?: string
+): string {
   const base = '/descuentos-con-tarjeta-uruguay'
   const hasType = type && BANKOS_CARDS.some(c => c.bankId === bankId && c.type === type)
-  if (!hasType) return `${base}?banco=${bankId}`
-  return `${base}?banco=${bankId}&tipo=${type === 'credit' ? 'credito' : 'debito'}`
+  const tipo = hasType ? `&tipo=${type === 'credit' ? 'credito' : 'debito'}` : ''
+  // `categoria` es el rubro tal como lo nombra Bankos ("Heladerías"): el mapa lo lee igual que
+  // el enlace de la página de rubro y deja el mapa en ese rubro con las tarjetas ya elegidas.
+  const categoria = category ? `&categoria=${encodeURIComponent(category)}` : ''
+  return `${base}?banco=${bankId}${tipo}${categoria}`
 }
 
 /**

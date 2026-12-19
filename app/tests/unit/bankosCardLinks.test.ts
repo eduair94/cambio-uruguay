@@ -70,6 +70,16 @@ describe('cross-links entre las páginas de tarjetas y el mapa de descuentos', (
     expect(bankosMapPath('itau')).toBe('/descuentos-con-tarjeta-uruguay?banco=itau')
   })
 
+  it('suma el rubro al deep link (las tarjetas de emisor de la página de rubro)', () => {
+    expect(bankosMapPath('brou', 'credit', 'Heladerías')).toBe(
+      '/descuentos-con-tarjeta-uruguay?banco=brou&tipo=credito&categoria=Helader%C3%ADas'
+    )
+    // Sin ese tipo en el catálogo, el rubro se conserva igual.
+    expect(bankosMapPath('prex', 'credit', 'Farmacias')).toBe(
+      '/descuentos-con-tarjeta-uruguay?banco=prex&categoria=Farmacias'
+    )
+  })
+
   it('cae al banco entero cuando ese banco no tiene ese tipo (mapa vacío evitado)', () => {
     // Prex sólo tiene tarjeta prepaga en el catálogo: pedirle crédito no debe apagar el mapa.
     expect(bankosMapPath('prex', 'credit')).toBe('/descuentos-con-tarjeta-uruguay?banco=prex')
