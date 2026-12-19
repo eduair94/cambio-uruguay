@@ -48,6 +48,8 @@ export interface IdentifyInput {
   source: string;
   /** La categoría del aviso; sin ella, monopatín (el único catálogo hasta el 4/11/2026). */
   category?: string | null;
+  /** Nuevo o usado: un usado se identifica sólo por su título (ver `identifyModel`). */
+  condition?: "new" | "used" | null;
 }
 
 const MAX_TOKENS = 3;
@@ -274,7 +276,15 @@ export function identifyModel(input: IdentifyInput): ModelIdentity | null {
   const fromTitle = match
     ? modelTokens(title.slice(match.index + match[0].length), allBrandWords, input.category)
     : [];
-  const fromFicha = input.fichaModel ? modelTokens(input.fichaModel, allBrandWords, input.category) : [];
+  // Un USADO se identifica por su título (19/12/2026). La ficha de un aviso usado de ML la completa un
+  // particular eligiendo marca y modelo en el formulario, y no hay quién la corrija: "Bicicleta
+  // Eléctrica Plegable", de 22 kg y con 48 Ah declarados, entró a la página de la Snake F500 2027 y la
+  // mediana baja de sus dos fichas publicó 25 km de autonomía donde el fabricante dice 50 (lo reportó
+  // la tienda). Medido ese día: de 658 avisos con modelo, 12 lo tenían sólo por la ficha y éste era el
+  // único usado. Un usado con el modelo en el título sigue entrando, y el catálogo `/p/MLU…` de ML lo
+  // sigue uniendo (`unifyByCatalog`), porque ahí lo dice ML y no el vendedor.
+  const fichaModel = input.condition === "used" ? null : input.fichaModel;
+  const fromFicha = fichaModel ? modelTokens(fichaModel, allBrandWords, input.category) : [];
 
   let tokens = fromTitle;
   if (!tokens.length) tokens = fromFicha;

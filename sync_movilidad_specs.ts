@@ -46,7 +46,7 @@ import {
   type MovilidadModelDoc,
 } from "./classes/movilidad/models/build";
 import { claimedElsewhere, modelCategoryFilter } from "./classes/movilidad/models/category";
-import { modelsRetireWrite, modelsWrites } from "./classes/movilidad/models/write";
+import { modelsRetiredRefreshWrites, modelsRetireWrite, modelsWrites } from "./classes/movilidad/models/write";
 import type { EquiparListingRow } from "./classes/equipar/listings";
 import { sleep } from "./classes/rentals/net";
 
@@ -109,6 +109,8 @@ const toSnapshotRow = (row: ListingDoc, modelSlug: string | null): SnapshotRow =
 interface CategoryRun {
   category: MovilidadSpecCategory;
   models: MovilidadModelDoc[];
+  /** Los modelos con un solo aviso: no se publican, sólo refrescan su página si ya estaba retirada. */
+  singles: MovilidadModelDoc[];
   thin: boolean;
   fresh: number;
   /** El modelo de cada aviso, o null: si la corrida es flaca, el que ya tenía guardado. */
@@ -231,6 +233,7 @@ export async function main(): Promise<void> {
     runs.push({
       category,
       models,
+      singles: built.singles,
       thin,
       fresh,
       dropped: taken.size,
@@ -296,6 +299,8 @@ export async function main(): Promise<void> {
             modelCutoff,
             modelCategoryFilter(run.category)
           ),
+          // Después del retiro: una página que esta corrida acaba de retirar también se refresca.
+          ...modelsRetiredRefreshWrites(run.singles, modelCategoryFilter(run.category)),
         ] as any,
         { ordered: true }
       );

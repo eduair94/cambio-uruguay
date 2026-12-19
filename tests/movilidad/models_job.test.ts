@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildModels, type ModelRow } from "../../classes/movilidad/models/build";
-import { modelsRetireWrite, modelsWrites } from "../../classes/movilidad/models/write";
+import { modelsRetiredRefreshWrites, modelsRetireWrite, modelsWrites } from "../../classes/movilidad/models/write";
 
 const NOW = "2026-11-04T06:01:00.000Z";
 let seq = 0;
@@ -55,6 +55,16 @@ describe("modelos que la corrida ya no arma", () => {
       lastSeen: { $gte: "2026-10-28" },
     });
     expect(op.updateMany.update).toEqual({ $set: { retired: true, indexable: false } });
+  });
+
+  it("una página retirada se refresca con el aviso que queda, sin crearla ni estirarle la vida", () => {
+    const { singles } = buildModels([row({ priceUyu: 30000 })], "2026-11-04", NOW);
+    const [op] = modelsRetiredRefreshWrites(singles, { category: "bicicleta-electrica" });
+    expect(op!.updateOne.filter).toEqual({ category: "bicicleta-electrica", slug: "xiaomi-6-pro", retired: true });
+    expect("upsert" in op!.updateOne).toBe(false);
+    const set = op!.updateOne.update.$set as Record<string, unknown>;
+    expect(set).toMatchObject({ retired: true, indexable: false, listings: 1 });
+    expect(["lastSeen", "firstSeen", "history"].filter((field) => field in set)).toEqual([]);
   });
 
   it("un modelo que vuelve a armarse deja de estar retirado", () => {

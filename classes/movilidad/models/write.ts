@@ -32,3 +32,20 @@ export function modelsWrites(models: MovilidadModelDoc[], prevHistory: Map<strin
     },
   }));
 }
+
+/**
+ * Los modelos que esta corrida arma con UN solo aviso no se publican, pero si su página ya existe
+ * (retirada por `modelsRetireWrite`) se le refrescan los avisos, las bandas y la ficha con lo que queda
+ * (19/12/2026): sin esto, un aviso que dejaba de pertenecer al modelo seguía 7 días en su ficha de
+ * consenso — la Snake F500 decía 25 km por la ficha de otra bici. Nunca crea un documento y no toca
+ * `lastSeen`, `firstSeen` ni la serie: la página sigue venciendo a los 7 días de la última vez que el
+ * modelo se publicó.
+ */
+export function modelsRetiredRefreshWrites(singles: MovilidadModelDoc[], scope: Record<string, unknown> = {}) {
+  return singles.map(({ lastSeen: _lastSeen, firstSeen: _firstSeen, history: _history, ...doc }) => ({
+    updateOne: {
+      filter: { ...scope, slug: doc.slug, retired: true },
+      update: { $set: { ...doc, retired: true, indexable: false } },
+    },
+  }));
+}

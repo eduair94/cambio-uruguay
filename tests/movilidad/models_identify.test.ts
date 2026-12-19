@@ -83,6 +83,18 @@ describe("identifyModel", () => {
     );
   });
 
+  it("un usado se identifica por su título: la ficha que llena el particular no le pone modelo", () => {
+    // Reportado por la tienda el 19/12/2026: este aviso usado, de otra bici, bajaba la autonomía de la F500.
+    const used = (title: string, fichaModel: string): IdentifyInput => ({
+      ...ml(title, "Snake", fichaModel),
+      category: "bicicleta-electrica",
+      condition: "used",
+    });
+    expect(key(used("Bicicleta Eléctrica Plegable", "F500"))).toBe(null);
+    expect(key(used("Bicicleta Electrica Snake F500 2027 Usada", "F500"))).toBe("snake-f500");
+    expect(key({ ...used("Bicicleta Eléctrica Plegable", "F500"), condition: "new" })).toBe("snake-f500");
+  });
+
   it("la ficha limpia el ruido del título, pero nunca le saca la gama", () => {
     expect(key(ml("Monopatin Electrico Enxuta 45 Meenx552n Negro Mate Plegable", "Enxuta", "MEENX552N"))).toBe(
       "enxuta-meenx552n"
