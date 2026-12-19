@@ -100,7 +100,8 @@ test('the row and the map bubble carry the bank cap and end date, and only where
   await expect(row(page, 'Parrilla del Este').locator('.bank-terms')).toHaveCount(0)
 
   // El globo cita la frase del banco y enlaza la página donde la publica.
-  await row(page, 'Café del Centro').click()
+  // En el nombre: el centro de la fila cae sobre el enlace a la página del local.
+  await row(page, 'Café del Centro').locator('.comercio-name').click()
   const bubble = page.locator('.leaflet-popup-content')
   await expect(bubble).toContainText(CAP_TEXT, { timeout: 20_000 })
   await expect(bubble).toContainText(`Vigente hasta el 30 de junio de ${NEXT_YEAR}`)

@@ -768,7 +768,10 @@ function renderMarkers() {
       title: label,
       alt: label,
     })
-    if (props.popups) m.bindPopup(popup(b))
+    // El contenido se arma al ABRIR el globo, no al dibujar el pin: lo que la página aprende
+    // después (el tope que publica el banco, pedido aparte) sale en el globo sin redibujar los
+    // pines, y miles de pines no arman un HTML que casi nadie abre.
+    if (props.popups) m.bindPopup(() => popup(b))
     m.on('click', () => emit('marker-click', b))
     m.on('mouseover', () => emit('marker-hover', b.id))
     m.on('mouseout', () => emit('marker-hover', null))
