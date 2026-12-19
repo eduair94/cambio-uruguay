@@ -111,34 +111,71 @@ async function fetchSnapshot(): Promise<RawCatalog> {
   }
 }
 
-/**
- * The whole-country catalog (all banks), memoised for {@link TTL_MS}. Live first; on any live
- * failure (Render cold-start, timeout, outage) it serves the backend snapshot instead.
- */
-export async function getRawCatalog(): Promise<{
-  catalog: RawCatalog
-  source: 'live' | 'snapshot' | 'cache'
-}> {
-  if (cache && Date.now() - cache.ts < TTL_MS) {
-    return { catalog: cache.catalog, source: 'cache' }
-  }
+/** Con Bankos caído se vuelve a probar la API viva a los 5 minutos, no a los 30. */
+const RETRY_MS = 5 * 60 * 1000
+let refreshing: Promise<{ catalog: RawCatalog; source: 'live' | 'snapshot' }> | null = null
+
+/** Deja `catalog` en la caché como si se hubiera leído hace (TTL − `validFor`). */
+function remember(catalog: RawCatalog, validFor: number): void {
+  cache = { catalog, ts: Date.now() - (TTL_MS - validFor) }
+}
+
+const isNewer = (candidate: RawCatalog, held: RawCatalog): boolean =>
+  Date.parse(candidate.generatedAt ?? '') > Date.parse(held.generatedAt ?? '')
+
+async function pull(): Promise<{ catalog: RawCatalog; source: 'live' | 'snapshot' }> {
   try {
     const catalog = await fetchLive()
-    cache = { catalog, ts: Date.now() }
+    remember(catalog, TTL_MS)
     return { catalog, source: 'live' }
   } catch (liveErr) {
     try {
-      const catalog = await fetchSnapshot()
-      // Cache the snapshot too, but briefly, so we retry live sooner than 30 min.
-      cache = { catalog, ts: Date.now() - (TTL_MS - 5 * 60 * 1000) }
+      const snapshot = await fetchSnapshot()
+      // Lo que ya está en memoria se queda si el respaldo no es más nuevo: el mismo respaldo
+      // conserva SU objeto (de él cuelgan la fusión y los índices, y rehacerlos cada 5 minutos no
+      // cambia nada), y una lectura viva de hace media hora vale más que el respaldo de ayer.
+      const held = cache?.catalog
+      const catalog = held && !isNewer(snapshot, held) ? held : snapshot
+      remember(catalog, RETRY_MS)
       return { catalog, source: 'snapshot' }
     } catch (snapErr) {
+      // Con un catálogo en memoria, se sigue sirviendo ése y se reintenta recién en 5 minutos.
+      if (cache) remember(cache.catalog, RETRY_MS)
       throw new Error(
         `Bankos unavailable: live failed (${(liveErr as Error).message}) and no snapshot (${(snapErr as Error).message})`,
         { cause: snapErr }
       )
     }
   }
+}
+
+/** Una sola lectura en curso por proceso: quien llega mientras tanto espera la misma. */
+function refresh(): Promise<{ catalog: RawCatalog; source: 'live' | 'snapshot' }> {
+  refreshing ??= pull().finally(() => {
+    refreshing = null
+  })
+  return refreshing
+}
+
+/**
+ * The whole-country catalog (all banks), memoised for {@link TTL_MS}. Live first; on any live
+ * failure (Render cold-start, timeout, outage) it serves the backend snapshot instead.
+ *
+ * Nobody pulls it twice at once, and nobody waits for a renewal: with a catalog in memory an
+ * expired cache is served as it is while ONE pull runs behind. Without that, every request that
+ * arrived during a pull did its own (a ~1.9 MB payload each, plus its own merge and indexes).
+ */
+export async function getRawCatalog(): Promise<{
+  catalog: RawCatalog
+  source: 'live' | 'snapshot' | 'cache'
+}> {
+  if (!cache) return refresh()
+  if (Date.now() - cache.ts >= TTL_MS && !refreshing) {
+    refresh().catch(error => {
+      console.warn('Bankos: no se pudo renovar el catálogo:', (error as Error)?.message)
+    })
+  }
+  return { catalog: cache.catalog, source: 'cache' }
 }
 
 /** Hoy en Montevideo, AAAA-MM-DD: contra esto se decide si una oferta con fecha sigue vigente. */
