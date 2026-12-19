@@ -2,7 +2,8 @@ import type { Browser } from "puppeteer-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { scrollFacebookList } from "../../classes/facebook/browser";
 import { FB_VEHICLES_CATEGORY } from "../../classes/autos/sources/facebook";
-import { FB_MODEL_LISTS, FB_MOTO_QUERIES, FB_VEHICLE_LISTS, readFacebookVehicles } from "../../classes/autos/sources/facebookBrowser";
+import { FB_INTERIOR_LISTS, FB_MODEL_LISTS, FB_MOTO_QUERIES, FB_VEHICLE_LISTS, readFacebookVehicles } from "../../classes/autos/sources/facebookBrowser";
+import { UY_INTERIOR_ANCHORS } from "../../classes/facebook/anchors";
 import { marketplaceListUrl } from "../../classes/facebook/search";
 
 vi.mock("../../classes/facebook/browser", async importOriginal => ({
@@ -163,6 +164,33 @@ describe("readFacebookVehicles", () => {
     });
     expect(read.cards).toHaveLength(60);
     expect(read).toMatchObject({ lists: 2, stalled: 0 });
+  });
+
+  it("reads every other department capital as a town, within the measured radius", () => {
+    const national = new Set(FB_VEHICLE_LISTS.map(list => list.location));
+    expect(FB_INTERIOR_LISTS.map(list => list.location)).toEqual(
+      UY_INTERIOR_ANCHORS.filter(location => location !== "canelones" && !national.has(location)),
+    );
+    expect(FB_INTERIOR_LISTS).toHaveLength(7);
+    for (const list of FB_INTERIOR_LISTS) {
+      expect(list).toMatchObject({ query: "auto", narrow: true });
+      expect(list.category).toBeUndefined();
+      expect(marketplaceListUrl(list)).toBe(`https://www.facebook.com/marketplace/${list.location}/search?query=auto&radius=40`);
+    }
+  });
+
+  it("a small town's list that ends on its first page is not the throttle", async () => {
+    vi.mocked(scrollFacebookList)
+      .mockImplementationOnce(list(ids(0, 24, 1), ids(24, 24, 2)))
+      .mockImplementationOnce(list(ids(100, 24, 1)))
+      .mockImplementationOnce(list(ids(200, 24, 1)))
+      .mockImplementationOnce(list(ids(300, 24, 1), ids(324, 10, 1)));
+    const read = await readFacebookVehicles({
+      ...base, feed: { maxScrolls: 150, stagnantRounds: 8 }, lists: FB_INTERIOR_LISTS.slice(0, 2),
+      list: { maxScrolls: 40, stagnantRounds: 6 }, queries: ["toyota"],
+    });
+    // Two full first pages that never grew, in a row: from two small towns, the brand still loads.
+    expect(read).toMatchObject({ lists: 4, stalled: 0, note: null });
   });
 
   it("splits the vehicles by price and reads the interior from its own anchors", () => {

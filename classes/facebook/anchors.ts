@@ -12,6 +12,11 @@
  * florida, minas and, with a radius, ciudad-de-la-costa. Small towns can end on their first page,
  * so a list read from one of these is `narrow`.
  *
+ * Read by rentals (the category), and since 2026-12-19 as text searches by the lawn mowers, autos
+ * (the capitals its national slices leave out), computadoras, equipar (heladera, lavarropas, cocina)
+ * and movilidad. A text search within the radius answers the town; the vehicles CATEGORY within one
+ * was measured to answer mostly Montevideo (classes/autos/sources/facebookBrowser.ts).
+ *
  * The radius stays at the measured 40 km: Colonia is ~50 km from Buenos Aires and Rivera is one
  * street from Santana do Livramento, and a wider radius was never measured against that.
  */

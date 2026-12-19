@@ -64,6 +64,11 @@ toallas, cortina, limpieza, tacho) llevaban días sin una sola búsqueda de Mark
 avisos usados de Facebook. Tres cambios:
 
 - La diaria lee el plan entero (tope 26 → 60, reloj de Marketplace de retail 25 → 40 min).
+  Desde el 19/12/2026 el tope es el largo del plan (nunca menos de 60) y el reloj 100 min: heladera,
+  lavarropas y cocina se buscan además desde las 12 capitales del interior con radio de 40 km
+  (`fbAnchors`, `classes/facebook/anchors.ts`), 36 búsquedas más; ese día el 76 % de los avisos de
+  Facebook eran de Montevideo o Canelones. La horaria sigue en 13, así que cada búsqueda vuelve cada
+  ~7 h y no cada 4.
 - La horaria sigue en 13, pero **rota**: cada hora arranca en otro tramo (`fbRotation` = hora UTC,
   el plan empieza en `hora × 13`), así que cada búsqueda vuelve cada ~4 horas.
 - Marketplace sólo alimenta la banda de usados, así que el plan pone primero las categorías que

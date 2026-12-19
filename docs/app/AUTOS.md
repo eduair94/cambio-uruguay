@@ -127,6 +127,17 @@ sólo para candidatas a oportunidad.
   Las anclas del interior traen sobre todo autos del interior; la partición por precio funciona aunque
   el monto de Facebook diga "UYU" con dólares adentro, porque parte el ranking por el número que
   Facebook guarda.
+- **Las capitales del interior como pueblo (desde 2026-12-19, sólo la diaria):** las cuatro anclas de
+  arriba van sin radio, así que cada una es un corte nacional y no la ciudad; las demás capitales no
+  tenían lista propia, y el 19/12 el 72 % de las tarjetas de los últimos tres días eran de Montevideo
+  o Canelones, donde vive el 55 % de la gente. Siete listas (`FB_INTERIOR_LISTS`: Tacuarembó,
+  Paysandú, Rocha, San José, Durazno, Treinta y Tres, Artigas) buscan «auto» desde cada capital con
+  el radio que midió alquileres (40 km, `classes/facebook/anchors.ts`). **Búsqueda de texto y no la
+  categoría**, porque la categoría con radio volvía Montevideo (arriba) y una búsqueda con radio
+  vuelve el pueblo (cortadoras, el mismo día). Canelones queda afuera: a 40 km es el borde de
+  Montevideo. Van después de los modelos y antes de las marcas, y son `narrow`: una lista de pueblo
+  que termina en su primera página **no cuenta como frenada** (el lector de autos no lo respetaba, y
+  dos seguidas habrían cortado la corrida como si Facebook la estuviera frenando).
 - **Búsquedas por modelo (desde 2026-10-14, sólo la diaria):** el vendedor titula "Gol g5 2011",
   "Onix 2021", "Kwid 2019" — sin la marca que buscan las búsquedas por marca — y las listas profundas
   se cortan antes de llegar a ellos. Once búsquedas (`FB_MODEL_LISTS`), después de las listas
