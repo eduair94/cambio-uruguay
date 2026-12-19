@@ -65,6 +65,15 @@ describe("research.json", () => {
     expect(researchErrors("2360", { ratesSource: "none", status: "operating", checkedAt: "2026-12-11" })).toEqual([]);
   });
 
+  it("un pin a mano tiene que caer en Uruguay, con fuente y fecha", () => {
+    const base = { ratesSource: "none", status: "operating", checkedAt: "2026-12-19" };
+    const pin = { lat: -30.4, lng: -56.46, source: "https://www.google.com/maps/place/X", checkedAt: "2026-12-19" };
+    expect(researchErrors("2550", { ...base, pins: { "1": pin } })).toEqual([]);
+    expect(researchErrors("2550", { ...base, pins: { "1": { ...pin, lat: -56.46, lng: -30.4 } } })).toHaveLength(1);
+    expect(researchErrors("2550", { ...base, pins: { "1": { ...pin, source: "" } } })).toHaveLength(1);
+    expect(researchErrors("2550", { ...base, pins: { uno: pin } })).toHaveLength(1);
+  });
+
   it("sólo saca del mapa negocios cerrados sin pizarra activa", () => {
     const base = { ratesSource: "none", checkedAt: "2026-12-11" } as const;
     const research: Record<string, RegistryResearch> = {
@@ -113,6 +122,23 @@ describe("buildRegistryResponse", () => {
     expect(r.counts).toMatchObject({ active: 3, tracked: 2, withRates: 1, untracked: 1, removed: 1 });
     expect(r.institutions.find((i) => i.nroinst === "3")).toMatchObject({ name: "Cambio Tres", hasRates: false, website: "https://www.x.com.uy/" });
     expect(r.institutions.find((i) => i.nroinst === "1")?.hasRates).toBe(true);
+  });
+
+  it("usa el pin de research.json sólo donde el registro no trae punto", () => {
+    const branch = (n: string, geo: { lat: number; lng: number } | null) =>
+      ({ n, name: "", address: "", locality: "", department: "", phone: "", hours: "", notes: "", status: "active", firstSeenAt: "", lastSeenAt: "", closedSeenAt: null, geo: geo && { ...geo, source: "bcu_suc", query: "", formatted: "", at: "" } }) as any;
+    const pin = (lat: number, lng: number) => ({ lat, lng, source: "https://www.google.com/maps/place/X", checkedAt: "2026-12-19" });
+    const r = buildRegistryResponse(
+      [doc("5", { branches: [branch("1", null), branch("2", { lat: -34.9, lng: -56.1 }), branch("3", null)] })],
+      [],
+      null,
+      { "5": { ratesSource: "none", status: "operating", checkedAt: "2026-12-19", pins: { "1": pin(-34.8, -56.0), "2": pin(-33, -55) } } },
+      new Set()
+    );
+    const [b1, b2, b3] = r.institutions[0].branches;
+    expect([b1.lat, b1.lng]).toEqual([-34.8, -56.0]);
+    expect([b2.lat, b2.lng]).toEqual([-34.9, -56.1]);
+    expect([b3.lat, b3.lng]).toEqual([null, null]);
   });
 });
 
