@@ -62,6 +62,13 @@
       </v-col>
     </v-row>
 
+    <!-- El padrón del BCU no dice qué sucursal tiene caja; el listado del banco sí. -->
+    <v-row v-if="origin === 'itau' && locale === 'es'">
+      <v-col cols="12">
+        <ItauCashDeskNote :dept="location" :dept-label="locationLabel" />
+      </v-col>
+    </v-row>
+
     <!-- Special Messages for Prex and EBROU -->
     <v-row v-if="specialMessage">
       <v-col cols="12">
