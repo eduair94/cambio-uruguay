@@ -81,6 +81,22 @@ async function open(page: Page, theme: 'light' | 'dark' = 'light') {
   await expect(page.locator('.comercios-lista .v-list-item')).toHaveCount(3, { timeout: 60_000 })
 }
 
+/** Qué hay en el mapa: para leer en el log por qué una captura salió sin pines. */
+async function mapState(page: Page) {
+  return page.evaluate(() => {
+    const map = document.querySelector<HTMLElement>('.locations-map')
+    const pane = document.querySelector<HTMLElement>('.leaflet-marker-pane')
+    return {
+      mapClass: map?.className,
+      size: [map?.clientWidth, map?.clientHeight],
+      column: map?.closest('.v-col')?.className,
+      markers: pane?.children.length,
+      markerHtml: pane?.innerHTML.slice(0, 500),
+      mapPane: document.querySelector<HTMLElement>('.leaflet-map-pane')?.style.cssText,
+    }
+  })
+}
+
 const row = (page: Page, name: string) =>
   page.locator('.comercios-lista .v-list-item', { hasText: name })
 
@@ -131,7 +147,7 @@ test('the chosen product sets the number, hides what asks for another card, and 
   )
 
   // Acercar el mapa: la lista pasa a «N lugares en esta zona» y «Ver todos» la devuelve.
-  const map = page.locator('.locations-map .leaflet-container')
+  const map = page.locator('.locations-map')
   await map.scrollIntoViewIfNeeded()
   await map.hover()
   await page.keyboard.down('Control')
@@ -162,6 +178,7 @@ test('phone: the product row and the list fit without sideways scroll', async ({
     await products.scrollIntoViewIfNeeded()
     await page.screenshot({ path: test.info().outputPath('exact-phone-dark-picker.png') })
   }
+  console.log('MAPDIAG antes de Lista', JSON.stringify(await mapState(page)))
   await page.locator('.view-toggle').getByRole('button', { name: /Lista/ }).click()
   await expect(row(page, 'Parrilla del Este').locator('.comercio-pct__value')).toHaveText('50%')
   expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(
@@ -170,12 +187,34 @@ test('phone: the product row and the list fit without sideways scroll', async ({
   if (SHOTS) {
     await row(page, 'Parrilla del Este').scrollIntoViewIfNeeded()
     await page.screenshot({ path: test.info().outputPath('exact-phone-dark-list.png') })
-    await page.locator('.view-toggle').getByRole('button', { name: 'Mapa' }).click()
-    await page.locator('.locations-map').scrollIntoViewIfNeeded()
-    await expect(page.locator('.locations-map .map-pill__text').first()).toBeVisible({
-      timeout: 20_000,
-    })
+  }
+  // Volver al mapa: los pines siguen ahí, con el porcentaje de la tarjeta elegida.
+  await page.locator('.view-toggle').getByRole('button', { name: 'Mapa' }).click()
+  await page.locator('.locations-map').scrollIntoViewIfNeeded()
+  const pills = page.locator('.locations-map .map-pill__text')
+  await pills
+    .first()
+    .waitFor({ timeout: 10_000 })
+    .catch(async () => console.log('MAPDIAG', JSON.stringify(await mapState(page))))
+  await expect(pills.first()).toBeVisible({ timeout: 10_000 })
+  if (SHOTS) {
     await page.waitForTimeout(800)
     await page.screenshot({ path: test.info().outputPath('exact-phone-dark-map.png') })
   }
+})
+
+test('phone: with the map already drawn, list and back keeps the pins', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  await open(page, 'dark')
+  const pills = page.locator('.locations-map .map-pill__text')
+  await expect(pills.first()).toBeVisible({ timeout: 30_000 })
+  await page.waitForTimeout(1500)
+  await page.locator('.view-toggle').getByRole('button', { name: /Lista/ }).click()
+  await expect(row(page, 'Parrilla del Este')).toBeVisible()
+  await page.locator('.view-toggle').getByRole('button', { name: 'Mapa' }).click()
+  await pills
+    .first()
+    .waitFor({ timeout: 10_000 })
+    .catch(async () => console.log('MAPDIAG dibujado', JSON.stringify(await mapState(page))))
+  await expect(pills.first()).toBeVisible({ timeout: 10_000 })
 })
