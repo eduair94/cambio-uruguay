@@ -101,6 +101,12 @@ const PROGRAMMATIC_PAGES: Array<{ file: string; sitemapMarker: string }> = [
     file: 'mutualista/[institucion].vue',
     sitemapMarker: '`/mutualista/${slug}`',
   },
+  // Una ficha por departamento de la contribución inmobiliaria; su hub es la página nacional
+  // (`contribucion-inmobiliaria-uruguay/index.vue`). Sólo-español como las de mutualista.
+  {
+    file: 'contribucion-inmobiliaria-uruguay/[departamento].vue',
+    sitemapMarker: '`/contribucion-inmobiliaria-uruguay/${slug}`',
+  },
 ]
 
 describe('the programmatic families exist on disk', () => {

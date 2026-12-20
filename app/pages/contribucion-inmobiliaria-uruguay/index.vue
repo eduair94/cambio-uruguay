@@ -21,6 +21,27 @@
       contra el documento oficial de la propia intendencia.
     </p>
 
+    <section class="mb-8" aria-labelledby="por-departamento">
+      <h2 id="por-departamento" class="text-h6 font-weight-bold mb-2">
+        Cuándo vence, qué descuento hay y dónde se paga, por departamento
+      </h2>
+      <RowList class="mb-2">
+        <RowItem
+          v-for="d in departamentos"
+          :key="d.slug"
+          :to="localePath(ciDepartamentoPath(d.slug))"
+          icon="mdi-map-marker-outline"
+        >
+          Contribución inmobiliaria en {{ d.name }}
+        </RowItem>
+      </RowList>
+      <p class="table-note text-medium-emphasis mb-0">
+        Por ahora sólo los departamentos cuya intendencia publica en su sitio el calendario, las
+        bonificaciones y los medios de pago. En los demás, el monto y los vencimientos los da la
+        propia intendencia.
+      </p>
+    </section>
+
     <VCard v-if="ventanaAbierta" variant="flat" class="note-card pa-4 pa-md-5 mb-8">
       <div class="d-flex align-start">
         <VIcon icon="mdi-calendar-clock-outline" color="primary" class="mr-3 mt-1" />
@@ -346,9 +367,13 @@ import {
   contribucionBase,
   ventanaOpcionAbierta,
 } from '~/utils/propertyTax'
+import { ciDepartamentoPath, listCiDepartamentos } from '~/utils/propertyTaxDepartments'
 import type { FaqItem } from '~/utils/faqAnswers'
 
 const localePath = useLocalePath()
+
+/** Las fichas por departamento (`[departamento].vue`): el bloque de arriba las enlaza. */
+const departamentos = listCiDepartamentos()
 
 const faq = CI_FAQ as unknown as FaqItem[]
 

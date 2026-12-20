@@ -181,6 +181,17 @@
       <ul class="plain-list mb-4">
         <li v-for="canal in CANALES_DE_PAGO" :key="canal">{{ canal }}</li>
       </ul>
+      <p class="note-text mb-3">
+        Lo cobra la DGI, no la intendencia. La contribución inmobiliaria es otro impuesto, con otro
+        calendario: cuándo vence y dónde se paga en
+        <NuxtLink :to="localePath('/contribucion-inmobiliaria-uruguay/montevideo')"
+          >Montevideo</NuxtLink
+        >
+        y en
+        <NuxtLink :to="localePath('/contribucion-inmobiliaria-uruguay/canelones')"
+          >Canelones</NuxtLink
+        >.
+      </p>
       <p class="note-text mb-0">
         Si sos propietario y alquilás, el impuesto es un
         <strong>gasto deducible</strong> al liquidar el IRPF por el arrendamiento, junto con la

@@ -661,6 +661,12 @@ export const CONTENIDO_PATHS = new Set([
   // IVA cero de temporada a no residentes) con una tabla de comercios que sale del snapshot diario
   // de Tengui; no es un directorio con fichas.
   "/descuentos-tarjetas-extranjeras-uruguay",
+  // 2026-12-20: las dos fichas por departamento de la contribución inmobiliaria, clasificadas en el
+  // mismo commit que las publica. Lectura de norma y calendario con la fuente de cada dato
+  // (app/utils/propertyTaxDepartments.ts), del mismo tramo que su página nacional, que ya está
+  // arriba. Sin esta línea `bucketOf` las deja en `otro` (no son una familia plegada).
+  "/contribucion-inmobiliaria-uruguay/montevideo",
+  "/contribucion-inmobiliaria-uruguay/canelones",
 ]);
 
 export function tierOf(bucket: string): Tier {
