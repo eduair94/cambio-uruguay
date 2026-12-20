@@ -1099,7 +1099,9 @@ const {
 // (/historico/cambio_vexel/eur, validación fallida el 12/12/2026), y /historico/<cualquier
 // cosa>/usd contestaba igual: la guarda de `validate` sólo mira la moneda. El estado va a mano,
 // como en /autos-usados-uruguay/precios/<modelo>.
-if (import.meta.server && error.value) {
+// Sin `import.meta.server`: historicoDetailHead.test.ts corre la página compilada a CommonJS en una
+// VM, donde `import.meta` no existe. `useRequestEvent()` ya es `undefined` en el navegador.
+if (error.value) {
   const event = useRequestEvent()
   if (event) {
     const failure = error.value as { statusCode?: number } | null
