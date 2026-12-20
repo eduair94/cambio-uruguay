@@ -23,25 +23,31 @@
          selector: abrir esta tarjeta ARRIBA no se veía en el celular, con el botón diez filas más
          abajo. NO se va con la primera tarjeta: está encima del selector, y sacarla en ese clic
          corría la página 400 px bajo el dedo (ver `guideShown`). -->
-    <v-card v-if="guideShown" class="guide mb-4">
-      <v-card-item>
-        <v-card-title tag="h2" class="text-subtitle-1 text-wrap">Cómo se usa</v-card-title>
-      </v-card-item>
-      <v-card-text>
-        <StepList :steps="GUIDE_STEPS" />
-        <div class="guide__actions mt-2">
-          <v-btn color="primary" prepend-icon="mdi-cards-outline" @click="selectAllAndShow">
-            Ver con todas las tarjetas
-          </v-btn>
-          <v-btn variant="text" prepend-icon="mdi-gesture-tap" @click="startTour">
-            Hacer el recorrido
-          </v-btn>
-        </div>
-        <p class="text-caption text-medium-emphasis mt-2 mb-0">
-          Si no sabés cuáles tenés, empezá por todas y después sacá las que no.
-        </p>
-      </v-card-text>
-    </v-card>
+    <!-- Se pliega en vez de desaparecer: lo de abajo sube con la guía y no salta. La envoltura
+         (`fold`) existe para que el margen entre en la altura que se anima. -->
+    <v-expand-transition>
+      <div v-if="guideShown" class="fold">
+        <v-card class="guide mb-4">
+          <v-card-item>
+            <v-card-title tag="h2" class="text-subtitle-1 text-wrap">Cómo se usa</v-card-title>
+          </v-card-item>
+          <v-card-text>
+            <StepList :steps="GUIDE_STEPS" />
+            <div class="guide__actions mt-2">
+              <v-btn color="primary" prepend-icon="mdi-cards-outline" @click="selectAllAndShow">
+                Ver con todas las tarjetas
+              </v-btn>
+              <v-btn variant="text" prepend-icon="mdi-gesture-tap" @click="startTour">
+                Hacer el recorrido
+              </v-btn>
+            </div>
+            <p class="text-caption text-medium-emphasis mt-2 mb-0">
+              Si no sabés cuáles tenés, empezá por todas y después sacá las que no.
+            </p>
+          </v-card-text>
+        </v-card>
+      </div>
+    </v-expand-transition>
 
     <!-- Card selector. Abierto mientras se eligen tarjetas; plegado cuando la persona ya las
          tiene guardadas (la misma regla que «¿Tengo descuento acá?»): con dieciséis tarjetas el
@@ -345,32 +351,39 @@
             </v-col>
           </v-row>
 
-          <v-row v-if="userLocation" dense class="mb-1">
-            <v-col cols="12" md="6" class="d-flex align-center">
-              <span class="text-caption mr-2">Radio: {{ radiusKm }} km</span>
-              <VSlider
-                v-model="radiusKm"
-                :min="1"
-                :max="30"
-                :step="1"
-                hide-details
-                density="compact"
-                aria-label="Radio en km"
-              />
-            </v-col>
-          </v-row>
+          <v-expand-transition>
+            <div v-if="userLocation" class="fold">
+              <v-row dense class="mb-1">
+                <v-col cols="12" md="6" class="d-flex align-center">
+                  <span class="text-caption mr-2">Radio: {{ radiusKm }} km</span>
+                  <VSlider
+                    v-model="radiusKm"
+                    :min="1"
+                    :max="30"
+                    :step="1"
+                    hide-details
+                    density="compact"
+                    aria-label="Radio en km"
+                  />
+                </v-col>
+              </v-row>
+            </div>
+          </v-expand-transition>
 
-          <v-alert
-            v-if="geoError"
-            variant="flat"
-            type="warning"
-            density="compact"
-            class="mb-2"
-            closable
-            @click:close="geoError = ''"
-          >
-            {{ geoError }}
-          </v-alert>
+          <v-expand-transition>
+            <div v-if="geoError" class="fold">
+              <v-alert
+                variant="flat"
+                type="warning"
+                density="compact"
+                class="mb-2"
+                closable
+                @click:close="geoError = ''"
+              >
+                {{ geoError }}
+              </v-alert>
+            </div>
+          </v-expand-transition>
         </div>
       </Teleport>
 
@@ -2357,6 +2370,11 @@ useHead(() => ({
 </script>
 
 <style scoped>
+/* Wrapper of what folds with v-expand-transition: flow-root keeps the child's margin inside the
+   height being animated, so nothing jumps by that margin when the fold ends. */
+.fold {
+  display: flow-root;
+}
 /* Side panel with its own scroll only next to the map (md+). On a phone it is the page's list:
    a scroll box inside the scrolling page traps the thumb. */
 @media (min-width: 960px) {
