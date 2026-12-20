@@ -2334,12 +2334,14 @@ useHead(() => ({
   display: grid;
   gap: var(--cu-space-2);
 }
-/* La ficha del emisor. El borde existe siempre (transparente) para que marcarla no mueva nada. */
+/* La ficha del emisor. El borde existe siempre (transparente) para que marcarla no mueva nada.
+   El relleno es el doble de `--cu-panel-fill`: la ficha no tiene borde y sobre el blanco del
+   panel el 2 % del token no alcanzaba a dibujarla. */
 .bank-tile {
   padding: var(--cu-space-2) var(--cu-space-3) var(--cu-space-1);
   border: 1px solid transparent;
   border-radius: var(--cu-radius-md);
-  background: var(--cu-panel-fill);
+  background: rgba(var(--v-theme-on-surface), 0.04);
   transition:
     background-color 0.15s ease,
     border-color 0.15s ease;
