@@ -23,9 +23,15 @@
 import { PREFIXED_LOCALE_CODES } from './locales'
 
 /** Familias cuya cola de segmentos se normaliza a minúscula. */
+//
+// `descuentos-con-tarjeta-uruguay` se sumó el 20/12/2026: `/descuentos-con-tarjeta-uruguay/ITAU`,
+// `/rubro/Farmacias` y `/marca/GRIDO` daban 404 a quien escribe el nombre como lo ve. Ahí todo nace
+// en minúscula (emisores y rubros de `utils/bankosPages.ts`, marcas por `slugifyText`, y los 7.658
+// ids de local del catálogo de ese día: ninguno con mayúscula), así que bajar la cola no rompe nada.
 export const LOWERCASE_ROUTE_FAMILIES: readonly string[] = Object.freeze([
   'historico',
   'sucursales',
+  'descuentos-con-tarjeta-uruguay',
 ])
 
 /** Prefijos de idioma que el router puede anteponer. */

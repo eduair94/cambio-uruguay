@@ -66,6 +66,18 @@
               </p>
             </div>
 
+            <!-- Las bases que valen para todas las ofertas de este emisor, una sola vez. -->
+            <div v-if="conditionsOf(issuer).shared.length" class="offer-conditions__offer">
+              <p class="mb-1">
+                <strong>Para todas las ofertas de {{ issuer.bankName }}</strong>
+              </p>
+              <ul class="offer-conditions__list">
+                <li v-for="condition in conditionsOf(issuer).shared" :key="condition">
+                  {{ condition }}
+                </li>
+              </ul>
+            </div>
+
             <div
               v-for="offer in issuer.offers"
               :key="offer.id"
@@ -97,8 +109,10 @@
                   >
                 </li>
               </ul>
-              <ul v-if="offer.conditions.length" class="offer-conditions__list">
-                <li v-for="condition in offer.conditions" :key="condition">{{ condition }}</li>
+              <ul v-if="ownConditions(issuer, offer.id).length" class="offer-conditions__list">
+                <li v-for="condition in ownConditions(issuer, offer.id)" :key="condition">
+                  {{ condition }}
+                </li>
               </ul>
               <p class="text-caption text-medium-emphasis mb-0">
                 Fuente: Tengui{{ readOn(detail.sources.kingui.generatedAt) }}
@@ -181,6 +195,7 @@ import {
   offerHeadline,
   offerKindLabel,
   offerReportMessage,
+  splitSharedConditions,
   validityLabel,
   longDay,
   type BrandOffersIssuer,
@@ -254,6 +269,19 @@ const visibleIssuers = computed<BrandOffersIssuer[]>(() => {
     : issuers
   return mine.filter(issuer => issuer.bankos || issuer.offers.length)
 })
+
+const splitByIssuer = computed(
+  () =>
+    new Map(
+      visibleIssuers.value.map(issuer => [issuer.bankId, splitSharedConditions(issuer.offers)])
+    )
+)
+function conditionsOf(issuer: BrandOffersIssuer) {
+  return splitByIssuer.value.get(issuer.bankId) ?? { shared: [], own: {} }
+}
+function ownConditions(issuer: BrandOffersIssuer, offerId: string): string[] {
+  return conditionsOf(issuer).own[offerId] ?? []
+}
 
 function bankosDays(issuer: BrandOffersIssuer): string {
   return capitalize(dayRestrictionLabel(issuer.bankos?.days))

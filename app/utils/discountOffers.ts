@@ -463,3 +463,58 @@ export function offerReportMessage(input: {
     .join(' · ')
   return `${where}\n\n${input.note.trim()}`
 }
+
+/** Para comparar condiciones: sin tildes, mayúsculas, signos ni espacios de más. */
+function conditionKey(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
+}
+
+/**
+ * Las condiciones de una oferta sin repetidas: fuera las iguales y las que otra de la misma lista
+ * ya dice entera («Descuento no acumulable con otras campañas vigentes» junto a «… vigentes ni
+ * aplica para eventos»). Conserva el orden y la forma de la fuente.
+ */
+export function distinctConditions(conditions: readonly string[]): string[] {
+  const keyed = conditions
+    .map(text => ({ text: text.trim(), key: conditionKey(text) }))
+    .filter(c => c.key)
+  const kept: Array<{ text: string; key: string }> = []
+  for (const c of keyed) {
+    if (kept.some(k => k.key === c.key)) continue
+    if (keyed.some(o => o.key !== c.key && o.key.includes(c.key))) continue
+    kept.push(c)
+  }
+  return kept.map(c => c.text)
+}
+
+/**
+ * Las condiciones de un emisor repartidas: las que valen para TODAS sus ofertas van una vez
+ * arriba, y cada oferta muestra sólo las suyas. Tengui repite las mismas ocho bases en cada
+ * producto (Infinite crédito, Infinite débito, Platinum, Internacional…), y el diálogo era la
+ * misma lista cuatro veces (20/12/2026). Con una sola oferta no hay nada que repartir.
+ */
+export function splitSharedConditions(
+  offers: ReadonlyArray<Pick<BrandOfferDetail, 'id' | 'conditions'>>
+): {
+  shared: string[]
+  own: Record<string, string[]>
+} {
+  const cleaned = offers.map(o => ({ id: o.id, list: distinctConditions(o.conditions) }))
+  if (cleaned.length < 2) {
+    return { shared: [], own: Object.fromEntries(cleaned.map(o => [o.id, o.list])) }
+  }
+  const sets = cleaned.map(o => new Set(o.list.map(conditionKey)))
+  const shared = cleaned[0]!.list.filter(text => sets.every(set => set.has(conditionKey(text))))
+  const sharedKeys = new Set(shared.map(conditionKey))
+  return {
+    shared,
+    own: Object.fromEntries(
+      cleaned.map(o => [o.id, o.list.filter(text => !sharedKeys.has(conditionKey(text)))])
+    ),
+  }
+}
