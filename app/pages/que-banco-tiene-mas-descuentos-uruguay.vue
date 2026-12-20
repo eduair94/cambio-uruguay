@@ -276,6 +276,7 @@ import { useTheme } from 'vuetify'
 import { BANKOS_BANKS } from '~/utils/bankos'
 import type { BankosAnalysis } from '~/utils/bankosAnalysis'
 import type { FaqItem } from '~/utils/faqAnswers'
+import { readableText } from '~/utils/readableText'
 
 const localePath = useLocalePath()
 
@@ -363,19 +364,6 @@ function formatDate(iso: string): string {
     return iso
   }
 }
-/** Foreground that keeps ≥4.5:1 on an arbitrary brand colour (same rule as the map page). */
-function readableText(hex: string): string {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex)
-  if (!m) return '#ffffff'
-  const n = m[1]!
-  const lin = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
-  const L =
-    0.2126 * lin(parseInt(n.slice(0, 2), 16) / 255) +
-    0.7152 * lin(parseInt(n.slice(2, 4), 16) / 255) +
-    0.0722 * lin(parseInt(n.slice(4, 6), 16) / 255)
-  return 1.05 / (L + 0.05) >= (L + 0.05) / 0.05 ? '#ffffff' : '#1a2027'
-}
-
 const ANALYSIS_FAQ: FaqItem[] = [
   {
     id: 'cual-mas-descuentos',

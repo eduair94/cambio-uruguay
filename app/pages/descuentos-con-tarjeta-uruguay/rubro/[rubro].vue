@@ -241,6 +241,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import BrandDiscountTable from '~/components/bankos/BrandDiscountTable.vue'
+import BankosTierFold from '~/components/bankos/TierFold.vue'
 import { bankosBrandUrl } from '~/utils/bankosSeo'
 import { BANKOS_BANK_BY_ID, bankosMapPath } from '~/utils/bankos'
 import { tierLocationsLabel } from '~/utils/bankosBrands'

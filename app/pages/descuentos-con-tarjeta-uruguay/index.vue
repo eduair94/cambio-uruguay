@@ -756,7 +756,7 @@
                       <v-btn
                         variant="text"
                         size="small"
-                        class="text-none comercio-conditions"
+                        class="text-none comercio-conditions cu-btn-flush"
                         data-cta="bankos-offer-conditions"
                         @click.stop="openConditions(item)"
                       >
@@ -1141,6 +1141,7 @@ import { useBankosCardsStore } from '~/stores/bankosCards'
 import { useBankosFavoritesStore } from '~/stores/bankosFavorites'
 import { useAuthStore } from '~/stores/auth'
 import type { FaqItem } from '~/utils/faqAnswers'
+import { readableText } from '~/utils/readableText'
 
 const localePath = useLocalePath()
 const route = useRoute()
@@ -2170,20 +2171,6 @@ function bestDiscount(it: BankosItem & { best?: HubBenefit | null }): string {
   return ''
 }
 
-/** Foreground (#fff or near-black) that keeps ≥4.5:1 on an arbitrary brand colour. */
-function readableText(hex: string): string {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex)
-  if (!m) return '#ffffff'
-  const n = m[1]
-  const lin = (v: number) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
-  const L =
-    0.2126 * lin(parseInt(n.slice(0, 2), 16) / 255) +
-    0.7152 * lin(parseInt(n.slice(2, 4), 16) / 255) +
-    0.0722 * lin(parseInt(n.slice(4, 6), 16) / 255)
-  // contrast vs white = 1.05/(L+0.05); vs near-black = (L+0.05)/0.05
-  return 1.05 / (L + 0.05) >= (L + 0.05) / 0.05 ? '#ffffff' : '#1a2027'
-}
-
 function popupFor(b: any): string {
   const it: EnrichedItem = b._item
   const esc = (s: string) =>
@@ -2337,6 +2324,13 @@ useHead(() => ({
   grid-template-columns: minmax(84px, 7.5rem) minmax(0, 1fr);
   align-items: center;
   gap: 8px;
+}
+/* A 360 px «Débito» y «Crédito» (154 px los dos) no entraban al lado de un nombre de 120 px y
+   cada banco ocupaba dos renglones de 44 px: con 100 px para el nombre entran. */
+@media (max-width: 399.98px) {
+  .bank-row {
+    grid-template-columns: minmax(84px, 6.25rem) minmax(0, 1fr);
+  }
 }
 .bank-row__name {
   display: inline-flex;
@@ -2645,10 +2639,9 @@ useHead(() => ({
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-/* El botón de condiciones arranca en la misma vertical que el resto de la fila, con la tinta de
-   enlace: es una salida de la fila, como la ficha, y no más fuerte que el descuento. */
+/* El botón de condiciones arranca en la misma vertical que el resto de la fila (`cu-btn-flush`),
+   con la tinta de enlace: es una salida de la fila, como la ficha, y no más fuerte que el descuento. */
 .comercio-conditions {
-  margin-inline-start: -8px;
   color: rgb(var(--v-theme-link));
 }
 /* En teléfono el botón de un aviso baja a su propio renglón: al costado dejaba el texto en una
