@@ -31,8 +31,9 @@
 //
 // LO QUE NO SE PUBLICA, A PROPÓSITO (ver {@link ID_CARD_UNPUBLISHED}): la
 // vigencia del documento y el recargo operativo de Abitab, Redpagos y Correo.
-// Las dos son preguntas que la gente hace y las dos las contestaríamos de
-// memoria. Las fichas no las traen, así que la página dice que no las trae.
+// Las fichas no los traen, así que esta página dice que no los trae. La
+// vigencia sí está en la ley (art. 14 de la Ley 14.762) y la publica la página
+// del trámite, `utils/idCardRenewal.ts`, con su fuente en IMPO.
 
 /** Una fuente primaria: etiqueta legible + URL oficial. */
 export interface IdCardSource {
@@ -41,10 +42,35 @@ export interface IdCardSource {
 }
 
 /** Fecha en la que se contrastó todo este archivo contra las fichas oficiales. */
-export const ID_CARD_VERIFIED_AT = '2026-09-08'
+export const ID_CARD_VERIFIED_AT = '2026-12-20'
 
 /** Ruta de la página; el mismo slug en los tres idiomas (i18n prefija /en y /pt). */
 export const ID_CARD_PATH = '/cuanto-sale-la-cedula-de-identidad-uruguaya'
+
+/**
+ * La página hermana: el TRÁMITE (cómo se agenda, qué llevar, cuánto dura). Sus datos propios
+ * viven en `utils/idCardRenewal.ts`; los importes y la fecha de verificación son los de acá.
+ */
+export const ID_CARD_RENEWAL_PATH = '/renovar-cedula-de-identidad-uruguay'
+
+const PESOS = new Intl.NumberFormat('es-UY', { minimumFractionDigits: 0 })
+
+/** «$443»: el formato de los importes en las dos páginas de la cédula. */
+export function idCardPesos(amount: number): string {
+  return `$${PESOS.format(amount)}`
+}
+
+const LONG_DATE = new Intl.DateTimeFormat('es-UY', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+/** «20 de diciembre de 2026» para un día ISO, igual en el servidor y en el navegador. */
+export function idCardDate(iso: string): string {
+  return LONG_DATE.format(new Date(`${iso}T00:00:00Z`))
+}
 
 // ---------------------------------------------------------------------------
 // Los aranceles
@@ -175,13 +201,16 @@ export const ID_CARD_WAIVERS: readonly IdCardWaiver[] = [
     url: 'https://www.gub.uy/tramites/documento-nacional-identidad-renovacion-personas-ciudadanas-naturales-uruguayas',
   },
   {
+    // La ficha se rehízo el 04/12/2026: ya no trae la lista larga de programas ni la vía de
+    // WhatsApp que publicaba en setiembre, así que tampoco están acá.
     key: 'mides',
     quien:
-      'Personas beneficiarias de programas del Mides (TUS, TUS DOBLE, UCC, SAF Hogar con franja ICC, Jóvenes en Red, ETAF, FOCO, GISC, PASC, PUS, Uruguay Trabaja, VBG y Víctima de Trata) o, en su defecto, en situación de vulnerabilidad socioeconómica.',
+      'Personas beneficiarias de la Tarjeta Uruguay Social o con atención de Uruguay Crece Contigo o, en su defecto, en situación de vulnerabilidad socioeconómica.',
     alcance:
-      'El costo del trámite, en cualquiera de sus cuatro causales: primera vez, renovación, deterioro y extravío.',
-    como: 'Por una Oficina Territorial del Mides, o por WhatsApp al 092 643 370: mandar «hola» y elegir la opción 2 (Tramitar Cédula). El sistema contesta si el documento está exonerado o no antes de agendar.',
-    norma: 'Trámite del Ministerio de Desarrollo Social — Dirección General de Secretaría.',
+      'El costo del trámite de la cédula: la ficha del Mides dice que «no tiene» costo para esas personas.',
+    como: 'Comunicándote con cualquier Oficina Territorial del Mides. La ficha pide la partida de nacimiento, tus datos y el documento de identidad.',
+    norma:
+      'Trámite del Ministerio de Desarrollo Social — Dirección General de Secretaría, actualizado el 04/12/2026.',
     url: 'https://www.gub.uy/tramites/exoneracion-costo-tramite-cedula-identidad',
   },
 ]
@@ -257,7 +286,7 @@ export const ID_CARD_DISCREPANCIES: readonly IdCardDiscrepancy[] = [
     ficha: 'Primera vez — personas amparadas a la Comisión de Refugiados (CORE)',
     dice: '«443 $ · Valores a partir del 01/07/2025»',
     lectura:
-      'Es la única de las seis fichas de primera vez que sigue en el importe anterior. Su última actualización es del 02/01/2026, seis meses anterior a la de las otras cinco, que pasaron a $456 el 01/07/2026.',
+      'Es la única de las seis fichas de primera vez que sigue en el importe anterior: su última actualización es del 02/01/2026, y las otras cinco ya publican $456.',
     url: 'https://www.gub.uy/tramites/documento-nacional-identidad-primera-vez-personas-amparadas-comision-refugiados-core',
   },
   {
@@ -286,7 +315,7 @@ export const ID_CARD_UNPUBLISHED: readonly IdCardUnpublished[] = [
     key: 'vigencia',
     pregunta: '¿Cuántos años dura la cédula?',
     porQue:
-      'Ninguna de las dieciséis fichas publica la vigencia del documento. Lo más cerca que están es el requisito de la renovación, que acepta el documento «cualquiera sea su vigencia»: sirve para saber que una cédula vencida hace mucho se renueva igual, no para saber cuánto dura la nueva. Preguntalo en la DNIC al hacer el trámite.',
+      'Ninguna de las dieciséis fichas publica la vigencia del documento: acepta renovarlo «cualquiera sea su vigencia», que sirve para saber que una cédula vencida hace mucho se renueva igual, no para saber cuánto dura la nueva. La vigencia la fija la ley, por tramos de edad, y está en la página del trámite de renovación.',
   },
   {
     key: 'redes-de-cobranza',
@@ -331,7 +360,7 @@ export const ID_CARD_FAQ: readonly IdCardFaq[] = [
   {
     question: '¿En qué casos la cédula es gratis?',
     answer:
-      'En dos. Las víctimas de hurto o rapiña no pagan la tasa de la renovación común, por el artículo 178 de la Ley Nº 19.355 reglamentado por el Decreto 69/2016, presentando la denuncia policial. Y las personas beneficiarias de programas del Mides, o en situación de vulnerabilidad socioeconómica, no pagan el trámite en ninguna de sus causales.',
+      'En dos. Las víctimas de hurto o rapiña no pagan la tasa de la renovación común, por el artículo 178 de la Ley Nº 19.355 reglamentado por el Decreto 69/2016, presentando la denuncia policial. Y las personas con Tarjeta Uruguay Social, atendidas por Uruguay Crece Contigo o en situación de vulnerabilidad socioeconómica no pagan el trámite: se pide en una Oficina Territorial del Mides.',
   },
   {
     question: '¿Cambia el precio según cómo tenga la ciudadanía o la residencia?',
@@ -373,7 +402,7 @@ export const ID_CARD_SOURCES: readonly IdCardSource[] = [
   },
   {
     label:
-      'gub.uy — Exoneración del costo del trámite de Cédula de Identidad (Mides): «No tiene para las personas beneficiarias de los programas anteriormente detallados», con la lista de programas y la vía de WhatsApp',
+      'gub.uy — Exoneración del costo del trámite de Cédula de Identidad (Mides), actualizada el 04/12/2026: «No tiene para las personas beneficiarias de los programas anteriormente detallados» (Tarjeta Uruguay Social y Uruguay Crece Contigo), por las Oficinas Territoriales',
     url: 'https://www.gub.uy/tramites/exoneracion-costo-tramite-cedula-identidad',
   },
   {

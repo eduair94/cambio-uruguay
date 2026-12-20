@@ -5207,6 +5207,21 @@
         "como se calcula el salario vacacional"
       ],
       "hypothesis": "Herramienta nueva. El sitio explicaba la licencia y el salario vacacional en una pagina y una guia, con un simulador que arranca de los dias: el lector tenia que saber cuantos le tocan. La pregunta que se escribe es la de antes (cuantos dias me corresponden si entre a mitad de anio, con cuantos anios llega el dia extra) y la del egreso (que me pagan si me voy), y en la pagina de resultados de esas consultas no hay una calculadora dedicada fuerte. La calculadora saca los dias de la fecha de ingreso por anio civil (Ley 12.590, arts. 1, 2, 4 y 9; cuenta del jornalero del MTSS) y el salario vacacional liquido reusando el simulador existente, con IRPF a la tasa marginal del mes; lo que ninguna norma fija (dia por antiguedad en anio incompleto, redondeo, IRPF de la licencia no gozada) no se calcula y se dice. Recibe enlaces de contexto desde la pagina de salario vacacional, la guia de licencia y la calculadora de aguinaldo. Apuesta: una herramienta propia entra por las consultas de calculadora que hoy no traen ninguna impresion a esas paginas. Se mide como porcion de clics del sitio que trae la ruta a los 28 dias archivados del deploy; pagina nueva, sin periodo previo."
+    },
+    {
+      "id": "renovar-cedula-tramite-pagina-nueva",
+      "shippedOn": "2026-12-20",
+      "routes": [
+        "/renovar-cedula-de-identidad-uruguay",
+        "/cuanto-sale-la-cedula-de-identidad-uruguaya"
+      ],
+      "queries": [
+        "renovar cedula de identidad",
+        "cedula de identidad renovacion",
+        "sacar fecha para la cedula",
+        "agenda cedula de identidad"
+      ],
+      "hypothesis": "Pagina nueva, y la de costo sin tocar titulo ni descripcion. El sitio tenia solo el precio de la cedula y esa pagina aparecia en las busquedas del tramite sin contestarlo. La pagina nueva contesta el tramite con las fichas de gub.uy y la ley, leidas el 20/12/2026: las cuatro vias para sacar la audiencia y como se paga cada una, los papeles por caso (renovacion, primera vez, menores, perdida o robada, extranjeros residentes), la vigencia por edad (Decreto-Ley 14.762, art. 14), las oficinas de Montevideo con el enlace a la lista oficial del interior, y la renovacion por consulado. Lo que ninguna fuente publica (cuanto demora una renovacion, cuanto sirve una cedula vencida) se dice que no esta. Los importes y su fecha siguen en un solo catalogo que leen las dos paginas, y la de costo actualiza la exoneracion del Mides, cuya ficha se rehizo el 04/12/2026. Las dos se enlazan entre si. Apuesta: la pagina del tramite entra por las consultas de renovacion y agenda, y la de costo no pierde las suyas. Se mide como porcion de clics del sitio que traen las dos rutas a los 28 dias archivados del deploy; la de costo contra sus 28 previos, la nueva sin periodo previo."
     }
   ]
 }
