@@ -39,7 +39,7 @@ STORY: Set a budget and a type, watch the count fall, open the chair that fits.
     <div class="market-layout">
       <!-- Facet rail: sticky on desktop, the same panel inside a sheet on phones. -->
       <aside class="facet-rail" :aria-label="t('chairMarket.filtersTitle')">
-        <div class="facet-rail__inner">
+        <div class="facet-rail__inner cu-scroll-stable">
           <ChairsChairFilterPanel
             :filters="filters"
             :brands="brands"
@@ -621,7 +621,6 @@ const ratingAria = (product: ChairCatalogCard): string =>
      stray pixels were enough to hang a horizontal scrollbar under the facets. */
   overflow-x: hidden;
   padding-right: 8px;
-  scrollbar-width: thin;
 }
 
 .market-results {

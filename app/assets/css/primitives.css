@@ -191,6 +191,15 @@
   );
 }
 
+/* A box that scrolls on its own (a directory's filter column): the scrollbar's place is reserved, so
+   when a group opens and the column overflows the fields do not narrow under the pointer (measured
+   2026-12-20 on /autos-usados-uruguay: a 15 px classic bar took every field from 226 to 211 px). Thin,
+   so the reserved strip costs a few pixels; phones draw overlay bars and reserve nothing. */
+.cu-scroll-stable {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+
 /* The page's H1 on the editorial pages: big, tight, balanced over its lines. */
 .cu-page-title {
   font-size: clamp(1.55rem, 4.4vw, 2.5rem);

@@ -21,7 +21,7 @@
           @click="emit('update:open', false)"
         />
       </header>
-      <div class="car-panel__scroll">
+      <div class="car-panel__scroll cu-scroll-stable">
         <slot />
       </div>
       <footer class="car-panel__footer">

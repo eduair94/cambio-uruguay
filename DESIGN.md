@@ -819,6 +819,7 @@ and one had already lost the rule that kept its source line at the foot.
 | Views of one thing (tabs)                        | `VTabs`; on a phone it wraps by itself, `.cu-tabs-scroll` keeps one line    | `tabsMobile.test.ts`          |
 | A popup, drawer or sheet                         | `<DialogHeader>`, `useOverlayHistory(open)` when modal, `useReturnFocus(open)` | `dialogHeader.test.ts`        |
 | A directory's filters                            | `directory/FilterPanel` on `useFilterDrawer`                                | `filterDrawer.test.ts`        |
+| A box that scrolls on its own (a filter column)  | `.cu-scroll-stable` (the scrollbar never narrows its fields)                | `stableMenusAndPanels.test.ts` |
 | A listing in a directory (autos, PCs, products)  | `.cu-listing-card`, with `--product` for products (The Listing Card)        | `listingCards.test.ts`        |
 | A property listing                               | `property/Card` (The Property Card)                                         | —                             |
 | One listing over its list                        | `directory/QuickView`                                                       | —                             |

@@ -1,0 +1,29 @@
+/* assets/css/menus.css
+ *
+ * The menu of every select (VSelect, VAutocomplete, VCombobox) is as wide as its field.
+ *
+ * Until 2026-12-20 it was as wide as the longest option MOUNTED at that moment. These three draw
+ * their options through VVirtualScroll, which mounts a handful and swaps them while the list settles
+ * and while it scrolls, and the overlay is shrink-to-fit, so the width followed whichever options
+ * happened to be in the DOM: measured frame by frame on the «Ordenar» select of
+ * /autos-usados-uruguay, the menu opened at 252 px and jumped to 402 px 430 ms later, and where 402
+ * did not fit Vuetify shifted it 200 px to the left of its field. Any scroll inside the list did it
+ * again.
+ *
+ * The sheet that holds the list contributes a fixed floor to that shrink-to-fit width (`width`) and
+ * stretches to Vuetify's inline `min-width` (the field's width) when the field is wider, so no option
+ * can move the menu's edges. A long option wraps onto a second line instead of widening the menu or
+ * losing its end to an ellipsis; VVirtualScroll measures each row, so taller rows are fine.
+ * Regression check: tests/unit/stableMenusAndPanels.test.ts.
+ */
+:is(.v-select__content, .v-autocomplete__content, .v-combobox__content) > * {
+  width: 12rem;
+  min-width: 100%;
+}
+
+:is(.v-select__content, .v-autocomplete__content, .v-combobox__content) .v-list-item-title {
+  white-space: normal;
+  overflow-wrap: break-word;
+  /* Vuetify hyphenates list titles: «pa-garía» on a two-line option reads as a typo. */
+  hyphens: manual;
+}

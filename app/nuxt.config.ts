@@ -421,6 +421,8 @@ export default defineNuxtConfig({
     // El aspecto de todo plegable (VExpansionPanels), en capa: DESIGN.md, «Collapsibles».
     '~/assets/css/collapsibles.css',
     '~/assets/css/dialogs.css',
+    // El menú de un select mide lo que su campo, no lo que la opción más larga montada: DESIGN.md.
+    '~/assets/css/menus.css',
     '~/assets/css/records.css',
     '~/assets/css/listing-cards.css',
     '~/assets/css/responsive-tables.css',
