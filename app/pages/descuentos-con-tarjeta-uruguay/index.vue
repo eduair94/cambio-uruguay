@@ -2386,7 +2386,7 @@ useHead(() => ({
   opacity: 0.7;
 }
 .card-choice--on :deep(.v-icon) {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
   opacity: 1;
 }
 /* Desde 600 px, la grilla. 15rem es lo que piden «Débito» + «Crédito» con el aire de la ficha. */
