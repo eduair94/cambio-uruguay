@@ -5912,6 +5912,10 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   // Los slugs son los del propio archivo (utils/mutualistaPages.ts), el mismo mapa puro que leen el
   // sitemap y la guarda de la ruta; misma sección que su hub, /tickets-mutualistas-uruguay.
   'mutualista/[institucion]': 'claims',
+  // Una ficha por departamento de la contribución inmobiliaria (/contribucion-inmobiliaria-uruguay/
+  // montevideo, /canelones). Catálogo puro en utils/propertyTaxDepartments.ts, el mismo que leen el
+  // sitemap y la guarda de la ruta; misma sección que la página nacional.
+  'contribucion-inmobiliaria-uruguay/[departamento]': 'housing',
   'convertir/[slug]': 'tools',
   // Una página por categoría de /equipar-casa-uruguay (heladera, colchón, aire acondicionado…). Los
   // slugs son el espejo del registro en utils/equiparCategoryPages.ts; misma sección que el hub.

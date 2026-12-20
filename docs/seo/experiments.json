@@ -5222,6 +5222,20 @@
         "agenda cedula de identidad"
       ],
       "hypothesis": "Pagina nueva, y la de costo sin tocar titulo ni descripcion. El sitio tenia solo el precio de la cedula y esa pagina aparecia en las busquedas del tramite sin contestarlo. La pagina nueva contesta el tramite con las fichas de gub.uy y la ley, leidas el 20/12/2026: las cuatro vias para sacar la audiencia y como se paga cada una, los papeles por caso (renovacion, primera vez, menores, perdida o robada, extranjeros residentes), la vigencia por edad (Decreto-Ley 14.762, art. 14), las oficinas de Montevideo con el enlace a la lista oficial del interior, y la renovacion por consulado. Lo que ninguna fuente publica (cuanto demora una renovacion, cuanto sirve una cedula vencida) se dice que no esta. Los importes y su fecha siguen en un solo catalogo que leen las dos paginas, y la de costo actualiza la exoneracion del Mides, cuya ficha se rehizo el 04/12/2026. Las dos se enlazan entre si. Apuesta: la pagina del tramite entra por las consultas de renovacion y agenda, y la de costo no pierde las suyas. Se mide como porcion de clics del sitio que traen las dos rutas a los 28 dias archivados del deploy; la de costo contra sus 28 previos, la nueva sin periodo previo."
+    },
+    {
+      "id": "contribucion-inmobiliaria-por-departamento",
+      "shippedOn": "2026-12-20",
+      "routes": [
+        "/contribucion-inmobiliaria-uruguay/montevideo",
+        "/contribucion-inmobiliaria-uruguay/canelones"
+      ],
+      "queries": [
+        "contribucion inmobiliaria canelones",
+        "contribucion inmobiliaria montevideo",
+        "pagar contribucion canelones"
+      ],
+      "hypothesis": "Paginas nuevas; la nacional no cambia titulo ni descripcion y suma un bloque con los enlaces a las dos. La contribucion se busca con el departamento adentro (vencimientos, descuentos, donde se paga) y el sitio tenia una sola pagina nacional, que solo contestaba la escala de Montevideo. Ahora Montevideo y Canelones tienen cada uno su ficha, dibujada por una sola plantilla sobre un catalogo con fuente y fecha por dato, leido en la intendencia el 20/12/2026: como se calcula, cuotas y vencimientos, bonificaciones, donde se paga y donde se ve la deuda, multas donde la norma esta vigente. Lo que la intendencia no publica (calendario 2027 de Canelones, dias exactos de vencimiento en Montevideo, tabla de franjas de Canelones) se dice en un aviso y no se completa. Maldonado y Colonia quedan afuera: sus sitios oficiales no publican hoy lo necesario. Apuesta: una ficha por departamento entra por las consultas que nombran al departamento, donde la pagina nacional no aparece. Se mide como porcion de clics del sitio que traen las dos rutas a los 28 dias archivados del deploy; paginas nuevas, sin periodo previo."
     }
   ]
 }

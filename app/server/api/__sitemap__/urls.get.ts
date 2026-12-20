@@ -24,6 +24,7 @@ import { hubSlugs } from '../../../utils/guideHubs'
 import { guides } from '../../../utils/guides'
 import { listIndicatorSlugs } from '../../../utils/indicators'
 import { mutualistaPageSlugs } from '../../../utils/mutualistaPages'
+import { ciDepartamentoSlugs } from '../../../utils/propertyTaxDepartments'
 import { PRECIOS_MIN_OBSERVATIONS, preciosSlug } from '../../../utils/preciosCatalog'
 import { preciosStorePath } from '../../../utils/preciosStores'
 import { NAV_SECTIONS, UNLISTED_ROUTES } from '../../../utils/siteNav'
@@ -313,6 +314,16 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
   // republica el tarifario por semestre, no por día.
   mutualistaPageSlugs().forEach(slug =>
     urls.push({ loc: `/mutualista/${slug}`, changefreq: 'monthly', priority: 0.6 })
+  )
+  // Una ficha por departamento de la contribución inmobiliaria. El mismo catálogo puro que lee la
+  // guarda de la ruta, así que no puede declarar un slug que 404ee. Español solamente, como las
+  // fichas de mutualista: el cuerpo es prosa en español con fechas de cada intendencia.
+  ciDepartamentoSlugs().forEach(slug =>
+    urls.push({
+      loc: `/contribucion-inmobiliaria-uruguay/${slug}`,
+      changefreq: 'monthly',
+      priority: 0.7,
+    })
   )
   // El índice de tiendas online: una URL fija, español solamente (como comparativas/sucursal), que
   // no depende de Mongo — a diferencia de sus fichas por tienda, que sí (más abajo, junto a chairs
