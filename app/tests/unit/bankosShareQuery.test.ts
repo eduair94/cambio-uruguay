@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest'
+import { BANKOS_CARDS } from '../../utils/bankos'
+import {
+  bankosExtrasFromQuery,
+  bankosExtrasToQuery,
+  bankosFiltersFromQuery,
+  bankosFiltersToQuery,
+} from '../../utils/bankosShareQuery'
+import { normalizeSharePath } from '../../utils/sharedLinks'
+
+describe('bankos share query: filtros', () => {
+  it('ida y vuelta de una búsqueda con todos los filtros', () => {
+    const filters = {
+      search: 'farmacia pocitos',
+      category: 'Farmacias',
+      onlyToday: true,
+      onlyTopRated: true,
+      sort: 'discount' as const,
+    }
+    const query = bankosFiltersToQuery(filters)
+    expect(query).toEqual({
+      q: 'farmacia pocitos',
+      categoria: 'Farmacias',
+      hoy: '1',
+      nota: '4.5',
+      orden: 'descuento',
+    })
+    expect(bankosFiltersFromQuery(query)).toEqual(filters)
+  })
+
+  it('lo de siempre no se escribe y la cercanía no viaja', () => {
+    const base = { search: '  ', category: '', onlyToday: false, onlyTopRated: false }
+    expect(bankosFiltersToQuery({ ...base, sort: 'rating' })).toEqual({})
+    expect(bankosFiltersToQuery({ ...base, sort: 'distance' })).toEqual({})
+  })
+
+  it('valores raros se ignoran o se limpian', () => {
+    const f = bankosFiltersFromQuery({
+      q: ['<script>x</script>', 'otro'],
+      orden: 'cercania',
+      hoy: 'si',
+      nota: '5',
+    })
+    expect(f.search).toBe('scriptx/script')
+    expect(f.sort).toBe('rating')
+    expect(f.onlyToday).toBe(false)
+    expect(f.onlyTopRated).toBe(false)
+  })
+})
+
+describe('bankos share query: tarjetas y zona', () => {
+  it('las tarjetas viajan ordenadas y «todas» cuando son todas', () => {
+    expect(bankosExtrasToQuery({ cards: ['itau_debit', 'brou_credit'], zone: null })).toEqual({
+      tarjetas: 'brou_credit,itau_debit',
+    })
+    const all = BANKOS_CARDS.map(c => c.id)
+    expect(bankosExtrasToQuery({ cards: all, zone: null })).toEqual({ tarjetas: 'todas' })
+    expect(bankosExtrasFromQuery({ tarjetas: 'todas' }).cards).toEqual(all)
+  })
+
+  it('una tarjeta que no existe no entra; sin ninguna válida no hay tarjetas', () => {
+    expect(bankosExtrasFromQuery({ tarjetas: 'itau_debit,zzz' }).cards).toEqual(['itau_debit'])
+    expect(bankosExtrasFromQuery({ tarjetas: 'zzz' }).cards).toBeNull()
+  })
+
+  it('la zona se redondea hacia afuera a dos decimales (un barrio, no una casa)', () => {
+    const { zona } = bankosExtrasToQuery({
+      cards: null,
+      zone: [-34.91234, -56.16789, -34.90111, -56.15022],
+    })
+    expect(zona).toBe('-34.92,-56.17,-34.90,-56.15')
+    expect(bankosExtrasFromQuery({ zona }).zone).toEqual([-34.92, -56.17, -34.9, -56.15])
+  })
+
+  it('una zona fuera de Uruguay o mal formada se ignora', () => {
+    expect(bankosExtrasFromQuery({ zona: '40.7,-74.0,40.8,-73.9' }).zone).toBeNull()
+    expect(bankosExtrasFromQuery({ zona: '-34.9,-56.1,-34.95,-56.0' }).zone).toBeNull()
+    expect(bankosExtrasFromQuery({ zona: 'a,b,c,d' }).zone).toBeNull()
+  })
+
+  it('el enlace corto conserva la búsqueda de la página', () => {
+    expect(
+      normalizeSharePath(
+        '/descuentos-con-tarjeta-uruguay?q=grido&hoy=1&tarjetas=itau_debit&zona=-34.92,-56.17,-34.90,-56.15&x=1'
+      )
+    ).toBe(
+      '/descuentos-con-tarjeta-uruguay?hoy=1&q=grido&tarjetas=itau_debit&zona=-34.92%2C-56.17%2C-34.90%2C-56.15'
+    )
+  })
+})

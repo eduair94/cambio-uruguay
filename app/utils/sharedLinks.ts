@@ -110,7 +110,8 @@ const queryKeys: Record<string, Set<string>> = {
   '/que-auto-comprar-uruguay': keys(
     'presupuesto uso km personas caja combustible carroceria prioridad gastoMes'
   ),
-  '/descuentos-con-tarjeta-uruguay': keys('banco categoria tipo'),
+  // Los filtros, las tarjetas y la zona del mapa (redondeada, nunca la de «Cerca mío»).
+  '/descuentos-con-tarjeta-uruguay': keys('banco categoria tipo q hoy nota orden tarjetas zona'),
   '/monopatines-electricos-uruguay': retailFilters,
   '/bicicletas-electricas-uruguay': retailFilters,
   '/herramientas/calculadora-impuestos-importacion': keys('tipo'),

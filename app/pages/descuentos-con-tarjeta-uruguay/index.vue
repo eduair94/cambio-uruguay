@@ -391,20 +391,58 @@
 
       <!-- Source / counts -->
       <LoadingState v-if="pending" label="Cargando descuentos" class="mb-2" />
-      <p v-else class="results-status text-caption text-medium-emphasis mb-3">
-        <span class="results-status__line">
-          <span class="results-status__dot" :class="`text-${sourceColor}`" aria-hidden="true" />{{
-            sourceLabel
-          }}<template v-if="generatedAt"
-            >&nbsp;· actualizado {{ formatDate(generatedAt) }}</template
+      <div v-else class="results-head mb-3">
+        <p class="results-status text-caption text-medium-emphasis mb-0">
+          <span class="results-status__line">
+            <span class="results-status__dot" :class="`text-${sourceColor}`" aria-hidden="true" />{{
+              sourceLabel
+            }}<template v-if="generatedAt"
+              >&nbsp;· actualizado {{ formatDate(generatedAt) }}</template
+            >
+          </span>
+          <span class="results-status__line">
+            {{ fmt(filtered.length) }} de {{ fmt(resultsTotal) }} comercios&nbsp;·
+            {{ fmt(brandsCount) }} {{ brandsCount === 1 ? 'marca' : 'marcas' }}&nbsp;·
+            {{ fmt(todayCount) }} {{ todayCount === 1 ? 'aplica' : 'aplican' }} hoy
+          </span>
+        </p>
+        <!-- La búsqueda entera en un enlace: filtros, tarjetas y la zona del mapa que se mira. -->
+        <ShareButtons
+          :url="shareUrl"
+          :text="shareTitle"
+          :description="shareDescription"
+          variant="text"
+          color="primary"
+          placement="bankos_search"
+          class="results-head__share"
+          data-testid="bankos-share"
+        />
+      </div>
+      <v-alert
+        v-if="sharedCards"
+        type="info"
+        variant="tonal"
+        density="compact"
+        class="mb-3"
+        data-testid="bankos-shared-cards"
+      >
+        Estás viendo los descuentos con las tarjetas del enlace: {{ sharedCardsSummary }}. Las tuyas
+        siguen guardadas.
+        <div class="cu-actions mt-2">
+          <v-btn
+            size="small"
+            color="primary"
+            variant="flat"
+            class="text-none"
+            @click="keepSharedCards"
           >
-        </span>
-        <span class="results-status__line">
-          {{ fmt(filtered.length) }} de {{ fmt(resultsTotal) }} comercios&nbsp;·
-          {{ fmt(brandsCount) }} {{ brandsCount === 1 ? 'marca' : 'marcas' }}&nbsp;·
-          {{ fmt(todayCount) }} {{ todayCount === 1 ? 'aplica' : 'aplican' }} hoy
-        </span>
-      </p>
+            Guardar estas como mis tarjetas
+          </v-btn>
+          <v-btn size="small" variant="text" class="text-none" @click="useMyCards">
+            Volver a mis tarjetas
+          </v-btn>
+        </div>
+      </v-alert>
       <v-alert
         v-if="!pending && secondSourceNote"
         type="warning"
@@ -477,6 +515,7 @@
             :highlight-id="highlightId"
             :popup-for="popupFor"
             fit-to-markers
+            :initial-box="sharedZone"
             :height="mapHeight"
             @marker-click="onMarkerClick"
             @view-change="onViewChange"
@@ -804,6 +843,14 @@
                     </div>
                     <div v-if="mpCapNote(item)" class="text-caption mt-1 mp-cap">
                       <v-icon size="x-small" class="mr-1">mdi-gauge</v-icon>{{ mpCapNote(item) }}
+                    </div>
+                    <div
+                      v-for="conflict in item.conflicts"
+                      :key="conflict"
+                      class="text-caption mt-1 source-conflict"
+                    >
+                      <v-icon size="x-small" class="mr-1">mdi-alert-outline</v-icon>Las fuentes no
+                      coinciden: {{ conflict }}. Confirmalo antes de pagar.
                     </div>
                     <div v-if="mpWarnNote(item)" class="text-caption mt-1 mp-warn">
                       <v-icon size="x-small" class="mr-1">mdi-alert-outline</v-icon
@@ -1158,6 +1205,7 @@ import {
   bankosTypeFromQuery,
   dayRestrictionLabel,
   isoWeekdayToday,
+  sanitizeCardIds,
   type BankosCard,
   type BankosDiscountsResponse,
   type BankosItem,
@@ -1204,7 +1252,7 @@ import {
   untilLabel,
   type BankTermsResponse,
 } from '~/utils/bankosTerms'
-import { inGeoBox, type MapView } from '~/utils/mapFit'
+import { inGeoBox, type GeoBox, type MapView } from '~/utils/mapFit'
 import { formatUYU } from '~/utils/format'
 import { IVA_NINE_POINTS_LAST_DAY, IVA_REGIMES } from '~/utils/ivaTarjeta'
 import {
@@ -1226,6 +1274,15 @@ import {
   searchTokens,
   type SearchHaystack,
 } from '~/utils/bankosSearch'
+import { sourceConflictLabel, sourceConflicts } from '~/utils/bankosSourceConflict'
+import {
+  BANKOS_SHARE_QUERY_KEYS,
+  bankosExtrasFromQuery,
+  bankosExtrasToQuery,
+  bankosFiltersFromQuery,
+  bankosFiltersToQuery,
+} from '~/utils/bankosShareQuery'
+import { replaceQueryInPlace } from '~/utils/historyQuery'
 
 const localePath = useLocalePath()
 const route = useRoute()
@@ -1244,9 +1301,39 @@ const cardsStore = useBankosCardsStore()
 const auth = useAuthStore()
 const isLoggedIn = computed(() => auth.isLoggedIn)
 
-const selectedCards = computed(() => cardsStore.cards)
-const selected = computed(() => new Set(cardsStore.cards))
-const selectedBankIds = computed(() => bankIdsForCards(cardsStore.cards))
+/**
+ * Las tarjetas de un enlace compartido, mientras la persona las mira sin guardarlas. Si ya tenía
+ * las suyas, abrir el enlace de otro no se las pisa: la página muestra las del enlace y ofrece
+ * guardarlas o volver a las propias. null = no hay enlace de por medio.
+ */
+const sharedCards = ref<string[] | null>(null)
+const selectedCards = computed(() => sharedCards.value ?? cardsStore.cards)
+const selected = computed(() => new Set(selectedCards.value))
+const selectedBankIds = computed(() => bankIdsForCards(selectedCards.value))
+/** Cambia la selección que se está mirando: la del enlace o la guardada. */
+function writeCards(next: string[]) {
+  if (sharedCards.value) sharedCards.value = sanitizeCardIds(next)
+  else cardsStore.setCards(next)
+}
+function keepSharedCards() {
+  if (sharedCards.value) cardsStore.setCards(sharedCards.value)
+  sharedCards.value = null
+}
+function useMyCards() {
+  sharedCards.value = null
+}
+/** «Itaú crédito, BROU débito»: las tarjetas del enlace en palabras. */
+const sharedCardsSummary = computed(() => {
+  const ids = sharedCards.value ?? []
+  if (ids.length === BANKOS_CARDS.length) return 'todas las tarjetas'
+  return joinNames(
+    ids.map(id => {
+      const card = BANKOS_CARDS.find(c => c.id === id)
+      const bank = banks.find(b => b.id === card?.bankId)?.name ?? card?.bankId ?? id
+      return card?.type === 'debit' ? `${bank} débito` : `${bank} crédito`
+    })
+  )
+})
 
 /**
  * Rol, estado y aspecto de un chip que alterna (producto, rubro, filtro rápido).
@@ -1285,12 +1372,12 @@ const productsOpen = ref(false)
 
 function toggleCard(id: string) {
   const turningOn = !selected.value.has(id)
-  cardsStore.toggle(id)
+  writeCards(turningOn ? [...selectedCards.value, id] : selectedCards.value.filter(c => c !== id))
   // Quien prende a mano una tarjeta con productos ve ahí mismo cuál puede elegir.
   if (turningOn && BANKOS_CARD_PRODUCTS[id]) productsOpen.value = true
 }
 function selectAll() {
-  cardsStore.selectAll()
+  writeCards(BANKOS_CARDS.map(c => c.id))
 }
 /** El botón de la guía: todas las tarjetas y directo a los comercios. */
 function selectAllAndShow() {
@@ -1299,12 +1386,12 @@ function selectAllAndShow() {
   foldPicker()
 }
 function clearAll() {
-  cardsStore.clear()
+  writeCards([])
   productsOpen.value = false
 }
 /** Sin tarjetas no hay nada debajo: el selector es la pantalla. */
 watch(
-  () => cardsStore.cards.length,
+  () => selectedCards.value.length,
   count => {
     if (!count) pickerOpen.value = true
   }
@@ -1328,7 +1415,7 @@ function selectBank(bankId: string, type?: BankosCard['type']) {
   const narrowed = type ? ofBank.filter(c => c.type === type) : []
   const ids = (narrowed.length ? narrowed : ofBank).map(c => c.id)
   if (!ids.length) return
-  cardsStore.setCards([...cardsStore.cards, ...ids])
+  writeCards([...selectedCards.value, ...ids])
   if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
@@ -1514,19 +1601,33 @@ onMounted(() => {
   // Shareable deep link: /descuentos-con-tarjeta-uruguay?banco=itau pre-selects a bank, y
   // `&tipo=credito|debito` lo acota a un tipo de tarjeta (así entran las fichas de
   // /tarjetas-de-credito-uruguay y /tarjetas-de-debito-uruguay).
-  const q = String(route.query.banco || '').toLowerCase()
-  if (q && BANKOS_BANKS.some(b => b.id === q)) selectBank(q, bankosTypeFromQuery(route.query.tipo))
+  // Un enlace compartido trae las tarjetas de quien lo mandó. Sin tarjetas propias, se adoptan;
+  // con otras, se miran sin guardar (ver `sharedCards`).
+  const extras = bankosExtrasFromQuery(initialQuery)
+  if (extras.cards) {
+    const mine = cardsStore.cards
+    const same = mine.length === extras.cards.length && extras.cards.every(id => mine.includes(id))
+    if (!mine.length) cardsStore.setCards(extras.cards)
+    else if (!same) sharedCards.value = extras.cards
+  }
+  sharedZone.value = extras.zone
+  const q = String(initialQuery.banco || '').toLowerCase()
+  if (q && BANKOS_BANKS.some(b => b.id === q)) selectBank(q, bankosTypeFromQuery(initialQuery.tipo))
   // Quien vuelve con tarjetas guardadas (o entra por un enlace con banco) viene a ver comercios.
-  if (cardsStore.cards.length) {
+  if (selectedCards.value.length) {
     guideShown.value = false
     foldPicker()
   }
-  // ?categoria=Farmacias — the analysis page links straight to a rubro. Applied verbatim: the
-  // select only offers categories the loaded data actually has, so an unknown value would
-  // silently show nothing; `pendingCategory` waits for the data and clears itself if it never
-  // matches.
-  const cat = String(route.query.categoria || '').trim()
-  if (cat) pendingCategory.value = cat
+  // Las tarjetas y la zona ya se leyeron: fuera de la barra, que la ven GA4 y los anuncios.
+  const kept = Object.fromEntries(
+    Object.entries(initialQuery)
+      .filter(([key]) => !['tarjetas', 'zona', 'banco', 'tipo'].includes(key))
+      .map(([key, value]) => [
+        key,
+        Array.isArray(value) ? String(value[0] ?? '') : String(value ?? ''),
+      ])
+  )
+  if (Object.keys(kept).length !== Object.keys(initialQuery).length) replaceQueryInPlace(kept)
 })
 
 // FAQ — accurate answers, keyword-rich for long-tail queries. FaqBlock emits FAQPage JSON-LD.
@@ -1929,6 +2030,8 @@ type EnrichedItem = BankosItem & {
   /** Puntaje con las opiniones pesadas; null cuando no se sabe cuántas opiniones hay. */
   bayes: number | null
   isNew: boolean
+  /** Lo que Bankos y Tengui no dicen igual para tus tarjetas, en una línea por emisor. */
+  conflicts: string[]
 }
 
 // --- El número de SU tarjeta (utils/bankosBenefit.ts) ---
@@ -2020,6 +2123,40 @@ function benefitsOf(item: BankosItem): HubBenefit[] {
 }
 /** Los que quedan fuera porque piden otro producto del mismo banco: se pueden volver a mostrar. */
 const showNotMine = ref(false)
+
+/**
+ * Dónde las dos fuentes no dicen lo mismo, sólo para las tarjetas que eligió: la fila muestra el
+ * mayor y esto avisa que hay otro número (o días distintos) para que lo confirme en la caja.
+ */
+function conflictsOf(item: BankosItem, facts: BrandFacts | null, day: string): string[] {
+  const offers = facts?.offers
+  if (!offers?.length || item.brandOnly) return []
+  const out: string[] = []
+  for (const bank of item.banks) {
+    if (bank.source === 'kingui') continue
+    const mine = (kind: 'credit' | 'debit') =>
+      bank.matchedKinds
+        ? bank.matchedKinds.includes(kind)
+        : selected.value.has(`${bank.bankId}_${kind}`)
+    const issuer = {
+      bankos: {
+        credit: mine('credit') ? bank.creditDescription : null,
+        debit: mine('debit') ? bank.debitDescription : null,
+        days: bank.availableDays,
+      },
+      offers: offers.filter(
+        o =>
+          o.bankId === bank.bankId &&
+          (!o.locationIds?.length || o.locationIds.includes(item.locationId))
+      ),
+    }
+    for (const conflict of sourceConflicts(issuer, day)) {
+      const label = sourceConflictLabel(conflict)
+      out.push(item.banks.length > 1 ? `${bank.bankName}: ${label}` : label)
+    }
+  }
+  return out
+}
 
 // What each business IS, researched by currency-bankos-brands (one line per brand). Asked from the
 // browser after the page renders: the map of every brand is too big for the server HTML, and the
@@ -2142,6 +2279,7 @@ const beforeCategory = computed<EnrichedItem[]>(() => {
       facts,
       bayes: facts?.reviews ? bayesianRating(facts.reviews.rating, facts.reviews.count) : null,
       isNew: isNewBrand(facts?.firstSeenAt, day),
+      conflicts: conflictsOf(it, facts, day),
     }
   })
   // Search covers the source's own keywords too (≈375 brands carry them), so "farmacia" finds
@@ -2214,6 +2352,60 @@ const listTitle = computed(() => {
   }
   return userLocation.value ? 'Más cercanos' : 'Comercios con descuento'
 })
+
+// --- La búsqueda en la URL (utils/bankosShareQuery.ts) ---
+/** La query con que se abrió la página: la barra cambia después y `route.query` no se entera. */
+const initialQuery: Record<string, unknown> = { ...route.query }
+/** La zona que trae un enlace compartido: el mapa abre ahí en vez de encuadrar todo. */
+const sharedZone = ref<GeoBox | null>(null)
+function applyShareFilters(query: Record<string, unknown>) {
+  const f = bankosFiltersFromQuery(query)
+  search.value = f.search
+  // ?categoria=Farmacias — la página de análisis enlaza a un rubro. `pendingCategory` espera a que
+  // los datos lo ofrezcan y se limpia si nunca aparece: un rubro desconocido no vacía la lista.
+  if (f.category) pendingCategory.value = f.category
+  else category.value = '__all__'
+  onlyToday.value = f.onlyToday
+  onlyTopRated.value = f.onlyTopRated
+  // «Cercanía» no viaja en la URL: volver a una URL sin orden no le saca la que eligió acá.
+  if (sortBy.value !== 'distance' || f.sort !== 'rating') sortBy.value = f.sort
+}
+applyShareFilters(initialQuery)
+const shareFilters = computed(() =>
+  bankosFiltersToQuery({
+    search: search.value,
+    category: category.value !== '__all__' ? category.value : pendingCategory.value,
+    onlyToday: onlyToday.value,
+    onlyTopRated: onlyTopRated.value,
+    sort: sortBy.value,
+  })
+)
+useCatalogShareQuery(BANKOS_SHARE_QUERY_KEYS, () => shareFilters.value, applyShareFilters)
+/**
+ * El enlace del botón «Compartir»: los filtros, las tarjetas que se miran y la zona del mapa si la
+ * persona la eligió moviéndolo. La zona de «Cerca mío» no: sería dónde está parada.
+ */
+const shareUrl = computed(() => {
+  const query = {
+    ...shareFilters.value,
+    ...bankosExtrasToQuery({
+      cards: selectedCards.value,
+      zone: zoneView.value && !userLocation.value ? zoneView.value.bounds : null,
+    }),
+  }
+  const qs = new URLSearchParams(query).toString()
+  return `${localePath('/descuentos-con-tarjeta-uruguay')}${qs ? `?${qs}` : ''}`
+})
+const shareTitle = computed(() => {
+  const q = search.value.trim()
+  const what = category.value !== '__all__' ? category.value.toLowerCase() : 'comercios'
+  return q
+    ? `Descuentos con tarjeta: «${q}»`
+    : `Descuentos con tarjeta en ${what}${zoneView.value ? ' de esta zona' : ''}`
+})
+const shareDescription = computed(() =>
+  [selectedSummary.value, ...emptySuggestions.value.map(s => s.label)].filter(Boolean).join(' · ')
+)
 
 // Apply a deep-linked ?categoria= as soon as the data offers that category.
 watch(
@@ -2439,6 +2631,12 @@ function popupFor(b: any): string {
     (it.best?.label
       ? `<div style="margin-top:4px"><strong>Con tus tarjetas: ${esc(it.best.label)}</strong></div>`
       : '') +
+    it.conflicts
+      .map(
+        line =>
+          `<div style="margin-top:2px"><strong>Las fuentes no coinciden:</strong> ${esc(line)}.</div>`
+      )
+      .join('') +
     (it.best?.offer
       ? [endsNote(it), it.best.offer.cap ?? '', unconfirmedNote(it)]
           .filter(Boolean)
@@ -2914,12 +3112,21 @@ useHead(() => ({
   color: color-mix(in srgb, rgb(var(--v-theme-info)) 62%, rgb(var(--v-theme-on-surface)));
 }
 .mp-warn,
+.source-conflict,
 .offer-ends-soon {
   color: color-mix(in srgb, rgb(var(--v-theme-warning)) 55%, rgb(var(--v-theme-on-surface)));
 }
 .comercio-reviews {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+/* El estado de la lectura a la izquierda y «Compartir» a la derecha, en la misma franja. */
+.results-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px 12px;
 }
 /* El botón de condiciones arranca en la misma vertical que el resto de la fila (`cu-btn-flush`),
    con la tinta de enlace: es una salida de la fila, como la ficha, y no más fuerte que el descuento. */
