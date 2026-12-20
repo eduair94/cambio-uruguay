@@ -241,6 +241,7 @@ import {
   type MonopatinModelOffer,
   type MonopatinModelSummary,
 } from '~/utils/monopatinModelos'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 // Sólo español, como las fichas de alquiler: sin esto Nuxt generaba /en/ y /pt/ con el mismo cuerpo
 // en castellano y el layout anunciaba esas copias como alternativas (revisión final, 4/11).
@@ -399,7 +400,7 @@ useSeoMeta({
   ogUrl: () => canonical.value,
   twitterCard: 'summary_large_image',
   // Un modelo con un solo vendedor o sin ficha no dice nada que su aviso no diga.
-  robots: () => (model.value.indexable ? 'index, follow' : 'noindex, follow'),
+  robots: () => (model.value.indexable ? ROBOTS_INDEXABLE : 'noindex, follow'),
 })
 
 function productProperties() {

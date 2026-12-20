@@ -160,6 +160,7 @@ import BrandDetailAbout from '~/components/bankos/BrandDetailAbout.vue'
 import BrandDetailIssuerTable from '~/components/bankos/BrandDetailIssuerTable.vue'
 import BrandDetailHowToDecide from '~/components/bankos/BrandDetailHowToDecide.vue'
 import LocationDetailNearby from '~/components/bankos/LocationDetailNearby.vue'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 interface LocationDetail {
   locationId: string
@@ -332,7 +333,7 @@ useSeoMeta({
   twitterCard: 'summary_large_image',
   twitterTitle: title,
   twitterDescription: description,
-  robots: () => (indexable.value ? 'index, follow, max-image-preview:large' : 'noindex, follow'),
+  robots: () => (indexable.value ? ROBOTS_INDEXABLE : 'noindex, follow'),
 })
 // La foto del sitio del comercio pisa la tarjeta generada (mismo patrón que la página de la marca).
 useHead(

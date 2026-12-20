@@ -27,6 +27,7 @@ import {
   sortSitePages,
   type SitePagesData,
 } from '~/utils/sitePages'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 // The index of /paginas: one tile per topic of the menu, then every page of the site's menu
 // ordered by attention, with a topic filter (`utils/sitePages.ts`).
@@ -59,7 +60,7 @@ useSeoMeta({
   ogUrl: canonicalUrl,
   twitterCard: 'summary_large_image',
   // A search, a filter or the other order is a thin copy of this page: only the plain URL is indexed.
-  robots: () => (Object.keys(route.query).length ? 'noindex, follow' : 'index, follow'),
+  robots: () => (Object.keys(route.query).length ? 'noindex, follow' : ROBOTS_INDEXABLE),
 })
 
 const listed = computed(() =>

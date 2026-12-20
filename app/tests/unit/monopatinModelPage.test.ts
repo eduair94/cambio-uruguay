@@ -23,7 +23,7 @@ describe('/monopatines-electricos-uruguay/<modelo>', () => {
 
   it('un modelo sin dos vendedores y ficha se sirve con noindex', () => {
     expect(page).toContain(
-      "robots: () => (model.value.indexable ? 'index, follow' : 'noindex, follow')"
+      "robots: () => (model.value.indexable ? ROBOTS_INDEXABLE : 'noindex, follow')"
     )
   })
 

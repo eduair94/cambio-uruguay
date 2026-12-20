@@ -187,6 +187,7 @@ import {
   type GuideIndexRow,
   type GuideSort,
 } from '~/utils/guideIndex'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 // The index of the guides. Since 2026-12-03 it opens with what people read, not with what was
 // written first: measured on the published page, 17 of the 20 most-read guides sat after
@@ -337,7 +338,7 @@ useSeoMeta({
   twitterTitle: () => t('guias.metaTitle'),
   twitterDescription: () => t('guias.metaDescription'),
   // A filter, a search or the other order is a thin copy of this page: only the plain URL is indexed.
-  robots: () => (filtered.value ? 'noindex, follow' : 'index, follow'),
+  robots: () => (filtered.value ? 'noindex, follow' : ROBOTS_INDEXABLE),
 })
 
 // ItemList JSON-LD of the guides for rich results, in the order the plain index shows them.

@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { ROBOTS_INDEXABLE } from '../../utils/robotsMeta'
 
 // A page leaves the index by replacing the global `robots` meta with `noindex`.
 // Until 2026-10-20 nuxt.config also set `googlebot` and `bingbot` to
@@ -34,6 +35,12 @@ const sourceFiles = (dir: string): string[] =>
     if (statSync(path).isDirectory()) return sourceFiles(path)
     return /\.(?:vue|ts)$/.test(name) ? [path] : []
   })
+// Everything that can set a head tag on a page.
+const headSources = (): string[] =>
+  ['pages', 'components', 'composables', 'layouts', 'app.vue']
+    .map(entry => join(ROOT, entry))
+    .flatMap(path => (statSync(path).isDirectory() ? sourceFiles(path) : [path]))
+const relative = (file: string) => file.slice(ROOT.length + 1).replace(/\\/g, '/')
 
 describe('robots meta contract', () => {
   it('sets one site-wide robots meta and no per-crawler override', () => {
@@ -44,10 +51,31 @@ describe('robots meta contract', () => {
   })
 
   it('no page, component or composable sets a per-crawler robots meta', () => {
-    const offenders = ['pages', 'components', 'composables', 'layouts', 'app.vue']
-      .map(entry => join(ROOT, entry))
-      .flatMap(path => (statSync(path).isDirectory() ? sourceFiles(path) : [path]))
-      .filter(file => /name:\s*['"](?:googlebot|bingbot)['"]/i.test(readFileSync(file, 'utf8')))
+    const offenders = headSources().filter(file =>
+      /name:\s*['"](?:googlebot|bingbot)['"]/i.test(readFileSync(file, 'utf8'))
+    )
+    expect(offenders).toEqual([])
+  })
+
+  // A page's own `robots` REPLACES the site-wide tag. Until 2026-12-20 forty pages answered a
+  // bare 'index, follow' on their indexable branch (or `undefined`, which removes the tag
+  // altogether), so every guide and half the directories served no `max-image-preview:large`:
+  // no large image in search results and no large card in Discover. utils/robotsMeta.ts.
+  it('the site-wide robots meta allows large previews', () => {
+    const robots = config.app.head.meta.find(meta => meta.name === 'robots')
+    expect(robots?.content).toBe(ROBOTS_INDEXABLE)
+    expect(ROBOTS_INDEXABLE.split(', ')).toEqual(
+      expect.arrayContaining(['index', 'follow', 'max-image-preview:large'])
+    )
+  })
+
+  it('no page writes its own indexable robots value', () => {
+    const offenders = headSources()
+      .filter(file => {
+        const source = readFileSync(file, 'utf8')
+        return /['"]index, follow/.test(source) || /robots:[^\n]*\bundefined\b/.test(source)
+      })
+      .map(relative)
     expect(offenders).toEqual([])
   })
 

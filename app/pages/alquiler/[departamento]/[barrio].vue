@@ -219,6 +219,7 @@ import { rentalCatalogItemList } from '~/utils/rentalCatalogSeo'
 import { rentalMoney, rentalPropertyPath } from '~/utils/rentalPresentation'
 import type { RentalOfficialZone } from '~/utils/rentals'
 import type { RentalZonePropertyType } from '~/utils/rentalZoneTypes'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 // Sólo en español, como las fichas de alquiler: el contenido (barrios, avisos) es en español.
 defineI18nRoute({ locales: ['es'] })
@@ -372,7 +373,7 @@ useSeoMeta({
   ogDescription: description,
   ogUrl: canonical,
   // Un barrio con pocos datos existe como página pero no promete un rango que la muestra no sostiene.
-  robots: () => (data.value?.indexable ? 'index, follow' : 'noindex, follow'),
+  robots: () => (data.value?.indexable ? ROBOTS_INDEXABLE : 'noindex, follow'),
 })
 
 // Sólo BreadcrumbList: el FAQPage lo emite FaqSection.

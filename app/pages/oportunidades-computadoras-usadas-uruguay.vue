@@ -341,6 +341,7 @@ import {
   type ComputerDealSort,
   type ComputerDealsResponse,
 } from '~/utils/computadoras'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 // Directorio: filtros + grilla con el ancho del marco, como el de oportunidades de autos.
 definePageMeta({ wide: true })
@@ -494,7 +495,7 @@ useSeoMeta({
   robots: () =>
     computerDealFiltered(query.value) || query.value.pagina > 1
       ? 'noindex, follow'
-      : 'index, follow',
+      : ROBOTS_INDEXABLE,
 })
 
 useHead(() => ({

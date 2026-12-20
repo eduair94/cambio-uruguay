@@ -460,6 +460,7 @@ import { pickTitle } from '~/utils/liveRateSeo'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import { preciosDayLabel } from '~/utils/preciosSummary'
 import { preciosPhotoUrl, preciosStorePath } from '~/utils/preciosStores'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 const route = useRoute()
 const localePath = useLocalePath()
@@ -788,7 +789,7 @@ useSeoMeta({
   // Un artículo que el país casi no declara existe como página —alguien puede
   // llegar por un enlace— pero no promete una comparación que la muestra no
   // sostiene, así que no entra al índice.
-  robots: () => (indexable.value ? 'index, follow' : 'noindex, follow'),
+  robots: () => (indexable.value ? ROBOTS_INDEXABLE : 'noindex, follow'),
 })
 
 // La tarjeta social con las tres cifras que se buscan (el más barato publicable, la mediana y el

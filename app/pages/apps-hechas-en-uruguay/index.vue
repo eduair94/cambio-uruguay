@@ -261,6 +261,7 @@ import {
   hechasEnUyWithStore,
 } from '~/utils/appsHechasEnUruguay'
 import { usefulAppsLongDate } from '~/utils/usefulAppsStores'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 const localePath = useLocalePath()
 const BASE_PATH = '/apps-hechas-en-uruguay'
@@ -324,7 +325,7 @@ defineOgImageComponent('Cambio', {
 
 useSeoMeta({
   title: () => `${title} | Cambio Uruguay`,
-  robots: () => (unavailable.value ? 'noindex, follow' : undefined),
+  robots: () => (unavailable.value ? 'noindex, follow' : ROBOTS_INDEXABLE),
   description,
   ogTitle: title,
   ogDescription: description,

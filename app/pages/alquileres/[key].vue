@@ -67,6 +67,7 @@ import {
   rentalTight,
   RENTAL_RETURN_STORAGE,
 } from '~/utils/rentalPresentation'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 // Sólo en español, como el blog y las sucursales: el aviso es en español, la ficha ya era
 // `noindex` en /en y /pt, y cada espejo gastaba uno de los dos permisos de SSR de propiedades por
@@ -601,7 +602,7 @@ useSeoMeta({
   // en `noindex, follow` con su canónica intacta, y el sitemap la omite por la misma regla.
   robots: () =>
     locale.value === 'es' && data.value?.seo.indexable && !error.value
-      ? 'index, follow, max-image-preview:large'
+      ? ROBOTS_INDEXABLE
       : 'noindex, follow',
 })
 // Use explicit head tags: the installed production useSeoMeta optimizer drops

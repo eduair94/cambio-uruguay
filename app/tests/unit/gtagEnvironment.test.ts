@@ -14,6 +14,7 @@ import {
 } from '../../utils/automatedClient'
 import { isBareRoute } from '../../utils/bareRoutes'
 import { CONSENT_STRICT_REGIONS } from '../../utils/consent'
+import { ROBOTS_INDEXABLE } from '../../utils/robotsMeta'
 
 const appDir = resolve(__dirname, '../..')
 const moduleDir = resolve(appDir, 'node_modules/nuxt-gtag/dist')
@@ -68,6 +69,7 @@ function setup(environment: string) {
         i18nMessagesVersion: () => 'analyticstest',
       },
       './utils/deploySkew': { hashedChunkFileNames: () => '', letBuildAssetsFallThrough: () => 1 },
+      './utils/robotsMeta': { ROBOTS_INDEXABLE },
     },
     {
       defineNuxtConfig: (value: unknown) => value,

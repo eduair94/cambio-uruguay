@@ -288,6 +288,7 @@ import {
 import { preciosDayLabel, preciosDecimal, preciosStoreLabel } from '~/utils/preciosSummary'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import { pickTitle } from '~/utils/liveRateSeo'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 const route = useRoute()
 const localePath = useLocalePath()
@@ -550,7 +551,7 @@ useSeoMeta({
   twitterDescription: description,
   // Un local con pocos precios vigentes existe como página —alguien llega desde
   // la tabla del hub— pero no entra al índice: no hay nada que comparar.
-  robots: () => (data.value?.indexable ? 'index, follow' : 'noindex, follow'),
+  robots: () => (data.value?.indexable ? ROBOTS_INDEXABLE : 'noindex, follow'),
 })
 
 // La tarjeta social dice las cifras (nivel, puesto, precios vigentes), no la descripción cortada.

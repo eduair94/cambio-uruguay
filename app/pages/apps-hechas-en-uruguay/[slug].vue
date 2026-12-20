@@ -208,6 +208,7 @@ import {
 } from '~/utils/appsHechasFicha'
 import type { FaqItem } from '~/utils/faqAnswers'
 import { usefulAppsLongDate } from '~/utils/usefulAppsStores'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 const SITE = 'https://cambio-uruguay.com'
 const BASE_PATH = '/apps-hechas-en-uruguay'
@@ -292,7 +293,7 @@ useSeoMeta({
   twitterCard: 'summary_large_image',
   twitterTitle: title,
   twitterDescription: description,
-  robots: () => (app.value?.stale ? 'noindex, follow' : undefined),
+  robots: () => (app.value?.stale ? 'noindex, follow' : ROBOTS_INDEXABLE),
 })
 
 // El FAQPage lo emite FaqSection: no se repite acá.

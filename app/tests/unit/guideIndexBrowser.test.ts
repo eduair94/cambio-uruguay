@@ -36,6 +36,7 @@ const INDEX_BROWSER_MODULES = [
   'utils/guideIndex.ts',
   'utils/assistantPrompt.ts',
   'utils/spaLinks.ts',
+  'utils/robotsMeta.ts',
 ]
 
 describe('el catálogo de guías no viaja con el índice', () => {

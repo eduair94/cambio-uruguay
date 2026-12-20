@@ -152,6 +152,7 @@ import {
   type CarMarketResponse,
 } from '~/utils/cars'
 import { pickTitle } from '~/utils/liveRateSeo'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 const route = useRoute()
 const localePath = useLocalePath()
@@ -235,7 +236,7 @@ useSeoMeta({
   ogDescription: description,
   ogUrl: canonical,
   // A model with few adverts exists as a page but must not promise a range the sample can't hold.
-  robots: () => (data.value?.indexable ? 'index, follow' : 'noindex, follow'),
+  robots: () => (data.value?.indexable ? ROBOTS_INDEXABLE : 'noindex, follow'),
 })
 
 useHead(() => ({

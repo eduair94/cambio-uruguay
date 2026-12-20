@@ -70,7 +70,7 @@ describe.each([
 
   it('noindex cuando hay filtros: cada combinación es una copia fina', () => {
     expect(src).toMatch(
-      /robots:\s*\(\)\s*=>\s*\(filtered\.value \? 'noindex, follow' : 'index, follow'\)/
+      /robots:\s*\(\)\s*=>\s*\(filtered\.value \? 'noindex, follow' : ROBOTS_INDEXABLE\)/
     )
   })
 

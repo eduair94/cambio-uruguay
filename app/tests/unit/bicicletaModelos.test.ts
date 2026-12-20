@@ -190,7 +190,7 @@ describe('las páginas de modelo y comparador de bici', () => {
       '`https://cambio-uruguay.com/bicicletas-electricas-uruguay/${slug.value}`'
     )
     expect(page).toContain(
-      "robots: () => (model.value.indexable ? 'index, follow' : 'noindex, follow')"
+      "robots: () => (model.value.indexable ? ROBOTS_INDEXABLE : 'noindex, follow')"
     )
     expect(page).toContain('bicicletaModelTitle(model.value)')
     // Ningún enlace al hub de monopatines (el comentario de cabecera sí lo nombra, como familia).

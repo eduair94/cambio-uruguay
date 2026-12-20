@@ -108,6 +108,7 @@ import {
   EQUIPAR_PRODUCTOS_PATH,
   equiparProductoPath,
 } from '~/utils/equiparProductos'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 // Directorio: filtros + grilla con el ancho del marco (layouts/default.vue, `.container_custom--wide`).
 definePageMeta({ wide: true })
@@ -155,7 +156,7 @@ useSeoMeta({
   ogType: 'website',
   twitterCard: 'summary_large_image',
   // Each filter combination is a thin copy of this page: only the base URL is indexed.
-  robots: () => (filtered.value ? 'noindex, follow' : 'index, follow'),
+  robots: () => (filtered.value ? 'noindex, follow' : ROBOTS_INDEXABLE),
 })
 
 useHead({

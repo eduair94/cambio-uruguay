@@ -143,6 +143,7 @@ import {
 } from '~/utils/carBudget'
 import { CARS_PATH, carMarketPath, formatCarDate, formatCarKm } from '~/utils/cars'
 import type { FaqItem } from '~/utils/faqAnswers'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 // Sólo en español, a diferencia del directorio de autos y de las páginas de modelo (que son
 // trilingües): el texto de cada tramo se arma en español. Quien enlace acá desde una página
@@ -223,7 +224,7 @@ useSeoMeta({
   ogDescription: description,
   ogUrl: canonical,
   // Un tramo con pocos modelos existe como página pero no contesta "qué comprar".
-  robots: () => (data.value?.indexable ? 'index, follow' : 'noindex, follow'),
+  robots: () => (data.value?.indexable ? ROBOTS_INDEXABLE : 'noindex, follow'),
 })
 
 // Sólo BreadcrumbList: el FAQPage lo emite FaqSection.

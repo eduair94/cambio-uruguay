@@ -38,6 +38,7 @@ import {
   sortSitePages,
   type SitePagesData,
 } from '~/utils/sitePages'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 // The pages of one topic of the menu, by attention: what «Ver las N páginas» of the «Más» menu,
 // the phone drawer and the footer open (`utils/sitePages.ts` says where the order comes from).
@@ -88,7 +89,7 @@ useSeoMeta({
   ogUrl: canonicalUrl,
   twitterCard: 'summary_large_image',
   // A search, a filter or the other order is a thin copy of this page: only the plain URL is indexed.
-  robots: () => (Object.keys(route.query).length ? 'noindex, follow' : 'index, follow'),
+  robots: () => (Object.keys(route.query).length ? 'noindex, follow' : ROBOTS_INDEXABLE),
 })
 
 // The list in the order the plain page shows it.

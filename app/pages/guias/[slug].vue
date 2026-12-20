@@ -284,6 +284,7 @@ import { NO_MOST_READ, type GuideMostRead } from '~/utils/guideIndex'
 import { getGuide, guideCanonicalPath, isGuideConsolidated } from '~/utils/guides'
 import { guideInlineNext, guideNextSteps, guideSectionIds } from '~/utils/guideReading'
 import { guideReadingMessages } from '~/utils/guideReadingMessages'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 // Reject unknown slugs at the route guard so they 404 (on SSR and client nav)
 // without partially rendering this component. Nuxt extracts this guard into
@@ -399,7 +400,7 @@ useSeoMeta({
   twitterDescription: () => guide.value?.description ?? '',
   // `follow` y no `noindex, nofollow`: la guía consolidada sigue enlazando a media docena de
   // páginas del sitio y su valor está justamente en seguir pasando esa autoridad.
-  robots: () => (consolidated.value ? 'noindex, follow' : 'index, follow'),
+  robots: () => (consolidated.value ? 'noindex, follow' : ROBOTS_INDEXABLE),
 })
 
 // Article + BreadcrumbList JSON-LD for rich results, with author Eduardo Airaudo
