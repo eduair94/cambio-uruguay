@@ -121,3 +121,15 @@ export function projectionDatasets(input: {
     },
   ]
 }
+
+/**
+ * Índice del día que muestra el tooltip, o `undefined` si no queda ningún ítem.
+ * El `filter` del tooltip saca de la lista los tramos de la proyección, así que
+ * Chart.js puede llamar a `title`/`afterBody` con la lista vacía (CAMBIO-URUGUAY-BACKEND-3F).
+ */
+export function tooltipIndex(
+  items: ReadonlyArray<{ dataIndex?: number } | null | undefined> | null | undefined
+): number | undefined {
+  const index = items?.[0]?.dataIndex
+  return typeof index === 'number' ? index : undefined
+}

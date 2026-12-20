@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { projectionDatasets, projectionValues } from '../../utils/scenarioChart'
+import { projectionDatasets, projectionValues, tooltipIndex } from '../../utils/scenarioChart'
 
 const fan = [
   { day: 1, p10: 0.99, p25: 0.995, p50: 1, p75: 1.005, p90: 1.01 },
@@ -36,5 +36,17 @@ describe('projectionDatasets', () => {
 
   it('todos marcados como proyección para la leyenda y el tooltip', () => {
     expect(sets.every(d => 'cuProjection' in d)).toBe(true)
+  })
+})
+
+describe('tooltipIndex', () => {
+  it('devuelve el índice del primer ítem', () => {
+    expect(tooltipIndex([{ dataIndex: 7 }, { dataIndex: 7 }])).toBe(7)
+    expect(tooltipIndex([{ dataIndex: 0 }])).toBe(0)
+  })
+  it('no rompe cuando el filtro del tooltip dejó la lista vacía (CAMBIO-URUGUAY-BACKEND-3F)', () => {
+    expect(tooltipIndex([])).toBeUndefined()
+    expect(tooltipIndex(undefined)).toBeUndefined()
+    expect(tooltipIndex([{}])).toBeUndefined()
   })
 })

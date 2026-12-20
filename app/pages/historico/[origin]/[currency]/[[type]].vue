@@ -712,7 +712,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { currencyFaqIds, type FaqItem } from '~/utils/faqAnswers'
 import { useTheme } from 'vuetify'
 import { focusWindow, markPoints, MOVE_COLORS, nearestMarkedIndex } from '~/utils/chartMoveMarkers'
-import { projectionDatasets } from '~/utils/scenarioChart'
+import { projectionDatasets, tooltipIndex } from '~/utils/scenarioChart'
 import { attributeMove } from '~/utils/attribution'
 import {
   historyDetailCanonicalPath,
@@ -1692,8 +1692,9 @@ const chartOptions = computed(() => ({
       bodyColor: '#ffffff',
       callbacks: {
         title: (context: any) => {
-          // Include year in the tooltip title
-          const dataIndex = context[0].dataIndex
+          // Include year in the tooltip title. El filtro puede dejar la lista vacía.
+          const dataIndex = tooltipIndex(context)
+          if (dataIndex === undefined) return ''
           const date = chartDates.value[dataIndex]
           if (!date) return ''
           if (dataIndex >= chartRows.value.length) {
@@ -1715,7 +1716,7 @@ const chartOptions = computed(() => ({
           })}`
         },
         afterBody: (context: any) => {
-          const dataIndex = context[0]?.dataIndex
+          const dataIndex = tooltipIndex(context)
           if (dataIndex === undefined) return []
           if (dataIndex >= chartRows.value.length) {
             const day = dataIndex - chartRows.value.length + 1
