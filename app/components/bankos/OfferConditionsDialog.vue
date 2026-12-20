@@ -50,6 +50,24 @@
           >
             <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ issuer.bankName }}</h3>
 
+            <!-- Las dos fuentes se muestran tal cual; si no dicen lo mismo, se avisa arriba. -->
+            <VAlert
+              v-if="conflictsOf(issuer).length"
+              type="warning"
+              variant="tonal"
+              density="compact"
+              class="mb-3"
+              data-testid="source-conflict"
+            >
+              <p class="mb-1">
+                <strong>Las fuentes no coinciden.</strong> La lista muestra el mayor; confirmalo con
+                el comercio o el banco antes de pagar.
+              </p>
+              <ul class="offer-conditions__list">
+                <li v-for="line in conflictsOf(issuer)" :key="line">{{ line }}.</li>
+              </ul>
+            </VAlert>
+
             <div v-if="issuer.bankos" class="offer-conditions__offer">
               <p v-if="issuer.bankos.credit" class="mb-1">
                 <strong>Crédito:</strong> {{ issuer.bankos.credit }}
@@ -69,7 +87,11 @@
             <!-- Las bases que valen para todas las ofertas de este emisor, una sola vez. -->
             <div v-if="conditionsOf(issuer).shared.length" class="offer-conditions__offer">
               <p class="mb-1">
-                <strong>Para todas las ofertas de {{ issuer.bankName }}</strong>
+                <strong>Bases de la campaña de {{ issuer.bankName }}</strong>
+              </p>
+              <p class="text-caption text-medium-emphasis mb-1">
+                Valen para todas sus ofertas y son las mismas para cada comercio de la campaña:
+                pueden nombrar otros locales.
               </p>
               <ul class="offer-conditions__list">
                 <li v-for="condition in conditionsOf(issuer).shared" :key="condition">
@@ -91,6 +113,10 @@
                 <span v-if="offer.cardLabel"> con {{ offer.cardLabel }}</span>
               </p>
               <p v-if="offer.text" class="mb-1">{{ offer.text }}</p>
+              <p v-if="headlineMismatch(offer)" class="mb-1 offer-conditions__mismatch">
+                <VIcon size="x-small" class="mr-1">mdi-alert-outline</VIcon
+                >{{ headlineMismatch(offer) }}
+              </p>
               <ul class="offer-conditions__facts">
                 <li>{{ offerKindLabel(offer.kind) }}</li>
                 <li>
@@ -190,6 +216,7 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue'
 import { dayRestrictionLabel } from '~/utils/bankos'
+import { percentagesIn, sourceConflictLabel, sourceConflicts } from '~/utils/bankosSourceConflict'
 import {
   offerDaysLabel,
   offerHeadline,
@@ -198,6 +225,7 @@ import {
   splitSharedConditions,
   validityLabel,
   longDay,
+  type BrandOfferDetail,
   type BrandOffersIssuer,
   type BrandOffersResponse,
 } from '~/utils/discountOffers'
@@ -283,6 +311,29 @@ function ownConditions(issuer: BrandOffersIssuer, offerId: string): string[] {
   return conditionsOf(issuer).own[offerId] ?? []
 }
 
+const conflictsByIssuer = computed(
+  () =>
+    new Map(
+      visibleIssuers.value.map(issuer => [
+        issuer.bankId,
+        sourceConflicts(issuer, props.today).map(sourceConflictLabel),
+      ])
+    )
+)
+function conflictsOf(issuer: BrandOffersIssuer): string[] {
+  return conflictsByIssuer.value.get(issuer.bankId) ?? []
+}
+/**
+ * El titular de la campaña con otro porcentaje que el de la fila («25% menos en restaurantes»
+ * sobre la oferta de 20 % con Platinum): es el máximo de la campaña, no un error de la fila.
+ */
+function headlineMismatch(offer: BrandOfferDetail): string {
+  if (offer.percentage == null) return ''
+  const inText = percentagesIn(offer.text)
+  if (!inText.length || inText.includes(offer.percentage)) return ''
+  return `El titular es el de toda la campaña; con estas tarjetas el descuento es ${String(offer.percentage).replace('.', ',')} %.`
+}
+
 function bankosDays(issuer: BrandOffersIssuer): string {
   return capitalize(dayRestrictionLabel(issuer.bankos?.days))
 }
@@ -358,5 +409,9 @@ async function sendReport() {
 .offer-conditions__list li + li,
 .offer-conditions__facts li + li {
   margin-top: 2px;
+}
+.offer-conditions__mismatch {
+  font-size: 0.875rem;
+  color: color-mix(in srgb, rgb(var(--v-theme-warning)) 55%, rgb(var(--v-theme-on-surface)));
 }
 </style>

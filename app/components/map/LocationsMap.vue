@@ -186,6 +186,12 @@ interface Props {
    */
   fitWithin?: GeoBox | null
   /**
+   * La caja que la persona trae de un enlace («mirá estos descuentos en Pocitos»). Se muestra en
+   * lugar del encuadre automático y cuenta como movida por ella: la página que filtra por lo que
+   * se ve en el mapa filtra por esa zona desde el primer momento.
+   */
+  initialBox?: GeoBox | null
+  /**
    * `brand`: los grupos van en un solo tono, con el número. El arcoíris verde/amarillo/naranja de
    * markercluster pinta el tamaño del grupo con un color que nadie explica.
    */
@@ -226,6 +232,7 @@ const props = withDefaults(defineProps<Props>(), {
   fitToMarkers: false,
   fitKey: '',
   fitWithin: null,
+  initialBox: null,
   clusterTone: 'default',
   clusterRadius: 50,
   zoomPosition: 'topleft',
@@ -877,6 +884,15 @@ function fitOnce() {
   if (!props.fitToMarkers || hasFitted || !map || !cluster) return
   if (props.userLocation || props.referencePoint) return
   if (!props.branches.length && !props.zones.length) return
+  if (props.initialBox) {
+    const [south, west, north, east] = props.initialBox
+    hasFitted = true
+    // Sin `framed`: la cámara no está donde la dejaría el encuadre automático, así que la vista
+    // sale con `user: true`, igual que si la hubiera movido a mano.
+    framed = null
+    map.fitBounds(L.latLngBounds([south, west], [north, east]), { animate: false })
+    return
+  }
   const zones = props.zones.filter(zone => Number.isFinite(zone.lat) && Number.isFinite(zone.lng))
   const within = props.fitWithin
     ? boundsWithin([...props.branches, ...zones], props.fitWithin)
