@@ -528,6 +528,13 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/impuesto-temu-uruguay',
     '/franquicia-aduana-uruguay',
   ],
+  // Licencia: la página que explica cada regla, lo que se cobra al irse y el régimen propio de la
+  // construcción, que la calculadora deja afuera.
+  '/herramientas/calculadora-licencia-y-salario-vacacional': [
+    '/salario-vacacional-uruguay',
+    '/renunciar-al-trabajo-uruguay',
+    '/licencia-de-la-construccion-uruguay',
+  ],
   '/herramientas/calculadora-sueldo-liquido': [
     '/cuanto-me-tienen-que-pagar-uruguay',
     '/vivir-con-25000-pesos-uruguay',

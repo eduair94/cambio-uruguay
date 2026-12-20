@@ -2437,6 +2437,12 @@ export const redditGuides: readonly Guide[] = [
       {
         heading: 'Cómo se genera la licencia',
         body: 'La licencia no aparece de golpe: se va generando a lo largo del año en proporción al tiempo trabajado. Un año completo de trabajo genera el paquete completo de días; medio año, aproximadamente la mitad. Por eso, si entraste hace pocos meses, ya venís acumulando licencia aunque todavía no llegues al total. Esta lógica de generación proporcional es la que después permite calcular la licencia no gozada cuando alguien deja la empresa antes de tomarse todos sus días. La licencia se genera trabajando, y ciertos períodos, como algunas licencias especiales, pueden computar o no según lo que establezca la normativa vigente.',
+        links: [
+          {
+            label: 'Calculadora de licencia: tus días según la fecha de ingreso',
+            to: '/herramientas/calculadora-licencia-y-salario-vacacional',
+          },
+        ],
       },
       {
         heading: 'Quién elige la fecha, hasta cuándo podés dejarla y si podés partirla en dos',
@@ -2449,6 +2455,12 @@ export const redditGuides: readonly Guide[] = [
       {
         heading: 'Cómo se calcula y cuándo se paga',
         body: 'Para un trabajador mensual, una forma sencilla de aproximarlo es tomar el sueldo líquido, dividirlo entre treinta para obtener el jornal líquido diario y multiplicarlo por los días de licencia que vas a tomar. Para un jornalero, se multiplica el jornal líquido por los días de licencia que correspondan. El salario vacacional debe abonarse antes de que empieces la licencia, no después: la idea es que salgas de vacaciones con esa plata en mano. Se paga en proporción a los días que efectivamente tomás, así que si fraccionás la licencia, el complemento también se fracciona según los días de cada tramo.',
+        links: [
+          {
+            label: 'Calculadora de salario vacacional con tu sueldo',
+            to: '/herramientas/calculadora-licencia-y-salario-vacacional',
+          },
+        ],
       },
       {
         heading: 'Licencia y salario vacacional al irte de la empresa',

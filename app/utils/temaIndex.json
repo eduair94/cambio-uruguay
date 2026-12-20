@@ -1119,6 +1119,10 @@
           "label": "Calculadora de aguinaldo"
         },
         {
+          "to": "/herramientas/calculadora-licencia-y-salario-vacacional",
+          "label": "Calculadora de licencia y salario vacacional"
+        },
+        {
           "to": "/herramientas/calculadora-subsidio-por-enfermedad",
           "label": "Calculadora del subsidio por enfermedad"
         },

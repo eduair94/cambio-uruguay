@@ -47,7 +47,7 @@
 //   - MTSS, «Régimen de licencia», «Salario vacacional» y «Preguntas frecuentes en materia laboral».
 
 import { round } from './calculators'
-import { computePayroll } from './payroll'
+import { computePayroll, type PayrollResult } from './payroll'
 
 export interface SalarioVacacionalSource {
   readonly label: string
@@ -204,6 +204,17 @@ export interface SalarioVacacionalSimulacion {
 }
 
 /**
+ * La tasa proporcional del IRPF sobre el salario vacacional: la marginal máxima que alcanzó el
+ * sueldo del mes (Decreto 148/007, art. 55 bis), y cero cuando ese sueldo no genera impuesto
+ * después del crédito por deducciones. La comparten este simulador y la calculadora de
+ * `/herramientas/calculadora-licencia-y-salario-vacacional` (utils/licenciaCalculadora.ts).
+ */
+export function tasaMarginalMaximaDelMes(payroll: PayrollResult): number {
+  if (!(payroll.irpf.tax > 0)) return 0
+  return payroll.irpf.brackets.reduce((max, b) => (b.taxable > 0 ? Math.max(max, b.rate) : max), 0)
+}
+
+/**
  * Simula el salario vacacional mínimo de un trabajador MENSUAL de la actividad privada con la
  * fórmula operativa que publica el MTSS: «a ese sueldo mensual se le hacen los descuentos, se
  * divide entre 30 y lo que da se multiplica por [los días]». Los descuentos son los aportes
@@ -238,12 +249,7 @@ export function simularSalarioVacacional(
   )
   const salarioVacacional = round(salarioVacacionalMinimo(jornalLiquido, dias))
 
-  // Art. 55 bis: la tasa proporcional es la marginal máxima de las demás rentas de trabajo, y es
-  // cero cuando esas rentas no generan impuesto (después del crédito por deducciones).
-  const tasaMarginalMaxima =
-    payroll.irpf.tax > 0
-      ? payroll.irpf.brackets.reduce((max, b) => (b.taxable > 0 ? Math.max(max, b.rate) : max), 0)
-      : 0
+  const tasaMarginalMaxima = tasaMarginalMaximaDelMes(payroll)
   const irpfSobreSalarioVacacional = round((salarioVacacional * tasaMarginalMaxima) / 100)
 
   return {
