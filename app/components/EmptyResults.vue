@@ -10,7 +10,12 @@
     - a suggestion whose count is known to be 0 is not offered: it would lead to the same screen.
     tests/unit/emptyResultsOnly.test.ts fails a plain "No hay avisos con esos filtros" anywhere else.
   -->
-  <section class="empty-results" :aria-labelledby="titleId" data-testid="empty-results">
+  <section
+    class="empty-results"
+    :class="{ 'empty-results--stacked': stacked }"
+    :aria-labelledby="titleId"
+    data-testid="empty-results"
+  >
     <span
       class="empty-results__art"
       :style="{ '--empty-art': `url('/img/grabados/vacio-${art}.webp')` }"
@@ -74,6 +79,12 @@ const props = withDefaults(
     /** Singular and plural noun for the counts ("aviso" / "avisos"). */
     noun?: string
     nounPlural?: string
+    /**
+     * Grabado arriba y todo centrado a cualquier ancho, como en el teléfono: para una columna
+     * angosta (la lista lateral de /descuentos-con-tarjeta-uruguay), donde 176 px de grabado al
+     * lado dejaban al texto sin lugar.
+     */
+    stacked?: boolean
   }>(),
   {
     art: 'busqueda',
@@ -81,6 +92,7 @@ const props = withDefaults(
     clearable: false,
     noun: 'resultado',
     nounPlural: 'resultados',
+    stacked: false,
   }
 )
 const emit = defineEmits<{ remove: [key: string]; clear: [] }>()
@@ -167,6 +179,23 @@ function countText(count: number): string {
   font-weight: 400;
   font-variant-numeric: tabular-nums;
   opacity: 0.8;
+}
+
+.empty-results--stacked {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 16px;
+  padding: 24px 16px;
+  text-align: center;
+}
+.empty-results--stacked .empty-results__art {
+  width: 144px;
+}
+.empty-results--stacked .empty-results__body {
+  align-items: center;
+}
+.empty-results--stacked .empty-results__actions {
+  justify-content: center;
 }
 
 @media (max-width: 599.98px) {

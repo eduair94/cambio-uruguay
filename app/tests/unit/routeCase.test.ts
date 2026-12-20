@@ -63,7 +63,26 @@ describe('canonicalRoutePath', () => {
     expect(canonicalRoutePath(once)).toBe(once)
   })
 
-  it('cubre exactamente las dos familias medidas', () => {
-    expect([...LOWERCASE_ROUTE_FAMILIES].sort()).toEqual(['historico', 'sucursales'])
+  it('cubre exactamente las familias medidas', () => {
+    expect([...LOWERCASE_ROUTE_FAMILIES].sort()).toEqual([
+      'descuentos-con-tarjeta-uruguay',
+      'historico',
+      'sucursales',
+    ])
+  })
+
+  it('baja la cola de los descuentos con tarjeta, con y sin idioma', () => {
+    expect(canonicalRoutePath('/descuentos-con-tarjeta-uruguay/ITAU')).toBe(
+      '/descuentos-con-tarjeta-uruguay/itau'
+    )
+    expect(canonicalRoutePath('/descuentos-con-tarjeta-uruguay/rubro/Farmacias')).toBe(
+      '/descuentos-con-tarjeta-uruguay/rubro/farmacias'
+    )
+    expect(canonicalRoutePath('/pt/descuentos-con-tarjeta-uruguay/marca/GRIDO')).toBe(
+      '/pt/descuentos-con-tarjeta-uruguay/marca/grido'
+    )
+    expect(canonicalRoutePath('/descuentos-con-tarjeta-uruguay/local/damen-001')).toBe(
+      '/descuentos-con-tarjeta-uruguay/local/damen-001'
+    )
   })
 })

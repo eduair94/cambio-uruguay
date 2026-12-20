@@ -30,7 +30,6 @@ const LOOSE_EMPTY =
 const ALLOW: Record<string, string> = {
   'components/bankos/BrandDiscountTable.vue': 'el #no-data de una tabla de Vuetify',
   'components/ine/CoverageTable.vue': 'fila vacía de una tabla',
-  'pages/descuentos-con-tarjeta-uruguay/index.vue': 'dentro de la tarjeta de la lista lateral',
   'pages/precio/[slug].vue': 'fila vacía de la tabla de locales',
   'pages/precios-de-supermercado-uruguay.vue': 'nota bajo la tabla, con su enlace «Ver todos»',
   'pages/tiendas-online-uruguay/index.vue': 'nota bajo la tabla de tiendas',

@@ -304,7 +304,7 @@
               {{ c.title }}<span class="rubro-chips__count">{{ fmt(c.count) }}</span>
             </v-chip>
             <v-chip
-              v-if="categoryChips.length > CATEGORY_CHIPS_FIRST"
+              v-if="offeredCategoryChips.length > CATEGORY_CHIPS_FIRST + 1"
               size="small"
               variant="text"
               class="text-none"
@@ -316,7 +316,7 @@
               {{
                 showAllCategories
                   ? 'Menos rubros'
-                  : `Más rubros (${categoryChips.length - CATEGORY_CHIPS_FIRST})`
+                  : `Más rubros (${offeredCategoryChips.length - CATEGORY_CHIPS_FIRST})`
               }}
             </v-chip>
           </div>
@@ -346,7 +346,9 @@
                 prepend-icon="mdi-thumb-up-outline"
                 @click="onlyTopRated = !onlyTopRated"
               >
-                Mejor puntuados
+                <!-- No «Mejor puntuados»: así se llama también el primer orden del selector de al
+                     lado, y eran dos controles con el mismo nombre que hacían cosas distintas. -->
+                Nota 4,5 o más
               </v-chip>
             </v-col>
           </v-row>
@@ -399,7 +401,8 @@
         </span>
         <span class="results-status__line">
           {{ fmt(filtered.length) }} de {{ fmt(resultsTotal) }} comercios&nbsp;·
-          {{ fmt(brandsCount) }} marcas&nbsp;· {{ fmt(todayCount) }} aplican hoy
+          {{ fmt(brandsCount) }} {{ brandsCount === 1 ? 'marca' : 'marcas' }}&nbsp;·
+          {{ fmt(todayCount) }} {{ todayCount === 1 ? 'aplica' : 'aplican' }} hoy
         </span>
       </p>
       <v-alert
@@ -600,8 +603,31 @@
               <v-card-text v-else-if="zoneView && filtered.length && !listSource.length">
                 Ningún comercio en esta parte del mapa. Alejá el mapa o tocá «Ver todos».
               </v-card-text>
+              <!-- Sin resultados: qué filtro los dejó afuera y un botón por cada uno. Era «Ningún
+                   comercio coincide con el filtro.» y nada más, también con «Mis favoritos (0)». -->
               <v-card-text v-else-if="!listSource.length">
-                Ningún comercio coincide con el filtro.
+                <EmptyResults
+                  stacked
+                  :title="
+                    onlyFavorites && !favoritesStore.favorites.length
+                      ? 'Todavía no guardaste comercios'
+                      : 'Ningún comercio con estos filtros'
+                  "
+                  :suggestions="emptySuggestions"
+                  :clearable="emptySuggestions.length > 1"
+                  noun="comercio"
+                  noun-plural="comercios"
+                  @remove="removeFilter"
+                  @clear="clearFilters"
+                >
+                  <template v-if="onlyFavorites && !favoritesStore.favorites.length">
+                    Tocá la estrella de un comercio de la lista y queda guardado acá.
+                  </template>
+                  <template v-else-if="searchTokens(search).length">
+                    Probá con el nombre del comercio, el rubro («farmacia») o lo que querés comprar
+                    («lentes»).
+                  </template>
+                </EmptyResults>
               </v-card-text>
               <!-- With the visitor's position the list is "Más cercanos", in distance order: masked
                  for Microsoft Clarity. Clarity reads the mask once, when it first sees an element,
@@ -631,6 +657,7 @@
                       bankTerms,
                       offersDay,
                       nowDate,
+                      rowAddresses[item.locationId],
                     ]"
                     :active="item.locationId === highlightId"
                     :data-brand-only="item.brandOnly ? 'true' : undefined"
@@ -661,7 +688,7 @@
                           >{{ reviewsLabel(item) }}</span
                         >
                         <span
-                          v-else-if="item.rating >= 4.5"
+                          v-else-if="item.rating >= TOP_RATED_MIN"
                           class="comercio-star"
                           role="img"
                           aria-label="Mejor puntuado"
@@ -726,6 +753,13 @@
                         "
                         @click.stop="favoritesStore.toggle(item.locationId)"
                       />
+                    </div>
+                    <div
+                      v-if="rowPlace(item)"
+                      class="comercio-place text-caption text-medium-emphasis"
+                    >
+                      <v-icon size="x-small" class="mr-1">mdi-map-marker-outline</v-icon
+                      >{{ rowPlace(item) }}
                     </div>
                     <div v-if="brandSummary(item)" class="comercio-summary text-caption mt-1">
                       {{ brandSummary(item) }}
@@ -1184,6 +1218,14 @@ import { useBankosFavoritesStore } from '~/stores/bankosFavorites'
 import { useAuthStore } from '~/stores/auth'
 import type { FaqItem } from '~/utils/faqAnswers'
 import { readableText } from '~/utils/readableText'
+import type { EmptyResultsSuggestion } from '~/components/EmptyResults.vue'
+import { departmentOfPoint } from '~/utils/alertDepartments'
+import {
+  matchesSearch,
+  searchHaystack,
+  searchTokens,
+  type SearchHaystack,
+} from '~/utils/bankosSearch'
 
 const localePath = useLocalePath()
 const route = useRoute()
@@ -1381,7 +1423,7 @@ const GUIDE_STEPS = [
   },
   {
     title: 'Enterate de los nuevos',
-    text: 'Con «Avisarme de descuentos nuevos» te escribimos o te mandamos una notificación cuando aparece uno para tus tarjetas.',
+    text: 'Con «Avisos de descuentos nuevos» te escribimos o te mandamos una notificación cuando aparece uno para tus tarjetas.',
   },
 ] as const
 
@@ -1630,7 +1672,6 @@ const { data, pending, refresh } = await useLazyAsyncData<BankosDiscountsRespons
 )
 
 const items = computed(() => data.value?.items ?? [])
-const brandsCount = computed(() => data.value?.brandsCount ?? 0)
 const generatedAt = computed(() => data.value?.generatedAt ?? null)
 const source = computed(() => data.value?.source ?? 'cache')
 
@@ -1652,7 +1693,10 @@ const today = ref(isoWeekdayToday())
  * el texto podría cambiar entre el render del servidor y el del cliente.
  */
 const nowDate = ref(new Date())
-const todayLabel = computed(() => BANKOS_DAY_LABELS[today.value] ?? '')
+// «Hoy (domingo)», no «Hoy (domingos)»: la tabla es la de «los domingos».
+const todayLabel = computed(() =>
+  (BANKOS_DAY_LABELS[today.value] ?? '').replace(/(sábado|domingo)s$/, '$1')
+)
 
 // --- Lo que suma la segunda fuente (Tengui): ofertas por producto, opiniones, marcas sin local ---
 /** Marcas con beneficio y sin ningún local ubicable: van en la lista, nunca en el mapa. */
@@ -1672,6 +1716,39 @@ const secondSourceNote = computed(() => {
 const onlyToday = ref(false)
 const onlyFavorites = ref(false)
 const onlyTopRated = ref(false)
+/** Los filtros puestos, como botones de «Sacar» cuando la lista queda vacía. */
+const emptySuggestions = computed<EmptyResultsSuggestion[]>(() => {
+  const out: EmptyResultsSuggestion[] = []
+  const q = (search.value ?? '').trim()
+  if (q) out.push({ key: 'search', label: q.length > 30 ? `${q.slice(0, 30)}…` : q })
+  if (category.value !== '__all__') out.push({ key: 'category', label: category.value })
+  if (onlyToday.value) out.push({ key: 'today', label: `Hoy (${todayLabel.value})` })
+  if (onlyFavorites.value) out.push({ key: 'favorites', label: 'Mis favoritos' })
+  if (onlyTopRated.value) out.push({ key: 'top', label: 'Nota 4,5 o más' })
+  if (userLocation.value) out.push({ key: 'near', label: `A ${radiusKm.value} km` })
+  return out
+})
+function removeFilter(key: string) {
+  if (key === 'search') search.value = ''
+  else if (key === 'category') category.value = '__all__'
+  else if (key === 'today') onlyToday.value = false
+  else if (key === 'favorites') onlyFavorites.value = false
+  else if (key === 'top') onlyTopRated.value = false
+  else if (key === 'near') dropLocation()
+}
+/** Sin ubicación, «Cercanía» no ordena nada: vuelve a la nota. */
+function dropLocation() {
+  userLocation.value = null
+  if (sortBy.value === 'distance') sortBy.value = 'rating'
+}
+function clearFilters() {
+  search.value = ''
+  category.value = '__all__'
+  onlyToday.value = false
+  onlyFavorites.value = false
+  onlyTopRated.value = false
+  dropLocation()
+}
 
 /** Does any of the item's banks apply today? */
 function appliesToday(item: BankosItem): boolean {
@@ -1747,21 +1824,36 @@ const sortItems = [
 /** Rubro chips with their count in the current card selection, biggest first. */
 const CATEGORY_CHIPS_FIRST = 7
 const showAllCategories = ref(false)
+/** «Mejor puntuados»: la nota desde la que un local lleva la estrella y pasa el filtro. */
+const TOP_RATED_MIN = 4.5
+/**
+ * El orden de las fichas sale del catálogo de tus tarjetas y no se mueve mientras escribís; el
+ * número sí sigue a la búsqueda y a los otros filtros. Antes contaba el catálogo entero: con
+ * «grido» escrito, «Farmacias 541» llevaba a «Ningún comercio coincide» (20/12/2026).
+ */
 const categoryChips = computed(() => {
-  const counts = new Map<string, number>()
-  for (const it of items.value)
-    for (const c of it.categories) counts.set(c, (counts.get(c) ?? 0) + 1)
-  return [...counts]
+  const base = new Map<string, number>()
+  for (const it of items.value) for (const c of it.categories) base.set(c, (base.get(c) ?? 0) + 1)
+  const live = new Map<string, number>()
+  for (const it of beforeCategory.value) {
+    if (it.notMine && !showNotMine.value) continue
+    for (const c of it.categories) live.set(c, (live.get(c) ?? 0) + 1)
+  }
+  return [...base]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .map(([title, count]) => ({
+    .map(([title]) => ({
       title,
       value: title,
-      count,
+      count: live.get(title) ?? 0,
       icon: bankosCategoryIcon(title),
     }))
 })
+/** Un rubro sin nada con los filtros de ahora no se ofrece, salvo el elegido. */
+const offeredCategoryChips = computed(() =>
+  categoryChips.value.filter(c => c.count > 0 || c.value === category.value)
+)
 const visibleCategoryChips = computed(() => {
-  const all = categoryChips.value
+  const all = offeredCategoryChips.value
   if (showAllCategories.value || all.length <= CATEGORY_CHIPS_FIRST + 1) return all
   const first = all.slice(0, CATEGORY_CHIPS_FIRST)
   // A chosen rubro further down the list stays visible even with the list collapsed.
@@ -1794,14 +1886,24 @@ function locate() {
       if (sortBy.value === 'rating') sortBy.value = 'distance'
       locating.value = false
     },
-    () => {
-      geoError.value = 'No pudimos obtener tu ubicación; usamos el centro de Montevideo.'
-      userLocation.value = { lat: -34.9011, lng: -56.1645 }
+    // Sin ubicación no se inventa una: el centro de Montevideo dejaba a quien está en Salto con
+    // la lista recortada a 5 km de la Plaza Independencia y el título «Más cercanos» (20/12/2026).
+    err => {
+      geoError.value =
+        err?.code === 1
+          ? 'El navegador no nos dejó usar tu ubicación. Podés habilitarla en el candado junto a la dirección, o mover el mapa hasta tu zona: la lista sigue al mapa.'
+          : 'No pudimos ubicarte a tiempo. Probá de nuevo, o mové el mapa hasta tu zona: la lista sigue al mapa.'
+      if (sortBy.value === 'distance' && !userLocation.value) sortBy.value = 'rating'
       locating.value = false
     },
     { enableHighAccuracy: true, timeout: 8000 }
   )
 }
+
+// «Ordenar: Cercanía» sin ubicación no ordenaba nada (caía a la nota sin avisar): pide la ubicación.
+watch(sortBy, value => {
+  if (value === 'distance' && !userLocation.value && !locating.value) locate()
+})
 
 function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
   const R = 6371
@@ -1997,19 +2099,34 @@ function onRowClick(item: EnrichedItem) {
   else void focus(item.locationId)
 }
 
-/** Lower case without accents: "cafeteria" finds "Cafeterías", "optica" finds "Ópticas". */
-function fold(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .trim()
-}
+/**
+ * El texto buscable de cada local, armado una vez por catálogo (y otra vez cuando llegan las
+ * fichas): nombre, rubros, palabras de la fuente, resumen y etiquetas de la ficha, los emisores de
+ * tus tarjetas y el departamento del punto. Así «brou», «salto» o «farmacia pocitos» encuentran.
+ */
+const searchIndex = computed(() => {
+  const info = brandInfo.value
+  const index = new Map<string, SearchHaystack>()
+  const rows = brandOnlyRows.value.length ? [...items.value, ...brandOnlyRows.value] : items.value
+  for (const it of rows)
+    index.set(
+      it.locationId,
+      searchHaystack([
+        it.brandName,
+        ...it.categories,
+        ...(it.keywords ?? []),
+        info?.[it.brandId]?.summary,
+        ...(info?.[it.brandId]?.tags ?? []),
+        ...it.banks.map(b => b.bankName),
+        it.brandOnly ? null : departmentOfPoint(it.lng, it.lat),
+      ])
+    )
+  return index
+})
 
-/** Todo lo que pasa los filtros, sin ordenar y antes de sacar lo que pide otro producto. */
-const scoped = computed<EnrichedItem[]>(() => {
-  const q = fold(search.value ?? '')
-  const cat = category.value
+/** Todo lo que pasa los filtros salvo el rubro: de acá salen los números de las fichas de rubro. */
+const beforeCategory = computed<EnrichedItem[]>(() => {
+  const tokens = searchTokens(search.value)
   const here = userLocation.value
   const day = offersDay.value
   const rows = brandOnlyRows.value.length ? [...items.value, ...brandOnlyRows.value] : items.value
@@ -2029,25 +2146,29 @@ const scoped = computed<EnrichedItem[]>(() => {
   })
   // Search covers the source's own keywords too (≈375 brands carry them), so "farmacia" finds
   // a chain whose brand name never says it.
-  if (q)
-    list = list.filter(
-      it =>
-        fold(it.brandName).includes(q) ||
-        it.categories.some(c => fold(c).includes(q)) ||
-        (it.keywords ?? []).some(k => fold(k).includes(q)) ||
-        fold(brandInfo.value?.[it.brandId]?.summary ?? '').includes(q) ||
-        (brandInfo.value?.[it.brandId]?.tags ?? []).some(t => fold(t).includes(q))
-    )
-  if (cat !== '__all__') list = list.filter(it => it.categories.includes(cat))
+  if (tokens.length) {
+    const index = searchIndex.value
+    list = list.filter(it => {
+      const hay = index.get(it.locationId)
+      return !!hay && matchesSearch(hay, tokens)
+    })
+  }
   if (onlyToday.value) list = list.filter(appliesToday)
   if (onlyFavorites.value) list = list.filter(it => favoritesStore.has(it.locationId))
-  if (onlyTopRated.value) list = list.filter(it => (it.rating || 0) >= 4.5)
+  if (onlyTopRated.value) list = list.filter(it => (it.rating || 0) >= TOP_RATED_MIN)
   // «Cerca mío» es de locales: una marca sin dirección no está cerca de nadie.
   if (here)
     list = list.filter(
       it => !it.brandOnly && (it.distanceKm == null || it.distanceKm <= radiusKm.value)
     )
   return list
+})
+/** Todo lo que pasa los filtros, sin ordenar y antes de sacar lo que pide otro producto. */
+const scoped = computed<EnrichedItem[]>(() => {
+  const cat = category.value
+  return cat === '__all__'
+    ? beforeCategory.value
+    : beforeCategory.value.filter(it => it.categories.includes(cat))
 })
 const notMineCount = computed(() => scoped.value.filter(it => it.notMine).length)
 const filtered = computed<EnrichedItem[]>(() => {
@@ -2108,8 +2229,14 @@ watch(
   { immediate: true }
 )
 
-/** How many of the loaded stores have a benefit that applies today (before other filters). */
-const todayCount = computed(() => items.value.filter(appliesToday).length)
+/**
+ * Las marcas y lo que aplica hoy DE LO QUE SE VE. Contaban el catálogo entero: con una búsqueda
+ * sin resultados la línea decía «0 de 7.658 comercios · 3.853 marcas · 6.304 aplican hoy», y con
+ * «Hoy» prendido la lista mostraba 6.574 junto a «6.304 aplican hoy» porque las marcas sin local
+ * entraban en la lista y no en la cuenta (20/12/2026).
+ */
+const brandsCount = computed(() => new Set(filtered.value.map(it => it.brandId)).size)
+const todayCount = computed(() => filtered.value.filter(appliesToday).length)
 
 /** Filas por tanda. Con 200, la lista del teléfono medía 45.000 px antes del primer «Ver más». */
 const LIST_PAGE = 60
@@ -2131,6 +2258,40 @@ const visibleList = computed<EnrichedItem[]>(previous => {
 })
 function sameRows(a: EnrichedItem[], b: EnrichedItem[]): boolean {
   return a.length === b.length && a.every((it, i) => it === b[i])
+}
+
+// --- La calle de cada fila: tres «Damen» seguidos eran tres filas idénticas (20/12/2026) ---
+/** id de local → calle aproximada; '' = se preguntó y no hay. Crece con cada tanda que se ve. */
+const rowAddresses = ref<Record<string, string>>({})
+let addressTimer: ReturnType<typeof setTimeout> | null = null
+watch(visibleList, rows => {
+  if (!import.meta.client) return
+  if (addressTimer) clearTimeout(addressTimer)
+  // Después de que el mapa se quedó quieto: un paneo no dispara una consulta por cada `moveend`.
+  addressTimer = setTimeout(() => {
+    const known = rowAddresses.value
+    const missing = rows
+      .filter(it => !it.brandOnly && !(it.locationId in known))
+      .map(it => it.locationId)
+    // De a 60, lo que acepta la ruta: con «Ver más» la lista pasa de 60 filas a 120.
+    for (let i = 0; i < missing.length; i += 60) {
+      const ids = missing.slice(i, i + 60)
+      $fetch<{ addresses: Record<string, string> }>('/api/bankos/addresses', {
+        query: { ids: ids.join(',') },
+      })
+        .then(res => {
+          const next = { ...rowAddresses.value }
+          for (const id of ids) next[id] = res.addresses?.[id] ?? ''
+          rowAddresses.value = next
+        })
+        .catch(() => undefined)
+    }
+  }, 400)
+})
+/** La calle de la fila, o el departamento del punto mientras no se sabe la calle. */
+function rowPlace(item: EnrichedItem): string {
+  if (item.brandOnly) return ''
+  return rowAddresses.value[item.locationId] || departmentOfPoint(item.lng, item.lat) || ''
 }
 
 // Map branches (capped so we never hand Leaflet tens of thousands of markers)
@@ -2690,6 +2851,10 @@ useHead(() => ({
 .comercio-link {
   display: inline-block;
   padding-block: 4px;
+}
+.comercio-place {
+  margin-top: 2px;
+  overflow-wrap: anywhere;
 }
 .comercio-summary {
   display: -webkit-box;
