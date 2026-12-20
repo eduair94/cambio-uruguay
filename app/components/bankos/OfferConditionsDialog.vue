@@ -13,6 +13,7 @@
     :model-value="modelValue"
     max-width="640"
     scrollable
+    :close-on-back="false"
     :aria-labelledby="headingId"
     @update:model-value="emit('update:modelValue', $event)"
     @after-enter="heading?.focus({ preventScroll: true })"
@@ -67,6 +68,19 @@
                 <li v-for="line in conflictsOf(issuer)" :key="line">{{ line }}.</li>
               </ul>
             </VAlert>
+
+            <!-- Un enlace a las bases, una vez: las ofertas de una campaña comparten la página y
+                 repetirlo en cada una eran cinco «Ver bases» iguales seguidos. -->
+            <p v-if="sharedTermsUrl(issuer)" class="text-body-2 mb-3">
+              <a
+                class="cu-link"
+                :href="sharedTermsUrl(issuer)!"
+                target="_blank"
+                rel="noopener nofollow"
+                data-cta="bankos-offer-terms"
+                >Ver las bases en el sitio de {{ issuer.bankName }}</a
+              >
+            </p>
 
             <div v-if="issuer.bankos" class="offer-conditions__offer">
               <p v-if="issuer.bankos.credit" class="mb-1">
@@ -142,7 +156,7 @@
               </ul>
               <p class="text-caption text-medium-emphasis mb-0">
                 Fuente: Tengui{{ readOn(detail.sources.kingui.generatedAt) }}
-                <template v-if="offer.termsUrl">
+                <template v-if="offer.termsUrl && offer.termsUrl !== sharedTermsUrl(issuer)">
                   ·
                   <a
                     class="cu-link"
@@ -188,8 +202,11 @@
               rows="3"
               auto-grow
               variant="outlined"
+              autofocus
+              counter="600"
               :maxlength="600"
               :error-messages="reportError"
+              :messages="noteTooShort ? 'Contanos un poco más: al menos 3 letras.' : undefined"
             />
             <div class="cu-actions mt-3">
               <VBtn
@@ -197,7 +214,7 @@
                 color="primary"
                 class="text-none"
                 :loading="sending"
-                :disabled="note.trim().length < 3"
+                :disabled="note.trim().length < NOTE_MIN"
                 data-cta="bankos-offer-report-send"
               >
                 Enviar
@@ -247,6 +264,8 @@ const props = withDefaults(
   { bankIds: () => [], highlightOfferId: '', brandOnly: false }
 )
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
+// Atrás (botón o gesto del celular) cierra las condiciones: medido el 20/12/2026, sacaba de la página.
+useOverlayHistory(() => props.modelValue, { close: () => emit('update:modelValue', false) })
 
 const headingId = useId()
 const heading = ref<{ focus: (options?: FocusOptions) => void } | null>(null)
@@ -344,6 +363,20 @@ function capitalize(text: string): string {
 function readOn(iso: string | null | undefined): string {
   const day = longDay(iso, props.today)
   return day ? ` (leído el ${day})` : ''
+}
+
+/** Lo mínimo que se manda: con menos, el aviso no le dice nada a quien lo revisa. */
+const NOTE_MIN = 3
+/** Escribió algo pero no alcanza: se dice por qué «Enviar» sigue gris. */
+const noteTooShort = computed(() => {
+  const length = note.value.trim().length
+  return length > 0 && length < NOTE_MIN
+})
+/** La página de bases que comparten TODAS las ofertas del emisor que la traen, o null. */
+function sharedTermsUrl(issuer: BrandOffersIssuer): string | null {
+  const urls = new Set(issuer.offers.map(offer => offer.termsUrl).filter(Boolean))
+  const withUrl = issuer.offers.filter(offer => offer.termsUrl).length
+  return urls.size === 1 && withUrl > 1 ? ([...urls][0] as string) : null
 }
 
 async function sendReport() {

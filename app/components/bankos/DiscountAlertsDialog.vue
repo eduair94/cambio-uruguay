@@ -33,6 +33,7 @@
       v-model="open"
       max-width="520"
       scrollable
+      :close-on-back="false"
       :aria-labelledby="headingId"
       @after-enter="heading?.focus({ preventScroll: true })"
       @after-leave="restoreFocus"
@@ -207,6 +208,8 @@ const headingId = useId()
 const heading = ref<{ focus: (options?: FocusOptions) => void } | null>(null)
 const triggerId = useId()
 const open = ref(false)
+// Atrás (botón o gesto del celular) cierra el diálogo en vez de salir de la página.
+useOverlayHistory(open)
 const prefs = ref<Prefs | null>(null)
 const loading = ref(false)
 /** Writes in flight. Never disables a control: each field's writes queue in order. */

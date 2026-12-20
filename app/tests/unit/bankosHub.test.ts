@@ -83,6 +83,7 @@ describe('buildHubSummary', () => {
     expect(summary.totals).toEqual({
       brands: 6,
       locations: 12,
+      withoutLocation: 0,
       issuers: 3,
       offerTexts: 7,
       installmentTexts: 0,
@@ -224,6 +225,15 @@ describe('hubHeadline', () => {
   it('escribe miles con punto', () => {
     const s = { ...summary, totals: { ...summary.totals, brands: 2530, locations: 4849 } }
     expect(hubHeadline(s, '')).toContain('2.530 marcas con descuento en 4.849 locales')
+  })
+  it('nombra a las marcas sin local, que la lista muestra y los locales no cuentan', () => {
+    const s = {
+      ...summary,
+      totals: { ...summary.totals, brands: 3853, locations: 7270, withoutLocation: 388 },
+    }
+    expect(hubHeadline(s, '')).toContain(
+      'Hay 3.853 marcas con descuento, de 3 emisores: 3.465 en 7.270 locales y 388 sin un local en el mapa.'
+    )
   })
   it('no dice nada sin datos', () => {
     expect(hubHeadline(EMPTY_HUB_SUMMARY, label)).toBe('')

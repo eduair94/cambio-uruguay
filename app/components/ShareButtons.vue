@@ -20,6 +20,7 @@
 
     <VDialog
       v-model="open"
+      :close-on-back="false"
       max-width="520"
       :aria-label="t('share.cta')"
       @after-leave="focusTrigger"
@@ -221,6 +222,9 @@ const route = useRoute()
 const track = useTrack()
 const targetPath = computed(() => currentSharePath(route.fullPath, props.url))
 const open = ref(false)
+// Atrás cierra el popup en vez de salir de la página (medido el 20/12/2026 en descuentos: con
+// «Compartir» abierto, Atrás llevaba a la página anterior).
+useOverlayHistory(open)
 const trigger = ref<{ $el?: HTMLElement } | null>(null)
 let openedPath = ''
 const preparing = ref(false)
