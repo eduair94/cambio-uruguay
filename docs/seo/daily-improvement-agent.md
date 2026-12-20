@@ -91,6 +91,13 @@ su usuario:
 | `PLAN_SSH_TARGET`, `PLAN_SSH_PORT` | el VPS, con la clave `plan_ed25519` |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | los avisos, por el bot de administración del sitio |
 
+Desde el 20/12/2026 hay además `tools\dataforseo\` y `dataforseo.env`: la herramienta de datos de búsqueda
+(volumen por consulta, página de resultados de Uruguay, brecha contra un competidor) que usan las demás
+tareas del dueño, con su propio tope mensual y su registro de gasto en `logs\dataforseo-spend.jsonl`. No
+sale de este repo: la copia el dueño desde su caja, y hay que volver a copiarla si la herramienta o la clave
+cambian. A diferencia de las otras credenciales, ésta no es propia del ejecutor (es la de la cuenta): lo
+que arriesga es el saldo prepago.
+
 `Diario-Vigilar`, otra tarea de la OMEN 15, corre `runner.mjs vigilar` en el mini PC a las 20:00 y avisa por
 Telegram si hoy alguna corrida no terminó: OMEN 15 apagada, sesión vencida o plan sin cupo.
 
@@ -104,6 +111,6 @@ En el VPS, la clave del plan va en `authorized_keys` con `restrict`, `from=` (la
   cuentas de pago.
 - Corre una corrida a la vez: si la anterior sigue en curso, un candado en el mini PC saltea la nueva.
 - `.claude/settings.local.json` del clon permite las herramientas sin preguntar y niega `git push`, `gh`,
-  leer las credenciales, los conectores de la cuenta (Gmail, Composio) y el control del Chrome y del escritorio. Es una baranda y no un sandbox: un texto hostil de la web que convenza al agente
+  leer las credenciales (`agente.env`, la clave del plan y `dataforseo.env`), los conectores de la cuenta (Gmail, Composio) y el control del Chrome y del escritorio. Es una baranda y no un sandbox: un texto hostil de la web que convenza al agente
   puede ejecutar comandos como ese usuario. Por eso las credenciales son propias, mínimas y revocables.
 - El cupo del plan es compartido con el uso interactivo de la cuenta.

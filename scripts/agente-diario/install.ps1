@@ -8,7 +8,7 @@ $Base = 'C:\Servidor\Agentes'
 $Repo = "$Base\cambio-uruguay"
 $Node = (Get-Command node).Source
 
-New-Item -ItemType Directory -Force $Base, "$Base\bin", "$Base\cli", "$Base\logs" | Out-Null
+New-Item -ItemType Directory -Force $Base, "$Base\bin", "$Base\cli", "$Base\logs", "$Base\tools" | Out-Null
 # Adentro van las credenciales: sólo el usuario que corre las tareas y SYSTEM.
 icacls $Base /inheritance:r /grant:r "${env:USERNAME}:(OI)(CI)F" '*S-1-5-18:(OI)(CI)F' | Out-Null
 
@@ -30,6 +30,8 @@ Copy-Item "$PSScriptRoot\*" "$Base\bin" -Force
 
 # Lo que la tarea puede hacer sin preguntar, sólo en esta carpeta (.claude está en .gitignore).
 # Publicar es cosa del script: `git push` y `gh` quedan negados para el agente.
+# `tools\dataforseo` (volumen de búsquedas y páginas de resultados, con tope de gasto) no sale de este repo:
+# lo copia el dueño desde su caja junto con `dataforseo.env`. El agente corre la herramienta, no lee la clave.
 # Una sesión con la cuenta del dueño puede ver además sus conectores y las herramientas que manejan el Chrome
 # y el escritorio: el ejecutor lee páginas ajenas, así que no tiene por qué alcanzarlos.
 $ajenos = @(
@@ -43,8 +45,8 @@ New-Item -ItemType Directory -Force "$Repo\.claude" | Out-Null
 $permisos = @{
     permissions = @{
         allow                 = @('Bash', 'Read', 'Edit', 'Write', 'Glob', 'Grep', 'WebSearch', 'WebFetch', 'mcp__navegador')
-        deny                  = @('Bash(git push:*)', 'Bash(gh:*)', 'Read(//c/Servidor/Agentes/agente.env)', 'Read(//c/Servidor/Agentes/plan_ed25519)') + $ajenos
-        additionalDirectories = @("$Base\contexto", "$Base\bin")
+        deny                  = @('Bash(git push:*)', 'Bash(gh:*)', 'Read(//c/Servidor/Agentes/agente.env)', 'Read(//c/Servidor/Agentes/plan_ed25519)', 'Read(//c/Servidor/Agentes/dataforseo.env)') + $ajenos
+        additionalDirectories = @("$Base\contexto", "$Base\bin", "$Base\tools")
     }
 }
 [IO.File]::WriteAllText("$Repo\.claude\settings.local.json", ($permisos | ConvertTo-Json -Depth 5))
