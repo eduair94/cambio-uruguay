@@ -73,6 +73,13 @@ Si el encargo es terminar un PR de otra rama, traé su contenido con `git merge 
 5. **Demanda sin contestar** (modo `pagina`): una consulta marcada «escribir». Antes mirá la página de resultados de verdad con WebSearch: no se entra donde hay caja de respuesta ni donde mandan las calculadoras.
 6. **Deuda SEO declarada** que esté libre. Es la última opción: casi todos los pozos están pagados.
 
+**Meta desmesurada, con prueba** (dueño, 20/12/2026). Si lo que elegiste tiene un mecanismo detrás (una página que pierde clics, un flujo de usuarios, una calculadora, la velocidad de una ruta), antes de buscar la solución fijá una meta que suene a locura y con número: triplicar los clics de esa página, la consulta en el primer resultado, la calculadora que contesta bien 30 casos raros con los que intentás romperla (cada uno queda como test), la ruta 10 veces más rápida, de la búsqueda al dato en 2 toques. Una meta que ya sabés cómo alcanzar es un retoque disfrazado. Después:
+- Demostrala con la misma medición antes y después: los tests de los casos raros, el tiempo medido de la ruta, la fila del libro para los clics (se lee cuando el libro lo dice, no hoy).
+- No rompas nada de lo que ya funciona: la suite entera en verde, y todo lo de esta sección sigue valiendo (nada de relleno, ni de retocar títulos que ya reciben clics).
+- Si no llegás, decí en tu mensaje final cuánto lograste y qué te frenó.
+
+Las cifras de `contexto` siguen sin ir al PR: ahí la meta va en palabras («triplicar los clics de la página»), y los números sólo en tu mensaje final. Para un cambio chico (una cifra vencida, un enlace roto) la meta es el arreglo mismo.
+
 **No reescribas el título ni la descripción de una página que ya recibe clics**, salvo que el dato publicado esté mal o desactualizado. Al 2/12/2026 el libro midió ese retoque, el favorito de las corridas anteriores, y empeoró muchas más veces de las que mejoró; las páginas nuevas no empeoraron ninguna. Lo que falta en una página que cae suele estar en el contenido, en la vigencia de sus cifras o en los enlaces que recibe.
 
 No hagas cambios de forma sobre texto que ya contesta. Si nada lo justifica, no cambies nada: un PR de relleno ensucia el libro de cambios y arruina la medición de los que importan.
