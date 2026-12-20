@@ -191,8 +191,10 @@ for (const theme of ['light', 'dark'] as const) {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
     ).toBe(false)
-    if (process.env.TABLE_AUDIT_SHOTS === '1')
+    if (process.env.TABLE_AUDIT_SHOTS === '1') {
+      await page.waitForTimeout(400)
       await page.screenshot({ path: test.info().outputPath(`nearby-walk-alert-${theme}.png`) })
+    }
     await snackbar.getByRole('button', { name: 'Cerrar' }).click()
     await expect(snackbar).toBeHidden()
 

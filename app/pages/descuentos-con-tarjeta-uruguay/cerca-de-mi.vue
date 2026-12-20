@@ -203,7 +203,7 @@
       el emisor.
     </p>
 
-    <VSnackbar v-model="alertShown" location="top" :timeout="10000" color="success" multi-line>
+    <VSnackbar v-model="alertShown" location="bottom" :timeout="10000" color="success" multi-line>
       <div class="font-weight-bold">{{ alertTitle }}</div>
       <div class="text-body-2">{{ alertBody }}</div>
       <template #actions>
