@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   axisLabel,
   coveredMonths,
+  otherSeriesQuotes,
   parsePeriod,
   partialStart,
   periodChoices,
@@ -24,6 +25,39 @@ describe('seriesTypes', () => {
     ).toEqual(['', 'EBROU'])
     expect(seriesTypes([row('2026-12-03', 'EBROU', 40, 41)])).toEqual(['EBROU'])
     expect(seriesTypes([])).toEqual([])
+  })
+})
+
+describe('otherSeriesQuotes', () => {
+  const rows = [
+    row('2026-12-02', '', 39, 42),
+    row('2026-12-02', 'EBROU', 39.5, 41.5),
+    row('2026-12-03', 'EBROU', 40, 41),
+    row('2026-12-03', '', 39.2, 42.2),
+  ]
+
+  it('da el otro precio de la casa con su última fila', () => {
+    expect(otherSeriesQuotes(rows, '')).toEqual([
+      { type: 'EBROU', buy: 40, sell: 41, date: '2026-12-03T03:00:00.000Z' },
+    ])
+    expect(otherSeriesQuotes(rows, 'EBROU')).toEqual([
+      { type: '', buy: 39.2, sell: 42.2, date: '2026-12-03T03:00:00.000Z' },
+    ])
+  })
+
+  it('calla un precio que no es del mismo día que el que se mira', () => {
+    const stale = [row('2026-12-01', 'EBROU', 40, 41), row('2026-12-03', '', 39, 42)]
+    expect(otherSeriesQuotes(stale, '')).toEqual([])
+    expect(otherSeriesQuotes(stale, 'EBROU')).toEqual([])
+  })
+
+  it('calla una fila sin las dos puntas, una casa de un solo precio y un tipo que no existe', () => {
+    expect(
+      otherSeriesQuotes([row('2026-12-03', '', 39, 42), row('2026-12-03', 'EBROU', 0, 41)], '')
+    ).toEqual([])
+    expect(otherSeriesQuotes([row('2026-12-03', '', 39, 42)], '')).toEqual([])
+    expect(otherSeriesQuotes(rows, 'TRANSFERENCIA')).toEqual([])
+    expect(otherSeriesQuotes([], '')).toEqual([])
   })
 })
 
