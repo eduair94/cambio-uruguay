@@ -373,12 +373,15 @@ if [ "$DEPLOY_MODE" = "artifact" ]; then
   timed "Check the server's external packages" check_externals
 else
   wait_for_load
-  # 12288 heap: 4096 OOM'd after firebase-auth landed, and 8192 stopped fitting with the Nuxt 4.4 upgrade
+  # 14336 heap: 4096 OOM'd after firebase-auth landed, and 8192 stopped fitting with the Nuxt 4.4 upgrade
   # (2026-09-30): the build's peak climbed from ~9.4 GB to ~10.6 GB RSS, most of it retained into the Nitro
   # stage, and a CentOS 7 / Node 22.14 replica of this box ran out of heap at 8192 and built at 10240.
   # 10240 then ran out 3 minutes into the Nitro stage on 2026-11-05 (#241: 35 locales on every route, the
   # i18n route resources ~10x larger) while main's own Nitro stage was finishing right at the limit. The box
   # has 62 GB, ~15 GB available and 27 GB of free swap while serving.
+  # 12288 ran out the same way on 2026-12-20, on the CI runner (run 50689303737, two minutes into the Nitro
+  # stage, nothing wrong in the code). 14336 is the last raise that fits the runner's 16 GB: its build step
+  # prints the peak of every build, and past ~14 GB the build has to need less memory.
   #
   # Prioridad baja de CPU y disco: el build comparte el box con la app que sirve, la API y ~260 jobs de
   # pm2. Con el box ocioso `nice` no cuesta nada (32 cores); cuando hay competencia, cede el build y no
@@ -388,7 +391,7 @@ else
   if command -v ionice >/dev/null 2>&1; then
     LOW_PRIORITY+=(ionice -c2 -n7)
   fi
-  timed "Build staging output" "${LOW_PRIORITY[@]}" env NODE_OPTIONS="--max-old-space-size=12288" NITRO_OUTPUT_DIR="$STAGING" npx nuxt build
+  timed "Build staging output" "${LOW_PRIORITY[@]}" env NODE_OPTIONS="--max-old-space-size=14336" NITRO_OUTPUT_DIR="$STAGING" npx nuxt build
 fi
 
 # Sanity: the staging build must have a server entry before we swap.

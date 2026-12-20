@@ -288,14 +288,55 @@ jobs:
         working-directory: ${{ env.APP_DIR }}
         run: npm install --force --no-audit --no-fund
 
-      # Same flags as the server build had: 12 GB of heap (the build's peak passed 10 GB with the 35
-      # locales, see scripts/deploy.sh). The runner has 16 GB.
+      # The runner has 16 GB of RAM and the build's heap limit (next step) sits 2 GB under it. Swap is
+      # the safety net for what lives outside that heap (Node's own memory, esbuild, the OS): going
+      # over pages out instead of getting the build killed. Best effort on purpose: on a runner
+      # image with no room for the file, the build runs with the swap the image brings.
+      - name: Show the runner's memory and add swap
+        if: steps.live.outputs.same != 'true'
+        run: |
+          set -uo pipefail
+          free -m
+          swap_mb="$(free -m | awk '/^Swap:/ {print $2}')"
+          if [ "${swap_mb:-0}" -lt 8000 ]; then
+            sudo fallocate -l 8G /mnt/cu-build-swap &&
+              sudo chmod 600 /mnt/cu-build-swap &&
+              sudo mkswap /mnt/cu-build-swap >/dev/null &&
+              sudo swapon /mnt/cu-build-swap ||
+              echo "::warning::No se pudo sumar swap; el build sigue con la del runner."
+            free -m
+          fi
+
+      # 14 GB of heap, the same number as the manual build in scripts/deploy.sh (its comment has the
+      # history: 4 → 8 → 10 → 12 → 14). On 2026-12-20 the build of main ran out of the 12 GB two
+      # minutes into the Nitro stage (run 50689303737: "Reached heap limit", old space at 12,039 MB)
+      # with nothing wrong in the code: every page costs one route per locale and the build had been
+      # finishing right under the limit.
+      #
+      # THE RUNNER ENDS AT 16 GB, so this is the last raise that fits. `time -v` leaves the peak of
+      # each build in its log and in the run summary ("Maximum resident set size"): read it before
+      # landing a family of pages, and when it passes ~14 GB the build needs less memory, not more
+      # heap.
       - name: Build
         if: steps.live.outputs.same != 'true'
         working-directory: ${{ env.APP_DIR }}
         env:
-          NODE_OPTIONS: --max-old-space-size=12288
-        run: npx nuxt build
+          NODE_OPTIONS: --max-old-space-size=14336
+        run: |
+          set -uo pipefail
+          status=0
+          if [ -x /usr/bin/time ]; then
+            /usr/bin/time -v -o "$RUNNER_TEMP/build-time.txt" npx nuxt build || status=$?
+            peak_kb="$(sed -n 's/.*Maximum resident set size (kbytes): //p' "$RUNNER_TEMP/build-time.txt" 2>/dev/null || true)"
+            wall="$(sed -n 's/.*Elapsed (wall clock) time (h:mm:ss or m:ss): //p' "$RUNNER_TEMP/build-time.txt" 2>/dev/null || true)"
+            line="nuxt build: pico de memoria $(( ${peak_kb:-0} / 1024 )) MB de 16.000, $wall de reloj, salida $status"
+            echo "$line"
+            echo "$line" >> "$GITHUB_STEP_SUMMARY"
+          else
+            npx nuxt build || status=$?
+          fi
+          free -m
+          exit "$status"
 
       - name: Package the build
         id: pack
