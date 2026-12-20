@@ -1,5 +1,6 @@
 import { onBeforeUnmount, onMounted, watch } from 'vue'
 import { catalogQueryWithFilters } from '../utils/catalogShareQuery'
+import { ROBOTS_INDEXABLE } from '../utils/robotsMeta'
 
 /** Keep client-side catalog choices reloadable without scrolling on each slider/input change. */
 export function useCatalogShareQuery(
@@ -58,5 +59,7 @@ export function useCatalogShareQuery(
   }
   onMounted(() => window.addEventListener('popstate', onPopState))
   onBeforeUnmount(() => window.removeEventListener('popstate', onPopState))
-  useSeoMeta({ robots: () => (Object.keys(source()).length ? 'noindex, follow' : 'index, follow') })
+  useSeoMeta({
+    robots: () => (Object.keys(source()).length ? 'noindex, follow' : ROBOTS_INDEXABLE),
+  })
 }

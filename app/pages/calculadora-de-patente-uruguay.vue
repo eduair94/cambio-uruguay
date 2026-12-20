@@ -481,6 +481,7 @@ import {
 } from '~/utils/patenteCalculator'
 import { MOTO_CILINDRADA_RULE, PATENTE_CONSULTA_URL, PATENTE_DUE_DATES } from '~/utils/trafficFines'
 import { VALUATION_COMPARISON_PATH, valuationAforoGap } from '~/utils/valuationComparison'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 interface CarFacet {
   slug: string
@@ -804,7 +805,7 @@ useSeoMeta({
   ogUrl: canonical,
   ogType: 'website',
   twitterCard: 'summary_large_image',
-  robots: 'index, follow',
+  robots: ROBOTS_INDEXABLE,
 })
 
 useHead({

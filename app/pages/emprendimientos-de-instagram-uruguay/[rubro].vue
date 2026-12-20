@@ -55,6 +55,7 @@ import {
   emprendimientosStateFromQuery,
   type EmprendimientosResponse,
 } from '~/utils/emprendimientos'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 // Un rubro fuera de la taxonomía es 404 de verdad. `validate` se extrae en build: sólo puede usar
 // una función importada.
@@ -125,7 +126,7 @@ useSeoMeta({
   ogType: 'website',
   ogUrl: () => canonicalUrl.value,
   twitterCard: 'summary_large_image',
-  robots: () => (indexable.value ? 'index, follow' : 'noindex, follow'),
+  robots: () => (indexable.value ? ROBOTS_INDEXABLE : 'noindex, follow'),
 })
 
 useHead({

@@ -342,6 +342,7 @@ import {
   type MonopatinModelSummary,
 } from '~/utils/monopatinModelos'
 import { BICICLETA_AUTONOMIA_REAL, BICICLETA_LIVIANA_KG } from '~/utils/bicicletaAsesor'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 const localePath = useLocalePath()
 
@@ -596,7 +597,7 @@ useSeoMeta({
   twitterDescription: seoDescription,
   // Cada combinación de filtros del directorio es una copia delgada de esta página: sólo la URL
   // limpia se indexa (mismo criterio que /equipar-casa-uruguay/productos).
-  robots: () => (dirFiltered.value ? 'noindex, follow' : 'index, follow'),
+  robots: () => (dirFiltered.value ? 'noindex, follow' : ROBOTS_INDEXABLE),
 })
 
 // FAQPage lo emite FaqSection: no se repite acá.

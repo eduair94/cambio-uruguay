@@ -282,6 +282,7 @@ import {
   type CarRiskSort,
   type CarRisksResponse,
 } from '~/utils/carsRisk'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 // Directorio: filtros + grilla con el ancho del marco (layouts/default.vue, `.container_custom--wide`).
 definePageMeta({ wide: true })
@@ -407,7 +408,7 @@ useSeoMeta({
   ogUrl: canonical,
   ogType: 'website',
   twitterCard: 'summary_large_image',
-  robots: () => (Object.keys(route.query).length ? 'noindex, follow' : 'index, follow'),
+  robots: () => (Object.keys(route.query).length ? 'noindex, follow' : ROBOTS_INDEXABLE),
 })
 
 useHead({

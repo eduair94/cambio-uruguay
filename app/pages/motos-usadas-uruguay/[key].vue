@@ -260,6 +260,7 @@ import {
   motoYearRange,
   type MotoDetailResponse,
 } from '~/utils/motos'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 // Una clave que no tiene forma de clave —o la `key` reservada del informe— 404ea ANTES de entrar a
 // setup y antes de que nuxt-og-image vuelva a pedir la página para leer su payload. `validate` sólo
@@ -386,7 +387,7 @@ useSeoMeta({
   ogUrl: () => canonical.value,
   twitterCard: 'summary_large_image',
   // Una ficha que no pudimos servir no se indexa: la página existe, el dato no.
-  robots: () => (model.value ? 'index, follow' : 'noindex, follow'),
+  robots: () => (model.value ? ROBOTS_INDEXABLE : 'noindex, follow'),
 })
 
 // El FAQPage lo emite FaqSection: no se repite acá.

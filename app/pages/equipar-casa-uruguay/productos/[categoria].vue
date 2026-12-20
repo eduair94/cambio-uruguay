@@ -113,6 +113,7 @@ import {
   EQUIPAR_PRODUCTOS_PATH,
   equiparProductoPath,
 } from '~/utils/equiparProductos'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 // A real 404 for an invented slug: `validate` runs before setup. Only the imported function is
 // visible to the macro, never a module constant.
@@ -192,7 +193,7 @@ useSeoMeta({
   ogType: 'website',
   twitterCard: 'summary_large_image',
   // A filter beyond the route's own category is a thin copy: only the clean URL is indexed.
-  robots: () => (filtered.value ? 'noindex, follow' : 'index, follow'),
+  robots: () => (filtered.value ? 'noindex, follow' : ROBOTS_INDEXABLE),
 })
 
 /**

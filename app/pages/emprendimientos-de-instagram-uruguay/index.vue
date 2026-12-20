@@ -94,6 +94,7 @@ import {
   emprendimientosStateFromQuery,
   type EmprendimientosResponse,
 } from '~/utils/emprendimientos'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 const localePath = useLocalePath()
 const route = useRoute()
@@ -161,7 +162,7 @@ useSeoMeta({
     state.value.pagina > 1 ||
     state.value.orden !== 'descubrir'
       ? 'noindex, follow'
-      : 'index, follow',
+      : ROBOTS_INDEXABLE,
 })
 
 useHead({

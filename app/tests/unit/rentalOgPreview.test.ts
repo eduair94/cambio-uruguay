@@ -15,6 +15,7 @@ import { parse as parseJs } from 'acorn'
 import { describe, expect, it } from 'vitest'
 import { pickSharePhoto } from '../../utils/photoSizes'
 import { rentalPageMessages } from '../../utils/rentalPageMessages'
+import { ROBOTS_INDEXABLE } from '../../utils/robotsMeta'
 
 function execute(source: string, modules: Record<string, unknown>, globals = {}, server = true) {
   const context = {
@@ -187,6 +188,7 @@ async function renderPreview(
     data: vue.ref({ seo: { indexable: true } }),
     error: vue.ref(null),
     t,
+    ROBOTS_INDEXABLE,
   }
   execute(rootImage, {}, globals)
   execute(

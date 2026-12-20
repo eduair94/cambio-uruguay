@@ -622,6 +622,7 @@ import {
   valuationMotoQuery,
   valuationOursPatenteUpfront,
 } from '~/utils/valuationComparison'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 const localePath = useLocalePath()
 // En el teléfono ninguna tabla se desliza de costado: las de registros (autos, patente, motos)
@@ -775,7 +776,7 @@ useSeoMeta({
   ogUrl: canonical,
   ogType: 'article',
   twitterCard: 'summary_large_image',
-  robots: 'index, follow',
+  robots: ROBOTS_INDEXABLE,
 })
 
 useHead({

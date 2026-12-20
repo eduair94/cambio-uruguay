@@ -413,6 +413,7 @@ import {
   VEHICLE_COST_DEFAULT_KM,
   type VehicleCostOptions,
 } from '~/utils/vehicleCosts'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 interface CarFacet {
   slug: string
@@ -648,7 +649,7 @@ useSeoMeta({
   ogUrl: canonical,
   ogType: 'website',
   twitterCard: 'summary_large_image',
-  robots: () => (Object.keys(route.query).length ? 'noindex, follow' : 'index, follow'),
+  robots: () => (Object.keys(route.query).length ? 'noindex, follow' : ROBOTS_INDEXABLE),
 })
 
 useHead({

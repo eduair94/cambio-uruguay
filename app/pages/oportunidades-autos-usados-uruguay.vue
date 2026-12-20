@@ -373,6 +373,7 @@ import {
   type CarOpportunityQuery,
   type CarOpportunitySort,
 } from '~/utils/cars'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 // Directorio: filtros + grilla con el ancho del marco (layouts/default.vue, `.container_custom--wide`).
 definePageMeta({ wide: true })
@@ -513,7 +514,7 @@ useSeoMeta({
   ogType: 'website',
   twitterCard: 'summary_large_image',
   // Filter combinations are thin copies of this list; only the base URL is indexed.
-  robots: () => (Object.keys(route.query).length ? 'noindex, follow' : 'index, follow'),
+  robots: () => (Object.keys(route.query).length ? 'noindex, follow' : ROBOTS_INDEXABLE),
 })
 
 useHead(() => ({

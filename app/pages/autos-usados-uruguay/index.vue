@@ -378,6 +378,7 @@ import {
 import { carInsuranceFuelClaim, type CarCostPreference } from '~/utils/carOwnership'
 import type { PublicCarListing } from '~/utils/carsPublic'
 import { trackFilterChanges, trackSortChange } from '~/utils/directoryFilterTracking'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 // Directorio: filtros + grilla con el ancho del marco (layouts/default.vue, `.container_custom--wide`).
 definePageMeta({ wide: true })
@@ -658,7 +659,7 @@ useSeoMeta({
   ogType: 'website',
   twitterCard: 'summary_large_image',
   // Each filter combination is a thin copy of this page: only the base URL is indexed.
-  robots: () => (carsFiltered(query.value) ? 'noindex, follow' : 'index, follow'),
+  robots: () => (carsFiltered(query.value) ? 'noindex, follow' : ROBOTS_INDEXABLE),
 })
 
 useHead({

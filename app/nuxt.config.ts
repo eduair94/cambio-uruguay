@@ -12,6 +12,7 @@ import {
 import { extraMessagesVersion } from './i18n/extraMessagesVersion'
 import { I18N_MESSAGE_SOURCES, i18nMessagesVersion } from './i18n/messagesVersion'
 import { hashedChunkFileNames, letBuildAssetsFallThrough } from './utils/deploySkew'
+import { ROBOTS_INDEXABLE } from './utils/robotsMeta'
 
 // The machine-translated messages, served as public JSON (i18n/locales/extra.ts explains why
 // they are not bundled). The hash goes in their URL so a deploy with new copy is a new URL.
@@ -295,10 +296,7 @@ export default defineNuxtConfig({
         { name: 'author', content: 'Eduardo Airaudo - Cambio Uruguay' },
         { name: 'creator', content: 'Eduardo Airaudo' },
         { name: 'publisher', content: 'Eduardo Airaudo' },
-        {
-          name: 'robots',
-          content: 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1',
-        },
+        { name: 'robots', content: ROBOTS_INDEXABLE },
         // No `googlebot` / `bingbot` here. A page that wants out of the index
         // replaces `robots` above with `noindex, follow`, but a per-bot tag set
         // site-wide stayed `index, follow` next to it: every used-car advert, every

@@ -378,6 +378,7 @@ import {
 import { SMN_VIGENTE, alquilerNuevoRegion } from '~/utils/lowWage'
 import { COST_MODEL, INE_PER_CAPITA_LINES } from '~/utils/costOfLiving'
 import { RENTAL_SOURCE_LABEL } from '~/utils/rentals'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 const route = useRoute()
 const localePath = useLocalePath()
@@ -657,7 +658,7 @@ useSeoMeta({
   ogUrl: canonical,
   ogType: 'website',
   twitterCard: 'summary_large_image',
-  robots: () => (Object.keys(route.query).length ? 'noindex, follow' : 'index, follow'),
+  robots: () => (Object.keys(route.query).length ? 'noindex, follow' : ROBOTS_INDEXABLE),
 })
 
 useHead({

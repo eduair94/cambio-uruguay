@@ -781,6 +781,7 @@ import {
 } from '~/utils/rentalLayout'
 import { shareMatchingOffer } from '~/utils/rentalSharedOffer'
 import { trackFilterChanges, trackSortChange } from '~/utils/directoryFilterTracking'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 const LocationsMap = defineAsyncComponent(() => import('~/components/map/LocationsMap.vue'))
 // Sólo se pinta mientras se elige un punto: la lista no precarga su JS ni espera su CSS. Puede ser
@@ -1818,9 +1819,7 @@ useHead(() => ({
     { id: 'i18n-og-url', property: 'og:url', content: canonicalUrl.value },
     {
       name: 'robots',
-      content: catalogIndexable.value
-        ? 'index, follow, max-image-preview:large'
-        : 'noindex, follow',
+      content: catalogIndexable.value ? ROBOTS_INDEXABLE : 'noindex, follow',
     },
   ],
 }))

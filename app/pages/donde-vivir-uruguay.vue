@@ -444,6 +444,7 @@ import {
   HOUSING_GUARANTEE_CAPS,
 } from '~/utils/housingAdvisorFigures'
 import { RENTAL_ZONE_DEPARTMENTS } from '~/utils/rentalZones'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 const route = useRoute()
 const router = useRouter()
@@ -696,7 +697,7 @@ useSeoMeta({
   ogUrl: canonical,
   ogType: 'website',
   twitterCard: 'summary_large_image',
-  robots: () => (Object.keys(route.query).length ? 'noindex, follow' : 'index, follow'),
+  robots: () => (Object.keys(route.query).length ? 'noindex, follow' : ROBOTS_INDEXABLE),
 })
 
 useHead({

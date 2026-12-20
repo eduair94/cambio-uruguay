@@ -485,6 +485,7 @@ import {
 } from '~/utils/motos'
 import { MOTO_REPORT_PATH } from '~/utils/motosReport'
 import { motoListingMark, motoQuickView } from '~/utils/motoQuickView'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 // Directorio: filtros + grilla con el ancho del marco, como autos (`.container_custom--wide`).
 definePageMeta({ wide: true })
@@ -731,7 +732,7 @@ useSeoMeta({
   ogUrl: CANONICAL,
   twitterCard: 'summary_large_image',
   // Cada combinación de filtros es una copia fina de esta página: sólo la URL base se indexa.
-  robots: () => (motoFiltered(query.value) ? 'noindex, follow' : 'index, follow'),
+  robots: () => (motoFiltered(query.value) ? 'noindex, follow' : ROBOTS_INDEXABLE),
 })
 
 // El FAQPage lo emite FaqSection: no se repite acá.

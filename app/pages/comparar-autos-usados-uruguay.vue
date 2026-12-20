@@ -339,6 +339,7 @@ import {
 import { CAR_BODY_LABELS, CARS_PATH, formatCarDate, formatCarKm, formatCarUsd } from '~/utils/cars'
 import { CAR_REPORT_PATH } from '~/utils/carsReport'
 import type { PublicCarFuel, PublicCarTransmission } from '~/utils/carsPublic'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 const route = useRoute()
 const router = useRouter()
@@ -570,7 +571,7 @@ useSeoMeta({
   ogType: 'website',
   twitterCard: 'summary_large_image',
   // La URL desnuda se indexa; cada combinación de modelos es una copia de la misma herramienta.
-  robots: () => (Object.keys(route.query).length ? 'noindex, follow' : 'index, follow'),
+  robots: () => (Object.keys(route.query).length ? 'noindex, follow' : ROBOTS_INDEXABLE),
 })
 
 useHead({

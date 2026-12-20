@@ -528,6 +528,7 @@ import {
 import { CAR_REPORT_PATH, carReportPercent } from '~/utils/carsReport'
 import { CAR_VALUATION_PATH } from '~/utils/carsValuation'
 import { monthOfYearLabel } from '~/utils/fuelPrices'
+import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 const route = useRoute()
 const router = useRouter()
@@ -765,7 +766,7 @@ useSeoMeta({
   ogUrl: canonical,
   ogType: 'website',
   twitterCard: 'summary_large_image',
-  robots: () => (Object.keys(route.query).length ? 'noindex, follow' : 'index, follow'),
+  robots: () => (Object.keys(route.query).length ? 'noindex, follow' : ROBOTS_INDEXABLE),
 })
 
 useHead({

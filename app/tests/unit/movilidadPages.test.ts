@@ -90,7 +90,7 @@ describe.each(PAGES_UNDER_TEST)(
       // delgada de esta misma página (mismo criterio que /equipar-casa-uruguay/productos). Lo que
       // NO puede pasar nunca es que la página se noindexe entera o pida `none`.
       expect(src).toMatch(
-        /robots: \(\) => \(dirFiltered\.value \? 'noindex, follow' : 'index, follow'\)/
+        /robots: \(\) => \(dirFiltered\.value \? 'noindex, follow' : ROBOTS_INDEXABLE\)/
       )
       expect(src).not.toMatch(/robots:\s*['"]noindex/i)
       expect(src).not.toMatch(/robots:\s*['"]none/i)
