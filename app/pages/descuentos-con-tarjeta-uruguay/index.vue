@@ -1181,10 +1181,14 @@ function pressed(active: boolean) {
 /**
  * El selector: abierto mientras se elige, plegado cuando las tarjetas ya están guardadas. Sólo
  * bajo 960 px: en escritorio la grilla de fichas mide dos o tres renglones y no tapa nada.
+ *
+ * El ancho se le pregunta al navegador y no a `useDisplay()`: en `onMounted` Vuetify todavía
+ * trae el ancho con que se renderizó en el servidor (un teléfono) y plegaba también en escritorio.
+ * Sólo se llama desde el navegador (montaje y clics).
  */
 const pickerOpen = ref(true)
 function foldPicker() {
-  if (!display.mdAndUp.value) pickerOpen.value = false
+  if (!window.matchMedia('(min-width: 960px)').matches) pickerOpen.value = false
 }
 /** Las opciones de producto («Platinum», «Infinite»…), a pedido. */
 const productsOpen = ref(false)
