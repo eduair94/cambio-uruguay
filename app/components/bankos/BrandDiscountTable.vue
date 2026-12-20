@@ -40,7 +40,17 @@
       class="mb-1"
       aria-label="Con qué tarjeta"
     >
-      <VChip v-for="kind in kindChips" :key="kind.value" :value="kind.value" size="small" filter>
+      <!-- Vuetify dibuja el chip como un <span> con tabindex y sin rol: sin `role="button"` y
+           `aria-pressed` un lector de pantalla no sabe que es un filtro ni cuál está puesto. -->
+      <VChip
+        v-for="kind in kindChips"
+        :key="kind.value"
+        :value="kind.value"
+        size="small"
+        filter
+        role="button"
+        :aria-pressed="tipo === kind.value"
+      >
         {{ kind.label }} ({{ fmt(kind.count) }})
       </VChip>
     </VChipGroup>

@@ -92,30 +92,29 @@
             }}</VIcon>
             {{ group.title }}
           </h3>
-          <VCard
-            v-for="entry in group.entries"
-            :key="entry.index"
-            variant="outlined"
-            class="mb-2 pa-3"
-          >
-            <p class="tier-text mb-2">“{{ entry.tier.text }}”</p>
-            <div class="d-flex flex-wrap ga-2 mb-2">
-              <VChip size="x-small" variant="tonal" color="primary">
-                {{ fmt(entry.tier.brands) }} marca{{ entry.tier.brands === 1 ? '' : 's' }}
-              </VChip>
-              <VChip size="x-small" variant="tonal">
-                {{ fmt(entry.tier.locations) }} local{{ entry.tier.locations === 1 ? '' : 'es' }}
-              </VChip>
-            </div>
-            <p class="text-caption text-medium-emphasis mb-0">
-              <template v-for="(brand, i) in tierBrands(entry)" :key="brand.brandId">
-                <span v-if="i">, </span>{{ brand.name }}
-              </template>
-              <template v-if="entry.tier.brands > TIER_BRAND_PREVIEW">
-                y {{ fmt(entry.tier.brands - TIER_BRAND_PREVIEW) }} más.
-              </template>
-            </p>
-          </VCard>
+          <!-- Los que más marcas cubren a la vista; la cola (decenas de textos de una sola
+               marca) plegada, para que la tabla con buscador no quede a 6.500 px. -->
+          <BankosTierFold v-slot="{ item: entry }" :items="group.entries">
+            <VCard variant="outlined" class="mb-2 pa-3">
+              <p class="tier-text mb-2">“{{ entry.tier.text }}”</p>
+              <div class="d-flex flex-wrap ga-2 mb-2">
+                <VChip size="x-small" variant="tonal" color="primary">
+                  {{ fmt(entry.tier.brands) }} marca{{ entry.tier.brands === 1 ? '' : 's' }}
+                </VChip>
+                <VChip size="x-small" variant="tonal">
+                  {{ tierLocationsLabel(entry.tier.locations) }}
+                </VChip>
+              </div>
+              <p class="text-caption text-medium-emphasis mb-0">
+                <template v-for="(brand, i) in tierBrands(entry)" :key="brand.brandId">
+                  <span v-if="i">, </span>{{ brand.name }}
+                </template>
+                <template v-if="entry.tier.brands > TIER_BRAND_PREVIEW">
+                  y {{ fmt(entry.tier.brands - TIER_BRAND_PREVIEW) }} más.
+                </template>
+              </p>
+            </VCard>
+          </BankosTierFold>
         </div>
 
         <VAlert type="info" variant="tonal" density="comfortable" class="mt-3">
@@ -308,6 +307,7 @@ import { computed } from 'vue'
 import BrandDiscountTable from '~/components/bankos/BrandDiscountTable.vue'
 import { bankosBrandUrl } from '~/utils/bankosSeo'
 import { BANKOS_BANK_BY_ID, BANKOS_CARD_PAGE_ANCHORS } from '~/utils/bankos'
+import { tierLocationsLabel } from '~/utils/bankosBrands'
 import type { BrandRow, OfferTier } from '~/utils/bankosBrands'
 import type { BrandTableRow } from '~/utils/bankosBrandTable'
 import type { BankosAnalysis } from '~/utils/bankosAnalysis'

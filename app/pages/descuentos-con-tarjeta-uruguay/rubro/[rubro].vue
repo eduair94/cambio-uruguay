@@ -123,25 +123,27 @@
             <NuxtLink v-if="group.to" :to="group.to">{{ group.bankName }}</NuxtLink>
             <span v-else>{{ group.bankName }}</span>
           </h3>
-          <VCard v-for="tier in group.tiers" :key="tier.text" variant="outlined" class="mb-2 pa-3">
-            <p class="tier-text mb-2">“{{ tier.text }}”</p>
-            <!-- Texto y no fichas: eran tres VChip tonales sin acción, y en Clarity la gente
+          <BankosTierFold v-slot="{ item: tier }" :items="group.tiers">
+            <VCard variant="outlined" class="mb-2 pa-3">
+              <p class="tier-text mb-2">“{{ tier.text }}”</p>
+              <!-- Texto y no fichas: eran tres VChip tonales sin acción, y en Clarity la gente
                  los tocaba buscando los locales (19/12/2026, heladerías: diez toques seguidos
                  sobre «N locales» y se fue). El enlace los lleva al mapa con ese emisor, ese
                  tipo de tarjeta y este rubro ya elegidos. -->
-            <p class="text-body-2 text-medium-emphasis mb-0">
-              {{ tier.kind === 'credit' ? 'Crédito' : 'Débito' }} · {{ fmt(tier.brands) }} marca{{
-                tier.brands === 1 ? '' : 's'
-              }}
-              · {{ fmt(tier.locations) }} local{{ tier.locations === 1 ? '' : 'es' }}
-              <template v-if="group.mapTo">
-                ·
-                <NuxtLink :to="tierMapLink(group.bankId, tier.kind)" class="cu-link">
-                  Ver los locales en el mapa
-                </NuxtLink>
-              </template>
-            </p>
-          </VCard>
+              <p class="text-body-2 text-medium-emphasis mb-0">
+                {{ tier.kind === 'credit' ? 'Crédito' : 'Débito' }} · {{ fmt(tier.brands) }} marca{{
+                  tier.brands === 1 ? '' : 's'
+                }}
+                · {{ tierLocationsLabel(tier.locations) }}
+                <template v-if="group.mapTo && tier.locations">
+                  ·
+                  <NuxtLink :to="tierMapLink(group.bankId, tier.kind)" class="cu-link">
+                    Ver los locales en el mapa
+                  </NuxtLink>
+                </template>
+              </p>
+            </VCard>
+          </BankosTierFold>
         </div>
       </section>
 
@@ -241,6 +243,7 @@ import { computed } from 'vue'
 import BrandDiscountTable from '~/components/bankos/BrandDiscountTable.vue'
 import { bankosBrandUrl } from '~/utils/bankosSeo'
 import { BANKOS_BANK_BY_ID, bankosMapPath } from '~/utils/bankos'
+import { tierLocationsLabel } from '~/utils/bankosBrands'
 import type { BankSlice, OfferTier } from '~/utils/bankosBrands'
 import type { BrandTableRow } from '~/utils/bankosBrandTable'
 import {

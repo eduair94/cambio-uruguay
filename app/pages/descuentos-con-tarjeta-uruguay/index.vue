@@ -28,7 +28,7 @@
       <v-card-text>
         <StepList :steps="GUIDE_STEPS" />
         <div class="guide__actions mt-2">
-          <v-btn color="primary" prepend-icon="mdi-cards-outline" @click="selectAll">
+          <v-btn color="primary" prepend-icon="mdi-cards-outline" @click="selectAllAndShow">
             Ver con todas las tarjetas
           </v-btn>
           <v-btn variant="text" prepend-icon="mdi-gesture-tap" @click="startTour">
@@ -41,31 +41,41 @@
       </v-card-text>
     </v-card>
 
-    <!-- Card selector -->
-    <v-card variant="outlined" class="mb-4">
-      <v-card-item class="pb-1">
-        <v-card-title class="selector-head text-subtitle-1">
+    <!-- Card selector. Abierto mientras se eligen tarjetas; plegado cuando la persona ya las
+         tiene guardadas (la misma regla que «¿Tengo descuento acá?»): con dieciséis tarjetas el
+         bloque medía 1.330 px en un teléfono y el mapa quedaba tres pantallas abajo
+         (medido el 19/12/2026). Las acciones van adentro: el título del panel es un botón. -->
+    <CollapsibleSection v-model:open="pickerOpen" class="cards-panel mb-4">
+      <template #title>
+        <span class="selector-head">
           <span>Tus tarjetas</span>
           <v-chip v-if="selectedCards.length" size="x-small" color="primary" variant="flat">
             {{ selectedCards.length }}
           </v-chip>
-          <span class="selector-head__actions cu-trail">
-            <v-btn variant="text" size="small" @click="selectAll">Todas</v-btn>
-            <v-btn v-if="selectedCards.length" variant="text" size="small" @click="clearAll">
-              Limpiar
-            </v-btn>
-            <v-btn
-              icon="mdi-help-circle-outline"
-              variant="text"
-              size="small"
-              aria-label="Cómo se usa: recorrido guiado"
-              data-cta="bankos-tour"
-              @click="startTour"
-            />
+          <span
+            v-if="!pickerOpen && selectedSummary"
+            class="selector-head__summary text-caption text-medium-emphasis"
+          >
+            {{ selectedSummary }}
           </span>
-        </v-card-title>
-      </v-card-item>
-      <v-card-text class="pt-1">
+        </span>
+      </template>
+      <div class="selector-tools">
+        <v-btn variant="text" size="small" class="cu-btn-flush" @click="selectAll">Todas</v-btn>
+        <v-btn v-if="selectedCards.length" variant="text" size="small" @click="clearAll">
+          Limpiar
+        </v-btn>
+        <v-btn
+          icon="mdi-help-circle-outline"
+          variant="text"
+          size="small"
+          class="cu-trail"
+          aria-label="Cómo se usa: recorrido guiado"
+          data-cta="bankos-tour"
+          @click="startTour"
+        />
+      </div>
+      <div>
         <!-- Este es EL control de la pantalla: sin tarjetas elegidas no hay mapa. Iba como chips
              sin rol ni estado, o sea invisible para un lector y sin forma de saber cuáles están
              puestas. `aria-pressed` y no `role="switch"`: es lo que ya usan otras ocho páginas del
@@ -75,8 +85,11 @@
              `role="button"` es obligatorio, no decorativo: Vuetify renderiza el chip como un
              <span> con tabindex y sin rol, y `aria-pressed` sobre algo que no es un botón es ARIA
              inválido — un lector lo ignora y axe lo marca. Verificado en el HTML servido antes de
-             agregarlo. Y con el rol viene el teclado: Enter y Espacio tienen que alternar, porque
-             un <span> no lo hace solo. -->
+             agregarlo (`pressed()` arma rol, estado y aspecto de todos los chips que alternan).
+
+             El teclado lo pone VChip: con Enter o Espacio dispara `click`. Un `@keydown` propio
+             encima alternaba DOS veces por tecla y la tarjeta quedaba como estaba (medido en
+             producción el 19/12/2026: ninguna tarjeta ni rubro se podía elegir sin mouse). -->
         <!-- In full screen this block moves into the «Tarjetas» sheet over the map (the same
              elements, so state and focus survive) and comes back when the sheet closes. `to`
              changes together with `disabled` on purpose: Vue resolves a Teleport target once, at
@@ -107,14 +120,9 @@
                     :key="card.id"
                     size="small"
                     class="card-chip"
-                    :variant="selected.has(card.id) ? 'flat' : 'outlined'"
-                    :color="selected.has(card.id) ? 'primary' : undefined"
-                    role="button"
-                    :aria-pressed="selected.has(card.id)"
+                    v-bind="pressed(selected.has(card.id))"
                     :aria-label="`${bank.name} ${cardKindLabel(bank, card)}`"
                     @click="toggleCard(card.id)"
-                    @keydown.enter.prevent="toggleCard(card.id)"
-                    @keydown.space.prevent="toggleCard(card.id)"
                   >
                     <v-icon start size="x-small" aria-hidden="true">{{
                       card.type === 'credit' ? 'mdi-credit-card' : 'mdi-card-bulleted-outline'
@@ -123,9 +131,10 @@
                   </v-chip>
                 </span>
                 <!-- Cuál tiene, sólo en los emisores cuyo beneficio cambia con el producto. Sin
-                     elegir, la lista muestra el techo («hasta 25%») en vez de su número. -->
+                     elegir, la lista muestra el techo («hasta 25%») en vez de su número. A pedido
+                     (`productsShown`): con «Todas» eran once filas de opciones que nadie pidió. -->
                 <div
-                  v-for="card in productCardsOf(bank.id)"
+                  v-for="card in productsShown ? productCardsOf(bank.id) : []"
                   :key="`${card.id}-product`"
                   class="bank-row__product"
                   role="group"
@@ -138,25 +147,36 @@
                     v-for="option in productOptions(card.id)"
                     :key="option.id || 'any'"
                     size="small"
-                    :variant="chosenProductId(card.id) === option.id ? 'flat' : 'outlined'"
-                    :color="chosenProductId(card.id) === option.id ? 'primary' : undefined"
-                    role="button"
-                    :aria-pressed="chosenProductId(card.id) === option.id"
+                    v-bind="pressed(chosenProductId(card.id) === option.id)"
                     @click="cardsStore.setProduct(card.id, option.id || null)"
-                    @keydown.enter.prevent="cardsStore.setProduct(card.id, option.id || null)"
-                    @keydown.space.prevent="cardsStore.setProduct(card.id, option.id || null)"
                   >
                     {{ option.label }}
                   </v-chip>
                 </div>
               </div>
             </div>
+            <!-- El producto exacto, a pedido: una línea en vez de una fila de opciones por
+                 tarjeta. Dentro del bloque que viaja a la hoja de pantalla completa. -->
+            <v-btn
+              v-if="productToggleShown"
+              variant="text"
+              size="small"
+              class="text-none cu-btn-flush"
+              :prepend-icon="productsOpen ? 'mdi-chevron-up' : 'mdi-tune-variant'"
+              :aria-expanded="productsOpen"
+              data-cta="bankos-exact-card"
+              @click="productsOpen = !productsOpen"
+            >
+              {{
+                productsOpen ? 'Ocultar el producto de cada tarjeta' : 'Elegir mi tarjeta exacta'
+              }}
+            </v-btn>
           </div>
         </Teleport>
-        <!-- Las acciones del selector, apiladas a ancho completo con el mismo aire entre sí.
-             La primera dice qué cambió al tocar una tarjeta: el mapa y la lista quedan debajo de
-             diez filas de bancos, y en Clarity (noviembre 2026) hubo quien tocó «Crédito» tres
-             veces seguidas sin ver nada. -->
+        <!-- Las acciones del selector. La primera dice qué cambió al tocar una tarjeta: el mapa y
+             la lista quedan debajo de diez filas de bancos, y en Clarity (noviembre 2026) hubo
+             quien tocó «Crédito» tres veces seguidas sin ver nada. Cierra el selector: quien la
+             toca terminó de elegir. -->
         <div class="selector-actions mt-4">
           <v-btn
             v-if="selectedBankIds.length"
@@ -167,35 +187,14 @@
             block
             class="text-none"
             append-icon="mdi-arrow-down"
-            :disabled="!pending && !items.length"
-            @click="scrollToResults"
+            :disabled="!pending && !resultsTotal"
+            @click="closePickerAndShowResults"
           >
             <template v-if="pending">Buscando descuentos…</template>
-            <template v-else-if="items.length">Ver {{ fmt(items.length) }} comercios</template>
+            <template v-else-if="resultsTotal">Ver {{ fmt(resultsTotal) }} comercios</template>
             <template v-else>Sin comercios con estas tarjetas</template>
           </v-btn>
           <span class="d-sr-only" aria-live="polite">{{ resultsAnnouncement }}</span>
-
-          <!-- La pregunta de alguien parado en la caja no se contesta con un mapa de 4.000
-               puntos. El texto entra en un renglón a 320 px: VBtn no parte texto. -->
-          <div data-tour="near">
-            <v-btn
-              :to="localePath('/descuentos-con-tarjeta-uruguay/cerca-de-mi')"
-              color="primary"
-              variant="flat"
-              size="large"
-              prepend-icon="mdi-crosshairs-gps"
-              block
-              class="text-none"
-            >
-              ¿Tengo descuento acá?
-            </v-btn>
-            <p class="text-caption text-medium-emphasis mt-1 mb-0">
-              Los comercios de la cuadra donde estás, con tus tarjetas.
-            </p>
-          </div>
-
-          <BankosDiscountAlertsDialog data-tour="alerts" :card-count="selectedCards.length" />
 
           <p class="sync-note text-caption text-medium-emphasis mb-0">
             <v-icon size="x-small" class="sync-note__icon">{{
@@ -209,8 +208,31 @@
             </span>
           </p>
         </div>
-      </v-card-text>
-    </v-card>
+      </div>
+    </CollapsibleSection>
+
+    <!-- Lo que no depende de tener el selector abierto: la pregunta de alguien parado en la caja
+         (que no se contesta con un mapa de 4.000 puntos) y los avisos. Lado a lado desde 600 px. -->
+    <div class="quick-actions mb-4">
+      <div data-tour="near">
+        <!-- El texto entra en un renglón a 320 px: VBtn no parte texto. -->
+        <v-btn
+          :to="localePath('/descuentos-con-tarjeta-uruguay/cerca-de-mi')"
+          color="primary"
+          variant="flat"
+          size="large"
+          prepend-icon="mdi-crosshairs-gps"
+          block
+          class="text-none"
+        >
+          ¿Tengo descuento acá?
+        </v-btn>
+        <p class="text-caption text-medium-emphasis mt-1 mb-0">
+          Los comercios de la cuadra donde estás, con tus tarjetas.
+        </p>
+      </div>
+      <BankosDiscountAlertsDialog data-tour="alerts" :card-count="selectedCards.length" />
+    </div>
 
     <template v-if="selectedBankIds.length">
       <!-- Controls. The anchor of «Ver en el mapa» in the card selector. -->
@@ -266,14 +288,9 @@
               v-for="c in visibleCategoryChips"
               :key="c.value"
               size="small"
-              :variant="category === c.value ? 'flat' : 'outlined'"
-              :color="category === c.value ? 'primary' : undefined"
+              v-bind="pressed(category === c.value)"
               :prepend-icon="c.icon"
-              role="button"
-              :aria-pressed="category === c.value"
               @click="category = category === c.value ? '__all__' : c.value"
-              @keydown.enter.prevent="category = category === c.value ? '__all__' : c.value"
-              @keydown.space.prevent="category = category === c.value ? '__all__' : c.value"
             >
               {{ c.title }}<span class="rubro-chips__count">{{ fmt(c.count) }}</span>
             </v-chip>
@@ -282,6 +299,8 @@
               size="small"
               variant="text"
               class="text-none"
+              role="button"
+              :aria-expanded="showAllCategories"
               :append-icon="showAllCategories ? 'mdi-chevron-up' : 'mdi-chevron-down'"
               @click="showAllCategories = !showAllCategories"
             >
@@ -298,8 +317,7 @@
             <v-col cols="12" class="d-flex flex-wrap align-center ga-2">
               <v-chip
                 size="small"
-                :variant="onlyToday ? 'flat' : 'outlined'"
-                :color="onlyToday ? 'primary' : undefined"
+                v-bind="pressed(onlyToday)"
                 prepend-icon="mdi-calendar-today"
                 @click="onlyToday = !onlyToday"
               >
@@ -307,8 +325,7 @@
               </v-chip>
               <v-chip
                 size="small"
-                :variant="onlyFavorites ? 'flat' : 'outlined'"
-                :color="onlyFavorites ? 'amber-darken-2' : undefined"
+                v-bind="pressed(onlyFavorites)"
                 prepend-icon="mdi-star"
                 @click="onlyFavorites = !onlyFavorites"
               >
@@ -316,8 +333,7 @@
               </v-chip>
               <v-chip
                 size="small"
-                :variant="onlyTopRated ? 'flat' : 'outlined'"
-                :color="onlyTopRated ? 'primary' : undefined"
+                v-bind="pressed(onlyTopRated)"
                 prepend-icon="mdi-thumb-up-outline"
                 @click="onlyTopRated = !onlyTopRated"
               >
@@ -366,8 +382,7 @@
           >
         </span>
         <span class="results-status__line">
-          {{ fmt(filtered.length) }} de
-          {{ fmt(items.length + brandOnlyRows.length) }} comercios&nbsp;·
+          {{ fmt(filtered.length) }} de {{ fmt(resultsTotal) }} comercios&nbsp;·
           {{ fmt(brandsCount) }} marcas&nbsp;· {{ fmt(todayCount) }} aplican hoy
         </span>
       </p>
@@ -385,7 +400,7 @@
         type="info"
         variant="tonal"
         density="compact"
-        class="mb-3"
+        class="hint-alert mb-3"
       >
         Decinos cuál tenés (Platinum, Infinite, Select…) y ves tu porcentaje, no el máximo.
         <template #append>
@@ -399,7 +414,7 @@
         type="info"
         variant="tonal"
         density="compact"
-        class="mb-3"
+        class="hint-alert mb-3"
       >
         {{ fmt(notMineCount) }}
         {{ notMineCount === 1 ? 'comercio pide' : 'comercios piden' }} otra tarjeta del mismo banco.
@@ -586,7 +601,60 @@
                     :data-brand-only="item.brandOnly ? 'true' : undefined"
                     @click="onRowClick(item)"
                   >
-                    <template #append>
+                    <!-- El nombre a la izquierda y, arriba a la derecha, el número que se compara y la
+                         estrella. Iban en la ranura `append`, centrados contra TODA la fila: en la
+                         columna de 284 px del escritorio le dejaban ~150 px al texto y el
+                         porcentaje quedaba a media altura, lejos del nombre (19/12/2026). -->
+                    <div class="comercio-head">
+                      <!-- Name, rating and issuers on one line that wraps: the issuer chip used to sit
+                       alone on a second line with the whole row's width free beside the name. -->
+                      <v-list-item-title class="comercio-title d-flex align-center flex-wrap ga-1">
+                        <span class="comercio-name">{{ item.brandName }}</span>
+                        <span
+                          v-if="reviewsLabel(item)"
+                          class="comercio-reviews text-caption"
+                          role="img"
+                          :aria-label="`Puntaje ${reviewsLabel(item)} opiniones`"
+                          ><span class="comercio-star" aria-hidden="true">★</span
+                          >{{ reviewsLabel(item) }}</span
+                        >
+                        <span
+                          v-else-if="item.rating >= 4.5"
+                          class="comercio-star"
+                          role="img"
+                          aria-label="Mejor puntuado"
+                          >★</span
+                        >
+                        <span
+                          v-if="priceLevelLabel(item.facts?.priceLevel)"
+                          class="text-caption text-medium-emphasis"
+                          role="img"
+                          :aria-label="`Nivel de precio ${item.facts?.priceLevel} de 4`"
+                          >{{ priceLevelLabel(item.facts?.priceLevel) }}</span
+                        >
+                        <v-chip
+                          v-if="item.isNew"
+                          size="x-small"
+                          label
+                          color="success"
+                          variant="tonal"
+                          text="Nuevo"
+                        />
+                        <v-chip
+                          v-for="b in item.banks"
+                          :key="b.bankId"
+                          size="x-small"
+                          label
+                          :style="{ background: b.color, color: readableText(b.color) }"
+                          >{{ b.bankName }}</v-chip
+                        >
+                        <span
+                          v-if="item.distanceKm != null"
+                          class="text-caption text-medium-emphasis cu-trail"
+                        >
+                          {{ item.distanceKm.toFixed(1) }} km
+                        </span>
+                      </v-list-item-title>
                       <span
                         v-if="item.best?.label"
                         class="comercio-pct"
@@ -605,9 +673,10 @@
                         :icon="
                           favoritesStore.has(item.locationId) ? 'mdi-star' : 'mdi-star-outline'
                         "
-                        :color="favoritesStore.has(item.locationId) ? 'amber-darken-2' : undefined"
+                        :class="{ 'comercio-fav--on': favoritesStore.has(item.locationId) }"
                         variant="text"
                         size="small"
+                        :aria-pressed="favoritesStore.has(item.locationId)"
                         :aria-label="
                           favoritesStore.has(item.locationId)
                             ? `Quitar ${item.brandName} de favoritos`
@@ -615,56 +684,7 @@
                         "
                         @click.stop="favoritesStore.toggle(item.locationId)"
                       />
-                    </template>
-                    <!-- Name, rating and issuers on one line that wraps: the issuer chip used to sit
-                       alone on a second line with the whole row's width free beside the name. -->
-                    <v-list-item-title class="comercio-title d-flex align-center flex-wrap ga-1">
-                      <span class="comercio-name">{{ item.brandName }}</span>
-                      <span
-                        v-if="reviewsLabel(item)"
-                        class="comercio-reviews text-caption"
-                        role="img"
-                        :aria-label="`Puntaje ${reviewsLabel(item)} opiniones`"
-                        ><span class="text-amber" aria-hidden="true">★</span
-                        >{{ reviewsLabel(item) }}</span
-                      >
-                      <span
-                        v-else-if="item.rating >= 4.5"
-                        class="text-amber"
-                        role="img"
-                        aria-label="Mejor puntuado"
-                        >★</span
-                      >
-                      <span
-                        v-if="priceLevelLabel(item.facts?.priceLevel)"
-                        class="text-caption text-medium-emphasis"
-                        role="img"
-                        :aria-label="`Nivel de precio ${item.facts?.priceLevel} de 4`"
-                        >{{ priceLevelLabel(item.facts?.priceLevel) }}</span
-                      >
-                      <v-chip
-                        v-if="item.isNew"
-                        size="x-small"
-                        label
-                        color="success"
-                        variant="tonal"
-                        text="Nuevo"
-                      />
-                      <v-chip
-                        v-for="b in item.banks"
-                        :key="b.bankId"
-                        size="x-small"
-                        label
-                        :style="{ background: b.color, color: readableText(b.color) }"
-                        >{{ b.bankName }}</v-chip
-                      >
-                      <span
-                        v-if="item.distanceKm != null"
-                        class="text-caption text-medium-emphasis cu-trail"
-                      >
-                        {{ item.distanceKm.toFixed(1) }} km
-                      </span>
-                    </v-list-item-title>
+                    </div>
                     <div v-if="brandSummary(item)" class="comercio-summary text-caption mt-1">
                       {{ brandSummary(item) }}
                     </div>
@@ -695,29 +715,6 @@
                       <v-icon size="x-small" class="mr-1">mdi-map-marker-off-outline</v-icon>Sin
                       local en el mapa.
                     </div>
-                    <div>
-                      <v-btn
-                        variant="text"
-                        size="small"
-                        class="text-none comercio-conditions"
-                        data-cta="bankos-offer-conditions"
-                        @click.stop="openConditions(item)"
-                      >
-                        Condiciones y reportar un error
-                      </v-btn>
-                    </div>
-                    <NuxtLink
-                      v-if="!item.brandOnly"
-                      class="comercio-link text-caption"
-                      :to="
-                        localePath(
-                          `/descuentos-con-tarjeta-uruguay/local/${encodeURIComponent(item.locationId)}`
-                        )
-                      "
-                      @click.stop
-                    >
-                      Qué es, fotos y todas las tarjetas →
-                    </NuxtLink>
                     <div v-if="dayNote(item)" class="text-caption mt-1">
                       <v-icon size="x-small" class="mr-1">mdi-calendar-clock</v-icon
                       >{{ dayNote(item) }}
@@ -746,15 +743,42 @@
                         :key="ob.bankId"
                         size="x-small"
                         variant="outlined"
+                        role="button"
+                        :aria-label="`Sumar las tarjetas de ${ob.bankName}`"
                         @click.stop="selectBank(ob.bankId)"
                       >
                         + {{ ob.bankName }}
                       </v-chip>
                     </div>
+                    <!-- Las dos salidas de la fila, juntas y al pie: iban en el medio, entre la frase
+                         del beneficio y sus condiciones, con más peso que el propio descuento. -->
+                    <div class="comercio-actions">
+                      <v-btn
+                        variant="text"
+                        size="small"
+                        class="text-none comercio-conditions"
+                        data-cta="bankos-offer-conditions"
+                        @click.stop="openConditions(item)"
+                      >
+                        Condiciones y reportar un error
+                      </v-btn>
+                      <NuxtLink
+                        v-if="!item.brandOnly"
+                        class="comercio-link text-caption"
+                        :to="
+                          localePath(
+                            `/descuentos-con-tarjeta-uruguay/local/${encodeURIComponent(item.locationId)}`
+                          )
+                        "
+                        @click.stop
+                      >
+                        Qué es, fotos y todas las tarjetas →
+                      </NuxtLink>
+                    </div>
                   </v-list-item>
                 </v-list>
                 <div v-if="listSource.length > visibleList.length" class="text-center pa-2">
-                  <v-btn size="small" variant="text" @click="listLimit += 200">
+                  <v-btn size="small" variant="text" @click="listLimit += LIST_PAGE">
                     Ver más ({{ listSource.length - visibleList.length }})
                   </v-btn>
                 </div>
@@ -1139,15 +1163,55 @@ const selectedCards = computed(() => cardsStore.cards)
 const selected = computed(() => new Set(cardsStore.cards))
 const selectedBankIds = computed(() => bankIdsForCards(cardsStore.cards))
 
+/**
+ * Rol, estado y aspecto de un chip que alterna (tarjeta, producto, rubro, filtro rápido).
+ * El teclado no va acá: VChip ya dispara `click` con Enter y Espacio.
+ */
+function pressed(active: boolean) {
+  return {
+    role: 'button',
+    'aria-pressed': active,
+    variant: active ? ('flat' as const) : ('outlined' as const),
+    color: active ? 'primary' : undefined,
+  }
+}
+
+/** El selector: abierto mientras se elige, plegado cuando las tarjetas ya están guardadas. */
+const pickerOpen = ref(true)
+/** Las opciones de producto («Platinum», «Infinite»…), a pedido. */
+const productsOpen = ref(false)
+
 function toggleCard(id: string) {
+  const turningOn = !selected.value.has(id)
   cardsStore.toggle(id)
+  // Quien prende a mano una tarjeta con productos ve ahí mismo cuál puede elegir.
+  if (turningOn && BANKOS_CARD_PRODUCTS[id]) productsOpen.value = true
 }
 function selectAll() {
   cardsStore.selectAll()
 }
+/** El botón de la guía: todas las tarjetas y directo a los comercios. */
+function selectAllAndShow() {
+  selectAll()
+  pickerOpen.value = false
+}
 function clearAll() {
   cardsStore.clear()
+  productsOpen.value = false
 }
+/** Sin tarjetas no hay nada debajo: el selector es la pantalla. */
+watch(
+  () => cardsStore.cards.length,
+  count => {
+    if (!count) pickerOpen.value = true
+  }
+)
+/** Qué bancos hay elegidos, para el título del selector plegado. */
+const selectedSummary = computed(() => {
+  const names = banks.filter(b => selectedBankIds.value.includes(b.id)).map(b => b.name)
+  if (names.length <= 3) return joinNames(names)
+  return `${names.slice(0, 2).join(', ')} y ${names.length - 2} más`
+})
 
 /**
  * Add a bank's cards to the selection (per-bank SEO section, `?banco=` and the card pages).
@@ -1264,8 +1328,10 @@ const GUIDE_STEPS = [
 const mobileView = ref<'map' | 'list'>('map')
 const display = useDisplay()
 const mapHeight = computed(() => (display.mdAndUp.value ? '70vh' : '62svh'))
+/** Locales del mapa más las marcas sin local: el mismo total en el botón, el estado y la lista. */
+const resultsTotal = computed(() => items.value.length + brandOnlyRows.value.length)
 const resultsAnnouncement = computed(() =>
-  pending.value ? '' : `${fmt(items.value.length)} comercios con descuento con tus tarjetas`
+  pending.value ? '' : `${fmt(resultsTotal.value)} comercios con descuento con tus tarjetas`
 )
 
 const { startTour: runTour } = useGuidedTour()
@@ -1273,7 +1339,10 @@ const { startTour: runTour } = useGuidedTour()
  * The guided tour (driver.js, loaded on the first tap, like the home's SiteTour). It points only at
  * the controls on screen, so a visitor with no cards gets the short version.
  */
-function startTour() {
+async function startTour() {
+  // El recorrido señala las tarjetas y el botón de resultados: tienen que estar a la vista.
+  pickerOpen.value = true
+  await nextTick()
   runTour('descuentos', [
     {
       element: '[data-tour="cards"]',
@@ -1319,12 +1388,20 @@ function startTour() {
   ])
 }
 
+function scrollBehavior(): ScrollBehavior {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+}
 function scrollToResults() {
   const el = document.getElementById('resultados-descuentos')
   if (!el) return
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+  el.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
   el.focus({ preventScroll: true })
+}
+/** «Ver N comercios»: quien lo toca terminó de elegir. */
+async function closePickerAndShowResults() {
+  pickerOpen.value = false
+  await nextTick()
+  scrollToResults()
 }
 
 onMounted(() => {
@@ -1335,6 +1412,8 @@ onMounted(() => {
   // /tarjetas-de-credito-uruguay y /tarjetas-de-debito-uruguay).
   const q = String(route.query.banco || '').toLowerCase()
   if (q && BANKOS_BANKS.some(b => b.id === q)) selectBank(q, bankosTypeFromQuery(route.query.tipo))
+  // Quien vuelve con tarjetas guardadas (o entra por un enlace con banco) viene a ver comercios.
+  if (cardsStore.cards.length) pickerOpen.value = false
   // ?categoria=Farmacias — the analysis page links straight to a rubro. Applied verbatim: the
   // select only offers categories the loaded data actually has, so an unknown value would
   // silently show nothing; `pendingCategory` waits for the data and clears itself if it never
@@ -1722,12 +1801,26 @@ function chosenProductId(cardId: string): string {
 const productHint = computed(() =>
   selectedCards.value.some(id => BANKOS_CARD_PRODUCTS[id] && !cardsStore.products[id])
 )
-function scrollToPicker() {
+/** Ya eligió algún producto: sus filas quedan a la vista, con lo que eligió marcado. */
+const hasChosenProduct = computed(() =>
+  selectedCards.value.some(id => BANKOS_CARD_PRODUCTS[id] && cardsStore.products[id])
+)
+const productsShown = computed(() => productsOpen.value || hasChosenProduct.value)
+/** El botón que abre las opciones: sólo si hay algo que elegir y todavía no eligió nada. */
+const productToggleShown = computed(
+  () => !hasChosenProduct.value && selectedCards.value.some(id => BANKOS_CARD_PRODUCTS[id])
+)
+async function scrollToPicker() {
+  productsOpen.value = true
   if (fsActive.value) {
     fsSheet.value = 'cards'
     return
   }
-  document.querySelector('.card-picker')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  pickerOpen.value = true
+  await nextTick()
+  document
+    .querySelector('.bank-row__product')
+    ?.scrollIntoView({ block: 'center', behavior: scrollBehavior() })
 }
 function bankNameOf(bankId: string): string {
   return banks.find(b => b.id === bankId)?.name ?? bankId
@@ -1972,11 +2065,13 @@ watch(
 /** How many of the loaded stores have a benefit that applies today (before other filters). */
 const todayCount = computed(() => items.value.filter(appliesToday).length)
 
-const listLimit = ref(200)
+/** Filas por tanda. Con 200, la lista del teléfono medía 45.000 px antes del primer «Ver más». */
+const LIST_PAGE = 60
+const listLimit = ref(LIST_PAGE)
 watch(
   [search, category, sortBy, cardsParam, onlyToday, onlyFavorites, onlyTopRated, zoneView],
   () => {
-    listLimit.value = 200
+    listLimit.value = LIST_PAGE
   }
 )
 const visibleList = computed(() => listSource.value.slice(0, listLimit.value))
@@ -2295,15 +2390,38 @@ useHead(() => ({
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px 8px;
+  min-width: 0;
 }
-.selector-head__actions {
-  display: inline-flex;
+.selector-head__summary {
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+/* «Todas», «Limpiar» y la ayuda: dentro del panel, sobre la lista de bancos. */
+.selector-tools {
+  display: flex;
   align-items: center;
+  gap: 4px;
+  margin-block-end: 8px;
 }
 .selector-actions {
   display: grid;
   gap: 16px;
+}
+/* La consulta «acá» y los avisos: apilados en teléfono, lado a lado desde 600 px. */
+.quick-actions {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+}
+@media (min-width: 600px) {
+  .quick-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+.quick-actions :deep(.v-btn--size-large) {
+  min-height: 48px;
 }
 /* A long label wraps inside its padding instead of overflowing a 48 px box (320 px phones). */
 .selector-actions :deep(.v-btn--size-large) {
@@ -2386,6 +2504,7 @@ useHead(() => ({
   display: block;
 }
 .results-status__dot {
+  display: inline-block;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -2437,9 +2556,31 @@ useHead(() => ({
   white-space: normal;
   line-height: 1.35;
 }
+/* Nombre y, a la derecha, el número y la estrella: arriba, contra el nombre. */
+.comercio-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: start;
+  gap: 4px 8px;
+}
+.comercio-head > .v-btn {
+  margin-block-start: -6px;
+  margin-inline-end: -8px;
+}
+/* Tinta de estado (4,5:1 en los dos temas), no el ámbar crudo: 1,6:1 sobre blanco. */
+.comercio-star,
+.comercio-fav--on {
+  color: var(--cu-warning-ink);
+}
+.comercio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  margin-block-start: 4px;
+}
 .comercio-link {
   display: inline-block;
-  margin-top: 4px;
   padding-block: 4px;
 }
 .comercio-summary {
@@ -2504,10 +2645,25 @@ useHead(() => ({
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-/* El botón de condiciones arranca en la misma vertical que el resto de la fila. */
+/* El botón de condiciones arranca en la misma vertical que el resto de la fila, con la tinta de
+   enlace: es una salida de la fila, como la ficha, y no más fuerte que el descuento. */
 .comercio-conditions {
   margin-inline-start: -8px;
-  margin-top: 2px;
+  color: rgb(var(--v-theme-link));
+}
+/* En teléfono el botón de un aviso baja a su propio renglón: al costado dejaba el texto en una
+   columna de 130 px y cinco renglones. */
+@media (max-width: 599.98px) {
+  .hint-alert {
+    grid-template-areas:
+      'prepend content'
+      '. append';
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+  .hint-alert :deep(.v-alert__append) {
+    justify-self: start;
+    margin-inline-start: -12px;
+  }
 }
 /* En teléfono el rótulo parte en dos renglones: que empiecen donde empieza el resto de la fila. */
 .comercio-conditions :deep(.v-btn__content) {

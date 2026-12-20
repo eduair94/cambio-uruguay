@@ -220,6 +220,17 @@ async function open(page: Page, theme: 'light' | 'dark' = 'light') {
 const row = (page: Page, name: string) =>
   page.locator('.comercios-lista .v-list-item', { hasText: name })
 
+/**
+ * Las opciones de producto de una tarjeta. Con tarjetas guardadas el selector arranca plegado y
+ * las opciones van a pedido: el aviso «Decinos cuál tenés…» las abre con su botón «Elegir».
+ */
+async function productsOf(page: Page, card: string) {
+  await page.getByRole('button', { name: 'Elegir', exact: true }).click()
+  const products = page.getByRole('group', { name: `Cuál ${card} tenés` })
+  await expect(products).toBeVisible()
+  return products
+}
+
 const noSidewaysScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
 
@@ -240,7 +251,7 @@ test('each product level is its own offer, and a brand without a store stays off
   await expect(levels).toContainText('Tope de $500 por mes')
 
   // El producto elegido decide el número: su nivel, no el más alto.
-  const products = page.getByRole('group', { name: 'Cuál Itaú Crédito tenés' })
+  const products = await productsOf(page, 'Itaú Crédito')
   await products.getByRole('button', { name: 'Platinum', exact: true }).click()
   await expect(levels.locator('.comercio-pct__value')).toHaveText('15%')
   await products.getByRole('button', { name: 'Black', exact: true }).click()

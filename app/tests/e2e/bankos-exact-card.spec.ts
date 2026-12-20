@@ -100,6 +100,17 @@ async function mapState(page: Page) {
 const row = (page: Page, name: string) =>
   page.locator('.comercios-lista .v-list-item', { hasText: name })
 
+/**
+ * Las opciones de producto de una tarjeta. Con tarjetas guardadas el selector arranca plegado y
+ * las opciones van a pedido: el aviso «Decinos cuál tenés…» las abre con su botón «Elegir».
+ */
+async function productsOf(page: Page, card: string) {
+  await page.getByRole('button', { name: 'Elegir', exact: true }).click()
+  const products = page.getByRole('group', { name: `Cuál ${card} tenés` })
+  await expect(products).toBeVisible()
+  return products
+}
+
 test('the chosen product sets the number, hides what asks for another card, and the list follows the map', async ({
   page,
 }) => {
@@ -112,7 +123,7 @@ test('the chosen product sets the number, hides what asks for another card, and 
   await expect(page.locator('.map-pill__text', { hasText: 'hasta 50%' })).toHaveCount(1)
 
   // Platinum: su número, firme; el aviso se va; lo que es sólo de American Express sale.
-  const products = page.getByRole('group', { name: 'Cuál Scotiabank Crédito tenés' })
+  const products = await productsOf(page, 'Scotiabank Crédito')
   await products.getByRole('button', { name: 'Platinum', exact: true }).click()
   await expect(row(page, 'Café del Centro').locator('.comercio-pct__value')).toHaveText('25%')
   await expect(row(page, 'Parrilla del Este').locator('.comercio-pct__value')).toHaveText('50%')
@@ -169,7 +180,7 @@ test('the chosen product sets the number, hides what asks for another card, and 
 test('phone: the product row and the list fit without sideways scroll', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 })
   await open(page, 'dark')
-  const products = page.getByRole('group', { name: 'Cuál Scotiabank Crédito tenés' })
+  const products = await productsOf(page, 'Scotiabank Crédito')
   await products.getByRole('button', { name: 'Infinite', exact: true }).click()
   expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(
     false
@@ -217,4 +228,35 @@ test('phone: with the map already drawn, list and back keeps the pins', async ({
     .waitFor({ timeout: 10_000 })
     .catch(async () => console.log('MAPDIAG dibujado', JSON.stringify(await mapState(page))))
   await expect(pills.first()).toBeVisible({ timeout: 10_000 })
+})
+
+test('the picker starts folded with saved cards, and a card toggles from the keyboard', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await open(page)
+
+  // Con tarjetas guardadas la persona viene a ver comercios: el selector arranca plegado y su
+  // título dice cuáles tiene.
+  const picker = page.locator('.cards-panel .v-expansion-panel-title')
+  await expect(picker).toHaveAttribute('aria-expanded', 'false')
+  await expect(picker).toContainText('Scotiabank')
+  if (SHOTS)
+    await page.screenshot({ path: test.info().outputPath('picker-folded-phone-light.png') })
+
+  // Una tecla, un cambio. Con un `@keydown` propio encima del de VChip cada tecla alternaba dos
+  // veces y la tarjeta quedaba como estaba: no se podía elegir sin mouse.
+  await picker.click()
+  const debit = page.getByRole('button', { name: 'Scotiabank Débito', exact: true })
+  await expect(debit).toHaveAttribute('aria-pressed', 'false')
+  await debit.focus()
+  await page.keyboard.press('Enter')
+  await expect(debit).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('Space')
+  await expect(debit).toHaveAttribute('aria-pressed', 'false')
+  if (SHOTS) await page.screenshot({ path: test.info().outputPath('picker-open-phone-light.png') })
+
+  // «Ver N comercios» cierra el selector: quien lo toca terminó de elegir.
+  await page.getByRole('button', { name: /^Ver \d+ comercios$/ }).click()
+  await expect(picker).toHaveAttribute('aria-expanded', 'false')
 })
