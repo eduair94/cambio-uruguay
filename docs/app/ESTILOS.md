@@ -84,6 +84,7 @@ apagado en claro hasta el 5/12/2026).
 | `.cu-surface`        | tarjeta sobre el color de superficie con borde fino (grillas, libros)          |
 | `.cu-cover`          | imagen que llena su caja recortando (`object-fit: cover`)                      |
 | `.cu-edge-fade`      | fila que se desliza de costado: desvanece el borde que tiene más (`useScrollEdges`) |
+| `.cu-scroll-stable`  | caja con scroll propio (columna de filtros): reserva el lugar de la barra, fina, para que abrir un grupo no angoste los campos |
 | `.cu-page-title`     | H1 editorial (clamp 1.55–2.5rem, 800, balanceado)                              |
 | `.cu-section-title`  | H2 editorial (clamp 1.35–1.75rem, 700, 1.2)                                    |
 | `.cu-block-title`    | H2 de un bloque de ficha o herramienta (1.25rem, 700, 1.3; sin margen)          |

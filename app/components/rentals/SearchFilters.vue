@@ -26,7 +26,7 @@
           @click="emit('update:open', false)"
         />
       </header>
-      <div class="rental-search__scroll">
+      <div class="rental-search__scroll cu-scroll-stable">
         <fieldset class="rental-search__primary">
           <legend>{{ t('whereSearch') }}</legend>
           <div class="rental-search__fields">

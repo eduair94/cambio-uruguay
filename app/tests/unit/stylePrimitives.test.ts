@@ -38,6 +38,7 @@ const CATALOG = [
   'cu-surface',
   'cu-cover',
   'cu-edge-fade',
+  'cu-scroll-stable',
   'cu-page-title',
   'cu-section-title',
   'cu-block-title',
