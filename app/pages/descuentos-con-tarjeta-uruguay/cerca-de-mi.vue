@@ -89,6 +89,39 @@
           </VBtnToggle>
         </div>
 
+        <!-- Aviso por cercanía: opcional y explícito, porque sigue la ubicación y deja la pantalla
+             prendida. Sólo funciona con la página abierta; un aviso en segundo plano necesitaría
+             una app instalada, y la página lo dice en vez de prometerlo. -->
+        <VCard variant="tonal" class="watch-card mb-4 pa-3">
+          <VSwitch
+            :model-value="watching"
+            color="primary"
+            density="compact"
+            hide-details
+            inset
+            :disabled="!watchSupported"
+            @update:model-value="toggleWatch"
+          >
+            <template #label>
+              <span class="text-body-2 font-weight-medium">Avisame mientras camino</span>
+            </template>
+          </VSwitch>
+          <div class="text-caption text-medium-emphasis mt-1">
+            <template v-if="!watchSupported"
+              >Este navegador no permite seguir la ubicación.</template
+            >
+            <template v-else-if="watching">
+              Prendido: cuando pases a {{ radius }} m de un comercio con descuento hoy, te aviso. La
+              pantalla queda encendida y se apaga solo en 45 minutos.
+            </template>
+            <template v-else-if="watchNote">{{ watchNote }}</template>
+            <template v-else>
+              Con esta página abierta, te aviso cuando pases cerca de un comercio donde tus tarjetas
+              descuentan hoy. Una vez por comercio y por día.
+            </template>
+          </div>
+        </VCard>
+
         <EmptyResults
           v-if="!visible.length"
           :title="
@@ -165,9 +198,18 @@
     </template>
 
     <p class="text-caption text-medium-emphasis mt-6">
-      La ubicación se usa sólo para esta consulta y no se guarda en ningún lado. El texto de cada
-      beneficio es el que publica el emisor.
+      La ubicación se usa sólo para esta consulta (con el aviso prendido, para cada consulta
+      mientras caminás) y no se guarda en ningún lado. El texto de cada beneficio es el que publica
+      el emisor.
     </p>
+
+    <VSnackbar v-model="alertShown" location="bottom" :timeout="10000" color="success" multi-line>
+      <div class="font-weight-bold">{{ alertTitle }}</div>
+      <div class="text-body-2">{{ alertBody }}</div>
+      <template #actions>
+        <VBtn variant="text" @click="alertShown = false">Cerrar</VBtn>
+      </template>
+    </VSnackbar>
   </VContainer>
 </template>
 
@@ -177,10 +219,22 @@ import {
   BANKOS_BANKS,
   BANKOS_CARDS,
   dayRestrictionLabel,
+  isoWeekdayToday,
   type BankosBank,
   type BankosCard,
 } from '~/utils/bankos'
-import { NEARBY_RADII, distanceLabel, verdictFor, type NearbyBrand } from '~/utils/bankosNearby'
+import {
+  NEARBY_RADII,
+  NEARBY_WATCH_MAX_MS,
+  alertMessage,
+  brandsToAlert,
+  distanceLabel,
+  markAlerted,
+  shouldRequery,
+  verdictFor,
+  type NearbyBrand,
+  type WatchFix,
+} from '~/utils/bankosNearby'
 import { useBankosCardsStore } from '~/stores/bankosCards'
 import { pickBest, productFor, resolveBenefit } from '~/utils/bankosBenefit'
 
@@ -282,13 +336,15 @@ let requestSequence = 0
 onMounted(() => {
   cardsStore.loadLocal()
   pickerOpen.value = !cards.value.length
+  watchSupported.value = Boolean(navigator.geolocation?.watchPosition)
 })
 
 /**
  * Una sola lectura, no `watchPosition`.
  *
  * La pregunta es puntual —"¿acá tengo descuento?"— y un seguimiento continuo gastaría batería para
- * reordenar una lista que el visitante está leyendo. `enableHighAccuracy` sí, porque a 40 m de
+ * reordenar una lista que el visitante está leyendo. El seguimiento existe, pero sólo cuando el
+ * visitante prende "Avisame mientras camino" (más abajo). `enableHighAccuracy` sí, porque a 40 m de
  * radio la diferencia entre la celda y el GPS decide la respuesta.
  */
 function locate() {
@@ -313,6 +369,161 @@ function locate() {
     { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
   )
 }
+
+// ── Aviso mientras caminás ──────────────────────────────────────────────────────────────────────
+// La aritmética (cuándo volver a consultar, a quién avisar, el texto) es pura y está en
+// utils/bankosNearby.ts; acá sólo se conecta el GPS, la pantalla y la notificación.
+
+const ALERTED_KEY = 'bankos_nearby_alerted_v1'
+const watchSupported = ref(true)
+const watching = ref(false)
+const watchNote = ref('')
+const alertShown = ref(false)
+const alertTitle = ref('')
+const alertBody = ref('')
+let watchId: number | null = null
+let watchTimer: ReturnType<typeof setTimeout> | null = null
+let lastQueried: WatchFix | null = null
+let wakeLock: { release: () => Promise<void> } | null = null
+
+function montevideoDay(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Montevideo' }).format(new Date())
+}
+
+function readAlerted(): Record<string, string> {
+  try {
+    const value = JSON.parse(localStorage.getItem(ALERTED_KEY) || '{}')
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {}
+  } catch {
+    return {}
+  }
+}
+
+function rememberAlerted(brandIds: string[]) {
+  try {
+    localStorage.setItem(
+      ALERTED_KEY,
+      JSON.stringify(markAlerted(readAlerted(), brandIds, montevideoDay()))
+    )
+  } catch {
+    /* Sin almacenamiento el aviso puede repetirse; no es motivo para cortar. */
+  }
+}
+
+/** Sin la pantalla prendida el navegador deja de leer el GPS a los segundos, y no hay aviso. */
+async function keepScreenOn() {
+  const nav = navigator as Navigator & {
+    wakeLock?: { request: (type: 'screen') => Promise<{ release: () => Promise<void> }> }
+  }
+  if (!watching.value || wakeLock || !nav.wakeLock || document.visibilityState !== 'visible') return
+  wakeLock = await nav.wakeLock.request('screen').catch(() => null)
+}
+
+function onVisibility() {
+  // El navegador suelta el bloqueo al ocultar la pestaña; al volver se pide de nuevo.
+  wakeLock = null
+  void keepScreenOn()
+}
+
+async function toggleWatch(on: boolean | null) {
+  if (on) await startWatch()
+  else stopWatch()
+}
+
+async function startWatch() {
+  if (!navigator.geolocation?.watchPosition) return
+  if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+    // Se pide acá, con el gesto del visitante, y nunca al cargar la página. Sin permiso el aviso
+    // sigue funcionando en la página (cartel y vibración).
+    await Notification.requestPermission().catch(() => 'default')
+  }
+  // Lo que ya está en pantalla no es novedad: se da por avisado.
+  rememberAlerted(
+    brandsToAlert(brands.value, {}, montevideoDay(), isoWeekdayToday()).map(b => b.brandId)
+  )
+  watching.value = true
+  watchNote.value = ''
+  lastQueried = coords.value ? { ...coords.value, accuracy: 0, at: Date.now() } : null
+  watchId = navigator.geolocation.watchPosition(onFix, onWatchError, {
+    enableHighAccuracy: true,
+    maximumAge: 10000,
+    timeout: 30000,
+  })
+  watchTimer = setTimeout(
+    () => stopWatch('Se apagó solo después de 45 minutos, para cuidar la batería.'),
+    NEARBY_WATCH_MAX_MS
+  )
+  document.addEventListener('visibilitychange', onVisibility)
+  void keepScreenOn()
+}
+
+function stopWatch(note = '') {
+  if (watchId !== null) navigator.geolocation.clearWatch(watchId)
+  if (watchTimer) clearTimeout(watchTimer)
+  watchId = null
+  watchTimer = null
+  lastQueried = null
+  watching.value = false
+  watchNote.value = note
+  if (import.meta.client) document.removeEventListener('visibilitychange', onVisibility)
+  void wakeLock?.release().catch(() => {})
+  wakeLock = null
+}
+
+function onFix(pos: GeolocationPosition) {
+  const fix: WatchFix = {
+    lat: pos.coords.latitude,
+    lng: pos.coords.longitude,
+    accuracy: pos.coords.accuracy,
+    // La hora de la lectura, no la de su llegada: el navegador puede entregar varias juntas.
+    at: pos.timestamp || Date.now(),
+  }
+  if (!shouldRequery(lastQueried, fix)) return
+  lastQueried = fix
+  coords.value = { lat: fix.lat, lng: fix.lng }
+  void fetchNearby().then(alertNew)
+}
+
+function onWatchError(err: GeolocationPositionError) {
+  // Un tiempo agotado es una lectura que no llegó; el seguimiento sigue. Lo demás lo apaga.
+  if (err.code === err.TIMEOUT) return
+  stopWatch(
+    err.code === err.PERMISSION_DENIED
+      ? 'Se apagó: no diste permiso para seguir tu ubicación.'
+      : 'Se apagó: el teléfono dejó de dar la ubicación.'
+  )
+}
+
+function alertNew() {
+  if (!watching.value || state.value !== 'ready') return
+  const fresh = brandsToAlert(brands.value, readAlerted(), montevideoDay(), isoWeekdayToday())
+  const message = alertMessage(fresh)
+  if (!message) return
+  rememberAlerted(fresh.map(b => b.brandId))
+  alertTitle.value = message.title
+  alertBody.value = message.body
+  alertShown.value = true
+  navigator.vibrate?.([120, 60, 120])
+  if (document.visibilityState !== 'visible') void notify(message)
+}
+
+/** La notificación del sistema, sólo si la página no está a la vista y hay permiso. */
+async function notify(message: { title: string; body: string }) {
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return
+  const options = {
+    body: message.body,
+    icon: '/android-chrome-192x192.png',
+    // Una sola a la vez: la nueva reemplaza a la anterior en vez de apilarse.
+    tag: 'bankos-nearby',
+    // `cuRentalAlert` es la marca con la que el service worker abre `url` al tocarla.
+    data: { url: window.location.href, cuRentalAlert: true },
+  }
+  const registration = await navigator.serviceWorker?.getRegistration().catch(() => undefined)
+  if (registration) await registration.showNotification(message.title, options).catch(() => {})
+  else new Notification(message.title, options)
+}
+
+onBeforeUnmount(() => stopWatch())
 
 async function fetchNearby() {
   const request = ++requestSequence
@@ -371,6 +582,9 @@ const dayLabel = (days: number[] | null) => dayRestrictionLabel(days)
 }
 .cards-picker__choice {
   min-height: 44px;
+}
+.watch-card :deep(.v-label) {
+  opacity: 1;
 }
 .bank-dot {
   display: inline-block;

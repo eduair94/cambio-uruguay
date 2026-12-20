@@ -102,3 +102,110 @@ test('choose cards here, keep them on reload, and refresh benefits without anoth
     .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('bankos_cards_v1') || '[]')))
     .toEqual([])
 })
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`${theme}: the walking alert queries again after 40 m and announces only what is new`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    const requests: number[] = []
+    await page.addInitScript(t => {
+      localStorage.setItem('cu_theme', t)
+      localStorage.setItem('bankos_cards_v1', '["itau_debit"]')
+      localStorage.removeItem('bankos_nearby_alerted_v1')
+      const w = window as any
+      w.__watchCleared = false
+      // Sin permiso de notificaciones: el aviso tiene que llegar igual, en la página.
+      w.Notification = { permission: 'denied', requestPermission: async () => 'denied' }
+      const at = (lat: number, lng: number, timestamp = Date.now()) =>
+        ({ coords: { latitude: lat, longitude: lng, accuracy: 8 }, timestamp }) as any
+      Object.defineProperty(navigator, 'geolocation', {
+        value: {
+          getCurrentPosition(success: PositionCallback) {
+            success(at(-34.9, -56.16))
+          },
+          watchPosition(success: PositionCallback) {
+            w.__move = (lat: number, lng: number, afterMs: number) =>
+              success(at(lat, lng, Date.now() + afterMs))
+            return 7
+          },
+          clearWatch() {
+            w.__watchCleared = true
+          },
+        },
+      })
+    }, theme)
+    const offer = {
+      bankId: 'itau',
+      bankName: 'Itaú',
+      color: '#EC7000',
+      credit: null,
+      debit: 'Beneficio con débito',
+      days: null,
+      kinds: ['debit'],
+    }
+    const brand = (brandId: string, name: string, distanceM: number) => ({
+      brandId,
+      name,
+      distanceM,
+      locations: 1,
+      categories: [],
+      yours: [offer],
+      others: [],
+    })
+    await page.route('**/api/bankos/cerca?**', async route => {
+      const lat = Number(new URL(route.request().url()).searchParams.get('lat'))
+      requests.push(lat)
+      const brands = [brand('first', 'Comercio de prueba', 12)]
+      // ~110 m al norte del punto de partida aparece otro comercio.
+      if (lat > -34.8995) brands.push(brand('second', 'Panadería nueva', 8))
+      await route.fulfill({ json: { found: brands.length, brands } })
+    })
+
+    await page.goto('/descuentos-con-tarjeta-uruguay/cerca-de-mi')
+    const locate = page.getByRole('button', { name: 'Ver si tengo descuento acá', exact: true })
+    await expect(async () => {
+      await locate.click({ timeout: 2_000 })
+      await expect(page.getByText('Comercio de prueba', { exact: true })).toBeVisible({
+        timeout: 2_000,
+      })
+    }).toPass({ timeout: 45_000 })
+    expect(requests).toHaveLength(1)
+
+    const toggle = page.getByLabel('Avisame mientras camino')
+    await toggle.click()
+    await expect(toggle).toBeChecked()
+    await expect(page.locator('.watch-card')).toContainText('Prendido: cuando pases')
+
+    // 20 m no alcanza para otra consulta.
+    await page.evaluate(() => (window as any).__move(-34.89982, -56.16, 20_000))
+    await page.waitForTimeout(300)
+    expect(requests).toHaveLength(1)
+
+    // 110 m sí: consulta, y avisa sólo lo nuevo (lo que ya estaba en pantalla no es novedad).
+    await page.evaluate(() => (window as any).__move(-34.899, -56.16, 40_000))
+    const snackbar = page.locator('.v-snackbar')
+    await expect(snackbar).toContainText('Tenés descuento en Panadería nueva, a 8 m')
+    await expect(snackbar).not.toContainText('Comercio de prueba')
+    expect(requests).toHaveLength(2)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
+    ).toBe(false)
+    if (process.env.TABLE_AUDIT_SHOTS === '1') {
+      await page.waitForTimeout(400)
+      await page.screenshot({ path: test.info().outputPath(`nearby-walk-alert-${theme}.png`) })
+    }
+    await snackbar.getByRole('button', { name: 'Cerrar' }).click()
+    await expect(snackbar).toBeHidden()
+
+    // Otros 110 m con los mismos comercios: consulta, pero no vuelve a avisar en el día.
+    await page.evaluate(() => (window as any).__move(-34.898, -56.16, 60_000))
+    await expect.poll(() => requests.length).toBe(3)
+    await page.waitForTimeout(500)
+    await expect(snackbar).toBeHidden()
+
+    await toggle.click()
+    await expect(toggle).not.toBeChecked()
+    expect(await page.evaluate(() => (window as any).__watchCleared)).toBe(true)
+  })
+}
