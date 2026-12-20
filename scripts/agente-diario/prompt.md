@@ -80,6 +80,12 @@ Si el encargo es terminar un PR de otra rama, traé su contenido con `git merge 
 
 Las cifras de `contexto` siguen sin ir al PR: ahí la meta va en palabras («triplicar los clics de la página»), y los números sólo en tu mensaje final. Para un cambio chico (una cifra vencida, un enlace roto) la meta es el arreglo mismo.
 
+**Pasada de rotura** (dueño, 20/12/2026). Antes de elegir qué mejorar, intentá romper el sitio de 30 maneras (al menos 10 si no alcanza el tiempo), casi todas baratas, en UX/UI, función, rendimiento y exposición: la calculadora con coma decimal, punto de miles, cero, negativo, un monto enorme, letras o el campo vacío; un par de monedas poco común; una casa de cambio sin cotización o con la cotización vieja; una ruta o slug que no existe; atrás, recargar o entrar directo a una página interna; las páginas de cotización y las guías a 390×844 y con zoom 200 %; sólo teclado; modo oscuro; red lenta; carga en frío en celular (LCP, CLS) y la ruta más lenta cronometrada; la API devolviendo trazas de error o rutas internas que contestan sin clave.
+- Rotá: mirá en tus corridas anteriores qué áreas ya probaste y gastá la mayoría de los intentos en las que no.
+- En producción, sólo lo que haría un visitante normal a ritmo normal: nada de ráfagas ni de escrituras sobre datos ajenos. Lo pesado va a una copia local.
+- Anotá cada intento: ataque, qué esperabas, qué pasó, la evidencia. Cada cosa que se rompe es un caso reproducido: arreglala con un test que falla antes y pasa después, dentro de lo que esta sección permite publicar hoy; lo que no entra queda anotado con cómo reproducirlo.
+- En tu mensaje final: cuántos intentos, cuántos rompieron, cuáles arreglaste (con su test), cuáles quedan y la peor que sigue abierta. En el PR alcanza con nombrar las roturas arregladas y sus tests.
+
 **No reescribas el título ni la descripción de una página que ya recibe clics**, salvo que el dato publicado esté mal o desactualizado. Al 2/12/2026 el libro midió ese retoque, el favorito de las corridas anteriores, y empeoró muchas más veces de las que mejoró; las páginas nuevas no empeoraron ninguna. Lo que falta en una página que cae suele estar en el contenido, en la vigencia de sus cifras o en los enlaces que recibe.
 
 No hagas cambios de forma sobre texto que ya contesta. Si nada lo justifica, no cambies nada: un PR de relleno ensucia el libro de cambios y arruina la medición de los que importan.
