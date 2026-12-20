@@ -113,6 +113,19 @@ export const OWN_VIDEOS: readonly OwnVideo[] = Object.freeze([
     readLabel: 'Ver dónde denunciar',
   },
   {
+    videoId: 'J0A1yKEk-2o',
+    title: 'Fecha de cobro BPS enero 2027: el 5 por banco, del 5 al 20 en persona',
+    publishedAt: '2026-12-20',
+    seconds: 38,
+    page: '/fecha-de-cobro-bps-uruguay',
+    hook: '¿Cuándo cobrás del BPS en enero? El 5 por banco',
+    summary:
+      'Las fechas de enero por banco y en persona, por qué lo de enero es lo de diciembre y cómo saber tu día con la cédula.',
+    readLabel: 'Ver el calendario de cobros',
+    // Es el calendario de enero de 2027: el último día de cobro en persona es el 20.
+    until: '2027-01-20',
+  },
+  {
     videoId: 'U6npyoHL35g',
     title: 'Cambio Uruguay: el dólar y tu plata, en claro',
     publishedAt: '2026-12-18',
