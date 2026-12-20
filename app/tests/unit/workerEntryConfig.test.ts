@@ -5,6 +5,7 @@ import { runInNewContext } from 'node:vm'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 import { hashedChunkFileNames, letBuildAssetsFallThrough } from '../../utils/deploySkew'
+import { ROBOTS_INDEXABLE } from '../../utils/robotsMeta'
 
 // Evaluate the actual configuration with only its data imports supplied.
 const filename = new URL('../../nuxt.config.ts', import.meta.url)
@@ -29,6 +30,7 @@ const context: Record<string, any> = {
   i18nMessagesVersion: () => 'workertest',
   hashedChunkFileNames,
   letBuildAssetsFallThrough,
+  ROBOTS_INDEXABLE,
   defineNuxtConfig: (config: unknown) => config,
 }
 runInNewContext(
