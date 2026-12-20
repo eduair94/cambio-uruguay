@@ -262,6 +262,26 @@ export const tools: readonly Tool[] = [
     keywords: ['calculadora aguinaldo uruguay', 'aguinaldo sac', 'cómo se calcula el aguinaldo'],
   },
   {
+    slug: 'calculadora-licencia-y-salario-vacacional',
+    // 2026-12-20: `/salario-vacacional-uruguay` tenía un simulador que arranca de los días, y nadie
+    // contestaba la pregunta de antes («cómo se calcula la licencia», «cuántos días me tocan si
+    // entré en julio») ni la del egreso. La cuenta vive en `utils/licenciaCalculadora.ts`, que para
+    // el dinero reusa `utils/salarioVacacional.ts`. El `<title>` lo acorta la página (`seo-title`):
+    // con la marca, este título pasa de 60.
+    title: 'Calculadora de licencia y salario vacacional',
+    description:
+      'Cuántos días de licencia generaste (20, más uno cada cuatro años desde el quinto, o la parte del año) y tu salario vacacional líquido, con IRPF.',
+    icon: 'mdi-beach',
+    category: 'finanzas',
+    keywords: [
+      'calculadora salario vacacional',
+      'calculadora licencia uruguay',
+      'cómo calcular la licencia',
+      'cómo se calcula el salario vacacional',
+      'licencia no gozada',
+    ],
+  },
+  {
     slug: 'calculadora-subsidio-por-enfermedad',
     // 2026-11-17: el sitio explicaba el régimen entero en la guía
     // `me-certifique-subsidio-por-enfermedad-uruguay` y no contestaba la pregunta que se escribe

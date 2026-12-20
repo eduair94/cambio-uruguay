@@ -171,6 +171,14 @@
           >cómo se calcula el aguinaldo</NuxtLink
         >.
       </p>
+      <p>
+        La otra partida que se cobra aparte del sueldo es el salario vacacional, y se paga antes de
+        salir de licencia. La
+        <NuxtLink :to="localePath('/herramientas/calculadora-licencia-y-salario-vacacional')"
+          >calculadora de licencia y salario vacacional</NuxtLink
+        >
+        te dice cuántos días generaste y cuánto te tienen que pagar.
+      </p>
     </template>
   </ToolShell>
 </template>

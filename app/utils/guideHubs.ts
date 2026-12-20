@@ -1311,6 +1311,11 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/herramientas/calculadora-aguinaldo',
       },
       {
+        label: 'Calculadora de licencia y salario vacacional',
+        description: 'Cuántos días generaste y cuánto te tienen que pagar antes de salir.',
+        to: '/herramientas/calculadora-licencia-y-salario-vacacional',
+      },
+      {
         label: 'Calculadora del subsidio por enfermedad',
         description: 'Cuánto paga el BPS por los días certificados.',
         to: '/herramientas/calculadora-subsidio-por-enfermedad',

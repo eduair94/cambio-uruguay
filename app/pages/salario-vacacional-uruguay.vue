@@ -14,7 +14,13 @@
         La licencia son <strong>20 días</strong>, más un día complementario por cada cuatro años de
         antigüedad en la misma empresa a partir de los cinco (21 a los 5 años, 22 a los 8, 23 a los
         12; Ley 12.590). Más abajo hay un <a href="#simulador" class="lead-link">simulador</a> que
-        arma el número con tu sueldo.
+        arma el número con tu sueldo, y si no sabés cuántos días te tocan, la
+        <NuxtLink
+          :to="localePath('/herramientas/calculadora-licencia-y-salario-vacacional')"
+          class="lead-link"
+          >calculadora de licencia y salario vacacional</NuxtLink
+        >
+        los saca de tu fecha de ingreso, también si entraste este año o te vas de la empresa.
       </p>
 
       <VCard class="warn-card cu-surface pa-5 pa-md-6" variant="flat">
@@ -431,6 +437,9 @@
     <section class="mb-12">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
       <RowList>
+        <RowItem :to="localePath('/herramientas/calculadora-licencia-y-salario-vacacional')">
+          Calculadora de licencia y salario vacacional
+        </RowItem>
         <RowItem :to="localePath('/cuando-se-cobra-el-aguinaldo-uruguay')">
           Cuándo se cobra el aguinaldo
         </RowItem>

@@ -5193,6 +5193,20 @@
         "cotizacion brou hoy"
       ],
       "hypothesis": "Ampliacion sin tocar titulo ni descripcion. La pagina del dolar de una casa (la que el buscador muestra para la consulta que trae solo el nombre del banco) ya abria con el precio de hoy, pero de un solo canal por vez: en el BROU habia que tocar el selector para leer el eBROU, y el enlace a las demas monedas de la casa estaba solo al pie, quince pantallas mas abajo en un telefono. Ahora, debajo del precio que se mira, va en una linea el otro precio de la casa si es del mismo dia (pizarra y eBROU a la vista, sin tocar nada) y un enlace con el nombre de la casa a su pagina de marca, que lista todas sus monedas de hoy. El enlace sale en toda la familia; la linea del segundo precio, solo en las casas que publican dos. Apuesta: la pagina contesta mejor la consulta en plural y la de marca recibe un enlace de contexto desde la primera pantalla de cada moneda. Se mide como porcion de clics del sitio que trae la familia a 28 dias archivados del deploy, contra los 28 previos, sin el dia del deploy; las consultas declaradas son las del BROU, que es donde esta el volumen."
+    },
+    {
+      "id": "herramienta-calculadora-licencia-salario-vacacional",
+      "shippedOn": "2026-12-20",
+      "routes": [
+        "/herramientas/calculadora-licencia-y-salario-vacacional"
+      ],
+      "queries": [
+        "calculadora salario vacacional",
+        "calculadora licencia uruguay",
+        "como calcular la licencia",
+        "como se calcula el salario vacacional"
+      ],
+      "hypothesis": "Herramienta nueva. El sitio explicaba la licencia y el salario vacacional en una pagina y una guia, con un simulador que arranca de los dias: el lector tenia que saber cuantos le tocan. La pregunta que se escribe es la de antes (cuantos dias me corresponden si entre a mitad de anio, con cuantos anios llega el dia extra) y la del egreso (que me pagan si me voy), y en la pagina de resultados de esas consultas no hay una calculadora dedicada fuerte. La calculadora saca los dias de la fecha de ingreso por anio civil (Ley 12.590, arts. 1, 2, 4 y 9; cuenta del jornalero del MTSS) y el salario vacacional liquido reusando el simulador existente, con IRPF a la tasa marginal del mes; lo que ninguna norma fija (dia por antiguedad en anio incompleto, redondeo, IRPF de la licencia no gozada) no se calcula y se dice. Recibe enlaces de contexto desde la pagina de salario vacacional, la guia de licencia y la calculadora de aguinaldo. Apuesta: una herramienta propia entra por las consultas de calculadora que hoy no traen ninguna impresion a esas paginas. Se mide como porcion de clics del sitio que trae la ruta a los 28 dias archivados del deploy; pagina nueva, sin periodo previo."
     }
   ]
 }
