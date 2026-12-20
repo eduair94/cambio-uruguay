@@ -89,20 +89,53 @@
                 </tr>
               </tbody>
             </VTable>
-            <VAlert type="warning" variant="tonal" density="comfortable">
+            <VAlert type="info" variant="tonal" density="comfortable">
               <p class="text-body-2 temporada-alert">
-                <strong>La ley rige y el reglamento todavía se espera.</strong> La Ley 20.352 está
-                publicada desde el 27 de setiembre de 2024, pero su art. 6 encarga al Poder
-                Ejecutivo reglamentarla. El Ministerio de Turismo comunicó el 24 de noviembre de
-                2025 que había presentado el <em>proyecto</em> de decreto —registro obligatorio con
-                un número único visible para el turista, plataformas digitales que sólo podrán
-                publicar alojamientos registrados y 180 días para adecuarse—, y su propio trámite de
-                inscripción, actualizado el 2 de marzo de 2026, todavía no lista una categoría de
-                vivienda turística. Por eso acá no vas a encontrar una fecha de entrada en vigencia
-                ni un monto de multa: lo que hay publicado es un proyecto, y un proyecto no es una
-                norma.
+                <strong>El reglamento ya está firmado.</strong> El Poder Ejecutivo firmó el
+                {{ decreeSignedDisplay }} el decreto que reglamenta la Ley 20.352. Rige desde que se
+                publique en el Diario Oficial, y quien ya alquila tiene desde ese día
+                <strong>{{ transitionDays }} días corridos</strong> para inscribirse sin que le
+                apliquen sanciones por no estar registrado. Pasado ese plazo, alquilar sin registro
+                está prohibido (art. 13).
               </p>
             </VAlert>
+          </section>
+
+          <!-- 2b. Quién entra, según el decreto -->
+          <section class="mb-8">
+            <h2 class="text-h5 font-weight-bold mb-3">¿Tu casa entra? Depende de un servicio</h2>
+            <p class="text-body-1 temporada-prose mb-4">
+              No alcanza con alquilarla en verano. El decreto (art. 3) llama inmueble de uso
+              turístico al que se ofrece por dinero para un hospedaje de hasta {{ maxDays }} días y
+              en el que se presta <strong>al menos un servicio adicional</strong>. Cuentan:
+            </p>
+            <ul class="temporada-list cu-prose mb-4">
+              <li v-for="service in servicesIn" :key="service.id">{{ service.label }}</li>
+            </ul>
+            <p class="text-body-1 temporada-prose mb-2">Y no cuentan, aunque los hagas:</p>
+            <ul class="temporada-list cu-prose mb-4">
+              <li v-for="service in servicesOut" :key="service.id">{{ service.label }}</li>
+            </ul>
+            <p class="text-body-1 temporada-prose mb-4">
+              Lo que se repite en estos días —que «todo el que alquila tiene que registrarse» o que
+              el decreto trae un impuesto nuevo— no es lo que dice el texto: quien sólo entrega la
+              llave y limpia al final queda afuera, y ninguno de sus 17 artículos crea un tributo.
+              Dejar sábanas y toallas, en cambio, ya es un servicio adicional.
+            </p>
+
+            <h3 class="text-h6 font-weight-bold mb-3">El trámite y lo que viene después</h3>
+            <StepList :steps="decreeSteps" />
+
+            <h3 class="text-h6 font-weight-bold mt-6 mb-3">La multa</h3>
+            <p class="text-body-1 temporada-prose mb-0">
+              El decreto (art. 11) remite a las sanciones de la Ley 19.253, la ley de turismo:
+              advertencia, amonestación y una multa de hasta <strong>{{ maxFineText }}</strong
+              >, el doble si hay reincidencia. La clausura sólo la puede dictar un juez. Cuánto es
+              en pesos depende del valor del día de la unidad indexada: lo pasás en el
+              <NuxtLink :to="localePath('/herramientas/conversor-unidad-indexada')" class="cu-link">
+                conversor de UI </NuxtLink
+              >.
+            </p>
           </section>
 
           <!-- 3. Lo que no publicamos -->
@@ -169,13 +202,19 @@ import RentalsFamilyHeader from '~/components/rentals/FamilyHeader.vue'
 import { useRentalFamilyCrumbs } from '~/composables/useRentalFamilyCrumbs'
 import { rentalCrumbsSchema, type RentalCrumb } from '~/utils/rentalFamily'
 import {
+  SEASONAL_DECREE_SIGNED_AT,
+  SEASONAL_DECREE_STEPS,
   SEASONAL_DUTIES,
   SEASONAL_EVICTION_DAYS,
   SEASONAL_FAQ,
   SEASONAL_MAX_DAYS,
+  SEASONAL_MAX_FINE_TEXT,
   SEASONAL_PATH,
   SEASONAL_RULES,
+  SEASONAL_SERVICES_IN,
+  SEASONAL_SERVICES_OUT,
   SEASONAL_SOURCES,
+  SEASONAL_TRANSITION_DAYS,
   SEASONAL_UNPUBLISHED,
   SEASONAL_VERIFIED_AT,
 } from '~/utils/seasonalRental'
@@ -189,6 +228,11 @@ const faqs = SEASONAL_FAQ
 const sources = SEASONAL_SOURCES
 const maxDays = SEASONAL_MAX_DAYS
 const evictionDays = SEASONAL_EVICTION_DAYS
+const servicesIn = SEASONAL_SERVICES_IN
+const servicesOut = SEASONAL_SERVICES_OUT
+const decreeSteps = SEASONAL_DECREE_STEPS
+const transitionDays = SEASONAL_TRANSITION_DAYS
+const maxFineText = SEASONAL_MAX_FINE_TEXT
 
 const displayDate = (iso: string): string =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString('es-UY', {
@@ -199,6 +243,7 @@ const displayDate = (iso: string): string =>
   })
 
 const verifiedDisplay = displayDate(SEASONAL_VERIFIED_AT)
+const decreeSignedDisplay = displayDate(SEASONAL_DECREE_SIGNED_AT)
 
 const canonicalUrl = `https://cambio-uruguay.com${SEASONAL_PATH}`
 

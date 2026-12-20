@@ -16,27 +16,25 @@
 //     20.352 — inmueble en zona turística y plazo que no supere los 120 días. De ahí cuelga todo lo
 //     demás, incluido el desalojo de quince días, que es el dato que decide una consulta.
 //
-//  2. LA LEY 20.352 YA RIGE Y SU REGLAMENTO TODAVÍA SE ESPERA, Y ESO SE DICE CON FECHAS en vez de
-//     resolverlo para un lado o para el otro. La ley está publicada desde el 27/09/2024 y su art. 3
-//     manda presentar una declaración jurada en el Registro de Operadores Turísticos del Ministerio
-//     de Turismo e incluir el número de inscripción «en toda oferta». Su art. 6 encarga al Poder
-//     Ejecutivo reglamentarla; el Ministerio de Turismo comunicó el 24/11/2025 que presentó el
-//     PROYECTO de decreto, y el trámite público de inscripción del propio Ministerio —actualizado
-//     el 02/03/2026— no lista «vivienda turística» ni «inmueble de uso turístico» entre sus
-//     categorías. Las tres cosas son verificables y van las tres, con su fecha.
+//  2. QUIÉN TIENE QUE REGISTRARSE, CON EL DECRETO EN LA MANO. La ley (art. 3) manda inscribirse y
+//     poner el número «en toda oferta»; el decreto que la reglamenta, firmado el 16/12/2026, dice
+//     que entra quien cobra Y presta al menos un servicio adicional, y que limpiar antes y después o
+//     entregar la llave no cuentan. Ese es el corte que decide la consulta del verano.
 //
-// LO QUE DELIBERADAMENTE NO SE PUBLICA (ver `SEASONAL_UNPUBLISHED`): ningún monto de multa, ninguna
-// fecha de entrada en vigencia del registro y ninguna lista de «zonas turísticas». No están en la
-// ley ni en una norma oficial publicada, y las versiones que circulan salen de notas de prensa
-// sobre un proyecto que todavía no es decreto.
+// LO QUE DELIBERADAMENTE NO SE PUBLICA (ver `SEASONAL_UNPUBLISHED`): el día exacto en que vence el
+// plazo de 180 días (corre desde que el decreto salga en el Diario Oficial), el costo del trámite y
+// ninguna lista de «zonas turísticas». La multa sí: la fija la Ley 19.253, art. 37, a la que remite
+// el art. 11 del decreto.
 //
-// FUENTES, cotejadas el 2026-10-19 (lista completa en `SEASONAL_SOURCES`): impo.com.uy para los dos
-// textos legales y gub.uy para las dos piezas del Ministerio de Turismo.
+// FUENTES, cotejadas el 2026-12-20 (lista completa en `SEASONAL_SOURCES`): impo.com.uy para los
+// textos legales, el PDF firmado del decreto en presidencia.gub.uy y el trámite en gub.uy.
 //
 // MÓDULO PURO (sin Vue/Nuxt) para que vitest-node lo cargue con imports relativos.
 
+import { aumJubFecha as formatSpanishDate } from './aumentoJubilaciones'
+
 /** Fecha en la que se cotejó todo este archivo contra sus fuentes. */
-export const SEASONAL_VERIFIED_AT = '2026-10-19'
+export const SEASONAL_VERIFIED_AT = '2026-12-20'
 
 /** La ruta de la página, en un solo lugar. */
 export const SEASONAL_PATH = '/alquiler-de-temporada-uruguay'
@@ -50,6 +48,21 @@ export const SEASONAL_EVICTION_DAYS = 15
 /** Los años que la Ley 20.352 obliga a conservar los datos de los huéspedes. */
 export const SEASONAL_GUEST_DATA_YEARS = 5
 
+/** El día que se firmó el decreto que reglamenta la Ley 20.352. */
+export const SEASONAL_DECREE_SIGNED_AT = '2026-12-16'
+
+/** Días corridos que el art. 12 del decreto da a quien ya alquila para inscribirse sin sanción. */
+export const SEASONAL_TRANSITION_DAYS = 180
+
+/** Años de vigencia de la inscripción (decreto, art. 4). */
+export const SEASONAL_REGISTRATION_YEARS = 3
+
+/** Horas para cargar a cada huésped en el registro del Ministerio del Interior (decreto, art. 8, lit. i). */
+export const SEASONAL_GUEST_REPORT_HOURS = 12
+
+/** Tope de la multa del art. 37, lit. C de la Ley 19.253, en unidades indexadas (el doble si reincide). */
+export const SEASONAL_MAX_FINE_UI = 50_000
+
 export interface SeasonalSource {
   readonly id: string
   readonly label: string
@@ -61,8 +74,8 @@ export interface SeasonalSource {
 const IMPO_ART_28 = 'https://www.impo.com.uy/bases/decretos-ley/14219-1974/28'
 const IMPO_ART_76 = 'https://www.impo.com.uy/bases/decretos-ley/14219-1974/76'
 const IMPO_LEY_20352 = 'https://www.impo.com.uy/bases/leyes/20352-2024'
-const MINTUR_PROYECTO =
-  'https://www.gub.uy/ministerio-turismo/comunicacion/noticias/ministerio-turismo-presento-proyecto-regulacion-vivienda-turistica'
+const DECRETO_20352 = 'https://medios.presidencia.gub.uy/legal/2026/decretos/12/mintur_31_20.pdf'
+const IMPO_19253_ART_37 = 'https://www.impo.com.uy/bases/leyes/19253-2014/37'
 const MINTUR_TRAMITE = 'https://www.gub.uy/tramites/inscripcion-prestador-turistico-alojamientos'
 
 export const SEASONAL_SOURCES: readonly SeasonalSource[] = Object.freeze([
@@ -87,11 +100,16 @@ export const SEASONAL_SOURCES: readonly SeasonalSource[] = Object.freeze([
     shownAt: '2024-09-27',
   }),
   Object.freeze({
-    id: 'mintur-proyecto',
+    id: 'decreto-20352',
     label:
-      'Ministerio de Turismo — «El Ministerio de Turismo presentó el proyecto de regulación de vivienda turística»',
-    url: MINTUR_PROYECTO,
-    shownAt: '2025-11-24',
+      'Presidencia — Decreto que reglamenta la Ley 20.352: inscripción, fiscalización y control del hospedaje transitorio en inmuebles de uso turístico (PDF firmado)',
+    url: DECRETO_20352,
+    shownAt: SEASONAL_DECREE_SIGNED_AT,
+  }),
+  Object.freeze({
+    id: 'impo-19253-37',
+    label: 'IMPO — Ley 19.253, art. 37: las sanciones a las que remite el decreto',
+    url: IMPO_19253_ART_37,
   }),
   Object.freeze({
     id: 'mintur-tramite',
@@ -185,16 +203,15 @@ export interface SeasonalDuty {
 export const SEASONAL_DUTIES: readonly SeasonalDuty[] = Object.freeze([
   Object.freeze({
     id: 'declaracion',
-    label: 'Presentar una declaración jurada en el Registro de Operadores Turísticos',
-    detail:
-      'La presenta el propietario, administrador o explotador del inmueble, ante el Registro de Operadores Turísticos del Ministerio de Turismo.',
+    label: 'Inscribirse en el registro del Ministerio de Turismo antes de operar',
+    detail: `La presenta el propietario, administrador o explotador del inmueble, bajo declaración jurada. El decreto del ${formatSpanishDate(SEASONAL_DECREE_SIGNED_AT)} precisa que va en los formularios del Registro de Prestadores de Servicios Turísticos, con certificación notarial, y que la inscripción vale ${SEASONAL_REGISTRATION_YEARS} años.`,
     article: 'art. 3',
   }),
   Object.freeze({
     id: 'numero',
     label: 'Poner el número de inscripción en toda oferta',
     detail:
-      'El número que otorga el Registro «deberá incluirse en toda oferta», física o electrónica. La ley no dice en qué formato ni en qué lugar del aviso.',
+      'El número que otorga el Registro «deberá incluirse en toda oferta», física o electrónica. El decreto agrega que va «en forma visible» también en las plataformas digitales, y que omitirlo ya es un incumplimiento.',
     article: 'art. 3',
   }),
   Object.freeze({
@@ -214,8 +231,73 @@ export const SEASONAL_DUTIES: readonly SeasonalDuty[] = Object.freeze([
   Object.freeze({
     id: 'interior',
     label: 'Informar al Ministerio del Interior quiénes son los huéspedes',
-    detail: `Nombre, documento y país de procedencia, con copia de los documentos, y conservados por ${SEASONAL_GUEST_DATA_YEARS} años. El turista tiene que dar consentimiento informado previo para el uso de esos datos.`,
+    detail: `Nombre, documento y país de procedencia, con copia de los documentos, y conservados por ${SEASONAL_GUEST_DATA_YEARS} años. El decreto fija el plazo: dentro de las ${SEASONAL_GUEST_REPORT_HOURS} horas de la llegada, en el Registro Informático de Huéspedes y Pasajeros. El turista tiene que dar consentimiento informado previo para el uso de esos datos.`,
     article: 'art. 4',
+  }),
+])
+
+/** Un servicio que el decreto cuenta (o no cuenta) para decidir si el inmueble es de uso turístico. */
+export interface SeasonalService {
+  readonly id: string
+  readonly label: string
+}
+
+/**
+ * Lo que convierte una casa alquilada en «inmueble de uso turístico» (decreto, art. 3, lit. a y c):
+ * se cobra Y se presta al menos uno de estos servicios.
+ */
+export const SEASONAL_SERVICES_IN: readonly SeasonalService[] = Object.freeze([
+  Object.freeze({ id: 'limpieza', label: 'Limpieza durante la estadía' }),
+  Object.freeze({ id: 'atencion', label: 'Atención al turista: recepción, información' }),
+  Object.freeze({ id: 'gastronomia', label: 'Servicios gastronómicos' }),
+  Object.freeze({ id: 'entretenimiento', label: 'Entretenimientos' }),
+  Object.freeze({ id: 'traslados', label: 'Traslados' }),
+  Object.freeze({ id: 'ropa', label: 'Suministro de ropa de cama' }),
+])
+
+/** Lo que el mismo literal c deja expresamente afuera: hacer sólo esto no alcanza. */
+export const SEASONAL_SERVICES_OUT: readonly SeasonalService[] = Object.freeze([
+  Object.freeze({ id: 'limpieza-previa', label: 'La limpieza antes y después de la estadía' }),
+  Object.freeze({
+    id: 'llaves',
+    label: 'La entrega de llaves o cualquier otro mecanismo de acceso',
+  }),
+])
+
+export interface SeasonalStep {
+  readonly title: string
+  readonly text: string
+}
+
+/** El trámite y lo que viene después, en el orden en que lo vive el operador (decreto, arts. 4 a 8 y 12). */
+export const SEASONAL_DECREE_STEPS: readonly SeasonalStep[] = Object.freeze([
+  Object.freeze({
+    title: 'Fijate si estás comprendido',
+    text: 'Si cobrás por el hospedaje y das al menos uno de los servicios de la lista de arriba, sí. Si sólo limpiás antes y después y entregás la llave, el decreto dice que eso no cuenta como servicio adicional.',
+  }),
+  Object.freeze({
+    title: 'Juntá la documentación',
+    text: 'Nombre y RUT o cédula; domicilio del inmueble con su padrón y la titularidad acreditada; un domicilio constituido y uno electrónico, donde te van a llegar las notificaciones; tu vínculo con el inmueble (dueño, administrador, inquilino) con fecha de inicio y plazo; los servicios que das y las condiciones de accesibilidad, y fotos de la fachada y del interior. Si es una empresa, también su vigencia y sus representantes.',
+  }),
+  Object.freeze({
+    title: 'Si es un apartamento, mirá el reglamento del edificio',
+    text: 'En propiedad horizontal el Ministerio puede pedirte en cualquier momento que acredites que el uso turístico es compatible con el reglamento de copropiedad y, si hay duda o conflicto, una autorización expresa de la asamblea, como condición para inscribirte o renovar.',
+  }),
+  Object.freeze({
+    title: 'Presentalo en los formularios del Registro',
+    text: 'Bajo declaración jurada y con certificación notarial, en el Registro de Prestadores de Servicios Turísticos del Ministerio de Turismo. Verificada la documentación, te dan un número de registro único.',
+  }),
+  Object.freeze({
+    title: 'Poné el número en cada aviso',
+    text: 'Visible y claro, en toda publicidad digital o física, incluidas las plataformas. Y dejá a mano de los huéspedes las normas de convivencia del edificio y la constancia del registro.',
+  }),
+  Object.freeze({
+    title: 'Con cada huésped, y una vez por año',
+    text: `Cargalo en el registro de huéspedes del Ministerio del Interior dentro de las ${SEASONAL_GUEST_REPORT_HOURS} horas, con copia de su documento, y guardá esos datos ${SEASONAL_GUEST_DATA_YEARS} años. Al Ministerio de Turismo le informás cada año, o cuando te lo pida, cuántos turistas alojaste y cuántos días.`,
+  }),
+  Object.freeze({
+    title: 'Si algo cambia, avisá',
+    text: `Un dato de la inscripción que cambia se comunica en 10 días; si dejás de alquilar, el cese se acredita en 30. La inscripción dura ${SEASONAL_REGISTRATION_YEARS} años y hay que renovarla antes de que venza: si no, quedan suspendidos los derechos que da.`,
   }),
 ])
 
@@ -228,20 +310,18 @@ export interface SeasonalUnpublished {
 /**
  * Lo que esta página no publica, con el motivo escrito al lado.
  *
- * Las tres cifras que faltan circulan en notas de prensa sobre el proyecto de decreto. Un proyecto
- * no es una norma, y publicar una multa que todavía nadie puede cobrar es exactamente el error que
- * este sitio no comete.
+ * La multa salió de esta lista el 20/12/2026: el decreto remite a la Ley 19.253, que sí la fija.
  */
 export const SEASONAL_UNPUBLISHED: readonly SeasonalUnpublished[] = Object.freeze([
   Object.freeze({
-    id: 'multas',
-    label: 'Cuánto es la multa por no registrarse',
-    why: 'La Ley 20.352 no fija montos y no hay decreto reglamentario publicado que los fije. La comunicación del Ministerio de Turismo del 24 de noviembre de 2025 dice que el Ministerio será la autoridad de control y aplicará sanciones «bajo criterios de proporcionalidad y razonabilidad», sin una sola cifra.',
+    id: 'vigencia',
+    label: `El día exacto en que vencen los ${SEASONAL_TRANSITION_DAYS} días`,
+    why: `El art. 16 dice que el decreto rige desde que se publique en el Diario Oficial, y el art. 12 cuenta los ${SEASONAL_TRANSITION_DAYS} días corridos desde esa fecha. El Poder Ejecutivo lo firmó el ${formatSpanishDate(SEASONAL_DECREE_SIGNED_AT)} y Presidencia publicó el texto firmado en su sitio, pero al ${formatSpanishDate(SEASONAL_VERIFIED_AT)} no figuraba todavía en la base de IMPO, así que no hay un día de arranque que se pueda afirmar.`,
   }),
   Object.freeze({
-    id: 'vigencia',
-    label: 'Desde qué día hay que estar inscripto',
-    why: 'El art. 6 de la ley encarga al Poder Ejecutivo reglamentarla, el Ministerio presentó el proyecto de decreto el 24 de noviembre de 2025 y el trámite público de inscripción del propio Ministerio, actualizado el 2 de marzo de 2026, no lista «vivienda turística» ni «inmueble de uso turístico» entre sus categorías. Lo que sí está vigente, porque no depende de ningún decreto, es la definición del contrato por temporada que esta página explica arriba.',
+    id: 'costo',
+    label: 'Cuánto sale el trámite',
+    why: 'El decreto pide certificación notarial, y los honorarios del escribano no tienen una tarifa oficial única. Los formularios los emite el Registro, y el trámite de inscripción de alojamientos del Ministerio, actualizado el 2 de marzo de 2026, todavía no tiene una categoría de vivienda turística.',
   }),
   Object.freeze({
     id: 'zonas',
@@ -254,6 +334,9 @@ export const SEASONAL_UNPUBLISHED: readonly SeasonalUnpublished[] = Object.freez
     why: 'No porque no exista, sino porque no es de esta página: el tratamiento cambia según el destino, la duración y los servicios que se presten. La guía de alquiler temporario y la de IRPF lo tratan con sus propias fuentes.',
   }),
 ])
+
+/** El tope de la multa escrito como lo dice la ley (`50.000 unidades indexadas`). */
+export const SEASONAL_MAX_FINE_TEXT = `${SEASONAL_MAX_FINE_UI.toLocaleString('es-UY')} unidades indexadas`
 
 export interface SeasonalFaq {
   readonly question: string
@@ -283,12 +366,24 @@ export const SEASONAL_FAQ: readonly SeasonalFaq[] = Object.freeze([
   }),
   Object.freeze({
     question: '¿Hay que registrarse para alquilar por Airbnb en Uruguay?',
+    answer: `Si además de cobrar das al menos un servicio adicional, sí. El decreto que reglamenta la Ley 20.352, firmado el ${formatSpanishDate(SEASONAL_DECREE_SIGNED_AT)}, llama inmueble de uso turístico al que se ofrece por dinero para un hospedaje de hasta 120 días con al menos un servicio adicional: limpieza durante la estadía, recepción o información al turista, gastronomía, entretenimientos, traslados o ropa de cama. Quien ya alquila tiene ${SEASONAL_TRANSITION_DAYS} días corridos desde que el decreto se publique en el Diario Oficial para inscribirse sin sanción.`,
+  }),
+  Object.freeze({
+    question: '¿Si sólo entrego las llaves y limpio al final, tengo que registrarme?',
     answer:
-      'La Ley 20.352, publicada el 27 de setiembre de 2024, obliga a quien ofrece hospedaje transitorio con servicios a presentar una declaración jurada en el Registro de Operadores Turísticos del Ministerio de Turismo y a incluir el número de inscripción en toda oferta, física o electrónica. Su art. 6 encarga al Poder Ejecutivo reglamentarla; el Ministerio comunicó el 24 de noviembre de 2025 que presentó el proyecto de decreto, y su trámite público de inscripción, actualizado el 2 de marzo de 2026, todavía no lista una categoría de vivienda turística.',
+      'Según el decreto, no por eso: su art. 3, lit. c dice que la limpieza previa y posterior a la estadía y la mera entrega de llaves, o cualquier otro mecanismo de acceso, no son servicios adicionales. Lo que te hace entrar es dar alguno de los otros, por ejemplo dejar sábanas y toallas o limpiar mientras el huésped está.',
+  }),
+  Object.freeze({
+    question: '¿Cuál es la multa por alquilar sin registro?',
+    answer: `El art. 11 del decreto remite a las sanciones de la Ley 19.253, cuyo art. 37 prevé advertencia, amonestación y una multa de hasta ${SEASONAL_MAX_FINE_TEXT}, que puede llegar al doble si hay reincidencia; la clausura y la prohibición de operar sólo las puede dictar un juez. El decreto pide aplicarlas con proporcionalidad, razonabilidad y gradualidad, y durante los ${SEASONAL_TRANSITION_DAYS} días de adecuación no se sanciona la falta de registro.`,
+  }),
+  Object.freeze({
+    question: '¿El decreto crea un impuesto nuevo para el alquiler turístico?',
+    answer:
+      'No. Sus 17 artículos tratan del registro, de las obligaciones del operador y de los controles; ninguno crea un tributo. Lo que se paga por alquilar —el IRPF o el IRAE sobre lo que cobrás— ya existía antes y sigue igual.',
   }),
   Object.freeze({
     question: '¿Cuánto sale inscribirse como prestador turístico?',
-    answer:
-      'El trámite «Inscripción Prestador Turístico» del Ministerio de Turismo dice «No tiene costo», se puede hacer en línea con usuario gub.uy o cédula electrónica, y la inscripción tiene una vigencia de 5 años.',
+    answer: `El trámite general «Inscripción Prestador Turístico» del Ministerio de Turismo dice «No tiene costo» y da una vigencia de 5 años, pero todavía no tiene una categoría de vivienda turística. Para los inmuebles de uso turístico el decreto pide certificación notarial —lo que cobre el escribano corre por tu cuenta— y fija una vigencia de ${SEASONAL_REGISTRATION_YEARS} años.`,
   }),
 ])

@@ -19,6 +19,8 @@ import {
   SEASONAL_FAQ,
   SEASONAL_GUEST_DATA_YEARS,
   SEASONAL_MAX_DAYS,
+  SEASONAL_MAX_FINE_TEXT,
+  SEASONAL_MAX_FINE_UI,
   SEASONAL_PATH,
   SEASONAL_RULES,
   SEASONAL_SOURCES,
@@ -87,10 +89,12 @@ describe('las reglas del contrato citan la fuente que las sostiene', () => {
     expect(desalojo.detail).toContain('quince días')
   })
 
-  it('toda fuente es oficial: impo.com.uy o gub.uy', () => {
+  it('toda fuente es oficial: impo.com.uy, gub.uy o el PDF firmado de Presidencia', () => {
+    // medios.presidencia.gub.uy es donde Presidencia publica los decretos firmados, días antes de
+    // que aparezcan en IMPO: el del 16/12/2026 todavía no figuraba allí cuando se cargó.
     for (const source of SEASONAL_SOURCES) {
       expect(source.url, source.id).toMatch(
-        /^https:\/\/(www\.)?(impo\.com\.uy|gub\.uy)\/|^https:\/\/www\.gub\.uy\//
+        /^https:\/\/(www\.)?(impo\.com\.uy|gub\.uy)\/|^https:\/\/medios\.presidencia\.gub\.uy\//
       )
     }
   })
@@ -122,17 +126,33 @@ describe('lo que la página se niega a publicar', () => {
   })
 
   /**
-   * El accidente concreto: alguien lee una nota de prensa sobre el proyecto de decreto y le pone
-   * un monto a la multa. La ley no lo fija y no hay decreto publicado, así que el día que aparezca
-   * un signo de pesos o una UR en este catálogo la cifra salió de una fuente que no es oficial.
+   * El accidente concreto: alguien lee una nota de prensa y le pone a la multa un monto que no sale
+   * de la norma. El único monto que el catálogo puede escribir es el tope de la Ley 19.253, art. 37,
+   * al que remite el art. 11 del decreto, y sólo a través de su constante: cualquier otro signo de
+   * pesos, UR o UI junto a «multa» salió de una fuente que no es oficial.
    */
   it('ningún texto del catálogo inventa un monto de multa', () => {
     const textos = [
       ...SEASONAL_UNPUBLISHED.map(item => `${item.label} ${item.why}`),
       ...SEASONAL_DUTIES.map(duty => `${duty.label} ${duty.detail}`),
       ...SEASONAL_FAQ.map(faq => `${faq.question} ${faq.answer}`),
-    ].join(' ')
-    expect(textos).not.toMatch(/multa[^.]{0,60}(\$|UR\b|UI\b|\d+\s*(pesos|dólares))/i)
+    ]
+      .join(' ')
+      .split(SEASONAL_MAX_FINE_TEXT)
+      .join('<tope de la ley>')
+    expect(textos).not.toMatch(
+      /multa[^.]{0,60}(\$|UR\b|UI\b|unidades (indexadas|reajustables)|\d+\s*(pesos|dólares))/i
+    )
+  })
+
+  it('la multa que sí se publica es la de la Ley 19.253 y cita su fuente', () => {
+    expect(SEASONAL_MAX_FINE_TEXT).toContain(SEASONAL_MAX_FINE_UI.toLocaleString('es-UY'))
+    const faq = SEASONAL_FAQ.find(f => /multa/i.test(f.question))!
+    expect(faq.answer).toContain(SEASONAL_MAX_FINE_TEXT)
+    expect(faq.answer).toContain('19.253')
+    const source = SEASONAL_SOURCES.find(s => s.id === 'impo-19253-37')!
+    expect(source.url).toBe('https://www.impo.com.uy/bases/leyes/19253-2014/37')
+    expect(PAGE).toContain('maxFineText')
   })
 })
 
