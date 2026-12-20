@@ -88,6 +88,13 @@ export interface HubSummary {
   totals: {
     brands: number
     locations: number
+    /**
+     * Marcas sin ningún local con dirección (venden en línea, o el emisor no nombra sucursal):
+     * cuentan en `brands` y no en `locations`. La lista de la página las muestra igual, con
+     * «Sin local en el mapa», así que la frase de arriba tiene que nombrarlas o sus números no
+     * cierran con los de la lista (3.853 marcas «en 7.270 locales» contra 7.658 filas).
+     */
+    withoutLocation: number
     issuers: number
     /** Textos de beneficio distintos de la lectura. */
     offerTexts: number
@@ -120,6 +127,7 @@ export const EMPTY_HUB_SUMMARY: HubSummary = Object.freeze({
   totals: {
     brands: 0,
     locations: 0,
+    withoutLocation: 0,
     issuers: 0,
     offerTexts: 0,
     installmentTexts: 0,
@@ -279,6 +287,7 @@ export function buildHubSummary(res: HubInput | null | undefined): HubSummary {
     totals: {
       brands: res.totals?.brands ?? 0,
       locations: res.totals?.locations ?? 0,
+      withoutLocation: brands.filter(b => !b.locations).length,
       issuers: issuers.length,
       offerTexts: tiers.length,
       installmentTexts: tiers.filter(t => INSTALLMENTS.test(t.text)).length,
@@ -317,7 +326,11 @@ export function hubHeadline(summary: HubSummary, readLabel: string): string {
   if (!totals.brands || !leaders.byBrands) return ''
   const when = readLabel ? `, según la lectura del ${readLabel}` : ''
   const issuers = `${fmt(totals.issuers)} emisor${totals.issuers === 1 ? '' : 'es'}`
-  const first = `Hay ${fmt(totals.brands)} marcas con descuento en ${fmt(totals.locations)} locales, de ${issuers}${when}.`
+  const located = totals.brands - totals.withoutLocation
+  const first =
+    totals.withoutLocation > 0 && located > 0
+      ? `Hay ${fmt(totals.brands)} marcas con descuento, de ${issuers}${when}: ${fmt(located)} en ${fmt(totals.locations)} locales y ${fmt(totals.withoutLocation)} sin un local en el mapa.`
+      : `Hay ${fmt(totals.brands)} marcas con descuento en ${fmt(totals.locations)} locales, de ${issuers}${when}.`
   const a = leaders.byBrands
   const b = leaders.byLocations
   const second =

@@ -146,6 +146,7 @@
                   v-for="card in productsShown ? productCardsOf(bank.id) : []"
                   :key="`${card.id}-product`"
                   class="bank-row__product"
+                  :data-product-card="card.id"
                   role="group"
                   :aria-label="`Cuál ${bank.name} ${cardKindLabel(bank, card)} tenés`"
                 >
@@ -426,8 +427,14 @@
         class="mb-3"
         data-testid="bankos-shared-cards"
       >
-        Estás viendo los descuentos con las tarjetas del enlace: {{ sharedCardsSummary }}. Las tuyas
-        siguen guardadas.
+        <template v-if="sharedOrigin === 'bank'">
+          Estás viendo los descuentos de {{ sharedCardsSummary }}. Tus tarjetas siguen guardadas y
+          no cambiaron.
+        </template>
+        <template v-else>
+          Estás viendo los descuentos con las tarjetas del enlace: {{ sharedCardsSummary }}. Las
+          tuyas siguen guardadas.
+        </template>
         <div class="cu-actions mt-2">
           <v-btn
             size="small"
@@ -436,7 +443,11 @@
             class="text-none"
             @click="keepSharedCards"
           >
-            Guardar estas como mis tarjetas
+            {{
+              sharedOrigin === 'bank'
+                ? 'Sumarlas a mis tarjetas'
+                : 'Guardar estas como mis tarjetas'
+            }}
           </v-btn>
           <v-btn size="small" variant="text" class="text-none" @click="useMyCards">
             Volver a mis tarjetas
@@ -699,6 +710,7 @@
                       rowAddresses[item.locationId],
                     ]"
                     :active="item.locationId === highlightId"
+                    :data-location-id="item.locationId"
                     :data-brand-only="item.brandOnly ? 'true' : undefined"
                     @click="onRowClick(item)"
                   >
@@ -893,7 +905,7 @@
                             `/descuentos-con-tarjeta-uruguay/local/${encodeURIComponent(item.locationId)}`
                           )
                         "
-                        @click.stop
+                        @click.stop="rememberReturn(item.locationId)"
                       >
                         Qué es, fotos y todas las tarjetas →
                       </NuxtLink>
@@ -1270,6 +1282,7 @@ import type { EmptyResultsSuggestion } from '~/components/EmptyResults.vue'
 import { departmentOfPoint } from '~/utils/alertDepartments'
 import {
   matchesSearch,
+  offerSearchTerms,
   searchHaystack,
   searchTokens,
   type SearchHaystack,
@@ -1307,6 +1320,13 @@ const isLoggedIn = computed(() => auth.isLoggedIn)
  * guardarlas o volver a las propias. null = no hay enlace de por medio.
  */
 const sharedCards = ref<string[] | null>(null)
+/**
+ * De dónde vino la vista previa. `link`: las tarjetas de otra persona, que reemplazan a las tuyas
+ * si las guardás. `bank`: «Ver en el mapa» de un emisor (la sección por banco, `?banco=` y las
+ * páginas de tarjetas), que hasta el 20/12/2026 sumaba ese banco a tus tarjetas guardadas sin
+ * avisar: quien miraba OCA por curiosidad quedaba con OCA crédito y débito para siempre.
+ */
+const sharedOrigin = ref<'link' | 'bank'>('link')
 const selectedCards = computed(() => sharedCards.value ?? cardsStore.cards)
 const selected = computed(() => new Set(selectedCards.value))
 const selectedBankIds = computed(() => bankIdsForCards(selectedCards.value))
@@ -1316,7 +1336,12 @@ function writeCards(next: string[]) {
   else cardsStore.setCards(next)
 }
 function keepSharedCards() {
-  if (sharedCards.value) cardsStore.setCards(sharedCards.value)
+  if (sharedCards.value)
+    cardsStore.setCards(
+      sharedOrigin.value === 'bank'
+        ? [...new Set([...cardsStore.cards, ...sharedCards.value])]
+        : sharedCards.value
+    )
   sharedCards.value = null
 }
 function useMyCards() {
@@ -1415,7 +1440,13 @@ function selectBank(bankId: string, type?: BankosCard['type']) {
   const narrowed = type ? ofBank.filter(c => c.type === type) : []
   const ids = (narrowed.length ? narrowed : ofBank).map(c => c.id)
   if (!ids.length) return
-  writeCards([...selectedCards.value, ...ids])
+  const mine = cardsStore.cards
+  if (sharedCards.value || !mine.length) writeCards([...selectedCards.value, ...ids])
+  else if (!ids.every(id => mine.includes(id))) {
+    // Con tarjetas guardadas que no incluyen este banco, se MIRA sin guardar (`sharedOrigin`).
+    sharedOrigin.value = 'bank'
+    sharedCards.value = sanitizeCardIds(ids)
+  }
   if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
@@ -1608,7 +1639,10 @@ onMounted(() => {
     const mine = cardsStore.cards
     const same = mine.length === extras.cards.length && extras.cards.every(id => mine.includes(id))
     if (!mine.length) cardsStore.setCards(extras.cards)
-    else if (!same) sharedCards.value = extras.cards
+    else if (!same) {
+      sharedOrigin.value = 'link'
+      sharedCards.value = extras.cards
+    }
   }
   sharedZone.value = extras.zone
   const q = String(initialQuery.banco || '').toLowerCase()
@@ -2063,15 +2097,28 @@ const productToggleShown = computed(
 )
 async function scrollToPicker() {
   productsOpen.value = true
-  if (fsActive.value) {
-    fsSheet.value = 'cards'
-    return
-  }
-  pickerOpen.value = true
+  if (fsActive.value) fsSheet.value = 'cards'
+  else pickerOpen.value = true
   await nextTick()
-  document
-    .querySelector('.bank-row__product')
-    ?.scrollIntoView({ block: 'center', behavior: scrollBehavior() })
+  // La hoja de pantalla completa se abre con transición: el grupo aparece un cuadro después.
+  await new Promise(resolve => requestAnimationFrame(resolve))
+  focusPendingProduct()
+}
+/**
+ * Lleva la vista Y EL FOCO a la primera tarjeta a la que le falta el producto. Sólo desplazar
+ * dejaba el foco en el botón «Elegir», que desaparece: con teclado o lector de pantalla el
+ * foco caía al principio de la página y había que recorrerla entera para llegar a las opciones.
+ */
+function focusPendingProduct() {
+  const pending = selectedCards.value.find(
+    id => BANKOS_CARD_PRODUCTS[id] && !cardsStore.products[id]
+  )
+  const group =
+    (pending && document.querySelector<HTMLElement>(`[data-product-card="${pending}"]`)) ||
+    document.querySelector<HTMLElement>('.bank-row__product')
+  if (!group) return
+  if (!fsActive.value) group.scrollIntoView({ block: 'center', behavior: scrollBehavior() })
+  group.querySelector<HTMLElement>('.v-chip')?.focus({ preventScroll: true })
 }
 function bankNameOf(bankId: string): string {
   return banks.find(b => b.id === bankId)?.name ?? bankId
@@ -2243,6 +2290,9 @@ function onRowClick(item: EnrichedItem) {
  */
 const searchIndex = computed(() => {
   const info = brandInfo.value
+  const facts = brandFacts.value
+  const offersOfMine = (it: BankosItem) =>
+    (facts[it.brandId]?.offers ?? []).filter(o => it.banks.some(b => b.bankId === o.bankId))
   const index = new Map<string, SearchHaystack>()
   const rows = brandOnlyRows.value.length ? [...items.value, ...brandOnlyRows.value] : items.value
   for (const it of rows)
@@ -2256,6 +2306,14 @@ const searchIndex = computed(() => {
         ...(info?.[it.brandId]?.tags ?? []),
         ...it.banks.map(b => b.bankName),
         it.brandOnly ? null : departmentOfPoint(it.lng, it.lat),
+        // «2x1», «20%»: lo que prometen los beneficios de TUS emisores en este local.
+        ...offerSearchTerms(
+          [
+            ...it.banks.flatMap(b => [b.creditDescription, b.debitDescription]),
+            ...offersOfMine(it).map(o => o.extra),
+          ],
+          offersOfMine(it).map(o => o.percentage)
+        ),
       ])
     )
   return index
@@ -2433,6 +2491,58 @@ const todayCount = computed(() => filtered.value.filter(appliesToday).length)
 /** Filas por tanda. Con 200, la lista del teléfono medía 45.000 px antes del primer «Ver más». */
 const LIST_PAGE = 60
 const listLimit = ref(LIST_PAGE)
+
+/**
+ * Volver de la ficha de un local a la MISMA lista. Con #923 los filtros volvían por la URL, pero en
+ * el teléfono la página reaparecía en el mapa (la lista y el mapa se turnan, `mobileView`), con 60
+ * filas aunque se hubiera tocado «Ver más», y el local abierto a mil píxeles de donde estaba.
+ * Se guarda la vista y las filas a la vista; el local, con `useListReturnAnchor`.
+ */
+const RETURN_VIEW_KEY = 'cu_bankos_return_view'
+let returnLimit = 0
+const currentListPath = () =>
+  import.meta.client ? `${window.location.pathname}${window.location.search}` : route.fullPath
+const returnAnchor = useListReturnAnchor({
+  id: 'descuentos-con-tarjeta',
+  path: currentListPath,
+  find: key => {
+    const row = document.querySelector<HTMLElement>(`[data-location-id="${CSS.escape(key)}"]`)
+    // La lista vuelve a 60 filas cuando el mapa avisa su encuadre: se agranda hasta que aparezca.
+    if (!row && returnLimit > listLimit.value) listLimit.value = returnLimit
+    return row?.offsetParent ? row : null
+  },
+  historyOnly: true,
+})
+function rememberReturn(locationId: string) {
+  try {
+    window.sessionStorage.setItem(
+      RETURN_VIEW_KEY,
+      JSON.stringify({
+        path: currentListPath(),
+        view: mobileView.value,
+        limit: listLimit.value,
+        at: Date.now(),
+      })
+    )
+  } catch {
+    /* Sin almacenamiento se vuelve al mapa, como antes. */
+  }
+  returnAnchor.remember(locationId)
+}
+function restoreReturnView() {
+  let saved: { path?: unknown; view?: unknown; limit?: unknown; at?: unknown } | null = null
+  try {
+    saved = JSON.parse(window.sessionStorage.getItem(RETURN_VIEW_KEY) || 'null')
+    window.sessionStorage.removeItem(RETURN_VIEW_KEY)
+  } catch {
+    return
+  }
+  if (!saved || saved.path !== currentListPath()) return
+  if (typeof saved.at !== 'number' || Date.now() - saved.at > 30 * 60_000) return
+  if (saved.view === 'list') mobileView.value = 'list'
+  if (typeof saved.limit === 'number' && saved.limit > LIST_PAGE)
+    returnLimit = listLimit.value = Math.min(saved.limit, 2000)
+}
 watch(
   [search, category, sortBy, cardsParam, onlyToday, onlyFavorites, onlyTopRated, zoneView],
   () => {
@@ -2669,6 +2779,7 @@ function formatDate(iso: string): string {
 // Refresh once when the component mounts if cards were restored from storage.
 onMounted(() => {
   if (cardsParam.value) refresh()
+  restoreReturnView()
 })
 
 // --- SEO ---

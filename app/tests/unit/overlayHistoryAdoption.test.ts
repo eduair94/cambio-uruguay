@@ -27,6 +27,9 @@ const ADOPTION: readonly string[] = Object.freeze([
   'pages/alquileres-uruguay.vue',
   // El mapa a pantalla completa de todas las páginas que lo usan (alquileres, ventas, descuentos…).
   'components/map/LocationsMap.vue',
+  // Condiciones y avisos de /descuentos-con-tarjeta-uruguay: Atrás sacaba de la página (20/12/2026).
+  'components/bankos/OfferConditionsDialog.vue',
+  'components/bankos/DiscountAlertsDialog.vue',
 ])
 
 /** Lo usan sin ser un overlay de Vuetify: no hay `closeOnBack` que apagar. */
