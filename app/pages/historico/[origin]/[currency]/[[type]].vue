@@ -604,6 +604,7 @@
             :headers="headers"
             :items="tableData"
             :search="search"
+            :custom-filter="historyTableFilter"
             :items-per-page="25"
             :items-per-page-options="[
               { value: 10, title: '10' },
@@ -732,6 +733,7 @@ import { accessForRate, latestRowsByType } from '~/utils/casaHowItWorks'
 import { requiresAccount } from '~/utils/exchangeChannel'
 import { historyDetailMessages } from '~/utils/historyDetailMessages'
 import { readSavedPeriod, writeSavedPeriod } from '~/utils/periodStorage'
+import { historyRowMatches } from '~/utils/historySearch'
 import { computePageRecords, sanitizeSeries } from '~/utils/rateStats'
 import {
   ALL_MONTHS,
@@ -895,6 +897,13 @@ const requestAIAnalysis = async () => {
 // Reactive state
 const chartType = ref('line')
 const search = ref('')
+/**
+ * VDataTable compara la búsqueda contra la fecha ISO y el número con punto, no contra lo que
+ * muestra la tabla: «19/12/2026» o «41,05» no encontraban nada. Lo llama una vez por columna;
+ * decide la fila entera (utils/historySearch.ts).
+ */
+const historyTableFilter = (_value: unknown, query: string, item?: { raw?: unknown }) =>
+  historyRowMatches((item?.raw ?? {}) as Record<string, unknown>, query)
 const selectedPeriod = ref(parsePeriod(route.query.period) ?? DEFAULT_MONTHS)
 
 // Phase 3: inline move markers + attribution, gated to currencies the
@@ -1072,8 +1081,10 @@ const {
       )
 
       if (result.error) {
+        // La API contesta 400 a una casa que no conoce («Invalid origin parameter»): esa URL no
+        // existe y es un 404, no una falla nuestra.
         throw createError({
-          statusCode: 500,
+          statusCode: result.error.status === 400 ? 404 : 503,
           statusMessage: result.error.message || 'Error loading evolution data',
         })
       }
@@ -1082,6 +1093,22 @@ const {
     }, 'Cargando datos históricos...')
   }
 )
+
+// El error se lanza DESPUÉS de un await del setup: Nuxt dibuja el aviso pero la respuesta salía
+// 200, con canonical a sí misma e `index, follow`. Search Console lo marcó soft 404
+// (/historico/cambio_vexel/eur, validación fallida el 12/12/2026), y /historico/<cualquier
+// cosa>/usd contestaba igual: la guarda de `validate` sólo mira la moneda. El estado va a mano,
+// como en /autos-usados-uruguay/precios/<modelo>.
+// Sin `import.meta.server`: historicoDetailHead.test.ts corre la página compilada a CommonJS en una
+// VM, donde `import.meta` no existe. `useRequestEvent()` ya es `undefined` en el navegador.
+if (error.value) {
+  const event = useRequestEvent()
+  if (event) {
+    const failure = error.value as { statusCode?: number } | null
+    setResponseStatus(event, failure?.statusCode === 404 ? 404 : 503)
+    useResponseHeader('cache-control').value = 'no-store, max-age=0'
+  }
+}
 
 // Watch for changes in the period query parameter
 watch(

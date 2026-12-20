@@ -61,4 +61,12 @@ describe('las dos familias más grandes rechazan lo inventado', () => {
       expect(meta).toContain(`'${code}'`)
     }
   })
+  it('el histórico de una casa que la API no conoce contesta 404, no 200 con el aviso', () => {
+    // 20/12/2026: /historico/noexiste/usd y /historico/cambio_vexel/eur (casa retirada, soft 404
+    // en Search Console) contestaban 200 indexable. La API devuelve 400 «Invalid origin
+    // parameter»; la página lo pasa a 404 y fija el estado de la respuesta.
+    const src = CASOS[1].src
+    expect(src).toContain('result.error.status === 400 ? 404 : 503')
+    expect(src).toMatch(/setResponseStatus\(event, failure\?\.statusCode === 404 \? 404 : 503\)/)
+  })
 })

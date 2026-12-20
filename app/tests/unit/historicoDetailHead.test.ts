@@ -22,6 +22,7 @@ import * as howItWorks from '../../utils/casaHowItWorks'
 import * as channels from '../../utils/exchangeChannel'
 import * as detailMessages from '../../utils/historyDetailMessages'
 import * as periodStorage from '../../utils/periodStorage'
+import * as historySearch from '../../utils/historySearch'
 import * as rateSeries from '../../utils/rateSeries'
 import * as stats from '../../utils/rateStats'
 import * as scenarioChart from '../../utils/scenarioChart'
@@ -144,6 +145,7 @@ function setupHistory(
     '~/utils/exchangeChannel': channels,
     '~/utils/historyDetailMessages': detailMessages,
     '~/utils/periodStorage': periodStorage,
+    '~/utils/historySearch': historySearch,
     '~/utils/currencyPages': currencies,
     '~/utils/rateAnswer': answer,
     '~/utils/bcuHistory': bcuHistory,

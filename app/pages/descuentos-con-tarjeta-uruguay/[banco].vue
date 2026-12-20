@@ -79,7 +79,7 @@
 
     <template v-else-if="data && data.totals.brands">
       <!-- 1. Cuánto es el descuento: los textos deduplicados, que es la pregunta real -->
-      <section class="mb-8">
+      <section id="cuanto-es-el-descuento" class="mb-8">
         <h2 class="text-h6 font-weight-bold mb-1">Cuánto es el descuento de {{ bank?.name }}</h2>
         <p class="text-body-2 text-medium-emphasis mb-3 lead">
           {{ page.howItWorks }}
@@ -97,14 +97,20 @@
           <BankosTierFold v-slot="{ item: entry }" :items="group.entries">
             <VCard variant="outlined" class="mb-2 pa-3">
               <p class="tier-text mb-2">“{{ entry.tier.text }}”</p>
-              <div class="d-flex flex-wrap ga-2 mb-2">
-                <VChip size="x-small" variant="tonal" color="primary">
-                  {{ fmt(entry.tier.brands) }} marca{{ entry.tier.brands === 1 ? '' : 's' }}
-                </VChip>
-                <VChip size="x-small" variant="tonal">
-                  {{ tierLocationsLabel(entry.tier.locations) }}
-                </VChip>
-              </div>
+              <!-- Texto y no fichas: eran dos VChip tonales sin acción, y en Clarity la gente
+                   tocaba «N locales» buscando los locales (20/12/2026, BBVA; el mismo defecto que
+                   #896 sacó de las páginas de rubro). El enlace abre el mapa con este emisor y
+                   este tipo de tarjeta ya elegidos. -->
+              <p class="text-body-2 text-medium-emphasis mb-2">
+                {{ fmt(entry.tier.brands) }} marca{{ entry.tier.brands === 1 ? '' : 's' }} ·
+                {{ tierLocationsLabel(entry.tier.locations) }}
+                <template v-if="entry.tier.locations">
+                  ·
+                  <NuxtLink :to="tierMapLink(group.kind)" class="cu-link">
+                    Ver los locales en el mapa
+                  </NuxtLink>
+                </template>
+              </p>
               <p class="text-caption text-medium-emphasis mb-0">
                 <template v-for="(brand, i) in tierBrands(entry)" :key="brand.brandId">
                   <span v-if="i">, </span>{{ brand.name }}
@@ -307,7 +313,7 @@ import { computed } from 'vue'
 import BrandDiscountTable from '~/components/bankos/BrandDiscountTable.vue'
 import BankosTierFold from '~/components/bankos/TierFold.vue'
 import { bankosBrandUrl } from '~/utils/bankosSeo'
-import { BANKOS_BANK_BY_ID, BANKOS_CARD_PAGE_ANCHORS } from '~/utils/bankos'
+import { BANKOS_BANK_BY_ID, BANKOS_CARD_PAGE_ANCHORS, bankosMapPath } from '~/utils/bankos'
 import { tierLocationsLabel } from '~/utils/bankosBrands'
 import type { BrandRow, OfferTier } from '~/utils/bankosBrands'
 import type { BrandTableRow } from '~/utils/bankosBrandTable'
@@ -510,6 +516,8 @@ const siblings = computed(() =>
 )
 
 const mapLink = computed(() => localePath(`/descuentos-con-tarjeta-uruguay?banco=${bankId}`))
+/** El mapa con este emisor y el tipo de tarjeta del texto ya elegidos. */
+const tierMapLink = (kind: OfferTier['kind']) => localePath(bankosMapPath(bankId, kind))
 const creditFicha = computed(() => {
   const id = BANKOS_CARD_PAGE_ANCHORS[bankId]?.credit
   return id ? localePath(`/tarjetas-de-credito-uruguay#programa-${id}`) : ''
