@@ -18,10 +18,12 @@
 
     <!-- Las páginas de tarjetas y bancos están en la barra "En esta sección" (utils/familiaNav.ts). -->
 
-    <!-- La guía de tres pasos, mientras no hay tarjetas (es lo primero que ve alguien que llega de
-         Google). Después la reemplaza el recorrido guiado del ícono de ayuda del selector: abrir
-         esta tarjeta ARRIBA no se veía en el celular, con el botón diez filas más abajo. -->
-    <v-card v-if="!selectedBankIds.length" class="guide mb-4">
+    <!-- La guía de tres pasos, para quien llega sin tarjetas (es lo primero que ve alguien que
+         llega de Google). Después la reemplaza el recorrido guiado del ícono de ayuda del
+         selector: abrir esta tarjeta ARRIBA no se veía en el celular, con el botón diez filas más
+         abajo. NO se va con la primera tarjeta: está encima del selector, y sacarla en ese clic
+         corría la página 400 px bajo el dedo (ver `guideShown`). -->
+    <v-card v-if="guideShown" class="guide mb-4">
       <v-card-item>
         <v-card-title tag="h2" class="text-subtitle-1 text-wrap">Cómo se usa</v-card-title>
       </v-card-item>
@@ -530,6 +532,9 @@
                 close-label="Volver al mapa"
                 @close="fsSheet = null"
               />
+              <!-- Sin relleno propio: vale el de todo popup con DialogHeader (assets/css/dialogs.css).
+                   Un `padding-top: 0` de esta página dejaba las tres hojas pegadas al encabezado y
+                   cortaba el rótulo de «Ordenar» (reportado el 19/12/2026). -->
               <v-card-text class="fs-sheet__body">
                 <div v-show="fsSheet === 'cards'" id="fs-sheet-cards" />
                 <div v-show="fsSheet === 'filters'" id="fs-sheet-filters" />
@@ -594,10 +599,26 @@
                 class="pa-0 comercios-lista"
                 :data-clarity-mask="userLocation ? 'true' : undefined"
               >
+                <!-- `v-memo`: mover el mapa cambia qué filas hay, no cómo se ve cada una. Sin él, cada
+                     `moveend` volvía a dibujar las 60 filas enteras (cada una cierra sobre su `item`,
+                     así que Vue no puede saltearlas) y era la mayor parte de la tarea larga que
+                     quedaba al soltar el mapa. La lista de dependencias es TODO lo que leen las
+                     funciones de la fila: el aviso, su resaltado y su estrella, lo que llega tarde
+                     (resúmenes y topes de los bancos) y el día; cambiar de idioma monta otra página. Una función nueva en la
+                     fila que lea otro estado tiene que sumarlo acá. -->
                 <v-list density="compact" lines="two">
                   <v-list-item
                     v-for="item in visibleList"
                     :key="item.locationId"
+                    v-memo="[
+                      item,
+                      item.locationId === highlightId,
+                      favoritesStore.has(item.locationId),
+                      brandInfo,
+                      bankTerms,
+                      offersDay,
+                      nowDate,
+                    ]"
                     :active="item.locationId === highlightId"
                     :data-brand-only="item.brandOnly ? 'true' : undefined"
                     @click="onRowClick(item)"
@@ -1190,6 +1211,13 @@ const pickerOpen = ref(true)
 function foldPicker() {
   if (!window.matchMedia('(min-width: 960px)').matches) pickerOpen.value = false
 }
+/**
+ * La guía de arriba del selector. Se va cuando la persona sale del selector (ver comercios, todas
+ * las tarjetas) o si ya llega con tarjetas guardadas, nunca al tildar una: estaba atada a «no hay
+ * tarjetas» y el primer clic borraba 381 px por encima del dedo; el navegador compensa el scroll
+ * cuando puede y, cerca del tope de la página, todo saltaba (medido en producción el 19/12/2026).
+ */
+const guideShown = ref(true)
 /** Las opciones de producto («Platinum», «Infinite»…), a pedido. */
 const productsOpen = ref(false)
 
@@ -1205,6 +1233,7 @@ function selectAll() {
 /** El botón de la guía: todas las tarjetas y directo a los comercios. */
 function selectAllAndShow() {
   selectAll()
+  guideShown.value = false
   foldPicker()
 }
 function clearAll() {
@@ -1411,6 +1440,7 @@ function scrollToResults() {
 }
 /** «Ver N comercios»: quien lo toca terminó de elegir. */
 async function closePickerAndShowResults() {
+  guideShown.value = false
   foldPicker()
   await nextTick()
   scrollToResults()
@@ -1425,7 +1455,10 @@ onMounted(() => {
   const q = String(route.query.banco || '').toLowerCase()
   if (q && BANKOS_BANKS.some(b => b.id === q)) selectBank(q, bankosTypeFromQuery(route.query.tipo))
   // Quien vuelve con tarjetas guardadas (o entra por un enlace con banco) viene a ver comercios.
-  if (cardsStore.cards.length) foldPicker()
+  if (cardsStore.cards.length) {
+    guideShown.value = false
+    foldPicker()
+  }
   // ?categoria=Farmacias — the analysis page links straight to a rubro. Applied verbatim: the
   // select only offers categories the loaded data actually has, so an unknown value would
   // silently show nothing; `pendingCategory` waits for the data and clears itself if it never
@@ -2086,7 +2119,18 @@ watch(
     listLimit.value = LIST_PAGE
   }
 )
-const visibleList = computed(() => listSource.value.slice(0, listLimit.value))
+/**
+ * Las filas a la vista. Devuelve el MISMO arreglo si son las mismas filas en el mismo orden: un
+ * paneo corto deja casi siempre las mismas 60, y un arreglo nuevo hacía que la lista entera se
+ * volviera a revisar en cada `moveend`.
+ */
+const visibleList = computed<EnrichedItem[]>(previous => {
+  const next = listSource.value.slice(0, listLimit.value)
+  return previous && sameRows(previous, next) ? previous : next
+})
+function sameRows(a: EnrichedItem[], b: EnrichedItem[]): boolean {
+  return a.length === b.length && a.every((it, i) => it === b[i])
+}
 
 // Map branches (capped so we never hand Leaflet tens of thousands of markers)
 const MAP_CAP = 4000
@@ -2590,9 +2634,6 @@ useHead(() => ({
 .fs-bar :deep(.v-btn) {
   min-width: 0;
   height: 56px;
-}
-.fs-sheet__body {
-  padding-top: 0;
 }
 .ranked-panel--sheet {
   max-height: none;
