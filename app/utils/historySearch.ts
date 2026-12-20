@@ -74,7 +74,7 @@ export function historyRowSearchTexts(row: Record<string, unknown>): string[] {
   return texts.map(normalizeHistoryQuery)
 }
 
-/** ¿La fila contiene lo buscado, en alguna de sus formas? Una búsqueda vacía muestra todo. */
+/** ¿La fila contiene lo buscado, en alguna de sus formas? Una búsqueda vacía no filtra. */
 export function historyRowMatches(row: Record<string, unknown>, query: string): boolean {
   const q = normalizeHistoryQuery(query)
   if (!q) return true
