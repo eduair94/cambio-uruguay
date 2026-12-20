@@ -291,3 +291,77 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.locator('.card-picker .bank-tile--on')).toHaveCount(0)
   })
 }
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`phone ${theme}: the full-screen sheets leave room under their header`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await open(page, theme)
+    await page.locator('.view-toggle').getByRole('button', { name: 'Mapa' }).click()
+    await page.getByRole('button', { name: 'Ver el mapa en pantalla completa' }).click()
+    // Las hojas iban pegadas al encabezado: el buscador tocaba la línea y el rótulo flotante de
+    // «Ordenar» salía cortado (reportado el 19/12/2026).
+    const sheets = [
+      { open: /^Tarjetas/, first: '.fs-sheet .bank-tile', shot: 'cards' },
+      { open: /^Buscar/, first: '.fs-sheet .v-field', shot: 'filters' },
+    ]
+    for (const sheet of sheets) {
+      await page.locator('.fs-bar').getByRole('button', { name: sheet.open }).click()
+      const first = page.locator(sheet.first).first()
+      await expect(first).toBeVisible()
+      const gap = await page.evaluate(selector => {
+        const header = document.querySelector('.fs-sheet .cu-dialog-header')
+        const content = document.querySelector(selector)
+        if (!header || !content) return -1
+        return content.getBoundingClientRect().top - header.getBoundingClientRect().bottom
+      }, sheet.first)
+      expect(gap).toBeGreaterThanOrEqual(12)
+      // La hoja sube con una transición: la captura, cuando terminó.
+      if (SHOTS) await page.waitForTimeout(400)
+      if (SHOTS)
+        await page.screenshot({ path: test.info().outputPath(`sheet-${sheet.shot}-${theme}.png`) })
+      await page.getByRole('button', { name: 'Volver al mapa' }).click()
+      await expect(first).toBeHidden()
+    }
+  })
+}
+
+test('the guide stays while the first card is ticked, so the page does not jump', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.addInitScript(() => localStorage.setItem('bankos_cards_v1', '[]'))
+  await page.route('**/api/bankos/discounts?**', route =>
+    route.fulfill({
+      json: {
+        source: 'live',
+        generatedAt: '2026-12-18T12:00:00.000Z',
+        banks: ['scotiabank'],
+        brandsCount: ITEMS.length,
+        locationsCount: ITEMS.length,
+        items: ITEMS,
+      },
+    })
+  )
+  await page.route('**/api/bankos/brand-info', route => route.fulfill({ json: {} }))
+  await page.goto('/descuentos-con-tarjeta-uruguay')
+  const guide = page.getByRole('heading', { name: 'Cómo se usa' })
+  await expect(guide).toBeVisible({ timeout: 60_000 })
+  const choice = page.getByRole('button', { name: 'Scotiabank Crédito' })
+  await choice.scrollIntoViewIfNeeded()
+  // Se mide dentro de la página y con un clic directo: el de Playwright vuelve a hacer scroll si
+  // algo se acomodó, y una página que todavía carga corre el botón sin que la guía tenga la culpa.
+  await page.waitForTimeout(1500)
+  const moved = await choice.evaluate(async el => {
+    const top = el.getBoundingClientRect().top
+    ;(el as HTMLElement).click()
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    return Math.abs(el.getBoundingClientRect().top - top)
+  })
+  await expect(choice).toHaveAttribute('aria-pressed', 'true')
+  // La guía estaba atada a «no hay tarjetas» y el primer clic la borraba por encima del dedo.
+  await expect(guide).toBeVisible()
+  expect(moved).toBeLessThan(2)
+  // Se va cuando la persona sale del selector a ver los comercios.
+  await page.getByRole('button', { name: /^Ver \d+ comercio/ }).click()
+  await expect(guide).toHaveCount(0)
+})

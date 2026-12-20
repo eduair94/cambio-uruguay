@@ -162,20 +162,25 @@
   }
 
   /* The frame: 1px and 12px, drawn once. A table that sits edge to edge in a card has the card's;
-     one that a page frames by hand says so with `cu-table-frame` on the wrapper. */
-  .v-table:not(
-    :where(
-      .cu-data-tools > *,
-      .cu-table-frame > *,
-      .v-card:is(.pa-0, :not([class*=' pa-'], [class*=' px-']))
-        > :is(.table-scroll, .table-wrap)
-        > *,
-      .v-card:is(.pa-0, :not([class*=' pa-'], [class*=' px-'])) > *,
-      .v-card-text.pa-0 > *
-    )
-  ) {
+     one that a page frames by hand says so with `cu-table-frame` on the wrapper.
+
+     Written as "every table, then the exceptions go back to Vuetify's" (`revert-layer`) and NOT as
+     `.v-table:not(:where(<ancestor> > *))`. That single negated rule, with its `[class*=' pa-']`
+     inside, made Chrome restyle the WHOLE page on any class change of any ancestor: 53–86 ms each
+     time on /descuentos-con-tarjeta-uruguay, and Leaflet toggles a class on <body> at the start
+     and end of every map drag. Same borders (checked table by table in production, 2026-12-19),
+     about 1 ms per change. Keep ancestor conditions out of `:not()` on a common element. */
+  .v-table {
     border: var(--cu-table-rule);
     border-radius: 12px;
+  }
+  :is(.cu-data-tools, .cu-table-frame, .v-card-text.pa-0) > .v-table,
+  .v-card:is(.pa-0, :not([class*=' pa-'], [class*=' px-'])) > .v-table,
+  .v-card:is(.pa-0, :not([class*=' pa-'], [class*=' px-']))
+    > :is(.table-scroll, .table-wrap)
+    > .v-table {
+    border: revert-layer;
+    border-radius: revert-layer;
   }
 
   /* An outlined card draws its border in the text's own colour (white on the dark theme). */
