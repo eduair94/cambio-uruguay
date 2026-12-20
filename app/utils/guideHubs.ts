@@ -2124,6 +2124,11 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/cuanto-sale-la-cedula-de-identidad-uruguaya',
       },
       {
+        label: 'Renovar la cédula',
+        description: 'Cómo se saca la audiencia, qué llevar según el caso y cuántos años dura.',
+        to: '/renovar-cedula-de-identidad-uruguay',
+      },
+      {
         label: 'Cuánto sale el pasaporte',
         description: 'Costo, plazos y requisitos.',
         to: '/cuanto-sale-el-pasaporte-uruguayo',

@@ -387,6 +387,9 @@ export const CONTENIDO_PATHS = new Set([
   "/cuanto-me-tienen-que-pagar-uruguay",
   "/cuanto-sale-el-pasaporte-uruguayo",
   "/cuanto-sale-la-cedula-de-identidad-uruguaya",
+  // 2026-12-20: pagina nueva, clasificada en el mismo commit que la publica. El tramite de la
+  // cedula (agenda, papeles, vigencia) sobre un catalogo fijo (app/utils/idCardRenewal.ts).
+  "/renovar-cedula-de-identidad-uruguay",
   "/cuanto-sale-la-partida-de-nacimiento-uruguay",
   "/cuanto-sale-transferir-un-auto-uruguay",
   "/cuanto-vale-una-milla-itau-uruguay",

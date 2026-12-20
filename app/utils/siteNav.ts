@@ -4761,6 +4761,27 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // El trámite, aparte del precio: la página de costo aparecía en las búsquedas de la
+        // renovación y no contestaba cómo se agenda ni qué llevar (utils/idCardRenewal.ts).
+        to: '/renovar-cedula-de-identidad-uruguay',
+        labelKey: 'nav.cedulaRenovar',
+        icon: 'mdi-calendar-check-outline',
+        priority: 0.7,
+        changefreq: 'monthly',
+        keywords: [
+          'renovar cedula de identidad',
+          'cedula de identidad renovacion',
+          'sacar fecha para la cedula',
+          'agenda cedula de identidad',
+          'requisitos para renovar la cedula',
+          'cedula vencida uruguay',
+          'cuantos años dura la cedula',
+          'renovar cedula en el consulado',
+          'reserva ci tuapp',
+          'cedula primera vez requisitos',
+        ],
+      },
+      {
         to: '/cuanto-sale-la-partida-de-nacimiento-uruguay',
         labelKey: 'nav.partidaNacimiento',
         icon: 'mdi-file-certificate-outline',

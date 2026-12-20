@@ -41,34 +41,7 @@
         vez publican un único importe.
       </p>
 
-      <VTable class="idcard-table cu-mobile-cards" density="comfortable">
-        <thead>
-          <tr>
-            <th>Trámite</th>
-            <th class="text-right">Costo</th>
-            <th>Qué cubre</th>
-            <th class="text-no-wrap">Rige desde</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="fee in ID_CARD_FEES" :key="fee.key">
-            <td data-label="">
-              <span class="font-weight-medium">{{ fee.label }}</span>
-            </td>
-            <td data-label="Costo" class="text-right text-no-wrap">
-              <VChip
-                :color="fee.key === 'renovacion-urgente' ? 'warning' : 'success'"
-                variant="tonal"
-                size="small"
-              >
-                {{ pesos(fee.arancel) }}
-              </VChip>
-            </td>
-            <td data-label="Qué cubre">{{ fee.cubre }}</td>
-            <td data-label="Rige desde" class="text-no-wrap">{{ fecha(fee.desde) }}</td>
-          </tr>
-        </tbody>
-      </VTable>
+      <IdCardFeesTable />
 
       <VCard class="note-card cu-surface pa-5 pa-md-6 mt-5" variant="flat">
         <div class="d-flex align-start">
@@ -110,6 +83,22 @@
         >
           <VIcon start size="small">mdi-check</VIcon>{{ caso }}
         </VChip>
+      </div>
+
+      <div class="cu-callout pa-4 pa-md-5 mt-6">
+        <h3 class="text-subtitle-1 font-weight-bold mb-1">¿Te falta el trámite?</h3>
+        <p class="note-text mb-3">
+          Cómo sacar la audiencia, qué llevar según tu caso, dónde se hace y cuántos años dura la
+          cédula nueva.
+        </p>
+        <VBtn
+          color="primary"
+          variant="flat"
+          class="cu-cta-btn"
+          :to="localePath(ID_CARD_RENEWAL_PATH)"
+        >
+          <VIcon start>mdi-calendar-check-outline</VIcon>Cómo renovar la cédula
+        </VBtn>
       </div>
     </section>
 
@@ -273,12 +262,14 @@ import {
   ID_CARD_DEADLINES,
   ID_CARD_DISCREPANCIES,
   ID_CARD_FAQ,
-  ID_CARD_FEES,
+  ID_CARD_RENEWAL_PATH,
   ID_CARD_SAME_AS_RENEWAL,
   ID_CARD_SOURCES,
   ID_CARD_UNPUBLISHED,
   ID_CARD_VERIFIED_AT,
   ID_CARD_WAIVERS,
+  idCardDate,
+  idCardPesos,
   recargoUrgente,
   sobreprecioPrimeraVez,
 } from '~/utils/idCard'
@@ -290,22 +281,15 @@ const renovacion = ID_CARD_BY_KEY['renovacion-comun']!
 const urgente = ID_CARD_BY_KEY['renovacion-urgente']!
 const primera = ID_CARD_BY_KEY['primera-comun']!
 
-const PESOS = new Intl.NumberFormat('es-UY', { minimumFractionDigits: 0 })
-const pesos = (amount: number) => `$${PESOS.format(amount)}`
+const pesos = idCardPesos
 
 /** «2» — sin decimales cuando la división da entera, que es justamente lo que cuenta la página. */
 const veces = recargoUrgente().toLocaleString('es-UY', { maximumFractionDigits: 1 })
 
-const FECHA = new Intl.DateTimeFormat('es-UY', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
-const fecha = (iso: string) => FECHA.format(new Date(`${iso}T00:00:00Z`))
-const verificado = fecha(ID_CARD_VERIFIED_AT)
+const verificado = idCardDate(ID_CARD_VERIFIED_AT)
 
 const RELATED = [
+  { to: ID_CARD_RENEWAL_PATH, label: 'Cómo renovar la cédula' },
   { to: '/cuanto-sale-el-pasaporte-uruguayo', label: 'Cuánto sale el pasaporte' },
   { to: '/mudarme-a-uruguay-residencia', label: 'Residencia en Uruguay' },
   { to: '/guias/cedula-uruguaya-para-argentinos', label: 'Cédula para argentinos (Mercosur)' },

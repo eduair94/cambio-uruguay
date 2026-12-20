@@ -274,6 +274,7 @@ const verificado = FECHA.format(new Date(`${PASSPORT_VERIFIED_AT}T00:00:00Z`))
 
 const RELATED = [
   { to: '/cuanto-sale-la-cedula-de-identidad-uruguaya', label: 'Cuánto sale la cédula' },
+  { to: '/renovar-cedula-de-identidad-uruguay', label: 'Cómo renovar la cédula' },
   { to: '/franquicia-viajero-uruguay', label: 'Franquicia de equipaje' },
   { to: '/declarar-dinero-en-efectivo-uruguay', label: 'Declarar efectivo en aduana' },
   { to: '/herramientas/calculadora-presupuesto-viaje', label: 'Presupuesto de viaje' },

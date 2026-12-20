@@ -318,6 +318,7 @@ const verificado = FECHA.format(new Date(`${PARTIDA_VERIFIED_AT}T00:00:00Z`))
 
 const RELATED = [
   { to: '/cuanto-sale-la-cedula-de-identidad-uruguaya', label: 'Cuánto sale la cédula' },
+  { to: '/renovar-cedula-de-identidad-uruguay', label: 'Sacar o renovar la cédula' },
   { to: '/cuanto-sale-el-pasaporte-uruguayo', label: 'Cuánto sale el pasaporte' },
   {
     to: '/certificado-de-antecedentes-judiciales-uruguay',
