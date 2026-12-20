@@ -56,6 +56,34 @@ export default defineEventHandler(async (event): Promise<BankosDiscountsResponse
     }
   }
 
+  // 30 min at the edge — matches the in-process catalog TTL; discounts change ~daily.
+  setResponseHeader(event, 'Cache-Control', 'public, max-age=300, s-maxage=1800')
+  return cachedDiscounts(cards.sort(), banks.sort(), montevideoToday())
+})
+
+/**
+ * La respuesta armada, por combinación de tarjetas y por día, cinco minutos (y se sirve vieja
+ * mientras se rearma). Aplanar el catálogo para dieciséis tarjetas y serializar ~5 MB costaba
+ * 60–250 ms de servidor en CADA visita (medido el 19/12/2026: 0,33 s el pedido vacío contra
+ * 0,39–0,58 s el real), y Cloudflare no cachea esta ruta. Va a la caché LRU de Nitro
+ * (`storage.cache`, acotada en bytes). Una respuesta sin locales no se guarda: si la fuente
+ * está caída, el próximo pedido vuelve a intentar.
+ */
+const cachedDiscounts = defineCachedFunction(buildDiscounts, {
+  name: 'bankos-discounts',
+  maxAge: 60 * 5,
+  swr: true,
+  staleMaxAge: 60 * 30,
+  getKey: (cards: string[], banks: string[], today: string) =>
+    `${cards.join(',')}|${banks.join(',')}|${today}`,
+  validate: (entry: { value?: BankosDiscountsResponse }) => Boolean(entry.value?.items?.length),
+})
+
+async function buildDiscounts(
+  cards: string[],
+  banks: string[],
+  today: string
+): Promise<BankosDiscountsResponse> {
   const { catalog, source, sources, products } = await getDiscountCatalog()
   const rows = cards.length
     ? flattenForCards(catalog.data, cards, { brandOnly: true })
@@ -64,9 +92,6 @@ export default defineEventHandler(async (event): Promise<BankosDiscountsResponse
   const items = rows.filter(row => !row.brandOnly)
   const brandOnly = rows.filter(row => row.brandOnly)
   const brandIds = new Set(rows.map(row => row.brandId))
-
-  // 30 min at the edge — matches the in-process catalog TTL; discounts change ~daily.
-  setResponseHeader(event, 'Cache-Control', 'public, max-age=300, s-maxage=1800')
 
   return {
     source,
@@ -81,6 +106,6 @@ export default defineEventHandler(async (event): Promise<BankosDiscountsResponse
     brandOnly,
     brandFacts: brandFactsFor(catalog.data, brandIds, banks),
     products: products.filter(product => banks.includes(product.bankId)),
-    today: montevideoToday(),
+    today,
   }
-})
+}
