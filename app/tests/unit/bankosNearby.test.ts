@@ -5,11 +5,18 @@
 // comparten prácticamente la misma coordenada — Punta Carretas tiene 78 dentro de 30 m.
 import { describe, expect, it } from 'vitest'
 import {
+  alertMessage,
+  benefitToday,
+  brandsToAlert,
   distanceLabel,
   distanceMeters,
+  markAlerted,
   nearbyBrands,
+  shouldRequery,
   verdictFor,
   NEARBY_RADII,
+  NEARBY_WATCH_MIN_INTERVAL_MS,
+  type NearbyBrand,
   type NearbyPoint,
 } from '../../utils/bankosNearby'
 
@@ -169,5 +176,84 @@ describe('distanceLabel', () => {
 describe('NEARBY_RADII', () => {
   it('arranca en 40 m, que es lo medido, y no en un kilómetro', () => {
     expect(NEARBY_RADII[0]).toBe(40)
+  })
+})
+
+describe('aviso mientras caminás', () => {
+  const fix = (m: number, at: number, accuracy = 10) => ({
+    lat: north(HERE.lat, m),
+    lng: HERE.lng,
+    accuracy,
+    at,
+  })
+  const later = NEARBY_WATCH_MIN_INTERVAL_MS + 1
+
+  it('consulta la primera lectura y después sólo al moverse 40 m', () => {
+    expect(shouldRequery(null, fix(0, 0, 900))).toBe(true)
+    expect(shouldRequery(fix(0, 0), fix(30, later))).toBe(false)
+    expect(shouldRequery(fix(0, 0), fix(45, later))).toBe(true)
+  })
+
+  it('no consulta por un salto del GPS ni dos veces seguidas', () => {
+    // La antena: 300 m de error no es haberse movido.
+    expect(shouldRequery(fix(0, 0), fix(200, later, 300))).toBe(false)
+    expect(shouldRequery(fix(0, 0), fix(200, NEARBY_WATCH_MIN_INTERVAL_MS - 1))).toBe(false)
+  })
+
+  const brand = (
+    brandId: string,
+    distanceM: number,
+    days: number[] | null = null,
+    withBenefit = true
+  ): NearbyBrand => ({
+    brandId,
+    name: brandId,
+    categories: [],
+    distanceM,
+    locations: 1,
+    yours: withBenefit
+      ? [
+          {
+            bankId: 'itau',
+            bankName: 'Itaú',
+            color: '#EC7000',
+            credit: null,
+            debit: '20% de descuento',
+            days,
+            kinds: ['debit'],
+          },
+        ]
+      : [],
+    others: withBenefit ? [] : [{ bankId: 'brou', bankName: 'BROU' }],
+  })
+
+  it('sólo avisa lo que descuenta hoy con tus tarjetas', () => {
+    expect(benefitToday(brand('a', 10), 3)).toBe(true)
+    expect(benefitToday(brand('a', 10, [3]), 3)).toBe(true)
+    expect(benefitToday(brand('a', 10, [6, 7]), 3)).toBe(false)
+    expect(benefitToday(brand('a', 10, null, false), 3)).toBe(false)
+  })
+
+  it('avisa una vez por marca y por día, la más cercana primero', () => {
+    const brands = [brand('lejos', 120), brand('cerca', 15), brand('ya', 5), brand('otro', 8, [7])]
+    const alerted = { ya: '2026-12-19', viejo: '2026-12-18' }
+    const toAlert = brandsToAlert(brands, alerted, '2026-12-19', 6)
+    expect(toAlert.map(b => b.brandId)).toEqual(['cerca', 'lejos'])
+    expect(markAlerted(alerted, ['cerca', 'lejos'], '2026-12-19')).toEqual({
+      ya: '2026-12-19',
+      cerca: '2026-12-19',
+      lejos: '2026-12-19',
+    })
+  })
+
+  it('arma el texto con la más cercana y cuántas más hay', () => {
+    expect(alertMessage([])).toBeNull()
+    expect(alertMessage([brand('Tienda', 15)])).toEqual({
+      title: 'Tenés descuento en Tienda, a 15 m',
+      body: 'Sí, con tu Itaú débito.',
+    })
+    expect(alertMessage([brand('Tienda', 15), brand('B', 40), brand('C', 90)])?.body).toBe(
+      'Sí, con tu Itaú débito. Y 2 comercios más cerca.'
+    )
   })
 })

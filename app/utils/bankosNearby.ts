@@ -167,3 +167,85 @@ export function distanceLabel(meters: number): string {
   if (meters < 1000) return `a ${Math.round(meters)} m`
   return `a ${(meters / 1000).toFixed(1).replace('.', ',')} km`
 }
+
+// ── Aviso mientras caminás ──────────────────────────────────────────────────────────────────────
+//
+// Con la página abierta y el aviso prendido, el teléfono sigue la posición y vuelve a consultar
+// cuando el visitante se movió lo suficiente como para que cambie qué comercios caen en el radio.
+// Avisa una sola vez por marca y por día: pasar dos veces por la puerta del mismo local no es
+// noticia. Sin la página abierta no hay aviso (eso necesitaría una app instalada), y se dice.
+
+/** Metros que hay que moverse para volver a consultar: el radio más chico, menos no cambia nada. */
+export const NEARBY_WATCH_STEP_M = NEARBY_RADII[0]
+/** Mínimo entre dos consultas aunque el GPS salte de un lado al otro. */
+export const NEARBY_WATCH_MIN_INTERVAL_MS = 15_000
+/** Una lectura peor que esto es la antena, no la vereda: no mueve la consulta. */
+export const NEARBY_WATCH_MAX_ACCURACY_M = 150
+/** El aviso se apaga solo después de este tiempo, por la batería. */
+export const NEARBY_WATCH_MAX_MS = 45 * 60_000
+
+export interface WatchFix {
+  lat: number
+  lng: number
+  /** Precisión de la lectura en metros, como la da el navegador. */
+  accuracy: number
+  /** Milisegundos (Date.now()). */
+  at: number
+}
+
+/**
+ * ¿Esta lectura justifica otra consulta? Sí la primera; después, sólo una lectura precisa, a
+ * `NEARBY_WATCH_STEP_M` o más de la última consultada y pasado el intervalo mínimo.
+ */
+export function shouldRequery(last: WatchFix | null, now: WatchFix): boolean {
+  if (!last) return true
+  if (now.accuracy > NEARBY_WATCH_MAX_ACCURACY_M) return false
+  if (now.at - last.at < NEARBY_WATCH_MIN_INTERVAL_MS) return false
+  return distanceMeters(last.lat, last.lng, now.lat, now.lng) >= NEARBY_WATCH_STEP_M
+}
+
+/** ¿Alguna de tus tarjetas descuenta acá HOY? `weekday` es ISO (1 = lunes … 7 = domingo). */
+export function benefitToday(brand: NearbyBrand, weekday: number): boolean {
+  return brand.yours.some(
+    y => Boolean(y.credit || y.debit) && (!y.days || !y.days.length || y.days.includes(weekday))
+  )
+}
+
+/**
+ * Las marcas que merecen aviso: descuento tuyo hoy y sin aviso anterior en el día.
+ * `alerted` es marca → día (AAAA-MM-DD) del último aviso. Ordenadas de la más cercana a la más lejana.
+ */
+export function brandsToAlert(
+  brands: NearbyBrand[],
+  alerted: Record<string, string>,
+  today: string,
+  weekday: number
+): NearbyBrand[] {
+  return brands
+    .filter(b => alerted[b.brandId] !== today && benefitToday(b, weekday))
+    .sort((a, b) => a.distanceM - b.distanceM)
+}
+
+/** Lo avisado hoy más lo nuevo; lo de otros días se olvida para que la lista no crezca sin fin. */
+export function markAlerted(
+  alerted: Record<string, string>,
+  brandIds: string[],
+  today: string
+): Record<string, string> {
+  const next: Record<string, string> = {}
+  for (const [id, day] of Object.entries(alerted)) if (day === today) next[id] = day
+  for (const id of brandIds) next[id] = today
+  return next
+}
+
+/** El texto del aviso: la marca más cercana con su distancia, y cuántas más hay. */
+export function alertMessage(brands: NearbyBrand[]): { title: string; body: string } | null {
+  const first = brands[0]
+  if (!first) return null
+  const title = `Tenés descuento en ${first.name}, ${distanceLabel(first.distanceM)}`
+  const rest = brands.length - 1
+  const body = rest
+    ? `${verdictFor(first)}. Y ${rest === 1 ? 'otro comercio' : `${rest} comercios más`} cerca.`
+    : `${verdictFor(first)}.`
+  return { title, body }
+}
