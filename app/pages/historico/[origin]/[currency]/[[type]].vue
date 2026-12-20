@@ -1081,8 +1081,10 @@ const {
       )
 
       if (result.error) {
+        // La API contesta 400 a una casa que no conoce («Invalid origin parameter»): esa URL no
+        // existe y es un 404, no una falla nuestra.
         throw createError({
-          statusCode: 500,
+          statusCode: result.error.status === 400 ? 404 : 503,
           statusMessage: result.error.message || 'Error loading evolution data',
         })
       }
@@ -1091,6 +1093,20 @@ const {
     }, 'Cargando datos históricos...')
   }
 )
+
+// El error se lanza DESPUÉS de un await del setup: Nuxt dibuja el aviso pero la respuesta salía
+// 200, con canonical a sí misma e `index, follow`. Search Console lo marcó soft 404
+// (/historico/cambio_vexel/eur, validación fallida el 12/12/2026), y /historico/<cualquier
+// cosa>/usd contestaba igual: la guarda de `validate` sólo mira la moneda. El estado va a mano,
+// como en /autos-usados-uruguay/precios/<modelo>.
+if (import.meta.server && error.value) {
+  const event = useRequestEvent()
+  if (event) {
+    const failure = error.value as { statusCode?: number } | null
+    setResponseStatus(event, failure?.statusCode === 404 ? 404 : 503)
+    useResponseHeader('cache-control').value = 'no-store, max-age=0'
+  }
+}
 
 // Watch for changes in the period query parameter
 watch(
