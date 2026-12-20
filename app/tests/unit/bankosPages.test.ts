@@ -18,6 +18,7 @@ import {
   BANKOS_BANK_PAGES,
   BANKOS_CATEGORY_PAGES,
   BANKOS_SHARED_FAQ,
+  bankosCategoryIcon,
   bankPageForBankId,
   bankPageSlugs,
   categoryPageForCategory,
@@ -303,5 +304,23 @@ describe('reduceBrands', () => {
     const out = reduceBrands(RAW, { bankIds: ['itau'] })
     expect(out.categories.map(c => c.category).sort()).toEqual(['Cafeterías', 'Mercados'])
     expect(out.categories.find(c => c.category === 'Mercados')!.locations).toBe(3)
+  })
+})
+
+describe('bankosCategoryIcon', () => {
+  it('uses the rubro page icon, so pins, chips, rows and the page agree', () => {
+    for (const page of BANKOS_CATEGORY_PAGES) {
+      expect(bankosCategoryIcon(page.category)).toBe(page.icon)
+    }
+  })
+  it('has an icon for «Otros», which has no page, and a generic one for anything else', () => {
+    expect(bankosCategoryIcon('Otros')).toBe('mdi-shape-outline')
+    expect(bankosCategoryIcon('Un rubro nuevo')).toBe('mdi-tag-outline')
+    expect(bankosCategoryIcon(undefined)).toBe('mdi-tag-outline')
+  })
+  it('only ever returns a plain MDI class name (it goes into the marker HTML)', () => {
+    for (const page of BANKOS_CATEGORY_PAGES) {
+      expect(bankosCategoryIcon(page.category)).toMatch(/^mdi-[a-z0-9-]+$/)
+    }
   })
 })

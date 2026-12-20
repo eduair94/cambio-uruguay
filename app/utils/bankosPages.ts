@@ -1041,3 +1041,18 @@ export function getCategoryPage(slug: string): BankosCategoryPage | undefined {
 export function categoryPageForCategory(category: string): BankosCategoryPage | undefined {
   return BANKOS_CATEGORY_PAGES.find(p => p.category === category)
 }
+
+/** «Otros» no tiene página (ver arriba) pero sí ícono; un rubro nuevo de la fuente, el genérico. */
+const OTHER_CATEGORY_ICON = 'mdi-shape-outline'
+const UNKNOWN_CATEGORY_ICON = 'mdi-tag-outline'
+
+/**
+ * El ícono MDI de un rubro, el MISMO en las fichas de rubro, los chips del mapa, los pines y las
+ * filas. Había dos tablas y ya decían cosas distintas en ocho de diecisiete rubros (una farmacia
+ * era una píldora en el mapa y un maletín en su página).
+ */
+export function bankosCategoryIcon(category: string | null | undefined): string {
+  if (!category) return UNKNOWN_CATEGORY_ICON
+  if (category === 'Otros') return OTHER_CATEGORY_ICON
+  return categoryPageForCategory(category)?.icon ?? UNKNOWN_CATEGORY_ICON
+}

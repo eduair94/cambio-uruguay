@@ -631,6 +631,13 @@
                       <!-- Name, rating and issuers on one line that wraps: the issuer chip used to sit
                        alone on a second line with the whole row's width free beside the name. -->
                       <v-list-item-title class="comercio-title d-flex align-center flex-wrap ga-1">
+                        <!-- El rubro de un vistazo, el mismo ícono que su pin y su chip. Decorativo:
+                             el resumen de la fila ya lo dice en palabras. -->
+                        <v-icon
+                          :icon="bankosCategoryIcon(item.categories[0])"
+                          size="small"
+                          class="comercio-rubro"
+                        />
                         <span class="comercio-name">{{ item.brandName }}</span>
                         <span
                           v-if="reviewsLabel(item)"
@@ -1129,7 +1136,7 @@ import {
   type BestBenefit,
   type ResolvedBenefit,
 } from '~/utils/bankosBenefit'
-import { BANKOS_CATEGORY_PAGES, bankPageForBankId } from '~/utils/bankosPages'
+import { BANKOS_CATEGORY_PAGES, bankPageForBankId, bankosCategoryIcon } from '~/utils/bankosPages'
 import {
   bayesianRating,
   endsLabel,
@@ -1726,25 +1733,6 @@ const sortItems = [
 ]
 /** Rubro chips with their count in the current card selection, biggest first. */
 const CATEGORY_CHIPS_FIRST = 7
-const CATEGORY_ICONS: Record<string, string> = {
-  Moda: 'mdi-hanger',
-  Restaurantes: 'mdi-silverware-fork-knife',
-  Mercados: 'mdi-cart-outline',
-  Farmacias: 'mdi-pill',
-  Hogar: 'mdi-sofa-outline',
-  Vehículos: 'mdi-car-outline',
-  Ópticas: 'mdi-glasses',
-  Cafeterías: 'mdi-coffee-outline',
-  Heladerías: 'mdi-ice-cream',
-  Deporte: 'mdi-basketball',
-  'Librerías y Papelerías': 'mdi-book-open-variant',
-  Tecnología: 'mdi-laptop',
-  Mascotas: 'mdi-paw',
-  Jugueterías: 'mdi-teddy-bear',
-  Viajes: 'mdi-airplane',
-  Cines: 'mdi-movie-open-outline',
-  Otros: 'mdi-shape-outline',
-}
 const showAllCategories = ref(false)
 const categoryChips = computed(() => {
   const counts = new Map<string, number>()
@@ -1756,7 +1744,7 @@ const categoryChips = computed(() => {
       title,
       value: title,
       count,
-      icon: CATEGORY_ICONS[title] ?? 'mdi-tag-outline',
+      icon: bankosCategoryIcon(title),
     }))
 })
 const visibleCategoryChips = computed(() => {
@@ -2152,6 +2140,9 @@ const mapBranches = computed(() =>
     source: 'bankos',
     // El número va en el pin: es lo que se compara, y un punto obliga a tocar cada uno.
     label: it.best?.label || undefined,
+    // Y el rubro, para distinguir un restaurante de una farmacia sin tocar el pin.
+    icon: bankosCategoryIcon(it.categories[0]),
+    iconLabel: it.categories[0] || undefined,
     _item: it,
   }))
 )
@@ -2691,6 +2682,9 @@ useHead(() => ({
 }
 .comercio-name {
   overflow-wrap: anywhere;
+}
+.comercio-rubro {
+  opacity: 0.72;
 }
 
 .brand-pill {

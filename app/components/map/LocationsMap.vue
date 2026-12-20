@@ -97,6 +97,14 @@ interface Branch {
    * every point to read it.
    */
   label?: string
+  /**
+   * An MDI icon class (`mdi-silverware-fork-knife`) drawn on the marker: what KIND of place it is,
+   * so a restaurant and a pharmacy differ before anyone taps. Anything that is not a plain
+   * `mdi-…` class name is ignored (it goes into the marker's HTML).
+   */
+  icon?: string
+  /** What the icon means, in words, for screen readers («Restaurantes»). */
+  iconLabel?: string
 }
 
 interface CashPoint {
@@ -413,17 +421,30 @@ const seenIds = new Set<string>()
  * centred in that box, so a pixel or two of error only moves its padding. The box is at least
  * `markerHitSize` tall for the finger.
  */
+const MDI_CLASS = /^mdi-[a-z0-9-]+$/
+/** The marker's icon class, or '' when there is none or it is not a plain MDI class name. */
+function markerIcon(b: Branch): string {
+  return b.icon && MDI_CLASS.test(b.icon) ? b.icon : ''
+}
+/** «Café del Centro, Restaurantes »: the place and its kind, read before the number. */
+function markerSrText(b: Branch): string {
+  return `${escapeHtml(b.name)}${b.iconLabel ? `, ${escapeHtml(b.iconLabel)}` : ''} `
+}
+
 function labelIcon(b: Branch, highlighted: boolean) {
   const text = b.label || ''
+  const icon = markerIcon(b)
   // Same class names as the dot (`casa-pin`, `casa-pin--selected`): tests and page code find a
   // marker by them whatever it looks like.
   const state = highlighted ? ' casa-pin--selected' : seenIds.has(b.id) ? ' casa-pin--seen' : ''
-  const width = Math.round(text.length * 7.5) + 20
+  // The icon is 14px plus 3px of air before the text.
+  const width = Math.round(text.length * 7.5) + 20 + (icon ? 17 : 0)
   const height = Math.max(28, props.markerHitSize)
+  const iconHtml = icon ? `<span class="mdi ${icon} map-pill__icon" aria-hidden="true"></span>` : ''
   return L.divIcon({
     className: `casa-pin casa-pin--label${state}`,
     // The place first, for whoever cannot see the map: «Pocitos $ 22.000», not a bare price.
-    html: `<span class="map-pill"><span class="d-sr-only">${escapeHtml(b.name)} </span><span class="map-pill__text">${escapeHtml(text)}</span></span>`,
+    html: `<span class="map-pill"><span class="d-sr-only">${markerSrText(b)}</span><span class="map-pill__text">${iconHtml}${escapeHtml(text)}</span></span>`,
     iconSize: [width, height],
     iconAnchor: [width / 2, height / 2],
   })
@@ -433,6 +454,18 @@ function pinIcon(b: Branch, highlighted: boolean) {
   if (b.label) return labelIcon(b, highlighted)
   const origin = b.origin
   const c = colorFor(origin)
+  const icon = markerIcon(b)
+  if (icon) {
+    // A dot with the place's kind inside, in the issuer's colour: 12px could not hold an icon.
+    const size = highlighted ? 30 : 24
+    const hitSize = Math.max(size, props.markerHitSize)
+    return L.divIcon({
+      className: highlighted ? 'casa-pin casa-pin--selected' : 'casa-pin',
+      html: `<span class="map-dot-icon" style="width:${hitSize}px;height:${hitSize}px"><span class="d-sr-only">${markerSrText(b)}</span><span class="map-dot-icon__disc" style="width:${size}px;height:${size}px;background:${c}"><span class="mdi ${icon}" aria-hidden="true"></span></span></span>`,
+      iconSize: [hitSize, hitSize],
+      iconAnchor: [hitSize / 2, hitSize / 2],
+    })
+  }
   const size = highlighted ? 18 : 12
   const hitSize = Math.max(size, props.markerHitSize)
   return L.divIcon({
@@ -1265,6 +1298,30 @@ watch(() => props.zoneMinZoom, syncZoneLayer)
     background-color 150ms ease-out,
     color 150ms ease-out,
     transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* The place's kind before the number, in the pill's own ink. */
+.locations-map :deep(.map-pill__icon) {
+  margin-inline-end: 3px;
+  font-size: 14px;
+  line-height: 1;
+  vertical-align: -1px;
+  opacity: 0.8;
+}
+.locations-map :deep(.map-dot-icon) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.locations-map :deep(.map-dot-icon__disc) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1;
 }
 .locations-map :deep(.casa-pin--label:hover .map-pill__text) {
   transform: scale(1.06);
