@@ -76,20 +76,15 @@
         />
       </div>
       <div>
-        <!-- Este es EL control de la pantalla: sin tarjetas elegidas no hay mapa. Iba como chips
-             sin rol ni estado, o sea invisible para un lector y sin forma de saber cuáles están
-             puestas. `aria-pressed` y no `role="switch"`: es lo que ya usan otras ocho páginas del
-             sitio (mejores-bancos-uruguay, mejores-prestamos-uruguay, ChairFilterPanel) y meter un
-             segundo idioma de interruptor en el mismo lugar sólo confunde.
+        <!-- Este es EL control de la pantalla: sin tarjetas elegidas no hay mapa. Cada tarjeta es
+             un botón que alterna (`aria-pressed`, lo que ya usan otras ocho páginas del sitio:
+             mejores-bancos-uruguay, mejores-prestamos-uruguay, ChairFilterPanel) con una casilla
+             que dice si está puesta: el estado se lee sin depender del color.
 
-             `role="button"` es obligatorio, no decorativo: Vuetify renderiza el chip como un
-             <span> con tabindex y sin rol, y `aria-pressed` sobre algo que no es un botón es ARIA
-             inválido — un lector lo ignora y axe lo marca. Verificado en el HTML servido antes de
-             agregarlo (`pressed()` arma rol, estado y aspecto de todos los chips que alternan).
-
-             El teclado lo pone VChip: con Enter o Espacio dispara `click`. Un `@keydown` propio
-             encima alternaba DOS veces por tecla y la tarjeta quedaba como estaba (medido en
-             producción el 19/12/2026: ninguna tarjeta ni rubro se podía elegir sin mouse). -->
+             Es un VBtn, o sea un <button> de verdad: Enter y Espacio alternan una vez. Como chip
+             (un <span> con tabindex) un `@keydown` propio alternaba DOS veces por tecla y la
+             tarjeta quedaba como estaba (medido en producción el 19/12/2026: ninguna tarjeta se
+             podía elegir sin mouse). -->
         <!-- In full screen this block moves into the «Tarjetas» sheet over the map (the same
              elements, so state and focus survive) and comes back when the sheet closes. `to`
              changes together with `disabled` on purpose: Vue resolves a Teleport target once, at
@@ -101,34 +96,40 @@
           :disabled="fsSheet !== 'cards'"
         >
           <div class="card-picker">
+            <!-- Una ficha por emisor (el patrón «choicebox»: relleno suave, y tinte con borde de
+                 acento cuando tiene alguna tarjeta puesta, así se ve de un vistazo cuáles están
+                 elegidos). En teléfono van una debajo de otra; desde 600 px llenan el ancho en
+                 una grilla. Eran diez filas apiladas que usaban ~500 px de un panel de 1.400
+                 (pedido del dueño, 19/12/2026). -->
             <div
               v-for="(bank, i) in banks"
               :key="bank.id"
-              class="mb-2"
+              class="bank-tile"
+              :class="{ 'bank-tile--on': selectedBankIds.includes(bank.id) }"
               :data-tour="i === 0 ? 'cards' : undefined"
             >
-              <!-- Two columns: the issuer, and its cards wrapping inside their own column. At 320 px
-               a second card used to drop under the bank's name. -->
               <div class="bank-row" role="group" :aria-label="`Tarjetas de ${bank.name}`">
-                <span class="bank-row__name text-caption font-weight-medium">
+                <span class="bank-row__name">
                   <span class="bank-dot" :style="{ background: bank.color }" aria-hidden="true" />
                   {{ bank.name }}
                 </span>
                 <span class="bank-row__cards">
-                  <v-chip
+                  <v-btn
                     v-for="card in cardsByBank[bank.id]"
                     :key="card.id"
+                    variant="text"
                     size="small"
-                    class="card-chip"
-                    v-bind="pressed(selected.has(card.id))"
+                    class="card-choice text-none"
+                    :class="{ 'card-choice--on': selected.has(card.id) }"
+                    :prepend-icon="
+                      selected.has(card.id) ? 'mdi-checkbox-marked' : 'mdi-checkbox-blank-outline'
+                    "
+                    :aria-pressed="selected.has(card.id)"
                     :aria-label="`${bank.name} ${cardKindLabel(bank, card)}`"
                     @click="toggleCard(card.id)"
                   >
-                    <v-icon start size="x-small" aria-hidden="true">{{
-                      card.type === 'credit' ? 'mdi-credit-card' : 'mdi-card-bulleted-outline'
-                    }}</v-icon>
                     {{ cardKindLabel(bank, card) }}
-                  </v-chip>
+                  </v-btn>
                 </span>
                 <!-- Cuál tiene, sólo en los emisores cuyo beneficio cambia con el producto. Sin
                      elegir, la lista muestra el techo («hasta 25%») en vez de su número. A pedido
@@ -1165,7 +1166,7 @@ const selected = computed(() => new Set(cardsStore.cards))
 const selectedBankIds = computed(() => bankIdsForCards(cardsStore.cards))
 
 /**
- * Rol, estado y aspecto de un chip que alterna (tarjeta, producto, rubro, filtro rápido).
+ * Rol, estado y aspecto de un chip que alterna (producto, rubro, filtro rápido).
  * El teclado no va acá: VChip ya dispara `click` con Enter y Espacio.
  */
 function pressed(active: boolean) {
@@ -1177,8 +1178,14 @@ function pressed(active: boolean) {
   }
 }
 
-/** El selector: abierto mientras se elige, plegado cuando las tarjetas ya están guardadas. */
+/**
+ * El selector: abierto mientras se elige, plegado cuando las tarjetas ya están guardadas. Sólo
+ * bajo 960 px: en escritorio la grilla de fichas mide dos o tres renglones y no tapa nada.
+ */
 const pickerOpen = ref(true)
+function foldPicker() {
+  if (!display.mdAndUp.value) pickerOpen.value = false
+}
 /** Las opciones de producto («Platinum», «Infinite»…), a pedido. */
 const productsOpen = ref(false)
 
@@ -1194,7 +1201,7 @@ function selectAll() {
 /** El botón de la guía: todas las tarjetas y directo a los comercios. */
 function selectAllAndShow() {
   selectAll()
-  pickerOpen.value = false
+  foldPicker()
 }
 function clearAll() {
   cardsStore.clear()
@@ -1400,7 +1407,7 @@ function scrollToResults() {
 }
 /** «Ver N comercios»: quien lo toca terminó de elegir. */
 async function closePickerAndShowResults() {
-  pickerOpen.value = false
+  foldPicker()
   await nextTick()
   scrollToResults()
 }
@@ -1414,7 +1421,7 @@ onMounted(() => {
   const q = String(route.query.banco || '').toLowerCase()
   if (q && BANKOS_BANKS.some(b => b.id === q)) selectBank(q, bankosTypeFromQuery(route.query.tipo))
   // Quien vuelve con tarjetas guardadas (o entra por un enlace con banco) viene a ver comercios.
-  if (cardsStore.cards.length) pickerOpen.value = false
+  if (cardsStore.cards.length) foldPicker()
   // ?categoria=Farmacias — the analysis page links straight to a rubro. Applied verbatim: the
   // select only offers categories the loaded data actually has, so an unknown value would
   // silently show nothing; `pendingCategory` waits for the data and clears itself if it never
@@ -2319,38 +2326,96 @@ useHead(() => ({
     overflow-y: auto;
   }
 }
+.card-picker {
+  display: grid;
+  gap: var(--cu-space-2);
+}
+/* La ficha del emisor. El borde existe siempre (transparente) para que marcarla no mueva nada. */
+.bank-tile {
+  padding: var(--cu-space-2) var(--cu-space-3) var(--cu-space-1);
+  border: 1px solid transparent;
+  border-radius: var(--cu-radius-md);
+  background: var(--cu-panel-fill);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+.bank-tile--on {
+  border-color: rgb(var(--v-theme-primary));
+  background: rgba(var(--v-theme-primary), 0.08);
+}
 .bank-row {
   display: grid;
-  grid-template-columns: minmax(84px, 7.5rem) minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-}
-/* A 360 px «Débito» y «Crédito» (154 px los dos) no entraban al lado de un nombre de 120 px y
-   cada banco ocupaba dos renglones de 44 px: con 100 px para el nombre entran. */
-@media (max-width: 399.98px) {
-  .bank-row {
-    grid-template-columns: minmax(84px, 6.25rem) minmax(0, 1fr);
-  }
 }
 .bank-row__name {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--cu-space-2);
   min-width: 0;
+  font-size: var(--cu-font-list);
+  font-weight: 600;
 }
+/* Las casillas arrancan en la línea del punto del emisor: se corre el aire del botón. */
 .bank-row__cards {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 0 var(--cu-space-1);
+  margin-inline-start: calc(-1 * var(--cu-space-2));
 }
-/* Bajo las tarjetas del emisor, a todo el ancho: cinco productos no entran al lado del nombre. */
+/* 44 px de alto en teléfono para el objetivo táctil (WCAG 2.5.5): es el control que hay que tocar
+   dieciséis veces. `size="small"` se conserva por el aire lateral; la letra es la del listado. */
+.card-choice {
+  height: auto;
+  min-height: 44px;
+  padding-inline: var(--cu-space-2);
+  font-size: var(--cu-font-list);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.card-choice :deep(.v-btn__prepend) {
+  margin-inline: 0 6px;
+}
+.card-choice :deep(.v-icon) {
+  font-size: 1.25rem;
+  opacity: 0.7;
+}
+.card-choice--on :deep(.v-icon) {
+  color: rgb(var(--v-theme-primary));
+  opacity: 1;
+}
+/* Desde 600 px, la grilla. 15rem es lo que piden «Débito» + «Crédito» con el aire de la ficha. */
+@media (min-width: 600px) {
+  .card-picker {
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: var(--cu-space-3);
+  }
+  .bank-tile {
+    padding: var(--cu-space-3);
+  }
+  .bank-row {
+    gap: var(--cu-space-1);
+  }
+  .card-choice {
+    min-height: 36px;
+  }
+  /* «Elegir mi tarjeta exacta»: debajo de la grilla, no en una celda. */
+  .card-picker > .v-btn {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  /* «Ver N comercios» no necesita 1.400 px de ancho. */
+  .selector-actions :deep(.v-btn--block) {
+    min-width: 20rem;
+    justify-self: start;
+  }
+}
+/* El producto exacto, bajo las tarjetas del emisor y dentro de su ficha. */
 .bank-row__product {
-  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding-block-end: 4px;
+  gap: var(--cu-space-2);
+  padding-block: var(--cu-space-1);
 }
 .ranked-panel__title {
   display: flex;
@@ -2480,13 +2545,6 @@ useHead(() => ({
 .bank-card__fichas a:hover,
 .bank-card__fichas a:focus-visible {
   text-decoration: var(--cu-link-hover, underline);
-}
-
-/* 44 px de alto para el objetivo táctil. A 26 px ya cumplía WCAG 2.5.8 (AA, 24 px); esto es
-   2.5.5 (AAA) y sobre todo comodidad real: es el control que hay que tocar dieciséis veces.
-   `size="small"` se conserva para no agrandar la tipografía. */
-.card-chip {
-  min-height: 44px;
 }
 
 /* «Ver en el mapa» lands on the controls, clear of the sticky app bar. */

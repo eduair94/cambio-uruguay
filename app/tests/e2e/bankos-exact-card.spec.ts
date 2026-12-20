@@ -244,8 +244,8 @@ test('the picker starts folded with saved cards, and a card toggles from the key
   if (SHOTS)
     await page.screenshot({ path: test.info().outputPath('picker-folded-phone-light.png') })
 
-  // Una tecla, un cambio. Con un `@keydown` propio encima del de VChip cada tecla alternaba dos
-  // veces y la tarjeta quedaba como estaba: no se podía elegir sin mouse.
+  // Una tecla, un cambio. Como chip con un `@keydown` propio cada tecla alternaba dos veces y la
+  // tarjeta quedaba como estaba: no se podía elegir sin mouse.
   await picker.click()
   const debit = page.getByRole('button', { name: 'Scotiabank Débito', exact: true })
   await expect(debit).toHaveAttribute('aria-pressed', 'false')
@@ -260,3 +260,34 @@ test('the picker starts folded with saved cards, and a card toggles from the key
   await page.getByRole('button', { name: /^Ver \d+ comercios$/ }).click()
   await expect(picker).toHaveAttribute('aria-expanded', 'false')
 })
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`desktop ${theme}: one tile per issuer in a grid, the chosen one marked`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await open(page, theme)
+
+    // En escritorio el selector no se pliega: la grilla mide dos o tres renglones.
+    await expect(page.locator('.cards-panel .v-expansion-panel-title')).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    )
+    // Las fichas llenan el ancho: las dos primeras comparten renglón.
+    const tiles = page.locator('.card-picker .bank-tile')
+    const [first, second] = [await tiles.nth(0).boundingBox(), await tiles.nth(1).boundingBox()]
+    expect(first && second && Math.abs(first.y - second.y) < 1 && second.x > first.x).toBe(true)
+
+    // La ficha del emisor con una tarjeta puesta se marca, y deja de marcarse al sacarla.
+    const scotiabank = page.getByRole('group', { name: 'Tarjetas de Scotiabank' })
+    const tile = page.locator('.bank-tile', { has: scotiabank })
+    await expect(tile).toHaveClass(/bank-tile--on/)
+    await expect(page.locator('.card-picker .bank-tile--on')).toHaveCount(1)
+    if (SHOTS) {
+      await page.locator('.cards-panel').scrollIntoViewIfNeeded()
+      await page.screenshot({ path: test.info().outputPath(`picker-desktop-${theme}.png`) })
+    }
+    await scotiabank.getByRole('button', { name: 'Scotiabank Crédito', exact: true }).click()
+    await expect(page.locator('.card-picker .bank-tile--on')).toHaveCount(0)
+  })
+}
