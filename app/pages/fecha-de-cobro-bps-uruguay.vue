@@ -19,6 +19,8 @@
       reglas que no cambian de un mes al otro.
     </p>
 
+    <OwnVideoHook page="/fecha-de-cobro-bps-uruguay" class="mb-6" />
+
     <!-- El calendario del mes, y el del mes que viene apenas está cargado -->
     <section class="mb-6" data-testid="bps-calendario">
       <template v-if="calendars.length">
