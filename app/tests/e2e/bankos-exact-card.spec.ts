@@ -315,6 +315,8 @@ for (const theme of ['light', 'dark'] as const) {
         return content.getBoundingClientRect().top - header.getBoundingClientRect().bottom
       }, sheet.first)
       expect(gap).toBeGreaterThanOrEqual(12)
+      // La hoja sube con una transición: la captura, cuando terminó.
+      if (SHOTS) await page.waitForTimeout(400)
       if (SHOTS)
         await page.screenshot({ path: test.info().outputPath(`sheet-${sheet.shot}-${theme}.png`) })
       await page.getByRole('button', { name: 'Volver al mapa' }).click()
@@ -346,13 +348,19 @@ test('the guide stays while the first card is ticked, so the page does not jump'
   await expect(guide).toBeVisible({ timeout: 60_000 })
   const choice = page.getByRole('button', { name: 'Scotiabank Crédito' })
   await choice.scrollIntoViewIfNeeded()
-  const before = await choice.boundingBox()
-  await choice.click()
+  // Se mide dentro de la página y con un clic directo: el de Playwright vuelve a hacer scroll si
+  // algo se acomodó, y una página que todavía carga corre el botón sin que la guía tenga la culpa.
+  await page.waitForTimeout(1500)
+  const moved = await choice.evaluate(async el => {
+    const top = el.getBoundingClientRect().top
+    ;(el as HTMLElement).click()
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    return Math.abs(el.getBoundingClientRect().top - top)
+  })
   await expect(choice).toHaveAttribute('aria-pressed', 'true')
   // La guía estaba atada a «no hay tarjetas» y el primer clic la borraba por encima del dedo.
   await expect(guide).toBeVisible()
-  const after = await choice.boundingBox()
-  expect(Math.abs((after?.y ?? 0) - (before?.y ?? 0))).toBeLessThan(2)
+  expect(moved).toBeLessThan(2)
   // Se va cuando la persona sale del selector a ver los comercios.
   await page.getByRole('button', { name: /^Ver \d+ comercio/ }).click()
   await expect(guide).toHaveCount(0)
