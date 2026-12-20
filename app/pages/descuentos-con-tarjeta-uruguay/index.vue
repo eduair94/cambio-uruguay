@@ -602,7 +602,7 @@
                 <!-- `v-memo`: mover el mapa cambia qué filas hay, no cómo se ve cada una. Sin él, cada
                      `moveend` volvía a dibujar las 60 filas enteras (cada una cierra sobre su `item`,
                      así que Vue no puede saltearlas) y era la mayor parte de la tarea larga que
-                     quedaba al soltar el mapa. La lista de dependencias es TODO lo que leen las
+                     quedaba al soltar el mapa. La lista de dependencias es todo lo que leen las
                      funciones de la fila: el aviso, su resaltado y su estrella, lo que llega tarde
                      (resúmenes y topes de los bancos) y el día; cambiar de idioma monta otra página. Una función nueva en la
                      fila que lea otro estado tiene que sumarlo acá. -->
