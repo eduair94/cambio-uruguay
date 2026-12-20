@@ -604,6 +604,7 @@
             :headers="headers"
             :items="tableData"
             :search="search"
+            :custom-filter="historyTableFilter"
             :items-per-page="25"
             :items-per-page-options="[
               { value: 10, title: '10' },
@@ -732,6 +733,7 @@ import { accessForRate, latestRowsByType } from '~/utils/casaHowItWorks'
 import { requiresAccount } from '~/utils/exchangeChannel'
 import { historyDetailMessages } from '~/utils/historyDetailMessages'
 import { readSavedPeriod, writeSavedPeriod } from '~/utils/periodStorage'
+import { historyRowMatches } from '~/utils/historySearch'
 import { computePageRecords, sanitizeSeries } from '~/utils/rateStats'
 import {
   ALL_MONTHS,
@@ -895,6 +897,13 @@ const requestAIAnalysis = async () => {
 // Reactive state
 const chartType = ref('line')
 const search = ref('')
+/**
+ * VDataTable compara la búsqueda contra la fecha ISO y el número con punto, no contra lo que
+ * muestra la tabla: «19/12/2026» o «41,05» no encontraban nada. Lo llama una vez por columna;
+ * decide la fila entera (utils/historySearch.ts).
+ */
+const historyTableFilter = (_value: unknown, query: string, item?: { raw?: unknown }) =>
+  historyRowMatches((item?.raw ?? {}) as Record<string, unknown>, query)
 const selectedPeriod = ref(parsePeriod(route.query.period) ?? DEFAULT_MONTHS)
 
 // Phase 3: inline move markers + attribution, gated to currencies the
