@@ -18,12 +18,20 @@
 //   --dry-run          cosecha y clasifica, imprime, no escribe
 //   --no-serp          saltea la etapa del SERP (la única que sale a Google)
 //   --serp-budget=N    cuántos candidatos se clasifican mirando el SERP (25 por defecto)
+//   --paid-serp        con --dry-run: usa igual el proveedor pago (una prueba no gasta si no se pide)
+//   --force            corre aunque la cola guardada haya pagado su SERP hace menos de 5 días
+//
+// EL SERP ES PAGO cuando hay credencial de DataForSEO (`classes/demand/dataforseo.ts`, autorizado
+// por el dueño el 20/12/2026). Tres frenos, porque pm2 lanza el job apenas lo registra o lo recrea
+// y cada consulta descuenta saldo: tope de 40 consultas por corrida, una corrida de prueba no
+// paga, y si la cola guardada ya pagó su SERP hace menos de 5 días la corrida no hace nada.
 import "./sentry_job";
 import "dotenv/config";
 
 import { appDbConfigured } from "./classes/appdb";
+import { paidSerpConfigured, paidSerpRanRecently } from "./classes/demand/dataforseo";
 import { refreshDemandQueue } from "./classes/demand/refresh";
-import { queueWouldRegress, saveDemandQueue } from "./classes/demand/store";
+import { loadDemandQueue, queueWouldRegress, saveDemandQueue } from "./classes/demand/store";
 import { notifyAdmin } from "./classes/notify";
 
 function flagValue(name: string): number | undefined {
@@ -45,8 +53,25 @@ async function main(): Promise<void> {
   }
 
   try {
+    const skipSerp = process.argv.includes("--no-serp");
+    if (
+      !dryRun &&
+      !skipSerp &&
+      !process.argv.includes("--force") &&
+      paidSerpConfigured() &&
+      paidSerpRanRecently(await loadDemandQueue())
+    ) {
+      console.log(
+        "[demand] la cola guardada ya pagó su SERP hace menos de 5 días: no se vuelve a pedir " +
+          "(--force para correr igual)"
+      );
+      process.exit(0);
+      return;
+    }
+
     const queue = await refreshDemandQueue({
-      skipSerp: process.argv.includes("--no-serp"),
+      skipSerp,
+      skipPaidSerp: dryRun && !process.argv.includes("--paid-serp"),
       serpBudget: flagValue("serp-budget"),
     });
 

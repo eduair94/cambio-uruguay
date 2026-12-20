@@ -79,6 +79,9 @@ dolarahora_refresh_token
 /brevo_api_key.*
 /feedback_reply_copy
 /feedback_reply_copy.*
+# Credential of the paid results-page provider of the demand queue (written by deploy-backend.sh from CI)
+/dataforseo_auth
+/dataforseo_auth.*
 # Recipients of the monthly creator report (written by deploy-backend.sh from CI, docs/app/CREATOR_REPORT.md)
 /creator_report.json
 /creator_report.json.*

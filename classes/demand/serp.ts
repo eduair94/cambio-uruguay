@@ -1,31 +1,22 @@
 // Cómo se ve el SERP uruguayo de una consulta, para decidir si vale la pena escribirla.
 //
-// Usa el servidor de búsqueda que ya corre en el VPS (`google_search_server`, pm2, :5112). Es
-// interno: sólo responde desde la propia máquina, que es donde corre este job. Si no está, la
-// evaluación conserva una categoría de fallo y el candidato queda sin clasificar — la cola sin
-// clasificar sigue sirviendo, sólo hay que mirarla a mano.
+// Dos proveedores. Con credencial de DataForSEO (`./dataforseo`, pago, autorizado por el dueño el
+// 20/12/2026) se usa ése; sin ella, el servidor de búsqueda que corre en el VPS
+// (`google_search_server`, pm2, :5112), interno: sólo responde desde la propia máquina, que es
+// donde corre este job. Si el proveedor falla, la evaluación conserva una categoría de fallo y el
+// candidato queda sin clasificar — la cola sin clasificar sigue sirviendo, sólo hay que mirarla a
+// mano.
 import axios from "axios";
 import { assessSerp, type SerpAssessment, type SerpFailure } from "./classify";
+import { dataForSeoAuth, probePaidSerp } from "./dataforseo";
+import { failureOf } from "./serpFailure";
 
 const BASE = process.env.SERP_SERVER_URL || "http://127.0.0.1:5112/google/";
 
+/** `costUsd` sólo viene del proveedor pago: lo que esa consulta descontó del saldo. */
 export type SerpProbe =
-  | { status: "classified"; assessment: SerpAssessment }
-  | SerpFailure;
-
-function failureOf(error: unknown): SerpFailure {
-  if (axios.isAxiosError(error)) {
-    const status = error.response?.status;
-    if (Number.isInteger(status) && status! >= 100 && status! <= 599) {
-      return { status: "failed", reason: "http", httpStatus: status };
-    }
-    if (error.code === "ECONNABORTED" || error.code === "ETIMEDOUT") {
-      return { status: "failed", reason: "timeout" };
-    }
-    if (error.request && !error.response) return { status: "failed", reason: "network" };
-  }
-  return { status: "failed", reason: "unexpected" };
-}
+  | { status: "classified"; assessment: SerpAssessment; costUsd?: number }
+  | (SerpFailure & { costUsd?: number });
 
 function resultDomain(value: unknown): string | null {
   if (typeof value !== "string") return null;
@@ -48,7 +39,18 @@ function resultDomain(value: unknown): string | null {
 // 12 s y no 25: son 25 sondas en serie, así que el tiempo máximo de la etapa es el timeout por
 // veinticinco. Con 25 s la etapa podía tardar once minutos, y una consulta que tarda más de doce
 // segundos casi siempre termina fallando igual.
-export async function probeSerp(query: string, timeoutMs = 12000): Promise<SerpProbe> {
+//
+// `paidAuth`: la credencial del proveedor pago; `null` lo saltea (una corrida de prueba no gasta).
+export async function probeSerp(
+  query: string,
+  timeoutMs?: number,
+  paidAuth: string | null = dataForSeoAuth()
+): Promise<SerpProbe> {
+  if (paidAuth) return probePaidSerp(query, paidAuth, timeoutMs);
+  return probeLocalSerp(query, timeoutMs);
+}
+
+async function probeLocalSerp(query: string, timeoutMs = 12000): Promise<SerpProbe> {
   try {
     const res = await axios.get(BASE, {
       params: { query, gl: "uy", lr: "lang_es", num: 8 },

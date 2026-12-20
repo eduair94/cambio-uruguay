@@ -11,6 +11,7 @@ import { buildQueue, isUruguayan, type Candidate, type ScoredCandidate, type Ser
 import { coverageOf } from "./coverage";
 import { buildSeeds, harvest, type Suggestion } from "./harvest";
 import { loadKnownQueries } from "./known";
+import { PAID_SERP_MAX_PER_RUN, paidSerpConfigured } from "./dataforseo";
 import { probeSerp } from "./serp";
 
 /** Cuántos candidatos llegan a la etapa del SERP. Es la única parte que cuesta. */
@@ -29,6 +30,10 @@ export interface SerpRun {
   failures: Partial<Record<SerpFailureReason, number>>;
   httpStatuses: Record<string, number>;
   notAttempted: { budget: number; disabled: number };
+  /** Quién contestó: el proveedor pago o el servidor propio. Ausente en corridas viejas. */
+  provider?: "dataforseo" | "local";
+  /** Lo que la etapa descontó del saldo prepago. Sólo con el proveedor pago. */
+  costUsd?: number;
 }
 
 export interface DemandQueue {
@@ -97,6 +102,8 @@ export interface RefreshOptions {
   serpBudget?: number;
   /** Para los tests: saltea la red. */
   skipSerp?: boolean;
+  /** Una corrida de prueba no gasta saldo: usa el servidor propio aunque haya credencial. */
+  skipPaidSerp?: boolean;
 }
 
 export async function refreshDemandQueue(options: RefreshOptions = {}): Promise<DemandQueue> {
@@ -182,9 +189,12 @@ export async function refreshDemandQueue(options: RefreshOptions = {}): Promise<
   // Los mejores por hueco y frecuencia van al SERP, que es la etapa cara. Los que no entran en el
   // presupuesto igual llegan a la cola, sin clasificar y con menos puntaje: ver `scoreCandidate`.
   const requestedBudget = options.serpBudget ?? SERP_BUDGET;
-  const budget = Number.isFinite(requestedBudget)
+  const paid = !options.skipSerp && !options.skipPaidSerp && paidSerpConfigured();
+  const asked = Number.isFinite(requestedBudget)
     ? Math.max(0, Math.floor(requestedBudget))
     : SERP_BUDGET;
+  // Con el proveedor pago el tope no lo decide un flag: cada consulta descuenta saldo.
+  const budget = paid ? Math.min(asked, PAID_SERP_MAX_PER_RUN) : asked;
   const promise = (c: Candidate) => (1 - c.coverage) * Math.max(0, 10 - c.rank);
   const shortlist = candidates
     .slice()
@@ -200,6 +210,7 @@ export async function refreshDemandQueue(options: RefreshOptions = {}): Promise<
     failures: {},
     httpStatuses: {},
     notAttempted: { budget: 0, disabled: 0 },
+    provider: paid ? "dataforseo" : "local",
   };
   for (const c of candidates) {
     c.serpCheck = { status: "not-attempted", reason: options.skipSerp ? "disabled" : "budget" };
@@ -208,13 +219,20 @@ export async function refreshDemandQueue(options: RefreshOptions = {}): Promise<
   if (!options.skipSerp) {
     for (const c of shortlist) {
       serpRun.attempted++;
-      const probe = await probeSerp(c.query);
+      const probe = options.skipPaidSerp
+        ? await probeSerp(c.query, undefined, null)
+        : await probeSerp(c.query);
+      if (probe.costUsd) serpRun.costUsd = Number(((serpRun.costUsd ?? 0) + probe.costUsd).toFixed(4));
       if (probe.status === "classified") {
         c.serp = probe.assessment;
         c.serpCheck = { status: "classified" };
         probed++;
       } else {
-        c.serpCheck = probe;
+        // Sin `costUsd`: el costo es de la corrida, no del candidato.
+        c.serpCheck =
+          probe.httpStatus === undefined
+            ? { status: "failed", reason: probe.reason }
+            : { status: "failed", reason: probe.reason, httpStatus: probe.httpStatus };
         serpRun.failures[probe.reason] = (serpRun.failures[probe.reason] ?? 0) + 1;
         if (probe.reason === "http" && probe.httpStatus !== undefined) {
           const status = String(probe.httpStatus);

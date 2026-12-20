@@ -58,6 +58,7 @@ const KEEP = new Set([
   "dolarahora_refresh_token",
   "brevo_api_key",
   "feedback_reply_copy",
+  "dataforseo_auth",
   "creator_report.json",
   "ml-cookies.json",
   "infocasas-cookies.json",

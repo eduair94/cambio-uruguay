@@ -6,12 +6,24 @@ const deps = vi.hoisted(() => ({
   save: vi.fn(),
   regress: vi.fn(),
   notify: vi.fn(),
+  load: vi.fn(),
+  paid: vi.fn(),
+  recent: vi.fn(),
 }));
 
 vi.mock("dotenv/config", () => ({}));
 vi.mock("../../classes/appdb", () => ({ appDbConfigured: deps.configured }));
 vi.mock("../../classes/demand/refresh", () => ({ refreshDemandQueue: deps.refresh }));
-vi.mock("../../classes/demand/store", () => ({ saveDemandQueue: deps.save, queueWouldRegress: deps.regress }));
+vi.mock("../../classes/demand/store", () => ({
+  saveDemandQueue: deps.save,
+  queueWouldRegress: deps.regress,
+  loadDemandQueue: deps.load,
+}));
+// La regla de los 5 días se prueba en dataforseo.test.ts; acá sólo qué hace el job con su veredicto.
+vi.mock("../../classes/demand/dataforseo", () => ({
+  paidSerpConfigured: deps.paid,
+  paidSerpRanRecently: deps.recent,
+}));
 vi.mock("../../classes/notify", () => ({ notifyAdmin: deps.notify }));
 
 const SENTINEL = "private-demand-query-and-response-sentinel";
@@ -28,6 +40,9 @@ beforeEach(() => {
   deps.regress.mockResolvedValue(false);
   deps.configured.mockReturnValue(true);
   deps.save.mockResolvedValue(undefined);
+  deps.load.mockResolvedValue(null);
+  deps.paid.mockReturnValue(false);
+  deps.recent.mockReturnValue(false);
 });
 
 afterEach(() => {
@@ -74,5 +89,36 @@ describe("salida del job de demanda (dependencias simuladas)", () => {
     expect(console.error).toHaveBeenCalled();
     expect(output()).not.toContain(SENTINEL);
     expect(deps.refresh).not.toHaveBeenCalled();
+  });
+
+  it("con proveedor pago, una cola que ya pagó su SERP esta semana no se vuelve a pedir", async () => {
+    const stored = { serpRun: { provider: "dataforseo", attempted: 25 } };
+    deps.paid.mockReturnValue(true);
+    deps.load.mockResolvedValue(stored);
+    deps.recent.mockReturnValue(true);
+    await import("../../sync_search_demand");
+    await vi.waitFor(() => expect(process.exit).toHaveBeenCalledWith(0));
+    expect(deps.recent).toHaveBeenCalledWith(stored);
+    expect(deps.refresh).not.toHaveBeenCalled();
+    expect(deps.save).not.toHaveBeenCalled();
+  });
+
+  it("con proveedor pago y una cola vieja, la corrida semanal paga su SERP", async () => {
+    deps.paid.mockReturnValue(true);
+    deps.refresh.mockResolvedValue({ key: "demand_queue", asOf: "2026-12-27", harvested: 0, local: 0, inScope: 0, probed: 0, items: [] });
+    await import("../../sync_search_demand");
+    await vi.waitFor(() => expect(deps.refresh).toHaveBeenCalledTimes(1));
+    expect(deps.refresh).toHaveBeenCalledWith(expect.objectContaining({ skipPaidSerp: false }));
+  });
+
+  it("una corrida de prueba no paga salvo que se pida con --paid-serp", async () => {
+    deps.paid.mockReturnValue(true);
+    process.argv = ["node", "sync_search_demand.ts", "--dry-run"];
+    deps.refresh.mockResolvedValue({ key: "demand_queue", asOf: "2026-12-27", harvested: 0, local: 0, inScope: 0, probed: 0, items: [] });
+    await import("../../sync_search_demand");
+    await vi.waitFor(() => expect(deps.refresh).toHaveBeenCalledTimes(1));
+    expect(deps.refresh).toHaveBeenCalledWith(expect.objectContaining({ skipPaidSerp: true }));
+    // El freno de los 5 días es de la corrida real: una prueba no lee la cola guardada.
+    expect(deps.load).not.toHaveBeenCalled();
   });
 });

@@ -97,6 +97,9 @@ fi
 # - ML_COOKIES_<N> (base64 of the cookie JSON array, N = 2..9) → `ml-cookies-<N>.json`, the session
 #   of one more Mercado Libre account for the phone reveals (classes/autos/contacts/mlAccounts.ts;
 #   docs/app/AUTOS_CONTACTOS.md). The main account stays in `ml-cookies.json`, put there by hand.
+# - DATAFORSEO_AUTH (the Basic header value: base64 of `login:password`) → `dataforseo_auth`, the
+#   paid results-page provider of the weekly demand queue (classes/demand/dataforseo.ts). Without
+#   the file that job keeps using the local search server.
 # Run by hand from a terminal, the `read` gives up after 10 s and nothing changes. A change to this
 # block takes effect on the deploy AFTER the one that ships it (bash already read the old copy).
 
@@ -124,6 +127,14 @@ if [ ! -t 0 ]; then
           write_ci_secret dolarahora_refresh_token "$secret_value"
         else
           log "DOLAR_AHORA_REFRESH_TOKEN from CI does not look like a refresh token; left unchanged"
+        fi
+        ;;
+      DATAFORSEO_AUTH=*)
+        secret_value="${secret_line#DATAFORSEO_AUTH=}"
+        if [[ "$secret_value" =~ ^[A-Za-z0-9+/]{16,}={0,2}$ ]]; then
+          write_ci_secret dataforseo_auth "$secret_value"
+        else
+          log "DATAFORSEO_AUTH from CI does not look like a Basic credential; left unchanged"
         fi
         ;;
       CREATOR_REPORT_CONFIG=*)
