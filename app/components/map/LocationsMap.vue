@@ -929,6 +929,18 @@ function frameOn(bounds: any, animate = true) {
   })
 }
 
+/**
+ * Vuelve a encuadrar todos los marcadores: el «Ver todos» de una página que siguió al mapa hasta
+ * una zona vacía. La vista que sale tiene `user: false` (la cámara queda donde la dejó el encuadre).
+ */
+function fitAll() {
+  if (!map || !cluster) return
+  const bounds = cluster.getBounds()
+  if (!bounds || !bounds.isValid()) return
+  hasFitted = true
+  frameOn(bounds)
+}
+
 /** La cámara sigue donde la dejó el encuadre automático: mismo zoom, el centro a pocos píxeles. */
 function cameraUnmoved(): boolean {
   if (!map || !framed || map.getZoom() !== framed.zoom) return false
@@ -1082,6 +1094,7 @@ function frameElement(): HTMLElement | null {
   return frame.value
 }
 defineExpose({
+  fitAll,
   focusBranch,
   focusMarker,
   revealMarker,
