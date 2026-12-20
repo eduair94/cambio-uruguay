@@ -17,6 +17,48 @@ export function seriesTypes(rows: readonly EvolutionRow[]): string[] {
   return [preferred, ...present.filter(type => type !== preferred)]
 }
 
+export interface SeriesQuote {
+  type: string
+  buy: number
+  sell: number
+  date: string
+}
+
+const isRate = (rate: unknown): rate is number =>
+  typeof rate === 'number' && Number.isFinite(rate) && rate > 0
+
+/**
+ * Los OTROS precios de la casa, cada uno con su última fila, para decirlos junto al que se mira
+ * (BROU: se mira la pizarra y debajo se lee el eBROU, sin tocar nada).
+ *
+ * Sólo los que son del MISMO día que la última fila del que se mira: un eBROU de la semana pasada
+ * al lado de la pizarra de hoy se leería como de hoy. Y sólo con las dos puntas: una fila sin
+ * compra o sin venta no es un precio que se pueda decir.
+ */
+export function otherSeriesQuotes(
+  rows: readonly EvolutionRow[],
+  activeType: string
+): SeriesQuote[] {
+  const latest = new Map<string, EvolutionRow>()
+  for (const row of rows) {
+    const at = Date.parse(row.date)
+    if (!Number.isFinite(at)) continue
+    const previous = latest.get(typeOf(row))
+    if (!previous || at >= Date.parse(previous.date)) latest.set(typeOf(row), row)
+  }
+  const active = latest.get(activeType)
+  if (!active) return []
+  const day = active.date.slice(0, 10)
+  return seriesTypes(rows)
+    .filter(type => type !== activeType)
+    .flatMap(type => {
+      const row = latest.get(type)
+      return row && row.date.slice(0, 10) === day && isRate(row.buy) && isRate(row.sell)
+        ? [{ type, buy: row.buy, sell: row.sell, date: row.date }]
+        : []
+    })
+}
+
 export interface SideStats {
   min: number
   max: number

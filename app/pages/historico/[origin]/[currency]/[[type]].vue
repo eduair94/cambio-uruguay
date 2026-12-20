@@ -75,6 +75,33 @@
                 {{ tx('stale', { date: asOfDate }) }}
               </strong>
             </p>
+            <!-- Quien busca «cotización brou» quiere los dos precios del banco, no elegir uno: el
+                 que no se está mirando va en una línea, del mismo día y sin tocar nada. -->
+            <p
+              v-for="other in otherQuotes"
+              :key="other.type"
+              class="cu-hist__soft"
+              data-testid="history-other-series"
+            >
+              {{
+                tx('otherSeries', {
+                  channel: seriesLabel(other.type),
+                  sell: formatRate(other.sell, localeTag),
+                  buy: formatRate(other.buy, localeTag),
+                })
+              }}
+            </p>
+            <!-- Las demás monedas de la casa están en su página de marca, y el enlace estaba sólo
+                 al pie, quince pantallas más abajo. Sólo con precio de hoy: sin él la página de
+                 marca puede no existir (ver `brandHubPath`) y «hoy» sería mentira. -->
+            <NuxtLink
+              v-if="quoteIsFromToday"
+              :to="localePath(brandHubPath)"
+              class="cu-hist__link cu-link"
+              data-testid="history-all-rates"
+            >
+              {{ tx('allRates', { origin: exchangeHouseName }) }}
+            </NuxtLink>
           </template>
 
           <template v-if="isBcu">
@@ -740,6 +767,7 @@ import {
   axisLabel,
   coveredMonths,
   DEFAULT_MONTHS,
+  otherSeriesQuotes,
   parsePeriod,
   partialStart,
   periodChoices,
@@ -1166,6 +1194,10 @@ const rowsOf = (type: string | undefined) =>
   )
 const seriesRows = computed(() => rowsOf(activeType.value))
 const stats = computed(() => seriesStats(seriesRows.value))
+/** El otro precio de la casa (BROU: el eBROU cuando se mira la pizarra), si es del mismo día. */
+const otherQuotes = computed(() =>
+  isBcu.value ? [] : otherSeriesQuotes(evolutionRows.value, activeType.value)
+)
 
 /** «Pizarra», «eBROU (clientes)»: el canal por el que se toma ese precio. */
 const seriesLabel = (type: string) => {
