@@ -1244,6 +1244,7 @@ export const guideHubs: readonly GuideHub[] = [
       'me-certifique-subsidio-por-enfermedad-uruguay',
       'despido-y-liquidacion-uruguay',
       'despido-por-embarazo-uruguay',
+      'periodo-de-prueba-uruguay',
       'trabajo-en-negro-uruguay',
       'acoso-laboral-uruguay',
       'como-funciona-el-irpf-uruguay',

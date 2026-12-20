@@ -5149,6 +5149,21 @@
         "banco itau sucursales montevideo"
       ],
       "hypothesis": "La pagina de sucursales de Itau viene perdiendo clics con miles de impresiones y su tabla es el padron del BCU, que no dice que sucursal tiene caja, que es lo que el lector de un banco que cerro cajas necesita saber antes de ir. La guia itau-sucursales-con-caja-guia-nueva (6/12) ya tenia el dato y su fila dejaba dicho que iba a una guia porque esta plantilla estaba reservada hasta el 19/12. Ahora /sucursales/itau y cada /sucursales/itau/<departamento> dicen arriba de la tabla cuantas y cuales tienen caja en su ambito (5 de 14 en Montevideo, las dos de Maldonado, ninguna en Colonia, nada listado en Canelones), con la fuente (listado oficial de Itau, releido el 19/12/2026 sin cambios: 21 sucursales, 11 con caja), el telefono 1784 y un enlace de contexto a la guia. Solo en espanol. No cambia titulo ni descripcion. Se espera que la porcion de clics de la familia /sucursales/itau deje de caer frente a sus hermanas de /sucursales/*, medida a 28 dias archivados del deploy, sin el dia del deploy."
+    },
+    {
+      "id": "periodo-de-prueba-guia-nueva",
+      "shippedOn": "2026-12-20",
+      "routes": [
+        "/guias/periodo-de-prueba-uruguay"
+      ],
+      "queries": [
+        "periodo de prueba uruguay",
+        "periodo de prueba trabajo uruguay",
+        "me pueden despedir en periodo de prueba uruguay",
+        "periodo de prueba 90 dias uruguay",
+        "periodo de prueba ley 20506"
+      ],
+      "hypothesis": "Guia nueva. El sitio nombraba el periodo de prueba en una sola frase de /guias/despido-por-embarazo-uruguay y en ninguna otra pagina (grep sobre pages/ y utils/ el 20/12/2026). La pagina de resultados es de guias privadas y estudios, sin caja de respuesta ni calculadoras, y repite la escala de 45/60/90 dias de la Ley 19.973, cuyo articulo 12 derogo la Ley 20.506 (promulgada el 26/06/2026, art. 34). La guia junta, leido hoy en IMPO y en el MTSS: que al mensual la ley de despido no le exige antiguedad ('no se exige antiguedad', MTSS) y ninguna ley fija una prueba general; los plazos que si estan escritos (jornalero sin indemnizacion bajo 100 jornales, domestico desde 90 dias corridos por Ley 18.065 art. 7, contratos de promocion con prueba de 45 dias en contratos de hasta 9 meses y 60 en los de 12 por Ley 20.506 art. 10, zafrales y a termino sin indemnizacion); lo que se liquida igual; la indemnizacion especial por embarazo que se paga aun a prueba; y como reclamar con la prescripcion de un anio (Ley 18.091). Las cifras del despido comun salen de app/utils/despido.ts; las nuevas, fechadas en app/utils/periodoDePrueba.ts con su test. Entra al tema de trabajo y recibe un enlace de contexto desde /indemnizacion-por-despido-uruguay, en la seccion de contratos a los que la cuenta no se aplica. Se mide como pagina nueva: porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy; sin historia previa, el antes es cero."
     }
   ]
 }

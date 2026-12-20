@@ -38,6 +38,7 @@ import { fertilidadFnrGuide } from './guideFertilidadFnr'
 import { invertirEnUteGuide } from './guideInvertirEnUte'
 import { cajaProfesionalesGuide } from './guideCajaProfesionales'
 import { bonosGlobalesGuide } from './guideBonosGlobales'
+import { periodoDePruebaGuide } from './guidePeriodoDePrueba'
 
 /** An optional comparison table rendered below a section's prose. */
 export interface GuideTable {
@@ -1885,6 +1886,8 @@ export const guides: readonly Guide[] = [
   fertilidadFnrGuide,
   // Aportes a la Caja de Profesionales (tasa 2027, escala, opciones), 2026-12-19: datos en `utils/cajaProfesionales.ts`.
   cajaProfesionalesGuide,
+  // Período de prueba (Ley 20.506 art. 10, Ley 18.065 art. 7, MTSS), 2026-12-20: datos en `utils/periodoDePrueba.ts`.
+  periodoDePruebaGuide,
 ]
 
 /**

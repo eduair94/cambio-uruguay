@@ -260,6 +260,14 @@
             despido por embarazo</NuxtLink
           >.
         </p>
+        <p class="text-body-2 mt-3 mb-0">
+          ¿Y si te despiden «a prueba»? Para el mensual ninguna ley fija un período de prueba
+          general; los plazos que sí están escritos —el doméstico, el jornalero y los contratos de
+          promoción de empleo de la Ley 20.506— están en
+          <NuxtLink :to="localePath('/guias/periodo-de-prueba-uruguay')" class="cu-link">
+            período de prueba</NuxtLink
+          >.
+        </p>
       </VCard>
     </section>
 
