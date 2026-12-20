@@ -175,7 +175,7 @@ for (const theme of ['light', 'dark'] as const) {
     const toggle = page.getByLabel('Avisame mientras camino')
     await toggle.click()
     await expect(toggle).toBeChecked()
-    await expect(page.getByText(/^Prendido: cuando pases/)).toBeVisible()
+    await expect(page.locator('.watch-card')).toContainText('Prendido: cuando pases')
 
     // 20 m no alcanza para otra consulta.
     await page.evaluate(() => (window as any).__move(-34.89982, -56.16, 20_000))
