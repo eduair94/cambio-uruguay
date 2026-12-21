@@ -47,6 +47,8 @@ import { ComputerCatalogModel } from "../../classes/models/ComputerCatalog";
 import { ComputerMetaModel } from "../../classes/models/ComputerMeta";
 import { ComputerPartModel } from "../../classes/models/ComputerPart";
 import { CortacespedListingModel } from "../../classes/models/CortacespedListing";
+import { CarPartListingModel } from "../../classes/models/CarPartListing";
+import { CarPartMetaModel } from "../../classes/models/CarPartMeta";
 import { CortacespedMetaModel } from "../../classes/models/CortacespedMeta";
 import { MotoCatalogModel } from "../../classes/models/MotoCatalog";
 import { MotoCatalogMetaModel } from "../../classes/models/MotoCatalogMeta";
@@ -446,6 +448,15 @@ describe("app-Mongo schema parity", () => {
     expect(Object.keys(ComputerMetaModel.schema.obj).sort()).toEqual(appFields(appModel("ComputerMeta")).sort());
     expect(ComputerMetaModel.collection.name).toBe("computermetas");
     expect(appModel("ComputerMeta")).toContain("'computermetas'");
+  });
+
+  it("repuestos: rows and meta match the app's models", () => {
+    expect(Object.keys(CarPartListingModel.schema.obj).sort()).toEqual(appFields(appModel("CarPartListing")).sort());
+    expect(CarPartListingModel.collection.name).toBe("carpartlistings");
+    expect(appModel("CarPartListing")).toContain("'carpartlistings'");
+    expect(Object.keys(CarPartMetaModel.schema.obj).sort()).toEqual(appFields(appModel("CarPartMeta")).sort());
+    expect(CarPartMetaModel.collection.name).toBe("carpartmetas");
+    expect(appModel("CarPartMeta")).toContain("'carpartmetas'");
   });
 
   it("las dos colecciones de cortadoras de césped declaran exactamente los campos del app", () => {

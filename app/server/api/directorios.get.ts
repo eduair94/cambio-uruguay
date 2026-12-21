@@ -121,6 +121,13 @@ const RELEVADOS: Readonly<Record<string, Adapter>> = {
     const data = await get<{ total?: number; generatedAt?: string }>('/api/computadoras')
     return cifra(data?.total, data?.generatedAt)
   },
+  async repuestos() {
+    // pages/repuestos-de-autos-uruguay/index.vue: "Hoy hay {{ coverage.total }} avisos vigentes".
+    const data = await get<{ coverage?: { total: number; generatedAt: string } | null }>(
+      '/api/repuestos'
+    )
+    return cifra(data?.coverage?.total, data?.coverage?.generatedAt)
+  },
   async cortacesped() {
     // pages/cortadoras-de-cesped-uruguay.vue imprime "{{ payload.total }} avisos" de la vista sin
     // filtros: la misma ruta, el mismo campo.

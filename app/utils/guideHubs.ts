@@ -942,6 +942,12 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/autos-usados-uruguay',
       },
       {
+        label: 'Repuestos de autos',
+        description:
+          'Piezas usadas y nuevas y autos por partes, por marca, modelo y año, con lo que se pide.',
+        to: '/repuestos-de-autos-uruguay',
+      },
+      {
         label: 'El mercado de autos usados',
         description:
           'Qué se ofrece, cuánto pierde cada modelo por año y qué comprás con cada presupuesto.',

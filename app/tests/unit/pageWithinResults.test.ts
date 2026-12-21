@@ -15,6 +15,7 @@ import {
 } from '~/utils/pageWithinResults'
 import { normalizeCarOpportunityQuery, normalizeCarsQuery } from '~/utils/cars'
 import { normalizeCarRiskQuery } from '~/utils/carsRisk'
+import { carPartsNormalizeQuery } from '~/utils/carPartsDirectory'
 import { computerDealNormalizeQuery, computerNormalizeQuery } from '~/utils/computadoras'
 import { cortacespedNormalizeQuery } from '~/utils/cortacesped'
 import { equiparProductosNormalize } from '~/utils/equiparProductos'
@@ -69,6 +70,7 @@ describe('los directorios leen la página igual', () => {
       (pagina: string) => computerDealNormalizeQuery({ pagina }).pagina,
     ],
     ['cortadoras', (pagina: string) => cortacespedNormalizeQuery({ pagina }).pagina],
+    ['repuestos', (pagina: string) => carPartsNormalizeQuery({ pagina }).pagina],
     ['equipar', (page: string) => equiparProductosNormalize({ page }).page],
   ])('%s: la página 600 es la 600', (_name, read) => {
     expect(read('600')).toBe(600)
@@ -87,6 +89,7 @@ describe('los directorios leen la página igual', () => {
       'pages/computadoras-usadas-uruguay/index.vue',
       'pages/oportunidades-computadoras-usadas-uruguay.vue',
       'pages/cortadoras-de-cesped-uruguay.vue',
+      'components/repuestos/Directory.vue',
       'components/equipar/Directorio.vue',
     ]) {
       const source = readFileSync(appDir + file, 'utf8')

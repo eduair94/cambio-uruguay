@@ -24,6 +24,9 @@ const WIDE: Record<string, readonly string[]> = {
   'pages/oportunidades-computadoras-usadas-uruguay.vue': ['components/cars/SidebarLayout.vue'],
   // Cortadoras de césped y tractores (4/12/2026), con la forma de computadoras.
   'pages/cortadoras-de-cesped-uruguay.vue': ['components/cars/SidebarLayout.vue'],
+  // Repuestos (21/12/2026): una grilla para el directorio y para la página de cada marca.
+  'pages/repuestos-de-autos-uruguay/index.vue': ['components/cars/SidebarLayout.vue'],
+  'pages/repuestos-de-autos-uruguay/[marca].vue': ['components/cars/SidebarLayout.vue'],
   'pages/equipar-casa-uruguay/productos/index.vue': [
     'components/equipar/Directorio.vue',
     'components/equipar/ListaBar.vue',

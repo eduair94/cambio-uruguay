@@ -39,7 +39,38 @@ modelo para decir si los repuestos de un auto son fáciles y económicos. Ese jo
 Medido el 21/12/2026 sobre 981 avisos reales: con modelo, Gil 238 de 239, Diego 303 de 342, Aler 297 de
 375 (el resto sólo dice la marca), Mercado Libre 26 de 29; con pieza, 225, 329, 220 y 17.
 
+## La página
+
+`/repuestos-de-autos-uruguay` y una por marca (`/repuestos-de-autos-uruguay/chevrolet`). La marca es ruta
+porque «repuestos chevrolet» es lo que se busca; modelo, año, pieza, estado, precio y vendedor son filtros en
+la query (`noindex, follow`). `?marca=` en la general redirige a la página de la marca. Una marca con menos de
+60 avisos funciona pero no va al sitemap ni al índice; una que no existe es 404.
+
+| Qué | Dónde |
+|---|---|
+| Filtros, textos y búsqueda (única definición) | `app/utils/carPartsDirectory.ts` |
+| Sistemas y piezas, espejo de `pieces.ts` | `app/utils/carPartsTaxonomy.ts` (test de paridad) |
+| Lista y facetas | `/api/repuestos` |
+| Precio típico por pieza de una marca, modelo y año | `/api/repuestos/resumen` |
+| Componentes | `app/components/repuestos/` |
+| «Repuestos en venta» en la ficha, la vista rápida y la página de precios de un auto | `app/components/cars/PartsForSale.vue` |
+
+- **Buscar por año** trae los avisos cuyo rango lo cubre, los «desde 2012» (`yearTo: null`) y los que no
+  declaran años, que la tarjeta marca.
+- **La palabra del mostrador**: `CAR_PARTS_SEARCH_ALIASES`. «Óptica» no aparece en los títulos (dicen
+  «Semióptica» o «Faro»), así que la palabra encuentra además la pieza clasificada.
+- **Usado y nuevo nunca se promedian**, y con menos de cinco precios no se publica una cifra.
+- Los nombres y teléfonos de particulares no se guardan; cada tarjeta lleva al aviso original.
+- `REPUESTOS_PREVIEW_FILE=<json>` hace que la API lea un archivo en desarrollo, sin base.
+
+Con 17.650 avisos (21/12/2026, base de producción): las ocho facetas en paralelo 212 ms sin filtro y 13 ms
+en Chevrolet, conteo 71 ms, una página de 24 en 8 ms (la número 100, 67 ms) y el resumen de Chevrolet 17 ms.
+
 ## Probar
+
+`tests/e2e/repuestos.spec.ts` (API simulada, 360/740/1440 px en claro y oscuro):
+`gh workflow run e2e.yml --ref <rama> -f spec=tests/e2e/repuestos.spec.ts -f shots=true`.
+
 
 `node dist/sync_repuestos.js --dry-run --pages=5` lee cinco páginas de cada fuente, imprime una muestra y no
 escribe. Necesita `APP_MONGO_URI` para el diccionario.

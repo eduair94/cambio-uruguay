@@ -23,6 +23,7 @@ const COLUMNS = [
   'components/motos/Filters.vue',
   'components/computadoras/Filters.vue',
   'components/cortacesped/Filters.vue',
+  'components/repuestos/Filters.vue',
   'components/equipar/ProductosFilters.vue',
 ]
 const PAGES = [

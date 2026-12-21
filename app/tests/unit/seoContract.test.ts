@@ -317,6 +317,9 @@ const NOINDEXED = [
   // El ranking de autores de r/CharruaDevs nombra personas: se llega desde el termometro y no entra
   // al indice. La pagina que SI se indexa es /mercado-it-uruguay, con los mismos datos sin nombres.
   'ranking-usuarios-charruadevs.vue',
+  // Repuestos (21/12/2026): el directorio y cada marca se indexan; una búsqueda con filtros, no.
+  'repuestos-de-autos-uruguay/[marca].vue',
+  'repuestos-de-autos-uruguay/index.vue',
   // Los enlaces guardados de Compartir: selecciones del lector, nunca contenido propio.
   's/[id].vue',
   // La página de un local del SIPC: indexable con 30 precios vigentes o más, como su entrada del

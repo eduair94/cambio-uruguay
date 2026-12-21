@@ -54,11 +54,17 @@ const DIRECTORIES: Record<string, string> = {
   'pages/oportunidades-inmobiliarias-uruguay.vue': '/oportunidades-inmobiliarias-uruguay',
   'components/equipar/Directorio.vue': '/equipar-casa-uruguay/productos',
   'components/property-sales/Directory.vue': '/venta-viviendas-uruguay',
+  'components/repuestos/Directory.vue': '/repuestos-de-autos-uruguay',
   'components/rentals/BudgetRentals.vue': '/oportunidades-inmobiliarias-uruguay',
 }
 
 /** Componentes de directorio que una página puede embeber. */
-const EMBEDDED = ['EquiparDirectorio', 'PropertySalesDirectory', 'RentalsBudgetRentals']
+const EMBEDDED = [
+  'EquiparDirectorio',
+  'PropertySalesDirectory',
+  'RepuestosDirectory',
+  'RentalsBudgetRentals',
+]
 
 describe('FeedAd: la unidad de los directorios', () => {
   it('va a los cuatro avisos: después de lo que la persona vino a ver, no antes', () => {
