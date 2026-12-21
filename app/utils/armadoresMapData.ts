@@ -10,6 +10,14 @@ export interface ArmadorMapBarrio {
 
 export const ARMADOR_MAP_VIEWBOX = '0 0 1000 709'
 
+/** La proyección de los trazos: [lng, lat] → (lng - minLng) · kx · scale, (maxLat - lat) · scale. */
+export const ARMADOR_MAP_PROJECTION = {
+  minLng: -56.432,
+  maxLat: -34.701,
+  kx: 0.8209499424936416,
+  scale: 2978.2422149083322,
+}
+
 export const ARMADOR_MAP_BARRIOS: readonly ArmadorMapBarrio[] = [
   {
     code: '1',
