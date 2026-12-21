@@ -136,6 +136,24 @@ const FILLER_WORDS: ReadonlySet<string> = new Set([
   'para',
   'por',
   'y',
+  'al',
+  // Cómo se pregunta: «¿qué farmacia tiene descuento?», «dónde hay descuento en farmacias»,
+  // «farmacia cerca», «farmacias abiertas» daban 0 (21/12/2026). La cercanía la resuelve «Cerca
+  // mío» y el horario el local: la palabra sola no filtra nada que el catálogo sepa.
+  'que',
+  'donde',
+  'hay',
+  'tiene',
+  'tienen',
+  'cerca',
+  'cercano',
+  'cercanos',
+  'cercana',
+  'cercanas',
+  'abierto',
+  'abiertos',
+  'abierta',
+  'abiertas',
 ])
 
 /**
@@ -155,15 +173,24 @@ const DAY_WORDS: ReadonlyMap<string, readonly number[]> = new Map([
   ['finde', [6, 7]],
 ])
 
-/** Los días que nombra la búsqueda, sin repetir y en orden. Vacío = ningún día. */
-export function searchDays(tokens: readonly string[]): number[] {
-  const days = new Set(tokens.flatMap(token => DAY_WORDS.get(token) ?? []))
+/** «hoy farmacia» daba 0 al lado de los 70 de «farmacia»: «hoy» se buscaba como texto. Es el día
+ * de hoy, el mismo que el filtro «Hoy» (21/12/2026). */
+const TODAY_WORD = 'hoy'
+
+/** Los días que nombra la búsqueda, sin repetir y en orden; `today` (1–7) es el de «hoy». Vacío =
+ * ningún día. */
+export function searchDays(tokens: readonly string[], today?: number): number[] {
+  const days = new Set(
+    tokens.flatMap(token =>
+      token === TODAY_WORD ? (today ? [today] : []) : (DAY_WORDS.get(token) ?? [])
+    )
+  )
   return [...days].sort((a, b) => a - b)
 }
 
 /** Una palabra que no filtra por texto: relleno o un día (los días los filtra la página). */
 export function isNonTextToken(token: string): boolean {
-  return FILLER_WORDS.has(token) || DAY_WORDS.has(token)
+  return FILLER_WORDS.has(token) || DAY_WORDS.has(token) || token === TODAY_WORD
 }
 
 /**
@@ -275,6 +302,9 @@ function matchesToken(hay: SearchHaystack, token: string): boolean {
  * comienzo, porque es la que se está escribiendo («farmacia s» camino a «farmacia san»), y una
  * búsqueda hecha sólo de letras sueltas («h m», «c&a») no tiene ninguna a medio escribir. Una letra
  * sola, la primera tecla, sigue siendo un comienzo.
+ * Lo mismo con dos letras antes de otra palabra: «ta-ta» (Ta-Ta) se pliega a «ta ta» y cada «ta»
+ * encontraba «tarjeta» y «Tacuarembó» (143 locales contra los 84 de «tata»). «mc donalds» y «di
+ * pasta» siguen andando: «mc» y «di» son palabras enteras de esos nombres.
  * La búsqueda pegada sin espacios necesita `MIN_JOINED` letras: «hm» aparece dentro de cualquier
  * texto que diga «...h m...» entre dos palabras.
  */
@@ -292,7 +322,7 @@ export function matchesSearch(hay: SearchHaystack, tokens: readonly string[]): b
   const allLetters = tokens.length > 1 && tokens.every(token => token.length === 1)
   return tokens.every((token, i) => {
     if (isNonTextToken(token)) return true
-    if (token.length === 1 && (allLetters || i < tokens.length - 1))
+    if ((token.length === 1 && allLetters) || (token.length <= 2 && i < tokens.length - 1))
       return ` ${hay.text} `.includes(` ${token} `)
     if (matchesToken(hay, token)) return true
     if ((SEARCH_SYNONYMS.get(token) ?? []).some(also => matchesToken(hay, also))) return true
