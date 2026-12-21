@@ -573,6 +573,8 @@
             ref="mapRef"
             :branches="mapBranches"
             :user-location="userLocation"
+            user-location-movable
+            :pick-point="pickingPoint"
             :radius-km="userLocation ? radiusKm : 0"
             :highlight-id="highlightId"
             :popup-for="popupFor"
@@ -583,6 +585,8 @@
             @view-change="onViewChange"
             @popup-link="onPopupLink"
             @fullscreen-change="onFullscreenChange"
+            @user-location-move="setSearchPoint"
+            @map-point="onMapPoint"
           >
             <!-- Acercar el mapa a donde no hay nada dejaba un mapa vacío y «Lista (0)», y en el
                  teléfono el «Ver todos» de la lista no se ve (la lista y el mapa se turnan). -->
@@ -614,6 +618,50 @@
               </div>
             </template>
             <template #fullscreen>
+              <!-- A pantalla completa el filtro de la página no se ve: el aviso de que la ubicación
+                   falló tiene que salir acá, o «Usar mi ubicación» parece no hacer nada. -->
+              <v-alert
+                v-if="geoError"
+                variant="flat"
+                type="warning"
+                density="compact"
+                class="fs-note"
+                closable
+                @click:close="geoError = ''"
+              >
+                {{ geoError }}
+              </v-alert>
+              <!-- Cómo se maneja el mapa, siempre en el mismo lugar: arriba de la barra. -->
+              <MapControlsLegend
+                class="fs-note"
+                :movable-point="Boolean(userLocation)"
+                can-pick
+                :picking="pickingPoint"
+                pin-noun="el comercio"
+                @cancel="pickingPoint = false"
+              >
+                <template #pick-actions>
+                  <v-btn
+                    size="small"
+                    variant="tonal"
+                    color="primary"
+                    class="text-none"
+                    prepend-icon="mdi-crosshairs-gps"
+                    @click="locateFromPick"
+                  >
+                    Usar mi ubicación
+                  </v-btn>
+                  <v-btn
+                    v-if="userLocation"
+                    size="small"
+                    variant="text"
+                    class="text-none"
+                    @click="dropPoint"
+                  >
+                    Quitar el punto
+                  </v-btn>
+                </template>
+              </MapControlsLegend>
               <v-card class="fs-bar" elevation="8" rounded="lg">
                 <v-btn
                   stacked
@@ -644,6 +692,23 @@
                     </v-badge>
                   </template>
                   Buscar
+                </v-btn>
+                <!-- Desde dónde se busca: el próximo toque en el mapa pone el punto. Es la forma de
+                     moverlo sin arrastrar (y la única cuando todavía no hay ninguno). -->
+                <v-btn
+                  stacked
+                  size="small"
+                  variant="text"
+                  class="text-none"
+                  :color="pickingPoint ? 'primary' : undefined"
+                  :active="pickingPoint"
+                  :loading="locating"
+                  :prepend-icon="userLocation ? 'mdi-map-marker-radius' : 'mdi-map-marker-plus'"
+                  :aria-pressed="pickingPoint"
+                  data-testid="fs-point"
+                  @click="pickingPoint = !pickingPoint"
+                >
+                  Punto
                 </v-btn>
                 <v-btn
                   stacked
@@ -1972,7 +2037,28 @@ const userLocation = ref<{ lat: number; lng: number } | null>(null)
 const radiusKm = ref(5)
 const locating = ref(false)
 const geoError = ref('')
+/** Desde dónde se busca: la ubicación del navegador, o el punto que la persona puso o arrastró. */
+function setSearchPoint(point: { lat: number; lng: number }) {
+  userLocation.value = point
+  if (sortBy.value === 'rating') sortBy.value = 'distance'
+}
+/** Mapa a pantalla completa: el próximo toque en el mapa pone el punto (botón «Punto»). */
+const pickingPoint = ref(false)
+function onMapPoint(point: { lat: number; lng: number }) {
+  if (!pickingPoint.value) return
+  pickingPoint.value = false
+  setSearchPoint(point)
+}
+function locateFromPick() {
+  pickingPoint.value = false
+  locate()
+}
+function dropPoint() {
+  pickingPoint.value = false
+  dropLocation()
+}
 function locate() {
+  geoError.value = ''
   if (!import.meta.client || !navigator.geolocation) {
     geoError.value = 'Tu navegador no permite geolocalización.'
     return
@@ -1980,8 +2066,7 @@ function locate() {
   locating.value = true
   navigator.geolocation.getCurrentPosition(
     pos => {
-      userLocation.value = { lat: pos.coords.latitude, lng: pos.coords.longitude }
-      if (sortBy.value === 'rating') sortBy.value = 'distance'
+      setSearchPoint({ lat: pos.coords.latitude, lng: pos.coords.longitude })
       locating.value = false
     },
     // Sin ubicación no se inventa una: el centro de Montevideo dejaba a quien está en Salto con
@@ -2723,8 +2808,15 @@ const fsSheetTitle = computed(() =>
 )
 function onFullscreenChange(value: boolean) {
   fsActive.value = value
-  if (!value) fsSheet.value = null
+  if (!value) {
+    fsSheet.value = null
+    pickingPoint.value = false
+  }
 }
+// Una hoja abierta tapa el mapa: nadie está por tocarlo para poner el punto.
+watch(fsSheet, sheet => {
+  if (sheet) pickingPoint.value = false
+})
 // A sheet over the full-screen map is one more Back: it closes before the map does.
 useOverlayHistory(() => fsSheet.value !== null, {
   close: () => {
@@ -3230,15 +3322,24 @@ html[data-cu-bankos-cards] .results-empty {
 }
 .fs-bar {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
-  max-width: 480px;
+  max-width: 520px;
   margin-inline: auto;
 }
+/* Cuatro botones en 320 px: sin el relleno ni el espaciado de letras de Vuetify, el rótulo con su
+   cuenta («Lista (1.234)») entra entero. */
 .fs-bar :deep(.v-btn) {
   min-width: 0;
   height: 56px;
+  padding-inline: 2px;
+  letter-spacing: 0;
+}
+/* Lo que la página escribe arriba de la barra (cómo se usa el mapa, un aviso). */
+.fs-note {
+  max-width: 720px;
+  margin: 0 auto 8px;
 }
 .ranked-panel--sheet {
   max-height: none;

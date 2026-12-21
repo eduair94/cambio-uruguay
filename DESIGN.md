@@ -839,6 +839,7 @@ and one had already lost the rule that kept its source line at the foot.
 | Where a directory’s listings come from           | `directory/CoverageLink` + `directory/CoverageDialog` (popup, never a jump) | `coveragePopup.test.ts`       |
 | The bar of a full-screen map                     | `directory/MapBar` (filters, count, chips, way to the list)                 | `rentalsMap.test.ts`          |
 | The panel of a map’s selected point              | `map/DetailPanel` (side panel; a sheet on a phone; or docked)               | —                             |
+| How a full-screen map is controlled              | `map/ControlsLegend` (gestures at the bottom; the «tap to place» prompt)    | `mapControlsLegend.test.ts`   |
 | A menu of the site (topics, key pages)           | `<NavMoreMenu>` / `<MobileNavList>` over `app/utils/sectionPicks.ts`        | `sectionPicks.test.ts`        |
 | A short note where a list would be               | `.cu-note`                                                                  | `stylePrimitives.test.ts`     |
 | A formula line (terms and operators)             | `.cu-formula` + `.cu-term` (`.cu-term-law`, `.cu-term-result`)              | `stylePrimitives.test.ts`     |
