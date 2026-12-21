@@ -62,11 +62,9 @@ export async function ensurePartIndexes(): Promise<void> {
 
 /** Las filas guardadas antes de que existiera `priced`: una fila que no cambia no se reescribe, así que se completan acá. */
 export async function fillMissingPriced(): Promise<number> {
-  const result = await CarPartListingModel.collection.updateMany(
-    { priced: { $exists: false } },
-    [{ $set: { priced: { $cond: [{ $gt: ["$priceUyu", 0] }, 1, 0] } } }],
-  );
-  return result.modifiedCount;
+  const priced = await CarPartListingModel.updateMany({ priced: { $exists: false }, priceUyu: { $gt: 0 } }, { $set: { priced: 1 } });
+  const rest = await CarPartListingModel.updateMany({ priced: { $exists: false } }, { $set: { priced: 0 } });
+  return priced.modifiedCount + rest.modifiedCount;
 }
 
 /**
