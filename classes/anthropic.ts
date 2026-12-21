@@ -48,10 +48,14 @@ import Anthropic, {
 import "dotenv/config";
 import fs from "fs";
 import path from "path";
+import { currentClaudeModel, testedClaudeModelBehind, withClaudeModel, type ClaudeModelsClient } from "./claudeModels";
 import type { GroundedReply, GroundingSupport } from "./gemini";
 
-/** Same price as gemini-*-flash-lite per token: every dollar of credit replaces about a dollar of Gemini. */
-const DEFAULT_MODEL = "claude-haiku-5-5";
+/**
+ * The newest Haiku (classes/claudeModels.ts). Haiku 5.5 costs the same per token as gemini-*-flash-lite:
+ * every dollar of credit replaces about a dollar of Gemini.
+ */
+const DEFAULT_MODEL = "haiku";
 const DEFAULT_MAX_TOKENS = 8000;
 const DEFAULT_TIMEOUT_MS = 120_000;
 const DEFAULT_REST_MS = 60_000;
@@ -67,7 +71,8 @@ export interface ClaudeCallOptions {
    */
   cacheSystem?: boolean;
   /**
-   * Another Claude model for this one call (default ANTHROPIC_MODEL). For a job that must not depend
+   * Another Claude model for this one call (default ANTHROPIC_MODEL): a tier (`opus`, `sonnet`,
+   * `haiku`: the newest one) or a full id. For a job that must not depend
    * on the router's default — the blind labelers of classes/photofacts compare Haiku against Opus and
    * Sonnet. Billed and capped like every other call.
    */
@@ -92,7 +97,7 @@ export interface ClaudeReply {
 }
 
 /** The slice of the SDK client this module uses — small on purpose, so a test can stand in for it. */
-interface MessagesClient {
+interface MessagesClient extends ClaudeModelsClient {
   messages: {
     stream(params: Anthropic.MessageStreamParams, options?: { timeout?: number; signal?: AbortSignal }): { finalMessage(): Promise<any> };
   };
@@ -253,7 +258,7 @@ const PRICES: Array<[RegExp, number, number]> = [
   [/^claude-haiku-5/, 0.1, 0.5],
   [/^claude-haiku-4/, 1, 5],
   [/^claude-sonnet-(5|4-6)/, 2, 10],
-  [/^claude-opus-5-5/, 4, 20],
+  [/^claude-opus-5-[56]/, 4, 20],
   [/^claude-opus/, 5, 25],
 ];
 const UNKNOWN_PRICE: [number, number] = [10, 50];
@@ -261,13 +266,15 @@ const SEARCH_USD = 0.01;
 
 /** Estimated dollars for one response's usage block. Errs high where unsure. */
 export function estimateClaudeCostUsd(model: string, used: any): number {
-  const known = PRICES.find(([pattern]) => pattern.test(model));
+  // A model newer than the tested one of its tier is priced like it.
+  const priced = testedClaudeModelBehind(model) ?? model;
+  const known = PRICES.find(([pattern]) => pattern.test(priced));
   let [inPrice, outPrice] = known ? [known[1], known[2]] : UNKNOWN_PRICE;
   const input = Number(used?.input_tokens) || 0;
   const cacheWrite = Number(used?.cache_creation_input_tokens) || 0;
   const cacheRead = Number(used?.cache_read_input_tokens) || 0;
   // Haiku 5.5 bills prompts above 100K tokens at a higher rate.
-  if (/^claude-haiku-5/.test(model) && input + cacheWrite + cacheRead > 100_000) [inPrice, outPrice] = [0.5, 2.5];
+  if (/^claude-haiku-5/.test(priced) && input + cacheWrite + cacheRead > 100_000) [inPrice, outPrice] = [0.5, 2.5];
   const tokens =
     input * inPrice + cacheWrite * inPrice * 1.25 + cacheRead * inPrice * 0.1 + (Number(used?.output_tokens) || 0) * outPrice;
   return tokens / 1_000_000 + (Number(used?.server_tool_use?.web_search_requests) || 0) * SEARCH_USD;
@@ -342,8 +349,12 @@ export function anthropicConfigured(): boolean {
   return !pinnedToGemini() && now() >= outageUntil && usableKeys().length > 0;
 }
 
+/** As configured: a tier or a full id. What is sent; `callClaude` turns a tier into its newest model. */
+const configuredModel = (): string => (process.env.ANTHROPIC_MODEL || DEFAULT_MODEL).trim();
+
+/** The full id a call would use now, for labels and metadata. */
 export function anthropicModel(): string {
-  return (process.env.ANTHROPIC_MODEL || DEFAULT_MODEL).trim();
+  return currentClaudeModel(configuredModel());
 }
 
 function effort(opts: ClaudeCallOptions): ClaudeEffort {
@@ -427,15 +438,16 @@ async function callClaude(params: Anthropic.MessageStreamParams, timeoutMs: numb
         client = factory(key);
         clients.set(key, client);
       }
-      const message = await client.messages
-        .stream(params, { timeout: timeoutMs, signal: AbortSignal.timeout(timeoutMs) })
-        .finalMessage();
+      const messages = client.messages;
+      const message = await withClaudeModel(client, params.model, model =>
+        messages.stream({ ...params, model }, { timeout: timeoutMs, signal: AbortSignal.timeout(timeoutMs) }).finalMessage()
+      );
       outageStreak = 0;
       row.calls += 1;
       row.inputTokens += Number(message?.usage?.input_tokens) || 0;
       row.outputTokens += Number(message?.usage?.output_tokens) || 0;
       row.searches += Number(message?.usage?.server_tool_use?.web_search_requests) || 0;
-      const model = String(message?.model || params.model || "");
+      const model = String(message?.model || currentClaudeModel(params.model));
       const usd = estimateClaudeCostUsd(model, message?.usage);
       row.costUsd += usd;
       recordSpend(row.key, model, usd);
@@ -468,6 +480,13 @@ async function callClaude(params: Anthropic.MessageStreamParams, timeoutMs: numb
   return null;
 }
 
+/**
+ * Answers that are not one: declined, cut at the token cap, or off the schema (Opus and Sonnet 5.6
+ * answer 200 with `schema_enforcement_failed`). The caller goes to Gemini.
+ */
+const unusable = (message: any): boolean =>
+  ["refusal", "max_tokens", "schema_enforcement_failed"].includes(message?.stop_reason);
+
 function textOf(message: any): string {
   return (Array.isArray(message?.content) ? message.content : [])
     .filter((block: any) => block?.type === "text")
@@ -482,7 +501,7 @@ function baseParams(
   extraOutput: Partial<Anthropic.OutputConfig> = {}
 ): Anthropic.MessageStreamParams {
   return {
-    model: opts.model?.trim() || anthropicModel(),
+    model: opts.model?.trim() || configuredModel(),
     max_tokens: opts.maxTokens ?? DEFAULT_MAX_TOKENS,
     messages: [{ role: "user", content }],
     output_config: { effort: effort(opts), ...extraOutput },
@@ -507,7 +526,7 @@ export async function askClaudePlain(prompt: string, opts: ClaudeCallOptions = {
   const res = await callClaude(baseParams(prompt, opts), opts.timeoutMs ?? DEFAULT_TIMEOUT_MS);
   // A cut answer is not an answer: the callers parse JSON out of this text, and Gemini, which ran
   // with no output cap, gets the chance to give the whole thing.
-  if (!res || res.message?.stop_reason === "refusal" || res.message?.stop_reason === "max_tokens") return null;
+  if (!res || unusable(res.message)) return null;
   const text = textOf(res.message);
   return text ? { text, model: String(res.message?.model || anthropicModel()), keyLabel: label(res.key) } : null;
 }
@@ -598,7 +617,7 @@ export async function askClaudeJSON<T>(
 ): Promise<{ value: T; model: string } | null> {
   const params = baseParams(prompt, opts, { format: { type: "json_schema" as const, schema: toClaudeSchema(schema) } });
   const res = await callClaude(params, opts.timeoutMs ?? DEFAULT_TIMEOUT_MS);
-  if (!res || res.message?.stop_reason === "refusal" || res.message?.stop_reason === "max_tokens") return null;
+  if (!res || unusable(res.message)) return null;
   const value = parseJsonText(textOf(res.message));
   return value === undefined ? null : { value: value as T, model: String(res.message?.model || anthropicModel()) };
 }
@@ -651,7 +670,7 @@ export async function askClaudeWithImages(
   ];
   const format = opts.schema ? { format: { type: "json_schema" as const, schema: toClaudeSchema(opts.schema) } } : {};
   const res = await callClaude(baseParams(content, opts, format), opts.timeoutMs ?? DEFAULT_TIMEOUT_MS);
-  if (!res || res.message?.stop_reason === "refusal" || res.message?.stop_reason === "max_tokens") return null;
+  if (!res || unusable(res.message)) return null;
   const text = textOf(res.message);
   if (!text) return null;
   const model = String(res.message?.model || anthropicModel());
