@@ -9,6 +9,7 @@ import {
   directionsUrl,
   instagramUrl,
   issuerRows,
+  issuersWithKinds,
   nearbyOtherBrands,
   rowsForCards,
   safeExternalUrl,
@@ -261,5 +262,46 @@ describe('location pages: the other locales of the brand', () => {
     expect(page).toMatch(/query: \{ q: detail\.value\.brandName \}/)
     expect(page).toMatch(/v-else-if="brandOnMap"[^>]*rel="nofollow"/)
     expect(page.match(/v-else-if="brandOnMap"/g)).toHaveLength(2)
+  })
+})
+
+describe('issuersWithKinds: quién lo da, con qué medio de pago', () => {
+  const offer = (
+    bankId: string,
+    bankName: string,
+    credit: string | null,
+    debit: string | null
+  ) => ({
+    bankId,
+    bankName,
+    color: '#000',
+    credit,
+    debit,
+    days: null,
+  })
+
+  it('nombra el medio de pago: BROU débito no confunde con un descuento de BROU crédito', () => {
+    expect(
+      issuersWithKinds([
+        offer('santander', 'Santander', '10%', '10%'),
+        offer('brou', 'BROU', '10%', null),
+      ])
+    ).toBe('Santander (crédito y débito) y BROU (crédito)')
+  })
+
+  it('junta dos ofertas del mismo emisor y usa «e» antes de Itaú', () => {
+    expect(
+      issuersWithKinds([
+        offer('oca', 'OCA', '5%', null),
+        offer('oca', 'OCA', null, '5%'),
+        offer('itau', 'Itaú', null, '15%'),
+      ])
+    ).toBe('OCA (crédito y débito) e Itaú (débito)')
+  })
+
+  it('sin medio de pago confirmado, sólo el nombre', () => {
+    expect(
+      issuersWithKinds([{ ...offer('anda', 'ANDA', '5%', '5%'), kindUnconfirmed: true }])
+    ).toBe('ANDA')
   })
 })

@@ -56,8 +56,8 @@
             </div>
           </div>
           <div v-else-if="detail.offers.length" class="text-body-2">
-            Sí lo dan {{ detail.offers.map(o => o.bankName).join(', ') }}. Si tenés alguna de esas,
-            agregala en el mapa.
+            Sí lo dan {{ issuersWithKinds(detail.offers) }}. Si tenés alguna de esas, agregala en el
+            mapa.
           </div>
           <NuxtLink :to="cardsHref" class="cu-link text-body-2"> Cambiar mis tarjetas </NuxtLink>
         </VAlert>
@@ -159,6 +159,7 @@ import {
 import type { FaqItem } from '~/utils/faqAnswers'
 import {
   issuerRows,
+  issuersWithKinds,
   ratingLabel,
   rowsForCards,
   sanitizeBrandInfo,
