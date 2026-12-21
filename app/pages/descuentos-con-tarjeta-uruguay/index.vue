@@ -827,7 +827,21 @@
                     Probá con el nombre del comercio, el rubro («farmacia») o lo que querés comprar
                     («lentes»).
                   </template>
-                  <template v-if="elsewhere.total" #actions>
+                  <!-- «farmasia» no coincide con ninguna marca del catálogo: la palabra más cercana que sí
+                       encuentra (ver searchSuggestion en utils/bankosBrandSearch.ts). -->
+                  <template v-if="elsewhere.suggestion" #actions>
+                    <v-btn
+                      variant="tonal"
+                      color="primary"
+                      prepend-icon="mdi-magnify"
+                      class="text-none"
+                      data-testid="bankos-search-suggestion"
+                      @click="search = elsewhere.suggestion"
+                    >
+                      ¿Quisiste decir «{{ elsewhere.suggestion }}»?
+                    </v-btn>
+                  </template>
+                  <template v-else-if="elsewhere.total" #actions>
                     <div class="elsewhere" data-testid="bankos-elsewhere">
                       <p class="text-body-2 mb-1">
                         Con otras tarjetas sí:
