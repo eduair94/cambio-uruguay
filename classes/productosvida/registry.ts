@@ -42,7 +42,7 @@ export const PRODUCTOS_VIDA_ML_DEADLINE_MS = 6 * 60_000;
  * pm2 launches a cron app the moment it is registered, recreated or resurrected, at whatever minute
  * that happens; `main()` checks this before reading anything, so such a launch exits without a single
  * request. Minute 13 is the free gap of the shared MercadoLibre bridge (after movilidad-specs :01 and
- * movilidad-hourly :07, before chairs-hourly :23). The hours skip autos-parts (02/18/22), the autos
+ * movilidad-hourly :07, before chairs-hourly :23). The hours skip autos-parts (01/02/12/18/21/22), the autos
  * daily sweep (07:43 to about 10:15) and the chairs daily run (11:41). The cron in ecosystem.config.js
  * is built from the same numbers (tests/productosvida/schedule.test.ts).
  */

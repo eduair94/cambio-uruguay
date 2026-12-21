@@ -488,7 +488,8 @@ export function carPartsListMatch(query: CarPartsQuery, now: string): Record<str
 export function carPartsSortSpec(orden: CarPartsSort): Record<string, 1 | -1> {
   if (orden === 'precio_asc') return { priceUyu: 1, listingId: 1 }
   if (orden === 'precio_desc') return { priceUyu: -1, listingId: 1 }
-  return { firstSeen: -1, listingId: 1 }
+  // Lo que no dice cuánto cuesta va al final también acá: es lo que menos sirve para comparar.
+  return { priced: -1, firstSeen: -1, listingId: 1 }
 }
 
 // ── Facetas ────────────────────────────────────────────────────────────────
@@ -688,6 +689,7 @@ export function carPartsEmptyList(
 /** Una fila como está en la base: con lo que el buscador y la frescura necesitan. */
 export type CarPartStoredListing = CarPartPublicListing & {
   words: string[]
+  priced: number
   firstSeen: string
   freshUntil: string
 }

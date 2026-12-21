@@ -3,7 +3,7 @@ import path from "path";
 import { describe, expect, it } from "vitest";
 import { CAR_PARTS, type CarPartsRecord } from "../../classes/autos/repuestos";
 import {
-  bridgeWindowOpen, harvestParts, PARTS_FILTER_REV, partsSearchUrl, planPartsTargets, shouldReplacePartsRecord, type MlPartsPage,
+  activeHolds, bridgeWindowOpen, harvestParts, PARTS_FILTER_REV, PARTS_HOLD_DAYS, PARTS_MAX_AGE_DAYS, partsSearchUrl, planPartsTargets, shouldReplacePartsRecord, type MlPartsPage,
 } from "../../classes/autos/repuestosHarvest";
 
 const ROOT = path.join(__dirname, "..", "..");
@@ -34,6 +34,20 @@ describe("planPartsTargets", () => {
     ]);
     const plan = planPartsTargets([model("fresco", 900), model("menos-viejo", 800), model("viejo", 50), model("nuevo", 20)], previous, now);
     expect(plan.map(target => target.marketSlug)).toEqual(["nuevo", "viejo", "menos-viejo"]);
+  });
+
+  it("entre los que no tienen calificación va primero el que más avisos tiene, no el más viejo", () => {
+    const previous = new Map([["honda-wr-v", readAgo("honda-wr-v", 86)], ["volkswagen-gol", readAgo("volkswagen-gol", 20)]]);
+    const plan = planPartsTargets([model("honda-wr-v", 38), model("nunca-leido", 100), model("volkswagen-gol", 900)], previous, now);
+    expect(plan.map(target => target.marketSlug)).toEqual(["volkswagen-gol", "nunca-leido", "honda-wr-v"]);
+  });
+
+  it("un modelo que no se pudo guardar espera y después vuelve a la cola", () => {
+    const daysAgo = (days: number) => new Date(now.getTime() - days * 86_400_000).toISOString();
+    const held = { retenido: daysAgo(PARTS_HOLD_DAYS - 1), vencido: daysAgo(PARTS_HOLD_DAYS + 1), roto: "sin fecha" };
+    expect(Object.keys(activeHolds(held, now))).toEqual(["retenido"]);
+    const plan = planPartsTargets([model("retenido", 900), model("vencido", 50), model("roto", 20)], new Map(), now, PARTS_MAX_AGE_DAYS, held);
+    expect(plan.map(target => target.marketSlug)).toEqual(["vencido", "roto"]);
   });
 });
 
@@ -76,6 +90,50 @@ describe("harvestParts", () => {
     expect(calls).toBe(5);
   });
 
+  it("un modelo cuya pieza no contesta se deja tras un reintento, sin gastar las que faltan", async () => {
+    const asked: string[] = [];
+    const result = await harvestParts([model("roto", 600), model("sano", 10)].map((target, index) => ({ ...target, model: index ? "Onix" : "WR-V" })), {
+      usdUyu: 40, gapMs: 0, maxDurationMs: 60_000, now,
+      fetchPage: async url => {
+        const q = new URL(url).searchParams.get("q") ?? "";
+        asked.push(q);
+        return q.includes("WR V") ? null : onlyPads(url);
+      },
+    });
+    expect(asked.filter(q => q.includes("WR V"))).toHaveLength(2);
+    expect(result.records.map(record => record.marketSlug)).toEqual(["sano"]);
+    expect(result.refused).toEqual(["roto"]);
+    expect(result.note).toBeNull();
+  });
+
+  it("el último de la cola también espera si el puente había contestado en la corrida", async () => {
+    let calls = 0;
+    const result = await harvestParts([model("roto", 600)], {
+      usdUyu: 40, gapMs: 0, maxDurationMs: 60_000, now, fetchPage: async url => (++calls > 3 ? null : onlyPads(url)),
+    });
+    expect(result.refused).toEqual(["roto"]);
+    expect(result.note).toBeNull();
+  });
+
+  it("una falla suelta se reintenta y el modelo se guarda igual", async () => {
+    let calls = 0;
+    const result = await harvestParts([model("chevrolet-onix", 600)], {
+      usdUyu: 40, gapMs: 0, maxDurationMs: 60_000, now,
+      fetchPage: async url => (++calls === 5 ? null : onlyPads(url)),
+    });
+    expect(result.records).toHaveLength(1);
+    expect(result.requests).toBe(CAR_PARTS.length + 1);
+    expect(result.refused).toEqual([]);
+  });
+
+  it("si lo que se cayó fue el puente, ningún modelo queda en espera", async () => {
+    const result = await harvestParts([model("a", 10), model("b", 10), model("c", 10)], {
+      usdUyu: 40, gapMs: 0, maxDurationMs: 60_000, now, fetchPage: async () => null,
+    });
+    expect(result.note).toBe("puente sin respuesta");
+    expect(result.refused).toEqual([]);
+  });
+
   it("una respuesta sin lista de resultados es una falla, no cero ofertas", async () => {
     const result = await harvestParts([model("chevrolet-onix", 600)], {
       usdUyu: 40, gapMs: 0, maxDurationMs: 60_000, now, fetchPage: async () => ({ error: "degraded" } as MlPartsPage),
@@ -89,6 +147,20 @@ describe("harvestParts", () => {
       usdUyu: 40, gapMs: 0, maxDurationMs: 60_000, now, fetchPage: async () => page("MLU1747", PADS),
     });
     expect(result.records).toEqual([]);
+  });
+
+  it("cuando la categoría fina está vacía, Mercado Libre amplía a una mayor: cuenta lo que nombra la pieza y el modelo", async () => {
+    const kits: Row[] = [
+      ["Kit Cadena Distribucion C/engranaje Honda Fit Wr-v 1.5 14-25", 9000, "UYU", 1],
+      ["Kit Correa Distribucion 146x20 Continental Chevrolet", 1500, "UYU", 2],
+    ];
+    const target = { marketSlug: "honda-wr-v", brand: "Honda", model: "WR-V", adverts: 38 };
+    const result = await harvestParts([target], {
+      usdUyu: 40, gapMs: 0, maxDurationMs: 60_000, now,
+      fetchPage: async url => (categoryOf(url) === "MLU164771" ? page("MLU5725", kits) : page(categoryOf(url), [])),
+    });
+    expect(result.refused).toEqual([]);
+    expect(result.records[0]!.reads!.find(read => read.key === "distribucion")!.offers.map(offer => offer.uyu)).toEqual([9000]);
   });
 
   it("sin vendedor identificado, todas las ofertas cuentan como un solo vendedor", async () => {
@@ -180,7 +252,7 @@ describe("relevamiento v2: ofertas, años y total (2026-12-21)", () => {
       new Map([["v2-viejo", v2], ["v1-fresco", readAgo("v1-fresco", 2)], ["v1-viejo", readAgo("v1-viejo", 20)]]),
       now,
     );
-    expect(plan.map(target => target.marketSlug)).toEqual(["v1-viejo", "v1-fresco", "v2-viejo"]);
+    expect(plan.map(target => target.marketSlug)).toEqual(["v1-fresco", "v1-viejo", "v2-viejo"]);
   });
 
   it("lo leído con filtros de títulos viejos se relee primero, como la v1", () => {
@@ -195,7 +267,7 @@ describe("relevamiento v2: ofertas, años y total (2026-12-21)", () => {
       ]),
       now,
     );
-    expect(plan.map(target => target.marketSlug)).toEqual(["rev-vieja", "sin-rev", "vigente-viejo"]);
+    expect(plan.map(target => target.marketSlug)).toEqual(["sin-rev", "rev-vieja", "vigente-viejo"]);
   });
 
   it("cada registro nuevo guarda la revisión de filtros con que se leyó", async () => {
@@ -251,10 +323,14 @@ describe("bridgeWindowOpen", () => {
 });
 
 describe("currency-autos-parts wiring", () => {
-  it("corre tres veces por día en los huecos del puente y arranca con el deploy", () => {
+  it("corre seis veces por día en los huecos del puente, sin pisar a los otros que arrancan a las :11 y :13", () => {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const app = require(path.join(ROOT, "ecosystem.config.js")).apps.find((entry: { name: string }) => entry.name === "currency-autos-parts");
-    expect(app).toMatchObject({ script: "dist/sync_autos_parts.js", autorestart: false, exec_mode: "fork", cron_restart: "11 2,18,22 * * *" });
+    expect(app).toMatchObject({ script: "dist/sync_autos_parts.js", autorestart: false, exec_mode: "fork", cron_restart: "11 1,2,12,18,21,22 * * *" });
+    // Repuestos (06), productos-vida (00/04/16/20) y las barridas diarias largas: alquileres 04–06, autos 07–10,
+    // sillas 11:41 y equipar 12:47 a ~15:10.
+    const hours = app.cron_restart.split(" ")[1].split(",").map(Number);
+    for (const busy of [0, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 20]) expect(hours).not.toContain(busy);
     expect(fs.readFileSync(path.join(ROOT, "scripts/deploy-backend.sh"), "utf8")).toMatch(/OTHER_APPS=\([^)]*\bcurrency-autos-parts\b[^)]*\)/);
   });
 });

@@ -37,13 +37,16 @@ export function planPartWrites(stored: ReadonlyMap<string, string>, rows: readon
   return { changed, unchanged };
 }
 
+/** 1 o 0, para que la lista muestre antes lo que dice cuánto cuesta y el orden salga de un índice. */
+const hasPrice = (row: Pick<CarPartListing, "priceUyu">): 0 | 1 => ((row.priceUyu ?? 0) > 0 ? 1 : 0);
+
 /** Guardar una fila le saca la marca de vendida: si llegó hasta acá, su fuente la sigue ofreciendo. */
 export function partUpsert(row: CarPartListing, now: string, seenAt: string = now) {
   return {
     updateOne: {
       filter: { listingId: row.listingId },
       update: {
-        $set: { ...row, lastSeen: seenAt, freshUntil: plusDays(seenAt, PART_FRESH_DAYS[row.source]) },
+        $set: { ...row, priced: hasPrice(row), lastSeen: seenAt, freshUntil: plusDays(seenAt, PART_FRESH_DAYS[row.source]) },
         $setOnInsert: { firstSeen: now },
         $unset: { unavailable: "" as const },
       },
@@ -55,6 +58,15 @@ export function partUpsert(row: CarPartListing, now: string, seenAt: string = no
 export async function ensurePartIndexes(): Promise<void> {
   await CarPartListingModel.createIndexes();
   await CarPartMetaModel.createIndexes();
+}
+
+/** Las filas guardadas antes de que existiera `priced`: una fila que no cambia no se reescribe, así que se completan acá. */
+export async function fillMissingPriced(): Promise<number> {
+  const result = await CarPartListingModel.collection.updateMany(
+    { priced: { $exists: false } },
+    [{ $set: { priced: { $cond: [{ $gt: ["$priceUyu", 0] }, 1, 0] } } }],
+  );
+  return result.modifiedCount;
 }
 
 /**

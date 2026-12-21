@@ -182,7 +182,7 @@ así que este job pide poco y en un hueco:
   4,6 minutos.
 - **Cron `13 0,4,16,20 * * *`.** El minuto :13 es el hueco libre del puente (:13–:21, después de
   movilidad-specs :01 y movilidad-horaria :07, antes de sillas-horaria :23). Las horas 00/04/16/20
-  esquivan autos-parts (02/18/22), el barrido diario de autos (07:43 a ~10:15) y la diaria de sillas
+  esquivan autos-parts (01/02/12/18/21/22), el barrido diario de autos (07:43 a ~10:15) y la diaria de sillas
   (11:41).
 - **La puerta de ventana.** pm2 lanza una app de cron apenas se registra (`pm2 start
   ecosystem.config.js --only <app>` en `scripts/deploy-backend.sh`, también cuando el control de

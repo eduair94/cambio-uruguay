@@ -61,9 +61,9 @@ describe("currency-productos-vida en pm2", () => {
     }
   });
 
-  it("las horas esquivan autos-parts (02/18/22), el barrido diario de autos (07–10) y la diaria de sillas (11)", () => {
+  it("las horas esquivan autos-parts (01/02/12/18/21/22), el barrido diario de autos (07–10) y la diaria de sillas (11)", () => {
     for (const hour of PRODUCTOS_VIDA_WINDOW.hours) {
-      expect([2, 18, 22, 7, 8, 9, 10, 11, 12], String(hour)).not.toContain(hour);
+      expect([1, 2, 12, 18, 21, 22, 7, 8, 9, 10, 11], String(hour)).not.toContain(hour);
     }
   });
 

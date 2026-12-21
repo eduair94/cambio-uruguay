@@ -24,7 +24,7 @@ import { harvestMlParts } from "./classes/repuestos/sources/mercadolibre";
 import { vehiclesForParts, withCopiedPhotos } from "./classes/repuestos/sources/vehicles";
 import { WOO_PARTS_STORES, harvestWooParts } from "./classes/repuestos/sources/woo";
 import {
-  ensurePartIndexes, loadDictionaryRows, loadPartsState, loadVehicleAdverts, pruneParts, publishPartsMeta, saveParts, savePartsState,
+  ensurePartIndexes, fillMissingPriced, loadDictionaryRows, loadPartsState, loadVehicleAdverts, pruneParts, publishPartsMeta, saveParts, savePartsState,
 } from "./classes/repuestos/store";
 import type { CarPartListing, PartSource, PartSourceRun, RawPart } from "./classes/repuestos/types";
 
@@ -52,7 +52,11 @@ async function main(): Promise<void> {
   const context: PartContext = { dictionary, usdUyu, maxYear: now.getUTCFullYear() + 1 };
   console.log(`[repuestos] diccionario: ${dictionary.brands.length} marcas, ${dictionary.models.length} modelos`);
 
-  if (!dryRun) await ensurePartIndexes();
+  if (!dryRun) {
+    const filled = await fillMissingPriced();
+    if (filled) console.log(`[repuestos] ${filled} filas viejas completadas con si tienen precio`);
+    await ensurePartIndexes();
+  }
   const state = await loadPartsState();
   const samples: CarPartListing[] = [];
   /** Identifica y guarda un tramo; devuelve cuántas filas quedaron publicadas. */

@@ -44,7 +44,7 @@ export interface CarPart {
 }
 
 /** La raíz de repuestos y accesorios: ver el comentario de las piezas de choque y mecánica. */
-const ROOT = "MLU5725";
+export const ROOT = "MLU5725";
 /** Lo que se llama "paragolpe" sin ser el paragolpe: sus guías, soportes, molduras y rejillas. */
 const BUMPER_PIECE =
   /\b(soportes?|guias?|molduras?|rejillas?|caretas?|spoilers?|punteras?|fijacion|grampas?|clips?|tornillos?|refuerzos?|alma|absorbedor|sensor(es)?|tapas?|ganchos?|regaton|bigotes?|estribos?|protector(es)?|cubre|faldones?|labios?|deflector(es)?|tapones?)\b/;
