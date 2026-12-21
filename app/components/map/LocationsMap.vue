@@ -551,6 +551,7 @@ async function init() {
     props.zoom
   )
   container.addEventListener('click', onPopupLink)
+  for (const type of GESTURE_EVENTS) container.addEventListener(type, onGesture, { passive: true })
   map.on('click', (event: { originalEvent?: MouseEvent; latlng: { lat: number; lng: number } }) => {
     const target = event.originalEvent?.target
     // A cluster zoom, marker selection or map control must not dismiss the page's panel.
@@ -680,8 +681,26 @@ function currentView(): MapView | null {
   return {
     bounds: [bounds.getSouth(), bounds.getWest(), bounds.getNorth(), bounds.getEast()],
     zoom: map.getZoom(),
-    user: !cameraUnmoved(),
+    // Sin encuadre automático (todavía no hubo, o el de un enlace compartido) toda vista es de
+    // la persona, como antes. Con encuadre, sólo si ella hizo algo sobre el mapa.
+    user: !cameraUnmoved() && (gestured || !framed),
   }
+}
+
+/**
+ * La persona hizo algo con el mapa desde el último encuadre automático: arrastrarlo, la rueda, un
+ * pellizco, los botones de zoom, el teclado, tocar un grupo. Tocar un punto o su globo no cuenta:
+ * el globo corre el mapa para entrar, y acercar a la fila que se tocó en la lista lo mueve también.
+ * Hasta el 20/12/2026 cualquier movimiento después del encuadre era «la persona movió el mapa», y
+ * en /descuentos-con-tarjeta-uruguay tocar un punto achicaba la lista de 3.975 comercios a «13
+ * lugares en esta zona» sin que nadie hubiera tocado el mapa.
+ */
+let gestured = false
+const GESTURE_EVENTS = ['pointerdown', 'wheel', 'keydown'] as const
+function onGesture(event: Event) {
+  const target = event.target
+  if (target instanceof Element && target.closest('.casa-pin, .leaflet-popup')) return
+  gestured = true
 }
 function emitView() {
   const view = currentView()
@@ -925,6 +944,7 @@ function frameOn(bounds: any, animate = true) {
     .add(map.project(bounds.getNorthEast(), zoom))
     .divideBy(2)
   framed = { bounds, center: map.unproject(middle, zoom), zoom }
+  gestured = false
   map.fitBounds(bounds, {
     padding: [FIT_PADDING, FIT_PADDING],
     maxZoom: FIT_MAX_ZOOM,
@@ -1140,6 +1160,7 @@ onBeforeUnmount(() => {
   resizeObserver = null
   window.removeEventListener('keydown', onKeydown)
   el.value?.removeEventListener('click', onPopupLink)
+  for (const type of GESTURE_EVENTS) el.value?.removeEventListener(type, onGesture)
   if (fullscreen.value) document.documentElement.classList.remove('locations-map-lock')
   if (map) {
     map.remove()
