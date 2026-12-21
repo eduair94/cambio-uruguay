@@ -7,6 +7,7 @@ import {
   marketAverageSavings,
   amountFromQuery,
   parseAmount,
+  parseMoneyText,
   type RateRow,
 } from '../../utils/conversion'
 
@@ -199,5 +200,23 @@ describe('amountFromQuery', () => {
     for (const raw of ['Infinity', '1e400', '-5', '0', 'abc', '', undefined, null]) {
       expect(amountFromQuery(raw)).toBeNull()
     }
+  })
+})
+
+describe('parseMoneyText', () => {
+  it('keeps the decimal comma (the patente calculator read «15000,50» as 1.500.050)', () => {
+    expect(parseMoneyText('15000,50')).toBe(15000.5)
+  })
+
+  it('reads the amount with its currency written in the field', () => {
+    expect(parseMoneyText('US$ 15.000')).toBe(15000)
+    expect(parseMoneyText('$ 1.500.000')).toBe(1500000)
+    expect(parseMoneyText('U$S 12.500,75')).toBe(12500.75)
+  })
+
+  it('empty or without digits is zero', () => {
+    expect(parseMoneyText('')).toBe(0)
+    expect(parseMoneyText(null)).toBe(0)
+    expect(parseMoneyText('US$')).toBe(0)
   })
 })

@@ -289,3 +289,14 @@ export function parseAmount(raw: string | number | null | undefined): number {
   const parsed = Number(normalized)
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0
 }
+
+/**
+ * An amount typed in a free text field that may carry its currency: «US$ 15.000», «$ 500.000,50».
+ * Drops everything that is not a digit or a separator and reads the rest with `parseAmount`.
+ *
+ * Stripping every non-digit instead (as /calculadora-de-patente-uruguay did) read «15000,50» as
+ * 1.500.050: the decimal comma vanished and the cents became two more digits.
+ */
+export function parseMoneyText(raw: string | null | undefined): number {
+  return parseAmount(String(raw ?? '').replace(/[^\d.,\s]/g, ''))
+}

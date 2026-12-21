@@ -309,6 +309,22 @@ export function buildBranchSummary(
  * categoría (una casa de cambio, salvo que `ORIGIN_CATEGORY` diga otra cosa) y listas vacías, y sin
  * directorio de sucursales devuelve cero sucursales. El bloque se dibuja igual con lo que haya.
  */
+/**
+ * Whether anything the site keeps knows this origin. `buildCasaProfile` answers for any string, so
+ * `/api/casa-profile/zzz` returned a profile with category «casa» for an entity that does not exist
+ * (measured 2026-12-21). With no directory (the branch API did not answer) only the curated data can
+ * vouch for it, and an origin that only lives in the directory is then let through, not refused.
+ */
+export function isKnownCasaOrigin(origin: string, directory?: CasaDirectorySlice | null): boolean {
+  if (CASAS_REPUTATION.some(entry => entry.code === origin) || CASA_ACCESS[origin]) return true
+  if (!directory) return true
+  return Boolean(
+    directory.casas[origin] ||
+    directory.quotes?.[origin]?.length ||
+    directory.branches.some(branch => branch.origin === origin)
+  )
+}
+
 export function buildCasaProfile(
   origin: string,
   directory?: CasaDirectorySlice | null

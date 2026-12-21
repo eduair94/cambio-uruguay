@@ -467,6 +467,7 @@ import type { PublicCarMarketSnapshot } from '~/utils/carsPublic'
 import type { CarReportResponse } from '~/utils/carsReport'
 import { CAR_VALUATION_PATH, carValuationYears } from '~/utils/carsValuation'
 import { MOTO_VALUATION_PATH } from '~/utils/motoValuation'
+import { parseMoneyText } from '~/utils/conversion'
 import {
   calculatePatente,
   PATENTE_2027,
@@ -633,7 +634,7 @@ const declared = computed(
 /** El valor en dólares cuando se conoce en dólares (para decirlo y para la franja de eléctricos). */
 const valueUsd = computed(() => {
   if (estimated.value) return marketRow.value?.median ?? 0
-  return currency.value === 'USD' ? digits(amountText.value) : 0
+  return currency.value === 'USD' ? parseMoneyText(amountText.value) : 0
 })
 const valueUyu = computed(() => {
   if (estimated.value) {
@@ -641,7 +642,7 @@ const valueUyu = computed(() => {
     if (declared.value) return declared.value.medianUyu / PATENTE_2026.usedRate
     return patenteValueFromUsd((marketRow.value?.median ?? 0) * CAR_PATENTE_DEFAULT_FACTOR)
   }
-  const amount = digits(amountText.value)
+  const amount = parseMoneyText(amountText.value)
   return currency.value === 'USD' ? patenteValueFromUsd(amount) : amount
 })
 const modelYear = computed(() => {

@@ -25,8 +25,10 @@ import {
   ACCESS_TOPICS,
   buildBranchSummary,
   buildCasaProfile,
+  isKnownCasaOrigin,
   MAX_BRANCHES_SHOWN,
   whatsappLink,
+  type CasaDirectorySlice,
 } from '../../utils/casaProfile'
 import { CASAS_REPUTATION } from '../../utils/casasDirectory'
 import { requiresAccount } from '../../utils/exchangeChannel'
@@ -672,5 +674,28 @@ describe('dónde va el bloque', () => {
     expect(src.indexOf('<CasaHowItWorks')).toBeLessThan(src.indexOf('data-testid="casa-rates"'))
     expect(src).toContain(':rows="data.howRows"')
     expect(src).toMatch(/howRows: rows\s*\.filter\(row => row\.origin === casaOrigin/)
+  })
+})
+
+describe('isKnownCasaOrigin', () => {
+  const directory = {
+    branches: [{ origin: 'aspen' }],
+    casas: { gales: {} },
+    quotes: { varlix: ['USD'] },
+  } as unknown as CasaDirectorySlice
+
+  it('an origin nobody knows is not a casa (the API used to invent a profile for «zzz»)', () => {
+    expect(isKnownCasaOrigin('zzz', directory)).toBe(false)
+  })
+
+  it('knows a casa by its curated data, its directory entry, its quotes or its branches', () => {
+    expect(isKnownCasaOrigin('brou', directory)).toBe(true)
+    expect(isKnownCasaOrigin('gales', directory)).toBe(true)
+    expect(isKnownCasaOrigin('varlix', directory)).toBe(true)
+    expect(isKnownCasaOrigin('aspen', directory)).toBe(true)
+  })
+
+  it('without the directory it does not refuse what only the directory could vouch for', () => {
+    expect(isKnownCasaOrigin('zzz', null)).toBe(true)
   })
 })
