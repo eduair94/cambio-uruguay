@@ -1073,6 +1073,50 @@ se guarda si sus seis búsquedas contestaron. `--dry-run --models=a,b` imprime s
 el 2026-09-24: 248 modelos con 12+ avisos; Onix con 17-43 ofertas por pieza. En el asesor, un modelo
 relevado con menos de 3 piezas con precio vale como no relevado: no se afirma que no tenga repuestos.
 
+### Repuestos por modelo y año: choque, mecánica y mantenimiento (2026-12-21)
+
+Pedido del dueño: «la facilidad de encontrar repuestos y los costos para cada modelo / año: si ocurre
+un accidente y los repuestos son carísimos o no se encuentran, sería un gran problema». Diseño en
+`docs/superpowers/specs/2026-12-20-autos-repuestos-choque-disponibilidad-design.md`.
+
+**El relevamiento** pasó de 6 a **16 piezas** en tres grupos (`CAR_PART_GROUPS`): **choque**
+(paragolpe delantero y trasero, capot, guardabarros delantero, espejo exterior, óptica),
+**mecánica** (tapa de cilindro, radiador, alternador, motor de arranque, bomba de agua) y
+**mantenimiento** (las cinco de siempre). Las seis del índice viejo (`LEGACY_PART_KEYS`) no
+cambiaron: `partsIndex()` sigue calculándose sólo con ellas, así que el costo de tenerlo, la oferta
+de automotora y el asesor dicen lo mismo que antes. Las piezas nuevas buscan en la raíz de
+accesorios (`MLU5725`): una misma pieza está repartida en varias hojas de categoría. El parabrisas
+quedó afuera: Mercado Libre Uruguay no tiene avisos de parabrisas por modelo. Reglas de título que
+salieron de avisos reales: un paragolpe no es su soporte, guía, moldura, rejilla ni spoiler
+(`BUMPER_PIECE`); el capot acepta «espolón» y no su traba, cable o bisagra; un espejo no es su luna
+ni su carcasa; una bomba de agua no es la de parabrisas ni un kit de distribución.
+
+**Cada lectura guarda las ofertas** (registro `version: 2`): precio, vendedor y **los años que
+declara el título** (`classes/autos/repuestosYears.ts`: «2013...2016», «17-17», «1997-99», «09 Al
+13», «desde 2019»; la cilindrada, los códigos «G5» y los números del propio modelo —«2008», «208»—
+no son años), y el total que Mercado Libre dice que hay. Los registros v1 se releen primero.
+
+**La calificación** (`classes/autos/repuestosGrade.ts`, la corre `currency-autos` en cada
+corrida): para un año, una pieza cuenta las ofertas cuyo rango cubre ese año (si son menos de 3,
+más las que no declaran años). **Disponible** = 3 ofertas y 2 vendedores; **escasa** = menos;
+**no se encontró** = la búsqueda vino completa y nada sirve para ese año; **sin medir** = la página
+vino cortada (hay más de lo que se leyó) o la búsqueda no contestó. Esta última distinción es la
+que evita llamar «difícil» al Onix 2012 porque los 50 resultados eran del Onix nuevo. Por grupo,
+`easeScore` = (disponibles + ½ escasas) / piezas con dato, y hace falta un mínimo de piezas con
+dato (4 en choque, 3 en mecánica). El costo es la media geométrica de (mediana del modelo-año /
+mediana de todos los modelo-año) por pieza. El total toma la facilidad del peor grupo. El **golpe
+delantero típico** suma paragolpe delantero, óptica y capot, sólo si las tres tienen precio: una
+suma parcial parecería barata justo por faltarle la pieza que no se consigue.
+
+**Dónde se ve**: el detalle en la colección pública `carpartsreports` (un documento por modelo) →
+`/api/cars/repuestos/<modelo>?year=` → el bloque «Repuestos» de la vista rápida y la ficha
+(`components/cars/Parts.vue`); el resumen en cada fila de `carcatalog` (`parts`) → la línea de la
+tarjeta, los filtros `rep` (fáciles/regulares/difíciles) y `repcosto` (económicos/promedio/caros),
+los órdenes `parts_easy` y `parts_cheap`, y cinco filas del comparador de modelos. Un aviso sin
+calificación no aparece al filtrar y no lleva la línea: «sin datos» se leería como una mala nota.
+«Difícil» y «caro» van en ámbar, nunca en rojo. Calibración: `npm run parts_grade_report`
+(sólo lectura).
+
 **El orden** (`app/utils/carAdvisor.ts`), con tres defectos que sólo aparecieron leyendo la salida
 real de cuatro perfiles: con US$ 20.000 recomendaba un Geely LC 2017 de US$ 6.900 (ahora un auto bajo
 el 40 % del presupuesto queda afuera si hay 3+ opciones en rango, y el uso del presupuesto pesa en
