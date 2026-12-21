@@ -18,6 +18,8 @@ export interface UserDoc {
   /** Notices before the period ends already claimed, `<until yyyy-mm-dd>:<30|3>`
    * (utils/adFreeReminders.ts, server/tasks/adfree/reminders.ts). */
   adFreeReminded: string[]
+  /** Day (yyyy-mm-dd, UTC) whose Telegram summary was already claimed (server/tasks/telegram/summary.ts). */
+  telegramSummaryDay: string | null
 }
 
 const UserSchema = new Schema<UserDoc>(
@@ -39,6 +41,7 @@ const UserSchema = new Schema<UserDoc>(
     discordId: { type: String, default: null, index: true, sparse: true },
     adFreeUntil: { type: Date, default: null },
     adFreeReminded: { type: [String], default: undefined },
+    telegramSummaryDay: { type: String, default: null },
   },
   { timestamps: true, _id: false }
 )
