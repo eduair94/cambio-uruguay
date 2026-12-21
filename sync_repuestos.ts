@@ -14,6 +14,7 @@ import { buildCarDictionary } from "./classes/autos/catalog/dictionary";
 import { slugify } from "./classes/autos/normalize";
 import { bridgeWindowOpen } from "./classes/autos/repuestosHarvest";
 import { loadVocabularies } from "./classes/autos/store";
+import { dropUnavailableFacebook, loadFacebookUnavailable, markDroppedFacebookRows } from "./classes/fbphotos/unavailable";
 import { fetchUsdUyuRate } from "./classes/rentals/rate";
 import { buildPartRow, type PartContext } from "./classes/repuestos/build";
 import { withPartsModels } from "./classes/repuestos/dictionary";
@@ -55,9 +56,14 @@ async function main(): Promise<void> {
   const samples: CarPartListing[] = [];
   /** Identifica y guarda un tramo; devuelve cuántas filas quedaron publicadas. */
   const publish = async (parts: readonly RawPart[]): Promise<number> => {
-    const rows = parts.flatMap(part => buildPartRow(part, context) ?? []);
+    const seenAt = new Map<string, string>();
+    const rows = parts.flatMap(part => {
+      const row = buildPartRow(part, context);
+      if (row && part.seenAt) seenAt.set(row.listingId, part.seenAt);
+      return row ?? [];
+    });
     if (dryRun) samples.push(...rows);
-    else if (rows.length) await saveParts(rows, new Date().toISOString());
+    else if (rows.length) await saveParts(rows, new Date().toISOString(), seenAt);
     return rows.length;
   };
 
@@ -96,10 +102,15 @@ async function main(): Promise<void> {
 
   const vehicles = run("facebook", async () => {
     const { cards, listings } = await loadVehicleAdverts(now);
-    const parts = vehiclesForParts(cards, listings, dictionary);
+    // Lo que Facebook da por vendido, reservado o pausado sale antes de publicar (classes/fbphotos/unavailable.ts).
+    const unavailable = dryRun ? new Map() : await loadFacebookUnavailable();
+    const available = dropUnavailableFacebook(vehiclesForParts(cards, listings, dictionary), unavailable, part => (part.source === "facebook" ? part.sourceId : null));
+    if (available.dropped) console.log(`[repuestos] facebook no disponibles fuera: ${available.dropped}`);
+    const parts = available.kept;
     let published = 0;
     // Un tramo es de una sola fuente: cada una tiene su propia frescura.
     for (const source of ["facebook", "mercadolibre"] as const) published += await publish(parts.filter(part => part.source === source));
+    if (!dryRun) await markDroppedFacebookRows("carpartlistings", available.droppedIds, unavailable);
     return { ok: cards.length > 0, read: cards.length + listings.length, published, requests: 0, note: null };
   });
 

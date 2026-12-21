@@ -137,7 +137,7 @@ export async function dropPhotos(ids: readonly string[]): Promise<void> {
  * the next one. The catalogs that are rebuilt whole (autos, motos, computadoras) get the verdict
  * from their publisher instead.
  */
-export const LISTING_ROW_COLLECTIONS = ["equiparlistings", "movilidadlistings", "cortacespedlistings"] as const;
+export const LISTING_ROW_COLLECTIONS = ["equiparlistings", "movilidadlistings", "cortacespedlistings", "carpartlistings"] as const;
 
 export type ListingRowCollection = (typeof LISTING_ROW_COLLECTIONS)[number];
 
@@ -146,6 +146,9 @@ export interface ListingRowMark {
   /** Null only for a record read before the state was dated (a legacy `gone` one). */
   since: string | null;
 }
+
+/** How the row collections write the id of a Facebook row: `fb:<id>`, and `fb-<id>` in the car parts. */
+const rowsOf = (id: string) => ({ listingId: { $in: [`fb:${id}`, `fb-${id}`] } });
 
 /** The update for the rows of one item: the mark while it is unavailable, none once it is live. */
 export function markListingRowsUpdate(mark: ListingRowMark | null): Record<string, unknown> {
@@ -164,7 +167,7 @@ export async function markListingRows(id: string, mark: ListingRowMark | null): 
   let failure: unknown = null;
   for (const name of LISTING_ROW_COLLECTIONS) {
     try {
-      const result = await db.collection(name).updateMany({ listingId: `fb:${id}` }, update);
+      const result = await db.collection(name).updateMany(rowsOf(id), update);
       modified += result.modifiedCount;
     } catch (error) {
       failure ??= error;
@@ -180,7 +183,7 @@ export async function markListingRows(id: string, mark: ListingRowMark | null): 
  */
 export async function markListingRowsIn(collection: ListingRowCollection, marks: ReadonlyArray<{ id: string; mark: ListingRowMark }>): Promise<number> {
   if (!marks.length) return 0;
-  const ops = marks.map(({ id, mark }) => ({ updateMany: { filter: { listingId: `fb:${id}` }, update: markListingRowsUpdate(mark) } }));
+  const ops = marks.map(({ id, mark }) => ({ updateMany: { filter: rowsOf(id), update: markListingRowsUpdate(mark) } }));
   const result = await appConnection().db!.collection(collection).bulkWrite(ops, { ordered: false });
   return result.modifiedCount;
 }

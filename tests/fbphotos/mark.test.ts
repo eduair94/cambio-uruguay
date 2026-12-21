@@ -63,16 +63,16 @@ describe("markListingRowsUpdate", () => {
 });
 
 describe("markListingRows", () => {
-  it("marks every row of the id in the three directories that keep their rows", async () => {
+  it("marks every row of the id in the four directories that keep their rows", async () => {
     const modified = await markListingRows("123456", { state: "reserved", since: "2026-12-07T12:00:00.000Z" });
-    expect(LISTING_ROW_COLLECTIONS).toEqual(["equiparlistings", "movilidadlistings", "cortacespedlistings"]);
+    expect(LISTING_ROW_COLLECTIONS).toEqual(["equiparlistings", "movilidadlistings", "cortacespedlistings", "carpartlistings"]);
     expect(calls.map(call => call.collection)).toEqual([...LISTING_ROW_COLLECTIONS]);
     for (const call of calls) {
       expect(call.method).toBe("updateMany");
-      expect(call.args[0]).toEqual({ listingId: "fb:123456" });
+      expect(call.args[0]).toEqual({ listingId: { $in: ["fb:123456", "fb-123456"] } });
       expect(call.args[1]).toEqual({ $set: { unavailable: { state: "reserved", since: "2026-12-07T12:00:00.000Z" } } });
     }
-    expect(modified).toBe(4);
+    expect(modified).toBe(5);
   });
 
   it("a failing collection fails the call, after trying the others", async () => {
@@ -95,8 +95,8 @@ describe("markListingRowsIn", () => {
         method: "bulkWrite",
         args: [
           [
-            { updateMany: { filter: { listingId: "fb:123456" }, update: { $set: { unavailable: { state: "sold", since: "2026-12-07T12:00:00.000Z" } } } } },
-            { updateMany: { filter: { listingId: "fb:654321" }, update: { $set: { unavailable: { state: "paused", since: null } } } } },
+            { updateMany: { filter: { listingId: { $in: ["fb:123456", "fb-123456"] } }, update: { $set: { unavailable: { state: "sold", since: "2026-12-07T12:00:00.000Z" } } } } },
+            { updateMany: { filter: { listingId: { $in: ["fb:654321", "fb-654321"] } }, update: { $set: { unavailable: { state: "paused", since: null } } } } },
           ],
           { ordered: false },
         ],

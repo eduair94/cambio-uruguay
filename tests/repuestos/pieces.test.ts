@@ -55,6 +55,7 @@ describe("classifyPart", () => {
     // Un soporte de motor no es un motor, ni la cerradura de una puerta es una puerta.
     expect(piece("SOPORTE MOTOR IZQUIERDO")).toBeNull();
     expect(system("SOPORTE MOTOR IZQUIERDO")).toBe("motor");
+    expect(piece("Interruptor Faro Cabina")).toBeNull();
     expect(piece("Soporte Caja De Cambios Chevrolet Corsa D 2006")).toBeNull();
     expect(system("Soporte Caja De Cambios Chevrolet Corsa D 2006")).toBe("transmision");
     expect(piece("CERRADURA PUERTA DELANTERA IZQUIERDA")).toBe("cerradura");

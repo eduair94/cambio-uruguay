@@ -29,6 +29,8 @@ export interface RawPart {
   sellerName?: string | null;
   department?: string | null;
   kind?: PartKind;
+  /** Cuándo lo vio quien leyó la fuente, si no fue esta corrida (los vehículos los lee `currency-autos`). */
+  seenAt?: string;
 }
 
 /** La fila que se publica (`carpartlistings`). */

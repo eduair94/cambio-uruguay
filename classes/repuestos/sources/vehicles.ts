@@ -15,6 +15,7 @@ export interface VehicleCard {
   picture: string | null;
   isSold: boolean;
   isPending: boolean;
+  lastSeen: string;
 }
 
 export interface VehicleListing {
@@ -25,6 +26,7 @@ export interface VehicleListing {
   url: string;
   image: string | null;
   department: string | null;
+  lastSeen: string;
 }
 
 export function vehiclesForParts(
@@ -35,14 +37,14 @@ export function vehiclesForParts(
   const fromFacebook = cards
     .filter(card => /^\d{6,}$/.test(card.id) && !card.isSold && !card.isPending && named(card.title))
     .map((card): RawPart => ({
-      ...base, source: "facebook", sourceId: card.id, title: card.title,
+      ...base, source: "facebook", sourceId: card.id, title: card.title, seenAt: card.lastSeen,
       url: `https://www.facebook.com/marketplace/item/${card.id}/`, image: card.picture,
       department: parseCarLocation((card.city ?? "").replace(/,?\s*Uruguay\s*$/i, "")).department,
     }));
   const fromMercadoLibre = listings
     .filter(listing => listing.source === "mercadolibre" && /^MLU\d+$/.test(listing.id) && named(listing.title))
     .map((listing): RawPart => ({
-      ...base, source: "mercadolibre", sourceId: listing.id, title: listing.title, url: listing.url, image: listing.image, department: listing.department,
+      ...base, source: "mercadolibre", sourceId: listing.id, title: listing.title, seenAt: listing.lastSeen, url: listing.url, image: listing.image, department: listing.department,
     }));
   return [...fromFacebook, ...fromMercadoLibre];
 }
