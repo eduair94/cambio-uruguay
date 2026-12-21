@@ -1,0 +1,116 @@
+import { describe, expect, it } from "vitest";
+import { CAR_PARTS, type CarPartOffer, type CarPartRead, type CarPartsRecord } from "../../classes/autos/repuestos";
+import { gradeModelYears, PARTS_GRADE_POLICY } from "../../classes/autos/repuestosGrade";
+import type { PublicCarPartKey } from "../../classes/autos/publicTypes";
+
+const ALL = CAR_PARTS.map(part => part.key);
+
+/** n ofertas de dos vendedores alternados, todas con el mismo rango de años. */
+const offers = (n: number, uyu: number, from: number | null = null, to: number | null = null): CarPartOffer[] =>
+  Array.from({ length: n }, (_, index) => ({ uyu, seller: String(index % 2), from, to, years: from !== null || to !== null }));
+
+const read = (key: PublicCarPartKey, list: CarPartOffer[], total = list.length): CarPartRead => ({ key, total, read: list.length, offers: list });
+
+const record = (marketSlug: string, reads: CarPartRead[], version: 2 | null = 2): CarPartsRecord => ({
+  marketSlug, brand: "Chevrolet", model: marketSlug, readAt: "2026-12-21T02:11:00.000Z", parts: [],
+  ...(version ? { version, reads } : {}),
+});
+
+/** Todas las piezas disponibles (4 ofertas, 2 vendedores) para 2015–2020, salvo las que se pisen. */
+const full = (marketSlug: string, uyu = 1234, override: Partial<Record<PublicCarPartKey, CarPartRead | null>> = {}): CarPartsRecord =>
+  record(marketSlug, ALL.flatMap(key => {
+    if (key in override) return override[key] ? [override[key]!] : [];
+    return [read(key, offers(4, uyu, 2015, 2020))];
+  }));
+
+const grade = (records: CarPartsRecord[], years: Record<string, number[]>, legacy: Record<string, number | null> = {}) =>
+  gradeModelYears(records, new Map(Object.entries(years)), new Map(Object.entries(legacy)));
+
+const yearOf = (report: ReturnType<typeof grade>, slug: string, year: number) => report.get(slug)!.years.find(entry => entry.year === year)!;
+const partOf = (entry: ReturnType<typeof yearOf>, key: PublicCarPartKey) => entry.parts.find(part => part.key === key)!;
+
+describe("gradeModelYears", () => {
+  it("todo disponible: fácil en choque, mecánica y total, y el golpe típico suma las tres medianas", () => {
+    const entry = yearOf(grade([full("onix")], { onix: [2018] }), "onix", 2018);
+    expect(entry.groups.choque.ease).toBe("facil");
+    expect(entry.groups.mecanica.ease).toBe("facil");
+    expect(entry.grade.ease).toBe("facil");
+    expect(entry.grade.easeRank).toBe(1);
+    expect(entry.grade.hitUyu).toBe(3700); // 3 × 1234 = 3702, a la centena
+    expect(partOf(entry, "capot")).toMatchObject({ state: "disponible", offers: 4, sellers: 2, median: 1234 });
+  });
+
+  it("un rango que no cubre el año no entra: 2013–2016 y 2017–2020 cuentan por separado", () => {
+    const bumper = read("paragolpe_delantero", [...offers(4, 5000, 2013, 2016), ...offers(4, 7000, 2017, 2020)]);
+    const report = grade([full("onix", 1234, { paragolpe_delantero: bumper })], { onix: [2015, 2018] });
+    expect(partOf(yearOf(report, "onix", 2015), "paragolpe_delantero")).toMatchObject({ offers: 4, median: 5000 });
+    expect(partOf(yearOf(report, "onix", 2018), "paragolpe_delantero")).toMatchObject({ offers: 4, median: 7000 });
+  });
+
+  it("con menos de 3 ofertas del año, se suman las que no declaran años; con 3 o más, no", () => {
+    const few = read("capot", [...offers(2, 4000, 2018, 2018), ...offers(4, 9000)]);
+    const many = read("espejo", [...offers(3, 4000, 2018, 2018), ...offers(4, 9000)]);
+    const entry = yearOf(grade([full("onix", 1234, { capot: few, espejo: many })], { onix: [2018] }), "onix", 2018);
+    expect(partOf(entry, "capot").offers).toBe(6);
+    expect(partOf(entry, "espejo")).toMatchObject({ offers: 3, median: 4000 });
+  });
+
+  it("página cortada sin ofertas del año: sin dato, y el grupo no se vuelve difícil por eso", () => {
+    const cut = read("paragolpe_delantero", offers(50, 6000, 2017, 2020), 300);
+    const entry = yearOf(grade([full("onix", 1234, { paragolpe_delantero: cut })], { onix: [2016] }), "onix", 2016);
+    expect(partOf(entry, "paragolpe_delantero").state).toBe("sin_dato");
+    expect(entry.groups.choque.ease).toBe("facil");
+  });
+
+  it("dos búsquedas completas sin resultados en choque: difícil", () => {
+    const entry = yearOf(grade([full("onix", 1234, {
+      paragolpe_trasero: read("paragolpe_trasero", []), capot: read("capot", []),
+    })], { onix: [2018] }), "onix", 2018);
+    expect(partOf(entry, "capot").state).toBe("sin_oferta");
+    expect(entry.groups.choque.ease).toBe("dificil");
+    expect(entry.grade.ease).toBe("dificil");
+  });
+
+  it("una pieza del golpe típico sin precio deja el golpe en null, nunca una suma parcial", () => {
+    const entry = yearOf(grade([full("onix", 1234, { capot: read("capot", offers(1, 4000)) })], { onix: [2018] }), "onix", 2018);
+    expect(partOf(entry, "capot").state).toBe("escasa");
+    expect(partOf(entry, "capot").median).toBeNull();
+    expect(entry.grade.hitUyu).toBeNull();
+  });
+
+  it("mecánica con dos piezas con dato: sin calificación de grupo ni total", () => {
+    const entry = yearOf(grade([full("onix", 1234, { radiador: null, alternador: null, arranque: null })], { onix: [2018] }), "onix", 2018);
+    expect(entry.groups.mecanica.ease).toBeNull();
+    expect(entry.groups.mecanica.easeScore).toBeNull();
+    expect(entry.grade.ease).toBeNull();
+    expect(entry.grade.easeRank).toBeNull();
+  });
+
+  it("un registro de la versión 1 no sale", () => {
+    const report = grade([record("viejo", [], null), full("onix")], { viejo: [2018], onix: [2018] });
+    expect(report.has("viejo")).toBe(false);
+    expect(report.has("onix")).toBe(true);
+  });
+
+  it("mantenimiento lleva el índice viejo del asesor, sin calificación de facilidad", () => {
+    const entry = yearOf(grade([full("onix")], { onix: [2018] }, { onix: 1.23 }), "onix", 2018);
+    expect(entry.groups.mantenimiento).toMatchObject({ ease: null, costIndex: 1.23 });
+  });
+
+  it("costo: contra la mediana de los demás modelo-año; el doble es caro, igual es promedio", () => {
+    const records = ["a", "b", "c", "d", "e"].map(slug => full(slug, 1000));
+    records.push(full("caro", 2000));
+    const report = grade(records, Object.fromEntries(records.map(r => [r.marketSlug, [2018]])));
+    const pricey = yearOf(report, "caro", 2018);
+    expect(pricey.groups.choque.costIndex).toBe(2);
+    expect(pricey.groups.choque.cost).toBe("caro");
+    expect(yearOf(report, "a", 2018).groups.choque.cost).toBe("promedio");
+    expect(pricey.grade.cost).toBe("caro");
+    expect(PARTS_GRADE_POLICY.pricyFrom).toBeLessThan(2);
+  });
+
+  it("sólo los años con avisos", () => {
+    const report = grade([full("onix")], { onix: [2016, 2019] });
+    expect(report.get("onix")!.years.map(entry => entry.year)).toEqual([2016, 2019]);
+  });
+});

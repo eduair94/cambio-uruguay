@@ -785,6 +785,64 @@ export interface PublicCarAdvisorParts {
   parts: PublicCarPartPrice[];
 }
 
+/** Grupos de piezas: lo que cuesta un choque, una rotura grande del motor y el service. */
+export type PublicCarPartGroup = "choque" | "mecanica" | "mantenimiento";
+/**
+ * Estado de una pieza para un año: `sin_oferta` = la búsqueda vino completa y nada sirve para ese
+ * año; `sin_dato` = no se pudo saber (página cortada o búsqueda no leída). Nunca se confunden.
+ */
+export type PublicCarPartState = "disponible" | "escasa" | "sin_oferta" | "sin_dato";
+export type PublicCarPartsEase = "facil" | "regular" | "dificil";
+export type PublicCarPartsCost = "economico" | "promedio" | "caro";
+
+export interface PublicCarPartsGroupGrade {
+  ease: PublicCarPartsEase | null;
+  /** (disponibles + ½ escasas) / piezas con dato; null con pocas piezas con dato. */
+  easeScore: number | null;
+  cost: PublicCarPartsCost | null;
+  /** Media geométrica de (mediana del modelo-año / mediana de todos los modelo-año) por pieza. */
+  costIndex: number | null;
+}
+
+/** El resumen que viaja en cada fila de `carcatalog` (`parts`): filtra, ordena y pinta la tarjeta. */
+export interface PublicCarPartsGrade {
+  ease: PublicCarPartsEase | null;
+  cost: PublicCarPartsCost | null;
+  /** El menor easeScore entre choque y mecánica: lo que ordena "más fáciles de conseguir". */
+  easeRank: number | null;
+  costIndex: number | null;
+  /** Paragolpe delantero + óptica + capot, a la centena; null si falta alguna. */
+  hitUyu: number | null;
+  readAt: string;
+}
+
+export interface PublicCarPartsYearPart {
+  key: PublicCarPartKey;
+  state: PublicCarPartState;
+  offers: number;
+  sellers: number;
+  /** Sólo con la pieza disponible: con una o dos ofertas un precio no es una referencia. */
+  median: number | null;
+  p25: number | null;
+  p75: number | null;
+}
+
+export interface PublicCarPartsYear {
+  year: number;
+  groups: Record<PublicCarPartGroup, PublicCarPartsGroupGrade>;
+  parts: PublicCarPartsYearPart[];
+  grade: PublicCarPartsGrade;
+}
+
+/** APP DB `carpartsreports`, un documento por modelo: el detalle de la ficha. */
+export interface PublicCarPartsReport {
+  marketSlug: string;
+  brand: string;
+  model: string;
+  readAt: string;
+  years: PublicCarPartsYear[];
+}
+
 export interface PublicCarAdvisorYear {
   year: number;
   n: number;
