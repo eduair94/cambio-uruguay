@@ -16,7 +16,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import { BRANCH_PREFIX, branchFor, decide, dueErrand, failingChecks, isTransientNetwork, missingModes, parsePr, protectedTouched } from "./logic.mjs";
+import { BRANCH_PREFIX, branchFor, decide, dueErrand, failingChecks, isTransientNetwork, missingModes, parsePr, parseVerified, protectedTouched, verifiedDigest } from "./logic.mjs";
 
 const run = promisify(execFile);
 const HOME = process.env.AGENTE_HOME || "C:/Servidor/Agentes";
@@ -27,6 +27,8 @@ const STATE = path.join(HOME, "estado.json");
 /** Encargos con fecha (`2026-12-10-tributos.md`): la corrida `mejora` toma el vencido en vez de elegir. */
 const ERRANDS = path.join(HOME, "puntuales");
 const HISTORY = path.join(HOME, "corridas.jsonl");
+/** Qué página se verificó contra su fuente oficial y cuándo: con esto la pasada de verificación rota. */
+const VERIFIED = path.join(HOME, "verificadas.jsonl");
 const REPO = "eduair94/cambio-uruguay";
 const SITE = "https://cambio-uruguay.com";
 
@@ -178,6 +180,7 @@ async function buildContext() {
   const describe = (pr) => `- #${pr.number} ${pr.isDraft ? "(borrador) " : ""}${pr.title}\n  ${pr.files.slice(0, 25).map((f) => f.path).join(", ")}`;
   write("prs-abiertos.md", open.map(describe).join("\n") || "Ninguno.");
   write("corridas-anteriores.jsonl", readIf(HISTORY).split("\n").slice(-40).join("\n"));
+  write("verificadas.txt", verifiedDigest(readIf(VERIFIED)) || "Ninguna todavía.");
 }
 
 const viewPr = (number) => ghJson("pr", "view", String(number), "--repo", REPO, "--json", "number,title,state,isDraft,mergeable,mergedAt,createdAt,headRefName,headRefOid,statusCheckRollup");
@@ -336,9 +339,20 @@ async function openPr(state) {
   return follow(opened);
 }
 
+/** El agente anota en el contexto las páginas que verificó; pasan al historial una sola vez, haya PR o no. */
+function keepVerified() {
+  const file = path.join(CONTEXT, "verificadas.json");
+  if (!fs.existsSync(file)) return;
+  const entries = parseVerified(readIf(file), DAY);
+  if (entries.length) fs.appendFileSync(VERIFIED, entries.map((entry) => `${JSON.stringify(entry)}\n`).join(""));
+  fs.rmSync(file);
+  log(`verificación: ${entries.length} página(s) anotada(s)`);
+}
+
 async function deliver() {
   const state = loadState();
   if (!state) return answer("FIN", "no hay ninguna corrida en curso");
+  keepVerified();
   const branch = await git("rev-parse", "--abbrev-ref", "HEAD");
   if (!state.pr || state.fixingFrom) {
     if (branch !== state.branch) return answer("CORREGIR", `estás en ${branch} y la corrida es de ${state.branch}`);

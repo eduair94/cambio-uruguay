@@ -16,6 +16,7 @@ import {
   RINCON_DISCREPANCY,
   VALIDITY_BANDS,
 } from '../../utils/idCardRenewal'
+import { discrepancyProblems } from '../../utils/sourceDiscrepancy'
 
 const PAGES = resolve(__dirname, '../../pages')
 const OFFICIAL = /^https:\/\/(www\.)?(gub\.uy|impo\.com\.uy|bpmgob\.minterior\.gub\.uy)\//
@@ -113,6 +114,7 @@ describe('idCardRenewal', () => {
   it('el aviso de la sede de Rincón muestra las dos versiones oficiales y cuál está en la tabla', () => {
     const office = MONTEVIDEO_OFFICES.find(o => o.id === RINCON_DISCREPANCY.officeId)
     expect(office).toBeDefined()
+    expect(discrepancyProblems(RINCON_DISCREPANCY)).toEqual([])
     expect(RINCON_DISCREPANCY.versions).toHaveLength(2)
     for (const v of RINCON_DISCREPANCY.versions) expect(v.url).toMatch(OFFICIAL)
     const [list, home] = RINCON_DISCREPANCY.versions

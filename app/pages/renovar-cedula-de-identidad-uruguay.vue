@@ -188,21 +188,11 @@
           </tr>
         </tbody>
       </VTable>
-      <VAlert
-        type="warning"
-        variant="tonal"
-        density="compact"
-        class="renewal-text cu-links mt-4"
+      <SourceDiscrepancyAlert
+        :discrepancy="RINCON_DISCREPANCY"
+        class="renewal-text mt-4"
         data-testid="dnic-office-discrepancy"
-      >
-        <strong>{{ RINCON_DISCREPANCY.summary }}</strong>
-        <template v-for="version in RINCON_DISCREPANCY.versions" :key="version.url">
-          {{ ' ' }}
-          <a :href="version.url" target="_blank" rel="noopener noreferrer">{{ version.source }}</a>
-          dice {{ version.says }}.
-        </template>
-        {{ RINCON_DISCREPANCY.advice }}
-      </VAlert>
+      />
       <p class="renewal-text text-body-2 text-medium-emphasis mt-4 mb-0">
         Consultas a la DNIC: {{ DNIC_CONTACT.phone }}, {{ DNIC_CONTACT.phoneHours }}, o
         {{ DNIC_CONTACT.email }}.

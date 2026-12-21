@@ -854,6 +854,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A coloured band with light text (a tool head)    | `--cu-band-fill`                                                            | —                             |
 | Small coloured text                              | `--cu-primary-ink`, `--cu-warning-ink`, `--cu-info-ink`, `--cu-success-ink` | `polishTargets.test.ts`       |
 | A price that has not moved in days               | `<StaleRateChip>` in a row, `<StaleRateNotice>` on a casa page              | `staleRateNotice.test.ts`     |
+| Two official sources that disagree on a fact     | `<SourceDiscrepancyAlert>` + a `SourceDiscrepancy` beside the data          | `sourceDiscrepancy.test.ts`   |
 | A chart the reader zooms or picks points on      | `useChartZoom`; clicks snap with `nearestMarkedIndex`                       | `chartMoveMarkers.test.ts`    |
 | A guided tour over a tool's controls             | `useGuidedTour().startTour(trigger, steps)` (driver.js on the first tap)    | —                             |
 

@@ -28,6 +28,7 @@ import {
   idCardPesos,
   type IdCardSource,
 } from './idCard'
+import type { SourceDiscrepancy } from './sourceDiscrepancy'
 
 export { ID_CARD_RENEWAL_PATH, ID_CARD_VERIFIED_AT } from './idCard'
 
@@ -360,16 +361,8 @@ const DNIC_HOME_URL =
   'https://www.gub.uy/ministerio-interior/direccion-nacional-identificacion-civil'
 
 /** Dos páginas oficiales que no dicen lo mismo de una oficina: se publican las dos versiones. */
-export interface OfficeDiscrepancy {
+export interface OfficeDiscrepancy extends SourceDiscrepancy {
   readonly officeId: string
-  readonly summary: string
-  readonly versions: readonly {
-    readonly source: string
-    readonly says: string
-    readonly url: string
-  }[]
-  /** Cuál de las dos está en la tabla y qué hacer con la diferencia. */
-  readonly advice: string
 }
 
 /**
@@ -394,6 +387,7 @@ export const RINCON_DISCREPANCY: OfficeDiscrepancy = {
   ],
   advice:
     'Los teléfonos son los mismos en las dos, así que es la misma sede. La tabla muestra lo de la lista de oficinas; si pensás ir antes de las 8 o después de las 16, confirmá el horario por teléfono.',
+  checkedOn: '2026-12-20',
 }
 
 /** Las de Montevideo y Géant, tal como las lista la DNIC. El resto del país, en {@link OFFICES_URL}. */

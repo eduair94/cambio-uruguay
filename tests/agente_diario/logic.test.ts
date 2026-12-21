@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
-import { BRANCH_PREFIX, branchFor, decide, dueErrand, isTransientNetwork, missingModes, parsePr, protectedTouched, type PullRequest } from "../../scripts/agente-diario/logic.mjs";
+import { BRANCH_PREFIX, branchFor, decide, dueErrand, isTransientNetwork, missingModes, parsePr, parseVerified, protectedTouched, verifiedDigest, type PullRequest } from "../../scripts/agente-diario/logic.mjs";
 
 const NOW = Date.parse("2026-12-03T16:00:00Z");
 const pr = (over: Partial<PullRequest> = {}): PullRequest => ({
@@ -75,6 +75,36 @@ it("toma el encargo vencido más viejo y deja quietos los que no llegaron", () =
   const files = ["hechos", "2026-12-20-autos.md", "2026-12-03-portada.md", "2026-12-10-tributos.md", "notas.md"];
   expect(dueErrand(files, "2026-12-12")).toBe("2026-12-03-portada.md");
   expect(dueErrand(files, "2026-12-02")).toBeUndefined();
+});
+
+describe("la pasada de verificación", () => {
+  it("anota sólo rutas con un resultado conocido, con el día de hoy y la nota recortada", () => {
+    const text = JSON.stringify([
+      { route: "/renovar-cedula-de-identidad-uruguay", result: "aviso", note: ` ${"x".repeat(400)} ` },
+      { route: "/guias/licencia", result: "ok" },
+      { route: "https://otro.com/x", result: "ok" },
+      { route: "/guias/aguinaldo", result: "perfecta" },
+      "ruido",
+    ]);
+    const entries = parseVerified(text, "2026-12-21");
+    expect(entries.map((entry) => `${entry.day} ${entry.route} ${entry.result}`)).toEqual(["2026-12-21 /renovar-cedula-de-identidad-uruguay aviso", "2026-12-21 /guias/licencia ok"]);
+    expect(entries[0]?.note).toHaveLength(300);
+    expect(entries[1]).not.toHaveProperty("note");
+  });
+  it("un archivo roto o con otra forma no anota nada ni frena la entrega", () => {
+    expect(parseVerified("{no es json", "2026-12-21")).toEqual([]);
+    expect(parseVerified('{"route": "/x", "result": "ok"}', "2026-12-21")).toEqual([]);
+  });
+  it("resume la última verificación de cada página, la más vieja arriba", () => {
+    const history = [
+      { day: "2026-12-10", route: "/b", result: "ok" },
+      { day: "2026-12-05", route: "/a", result: "sin-fuente", note: "la ficha no cargó" },
+      { day: "2026-12-21", route: "/b", result: "corregida" },
+      { day: "2026-12-12", route: "/c", result: "ok" },
+    ];
+    expect(verifiedDigest(`${history.map((entry) => JSON.stringify(entry)).join("\n")}\n`)).toBe("2026-12-05 /a sin-fuente — la ficha no cargó\n2026-12-12 /c ok\n2026-12-21 /b corregida");
+    expect(verifiedDigest("")).toBe("");
+  });
 });
 
 describe("la compuerta de CI", () => {
