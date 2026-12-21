@@ -356,6 +356,46 @@ export interface Office {
   readonly note: string
 }
 
+const DNIC_HOME_URL =
+  'https://www.gub.uy/ministerio-interior/direccion-nacional-identificacion-civil'
+
+/** Dos páginas oficiales que no dicen lo mismo de una oficina: se publican las dos versiones. */
+export interface OfficeDiscrepancy {
+  readonly officeId: string
+  readonly summary: string
+  readonly versions: readonly {
+    readonly source: string
+    readonly says: string
+    readonly url: string
+  }[]
+  /** Cuál de las dos está en la tabla y qué hacer con la diferencia. */
+  readonly advice: string
+}
+
+/**
+ * Leídas las dos el 20/12/2026. La tabla sigue a la lista de oficinas, que es la página que trae
+ * dirección y horario de CADA oficina; la portada da un solo dato de atención presencial. No hay
+ * una tercera fuente oficial que desempate, así que no se elige: se avisa.
+ */
+export const RINCON_DISCREPANCY: OfficeDiscrepancy = {
+  officeId: 'rincon',
+  summary: 'Dos páginas oficiales no coinciden sobre la sede de Rincón.',
+  versions: [
+    {
+      source: 'La lista de oficinas de la DNIC',
+      says: 'Rincón 663, de lunes a viernes de 7 a 17',
+      url: OFFICES_URL,
+    },
+    {
+      source: 'La portada de la DNIC',
+      says: 'Rincón 665, con atención presencial de lunes a viernes de 8 a 16',
+      url: DNIC_HOME_URL,
+    },
+  ],
+  advice:
+    'Los teléfonos son los mismos en las dos, así que es la misma sede. La tabla muestra lo de la lista de oficinas; si pensás ir antes de las 8 o después de las 16, confirmá el horario por teléfono.',
+}
+
 /** Las de Montevideo y Géant, tal como las lista la DNIC. El resto del país, en {@link OFFICES_URL}. */
 export const MONTEVIDEO_OFFICES: readonly Office[] = [
   {
@@ -363,7 +403,7 @@ export const MONTEVIDEO_OFFICES: readonly Office[] = [
     name: 'Sede central (Rincón)',
     address: 'Rincón 663',
     hours: 'Lunes a viernes de 7 a 17',
-    note: 'La de horario más largo entre semana.',
+    note: 'La de horario más largo entre semana, según la lista de oficinas. Mirá el aviso debajo de la tabla.',
   },
   {
     id: 'mitre',
@@ -549,7 +589,7 @@ export const ID_CARD_RENEWAL_SOURCES: readonly IdCardSource[] = [
   {
     label:
       'Ministerio del Interior — Dirección Nacional de Identificación Civil: canales de consulta',
-    url: 'https://www.gub.uy/ministerio-interior/direccion-nacional-identificacion-civil',
+    url: DNIC_HOME_URL,
   },
   {
     label:

@@ -268,4 +268,10 @@ describe('fuentes', () => {
       expect(s.url).toMatch(/^https:\/\/(www\.)?(impo\.com\.uy|gub\.uy|bps\.gub\.uy)\//)
     }
   })
+
+  it('cita el decreto que dice qué días se cuentan dentro de la licencia', () => {
+    const decree = LICENCIA_CALCULADORA_SOURCES.find(s => s.url.endsWith('/decretos/497-1978'))
+    expect(decree?.label).toMatch(/sábados/)
+    expect(decree?.label).toMatch(/domingos/)
+  })
 })
