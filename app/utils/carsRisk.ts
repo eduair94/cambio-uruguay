@@ -15,6 +15,7 @@ import type {
   PublicCarRiskSeverity,
   PublicCarRiskSnapshot,
 } from './carsPublic'
+import { directoryPage } from './pageWithinResults'
 
 export const CAR_RISKS_PATH = '/autos-chocados-y-con-deuda-uruguay'
 export const CAR_RISKS_PER_PAGE = 20
@@ -143,12 +144,6 @@ export interface CarRisksResponse {
   brands: CarRiskFacet[]
 }
 
-const integer = (value: unknown, min: number, max: number): number | null => {
-  const parsed = Number(String(value ?? '').replace(/\D/g, ''))
-  if (!Number.isFinite(parsed) || parsed < min || parsed > max) return null
-  return Math.trunc(parsed)
-}
-
 const slug = (value: unknown): string =>
   String(value ?? '')
     .toLowerCase()
@@ -164,7 +159,7 @@ export function normalizeCarRiskQuery(input: Record<string, unknown>): CarRiskQu
     ...normalizeCarSubjectFilters(input),
     measured: input.measured === '1' || input.measured === true || input.measured === 'true',
     sort: sort ?? 'gap',
-    page: integer(input.page, 1, 200) ?? 1,
+    page: directoryPage(input.page),
   }
 }
 

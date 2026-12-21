@@ -186,6 +186,7 @@
 </template>
 
 <script setup lang="ts">
+import { directoryPageCount } from '~/utils/pageWithinResults'
 import { VPagination } from 'vuetify/components'
 import { useDisplay } from 'vuetify'
 import type { CoverageSource } from '~/utils/directoryCoverage'
@@ -333,8 +334,15 @@ function removeChip(key: string) {
 }
 
 const pageCount = computed(() =>
-  props.data ? Math.min(500, Math.ceil(props.data.total / props.data.perPage)) : 1
+  props.data ? directoryPageCount(props.data.total, props.data.perPage) : 1
 )
+// Pasado el final (un enlace viejo, ?page=99999) va a la última página que existe.
+usePageWithinResults({
+  page: () => props.query.page,
+  total: () => (props.data && !props.pending && !props.error ? props.data.total : null),
+  perPage: () => props.data?.perPage ?? 24,
+  go: page => emit('update', { ...props.query, page }),
+})
 // "Cargar más al bajar" (composables/useInfiniteFeed.ts). Las dos verticales contestan la misma
 // forma en rutas distintas (`server/utils/retailProductos.ts`), igual que en el composable que
 // pide la primera página.

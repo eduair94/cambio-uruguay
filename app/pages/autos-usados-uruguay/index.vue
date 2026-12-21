@@ -342,6 +342,7 @@ import { useDisplay } from 'vuetify'
 import RentalAlertButton from '~/components/rentals/RentalAlertButton.vue'
 import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vue'
 import { CAR_RISKS_PATH } from '~/utils/carsRisk'
+import { directoryPageCount } from '~/utils/pageWithinResults'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import { coverageRowsFromReads } from '~/utils/directoryCoverageRows'
 import { CAR_ADVISOR_PATH } from '~/utils/carAdvisorFigures'
@@ -485,8 +486,14 @@ const browseFacets = computed(() =>
 )
 
 const pageCount = computed(() =>
-  data.value ? Math.min(500, Math.ceil(data.value.total / data.value.perPage)) : 1
+  data.value ? directoryPageCount(data.value.total, data.value.perPage) : 1
 )
+usePageWithinResults({
+  page: () => query.value.page,
+  // Sólo el total de la búsqueda de AHORA (ni el de la anterior mientras llega, ni el de un error).
+  total: () => (data.value?.requested === queryKey(query.value) ? data.value.total : null),
+  perPage: () => data.value?.perPage ?? 24,
+})
 // "Cargar más al bajar" (composables/useInfiniteFeed.ts): la grilla recorre `feed.items`.
 const resultsList = ref<HTMLElement | null>(null)
 const feed = useInfiniteFeed<PublicCarListing>({

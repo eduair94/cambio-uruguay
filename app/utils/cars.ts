@@ -43,6 +43,7 @@ import type {
   PublicCarSource,
   PublicCarTransmission,
 } from './carsPublic'
+import { directoryPage } from './pageWithinResults'
 
 // Every export is car-prefixed: app/utils is ONE auto-import namespace (formatUsd already exists).
 export const CARS_PATH = '/autos-usados-uruguay'
@@ -524,7 +525,7 @@ export function normalizeCarsQuery(input: Record<string, unknown>): CarsQuery {
     costMax: integer(input.costMax, 1_000, 1_000_000),
     patenteMax: integer(input.patenteMax, 1_000, 2_000_000),
     sort: oneOf(input.sort, CAR_SORTS) || 'recent',
-    page: integer(input.page, 1, 500) ?? 1,
+    page: directoryPage(input.page),
   }
 }
 
@@ -744,7 +745,7 @@ export function normalizeCarOpportunityQuery(input: Record<string, unknown>): Ca
     brand: slugParam(input.brand),
     ...normalizeCarSubjectFilters(input),
     sort: oneOf(input.sort, CAR_OPPORTUNITY_SORTS) || 'gap',
-    page: integer(input.page, 1, 200) ?? 1,
+    page: directoryPage(input.page),
   }
 }
 

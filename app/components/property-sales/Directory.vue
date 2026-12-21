@@ -431,6 +431,12 @@ const { data, pending, error, refresh } = await useAsyncData(
 // "Cargar más al bajar" (composables/useInfiniteFeed.ts). No en "Guardadas": esa vista trae
 // todas las guardadas en una sola página.
 const resultsList = ref<HTMLElement | null>(null)
+usePageWithinResults({
+  page: () => query.value.page,
+  total: () =>
+    data.value && !pending.value && !error.value && !savedOnly.value ? data.value.total : null,
+  perPage: () => data.value?.perPage ?? 24,
+})
 const feed = useInfiniteFeed<PropertySalesResponse['items'][number]>({
   id: 'venta-viviendas',
   itemKey: item => item.key,

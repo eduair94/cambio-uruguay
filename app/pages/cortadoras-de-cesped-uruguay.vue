@@ -362,6 +362,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
 </template>
 
 <script setup lang="ts">
+import { directoryPageCount } from '~/utils/pageWithinResults'
 import { VPagination } from 'vuetify/components'
 import { useDisplay } from 'vuetify'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
@@ -425,9 +426,14 @@ const payload = computed<CortacespedListResponse>(
   () => data.value ?? cortacespedEmptyList(query.value, 'unavailable')
 )
 
-const pageCount = computed(() =>
-  Math.min(200, Math.ceil(payload.value.total / Math.max(1, payload.value.perPage)))
-)
+const pageCount = computed(() => directoryPageCount(payload.value.total, payload.value.perPage))
+// Pasado el final (un enlace viejo, ?pagina=99999) va a la última página que existe.
+usePageWithinResults({
+  page: () => query.value.pagina,
+  total: () => (data.value && !pending.value ? data.value.total : null),
+  perPage: () => payload.value.perPage,
+  param: 'pagina',
+})
 const resultsList = ref<HTMLElement | null>(null)
 const feed = useInfiniteFeed<CortacespedListResponse['items'][number]>({
   id: 'cortacesped',

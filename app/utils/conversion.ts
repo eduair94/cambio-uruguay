@@ -242,22 +242,36 @@ export function formatAmount(value: number, maximumFractionDigits = 2): string {
 /**
  * Parse a user-typed amount string (es-UY style, with `.` thousands and `,`
  * decimals, or a plain JS number string) back into a number.
- * Returns `0` for empty/invalid input.
+ * Returns `0` for empty, invalid or negative input: an amount to change is never
+ * below zero, and a negative one printed «Recibirías -$ 2.070,00».
  *
- * Examples: `"1.000,50" -> 1000.5`, `"1234.5" -> 1234.5`, `"" -> 0`.
+ * Examples: `"1.000,50" -> 1000.5`, `"1.000" -> 1000`, `"1 000" -> 1000`,
+ * `"1234.5" -> 1234.5`, `"" -> 0`.
+ *
+ * A dot with no comma is ambiguous, and the reader decides it the Uruguayan way
+ * only when it cannot be a decimal written by someone else: groups of exactly
+ * three digits after a 1–3 digit head (`1.000`, `10.000`, `1.000.000`) are
+ * thousands. Until 21/12/2026 every dot without a comma was a decimal, so
+ * typing `1.000` (how the preset chips next to the field print one thousand)
+ * converted ONE dollar, and `1.000.000` converted nothing.
  */
 export function parseAmount(raw: string | number | null | undefined): number {
   if (raw === null || raw === undefined) return 0
-  if (typeof raw === 'number') return Number.isFinite(raw) ? raw : 0
+  if (typeof raw === 'number') return Number.isFinite(raw) && raw >= 0 ? raw : 0
 
-  const trimmed = raw.trim()
+  // Spaces between digits (`\s` covers the no-break ones Intl prints) are grouping.
+  const trimmed = raw.trim().replace(/(?<=\d)\s+(?=\d)/g, '')
   if (!trimmed) return 0
 
-  const hasComma = trimmed.includes(',')
-  // If a comma is present we treat it as the es-UY decimal separator: drop dot
-  // thousands separators, convert comma to a dot. Otherwise keep dots as-is
-  // (plain JS number string).
-  const normalized = hasComma ? trimmed.replace(/\./g, '').replace(',', '.') : trimmed
+  let normalized: string
+  if (trimmed.includes(',')) {
+    // The comma is the es-UY decimal separator: drop dot thousands, comma to dot.
+    normalized = trimmed.replace(/\./g, '').replace(',', '.')
+  } else if (/^\d{1,3}(?:\.\d{3})+$/.test(trimmed)) {
+    normalized = trimmed.replace(/\./g, '')
+  } else {
+    normalized = trimmed
+  }
   const parsed = Number(normalized)
-  return Number.isFinite(parsed) ? parsed : 0
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0
 }

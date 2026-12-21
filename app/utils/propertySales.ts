@@ -1,4 +1,5 @@
 import type { PriceHistorySeries } from './priceHistory'
+import { directoryPage } from './pageWithinResults'
 /** Public sale adverts. Separate from rentals and the private opportunity-analysis inputs. */
 import { PROPERTY_SALES_SEO_PILOT_KEYS } from './propertySalesSeo'
 import { agencyKey, type AdvertiserMetadata } from './propertyAdvertiser'
@@ -303,7 +304,7 @@ export function normalizePropertySalesQuery(input: Record<string, unknown>): Pro
     rent,
     minYield,
     sort,
-    page: integer(input.page, 1, 500),
+    page: directoryPage(input.page),
     perPage: integer(input.perPage, 24, 48),
     view: input.view === 'mapa' ? 'mapa' : 'lista',
     keys: [...new Set(rawKeys.filter(propertySaleValidKey))].slice(0, 48),

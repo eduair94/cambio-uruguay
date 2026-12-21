@@ -210,7 +210,7 @@
               <VPagination
                 v-if="data.total > data.perPage"
                 :model-value="query.page"
-                :length="Math.ceil(data.total / data.perPage)"
+                :length="directoryPageCount(data.total, data.perPage)"
                 :total-visible="3"
                 class="mt-6"
                 @update:model-value="page => changePage(page)"
@@ -348,6 +348,7 @@
 </template>
 
 <script setup lang="ts">
+import { directoryPageCount } from '~/utils/pageWithinResults'
 import { VPagination } from 'vuetify/components'
 import { useDisplay } from 'vuetify'
 import { CAR_RISKS_PATH } from '~/utils/carsRisk'
@@ -430,6 +431,12 @@ const faq = computed(() =>
     : []
 )
 // "Cargar más al bajar" (composables/useInfiniteFeed.ts): la lista recorre `feed.items`.
+// Pasado el final (un enlace viejo, ?page=99999) va a la última página que existe.
+usePageWithinResults({
+  page: () => query.value.page,
+  total: () => (data.value && !pending.value && !error.value ? data.value.total : null),
+  perPage: () => data.value?.perPage ?? 20,
+})
 const resultsList = ref<HTMLElement | null>(null)
 const feed = useInfiniteFeed<CarOpportunitiesResponse['items'][number]>({
   id: 'oportunidades-autos',
@@ -437,7 +444,7 @@ const feed = useInfiniteFeed<CarOpportunitiesResponse['items'][number]>({
   list: resultsList,
   items: () => data.value?.items ?? [],
   page: () => query.value.page,
-  pageCount: () => (data.value ? Math.ceil(data.value.total / data.value.perPage) : 1),
+  pageCount: () => (data.value ? directoryPageCount(data.value.total, data.value.perPage) : 1),
   perPage: () => data.value?.perPage ?? 20,
   resetKey: () => JSON.stringify(carOpportunityQueryParams({ ...query.value, page: 1 })),
   fetchPage: (page, signal) =>

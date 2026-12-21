@@ -33,6 +33,7 @@ import type {
   MotoPublicType,
   MotoPublicYearBand,
 } from './motosPublic'
+import { directoryPage } from './pageWithinResults'
 
 export const MOTOS_PATH = '/motos-usadas-uruguay'
 /** El comparador hermano (`docs/superpowers/specs/2026-09-22-comparador-transporte-design.md`), que
@@ -450,7 +451,7 @@ export function motoNormalizeQuery(raw: Record<string, unknown>): MotoQuery {
     unicoDueno: motoFlag(raw.unicoDueno),
     fuente: motoStr(raw.fuente) in MOTO_SOURCE_LABEL ? motoStr(raw.fuente) : '',
     sort: MOTO_SORTS.includes(sortRaw) ? sortRaw : 'recent',
-    page: motoInt(raw.page, 1, 500) ?? 1,
+    page: directoryPage(raw.page),
   }
 }
 
