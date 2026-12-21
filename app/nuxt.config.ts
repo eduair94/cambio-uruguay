@@ -408,12 +408,12 @@ export default defineNuxtConfig({
         // PREPAINT_THEME_SCRIPT, arriba.
         { innerHTML: PREPAINT_THEME_SCRIPT, tagPosition: 'head' },
         { innerHTML: PREPAINT_CONSENT_SCRIPT, tagPosition: 'head' },
-        // A quien navega sin anuncios no se le pintan las cajas reservadas ni el riel. Ver
-        // PREPAINT_ADFREE_SCRIPT, arriba.
-        { innerHTML: PREPAINT_ADFREE_SCRIPT, tagPosition: 'head' },
         // Reparte los brazos de los experimentos A/B antes del primer pintado. Ver
         // PREPAINT_AB_SCRIPT, arriba.
         { innerHTML: PREPAINT_AB_SCRIPT, tagPosition: 'head' },
+        // A quien navega sin anuncios no se le pintan las cajas reservadas ni el riel. Ver
+        // PREPAINT_ADFREE_SCRIPT, arriba.
+        { innerHTML: PREPAINT_ADFREE_SCRIPT, tagPosition: 'head' },
       ],
     },
   },
