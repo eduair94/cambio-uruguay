@@ -80,7 +80,7 @@ describe('robots.txt rules', () => {
   // 32 adds the property advertiser's phone, `/api/property-contact/` (2026-12-09).
   // 33 adds the translated discount locales, `/*/descuentos-con-tarjeta-uruguay/local/`
   // (2026-12-21). Cost per rule, from the 776-rule measurement: ~45 s / 776 ≈ 0,06 s per 10.000
-  // sitemap URLs, so one more rule is noise next to the 26.989 bot requests it stops.
+  // sitemap URLs, so one more rule is noise next to the 22.442 bot requests it stops.
   // A prefix shared by two private pages (`/estadisticas-de-`) would fit under 24, but it would also
   // block any future public `/estadisticas-de-…` page in silence, so each one keeps its own line.
   it('keep the wildcard group small enough to test every sitemap URL against', () => {
@@ -203,6 +203,31 @@ describe('robots.txt rules', () => {
       expect(blocked(group, '/de/descuentos-con-tarjeta-uruguay/rubro/farmacias')).toBe(false)
       expect(blocked(group, '/descuentos-con-tarjeta-uruguay/itau')).toBe(false)
     }
+  })
+
+  // Los directorios traducidos con filtros (2026-12-21): cada combinación por idioma es un render
+  // sin caché cuya canónica es la página sin query. Sólo para los rastreadores de IA: los
+  // buscadores casi no los piden y los robots de las redes (grupo `*`) necesitan la tarjeta.
+  it('close the translated directories with filters to AI crawlers only', () => {
+    const [wildcard, ai, renderers] = groups()
+    const filtered = [
+      '/no/autos-usados-uruguay?model=nissan-versa&yearMax=2015&yearMin=2015',
+      '/hr/venta-viviendas-uruguay?agency=infocasas%3A133834',
+      '/de/descuentos-con-tarjeta-uruguay?banco=bbva',
+      '/pt/cuanto-vale-mi-auto-uruguay?marca=fiat',
+    ]
+    expect(filtered.filter(path => !blocked(ai, path))).toEqual([])
+    for (const group of [wildcard, renderers]) {
+      expect(filtered.filter(path => blocked(group, path))).toEqual([])
+    }
+    // Abiertos: la página sin query, la española con filtros y la paginación de alquileres.
+    const open = [
+      ...filtered.map(path => path.split('?')[0]!),
+      '/autos-usados-uruguay?model=nissan-versa',
+      '/descuentos-con-tarjeta-uruguay?banco=bbva',
+      '/pt/alquileres-uruguay?page=2',
+    ]
+    expect(open.filter(path => blocked(ai, path))).toEqual([])
   })
 
   it('never block a public page, in any locale, for any group', () => {
