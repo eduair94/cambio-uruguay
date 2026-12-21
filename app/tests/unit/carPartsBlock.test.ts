@@ -18,6 +18,8 @@ const APP = join(__dirname, '..', '..')
 const filename = join(APP, 'components/cars/Parts.vue')
 const { descriptor } = parse(readFileSync(filename, 'utf8'), { filename })
 
+let lastFetchOptions: Record<string, unknown> = {}
+
 function loadBlock(response: CarPartsYearResponse | null): vue.Component {
   const { content } = compileScript(descriptor, { id: 'car-parts', inlineTemplate: true })
   const { outputText } = ts.transpileModule(content, {
@@ -34,7 +36,10 @@ function loadBlock(response: CarPartsYearResponse | null): vue.Component {
       throw new Error(`Unexpected module ${name}`)
     },
     vue.computed,
-    () => ({ data: vue.ref(response) })
+    (_url: unknown, options: Record<string, unknown>) => {
+      lastFetchOptions = options
+      return { data: vue.ref(response) }
+    }
   )
   return exports.default
 }
@@ -135,5 +140,30 @@ describe('bloque de repuestos', () => {
     const root = await render({ ...CAR, parts: null } as PublicCarListing, response(14500))
     expect(root.querySelector('[data-testid="car-parts"]')).toBeNull()
     expect(root.textContent?.trim()).toBe('')
+  })
+})
+
+describe('Repuestos: cableado de la ficha y del pedido', () => {
+  it('la clave del pedido sigue al auto: al pasar a otra ficha no se reusa el detalle del anterior', async () => {
+    await render(CAR as PublicCarListing, null)
+    const key = lastFetchOptions.key
+    expect(typeof key).toBe('function')
+    expect((key as () => string)()).toBe('car-parts-chevrolet-onix-2018')
+  })
+
+  it('la ruta conecta a la base antes de leer', () => {
+    const route = readFileSync(join(APP, 'server/api/cars/repuestos/[slug].get.ts'), 'utf8')
+    const connect = route.indexOf('await connectDb()')
+    expect(connect).toBeGreaterThan(-1)
+    expect(connect).toBeLessThan(route.indexOf('CarPartsReportModel.findOne'))
+  })
+
+  it('la ficha muestra el bloque aunque el auto no tenga seguridad ni consumo, y el título lo nombra', () => {
+    const page = readFileSync(join(APP, 'pages/autos-usados-uruguay/[key].vue'), 'utf8')
+    const section = page.match(/<section\s+v-if="([^"]+)"\s+id="seguridad-y-medidas"/)
+    expect(section?.[1]).toContain('car.parts')
+    const stack = page.match(/<div v-if="([^"]+)" class="car-figures__stack">/)
+    expect(stack?.[1]).toContain('car.parts')
+    expect(page).toMatch(/car\.value\?\.parts \? 'repuestos'/)
   })
 })

@@ -9,7 +9,7 @@ const ALL = CAR_PARTS.map(part => part.key);
 const offers = (n: number, uyu: number, from: number | null = null, to: number | null = null): CarPartOffer[] =>
   Array.from({ length: n }, (_, index) => ({ uyu, seller: String(index % 2), from, to, years: from !== null || to !== null }));
 
-const read = (key: PublicCarPartKey, list: CarPartOffer[], total = list.length): CarPartRead => ({ key, total, read: list.length, offers: list });
+const read = (key: PublicCarPartKey, list: CarPartOffer[], total: number | null = list.length): CarPartRead => ({ key, total, read: list.length, offers: list });
 
 const record = (marketSlug: string, reads: CarPartRead[], version: 2 | null = 2): CarPartsRecord => ({
   marketSlug, brand: "Chevrolet", model: marketSlug, readAt: "2026-12-21T02:11:00.000Z", parts: [],
@@ -69,6 +69,32 @@ describe("gradeModelYears", () => {
     expect(partOf(entry, "capot").state).toBe("sin_oferta");
     expect(entry.groups.choque.ease).toBe("dificil");
     expect(entry.grade.ease).toBe("dificil");
+  });
+
+  it("sin el total de Mercado Libre, cero ofertas es sin dato y no 'no se encontró'", () => {
+    const entry = yearOf(grade([full("onix", 1234, {
+      paragolpe_trasero: read("paragolpe_trasero", [], null), capot: read("capot", [], null),
+    })], { onix: [2018] }), "onix", 2018);
+    expect(partOf(entry, "capot").state).toBe("sin_dato");
+    expect(entry.groups.choque.ease).toBe("facil");
+  });
+
+  it("una pieza sin oferta en choque y otra en mecánica no hacen difícil al auto: cada grupo es regular", () => {
+    const entry = yearOf(grade([full("onix", 1234, {
+      capot: read("capot", []), radiador: read("radiador", []),
+    })], { onix: [2018] }), "onix", 2018);
+    expect(entry.groups.choque.ease).toBe("regular");
+    expect(entry.groups.mecanica.ease).toBe("regular");
+    expect(entry.grade.ease).toBe("regular");
+  });
+
+  it("un grupo difícil por piezas sin oferta ordena como difícil: el puntaje queda debajo del corte", () => {
+    const entry = yearOf(grade([full("onix", 1234, {
+      paragolpe_trasero: read("paragolpe_trasero", []), capot: read("capot", []),
+    })], { onix: [2018] }), "onix", 2018);
+    expect(entry.groups.choque.ease).toBe("dificil");
+    expect(entry.groups.choque.easeScore!).toBeLessThan(PARTS_GRADE_POLICY.hardBelow);
+    expect(entry.grade.easeRank!).toBeLessThan(PARTS_GRADE_POLICY.hardBelow);
   });
 
   it("una pieza del golpe típico sin precio deja el golpe en null, nunca una suma parcial", () => {

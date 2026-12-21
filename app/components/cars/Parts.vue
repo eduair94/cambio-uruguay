@@ -92,7 +92,8 @@ const { data } = useLazyFetch<CarPartsYearResponse>(
     query: computed(() => ({ year: props.car.year })),
     server: false,
     immediate: !!props.car.parts,
-    key: `car-parts-${props.car.marketSlug}-${props.car.year}`,
+    // Una función: en la ficha, «anterior/siguiente» reusa el componente con otro auto.
+    key: () => `car-parts-${props.car.marketSlug}-${props.car.year}`,
   }
 )
 const detail = computed(() => (props.car.parts ? (data.value ?? null) : null))

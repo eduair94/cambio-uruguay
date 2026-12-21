@@ -269,7 +269,8 @@ export interface CarPartOffer {
  */
 export interface CarPartRead {
   key: PublicCarPartKey;
-  total: number;
+  /** Lo que Mercado Libre dice que hay; null si la página no lo dijo (entonces nunca es "no se encontró"). */
+  total: number | null;
   read: number;
   offers: CarPartOffer[];
 }

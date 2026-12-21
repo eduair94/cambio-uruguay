@@ -7,7 +7,7 @@
 // parecería no tener repuestos cuando lo que no tuvo fue respuesta.
 import { fetchJson } from "../rentals/net";
 import {
-  CAR_PARTS, PART_INDEX_MIN_PARTS, partTitleMatches, partsModelTokens, summarizePart,
+  CAR_PARTS, LEGACY_PART_KEYS, PART_INDEX_MIN_PARTS, partTitleMatches, partsModelTokens, summarizePart,
   type CarPart, type CarPartOffer, type CarPartRead, type CarPartsRecord,
 } from "./repuestos";
 import { partYearRange } from "./repuestosYears";
@@ -65,15 +65,19 @@ function pageIsReading(page: MlPartsPage | null, category: string): page is MlPa
   return applied.includes(category);
 }
 
+const legacyKeys = new Set<string>(LEGACY_PART_KEYS);
+const legacyPriced = (record: CarPartsRecord): number => record.parts.filter(part => legacyKeys.has(part.key)).length;
+
 const piecesWithOffers = (record: CarPartsRecord): number => (record.reads ?? []).filter(read => read.offers.length > 0).length;
 
 /**
- * Una lectura flaca no pisa una buena: si antes había índice y ahora no, se conserva lo anterior; y
+ * Una lectura flaca no pisa una buena: si antes había índice y ahora no, se conserva lo anterior (contando
+ * sólo las seis piezas del índice viejo, que es lo que lee el asesor); y
  * entre dos lecturas v2, una con menos de la mitad de piezas con oferta que la anterior tampoco.
  */
 export function shouldReplacePartsRecord(previous: CarPartsRecord | undefined, next: CarPartsRecord): boolean {
   if (!previous) return true;
-  if (previous.parts.length >= PART_INDEX_MIN_PARTS && next.parts.length < PART_INDEX_MIN_PARTS) return false;
+  if (legacyPriced(previous) >= PART_INDEX_MIN_PARTS && legacyPriced(next) < PART_INDEX_MIN_PARTS) return false;
   if (previous.version === 2 && next.version === 2 && piecesWithOffers(next) * 2 < piecesWithOffers(previous)) return false;
   return true;
 }
@@ -116,6 +120,10 @@ function recordFrom(target: CarPartsTarget, pages: ReadonlyMap<CarPart["key"], M
   const tokens = partsModelTokens(target.brand, target.model, target.siblings ?? []);
   // Los números del modelo ("2008", "208", "3008") no son años del repuesto.
   const modelNumbers = tokens.model.filter(word => /^\d+$/.test(word));
+  // Los de los otros modelos de la marca ("2008" y "3008" para un 208) tampoco, salvo en un rango explícito.
+  const otherNumbers = (target.siblings ?? [])
+    .flatMap(name => fold(name).split(/[^a-z0-9]+/))
+    .filter(word => /^\d+$/.test(word) && !modelNumbers.includes(word));
   const maxYear = new Date(readAt).getUTCFullYear() + 1;
   const parts: CarPartsRecord["parts"] = [];
   const reads: CarPartRead[] = [];
@@ -138,14 +146,16 @@ function recordFrom(target: CarPartsTarget, pages: ReadonlyMap<CarPart["key"], M
       const seller = String(result.seller?.id ?? result.seller?.name ?? "?");
       prices.push(uyu);
       sellers.push(seller);
-      const range = partYearRange(String(result.title ?? ""), maxYear, modelNumbers);
+      const range = partYearRange(String(result.title ?? ""), maxYear, modelNumbers, otherNumbers);
       offers.push({ uyu: Math.round(uyu), seller, from: range?.from ?? null, to: range?.to ?? null, years: !!range });
     }
     const summary = summarizePart(prices, sellers);
     if (summary) parts.push({ key: part.key, ...summary });
     if (page) {
       const read = page.results?.length ?? 0;
-      reads.push({ key: part.key, total: Math.max(Number(page.paging?.total) || 0, read), read, offers });
+      const reported = Number(page.paging?.total);
+      const total = page.paging?.total !== undefined && page.paging?.total !== null && Number.isFinite(reported) ? Math.max(reported, read) : null;
+      reads.push({ key: part.key, total, read, offers });
     }
   }
   return { marketSlug: target.marketSlug, brand: target.brand, model: target.model, readAt, parts, version: 2, reads };

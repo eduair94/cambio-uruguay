@@ -46,6 +46,21 @@ describe("partYearRange", () => {
     expect(partYearRange("Optica Peugeot 2008 2016-2019", MAX, ["2008"])).toEqual({ from: 2016, to: 2019 });
   });
 
+  it.each([
+    ["Optica Volkswagen Gol Trend 2009 2010 2011 2012", { from: 2009, to: 2012 }],
+    ["Paragolpe Delantero Chevrolet Onix 2017/2018/2019", { from: 2017, to: 2019 }],
+    ["Kit Embrague Volkswagen Gol G5 2009-2012 G6 2013-2016", { from: 2009, to: 2016 }],
+    ["Faro Chevrolet Onix 2013-2016 2017-2019", { from: 2013, to: 2019 }],
+  ])("una lista de años vale entera: %s", (title, expected) => {
+    expect(partYearRange(title, MAX)).toEqual(expected);
+  });
+
+  it("el número de otro modelo de la marca no es un año, salvo unido a otro por un guion", () => {
+    expect(partYearRange("Paragolpe Peugeot 208 2008 2013-2019", MAX, ["208"], ["2008", "3008"])).toEqual({ from: 2013, to: 2019 });
+    expect(partYearRange("Optica Peugeot 208 2008", MAX, ["208"], ["2008"])).toBeNull();
+    expect(partYearRange("Optica Peugeot 3008 2008-2016", MAX, ["3008"], ["2008"])).toEqual({ from: 2008, to: 2016 });
+  });
+
   it("un año futuro no es un año", () => {
     expect(partYearRange("Filtro Aceite Mahle 3050", MAX)).toBeNull();
   });

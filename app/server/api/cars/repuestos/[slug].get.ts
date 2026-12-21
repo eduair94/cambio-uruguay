@@ -1,6 +1,7 @@
 import { carMarketSlugValid } from '../../../../utils/cars'
 import { publicPartsYear } from '../../../../utils/carParts'
 import { CarPartsReportModel } from '../../../models/CarPartsReport'
+import { connectDb } from '../../../utils/db'
 
 /**
  * GET /api/cars/repuestos/<marketSlug>?year=2018 — los repuestos de un modelo y año para el bloque
@@ -14,6 +15,7 @@ export default defineEventHandler(async event => {
     throw createError({ statusCode: 404, statusMessage: 'Not found' })
   let doc: unknown
   try {
+    await connectDb()
     doc = await CarPartsReportModel.findOne({ marketSlug: slug }, { _id: 0 })
       .maxTimeMS(5_000)
       .lean()

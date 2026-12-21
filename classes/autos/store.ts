@@ -474,6 +474,9 @@ export async function publishCarCatalog(rows: readonly PublicCarListing[], meta:
   // "Menor costo de tenerlo" con lo que el directorio trae puesto, y "Menor patente".
   await collection.createIndex({ "ownership.monthly.soa12": 1 });
   await collection.createIndex({ "ownership.patente.annualUyu": 1 });
+  // "Repuestos más fáciles de conseguir" y "Repuestos más baratos" (app/utils/cars.ts).
+  await collection.createIndex({ "parts.easeRank": -1, "parts.costIndex": 1 });
+  await collection.createIndex({ "parts.costIndex": 1 });
   for (let index = 0; index < rows.length; index += CHUNK) {
     await collection.bulkWrite(rows.slice(index, index + CHUNK).map(row => ({
       replaceOne: { filter: { key: row.key }, replacement: row, upsert: true },

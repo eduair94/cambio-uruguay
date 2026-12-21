@@ -55,7 +55,7 @@ function yearPart(record: CarPartsRecord, key: PublicCarPartKey, year: number): 
   const counted = offersForYear(read.offers, year);
   const sellers = new Set(counted.map(offer => offer.seller)).size;
   if (counted.length === 0) {
-    return { key, state: read.total <= read.read ? "sin_oferta" : "sin_dato", offers: 0, sellers: 0, median: null, p25: null, p75: null };
+    return { key, state: read.total !== null && read.total <= read.read ? "sin_oferta" : "sin_dato", offers: 0, sellers: 0, median: null, p25: null, p75: null };
   }
   if (counted.length < PART_MIN_OFFERS || sellers < PART_MIN_SELLERS) {
     return { key, state: "escasa", offers: counted.length, sellers, median: null, p25: null, p75: null };
@@ -85,22 +85,26 @@ function costLabel(index: number | null, policy: PartsGradePolicy): PublicCarPar
   return index >= policy.pricyFrom ? "caro" : "promedio";
 }
 
-interface Scored { grade: PublicCarPartsGroupGrade; noOffer: number }
+interface Scored { grade: PublicCarPartsGroupGrade }
+
+/** Un grupo difícil por piezas sin oferta ordena como difícil: su puntaje queda debajo del corte. */
+const HARD_CAP_GAP = 0.01;
 
 function scoreGroup(
   parts: readonly PublicCarPartsYearPart[], minWithData: number, baseline: ReadonlyMap<PublicCarPartKey, number>, policy: PartsGradePolicy,
 ): Scored {
   const withData = parts.filter(part => part.state !== "sin_dato");
   const noOffer = parts.filter(part => part.state === "sin_oferta").length;
-  const easeScore = withData.length >= minWithData
+  const rawScore = withData.length >= minWithData
     ? round2(withData.reduce((sum, part) => sum + (part.state === "disponible" ? 1 : part.state === "escasa" ? 0.5 : 0), 0) / withData.length)
     : null;
+  const easeScore = rawScore !== null && noOffer >= policy.hardNoOffer ? Math.min(rawScore, round2(policy.hardBelow - HARD_CAP_GAP)) : rawScore;
   const ratios = parts.flatMap(part => {
     const base = baseline.get(part.key);
     return part.median !== null && base ? [part.median / base] : [];
   });
   const costIndex = ratios.length >= policy.minPricedForIndex ? round2(geometricMean(ratios)) : null;
-  return { grade: { ease: easeLabel(easeScore, noOffer, policy), easeScore, cost: costLabel(costIndex, policy), costIndex }, noOffer };
+  return { grade: { ease: easeLabel(easeScore, noOffer, policy), easeScore, cost: costLabel(costIndex, policy), costIndex } };
 }
 
 export function gradeModelYears(
@@ -125,7 +129,12 @@ export function gradeModelYears(
   const medians = new Map<PublicCarPartKey, number[]>();
   for (const model of perModel) {
     for (const entry of model.years) {
-      for (const part of entry.parts) if (part.median !== null) medians.set(part.key, [...(medians.get(part.key) ?? []), part.median]);
+      for (const part of entry.parts) {
+        if (part.median === null) continue;
+        const list = medians.get(part.key);
+        if (list) list.push(part.median);
+        else medians.set(part.key, [part.median]);
+      }
     }
   }
   const baseline = new Map<PublicCarPartKey, number>();
@@ -148,7 +157,8 @@ export function gradeModelYears(
       const hitUyu = hit.every(value => value !== null) ? Math.round((hit as number[]).reduce((sum, value) => sum + value, 0) / 100) * 100 : null;
 
       const grade: PublicCarPartsGrade = {
-        ease: easeLabel(easeRank, choque.noOffer + mecanica.noOffer, policy),
+        // El peor de los dos grupos: los puntajes ya vienen topados, así etiqueta y orden coinciden.
+        ease: easeLabel(easeRank, 0, policy),
         cost: costLabel(costIndex, policy),
         easeRank, costIndex, hitUyu, readAt: record.readAt,
       };

@@ -151,6 +151,28 @@ describe("relevamiento v2: ofertas, años y total (2026-12-21)", () => {
     expect(empty).toEqual({ key: "capot", total: 0, read: 0, offers: [] });
   });
 
+  it("una página sin el total de Mercado Libre guarda el total como desconocido", async () => {
+    const noTotal = async (url: string): Promise<MlPartsPage> => {
+      const full = await fetchV2(url);
+      return { ...full, paging: undefined };
+    };
+    const result = await harvestParts([model("chevrolet-onix", 600)], { usdUyu: 40, gapMs: 0, maxDurationMs: 60_000, now, fetchPage: noTotal });
+    const reads = result.records[0]!.reads!;
+    expect(reads.find(read => read.key === "capot")!.total).toBeNull();
+    expect(reads.find(read => read.key === "paragolpe_delantero")!.total).toBeNull();
+  });
+
+  it("los números de los otros modelos de la marca no se leen como años", async () => {
+    const optics: Row[] = [["Optica Peugeot 208 2008", 9000, "UYU", 1], ["Optica Peugeot 208 2008 2013-2019", 9500, "UYU", 2]];
+    const fetch208 = async (url: string): Promise<MlPartsPage> =>
+      page(categoryOf(url), (new URL(url).searchParams.get("q") ?? "").startsWith("farol") ? optics : []);
+    const target = { marketSlug: "peugeot-208", brand: "Peugeot", model: "208", adverts: 300, siblings: ["2008", "3008"] };
+    const result = await harvestParts([target], { usdUyu: 40, gapMs: 0, maxDurationMs: 60_000, now, fetchPage: fetch208 });
+    expect(result.records[0]!.reads!.find(read => read.key === "optica")!.offers.map(offer => [offer.from, offer.to])).toEqual([
+      [null, null], [2013, 2019],
+    ]);
+  });
+
   it("lo leído en la v1 se relee primero, aunque sea reciente", () => {
     const v2 = { ...readAgo("v2-viejo", 20), version: 2 as const, reads: [] };
     const plan = planPartsTargets(
@@ -180,6 +202,16 @@ describe("shouldReplacePartsRecord", () => {
     ...readAgo("x", 20),
     parts: CAR_PARTS.slice(0, count).map(part => ({ key: part.key, median: 1000, p25: 900, p75: 1100, offers: 5, sellers: 3 })),
   });
+  it("el control de lectura flaca cuenta sólo las seis piezas del índice viejo", () => {
+    const withKeys = (keys: string[]): CarPartsRecord => ({
+      ...readAgo("x", 20), version: 2, reads: [],
+      parts: keys.map(key => ({ key: key as CarPartsRecord["parts"][number]["key"], median: 1000, p25: 900, p75: 1100, offers: 5, sellers: 3 })),
+    });
+    const legacy = withKeys(["pastillas", "filtro_aceite", "amortiguador"]);
+    expect(shouldReplacePartsRecord(legacy, withKeys(["capot", "espejo", "radiador"]))).toBe(false);
+    expect(shouldReplacePartsRecord(legacy, withKeys(["pastillas", "embrague", "optica", "capot"]))).toBe(true);
+  });
+
   it("una lectura flaca no pisa una buena", () => {
     expect(shouldReplacePartsRecord(priced(5), priced(1))).toBe(false);
     expect(shouldReplacePartsRecord(priced(5), priced(3))).toBe(true);
