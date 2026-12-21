@@ -7,6 +7,7 @@ import {
   shareAudienceFor,
   shareInviteAllowed,
 } from '../../utils/engagement'
+import { normalizeSharePath } from '../../utils/sharedLinks'
 
 describe('contextual invitations', () => {
   it('offers accounts on rate pages and newsletters after long reads', () => {
@@ -34,7 +35,7 @@ describe('contextual invitations', () => {
       '/widget',
       '/estadisticas-de-busqueda',
       '/estadisticas-de-uso',
-      '/herramientas/aguinaldo',
+      '/herramientas/calculadora-aguinaldo',
     ])
       expect(followUpForPath(path), path).toBeNull()
   })
@@ -61,7 +62,7 @@ describe('end-of-page share invitation', () => {
       '/alquileres-uruguay',
       '/autos-usados-uruguay',
       '/mapa',
-      '/herramientas/aguinaldo',
+      '/herramientas/calculadora-aguinaldo',
       '/guias/aumento-de-jubilaciones-uruguay',
       '/pt/cotizacion/usd',
     ])
@@ -80,6 +81,18 @@ describe('end-of-page share invitation', () => {
       '/s/abc123',
     ])
       expect(shareInviteAllowed(path), path).toBe(false)
+  })
+  it('never asks to share where the share button cannot appear', () => {
+    // The button hides on a path normalizeSharePath rejects; the invitation followed another
+    // rule and asked "Mandale el enlace" over nothing (/cerca-de-mi, 20/12/2026).
+    for (const path of [
+      '/descuentos-con-tarjeta-uruguay/cerca-de-mi',
+      '/mi-lista',
+      '/cuenta/sin-publicidad',
+    ]) {
+      expect(normalizeSharePath(path), path).toBeNull()
+      expect(shareInviteAllowed(path), path).toBe(false)
+    }
   })
   it('names who the page would help, by topic', () => {
     expect(shareAudienceFor('/alquileres-uruguay')).toBe('rent')

@@ -1,6 +1,7 @@
 import { normalizeAdPath } from './ads'
 import { isBareRoute } from './bareRoutes'
 import { captureAllowedForPath } from './capture'
+import { normalizeSharePath } from './sharedLinks'
 
 export const ENGAGEMENT_SESSION_KEY = 'cu_followup_seen'
 export const ENGAGEMENT_DISMISS_KEY = 'cu_followup_dismissed'
@@ -61,7 +62,11 @@ const NO_SHARE = [
 export function shareInviteAllowed(path: string): boolean {
   if (isBareRoute(path)) return false
   const clean = normalizeAdPath(path)
-  return !NO_SHARE.some(p => clean === p || clean.startsWith(`${p}/`))
+  if (NO_SHARE.some(p => clean === p || clean.startsWith(`${p}/`))) return false
+  // The button (ShareButtons) hides itself on a path it cannot share. Without this check the
+  // invitation asked "¿Con quién salís…? Mandale el enlace" over an empty space (/cerca-de-mi,
+  // not shareable on purpose, 20/12/2026): the question and the button answer to one rule.
+  return normalizeSharePath(path) !== null
 }
 
 /**
