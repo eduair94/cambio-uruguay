@@ -868,9 +868,24 @@ export interface PublicCarReportSnapshot {
   data: PublicCarReportSnapshotData
 }
 
-/** Las seis piezas de la canasta de repuestos (classes/autos/repuestos.ts). */
+/** Las piezas del relevamiento de repuestos (classes/autos/repuestos.ts); las seis primeras son las del índice. */
 export type PublicCarPartKey =
-  'pastillas' | 'filtro_aceite' | 'amortiguador' | 'embrague' | 'distribucion' | 'optica'
+  | 'pastillas'
+  | 'filtro_aceite'
+  | 'amortiguador'
+  | 'embrague'
+  | 'distribucion'
+  | 'optica'
+  | 'paragolpe_delantero'
+  | 'paragolpe_trasero'
+  | 'capot'
+  | 'guardabarros'
+  | 'espejo'
+  | 'tapa_cilindro'
+  | 'radiador'
+  | 'alternador'
+  | 'arranque'
+  | 'bomba_agua'
 
 /** Mediana en pesos de una pieza, sobre avisos de Mercado Libre Uruguay que nombran el modelo. */
 export interface PublicCarPartPrice {

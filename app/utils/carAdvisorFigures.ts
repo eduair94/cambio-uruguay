@@ -198,6 +198,16 @@ export const CAR_PART_LABELS: Record<PublicCarPartKey, string> = {
   embrague: 'Kit de embrague',
   distribucion: 'Kit de distribución',
   optica: 'Óptica delantera',
+  paragolpe_delantero: 'Paragolpe delantero',
+  paragolpe_trasero: 'Paragolpe trasero',
+  capot: 'Capot',
+  guardabarros: 'Guardabarros delantero',
+  espejo: 'Espejo exterior',
+  tapa_cilindro: 'Tapa de cilindro',
+  radiador: 'Radiador',
+  alternador: 'Alternador',
+  arranque: 'Motor de arranque',
+  bomba_agua: 'Bomba de agua',
 }
 
 export const CAR_ADVISOR_FAQ: readonly FaqItem[] = Object.freeze([

@@ -18,8 +18,12 @@ import { fold } from "./normalize";
 import { quantile } from "./stats";
 import type { PublicCarAdvisorParts, PublicCarPartKey, PublicCarPartPrice } from "./publicTypes";
 
+/** Cómo se lo muestra a la persona: lo que cuesta un golpe, una rotura grande o el uso. */
+export type CarPartGroup = "choque" | "mecanica" | "mantenimiento";
+
 export interface CarPart {
   key: PublicCarPartKey;
+  group: CarPartGroup;
   label: string;
   /** Categoría de Mercado Libre Uruguay, verificada contra el puente el 2026-09-24. */
   category: string;
@@ -39,33 +43,107 @@ export interface CarPart {
   mustNotSay?: RegExp;
 }
 
+/** La raíz de repuestos y accesorios: ver el comentario de las piezas de choque y mecánica. */
+const ROOT = "MLU5725";
+/** Lo que se llama "paragolpe" sin ser el paragolpe: sus guías, soportes, molduras y rejillas. */
+const BUMPER_PIECE =
+  /\b(soportes?|guias?|molduras?|rejillas?|caretas?|spoilers?|punteras?|fijacion|grampas?|clips?|tornillos?|refuerzos?|alma|absorbedor|sensor(es)?|tapas?|ganchos?|regaton|bigotes?|estribos?|protector(es)?|cubre|faldones?|labios?|deflector(es)?|tapones?)\b/;
+
 export const CAR_PARTS: readonly CarPart[] = [
   {
-    key: "pastillas", label: "Pastillas de freno delanteras", category: "MLU62414", query: "pastillas freno", perUnit: false, front: true,
+    key: "pastillas", label: "Pastillas de freno delanteras", category: "MLU62414", query: "pastillas freno", perUnit: false, front: true, group: "mantenimiento",
     mustSay: [/\b(pastillas?|patin(es)?)\b/], mustNotSay: /\bdiscos?\b/,
   },
   {
-    key: "filtro_aceite", label: "Filtro de aceite", category: "MLU164783", query: "filtro aceite", perUnit: false, front: false,
+    key: "filtro_aceite", label: "Filtro de aceite", category: "MLU164783", query: "filtro aceite", perUnit: false, front: false, group: "mantenimiento",
     mustSay: [/\bfiltros?\b/, /\baceite\b/], mustNotSay: /\b(aire|combustible|nafta|polen|habitaculo)\b/,
   },
   {
-    key: "amortiguador", label: "Amortiguador delantero", category: "MLU164832", query: "amortiguador delantero", perUnit: true, front: true,
+    key: "amortiguador", label: "Amortiguador delantero", category: "MLU164832", query: "amortiguador delantero", perUnit: true, front: true, group: "mantenimiento",
     mustSay: [/\bamortiguador(es)?\b/],
   },
   {
-    key: "embrague", label: "Kit de embrague", category: "MLU164977", query: "kit embrague", perUnit: false, front: false,
+    key: "embrague", label: "Kit de embrague", category: "MLU164977", query: "kit embrague", perUnit: false, front: false, group: "mantenimiento",
     // "Embregue" está escrito así en avisos reales.
     mustSay: [/\b(embrague|embregue|clutch)\b/], mustNotSay: /\b(cilindro|bomba|cable|horquilla|pedal)\b/,
   },
   {
-    key: "distribucion", label: "Kit de distribución", category: "MLU164771", query: "kit distribucion", perUnit: false, front: false,
+    key: "distribucion", label: "Kit de distribución", category: "MLU164771", query: "kit distribucion", perUnit: false, front: false, group: "mantenimiento",
     mustSay: [/\b(kit|juego)\b/, /\bdistribucion\b/],
   },
   {
-    key: "optica", label: "Óptica delantera", category: "MLU442928", query: "farol delantero", perUnit: true, front: true,
+    key: "optica", label: "Óptica delantera", category: "MLU442928", query: "farol delantero", perUnit: true, front: true, group: "choque",
     mustSay: [/optic|\bfar(o|ol|os|oles)\b/], mustNotSay: /\b(auxiliar(es)?|neblineros?|antinieblas?)\b/,
   },
+  // Las piezas de choque y de mecánica (2026-12-21). Mercado Libre reparte una misma pieza entre
+  // varias categorías hoja (el paragolpe delantero vive en MLU46175 y en MLU412402, el guardabarros en
+  // MLU164805 y en MLU459239, este último bajo "Accesorios"), así que se buscan en la raíz
+  // "Accesorios para Vehículos" y lo que decide es el título. El parabrisas se midió y NO está:
+  // "parabrisas onix" devuelve escobillas, depósitos y brazos y ni un vidrio (se vende en vidrierías),
+  // así que contarlo pondría "difícil" a casi todos los autos por un dato que Mercado Libre no tiene.
+  {
+    key: "paragolpe_delantero", label: "Paragolpe delantero", category: ROOT, query: "paragolpe delantero", perUnit: false, front: true, group: "choque",
+    mustSay: [/\bparagolpes?\b/], mustNotSay: BUMPER_PIECE,
+  },
+  {
+    key: "paragolpe_trasero", label: "Paragolpe trasero", category: ROOT, query: "paragolpe trasero", perUnit: false, front: false, group: "choque",
+    mustSay: [/\bparagolpes?\b/, /\btras(ero|era)?\b|\btras\./], mustNotSay: BUMPER_PIECE,
+  },
+  {
+    // En Uruguay el capot se publica también como "espolón".
+    key: "capot", label: "Capot", category: ROOT, query: "capot", perUnit: false, front: false, group: "choque",
+    mustSay: [/\b(capot|capo|espolon)\b/],
+    mustNotSay: /\b(traba|cable|bisagras?|amortiguador(es)?|cerradura|burlete|aislante|manija|varilla|soporte|vinilos?|calcos?|franjas?|emblema|insignia|logo|piston(es)?)\b/,
+  },
+  {
+    key: "guardabarros", label: "Guardabarros delantero", category: ROOT, query: "guardabarro delantero", perUnit: true, front: true, group: "choque",
+    mustSay: [/\bguardabarros?\b/],
+    mustNotSay: /\b(buches?|plasticos?|interior(es)?|cubre|moldura|zocalos?|alerones?|giros?|luz|faro|guias?|soportes?|tornillos?|traba)\b/,
+  },
+  {
+    key: "espejo", label: "Espejo exterior", category: ROOT, query: "espejo exterior", perUnit: true, front: false, group: "choque",
+    mustSay: [/\bespejos?\b/],
+    mustNotSay: /\b(lunas?|vidrios?|carcasas?|tapas?|cubre|interior(es)?|motor|perilla|camara)\b/,
+  },
+  {
+    key: "tapa_cilindro", label: "Tapa de cilindro", category: ROOT, query: "tapa de cilindro", perUnit: false, front: false, group: "mecanica",
+    mustSay: [/\btapa\b/, /\bcilindros?\b/],
+    mustNotSay: /\b(juntas?|empaquetaduras?|tornillos?|bulones?|esparragos?|reten(es)?|valvulas?\s+(de\s+)?admision|tapa\s+de\s+valvulas?|tapa\s+valvulas?|tapa\s+de\s+balancines|sensor|guias?|botador(es)?)\b/,
+  },
+  {
+    key: "radiador", label: "Radiador", category: ROOT, query: "radiador motor", perUnit: false, front: false, group: "mecanica",
+    mustSay: [/\bradiador\b/],
+    mustNotSay: /\b(tapa|tapon|electro\s*ventilador|electroventilador|ventilador(es)?|forro|mangueras?|cano|deposito|vaso|termostato|calefaccion|calefactor|soporte|sensor|bulbo|aceite|intercooler|aire acondicionado|condensador|limpiador|aditivo|refrigerante)\b/,
+  },
+  {
+    key: "alternador", label: "Alternador", category: ROOT, query: "alternador", perUnit: false, front: false, group: "mecanica",
+    mustSay: [/\balternador\b/],
+    mustNotSay: /\b(regulador|polea|correas?|ruleman(es)?|tensor|escobillas?|carbones?|rectificador|diodos?|bobinado|estator|rotor|inducido|soporte|ficha|tapa|buje)\b/,
+  },
+  {
+    key: "arranque", label: "Motor de arranque", category: ROOT, query: "motor de arranque", perUnit: false, front: false, group: "mecanica",
+    mustSay: [/\barranque\b/, /\bmotor\b/],
+    mustNotSay: /\b(bendix|automatico|solenoide|rele|escobillas?|carbones?|bujes?|inducido|tapa|soporte|llave|boton|tambor|interruptor|chicote)\b/,
+  },
+  {
+    key: "bomba_agua", label: "Bomba de agua", category: ROOT, query: "bomba de agua", perUnit: false, front: false, group: "mecanica",
+    mustSay: [/\bbomba\b/, /\bagua\b/],
+    mustNotSay: /\b(parabrisas?|limpia|lava|sapito|correas?|juntas?|poleas?|tensor|kit\s+distribucion|distribucion|tornillos?|termostato|manguera)\b/,
+  },
 ];
+
+/** Los grupos que ve la persona; el índice de siempre sigue con las seis piezas originales. */
+export const CAR_PART_GROUPS: Record<CarPartGroup, readonly PublicCarPartKey[]> = {
+  choque: ["paragolpe_delantero", "paragolpe_trasero", "capot", "guardabarros", "espejo", "optica"],
+  mecanica: ["tapa_cilindro", "radiador", "alternador", "arranque", "bomba_agua"],
+  mantenimiento: ["pastillas", "filtro_aceite", "amortiguador", "embrague", "distribucion"],
+};
+
+/**
+ * Las seis piezas del índice de repuestos publicado desde 2026-09-24. El costo mensual, la oferta de
+ * automotora y el comparador dependen de él: las piezas nuevas no lo mueven.
+ */
+export const LEGACY_PART_KEYS: readonly PublicCarPartKey[] = ["pastillas", "filtro_aceite", "amortiguador", "embrague", "distribucion", "optica"];
 
 /** Un modelo necesita esto para que una pieza tenga precio. */
 export const PART_MIN_OFFERS = 3;
@@ -186,7 +264,10 @@ export interface CarPartsRecord {
 const ORDER = new Map(CAR_PARTS.map((part, index) => [part.key, index]));
 const byOrder = <T extends { key: PublicCarPartKey }>(a: T, b: T): number => (ORDER.get(a.key) ?? 0) - (ORDER.get(b.key) ?? 0);
 
-export function partsIndex(records: readonly CarPartsRecord[]): { baseline: PublicCarPartPrice[]; byModel: Map<string, PublicCarAdvisorParts> } {
+export function partsIndex(allRecords: readonly CarPartsRecord[]): { baseline: PublicCarPartPrice[]; byModel: Map<string, PublicCarAdvisorParts> } {
+  // Sólo las seis de siempre: el índice no se mueve porque el relevamiento sume piezas.
+  const legacy = new Set(LEGACY_PART_KEYS);
+  const records = allRecords.map(record => ({ ...record, parts: record.parts.filter(part => legacy.has(part.key)) }));
   const medians = new Map<PublicCarPartKey, number[]>();
   const offers = new Map<PublicCarPartKey, number>();
   for (const record of records) {
