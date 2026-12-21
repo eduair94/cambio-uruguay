@@ -13,6 +13,7 @@
         :class="{
           'locations-map-frame--fullscreen': fullscreen,
           'locations-map-frame--aside': $slots.aside,
+          'locations-map-frame--pick': pickPoint,
         }"
         :style="{
           height: fullscreen ? undefined : height,
@@ -149,6 +150,17 @@ interface Props {
   zoom?: number
   height?: string
   userLocation?: { lat: number; lng: number } | null
+  /**
+   * The visitor can move their point: it is drawn as a pin that drags (with a mouse anywhere; by
+   * touch only in full screen, where one finger moves the map and not the page) and the map emits
+   * `user-location-move` when it is dropped. Without it the point is the fixed blue dot.
+   */
+  userLocationMovable?: boolean
+  /**
+   * The page is waiting for a tap on the map to place the point (it listens to `map-point`): the
+   * cursor becomes a crosshair so the map says what the next click does.
+   */
+  pickPoint?: boolean
   referencePoint?: { lat: number; lng: number } | null
   referenceLabel?: string
   radiusKm?: number
@@ -220,6 +232,8 @@ const props = withDefaults(defineProps<Props>(), {
   zoom: 7,
   height: '70vh',
   userLocation: null,
+  userLocationMovable: false,
+  pickPoint: false,
   referencePoint: null,
   referenceLabel: '',
   radiusKm: 0,
@@ -250,6 +264,8 @@ const emit = defineEmits<{
   'zone-click': [zone: AreaZone]
   'map-click': []
   'map-point': [point: { lat: number; lng: number }]
+  /** The visitor dropped their point somewhere else (`userLocationMovable`). */
+  'user-location-move': [point: { lat: number; lng: number }]
   ready: []
   'fullscreen-change': [value: boolean]
   /**
@@ -277,6 +293,10 @@ let zoneLayer: any = null
 /** Every area marker, biggest first: the ones the layer shows are picked from here (see declutterZones). */
 let zoneMarkers: any[] = []
 let userMarker: any = null
+/** The next `renderUser` comes from a drop of the pin: it must not reframe the map. */
+let keepCameraOnce = false
+/** The pin was moved with the keyboard: the one drawn in its place takes the focus back. */
+let refocusUserPin = false
 let referenceMarker: any = null
 let radiusCircle: any = null
 let initStarted = false
@@ -304,6 +324,7 @@ const MAP_TEXT = {
     fullscreen: 'Ver el mapa en pantalla completa',
     exitFullscreen: 'Salir de pantalla completa',
     group: 'lugares: acercá el mapa para verlos',
+    movePoint: 'Tu punto: arrastralo, o movelo con las flechas, para buscar desde otro lugar',
   },
   en: {
     touchHint: 'Use two fingers to move the map',
@@ -311,6 +332,7 @@ const MAP_TEXT = {
     fullscreen: 'View the map full screen',
     exitFullscreen: 'Exit full screen',
     group: 'places: zoom in to see them',
+    movePoint: 'Your point: drag it, or move it with the arrow keys, to search from somewhere else',
   },
   pt: {
     touchHint: 'Use dois dedos para mover o mapa',
@@ -318,6 +340,7 @@ const MAP_TEXT = {
     fullscreen: 'Ver o mapa em tela cheia',
     exitFullscreen: 'Sair da tela cheia',
     group: 'lugares: aproxime o mapa para vê-los',
+    movePoint: 'Seu ponto: arraste, ou mova com as setas, para buscar a partir de outro lugar',
   },
 } as const
 const { locale } = useI18n()
@@ -405,6 +428,7 @@ async function toggleFullscreen() {
     if (fullscreen.value) map.dragging.enable()
     else map.dragging.disable()
   }
+  syncUserDrag()
   await nextTick()
   if (!map) return
   // Se pregunta ANTES de medir el lienzo nuevo: importa si la cámara seguía donde la dejó el
@@ -1072,23 +1096,96 @@ function renderUser() {
   }
   if (!props.userLocation) return
   const ll: [number, number] = [props.userLocation.lat, props.userLocation.lng]
-  userMarker = L.circleMarker(ll, {
-    radius: 7,
-    color: '#1976d2',
-    fillColor: '#1976d2',
-    fillOpacity: 1,
-  }).addTo(map)
+  if (props.userLocationMovable) {
+    const marker = L.marker(ll, {
+      icon: L.divIcon({
+        className: 'user-pin',
+        html: '<span aria-hidden="true"></span>',
+        iconSize: [44, 44],
+        iconAnchor: [22, 22],
+      }),
+      draggable: true,
+      autoPan: true,
+      title: text.value.movePoint,
+      alt: text.value.movePoint,
+      zIndexOffset: 1200,
+    })
+    // The radius travels with the pin while it is dragged; the page hears about it on the drop.
+    marker.on('drag', () => radiusCircle?.setLatLng(marker.getLatLng()))
+    marker.on('dragend', () => {
+      const dropped = marker.getLatLng()
+      keepCameraOnce = true
+      emit('user-location-move', { lat: dropped.lat, lng: dropped.lng })
+    })
+    userMarker = marker.addTo(map)
+    syncUserDrag()
+    // Without a pointer: the arrows move the pin (Shift, in longer steps). The key stops here, or
+    // Leaflet would also pan the map with it.
+    const pinEl: HTMLElement | undefined = marker.getElement?.()
+    pinEl?.addEventListener('keydown', (event: KeyboardEvent) => {
+      const step = USER_PIN_KEYS[event.key]
+      if (!step || !map) return
+      event.preventDefault()
+      event.stopPropagation()
+      const reach = event.shiftKey ? 96 : 24
+      const at = map.latLngToContainerPoint(marker.getLatLng())
+      const moved = map.containerPointToLatLng([at.x + step[0] * reach, at.y + step[1] * reach])
+      keepCameraOnce = true
+      refocusUserPin = true
+      emit('user-location-move', { lat: moved.lat, lng: moved.lng })
+    })
+    if (refocusUserPin) {
+      refocusUserPin = false
+      pinEl?.focus()
+    }
+  } else {
+    userMarker = L.circleMarker(ll, {
+      radius: 7,
+      color: '#1976d2',
+      fillColor: '#1976d2',
+      fillOpacity: 1,
+    }).addTo(map)
+  }
+  // Whoever just dropped the pin is looking at where they dropped it: the camera stays.
+  const keepCamera = keepCameraOnce
+  keepCameraOnce = false
   if (props.radiusKm && props.radiusKm > 0) {
     radiusCircle = L.circle(ll, {
       radius: props.radiusKm * 1000,
       color: '#1976d2',
       weight: 1,
       fillOpacity: 0.05,
+      interactive: false,
     }).addTo(map)
-    map.fitBounds(radiusCircle.getBounds(), { padding: [20, 20] })
-  } else {
+    if (!keepCamera) {
+      // En pantalla completa el radio entra arriba de la barra de la página, no debajo.
+      map.fitBounds(radiusCircle.getBounds(), {
+        paddingTopLeft: [20, 20],
+        paddingBottomRight: [20, 20 + barInset()],
+      })
+    }
+  } else if (!keepCamera) {
     map.setView(ll, 13)
   }
+}
+
+/**
+ * By touch the pin only drags in full screen: outside it one finger scrolls the PAGE (see the
+ * cooperative gestures above), and a pin that took that finger would move the visitor's point
+ * every time their thumb crossed it.
+ */
+/** Arrow key → direction on screen, in steps. */
+const USER_PIN_KEYS: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+}
+function syncUserDrag() {
+  const dragging = userMarker?.dragging
+  if (!dragging) return
+  if (!coarse || fullscreen.value) dragging.enable()
+  else dragging.disable()
 }
 
 // Public-ish helper the page can call by ref to focus a branch.
@@ -1262,7 +1359,7 @@ watch(
   }
 )
 watch(
-  () => [props.userLocation, props.radiusKm],
+  () => [props.userLocation, props.radiusKm, props.userLocationMovable],
   () => renderUser(),
   { deep: true }
 )
@@ -1535,6 +1632,35 @@ watch(() => props.zoneMinZoom, syncZoneLayer)
   align-items: center;
   justify-content: center;
   background: rgba(0, 0, 0, 0.04);
+}
+/* The visitor's own point when it can be moved: the blue dot inside a 44px handle, so a thumb
+   can take it, with a halo that says «this one is yours» among the shop pins. */
+.locations-map :deep(.user-pin) {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(25, 118, 210, 0.18);
+  cursor: grab;
+}
+.locations-map :deep(.user-pin:active) {
+  cursor: grabbing;
+}
+.locations-map :deep(.user-pin > span) {
+  width: 20px;
+  height: 20px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #1976d2;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+.locations-map :deep(.user-pin:focus-visible) {
+  outline: 2px solid #1976d2;
+  outline-offset: 2px;
+}
+/* Waiting for a tap that places the point. */
+.locations-map-frame--pick :deep(.leaflet-container),
+.locations-map-frame--pick :deep(.leaflet-interactive) {
+  cursor: crosshair;
 }
 .locations-map :deep(.reference-pin) {
   display: grid;
