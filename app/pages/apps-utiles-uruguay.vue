@@ -228,6 +228,7 @@ history.replaceState.
 <script setup lang="ts">
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import type { FaqItem } from '~/utils/faqAnswers'
+import { replaceUrlInPlace } from '~/utils/historyQuery'
 import {
   USEFUL_APP_CATEGORIES,
   USEFUL_APPS_DEFAULT_STATE,
@@ -393,12 +394,7 @@ function onAppLink(event: MouseEvent) {
   nextTick(() => {
     document.getElementById(app.id)?.scrollIntoView({ block: 'start' })
     const url = window.location.pathname + window.location.search + '#' + app.id
-    const saved = window.history.state
-    window.history.replaceState(
-      saved && typeof saved === 'object' ? { ...saved, current: url } : saved,
-      '',
-      url
-    )
+    replaceUrlInPlace(url)
   })
 }
 

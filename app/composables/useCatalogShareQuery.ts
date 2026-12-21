@@ -1,5 +1,6 @@
 import { onBeforeUnmount, onMounted, watch } from 'vue'
 import { catalogQueryWithFilters } from '../utils/catalogShareQuery'
+import { replaceUrlInPlace } from '../utils/historyQuery'
 import { ROBOTS_INDEXABLE } from '../utils/robotsMeta'
 
 /** Keep client-side catalog choices reloadable without scrolling on each slider/input change. */
@@ -34,12 +35,7 @@ export function useCatalogShareQuery(
       const next = `${window.location.pathname}${search ? `?${search}` : ''}${window.location.hash}`
       if (next === `${window.location.pathname}${window.location.search}${window.location.hash}`)
         return
-      const state = window.history.state
-      window.history.replaceState(
-        state && typeof state === 'object' ? { ...state, current: next } : state,
-        '',
-        next
-      )
+      replaceUrlInPlace(next)
       window.dispatchEvent(new Event('cu:share-target-change'))
     },
     { deep: true, flush: 'sync' }
