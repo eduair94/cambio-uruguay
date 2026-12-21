@@ -75,11 +75,15 @@ const rows = computed<IssuerRow[]>(() => issuerRows(props.offers))
 /** Filas (`<bankId>_<kind>`) que coinciden con una tarjeta guardada; el id ES el de la tarjeta. */
 const mine = computed(() => new Set(cardsStore.cards))
 
+// Sin columnas ordenables: las filas ya vienen en el orden que importa (el que más promete arriba,
+// `issuerRows`) y son pocas. Ordenar el texto del beneficio o los días por abecedario no dice nada,
+// y en el teléfono la tabla apilada mostraba un «Ordenado por» vacío que no decía cuál era el orden
+// (21/12/2026). Sin columnas ordenables Vuetify no lo dibuja.
 const headers = [
-  { title: 'Banco', key: 'bankName', cellProps: { class: 'cu-cell-title' } },
-  { title: 'Tipo', key: 'kindLabel' },
-  { title: 'Descuento', key: 'text', cellProps: { class: 'cu-cell-prose' } },
-  { title: 'Días', key: 'daysLabel' },
+  { title: 'Banco', key: 'bankName', sortable: false, cellProps: { class: 'cu-cell-title' } },
+  { title: 'Tipo', key: 'kindLabel', sortable: false },
+  { title: 'Descuento', key: 'text', sortable: false, cellProps: { class: 'cu-cell-prose' } },
+  { title: 'Días', key: 'daysLabel', sortable: false },
 ]
 
 const rowProps = ({ item }: { item: IssuerRow }) =>

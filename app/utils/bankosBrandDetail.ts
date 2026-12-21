@@ -16,6 +16,7 @@
 // PURE (sin Vue, sin I/O).
 
 import { BANKOS_BANK_BY_ID, BANKOS_CARDS, dayRestrictionLabel, weekdaysNamedIn } from './bankos'
+import { joinNames } from './bankosHub'
 import { distanceMeters } from './bankosNearby'
 
 /** El beneficio de un emisor sobre una marca, como lo devuelven las rutas de marca y de local. */
@@ -387,4 +388,36 @@ export function pointsByDistance<P extends { locationId: string; lat: number; ln
   return points
     .map(p => ({ ...p, distanceM: distanceMeters(here.lat, here.lng, p.lat, p.lng) }))
     .sort((a, b) => a.distanceM - b.distanceM || a.locationId.localeCompare(b.locationId))
+}
+
+/**
+ * Quién da el descuento, con su medio de pago, para el aviso «Con tus tarjetas no hay descuento».
+ * Decía «Sí lo dan Santander, BROU» a quien tenía BROU débito guardada, y Farmashop sólo descuenta
+ * con BROU crédito: parecía que el aviso se equivocaba (21/12/2026). Un emisor que la fuente no
+ * aclara si es crédito o débito va sin medio de pago.
+ */
+export function issuersWithKinds(offers: readonly BrandIssuerOffer[]): string {
+  const byBank = new Map<
+    string,
+    { name: string; credit: boolean; debit: boolean; unsure: boolean }
+  >()
+  for (const o of offers) {
+    const entry = byBank.get(o.bankId) ?? {
+      name: o.bankName,
+      credit: false,
+      debit: false,
+      unsure: false,
+    }
+    entry.credit ||= o.credit !== null
+    entry.debit ||= o.debit !== null
+    entry.unsure ||= o.kindUnconfirmed === true
+    byBank.set(o.bankId, entry)
+  }
+  return joinNames(
+    [...byBank.values()].map(b => {
+      if (b.unsure || (!b.credit && !b.debit)) return b.name
+      const kinds = b.credit && b.debit ? 'crédito y débito' : b.credit ? 'crédito' : 'débito'
+      return `${b.name} (${kinds})`
+    })
+  )
 }
