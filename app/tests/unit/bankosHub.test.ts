@@ -343,11 +343,27 @@ describe('buildHubFaq', () => {
 })
 
 describe('la plantilla del índice', () => {
-  const src = readFileSync(
-    join(__dirname, '..', '..', 'pages', 'descuentos-con-tarjeta-uruguay', 'index.vue'),
-    'utf8'
+  // La página y los bloques de components/bankos/ que dibuja debajo del mapa, en el orden en que
+  // aparecen: desde el 21/12/2026 la comparación por emisor, la de rubros y las reglas son
+  // componentes, y lo que estas pruebas vigilan (el ancla, las cifras de IVA) vive en ellos.
+  const read = (...parts: string[]) => readFileSync(join(__dirname, '..', '..', ...parts), 'utf8')
+  const page = read('pages', 'descuentos-con-tarjeta-uruguay', 'index.vue')
+  const blocks = ['HubFacts', 'IssuerBoard', 'CategoryBoard', 'ReadingRules'].map(name =>
+    read('components', 'bankos', `${name}.vue`)
   )
-  const template = src.slice(0, src.indexOf('<script'))
+  const templateOf = (sfc: string) => sfc.slice(0, sfc.indexOf('<script'))
+  const src = [page, ...blocks].join('\n')
+  const template = [page, ...blocks].map(templateOf).join('\n')
+
+  it('dibuja los cuatro bloques del resumen', () => {
+    for (const tag of [
+      '<BankosHubFacts',
+      '<BankosIssuerBoard',
+      '<BankosCategoryBoard',
+      '<BankosReadingRules',
+    ])
+      expect(templateOf(page)).toContain(tag)
+  })
 
   it('publica la tabla por emisor con el patrón móvil y su ancla', () => {
     expect(template).toContain('id="comparacion-por-emisor"')

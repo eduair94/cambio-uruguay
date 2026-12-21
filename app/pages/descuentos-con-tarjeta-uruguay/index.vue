@@ -1,55 +1,17 @@
 <template>
   <v-container fluid class="px-4 py-2 pa-sm-4">
     <h1 class="text-h5 text-sm-h4 mb-2">Descuentos con tarjeta en Uruguay: el mapa por banco</h1>
-    <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 70ch">
-      Elegí tus tarjetas y mirá en el mapa qué comercios tienen descuento con cada una — Itaú, BROU,
-      Santander, BBVA, Scotiabank, OCA, Prex, Mercado Pago, ANDA y Club El País. Los datos son de
-      las apps
-      <a href="https://bankos.uy" target="_blank" rel="noopener nofollow" translate="no">Bankos</a>
-      y
-      <a href="https://tengui.app" target="_blank" rel="noopener nofollow" translate="no">Tengui</a
-      >; podés agregar todas las tarjetas que quieras y se combinan en un solo mapa.
+    <p class="text-body-2 text-medium-emphasis mb-2" style="max-width: 70ch">
+      Marcá tus tarjetas y mirá en el mapa qué comercios te dan descuento. Podés sumar todas las que
+      quieras: se combinan en un solo mapa.
     </p>
     <!-- La respuesta a "¿qué tarjeta tiene más descuentos?" antes del mapa, contada de la lectura
-         del catálogo que esta página ya pide en el servidor (utils/bankosHub.ts). Sólo un ancla
-         interna: la barra de familia es la que enlaza a las otras páginas. -->
-    <p v-if="headline" class="text-body-2 mb-3" style="max-width: 70ch">
-      {{ headline }}
-      <a href="#comparacion-por-emisor">Ver la comparación por emisor</a>
-    </p>
+         del catálogo que esta página ya pide en el servidor (utils/bankosHub.ts), en una tira de
+         cifras y no en un párrafo. Sólo un ancla interna: la barra de familia es la que enlaza a
+         las otras páginas. -->
+    <BankosHubFacts :summary="hub" :read-label="readLabel" class="mb-4" />
 
     <!-- Las páginas de tarjetas y bancos están en la barra "En esta sección" (utils/familiaNav.ts). -->
-
-    <!-- La guía de tres pasos, para quien llega sin tarjetas (es lo primero que ve alguien que
-         llega de Google). Después la reemplaza el recorrido guiado del ícono de ayuda del
-         selector: abrir esta tarjeta ARRIBA no se veía en el celular, con el botón diez filas más
-         abajo. NO se va con la primera tarjeta: está encima del selector, y sacarla en ese clic
-         corría la página 400 px bajo el dedo (ver `guideShown`). -->
-    <!-- Se pliega en vez de desaparecer: lo de abajo sube con la guía y no salta. La envoltura
-         (`fold`) existe para que el margen entre en la altura que se anima. -->
-    <v-expand-transition>
-      <div v-if="guideShown" class="fold">
-        <v-card class="guide mb-4">
-          <v-card-item>
-            <v-card-title tag="h2" class="text-subtitle-1 text-wrap">Cómo se usa</v-card-title>
-          </v-card-item>
-          <v-card-text>
-            <StepList :steps="GUIDE_STEPS" />
-            <div class="guide__actions mt-2">
-              <v-btn color="primary" prepend-icon="mdi-cards-outline" @click="selectAllAndShow">
-                Ver con todas las tarjetas
-              </v-btn>
-              <v-btn variant="text" prepend-icon="mdi-gesture-tap" @click="startTour">
-                Hacer el recorrido
-              </v-btn>
-            </div>
-            <p class="text-caption text-medium-emphasis mt-2 mb-0">
-              Si no sabés cuáles tenés, empezá por todas y después sacá las que no.
-            </p>
-          </v-card-text>
-        </v-card>
-      </div>
-    </v-expand-transition>
 
     <!-- Card selector. Abierto mientras se eligen tarjetas; plegado cuando la persona ya las
          tiene guardadas (la misma regla que «¿Tengo descuento acá?»): con dieciséis tarjetas el
@@ -253,6 +215,41 @@
         :cards="selectedCards"
       />
     </div>
+
+    <!-- Quien vuelve con tarjetas guardadas: el servidor no las conoce y pinta la página de quien
+         llega por primera vez. Un script pre-pintado (utils/bankosBoot.ts) marca <html> y este
+         esqueleto ocupa el lugar de los filtros y el mapa hasta que Vue lee las tarjetas; sin la
+         marca no se ve (ver el CSS, «Arranque»). -->
+    <div v-if="!booted" class="results-boot mb-4" aria-hidden="true">
+      <div class="results-boot__bar" />
+      <div class="results-boot__map">
+        <LoadingState label="Cargando tus comercios" />
+      </div>
+    </div>
+
+    <!-- Sin tarjetas, la zona del mapa es la guía de tres pasos. Va DEBAJO del selector, que es el
+         control de la pantalla: encima lo empujaba una pantalla y media en un teléfono, y sacarla
+         al elegir la primera tarjeta corría la página bajo el dedo. Acá la reemplazan los
+         resultados en el mismo lugar. -->
+    <v-card v-if="!selectedBankIds.length" class="guide results-empty mb-4">
+      <v-card-item>
+        <v-card-title tag="h2" class="text-subtitle-1 text-wrap">Cómo se usa</v-card-title>
+      </v-card-item>
+      <v-card-text>
+        <StepList :steps="GUIDE_STEPS" />
+        <div class="guide__actions mt-2">
+          <v-btn color="primary" prepend-icon="mdi-cards-outline" @click="selectAllAndShow">
+            Ver con todas las tarjetas
+          </v-btn>
+          <v-btn variant="text" prepend-icon="mdi-gesture-tap" @click="startTour">
+            Hacer el recorrido
+          </v-btn>
+        </div>
+        <p class="text-caption text-medium-emphasis mt-2 mb-0">
+          Si no sabés cuáles tenés, empezá por todas y después sacá las que no.
+        </p>
+      </v-card-text>
+    </v-card>
 
     <template v-if="selectedBankIds.length">
       <!-- Controls. The anchor of «Ver en el mapa» in the card selector. -->
@@ -1026,193 +1023,17 @@
          por vista (28 días al 30/10/2026). FaqSection va con :ad="false": el tope sigue en dos. -->
     <AdSlot placement="in-article" class="mt-8" />
 
-    <!-- Per-bank section: a real <h3> per issuer for brand-intent queries, a table that answers
-         the cross-issuer question in the server HTML, and a shortcut that selects that bank's
-         cards (also reachable via ?banco=<id>). Every count comes from utils/bankosHub.ts. -->
-    <section id="comparacion-por-emisor" class="mt-8">
-      <h2 class="text-h6 mb-1">Descuentos por banco</h2>
-      <p v-if="readLabel" class="text-body-2 text-medium-emphasis mb-3" style="max-width: 75ch">
-        Cuántas marcas y locales tienen beneficio con cada emisor en la lectura del
-        {{ readLabel }}.
-      </p>
-      <template v-if="hub.issuers.length">
-        <VTable class="cmp cu-mobile-cards">
-          <thead>
-            <tr>
-              <th scope="col">Emisor</th>
-              <th scope="col" class="num">Marcas</th>
-              <th scope="col" class="num">Locales</th>
-              <th scope="col" class="num">Con débito</th>
-              <th scope="col" class="num">Sólo ese emisor</th>
-              <th scope="col">Donde más tiene</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in hub.issuers" :key="row.bankId">
-              <td data-label="">
-                <span class="bank-dot mr-1" :style="{ background: row.color }" aria-hidden="true" />
-                <a v-if="cardBankIds.has(row.bankId)" :href="`#descuentos-${row.bankId}`">{{
-                  row.name
-                }}</a>
-                <template v-else>{{ row.name }}</template>
-              </td>
-              <td class="num" data-label="Marcas">{{ fmt(row.brands) }}</td>
-              <td class="num" data-label="Locales">{{ fmt(row.locations) }}</td>
-              <td class="num" data-label="Con débito">
-                {{ row.debit === null ? '—' : fmt(row.debit) }}
-              </td>
-              <td class="num" data-label="Sólo ese emisor">{{ fmt(row.exclusive) }}</td>
-              <td class="cu-cell-prose" data-label="Donde más tiene">
-                {{ topCategoriesLabel(row) }}
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
-        <p class="text-caption text-medium-emphasis mt-2 mb-1" style="max-width: 75ch">
-          "Sólo ese emisor" son las marcas que ningún otro emisor del mapa descuenta. Es cobertura
-          contada del catálogo: no dice cuánto ahorrás, porque el catálogo trae el texto de cada
-          beneficio y no un porcentaje comparable.
-          <template v-if="hub.singleMedium.length">
-            {{ joinedSingleMedium }}
-            {{ hub.singleMedium.length === 1 ? 'tiene' : 'tienen' }} un solo medio de pago en el
-            catálogo, así que no hay un beneficio de débito que contar aparte.
-          </template>
-          <template v-if="hub.withoutDiscounts.length">
-            {{ joinedWithoutDiscounts }}
-            {{ hub.withoutDiscounts.length === 1 ? 'no tiene' : 'no tienen' }} descuentos vigentes
-            en esta lectura.
-          </template>
-        </p>
-        <p class="text-caption text-medium-emphasis mb-4" style="max-width: 75ch">
-          Las gráficas y las marcas exclusivas de cada emisor están en
-          <NuxtLink :to="localePath('/que-banco-tiene-mas-descuentos-uruguay')"
-            >¿Qué banco tiene más descuentos?</NuxtLink
-          >.
-        </p>
-      </template>
-      <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 75ch">
-        Tocá tu banco para ver en el mapa los comercios con descuento. Podés sumar varios y se
-        combinan.
-      </p>
-      <v-row dense>
-        <v-col v-for="bank in banks" :key="bank.id" cols="12" sm="6" md="4">
-          <v-card :id="`descuentos-${bank.id}`" variant="outlined" class="d-flex flex-column h-100">
-            <h3 class="bank-card__title text-subtitle-1 font-weight-medium">
-              <span class="bank-dot" :style="{ background: bank.color }" />
-              <!-- El título es el link a la página del emisor: es el ancla más fuerte que este
-                   hub le puede pasar, y la que un lector busca primero. -->
-              <NuxtLink v-if="bankPagePath(bank.id)" :to="bankPagePath(bank.id)">
-                Descuentos {{ bank.name }}
-              </NuxtLink>
-              <span v-else>Descuentos {{ bank.name }}</span>
-            </h3>
-            <v-card-text class="text-body-2 py-1 flex-grow-1">
-              <template v-if="issuerById[bank.id]">
-                <p class="mb-1">{{ issuerCounts(issuerById[bank.id]!) }}</p>
-                <p v-for="q in issuerQuotes(issuerById[bank.id]!)" :key="q" class="tier-text mb-1">
-                  {{ q }}
-                </p>
-              </template>
-              <template v-else-if="hub.totals.brands">
-                En esta lectura no hay descuentos vigentes de {{ bank.name }}.
-              </template>
-              <template v-else
-                >Elegí tus tarjetas {{ bank.name }} para ver sus comercios en el mapa.</template
-              >
-            </v-card-text>
-            <v-card-actions class="flex-wrap ga-1 pt-0">
-              <v-btn size="small" variant="text" color="primary" @click="selectBank(bank.id)">
-                Ver en el mapa
-              </v-btn>
-              <v-btn
-                v-if="bankPagePath(bank.id)"
-                size="small"
-                variant="text"
-                :to="bankPagePath(bank.id)"
-              >
-                Guía completa
-              </v-btn>
-            </v-card-actions>
-            <!-- La otra mitad de la decisión: el descuento lo da el mapa, pero cuánto acumula y
-                 cuánto cuesta la tarjeta lo contestan las fichas del ranking. -->
-            <div
-              v-if="creditFichaPath(bank.id) || debitFichaPath(bank.id)"
-              class="bank-card__fichas d-flex flex-wrap ga-2 px-4 pb-3 text-caption"
-            >
-              <NuxtLink v-if="creditFichaPath(bank.id)" :to="creditFichaPath(bank.id)">
-                <v-icon size="x-small" class="mr-1">mdi-credit-card-multiple-outline</v-icon>
-                Tarjeta de crédito {{ bank.name }}
-              </NuxtLink>
-              <NuxtLink v-if="debitFichaPath(bank.id)" :to="debitFichaPath(bank.id)">
-                <v-icon size="x-small" class="mr-1">mdi-credit-card-outline</v-icon>
-                Débito {{ bank.name }}
-              </NuxtLink>
-            </div>
-          </v-card>
-        </v-col>
-      </v-row>
-    </section>
+    <!-- Debajo del mapa, todo dibujado en el servidor (el mapa depende de una selección que sólo
+         existe en el navegador de cada quien, así que esto es lo que el buscador puede leer):
+         la comparación por emisor, la de rubros, las marcas y cómo leer una promo. Cada bloque es
+         un componente de components/bankos/; las cifras salen de utils/bankosHub.ts. -->
+    <BankosIssuerBoard :hub="hub" :read-label="readLabel" @select="selectBank" />
+    <BankosCategoryBoard :categories="hub.categories" />
 
-    <!-- Rubros: la otra entrada al mismo catálogo. Alguien que busca "descuentos en farmacias" no
-         sabe todavía qué banco quiere: la tabla le contesta quién lidera cada rubro y los chips lo
-         llevan a la comparativa del rubro (los únicos enlaces a esas páginas desde acá). -->
-    <section class="mt-8">
-      <h2 class="text-h6 mb-1">Descuentos por rubro</h2>
-      <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 75ch">
-        Si la pregunta es "¿con qué tarjeta me conviene el supermercado?" y no "¿qué tiene mi
-        banco?", mirá esta tabla: el emisor con más marcas adheridas en cada rubro y los dos que le
-        siguen.
-      </p>
-      <template v-if="hub.categories.length">
-        <VTable class="cmp cu-mobile-cards">
-          <thead>
-            <tr>
-              <th scope="col">Rubro</th>
-              <th scope="col" class="num">Marcas</th>
-              <th scope="col">Lidera</th>
-              <th scope="col">Le siguen</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in hub.categories" :key="row.category">
-              <td data-label="">{{ row.label }}</td>
-              <td class="num" data-label="Marcas">{{ fmt(row.brands) }}</td>
-              <td data-label="Lidera">{{ podiumLabel(row.podium.slice(0, 1)) }}</td>
-              <td class="cu-cell-prose" data-label="Le siguen">
-                {{ podiumLabel(row.podium.slice(1)) || '—' }}
-              </td>
-            </tr>
-          </tbody>
-        </VTable>
-        <p class="text-caption text-medium-emphasis mt-2 mb-4" style="max-width: 75ch">
-          Una marca puede tener beneficio con más de un emisor, así que las cuentas de un rubro se
-          superponen.
-        </p>
-        <p class="text-body-2 mb-2">
-          La comparativa completa de cada rubro, con la lista de marcas:
-        </p>
-      </template>
-      <div class="d-flex flex-wrap ga-2">
-        <v-chip
-          v-for="rubro in BANKOS_CATEGORY_PAGES"
-          :key="rubro.slug"
-          size="small"
-          variant="tonal"
-          :prepend-icon="rubro.icon"
-          :to="localePath(`/descuentos-con-tarjeta-uruguay/rubro/${rubro.slug}`)"
-        >
-          {{ rubro.label }}
-        </v-chip>
-      </div>
-    </section>
-
-    <!-- Marcas con descuento. Server-rendered a propósito: el mapa depende de una selección que
-         sólo existe en el navegador de cada quien, así que estos nombres (junto con las dos
-         tablas de arriba) son lo que el buscador puede leer. -->
     <section v-if="hub.topBrands.length" class="mt-8">
       <h2 class="text-h6 mb-1">Marcas con descuento en Uruguay</h2>
       <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 70ch">
-        Las cadenas con más locales del catálogo. Cada una tiene su página con qué emisor da el
+        Las cadenas con más locales del catálogo. Cada una abre su página: qué emisor da el
         beneficio, si aplica con débito y el mapa de sus locales.
       </p>
       <div class="d-flex flex-wrap ga-2">
@@ -1228,61 +1049,14 @@
       </div>
     </section>
 
-    <!-- Context / SEO body -->
-    <v-card variant="tonal" class="mt-6">
-      <v-card-text style="max-width: 75ch">
-        <h2 class="text-h6 mb-2">Cómo funciona</h2>
-        <p class="text-body-2 mb-2">
-          Cada banco negocia sus propios descuentos con los comercios. Al elegir tus tarjetas, el
-          mapa muestra únicamente los locales que tienen beneficio con alguno de tus bancos, con el
-          detalle de crédito y débito. Si tenés tarjetas de varios bancos, se combinan: vas a ver la
-          unión de todos los beneficios.
-        </p>
-        <h3 class="text-subtitle-1 font-weight-medium mb-1">
-          Tres reglas para no marearte con las promos
-        </h3>
-        <ol class="text-body-2 mb-3 pl-5">
-          <li class="mb-1">
-            Elegí por rubro. El total de marcas de un emisor importa menos que cuántas tiene donde
-            vos gastás: supermercado, farmacia o restaurantes.
-          </li>
-          <li class="mb-1">
-            Leé el renglón entero. El texto de cada beneficio dice el día y la gama de tarjeta que
-            pide. El tope mensual no viene en el catálogo: confirmalo con el emisor antes de contar
-            con un descuento grande. Para comparar qué banco te conviene por reintegros y app, mirá
-            la
-            <NuxtLink :to="localePath('/mejores-bancos-uruguay')">tier list de bancos</NuxtLink> y
-            las
-            <NuxtLink :to="localePath('/tarjetas-de-credito-uruguay')"
-              >tarjetas de crédito por puntos y beneficios</NuxtLink
-            >.
-          </li>
-          <li v-if="ivaGeneralPoints && ivaGastronomiaPoints">
-            La rebaja de IVA va aparte. Pagar con débito o dinero electrónico baja
-            {{ ivaGeneralPoints }} puntos de IVA en las compras a consumo final<template
-              v-if="ivaNineActive"
-              >, y en restaurantes, bares y cafeterías baja {{ ivaGastronomiaPoints }} puntos,
-              también con crédito, hasta el {{ ivaNineLastDay }}</template
-            >.
-            <NuxtLink :to="localePath('/descuento-de-iva-con-tarjeta-uruguay')"
-              >Cuánto es sobre el ticket</NuxtLink
-            >.
-          </li>
-        </ol>
-        <p class="text-caption text-medium-emphasis">
-          Datos de Bankos (bankos.uy) y Tengui (tengui.app). Este sitio no está afiliado a ninguna
-          de las dos ni a los bancos mencionados. Si llegaste buscando la app, acá está
-          <NuxtLink :to="localePath('/alternativa-a-bankos-uruguay')"
-            >en qué se diferencia de este mapa</NuxtLink
-          >, incluido lo que la app hace mejor.
-        </p>
-      </v-card-text>
-    </v-card>
+    <BankosReadingRules :generated-at="hub.generatedAt" />
 
+    <!-- Las preguntas, plegadas como en el resto del sitio: eran dieciséis respuestas abiertas una
+         debajo de la otra. El texto de cada respuesta sigue en el HTML del servidor (los paneles
+         de FaqSection son `eager`) y en el JSON-LD. -->
     <FaqSection
       :items="faqItems"
       heading="Preguntas frecuentes sobre descuentos con tarjeta"
-      :expanded="true"
       :ad="false"
     />
     <BankosOfferConditionsDialog
@@ -1304,10 +1078,10 @@ import { VSlider } from 'vuetify/components'
 import { useDisplay } from 'vuetify'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import LocationsMap from '~/components/map/LocationsMap.vue'
+import { BANKOS_BOOT_ATTR, BANKOS_BOOT_SCRIPT } from '~/utils/bankosBoot'
 import BankosDiscountAlertsDialog from '~/components/bankos/DiscountAlertsDialog.vue'
 import {
   BANKOS_BANKS,
-  BANKOS_CARD_PAGE_ANCHORS,
   BANKOS_CARDS,
   BANKOS_DAY_LABELS,
   appliesOnDay,
@@ -1329,12 +1103,9 @@ import {
   EMPTY_HUB_SUMMARY,
   buildHubFaq,
   buildHubSummary,
-  hubHeadline,
   hubReadLabel,
   joinNames,
-  type HubCategory,
   type HubInput,
-  type HubIssuer,
 } from '~/utils/bankosHub'
 import {
   BANKOS_CARD_PRODUCTS,
@@ -1346,7 +1117,7 @@ import {
   type BestBenefit,
   type ResolvedBenefit,
 } from '~/utils/bankosBenefit'
-import { BANKOS_CATEGORY_PAGES, bankPageForBankId, bankosCategoryIcon } from '~/utils/bankosPages'
+import { bankosCategoryIcon } from '~/utils/bankosPages'
 import {
   bayesianRating,
   endsLabel,
@@ -1369,7 +1140,6 @@ import {
 } from '~/utils/bankosTerms'
 import { inGeoBox, type GeoBox, type MapView } from '~/utils/mapFit'
 import { formatUYU } from '~/utils/format'
-import { IVA_NINE_POINTS_LAST_DAY, IVA_REGIMES } from '~/utils/ivaTarjeta'
 import {
   mercadoPagoDaysLeft,
   mercadoPagoPromoFor,
@@ -1494,12 +1264,10 @@ function foldPicker() {
   if (!window.matchMedia('(min-width: 960px)').matches) pickerOpen.value = false
 }
 /**
- * La guía de arriba del selector. Se va cuando la persona sale del selector (ver comercios, todas
- * las tarjetas) o si ya llega con tarjetas guardadas, nunca al tildar una: estaba atada a «no hay
- * tarjetas» y el primer clic borraba 381 px por encima del dedo; el navegador compensa el scroll
- * cuando puede y, cerca del tope de la página, todo saltaba (medido en producción el 19/12/2026).
+ * Falso hasta que el navegador leyó las tarjetas guardadas. Mientras tanto el esqueleto de
+ * arranque guarda el lugar del mapa (sólo se ve con la marca de utils/bankosBoot.ts).
  */
-const guideShown = ref(true)
+const booted = ref(false)
 /** Las opciones de producto («Platinum», «Infinite»…), a pedido. */
 const productsOpen = ref(false)
 
@@ -1526,10 +1294,9 @@ function selectAll() {
   if (before.length < all.length) offerCardsUndo(before, 'Elegiste todas las tarjetas')
 }
 /** El botón de la guía: todas las tarjetas y directo a los comercios. */
-function selectAllAndShow() {
+async function selectAllAndShow() {
   selectAll()
-  guideShown.value = false
-  foldPicker()
+  await closePickerAndShowResults()
 }
 function clearAll() {
   const before = [...selectedCards.value]
@@ -1575,84 +1342,10 @@ function selectBank(bankIds: string | string[], type?: BankosCard['type']) {
   if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
-/** La página propia de este emisor, o vacío si todavía no tiene una. */
-function bankPagePath(bankId: string): string {
-  const bankPage = bankPageForBankId(bankId)
-  return bankPage ? localePath(`/descuentos-con-tarjeta-uruguay/${bankPage.slug}`) : ''
-}
-
-/**
- * Ficha del banco en las páginas de tarjetas (vacío si ese emisor no está rankeado).
- *
- * El ancla la arma el id del catálogo de la otra página, que `BANKOS_CARD_PAGE_ANCHORS` guarda
- * como string suelto para no importar acá dos archivos de datos grandes.
- */
-function creditFichaPath(bankId: string): string {
-  const id = BANKOS_CARD_PAGE_ANCHORS[bankId]?.credit
-  return id ? localePath(`/tarjetas-de-credito-uruguay#programa-${id}`) : ''
-}
-function debitFichaPath(bankId: string): string {
-  const id = BANKOS_CARD_PAGE_ANCHORS[bankId]?.debit
-  return id ? localePath(`/tarjetas-de-debito-uruguay#tarjeta-${id}`) : ''
-}
-
-/**
- * Lo que dice la tarjeta de cada emisor, contado de la lectura. Reemplaza una frase de plantilla
- * que era igual para los diez y anunciaba "tarjeta de débito" en Club El País, Mercado Pago y
- * Prex, que el propio catálogo da como tarjeta a secas o QR.
- */
-function issuerCounts(issuer: HubIssuer): string {
-  const parts = [`${fmt(issuer.brands)} marcas`, `${fmt(issuer.locations)} locales`]
-  if (issuer.debit !== null) parts.push(`${fmt(issuer.debit)} con débito`)
-  return parts.join(' · ')
-}
-
-/** El texto más repetido de cada medio de pago, citado tal cual lo publica el emisor. */
-function issuerQuotes(issuer: HubIssuer): string[] {
-  const plural = (n: number) => `${fmt(n)} marca${n === 1 ? '' : 's'}`
-  if (issuer.singleMedium) {
-    const only = issuer.topCredit ?? issuer.topDebit
-    return only ? [`“${only.text}” — el texto más repetido, en ${plural(only.brands)}`] : []
-  }
-  const out: string[] = []
-  if (issuer.topCredit)
-    out.push(
-      `“${issuer.topCredit.text}” — el texto más repetido con crédito, en ${plural(issuer.topCredit.brands)}`
-    )
-  if (issuer.topDebit)
-    out.push(
-      `“${issuer.topDebit.text}” — el más repetido con débito, en ${plural(issuer.topDebit.brands)}`
-    )
-  return out
-}
-
-/** "Supermercados (208), Farmacias (205)". */
-function topCategoriesLabel(issuer: HubIssuer): string {
-  return issuer.topCategories.map(c => `${c.label} (${fmt(c.brands)})`).join(', ') || '—'
-}
-
-/** "BROU · 208" o "OCA · 65, Itaú · 11". */
-function podiumLabel(podium: HubCategory['podium']): string {
-  return podium.map(p => `${p.name} · ${fmt(p.brands)}`).join(', ')
-}
-
 const numberFormat = new Intl.NumberFormat('es-UY')
 function fmt(n: number): string {
   return numberFormat.format(n)
 }
-
-// La rebaja de IVA se cita de las constantes verificadas de utils/ivaTarjeta.ts, nunca a mano.
-const ivaGeneralPoints = IVA_REGIMES.find(r => r.id === 'general')?.points ?? 0
-const ivaGastronomiaPoints = IVA_REGIMES.find(r => r.id === 'gastronomia')?.points ?? 0
-const ivaNineLastDay = hubReadLabel(IVA_NINE_POINTS_LAST_DAY)
-// Los 9 puntos vencen: la frase sale sola cuando la lectura del catálogo pasa la fecha. Se compara
-// contra la fecha del payload y no contra "hoy", así servidor y navegador dicen lo mismo.
-const ivaNineActive = computed(() => {
-  const at = hub.value.generatedAt
-  return !at || at.slice(0, 10) <= IVA_NINE_POINTS_LAST_DAY
-})
-/** Las tarjetas de emisor que tienen ancla en la grilla: la tabla sólo enlaza a ésas. */
-const cardBankIds = new Set(banks.map(b => b.id))
 
 // La guía de tres pasos (StepList). Abierta sin tarjetas; con tarjetas, a pedido.
 const GUIDE_STEPS = [
@@ -1784,7 +1477,6 @@ function keepInPlace(el: HTMLElement, ms: number) {
 }
 /** «Ver N comercios»: quien lo toca terminó de elegir. */
 async function closePickerAndShowResults() {
-  guideShown.value = false
   foldPicker()
   await nextTick()
   scrollToResults()
@@ -1818,10 +1510,13 @@ onMounted(() => {
     if (!bankosTierCovered(tier, selectedCards.value)) selectBank(tier.bankId, tier.kind)
   }
   // Quien vuelve con tarjetas guardadas (o entra por un enlace con banco) viene a ver comercios.
-  if (selectedCards.value.length) {
-    guideShown.value = false
-    foldPicker()
-  }
+  if (selectedCards.value.length) foldPicker()
+  // Las tarjetas ya están leídas: el esqueleto se va y, un cuadro después, la marca pre-pintada.
+  // Un cuadro después y no ya: el selector plegado de un teléfono todavía se está cerrando.
+  booted.value = true
+  void nextTick(() =>
+    requestAnimationFrame(() => document.documentElement.removeAttribute(BANKOS_BOOT_ATTR))
+  )
   if (route.hash === `#${BANKOS_CARDS_ANCHOR}`) openPickerFromAnchor()
   // Las tarjetas y la zona ya se leyeron: fuera de la barra, que la ven GA4 y los anuncios.
   const kept = Object.fromEntries(
@@ -1944,12 +1639,6 @@ const { data: hub } = await useFetch('/api/bankos/brands', {
 
 /** La fecha de la lectura del catálogo, nunca "hoy": el HTML se cachea en el borde. */
 const readLabel = computed(() => hubReadLabel(hub.value.generatedAt))
-const headline = computed(() => hubHeadline(hub.value, readLabel.value))
-const issuerById = computed<Record<string, HubIssuer>>(() =>
-  Object.fromEntries(hub.value.issuers.map(i => [i.bankId, i]))
-)
-const joinedSingleMedium = computed(() => joinNames(hub.value.singleMedium))
-const joinedWithoutDiscounts = computed(() => joinNames(hub.value.withoutDiscounts))
 
 /**
  * Primero las preguntas con cifras de la lectura; después las fijas sobre cómo usar el mapa. La
@@ -3199,6 +2888,8 @@ useSeoMeta({
 useHead(() => ({
   link: [{ rel: 'canonical', href: canonicalUrl }],
   script: [
+    // Antes del primer cuadro: ¿este navegador ya tiene tarjetas? Ver utils/bankosBoot.ts.
+    { key: 'bankos-boot', innerHTML: BANKOS_BOOT_SCRIPT, tagPosition: 'head' },
     {
       type: 'application/ld+json',
       innerHTML: JSON.stringify({
@@ -3243,6 +2934,48 @@ useHead(() => ({
   max-width: 420px;
   margin: 12px auto 0;
   text-align: start;
+}
+/* ── Arranque ────────────────────────────────────────────────────────────────────────────────
+   Lo que se ve entre el HTML del servidor y el montaje, para quien ya tiene tarjetas guardadas
+   (la marca la pone utils/bankosBoot.ts antes del primer cuadro y la página la saca al montar):
+   el esqueleto en lugar de la guía, y en un teléfono el selector plegado. Es el cuadro que va a
+   quedar, así que nada salta cuando Vue toma la página. */
+.results-boot {
+  display: none;
+}
+html[data-cu-bankos-cards] .results-boot {
+  display: block;
+}
+html[data-cu-bankos-cards] .results-empty {
+  display: none;
+}
+.results-boot__bar {
+  height: 40px;
+  margin-bottom: 12px;
+  border-radius: var(--cu-radius-sm);
+  background: rgba(var(--v-theme-on-surface), 0.06);
+}
+.results-boot__map {
+  display: grid;
+  place-items: center;
+  height: 62svh;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  border-radius: var(--cu-radius-md);
+  background: rgba(var(--v-theme-on-surface), 0.03);
+}
+@media (min-width: 960px) {
+  .results-boot__map {
+    height: 70vh;
+  }
+}
+@media (max-width: 959.98px) {
+  html[data-cu-bankos-cards] .cards-panel :deep(.v-expansion-panel-text) {
+    display: none;
+  }
+  /* Y la flecha del título dice lo mismo que el cuerpo: plegado. */
+  html[data-cu-bankos-cards] .cards-panel :deep(.v-expansion-panel-title__icon) {
+    transform: rotate(180deg);
+  }
 }
 /* Wrapper of what folds with v-expand-transition: flow-root keeps the child's margin inside the
    height being animated, so nothing jumps by that margin when the fold ends. */
@@ -3451,34 +3184,6 @@ useHead(() => ({
   border-radius: 50%;
   flex: 0 0 auto;
 }
-/* El título del rubro es link: mismo token de link que el resto del sitio, subrayado en hover. */
-.bank-card__title a {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-}
-.bank-card__title a:hover,
-.bank-card__title a:focus-visible {
-  text-decoration: var(--cu-link-hover, underline);
-}
-/* Dot and title on one baseline-centred row — the card-item prepend slot placed the
-   dot against the block's top edge instead of the heading's optical centre. */
-.bank-card__title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 16px 16px 0;
-  line-height: 1.4;
-}
-/* Los links a las fichas son secundarios frente al CTA del mapa: token de link (no `primary`,
-   que en tema oscuro no llega a AA sobre la tarjeta) y subrayado recién en hover. */
-.bank-card__fichas a {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-}
-.bank-card__fichas a:hover,
-.bank-card__fichas a:focus-visible {
-  text-decoration: var(--cu-link-hover, underline);
-}
 
 /* «Ver en el mapa» lands on the controls, clear of the sticky app bar. */
 .results-status {
@@ -3623,24 +3328,6 @@ useHead(() => ({
   font-size: 0.72rem;
   color: rgba(var(--v-theme-on-surface), 0.6);
   font-variant-numeric: tabular-nums;
-}
-/* Las dos tablas del resumen: las mismas reglas que la comparación de [banco].vue. */
-.cmp .num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.cmp a {
-  color: rgb(var(--v-theme-link));
-  text-decoration: none;
-}
-.cmp a:hover,
-.cmp a:focus-visible {
-  text-decoration: var(--cu-link-hover, underline);
-}
-.tier-text {
-  font-style: italic;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
 }
 /* El tope y su advertencia se apoyan en el lienzo de la tarjeta, no en un panel tintado, así que
    el color va mezclado hacia `on-surface` para llegar a 4,5:1 en los dos temas. */
