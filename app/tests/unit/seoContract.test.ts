@@ -231,6 +231,9 @@ const NOINDEXED = [
   // Cortadoras de césped y tractores: la URL limpia se indexa y cada combinación de filtros se
   // sale, como computadoras (4/12/2026).
   'cortadoras-de-cesped-uruguay.vue',
+  // Repuestos (21/12/2026): el directorio y cada marca se indexan; una búsqueda con filtros, no.
+  'repuestos-de-autos-uruguay/index.vue',
+  'repuestos-de-autos-uruguay/[marca].vue',
   // El tasador se indexa en su URL; cada combinación de marca, modelo y año se sale.
   'cuanto-vale-mi-auto-uruguay.vue',
   // Lo mismo el de motos: la URL limpia se indexa y cada moto tasada se sale.

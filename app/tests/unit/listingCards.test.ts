@@ -18,6 +18,7 @@ const CARDS = [
   'components/motos/ListingCard.vue',
   'components/computadoras/ListingCard.vue',
   'components/cortacesped/ListingCard.vue',
+  'components/repuestos/ListingCard.vue',
   'components/equipar/ListingCard.vue',
   'components/movilidad/MovilidadOfferCard.vue',
 ]

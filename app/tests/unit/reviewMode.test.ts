@@ -109,6 +109,11 @@ describe('los demás catálogos, con las piezas comunes', () => {
       card: 'components/cortacesped/ListingCard.vue',
       quickView: 'components/directory/ReviewDialogs.vue',
     },
+    repuestos: {
+      page: 'components/repuestos/Directory.vue',
+      card: 'components/repuestos/ListingCard.vue',
+      quickView: 'components/directory/ReviewDialogs.vue',
+    },
     // Una grilla para cuatro páginas: equipar (y su categoría), monopatines y bicicletas.
     'equipar, monopatines y bicicletas': {
       page: 'components/equipar/Directorio.vue',

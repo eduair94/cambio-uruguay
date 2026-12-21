@@ -7,6 +7,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { normalizeCarsQuery } from '~/utils/cars'
+import { carPartsNormalizeQuery } from '~/utils/carPartsDirectory'
 import { computerNormalizeQuery } from '~/utils/computadoras'
 import { cortacespedNormalizeQuery } from '~/utils/cortacesped'
 import { motoNormalizeQuery } from '~/utils/motos'
@@ -50,6 +51,11 @@ describe('every directory orders its desde/hasta ranges', () => {
       'cortadoras: precio',
       () => cortacespedNormalizeQuery({ precioMinUsd: '2000', precioMaxUsd: '100' }),
       ['precioMinUsd', 'precioMaxUsd'],
+    ],
+    [
+      'repuestos: precio',
+      () => carPartsNormalizeQuery({ precioMin: '2000', precioMax: '100' }),
+      ['precioMin', 'precioMax'],
     ],
     [
       'motos: año',

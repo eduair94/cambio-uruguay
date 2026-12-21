@@ -127,6 +127,8 @@ const GRUPOS: Readonly<Record<string, readonly GrupoDef[]>> = {
       labelKey: 'familiaNav.grupos.antesDeComprar',
       links: [
         { to: '/comprar-auto-con-deuda-uruguay', labelKey: 'familiaNav.preguntas.antesDeSenar' },
+        // Si se rompe, ¿se consigue la pieza y cuánto se pide? Es otro directorio, así que va acá.
+        { to: '/repuestos-de-autos-uruguay' },
         { to: '/termometro-del-mercado-uruguay', labelKey: 'familiaNav.preguntas.subenOBajan' },
       ],
     },
@@ -145,6 +147,17 @@ const GRUPOS: Readonly<Record<string, readonly GrupoDef[]>> = {
           to: '/conviene-auto-moto-o-omnibus-uruguay',
           labelKey: 'familiaNav.preguntas.queConviene',
         },
+      ],
+    },
+  ],
+  repuestos: [
+    {
+      labelKey: 'familiaNav.grupos.antesDeComprar',
+      links: [
+        { to: '/autos-usados-uruguay' },
+        { to: '/que-auto-comprar-uruguay' },
+        { to: '/autos-chocados-y-con-deuda-uruguay' },
+        { to: '/comprar-auto-con-deuda-uruguay', labelKey: 'familiaNav.preguntas.antesDeSenar' },
       ],
     },
   ],

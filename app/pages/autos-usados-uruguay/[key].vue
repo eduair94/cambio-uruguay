@@ -256,6 +256,11 @@
             <div v-if="car.safety || car.parts || hasConsumption" class="car-figures__stack">
               <CarsSafety :safety="car.safety" />
               <CarsParts :car="car" />
+              <CarsPartsForSale
+                :brand-slug="car.brandSlug"
+                :model-slug="car.marketSlug"
+                :year="car.year"
+              />
               <CarsConsumption
                 v-if="hasConsumption"
                 :fuel="car.fuel"

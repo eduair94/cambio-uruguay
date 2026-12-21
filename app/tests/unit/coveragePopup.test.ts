@@ -27,6 +27,7 @@ const DIRECTORIES = [
   'pages/motos-usadas-uruguay/index.vue',
   'pages/computadoras-usadas-uruguay/index.vue',
   'pages/cortadoras-de-cesped-uruguay.vue',
+  'components/repuestos/Directory.vue',
   'components/equipar/Directorio.vue',
   'pages/oportunidades-inmobiliarias-uruguay.vue',
 ] as const

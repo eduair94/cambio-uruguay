@@ -5284,6 +5284,19 @@
         "cuanto demora shein en llegar a uruguay"
       ],
       "hypothesis": "La guia de Shein es de las que mas clics trae del tramo contenido y ninguna pagina del sitio la enlazaba desde su contenido: solo el bloque del tema y el pie, que el lector no ve (enlacesDeContextoGuias.test.ts la tenia en GUIAS_SIN_ENLACE). Las dos paginas que ya hablaban de Shein en prosa la dejaban de lado: /impuesto-temu-uruguay tiene una tarjeta por plataforma (Temu, Shein, AliExpress) y la de Shein decia como paga el envio pero no como se compra ni cuanto demora, que es lo que la guia contesta; /couriers-uruguay nombra a Shein entre los envios que llegan por el Correo. La tarjeta de Shein suma el enlace a la guia y la mencion de /couriers-uruguay pasa a ser enlace. No se toca titulo, descripcion ni cuerpo de la guia. Se mide como cambio de enlazado: porcion de clics del sitio que trae /guias/comprar-en-shein-desde-uruguay a 28 dias archivados del deploy contra los 28 previos, sin el dia del deploy. Meta: triplicar los clics de la guia; si el enlazado interno no mueve el ranking, el veredicto dara sin cambio y eso tambien es una respuesta."
+    },
+    {
+      "id": "repuestos-de-autos-directorio-nuevo",
+      "shippedOn": "2026-12-21",
+      "routes": ["/repuestos-de-autos-uruguay"],
+      "queries": [
+        "repuestos de autos uruguay",
+        "autopartes uruguay",
+        "desarmadero de autos",
+        "repuestos usados uruguay",
+        "autos para repuestos uruguay"
+      ],
+      "hypothesis": "El sitio tenia autos usados y no tenia donde buscar sus repuestos. DataForSEO (Uruguay) mide 1.600 busquedas por mes de autopartes, 480 de repuestos de autos, 320 de desarmadero de autos y entre 140 y 1.000 de repuestos mas cada marca, y ninguna pagina uruguaya junta usados, nuevos y autos por partes por marca, modelo y anio. Se publica el directorio y una pagina por cada marca con 60 avisos o mas, enlazadas desde las fichas de autos. Ruta nueva: se mide la porcion de clics del sitio que trae /repuestos-de-autos-uruguay a 28 dias archivados del deploy, desde cero."
     }
   ]
 }

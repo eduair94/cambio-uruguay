@@ -550,6 +550,8 @@ jobs:
               - 'classes/usefulapps/catalog.ts'
               # productosVidaParity.test.ts compara claves, orden, label y mlQueries[0] con app/utils/productosVidaCatalog.ts
               - 'classes/productosvida/registry.ts'
+              # La taxonomía de piezas (carPartsTaxonomyParity.test.ts).
+              - 'classes/repuestos/pieces.ts'
               # emprendimientos.test.ts compara rubros, departamentos y la lectura de handles con app/utils/emprendimientos.ts
               - 'classes/emprendimientos/taxonomy.ts'
               # officialDepartmentsParity.test.ts compara las cajas de departamento del contraste oficial con app/utils/uruguayBounds.ts
