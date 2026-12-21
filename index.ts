@@ -4391,6 +4391,9 @@ const main = async () => {
       }
     };
   });
+
+  // Last: JSON 404 and error handler for whatever no route above answered.
+  server.finish();
 };
 
 // Routes are registered inside main(), after the server is already listening: a route Express
