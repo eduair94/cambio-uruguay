@@ -4,6 +4,7 @@ import { useTheme } from 'vuetify'
 import { anonymousClientId } from '~/utils/anonymousClientId'
 import {
   EMPTY_MEMORY,
+  feedbackReferrer,
   parseMemory,
   rememberAnswer,
   type FeedbackMemory,
@@ -67,7 +68,11 @@ export function useSiteFeedback() {
       theme: theme.global.current.value.dark ? 'dark' : 'light',
       language: navigator.language || null,
       online: typeof navigator.onLine === 'boolean' ? navigator.onLine : null,
-      referrer: /^https?:\/\//.test(document.referrer) ? document.referrer.slice(0, 200) : null,
+      referrer: feedbackReferrer(
+        window.location.origin,
+        (window.history.state as { back?: unknown } | null)?.back,
+        document.referrer
+      ),
     }
   }
 

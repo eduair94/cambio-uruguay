@@ -7,6 +7,7 @@ import {
   EMPTY_MEMORY,
   REVIEW_DISMISS_DAYS,
   feedbackEmail,
+  feedbackReferrer,
   helpfulAllowedForPath,
   needsAttention,
   parseMemory,
@@ -181,5 +182,31 @@ describe('the copy', () => {
     const route = readFileSync(resolve(__dirname, '../../server/api/site-feedback.post.ts'), 'utf8')
     expect(route).toContain('config.feedback')
     expect(route).not.toMatch(/@gmail\.com/)
+  })
+})
+
+describe('feedbackReferrer: de qué página venía el reporte', () => {
+  const origin = 'https://cambio-uruguay.com'
+
+  it('la ruta anterior del router gana al referrer de la primera carga', () => {
+    expect(feedbackReferrer(origin, '/descuentos-con-tarjeta-uruguay/marca/farmashop', '')).toBe(
+      'https://cambio-uruguay.com/descuentos-con-tarjeta-uruguay/marca/farmashop'
+    )
+  })
+
+  it('sin ruta anterior (se abrió /contacto directo) queda el referrer del navegador', () => {
+    expect(feedbackReferrer(origin, null, 'https://www.google.com/')).toBe(
+      'https://www.google.com/'
+    )
+    expect(feedbackReferrer(origin, undefined, '')).toBeNull()
+  })
+
+  it('no acepta otra cosa que una ruta del sitio', () => {
+    expect(feedbackReferrer(origin, '//evil.example/x', '')).toBeNull()
+    expect(feedbackReferrer(origin, 'javascript:alert(1)', '')).toBeNull()
+  })
+
+  it('corta a 200 caracteres, el tope que acepta el servidor', () => {
+    expect(feedbackReferrer(origin, `/${'a'.repeat(400)}`, '')!.length).toBe(200)
   })
 })

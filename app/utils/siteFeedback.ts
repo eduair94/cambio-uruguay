@@ -217,6 +217,24 @@ function sanitizeTech(value: unknown): FeedbackTech | null {
   }
 }
 
+/**
+ * «Venía de» de un reporte: la página del sitio desde la que se llegó al formulario. Al formulario
+ * se llega casi siempre por el enlace «Reportar un error» del pie, que navega dentro de la app:
+ * `document.referrer` sigue siendo el de la primera carga (vacío al entrar directo) y el reporte
+ * llegaba con `/contacto` y sin origen, o sea sin la página que fallaba (2026-12-21). El router
+ * guarda la ruta anterior en `history.state.back`; si no hay (se abrió /contacto directo), queda
+ * el referrer del navegador.
+ */
+export function feedbackReferrer(
+  origin: string,
+  routerBack: unknown,
+  documentReferrer: string
+): string | null {
+  if (typeof routerBack === 'string' && routerBack.startsWith('/') && !routerBack.startsWith('//'))
+    return `${origin}${routerBack}`.slice(0, 200)
+  return /^https?:\/\//.test(documentReferrer) ? documentReferrer.slice(0, 200) : null
+}
+
 /** Validates an answer against the closed lists. Returns the record to store or why it was refused. */
 export function sanitizeFeedback(
   input: FeedbackInput
