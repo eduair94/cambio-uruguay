@@ -122,7 +122,7 @@ export function searchDays(tokens: readonly string[]): number[] {
 }
 
 /** Una palabra que no filtra por texto: relleno o un día (los días los filtra la página). */
-function isNonTextToken(token: string): boolean {
+export function isNonTextToken(token: string): boolean {
   return FILLER_WORDS.has(token) || DAY_WORDS.has(token)
 }
 
