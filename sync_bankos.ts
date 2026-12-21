@@ -11,7 +11,7 @@ import "dotenv/config";
 
 import { appDbConfigured } from "./classes/appdb";
 import { buildSnapshot } from "./classes/bankos/refresh";
-import { BankosSnapshotModel } from "./classes/models/BankosSnapshot";
+import { storeBankosSnapshot } from "./classes/bankos/store";
 
 async function main(): Promise<void> {
   if (!appDbConfigured()) {
@@ -25,21 +25,10 @@ async function main(): Promise<void> {
 
   try {
     const snap = await buildSnapshot();
-    await BankosSnapshotModel.updateOne(
-      { key: "latest" },
-      {
-        $set: {
-          key: "latest",
-          generatedAt: new Date(),
-          banks: snap.banks,
-          counts: snap.counts,
-          data: snap.data,
-        },
-      },
-      { upsert: true }
-    );
+    const { changed } = await storeBankosSnapshot(snap);
     console.log(
-      `[bankos] snapshot stored: brands=${snap.counts.brands} locations=${snap.counts.locations} banks=${snap.counts.banksWithDiscounts}`
+      `[bankos] snapshot stored: brands=${snap.counts.brands} locations=${snap.counts.locations} banks=${snap.counts.banksWithDiscounts}` +
+        (changed ? " · cambió" : " · sin cambios")
     );
     process.exit(0);
   } catch (e: any) {

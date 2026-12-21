@@ -3,8 +3,12 @@
 // distingue de la de al lado. Ver docs/app/DESCUENTOS_LOGOS.md.
 //
 // Orden (classes/bankoslogos/resolve.ts): el Instagram que una fuente ya le atribuyó → su sitio
-// oficial → el logo de Tengui → una cuenta de Instagram encontrada por nombre que coincida entera
-// y diga Uruguay. Lo elegido se copia al bucket de fotos (fotos.cambio-uruguay.com/logos/…).
+// oficial → el logo de Tengui → el sitio que se adivina por el nombre → una cuenta de Instagram
+// encontrada buscando que diga Uruguay. Las dos últimas las reconoce un juez (judge.ts, Claude con
+// Gemini de respaldo). Lo elegido se copia al bucket de fotos (fotos.cambio-uruguay.com/logos/…).
+//
+// Sin tope de marcas ni de reloj (lo sacó el dueño el 21/12/2026): varias a la vez, cada una guardada
+// apenas se resuelve, así que si el cron de mañana corta la corrida la próxima sigue donde quedó.
 //
 // Lee sólo lo que ya escribieron otros jobs: `bankossnapshots` (currency-bankos), `bankosbrandinfos`
 // (currency-bankos-brands) y `kinguisnapshots` (currency-kingui). Escribe APP DB `bankosbrandlogos`,
@@ -14,7 +18,7 @@
 // clave corre igual con el sitio y Tengui, y anota la marca para volver cuando la haya.
 //
 //   --dry-run    resuelve 8 marcas, no copia ni escribe nada, imprime lo que guardaría
-//   --limit=N    a lo sumo N marcas
+//   --limit=N    a lo sumo N marcas (también con --dry-run)
 import "./sentry_job";
 import "dotenv/config";
 
@@ -27,10 +31,12 @@ import { KinguiSnapshotModel } from "./classes/models/KinguiSnapshot";
 import { kinguiSnapshotUsable } from "./classes/bankosbrands/candidates";
 import { readOfficialSite } from "./classes/bankosbrands/site";
 import { buildLogoInputs, type KinguiBrandRow } from "./classes/bankoslogos/candidates";
-import { createInstagramClient, instagramKey } from "./classes/bankoslogos/instagram";
+import { createInstagramClient, gatedInstagram, instagramKey } from "./classes/bankoslogos/instagram";
+import { askJudge } from "./classes/bankoslogos/judge";
 import { fetchImageBytes } from "./classes/bankoslogos/resolve";
 import { runLogos } from "./classes/bankoslogos/run";
 import type { BrandLogoRecord } from "./classes/bankoslogos/types";
+import { llmConfigured } from "./classes/llm";
 
 function arg(name: string): string | null {
   const hit = process.argv.find((a) => a === `--${name}` || a.startsWith(`--${name}=`));
@@ -51,7 +57,9 @@ async function kinguiBrands(now: Date): Promise<KinguiBrandRow[]> {
         "data.brands.logoUrl": 1,
         "data.brands.website": 1,
         "data.brands.instagram": 1,
-        "data.brands.points.latitude": 1,
+        "data.brands.category": 1,
+        "data.brands.subcategory": 1,
+        "data.brands.points.address": 1,
       }
     ).lean()) as { generatedAt?: Date | string; data?: { brands?: KinguiBrandRow[] } } | null;
     if (!doc?.data?.brands?.length || !kinguiSnapshotUsable(doc.generatedAt, now)) {
@@ -78,12 +86,12 @@ async function main(): Promise<void> {
   }
   const bucket = b2 ? new B2Bucket(b2) : null;
   const key = instagramKey();
-  const instagram = key ? createInstagramClient(key) : null;
+  const instagram = key ? gatedInstagram(createInstagramClient(key)) : null;
   if (!instagram) console.log("[bankos-logos] no Instagram API key (igapi_key / IGAPI_KEY) — sites and Tengui only.");
 
   const now = new Date();
   const snapshot = (await BankosSnapshotModel.findOne({ key: "latest" }, { _id: 0, "data.brands": 1, "data.brandLocations": 1 }).lean()) as any;
-  const infos = await BankosBrandInfoModel.find({ status: "ok" }, { _id: 0, brandId: 1, instagram: 1, website: 1 }).lean();
+  const infos = await BankosBrandInfoModel.find({ status: "ok" }, { _id: 0, brandId: 1, instagram: 1, website: 1, summary: 1 }).lean();
   const inputs = buildLogoInputs({
     bankosBrands: snapshot?.data?.brands ?? {},
     brandLocations: snapshot?.data?.brandLocations ?? {},
@@ -98,7 +106,7 @@ async function main(): Promise<void> {
   const stored = (await BankosBrandLogoModel.find({}, { _id: 0, createdAt: 0, updatedAt: 0, __v: 0 }).lean()) as unknown as BrandLogoRecord[];
   const records = new Map(stored.map((r) => [r.brandId, r]));
   const limitArg = Number(arg("limit"));
-  const maxBrands = dryRun ? 8 : Number.isFinite(limitArg) && limitArg > 0 ? Math.floor(limitArg) : undefined;
+  const maxBrands = Number.isFinite(limitArg) && limitArg > 0 ? Math.floor(limitArg) : dryRun ? 8 : undefined;
   console.log(`[bankos-logos] brands=${inputs.length} stored=${stored.length} instagram=${instagram ? "yes" : "no"} dryRun=${dryRun}`);
 
   const samples: BrandLogoRecord[] = [];
@@ -107,6 +115,7 @@ async function main(): Promise<void> {
     records,
     deps: {
       instagram,
+      judge: llmConfigured() ? askJudge : null,
       fetchBytes: (url) => fetchImageBytes(url),
       readSite: (website, name, domainMatches) => readOfficialSite(website, name, domainMatches),
       put: async (name, bytes, type) => {
@@ -121,12 +130,12 @@ async function main(): Promise<void> {
       }
       await BankosBrandLogoModel.updateOne({ brandId: record.brandId }, { $set: record }, { upsert: true });
     },
-    caps: maxBrands ? { maxBrands } : undefined,
+    maxBrands,
     log: (line) => console.log(line),
   });
 
   if (dryRun) for (const s of samples) console.log(`[bankos-logos] would save ${s.brandId}: ${s.status} ${s.source ?? ""} ${s.sourceUrl ?? ""}`);
-  console.log(`[bankos-logos] done ${JSON.stringify(summary)}`);
+  console.log(`[bankos-logos] done ${JSON.stringify({ ...summary, instagramCalls: instagram?.calls() ?? 0 })}`);
 }
 
 main()

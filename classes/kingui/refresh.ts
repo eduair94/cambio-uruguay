@@ -5,13 +5,15 @@ import {
   type OfficialEvidence,
 } from "./official/verify";
 import { parseKinguiCatalog } from "./parse";
-import type { KinguiCrossResult, KinguiSnapshot } from "./types";
+import type { KinguiCrossResult, KinguiEtags, KinguiSnapshot } from "./types";
 
 export interface KinguiSourceInput {
   compact: unknown;
   workerHtml: string;
   bases: unknown;
   native?: unknown;
+  /** Las marcas de versión con que contestaron los dos archivos. */
+  etags?: KinguiEtags;
 }
 
 function assertHealthy(

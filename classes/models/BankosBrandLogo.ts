@@ -15,6 +15,8 @@ const BankosBrandLogoSchema = new Schema(
     sourceUrl: { type: String, default: null },
     inputs: { type: String, default: "" },
     instagramSkipped: { type: Boolean, default: false },
+    method: { type: Number, default: 1 },
+    pendingSearch: { type: Boolean, default: false },
     failures: { type: Number, default: 0 },
     checkedAt: { type: Date, required: true },
   },

@@ -2,17 +2,22 @@ import { describe, expect, it } from "vitest";
 import { buildLogoInputs, inputsKey } from "../../classes/bankoslogos/candidates";
 import { acceptLogo, imageSize, isAnonymousInstagramPicture } from "../../classes/bankoslogos/image";
 import {
+  BREAKER_FAILURES,
+  gatedInstagram,
   handleOf,
   hitMatchesBrand,
-  pickUruguayan,
+  InstagramUnavailable,
+  looseCandidates,
+  MAX_PAUSES,
   profileSaysUruguay,
-  searchCandidates,
   type InstagramClient,
   type InstagramProfile,
 } from "../../classes/bankoslogos/instagram";
-import { bucketFolder, domainMatchesBrand, resolveLogo, type ResolveDeps } from "../../classes/bankoslogos/resolve";
+import { judgePrompt } from "../../classes/bankoslogos/judge";
+import { backdropFor, squareLogo, SQUARE_EDGE, svgSize } from "../../classes/bankoslogos/raster";
+import { bucketFolder, domainMatchesBrand, guessedSites, resolveBySearch, resolveKnown, type ResolveDeps } from "../../classes/bankoslogos/resolve";
 import { dueRank, nextRecord, pickDue, runLogos } from "../../classes/bankoslogos/run";
-import type { BrandLogoRecord, LogoInput } from "../../classes/bankoslogos/types";
+import { LOGO_METHOD, type BrandLogoRecord, type LogoInput } from "../../classes/bankoslogos/types";
 
 /** Un PNG con la cabecera de `width`×`height`, rellenado hasta un tamaño creíble. */
 function png(width: number, height: number, pad = 600): Buffer {
@@ -92,17 +97,22 @@ describe("una cuenta de Instagram encontrada por nombre", () => {
     expect(hitMatchesBrand({ username: "bar", fullName: "Bar" }, "Bar")).toBe(false); // nombre muy corto
   });
 
-  it("de los homónimos se leen a lo sumo tres, el «.uy» primero", () => {
-    const picked = searchCandidates(OLA_POKE_HITS, "Ola Poke");
+  it("de los parecidos se leen a lo sumo tres, el uruguayo primero", () => {
+    const picked = looseCandidates(OLA_POKE_HITS, "Ola Poke");
     expect(picked).toHaveLength(3);
     expect(picked[0]!.username).toBe("olapoke.uy");
+    expect(picked.map((h) => h.username)).not.toContain("olaloapoke");
   });
 
-  it("sólo vale la que dice Uruguay; sin ninguna, no hay logo", () => {
-    const uy = profile({ username: "olapoke.uy", fullName: "Ola Poke", biography: "Bowls 🌺" });
-    const cl = profile({ username: "olapoke.cl", fullName: "Ola Poke", biography: "Santiago, Chile", followerCount: 9000 });
-    expect(pickUruguayan([cl, uy])?.username).toBe("olapoke.uy");
-    expect(pickUruguayan([cl])).toBeNull();
+  it("acepta como parecida la que agrega el rubro o el país al nombre, no la que sólo comparte una palabra", () => {
+    const hits = [
+      { username: "kroseruy", fullName: "Kroser Ferretería", isPrivate: false },
+      { username: "benoit_audifonos.uy", fullName: "Benoit Audífonos", isPrivate: false },
+      { username: "ferreteria.centro", fullName: "Ferretería Centro", isPrivate: false },
+      { username: "kroser_privada", fullName: "Kroser", isPrivate: true },
+    ];
+    expect(looseCandidates(hits, "Kroser").map((h) => h.username)).toEqual(["kroseruy"]);
+    expect(looseCandidates(hits, "Benoit Audífonos").map((h) => h.username)).toEqual(["benoit_audifonos.uy"]);
   });
 
   it("Uruguay en la dirección, la biografía, el teléfono o el dominio del enlace; «Colonia» o «Florida» solas no", () => {
@@ -156,6 +166,9 @@ const input = (over: Partial<LogoInput> = {}): LogoInput => ({
   websites: [],
   tenguiLogo: null,
   locations: 2,
+  category: "Restaurantes",
+  about: "",
+  places: [],
   ...over,
 });
 
@@ -163,8 +176,7 @@ function deps(over: Partial<ResolveDeps> & { bytes?: Record<string, Buffer> } = 
   const puts: string[] = [];
   return {
     instagram: null,
-    instagramBudget: { left: 10 },
-    allowSearch: false,
+    judge: async () => 0,
     fetchBytes: async (url) => over.bytes?.[url] ?? null,
     readSite: async () => null,
     put: async (name) => {
@@ -194,7 +206,7 @@ describe("el logo de una marca", () => {
   it("el Instagram conocido gana; se copia al bucket propio y no se enlaza", async () => {
     const ig = igClient({ "olapoke.uy": profile({ username: "olapoke.uy", picture: REAL_PIC }) });
     const d = deps({ instagram: ig, bytes: { [REAL_PIC]: jpeg(320, 320), "https://x.dev/l.png": png(200, 200) } });
-    const result = await resolveLogo(input({ instagram: ["olapoke.uy"], tenguiLogo: "https://x.dev/l.png" }), d);
+    const result = await resolveKnown(input({ instagram: ["olapoke.uy"], tenguiLogo: "https://x.dev/l.png" }), d);
     expect(result).toMatchObject({ status: "ok", source: "instagram", sourceUrl: "https://www.instagram.com/olapoke.uy/" });
     expect(result.url).toMatch(/^https:\/\/fotos\.cambio-uruguay\.com\/logos\/olapoke\/[0-9a-f]{16}\.jpg$/);
     expect(d.puts).toHaveLength(1);
@@ -203,25 +215,59 @@ describe("el logo de una marca", () => {
   it("sin foto en Instagram pasa al sitio, y del sitio al logo de Tengui", async () => {
     const ig = igClient({ "olapoke.uy": profile({ username: "olapoke.uy", picture: ANONYMOUS }) });
     const site = { website: "https://olapoke.com.uy/", logos: ["https://olapoke.com.uy/apple-touch-icon.png"] };
-    const withSite = await resolveLogo(
+    const withSite = await resolveKnown(
       input({ instagram: ["olapoke.uy"], websites: ["https://olapoke.com.uy/"] }),
-      deps({ instagram: ig, readSite: async () => site, bytes: { "https://olapoke.com.uy/apple-touch-icon.png": png(180, 180) } })
+      deps({ instagram: ig, readSite: async () => site, bytes: { "https://olapoke.com.uy/apple-touch-icon.png": jpeg(180, 180) } })
     );
     expect(withSite).toMatchObject({ status: "ok", source: "website" });
 
-    const onlyTengui = await resolveLogo(
+    const onlyTengui = await resolveKnown(
       input({ websites: ["https://olapoke.com.uy/"], tenguiLogo: "https://x.dev/l.png" }),
-      deps({ readSite: async () => ({ ...site, logos: [] }), bytes: { "https://x.dev/l.png": png(256, 256) } })
+      deps({ readSite: async () => ({ ...site, logos: [] }), bytes: { "https://x.dev/l.png": jpeg(256, 256) } })
     );
     expect(onlyTengui).toMatchObject({ status: "ok", source: "tengui", instagramSkipped: false });
   });
 
   it("sin clave de Instagram usa el sitio y deja anotado que falta probar Instagram", async () => {
-    const result = await resolveLogo(input({ instagram: ["olapoke.uy"], tenguiLogo: "https://x.dev/l.png" }), deps({ bytes: { "https://x.dev/l.png": png(256, 256) } }));
+    const result = await resolveKnown(input({ instagram: ["olapoke.uy"], tenguiLogo: "https://x.dev/l.png" }), deps({ bytes: { "https://x.dev/l.png": jpeg(256, 256) } }));
     expect(result).toMatchObject({ status: "ok", source: "tengui", instagramSkipped: true });
   });
 
-  it("busca por nombre al final, y sólo se queda con la cuenta uruguaya", async () => {
+  it("adivina el sitio por el nombre, y sólo lo usa si el juez reconoce al comercio", async () => {
+    expect(guessedSites("Kroser")).toEqual(["https://www.kroser.com.uy/", "https://kroser.uy/"]);
+    expect(guessedSites("Market")).toEqual([]);
+    const read: string[] = [];
+    const base = {
+      readSite: async (website: string, _name: string, domainMatches: boolean) => {
+        read.push(`${website} ${domainMatches}`);
+        return website.includes(".com.uy") ? { website, title: "Kroser", logos: ["https://www.kroser.com.uy/logo.png"] } : null;
+      },
+      bytes: { "https://www.kroser.com.uy/logo.png": jpeg(200, 200) },
+    };
+    const mine = await resolveKnown(input({ name: "Kroser" }), deps(base));
+    expect(mine).toMatchObject({ status: "ok", source: "website", sourceUrl: "https://www.kroser.com.uy/" });
+    // El dominio salió del nombre: la portada tiene que nombrarla igual.
+    expect(read[0]).toBe("https://www.kroser.com.uy/ false");
+    expect(await resolveKnown(input({ name: "Kroser" }), deps({ ...base, judge: async () => null }))).toMatchObject({ status: "none" });
+    expect(await resolveKnown(input({ name: "Kroser" }), deps({ ...base, judge: null }))).toMatchObject({ status: "none" });
+  });
+
+  it("un sitio sin logo que sirva presta el Instagram que enlaza", async () => {
+    const ig = igClient({ "olapoke.uy": profile({ username: "olapoke.uy" }) });
+    const result = await resolveKnown(
+      input({ websites: ["https://olapoke.com.uy/"] }),
+      deps({
+        instagram: ig,
+        readSite: async (website) => ({ website, logos: [], instagram: "https://www.instagram.com/olapoke.uy/" }),
+        bytes: { [REAL_PIC]: jpeg(320, 320) },
+      })
+    );
+    expect(result).toMatchObject({ status: "ok", source: "instagram" });
+  });
+
+  const search = async (d: ResolveDeps, over: Partial<LogoInput> = {}) => resolveBySearch(input(over), d, await resolveKnown(input(over), d));
+
+  it("busca por nombre, lee sólo parecidas y le muestra al juez las que dicen Uruguay", async () => {
     const ig = igClient(
       {
         "olapoke.uy": profile({ username: "olapoke.uy", fullName: "Ola Poke", biography: "Montevideo 🌺", picture: REAL_PIC }),
@@ -229,22 +275,115 @@ describe("el logo de una marca", () => {
       },
       OLA_POKE_HITS
     );
-    const d = deps({ instagram: ig, allowSearch: true, bytes: { [REAL_PIC]: jpeg(640, 640) } });
-    const result = await resolveLogo(input(), d);
-    expect(result).toMatchObject({ status: "ok", source: "instagram", sourceUrl: "https://www.instagram.com/olapoke.uy/", searched: true });
+    const shown: string[][] = [];
+    const d = deps({
+      instagram: ig,
+      judge: async (_brand, candidates) => {
+        shown.push(candidates.map((c) => c.id));
+        return 0;
+      },
+      bytes: { [REAL_PIC]: jpeg(640, 640) },
+    });
+    expect(await search(d)).toMatchObject({ status: "ok", source: "instagram", sourceUrl: "https://www.instagram.com/olapoke.uy/" });
     expect(ig.calls[0]).toBe("search:Ola Poke");
+    expect(shown).toEqual([["@olapoke.uy"]]);
   });
 
-  it("si ninguna dice Uruguay, sin logo; con la API caída, «error» para reintentar", async () => {
-    const ig = igClient({ "olapoke.cl": profile({ username: "olapoke.cl", fullName: "Ola Poke", biography: "Chile" }) }, OLA_POKE_HITS);
-    expect(await resolveLogo(input(), deps({ instagram: ig, allowSearch: true }))).toMatchObject({ status: "none", url: null });
+  it("si ninguna es el comercio prueba «<nombre> uruguay» sin releer perfiles, y queda sin logo", async () => {
+    const ig = igClient({ "olapoke.uy": profile({ username: "olapoke.uy", biography: "Montevideo" }) }, OLA_POKE_HITS);
+    expect(await search(deps({ instagram: ig, judge: async () => null }))).toMatchObject({ status: "none", url: null });
+    expect(ig.calls.filter((c) => c.startsWith("search:"))).toEqual(["search:Ola Poke", "search:Ola Poke uruguay"]);
+    expect(new Set(ig.calls).size).toBe(ig.calls.length);
+  });
+
+  it("con la API o el juez caídos, «error» para reintentar", async () => {
     const down: InstagramClient = {
       profile: async () => {
         throw new Error("igapi /api/user/info 503");
       },
       search: async () => [],
     };
-    expect(await resolveLogo(input({ instagram: ["olapoke.uy"] }), deps({ instagram: down }))).toMatchObject({ status: "error", instagramSkipped: true });
+    expect(await resolveKnown(input({ instagram: ["olapoke.uy"] }), deps({ instagram: down }))).toMatchObject({ status: "error", instagramSkipped: true });
+    const ig = igClient({ "olapoke.uy": profile({ username: "olapoke.uy", biography: "Montevideo" }) }, OLA_POKE_HITS);
+    const silent = deps({
+      instagram: ig,
+      judge: async () => {
+        throw new Error("el juez no contestó");
+      },
+    });
+    expect(await search(silent)).toMatchObject({ status: "error" });
+  });
+
+  it("al juez le llega el rubro y la dirección, para separar homónimos", () => {
+    const prompt = judgePrompt(input({ name: "La Casona", places: ["Rivera 123, Salto"] }), [{ id: "@lacasona.uy", name: "La Casona", text: "Parrilla en Salto" }]);
+    expect(prompt).toContain("Rubro: Restaurantes");
+    expect(prompt).toContain("Rivera 123, Salto");
+    expect(prompt).toContain("1. @lacasona.uy");
+  });
+});
+
+describe("la cola de Instagram", () => {
+  it("nunca pasa de dos lecturas a la vez", async () => {
+    let running = 0;
+    let peak = 0;
+    const gated = gatedInstagram({
+      profile: async () => {
+        peak = Math.max(peak, ++running);
+        await new Promise((resolve) => setTimeout(resolve, 1));
+        running--;
+        return null;
+      },
+      search: async () => [],
+    });
+    await Promise.all(Array.from({ length: 9 }, (_, i) => gated.profile(`u${i}`)));
+    expect(peak).toBe(2);
+    expect(gated.calls()).toBe(9);
+  });
+
+  it("tras varias fallas seguidas descansa; si sigue caída corta sin llamar, y eso no es una falla de la marca", async () => {
+    let naps = 0;
+    const gated = gatedInstagram(
+      {
+        profile: async () => {
+          throw new Error("timeout");
+        },
+        search: async () => [],
+      },
+      2,
+      async () => void naps++
+    );
+    const allowed = BREAKER_FAILURES * (MAX_PAUSES + 1);
+    for (let i = 0; i < allowed; i++) await expect(gated.profile("x")).rejects.toThrow("timeout");
+    await expect(gated.profile("x")).rejects.toBeInstanceOf(InstagramUnavailable);
+    expect(gated.calls()).toBe(allowed);
+    expect(naps).toBe(MAX_PAUSES);
+    expect(await resolveKnown(input({ instagram: ["x"] }), deps({ instagram: gated }))).toMatchObject({ status: "none", instagramSkipped: true });
+  });
+});
+
+describe("un logo apaisado, vectorial o transparente", () => {
+  const wide = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100"><rect width="300" height="60" fill="#c00"/></svg>');
+
+  it("queda en un cuadrado PNG", async () => {
+    expect(svgSize(wide.toString())).toEqual({ width: 300, height: 100 });
+    const square = (await squareLogo(wide))!;
+    expect(imageSize(square)).toEqual({ width: SQUARE_EDGE, height: SQUARE_EDGE });
+  });
+
+  it("un logo blanco sobre transparente va sobre tinta; uno oscuro, sobre blanco", () => {
+    const px = (rgba: number[], n: number) => Array.from({ length: n }, () => rgba).flat();
+    expect(backdropFor(Uint8Array.from([...px([255, 255, 255, 255], 5), ...px([0, 0, 0, 0], 5)]))).toMatchObject({ background: "#0f2350", transparent: true });
+    expect(backdropFor(Uint8Array.from([...px([20, 20, 20, 255], 5), ...px([0, 0, 0, 0], 5)]))).toMatchObject({ background: "#ffffff", transparent: true });
+    expect(backdropFor(Uint8Array.from(px([0, 0, 0, 0], 10))).blank).toBe(true);
+  });
+
+  it("una foto cuadrada se copia tal cual y un banner no se usa", async () => {
+    expect(await squareLogo(jpeg(320, 320))).toBeNull();
+    expect(await squareLogo(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 100"><rect width="900" height="100"/></svg>'))).toBeNull();
+  });
+  it("un SVG con letras sin trazar se dibujaría sin ellas: no sirve", async () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"/><text x="20" y="50">Vela</text></svg>';
+    await expect(squareLogo(Buffer.from(svg))).rejects.toThrow(/texto sin trazar/);
   });
 });
 
@@ -259,6 +398,7 @@ const record = (over: Partial<BrandLogoRecord>): BrandLogoRecord => ({
   sourceUrl: null,
   inputs: inputsKey(input()),
   instagramSkipped: false,
+  method: LOGO_METHOD,
   failures: 0,
   checkedAt: new Date(NOW.getTime() - DAY),
   ...over,
@@ -281,31 +421,57 @@ describe("cuándo se vuelve a buscar", () => {
   it("una falla espera 1, 3 y 14 días; y no borra el logo bueno que había", () => {
     expect(dueRank(record({ status: "error", failures: 1, checkedAt: new Date(NOW.getTime() - 2 * DAY) }), input(), NOW, true)).toBe(2);
     expect(dueRank(record({ status: "error", failures: 2, checkedAt: new Date(NOW.getTime() - 2 * DAY) }), input(), NOW, true)).toBeNull();
-    const kept = nextRecord(input(), { status: "error", url: null, source: null, sourceUrl: null, instagramSkipped: true, searched: false, notes: [] }, record({}), NOW);
+    const kept = nextRecord(input(), { status: "error", url: null, source: null, sourceUrl: null, instagramSkipped: true, notes: [] }, record({}), NOW);
     expect(kept).toMatchObject({ status: "ok", url: record({}).url, failures: 1 });
   });
 
-  it("las de más locales primero dentro de la misma urgencia, con tope por corrida", () => {
+  it("lo mirado con una búsqueda vieja vuelve una vez, menos la foto de Instagram ya encontrada", () => {
+    expect(dueRank(record({ method: 1, status: "none", source: null }), input(), NOW, true)).toBe(1);
+    expect(dueRank(record({ method: undefined, source: "tengui" }), input(), NOW, true)).toBe(3);
+    expect(dueRank(record({ method: 1 }), input(), NOW, true)).toBeNull();
+    const none = { status: "none", url: null, source: null, sourceUrl: null, instagramSkipped: false, notes: [] } as const;
+    expect(nextRecord(input(), { ...none, notes: [] }, record({ method: 1, source: "tengui" }), NOW)).toMatchObject({ status: "ok", method: LOGO_METHOD });
+  });
+
+  it("las de más locales primero dentro de la misma urgencia, y sin tope van todas", () => {
     const a = input({ brandId: "a", locations: 1 });
     const b = input({ brandId: "b", locations: 9 });
     expect(pickDue([b, a], new Map(), NOW, true, 1).map((i) => i.brandId)).toEqual(["b"]);
+    expect(pickDue([b, a], new Map(), NOW, true)).toHaveLength(2);
   });
 
-  it("la corrida guarda cada marca y respeta el cupo de Instagram", async () => {
-    const ig = igClient({});
+  it("la corrida guarda primero lo que se resuelve sin buscar y después el resto, todas", async () => {
     const saved: BrandLogoRecord[] = [];
     const summary = await runLogos({
-      inputs: [input({ brandId: "a", instagram: ["a1"] }), input({ brandId: "b", instagram: ["b1"] }), input({ brandId: "c", instagram: ["c1"] })],
+      inputs: [input({ brandId: "sin-nada", name: "Zeta Uno" }), input({ brandId: "tengui", tenguiLogo: "https://x.dev/l.jpg" })],
       records: new Map(),
-      deps: { instagram: ig, fetchBytes: async () => null, readSite: async () => null, put: async () => {} },
+      deps: deps({ instagram: igClient({}), bytes: { "https://x.dev/l.jpg": jpeg(200, 200) } }),
       save: async (r) => {
         saved.push(r);
       },
-      caps: { instagramCalls: 2, searches: 0 },
       now: () => NOW,
     });
-    expect(saved).toHaveLength(3);
-    expect(summary.instagramCalls).toBe(2);
-    expect(saved[2]).toMatchObject({ status: "none", instagramSkipped: true });
+    // «sin-nada» se anota como pendiente apenas falta sólo buscarla: un corte no repite la primera pasada.
+    expect(saved.map((r) => `${r.brandId}:${!!r.pendingSearch}`).sort()).toEqual(["sin-nada:false", "sin-nada:true", "tengui:false"]);
+    expect(saved.at(-1)).toMatchObject({ brandId: "sin-nada", pendingSearch: false });
+    expect(summary).toMatchObject({ due: 2, checked: 2, ok: 1, none: 1, searched: 1 });
+  });
+
+  it("una marca que quedó por buscar va directo a la búsqueda, sin releer su sitio", async () => {
+    const one = input({ brandId: "p", name: "Zeta Dos" });
+    const pending = record({ brandId: "p", status: "none", source: null, url: null, inputs: inputsKey(one), pendingSearch: true });
+    expect(dueRank(pending, one, NOW, true)).toBe(2);
+    expect(dueRank(pending, one, NOW, false)).toBeNull();
+    const ig = igClient({});
+    let sites = 0;
+    await runLogos({
+      inputs: [one],
+      records: new Map([["p", pending]]),
+      deps: deps({ instagram: ig, readSite: async () => (sites++, null) }),
+      save: async () => {},
+      now: () => NOW,
+    });
+    expect(sites).toBe(0);
+    expect(ig.calls[0]).toBe("search:Zeta Dos");
   });
 });

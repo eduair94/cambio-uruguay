@@ -16,7 +16,18 @@ export interface LogoInput {
   tenguiLogo: string | null;
   /** Cuántos locales tiene en el mapa: lo que más se ve, primero. */
   locations: number;
+  /** Para reconocerlo entre homónimos (judge.ts): rubro, qué es y hasta dos direcciones. */
+  category: string;
+  about: string;
+  places: string[];
 }
+
+/**
+ * La versión de la búsqueda. Al sumar una forma nueva de encontrar o de dibujar un logo se sube, y
+ * todo lo mirado con la anterior vuelve a la cola una vez.
+ *  2 (21/12/2026): dominio por el nombre, logo del encabezado, SVG, dos búsquedas y juez.
+ */
+export const LOGO_METHOD = 2;
 
 export type LogoStatus = "ok" | "none" | "error";
 
@@ -34,6 +45,10 @@ export interface BrandLogoRecord {
   inputs: string;
   /** Sin clave de la API de Instagram, la marca tenía un usuario y no se lo pudo leer. */
   instagramSkipped: boolean;
+  /** Con qué versión de la búsqueda se miró ({@link LOGO_METHOD}); sin el campo, la 1. */
+  method?: number;
+  /** Ya se probaron sus fuentes y falta buscarla en Instagram: la próxima corrida va directo a eso. */
+  pendingSearch?: boolean;
   failures: number;
   checkedAt: Date;
 }

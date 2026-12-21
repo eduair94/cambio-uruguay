@@ -13,6 +13,10 @@ export interface BankosBrandLogoDoc {
   sourceUrl: string | null
   inputs: string
   instagramSkipped: boolean
+  /** Con qué versión de la búsqueda se miró (`LOGO_METHOD` del backend). */
+  method?: number
+  /** Falta buscarla en Instagram (la búsqueda es lenta y sigue en la próxima corrida). */
+  pendingSearch?: boolean
   failures: number
   checkedAt: Date
 }
@@ -27,6 +31,8 @@ const BankosBrandLogoSchema = new Schema<BankosBrandLogoDoc>(
     sourceUrl: { type: String, default: null },
     inputs: { type: String, default: '' },
     instagramSkipped: { type: Boolean, default: false },
+    method: { type: Number, default: 1 },
+    pendingSearch: { type: Boolean, default: false },
     failures: { type: Number, default: 0 },
     checkedAt: { type: Date, required: true },
   },

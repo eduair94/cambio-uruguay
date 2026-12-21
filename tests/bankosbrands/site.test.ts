@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
-import { readOfficialSite, readSiteMeta, robotsAllows, type Fetcher } from "../../classes/bankosbrands/site";
+import { manifestIcon, readOfficialSite, readSiteMeta, robotsAllows, type Fetcher } from "../../classes/bankosbrands/site";
 import { BankosBrandInfoModel } from "../../classes/models/BankosBrandInfo";
 
 const HOME = `<!doctype html><html><head>
@@ -43,7 +43,7 @@ describe("readSiteMeta", () => {
     expect(meta.instagram).toEqual(["lapasivauy"]);
   });
 
-  it("logo candidates: JSON-LD logo first, then the biggest declared icon; no SVG, no small favicon", () => {
+  it("logo candidates: JSON-LD logo first, then the biggest declared icon, a SVG last; no small favicon", () => {
     const html = `<head>
 <link rel="icon" href="/favicon-32.png" sizes="32x32">
 <link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192">
@@ -55,8 +55,21 @@ describe("readSiteMeta", () => {
       "https://cdn.x.com.uy/logo.png",
       "https://x.com.uy/icon-192.png",
       "https://x.com.uy/apple-touch-icon.png",
+      "https://x.com.uy/logo.svg",
     ]);
     expect(readSiteMeta(HOME, "https://lapasiva.com.uy/").logos).toEqual([]);
+  });
+
+  it("the header logo counts; the payment badges, the partners and a product photo do not", () => {
+    const html = `<body><header><a href="/"><img src="/img/marca.png" alt="Kaunas"></a><img src="/img/logo-visa.png"></header>
+<main><img src="/producto.jpg"><img class="partner-logo" src="/partner.png"></main><footer><img class="logo" src="/pie.png"></footer></body>`;
+    expect(readSiteMeta(html, "https://kaunas.com.uy/").logos).toEqual(["https://kaunas.com.uy/img/marca.png"]);
+  });
+
+  it("reads the biggest icon of a web manifest", () => {
+    const json = JSON.stringify({ icons: [{ src: "i-96.png", sizes: "96x96" }, { src: "/i-512.png", sizes: "512x512" }, { src: "/f.png", sizes: "32x32" }] });
+    expect(manifestIcon(json, "https://x.com.uy/app/site.webmanifest")).toBe("https://x.com.uy/i-512.png");
+    expect(manifestIcon("<html>", "https://x.com.uy/m.json")).toBeNull();
   });
 
   it("drops an address from another country", () => {
