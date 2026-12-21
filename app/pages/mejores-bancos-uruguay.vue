@@ -685,6 +685,7 @@
 </template>
 
 <script setup lang="ts">
+import { scrollMotion } from '~/utils/motionPresets'
 import { marked } from 'marked'
 import DOMPurify from 'isomorphic-dompurify'
 import {
@@ -769,7 +770,7 @@ function openFicha(id: string) {
   openId.value = openId.value === id ? null : id
   if (openId.value && import.meta.client) {
     nextTick(() => {
-      fichaEls.get(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      fichaEls.get(id)?.scrollIntoView({ behavior: scrollMotion(), block: 'center' })
     })
   }
 }

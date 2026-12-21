@@ -1250,6 +1250,7 @@ import {
   resolveCategoryParam,
 } from '~/utils/bankosShareQuery'
 import { sameRequest } from '~/utils/sameRequest'
+import { scrollMotion } from '~/utils/motionPresets'
 import { replaceQueryInPlace } from '~/utils/historyQuery'
 
 const localePath = useLocalePath()
@@ -1416,7 +1417,7 @@ function selectBank(bankIds: string | string[], type?: BankosCard['type']) {
     sharedOrigin.value = 'bank'
     sharedCards.value = sanitizeCardIds(ids)
   }
-  if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' })
+  if (import.meta.client) window.scrollTo({ top: 0, behavior: scrollMotion() })
 }
 
 const numberFormat = new Intl.NumberFormat('es-UY')
@@ -1504,13 +1505,10 @@ async function startTour() {
   ])
 }
 
-function scrollBehavior(): ScrollBehavior {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-}
 function scrollToResults() {
   const el = document.getElementById('resultados-descuentos')
   if (!el) return
-  el.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
+  el.scrollIntoView({ behavior: scrollMotion(), block: 'start' })
   el.focus({ preventScroll: true })
 }
 /**
@@ -2163,7 +2161,7 @@ function focusPendingProduct() {
     (missing && document.querySelector<HTMLElement>(`[data-product-card="${missing}"]`)) ||
     document.querySelector<HTMLElement>('.bank-row__product')
   if (!group) return
-  if (!fsActive.value) group.scrollIntoView({ block: 'center', behavior: scrollBehavior() })
+  if (!fsActive.value) group.scrollIntoView({ block: 'center', behavior: scrollMotion() })
   group.querySelector<HTMLElement>('.v-chip')?.focus({ preventScroll: true })
 }
 function bankNameOf(bankId: string): string {
@@ -2857,7 +2855,7 @@ async function revealRow(id: string) {
   await nextTick()
   const row = document.querySelector<HTMLElement>(`[data-location-id="${CSS.escape(id)}"]`)
   // En el teléfono la lista está oculta mientras se ve el mapa: no hay nada que mover.
-  if (row?.offsetParent) row.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() })
+  if (row?.offsetParent) row.scrollIntoView({ block: 'nearest', behavior: scrollMotion() })
 }
 async function focus(id: string) {
   highlightId.value = id

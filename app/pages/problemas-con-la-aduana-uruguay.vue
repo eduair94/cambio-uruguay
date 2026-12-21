@@ -688,6 +688,7 @@
 </template>
 
 <script setup lang="ts">
+import { scrollMotion } from '~/utils/motionPresets'
 import type { AduanaSource } from '~/server/utils/aduanaFallback'
 import {
   buildClaim,
@@ -812,7 +813,7 @@ function scrollToProblem(id: BucketId) {
   nextTick(() => {
     document
       .getElementById(`problema-${id}`)
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      ?.scrollIntoView({ behavior: scrollMotion(), block: 'start' })
   })
 }
 
@@ -1041,7 +1042,7 @@ function useProblemForClaim(id: BucketId) {
   nextTick(() => {
     document
       .getElementById('generador-de-reclamo')
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      ?.scrollIntoView({ behavior: scrollMotion(), block: 'start' })
   })
 }
 
