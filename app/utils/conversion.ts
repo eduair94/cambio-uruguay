@@ -240,6 +240,20 @@ export function formatAmount(value: number, maximumFractionDigits = 2): string {
 }
 
 /**
+ * The amount a shared link asks for (`?amount=`), or null.
+ *
+ * Read with `Number()` and not `parseAmount`: the link is written with `toString()`, so `1.234`
+ * is a decimal here, not one thousand two hundred thirty-four. Finite and positive only:
+ * `?amount=Infinity` (or `1e400`) printed «Recibirías $ ∞ UYU» until 21/12/2026.
+ */
+export function amountFromQuery(raw: unknown): number | null {
+  const text = Array.isArray(raw) ? raw[0] : raw
+  if (typeof text !== 'string' || !text.trim()) return null
+  const value = Number(text)
+  return Number.isFinite(value) && value > 0 ? value : null
+}
+
+/**
  * Parse a user-typed amount string (es-UY style, with `.` thousands and `,`
  * decimals, or a plain JS number string) back into a number.
  * Returns `0` for empty, invalid or negative input: an amount to change is never

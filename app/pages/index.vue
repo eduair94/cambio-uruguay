@@ -1229,6 +1229,7 @@ import {
   convert as convertAmount,
   formatAmount,
   currencyAmountSavings,
+  amountFromQuery,
   parseAmount,
   type RateRow,
 } from '@/utils/conversion'
@@ -1476,10 +1477,7 @@ const queryString = (value: unknown): string | undefined =>
   typeof value === 'string' && value !== '' ? value : undefined
 
 // The amount the URL asks for, or none.
-const queryAmount = (): number | null => {
-  const value = Number(route.query.amount)
-  return value && value > 0 ? value : null
-}
+const queryAmount = (): number | null => amountFromQuery(route.query.amount)
 
 // Use input refs for v-models
 const selectedCurrencyInput = ref(queryString(route.query.from) ?? 'USD')
@@ -1492,7 +1490,8 @@ const amountInput = ref<number>(queryAmount() ?? 100)
 // with es-UY thousands separators ("."), and never reformatted while the
 // field has focus: any "." inserted into the text is ambiguous downstream,
 // since parseAmount treats a lone "." as a decimal point when no "," is
-// present (needed so plain JS-number strings like "1234.5" still parse). Two
+// present unless it groups thousands ("1.000"), so plain JS-number strings
+// like "1234.5" still parse. Two
 // different bugs came from adding formatting back in:
 //  1. Reformatting on every keystroke ("25000" -> "2.500" once it hit 4
 //     digits) meant the next keystroke landed after the inserted dot, so

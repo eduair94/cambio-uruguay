@@ -46,6 +46,7 @@ import type {
   ComputerPublicVerdict,
 } from './computadorasPublic'
 import { directoryPage } from './pageWithinResults'
+import { orderedRange } from './orderedRange'
 
 export const COMPUTADORAS_PATH = '/computadoras-usadas-uruguay'
 export const COMPUTER_COMPONENTS_PATH = '/precios-componentes-pc-uruguay'
@@ -600,10 +601,10 @@ export function computerNormalizeQuery(raw: Record<string, unknown>): ComputerQu
   const orden = computerStr(raw.orden) as ComputerSort
   const ramMin = computerInt(raw.ramMin, 1, 1024)
   const dias = computerInt(raw.dias, 1, 365)
-  let precioMinUsd = computerAmount(raw.precioMinUsd, 1, 100_000)
-  let precioMaxUsd = computerAmount(raw.precioMaxUsd, 1, 100_000)
-  if (precioMinUsd != null && precioMaxUsd != null && precioMinUsd > precioMaxUsd)
-    [precioMinUsd, precioMaxUsd] = [precioMaxUsd, precioMinUsd]
+  const [precioMinUsd, precioMaxUsd] = orderedRange(
+    computerAmount(raw.precioMinUsd, 1, 100_000),
+    computerAmount(raw.precioMaxUsd, 1, 100_000)
+  )
   return {
     q: computerStr(raw.q, 80),
     tipo: computerTipoOf(raw.tipo),

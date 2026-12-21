@@ -169,6 +169,7 @@
 
 <script setup lang="ts">
 import {
+  amountParam,
   buildBoard,
   buildComparison,
   parseAmount,
@@ -214,7 +215,7 @@ const scale = (v: number | null): number | null => (v === null ? null : v * amou
 
 const applyAmount = () => {
   const next = parseAmount(amountInput.value)
-  router.replace({ query: next === 1 ? {} : { c: String(next) } })
+  router.replace({ query: next === 1 ? {} : { c: amountParam(next) } })
 }
 const resetAmount = () => {
   amountInput.value = '1'

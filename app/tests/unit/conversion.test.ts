@@ -5,6 +5,7 @@ import {
   formatAmount,
   getExchangeRate,
   marketAverageSavings,
+  amountFromQuery,
   parseAmount,
   type RateRow,
 } from '../../utils/conversion'
@@ -183,6 +184,20 @@ describe('parseAmount', () => {
   it('round-trips whole thousands, which Intl prints without a comma', () => {
     for (const value of [1000, 5000, 25000, 1000000]) {
       expect(parseAmount(formatAmount(value))).toBe(value)
+    }
+  })
+})
+
+describe('amountFromQuery', () => {
+  it('reads the amount a shared link carries', () => {
+    expect(amountFromQuery('100')).toBe(100)
+    expect(amountFromQuery('1.234')).toBe(1.234)
+    expect(amountFromQuery(['250', '9'])).toBe(250)
+  })
+
+  it('ignores what cannot be an amount', () => {
+    for (const raw of ['Infinity', '1e400', '-5', '0', 'abc', '', undefined, null]) {
+      expect(amountFromQuery(raw)).toBeNull()
     }
   })
 })

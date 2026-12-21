@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  amountParam,
   BOARD_CURRENCIES,
   MAX_AMOUNT,
   buildBoard,
@@ -215,6 +216,19 @@ describe('parseAmount', () => {
   it('caps an absurd amount instead of rendering a wall of digits', () => {
     expect(parseAmount('999999999999999')).toBe(MAX_AMOUNT)
     expect(parseAmount('1e400')).toBe(1)
+  })
+
+  // 21/12/2026: `?c=1.000` showed «1.000» in the field and a board for ONE dollar.
+  it('reads Uruguayan thousands like the converter does', () => {
+    expect(parseAmount('1.000')).toBe(1000)
+    expect(parseAmount('1 000')).toBe(1000)
+    expect(parseAmount('2.500,50')).toBe(2500.5)
+  })
+
+  it('writes ?c= so the link reads back the same amount', () => {
+    for (const amount of [1000, 1234.5, 1.234, 0.5]) {
+      expect(parseAmount(amountParam(amount))).toBe(amount)
+    }
   })
 })
 
