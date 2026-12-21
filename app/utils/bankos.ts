@@ -397,6 +397,20 @@ export function bankosTierFromParam(raw: string): BankosTierRef | null {
 }
 
 /**
+ * ¿Alguna de estas tarjetas recibe ese tramo? La del mismo emisor y el mismo tipo; un emisor con una
+ * sola tarjeta en el catálogo (Prex, ANDA, Mercado Pago, Club El País) la recibe con cualquier tipo,
+ * porque el catálogo cuenta su único medio de pago como crédito.
+ *
+ * Sin una de esas tarjetas el tramo no se puede mirar: la página lo leía como «ese texto ya no
+ * figura» (con OCA ya fuera de la selección) o filtraba la lista a cero.
+ */
+export function bankosTierCovered(tier: BankosTierRef, cardIds: readonly string[]): boolean {
+  const issuer = BANKOS_CARDS.filter(c => c.bankId === tier.bankId)
+  const fitting = issuer.length > 1 ? issuer.filter(c => c.type === tier.kind) : issuer
+  return fitting.some(c => cardIds.includes(c.id))
+}
+
+/**
  * `?tipo=credito|debito` → tipo de tarjeta; cualquier otra cosa es "el banco entero".
  *
  * Acepta el array que arma vue-router cuando el parámetro viene repetido (`?tipo=a&tipo=b`): se
