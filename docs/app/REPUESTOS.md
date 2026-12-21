@@ -1,0 +1,45 @@
+# Repuestos de autos
+
+`/repuestos-de-autos-uruguay` junta en una lista las piezas usadas y nuevas que se venden en Uruguay, y
+los autos que se venden por partes, identificadas con el mismo diccionario que `/autos-usados-uruguay`.
+Diseño y etapas: `docs/superpowers/specs/2026-12-21-directorio-repuestos-design.md`.
+
+No confundir con `currency-autos-parts` (`classes/autos/repuestos.ts`), que cotiza trece piezas nuevas por
+modelo para decir si los repuestos de un auto son fáciles y económicos. Ese job califica; éste publica avisos.
+
+## El job
+
+`sync_repuestos.ts` → `currency-repuestos`, `11 6 * * *`. Las fuentes corren a la vez (son sitios distintos):
+
+| Fuente | Módulo | Qué lee |
+|---|---|---|
+| Autopartes Gil | `sources/gil.ts` | 330 páginas por día de su listado público, a 2,5 s. La primera corrida lee todo. |
+| Grupo Aler, Diego Radiadores | `sources/woo.ts` | El catálogo entero por la Store API pública. |
+| Mercado Libre | `sources/mercadolibre.ts` | Usados de MLU1748 por marca, puente :9656, hasta 9 min desde :11. |
+| Vehículos por partes | `sources/vehicles.ts` | Avisos ya guardados por `currency-autos`. Ningún pedido. |
+
+- **La API de Autopartes Gil contesta 403 y no se usa.** Su `robots.txt` deja abierto `/productos/` y las
+  fichas, cierra los filtros y pide cuidado con la carga. No bajar `REPUESTOS_GIL_GAP_MS` de 2,5 s.
+- El puente :9656 es compartido: si la corrida no arranca entre :11 y :13 (un deploy la relanza a
+  cualquier hora), Mercado Libre se saltea y las demás siguen.
+- `carpartmetas` guarda por dónde sigue Gil (`gilNextPage`) y Mercado Libre (`mlCursor`).
+
+## Qué se publica
+
+- **El auto**: `matchPartModels` (`classes/autos/catalog/match.ts`) devuelve todos los modelos que nombra el
+  título («Uno/Palio/Siena»). `classes/repuestos/dictionary.ts` agrega los que ya no se venden usados
+  (Xantia, Lanos, Lifan 520). Lo que no nombra una marca de auto no se publica: así caen las herramientas.
+- **La pieza**: `classes/repuestos/pieces.ts`. Gana la que el título nombra primero; un soporte, una moldura
+  o una tapa no son la pieza que sostienen y quedan sólo con su sistema.
+- **El precio**: uno de relleno (1, 111, 12.345, menos de $ 120 en un particular) es «A consultar». Un
+  vehículo por partes nunca muestra precio.
+- **La frescura**: `freshUntil` (Gil 8 días, Mercado Libre 5, el resto 4). Una fuente caída no borra nada.
+- Nunca un teléfono (`cleanPartTitle`) ni el nombre de un particular.
+
+Medido el 21/12/2026 sobre 981 avisos reales: con modelo, Gil 238 de 239, Diego 303 de 342, Aler 297 de
+375 (el resto sólo dice la marca), Mercado Libre 26 de 29; con pieza, 225, 329, 220 y 17.
+
+## Probar
+
+`node dist/sync_repuestos.js --dry-run --pages=5` lee cinco páginas de cada fuente, imprime una muestra y no
+escribe. Necesita `APP_MONGO_URI` para el diccionario.

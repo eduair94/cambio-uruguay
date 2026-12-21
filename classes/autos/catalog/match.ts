@@ -347,3 +347,36 @@ export function matchCar(text: string, dictionary: CarDictionary, hints: CarMatc
     isNew: km === 0 || /\b0 ?km\b/.test(folded),
   };
 }
+
+/** Numbers that read as a year or an engine size: they name a model only when they come first. */
+const numericName = (name: string): boolean => /^\d{1,2}$/.test(name) || /^(?:19|20)\d{2}$/.test(name);
+
+/**
+ * Every model a spare part's title names: "Radiador Fiat Uno/Palio/Siena", "Farol Peugeot 206/207".
+ * `matchCar` answers with the first one, which is right for a car and loses the others for a part.
+ * After the first, a bare "2008" is the year of a 206 and a bare "12" is not a Renault 12.
+ */
+export function matchPartModels(
+  text: string, dictionary: CarDictionary, brandHint: string | null = null, max = 6,
+): { brand: CarDictionaryBrand | null; models: CarDictionaryModel[] } {
+  let words = wordText(text);
+  const brand = findBrand(words, dictionary, brandHint);
+  const others = brandHint ? [] : dictionary.brands.filter(item => item !== brand && item.aliases.some(alias => has(words, alias)));
+  const models: CarDictionaryModel[] = [];
+  for (const current of brand ? [brand, ...others] : []) {
+    const candidates = dictionary.models.filter(model => model.brandId === current.brandId);
+    let first = true;
+    while (models.length < max) {
+      const hit = findModel(words, candidates, true);
+      if (!hit) break;
+      words = words.replace(` ${hit.name} `, " | ");
+      if ((first || !numericName(hit.name)) && !models.includes(hit.model)) models.push(hit.model);
+      first = false;
+    }
+  }
+  if (!brand) {
+    const hit = findModel(words, dictionary.models, false);
+    if (hit) return { brand: dictionary.brands.find(item => item.brandId === hit.model.brandId) ?? null, models: [hit.model] };
+  }
+  return { brand, models };
+}
