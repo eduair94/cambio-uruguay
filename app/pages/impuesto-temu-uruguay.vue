@@ -101,6 +101,13 @@
             Factura: {{ platform.invoicedFrom }}
           </div>
           <p class="text-body-2 text-medium-emphasis mb-0">{{ platform.note }}</p>
+          <NuxtLink
+            v-if="platform.guide"
+            :to="localePath(platform.guide.to)"
+            class="cu-link d-inline-block text-body-2 mt-2"
+          >
+            {{ platform.guide.label }}
+          </NuxtLink>
         </VCard>
       </VCol>
     </VRow>

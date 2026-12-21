@@ -123,7 +123,6 @@ const GUIAS_SIN_ENLACE = [
   'como-pedir-un-aumento-de-sueldo-uruguay',
   'comprar-criptomonedas-en-uruguay',
   'comprar-dolares-online-uruguay',
-  'comprar-en-shein-desde-uruguay',
   'conviene-ahorrar-en-dolares-uruguay',
   'cuanto-cuesta-un-sepelio-uruguay',
   'cuanto-tiempo-guardar-recibos-y-facturas-uruguay',
@@ -142,7 +141,7 @@ const GUIAS_SIN_ENLACE = [
 ]
 
 /** Igual a la lista, a propósito: la holgura de un trinquete absorbe en silencio la página nueva. */
-const GUIAS_DEUDA_MAXIMA = 26
+const GUIAS_DEUDA_MAXIMA = 25
 
 /**
  * Cuántas guías mide este pozo. Si el lector dejara de ver el catálogo —o alguien cambiara la forma

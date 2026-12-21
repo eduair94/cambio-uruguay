@@ -25,4 +25,11 @@ describe('período de prueba', () => {
     )
     expect(guide.sections[0]?.table?.rows).toHaveLength(CASOS_PRUEBA.length)
   })
+
+  it('no afirma que el despido durante la prueba de promoción sea sin indemnización', () => {
+    // La Ley 20.506 (art. 10) sólo regula el despido después de la prueba.
+    const faq = guide.faqs!.find(f => f.q.includes('sin indemnización'))!
+    expect(faq.a).not.toMatch(/despido durante la prueba de un contrato de promoción\./)
+    expect(faq.a).toContain('después de la prueba')
+  })
 })

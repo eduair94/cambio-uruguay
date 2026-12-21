@@ -87,7 +87,7 @@ export const periodoDePruebaGuide: Guide = {
     },
     {
       q: '¿Me pueden despedir sin indemnización si estoy a prueba?',
-      a: 'Para el mensual, la ley de despido no exige antigüedad, según el MTSS. Sin indemnización quedan el jornalero que no llegó a cien jornales, el doméstico antes de los noventa días, el zafral, el contrato a término y el despido durante la prueba de un contrato de promoción.',
+      a: 'Para el mensual, la ley de despido no exige antigüedad, según el MTSS. Sin indemnización quedan el jornalero que no llegó a cien jornales, el doméstico antes de los noventa días, el zafral y el contrato a término. En un contrato de promoción, la Ley 20.506 asegura la indemnización tarifada si te despiden después de la prueba y antes del plazo; del despido durante la prueba no dice nada.',
     },
     {
       q: '¿Es cierto que la prueba es de 90 días?',
