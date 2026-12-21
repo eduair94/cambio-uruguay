@@ -12,6 +12,7 @@ import * as vue from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as attribution from '../../utils/attribution'
 import * as markers from '../../utils/chartMoveMarkers'
+import * as motion from '../../utils/motionPresets'
 import * as currencies from '../../utils/currencyPages'
 import * as faq from '../../utils/faqAnswers'
 import * as canonical from '../../utils/historyCanonical'
@@ -134,6 +135,7 @@ function setupHistory(
     '~/utils/scenarioChart': scenarioChart,
     'date-fns': dates,
     '~/utils/faqAnswers': faq,
+    '~/utils/motionPresets': motion,
     '~/utils/chartMoveMarkers': markers,
     '~/utils/attribution': attribution,
     '~/utils/historyCanonical': canonical,
