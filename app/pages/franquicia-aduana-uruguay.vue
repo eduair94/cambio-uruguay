@@ -95,11 +95,9 @@
           </VCol>
 
           <VCol cols="12" sm="6">
-            <VTextField
-              v-model.number="invoiceTotal"
-              type="number"
-              step="any"
-              min="0"
+            <DecimalField
+              v-model="invoiceTotal"
+              thousands
               label="Total de la factura"
               prefix="US$"
               variant="outlined"
@@ -110,12 +108,9 @@
           </VCol>
 
           <VCol cols="12" sm="6">
-            <VTextField
-              v-model.number="franchiseAvailable"
-              type="number"
-              step="any"
-              min="0"
-              max="800"
+            <DecimalField
+              v-model="franchiseAvailable"
+              thousands
               label="Franquicia que te queda este año"
               prefix="US$"
               variant="outlined"

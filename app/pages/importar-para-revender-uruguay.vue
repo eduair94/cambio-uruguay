@@ -92,11 +92,8 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
             />
           </VCol>
           <VCol cols="12" sm="6" md="3">
-            <VTextField
-              v-model.number="weightKg"
-              type="number"
-              min="0"
-              step="any"
+            <DecimalField
+              v-model="weightKg"
               suffix="kg"
               label="Peso del envío"
               variant="outlined"
@@ -106,11 +103,8 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
             />
           </VCol>
           <VCol cols="12" sm="6" md="3">
-            <VTextField
-              v-model.number="arancelPct"
-              type="number"
-              step="any"
-              min="0"
+            <DecimalField
+              v-model="arancelPct"
               suffix="%"
               label="Arancel (NCM)"
               variant="outlined"

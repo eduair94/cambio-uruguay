@@ -185,11 +185,9 @@ hay un precio para hoy).
         </p>
       </div>
       <div v-else class="section-intro">
-        <VTextField
-          v-model.number="manualUsPriceUsd"
-          type="number"
-          step="any"
-          min="0"
+        <DecimalField
+          v-model="manualUsPriceUsd"
+          thousands
           label="Precio en EE.UU. (US$, sin impuesto de venta)"
           density="compact"
           variant="outlined"

@@ -20,11 +20,8 @@
           />
         </VCol>
         <VCol cols="6" sm="4">
-          <VTextField
-            v-model.number="tipPct"
-            type="number"
-            step="any"
-            min="0"
+          <DecimalField
+            v-model="tipPct"
             label="Propina"
             suffix="%"
             variant="outlined"

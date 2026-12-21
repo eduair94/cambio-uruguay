@@ -328,11 +328,8 @@
           density="compact"
           hide-details
         />
-        <VTextField
-          v-model.number="d.annualRatePct"
-          type="number"
-          step="any"
-          min="0"
+        <DecimalField
+          v-model="d.annualRatePct"
           label="Tasa anual"
           suffix="%"
           variant="outlined"

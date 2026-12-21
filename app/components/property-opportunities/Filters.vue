@@ -37,14 +37,11 @@
           clearable
           v-bind="field"
         />
-        <VTextField
+        <DecimalField
           v-model="budget"
+          thousands
           name="maxPrice"
           :label="t(query.operation === 'rent' ? 'maxRent' : 'maxSale')"
-          type="number"
-          min="1"
-          step="any"
-          inputmode="decimal"
           clearable
           v-bind="field"
           :error="invalidBudget"

@@ -67,11 +67,9 @@
           <v-card-text>
             <v-row align="center">
               <v-col cols="12" sm="5">
-                <v-text-field
-                  v-model.number="unitsInput"
-                  type="number"
-                  step="any"
-                  min="0"
+                <DecimalField
+                  v-model="unitsInput"
+                  thousands
                   :label="`Cantidad de ${indicator.abbr}`"
                   variant="outlined"
                   density="comfortable"

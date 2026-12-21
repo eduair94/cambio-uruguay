@@ -95,15 +95,12 @@
     <div v-if="active" class="chw__group" data-testid="casa-how-calc">
       <h3 class="chw__subtitle">{{ t('calc.title') }}</h3>
       <div class="chw__calc">
-        <VTextField
+        <DecimalField
           :id="amountId"
+          thousands
           class="chw__amount"
           :model-value="amountText"
           :label="t('calc.amount')"
-          type="number"
-          inputmode="decimal"
-          min="0"
-          step="any"
           hide-details
           @update:model-value="onAmount"
         />
@@ -571,8 +568,8 @@ const defaultAmount = computed(() => {
 })
 const amountText = computed(() => typed.value ?? String(defaultAmount.value))
 const amount = computed(() => Number(amountText.value))
-const onAmount = (value: string) => {
-  typed.value = value
+const onAmount = (value: number | null) => {
+  typed.value = value === null ? '' : String(value)
 }
 
 const results = computed(() => {

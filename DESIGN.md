@@ -822,6 +822,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A range in a filter (year, price, cc)            | `directory/RangeFields` (one title, «Desde» / «Hasta»)                      | `filterColumnUx.test.ts`      |
 | What a filter means                              | `directory/FieldHelp` in the field's `#append-inner`, never a fixed hint    | `filterColumnUx.test.ts`      |
 | A box that scrolls on its own (a filter column)  | `.cu-scroll-stable` (the scrollbar never narrows its fields)                | `stableMenusAndPanels.test.ts` |
+| A number field with decimals (US$, %, rate, kg)  | `<DecimalField>` (`thousands` on amounts: «1.000» is a thousand), never `type="number" step="any"` | `decimalInput.test.ts`        |
 | A listing in a directory (autos, PCs, products)  | `.cu-listing-card`, with `--product` for products (The Listing Card)        | `listingCards.test.ts`        |
 | A property listing                               | `property/Card` (The Property Card)                                         | —                             |
 | One listing over its list                        | `directory/QuickView`                                                       | —                             |

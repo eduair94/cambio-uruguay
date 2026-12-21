@@ -245,11 +245,9 @@
       <!-- Core inputs -->
       <VRow class="g-input">
         <VCol cols="12" sm="6">
-          <VTextField
-            v-model.number="value"
-            type="number"
-            step="any"
-            min="0"
+          <DecimalField
+            v-model="value"
+            thousands
             label="Valor de la mercadería"
             prefix="US$"
             variant="outlined"
@@ -258,11 +256,9 @@
           />
         </VCol>
         <VCol cols="12" sm="6">
-          <VTextField
-            v-model.number="shipping"
-            type="number"
-            step="any"
-            min="0"
+          <DecimalField
+            v-model="shipping"
+            thousands
             label="Flete / envío"
             prefix="US$"
             variant="outlined"
@@ -300,12 +296,9 @@
             />
           </VCol>
           <VCol v-if="useFranchise" cols="12" sm="6">
-            <VTextField
-              v-model.number="franchiseAvailable"
-              type="number"
-              step="any"
-              min="0"
-              max="800"
+            <DecimalField
+              v-model="franchiseAvailable"
+              thousands
               label="Franquicia disponible"
               prefix="US$"
               variant="outlined"
@@ -319,11 +312,9 @@
         <!-- General-specific -->
         <template v-else>
           <VCol cols="6" sm="3">
-            <VTextField
-              v-model.number="insurance"
-              type="number"
-              step="any"
-              min="0"
+            <DecimalField
+              v-model="insurance"
+              thousands
               label="Seguro"
               prefix="US$"
               variant="outlined"
@@ -332,11 +323,8 @@
             />
           </VCol>
           <VCol cols="6" sm="3">
-            <VTextField
-              v-model.number="arancelPct"
-              type="number"
-              step="any"
-              min="0"
+            <DecimalField
+              v-model="arancelPct"
               label="Arancel"
               suffix="%"
               variant="outlined"
@@ -345,11 +333,8 @@
             />
           </VCol>
           <VCol cols="6" sm="3">
-            <VTextField
-              v-model.number="tasaConsularPct"
-              type="number"
-              step="any"
-              min="0"
+            <DecimalField
+              v-model="tasaConsularPct"
               label="Tasa consular"
               suffix="%"
               variant="outlined"
@@ -358,11 +343,8 @@
             />
           </VCol>
           <VCol cols="6" sm="3">
-            <VTextField
-              v-model.number="ivaPct"
-              type="number"
-              step="any"
-              min="0"
+            <DecimalField
+              v-model="ivaPct"
               label="IVA"
               suffix="%"
               variant="outlined"
@@ -371,11 +353,8 @@
             />
           </VCol>
           <VCol v-if="showImesiField" cols="12" sm="3">
-            <VTextField
-              v-model.number="imesiPct"
-              type="number"
-              step="any"
-              min="0"
+            <DecimalField
+              v-model="imesiPct"
               label="IMESI"
               suffix="%"
               placeholder="ej. 10"
@@ -440,11 +419,9 @@
                 />
               </VCol>
               <VCol cols="12" sm="5">
-                <VTextField
-                  v-model.number="perKgUsd"
-                  type="number"
-                  step="any"
-                  min="0"
+                <DecimalField
+                  v-model="perKgUsd"
+                  thousands
                   label="US$/kg"
                   prefix="US$"
                   variant="outlined"

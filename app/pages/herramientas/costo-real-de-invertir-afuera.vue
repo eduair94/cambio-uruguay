@@ -175,11 +175,9 @@
         </VCol>
         <template v-else>
           <VCol cols="12" sm="6" md="4">
-            <VTextField
-              v-model.number="localOut"
-              type="number"
-              step="any"
-              min="0"
+            <DecimalField
+              v-model="localOut"
+              thousands
               label="Transferencia local de ida"
               prefix="US$"
               variant="outlined"
@@ -188,11 +186,9 @@
             />
           </VCol>
           <VCol cols="12" sm="6" md="4">
-            <VTextField
-              v-model.number="localIn"
-              type="number"
-              step="any"
-              min="0"
+            <DecimalField
+              v-model="localIn"
+              thousands
               label="Transferencia local de vuelta"
               prefix="US$"
               variant="outlined"
@@ -202,11 +198,9 @@
           </VCol>
         </template>
         <VCol cols="12" sm="6" md="4">
-          <VTextField
-            v-model.number="sharePrice"
-            type="number"
-            step="any"
-            min="0"
+          <DecimalField
+            v-model="sharePrice"
+            thousands
             label="Precio de la cuotaparte (opcional)"
             prefix="US$"
             variant="outlined"
@@ -287,11 +281,9 @@
             </p>
             <VRow class="g-input">
               <VCol cols="12" sm="6" md="3">
-                <VTextField
-                  v-model.number="outboundOverride"
-                  type="number"
-                  step="any"
-                  min="0"
+                <DecimalField
+                  v-model="outboundOverride"
+                  thousands
                   label="Comisión de salida"
                   prefix="US$"
                   variant="outlined"
@@ -303,11 +295,9 @@
                 />
               </VCol>
               <VCol cols="12" sm="6" md="3">
-                <VTextField
-                  v-model.number="corrOutOverride"
-                  type="number"
-                  step="any"
-                  min="0"
+                <DecimalField
+                  v-model="corrOutOverride"
+                  thousands
                   label="Corresponsales (ida)"
                   prefix="US$"
                   variant="outlined"
@@ -320,11 +310,9 @@
                 />
               </VCol>
               <VCol cols="12" sm="6" md="3">
-                <VTextField
-                  v-model.number="corrInOverride"
-                  type="number"
-                  step="any"
-                  min="0"
+                <DecimalField
+                  v-model="corrInOverride"
+                  thousands
                   label="Corresponsales (vuelta)"
                   prefix="US$"
                   variant="outlined"
@@ -336,11 +324,9 @@
                 />
               </VCol>
               <VCol cols="12" sm="6" md="3">
-                <VTextField
-                  v-model.number="inboundOverride"
-                  type="number"
-                  step="any"
-                  min="0"
+                <DecimalField
+                  v-model="inboundOverride"
+                  thousands
                   label="Comisión de entrada"
                   prefix="US$"
                   variant="outlined"

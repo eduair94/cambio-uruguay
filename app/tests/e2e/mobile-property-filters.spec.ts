@@ -24,6 +24,8 @@ const directories = [
     path: '/venta-viviendas-uruguay?department=Montevideo&maxPrice=2000000',
     trigger: 'sale-filter-trigger',
     budget: 'Precio hasta',
+    // DecimalField (21/12/2026): un campo de texto que no pierde «150.000» al teclear.
+    budgetRole: 'textbox' as const,
     parameter: 'maxPrice',
     original: '2000000',
     next: '180000',
@@ -38,6 +40,8 @@ const directories = [
     path: '/oportunidades-inmobiliarias-uruguay?operation=rent&department=Montevideo&maxPrice=65000',
     trigger: 'opportunity-filter-trigger',
     budget: 'Máximo mensual (UYU)',
+    // DecimalField (21/12/2026): un campo de texto que no pierde «150.000» al teclear.
+    budgetRole: 'textbox' as const,
     parameter: 'maxPrice',
     original: '65000',
     next: '55000',
@@ -159,7 +163,10 @@ for (const width of [320, 390]) {
       await expect(dialog).toBeVisible()
       const advanced = filterGroup(page, dialog, directory.advanced)
       await expectGroupOpen(advanced, false)
-      const budget = dialog.getByRole('spinbutton', { name: directory.budget, exact: true })
+      const budget = dialog.getByRole(
+        'budgetRole' in directory ? directory.budgetRole : 'spinbutton',
+        { name: directory.budget, exact: true }
+      )
       await revealBudget(page, dialog, directory.budget)
       await expect(budget).toHaveValue(directory.original)
       await budget.fill(directory.next)
