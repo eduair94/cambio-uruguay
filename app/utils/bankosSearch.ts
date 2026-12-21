@@ -136,6 +136,7 @@ const FILLER_WORDS: ReadonlySet<string> = new Set([
   'para',
   'por',
   'y',
+  'o',
   'al',
   // Cómo se pregunta: «¿qué farmacia tiene descuento?», «dónde hay descuento en farmacias»,
   // «farmacia cerca», «farmacias abiertas» daban 0 (21/12/2026). La cercanía la resuelve «Cerca
@@ -188,9 +189,52 @@ export function searchDays(tokens: readonly string[], today?: number): number[] 
   return [...days].sort((a, b) => a - b)
 }
 
-/** Una palabra que no filtra por texto: relleno o un día (los días los filtra la página). */
+/**
+ * «débito», «crédito»: con qué se paga. Ningún texto de local lo dice, así que «farmacia débito»,
+ * «brou débito» y «oca crédito» daban 0 (21/12/2026). La página filtra por el medio de pago del
+ * beneficio (`searchCardKinds`), como hace con los días.
+ */
+const KIND_WORDS: ReadonlyMap<string, CardKind> = new Map([
+  ['debito', 'debit'],
+  ['debitos', 'debit'],
+  ['credito', 'credit'],
+  ['creditos', 'credit'],
+])
+
+export type CardKind = 'credit' | 'debit'
+
+/** Los medios de pago que nombra la búsqueda, en orden fijo. Vacío = cualquiera. */
+export function searchCardKinds(tokens: readonly string[]): CardKind[] {
+  const kinds = new Set(tokens.map(token => KIND_WORDS.get(token)).filter(Boolean))
+  return (['credit', 'debit'] as const).filter(kind => kinds.has(kind))
+}
+
+/**
+ * Los emisores que nombra la búsqueda («brou», «itau», «mercado pago»), para que el medio de pago
+ * sea el de ESE emisor: con «brou débito», un local donde Itaú descuenta con débito y BROU sólo con
+ * crédito no es lo que se pidió. `banks` es `BANKOS_BANKS` (pasado: este archivo no importa nada).
+ */
+export function searchIssuers(
+  tokens: readonly string[],
+  banks: ReadonlyArray<{ id: string; name: string }>
+): string[] {
+  const words = new Set(tokens)
+  return banks
+    .filter(
+      bank =>
+        words.has(bank.id) ||
+        foldSearchText(bank.name)
+          .split(' ')
+          .every(word => words.has(word))
+    )
+    .map(bank => bank.id)
+}
+
+/** Una palabra que no filtra por texto: relleno, un día o un medio de pago (los filtra la página). */
 export function isNonTextToken(token: string): boolean {
-  return FILLER_WORDS.has(token) || DAY_WORDS.has(token) || token === TODAY_WORD
+  return (
+    FILLER_WORDS.has(token) || DAY_WORDS.has(token) || KIND_WORDS.has(token) || token === TODAY_WORD
+  )
 }
 
 /**

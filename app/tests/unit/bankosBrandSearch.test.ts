@@ -160,3 +160,42 @@ describe('searchBrandsElsewhere by card', () => {
     ])
   })
 })
+
+describe('searchBrandsElsewhere con «débito» o «crédito»', () => {
+  const rows = [
+    row('sanroque', 'Farmacia San Roque', [], {
+      offers: [
+        { bankId: 'itau', credit: 0, debit: 0 },
+        { bankId: 'brou', credit: 0, debit: -1 },
+      ],
+    }),
+    row('albisu', 'Farmacia Albisu', [], { offers: [{ bankId: 'oca', credit: 0, debit: -1 }] }),
+  ]
+
+  it('sólo las marcas que descuentan con ese medio de pago', () => {
+    // «farmacia débito» daba 0 (21/12/2026): «débito» se buscaba como texto.
+    const out = searchBrandsElsewhere(rows, 'farmacia débito', [])
+    expect(out.hits.map(h => h.brandId)).toEqual(['sanroque'])
+    expect(searchBrandsElsewhere(rows, 'farmacia crédito', []).total).toBe(2)
+  })
+
+  it('con el emisor nombrado, el débito tiene que ser de ese emisor', () => {
+    // San Roque descuenta con Itaú débito, pero BROU sólo con crédito.
+    expect(searchBrandsElsewhere(rows, 'farmacia brou débito', []).total).toBe(0)
+    expect(searchBrandsElsewhere(rows, 'farmacia itaú débito', []).total).toBe(1)
+  })
+
+  it('el emisor nombrado filtra, no se busca como texto', () => {
+    // El texto de una marca no dice sus emisores: «farmacia itaú» no encontraba nada.
+    expect(searchBrandsElsewhere(rows, 'farmacia itaú', []).hits.map(h => h.brandId)).toEqual([
+      'sanroque',
+    ])
+    expect(searchBrandsElsewhere(rows, 'farmacia oca', []).hits.map(h => h.brandId)).toEqual([
+      'albisu',
+    ])
+    // Sólo un emisor no nombra ningún comercio.
+    expect(searchBrandsElsewhere(rows, 'brou débito', []).total).toBe(0)
+    // Ni se «corrige»: no es un error de tipeo.
+    expect(searchSuggestion(rows, 'farmacia santander')).toBeNull()
+  })
+})

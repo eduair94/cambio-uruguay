@@ -6,10 +6,14 @@
 // «Sacar «farmashop»»: nada decía que Farmashop sí descuenta con BROU y Santander (medido en
 // producción el 21/12/2026). Esta reducción, pura para testearla, es lo que contesta esa pregunta
 // desde /api/bankos/brand-search con unas pocas marcas en vez del catálogo.
-import { BANKOS_CARD_BY_ID } from './bankos'
+import { BANKOS_BANKS, BANKOS_CARD_BY_ID } from './bankos'
 import { editDistance } from './editDistance'
 import {
+  foldSearchText,
   isNonTextToken,
+  searchCardKinds,
+  searchIssuers,
+  type CardKind,
   matchesSearch,
   SEARCH_SYNONYMS,
   searchHaystack,
@@ -43,7 +47,7 @@ export interface BrandSearchHit {
   locations: number
 }
 
-type Kind = 'credit' | 'debit'
+type Kind = CardKind
 
 function offerHas(offer: BrandSearchRow['offers'][number], kind: Kind): boolean {
   if (offer.credit === undefined && offer.debit === undefined) return true
@@ -126,21 +130,45 @@ function typoLimit(word: string): number {
 }
 
 /**
+ * La búsqueda partida en lo que se busca como texto y lo que filtra el pago: «farmacia brou
+ * débito» → texto [farmacia], emisor brou, débito. El texto de una marca no nombra emisores (ver
+ * `haystackOf`), así que «farmacia itaú» buscado como texto no encontraba nada.
+ */
+function parseQuery(query: string) {
+  const all = searchTokens(query)
+  const issuers = searchIssuers(all, BANKOS_BANKS)
+  const issuerWords = new Set(
+    BANKOS_BANKS.filter(bank => issuers.includes(bank.id)).flatMap(bank => [
+      bank.id,
+      ...foldSearchText(bank.name).split(' '),
+    ])
+  )
+  return {
+    all,
+    text: all.filter(token => !issuerWords.has(token)),
+    issuerWords,
+    issuers,
+    kinds: searchCardKinds(all),
+  }
+}
+
+/**
  * «farmasia» daba 0 en la lista, en el mapa y en el catálogo entero, y la página sólo ofrecía
  * borrar la búsqueda (21/12/2026). Cada palabra que no coincide con nada se cambia por la palabra
  * más cercana del catálogo (a igual distancia, la de más marcas) y la corrección se ofrece sólo
  * si encuentra algo. Una palabra que sí coincide sola no se toca: el error está en otra.
  */
 export function searchSuggestion(rows: readonly BrandSearchRow[], query: string): string | null {
-  const tokens = searchTokens(query)
-  if (tokens.every(isNonTextToken)) return null
+  const { all, text, issuerWords } = parseQuery(query)
+  if (text.every(isNonTextToken)) return null
   const live = rows.filter(row => row.offers.length > 0)
-  if (live.some(row => matchesSearch(haystackOf(row), tokens))) return null
+  if (live.some(row => matchesSearch(haystackOf(row), text))) return null
   const vocabulary = vocabularyOf(rows)
   let changed = false
-  const fixed = tokens.map(token => {
+  const fixed = all.map(token => {
     const limit = typoLimit(token)
-    if (!limit || isNonTextToken(token) || !/^\p{L}+$/u.test(token)) return token
+    if (!limit || isNonTextToken(token) || issuerWords.has(token) || !/^\p{L}+$/u.test(token))
+      return token
     if (live.some(row => matchesSearch(haystackOf(row), [token]))) return token
     let best: string | null = null
     let bestDistance = limit + 1
@@ -158,7 +186,8 @@ export function searchSuggestion(rows: readonly BrandSearchRow[], query: string)
     return best
   })
   if (!changed) return null
-  return live.some(row => matchesSearch(haystackOf(row), fixed)) ? fixed.join(' ') : null
+  const fixedText = fixed.filter(token => !issuerWords.has(token))
+  return live.some(row => matchesSearch(haystackOf(row), fixedText)) ? fixed.join(' ') : null
 }
 
 /**
@@ -174,12 +203,25 @@ export function searchBrandsElsewhere(
   exclude: readonly string[],
   limit = 5
 ): BrandSearchResult {
-  const tokens = searchTokens(query)
-  // Sólo relleno o días («hoy», «sábado»): no nombra nada, y matchearía el catálogo entero.
-  if (tokens.every(isNonTextToken)) return { total: 0, hits: [] }
+  const { text, issuers, kinds } = parseQuery(query)
+  // Sólo relleno, días o un emisor («hoy», «sábado», «brou»): no nombra ningún comercio, y
+  // traería el catálogo entero.
+  if (text.every(isNonTextToken)) return { total: 0, hits: [] }
   const excluded = excluderOf(exclude)
+  // «farmacia itaú»: donde Itaú descuenta. «farmacia débito»: donde algún emisor descuenta con
+  // débito; «brou débito», donde BROU descuenta con débito.
+  const paysWith = (row: BrandSearchRow) =>
+    row.offers.some(
+      offer =>
+        (!issuers.length || issuers.includes(offer.bankId)) &&
+        (!kinds.length || kinds.some(kind => offerHas(offer, kind)))
+    )
   const matches = rows.filter(
-    row => row.offers.length > 0 && !excluded(row) && matchesSearch(haystackOf(row), tokens)
+    row =>
+      row.offers.length > 0 &&
+      !excluded(row) &&
+      paysWith(row) &&
+      matchesSearch(haystackOf(row), text)
   )
   matches.sort((a, b) => b.locations - a.locations || a.name.localeCompare(b.name, 'es'))
   const suggestion = matches.length ? null : searchSuggestion(rows, query)

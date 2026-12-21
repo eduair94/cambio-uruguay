@@ -6,10 +6,13 @@ import {
   isNonTextToken,
   matchesSearch,
   offerSearchTerms,
+  searchCardKinds,
   searchDays,
   searchHaystack,
+  searchIssuers,
   searchTokens,
 } from '~/utils/bankosSearch'
+import { BANKOS_BANKS, bankPaysWith } from '~/utils/bankos'
 
 const find = (fields: string[], query: string) =>
   matchesSearch(searchHaystack(fields), searchTokens(query))
@@ -257,5 +260,48 @@ describe('cómo se pregunta en una página de descuentos', () => {
     expect(matchesSearch(hay("McDonald's"), searchTokens('mc donalds'))).toBe(true)
     // La última sigue siendo un comienzo: es la que se está escribiendo.
     expect(matchesSearch(hay('Farmacia San Roque'), searchTokens('farmacia sa'))).toBe(true)
+  })
+})
+
+describe('«débito» y «crédito» en la búsqueda', () => {
+  const farmacia = searchHaystack(['Farmacia San Roque', 'Farmacias', 'Itaú'])
+
+  it('son el medio de pago, no un texto', () => {
+    // «farmacia débito», «brou débito» y «oca crédito» daban 0 (21/12/2026): ningún local lo dice.
+    for (const q of ['farmacia débito', 'farmacia con tarjeta de debito', 'farmacia crédito'])
+      expect(matchesSearch(farmacia, searchTokens(q)), q).toBe(true)
+    expect(searchCardKinds(searchTokens('farmacia débito'))).toEqual(['debit'])
+    expect(searchCardKinds(searchTokens('Créditos'))).toEqual(['credit'])
+    expect(searchCardKinds(searchTokens('crédito o débito'))).toEqual(['credit', 'debit'])
+    expect(searchCardKinds(searchTokens('farmacia'))).toEqual([])
+    expect(isNonTextToken('debito')).toBe(true)
+    // «o» es la de «crédito o débito», no una palabra que buscar.
+    expect(matchesSearch(farmacia, searchTokens('crédito o débito'))).toBe(true)
+  })
+
+  it('el emisor nombrado es el que tiene que pagar con ese medio', () => {
+    expect(searchIssuers(searchTokens('brou débito'), BANKOS_BANKS)).toEqual(['brou'])
+    expect(searchIssuers(searchTokens('farmacia Itaú'), BANKOS_BANKS)).toEqual(['itau'])
+    expect(searchIssuers(searchTokens('mercado pago débito'), BANKOS_BANKS)).toEqual([
+      'mercadopago',
+    ])
+    expect(searchIssuers(searchTokens('Club El País'), BANKOS_BANKS)).toEqual(['clubelpais'])
+    // «mercado» solo es un rubro, no Mercado Pago.
+    expect(searchIssuers(searchTokens('mercado'), BANKOS_BANKS)).toEqual([])
+  })
+
+  it('el medio de pago sigue la misma regla que el mapa', () => {
+    const base = {
+      hasCredit: true,
+      hasDebit: false,
+      creditDescription: '15% con crédito',
+      debitDescription: null,
+    }
+    expect(bankPaysWith(base, 'credit')).toBe(true)
+    expect(bankPaysWith(base, 'debit')).toBe(false)
+    // Bankos lo publica sólo en crédito; la segunda fuente trae una oferta de débito.
+    expect(bankPaysWith({ ...base, offerKinds: ['debit'] }, 'debit')).toBe(true)
+    // La marca sin texto no alcanza.
+    expect(bankPaysWith({ ...base, hasDebit: true }, 'debit')).toBe(false)
   })
 })
