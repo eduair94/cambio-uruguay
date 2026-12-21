@@ -33,6 +33,33 @@ export function formatBcuReference(row: ReferencePair, locale = 'es'): string {
     : `TCC ${formatBcuNumber(row.buy, locale)} · TCV ${formatBcuNumber(row.sell, locale)}`
 }
 
+export interface BcuEvolutionRow {
+  date: string
+  buy: number
+  sell: number
+  type?: string
+}
+
+/**
+ * The most recent row of one BCU series (`BILLETE`, `PROMED.FONDO`…) with a usable value.
+ * The BCU publishes with a lag and skips weekends and holidays, so "the latest" is a dated
+ * row, never "today": callers print its date next to the number.
+ */
+export function latestBcuRow<T extends BcuEvolutionRow>(
+  rows: readonly T[] | null | undefined,
+  type: string
+): T | null {
+  let latest: T | null = null
+  for (const row of rows ?? []) {
+    if (String(row.type ?? '').toUpperCase() !== type.toUpperCase()) continue
+    if (!Number.isFinite(row.sell) || row.sell <= 0) continue
+    const time = Date.parse(row.date)
+    if (!Number.isFinite(time)) continue
+    if (!latest || time > Date.parse(latest.date)) latest = row
+  }
+  return latest
+}
+
 interface BcuHistoryCopy {
   hubTitle: string
   hubHeading: string

@@ -208,6 +208,23 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
               <p v-if="query.sort === 'distancia'">{{ t('distanceSortHint') }}</p>
               <p v-if="query.sort === 'precio-m2'">{{ t('pricePerM2SortHint') }}</p>
               <p v-if="query.sort === 'baja'">{{ t('dropSortHint') }}</p>
+              <!-- «Sin muebles» y «Amueblado» sólo cuentan los avisos que LO DICEN (la ausencia no es
+                   un «sin muebles»), así que de 2.673 apartamentos quedaban 11 y la persona se iba
+                   sin saber por qué (Clarity 1y2bher, 21/12/2026). Se dice acá, junto al número, y se
+                   ofrece volver a verlos todos con un toque. -->
+              <p
+                v-if="(query.furnished || query.unfurnished) && !pending"
+                data-testid="rentals-furniture-hint"
+              >
+                {{ t('furnitureHint') }}
+                <VBtn
+                  variant="text"
+                  size="small"
+                  density="comfortable"
+                  @click="removeFilter(['furnished', 'sinMuebles'])"
+                  >{{ t('furnitureWiden') }}</VBtn
+                >
+              </p>
             </div>
             <VSelect
               :model-value="query.sort"

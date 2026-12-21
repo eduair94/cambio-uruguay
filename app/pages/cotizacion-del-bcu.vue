@@ -5,6 +5,32 @@
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">
         Cotización del BCU: qué publica y por qué no es la del cambio
       </h1>
+      <!-- Quien busca «bcu cotizaciones» quiere el número antes que la explicación: el último
+           cierre publicado, con su fecha (el BCU no publica fines de semana ni feriados). -->
+      <VCard
+        v-if="ultimoBillete"
+        class="latest-card cu-surface pa-4 mb-6"
+        variant="flat"
+        data-testid="bcu-latest"
+      >
+        <div class="text-overline mb-1">Último dólar publicado por el BCU</div>
+        <p class="latest-figures mb-2">
+          Billete <strong>$ {{ formatBcuNumber(ultimoBillete.sell) }}</strong>
+          <template v-if="ultimoFondo">
+            · fondo <strong>$ {{ formatBcuNumber(ultimoFondo.sell) }}</strong>
+          </template>
+          <span class="text-medium-emphasis"> — cierre del {{ fechaUltimo }}</span>
+        </p>
+        <div class="d-flex flex-wrap ga-3">
+          <NuxtLink :to="localePath('/historico/bcu/usd')" class="cu-link">
+            Ver el archivo del dólar del BCU
+          </NuxtLink>
+          <NuxtLink :to="localePath('/historico/bcu')" class="cu-link">
+            Todas las cotizaciones del BCU
+          </NuxtLink>
+        </div>
+      </VCard>
+
       <p class="cu-lead mt-0 mb-6">
         El Banco Central publica <strong>una sola cotización</strong> por moneda, no dos. Es el
         precio del mercado <strong>mayorista entre instituciones</strong>: el dólar fondo de cierre
@@ -253,8 +279,41 @@ import {
   SERIES_BCU,
   diaDeCotizacionDgi,
 } from '~/utils/cotizacionBcu'
+import { formatBcuNumber, latestBcuRow, type BcuEvolutionRow } from '~/utils/bcuHistory'
 
 const localePath = useLocalePath()
+const config = useRuntimeConfig()
+
+// El último cierre del dólar según el BCU (la misma serie de /historico/bcu/usd). Si la API no
+// contesta a tiempo la tarjeta no se dibuja: la página se sostiene sola sin el número.
+const { data: bcuUsd } = await useAsyncData('cotizacion-del-bcu-usd', async () => {
+  try {
+    const res = await $fetch<{ evolution?: BcuEvolutionRow[] }>('/evolution/bcu/USD', {
+      baseURL: import.meta.server ? config.apiBaseServer : config.public.apiBase,
+      query: { period: 1 },
+      timeout: 2500,
+      retry: 0,
+    })
+    return res?.evolution ?? []
+  } catch {
+    return []
+  }
+})
+const ultimoBillete = computed(() => latestBcuRow(bcuUsd.value, 'BILLETE'))
+const ultimoFondo = computed(() => {
+  const fondo = latestBcuRow(bcuUsd.value, 'PROMED.FONDO')
+  return fondo && fondo.date === ultimoBillete.value?.date ? fondo : null
+})
+const fechaUltimo = computed(() =>
+  ultimoBillete.value
+    ? new Date(ultimoBillete.value.date).toLocaleDateString('es-UY', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        timeZone: 'America/Montevideo',
+      })
+    : ''
+)
 
 const LARGO = new Intl.DateTimeFormat('es-UY', {
   weekday: 'long',
@@ -384,6 +443,13 @@ useHead(() => ({
 <style scoped>
 .bcu-page {
   max-width: 1180px;
+}
+.latest-card {
+  max-width: 72ch;
+}
+.latest-figures {
+  margin-top: 0;
+  font-size: 1.125rem;
 }
 
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
