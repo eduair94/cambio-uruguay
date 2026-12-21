@@ -21,3 +21,10 @@ describe('cerca-de-mi: buscar por nombre sin ubicación', () => {
     expect(src).not.toContain(`v-if="state === 'denied' || state === 'ready'"`)
   })
 })
+
+describe('cerca-de-mi: el botón dice qué está haciendo', () => {
+  it('mientras consulta el catálogo no repite «Ver si tengo descuento acá»', () => {
+    // El botón con `loading` oculta el texto a la vista, no al lector de pantalla.
+    expect(src).toMatch(/state === 'loading'\s*\?\s*'Buscando comercios cerca…'/)
+  })
+})
