@@ -52,6 +52,9 @@
             tarjetas, si cambia uno que ya estaba o si vuelve uno que se había ido, te avisamos con
             el nombre del comercio y el descuento.
           </p>
+          <p v-if="cardNames" class="mb-4" data-testid="bankos-alerts-cards">
+            Para {{ cardNames }}.
+          </p>
 
           <VAlert v-if="!cardCount" type="info" class="mb-4">
             Primero marcá tus tarjetas en la lista de arriba: el aviso es sólo para los bancos que
@@ -259,6 +262,8 @@
 <script setup lang="ts">
 import { UY_DEPARTMENT_NAMES, sanitizeAlertDepartments } from '~/utils/alertDepartments'
 import { listInSpanish } from '~/utils/casaCoverage'
+import { BANKOS_CARD_BY_ID } from '~/utils/bankos'
+import { joinNames } from '~/utils/bankosHub'
 import { emailDomainSuggestion } from '~/utils/emailTypo'
 import {
   createProofSession,
@@ -273,6 +278,17 @@ const props = defineProps<{
   /** The marked card ids: a guest alert (no account) is for exactly these. */
   cards?: readonly string[]
 }>()
+
+/**
+ * Las tarjetas del aviso, con nombre: el diálogo decía «tus tarjetas» sin decir cuáles, y quien
+ * miraba las de un enlace o las de la ficha de un banco no sabía para cuáles se anotaba
+ * (21/12/2026).
+ */
+const cardNames = computed(() =>
+  joinNames(
+    (props.cards ?? []).map(id => BANKOS_CARD_BY_ID[id]?.name).filter((n): n is string => !!n)
+  )
+)
 
 interface Prefs {
   email: boolean
