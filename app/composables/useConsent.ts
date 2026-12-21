@@ -5,6 +5,7 @@ import {
   parseConsent,
   consentSignals,
   insertStoredConsent,
+  trackingCookieExpiries,
   type ConsentDecision,
 } from '~/utils/consent'
 
@@ -59,6 +60,11 @@ export function useConsent() {
   const reject = () => {
     cookie.value = 'denied'
     apply('denied')
+    // Lo que ya se escribió bajo el consentimiento por defecto no se borra solo.
+    if (import.meta.client) {
+      for (const expiry of trackingCookieExpiries(document.cookie, location.hostname))
+        document.cookie = expiry
+    }
     bannerOpen.value = false
   }
 
