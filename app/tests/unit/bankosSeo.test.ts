@@ -235,6 +235,27 @@ describe('título y descripción del local', () => {
     expect(withBrand(title).length, title).toBeLessThanOrEqual(60)
   })
 
+  it('una calle que se llama como otro departamento no queda sola, sin su número', () => {
+    // Medido en producción el 21/12/2026: «Drogueria Paysandu en Paysandú: descuentos», un local
+    // de la calle Paysandú de Montevideo.
+    const title = locationPageTitle({
+      brandName: 'Drogueria Paysandu',
+      offers: [],
+      address: { text: 'Paysandú 1076, Montevideo', approximate: true },
+    })
+    expect(title).toBe('Drogueria Paysandu en Paysandú 1076')
+    expect(withBrand(title).length).toBeLessThanOrEqual(60)
+    const at = (text: string) =>
+      locationPageTitle({
+        brandName: 'Farmacia Sanguinetti Centro',
+        offers: [],
+        address: { text, approximate: true },
+      })
+    expect(at('Rivera 2970, Montevideo')).toBe('Farmacia Sanguinetti Centro en Rivera 2970')
+    // «Av. Rivera» ya dice que es una calle.
+    expect(at('Av. Rivera 2970, Montevideo')).toBe('Farmacia Sanguinetti Centro en Av. Rivera')
+  })
+
   it('sin dirección vuelve el título genérico', () => {
     expect(locationPageTitle({ brandName: 'Farmashop', offers: [], address: null })).toBe(
       'Farmashop: descuentos con tarjeta'
