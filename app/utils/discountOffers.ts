@@ -218,6 +218,21 @@ export function longDay(iso: string | null | undefined, today: string): string {
   return `${date} de ${name}${sameYear ? '' : ` de ${year}`}`
 }
 
+/**
+ * «20 de diciembre» para el momento en que se leyó una fuente: el día de Montevideo, no el de UTC.
+ * `generatedAt` es una marca de hora, y cortarla en la «T» daba el día siguiente desde las 21:00 de
+ * Uruguay («leído el 21» mientras la página decía «lectura del 20»). Una fecha suelta AAAA-MM-DD se
+ * toma tal cual.
+ */
+export function readDay(iso: string | null | undefined, today: string): string {
+  if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(iso))
+    return longDay(iso, today)
+  const at = new Date(iso)
+  if (Number.isNaN(at.getTime())) return ''
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Montevideo' }).format(at)
+  return longDay(day, today)
+}
+
 /** «Termina hoy», «Termina mañana», «Termina en 5 días» o «Hasta el 28 de febrero». '' sin fecha. */
 export function endsLabel(offer: Pick<CompactOffer, 'endsAt'>, today: string): string {
   const left = daysUntil(offer.endsAt, today)
