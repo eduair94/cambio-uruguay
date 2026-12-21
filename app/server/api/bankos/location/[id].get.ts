@@ -74,7 +74,9 @@ const NEARBY_RADIUS_M = 1000
 const NEARBY_LIMIT = 6
 
 export default defineEventHandler(async (event): Promise<BankosLocationDetail> => {
-  const id = String(getRouterParam(event, 'id') || '').trim()
+  // Decodificado: el parámetro llega tal cual viene en la URL (`pet%2B-001`), y el id del catálogo
+  // es `pet+-001`.
+  const id = String(getRouterParam(event, 'id', { decode: true }) || '').trim()
   if (!BANKOS_LOCATION_ID_RE.test(id)) {
     throw createError({ statusCode: 404, statusMessage: 'Local no encontrado' })
   }

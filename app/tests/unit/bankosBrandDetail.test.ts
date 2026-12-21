@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { encodePath } from 'ufo'
 import {
   BANKOS_LOCATION_ID_RE,
   bankosLocationPath,
@@ -217,6 +218,52 @@ describe('location URLs', () => {
     expect(directionsUrl(-34.9, -56.1)).toBe(
       'https://www.google.com/maps/dir/?api=1&destination=-34.9,-56.1'
     )
+  })
+
+  // 72 locales de 14 marcas (21/12/2026) tienen signos en el id porque Bankos arma el id con el
+  // nombre: eran 404 aunque el sitemap y la ficha de la marca los enlazaban.
+  const SIGNED_IDS = [
+    'guapa!-001',
+    'pet+-001',
+    'bbcburger&sushi-002',
+    'farmaciaasociacionespañola-003',
+    '100%artesanal-001',
+    "sociedaddegimnasial'avenir-001",
+    'otero(byrotunda)-001',
+    'opticagafas&+-001',
+  ]
+
+  it('accepts ids with the signs of the brand name, and still rejects what breaks a route', () => {
+    for (const id of SIGNED_IDS) expect(BANKOS_LOCATION_ID_RE.test(id), id).toBe(true)
+    for (const bad of ['a/b-001', 'a?b-001', 'a#b-001', 'a b-001', 'a,b-001', '.-001', '-001'])
+      expect(BANKOS_LOCATION_ID_RE.test(bad), bad).toBe(false)
+  })
+
+  it('a signed id survives the link, the router and the sitemap encoding', () => {
+    for (const id of SIGNED_IDS) {
+      const linked = bankosLocationPath(id).split('/local/')[1]!
+      expect(decodeURIComponent(linked)).toBe(id)
+      // El módulo de sitemap codifica la ruta con ufo `encodePath`: recibe el id crudo.
+      const inSitemap = encodePath(`/descuentos-con-tarjeta-uruguay/local/${id}`).split(
+        '/local/'
+      )[1]!
+      expect(decodeURIComponent(inSitemap)).toBe(id)
+    }
+    const sitemap = readFileSync(
+      fileURLToPath(new URL('../../server/api/__sitemap__/urls.get.ts', import.meta.url)),
+      'utf8'
+    )
+    expect(sitemap).not.toContain('loc: bankosLocationPath(')
+  })
+
+  it('the APIs decode the id before matching it against the catalog', () => {
+    for (const file of ['location/[id].get.ts', 'offers/[brandId].get.ts']) {
+      const src = readFileSync(
+        fileURLToPath(new URL(`../../server/api/bankos/${file}`, import.meta.url)),
+        'utf8'
+      )
+      expect(src, file).toContain('{ decode: true }')
+    }
   })
 
   it('the page validate() regex matches the shared one (validate cannot import catalogs)', () => {

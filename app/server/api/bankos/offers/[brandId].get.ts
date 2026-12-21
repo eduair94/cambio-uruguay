@@ -7,10 +7,14 @@
 import { brandOffersDetail, getDiscountCatalog } from '../../../utils/bankos'
 import type { BrandOffersResponse } from '../../../../utils/discountOffers'
 
-const BRAND_ID = /^[\w-]{1,80}$/
+// El id de Bankos lleva los signos del nombre (`guapa!`, `pet+`, `bbcburger&sushi`,
+// `farmaciaasociacionespañola`: 18 marcas el 21/12/2026), así que se decodifica y se excluye sólo lo
+// que no puede ser parte de una ruta. Con `[\w-]` esas marcas contestaban 400 y «Condiciones y
+// reportar un error» quedaba vacío. Misma forma que `BANKOS_LOCATION_ID_RE`.
+const BRAND_ID = /^[\p{L}\p{N}][^\s/?#\\,\p{Cc}]{0,79}$/u
 
 export default defineEventHandler(async (event): Promise<BrandOffersResponse> => {
-  const brandId = String(getRouterParam(event, 'brandId') ?? '')
+  const brandId = String(getRouterParam(event, 'brandId', { decode: true }) ?? '')
   if (!BRAND_ID.test(brandId)) throw createError({ statusCode: 400, statusMessage: 'Bad brand id' })
 
   const { catalog, sources } = await getDiscountCatalog()

@@ -228,7 +228,7 @@ const LocationsMap = defineAsyncComponent(() => import('~/components/map/Locatio
 definePageMeta({
   validate: async route => {
     const id = String(route.params.local ?? '')
-    if (!/^[A-Z0-9][\w.-]{0,119}$/i.test(id)) return false
+    if (!/^[\p{L}\p{N}][^\s/?#\\,\p{Cc}]{0,119}$/u.test(id)) return false
     try {
       await $fetch(`/api/bankos/location/${encodeURIComponent(id)}`)
       return true

@@ -56,8 +56,16 @@ export interface IssuerRow {
   cardId: string | null
 }
 
-/** Ids de locales del catálogo: `farmashop-001`. Se valida la forma antes de gastar una lectura. */
-export const BANKOS_LOCATION_ID_RE = /^[A-Z0-9][\w.-]{0,119}$/i
+/**
+ * Ids de locales del catálogo: `farmashop-001`. Se valida la forma antes de gastar una lectura.
+ * El id lleva el nombre de la marca tal cual lo escribe Bankos, con sus signos: `guapa!-001`,
+ * `pet+-001`, `bbcburger&sushi-001`, `farmaciaasociacionespañola-001`, `100%artesanal-001` (72
+ * locales de 14 marcas el 21/12/2026). Por eso se excluye sólo lo que rompe una ruta o la lista de
+ * `/api/bankos/addresses` (barra, `?`, `#`, contrabarra, coma, espacios y controles), no se exige
+ * ASCII: con la forma vieja esos locales eran 404 aunque el sitemap y la ficha de la marca los
+ * enlazaban.
+ */
+export const BANKOS_LOCATION_ID_RE = /^[\p{L}\p{N}][^\s/?#\\,\p{Cc}]{0,119}$/u
 
 export const BANKOS_HUB_PATH = '/descuentos-con-tarjeta-uruguay'
 export const bankosBrandPath = (slug: string): string => `${BANKOS_HUB_PATH}/marca/${slug}`
