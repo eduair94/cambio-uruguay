@@ -24,6 +24,8 @@
  *
  * 6) Pagination (VPagination) that does not fit its column wraps instead of overflowing.
  *
+ * 7) High contrast (forced colors): a pressed toggle keeps looking pressed.
+ *
  * Remove this file when adopting MD3 elevations/typography (follow-up).
  */
 
@@ -598,4 +600,30 @@
   flex-wrap: wrap;
   row-gap: 4px;
   max-width: 100%;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+ * 7) A pressed toggle in high contrast (Windows «Temas de contraste», forced colors).
+ *
+ * A filter chip or a toggle button says «on» with its fill (`variant="flat"` + `color`) and «off»
+ * with an outline. Forced colors replace every fill with the system background, so on and off
+ * looked identical: «Hoy (lunes)» pressed was the same pill as unpressed on
+ * /descuentos-con-tarjeta-uruguay (measured 2026-12-21; the site had no forced-colors rule).
+ *
+ * The pressed state takes the system highlight pair. `forced-color-adjust: none` is required:
+ * without it Chrome paints its text backplate (the system background) behind every child, and the
+ * label disappeared into white blocks on the highlight. Children inherit the highlight text color.
+ * Keyed on the state the control already announces (`aria-pressed`, Vuetify's selected chip), so
+ * every toggle of the site gets it.
+ * ─────────────────────────────────────────────────────────────────────────── */
+@media (forced-colors: active) {
+  :where([aria-pressed='true'], .v-chip--selected) {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+  :where([aria-pressed='true'], .v-chip--selected) :where(*) {
+    color: inherit;
+  }
 }
