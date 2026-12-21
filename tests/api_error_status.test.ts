@@ -21,9 +21,13 @@ describe("isApiError", () => {
     expect(isApiError(new FakeApiError(400, { error: "x" }))).toBe(true);
     expect(isApiError(new FakeApiError(404, { error: "x" }))).toBe(true);
   });
-  it("un error común, un 5xx o uno sin cuerpo no lo son", () => {
+  it("conserva los 5xx con cuerpo que /ai/insights ya devolvía (502, 503)", () => {
+    expect(isApiError(new FakeApiError(502, { error: "AI analysis failed" }))).toBe(true);
+    expect(isApiError(new FakeApiError(503, { error: "AI service unavailable" }))).toBe(true);
+  });
+  it("un error común, un código fuera de rango o uno sin cuerpo no lo son", () => {
     expect(isApiError(new Error("boom"))).toBe(false);
-    expect(isApiError(new FakeApiError(500, { error: "x" }))).toBe(false);
+    expect(isApiError(new FakeApiError(200, { error: "x" }))).toBe(false);
     expect(isApiError(new FakeApiError(404, undefined))).toBe(false);
     expect(isApiError(null)).toBe(false);
   });
@@ -46,6 +50,9 @@ describe("Express.get / getJson con errores tipados", () => {
     server.getJson("json-missing", async () => {
       throw new FakeApiError(404, { error: "No results found" });
     });
+    server.postJson("post-upstream", async () => {
+      throw new FakeApiError(502, { error: "AI analysis failed" });
+    });
     server.getJson("json-boom", async () => {
       throw new Error("boom");
     });
@@ -66,6 +73,12 @@ describe("Express.get / getJson con errores tipados", () => {
     const res = await fetch(`${base}/json-missing`);
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({ error: "No results found" });
+  });
+
+  it("postJson: un 502 con cuerpo sigue siendo 502", async () => {
+    const res = await fetch(`${base}/post-upstream`, { method: "POST" });
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ error: "AI analysis failed" });
   });
 
   it("una falla real sigue siendo 500 en las dos", async () => {

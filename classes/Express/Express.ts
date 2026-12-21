@@ -6,8 +6,9 @@ import { swaggerSpec } from "../../swagger/config";
 import { FunctionExpress } from "./Express.interface";
 
 /**
- * An error the client caused or asked for (a bad parameter, a day with no rows): it carries its own
- * status and a body for the caller. Anything else is a 500 and is logged as one. Duck-typed on
+ * An error that carries its own status and a body for the caller: a bad parameter (400), a day with
+ * no rows (404), an upstream that failed on purpose-built terms (/ai/insights: 502, 503). Anything
+ * else is a 500 and is logged as one. Duck-typed on
  * purpose: `index.ts` throws its own `ValidationError`, and `get()` used to turn it into a 500
  * (`/ping?date=abc` answered with mongoose's cast message).
  */
@@ -16,7 +17,7 @@ export function isApiError(error: any): error is { statusCode: number; details: 
     !!error &&
     typeof error.statusCode === "number" &&
     error.statusCode >= 400 &&
-    error.statusCode < 500 &&
+    error.statusCode < 600 &&
     error.details !== undefined
   );
 }
