@@ -290,11 +290,11 @@ test('each product level is its own offer, and a brand without a store stays off
   await expect(dialog).toContainText('Solo viernes y sábados')
   await expect(dialog).toContainText('Hasta el 22 de diciembre')
   await expect(dialog).toContainText('Fuente: Tengui (leído el 19 de diciembre)')
-  // Cada oferta lleva sus propias bases: las dos de Itaú enlazan las suyas.
-  const bases = dialog.getByRole('link', { name: 'Ver bases en el sitio de Itaú' })
-  await expect(bases).toHaveCount(2)
-  for (const link of await bases.all())
-    await expect(link).toHaveAttribute('href', 'https://www.itau.com.uy/bases')
+  // Las dos ofertas de Itaú comparten bases: un solo enlace arriba, no el mismo en cada una.
+  const bases = dialog.getByRole('link', { name: 'Ver las bases en el sitio de Itaú' })
+  await expect(bases).toHaveCount(1)
+  await expect(bases).toHaveAttribute('href', 'https://www.itau.com.uy/bases')
+  await expect(dialog.getByRole('link', { name: 'Ver bases en el sitio de Itaú' })).toHaveCount(0)
   await expect(dialog.locator('.offer-conditions__offer--mine')).toContainText('25%')
   if (SHOTS) await page.screenshot({ path: test.info().outputPath('offers-dialog-light.png') })
 
