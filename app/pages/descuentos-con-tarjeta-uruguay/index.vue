@@ -748,6 +748,29 @@
                     Probá con el nombre del comercio, el rubro («farmacia») o lo que querés comprar
                     («lentes»).
                   </template>
+                  <template v-if="elsewhere.total" #actions>
+                    <div class="elsewhere" data-testid="bankos-elsewhere">
+                      <p class="text-body-2 mb-1">
+                        Con otras tarjetas sí:
+                        {{ elsewhere.total === 1 ? '1 marca' : `${fmt(elsewhere.total)} marcas` }}
+                        con «{{ elsewhereLabel }}». Sumá la tarjeta arriba para verla en el mapa.
+                      </p>
+                      <v-list density="compact" class="pa-0 elsewhere__list">
+                        <v-list-item
+                          v-for="hit in elsewhere.hits"
+                          :key="hit.brandId"
+                          :to="
+                            hit.pageSlug
+                              ? localePath(`/descuentos-con-tarjeta-uruguay/marca/${hit.pageSlug}`)
+                              : undefined
+                          "
+                          :title="hit.name"
+                          :subtitle="`Con ${joinNames(hit.bankIds.map(bankosBankName))}`"
+                          class="px-0"
+                        />
+                      </v-list>
+                    </div>
+                  </template>
                 </EmptyResults>
               </v-card-text>
               <!-- With the visitor's position the list is "Más cercanos", in distance order: masked
@@ -1366,6 +1389,7 @@ import {
   type SearchHaystack,
 } from '~/utils/bankosSearch'
 import { sourceConflictLabel, sourceConflicts } from '~/utils/bankosSourceConflict'
+import type { BrandSearchResult } from '~/utils/bankosBrandSearch'
 import {
   BANKOS_CARDS_ANCHOR,
   BANKOS_SHARE_QUERY_KEYS,
@@ -2644,6 +2668,39 @@ const noMatches = computed(
     items.value.length > 0 &&
     !filtered.value.length
 )
+/**
+ * Con la lista vacía por una búsqueda: ¿la encuentra otra tarjeta? El mapa sólo baja los locales de
+ * las tarjetas elegidas, así que con Itaú «farmashop» decía «Ningún comercio» y la única salida era
+ * «Sacar «farmashop»», sin decir que Farmashop descuenta con BROU y Santander (21/12/2026). Lo
+ * contesta /api/bankos/brand-search con unas pocas marcas, y sólo cuando la lista quedó vacía.
+ */
+const EMPTY_ELSEWHERE: BrandSearchResult = { total: 0, hits: [] }
+const elsewhere = ref<BrandSearchResult>(EMPTY_ELSEWHERE)
+const elsewhereQuery = computed(() =>
+  noMatches.value && searchTokens(search.value).length ? search.value.trim() : ''
+)
+const elsewhereLabel = computed(() =>
+  elsewhereQuery.value.length > 30 ? `${elsewhereQuery.value.slice(0, 30)}…` : elsewhereQuery.value
+)
+let elsewhereSeq = 0
+let elsewhereTimer: ReturnType<typeof setTimeout> | undefined
+watch([elsewhereQuery, () => selectedBankIds.value.join(',')], ([q, excluir]) => {
+  // Cada letra que se escribe con la lista vacía cambia la búsqueda: se pide cuando se deja de tipear.
+  const seq = ++elsewhereSeq
+  clearTimeout(elsewhereTimer)
+  elsewhere.value = EMPTY_ELSEWHERE
+  if (!q) return
+  elsewhereTimer = setTimeout(async () => {
+    try {
+      const res = await $fetch<BrandSearchResult>('/api/bankos/brand-search', {
+        query: { q, excluir },
+      })
+      if (seq === elsewhereSeq) elsewhere.value = res
+    } catch {
+      // Es una pista de más: sin ella la lista vacía queda como estaba, con sus botones.
+    }
+  }, 350)
+})
 /** «Ver todos»: la lista Y el mapa (antes la cámara se quedaba en la zona vacía). */
 function showAllPlaces() {
   zoneView.value = null
@@ -3155,6 +3212,13 @@ useHead(() => ({
 </script>
 
 <style scoped>
+/* «Con otras tarjetas sí»: la pista de la lista vacía, alineada al texto y no al centro del aviso. */
+.elsewhere {
+  width: 100%;
+  max-width: 420px;
+  margin: 12px auto 0;
+  text-align: start;
+}
 /* Wrapper of what folds with v-expand-transition: flow-root keeps the child's margin inside the
    height being animated, so nothing jumps by that margin when the fold ends. */
 .fold {
