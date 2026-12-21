@@ -49,11 +49,9 @@
 
           <VCol cols="12" sm="6">
             <div class="text-overline text-medium-emphasis mb-2">Valor de lo que traés</div>
-            <VTextField
-              v-model.number="valueUsd"
-              type="number"
-              step="any"
-              min="0"
+            <DecimalField
+              v-model="valueUsd"
+              thousands
               prefix="US$"
               variant="outlined"
               density="comfortable"

@@ -121,49 +121,33 @@
         <VCol cols="12" md="5">
           <VCard variant="flat" class="cu-panel pa-5">
             <div class="text-overline mb-3">Los supuestos</div>
-            <VTextField
-              v-model.number="form.teaPct"
-              type="number"
-              step="any"
+            <DecimalField
+              v-model="form.teaPct"
               label="Tasa efectiva anual pactada (%)"
-              min="0"
-              max="200"
               density="comfortable"
               variant="outlined"
               class="mb-3"
               hide-details
             />
-            <VTextField
-              v-model.number="form.platformFeePct"
-              type="number"
-              step="any"
+            <DecimalField
+              v-model="form.platformFeePct"
               label="Comisión anual de la plataforma (%)"
-              min="0"
-              max="50"
               density="comfortable"
               variant="outlined"
               class="mb-3"
               hide-details
             />
-            <VTextField
-              v-model.number="form.defaultPct"
-              type="number"
-              step="any"
+            <DecimalField
+              v-model="form.defaultPct"
               label="Parte de la cartera que no paga (%)"
-              min="0"
-              max="100"
               density="comfortable"
               variant="outlined"
               class="mb-3"
               hide-details
             />
-            <VTextField
-              v-model.number="form.recoveryPct"
-              type="number"
-              step="any"
+            <DecimalField
+              v-model="form.recoveryPct"
               label="Cuánto recuperás de lo que no paga (%)"
-              min="0"
-              max="100"
               density="comfortable"
               variant="outlined"
               class="mb-3"
@@ -171,26 +155,18 @@
             />
             <VRow density="compact">
               <VCol cols="6">
-                <VTextField
-                  v-model.number="form.taxPct"
-                  type="number"
-                  step="any"
+                <DecimalField
+                  v-model="form.taxPct"
                   label="IRPF (%)"
-                  min="0"
-                  max="50"
                   density="comfortable"
                   variant="outlined"
                   hide-details
                 />
               </VCol>
               <VCol cols="6">
-                <VTextField
-                  v-model.number="form.inflationPct"
-                  type="number"
-                  step="any"
+                <DecimalField
+                  v-model="form.inflationPct"
                   label="Inflación (%)"
-                  min="0"
-                  max="100"
                   density="comfortable"
                   variant="outlined"
                   hide-details

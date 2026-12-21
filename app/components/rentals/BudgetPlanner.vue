@@ -10,7 +10,7 @@ const { t, locale } = useI18n({ useScope: 'local', messages: rentalPageMessages 
 const PANEL = 'rental-budget'
 const panel = ref<string | null>(null)
 const open = computed(() => panel.value === PANEL)
-const values = ref<Record<'expenses' | 'services' | 'entry' | 'budget', string | number>>({
+const values = ref<Record<'expenses' | 'services' | 'entry' | 'budget', string | number | null>>({
   expenses: '',
   services: '',
   entry: '',
@@ -37,9 +37,11 @@ const fields = computed(() =>
     ] as const
   ).filter(field => field.key !== 'expenses' || needsExpenses.value)
 )
-const amount = (value: string | number) => (String(value).trim() === '' ? null : Number(value))
-const invalid = (value: string | number) =>
-  value !== '' &&
+// DecimalField devuelve null con el campo vacío.
+const isEmpty = (value: string | number | null) => value === null || String(value).trim() === ''
+const amount = (value: string | number | null) => (isEmpty(value) ? null : Number(value))
+const invalid = (value: string | number | null) =>
+  !isEmpty(value) &&
   (!Number.isFinite(Number(value)) || Number(value) < 0 || Number(value) > 10_000_000)
 const hasInvalid = computed(() =>
   Object.entries(values.value).some(
@@ -76,17 +78,13 @@ watch(
       <VExpansionPanelText>
         <p>{{ t('plannerHint') }}</p>
         <div class="rental-budget__inputs">
-          <VTextField
+          <DecimalField
             v-for="field in fields"
             :key="field.key"
-            v-model.number="values[field.key]"
+            v-model="values[field.key]"
+            thousands
             :label="t(field.label)"
             persistent-placeholder
-            type="number"
-            inputmode="decimal"
-            min="0"
-            max="10000000"
-            step="any"
             :error="invalid(values[field.key])"
             :aria-invalid="invalid(values[field.key])"
             hide-details

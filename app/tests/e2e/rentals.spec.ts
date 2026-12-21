@@ -732,16 +732,16 @@ test.describe('rental directory', () => {
     const planner = page.getByTestId('rental-budget')
     await planner.locator('.v-expansion-panel-title').click()
     await planner
-      .getByRole('spinbutton', { name: 'Servicios y otros gastos por mes ($)', exact: true })
+      .getByRole('textbox', { name: 'Servicios y otros gastos por mes ($)', exact: true })
       .fill('3000')
     await planner
-      .getByRole('spinbutton', {
+      .getByRole('textbox', {
         name: 'Garantía, comisión y mudanza: extras de entrada ($)',
         exact: true,
       })
       .fill('20000')
     await planner
-      .getByRole('spinbutton', { name: 'Tu presupuesto mensual ($)', exact: true })
+      .getByRole('textbox', { name: 'Tu presupuesto mensual ($)', exact: true })
       .fill('25000')
     await expect(planner.locator('.rental-budget__result')).toContainText('$ 26.000')
     await expect(planner.locator('.rental-budget__result')).toContainText('$ 46.000')
@@ -783,10 +783,10 @@ test.describe('rental directory', () => {
     const planner = page.getByTestId('rental-budget')
     await planner.locator('.v-expansion-panel-title').click()
     await planner
-      .getByRole('spinbutton', { name: 'Tu estimación de gastos comunes ($)', exact: true })
+      .getByRole('textbox', { name: 'Tu estimación de gastos comunes ($)', exact: true })
       .fill('1000')
     await planner
-      .getByRole('spinbutton', { name: 'Servicios y otros gastos por mes ($)', exact: true })
+      .getByRole('textbox', { name: 'Servicios y otros gastos por mes ($)', exact: true })
       .fill('500')
     await expect(planner.locator('.rental-budget__result')).toContainText('$ 19.500')
     await expect(planner).toContainText('Incluye tu estimación de gastos comunes')

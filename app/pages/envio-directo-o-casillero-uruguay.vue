@@ -31,11 +31,9 @@
       <VCard variant="flat" class="picker pa-4 pa-sm-6">
         <VRow dense>
           <VCol cols="12" sm="6" md="3">
-            <VTextField
-              v-model.number="priceUsd"
-              type="number"
-              step="any"
-              min="0"
+            <DecimalField
+              v-model="priceUsd"
+              thousands
               label="Precio del anuncio (US$)"
               variant="outlined"
               density="comfortable"
@@ -43,11 +41,9 @@
             />
           </VCol>
           <VCol cols="12" sm="6" md="3">
-            <VTextField
-              v-model.number="sellerShippingUsd"
-              type="number"
-              step="any"
-              min="0"
+            <DecimalField
+              v-model="sellerShippingUsd"
+              thousands
               label="Envío que cobra el vendedor (US$)"
               hint="Con «free shipping», 0"
               persistent-hint
@@ -92,11 +88,9 @@
             />
           </VCol>
           <VCol cols="12" sm="6" md="3">
-            <VTextField
-              v-model.number="franchiseAvailable"
-              type="number"
-              step="any"
-              min="0"
+            <DecimalField
+              v-model="franchiseAvailable"
+              thousands
               label="Cupo de franquicia que te queda (US$)"
               variant="outlined"
               density="comfortable"

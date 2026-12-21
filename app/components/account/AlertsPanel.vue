@@ -60,11 +60,9 @@
           />
           <VSelect v-model="form.kind" :items="kindItems" :label="$t('alerts.kind')" hide-details />
           <VSelect v-model="form.op" :items="opItems" :label="t('when')" hide-details />
-          <VTextField
-            v-model.number="form.target"
-            type="number"
-            step="any"
-            inputmode="decimal"
+          <DecimalField
+            v-model="form.target"
+            thousands
             prefix="$"
             :label="$t('alerts.target')"
             hide-details

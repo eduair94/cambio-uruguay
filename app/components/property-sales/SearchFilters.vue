@@ -86,32 +86,26 @@
             v-bind="field"
           />
           <div class="sale-search__pair">
-            <VTextField
+            <DecimalField
               v-model="draft.minPrice"
+              thousands
               name="minPrice"
               :label="t('minPrice')"
               :error="invalidFields.includes('minPrice')"
               :aria-describedby="
                 invalidFields.includes('minPrice') ? 'sale-filter-error' : undefined
               "
-              type="number"
-              min="0"
-              step="any"
-              inputmode="numeric"
               v-bind="field"
             />
-            <VTextField
+            <DecimalField
               v-model="draft.maxPrice"
+              thousands
               name="maxPrice"
               :label="t('maxPrice')"
               :error="invalidFields.includes('maxPrice')"
               :aria-describedby="
                 invalidFields.includes('maxPrice') ? 'sale-filter-error' : undefined
               "
-              type="number"
-              min="0"
-              step="any"
-              inputmode="numeric"
               v-bind="field"
             />
           </div>
@@ -175,32 +169,26 @@
                   v-bind="field"
                 />
                 <div class="sale-search__pair">
-                  <VTextField
+                  <DecimalField
                     v-model="draft.minArea"
+                    thousands
                     name="minArea"
                     :label="t('minArea')"
                     :error="invalidFields.includes('minArea')"
                     :aria-describedby="
                       invalidFields.includes('minArea') ? 'sale-filter-error' : undefined
                     "
-                    type="number"
-                    min="0"
-                    step="any"
-                    inputmode="decimal"
                     v-bind="field"
                   />
-                  <VTextField
+                  <DecimalField
                     v-model="draft.maxArea"
+                    thousands
                     name="maxArea"
                     :label="t('maxArea')"
                     :error="invalidFields.includes('maxArea')"
                     :aria-describedby="
                       invalidFields.includes('maxArea') ? 'sale-filter-error' : undefined
                     "
-                    type="number"
-                    min="0"
-                    step="any"
-                    inputmode="decimal"
                     v-bind="field"
                   />
                 </div>

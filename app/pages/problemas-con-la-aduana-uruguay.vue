@@ -126,11 +126,9 @@
       <VCard variant="flat" class="tool-card pa-4 pa-sm-6">
         <VRow>
           <VCol v-for="id in CHARGE_IDS" :key="id" cols="6" sm="4">
-            <VTextField
-              v-model.number="chargeAmounts[id]"
-              type="number"
-              step="any"
-              min="0"
+            <DecimalField
+              v-model="chargeAmounts[id]"
+              thousands
               :label="CHARGE_LABEL[id]"
               prefix="US$"
               variant="outlined"
@@ -206,11 +204,9 @@
       </p>
       <VCard variant="flat" class="tool-card pa-4 pa-sm-6">
         <div class="d-flex ga-2 align-center mb-4 flex-wrap">
-          <VTextField
-            v-model.number="newPurchaseValue"
-            type="number"
-            step="any"
-            min="0"
+          <DecimalField
+            v-model="newPurchaseValue"
+            thousands
             label="Valor de la compra"
             prefix="US$"
             variant="outlined"

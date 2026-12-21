@@ -102,11 +102,9 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
           </VBtnToggle>
         </fieldset>
 
-        <VTextField
-          v-model.number="invoiceTotal"
-          type="number"
-          step="any"
-          min="0"
+        <DecimalField
+          v-model="invoiceTotal"
+          thousands
           label="Total de la factura"
           prefix="US$"
           variant="outlined"

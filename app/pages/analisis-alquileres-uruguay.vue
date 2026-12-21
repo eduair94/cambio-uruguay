@@ -285,35 +285,20 @@ not decorative charts. On phones the chart rows recompose and the form stays in 
               <h3 id="income-title">{{ t('incomeTitle') }}</h3>
               <p>{{ t('incomeHint') }}</p>
               <div class="rental-analysis__income-fields">
-                <VTextField
-                  v-model.number="income"
+                <DecimalField
+                  v-model="income"
+                  thousands
                   :label="`${t('income')} (${query.currency})`"
                   persistent-placeholder
-                  type="number"
-                  inputmode="decimal"
-                  min="1"
-                  step="any"
                   aria-describedby="analysis-income-currency"
                   data-testid="analysis-income"
                   hide-details
                 />
-                <VTextField
-                  v-model.number="allocation"
-                  :label="`${t('allocation')} (%)`"
-                  type="number"
-                  inputmode="decimal"
-                  min="1"
-                  max="100"
-                  step="any"
-                  hide-details
-                />
-                <VTextField
-                  v-model.number="extraCosts"
+                <DecimalField v-model="allocation" :label="`${t('allocation')} (%)`" hide-details />
+                <DecimalField
+                  v-model="extraCosts"
+                  thousands
                   :label="`${t('extraCosts')} (${query.currency})`"
-                  type="number"
-                  inputmode="decimal"
-                  min="0"
-                  step="any"
                   data-testid="analysis-extra-costs"
                   hide-details
                 />
@@ -368,7 +353,9 @@ not decorative charts. On phones the chart rows recompose and the form stays in 
                   </div>
                 </dl>
               </template>
-              <p v-else>{{ income !== '' ? t('incomeInvalid') : t('incomeEmpty') }}</p>
+              <p v-else>
+                {{ income !== '' && income !== null ? t('incomeInvalid') : t('incomeEmpty') }}
+              </p>
               <p class="rental-analysis__note">{{ t('budgetNote') }}</p>
             </div>
           </section>
@@ -630,7 +617,7 @@ const dateLabel = (value: string) =>
   Number.isFinite(Date.parse(value)) ? dateFormat.value.format(new Date(value)) : t('noData')
 const expensesLabel = (n: number, pct: number) =>
   t('knownExpenses', { n: integer(n), pct: decimal(pct) })
-const income = ref<number | string>('')
+const income = ref<number | string | null>('')
 const allocation = ref<number | string>(30)
 const extraCosts = ref<number | string>(0)
 const validAllocation = computed(

@@ -253,11 +253,9 @@
             <!-- Inputs: bróker del exterior -->
             <VRow v-else-if="instrument === 'exterior'" class="g-input mt-1">
               <VCol cols="12" sm="4">
-                <VTextField
-                  v-model.number="foreignAmount"
-                  type="number"
-                  step="any"
-                  min="0"
+                <DecimalField
+                  v-model="foreignAmount"
+                  thousands
                   label="Renta obtenida en el exterior"
                   prefix="US$"
                   variant="outlined"
@@ -280,11 +278,9 @@
                 />
               </VCol>
               <VCol cols="12" sm="4">
-                <VTextField
-                  v-model.number="foreignTaxPaid"
-                  type="number"
-                  step="any"
-                  min="0"
+                <DecimalField
+                  v-model="foreignTaxPaid"
+                  thousands
                   label="Impuesto ya pagado en el exterior"
                   prefix="US$"
                   variant="outlined"
