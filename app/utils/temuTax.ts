@@ -182,6 +182,8 @@ export interface TemuPlatform {
   invoicedFrom: string
   /** Qué le pasa a un envío suyo, en una línea. */
   note: string
+  /** La guía del sitio que contesta cómo se compra ahí, si existe. */
+  guide?: { to: string; label: string }
 }
 
 /**
@@ -201,6 +203,10 @@ export const TEMU_PLATFORMS: readonly TemuPlatform[] = Object.freeze([
     name: 'Shein',
     invoicedFrom: 'Fuera de EE.UU.',
     note: `Mismo tratamiento que Temu. Varias prendas en un solo envío se cuentan como UN envío del cupo de ${FRANCHISE_MAX_SHIPMENTS}.`,
+    guide: {
+      to: '/guias/comprar-en-shein-desde-uruguay',
+      label: 'Cómo se compra en Shein, cuánto demora y cuánto termina saliendo',
+    },
   },
   {
     id: 'aliexpress',

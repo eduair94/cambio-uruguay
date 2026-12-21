@@ -206,12 +206,16 @@
     <VCard variant="flat" class="couriers-section cu-panel mt-6 pa-5">
       <h2 class="text-subtitle-1 font-weight-bold mb-2">¿Y si llega por el Correo Uruguayo?</h2>
       <p class="text-body-2 text-grey-lighten-1 mb-3">
-        No todo llega por un courier privado. El envío estándar o gratis de AliExpress, Shein, Temu
-        y el correo común de Etsy o eBay entra como <strong>envío postal</strong> y te lo entrega el
-        Correo Uruguayo. Puede ser <strong>exprés</strong> (los EMS y Casilla Mía, con seguimiento
-        que empieza con E) o <strong>no exprés</strong> (las modalidades PP y SIMPLE, seguimiento de
-        dos letras + nueve números + dos letras, tipo RJ284204981CN). Ahí la declaración la hacés
-        vos en la web del Correo, no la gestiona un courier.
+        No todo llega por un courier privado. El envío estándar o gratis de AliExpress,
+        <NuxtLink
+          :to="localePath('/guias/comprar-en-shein-desde-uruguay')"
+          class="couriers-link cu-link"
+          >Shein</NuxtLink
+        >, Temu y el correo común de Etsy o eBay entra como <strong>envío postal</strong> y te lo
+        entrega el Correo Uruguayo. Puede ser <strong>exprés</strong> (los EMS y Casilla Mía, con
+        seguimiento que empieza con E) o <strong>no exprés</strong> (las modalidades PP y SIMPLE,
+        seguimiento de dos letras + nueve números + dos letras, tipo RJ284204981CN). Ahí la
+        declaración la hacés vos en la web del Correo, no la gestiona un courier.
       </p>
       <p class="text-body-2 text-grey-lighten-1 mb-0">
         Buena noticia: desde mayo de 2026 <strong>da igual el canal</strong> para el impuesto. El

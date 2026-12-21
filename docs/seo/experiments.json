@@ -5270,6 +5270,20 @@
       "routes": ["/cotizacion-del-bcu"],
       "queries": ["bcu cotizaciones", "cotizacion bcu", "cotizaciones bcu", "dolar bcu"],
       "hypothesis": "La pagina aparece en la posicion 11 para bcu cotizaciones (DataForSEO, Uruguay) y explica que publica el BCU, pero no mostraba ningun numero: quien busca eso quiere el ultimo dolar del BCU antes que la explicacion. Se agrega arriba, bajo el titulo, el ultimo cierre del dolar billete y fondo que publico el BCU con su fecha (la misma serie de /historico/bcu/usd) y dos enlaces al archivo. Se mide como cambio de contenido sobre una ruta con clics: porcion de clics del sitio que trae /cotizacion-del-bcu a 28 dias archivados del deploy contra los 28 previos, sin el dia del deploy."
+    },
+    {
+      "id": "shein-guia-recibe-sus-enlaces-de-contexto",
+      "shippedOn": "2026-12-21",
+      "routes": [
+        "/guias/comprar-en-shein-desde-uruguay"
+      ],
+      "queries": [
+        "shein uruguay",
+        "comprar en shein desde uruguay",
+        "como comprar en shein desde uruguay",
+        "cuanto demora shein en llegar a uruguay"
+      ],
+      "hypothesis": "La guia de Shein es de las que mas clics trae del tramo contenido y ninguna pagina del sitio la enlazaba desde su contenido: solo el bloque del tema y el pie, que el lector no ve (enlacesDeContextoGuias.test.ts la tenia en GUIAS_SIN_ENLACE). Las dos paginas que ya hablaban de Shein en prosa la dejaban de lado: /impuesto-temu-uruguay tiene una tarjeta por plataforma (Temu, Shein, AliExpress) y la de Shein decia como paga el envio pero no como se compra ni cuanto demora, que es lo que la guia contesta; /couriers-uruguay nombra a Shein entre los envios que llegan por el Correo. La tarjeta de Shein suma el enlace a la guia y la mencion de /couriers-uruguay pasa a ser enlace. No se toca titulo, descripcion ni cuerpo de la guia. Se mide como cambio de enlazado: porcion de clics del sitio que trae /guias/comprar-en-shein-desde-uruguay a 28 dias archivados del deploy contra los 28 previos, sin el dia del deploy. Meta: triplicar los clics de la guia; si el enlazado interno no mueve el ranking, el veredicto dara sin cambio y eso tambien es una respuesta."
     }
   ]
 }

@@ -60,10 +60,16 @@ export const DRUNK_DRIVING_SOURCES: readonly DrunkDrivingSource[] = Object.freez
     url: 'https://www.impo.com.uy/bases/leyes/18191-2007/48',
     publisher: 'IMPO — Centro de Información Oficial',
   },
+  {
+    label:
+      'Decreto 295/026: nueva redacción del art. 7 del Decreto 303/023, rebaja del 50 % pagando al contado',
+    url: 'https://www.impo.com.uy/bases/decretos/295-2026',
+    publisher: 'IMPO — Centro de Información Oficial',
+  },
 ])
 
 /** Día en que se leyeron todas las fuentes de este archivo. */
-export const DRUNK_DRIVING_VERIFIED_AT = '2026-12-14'
+export const DRUNK_DRIVING_VERIFIED_AT = '2026-12-21'
 
 /** El límite de alcohol en sangre o su equivalente en espirometría, en gramos por litro. */
 export const DRUNK_DRIVING_LIMIT_GL = 0
@@ -215,10 +221,10 @@ export const DRUNK_DRIVING_RULES: readonly DrunkDrivingRule[] = Object.freeze([
     id: 'sin-descuento',
     headline: 'Sin descuento por pagar rápido ni rebaja de tu intendencia',
     detail:
-      'Las demás multas pueden rebajarse hasta un 30 % si se pagan dentro de los 30 días, y cada intendencia puede subir o bajar sus valores un 50 %. La de alcohol, código 4.2.1, está afuera de las dos cosas: vale lo mismo en todo el país.',
+      'Las demás multas tienen una rebaja del 50 % si se pagan al contado antes del vencimiento de la primera cuota de patente del año siguiente, y cada intendencia puede subir o bajar sus valores un 50 %. La de alcohol, código 4.2.1, está afuera de las dos cosas: vale lo mismo en todo el país.',
     quote: 'Conducir bajo efectos de alcohol o rehusarse al examen',
-    article: 'Decreto 303/023, artículos 3 y 7',
-    sourceIndex: 2,
+    article: 'Decreto 303/023, artículos 3, 4 y 7 (el 7, en la redacción del Decreto 295/026)',
+    sourceIndex: 8,
   },
   {
     id: 'siniestro',
@@ -265,7 +271,7 @@ export interface DrunkDrivingFaq {
 export const DRUNK_DRIVING_FAQS: readonly DrunkDrivingFaq[] = Object.freeze([
   {
     q: '¿Cuánto es la multa por manejar con alcohol en Uruguay?',
-    a: '15 UR. Es el valor unificado del código 4.2.1 («conducir bajo efectos de alcohol o rehusarse al examen»), que el Sucive aplica en todo el país desde el 1.º de marzo de 2023 y que aprobó el Decreto 303/023. No admite el descuento de hasta 30 % por pagar dentro de los 30 días ni la rebaja que cada intendencia puede hacer en otras multas. Además de la multa, la libreta queda suspendida.',
+    a: '15 UR. Es el valor unificado del código 4.2.1 («conducir bajo efectos de alcohol o rehusarse al examen»), que el Sucive aplica en todo el país desde el 1.º de marzo de 2023 y que aprobó el Decreto 303/023. No admite la rebaja del 50 % por pagar al contado antes de la primera cuota de patente del año siguiente ni la rebaja que cada intendencia puede hacer en otras multas. Además de la multa, la libreta queda suspendida.',
   },
   {
     q: '¿Cuánto alcohol puedo tener para manejar?',
