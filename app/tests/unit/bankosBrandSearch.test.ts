@@ -122,3 +122,41 @@ describe('searchSuggestion', () => {
     expect(searchSuggestion(catalog, 'farmasia grido')).toBeNull()
   })
 })
+
+describe('searchBrandsElsewhere by card', () => {
+  const byKind = [
+    row('cecilia', 'Farmacia Santa Cecilia', [], {
+      offers: [{ bankId: 'brou', credit: 0, debit: -1 }],
+      locations: 2,
+    }),
+    row('ambas', 'Farmacia Ambas', [], {
+      offers: [
+        { bankId: 'brou', credit: 1, debit: 2 },
+        { bankId: 'santander', credit: 3, debit: -1 },
+      ],
+    }),
+  ]
+
+  it('names a brand the same issuer discounts only with the other card', () => {
+    // Con BROU débito la farmacia de BROU crédito no está en el mapa, y se excluía por emisor.
+    const out = searchBrandsElsewhere(byKind, 'farmacia', ['brou_debit', 'itau_credit'])
+    expect(out.hits.map(h => h.brandId)).toEqual(['cecilia'])
+    expect(out.hits[0]!.kinds).toEqual([{ bankId: 'brou', credit: true, debit: false }])
+  })
+
+  it('drops a brand the chosen card already reaches', () => {
+    expect(searchBrandsElsewhere(byKind, 'farmacia', ['brou_credit']).total).toBe(0)
+  })
+
+  it('still takes a bare issuer as the whole issuer', () => {
+    expect(searchBrandsElsewhere(byKind, 'farmacia', ['brou']).total).toBe(0)
+  })
+
+  it('merges the kinds of one issuer across offers', () => {
+    const [hit] = searchBrandsElsewhere(byKind, 'ambas', ['itau_credit']).hits
+    expect(hit!.kinds).toEqual([
+      { bankId: 'brou', credit: true, debit: true },
+      { bankId: 'santander', credit: true, debit: false },
+    ])
+  })
+})

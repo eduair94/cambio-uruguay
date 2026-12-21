@@ -1,21 +1,22 @@
-// GET /api/bankos/brand-search?q=farmashop&excluir=itau
+// GET /api/bankos/brand-search?q=farmashop&excluir=itau_credit,brou_debit
 //
-// Qué marcas coinciden con una búsqueda en las que descuentan OTROS emisores que los de
-// `excluir`. Lo pide el mapa de /descuentos-con-tarjeta-uruguay sólo cuando las tarjetas elegidas
-// no dan ningún comercio para lo que se buscó (ver utils/bankosBrandSearch.ts): devuelve hasta 5
-// marcas y el total, en vez de los ~3 MB del catálogo entero que haría falta para contestarlo en
-// el navegador.
+// Qué marcas coinciden con una búsqueda en las que NO descuentan las tarjetas de `excluir` (o sus
+// emisores enteros, el pedido viejo). Lo pide el mapa de /descuentos-con-tarjeta-uruguay sólo
+// cuando las tarjetas elegidas no dan ningún comercio para lo que se buscó (ver
+// utils/bankosBrandSearch.ts): devuelve hasta 5 marcas y el total, en vez de los ~3 MB del
+// catálogo entero que haría falta para contestarlo en el navegador.
 import { getDiscountCatalog } from '../../utils/bankos'
 import { bankosCatalogIndex } from '../../utils/bankosCatalogIndex'
 import { getBrandSummaryMap } from '../../utils/bankosBrandInfo'
-import { BANKOS_BANKS } from '../../../utils/bankos'
+import { BANKOS_BANKS, BANKOS_CARDS } from '../../../utils/bankos'
 import {
   searchBrandsElsewhere,
   type BrandSearchResult,
   type BrandSearchRow,
 } from '../../../utils/bankosBrandSearch'
 
-const VALID_BANKS = new Set(BANKOS_BANKS.map(b => b.id))
+/** Ids de tarjeta («brou_debit», lo que manda la página) o de emisor («brou», el pedido viejo). */
+const VALID_EXCLUDE = new Set([...BANKOS_BANKS.map(b => b.id), ...BANKOS_CARDS.map(c => c.id)])
 /** Lo que entra en la caja de búsqueda con holgura; más largo no nombra un comercio. */
 const MAX_QUERY = 80
 
@@ -35,7 +36,7 @@ export default defineEventHandler(async (event): Promise<BrandSearchResult> => {
     .toLowerCase()
     .split(',')
     .map(s => s.trim())
-    .filter(id => VALID_BANKS.has(id))
+    .filter(id => VALID_EXCLUDE.has(id))
 
   setResponseHeader(event, 'Cache-Control', 'public, max-age=600, s-maxage=3600')
   if (!query) return { total: 0, hits: [] }
