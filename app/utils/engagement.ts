@@ -1,4 +1,5 @@
 import { normalizeAdPath } from './ads'
+import { isBareRoute } from './bareRoutes'
 import { captureAllowedForPath } from './capture'
 
 export const ENGAGEMENT_SESSION_KEY = 'cu_followup_seen'
@@ -31,4 +32,99 @@ export function mayShowFollowUp(opts: {
   if (!Number.isFinite(dismissedAt) || dismissedAt <= 0) return true
   // A clock moving backwards must not turn a refusal into a new invitation.
   return opts.now - dismissedAt >= ENGAGEMENT_DISMISS_DAYS * 86_400_000
+}
+
+/**
+ * Where the end-of-page "share" invitation goes. Not tied to the follow-up above: sharing is not
+ * a sales ask, it is how a reader passes on something useful, so every public page a reader can
+ * land on offers it — directories, maps and calculators included (until 20/12/2026 they had
+ * none, because the invitation rode on the newsletter/account rule). Out: the NO_ASK pages, the
+ * embeds, forms and private dashboards, and the pages whose content is somebody else's text.
+ */
+const NO_SHARE = [
+  ...NO_ASK,
+  '/cuenta',
+  '/conectar',
+  '/offline',
+  '/estado',
+  '/s',
+  '/estadisticas-de-busqueda',
+  '/estadisticas-por-pagina',
+  '/estadisticas-de-uso',
+  '/opinion-alquileres',
+  '/opiniones-alquileres',
+  '/opinion-detallada',
+  '/contactos-comerciales',
+  '/oportunidades-reddit',
+]
+
+export function shareInviteAllowed(path: string): boolean {
+  if (isBareRoute(path)) return false
+  const clean = normalizeAdPath(path)
+  return !NO_SHARE.some(p => clean === p || clean.startsWith(`${p}/`))
+}
+
+/**
+ * Who the reader could send this page to. "Would this help someone?" makes the reader search
+ * their head for a person; naming the situation ("someone looking for a rental") hands them one,
+ * and a share is a person before it is a button. Each key has its title in
+ * i18n/locales/readerFollowUp.ts (`shareTitle_<key>`); `default` keeps the generic one.
+ */
+export type ShareAudience = 'rent' | 'home' | 'vehicle' | 'rates' | 'product' | 'discounts'
+
+const SHARE_AUDIENCES: ReadonlyArray<readonly [ShareAudience, readonly string[]]> = [
+  ['rent', ['/alquileres', '/alquilar', '/alquiler-', '/coeficiente-de-reajuste-de-alquileres']],
+  ['home', ['/venta-viviendas', '/oportunidades-inmobiliarias', '/cooperativas-de-vivienda']],
+  [
+    'vehicle',
+    [
+      '/autos-',
+      '/oportunidades-autos',
+      '/mercado-de-autos',
+      '/que-auto-comprar',
+      '/motos-',
+      '/comprar-auto',
+    ],
+  ],
+  [
+    'rates',
+    [
+      '/dolar',
+      '/cotizacion',
+      '/convertir',
+      '/casa',
+      '/mejor-casa-de-cambio',
+      '/casas-de-cambio',
+      '/historico',
+      '/sucursales',
+    ],
+  ],
+  [
+    'product',
+    [
+      '/computadoras-',
+      '/oportunidades-computadoras',
+      '/celulares-',
+      '/equipar-casa',
+      '/monopatines-',
+      '/bicicletas-',
+      '/cortadoras-',
+      '/sillas-',
+      '/productos-que-te-cambian',
+    ],
+  ],
+  ['discounts', ['/descuentos-']],
+]
+
+/** `/dolar` matches `/dolar`, `/dolar/…` and `/dolar-hoy`; a prefix ending in `-` matches as is. */
+function audiencePrefix(clean: string, prefix: string): boolean {
+  if (prefix.endsWith('-')) return clean.startsWith(prefix)
+  return clean === prefix || clean.startsWith(`${prefix}/`) || clean.startsWith(`${prefix}-`)
+}
+
+export function shareAudienceFor(path: string): ShareAudience | null {
+  const clean = normalizeAdPath(path)
+  if (clean === '/') return 'rates'
+  const hit = SHARE_AUDIENCES.find(([, prefixes]) => prefixes.some(p => audiencePrefix(clean, p)))
+  return hit ? hit[0] : null
 }
