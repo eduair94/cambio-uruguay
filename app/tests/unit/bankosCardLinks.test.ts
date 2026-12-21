@@ -12,6 +12,8 @@ import {
   BANKOS_CARD_PAGE_ANCHORS,
   bankosBankName,
   bankosMapPath,
+  bankosTierFromParam,
+  bankosTierKey,
   bankosTypeFromQuery,
 } from '../../utils/bankos'
 import { CARD_PROGRAMS } from '../../utils/cardRewards'
@@ -78,6 +80,30 @@ describe('cross-links entre las páginas de tarjetas y el mapa de descuentos', (
     expect(bankosMapPath('prex', 'credit', 'Farmacias')).toBe(
       '/descuentos-con-tarjeta-uruguay?banco=prex&categoria=Farmacias'
     )
+  })
+
+  it('suma el tramo: «Ver los locales en el mapa» de un texto abre sólo esas marcas', () => {
+    const text = '25% de descuento con tarjetas Black'
+    const path = bankosMapPath('itau', 'credit', undefined, text)
+    expect(path).toBe(
+      `/descuentos-con-tarjeta-uruguay?banco=itau&tipo=credito&tramo=itau.credito.${bankosTierKey(text)}`
+    )
+    expect(bankosTierFromParam(new URLSearchParams(path.split('?')[1]).get('tramo')!)).toEqual({
+      bankId: 'itau',
+      kind: 'credit',
+      key: bankosTierKey(text),
+    })
+    // Sin texto no hay tramo, y sin tipo tampoco (el tramo es de un medio de pago).
+    expect(bankosMapPath('itau', 'credit', undefined, '  ')).not.toContain('tramo')
+    expect(bankosMapPath('itau', undefined, undefined, text)).not.toContain('tramo')
+  })
+
+  it('la huella del tramo ignora espacios y mayúsculas, y distingue textos', () => {
+    expect(bankosTierKey('  20%  con Crédito ')).toBe(bankosTierKey('20% con crédito'))
+    expect(bankosTierKey('20% con crédito')).not.toBe(bankosTierKey('25% con crédito'))
+    expect(bankosTierKey('x')).toMatch(/^[0-9a-z]{1,8}$/)
+    expect(bankosTierFromParam('nope')).toBeNull()
+    expect(bankosTierFromParam('zzz.credito.abc')).toBeNull()
   })
 
   it('cae al banco entero cuando ese banco no tiene ese tipo (mapa vacío evitado)', () => {

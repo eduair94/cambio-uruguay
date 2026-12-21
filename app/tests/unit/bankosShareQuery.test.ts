@@ -16,6 +16,7 @@ describe('bankos share query: filtros', () => {
       onlyToday: true,
       onlyTopRated: true,
       sort: 'discount' as const,
+      tier: 'itau.credito.1abc2d',
     }
     const query = bankosFiltersToQuery(filters)
     expect(query).toEqual({
@@ -24,6 +25,7 @@ describe('bankos share query: filtros', () => {
       hoy: '1',
       nota: '4.5',
       orden: 'descuento',
+      tramo: 'itau.credito.1abc2d',
     })
     expect(bankosFiltersFromQuery(query)).toEqual(filters)
   })
@@ -45,6 +47,14 @@ describe('bankos share query: filtros', () => {
     expect(f.sort).toBe('rating')
     expect(f.onlyToday).toBe(false)
     expect(f.onlyTopRated).toBe(false)
+    expect(f.tier).toBe('')
+  })
+
+  it('un tramo de un emisor que no existe o mal escrito no filtra', () => {
+    expect(bankosFiltersFromQuery({ tramo: 'zzz.credito.abc' }).tier).toBe('')
+    expect(bankosFiltersFromQuery({ tramo: 'itau.prepaga.abc' }).tier).toBe('')
+    expect(bankosFiltersFromQuery({ tramo: 'itau.credito.abc!' }).tier).toBe('')
+    expect(bankosFiltersFromQuery({ tramo: 'ITAU.Debito.k9' }).tier).toBe('itau.debito.k9')
   })
 })
 

@@ -34,8 +34,8 @@ describe('tarjetas de emisor de la página de rubro', () => {
     expect(chips.filter(tag => !/:to=|\bto=/.test(tag))).toEqual([])
   })
 
-  it('llevan al mapa con el emisor, el tipo y el rubro', () => {
+  it('llevan al mapa con el emisor, el tipo, el rubro y sólo las marcas de ese texto', () => {
     const section = emisoresSection()
-    expect(section).toContain('tierMapLink(group.bankId, tier.kind)')
+    expect(section).toContain('tierMapLink(group.bankId, tier.kind, tier.text)')
   })
 })
