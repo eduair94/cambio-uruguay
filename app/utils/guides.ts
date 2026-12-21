@@ -39,6 +39,7 @@ import { invertirEnUteGuide } from './guideInvertirEnUte'
 import { cajaProfesionalesGuide } from './guideCajaProfesionales'
 import { bonosGlobalesGuide } from './guideBonosGlobales'
 import { periodoDePruebaGuide } from './guidePeriodoDePrueba'
+import { lactanciaEnElTrabajoGuide } from './guideLactanciaEnElTrabajo'
 
 /** An optional comparison table rendered below a section's prose. */
 export interface GuideTable {
@@ -1888,6 +1889,8 @@ export const guides: readonly Guide[] = [
   cajaProfesionalesGuide,
   // Período de prueba (Ley 20.506 art. 10, Ley 18.065 art. 7, MTSS), 2026-12-20: datos en `utils/periodoDePrueba.ts`.
   periodoDePruebaGuide,
+  // Lactancia en el trabajo (Decreto 234/018, Ley 19.530, Ley 19.121 art. 12), 2026-12-21: datos en `utils/lactanciaEnElTrabajo.ts`.
+  lactanciaEnElTrabajoGuide,
 ]
 
 /**

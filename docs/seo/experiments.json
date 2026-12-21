@@ -5236,6 +5236,21 @@
         "pagar contribucion canelones"
       ],
       "hypothesis": "Paginas nuevas; la nacional no cambia titulo ni descripcion y suma un bloque con los enlaces a las dos. La contribucion se busca con el departamento adentro (vencimientos, descuentos, donde se paga) y el sitio tenia una sola pagina nacional, que solo contestaba la escala de Montevideo. Ahora Montevideo y Canelones tienen cada uno su ficha, dibujada por una sola plantilla sobre un catalogo con fuente y fecha por dato, leido en la intendencia el 20/12/2026: como se calcula, cuotas y vencimientos, bonificaciones, donde se paga y donde se ve la deuda, multas donde la norma esta vigente. Lo que la intendencia no publica (calendario 2027 de Canelones, dias exactos de vencimiento en Montevideo, tabla de franjas de Canelones) se dice en un aviso y no se completa. Maldonado y Colonia quedan afuera: sus sitios oficiales no publican hoy lo necesario. Apuesta: una ficha por departamento entra por las consultas que nombran al departamento, donde la pagina nacional no aparece. Se mide como porcion de clics del sitio que traen las dos rutas a los 28 dias archivados del deploy; paginas nuevas, sin periodo previo."
+    },
+    {
+      "id": "lactancia-en-el-trabajo-guia-nueva",
+      "shippedOn": "2026-12-21",
+      "routes": [
+        "/guias/lactancia-en-el-trabajo-uruguay"
+      ],
+      "queries": [
+        "horario de lactancia uruguay",
+        "lactancia en el trabajo uruguay",
+        "pausas de lactancia uruguay",
+        "sala de lactancia ley 19530",
+        "cuanto tiempo de lactancia en el trabajo uruguay"
+      ],
+      "hypothesis": "Guia nueva. El sitio no tenia una sola mencion de las pausas para amamantar, de la sala de lactancia ni de la Ley 19.530 (grep sobre pages/ y utils/ el 21/12/2026): /licencia-por-maternidad-y-paternidad-uruguay termina en el medio horario de cuidados, que se corta a los 6 meses, y ahi dejaba a la madre que vuelve a trabajar amamantando. La pagina de resultados es de fichas institucionales (MTSS, MSP, ONSC, UNICEF) sin caja de respuesta ni calculadoras, cada una con un pedazo. La guia junta, leido hoy en IMPO, el MTSS y la ONSC: dos pausas de media hora o una de una hora por jornada computadas como trabajo efectivo y pagas por el empleador (Decreto 234/018 art. 10, MTSS), aparte del descanso intermedio; que son alternativa al medio horario del BPS; que la norma no fija edad limite y el MTSS las reconoce hasta los dos anios; el certificado medico para pedirlas; la sala obligatoria desde 20 mujeres o 50 empleados con sus requisitos y el espacio para locales mas chicos (Ley 19.530 arts. 2 y 4, Decreto 234/018 arts. 2 y 3); el regimen publico de jornada reducida a la mitad hasta 9 meses (Ley 19.121 art. 12); y la denuncia ante la Inspeccion del Trabajo o el MSP. Cifras fechadas en app/utils/lactanciaEnElTrabajo.ts con su test; el medio horario sale de app/utils/licenciaParental.ts. Entra al tema de trabajo y recibe un enlace de contexto desde /licencia-por-maternidad-y-paternidad-uruguay, en la seccion del medio horario. Se mide como pagina nueva: porcion de clics del sitio que trae la ruta a 28 dias archivados del deploy, sin el dia del deploy; sin historia previa, el antes es cero."
     }
   ]
 }

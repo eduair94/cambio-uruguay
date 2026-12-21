@@ -1245,6 +1245,7 @@ export const guideHubs: readonly GuideHub[] = [
       'despido-y-liquidacion-uruguay',
       'despido-por-embarazo-uruguay',
       'periodo-de-prueba-uruguay',
+      'lactancia-en-el-trabajo-uruguay',
       'trabajo-en-negro-uruguay',
       'acoso-laboral-uruguay',
       'como-funciona-el-irpf-uruguay',
