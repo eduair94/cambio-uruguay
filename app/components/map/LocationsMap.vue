@@ -254,6 +254,8 @@ const emit = defineEmits<{
    * framed the results" from "someone moved the map".
    */
   'view-change': [view: MapView]
+  /** A link of the site inside a popup was followed (the page can remember where it was). */
+  'popup-link': [href: string]
 }>()
 
 const config = useRuntimeConfig()
@@ -548,6 +550,7 @@ async function init() {
     props.center,
     props.zoom
   )
+  container.addEventListener('click', onPopupLink)
   map.on('click', (event: { originalEvent?: MouseEvent; latlng: { lat: number; lng: number } }) => {
     const target = event.originalEvent?.target
     // A cluster zoom, marker selection or map control must not dismiss the page's panel.
@@ -1112,6 +1115,23 @@ onMounted(init)
 watch(el, () => {
   if (el.value) init()
 })
+
+/**
+ * A link of the site inside a popup («Ver el local») is plain HTML, not a NuxtLink: it reloaded the
+ * whole page, and Back came to a map framed from scratch. It goes through the router instead.
+ * New tab, modifier keys and external links keep the browser's own behavior.
+ */
+function onPopupLink(event: MouseEvent) {
+  if (event.defaultPrevented || event.button !== 0) return
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  const link = (event.target as Element | null)?.closest?.('.leaflet-popup a[href]')
+  if (!(link instanceof HTMLAnchorElement) || link.target) return
+  const href = link.getAttribute('href') || ''
+  if (!href.startsWith('/') || href.startsWith('//')) return
+  event.preventDefault()
+  emit('popup-link', href)
+  void navigateTo(href)
+}
 onBeforeUnmount(() => {
   stopAfterEach?.()
   lifecycle++
@@ -1119,6 +1139,7 @@ onBeforeUnmount(() => {
   resizeObserver?.disconnect()
   resizeObserver = null
   window.removeEventListener('keydown', onKeydown)
+  el.value?.removeEventListener('click', onPopupLink)
   if (fullscreen.value) document.documentElement.classList.remove('locations-map-lock')
   if (map) {
     map.remove()
