@@ -3265,6 +3265,17 @@ html[data-cu-bankos-cards] .results-empty {
 .ranked-panel {
   border-color: rgba(var(--v-border-color), var(--v-border-opacity));
 }
+/* El fondo es el de la lista en todo el panel: el lugar reservado para la barra de scroll se veía
+   como una franja gris al costado. En el teléfono no hay barra propia ni lugar que reservar. */
+.ranked-panel,
+.ranked-panel > .ranked-panel__title {
+  background: rgb(var(--v-theme-surface));
+}
+@media (max-width: 959.98px) {
+  .ranked-panel:not(.ranked-panel--sheet) {
+    scrollbar-gutter: auto;
+  }
+}
 .card-picker {
   display: grid;
   gap: var(--cu-space-2);
@@ -3802,5 +3813,11 @@ html[data-cu-bankos-cards] .results-empty {
 .hint-alert :deep(.v-alert__append) {
   align-self: center;
   margin-inline-start: 8px;
+}
+/* En un teléfono el ícono le sacaba 40 px a la frase y la dejaba en cinco renglones. */
+@media (max-width: 599.98px) {
+  .hint-alert :deep(.v-alert__prepend) {
+    display: none;
+  }
 }
 </style>
