@@ -875,6 +875,20 @@ html[data-cu-consent] .cookie-consent:not(.v-dialog) {
 }
 
 /*
+ * Sin anuncios desde el primer cuadro. El HTML del borde lleva para todos las cajas reservadas de
+ * las unidades (.cu-ad) y las entradas que sólo ve quien recibe anuncios (.cu-ads-only: «Quitar
+ * anuncios», las bandas propias rotuladas como publicidad). A quien aportó se le sacaban recién
+ * al hidratar y la página entera se reacomodaba: el script del <head> (PREPAINT_ADFREE_SCRIPT en
+ * nuxt.config.ts) marca <html data-cu-adfree> antes de pintar y acá no se pintan. Nunca esconde
+ * un anuncio cargado: con la marca el cargador de AdSense no entra (utils/adFree.ts). La columna
+ * del riel la suelta layouts/default.vue con la misma marca.
+ */
+html[data-cu-adfree] .cu-ad,
+html[data-cu-adfree] .cu-ads-only {
+  display: none !important;
+}
+
+/*
  * Experimentos A/B (utils/abTests.ts, docs/analytics/AB_TESTS.md). El script del <head>
  * (PREPAINT_AB_SCRIPT) marca <html data-ab-<id>> antes de pintar; acá se elige el brazo. El HTML
  * del servidor lleva las dos cosas para todos: nada aparece ni desaparece después de pintar.

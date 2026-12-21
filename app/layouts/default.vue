@@ -878,6 +878,20 @@ useSchemaOrg([
   }
 }
 
+/* Quien navega sin anuncios (`<html data-cu-adfree>`, marcado antes de pintar: nuxt.config.ts →
+   PREPAINT_ADFREE_SCRIPT) no tiene riel: la columna no se parte ni un cuadro. El HTML del borde
+   llega con `--rail` para todos y la clase se va recién al hidratar; sin esto la columna de
+   lectura medía 900 px al pintar y 1.224 después, y todo lo que había en pantalla cambiaba de
+   ancho (CLS 0,13 por carga, medido el 21/12/2026). Las reglas de arriba no se tocan. */
+@media (min-width: 1280px) {
+  html[data-cu-adfree] .container_custom--rail {
+    display: block;
+  }
+  html[data-cu-adfree] .container_custom.container_custom--wide.container_custom--rail {
+    padding-inline-end: var(--frame-gutter);
+  }
+}
+
 /* Adentro del marco de un directorio (`--wide`, ver arriba). El <VContainer> de la página llena su
    columna: Vuetify lo topa en 1000/1400 y varias páginas le ponían 1120 o 1280 propios, así que la
    regla lleva `.container_custom` dos veces de especificidad para ganarles sin depender del orden.
@@ -933,6 +947,22 @@ useSchemaOrg([
       > .v-col:only-child {
       flex: 0 0 100%;
       max-width: 100%;
+    }
+    /* Sin anuncios no hay riel al lado: la columna centrada conserva su ancho de siempre desde
+       el primer cuadro (`revert-layer` = lo que decía Vuetify antes de esta capa). */
+    html[data-cu-adfree]
+      .container_custom--rail
+      > .v-container
+      > .v-row:is(.justify--center, .justify-center)
+      > .v-col:only-child,
+    html[data-cu-adfree]
+      .container_custom--rail
+      > :not(.v-container)
+      > .v-container
+      > .v-row:is(.justify--center, .justify-center)
+      > .v-col:only-child {
+      flex: revert-layer;
+      max-width: revert-layer;
     }
   }
 }

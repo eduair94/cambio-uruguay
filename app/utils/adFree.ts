@@ -373,6 +373,14 @@ export function sessionVerdict(s: {
 /** Remembered in localStorage so a page load can decide without waiting for the server. */
 export const AD_FREE_HINT_KEY = 'cu_adfree_v1'
 
+/**
+ * The mark on `<html>` that says "this viewer browses without ads", set before the first paint by
+ * the head script (nuxt.config.ts → PREPAINT_ADFREE_SCRIPT) from a donor's hint and kept in step
+ * by plugins/ad-free.client.ts. critical.css and the layout read it so the reserved ad boxes, the
+ * rail column and the «Quitar anuncios» entries (`.cu-ads-only`) are never painted for a donor.
+ */
+export const AD_FREE_PREPAINT_ATTR = 'data-cu-adfree'
+
 export interface AdFreeHint {
   uid: string
   until: string | null

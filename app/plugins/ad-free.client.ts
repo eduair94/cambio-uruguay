@@ -5,7 +5,7 @@
 // Only a browser with a session waits for the server (capped), and a donor's hint answers at once.
 // Ads already placed cannot be taken out (hiding them breaks AdSense's policy), so a visitor who
 // signs in mid-visit and turns out to be a donor gets one reload, and only if the loader ran.
-import { decideFromHint, isAdFreeActive } from '~/utils/adFree'
+import { AD_FREE_PREPAINT_ATTR, decideFromHint, isAdFreeActive } from '~/utils/adFree'
 import { readAdFreeHint, useAdFree, writeAdFreeHint } from '~/composables/useAdFree'
 import { resumeAdFreeAfterSignIn } from '~/composables/useAdFreeOffer'
 import { hasStoredFirebaseSession } from '~/services/firebaseLazy'
@@ -33,6 +33,19 @@ export default defineNuxtPlugin({
   setup() {
     const { viewer, refresh } = useAdFree()
     const store = useAuthStore()
+
+    // The pre-paint mark (nuxt.config.ts → PREPAINT_ADFREE_SCRIPT) follows the verdict: set for a
+    // donor, so the next client-side pages never paint the reserved boxes either, and removed when
+    // the server says the period ended (the hint was stale), which gives the units back.
+    // `unknown` leaves it as the script decided.
+    watch(
+      viewer,
+      status => {
+        if (status === 'unknown') return
+        document.documentElement.toggleAttribute(AD_FREE_PREPAINT_ATTR, status === 'free')
+      },
+      { immediate: true }
+    )
 
     async function settle(plan: ReturnType<typeof decideFromHint>) {
       const hasSession = await hasStoredFirebaseSession()
