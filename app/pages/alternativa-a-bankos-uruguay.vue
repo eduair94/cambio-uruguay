@@ -103,9 +103,10 @@
         </ul>
         <p class="mb-0">
           Lo honesto es esto: si querés que te avisen, instalá
-          <a href="https://bankos.uy" target="_blank" rel="noopener nofollow">Bankos</a>. Si querés
-          mirar el mapa ahora mismo desde la computadora, filtrar por el día de hoy o ver con datos
-          qué banco cubre más comercios, quedate acá. Las dos cosas se usan juntas.
+          <span translate="no"
+            ><a href="https://bankos.uy" target="_blank" rel="noopener nofollow">Bankos</a></span
+          >. Si querés mirar el mapa ahora mismo desde la computadora, filtrar por el día de hoy o
+          ver con datos qué banco cubre más comercios, quedate acá. Las dos cosas se usan juntas.
         </p>
       </v-card-text>
     </v-card>

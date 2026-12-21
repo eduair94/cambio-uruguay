@@ -15,6 +15,7 @@ import {
   htmlSegments,
   isEmbargoed,
   isTranslatable,
+  keepLeadingPunctuation,
   normalizeText,
   scanHtml,
   segmentKey,
@@ -140,6 +141,27 @@ describe('auto-translate: the HTML', () => {
     expect(result.html).toBe(page)
     expect(result.used).toEqual({})
     expect(result.translatedChars).toBe(0)
+  })
+
+  it('puts back the punctuation a sentence cut by a link started with', () => {
+    // /pt/descuentos-con-tarjeta-uruguay read "TenguiVocê pode adicionar…" (2026-12-21).
+    const page =
+      '<p>Los datos son de las apps <a translate="no">Bankos</a> y <a translate="no">Tengui</a>; podés agregar todas</p>'
+    const map = memory({
+      'Los datos son de las apps': 'Os dados são dos apps',
+      '; podés agregar todas': 'Você pode adicionar todas',
+    })
+    const result = translateHtml(page, map)
+    expect(result.html).toContain('>Bankos</a>')
+    expect(result.html).toContain('>Tengui</a>; Você pode adicionar todas</p>')
+    expect(translateSegment('; podés agregar todas', map)).toBe('; Você pode adicionar todas')
+  })
+
+  it('keeps a translation that already has the mark, and leaves other segments alone', () => {
+    expect(keepLeadingPunctuation(', y más', ', and more')).toBe(', and more')
+    expect(keepLeadingPunctuation('. Seguí', 'Keep going')).toBe('. Keep going')
+    expect(keepLeadingPunctuation('Hola', 'Hello')).toBe('Hello')
+    expect(keepLeadingPunctuation('¿Qué?', 'What?')).toBe('What?')
   })
 
   it('never reads a piece of a tag as text', () => {

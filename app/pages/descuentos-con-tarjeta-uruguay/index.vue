@@ -4,9 +4,11 @@
     <p class="text-body-2 text-medium-emphasis mb-3" style="max-width: 70ch">
       Elegí tus tarjetas y mirá en el mapa qué comercios tienen descuento con cada una — Itaú, BROU,
       Santander, BBVA, Scotiabank, OCA, Prex, Mercado Pago, ANDA y Club El País. Los datos son de
-      las apps <a href="https://bankos.uy" target="_blank" rel="noopener nofollow">Bankos</a> y
-      <a href="https://tengui.app" target="_blank" rel="noopener nofollow">Tengui</a>; podés agregar
-      todas las tarjetas que quieras y se combinan en un solo mapa.
+      las apps
+      <a href="https://bankos.uy" target="_blank" rel="noopener nofollow" translate="no">Bankos</a>
+      y
+      <a href="https://tengui.app" target="_blank" rel="noopener nofollow" translate="no">Tengui</a
+      >; podés agregar todas las tarjetas que quieras y se combinan en un solo mapa.
     </p>
     <!-- La respuesta a "¿qué tarjeta tiene más descuentos?" antes del mapa, contada de la lectura
          del catálogo que esta página ya pide en el servidor (utils/bankosHub.ts). Sólo un ancla
