@@ -1153,7 +1153,7 @@ import {
   type BankTermsResponse,
 } from '~/utils/bankosTerms'
 import { inGeoBox, type GeoBox, type MapView } from '~/utils/mapFit'
-import { formatUYU } from '~/utils/format'
+import { formatSiteDateTime, formatUYU } from '~/utils/format'
 import {
   mercadoPagoDaysLeft,
   mercadoPagoPromoFor,
@@ -2866,15 +2866,14 @@ function popupFor(b: any): string {
 
 function formatDate(iso: string): string {
   try {
-    return new Intl.DateTimeFormat('es-UY', {
-      hourCycle: 'h23',
-      timeZone: siteTimeZone(iso),
-      // «21 de diciembre a las 03:49»: con día de dos cifras y mes corto salía «21-dic., 03:49».
+    // «21 de diciembre, 03:49»: con día de dos cifras y mes corto salía «21-dic., 03:49». Mes
+    // largo y hora van en dos llamadas (formatSiteDateTime): en una, el conector cambia entre el
+    // ICU del servidor y el del navegador y la hidratación no coincide.
+    return formatSiteDateTime(iso, 'es-UY', {
       day: 'numeric',
       month: 'long',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(new Date(iso))
+      timeZone: siteTimeZone(iso),
+    })
   } catch {
     return iso
   }
