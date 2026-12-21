@@ -80,3 +80,31 @@ export const dueErrand = (files, day) =>
     .filter((file) => /^\d{4}-\d{2}-\d{2}-[\w-]+\.md$/.test(file) && file.slice(0, 10) <= day)
     .sort()
     .at(0);
+
+/** Cómo terminó la verificación de una página contra su fuente oficial (prompt.md, «Pasada de verificación»). */
+export const VERIFIED_RESULTS = ["ok", "corregida", "aviso", "sin-fuente"];
+
+/** Lo que el agente anotó de las páginas que verificó hoy. Un archivo roto no frena la entrega: no anota nada. */
+export function parseVerified(text, day) {
+  let list;
+  try {
+    list = JSON.parse(text.trim());
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter((entry) => typeof entry?.route === "string" && /^\/\S*$/.test(entry.route) && VERIFIED_RESULTS.includes(entry.result))
+    .slice(0, 10)
+    .map((entry) => ({ day, route: entry.route, result: entry.result, ...(typeof entry.note === "string" && entry.note.trim() && { note: entry.note.trim().slice(0, 300) }) }));
+}
+
+/** Una línea por página con su última verificación, la más vieja arriba: lo de arriba es lo que toca mirar. */
+export function verifiedDigest(history) {
+  const last = new Map();
+  for (const entry of history.split("\n").filter(Boolean).map((line) => JSON.parse(line))) last.set(entry.route, entry);
+  return [...last.values()]
+    .sort((a, b) => a.day.localeCompare(b.day) || a.route.localeCompare(b.route))
+    .map((entry) => `${entry.day} ${entry.route} ${entry.result}${entry.note ? ` — ${entry.note}` : ""}`)
+    .join("\n");
+}

@@ -28,3 +28,13 @@ export function branchFor(mode: string, day: string): string;
 export const MODES: string[];
 export function missingModes(history: string, day: string): string[];
 export function dueErrand(files: string[], day: string): string | undefined;
+
+export interface Verified {
+  day: string;
+  route: string;
+  result: string;
+  note?: string;
+}
+export const VERIFIED_RESULTS: string[];
+export function parseVerified(text: string, day: string): Verified[];
+export function verifiedDigest(history: string): string;

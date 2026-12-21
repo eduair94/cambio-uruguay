@@ -69,6 +69,18 @@ desde ese día, la corrida `mejora` lo hace en vez de elegir, de a uno por día,
 
 No hace nada si no hay nada que valga la pena: un PR de relleno ensucia el libro de cambios.
 
+**Pasada de verificación** (desde el 20/12/2026). Cada corrida `mejora` compara dos páginas ya publicadas
+con su fuente oficial, leída ese día: las que publicó una corrida en el último mes primero, después las
+que llevan una cifra atada al año y las de más visitas. Un dato mal o vencido se corrige con su test. Si
+dos fuentes oficiales no coinciden, se busca la norma que desempata y se cita en la página; si no la hay,
+se publican las dos versiones con `SourceDiscrepancyAlert` (`app/utils/sourceDiscrepancy.ts`), nunca una
+elegida en silencio. También revisa las etiquetas de menú traducidas de las páginas que creó una corrida,
+contra la de una página hermana en cada idioma. Nació de una revisión a mano de cuatro páginas: la sede
+de una oficina con dos direcciones oficiales, una pregunta que dos páginas de un ministerio contestan
+distinto y nueve etiquetas traducidas con otro sustantivo que su hermana. El agente anota lo que miró en
+`contexto/verificadas.json`; `entregar` lo pasa a `verificadas.jsonl` (haya PR o no) y `preparar` deja
+el resumen en `contexto/verificadas.txt`, la página verificada hace más tiempo arriba: así rota.
+
 ## Instalación y operación
 
 ```powershell
@@ -82,7 +94,7 @@ script, en `logs\` del mini PC. En el mini PC no hay que abrir nada: no necesita
 
 Todo vive en `C:\Servidor\Agentes`: `cambio-uruguay\` (clon propio), `bin\` (la copia del script que corre;
 `preparar` la renueva desde `main`, así que un cambio mergeado se aplica en la corrida siguiente), `cli\` (el
-MCP del navegador), `contexto\`, `logs\`, `estado.json`, `corridas.jsonl` y `agente.env`, legible sólo por
+MCP del navegador), `contexto\`, `logs\`, `estado.json`, `corridas.jsonl`, `verificadas.jsonl` y `agente.env`, legible sólo por
 su usuario:
 
 | variable | qué es |
