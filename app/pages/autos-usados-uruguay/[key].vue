@@ -260,6 +260,7 @@
                 :brand-slug="car.brandSlug"
                 :model-slug="car.marketSlug"
                 :year="car.year"
+                @available="partsForSale = $event"
               />
               <CarsConsumption
                 v-if="hasConsumption"
@@ -504,11 +505,12 @@ const hasConsumption = computed(
       unit: 'distance',
     })
 )
+const partsForSale = ref(false)
 /** «Seguridad, consumo y medidas», nombrando sólo los bloques que hay. */
 const figuresTitle = computed(() => {
   const parts = [
     car.value?.safety ? 'seguridad' : null,
-    car.value?.parts ? 'repuestos' : null,
+    car.value?.parts || partsForSale.value ? 'repuestos' : null,
     hasConsumption.value ? 'consumo' : null,
     car.value?.dimensions ? 'medidas' : null,
   ].filter((part): part is string => !!part)
