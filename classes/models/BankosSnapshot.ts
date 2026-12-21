@@ -10,6 +10,9 @@ export interface BankosSnapshotDoc {
   generatedAt: Date;
   banks: string[];
   counts: { brands: number; locations: number; banksWithDiscounts: number };
+  /** Huella del contenido (classes/bankos/store.ts) y cuándo cambió por última vez. */
+  contentHash?: string;
+  changedAt?: Date;
   data: unknown; // { brands, locations, bankBrands, brandLocations }
 }
 
@@ -19,6 +22,8 @@ const BankosSnapshotSchema = new Schema(
     generatedAt: { type: Date, required: true },
     banks: { type: [String], default: [] },
     counts: { type: Schema.Types.Mixed, default: {} },
+    contentHash: { type: String, default: null },
+    changedAt: { type: Date, default: null },
     data: { type: Schema.Types.Mixed, default: {} },
   },
   { timestamps: true }

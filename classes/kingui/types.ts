@@ -103,6 +103,12 @@ export interface KinguiCrossResult extends KinguiCatalog {
   stats: KinguiCrossStats;
 }
 
+/** `ETag` de los dos archivos de Tengui: con eso se sabe si publicó algo sin bajarlos. */
+export interface KinguiEtags {
+  compact: string;
+  native: string;
+}
+
 export interface KinguiSnapshot {
   key: "latest";
   generatedAt: string;
@@ -112,5 +118,9 @@ export interface KinguiSnapshot {
   verification?: OfficialVerificationStats;
   /** Lo resuelto de las páginas oficiales, para no volver a pedirlo mañana (sync_kingui.ts). */
   officialCache?: OfficialCache;
+  /** De los archivos con que se armó este snapshot. */
+  etags?: KinguiEtags;
+  /** Última vez que se miró si había algo nuevo, lo hubiera o no (classes/discountsync/). */
+  checkedAt?: string;
   data: KinguiCrossResult;
 }

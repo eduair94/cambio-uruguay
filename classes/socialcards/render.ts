@@ -9,9 +9,8 @@
 // digits, and these cards carry the dollar of the day. The model only ever draws the picture.
 import fs from "fs";
 import path from "path";
-import { createRequire } from "module";
 import satori from "satori";
-import { initWasm, Resvg } from "@resvg/resvg-wasm";
+import { initResvg, Resvg } from "../media/resvg";
 import { cardTitle, type SocialCard } from "./card";
 
 export const CARD_WIDTH = 1200;
@@ -48,8 +47,7 @@ function init(): Promise<void> {
         { name: "Open Sans", data: read("open-sans-latin-400-normal.woff"), weight: 400, style: "normal" },
         { name: "Open Sans", data: read("open-sans-latin-700-normal.woff"), weight: 700, style: "normal" },
       ];
-      const req = createRequire(__filename);
-      await initWasm(fs.readFileSync(req.resolve("@resvg/resvg-wasm/index_bg.wasm")));
+      await initResvg();
     })().catch((error) => {
       ready = null;
       throw error;

@@ -5,42 +5,49 @@ logo, la fila dibuja el ícono del rubro, que es el mismo que usa su pin.
 
 ## De dónde sale
 
-El job `currency-bankos-logos` (`sync_bankos_logos.ts`, todos los días a las 02:57 UTC) prueba
-tres fuentes en orden y se queda con la primera imagen que pasa el filtro:
+El job `currency-bankos-logos` (`sync_bankos_logos.ts`, 02:57 y 14:57 UTC, y al desplegar un cambio
+suyo) recorre **todas** las marcas, sin tope, en dos pasadas.
 
-1. **Instagram**, leído por la API de Instagram del dueño (`igapi.checkleaked.com`), con la foto de
-   perfil en alta resolución. Las cuentas salen de lo que `currency-bankos-brands` ya verificó, del
-   Instagram que publica Tengui y del que trae Bankos. Si la marca no tiene ninguna, se busca por
-   nombre. Esa búsqueda tiene un presupuesto propio por corrida y sólo cubre marcas con locales.
-   Acepta una cuenta pública que cumpla dos condiciones:
-   - su nombre es exactamente el de la marca, o su usuario es la marca más un sufijo conocido
-     (`uy`, `oficial`, `montevideo`…);
-   - dice que es de Uruguay: el país de la cuenta, `uy` en el usuario, un lugar uruguayo o `+598`
-     en la bio, o un sitio `.uy`.
+**Primera pasada: lo que ya se sabe** (10 marcas a la vez, minutos). Se queda con la primera imagen
+que pasa el filtro:
 
-   Hace falta porque «ola poke» devuelve unas veinte cuentas de otros países. La foto vacía de
-   Instagram (la que dice «anonymous_profile_pic») no cuenta.
-2. **El sitio oficial**: el `logo` del JSON-LD del negocio o, si no hay, el ícono más grande que la
-   página declara (`apple-touch-icon` o un `icon` de 96 px o más). Nunca un SVG ni el favicon
-   chico. El sitio sale de la misma verificación, o del que publica Tengui si el dominio nombra a la
-   marca. Las redes sociales y los agregadores no cuentan como sitio.
-3. **El logo de Tengui**, que es el último recurso.
+1. **Instagram**, la foto de perfil de la cuenta que `currency-bankos-brands` verificó, la que
+   publica Tengui o la que trae Bankos. Se lee por la API de Instagram del dueño.
+2. **El sitio oficial**: el `logo` del JSON-LD, el del encabezado de la página, el ícono más grande
+   que declara o el de su `manifest`. Las redes y los agregadores no cuentan como sitio.
+3. **El logo de Tengui**.
+4. **El sitio que se llamaría como la marca** (`<nombre>.com.uy`, `<nombre>.uy`), sólo si no hay
+   nada de lo anterior. Un modelo (`judge.ts`) compara el título y la descripción del sitio con el
+   rubro y la dirección del comercio, y si duda no se usa. Medido el 21/12/2026 sobre 395 marcas sin
+   ninguna fuente: 25 logos en 48 s.
 
-Una imagen se acepta si es JPEG, PNG o WebP, pesa entre 300 B y 2 MB, mide al menos 64 px de lado
-y no es una franja (proporción de 3:1 o más). La elegida se **copia** al bucket propio
-(`fotos.cambio-uruguay.com/logos/<carpeta>/<sha1>.<ext>`, nombre por contenido). Nunca se enlaza
-la de Tengui: cada visita gastaría la cuota de su autor.
+**Segunda pasada: buscar por nombre en Instagram** (4 a la vez). Es para las que siguen sin logo.
+La cuenta tiene que decir que es de Uruguay y el modelo tiene que confirmar que es el comercio:
+«ola poke» devuelve unas veinte cuentas de otros países. La API tarda 45–55 s por búsqueda y 7–20 s
+por perfil, así que son horas: cada marca se guarda apenas se resuelve y, si el cron corta la
+corrida, la siguiente sigue con las que quedaron (`pendingSearch`). Ocho fallas seguidas la pausan
+diez minutos.
+
+Un comercio chico sin Instagram ni sitio se queda con el ícono del rubro. Es lo esperado.
+
+Una imagen se acepta si es JPEG, PNG, WebP o SVG, pesa entre 300 B y 2 MB y mide al menos 64 px de
+lado. Un SVG, un logo apaisado o uno con fondo transparente se dibuja centrado en un cuadrado de
+256 px (`raster.ts`): sobre blanco, o sobre la tinta del sitio si el logo es claro, así se ve igual
+en los dos temas. Un SVG con letras sin trazar (`<text>`) se descarta, porque el dibujo sale sin
+ellas. La imagen elegida se **copia** al bucket propio
+(`fotos.cambio-uruguay.com/logos/<carpeta>/<sha1>.<ext>`, nombre por contenido). Nunca se enlaza la
+de Tengui: cada visita gastaría la cuota de su autor.
 
 ## Cuándo se relee
 
 - Logo encontrado: a los 90 días.
 - Marca sin logo: a los 30 días.
-- Error: al día, a los 3 días y a los 14 días. Un error nunca borra un logo bueno.
+- Error: al día, a los 3 días y a los 14 días. Ni un error ni un «no encontré» borran un logo bueno.
 
 Una marca vuelve antes a la cola si cambiaron sus fuentes: el nombre, las cuentas, los sitios o el
 logo de Tengui (`inputs`). También vuelve si se salteó Instagram por falta de clave y la clave ya
-existe. Cada corrida procesa 300 marcas en 25 minutos como máximo, y guarda cada una apenas la
-resuelve.
+existe. Cuando el job aprende a buscar mejor se sube `LOGO_METHOD` (`types.ts`) y se vuelve a mirar
+lo que se buscó con el método anterior.
 
 ## La clave de Instagram
 

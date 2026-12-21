@@ -4,10 +4,18 @@
 // el job no usa Instagram y lo anota, para volver cuando la haya.
 import fs from "fs";
 import path from "path";
-import { compactText, normalizeText } from "../bankosbrands/text";
+import { brandTokens, compactText, mentionsBrand, normalizeText } from "../bankosbrands/text";
 
 export const IGAPI_BASE = "https://igapi.checkleaked.com";
-const TIMEOUT_MS = 25_000;
+/** Medido el 21/12/2026: ~2,6 s por lectura con la pila libre y hasta 55 s con la pila cargada. */
+const TIMEOUT_MS = 90_000;
+/** Lecturas a la vez: más no rinde más (la pila de cuentas la comparten otros proyectos). */
+const CONCURRENCY = 2;
+/** Tantas fallas seguidas = la API está caída: se la deja descansar… */
+export const BREAKER_FAILURES = 8;
+const PAUSE_MS = 10 * 60 * 1000;
+/** …hasta tantas veces por corrida; después la corrida sigue sin Instagram. */
+export const MAX_PAUSES = 6;
 
 /** Lo que el job usa de un perfil. */
 export interface InstagramProfile {
@@ -112,6 +120,59 @@ const URUGUAY_IN_HANDLE = /(^|[._])(uy|uru|uruguay|mvd)([._]|$)|uruguay|montevid
 const URUGUAY_IN_TEXT =
   /\b(uruguay|uruguaya|uruguayo|montevideo|punta del este|piriapolis|atlantida|jose ignacio|colonia del sacramento|paysandu|tacuarembo|canelones|ciudad de la costa|pocitos|punta carretas|maldonado uy)\b|\+ ?598|\.uy\b/;
 
+/** La API caída, o cortada por fallas seguidas. No es una falla de la marca. */
+export class InstagramUnavailable extends Error {}
+
+/**
+ * El cliente con a lo sumo `concurrency` lecturas a la vez, y un corte: tras {@link BREAKER_FAILURES}
+ * fallas seguidas espera diez minutos antes de la próxima, y tras {@link MAX_PAUSES} esperas tira
+ * {@link InstagramUnavailable} sin llamar, para no quemar horas de tiempos agotados.
+ */
+export function gatedInstagram(
+  client: InstagramClient,
+  concurrency = CONCURRENCY,
+  sleep: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+): InstagramClient & { calls(): number } {
+  let running = 0;
+  let calls = 0;
+  let failuresInARow = 0;
+  let pauses = 0;
+  let resting: Promise<void> | null = null;
+  const waiting: Array<() => void> = [];
+  const gate = async <T>(call: () => Promise<T>): Promise<T> => {
+    if (running >= concurrency) await new Promise<void>((resolve) => waiting.push(resolve));
+    else running++;
+    try {
+      if (failuresInARow >= BREAKER_FAILURES && !resting) {
+        if (pauses >= MAX_PAUSES) throw new InstagramUnavailable("Instagram cortado por fallas seguidas");
+        pauses++;
+        resting = sleep(PAUSE_MS).then(() => {
+          failuresInARow = 0;
+          resting = null;
+        });
+      }
+      if (resting) await resting;
+      calls++;
+      const value = await call();
+      failuresInARow = 0;
+      return value;
+    } catch (error) {
+      if (!(error instanceof InstagramUnavailable)) failuresInARow++;
+      throw error;
+    } finally {
+      // El turno pasa directo al que espera; si no hay nadie, se libera.
+      const next = waiting.shift();
+      if (next) next();
+      else running--;
+    }
+  };
+  return {
+    profile: (username) => gate(() => client.profile(username)),
+    search: (query) => gate(() => client.search(query)),
+    calls: () => calls,
+  };
+}
+
 /** ¿El nombre de la cuenta es el de la marca? Entero, sin contar mayúsculas, tildes ni signos. */
 export function hitMatchesBrand(hit: Pick<InstagramHit, "username" | "fullName">, brandName: string): boolean {
   const brand = compactText(brandName);
@@ -138,17 +199,24 @@ export function profileSaysUruguay(profile: Pick<InstagramProfile, "username" | 
 /** Cuántos perfiles de candidatos se leen por búsqueda, a lo sumo. */
 export const SEARCH_PROFILES_MAX = 3;
 
-/** Los candidatos de una búsqueda que vale la pena leer: nombre entero, públicos, los «uy» primero. */
-export function searchCandidates(hits: InstagramHit[], brandName: string): InstagramHit[] {
+/**
+ * Los candidatos «parecidos»: el nombre de la cuenta nombra a la marca con algo más alrededor
+ * («Kroser Ferretería», `benoit_audifonos.uy`). Nunca valen solos: los lee el juez (judge.ts).
+ */
+export function looseCandidates(hits: InstagramHit[], brandName: string, max = SEARCH_PROFILES_MAX): InstagramHit[] {
+  const brand = compactText(brandName);
+  if (brand.length < 3) return [];
+  const tokens = brandTokens(brandName);
+  const similar = (hit: InstagramHit): boolean => {
+    const user = hit.username.replace(/[._]/g, "");
+    if (brand.length >= 5 && user.includes(brand)) return true;
+    if (mentionsBrand(hit.fullName, brandName)) return true;
+    return tokens.length >= 2 && tokens.every((token) => user.includes(token));
+  };
+  const score = (hit: InstagramHit): number =>
+    Number(URUGUAY_IN_HANDLE.test(hit.username) || URUGUAY_IN_TEXT.test(` ${normalizeText(hit.fullName)} `)) * 2 + Number(hitMatchesBrand(hit, brandName));
   return hits
-    .filter((hit) => !hit.isPrivate && hitMatchesBrand(hit, brandName))
-    .sort((a, b) => Number(URUGUAY_IN_HANDLE.test(b.username)) - Number(URUGUAY_IN_HANDLE.test(a.username)))
-    .slice(0, SEARCH_PROFILES_MAX);
-}
-
-/** De los perfiles leídos, el uruguayo; con más de uno, el de más seguidores. Null si ninguno. */
-export function pickUruguayan(profiles: InstagramProfile[]): InstagramProfile | null {
-  const local = profiles.filter((profile) => !profile.isPrivate && profileSaysUruguay(profile));
-  if (!local.length) return null;
-  return local.sort((a, b) => b.followerCount - a.followerCount)[0]!;
+    .filter((hit) => !hit.isPrivate && similar(hit))
+    .sort((a, b) => score(b) - score(a))
+    .slice(0, max);
 }

@@ -5,10 +5,30 @@ análisis por banco) leen UN catálogo que junta dos fuentes:
 
 | fuente | cómo llega | quién la escribe |
 |---|---|---|
-| **Bankos** | API viva, memoizada 30 min por proceso; si falla, el respaldo `bankossnapshots` | `currency-bankos` |
-| **Tengui** (`com.favageek.descuentos`) | sólo de Mongo: `kinguisnapshots/latest` | `currency-kingui` (diario) |
+| **Bankos** | API viva, memoizada 30 min por proceso; si falla, el respaldo `bankossnapshots` | `currency-bankos` (diario) y `currency-discounts-refresh` |
+| **Tengui** (`com.favageek.descuentos`) | sólo de Mongo: `kinguisnapshots/latest` | `currency-kingui` (diario) y `currency-discounts-refresh` |
 
 El app **nunca** le pide nada a Tengui por pedido: lee el snapshot que el job ya cruzó con Bankos.
+
+## Cada cuánto se actualiza
+
+Las corridas diarias (08:33, 08:37 y 08:41 UTC) rehacen todo. Entre ellas, `currency-discounts-refresh`
+(`sync_discounts_refresh.ts`, cada dos horas) mira si algo cambió y rehace sólo eso:
+
+| qué | cómo se mira | cuándo se rehace |
+|---|---|---|
+| Bankos | un pedido; se compara la huella del contenido (`contentHash`) | siempre que conteste |
+| Tengui | dos `HEAD` con `If-None-Match` (los `ETag` de la última lectura, en `etags`) | en el acto si publicó otra versión |
+| páginas oficiales de los emisores (~680, de a una por segundo y por sitio) | no se puede saber sin leerlas | con cada cruce nuevo y, si no hubo ninguno, a las 11 h |
+| topes y vigencias | una página por banco | a las 11 h |
+
+Un cambio sólo de Bankos espera a que el cruce tenga cuatro horas: el sitio ya lo sirve en vivo.
+Las reglas son puras y están en `classes/discountsync/plan.ts`. Cada paso falla por separado y deja
+lo publicado como estaba. Si ningún emisor contesta, la corrida no publica un cruce sin contrastar.
+`kinguisnapshots.checkedAt` es la última vez que se miró, hubiera cambios o no; `generatedAt`, la
+última que se rehízo.
+
+El app guarda cada catálogo 30 min en memoria: un cambio se ve, a lo sumo, media hora después.
 
 ## Dónde vive
 

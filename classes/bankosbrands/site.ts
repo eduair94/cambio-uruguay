@@ -9,8 +9,8 @@
 //   absolutas https del mismo sitio o de su CDN declarada en sus propias etiquetas.
 // - Si ni el dominio ni el título de la página nombran a la marca, el sitio se descarta entero
 //   (website e imágenes): con eso un comercio homónimo de otro país no presta sus fotos.
-// - Los LOGOS (JSON-LD `logo`, apple-touch-icon, íconos declarados de 96 px o más) se devuelven
-//   aparte: los copia `currency-bankos-logos` (classes/bankoslogos/), no se enlazan.
+// - Los LOGOS (JSON-LD `logo`, apple-touch-icon, íconos declarados de 96 px o más, el logo del
+//   encabezado y, al final, un SVG) se devuelven aparte: los copia `currency-bankos-logos` (classes/bankoslogos/), no se enlazan.
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { cleanProse, capText, hostOf, mentionsBrand } from "./text";
@@ -63,8 +63,58 @@ export interface SiteMeta {
   description: string | null;
   address: string | null;
   instagram: string[];
-  /** Candidatos a logo, del más confiable al menos: JSON-LD, apple-touch-icon, ícono grande. */
+  /** Candidatos a logo, del más confiable al menos: JSON-LD, ícono grande, encabezado, SVG. */
   logos: string[];
+  /** El `manifest` declarado: ahí suele estar el ícono de 192 px que la página no nombra. */
+  manifest: string | null;
+}
+
+/** Los medios de pago y los sellos también dicen «logo» en su clase o en su archivo. */
+const NOT_THE_BRAND = /visa|master-?card|\boca\b|amex|american-?express|mercado-?pago|abitab|red-?pagos|paypal|creditel|cabal|diners|payment|pago|whatsapp|facebook|instagram|google|footer|partner|sello|cucarda|agesic|placeholder|loading|spinner/i;
+const MAX_HEADER_LOGOS = 2;
+const MAX_LOGOS = 6;
+
+/** El logo dibujado en el encabezado: la imagen que enlaza a la portada o la que se llama «logo». */
+function headerLogos($: cheerio.CheerioAPI, pageUrl: string): string[] {
+  const found: string[] = [];
+  const selector =
+    'header img, nav img, [role="banner"] img, a[href="/"] img, a[rel="home"] img, img[class*="logo" i], img[id*="logo" i], img[alt*="logo" i], [class*="logo" i] img';
+  $(selector).each((_, el) => {
+    if (found.length >= MAX_HEADER_LOGOS) return false;
+    const node = $(el);
+    if (node.closest("footer").length) return;
+    const src = node.attr("data-src") || node.attr("data-lazy-src") || node.attr("src") || (node.attr("srcset") || "").trim().split(/[\s,]+/)[0] || "";
+    const parent = node.closest("a");
+    const isHome = parent.attr("rel") === "home" || (parent.length > 0 && isHomeLink(parent.attr("href") || "", pageUrl));
+    const label = `${node.attr("class") || ""} ${node.attr("id") || ""} ${node.attr("alt") || ""} ${src} ${node.parent().attr("class") || ""}`;
+    if (NOT_THE_BRAND.test(label) || !(isHome || /logo/i.test(label))) return;
+    const url = absoluteHttps(src, pageUrl);
+    if (url && !found.includes(url)) found.push(url);
+  });
+  return found;
+}
+
+function isHomeLink(href: string, pageUrl: string): boolean {
+  try {
+    const target = new URL(href, pageUrl);
+    return href !== "" && !href.startsWith("#") && target.origin === new URL(pageUrl).origin && target.pathname === "/";
+  } catch {
+    return false;
+  }
+}
+
+/** El ícono más grande de un `manifest` (webmanifest), o null. */
+export function manifestIcon(json: string, manifestUrl: string): string | null {
+  try {
+    const icons = (JSON.parse(json) as { icons?: Array<{ src?: string; sizes?: string }> }).icons;
+    const best = (Array.isArray(icons) ? icons : [])
+      .map((icon) => ({ url: absoluteHttps(String(icon?.src || ""), manifestUrl), size: declaredSize(icon?.sizes) }))
+      .filter((icon) => icon.url && icon.size >= MIN_ICON_SIZE)
+      .sort((a, b) => b.size - a.size)[0];
+    return best?.url ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /** El lado mayor de `sizes="180x180"` (0 si no lo declara o es "any"). */
@@ -76,6 +126,7 @@ function declaredSize(sizes: string | undefined): number {
   return best;
 }
 
+const SVG_URL = /\.svg(\?|$)/i;
 /** Un ícono declarado chico (un favicon de 16 o 32 px) no sirve de logo. */
 const MIN_ICON_SIZE = 96;
 
@@ -195,21 +246,33 @@ export function readSiteMeta(html: string, pageUrl: string): SiteMeta {
   }
 
   const icons: Array<{ url: string; size: number; touch: boolean }> = [];
+  const vectors: string[] = [];
   $("link[rel][href]").each((_, el) => {
     const rel = ($(el).attr("rel") || "").toLowerCase().split(/\s+/);
     const touch = rel.some((r) => r.startsWith("apple-touch-icon"));
     if (!touch && !rel.includes("icon")) return;
     const url = absoluteHttps($(el).attr("href") || "", pageUrl);
-    if (!url || /\.svg(\?|$)/i.test(url)) return;
+    if (!url) return;
+    if (SVG_URL.test(url)) {
+      if (rel.includes("icon")) vectors.push(url);
+      return;
+    }
     const size = declaredSize($(el).attr("sizes"));
     // Un apple-touch-icon sin tamaño mide 180 px por convención; un ícono sin tamaño, no se sabe.
     if (touch || size >= MIN_ICON_SIZE) icons.push({ url, size: size || (touch ? 180 : 0), touch });
   });
   icons.sort((a, b) => b.size - a.size || Number(b.touch) - Number(a.touch));
+  const declared = businesses.flatMap((node) => imageUrls(node.logo));
   const logos: string[] = [];
-  for (const raw of [...businesses.flatMap((node) => imageUrls(node.logo)), ...icons.map((icon) => icon.url)]) {
+  for (const raw of [
+    ...declared.filter((url) => !SVG_URL.test(url)),
+    ...icons.map((icon) => icon.url),
+    ...declared.filter((url) => SVG_URL.test(url)),
+    ...headerLogos($, pageUrl),
+    ...vectors,
+  ]) {
     const url = absoluteHttps(raw, pageUrl);
-    if (url && !/\.svg(\?|$)/i.test(url) && !logos.includes(url)) logos.push(url);
+    if (url && !logos.includes(url)) logos.push(url);
   }
 
   return {
@@ -219,7 +282,8 @@ export function readSiteMeta(html: string, pageUrl: string): SiteMeta {
     description,
     address: address ? capText(address, 200) : null,
     instagram: [...instagram],
-    logos: logos.slice(0, 4),
+    logos: logos.slice(0, MAX_LOGOS),
+    manifest: absoluteHttps($('link[rel="manifest"]').first().attr("href") || "", pageUrl),
   };
 }
 
@@ -283,6 +347,12 @@ export async function readOfficialSite(website: string, brandName: string, domai
 
   const meta = readSiteMeta(page.body, page.finalUrl || `${origin}/`);
   if (!domainMatches && !pageMatchesBrand(meta, brandName)) return null;
+
+  if (!meta.logos.length && meta.manifest) {
+    const manifest = await fetcher(meta.manifest);
+    const icon = manifest && manifest.status === 200 ? manifestIcon(manifest.body, meta.manifest) : null;
+    if (icon) meta.logos.push(icon);
+  }
 
   const sourceName = meta.siteName && meta.siteName.length <= 60 ? meta.siteName : host;
   const sourceUrl = page.finalUrl || `${origin}/`;

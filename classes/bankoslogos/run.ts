@@ -1,8 +1,12 @@
-// La corrida: qué marcas tocan hoy y en qué orden, con topes. Cada marca se guarda apenas se
-// resuelve, así un corte a mitad de camino no pierde lo hecho.
+// La corrida: qué marcas tocan hoy y en qué orden, varias a la vez y sin tope de cantidad. Cada
+// marca se guarda apenas se resuelve: si el cron corta la corrida, la próxima sigue donde quedó.
+//
+// Dos pasadas. Primero lo barato para TODAS (sus fuentes conocidas y el sitio adivinado), con muchos
+// trabajadores; recién después la búsqueda en Instagram, que atiende de a una cada ~2,6 s y es la
+// que marca la duración. Así lo que se puede resolver en minutos no espera detrás de horas de cola.
 import { inputsKey } from "./candidates";
-import { resolveLogo, type ResolveDeps, type ResolveResult } from "./resolve";
-import type { BrandLogoRecord, LogoInput } from "./types";
+import { resolveBySearch, resolveKnown, searchable, type ResolveDeps, type ResolveResult } from "./resolve";
+import { LOGO_METHOD, type BrandLogoRecord, type LogoInput } from "./types";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Un logo encontrado se relee a los 90 días (una marca cambia de logo, no de semana). */
@@ -12,28 +16,18 @@ export const LOGO_NONE_DAYS = 30;
 /** Una falla (red, la API caída) espera 1, 3 y después 14 días. */
 export const LOGO_ERROR_DAYS = [1, 3, 14] as const;
 
-export interface RunCaps {
-  /** Marcas por corrida. */
-  maxBrands: number;
-  /** Llamadas a la API de Instagram por corrida (la pila de cuentas la comparten otros proyectos). */
-  instagramCalls: number;
-  /** Búsquedas por nombre por corrida (cada una, hasta 1 + 3 llamadas). */
-  searches: number;
-  /** Reloj de pared, en ms. */
-  timeLimitMs: number;
-}
-
-export const DEFAULT_CAPS: RunCaps = {
-  maxBrands: 300,
-  instagramCalls: 250,
-  searches: 40,
-  timeLimitMs: 25 * 60 * 1000,
-};
+/** Marcas a la vez en la primera pasada (sitios y Tengui: cada una espera a un servidor distinto). */
+export const KNOWN_WORKERS = 10;
+/** En la segunda, un poco más que las lecturas simultáneas de Instagram, para que nunca espere al juez. */
+export const SEARCH_WORKERS = 4;
 
 /** ¿Le toca a esta marca? Y con qué urgencia (menor = antes); null si no le toca. */
 export function dueRank(record: BrandLogoRecord | undefined, input: LogoInput, now: Date, instagramReady: boolean): number | null {
   if (!record) return 0;
   if (record.inputs !== inputsKey(input)) return 1;
+  // Con una búsqueda mejor, todo lo viejo se mira una vez más; una foto de Instagram no mejora.
+  if ((record.method ?? 1) < LOGO_METHOD && !(record.status === "ok" && record.source === "instagram")) return record.status === "ok" ? 3 : 1;
+  if (record.pendingSearch) return instagramReady ? 2 : null;
   const age = now.getTime() - new Date(record.checkedAt).getTime();
   const instagramPending =
     instagramReady && record.instagramSkipped && record.source !== "instagram" && (input.instagram.length > 0 || record.status !== "ok");
@@ -46,13 +40,13 @@ export function dueRank(record: BrandLogoRecord | undefined, input: LogoInput, n
   return age >= days * DAY_MS ? 3 : null;
 }
 
-/** Las marcas de hoy: urgencia primero, después las de más locales (el orden de `inputs`). */
+/** Las marcas de hoy: urgencia primero, después las de más locales (el orden de `inputs`). Sin `max`, todas. */
 export function pickDue(
   inputs: LogoInput[],
   records: Map<string, BrandLogoRecord>,
   now: Date,
   instagramReady: boolean,
-  max: number
+  max = Infinity
 ): LogoInput[] {
   const ranked: Array<{ input: LogoInput; rank: number; order: number }> = [];
   inputs.forEach((input, order) => {
@@ -69,7 +63,11 @@ export function pickDue(
 export function nextRecord(input: LogoInput, result: ResolveResult, previous: BrandLogoRecord | undefined, now: Date): BrandLogoRecord {
   // Una falla no borra un logo bueno: se conserva y se reintenta.
   if (result.status === "error" && previous?.status === "ok") {
-    return { ...previous, failures: previous.failures + 1, instagramSkipped: true, checkedAt: now };
+    return { ...previous, method: LOGO_METHOD, failures: previous.failures + 1, instagramSkipped: true, checkedAt: now };
+  }
+  // Volver a mirar con una búsqueda nueva y no encontrar nada tampoco lo borra.
+  if (result.status === "none" && previous?.status === "ok" && previous.inputs === inputsKey(input)) {
+    return { ...previous, method: LOGO_METHOD, failures: 0, instagramSkipped: result.instagramSkipped, checkedAt: now };
   }
   return {
     brandId: input.brandId,
@@ -80,6 +78,8 @@ export function nextRecord(input: LogoInput, result: ResolveResult, previous: Br
     sourceUrl: result.sourceUrl,
     inputs: inputsKey(input),
     instagramSkipped: result.instagramSkipped,
+    method: LOGO_METHOD,
+    pendingSearch: false,
     failures: result.status === "error" ? (previous?.failures ?? 0) + 1 : 0,
     checkedAt: now,
   };
@@ -91,57 +91,78 @@ export interface RunSummary {
   ok: number;
   none: number;
   error: number;
+  /** Cuántas necesitaron la búsqueda por nombre. */
+  searched: number;
   bySource: Record<string, number>;
-  instagramCalls: number;
-  searches: number;
-  stoppedBy: "done" | "time";
 }
+
+/** Recorre `items` con `workers` a la vez. */
+async function pooled<T>(items: T[], workers: number, work: (item: T) => Promise<void>): Promise<void> {
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(workers, items.length) }, async () => {
+      while (next < items.length) await work(items[next++]!);
+    })
+  );
+}
+
+/** Lo que dejó la primera pasada de una corrida anterior, para una marca que quedó por buscar. */
+const NOTHING_KNOWN: ResolveResult = { status: "none", url: null, source: null, sourceUrl: null, instagramSkipped: false, notes: [] };
 
 export async function runLogos(opts: {
   inputs: LogoInput[];
   records: Map<string, BrandLogoRecord>;
-  deps: Omit<ResolveDeps, "instagramBudget" | "allowSearch">;
+  deps: ResolveDeps;
   save(record: BrandLogoRecord): Promise<void>;
-  caps?: Partial<RunCaps>;
+  maxBrands?: number;
   now?: () => Date;
   log?: (line: string) => void;
 }): Promise<RunSummary> {
-  const caps = { ...DEFAULT_CAPS, ...opts.caps };
   const now = opts.now ?? (() => new Date());
-  const started = now().getTime();
-  const due = pickDue(opts.inputs, opts.records, now(), !!opts.deps.instagram, caps.maxBrands);
-  const budget = { left: caps.instagramCalls };
-  let searches = 0;
-  const summary: RunSummary = {
-    due: due.length,
-    checked: 0,
-    ok: 0,
-    none: 0,
-    error: 0,
-    bySource: {},
-    instagramCalls: 0,
-    searches: 0,
-    stoppedBy: "done",
-  };
-  for (const input of due) {
-    if (now().getTime() - started > caps.timeLimitMs) {
-      summary.stoppedBy = "time";
-      break;
-    }
-    // Buscar por nombre sólo a quien tiene locales en el mapa (lo que se ve) y con cupo de sobra.
-    const allowSearch = searches < caps.searches && input.locations > 0 && budget.left >= 4;
-    const result = await resolveLogo(input, { ...opts.deps, instagramBudget: budget, allowSearch });
-    if (result.searched) searches++;
-    const previous = opts.records.get(input.brandId);
-    const record = nextRecord(input, result, previous, now());
+  const due = pickDue(opts.inputs, opts.records, now(), !!opts.deps.instagram, opts.maxBrands);
+  const summary: RunSummary = { due: due.length, checked: 0, ok: 0, none: 0, error: 0, searched: 0, bySource: {} };
+
+  const finish = async (input: LogoInput, result: ResolveResult): Promise<void> => {
+    const record = nextRecord(input, result, opts.records.get(input.brandId), now());
     await opts.save(record);
     opts.records.set(input.brandId, record);
     summary.checked++;
     summary[record.status]++;
     if (record.status === "ok" && record.source) summary.bySource[record.source] = (summary.bySource[record.source] ?? 0) + 1;
-    if (result.notes.length && result.status !== "ok") opts.log?.(`[logos] ${input.name}: ${result.notes.join("; ")}`);
-  }
-  summary.instagramCalls = caps.instagramCalls - budget.left;
-  summary.searches = searches;
+    if (result.status === "error") opts.log?.(`[logos] ${input.name}: ${result.notes.join("; ")}`);
+    if (summary.checked % 100 === 0) opts.log?.(`[logos] ${summary.checked}/${summary.due} ok=${summary.ok} none=${summary.none} error=${summary.error}`);
+  };
+
+  const toSearch: Array<{ input: LogoInput; known: ResolveResult; order: number }> = [];
+  const order = new Map(due.map((input, i) => [input.brandId, i]));
+  const isPending = (input: LogoInput): boolean => {
+    const record = opts.records.get(input.brandId);
+    return !!record?.pendingSearch && record.inputs === inputsKey(input) && record.method === LOGO_METHOD;
+  };
+  for (const input of due.filter(isPending)) toSearch.push({ input, known: NOTHING_KNOWN, order: order.get(input.brandId)! });
+  const firstPass = async (input: LogoInput): Promise<void> => {
+    const known = await resolveKnown(input, opts.deps);
+    // Con el Instagram conocido caído no se busca otro: se reintenta el conocido.
+    const previous = opts.records.get(input.brandId);
+    // Un logo viejo que sigue sirviendo no se cambia por el de una cuenta encontrada por nombre.
+    if (known.status === "ok" || known.instagramSkipped || previous?.status === "ok" || !opts.deps.instagram || !searchable(input)) {
+      await finish(input, known);
+      return;
+    }
+    toSearch.push({ input, known, order: order.get(input.brandId)! });
+    await opts.save({ ...nextRecord(input, known, previous, now()), failures: previous?.failures ?? 0, pendingSearch: true });
+  };
+  // Aparte las que empiezan por leer su Instagram: con la pila cargada ocuparían a todos los
+  // trabajadores y los sitios, que contestan en un segundo, esperarían detrás.
+  const fresh = due.filter((input) => !isPending(input));
+  await Promise.all([
+    pooled(fresh.filter((input) => !input.instagram.length), KNOWN_WORKERS, firstPass),
+    pooled(fresh.filter((input) => input.instagram.length > 0), SEARCH_WORKERS, firstPass),
+  ]);
+
+  summary.searched = toSearch.length;
+  opts.log?.(`[logos] primera pasada: ${summary.checked} resueltas (${summary.ok} con logo); ${toSearch.length} por buscar en Instagram`);
+  toSearch.sort((a, b) => a.order - b.order);
+  await pooled(toSearch, SEARCH_WORKERS, async ({ input, known }) => finish(input, await resolveBySearch(input, opts.deps, known)));
   return summary;
 }
