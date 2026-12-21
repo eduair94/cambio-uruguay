@@ -1094,7 +1094,7 @@
                               v-if="!item.brandOnly"
                               variant="text"
                               size="small"
-                              class="text-none comercio-link"
+                              class="text-none comercio-link cu-btn-flush"
                               append-icon="mdi-arrow-right"
                               :aria-label="`Ver ficha de ${item.brandName}: qué es, fotos y todas las tarjetas`"
                               :to="
@@ -3363,6 +3363,8 @@ html[data-cu-bankos-cards] .results-empty {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
+  /* v-card-title no parte renglón: con la letra grande el título salía cortado. */
+  white-space: normal;
 }
 /* El número de la fila: lo que se compara de un vistazo, en una columna del mismo ancho en todas. Un
    techo lleva «hasta» arriba y va más liviano que un número firme, para que no parezcan la misma
@@ -3606,7 +3608,8 @@ html[data-cu-bankos-cards] .results-empty {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 8px;
+  /* Los dos con el rótulo al ras (cu-btn-flush): el segundo no queda corrido si baja de renglón. */
+  gap: 0 20px;
   margin-block: -4px -8px;
 }
 /* Los dos con la tinta de enlace y 40 px de alto: son salidas de la fila, no más fuertes que el
@@ -3716,6 +3719,10 @@ html[data-cu-bankos-cards] .results-empty {
 @container (max-width: 18em) {
   .comercio-benefit {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* Con esa letra la dirección no entra en un renglón: entera antes que cortada. */
+  .comercio-place__text {
+    white-space: normal;
   }
 }
 /* El chip del banco abre la frase en la misma línea: en flex, una frase larga lo dejaba solo
