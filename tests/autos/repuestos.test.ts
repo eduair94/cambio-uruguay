@@ -180,6 +180,13 @@ describe("piezas de choque y mecánica (2026-12-21)", () => {
     ["arranque", "Kit Reparacion Motor Arranque Ford Ka", "Ford", "Ka"],
     ["arranque", "Cable De Arranque Ford Ka 2 Metros", "Ford", "Ka"],
     ["arranque", "Llave De Arranque Ford Ka", "Ford", "Ka"],
+    // Producción 21/12: la Montana tenía «motor de arranque» a $ 581 por lo que se pone la llave.
+    ["arranque", "Conmutador Arranque Chevrolet Agile 2010...montana 2011", "Chevrolet", "Montana"],
+    ["arranque", "Contacto De Arranque Chevrolet Montana 2003 - 2010", "Chevrolet", "Montana"],
+    ["arranque", "Cilindro Arranque Gm Chevrolet Montana10-10", "Chevrolet", "Montana"],
+    ["arranque", "Automatico Arranque Chevrolet Meriva Montana", "Chevrolet", "Montana"],
+    ["arranque", "D35.d8083 Cilindro Ignición Chevr Corsa/montana P/valeo", "Chevrolet", "Montana"],
+    ["arranque", "074.03099 Zócalo Eléctrico Chevrolet Meriva,corsa02+/montana", "Chevrolet", "Montana"],
     ["bomba_agua", "Deposito Agua Lava Parabrisa Chevrolet Onix/prisma 17/", "Chevrolet", "Onix"],
     ["bomba_agua", "Kit Distribucion Con Bomba De Agua Volkswagen Gol", "Volkswagen", "Gol"],
   ])("%s rechaza «%s»", (key, title, brand, model) => {

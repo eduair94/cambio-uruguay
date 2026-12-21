@@ -3,7 +3,7 @@ import path from "path";
 import { describe, expect, it } from "vitest";
 import { CAR_PARTS, type CarPartsRecord } from "../../classes/autos/repuestos";
 import {
-  bridgeWindowOpen, harvestParts, partsSearchUrl, planPartsTargets, shouldReplacePartsRecord, type MlPartsPage,
+  bridgeWindowOpen, harvestParts, PARTS_FILTER_REV, partsSearchUrl, planPartsTargets, shouldReplacePartsRecord, type MlPartsPage,
 } from "../../classes/autos/repuestosHarvest";
 
 const ROOT = path.join(__dirname, "..", "..");
@@ -26,7 +26,7 @@ describe("partsSearchUrl", () => {
 describe("planPartsTargets", () => {
   it("primero lo nunca leído, después lo más viejo, y lo fresco no se relee", () => {
     // Registros de la versión 2: uno de la versión 1 se relee aunque sea fresco (abajo).
-    const v2 = (slug: string, days: number): CarPartsRecord => ({ ...readAgo(slug, days), version: 2, reads: [] });
+    const v2 = (slug: string, days: number): CarPartsRecord => ({ ...readAgo(slug, days), version: 2, reads: [], filterRev: PARTS_FILTER_REV });
     const previous = new Map([
       ["viejo", v2("viejo", 20)],
       ["menos-viejo", v2("menos-viejo", 16)],
@@ -174,13 +174,34 @@ describe("relevamiento v2: ofertas, años y total (2026-12-21)", () => {
   });
 
   it("lo leído en la v1 se relee primero, aunque sea reciente", () => {
-    const v2 = { ...readAgo("v2-viejo", 20), version: 2 as const, reads: [] };
+    const v2 = { ...readAgo("v2-viejo", 20), version: 2 as const, reads: [], filterRev: PARTS_FILTER_REV };
     const plan = planPartsTargets(
       [model("v2-viejo", 900), model("v1-fresco", 10), model("v1-viejo", 5)],
       new Map([["v2-viejo", v2], ["v1-fresco", readAgo("v1-fresco", 2)], ["v1-viejo", readAgo("v1-viejo", 20)]]),
       now,
     );
     expect(plan.map(target => target.marketSlug)).toEqual(["v1-viejo", "v1-fresco", "v2-viejo"]);
+  });
+
+  it("lo leído con filtros de títulos viejos se relee primero, como la v1", () => {
+    const v2 = (slug: string, days: number, filterRev?: number): CarPartsRecord => ({ ...readAgo(slug, days), version: 2, reads: [], filterRev });
+    const plan = planPartsTargets(
+      [model("vigente-viejo", 900), model("sin-rev", 10), model("rev-vieja", 5), model("vigente-fresco", 800)],
+      new Map([
+        ["vigente-viejo", v2("vigente-viejo", 20, PARTS_FILTER_REV)],
+        ["sin-rev", v2("sin-rev", 1)],
+        ["rev-vieja", v2("rev-vieja", 2, PARTS_FILTER_REV - 1)],
+        ["vigente-fresco", v2("vigente-fresco", 1, PARTS_FILTER_REV)],
+      ]),
+      now,
+    );
+    expect(plan.map(target => target.marketSlug)).toEqual(["rev-vieja", "sin-rev", "vigente-viejo"]);
+  });
+
+  it("cada registro nuevo guarda la revisión de filtros con que se leyó", async () => {
+    const empty = async (): Promise<MlPartsPage> => ({ results: [], paging: { total: 0 } });
+    const result = await harvestParts([model("gol", 100)], { usdUyu: 40, gapMs: 0, maxDurationMs: 60_000, now, fetchPage: empty });
+    expect(result.records[0]!.filterRev).toBe(PARTS_FILTER_REV);
   });
 
   it("una lectura v2 con menos de la mitad de piezas con oferta no pisa la anterior", () => {
