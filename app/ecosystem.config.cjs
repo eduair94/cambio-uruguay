@@ -4,7 +4,14 @@ module.exports = {
       name: 'cambio-uruguay',
       port: '3311',
       exec_mode: 'cluster',
-      instances: '2', // Or a number of instances
+      // 2026-12-21: dos workers no alcanzaban. Medido en producción: 664 pedidos en 60 s (11 por
+      // segundo, casi todos rastreadores en las fichas de locales de 38 idiomas y sus imágenes OG)
+      // y 160 s de CPU de los dos, ~240 ms por pedido; dos hilos principales dan ~8-9 por segundo,
+      // así que la cola crecía sin techo y hasta /robots.txt tardaba 20-75 s. El box tiene 32
+      // núcleos y ~11 GB libres; cada worker ocupa ~1,3 GB. Las tareas del sitio siguen corriendo
+      // sólo en los dos primeros (server/utils/workerInstance.ts), y `pm2 startOrReload` NO cambia
+      // cuántas instancias corren: lo aplica `pm2 scale` en scripts/deploy.sh.
+      instances: '4',
       script: './.output/server/index.mjs',
       // External Vue modules select their runtime at process start, even for a
       // production Nuxt build. Development SSR exhausted the worker memory limit.

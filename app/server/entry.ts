@@ -17,6 +17,10 @@ import {
   WORKER_READINESS_PATH,
 } from './utils/workerReadiness'
 import { createPropertySsrListener } from './utils/propertySsrAdmission'
+import { keepScheduledTasksFor, workerInstanceIndex } from './utils/workerInstance'
+// The list `startScheduleRunner()` reads (nuxt.config.ts `nitro.scheduledTasks`). Declared in
+// types/nitro-virtual-tasks.d.ts: Nitro ships no types for its virtual modules.
+import { scheduledTasks } from '#nitro-internal-virtual/tasks'
 
 async function startServer() {
   const cert = process.env.NITRO_SSL_CERT
@@ -76,6 +80,12 @@ async function startServer() {
     server.on('upgrade', handleUpgrade)
   }
   if (import.meta._tasks && !process.env.CU_DEPLOY_PREFLIGHT) {
+    // Every worker runs the schedule, but only the first two run the site's own tasks (mail,
+    // alerts, blog…); the others only warm their in-memory caches (server/utils/workerInstance.ts).
+    const instance = workerInstanceIndex(process.env)
+    const dropped = keepScheduledTasksFor(scheduledTasks || [], instance)
+    if (dropped.length)
+      console.info(`[tasks] worker ${instance} skips ${dropped.length} site tasks`)
     startScheduleRunner()
   }
 }

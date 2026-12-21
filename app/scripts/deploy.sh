@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Zero-downtime deploy for the cambio-uruguay Nuxt app (pm2 cluster, 2 instances).
+# Zero-downtime deploy for the cambio-uruguay Nuxt app (pm2 cluster, `instances` of ecosystem.config.cjs).
 #
 # Why this exists: the old `npm run build` ran `nuxt build` directly, which wipes
 # `.output` at the start of the build while the live pm2 process is still serving
@@ -451,6 +451,24 @@ log "Rolling reload (pm2 reload, zero-downtime)…"
 # Vale para cualquier campo futuro, no sólo ese. El archivo declara UNA sola app, así que
 # startOrReload no toca nada más, y para una app que ya corre hace la misma recarga gradual.
 pm2 startOrReload "$APP_DIR/ecosystem.config.cjs" --update-env 9>&- || log "pm2 startOrReload exited non-zero; the health check below decides."
+
+# `startOrReload` recarga las instancias que ya corren pero NO cambia cuántas son: un `instances`
+# nuevo en ecosystem.config.cjs nunca llegaba al runtime (2026-12-21, de 2 a 4). Se lleva el cluster
+# a lo declarado; con la misma cantidad no hace nada. Los workers nuevos arrancan con el build que
+# se acaba de publicar y entran al socket recién cuando dibujaron una página (wait_ready).
+scale_to_declared() {
+  local want have
+  want="$(node -e 'const a=require(process.argv[1]).apps.find(x=>x.name===process.argv[2]);const n=Number(a&&a.instances);process.stdout.write(Number.isInteger(n)&&n>0?String(n):"")' "$APP_DIR/ecosystem.config.cjs" "$PM2_NAME" 2>/dev/null || true)"
+  have="$(pm2 jlist 2>/dev/null | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(String(JSON.parse(s.slice(s.search(/\[\s*[{\]]/))).filter(p=>p.name===process.argv[1]).length))}catch{}})' "$PM2_NAME" 2>/dev/null || true)"
+  if [ -z "$want" ] || [ -z "$have" ]; then
+    log "Could not read the declared or running instance count; leaving the cluster as it is."
+    return 0
+  fi
+  [ "$want" = "$have" ] && return 0
+  log "Scaling $PM2_NAME from $have to $want instances (ecosystem.config.cjs)…"
+  pm2 scale "$PM2_NAME" "$want" 9>&- || log "pm2 scale exited non-zero; the health check below decides."
+}
+scale_to_declared
 
 log "Waiting for the app to answer on :$APP_PORT…"
 if ! wait_healthy; then

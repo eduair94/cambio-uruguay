@@ -3,6 +3,7 @@ import { runInNewContext } from 'node:vm'
 import { transformSync } from 'esbuild'
 import { describe, expect, it, vi } from 'vitest'
 import { createPropertySsrListener } from '../../server/utils/propertySsrAdmission'
+import { keepScheduledTasksFor, workerInstanceIndex } from '../../server/utils/workerInstance'
 import {
   needsWorkerReadiness,
   warmWorkerBeforeReady,
@@ -27,8 +28,13 @@ const code = transformSync(source, {
 
 function runEntry(
   render: () => Promise<{ status: number; text(): Promise<string> }>,
-  preflight = false
+  preflight = false,
+  instance = '0'
 ) {
+  const scheduledTasks = [
+    { cron: '*/10 * * * *', tasks: ['alerts:check'] },
+    { cron: '3-58/5 * * * *', tasks: ['rentals:fit-warm'] },
+  ]
   const listen = vi.fn()
   const send = vi.fn()
   const construct = vi.fn()
@@ -61,13 +67,21 @@ function runEntry(
     useNitroApp: () => ({ h3App: {}, localFetch: render }),
     useRuntimeConfig: () => ({ app: { baseURL: '/' } }),
     setupGracefulShutdown: graceful,
-    startScheduleRunner: schedule,
+    startScheduleRunner: () => schedule(scheduledTasks.map(entry => [...entry.tasks])),
+    scheduledTasks,
+    keepScheduledTasksFor,
+    workerInstanceIndex,
     trapUnhandledNodeErrors: () => {},
     needsWorkerReadiness,
     warmWorkerBeforeReady,
     WORKER_READINESS_PATH,
     process: {
-      env: { pm_id: '0', NITRO_PORT: '3311', ...(preflight ? { CU_DEPLOY_PREFLIGHT: '1' } : {}) },
+      env: {
+        pm_id: instance,
+        NODE_APP_INSTANCE: instance,
+        NITRO_PORT: '3311',
+        ...(preflight ? { CU_DEPLOY_PREFLIGHT: '1' } : {}),
+      },
       pid: 123,
       send,
       exit: () => {
@@ -139,5 +153,15 @@ describe('production worker entry', () => {
     await entry.result
     expect(entry.send).toHaveBeenCalledWith('ready')
     expect(entry.schedule).not.toHaveBeenCalled()
+  })
+
+  it('keeps every scheduled task on the first workers and only the warms on the others', async () => {
+    const ok = async () => ({ status: 200, text: async () => '<h1>Cambio Uruguay</h1>' })
+    const first = runEntry(ok, false, '1')
+    await first.result
+    expect(first.schedule).toHaveBeenCalledWith([['alerts:check'], ['rentals:fit-warm']])
+    const extra = runEntry(ok, false, '2')
+    await extra.result
+    expect(extra.schedule).toHaveBeenCalledWith([[], ['rentals:fit-warm']])
   })
 })
