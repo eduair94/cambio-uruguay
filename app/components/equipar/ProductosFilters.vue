@@ -1,5 +1,6 @@
 <template>
   <DirectoryFilterPanel
+    live
     :mobile="mobile"
     :open="open"
     :total="total"
@@ -44,24 +45,11 @@
       variant="outlined"
       hide-details
     />
-    <div class="eq-filters__pair">
-      <VTextField
-        v-model="draft.precioMin"
-        label="$ mín."
-        inputmode="numeric"
-        density="comfortable"
-        variant="outlined"
-        hide-details
-      />
-      <VTextField
-        v-model="draft.precioMax"
-        label="$ máx."
-        inputmode="numeric"
-        density="comfortable"
-        variant="outlined"
-        hide-details
-      />
-    </div>
+    <DirectoryRangeFields
+      v-model:min="draft.precioMin"
+      v-model:max="draft.precioMax"
+      label="Precio en $"
+    />
     <VSelect
       v-model="draft.marca"
       :items="marcaItems"
@@ -349,9 +337,18 @@ function eqSelectItems(grupo: EquiparFichaFaceta) {
   }
   return items
 }
+// La columna de escritorio aplica sola; el cajón del celular espera «Ver N avisos».
+const live = useLiveFilters(
+  () => [draft, eqDraft.value],
+  apply,
+  () => !props.mobile
+)
 watch(
   () => props.query,
-  next => Object.assign(draft, toDraft(next))
+  next => {
+    Object.assign(draft, toDraft(next))
+    live.synced()
+  }
 )
 
 /*
@@ -475,10 +472,5 @@ function clear() {
 .eq-filters__checks {
   display: grid;
   gap: 0;
-}
-.eq-filters__pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
 }
 </style>

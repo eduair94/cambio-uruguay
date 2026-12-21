@@ -10,6 +10,11 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+// Lo que ata cada `v-model` del panel; un rango (`DirectoryRangeFields`) ata sus dos puntas con
+// `v-model:min` / `v-model:max`.
+const boundFields = (source: string) =>
+  [...source.matchAll(/v-model(?::min|:max)?="([^"]+)"/g)].map(m => m[1])
+
 const APP = join(__dirname, '..', '..')
 const read = (path: string) => readFileSync(join(APP, path), 'utf8')
 const indexSrc = read('pages/computadoras-usadas-uruguay/index.vue')
@@ -101,7 +106,7 @@ describe('index.vue: el directorio', () => {
   it('dice que los precios son pedidos y que el filtro de precio va en dólares', () => {
     expect(indexSrc).toContain('no precios de venta cerrados')
     expect(indexSrc).toContain('única escala')
-    expect(filtersSrc).toContain('US$ máx.')
+    expect(filtersSrc).toContain('label="Precio en US$"')
   })
 
   it('tiene la forma del directorio de motos: columna, cajón, barra, chips, grilla', () => {
@@ -171,7 +176,7 @@ describe('components/computadoras: la tarjeta, los filtros y el desglose', () =>
       'draft.debajo',
       'draft.dias',
     ])
-      expect(filtersSrc).toContain(`v-model="${field}"`)
+      expect(boundFields(filtersSrc)).toContain(field)
   })
 
   it('los filtros de lista dejan elegir varias opciones, y la placa se busca escribiendo', () => {
@@ -456,7 +461,7 @@ describe('el directorio después de la ronda 2', () => {
       'draft.oportunidad',
       'draft.evidencia',
     ])
-      expect(filtersSrc).toContain(`v-model="${field}"`)
+      expect(boundFields(filtersSrc)).toContain(field)
   })
 
   it('la tarjeta muestra la oportunidad y la línea, con piso para una API vieja', () => {

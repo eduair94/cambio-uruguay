@@ -5,6 +5,7 @@ import { compileScript, parse } from '@vue/compiler-sfc'
 import ts from 'typescript'
 import * as vue from 'vue'
 import { afterEach, describe, expect, it } from 'vitest'
+import { useLiveFilters } from '../../composables/useLiveFilters'
 import * as autoTranslateUtils from '../../utils/autoTranslate'
 import * as carOwnershipUtils from '../../utils/carOwnership'
 import * as carSaleSpeedUtils from '../../utils/carSaleSpeed'
@@ -59,6 +60,7 @@ function loadFilters(translation: TranslationState): vue.Component {
     'computed',
     'watch',
     'useState',
+    'useLiveFilters',
     outputText
   )(
     exports,
@@ -73,7 +75,8 @@ function loadFilters(translation: TranslationState): vue.Component {
     (key: string) => {
       if (key !== 'auto-translate') throw new Error(`Unexpected state ${key}`)
       return vue.ref(translation)
-    }
+    },
+    useLiveFilters
   )
   return exports.default
 }

@@ -106,6 +106,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
       <template #filters>
         <DirectoryFilterPanel
           v-if="!smAndDown"
+          live
           :mobile="false"
           :total="payload.total"
           noun="oportunidad"
@@ -443,7 +444,16 @@ const toDraft = (value: ComputerDealQuery) => ({
   fuente: value.fuente as string,
 })
 const draft = reactive(toDraft(query.value))
-watch(query, next => Object.assign(draft, toDraft(next)))
+// La columna de escritorio aplica sola; el cajón del celular espera «Ver N oportunidades».
+const live = useLiveFilters(
+  () => draft,
+  apply,
+  () => !smAndDown.value
+)
+watch(query, next => {
+  Object.assign(draft, toDraft(next))
+  live.synced()
+})
 const chips = computed(() => computerDealChips(query.value))
 
 function navigate(next: ComputerDealQuery) {

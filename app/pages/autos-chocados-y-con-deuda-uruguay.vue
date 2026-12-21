@@ -92,6 +92,7 @@
       <template #filters>
         <DirectoryFilterPanel
           v-if="!smAndDown"
+          live
           :mobile="false"
           :total="data?.total ?? null"
           @apply="apply"
@@ -355,9 +356,16 @@ const toDraft = (value: CarRiskQuery) => ({
 })
 const draft = reactive(toDraft(query.value))
 const subject = ref(carSubjectDraft(query.value))
+// La columna de escritorio aplica sola; el cajón del celular espera «Ver N avisos».
+const live = useLiveFilters(
+  () => [draft, subject.value],
+  apply,
+  () => !smAndDown.value
+)
 watch(query, next => {
   Object.assign(draft, toDraft(next))
   subject.value = carSubjectDraft(next)
+  live.synced()
 })
 
 /**

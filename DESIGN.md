@@ -818,7 +818,9 @@ and one had already lost the rule that kept its source line at the foot.
 | Several buttons together; a choice of options    | `cu-actions`; `VBtnToggle` + `cu-btn-grid`                                  | —                             |
 | Views of one thing (tabs)                        | `VTabs`; on a phone it wraps by itself, `.cu-tabs-scroll` keeps one line    | `tabsMobile.test.ts`          |
 | A popup, drawer or sheet                         | `<DialogHeader>`, `useOverlayHistory(open)` when modal, `useReturnFocus(open)` | `dialogHeader.test.ts`        |
-| A directory's filters                            | `directory/FilterPanel` on `useFilterDrawer`                                | `filterDrawer.test.ts`        |
+| A directory's filters                            | `directory/FilterPanel` on `useFilterDrawer`; desktop applies with `useLiveFilters` | `filterDrawer.test.ts`        |
+| A range in a filter (year, price, cc)            | `directory/RangeFields` (one title, «Desde» / «Hasta»)                      | `filterColumnUx.test.ts`      |
+| What a filter means                              | `directory/FieldHelp` in the field's `#append-inner`, never a fixed hint    | `filterColumnUx.test.ts`      |
 | A box that scrolls on its own (a filter column)  | `.cu-scroll-stable` (the scrollbar never narrows its fields)                | `stableMenusAndPanels.test.ts` |
 | A listing in a directory (autos, PCs, products)  | `.cu-listing-card`, with `--product` for products (The Listing Card)        | `listingCards.test.ts`        |
 | A property listing                               | `property/Card` (The Property Card)                                         | —                             |
@@ -1096,6 +1098,14 @@ the product; facts that wrap). A directory adds only what sets it apart under it
   `.cu-filter-drawer` in `app/assets/css/dialogs.css`; `app/tests/unit/filterDrawer.test.ts` keeps
   every filter panel on it (rentals, the shared directory panel, sales, property opportunities and
   the rental budget), so none can grow its own copy again.
+- **The desktop filter column applies by itself; the drawer confirms.** In the column every change
+  searches 700ms after the last one (`app/composables/useLiveFilters.ts`): typing «2015» is one
+  search, picking in a select is almost instant, and the column's foot keeps only «Limpiar
+  filtros». The drawer keeps «Ver N avisos», because it covers the results. A range is one title
+  over «Desde» / «Hasta» (`directory/RangeFields`), and what a filter means sits behind an «i» in
+  the field (`directory/FieldHelp`), not in a fixed note under it (2026-12-20: «Año m…» cut in half
+  columns; five notes added ~150px to the car column). The rental and sale panels still confirm
+  with a button: a rental search is a heavy query, so it is not run on every change.
 - **A full-screen map is still the search.** Whatever the page floats over a map (its bar, the
   panel of the selected point) lives INSIDE the map's frame, through the `overlay` slot of
   `app/components/map/LocationsMap.vue`, so it travels with the frame to full screen; a panel kept

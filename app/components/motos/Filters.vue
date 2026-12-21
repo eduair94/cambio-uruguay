@@ -1,6 +1,7 @@
 <template>
   <!-- El mismo panel que autos (columna en escritorio, cajón en el celular, "Ver N avisos"). -->
   <DirectoryFilterPanel
+    live
     :mobile="mobile"
     :open="open"
     :total="total"
@@ -47,67 +48,30 @@
       v-model="draft.cilindrada"
       :items="bandItems"
       label="Cilindrada"
-      hint="De la ficha o el título del aviso, o estimada con los demás avisos del mismo modelo"
-      persistent-hint
+      hide-details
       density="comfortable"
       variant="outlined"
       data-testid="filtro-cilindrada"
+    >
+      <template #append-inner>
+        <DirectoryFieldHelp
+          label="Cilindrada"
+          text="De la ficha o el título del aviso, o estimada con los demás avisos del mismo modelo"
+        />
+      </template>
+    </VSelect>
+    <DirectoryRangeFields
+      v-model:min="draft.ccMin"
+      v-model:max="draft.ccMax"
+      label="Cilindrada (cc)"
     />
-    <div class="moto-filters__pair">
-      <VTextField
-        v-model="draft.ccMin"
-        label="cc mín."
-        inputmode="numeric"
-        density="comfortable"
-        variant="outlined"
-        hide-details
-      />
-      <VTextField
-        v-model="draft.ccMax"
-        label="cc máx."
-        inputmode="numeric"
-        density="comfortable"
-        variant="outlined"
-        hide-details
-      />
-    </div>
-    <div class="moto-filters__pair">
-      <VTextField
-        v-model="draft.anioDesde"
-        label="Año mín."
-        inputmode="numeric"
-        density="comfortable"
-        variant="outlined"
-        hide-details
-      />
-      <VTextField
-        v-model="draft.anioHasta"
-        label="Año máx."
-        inputmode="numeric"
-        density="comfortable"
-        variant="outlined"
-        hide-details
-      />
-    </div>
-    <div class="moto-filters__pair">
-      <VTextField
-        v-model="draft.precioMinUsd"
-        label="US$ mín."
-        inputmode="numeric"
-        density="comfortable"
-        variant="outlined"
-        hide-details
-      />
-      <VTextField
-        v-model="draft.precioMaxUsd"
-        label="US$ máx."
-        inputmode="numeric"
-        density="comfortable"
-        variant="outlined"
-        hide-details
-        data-testid="filtro-precio"
-      />
-    </div>
+    <DirectoryRangeFields v-model:min="draft.anioDesde" v-model:max="draft.anioHasta" label="Año" />
+    <DirectoryRangeFields
+      v-model:min="draft.precioMinUsd"
+      v-model:max="draft.precioMaxUsd"
+      label="Precio en US$"
+      testid="filtro-precio"
+    />
     <VTextField
       v-model="draft.kmMax"
       label="Km máximo"
@@ -250,9 +214,18 @@ const toDraft = (query: MotoQuery) => ({
   fuente: query.fuente,
 })
 const draft = reactive(toDraft(props.query))
+// La columna de escritorio aplica sola; el cajón del celular espera «Ver N avisos».
+const live = useLiveFilters(
+  () => draft,
+  apply,
+  () => !props.mobile
+)
 watch(
   () => props.query,
-  next => Object.assign(draft, toDraft(next))
+  next => {
+    Object.assign(draft, toDraft(next))
+    live.synced()
+  }
 )
 
 const moreCount = computed(
@@ -352,11 +325,6 @@ function clear() {
 </script>
 
 <style scoped>
-.moto-filters__pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
 .moto-filters__group {
   margin-top: 4px;
 }
