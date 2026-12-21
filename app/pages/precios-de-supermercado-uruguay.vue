@@ -640,6 +640,7 @@
 </template>
 
 <script setup lang="ts">
+import { scrollMotion } from '~/utils/motionPresets'
 import { computed, reactive, ref, watch } from 'vue'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import type { FaqItem } from '~/utils/faqAnswers'
@@ -1074,7 +1075,7 @@ function showDeptStores(dept: string) {
   if (import.meta.client) {
     document
       .getElementById('locales-canasta')
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      ?.scrollIntoView({ behavior: scrollMotion(), block: 'start' })
   }
 }
 

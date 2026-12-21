@@ -219,6 +219,7 @@
 </template>
 
 <script setup lang="ts">
+import { scrollMotion } from '~/utils/motionPresets'
 import { createMcpClient, type McpClient } from '~/utils/geminiChat'
 import {
   INE_EXAMPLES,
@@ -323,7 +324,7 @@ async function call(
     kind: blocked ? 'blocked' : first.error ? 'error' : 'ok',
   })
   await nextTick()
-  logList.value?.scrollTo({ top: logList.value.scrollHeight, behavior: 'smooth' })
+  logList.value?.scrollTo({ top: logList.value.scrollHeight, behavior: scrollMotion() })
   if (first.error && !blocked) throw new Error(first.error)
   return data
 }

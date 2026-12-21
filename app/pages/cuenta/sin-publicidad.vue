@@ -668,6 +668,7 @@
 </template>
 
 <script setup lang="ts">
+import { scrollMotion } from '~/utils/motionPresets'
 import type { AdFreeSummary } from '~/composables/useAdFree'
 import {
   adFreeItems,
@@ -1177,7 +1178,7 @@ function chooseFounder() {
   void nextTick(() => {
     document
       .querySelector('[data-testid="ad-free-pay"]')
-      ?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      ?.scrollIntoView({ block: 'center', behavior: scrollMotion() })
   })
 }
 const cancelTarget = ref('')

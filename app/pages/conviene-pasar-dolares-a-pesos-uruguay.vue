@@ -386,6 +386,7 @@
 </template>
 
 <script setup lang="ts">
+import { scrollMotion } from '~/utils/motionPresets'
 import { VSlider } from 'vuetify/components'
 import type { CurrencyQuote } from '~/utils/currencyPages'
 import { channelQuote, quotesForCurrency, rankUsableQuotes } from '~/utils/currencyPages'
@@ -529,7 +530,7 @@ const quoteSource = computed(() =>
 
 function openAdjust() {
   adjustOpen.value = 'adjust'
-  nextTick(() => document.getElementById('ajustar')?.scrollIntoView({ behavior: 'smooth' }))
+  nextTick(() => document.getElementById('ajustar')?.scrollIntoView({ behavior: scrollMotion() }))
 }
 
 // La pizarra (DESIGN.md, One Board Rule): una sola en la página, sobre la cifra que la página

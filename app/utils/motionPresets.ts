@@ -31,3 +31,13 @@ export function motionReduced(): boolean {
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   )
 }
+
+/**
+ * The `behavior` of a scroll the site starts on its own (a jump to a card, to the results): smooth,
+ * or instant when the visitor asked for less motion. A literal `'smooth'` in `scrollIntoView`
+ * ignores that wish (the CSS `scroll-behavior` rule does not reach an explicit JS behavior);
+ * tests/unit/scrollMotion.test.ts keeps the literal out of the app.
+ */
+export function scrollMotion(): ScrollBehavior {
+  return motionReduced() ? 'auto' : 'smooth'
+}

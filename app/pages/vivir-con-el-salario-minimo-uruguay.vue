@@ -349,6 +349,7 @@
 </template>
 
 <script setup lang="ts">
+import { scrollMotion } from '~/utils/motionPresets'
 import { VPagination } from 'vuetify/components'
 import {
   FORMAS,
@@ -555,7 +556,7 @@ function setPage(page: number) {
   if (state.page === page) return
   state.page = page
   if (import.meta.client)
-    document.getElementById('avisos')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    document.getElementById('avisos')?.scrollIntoView({ behavior: scrollMotion(), block: 'start' })
 }
 
 function descripcion(item: MinimumWageItem): string {

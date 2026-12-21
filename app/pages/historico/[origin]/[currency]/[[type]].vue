@@ -716,6 +716,7 @@
 </template>
 
 <script setup lang="ts">
+import { scrollMotion } from '~/utils/motionPresets'
 import { VDataTable } from 'vuetify/components'
 import { useSeoMeta } from '#imports'
 import {
@@ -1354,7 +1355,7 @@ const pickMove = async (day: unknown, fromList: boolean) => {
   if (!move) return
   await nextTick()
   if (!fromList) {
-    jumpDetail.value?.$el?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+    jumpDetail.value?.$el?.scrollIntoView?.({ block: 'nearest', behavior: scrollMotion() })
     return
   }
   const chart = chartRef.value?.chart

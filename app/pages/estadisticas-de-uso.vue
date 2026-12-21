@@ -627,6 +627,7 @@
 </template>
 
 <script setup lang="ts">
+import { scrollMotion } from '~/utils/motionPresets'
 import { computed, reactive, ref, watch } from 'vue'
 import { VCombobox } from 'vuetify/components'
 import { prNumber } from '~/utils/pageRanking'
@@ -766,7 +767,9 @@ function showPage(path: string | null) {
   selectedPath.value = path
   if (import.meta.client) {
     requestAnimationFrame(() =>
-      document.getElementById('una-pagina')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      document
+        .getElementById('una-pagina')
+        ?.scrollIntoView({ behavior: scrollMotion(), block: 'start' })
     )
   }
 }

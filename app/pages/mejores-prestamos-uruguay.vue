@@ -718,6 +718,7 @@
 </template>
 
 <script setup lang="ts">
+import { scrollMotion } from '~/utils/motionPresets'
 import {
   BCU_LABELS,
   CLEARING_LABELS,
@@ -861,7 +862,7 @@ function registerFicha(id: string, el: unknown) {
 function openFicha(id: string) {
   openId.value = openId.value === id ? null : id
   if (openId.value && import.meta.client) {
-    nextTick(() => fichaEls.get(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
+    nextTick(() => fichaEls.get(id)?.scrollIntoView({ behavior: scrollMotion(), block: 'center' }))
   }
 }
 

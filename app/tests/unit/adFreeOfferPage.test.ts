@@ -6,6 +6,7 @@ import * as adFree from '../../utils/adFree'
 import * as funnel from '../../utils/adFreeFunnel'
 import * as apiKeys from '../../utils/apiKeys'
 import * as alerts from '../../utils/leadAlerts'
+import * as motion from '../../utils/motionPresets'
 import * as leads from '../../utils/propertyLeads'
 import { compileComponent, evaluateComponent, registerStubs } from './helpers/sfc'
 
@@ -70,6 +71,7 @@ function mount(query: Record<string, string>, account = false) {
       '~/composables/useAdFreeOffer': offer,
       '~/utils/adFree': adFree,
       '~/utils/adFreeFunnel': funnel,
+      '~/utils/motionPresets': motion,
       '~/utils/apiKeys': apiKeys,
       '~/utils/propertyLeads': leads,
       '~/utils/leadAlerts': alerts,
