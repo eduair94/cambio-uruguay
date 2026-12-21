@@ -16,6 +16,12 @@
 //   suelto de su nombre: lo que el beneficio PROMETE no estaba entre los campos. Ahora cada local
 //   suma `offerSearchTerms` (el porcentaje como «20pct», la promo como «2x1») y la búsqueda
 //   escribe «20%» igual, así que «20%» encuentra el descuento y no el número.
+//
+// Y la segunda pasada (21/12/2026): la caja dice «o producto», pero lo que se compra casi nunca
+// está escrito en el comercio. «juguetes», «remedios», «zapatos», «celular», «perro», «taller» y
+// «gimnasio» daban 0 con todas las tarjetas, con rubros Jugueterías, Farmacias, Moda, Tecnología,
+// Mascotas, Vehículos y Deporte en el mapa; «helado» traía 25 locales de 240 heladerías y «café»
+// 32 de 218 cafeterías. `SEARCH_SYNONYMS` le suma a esas palabras el rubro que las vende.
 
 /** Minúscula, sin tildes, sin apóstrofos y con cualquier otro signo como espacio. */
 export function foldSearchText(text: string): string {
@@ -83,18 +89,59 @@ export function offerSearchTerms(
 const SHORT_TOKEN = 3
 
 /**
+ * Lo que la gente busca → cómo lo escribe el catálogo (los rubros de Bankos, plegados). Una
+ * palabra encuentra lo suyo O lo de su rubro. Sólo palabras que daban 0 o casi nada medido con
+ * todas las tarjetas; cada valor tiene que aparecer en el texto de algún local, lo vigila el test.
+ */
+const SYNONYM_GROUPS: ReadonlyArray<readonly [readonly string[], readonly string[]]> = [
+  [['juguete', 'juguetes', 'juego', 'juegos'], ['jugueteria']],
+  [['remedio', 'remedios', 'medicamento', 'medicamentos', 'medicina'], ['farmacia']],
+  [
+    ['zapato', 'zapatos', 'zapatilla', 'zapatillas', 'championes'],
+    ['calzado', 'zapateria'],
+  ],
+  [['ropa'], ['moda']],
+  [
+    ['celular', 'celulares', 'telefono', 'computadora', 'computadoras', 'notebook', 'electronica'],
+    ['tecnologia'],
+  ],
+  [['perro', 'perros', 'gato', 'gatos', 'mascota', 'veterinaria', 'veterinarias'], ['mascota']],
+  [['taller', 'mecanico', 'neumatico', 'neumaticos', 'gomeria', 'repuestos'], ['vehiculo']],
+  [['gimnasio', 'gimnasios', 'gym'], ['deporte']],
+  [
+    ['nafta', 'combustible', 'gasolina', 'gasoil'],
+    ['nafta', 'combustible'],
+  ],
+  [['lentes', 'anteojos', 'gafas'], ['optica']],
+  [['helado', 'helados'], ['heladeria']],
+  [['cafe'], ['cafeteria']],
+  [['libro', 'libros'], ['libreria']],
+  [['supermercado', 'supermercados', 'almacen'], ['mercado']],
+  [['hotel', 'hoteles', 'pasaje', 'pasajes', 'turismo'], ['viaje']],
+]
+
+export const SEARCH_SYNONYMS: ReadonlyMap<string, readonly string[]> = new Map(
+  SYNONYM_GROUPS.flatMap(([words, also]) => words.map(word => [word, also] as const))
+)
+
+function matchesToken(hay: SearchHaystack, token: string): boolean {
+  // «20pct» es una palabra entera: si no, «20%» encontraría también los «120 %».
+  if (/^\d+pct$/.test(token)) return ` ${hay.text} `.includes(` ${token} `)
+  if (token.length <= SHORT_TOKEN)
+    return hay.text.startsWith(token) || hay.text.includes(` ${token}`)
+  return hay.text.includes(token) || hay.compact.includes(token)
+}
+
+/**
  * ¿El local tiene TODAS las palabras buscadas? La búsqueda entera sin espacios también vale
  * («tienda inglesa» encuentra un texto que dice «tiendainglesa»).
  */
 export function matchesSearch(hay: SearchHaystack, tokens: readonly string[]): boolean {
   if (!tokens.length) return true
   if (tokens.length > 1 && hay.compact.includes(tokens.join(''))) return true
-  return tokens.every(token =>
-    // «20pct» es una palabra entera: si no, «20%» encontraría también los «120 %».
-    /^\d+pct$/.test(token)
-      ? ` ${hay.text} `.includes(` ${token} `)
-      : token.length <= SHORT_TOKEN
-        ? hay.text.startsWith(token) || hay.text.includes(` ${token}`)
-        : hay.text.includes(token) || hay.compact.includes(token)
+  return tokens.every(
+    token =>
+      matchesToken(hay, token) ||
+      (SEARCH_SYNONYMS.get(token) ?? []).some(also => matchesToken(hay, also))
   )
 }

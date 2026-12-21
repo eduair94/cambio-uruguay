@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { BANKOS_CATEGORY_PAGES } from '~/utils/bankosPages'
 import {
+  SEARCH_SYNONYMS,
   foldSearchText,
   matchesSearch,
   offerSearchTerms,
@@ -77,5 +79,46 @@ describe('bankosSearch', () => {
   it('del texto del beneficio sólo toma la promesa, no sus exclusiones', () => {
     expect(offerSearchTerms(['15% off. No válido en bebidas alcohólicas'])).toEqual(['15pct'])
     expect(offerSearchTerms([null, ''], [0, null, 150])).toEqual([])
+  })
+})
+
+describe('bankosSearch: lo que se compra encuentra el rubro que lo vende', () => {
+  it('productos que daban 0 encuentran su rubro (medido el 21/12/2026)', () => {
+    expect(find(['Mundo Mágico', 'Jugueterías'], 'juguetes')).toBe(true)
+    expect(find(['San Roque', 'Farmacias'], 'remedios')).toBe(true)
+    expect(find(['Calzados Mingo', 'Moda'], 'zapatos')).toBe(true)
+    expect(find(['Indra Melo', 'Moda'], 'ropa')).toBe(true)
+    expect(find(['Ancel', 'Tecnología'], 'celular')).toBe(true)
+    expect(find(['Pet Shop', 'Mascotas'], 'perro')).toBe(true)
+    expect(find(['Pando Neumáticos', 'Vehículos'], 'taller')).toBe(true)
+    expect(find(['Sport 78', 'Deporte'], 'gimnasio')).toBe(true)
+    expect(find(['Freddo', 'Heladerías'], 'helado')).toBe(true)
+    expect(find(['Starbucks', 'Cafeterías'], 'café')).toBe(true)
+    expect(find(['ANCAP Rivera', 'Vehículos', 'combustible'], 'nafta')).toBe(true)
+  })
+
+  it('el nombre sigue mandando, y un sinónimo no abre todo', () => {
+    expect(find(['Café Brasilero', 'Restaurantes'], 'cafe')).toBe(true)
+    expect(find(['San Roque', 'Farmacias'], 'juguetes')).toBe(false)
+    // Un zapato no es cualquier local de ropa.
+    expect(find(['Indra Melo', 'Moda'], 'zapatos')).toBe(false)
+    // Todas las palabras siguen siendo obligatorias.
+    expect(find(['Mundo Mágico', 'Jugueterías', 'Pocitos'], 'juguetes pocitos')).toBe(true)
+    expect(find(['Mundo Mágico', 'Jugueterías', 'Centro'], 'juguetes pocitos')).toBe(false)
+  })
+
+  it('cada sinónimo apunta a un rubro que existe (o a una palabra que el catálogo usa)', () => {
+    const rubros = BANKOS_CATEGORY_PAGES.map(p => foldSearchText(p.category))
+    const keywordsOnly = new Set(['calzado', 'zapateria', 'nafta', 'combustible'])
+    for (const [word, also] of SEARCH_SYNONYMS) {
+      expect(word, word).toBe(foldSearchText(word))
+      for (const term of also) {
+        if (keywordsOnly.has(term)) continue
+        expect(
+          rubros.some(r => r.includes(term)),
+          `${word} → ${term}`
+        ).toBe(true)
+      }
+    }
   })
 })
