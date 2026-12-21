@@ -16,10 +16,9 @@ import "dotenv/config";
 import fs from "fs";
 
 import { appDbConfigured } from "./classes/appdb";
-import { buildBankBenefits, catalogBrands } from "./classes/bankbenefits/refresh";
+import { buildBankBenefits } from "./classes/bankbenefits/refresh";
+import { loadBenefitInput, storeBankBenefits } from "./classes/bankbenefits/store";
 import type { BankBenefitsSnapshot, CatalogBrand } from "./classes/bankbenefits/types";
-import { BankBenefitSnapshotModel } from "./classes/models/BankBenefitSnapshot";
-import { BankosSnapshotModel } from "./classes/models/BankosSnapshot";
 
 function arg(name: string): string | null {
   const hit = process.argv.find((a) => a === `--${name}` || a.startsWith(`--${name}=`));
@@ -50,9 +49,7 @@ async function main(): Promise<void> {
   if (brandsFile) {
     brands = brandsFromFile(brandsFile);
   } else {
-    const snapshot = await BankosSnapshotModel.findOne({ key: "latest" }).lean();
-    brands = catalogBrands((snapshot as any)?.data);
-    previous = (await BankBenefitSnapshotModel.findOne({ key: "latest" }).lean()) as BankBenefitsSnapshot | null;
+    ({ brands, previous } = await loadBenefitInput());
   }
   if (!brands.length) {
     console.error("[bank-benefits] the Bankos snapshot has no brands — run currency-bankos first.");
@@ -84,7 +81,7 @@ async function main(): Promise<void> {
     console.error("[bank-benefits] ninguna fuente contestó bien — se conserva el documento anterior.");
     process.exit(1);
   }
-  await BankBenefitSnapshotModel.updateOne({ key: "latest" }, { $set: { key: "latest", ...snapshot } }, { upsert: true });
+  await storeBankBenefits(snapshot);
   console.log("[bank-benefits] snapshot stored");
   // Una fuente caída con otra en pie no pisa nada, pero tiene que verse: sale con 1.
   process.exit(snapshot.sources.some((report) => !report.ok) ? 1 : 0);

@@ -12,12 +12,14 @@ import type { LogoInput } from "./types";
 export interface BankosBrandRow {
   name?: string;
   instagram?: string | null;
+  categories?: string[];
 }
 
 export interface BrandInfoRow {
   brandId?: string;
   instagram?: string | null;
   website?: string | null;
+  summary?: string | null;
 }
 
 export interface KinguiBrandRow {
@@ -27,7 +29,20 @@ export interface KinguiBrandRow {
   logoUrl?: string | null;
   website?: string | null;
   instagram?: string | null;
+  category?: string | null;
+  subcategory?: string | null;
   points?: unknown[];
+}
+
+const PLACES_MAX = 2;
+
+/** Hasta dos direcciones escritas de los puntos de Tengui. */
+function addressesOf(points: unknown): string[] {
+  if (!Array.isArray(points)) return [];
+  return points
+    .map((point) => (point as { address?: unknown } | null)?.address)
+    .filter((address): address is string => typeof address === "string" && address.trim().length > 0)
+    .slice(0, PLACES_MAX);
 }
 
 const httpsUrl = (value: unknown): string | null => {
@@ -64,7 +79,7 @@ export function buildLogoInputs(sources: {
   const entry = (brandId: string, name: string): LogoInput => {
     let input = byId.get(brandId);
     if (!input) {
-      input = { brandId, name, instagram: [], websites: [], tenguiLogo: null, locations: 0 };
+      input = { brandId, name, instagram: [], websites: [], tenguiLogo: null, locations: 0, category: "", about: "", places: [] };
       byId.set(brandId, input);
     }
     return input;
@@ -75,6 +90,7 @@ export function buildLogoInputs(sources: {
     const input = entry(brandId, brand.name);
     input.locations = Math.max(input.locations, (sources.brandLocations?.[brandId] || []).length);
     pushUnique(input.instagram, handleOf(brand.instagram));
+    input.category = (brand.categories || []).join(", ");
   }
   const infoById = new Map((sources.brandInfos || []).filter((row) => row?.brandId).map((row) => [row.brandId!, row]));
   for (const brand of sources.kinguiBrands || []) {
@@ -85,6 +101,8 @@ export function buildLogoInputs(sources: {
     pushUnique(input.instagram, handleOf(brand.instagram));
     pushUnique(input.websites, siteOf(brand.website));
     if (!input.tenguiLogo) input.tenguiLogo = httpsUrl(brand.logoUrl);
+    if (!input.category) input.category = [brand.category, brand.subcategory].filter(Boolean).join(", ");
+    if (!input.places.length) input.places = addressesOf(brand.points);
   }
   for (const input of byId.values()) {
     const info = infoById.get(input.brandId);
@@ -94,6 +112,7 @@ export function buildLogoInputs(sources: {
     if (handle) input.instagram = [handle, ...input.instagram.filter((h) => h !== handle)];
     const site = siteOf(info.website);
     if (site) input.websites = [site, ...input.websites.filter((w) => w !== site)];
+    input.about = info.summary || "";
   }
   return [...byId.values()].sort((a, b) => b.locations - a.locations || a.brandId.localeCompare(b.brandId));
 }

@@ -951,6 +951,19 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Los descuentos al día entre las corridas diarias de arriba: cada dos horas mira Bankos (un
+      // pedido) y Tengui (dos sin cuerpo, por ETag) y rehace el cruce y su contraste con las páginas
+      // oficiales de los emisores sólo si algo cambió o si la última lectura tiene 11 h
+      // (classes/discountsync/plan.ts). Una lectura fallida conserva lo publicado. Sin la hora 08,
+      // que es la de las tres diarias.
+      name: "currency-discounts-refresh",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_discounts_refresh.js",
+      cron_restart: "46 0-6/2,10-22/2 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Qué es cada comercio de /descuentos-con-tarjeta-uruguay: una línea, descripción, etiquetas,
       // sitio, Instagram y fotos del sitio propio, preguntado a Gemini CON búsqueda de Google y
       // aceptado sólo si las fuentes nombran a la marca (classes/bankosbrands/). Lee la lista del
@@ -969,13 +982,16 @@ module.exports = {
       // El LOGO de cada comercio de /descuentos-con-tarjeta-uruguay: Instagram (la API propia del
       // dueño, igapi_key), después el sitio oficial, después el logo que publica Tengui; el elegido
       // se COPIA a fotos.cambio-uruguay.com (nunca se enlaza el de Tengui: gastaría su cuota).
-      // 300 marcas por corrida, 25 min de tope. 02:57 UTC: después de currency-bankos-brands
-      // (01:49), que deja verificados el sitio y el Instagram que este job lee primero.
+      // Sin tope: varias marcas a la vez, cada una guardada apenas se resuelve. Lo que tiene sitio o
+      // Tengui sale en minutos; la búsqueda por nombre en Instagram (~2.300 marcas) tarda horas y
+      // sigue donde quedó si el cron la corta. 02:57 UTC: después de currency-bankos-brands (01:49),
+      // que deja verificados el sitio y el Instagram que este job lee primero; 14:57: los comercios
+      // nuevos que trajeron currency-bankos y currency-kingui esa mañana.
       name: "currency-bankos-logos",
       autorestart: false,
       exec_mode: "fork",
       script: "dist/sync_bankos_logos.js",
-      cron_restart: "57 2 * * *",
+      cron_restart: "57 2,14 * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
