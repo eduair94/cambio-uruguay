@@ -4,6 +4,7 @@ import {
   BAYES_PRIOR_RATING,
   SOURCE_PRODUCT_IDS,
   bayesianRating,
+  compareByRating,
   capPhrase,
   daysUntil,
   endsLabel,
@@ -399,5 +400,24 @@ describe('logos y reportes', () => {
       note: '  ya no existe  ',
     })
     expect(message).toBe('Descuento con error: La Pasiva (b1) · Itaú · oferta o1\n\nya no existe')
+  })
+})
+
+describe('compareByRating', () => {
+  it('a igual nota, primero la que más opiniones sostienen', () => {
+    const rows = [
+      { name: 'sin opiniones', rating: 5, reviewCount: null },
+      { name: 'cinco', rating: 5, reviewCount: 5 },
+      { name: '454', rating: 5, reviewCount: 454 },
+      { name: '4,8', rating: 4.8, reviewCount: 2000 },
+      { name: 'sin nota', rating: null, reviewCount: 10 },
+    ]
+    expect([...rows].sort(compareByRating).map(r => r.name)).toEqual([
+      '454',
+      'cinco',
+      'sin opiniones',
+      '4,8',
+      'sin nota',
+    ])
   })
 })

@@ -1216,6 +1216,7 @@ import {
 import { bankosCategoryIcon } from '~/utils/bankosPages'
 import {
   bayesianRating,
+  compareByRating,
   endsLabel,
   endsSoon,
   isNewBrand,
@@ -2512,7 +2513,11 @@ const notMineCount = computed(() => scoped.value.filter(it => it.notMine).length
 const filtered = computed<EnrichedItem[]>(() => {
   const here = userLocation.value
   const list = showNotMine.value ? [...scoped.value] : scoped.value.filter(it => !it.notMine)
-  const byRating = (a: EnrichedItem, b: EnrichedItem) => (b.rating || 0) - (a.rating || 0)
+  const byRating = (a: EnrichedItem, b: EnrichedItem) =>
+    compareByRating(
+      { rating: a.rating, reviewCount: a.facts?.reviews?.count },
+      { rating: b.rating, reviewCount: b.facts?.reviews?.count }
+    )
   list.sort((a, b) => {
     if (sortBy.value === 'distance' && here) return (a.distanceKm ?? 1e9) - (b.distanceKm ?? 1e9)
     if (sortBy.value === 'name') return a.brandName.localeCompare(b.brandName)
