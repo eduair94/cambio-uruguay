@@ -41,6 +41,12 @@ export type PartsPageFetcher = (url: string) => Promise<MlPartsPage | null>;
 
 /** Un modelo leído hace menos que esto no se relee: el precio de un repuesto no se mueve en días. */
 export const PARTS_MAX_AGE_DAYS = 14;
+/**
+ * Subir este número cuando un filtro de títulos de `CAR_PARTS` cambia lo que cuenta: el registro guarda
+ * ofertas sin título, así que lo leído con el filtro viejo sólo se corrige releyéndolo, y se relee primero.
+ * 1 = 21/12/2026 (el motor de arranque dejó de contar lo de la llave).
+ */
+export const PARTS_FILTER_REV = 1;
 const MAX_CONSECUTIVE_FAILURES = 3;
 
 /**
@@ -105,12 +111,16 @@ export function planPartsTargets(
     const time = Date.parse(previous.get(slug)?.readAt ?? "");
     return Number.isFinite(time) ? time : -Infinity;
   };
-  // Un registro de la versión 1 no tiene las ofertas que califican al modelo: se relee primero, aunque
-  // sea reciente, así la calificación cubre todo el catálogo en días y no en dos semanas.
-  const isV1 = (slug: string): boolean => previous.has(slug) && previous.get(slug)!.version !== 2;
+  // Un registro de la versión 1 no tiene las ofertas que califican al modelo, y uno leído con filtros de
+  // títulos viejos las tiene mal: se releen primero, aunque sean recientes, así la corrección cubre todo el
+  // catálogo en días y no en dos semanas.
+  const stale = (slug: string): boolean => {
+    const record = previous.get(slug);
+    return record !== undefined && (record.version !== 2 || (record.filterRev ?? 0) < PARTS_FILTER_REV);
+  };
   return models
-    .filter(model => isV1(model.marketSlug) || readAt(model.marketSlug) < cutoff)
-    .sort((a, b) => Number(isV1(b.marketSlug)) - Number(isV1(a.marketSlug))
+    .filter(model => stale(model.marketSlug) || readAt(model.marketSlug) < cutoff)
+    .sort((a, b) => Number(stale(b.marketSlug)) - Number(stale(a.marketSlug))
       || readAt(a.marketSlug) - readAt(b.marketSlug) || b.adverts - a.adverts);
 }
 
@@ -158,7 +168,7 @@ function recordFrom(target: CarPartsTarget, pages: ReadonlyMap<CarPart["key"], M
       reads.push({ key: part.key, total, read, offers });
     }
   }
-  return { marketSlug: target.marketSlug, brand: target.brand, model: target.model, readAt, parts, version: 2, reads };
+  return { marketSlug: target.marketSlug, brand: target.brand, model: target.model, readAt, parts, version: 2, reads, filterRev: PARTS_FILTER_REV };
 }
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));

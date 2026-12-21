@@ -125,7 +125,9 @@ export const CAR_PARTS: readonly CarPart[] = [
     // «Arranque Ford Ecosport …» sin «motor» también es el motor de arranque (muestra del 21/12/2026);
     // lo que no lo es se va por nombre.
     mustSay: [/\barranque\b/],
-    mustNotSay: /\b(bendix|automatico|solenoide|rele|relay|escobillas?|carbones?|bujes?|inducido|tapa|soporte|llave|boton|pulsador|tambor|interruptor|chicote|cables?|reparacion|kit\s+reparacion)\b/,
+    // Lo de la llave tampoco: «conmutador / contacto / cilindro de arranque» le ponía a la Montana un motor
+    // de arranque de $ 581 (producción, 21/12/2026).
+    mustNotSay: /\b(bendix|automatico|solenoide|rele|relay|escobillas?|carbones?|bujes?|inducido|tapa|soporte|llave|boton|pulsador|tambor|interruptor|chicote|cables?|reparacion|kit\s+reparacion|conmutador|contacto|cilindro|ignicion|zocalo)\b/,
   },
   {
     key: "bomba_agua", label: "Bomba de agua", category: ROOT, query: "bomba de agua", perUnit: false, front: false, group: "mecanica",
@@ -287,6 +289,8 @@ export interface CarPartsRecord {
   /** Desde 2026-12-21: las ofertas crudas por pieza. Sin esto, el registro es de la versión 1. */
   version?: 2;
   reads?: CarPartRead[];
+  /** La revisión de los filtros de títulos con que se leyó (`PARTS_FILTER_REV`); sin ella, la anterior a la 1. */
+  filterRev?: number;
 }
 
 const ORDER = new Map(CAR_PARTS.map((part, index) => [part.key, index]));

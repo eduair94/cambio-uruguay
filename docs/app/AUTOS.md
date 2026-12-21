@@ -1097,7 +1097,7 @@ declara el título** (`classes/autos/repuestosYears.ts`: «2013...2016», «17-1
 valen de punta a punta; la cilindrada, los códigos «G5» y los números del propio modelo —«2008»,
 «208»— no son años, y los de otro modelo de la marca sólo valen dentro de un rango con guion o barra:
 «Peugeot 208 2008 2013-2019» es 2013–2019), y el total que Mercado Libre dice que hay (null si la
-página no lo trae). Los registros v1 se releen primero. El control de lectura flaca cuenta sólo las
+página no lo trae). Los registros v1 se releen primero, y también los leídos con filtros de títulos viejos: el registro guarda ofertas sin título, así que cambiar un filtro de `CAR_PARTS` sólo corrige lo guardado releyéndolo, y para eso se sube `PARTS_FILTER_REV` (`repuestosHarvest.ts`). La 1 (21/12/2026) sacó del motor de arranque lo de la llave («conmutador / contacto / cilindro de arranque»), que le ponía a la Montana un arranque de $ 581. El control de lectura flaca cuenta sólo las
 seis piezas del índice viejo.
 
 **La calificación** (`classes/autos/repuestosGrade.ts`, la corre `currency-autos` en cada
