@@ -38,3 +38,52 @@ export function checkCustomPrompt(value: unknown, kind: ClientKind | undefined):
   if (value.length > max) return { error: "length", max };
   return { prompt: value, max };
 }
+
+// ─── Cuántas preguntas libres por hora ──────────────────────────────────────────────────────────
+//
+// El techo de largo no alcanza: cada pregunta DISTINTA es una llamada paga al modelo (el caché va
+// por hash del prompt), y el lector del sitio (`site`, que se reconoce por Origin/Referer y cualquiera
+// puede mandar) no tiene ningún límite de pedidos, el anónimo el general de la API (600 por minuto).
+// Medido el 21/12/2026: nada frenaba a un script con `Origin: https://cambio-uruguay.com` y una
+// pregunta nueva por pedido. Una persona en la caja de la portada hace unas pocas por visita.
+
+/** Preguntas libres por IP y hora para quien no es el propio sitio ni una clave válida. */
+export const PUBLIC_CUSTOM_PER_HOUR = 20;
+
+export interface CounterLike {
+  incr(key: string): Promise<number>;
+  expire(key: string, seconds: number): Promise<number>;
+}
+
+export interface CustomBudget {
+  allowed: boolean;
+  /** Segundos hasta que se renueva la hora. */
+  retryAfter: number;
+}
+
+export function customBudgetKey(ip: string, at: Date): string {
+  return `ai:custom:${ip}:${Math.floor(at.getTime() / 3_600_000)}`;
+}
+
+/**
+ * Cuenta una pregunta libre de `ip` y dice si entra en la hora. El sitio por IP interna y las
+ * claves no pasan por acá (`customPromptLimit` ya los distingue). Sin Redis, o si Redis falla,
+ * la pregunta pasa: es la misma regla de la API, que no se cae porque se cayó el contador.
+ */
+export async function takeCustomBudget(
+  redis: CounterLike | null,
+  ip: string,
+  at: Date = new Date(),
+  perHour: number = PUBLIC_CUSTOM_PER_HOUR
+): Promise<CustomBudget> {
+  const retryAfter = Math.max(1, Math.ceil((3_600_000 - (at.getTime() % 3_600_000)) / 1000));
+  if (!redis) return { allowed: true, retryAfter };
+  try {
+    const key = customBudgetKey(ip, at);
+    const count = await redis.incr(key);
+    if (count === 1) await redis.expire(key, 3_700);
+    return { allowed: count <= perHour, retryAfter };
+  } catch {
+    return { allowed: true, retryAfter };
+  }
+}

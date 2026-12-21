@@ -41,3 +41,52 @@ describe("techo del customPrompt según quién pide", () => {
     expect(checkCustomPrompt(["x"], "anonymous")).toMatchObject({ error: "type" });
   });
 });
+
+import { PUBLIC_CUSTOM_PER_HOUR, customBudgetKey, takeCustomBudget } from "../classes/ai_custom_prompt";
+
+// 21/12/2026: cada pregunta distinta es una llamada paga, y un pedido con Origin del sitio no tenía
+// ningún límite de pedidos. Un tope por IP y hora para las preguntas libres del público.
+describe("tope por hora de preguntas libres", () => {
+  const fakeRedis = () => {
+    const store = new Map<string, number>();
+    const expires = new Map<string, number>();
+    return {
+      store,
+      expires,
+      incr: async (k: string) => {
+        store.set(k, (store.get(k) ?? 0) + 1);
+        return store.get(k)!;
+      },
+      expire: async (k: string, s: number) => {
+        expires.set(k, s);
+        return 1;
+      },
+    };
+  };
+  const at = new Date("2026-12-21T05:30:00Z");
+
+  it("deja pasar las primeras y frena la siguiente con lo que falta para la hora", async () => {
+    const redis = fakeRedis();
+    for (let i = 0; i < PUBLIC_CUSTOM_PER_HOUR; i++) {
+      expect((await takeCustomBudget(redis, "1.2.3.4", at)).allowed).toBe(true);
+    }
+    const over = await takeCustomBudget(redis, "1.2.3.4", at);
+    expect(over.allowed).toBe(false);
+    expect(over.retryAfter).toBe(30 * 60);
+    expect(redis.expires.get(customBudgetKey("1.2.3.4", at))).toBeGreaterThanOrEqual(3600);
+  });
+
+  it("cada IP y cada hora cuentan aparte", async () => {
+    const redis = fakeRedis();
+    for (let i = 0; i <= PUBLIC_CUSTOM_PER_HOUR; i++) await takeCustomBudget(redis, "1.2.3.4", at);
+    expect((await takeCustomBudget(redis, "5.6.7.8", at)).allowed).toBe(true);
+    const nextHour = new Date(at.getTime() + 3_600_000);
+    expect((await takeCustomBudget(redis, "1.2.3.4", nextHour)).allowed).toBe(true);
+  });
+
+  it("sin Redis o con Redis caído la pregunta pasa", async () => {
+    expect((await takeCustomBudget(null, "1.2.3.4", at)).allowed).toBe(true);
+    const broken = { incr: async () => { throw new Error("down"); }, expire: async () => 1 };
+    expect((await takeCustomBudget(broken, "1.2.3.4", at)).allowed).toBe(true);
+  });
+});

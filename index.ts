@@ -79,7 +79,8 @@ import { loadResearch } from "./classes/bcuregistry/research";
 import { loadEvents as loadRegistryEvents, loadInstitutions as loadRegistryInstitutions, loadRegistryMeta } from "./classes/bcuregistry/store";
 import { redisCache } from "./classes/redis_cache";
 import { createApiKeyMiddleware, type ApiClientInfo } from "./classes/apikeys/middleware";
-import { checkCustomPrompt } from "./classes/ai_custom_prompt";
+import { checkCustomPrompt, PUBLIC_CUSTOM_PER_HOUR, takeCustomBudget } from "./classes/ai_custom_prompt";
+import { clientIp } from "./classes/apikeys/client";
 import { apiKeyStore, usageDaysRepo } from "./classes/apikeys/mongo";
 import { adminAuth, registerApiKeyRoutes } from "./classes/apikeys/routes";
 import type { RedisLike } from "./classes/apikeys/counters";
@@ -2222,6 +2223,20 @@ const main = async () => {
         }, 400);
       }
       promptText = check.prompt;
+      if (promptText && clientKind !== "internal" && clientKind !== "key") {
+        const budget = await takeCustomBudget(
+          redisCache.getClient() as any,
+          clientIp(req.headers, req.ip)
+        );
+        if (!budget.allowed) {
+          req.res?.setHeader("Retry-After", String(budget.retryAfter));
+          throw new ValidationError("Too many questions", {
+            error: "too_many_questions",
+            message: `Hiciste ${PUBLIC_CUSTOM_PER_HOUR} preguntas en la última hora. Probá de nuevo en ${Math.ceil(budget.retryAfter / 60)} min.`,
+            retryAfter: budget.retryAfter,
+          }, 429);
+        }
+      }
     }
 
     // Validate language
