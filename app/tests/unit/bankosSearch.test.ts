@@ -165,3 +165,21 @@ describe('searchDays', () => {
     expect(find(['Pizza Uno', 'Restaurantes'], 'restaurantes fin de semana')).toBe(true)
   })
 })
+
+describe('emoji en la búsqueda', () => {
+  it('un emoji de un rubro del mapa se lee como la palabra', () => {
+    expect(searchTokens('🍕')).toEqual(['pizza'])
+    expect(searchTokens('☕️ con 20%')).toEqual(['cafe', 'con', '20pct'])
+    expect(searchTokens('✈️')).toEqual(['pasaje'])
+  })
+
+  it('y encuentra lo que encuentra la palabra', () => {
+    const hay = searchHaystack(['Farmashop', 'Farmacias'])
+    expect(matchesSearch(hay, searchTokens('💊'))).toBe(true)
+    expect(matchesSearch(hay, searchTokens('🍕'))).toBe(false)
+  })
+
+  it('un emoji sin palabra sigue sin filtrar', () => {
+    expect(searchTokens('🦄')).toEqual([])
+  })
+})
