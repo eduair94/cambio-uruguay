@@ -178,6 +178,7 @@
             <VTextField
               v-model.number="localOut"
               type="number"
+              step="any"
               min="0"
               label="Transferencia local de ida"
               prefix="US$"
@@ -190,6 +191,7 @@
             <VTextField
               v-model.number="localIn"
               type="number"
+              step="any"
               min="0"
               label="Transferencia local de vuelta"
               prefix="US$"
@@ -203,6 +205,7 @@
           <VTextField
             v-model.number="sharePrice"
             type="number"
+            step="any"
             min="0"
             label="Precio de la cuotaparte (opcional)"
             prefix="US$"
@@ -287,6 +290,7 @@
                 <VTextField
                   v-model.number="outboundOverride"
                   type="number"
+                  step="any"
                   min="0"
                   label="Comisión de salida"
                   prefix="US$"
@@ -302,6 +306,7 @@
                 <VTextField
                   v-model.number="corrOutOverride"
                   type="number"
+                  step="any"
                   min="0"
                   label="Corresponsales (ida)"
                   prefix="US$"
@@ -318,6 +323,7 @@
                 <VTextField
                   v-model.number="corrInOverride"
                   type="number"
+                  step="any"
                   min="0"
                   label="Corresponsales (vuelta)"
                   prefix="US$"
@@ -333,6 +339,7 @@
                 <VTextField
                   v-model.number="inboundOverride"
                   type="number"
+                  step="any"
                   min="0"
                   label="Comisión de entrada"
                   prefix="US$"

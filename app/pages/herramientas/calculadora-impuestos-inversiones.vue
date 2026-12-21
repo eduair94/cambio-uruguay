@@ -256,6 +256,7 @@
                 <VTextField
                   v-model.number="foreignAmount"
                   type="number"
+                  step="any"
                   min="0"
                   label="Renta obtenida en el exterior"
                   prefix="US$"
@@ -282,6 +283,7 @@
                 <VTextField
                   v-model.number="foreignTaxPaid"
                   type="number"
+                  step="any"
                   min="0"
                   label="Impuesto ya pagado en el exterior"
                   prefix="US$"

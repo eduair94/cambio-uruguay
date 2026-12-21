@@ -63,6 +63,7 @@
           <VTextField
             v-model.number="form.target"
             type="number"
+            step="any"
             inputmode="decimal"
             prefix="$"
             :label="$t('alerts.target')"

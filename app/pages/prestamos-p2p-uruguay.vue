@@ -124,6 +124,7 @@
             <VTextField
               v-model.number="form.teaPct"
               type="number"
+              step="any"
               label="Tasa efectiva anual pactada (%)"
               min="0"
               max="200"
@@ -135,6 +136,7 @@
             <VTextField
               v-model.number="form.platformFeePct"
               type="number"
+              step="any"
               label="Comisión anual de la plataforma (%)"
               min="0"
               max="50"
@@ -146,6 +148,7 @@
             <VTextField
               v-model.number="form.defaultPct"
               type="number"
+              step="any"
               label="Parte de la cartera que no paga (%)"
               min="0"
               max="100"
@@ -157,6 +160,7 @@
             <VTextField
               v-model.number="form.recoveryPct"
               type="number"
+              step="any"
               label="Cuánto recuperás de lo que no paga (%)"
               min="0"
               max="100"
@@ -170,6 +174,7 @@
                 <VTextField
                   v-model.number="form.taxPct"
                   type="number"
+                  step="any"
                   label="IRPF (%)"
                   min="0"
                   max="50"
@@ -182,6 +187,7 @@
                 <VTextField
                   v-model.number="form.inflationPct"
                   type="number"
+                  step="any"
                   label="Inflación (%)"
                   min="0"
                   max="100"

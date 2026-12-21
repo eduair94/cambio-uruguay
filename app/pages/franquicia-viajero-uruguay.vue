@@ -52,6 +52,7 @@
             <VTextField
               v-model.number="valueUsd"
               type="number"
+              step="any"
               min="0"
               prefix="US$"
               variant="outlined"
