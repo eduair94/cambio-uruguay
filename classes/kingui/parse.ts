@@ -1,4 +1,5 @@
 import { createHash } from "crypto";
+import { formatKinguiHours } from "./hours";
 import type {
   KinguiBrand,
   KinguiCatalog,
@@ -80,6 +81,26 @@ function finite(value: unknown): number | null {
 
 function text(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value : null;
+}
+
+/**
+ * El enlace a la ficha de Google Maps del local, sólo si es de Google (`maps.google.com/?cid=…` en
+ * los 1.380 medidos el 21/12/2026). Cualquier otra cosa se descarta: la página lo publica como botón.
+ */
+export function googleMapsUrl(value: unknown): string | null {
+  const url = text(value)?.trim();
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:") return null;
+    if (!/^(maps\.google\.com|www\.google\.com|google\.com|maps\.app\.goo\.gl)$/i.test(parsed.hostname))
+      return null;
+    if (/^(www\.)?google\.com$/i.test(parsed.hostname) && !parsed.pathname.startsWith("/maps"))
+      return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
 }
 
 function brandId(name: string): string {
@@ -366,8 +387,8 @@ function parseNative(
         latitude: point.lat,
         rating,
         reviewCount: opinions,
-        mapsUrl: text(point.maps),
-        hours: text(point.horario),
+        mapsUrl: googleMapsUrl(point.maps),
+        hours: formatKinguiHours(point.horario),
       });
     }
     const pointKeys = new Set(

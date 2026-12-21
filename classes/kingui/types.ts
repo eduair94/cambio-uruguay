@@ -1,3 +1,6 @@
+import type { OfficialListing } from "./official/clubelpais";
+import type { DroppedPoint, OfficialVerificationStats } from "./official/verify";
+
 export interface KinguiOffer {
   sourceId?: string | null;
   bankId: string;
@@ -64,6 +67,10 @@ export interface KinguiBrand {
   raw?: unknown;
   bankosBrandId?: string | null;
   bankosLocationIds?: string[];
+  /** Lo que dice la ficha OFICIAL de cada emisor que se pudo leer (classes/kingui/official/). */
+  officialListings?: OfficialListing[];
+  /** Locales de la fuente que la ficha oficial contradice: fuera del mapa, guardados para auditar. */
+  droppedPoints?: DroppedPoint[];
 }
 
 export interface KinguiCatalog {
@@ -96,5 +103,7 @@ export interface KinguiSnapshot {
   generatedAt: string;
   sourceGeneratedAt: string | null;
   stats: KinguiCrossStats;
+  /** El contraste con las fichas oficiales de esta corrida (ausente si no se hizo). */
+  verification?: OfficialVerificationStats;
   data: KinguiCrossResult;
 }

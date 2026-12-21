@@ -330,6 +330,66 @@ describe('marcas, pares y locales nuevos', () => {
     expect(result.data.locations['farma-2']!.address).toBeUndefined()
   })
 
+  it('la ficha de Google Maps viaja con el local: prestada al de Bankos a cinco metros, propia en uno nuevo', () => {
+    const cid = 'https://maps.google.com/?cid=1234567890'
+    const near = brand({
+      id: 'kingui-farma',
+      bankosBrandId: 'farma',
+      points: [
+        { address: 'Av. 18 de Julio 1000', longitude: -56.16455, latitude: -34.9011, mapsUrl: cid },
+        {
+          address: 'Gorlero 800',
+          longitude: -54.95,
+          latitude: -34.96,
+          mapsUrl: 'https://evil.example/?cid=1',
+        },
+      ],
+    })
+    const result = merge(bankos(), kingui(near))
+    expect(result.data.locations['farma-1']).toMatchObject({
+      address: 'Av. 18 de Julio 1000',
+      mapsUrl: cid,
+    })
+    // Lo que no es un enlace https de Google no se publica.
+    const added = result.data.brandLocations.farma![2]!
+    expect(result.data.locations[added]!.mapsUrl).toBeNull()
+  })
+
+  it('la ficha oficial del emisor llega a la marca, revisada campo por campo', () => {
+    const result = merge(
+      bankos(),
+      kingui(
+        brand({
+          officialListings: [
+            {
+              bankId: 'elpais',
+              url: 'https://www.clubelpais.com.uy/comercio/cafe-nuevo/',
+              places: ['Punta Carretas Shopping Nivel II, Montevideo', '', 42],
+              chainWide: false,
+              phone: '2711 7029',
+            },
+            {
+              bankId: 'itau',
+              url: 'javascript:alert(1)',
+              places: [],
+              chainWide: true,
+              phone: null,
+            },
+          ],
+        })
+      )
+    )
+    expect(result.data.brands['kingui-aaaaaaaaaaaaaaaaaaaa']!.officialListings).toEqual([
+      {
+        bankId: 'clubelpais',
+        url: 'https://www.clubelpais.com.uy/comercio/cafe-nuevo/',
+        places: ['Punta Carretas Shopping Nivel II, Montevideo'],
+        chainWide: false,
+        phone: '2711 7029',
+      },
+    ])
+  })
+
   it('una sucursal lejos de todo local conocido sí es un local nuevo, con el id de Bankos de la marca', () => {
     const far = brand({
       id: 'kingui-farma',

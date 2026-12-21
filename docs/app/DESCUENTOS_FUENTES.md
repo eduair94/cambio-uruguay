@@ -50,7 +50,9 @@ El app **nunca** le pide nada a Tengui por pedido: lee el snapshot que el job ya
 7. **Locales.** Un punto de Tengui a ≤ 300 m de un local que Bankos ya tiene de la misma marca es el
    mismo local geocodificado distinto: no suma pin (medido el 19/12/2026 sobre 3.581 puntos de marcas
    compartidas: 1.835 a ≤ 10 m, 779 entre 10 y 150 m, 822 a más de 500 m). A ≤ 15 m además le presta
-   su dirección al local de Bankos. Una marca sin coordenadas entra como marca, sin local inventado.
+   su dirección y su ficha de Google Maps al local de Bankos (sólo lo que le falta: nunca lo pisa).
+   Una marca sin coordenadas entra como marca, sin local inventado. Un punto que la ficha oficial del
+   emisor contradice ya no llega acá: lo saca el job (ver «Contraste con la ficha oficial»).
 8. **Alcance por sucursal** (`branchScope`). Un departamento se resuelve por el departamento que
    cierra la dirección del local; otro texto sólo si es una dirección o localidad que la dirección
    contiene. Si el par sólo tiene ofertas con alcance, lleva `onlyLocationIds` y las listas por local
@@ -165,6 +167,62 @@ La segunda fuente suma cobertura al buscador, no URLs:
   sí muestra los emisores y locales de las dos fuentes.
 - Un local `kingui-…` contesta en `/local/<id>` con la dirección de la fuente (sin consulta a
   Google), va `noindex` y no entra al sitemap.
+- **Todo local tiene cómo abrirse en Google Maps** (desde el 21/12/2026; antes sólo había «Cómo
+  llegar», que traza un camino hasta un punto y no muestra el comercio). `buildLocationPlace`
+  (`app/utils/bankosLocationPlace.ts`) elige la ficha exacta cuando la fuente la trae
+  (`maps.google.com/?cid=…`, 1.380 de 5.044 puntos de Tengui; sólo enlaces https de Google) y, si
+  no, una búsqueda del nombre con el mapa centrado en el punto. La sección «Datos del local»
+  (`components/bankos/LocationDetailPlace.vue`) suma opiniones y horario de esa ficha, el teléfono y
+  las direcciones que publica la ficha oficial del emisor con su enlace, y sitio/Instagram cuando no
+  hay resumen de la marca. Todo viaja en `/api/bankos/location/<id>` (`place`); una respuesta vieja
+  en caché sin `place` arma el enlace de búsqueda en el navegador.
+- **El horario de Tengui viene de dos formas**: texto, o los períodos de Google Places
+  `[díaAbre, minAbre, díaCierra, minCierra]` (0 = domingo). Hasta el 21/12/2026 el job descartaba
+  los períodos (664 de 5.044 puntos sin horario); `formatKinguiHours` (`classes/kingui/hours.ts`)
+  los escribe «Lun a Vie 09:00 a 18:00 · Sáb 10:00 a 13:00 · Dom Cerrado» y devuelve `null` ante
+  cualquier período que no cierre (más de un día, 24 h o más, día fuera de rango).
+
+## Contraste con la ficha oficial (`classes/kingui/official/`)
+
+Tengui ubica cada comercio buscándolo por nombre en Google, y un homónimo entra como un local más.
+El caso que lo destapó (reporte de un lector, 21/12/2026): «Alma Boutique», adherida a Club El País
+en Punta Carretas Shopping, aparecía además en Santa Rosa (Canelones), donde hay otra tienda que se
+llama parecido y no está adherida. Bankos tenía un solo local; la ficha oficial dice uno solo.
+
+Antes de publicar, `currency-kingui` lee la ficha oficial de cada beneficio cuyo emisor la tiene
+por comercio y la contrasta con los puntos. Hoy sólo Club El País (`/comercio/<slug>/`: el bloque
+`lugar-comercio` con la dirección o un «Ver Sucursales» que remite al localizador del comercio, y
+`telefono-comercio`); robots.txt sólo cierra `/wp-admin/`, una pausa de 0,9 s entre fichas, hasta
+400 por corrida. Por cada punto (`verify.ts`):
+
+- **Se queda** si Bankos tiene un local de la misma marca a ≤ 300 m, si la dirección escrita
+  coincide (misma puerta y una palabra de la calle, o dos palabras si una no tiene número; un código
+  postal no es una puerta), si cae dentro de un lugar conocido que la ficha nombra (shoppings y el
+  aeropuerto, coordenadas = mediana de los puntos de Tengui que los nombran) o a ≤ 2 km de la
+  dirección oficial geocodificada (`geocodeBranch`, el mismo proxy y la misma regla de aceptación
+  que el registro del BCU; hasta 150 por corrida).
+- **Se saca** sólo si TODAS las direcciones de la ficha lo ponen en otro lado (lejos del lugar o de
+  la dirección geocodificada, u otro departamento nombrado en la ficha) **y** todas las ofertas de
+  la marca son de emisores cuya ficha se leyó: un local que contradice a Club El País puede ser real
+  para otro banco. Esos quedan contados en `verification.wouldDropShared` con su motivo, sin tocar.
+- **Sin evidencia, se queda.** Una ficha que no se pudo leer, sin dirección o que vale en toda la
+  cadena no saca nada. Las localidades que se usan para comparar departamentos son sólo las que no
+  son también calles de Montevideo («Florida 1460» no es el departamento de Florida).
+
+Lo sacado se guarda en la marca (`droppedPoints`, con el motivo) y el resumen en
+`kinguisnapshots.verification`; el log de la corrida los lista. La ficha leída viaja a la página
+como `officialListings`. Una falla de toda la etapa deja el snapshot como antes, sin contraste.
+`--no-official` la saltea.
+
+Medido el 21/12/2026 sobre el catálogo vivo: 173 fichas leídas (3 ilegibles), 99 marcas
+contrastadas, 104 puntos confirmados, 4 sin evidencia, **3 sacados** (Alma Boutique en Santa Rosa,
+a 49 km del shopping; dos locales de Garnié en Av. Italia y Arenal Grande, cuando la ficha dice
+Juan Carlos Gómez 1386) y 3 que contradicen la ficha pero quedan por otro emisor (Moby Dick en La
+Barra, dos de Baby City).
+
+Pendiente: los pines que publica Bankos no pasan por este contraste (el job no los escribe), y los
+demás emisores todavía no se leen. BBVA, BROU y Santander tienen página por comercio; OCA,
+Scotiabank y Mercado Pago remiten a páginas generales.
 
 Abrir esas páginas a los buscadores es un cambio de tráfico: lleva su fila en
 `docs/seo/experiments.json` y respeta las ventanas abiertas.
@@ -278,7 +336,9 @@ fuente), `kinguiCatalog.test.ts` (el snapshot y su estado), `discountOffers.test
 toca, puntaje pesado, fechas, tope, logos), `bankosAlertsLedger.test.ts` y
 `alertDepartments.test.ts` (las alertas), `tests/e2e/bankos-offers.spec.ts` (la pantalla, con la
 API simulada, a 360, 740 y 1280 px), `foreignCards.test.ts` (tarjetas del exterior) y
-`tests/e2e/foreign-cards.spec.ts`.
+`tests/e2e/foreign-cards.spec.ts`. El local: `bankosLocationPlace.test.ts` (el enlace a Google Maps,
+opiniones, ficha oficial). El job: `tests/kingui/native.test.ts`, `hours.test.ts` (horario en
+períodos) y `official.test.ts` (ficha de Club El País y el contraste, con el caso de Alma Boutique).
 
 ## Qué es cada comercio nuevo (`currency-bankos-brands`)
 
