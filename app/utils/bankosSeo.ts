@@ -367,7 +367,12 @@ export function locationPageTitle(input: LocationSeoInput): string {
   const street = parts.street
   const bare = streetName(street)
   const place = parts.locality
-  const other = bare && bare !== street ? bare : null
+  // La calle sola, sin número, se lee como un lugar: «Drogueria Paysandu en Paysandú» queda en
+  // la calle Paysandú de Montevideo, no en el departamento. Las calles que se llaman como un
+  // departamento (Colonia, Rivera, Soriano, Canelones…) sólo van con su número.
+  const namesOtherDepartment =
+    !!bare && DEPARTMENT_BY_FOLD.has(fold(bare)) && fold(bare) !== fold(parts.region ?? '')
+  const other = bare && bare !== street && !namesOtherDepartment ? bare : null
   return pick(
     [
       street && `${name} en ${street}: descuentos con tarjeta`,
