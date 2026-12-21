@@ -5,13 +5,13 @@
  * página (la leen GA4, la etiqueta de Google y cada pedido de anuncio; ver utils/rentalReference.ts):
  *
  *  - La barra de direcciones lleva sólo la búsqueda y los filtros (`q`, `categoria`, `hoy`, `nota`,
- *    `orden`): sobreviven a un recargar y a «Atrás». El orden por cercanía no viaja: depende de dónde
+ *    `orden`, `tramo`): sobreviven a un recargar y a «Atrás». El orden por cercanía no viaja: depende de dónde
  *    está parada la persona y, abierto por otro, pediría su ubicación sin que la haya pedido.
  *  - El enlace del botón «Compartir» suma las tarjetas (`tarjetas`) y la parte del mapa que se mira
  *    (`zona`, redondeada a dos decimales: unos 1.100 m, un barrio y no una casa). Quien lo abre los
  *    lee una vez y la página los saca de la barra.
  */
-import { BANKOS_CARDS, sanitizeCardIds } from './bankos'
+import { BANKOS_CARDS, bankosTierFromParam, sanitizeCardIds } from './bankos'
 import type { GeoBox } from './mapFit'
 
 /** Los parámetros que esta página escribe o consume. `banco`/`tipo` son los enlaces de entrada. */
@@ -21,6 +21,7 @@ export const BANKOS_SHARE_QUERY_KEYS = [
   'hoy',
   'nota',
   'orden',
+  'tramo',
   'tarjetas',
   'zona',
   'banco',
@@ -45,6 +46,8 @@ export interface BankosShareFilters {
   onlyToday: boolean
   onlyTopRated: boolean
   sort: BankosSort
+  /** Sólo las marcas con un texto del emisor (`bankosTierParam`); '' = todas. */
+  tier?: string
 }
 
 export interface BankosShareExtras {
@@ -70,6 +73,7 @@ export function bankosFiltersFromQuery(query: Record<string, unknown>): BankosSh
     onlyToday: first(query.hoy) === '1',
     onlyTopRated: first(query.nota) === '4.5',
     sort,
+    tier: bankosTierFromParam(first(query.tramo)) ? first(query.tramo).toLowerCase() : '',
   }
 }
 
@@ -82,6 +86,7 @@ export function bankosFiltersToQuery(filters: BankosShareFilters): Record<string
     ...(filters.onlyToday ? { hoy: '1' } : {}),
     ...(filters.onlyTopRated ? { nota: '4.5' } : {}),
     ...(sortSlug ? { orden: sortSlug } : {}),
+    ...(filters.tier ? { tramo: filters.tier } : {}),
   }
 }
 

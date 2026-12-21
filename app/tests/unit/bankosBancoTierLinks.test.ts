@@ -25,10 +25,10 @@ describe('tarjetas de descuento de la página de cada banco', () => {
     expect(chips.filter(tag => !/:to=|\bto=/.test(tag))).toEqual([])
   })
 
-  it('llevan al mapa con el emisor y el tipo de tarjeta', () => {
+  it('llevan al mapa con el emisor, el tipo de tarjeta y sólo las marcas de ese texto', () => {
     const section = descuentoSection()
-    expect(section).toContain('tierMapLink(group.kind)')
+    expect(section).toContain('tierMapLink(group.kind, entry.tier.text)')
     const src = readFileSync(PAGE, 'utf8')
-    expect(src).toMatch(/const tierMapLink = [^\n]*bankosMapPath\(bankId, kind\)/)
+    expect(src).toMatch(/bankosMapPath\(bankId, kind, undefined, text\)/)
   })
 })

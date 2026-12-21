@@ -355,8 +355,35 @@
                      lado, y eran dos controles con el mismo nombre que hacían cosas distintas. -->
                 Nota 4,5 o más
               </v-chip>
+              <!-- `?tramo=`: viene de «Ver los locales en el mapa» debajo de un texto del emisor
+                   en la página del banco o del rubro. Se ve y se saca como cualquier filtro. -->
+              <v-chip
+                v-if="tierActive"
+                size="small"
+                color="primary"
+                variant="flat"
+                prepend-icon="mdi-tag-outline"
+                closable
+                close-label="Ver todos los comercios del emisor"
+                class="tier-chip"
+                @click:close="tierFilter = null"
+              >
+                <span class="text-truncate">{{ tierChipLabel }}</span>
+              </v-chip>
             </v-col>
           </v-row>
+          <VAlert
+            v-if="tierMissing"
+            type="info"
+            variant="tonal"
+            density="compact"
+            closable
+            class="mb-2"
+            @click:close="tierFilter = null"
+          >
+            Ese texto de {{ tierFilter ? bankosBankName(tierFilter.bankId) : '' }} ya no figura en
+            la lectura de hoy: se muestran todos sus comercios.
+          </VAlert>
 
           <v-expand-transition>
             <div v-if="userLocation" class="fold">
@@ -1234,6 +1261,9 @@ import {
   BANKOS_DAY_LABELS,
   appliesOnDay,
   bankIdsForCards,
+  bankosBankName,
+  bankosTierFromParam,
+  bankosTierKey,
   bankosTypeFromQuery,
   dayRestrictionLabel,
   isoWeekdayToday,
@@ -1241,6 +1271,7 @@ import {
   type BankosCard,
   type BankosDiscountsResponse,
   type BankosItem,
+  type BankosTierRef,
 } from '~/utils/bankos'
 import {
   EMPTY_HUB_SUMMARY,
@@ -1667,6 +1698,15 @@ onMounted(() => {
   sharedZone.value = extras.zone
   const q = String(initialQuery.banco || '').toLowerCase()
   if (q && BANKOS_BANKS.some(b => b.id === q)) selectBank(q, bankosTypeFromQuery(initialQuery.tipo))
+  // Un tramo sin `banco` (recargar, un enlace compartido): sin las tarjetas de ese emisor la
+  // lista mostraría sus marcas como «no son de tus tarjetas».
+  else if (tierFilter.value) {
+    const tier = tierFilter.value
+    const hasIt = BANKOS_CARDS.some(
+      c => c.bankId === tier.bankId && selectedCards.value.includes(c.id)
+    )
+    if (!hasIt) selectBank(tier.bankId, tier.kind)
+  }
   // Quien vuelve con tarjetas guardadas (o entra por un enlace con banco) viene a ver comercios.
   if (selectedCards.value.length) {
     guideShown.value = false
@@ -1871,6 +1911,46 @@ const secondSourceNote = computed(() => {
 const onlyToday = ref(false)
 const onlyFavorites = ref(false)
 const onlyTopRated = ref(false)
+/**
+ * `?tramo=`: sólo las marcas en que un emisor publica ese texto. Lo traen los enlaces «Ver los
+ * locales en el mapa» de la página de cada banco y de cada rubro, que hasta el 20/12/2026 abrían
+ * todos los locales del banco debajo de «25 % con Black».
+ */
+const tierFilter = ref<BankosTierRef | null>(null)
+const tierParam = computed(() => {
+  const t = tierFilter.value
+  return t ? `${t.bankId}.${t.kind === 'credit' ? 'credito' : 'debito'}.${t.key}` : ''
+})
+/** El texto de ese tramo en esta fila, o null si la fila no lo tiene. */
+function tierTextOf(item: BankosItem, tier: BankosTierRef): string | null {
+  const bank = item.banks.find(b => b.bankId === tier.bankId)
+  const text = bank && (tier.kind === 'credit' ? bank.creditDescription : bank.debitDescription)
+  return text && bankosTierKey(text) === tier.key ? text : null
+}
+/** El texto del tramo leído de los datos; '' = los datos llegaron y ninguna fila lo tiene. */
+const tierText = computed<string | null>(() => {
+  const tier = tierFilter.value
+  if (!tier || !items.value.length) return null
+  for (const it of items.value) {
+    const text = tierTextOf(it, tier)
+    if (text) return text
+  }
+  for (const it of brandOnlyRows.value) {
+    const text = tierTextOf(it, tier)
+    if (text) return text
+  }
+  return ''
+})
+const tierActive = computed(() => !!tierText.value)
+/** Un enlace viejo: el emisor cambió el texto. Se avisa y no se filtra (la lista no queda vacía). */
+const tierMissing = computed(() => tierText.value === '')
+const tierChipLabel = computed(() => {
+  const tier = tierFilter.value
+  const text = tierText.value ?? ''
+  if (!tier || !text) return ''
+  const short = text.length > 60 ? `${text.slice(0, 60)}…` : text
+  return `${bankosBankName(tier.bankId)}, ${tier.kind === 'credit' ? 'crédito' : 'débito'}: «${short}»`
+})
 /** Los filtros puestos, como botones de «Sacar» cuando la lista queda vacía. */
 const emptySuggestions = computed<EmptyResultsSuggestion[]>(() => {
   const out: EmptyResultsSuggestion[] = []
@@ -1880,6 +1960,7 @@ const emptySuggestions = computed<EmptyResultsSuggestion[]>(() => {
   if (onlyToday.value) out.push({ key: 'today', label: `Hoy (${todayLabel.value})` })
   if (onlyFavorites.value) out.push({ key: 'favorites', label: 'Mis favoritos' })
   if (onlyTopRated.value) out.push({ key: 'top', label: 'Nota 4,5 o más' })
+  if (tierActive.value) out.push({ key: 'tier', label: tierChipLabel.value })
   if (userLocation.value) out.push({ key: 'near', label: `A ${radiusKm.value} km` })
   return out
 })
@@ -1889,6 +1970,7 @@ function removeFilter(key: string) {
   else if (key === 'today') onlyToday.value = false
   else if (key === 'favorites') onlyFavorites.value = false
   else if (key === 'top') onlyTopRated.value = false
+  else if (key === 'tier') tierFilter.value = null
   else if (key === 'near') dropLocation()
 }
 /** Sin ubicación, «Cercanía» no ordena nada: vuelve a la nota. */
@@ -1902,6 +1984,7 @@ function clearFilters() {
   onlyToday.value = false
   onlyFavorites.value = false
   onlyTopRated.value = false
+  tierFilter.value = null
   dropLocation()
 }
 
@@ -2372,6 +2455,8 @@ const beforeCategory = computed<EnrichedItem[]>(() => {
   if (onlyToday.value) list = list.filter(appliesToday)
   if (onlyFavorites.value) list = list.filter(it => favoritesStore.has(it.locationId))
   if (onlyTopRated.value) list = list.filter(it => (it.rating || 0) >= TOP_RATED_MIN)
+  const tier = tierFilter.value
+  if (tier && tierActive.value) list = list.filter(it => tierTextOf(it, tier) !== null)
   // «Cerca mío» es de locales: una marca sin dirección no está cerca de nadie.
   if (here)
     list = list.filter(
@@ -2462,6 +2547,7 @@ function applyShareFilters(query: Record<string, unknown>) {
   else category.value = '__all__'
   onlyToday.value = f.onlyToday
   onlyTopRated.value = f.onlyTopRated
+  tierFilter.value = f.tier ? bankosTierFromParam(f.tier) : null
   // «Cercanía» no viaja en la URL: volver a una URL sin orden no le saca la que eligió acá.
   if (sortBy.value !== 'distance' || f.sort !== 'rating') sortBy.value = f.sort
 }
@@ -2473,6 +2559,7 @@ const shareFilters = computed(() =>
     onlyToday: onlyToday.value,
     onlyTopRated: onlyTopRated.value,
     sort: sortBy.value,
+    tier: tierParam.value,
   })
 )
 useCatalogShareQuery(BANKOS_SHARE_QUERY_KEYS, () => shareFilters.value, applyShareFilters)
@@ -2602,7 +2689,17 @@ function restoreReturnView() {
     sharedZone.value = zone as GeoBox
 }
 watch(
-  [search, category, sortBy, cardsParam, onlyToday, onlyFavorites, onlyTopRated, zoneView],
+  [
+    search,
+    category,
+    sortBy,
+    cardsParam,
+    onlyToday,
+    onlyFavorites,
+    onlyTopRated,
+    tierFilter,
+    zoneView,
+  ],
   () => {
     listLimit.value = LIST_PAGE
   }
@@ -2711,6 +2808,7 @@ const activeFilterCount = computed(
     Number(onlyToday.value) +
     Number(onlyFavorites.value) +
     Number(onlyTopRated.value) +
+    Number(tierActive.value) +
     Number(Boolean(userLocation.value))
 )
 
@@ -3232,6 +3330,13 @@ useHead(() => ({
   margin-block-start: 4px;
 }
 /* Sólo del ancho del aviso: el resto de la franja sigue arrastrando el mapa. */
+/* El texto del emisor puede tener 200 caracteres: la ficha se corta, no empuja la fila. */
+.tier-chip {
+  max-width: 100%;
+}
+.tier-chip :deep(.v-chip__content) {
+  min-width: 0;
+}
 .zone-empty {
   position: absolute;
   bottom: 16px;

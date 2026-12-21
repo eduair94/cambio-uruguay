@@ -345,7 +345,8 @@ export function bankosBankName(bankId: string): string {
 export function bankosMapPath(
   bankId: string,
   type?: BankosCard['type'],
-  category?: string
+  category?: string,
+  tierText?: string
 ): string {
   const base = '/descuentos-con-tarjeta-uruguay'
   const hasType = type && BANKOS_CARDS.some(c => c.bankId === bankId && c.type === type)
@@ -353,7 +354,46 @@ export function bankosMapPath(
   // `categoria` es el rubro tal como lo nombra Bankos ("Heladerías"): el mapa lo lee igual que
   // el enlace de la página de rubro y deja el mapa en ese rubro con las tarjetas ya elegidas.
   const categoria = category ? `&categoria=${encodeURIComponent(category)}` : ''
-  return `${base}?banco=${bankId}${tipo}${categoria}`
+  // `tramo` deja sólo las marcas con ESE texto del emisor: «Ver los locales en el mapa» debajo de
+  // «25 % con Black» abría todos los locales del banco (20/12/2026).
+  const tramo = type && tierText?.trim() ? `&tramo=${bankosTierParam(bankId, type, tierText)}` : ''
+  return `${base}?banco=${bankId}${tipo}${categoria}${tramo}`
+}
+
+/** Un tramo del emisor: las marcas en las que publica exactamente el mismo texto. */
+export interface BankosTierRef {
+  bankId: string
+  kind: BankosCard['type']
+  /** `bankosTierKey` del texto. */
+  key: string
+}
+
+/**
+ * Huella corta y estable del texto de un tramo (FNV-1a de 32 bits, en base 36): el texto entero
+ * —a veces 200 caracteres con comillas y porcentajes— no entra prolijo en una URL, y la huella
+ * se puede calcular igual de los dos lados sin pedirle nada al servidor. Espacios repetidos y
+ * mayúsculas no cuentan: son el mismo texto.
+ */
+export function bankosTierKey(text: string): string {
+  const clean = text.trim().replace(/\s+/g, ' ').toLowerCase()
+  let hash = 0x811c9dc5
+  for (let i = 0; i < clean.length; i++) {
+    hash ^= clean.charCodeAt(i)
+    hash = Math.imul(hash, 0x01000193) >>> 0
+  }
+  return hash.toString(36)
+}
+
+/** `itau.credito.1x2y3z`: emisor, medio de pago y huella, en una sola palabra de la URL. */
+export function bankosTierParam(bankId: string, kind: BankosCard['type'], text: string): string {
+  return `${bankId}.${kind === 'credit' ? 'credito' : 'debito'}.${bankosTierKey(text)}`
+}
+
+/** El tramo de `?tramo=`, o null si no se entiende o el emisor no existe. */
+export function bankosTierFromParam(raw: string): BankosTierRef | null {
+  const match = /^([a-z0-9]+)\.(credito|debito)\.([0-9a-z]{1,8})$/.exec(raw.trim().toLowerCase())
+  if (!match || !BANKOS_BANKS.some(b => b.id === match[1])) return null
+  return { bankId: match[1]!, kind: match[2] === 'credito' ? 'credit' : 'debit', key: match[3]! }
 }
 
 /**

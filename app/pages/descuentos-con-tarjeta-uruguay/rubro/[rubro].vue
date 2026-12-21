@@ -137,7 +137,7 @@
                 · {{ tierLocationsLabel(tier.locations) }}
                 <template v-if="group.mapTo && tier.locations">
                   ·
-                  <NuxtLink :to="tierMapLink(group.bankId, tier.kind)" class="cu-link">
+                  <NuxtLink :to="tierMapLink(group.bankId, tier.kind, tier.text)" class="cu-link">
                     Ver los locales en el mapa
                   </NuxtLink>
                 </template>
@@ -342,9 +342,9 @@ const mapLink = computed(() =>
   localePath(`/descuentos-con-tarjeta-uruguay?categoria=${encodeURIComponent(category)}`)
 )
 
-/** El mapa con un emisor, su tipo de tarjeta y este rubro ya elegidos. */
-const tierMapLink = (bankId: string, kind: OfferTier['kind']) =>
-  localePath(bankosMapPath(bankId, kind, category))
+/** El mapa con un emisor, su tipo de tarjeta, este rubro y sólo las marcas de ese texto. */
+const tierMapLink = (bankId: string, kind: OfferTier['kind'], text: string) =>
+  localePath(bankosMapPath(bankId, kind, category, text))
 
 const faqItems = computed<FaqItem[]>(() => [...(page.value?.faq ?? []), ...BANKOS_SHARED_FAQ])
 
