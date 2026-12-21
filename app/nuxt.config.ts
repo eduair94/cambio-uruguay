@@ -86,10 +86,22 @@ const TRANSLATED_ADVERTS_DISALLOW = [
   '/*/computadoras-usadas-uruguay/aviso/',
   // Y la ficha de cada local de /descuentos-con-tarjeta-uruguay traducida (2026-12-21): ~7.270
   // locales × 37 idiomas, ninguna indexable (sin traducir, 301 a la española; en portugués,
-  // noindex con canónica española). ClaudeBot pidió 26.989 en 3 horas sin caché (16.922 de esos
-  // 301 a 319 ms de origen cada uno, 10.067 páginas enteras), con el sitio respondiendo timeouts.
+  // noindex con canónica española). ClaudeBot pidió 22.442 en 3 horas sin caché (16.959 de esos
+  // 301 a 320 ms de origen cada uno, 5.475 páginas enteras), con el sitio respondiendo timeouts.
   // La ficha española sigue abierta y en el sitemap.
   '/*/descuentos-con-tarjeta-uruguay/local/',
+]
+// Los directorios traducidos CON filtros en la query (`/no/autos-usados-uruguay?model=…&yearMin=…`),
+// sólo para los rastreadores de IA. Cada combinación por idioma es un render entero sin caché y su
+// canónica es la página sin query. Access log del 2026-12-21, 85 minutos: 4.660 pedidos, 3.567 de
+// ClaudeBot, 533 de OAI-SearchBot, 400 de PerplexityBot, 155 de GPTBot; Googlebot y Bingbot, 7.
+// No va en el grupo `*`: ahí leen los robots de las redes, y un enlace compartido con filtros
+// perdería su tarjeta. Alquileres queda afuera porque su `?page=N` es indexable.
+const TRANSLATED_FILTERS_DISALLOW = [
+  '/*/autos-usados-uruguay?',
+  '/*/venta-viviendas-uruguay?',
+  '/*/descuentos-con-tarjeta-uruguay?',
+  '/*/cuanto-vale-mi-auto-uruguay?',
 ]
 // The rules every crawler gets (the `*` group and the search-engine group below). /_nuxt/ serves
 // the public JS, CSS and fonts needed to render the site, so it is never here.
@@ -1593,6 +1605,7 @@ export default defineNuxtConfig({
           '/api/cars/contact/',
           '/api/property-contact/',
           ...TRANSLATED_ADVERTS_DISALLOW,
+          ...TRANSLATED_FILTERS_DISALLOW,
           ...API_DISALLOW,
         ],
       },
