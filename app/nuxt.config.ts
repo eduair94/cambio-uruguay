@@ -169,6 +169,23 @@ const PREPAINT_THEME_SCRIPT =
   'o.observe(e,{childList:true,subtree:true,attributes:true,' +
   'attributeFilter:["class","data-theme-pending"]})}catch(_){}})()'
 
+// Who browses without ads (utils/adFree.ts). The edge keeps ONE HTML per URL, with the manual
+// units' reserved boxes, the desktop rail's column and the «Quitar anuncios» entries for everyone;
+// `viewer` turns `free` only after hydration (plugins/ad-free.client.ts), so a donor saw every
+// page load with the ad boxes and then re-flow when they left: the reading column widened by
+// 324 px and everything under an in-article unit jumped (CLS 0.34 on
+// /descuentos-con-tarjeta-uruguay, measured 2026-12-21). Before the <body> is painted this reads
+// the hint the plugin stores in localStorage `cu_adfree_v1` and, for a period that has not ended,
+// marks <html data-cu-adfree>; critical.css then never paints those pieces and the layout drops
+// the rail column. Same rule as `decideFromHint` → `free`; the plugin removes the mark if the
+// server says the period is over. A literal, like the scripts around it;
+// tests/unit/adFreePrepaint.test.ts runs this exact string against utils/adFree.ts.
+const PREPAINT_ADFREE_SCRIPT =
+  '(function(){try{var h=JSON.parse(window.localStorage.getItem("cu_adfree_v1")||"null");' +
+  'if(h&&typeof h.uid==="string"&&h.uid&&typeof h.until==="string"&&' +
+  'new Date(h.until).getTime()>Date.now())' +
+  'document.documentElement.setAttribute("data-cu-adfree","")}catch(_){}})()'
+
 // The A/B arms (utils/abTests.ts, docs/analytics/AB_TESTS.md). Same reason as the consent script:
 // the edge keeps ONE copy of the HTML per URL, so the server cannot split visitors. Before the
 // <body> is painted this reads (or creates) a random browser id in localStorage `cu_ab` and marks
@@ -391,6 +408,9 @@ export default defineNuxtConfig({
         // PREPAINT_THEME_SCRIPT, arriba.
         { innerHTML: PREPAINT_THEME_SCRIPT, tagPosition: 'head' },
         { innerHTML: PREPAINT_CONSENT_SCRIPT, tagPosition: 'head' },
+        // A quien navega sin anuncios no se le pintan las cajas reservadas ni el riel. Ver
+        // PREPAINT_ADFREE_SCRIPT, arriba.
+        { innerHTML: PREPAINT_ADFREE_SCRIPT, tagPosition: 'head' },
         // Reparte los brazos de los experimentos A/B antes del primer pintado. Ver
         // PREPAINT_AB_SCRIPT, arriba.
         { innerHTML: PREPAINT_AB_SCRIPT, tagPosition: 'head' },

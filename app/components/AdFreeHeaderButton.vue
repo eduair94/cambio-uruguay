@@ -14,7 +14,7 @@
     v-if="shown"
     ref="root"
     :href="offerPath"
-    class="ad-free-header-btn"
+    class="ad-free-header-btn cu-ads-only"
     :aria-label="label"
     :title="label"
     data-cta="ad-free-header"

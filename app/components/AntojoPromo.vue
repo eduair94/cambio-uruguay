@@ -7,6 +7,7 @@
 <template>
   <OwnSitePromo
     v-if="viewerShowsAds(adFreeViewer)"
+    class="cu-ads-only"
     label="También de Cambio Uruguay"
     brand="Antojo"
     :title="copy.title"

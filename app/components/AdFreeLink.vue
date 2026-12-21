@@ -4,7 +4,7 @@
   <span
     v-if="shown"
     ref="root"
-    class="ad-free-link"
+    class="ad-free-link cu-ads-only"
     :class="[`ad-free-link--${variant}`, { 'ad-free-link--lead': $slots.lead }]"
   >
     <!-- Why to look at it, hidden with it for a donor: the converter's «you just saved $ X». -->

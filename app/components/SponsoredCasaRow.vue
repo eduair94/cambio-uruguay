@@ -11,7 +11,7 @@
   <aside
     v-if="row && canRender('home-after-rates')"
     ref="banner"
-    class="sponsored-row on-dark"
+    class="sponsored-row on-dark cu-ads-only"
     :aria-label="$t('ads.label')"
     :data-sponsor="row.id"
   >
