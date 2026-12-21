@@ -13,12 +13,14 @@ import {
   fillTemplate,
   hashText,
   htmlSegments,
+  isCoreLocalesOnly,
   isEmbargoed,
   isTranslatable,
   keepLeadingPunctuation,
   normalizeText,
   scanHtml,
   segmentKey,
+  servedTranslations,
   translateHtml,
   translateSegment,
 } from '../../utils/autoTranslate'
@@ -273,6 +275,27 @@ describe('auto-translate: what a translated page may claim', () => {
     expect(untranslatedRedirect('fr', '/pizarra', none)).toBe(null)
     expect(untranslatedRedirect('en', '/guias/una', none)).toBe(null)
     expect(untranslatedRedirect('es', '/guias/una', none)).toBe(null)
+  })
+
+  it('serves a store branch translated only in English and Portuguese', () => {
+    const local = '/descuentos-con-tarjeta-uruguay/local/axion-011'
+    expect(isCoreLocalesOnly(local)).toBe(true)
+    // The brand page, the hub and every other family keep all their locales.
+    expect(isCoreLocalesOnly('/descuentos-con-tarjeta-uruguay/marca/axion')).toBe(false)
+    expect(isCoreLocalesOnly('/descuentos-con-tarjeta-uruguay')).toBe(false)
+    expect(isCoreLocalesOnly('/guias/una')).toBe(false)
+
+    const all = ['en', 'pt', 'fr', 'ja', 'ar']
+    expect(servedTranslations(local, all)).toEqual(['en', 'pt'])
+    expect(servedTranslations('/guias/una', all)).toEqual(all)
+
+    // What the middleware does with it: the extra locale goes to the Spanish page unrendered, and
+    // Portuguese keeps its own canonical and its place in the language menu.
+    const state = { translated: servedTranslations(local, all), embargoed: false }
+    expect(untranslatedRedirect('ja', local, state)).toBe(local)
+    expect(untranslatedRedirect('pt', local, state)).toBe(null)
+    expect(canonicalTarget('pt', local, state)).toBe('self')
+    expect(announcedLocales(local, state)).toEqual(['en', 'pt'])
   })
 
   it('shares the Spanish image in the extra locales, and keeps the English one', () => {

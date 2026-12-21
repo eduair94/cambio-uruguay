@@ -7,6 +7,7 @@ import {
   embargoRoutes,
   familyOf,
   giveUp,
+  isCoreOnlyGroup,
   translationGroups,
   translationOrder,
 } from '../../scripts/i18n/lib/autotranslate-plan.mjs'
@@ -115,6 +116,33 @@ describe('auto-translate job: what it translates', () => {
       'fr@0:5',
       'de@0:5',
     ])
+  })
+
+  it('translates a store branch only into English and Portuguese, sharing nothing it should not', () => {
+    const local = (path: string) => path.includes('/local/')
+    const pages = [
+      // The branch comes first in the crawl order, but its template line is also on a brand page.
+      {
+        _id: '/descuentos-con-tarjeta-uruguay/local/a-001',
+        tier: 6,
+        segs: [
+          ['tpl', 9],
+          ['own', 4],
+        ],
+      },
+      { _id: '/descuentos-con-tarjeta-uruguay/marca/a', tier: 6, segs: [['tpl', 9]] },
+    ]
+    const groups = translationGroups(pages, () => false, local)
+    // The shared line stays with the brand page, which is still served in every locale.
+    expect(groups).toEqual([
+      { key: '0:6', hashes: ['tpl'] },
+      { key: '0:6:core', hashes: ['own'] },
+    ])
+    expect(groups.map(isCoreOnlyGroup)).toEqual([false, true])
+    const order = translationOrder(groups, ['en', 'pt', 'fr', 'de']).map(
+      ({ group, locale }: { group: { key: string }; locale: string }) => `${locale}@${group.key}`
+    )
+    expect(order).toEqual(['en@0:6', 'en@0:6:core', 'pt@0:6', 'pt@0:6:core', 'fr@0:6', 'de@0:6'])
   })
 
   it('stops paying for a segment that keeps failing, and retries it a month later', () => {
