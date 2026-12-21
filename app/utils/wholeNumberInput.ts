@@ -1,0 +1,60 @@
+/**
+ * «20.000» en un campo de números enteros es veinte mil, no veinte.
+ *
+ * Los montos del sitio (alquiler, sueldo, presupuesto, precio desde/hasta) son `type="number"`, y
+ * el navegador acepta «20.000» como un número válido: el punto es su separador decimal, así que
+ * el campo vale 20. En Uruguay el punto separa los miles y así lo escribe la gente. Medido el
+ * 21/12/2026 en `/credito-fiscal-por-alquiler-uruguay`: un alquiler de «20.000» daba «Hasta $ 19»
+ * de crédito en vez de $ 19.200. Había más de cuarenta campos así.
+ *
+ * La regla vale sólo donde no hay ambigüedad: un campo que no admite decimales (sin `step`, que
+ * por omisión es 1, o con `step` entero). Ahí un punto seguido de tres dígitos sólo puede separar
+ * miles. Un campo con `step="any"` o decimal (porcentajes, fracciones) no se toca.
+ */
+
+/** ¿El campo sólo admite números enteros? Sin `step` el navegador usa 1. */
+export function acceptsOnlyWholeNumbers(step: string | null): boolean {
+  if (step === null || step.trim() === '') return true
+  const n = Number(step)
+  return Number.isFinite(n) && n > 0 && Number.isInteger(n)
+}
+
+/** «20.000» → «20000», «1.000.000» → «1000000»; cualquier otra cosa → null (no se toca). */
+export function wholeNumberThousands(value: string): string | null {
+  return /^\d+(?:\.\d{3})+$/.test(value) ? value.replace(/\./g, '') : null
+}
+
+/** Lo que necesita la regla de un campo: es la forma de un `<input>`, sin depender del DOM. */
+export interface NumberFieldLike {
+  tagName: string
+  type: string
+  value: string
+  getAttribute(name: string): string | null
+}
+
+/** Corrige un campo si corresponde. Devuelve true si cambió su valor. */
+export function fixWholeNumberField(target: unknown): boolean {
+  const el = target as NumberFieldLike | null
+  if (!el || el.tagName !== 'INPUT' || el.type !== 'number') return false
+  if (!acceptsOnlyWholeNumbers(el.getAttribute('step'))) return false
+  const fixed = wholeNumberThousands(el.value)
+  if (fixed === null) return false
+  el.value = fixed
+  return true
+}
+
+/**
+ * Escucha en fase de captura, antes que el `v-model` del campo: Vue y Vuetify leen `el.value`
+ * en su propio listener, que corre después, y ya leen el número corregido.
+ */
+export function listenWholeNumberThousands(root: Document): () => void {
+  const onInput = (event: Event) => {
+    fixWholeNumberField(event.target)
+  }
+  root.addEventListener('input', onInput, true)
+  root.addEventListener('change', onInput, true)
+  return () => {
+    root.removeEventListener('input', onInput, true)
+    root.removeEventListener('change', onInput, true)
+  }
+}

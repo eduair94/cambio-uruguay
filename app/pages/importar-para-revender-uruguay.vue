@@ -96,6 +96,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
               v-model.number="weightKg"
               type="number"
               min="0"
+              step="any"
               suffix="kg"
               label="Peso del envío"
               variant="outlined"
