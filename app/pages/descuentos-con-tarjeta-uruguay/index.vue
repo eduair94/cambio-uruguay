@@ -832,12 +832,15 @@
                           ><span class="comercio-star" aria-hidden="true">★</span
                           >{{ reviewsLabel(item) }}</span
                         >
+                        <!-- Sin cantidad de opiniones, la nota igual: una «★» sola sólo decía
+                             «Mejor puntuado» a un lector de pantalla (21/12/2026). -->
                         <span
                           v-else-if="item.rating >= TOP_RATED_MIN"
-                          class="comercio-star"
+                          class="comercio-reviews text-caption"
                           role="img"
-                          aria-label="Mejor puntuado"
-                          >★</span
+                          :aria-label="`Nota ${ratingLabel(item.rating)}`"
+                          ><span class="comercio-star" aria-hidden="true">★</span
+                          >{{ ratingLabel(item.rating) }}</span
                         >
                         <span
                           v-if="priceLevelLabel(item.facts?.priceLevel)"
@@ -2497,10 +2500,11 @@ function termsNotes(item: BankosItem): string[] {
 }
 
 /** Opiniones de la marca: «4,6 (1.234)». '' si la fuente no dice cuántas opiniones son. */
+const ratingLabel = (rating: number): string => rating.toFixed(1).replace('.', ',')
 function reviewsLabel(item: EnrichedItem): string {
   const reviews = item.facts?.reviews
   if (!reviews) return ''
-  return `${reviews.rating.toFixed(1).replace('.', ',')} (${fmt(reviews.count)})`
+  return `${ratingLabel(reviews.rating)} (${fmt(reviews.count)})`
 }
 /** Hasta cuándo rige la oferta que da el número: «Termina en 3 días», «Hasta el 28 de febrero». */
 function endsNote(item: EnrichedItem): string {
