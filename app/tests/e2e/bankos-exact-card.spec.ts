@@ -325,9 +325,7 @@ for (const theme of ['light', 'dark'] as const) {
   })
 }
 
-test('ticking the first card does not make the page jump', async ({
-  page,
-}) => {
+test('ticking the first card does not make the page jump', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.addInitScript(() => localStorage.setItem('bankos_cards_v1', '[]'))
   await page.route('**/api/bankos/discounts?**', route =>
