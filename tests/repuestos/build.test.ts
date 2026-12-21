@@ -28,6 +28,12 @@ describe("buildPartRow", () => {
     expect(row.words).toEqual(expect.arrayContaining(["cremallera", "xsara", "9643258380"]));
   });
 
+  it("the shop's grey placeholder is not a photo", () => {
+    const image = (value: string) => buildPartRow(raw({ title: "Puerta Fiat Uno", image: value }), context)!.image;
+    expect(image("https://cdn.autopartesgil.com/woocommerce-placeholder-600x600.png")).toBeNull();
+    expect(image("https://cdn.autopartesgil.com/2026/09/puerta.jpg")).toBe("https://cdn.autopartesgil.com/2026/09/puerta.jpg");
+  });
+
   it("a part that fits several models is found from any of them", () => {
     expect(buildPartRow(raw({ title: "Farol Trasero Peugeot 206/207" }), context)!.modelSlugs).toEqual(["peugeot-206", "peugeot-207"]);
     expect(buildPartRow(raw({ title: "Radiador Fiat Uno/Palio/Siena 1.4" }), context)!.modelSlugs).toEqual(["fiat-uno", "fiat-palio", "fiat-siena"]);

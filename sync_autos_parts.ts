@@ -7,8 +7,11 @@
 import "./sentry_job";
 import "dotenv/config";
 import { appConnection, appDbConfigured } from "./classes/appdb";
-import { bridgeWindowOpen, harvestParts, planPartsTargets, shouldReplacePartsRecord, type CarPartsTarget } from "./classes/autos/repuestosHarvest";
-import { loadCarPartsRecords, loadCatalogMeta, saveCarPartsRecords } from "./classes/autos/store";
+import {
+  PARTS_MAX_AGE_DAYS, activeHolds, bridgeWindowOpen, harvestParts, planPartsTargets, shouldReplacePartsRecord,
+  type CarPartsTarget, type PartsHolds,
+} from "./classes/autos/repuestosHarvest";
+import { loadCarPartsRecords, loadCatalogMeta, loadHarvestMeta, saveCarPartsRecords } from "./classes/autos/store";
 import { CarHarvestMetaModel } from "./classes/models/CarHarvestMeta";
 import { fetchUsdUyuRate } from "./classes/rentals/rate";
 
@@ -17,6 +20,7 @@ const argument = (name: string): string | undefined =>
 
 /** The same floor as the advisor snapshot (classes/autos/advisor.ts): below it no model gets advice. */
 const MIN_LISTINGS = 12;
+const META_KEY = "uy-cars-parts";
 
 async function main(): Promise<void> {
   const dryRun = process.argv.includes("--dry-run");
@@ -40,12 +44,13 @@ async function main(): Promise<void> {
   for (const model of meta?.models ?? []) byBrand.set(model.brand, [...(byBrand.get(model.brand) ?? []), model.model]);
   for (const model of models) model.siblings = (byBrand.get(model.brand) ?? []).filter(name => name !== model.model);
   const previous = new Map((await loadCarPartsRecords()).map(record => [record.marketSlug, record] as const));
+  const holds = activeHolds(((await loadHarvestMeta(META_KEY))?.held ?? {}) as PartsHolds, now);
   const due = only
     ? models.filter(model => only.includes(model.marketSlug))
-    : planPartsTargets(models, previous, now);
-  // Diez minutos: el hueco del puente entre :11 y :21. El ritmo lo dan las tres corridas por día.
+    : planPartsTargets(models, previous, now, PARTS_MAX_AGE_DAYS, holds);
+  // Diez minutos: el hueco del puente entre :11 y :21. El ritmo lo dan las seis corridas por día.
   const minutes = Number(process.env.AUTOS_PARTS_MINUTES || 10);
-  console.log(`[autos-parts] ${models.length} models with ${MIN_LISTINGS}+ adverts, ${previous.size} read before, ${due.length} due, ${minutes} min`);
+  console.log(`[autos-parts] ${models.length} models with ${MIN_LISTINGS}+ adverts, ${previous.size} read before, ${due.length} due, ${Object.keys(holds).length} en espera, ${minutes} min`);
   const result = await harvestParts(due, {
     usdUyu,
     now,
@@ -53,6 +58,7 @@ async function main(): Promise<void> {
     maxDurationMs: minutes * 60_000,
   });
   console.log(`[autos-parts] ${result.requests} searches, ${result.records.length} models read${result.note ? `, ${result.note}` : ""}`);
+  if (result.refused.length) console.log(`[autos-parts] sin lectura completa: ${result.refused.join(", ")}`);
   if (dryRun) {
     // Una línea por pieza: cuántas ofertas pasaron, cuántas declaran años y si la página vino cortada.
     for (const record of result.records.slice(0, 5)) {
@@ -65,18 +71,24 @@ async function main(): Promise<void> {
     return;
   }
   // Una lectura flaca no pisa una buena (classes/autos/repuestosHarvest.ts): el modelo queda con su
-  // relevamiento anterior y, como su fecha no cambia, se vuelve a pedir en la corrida siguiente.
+  // relevamiento anterior y espera unos días antes de volver a la cola.
   const kept = result.records.filter(record => shouldReplacePartsRecord(previous.get(record.marketSlug), record));
   if (kept.length < result.records.length) {
     console.log(`[autos-parts] ${result.records.length - kept.length} lecturas flacas no pisan la anterior`);
   }
   await saveCarPartsRecords(kept);
   const finishedAt = new Date().toISOString();
+  const saved = new Set(kept.map(record => record.marketSlug));
+  const unsaved = [...result.refused, ...result.records.map(record => record.marketSlug).filter(slug => !saved.has(slug))];
+  const held: PartsHolds = Object.fromEntries([
+    ...Object.entries(holds).filter(([slug]) => !saved.has(slug)),
+    ...unsaved.map(slug => [slug, finishedAt] as const),
+  ]);
   await CarHarvestMetaModel.updateOne(
-    { key: "uy-cars-parts" },
+    { key: META_KEY },
     { $set: { updatedAt: finishedAt, data: {
       finishedAt, models: models.length, due: due.length, requests: result.requests, written: kept.length,
-      note: result.note, ok: result.note !== "puente sin respuesta",
+      held, note: result.note, ok: result.note !== "puente sin respuesta",
     } } },
     { upsert: true },
   );

@@ -66,6 +66,7 @@ const part = (over: Partial<CarPartStoredListing> = {}): CarPartStoredListing =>
   oem: null,
   department: 'Montevideo',
   words: ['optica', 'delantera', 'izquierda', 'fiat', 'uno', '2015'],
+  priced: over.priceUyu === null ? 0 : 1,
   firstSeen: '2026-12-20T00:00:00.000Z',
   freshUntil: '2026-12-30T00:00:00.000Z',
   ...over,
@@ -205,6 +206,20 @@ describe('qué avisos cumplen', () => {
     const rows = [part({ priceUyu: 5000 }), part({ priceUyu: null, price: null }), part()]
     expect(list(rows).total).toBe(3)
     expect(list(rows, { orden: 'precio_asc' }).items.map(row => row.priceUyu)).toEqual([3000, 5000])
+  })
+
+  it('en «Más recientes» el que no dice cuánto cuesta va después, aunque sea más nuevo', () => {
+    const rows = [
+      part({
+        title: 'nuevo sin precio',
+        priceUyu: null,
+        price: null,
+        firstSeen: '2026-12-21T00:00:00.000Z',
+      }),
+      part({ title: 'viejo', firstSeen: '2026-12-18T00:00:00.000Z' }),
+      part({ title: 'nuevo', firstSeen: '2026-12-20T00:00:00.000Z' }),
+    ]
+    expect(list(rows).items.map(row => row.title)).toEqual(['nuevo', 'viejo', 'nuevo sin precio'])
   })
 
   it('un rango de precio no trae los avisos sin precio', () => {

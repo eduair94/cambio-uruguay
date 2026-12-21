@@ -33,6 +33,8 @@ const CarPartListingSchema = new Schema(
     oem: { type: String, default: null },
     department: { type: String, default: null },
     words: { type: [String], default: [] },
+    // 1 si dice cuánto cuesta: lo primero que mira el orden «Más recientes».
+    priced: { type: Number, default: 0 },
     contentHash: { type: String, required: true },
     firstSeen: { type: String, required: true },
     lastSeen: { type: String, required: true },
@@ -47,7 +49,7 @@ const CarPartListingSchema = new Schema(
 CarPartListingSchema.index({ listingId: 1 }, { unique: true });
 CarPartListingSchema.index({ brandSlug: 1, freshUntil: 1 });
 CarPartListingSchema.index({ modelSlugs: 1, freshUntil: 1 });
-CarPartListingSchema.index({ kind: 1, firstSeen: -1, listingId: 1 });
+CarPartListingSchema.index({ kind: 1, priced: -1, firstSeen: -1, listingId: 1 });
 CarPartListingSchema.index({ kind: 1, priceUyu: 1, listingId: 1 });
 CarPartListingSchema.index({ piece: 1, freshUntil: 1 });
 CarPartListingSchema.index({ system: 1, freshUntil: 1 });

@@ -50,6 +50,8 @@ import {
 } from '~/utils/carPartsDirectory'
 
 const props = defineProps<{ brandSlug: string; modelSlug: string; year?: number | null }>()
+/** Si hay algo para mostrar: se sabe recién en el navegador, y la ficha lo nombra en el título de su sección. */
+const emit = defineEmits<{ available: [value: boolean] }>()
 const localePath = useLocalePath()
 const search = computed(() => ({
   marca: props.brandSlug,
@@ -64,6 +66,7 @@ const { data } = useLazyFetch<CarPartsSummary>('/api/repuestos/resumen', {
   key: () => `car-parts-sale-${props.modelSlug}-${props.year ?? 'todos'}`,
 })
 const summary = computed(() => data.value ?? null)
+watch(summary, value => emit('available', !!value), { immediate: true })
 
 /** El precio que se muestra es el usado, y el nuevo sólo si no hay usado. */
 const pieces = computed(() =>

@@ -24,6 +24,10 @@ describe("partUpsert", () => {
     expect(update.$set).toMatchObject({ lastSeen: "2026-12-15T10:00:00.000Z", freshUntil: "2026-12-25T10:00:00.000Z" });
     expect(update.$setOnInsert).toEqual({ firstSeen: "2026-12-21T06:11:00.000Z" });
   });
+  it("marks whether the advert says a price", () => {
+    const priced = (priceUyu: number | null) => partUpsert({ ...vehicle, priceUyu }, "2026-12-21T06:11:00.000Z").updateOne.update.$set.priced;
+    expect([priced(5500), priced(null), priced(0)]).toEqual([1, 0, 0]);
+  });
   it("an advert that is offered again loses its sold mark", () => {
     expect(partUpsert(vehicle, "2026-12-21T06:11:00.000Z").updateOne.update.$unset).toEqual({ unavailable: "" });
   });
