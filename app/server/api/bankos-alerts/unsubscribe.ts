@@ -7,6 +7,7 @@
 import { actionPageHtml } from '../../utils/actionPage'
 import { connectDb } from '../../utils/db'
 import { BankosUserCardsModel } from '../../models/BankosUserCards'
+import { isGuestBankosUid } from '../../utils/bankosGuestAlerts'
 
 const validToken = (token: unknown): token is string =>
   typeof token === 'string' && /^[a-f\d]{64}$/.test(token)
@@ -71,17 +72,20 @@ export default defineEventHandler(async event => {
   try {
     await connectDb()
     const found = await BankosUserCardsModel.findOne({ unsubscribeToken: token })
-      .select({ notifyEmail: 1 })
+      .select({ notifyEmail: 1, uid: 1 })
       .lean()
     if (!found) {
       setResponseStatus(event, 404)
       return page('missing')
     }
     if (event.method === 'POST') {
-      await BankosUserCardsModel.updateOne(
-        { unsubscribeToken: token },
-        { $set: { notifyEmail: false } }
-      )
+      // A guest row exists only to send these emails: leaving keeps no address behind.
+      if (isGuestBankosUid(found.uid)) await BankosUserCardsModel.deleteOne({ _id: found._id })
+      else
+        await BankosUserCardsModel.updateOne(
+          { unsubscribeToken: token },
+          { $set: { notifyEmail: false } }
+        )
       return page('done')
     }
     return page(found.notifyEmail ? 'confirm' : 'done', token)

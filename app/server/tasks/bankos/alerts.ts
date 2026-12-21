@@ -30,6 +30,7 @@ import { BankosAlertStateModel } from '../../models/BankosAlertState'
 import { BankosUserCardsModel } from '../../models/BankosUserCards'
 import { PushRegistrationModel } from '../../models/PushRegistration'
 import { BANKOS_BANK_BY_ID, bankIdsForCards } from '../../../utils/bankos'
+import { guestRecipient, isGuestBankosUid } from '../../utils/bankosGuestAlerts'
 import {
   BANKOS_ALERT_PAGE,
   bankosAlertEmail,
@@ -46,6 +47,21 @@ import {
 
 const LEDGER_ID = 'offers-v2'
 const ORIGIN = 'https://cambio-uruguay.com'
+
+/**
+ * Where a subscriber's email goes. A guest (uid `email:<hash>`, confirmed by the
+ * double opt-in of /api/bankos-alerts/subscribe) carries its address on the row;
+ * an account is asked to Firebase and only a verified, active address counts.
+ */
+async function recipientFor(sub: {
+  uid: string
+  guestEmail?: string | null
+}): Promise<string | null> {
+  if (isGuestBankosUid(sub.uid)) return guestRecipient(sub)
+  const account = await adminAuth().getUser(sub.uid)
+  if (!account.email || !account.emailVerified || account.disabled) return null
+  return account.email
+}
 
 export default defineTask({
   meta: {
@@ -124,6 +140,8 @@ export default defineTask({
     const subscribers = await BankosUserCardsModel.find({
       $or: [{ notify: true }, { notifyPush: true }, { notifyEmail: true }],
     })
+      // Guests have no Firebase account: their address lives on the row.
+      .select('+guestEmail')
       .lean()
       .exec()
     const mailer = isMailerConfigured()
@@ -164,9 +182,9 @@ export default defineTask({
         )
         if (!mail) continue
         try {
-          const account = await adminAuth().getUser(sub.uid)
-          if (!account.email || !account.emailVerified || account.disabled) continue
-          await sendMail({ to: account.email, ...mail })
+          const to = await recipientFor(sub)
+          if (!to) continue
+          await sendMail({ to, ...mail })
           emailed++
         } catch (error) {
           failed++

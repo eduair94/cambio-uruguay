@@ -247,7 +247,11 @@
           Los comercios de la cuadra donde estás, con tus tarjetas.
         </p>
       </div>
-      <BankosDiscountAlertsDialog data-tour="alerts" :card-count="selectedCards.length" />
+      <BankosDiscountAlertsDialog
+        data-tour="alerts"
+        :card-count="selectedCards.length"
+        :cards="selectedCards"
+      />
     </div>
 
     <template v-if="selectedBankIds.length">

@@ -15,6 +15,7 @@ import { AlertModel } from '../../models/Alert'
 import { isMailerConfigured, sendMail } from '../../utils/mailer'
 import { isValidEmail, normalizeEmail } from '../../utils/newsletter'
 import { requireProofOfWork } from '../../utils/botCheck'
+import { createIpRateLimit } from '../../utils/ipRateLimit'
 import {
   GUEST_ALERT_LIMITS,
   buildGuestAlertConfirmEmail,
@@ -25,20 +26,7 @@ import {
   parseGuestAlert,
 } from '../../utils/guestAlerts'
 
-const hits = new Map<string, { count: number; resetAt: number }>()
-const WINDOW_MS = 60_000
-const MAX_PER_WINDOW = 5
-
-function rateOk(ip: string, now: number): boolean {
-  const rec = hits.get(ip)
-  if (!rec || now > rec.resetAt) {
-    if (hits.size > 10_000) hits.clear()
-    hits.set(ip, { count: 1, resetAt: now + WINDOW_MS })
-    return true
-  }
-  rec.count += 1
-  return rec.count <= MAX_PER_WINDOW
-}
+const rateOk = createIpRateLimit({ max: 5, windowMs: 60_000 })
 
 export default defineEventHandler(async event => {
   setResponseHeader(event, 'cache-control', 'no-store, max-age=0')
