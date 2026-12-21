@@ -37,6 +37,14 @@ function fakeStorage() {
 }
 
 let storage: ReturnType<typeof fakeStorage>
+let storageListeners: Array<(event: Partial<StorageEvent>) => void>
+
+/** Lo que el navegador le avisa a ESTA pestaña cuando otra escribe `key`. */
+function writeFromOtherTab(key: string, value: string | null) {
+  if (value === null) storage.api.removeItem(key)
+  else storage.api.setItem(key, value)
+  for (const listener of storageListeners) listener({ key, storageArea: storage.api as never })
+}
 
 beforeEach(() => {
   // Los stores usan los auto-imports de Nuxt (`ref`, `watch`, `computed`), que fuera del runtime
@@ -47,7 +55,13 @@ beforeEach(() => {
   vi.stubGlobal('computed', computed)
   setActivePinia(createPinia())
   storage = fakeStorage()
-  vi.stubGlobal('window', { localStorage: storage.api })
+  storageListeners = []
+  vi.stubGlobal('window', {
+    localStorage: storage.api,
+    addEventListener: (type: string, listener: (event: Partial<StorageEvent>) => void) => {
+      if (type === 'storage') storageListeners.push(listener)
+    },
+  })
   vi.stubGlobal('localStorage', storage.api)
 })
 
@@ -119,5 +133,45 @@ describe('los favoritos sobreviven a la hidratación', () => {
     await nextTick()
 
     expect(JSON.parse(storage.api.getItem(BANKOS_FAVORITES_STORAGE_KEY)!)).toEqual(['1921-001'])
+  })
+})
+
+describe('dos pestañas abiertas', () => {
+  it('las tarjetas que se suman en otra pestaña llegan a ésta y no se pisan', async () => {
+    storage.api.setItem(BANKOS_CARDS_STORAGE_KEY, JSON.stringify(['itau_debit']))
+    const store = useBankosCardsStore()
+    store.loadLocal()
+    await nextTick()
+
+    writeFromOtherTab(BANKOS_CARDS_STORAGE_KEY, JSON.stringify(['itau_debit', 'brou_credit']))
+    await nextTick()
+    expect(store.cards).toEqual(['itau_debit', 'brou_credit'])
+
+    // Antes, tocar una tarjeta acá escribía la lista vieja y BROU se perdía.
+    store.toggle('oca_credit')
+    await nextTick()
+    expect(JSON.parse(storage.api.getItem(BANKOS_CARDS_STORAGE_KEY)!)).toEqual([
+      'itau_debit',
+      'brou_credit',
+      'oca_credit',
+    ])
+  })
+
+  it('vaciar las tarjetas en otra pestaña las vacía acá; otra clave no toca nada', async () => {
+    storage.api.setItem(BANKOS_CARDS_STORAGE_KEY, JSON.stringify(['itau_debit']))
+    const store = useBankosCardsStore()
+    store.loadLocal()
+    writeFromOtherTab('otra-cosa', '1')
+    expect(store.cards).toEqual(['itau_debit'])
+    writeFromOtherTab(BANKOS_CARDS_STORAGE_KEY, null)
+    expect(store.cards).toEqual([])
+  })
+
+  it('un favorito guardado en otra pestaña llega a ésta', async () => {
+    const store = useBankosFavoritesStore()
+    store.loadLocal()
+    writeFromOtherTab(BANKOS_FAVORITES_STORAGE_KEY, JSON.stringify(['loc-1']))
+    await nextTick()
+    expect(store.favorites).toEqual(['loc-1'])
   })
 })

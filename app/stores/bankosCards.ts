@@ -32,21 +32,40 @@ export const useBankosCardsStore = defineStore('bankosCards', () => {
   let pushTimer: ReturnType<typeof setTimeout> | null = null
   let localLoaded = false
 
-  function loadLocal() {
-    if (localLoaded || !import.meta.client) return
-    localLoaded = true
+  /** `fromOtherTab`: un hueco en el almacenamiento es «la otra pestaña lo vació», no «nada guardado». */
+  function readLocal(fromOtherTab = false) {
     try {
       const raw = window.localStorage.getItem(BANKOS_CARDS_STORAGE_KEY)
       if (raw) cards.value = sanitizeCardIds(JSON.parse(raw))
+      else if (fromOtherTab) cards.value = []
     } catch {
       /* corrupt storage -> start empty */
     }
     try {
       const raw = window.localStorage.getItem(BANKOS_PRODUCTS_STORAGE)
       if (raw) products.value = sanitizeCardProducts(JSON.parse(raw))
+      else if (fromOtherTab) products.value = {}
     } catch {
       /* corrupt storage -> no product chosen */
     }
+  }
+
+  function loadLocal() {
+    if (localLoaded || !import.meta.client) return
+    localLoaded = true
+    readLocal()
+    // Otra pestaña cambió las tarjetas: sin esto, ésta seguía con la lista vieja y al tocar
+    // cualquier tarjeta la escribía entera, borrando lo que se había sumado en la otra.
+    window.addEventListener('storage', event => {
+      if (event.storageArea !== window.localStorage) return
+      if (
+        event.key &&
+        event.key !== BANKOS_CARDS_STORAGE_KEY &&
+        event.key !== BANKOS_PRODUCTS_STORAGE
+      )
+        return
+      readLocal(true)
+    })
   }
 
   /**

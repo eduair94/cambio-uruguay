@@ -23,15 +23,26 @@ export const useBankosFavoritesStore = defineStore('bankosFavorites', () => {
     return (locationId: string) => set.has(locationId)
   })
 
-  function loadLocal() {
-    if (localLoaded || !import.meta.client) return
-    localLoaded = true
+  function readLocal(fromOtherTab = false) {
     try {
       const raw = window.localStorage.getItem(BANKOS_FAVORITES_STORAGE_KEY)
       if (raw) favorites.value = sanitizeFavoriteIds(JSON.parse(raw))
+      else if (fromOtherTab) favorites.value = []
     } catch {
       /* corrupt storage -> start empty */
     }
+  }
+
+  function loadLocal() {
+    if (localLoaded || !import.meta.client) return
+    localLoaded = true
+    readLocal()
+    // Lo mismo que las tarjetas: otra pestaña guardó un favorito y ésta no lo pisa.
+    window.addEventListener('storage', event => {
+      if (event.storageArea !== window.localStorage) return
+      if (event.key && event.key !== BANKOS_FAVORITES_STORAGE_KEY) return
+      readLocal(true)
+    })
   }
 
   /** Mismo arreglo que en bankosCards: nunca escribir antes de haber leído. La hidratación de
