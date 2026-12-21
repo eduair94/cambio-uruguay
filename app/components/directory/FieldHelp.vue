@@ -11,18 +11,19 @@
   -->
   <VTooltip :text="text" location="top" max-width="280" open-on-click>
     <template #activator="{ props: tip }">
-      <button
-        type="button"
-        class="dir-field-help"
+      <!-- `size` en número = 24 × 24 px de blanco táctil (WCAG 2.5.8) sin agrandar el campo. -->
+      <VBtn
         v-bind="tip"
+        class="dir-field-help"
+        icon="mdi-information-outline"
+        variant="text"
+        :size="24"
         :aria-label="`Qué significa «${label}»`"
         @mousedown.stop
         @click.stop
         @keydown.enter.stop
         @keydown.space.stop
-      >
-        <VIcon icon="mdi-information-outline" size="18" />
-      </button>
+      />
     </template>
   </VTooltip>
 </template>
@@ -38,22 +39,14 @@ defineProps<{
 
 <style scoped>
 .dir-field-help {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  /* 24 px de blanco táctil como mínimo (WCAG 2.5.8), sin agrandar el campo. */
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   cursor: help;
 }
+.dir-field-help :deep(.v-icon) {
+  font-size: 18px;
+}
 .dir-field-help:hover,
 .dir-field-help:focus-visible {
-  color: rgb(var(--v-theme-primary));
-}
-.dir-field-help:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 1px;
+  color: var(--cu-primary-ink);
 }
 </style>

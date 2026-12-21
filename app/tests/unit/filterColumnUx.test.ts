@@ -47,7 +47,7 @@ describe('the filter column of the directories', () => {
     const source = read(file)
     expect(source).toContain('useLiveFilters(')
     expect(source).toContain('live.synced()')
-    expect(template(source)).toMatch(/<DirectoryFilterPanel\b[^>]*\blive\b/)
+    expect(template(source)).toMatch(/<DirectoryFilterPanel\s[^>]*\slive\b/)
   })
 
   it('the panel drops «Aplicar» only in the desktop column', () => {
