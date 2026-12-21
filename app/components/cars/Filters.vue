@@ -101,13 +101,13 @@
         />
       </template>
     </VSelect>
-    <!-- Repuestos del modelo y año: dos ejes, juntos bajo un subtítulo. -->
-    <div class="car-filters__group-fields" data-testid="car-filters-parts">
-      <p class="text-subtitle-2 ma-0">Repuestos</p>
+    <!-- Repuestos del modelo y año: dos ejes, juntos bajo una leyenda con el peso de «Año» (RangeFields). -->
+    <fieldset class="car-filters__group-fields car-filters__parts" data-testid="car-filters-parts">
+      <legend class="car-filters__legend">Repuestos</legend>
       <VSelect
         v-model="draft.rep"
         :items="partsEaseItems"
-        label="Qué tan fáciles de conseguir"
+        label="Facilidad"
         placeholder="Cualquiera"
         multiple
         clearable
@@ -119,7 +119,7 @@
       <VSelect
         v-model="draft.repcosto"
         :items="partsCostItems"
-        label="Qué tan caros"
+        label="Precio"
         placeholder="Cualquier precio"
         multiple
         clearable
@@ -135,7 +135,7 @@
           />
         </template>
       </VSelect>
-    </div>
+    </fieldset>
     <!-- El costo de tenerlo: con qué kilómetros y seguro se mira, y los dos topes. Abierto en la
          columna de escritorio; en el cajón de mobile, cerrado salvo que ya haya uno puesto. -->
     <CollapsibleSection
@@ -637,5 +637,19 @@ function clear() {
   flex-direction: column;
   gap: 12px;
   padding-bottom: 8px;
+}
+.car-filters__parts {
+  border: 0;
+  margin: 0;
+  padding: 0 0 8px;
+  min-width: 0;
+}
+/* El rol Label de DESIGN.md, igual que la leyenda de «Año» y «Precio en US$» (directory/RangeFields.vue). */
+.car-filters__legend {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-bottom: 6px;
+  padding: 0;
 }
 </style>
