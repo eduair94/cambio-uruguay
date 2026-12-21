@@ -78,12 +78,15 @@ describe('robots.txt rules', () => {
   // exception (`/api/` + `/api/datos/`, 2026-11-22): still two orders of magnitude under 776.
   // 31 adds the moto adverts translated and the moto comparison with a selection (2026-11-23).
   // 32 adds the property advertiser's phone, `/api/property-contact/` (2026-12-09).
+  // 33 adds the translated discount locales, `/*/descuentos-con-tarjeta-uruguay/local/`
+  // (2026-12-21). Cost per rule, from the 776-rule measurement: ~45 s / 776 ≈ 0,06 s per 10.000
+  // sitemap URLs, so one more rule is noise next to the 26.989 bot requests it stops.
   // A prefix shared by two private pages (`/estadisticas-de-`) would fit under 24, but it would also
   // block any future public `/estadisticas-de-…` page in silence, so each one keeps its own line.
   it('keep the wildcard group small enough to test every sitemap URL against', () => {
     const [wildcard] = groups()
-    expect(wildcard._rules.length).toBeLessThanOrEqual(32)
-    for (const group of groups()) expect(group._rules.length).toBeLessThanOrEqual(32)
+    expect(wildcard._rules.length).toBeLessThanOrEqual(33)
+    for (const group of groups()) expect(group._rules.length).toBeLessThanOrEqual(33)
   })
 
   // Clarity's bot activity, 2026-11-21: 4.390 bot requests to /api/ in one day, mostly AhrefsBot,
@@ -184,6 +187,21 @@ describe('robots.txt rules', () => {
       expect(blocked(group, '/computadoras-usadas-uruguay')).toBe(false)
       expect(blocked(group, '/en/computadoras-usadas-uruguay')).toBe(false)
       expect(blocked(group, '/precios-componentes-pc-uruguay')).toBe(false)
+    }
+  })
+
+  // Descuentos (2026-12-21): la ficha de cada local traducida se cierra (ninguna es indexable); la
+  // española, el hub, las marcas y los rubros quedan abiertos en todos los idiomas.
+  it('close the translated discount locales, not the Spanish ones nor the other pages', () => {
+    for (const group of groups()) {
+      expect(blocked(group, '/de/descuentos-con-tarjeta-uruguay/local/farmashop-001')).toBe(true)
+      expect(blocked(group, '/pt/descuentos-con-tarjeta-uruguay/local/pet%2B-001')).toBe(true)
+      expect(blocked(group, '/descuentos-con-tarjeta-uruguay/local/farmashop-001')).toBe(false)
+      expect(blocked(group, '/descuentos-con-tarjeta-uruguay')).toBe(false)
+      expect(blocked(group, '/en/descuentos-con-tarjeta-uruguay')).toBe(false)
+      expect(blocked(group, '/pt/descuentos-con-tarjeta-uruguay/marca/farmashop')).toBe(false)
+      expect(blocked(group, '/de/descuentos-con-tarjeta-uruguay/rubro/farmacias')).toBe(false)
+      expect(blocked(group, '/descuentos-con-tarjeta-uruguay/itau')).toBe(false)
     }
   })
 
