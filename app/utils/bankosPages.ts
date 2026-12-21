@@ -1037,6 +1037,30 @@ export function getCategoryPage(slug: string): BankosCategoryPage | undefined {
   return BANKOS_CATEGORY_PAGES.find(p => p.slug === slug)
 }
 
+/**
+ * El rubro que alguien quiso escribir a mano: «farmacia», «Librería», «combustible». Daban 404
+ * (21/12/2026) aunque la página existe como «farmacias», «librerias-y-papelerias» y
+ * «combustible-y-vehiculos». Acepta singular, tildes, mayúsculas y la primera palabra del rubro;
+ * null si no se parece a ninguno (o si ya es el slug exacto).
+ */
+export function nearCategoryPageSlug(input: string): string | null {
+  const folded = input
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  if (!folded) return null
+  const slugs = categoryPageSlugs()
+  if (slugs.includes(input)) return null
+  const forms = new Set([folded, `${folded}s`, `${folded}es`])
+  for (const slug of slugs) {
+    const first = slug.split('-')[0]!
+    if (forms.has(slug) || forms.has(first)) return slug
+  }
+  return null
+}
+
 /** La página de este rubro, buscada por la cadena exacta del catálogo. */
 export function categoryPageForCategory(category: string): BankosCategoryPage | undefined {
   return BANKOS_CATEGORY_PAGES.find(p => p.category === category)

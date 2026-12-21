@@ -18,12 +18,16 @@
 //  5. `/autos-usados-uruguay/hasta-<monto>` (sin «-dolares»: GA4, 2026-11-24, desde chatgpt.com)
 //     va a la página del tope si el monto es uno de los publicados y, si no, al directorio
 //     filtrado por ese precio máximo, que es lo que la URL pide.
+//  6. `/descuentos-con-tarjeta-uruguay/rubro/<casi un rubro>` («farmacia», «librería»,
+//     «combustible») va al rubro, y `/descuentos-con-tarjeta-uruguay/<banco sin guiones>`
+//     («mercadopago», «clubelpais») a la página del banco: daban 404 (21/12/2026).
 // Y antes de todo, `/es/...` pierde el prefijo: el español es el idioma sin prefijo, así que
 // `/es/<lo que sea>` era un 404 seguro (GA4, 28 días al 2026-12-10:
 // `/es/equipar-casa-uruguay/productos/cocina`; el mismo destino responde 200 sin el prefijo).
 // Con prefijo de idioma, el destino conserva el prefijo. Rutas técnicas (`/api`, `/_nuxt`, `/__…`)
 // no se tocan nunca.
 
+import { bankPageSlugs, nearCategoryPageSlug } from './bankosPages'
 import { carBudgetPath, parseCarBudget } from './carBudget'
 import { CARS_PATH } from './cars'
 import { slugifyDepartment } from './departments'
@@ -89,6 +93,27 @@ function stripTrailingJunk(path: string): string {
   return out
 }
 
+const DISCOUNTS = '/descuentos-con-tarjeta-uruguay'
+
+/** Regla 6: el rubro o el banco que la URL casi nombra, o null. */
+function discountsPageGuess(key: string, encoded: string): string | null {
+  let segment: string
+  try {
+    segment = decodeURIComponent(encoded)
+  } catch {
+    return null
+  }
+  if (key.startsWith(`${DISCOUNTS}/rubro/`)) {
+    const slug = nearCategoryPageSlug(segment)
+    return slug ? `${DISCOUNTS}/rubro/${slug}` : null
+  }
+  const compact = segment.replace(/[^a-z0-9]/g, '')
+  const bank = bankPageSlugs().find(
+    slug => slug !== segment && slug.includes('-') && slug.replace(/-/g, '') === compact
+  )
+  return bank ? `${DISCOUNTS}/${bank}` : null
+}
+
 /**
  * Destino del 301 para una ruta cruda (codificada, sin query), o `null` si no hay que redirigir.
  * `query` es la query original con su `?`, o '' — se conserva.
@@ -138,6 +163,9 @@ export function guessedUrlRedirect(path: string, query = ''): string | null {
       targetQuery = query ? `?${params}&${query.slice(1)}` : `?${params}`
     }
   }
+
+  const discounts = key.match(/^\/descuentos-con-tarjeta-uruguay\/(?:rubro\/)?([^/]+)$/)
+  if (!target && discounts) target = discountsPageGuess(key, discounts[1]!)
 
   if (!target && cleaned !== rest) target = cleaned
   if (!target) return null

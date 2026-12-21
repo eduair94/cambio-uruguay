@@ -141,3 +141,31 @@ describe('guessedUrlRedirect', () => {
     }
   })
 })
+
+describe('guessedUrlRedirect: rubros y bancos de descuentos escritos a mano', () => {
+  const D = '/descuentos-con-tarjeta-uruguay'
+
+  it('un rubro en singular, con tilde o por su primera palabra va al rubro', () => {
+    expect(guessedUrlRedirect(`${D}/rubro/farmacia`)).toBe(`${D}/rubro/farmacias`)
+    expect(guessedUrlRedirect(`${D}/rubro/librer%C3%ADa`)).toBe(`${D}/rubro/librerias-y-papelerias`)
+    expect(guessedUrlRedirect(`${D}/rubro/combustible`)).toBe(`${D}/rubro/combustible-y-vehiculos`)
+    expect(guessedUrlRedirect(`${D}/rubro/supermercado`, '?x=1')).toBe(
+      `${D}/rubro/supermercados?x=1`
+    )
+    expect(guessedUrlRedirect(`/pt${D}/rubro/optica`)).toBe(`/pt${D}/rubro/opticas`)
+  })
+
+  it('un rubro exacto o uno que no se parece a ninguno no se toca', () => {
+    expect(guessedUrlRedirect(`${D}/rubro/farmacias`)).toBeNull()
+    expect(guessedUrlRedirect(`${D}/rubro/zzz`)).toBeNull()
+    expect(guessedUrlRedirect(`${D}/rubro/%E0%A4%A`)).toBeNull()
+  })
+
+  it('un banco escrito sin guiones va a su página; uno exacto o una subruta no', () => {
+    expect(guessedUrlRedirect(`${D}/mercadopago`)).toBe(`${D}/mercado-pago`)
+    expect(guessedUrlRedirect(`${D}/clubelpais`)).toBe(`${D}/club-el-pais`)
+    expect(guessedUrlRedirect(`${D}/mercado-pago`)).toBeNull()
+    expect(guessedUrlRedirect(`${D}/itau`)).toBeNull()
+    expect(guessedUrlRedirect(`${D}/cerca-de-mi`)).toBeNull()
+  })
+})
