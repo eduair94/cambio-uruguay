@@ -1245,6 +1245,7 @@
       :brand-only="!!conditionsItem.brandOnly"
       :today="offersDay"
     />
+    <UndoSnackbar :undo="cardsUndo" />
   </v-container>
 </template>
 
@@ -1452,8 +1453,21 @@ function toggleCard(id: string) {
   // Quien prende a mano una tarjeta con productos ve ahí mismo cuál puede elegir.
   if (turningOn && BANKOS_CARD_PRODUCTS[id]) productsOpen.value = true
 }
+/**
+ * «Todas» y «Limpiar» pisan la selección que la persona armó tarjeta por tarjeta: los dos ofrecen
+ * deshacer durante seis segundos (DESIGN.md, «Deleting»). Un toque de más en «Limpiar» borraba
+ * las tarjetas guardadas sin vuelta (20/12/2026).
+ */
+const cardsUndo = useUndo()
+function offerCardsUndo(before: string[], text: string) {
+  if (!before.length) return
+  cardsUndo.offer({ text, undo: () => writeCards(before) })
+}
 function selectAll() {
-  writeCards(BANKOS_CARDS.map(c => c.id))
+  const before = [...selectedCards.value]
+  const all = BANKOS_CARDS.map(c => c.id)
+  writeCards(all)
+  if (before.length < all.length) offerCardsUndo(before, 'Elegiste todas las tarjetas')
 }
 /** El botón de la guía: todas las tarjetas y directo a los comercios. */
 function selectAllAndShow() {
@@ -1462,8 +1476,10 @@ function selectAllAndShow() {
   foldPicker()
 }
 function clearAll() {
+  const before = [...selectedCards.value]
   writeCards([])
   productsOpen.value = false
+  offerCardsUndo(before, before.length === 1 ? 'Tarjeta quitada' : 'Tarjetas quitadas')
 }
 /** Sin tarjetas no hay nada debajo: el selector es la pantalla. */
 watch(
@@ -1899,7 +1915,12 @@ const brandOnlyRows = computed(() => data.value?.brandOnly ?? [])
 const brandFacts = computed<Record<string, BrandFacts>>(() => data.value?.brandFacts ?? {})
 const sourceProductList = computed(() => data.value?.products ?? [])
 /** El día de hoy en Uruguay: el mismo con que el servidor decidió qué ofertas siguen vigentes. */
-const offersDay = computed(() => data.value?.today ?? nowDate.value.toISOString().slice(0, 10))
+// El día de Montevideo, como el que manda el servidor: el de UTC ya es mañana desde las 21:00.
+const offersDay = computed(
+  () =>
+    data.value?.today ??
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Montevideo' }).format(nowDate.value)
+)
 /** Qué decir cuando la segunda fuente no está al día. '' = todo normal. */
 const secondSourceNote = computed(() => {
   const state = data.value?.sources?.kingui.state

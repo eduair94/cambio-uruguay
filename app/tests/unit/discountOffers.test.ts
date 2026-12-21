@@ -10,6 +10,7 @@ import {
   endsSoon,
   isNewBrand,
   longDay,
+  readDay,
   offerDaysLabel,
   offerHeadline,
   offerIsCurrent,
@@ -335,6 +336,16 @@ describe('fechas, días y etiquetas', () => {
     )
     expect(validityLabel({ startsAt: null, endsAt: null }, today)).toBe('')
     expect(longDay('2026-09-03', today)).toBe('3 de setiembre')
+  })
+
+  it('el día de lectura de una fuente es el de Montevideo, no el de UTC', () => {
+    // 22:30 del 20 en Uruguay = 01:30 del 21 en UTC: cortar en la «T» decía «leído el 21».
+    expect(readDay('2026-12-21T01:30:00.000Z', '2026-12-20')).toBe('20 de diciembre')
+    expect(readDay('2026-12-21T03:00:00.000Z', '2026-12-21')).toBe('21 de diciembre')
+    expect(readDay('2026-12-20', '2026-12-20')).toBe('20 de diciembre')
+    expect(readDay('2026-12-31T12:00:00Z', '2027-01-01')).toBe('31 de diciembre de 2026')
+    expect(readDay('2026-12-21T99:99:00Z', '2026-12-20')).toBe('')
+    expect(readDay(null, '2026-12-20')).toBe('')
   })
 
   it('nivel de precio, tipo y titular', () => {

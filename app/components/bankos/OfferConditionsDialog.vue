@@ -241,7 +241,7 @@ import {
   offerReportMessage,
   splitSharedConditions,
   validityLabel,
-  longDay,
+  readDay,
   type BrandOfferDetail,
   type BrandOffersIssuer,
   type BrandOffersResponse,
@@ -361,7 +361,7 @@ function capitalize(text: string): string {
 }
 /** « (leído el 19 de diciembre)», o '' si la fuente no tiene fecha. */
 function readOn(iso: string | null | undefined): string {
-  const day = longDay(iso, props.today)
+  const day = readDay(iso, props.today)
   return day ? ` (leído el ${day})` : ''
 }
 
