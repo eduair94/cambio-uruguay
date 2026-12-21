@@ -36,3 +36,21 @@ describe('LocationsMap lazy init', () => {
     expect(unmount.slice(0, 80)).toContain('lifecycle++')
   })
 })
+
+describe('LocationsMap groups', () => {
+  const source = readFileSync(resolve(__dirname, '../../components/map/LocationsMap.vue'), 'utf8')
+  const body = (name: string) => {
+    const start = source.indexOf(`function ${name}(`)
+    return source.slice(start, source.indexOf('\n}\n', start))
+  }
+
+  it('every group tone carries a name, not a bare number', () => {
+    // The group is a keyboard button named by its content: «9, botón» told nothing.
+    expect(source).toContain(
+      "iconCreateFunction: props.clusterTone === 'brand' ? brandClusterIcon : defaultClusterIcon"
+    )
+    expect(body('defaultClusterIcon')).toContain('groupName()')
+    expect(body('brandClusterIcon')).toContain('groupName()')
+    expect(body('groupName')).toContain('d-sr-only')
+  })
+})
