@@ -41,11 +41,11 @@
         {{ price.main }}
         <span v-if="price.pesos" class="cr-card__pesos">({{ price.pesos }})</span>
       </p>
-      <p class="cu-listing-card__meta">Para {{ carPartsCarLine(listing) }}</p>
-      <p v-if="years || place" class="cu-listing-card__meta">
+      <p class="cu-listing-card__meta cr-card__fit">Para {{ carPartsCarLine(listing) }}</p>
+      <p v-if="years || place" class="cu-listing-card__meta cr-card__fit">
         {{ [years, place].filter(Boolean).join(' · ') }}
       </p>
-      <p v-if="listing.oem" class="cu-listing-card__meta cr-card__oem">OEM {{ listing.oem }}</p>
+      <p v-if="listing.oem" class="cu-listing-card__meta cr-card__fit">OEM {{ listing.oem }}</p>
       <p v-if="listing.department" class="cu-listing-card__meta">{{ listing.department }}</p>
       <p class="cu-listing-card__meta cu-listing-card__source">
         {{ carPartsSourceLine(listing) }}
@@ -108,7 +108,10 @@ const place = computed(() => carPartsPlaceLine(props.listing))
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   white-space: nowrap;
 }
-.cr-card__oem {
+/* Para qué auto, qué lado y qué OEM: es lo que decide si sirve, así que nunca se corta con «…». */
+.cu-listing-card__meta.cr-card__fit {
+  white-space: normal;
+  overflow: visible;
   overflow-wrap: anywhere;
 }
 .cr-card__out {

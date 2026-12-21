@@ -224,6 +224,16 @@ async function expectNoSideScroll(page: Page) {
   expect(overflow.page).toBeLessThanOrEqual(1)
 }
 
+/** Which car, which side and which OEM number decide whether a part fits: never cut with an ellipsis. */
+async function expectFitLinesWhole(page: Page) {
+  const cut = await page.evaluate(() =>
+    [...document.querySelectorAll('.cr-card__fit')]
+      .filter(node => node.scrollWidth > node.clientWidth + 1)
+      .map(node => node.textContent?.trim())
+  )
+  expect(cut).toEqual([])
+}
+
 async function shot(page: Page, name: string, fullPage = false) {
   if (!SHOTS) return
   await page.waitForTimeout(400)
@@ -244,6 +254,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.getByText('Desde 2013')).toBeVisible()
       await expect(page.getByText('A consultar', { exact: true })).toBeVisible()
       await expectNoSideScroll(page)
+      await expectFitLinesWhole(page)
       await shot(page, `hub-${width}-${theme}`, true)
 
       await page
