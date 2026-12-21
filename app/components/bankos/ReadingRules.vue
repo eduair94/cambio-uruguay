@@ -116,7 +116,7 @@ const ivaNineActive = computed(() => {
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .reading-rules__icon {
-  color: rgb(var(--v-theme-primary));
+  color: var(--cu-primary-ink);
 }
 .reading-rules__list p {
   margin: 4px 0 0;
