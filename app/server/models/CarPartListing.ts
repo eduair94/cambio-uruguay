@@ -32,6 +32,7 @@ const CarPartListingSchema = new Schema(
     oem: { type: String, default: null },
     department: { type: String, default: null },
     words: { type: [String], default: [] },
+    priced: { type: Number, default: 0 },
     contentHash: { type: String, required: true },
     firstSeen: { type: String, required: true },
     lastSeen: { type: String, required: true },

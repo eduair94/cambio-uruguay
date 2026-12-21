@@ -743,23 +743,24 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
-      // Spare-parts prices per model (six parts, one Mercado Libre category each) for the buying
+      // Spare-parts prices per model (16 parts, one search each) for the buying
       // advisor /que-auto-comprar-uruguay. :11 sits between movilidad-hourly (:07, short) and
       // chairs-hourly (:23), the widest gap the :9656 bridge has; a 10-minute wall clock checked on
-      // every request keeps the run inside it. Three slots a day, away from the daily ML sweeps (the
-      // autos one runs 07:43 to ~10:15), so the first full pass takes days, not weeks; once every
-      // model is fresh (14 days) a run ends early.
+      // every request keeps the run inside it. About 7 models of 16 searches fit in a run and the ~240
+      // models of the advisor need 17 a day to stay under 14 days, so six slots a day, away from the
+      // daily ML sweeps (rentals 04:52, autos 07:43 to ~10:15, chairs 11:41, equipar 12:47 to ~15:10) and
+      // from productos-vida (00/04/16/20) and repuestos (06); once every model is fresh a run ends early.
       name: "currency-autos-parts",
       autorestart: false,
       exec_mode: "fork",
       script: "dist/sync_autos_parts.js",
-      cron_restart: "11 2,18,22 * * *",
+      cron_restart: "11 1,2,12,18,21,22 * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
       // /repuestos-de-autos-uruguay: piezas usadas y nuevas de Autopartes Gil, Grupo Aler, Diego
       // Radiadores y Mercado Libre, más los autos que se venden por partes (docs/app/REPUESTOS.md). A las
-      // :11 por el puente :9656, el mismo hueco que currency-autos-parts (02/18/22) y currency-productos-vida
+      // :11 por el puente :9656, el mismo hueco que currency-autos-parts (01/02/12/18/21/22) y currency-productos-vida
       // (00/04/16/20), a una hora que ninguno usa. Mercado Libre corta a los 9 min; las demás fuentes no pasan
       // por el puente y siguen: ~25 min, y ~80 la primera vez, que recorre Autopartes Gil entero.
       name: "currency-repuestos",
@@ -1494,7 +1495,7 @@ module.exports = {
       // r/uruguay en el hilo del 19/11/2026 con su precio de hoy, SÓLO Mercado Libre por el puente
       // :9656 (classes/productosvida/registry.ts). El minuto :13 es el hueco libre del puente
       // (:13–:21, después de movilidad-specs :01 y movilidad-horaria :07, antes de sillas-horaria
-      // :23). Las horas 00/04/16/20 esquivan autos-parts (02/18/22), el barrido diario de autos
+      // :23). Las horas 00/04/16/20 esquivan autos-parts (01/02/12/18/21/22), el barrido diario de autos
       // (07:43 a ~10:15) y la diaria de sillas (11:41). A lo sumo 66 pedidos (33 búsquedas × 2
       // páginas). pm2 lanza la app al registrarla, al recrearla y en cada `pm2 resurrect`, a
       // cualquier minuto: fuera de :13–:14 de esas horas `main()` deja una línea y sale sin leer ni

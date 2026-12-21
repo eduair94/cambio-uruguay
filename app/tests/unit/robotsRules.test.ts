@@ -1,5 +1,6 @@
-import { matchPathToRule, normalizeGroup } from '@nuxtjs/robots/util'
+import { generateRobotsTxt, matchPathToRule, normalizeGroup } from '@nuxtjs/robots/util'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { withCrawlDelay } from '../../server/utils/robotsCrawlDelay'
 import { PREFIXED_LOCALE_CODES } from '../../utils/locales'
 
 // @nuxtjs/sitemap checks EVERY sitemap URL against the robots rules (getPathRobotConfig), one
@@ -228,6 +229,28 @@ describe('robots.txt rules', () => {
       '/pt/alquileres-uruguay?page=2',
     ]
     expect(open.filter(path => blocked(ai, path))).toEqual([])
+  })
+
+  // ClaudeBot (2026-12-21): ~6 pedidos por segundo sostenidos. La demora va en su propio grupo, con
+  // las mismas reglas que el resto de los rastreadores de IA, y no alcanza a ningún otro.
+  it('ask ClaudeBot alone for a crawl delay, under the same rules as the other AI crawlers', () => {
+    const own = robots.groups.filter(group => group.userAgent.includes('ClaudeBot'))
+    const others = robots.groups.find(group => group.userAgent.includes('GPTBot'))!
+    expect(own).toHaveLength(1)
+    expect(own[0]!.userAgent).toEqual(['ClaudeBot'])
+    expect(own[0]!.allow).toEqual(others.allow)
+    expect(own[0]!.disallow).toEqual(others.disallow)
+
+    const before = generateRobotsTxt({ groups: groups(), sitemaps: [] })
+    const after = withCrawlDelay(before)
+    expect(after.match(/crawl-delay/gi)).toHaveLength(1)
+    expect(after).toContain('User-agent: ClaudeBot\nCrawl-delay: 1\nAllow: /\n')
+    expect(after.replace('Crawl-delay: 1\n', '')).toBe(before)
+  })
+
+  it('never put a crawl delay on a group shared with another crawler', () => {
+    const shared = 'User-agent: GPTBot\nUser-agent: ClaudeBot\nDisallow: /x'
+    expect(withCrawlDelay(shared)).toBe(shared)
   })
 
   it('never block a public page, in any locale, for any group', () => {

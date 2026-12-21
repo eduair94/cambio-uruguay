@@ -68,6 +68,8 @@ los autos en venta, que se filtran de a un modelo.
 
 - **Buscar por año** trae los avisos cuyo rango lo cubre, los «desde 2012» (`yearTo: null`) y los que no
   declaran años, que la tarjeta marca.
+- **«Más recientes»** muestra antes los avisos con precio (`priced`): el 21/12/2026, el 3 % sin precio de
+  Autopartes Gil ocupaba toda la primera página, porque la primera vuelta termina en sus avisos más viejos.
 - **La palabra del mostrador**: `CAR_PARTS_SEARCH_ALIASES`. «Óptica» no aparece en los títulos (dicen
   «Semióptica» o «Faro»), así que la palabra encuentra además la pieza clasificada.
 - **Usado y nuevo nunca se promedian**, y con menos de cinco precios no se publica una cifra.

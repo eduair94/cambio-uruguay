@@ -40,10 +40,13 @@ export function publishedPartUrl(source: PartSource, value: string): string | nu
   }
 }
 
+/** El dibujo gris que WooCommerce pone cuando el producto no tiene foto no es una foto. */
+const SHOP_PLACEHOLDER = /\/woocommerce-placeholder/i;
+
 function httpsImage(value: string | null): string | null {
   try {
     const url = new URL(value ?? "");
-    return url.protocol === "https:" ? url.href : null;
+    return url.protocol === "https:" && !SHOP_PLACEHOLDER.test(url.pathname) ? url.href : null;
   } catch {
     return null;
   }

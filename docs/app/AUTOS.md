@@ -1060,16 +1060,27 @@ categoría (`CAR_PARTS` en `classes/autos/repuestos.ts`). Reglas que salieron de
 - el modelo se reconoce junto o separado ("Tcross", "Rav 4", "S-10"), la cilindrada no se lee como
   modelo ("Mazda 6 2.3" no nombra al Mazda 3) y **un modelo más largo de la misma marca no es
   este**: "C4 Cactus" no cuenta para el C4, ni "Onix Plus" para el Onix;
-- una página sin lista de resultados, o que no aplicó la categoría pedida, es una falla y no "cero
-  ofertas"; una lectura con menos de 3 piezas no pisa una anterior que tenía índice.
+- una página sin lista de resultados o sin categoría aplicada es una falla y no "cero ofertas"; si la
+  categoría fina de la pieza está vacía, Mercado Libre contesta con una mayor y se cuenta sólo lo que
+  nombra la pieza y el modelo; una lectura con menos de 3 piezas no pisa una anterior que tenía índice.
 
 El índice es la media geométrica de (mediana del modelo / mediana de todos los modelos) con 3+
 piezas; una pieza entra a la base con 5+ modelos, y la base sale sólo de los modelos que hoy están
 en el asesor. Nunca se suma una canasta a la que le faltan piezas. Ritmo: 10 min por corrida en el
-hueco :11-:21 del puente (entre movilidad y sillas horarias), tres corridas por día lejos de las
-barridas diarias de ML, 2 s entre pedidos, sin reintentos dentro de `fetchJson`, el reloj mirado en
-cada pedido y relectura cada 14 días; tres pedidos sin respuesta cortan la corrida y un modelo sólo
-se guarda si sus seis búsquedas contestaron. `--dry-run --models=a,b` imprime sin escribir. Medido
+hueco :11-:21 del puente (entre movilidad y sillas horarias), seis corridas por día lejos de las
+barridas diarias de ML, 2 s entre pedidos, el reloj mirado en cada pedido y relectura cada 14 días;
+una pieza sin respuesta se reintenta una vez, tres pedidos seguidos sin respuesta cortan la corrida y
+un modelo sólo se guarda si todas sus búsquedas contestaron.
+
+**La cola (22/12/2026).** Con 16 piezas entran ~7 modelos por corrida, y los ~240 del asesor necesitan
+17 por día para no pasar de 14 días: con tres corridas no alcanzaba, y además cuatro modelos que nunca
+se podían guardar (Honda WR-V, Mercedes GLE y ML, BMW Serie 5: su kit de distribución volvía con la
+categoría ampliada y se tomaba como falla) encabezaban la cola desde setiembre y se
+llevaban 64 de las ~125 búsquedas de cada corrida; quedaban 3 modelos leídos por vez. Desde entonces: un modelo sin
+calificación (nunca leído, v1 o filtros viejos) va primero y entre ellos el de más avisos (los 30
+primeros son el 48 % de los avisos, los 90 primeros el 78 %); el que no se pudo guardar se deja a la
+segunda falla y espera `PARTS_HOLD_DAYS` (3) en `carharvestmetas{key:"uy-cars-parts"}.data.held`; si lo
+que falló fue el puente, no espera nadie. `--dry-run --models=a,b` imprime sin escribir. Medido
 el 2026-09-24: 248 modelos con 12+ avisos; Onix con 17-43 ofertas por pieza. En el asesor, un modelo
 relevado con menos de 3 piezas con precio vale como no relevado: no se afirma que no tenga repuestos.
 

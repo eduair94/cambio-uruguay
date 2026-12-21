@@ -7,7 +7,7 @@
 // parecería no tener repuestos cuando lo que no tuvo fue respuesta.
 import { fetchJson } from "../rentals/net";
 import {
-  CAR_PARTS, LEGACY_PART_KEYS, PART_INDEX_MIN_PARTS, partTitleMatches, partsModelTokens, summarizePart,
+  CAR_PARTS, LEGACY_PART_KEYS, ROOT, PART_INDEX_MIN_PARTS, partTitleMatches, partsModelTokens, summarizePart,
   type CarPart, type CarPartOffer, type CarPartRead, type CarPartsRecord,
 } from "./repuestos";
 import { partYearRange } from "./repuestosYears";
@@ -48,6 +48,12 @@ export const PARTS_MAX_AGE_DAYS = 14;
  */
 export const PARTS_FILTER_REV = 1;
 const MAX_CONSECUTIVE_FAILURES = 3;
+/**
+ * Un modelo cuya lectura no se pudo guardar espera esto antes de volver a la cola. Sin la espera su fecha
+ * no cambia y encabeza todas las corridas: del 21/12/2026 para atrás, cuatro modelos así se llevaban la
+ * mitad de las búsquedas de cada una.
+ */
+export const PARTS_HOLD_DAYS = 3;
 
 /**
  * El hueco del puente :9656 es de :11 a :21 (entre movilidad-horaria y sillas-horaria), y el cron
@@ -60,15 +66,18 @@ export function bridgeWindowOpen(now: Date): boolean {
 }
 
 /**
- * Una página vale como lectura sólo si trae su lista de resultados y, si trae algo, la categoría que
- * se pidió aplicada. Una respuesta degradada del puente leída como "cero ofertas" dejaría al modelo
- * sin repuestos dos semanas; una sin categoría cotizaría un filtro de aire como filtro de aceite.
+ * Una página vale como lectura sólo si trae su lista de resultados y, si trae algo, una categoría
+ * aplicada: una respuesta degradada del puente leída como "cero ofertas" dejaría al modelo sin
+ * repuestos dos semanas. Cuando en la categoría fina de la pieza no hay nada, Mercado Libre contesta
+ * con una que la contiene (medido el 21/12/2026 con el kit de distribución del WR-V, la GLE y la Serie
+ * 5): también vale, porque `partTitleMatches` exige la pieza y el modelo en el título. Una pieza que ya
+ * se busca en la categoría raíz no se puede ampliar, así que otra categoría ahí sí es una falla.
  */
 function pageIsReading(page: MlPartsPage | null, category: string): page is MlPartsPage {
   if (!page || !Array.isArray(page.results)) return false;
   if (!page.results.length) return true;
   const applied = (page.filters ?? []).find(filter => filter.id === "category")?.values?.map(value => value.id) ?? [];
-  return applied.includes(category);
+  return category === ROOT ? applied.includes(category) : applied.length > 0;
 }
 
 const legacyKeys = new Set<string>(LEGACY_PART_KEYS);
@@ -100,28 +109,45 @@ export function partsSearchUrl(part: CarPart, brand: string, model: string, apiB
   return `${apiBase}/search?${params}`;
 }
 
+/** Modelos en espera: slug → cuándo se intentó la lectura que no se pudo guardar. */
+export type PartsHolds = Record<string, string>;
+
+/** Las esperas que siguen vigentes; una fecha ilegible no retiene a nadie. */
+export function activeHolds(held: PartsHolds, now: Date): PartsHolds {
+  const cutoff = now.getTime() - PARTS_HOLD_DAYS * 86_400_000;
+  return Object.fromEntries(Object.entries(held).filter(([, at]) => Date.parse(at) > cutoff));
+}
+
 export function planPartsTargets(
   models: readonly CarPartsTarget[],
   previous: ReadonlyMap<string, CarPartsRecord>,
   now: Date,
   maxAgeDays = PARTS_MAX_AGE_DAYS,
+  held: PartsHolds = {},
 ): CarPartsTarget[] {
   const cutoff = now.getTime() - maxAgeDays * 86_400_000;
   const readAt = (slug: string): number => {
     const time = Date.parse(previous.get(slug)?.readAt ?? "");
     return Number.isFinite(time) ? time : -Infinity;
   };
-  // Un registro de la versión 1 no tiene las ofertas que califican al modelo, y uno leído con filtros de
-  // títulos viejos las tiene mal: se releen primero, aunque sean recientes, así la corrección cubre todo el
-  // catálogo en días y no en dos semanas.
-  const stale = (slug: string): boolean => {
+  // Un modelo nunca leído o con un registro de la versión 1 no tiene calificación, y uno leído con filtros
+  // de títulos viejos la tiene mal: van primero, aunque sean recientes, y entre ellos el que más avisos
+  // tiene, que es el que más gente mira.
+  const ungraded = (slug: string): boolean => {
     const record = previous.get(slug);
-    return record !== undefined && (record.version !== 2 || (record.filterRev ?? 0) < PARTS_FILTER_REV);
+    return record?.version !== 2 || (record.filterRev ?? 0) < PARTS_FILTER_REV;
   };
+  const waiting = activeHolds(held, now);
   return models
-    .filter(model => stale(model.marketSlug) || readAt(model.marketSlug) < cutoff)
-    .sort((a, b) => Number(stale(b.marketSlug)) - Number(stale(a.marketSlug))
-      || readAt(a.marketSlug) - readAt(b.marketSlug) || b.adverts - a.adverts);
+    .filter(model => !(model.marketSlug in waiting))
+    .filter(model => ungraded(model.marketSlug) || readAt(model.marketSlug) < cutoff)
+    .sort((a, b) => {
+      const first = Number(ungraded(b.marketSlug)) - Number(ungraded(a.marketSlug));
+      if (first) return first;
+      return ungraded(a.marketSlug)
+        ? b.adverts - a.adverts
+        : readAt(a.marketSlug) - readAt(b.marketSlug) || b.adverts - a.adverts;
+    });
 }
 
 const isUsed = (condition: string | undefined): boolean => /usad|used/.test(fold(condition ?? ""));
@@ -176,30 +202,49 @@ const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 export async function harvestParts(
   targets: readonly CarPartsTarget[],
   options: { usdUyu: number; gapMs: number; maxDurationMs: number; now: Date; fetchPage?: PartsPageFetcher; apiBase?: string },
-): Promise<{ records: CarPartsRecord[]; requests: number; note: string | null }> {
+): Promise<{ records: CarPartsRecord[]; refused: string[]; requests: number; note: string | null }> {
   const fetchPage: PartsPageFetcher = options.fetchPage
     ?? (url => fetchJson<MlPartsPage>(url, { timeoutMs: 45_000, retries: 0, unthrottled: true }));
   const started = Date.now();
   const records: CarPartsRecord[] = [];
+  // Un modelo rechazado se confirma cuando el puente vuelve a contestar bien: si lo que falló fue el
+  // puente, el modelo no tiene la culpa y no espera.
+  const refused: string[] = [];
+  let unconfirmed: string[] = [];
   let requests = 0;
   let failures = 0;
+  let answered = 0;
+  const finish = (note: string | null) => ({ records, refused, requests, note });
+  const outOfTime = (): boolean => Date.now() - started >= options.maxDurationMs;
   for (const target of targets) {
-    if (Date.now() - started >= options.maxDurationMs) return { records, requests, note: "presupuesto agotado" };
     const pages = new Map<CarPart["key"], MlPartsPage>();
     for (const part of CAR_PARTS) {
-      // El reloj se mira en cada pedido: un modelo con el puente colgado puede tardar minutos.
-      if (Date.now() - started >= options.maxDurationMs) return { records, requests, note: "presupuesto agotado" };
-      if (requests > 0 && options.gapMs > 0) await sleep(options.gapMs);
-      const page = await fetchPage(partsSearchUrl(part, target.brand, target.model, options.apiBase));
-      requests++;
-      if (!pageIsReading(page, part.category)) {
-        if (++failures >= MAX_CONSECUTIVE_FAILURES) return { records, requests, note: "puente sin respuesta" };
-        continue;
+      // Una falla se reintenta una vez; a la segunda se deja el modelo, porque sin sus 16 piezas no se
+      // guarda y las búsquedas que faltan serían en vano.
+      for (let attempt = 0; attempt < 2 && !pages.has(part.key); attempt++) {
+        // El reloj se mira en cada pedido: un modelo con el puente colgado puede tardar minutos.
+        if (outOfTime()) return finish("presupuesto agotado");
+        if (requests > 0 && options.gapMs > 0) await sleep(options.gapMs);
+        const page = await fetchPage(partsSearchUrl(part, target.brand, target.model, options.apiBase));
+        requests++;
+        if (pageIsReading(page, part.category)) {
+          failures = 0;
+          answered++;
+          refused.push(...unconfirmed);
+          unconfirmed = [];
+          pages.set(part.key, page);
+        } else if (++failures >= MAX_CONSECUTIVE_FAILURES) {
+          return finish("puente sin respuesta");
+        }
       }
-      failures = 0;
-      pages.set(part.key, page);
+      if (!pages.has(part.key)) {
+        unconfirmed.push(target.marketSlug);
+        break;
+      }
     }
     if (pages.size === CAR_PARTS.length) records.push(recordFrom(target, pages, options.usdUyu, options.now.toISOString()));
   }
-  return { records, requests, note: null };
+  if (requests > 0 && !answered) return finish("puente sin respuesta");
+  refused.push(...unconfirmed);
+  return finish(null);
 }
