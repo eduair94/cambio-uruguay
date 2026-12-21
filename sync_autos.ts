@@ -32,7 +32,7 @@ import { attachSize } from "./classes/autos/size";
 import { IS_A_PART } from "./classes/autos/sources/common";
 import { buildCarCatalog, buildOpportunitySnapshot, buildRiskSnapshot, CAR_CATALOG_FRESH_DAYS } from "./classes/autos/project";
 import { buildCarAdvisor } from "./classes/autos/advisor";
-import { gradeModelYears } from "./classes/autos/repuestosGrade";
+import { electricModels, gradeModelYears } from "./classes/autos/repuestosGrade";
 import type { CarPartsRecord } from "./classes/autos/repuestos";
 import type { PublicCarPartsGrade, PublicCarPartsReport } from "./classes/autos/publicTypes";
 import { createDealerOffer } from "./classes/autos/dealerOffer";
@@ -453,6 +453,8 @@ async function main(): Promise<void> {
       partsRecords,
       new Map([...yearsByModel].map(([slug, years]) => [slug, [...years]] as const)),
       new Map((advisor?.models ?? []).map(model => [model.marketSlug, model.parts?.index ?? null] as const)),
+      undefined,
+      electricModels(listings),
     );
     for (const report of partsReports.values()) for (const year of report.years) partsByYear.set(`${report.marketSlug}|${year.year}`, year.grade);
     const graded = listings.filter(listing => partsByYear.has(`${listing.marketSlug}|${listing.year}`)).length;

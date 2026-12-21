@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CAR_PARTS, type CarPartOffer, type CarPartRead, type CarPartsRecord } from "../../classes/autos/repuestos";
-import { gradeModelYears, PARTS_GRADE_POLICY } from "../../classes/autos/repuestosGrade";
+import { electricModels, gradeModelYears, PARTS_GRADE_POLICY } from "../../classes/autos/repuestosGrade";
 import type { PublicCarPartKey } from "../../classes/autos/publicTypes";
 
 const ALL = CAR_PARTS.map(part => part.key);
@@ -60,6 +60,15 @@ describe("gradeModelYears", () => {
     const entry = yearOf(grade([full("onix", 1234, { paragolpe_delantero: cut })], { onix: [2016] }), "onix", 2016);
     expect(partOf(entry, "paragolpe_delantero").state).toBe("sin_dato");
     expect(entry.groups.choque.ease).toBe("facil");
+  });
+
+  it("página cortada sin una sola oferta del modelo, para ningún año: no se encontró (BYD Dolphin, 21/12)", () => {
+    const entry = yearOf(grade([full("dolphin", 1234, {
+      paragolpe_delantero: { key: "paragolpe_delantero", total: 108, read: 50, offers: [] },
+      paragolpe_trasero: { key: "paragolpe_trasero", total: 113, read: 50, offers: [] },
+    })], { dolphin: [2024] }), "dolphin", 2024);
+    expect(partOf(entry, "paragolpe_delantero").state).toBe("sin_oferta");
+    expect(entry.groups.choque.ease).toBe("dificil");
   });
 
   it("dos búsquedas completas sin resultados en choque: difícil", () => {
@@ -138,5 +147,29 @@ describe("gradeModelYears", () => {
   it("sólo los años con avisos", () => {
     const report = grade([full("onix")], { onix: [2016, 2019] });
     expect(report.get("onix")!.years.map(entry => entry.year)).toEqual([2016, 2019]);
+  });
+});
+
+describe("autos eléctricos (BYD Dolphin, muestra del 21/12/2026)", () => {
+  const NOT_IN_AN_EV: PublicCarPartKey[] = ["tapa_cilindro", "radiador", "alternador", "arranque", "bomba_agua", "filtro_aceite", "embrague", "distribucion"];
+
+  it("un eléctrico no se califica en mecánica ni lista piezas que no tiene; el total sale del choque", () => {
+    const missing = Object.fromEntries(NOT_IN_AN_EV.map(key => [key, read(key, [])]));
+    const report = gradeModelYears([full("dolphin", 1234, missing)], new Map([["dolphin", [2018]]]), new Map(), PARTS_GRADE_POLICY, new Set(["dolphin"]));
+    const entry = yearOf(report, "dolphin", 2018);
+    expect(entry.groups.mecanica).toEqual({ ease: null, easeScore: null, cost: null, costIndex: null });
+    expect(entry.parts.map(part => part.key)).not.toContain("radiador");
+    expect(entry.parts.map(part => part.key)).not.toContain("embrague");
+    expect(entry.grade.ease).toBe("facil");
+    expect(entry.grade.easeRank).toBe(1);
+  });
+
+  it("es eléctrico el modelo cuyos avisos con combustible conocido son eléctricos en su mayoría", () => {
+    const set = electricModels([
+      { marketSlug: "byd-dolphin", fuel: "electrico" }, { marketSlug: "byd-dolphin", fuel: "electrico" },
+      { marketSlug: "byd-dolphin", fuel: null }, { marketSlug: "toyota-corolla", fuel: "hibrido" },
+      { marketSlug: "renault-kwid", fuel: "electrico" }, { marketSlug: "renault-kwid", fuel: "nafta" }, { marketSlug: "renault-kwid", fuel: "nafta" },
+    ]);
+    expect([...set]).toEqual(["byd-dolphin"]);
   });
 });

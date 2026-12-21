@@ -1093,18 +1093,29 @@ ni su carcasa; una bomba de agua no es la de parabrisas ni un kit de distribuci�
 
 **Cada lectura guarda las ofertas** (registro `version: 2`): precio, vendedor y **los años que
 declara el título** (`classes/autos/repuestosYears.ts`: «2013...2016», «17-17», «1997-99», «09 Al
-13», «desde 2019»; la cilindrada, los códigos «G5» y los números del propio modelo —«2008», «208»—
-no son años), y el total que Mercado Libre dice que hay. Los registros v1 se releen primero.
+13», «desde 2019»; una lista o varios rangos —«2009 2010 2011 2012», «G5 2009-2012 G6 2013-2016»—
+valen de punta a punta; la cilindrada, los códigos «G5» y los números del propio modelo —«2008»,
+«208»— no son años, y los de otro modelo de la marca sólo valen dentro de un rango con guion o barra:
+«Peugeot 208 2008 2013-2019» es 2013–2019), y el total que Mercado Libre dice que hay (null si la
+página no lo trae). Los registros v1 se releen primero. El control de lectura flaca cuenta sólo las
+seis piezas del índice viejo.
 
 **La calificación** (`classes/autos/repuestosGrade.ts`, la corre `currency-autos` en cada
 corrida): para un año, una pieza cuenta las ofertas cuyo rango cubre ese año (si son menos de 3,
 más las que no declaran años). **Disponible** = 3 ofertas y 2 vendedores; **escasa** = menos;
-**no se encontró** = la búsqueda vino completa y nada sirve para ese año; **sin medir** = la página
-vino cortada (hay más de lo que se leyó) o la búsqueda no contestó. Esta última distinción es la
-que evita llamar «difícil» al Onix 2012 porque los 50 resultados eran del Onix nuevo. Por grupo,
+**no se encontró** = Mercado Libre contestó con su total y, o la búsqueda vino completa sin nada para
+ese año, o los resultados leídos por relevancia no traen UNA sola oferta del modelo para ningún año
+(BYD Dolphin: 108 resultados por «paragolpe delantero byd dolphin», ninguno del Dolphin); **sin
+medir** = la página vino cortada y hay ofertas de otros años, o no vino el total, o la búsqueda no
+contestó. Esa distinción es la que evita llamar «difícil» al Onix 2012 porque los 50 resultados eran
+del Onix nuevo. Por grupo,
 `easeScore` = (disponibles + ½ escasas) / piezas con dato, y hace falta un mínimo de piezas con
 dato (4 en choque, 3 en mecánica). El costo es la media geométrica de (mediana del modelo-año /
-mediana de todos los modelo-año) por pieza. El total toma la facilidad del peor grupo. El **golpe
+mediana de todos los modelo-año) por pieza. Dos piezas «no se encontró» en un grupo lo hacen
+difícil y topan su puntaje en 0,49, así etiqueta, filtro y orden nunca se contradicen; el total toma
+el peor grupo. **Un eléctrico** (la mayoría de los avisos del modelo con combustible conocido) no
+lista ni califica tapa de cilindro, radiador, alternador, arranque, bomba de agua, filtro de aceite,
+embrague ni distribución: su total es el choque y la ficha dice «No aplica: es eléctrico». El **golpe
 delantero típico** suma paragolpe delantero, óptica y capot, sólo si las tres tienen precio: una
 suma parcial parecería barata justo por faltarle la pieza que no se consigue.
 
@@ -1116,6 +1127,16 @@ los órdenes `parts_easy` y `parts_cheap`, y cinco filas del comparador de model
 calificación no aparece al filtrar y no lleva la línea: «sin datos» se leería como una mala nota.
 «Difícil» y «caro» van en ámbar, nunca en rojo. Calibración: `npm run parts_grade_report`
 (sólo lectura).
+
+**Cortes medidos el 21/12/2026** sobre 18 modelos (Onix, Gol, Palio, 206, Clio, Corsa, 208, Hilux,
+Swift, HB20, Tiggo, Dolphin, Up, Kwid, S2, Picanto, Ka, March; 306 modelo-año 2008–2024, leídos con
+el lector real por el MCP de Mercado Libre): los terciles del índice total de costo dieron **0,87 y
+1,08** → `cheapBelow` y `pricyFrom`. Facilidad: choque p50 0,83 (152 regulares, 132 fáciles), mecánica
+p50 0,90; el único modelo difícil fue el BYD Dolphin, el caso que motivó el pedido. Lo que salió de
+los títulos reales: el motor de arranque no siempre dice «motor» («Arranque Ford Ecosport …/ka»), y
+que haya pocos kits de distribución por modelo es real (la relevancia de ML trae primero los del
+Fiesta y la EcoSport para «Ka»), no una regla demasiado estricta. Una lectura de 16 piezas tardó
+~5 s por pieza por el MCP; el ritmo real del job se mide en sus primeras corridas.
 
 **El orden** (`app/utils/carAdvisor.ts`), con tres defectos que sólo aparecieron leyendo la salida
 real de cuatro perfiles: con US$ 20.000 recomendaba un Geely LC 2017 de US$ 6.900 (ahora un auto bajo

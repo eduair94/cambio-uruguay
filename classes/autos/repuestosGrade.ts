@@ -34,13 +34,34 @@ export const PARTS_GRADE_POLICY = {
   minPricedForIndex: 3,
   /** Modelo-año con la pieza disponible necesarios para que la pieza tenga base de precio. */
   minBaseline: 5,
-  /** Índice de costo: debajo, "económico"; desde, "caro". Provisorios hasta medirlos (Task 6). */
-  cheapBelow: 0.9,
-  pricyFrom: 1.15,
+  /**
+   * Índice de costo: debajo, "económico"; desde, "caro". Los terciles del índice total medidos el
+   * 21/12/2026 sobre 18 modelos (306 modelo-año): 0,87 y 1,08. Recalibrar con `npm run parts_grade_report`.
+   */
+  cheapBelow: 0.87,
+  pricyFrom: 1.08,
   /** El golpe típico de frente. */
   hitParts: ["paragolpe_delantero", "optica", "capot"] as readonly PublicCarPartKey[],
 };
 export type PartsGradePolicy = typeof PARTS_GRADE_POLICY;
+
+/** Lo que un auto eléctrico no tiene: ni se lista ni califica (el Dolphin saldría "difícil" en mecánica). */
+const NOT_IN_AN_ELECTRIC = new Set<PublicCarPartKey>([
+  "tapa_cilindro", "radiador", "alternador", "arranque", "bomba_agua", "filtro_aceite", "embrague", "distribucion",
+]);
+
+/** Los modelos cuyos avisos con combustible conocido son eléctricos en su mayoría (los híbridos no). */
+export function electricModels(listings: ReadonlyArray<{ marketSlug?: string | null; fuel?: string | null }>): Set<string> {
+  const counts = new Map<string, { electric: number; known: number }>();
+  for (const listing of listings) {
+    if (!listing.marketSlug || !listing.fuel) continue;
+    const entry = counts.get(listing.marketSlug) ?? { electric: 0, known: 0 };
+    entry.known += 1;
+    if (listing.fuel === "electrico") entry.electric += 1;
+    counts.set(listing.marketSlug, entry);
+  }
+  return new Set([...counts].filter(([, entry]) => entry.electric * 2 > entry.known).map(([slug]) => slug));
+}
 
 /** Las ofertas que cuentan para un año: las de rango que lo cubre; si son pocas, más las sin años. */
 export function offersForYear(offers: readonly CarPartOffer[], year: number): CarPartOffer[] {
@@ -55,7 +76,13 @@ function yearPart(record: CarPartsRecord, key: PublicCarPartKey, year: number): 
   const counted = offersForYear(read.offers, year);
   const sellers = new Set(counted.map(offer => offer.seller)).size;
   if (counted.length === 0) {
-    return { key, state: read.total !== null && read.total <= read.read ? "sin_oferta" : "sin_dato", offers: 0, sellers: 0, median: null, p25: null, p75: null };
+    // "No se encontró" pide que Mercado Libre haya contestado con su total, y además una de dos: la
+    // búsqueda entera leída, o una página por relevancia sin UNA sola oferta del modelo para ningún año
+    // (BYD Dolphin, 21/12/2026: 108 resultados y ninguno era un paragolpe del Dolphin). Si hay ofertas
+    // de otros años en una página cortada, la del año puede estar más abajo: sin dato.
+    const complete = read.total !== null && read.total <= read.read;
+    const noneForModel = read.total !== null && read.read > 0 && read.offers.length === 0;
+    return { key, state: complete || noneForModel ? "sin_oferta" : "sin_dato", offers: 0, sellers: 0, median: null, p25: null, p75: null };
   }
   if (counted.length < PART_MIN_OFFERS || sellers < PART_MIN_SELLERS) {
     return { key, state: "escasa", offers: counted.length, sellers, median: null, p25: null, p75: null };
@@ -112,6 +139,7 @@ export function gradeModelYears(
   years: ReadonlyMap<string, readonly number[]>,
   legacyIndex: ReadonlyMap<string, number | null>,
   policy: PartsGradePolicy = PARTS_GRADE_POLICY,
+  electric: ReadonlySet<string> = new Set(),
 ): Map<string, PublicCarPartsReport> {
   const keys = (group: PublicCarPartGroup): readonly PublicCarPartKey[] => CAR_PART_GROUPS[group];
   const allKeys = [...keys("choque"), ...keys("mecanica"), ...keys("mantenimiento")];
@@ -121,7 +149,10 @@ export function gradeModelYears(
   const perModel = current.map(record => ({
     record,
     years: [...(years.get(record.marketSlug) ?? [])].sort((a, b) => a - b).map(year => ({
-      year, parts: allKeys.map(key => yearPart(record, key, year)),
+      year,
+      parts: allKeys
+        .filter(key => !(electric.has(record.marketSlug) && NOT_IN_AN_ELECTRIC.has(key)))
+        .map(key => yearPart(record, key, year)),
     })),
   }));
 
@@ -146,10 +177,14 @@ export function gradeModelYears(
     const reportYears: PublicCarPartsYear[] = entries.map(({ year, parts }) => {
       const pick = (group: PublicCarPartGroup) => parts.filter(part => keys(group).includes(part.key));
       const choque = scoreGroup(pick("choque"), policy.minWithDataChoque, baseline, policy);
-      const mecanica = scoreGroup(pick("mecanica"), policy.minWithDataMecanica, baseline, policy);
+      const isElectric = electric.has(record.marketSlug);
+      const mecanica: Scored = isElectric
+        ? { grade: { ease: null, easeScore: null, cost: null, costIndex: null } }
+        : scoreGroup(pick("mecanica"), policy.minWithDataMecanica, baseline, policy);
       const mantenimiento: PublicCarPartsGroupGrade = { ease: null, easeScore: null, cost: costLabel(legacy, policy), costIndex: legacy };
 
-      const scores = [choque.grade.easeScore, mecanica.grade.easeScore];
+      // En un eléctrico el total es el choque: la mecánica no aplica.
+      const scores = isElectric ? [choque.grade.easeScore] : [choque.grade.easeScore, mecanica.grade.easeScore];
       const easeRank = scores.every(score => score !== null) ? Math.min(...(scores as number[])) : null;
       const groupIndexes = [choque.grade.costIndex, mecanica.grade.costIndex, legacy].filter((value): value is number => value !== null && value > 0);
       const costIndex = groupIndexes.length >= 2 ? round2(geometricMean(groupIndexes)) : null;

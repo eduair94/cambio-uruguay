@@ -26,7 +26,8 @@
               >{{ CAR_PARTS_EASE_LABELS[row.ease] }}</span
             >
             <span v-if="row.cost">{{ row.cost }}</span>
-            <span v-if="!row.ease && !row.cost" class="car-parts__muted">sin medir</span>
+            <span v-if="row.notApplicable" class="car-parts__muted">No aplica: es eléctrico</span>
+            <span v-else-if="!row.ease && !row.cost" class="car-parts__muted">sin medir</span>
           </dd>
         </div>
       </dl>
@@ -109,6 +110,8 @@ const rows = computed(() =>
       group,
       ease: grade.ease,
       cost: grade.costIndex ? capitalize(carPartsIndexPhrase(grade.costIndex)) : null,
+      // Un eléctrico no tiene tapa de cilindro, radiador ni motor de arranque (repuestosGrade.ts).
+      notApplicable: group === 'mecanica' && props.car.fuel === 'electrico',
     }
   })
 )

@@ -124,6 +124,24 @@ describe('bloque de repuestos', () => {
     expect(root.innerHTML).not.toContain('text-error')
   })
 
+  it('en un eléctrico la mecánica dice que no aplica, no «sin medir»', async () => {
+    const base = response(14500)
+    const electric: CarPartsYearResponse = {
+      ...base,
+      year: {
+        ...base.year,
+        groups: {
+          ...base.year.groups,
+          mecanica: { ease: null, easeScore: null, cost: null, costIndex: null },
+        },
+      },
+    }
+    const root = await render({ ...CAR, fuel: 'electrico' } as PublicCarListing, electric)
+    const mecanica = root.querySelector('[data-testid="car-parts-mecanica"]')!
+    expect(mecanica.textContent).toContain('No aplica: es eléctrico')
+    expect(mecanica.textContent).not.toContain('sin medir')
+  })
+
   it('sin golpe típico medido no hay frase', async () => {
     const root = await render(CAR, response(null))
     expect(root.querySelector('[data-testid="car-parts-hit"]')).toBeNull()
