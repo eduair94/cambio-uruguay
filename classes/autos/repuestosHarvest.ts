@@ -7,8 +7,10 @@
 // parecería no tener repuestos cuando lo que no tuvo fue respuesta.
 import { fetchJson } from "../rentals/net";
 import {
-  CAR_PARTS, PART_INDEX_MIN_PARTS, partTitleMatches, partsModelTokens, summarizePart, type CarPart, type CarPartsRecord,
+  CAR_PARTS, PART_INDEX_MIN_PARTS, partTitleMatches, partsModelTokens, summarizePart,
+  type CarPart, type CarPartOffer, type CarPartRead, type CarPartsRecord,
 } from "./repuestos";
+import { partYearRange } from "./repuestosYears";
 import { mlCarsApiBase } from "./sources/mercadolibre";
 import { fold } from "./normalize";
 
@@ -63,9 +65,17 @@ function pageIsReading(page: MlPartsPage | null, category: string): page is MlPa
   return applied.includes(category);
 }
 
-/** Una lectura flaca no pisa una buena: si antes había índice y ahora no, se conserva lo anterior. */
+const piecesWithOffers = (record: CarPartsRecord): number => (record.reads ?? []).filter(read => read.offers.length > 0).length;
+
+/**
+ * Una lectura flaca no pisa una buena: si antes había índice y ahora no, se conserva lo anterior; y
+ * entre dos lecturas v2, una con menos de la mitad de piezas con oferta que la anterior tampoco.
+ */
 export function shouldReplacePartsRecord(previous: CarPartsRecord | undefined, next: CarPartsRecord): boolean {
-  return !previous || previous.parts.length < PART_INDEX_MIN_PARTS || next.parts.length >= PART_INDEX_MIN_PARTS;
+  if (!previous) return true;
+  if (previous.parts.length >= PART_INDEX_MIN_PARTS && next.parts.length < PART_INDEX_MIN_PARTS) return false;
+  if (previous.version === 2 && next.version === 2 && piecesWithOffers(next) * 2 < piecesWithOffers(previous)) return false;
+  return true;
 }
 
 const searchWords = (text: string): string => text.replace(/[^\p{L}\p{N}.]+/gu, " ").trim();
@@ -91,21 +101,31 @@ export function planPartsTargets(
     const time = Date.parse(previous.get(slug)?.readAt ?? "");
     return Number.isFinite(time) ? time : -Infinity;
   };
+  // Un registro de la versión 1 no tiene las ofertas que califican al modelo: se relee primero, aunque
+  // sea reciente, así la calificación cubre todo el catálogo en días y no en dos semanas.
+  const isV1 = (slug: string): boolean => previous.has(slug) && previous.get(slug)!.version !== 2;
   return models
-    .filter(model => readAt(model.marketSlug) < cutoff)
-    .sort((a, b) => readAt(a.marketSlug) - readAt(b.marketSlug) || b.adverts - a.adverts);
+    .filter(model => isV1(model.marketSlug) || readAt(model.marketSlug) < cutoff)
+    .sort((a, b) => Number(isV1(b.marketSlug)) - Number(isV1(a.marketSlug))
+      || readAt(a.marketSlug) - readAt(b.marketSlug) || b.adverts - a.adverts);
 }
 
 const isUsed = (condition: string | undefined): boolean => /usad|used/.test(fold(condition ?? ""));
 
 function recordFrom(target: CarPartsTarget, pages: ReadonlyMap<CarPart["key"], MlPartsPage>, usdUyu: number, readAt: string): CarPartsRecord {
   const tokens = partsModelTokens(target.brand, target.model, target.siblings ?? []);
+  // Los números del modelo ("2008", "208", "3008") no son años del repuesto.
+  const modelNumbers = tokens.model.filter(word => /^\d+$/.test(word));
+  const maxYear = new Date(readAt).getUTCFullYear() + 1;
   const parts: CarPartsRecord["parts"] = [];
+  const reads: CarPartRead[] = [];
   for (const part of CAR_PARTS) {
     const seen = new Set<string>();
     const prices: number[] = [];
     const sellers: string[] = [];
-    for (const result of pages.get(part.key)?.results ?? []) {
+    const offers: CarPartOffer[] = [];
+    const page = pages.get(part.key);
+    for (const result of page?.results ?? []) {
       const id = String(result.id ?? "");
       const amount = Number(result.price?.amount);
       const currency = String(result.price?.currency ?? "").toUpperCase();
@@ -113,14 +133,22 @@ function recordFrom(target: CarPartsTarget, pages: ReadonlyMap<CarPart["key"], M
       if (currency !== "UYU" && currency !== "USD") continue;
       if (!partTitleMatches(String(result.title ?? ""), tokens, part)) continue;
       seen.add(id);
-      prices.push(currency === "USD" ? amount * usdUyu : amount);
+      const uyu = currency === "USD" ? amount * usdUyu : amount;
       // Sin vendedor identificado, todas cuentan como uno: si no, el mínimo de dos vendedores no mide nada.
-      sellers.push(String(result.seller?.id ?? result.seller?.name ?? "?"));
+      const seller = String(result.seller?.id ?? result.seller?.name ?? "?");
+      prices.push(uyu);
+      sellers.push(seller);
+      const range = partYearRange(String(result.title ?? ""), maxYear, modelNumbers);
+      offers.push({ uyu: Math.round(uyu), seller, from: range?.from ?? null, to: range?.to ?? null, years: !!range });
     }
     const summary = summarizePart(prices, sellers);
     if (summary) parts.push({ key: part.key, ...summary });
+    if (page) {
+      const read = page.results?.length ?? 0;
+      reads.push({ key: part.key, total: Math.max(Number(page.paging?.total) || 0, read), read, offers });
+    }
   }
-  return { marketSlug: target.marketSlug, brand: target.brand, model: target.model, readAt, parts };
+  return { marketSlug: target.marketSlug, brand: target.brand, model: target.model, readAt, parts, version: 2, reads };
 }
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));

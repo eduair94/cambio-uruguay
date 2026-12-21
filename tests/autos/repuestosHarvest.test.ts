@@ -25,10 +25,12 @@ describe("partsSearchUrl", () => {
 
 describe("planPartsTargets", () => {
   it("primero lo nunca leído, después lo más viejo, y lo fresco no se relee", () => {
+    // Registros de la versión 2: uno de la versión 1 se relee aunque sea fresco (abajo).
+    const v2 = (slug: string, days: number): CarPartsRecord => ({ ...readAgo(slug, days), version: 2, reads: [] });
     const previous = new Map([
-      ["viejo", readAgo("viejo", 20)],
-      ["menos-viejo", readAgo("menos-viejo", 16)],
-      ["fresco", readAgo("fresco", 10)],
+      ["viejo", v2("viejo", 20)],
+      ["menos-viejo", v2("menos-viejo", 16)],
+      ["fresco", v2("fresco", 10)],
     ]);
     const plan = planPartsTargets([model("fresco", 900), model("menos-viejo", 800), model("viejo", 50), model("nuevo", 20)], previous, now);
     expect(plan.map(target => target.marketSlug)).toEqual(["nuevo", "viejo", "menos-viejo"]);
@@ -57,7 +59,7 @@ const onlyPads = async (url: string) => page(categoryOf(url), categoryOf(url) ==
 describe("harvestParts", () => {
   it("guarda la mediana en pesos, convierte dólares y descarta lo que no es la pieza del modelo", async () => {
     const result = await harvestParts([model("chevrolet-onix", 600)], { usdUyu: 40, gapMs: 0, maxDurationMs: 60_000, now, fetchPage: onlyPads });
-    expect(result.requests).toBe(6);
+    expect(result.requests).toBe(CAR_PARTS.length);
     expect(result.records).toHaveLength(1);
     expect(result.records[0]!.parts).toHaveLength(1);
     expect(result.records[0]!.parts[0]).toMatchObject({ key: "pastillas", median: 1000, offers: 3 });
@@ -114,9 +116,62 @@ describe("harvestParts", () => {
         return onlyPads(url);
       },
     });
-    expect(calls).toBeLessThan(6);
+    expect(calls).toBeLessThan(CAR_PARTS.length);
     expect(result.records).toEqual([]);
     expect(result.note).toBe("presupuesto agotado");
+  });
+});
+
+describe("relevamiento v2: ofertas, años y total (2026-12-21)", () => {
+  const BUMPERS: Row[] = [
+    ["Paragolpe Del Chevrolet Onix 17-17", 4996, "UYU", 1],
+    ["Paragolpe Delantero Chevrolet Onix/prisma 2017-2020", 6533, "UYU", 2],
+    ["Paragolpe Delantero Original Chevrolet Onix Sin Camineros", 8223, "UYU", 2],
+    ["Guia Derecha Paragolpe Delantero Chevrolet Onix", 115, "UYU", 3],
+  ];
+  const fetchV2 = async (url: string): Promise<MlPartsPage> => {
+    const q = new URL(url).searchParams.get("q") ?? "";
+    if (q.startsWith("paragolpe delantero")) return { ...page(categoryOf(url), BUMPERS), paging: { total: 120 } };
+    return onlyPads(url);
+  };
+
+  it("guarda cada pieza leída con su total, lo leído y sus ofertas con los años del título", async () => {
+    const result = await harvestParts([model("chevrolet-onix", 600)], { usdUyu: 40, gapMs: 0, maxDurationMs: 60_000, now, fetchPage: fetchV2 });
+    const record = result.records[0]!;
+    expect(record.version).toBe(2);
+    expect(record.reads).toHaveLength(CAR_PARTS.length);
+    const bumper = record.reads!.find(read => read.key === "paragolpe_delantero")!;
+    expect(bumper).toMatchObject({ total: 120, read: 4 });
+    expect(bumper.offers).toEqual([
+      { uyu: 4996, seller: "1", from: 2017, to: 2017, years: true },
+      { uyu: 6533, seller: "2", from: 2017, to: 2020, years: true },
+      { uyu: 8223, seller: "2", from: null, to: null, years: false },
+    ]);
+    const empty = record.reads!.find(read => read.key === "capot")!;
+    expect(empty).toEqual({ key: "capot", total: 0, read: 0, offers: [] });
+  });
+
+  it("lo leído en la v1 se relee primero, aunque sea reciente", () => {
+    const v2 = { ...readAgo("v2-viejo", 20), version: 2 as const, reads: [] };
+    const plan = planPartsTargets(
+      [model("v2-viejo", 900), model("v1-fresco", 10), model("v1-viejo", 5)],
+      new Map([["v2-viejo", v2], ["v1-fresco", readAgo("v1-fresco", 2)], ["v1-viejo", readAgo("v1-viejo", 20)]]),
+      now,
+    );
+    expect(plan.map(target => target.marketSlug)).toEqual(["v1-viejo", "v1-fresco", "v2-viejo"]);
+  });
+
+  it("una lectura v2 con menos de la mitad de piezas con oferta no pisa la anterior", () => {
+    const withOffers = (count: number): CarPartsRecord => ({
+      ...readAgo("x", 20), version: 2,
+      reads: CAR_PARTS.map((part, index) => ({
+        key: part.key, total: 9, read: 9,
+        offers: index < count ? [{ uyu: 1000, seller: "1", from: null, to: null, years: false }] : [],
+      })),
+    });
+    expect(shouldReplacePartsRecord(withOffers(12), withOffers(5))).toBe(false);
+    expect(shouldReplacePartsRecord(withOffers(12), withOffers(6))).toBe(true);
+    expect(shouldReplacePartsRecord(readAgo("x", 20), withOffers(1))).toBe(true);
   });
 });
 

@@ -54,7 +54,14 @@ async function main(): Promise<void> {
   });
   console.log(`[autos-parts] ${result.requests} searches, ${result.records.length} models read${result.note ? `, ${result.note}` : ""}`);
   if (dryRun) {
-    for (const record of result.records.slice(0, 5)) console.log(JSON.stringify(record));
+    // Una línea por pieza: cuántas ofertas pasaron, cuántas declaran años y si la página vino cortada.
+    for (const record of result.records.slice(0, 5)) {
+      console.log(`[autos-parts] ${record.marketSlug}`);
+      for (const read of record.reads ?? []) {
+        const dated = read.offers.filter(offer => offer.years).length;
+        console.log(`  ${read.key}: ${read.offers.length} ofertas (${dated} con años), ${read.read}/${read.total} leídas`);
+      }
+    }
     return;
   }
   // Una lectura flaca no pisa una buena (classes/autos/repuestosHarvest.ts): el modelo queda con su

@@ -252,6 +252,28 @@ export function summarizePart(prices: readonly number[], sellers: readonly strin
   };
 }
 
+/** Una oferta que pasó las reglas de la pieza y del modelo, con los años que declara su título. */
+export interface CarPartOffer {
+  uyu: number;
+  seller: string;
+  from: number | null;
+  to: number | null;
+  /** El título declaró años: sin años, la oferta vale para cualquier año del modelo. */
+  years: boolean;
+}
+
+/**
+ * Una búsqueda que contestó bien: `total` es lo que Mercado Libre dice que hay, `read` lo que trajo
+ * la página (50 como mucho). Con `total > read` la página está cortada y no ver una pieza para un
+ * año no prueba que no exista (./repuestosGrade.ts).
+ */
+export interface CarPartRead {
+  key: PublicCarPartKey;
+  total: number;
+  read: number;
+  offers: CarPartOffer[];
+}
+
 /** Lo que el relevamiento guarda por modelo (APP DB `carpartsprices`, privada). */
 export interface CarPartsRecord {
   marketSlug: string;
@@ -259,6 +281,9 @@ export interface CarPartsRecord {
   model: string;
   readAt: string;
   parts: Array<{ key: PublicCarPartKey } & CarPartSummary>;
+  /** Desde 2026-12-21: las ofertas crudas por pieza. Sin esto, el registro es de la versión 1. */
+  version?: 2;
+  reads?: CarPartRead[];
 }
 
 const ORDER = new Map(CAR_PARTS.map((part, index) => [part.key, index]));
