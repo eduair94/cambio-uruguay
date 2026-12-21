@@ -8,6 +8,7 @@ const KinguiSnapshotSchema = new Schema(
     generatedAt: { type: Date, required: true },
     sourceGeneratedAt: { type: String, default: null },
     stats: { type: Schema.Types.Mixed, required: true },
+    verification: { type: Schema.Types.Mixed, default: null },
     data: { type: Schema.Types.Mixed, required: true },
   },
   { timestamps: true },

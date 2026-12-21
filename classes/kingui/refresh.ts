@@ -1,5 +1,9 @@
 import type { MarkersAndBrandsData } from "../bankos/client";
 import { crossKinguiWithBankos } from "./cross";
+import {
+  applyOfficialVerification,
+  type OfficialEvidence,
+} from "./official/verify";
 import { parseKinguiCatalog } from "./parse";
 import type { KinguiCrossResult, KinguiSnapshot } from "./types";
 
@@ -49,9 +53,14 @@ function assertHealthy(
   }
 }
 
+/**
+ * `evidence`: las fichas oficiales que el job ya leyó (sync_kingui.ts). Sin ella el snapshot sale
+ * como antes, sin contrastar nada: una corrida sin red hacia los emisores no frena la fuente.
+ */
 export function buildKinguiSnapshot(
   input: KinguiSourceInput,
   bankos: MarkersAndBrandsData,
+  evidence?: OfficialEvidence,
 ): KinguiSnapshot {
   const compact =
     typeof input.compact === "string"
@@ -70,13 +79,18 @@ export function buildKinguiSnapshot(
     );
   }
   const catalog = parseKinguiCatalog(input);
-  const data = crossKinguiWithBankos(catalog, bankos);
+  const crossed = crossKinguiWithBankos(catalog, bankos);
+  const verified = evidence
+    ? applyOfficialVerification(crossed.brands, bankos, evidence)
+    : null;
+  const data = verified ? { ...crossed, brands: verified.brands } : crossed;
   assertHealthy(data, bankos);
   return {
     key: "latest",
     generatedAt: new Date().toISOString(),
     sourceGeneratedAt: data.generatedAt,
     stats: data.stats,
+    ...(verified ? { verification: verified.stats } : {}),
     data,
   };
 }

@@ -18,6 +18,12 @@ export interface BankosCatalogPoint extends CatalogPoint {
   source?: 'kingui'
   /** La dirección que publica la fuente del local, si la trae (Bankos no la trae). */
   sourceAddress?: string | null
+  /** La ficha del local en Google Maps, si la fuente la trae (o la presta a un local de Bankos). */
+  mapsUrl?: string | null
+  /** Opiniones del local con su cantidad (Tengui). */
+  reviews?: { rating: number | null; count: number } | null
+  /** Horario del local como texto (Tengui). */
+  hours?: string | null
 }
 
 export interface BankosCatalogIndex {
@@ -89,6 +95,9 @@ export function bankosCatalogIndex(data: object, pageData: object = data): Banko
         rating?: unknown
         source?: string
         address?: string | null
+        mapsUrl?: string | null
+        reviews?: { rating: number | null; count: number } | null
+        hours?: string | null
       }
     >
   }
@@ -145,6 +154,9 @@ export function bankosCatalogIndex(data: object, pageData: object = data): Banko
         ...(loc?.source === 'kingui'
           ? { source: 'kingui' as const, sourceAddress: loc.address || null }
           : {}),
+        ...(loc?.mapsUrl ? { mapsUrl: loc.mapsUrl } : {}),
+        ...(loc?.reviews ? { reviews: loc.reviews } : {}),
+        ...(loc?.hours ? { hours: loc.hours } : {}),
       }
       if (pointById.has(locationId)) continue
       points.push(point)

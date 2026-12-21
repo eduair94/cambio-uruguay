@@ -73,6 +73,16 @@
           >
             Cómo llegar
           </VBtn>
+          <VBtn
+            :href="place.mapsUrl"
+            target="_blank"
+            rel="noopener"
+            variant="outlined"
+            class="text-none cu-trail"
+            prepend-icon="mdi-google-maps"
+          >
+            {{ place.mapsKind === 'listing' ? 'Ver en Google Maps' : 'Buscar en Google Maps' }}
+          </VBtn>
         </div>
         <ClientOnly>
           <LocationsMap
@@ -93,6 +103,8 @@
           </template>
         </ClientOnly>
       </section>
+
+      <LocationDetailPlace :place="place" :info="info" :name="detail.brandName" class="mb-8" />
 
       <BrandDetailAbout :info="info" :name="detail.brandName" class="mb-8" />
 
@@ -168,6 +180,8 @@ import BrandDetailAbout from '~/components/bankos/BrandDetailAbout.vue'
 import BrandDetailIssuerTable from '~/components/bankos/BrandDetailIssuerTable.vue'
 import BrandDetailHowToDecide from '~/components/bankos/BrandDetailHowToDecide.vue'
 import LocationDetailNearby from '~/components/bankos/LocationDetailNearby.vue'
+import LocationDetailPlace from '~/components/bankos/LocationDetailPlace.vue'
+import { buildLocationPlace, type LocationPlace } from '~/utils/bankosLocationPlace'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 interface LocationDetail {
@@ -189,6 +203,8 @@ interface LocationDetail {
   info?: unknown
   /** Lo decide la ruta con `locationPageIndexable`, la misma regla que el sitemap. */
   indexable?: boolean
+  /** Ficha de Google Maps, opiniones, horario, sitio y la ficha oficial del emisor. */
+  place?: LocationPlace
   nearby: Array<{
     brandId: string
     name: string
@@ -238,6 +254,18 @@ const detail = computed(() => data.value as LocationDetail)
 // La ficha del comercio (resumen, fotos con su fuente) viaja en la misma respuesta: la ruta la
 // necesita igual para decidir si la página se indexa. Opcional: sin ella la página sigue.
 const info = computed(() => sanitizeBrandInfo(detail.value.info))
+
+// Una respuesta vieja (de antes de `place`, en la caché de Cloudflare) igual tiene su enlace a Maps.
+const place = computed<LocationPlace>(
+  () =>
+    detail.value.place ??
+    buildLocationPlace({
+      name: detail.value.brandName,
+      lat: detail.value.lat,
+      lng: detail.value.lng,
+      point: {},
+    })
+)
 
 /**
  * La dirección que publica el propio comercio sólo vale para una marca de UN local (en una cadena

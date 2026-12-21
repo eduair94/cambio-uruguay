@@ -22,7 +22,7 @@ const nativeBrand = {
       rating: 4.7,
       opiniones: 10,
       direccion: "Galicia 1268, Montevideo",
-      maps: "https://maps.example/acesur",
+      maps: "https://maps.google.com/?cid=1234567890",
       horario: "Lun a Vie 9 a 18",
     },
     {
@@ -31,6 +31,15 @@ const nativeBrand = {
       rating: null,
       opiniones: null,
       direccion: "Emilia Pardo Bazán 2270",
+      // Los períodos de Google Places, como los publica la fuente (0 = domingo).
+      horario: [
+        [1, 540, 1, 1080],
+        [2, 540, 2, 1080],
+        [3, 540, 3, 1080],
+        [4, 540, 4, 1080],
+        [5, 540, 5, 1080],
+      ],
+      maps: "https://maps.example/no-es-google",
     },
   ],
   ofertas: [
@@ -116,6 +125,12 @@ describe("native Kingui catalog", () => {
       rating: 4.7,
       reviewCount: 10,
       hours: "Lun a Vie 9 a 18",
+      mapsUrl: "https://maps.google.com/?cid=1234567890",
+    });
+    // El horario en períodos ya no se pierde, y un enlace que no es de Google no se publica.
+    expect(brand?.points[1]).toMatchObject({
+      hours: "Lun a Vie 09:00 a 18:00 · Sáb a Dom Cerrado",
+      mapsUrl: null,
     });
     expect(brand?.location?.coordinates).toEqual([-56.1892986, -34.9001913]);
     expect(brand?.offers[0]).toMatchObject({

@@ -22,6 +22,7 @@ import {
   type LocationAddress,
 } from '../../../../utils/bankosSeo'
 import { getBrandInfoPublic } from '../../../utils/bankosBrandInfo'
+import { buildLocationPlace, type LocationPlace } from '../../../../utils/bankosLocationPlace'
 import type { BrandInfoPublic } from '../../../../utils/bankosBrandSummary'
 
 export interface BankosLocationNearby {
@@ -62,6 +63,8 @@ export interface BankosLocationDetail {
   info: BrandInfoPublic | null
   /** Si la página se indexa: la MISMA regla que usa el sitemap (`locationPageIndexable`). */
   indexable: boolean
+  /** El lugar: ficha de Google Maps, opiniones, horario, sitio y la ficha oficial del emisor. */
+  place: LocationPlace
   nearby: BankosLocationNearby[]
   source: 'live' | 'snapshot' | 'cache'
   generatedAt: string | null
@@ -146,6 +149,13 @@ export default defineEventHandler(async (event): Promise<BankosLocationDetail> =
       brandSummary: info?.summary,
       address: displayAddress,
       source: point.source,
+    }),
+    place: buildLocationPlace({
+      name: row.name,
+      lat: point.lat,
+      lng: point.lng,
+      point,
+      brand: (catalog.data as { brands?: Record<string, object> }).brands?.[point.brandId] ?? null,
     }),
     nearby,
     source,

@@ -103,8 +103,10 @@ export function crossKinguiWithBankos(
       }
     }
     const offers = brand.offers.map((offer: KinguiOffer) => {
+      // El job guarda Club El País como `elpais`; Bankos, como `clubelpais`.
+      const bankosBankId = offer.bankId === "elpais" ? "clubelpais" : offer.bankId;
       const bankosOffer = !!(
-        bankosBrandId && bankos.bankBrands[offer.bankId]?.[bankosBrandId]
+        bankosBrandId && bankos.bankBrands[bankosBankId]?.[bankosBrandId]
       );
       stats.totalOffers++;
       stats.byBank[offer.bankId] ||= { matched: 0, new: 0 };

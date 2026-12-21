@@ -72,6 +72,17 @@ export interface CatalogBrand {
   website?: string | null
   instagram?: string | null
   description?: string | null
+  /** Lo que dice la ficha OFICIAL del emisor (dónde vale, teléfono), cuando el job la leyó. */
+  officialListings?: OfficialListingInfo[]
+}
+
+/** La ficha oficial de un emisor para una marca (classes/kingui/official/, hoy Club El País). */
+export interface OfficialListingInfo {
+  bankId: string
+  url: string
+  places: string[]
+  chainWide: boolean
+  phone: string | null
 }
 
 export interface CatalogLocation {
@@ -83,6 +94,8 @@ export interface CatalogLocation {
   address?: string | null
   reviews?: DiscountReviews | null
   hours?: string | null
+  /** La ficha del local en Google Maps, cuando la fuente la trae (`maps.google.com/?cid=…`). */
+  mapsUrl?: string | null
 }
 
 export interface CatalogPair {
@@ -136,6 +149,7 @@ export interface KinguiPointInput {
   rating?: number | null
   reviewCount?: number | null
   hours?: string | null
+  mapsUrl?: string | null
 }
 
 export interface KinguiBrandInput {
@@ -156,6 +170,7 @@ export interface KinguiBrandInput {
   firstSeenAt: string | null
   offers: KinguiOfferInput[]
   bankosBrandId?: string | null
+  officialListings?: unknown
 }
 
 export interface KinguiProductInput {
@@ -701,6 +716,42 @@ const validCoordinates = (point: KinguiPointInput): boolean =>
   Math.abs(point.latitude) <= 90 &&
   Math.abs(point.longitude) <= 180
 
+/** Sólo un enlace https de Google Maps: la página lo publica como botón. */
+export function googleMapsLink(value: unknown): string | null {
+  if (typeof value !== 'string' || !value.trim()) return null
+  try {
+    const url = new URL(value.trim())
+    if (url.protocol !== 'https:') return null
+    const host = url.hostname.toLowerCase()
+    if (host === 'maps.google.com' || host === 'maps.app.goo.gl') return url.toString()
+    if ((host === 'google.com' || host === 'www.google.com') && url.pathname.startsWith('/maps'))
+      return url.toString()
+    return null
+  } catch {
+    return null
+  }
+}
+
+/** La ficha oficial tal como la guardó el job, revisada campo por campo (viene de la base). */
+export function officialListingsOf(raw: unknown): OfficialListingInfo[] {
+  if (!Array.isArray(raw)) return []
+  const out: OfficialListingInfo[] = []
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue
+    const r = item as Record<string, unknown>
+    const url = typeof r.url === 'string' && /^https:\/\//i.test(r.url) ? r.url : null
+    const bankId = typeof r.bankId === 'string' ? (BANK_ID_ALIASES[r.bankId] ?? r.bankId) : null
+    if (!url || !bankId) continue
+    const places = (Array.isArray(r.places) ? r.places : [])
+      .filter((p): p is string => typeof p === 'string' && !!p.trim())
+      .map(p => p.trim().slice(0, 200))
+      .slice(0, 10)
+    const phone = typeof r.phone === 'string' && r.phone.trim() ? r.phone.trim().slice(0, 60) : null
+    out.push({ bankId, url, places, chainWide: r.chainWide === true, phone })
+  }
+  return out
+}
+
 const reviewsOf = (rating: unknown, count: unknown): DiscountReviews | null => {
   const total = finite(count)
   if (!total || total <= 0) return null
@@ -782,9 +833,12 @@ export function mergeDiscountSources(
         if (nearest.meters <= SAME_POINT_METERS) {
           placed.push({ locationId: nearest.id, address: point.address })
           const current = locations[nearest.id]!
-          if (!current.address && point.address) {
-            locations[nearest.id] = { ...current, address: point.address }
-          }
+          // A cinco metros es el mismo local: le presta lo que a Bankos le falta, nunca lo pisa.
+          const lent: Partial<CatalogLocation> = {}
+          if (!current.address && point.address) lent.address = point.address
+          const mapsUrl = googleMapsLink(point.mapsUrl)
+          if (!current.mapsUrl && mapsUrl) lent.mapsUrl = mapsUrl
+          if (Object.keys(lent).length) locations[nearest.id] = { ...current, ...lent }
         }
         continue
       }
@@ -802,6 +856,7 @@ export function mergeDiscountSources(
         address: point.address || null,
         reviews: reviewsOf(point.rating, point.reviewCount),
         hours: point.hours || null,
+        mapsUrl: googleMapsLink(point.mapsUrl),
       }
       added.push(locationId)
       addedCoords.push(coords)
@@ -820,6 +875,7 @@ export function mergeDiscountSources(
       website: source.website || null,
       instagram: source.instagram || null,
       description: source.description || null,
+      officialListings: officialListingsOf(source.officialListings),
     }
     if (known) {
       brands[brandId] = { ...known, ...extras, source: 'both' }
