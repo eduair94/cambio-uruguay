@@ -9,6 +9,8 @@
 //   absolutas https del mismo sitio o de su CDN declarada en sus propias etiquetas.
 // - Si ni el dominio ni el título de la página nombran a la marca, el sitio se descarta entero
 //   (website e imágenes): con eso un comercio homónimo de otro país no presta sus fotos.
+// - Los LOGOS (JSON-LD `logo`, apple-touch-icon, íconos declarados de 96 px o más) se devuelven
+//   aparte: los copia `currency-bankos-logos` (classes/bankoslogos/), no se enlazan.
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { cleanProse, capText, hostOf, mentionsBrand } from "./text";
@@ -61,6 +63,30 @@ export interface SiteMeta {
   description: string | null;
   address: string | null;
   instagram: string[];
+  /** Candidatos a logo, del más confiable al menos: JSON-LD, apple-touch-icon, ícono grande. */
+  logos: string[];
+}
+
+/** El lado mayor de `sizes="180x180"` (0 si no lo declara o es "any"). */
+function declaredSize(sizes: string | undefined): number {
+  let best = 0;
+  for (const match of String(sizes || "").matchAll(/(\d{1,4})x(\d{1,4})/gi)) {
+    best = Math.max(best, Math.min(Number(match[1]), Number(match[2])));
+  }
+  return best;
+}
+
+/** Un ícono declarado chico (un favicon de 16 o 32 px) no sirve de logo. */
+const MIN_ICON_SIZE = 96;
+
+function absoluteHttps(raw: string, pageUrl: string): string | null {
+  if (!raw || raw.startsWith("data:")) return null;
+  try {
+    const absolute = new URL(raw, pageUrl).toString();
+    return absolute.startsWith("https://") ? absolute : null;
+  } catch {
+    return null;
+  }
 }
 
 const BUSINESS_HINT = /(organization|business|store|shop|restaurant|establishment|cafe|bakery|bar|pharmacy|hotel|corporation|brand|club|center|centre|gym|salon|spa)/i;
@@ -168,7 +194,33 @@ export function readSiteMeta(html: string, pageUrl: string): SiteMeta {
     }
   }
 
-  return { title, siteName, images, description, address: address ? capText(address, 200) : null, instagram: [...instagram] };
+  const icons: Array<{ url: string; size: number; touch: boolean }> = [];
+  $("link[rel][href]").each((_, el) => {
+    const rel = ($(el).attr("rel") || "").toLowerCase().split(/\s+/);
+    const touch = rel.some((r) => r.startsWith("apple-touch-icon"));
+    if (!touch && !rel.includes("icon")) return;
+    const url = absoluteHttps($(el).attr("href") || "", pageUrl);
+    if (!url || /\.svg(\?|$)/i.test(url)) return;
+    const size = declaredSize($(el).attr("sizes"));
+    // Un apple-touch-icon sin tamaño mide 180 px por convención; un ícono sin tamaño, no se sabe.
+    if (touch || size >= MIN_ICON_SIZE) icons.push({ url, size: size || (touch ? 180 : 0), touch });
+  });
+  icons.sort((a, b) => b.size - a.size || Number(b.touch) - Number(a.touch));
+  const logos: string[] = [];
+  for (const raw of [...businesses.flatMap((node) => imageUrls(node.logo)), ...icons.map((icon) => icon.url)]) {
+    const url = absoluteHttps(raw, pageUrl);
+    if (url && !/\.svg(\?|$)/i.test(url) && !logos.includes(url)) logos.push(url);
+  }
+
+  return {
+    title,
+    siteName,
+    images,
+    description,
+    address: address ? capText(address, 200) : null,
+    instagram: [...instagram],
+    logos: logos.slice(0, 4),
+  };
 }
 
 /** ¿La página es de la marca? El dominio ya se miró antes; acá, el título o el og:site_name. */
@@ -183,6 +235,8 @@ export interface SiteRead {
   description: string | null;
   address: string | null;
   instagram: string | null;
+  /** Candidatos a logo (ver {@link SiteMeta.logos}); sin atribución porque se copian. */
+  logos: string[];
 }
 
 export type Fetcher = (url: string) => Promise<{ status: number; body: string; finalUrl: string; contentType: string } | null>;
@@ -240,5 +294,6 @@ export async function readOfficialSite(website: string, brandName: string, domai
     address: meta.address,
     // El sitio propio enlazando UN perfil de Instagram es la fuente más fuerte que hay para él.
     instagram: meta.instagram.length === 1 ? `https://www.instagram.com/${meta.instagram[0]}/` : null,
+    logos: meta.logos,
   };
 }

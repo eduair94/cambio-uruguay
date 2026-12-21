@@ -16,6 +16,7 @@ import {
   brandFactsFor,
   montevideoToday,
 } from '../../utils/bankos'
+import { getBrandLogoMap } from '../../utils/bankosBrandLogos'
 import { BANKOS_BANKS, BANKOS_CARDS, type BankosDiscountsResponse } from '../../../utils/bankos'
 
 const VALID = new Set(BANKOS_BANKS.map(b => b.id))
@@ -84,7 +85,10 @@ async function buildDiscounts(
   banks: string[],
   today: string
 ): Promise<BankosDiscountsResponse> {
-  const { catalog, source, sources, products } = await getDiscountCatalog()
+  const [{ catalog, source, sources, products }, logos] = await Promise.all([
+    getDiscountCatalog(),
+    getBrandLogoMap(),
+  ])
   const rows = cards.length
     ? flattenForCards(catalog.data, cards, { brandOnly: true })
     : flattenForBanks(catalog.data, banks, { brandOnly: true })
@@ -104,7 +108,7 @@ async function buildDiscounts(
     items,
     sources,
     brandOnly,
-    brandFacts: brandFactsFor(catalog.data, brandIds, banks),
+    brandFacts: brandFactsFor(catalog.data, brandIds, banks, logos),
     products: products.filter(product => banks.includes(product.bankId)),
     today,
   }

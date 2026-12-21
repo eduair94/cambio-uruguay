@@ -903,200 +903,205 @@
                     :data-brand-only="item.brandOnly ? 'true' : undefined"
                     @click="onRowClick(item)"
                   >
-                    <!-- El nombre a la izquierda y, arriba a la derecha, el número que se compara y la
-                         estrella. Iban en la ranura `append`, centrados contra TODA la fila: en la
-                         columna de 284 px del escritorio le dejaban ~150 px al texto y el
-                         porcentaje quedaba a media altura, lejos del nombre (19/12/2026). -->
-                    <div class="comercio-head">
-                      <!-- Name, rating and issuers on one line that wraps: the issuer chip used to sit
-                       alone on a second line with the whole row's width free beside the name. -->
-                      <v-list-item-title class="comercio-title d-flex align-center flex-wrap ga-1">
-                        <!-- El rubro de un vistazo, el mismo ícono que su pin y su chip. Decorativo:
-                             el resumen de la fila ya lo dice en palabras. -->
-                        <v-icon
-                          :icon="bankosCategoryIcon(item.categories[0])"
-                          size="small"
-                          class="comercio-rubro"
+                    <!-- La fila en dos columnas: el logo de la marca (o el ícono del rubro) a la
+                         izquierda y todo lo demás a la derecha. Era una pila de diez líneas de texto
+                         chico sin separación entre un comercio y el siguiente (21/12/2026). -->
+                    <div class="comercio-row">
+                      <v-avatar
+                        size="40"
+                        rounded="lg"
+                        class="comercio-logo"
+                        :class="{ 'comercio-logo--img': !!item.facts?.logoUrl }"
+                        :variant="item.facts?.logoUrl ? 'flat' : 'tonal'"
+                        aria-hidden="true"
+                      >
+                        <img
+                          v-if="item.facts?.logoUrl"
+                          :src="item.facts.logoUrl"
+                          alt=""
+                          width="40"
+                          height="40"
+                          loading="lazy"
+                          decoding="async"
                         />
-                        <span class="comercio-name">{{ item.brandName }}</span>
-                        <span
-                          v-if="reviewsLabel(item)"
-                          class="comercio-reviews text-caption"
-                          role="img"
-                          :aria-label="`Puntaje ${reviewsLabel(item)} opiniones`"
-                          ><span class="comercio-star" aria-hidden="true">★</span
-                          >{{ reviewsLabel(item) }}</span
+                        <v-icon v-else :icon="bankosCategoryIcon(item.categories[0])" size="20" />
+                      </v-avatar>
+                      <div class="comercio-body">
+                        <!-- El nombre a la izquierda y, arriba a la derecha, el número que se compara
+                             y la estrella, contra el nombre (19/12/2026). -->
+                        <div class="comercio-head">
+                          <v-list-item-title
+                            class="comercio-title d-flex align-center flex-wrap ga-1"
+                          >
+                            <span class="comercio-name">{{ item.brandName }}</span>
+                            <span
+                              v-if="reviewsLabel(item)"
+                              class="comercio-reviews text-caption"
+                              role="img"
+                              :aria-label="`Puntaje ${reviewsLabel(item)} opiniones`"
+                              ><span class="comercio-star" aria-hidden="true">★</span
+                              >{{ reviewsLabel(item) }}</span
+                            >
+                            <!-- Sin cantidad de opiniones, la nota igual: una «★» sola sólo decía
+                                 «Mejor puntuado» a un lector de pantalla (21/12/2026). -->
+                            <span
+                              v-else-if="item.rating >= TOP_RATED_MIN"
+                              class="comercio-reviews text-caption"
+                              role="img"
+                              :aria-label="`Nota ${ratingLabel(item.rating)}`"
+                              ><span class="comercio-star" aria-hidden="true">★</span
+                              >{{ ratingLabel(item.rating) }}</span
+                            >
+                            <span
+                              v-if="priceLevelLabel(item.facts?.priceLevel)"
+                              class="text-caption text-medium-emphasis"
+                              role="img"
+                              :aria-label="`Nivel de precio ${item.facts?.priceLevel} de 4`"
+                              >{{ priceLevelLabel(item.facts?.priceLevel) }}</span
+                            >
+                            <v-chip
+                              v-if="item.isNew"
+                              size="x-small"
+                              label
+                              color="success"
+                              variant="tonal"
+                              text="Nuevo"
+                            />
+                          </v-list-item-title>
+                          <span
+                            v-if="item.best?.label"
+                            class="comercio-pct"
+                            :class="{ 'comercio-pct--ceiling': !item.best.exact }"
+                          >
+                            <strong class="comercio-pct__value">{{ item.best.label }}</strong>
+                            <span v-if="item.best.bonusPct" class="comercio-pct__note">
+                              +{{ item.best.bonusPct }}% con la app
+                            </span>
+                            <span v-else-if="item.banks.length > 1" class="comercio-pct__note">
+                              {{ bankNameOf(item.best.bankId) }}
+                            </span>
+                          </span>
+                          <v-btn
+                            v-if="!item.brandOnly"
+                            :icon="
+                              favoritesStore.has(item.locationId) ? 'mdi-star' : 'mdi-star-outline'
+                            "
+                            :class="{ 'comercio-fav--on': favoritesStore.has(item.locationId) }"
+                            variant="text"
+                            size="small"
+                            :aria-pressed="favoritesStore.has(item.locationId)"
+                            :aria-label="favoriteButtonLabel(item.brandName, rowPlace(item))"
+                            @click.stop="favoritesStore.toggle(item.locationId)"
+                          />
+                        </div>
+                        <div
+                          v-if="item.brandOnly || rowPlace(item) || item.distanceKm != null"
+                          class="comercio-place text-caption text-medium-emphasis"
                         >
-                        <!-- Sin cantidad de opiniones, la nota igual: una «★» sola sólo decía
-                             «Mejor puntuado» a un lector de pantalla (21/12/2026). -->
-                        <span
-                          v-else-if="item.rating >= TOP_RATED_MIN"
-                          class="comercio-reviews text-caption"
-                          role="img"
-                          :aria-label="`Nota ${ratingLabel(item.rating)}`"
-                          ><span class="comercio-star" aria-hidden="true">★</span
-                          >{{ ratingLabel(item.rating) }}</span
+                          <template v-if="item.brandOnly">
+                            <v-icon size="x-small" class="mr-1">mdi-map-marker-off-outline</v-icon
+                            >Sin local en el mapa
+                          </template>
+                          <template v-else-if="rowPlace(item)">
+                            <v-icon size="x-small" class="mr-1">mdi-map-marker-outline</v-icon
+                            ><span class="comercio-place__text">{{ rowPlace(item) }}</span>
+                          </template>
+                          <span v-if="item.distanceKm != null" class="comercio-place__km">
+                            {{ item.distanceKm.toFixed(1) }} km
+                          </span>
+                        </div>
+                        <div v-if="brandSummary(item)" class="comercio-summary text-caption">
+                          {{ brandSummary(item) }}
+                        </div>
+                        <!-- El beneficio en su recuadro: el banco, la frase y, en UNA fila que se
+                             parte, hasta cuándo, qué días, el tope y lo que la fuente no confirma.
+                             Cada uno era una línea propia. -->
+                        <div class="comercio-benefit">
+                          <div class="comercio-benefit__line text-caption">
+                            <v-chip
+                              v-for="b in item.banks"
+                              :key="b.bankId"
+                              size="x-small"
+                              label
+                              :style="{ background: b.color, color: readableText(b.color) }"
+                              >{{ b.bankName }}</v-chip
+                            >
+                            <span v-if="benefitText(item)">{{ benefitText(item) }}</span>
+                          </div>
+                          <div v-if="benefitMeta(item).length" class="comercio-meta text-caption">
+                            <span
+                              v-for="(meta, i) in benefitMeta(item)"
+                              :key="i"
+                              class="comercio-meta__item"
+                              :class="meta.cls"
+                            >
+                              <v-icon size="x-small" class="mr-1">{{ meta.icon }}</v-icon
+                              >{{ meta.text }}
+                            </span>
+                          </div>
+                        </div>
+                        <div v-if="item.notMine" class="comercio-warn text-caption">
+                          <v-icon size="x-small" class="mr-1">mdi-card-off-outline</v-icon>No aplica
+                          con el producto que elegiste.
+                        </div>
+                        <div
+                          v-for="conflict in item.conflicts"
+                          :key="conflict"
+                          class="comercio-warn text-caption source-conflict"
                         >
-                        <span
-                          v-if="priceLevelLabel(item.facts?.priceLevel)"
-                          class="text-caption text-medium-emphasis"
-                          role="img"
-                          :aria-label="`Nivel de precio ${item.facts?.priceLevel} de 4`"
-                          >{{ priceLevelLabel(item.facts?.priceLevel) }}</span
-                        >
-                        <v-chip
-                          v-if="item.isNew"
-                          size="x-small"
-                          label
-                          color="success"
-                          variant="tonal"
-                          text="Nuevo"
-                        />
-                        <v-chip
-                          v-for="b in item.banks"
-                          :key="b.bankId"
-                          size="x-small"
-                          label
-                          :style="{ background: b.color, color: readableText(b.color) }"
-                          >{{ b.bankName }}</v-chip
-                        >
-                        <span
-                          v-if="item.distanceKm != null"
-                          class="text-caption text-medium-emphasis cu-trail"
-                        >
-                          {{ item.distanceKm.toFixed(1) }} km
-                        </span>
-                      </v-list-item-title>
-                      <span
-                        v-if="item.best?.label"
-                        class="comercio-pct"
-                        :class="{ 'comercio-pct--ceiling': !item.best.exact }"
-                      >
-                        <strong class="comercio-pct__value">{{ item.best.label }}</strong>
-                        <span v-if="item.best.bonusPct" class="comercio-pct__note">
-                          +{{ item.best.bonusPct }}% con la app
-                        </span>
-                        <span v-else-if="item.banks.length > 1" class="comercio-pct__note">
-                          {{ bankNameOf(item.best.bankId) }}
-                        </span>
-                      </span>
-                      <v-btn
-                        v-if="!item.brandOnly"
-                        :icon="
-                          favoritesStore.has(item.locationId) ? 'mdi-star' : 'mdi-star-outline'
-                        "
-                        :class="{ 'comercio-fav--on': favoritesStore.has(item.locationId) }"
-                        variant="text"
-                        size="small"
-                        :aria-pressed="favoritesStore.has(item.locationId)"
-                        :aria-label="favoriteButtonLabel(item.brandName, rowPlace(item))"
-                        @click.stop="favoritesStore.toggle(item.locationId)"
-                      />
-                    </div>
-                    <div
-                      v-if="rowPlace(item)"
-                      class="comercio-place text-caption text-medium-emphasis"
-                    >
-                      <v-icon size="x-small" class="mr-1">mdi-map-marker-outline</v-icon
-                      >{{ rowPlace(item) }}
-                    </div>
-                    <div v-if="brandSummary(item)" class="comercio-summary text-caption mt-1">
-                      {{ brandSummary(item) }}
-                    </div>
-                    <div class="text-caption text-medium-emphasis mt-1">
-                      {{ bestDiscount(item) }}
-                    </div>
-                    <div v-if="item.notMine" class="text-caption mt-1">
-                      <v-icon size="x-small" class="mr-1">mdi-card-off-outline</v-icon>No aplica con
-                      el producto que elegiste.
-                    </div>
-                    <div
-                      v-if="endsNote(item)"
-                      class="text-caption mt-1"
-                      :class="{ 'offer-ends-soon': endsSoonNote(item) }"
-                    >
-                      <v-icon size="x-small" class="mr-1">mdi-calendar-end</v-icon
-                      >{{ endsNote(item) }}
-                    </div>
-                    <div v-if="item.best?.offer?.cap" class="text-caption mt-1 bank-terms">
-                      <v-icon size="x-small" class="mr-1">mdi-gauge</v-icon
-                      >{{ item.best.offer.cap }}
-                    </div>
-                    <div v-if="unconfirmedNote(item)" class="text-caption mt-1">
-                      <v-icon size="x-small" class="mr-1">mdi-help-circle-outline</v-icon
-                      >{{ unconfirmedNote(item) }}
-                    </div>
-                    <div v-if="item.brandOnly" class="text-caption text-medium-emphasis mt-1">
-                      <v-icon size="x-small" class="mr-1">mdi-map-marker-off-outline</v-icon>Sin
-                      local en el mapa.
-                    </div>
-                    <div v-if="dayNote(item)" class="text-caption mt-1">
-                      <v-icon size="x-small" class="mr-1">mdi-calendar-clock</v-icon
-                      >{{ dayNote(item) }}
-                    </div>
-                    <div
-                      v-for="note in termsNotes(item)"
-                      :key="note"
-                      class="text-caption mt-1 bank-terms"
-                    >
-                      <v-icon size="x-small" class="mr-1">mdi-gauge</v-icon>{{ note }}
-                    </div>
-                    <div v-if="mpCapNote(item)" class="text-caption mt-1 mp-cap">
-                      <v-icon size="x-small" class="mr-1">mdi-gauge</v-icon>{{ mpCapNote(item) }}
-                    </div>
-                    <div
-                      v-for="conflict in item.conflicts"
-                      :key="conflict"
-                      class="text-caption mt-1 source-conflict"
-                    >
-                      <v-icon size="x-small" class="mr-1">mdi-alert-outline</v-icon>Las fuentes no
-                      coinciden: {{ conflict }}. Confirmalo antes de pagar.
-                    </div>
-                    <div v-if="mpWarnNote(item)" class="text-caption mt-1 mp-warn">
-                      <v-icon size="x-small" class="mr-1">mdi-alert-outline</v-icon
-                      >{{ mpWarnNote(item) }}
-                    </div>
-                    <div
-                      v-if="item.otherBanks?.length"
-                      class="text-caption mt-1 d-flex flex-wrap align-center ga-1"
-                    >
-                      <span class="text-medium-emphasis">También con:</span>
-                      <v-chip
-                        v-for="ob in item.otherBanks.slice(0, 3)"
-                        :key="ob.bankId"
-                        size="x-small"
-                        variant="outlined"
-                        role="button"
-                        :aria-label="`Sumar las tarjetas de ${ob.bankName}`"
-                        @click.stop="selectBank(ob.bankId)"
-                      >
-                        + {{ ob.bankName }}
-                      </v-chip>
-                    </div>
-                    <!-- Las dos salidas de la fila, juntas y al pie: iban en el medio, entre la frase
-                         del beneficio y sus condiciones, con más peso que el propio descuento. -->
-                    <div class="comercio-actions">
-                      <v-btn
-                        variant="text"
-                        size="small"
-                        class="text-none comercio-conditions cu-btn-flush"
-                        data-cta="bankos-offer-conditions"
-                        @click.stop="openConditions(item)"
-                      >
-                        Condiciones y reportar un error
-                      </v-btn>
-                      <NuxtLink
-                        v-if="!item.brandOnly"
-                        class="comercio-link text-caption"
-                        :to="
-                          localePath(
-                            `/descuentos-con-tarjeta-uruguay/local/${encodeURIComponent(item.locationId)}`
-                          )
-                        "
-                        @click.stop="rememberReturn(item.locationId)"
-                      >
-                        Qué es, fotos y todas las tarjetas →
-                      </NuxtLink>
+                          <v-icon size="x-small" class="mr-1">mdi-alert-outline</v-icon>Las fuentes
+                          no coinciden: {{ conflict }}. Confirmalo antes de pagar.
+                        </div>
+                        <div v-if="mpWarnNote(item)" class="comercio-warn text-caption mp-warn">
+                          <v-icon size="x-small" class="mr-1">mdi-alert-outline</v-icon
+                          >{{ mpWarnNote(item) }}
+                        </div>
+                        <!-- Las salidas de la fila, al pie y con rótulo corto; el nombre accesible
+                             dice entero adónde llevan. -->
+                        <div class="comercio-actions">
+                          <v-btn
+                            variant="text"
+                            size="small"
+                            class="text-none comercio-conditions cu-btn-flush"
+                            data-cta="bankos-offer-conditions"
+                            prepend-icon="mdi-file-document-outline"
+                            aria-label="Condiciones y reportar un error"
+                            @click.stop="openConditions(item)"
+                          >
+                            Condiciones
+                          </v-btn>
+                          <NuxtLink
+                            v-if="!item.brandOnly"
+                            class="comercio-link text-caption"
+                            :aria-label="`Ver ficha de ${item.brandName}: qué es, fotos y todas las tarjetas`"
+                            :to="
+                              localePath(
+                                `/descuentos-con-tarjeta-uruguay/local/${encodeURIComponent(item.locationId)}`
+                              )
+                            "
+                            @click.stop="rememberReturn(item.locationId)"
+                          >
+                            Ver ficha →
+                          </NuxtLink>
+                          <span
+                            v-if="item.otherBanks?.length"
+                            class="comercio-also d-inline-flex flex-wrap align-center ga-1"
+                          >
+                            <span class="text-caption text-medium-emphasis">También con</span>
+                            <v-chip
+                              v-for="ob in item.otherBanks.slice(0, 3)"
+                              :key="ob.bankId"
+                              size="x-small"
+                              variant="outlined"
+                              role="button"
+                              :aria-label="`Sumar las tarjetas de ${ob.bankName}`"
+                              @click.stop="selectBank(ob.bankId)"
+                            >
+                              + {{ ob.bankName }}
+                            </v-chip>
+                          </span>
+                        </div>
+                      </div>
                     </div>
                   </v-list-item>
                 </v-list>
@@ -2955,23 +2960,56 @@ async function focus(id: string) {
   mapRef.value?.focusBranch(id)
 }
 
-function bestDiscount(it: BankosItem & { best?: HubBenefit | null }): string {
-  // La frase del beneficio que da el número de la derecha, no la del primer banco de la fila.
+/**
+ * La frase del beneficio que da el número de la derecha, no la del primer banco de la fila. El
+ * chip del banco va al lado: el nombre se repite en la frase sólo si la fila tiene más de uno.
+ */
+function benefitText(it: BankosItem & { best?: HubBenefit | null }): string {
+  const tag = (bankName: string) => (it.banks.length > 1 ? `${bankName}: ` : '')
   const winner = it.best && it.banks.find(b => b.bankId === it.best?.bankId)
   // El número salió de una oferta por producto: se dice el beneficio y a qué tarjetas alcanza.
   const offer = it.best?.offer
   if (winner && offer) {
     const what = offerHeadline(offer) || it.best?.label || 'Beneficio'
-    return `${winner.bankName}: ${what}${offer.cardLabel ? ` con ${offer.cardLabel}` : ''}`
+    return `${tag(winner.bankName)}${what}${offer.cardLabel ? ` con ${offer.cardLabel}` : ''}`
   }
   const text =
     winner && (it.best?.kind === 'credit' ? winner.creditDescription : winner.debitDescription)
-  if (winner && text) return `${winner.bankName}: ${text}`
+  if (winner && text) return `${tag(winner.bankName)}${text}`
   for (const b of it.banks) {
-    if (b.creditDescription) return `${b.bankName}: ${b.creditDescription}`
-    if (b.debitDescription) return `${b.bankName}: ${b.debitDescription}`
+    const description = b.creditDescription || b.debitDescription
+    if (description) return `${tag(b.bankName)}${description}`
   }
   return ''
+}
+
+interface RowMeta {
+  icon: string
+  text: string
+  /** `bank-terms`/`mp-cap` los leen las pruebas; `offer-ends-soon` pinta el vencimiento cercano. */
+  cls?: string
+}
+/** Lo que acompaña al beneficio, en una sola fila que se parte: vigencia, días, topes y dudas. */
+function benefitMeta(item: EnrichedItem): RowMeta[] {
+  const out: RowMeta[] = []
+  const ends = endsNote(item)
+  if (ends)
+    out.push({
+      icon: 'mdi-calendar-end',
+      text: ends,
+      cls: endsSoonNote(item) ? 'offer-ends-soon' : undefined,
+    })
+  const days = dayNote(item)
+  if (days) out.push({ icon: 'mdi-calendar-clock', text: days })
+  const cap = item.best?.offer?.cap
+  if (cap) out.push({ icon: 'mdi-gauge', text: cap, cls: 'bank-terms' })
+  for (const note of termsNotes(item))
+    out.push({ icon: 'mdi-gauge', text: note, cls: 'bank-terms' })
+  const mpCap = mpCapNote(item)
+  if (mpCap) out.push({ icon: 'mdi-gauge', text: mpCap, cls: 'mp-cap' })
+  const unconfirmed = unconfirmedNote(item)
+  if (unconfirmed) out.push({ icon: 'mdi-help-circle-outline', text: unconfirmed })
+  return out
 }
 
 function popupFor(b: any): string {
@@ -3482,8 +3520,7 @@ html[data-cu-bankos-cards] .results-empty {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 12px;
-  margin-block-start: 4px;
+  gap: 0 16px;
 }
 /* Sólo del ancho del aviso: el resto de la franja sigue arrastrando el mapa. */
 /* El texto del emisor puede tener 200 caracteres: la ficha se corta, no empuja la fila. */
@@ -3511,22 +3548,88 @@ html[data-cu-bankos-cards] .results-empty {
   display: inline-block;
   padding-block: 4px;
 }
+/* Un comercio por fila, separados por una línea y con aire: era una pila de texto chico pegada a
+   la siguiente (21/12/2026). */
+.comercios-lista :deep(.v-list-item) {
+  padding-block: 12px;
+}
+.comercios-lista :deep(.v-list-item + .v-list-item) {
+  border-block-start: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+/* Logo (o ícono del rubro) a la izquierda, todo lo demás a la derecha. */
+.comercio-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+.comercio-logo--img {
+  background: #fff;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+.comercio-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.comercio-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+/* Dónde queda, en una línea, y a cuánto. La dirección entera está en la ficha. */
 .comercio-place {
-  margin-top: 2px;
-  overflow-wrap: anywhere;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.comercio-place__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.comercio-place__km {
+  flex: none;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
 }
 .comercio-summary {
   display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.comercio-name {
+/* El beneficio en su recuadro: banco y frase arriba, vigencia y topes abajo en una fila. */
+.comercio-benefit {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: var(--cu-radius-sm);
+  background: rgba(var(--v-theme-on-surface), 0.04);
+}
+.comercio-benefit__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  line-height: 1.4;
+}
+.comercio-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+.comercio-meta__item {
+  min-width: 0;
   overflow-wrap: anywhere;
 }
-.comercio-rubro {
-  opacity: 0.72;
+.comercio-name {
+  overflow-wrap: anywhere;
+  font-weight: 600;
 }
 
 .brand-pill {
