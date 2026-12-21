@@ -29,6 +29,27 @@ describe("B2Bucket", () => {
     expect(file).toEqual({ fileName: "fb/1/a b.jpg", fileId: "f1", size: 3 });
     expect(calls.filter(call => call.endsWith("b2_get_upload_url"))).toHaveLength(2);
   });
+  it("gives every parallel upload its own URL and reuses it afterwards", async () => {
+    let handedOut = 0;
+    const busy = new Set<string>();
+    const fetcher = vi.fn(async (url: string) => {
+      const target = String(url);
+      if (target.endsWith("b2_authorize_account")) return authorized();
+      if (target.endsWith("b2_get_upload_url")) return json({ uploadUrl: `https://up/${++handedOut}`, authorizationToken: "u" });
+      // What B2 does: a second upload on a URL that is still in use is refused.
+      if (busy.has(target)) return json({ code: "auth_token_limit" }, 400);
+      busy.add(target);
+      await new Promise(resolve => setTimeout(resolve, 5));
+      busy.delete(target);
+      return json({ fileId: "f", fileName: "x", contentLength: 1 });
+    }) as unknown as typeof fetch;
+    const bucket = new B2Bucket(config, fetcher);
+    const put = (n: number) => bucket.put(`logos/${n}.png`, Buffer.from("a"), "image/png");
+    await Promise.all([1, 2, 3, 4].map(put));
+    expect(handedOut).toBe(4);
+    await Promise.all([5, 6].map(put));
+    expect(handedOut).toBe(4);
+  });
   it("authorizes again once on a 401", async () => {
     let first = true;
     const fetcher = vi.fn(async (url: string) => {

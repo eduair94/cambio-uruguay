@@ -474,4 +474,31 @@ describe("cuándo se vuelve a buscar", () => {
     expect(sites).toBe(0);
     expect(ig.calls[0]).toBe("search:Zeta Dos");
   });
+
+  it("una marca que revienta queda en error y no corta la corrida; varias seguidas, sí", async () => {
+    const brands = Array.from({ length: 8 }, (_, i) => input({ brandId: `m${i}`, tenguiLogo: `https://x.dev/${i}.jpg` }));
+    const bytes = Object.fromEntries(brands.map((_, i) => [`https://x.dev/${i}.jpg`, jpeg(200, 200)]));
+    const run = (put: (name: string) => Promise<void>) => {
+      const saved = new Map<string, BrandLogoRecord>();
+      return runLogos({
+        inputs: brands,
+        records: new Map(),
+        deps: { ...deps({ bytes }), put },
+        save: async (r) => void saved.set(r.brandId, r),
+        now: () => NOW,
+      }).then((summary) => ({ summary, saved }));
+    };
+    let calls = 0;
+    const { summary, saved } = await run(async () => {
+      if (++calls === 2) throw new Error("b2 upload: auth_token_limit");
+    });
+    expect(summary).toMatchObject({ checked: 8, ok: 7, error: 1 });
+    expect([...saved.values()].filter((r) => r.status === "error")).toHaveLength(1);
+    // B2 caído: seguir sólo marcaría en error a todas las que faltan.
+    await expect(
+      run(async () => {
+        throw new Error("b2 caído");
+      })
+    ).rejects.toThrow("b2 caído");
+  });
 });

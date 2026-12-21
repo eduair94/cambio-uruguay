@@ -985,13 +985,13 @@ module.exports = {
       // Sin tope: varias marcas a la vez, cada una guardada apenas se resuelve. Lo que tiene sitio o
       // Tengui sale en minutos; la búsqueda por nombre en Instagram (~2.300 marcas) tarda horas y
       // sigue donde quedó si el cron la corta. 02:57 UTC: después de currency-bankos-brands (01:49),
-      // que deja verificados el sitio y el Instagram que este job lee primero; 14:57: los comercios
-      // nuevos que trajeron currency-bankos y currency-kingui esa mañana.
+      // que deja verificados el sitio y el Instagram que este job lee primero; después cada 4 horas,
+      // para retomar pronto si se corta. Sin marcas pendientes no lee nada y termina en segundos.
       name: "currency-bankos-logos",
       autorestart: false,
       exec_mode: "fork",
       script: "dist/sync_bankos_logos.js",
-      cron_restart: "57 2,14 * * *",
+      cron_restart: "57 2,6,10,14,18,22 * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {

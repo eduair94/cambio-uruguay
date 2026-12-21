@@ -57,9 +57,16 @@ export interface B2File {
 /** B2 asks for every path segment percent-encoded, with `/` kept. */
 const encodeName = (name: string): string => name.split("/").map(encodeURIComponent).join("/");
 
+/** Attempts per upload: B2 asks the client to take a fresh upload URL and try again. */
+const UPLOAD_ATTEMPTS = 3;
+
 export class B2Bucket {
   private session: Session | null = null;
-  private upload: UploadTarget | null = null;
+  /**
+   * Upload URLs nobody is using. One URL serves ONE upload at a time (B2 answers a second one with
+   * `auth_token_limit`), so parallel puts each take their own and give it back when they finish.
+   */
+  private readonly idleUploads: UploadTarget[] = [];
 
   constructor(private readonly config: B2Config, private readonly fetcher: typeof fetch = fetch) {}
 
@@ -93,20 +100,26 @@ export class B2Bucket {
     }
   }
 
-  /** Uploads one file. B2 hands out upload URLs that can go stale; one retry with a fresh one. */
+  private async uploadTarget(): Promise<UploadTarget> {
+    const idle = this.idleUploads.pop();
+    if (idle) return idle;
+    const target = await this.call<{ uploadUrl: string; authorizationToken: string }>("b2_get_upload_url", { bucketId: this.config.bucketId });
+    return { uploadUrl: target.uploadUrl, token: target.authorizationToken };
+  }
+
+  /** Uploads one file; safe to call in parallel. An upload URL that failed is dropped, not reused. */
   async put(fileName: string, bytes: Buffer, contentType: string): Promise<B2File> {
     const sha1 = crypto.createHash("sha1").update(bytes).digest("hex");
-    for (let attempt = 0; ; attempt++) {
-      if (!this.upload) {
-        const target = await this.call<{ uploadUrl: string; authorizationToken: string }>("b2_get_upload_url", { bucketId: this.config.bucketId });
-        this.upload = { uploadUrl: target.uploadUrl, token: target.authorizationToken };
-      }
+    for (let attempt = 1; ; attempt++) {
+      // A retry always asks for a fresh URL: the idle ones may be as stale as the one that failed.
+      if (attempt > 1) this.idleUploads.length = 0;
+      const upload = await this.uploadTarget();
       let response: Response | null = null;
       try {
-        response = await this.fetcher(this.upload.uploadUrl, {
+        response = await this.fetcher(upload.uploadUrl, {
           method: "POST",
           headers: {
-            Authorization: this.upload.token,
+            Authorization: upload.token,
             "X-Bz-File-Name": encodeName(fileName),
             "Content-Type": contentType,
             "Content-Length": String(bytes.length),
@@ -118,10 +131,12 @@ export class B2Bucket {
         response = null;
       }
       const body = response ? ((await response.json().catch(() => ({}))) as { fileId?: string; fileName?: string; contentLength?: number; code?: string }) : {};
-      if (response?.ok && body.fileId) return { fileName: body.fileName || fileName, fileId: body.fileId, size: body.contentLength ?? bytes.length };
-      this.upload = null;
-      const retryable = !response || response.status === 401 || response.status === 408 || response.status >= 500;
-      if (attempt === 0 && retryable) continue;
+      if (response?.ok && body.fileId) {
+        this.idleUploads.push(upload);
+        return { fileName: body.fileName || fileName, fileId: body.fileId, size: body.contentLength ?? bytes.length };
+      }
+      const retryable = !response || response.status === 401 || response.status === 408 || response.status >= 500 || body.code === "auth_token_limit";
+      if (attempt < UPLOAD_ATTEMPTS && retryable) continue;
       throw new B2Error(response?.status ?? 0, body.code || "upload_failed", `b2 upload: ${body.code || response?.status || "sin respuesta"}`);
     }
   }

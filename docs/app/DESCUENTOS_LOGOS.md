@@ -5,8 +5,8 @@ logo, la fila dibuja el ícono del rubro, que es el mismo que usa su pin.
 
 ## De dónde sale
 
-El job `currency-bankos-logos` (`sync_bankos_logos.ts`, 02:57 y 14:57 UTC, y al desplegar un cambio
-suyo) recorre **todas** las marcas, sin tope, en dos pasadas.
+El job `currency-bankos-logos` (`sync_bankos_logos.ts`, cada 4 horas desde las 02:57 UTC, y al desplegar
+un cambio suyo) recorre **todas** las marcas, sin tope, en dos pasadas.
 
 **Primera pasada: lo que ya se sabe** (10 marcas a la vez, minutos). Se queda con la primera imagen
 que pasa el filtro:
