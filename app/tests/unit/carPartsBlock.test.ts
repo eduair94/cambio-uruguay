@@ -182,6 +182,8 @@ describe('Repuestos: cableado de la ficha y del pedido', () => {
     expect(section?.[1]).toContain('car.parts')
     const stack = page.match(/<div v-if="([^"]+)" class="car-figures__stack">/)
     expect(stack?.[1]).toContain('car.parts')
-    expect(page).toMatch(/car\.value\?\.parts \? 'repuestos'/)
+    // Lo nombra por la calificación del modelo o porque hay repuestos en venta, que se sabe en el navegador.
+    expect(page).toMatch(/car\.value\?\.parts \|\| partsForSale\.value \? 'repuestos'/)
+    expect(page).toContain('@available="partsForSale = $event"')
   })
 })
