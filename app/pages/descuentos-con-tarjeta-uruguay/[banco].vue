@@ -338,6 +338,7 @@ import {
   mercadoPagoPromoFor,
   mercadoPagoSaturation,
   mercadoPagoStatus,
+  mercadoPagoUnavailableNote,
   type MercadoPagoPromo,
 } from '~/utils/mercadoPagoPromos'
 import { BANKOS_BANK_PAGES, BANKOS_SHARED_FAQ, getBankPage } from '~/utils/bankosPages'
@@ -483,11 +484,8 @@ const mpCaveats = computed<string[]>(() => {
   const out = MERCADO_PAGO_PROMOS.filter(p => p.disagreement).map(
     p => `${p.brandLabel}: ${p.disagreement}`
   )
-  if (MERCADO_PAGO_UNAVAILABLE.length) {
-    out.push(
-      `La página de promociones enlaza ${MERCADO_PAGO_UNAVAILABLE.length} campaña más (${MERCADO_PAGO_UNAVAILABLE.join(', ')}) cuyos términos Mercado Pago ya no sirve, así que no se publica ni su tope ni su vigencia.`
-    )
-  }
+  const unavailable = mercadoPagoUnavailableNote(MERCADO_PAGO_UNAVAILABLE.length)
+  if (unavailable) out.push(unavailable)
   return out
 })
 

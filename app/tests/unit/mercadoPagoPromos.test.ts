@@ -10,6 +10,7 @@ import {
   mercadoPagoSaturation,
   mercadoPagoSavings,
   mercadoPagoStatus,
+  mercadoPagoUnavailableNote,
 } from '../../utils/mercadoPagoPromos'
 
 const AHORA = new Date('2026-09-10T12:00:00Z')
@@ -33,6 +34,13 @@ describe('el dataset', () => {
   it('declara la campaña que la página enlaza y Mercado Pago ya no sirve', () => {
     expect(MERCADO_PAGO_UNAVAILABLE).toContain('12445280')
     expect(MERCADO_PAGO_PROMOS.some(p => p.campaignId === '12445280')).toBe(false)
+  })
+
+  it('la advertencia de campañas sin términos concuerda y no muestra el número de campaña', () => {
+    expect(mercadoPagoUnavailableNote(0)).toBeNull()
+    expect(mercadoPagoUnavailableNote(1)).toContain('una campaña más')
+    expect(mercadoPagoUnavailableNote(2)).toContain('2 campañas más')
+    expect(mercadoPagoUnavailableNote(2)).not.toMatch(/\d{5,}/)
   })
 
   it('toda campaña topeada dice sobre qué período topea', () => {

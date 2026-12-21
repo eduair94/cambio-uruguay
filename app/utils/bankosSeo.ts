@@ -29,6 +29,7 @@
 //
 // PURE (sin Vue, sin I/O): lo testea tests/unit/bankosSeo.test.ts.
 
+import { BANKOS_ACTUAL_BANK_IDS } from './bankos'
 import { bankosBrandPath, bankosLocationPath, issuerRows, shortAddress } from './bankosBrandDetail'
 import type { BrandIssuerOffer } from './bankosBrandDetail'
 
@@ -280,13 +281,16 @@ export function brandPageTitle(input: BrandSeoInput): string {
   const n = banks.length
   const best = bestShortBenefit(input.offers)
   const more = n > 1 ? ` y ${n - 1} más` : ''
+  // «3 bancos» contaba a Mercado Pago, ANDA, OCA, Prex y Club El País, que no son bancos.
+  const allBanks = input.offers.every(o => BANKOS_ACTUAL_BANK_IDS.has(o.bankId))
+  const issuers = allBanks ? 'bancos' : 'tarjetas'
   return pick(
     [
       best && `Descuentos en ${name}: ${best.text} con ${best.bankName}${more}`,
       best && `${name}: ${best.text} con ${best.bankName}${more}`,
       best && `${name}: ${best.text} con ${best.bankName}`,
-      n > 1 ? `Descuentos en ${name}: ${n} bancos con beneficio` : null,
-      n > 1 ? `Descuentos en ${name}: ${n} bancos` : null,
+      n > 1 ? `Descuentos en ${name}: ${n} ${issuers} con beneficio` : null,
+      n > 1 ? `Descuentos en ${name}: ${n} ${issuers}` : null,
       n === 1 ? `Descuentos en ${name} con ${banks[0]}` : null,
       `Descuentos en ${name} con tarjeta`,
       `${name}: descuentos con tarjeta`,

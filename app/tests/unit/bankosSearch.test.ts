@@ -136,6 +136,13 @@ describe('bankosSearch: lo que se compra encuentra el rubro que lo vende', () =>
     expect(at(['Chivipizza', 'Restaurantes'], 'Chivipizza', 'pizza')).toBe(true)
     expect(at(['Farmashop', 'Farmacias'], 'Farmashop', 'shop')).toBe(true)
     expect(at(['Ta-Ta', 'Mercados'], 'Ta-Ta', 'tata')).toBe(true)
+    // Pero sólo como comienzo o final de una palabra del nombre, no en su medio.
+    expect(at(["L'Auberge", 'Hoteles'], "L'Auberge", 'uber')).toBe(false)
+    expect(at(['Cinemateca', 'Entretenimiento'], 'Cinemateca', 'mate')).toBe(false)
+    expect(at(['Uber', 'Otros'], 'Uber', 'uber')).toBe(true)
+    expect(at(['Pizzería Chivipizza Centro', 'Restaurantes'], 'Chivipizza Centro', 'pizza')).toBe(
+      true
+    )
     // Al comienzo de una palabra, como siempre; y desde 6 letras también por dentro.
     expect(at(['Farmacia San Roque', 'Farmacias'], 'Farmacia San Roque', 'farma')).toBe(true)
     expect(at(['Minimercado Sol', 'Otros'], 'Minimercado Sol', 'mercado')).toBe(true)

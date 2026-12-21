@@ -11,7 +11,10 @@
 
 const LOCAL_PATH_RE =
   /^((?:\/[a-z]{2}(?:-[a-z]{2})?)?)\/descuentos-con-tarjeta-uruguay\/local\/([^/]+)\/?$/
-const BANKOS_ID_RE = /^([a-z0-9]+)-\d{1,4}$/
+// La marca lleva los signos de su nombre (`guapa!`, `pet+`, `bbcburger&sushi`,
+// `farmaciaasociacionespañola`, `100%artesanal`): con `[a-z0-9]+` esos 18 nombres quedaban en 404
+// cuando un local suyo salía del catálogo. Mismos caracteres que `BANKOS_LOCATION_ID_RE`.
+const BANKOS_ID_RE = /^([\p{L}\p{N}][^\s/?#\\,\p{Cc}]{0,79}?)-\d{1,4}$/u
 
 export interface StaleLocalLookup {
   /** ¿El catálogo de hoy tiene este local? */
