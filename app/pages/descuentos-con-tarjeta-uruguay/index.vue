@@ -611,9 +611,10 @@
                   variant="elevated"
                   prepend-icon="mdi-filter-remove-outline"
                   class="text-none"
+                  data-testid="bankos-map-empty"
                   @click="mobileView = 'list'"
                 >
-                  Ningún comercio con estos filtros · Ver por qué
+                  {{ mapEmptyLabel(elsewhere.total) }}
                 </v-chip>
               </div>
             </template>
@@ -1169,6 +1170,7 @@ import {
   favoriteButtonLabel,
   favoritesInView,
   isoWeekdayToday,
+  mapEmptyLabel,
   sanitizeCardIds,
   type BankosCard,
   type BankosDiscountsResponse,
