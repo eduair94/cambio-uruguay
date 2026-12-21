@@ -17,6 +17,7 @@
     :aria-labelledby="headingId"
     @update:model-value="emit('update:modelValue', $event)"
     @after-enter="heading?.focus({ preventScroll: true })"
+    @after-leave="restoreFocus"
   >
     <VCard>
       <DialogHeader
@@ -269,6 +270,9 @@ const props = withDefaults(
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
 // Atrás (botón o gesto del celular) cierra las condiciones: medido el 20/12/2026, sacaba de la página.
 useOverlayHistory(() => props.modelValue, { close: () => emit('update:modelValue', false) })
+// Cerrar (Escape, la cruz, Atrás) devuelve el foco al botón «Condiciones» de la fila: lo abre la
+// página por v-model y Vuetify no sabe a dónde volver, así que el teclado caía al principio.
+const restoreFocus = useReturnFocus(computed(() => props.modelValue))
 
 const headingId = useId()
 const heading = ref<{ focus: (options?: FocusOptions) => void } | null>(null)
