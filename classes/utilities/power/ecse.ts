@@ -57,7 +57,9 @@ const coordinate = (value: unknown, min: number, max: number): number | null =>
 export function parseEcseRows(raw: unknown, kind: "urban" | "department"): EcseSample {
   if (!Array.isArray(raw) || raw.length > 1000) throw new Error("ECSE payload is not a list");
   const zones: EcseZone[] = [];
-  const seen = new Set<string>();
+  // UTE occasionally lists a zone twice in the same snapshot (twice by 2026-12-21). An exact
+  // copy carries no information and is dropped; two rows for one zone that disagree still throw.
+  const seen = new Map<string, string>();
   let observed = "";
   for (const item of raw) {
     if (!item || typeof item !== "object") throw new Error("ECSE row is not an object");
@@ -69,18 +71,24 @@ export function parseEcseRows(raw: unknown, kind: "urban" | "department"): EcseS
     if (!type || !/^[A-Za-z0-9]{1,8}$/.test(id) || !name || name.length > 80 || !at) throw new Error("ECSE row has an unknown shape");
     if (kind === "urban" ? type === "departamento" : type !== "departamento") throw new Error("ECSE row of the wrong scope");
     const zone = `${PREFIX[type]}:${id}`;
-    if (seen.has(zone)) throw new Error("ECSE zone repeated");
-    seen.add(zone);
     const customers = count(row.TOTAL_CLIENTES_DE_ZONA);
-    zones.push({
+    const parsed: EcseZone = {
       zone, name, type, customers,
       unplanned: Math.min(customers, count(row.AFECTADOS_INTEMPESTIVOS)),
       planned: Math.min(customers, count(row.AFECTADOS_PROGRAMADOS)),
       incidents: count(row.INCIDENCIAS_EN_ZONA),
       lat: coordinate(row.LATITUD, -35.2, -30),
       lng: coordinate(row.LONGITUD, -58.6, -53),
-    });
+    };
+    const signature = JSON.stringify(parsed);
+    const previous = seen.get(zone);
     if (at > observed) observed = at;
+    if (previous !== undefined) {
+      if (previous !== signature) throw new Error("ECSE zone repeated");
+      continue;
+    }
+    seen.set(zone, signature);
+    zones.push(parsed);
   }
   const barrios = zones.filter(zone => zone.type === "barrio").length;
   const localities = zones.filter(zone => zone.type === "localidad").length;
