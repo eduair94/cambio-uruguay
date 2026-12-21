@@ -45,18 +45,10 @@
       </VCol>
     </VRow>
 
-    <template v-if="facts.length || insight.safety.ncap.length || insight.parts">
+    <template v-if="facts.length || insight.safety.ncap.length">
       <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">Datos para decidir</h3>
       <ul class="car-owning__facts">
         <li v-for="fact in facts" :key="fact" class="text-body-2">{{ fact }}</li>
-        <li v-if="insight.parts" class="text-body-2">
-          Repuestos en Mercado Libre (medianas, leídas el
-          {{ formatCarDate(insight.parts.readAt) }}):
-          <span v-for="(part, index) in insight.parts.parts" :key="part.key">
-            {{ CAR_PART_LABELS[part.key].toLowerCase() }} {{ uyu(part.median)
-            }}{{ index < insight.parts.parts.length - 1 ? ', ' : '.' }}
-          </span>
-        </li>
         <li v-if="insight.safety.ncap.length" class="text-body-2">
           Latin NCAP ensayó este modelo
           <template v-for="(entry, index) in insight.safety.ncap" :key="entry.url">
@@ -72,15 +64,14 @@
 </template>
 
 <script setup lang="ts">
-import { CAR_PART_LABELS, latinNcapLabel } from '~/utils/carAdvisorFigures'
+import { latinNcapLabel } from '~/utils/carAdvisorFigures'
+import { carPartsIndexPhrase } from '~/utils/carParts'
 import type { CarInsight } from '~/utils/carInsight'
-import { formatCarDate, formatCarUsd } from '~/utils/cars'
+import { formatCarUsd } from '~/utils/cars'
 import type { PublicCarAdvisorShare, PublicCarListing } from '~/utils/carsPublic'
 
 const props = defineProps<{ insight: CarInsight; car: PublicCarListing }>()
 
-const grouped = (value: number): string => Math.round(value).toLocaleString('es-UY')
-const uyu = (value: number): string => `$ ${grouped(value)}`
 const percent = (value: number): string =>
   `${(Math.round(Math.abs(value) * 1000) / 10).toLocaleString('es-UY')} %`
 
@@ -98,15 +89,8 @@ const shareText = (label: string, share: PublicCarAdvisorShare | null): string |
 const facts = computed(() => {
   const list: string[] = []
   const { insight, car } = props
-  if (insight.parts?.index) {
-    const index = insight.parts.index
-    const diff = Math.round(Math.abs(index - 1) * 100)
-    list.push(
-      diff < 5
-        ? `Sus repuestos cuestan más o menos lo mismo que los de un auto promedio.`
-        : `Sus repuestos salen ${diff} % ${index < 1 ? 'menos' : 'más'} que los de un auto promedio.`
-    )
-  }
+  // El detalle por pieza y año vive en el bloque «Repuestos» (components/cars/Parts.vue).
+  if (insight.parts?.index) list.push(`Sus repuestos ${carPartsIndexPhrase(insight.parts.index)}.`)
   const equipment = [
     shareText('ABS', insight.safety.abs),
     shareText('airbags', insight.safety.airbags),

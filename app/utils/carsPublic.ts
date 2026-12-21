@@ -465,6 +465,8 @@ export interface PublicCarListing {
   dealerOffer?: PublicCarDealerOffer | null
   /** Qué tan rápido se van los autos como éste (classes/autos/saleSpeed.ts). Null sin modelo ni marca medidos. */
   saleSpeed?: PublicCarSaleSpeed | null
+  /** Repuestos de su modelo y año (classes/autos/repuestosGrade.ts). Null sin calificación. */
+  parts?: PublicCarPartsGrade | null
   /** Los daños que se ven en las fotos del aviso, cada uno con su foto; sólo la sirve la ficha. */
   photoInspection?: PublicCarPhotoInspection | null
 }
@@ -868,9 +870,24 @@ export interface PublicCarReportSnapshot {
   data: PublicCarReportSnapshotData
 }
 
-/** Las seis piezas de la canasta de repuestos (classes/autos/repuestos.ts). */
+/** Las piezas del relevamiento de repuestos (classes/autos/repuestos.ts); las seis primeras son las del índice. */
 export type PublicCarPartKey =
-  'pastillas' | 'filtro_aceite' | 'amortiguador' | 'embrague' | 'distribucion' | 'optica'
+  | 'pastillas'
+  | 'filtro_aceite'
+  | 'amortiguador'
+  | 'embrague'
+  | 'distribucion'
+  | 'optica'
+  | 'paragolpe_delantero'
+  | 'paragolpe_trasero'
+  | 'capot'
+  | 'guardabarros'
+  | 'espejo'
+  | 'tapa_cilindro'
+  | 'radiador'
+  | 'alternador'
+  | 'arranque'
+  | 'bomba_agua'
 
 /** Mediana en pesos de una pieza, sobre avisos de Mercado Libre Uruguay que nombran el modelo. */
 export interface PublicCarPartPrice {
@@ -886,6 +903,64 @@ export interface PublicCarAdvisorParts {
   /** Ofertas coincidentes sumadas en las seis piezas: avisos de repuestos, no stock de las casas. */
   offers: number
   parts: PublicCarPartPrice[]
+}
+
+/** Grupos de piezas: lo que cuesta un choque, una rotura grande del motor y el service. */
+export type PublicCarPartGroup = 'choque' | 'mecanica' | 'mantenimiento'
+/**
+ * Estado de una pieza para un año: `sin_oferta` = la búsqueda vino completa y nada sirve para ese
+ * año; `sin_dato` = no se pudo saber (página cortada o búsqueda no leída). Nunca se confunden.
+ */
+export type PublicCarPartState = 'disponible' | 'escasa' | 'sin_oferta' | 'sin_dato'
+export type PublicCarPartsEase = 'facil' | 'regular' | 'dificil'
+export type PublicCarPartsCost = 'economico' | 'promedio' | 'caro'
+
+export interface PublicCarPartsGroupGrade {
+  ease: PublicCarPartsEase | null
+  /** (disponibles + ½ escasas) / piezas con dato; null con pocas piezas con dato. */
+  easeScore: number | null
+  cost: PublicCarPartsCost | null
+  /** Media geométrica de (mediana del modelo-año / mediana de todos los modelo-año) por pieza. */
+  costIndex: number | null
+}
+
+/** El resumen que viaja en cada fila de `carcatalog` (`parts`): filtra, ordena y pinta la tarjeta. */
+export interface PublicCarPartsGrade {
+  ease: PublicCarPartsEase | null
+  cost: PublicCarPartsCost | null
+  /** El menor easeScore entre choque y mecánica: lo que ordena 'más fáciles de conseguir'. */
+  easeRank: number | null
+  costIndex: number | null
+  /** Paragolpe delantero + óptica + capot, a la centena; null si falta alguna. */
+  hitUyu: number | null
+  readAt: string
+}
+
+export interface PublicCarPartsYearPart {
+  key: PublicCarPartKey
+  state: PublicCarPartState
+  offers: number
+  sellers: number
+  /** Sólo con la pieza disponible: con una o dos ofertas un precio no es una referencia. */
+  median: number | null
+  p25: number | null
+  p75: number | null
+}
+
+export interface PublicCarPartsYear {
+  year: number
+  groups: Record<PublicCarPartGroup, PublicCarPartsGroupGrade>
+  parts: PublicCarPartsYearPart[]
+  grade: PublicCarPartsGrade
+}
+
+/** APP DB `carpartsreports`, un documento por modelo: el detalle de la ficha. */
+export interface PublicCarPartsReport {
+  marketSlug: string
+  brand: string
+  model: string
+  readAt: string
+  years: PublicCarPartsYear[]
 }
 
 export interface PublicCarAdvisorYear {

@@ -1,0 +1,178 @@
+<template>
+  <CarsFigureBlock v-if="car.parts" title="Repuestos" icon="mdi-car-wrench" data-testid="car-parts">
+    <template #end>
+      <VChip size="small" color="primary" variant="tonal">{{ car.year }}</VChip>
+    </template>
+
+    <!-- Mientras llega el detalle (o si no llega), el resumen que ya trae el aviso. -->
+    <p v-if="!detail" class="car-parts__summary" data-testid="car-parts-summary">
+      {{ carPartsCardText(car.parts) }}
+    </p>
+
+    <template v-else>
+      <dl class="car-parts__groups">
+        <div
+          v-for="row in rows"
+          :key="row.group"
+          class="car-parts__row"
+          :data-testid="`car-parts-${row.group}`"
+        >
+          <dt>{{ CAR_PARTS_GROUP_LABELS[row.group] }}</dt>
+          <dd>
+            <span
+              v-if="row.ease"
+              class="car-parts__ease"
+              :class="{ 'car-parts__ease--hard': row.ease === 'dificil' }"
+              >{{ CAR_PARTS_EASE_LABELS[row.ease] }}</span
+            >
+            <span v-if="row.cost">{{ row.cost }}</span>
+            <span v-if="row.notApplicable" class="car-parts__muted">No aplica: es eléctrico</span>
+            <span v-else-if="!row.ease && !row.cost" class="car-parts__muted">sin medir</span>
+          </dd>
+        </div>
+      </dl>
+
+      <p v-if="detail.year.grade.hitUyu" class="car-parts__hit" data-testid="car-parts-hit">
+        Un golpe delantero típico: ~{{ uyu(detail.year.grade.hitUyu) }} en piezas
+      </p>
+
+      <CollapsibleSection>
+        <template #title>Ver las {{ detail.year.parts.length }} piezas</template>
+        <DataTableTools
+          :headers="headers"
+          :items="items"
+          :tools="false"
+          density="compact"
+          data-testid="car-parts-table"
+        >
+          <template #item.state="{ item }">
+            <span :class="{ 'car-parts__ease--hard': item.state === 'sin_oferta' }">{{
+              carPartsStateText(item.state)
+            }}</span>
+          </template>
+          <template #item.median="{ item }">{{
+            item.median === null ? '—' : uyu(item.median)
+          }}</template>
+        </DataTableTools>
+      </CollapsibleSection>
+    </template>
+
+    <p class="car-parts__note">
+      Avisos de repuestos nuevos en Mercado Libre que nombran el modelo y sirven para el
+      {{ car.year }}<template v-if="readAt">, leídos el {{ formatCarDate(readAt) }}</template
+      >. Sin mano de obra ni pintura.
+    </p>
+  </CarsFigureBlock>
+</template>
+
+<script setup lang="ts">
+import { CAR_PART_LABELS } from '~/utils/carAdvisorFigures'
+import {
+  CAR_PARTS_EASE_LABELS,
+  CAR_PARTS_GROUPS,
+  CAR_PARTS_GROUP_LABELS,
+  carPartsCardText,
+  carPartsIndexPhrase,
+  carPartsStateText,
+  type CarPartsYearResponse,
+} from '~/utils/carParts'
+import { formatCarDate } from '~/utils/cars'
+import type { PublicCarListing } from '~/utils/carsPublic'
+
+/**
+ * El bloque «Repuestos» de la vista rápida y de la ficha de un auto: qué tan fácil se consiguen y
+ * cuánto cuestan las piezas de un choque, de una rotura grande y del service, para su modelo y año
+ * (classes/autos/repuestosGrade.ts). Sin calificación del aviso no aparece: «sin datos» se leería como
+ * una mala nota. El detalle por pieza se pide al abrir, en el navegador.
+ */
+const props = defineProps<{ car: PublicCarListing }>()
+
+const { data } = useLazyFetch<CarPartsYearResponse>(
+  () => `/api/cars/repuestos/${props.car.marketSlug}`,
+  {
+    query: computed(() => ({ year: props.car.year })),
+    server: false,
+    immediate: !!props.car.parts,
+    // Una función: en la ficha, «anterior/siguiente» reusa el componente con otro auto.
+    key: () => `car-parts-${props.car.marketSlug}-${props.car.year}`,
+  }
+)
+const detail = computed(() => (props.car.parts ? (data.value ?? null) : null))
+const readAt = computed(() => detail.value?.readAt || props.car.parts?.readAt || '')
+
+const uyu = (value: number): string => `$ ${Math.round(value).toLocaleString('es-UY')}`
+const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1)
+
+const rows = computed(() =>
+  CAR_PARTS_GROUPS.map(group => {
+    const grade = detail.value!.year.groups[group]
+    return {
+      group,
+      ease: grade.ease,
+      cost: grade.costIndex ? capitalize(carPartsIndexPhrase(grade.costIndex)) : null,
+      // Un eléctrico no tiene tapa de cilindro, radiador ni motor de arranque (repuestosGrade.ts).
+      notApplicable: group === 'mecanica' && props.car.fuel === 'electrico',
+    }
+  })
+)
+
+const headers = [
+  { title: 'Pieza', key: 'label' },
+  { title: 'Se consigue', key: 'state' },
+  { title: 'Precio típico', key: 'median', align: 'end' as const },
+]
+const items = computed(() =>
+  (detail.value?.year.parts ?? []).map(part => ({
+    key: part.key,
+    label: CAR_PART_LABELS[part.key],
+    state: part.state,
+    median: part.median,
+  }))
+)
+</script>
+
+<style scoped>
+.car-parts__summary {
+  margin: 0;
+  font-weight: 600;
+}
+.car-parts__groups {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.car-parts__row {
+  display: grid;
+  gap: 2px;
+}
+.car-parts__row dt {
+  font-size: 0.8rem;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+.car-parts__row dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  font-size: 0.875rem;
+}
+.car-parts__ease {
+  font-weight: 600;
+}
+/* Ámbar, nunca rojo: el rojo es sólo para borrar algo (DESIGN.md). */
+.car-parts__ease--hard {
+  color: var(--cu-warning-ink);
+}
+.car-parts__hit {
+  margin: 0;
+  font-size: 0.875rem;
+}
+.car-parts__muted,
+.car-parts__note {
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+.car-parts__note {
+  margin: 0;
+  font-size: 0.75rem;
+}
+</style>

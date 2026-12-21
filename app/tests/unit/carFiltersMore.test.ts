@@ -9,6 +9,7 @@ import { useLiveFilters } from '../../composables/useLiveFilters'
 import * as autoTranslateUtils from '../../utils/autoTranslate'
 import * as carOwnershipUtils from '../../utils/carOwnership'
 import * as carSaleSpeedUtils from '../../utils/carSaleSpeed'
+import * as carPartsUtils from '../../utils/carParts'
 import * as carSizeUtils from '../../utils/carSize'
 import * as carsUtils from '../../utils/cars'
 import { CAR_COLORS, CAR_FUELS, normalizeCarsQuery, type CarsQuery } from '../../utils/cars'
@@ -47,6 +48,7 @@ function loadFilters(translation: TranslationState): vue.Component {
     '~/utils/cars': carsUtils,
     '~/utils/carSize': carSizeUtils,
     '~/utils/carSaleSpeed': carSaleSpeedUtils,
+    '~/utils/carParts': carPartsUtils,
     '~/utils/autoTranslate': autoTranslateUtils,
     '~/utils/carOwnership': carOwnershipUtils,
   }

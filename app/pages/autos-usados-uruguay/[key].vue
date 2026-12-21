@@ -245,7 +245,7 @@
 
         <!-- Los mismos bloques que la vista rápida del directorio (components/cars/). -->
         <section
-          v-if="car.safety || hasConsumption || car.dimensions"
+          v-if="car.safety || car.parts || hasConsumption || car.dimensions"
           id="seguridad-y-medidas"
           class="car-page__section"
           aria-labelledby="car-figures-title"
@@ -253,8 +253,9 @@
         >
           <h2 id="car-figures-title" class="cu-block-title mb-4">{{ figuresTitle }}</h2>
           <div class="car-figures">
-            <div v-if="car.safety || hasConsumption" class="car-figures__stack">
+            <div v-if="car.safety || car.parts || hasConsumption" class="car-figures__stack">
               <CarsSafety :safety="car.safety" />
+              <CarsParts :car="car" />
               <CarsConsumption
                 v-if="hasConsumption"
                 :fuel="car.fuel"
@@ -502,6 +503,7 @@ const hasConsumption = computed(
 const figuresTitle = computed(() => {
   const parts = [
     car.value?.safety ? 'seguridad' : null,
+    car.value?.parts ? 'repuestos' : null,
     hasConsumption.value ? 'consumo' : null,
     car.value?.dimensions ? 'medidas' : null,
   ].filter((part): part is string => !!part)

@@ -101,6 +101,41 @@
         />
       </template>
     </VSelect>
+    <!-- Repuestos del modelo y año: dos ejes, juntos bajo un subtítulo. -->
+    <div class="car-filters__group-fields" data-testid="car-filters-parts">
+      <p class="text-subtitle-2 ma-0">Repuestos</p>
+      <VSelect
+        v-model="draft.rep"
+        :items="partsEaseItems"
+        label="Qué tan fáciles de conseguir"
+        placeholder="Cualquiera"
+        multiple
+        clearable
+        density="comfortable"
+        variant="outlined"
+        hide-details
+        data-testid="car-filter-rep"
+      />
+      <VSelect
+        v-model="draft.repcosto"
+        :items="partsCostItems"
+        label="Qué tan caros"
+        placeholder="Cualquier precio"
+        multiple
+        clearable
+        density="comfortable"
+        variant="outlined"
+        hide-details
+        data-testid="car-filter-repcosto"
+      >
+        <template #append-inner>
+          <DirectoryFieldHelp
+            label="Repuestos"
+            text="Medido en avisos de repuestos nuevos de Mercado Libre para el modelo y año; un auto sin medición no aparece al filtrar"
+          />
+        </template>
+      </VSelect>
+    </div>
     <!-- El costo de tenerlo: con qué kilómetros y seguro se mira, y los dos topes. Abierto en la
          columna de escritorio; en el cajón de mobile, cerrado salvo que ya haya uno puesto. -->
     <CollapsibleSection
@@ -312,6 +347,12 @@
 
 <script setup lang="ts">
 import { CAR_SALE_SPEEDS, CAR_SALE_SPEED_LABELS } from '~/utils/carSaleSpeed'
+import {
+  CAR_PARTS_COSTS,
+  CAR_PARTS_COST_LABELS,
+  CAR_PARTS_EASES,
+  CAR_PARTS_EASE_LABELS,
+} from '~/utils/carParts'
 import { CAR_SIZES, CAR_SIZE_LABELS } from '~/utils/carSize'
 import {
   CAR_BODY_LABELS,
@@ -355,6 +396,8 @@ const props = withDefaults(
       bodies: CarFacet[]
       sizes?: CarFacet[]
       saleSpeeds?: CarFacet[]
+      partsEases?: CarFacet[]
+      partsCosts?: CarFacet[]
     }
     /** En mobile los filtros son un cajón a pantalla completa; en desktop, la columna de siempre. */
     mobile?: boolean
@@ -380,6 +423,8 @@ const toDraft = (query: CarsQuery) => ({
   body: query.body as string,
   size: [...query.size] as string[],
   sale: [...query.sale] as string[],
+  rep: [...query.rep] as string[],
+  repcosto: [...query.repcosto] as string[],
   doors: query.doors?.toString() ?? '',
   color: query.color,
   department: query.department,
@@ -490,6 +535,16 @@ const saleItems = computed(() =>
     ? facet(props.facets.saleSpeeds)
     : CAR_SALE_SPEEDS.map(value => ({ title: CAR_SALE_SPEED_LABELS[value], value }))
 )
+const partsEaseItems = computed(() =>
+  props.facets.partsEases?.length
+    ? facet(props.facets.partsEases)
+    : CAR_PARTS_EASES.map(value => ({ title: CAR_PARTS_EASE_LABELS[value], value }))
+)
+const partsCostItems = computed(() =>
+  props.facets.partsCosts?.length
+    ? facet(props.facets.partsCosts)
+    : CAR_PARTS_COSTS.map(value => ({ title: CAR_PARTS_COST_LABELS[value], value }))
+)
 const fuelItems = CAR_FUELS.map(value => ({ title: CAR_FUEL_LABELS[value], value }))
 const consumptionItems = [
   { title: 'Cualquier consumo', value: '' },
@@ -557,6 +612,8 @@ function apply() {
       fuel: draft.fuel ?? [],
       size: draft.size ?? [],
       sale: draft.sale ?? [],
+      rep: draft.rep ?? [],
+      repcosto: draft.repcosto ?? [],
       ...Object.fromEntries(CAR_SWITCHES.map(key => [key, draft[key] ? '1' : ''])),
       sort: props.query.sort,
     })

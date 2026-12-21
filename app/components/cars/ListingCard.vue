@@ -115,6 +115,16 @@
         }}</span>
         <span class="car-card__kml-note">estimada</span>
       </p>
+      <!-- Repuestos de su modelo y año (utils/carParts.ts); el detalle, en la vista rápida y la ficha. -->
+      <p v-if="partsLine" class="car-card__kml" data-testid="car-parts-line">
+        <VIcon size="16" aria-hidden="true">mdi-car-wrench</VIcon>
+        <span class="car-card__kml-label">Repuestos</span>
+        <span
+          class="car-card__kml-value"
+          :class="{ 'car-card__parts--hard': car.parts?.ease === 'dificil' }"
+          >{{ partsLine }}</span
+        >
+      </p>
       <!-- Latin NCAP, sólo con un único ensayo que aplica; con versiones el detalle queda en la vista rápida. -->
       <p v-if="safetyLine" class="car-card__safety" data-testid="car-safety-line">
         <span class="car-card__kml-label">{{ safetyCardLabel(safetyLine) }}</span>
@@ -157,6 +167,7 @@
 
 <script setup lang="ts">
 import { CAR_SALE_SPEED_LABELS, carSaleSpeedSentence } from '~/utils/carSaleSpeed'
+import { carPartsCardValue } from '~/utils/carParts'
 import {
   carFuelEconomySource,
   carListedPriceNote,
@@ -193,6 +204,7 @@ const props = withDefaults(
 const emit = defineEmits<{ 'quick-view': []; 'use-costs': [preference: CarCostPreference] }>()
 const listedNote = computed(() => carListedPriceNote(props.car))
 const safetyLine = computed(() => safetyCardLine(props.car.safety))
+const partsLine = computed(() => carPartsCardValue(props.car.parts))
 // km/L o L/100 km, lo que la persona eligió en la vista rápida o en la ficha.
 const { unit: economyUnit } = useCarEconomyUnit()
 const fuelEconomy = computed(() => formatCarFuelEconomy(props.car.fuelEconomy, economyUnit.value))
@@ -287,6 +299,10 @@ const place = computed(() =>
 .car-card__kml-value {
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* Ámbar, nunca rojo: el rojo es sólo para borrar algo (DESIGN.md). */
+.car-card__parts--hard {
+  color: var(--cu-warning-ink);
 }
 .car-card__kml-note {
   font-size: 0.75rem;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  CAR_PARTS, partTitleMatches, partsIndex, partsModelTokens, summarizePart, type CarPartsRecord,
+  CAR_PART_GROUPS, CAR_PARTS, LEGACY_PART_KEYS, partTitleMatches, partsIndex, partsModelTokens, summarizePart, type CarPartsRecord,
 } from "../../classes/autos/repuestos";
 
 const part = (key: string) => CAR_PARTS.find(item => item.key === key)!;
@@ -8,8 +8,9 @@ const matches = (title: string, brand: string, model: string, key: string) =>
   partTitleMatches(title, partsModelTokens(brand, model), part(key));
 
 describe("canasta de repuestos", () => {
-  it("tiene las seis piezas con su categoría de Mercado Libre", () => {
-    expect(CAR_PARTS.map(item => item.key)).toEqual(["pastillas", "filtro_aceite", "amortiguador", "embrague", "distribucion", "optica"]);
+  it("tiene las seis piezas del índice primero, con su categoría de Mercado Libre", () => {
+    expect(CAR_PARTS.slice(0, 6).map(item => item.key)).toEqual(["pastillas", "filtro_aceite", "amortiguador", "embrague", "distribucion", "optica"]);
+    expect([...LEGACY_PART_KEYS]).toEqual(["pastillas", "filtro_aceite", "amortiguador", "embrague", "distribucion", "optica"]);
     expect(part("pastillas").category).toBe("MLU62414");
     expect(part("optica").category).toBe("MLU442928");
   });
@@ -119,5 +120,85 @@ describe("partsIndex", () => {
   it("una pieza medida en menos de cinco modelos no entra al índice", () => {
     const { baseline } = partsIndex([...records, record("solo-optica", { optica: 9000, pastillas: 1000, filtro_aceite: 200, embrague: 3000 })]);
     expect(baseline.some(item => item.key === "optica")).toBe(false);
+  });
+});
+
+describe("piezas de choque y mecánica (2026-12-21)", () => {
+  it("cada pieza está en un solo grupo y el grupo coincide con la pieza", () => {
+    const grouped = Object.values(CAR_PART_GROUPS).flat();
+    expect(new Set(grouped).size).toBe(grouped.length);
+    expect(new Set(grouped)).toEqual(new Set(CAR_PARTS.map(item => item.key)));
+    for (const [group, keys] of Object.entries(CAR_PART_GROUPS)) {
+      for (const key of keys) expect(part(key).group).toBe(group);
+    }
+    expect(CAR_PARTS.some(item => /parabrisas/.test(item.key))).toBe(false);
+  });
+
+  // Títulos reales de Mercado Libre Uruguay leídos el 2026-12-21.
+  it.each([
+    ["paragolpe_delantero", "Paragolpe Delantero Chevrolet Onix/prisma 2017-2020", "Chevrolet", "Onix"],
+    ["paragolpe_delantero", "Paragolpe Del. Chevrolet Onix Prisma G1 Ltz 2013...2016", "Chevrolet", "Onix"],
+    ["paragolpe_trasero", "Paragolpe Trasero Volkswagen Gol G5 Hatch 2009/12 Negro Liso", "Volkswagen", "Gol"],
+    ["capot", "Capot Original Chevrolet Onix 13 16", "Chevrolet", "Onix"],
+    ["capot", "Espolon Chevrolet Onix / Prisma 2017 - 2020", "Chevrolet", "Onix"],
+    ["guardabarros", "Guardabarros Delantero Derecho Volkswagen Gol G5 2009 - 2013", "Volkswagen", "Gol"],
+    ["espejo", "Espejo Exterior Fiat Palio/strada 2008-2010 2p C/c Izquierdo", "Fiat", "Palio"],
+    ["espejo", "Espejo Derecho Eléctrico Fiat Palio 2013 (735532311)", "Fiat", "Palio"],
+    ["tapa_cilindro", "Kit De Tapa Cilindro Volkswagen Gol G5 / G6 Completo", "Volkswagen", "Gol"],
+    ["radiador", "Radiador Motor Vw Gol Parati Saveiro 1.6", "Volkswagen", "Gol"],
+    ["alternador", "Alternador Renault Clio Kangoo 12v 70a", "Renault", "Clio"],
+    ["arranque", "Motor De Arranque Renault Clio 1.6 16v", "Renault", "Clio"],
+    // Muestra del 21/12: el que no dice «motor» también es el motor de arranque.
+    ["arranque", "Arranque Ford  Ecosport Kinetic 1.6/fiesta/ka/focus 9d. 12v.", "Ford", "Ka"],
+    ["arranque", "Burro Motor Arranque Ford Ecosport Ka 1.6 Motor Zetec Rocam", "Ford", "Ka"],
+    ["bomba_agua", "Bomba De Agua Volkswagen Gol 1.6 G5 G6 G7 G8 2009/2023", "Volkswagen", "Gol"],
+  ])("%s acepta «%s»", (key, title, brand, model) => {
+    expect(matches(title, brand, model, key)).toBe(true);
+  });
+
+  it.each([
+    ["paragolpe_delantero", "Guia Derecha Paragolpe Delantero Volkswagen Gol G5 2009-13", "Volkswagen", "Gol"],
+    ["paragolpe_delantero", "Kit Paragolpe Completo Con Rejillas Caretas Vw Gol G5 09/13", "Volkswagen", "Gol"],
+    ["paragolpe_delantero", "Paragolpe Trasero Volkswagen Gol G6 Hatch", "Volkswagen", "Gol"],
+    ["paragolpe_trasero", "Moldura Izquierda Paragolpe Trasero Vw Gol 2000-03 G3 Volkswagen", "Volkswagen", "Gol"],
+    ["paragolpe_trasero", "Soporte De Paragolpe Tras. Izq. Original Volkswagen Gol G4", "Volkswagen", "Gol"],
+    ["paragolpe_trasero", "Paragolpe Delantero Negro Liso Volkswagen Gol G5 2009-13", "Volkswagen", "Gol"],
+    ["capot", "Traba Seguridad Capot Original Chevrolet Onix", "Chevrolet", "Onix"],
+    ["capot", "Bisagra Izquierda Espolon Chevrolet Onix/prisma 2020/", "Chevrolet", "Onix"],
+    ["capot", "Vinilo Auto Calco Capot Franja Chevrolet Onix Adhesivo", "Chevrolet", "Onix"],
+    ["guardabarros", "Buche Guardabarro Delantero Derecho Vw Gol G5 - G6 - G7", "Volkswagen", "Gol"],
+    ["espejo", "Luna Espejo Fiat Palio Izquierda", "Fiat", "Palio"],
+    ["espejo", "Espejo Interior Fiat Palio", "Fiat", "Palio"],
+    ["tapa_cilindro", "Junta Tapa De Cilindro Volkswagen Gol 1.6", "Volkswagen", "Gol"],
+    ["radiador", "Tapa Radiador Volkswagen Gol", "Volkswagen", "Gol"],
+    ["radiador", "Electroventilador Radiador Volkswagen Gol", "Volkswagen", "Gol"],
+    ["alternador", "Regulador Alternador Valeo Renault Clio/logan/sandero", "Renault", "Clio"],
+    ["alternador", "Correa Alternador Renault 19/clio", "Renault", "Clio"],
+    ["alternador", "Polea Alternador Renault Captur Clio 1.0 1.3tce Mits. 7r 54e", "Renault", "Clio"],
+    ["arranque", "Bendix Motor Arranque Renault Clio", "Renault", "Clio"],
+    ["arranque", "Relay De Arranque Ford Ka", "Ford", "Ka"],
+    ["arranque", "Kit Reparacion Motor Arranque Ford Ka", "Ford", "Ka"],
+    ["arranque", "Cable De Arranque Ford Ka 2 Metros", "Ford", "Ka"],
+    ["arranque", "Llave De Arranque Ford Ka", "Ford", "Ka"],
+    ["bomba_agua", "Deposito Agua Lava Parabrisa Chevrolet Onix/prisma 17/", "Chevrolet", "Onix"],
+    ["bomba_agua", "Kit Distribucion Con Bomba De Agua Volkswagen Gol", "Volkswagen", "Gol"],
+  ])("%s rechaza «%s»", (key, title, brand, model) => {
+    expect(matches(title, brand, model, key)).toBe(false);
+  });
+
+  it("el índice de siempre no cambia porque el relevamiento sume piezas", () => {
+    const legacy = (slug: string, factor: number): CarPartsRecord => ({
+      marketSlug: slug, brand: "B", model: slug, readAt: "2026-12-01T00:00:00Z",
+      parts: LEGACY_PART_KEYS.map(key => ({ key, median: Math.round(1000 * factor), p25: 900, p75: 1100, offers: 5, sellers: 3 })),
+    });
+    const withNew = (record: CarPartsRecord, factor: number): CarPartsRecord => ({
+      ...record,
+      parts: [...record.parts, ...CAR_PART_GROUPS.mecanica.map(key => ({ key, median: Math.round(9000 * factor), p25: 1, p75: 1, offers: 9, sellers: 4 }))],
+    });
+    const factors = [0.7, 0.9, 1, 1.2, 1.5, 2];
+    const before = partsIndex(factors.map((factor, index) => legacy(`m${index}`, factor)));
+    const after = partsIndex(factors.map((factor, index) => withNew(legacy(`m${index}`, factor), factor * 3)));
+    expect(after.baseline).toEqual(before.baseline);
+    expect([...after.byModel]).toEqual([...before.byModel]);
   });
 });

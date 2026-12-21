@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import * as carsUtils from '../../utils/cars'
 import * as carOwnershipUtils from '../../utils/carOwnership'
 import * as carSafety from '../../utils/carSafety'
+import * as carParts from '../../utils/carParts'
 import type { PublicCarListing } from '../../utils/carsPublic'
 
 // La foto de la tarjeta de autos abre la vista rápida (comp aprobado el 2026-12-02) con la foto
@@ -41,6 +42,7 @@ function loadCard(): vue.Component {
       if (name === '~/utils/carOwnership') return carOwnershipUtils
       if (name === '~/utils/carSafety') return carSafety
       if (name === '~/utils/carSaleSpeed') return carSaleSpeed
+      if (name === '~/utils/carParts') return carParts
       throw new Error(`Unexpected module ${name}`)
     },
     vue.ref,
@@ -214,5 +216,47 @@ describe('la foto de la tarjeta de autos', () => {
   it('dice cuántas fotos tiene el aviso', () => {
     const view = mountCard(true)
     expect(view.root.querySelector('.car-card__count')?.textContent?.trim()).toBe('6')
+  })
+})
+
+describe('repuestos en la tarjeta', () => {
+  async function render(car: PublicCarListing): Promise<string> {
+    const { renderToString } = await import('vue/server-renderer')
+    const app = vue.createSSRApp({ render: () => vue.h(loadCard(), { car }) })
+    app.component('NuxtLink', nuxtLink)
+    app.component('DirectoryCardPhoto', cardPhoto)
+    app.component('DirectoryQuickLink', quickLink)
+    for (const name of ['VIcon', 'CarsCompareLink', 'CarsStars']) app.component(name, stub)
+    app.config.warnHandler = () => {}
+    return renderToString(app)
+  }
+  const grade = (ease: string | null, cost: string | null) =>
+    ({
+      ease,
+      cost,
+      easeRank: 0.9,
+      costIndex: 1,
+      hitUyu: null,
+      readAt: '',
+    }) as PublicCarListing['parts']
+
+  it('dice qué tan fáciles y caros son, con su etiqueta', async () => {
+    const html = await render({ ...CAR, parts: grade('facil', 'economico') })
+    const root = document.createElement('div')
+    root.innerHTML = html
+    const line = root.querySelector('[data-testid="car-parts-line"]')
+    expect(line?.querySelector('.car-card__kml-label')?.textContent).toBe('Repuestos')
+    expect(line?.querySelector('.car-card__kml-value')?.textContent).toBe('fáciles · económicos')
+    expect(line?.querySelector('.car-card__parts--hard')).toBeNull()
+  })
+
+  it('difícil va en tinta ámbar, nunca en rojo', async () => {
+    const html = await render({ ...CAR, parts: grade('dificil', 'caro') })
+    expect(html).toContain('car-card__parts--hard')
+    expect(html).not.toContain('text-error')
+  })
+
+  it('sin calificación no hay línea', async () => {
+    expect(await render({ ...CAR, parts: null })).not.toContain('car-parts-line')
   })
 })

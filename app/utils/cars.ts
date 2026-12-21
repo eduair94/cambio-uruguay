@@ -22,6 +22,12 @@ import {
 import type { PublicCarCare } from './carCare'
 import type { PublicCarModelInfo } from './carModelInfo'
 import { CAR_SALE_SPEEDS, CAR_SALE_SPEED_LABELS } from './carSaleSpeed'
+import {
+  CAR_PARTS_COSTS,
+  CAR_PARTS_COST_CHIP,
+  CAR_PARTS_EASES,
+  CAR_PARTS_EASE_LABELS,
+} from './carParts'
 import { CAR_SIZES, CAR_SIZE_LABELS } from './carSize'
 import type {
   PublicCarBody,
@@ -37,6 +43,8 @@ import type {
   PublicCarMarketSnapshot,
   PublicCarOpportunityItem,
   PublicCarOpportunitySnapshot,
+  PublicCarPartsCost,
+  PublicCarPartsEase,
   PublicCarSaleSpeedTier,
   PublicCarSeller,
   PublicCarSizeType,
@@ -65,6 +73,8 @@ export const CAR_SORTS = [
   'patente_asc',
   'dealer_gap',
   'sale_fast',
+  'parts_easy',
+  'parts_cheap',
 ] as const
 export type CarSort = (typeof CAR_SORTS)[number]
 /** Los filtros de sí o no: viajan como "1" en la URL. */
@@ -253,6 +263,8 @@ export const CAR_TRACKED_VALUES: Readonly<Record<string, readonly string[]>> = {
   body: CAR_BODY_TYPES,
   size: CAR_SIZES,
   sale: CAR_SALE_SPEEDS,
+  rep: CAR_PARTS_EASES,
+  repcosto: CAR_PARTS_COSTS,
   color: CAR_COLORS,
   department: CAR_DEPARTMENTS,
   seller: CAR_SELLERS,
@@ -311,6 +323,9 @@ export interface CarsQuery {
   size: PublicCarSizeType[]
   /** Velocidad de venta estimada, una o varias (utils/carSaleSpeed.ts). Sin estimación, no aparece. */
   sale: PublicCarSaleSpeedTier[]
+  /** Repuestos de su modelo y año (utils/carParts.ts): qué tan fáciles y qué tan caros. Sin calificación, no aparece. */
+  rep: PublicCarPartsEase[]
+  repcosto: PublicCarPartsCost[]
   /** Puertas y color, que sólo conocemos de la ficha propia del aviso. */
   doors: number | null
   color: string
@@ -358,6 +373,8 @@ export interface CarsResponse {
     bodies: CarFacet[]
     sizes?: CarFacet[]
     saleSpeeds?: CarFacet[]
+    partsEases?: CarFacet[]
+    partsCosts?: CarFacet[]
   }
   /** El seguro de híbridos y eléctricos contra la nafta: sólo si se filtran los híbridos, que es donde se lee. */
   insuranceFuel?: PublicCarCostBase['insuranceFuel']
@@ -519,6 +536,8 @@ export function normalizeCarsQuery(input: Record<string, unknown>): CarsQuery {
     body: oneOf(input.body, CAR_BODY_TYPES),
     size: listOf(input.size, CAR_SIZES),
     sale: listOf(input.sale, CAR_SALE_SPEEDS),
+    rep: listOf(input.rep, CAR_PARTS_EASES),
+    repcosto: listOf(input.repcosto, CAR_PARTS_COSTS),
     doors: integer(input.doors, 1, 9),
     color: oneOf(input.color, CAR_COLORS),
     department: oneOf(input.department, CAR_DEPARTMENTS),
@@ -602,6 +621,9 @@ export function carsMatch(query: CarsQuery, now: Date, freshDays: number): Recor
   if (query.size.length) match['size.type'] = { $in: query.size }
   // Lo mismo con la velocidad de venta: sin modelo ni marca medidos no hay estimación.
   if (query.sale.length) match['saleSpeed.tier'] = { $in: query.sale }
+  // Y con los repuestos: un modelo-año sin medir no es «fácil» ni «difícil».
+  if (query.rep.length) match['parts.ease'] = { $in: query.rep }
+  if (query.repcosto.length) match['parts.cost'] = { $in: query.repcosto }
   if (query.doors !== null) match.doors = query.doors
   if (query.color) match.color = query.color
   if (query.department) match.department = query.department
@@ -658,6 +680,8 @@ export function carsSortField(query: Pick<CarsQuery, 'sort' | 'costKm' | 'cover'
   if (query.sort === 'patente_asc') return 'ownership.patente.annualUyu'
   if (query.sort === 'dealer_gap') return 'dealerOffer.gap'
   if (query.sort === 'sale_fast') return 'saleSpeed.share'
+  if (query.sort === 'parts_easy') return 'parts.easeRank'
+  if (query.sort === 'parts_cheap') return 'parts.costIndex'
   return null
 }
 
@@ -668,6 +692,9 @@ export function carsSort(
   if (sort === 'km_asc') return { km: 1, key: 1 }
   // El único orden por un dato que va de mayor a menor: primero los que más rápido se van.
   if (sort === 'sale_fast') return { 'saleSpeed.share': -1, priceUsd: 1, key: 1 }
+  // Los repuestos más fáciles primero; a igual facilidad, los más baratos.
+  if (sort === 'parts_easy')
+    return { 'parts.easeRank': -1, 'parts.costIndex': 1, priceUsd: 1, key: 1 }
   const field = carsSortField(query)
   if (field) return { [field]: 1, priceUsd: 1, key: 1 }
   if (sort === 'price_asc') return { priceUsd: 1, key: 1 }
@@ -933,6 +960,18 @@ export function carsFilterChips(
       'sale',
       `Venta ${query.sale.map(speed => CAR_SALE_SPEED_LABELS[speed].toLowerCase()).join(' o ')}`,
       ['sale']
+    )
+  if (query.rep.length)
+    add(
+      'rep',
+      `Repuestos ${query.rep.map(ease => CAR_PARTS_EASE_LABELS[ease].toLowerCase()).join(' o ')}`,
+      ['rep']
+    )
+  if (query.repcosto.length)
+    add(
+      'repcosto',
+      `Repuestos ${query.repcosto.map(cost => CAR_PARTS_COST_CHIP[cost]).join(' o ')}`,
+      ['repcosto']
     )
 
   if (query.yearMin && query.yearMax)

@@ -401,6 +401,8 @@ const emptyFacets = {
   bodies: [],
   sizes: [],
   saleSpeeds: [],
+  partsEases: [],
+  partsCosts: [],
 }
 // `short` es lo que dice el boton de la barra en mobile; `title`, lo que dice el menu.
 const sortItems: Array<{ title: string; value: CarSort; short: string }> = [
@@ -418,6 +420,12 @@ const sortItems: Array<{ title: string; value: CarSort; short: string }> = [
     short: 'Vs. automotora',
   },
   { title: 'Se venden más rápido', value: 'sale_fast', short: 'Venta rápida' },
+  {
+    title: 'Repuestos más fáciles de conseguir',
+    value: 'parts_easy',
+    short: 'Repuestos fáciles',
+  },
+  { title: 'Repuestos más baratos', value: 'parts_cheap', short: 'Repuestos baratos' },
 ]
 
 const query = computed(() => normalizeCarsQuery(route.query as Record<string, unknown>))

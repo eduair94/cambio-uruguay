@@ -32,6 +32,9 @@ import { attachSize } from "./classes/autos/size";
 import { IS_A_PART } from "./classes/autos/sources/common";
 import { buildCarCatalog, buildOpportunitySnapshot, buildRiskSnapshot, CAR_CATALOG_FRESH_DAYS } from "./classes/autos/project";
 import { buildCarAdvisor } from "./classes/autos/advisor";
+import { electricModels, gradeModelYears } from "./classes/autos/repuestosGrade";
+import type { CarPartsRecord } from "./classes/autos/repuestos";
+import type { PublicCarPartsGrade, PublicCarPartsReport } from "./classes/autos/publicTypes";
 import { createDealerOffer } from "./classes/autos/dealerOffer";
 import { buildCarReport, CAR_REPORT_POLICY } from "./classes/autos/report";
 import { fitSaleSpeed, saleSpeedOf, type SaleSpeedModel } from "./classes/autos/saleSpeed";
@@ -44,7 +47,7 @@ import {
   collapseRefusal, loadBranchSnapshots, saveBranchSnapshots, sameMlCar, loadCatalogMeta, loadContactOptOuts, loadCostClaims, loadCostReader, loadDealerContacts, loadGuideEntries, loadHarvestMeta, loadMlContacts, loadNcapSnapshot, loadOpportunityStats, loadPastCarsWithCosts,
   loadRetiredCarSpans, loadSaleSpeedObservations, loadSourceMetas, loadStoredCars,
   loadVocabularies, mergeVocabularies, publishCarCatalog, publishCarContacts, publishCarMarkets, saveCarDetails, saveCarHarvest,
-  loadCarPartsRecords, saveCarAdvisorSnapshot, saveCarOpportunitySnapshot, saveCarReportSnapshot, saveCarRiskSnapshot, saveCostClaims, saveCostReader, saveDealerContacts, saveFbWanted, saveHarvestMeta, saveRefusal,
+  loadCarPartsRecords, saveCarAdvisorSnapshot, saveCarPartsReports, saveCarOpportunitySnapshot, saveCarReportSnapshot, saveCarRiskSnapshot, saveCostClaims, saveCostReader, saveDealerContacts, saveFbWanted, saveHarvestMeta, saveRefusal,
   saveSourceHarvest, saveSourceMeta, saveVocabularies,
   sourceMetaRecord,
 } from "./classes/autos/store";
@@ -421,16 +424,44 @@ async function main(): Promise<void> {
   const drops = report.models.map(model => model.annualDrop).filter((drop): drop is number => drop !== null);
   // Es un agregado de más: si falla, se avisa y la corrida sigue publicando catálogo e informe.
   let advisor: ReturnType<typeof buildCarAdvisor> | null = null;
+  // Si leerlos falla, el asesor tampoco se arma (se conserva el anterior) y no hay calificación nueva.
+  let partsRecords: CarPartsRecord[] = [];
   try {
+    partsRecords = dryRun ? [] : await loadCarPartsRecords();
     advisor = buildCarAdvisor(listings, {
       maxYear,
-      parts: dryRun ? [] : await loadCarPartsRecords(),
+      parts: partsRecords,
       typicalDrop: drops.length ? Math.round(quantile(drops, 0.5) * 1000) / 1000 : null,
       patente,
       costs: costBase,
     });
   } catch (error) {
     console.error("[autos] asesor falló; se conserva el snapshot anterior:", error);
+  }
+  // Repuestos por modelo y año (classes/autos/repuestosGrade.ts): el detalle va a `carpartsreports` y un
+  // resumen a cada aviso. Si falla, el catálogo sale sin el dato y se conservan los informes anteriores.
+  let partsReports: Map<string, PublicCarPartsReport> | null = null;
+  const partsByYear = new Map<string, PublicCarPartsGrade>();
+  try {
+    const startedAt = Date.now();
+    const yearsByModel = new Map<string, Set<number>>();
+    for (const listing of listings) {
+      if (!listing.marketSlug || !listing.year) continue;
+      yearsByModel.set(listing.marketSlug, (yearsByModel.get(listing.marketSlug) ?? new Set()).add(listing.year));
+    }
+    partsReports = gradeModelYears(
+      partsRecords,
+      new Map([...yearsByModel].map(([slug, years]) => [slug, [...years]] as const)),
+      new Map((advisor?.models ?? []).map(model => [model.marketSlug, model.parts?.index ?? null] as const)),
+      undefined,
+      electricModels(listings),
+    );
+    for (const report of partsReports.values()) for (const year of report.years) partsByYear.set(`${report.marketSlug}|${year.year}`, year.grade);
+    const graded = listings.filter(listing => partsByYear.has(`${listing.marketSlug}|${listing.year}`)).length;
+    console.log(`[autos] repuestos: ${partsReports.size} modelos calificados, ${graded} avisos con calificación, ${Date.now() - startedAt} ms`);
+  } catch (error) {
+    console.error("[autos] calificación de repuestos falló; se conservan los informes anteriores:", error);
+    partsReports = null;
   }
   // El costo de tenerlo usa el consumo y los repuestos del modelo, que salen del asesor: por eso el
   // catálogo se arma después (classes/autos/ownership.ts).
@@ -452,6 +483,7 @@ async function main(): Promise<void> {
   const catalog = buildCarCatalog(listings, analysis, {
     now, generatedAt, usdUyu, contactKeys, ownershipOf, dealerOfferOf,
     saleSpeedOf: saleModel ? listing => saleSpeedOf(saleModel!, listing) : undefined,
+    partsOf: partsByYear.size ? listing => partsByYear.get(`${listing.marketSlug}|${listing.year}`) ?? null : undefined,
     lastFullReadAt: (lastFull?.lastOkAt as string | undefined) ?? (harvest?.mode === "full" ? harvest.finishedAt : null),
     lastReadAt: (lastRun?.finishedAt as string | undefined) ?? harvest?.finishedAt ?? null,
     reportedTotal: (lastFull?.reportedTotal as number | undefined) ?? harvest?.reportedTotal ?? null,
@@ -507,6 +539,15 @@ async function main(): Promise<void> {
       await saveCarAdvisorSnapshot(advisorSnapshot);
     } catch (error) {
       console.error("[autos] no se pudo guardar el asesor; se conserva el anterior:", error);
+    }
+  }
+
+  if (partsReports?.size && !catalogRefusal) {
+    try {
+      const saved = await saveCarPartsReports([...partsReports.values()]);
+      console.log(`[autos] informes de repuestos guardados ${saved.written}, borrados ${saved.removed}`);
+    } catch (error) {
+      console.error("[autos] no se pudieron guardar los informes de repuestos; se conservan los anteriores:", error);
     }
   }
 
