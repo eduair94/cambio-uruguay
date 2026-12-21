@@ -12,11 +12,10 @@
 //
 // Lo elegido se copia al bucket propio (`logos/<marca>/<sha>.<ext>` en fotos.cambio-uruguay.com):
 // las URLs de Instagram vencen en días y las demás pueden cambiar o desaparecer.
-import crypto from "crypto";
 import { brandTokens, compactText, hostLabels, hostOf, labelMatchesBrand } from "../bankosbrands/text";
 import type { SiteRead } from "../bankosbrands/site";
 import { PUBLIC_PHOTOS_BASE } from "../media/b2";
-import { acceptLogo, isAnonymousInstagramPicture, LOGO_MAX_BYTES } from "./image";
+import { acceptLogo, imageSha, isAnonymousInstagramPicture, isPlatformImage, LOGO_MAX_BYTES } from "./image";
 import {
   handleOf,
   InstagramUnavailable,
@@ -57,7 +56,7 @@ export function bucketFolder(brandId: string): string {
 }
 
 export function logoObjectName(brandId: string, bytes: Buffer, ext: string): string {
-  return `logos/${bucketFolder(brandId)}/${crypto.createHash("sha1").update(bytes).digest("hex").slice(0, 16)}.${ext}`;
+  return `logos/${bucketFolder(brandId)}/${imageSha(bytes)}.${ext}`;
 }
 
 /** ¿El dominio del sitio nombra a la marca? Con eso la portada no tiene que repetir el nombre. */
@@ -96,6 +95,7 @@ class Attempt {
       bytes = null;
     }
     if (!bytes) return this.note(`${source}: no se pudo bajar`);
+    if (isPlatformImage(url, bytes)) return this.note(`${source}: ícono de la plataforma`);
     let drawable = bytes;
     try {
       drawable = (await squareLogo(bytes)) ?? bytes;

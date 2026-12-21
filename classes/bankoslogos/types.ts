@@ -49,6 +49,11 @@ export interface BrandLogoRecord {
   method?: number;
   /** Ya se probaron sus fuentes y falta buscarla en Instagram: la próxima corrida va directo a eso. */
   pendingSearch?: boolean;
+  /**
+   * Pasó por el encuadre actual (WebP, márgenes recortados). Los guardados antes no traen el campo y
+   * se reencuadran una vez desde la copia propia (`reframeStored` en run.ts).
+   */
+  framed?: boolean;
   failures: number;
   checkedAt: Date;
 }

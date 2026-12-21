@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { buildLogoInputs, inputsKey } from "../../classes/bankoslogos/candidates";
-import { acceptLogo, imageSize, isAnonymousInstagramPicture } from "../../classes/bankoslogos/image";
+import { acceptLogo, imageSize, isAnonymousInstagramPicture, isPlatformImage } from "../../classes/bankoslogos/image";
 import {
   BREAKER_FAILURES,
+  createInstagramClient,
   gatedInstagram,
   handleOf,
   hitMatchesBrand,
@@ -10,14 +11,22 @@ import {
   looseCandidates,
   MAX_PAUSES,
   profileSaysUruguay,
+  READ_GAP_MS,
   type InstagramClient,
   type InstagramProfile,
 } from "../../classes/bankoslogos/instagram";
 import { judgePrompt } from "../../classes/bankoslogos/judge";
-import { backdropFor, squareLogo, SQUARE_EDGE, svgSize } from "../../classes/bankoslogos/raster";
+import { initResvg, Resvg } from "../../classes/media/resvg";
+import { artworkBox, backdropFor, squareLogo, SQUARE_EDGE, svgSize } from "../../classes/bankoslogos/raster";
 import { bucketFolder, domainMatchesBrand, guessedSites, resolveBySearch, resolveKnown, type ResolveDeps } from "../../classes/bankoslogos/resolve";
-import { dueRank, nextRecord, pickDue, runLogos } from "../../classes/bankoslogos/run";
+import { dueRank, nextRecord, pickDue, reframeStored, runLogos } from "../../classes/bankoslogos/run";
 import { LOGO_METHOD, type BrandLogoRecord, type LogoInput } from "../../classes/bankoslogos/types";
+import { decodeWebp } from "../../classes/media/webp";
+
+/** WebP de 96×96: un cuadrado blanco sobre transparente, uno sin nada y uno opaco. */
+const WHITE_WEBP = Buffer.from("UklGRjAAAABXRUJQVlA4TCQAAAAvX8AXEA8w//M///Mf8FDUtg1U/qDPEaj2iuj/BGCt1P0W4wQ=", "base64");
+const BLANK_WEBP = Buffer.from("UklGRiAAAABXRUJQVlA4TBQAAAAvX8AXEAcQEREGICH83y9F9D/1Aw==", "base64");
+const OPAQUE_WEBP = Buffer.from("UklGRi4AAABXRUJQVlA4TCIAAAAvX8AXAA+w/0/+3//5jwcQDVjM/0dLGkmJ6P8EeKvIT1Uf", "base64");
 
 /** Un PNG con la cabecera de `width`×`height`, rellenado hasta un tamaño creíble. */
 function png(width: number, height: number, pad = 600): Buffer {
@@ -326,18 +335,39 @@ describe("la cola de Instagram", () => {
   it("nunca pasa de dos lecturas a la vez", async () => {
     let running = 0;
     let peak = 0;
-    const gated = gatedInstagram({
-      profile: async () => {
-        peak = Math.max(peak, ++running);
-        await new Promise((resolve) => setTimeout(resolve, 1));
-        running--;
-        return null;
+    const gated = gatedInstagram(
+      {
+        profile: async () => {
+          peak = Math.max(peak, ++running);
+          await new Promise((resolve) => setTimeout(resolve, 1));
+          running--;
+          return null;
+        },
+        search: async () => [],
       },
-      search: async () => [],
-    });
+      2,
+      undefined,
+      0
+    );
     await Promise.all(Array.from({ length: 9 }, (_, i) => gated.profile(`u${i}`)));
     expect(peak).toBe(2);
     expect(gated.calls()).toBe(9);
+  });
+
+  it("espacia las lecturas, y con un 429 espera lo que pide la API y repite la misma, sin contarla como falla", async () => {
+    const sleeps: number[] = [];
+    let answers = 0;
+    const fetcher = (async () =>
+      ++answers === 1
+        ? new Response("{}", { status: 429, headers: { "retry-after": "900" } })
+        : new Response(JSON.stringify({ data: { username: "x" } }), { status: 200 })) as unknown as typeof fetch;
+    const gated = gatedInstagram(createInstagramClient("k", fetcher), 2, async (ms) => void sleeps.push(ms));
+    expect((await gated.profile("x"))!.username).toBe("x");
+    expect(sleeps[0]).toBe(900_000);
+    // La segunda lectura salió pegada a la primera (acá `sleep` no espera): pide casi toda la pausa.
+    expect(sleeps[1]).toBeGreaterThan(READ_GAP_MS - 2_000);
+    expect(sleeps[1]).toBeLessThanOrEqual(READ_GAP_MS);
+    expect(gated.calls()).toBe(2);
   });
 
   it("tras varias fallas seguidas descansa; si sigue caída corta sin llamar, y eso no es una falla de la marca", async () => {
@@ -350,7 +380,8 @@ describe("la cola de Instagram", () => {
         search: async () => [],
       },
       2,
-      async () => void naps++
+      async () => void naps++,
+      0
     );
     const allowed = BREAKER_FAILURES * (MAX_PAUSES + 1);
     for (let i = 0; i < allowed; i++) await expect(gated.profile("x")).rejects.toThrow("timeout");
@@ -384,6 +415,43 @@ describe("un logo apaisado, vectorial o transparente", () => {
   it("un SVG con letras sin trazar se dibujaría sin ellas: no sirve", async () => {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"/><text x="20" y="50">Vela</text></svg>';
     await expect(squareLogo(Buffer.from(svg))).rejects.toThrow(/texto sin trazar/);
+  });
+
+  it("un WebP blanco sobre transparente va sobre tinta; vacío no sirve; opaco y cuadrado queda como vino", async () => {
+    const square = (await squareLogo(WHITE_WEBP))!;
+    expect(imageSize(square)).toEqual({ width: SQUARE_EDGE, height: SQUARE_EDGE });
+    await initResvg();
+    const pixels = new Resvg(
+      `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="256" height="256"><image width="256" height="256" xlink:href="data:image/png;base64,${square.toString("base64")}"/></svg>`
+    ).render().pixels;
+    const at = (x: number, y: number) => [...pixels.subarray((y * 256 + x) * 4, (y * 256 + x) * 4 + 4)];
+    expect(at(2, 2)).toEqual([0x0f, 0x23, 0x50, 255]);
+    expect(at(128, 128)).toEqual([255, 255, 255, 255]);
+    await expect(squareLogo(BLANK_WEBP)).rejects.toThrow("imagen vacía");
+    expect(await squareLogo(OPAQUE_WEBP)).toBeNull();
+    expect(await decodeWebp(WHITE_WEBP.subarray(0, 30))).toBeNull();
+  });
+
+  it("recorta el margen propio, ignora una línea de borde y no toca una foto", () => {
+    const size = 100;
+    const paint = (color: (x: number, y: number) => number[]) =>
+      Uint8Array.from(Array.from({ length: size * size }, (_, i) => color(i % size, Math.floor(i / size))).flat());
+    const logo = (x: number, y: number) => x >= 40 && x < 60 && y >= 45 && y < 55;
+    const [ink, paper, grey, none] = [[10, 10, 10, 255], [250, 250, 250, 255], [200, 200, 200, 255], [0, 0, 0, 0]];
+    const box = { x: 40, y: 45, width: 20, height: 10 };
+    expect(artworkBox(paint((x, y) => (logo(x, y) ? ink : none)), size, size)).toEqual({ ...box, margin: null });
+    const edge = (x: number, y: number) => x === 0 || y === 0 || x === size - 1 || y === size - 1;
+    expect(artworkBox(paint((x, y) => (logo(x, y) ? ink : edge(x, y) ? grey : paper)), size, size)).toEqual({ ...box, margin: "#fafafa" });
+    expect(artworkBox(paint((x, y) => [x * 2, y * 2, 0, 255]), size, size)).toBeNull();
+  });
+
+  it("el relleno de una plataforma no es el logo del comercio", () => {
+    expect(isPlatformImage("https://x.com/cdn/assets/no-image-2048-a2addb12.gif?v=1", png(200, 200))).toBe(true);
+    expect(isPlatformImage("https://x.com/files/mango-logo.svg", png(200, 200))).toBe(false);
+  });
+
+  it("un ícono diminuto no se agranda: lo rechaza acceptLogo por su tamaño real", async () => {
+    expect(await squareLogo(png(32, 32))).toBeNull();
   });
 });
 
@@ -473,6 +541,25 @@ describe("cuándo se vuelve a buscar", () => {
     });
     expect(sites).toBe(0);
     expect(ig.calls[0]).toBe("search:Zeta Dos");
+  });
+
+  it("los WebP guardados se reencuadran una vez desde la copia propia, y el vacío vuelve a la cola", async () => {
+    const base = "https://fotos.cambio-uruguay.com/logos/";
+    const webp = (brandId: string) => record({ brandId, source: "tengui", url: `${base}${brandId}/a.webp` });
+    const records = new Map(["blanco", "vacio", "opaco", "caido"].map((id) => [id, webp(id)]));
+    records.set("jpg", record({ brandId: "jpg" }));
+    const stored = deps({
+      bytes: { [`${base}blanco/a.webp`]: WHITE_WEBP, [`${base}vacio/a.webp`]: BLANK_WEBP, [`${base}opaco/a.webp`]: OPAQUE_WEBP },
+    });
+    const saved: string[] = [];
+    const run = () => reframeStored(records, stored, async (r) => void saved.push(r.brandId));
+    expect(await run()).toEqual({ reviewed: 3, reframed: 1, blank: 1, failed: 1 });
+    expect(records.get("blanco")!.url).toMatch(/\/logos\/blanco\/[0-9a-f]{16}\.png$/);
+    expect(records.get("opaco")).toMatchObject({ url: `${base}opaco/a.webp`, framed: true });
+    expect(dueRank(records.get("vacio"), input({ brandId: "vacio" }), NOW, true)).toBe(1);
+    // La segunda vez sólo queda la que no se pudo bajar.
+    expect(await run()).toEqual({ reviewed: 0, reframed: 0, blank: 0, failed: 1 });
+    expect(saved).toHaveLength(3);
   });
 
   it("una marca que revienta queda en error y no corta la corrida; varias seguidas, sí", async () => {
