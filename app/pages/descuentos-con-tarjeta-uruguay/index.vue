@@ -2397,24 +2397,27 @@ const searchIndex = computed(() => {
   for (const it of rows)
     index.set(
       it.locationId,
-      searchHaystack([
-        it.brandName,
-        ...it.categories,
-        ...(it.keywords ?? []),
-        info?.[it.brandId]?.summary,
-        ...(info?.[it.brandId]?.tags ?? []),
-        ...it.banks.map(b => b.bankName),
-        it.brandOnly ? null : departmentOfPoint(it.lng, it.lat),
-        it.brandOnly ? null : placeSearchText(barrioOf.value?.(it.lng, it.lat)),
-        // «2x1», «20%»: lo que prometen los beneficios de TUS emisores en este local.
-        ...offerSearchTerms(
-          [
-            ...it.banks.flatMap(b => [b.creditDescription, b.debitDescription]),
-            ...offersOfMine(it).map(o => o.extra),
-          ],
-          offersOfMine(it).map(o => o.percentage)
-        ),
-      ])
+      searchHaystack(
+        [
+          it.brandName,
+          ...it.categories,
+          ...(it.keywords ?? []),
+          info?.[it.brandId]?.summary,
+          ...(info?.[it.brandId]?.tags ?? []),
+          ...it.banks.map(b => b.bankName),
+          it.brandOnly ? null : departmentOfPoint(it.lng, it.lat),
+          it.brandOnly ? null : placeSearchText(barrioOf.value?.(it.lng, it.lat)),
+          // «2x1», «20%»: lo que prometen los beneficios de TUS emisores en este local.
+          ...offerSearchTerms(
+            [
+              ...it.banks.flatMap(b => [b.creditDescription, b.debitDescription]),
+              ...offersOfMine(it).map(o => o.extra),
+            ],
+            offersOfMine(it).map(o => o.percentage)
+          ),
+        ],
+        it.brandName
+      )
     )
   return index
 })

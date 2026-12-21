@@ -123,6 +123,24 @@ describe('bankosSearch: lo que se compra encuentra el rubro que lo vende', () =>
     expect(find(['Mundo Mágico', 'Jugueterías', 'Centro'], 'juguetes pocitos')).toBe(false)
   })
 
+  it('una palabra corta no vale dentro de otra palabra, salvo en el nombre de la marca', () => {
+    const at = (fields: string[], name: string, query: string) =>
+      matchesSearch(searchHaystack(fields, name), searchTokens(query))
+    // «dona» encontraba 96 marcas por «Maldonado»; «ramen» las de Colonia del Sacramento.
+    expect(at(['Café de Playa', 'Restaurantes', 'Maldonado'], 'Café de Playa', 'dona')).toBe(false)
+    expect(at(['Las Liebres', 'Otros', 'Colonia del Sacramento'], 'Las Liebres', 'ramen')).toBe(
+      false
+    )
+    expect(at(['Lola', 'Cafeterías', 'Postres caseros'], 'Lola', 'tres')).toBe(false)
+    // Dentro del nombre de la marca sí: los nombres pegan palabras.
+    expect(at(['Chivipizza', 'Restaurantes'], 'Chivipizza', 'pizza')).toBe(true)
+    expect(at(['Farmashop', 'Farmacias'], 'Farmashop', 'shop')).toBe(true)
+    expect(at(['Ta-Ta', 'Mercados'], 'Ta-Ta', 'tata')).toBe(true)
+    // Al comienzo de una palabra, como siempre; y desde 6 letras también por dentro.
+    expect(at(['Farmacia San Roque', 'Farmacias'], 'Farmacia San Roque', 'farma')).toBe(true)
+    expect(at(['Minimercado Sol', 'Otros'], 'Minimercado Sol', 'mercado')).toBe(true)
+  })
+
   it('un dentista, una barbería o un «restoran» encuentran cómo se llaman los locales', () => {
     expect(find(['Odontología Central', 'Otros'], 'dentista')).toBe(true)
     expect(find(['Consultorio dental', 'Otros'], 'odontologo')).toBe(true)

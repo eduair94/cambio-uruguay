@@ -44,16 +44,27 @@ export interface SearchHaystack {
   text: string
   /** El mismo texto sin espacios: «tienda inglesa» → «tiendainglesa». */
   compact: string
+  /** El nombre de la marca sin espacios, donde una palabra corta vale también por dentro. */
+  name?: string
 }
 
-/** El texto buscable de un local a partir de sus campos (vacíos y repetidos no molestan). */
-export function searchHaystack(fields: ReadonlyArray<string | null | undefined>): SearchHaystack {
+/**
+ * El texto buscable de un local a partir de sus campos (vacíos y repetidos no molestan). `name` es
+ * el nombre de la marca: los nombres pegan palabras («Chivipizza», «Farmashop», «DelCampo») y ahí
+ * una palabra corta se busca también por dentro (ver `matchesToken`).
+ */
+export function searchHaystack(
+  fields: ReadonlyArray<string | null | undefined>,
+  name?: string | null
+): SearchHaystack {
   const text = fields
     .filter((f): f is string => typeof f === 'string' && f.length > 0)
     .map(foldSearchText)
     .filter(Boolean)
     .join(' ')
-  return { text, compact: text.replace(/ /g, '') }
+  const hay: SearchHaystack = { text, compact: text.replace(/ /g, '') }
+  if (name != null) hay.name = foldSearchText(name).replace(/ /g, '')
+  return hay
 }
 
 /** «20 %», «20%» y «20 por ciento» → «20pct»; «2 x 1» → «2x1». Antes de plegar: el signo se pierde. */
@@ -355,11 +366,24 @@ function singularOf(token: string): string | null {
   return /[^aeiou]es$/.test(token) ? token.slice(0, -2) : token.slice(0, -1)
 }
 
+/**
+ * Una palabra de hasta 5 letras vale al comienzo de una palabra del texto o dentro del nombre de la
+ * marca, no dentro de cualquier palabra: «dona» encontraba 96 marcas por «Maldonado», «ramen» 7
+ * por «Colonia del Sacramento», «tres» las que venden «postres», «uber» a «L'Auberge» y «mate» a
+ * «Cinemateca» (21/12/2026). Dentro del nombre sigue valiendo: «pizza» encuentra «Chivipizza» y
+ * «shop» a «Farmashop». Desde 6 letras una coincidencia por dentro ya casi nunca es casual.
+ */
+const MID_WORD_MIN = 6
+
 function matchesToken(hay: SearchHaystack, token: string): boolean {
   // «20pct» es una palabra entera: si no, «20%» encontraría también los «120 %».
   if (/^\d+pct$/.test(token)) return ` ${hay.text} `.includes(` ${token} `)
-  if (token.length <= SHORT_TOKEN)
-    return hay.text.startsWith(token) || hay.text.includes(` ${token}`)
+  const atWordStart = hay.text.startsWith(token) || hay.text.includes(` ${token}`)
+  if (token.length <= SHORT_TOKEN) return atWordStart
+  if (token.length < MID_WORD_MIN) {
+    // Sin nombre aparte (un llamador viejo), el texto entero pegado como antes.
+    return atWordStart || (hay.name ?? hay.compact).includes(token)
+  }
   return hay.text.includes(token) || hay.compact.includes(token)
 }
 
