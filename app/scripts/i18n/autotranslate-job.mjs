@@ -38,9 +38,8 @@ import { CURRENCY_SIGNS, PROTECTED_ACRONYMS, createTranslator } from './lib/mach
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 if (existsSync(resolve(APP, '.env'))) process.loadEnvFile(resolve(APP, '.env'))
 const jiti = createJiti(import.meta.url, { alias: { '~': APP, '@': APP } })
-const { AUTO_TRANSLATE_LOCALES, AUTO_TRANSLATE_THRESHOLD, isEmbargoed } = await jiti.import(
-  resolve(APP, 'utils/autoTranslate.ts')
-)
+const { AUTO_TRANSLATE_LOCALES, AUTO_TRANSLATE_THRESHOLD, isCoreLocalesOnly, isEmbargoed } =
+  await jiti.import(resolve(APP, 'utils/autoTranslate.ts'))
 const { EXTRA_LOCALES } = await jiti.import(resolve(APP, 'utils/locales.ts'))
 const { CASAS_REPUTATION } = await jiti.import(resolve(APP, 'utils/casasDirectory.ts'))
 
@@ -228,7 +227,7 @@ async function main() {
         .sort({ tier: 1, at: 1 })
         .toArray()
     ).sort((a, b) => reserved(a._id) - reserved(b._id))
-    const groups = translationGroups(pages, path => reserved(path) === 1)
+    const groups = translationGroups(pages, path => reserved(path) === 1, isCoreLocalesOnly)
     const wantedCount = groups.reduce((sum, group) => sum + group.hashes.length, 0)
     const translator = createTranslator({
       protectedTerms: [

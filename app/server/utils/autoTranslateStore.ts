@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import mongoose from 'mongoose'
-import { AUTO_TRANSLATE_THRESHOLD } from '../../utils/autoTranslate'
+import { AUTO_TRANSLATE_THRESHOLD, servedTranslations } from '../../utils/autoTranslate'
 import { connectDb } from './db'
 
 /**
@@ -147,12 +147,19 @@ export async function pageCoverage(path: string): Promise<Record<string, number>
   return coverage
 }
 
-/** Locales in which the page is translated enough to stand on its own. */
+/**
+ * Locales in which the page is translated enough to stand on its own, and served in
+ * (`servedTranslations`: a family kept to English and Portuguese drops the other locales here, so
+ * the redirect, the language menu, the client lookup and the sitemap all agree).
+ */
 export async function translatedLocales(path: string): Promise<string[]> {
   const coverage = await pageCoverage(path)
-  return Object.entries(coverage)
-    .filter(([, share]) => share >= AUTO_TRANSLATE_THRESHOLD)
-    .map(([locale]) => locale)
+  return servedTranslations(
+    path,
+    Object.entries(coverage)
+      .filter(([, share]) => share >= AUTO_TRANSLATE_THRESHOLD)
+      .map(([locale]) => locale)
+  )
 }
 
 let allPagesCache: { pages: Map<string, string[]>; at: number } | null = null
@@ -186,9 +193,12 @@ export async function allTranslatedPages(): Promise<Map<string, string[]>> {
   }
   const out = new Map<string, string[]>()
   for (const row of rows) {
-    const locales = Object.entries(row.cov ?? {})
-      .filter(([, share]) => share >= AUTO_TRANSLATE_THRESHOLD)
-      .map(([locale]) => locale)
+    const locales = servedTranslations(
+      row._id,
+      Object.entries(row.cov ?? {})
+        .filter(([, share]) => share >= AUTO_TRANSLATE_THRESHOLD)
+        .map(([locale]) => locale)
+    )
     if (locales.length) out.set(row._id, locales)
   }
   if (!local) allPagesCache = { pages: out, at: Date.now() }

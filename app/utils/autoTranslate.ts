@@ -102,6 +102,41 @@ export function isCanonicalTranslation(locale: string, state: PageTranslationSta
   )
 }
 
+/**
+ * Page families served translated only in English and Portuguese: in the 36 extra locales their
+ * URL redirects to the Spanish page (`untranslatedRedirect`), the language menu does not offer
+ * them and the translation job does not pay to translate them.
+ *
+ * WHY (2026-12-21). The page of one branch of a store with card discounts
+ * (`/descuentos-con-tarjeta-uruguay/local/<id>`, ~5.000 of them) is a template around the
+ * store's data, so once the template was translated the job carried 1.078 of them over 90 % in
+ * all 38 locales — 41.000 URLs, every one a full SSR (~1,5 s on the origin) of a page whose
+ * canonical is the Spanish one. Crawlers walked them through the language menu: 60 seconds of
+ * origin traffic held 481 requests for these pages in an extra locale, 30 % of everything the
+ * app served, with the four workers at ~140 % CPU each. The discounts are for cards of Uruguayan
+ * banks, so a reader of a Japanese or Arabic version is not a reader we lose. Portuguese is
+ * canonical of itself (`CANONICAL_TRANSLATION_LOCALES`) and English always answered, so both
+ * stay exactly as they were.
+ */
+const CORE_LOCALES_ONLY: readonly RegExp[] = Object.freeze([
+  /^\/descuentos-con-tarjeta-uruguay\/local\//,
+])
+
+/** Whether the page is served translated only in English and Portuguese. */
+export function isCoreLocalesOnly(path: string): boolean {
+  return CORE_LOCALES_ONLY.some(pattern => pattern.test(path))
+}
+
+/**
+ * The translated locales a page is SERVED in: `translated` (from the translation memory) minus
+ * the extra locales of a `CORE_LOCALES_ONLY` family.
+ */
+export function servedTranslations(path: string, translated: readonly string[]): string[] {
+  return isCoreLocalesOnly(path)
+    ? translated.filter(locale => !EXTRA_LOCALE_CODES.includes(locale))
+    : [...translated]
+}
+
 export function isAutoTranslateLocale(code: string | null | undefined): boolean {
   return !!code && AUTO_TRANSLATE_LOCALES.includes(code)
 }

@@ -52,20 +52,38 @@ export function embargoRoutes(experiments, today = new Date()) {
   return [...routes]
 }
 
+/** Suffix of a group key whose pages are served translated only in `FIRST_LOCALES`. */
+const CORE_ONLY = ':core'
+
+/** Whether a group (from `translationGroups`) is translated only into `FIRST_LOCALES`. */
+export function isCoreOnlyGroup(group) {
+  return group.key.endsWith(CORE_ONLY)
+}
+
 /**
  * The job's translation order: one group per family (reserved pages after every family, since
  * they cannot be announced before their window closes), each with the hashes it is the first to
  * need. `pages` come sorted by priority; a hash shared by several families goes to the first.
  *
+ * Pages that are served translated only in English and Portuguese (`isCoreOnly`, from
+ * utils/autoTranslate.ts `isCoreLocalesOnly`) form groups of their own and are read after every
+ * other page: a template segment they share with a page served in all 38 locales stays in that
+ * page's group, so it is still translated everywhere and that page keeps its coverage.
+ *
  * @param {Array<{ _id: string, tier?: number, segs?: Array<[string, number]> }>} pages
  * @param {(path: string) => boolean} isReserved
+ * @param {(path: string) => boolean} [isCoreOnly]
  * @returns {Array<{ key: string, hashes: string[] }>} groups in translation order
  */
-export function translationGroups(pages, isReserved) {
+export function translationGroups(pages, isReserved, isCoreOnly = () => false) {
   const groups = new Map()
   const seen = new Set()
-  for (const page of pages) {
-    const key = `${isReserved(page._id) ? 1 : 0}:${page.tier ?? 9}`
+  const ordered = [
+    ...pages.filter(page => !isCoreOnly(page._id)),
+    ...pages.filter(page => isCoreOnly(page._id)),
+  ]
+  for (const page of ordered) {
+    const key = `${isReserved(page._id) ? 1 : 0}:${page.tier ?? 9}${isCoreOnly(page._id) ? CORE_ONLY : ''}`
     if (!groups.has(key)) groups.set(key, [])
     const hashes = groups.get(key)
     for (const [hash] of page.segs ?? []) {
@@ -79,7 +97,11 @@ export function translationGroups(pages, isReserved) {
     .sort((a, b) => {
       const [reservedA, tierA] = a.key.split(':').map(Number)
       const [reservedB, tierB] = b.key.split(':').map(Number)
-      return reservedA - reservedB || tierA - tierB
+      return (
+        reservedA - reservedB ||
+        tierA - tierB ||
+        Number(isCoreOnlyGroup(a)) - Number(isCoreOnlyGroup(b))
+      )
     })
 }
 
@@ -117,6 +139,8 @@ export function translationOrder(groups, locales) {
   const rest = locales.filter(locale => !FIRST_LOCALES.includes(locale))
   return [
     ...first.flatMap(locale => groups.map(group => ({ group, locale }))),
-    ...groups.flatMap(group => rest.map(locale => ({ group, locale }))),
+    ...groups.flatMap(group =>
+      isCoreOnlyGroup(group) ? [] : rest.map(locale => ({ group, locale }))
+    ),
   ]
 }
