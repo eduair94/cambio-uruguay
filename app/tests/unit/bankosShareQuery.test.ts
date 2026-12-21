@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { BANKOS_CARDS } from '../../utils/bankos'
 import {
+  bankosBankIdsFromParam,
   bankosExtrasFromQuery,
   bankosExtrasToQuery,
   bankosFiltersFromQuery,
@@ -96,5 +97,23 @@ describe('bankos share query: tarjetas y zona', () => {
     ).toBe(
       '/descuentos-con-tarjeta-uruguay?hoy=1&q=grido&tarjetas=itau_debit&zona=-34.92%2C-56.17%2C-34.90%2C-56.15'
     )
+  })
+})
+
+describe('the `banco` entry link', () => {
+  it('reads one bank, several, names with accents and spacing', () => {
+    expect(bankosBankIdsFromParam('itau')).toEqual(['itau'])
+    expect(bankosBankIdsFromParam('itau,oca')).toEqual(['itau', 'oca'])
+    expect(bankosBankIdsFromParam('Itaú, OCA ,itau')).toEqual(['itau', 'oca'])
+    expect(bankosBankIdsFromParam('club el país')).toEqual(['clubelpais'])
+    expect(bankosBankIdsFromParam('Mercado-Pago')).toEqual(['mercadopago'])
+    expect(bankosBankIdsFromParam(['brou', 'itau'])).toEqual(['brou'])
+  })
+
+  it('ignores what is not a bank of the map', () => {
+    expect(bankosBankIdsFromParam('noexiste')).toEqual([])
+    expect(bankosBankIdsFromParam('')).toEqual([])
+    expect(bankosBankIdsFromParam(undefined)).toEqual([])
+    expect(bankosBankIdsFromParam('itau,<script>')).toEqual(['itau'])
   })
 })
