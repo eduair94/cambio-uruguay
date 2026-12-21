@@ -145,6 +145,22 @@ const TRANSLATED_ADVERTS_ALLOW = [
   '/*/autos-usados-uruguay/hasta-',
   '/__og-image__/image/*autos-usados-uruguay/',
 ]
+// Los rastreadores de IA. Un grupo propio NO hereda el disallow general: el teléfono del vendedor de
+// un auto y el del anunciante de una vivienda van repetidos acá, o quedan habilitados a pedirlos.
+const AI_CRAWLER_RULES = {
+  allow: ['/', ...TRANSLATED_ADVERTS_ALLOW, ...API_OPEN],
+  disallow: [
+    '/admin/',
+    '/*/admin/',
+    '/server/',
+    '/*/server/',
+    '/api/cars/contact/',
+    '/api/property-contact/',
+    ...TRANSLATED_ADVERTS_DISALLOW,
+    ...TRANSLATED_FILTERS_DISALLOW,
+    ...API_DISALLOW,
+  ],
+}
 
 // The cookie banner travels in the edge-cached HTML of every visitor (first-visit variant, in the
 // flow: see the `routeRules` comment). A visitor who already decided used to see it until
@@ -1583,7 +1599,6 @@ export default defineNuxtConfig({
           'GPTBot',
           'OAI-SearchBot',
           'ChatGPT-User',
-          'ClaudeBot',
           'Claude-User',
           'anthropic-ai',
           'PerplexityBot',
@@ -1593,21 +1608,7 @@ export default defineNuxtConfig({
           'Amazonbot',
           'cohere-ai',
         ],
-        allow: ['/', ...TRANSLATED_ADVERTS_ALLOW, ...API_OPEN],
-        // Un grupo propio NO hereda el disallow general: el teléfono del vendedor de un auto y el
-        // del anunciante de una vivienda van repetidos acá, o los rastreadores de IA quedan
-        // habilitados a pedirlos.
-        disallow: [
-          '/admin/',
-          '/*/admin/',
-          '/server/',
-          '/*/server/',
-          '/api/cars/contact/',
-          '/api/property-contact/',
-          ...TRANSLATED_ADVERTS_DISALLOW,
-          ...TRANSLATED_FILTERS_DISALLOW,
-          ...API_DISALLOW,
-        ],
+        ...AI_CRAWLER_RULES,
       },
       {
         // The two search engines that render pages: the general rules WITHOUT the API block (see
@@ -1618,6 +1619,9 @@ export default defineNuxtConfig({
         allow: ['/', ...TRANSLATED_ADVERTS_ALLOW],
         disallow: SITE_DISALLOW,
       },
+      // ClaudeBot, con las mismas reglas que los demás rastreadores de IA y en grupo propio para que
+      // su `Crawl-delay` (server/utils/robotsCrawlDelay.ts) no alcance a los otros.
+      { userAgent: ['ClaudeBot'], ...AI_CRAWLER_RULES },
     ],
     // El índice, no /sitemap.xml.
     //
