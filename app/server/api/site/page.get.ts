@@ -4,7 +4,7 @@ import {
   normalizeSitePath,
   readSitePage,
   siteContentIndex,
-  siteLocaleFallback,
+  siteReadCandidates,
 } from '../../utils/siteContent'
 import { SITE_ORIGIN } from '../../utils/siteNavIndex'
 
@@ -20,9 +20,11 @@ export default defineEventHandler(async event => {
   } catch {
     throw createError({ statusCode: 503, statusMessage: 'El índice del sitio no está disponible' })
   }
-  const fallback = siteLocaleFallback(path)
-  const page =
-    readSitePage(index, path, offset) ?? (fallback ? readSitePage(index, fallback, offset) : null)
+  let page = null
+  for (const candidate of siteReadCandidates(path)) {
+    page = readSitePage(index, candidate, offset)
+    if (page) break
+  }
   if (!page) throw createError({ statusCode: 404, statusMessage: 'Página no indexada' })
 
   setResponseHeader(event, 'cache-control', 'public, max-age=600, s-maxage=3600')
