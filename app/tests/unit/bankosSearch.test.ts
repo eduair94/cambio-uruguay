@@ -98,6 +98,17 @@ describe('bankosSearch: lo que se compra encuentra el rubro que lo vende', () =>
     expect(find(['ANCAP Rivera', 'Vehículos', 'combustible'], 'nafta')).toBe(true)
   })
 
+  it('«super», electrodomésticos y consolas encuentran su rubro (medido el 21/12/2026)', () => {
+    expect(find(['Tienda Inglesa', 'Mercados'], 'super')).toBe(true)
+    expect(find(['Tienda Inglesa', 'Mercados'], 'supers')).toBe(true)
+    expect(find(['Nicolini', 'Hogar', 'Electrodomésticos'], 'heladera')).toBe(true)
+    expect(find(['Electro Bazar', 'Hogar', 'electrodomésticos'], 'tv')).toBe(true)
+    expect(find(['IPlace', 'Tecnología'], 'iphone')).toBe(true)
+    expect(find(['On Gamer Technology', 'Tecnología'], 'playstation')).toBe(true)
+    // Un local de Hogar sin electrodomésticos no vende heladeras.
+    expect(find(['Casa Deco', 'Hogar'], 'heladera')).toBe(false)
+  })
+
   it('el nombre sigue mandando, y un sinónimo no abre todo', () => {
     expect(find(['Café Brasilero', 'Restaurantes'], 'cafe')).toBe(true)
     expect(find(['San Roque', 'Farmacias'], 'juguetes')).toBe(false)
@@ -110,7 +121,13 @@ describe('bankosSearch: lo que se compra encuentra el rubro que lo vende', () =>
 
   it('cada sinónimo apunta a un rubro que existe (o a una palabra que el catálogo usa)', () => {
     const rubros = BANKOS_CATEGORY_PAGES.map(p => foldSearchText(p.category))
-    const keywordsOnly = new Set(['calzado', 'zapateria', 'nafta', 'combustible'])
+    const keywordsOnly = new Set([
+      'calzado',
+      'zapateria',
+      'nafta',
+      'combustible',
+      'electrodomesticos',
+    ])
     for (const [word, also] of SEARCH_SYNONYMS) {
       expect(word, word).toBe(foldSearchText(word))
       for (const term of also) {

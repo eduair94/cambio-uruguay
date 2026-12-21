@@ -22,6 +22,11 @@
 // «gimnasio» daban 0 con todas las tarjetas, con rubros Jugueterías, Farmacias, Moda, Tecnología,
 // Mascotas, Vehículos y Deporte en el mapa; «helado» traía 25 locales de 240 heladerías y «café»
 // 32 de 218 cafeterías. `SEARCH_SYNONYMS` le suma a esas palabras el rubro que las vende.
+//
+// Tercera pasada (21/12/2026, 7.270 locales con todas las tarjetas): «super», como se dice el
+// supermercado en Uruguay, traía 227 donde «supermercado» trae los ~980 de Mercados; «heladera»,
+// «tv» y «lavarropas» daban 0 con 11 marcas que dicen «electrodomésticos»; «iphone» y
+// «playstation» daban 0 con iPlace, Mundo Mac y On Gamer en Tecnología.
 
 /** Minúscula, sin tildes, sin apóstrofos y con cualquier otro signo como espacio. */
 export function foldSearchText(text: string): string {
@@ -198,8 +203,33 @@ const SYNONYM_GROUPS: ReadonlyArray<readonly [readonly string[], readonly string
   ],
   [['ropa'], ['moda']],
   [
-    ['celular', 'celulares', 'telefono', 'computadora', 'computadoras', 'notebook', 'electronica'],
+    [
+      'celular',
+      'celulares',
+      'telefono',
+      'computadora',
+      'computadoras',
+      'notebook',
+      'electronica',
+      'iphone',
+      'playstation',
+      'consola',
+      'videojuegos',
+    ],
     ['tecnologia'],
+  ],
+  [
+    [
+      'heladera',
+      'heladeras',
+      'lavarropas',
+      'televisor',
+      'televisores',
+      'tv',
+      'microondas',
+      'electrodomestico',
+    ],
+    ['electrodomesticos'],
   ],
   [['perro', 'perros', 'gato', 'gatos', 'mascota', 'veterinaria', 'veterinarias'], ['mascota']],
   [['taller', 'mecanico', 'neumatico', 'neumaticos', 'gomeria', 'repuestos'], ['vehiculo']],
@@ -212,7 +242,7 @@ const SYNONYM_GROUPS: ReadonlyArray<readonly [readonly string[], readonly string
   [['helado', 'helados'], ['heladeria']],
   [['cafe'], ['cafeteria']],
   [['libro', 'libros'], ['libreria']],
-  [['supermercado', 'supermercados', 'almacen'], ['mercado']],
+  [['supermercado', 'supermercados', 'super', 'supers', 'almacen'], ['mercado']],
   [['hotel', 'hoteles', 'pasaje', 'pasajes', 'turismo'], ['viaje']],
 ]
 
