@@ -33,6 +33,16 @@ describe("classes/gemini", () => {
     expect(geminiConfigured()).toBe(true);
   });
 
+  it("strips additionalProperties from the schema at every level: Gemini answers 400 to it", async () => {
+    post.mockResolvedValue({ data: { candidates: [{ content: { parts: [{ text: '{"match":1}' }] } }] } });
+    const item = { type: "object", additionalProperties: false, properties: { a: { type: "string" } } };
+    const schema = { type: "object", additionalProperties: false, required: ["match"], properties: { match: { type: "integer" }, list: { type: "array", items: item } } };
+    expect(await askJSON("x", schema)).toEqual({ match: 1 });
+    const sent = (post.mock.calls[0]![1] as any).generationConfig.responseSchema;
+    expect(JSON.stringify(sent)).not.toContain("additionalProperties");
+    expect(sent).toMatchObject({ required: ["match"], properties: { match: { type: "integer" }, list: { items: { properties: { a: { type: "string" } } } } } });
+  });
+
   it("returns the text, the RESOLVED source uris, and the raw chunks/supports", async () => {
     post.mockResolvedValue(
       reply("hola", [{ web: { uri: "https://vertexaisearch.cloud.google.com/grounding-api-redirect/A", title: "bcu.gub.uy" } }])

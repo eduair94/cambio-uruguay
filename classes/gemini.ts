@@ -351,6 +351,21 @@ export async function askWithImage(
 }
 
 /**
+ * Gemini answers 400 to a schema that carries `additionalProperties`, which Claude's structured
+ * outputs need (`toClaudeSchema` adds it by itself). A schema written with it worked with Claude and
+ * broke only on the fallback, when it was needed (2026-12-21).
+ */
+export function toGeminiSchema(schema: unknown): unknown {
+  if (Array.isArray(schema)) return schema.map(toGeminiSchema);
+  if (!schema || typeof schema !== "object") return schema;
+  return Object.fromEntries(
+    Object.entries(schema)
+      .filter(([key]) => key !== "additionalProperties")
+      .map(([key, value]) => [key, toGeminiSchema(value)])
+  );
+}
+
+/**
  * One NON-grounded question about SEVERAL images whose answer must be JSON matching `schema`.
  *
  * {@link askWithImage} plus {@link askJSON}: the used-car directory asks it whether an advert's own
@@ -389,7 +404,7 @@ export async function askJSONWithImages<T>(
           temperature: opts.temperature ?? 0.1,
           maxOutputTokens: opts.maxOutputTokens ?? 2048,
           responseMimeType: "application/json",
-          responseSchema: schema,
+          responseSchema: toGeminiSchema(schema),
         },
       },
       opts.timeoutMs ?? 90000,
@@ -553,7 +568,7 @@ export async function askJSON<T>(
           temperature: opts.temperature ?? 0.1,
           maxOutputTokens: opts.maxOutputTokens ?? 32768,
           responseMimeType: "application/json",
-          responseSchema: schema,
+          responseSchema: toGeminiSchema(schema),
         },
       },
       opts.timeoutMs ?? 120000,
