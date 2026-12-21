@@ -4,8 +4,8 @@
   Renders `MOVILIDAD_NORMATIVA` (app/utils/movilidadNormativa.ts, Task 4) exactly as that file
   states it: never a general "es legal"/"es ilegal" verdict, a rule is `null` when the norm it comes
   from does not say it, and "sin-norma-encontrada" reads as "we did not find one", never as "there
-  is none". The 14 departments with nothing to cite are listed once, by name, instead of repeating
-  the same explanatory sentence fourteen times — the identical text lives once in `NOTA_SIN_NORMA`
+  is none". The departments with nothing to cite are listed once, by name, instead of repeating
+  the same explanatory sentence a dozen times — the identical text lives once in `NOTA_SIN_NORMA`
   and this component quotes it once too.
 
   No own `<h2>`: both pages wrap this inside their own `<section>` with its own heading, so the
@@ -81,13 +81,18 @@
       propia para citar.
     </p>
 
-    <p class="normativa-revisado">Tabla revisada el {{ revisadoEl }}.</p>
+    <p class="normativa-revisado">
+      Tabla revisada entera el {{ revisadoEl }}; {{ actualizadosLabel }} y la nota sobre la
+      ordenanza común, actualizados el {{ actualizadoEl }}.
+    </p>
   </div>
 </template>
 
 <script setup lang="ts">
 import {
   MOVILIDAD_NORMATIVA,
+  MOVILIDAD_NORMATIVA_ACTUALIZADA,
+  MOVILIDAD_NORMATIVA_ACTUALIZADOS,
   MOVILIDAD_NORMATIVA_NOTA_NACIONAL,
   MOVILIDAD_NORMATIVA_REVISADA,
   type MovilidadNormativaDepartamento,
@@ -101,9 +106,9 @@ const ESTADO_LABEL: Record<MovilidadNormativaEstado, string> = {
   'sin-norma-encontrada': 'Sin norma encontrada',
 }
 
-// El matiz del estado viaja EN EL BADGE, no sólo en la nota: San José tiene un decreto promulgado
-// cuya fecha de entrada en vigencia no confirma ninguna fuente oficial, y un lector que barre los
-// badges leería "Vigente" a secas como "rige hoy". El texto sale del dato (`estadoDetalle`), nunca
+// El matiz del estado viaja EN EL BADGE, no sólo en la nota: Florida y Maldonado tienen el decreto
+// vigente pero no encontramos publicado el trámite de su registro, y un lector que barre los badges
+// leería "Vigente" a secas como "todo rige hoy". El texto sale del dato (`estadoDetalle`), nunca
 // de una condición escrita acá sobre el nombre del departamento.
 const estadoLabel = (fila: MovilidadNormativaDepartamento): string =>
   fila.estadoDetalle
@@ -117,6 +122,10 @@ const sinNorma = computed(() =>
   MOVILIDAD_NORMATIVA.filter(fila => fila.estado === 'sin-norma-encontrada')
 )
 const revisadoEl = movilidadLongDate(MOVILIDAD_NORMATIVA_REVISADA)
+const actualizadoEl = movilidadLongDate(MOVILIDAD_NORMATIVA_ACTUALIZADA)
+const actualizadosLabel = new Intl.ListFormat('es', { type: 'conjunction' }).format(
+  MOVILIDAD_NORMATIVA_ACTUALIZADOS
+)
 </script>
 
 <style scoped>

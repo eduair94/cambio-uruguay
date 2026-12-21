@@ -1,12 +1,14 @@
 // The point of this suite is that the normativa table never says more than the source does: a
-// `vigente` row always carries a source, a `sin-norma-encontrada` row never carries a rule, San
-// José never gets an entry-into-force date nobody published, and the page never slips into a
-// verdict ("es ilegal" / "está prohibido usar" as a blanket statement).
+// `vigente` row always carries a source, a `sin-norma-encontrada` row never carries a rule, no row
+// gets an entry-into-force date nobody published, and the page never slips into a verdict ("es
+// ilegal" / "está prohibido usar" as a blanket statement).
 
 import { describe, expect, it } from 'vitest'
 
 import {
   MOVILIDAD_NORMATIVA,
+  MOVILIDAD_NORMATIVA_ACTUALIZADA,
+  MOVILIDAD_NORMATIVA_ACTUALIZADOS,
   MOVILIDAD_NORMATIVA_NOTA_NACIONAL,
   MOVILIDAD_NORMATIVA_REVISADA,
   movilidadNormativaDe,
@@ -55,6 +57,20 @@ describe('MOVILIDAD_NORMATIVA — forma de la tabla', () => {
     expect(MOVILIDAD_NORMATIVA_REVISADA).toBe('2026-09-17')
     expect(movilidadResumenNormativa().revisado).toBe(MOVILIDAD_NORMATIVA_REVISADA)
   })
+
+  // La relectura parcial no puede pasar por revisión completa: sólo nombra filas que existen, y
+  // toda fuente de esas filas es de esa relectura o anterior.
+  it('la actualización parcial nombra filas reales y es posterior a la revisión completa', () => {
+    expect(MOVILIDAD_NORMATIVA_ACTUALIZADA > MOVILIDAD_NORMATIVA_REVISADA).toBe(true)
+    expect(MOVILIDAD_NORMATIVA_ACTUALIZADOS.length).toBeGreaterThan(0)
+    for (const nombre of MOVILIDAD_NORMATIVA_ACTUALIZADOS) {
+      const fila = movilidadNormativaDe(nombre)
+      expect(fila?.departamento).toBe(nombre)
+      for (const fuente of fila?.fuentes ?? []) {
+        expect(fuente.fecha <= MOVILIDAD_NORMATIVA_ACTUALIZADA).toBe(true)
+      }
+    }
+  })
 })
 
 describe('ninguna fila vigente sin fuente', () => {
@@ -72,19 +88,19 @@ describe('ninguna fila vigente sin fuente', () => {
     }
   })
 
-  it('Montevideo y San José son las únicas filas vigentes', () => {
+  it('Florida, Maldonado, Montevideo y San José son las únicas filas vigentes', () => {
     const vigentes = MOVILIDAD_NORMATIVA.filter(d => d.estado === 'vigente').map(
       d => d.departamento
     )
-    expect(vigentes.sort()).toEqual(['Montevideo', 'San José'])
+    expect(vigentes.sort()).toEqual(['Florida', 'Maldonado', 'Montevideo', 'San José'])
   })
 })
 
 describe('ninguna regla no nula en una fila sin-norma-encontrada', () => {
   it('reglas todas en null y sin norma citada', () => {
     const sinNorma = MOVILIDAD_NORMATIVA.filter(d => d.estado === 'sin-norma-encontrada')
-    // Los 19 menos Montevideo, San José, Durazno, Maldonado y Canelones.
-    expect(sinNorma).toHaveLength(14)
+    // Los 19 menos Florida, Maldonado, Montevideo, San José, Durazno y Canelones.
+    expect(sinNorma).toHaveLength(13)
     for (const fila of sinNorma) {
       expect(fila.norma).toBeNull()
       expect(Object.values(fila.reglas).every(value => value === null)).toBe(true)
@@ -93,7 +109,7 @@ describe('ninguna regla no nula en una fila sin-norma-encontrada', () => {
 
   it('en-estudio tampoco declara reglas: no hay decreto de dónde sacarlas', () => {
     const enEstudio = MOVILIDAD_NORMATIVA.filter(d => d.estado === 'en-estudio')
-    expect(enEstudio.map(d => d.departamento).sort()).toEqual(['Canelones', 'Durazno', 'Maldonado'])
+    expect(enEstudio.map(d => d.departamento).sort()).toEqual(['Canelones', 'Durazno'])
     for (const fila of enEstudio) {
       expect(fila.norma).toBeNull()
       expect(Object.values(fila.reglas).every(value => value === null)).toBe(true)
@@ -103,34 +119,41 @@ describe('ninguna regla no nula en una fila sin-norma-encontrada', () => {
   })
 })
 
-describe('San José — sin fecha de vigencia', () => {
-  it('no afirma una fecha de inicio de vigencia en ningún campo (sólo las fechas de fuente)', () => {
-    const sanJose = movilidadNormativaDe('San José')
-    expect(sanJose).not.toBeNull()
-    // Las únicas fechas ISO permitidas son las de `fuentes[].fecha` (cuándo se leyó/publicó la
-    // nota), nunca una fecha en `norma` o `nota` presentada como el día en que el decreto empieza
-    // a regir.
-    expect(sanJose?.norma ?? '').not.toMatch(/\d{4}-\d{2}-\d{2}/)
-    const nota = sanJose?.nota ?? ''
-    expect(nota).not.toMatch(/\d{4}-\d{2}-\d{2}/)
-    expect(nota).not.toMatch(/rige desde/i)
-    expect(nota).not.toMatch(/vigente desde/i)
-    expect(nota).not.toMatch(/entra en vigen/i)
-    expect(nota).not.toMatch(/entró en vigen/i)
+describe('ninguna fecha de vigencia que la fuente no publique', () => {
+  it('ninguna fila vigente afirma desde cuándo rige (sólo las fechas de fuente)', () => {
+    for (const fila of MOVILIDAD_NORMATIVA.filter(d => d.estado === 'vigente')) {
+      // Las únicas fechas ISO permitidas son las de `fuentes[].fecha` (cuándo se leyó/publicó la
+      // fuente), nunca una fecha en `norma` o `nota` presentada como el día en que empieza a regir.
+      expect(fila.norma ?? '').not.toMatch(/\d{4}-\d{2}-\d{2}/)
+      const nota = fila.nota ?? ''
+      expect(nota).not.toMatch(/\d{4}-\d{2}-\d{2}/)
+      expect(nota).not.toMatch(/rige desde/i)
+      expect(nota).not.toMatch(/vigente desde/i)
+      expect(nota).not.toMatch(/entra en vigen/i)
+      expect(nota).not.toMatch(/entró en vigen/i)
+    }
   })
 
-  it('sí registra que la fecha de vigencia no está confirmada', () => {
-    const sanJose = movilidadNormativaDe('San José')
-    expect(sanJose?.nota ?? '').toMatch(/no está confirmada/i)
-  })
-
-  // La revisión final de la rama marcó que el matiz vivía SÓLO en la nota: quien barre los badges
-  // lee "Vigente" a secas como "rige hoy". El matiz es un dato de la fila (`estadoDetalle`), que el
+  // Quien barre los badges lee "Vigente" a secas como "todo rige hoy". Donde el decreto existe pero
+  // no encontramos publicado el trámite de su registro, el matiz es un dato de la fila (`estadoDetalle`), que el
   // componente pega al badge, y no una condición escrita sobre el nombre del departamento.
-  it('el matiz del badge es un dato de la fila, y sólo San José lo lleva', () => {
-    expect(movilidadNormativaDe('San José')?.estadoDetalle).toMatch(/sin confirmar/i)
+  it('Florida y Maldonado llevan el matiz del trámite de registro no encontrado, y nadie más', () => {
     const conDetalle = MOVILIDAD_NORMATIVA.filter(fila => fila.estadoDetalle != null)
-    expect(conDetalle.map(fila => fila.departamento)).toEqual(['San José'])
+    expect(conDetalle.map(fila => fila.departamento)).toEqual(['Florida', 'Maldonado'])
+    for (const fila of conDetalle) expect(fila.estadoDetalle).toMatch(/no encontrado/i)
+  })
+
+  it('San José dice qué papeles pide el registro, y que la factura no está entre ellos', () => {
+    const sanJose = movilidadNormativaDe('San José')
+    expect(sanJose?.reglas.registro ?? '').toMatch(/cédula/i)
+    expect(sanJose?.reglas.registro ?? '').toMatch(/seguro/i)
+    expect(sanJose?.nota ?? '').toMatch(/factura/i)
+    expect(sanJose?.nota ?? '').toMatch(/no prueba la propiedad/i)
+  })
+
+  it('la nota nacional dice que la ordenanza común rige sólo donde la Junta la adopta', () => {
+    expect(MOVILIDAD_NORMATIVA_NOTA_NACIONAL).toMatch(/Congreso de Intendentes/)
+    expect(MOVILIDAD_NORMATIVA_NOTA_NACIONAL).toMatch(/Junta Departamental la adopta/)
   })
 })
 
@@ -184,9 +207,9 @@ describe('movilidadResumenNormativa', () => {
   it('cuenta los 19 departamentos en sus tres estados', () => {
     const resumen = movilidadResumenNormativa()
     expect(resumen.total).toBe(19)
-    expect(resumen.vigente).toBe(2)
-    expect(resumen.enEstudio).toBe(3)
-    expect(resumen.sinNormaEncontrada).toBe(14)
+    expect(resumen.vigente).toBe(4)
+    expect(resumen.enEstudio).toBe(2)
+    expect(resumen.sinNormaEncontrada).toBe(13)
     expect(resumen.vigente + resumen.enEstudio + resumen.sinNormaEncontrada).toBe(resumen.total)
   })
 })

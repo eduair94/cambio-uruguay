@@ -269,7 +269,7 @@
         {{ Math.round(MONOPATIN_CHARGER_LOSS * 100) }} % que se pierde en el cargador.
         <template v-if="specStats!.withSpeed">
           {{ fmt(specStats!.over25) }} de los {{ fmt(specStats!.withSpeed) }} que declaran su
-          velocidad pasan los 25 km/h, el máximo para circular en Montevideo y en San José.
+          velocidad pasan los 25 km/h, el máximo para circular en los departamentos que lo regulan.
         </template>
       </p>
     </section>
@@ -332,9 +332,10 @@
           declare protección IP (IPX4 o más).
         </li>
         <li>
-          <strong>Velocidad y normativa.</strong> En Montevideo y en San José el máximo para
-          circular es 25 km/h, con casco obligatorio. Un monopatín que declara más se puede usar
-          limitado, pero esa velocidad no es la que te permite la norma.
+          <strong>Velocidad y normativa.</strong> En los cuatro departamentos con norma propia
+          (Florida, Maldonado, Montevideo y San José) el máximo para circular es 25 km/h. Un
+          monopatín que declara más se puede usar limitado, pero esa velocidad no es la que te
+          permite la norma.
         </li>
         <li>
           <strong>Garantía.</strong> Cuántos meses cubre el vendedor y si la batería —la pieza que
@@ -628,18 +629,33 @@ const faqItems = computed(() => [
     question: '¿Necesito licencia o registro para andar en monopatín eléctrico?',
     answer:
       'Depende del departamento. En Montevideo no se empadronan (no hacen falta trámites de ' +
-      'matrícula) pero hay una edad mínima; en San José hace falta anotarlo en un Registro ' +
-      'Departamental gratuito. La mayoría de los departamentos no tiene una norma propia que ' +
+      'matrícula) pero hay una edad mínima de 16 años; en San José, Maldonado y Florida hay un ' +
+      'registro departamental. La mayoría de los departamentos no tiene una norma propia que ' +
       'hayamos encontrado. Mirá la tabla de normativa de arriba para el tuyo.',
+  },
+  {
+    id: 'movilidad-monopatin-registro-factura',
+    question: '¿Cómo registro mi monopatín? ¿Necesito la factura?',
+    answer:
+      'En San José el registro ya funciona: se hace en la oficina de Tránsito con la cédula, una ' +
+      'constancia de domicilio, la póliza del seguro de responsabilidad civil y el monopatín, que ' +
+      'inspeccionan y le ponen una identificación (Resolución 730/2026). La factura no está entre ' +
+      'los papeles que pide. Maldonado (Decreto 4129/026) y Florida (Decreto 52/26) crearon su ' +
+      'registro, pero dejan el trámite a una reglamentación que no encontramos publicada; Maldonado ' +
+      'adelanta que se declara la cédula o el RUT, el domicilio, los datos del vehículo, el número ' +
+      'de serie y el seguro, y que el registro es gratuito. En los tres, el registro es ' +
+      'administrativo y no prueba que el monopatín sea tuyo. La ordenanza común del Congreso de ' +
+      'Intendentes da hasta 12 meses para adaptarse.',
   },
   {
     id: 'movilidad-monopatin-donde',
     question: '¿Por dónde puedo circular?',
     answer:
       'Otra vez, depende del departamento: en Montevideo es por la calzada, salvo donde haya ' +
-      'infraestructura para bicicletas (ahí es obligatorio usarla); en San José está prohibido ' +
-      'circular por veredas, espacios peatonales y rutas nacionales. Donde no encontramos una ' +
-      'norma departamental no podemos afirmar una regla.',
+      'infraestructura para bicicletas (ahí es obligatorio usarla); en Maldonado, por ciclovías, ' +
+      'bicisendas o la calzada a no más de un metro del cordón, nunca por veredas; en San José ' +
+      'está prohibido circular por veredas, espacios peatonales y rutas nacionales. Donde no ' +
+      'encontramos una norma departamental no podemos afirmar una regla.',
   },
   {
     id: 'movilidad-monopatin-autonomia',
@@ -679,7 +695,7 @@ const faqItems = computed(() => [
   {
     id: 'movilidad-monopatin-velocidad',
     question: '¿A qué velocidad se puede andar en monopatín eléctrico?',
-    answer: `En Montevideo y en San José, hasta 25 km/h, con casco obligatorio.${
+    answer: `En Florida, Maldonado, Montevideo y San José, hasta 25 km/h (en Montevideo, Maldonado y San José, además, con casco obligatorio; en las ciclovías de Maldonado el máximo baja a 15 km/h y en las de Florida a 20).${
       specStats.value?.withSpeed
         ? ` De los ${fmt(specStats.value.withSpeed)} monopatines a la venta que declaran su velocidad, ${fmt(specStats.value.over25)} pasan ese tope: se pueden usar limitados, pero la velocidad que declaran no es la permitida.`
         : ''
