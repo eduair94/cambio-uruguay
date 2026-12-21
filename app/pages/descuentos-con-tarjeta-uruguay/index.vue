@@ -2055,7 +2055,7 @@ const tierChipLabel = computed(() => {
 })
 /** Los filtros puestos, como botones de «Sacar» cuando la lista queda vacía. */
 const emptySuggestions = computed<EmptyResultsSuggestion[]>(() => {
-  const out: EmptyResultsSuggestion[] = []
+  const out: Array<EmptyResultsSuggestion & { key: HubFilterKey }> = []
   const q = (search.value ?? '').trim()
   if (q) out.push({ key: 'search', label: q.length > 30 ? `${q.slice(0, 30)}…` : q })
   if (category.value !== '__all__') out.push({ key: 'category', label: category.value })
@@ -2064,6 +2064,13 @@ const emptySuggestions = computed<EmptyResultsSuggestion[]>(() => {
   if (onlyTopRated.value) out.push({ key: 'top', label: 'Nota 4,5 o más' })
   if (tierActive.value) out.push({ key: 'tier', label: tierChipLabel.value })
   if (userLocation.value) out.push({ key: 'near', label: `A ${radiusKm.value} km` })
+  // Cuántos quedarían sin cada filtro (como cuenta la lista: sin lo de otros productos, salvo que
+  // se pidan). Sólo con la lista vacía: es lo único que lo muestra, y es un recorrido por filtro.
+  if (noMatches.value)
+    for (const item of out)
+      item.count = applyHubFilters(enriched.value, new Set([item.key])).filter(
+        it => showNotMine.value || !it.notMine
+      ).length
   return out
 })
 function removeFilter(key: string) {
@@ -2524,13 +2531,12 @@ const searchIndex = computed(() => {
   return index
 })
 
-/** Todo lo que pasa los filtros salvo el rubro: de acá salen los números de las fichas de rubro. */
-const beforeCategory = computed<EnrichedItem[]>(() => {
-  const tokens = searchTokens(search.value)
+/** Cada local con lo que se calcula de él (distancia, mejor beneficio, ficha), sin filtrar. */
+const enriched = computed<EnrichedItem[]>(() => {
   const here = userLocation.value
   const day = offersDay.value
   const rows = brandOnlyRows.value.length ? [...items.value, ...brandOnlyRows.value] : items.value
-  let list: EnrichedItem[] = rows.map(it => {
+  return rows.map(it => {
     const benefits = benefitsOf(it)
     const best: HubBenefit | null = pickBest(benefits)
     const facts = brandFacts.value[it.brandId] ?? null
@@ -2545,8 +2551,20 @@ const beforeCategory = computed<EnrichedItem[]>(() => {
       conflicts: conflictsOf(it, facts, day),
     }
   })
+})
+
+/** Los filtros que se sacan de a uno (las claves de `emptySuggestions`). */
+type HubFilterKey = 'search' | 'category' | 'today' | 'favorites' | 'top' | 'tier' | 'near'
+
+/**
+ * Los filtros de la página sobre `list`, salvo los de `skip`. Una sola definición para la lista y
+ * para «sin este filtro quedarían N» del estado vacío: si no, los dos números se desparejan.
+ */
+function applyHubFilters(list: EnrichedItem[], skip: ReadonlySet<HubFilterKey>): EnrichedItem[] {
+  const here = userLocation.value
   // Search covers the source's own keywords too (≈375 brands carry them), so "farmacia" finds
   // a chain whose brand name never says it.
+  const tokens = skip.has('search') ? [] : searchTokens(search.value)
   if (tokens.length) {
     const index = searchIndex.value
     list = list.filter(it => {
@@ -2558,18 +2576,29 @@ const beforeCategory = computed<EnrichedItem[]>(() => {
   const days = searchDays(tokens)
   if (days.length)
     list = list.filter(it => it.banks.some(b => days.some(day => appliesOnDay(b, day))))
-  if (onlyToday.value) list = list.filter(appliesToday)
-  if (onlyFavorites.value) list = list.filter(it => favoritesStore.has(it.locationId))
-  if (onlyTopRated.value) list = list.filter(it => (it.rating || 0) >= TOP_RATED_MIN)
+  if (onlyToday.value && !skip.has('today')) list = list.filter(appliesToday)
+  if (onlyFavorites.value && !skip.has('favorites'))
+    list = list.filter(it => favoritesStore.has(it.locationId))
+  if (onlyTopRated.value && !skip.has('top'))
+    list = list.filter(it => (it.rating || 0) >= TOP_RATED_MIN)
   const tier = tierFilter.value
-  if (tier && tierActive.value) list = list.filter(it => tierTextOf(it, tier) !== null)
+  if (tier && tierActive.value && !skip.has('tier'))
+    list = list.filter(it => tierTextOf(it, tier) !== null)
   // «Cerca mío» es de locales: una marca sin dirección no está cerca de nadie.
-  if (here)
+  if (here && !skip.has('near'))
     list = list.filter(
       it => !it.brandOnly && (it.distanceKm == null || it.distanceKm <= radiusKm.value)
     )
+  const cat = category.value
+  if (cat !== '__all__' && !skip.has('category'))
+    list = list.filter(it => it.categories.includes(cat))
   return list
-})
+}
+
+/** Todo lo que pasa los filtros salvo el rubro: de acá salen los números de las fichas de rubro. */
+const beforeCategory = computed<EnrichedItem[]>(() =>
+  applyHubFilters(enriched.value, new Set(['category']))
+)
 /** Todo lo que pasa los filtros, sin ordenar y antes de sacar lo que pide otro producto. */
 const scoped = computed<EnrichedItem[]>(() => {
   const cat = category.value
