@@ -146,6 +146,7 @@
 <script setup lang="ts">
 import { computed, onMounted, type Ref } from 'vue'
 import { categoryPageForCategory } from '~/utils/bankosPages'
+import { joinNames } from '~/utils/bankosHub'
 import { BANKOS_CARDS_ANCHOR } from '~/utils/bankosShareQuery'
 import {
   brandPageDescription,
@@ -281,7 +282,7 @@ const intro = computed(() => {
   const who =
     issuers.length === 1
       ? `${issuers[0]} publica un beneficio`
-      : `${issuers.slice(0, -1).join(', ')} y ${issuers[issuers.length - 1]} publican beneficios`
+      : `${joinNames(issuers)} publican beneficios`
   const where =
     d.locations === 1
       ? 'en su único local del mapa'
@@ -326,21 +327,19 @@ const breadcrumbs = computed(() => [
 
 const faq = computed<FaqItem[]>(() => {
   const d = detail.value
-  const issuers = d.offers.map(o => o.bankName).join(', ')
+  // `joinNames` pone la «y» (o la «e» antes de «Itaú») que una lista de emisores necesita, y el verbo
+  // concuerda con cuántos son: «BROU y Mercado Pago publican», no «publica».
+  const issuers = joinNames(d.offers.map(o => o.bankName))
+  const debitIssuers = d.offers.filter(o => o.debit).map(o => o.bankName)
   const items: FaqItem[] = [
     {
       question: `¿Qué tarjeta tiene descuento en ${d.name}?`,
-      answer: `Según el catálogo público de descuentos, ${issuers}. El texto de cada beneficio, el medio de pago con el que aplica y los días están en la tabla de esta página.`,
+      answer: `Según el catálogo público de descuentos: ${issuers}. El texto de cada beneficio, el medio de pago con el que aplica y los días están en la tabla de esta página.`,
     },
     {
       question: `¿El descuento en ${d.name} aplica con débito?`,
-      answer: d.offers.some(o => o.debit)
-        ? `Sí, al menos ${d.offers
-            .filter(o => o.debit)
-            .map(o => o.bankName)
-            .join(
-              ' y '
-            )} publica un beneficio con débito. Los emisores que sólo aparecen en la columna de crédito no lo dan con débito.`
+      answer: debitIssuers.length
+        ? `Sí, al menos ${joinNames(debitIssuers)} ${debitIssuers.length === 1 ? 'publica un beneficio' : 'publican beneficios'} con débito. Los emisores que sólo aparecen en la columna de crédito no lo dan con débito.`
         : `No. Los emisores que descuentan en ${d.name} publican el beneficio sólo con tarjeta de crédito.`,
     },
   ]
