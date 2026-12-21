@@ -350,7 +350,9 @@
                 prepend-icon="mdi-star"
                 @click="onlyFavorites = !onlyFavorites"
               >
-                Mis favoritos ({{ favoritesStore.favorites.length }})
+                Mis favoritos ({{
+                  pending ? favoritesStore.favorites.length : favoriteCounts.shown
+                }})
               </v-chip>
               <v-chip
                 size="small"
@@ -443,6 +445,17 @@
             {{ fmt(filtered.length) }} de {{ fmt(resultsTotal) }} comercios&nbsp;·
             {{ fmt(brandsCount) }} {{ brandsCount === 1 ? 'marca' : 'marcas' }}&nbsp;·
             {{ fmt(todayCount) }} {{ todayCount === 1 ? 'aplica' : 'aplican' }} hoy
+          </span>
+          <span
+            v-if="onlyFavorites && favoriteCounts.missing"
+            class="results-status__line"
+            data-testid="bankos-favorites-missing"
+          >
+            {{
+              favoriteCounts.missing === 1
+                ? '1 favorito no aparece: es de una tarjeta que no elegiste o ya no tiene descuento.'
+                : `${fmt(favoriteCounts.missing)} favoritos no aparecen: son de tarjetas que no elegiste o ya no tienen descuento.`
+            }}
           </span>
         </p>
         <!-- La búsqueda entera en un enlace: filtros, tarjetas y la zona del mapa que se mira. -->
@@ -1092,6 +1105,7 @@ import {
   bankosTierKey,
   bankosTypeFromQuery,
   dayRestrictionLabel,
+  favoritesInView,
   isoWeekdayToday,
   sanitizeCardIds,
   type BankosCard,
@@ -2290,6 +2304,9 @@ const enriched = computed<EnrichedItem[]>(() => {
     }
   })
 })
+
+/** Los favoritos que tienen fila con las tarjetas elegidas: lo que el filtro puede mostrar. */
+const favoriteCounts = computed(() => favoritesInView(favoritesStore.favorites, enriched.value))
 
 /** Los filtros que se sacan de a uno (las claves de `emptySuggestions`). */
 type HubFilterKey = 'search' | 'category' | 'today' | 'favorites' | 'top' | 'tier' | 'near'
