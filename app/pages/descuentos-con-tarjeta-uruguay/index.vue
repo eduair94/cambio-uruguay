@@ -2968,6 +2968,10 @@ html[data-cu-bankos-cards] .results-empty {
   html[data-cu-bankos-cards] .cards-panel :deep(.v-expansion-panel-text) {
     display: none;
   }
+  /* Y la flecha del título dice lo mismo que el cuerpo: plegado. */
+  html[data-cu-bankos-cards] .cards-panel :deep(.v-expansion-panel-title__icon) {
+    transform: rotate(180deg);
+  }
 }
 /* Wrapper of what folds with v-expand-transition: flow-root keeps the child's margin inside the
    height being animated, so nothing jumps by that margin when the fold ends. */

@@ -284,11 +284,19 @@ function issuerQuotes(issuer: HubIssuer): IssuerQuote[] {
 </script>
 
 <style scoped>
+/* Cuatro cifras: en una fila donde entran, de a dos en un teléfono (apiladas ocupaban media
+   pantalla antes de la tabla). */
 .issuer-board__facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 16px 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
   padding: 16px;
+}
+@media (min-width: 700px) {
+  .issuer-board__facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px 24px;
+  }
 }
 .issuer-board__notes {
   display: grid;
@@ -309,6 +317,9 @@ function issuerQuotes(issuer: HubIssuer): IssuerQuote[] {
 .issuer-card {
   display: flex;
   flex-direction: column;
+  /* El borde de la tabla de arriba, también en el tema oscuro (el de la tarjeta delineada de
+     Vuetify es el color del texto: blanco pleno al lado de una tabla de borde tenue). */
+  border-color: rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .issuer-card__title {
   display: flex;

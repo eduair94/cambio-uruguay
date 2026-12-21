@@ -78,17 +78,30 @@ function fmt(n: number): string {
   gap: 4px;
   max-width: 75ch;
 }
-/* Una línea de datos separados por un punto medio; en un teléfono corta donde entra. */
+/* Una línea de datos separados por un punto medio; en un teléfono corta donde entra. El punto va
+   ADELANTE de cada dato, y la lista empieza 18 px a la izquierda con esa franja recortada: el
+   punto de quien abre un renglón cae en la franja, así ninguno cuelga al final ni al principio de
+   una línea. */
 .hub-facts__list {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 0;
+  margin-inline-start: -18px;
+  clip-path: inset(0 0 0 18px);
   font-size: 0.875rem;
   line-height: 1.5;
 }
-.hub-facts__list li:not(:last-child)::after {
+[dir='rtl'] .hub-facts__list {
+  clip-path: inset(0 18px 0 0);
+}
+.hub-facts__list li {
+  position: relative;
+  padding-inline-start: 18px;
+}
+.hub-facts__list li::before {
   content: '·';
-  margin-inline: 8px;
+  position: absolute;
+  inset-inline-start: 7px;
   opacity: 0.5;
 }
 .hub-facts__list strong {

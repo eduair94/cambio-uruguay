@@ -99,7 +99,10 @@ const DISCOUNTS = {
       ],
     },
   ],
-  sources: { bankos: { state: 'live', generatedAt: '2026-12-21T12:00:00.000Z' } },
+  sources: {
+    bankos: { state: 'live', generatedAt: '2026-12-21T12:00:00.000Z' },
+    kingui: { state: 'ok', generatedAt: '2026-12-21T04:05:30.000Z' },
+  },
   brandOnly: [],
   brandFacts: {},
   products: [],

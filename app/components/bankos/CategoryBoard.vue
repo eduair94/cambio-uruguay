@@ -71,7 +71,8 @@
         completa, con la lista de marcas.
       </p>
     </template>
-    <div v-if="loosePages.length" class="d-flex flex-wrap ga-2 mt-3">
+    <div v-if="loosePages.length" class="d-flex flex-wrap align-center ga-2 mt-3">
+      <span class="text-caption text-medium-emphasis">Otros rubros:</span>
       <v-chip
         v-for="rubro in loosePages"
         :key="rubro.slug"
