@@ -262,6 +262,22 @@ export function mergeFavoriteIds(a: unknown, b: unknown): string[] {
   return sanitizeFavoriteIds([...sanitizeFavoriteIds(a), ...sanitizeFavoriteIds(b)])
 }
 
+/**
+ * Cuántos favoritos tienen fila con las tarjetas elegidas y cuántos no. El chip decía
+ * «Mis favoritos (2)» con un solo comercio a la vista y nada más (21/12/2026): el otro era de una
+ * tarjeta sin marcar, o un local que el catálogo ya no trae. Desde la página no se distinguen
+ * (sólo baja el catálogo de las tarjetas elegidas), así que se cuentan juntos.
+ */
+export function favoritesInView(
+  favorites: readonly string[],
+  rows: ReadonlyArray<{ locationId: string }>
+): { shown: number; missing: number } {
+  const wanted = new Set(favorites)
+  const seen = new Set<string>()
+  for (const row of rows) if (wanted.has(row.locationId)) seen.add(row.locationId)
+  return { shown: seen.size, missing: wanted.size - seen.size }
+}
+
 // ────────────────────────────────────────────────────────────────────────────
 // Cross-links with the card pages
 //
