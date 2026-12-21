@@ -1174,6 +1174,7 @@ import { BANKOS_BOOT_ATTR, BANKOS_BOOT_SCRIPT } from '~/utils/bankosBoot'
 import BankosDiscountAlertsDialog from '~/components/bankos/DiscountAlertsDialog.vue'
 import {
   BANKOS_BANKS,
+  bankPaysWith,
   BANKOS_CARDS,
   BANKOS_DAY_LABELS,
   appliesOnDay,
@@ -1251,7 +1252,9 @@ import { departmentOfPoint } from '~/utils/alertDepartments'
 import {
   matchesSearch,
   offerSearchTerms,
+  searchCardKinds,
   searchDays,
+  searchIssuers,
   searchHaystack,
   searchTokens,
   type SearchHaystack,
@@ -2439,6 +2442,18 @@ function applyHubFilters(list: EnrichedItem[], skip: ReadonlySet<HubFilterKey>):
   const days = searchDays(tokens, today.value)
   if (days.length)
     list = list.filter(it => it.banks.some(b => days.some(day => appliesOnDay(b, day))))
+  // «débito», «crédito»: los beneficios que aceptan ese medio de pago, del emisor que se nombre.
+  const kinds = searchCardKinds(tokens)
+  if (kinds.length) {
+    const issuers = searchIssuers(tokens, BANKOS_BANKS)
+    list = list.filter(it =>
+      it.banks.some(
+        b =>
+          (!issuers.length || issuers.includes(b.bankId)) &&
+          kinds.some(kind => bankPaysWith(b, kind))
+      )
+    )
+  }
   if (onlyToday.value && !skip.has('today')) list = list.filter(appliesToday)
   if (onlyFavorites.value && !skip.has('favorites'))
     list = list.filter(it => favoritesStore.has(it.locationId))

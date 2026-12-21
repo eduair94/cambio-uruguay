@@ -8,6 +8,7 @@ import { getKinguiSource } from './kinguiCatalog'
 import {
   BANKOS_BANK_BY_ID,
   BANKOS_CARDS,
+  bankPaysWith,
   daysForMatchedKinds,
   type BankosItem,
   type DiscountSourcesState,
@@ -563,14 +564,8 @@ export function flattenForCards(
       const kinds = wanted.get(bank.bankId)
       if (!kinds) continue
       const matched: Array<'credit' | 'debit'> = []
-      // Vale la frase de Bankos o una oferta por producto de la segunda fuente: un par que Bankos
-      // publica sólo en crédito puede tener, en Tengui, una oferta de débito.
-      const has = (kind: 'credit' | 'debit') =>
-        (kind === 'credit'
-          ? bank.hasCredit && !!bank.creditDescription
-          : bank.hasDebit && !!bank.debitDescription) || !!bank.offerKinds?.includes(kind)
-      if (kinds.has('credit') && has('credit')) matched.push('credit')
-      if (kinds.has('debit') && has('debit')) matched.push('debit')
+      if (kinds.has('credit') && bankPaysWith(bank, 'credit')) matched.push('credit')
+      if (kinds.has('debit') && bankPaysWith(bank, 'debit')) matched.push('debit')
       if (!matched.length) continue
       // Sin días de la fuente, los que nombra el texto de lo que el visitante tiene («los viernes»):
       // vacío vale «todos los días» y un lunes los contaba como «aplica hoy» (21/12/2026).

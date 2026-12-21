@@ -93,6 +93,26 @@ export interface BankosDiscountBank {
   /** `availableDays` sale del texto del beneficio («los viernes»): la fuente no los traía. */
   daysFromText?: boolean
 }
+/**
+ * ¿El beneficio de este emisor en este local se paga con `kind`? La frase de Bankos de ese medio de
+ * pago o una oferta por producto de la segunda fuente: un par que Bankos publica sólo en crédito
+ * puede tener, en Tengui, una oferta de débito. La misma regla para el mapa (`flattenForCards`) y
+ * para la búsqueda («farmacia débito»), así que no pueden contradecirse.
+ */
+export function bankPaysWith(
+  bank: Pick<
+    BankosDiscountBank,
+    'hasCredit' | 'hasDebit' | 'creditDescription' | 'debitDescription' | 'offerKinds'
+  >,
+  kind: 'credit' | 'debit'
+): boolean {
+  return (
+    (kind === 'credit'
+      ? bank.hasCredit && !!bank.creditDescription
+      : bank.hasDebit && !!bank.debitDescription) || !!bank.offerKinds?.includes(kind)
+  )
+}
+
 export interface BankosItem {
   locationId: string
   brandId: string
