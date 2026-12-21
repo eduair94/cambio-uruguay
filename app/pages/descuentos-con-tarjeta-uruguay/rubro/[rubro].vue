@@ -31,7 +31,7 @@
         </VCol>
         <VCol cols="6" md="4">
           <VCard variant="tonal" class="pa-3 h-100" :to="mapLink">
-            <div class="stat-num">{{ fmt(data.totals.locations) }}</div>
+            <div class="stat-num">{{ fmt(data.totals.mapped) }}</div>
             <div class="stat-label">locales en el mapa <span aria-hidden="true">→</span></div>
           </VCard>
         </VCol>
@@ -282,7 +282,7 @@ interface BrandsResponse {
   categories: { category: string; brands: number; locations: number }[]
   tiers: OfferTier[]
   banks: BankSlice[]
-  totals: { brands: number; locations: number }
+  totals: { brands: number; locations: number; mapped: number }
   source: string
   generatedAt: string | null
 }
