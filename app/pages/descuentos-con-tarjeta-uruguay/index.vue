@@ -1466,8 +1466,15 @@ const display = useDisplay()
 const mapHeight = computed(() => (display.mdAndUp.value ? '70vh' : '62svh'))
 /** Locales del mapa más las marcas sin local: el mismo total en el botón, el estado y la lista. */
 const resultsTotal = computed(() => items.value.length + brandOnlyRows.value.length)
+/**
+ * Sin tarjetas no hay nada que anunciar (el botón tampoco se dibuja): el HTML del servidor, que
+ * no conoce las tarjetas guardadas, traía «0 comercios con descuento con tus tarjetas» y el
+ * lector de pantalla lo tenía delante hasta que terminaba la carga (21/12/2026).
+ */
 const resultsAnnouncement = computed(() =>
-  pending.value ? '' : `${fmt(resultsTotal.value)} comercios con descuento con tus tarjetas`
+  pending.value || !selectedBankIds.value.length
+    ? ''
+    : `${fmt(resultsTotal.value)} comercios con descuento con tus tarjetas`
 )
 
 const { startTour: runTour } = useGuidedTour()
