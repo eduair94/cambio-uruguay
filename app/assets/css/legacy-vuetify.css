@@ -20,7 +20,9 @@
  *    toggle and `cu-btn-grid`. After it, the filled button that is disabled.
  *
  * 5) Breadcrumbs (VBreadcrumbs): readable current item, wrapping row, 32px
- *    links. Last block in this file.
+ *    links.
+ *
+ * 6) Pagination (VPagination) that does not fit its column wraps instead of overflowing.
  *
  * Remove this file when adopting MD3 elevations/typography (follow-up).
  */
@@ -581,4 +583,19 @@
 .cu-cta-btn .v-btn__content {
   white-space: normal;
   padding-block: 8px;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+ * 6) VPagination lays its buttons on one row that never wraps. With `total-visible` written for a
+ * desktop, a middle page draws first, ellipsis, page, ellipsis, last and both arrows; on a 320px
+ * phone that row was wider than the column, the arrows sat off-screen and the whole page scrolled
+ * sideways (/descuentos-con-tarjeta-uruguay/rubro/farmacias, measured 21/12/2026: 354px of 320).
+ * Vuetify's own fit (no `total-visible`) reserves room for one ellipsis, not two, so it overflows
+ * the same way. Floor for every pagination: a row that does not fit wraps. A row that fits is
+ * unchanged. Weightless, so a page rule still wins.
+ */
+:where(.v-pagination__list) {
+  flex-wrap: wrap;
+  row-gap: 4px;
+  max-width: 100%;
 }
