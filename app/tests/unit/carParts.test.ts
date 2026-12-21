@@ -101,3 +101,90 @@ describe('filtros y órdenes por repuestos', async () => {
     expect(carPartsCardText(null)).toBeNull()
   })
 })
+
+describe('informe por año y frases', async () => {
+  const { publicPartsYear, carPartsCardValue, carPartsIndexPhrase, carPartsStateText } =
+    await import('../../utils/carParts')
+  const group = { ease: 'facil', easeScore: 1, cost: 'promedio', costIndex: 1.02 }
+  const year = {
+    year: 2018,
+    groups: {
+      choque: group,
+      mecanica: group,
+      mantenimiento: { ...group, ease: null, easeScore: null },
+    },
+    parts: [
+      {
+        key: 'capot',
+        state: 'disponible',
+        offers: 4,
+        sellers: 2,
+        median: 9000,
+        p25: 8000,
+        p75: 9500,
+        title: 'X',
+      },
+      { key: 'radiador', state: 'raro', offers: 1, sellers: 1, median: null, p25: null, p75: null },
+    ],
+    grade: {
+      ease: 'facil',
+      cost: 'promedio',
+      easeRank: 1,
+      costIndex: 1.02,
+      hitUyu: 14500,
+      readAt: '2026-12-21',
+    },
+    seller: 'nombre',
+  }
+  const doc = {
+    marketSlug: 'chevrolet-onix',
+    model: 'Onix',
+    readAt: '2026-12-21',
+    years: [year],
+    _id: 'x',
+  }
+
+  it('proyecta campo por campo y descarta lo desconocido', () => {
+    const out = publicPartsYear(doc, 2018)!
+    expect(out.marketSlug).toBe('chevrolet-onix')
+    expect(out.year.parts).toEqual([
+      {
+        key: 'capot',
+        state: 'disponible',
+        offers: 4,
+        sellers: 2,
+        median: 9000,
+        p25: 8000,
+        p75: 9500,
+      },
+    ])
+    expect(JSON.stringify(out)).not.toMatch(/nombre|"_id"|"title"/)
+    expect(out.year.grade.hitUyu).toBe(14500)
+  })
+
+  it('un año ausente o un documento roto devuelven null', () => {
+    expect(publicPartsYear(doc, 2010)).toBeNull()
+    expect(publicPartsYear(null, 2018)).toBeNull()
+    expect(publicPartsYear({ ...doc, years: 'x' }, 2018)).toBeNull()
+  })
+
+  it('frases', () => {
+    expect(
+      carPartsCardValue({
+        ease: 'facil',
+        cost: 'economico',
+        easeRank: 1,
+        costIndex: 0.8,
+        hitUyu: null,
+        readAt: '',
+      })
+    ).toBe('fáciles · económicos')
+    expect(carPartsIndexPhrase(1.02)).toBe(
+      'cuestan más o menos lo mismo que los de un auto promedio'
+    )
+    expect(carPartsIndexPhrase(0.8)).toBe('salen 20 % menos que los de un auto promedio')
+    expect(carPartsIndexPhrase(1.3)).toBe('salen 30 % más que los de un auto promedio')
+    expect(carPartsStateText('sin_dato')).toBe('sin medir')
+    expect(carPartsStateText('sin_oferta')).toBe('no se encontró')
+  })
+})

@@ -255,6 +255,7 @@
           <div class="car-figures">
             <div v-if="car.safety || hasConsumption" class="car-figures__stack">
               <CarsSafety :safety="car.safety" />
+              <CarsParts :car="car" />
               <CarsConsumption
                 v-if="hasConsumption"
                 :fuel="car.fuel"

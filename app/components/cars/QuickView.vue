@@ -14,6 +14,7 @@
       <!-- Sólo la ficha trae la oferta y la revisión de fotos: la lista no las proyecta. -->
       <CarsDealerOfferSummary v-if="fichaOf(car)" :car="fichaOf(car)!.car" />
       <CarsSafety :safety="car.safety" />
+      <CarsParts :key="`parts-${car.key}`" :car="car" />
       <CarsConsumption
         :fuel="car.fuel"
         :economy="car.fuelEconomy"
