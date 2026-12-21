@@ -9,12 +9,22 @@ import { getDiscountCatalog } from '../../utils/bankos'
 import { bankosCatalogIndex } from '../../utils/bankosCatalogIndex'
 import { getBrandSummaryMap } from '../../utils/bankosBrandInfo'
 import { BANKOS_BANKS } from '../../../utils/bankos'
-import { reduceBrands, type BrandsRawData } from '../../../utils/bankosBrands'
-import { searchBrandsElsewhere, type BrandSearchResult } from '../../../utils/bankosBrandSearch'
+import {
+  searchBrandsElsewhere,
+  type BrandSearchResult,
+  type BrandSearchRow,
+} from '../../../utils/bankosBrandSearch'
 
 const VALID_BANKS = new Set(BANKOS_BANKS.map(b => b.id))
 /** Lo que entra en la caja de búsqueda con holgura; más largo no nombra un comercio. */
 const MAX_QUERY = 80
+
+/**
+ * Las filas con slug y resumen, armadas una vez por catálogo y por mapa de resúmenes: las dos cosas
+ * se cachean aparte (catálogo y resúmenes) y devuelven el mismo objeto mientras no cambian, así que
+ * cada búsqueda sólo recorre ~2.500 filas en vez de volver a reducir el catálogo entero.
+ */
+const rowsMemo = new WeakMap<object, { summaries: object; rows: BrandSearchRow[] }>()
 
 export default defineEventHandler(async (event): Promise<BrandSearchResult> => {
   const q = getQuery(event)
@@ -31,18 +41,22 @@ export default defineEventHandler(async (event): Promise<BrandSearchResult> => {
   if (!query) return { total: 0, hits: [] }
 
   const { catalog, bankosData } = await getDiscountCatalog()
-  const { brands } = reduceBrands(catalog.data as unknown as BrandsRawData, {})
-  // El slug, del catálogo completo como en /api/bankos/brands: un recorte daría otro slug (404).
-  const { slugByBrand } = bankosCatalogIndex(catalog.data, bankosData)
   const summaries = await getBrandSummaryMap()
-  return searchBrandsElsewhere(
-    brands.map(b => ({
-      ...b,
-      pageSlug: slugByBrand.get(b.brandId) ?? null,
-      summary: summaries.get(b.brandId)?.summary ?? null,
-      tags: summaries.get(b.brandId)?.tags ?? [],
-    })),
-    query,
-    exclude
-  )
+  let memo = rowsMemo.get(catalog.data)
+  if (!memo || memo.summaries !== summaries) {
+    // El índice ya trae la reducción del catálogo entero (memoizada) y el slug calculado sobre el
+    // catálogo completo, como en /api/bankos/brands: un recorte daría otro slug (404).
+    const { slugByBrand, rowByBrand } = bankosCatalogIndex(catalog.data, bankosData)
+    memo = {
+      summaries,
+      rows: [...rowByBrand.values()].map(b => ({
+        ...b,
+        pageSlug: slugByBrand.get(b.brandId) ?? null,
+        summary: summaries.get(b.brandId)?.summary ?? null,
+        tags: summaries.get(b.brandId)?.tags ?? [],
+      })),
+    }
+    rowsMemo.set(catalog.data, memo)
+  }
+  return searchBrandsElsewhere(memo.rows, query, exclude)
 })
