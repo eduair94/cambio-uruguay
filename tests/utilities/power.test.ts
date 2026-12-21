@@ -50,6 +50,15 @@ describe("ECSE parser", () => {
     expect(() => parseEcseRows(duplicated, "urban")).toThrow();
   });
 
+  it("drops an exact repeated zone row but rejects two rows for one zone that disagree", () => {
+    const copied = urban(); copied.push({ ...copied[5] });
+    const parsed = parseEcseRows(copied, "urban");
+    expect(parsed.zones).toHaveLength(144);
+    expect(parsed.zones.filter(zone => zone.zone === "b:B5")).toHaveLength(1);
+    const conflicting = urban(); conflicting.push({ ...conflicting[5], AFECTADOS_INTEMPESTIVOS: 40 });
+    expect(() => parseEcseRows(conflicting, "urban")).toThrow("ECSE zone repeated");
+  });
+
   it("reads the 19 departments", () => {
     const rows = Array.from({ length: 19 }, (_, i) => row(String(i + 1), "Departamento"));
     expect(parseEcseRows(rows, "department").zones.map(zone => zone.zone)).toContain("d:19");
