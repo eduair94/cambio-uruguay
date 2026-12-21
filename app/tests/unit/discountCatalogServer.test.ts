@@ -409,6 +409,28 @@ describe('getRawCatalog: una sola lectura para todos los que esperan', () => {
     })
   })
 
+  it('el respaldo servido desde la memoria se sigue llamando respaldo, no «en vivo»', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-19T10:00:00Z'))
+    vi.stubGlobal('fetch', fetchDown())
+    findOne.mockImplementation(() => ({
+      lean: async () => ({ data: bankos(), generatedAt: new Date('2026-12-18T08:33:00Z') }),
+    }))
+    getKinguiSource.mockResolvedValue(kinguiMissing())
+    const { getRawCatalog, getDiscountCatalog } = await load()
+    expect((await getRawCatalog()).source).toBe('snapshot')
+    // El pedido siguiente sale de la memoria: sigue siendo el respaldo de ayer.
+    expect((await getRawCatalog()).source).toBe('snapshot')
+    expect((await getDiscountCatalog()).source).toBe('snapshot')
+  })
+
+  it('una lectura viva servida desde la memoria sale como «cache»', async () => {
+    vi.stubGlobal('fetch', fetchOk(liveBankos()))
+    const { getRawCatalog } = await load()
+    expect((await getRawCatalog()).source).toBe('live')
+    expect((await getRawCatalog()).source).toBe('cache')
+  })
+
   it('Bankos vivo se cae con una lectura viva en memoria: el respaldo de ayer no la reemplaza', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-12-19T10:00:00Z'))

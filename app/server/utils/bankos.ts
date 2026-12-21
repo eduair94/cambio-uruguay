@@ -176,7 +176,12 @@ export async function getRawCatalog(): Promise<{
       console.warn('Bankos: no se pudo renovar el catálogo:', (error as Error)?.message)
     })
   }
-  return { catalog: cache.catalog, source: 'cache' }
+  // Lo guardado puede ser el respaldo (Bankos vivo caído): entonces se dice respaldo, no «en caché».
+  // Hasta el 2026-12-21 salía 'cache' y la página pintaba «Datos en vivo» con la fecha de ayer.
+  return {
+    catalog: cache.catalog,
+    source: cache.catalog.baseSource === 'snapshot' ? 'snapshot' : 'cache',
+  }
 }
 
 /** Hoy en Montevideo, AAAA-MM-DD: contra esto se decide si una oferta con fecha sigue vigente. */
