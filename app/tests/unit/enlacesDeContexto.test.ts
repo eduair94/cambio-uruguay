@@ -106,7 +106,7 @@ const sinEnlaceDeContexto = rutasRaiz.filter(ruta => {
 
 /**
  * Las que no son páginas de lectura, y por eso no esperan un enlace de contexto: el índice de los
- * directorios y el de los temas (son índices, los enlaces salen de ellos), lo legal, lo que habla
+ * directorios (desde el 21/12/2026 lo enlaza /novedades y ya no figura) y el de los temas, lo legal, lo que habla
  * del propio sitio, la lista que vive en el navegador de quien la abre, y las que ya optan por
  * salirse del índice (`noindex`, ver `seoContract.test.ts`).
  *
@@ -114,7 +114,6 @@ const sinEnlaceDeContexto = rutasRaiz.filter(ruta => {
  * un enlace.
  */
 const SIN_LECTOR_QUE_LA_NECESITE = [
-  '/directorios-uruguay', // ES el índice de los directorios
   '/estadisticas-reddit', // sobre el propio sitio
   '/mapa-de-temas', // ES el índice de temas
   '/mi-lista', // vive en el navegador de quien la abre

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { CAR_PART_PIECES } from '../../utils/carPartsTaxonomy'
 import {
+  CAR_PARTS_SEARCH_ALIASES,
   carPartsCarLine,
   carPartsCoverageOf,
   carPartsFilterChips,
@@ -139,6 +141,29 @@ describe('qué avisos cumplen', () => {
     const other = part({ yearFrom: 1998, yearTo: 2001 })
     const found = list([covers, silent, other], { anio: '2015' }).items.map(row => row.listingId)
     expect(found.sort()).toEqual([covers.listingId, silent.listingId].sort())
+  })
+
+  it('«desde 2012» cubre los años que siguen y no los anteriores', () => {
+    const open = part({ yearFrom: 2012, yearTo: null })
+    expect(list([open], { anio: '2019' }).total).toBe(1)
+    expect(list([open], { anio: '2010' }).total).toBe(0)
+    expect(carPartsYearsLine(open)).toBe('Desde 2012')
+  })
+
+  it('la palabra del mostrador encuentra la pieza aunque el aviso la nombre distinto', () => {
+    const rows = [
+      part({ piece: 'faro-delantero', words: ['semioptica', 'baic'] }),
+      part({ piece: 'puerta', words: ['puerta', 'baic'] }),
+    ]
+    expect(list(rows, { q: 'óptica baic' }).total).toBe(1)
+    expect(list(rows, { q: 'opticas' }).total).toBe(1)
+    expect(list(rows, { q: 'óptica fiat' }).total).toBe(0)
+  })
+
+  it('cada sinónimo lleva a una pieza que existe', () => {
+    const known = new Set(CAR_PART_PIECES.map(piece => piece.slug))
+    for (const alias of CAR_PARTS_SEARCH_ALIASES)
+      expect(alias.pieces.filter(piece => !known.has(piece))).toEqual([])
   })
 
   it('busca por comienzo de palabra, sin tildes y en plural', () => {

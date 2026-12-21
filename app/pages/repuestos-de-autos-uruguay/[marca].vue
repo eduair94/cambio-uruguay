@@ -16,7 +16,7 @@
         <template v-if="summary">{{ lead }}</template>
         Son precios <strong>pedidos en avisos</strong>, y cada uno lleva a la publicación original.
       </p>
-      <p v-if="summary?.carsForSale" class="cr-lead mt-2">
+      <p v-if="summary?.carsForSale" class="cr-lead">
         <NuxtLink :to="carsLink" class="cu-link" data-testid="cr-cars-link">{{
           carsLabel
         }}</NuxtLink>
@@ -189,6 +189,9 @@ useHead(() => ({
 .cr-lead {
   max-width: 68ch;
   margin: 0;
+}
+.cr-lead + .cr-lead {
+  margin-top: 8px;
 }
 .cr-note {
   margin: 12px 0 0;

@@ -11,7 +11,7 @@
     data-testid="car-parts-for-sale"
   >
     <p class="car-parts-sale__lead">{{ lead }}</p>
-    <ul v-if="pieces.length" class="car-parts-sale__list">
+    <ul v-if="pieces.length" class="car-parts-sale__list cu-list-reset">
       <li v-for="row in pieces" :key="row.piece">
         <NuxtLink :to="link({ pieza: row.piece })" class="cu-link">{{ row.label }}</NuxtLink>
         <span class="car-parts-sale__price">{{ row.price }}</span>
@@ -96,9 +96,6 @@ const link = (extra: Record<string, string>) => {
   margin: 0;
 }
 .car-parts-sale__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: grid;
   gap: 6px;
 }

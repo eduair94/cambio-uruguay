@@ -95,10 +95,7 @@
     <CollapsibleSection v-model:open="moreOpen" class="mt-1" :eager="false">
       <template #title>
         <span data-testid="cr-filters-more">
-          Más filtros
-          <span v-if="moreCount" class="text-medium-emphasis font-weight-regular"
-            >({{ moreCount }})</span
-          >
+          {{ moreCount ? `Más filtros (${moreCount})` : 'Más filtros' }}
         </span>
       </template>
       <div class="d-flex flex-column ga-3 pb-2">

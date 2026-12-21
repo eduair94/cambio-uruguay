@@ -391,6 +391,27 @@ const SEARCH_NOISE = new Set([
 ])
 
 /**
+ * Cómo se pide una pieza en el mostrador cuando los avisos la escriben de otra manera: «óptica» está
+ * publicada como «Semióptica» o «Faro». La palabra encuentra además lo que el job clasificó como esa
+ * pieza. Van sin tilde, y valen desde que están escritas enteras («opti» sigue siendo un prefijo).
+ */
+export const CAR_PARTS_SEARCH_ALIASES: ReadonlyArray<{ pattern: RegExp; pieces: string[] }> = [
+  { pattern: /^(?:semi)?optica$/, pieces: ['faro-delantero'] },
+  { pattern: /^farol(?:es)?$/, pieces: ['faro', 'faro-delantero', 'farol-trasero'] },
+  { pattern: /^(?:calavera|stop)$/, pieces: ['farol-trasero'] },
+  { pattern: /^(?:burro|arranque)$/, pieces: ['motor-de-arranque'] },
+  { pattern: /^(?:parachoque|paragolpe)$/, pieces: ['paragolpes'] },
+  { pattern: /^(?:retrovisor|espejo)$/, pieces: ['espejo'] },
+  { pattern: /^(?:valija|baul|porton)$/, pieces: ['porton'] },
+  { pattern: /^(?:levanta|alza)(?:vidrio|cristal)$/, pieces: ['levantavidrios'] },
+  { pattern: /^(?:culata|tapacilindro)$/, pieces: ['tapa-cilindros'] },
+  { pattern: /^(?:ecu|centralita|computadora)$/, pieces: ['computadora'] },
+  { pattern: /^(?:homocinetica|semieje|palier)$/, pieces: ['semieje'] },
+  { pattern: /^(?:neumatico|cubierta)$/, pieces: ['cubierta'] },
+  { pattern: /^(?:silenciador|catalizador|escape)$/, pieces: ['escape'] },
+]
+
+/**
  * Las palabras del buscador como prefijos sobre `words` (el job las guarda sin tildes y en
  * minúsculas): un prefijo anclado usa el índice. «Ópticas» busca «optica», que también está en
  * «opticas». Y un número OEM pegado con guiones o espacios se busca además de corrido.
@@ -406,7 +427,12 @@ export function carPartsSearchMatch(q: string): Record<string, unknown> | null {
     .slice(0, 6)
     .map(word => (/^[a-z]{4,}s$/.test(word) ? word.slice(0, -1) : word))
   if (!words.length) return null
-  const all = { $and: words.map(prefix) }
+  const all = {
+    $and: words.map(word => {
+      const pieces = CAR_PARTS_SEARCH_ALIASES.find(alias => alias.pattern.test(word))?.pieces
+      return pieces ? { $or: [prefix(word), { piece: { $in: pieces } }] } : prefix(word)
+    }),
+  }
   const code = plain.replace(/[^a-z0-9]+/g, '')
   return words.length > 1 && /\d{4}/.test(code) && !/[a-z]{4}/.test(code)
     ? { $or: [all, prefix(code)] }
@@ -426,7 +452,13 @@ export function carPartsMatch(query: CarPartsQuery, now: string): Record<string,
     and.push({
       $or: [
         { yearFrom: null },
-        { $and: [{ yearFrom: { $lte: query.anio } }, { yearTo: { $gte: query.anio } }] },
+        // «Desde 2012»: sin final declarado, sirve para todos los años que siguen.
+        {
+          $and: [
+            { yearFrom: { $lte: query.anio } },
+            { $or: [{ yearTo: null }, { yearTo: { $gte: query.anio } }] },
+          ],
+        },
       ],
     })
   if (query.sistema) and.push({ system: query.sistema })
@@ -825,9 +857,8 @@ export function carPartsCarLine(
 
 export function carPartsYearsLine(row: Pick<CarPartPublicListing, 'yearFrom' | 'yearTo'>): string {
   if (row.yearFrom === null) return ''
-  return row.yearTo === null || row.yearTo === row.yearFrom
-    ? String(row.yearFrom)
-    : `${row.yearFrom} a ${row.yearTo}`
+  if (row.yearTo === null) return `Desde ${row.yearFrom}`
+  return row.yearTo === row.yearFrom ? String(row.yearFrom) : `${row.yearFrom} a ${row.yearTo}`
 }
 
 /** «Delantero izquierdo». Vacío si el aviso no lo dice. */

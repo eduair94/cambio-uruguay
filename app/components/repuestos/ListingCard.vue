@@ -22,9 +22,9 @@
         referrerpolicy="no-referrer"
         @error="failed = true"
       />
-      <span v-else class="cu-listing-card__nophoto"
-        ><VIcon :icon="carPartsIcon(listing)" size="40"
-      /></span>
+      <span v-else class="cu-listing-card__nophoto">
+        <VIcon :icon="carPartsIcon(listing)" size="40" />
+      </span>
     </DirectoryCardPhoto>
     <div class="cu-listing-card__body">
       <p class="cu-listing-card__meta cr-card__kind">{{ carPartsKindLine(listing) }}</p>
