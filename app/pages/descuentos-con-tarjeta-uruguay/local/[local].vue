@@ -146,6 +146,7 @@
 import { computed, defineAsyncComponent } from 'vue'
 import { categoryPageForCategory } from '~/utils/bankosPages'
 import {
+  approximateHasStreet,
   bankosLocationUrl,
   bankosShareImage,
   locationPageDescription,
@@ -249,11 +250,15 @@ const displayAddress = computed<LocationAddress | null>(
     (detail.value.address ? { text: detail.value.address, approximate: true } : null)
 )
 const address = computed(() => displayAddress.value?.text ?? null)
-const addressNote = computed(() =>
-  displayAddress.value && !displayAddress.value.approximate
-    ? 'Dirección que publica el comercio.'
-    : 'Dirección aproximada: la calle que Google ubica en el punto del catálogo.'
-)
+const addressNote = computed(() => {
+  if (displayAddress.value && !displayAddress.value.approximate)
+    return 'Dirección que publica el comercio.'
+  // «Salto», «Ciudad de la Costa, Canelones»: Google no dio calle para ese punto, y la nota no puede
+  // hablar de «la calle» debajo de un nombre de ciudad (21/12/2026).
+  if (!approximateHasStreet(address.value))
+    return 'Zona aproximada: Google no encontró la calle de este punto del catálogo. Confirmá la dirección con el comercio.'
+  return 'Dirección aproximada: la calle que Google ubica en el punto del catálogo.'
+})
 const ratingText = computed(() => ratingLabel(detail.value.rating))
 
 const brandHref = computed(() =>
