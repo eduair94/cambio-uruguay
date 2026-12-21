@@ -5,7 +5,10 @@
 // trabajadores; recién después la búsqueda en Instagram, que atiende de a una cada ~2,6 s y es la
 // que marca la duración. Así lo que se puede resolver en minutos no espera detrás de horas de cola.
 import { inputsKey } from "./candidates";
-import { resolveBySearch, resolveKnown, searchable, type ResolveDeps, type ResolveResult } from "./resolve";
+import { PUBLIC_PHOTOS_BASE } from "../media/b2";
+import { isPlatformImage } from "./image";
+import { BlankImage, squareLogo } from "./raster";
+import { logoObjectName, resolveBySearch, resolveKnown, searchable, type ResolveDeps, type ResolveResult } from "./resolve";
 import { LOGO_METHOD, type BrandLogoRecord, type LogoInput } from "./types";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -80,6 +83,7 @@ export function nextRecord(input: LogoInput, result: ResolveResult, previous: Br
     instagramSkipped: result.instagramSkipped,
     method: LOGO_METHOD,
     pendingSearch: false,
+    framed: true,
     failures: result.status === "error" ? (previous?.failures ?? 0) + 1 : 0,
     checkedAt: now,
   };
@@ -104,6 +108,45 @@ async function pooled<T>(items: T[], workers: number, work: (item: T) => Promise
       while (next < items.length) await work(items[next++]!);
     })
   );
+}
+
+/**
+ * Los logos guardados antes de abrir WebP y de recortar márgenes, encuadrados desde la copia propia:
+ * no se le vuelve a pedir nada a nadie. Cada uno se mira una vez; el que está vacío o
+ * es el relleno de una plataforma vuelve a la cola.
+ */
+export async function reframeStored(
+  records: Map<string, BrandLogoRecord>,
+  deps: Pick<ResolveDeps, "fetchBytes" | "put">,
+  save: (record: BrandLogoRecord) => Promise<void>
+): Promise<{ reviewed: number; reframed: number; blank: number; failed: number }> {
+  const summary = { reviewed: 0, reframed: 0, blank: 0, failed: 0 };
+  const stored = [...records.values()].filter((r) => r.status === "ok" && !r.framed && r.source !== "instagram" && /\.(webp|png)$/.test(r.url ?? ""));
+  await pooled(stored, KNOWN_WORKERS, async (record) => {
+    const bytes = await deps.fetchBytes(record.url!).catch(() => null);
+    // Lo que no se pudo leer o copiar queda como está y se reintenta en la próxima corrida.
+    if (!bytes) return void summary.failed++;
+    let next: BrandLogoRecord = { ...record, framed: true };
+    try {
+      if (isPlatformImage(record.url!, bytes)) throw new BlankImage();
+      const square = await squareLogo(bytes);
+      if (square) {
+        const name = logoObjectName(record.brandId, square, "png");
+        await deps.put(name, square, "image/png");
+        next.url = `${PUBLIC_PHOTOS_BASE}${name}`;
+        summary.reframed++;
+      }
+    } catch (error) {
+      if (!(error instanceof BlankImage)) return void summary.failed++;
+      // Sin huella de lo probado, `dueRank` la vuelve a buscar en esta misma corrida.
+      next = { ...next, status: "none", url: null, source: null, sourceUrl: null, inputs: "" };
+      summary.blank++;
+    }
+    await save(next);
+    records.set(record.brandId, next);
+    summary.reviewed++;
+  });
+  return summary;
 }
 
 /** Fallas inesperadas seguidas (B2 o la base caídos) que cortan la corrida en vez de quemar la cola. */

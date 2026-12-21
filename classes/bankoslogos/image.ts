@@ -1,6 +1,7 @@
 // Qué bytes sirven como logo: formato conocido (JPEG, PNG o WebP, por sus primeros bytes), un
 // tamaño real mínimo y una forma que entra en un círculo. El tamaño se lee de la cabecera, sin
 // decodificar la imagen: el VPS es CentOS 7 y `sharp` no carga.
+import crypto from "crypto";
 import { imageKind } from "../fbphotos/photos";
 
 /** Debajo de esto un logo se ve borroso en la ficha (48 px a 2× ya pide 96). */
@@ -62,6 +63,22 @@ export function acceptLogo(bytes: Buffer): { ok: true; ext: string; type: string
   const aspect = Math.max(size.width, size.height) / Math.min(size.width, size.height);
   if (aspect > LOGO_MAX_ASPECT) return { ok: false, reason: "franja" };
   return { ok: true, ...kind };
+}
+
+/** Las imágenes de una plataforma de tiendas, no de un comercio, por su sha1 (los 16 del nombre). */
+const PLATFORM_IMAGES = new Set([
+  "40022e0dc0727091", // El mono de Urutienda: es el ícono de toda tienda que no subió el suyo.
+  "86db3c6a3937605c", // El «No image» de Shopify.
+]);
+const PLACEHOLDER_URL = /\/(no[-_]?(image|photo|logo)|placeholder)[^/]*$/i;
+
+export function imageSha(bytes: Buffer): string {
+  return crypto.createHash("sha1").update(bytes).digest("hex").slice(0, 16);
+}
+
+/** ¿Es el relleno de la plataforma (Shopify, Urutienda) y no el logo del comercio? */
+export function isPlatformImage(url: string, bytes: Buffer): boolean {
+  return PLACEHOLDER_URL.test(url.split("?")[0]!) || PLATFORM_IMAGES.has(imageSha(bytes));
 }
 
 /**

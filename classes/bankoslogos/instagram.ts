@@ -14,6 +14,15 @@ const CONCURRENCY = 2;
 /** Tantas fallas seguidas = la API está caída: se la deja descansar… */
 export const BREAKER_FAILURES = 8;
 const PAUSE_MS = 10 * 60 * 1000;
+/**
+ * Una lectura cada 28 s, ~130 por hora. La pila son pocas cuentas y la comparten otros proyectos: el
+ * 21/12/2026 este job leía ~1.200 por hora e Instagram ya había cerrado la sesión de tres. La API
+ * corta a esta clave cerca de las 150 por hora.
+ */
+export const READ_GAP_MS = 28_000;
+/** Con un 429 se espera lo que pide la API (a lo sumo una hora) y se repite la misma lectura. */
+const RATE_LIMIT_TRIES = 3;
+const RATE_LIMIT_MAX_MS = 60 * 60 * 1000;
 /** …hasta tantas veces por corrida; después la corrida sigue sin Instagram. */
 export const MAX_PAUSES = 6;
 
@@ -75,6 +84,7 @@ export function createInstagramClient(key: string, fetcher: typeof fetch = fetch
     });
     // 404: el usuario no existe. Cualquier otro 4xx es nuestro (clave, parámetros): también tira.
     if (response.status === 404) return null;
+    if (response.status === 429) throw new InstagramRateLimited(Number(response.headers.get("retry-after")) * 1000 || PAUSE_MS);
     if (!response.ok) throw new Error(`igapi ${route} ${response.status}`);
     const body = (await response.json()) as { data?: unknown };
     return body?.data ?? null;
@@ -123,21 +133,44 @@ const URUGUAY_IN_TEXT =
 /** La API caída, o cortada por fallas seguidas. No es una falla de la marca. */
 export class InstagramUnavailable extends Error {}
 
+/** La clave pasó su tope por hora: no es una falla, es «volvé en `waitMs`». */
+export class InstagramRateLimited extends Error {
+  constructor(readonly waitMs: number) {
+    super(`igapi 429, esperar ${Math.round(waitMs / 1000)} s`);
+  }
+}
+
 /**
  * El cliente con a lo sumo `concurrency` lecturas a la vez, y un corte: tras {@link BREAKER_FAILURES}
  * fallas seguidas espera diez minutos antes de la próxima, y tras {@link MAX_PAUSES} esperas tira
- * {@link InstagramUnavailable} sin llamar, para no quemar horas de tiempos agotados.
+ * {@link InstagramUnavailable} sin llamar, para no quemar horas de tiempos agotados. Entre el
+ * comienzo de una lectura y el de la siguiente pasan al menos `gapMs`.
  */
 export function gatedInstagram(
   client: InstagramClient,
   concurrency = CONCURRENCY,
-  sleep: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+  sleep: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  gapMs = READ_GAP_MS
 ): InstagramClient & { calls(): number } {
   let running = 0;
   let calls = 0;
   let failuresInARow = 0;
   let pauses = 0;
   let resting: Promise<void> | null = null;
+  let nextStart = 0;
+  /** El turno de la próxima lectura: se reserva antes de esperar, así dos a la vez no salen juntas. */
+  const paced = async (): Promise<void> => {
+    if (!gapMs) return;
+    const wait = nextStart - Date.now();
+    nextStart = Math.max(nextStart, Date.now()) + gapMs;
+    if (wait > 0) await sleep(wait);
+  };
+  const rest = (ms: number): void => {
+    resting ??= sleep(ms).then(() => {
+      failuresInARow = 0;
+      resting = null;
+    });
+  };
   const waiting: Array<() => void> = [];
   const gate = async <T>(call: () => Promise<T>): Promise<T> => {
     if (running >= concurrency) await new Promise<void>((resolve) => waiting.push(resolve));
@@ -146,16 +179,21 @@ export function gatedInstagram(
       if (failuresInARow >= BREAKER_FAILURES && !resting) {
         if (pauses >= MAX_PAUSES) throw new InstagramUnavailable("Instagram cortado por fallas seguidas");
         pauses++;
-        resting = sleep(PAUSE_MS).then(() => {
-          failuresInARow = 0;
-          resting = null;
-        });
+        rest(PAUSE_MS);
       }
-      if (resting) await resting;
-      calls++;
-      const value = await call();
-      failuresInARow = 0;
-      return value;
+      for (let attempt = 1; ; attempt++) {
+        while (resting) await resting;
+        await paced();
+        calls++;
+        try {
+          const value = await call();
+          failuresInARow = 0;
+          return value;
+        } catch (error) {
+          if (!(error instanceof InstagramRateLimited) || attempt >= RATE_LIMIT_TRIES) throw error;
+          rest(Math.min(error.waitMs, RATE_LIMIT_MAX_MS));
+        }
+      }
     } catch (error) {
       if (!(error instanceof InstagramUnavailable)) failuresInARow++;
       throw error;

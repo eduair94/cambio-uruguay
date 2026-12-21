@@ -24,7 +24,9 @@ que pasa el filtro:
 **Segunda pasada: buscar por nombre en Instagram** (4 a la vez). Es para las que siguen sin logo.
 La cuenta tiene que decir que es de Uruguay y el modelo tiene que confirmar que es el comercio:
 «ola poke» devuelve unas veinte cuentas de otros países. La API tarda 45–55 s por búsqueda y 7–20 s
-por perfil, así que son horas: cada marca se guarda apenas se resuelve y, si el cron corta la
+por perfil, y las lecturas van de a una cada 28 s (`READ_GAP_MS`, ~130 por hora) para cuidar las pocas
+cuentas de la pila, que comparten otros proyectos. Con un 429 se espera lo que diga `Retry-After`. Una
+vuelta entera de búsquedas son días, no horas: cada marca se guarda apenas se resuelve y, si el cron corta la
 corrida, la siguiente sigue con las que quedaron (`pendingSearch`). Ocho fallas seguidas la pausan
 diez minutos.
 
@@ -34,7 +36,11 @@ Una imagen se acepta si es JPEG, PNG, WebP o SVG, pesa entre 300 B y 2 MB y mide
 lado. Un SVG, un logo apaisado o uno con fondo transparente se dibuja centrado en un cuadrado de
 256 px (`raster.ts`): sobre blanco, o sobre la tinta del sitio si el logo es claro, así se ve igual
 en los dos temas. Un SVG con letras sin trazar (`<text>`) se descarta, porque el dibujo sale sin
-ellas. La imagen elegida se **copia** al bucket propio
+ellas. Un WebP se abre antes con `classes/media/webp.ts` (libwebp en WebAssembly), porque resvg no lo
+lee. Los márgenes propios del archivo se recortan (`artworkBox`): a
+64 px un logo con mucho aire no se lee. El fondo del cuadrado toma el color de ese margen. Una imagen
+de menos de 64 px no se agranda: se descarta, igual que el ícono de la plataforma de la tienda (el
+mono de Urutienda, el «No image» de Shopify: `isPlatformImage`). La imagen elegida se **copia** al bucket propio
 (`fotos.cambio-uruguay.com/logos/<carpeta>/<sha1>.<ext>`, nombre por contenido). Nunca se enlaza la
 de Tengui: cada visita gastaría la cuota de su autor.
 
@@ -48,6 +54,10 @@ Una marca vuelve antes a la cola si cambiaron sus fuentes: el nombre, las cuenta
 logo de Tengui (`inputs`). También vuelve si se salteó Instagram por falta de clave y la clave ya
 existe. Cuando el job aprende a buscar mejor se sube `LOGO_METHOD` (`types.ts`) y se vuelve a mirar
 lo que se buscó con el método anterior.
+
+Hasta el 21/12/2026 un WebP se copiaba tal cual, y un logo blanco sobre transparente no se veía en
+tema claro. `reframeStored` pasa los WebP y PNG guardados por el encuadre actual una sola vez, desde la
+copia propia (`framed`), sin volver a pedirlos. El que está vacío vuelve a la cola.
 
 ## La clave de Instagram
 

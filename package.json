@@ -111,6 +111,7 @@
   "license": "MIT",
   "dependencies": {
     "@anthropic-ai/sdk": "1.6.0",
+    "@jsquash/webp": "1.5.0",
     "@resvg/resvg-wasm": "2.6.2",
     "@scalar/express-api-reference": "^0.10.24",
     "@sentry/node": "^11.1.0",

@@ -34,7 +34,8 @@ import { buildLogoInputs, type KinguiBrandRow } from "./classes/bankoslogos/cand
 import { createInstagramClient, gatedInstagram, instagramKey } from "./classes/bankoslogos/instagram";
 import { askJudge } from "./classes/bankoslogos/judge";
 import { fetchImageBytes } from "./classes/bankoslogos/resolve";
-import { runLogos } from "./classes/bankoslogos/run";
+import { reframeStored, runLogos } from "./classes/bankoslogos/run";
+import type { ResolveDeps } from "./classes/bankoslogos/resolve";
 import type { BrandLogoRecord } from "./classes/bankoslogos/types";
 import { llmConfigured } from "./classes/llm";
 
@@ -110,29 +111,28 @@ async function main(): Promise<void> {
   console.log(`[bankos-logos] brands=${inputs.length} stored=${stored.length} instagram=${instagram ? "yes" : "no"} dryRun=${dryRun}`);
 
   const samples: BrandLogoRecord[] = [];
-  const summary = await runLogos({
-    inputs,
-    records,
-    deps: {
-      instagram,
-      judge: llmConfigured() ? askJudge : null,
-      fetchBytes: (url) => fetchImageBytes(url),
-      readSite: (website, name, domainMatches) => readOfficialSite(website, name, domainMatches),
-      put: async (name, bytes, type) => {
-        if (dryRun || !bucket) return;
-        await bucket.put(name, bytes, type);
-      },
+  const deps: ResolveDeps = {
+    instagram,
+    judge: llmConfigured() ? askJudge : null,
+    fetchBytes: (url) => fetchImageBytes(url),
+    readSite: (website, name, domainMatches) => readOfficialSite(website, name, domainMatches),
+    put: async (name, bytes, type) => {
+      if (dryRun || !bucket) return;
+      await bucket.put(name, bytes, type);
     },
-    save: async (record) => {
-      if (dryRun) {
-        samples.push(record);
-        return;
-      }
-      await BankosBrandLogoModel.updateOne({ brandId: record.brandId }, { $set: record }, { upsert: true });
-    },
-    maxBrands,
-    log: (line) => console.log(line),
-  });
+  };
+  const save = async (record: BrandLogoRecord): Promise<void> => {
+    if (dryRun) {
+      samples.push(record);
+      return;
+    }
+    await BankosBrandLogoModel.updateOne({ brandId: record.brandId }, { $set: record }, { upsert: true });
+  };
+  if (!dryRun) {
+    const reframed = await reframeStored(records, deps, save);
+    if (reframed.reviewed || reframed.failed) console.log(`[bankos-logos] stored logos reframed ${JSON.stringify(reframed)}`);
+  }
+  const summary = await runLogos({ inputs, records, deps, save, maxBrands, log: (line) => console.log(line) });
 
   if (dryRun) for (const s of samples) console.log(`[bankos-logos] would save ${s.brandId}: ${s.status} ${s.source ?? ""} ${s.sourceUrl ?? ""}`);
   console.log(`[bankos-logos] done ${JSON.stringify({ ...summary, instagramCalls: instagram?.calls() ?? 0 })}`);
