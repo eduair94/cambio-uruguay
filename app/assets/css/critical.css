@@ -7,10 +7,52 @@
   font-display: swap;
 }
 
+/* The stand-in for Open Sans while its file downloads: the system Arial, scaled to Open Sans's
+   widths so a line wraps at the same word before and after the swap (utils/textFont.ts has the
+   measurements). Without it the first paint is 2–3 % narrower, and every line that sits at the
+   edge of its box gains a row when the font lands — the page jumps under the reader.
+
+   Three faces because Open Sans grows with weight differently than Arial: at 600 it is as wide as
+   Arial Bold, at 700 it is 2,8 % wider. No italic face on purpose: the site ships no italic Open
+   Sans, so italics are the upright slanted by the browser, and this slants the stand-in the same
+   way. The ascent and descent are Open Sans's (2189 and 600 of 2048) divided by the scale.
+
+   `local()` only: nothing is downloaded. Where Arial is missing (Android) the face is invalid and
+   the stack goes on to `sans-serif`, as it did before. */
+@font-face {
+  font-family: 'Open Sans Fallback';
+  font-weight: 100 500;
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 102.7%;
+  ascent-override: 104.1%;
+  descent-override: 28.5%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Open Sans Fallback';
+  font-weight: 600;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 100%;
+  ascent-override: 106.9%;
+  descent-override: 29.3%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Open Sans Fallback';
+  font-weight: 700 900;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 102.8%;
+  ascent-override: 104%;
+  descent-override: 28.5%;
+  line-gap-override: 0%;
+}
+
 /* First visits use light from the first paint. A saved dark/system preference
    is applied by the theme controller after hydration. */
 body {
-  font-family: 'Open Sans', sans-serif;
+  font-family: 'Open Sans', 'Open Sans Fallback', sans-serif;
   margin: 0;
   padding: 0;
   background-color: #f6f7f9;
@@ -161,7 +203,7 @@ ins.adsbygoogle {
 
 /* Ensure Vuetify components use Open Sans */
 .v-application {
-  font-family: 'Open Sans', sans-serif !important;
+  font-family: 'Open Sans', 'Open Sans Fallback', sans-serif !important;
 }
 
 .v-btn,
@@ -173,7 +215,7 @@ ins.adsbygoogle {
 .v-toolbar,
 .v-app-bar,
 .v-navigation-drawer {
-  font-family: 'Open Sans', sans-serif !important;
+  font-family: 'Open Sans', 'Open Sans Fallback', sans-serif !important;
 }
 
 /* Header styles — scoped per theme so the light palette isn't forced dark. */

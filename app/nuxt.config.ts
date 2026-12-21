@@ -13,6 +13,7 @@ import { extraMessagesVersion } from './i18n/extraMessagesVersion'
 import { I18N_MESSAGE_SOURCES, i18nMessagesVersion } from './i18n/messagesVersion'
 import { hashedChunkFileNames, letBuildAssetsFallThrough } from './utils/deploySkew'
 import { ROBOTS_INDEXABLE } from './utils/robotsMeta'
+import { preloadLatinTextFont } from './utils/textFont'
 
 // The machine-translated messages, served as public JSON (i18n/locales/extra.ts explains why
 // they are not bundled). The hash goes in their URL so a deploy with new copy is a new URL.
@@ -1060,6 +1061,12 @@ export default defineNuxtConfig({
     // de la raíz no se cargaba y producción seguía con el `scrollBehavior` de fábrica (7/12/2026).
     'pages:routerOptions'({ files }) {
       files.push({ path: fileURLToPath(new URL('./router.options.ts', import.meta.url)) })
+    },
+    // The text font is asked for with the HTML, not after the CSS (utils/textFont.ts): it lands
+    // before or right at the first paint, so the swap from the stand-in moves less or nothing.
+    'build:manifest'(manifest) {
+      if (!preloadLatinTextFont(manifest))
+        console.warn('[text-font] no Latin Open Sans file in the client manifest: no preload')
     },
     'nitro:config'(config) {
       // Nitro's development worker needs its own entry and IPC bridge for HMR.

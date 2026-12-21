@@ -6,7 +6,7 @@
 /* driver.css resets the popover (`all: unset`) and types it in its own Helvetica stack through
    --driver-popover-font-family: point that hook at the site's face. */
 .driver-popover.cu-tour {
-  --driver-popover-font-family: 'Open Sans', sans-serif;
+  --driver-popover-font-family: 'Open Sans', 'Open Sans Fallback', sans-serif;
 }
 .driver-popover.cu-tour {
   max-width: min(340px, calc(100vw - 24px));

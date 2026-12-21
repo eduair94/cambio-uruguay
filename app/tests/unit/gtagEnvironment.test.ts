@@ -70,6 +70,7 @@ function setup(environment: string) {
       },
       './utils/deploySkew': { hashedChunkFileNames: () => '', letBuildAssetsFallThrough: () => 1 },
       './utils/robotsMeta': { ROBOTS_INDEXABLE },
+      './utils/textFont': { preloadLatinTextFont: () => 1 },
     },
     {
       defineNuxtConfig: (value: unknown) => value,

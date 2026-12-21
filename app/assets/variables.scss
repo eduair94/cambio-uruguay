@@ -20,7 +20,9 @@
 // assets/css/legacy-vuetify.css (the v4 typography utility no longer emits
 // `text-transform`), alongside the MD2 elevation shadows.
 
-$font: ('Open Sans', sans-serif);
+// 'Open Sans Fallback' is the system Arial scaled to Open Sans's widths (assets/css/critical.css,
+// utils/textFont.ts): the text wraps the same before and after the web font arrives.
+$font: ('Open Sans', 'Open Sans Fallback', sans-serif);
 
 @use 'vuetify' with (
   $body-font-family: $font,
