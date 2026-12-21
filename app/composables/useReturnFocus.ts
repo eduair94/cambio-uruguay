@@ -22,7 +22,9 @@ export function useReturnFocus(open: Ref<boolean>, fallback?: () => HTMLElement 
       opener =
         active instanceof HTMLElement && active !== document.body ? active : (fallback?.() ?? null)
     },
-    { flush: 'sync' }
+    // `immediate`: un popup que se monta ya abierto (`v-if` + `v-model` en el mismo clic, como las
+    // condiciones de /descuentos-con-tarjeta-uruguay) nunca veía el cambio a abierto.
+    { flush: 'sync', immediate: true }
   )
   return () => {
     opener?.focus({ preventScroll: true })
