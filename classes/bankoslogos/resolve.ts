@@ -80,7 +80,9 @@ export async function resolveLogo(input: LogoInput, deps: ResolveDeps): Promise<
       return null;
     }
     const verdict = acceptLogo(bytes);
-    if (!verdict.ok) {
+    // `in` and not `!verdict.ok`: the backend compiles without strictNullChecks, and there a
+    // boolean discriminant does not narrow the union (the deploy's tsc failed on 2026-12-21).
+    if ("reason" in verdict) {
       notes.push(`${source}: ${verdict.reason}`);
       return null;
     }
