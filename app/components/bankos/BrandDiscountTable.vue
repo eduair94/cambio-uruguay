@@ -167,7 +167,7 @@
       v-if="pageCount > 1"
       v-model="page"
       :length="pageCount"
-      :total-visible="5"
+      :total-visible="xs ? 1 : 5"
       size="small"
       class="mt-2"
       aria-label="Páginas de comercios"
@@ -210,6 +210,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { VDataTable, VPagination } from 'vuetify/components'
+import { useDisplay } from 'vuetify'
 import { BANKOS_BANK_BY_ID, dayRestrictionLabel } from '~/utils/bankos'
 import type { OfferTier } from '~/utils/bankosBrands'
 import { bankPageForBankId, categoryPageForCategory } from '~/utils/bankosPages'
@@ -244,6 +245,9 @@ const props = defineProps<{
 
 const localePath = useLocalePath()
 const route = useRoute()
+// On a phone the five page numbers, two ellipses and both arrows (9 buttons, 450px) pushed the
+// arrows off a 320px screen and the page scrolled sideways: one number between the arrows there.
+const { xs } = useDisplay()
 
 const QUERY_KEYS = ['q', 'rubro', 'tipo', 'emisor'] as const
 
