@@ -100,6 +100,18 @@ describe('the subscribe endpoint keeps the guards of the rate alert', () => {
     expect(dialog).toContain('createProofSession')
     expect(dialog).toContain('name="website"')
   })
+
+  it('the alert is for the SAVED cards and the dialog names them', () => {
+    // Entrando por la ficha de un banco o por un enlace ajeno se miran otras tarjetas sin
+    // adoptarlas: el aviso se anotaba para ésas y el diálogo decía «tus tarjetas» (21/12/2026).
+    const page = read('pages/descuentos-con-tarjeta-uruguay/index.vue')
+    const tag = page.slice(page.indexOf('<BankosDiscountAlertsDialog'))
+    const props = tag.slice(0, tag.indexOf('/>'))
+    expect(props).toContain(':cards="cardsStore.cards"')
+    expect(props).not.toContain('selectedCards')
+    const dialog = read('components/bankos/DiscountAlertsDialog.vue')
+    expect(dialog).toContain('Para {{ cardNames }}.')
+  })
 })
 
 describe('createIpRateLimit', () => {

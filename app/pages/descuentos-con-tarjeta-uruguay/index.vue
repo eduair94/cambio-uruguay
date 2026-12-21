@@ -209,10 +209,12 @@
           Los comercios de la cuadra donde estás, con tus tarjetas.
         </p>
       </div>
+      <!-- Las tarjetas GUARDADAS, no las que se están mirando: quien entra por la ficha de un banco o
+           por un enlace ajeno ve otras sin haberlas adoptado, y el aviso se anotaba para ésas. -->
       <BankosDiscountAlertsDialog
         data-tour="alerts"
-        :card-count="selectedCards.length"
-        :cards="selectedCards"
+        :card-count="cardsStore.cards.length"
+        :cards="cardsStore.cards"
       />
     </div>
 
