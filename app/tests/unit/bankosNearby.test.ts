@@ -12,6 +12,9 @@ import {
   distanceMeters,
   markAlerted,
   nearbyBrands,
+  nearestDistanceM,
+  nextRadius,
+  nothingNearText,
   shouldRequery,
   verdictFor,
   NEARBY_RADII,
@@ -287,5 +290,39 @@ describe('watchStatusText: lo que promete el aviso prendido', () => {
     const text = watchStatusText({ radius: 40, screenKept: false, systemNotify: true })
     expect(text).not.toMatch(/pantalla queda encendida/)
     expect(text).toContain('Se apaga solo en 45 minutos.')
+  })
+})
+
+// Fuera del radio más grande (interior, o fuera de Uruguay) la página repetía «probá con un radio
+// más grande» hasta quedarse sin radios (21/12/2026).
+describe('nada cerca', () => {
+  const at = (lat: number, lng: number) =>
+    ({ locationId: 'x-001', brandId: 'x', brandName: 'X', lat, lng }) as unknown as NearbyPoint
+
+  it('mide el local más cercano e ignora los que no tienen coordenada', () => {
+    const points = [at(Number.NaN, 0), at(HERE.lat, HERE.lng + 0.01), at(HERE.lat, HERE.lng + 0.5)]
+    const d = nearestDistanceM(points, HERE.lat, HERE.lng)!
+    expect(d).toBeGreaterThan(900)
+    expect(d).toBeLessThan(1000)
+    expect(nearestDistanceM([], HERE.lat, HERE.lng)).toBeNull()
+  })
+
+  it('ofrece el radio que alcanza al más cercano, no uno que tampoco llega', () => {
+    expect(nextRadius(40, 300)).toBe(500)
+    expect(nextRadius(40, 120)).toBe(150)
+    expect(nextRadius(40, null)).toBe(150)
+    expect(nextRadius(40, 3_000)).toBe(0)
+  })
+
+  it('dice dónde está el más cercano cuando ningún radio alcanza', () => {
+    expect(nothingNearText(null)).toBeNull()
+    expect(nothingNearText(400)).toBeNull()
+    expect(nothingNearText(3_240)).toBe(
+      'El comercio con descuento más cercano para tus tarjetas está a 3,2 km.'
+    )
+    // Buenos Aires: el catálogo es uruguayo, y la página lo dice.
+    expect(nothingNearText(212_400)).toBe(
+      'El comercio con descuento más cercano para tus tarjetas está a 212 km. El catálogo es de comercios en Uruguay.'
+    )
   })
 })

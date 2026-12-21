@@ -170,6 +170,43 @@ export function verdictFor(brand: NearbyBrand | null | undefined, weekday?: numb
   return 'Sin descuento publicado en este comercio'
 }
 
+/** Metros al local más cercano de la lista (redondeados), o null si ninguno tiene coordenada. */
+export function nearestDistanceM(
+  points: readonly NearbyPoint[],
+  lat: number,
+  lng: number
+): number | null {
+  let best = Infinity
+  for (const point of points) {
+    if (!Number.isFinite(point.lat) || !Number.isFinite(point.lng)) continue
+    best = Math.min(best, distanceMeters(lat, lng, point.lat, point.lng))
+  }
+  return Number.isFinite(best) ? Math.round(best) : null
+}
+
+/** A más de esto el local más cercano no está «por acá»: es otra ciudad, o se está fuera del país. */
+export const NEARBY_FAR_M = 50_000
+
+/**
+ * Qué decir cuando no hay nada en el radio y se sabe dónde está el local más cercano. Sin esto,
+ * quien abría la página en el interior o fuera de Uruguay leía «probá con un radio más grande» y,
+ * en el radio más grande, lo mismo sin salida. Null mientras el radio más grande alcance: ahí
+ * sirve el botón de agrandarlo.
+ */
+export function nothingNearText(nearestM: number | null | undefined): string | null {
+  const widest = NEARBY_RADII[NEARBY_RADII.length - 1]
+  if (nearestM == null || nearestM <= widest) return null
+  const km = nearestM / 1000
+  const far = km >= 10 ? `a ${Math.round(km).toLocaleString('es-UY')} km` : distanceLabel(nearestM)
+  const where = `El comercio con descuento más cercano para tus tarjetas está ${far}.`
+  return nearestM >= NEARBY_FAR_M ? `${where} El catálogo es de comercios en Uruguay.` : where
+}
+
+/** El próximo radio que vale la pena ofrecer: el que alcanza al más cercano, si se sabe; 0 si ninguno. */
+export function nextRadius(current: number, nearestM: number | null | undefined): number {
+  return NEARBY_RADII.find(r => r > current && (nearestM == null || r >= nearestM)) ?? 0
+}
+
 /** "a 12 m" / "a 150 m". Nunca decimales: el GPS de un teléfono no los sostiene. */
 export function distanceLabel(meters: number): string {
   if (meters < 1000) return `a ${Math.round(meters)} m`
