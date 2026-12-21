@@ -10,6 +10,12 @@ import {
   type CarsResponse,
 } from '../../../utils/cars'
 import { CAR_SALE_SPEEDS, CAR_SALE_SPEED_LABELS } from '../../../utils/carSaleSpeed'
+import {
+  CAR_PARTS_COSTS,
+  CAR_PARTS_COST_LABELS,
+  CAR_PARTS_EASES,
+  CAR_PARTS_EASE_LABELS,
+} from '../../../utils/carParts'
 import { CAR_SIZES, CAR_SIZE_LABELS } from '../../../utils/carSize'
 import { CarCatalogModel } from '../../models/CarCatalog'
 import {
@@ -50,48 +56,62 @@ export default defineEventHandler(async event => {
     // ascending order with the cars that lack its figure: a missing one would sort first.
     const sortField = carsSortField(query)
     if (sortField) match[sortField] = { ...((match[sortField] as object) || {}), $ne: null }
-    const [total, rows, brands, models, departments, sources, bodies, sizes, saleSpeeds, advisor] =
-      await Promise.all([
-        CarCatalogModel.countDocuments(match).maxTimeMS(10_000),
-        CarCatalogModel.find(match)
-          .select(carListingProjection)
-          .sort(carsSort(query))
-          .skip((query.page - 1) * CARS_PER_PAGE)
-          .limit(CARS_PER_PAGE)
-          .maxTimeMS(10_000)
-          .lean(),
-        facet(
-          carsMatch({ ...query, brand: '', model: '' }, now, meta.freshDays),
-          'brandSlug',
-          'brand',
-          150
-        ),
-        query.brand
-          ? facet(
-              carsMatch({ ...query, model: '' }, now, meta.freshDays),
-              'marketSlug',
-              'model',
-              200
-            )
-          : Promise.resolve([]),
-        facet(
-          carsMatch({ ...query, department: '' }, now, meta.freshDays),
-          'department',
-          'department',
-          19
-        ),
-        facet(carsMatch({ ...query, source: '' }, now, meta.freshDays), 'source', 'source', 10),
-        facet(carsMatch({ ...query, body: '' }, now, meta.freshDays), 'body.type', 'body.type', 12),
-        facet(carsMatch({ ...query, size: [] }, now, meta.freshDays), 'size.type', 'size.type', 5),
-        facet(
-          carsMatch({ ...query, sale: [] }, now, meta.freshDays),
-          'saleSpeed.tier',
-          'saleSpeed.tier',
-          3
-        ),
-        // Opcional y con caché propia: sin él la lista sale igual.
-        query.fuel.includes('hibrido') ? loadCarAdvisor().catch(() => null) : null,
-      ])
+    const [
+      total,
+      rows,
+      brands,
+      models,
+      departments,
+      sources,
+      bodies,
+      sizes,
+      saleSpeeds,
+      partsEases,
+      partsCosts,
+      advisor,
+    ] = await Promise.all([
+      CarCatalogModel.countDocuments(match).maxTimeMS(10_000),
+      CarCatalogModel.find(match)
+        .select(carListingProjection)
+        .sort(carsSort(query))
+        .skip((query.page - 1) * CARS_PER_PAGE)
+        .limit(CARS_PER_PAGE)
+        .maxTimeMS(10_000)
+        .lean(),
+      facet(
+        carsMatch({ ...query, brand: '', model: '' }, now, meta.freshDays),
+        'brandSlug',
+        'brand',
+        150
+      ),
+      query.brand
+        ? facet(carsMatch({ ...query, model: '' }, now, meta.freshDays), 'marketSlug', 'model', 200)
+        : Promise.resolve([]),
+      facet(
+        carsMatch({ ...query, department: '' }, now, meta.freshDays),
+        'department',
+        'department',
+        19
+      ),
+      facet(carsMatch({ ...query, source: '' }, now, meta.freshDays), 'source', 'source', 10),
+      facet(carsMatch({ ...query, body: '' }, now, meta.freshDays), 'body.type', 'body.type', 12),
+      facet(carsMatch({ ...query, size: [] }, now, meta.freshDays), 'size.type', 'size.type', 5),
+      facet(
+        carsMatch({ ...query, sale: [] }, now, meta.freshDays),
+        'saleSpeed.tier',
+        'saleSpeed.tier',
+        3
+      ),
+      facet(carsMatch({ ...query, rep: [] }, now, meta.freshDays), 'parts.ease', 'parts.ease', 3),
+      facet(
+        carsMatch({ ...query, repcosto: [] }, now, meta.freshDays),
+        'parts.cost',
+        'parts.cost',
+        3
+      ),
+      // Opcional y con caché propia: sin él la lista sale igual.
+      query.fuel.includes('hibrido') ? loadCarAdvisor().catch(() => null) : null,
+    ])
     setResponseHeader(event, 'cache-control', 'public, max-age=60, s-maxage=120')
     const response: CarsResponse = {
       generatedAt: meta.generatedAt,
@@ -125,6 +145,15 @@ export default defineEventHandler(async event => {
         saleSpeeds: CAR_SALE_SPEEDS.flatMap(speed => {
           const found = saleSpeeds.find(item => item.slug === speed)
           return found ? [{ ...found, name: CAR_SALE_SPEED_LABELS[speed] }] : []
+        }),
+        // Repuestos: de fácil a difícil y de económico a caro.
+        partsEases: CAR_PARTS_EASES.flatMap(ease => {
+          const found = partsEases.find(item => item.slug === ease)
+          return found ? [{ ...found, name: CAR_PARTS_EASE_LABELS[ease] }] : []
+        }),
+        partsCosts: CAR_PARTS_COSTS.flatMap(cost => {
+          const found = partsCosts.find(item => item.slug === cost)
+          return found ? [{ ...found, name: CAR_PARTS_COST_LABELS[cost] }] : []
         }),
       },
       insuranceFuel: advisor?.data.costs?.insuranceFuel,
