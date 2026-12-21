@@ -368,3 +368,19 @@ export function sanitizeBrandInfo(raw: unknown): BankosBrandInfo | null {
     address: str(r.address),
   }
 }
+
+// ── El local de la marca más cerca de quien mira ──────────────────────────
+
+/**
+ * Los locales de una marca del más cercano al más lejano de `here`, cada uno con su distancia.
+ * Desempate por id, como `nearbyOtherBrands`, para que dos locales a la misma distancia no se
+ * reordenen solos. La posición no se guarda ni viaja: la cuenta se hace en el navegador.
+ */
+export function pointsByDistance<P extends { locationId: string; lat: number; lng: number }>(
+  points: readonly P[],
+  here: { lat: number; lng: number }
+): Array<P & { distanceM: number }> {
+  return points
+    .map(p => ({ ...p, distanceM: distanceMeters(here.lat, here.lng, p.lat, p.lng) }))
+    .sort((a, b) => a.distanceM - b.distanceM || a.locationId.localeCompare(b.locationId))
+}
