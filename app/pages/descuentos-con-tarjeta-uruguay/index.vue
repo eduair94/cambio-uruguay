@@ -858,7 +858,7 @@
                               : undefined
                           "
                           :title="hit.name"
-                          :subtitle="`Con ${joinNames(hit.bankIds.map(bankosBankName))}`"
+                          :subtitle="`Con ${elsewhereIssuers(hit)}`"
                           class="px-0"
                         />
                       </v-list>
@@ -1257,7 +1257,8 @@ import {
   type SearchHaystack,
 } from '~/utils/bankosSearch'
 import { sourceConflictLabel, sourceConflicts } from '~/utils/bankosSourceConflict'
-import type { BrandSearchResult } from '~/utils/bankosBrandSearch'
+import type { BrandSearchHit, BrandSearchResult } from '~/utils/bankosBrandSearch'
+import { issuerKindsLabel } from '~/utils/bankosBrandDetail'
 import {
   BANKOS_CARDS_ANCHOR,
   BANKOS_SHARE_QUERY_KEYS,
@@ -2520,9 +2521,17 @@ const elsewhereQuery = computed(() =>
 const elsewhereLabel = computed(() =>
   elsewhereQuery.value.length > 30 ? `${elsewhereQuery.value.slice(0, 30)}…` : elsewhereQuery.value
 )
+/** «BROU (crédito)»: el medio de pago dice por qué la tarjeta de débito del mismo emisor no la ve. */
+function elsewhereIssuers(hit: BrandSearchHit): string {
+  // Una respuesta cacheada de antes de `kinds` sólo trae los emisores.
+  const kinds = hit.kinds ?? hit.bankIds.map(bankId => ({ bankId, credit: false, debit: false }))
+  return issuerKindsLabel(kinds.map(k => ({ ...k, name: bankosBankName(k.bankId) })))
+}
 let elsewhereSeq = 0
 let elsewhereTimer: ReturnType<typeof setTimeout> | undefined
-watch([elsewhereQuery, () => selectedBankIds.value.join(',')], ([q, excluir]) => {
+// Por tarjeta y no por emisor: con BROU débito, la farmacia que sólo descuenta con BROU crédito no
+// está en el mapa, y la API tiene que poder nombrarla.
+watch([elsewhereQuery, () => selectedCards.value.join(',')], ([q, excluir]) => {
   // Cada letra que se escribe con la lista vacía cambia la búsqueda: se pide cuando se deja de tipear.
   const seq = ++elsewhereSeq
   clearTimeout(elsewhereTimer)

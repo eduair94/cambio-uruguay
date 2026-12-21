@@ -413,8 +413,15 @@ export function issuersWithKinds(offers: readonly BrandIssuerOffer[]): string {
     entry.unsure ||= o.kindUnconfirmed === true
     byBank.set(o.bankId, entry)
   }
+  return issuerKindsLabel([...byBank.values()])
+}
+
+/** «Santander (crédito y débito) y BROU (crédito)»: un emisor por entrada, con su medio de pago. */
+export function issuerKindsLabel(
+  issuers: ReadonlyArray<{ name: string; credit: boolean; debit: boolean; unsure?: boolean }>
+): string {
   return joinNames(
-    [...byBank.values()].map(b => {
+    issuers.map(b => {
       if (b.unsure || (!b.credit && !b.debit)) return b.name
       const kinds = b.credit && b.debit ? 'crédito y débito' : b.credit ? 'crédito' : 'débito'
       return `${b.name} (${kinds})`

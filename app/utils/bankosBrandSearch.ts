@@ -6,6 +6,7 @@
 // «Sacar «farmashop»»: nada decía que Farmashop sí descuenta con BROU y Santander (medido en
 // producción el 21/12/2026). Esta reducción, pura para testearla, es lo que contesta esa pregunta
 // desde /api/bankos/brand-search con unas pocas marcas en vez del catálogo.
+import { BANKOS_CARD_BY_ID } from './bankos'
 import { editDistance } from './editDistance'
 import {
   isNonTextToken,
@@ -21,7 +22,9 @@ export interface BrandSearchRow {
   name: string
   categories: string[]
   locations: number
-  offers: ReadonlyArray<{ bankId: string }>
+  /** `credit`/`debit`: índice del texto de ese medio de pago, -1 si el emisor no lo publica;
+   * ausentes = no se sabe, vale para los dos. */
+  offers: ReadonlyArray<{ bankId: string; credit?: number; debit?: number }>
   pageSlug: string | null
   summary?: string | null
   tags?: readonly string[]
@@ -34,7 +37,43 @@ export interface BrandSearchHit {
   pageSlug: string | null
   /** Los emisores que descuentan en la marca, en el orden del catálogo. */
   bankIds: string[]
+  /** Con qué medio de pago descuenta cada uno: quien tiene BROU débito necesita leer «BROU
+   * (crédito)», no «BROU», para entender por qué su mapa no la muestra. */
+  kinds: Array<{ bankId: string; credit: boolean; debit: boolean }>
   locations: number
+}
+
+type Kind = 'credit' | 'debit'
+
+function offerHas(offer: BrandSearchRow['offers'][number], kind: Kind): boolean {
+  if (offer.credit === undefined && offer.debit === undefined) return true
+  return (offer[kind] ?? -1) >= 0
+}
+
+/**
+ * Qué esconde el mapa de quien eligió `exclude`: un id de tarjeta («brou_debit») saca sólo las
+ * marcas donde ESE medio de pago descuenta, como el mapa (`flattenForCards`); un emisor pelado
+ * («brou», lo que mandaba la página antes) saca todas las suyas.
+ */
+function excluderOf(exclude: readonly string[]) {
+  const banks = new Set<string>()
+  const cards = new Map<string, Set<Kind>>()
+  for (const id of exclude) {
+    const card = BANKOS_CARD_BY_ID[id]
+    if (!card) {
+      banks.add(id)
+      continue
+    }
+    const set = cards.get(card.bankId) ?? new Set<Kind>()
+    set.add(card.type)
+    cards.set(card.bankId, set)
+  }
+  return (row: BrandSearchRow) =>
+    row.offers.some(offer => {
+      if (banks.has(offer.bankId)) return true
+      const kinds = cards.get(offer.bankId)
+      return !!kinds && [...kinds].some(kind => offerHas(offer, kind))
+    })
 }
 
 export interface BrandSearchResult {
@@ -123,26 +162,24 @@ export function searchSuggestion(rows: readonly BrandSearchRow[], query: string)
 }
 
 /**
- * Las marcas que coinciden con `query` y en las que NO descuenta ninguno de `excludeBankIds` (los
- * emisores de las tarjetas que la persona ya eligió: si uno descontara, la marca estaría en su
- * mapa y lo que la esconde es otro filtro, que la lista vacía ya ofrece sacar). Primero las de más
- * locales.
+ * Las marcas que coinciden con `query` y en las que NO descuenta ninguna de las tarjetas de
+ * `exclude` (las que la persona ya eligió, o sus emisores: si una descontara, la marca estaría en
+ * su mapa y lo que la esconde es otro filtro, que la lista vacía ya ofrece sacar). Con BROU débito,
+ * una farmacia que sólo descuenta con BROU crédito no está en el mapa y SÍ va acá: antes se excluía
+ * por emisor y la lista vacía no la nombraba (21/12/2026). Primero las de más locales.
  */
 export function searchBrandsElsewhere(
   rows: readonly BrandSearchRow[],
   query: string,
-  excludeBankIds: readonly string[],
+  exclude: readonly string[],
   limit = 5
 ): BrandSearchResult {
   const tokens = searchTokens(query)
   // Sólo relleno o días («hoy», «sábado»): no nombra nada, y matchearía el catálogo entero.
   if (tokens.every(isNonTextToken)) return { total: 0, hits: [] }
-  const exclude = new Set(excludeBankIds)
+  const excluded = excluderOf(exclude)
   const matches = rows.filter(
-    row =>
-      row.offers.length > 0 &&
-      !row.offers.some(o => exclude.has(o.bankId)) &&
-      matchesSearch(haystackOf(row), tokens)
+    row => row.offers.length > 0 && !excluded(row) && matchesSearch(haystackOf(row), tokens)
   )
   matches.sort((a, b) => b.locations - a.locations || a.name.localeCompare(b.name, 'es'))
   const suggestion = matches.length ? null : searchSuggestion(rows, query)
@@ -154,7 +191,20 @@ export function searchBrandsElsewhere(
       name: row.name,
       pageSlug: row.pageSlug,
       bankIds: [...new Set(row.offers.map(o => o.bankId))],
+      kinds: kindsOf(row),
       locations: row.locations,
     })),
   }
+}
+
+/** Crédito/débito por emisor, uniendo las ofertas repetidas de un mismo emisor. */
+function kindsOf(row: BrandSearchRow): BrandSearchHit['kinds'] {
+  const byBank = new Map<string, BrandSearchHit['kinds'][number]>()
+  for (const offer of row.offers) {
+    const entry = byBank.get(offer.bankId) ?? { bankId: offer.bankId, credit: false, debit: false }
+    entry.credit ||= offerHas(offer, 'credit')
+    entry.debit ||= offerHas(offer, 'debit')
+    byBank.set(offer.bankId, entry)
+  }
+  return [...byBank.values()]
 }
