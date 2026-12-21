@@ -83,6 +83,10 @@ const KEEP: Readonly<Record<Kind, Readonly<Record<string, readonly [number, stri
       1,
       'Campo trampa para bots (name="website", tabindex="-1", oculto): una persona nunca lo ve ni lo llena.',
     ],
+    'components/bankos/DiscountAlertsDialog.vue': [
+      1,
+      'Campo trampa para bots (name="website", fuera de pantalla y con tabindex="-1") del aviso de descuentos sin cuenta.',
+    ],
     'components/GuestRateAlert.vue': [
       1,
       'Campo trampa para bots (name="website", fuera de pantalla y con tabindex="-1"): una persona nunca lo ve ni lo llena.',
