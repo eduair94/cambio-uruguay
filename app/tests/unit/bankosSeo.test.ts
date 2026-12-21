@@ -3,6 +3,7 @@ import type { BrandIssuerOffer } from '../../utils/bankosBrandDetail'
 import {
   BANKOS_DESCRIPTION_MAX,
   addressParts,
+  approximateHasStreet,
   bankosSchemaType,
   bankosShareImage,
   brandPageDescription,
@@ -135,6 +136,21 @@ describe('direcciones', () => {
       addressRegion: 'Montevideo',
     })
     expect(postalAddress(null)).toBeNull()
+  })
+})
+
+describe('dirección aproximada sin calle', () => {
+  it('una ciudad sola no es una calle', () => {
+    expect(approximateHasStreet('Salto')).toBe(false)
+    expect(approximateHasStreet('Ciudad de la Costa, Canelones')).toBe(false)
+    expect(approximateHasStreet(null)).toBe(false)
+  })
+
+  it('una puerta, un kilómetro o una palabra de vía sí', () => {
+    expect(approximateHasStreet('Berna 1295, Nueva Helvecia, Colonia')).toBe(true)
+    expect(approximateHasStreet('Av. 18 de Julio 1551, Montevideo')).toBe(true)
+    expect(approximateHasStreet('Ruta Interbalnearia, Canelones')).toBe(true)
+    expect(approximateHasStreet('Rambla Gandhi, Montevideo')).toBe(true)
   })
 })
 

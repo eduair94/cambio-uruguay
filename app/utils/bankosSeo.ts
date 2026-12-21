@@ -115,6 +115,21 @@ export interface LocationAddress {
 }
 
 /**
+ * ¿La dirección aproximada nombra una calle? Para algunos puntos Google devuelve sólo la ciudad
+ * («Salto», «Ciudad de la Costa, Canelones»): 2 de los 48 locales de Farmacia San Roque el
+ * 21/12/2026. Calle = un número (puerta, kilómetro, «18 de Julio») o una palabra de vía.
+ */
+export function approximateHasStreet(text: string | null | undefined): boolean {
+  const value = String(text ?? '')
+  return (
+    /\d/.test(value) ||
+    /(?:^|[\s,])(?:av|avda|avenida|calle|ruta|camino|rambla|bulevar|blvr|bvar|pasaje)\b/i.test(
+      value
+    )
+  )
+}
+
+/**
  * La dirección de un local. La que publica el comercio en su sitio sólo vale para una marca de UN
  * local (en una cadena es la de la casa central); si no, la aproximada desde el punto. Null si no
  * hay ninguna. Misma regla en la página, en la ruta del local y en el sitemap.
