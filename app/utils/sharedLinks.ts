@@ -79,6 +79,10 @@ const propertyFilters = keys(
 const retailFilters = keys(
   'categoria variante condicion fuente vendedor marca precioMin precioMax q orden page'
 )
+// La marca va en la ruta (carPartsLocation), así que no es una clave de la query.
+const partsFilters = keys(
+  'q tipo modelo anio sistema pieza estado lado posicion precioMin precioMax vendedor orden pagina'
+)
 const queryKeys: Record<string, Set<string>> = {
   '/': keys('from to amount dir house canal dep'),
   '/autos-usados-uruguay': carFilters,
@@ -95,6 +99,7 @@ const queryKeys: Record<string, Set<string>> = {
   '/oportunidades-computadoras-usadas-uruguay': keys(
     'tipo evidencia marcaEquipo precioMaxUsd fuente orden pagina'
   ),
+  '/repuestos-de-autos-uruguay': partsFilters,
   '/alquileres-uruguay': rentalFilters,
   '/venta-viviendas-uruguay': propertyFilters,
   '/oportunidades-inmobiliarias-uruguay': keys(
@@ -140,6 +145,7 @@ function allowedQueryKeys(path: string): Set<string> | undefined {
     path.startsWith('/equipar-casa-uruguay/productos/')
   )
     return retailFilters
+  if (path.startsWith('/repuestos-de-autos-uruguay/')) return partsFilters
   if (path === '/historico' || path.startsWith('/historico/'))
     return keys('currency type period origin')
   if (path.startsWith('/precio/')) return keys('depto local viejos ofertas orden dir')

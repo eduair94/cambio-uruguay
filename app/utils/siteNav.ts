@@ -2475,6 +2475,24 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // Piezas usadas y nuevas y autos por partes (currency-repuestos, 21/12/2026), identificados
+        // con el diccionario del directorio de autos. Cada marca es una página (DYNAMIC_ROUTE_KEYS).
+        to: '/repuestos-de-autos-uruguay',
+        labelKey: 'nav.repuestosAutos',
+        icon: 'mdi-car-wrench',
+        priority: 0.8,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'repuestos de autos uruguay',
+          'autopartes uruguay',
+          'repuestos usados uruguay',
+          'desarmadero de autos montevideo',
+          'autos para repuestos',
+          'autos por partes',
+        ],
+      },
+      {
         to: '/oportunidades-autos-usados-uruguay',
         labelKey: 'nav.usedCarOpportunities',
         icon: 'mdi-tag-arrow-down-outline',
@@ -5894,6 +5912,7 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   // su directorio.
   'computadoras-usadas-uruguay/aviso/[slug]': 'consumer',
   'autos-usados-uruguay/precios/[slug]': 'cars',
+  'repuestos-de-autos-uruguay/[marca]': 'cars',
   'inmobiliarias-uruguay/[key]': 'housing',
   'blog/[slug]': 'news',
   'casa/[origin]/index': 'houses',

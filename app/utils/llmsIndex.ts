@@ -56,6 +56,8 @@ export const LLMS_DIRECTORIO_FRESHNESS: Readonly<Record<string, string>> = Objec
   // currency-computadoras (diaria, todas las búsquedas) + currency-computadoras-hourly (novedades).
   computadoras:
     'novedades cada hora y lectura completa de Facebook Marketplace y Mercado Libre una vez por día',
+  // currency-repuestos: una corrida diaria de todas las fuentes.
+  repuestos: 'una lectura por día de desarmadoras, casas de repuestos, Mercado Libre y Facebook',
   // currency-cortacesped: una corrida diaria de todas las fuentes.
   cortacesped: 'una lectura completa de Mercado Libre, Facebook Marketplace y las tiendas por día',
   // currency-emprendimientos: once corridas por día; cada cuenta publicada se relee cada pocos días.
@@ -99,6 +101,11 @@ export const LLMS_STABLE_PATTERNS: ReadonlyArray<{
     directorio: 'autos',
     pattern: '/autos-usados-uruguay/hasta-<monto>-dolares',
     what: 'qué autos hay hasta ese presupuesto',
+  },
+  {
+    directorio: 'repuestos',
+    pattern: '/repuestos-de-autos-uruguay/<marca>',
+    what: 'repuestos de la marca y precio típico de cada pieza, usada y nueva',
   },
   {
     directorio: 'movilidad',

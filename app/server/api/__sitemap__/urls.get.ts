@@ -40,6 +40,13 @@ import { toolSlugs } from '../../../utils/tools'
 import { videoTopicSlugs } from '../../../utils/videoTopics'
 import { isEquiparCategorySlug } from '../../../utils/equiparCategoryPages'
 import { CarCatalogMetaModel } from '../../models/CarCatalogMeta'
+import { CarPartMetaModel } from '../../models/CarPartMeta'
+import {
+  carPartsBrandPath,
+  carPartsCoverageOf,
+  carPartsIndexableBrands,
+  type CarPartMetaDoc,
+} from '../../../utils/carPartsDirectory'
 import { CAR_BUDGETS, carBudgetPath } from '../../../utils/carBudget'
 import { isStoreDirectoryKey } from '../../../utils/storeDirectory'
 import { storeIndexable, type StorePublicProfile } from '../../../utils/storeProfiles'
@@ -571,6 +578,23 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
     console.warn('Failed to connect for chair/equipar sitemap pages:', dbError)
   } finally {
     // The sitemap is prerendered: leaving the pool open hangs `nuxt build`.
+    await disconnectDbAfterPrerender()
+  }
+
+  // --- Car-part brand pages: the same floor the page uses for its own `robots` ----------------
+  try {
+    await connectDb()
+    const doc = await CarPartMetaModel.findOne({ docId: 'public' }, { _id: 0 }).lean()
+    const coverage = carPartsCoverageOf(doc as unknown as CarPartMetaDoc | null)
+    const brands = carPartsIndexableBrands(coverage?.brands ?? [])
+    brands.forEach(brand => {
+      urls.push({ loc: carPartsBrandPath(brand.value), changefreq: 'daily', priority: 0.6 })
+    })
+    if (brands.length) console.log(`- Car-part brand pages: ${brands.length} routes`)
+  } catch (partsError) {
+    complete = false
+    console.warn('Failed to add car-part brand pages to sitemap:', partsError)
+  } finally {
     await disconnectDbAfterPrerender()
   }
 

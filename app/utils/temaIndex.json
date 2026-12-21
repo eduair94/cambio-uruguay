@@ -831,6 +831,10 @@
           "label": "Autos usados"
         },
         {
+          "to": "/repuestos-de-autos-uruguay",
+          "label": "Repuestos de autos"
+        },
+        {
           "to": "/mercado-de-autos-usados-uruguay",
           "label": "El mercado de autos usados"
         },

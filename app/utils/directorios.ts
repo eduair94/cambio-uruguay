@@ -260,6 +260,18 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     analisis: Object.freeze(['/precios-notebooks-usadas-uruguay']),
   },
   {
+    id: 'repuestos',
+    to: '/repuestos-de-autos-uruguay',
+    familia: 'vehiculos',
+    titulo: 'Repuestos de autos',
+    queCompara:
+      'Piezas usadas y nuevas, y autos que se venden por partes, por marca, modelo y año, con lo que se pide por cada una.',
+    icon: 'mdi-car-wrench',
+    // La página imprime "{{ total }} avisos vigentes" (piezas y autos por partes).
+    unidad: 'avisos',
+    fuente: 'relevado',
+  },
+  {
     id: 'cortacesped',
     to: '/cortadoras-de-cesped-uruguay',
     familia: 'compras',

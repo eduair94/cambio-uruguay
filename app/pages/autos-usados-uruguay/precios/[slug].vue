@@ -77,6 +77,12 @@
         <CarsPatenteTable :years="data.market.patentes" />
       </section>
 
+      <CarsPartsForSale
+        :brand-slug="data.market.brandSlug"
+        :model-slug="data.market.slug"
+        class="mb-8"
+      />
+
       <CarsRecalls
         v-if="data.care?.recalls.length"
         :recalls="data.care.recalls"

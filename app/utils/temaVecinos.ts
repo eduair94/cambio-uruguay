@@ -67,8 +67,11 @@ export const TEMA_VECINOS_MAX_GRUPOS = 2
  * 29 → 30 el 2026-12-01: esta vez lo mueve OTRO tema, `autos-y-movilidad-uruguay`, que pasó a 31
  * recursos con `/motos-usadas-uruguay/mercado`. Misma razón: el tope sigue al tema más grande, no
  * al revés.
+ *
+ * 30 → 31 el 2026-12-21: el mismo tema pasó a 32 recursos con `/repuestos-de-autos-uruguay`. Misma
+ * razón.
  */
-export const TEMA_VECINOS_MAX_LINKS = 30
+export const TEMA_VECINOS_MAX_LINKS = 31
 /**
  * Los términos son un complemento, y en el orden del tema van primero los más usados. Con 12, una
  * página en dos temas llegaba a 53 enlaces (`/historico`: 29 páginas + 24 términos); las páginas no

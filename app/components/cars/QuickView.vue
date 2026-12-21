@@ -15,6 +15,12 @@
       <CarsDealerOfferSummary v-if="fichaOf(car)" :car="fichaOf(car)!.car" />
       <CarsSafety :safety="car.safety" />
       <CarsParts :key="`parts-${car.key}`" :car="car" />
+      <CarsPartsForSale
+        :key="`parts-sale-${car.key}`"
+        :brand-slug="car.brandSlug"
+        :model-slug="car.marketSlug"
+        :year="car.year"
+      />
       <CarsConsumption
         :fuel="car.fuel"
         :economy="car.fuelEconomy"

@@ -234,6 +234,21 @@
     </section>
 
     <section class="mt-10">
+      <h2 class="text-h5 mb-3">Si lo vas a arreglar</h2>
+      <p class="text-body-1 mb-3">
+        Antes de ofertar por un chocado, fijate si las piezas que le faltan se consiguen y cuánto se
+        pide por ellas, usadas y nuevas. Ahí también están los autos que se venden por partes.
+      </p>
+      <VBtn
+        :to="localePath(CAR_PARTS_PATH)"
+        color="primary"
+        variant="tonal"
+        prepend-icon="mdi-car-wrench"
+        >Buscar repuestos</VBtn
+      >
+    </section>
+
+    <section class="mt-10">
       <h2 class="text-h5 mb-3">Cómo se arma esta lista</h2>
       <ul class="text-body-1 pl-5">
         <li>
@@ -271,6 +286,7 @@
 import { directoryPageCount } from '~/utils/pageWithinResults'
 import { VPagination } from 'vuetify/components'
 import { useDisplay } from 'vuetify'
+import { CAR_PARTS_PATH } from '~/utils/carPartsDirectory'
 import { CAR_OPPORTUNITIES_PATH, CARS_PATH, carSubjectDraft, formatCarDate } from '~/utils/cars'
 import {
   CAR_RISKS_PATH,

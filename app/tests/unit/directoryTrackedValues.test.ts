@@ -17,6 +17,12 @@ import {
   CORTACESPED_TRACKED_SORTS,
   CORTACESPED_TRACKED_VALUES,
 } from '../../utils/cortacesped'
+import {
+  carPartsNormalizeQuery,
+  carPartsQueryParams,
+  CAR_PARTS_TRACKED_SORTS,
+  CAR_PARTS_TRACKED_VALUES,
+} from '../../utils/carPartsDirectory'
 import { trackedValue } from '../../utils/directoryFilterTracking'
 import {
   motoNormalizeQuery,
@@ -102,6 +108,14 @@ const DIRECTORIES: Directory[] = [
     sorts: CORTACESPED_TRACKED_SORTS,
     sortParam: 'orden',
     roundTrip: input => cortacespedQueryParams(cortacespedNormalizeQuery(input)),
+  },
+  {
+    name: 'repuestos',
+    free: ['q', 'marca', 'modelo', 'anio', 'precioMax'],
+    values: CAR_PARTS_TRACKED_VALUES,
+    sorts: CAR_PARTS_TRACKED_SORTS,
+    sortParam: 'orden',
+    roundTrip: input => carPartsQueryParams(carPartsNormalizeQuery(input)),
   },
 ]
 
