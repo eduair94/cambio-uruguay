@@ -510,3 +510,59 @@ describe('la comparación', () => {
     })
   })
 })
+
+describe('repuestos de choque y mecánica', () => {
+  const pair = respond([pick('chevrolet-onix'), pick('volkswagen-gol')])
+  const group = (easeScore: number, ease: 'facil' | 'regular' | 'dificil', costIndex: number) => ({
+    ease,
+    easeScore,
+    costIndex,
+  })
+  const columns = pair.columns.map((column, index) => ({
+    ...column,
+    partsYears:
+      index === 0
+        ? [
+            {
+              year: 2018,
+              choque: group(1, 'facil', 0.8),
+              mecanica: group(0.9, 'facil', 1),
+              hitUyu: 14_500,
+            },
+          ]
+        : [
+            {
+              year: 2018,
+              choque: group(0.4, 'dificil', 1.3),
+              mecanica: group(0.8, 'regular', 1.04),
+              hitUyu: null,
+            },
+          ],
+  }))
+  const result = compareCars({ ...pair, columns }, query({ year: 2018 }))
+  const row = (key: string) => result.groups.flatMap(g => g.rows).find(r => r.key === key)!
+
+  it('arma las cuatro filas nuevas al año de cada columna', () => {
+    expect(row('choque-facilidad').cells.map(cell => cell.text)).toEqual([
+      'Fáciles de conseguir',
+      'Difíciles de conseguir',
+    ])
+    expect(row('golpe').cells.map(cell => plain(cell.text))).toEqual(['$ 14.500', '—'])
+    expect(row('indice')).toBeDefined()
+  })
+
+  it('gana sólo por más que el margen: 0,15 en facilidad, 8 puntos en costo', () => {
+    expect(row('choque-facilidad').cells.map(cell => cell.best)).toEqual([true, false])
+    expect(row('mecanica-facilidad').decided).toBe(false)
+    expect(row('choque-costo').cells.map(cell => cell.best)).toEqual([true, false])
+    expect(row('mecanica-costo').decided).toBe(false)
+  })
+
+  it('un dato que falta no gana ni pierde', () => {
+    expect(row('golpe').decided).toBe(false)
+    const without = compareCars(pair, query({ year: 2018 }))
+    const facilidad = without.groups.flatMap(g => g.rows).find(r => r.key === 'choque-facilidad')!
+    expect(facilidad.cells.map(cell => cell.text)).toEqual(['Sin medir', 'Sin medir'])
+    expect(facilidad.decided).toBe(false)
+  })
+})

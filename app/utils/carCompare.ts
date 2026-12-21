@@ -28,6 +28,7 @@ import {
   type CarAdvisorFuelPrices,
 } from './carAdvisor'
 import { CAR_ADVISOR_FIGURES, CAR_PART_LABELS, type LatinNcapEntry } from './carAdvisorFigures'
+import { CAR_PARTS_EASE_LABELS, type CarComparePartsYear } from './carParts'
 import type { FaqItem } from './faqAnswers'
 import {
   CAR_BODY_LABELS,
@@ -193,6 +194,11 @@ export interface CarCompareColumn {
   /** La caída anual medida sobre sus propios avisos; null = no tiene curva propia. */
   annualDrop: number | null
   parts: PublicCarAdvisorParts | null
+  /**
+   * Repuestos por año (utils/carParts.ts, `carpartsreports`): la API los pega a la columna después de
+   * armarla; la tabla toma el año que eligió cada columna. Sin esto, las filas dicen «Sin medir».
+   */
+  partsYears?: CarComparePartsYear[]
   /** Ensayos de Latin NCAP del modelo, para mostrar: nunca puntúan. */
   ncap: LatinNcapEntry[]
 }
@@ -1380,11 +1386,66 @@ export function compareCars(input: CarCompareInput, query: CarCompareQuery): Car
   const partKeys = (Object.keys(CAR_PART_LABELS) as Array<keyof typeof CAR_PART_LABELS>).filter(
     key => columns.some(column => column.parts?.parts.some(part => part.key === key))
   )
+  // Choque y mecánica, al año de cada columna (classes/autos/repuestosGrade.ts).
+  const partsAt = points.map((point, index) =>
+    point.row
+      ? (columns[index]!.partsYears?.find(entry => entry.year === point.row!.year) ?? null)
+      : null
+  )
+  const partsEaseRow = (group: 'choque' | 'mecanica', label: string, hint: string): RowSpec => ({
+    key: `${group}-facilidad`,
+    label,
+    hint,
+    better: 'high',
+    tolerance: { abs: 0.15 },
+    values: partsAt.map(entry => entry?.[group].easeScore ?? null),
+    cells: partsAt.map(entry => {
+      const ease = entry?.[group].ease
+      return ease ? { text: CAR_PARTS_EASE_LABELS[ease] } : { text: 'Sin medir' }
+    }),
+    verdict: {
+      win: `Repuestos de ${group === 'choque' ? 'choque' : 'mecánica'} más fáciles de conseguir`,
+      loss: `Repuestos de ${group === 'choque' ? 'choque' : 'mecánica'} más difíciles de conseguir`,
+    },
+  })
+  const partsCostRow = (group: 'choque' | 'mecanica', label: string): RowSpec => ({
+    key: `${group}-costo`,
+    label,
+    better: 'low',
+    tolerance: { abs: 0.08 },
+    values: partsAt.map(entry => entry?.[group].costIndex ?? null),
+    cells: partsAt.map(entry => {
+      const index = entry?.[group].costIndex
+      return index ? { text: partsIndexText(index) } : { text: 'Sin medir' }
+    }),
+  })
+  const hits = partsAt.map(entry => entry?.hitUyu ?? null)
   built.push(
     rowsToGroup(
       'repuestos',
       'Repuestos',
       [
+        partsEaseRow(
+          'choque',
+          'Choque: se consiguen',
+          'Paragolpes, capot, guardabarros, espejo y óptica, para ese año.'
+        ),
+        partsEaseRow(
+          'mecanica',
+          'Mecánica: se consiguen',
+          'Tapa de cilindro, radiador, alternador, arranque y bomba de agua, para ese año.'
+        ),
+        partsCostRow('choque', 'Costo de choque'),
+        partsCostRow('mecanica', 'Costo de mecánica'),
+        {
+          key: 'golpe',
+          label: 'Golpe delantero típico',
+          hint: 'Paragolpe delantero, óptica y capot, sin mano de obra ni pintura.',
+          better: 'low',
+          tolerance: { rel: 0.1 },
+          values: hits,
+          cells: hits.map(value => (value !== null ? { text: uyu(value) } : { text: '—' })),
+        },
         {
           key: 'indice',
           label: 'Índice de repuestos',
@@ -1420,7 +1481,7 @@ export function compareCars(input: CarCompareInput, query: CarCompareQuery): Car
           }
         }),
       ],
-      'Medianas de avisos de repuestos en Mercado Libre Uruguay que nombran el modelo, en pesos.'
+      'Choque y mecánica: avisos de repuestos nuevos en Mercado Libre Uruguay que nombran el modelo y sirven para el año de cada columna. El índice y las piezas de abajo: medianas del modelo, en pesos.'
     )
   )
 
@@ -1563,7 +1624,7 @@ export const CAR_COMPARE_FAQ: readonly FaqItem[] = Object.freeze([
     id: 'comparar-autos-quien-gana',
     question: '¿Cómo se decide en qué gana cada uno?',
     answer:
-      'Uno le gana a otro sólo si la diferencia entre los dos pasa un margen de ruido: 5 % en el precio, 8 % en el costo por mes, 0,4 litros cada 100 km en el consumo, un punto y medio en la caída anual, 8 puntos en el índice de repuestos y 12 % en la potencia. Lo que queda dentro del margen se dice parejo y no cuenta, y un dato que falta no gana ni pierde.',
+      'Uno le gana a otro sólo si la diferencia entre los dos pasa un margen de ruido: 5 % en el precio, 8 % en el costo por mes, 0,4 litros cada 100 km en el consumo, un punto y medio en la caída anual, 8 puntos en el índice y en el costo de los repuestos, 0,15 en qué tan fácil se consiguen (de 0 a 1) y 12 % en la potencia. Lo que queda dentro del margen se dice parejo y no cuenta, y un dato que falta no gana ni pierde.',
   },
   {
     id: 'comparar-autos-costo',

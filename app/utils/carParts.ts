@@ -207,3 +207,39 @@ export function carPartsRow(value: unknown): PublicCarPartsGrade | null {
 
 /** Lo que devuelve GET /api/cars/repuestos/<marketSlug>?year=Y. */
 export type CarPartsYearResponse = NonNullable<ReturnType<typeof publicPartsYear>>
+
+/** Lo que el comparador de modelos necesita de cada año (components en /comparar-autos-usados-uruguay). */
+export interface CarComparePartsGroup {
+  ease: PublicCarPartsEase | null
+  easeScore: number | null
+  costIndex: number | null
+}
+export interface CarComparePartsYear {
+  year: number
+  choque: CarComparePartsGroup
+  mecanica: CarComparePartsGroup
+  hitUyu: number | null
+}
+
+/** El documento de `carpartsreports` reducido a lo que compara la tabla de modelos, año por año. */
+export function carComparePartsYears(doc: unknown): CarComparePartsYear[] {
+  const years = (doc as { years?: unknown } | null)?.years
+  if (!Array.isArray(years)) return []
+  return years.flatMap(entry => {
+    const found = publicPartsYear(doc, Number((entry as { year?: unknown })?.year))
+    if (!found) return []
+    const pick = ({ ease, easeScore, costIndex }: PublicCarPartsGroupGrade) => ({
+      ease,
+      easeScore,
+      costIndex,
+    })
+    return [
+      {
+        year: found.year.year,
+        choque: pick(found.year.groups.choque),
+        mecanica: pick(found.year.groups.mecanica),
+        hitUyu: found.year.grade.hitUyu,
+      },
+    ]
+  })
+}
