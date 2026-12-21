@@ -34,9 +34,11 @@
       </div>
     </dl>
 
-    <!-- Compact accordion, for pages that only want the questions visible. -->
+    <!-- Compact accordion, for pages that only want the questions visible. `eager`: every answer
+         travels in the server HTML although its panel starts closed (the same rule as
+         CollapsibleSection), so extractors read the answers, not only the FAQPage JSON-LD. -->
     <VExpansionPanels v-else variant="accordion">
-      <VExpansionPanel v-for="item in items" :key="item.id" :data-faq-id="item.id">
+      <VExpansionPanel v-for="item in items" :key="item.id" :data-faq-id="item.id" eager>
         <VExpansionPanelTitle>{{ item.question }}</VExpansionPanelTitle>
         <VExpansionPanelText>
           {{ item.answer }}

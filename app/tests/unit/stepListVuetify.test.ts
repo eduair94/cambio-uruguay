@@ -35,7 +35,6 @@ const KEEP: Record<string, number> = {
   'pages/clonacion-de-tarjetas-uruguay.vue': 1, // resumen de hallazgos
   'pages/comparar-plataformas-dolar-uruguay.vue': 1, // criterios de método
   'pages/compensacion-por-corte-de-luz-uruguay.vue': 1, // reglas del mecanismo
-  'pages/descuentos-con-tarjeta-uruguay/index.vue': 1, // reglas
   'pages/donde-vivir-uruguay.vue': 1, // lista de control sin orden
   'pages/embargo-de-sueldo-uruguay.vue': 1, // prioridad legal
   'pages/empresas.vue': 1, // condiciones de uso
