@@ -202,6 +202,14 @@
         >.
       </p>
       <p class="text-body-2 text-medium-emphasis mt-3 mb-0" style="max-width: 68ch">
+        Si después del medio horario seguís amamantando, la empresa te tiene que dar dos pausas
+        pagas de media hora por jornada, o una hora junta, y desde cierto tamaño una sala de
+        lactancia. Cómo se piden y qué hacer si no te las dan, en
+        <NuxtLink :to="localePath('/guias/lactancia-en-el-trabajo-uruguay')" class="cu-link">
+          lactancia en el trabajo</NuxtLink
+        >.
+      </p>
+      <p class="text-body-2 text-medium-emphasis mt-3 mb-0" style="max-width: 68ch">
         Y si el embarazo todavía no llega: la fertilización in vitro la financia el Fondo Nacional
         de Recursos, hasta tres intentos y con un copago que depende del ingreso de la pareja. Los
         tramos y cómo se pide, en
