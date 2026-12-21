@@ -321,6 +321,21 @@ export const SEARCH_SYNONYMS: ReadonlyMap<string, readonly string[]> = new Map(
   SYNONYM_GROUPS.flatMap(([words, also]) => words.map(word => [word, also] as const))
 )
 
+const SYNONYM_TARGETS: ReadonlySet<string> = new Set(SYNONYM_GROUPS.flatMap(([, also]) => also))
+
+/**
+ * El nombre de un lugar (un barrio) para el texto buscable, sin las palabras a las que lleva un
+ * sinónimo: el barrio «Mercado Modelo, Bolívar» respondía a «super» (→ «mercado») con sus 90
+ * locales, que no son supermercados (21/12/2026).
+ */
+export function placeSearchText(name: string | null | undefined): string | null {
+  if (!name) return null
+  const words = foldSearchText(name)
+    .split(' ')
+    .filter(word => word && !SYNONYM_TARGETS.has(word))
+  return words.length ? words.join(' ') : null
+}
+
 /**
  * El singular de una palabra en plural, o null. «pizzerias» daba 2 donde «pizzeria» da 20 y «bares»
  * 2 donde «bar» da 99: los rubros y los nombres van casi siempre en singular. Sólo suma resultados:

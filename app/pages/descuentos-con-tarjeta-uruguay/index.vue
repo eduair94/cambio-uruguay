@@ -1168,7 +1168,7 @@
 <script setup lang="ts">
 import { VSlider } from 'vuetify/components'
 import { useDisplay } from 'vuetify'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import LocationsMap from '~/components/map/LocationsMap.vue'
 import { BANKOS_BOOT_ATTR, BANKOS_BOOT_SCRIPT } from '~/utils/bankosBoot'
 import BankosDiscountAlertsDialog from '~/components/bankos/DiscountAlertsDialog.vue'
@@ -1252,6 +1252,7 @@ import { departmentOfPoint } from '~/utils/alertDepartments'
 import {
   matchesSearch,
   offerSearchTerms,
+  placeSearchText,
   searchCardKinds,
   searchDays,
   searchIssuers,
@@ -2359,9 +2360,31 @@ function onRowClick(item: EnrichedItem) {
 }
 
 /**
+ * El barrio de Montevideo de un punto (utils/barrioOfPoint.ts, polígonos INE): «farmacia pocitos»
+ * daba 0 porque ningún local dice su barrio (21/12/2026). Se carga con la primera búsqueda: son
+ * ~32 KB que quien no busca no necesita. Hasta que llega, la búsqueda sigue sin barrios.
+ */
+const barrioOf = shallowRef<((lng: number, lat: number) => string | null) | null>(null)
+watch(
+  search,
+  query => {
+    if (!import.meta.client || barrioOf.value || !query.trim()) return
+    import('~/utils/barrioOfPoint')
+      .then(m => {
+        barrioOf.value = m.barrioOfPoint
+      })
+      .catch(() => {
+        /* sin barrios: la búsqueda sigue andando con el resto del texto */
+      })
+  },
+  { immediate: true }
+)
+
+/**
  * El texto buscable de cada local, armado una vez por catálogo (y otra vez cuando llegan las
  * fichas): nombre, rubros, palabras de la fuente, resumen y etiquetas de la ficha, los emisores de
- * tus tarjetas y el departamento del punto. Así «brou», «salto» o «farmacia pocitos» encuentran.
+ * tus tarjetas, el departamento del punto y, en Montevideo, su barrio. Así «brou», «salto» o
+ * «farmacia pocitos» encuentran.
  */
 const searchIndex = computed(() => {
   const info = brandInfo.value
@@ -2381,6 +2404,7 @@ const searchIndex = computed(() => {
         ...(info?.[it.brandId]?.tags ?? []),
         ...it.banks.map(b => b.bankName),
         it.brandOnly ? null : departmentOfPoint(it.lng, it.lat),
+        it.brandOnly ? null : placeSearchText(barrioOf.value?.(it.lng, it.lat)),
         // «2x1», «20%»: lo que prometen los beneficios de TUS emisores en este local.
         ...offerSearchTerms(
           [
