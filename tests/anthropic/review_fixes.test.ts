@@ -57,8 +57,9 @@ describe("classes/anthropic — review fixes", () => {
 
   it("never lets the SDK retry: a 429 reaches the rotation after one request per key", async () => {
     let requests = 0;
-    __setAnthropicFetchForTests(async () => {
-      requests += 1;
+    __setAnthropicFetchForTests(async (input: any) => {
+      // The list of models (classes/claudeModels.ts) is asked once per process, whatever the keys.
+      if (String(input?.url ?? input).includes("/v1/messages")) requests += 1;
       return new Response(
         JSON.stringify({ type: "error", error: { type: "rate_limit_error", message: "slow down" } }),
         { status: 429, headers: { "content-type": "application/json", "retry-after": "2" } }

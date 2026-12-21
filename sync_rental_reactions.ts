@@ -103,9 +103,9 @@ async function main(): Promise<void> {
   const monthlyUsd = number("RENTAL_REACTIONS_MONTHLY_USD", 3);
   const spentUsd = probe ? 0 : await monthSpendUsd(now);
   const results: unknown[] = [];
-  // Confirmación: Sonnet 5.5 (medido 2026-12-01 contra Opus 5.5 sobre los mismos tres pares: los dos
+  // Confirmación: el Sonnet más nuevo (elegido con Sonnet 5.5, medido 2026-12-01 contra Opus 5.5 sobre los mismos tres pares: los dos
   // dieron lo mismo; Sonnet cuesta la mitad).
-  const confirmModel = (process.env.RENTAL_REACTIONS_CONFIRM_MODEL || "claude-sonnet-5-5").trim();
+  const confirmModel = (process.env.RENTAL_REACTIONS_CONFIRM_MODEL || "sonnet").trim();
   let lastCandidate = "";
 
   const deps: ReactionDeps = {
