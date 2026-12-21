@@ -98,6 +98,7 @@
             <VTextField
               v-model.number="invoiceTotal"
               type="number"
+              step="any"
               min="0"
               label="Total de la factura"
               prefix="US$"
@@ -112,6 +113,7 @@
             <VTextField
               v-model.number="franchiseAvailable"
               type="number"
+              step="any"
               min="0"
               max="800"
               label="Franquicia que te queda este año"

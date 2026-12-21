@@ -105,6 +105,7 @@ FORM: Mesa de decisión editorial, extensión Read/Operate de “La Mesa de Merc
         <VTextField
           v-model.number="invoiceTotal"
           type="number"
+          step="any"
           min="0"
           label="Total de la factura"
           prefix="US$"

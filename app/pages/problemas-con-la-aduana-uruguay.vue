@@ -129,6 +129,7 @@
             <VTextField
               v-model.number="chargeAmounts[id]"
               type="number"
+              step="any"
               min="0"
               :label="CHARGE_LABEL[id]"
               prefix="US$"
@@ -208,6 +209,7 @@
           <VTextField
             v-model.number="newPurchaseValue"
             type="number"
+            step="any"
             min="0"
             label="Valor de la compra"
             prefix="US$"

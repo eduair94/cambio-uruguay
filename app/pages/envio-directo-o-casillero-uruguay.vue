@@ -34,6 +34,7 @@
             <VTextField
               v-model.number="priceUsd"
               type="number"
+              step="any"
               min="0"
               label="Precio del anuncio (US$)"
               variant="outlined"
@@ -45,6 +46,7 @@
             <VTextField
               v-model.number="sellerShippingUsd"
               type="number"
+              step="any"
               min="0"
               label="Envío que cobra el vendedor (US$)"
               hint="Con «free shipping», 0"
@@ -93,6 +95,7 @@
             <VTextField
               v-model.number="franchiseAvailable"
               type="number"
+              step="any"
               min="0"
               label="Cupo de franquicia que te queda (US$)"
               variant="outlined"

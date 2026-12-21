@@ -23,6 +23,7 @@
           <VTextField
             v-model.number="tipPct"
             type="number"
+            step="any"
             min="0"
             label="Propina"
             suffix="%"

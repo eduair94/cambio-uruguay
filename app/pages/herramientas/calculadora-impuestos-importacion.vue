@@ -248,6 +248,7 @@
           <VTextField
             v-model.number="value"
             type="number"
+            step="any"
             min="0"
             label="Valor de la mercadería"
             prefix="US$"
@@ -260,6 +261,7 @@
           <VTextField
             v-model.number="shipping"
             type="number"
+            step="any"
             min="0"
             label="Flete / envío"
             prefix="US$"
@@ -301,6 +303,7 @@
             <VTextField
               v-model.number="franchiseAvailable"
               type="number"
+              step="any"
               min="0"
               max="800"
               label="Franquicia disponible"
@@ -319,6 +322,7 @@
             <VTextField
               v-model.number="insurance"
               type="number"
+              step="any"
               min="0"
               label="Seguro"
               prefix="US$"
@@ -331,6 +335,7 @@
             <VTextField
               v-model.number="arancelPct"
               type="number"
+              step="any"
               min="0"
               label="Arancel"
               suffix="%"
@@ -343,6 +348,7 @@
             <VTextField
               v-model.number="tasaConsularPct"
               type="number"
+              step="any"
               min="0"
               label="Tasa consular"
               suffix="%"
@@ -355,6 +361,7 @@
             <VTextField
               v-model.number="ivaPct"
               type="number"
+              step="any"
               min="0"
               label="IVA"
               suffix="%"
@@ -367,6 +374,7 @@
             <VTextField
               v-model.number="imesiPct"
               type="number"
+              step="any"
               min="0"
               label="IMESI"
               suffix="%"
@@ -435,6 +443,7 @@
                 <VTextField
                   v-model.number="perKgUsd"
                   type="number"
+                  step="any"
                   min="0"
                   label="US$/kg"
                   prefix="US$"

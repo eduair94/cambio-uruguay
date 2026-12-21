@@ -70,6 +70,7 @@
                 <v-text-field
                   v-model.number="unitsInput"
                   type="number"
+                  step="any"
                   min="0"
                   :label="`Cantidad de ${indicator.abbr}`"
                   variant="outlined"

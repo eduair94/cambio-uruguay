@@ -109,6 +109,7 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
             <VTextField
               v-model.number="arancelPct"
               type="number"
+              step="any"
               min="0"
               suffix="%"
               label="Arancel (NCM)"

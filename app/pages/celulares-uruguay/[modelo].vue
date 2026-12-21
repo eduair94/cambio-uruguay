@@ -188,6 +188,7 @@ hay un precio para hoy).
         <VTextField
           v-model.number="manualUsPriceUsd"
           type="number"
+          step="any"
           min="0"
           label="Precio en EE.UU. (US$, sin impuesto de venta)"
           density="compact"
