@@ -343,6 +343,7 @@ import {
   type GeminiContent,
   type McpTool,
 } from '~/utils/geminiChat'
+import { replaceUrlInPlace } from '~/utils/historyQuery'
 import {
   PUTER_MODELS,
   PuterChatError,
@@ -755,7 +756,7 @@ function sendPending() {
     const url = new URL(window.location.href)
     if (url.searchParams.has('q')) {
       url.searchParams.delete('q')
-      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
+      replaceUrlInPlace(url.pathname + url.search + url.hash)
     }
   } catch {
     /* the address bar keeps the question; nothing else depends on it */

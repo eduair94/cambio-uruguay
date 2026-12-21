@@ -1,4 +1,5 @@
 import { onBeforeUnmount, watch } from 'vue'
+import { replaceUrlInPlace } from '../utils/historyQuery'
 
 /**
  * Refleja el estado de una tabla en la query string, para que un filtro se
@@ -19,12 +20,7 @@ export function usePreciosQuerySync(source: () => Record<string, string>, delayM
     const next = `${window.location.pathname}${search ? `?${search}` : ''}${window.location.hash}`
     const current = `${window.location.pathname}${window.location.search}${window.location.hash}`
     if (next === current) return
-    const state = window.history.state
-    window.history.replaceState(
-      state && typeof state === 'object' ? { ...state, current: next } : state,
-      '',
-      next
-    )
+    replaceUrlInPlace(next)
   }
 
   watch(

@@ -25,11 +25,33 @@ export function replaceQueryInPlace(query: Record<string, string | null | undefi
   const next = `${pathname}${search ? `?${search}` : ''}${hash}`
   const current = `${pathname}${window.location.search}${hash}`
   if (next === current) return false
+  replaceUrlInPlace(next)
+  return true
+}
+
+/**
+ * Reemplaza la URL de la entrada actual sin navegar y sin avisarle a la analítica.
+ *
+ * GA4 (medición mejorada, «cambios de página por eventos del historial») y Clarity reemplazan
+ * `history.replaceState` en la instancia y cuentan cada llamada como una página vista nueva: en
+ * `/descuentos-con-tarjeta-uruguay` cada búsqueda terminada mandaba un `page_view` con la misma
+ * ruta y `?q=…` (medido el 21/12/2026), y cada filtro otro. Una búsqueda o un filtro reflejado en la
+ * URL para poder compartirlo no es una página nueva, y esas vistas son las que reparte el plan de
+ * ingresos por familia (la misma regla que dejó escrita el diseño del scroll infinito, 28/10/2026).
+ * La versión del prototipo es la nativa: escribe la URL igual, sin pasar por esos envoltorios. Los
+ * eventos siguientes llevan la URL nueva, y un enlace compartido abierto en otro lado sí es una
+ * vista, porque carga la página.
+ *
+ * Actualiza también `state.current`, que es lo que vue-router vuelve a escribir en la entrada
+ * antes del próximo push; sin eso, volver atrás desde otra página traería la URL vieja.
+ */
+export function replaceUrlInPlace(next: string): void {
   const state = window.history.state
-  window.history.replaceState(
+  const native = globalThis.History?.prototype.replaceState ?? window.history.replaceState
+  native.call(
+    window.history,
     state && typeof state === 'object' ? { ...state, current: next } : state,
     '',
     next
   )
-  return true
 }
