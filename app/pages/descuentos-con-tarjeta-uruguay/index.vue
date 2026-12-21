@@ -2436,7 +2436,7 @@ function applyHubFilters(list: EnrichedItem[], skip: ReadonlySet<HubFilterKey>):
     })
   }
   // «sábado», «finde»: lo que aplica ese día, con los días del beneficio (como «Hoy»).
-  const days = searchDays(tokens)
+  const days = searchDays(tokens, today.value)
   if (days.length)
     list = list.filter(it => it.banks.some(b => days.some(day => appliesOnDay(b, day))))
   if (onlyToday.value && !skip.has('today')) list = list.filter(appliesToday)

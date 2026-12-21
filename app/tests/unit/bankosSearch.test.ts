@@ -3,6 +3,7 @@ import { BANKOS_CATEGORY_PAGES } from '~/utils/bankosPages'
 import {
   SEARCH_SYNONYMS,
   foldSearchText,
+  isNonTextToken,
   matchesSearch,
   offerSearchTerms,
   searchDays,
@@ -221,5 +222,40 @@ describe('letras sueltas', () => {
   it('la búsqueda pegada sin espacios no vale para dos letras', () => {
     expect(matchesSearch(hay('Bahmann'), searchTokens('h m'))).toBe(false)
     expect(matchesSearch(hay('tiendainglesa'), searchTokens('tienda inglesa'))).toBe(true)
+  })
+})
+
+describe('cómo se pregunta en una página de descuentos', () => {
+  const hay = (...fields: string[]) => searchHaystack(fields)
+  const farmacia = hay('Farmacia San Roque', 'Farmacias')
+
+  it('«hoy» es el día de hoy, no un texto', () => {
+    // «hoy farmacia» daba 0 al lado de los 541 locales de «farmacia» (21/12/2026).
+    expect(matchesSearch(farmacia, searchTokens('hoy farmacia'))).toBe(true)
+    expect(searchDays(searchTokens('farmacia hoy'), 1)).toEqual([1])
+    expect(searchDays(searchTokens('farmacia hoy'))).toEqual([])
+    expect(isNonTextToken('hoy')).toBe(true)
+  })
+
+  it('las palabras de una pregunta no filtran', () => {
+    for (const q of [
+      'farmacia cerca',
+      'farmacias abiertas',
+      'donde hay descuento en farmacias',
+      'que farmacia tiene descuento',
+    ])
+      expect(matchesSearch(farmacia, searchTokens(q)), q).toBe(true)
+  })
+
+  it('dos letras antes de otra palabra son una palabra entera', () => {
+    // «ta-ta» encontraba «tarjeta» y «Tacuarembó»: 143 locales contra los 84 de «tata».
+    expect(matchesSearch(hay('Ta-Ta', 'Supermercados'), searchTokens('ta-ta'))).toBe(true)
+    expect(matchesSearch(hay('Tata', 'Supermercados'), searchTokens('ta-ta'))).toBe(true)
+    expect(matchesSearch(hay('Tienda Tacuarembó', 'Tarjetas'), searchTokens('ta-ta'))).toBe(false)
+    expect(matchesSearch(hay('Farmacia el Túnel'), searchTokens('tu farma'))).toBe(false)
+    expect(matchesSearch(hay('Di Pasta'), searchTokens('di pasta'))).toBe(true)
+    expect(matchesSearch(hay("McDonald's"), searchTokens('mc donalds'))).toBe(true)
+    // La última sigue siendo un comienzo: es la que se está escribiendo.
+    expect(matchesSearch(hay('Farmacia San Roque'), searchTokens('farmacia sa'))).toBe(true)
   })
 })
