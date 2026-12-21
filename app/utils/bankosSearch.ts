@@ -269,15 +269,32 @@ function matchesToken(hay: SearchHaystack, token: string): boolean {
 }
 
 /**
+ * Una letra sola es una palabra entera, no el comienzo de cualquiera: «h&m» se pliega a «h m» y
+ * cada letra encontraba toda palabra que empezara con ella (88 marcas para «h&m», 1.938 para
+ * «c&a», 21/12/2026). Sólo la última letra de una búsqueda con otras palabras sigue siendo un
+ * comienzo, porque es la que se está escribiendo («farmacia s» camino a «farmacia san»), y una
+ * búsqueda hecha sólo de letras sueltas («h m», «c&a») no tiene ninguna a medio escribir. Una letra
+ * sola, la primera tecla, sigue siendo un comienzo.
+ * La búsqueda pegada sin espacios necesita `MIN_JOINED` letras: «hm» aparece dentro de cualquier
+ * texto que diga «...h m...» entre dos palabras.
+ */
+const MIN_JOINED = 4
+
+/**
  * ¿El local tiene TODAS las palabras buscadas? La búsqueda entera sin espacios también vale
  * («tienda inglesa» encuentra un texto que dice «tiendainglesa»). Las palabras de relleno y los
  * días no cuentan (ver `FILLER_WORDS` y `DAY_WORDS`), y un plural vale también en singular.
  */
 export function matchesSearch(hay: SearchHaystack, tokens: readonly string[]): boolean {
   if (!tokens.length) return true
-  if (tokens.length > 1 && hay.compact.includes(tokens.join(''))) return true
-  return tokens.every(token => {
-    if (isNonTextToken(token) || matchesToken(hay, token)) return true
+  const joined = tokens.join('')
+  if (tokens.length > 1 && joined.length >= MIN_JOINED && hay.compact.includes(joined)) return true
+  const allLetters = tokens.length > 1 && tokens.every(token => token.length === 1)
+  return tokens.every((token, i) => {
+    if (isNonTextToken(token)) return true
+    if (token.length === 1 && (allLetters || i < tokens.length - 1))
+      return ` ${hay.text} `.includes(` ${token} `)
+    if (matchesToken(hay, token)) return true
     if ((SEARCH_SYNONYMS.get(token) ?? []).some(also => matchesToken(hay, also))) return true
     // El singular, como palabra entera: «flores» no puede volverse el «flor» de «Florida».
     const singular = singularOf(token)
