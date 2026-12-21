@@ -58,7 +58,15 @@
         class="mb-3"
         @click="locate"
       >
-        {{ state === 'locating' ? 'Buscando dónde estás…' : 'Ver si tengo descuento acá' }}
+        <!-- Con el servidor cargado la consulta tardó 26 s (21/12/2026): el lector de pantalla no
+             puede seguir oyendo «Ver si tengo descuento acá» mientras gira. -->
+        {{
+          state === 'locating'
+            ? 'Buscando dónde estás…'
+            : state === 'loading'
+              ? 'Buscando comercios cerca…'
+              : 'Ver si tengo descuento acá'
+        }}
       </VBtn>
 
       <!-- Permiso denegado o GPS que no responde: la salida es buscar por nombre, no un callejón.
