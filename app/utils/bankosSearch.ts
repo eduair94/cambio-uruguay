@@ -58,9 +58,44 @@ function markOfferWords(text: string): string {
     .replace(/\b(\d)\s*x\s*(\d)\b/giu, ' $1x$2 ')
 }
 
+/**
+ * Un emoji en la caja (el teclado del teléfono los ofrece junto a la palabra) se plegaba a nada:
+ * «🍕» no filtraba y la lista mostraba los 1.216 comercios con «🍕» escrito arriba (21/12/2026).
+ * Los de rubros que el mapa tiene se leen como la palabra; los demás siguen sin filtrar.
+ */
+const EMOJI_WORDS: ReadonlyMap<string, string> = new Map([
+  ['🍕', 'pizza'],
+  ['🍔', 'hamburguesa'],
+  ['🍣', 'sushi'],
+  ['🍺', 'cerveza'],
+  ['🍷', 'vino'],
+  ['☕', 'cafe'],
+  ['🍦', 'helado'],
+  ['🍨', 'helado'],
+  ['💊', 'farmacia'],
+  ['⛽', 'nafta'],
+  ['🛒', 'supermercado'],
+  ['👕', 'ropa'],
+  ['👗', 'ropa'],
+  ['👟', 'zapatillas'],
+  ['📚', 'libros'],
+  ['🐶', 'mascota'],
+  ['🐱', 'mascota'],
+  ['📱', 'celular'],
+  ['💻', 'computadora'],
+  ['🏨', 'hotel'],
+  ['✈', 'pasaje'],
+])
+function emojiToWords(text: string): string {
+  // U+FE0F (presentación de emoji) acompaña a «☕️» o «✈️» según el teclado: no cambia el símbolo.
+  let out = text.replace(/\uFE0F/g, '')
+  for (const [emoji, word] of EMOJI_WORDS) out = out.replaceAll(emoji, ` ${word} `)
+  return out
+}
+
 /** Las palabras de la búsqueda, plegadas. Vacía = no filtrar. «fin de semana» es una: «finde». */
 export function searchTokens(query: string | null | undefined): string[] {
-  return foldSearchText(markOfferWords(query ?? ''))
+  return foldSearchText(markOfferWords(emojiToWords(query ?? '')))
     .replace(/\bfin de semana\b/g, 'finde')
     .split(' ')
     .filter(Boolean)

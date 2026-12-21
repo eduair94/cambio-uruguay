@@ -2869,8 +2869,9 @@ function formatDate(iso: string): string {
     return new Intl.DateTimeFormat('es-UY', {
       hourCycle: 'h23',
       timeZone: siteTimeZone(iso),
-      day: '2-digit',
-      month: 'short',
+      // «21 de diciembre a las 03:49»: con día de dos cifras y mes corto salía «21-dic., 03:49».
+      day: 'numeric',
+      month: 'long',
       hour: '2-digit',
       minute: '2-digit',
     }).format(new Date(iso))
