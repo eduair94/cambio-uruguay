@@ -33,6 +33,7 @@ import type {
   MotoPublicType,
   MotoPublicYearBand,
 } from './motosPublic'
+import { orderedRange } from './orderedRange'
 import { directoryPage } from './pageWithinResults'
 
 export const MOTOS_PATH = '/motos-usadas-uruguay'
@@ -399,11 +400,6 @@ function motoAmount(value: unknown, min: number, max: number): number | null {
 /** Un interruptor de la URL: sólo "1" lo prende. */
 const motoFlag = (value: unknown): boolean => motoStr(value, 4) === '1'
 
-/** Un rango que llega dado vuelta se da vuelta: es un error de tipeo que la página arregla sola. */
-function motoOrdered(min: number | null, max: number | null): [number | null, number | null] {
-  return min != null && max != null && min > max ? [max, min] : [min, max]
-}
-
 /**
  * Normaliza la query de la URL. Lo único que no es forma: el rango de años viene ORDENADO — si
  * alguien escribe desde 2020 hasta 2015 se dan vuelta, en vez de devolver cero resultados por un
@@ -415,15 +411,18 @@ export function motoNormalizeQuery(raw: Record<string, unknown>): MotoQuery {
   const tipo = motoStr(raw.tipo)
   const combustible = motoStr(raw.combustible)
   const vendedor = motoStr(raw.vendedor)
-  const [anioDesde, anioHasta] = motoOrdered(
+  const [anioDesde, anioHasta] = orderedRange(
     motoInt(raw.anioDesde, 1950, 2100),
     motoInt(raw.anioHasta, 1950, 2100)
   )
-  const [precioMinUsd, precioMaxUsd] = motoOrdered(
+  const [precioMinUsd, precioMaxUsd] = orderedRange(
     motoAmount(raw.precioMinUsd, 1, 1_000_000),
     motoAmount(raw.precioMaxUsd, 1, 1_000_000)
   )
-  const [ccMin, ccMax] = motoOrdered(motoAmount(raw.ccMin, 1, 3000), motoAmount(raw.ccMax, 1, 3000))
+  const [ccMin, ccMax] = orderedRange(
+    motoAmount(raw.ccMin, 1, 3000),
+    motoAmount(raw.ccMax, 1, 3000)
+  )
   const color = motoStr(raw.color)
   const dias = motoInt(raw.dias, 1, 365)
   return {

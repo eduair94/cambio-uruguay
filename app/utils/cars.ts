@@ -44,6 +44,7 @@ import type {
   PublicCarTransmission,
 } from './carsPublic'
 import { directoryPage } from './pageWithinResults'
+import { orderedRange } from './orderedRange'
 
 // Every export is car-prefixed: app/utils is ONE auto-import namespace (formatUsd already exists).
 export const CARS_PATH = '/autos-usados-uruguay'
@@ -495,16 +496,24 @@ const slugParam = (value: unknown): string => {
 }
 
 export function normalizeCarsQuery(input: Record<string, unknown>): CarsQuery {
+  const [yearMin, yearMax] = orderedRange(
+    integer(input.yearMin, 1950, 2100),
+    integer(input.yearMax, 1950, 2100)
+  )
+  const [priceMin, priceMax] = orderedRange(
+    integer(input.priceMin, 1, 1_000_000),
+    integer(input.priceMax, 1, 1_000_000)
+  )
   return {
     q: text(input.q, 80),
     brand: slugParam(input.brand),
     model: slugParam(input.model),
-    yearMin: integer(input.yearMin, 1950, 2100),
-    yearMax: integer(input.yearMax, 1950, 2100),
+    yearMin,
+    yearMax,
     kmMax: integer(input.kmMax, 1, 1_000_000),
     l100Max: integer(input.l100Max, 1, 30),
-    priceMin: integer(input.priceMin, 1, 1_000_000),
-    priceMax: integer(input.priceMax, 1, 1_000_000),
+    priceMin,
+    priceMax,
     fuel: listOf(input.fuel, CAR_FUELS),
     transmission: oneOf(input.transmission, CAR_TRANSMISSIONS),
     body: oneOf(input.body, CAR_BODY_TYPES),

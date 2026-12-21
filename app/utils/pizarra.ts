@@ -12,6 +12,7 @@
 //
 // PURE (no Vue/Nuxt imports) so it is unit-testable in plain Node.
 
+import { parseAmount as parseTypedAmount } from './conversion'
 import { offMarketSide } from './marketOutlier'
 import { isPublicRate } from './rateSource'
 
@@ -204,20 +205,28 @@ export function buildComparison(rows: readonly PizarraRow[]): ComparisonGroup[] 
 export const MAX_AMOUNT = 1_000_000_000
 
 /**
- * Read the calculator amount out of `?c=`, the way dolar.uy does.
+ * Read the calculator amount out of `?c=` (and out of the field), the way dolar.uy does.
  *
- * Accepts both `1234.5` and the Uruguayan `1234,5`. Anything unparseable,
- * negative or absurd falls back to 1, so the page always renders a board
- * instead of `NaN` — it has to survive being linked to with junk in the query.
+ * Accepts `1234.5`, the Uruguayan `1234,5` and Uruguayan thousands (`1.000`, `1 000`): the
+ * reading is the converter's own (`parseAmount` in `conversion.ts`), because until 21/12/2026
+ * this page had a copy that read `1.000` as ONE dollar. Anything unparseable, negative or absurd
+ * falls back to 1, so the page always renders a board instead of `NaN` — it has to survive being
+ * linked to with junk in the query.
  */
 export function parseAmount(raw: unknown): number {
   const text = Array.isArray(raw) ? raw[0] : raw
   if (typeof text !== 'string' && typeof text !== 'number') return 1
-  const normalized = String(text).trim().replace(/\s/g, '').replace(',', '.')
-  if (!normalized) return 1
-  const n = Number(normalized)
+  const n = parseTypedAmount(text)
   if (!Number.isFinite(n) || n <= 0) return 1
   return Math.min(n, MAX_AMOUNT)
+}
+
+/**
+ * The amount as `?c=` writes it: decimal COMMA, so the link reads back the same. With a dot,
+ * `1.234` would come back as one thousand two hundred thirty-four.
+ */
+export function amountParam(amount: number): string {
+  return String(amount).replace('.', ',')
 }
 
 /** Multiply a board by the calculator amount (dolar.uy's `?c=` behaviour). */

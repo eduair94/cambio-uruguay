@@ -10,6 +10,7 @@ import type { PriceHistorySeries } from './priceHistory'
 // and a bare `SOURCES` or `formatPrice` here would silently collide with another page's helper.
 
 import { MUTUALISTA_SEDES, type MutualistaSede } from './mutualistaSedes'
+import { orderedRange } from './orderedRange'
 import { formatRentalServiceSelections, parseRentalServiceSelections } from './rentalZoneServices'
 import type { RentalServiceSelection } from './rentalZoneTypes'
 import { normalizeRentalReferenceLabel, parseRentalReferencePoint } from './rentalDistance'
@@ -673,8 +674,6 @@ const positive = (value: unknown): number | null => {
   const parsed = toNumber(value)
   return parsed !== null && parsed > 0 ? parsed : null
 }
-const orderedRange = (min: number | null, max: number | null): [number | null, number | null] =>
-  min !== null && max !== null && min > max ? [max, min] : [min, max]
 
 function parseNeighborhoods(input: unknown): string[] {
   const values = (Array.isArray(input) ? input : [input]).flatMap(value =>

@@ -15,6 +15,7 @@ import {
   computerSortRows,
   type ComputerFacetRow,
 } from './computadoras'
+import { orderedRange } from './orderedRange'
 import { directoryPage } from './pageWithinResults'
 
 export const CORTACESPED_PATH = '/cortadoras-de-cesped-uruguay'
@@ -344,6 +345,10 @@ const oneOf = <T extends string>(value: unknown, allowed: readonly T[]): T | '' 
 export function cortacespedNormalizeQuery(raw: Record<string, unknown>): CortacespedQuery {
   const orden = text(raw.orden, 16)
   const pagina = directoryPage(raw.pagina)
+  const [precioMinUsd, precioMaxUsd] = orderedRange(
+    positive(raw.precioMinUsd, 100_000),
+    positive(raw.precioMaxUsd, 100_000)
+  )
   const hp = positive(raw.hpMin, 60)
   const dias = positive(raw.dias, 60)
   return {
@@ -352,8 +357,8 @@ export function cortacespedNormalizeQuery(raw: Record<string, unknown>): Cortace
     motor: oneOf(raw.motor, CORTACESPED_MOTORS),
     estado: oneOf(raw.estado, ['nuevo', 'usado'] as const),
     marca: slug(raw.marca),
-    precioMinUsd: positive(raw.precioMinUsd, 100_000),
-    precioMaxUsd: positive(raw.precioMaxUsd, 100_000),
+    precioMinUsd,
+    precioMaxUsd,
     corte: oneOf(raw.corte, Object.keys(CORTACESPED_CUT_RANGES) as CortacespedCutRange[]),
     hpMin: hp != null && (CORTACESPED_HP_STEPS as readonly number[]).includes(hp) ? hp : null,
     recolector: flag(raw.recolector),

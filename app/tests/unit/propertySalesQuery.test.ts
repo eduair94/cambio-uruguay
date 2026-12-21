@@ -125,12 +125,15 @@ describe('sale search boundaries', () => {
     expect(expression.test('Sin ascensor')).toBe(false)
     expect(expression.test('No tiene ascensor')).toBe(false)
   })
-  it('retains impossible min/max filters as empty ranges instead of silently widening them', () => {
+  // Until 21/12/2026 an inverted range was kept as written and matched nothing (0 of 13.156
+  // homes between US$ 100.000 and 200.000): the reader saw an empty directory for a typo. It is
+  // now ordered, like rentals, motos and computers do. Both bounds survive: never widened.
+  it('orders an inverted min/max range instead of matching nothing, and never widens it', () => {
     const stages = propertySalesStages(
       normalizePropertySalesQuery({ minPrice: 200000, maxPrice: 100000 }),
       40
     )
-    expect(stages[2].$match._displayPrice).toMatchObject({ $gte: 200000, $lte: 100000 })
+    expect(stages[2].$match._displayPrice).toMatchObject({ $gte: 100000, $lte: 200000 })
   })
   it('recognizes affirmative compound labels actually published by the source', () => {
     const matches = (amenity: string, label: string) => {

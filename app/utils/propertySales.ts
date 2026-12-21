@@ -1,5 +1,6 @@
 import type { PriceHistorySeries } from './priceHistory'
 import { directoryPage } from './pageWithinResults'
+import { orderedRange } from './orderedRange'
 /** Public sale adverts. Separate from rentals and the private opportunity-analysis inputs. */
 import { PROPERTY_SALES_SEO_PILOT_KEYS } from './propertySalesSeo'
 import { agencyKey, type AdvertiserMetadata } from './propertyAdvertiser'
@@ -272,6 +273,14 @@ export function normalizePropertySalesQuery(input: Record<string, unknown>): Pro
       ? input.rent
       : ranked?.basis || (minYield !== null ? 'annual' : '')
   if (rent && ranked && ranked.basis !== rent) sort = PROPERTY_SALE_RENT_SORTS[rent][ranked.kind]
+  const [minPrice, maxPrice] = orderedRange(
+    number(input.minPrice, 1_000_000_000),
+    number(input.maxPrice, 1_000_000_000)
+  )
+  const [minArea, maxArea] = orderedRange(
+    number(input.minArea, 1_000_000),
+    number(input.maxArea, 1_000_000)
+  )
   return {
     q: text(input.q, 100),
     department: text(input.department),
@@ -281,11 +290,11 @@ export function normalizePropertySalesQuery(input: Record<string, unknown>): Pro
     source: input.source === 'infocasas' || input.source === 'casasweb' ? input.source : 'all',
     bedrooms: beds !== null && Number.isInteger(beds) ? beds : '',
     bathrooms: baths !== null && Number.isInteger(baths) && baths >= 1 ? baths : '',
-    minPrice: number(input.minPrice, 1_000_000_000),
-    maxPrice: number(input.maxPrice, 1_000_000_000),
+    minPrice,
+    maxPrice,
     currency: input.currency === 'UYU' ? 'UYU' : 'USD',
-    minArea: number(input.minArea, 1_000_000),
-    maxArea: number(input.maxArea, 1_000_000),
+    minArea,
+    maxArea,
     areaBasis: ['total', 'land', 'reported'].includes(String(input.areaBasis))
       ? (input.areaBasis as PropertySaleAreaBasis)
       : 'built',
