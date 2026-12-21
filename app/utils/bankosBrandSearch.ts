@@ -95,7 +95,7 @@ const haystackMemo = new WeakMap<BrandSearchRow, SearchHaystack>()
 function haystackOf(row: BrandSearchRow): SearchHaystack {
   let hay = haystackMemo.get(row)
   if (!hay) {
-    hay = searchHaystack([row.name, ...row.categories, row.summary, ...(row.tags ?? [])])
+    hay = searchHaystack([row.name, ...row.categories, row.summary, ...(row.tags ?? [])], row.name)
     haystackMemo.set(row, hay)
   }
   return hay

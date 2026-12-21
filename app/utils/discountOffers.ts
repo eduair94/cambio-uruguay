@@ -155,6 +155,18 @@ export function bayesianRating(rating: number, reviewCount: number): number {
   return (value * count + BAYES_PRIOR_RATING * BAYES_PRIOR_COUNT) / (count + BAYES_PRIOR_COUNT)
 }
 
+/**
+ * «Mejor puntuados»: mayor nota primero y, a igual nota, la que más opiniones sostienen. Entre los
+ * 5,0 encabezaban locales sin ninguna opinión contada (397 de 412, 21/12/2026) por delante de uno
+ * con 454.
+ */
+export function compareByRating(
+  a: { rating?: number | null; reviewCount?: number | null },
+  b: { rating?: number | null; reviewCount?: number | null }
+): number {
+  return (b.rating || 0) - (a.rating || 0) || (b.reviewCount ?? 0) - (a.reviewCount ?? 0)
+}
+
 // ────────────────────────────────────────────────────────────────────────────
 // Fechas
 // ────────────────────────────────────────────────────────────────────────────

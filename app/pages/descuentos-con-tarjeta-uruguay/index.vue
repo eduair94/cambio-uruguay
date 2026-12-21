@@ -1216,6 +1216,7 @@ import {
 import { bankosCategoryIcon } from '~/utils/bankosPages'
 import {
   bayesianRating,
+  compareByRating,
   endsLabel,
   endsSoon,
   isNewBrand,
@@ -2396,24 +2397,27 @@ const searchIndex = computed(() => {
   for (const it of rows)
     index.set(
       it.locationId,
-      searchHaystack([
-        it.brandName,
-        ...it.categories,
-        ...(it.keywords ?? []),
-        info?.[it.brandId]?.summary,
-        ...(info?.[it.brandId]?.tags ?? []),
-        ...it.banks.map(b => b.bankName),
-        it.brandOnly ? null : departmentOfPoint(it.lng, it.lat),
-        it.brandOnly ? null : placeSearchText(barrioOf.value?.(it.lng, it.lat)),
-        // «2x1», «20%»: lo que prometen los beneficios de TUS emisores en este local.
-        ...offerSearchTerms(
-          [
-            ...it.banks.flatMap(b => [b.creditDescription, b.debitDescription]),
-            ...offersOfMine(it).map(o => o.extra),
-          ],
-          offersOfMine(it).map(o => o.percentage)
-        ),
-      ])
+      searchHaystack(
+        [
+          it.brandName,
+          ...it.categories,
+          ...(it.keywords ?? []),
+          info?.[it.brandId]?.summary,
+          ...(info?.[it.brandId]?.tags ?? []),
+          ...it.banks.map(b => b.bankName),
+          it.brandOnly ? null : departmentOfPoint(it.lng, it.lat),
+          it.brandOnly ? null : placeSearchText(barrioOf.value?.(it.lng, it.lat)),
+          // «2x1», «20%»: lo que prometen los beneficios de TUS emisores en este local.
+          ...offerSearchTerms(
+            [
+              ...it.banks.flatMap(b => [b.creditDescription, b.debitDescription]),
+              ...offersOfMine(it).map(o => o.extra),
+            ],
+            offersOfMine(it).map(o => o.percentage)
+          ),
+        ],
+        it.brandName
+      )
     )
   return index
 })
@@ -2512,7 +2516,11 @@ const notMineCount = computed(() => scoped.value.filter(it => it.notMine).length
 const filtered = computed<EnrichedItem[]>(() => {
   const here = userLocation.value
   const list = showNotMine.value ? [...scoped.value] : scoped.value.filter(it => !it.notMine)
-  const byRating = (a: EnrichedItem, b: EnrichedItem) => (b.rating || 0) - (a.rating || 0)
+  const byRating = (a: EnrichedItem, b: EnrichedItem) =>
+    compareByRating(
+      { rating: a.rating, reviewCount: a.facts?.reviews?.count },
+      { rating: b.rating, reviewCount: b.facts?.reviews?.count }
+    )
   list.sort((a, b) => {
     if (sortBy.value === 'distance' && here) return (a.distanceKm ?? 1e9) - (b.distanceKm ?? 1e9)
     if (sortBy.value === 'name') return a.brandName.localeCompare(b.brandName)
