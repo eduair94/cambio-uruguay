@@ -295,6 +295,23 @@ test('the photo opens the quick view and the parts toggle reaches the API', asyn
   await shot(page, 'vista-rapida-1440-light')
 })
 
+test('a list filter takes several values at once', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await open(page, `${HUB}/chevrolet`, 'light')
+  await page.getByTestId('filtro-pieza').getByRole('combobox').click()
+  await page.getByRole('option', { name: /^Puerta/ }).click()
+  const asked = page.waitForRequest(request =>
+    decodeURIComponent(request.url()).includes('pieza=puerta,faro-delantero')
+  )
+  await page.getByRole('option', { name: /^Faro delantero/ }).click()
+  await asked
+  await page.keyboard.press('Escape')
+  await expect(page).toHaveURL(/pieza=puerta(,|%2C)faro-delantero/)
+  await expect(page.getByText('Puerta o Faro delantero u óptica').first()).toBeVisible()
+  await expectNoSideScroll(page)
+  await shot(page, 'varias-piezas-1440-light')
+})
+
 test('the phone filters are a drawer, and an empty search says so', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   await open(page, HUB, 'light')

@@ -45,6 +45,14 @@ import type {
   ComputerPublicValuation,
   ComputerPublicVerdict,
 } from './computadorasPublic'
+import {
+  multiFilterLabel,
+  multiFilterLike,
+  multiFilterList,
+  multiFilterMatch,
+  multiFilterOf,
+  multiFilterParts,
+} from './multiFilter'
 import { directoryPage } from './pageWithinResults'
 import { orderedRange } from './orderedRange'
 
@@ -414,7 +422,7 @@ export const COMPUTER_BELOW_VERDICTS: readonly ComputerPublicVerdict[] = Object.
  * Los filtros de selección múltiple. Llevan sus valores como en la URL, separados por coma
  * (`marcaEquipo=Lenovo,HP`), ya validados, sin repetir y en un orden fijo: un solo valor es
  * exactamente el texto que estas claves tuvieron siempre, así que los enlaces compartidos, el MCP y
- * los enlaces del informe siguen valiendo. `computerList()` los da como lista.
+ * los enlaces del informe siguen valiendo. `multiFilterList()` los da como lista.
  */
 export const COMPUTER_MULTI_KEYS = Object.freeze([
   'tipo',
@@ -429,13 +437,6 @@ export const COMPUTER_MULTI_KEYS = Object.freeze([
   'departamento',
 ] as const)
 export type ComputerMultiKey = (typeof COMPUTER_MULTI_KEYS)[number]
-/** Cuántos valores acepta un filtro de lista abierta (marcas, placas, familias…). */
-const COMPUTER_MULTI_MAX = 12
-
-/** Los valores de un filtro de selección múltiple. */
-export function computerList(value: string): string[] {
-  return value ? value.split(',') : []
-}
 
 export interface ComputerQuery {
   /** Texto libre sobre el título. */
@@ -535,40 +536,9 @@ function computerOneOf<T extends string>(value: unknown, allowed: readonly T[]):
   return allowed.includes(raw) ? raw : ''
 }
 
-/** Los pedazos de un parámetro de lista: `a,b` o el parámetro repetido (`?x=a&x=b`). */
-function computerParts(value: unknown): string[] {
-  return (Array.isArray(value) ? value : [value])
-    .filter((item): item is string => typeof item === 'string')
-    .join(',')
-    .slice(0, 600)
-    .split(',')
-    .map(item => item.trim())
-    .filter(Boolean)
-}
-
-/** Varios valores de una lista cerrada, sin repetir y en el orden de la lista. */
-function computerManyOf(value: unknown, allowed: readonly string[]): string {
-  const parts = computerParts(value)
-  return allowed.filter(item => parts.includes(item)).join(',')
-}
-
-/** Varios valores libres con una forma dada (slugs, nombres): sin repetir (sin distinguir
- * mayúsculas), ordenados para que la misma selección sea siempre la misma URL. */
-function computerManyLike(value: unknown, pattern: RegExp, lower = false): string {
-  const seen = new Map<string, string>()
-  for (const part of computerParts(value)) {
-    const item = lower ? part.toLowerCase() : part
-    if (pattern.test(item) && !seen.has(item.toLowerCase())) seen.set(item.toLowerCase(), item)
-  }
-  return [...seen.values()]
-    .sort((a, b) => a.localeCompare(b, 'es'))
-    .slice(0, COMPUTER_MULTI_MAX)
-    .join(',')
-}
-
 /** El tipo: `todos` y `piezas` son vistas enteras y van solos; los demás se pueden sumar. */
 function computerTipoOf(value: unknown): string {
-  const parts = computerParts(value)
+  const parts = multiFilterParts(value)
   if (parts.includes('todos')) return 'todos'
   if (parts.includes('piezas')) return 'piezas'
   return COMPUTER_TIPO_KINDS.filter(kind => parts.includes(kind)).join(',')
@@ -608,29 +578,29 @@ export function computerNormalizeQuery(raw: Record<string, unknown>): ComputerQu
   return {
     q: computerStr(raw.q, 80),
     tipo: computerTipoOf(raw.tipo),
-    marca: computerManyOf(raw.marca, COMPUTER_CPU_BRANDS),
-    familia: computerManyLike(raw.familia, COMPUTER_FACET_SLUG_RE, true),
+    marca: multiFilterOf(raw.marca, COMPUTER_CPU_BRANDS),
+    familia: multiFilterLike(raw.familia, COMPUTER_FACET_SLUG_RE, true),
     procesador: computerPieceSlug(raw.procesador, 'cpu'),
     placa: computerPieceSlug(raw.placa, 'gpu'),
-    gpu: computerManyLike(raw.gpu, COMPUTER_FACET_SLUG_RE, true),
+    gpu: multiFilterLike(raw.gpu, COMPUTER_FACET_SLUG_RE, true),
     dedicada: computerFlag(raw.dedicada),
     ramMin: ramMin != null && COMPUTER_RAM_ACCEPTED.includes(ramMin) ? ramMin : null,
     ssd: computerFlag(raw.ssd),
     precioMinUsd,
     precioMaxUsd,
-    departamento: computerManyLike(raw.departamento, COMPUTER_BRAND_RE),
+    departamento: multiFilterLike(raw.departamento, COMPUTER_BRAND_RE),
     fuente: fuente in COMPUTER_SOURCE_LABEL ? fuente : '',
     sinFallas: computerFlag(raw.sinFallas),
     debajo: computerFlag(raw.debajo),
     dias: dias != null && (COMPUTER_SINCE_STEPS as readonly number[]).includes(dias) ? dias : null,
-    marcaEquipo: computerManyLike(raw.marcaEquipo, COMPUTER_BRAND_RE),
-    linea: computerManyLike(raw.linea, COMPUTER_FACET_SLUG_RE, true),
+    marcaEquipo: multiFilterLike(raw.marcaEquipo, COMPUTER_BRAND_RE),
+    linea: multiFilterLike(raw.linea, COMPUTER_FACET_SLUG_RE, true),
     cpuAnio: computerStep(raw.cpuAnio, COMPUTER_CPU_YEAR_STEPS),
-    ramTipo: computerManyOf(raw.ramTipo, COMPUTER_RAM_TYPES),
+    ramTipo: multiFilterOf(raw.ramTipo, COMPUTER_RAM_TYPES),
     discoMin: computerStep(raw.discoMin, COMPUTER_DISK_STEPS),
-    pantalla: computerManyOf(raw.pantalla, Object.keys(COMPUTER_SCREEN_SIZES)),
+    pantalla: multiFilterOf(raw.pantalla, Object.keys(COMPUTER_SCREEN_SIZES)),
     vramMin: computerStep(raw.vramMin, COMPUTER_VRAM_STEPS),
-    estado: computerManyOf(raw.estado, Object.keys(COMPUTER_CONDITION_LABEL)),
+    estado: multiFilterOf(raw.estado, Object.keys(COMPUTER_CONDITION_LABEL)),
     vendedor: computerOneOf(
       raw.vendedor,
       Object.keys(COMPUTER_SELLER_LABEL) as Array<keyof typeof COMPUTER_SELLER_LABEL>
@@ -766,15 +736,11 @@ export function computerSlugTitle(slug: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
-/** Varias opciones elegidas en un mismo filtro, como se leen: «Lenovo o HP». */
-const computerAnyLabel = (value: string, label: (item: string) => string): string =>
-  computerList(value).map(label).join(' o ')
-
 export function computerTipoLabel(tipo: string): string {
   if (!tipo) return 'Computadoras'
   if (tipo === 'piezas') return 'Piezas sueltas'
   if (tipo === 'todos') return 'Computadoras y piezas'
-  return computerAnyLabel(tipo, kind => COMPUTER_KIND_LABEL[kind as ComputerPublicKind] ?? kind)
+  return multiFilterLabel(tipo, kind => COMPUTER_KIND_LABEL[kind as ComputerPublicKind] ?? kind)
 }
 
 /** `rtx-4060-ti` → «RTX 4060 Ti»: el modelo de una placa cuando la faceta no trae su nombre. */
@@ -806,7 +772,7 @@ export function computerFilterChips(
     value: string,
     list: readonly ComputerFacet[] | undefined,
     fallback: (item: string) => string
-  ) => computerAnyLabel(value, item => named(list, item, fallback(item)))
+  ) => multiFilterLabel(value, item => named(list, item, fallback(item)))
   if (query.q) chips.push({ keys: ['q'], label: `"${query.q}"` })
   if (query.tipo) chips.push({ keys: ['tipo'], label: computerTipoLabel(query.tipo) })
   if (query.marcaEquipo)
@@ -819,7 +785,7 @@ export function computerFilterChips(
   if (query.marca)
     chips.push({
       keys: ['marca'],
-      label: computerAnyLabel(
+      label: multiFilterLabel(
         query.marca,
         item => COMPUTER_CPU_BRAND_LABEL[item as 'intel'] ?? item
       ),
@@ -848,7 +814,7 @@ export function computerFilterChips(
   if (query.ramTipo)
     chips.push({
       keys: ['ramTipo'],
-      label: `RAM ${computerAnyLabel(query.ramTipo, item => item.toUpperCase())}`,
+      label: `RAM ${multiFilterLabel(query.ramTipo, item => item.toUpperCase())}`,
     })
   if (query.ssd) chips.push({ keys: ['ssd'], label: 'Con SSD' })
   if (query.discoMin != null)
@@ -856,7 +822,7 @@ export function computerFilterChips(
   if (query.pantalla)
     chips.push({
       keys: ['pantalla'],
-      label: `Pantalla ${computerAnyLabel(query.pantalla, item =>
+      label: `Pantalla ${multiFilterLabel(query.pantalla, item =>
         COMPUTER_SCREEN_SIZES[item as ComputerScreenSize].label.toLowerCase()
       )}`,
     })
@@ -873,7 +839,7 @@ export function computerFilterChips(
   if (query.departamento)
     chips.push({
       keys: ['departamento'],
-      label: computerAnyLabel(query.departamento, item => item),
+      label: multiFilterLabel(query.departamento, item => item),
     })
   if (query.fuente) chips.push({ keys: ['fuente'], label: COMPUTER_SOURCE_LABEL[query.fuente] })
   if (query.sinFallas) chips.push({ keys: ['sinFallas'], label: 'Sin fallas declaradas' })
@@ -884,7 +850,7 @@ export function computerFilterChips(
   if (query.estado)
     chips.push({
       keys: ['estado'],
-      label: computerAnyLabel(
+      label: multiFilterLabel(
         query.estado,
         item => COMPUTER_CONDITION_LABEL[item as ComputerPublicCondition]
       ),
@@ -938,13 +904,6 @@ export function computerAccentInsensitive(value: string): string {
     .replace(/[aeioun]/g, letter => COMPUTER_ACCENTS[letter]!)
 }
 
-/** La condición de un filtro de selección múltiple: igualdad con un valor (el filtro de siempre),
- * `$in` con varios. */
-function computerAnyOf(value: string): string | { $in: string[] } {
-  const values = computerList(value)
-  return values.length === 1 ? values[0]! : { $in: values }
-}
-
 /**
  * El filtro de Mongo sobre `computercatalog`.
  *
@@ -963,14 +922,14 @@ export function computerMatch(
   if (floor) match.lastSeen = { $gte: floor }
   if (!query.tipo) match.kindGroup = 'computer'
   else if (query.tipo === 'piezas') match.kindGroup = 'part'
-  else if (query.tipo !== 'todos') match.kind = computerAnyOf(query.tipo)
-  if (query.marca) match.cpuBrand = computerAnyOf(query.marca)
-  if (query.familia) match.cpuFamily = computerAnyOf(query.familia)
+  else if (query.tipo !== 'todos') match.kind = multiFilterMatch(query.tipo)
+  if (query.marca) match.cpuBrand = multiFilterMatch(query.marca)
+  if (query.familia) match.cpuFamily = multiFilterMatch(query.familia)
   if (query.procesador) match['cpu.slug'] = query.procesador
   if (query.placa) match.gpuSlug = query.placa
   // El modelo de la placa, de notebook o de escritorio (`gpuModel`): `gpuSlug` es la identidad de
   // pieza y una placa de notebook no la tiene.
-  if (query.gpu) match.gpuModel = computerAnyOf(query.gpu)
+  if (query.gpu) match.gpuModel = multiFilterMatch(query.gpu)
   if (query.dedicada) match.gpuDedicated = true
   // `$gte` ya excluye null: un aviso que no declara la RAM no cumple un mínimo de RAM.
   if (query.ramMin != null) match.ramGb = { $gte: query.ramMin }
@@ -983,7 +942,7 @@ export function computerMatch(
     if (query.precioMaxUsd != null) price.$lte = query.precioMaxUsd
     match.priceUsd = price
   }
-  if (query.departamento) match.department = computerAnyOf(query.departamento)
+  if (query.departamento) match.department = multiFilterMatch(query.departamento)
   if (query.fuente) match.source = query.fuente
   // Sin fallas DECLARADAS: no afirma que la máquina ande, sólo que el aviso no dice que falle.
   if (query.sinFallas) match['faults.0'] = { $exists: false }
@@ -1000,19 +959,19 @@ export function computerMatch(
   // Varias marcas son una sola expresión con alternativas (un `$in` no acepta el «sin distinguir
   // mayúsculas» de cada una).
   if (query.marcaEquipo) {
-    const brands = computerList(query.marcaEquipo).map(computerEscapeRegExp)
+    const brands = multiFilterList(query.marcaEquipo).map(computerEscapeRegExp)
     match.brand = {
       $regex: brands.length === 1 ? `^${brands[0]}$` : `^(?:${brands.join('|')})$`,
       $options: 'i',
     }
   }
-  if (query.linea) match.line = computerAnyOf(query.linea)
+  if (query.linea) match.line = multiFilterMatch(query.linea)
   // `$gte` excluye null: un procesador sin año (un «i7» sin modelo) no cumple «de 2020 o más nuevo».
   if (query.cpuAnio != null) match['cpu.year'] = { $gte: query.cpuAnio }
-  if (query.ramTipo) match.ramType = computerAnyOf(query.ramTipo)
+  if (query.ramTipo) match.ramType = multiFilterMatch(query.ramTipo)
   if (query.discoMin != null) match.storageGb = { $gte: query.discoMin }
   if (query.pantalla) {
-    const ranges = computerList(query.pantalla).map(name => {
+    const ranges = multiFilterList(query.pantalla).map(name => {
       const size = COMPUTER_SCREEN_SIZES[name as ComputerScreenSize]
       const inches: Record<string, number> = {}
       if (size.min != null) inches.$gte = size.min
@@ -1025,7 +984,7 @@ export function computerMatch(
     else match.$or = ranges.map(screenInches => ({ screenInches }))
   }
   if (query.vramMin != null) match['gpu.vramGb'] = { $gte: query.vramMin }
-  if (query.estado) match.condition = computerAnyOf(query.estado)
+  if (query.estado) match.condition = multiFilterMatch(query.estado)
   if (query.vendedor) match.sellerType = query.vendedor
   if (query.conDatos) match.specCount = { $gte: 3 }
   if (query.monitor) match['includes.monitor'] = true

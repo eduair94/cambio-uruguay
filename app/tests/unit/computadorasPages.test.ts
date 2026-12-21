@@ -180,9 +180,9 @@ describe('components/computadoras: la tarjeta, los filtros y el desglose', () =>
   })
 
   it('los filtros de lista dejan elegir varias opciones, y la placa se busca escribiendo', () => {
-    // Un solo componente para todos (`ComputadorasManySelect`): el que se agregue como VSelect
+    // Un solo componente para todos (`DirectoryManySelect`): el que se agregue como VSelect
     // suelto vuelve a ser de a uno, y a mostrar el conteo en la ficha.
-    const many = read('components/computadoras/ManySelect.vue')
+    const many = read('components/directory/ManySelect.vue')
     for (const prop of [
       'multiple',
       'chips',
@@ -210,7 +210,7 @@ describe('components/computadoras: la tarjeta, los filtros y el desglose', () =>
     ]) {
       const at = filtersSrc.indexOf(`v-model="draft.${field}"`)
       const tag = filtersSrc.slice(filtersSrc.lastIndexOf('<', at), at)
-      expect(tag, field).toMatch(/^<ComputadorasManySelect\b/)
+      expect(tag, field).toMatch(/^<DirectoryManySelect\b/)
     }
     const placa = filtersSrc.slice(filtersSrc.indexOf('v-model="draft.gpu"'))
     expect(placa.slice(0, placa.indexOf('/>'))).toMatch(/\n\s+search\n/)

@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { CAR_PART_PIECES } from '../../utils/carPartsTaxonomy'
 import {
+  CAR_PARTS_MULTI_KEYS,
   CAR_PARTS_SEARCH_ALIASES,
   carPartsCarLine,
   carPartsCoverageOf,
@@ -108,6 +111,33 @@ describe('la consulta y su dirección', () => {
     expect(query).toMatchObject({ modelo: '', anio: null, estado: '', pieza: '' })
   })
 
+  it('los filtros de lista aceptan varios valores, en una sola URL y sin repetir', () => {
+    const query = carPartsNormalizeQuery({
+      marca: 'fiat',
+      modelo: 'fiat-uno,ford-ka,FIAT-PALIO,fiat-uno',
+      sistema: ['frenos', 'carroceria'],
+      estado: 'nuevo,roto,usado',
+      vendedor: 'aler,gil',
+    })
+    expect(query).toMatchObject({
+      modelo: 'fiat-palio,fiat-uno',
+      sistema: 'carroceria,frenos',
+      estado: 'usado,nuevo',
+      vendedor: 'gil,aler',
+    })
+    expect(carPartsNormalizeQuery(carPartsQueryParams(query))).toEqual(query)
+  })
+
+  it('con partes del auto elegidas, sólo quedan las piezas de esas partes', () => {
+    const pieza = 'puerta,capot,faro-delantero'
+    const kept = (sistema: string) => carPartsNormalizeQuery({ sistema, pieza }).pieza.split(',')
+    expect(kept('').sort()).toEqual(['capot', 'faro-delantero', 'puerta'])
+    expect(kept('carroceria').sort()).toEqual(['capot', 'puerta'])
+    expect(kept('iluminacion')).toEqual(['faro-delantero'])
+    expect(kept('carroceria,iluminacion')).toHaveLength(3)
+    expect(kept('frenos')).toEqual([''])
+  })
+
   it('una marca sola no es un filtro; un modelo sí', () => {
     expect(carPartsFiltered(carPartsNormalizeQuery({ marca: 'fiat' }))).toBe(false)
     expect(carPartsFiltered(carPartsNormalizeQuery({ marca: 'fiat', orden: 'precio_asc' }))).toBe(
@@ -173,6 +203,21 @@ describe('qué avisos cumplen', () => {
     expect(list(rows, { q: 'opti fiat' }).total).toBe(1)
     expect(list(rows, { q: 'puerta de fiat' }).total).toBe(1)
     expect(list(rows, { q: 'embrague' }).total).toBe(0)
+  })
+
+  it('con varias opciones entra el que cumple cualquiera, y los filtros se suman entre sí', () => {
+    const rows = [
+      part({ piece: 'puerta', modelSlugs: ['fiat-uno', 'fiat-palio'] }),
+      part({ piece: 'capot', modelSlugs: ['fiat-siena'], source: 'aler' }),
+      part({ piece: 'capot', modelSlugs: ['fiat-punto'] }),
+      part({ piece: 'faro-delantero', modelSlugs: ['fiat-uno'] }),
+    ]
+    expect(list(rows, { pieza: 'puerta,capot' }).total).toBe(3)
+    expect(list(rows, { marca: 'fiat', modelo: 'fiat-palio,fiat-siena' }).total).toBe(2)
+    expect(
+      list(rows, { marca: 'fiat', modelo: 'fiat-uno,fiat-siena', pieza: 'puerta,capot' }).total
+    ).toBe(2)
+    expect(list(rows, { vendedor: 'gil,aler' }).total).toBe(4)
   })
 
   it('un número OEM se encuentra aunque se escriba con guiones', () => {
@@ -313,6 +358,39 @@ describe('lo que dice la tarjeta', () => {
       carPartsListLabel(carPartsNormalizeQuery(query), list([part()], { marca: 'fiat' }).facets)
     ).toBe('Frenos · Fiat')
     expect(carPartsListLabel(carPartsNormalizeQuery({}))).toBe('Repuestos')
+  })
+
+  it('varias opciones de un filtro son una sola ficha', () => {
+    const query = carPartsNormalizeQuery({
+      marca: 'fiat',
+      modelo: 'fiat-uno,fiat-palio',
+      pieza: 'puerta,capot',
+      estado: 'usado,nuevo',
+      lado: 'izquierdo,derecho',
+      vendedor: 'gil,aler',
+    })
+    const { facets } = list(
+      [part({ modelSlugs: ['fiat-uno', 'fiat-palio'], modelNames: ['Uno', 'Palio'] })],
+      { marca: 'fiat' }
+    )
+    const labels = carPartsFilterChips(query, facets).map(chip => chip.label)
+    expect(labels).toContain('Palio o Uno')
+    expect(labels).toContain('Usados o Nuevos')
+    expect(labels).toContain('Lado izquierdo o derecho')
+    expect(labels).toContain('Autopartes Gil o Grupo Aler')
+    expect(labels).toHaveLength(6)
+    expect(carPartsListLabel(query, facets)).toContain('Fiat Palio o Uno')
+  })
+
+  it('en el panel, cada filtro de lista usa el control de varias opciones', () => {
+    const panel = readFileSync(
+      fileURLToPath(new URL('../../components/repuestos/Filters.vue', import.meta.url)),
+      'utf8'
+    )
+    for (const field of CAR_PARTS_MULTI_KEYS) {
+      const at = panel.indexOf(`v-model="draft.${field}"`)
+      expect(panel.slice(panel.lastIndexOf('<', at), at), field).toMatch(/^<DirectoryManySelect\b/)
+    }
   })
 
   it('la vista rápida lleva al aviso original y avisa cuando no hay años', () => {

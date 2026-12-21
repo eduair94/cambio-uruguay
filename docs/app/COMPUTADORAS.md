@@ -317,14 +317,14 @@ mejor a peor según las piezas. Diseño en
 `pantalla`, `estado`, `departamento`. En la consulta siguen siendo un texto, con comas
 (`marcaEquipo=HP,Lenovo`), validado, sin repetir y en un orden fijo: un solo valor es exactamente lo
 que esas claves llevaron siempre, así que los enlaces compartidos, el MCP y los enlaces del informe
-no cambian, y la misma selección es siempre la misma URL. `computerList()` da la lista;
-`computerMatch` arma igualdad con un valor y `$in` con varios (la marca del equipo, una expresión
+no cambian, y la misma selección es siempre la misma URL. `multiFilterList()` (`app/utils/multiFilter.ts`,
+compartido con repuestos) da la lista; `computerMatch` arma igualdad con un valor y `$in` con varios (la marca del equipo, una expresión
 con alternativas; la pantalla, un `$or` de rangos: entre 14,5″ y 15″ hay un hueco a propósito).
 `piezas` y `todos` son vistas enteras y van solas. Un filtro con varias opciones es UN chip
 («HP o Lenovo»); su cruz lo saca entero y el panel es donde se quita una sola. Los mínimos (RAM,
 disco, memoria de video, año del procesador, días) no son listas: un mínimo ya incluye lo de arriba.
 
-En el panel los diez usan un solo control, `components/computadoras/ManySelect.vue` (un `VSelect`
+En el panel los diez usan un solo control, `components/directory/ManySelect.vue` (un `VSelect`
 múltiple con fichas; con `search`, un `VAutocomplete`). La lista muestra cada opción con su conteo
 («RTX 4060 (35)») y la ficha de lo elegido el nombre solo (`label` de cada ítem): en escritorio, al
 lado del riel de anuncios, la columna de filtros mide unos 205 px y con el conteo cada ficha partía

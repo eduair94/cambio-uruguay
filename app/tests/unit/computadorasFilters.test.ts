@@ -3,6 +3,7 @@ import * as vue from 'vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import * as carsUtils from '../../utils/cars'
 import * as computerUtils from '../../utils/computadoras'
+import * as multiFilterUtils from '../../utils/multiFilter'
 import {
   COMPUTER_EMPTY_FACETS,
   computerNormalizeQuery,
@@ -67,6 +68,7 @@ const loadFilters = () =>
     {
       '~/utils/computadoras': computerUtils,
       '~/utils/cars': carsUtils,
+      '~/utils/multiFilter': multiFilterUtils,
     }
   )
 
@@ -109,7 +111,7 @@ function mountFilters(initial: ComputerQuery) {
   })
   app.component('DirectoryFilterPanel', panel)
   app.component('CollapsibleSection', collapsible)
-  for (const name of ['ComputadorasManySelect', 'VSelect', 'VTextField', 'VCheckbox'])
+  for (const name of ['DirectoryManySelect', 'VSelect', 'VTextField', 'VCheckbox'])
     app.component(name, field)
   app.config.warnHandler = () => {}
   const root = document.createElement('div')
@@ -277,7 +279,7 @@ describe('el control de selección múltiple', () => {
     setup: props => () => vue.h('span', { class: 'chip' }, props.text),
   })
   const ManySelect = evaluateComponent(
-    compileComponent('components/computadoras/ManySelect.vue', 'pc-many'),
+    compileComponent('components/directory/ManySelect.vue', 'pc-many'),
     {},
     {
       'vuetify/components': {
