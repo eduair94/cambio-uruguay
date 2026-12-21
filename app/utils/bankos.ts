@@ -523,3 +523,13 @@ export function bankosTypeFromQuery(value: unknown): BankosCard['type'] | undefi
   if (v === 'debito' || v === 'débito' || v === 'debit') return 'debit'
   return undefined
 }
+
+/**
+ * El nombre de la estrella de favorito de un local. Fijo, porque el estado lo dice `aria-pressed`:
+ * «Quitar X de favoritos, presionado» se leía como una orden. Con el lugar, porque las sucursales
+ * de una cadena eran cinco «Guardar Farmacia San Roque en favoritos» iguales seguidos (21/12/2026).
+ */
+export function favoriteButtonLabel(brandName: string, place?: string | null): string {
+  const where = place?.trim()
+  return `Favorito: ${brandName}${where ? `, ${where}` : ''}`
+}

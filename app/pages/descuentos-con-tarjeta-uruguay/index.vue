@@ -969,11 +969,7 @@
                         variant="text"
                         size="small"
                         :aria-pressed="favoritesStore.has(item.locationId)"
-                        :aria-label="
-                          favoritesStore.has(item.locationId)
-                            ? `Quitar ${item.brandName} de favoritos`
-                            : `Guardar ${item.brandName} en favoritos`
-                        "
+                        :aria-label="favoriteButtonLabel(item.brandName, rowPlace(item))"
                         @click.stop="favoritesStore.toggle(item.locationId)"
                       />
                     </div>
@@ -1170,6 +1166,7 @@ import {
   bankosTierKey,
   bankosTypeFromQuery,
   dayRestrictionLabel,
+  favoriteButtonLabel,
   favoritesInView,
   isoWeekdayToday,
   sanitizeCardIds,
