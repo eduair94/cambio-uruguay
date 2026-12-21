@@ -14,7 +14,7 @@ import { buildBrandPageIndex } from '../../../utils/bankosBrandPage'
 import { reduceBrands, type BrandsRawData } from '../../../utils/bankosBrands'
 import { getRawCatalog } from '../../utils/bankos'
 import { loadIndexableBankosLocationIds } from '../../utils/bankosLocationIndex'
-import { bankosLocationPath } from '../../../utils/bankosBrandDetail'
+import { BANKOS_HUB_PATH } from '../../../utils/bankosBrandDetail'
 import { convertSlugs } from '../../../utils/convert'
 import { listCurrencySlugs } from '../../../utils/currencyPages'
 import { listFronteraSlugs } from '../../../utils/frontera'
@@ -271,8 +271,10 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
     // cambió lo que la página muestra (la ficha se relee cada 180 días aunque no cambie nada).
     try {
       const ids = await loadIndexableBankosLocationIds(catalog.data)
+      // El id va SIN codificar: el módulo codifica la ruta al escribir el XML (ufo `encodePath`),
+      // y con `bankosLocationPath` (que ya codifica) `pet+-001` salía `pet%252B-001`, un 404.
       ids.forEach(id =>
-        urls.push({ loc: bankosLocationPath(id), changefreq: 'weekly', priority: 0.4 })
+        urls.push({ loc: `${BANKOS_HUB_PATH}/local/${id}`, changefreq: 'weekly', priority: 0.4 })
       )
     } catch (locationsError) {
       complete = false
