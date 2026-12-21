@@ -272,6 +272,26 @@ describe('reduceBrands', () => {
     expect(brou.banks[0]!.debit).toBe(0)
   })
 
+  it('cuenta también el débito que sólo confirman las ofertas por producto (el mapa lo muestra)', () => {
+    const raw: BrandsRawData = {
+      ...RAW,
+      bankBrands: {
+        itau: {
+          ...RAW.bankBrands.itau,
+          cafe: {
+            creditDescription: '15% con crédito Itaú',
+            debitDescription: null,
+            offers: [{ kind: 'credit' }, { kind: 'debit' }],
+          },
+        },
+      },
+    }
+    expect(reduceBrands(raw, { bankIds: ['itau'] }).banks[0]!.debit).toBe(2)
+    // Un tipo sin confirmar no cuenta como débito.
+    raw.bankBrands.itau!.cafe!.offers = [{ kind: 'unknown' }]
+    expect(reduceBrands(raw, { bankIds: ['itau'] }).banks[0]!.debit).toBe(1)
+  })
+
   it('ordena las marcas por locales y suma bien los totales', () => {
     const out = reduceBrands(RAW)
     expect(out.brands.map(b => b.name)).toEqual(['Super Dos', 'Café Uno', 'Farmacia Tres'])

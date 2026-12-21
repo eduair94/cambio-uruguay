@@ -50,6 +50,24 @@ describe('analyzeBankos', () => {
     expect(brou.debit).toBe(1)
   })
 
+  it('cuenta el débito que sólo publican las ofertas por producto, y no el tipo sin confirmar', () => {
+    const withOffers = analyzeBankos({
+      ...DATA,
+      bankBrands: {
+        itau: {
+          superx: { creditDescription: '20%', debitDescription: null, offers: [{ kind: 'debit' }] },
+          cafey: {
+            creditDescription: '15%',
+            debitDescription: null,
+            offers: [{ kind: 'unknown' }],
+          },
+        },
+      },
+    }).banks.find(b => b.bankId === 'itau')!
+    expect(withOffers.debit).toBe(1)
+    expect(withOffers.credit).toBe(2)
+  })
+
   it('reports debit as a share of that issuer, which is what actually varies between banks', () => {
     expect(itau.debitShare).toBeCloseTo(1 / 2)
     expect(brou.debitShare).toBeCloseTo(1 / 2)

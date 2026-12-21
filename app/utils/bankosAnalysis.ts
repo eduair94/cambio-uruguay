@@ -12,7 +12,15 @@ export interface AnalysisRawData {
   locations: Record<string, { locationId: string; brandId: string }>
   bankBrands: Record<
     string,
-    Record<string, { creditDescription: string | null; debitDescription: string | null }>
+    Record<
+      string,
+      {
+        creditDescription: string | null
+        debitDescription: string | null
+        /** Las ofertas por producto (Tengui): un par puede pagar con débito sin texto de Bankos. */
+        offers?: ReadonlyArray<{ kind: string }>
+      }
+    >
   >
   brandLocations: Record<string, string[]>
 }
@@ -59,6 +67,20 @@ export interface BankosAnalysis {
 
 const bankById: Record<string, BankosBank> = Object.fromEntries(BANKOS_BANKS.map(b => [b.id, b]))
 
+/**
+ * Si un par emisor+marca paga con ese medio. El texto de Bankos no alcanza: Tengui publica ofertas
+ * por producto, y en Itaú 182 marcas daban descuento con su débito sin una línea de débito en
+ * Bankos (21/12/2026: la ficha del banco decía «116 también con débito» y el mapa con Itaú débito
+ * mostraba 294). Sólo cuenta el tipo CONFIRMADO: una oferta `unknown` no es «con débito».
+ */
+function paysWith(
+  disc: AnalysisRawData['bankBrands'][string][string],
+  kind: 'credit' | 'debit'
+): boolean {
+  const text = kind === 'credit' ? disc.creditDescription : disc.debitDescription
+  return !!text || !!disc.offers?.some(offer => offer.kind === kind)
+}
+
 /** How many distinct issuers discount each brand — the basis for "exclusive". */
 function issuersPerBrand(data: AnalysisRawData): Map<string, number> {
   const counts = new Map<string, number>()
@@ -95,8 +117,8 @@ export function analyzeBankos(data: AnalysisRawData, topCategories = 5): BankosA
 
     for (const brandId of brandIds) {
       const disc = brandMap[brandId]!
-      if (disc.creditDescription) credit++
-      if (disc.debitDescription) debit++
+      if (paysWith(disc, 'credit')) credit++
+      if (paysWith(disc, 'debit')) debit++
       if ((perBrandIssuers.get(brandId) ?? 0) === 1) exclusive++
       locations += (data.brandLocations?.[brandId] ?? []).length
 
