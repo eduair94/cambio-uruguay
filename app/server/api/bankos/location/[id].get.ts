@@ -7,7 +7,7 @@
 // Misma fuente que /api/bankos/marca/<slug> (catálogo vivo, snapshot del backend si Bankos está
 // caído). Un id que no está en el catálogo es 404: la página no puede ser una plantilla vacía.
 import { getDiscountCatalog } from '../../../utils/bankos'
-import { bankosCatalogIndex } from '../../../utils/bankosCatalogIndex'
+import { bankosCatalogIndex, offersAtLocation } from '../../../utils/bankosCatalogIndex'
 import { bankosLocationAddress } from '../../../utils/bankosLocationAddress'
 import { BANKOS_BANK_BY_ID } from '../../../../utils/bankos'
 import {
@@ -85,15 +85,18 @@ export default defineEventHandler(async (event): Promise<BankosLocationDetail> =
   const index = bankosCatalogIndex(catalog.data, bankosData)
   const point = index.pointById.get(id)
   const row = point ? index.rowByBrand.get(point.brandId) : undefined
+  // Los emisores que valen EN este local: un par limitado a otros locales (oferta por sucursal o
+  // ficha oficial del emisor que no lo incluye) no se cuenta acá.
+  const offers = point ? offersAtLocation(index, point.brandId, id) : []
   // Sin emisores no hay nada que contar: un local de una marca que ya no tiene descuento deja de
   // existir como URL, igual que una marca.
-  if (!point || !row || !row.offers.length) {
+  if (!point || !row || !offers.length) {
     throw createError({ statusCode: 404, statusMessage: 'Local no encontrado' })
   }
 
   const nearby: BankosLocationNearby[] = nearbyOtherBrands(
     point,
-    index.points.filter(p => index.rowByBrand.get(p.brandId)?.offers.length),
+    index.points.filter(p => offersAtLocation(index, p.brandId, p.locationId).length),
     NEARBY_RADIUS_M,
     NEARBY_LIMIT
   ).map(n => {
@@ -107,7 +110,7 @@ export default defineEventHandler(async (event): Promise<BankosLocationDetail> =
       rating:
         index.pointById.get(n.locationId)?.rating ?? index.ratingByBrand.get(n.brandId) ?? null,
       categories: other.categories,
-      banks: other.offers.map(o => ({
+      banks: offersAtLocation(index, n.brandId, n.locationId).map(o => ({
         bankId: o.bankId,
         bankName: BANKOS_BANK_BY_ID[o.bankId]?.name ?? o.bankId,
         color: BANKOS_BANK_BY_ID[o.bankId]?.color ?? '#666666',
@@ -143,7 +146,7 @@ export default defineEventHandler(async (event): Promise<BankosLocationDetail> =
     lat: point.lat,
     lng: point.lng,
     brandLocations: row.locations,
-    offers: index.offersByBrand.get(point.brandId) ?? [],
+    offers,
     address,
     displayAddress,
     info,

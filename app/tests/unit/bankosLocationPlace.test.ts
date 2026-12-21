@@ -84,10 +84,22 @@ describe('buildLocationPlace', () => {
         bankName: 'Club El País',
         url: 'https://www.clubelpais.com.uy/comercio/alma-boutique/',
         places: ['Punta Carretas Shopping Nivel II, Montevideo'],
+        placeCount: 1,
+        departments: [],
         chainWide: false,
         phone: '2711 7029',
       },
     ])
+    expect(place.publishedBy).toBeNull()
+  })
+
+  it('un local que agregó la ficha oficial dice qué emisor lo publica', () => {
+    const place = buildLocationPlace({
+      ...ALMA,
+      point: { official: { bankId: 'bbva', url: 'https://www.bbva.com.uy/x.html' } },
+      brand: null,
+    })
+    expect(place.publishedBy).toEqual({ bankName: 'BBVA', url: 'https://www.bbva.com.uy/x.html' })
   })
 })
 

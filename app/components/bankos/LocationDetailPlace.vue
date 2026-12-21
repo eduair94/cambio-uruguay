@@ -11,12 +11,27 @@
 
     <FactsGrid v-if="facts.length" :facts="facts" class="mb-3" />
 
+    <p v-if="place.publishedBy" class="cu-note mb-3">
+      Este local lo publica {{ place.publishedBy.bankName }} en su lista de locales adheridos.
+      <a :href="place.publishedBy.url" target="_blank" rel="nofollow noopener" class="cu-link">
+        Ver la lista en {{ place.publishedBy.bankName }}
+      </a>
+    </p>
+
     <div v-for="listing in place.official" :key="listing.url" class="cu-note mb-3">
       <template v-if="listing.chainWide">
         Según {{ listing.bankName }}, el beneficio vale en todos los locales de {{ name }}.
       </template>
+      <template v-else-if="listing.placeCount > MAX_PLACES">
+        Según {{ listing.bankName }}, el beneficio vale en {{ listing.placeCount }} locales de
+        {{ name }}.
+      </template>
       <template v-else-if="listing.places.length">
         Según {{ listing.bankName }}, el beneficio vale en {{ listing.places.join(' · ') }}.
+      </template>
+      <template v-else-if="listing.departments.length">
+        Según {{ listing.bankName }}, el beneficio vale en
+        {{ departmentsLabel(listing.departments) }}.
       </template>
       <template v-else>{{ listing.bankName }} publica el beneficio en su sitio.</template>
       <a :href="listing.url" target="_blank" rel="nofollow noopener" class="cu-link">
@@ -64,6 +79,13 @@ const showDescription = computed(
   () => !props.info && !!props.place.description && props.place.description.length >= 12
 )
 
+/** Más direcciones que éstas no se listan: la lista entera está en el enlace al emisor. */
+const MAX_PLACES = 4
+
+/** «Maldonado», «Maldonado y Rocha», «Canelones, Maldonado y Rocha». */
+const departmentsLabel = (list: readonly string[]) =>
+  list.length < 2 ? (list[0] ?? '') : `${list.slice(0, -1).join(', ')} y ${list.at(-1)}`
+
 const phones = computed(() => [
   ...new Set(props.place.official.map(l => l.phone).filter((p): p is string => !!p)),
 ])
@@ -98,6 +120,7 @@ const hasContent = computed(
     showDescription.value ||
     facts.value.length > 0 ||
     props.place.official.length > 0 ||
+    !!props.place.publishedBy ||
     links.value.length > 0
 )
 </script>

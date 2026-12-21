@@ -10,7 +10,7 @@ import { BANKOS_BANK_BY_ID } from '../../utils/bankos'
 import { reduceBrands, type BrandRow, type BrandsRawData } from '../../utils/bankosBrands'
 import { buildBrandPageIndex, type BrandPageEntry } from '../../utils/bankosBrandPage'
 import type { BrandIssuerOffer, CatalogPoint } from '../../utils/bankosBrandDetail'
-import type { CatalogPair } from '../../utils/discountCatalog'
+import type { CatalogPair, OfficialOrigin } from '../../utils/discountCatalog'
 
 export interface BankosCatalogPoint extends CatalogPoint {
   rating: number | null
@@ -24,6 +24,8 @@ export interface BankosCatalogPoint extends CatalogPoint {
   reviews?: { rating: number | null; count: number } | null
   /** Horario del local como texto (Tengui). */
   hours?: string | null
+  /** El local lo agregó la ficha oficial de un emisor. */
+  official?: OfficialOrigin | null
 }
 
 export interface BankosCatalogIndex {
@@ -34,6 +36,24 @@ export interface BankosCatalogIndex {
   offersByBrand: Map<string, BrandIssuerOffer[]>
   points: BankosCatalogPoint[]
   pointById: Map<string, BankosCatalogPoint>
+  /** `bankId\nbrandId` → los únicos locales donde vale ese par (alcance o ficha oficial). */
+  onlyAt: Map<string, Set<string>>
+}
+
+const scopeKey = (bankId: string, brandId: string) => `${bankId}\n${brandId}`
+
+/**
+ * Los emisores que descuentan EN ESTE LOCAL: los de la marca menos los pares que valen sólo en
+ * otros locales (una oferta por sucursal, o un emisor cuya ficha oficial no incluye este local).
+ */
+export function offersAtLocation(
+  index: Pick<BankosCatalogIndex, 'offersByBrand' | 'onlyAt'>,
+  brandId: string,
+  locationId: string
+): BrandIssuerOffer[] {
+  return (index.offersByBrand.get(brandId) ?? []).filter(
+    offer => index.onlyAt.get(scopeKey(offer.bankId, brandId))?.has(locationId) ?? true
+  )
 }
 
 const memo = new WeakMap<object, BankosCatalogIndex>()
@@ -63,7 +83,10 @@ function pageIndexFor(rows: readonly BrandRow[], pageData: BrandsRawData): Brand
 }
 
 /** De dónde sale un beneficio, sólo cuando no es Bankos solo (la forma de siempre no cambia). */
-type PairProvenance = Pick<CatalogPair, 'source' | 'kindUnconfirmed' | 'daysUnconfirmed'>
+type PairProvenance = Pick<
+  CatalogPair,
+  'source' | 'kindUnconfirmed' | 'daysUnconfirmed' | 'onlyLocationIds'
+>
 
 const provenance = (
   pair: PairProvenance | undefined
@@ -98,6 +121,7 @@ export function bankosCatalogIndex(data: object, pageData: object = data): Banko
         mapsUrl?: string | null
         reviews?: { rating: number | null; count: number } | null
         hours?: string | null
+        official?: OfficialOrigin | null
       }
     >
   }
@@ -157,10 +181,19 @@ export function bankosCatalogIndex(data: object, pageData: object = data): Banko
         ...(loc?.mapsUrl ? { mapsUrl: loc.mapsUrl } : {}),
         ...(loc?.reviews ? { reviews: loc.reviews } : {}),
         ...(loc?.hours ? { hours: loc.hours } : {}),
+        ...(loc?.official ? { official: loc.official } : {}),
       }
       if (pointById.has(locationId)) continue
       points.push(point)
       pointById.set(locationId, point)
+    }
+  }
+
+  const onlyAt = new Map<string, Set<string>>()
+  for (const [bankId, map] of Object.entries(raw.bankBrands ?? {})) {
+    for (const [brandId, pair] of Object.entries(map ?? {})) {
+      if (pair?.onlyLocationIds)
+        onlyAt.set(scopeKey(bankId, brandId), new Set(pair.onlyLocationIds))
     }
   }
 
@@ -172,6 +205,7 @@ export function bankosCatalogIndex(data: object, pageData: object = data): Banko
     offersByBrand,
     points,
     pointById,
+    onlyAt,
   }
   memo.set(data, index)
   return index

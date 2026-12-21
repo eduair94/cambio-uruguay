@@ -552,6 +552,8 @@ jobs:
               - 'classes/productosvida/registry.ts'
               # emprendimientos.test.ts compara rubros, departamentos y la lectura de handles con app/utils/emprendimientos.ts
               - 'classes/emprendimientos/taxonomy.ts'
+              # officialDepartmentsParity.test.ts compara las cajas de departamento del contraste oficial con app/utils/uruguayBounds.ts
+              - 'classes/kingui/official/departments.ts'
               - 'classes/emprendimientos/handles.ts'
               # marketTrends.test.ts compara constantes, ventanas, tipos y `marketSlug` con
               # app/utils/marketTrends.ts leyendo estos archivos como texto

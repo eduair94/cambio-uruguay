@@ -9,7 +9,8 @@ import {
   type MarkersAndBrandsData,
 } from "./classes/bankos/client";
 import { fetchKinguiSources } from "./classes/kingui/client";
-import { collectOfficialEvidence } from "./classes/kingui/official/collect";
+import { crossKinguiWithBankos } from "./classes/kingui/cross";
+import { collectOfficialEvidence, type OfficialCache } from "./classes/kingui/official/collect";
 import type { OfficialEvidence } from "./classes/kingui/official/verify";
 import { parseKinguiCatalog } from "./classes/kingui/parse";
 import { buildKinguiSnapshot } from "./classes/kingui/refresh";
@@ -55,25 +56,41 @@ async function main(): Promise<void> {
     fetchKinguiSources(),
     bankosForCross(),
   ]);
-  // El contraste con las fichas oficiales: si la red falla, la corrida sigue sin él (`--no-official`
-  // lo apaga a mano). Las reglas, en classes/kingui/official/verify.ts.
+  // El contraste con las páginas oficiales de los emisores: si la red falla, la corrida sigue sin él
+  // (`--no-official` lo apaga a mano). Las reglas, en classes/kingui/official/verify.ts.
   let evidence: OfficialEvidence | undefined;
+  let officialCache: OfficialCache | undefined;
   if (arg("no-official") === null) {
     try {
-      evidence = await collectOfficialEvidence(parseKinguiCatalog(sources).brands);
+      // Sin la caché de ayer se resuelve todo de nuevo (dentro de los topes): no frena la corrida.
+      const previous = appDbConfigured()
+        ? await KinguiSnapshotModel.findOne({ key: "latest" }, { officialCache: 1 })
+            .lean()
+            .catch(() => null)
+        : null;
+      const crossed = crossKinguiWithBankos(parseKinguiCatalog(sources), bankos);
+      const collected = await collectOfficialEvidence(crossed.brands, {
+        bankos,
+        cache: (previous as any)?.officialCache ?? null,
+      });
+      evidence = collected.evidence;
+      officialCache = collected.cache;
+      console.log(`[kingui] páginas oficiales: ${JSON.stringify(collected.report)}`);
     } catch (error: any) {
       console.warn(
-        `[kingui] no se pudieron leer las fichas oficiales (${error?.message || error}); se publica sin contrastar`,
+        `[kingui] no se pudieron leer las páginas oficiales (${error?.message || error}); se publica sin contrastar`,
       );
     }
   }
   const snapshot = buildKinguiSnapshot(sources, bankos, evidence);
+  if (officialCache) snapshot.officialCache = officialCache;
   console.log(`[kingui] ${JSON.stringify(snapshot.stats)}`);
   if (snapshot.verification) {
-    const { droppedSamples, sharedSamples, ...counts } = snapshot.verification;
-    console.log(`[kingui] fichas oficiales: ${JSON.stringify(counts)}`);
+    const { droppedSamples, scopedSamples, addedSamples, ...counts } = snapshot.verification;
+    console.log(`[kingui] contraste oficial: ${JSON.stringify(counts)}`);
     for (const line of droppedSamples) console.log(`[kingui]   fuera del mapa: ${line}`);
-    for (const line of sharedSamples) console.log(`[kingui]   contradicho, queda por otro emisor: ${line}`);
+    for (const line of scopedSamples) console.log(`[kingui]   un emisor no vale ahí: ${line}`);
+    for (const line of addedSamples) console.log(`[kingui]   agregado desde la página oficial: ${line}`);
   }
   if (jsonPath) writeFileSync(jsonPath, JSON.stringify(snapshot));
   if (dryRun) {

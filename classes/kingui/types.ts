@@ -1,5 +1,6 @@
-import type { OfficialListing } from "./official/clubelpais";
-import type { DroppedPoint, OfficialVerificationStats } from "./official/verify";
+import type { OfficialCache } from "./official/collect";
+import type { OfficialListing } from "./official/types";
+import type { DroppedPoint, OfficialExclusion, OfficialVerificationStats } from "./official/verify";
 
 export interface KinguiOffer {
   sourceId?: string | null;
@@ -28,6 +29,8 @@ export interface KinguiPoint {
   reviewCount?: number | null;
   mapsUrl?: string | null;
   hours?: string | null;
+  /** El local no viene de Tengui: lo publica el emisor con su punto en su página oficial. */
+  official?: { bankId: string; url: string };
 }
 
 export interface KinguiProduct {
@@ -69,8 +72,10 @@ export interface KinguiBrand {
   bankosLocationIds?: string[];
   /** Lo que dice la ficha OFICIAL de cada emisor que se pudo leer (classes/kingui/official/). */
   officialListings?: OfficialListing[];
-  /** Locales de la fuente que la ficha oficial contradice: fuera del mapa, guardados para auditar. */
+  /** Locales de la fuente que todas las páginas oficiales contradicen: fuera del mapa, para auditar. */
   droppedPoints?: DroppedPoint[];
+  /** Por emisor, los locales (de Tengui o de Bankos) donde su página dice que NO vale. */
+  officialExclusions?: OfficialExclusion[];
 }
 
 export interface KinguiCatalog {
@@ -105,5 +110,7 @@ export interface KinguiSnapshot {
   stats: KinguiCrossStats;
   /** El contraste con las fichas oficiales de esta corrida (ausente si no se hizo). */
   verification?: OfficialVerificationStats;
+  /** Lo resuelto de las páginas oficiales, para no volver a pedirlo mañana (sync_kingui.ts). */
+  officialCache?: OfficialCache;
   data: KinguiCrossResult;
 }

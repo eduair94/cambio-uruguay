@@ -60,13 +60,17 @@ export const NO_END_AFTER_YEARS = 2;
  * fin: es cómo el banco carga «sin vencimiento» (la página trae «3200-02-28» y «2030-12-18»), y se
  * guarda como tal. «Hasta el 18 de diciembre de 2030» no le avisa nada a nadie.
  */
+/** ¿El beneficio rige hoy? Sin `hasta` legible no se sabe si rige: no. */
+export function isLiveScotiabankRecord(record: ScotiabankRecord, today: string): boolean {
+  if (!ISO_DAY.test(record.hasta) || record.hasta < today) return false;
+  return !(ISO_DAY.test(record.desde) && record.desde > today);
+}
+
 export function scotiabankBenefits(records: ScotiabankRecord[], today: string): OfficialBenefit[] {
   const far = `${Number(today.slice(0, 4)) + NO_END_AFTER_YEARS}${today.slice(4)}`;
   const out: OfficialBenefit[] = [];
   for (const record of records) {
-    // Sin `hasta` legible no se sabe si rige: no se publica.
-    if (!ISO_DAY.test(record.hasta) || record.hasta < today) continue;
-    if (ISO_DAY.test(record.desde) && record.desde > today) continue;
+    if (!isLiveScotiabankRecord(record, today)) continue;
     const reading = readCap(record.legal);
     const days = record.dias.replace(/^custom:/i, "").trim();
     out.push({
@@ -97,21 +101,29 @@ async function get(url: string): Promise<string> {
   return String(response.data || "");
 }
 
+/**
+ * Baja y lee la página, respetando robots.txt (consultado en cada corrida). La usan este lector
+ * (tope y vigencia) y el contraste de locales de Tengui (`classes/kingui/official/scotiabank.ts`).
+ */
+export async function fetchScotiabankRecords(): Promise<ScotiabankRecord[]> {
+  const target = new URL(SCOTIABANK_URL);
+  let robots = "";
+  try {
+    robots = await get(`${target.origin}/robots.txt`);
+  } catch (error: any) {
+    // Un robots que no existe (4xx) no prohíbe nada; uno que no contesta, no sabemos qué dice.
+    if (!/HTTP 4\d\d/.test(String(error?.message || ""))) throw new Error(`robots.txt no contestó: ${error?.message || error}`);
+  }
+  if (!robotsAllows(robots, target.pathname)) throw new Error("robots.txt ya no permite la página de beneficios");
+  return parseScotiabank(await get(SCOTIABANK_URL));
+}
+
 export const scotiabankSource: BenefitSource = {
   bankId: "scotiabank",
   url: SCOTIABANK_URL,
   // Medido 18/12/2026: 470 beneficios en la página, 272 vigentes.
   minLive: 80,
   async load(today) {
-    const target = new URL(SCOTIABANK_URL);
-    let robots = "";
-    try {
-      robots = await get(`${target.origin}/robots.txt`);
-    } catch (error: any) {
-      // Un robots que no existe (4xx) no prohíbe nada; uno que no contesta, no sabemos qué dice.
-      if (!/HTTP 4\d\d/.test(String(error?.message || ""))) throw new Error(`robots.txt no contestó: ${error?.message || error}`);
-    }
-    if (!robotsAllows(robots, target.pathname)) throw new Error("robots.txt ya no permite la página de beneficios");
-    return scotiabankBenefits(parseScotiabank(await get(SCOTIABANK_URL)), today);
+    return scotiabankBenefits(await fetchScotiabankRecords(), today);
   },
 };

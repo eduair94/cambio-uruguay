@@ -9,6 +9,8 @@ const KinguiSnapshotSchema = new Schema(
     sourceGeneratedAt: { type: String, default: null },
     stats: { type: Schema.Types.Mixed, required: true },
     verification: { type: Schema.Types.Mixed, default: null },
+    // Enlaces de Maps resueltos y geocodificaciones de las páginas oficiales, entre corridas.
+    officialCache: { type: Schema.Types.Mixed, default: null },
     data: { type: Schema.Types.Mixed, required: true },
   },
   { timestamps: true },

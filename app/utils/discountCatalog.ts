@@ -76,13 +76,24 @@ export interface CatalogBrand {
   officialListings?: OfficialListingInfo[]
 }
 
-/** La ficha oficial de un emisor para una marca (classes/kingui/official/, hoy Club El País). */
+/** La ficha oficial de un emisor para una marca (classes/kingui/official/: Club El País, BBVA, Santander, Scotiabank). */
 export interface OfficialListingInfo {
   bankId: string
   url: string
+  /** Hasta 10 direcciones, como las escribe el emisor. */
   places: string[]
+  /** Cuántas direcciones publica en total (puede ser más que `places`). */
+  placeCount: number
+  /** Departamentos donde el emisor dice que vale, cuando publica territorio y no direcciones. */
+  departments: string[]
   chainWide: boolean
   phone: string | null
+}
+
+/** El local lo publica la ficha oficial de un emisor y ninguna otra fuente lo tenía. */
+export interface OfficialOrigin {
+  bankId: string
+  url: string
 }
 
 export interface CatalogLocation {
@@ -96,6 +107,8 @@ export interface CatalogLocation {
   hours?: string | null
   /** La ficha del local en Google Maps, cuando la fuente la trae (`maps.google.com/?cid=…`). */
   mapsUrl?: string | null
+  /** Sólo en locales que agregó la ficha oficial de un emisor. */
+  official?: OfficialOrigin | null
 }
 
 export interface CatalogPair {
@@ -150,6 +163,7 @@ export interface KinguiPointInput {
   reviewCount?: number | null
   hours?: string | null
   mapsUrl?: string | null
+  official?: unknown
 }
 
 export interface KinguiBrandInput {
@@ -171,6 +185,8 @@ export interface KinguiBrandInput {
   offers: KinguiOfferInput[]
   bankosBrandId?: string | null
   officialListings?: unknown
+  /** Por emisor, los puntos [lng, lat] donde su ficha oficial dice que el beneficio NO vale. */
+  officialExclusions?: unknown
 }
 
 export interface KinguiProductInput {
@@ -207,6 +223,10 @@ export interface MergeStats {
   notLiveOffers: number
   /** Ofertas de un emisor que el sitio no conoce. */
   unknownBankOffers: number
+  /** Pares que la ficha oficial de su emisor limitó a algunos locales. */
+  officialScopedPairs: number
+  /** Locales que ningún emisor cubre después de la ficha oficial: no se muestran. */
+  officialHiddenLocations: number
 }
 
 // ── Emisores ─────────────────────────────────────────────────────────────────────────────────
@@ -722,6 +742,8 @@ export const emptyMergeStats = (): MergeStats => ({
   scopedUnresolved: 0,
   notLiveOffers: 0,
   unknownBankOffers: 0,
+  officialScopedPairs: 0,
+  officialHiddenLocations: 0,
 })
 
 const validCoordinates = (point: KinguiPointInput): boolean =>
@@ -756,14 +778,114 @@ export function officialListingsOf(raw: unknown): OfficialListingInfo[] {
     const url = typeof r.url === 'string' && /^https:\/\//i.test(r.url) ? r.url : null
     const bankId = typeof r.bankId === 'string' ? (BANK_ID_ALIASES[r.bankId] ?? r.bankId) : null
     if (!url || !bankId) continue
-    const places = (Array.isArray(r.places) ? r.places : [])
-      .filter((p): p is string => typeof p === 'string' && !!p.trim())
-      .map(p => p.trim().slice(0, 200))
-      .slice(0, 10)
+    const allPlaces = (Array.isArray(r.places) ? r.places : []).filter(
+      (p): p is string => typeof p === 'string' && !!p.trim()
+    )
+    const places = allPlaces.slice(0, 10).map(p => p.trim().slice(0, 200))
+    const departments = (Array.isArray(r.departments) ? r.departments : [])
+      .filter((d): d is string => typeof d === 'string' && !!d.trim())
+      .map(d => d.trim().slice(0, 40))
+      .slice(0, 19)
     const phone = typeof r.phone === 'string' && r.phone.trim() ? r.phone.trim().slice(0, 60) : null
-    out.push({ bankId, url, places, chainWide: r.chainWide === true, phone })
+    out.push({
+      bankId,
+      url,
+      places,
+      placeCount: allPlaces.length,
+      departments,
+      chainWide: r.chainWide === true,
+      phone,
+    })
   }
   return out
+}
+
+/** El origen oficial de un punto que agregó el job, revisado (viene de la base). */
+export function officialOriginOf(raw: unknown): OfficialOrigin | null {
+  if (!raw || typeof raw !== 'object') return null
+  const r = raw as Record<string, unknown>
+  const url = typeof r.url === 'string' && /^https:\/\//i.test(r.url) ? r.url : null
+  const bankId = typeof r.bankId === 'string' ? siteBankId(r.bankId) : null
+  return url && bankId ? { bankId, url } : null
+}
+
+/** Las exclusiones por emisor que escribió el job, revisadas: emisor del sitio y puntos válidos. */
+export function officialExclusionsOf(
+  raw: unknown
+): Array<{ bankId: string; points: Array<[number, number]> }> {
+  if (!Array.isArray(raw)) return []
+  const out: Array<{ bankId: string; points: Array<[number, number]> }> = []
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue
+    const r = item as Record<string, unknown>
+    const bankId = typeof r.bankId === 'string' ? siteBankId(r.bankId) : null
+    if (!bankId || !Array.isArray(r.points)) continue
+    const points = r.points.filter(
+      (p): p is [number, number] =>
+        Array.isArray(p) &&
+        p.length === 2 &&
+        Number.isFinite(p[0]) &&
+        Number.isFinite(p[1]) &&
+        Math.abs(p[0]) <= 180 &&
+        Math.abs(p[1]) <= 90
+    )
+    if (points.length) out.push({ bankId, points })
+  }
+  return out
+}
+
+/**
+ * La ficha oficial del emisor es la última palabra sobre DÓNDE vale su beneficio. El job dejó, por
+ * emisor, los puntos donde su ficha dice que no; acá cada par de ese emisor pasa a valer sólo en
+ * los demás locales de la marca (`onlyLocationIds`, el mismo mecanismo que el alcance por
+ * sucursal), también si el par es de Bankos. Un local que después de eso ningún emisor cubre se
+ * saca de la marca: no tiene descuento que mostrar. Nunca modifica un objeto de Bankos.
+ */
+function applyOfficialExclusions(
+  sources: readonly KinguiBrandInput[],
+  data: CatalogData,
+  stats: MergeStats
+): void {
+  for (const source of sources) {
+    const exclusions = officialExclusionsOf(source?.officialExclusions)
+    if (!exclusions.length) continue
+    const brandId = source.bankosBrandId || source.id
+    const ids = data.brandLocations[brandId] ?? []
+    if (!ids.length) continue
+    const coordsOf = (id: string) => data.locations[id]?.location?.coordinates
+    let changed = false
+    for (const { bankId, points } of exclusions) {
+      const pair = data.bankBrands[bankId]?.[brandId]
+      if (!pair) continue
+      const excluded = new Set(
+        ids.filter(id => {
+          const coords = coordsOf(id)
+          return (
+            Array.isArray(coords) &&
+            points.some(point => metersBetween(coords, point) <= SAME_POINT_METERS)
+          )
+        })
+      )
+      if (!excluded.size) continue
+      const base = pair.onlyLocationIds ?? ids
+      const next = base.filter(id => !excluded.has(id))
+      if (next.length === base.length) continue
+      // Los mapas por emisor ya son copias (mergeDiscountSources): el par se reemplaza, no se edita.
+      data.bankBrands[bankId]![brandId] = { ...pair, onlyLocationIds: next }
+      stats.officialScopedPairs++
+      changed = true
+    }
+    if (!changed) continue
+    const pairs = Object.values(data.bankBrands)
+      .map(map => map?.[brandId])
+      .filter((pair): pair is CatalogPair => !!pair)
+    const covered = ids.filter(id =>
+      pairs.some(pair => !pair.onlyLocationIds || pair.onlyLocationIds.includes(id))
+    )
+    if (covered.length === ids.length) continue
+    stats.officialHiddenLocations += ids.length - covered.length
+    data.brandLocations[brandId] = covered
+  }
 }
 
 const reviewsOf = (rating: unknown, count: unknown): DiscountReviews | null => {
@@ -861,6 +983,7 @@ export function mergeDiscountSources(
       const locationId = `kingui-${shortHash(`${brandId}|${coords[0].toFixed(5)}|${coords[1].toFixed(5)}`)}`
       if (locations[locationId]) continue
       const rating = finite(point.rating)
+      const official = officialOriginOf(point.official)
       locations[locationId] = {
         locationId,
         brandId,
@@ -871,6 +994,7 @@ export function mergeDiscountSources(
         reviews: reviewsOf(point.rating, point.reviewCount),
         hours: point.hours || null,
         mapsUrl: googleMapsLink(point.mapsUrl),
+        ...(official ? { official } : {}),
       }
       added.push(locationId)
       addedCoords.push(coords)
@@ -964,5 +1088,7 @@ export function mergeDiscountSources(
     }
   }
 
-  return { data: { brands, locations, bankBrands, brandLocations }, stats }
+  const data = { brands, locations, bankBrands, brandLocations }
+  applyOfficialExclusions(kingui.brands, data, stats)
+  return { data, stats }
 }
