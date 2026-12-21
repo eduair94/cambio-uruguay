@@ -440,12 +440,17 @@ export const LICENCIA_CALCULADORA_SOURCES: readonly LicenciaSource[] = Object.fr
   },
   {
     label:
-      'MTSS — Preguntas frecuentes en materia laboral: 1,66 días por mes (mensual), la cuenta del jornalero y la fórmula del salario vacacional',
+      'IMPO — Decreto 497/978: los sábados se computan dentro de la licencia «por no ser feriados»; su considerando VII recuerda que la reglamentación de 1962 considera feriados a los domingos',
+    url: 'https://www.impo.com.uy/bases/decretos/497-1978',
+  },
+  {
+    label:
+      'MTSS — Preguntas frecuentes en materia laboral: 1,66 días por mes (mensual), la cuenta del jornalero, la fórmula del salario vacacional y qué días se cuentan (ni feriados ni domingos; sábados sí)',
     url: 'https://www.gub.uy/ministerio-trabajo-seguridad-social/institucional/preguntas-frecuentes/materia-laboral',
   },
   {
     label:
-      'MTSS — Régimen de licencia: la escala por antigüedad con su ejemplo, licencia proporcional, egreso e irrenunciabilidad',
+      'MTSS — Régimen de licencia: la escala por antigüedad con su ejemplo, licencia proporcional, egreso e irrenunciabilidad; del cómputo sólo nombra los feriados y los sábados',
     url: 'https://www.gub.uy/ministerio-trabajo-seguridad-social/institucional/derecho-laboral-uruguayo/regimen-licencia',
   },
   {

@@ -263,8 +263,23 @@
         trabajado hasta el 31 de diciembre (art. 4). El MTSS la calcula a
         <strong>1,66 días por mes</strong> para un mensual: entrar el 1 de julio da 10 días. Para un
         jornalero, días por semana × 4,32 × meses × 0,066: cinco días por semana todo el año dan 17
-        días. Los feriados no se cuentan dentro de la licencia (art. 1) y los sábados sí (MTSS,
-        Decreto 497/978).
+        días.
+      </p>
+
+      <h2>Qué días se cuentan: domingos, feriados y sábados</h2>
+      <p>
+        Dentro de la licencia <strong>no se cuentan los feriados ni los domingos</strong>, y los
+        sábados sí. Las dos páginas del MTSS no lo dicen igual. Sus preguntas frecuentes dicen que
+        dentro de los veinte días «no se incluyen los feriados, ni los domingos, pero sí los días
+        sábados». Su página «Régimen de licencia» sólo nombra los feriados, igual que el artículo 1
+        de la Ley 12.590, y habla de domingos excluidos únicamente para los trabajadores rurales.
+      </p>
+      <p>
+        La diferencia la salva el decreto que las dos citan. El Decreto 497/978 declara que los
+        sábados se computan «por no ser feriados», y recuerda que la reglamentación de la ley
+        (decreto del 26 de abril de 1962) considera feriados a los domingos a estos efectos. Un
+        convenio colectivo aprobado puede disponer que los feriados se cuenten (art. 1, literal B):
+        si en tu empresa hay uno, manda el convenio.
       </p>
 
       <h2>Cómo se calcula el salario vacacional</h2>
@@ -385,7 +400,11 @@ const sources = LICENCIA_CALCULADORA_SOURCES.map(s => ({ label: s.label, url: s.
 const faq = [
   {
     q: '¿Cuántos días de licencia me corresponden?',
-    a: 'Veinte por año como mínimo (Ley 12.590, art. 1). Con más de cinco años en la misma empresa se suma un día por cada cuatro años de antigüedad (art. 2): según el MTSS, 21 días el año en que cumplís 5, 22 a los 8 y 23 a los 12, y así sin tope. Los feriados no se cuentan dentro de la licencia.',
+    a: 'Veinte por año como mínimo (Ley 12.590, art. 1). Con más de cinco años en la misma empresa se suma un día por cada cuatro años de antigüedad (art. 2): según el MTSS, 21 días el año en que cumplís 5, 22 a los 8 y 23 a los 12, y así sin tope.',
+  },
+  {
+    q: '¿Los domingos y los feriados cuentan como días de licencia?',
+    a: 'No: se saltean los feriados y los domingos, y los sábados sí se cuentan. Las preguntas frecuentes del MTSS lo dicen así; su página «Régimen de licencia» y el artículo 1 de la Ley 12.590 sólo nombran los feriados. No se contradicen: el Decreto 497/978 recuerda que la reglamentación de la ley considera feriados a los domingos. Un convenio colectivo aprobado puede hacer que los feriados se cuenten.',
   },
   {
     q: 'Entré este año, ¿cuánta licencia genero?',

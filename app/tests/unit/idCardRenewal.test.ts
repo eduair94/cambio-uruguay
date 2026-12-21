@@ -9,9 +9,11 @@ import {
   ID_CARD_RENEWAL_RELATED,
   ID_CARD_RENEWAL_SOURCES,
   ID_CARD_RENEWAL_UNPUBLISHED,
+  MONTEVIDEO_OFFICES,
   PICKUP_SENTENCE,
   RENEWAL_CASES,
   RENEWAL_STEPS,
+  RINCON_DISCREPANCY,
   VALIDITY_BANDS,
 } from '../../utils/idCardRenewal'
 
@@ -106,5 +108,19 @@ describe('idCardRenewal', () => {
       ...RENEWAL_CASES.flatMap(c => (c.related ?? []).map(r => r.to)),
     ]
     for (const to of links) expect(pageExists(to), to).toBe(true)
+  })
+
+  it('el aviso de la sede de Rincón muestra las dos versiones oficiales y cuál está en la tabla', () => {
+    const office = MONTEVIDEO_OFFICES.find(o => o.id === RINCON_DISCREPANCY.officeId)
+    expect(office).toBeDefined()
+    expect(RINCON_DISCREPANCY.versions).toHaveLength(2)
+    for (const v of RINCON_DISCREPANCY.versions) expect(v.url).toMatch(OFFICIAL)
+    const [list, home] = RINCON_DISCREPANCY.versions
+    expect(list!.url).not.toBe(home!.url)
+    expect(list!.says).not.toBe(home!.says)
+    // La tabla sigue a la lista de oficinas: si una cambia, el aviso tiene que cambiar con ella.
+    expect(list!.says).toContain(office!.address)
+    expect(list!.says.toLowerCase()).toContain(office!.hours.toLowerCase())
+    expect(home!.says).not.toContain(office!.address)
   })
 })
