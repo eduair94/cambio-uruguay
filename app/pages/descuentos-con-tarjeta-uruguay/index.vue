@@ -1356,6 +1356,7 @@ import { departmentOfPoint } from '~/utils/alertDepartments'
 import {
   matchesSearch,
   offerSearchTerms,
+  searchDays,
   searchHaystack,
   searchTokens,
   type SearchHaystack,
@@ -2522,6 +2523,10 @@ const beforeCategory = computed<EnrichedItem[]>(() => {
       return !!hay && matchesSearch(hay, tokens)
     })
   }
+  // «sábado», «finde»: lo que aplica ese día, con los días del beneficio (como «Hoy»).
+  const days = searchDays(tokens)
+  if (days.length)
+    list = list.filter(it => it.banks.some(b => days.some(day => appliesOnDay(b, day))))
   if (onlyToday.value) list = list.filter(appliesToday)
   if (onlyFavorites.value) list = list.filter(it => favoritesStore.has(it.locationId))
   if (onlyTopRated.value) list = list.filter(it => (it.rating || 0) >= TOP_RATED_MIN)
