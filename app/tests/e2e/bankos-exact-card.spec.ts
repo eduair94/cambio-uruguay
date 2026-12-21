@@ -325,7 +325,7 @@ for (const theme of ['light', 'dark'] as const) {
   })
 }
 
-test('the guide stays while the first card is ticked, so the page does not jump', async ({
+test('ticking the first card does not make the page jump', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -358,10 +358,10 @@ test('the guide stays while the first card is ticked, so the page does not jump'
     return Math.abs(el.getBoundingClientRect().top - top)
   })
   await expect(choice).toHaveAttribute('aria-pressed', 'true')
-  // La guía estaba atada a «no hay tarjetas» y el primer clic la borraba por encima del dedo.
-  await expect(guide).toBeVisible()
+  // La guía iba arriba del selector y el primer clic la borraba por encima del dedo. Desde el
+  // 21/12/2026 va debajo: se va con la primera tarjeta, le deja el lugar a los comercios y el
+  // botón tocado no se mueve.
   expect(moved).toBeLessThan(2)
-  // Se va cuando la persona sale del selector a ver los comercios.
-  await page.getByRole('button', { name: /^Ver \d+ comercio/ }).click()
   await expect(guide).toHaveCount(0)
+  await expect(page.locator('.comercios-lista .v-list-item').first()).toBeVisible()
 })
