@@ -257,3 +257,24 @@ export function alertMessage(brands: NearbyBrand[]): { title: string; body: stri
     : `${verdictFor(first)}.`
   return { title, body }
 }
+
+/**
+ * Lo que dice el interruptor «Avisame mientras camino» prendido. Prometía «te aviso» y «la pantalla
+ * queda encendida» aunque el navegador negara las notificaciones o el bloqueo de pantalla: quien
+ * cambiaba de app esperando el aviso no lo recibía nunca (21/12/2026). Sin permiso el aviso sale
+ * igual, pero sólo con la página a la vista (cartel y vibración), y eso se dice.
+ */
+export function watchStatusText(input: {
+  radius: number
+  screenKept: boolean
+  systemNotify: boolean
+}): string {
+  const head = `Prendido: cuando pases a ${input.radius} m de un comercio con descuento hoy, te aviso.`
+  const screen = input.screenKept
+    ? ' La pantalla queda encendida y se apaga solo en 45 minutos.'
+    : ' Se apaga solo en 45 minutos.'
+  const notify = input.systemNotify
+    ? ''
+    : ' Sin permiso para notificaciones, el aviso sale sólo con esta página a la vista.'
+  return head + screen + notify
+}
