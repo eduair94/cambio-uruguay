@@ -757,6 +757,19 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // /repuestos-de-autos-uruguay: piezas usadas y nuevas de Autopartes Gil, Grupo Aler, Diego
+      // Radiadores y Mercado Libre, más los autos que se venden por partes (docs/app/REPUESTOS.md). A las
+      // :11 por el puente :9656, el mismo hueco que currency-autos-parts (02/18/22) y currency-productos-vida
+      // (00/04/16/20), a una hora que ninguno usa. Mercado Libre corta a los 9 min; las demás fuentes no pasan
+      // por el puente y siguen: ~25 min, y ~80 la primera vez, que recorre Autopartes Gil entero.
+      name: "currency-repuestos",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_repuestos.js",
+      cron_restart: "11 6 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Weekly Uruguay OSM extract; services remain a local indexed snapshot between runs.
       name: "currency-property-services",
       autorestart: false,
