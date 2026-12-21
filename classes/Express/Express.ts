@@ -187,6 +187,27 @@ class Express {
     });
   }
 
+  /**
+   * Last in the chain, after every route: what no route answered gets JSON like the rest of the API.
+   * Until 21/12/2026 (break-it) any unknown path, `/exchanges/brou/%2e%2e` included, answered with
+   * Express's HTML page «Cannot GET /…», and a malformed JSON body with its HTML stack page: an
+   * integrator parsing JSON got a parse error instead of a status that says what to fix.
+   */
+  public finish(): void {
+    this.app.use((req: Request, res: Response) => {
+      res.status(404).json({ error: "Not found", path: req.path });
+    });
+    this.app.use((err: any, req: Request, res: Response, next: (e?: unknown) => void) => {
+      if (res.headersSent) return next(err);
+      const status = Number(err?.status ?? err?.statusCode);
+      if (Number.isInteger(status) && status >= 400 && status < 500) {
+        return res.status(status).json({ error: err?.expose && err?.message ? err.message : "Bad request" });
+      }
+      console.error("API Error:", err?.message || err);
+      return res.status(500).json({ error: "Internal server error", timestamp: new Date().toISOString() });
+    });
+  }
+
   async start() {
     const server = http.createServer(this.app);
     server.listen(this.port, () => {
