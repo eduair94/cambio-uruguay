@@ -382,4 +382,13 @@ describe('la plantilla del índice', () => {
     expect(src).not.toContain('También con débito')
     expect(src).not.toContain('también con débito')
   })
+
+  it('la lista vacía dice cuántos quedan sin cada filtro, contados con los mismos filtros', () => {
+    // Una sola definición de los filtros: la lista y el «sin este filtro» no se pueden desparejar.
+    expect(src).toContain('function applyHubFilters(')
+    expect(src).toMatch(/beforeCategory = computed[\s\S]{0,120}applyHubFilters\(/)
+    expect(src).toMatch(
+      /item\.count = applyHubFilters\(enriched\.value, new Set\(\[item\.key\]\)\)/
+    )
+  })
 })
