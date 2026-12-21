@@ -141,7 +141,7 @@
             </template>
           </DataTableTools>
           <p class="foreign-text cu-links text-body-2 text-medium-emphasis mt-3 mb-0">
-            Lista leída de <a v-bind="outLink('https://tengui.app', false)">Tengui</a
+            Lista leída de <a v-bind="outLink('https://tengui.app', false)" translate="no">Tengui</a
             ><template v-if="readOn"> el {{ readOn }}</template
             >. El programa y las bases, leídos en el sitio del banco el {{ programCheckedOn }}. El
             descuento lo aplica el banco emisor: si algo no coincide, vale lo que publique.

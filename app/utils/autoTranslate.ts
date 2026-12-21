@@ -183,7 +183,23 @@ export function translateSegment(
   // them since 2026-11-08 (`bracketsKept` in scripts/i18n/lib/machine-translate.mjs); this check
   // also covers the ~1.000 rows it had already stored, from the first render after a deploy.
   if (addsBrackets(stored, key.template)) return null
-  return fillTemplate(stored, key.numbers)
+  const filled = fillTemplate(stored, key.numbers)
+  return filled === null ? null : keepLeadingPunctuation(normalized, filled)
+}
+
+/**
+ * A text node that starts with punctuation is the rest of a sentence cut by an element: "…las
+ * apps <a>Bankos</a> y <a>Tengui</a>; podés agregar…" leaves "; podés agregar…" as its own
+ * segment. Google drops that leading mark ("Você pode adicionar…") and the page read
+ * "TenguiVocê pode" (/pt/descuentos-con-tarjeta-uruguay, 2026-12-21). The mark the Spanish
+ * starts with is put back, with the space after it, when the translation lost it.
+ */
+export function keepLeadingPunctuation(source: string, translated: string): string {
+  const lead = /^[;:,.)\]»”’]+\s*/.exec(source)?.[0]
+  if (!lead) return translated
+  const mark = lead.trim()
+  if (translated.startsWith(mark)) return translated
+  return lead + translated.trimStart()
 }
 
 /** Whether `text` has more `[` or `]` than `source`. Same rule as the job's `bracketsKept`. */
@@ -409,8 +425,9 @@ export function translateHtml(
     if (stored === undefined) continue
     // Same rule as translateSegment: an invented "[link missing]" stays in Spanish.
     if (addsBrackets(stored, key.template)) continue
-    const filled = fillTemplate(stored, key.numbers)
-    if (filled === null) continue
+    const raw = fillTemplate(stored, key.numbers)
+    if (raw === null) continue
+    const filled = keepLeadingPunctuation(normalized, raw)
     used[key.hash] = stored
     translatedChars += normalized.length
     const lead = piece.attribute ? '' : (/^\s*/.exec(piece.text)?.[0] ?? '')
