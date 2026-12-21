@@ -303,18 +303,21 @@ const MAP_TEXT = {
     wheelHint: 'Usá Ctrl + rueda para acercar el mapa',
     fullscreen: 'Ver el mapa en pantalla completa',
     exitFullscreen: 'Salir de pantalla completa',
+    group: 'lugares: acercá el mapa para verlos',
   },
   en: {
     touchHint: 'Use two fingers to move the map',
     wheelHint: 'Use Ctrl + scroll to zoom the map',
     fullscreen: 'View the map full screen',
     exitFullscreen: 'Exit full screen',
+    group: 'places: zoom in to see them',
   },
   pt: {
     touchHint: 'Use dois dedos para mover o mapa',
     wheelHint: 'Use Ctrl + roda para aproximar o mapa',
     fullscreen: 'Ver o mapa em tela cheia',
     exitFullscreen: 'Sair da tela cheia',
+    group: 'lugares: aproxime o mapa para vê-los',
   },
 } as const
 const { locale } = useI18n()
@@ -579,7 +582,7 @@ async function init() {
   cluster = (L as any).markerClusterGroup({
     chunkedLoading: true,
     maxClusterRadius: props.clusterRadius,
-    ...(props.clusterTone === 'brand' ? { iconCreateFunction: brandClusterIcon } : {}),
+    iconCreateFunction: props.clusterTone === 'brand' ? brandClusterIcon : defaultClusterIcon,
   })
   map.addLayer(cluster)
   if (props.zoomPosition !== 'topleft') map.zoomControl?.setPosition(props.zoomPosition)
@@ -729,6 +732,23 @@ const groupCount = computed(
  * One tone for every group, sized in three steps by how many it holds; the number is the datum.
  * Sizes start at 44px: the default groups measured 40px, under the touch target.
  */
+/**
+ * What a group says to whoever cannot see the map. The group is a keyboard button named by its
+ * content, and the content was a bare number: a screen reader said «9, botón».
+ */
+function groupName(): string {
+  return `<span class="d-sr-only"> ${text.value.group}</span>`
+}
+/** The library's own group (same classes, markup and size), plus its name. */
+function defaultClusterIcon(group: { getChildCount: () => number }) {
+  const count = group.getChildCount()
+  const step = count < 10 ? 'small' : count < 100 ? 'medium' : 'large'
+  return L.divIcon({
+    className: `marker-cluster marker-cluster-${step}`,
+    html: `<div><span>${count}</span></div>${groupName()}`,
+    iconSize: [40, 40],
+  })
+}
 function brandClusterIcon(group: { getChildCount: () => number }) {
   const count = group.getChildCount()
   const step = count < 10 ? 'sm' : count < 100 ? 'md' : 'lg'
@@ -737,7 +757,7 @@ function brandClusterIcon(group: { getChildCount: () => number }) {
     // `marker-cluster` is the class every group carries, whatever its tone: page code and tests
     // find a group by it. Without its size class the library's rainbow does not apply.
     className: 'marker-cluster map-group-anchor',
-    html: `<span class="map-group map-group--${step}"><span>${groupCount.value.format(count)}</span></span>`,
+    html: `<span class="map-group map-group--${step}"><span>${groupCount.value.format(count)}</span></span>${groupName()}`,
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
   })
