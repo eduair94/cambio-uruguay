@@ -451,6 +451,18 @@ const productKind = (kind: string | null | undefined): 'credit' | 'debit' | null
 const SAYS_CREDIT = /\bcr[eé]dito\b/i
 const SAYS_DEBIT = /\bd[eé]bito\b/i
 
+/**
+ * El nombre de un producto como lo lee quien mira su tarjeta de débito. Itaú tiene una «Visa
+ * Infinite» y una «Volar» de crédito y otras dos de DÉBITO con el mismo nombre en la fuente, y la
+ * vista de Itaú débito decía «25% con Visa Infinite»: se lee como crédito (21/12/2026). El débito
+ * lo dice; el crédito, que es lo que se entiende por defecto, queda como está. Un emisor con un
+ * solo medio de pago (`kind` null) no necesita la aclaración.
+ */
+function productLabel(name: string | null | undefined, kind: DiscountOfferKind | null) {
+  if (!name) return null
+  return kind === 'debit' && !SAYS_DEBIT.test(name) ? `${name} débito` : name
+}
+
 /** Lo que el titular y las condiciones dicen EXPLÍCITAMENTE. «Tarjeta» sola no dice nada. */
 export function kindsFromText(texts: readonly string[]): Array<'credit' | 'debit'> {
   const all = texts.join(' \n ')
@@ -555,7 +567,7 @@ export function projectOffer(
       }
       for (const [kind, productIds] of byKind) {
         const names = productIds
-          .map(id => context.products.get(id)?.name)
+          .map(id => productLabel(context.products.get(id)?.name, only ? null : kind))
           .filter((name): name is string => !!name)
         push(kind, productIds, level.pct, [...new Set(names)].join(', ') || offer.cardLabel || '')
       }
@@ -568,7 +580,9 @@ export function projectOffer(
     push(only, [], offer.percentage, label)
     return out
   }
-  const said = kindsFromText([offer.text || '', ...shared.conditions])
+  // La etiqueta de la tarjeta también lo dice («Visa Infinite crédito»): sin ella la oferta quedaba
+  // `unknown` y se listaba también para quien sólo tiene el débito.
+  const said = kindsFromText([offer.text || '', label, ...shared.conditions])
   if (said.length) {
     for (const kind of said) push(kind, [], offer.percentage, label)
     return out

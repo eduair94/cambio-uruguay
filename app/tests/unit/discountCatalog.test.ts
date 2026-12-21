@@ -585,6 +585,40 @@ describe('crédito o débito: se resuelve con datos, no con suposiciones', () =>
     expect(kindsFromText(['Pagando con tu tarjeta'])).toEqual([])
   })
 
+  it('la etiqueta de la tarjeta también dice el tipo («Visa Infinite crédito»)', () => {
+    expect(kinds(plain({ cardLabel: 'Visa Infinite crédito' }))).toEqual(['credit'])
+  })
+
+  it('un producto de débito con nombre de crédito lo aclara en la etiqueta (Itaú «Visa Infinite»)', () => {
+    const products = new Map([
+      ...productMap,
+      [
+        'itau-pb-debito',
+        {
+          id: 'itau-pb-debito',
+          bankId: 'itau',
+          name: 'Visa Infinite',
+          network: 'visa',
+          level: null,
+          kind: 'debito',
+        },
+      ],
+    ])
+    const offers = projectOffer(
+      offer({
+        levels: [{ products: ['itau-infinite', 'itau-pb-debito', 'itau-debito'], pct: 25 }],
+      }),
+      'itau',
+      'b',
+      { products }
+    )
+    expect(offers.map(o => [o.kind, o.cardLabel])).toEqual([
+      ['credit', 'Visa Infinite'],
+      // «Débito Itaú» ya lo dice: no se repite.
+      ['debit', 'Visa Infinite débito, Débito Itaú'],
+    ])
+  })
+
   it('3º el tipo de Bankos para el mismo par', () => {
     expect(kinds(plain(), 'debit')).toEqual(['debit'])
   })
