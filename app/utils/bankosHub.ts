@@ -106,9 +106,8 @@ export interface HubSummary {
     dailyTexts: number
     /**
      * Beneficios (marca × emisor) cuyo texto nombra un día sin que el catálogo les marque días.
-     * El filtro "Hoy" del mapa lee los días marcados y no el texto (appliesOnDay en bankos.ts), así
-     * que a éstos los muestra cualquier día: medido el 2026-11-20, 274, y 156 eran de OCA ("los
-     * viernes" escrito, sin días marcados).
+     * Medido el 2026-11-20, 274, y 156 eran de OCA ("los viernes" escrito, sin días marcados).
+     * Desde el 2026-12-21 el filtro "Hoy" les toma el día del texto (`daysForMatchedKinds`).
      */
     dayOnlyInText: number
   }
@@ -409,7 +408,8 @@ export function buildHubFaq(summary: HubSummary, readLabel: string): FaqItem[] {
   // ── Días ────────────────────────────────────────────────────────────────
   // Nunca "no nombra día" = "vale todos los días": un texto puede callarse el día y el comercio
   // restringirlo igual. Se cuenta lo que los textos dicen, y el filtro "Hoy" se describe por lo
-  // que lee (los días marcados), no por lo que promete.
+  // que lee: los días marcados y, sin ninguno, los que el texto nombra (daysForMatchedKinds).
+  // Hasta el 2026-12-21 esta respuesta decía que leía sólo los marcados, y dejó de ser cierto.
   const big = issuers.filter(i => i.brands > HUB_DAY_MIN_BRANDS)
   if (big.length && totals.offerTexts > 0) {
     const share = (i: HubIssuer) => i.brandsNamingDay / i.brands
@@ -430,8 +430,8 @@ export function buildHubFaq(summary: HubSummary, readLabel: string): FaqItem[] {
       ? ` En ${joinNames(withoutDay)}, ningún texto nombra un día.`
       : ''
     const filter = totals.dayOnlyInText
-      ? ` El filtro "Hoy" del mapa usa los días que el catálogo marca por comercio, y ${verb(totals.dayOnlyInText, 'beneficio nombra', 'beneficios nombran')} un día en su texto sin tenerlo marcado: leé el texto antes de pagar.`
-      : ' El filtro "Hoy" del mapa usa los días que el catálogo marca por comercio; igual leé el texto antes de pagar.'
+      ? ` El filtro "Hoy" del mapa usa los días que el catálogo marca por comercio y, si no marca ninguno, los que el texto nombra con claridad (${verb(totals.dayOnlyInText, 'beneficio dice', 'beneficios dicen')} el día sólo por escrito). Igual leé el texto antes de pagar.`
+      : ' El filtro "Hoy" del mapa usa los días que el catálogo marca por comercio y, si no marca ninguno, los que el texto nombra con claridad; igual leé el texto antes de pagar.'
     items.push({
       id: 'todos-los-dias',
       question: '¿Hay descuentos que valgan todos los días?',

@@ -299,22 +299,24 @@ describe('buildHubFaq', () => {
     }
     const days = buildHubFaq(big, label).find(f => f.id === 'todos-los-dias')!
     expect(days.answer).toBe(
-      'Depende del emisor: el día lo declara el texto de cada beneficio. De los 7 textos de beneficio, según la lectura del 19 de noviembre de 2026, 1 nombra días de la semana. Marcas con un texto que nombra un día, entre los emisores con más de 100: BROU 2 de 101. En Itaú y Club El País, ningún texto nombra un día. El filtro "Hoy" del mapa usa los días que el catálogo marca por comercio, y 1 beneficio nombra un día en su texto sin tenerlo marcado: leé el texto antes de pagar.'
+      'Depende del emisor: el día lo declara el texto de cada beneficio. De los 7 textos de beneficio, según la lectura del 19 de noviembre de 2026, 1 nombra días de la semana. Marcas con un texto que nombra un día, entre los emisores con más de 100: BROU 2 de 101. En Itaú y Club El País, ningún texto nombra un día. El filtro "Hoy" del mapa usa los días que el catálogo marca por comercio y, si no marca ninguno, los que el texto nombra con claridad (1 beneficio dice el día sólo por escrito). Igual leé el texto antes de pagar.'
     )
     const none = buildHubFaq({ ...summary, issuers: [] }, label)
     expect(none).toEqual([])
   })
 
-  it('no promete que el filtro "Hoy" saque un beneficio que dice el día sólo en el texto', () => {
-    // "Los viernes" escrito y ningún día marcado: appliesOnDay lo deja pasar cualquier día, así que
-    // la respuesta no puede decir que el filtro lo saca.
+  it('cuenta los beneficios que dicen el día sólo en el texto y dice que "Hoy" los lee', () => {
+    // "Los viernes" escrito y ningún día marcado: desde el 2026-12-21 el filtro "Hoy" toma el día
+    // del texto (daysForMatchedKinds), y la respuesta tiene que decirlo, no lo contrario.
     const raw: BrandsRawData = JSON.parse(JSON.stringify(RAW))
     raw.bankBrands.itau!.cafe!.creditDescription = '20% los viernes con crédito Itaú'
     const s = buildHubSummary(input(raw))
     const big = { ...s, issuers: s.issuers.map(i => ({ ...i, brands: HUB_DAY_MIN_BRANDS + 1 })) }
     const days = buildHubFaq(big, label).find(f => f.id === 'todos-los-dias')!
     expect(days.answer).not.toMatch(/deja sólo|sólo los que aplican/)
-    expect(days.answer).toContain('2 beneficios nombran un día en su texto sin tenerlo marcado')
+    expect(days.answer).toContain('2 beneficios dicen el día sólo por escrito')
+    expect(days.answer).toContain('si no marca ninguno, los que el texto nombra')
+    expect(days.answer).not.toMatch(/sin tenerlo marcado/)
     expect(days.answer).toContain('Itaú 1 de 101')
     // Y nunca dice que un emisor "vale cualquier día" por callarse el día.
     expect(days.answer).not.toMatch(/cualquier día|todos los días con/)
