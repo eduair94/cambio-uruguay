@@ -19,6 +19,8 @@
 //
 // PURE (sin Vue, sin I/O) para que la ruta del servidor y los tests compartan la aritmética.
 
+import { dayRestrictionLabel } from './bankos'
+
 /** Radios ofrecidos, en metros. El primero es el default. */
 export const NEARBY_RADII = [40, 150, 500] as const
 
@@ -145,13 +147,19 @@ export function nearbyBrands(
  * Devuelve `null` cuando no hay nada que decir todavía; la pantalla decide si eso es "buscando" o
  * "no hay comercios acá".
  */
-export function verdictFor(brand: NearbyBrand | null | undefined): string | null {
+export function verdictFor(brand: NearbyBrand | null | undefined, weekday?: number): string | null {
   if (!brand) return null
   const withBenefit = brand.yours.filter(y => y.credit || y.debit)
   if (withBenefit.length) {
-    const first = withBenefit[0]
+    // Con el día: un beneficio «de viernes a domingo» un lunes no es un «Sí» (21/12/2026).
+    const today =
+      weekday === undefined
+        ? withBenefit
+        : withBenefit.filter(y => !y.days?.length || y.days.includes(weekday))
+    const first = today[0] ?? withBenefit[0]!
     const kind = first.debit ? 'débito' : 'crédito'
-    return `Sí, con tu ${first.bankName} ${kind}`
+    if (today.length) return `Sí, con tu ${first.bankName} ${kind}`
+    return `Hoy no. Con tu ${first.bankName} ${kind}, ${dayRestrictionLabel(first.days)}`
   }
   if (brand.others.length) {
     const names = brand.others.map(o => o.bankName)

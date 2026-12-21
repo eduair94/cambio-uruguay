@@ -8,6 +8,7 @@ import { getKinguiSource } from './kinguiCatalog'
 import {
   BANKOS_BANK_BY_ID,
   BANKOS_CARDS,
+  daysForMatchedKinds,
   type BankosItem,
   type DiscountSourcesState,
 } from '../../utils/bankos'
@@ -566,7 +567,14 @@ export function flattenForCards(
       if (kinds.has('credit') && has('credit')) matched.push('credit')
       if (kinds.has('debit') && has('debit')) matched.push('debit')
       if (!matched.length) continue
-      banks.push({ ...bank, matchedKinds: matched })
+      // Sin días de la fuente, los que nombra el texto de lo que el visitante tiene («los viernes»):
+      // vacío vale «todos los días» y un lunes los contaba como «aplica hoy» (21/12/2026).
+      const textDays = bank.availableDays?.length ? null : daysForMatchedKinds(bank, matched)
+      banks.push({
+        ...bank,
+        matchedKinds: matched,
+        ...(textDays ? { availableDays: textDays, daysFromText: true } : {}),
+      })
     }
     if (banks.length) out.push({ ...item, banks })
   }

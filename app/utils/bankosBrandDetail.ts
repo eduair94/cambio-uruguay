@@ -15,7 +15,7 @@
 //
 // PURE (sin Vue, sin I/O).
 
-import { BANKOS_BANK_BY_ID, BANKOS_CARDS, dayRestrictionLabel } from './bankos'
+import { BANKOS_BANK_BY_ID, BANKOS_CARDS, dayRestrictionLabel, weekdaysNamedIn } from './bankos'
 import { distanceMeters } from './bankosNearby'
 
 /** El beneficio de un emisor sobre una marca, como lo devuelven las rutas de marca y de local. */
@@ -114,6 +114,10 @@ export function issuerRows(offers: readonly BrandIssuerOffer[]): IssuerRow[] {
     for (const kind of ['credit', 'debit'] as const) {
       const text = (offer[kind] ?? '').trim()
       if (!text) continue
+      // Sin días del catálogo, los que nombra ESTE texto: «Todos los días» al lado de «20% con
+      // crédito OCA los viernes» se contradecía en la misma fila (21/12/2026).
+      const textDays = offer.days?.length ? null : weekdaysNamedIn(text)
+      const days = textDays ?? offer.days
       rows.push({
         id: `${offer.bankId}_${kind}`,
         bankId: offer.bankId,
@@ -122,8 +126,8 @@ export function issuerRows(offers: readonly BrandIssuerOffer[]): IssuerRow[] {
         kind,
         kindLabel: issuerKindLabel(offer.bankId, kind),
         text,
-        days: offer.days,
-        daysLabel: daysLabel(offer.days, offer.daysUnconfirmed),
+        days,
+        daysLabel: daysLabel(days, offer.daysUnconfirmed && !textDays),
         bestPct: bestPercent(text),
         cardId: cardIdFor(offer.bankId, kind),
       })

@@ -138,6 +138,17 @@ describe('verdictFor', () => {
       40
     )[0]
 
+  it('un beneficio de otro día no es un «Sí» hoy', () => {
+    const fridayToSunday = { ...bank('brou', 'BROU', ['debit']), availableDays: [5, 6, 7] }
+    const brand = at([fridayToSunday])
+    expect(verdictFor(brand, 1)).toBe(
+      'Hoy no. Con tu BROU débito, solo viernes, sábados y domingos'
+    )
+    expect(verdictFor(brand, 6)).toBe('Sí, con tu BROU débito')
+    // Sin día (el aviso, que ya filtra por hoy), como siempre.
+    expect(verdictFor(brand)).toBe('Sí, con tu BROU débito')
+  })
+
   it('dice que sí y con cuál', () => {
     expect(verdictFor(at([bank('itau', 'Itaú', ['debit'])]))).toBe('Sí, con tu Itaú débito')
     expect(verdictFor(at([bank('itau', 'Itaú', ['credit'])]))).toBe('Sí, con tu Itaú crédito')

@@ -90,6 +90,8 @@ export interface BankosDiscountBank {
   kindUnconfirmed?: boolean
   /** La fuente no dice qué días rige: `availableDays` null no afirma «todos los días». */
   daysUnconfirmed?: boolean
+  /** `availableDays` sale del texto del beneficio («los viernes»): la fuente no los traía. */
+  daysFromText?: boolean
 }
 export interface BankosItem {
   locationId: string
@@ -152,6 +154,86 @@ export function appliesOnDay(
   const days = bank.availableDays
   if (!days || !days.length) return true
   return days.includes(day)
+}
+
+const TEXT_DAY: Readonly<Record<string, number>> = {
+  lunes: 1,
+  martes: 2,
+  miercoles: 3,
+  jueves: 4,
+  viernes: 5,
+  sabado: 6,
+  sabados: 6,
+  domingo: 7,
+  domingos: 7,
+}
+const DAY_ALT = 'lunes|martes|miercoles|jueves|viernes|sabados?|domingos?'
+const DAY_RANGE_RE = new RegExp(`\\b(${DAY_ALT})\\s+(?:a|al)\\s+(${DAY_ALT})\\b`, 'g')
+const DAY_WORD_RE = new RegExp(`\\b(${DAY_ALT})\\b`, 'g')
+/** Lo que vuelve ambigua la lista de días: todos los días, excepciones, una fecha. */
+const DAY_ABSTAIN_RE = new RegExp(
+  [
+    '\\btodos los dias\\b',
+    '\\bcualquier dia\\b',
+    '\\b(?:resto|demas|otros) (?:de )?(?:los )?dias\\b',
+    '\\b(?:excepto|salvo|menos|no valido|no aplica|no incluye)\\b',
+    // «domingo 15 de marzo» es una fecha; «viernes 20%» y «lunes 2x1» no.
+    `\\b(?:${DAY_ALT})\\s+\\d{1,2}(?!\\d|\\s*%|x)`,
+  ].join('|')
+)
+
+/**
+ * Los días que el TEXTO de un beneficio nombra como restricción, o null si no nombra ninguno o
+ * si no se puede afirmar. Bankos deja `availableDays` vacío en ~600 de 8.595 filas cuyo texto
+ * dice «los viernes» o «de viernes a domingo» (medido el 21/12/2026), y vacío vale «todos los
+ * días»: un lunes, «Hoy» y «aplican hoy» las contaban, y «¿Tengo descuento acá?» decía «Sí».
+ * Precisión sobre recall: «todos los días», una excepción o un día seguido de una fecha
+ * («domingo 15») devuelven null.
+ */
+export function weekdaysNamedIn(text: string | null | undefined): number[] | null {
+  if (!text) return null
+  const folded = text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+  if (DAY_ABSTAIN_RE.test(folded)) return null
+  const days = new Set<number>()
+  const rest = folded.replace(DAY_RANGE_RE, (_, from: string, to: string) => {
+    const a = TEXT_DAY[from]!
+    const b = TEXT_DAY[to]!
+    for (let d = a; ; d = (d % 7) + 1) {
+      days.add(d)
+      if (d === b) break
+    }
+    return ' '
+  })
+  for (const m of rest.matchAll(DAY_WORD_RE)) days.add(TEXT_DAY[m[1]!]!)
+  if (/\bfin(?:es)? de semana\b/.test(rest)) {
+    days.add(6)
+    days.add(7)
+  }
+  if (!days.size || days.size === 7) return null
+  return [...days].sort((a, b) => a - b)
+}
+
+/**
+ * Los días de un par para las tarjetas elegidas: los de la fuente, o, si la fuente no los trae,
+ * los que nombra el texto de CADA medio de pago que el visitante tiene. Si uno de esos textos no
+ * nombra días (rige todos), el par rige todos: con crédito todos los días y débito sólo el
+ * viernes, quien tiene las dos tiene descuento hoy.
+ */
+export function daysForMatchedKinds(
+  bank: Pick<BankosDiscountBank, 'availableDays' | 'creditDescription' | 'debitDescription'>,
+  kinds: ReadonlyArray<'credit' | 'debit'>
+): number[] | null {
+  if (bank.availableDays?.length) return bank.availableDays
+  const union = new Set<number>()
+  for (const kind of kinds) {
+    const days = weekdaysNamedIn(kind === 'credit' ? bank.creditDescription : bank.debitDescription)
+    if (!days) return null
+    for (const d of days) union.add(d)
+  }
+  return union.size && union.size < 7 ? [...union].sort((a, b) => a - b) : null
 }
 
 /** "solo miércoles, sábados y domingos" — human label for a day restriction, or '' when daily. */
