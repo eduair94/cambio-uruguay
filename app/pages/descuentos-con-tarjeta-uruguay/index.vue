@@ -1357,6 +1357,7 @@ import {
 import { sourceConflictLabel, sourceConflicts } from '~/utils/bankosSourceConflict'
 import {
   BANKOS_SHARE_QUERY_KEYS,
+  bankosBankIdsFromParam,
   bankosExtrasFromQuery,
   bankosExtrasToQuery,
   bankosFiltersFromQuery,
@@ -1518,10 +1519,12 @@ const selectedSummary = computed(() => {
  * y no tiene sentido que eso prenda también el débito. Si el banco no tiene ese tipo, se cae al
  * banco entero en vez de dejar el mapa vacío.
  */
-function selectBank(bankId: string, type?: BankosCard['type']) {
-  const ofBank = BANKOS_CARDS.filter(c => c.bankId === bankId)
-  const narrowed = type ? ofBank.filter(c => c.type === type) : []
-  const ids = (narrowed.length ? narrowed : ofBank).map(c => c.id)
+function selectBank(bankIds: string | string[], type?: BankosCard['type']) {
+  const ids = (Array.isArray(bankIds) ? bankIds : [bankIds]).flatMap(bankId => {
+    const ofBank = BANKOS_CARDS.filter(c => c.bankId === bankId)
+    const narrowed = type ? ofBank.filter(c => c.type === type) : []
+    return (narrowed.length ? narrowed : ofBank).map(c => c.id)
+  })
   if (!ids.length) return
   const mine = cardsStore.cards
   if (sharedCards.value || !mine.length) writeCards([...selectedCards.value, ...ids])
@@ -1728,8 +1731,8 @@ onMounted(() => {
     }
   }
   sharedZone.value = extras.zone
-  const q = String(initialQuery.banco || '').toLowerCase()
-  if (q && BANKOS_BANKS.some(b => b.id === q)) selectBank(q, bankosTypeFromQuery(initialQuery.tipo))
+  const entryBanks = bankosBankIdsFromParam(initialQuery.banco)
+  if (entryBanks.length) selectBank(entryBanks, bankosTypeFromQuery(initialQuery.tipo))
   // Un tramo sin `banco` (recargar, un enlace compartido): sin las tarjetas de ese emisor la
   // lista mostraría sus marcas como «no son de tus tarjetas».
   else if (tierFilter.value) {

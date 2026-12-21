@@ -11,7 +11,7 @@
  *    (`zona`, redondeada a dos decimales: unos 1.100 m, un barrio y no una casa). Quien lo abre los
  *    lee una vez y la página los saca de la barra.
  */
-import { BANKOS_CARDS, bankosTierFromParam, sanitizeCardIds } from './bankos'
+import { BANKOS_BANKS, BANKOS_CARDS, bankosTierFromParam, sanitizeCardIds } from './bankos'
 import type { GeoBox } from './mapFit'
 
 /** Los parámetros que esta página escribe o consume. `banco`/`tipo` son los enlaces de entrada. */
@@ -102,6 +102,32 @@ export function bankosExtrasFromQuery(query: Record<string, unknown>): BankosSha
         ? sanitizeCardIds(rawCards.split(','))
         : null
   return { cards: cards?.length ? cards : null, zone: zoneFromParam(first(query.zona)) }
+}
+
+/** «Itaú», «club el país», «Mercado-Pago» → «itau», «clubelpais», «mercadopago». */
+function bankKey(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036F]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '')
+}
+
+/**
+ * Los emisores del enlace de entrada `banco`: uno (`?banco=itau`, lo que escriben las fichas del
+ * sitio) o varios separados por coma (`?banco=itau,oca`), por id o por nombre, con o sin tilde.
+ * Hasta el 2026-12-21 sólo se aceptaba un id exacto: `itau,oca` o `itaú` no hacían nada y la
+ * página abría sin decir por qué.
+ */
+export function bankosBankIdsFromParam(value: unknown): string[] {
+  const out: string[] = []
+  for (const part of first(value).split(',')) {
+    const key = bankKey(part)
+    if (!key) continue
+    const bank = BANKOS_BANKS.find(b => b.id === key || bankKey(b.name) === key)
+    if (bank && !out.includes(bank.id)) out.push(bank.id)
+  }
+  return out
 }
 
 /** `tarjetas` y `zona` para el enlace de «Compartir». */
