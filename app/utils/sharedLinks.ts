@@ -1,5 +1,6 @@
 /* eslint-disable no-control-regex -- Public URLs and metadata must reject invisible controls. */
 import { DYNAMIC_ROUTE_KEYS, EXCLUDED_ROUTES, navRoutes, UNLISTED_ROUTES } from './siteNav'
+import { toolSlugs } from './tools'
 
 export const SHARED_LINK_ORIGIN = 'https://cambio-uruguay.com'
 export const SHARED_LINK_MAX_PATH = 4096
@@ -40,6 +41,10 @@ const staticRoutes = new Set([
   ...navRoutes(),
   ...UNLISTED_ROUTES.map(route => route.to),
   ...SHAREABLE_EXCLUDED,
+  // The calculators live in the tools catalog, not in siteNav: until 20/12/2026 none of the 20
+  // `/herramientas/<x>` pages could be shared (no button, and the end-of-page invitation asked
+  // for a link over an empty space).
+  ...toolSlugs().map(slug => `/herramientas/${slug}`),
 ])
 const dynamicRoutes = Object.keys(DYNAMIC_ROUTE_KEYS).map(route => {
   const parts = route.split('/').filter(part => part !== 'index')
@@ -170,7 +175,9 @@ export function normalizeSharePath(input: unknown): string | null {
   const path = pathname.replace(/^\/(?:en|pt|es)(?=\/|$)/, '') || '/'
   if (path === '/s' || path.startsWith('/s/'))
     return isSharedLinkId(path.slice(3)) ? pathname : null
-  if (/(?:^|\/)(?:api|admin|auth|account|login|logout|cuenta|_nuxt|_ipx)(?:\/|$)/i.test(path))
+  // Only at the root: `/emprendimientos-de-instagram-uruguay/cuenta/<handle>` is a public page
+  // about a business, not an account; anything else unknown is refused by the route lists below.
+  if (/^\/(?:api|admin|auth|account|login|logout|cuenta|_nuxt|_ipx)(?:\/|$)/i.test(path))
     return null
   if (privateRoutes.some(route => path === route || path.startsWith(`${route}/`))) return null
   if (!staticRoutes.has(path) && !dynamicRoutes.some(pattern => pattern.test(path))) return null
