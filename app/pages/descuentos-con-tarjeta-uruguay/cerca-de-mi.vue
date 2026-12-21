@@ -176,7 +176,7 @@
           :key="brand.brandId"
           variant="outlined"
           class="mb-3 pa-4"
-          :class="hasBenefit(brand) ? 'verdict-yes' : 'verdict-no'"
+          :class="hasBenefitToday(brand) ? 'verdict-yes' : 'verdict-no'"
         >
           <div class="d-flex align-start justify-space-between ga-3 mb-1">
             <div>
@@ -187,12 +187,14 @@
                 <template v-if="brand.categories.length"> · {{ brand.categories[0] }}</template>
               </div>
             </div>
-            <VIcon :color="hasBenefit(brand) ? 'success' : 'medium-emphasis'" size="28">
-              {{ hasBenefit(brand) ? 'mdi-check-circle' : 'mdi-minus-circle-outline' }}
+            <VIcon :color="hasBenefitToday(brand) ? 'success' : 'medium-emphasis'" size="28">
+              {{ hasBenefitToday(brand) ? 'mdi-check-circle' : 'mdi-minus-circle-outline' }}
             </VIcon>
           </div>
 
-          <div class="text-body-1 font-weight-medium mb-2">{{ verdictFor(brand) }}</div>
+          <div class="text-body-1 font-weight-medium mb-2">
+            {{ verdictFor(brand, isoWeekdayToday()) }}
+          </div>
 
           <div v-for="offer in withBenefit(brand)" :key="offer.bankId" class="text-body-2 mb-1">
             <span class="bank-dot" :style="{ background: offer.color }" aria-hidden="true" />
@@ -249,6 +251,7 @@ import {
   NEARBY_RADII,
   NEARBY_WATCH_MAX_MS,
   alertMessage,
+  benefitToday,
   brandsToAlert,
   distanceLabel,
   markAlerted,
@@ -596,7 +599,8 @@ const visible = computed(() => {
 })
 
 const withBenefit = (brand: NearbyBrand) => brand.yours.filter(y => y.credit || y.debit)
-const hasBenefit = (brand: NearbyBrand) => withBenefit(brand).length > 0
+/** El tilde verde es «hoy sí»: un beneficio de otro día no se marca como respuesta. */
+const hasBenefitToday = (brand: NearbyBrand) => benefitToday(brand, isoWeekdayToday())
 const dayLabel = (days: number[] | null) => dayRestrictionLabel(days)
 </script>
 
