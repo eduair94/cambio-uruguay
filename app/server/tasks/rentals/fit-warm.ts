@@ -1,4 +1,5 @@
 import { warmRentalFitCatalogue } from '../../utils/rentalFit'
+import { workerInstanceIndex, workerStaggerMs } from '../../utils/workerInstance'
 
 // Mantiene armado el catálogo del ranking por hogar (/alquiler-ideal-uruguay, POST /api/rentals/fit,
 // rank_rentals_for_household del MCP): rearmarlo tarda 50–60 s en producción (medido 2026-10-09), y
@@ -14,10 +15,11 @@ export default defineTask({
   async run() {
     // La .env local apunta a la base de producción: en dev no se carga nada por adelantado.
     if (import.meta.dev || process.env.NODE_ENV === 'test') return { result: { status: 'skipped' } }
-    // Both workers fire on the same minute. A reload is ~17 s of CPU on the event loop and the
-    // catalogue's memory: never both at once (on 2026-10-10 they reloaded, and died, together).
-    const instance = Number(process.env.NODE_APP_INSTANCE ?? 0) % 2
-    if (instance) await new Promise(resolve => setTimeout(resolve, 150_000))
+    // Every worker fires on the same minute. A reload is ~17 s of CPU on the event loop and the
+    // catalogue's memory: never two at once (on 2026-10-10 two reloaded, and died, together). One
+    // worker every 75 s inside the 5-minute tick: 0, 75, 150 and 225 s with four workers.
+    const delay = workerStaggerMs(workerInstanceIndex(), 75_000, 300_000)
+    if (delay) await new Promise(resolve => setTimeout(resolve, delay))
     try {
       const result = await warmRentalFitCatalogue()
       if (result.status === 'warm') console.info('[rental-fit] warm', result)

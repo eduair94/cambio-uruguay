@@ -22,6 +22,7 @@
  */
 import { normalizeRentalDirectoryParts } from '../../utils/rentalDirectoryParts'
 import { normalizeRentalQuery, rentalQueryToParams } from '../../utils/rentals'
+import { workerInstanceIndex } from './workerInstance'
 
 /**
  * La clave del memo de /api/rentals: una por consulta NORMALIZADA, nunca por la cadena cruda.
@@ -92,8 +93,7 @@ export function rentalDirectoryBootWarmDelay(options: {
 }): number | null {
   const { dev, prerender, env } = options
   if (dev || prerender || env.NODE_ENV === 'test' || env.CU_DEPLOY_PREFLIGHT) return null
-  const instance = Number(env.NODE_APP_INSTANCE ?? 0)
-  return 5_000 + (Number.isInteger(instance) && instance > 0 ? instance : 0) * 25_000
+  return 5_000 + workerInstanceIndex(env) * 25_000
 }
 
 export interface RentalDirectoryWarmReport {
