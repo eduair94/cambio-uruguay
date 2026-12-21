@@ -10,6 +10,7 @@ import { CarOpportunitySnapshotModel } from "../models/CarOpportunitySnapshot";
 import { CarReportSnapshotModel } from "../models/CarReportSnapshot";
 import { CarAdvisorSnapshotModel } from "../models/CarAdvisorSnapshot";
 import { CarPartsPriceModel } from "../models/CarPartsPrice";
+import { CarPartsReportModel } from "../models/CarPartsReport";
 import { CarRiskSnapshotModel } from "../models/CarRiskSnapshot";
 import type { CarPhotoVerdict } from "./llm/vision";
 import type { CarContactRecord } from "./contacts/build";
@@ -26,7 +27,7 @@ import type { SaleSpeedObservation } from "./saleSpeed";
 import type { CarPartsRecord } from "./repuestos";
 import type { NcapTest } from "./ncap";
 import type {
-  PublicCarAdvisorSnapshot, PublicCarCatalogMeta, PublicCarListing, PublicCarMarketSnapshot, PublicCarOpportunitySnapshot, PublicCarReportSnapshot, PublicCarRiskSnapshot,
+  PublicCarAdvisorSnapshot, PublicCarCatalogMeta, PublicCarListing, PublicCarMarketSnapshot, PublicCarOpportunitySnapshot, PublicCarPartsReport, PublicCarReportSnapshot, PublicCarRiskSnapshot,
 } from "./publicTypes";
 import type { FbCard, FbItem, FbStoredCard } from "./sources/facebook";
 import type { CarDetail, CarHarvestResult, CarModelVocabulary, CarPricePoint, CarSellerType, CarSource, CarSourceResult, RawCarListing, StoredCar } from "./types";
@@ -832,6 +833,27 @@ const partsCollection = () => appConnection().collection(CarPartsPriceModel.coll
 export async function loadCarPartsRecords(): Promise<CarPartsRecord[]> {
   await nativeReady();
   return (await partsCollection().find({}, { projection: { _id: 0 } }).toArray()) as unknown as CarPartsRecord[];
+}
+
+/**
+ * Los informes públicos de repuestos (APP DB `carpartsreports`, un documento por modelo, lo lee la ficha).
+ * Borra los modelos que ya no se califican, salvo que la lista nueva haya caído más de 40 % contra la
+ * guardada: una corrida flaca (relevamiento a medias) no vacía la ficha de los modelos que no leyó.
+ */
+export async function saveCarPartsReports(reports: readonly PublicCarPartsReport[]): Promise<{ written: number; removed: number }> {
+  if (!reports.length) return { written: 0, removed: 0 };
+  await nativeReady();
+  const collection = appConnection().collection(CarPartsReportModel.collection.name);
+  await collection.createIndex({ marketSlug: 1 }, { unique: true });
+  const stored = await collection.countDocuments({});
+  for (let index = 0; index < reports.length; index += CHUNK) {
+    await collection.bulkWrite(reports.slice(index, index + CHUNK).map(report => ({
+      replaceOne: { filter: { marketSlug: report.marketSlug }, replacement: { ...report }, upsert: true },
+    })), { ordered: false });
+  }
+  if (reports.length < stored * 0.6) return { written: reports.length, removed: 0 };
+  const removed = await collection.deleteMany({ marketSlug: { $nin: reports.map(report => report.marketSlug) } });
+  return { written: reports.length, removed: removed.deletedCount ?? 0 };
 }
 
 export async function saveCarPartsRecords(records: readonly CarPartsRecord[]): Promise<void> {

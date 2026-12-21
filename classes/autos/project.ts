@@ -6,7 +6,7 @@ import { safeSourcePermalink, safeSourcePicture } from "./sources/registry";
 import { risksOf, type CarRiskItem } from "./riskAnalyze";
 import { carSpecsOf } from "./specs";
 import type {
-  PublicCarCatalogMeta, PublicCarComparable, PublicCarDealerOffer, PublicCarListing, PublicCarOpportunityItem, PublicCarSaleSpeed, PublicCarOpportunitySnapshot,
+  PublicCarCatalogMeta, PublicCarComparable, PublicCarDealerOffer, PublicCarListing, PublicCarOpportunityItem, PublicCarPartsGrade, PublicCarSaleSpeed, PublicCarOpportunitySnapshot,
   PublicCarOwnership, PublicCarPhotoInspection, PublicCarRiskCategoryStat, PublicCarRiskItem, PublicCarRiskSnapshot, PublicCarRiskStats, PublicCarSourceCoverage,
 } from "./publicTypes";
 import type { CarListing } from "./types";
@@ -55,6 +55,7 @@ function photoInspectionOf(listing: CarListing): PublicCarPhotoInspection | null
 export function publicCarListing(
   listing: CarListing, opportunity: PublicCarListing["opportunity"], hasContact = false, ownership: PublicCarOwnership | null = null,
   dealerOffer: PublicCarDealerOffer | null = null, saleSpeed: PublicCarSaleSpeed | null = null,
+  parts: PublicCarPartsGrade | null = null,
 ): PublicCarListing | null {
   if (!safeSourcePermalink(listing.source, listing.permalink)) return null;
   return {
@@ -113,6 +114,7 @@ export function publicCarListing(
     hasContact,
     dealerOffer,
     saleSpeed,
+    parts,
     photoInspection: photoInspectionOf(listing),
   };
 }
@@ -131,6 +133,8 @@ export interface CatalogContext {
   dealerOfferOf?: DealerOfferOf;
   /** Velocidad de venta estimada (./saleSpeed.ts); sin ella el catálogo sale sin el dato. */
   saleSpeedOf?: (listing: CarListing) => PublicCarSaleSpeed | null;
+  /** Repuestos de su modelo y año (./repuestosGrade.ts); sin ella el catálogo sale sin el dato. */
+  partsOf?: (listing: CarListing) => PublicCarPartsGrade | null;
   now: Date;
   generatedAt: string;
   usdUyu: number;
@@ -149,7 +153,7 @@ export function buildCarCatalog(listings: readonly CarListing[], analysis: CarAn
     .filter(listing => Date.parse(listing.lastSeen) >= cutoff)
     .map(listing => publicCarListing(
       listing, badges.get(listing.key) ?? null, !!context.contactKeys?.has(listing.key), context.ownershipOf?.(listing) ?? null,
-      context.dealerOfferOf?.(listing) ?? null, context.saleSpeedOf?.(listing) ?? null,
+      context.dealerOfferOf?.(listing) ?? null, context.saleSpeedOf?.(listing) ?? null, context.partsOf?.(listing) ?? null,
     ))
     .filter((row): row is PublicCarListing => !!row)
     .sort((a, b) => a.key.localeCompare(b.key));

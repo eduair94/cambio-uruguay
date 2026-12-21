@@ -27,7 +27,7 @@ describe("publicCarListing", () => {
     expect(Object.keys(row).sort()).toEqual([
       "body", "brand", "brandSlug", "color", "currency", "currencyInferred", "dealerName", "dealerOffer", "department", "dimensions", "doors", "engine", "firstSeen",
       "flags", "fuel", "fuelEconomy", "hasContact",
-      "key", "km", "lastSeen", "listedPrice", "marketSlug", "model", "modelFacts", "modelSlug", "neighborhood", "opportunity", "ownership", "permalink", "photoInspection", "picture",
+      "key", "km", "lastSeen", "listedPrice", "marketSlug", "model", "modelFacts", "modelSlug", "neighborhood", "opportunity", "ownership", "parts", "permalink", "photoInspection", "picture",
       "pictureCount", "pictures", "price", "priceConverted", "priceDrop", "priceUsd", "reference", "risks", "safety", "saleSpeed", "sellerType", "size", "source",
       "sourceName", "specs",
       "title", "transmission", "trim", "year",
@@ -119,6 +119,16 @@ describe("snapshots", () => {
     expect(meta).toMatchObject({ key: "uy-cars", freshDays: 4, sourceCoverage: "partial", listings: 11, opportunities: 1,
       models: [{ slug: "peugeot-208", brand: "Peugeot", model: "208", listings: 11 }] });
     expect(listings.every(row => row.hasContact === false)).toBe(true);
+  });
+  it("carries the spare-parts grade of the advert's model and year, null without one", () => {
+    const grade = { ease: "facil" as const, cost: "promedio" as const, easeRank: 0.9, costIndex: 1, hitUyu: 25_000, readAt: NOW.toISOString() };
+    const context = { now: NOW, generatedAt: NOW.toISOString(), usdUyu: 40.2, lastFullReadAt: null, lastReadAt: null, reportedTotal: null, sources: [] };
+    const { listings } = buildCarCatalog([car(), ...peers], analysis(car(), peers), {
+      ...context, partsOf: listing => (listing.key === "ml-MLU1" ? grade : null),
+    });
+    expect(listings.find(row => row.key === "ml-MLU1")!.parts).toEqual(grade);
+    expect(listings.find(row => row.key === "ml-MLU10")!.parts).toBeNull();
+    expect(buildCarCatalog([car()], analysis(car(), peers), context).listings[0]!.parts).toBeNull();
   });
   it("flags the adverts that have a phone, and carries nothing else about it", () => {
     const { listings } = buildCarCatalog([car(), ...peers], analysis(car(), peers), {

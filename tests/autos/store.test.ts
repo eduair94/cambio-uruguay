@@ -39,7 +39,7 @@ vi.mock("../../classes/appdb", () => ({
 
 import {
   collapseRefusal, harvestMetaRecord, mergeVocabularies, mlContactStillPending, loadMlContactTargets, sameMlCar, nextPriceHistory, publishCarCatalog, publishCarContacts, publishCarMarkets,
-  saveCarHarvest, saveRefusal, saveSourceHarvest, sourceMetaRecord, sweepUpdate,
+  saveCarHarvest, saveCarPartsReports, saveRefusal, saveSourceHarvest, sourceMetaRecord, sweepUpdate,
 } from "../../classes/autos/store";
 import { CarHarvestMetaModel } from "../../classes/models/CarHarvestMeta";
 import type { CarDetail, CarHarvestResult, CarSourceResult, RawCarListing } from "../../classes/autos/types";
@@ -262,5 +262,35 @@ describe("publishCarContacts", () => {
     expect(await publishCarContacts([], "2026-09-21T00:00:00.000Z")).toEqual({ written: 0, removed: 7 });
     expect(collection.bulkWrite).not.toHaveBeenCalled();
     expect(collection.deleteMany).toHaveBeenCalledWith({ key: { $nin: [] } });
+  });
+});
+
+describe("saveCarPartsReports", () => {
+  const report = (marketSlug: string) => ({ marketSlug, brand: "Chevrolet", model: marketSlug, readAt: "2026-12-21T02:11:00.000Z", years: [] });
+  const reportsCollection = (stored: number) => ({
+    ...fakeCollection(), countDocuments: vi.fn(async () => stored), deleteMany: vi.fn(async () => ({ deletedCount: 1 })),
+  });
+
+  it("upserts one report per model and removes the models that are no longer graded", async () => {
+    const collection = reportsCollection(3);
+    collections.set("carpartsreports", collection);
+    expect(await saveCarPartsReports([report("a"), report("b")])).toEqual({ written: 2, removed: 1 });
+    expect(collection.writes.map(write => write.replaceOne.filter)).toEqual([{ marketSlug: "a" }, { marketSlug: "b" }]);
+    expect(collection.deleteMany).toHaveBeenCalledWith({ marketSlug: { $nin: ["a", "b"] } });
+  });
+
+  it("a list that fell more than 40 % against the stored one only upserts", async () => {
+    const collection = reportsCollection(10);
+    collections.set("carpartsreports", collection);
+    expect(await saveCarPartsReports(["a", "b", "c", "d", "e"].map(report))).toEqual({ written: 5, removed: 0 });
+    expect(collection.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it("an empty list touches nothing", async () => {
+    const collection = reportsCollection(10);
+    collections.set("carpartsreports", collection);
+    expect(await saveCarPartsReports([])).toEqual({ written: 0, removed: 0 });
+    expect(collection.bulkWrite).not.toHaveBeenCalled();
+    expect(collection.deleteMany).not.toHaveBeenCalled();
   });
 });

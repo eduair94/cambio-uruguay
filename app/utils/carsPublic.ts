@@ -465,6 +465,8 @@ export interface PublicCarListing {
   dealerOffer?: PublicCarDealerOffer | null
   /** Qué tan rápido se van los autos como éste (classes/autos/saleSpeed.ts). Null sin modelo ni marca medidos. */
   saleSpeed?: PublicCarSaleSpeed | null
+  /** Repuestos de su modelo y año (classes/autos/repuestosGrade.ts). Null sin calificación. */
+  parts?: PublicCarPartsGrade | null
   /** Los daños que se ven en las fotos del aviso, cada uno con su foto; sólo la sirve la ficha. */
   photoInspection?: PublicCarPhotoInspection | null
 }
