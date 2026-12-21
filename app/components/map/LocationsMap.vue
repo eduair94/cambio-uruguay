@@ -1387,6 +1387,16 @@ watch(() => props.zoneMinZoom, syncZoneLayer)
   height: 100%;
   z-index: 0;
 }
+/*
+ * The library's groups are pale green, yellow and orange in both themes, but their number inherits
+ * the page's text colour: in the dark theme it was white on yellow (1.7:1). The tiles and the
+ * groups stay light, so the number stays dark.
+ */
+.locations-map :deep(.marker-cluster-small),
+.locations-map :deep(.marker-cluster-medium),
+.locations-map :deep(.marker-cluster-large) {
+  color: rgba(0, 0, 0, 0.87);
+}
 /* Above the app bar and the bottom navigation; below Vuetify dialogs and snackbars. */
 .locations-map-frame--fullscreen {
   position: fixed;

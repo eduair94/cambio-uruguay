@@ -53,4 +53,12 @@ describe('LocationsMap groups', () => {
     expect(body('brandClusterIcon')).toContain('groupName()')
     expect(body('groupName')).toContain('d-sr-only')
   })
+
+  it('the default groups keep a dark number in the dark theme', () => {
+    // Measured 21/12/2026 on /descuentos-con-tarjeta-uruguay: white «29» on the yellow group, 1.7:1.
+    const style = source.slice(source.indexOf('<style scoped>'))
+    const rule = style.slice(style.indexOf(':deep(.marker-cluster-small)'))
+    expect(rule.slice(0, 200)).toContain(':deep(.marker-cluster-large)')
+    expect(rule.slice(0, 200)).toContain('color: rgba(0, 0, 0, 0.87)')
+  })
 })
