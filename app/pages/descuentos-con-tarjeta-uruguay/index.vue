@@ -275,7 +275,11 @@
                 density="compact"
                 variant="outlined"
                 hide-details
-              />
+              >
+                <!-- En el campo, la palabra corta: a 320-390 px «Mejor puntuados» se veía «Mejor …».
+                     El menú sigue con el nombre entero. -->
+                <template #selection="{ item }">{{ item.short }}</template>
+              </v-select>
             </v-col>
             <v-col cols="6" md="3" class="d-flex align-center">
               <v-btn
@@ -532,6 +536,21 @@
             @view-change="onViewChange"
             @fullscreen-change="onFullscreenChange"
           >
+            <!-- Acercar el mapa a donde no hay nada dejaba un mapa vacío y «Lista (0)», y en el
+                 teléfono el «Ver todos» de la lista no se ve (la lista y el mapa se turnan). -->
+            <template #overlay>
+              <div v-if="zoneEmpty" class="zone-empty" role="status">
+                <v-chip
+                  color="surface"
+                  variant="elevated"
+                  prepend-icon="mdi-map-search-outline"
+                  class="text-none"
+                  @click="showAllPlaces"
+                >
+                  Nada en esta parte del mapa · Ver todos ({{ fmt(filtered.length) }})
+                </v-chip>
+              </div>
+            </template>
             <template #fullscreen>
               <v-card class="fs-bar" elevation="8" rounded="lg">
                 <v-btn
@@ -638,7 +657,7 @@
                   size="small"
                   variant="text"
                   class="text-none cu-trail"
-                  @click="zoneView = null"
+                  @click="showAllPlaces"
                 >
                   Ver todos
                 </v-btn>
@@ -650,7 +669,7 @@
                   label="Cargando comercios"
                 />
               </v-card-text>
-              <v-card-text v-else-if="zoneView && filtered.length && !listSource.length">
+              <v-card-text v-else-if="zoneEmpty">
                 Ningún comercio en esta parte del mapa. Alejá el mapa o tocá «Ver todos».
               </v-card-text>
               <!-- Sin resultados: qué filtro los dejó afuera y un botón por cada uno. Era «Ningún
@@ -1948,13 +1967,13 @@ const sortBy = ref<'distance' | 'rating' | 'name' | 'discount' | 'bayes' | 'revi
   'rating'
 )
 const sortItems = [
-  { title: 'Mejor puntuados', value: 'rating' },
-  { title: 'Mayor descuento', value: 'discount' },
-  { title: 'Mejor valorados (con opiniones)', value: 'bayes' },
-  { title: 'Más opiniones', value: 'reviews' },
-  { title: 'Nuevos', value: 'new' },
-  { title: 'Cercanía', value: 'distance' },
-  { title: 'Nombre', value: 'name' },
+  { title: 'Mejor puntuados', short: 'Nota', value: 'rating' },
+  { title: 'Mayor descuento', short: 'Descuento', value: 'discount' },
+  { title: 'Mejor valorados (con opiniones)', short: 'Valorados', value: 'bayes' },
+  { title: 'Más opiniones', short: 'Opiniones', value: 'reviews' },
+  { title: 'Nuevos', short: 'Nuevos', value: 'new' },
+  { title: 'Cercanía', short: 'Cercanía', value: 'distance' },
+  { title: 'Nombre', short: 'Nombre', value: 'name' },
 ]
 /** Rubro chips with their count in the current card selection, biggest first. */
 const CATEGORY_CHIPS_FIRST = 7
@@ -2110,11 +2129,11 @@ async function scrollToPicker() {
  * foco caía al principio de la página y había que recorrerla entera para llegar a las opciones.
  */
 function focusPendingProduct() {
-  const pending = selectedCards.value.find(
+  const missing = selectedCards.value.find(
     id => BANKOS_CARD_PRODUCTS[id] && !cardsStore.products[id]
   )
   const group =
-    (pending && document.querySelector<HTMLElement>(`[data-product-card="${pending}"]`)) ||
+    (missing && document.querySelector<HTMLElement>(`[data-product-card="${missing}"]`)) ||
     document.querySelector<HTMLElement>('.bank-row__product')
   if (!group) return
   if (!fsActive.value) group.scrollIntoView({ block: 'center', behavior: scrollBehavior() })
@@ -2392,6 +2411,15 @@ const filtered = computed<EnrichedItem[]>(() => {
 })
 
 // --- «N lugares en esta zona»: la lista sigue al mapa cuando la persona lo mueve ---
+/** Siguió al mapa hasta donde no queda ninguno de los comercios que pasan los filtros. */
+const zoneEmpty = computed(
+  () => !pending.value && !!zoneView.value && filtered.value.length > 0 && !listSource.value.length
+)
+/** «Ver todos»: la lista Y el mapa (antes la cámara se quedaba en la zona vacía). */
+function showAllPlaces() {
+  zoneView.value = null
+  mapRef.value?.fitAll()
+}
 /** El encuadre que la persona eligió; `null` mientras el mapa está donde lo dejó el encuadre automático. */
 const zoneView = ref<MapView | null>(null)
 function onViewChange(view: MapView) {
@@ -3156,6 +3184,21 @@ useHead(() => ({
   align-items: center;
   gap: 0 12px;
   margin-block-start: 4px;
+}
+/* Sólo del ancho del aviso: el resto de la franja sigue arrastrando el mapa. */
+.zone-empty {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  transform: translateX(-50%);
+}
+.zone-empty .v-chip {
+  max-width: 100%;
+  height: auto;
+  min-height: 36px;
+  white-space: normal;
 }
 .comercio-link {
   display: inline-block;
