@@ -60,8 +60,22 @@
       "ratesSource": "web",
       "ratesUrl": "https://www.cambioiberia.com/",
       "status": "operating",
-      "checkedAt": "2026-12-11",
-      "notes": "Publica su pizarra en la web y el 11/12/2026 coincidía con el mercado del día; el sitio la lee desde ese día (origen `cambio_iberia`)."
+      "checkedAt": "2026-12-21",
+      "notes": "Publica su pizarra en la web y el 11/12/2026 coincidía con el mercado del día; el sitio la lee desde ese día (origen `cambio_iberia`). Su página de sucursales (21/12/2026) lista abiertas las de Las Piedras, La Blanqueada, Canelones, Unión, Artigas y Punta Gorda, que el BCU sigue marcando con avisos de COVID-19.",
+      "pins": {
+        "1": {
+          "lat": -34.9170895,
+          "lng": -56.1578162,
+          "source": "https://www.google.com/maps/place/Cambio+Iberia/@-34.9170895,-56.1578162,17z",
+          "checkedAt": "2026-12-21"
+        },
+        "6": {
+          "lat": -33.5302797,
+          "lng": -58.2176986,
+          "source": "https://www.google.com/maps/place/Cambio+Iberia/@-33.5302797,-58.2176986,17z",
+          "checkedAt": "2026-12-21"
+        }
+      }
     },
     "2492": {
       "brand": "Cambio San José",
@@ -99,6 +113,15 @@
         }
       }
     },
+    "2552": {
+      "brand": "Varlix",
+      "website": "https://www.varlix.com.uy/",
+      "ratesSource": "web",
+      "ratesUrl": "https://www.varlix.com.uy/",
+      "status": "operating",
+      "checkedAt": "2026-12-21",
+      "notes": "Publica su pizarra en la web (origen `varlix`). La sucursal 23 (Melancia Rivera Mall, Sarandí 1700, Rivera) sigue en el BCU con el aviso de cierre preventivo de marzo de 2020; Google Maps la muestra «Cerrado permanentemente» y la web de Varlix ya no la lista (21/12/2026)."
+    },
     "2554": {
       "brand": "Cambio Fagalde",
       "googleMaps": "https://www.google.com/maps/search/Cambio+Fagalde+Paysand%C3%BA",
@@ -122,8 +145,8 @@
       "ratesSource": "web",
       "ratesUrl": "https://www.indumex.com/",
       "status": "operating",
-      "checkedAt": "2026-12-14",
-      "notes": "Su página de sucursales (14/12/2026) dice que la atención presencial de Colonia Shopping está suspendida hasta nuevo aviso y que atiende por WhatsApp y correo; el BCU la lista como «cierre temporal». Google Maps sigue mostrando la ficha, sin horario."
+      "checkedAt": "2026-12-21",
+      "notes": "Su página de sucursales (21/12/2026) sigue diciendo que la atención presencial de Colonia Shopping está suspendida hasta nuevo aviso (WhatsApp y correo). El 21/12/2026 el BCU pasó esa sucursal a la Terminal de Ómnibus de Colonia (locales S3 y S4); Google Maps todavía no muestra un local de Indumex ahí."
     },
     "2564": {
       "brand": "Delta Servicios Financieros",
