@@ -82,3 +82,13 @@ export function buildLocationPlace(input: LocationPlaceInput): LocationPlace {
     })),
   }
 }
+
+/**
+ * La línea bajo el título de la ficha del local: cuántos locales tiene la marca en el mapa. Con uno
+ * solo decía «Uno de el único local de Farmacia Mafelugus…» (21/12/2026).
+ */
+export function brandLocationsLine(brandLocations: number, brandName: string): string {
+  return brandLocations <= 1
+    ? `Es el único local de ${brandName} en el mapa de descuentos con tarjeta.`
+    : `Uno de los ${brandLocations.toLocaleString('es-UY')} locales de ${brandName} en el mapa de descuentos con tarjeta.`
+}

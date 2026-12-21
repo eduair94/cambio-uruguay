@@ -31,11 +31,7 @@
           {{ info.summary }}
         </p>
         <p class="text-body-2 text-medium-emphasis mt-0 mb-0 location-page__prose">
-          Uno de
-          {{
-            detail.brandLocations === 1 ? 'el único local' : `los ${detail.brandLocations} locales`
-          }}
-          de {{ detail.brandName }} en el mapa de descuentos con tarjeta.
+          {{ brandLocationsLine(detail.brandLocations, detail.brandName) }}
           <NuxtLink v-if="brandHref" :to="brandHref" class="cu-link">
             Ver la marca y todos sus locales
           </NuxtLink>
@@ -181,7 +177,11 @@ import BrandDetailIssuerTable from '~/components/bankos/BrandDetailIssuerTable.v
 import BrandDetailHowToDecide from '~/components/bankos/BrandDetailHowToDecide.vue'
 import LocationDetailNearby from '~/components/bankos/LocationDetailNearby.vue'
 import LocationDetailPlace from '~/components/bankos/LocationDetailPlace.vue'
-import { buildLocationPlace, type LocationPlace } from '~/utils/bankosLocationPlace'
+import {
+  brandLocationsLine,
+  buildLocationPlace,
+  type LocationPlace,
+} from '~/utils/bankosLocationPlace'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 interface LocationDetail {
