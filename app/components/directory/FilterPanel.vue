@@ -25,10 +25,15 @@
         <slot />
       </div>
       <footer class="car-panel__footer">
-        <VBtn variant="text" data-testid="car-filters-clear" @click="emit('clear')">
-          {{ clearLabel }}
+        <VBtn
+          :variant="liveColumn ? 'outlined' : 'text'"
+          data-testid="car-filters-clear"
+          @click="emit('clear')"
+        >
+          {{ liveColumn ? liveClearLabel : clearLabel }}
         </VBtn>
-        <VBtn color="primary" type="submit" data-testid="car-filters-apply">
+        <!-- En la columna que aplica sola no hay nada que confirmar (useLiveFilters). -->
+        <VBtn v-if="!liveColumn" color="primary" type="submit" data-testid="car-filters-apply">
           {{ applyLabel }}
         </VBtn>
       </footer>
@@ -61,6 +66,11 @@ const props = withDefaults(
     clearLabel?: string
     /** Reemplaza «Ver N avisos» entero: el plural de otro idioma no sale de `noun`. */
     applyText?: string
+    /**
+     * La columna de escritorio aplica cada cambio sola (`composables/useLiveFilters.ts`), así que
+     * no muestra «Aplicar». El cajón del celular lo conserva siempre: tapa los resultados.
+     */
+    live?: boolean
   }>(),
   {
     open: false,
@@ -71,6 +81,7 @@ const props = withDefaults(
     closeLabel: 'Cerrar filtros',
     clearLabel: 'Limpiar',
     applyText: '',
+    live: false,
   }
 )
 const emit = defineEmits<{
@@ -80,6 +91,11 @@ const emit = defineEmits<{
 }>()
 
 const heading = ref<HTMLElement | null>(null)
+const liveColumn = computed(() => props.live && !props.mobile)
+/** «Limpiar» solo, sin «Aplicar» al lado, no dice qué limpia. */
+const liveClearLabel = computed(() =>
+  props.clearLabel === 'Limpiar' ? 'Limpiar filtros' : props.clearLabel
+)
 const applyLabel = computed(() => {
   if (props.applyText) return props.applyText
   if (!props.mobile) return 'Aplicar'

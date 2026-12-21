@@ -9,26 +9,26 @@
       hide-details
       @update:model-value="value => set('priceMax', value)"
     />
-    <div class="subject-filters__pair">
-      <VTextField
-        :model-value="model.yearMin"
-        label="Año desde"
-        inputmode="numeric"
-        density="comfortable"
-        variant="outlined"
-        hide-details
-        @update:model-value="value => set('yearMin', value)"
-      />
-      <VTextField
-        :model-value="model.kmMax"
-        label="Km máximo"
-        inputmode="numeric"
-        density="comfortable"
-        variant="outlined"
-        hide-details
-        @update:model-value="value => set('kmMax', value)"
-      />
-    </div>
+    <!-- Año y kilómetros a lo ancho: de a dos, a media columna, los rótulos se cortaban en
+         «Año des…» y «Km máx…». -->
+    <VTextField
+      :model-value="model.yearMin"
+      label="Año desde"
+      inputmode="numeric"
+      density="comfortable"
+      variant="outlined"
+      hide-details
+      @update:model-value="value => set('yearMin', value)"
+    />
+    <VTextField
+      :model-value="model.kmMax"
+      label="Km máximo"
+      inputmode="numeric"
+      density="comfortable"
+      variant="outlined"
+      hide-details
+      @update:model-value="value => set('kmMax', value)"
+    />
     <!-- El borrador es todo texto: la lista viaja separada por coma, como en la URL. -->
     <VSelect
       :model-value="model.fuel ? model.fuel.split(',') : []"
@@ -67,12 +67,15 @@
       :model-value="model.l100Max"
       :items="consumptionItems"
       label="Consumo máximo"
-      hint="Del aviso o estimado por modelo"
-      persistent-hint
       density="comfortable"
       variant="outlined"
+      hide-details
       @update:model-value="value => set('l100Max', value)"
-    />
+    >
+      <template #append-inner>
+        <DirectoryFieldHelp label="Consumo máximo" text="Del aviso o estimado por modelo" />
+      </template>
+    </VSelect>
     <VSelect
       :model-value="model.department"
       :items="departmentItems"
@@ -150,10 +153,5 @@ const sellerItems = [
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-.subject-filters__pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
 }
 </style>

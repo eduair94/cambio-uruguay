@@ -1,5 +1,6 @@
 <template>
   <DirectoryFilterPanel
+    live
     :mobile="mobile"
     :open="open"
     :total="total"
@@ -37,60 +38,42 @@
       v-model="draft.body"
       :items="bodyItems"
       label="Carrocería"
-      hint="Del aviso o de los demás avisos del mismo modelo"
-      persistent-hint
+      hide-details
       density="comfortable"
       variant="outlined"
-    />
+    >
+      <template #append-inner>
+        <DirectoryFieldHelp
+          label="Carrocería"
+          text="Del aviso o de los demás avisos del mismo modelo"
+        />
+      </template>
+    </VSelect>
     <VSelect
       v-model="draft.size"
       :items="sizeItems"
       label="Tamaño"
       placeholder="Cualquier tamaño"
-      hint="Por el largo, entre los de su tipo. Sin medidas, el aviso no aparece"
-      persistent-hint
+      hide-details
       multiple
       clearable
       density="comfortable"
       variant="outlined"
       data-testid="car-filter-size"
+    >
+      <template #append-inner>
+        <DirectoryFieldHelp
+          label="Tamaño"
+          text="Por el largo, entre los de su tipo. Sin medidas, el aviso no aparece"
+        />
+      </template>
+    </VSelect>
+    <DirectoryRangeFields v-model:min="draft.yearMin" v-model:max="draft.yearMax" label="Año" />
+    <DirectoryRangeFields
+      v-model:min="draft.priceMin"
+      v-model:max="draft.priceMax"
+      label="Precio en US$"
     />
-    <div class="car-filters__pair">
-      <VTextField
-        v-model="draft.yearMin"
-        label="Año mín."
-        inputmode="numeric"
-        density="comfortable"
-        variant="outlined"
-        hide-details
-      />
-      <VTextField
-        v-model="draft.yearMax"
-        label="Año máx."
-        inputmode="numeric"
-        density="comfortable"
-        variant="outlined"
-        hide-details
-      />
-    </div>
-    <div class="car-filters__pair">
-      <VTextField
-        v-model="draft.priceMin"
-        label="US$ mín."
-        inputmode="numeric"
-        density="comfortable"
-        variant="outlined"
-        hide-details
-      />
-      <VTextField
-        v-model="draft.priceMax"
-        label="US$ máx."
-        inputmode="numeric"
-        density="comfortable"
-        variant="outlined"
-        hide-details
-      />
-    </div>
     <VTextField
       v-model="draft.kmMax"
       label="Km máximo"
@@ -104,14 +87,20 @@
       :items="saleItems"
       label="Velocidad de venta"
       placeholder="Cualquier velocidad"
-      hint="Cuántos autos como éste se van en menos de 4 semanas, por modelo, precio y vendedor"
-      persistent-hint
+      hide-details
       multiple
       clearable
       density="comfortable"
       variant="outlined"
       data-testid="car-filter-sale"
-    />
+    >
+      <template #append-inner>
+        <DirectoryFieldHelp
+          label="Velocidad de venta"
+          text="Cuántos autos como éste se van en menos de 4 semanas, por modelo, precio y vendedor"
+        />
+      </template>
+    </VSelect>
     <!-- El costo de tenerlo: con qué kilómetros y seguro se mira, y los dos topes. Abierto en la
          columna de escritorio; en el cajón de mobile, cerrado salvo que ya haya uno puesto. -->
     <CollapsibleSection
@@ -156,12 +145,18 @@
           v-model="draft.cover"
           :items="coverItems"
           label="Sumar seguro"
-          hint="Rango de lo que declaran los avisos según el precio del auto, no una cotización"
-          persistent-hint
+          hide-details
           density="comfortable"
           variant="outlined"
           data-testid="car-filter-cover"
-        />
+        >
+          <template #append-inner>
+            <DirectoryFieldHelp
+              label="Sumar seguro"
+              text="Rango de lo que declaran los avisos según el precio del auto, no una cotización"
+            />
+          </template>
+        </VSelect>
         <p class="text-caption text-medium-emphasis mb-0">
           Incluye combustible, patente, SOA y mantenimiento. La patente sale de lo que declaran los
           avisos del mismo modelo y año; con «≈», es una estimación.
@@ -215,11 +210,14 @@
           v-model="draft.l100Max"
           :items="consumptionItems"
           label="Consumo máximo"
-          hint="Del aviso o estimado por modelo"
-          persistent-hint
+          hide-details
           density="comfortable"
           variant="outlined"
-        />
+        >
+          <template #append-inner>
+            <DirectoryFieldHelp label="Consumo máximo" text="Del aviso o estimado por modelo" />
+          </template>
+        </VSelect>
         <VSelect
           v-model="draft.transmission"
           :items="transmissionItems"
@@ -398,9 +396,18 @@ const toDraft = (query: CarsQuery) => ({
   patenteMax: query.patenteMax?.toString() ?? '',
 })
 const draft = reactive(toDraft(props.query))
+// La columna de escritorio aplica sola; el cajón del celular espera «Ver N avisos».
+const live = useLiveFilters(
+  () => draft,
+  apply,
+  () => !props.mobile
+)
 watch(
   () => props.query,
-  next => Object.assign(draft, toDraft(next))
+  next => {
+    Object.assign(draft, toDraft(next))
+    live.synced()
+  }
 )
 
 /** Cuántos de los campos de "Más filtros" están puestos: el grupo se abre solo si hay alguno. */
@@ -561,11 +568,6 @@ function clear() {
 </script>
 
 <style scoped>
-.car-filters__pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
 .car-filters__group {
   margin-top: 4px;
 }

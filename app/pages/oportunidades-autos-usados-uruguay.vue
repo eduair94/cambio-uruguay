@@ -105,6 +105,7 @@
       <template #filters>
         <DirectoryFilterPanel
           v-if="!smAndDown"
+          live
           :mobile="false"
           :total="data?.total ?? null"
           noun="oportunidad"
@@ -463,9 +464,16 @@ const toDraft = (value: CarOpportunityQuery) => ({
 const draft = reactive(toDraft(query.value))
 // The filters on the advert itself are the same form as on /autos-chocados-y-con-deuda-uruguay.
 const subject = ref(carSubjectDraft(query.value))
+// La columna de escritorio aplica sola; el cajón del celular espera «Ver N oportunidades».
+const live = useLiveFilters(
+  () => [draft, subject.value],
+  apply,
+  () => !smAndDown.value
+)
 watch(query, next => {
   Object.assign(draft, toDraft(next))
   subject.value = carSubjectDraft(next)
+  live.synced()
 })
 
 /**

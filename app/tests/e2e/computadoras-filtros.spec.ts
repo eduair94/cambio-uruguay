@@ -231,7 +231,8 @@ test('several options per filter, the card of a notebook and the performance sor
   await page.setViewportSize({ width: 1280, height: 900 })
   await openDirectory(page)
   const results = page.locator('#pc-resultados')
-  const apply = page.locator('[data-testid="car-filters-apply"]:visible')
+  // The desktop column applies by itself (composables/useLiveFilters.ts): no «Aplicar» to press.
+  await expect(page.locator('[data-testid="car-filters-apply"]:visible')).toHaveCount(0)
   const chips = page.getByTestId('car-active-filters')
 
   // Two brands at once: either of them.
@@ -245,7 +246,6 @@ test('several options per filter, the card of a notebook and the performance sor
     'Lenovo',
   ])
   await shot(page, 'desktop-two-brands-draft')
-  await apply.click()
   await expect(page).toHaveURL(/marcaEquipo=HP(?:,|%2C)Lenovo/)
   await expect(results).toContainText('4 avisos')
   await expect(chips).toContainText('HP o Lenovo')
@@ -256,7 +256,6 @@ test('several options per filter, the card of a notebook and the performance sor
   await gpu.locator('input:not([type="hidden"])').fill('5050')
   await pickOption(page, /RTX 5050 \(1\)/)
   await closeMenu(page)
-  await apply.click()
   await expect(page).toHaveURL(/gpu=rtx-5050/)
   await expect(results).toContainText('1 aviso')
   await expect(chips).toContainText('RTX 5050')
@@ -270,7 +269,6 @@ test('several options per filter, the card of a notebook and the performance sor
   await pickOption(page, /RTX 5050 \(2\)/)
   await pickOption(page, /RTX 4060 \(1\)/)
   await closeMenu(page)
-  await apply.click()
   await expect(page).toHaveURL(/gpu=rtx-4060(?:,|%2C)rtx-5050/)
   await expect(results).toContainText('3 avisos')
   await expect(chips).toContainText('RTX 4060 o RTX 5050')

@@ -11,6 +11,11 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+// Lo que ata cada `v-model` del panel; un rango (`DirectoryRangeFields`) ata sus dos puntas con
+// `v-model:min` / `v-model:max`.
+const boundFields = (source: string) =>
+  [...source.matchAll(/v-model(?::min|:max)?="([^"]+)"/g)].map(m => m[1])
+
 const PAGES_DIR = join(__dirname, '..', '..', 'pages', 'motos-usadas-uruguay')
 const indexSrc = readFileSync(join(PAGES_DIR, 'index.vue'), 'utf8')
 const detailSrc = readFileSync(join(PAGES_DIR, '[key].vue'), 'utf8')
@@ -128,7 +133,7 @@ describe('index.vue: el directorio', () => {
   })
 
   it('el tope de precio dice que es en dólares y por qué', () => {
-    expect(filtersSrc).toContain('US$ máx.')
+    expect(filtersSrc).toContain('label="Precio en US$"')
     expect(indexSrc).toContain('única escala')
   })
 
@@ -192,7 +197,7 @@ describe('components/motos: la tarjeta y los filtros', () => {
       'draft.sinRiesgo',
       'draft.unicoDueno',
     ]) {
-      expect(filtersSrc).toContain(`v-model="${field}"`)
+      expect(boundFields(filtersSrc)).toContain(field)
     }
   })
 })

@@ -3,6 +3,7 @@
        "Ver N avisos"). Arriba, con lo que se elige una máquina: qué es, con qué anda, cuánto sale y
        cuánto corta. El detalle va en "Más filtros". -->
   <DirectoryFilterPanel
+    live
     :mobile="mobile"
     :open="open"
     :total="total"
@@ -54,35 +55,28 @@
       hide-details
       data-testid="filtro-marca"
     />
-    <div class="cc-filters__pair">
-      <VTextField
-        v-model="draft.precioMinUsd"
-        label="US$ mín."
-        inputmode="numeric"
-        density="comfortable"
-        variant="outlined"
-        hide-details
-      />
-      <VTextField
-        v-model="draft.precioMaxUsd"
-        label="US$ máx."
-        inputmode="numeric"
-        density="comfortable"
-        variant="outlined"
-        hide-details
-        data-testid="filtro-precio"
-      />
-    </div>
+    <DirectoryRangeFields
+      v-model:min="draft.precioMinUsd"
+      v-model:max="draft.precioMaxUsd"
+      label="Precio en US$"
+      testid="filtro-precio"
+    />
     <VSelect
       v-model="draft.corte"
       :items="cutItems"
       label="Ancho de corte"
-      hint="Más ancho, menos pasadas: 46 cm alcanza para un fondo; un tractor corta 90 cm o más"
-      persistent-hint
+      hide-details
       density="comfortable"
       variant="outlined"
       data-testid="filtro-corte"
-    />
+    >
+      <template #append-inner>
+        <DirectoryFieldHelp
+          label="Ancho de corte"
+          text="Más ancho, menos pasadas: 46 cm alcanza para un fondo; un tractor corta 90 cm o más"
+        />
+      </template>
+    </VSelect>
     <VSelect
       v-model="draft.hpMin"
       :items="hpItems"
@@ -246,9 +240,18 @@ const toDraft = (query: CortacespedQuery) => ({
   envioGratis: query.envioGratis,
 })
 const draft = reactive(toDraft(props.query))
+// La columna de escritorio aplica sola; el cajón del celular espera «Ver N avisos».
+const live = useLiveFilters(
+  () => draft,
+  apply,
+  () => !props.mobile
+)
 watch(
   () => props.query,
-  next => Object.assign(draft, toDraft(next))
+  next => {
+    Object.assign(draft, toDraft(next))
+    live.synced()
+  }
 )
 
 const moreCount = computed(
@@ -359,11 +362,6 @@ function clear() {
 </script>
 
 <style scoped>
-.cc-filters__pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
 .cc-filters__group {
   margin-top: 4px;
 }

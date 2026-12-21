@@ -1,6 +1,7 @@
 <template>
   <!-- El mismo panel que autos y motos (columna en escritorio, cajón en el celular, "Ver N avisos"). -->
   <DirectoryFilterPanel
+    live
     :mobile="mobile"
     :open="open"
     :total="total"
@@ -70,12 +71,18 @@
       v-model="draft.cpuAnio"
       :items="cpuYearItems"
       label="Qué tan nuevo es el procesador"
-      hint="El año en que salió su serie: un «i7» sin modelo no tiene año y no entra"
-      persistent-hint
+      hide-details
       density="comfortable"
       variant="outlined"
       data-testid="filtro-cpu-anio"
-    />
+    >
+      <template #append-inner>
+        <DirectoryFieldHelp
+          label="Qué tan nuevo es el procesador"
+          text="El año en que salió su serie: un «i7» sin modelo no tiene año y no entra"
+        />
+      </template>
+    </VSelect>
     <!-- Con buscador: son más de cien modelos, y se la busca por el número («5050»). Vale para
          la placa de una notebook y la de una PC, que el aviso nombra igual. -->
     <ComputadorasManySelect
@@ -102,25 +109,12 @@
       hide-details
     />
     <VCheckbox v-model="draft.ssd" label="Sólo con disco SSD" density="compact" hide-details />
-    <div class="pc-filters__pair">
-      <VTextField
-        v-model="draft.precioMinUsd"
-        label="US$ mín."
-        inputmode="numeric"
-        density="comfortable"
-        variant="outlined"
-        hide-details
-      />
-      <VTextField
-        v-model="draft.precioMaxUsd"
-        label="US$ máx."
-        inputmode="numeric"
-        density="comfortable"
-        variant="outlined"
-        hide-details
-        data-testid="filtro-precio"
-      />
-    </div>
+    <DirectoryRangeFields
+      v-model:min="draft.precioMinUsd"
+      v-model:max="draft.precioMaxUsd"
+      label="Precio en US$"
+      testid="filtro-precio"
+    />
     <VCheckbox
       v-model="draft.oportunidad"
       label="Sólo oportunidades"
@@ -196,11 +190,17 @@
           v-model="draft.vendedor"
           :items="sellerItems"
           label="Quién vende"
-          hint="Sólo lo sabemos en Mercado Libre: un aviso de Facebook no entra en ninguno de los dos"
-          persistent-hint
+          hide-details
           density="comfortable"
           variant="outlined"
-        />
+        >
+          <template #append-inner>
+            <DirectoryFieldHelp
+              label="Quién vende"
+              text="Sólo lo sabemos en Mercado Libre: un aviso de Facebook no entra en ninguno de los dos"
+            />
+          </template>
+        </VSelect>
         <ComputadorasManySelect
           v-model="draft.departamento"
           :items="departmentItems"
@@ -320,9 +320,18 @@ const toDraft = (query: ComputerQuery) => ({
   sinFallas: query.sinFallas,
 })
 const draft = reactive(toDraft(props.query))
+// La columna de escritorio aplica sola; el cajón del celular espera «Ver N avisos».
+const live = useLiveFilters(
+  () => draft,
+  apply,
+  () => !props.mobile
+)
 watch(
   () => props.query,
-  next => Object.assign(draft, toDraft(next))
+  next => {
+    Object.assign(draft, toDraft(next))
+    live.synced()
+  }
 )
 
 /** `piezas` y `todos` son vistas enteras: elegir una reemplaza lo demás, y elegir un tipo la saca. */
@@ -496,11 +505,6 @@ function clear() {
 </script>
 
 <style scoped>
-.pc-filters__pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
 .pc-filters__group {
   margin-top: 4px;
 }
