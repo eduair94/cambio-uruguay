@@ -80,7 +80,9 @@ export async function resolveLogo(input: LogoInput, deps: ResolveDeps): Promise<
       return null;
     }
     const verdict = acceptLogo(bytes);
-    if (!verdict.ok) {
+    // `in` y no `!verdict.ok`: el build de producción corre sin strictNullChecks, y ahí un literal
+    // booleano no achica la unión (tsc rompió el deploy del 21/12/2026).
+    if ("reason" in verdict) {
       notes.push(`${source}: ${verdict.reason}`);
       return null;
     }
