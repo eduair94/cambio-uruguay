@@ -50,6 +50,13 @@ porque «repuestos chevrolet» es lo que se busca; modelo, año, pieza, estado, 
 la query (`noindex, follow`). `?marca=` en la general redirige a la página de la marca. Una marca con menos de
 60 avisos funciona pero no va al sitemap ni al índice; una que no existe es 404.
 
+**Selección múltiple.** `modelo`, `sistema`, `pieza`, `estado`, `lado`, `posicion` y `vendedor`
+(`CAR_PARTS_MULTI_KEYS`) aceptan varias opciones: viajan en un texto separado por comas y en orden fijo
+(`pieza=capot,puerta`), con las mismas funciones que computadoras (`app/utils/multiFilter.ts`) y el mismo
+control (`components/directory/ManySelect.vue`). Con partes del auto elegidas sólo valen las piezas de esas
+partes. La marca es una sola porque es la ruta. Con varios modelos el resumen suma sus piezas y no enlaza a
+los autos en venta, que se filtran de a un modelo.
+
 | Qué | Dónde |
 |---|---|
 | Filtros, textos y búsqueda (única definición) | `app/utils/carPartsDirectory.ts` |

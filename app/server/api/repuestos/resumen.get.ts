@@ -12,6 +12,7 @@ import {
   type CarPartPublicListing,
   type CarPartsSummary,
 } from '../../../utils/carPartsDirectory'
+import { multiFilterLabel, multiFilterList } from '../../../utils/multiFilter'
 
 type Row = Pick<
   CarPartPublicListing,
@@ -51,6 +52,8 @@ export default defineEventHandler(async (event): Promise<CarPartsSummary> => {
   )
   const whole = carPartsMatch(carPartsNormalizeQuery({ marca, modelo, tipo: 'vehiculos' }), at)
 
+  const single = multiFilterList(modelo).length < 2
+
   let rows: Row[]
   let vehicles: Row[]
   let carsForSale: number
@@ -58,7 +61,7 @@ export default defineEventHandler(async (event): Promise<CarPartsSummary> => {
   if (preview) {
     rows = preview.items.filter(row => carPartsStoredMatches(pieces, row))
     vehicles = preview.items.filter(row => carPartsStoredMatches(whole, row))
-    carsForSale = 12
+    carsForSale = single ? 12 : 0
   } else {
     try {
       await connectDb()
@@ -71,7 +74,8 @@ export default defineEventHandler(async (event): Promise<CarPartsSummary> => {
           .select(FIELDS)
           .maxTimeMS(5_000)
           .lean() as unknown as Promise<Row[]>,
-        countCarsForSale(marca, modelo),
+        // El directorio de autos filtra por un modelo: con varios no hay una página a la que mandar.
+        single ? countCarsForSale(marca, modelo) : 0,
       ])
     } catch (error) {
       setResponseHeader(event, 'cache-control', 'no-store')
@@ -81,11 +85,17 @@ export default defineEventHandler(async (event): Promise<CarPartsSummary> => {
   setResponseHeader(event, 'cache-control', 'public, max-age=600, s-maxage=3600')
   const named = rows[0] ?? vehicles[0]
   if (!named) throw createError({ statusCode: 404, statusMessage: 'Not found' })
+  // `modelNames` va en paralelo a `modelSlugs`.
+  const names = new Map(
+    [...rows, ...vehicles].flatMap(row =>
+      row.modelSlugs.map((model, index) => [model, row.modelNames[index]] as const)
+    )
+  )
   const used = rows.filter(row => row.condition === 'usado').length
   return {
     brand: named.brand,
     brandSlug: marca,
-    model: modelo ? (named.modelNames[named.modelSlugs.indexOf(modelo)] ?? null) : null,
+    model: modelo ? multiFilterLabel(modelo, model => names.get(model) ?? model) : null,
     modelSlug: modelo || null,
     year: anio,
     total: rows.length,

@@ -13,6 +13,13 @@ import {
   type ComputerFacetRow,
 } from './computadoras'
 import { CAR_PART_PIECES, CAR_PART_SYSTEMS, type CarPartSystem } from './carPartsTaxonomy'
+import {
+  multiFilterLabel,
+  multiFilterLike,
+  multiFilterList,
+  multiFilterMatch,
+  multiFilterOf,
+} from './multiFilter'
 import { orderedRange } from './orderedRange'
 import { directoryPage } from './pageWithinResults'
 import { photoUrlExpired } from './photoSizes'
@@ -235,23 +242,37 @@ export const CAR_PARTS_TRACKED_SORTS: readonly string[] = CAR_PARTS_SORT_ITEMS.m
 
 // ── Consulta ───────────────────────────────────────────────────────────────
 
+/**
+ * Los filtros de lista aceptan varios valores y los llevan como en la URL, separados por coma
+ * (`estado=usado,nuevo`; ver utils/multiFilter.ts). La marca es una sola: es la ruta de la página.
+ */
+export const CAR_PARTS_MULTI_KEYS = Object.freeze([
+  'modelo',
+  'sistema',
+  'pieza',
+  'estado',
+  'lado',
+  'posicion',
+  'vendedor',
+] as const)
+
 export interface CarPartsQuery {
   q: string
   /** '' = piezas sueltas; 'vehiculos' = autos enteros que se venden por partes. */
   tipo: '' | 'vehiculos'
   marca: string
-  /** `marketSlug`; sólo dentro de su marca. */
+  /** Uno o más `marketSlug`; sólo dentro de su marca. */
   modelo: string
   anio: number | null
-  sistema: '' | CarPartSystem
+  sistema: string
   pieza: string
-  estado: '' | CarPartCondition
-  lado: '' | CarPartSide
-  posicion: '' | CarPartPosition
+  estado: string
+  lado: string
+  posicion: string
   /** En pesos: las tiendas publican casi todo en pesos. */
   precioMin: number | null
   precioMax: number | null
-  vendedor: '' | CarPartSource
+  vendedor: string
   orden: CarPartsSort
   pagina: number
 }
@@ -262,9 +283,10 @@ const text = (value: unknown, max = 80): string => {
   const raw = first(value)
   return typeof raw === 'string' ? raw.trim().slice(0, max) : ''
 }
+const SLUG_RE = /^[a-z0-9][a-z0-9.+-]*$/
 const slug = (value: unknown): string => {
   const raw = text(value).toLowerCase()
-  return /^[a-z0-9][a-z0-9.+-]*$/.test(raw) ? raw : ''
+  return SLUG_RE.test(raw) ? raw : ''
 }
 const oneOf = <T extends string>(value: unknown, allowed: readonly T[]): T | '' => {
   const raw = text(value, 40) as T
@@ -287,11 +309,17 @@ export function carPartsYears(): number[] {
 export function carPartsNormalizeQuery(raw: Record<string, unknown>): CarPartsQuery {
   const tipo = oneOf(raw.tipo, ['vehiculos'] as const)
   const marca = slug(raw.marca)
-  const modelo = slug(raw.modelo)
   const anio = positive(raw.anio, 9_999)
   const orden = text(raw.orden, 16)
-  const pieza = oneOf(raw.pieza, PIECE_SLUGS)
-  const sistema = oneOf(raw.sistema, SYSTEM_SLUGS)
+  const sistema = multiFilterOf(raw.sistema, SYSTEM_SLUGS)
+  const systems = multiFilterList(sistema)
+  // Con partes del auto elegidas, sólo valen las piezas de esas partes.
+  const pieza = multiFilterOf(
+    raw.pieza,
+    systems.length
+      ? PIECE_SLUGS.filter(piece => systems.includes(PIECE_SYSTEM.get(piece)!))
+      : PIECE_SLUGS
+  )
   const [precioMin, precioMax] = orderedRange(
     positive(raw.precioMin, 5_000_000),
     positive(raw.precioMax, 5_000_000)
@@ -302,17 +330,21 @@ export function carPartsNormalizeQuery(raw: Record<string, unknown>): CarPartsQu
     tipo,
     marca,
     // Un modelo de otra marca quedó de la búsqueda anterior: no puede dejar la lista vacía.
-    modelo: marca && modelo.startsWith(`${marca}-`) ? modelo : '',
+    modelo: marca
+      ? multiFilterList(multiFilterLike(raw.modelo, SLUG_RE, true))
+          .filter(model => model.startsWith(`${marca}-`))
+          .join(',')
+      : '',
     anio: anio !== null && anio >= CAR_PARTS_FIRST_YEAR && anio <= lastYear() ? anio : null,
     // Un auto por partes no es de ningún sistema, lado ni precio: esos filtros no lo alcanzan.
     sistema: pieces ? sistema : '',
-    pieza: pieces && (!sistema || PIECE_SYSTEM.get(pieza) === sistema) ? pieza : '',
-    estado: pieces ? oneOf(raw.estado, CONDITIONS) : '',
-    lado: pieces ? oneOf(raw.lado, SIDES) : '',
-    posicion: pieces ? oneOf(raw.posicion, POSITIONS) : '',
+    pieza: pieces ? pieza : '',
+    estado: pieces ? multiFilterOf(raw.estado, CONDITIONS) : '',
+    lado: pieces ? multiFilterOf(raw.lado, SIDES) : '',
+    posicion: pieces ? multiFilterOf(raw.posicion, POSITIONS) : '',
     precioMin: pieces ? precioMin : null,
     precioMax: pieces ? precioMax : null,
-    vendedor: oneOf(raw.vendedor, CAR_PARTS_SOURCES),
+    vendedor: multiFilterOf(raw.vendedor, CAR_PARTS_SOURCES),
     orden: pieces && SORTS.has(orden) ? (orden as CarPartsSort) : CAR_PARTS_DEFAULT_SORT,
     pagina: directoryPage(raw.pagina),
   }
@@ -448,7 +480,7 @@ export function carPartsMatch(query: CarPartsQuery, now: string): Record<string,
     { unavailable: null },
   ]
   if (query.marca) and.push({ brandSlug: query.marca })
-  if (query.modelo) and.push({ modelSlugs: query.modelo })
+  if (query.modelo) and.push({ modelSlugs: multiFilterMatch(query.modelo) })
   // Un aviso que no declara los años puede servir: sale, y la tarjeta dice que no los declara.
   if (query.anio !== null)
     and.push({
@@ -463,14 +495,14 @@ export function carPartsMatch(query: CarPartsQuery, now: string): Record<string,
         },
       ],
     })
-  if (query.sistema) and.push({ system: query.sistema })
-  if (query.pieza) and.push({ piece: query.pieza })
-  if (query.estado) and.push({ condition: query.estado })
-  if (query.lado) and.push({ side: query.lado })
-  if (query.posicion) and.push({ position: query.posicion })
+  if (query.sistema) and.push({ system: multiFilterMatch(query.sistema) })
+  if (query.pieza) and.push({ piece: multiFilterMatch(query.pieza) })
+  if (query.estado) and.push({ condition: multiFilterMatch(query.estado) })
+  if (query.lado) and.push({ side: multiFilterMatch(query.lado) })
+  if (query.posicion) and.push({ position: multiFilterMatch(query.posicion) })
   if (query.precioMin !== null) and.push({ priceUyu: { $gte: query.precioMin } })
   if (query.precioMax !== null) and.push({ priceUyu: { $lte: query.precioMax, $gt: 0 } })
-  if (query.vendedor) and.push({ source: query.vendedor })
+  if (query.vendedor) and.push({ source: multiFilterMatch(query.vendedor) })
   const search = carPartsSearchMatch(query.q)
   if (search) and.push(search)
   return { $and: and }
@@ -880,16 +912,18 @@ export function carPartsSourceLine(
 export function carPartsListLabel(query: CarPartsQuery, facets?: CarPartsFacets): string {
   const named = (rows: readonly CarPartsFacet[] | undefined, value: string) =>
     rows?.find(row => row.value === value)?.label ?? ''
-  const car = [named(facets?.brands, query.marca), named(facets?.models, query.modelo)]
+  const models = multiFilterList(query.modelo)
+    .map(model => named(facets?.models, model))
     .filter(Boolean)
-    .join(' ')
+    .join(' o ')
+  const car = [named(facets?.brands, query.marca), models].filter(Boolean).join(' ')
   const what =
     query.tipo === 'vehiculos'
       ? 'Autos por partes'
       : query.pieza
-        ? carPartsPieceLabel(query.pieza)
+        ? multiFilterLabel(query.pieza, carPartsPieceLabel)
         : query.sistema
-          ? carPartsSystemLabel(query.sistema)
+          ? multiFilterLabel(query.sistema, carPartsSystemLabel)
           : 'Repuestos'
   return car ? `${what} · ${car}` : what
 }
@@ -911,14 +945,31 @@ export function carPartsFilterChips(
   if (query.q) chips.push({ keys: ['q'], label: `"${query.q}"` })
   if (query.marca)
     chips.push({ keys: ['marca', 'modelo'], label: named(facets?.brands, query.marca) })
-  if (query.modelo) chips.push({ keys: ['modelo'], label: named(facets?.models, query.modelo) })
+  if (query.modelo)
+    chips.push({
+      keys: ['modelo'],
+      label: multiFilterLabel(query.modelo, model => named(facets?.models, model)),
+    })
   if (query.anio !== null) chips.push({ keys: ['anio'], label: `Año ${query.anio}` })
   if (query.sistema)
-    chips.push({ keys: ['sistema', 'pieza'], label: carPartsSystemLabel(query.sistema) })
-  if (query.pieza) chips.push({ keys: ['pieza'], label: carPartsPieceLabel(query.pieza) })
-  if (query.estado) chips.push({ keys: ['estado'], label: CONDITION_LABEL[query.estado]! })
-  if (query.lado) chips.push({ keys: ['lado'], label: `Lado ${query.lado}` })
-  if (query.posicion) chips.push({ keys: ['posicion'], label: POSITION_LABEL[query.posicion]! })
+    chips.push({
+      keys: ['sistema', 'pieza'],
+      label: multiFilterLabel(query.sistema, carPartsSystemLabel),
+    })
+  if (query.pieza)
+    chips.push({ keys: ['pieza'], label: multiFilterLabel(query.pieza, carPartsPieceLabel) })
+  if (query.estado)
+    chips.push({
+      keys: ['estado'],
+      label: multiFilterLabel(query.estado, item => FACET_LABELERS.conditions(item, '')),
+    })
+  if (query.lado)
+    chips.push({ keys: ['lado'], label: `Lado ${multiFilterLabel(query.lado, side => side)}` })
+  if (query.posicion)
+    chips.push({
+      keys: ['posicion'],
+      label: multiFilterLabel(query.posicion, item => FACET_LABELERS.positions(item, '')),
+    })
   if (query.precioMin !== null && query.precioMax !== null)
     chips.push({
       keys: ['precioMin', 'precioMax'],
@@ -929,6 +980,9 @@ export function carPartsFilterChips(
   else if (query.precioMax !== null)
     chips.push({ keys: ['precioMax'], label: `Hasta ${carPartsMoney(query.precioMax)}` })
   if (query.vendedor)
-    chips.push({ keys: ['vendedor'], label: CAR_PARTS_SOURCE_LABEL[query.vendedor] })
+    chips.push({
+      keys: ['vendedor'],
+      label: multiFilterLabel(query.vendedor, item => FACET_LABELERS.sources(item, '')),
+    })
   return chips.map(chip => ({ ...chip, key: chip.keys.join('+') }))
 }

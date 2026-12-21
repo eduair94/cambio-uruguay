@@ -21,22 +21,21 @@
     />
     <VAutocomplete
       v-model="draft.marca"
-      :items="options(facets.brands, 'Cualquier marca')"
+      :items="brandItems"
       label="Marca"
       density="comfortable"
       variant="outlined"
       hide-details
       data-testid="filtro-marca"
-      @update:model-value="draft.modelo = ''"
+      @update:model-value="draft.modelo = []"
     />
-    <VAutocomplete
-      v-if="draft.marca && facets.models?.length"
+    <DirectoryManySelect
+      v-if="draft.marca && (facets.models?.length || draft.modelo.length)"
       v-model="draft.modelo"
-      :items="options(facets.models, 'Cualquier modelo')"
+      search
+      :items="many(facets.models)"
       label="Modelo"
-      density="comfortable"
-      variant="outlined"
-      hide-details
+      placeholder="Cualquier modelo"
       data-testid="filtro-modelo"
     />
     <VAutocomplete
@@ -56,33 +55,27 @@
       </template>
     </VAutocomplete>
     <template v-if="!query.tipo">
-      <VSelect
+      <DirectoryManySelect
         v-model="draft.sistema"
-        :items="options(facets.systems, 'Todo el auto')"
+        :items="many(facets.systems)"
         label="Parte del auto"
-        density="comfortable"
-        variant="outlined"
-        hide-details
+        placeholder="Todo el auto"
         data-testid="filtro-sistema"
-        @update:model-value="draft.pieza = ''"
       />
-      <VAutocomplete
-        v-if="facets.pieces?.length"
+      <DirectoryManySelect
+        v-if="facets.pieces?.length || draft.pieza.length"
         v-model="draft.pieza"
-        :items="options(facets.pieces, 'Cualquier pieza')"
+        search
+        :items="many(facets.pieces)"
         label="Pieza"
-        density="comfortable"
-        variant="outlined"
-        hide-details
+        placeholder="Cualquier pieza"
         data-testid="filtro-pieza"
       />
-      <VSelect
+      <DirectoryManySelect
         v-model="draft.estado"
-        :items="options(facets.conditions, 'Usados y nuevos')"
+        :items="many(facets.conditions)"
         label="Estado"
-        density="comfortable"
-        variant="outlined"
-        hide-details
+        placeholder="Usados y nuevos"
         data-testid="filtro-estado"
       />
       <DirectoryRangeFields
@@ -100,30 +93,24 @@
       </template>
       <div class="d-flex flex-column ga-3 pb-2">
         <template v-if="!query.tipo">
-          <VSelect
+          <DirectoryManySelect
             v-model="draft.lado"
-            :items="options(facets.sides, 'Los dos lados')"
+            :items="many(facets.sides)"
             label="Lado"
-            density="comfortable"
-            variant="outlined"
-            hide-details
+            placeholder="Los dos lados"
           />
-          <VSelect
+          <DirectoryManySelect
             v-model="draft.posicion"
-            :items="options(facets.positions, 'Adelante y atrás')"
+            :items="many(facets.positions)"
             label="Posición"
-            density="comfortable"
-            variant="outlined"
-            hide-details
+            placeholder="Adelante y atrás"
           />
         </template>
-        <VSelect
+        <DirectoryManySelect
           v-model="draft.vendedor"
-          :items="options(facets.sources, 'Todos')"
+          :items="many(facets.sources)"
           label="Dónde se publica"
-          density="comfortable"
-          variant="outlined"
-          hide-details
+          placeholder="Todos"
         />
       </div>
     </CollapsibleSection>
@@ -140,6 +127,7 @@ import {
   type CarPartsFacets,
   type CarPartsQuery,
 } from '~/utils/carPartsDirectory'
+import { multiFilterList } from '~/utils/multiFilter'
 
 const props = withDefaults(
   defineProps<{
@@ -154,19 +142,21 @@ const props = withDefaults(
 const emit = defineEmits<{ apply: [query: CarPartsQuery]; 'update:open': [value: boolean] }>()
 
 const asText = (value: number | null) => (value === null ? '' : String(value))
+// Los de selección múltiple (`CAR_PARTS_MULTI_KEYS`) son listas en el borrador y vuelven a ser el texto
+// de la URL al aplicar.
 const toDraft = (query: CarPartsQuery) => ({
   q: query.q as string | null,
   marca: query.marca as string | null,
-  modelo: query.modelo as string | null,
+  modelo: multiFilterList(query.modelo),
   anio: asText(query.anio) as string | null,
-  sistema: query.sistema as string,
-  pieza: query.pieza as string | null,
-  estado: query.estado as string,
-  lado: query.lado as string,
-  posicion: query.posicion as string,
+  sistema: multiFilterList(query.sistema),
+  pieza: multiFilterList(query.pieza),
+  estado: multiFilterList(query.estado),
+  lado: multiFilterList(query.lado),
+  posicion: multiFilterList(query.posicion),
   precioMin: asText(query.precioMin),
   precioMax: asText(query.precioMax),
-  vendedor: query.vendedor as string,
+  vendedor: multiFilterList(query.vendedor),
 })
 const draft = reactive(toDraft(props.query))
 // La columna de escritorio aplica sola; el cajón del celular espera «Ver N avisos».
@@ -184,7 +174,7 @@ watch(
 )
 
 const moreCount = computed(
-  () => [draft.lado, draft.posicion, draft.vendedor].filter(Boolean).length
+  () => [draft.lado, draft.posicion, draft.vendedor].filter(list => list.length).length
 )
 // Abre solo si ya hay alguno puesto: un filtro vigente nunca queda escondido.
 const moreOpen = ref(moreCount.value > 0)
@@ -192,13 +182,17 @@ watch(moreCount, count => {
   if (count > 0) moreOpen.value = true
 })
 
-const options = (rows: CarPartsFacet[] | undefined, all: string) => [
-  { title: all, value: '' },
-  ...(rows ?? []).map(row => ({
+/** `title` es lo que se lee en la lista, con el conteo; `label`, lo que lleva la ficha de lo elegido. */
+const many = (rows: CarPartsFacet[] | undefined) =>
+  (rows ?? []).map(row => ({
     title: `${row.label} (${carPartsNumber(row.count)})`,
     value: row.value,
-  })),
-]
+    label: row.label,
+  }))
+const brandItems = computed(() => [
+  { title: 'Cualquier marca', value: '' },
+  ...many(props.facets.brands),
+])
 const yearItems = [
   { title: 'Cualquier año', value: '' },
   ...carPartsYears().map(year => ({ title: String(year), value: String(year) })),

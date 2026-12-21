@@ -820,6 +820,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A popup, drawer or sheet                         | `<DialogHeader>`, `useOverlayHistory(open)` when modal, `useReturnFocus(open)` | `dialogHeader.test.ts`        |
 | A directory's filters                            | `directory/FilterPanel` on `useFilterDrawer`; desktop applies with `useLiveFilters` | `filterDrawer.test.ts`        |
 | A range in a filter (year, price, cc)            | `directory/RangeFields` (one title, «Desde» / «Hasta»)                      | `filterColumnUx.test.ts`      |
+| A filter that takes several values               | `directory/ManySelect` with `utils/multiFilter.ts` (one comma-joined URL value) | `multiFilter.test.ts`         |
 | What a filter means                              | `directory/FieldHelp` in the field's `#append-inner`, never a fixed hint    | `filterColumnUx.test.ts`      |
 | A box that scrolls on its own (a filter column)  | `.cu-scroll-stable` (the scrollbar never narrows its fields)                | `stableMenusAndPanels.test.ts` |
 | A number field with decimals (US$, %, rate, kg)  | `<DecimalField>` (`thousands` on amounts: «1.000» is a thousand), never `type="number" step="any"` | `decimalInput.test.ts`        |

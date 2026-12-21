@@ -18,18 +18,18 @@
       clearable
     />
     <!--
-      Los filtros de lista aceptan varias opciones a la vez (`ComputadorasManySelect`), como
+      Los filtros de lista aceptan varias opciones a la vez (`DirectoryManySelect`), como
       «Combustible» en autos: quien busca una notebook Lenovo casi siempre mira también las HP.
       Vacío es «cualquiera», y lo dice el texto del campo.
     -->
-    <ComputadorasManySelect
+    <DirectoryManySelect
       v-model="draft.tipo"
       :items="tipoItems"
       label="Qué buscás"
       placeholder="Computadoras (todas)"
       data-testid="filtro-tipo"
     />
-    <ComputadorasManySelect
+    <DirectoryManySelect
       v-if="(facets.brands?.length ?? 0) > 0 || draft.marcaEquipo.length > 0"
       v-model="draft.marcaEquipo"
       :items="equipmentBrandItems"
@@ -40,7 +40,7 @@
     />
     <!-- La línea sólo con una marca elegida, y sólo las de las marcas APLICADAS: sin marca serían
          cien opciones, y con la marca a medio cambiar mostraría las líneas de la anterior. -->
-    <ComputadorasManySelect
+    <DirectoryManySelect
       v-if="
         draft.marcaEquipo.length > 0 &&
         sameList(draft.marcaEquipo, query.marcaEquipo) &&
@@ -52,14 +52,14 @@
       placeholder="Cualquier línea"
       data-testid="filtro-linea"
     />
-    <ComputadorasManySelect
+    <DirectoryManySelect
       v-model="draft.marca"
       :items="brandItems"
       label="Marca del procesador"
       placeholder="Cualquier marca"
       @update:model-value="draft.familia = []"
     />
-    <ComputadorasManySelect
+    <DirectoryManySelect
       v-if="(facets.cpuFamilies?.length ?? 0) > 0 || draft.familia.length > 0"
       v-model="draft.familia"
       :items="familyItems"
@@ -85,7 +85,7 @@
     </VSelect>
     <!-- Con buscador: son más de cien modelos, y se la busca por el número («5050»). Vale para
          la placa de una notebook y la de una PC, que el aviso nombra igual. -->
-    <ComputadorasManySelect
+    <DirectoryManySelect
       v-if="(facets.gpuModels?.length ?? 0) > 0 || draft.gpu.length > 0"
       v-model="draft.gpu"
       :items="gpuItems"
@@ -152,7 +152,7 @@
           hide-details
           data-testid="filtro-evidencia"
         />
-        <ComputadorasManySelect
+        <DirectoryManySelect
           v-model="draft.ramTipo"
           :items="ramTypeItems"
           label="Tipo de RAM"
@@ -166,7 +166,7 @@
           variant="outlined"
           hide-details
         />
-        <ComputadorasManySelect
+        <DirectoryManySelect
           v-model="draft.pantalla"
           :items="screenItems"
           label="Pantalla"
@@ -180,7 +180,7 @@
           variant="outlined"
           hide-details
         />
-        <ComputadorasManySelect
+        <DirectoryManySelect
           v-model="draft.estado"
           :items="conditionItems"
           label="Estado declarado"
@@ -201,7 +201,7 @@
             />
           </template>
         </VSelect>
-        <ComputadorasManySelect
+        <DirectoryManySelect
           v-model="draft.departamento"
           :items="departmentItems"
           label="Departamento"
@@ -266,13 +266,13 @@ import {
   COMPUTER_TIER_LABEL,
   COMPUTER_VRAM_STEPS,
   computerGbLabel,
-  computerList,
   computerNormalizeQuery,
   type ComputerFacet,
   type ComputerFacets,
   type ComputerQuery,
 } from '~/utils/computadoras'
 import { CAR_DEPARTMENTS } from '~/utils/cars'
+import { multiFilterList } from '~/utils/multiFilter'
 
 const props = withDefaults(
   defineProps<{
@@ -291,13 +291,13 @@ const text = (value: number | null) => (value == null ? '' : String(value))
 // ser el texto de la URL al aplicar.
 const toDraft = (query: ComputerQuery) => ({
   q: query.q as string | null,
-  tipo: computerList(query.tipo),
-  marcaEquipo: computerList(query.marcaEquipo),
-  linea: computerList(query.linea),
-  marca: computerList(query.marca),
-  familia: computerList(query.familia),
+  tipo: multiFilterList(query.tipo),
+  marcaEquipo: multiFilterList(query.marcaEquipo),
+  linea: multiFilterList(query.linea),
+  marca: multiFilterList(query.marca),
+  familia: multiFilterList(query.familia),
   cpuAnio: text(query.cpuAnio),
-  gpu: computerList(query.gpu),
+  gpu: multiFilterList(query.gpu),
   dedicada: query.dedicada,
   ramMin: text(query.ramMin),
   ssd: query.ssd,
@@ -306,13 +306,13 @@ const toDraft = (query: ComputerQuery) => ({
   oportunidad: query.oportunidad,
   debajo: query.debajo,
   evidencia: query.evidencia as string,
-  ramTipo: computerList(query.ramTipo),
+  ramTipo: multiFilterList(query.ramTipo),
   discoMin: text(query.discoMin),
-  pantalla: computerList(query.pantalla),
+  pantalla: multiFilterList(query.pantalla),
   vramMin: text(query.vramMin),
-  estado: computerList(query.estado),
+  estado: multiFilterList(query.estado),
   vendedor: query.vendedor as string,
-  departamento: computerList(query.departamento),
+  departamento: multiFilterList(query.departamento),
   fuente: query.fuente as string,
   dias: text(query.dias),
   conDatos: query.conDatos,
@@ -348,7 +348,7 @@ watch(
 
 /** La misma selección, se haya elegido en el orden que sea (la URL la guarda en un orden fijo). */
 const sameList = (list: readonly string[], applied: string) =>
-  [...list].sort().join(',') === computerList(applied).sort().join(',')
+  [...list].sort().join(',') === multiFilterList(applied).sort().join(',')
 
 const moreCount = computed(
   () =>
