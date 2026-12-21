@@ -305,6 +305,32 @@ describe('reduceBrands', () => {
     expect(out.categories.map(c => c.category).sort()).toEqual(['Cafeterías', 'Mercados'])
     expect(out.categories.find(c => c.category === 'Mercados')!.locations).toBe(3)
   })
+
+  it('el tramo cuenta los locales que abre el mapa: con punto y dentro del alcance', () => {
+    const point = { location: { coordinates: [-56.1, -34.9] } }
+    const out = reduceBrands(
+      {
+        ...RAW,
+        // l4 no tiene punto: el mapa no la muestra.
+        locations: { l1: point, l2: point, l3: point, l4: {}, l5: point, l6: point },
+        bankBrands: {
+          ...RAW.bankBrands,
+          // Itaú en «super» vale sólo en l3 y l4: queda l3.
+          itau: {
+            ...RAW.bankBrands.itau,
+            super: { ...RAW.bankBrands.itau!.super!, onlyLocationIds: ['l3', 'l4'] },
+          },
+        },
+      },
+      { bankIds: ['itau'] }
+    )
+    const credit = out.tiers.find(t => t.kind === 'credit')!
+    // cafe 2 (l1, l2) + super 1 (l3).
+    expect(credit.locations).toBe(3)
+    expect(out.tiers.find(t => t.kind === 'debit')!.locations).toBe(1)
+    // La cuenta de la marca no cambia: de ella sale qué marca tiene página.
+    expect(out.brands.find(b => b.brandId === 'super')!.locations).toBe(3)
+  })
 })
 
 describe('bankosCategoryIcon', () => {
