@@ -39,6 +39,9 @@
           <NuxtLink v-if="brandHref" :to="brandHref" class="cu-link">
             Ver la marca y todos sus locales
           </NuxtLink>
+          <NuxtLink v-else-if="brandOnMap" :to="brandOnMap" rel="nofollow" class="cu-link">
+            Ver los {{ detail.brandLocations }} en el mapa
+          </NuxtLink>
         </p>
       </header>
 
@@ -118,6 +121,9 @@
         <NuxtLink v-if="brandHref" :to="brandHref" class="cu-link">
           Todos los locales de {{ detail.brandName }}
         </NuxtLink>
+        <NuxtLink v-else-if="brandOnMap" :to="brandOnMap" rel="nofollow" class="cu-link">
+          Todos los locales de {{ detail.brandName }}
+        </NuxtLink>
         <NuxtLink :to="localePath('/descuentos-con-tarjeta-uruguay')" class="cu-link">
           Mapa de descuentos con tus tarjetas
         </NuxtLink>
@@ -149,6 +155,7 @@ import {
 } from '~/utils/bankosSeo'
 import {
   BANKOS_LOCATION_ID_RE,
+  BANKOS_HUB_PATH,
   bankosBrandPath,
   coordsLabel,
   directionsUrl,
@@ -251,6 +258,16 @@ const ratingText = computed(() => ratingLabel(detail.value.rating))
 
 const brandHref = computed(() =>
   detail.value.brandSlug ? localePath(bankosBrandPath(detail.value.brandSlug)) : null
+)
+/**
+ * Los otros locales de una marca SIN página propia (menos de 4 locales y un solo emisor: la gran
+ * mayoría). La ficha decía «Uno de los 3 locales de Damen» y no había cómo ver los otros dos: el
+ * mapa buscando el nombre muestra justo esos locales. nofollow: es una búsqueda, no una página.
+ */
+const brandOnMap = computed(() =>
+  !brandHref.value && detail.value.brandLocations > 1
+    ? localePath({ path: BANKOS_HUB_PATH, query: { q: detail.value.brandName } })
+    : null
 )
 
 /** La página del rubro de la marca, si existe (migas visibles y del JSON-LD). */

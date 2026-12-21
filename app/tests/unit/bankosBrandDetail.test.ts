@@ -246,3 +246,20 @@ describe('location pages: robots and sitemap share one rule', () => {
     expect(read('server/api/__sitemap__/urls.get.ts')).toContain('loadIndexableBankosLocationIds(')
   })
 })
+
+describe('location pages: the other locales of the brand', () => {
+  const page = readFileSync(
+    fileURLToPath(
+      new URL('../../pages/descuentos-con-tarjeta-uruguay/local/[local].vue', import.meta.url)
+    ),
+    'utf8'
+  )
+
+  // «Uno de los 3 locales de Damen» y ningún enlace: la marca no tenía página (menos de 4 locales
+  // y un emisor, la mayoría). El mapa buscando el nombre muestra esos locales.
+  it('a brand without its own page links to the map searching its name', () => {
+    expect(page).toMatch(/query: \{ q: detail\.value\.brandName \}/)
+    expect(page).toMatch(/v-else-if="brandOnMap"[^>]*rel="nofollow"/)
+    expect(page.match(/v-else-if="brandOnMap"/g)).toHaveLength(2)
+  })
+})
