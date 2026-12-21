@@ -161,7 +161,10 @@
           class="mb-4"
         >
           <template v-if="!query">
-            En un shopping el GPS suele errarle por varios metros: probá con un radio más grande.
+            {{
+              nothingNear ??
+              'En un shopping el GPS suele errarle por varios metros: probá con un radio más grande.'
+            }}
           </template>
           <template v-if="!query && widerRadius" #actions>
             <VBtn
@@ -262,6 +265,8 @@ import {
   brandsToAlert,
   distanceLabel,
   markAlerted,
+  nextRadius,
+  nothingNearText,
   shouldRequery,
   verdictFor,
   watchStatusText,
@@ -358,8 +363,11 @@ type State = 'idle' | 'locating' | 'loading' | 'ready' | 'denied'
 const state = ref<State>('idle')
 const errorMessage = ref('')
 const radius = ref<number>(NEARBY_RADII[0])
-/** The next radius up, offered when nothing is this close; none past the widest. */
-const widerRadius = computed(() => NEARBY_RADII.find(r => r > radius.value) ?? 0)
+/** Metros al local más cercano cuando no hay nada en el radio (lo calcula el servidor). */
+const nearestM = ref<number | null>(null)
+/** The next radius up that reaches the nearest place; none when even the widest does not. */
+const widerRadius = computed(() => nextRadius(radius.value, nearestM.value))
+const nothingNear = computed(() => nothingNearText(nearestM.value))
 const query = ref('')
 const brands = ref<NearbyBrand[]>([])
 const found = ref(0)
@@ -569,22 +577,27 @@ async function fetchNearby() {
   if (!coords.value || !cards.value.length) {
     brands.value = []
     found.value = 0
+    nearestM.value = null
     state.value = 'idle'
     return
   }
   state.value = 'loading'
   try {
-    const res = await $fetch<{ brands: NearbyBrand[]; found: number }>('/api/bankos/cerca', {
-      query: {
-        lat: coords.value.lat,
-        lng: coords.value.lng,
-        r: radius.value,
-        cards: [...cards.value].sort().join(','),
-      },
-    })
+    const res = await $fetch<{ brands: NearbyBrand[]; found: number; nearestM?: number | null }>(
+      '/api/bankos/cerca',
+      {
+        query: {
+          lat: coords.value.lat,
+          lng: coords.value.lng,
+          r: radius.value,
+          cards: [...cards.value].sort().join(','),
+        },
+      }
+    )
     if (request !== requestSequence) return
     brands.value = res.brands || []
     found.value = res.found || 0
+    nearestM.value = res.nearestM ?? null
     state.value = 'ready'
   } catch {
     if (request !== requestSequence) return

@@ -12,7 +12,12 @@
 import { getDiscountCatalog, flattenForCards } from '../../utils/bankos'
 import { bankosCatalogIndex } from '../../utils/bankosCatalogIndex'
 import { BANKOS_CARDS } from '../../../utils/bankos'
-import { nearbyBrands, type NearbyBrand, type NearbyPoint } from '../../../utils/bankosNearby'
+import {
+  nearbyBrands,
+  nearestDistanceM,
+  type NearbyBrand,
+  type NearbyPoint,
+} from '../../../utils/bankosNearby'
 import { getBrandSummaryMap } from '../../utils/bankosBrandInfo'
 import { attachBrandSummaries, type BrandSummaryFields } from '../../../utils/bankosBrandSummary'
 
@@ -29,6 +34,11 @@ export interface BankosNearbyResponse {
   brands: Array<NearbyBrand & BrandSummaryFields>
   /** Marcas dentro del radio en total, antes del recorte. */
   found: number
+  /**
+   * Sin nada en el radio: metros al local más cercano de esas tarjetas (null si hay algo cerca o
+   * no hay ninguno). La página dice dónde está en vez de ofrecer otro radio que tampoco alcanza.
+   */
+  nearestM?: number | null
   source: 'live' | 'snapshot' | 'cache'
   generatedAt: string | null
 }
@@ -78,6 +88,7 @@ export default defineEventHandler(async (event): Promise<BankosNearbyResponse> =
     radiusM,
     brands: attachBrandSummaries(all.slice(0, MAX_BRANDS), await getBrandSummaryMap()),
     found: all.length,
+    nearestM: all.length ? null : nearestDistanceM(points, lat, lng),
     source,
     generatedAt: catalog.generatedAt,
   }
