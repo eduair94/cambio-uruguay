@@ -533,3 +533,15 @@ export function favoriteButtonLabel(brandName: string, place?: string | null): s
   const where = place?.trim()
   return `Favorito: ${brandName}${where ? `, ${where}` : ''}`
 }
+
+/**
+ * El aviso del mapa vacío en el teléfono. La pista «Con otras tarjetas sí» vive en la lista: sin
+ * nombrarla acá, quien busca «zapatería» con Itaú ve un mapa vacío y no se entera de que OCA tiene
+ * cinco (21/12/2026). `elsewhereTotal` es lo que contestó /api/bankos/brand-search.
+ */
+export function mapEmptyLabel(elsewhereTotal: number): string {
+  if (elsewhereTotal <= 0) return 'Ningún comercio con estos filtros · Ver por qué'
+  const brands =
+    elsewhereTotal === 1 ? '1 marca' : `${elsewhereTotal.toLocaleString('es-UY')} marcas`
+  return `Con tus tarjetas no · Con otras: ${brands}`
+}
