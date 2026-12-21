@@ -5,6 +5,7 @@ import {
   foldSearchText,
   matchesSearch,
   offerSearchTerms,
+  searchDays,
   searchHaystack,
   searchTokens,
 } from '~/utils/bankosSearch'
@@ -120,5 +121,47 @@ describe('bankosSearch: lo que se compra encuentra el rubro que lo vende', () =>
         ).toBe(true)
       }
     }
+  })
+})
+
+// Medido el 21/12/2026 sobre los 7.270 locales con todas las tarjetas: «farmacias con descuento»
+// daba 0, «pizzerias» 2 (contra 20 de «pizzeria») y «bares» 2 (contra 56 bares de verdad).
+describe('búsquedas escritas como frase', () => {
+  const farmacia = ['Farmacia San Roque', 'Farmacias']
+
+  it('las palabras de relleno no filtran', () => {
+    expect(find(farmacia, 'farmacias con descuento')).toBe(true)
+    expect(find(farmacia, 'descuentos en farmacia')).toBe(true)
+    expect(find(['Heladería Las Delicias', 'Heladerías'], 'promociones de heladerías')).toBe(true)
+    // El relleno no inventa coincidencias: la otra palabra sigue mandando.
+    expect(find(farmacia, 'descuentos en heladerias')).toBe(false)
+  })
+
+  it('un plural encuentra el singular como palabra entera', () => {
+    expect(find(['Pizzería Trouville', 'Restaurantes'], 'pizzerias')).toBe(true)
+    expect(find(['Bar Facal', 'Restaurantes'], 'bares')).toBe(true)
+    expect(find(['Ferretería Americana', 'Hogar'], 'ferreterias')).toBe(true)
+    // «flores» no es el «flor» de «Florida», ni «bares» el «bar» de «Barraca».
+    expect(find(['Supermercado Florida', 'Mercados'], 'flores')).toBe(false)
+    expect(find(['Barraca Europa', 'Hogar'], 'bares')).toBe(false)
+  })
+})
+
+describe('searchDays', () => {
+  it('lee los días nombrados, con o sin tilde y en plural', () => {
+    expect(searchDays(searchTokens('pizza el sábado'))).toEqual([6])
+    expect(searchDays(searchTokens('Miércoles y viernes'))).toEqual([3, 5])
+    expect(searchDays(searchTokens('domingos'))).toEqual([7])
+    expect(searchDays(searchTokens('farmacia'))).toEqual([])
+  })
+
+  it('«finde» y «fin de semana» son sábado y domingo', () => {
+    expect(searchDays(searchTokens('finde'))).toEqual([6, 7])
+    expect(searchDays(searchTokens('restaurantes fin de semana'))).toEqual([6, 7])
+  })
+
+  it('un día no filtra por texto: lo filtra la página con los días del beneficio', () => {
+    expect(find(['Pizza Uno', 'Restaurantes'], 'pizza sábado')).toBe(true)
+    expect(find(['Pizza Uno', 'Restaurantes'], 'restaurantes fin de semana')).toBe(true)
   })
 })

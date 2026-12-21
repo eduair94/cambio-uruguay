@@ -58,11 +58,72 @@ function markOfferWords(text: string): string {
     .replace(/\b(\d)\s*x\s*(\d)\b/giu, ' $1x$2 ')
 }
 
-/** Las palabras de la búsqueda, plegadas. Vacía = no filtrar. */
+/** Las palabras de la búsqueda, plegadas. Vacía = no filtrar. «fin de semana» es una: «finde». */
 export function searchTokens(query: string | null | undefined): string[] {
   return foldSearchText(markOfferWords(query ?? ''))
+    .replace(/\bfin de semana\b/g, 'finde')
     .split(' ')
     .filter(Boolean)
+}
+
+/**
+ * Lo que se escribe en una página de descuentos sin nombrar un comercio: «farmacias con
+ * descuento», «descuentos en heladerías». Ningún local dice «descuento» ni «con», así que cada una
+ * de esas búsquedas daba 0 (medido el 21/12/2026 sobre 7.270 locales). No filtran: se dan por
+ * cumplidas, y la búsqueda decide con las demás palabras.
+ */
+const FILLER_WORDS: ReadonlySet<string> = new Set([
+  'descuento',
+  'descuentos',
+  'beneficio',
+  'beneficios',
+  'promo',
+  'promos',
+  'promocion',
+  'promociones',
+  'oferta',
+  'ofertas',
+  'tarjeta',
+  'tarjetas',
+  'con',
+  'en',
+  'de',
+  'del',
+  'el',
+  'la',
+  'los',
+  'las',
+  'para',
+  'por',
+  'y',
+])
+
+/**
+ * Los días que se escriben en la búsqueda (1 = lunes … 7 = domingo, como `appliesOnDay`). Ningún
+ * texto de local dice «sábado»: la página filtra por los días del beneficio (`searchDays`).
+ */
+const DAY_WORDS: ReadonlyMap<string, readonly number[]> = new Map([
+  ['lunes', [1]],
+  ['martes', [2]],
+  ['miercoles', [3]],
+  ['jueves', [4]],
+  ['viernes', [5]],
+  ['sabado', [6]],
+  ['sabados', [6]],
+  ['domingo', [7]],
+  ['domingos', [7]],
+  ['finde', [6, 7]],
+])
+
+/** Los días que nombra la búsqueda, sin repetir y en orden. Vacío = ningún día. */
+export function searchDays(tokens: readonly string[]): number[] {
+  const days = new Set(tokens.flatMap(token => DAY_WORDS.get(token) ?? []))
+  return [...days].sort((a, b) => a - b)
+}
+
+/** Una palabra que no filtra por texto: relleno o un día (los días los filtra la página). */
+function isNonTextToken(token: string): boolean {
+  return FILLER_WORDS.has(token) || DAY_WORDS.has(token)
 }
 
 /**
@@ -124,6 +185,16 @@ export const SEARCH_SYNONYMS: ReadonlyMap<string, readonly string[]> = new Map(
   SYNONYM_GROUPS.flatMap(([words, also]) => words.map(word => [word, also] as const))
 )
 
+/**
+ * El singular de una palabra en plural, o null. «pizzerias» daba 2 donde «pizzeria» da 20 y «bares»
+ * 2 donde «bar» da 99: los rubros y los nombres van casi siempre en singular. Sólo suma resultados:
+ * se prueba después de la palabra tal cual.
+ */
+function singularOf(token: string): string | null {
+  if (token.length <= 4 || !token.endsWith('s')) return null
+  return /[^aeiou]es$/.test(token) ? token.slice(0, -2) : token.slice(0, -1)
+}
+
 function matchesToken(hay: SearchHaystack, token: string): boolean {
   // «20pct» es una palabra entera: si no, «20%» encontraría también los «120 %».
   if (/^\d+pct$/.test(token)) return ` ${hay.text} `.includes(` ${token} `)
@@ -134,14 +205,21 @@ function matchesToken(hay: SearchHaystack, token: string): boolean {
 
 /**
  * ¿El local tiene TODAS las palabras buscadas? La búsqueda entera sin espacios también vale
- * («tienda inglesa» encuentra un texto que dice «tiendainglesa»).
+ * («tienda inglesa» encuentra un texto que dice «tiendainglesa»). Las palabras de relleno y los
+ * días no cuentan (ver `FILLER_WORDS` y `DAY_WORDS`), y un plural vale también en singular.
  */
 export function matchesSearch(hay: SearchHaystack, tokens: readonly string[]): boolean {
   if (!tokens.length) return true
   if (tokens.length > 1 && hay.compact.includes(tokens.join(''))) return true
-  return tokens.every(
-    token =>
-      matchesToken(hay, token) ||
-      (SEARCH_SYNONYMS.get(token) ?? []).some(also => matchesToken(hay, also))
-  )
+  return tokens.every(token => {
+    if (isNonTextToken(token) || matchesToken(hay, token)) return true
+    if ((SEARCH_SYNONYMS.get(token) ?? []).some(also => matchesToken(hay, also))) return true
+    // El singular, como palabra entera: «flores» no puede volverse el «flor» de «Florida».
+    const singular = singularOf(token)
+    if (singular === null) return false
+    return (
+      ` ${hay.text} `.includes(` ${singular} `) ||
+      (SEARCH_SYNONYMS.get(singular) ?? []).some(also => matchesToken(hay, also))
+    )
+  })
 }
