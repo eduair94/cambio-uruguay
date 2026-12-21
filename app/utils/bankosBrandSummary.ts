@@ -66,12 +66,16 @@ const isHttps = (value: unknown): value is string =>
 export function toBrandInfoPublic(doc: any): BrandInfoPublic | null {
   if (!doc || doc.status !== 'ok' || typeof doc.summary !== 'string' || !doc.summary.trim())
     return null
+  // Las fichas guardadas antes del arreglo de `cleanProse` (classes/bankosbrands/text.ts) traen
+  // «postres..» donde la búsqueda dejaba una cita entre dos puntos; los suspensivos no se tocan.
   const str = (value: unknown): string | null =>
-    typeof value === 'string' && value.trim() ? value.trim() : null
+    typeof value === 'string' && value.trim()
+      ? value.trim().replace(/(^|[^.])\.\.(?!\.)/g, '$1.')
+      : null
   return {
     brandId: String(doc.brandId),
     name: String(doc.name ?? ''),
-    summary: doc.summary.trim(),
+    summary: str(doc.summary)!,
     description: str(doc.description),
     tags: Array.isArray(doc.tags)
       ? doc.tags.filter((t: unknown): t is string => typeof t === 'string').slice(0, 4)

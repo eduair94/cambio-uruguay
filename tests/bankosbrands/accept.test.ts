@@ -161,6 +161,15 @@ describe("text helpers", () => {
     expect(cleanProse("**Heladería** artesanal [1][2].")).toBe("Heladería artesanal.");
   });
 
+  it("cleanProse leaves no double period after a citation", () => {
+    // La forma que llegaba de la búsqueda: el punto, la cita y otro punto.
+    expect(cleanProse("Vende hamburguesas y postres. [1]. Tiene delivery. [2].")).toBe(
+      "Vende hamburguesas y postres. Tiene delivery.",
+    );
+    expect(cleanProse("Ambiente acogedor..")).toBe("Ambiente acogedor.");
+    expect(cleanProse("Y mucho más...")).toBe("Y mucho más...");
+  });
+
   it("instagramHandle only reads profile URLs", () => {
     expect(instagramHandle("https://instagram.com/Foo.Bar/")).toBe("foo.bar");
     expect(instagramHandle("https://www.instagram.com/reel/xyz/")).toBeNull();

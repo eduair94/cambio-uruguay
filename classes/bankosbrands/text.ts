@@ -93,13 +93,16 @@ const PHONE = /(?:\+?\d[\d\s().-]{6,}\d)/;
 /** Un correo: el prompt los prohíbe y aun así llegó uno (2026-12-20, 1 de 652). */
 const EMAIL = /[\w.+-]+@[\w-]+\.[a-z]{2,}/i;
 
-/** Espacios colapsados, sin marcas de cita "[1]" ni markdown, sin oraciones con teléfonos ni correos. */
+/** Espacios colapsados, sin marcas de cita "[1]" (ni el punto doble que dejan) ni markdown, sin oraciones con teléfonos ni correos. */
 export function cleanProse(text: string | null | undefined): string {
   const flat = String(text || "")
     .replace(/\[\d+(?:,\s*\d+)*\]/g, "")
     .replace(/[*_`#]+/g, "")
     .replace(/\s+/g, " ")
     .replace(/\s+([.,;:!?])/g, "$1")
+    // "postres. [1]." quedaba "postres.." al sacar la cita (45 de 652 descripciones, 21/12/2026);
+    // los puntos suspensivos ("...") no se tocan.
+    .replace(/(^|[^.])\.\.(?!\.)/g, "$1.")
     .trim();
   if (!flat) return "";
   return splitSentences(flat)

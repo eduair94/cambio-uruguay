@@ -72,6 +72,10 @@ describe('toBrandInfoPublic', () => {
   it('publishes field by field, only https links, never internals', () => {
     const info = toBrandInfoPublic(doc)!
     expect(info.summary).toBe('Cadena de farmacias.')
+    expect(
+      toBrandInfoPublic({ ...doc, description: 'Hamburguesas y postres.. Delivery... Y más..' })!
+        .description
+    ).toBe('Hamburguesas y postres. Delivery... Y más.')
     expect(info.tags).toEqual(['farmacia'])
     expect(info.instagram).toBeNull()
     expect(info.images).toEqual([
