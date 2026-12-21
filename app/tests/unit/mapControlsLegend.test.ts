@@ -80,7 +80,7 @@ describe('descuentos: the full-screen map', () => {
 
   it('lets the point be dragged and placed', () => {
     const tag = page.slice(page.indexOf('<LocationsMap'), page.indexOf('<template #overlay>'))
-    expect(tag).toContain('\n            user-location-movable\n')
+    expect(tag).toMatch(/\n\s+user-location-movable\n/)
     expect(page).toContain(':pick-point="pickingPoint"')
     expect(page).toContain('@user-location-move="setSearchPoint"')
     expect(page).toContain('@map-point="onMapPoint"')
