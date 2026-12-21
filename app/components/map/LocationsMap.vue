@@ -40,7 +40,11 @@
         />
         <!-- What the page needs while the map fills the screen (search, filters, the list), so
              the visitor does not have to leave full screen to change anything. -->
-        <div v-if="fullscreen && $slots.fullscreen" class="locations-map-overlay">
+        <div
+          v-if="fullscreen && $slots.fullscreen"
+          ref="fullscreenBar"
+          class="locations-map-overlay"
+        >
           <slot name="fullscreen" :exit="toggleFullscreen" />
         </div>
         <!-- What the page floats over the map at ANY size (its own bar, the panel of the selected
@@ -263,6 +267,8 @@ const tileUrl = (config.public as any).tileUrl || MAP_TILE_URL_FALLBACK
 
 const el = ref<HTMLElement | null>(null)
 const frame = ref<HTMLElement | null>(null)
+/** La barra que la página pone abajo en pantalla completa: el encuadre no deja puntos debajo. */
+const fullscreenBar = ref<HTMLElement | null>(null)
 let L: any = null
 let map: any = null
 let cluster: any = null
@@ -918,18 +924,35 @@ function fitOnce() {
  * que conocerlo ANTES de que termine la animación, para saber después si alguien movió el mapa.
  */
 function frameOn(bounds: any, animate = true) {
-  const room = L.point(FIT_PADDING * 2, FIT_PADDING * 2)
+  const below = barInset()
+  const room = L.point(FIT_PADDING * 2, FIT_PADDING * 2 + below)
   const zoom = Math.min(FIT_MAX_ZOOM, map.getBoundsZoom(bounds, false, room))
+  // El mismo corrimiento que aplica `fitBounds` con un margen inferior mayor que el superior.
   const middle = map
     .project(bounds.getSouthWest(), zoom)
     .add(map.project(bounds.getNorthEast(), zoom))
     .divideBy(2)
+    .add(L.point(0, below / 2))
   framed = { bounds, center: map.unproject(middle, zoom), zoom }
   map.fitBounds(bounds, {
-    padding: [FIT_PADDING, FIT_PADDING],
+    paddingTopLeft: [FIT_PADDING, FIT_PADDING],
+    paddingBottomRight: [FIT_PADDING, FIT_PADDING + below],
     maxZoom: FIT_MAX_ZOOM,
     ...(animate ? {} : { animate: false }),
   })
+}
+
+/**
+ * Cuánto tapa la barra de pantalla completa desde abajo. Con el teléfono apaisado (360 px de alto)
+ * la barra se llevaba la quinta parte del mapa y Montevideo, que tiene la mitad de los locales,
+ * quedaba debajo (20/12/2026). Nunca más de medio mapa: una barra rara no deja el mapa sin lugar.
+ */
+function barInset(): number {
+  const bar = fullscreenBar.value
+  if (!fullscreen.value || !bar || !map) return 0
+  const mapBox = map.getContainer().getBoundingClientRect()
+  const covered = mapBox.bottom - bar.getBoundingClientRect().top
+  return Number.isFinite(covered) ? Math.max(0, Math.min(mapBox.height / 2, covered)) : 0
 }
 
 /**
