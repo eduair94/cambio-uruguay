@@ -35,6 +35,7 @@ import {
 } from "./classes/bankosbrands/candidates";
 import type { BrandCandidate } from "./classes/bankosbrands/types";
 import { runBrands } from "./classes/bankosbrands/run";
+import { BRAND_TEXT_VERSION } from "./classes/bankosbrands/accept";
 import type { BankosBrandInfo } from "./classes/bankosbrands/types";
 
 const DAY = 86_400_000;
@@ -107,7 +108,7 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  const stored = (await BankosBrandInfoModel.find({}, { brandId: 1, status: 1, checkedAt: 1, _id: 0 }).lean()) as unknown as StoredState[];
+  const stored = (await BankosBrandInfoModel.find({}, { brandId: 1, name: 1, status: 1, checkedAt: 1, description: 1, textVersion: 1, _id: 0 }).lean()) as unknown as StoredState[];
   const storedById = new Map(stored.map((s) => [s.brandId, s]));
   const now = new Date();
   const kinguiOnly = await kinguiOnlyCandidates(new Set(candidates.map((c) => c.brandId)), now);
@@ -127,7 +128,8 @@ async function main(): Promise<void> {
       // Una relectura que falla no borra un resumen bueno: se conserva y se reintenta en 14 días.
       await BankosBrandInfoModel.updateOne(
         { brandId: info.brandId },
-        { $set: { checkedAt: new Date(now.getTime() - (OK_TTL_DAYS - ERROR_TTL_DAYS) * DAY) } }
+        // La versión también: si no, un resumen viejo con dirección se volvería a pedir cada noche.
+        { $set: { checkedAt: new Date(now.getTime() - (OK_TTL_DAYS - ERROR_TTL_DAYS) * DAY), textVersion: BRAND_TEXT_VERSION } }
       );
       return;
     }

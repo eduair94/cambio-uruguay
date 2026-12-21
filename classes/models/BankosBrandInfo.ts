@@ -21,6 +21,7 @@ const BankosBrandInfoSchema = new Schema(
     sources: { type: Schema.Types.Mixed, default: [] },
     confidence: { type: String, default: null },
     model: { type: String, default: "" },
+    textVersion: { type: Number, default: 1 },
     checkedAt: { type: Date, required: true },
   },
   { timestamps: true }

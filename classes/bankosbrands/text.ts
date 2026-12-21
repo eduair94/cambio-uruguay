@@ -90,8 +90,10 @@ export function hostOf(url: string): string {
 
 /** Un teléfono escrito (7+ dígitos, con espacios o guiones): esa oración no se guarda. */
 const PHONE = /(?:\+?\d[\d\s().-]{6,}\d)/;
+/** Un correo: el prompt los prohíbe y aun así llegó uno (2026-12-20, 1 de 652). */
+const EMAIL = /[\w.+-]+@[\w-]+\.[a-z]{2,}/i;
 
-/** Espacios colapsados, sin marcas de cita "[1]" ni markdown, sin oraciones con teléfonos. */
+/** Espacios colapsados, sin marcas de cita "[1]" ni markdown, sin oraciones con teléfonos ni correos. */
 export function cleanProse(text: string | null | undefined): string {
   const flat = String(text || "")
     .replace(/\[\d+(?:,\s*\d+)*\]/g, "")
@@ -100,11 +102,80 @@ export function cleanProse(text: string | null | undefined): string {
     .replace(/\s+([.,;:!?])/g, "$1")
     .trim();
   if (!flat) return "";
-  const sentences = flat.match(/[^.!?]+[.!?]*/g) ?? [flat];
-  return sentences
-    .filter((sentence) => !PHONE.test(sentence.replace(/\b(19|20)\d{2}\b/g, "")))
-    .join("")
+  return splitSentences(flat)
+    .filter((sentence) => !PHONE.test(sentence.replace(/\b(19|20)\d{2}\b/g, "")) && !EMAIL.test(sentence))
+    .join(" ")
     .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Abreviaturas que terminan en punto sin terminar la oración: "Av. 8 de Octubre", "Lima 1801 esq.
+ * Justicia". Sin esta lista la oración de la dirección se partía en dos y la mitad quedaba suelta.
+ */
+const ABBREVIATION = /(?:^|[\s(])(?:av|avda|gral|cnel|dr|dra|esq|bv|bvar|bvr|sr|sra|pte|ing|prof|sta|sto|km|nro|n|no|st|cno|pje|ej)\.$/i;
+
+/** Oraciones de un texto ya limpio, respetando abreviaturas y números con punto ("km 34.500"). */
+export function splitSentences(text: string): string[] {
+  const out: string[] = [];
+  let start = 0;
+  for (const match of text.matchAll(/[.!?]+(?=\s+|$)/g)) {
+    const end = (match.index ?? 0) + match[0].length;
+    const head = text.slice(start, end);
+    if (match[0] === "." && ABBREVIATION.test(head) && end < text.length) continue;
+    out.push(head.trim());
+    start = end;
+  }
+  const tail = text.slice(start).trim();
+  if (tail) out.push(tail);
+  return out.filter(Boolean);
+}
+
+/** Palabras que anuncian una ubicación. Sin una de ellas, "Tiene 15 locales" no es una dirección. */
+const PLACE_CUE =
+  /\b(?:ubicad[oa]s?|se encuentra|se ubica|situad[oa]s?|queda en|direcci[oó]n|calle|avenida|av\.|avda\.|bulevar|boulevard|bv\.|bvar\.?|ruta|camino|esquina|esq\.|km|kil[oó]metro|intersecci[oó]n)(?=[\s.,]|$)/i;
+/**
+ * Palabra + número de puerta. El número no es una cantidad ("15 locales", "40 años") ni el día del
+ * nombre de una calle ("calle 18 de Julio" no da un local: "18 de Julio 884" sí, por el 884).
+ */
+const DOOR_NUMBER =
+  /([a-záéíóúñ][\wáéíóúñ'.]*)\s+(?:al\s+|n[º°o]\.?\s*)?(\d{1,5})\b(?!\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|setiembre|septiembre|octubre|noviembre|diciembre)\b)(?!\s*(?:%|años|año|locales|sucursales|tiendas|metros|m\b|m²|m2|productos|marcas|personas|clientes|cuadras|habitaciones|plazas|generaciones|horas))/gi;
+/** Lo que delante de un número no es una calle: "desde 1985", "con 3", "más de 20". */
+const NOT_A_STREET = new Set([
+  "desde", "en", "hace", "año", "años", "fundada", "fundado", "más", "mas", "de", "con", "tiene", "cuenta",
+  "unos", "unas", "sus", "los", "las", "el", "la", "y", "o", "a", "e", "u", "entre", "hasta", "por", "para",
+  "sobre", "al", "del", "casi", "cerca", "solo", "sólo", "ofrece", "ofrecen", "suma", "reúne",
+]);
+/** Un horario con días y hora: cambia, y en la página parece un dato verificado. */
+const WEEKDAY = /\b(?:lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bados?|domingos?|atiende|atienden|abre|abren|horarios?)\b/i;
+const CLOCK = /\b\d{1,2}(?::\d{2}\b|\s*(?:hs?|horas|am|pm)\b)/i;
+
+/**
+ * ¿La oración da la calle y el número (o el horario) de un local? En una marca con varios locales
+ * esa dirección es la de UNO solo, y en la ficha de otro local dice lo contrario que el mapa
+ * (Damen: la ficha de Rostand 1561 decía "ubicado en Guipúzcoa 447"). Cada local ya trae su
+ * dirección del catálogo, así que el texto de la marca no la repite. Un número que es parte del
+ * nombre ("Pier 21", "Tres 36") no cuenta.
+ */
+export function isLocationDetail(sentence: string, brandName = ""): boolean {
+  if (WEEKDAY.test(sentence) && CLOCK.test(sentence)) return true;
+  if (!PLACE_CUE.test(sentence)) return false;
+  const brand = ` ${normalizeText(brandName)} `;
+  for (const match of sentence.matchAll(DOOR_NUMBER)) {
+    const word = match[1].toLowerCase().replace(/\.$/, "");
+    if (NOT_A_STREET.has(word)) continue;
+    if (brand.includes(` ${match[2]} `)) continue;
+    if (/^(?:19|20)\d{2}$/.test(match[2]) && /^(?:en|desde)$/i.test(word)) continue;
+    return true;
+  }
+  return false;
+}
+
+/** El texto sin las oraciones de calle y número ni de horario. */
+export function dropLocationDetails(text: string, brandName = ""): string {
+  return splitSentences(text)
+    .filter((sentence) => !isLocationDetail(sentence, brandName))
+    .join(" ")
     .trim();
 }
 
