@@ -6048,6 +6048,12 @@ export function tokenize(q: string): string[] {
   return fold(q).split(/\s+/).filter(Boolean)
 }
 
+/** True when every part of a slug (`brou`, `alter_cambio`) is one of the query's words. */
+function namesSlug(slug: string, tokens: readonly string[]): boolean {
+  const parts = slug.split(/[_-]+/).filter(Boolean)
+  return parts.length > 0 && parts.every(part => tokens.includes(part))
+}
+
 /** True when any whitespace/hyphen-delimited word of `hay` starts with `token`. */
 function wordStarts(hay: string, token: string): boolean {
   return hay.split(/[\s-]+/).some(w => w.startsWith(token))
@@ -6171,6 +6177,15 @@ export function scoreDocs(query: string, docs: readonly SearchDoc[]): SearchResu
     else if (doc._title === raw) score = 92
     else if (doc._title.startsWith(raw)) score = 74
     else if (tokens.every(t => wordStarts(doc._title, t))) score = 56
+    // "dólar brou": the query names a casa (by its code) and every other word is about its page.
+    // The casa's title ("BROU (Banco República)") rarely matches what people type, and without
+    // this the pages that only mention it ranked above the one about it.
+    else if (
+      doc.type === 'casa' &&
+      namesSlug(doc._slug, tokens) &&
+      tokens.every(t => doc._hay.includes(t))
+    )
+      score = 56
     else if (doc._title.includes(raw)) score = 40
     else if (tokens.every(t => doc._hay.includes(t))) score = 26
 

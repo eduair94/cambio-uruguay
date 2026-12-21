@@ -241,7 +241,10 @@ export function buildSearchIndex(ctx: SearchIndexContext): SearchDoc[] {
         type: 'casa',
         section: 'houses',
         title: casa.name,
-        description: '',
+        // What the page answers, so "dólar brou" or "cotización itaú" find it: with an empty
+        // description its only words were the name and the category, and pages that merely
+        // mention the casa outranked the one about it.
+        description: t('casaPage.ogSubtitle'),
         icon: casa.category === 'banco' ? 'mdi-bank' : 'mdi-store-outline',
         to: `/casa/${casa.code}`,
         keywords: [casa.code, casa.category],
