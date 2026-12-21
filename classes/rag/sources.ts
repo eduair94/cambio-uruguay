@@ -10,8 +10,21 @@
 // So: three buckets. Excluded, stub (title + description, one chunk, enough to win "¿dónde cambio
 // en Maldonado?"), and full (the pages written to be read).
 
-/** Locale mirrors. The bot writes in Spanish; an English page is never the right link for r/uruguay. */
-const LOCALE_PREFIXES = ["/en/", "/pt/"] as const;
+/**
+ * Locale mirrors. The bot writes in Spanish; an English page is never the right link for r/uruguay.
+ *
+ * Every locale the site serves, not only /en and /pt: the pages with vue-i18n copy in the extra
+ * locales (`EXTRA_LOCALE_ROUTES` in app/utils/locales.ts: /pizarra, /historico, /comparar…) are in
+ * the sitemap in all 38, and with only /en and /pt here they were crawled at full text. Measured
+ * 2026-12-21: a search for "dolar brou" in /api/site/search (the MCP `search_site`, the assistant)
+ * returned /id/pizarra, in Indonesian, as its fourth passage. Mirror of `CORE_LOCALES` minus `es`
+ * plus `EXTRA_LOCALES` (tests/rag/locale_parity.test.ts keeps them equal).
+ */
+export const LOCALE_CODES: readonly string[] = Object.freeze([
+  "en", "pt",
+  "fr", "de", "it", "nl", "ca", "ro", "pl", "cs", "sk", "hu", "sv", "da", "no", "fi", "el", "bg", "hr", "sl",
+  "lt", "lv", "et", "ru", "uk", "tr", "zh", "ja", "ko", "hi", "id", "ms", "vi", "th", "ar", "fa", "ur", "he",
+]);
 
 /**
  * Never indexed at all.
@@ -70,7 +83,8 @@ export function normalisePath(loc: string): string {
 
 /** `true` for the locale mirrors and the pages listed as never-indexed. */
 export function isExcluded(path: string): boolean {
-  if (LOCALE_PREFIXES.some((p) => path.startsWith(p)) || path === "/en" || path === "/pt") return true;
+  const first = path.split("/")[1] ?? "";
+  if (LOCALE_CODES.includes(first)) return true;
   return EXCLUDED_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
 }
 
