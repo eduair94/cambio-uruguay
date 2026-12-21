@@ -148,6 +148,9 @@ describe("piezas de choque y mecánica (2026-12-21)", () => {
     ["radiador", "Radiador Motor Vw Gol Parati Saveiro 1.6", "Volkswagen", "Gol"],
     ["alternador", "Alternador Renault Clio Kangoo 12v 70a", "Renault", "Clio"],
     ["arranque", "Motor De Arranque Renault Clio 1.6 16v", "Renault", "Clio"],
+    // Muestra del 21/12: el que no dice «motor» también es el motor de arranque.
+    ["arranque", "Arranque Ford  Ecosport Kinetic 1.6/fiesta/ka/focus 9d. 12v.", "Ford", "Ka"],
+    ["arranque", "Burro Motor Arranque Ford Ecosport Ka 1.6 Motor Zetec Rocam", "Ford", "Ka"],
     ["bomba_agua", "Bomba De Agua Volkswagen Gol 1.6 G5 G6 G7 G8 2009/2023", "Volkswagen", "Gol"],
   ])("%s acepta «%s»", (key, title, brand, model) => {
     expect(matches(title, brand, model, key)).toBe(true);
@@ -173,6 +176,10 @@ describe("piezas de choque y mecánica (2026-12-21)", () => {
     ["alternador", "Correa Alternador Renault 19/clio", "Renault", "Clio"],
     ["alternador", "Polea Alternador Renault Captur Clio 1.0 1.3tce Mits. 7r 54e", "Renault", "Clio"],
     ["arranque", "Bendix Motor Arranque Renault Clio", "Renault", "Clio"],
+    ["arranque", "Relay De Arranque Ford Ka", "Ford", "Ka"],
+    ["arranque", "Kit Reparacion Motor Arranque Ford Ka", "Ford", "Ka"],
+    ["arranque", "Cable De Arranque Ford Ka 2 Metros", "Ford", "Ka"],
+    ["arranque", "Llave De Arranque Ford Ka", "Ford", "Ka"],
     ["bomba_agua", "Deposito Agua Lava Parabrisa Chevrolet Onix/prisma 17/", "Chevrolet", "Onix"],
     ["bomba_agua", "Kit Distribucion Con Bomba De Agua Volkswagen Gol", "Volkswagen", "Gol"],
   ])("%s rechaza «%s»", (key, title, brand, model) => {

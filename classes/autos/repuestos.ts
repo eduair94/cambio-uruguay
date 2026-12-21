@@ -122,8 +122,10 @@ export const CAR_PARTS: readonly CarPart[] = [
   },
   {
     key: "arranque", label: "Motor de arranque", category: ROOT, query: "motor de arranque", perUnit: false, front: false, group: "mecanica",
-    mustSay: [/\barranque\b/, /\bmotor\b/],
-    mustNotSay: /\b(bendix|automatico|solenoide|rele|escobillas?|carbones?|bujes?|inducido|tapa|soporte|llave|boton|tambor|interruptor|chicote)\b/,
+    // «Arranque Ford Ecosport …» sin «motor» también es el motor de arranque (muestra del 21/12/2026);
+    // lo que no lo es se va por nombre.
+    mustSay: [/\barranque\b/],
+    mustNotSay: /\b(bendix|automatico|solenoide|rele|relay|escobillas?|carbones?|bujes?|inducido|tapa|soporte|llave|boton|pulsador|tambor|interruptor|chicote|cables?|reparacion|kit\s+reparacion)\b/,
   },
   {
     key: "bomba_agua", label: "Bomba de agua", category: ROOT, query: "bomba de agua", perUnit: false, front: false, group: "mecanica",

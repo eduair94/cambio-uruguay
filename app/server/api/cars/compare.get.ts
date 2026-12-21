@@ -40,7 +40,11 @@ export default defineEventHandler(async (event): Promise<CarCompareResponse> => 
   )
     .maxTimeMS(3_000)
     .lean()
-    .catch(() => [])
+    .catch(error => {
+      // Opcionales, pero no mudos: una lectura caída se ve en Sentry Logs.
+      console.warn('[cars/compare] repuestos no disponibles:', (error as Error)?.message)
+      return []
+    })
   const bySlug = new Map(reports.map(report => [report.marketSlug, report]))
   for (const column of response.columns) {
     const years = carComparePartsYears(bySlug.get(column.slug))
