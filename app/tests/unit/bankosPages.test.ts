@@ -275,7 +275,8 @@ describe('reduceBrands', () => {
   it('ordena las marcas por locales y suma bien los totales', () => {
     const out = reduceBrands(RAW)
     expect(out.brands.map(b => b.name)).toEqual(['Super Dos', 'Café Uno', 'Farmacia Tres'])
-    expect(out.totals).toEqual({ brands: 3, locations: 6 })
+    // `super` la tienen dos emisores y sus locales cuentan una vez en el mapa.
+    expect(out.totals).toEqual({ brands: 3, locations: 6, mapped: 6 })
   })
 
   it('conserva los días declarados y descarta la basura', () => {
@@ -330,6 +331,8 @@ describe('reduceBrands', () => {
     expect(out.tiers.find(t => t.kind === 'debit')!.locations).toBe(1)
     // La cuenta de la marca no cambia: de ella sale qué marca tiene página.
     expect(out.brands.find(b => b.brandId === 'super')!.locations).toBe(3)
+    // «locales en el mapa» de la página del emisor: lo que el mapa abre (l1, l2, l3), no los 5.
+    expect(out.totals).toEqual({ brands: 2, locations: 5, mapped: 3 })
   })
 })
 
