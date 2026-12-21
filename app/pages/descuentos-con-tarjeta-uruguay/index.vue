@@ -1347,6 +1347,7 @@ import {
   bankosFiltersFromQuery,
   bankosFiltersToQuery,
 } from '~/utils/bankosShareQuery'
+import { sameRequest } from '~/utils/sameRequest'
 import { replaceQueryInPlace } from '~/utils/historyQuery'
 
 const localePath = useLocalePath()
@@ -1866,11 +1867,19 @@ const faqItems = computed<FaqItem[]>(() => {
 })
 
 const cardsParam = computed(() => [...selectedCards.value].sort().join(','))
+/**
+ * Al cargar, el `refresh()` de `onMounted` y el `watch` de `cardsParam` (las tarjetas guardadas
+ * llegan en el mismo montaje) pedían lo mismo dos veces: dos respuestas de ~3 MB a 60 ms una de
+ * otra en cada visita con tarjetas. Con las mismas tarjetas se comparte el pedido en curso.
+ */
+const fetchDiscounts = sameRequest(cards =>
+  $fetch<BankosDiscountsResponse>('/api/bankos/discounts', { query: { cards } })
+)
 const { data, pending, refresh } = await useLazyAsyncData<BankosDiscountsResponse>(
   'bankos-discounts',
   () =>
     cardsParam.value
-      ? $fetch('/api/bankos/discounts', { query: { cards: cardsParam.value } })
+      ? fetchDiscounts(cardsParam.value)
       : Promise.resolve({
           source: 'cache',
           generatedAt: null,
