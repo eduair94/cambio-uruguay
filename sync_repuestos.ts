@@ -14,13 +14,14 @@ import { buildCarDictionary } from "./classes/autos/catalog/dictionary";
 import { slugify } from "./classes/autos/normalize";
 import { bridgeWindowOpen } from "./classes/autos/repuestosHarvest";
 import { loadVocabularies } from "./classes/autos/store";
+import { loadItemPhotos } from "./classes/fbphotos/store";
 import { dropUnavailableFacebook, loadFacebookUnavailable, markDroppedFacebookRows } from "./classes/fbphotos/unavailable";
 import { fetchUsdUyuRate } from "./classes/rentals/rate";
 import { buildPartRow, type PartContext } from "./classes/repuestos/build";
 import { withPartsModels } from "./classes/repuestos/dictionary";
 import { harvestGil } from "./classes/repuestos/sources/gil";
 import { harvestMlParts } from "./classes/repuestos/sources/mercadolibre";
-import { vehiclesForParts } from "./classes/repuestos/sources/vehicles";
+import { vehiclesForParts, withCopiedPhotos } from "./classes/repuestos/sources/vehicles";
 import { WOO_PARTS_STORES, harvestWooParts } from "./classes/repuestos/sources/woo";
 import {
   ensurePartIndexes, loadDictionaryRows, loadPartsState, loadVehicleAdverts, pruneParts, publishPartsMeta, saveParts, savePartsState,
@@ -106,7 +107,9 @@ async function main(): Promise<void> {
     const unavailable = dryRun ? new Map() : await loadFacebookUnavailable();
     const available = dropUnavailableFacebook(vehiclesForParts(cards, listings, dictionary), unavailable, part => (part.source === "facebook" ? part.sourceId : null));
     if (available.dropped) console.log(`[repuestos] facebook no disponibles fuera: ${available.dropped}`);
-    const parts = available.kept;
+    const ids = available.kept.filter(part => part.source === "facebook").map(part => part.sourceId);
+    // Sin las copias se publica igual, con la foto de la tarjeta.
+    const parts = withCopiedPhotos(available.kept, await loadItemPhotos(ids).catch(() => new Map<string, string[]>()));
     let published = 0;
     // Un tramo es de una sola fuente: cada una tiene su propia frescura.
     for (const source of ["facebook", "mercadolibre"] as const) published += await publish(parts.filter(part => part.source === source));

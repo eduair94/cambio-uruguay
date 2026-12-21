@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildCarDictionary } from "../../classes/autos/catalog/dictionary";
-import { vehiclesForParts, type VehicleCard } from "../../classes/repuestos/sources/vehicles";
+import { vehiclesForParts, withCopiedPhotos, type VehicleCard } from "../../classes/repuestos/sources/vehicles";
 import { partUpsert, planPartWrites } from "../../classes/repuestos/store";
 import type { CarPartListing } from "../../classes/repuestos/types";
 
@@ -45,6 +45,11 @@ describe("vehiclesForParts", () => {
     ["a motorbike", { title: "Vendo honda tornado por partes" }], ["nothing named", { title: "Vendo por partes" }], ["already sold", { isSold: true }],
     ["a buyer", { title: "Compro Hyundai Accent para repuestos" }], ["a car for sale", { title: "Hyundai Accent 2011 impecable" }],
   ])("leaves out %s", (_, over) => expect(vehiclesForParts([card(over)], [], dictionary)).toEqual([]));
+  it("shows the copied photo, and the card's own while there is none", () => {
+    const parts = vehiclesForParts([card({}), card({ id: "999999999" })], [], dictionary);
+    const images = withCopiedPhotos(parts, new Map([["1788692275787555", ["fb/1788692275787555/a.jpg", "fb/b.jpg"]]])).map(part => part.image);
+    expect(images).toEqual(["https://fotos.cambio-uruguay.com/fb/1788692275787555/a.jpg", "https://scontent.fbcdn.net/a.jpg"]);
+  });
   it("takes the Mercado Libre adverts too", () => {
     const listing = { id: "MLU1", source: "mercadolibre", title: "Suzuki Alto Chocado Solamente Por Partes", url: "https://auto.mercadolibre.com.uy/MLU-1", image: null, department: null, lastSeen: "2026-12-20T10:00:00.000Z" };
     expect(vehiclesForParts([], [listing, { ...listing, id: "x", source: "facebook" }], dictionary)).toHaveLength(1);

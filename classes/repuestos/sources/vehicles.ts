@@ -5,6 +5,7 @@
 import { matchPartModels } from "../../autos/catalog/match";
 import type { CarDictionary } from "../../autos/catalog/dictionary";
 import { parseCarLocation } from "../../autos/normalize";
+import { PUBLIC_PHOTOS_BASE } from "../../media/b2";
 import { cleanPartTitle, isWholeVehicle } from "../build";
 import type { RawPart } from "../types";
 
@@ -47,4 +48,15 @@ export function vehiclesForParts(
       ...base, source: "mercadolibre", sourceId: listing.id, title: listing.title, seenAt: listing.lastSeen, url: listing.url, image: listing.image, department: listing.department,
     }));
   return [...fromFacebook, ...fromMercadoLibre];
+}
+
+/**
+ * La foto de la tarjeta de Facebook vence a los ~4 días; la que `currency-fb-photos` copió al bucket propio,
+ * no. `names`: las fotos copiadas de cada aviso (`loadItemPhotos`).
+ */
+export function withCopiedPhotos(parts: readonly RawPart[], names: ReadonlyMap<string, readonly string[]>): RawPart[] {
+  return parts.map(part => {
+    const cover = part.source === "facebook" ? names.get(part.sourceId)?.[0] : undefined;
+    return cover ? { ...part, image: PUBLIC_PHOTOS_BASE + cover } : part;
+  });
 }

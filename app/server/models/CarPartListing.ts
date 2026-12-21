@@ -36,6 +36,9 @@ const CarPartListingSchema = new Schema(
     firstSeen: { type: String, required: true },
     lastSeen: { type: String, required: true },
     freshUntil: { type: String, required: true },
+    // Un aviso de Facebook que ya no se ofrece: lo escribe `currency-fb-photos`. El app sólo lo filtra, con
+    // `unavailable: null`, que en Mongo coincide con el campo ausente.
+    unavailable: { type: Schema.Types.Mixed, default: undefined },
   },
   { timestamps: false }
 )
