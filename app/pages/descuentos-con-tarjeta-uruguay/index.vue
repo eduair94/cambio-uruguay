@@ -55,7 +55,11 @@
          tiene guardadas (la misma regla que «¿Tengo descuento acá?»): con dieciséis tarjetas el
          bloque medía 1.330 px en un teléfono y el mapa quedaba tres pantallas abajo
          (medido el 19/12/2026). Las acciones van adentro: el título del panel es un botón. -->
-    <CollapsibleSection v-model:open="pickerOpen" class="cards-panel mb-4">
+    <CollapsibleSection
+      :id="BANKOS_CARDS_ANCHOR"
+      v-model:open="pickerOpen"
+      class="cards-panel mb-4"
+    >
       <template #title>
         <span class="selector-head">
           <span>Tus tarjetas</span>
@@ -1358,6 +1362,7 @@ import {
 } from '~/utils/bankosSearch'
 import { sourceConflictLabel, sourceConflicts } from '~/utils/bankosSourceConflict'
 import {
+  BANKOS_CARDS_ANCHOR,
   BANKOS_SHARE_QUERY_KEYS,
   bankosBankIdsFromParam,
   bankosExtrasFromQuery,
@@ -1706,6 +1711,18 @@ function scrollToResults() {
   el.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
   el.focus({ preventScroll: true })
 }
+/**
+ * Entrar con `#tus-tarjetas` (BANKOS_CARDS_ANCHOR) es venir a cambiar las tarjetas: el panel se
+ * abre aunque haya tarjetas guardadas, se pone a la vista y el foco queda en su título.
+ */
+async function openPickerFromAnchor() {
+  pickerOpen.value = true
+  await nextTick()
+  const panel = document.getElementById(BANKOS_CARDS_ANCHOR)
+  if (!panel) return
+  panel.scrollIntoView({ block: 'start' })
+  panel.querySelector<HTMLElement>('.v-expansion-panel-title')?.focus({ preventScroll: true })
+}
 /** «Ver N comercios»: quien lo toca terminó de elegir. */
 async function closePickerAndShowResults() {
   guideShown.value = false
@@ -1746,6 +1763,7 @@ onMounted(() => {
     guideShown.value = false
     foldPicker()
   }
+  if (route.hash === `#${BANKOS_CARDS_ANCHOR}`) openPickerFromAnchor()
   // Las tarjetas y la zona ya se leyeron: fuera de la barra, que la ven GA4 y los anuncios.
   const kept = Object.fromEntries(
     Object.entries(initialQuery)

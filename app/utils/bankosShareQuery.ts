@@ -14,6 +14,13 @@
 import { BANKOS_BANKS, BANKOS_CARDS, bankosTierFromParam, sanitizeCardIds } from './bankos'
 import type { GeoBox } from './mapFit'
 
+/**
+ * El ancla del panel «Tus tarjetas» del mapa. «Cambiar mis tarjetas» y «Elegí tus tarjetas» de la
+ * ficha de una marca entran con ella y el mapa abre el panel y lo pone a la vista: sin ancla la
+ * persona caía en el tope, con el panel plegado unos mil píxeles más abajo (20/12/2026).
+ */
+export const BANKOS_CARDS_ANCHOR = 'tus-tarjetas'
+
 /** Los parámetros que esta página escribe o consume. `banco`/`tipo` son los enlaces de entrada. */
 export const BANKOS_SHARE_QUERY_KEYS = [
   'q',
