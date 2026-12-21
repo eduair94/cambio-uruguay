@@ -1723,6 +1723,33 @@ async function openPickerFromAnchor() {
   if (!panel) return
   panel.scrollIntoView({ block: 'start' })
   panel.querySelector<HTMLElement>('.v-expansion-panel-title')?.focus({ preventScroll: true })
+  keepInPlace(panel, ANCHOR_SETTLE_MS)
+}
+/**
+ * Lo de arriba del panel sigue moviéndose después de llevarlo a la vista: la guía se pliega con
+ * transición y un anuncio puede cargar o encogerse. Medido en producción el 21/12/2026 a 320 px:
+ * el panel terminaba 574 px por encima de la pantalla, 300 ms después de llegar. Se lo vuelve a poner donde
+ * quedó en cada cuadro hasta `ms`, y nunca después de que la persona toque, scrollee o teclee.
+ */
+const ANCHOR_SETTLE_MS = 2000
+function keepInPlace(el: HTMLElement, ms: number) {
+  const target = el.getBoundingClientRect().top
+  const until = performance.now() + ms
+  const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const
+  let done = false
+  const stop = () => {
+    done = true
+    for (const name of inputs) window.removeEventListener(name, stop)
+  }
+  for (const name of inputs) window.addEventListener(name, stop, { passive: true })
+  const frame = () => {
+    if (done) return
+    const drift = el.getBoundingClientRect().top - target
+    if (Math.abs(drift) > 1) window.scrollBy({ top: drift, behavior: 'instant' })
+    if (performance.now() < until) requestAnimationFrame(frame)
+    else stop()
+  }
+  requestAnimationFrame(frame)
 }
 /** «Ver N comercios»: quien lo toca terminó de elegir. */
 async function closePickerAndShowResults() {
