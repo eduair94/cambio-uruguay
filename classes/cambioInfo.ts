@@ -37,6 +37,14 @@ export function mergeOriginDepartments(...sources: unknown[]): string[] {
   return [...departments].sort((a, b) => a.localeCompare(b, "es"));
 }
 
+/** No rows for an origin/currency (/type) in the window: the caller asked for something that is not there. */
+export class NoHistoricalDataError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "NoHistoricalDataError";
+  }
+}
+
 class CambioInfo extends Cambio {
   name: string;
   website: string;
@@ -298,7 +306,7 @@ class CambioInfo extends Cambio {
     )) as CambioObj[];
 
     if (!historicalData || historicalData.length === 0) {
-      throw new Error(`No historical data found for ${origin}/${code} in the last ${periodMonths} months`);
+      throw new NoHistoricalDataError(`No historical data found for ${origin}/${code} in the last ${periodMonths} months`);
     }
 
     // Process the data to create evolution points

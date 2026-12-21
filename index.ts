@@ -9,7 +9,7 @@ import { loadAduanaDoc } from "./classes/aduana/store";
 import type { Lang } from "./classes/banks/news";
 import { loadBriefing } from "./classes/banks/store";
 import BCU_Details from "./classes/bcu_details";
-import { cambio_info } from "./classes/cambioInfo";
+import { cambio_info, NoHistoricalDataError } from "./classes/cambioInfo";
 import CambioFortex from "./classes/cambios/fortex";
 import CambioPrex from "./classes/cambios/prex";
 import { MongooseServer, mongoose } from "./classes/database";
@@ -129,6 +129,31 @@ class ValidationError extends Error {
     this.details = details;
   }
 }
+
+/** A day, an origin/currency pair or a market pair that has no rows: 404 with a body, not a 500. */
+class NotFoundError extends ValidationError {
+  constructor(details: Record<string, unknown>) {
+    super(String(details.error ?? "Not found"), details, 404);
+  }
+}
+
+/**
+ * `?date=` of the routes that read one day of the archive (`/`, `/ping`, `/exchange`,
+ * `/parameters/*`). Each one used to parse it with a lenient moment and no check: `?date=abc` or
+ * `?date=2026-02-30` reached Mongo as an Invalid Date and came back as a 500 carrying mongoose's
+ * cast message, and `/` opened one Redis key per distinct string. Now only a calendar day passes.
+ */
+const dateQueryParam = (raw: unknown): { day: string | null; start: Date | null } => {
+  if (raw === undefined || raw === null || String(raw).trim() === "") return { day: null, start: null };
+  const day = String(raw).trim();
+  if (!isValidDayString(day)) {
+    throw new ValidationError(
+      "Invalid date parameter",
+      createValidationError("date", day, [], "Date must be a calendar day in YYYY-MM-DD format")
+    );
+  }
+  return { day, start: montevideoDayStart(day) };
+};
 
 // --- Regional board parameter helpers -------------------------------------
 // The regional endpoints take country/currency/day filters. Every one of them
@@ -308,16 +333,17 @@ const main = async () => {
    *         $ref: '#/components/responses/InternalError'
    */
   server.getJson("/", async (req: Request): Promise<any> => {
-    let date = req.query.date as string;
-    let dateM = null;
-    if (date) {
-      // Parse date explicitly in Uruguay timezone to ensure consistency
-      dateM = moment.tz(date, "YYYY-MM-DD", "America/Montevideo").toDate();
-    }
+    const { day: date, start: dateM } = dateQueryParam(req.query.date);
     console.log("Date", dateM);
     const cacheKey = `data:${date || "latest"}`;
     const res = await redisCache.getOrSet(cacheKey, () => cambio_info.get_data(dateM, req.query), 30);
-    if (!res?.length) throw new Error("No results found");
+    if (!res?.length) {
+      throw new NotFoundError({
+        error: "No results found",
+        date: date ?? null,
+        suggestion: "There are no quotes for that day. Omit date for today's quotes.",
+      });
+    }
     return res;
   });
 
@@ -965,13 +991,13 @@ const main = async () => {
 
     const result = convertRegional(snapshot.quotes || [], from, to, amount, market);
     if (!result) {
-      return {
+      throw new NotFoundError({
         error: "No hay cotizaciones para ese par",
         from,
         to,
         market: market ?? null,
         available: Object.values(REGIONAL_COUNTRY_CURRENCY),
-      };
+      });
     }
     return { ...result, market: market ?? null, generatedAt: snapshot.generatedAt ?? null };
   });
@@ -1509,12 +1535,7 @@ const main = async () => {
    *                   total: 50
    */
   server.get("ping", async (req: Request, res: Response): Promise<any> => {
-    let date = req.query.date as string;
-    let dateM = null;
-    if (date) {
-      // Parse date explicitly in Uruguay timezone to ensure consistency
-      dateM = moment.tz(date, "YYYY-MM-DD", "America/Montevideo").toDate();
-    }
+    const { day: date, start: dateM } = dateQueryParam(req.query.date);
     console.log("Date", dateM);
     const result = await cambio_info.get_data(dateM, req.query);
     const expected = result.length > 0 && result.length >= 100;
@@ -2499,12 +2520,7 @@ const main = async () => {
    *               error: "not found"
    */
   server.getJson("exchange/:origin{/:code}", async (req: Request<{ origin: string; code?: string }>): Promise<any> => {
-    let date = req.query.date as string;
-    let dateM = null;
-    if (date) {
-      // Parse date explicitly in Uruguay timezone to ensure consistency
-      dateM = moment.tz(date, "YYYY-MM-DD", "America/Montevideo").toDate();
-    }
+    const { day: date, start: dateM } = dateQueryParam(req.query.date);
     const origin = req.params.origin.toLowerCase();
     
     // Validate origin parameter
@@ -2577,8 +2593,28 @@ const main = async () => {
    *               $ref: '#/components/schemas/ErrorResponse'
    */
   server.getJson("distances", async (req: Request): Promise<any> => {
-    const latitude = parseFloat(req.query.latitude as string);
-    const longitude = parseFloat(req.query.longitude as string);
+    // `parseFloat` lets "abc" through as NaN and "12abc" as 12; both used to answer 200 with an
+    // empty `distanceData`, which reads as "no branch is near you" instead of "you sent no position".
+    const latitude = Number(req.query.latitude);
+    const longitude = Number(req.query.longitude);
+    if (
+      String(req.query.latitude ?? "").trim() === "" ||
+      String(req.query.longitude ?? "").trim() === "" ||
+      !Number.isFinite(latitude) ||
+      !Number.isFinite(longitude) ||
+      Math.abs(latitude) > 90 ||
+      Math.abs(longitude) > 180
+    ) {
+      throw new ValidationError(
+        "Invalid latitude/longitude parameter",
+        createValidationError(
+          "latitude/longitude",
+          `${req.query.latitude ?? ""},${req.query.longitude ?? ""}`,
+          [],
+          "Send latitude and longitude as decimal degrees, e.g. latitude=-34.9067&longitude=-56.1990"
+        )
+      );
+    }
     const res = await cambio_info.get_distances(latitude, longitude);
     return res;
   });
@@ -3960,6 +3996,12 @@ const main = async () => {
     const origin = req.params.origin;
     const code = req.params.code.toUpperCase().trim();
     const type = req.params.type;
+    if (!/^[A-Z]{2,5}$/.test(code)) {
+      throw new ValidationError(
+        "Invalid code parameter",
+        createValidationError("code", req.params.code, [], "Code must be a 2-5 letter currency code, e.g. USD")
+      );
+    }
 
     // Validate origin parameter
     const originValidation = validateOrigin(origin);
@@ -3988,6 +4030,16 @@ const main = async () => {
       );
       return evolutionData;
     } catch (error) {
+      if (error instanceof NoHistoricalDataError) {
+        throw new NotFoundError({
+          error: error.message,
+          origin,
+          code,
+          type: type ?? null,
+          period: periodMonths,
+          suggestion: "Use /parameters/types?origin=<origin> to see the currencies and types this origin publishes",
+        });
+      }
       console.error("Evolution endpoint error:", error);
       throw error;
     }
@@ -4070,11 +4122,7 @@ const main = async () => {
    *                   count: 4
    */
   server.getJson("parameters/currencies", async (req: Request): Promise<any> => {
-    let date = req.query.date as string;
-    let dateM = null;
-    if (date) {
-      dateM = moment.tz(date, "YYYY-MM-DD", "America/Montevideo").toDate();
-    }
+    const { day: date, start: dateM } = dateQueryParam(req.query.date);
     
     try {
       const data = await cambio_info.get_data(dateM, req.query);
@@ -4142,11 +4190,7 @@ const main = async () => {
    *                   count: 3
    */
   server.getJson("parameters/types", async (req: Request): Promise<any> => {
-    let date = req.query.date as string;
-    let dateM = null;
-    if (date) {
-      dateM = moment.tz(date, "YYYY-MM-DD", "America/Montevideo").toDate();
-    }
+    const { day: date, start: dateM } = dateQueryParam(req.query.date);
     
     const origin = req.query.origin as string;
     const code = req.query.code as string;
@@ -4299,11 +4343,7 @@ const main = async () => {
    *                     locations: 19
    */
   server.getJson("parameters/all", async (req: Request): Promise<any> => {
-    let date = req.query.date as string;
-    let dateM = null;
-    if (date) {
-      dateM = moment.tz(date, "YYYY-MM-DD", "America/Montevideo").toDate();
-    }
+    const { day: date, start: dateM } = dateQueryParam(req.query.date);
     
     // Get origins
     const availableOrigins = Object.keys(origins).sort();

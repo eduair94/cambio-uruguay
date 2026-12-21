@@ -5,6 +5,22 @@ import * as http from "http";
 import { swaggerSpec } from "../../swagger/config";
 import { FunctionExpress } from "./Express.interface";
 
+/**
+ * An error the client caused or asked for (a bad parameter, a day with no rows): it carries its own
+ * status and a body for the caller. Anything else is a 500 and is logged as one. Duck-typed on
+ * purpose: `index.ts` throws its own `ValidationError`, and `get()` used to turn it into a 500
+ * (`/ping?date=abc` answered with mongoose's cast message).
+ */
+export function isApiError(error: any): error is { statusCode: number; details: unknown } {
+  return (
+    !!error &&
+    typeof error.statusCode === "number" &&
+    error.statusCode >= 400 &&
+    error.statusCode < 500 &&
+    error.details !== undefined
+  );
+}
+
 class Express {
   private port: number;
   private app: express.Application = express();
@@ -102,10 +118,7 @@ class Express {
         }
         res.json(result);
       } catch (error: any) {
-        // Handle ValidationError with proper error details
-        if (error.name === 'ValidationError' && error.details) {
-          return res.status(error.statusCode || 400).json(error.details);
-        }
+        if (isApiError(error)) return res.status(error.statusCode).json(error.details);
         
         // Handle other errors with user-friendly messages
         const errorResponse = {
@@ -131,6 +144,10 @@ class Express {
       try {
         await f(req, res);
       } catch (e: any) {
+        if (isApiError(e)) {
+          if (!res.headersSent) res.status(e.statusCode).json(e.details);
+          return;
+        }
         console.error(`Error in GET /${requestUrl}:`, e?.message || e);
         if (!res.headersSent) {
           res.status(500).json({
@@ -155,10 +172,7 @@ class Express {
         const result: any = await f(req);
         res.json(result);
       } catch (error: any) {
-        // Handle ValidationError with proper error details
-        if (error.name === 'ValidationError' && error.details) {
-          return res.status(error.statusCode || 400).json(error.details);
-        }
+        if (isApiError(error)) return res.status(error.statusCode).json(error.details);
         
         // Handle other errors with user-friendly messages
         const errorResponse = {
