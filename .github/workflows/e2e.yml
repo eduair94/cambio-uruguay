@@ -75,10 +75,29 @@ jobs:
       # playwright.config.ts uses `channel: 'chrome'`; the runner image ships
       # Google Chrome stable, so only the driver needs fetching.
       - run: npx playwright install-deps chromium
+      # Same memory as the deploy build (deploy.yml, "Show the runner's memory and add swap" and
+      # "Build", which hold the history): 14 GB of heap plus 8 GB of swap for what lives outside it.
+      # This build stayed at 12 GB when the deploy one was raised on 2026-12-20, and from then on
+      # every run died in the Nitro stage with "Reached heap limit" and nothing wrong in the code
+      # (run 50738061875 on main). Keep the two numbers in step.
+      - name: Add swap for the build
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -uo pipefail
+          free -m
+          swap_mb="$(free -m | awk '/^Swap:/ {print $2}')"
+          if [ "${swap_mb:-0}" -lt 8000 ]; then
+            sudo fallocate -l 8G /mnt/cu-build-swap &&
+              sudo chmod 600 /mnt/cu-build-swap &&
+              sudo mkswap /mnt/cu-build-swap >/dev/null &&
+              sudo swapon /mnt/cu-build-swap ||
+              echo "::warning::No se pudo sumar swap; el build sigue con la del runner."
+            free -m
+          fi
       - name: Build
         run: npx nuxt build
         env:
-          NODE_OPTIONS: --max-old-space-size=12288
+          NODE_OPTIONS: --max-old-space-size=14336
       - name: Run one spec
         # El spec llega por el entorno y entre comillas, nunca interpolado en el comando.
         run: npx playwright test "$E2E_SPEC"
@@ -129,10 +148,29 @@ jobs:
             [ -e "$f" ] && [ "$f" != .env.example ] && { echo "::error::app/$f presente: no se sube una build con secretos."; exit 1; }
           done
           true
+      # Same memory as the deploy build (deploy.yml, "Show the runner's memory and add swap" and
+      # "Build", which hold the history): 14 GB of heap plus 8 GB of swap for what lives outside it.
+      # This build stayed at 12 GB when the deploy one was raised on 2026-12-20, and from then on
+      # every run died in the Nitro stage with "Reached heap limit" and nothing wrong in the code
+      # (run 50738061875 on main). Keep the two numbers in step.
+      - name: Add swap for the build
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -uo pipefail
+          free -m
+          swap_mb="$(free -m | awk '/^Swap:/ {print $2}')"
+          if [ "${swap_mb:-0}" -lt 8000 ]; then
+            sudo fallocate -l 8G /mnt/cu-build-swap &&
+              sudo chmod 600 /mnt/cu-build-swap &&
+              sudo mkswap /mnt/cu-build-swap >/dev/null &&
+              sudo swapon /mnt/cu-build-swap ||
+              echo "::warning::No se pudo sumar swap; el build sigue con la del runner."
+            free -m
+          fi
       - name: Build
         run: npx nuxt build
         env:
-          NODE_OPTIONS: --max-old-space-size=12288
+          NODE_OPTIONS: --max-old-space-size=14336
       # Con `nitro.externals.trace: false` la build importa paquetes de app/node_modules por ruta
       # absoluta: cada partición instala desde el mismo lockfile en la misma ruta del runner y, antes
       # de levantar el servidor, comprueba que las versiones coincidan con éstas.
