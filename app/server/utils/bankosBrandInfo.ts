@@ -4,17 +4,13 @@
 // sigue andando sin resúmenes, nunca se cae por esto.
 import { connectDb } from './db'
 import { BankosBrandInfoModel } from '../models/BankosBrandInfo'
+import { ttlCached } from './ttlCache'
 import {
   toBrandInfoPublic,
   type BrandInfoPublic,
   type BrandSummary,
   type BrandSummaryMap,
 } from '../../utils/bankosBrandSummary'
-
-const TTL_MS = 30 * 60 * 1000
-const FAILURE_TTL_MS = 60 * 1000
-let cache: { map: Map<string, BrandSummary>; ts: number; ttl: number } | null = null
-let inflight: Promise<Map<string, BrandSummary>> | null = null
 
 async function loadMap(): Promise<Map<string, BrandSummary>> {
   await connectDb()
@@ -36,26 +32,11 @@ async function loadMap(): Promise<Map<string, BrandSummary>> {
 }
 
 /** brandId → { summary, tags } de las marcas con ficha "ok". Nunca tira: sin base, mapa vacío. */
-export async function getBrandSummaryMap(): Promise<BrandSummaryMap> {
-  if (cache && Date.now() - cache.ts < cache.ttl) return cache.map
-  if (!inflight) {
-    inflight = loadMap()
-      .then(map => {
-        cache = { map, ts: Date.now(), ttl: TTL_MS }
-        return map
-      })
-      .catch(err => {
-        console.warn('[bankos-brand-info] read failed:', (err as Error)?.message || err)
-        const map = cache?.map ?? new Map<string, BrandSummary>()
-        cache = { map, ts: Date.now(), ttl: FAILURE_TTL_MS }
-        return map
-      })
-      .finally(() => {
-        inflight = null
-      })
-  }
-  return inflight
-}
+export const getBrandSummaryMap: () => Promise<BrandSummaryMap> = ttlCached(
+  'bankos-brand-info',
+  loadMap,
+  () => new Map<string, BrandSummary>()
+)
 
 /** La ficha pública de UNA marca, o null si no tiene ficha "ok". */
 export async function getBrandInfoPublic(brandId: string): Promise<BrandInfoPublic | null> {

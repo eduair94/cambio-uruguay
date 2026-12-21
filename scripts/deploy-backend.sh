@@ -50,7 +50,7 @@ PM2_NAME="currency-server"
 # Root-scoped pm2 apps only (no `cwd` override to ./mcp or ./bots in
 # ecosystem.config.js — those are a separate deploy surface, out of scope here).
 # currency-server is handled separately below (reload, not a plain start-if-missing).
-OTHER_APPS=(currency-sync currency-aduana currency-aduana-daily currency-sheet currency-banks-news currency-figures currency-costs currency-financing currency-debt-relief currency-bcu-rates currency-bcu-registry currency-lrm currency-loans currency-loan-tiers currency-predictions currency-explain currency-scenarios currency-bankos currency-kingui currency-chair-tiers currency-chairs currency-chairs-hourly currency-equipar currency-equipar-hourly currency-movilidad currency-movilidad-hourly currency-movilidad-specs currency-equipar-specs currency-phones currency-phones-hourly currency-rentals currency-rentals-hourly currency-property-opportunities currency-property-opportunities-hourly currency-seasonal-rentals currency-autos currency-autos-hourly currency-autos-guide currency-autos-ncap currency-autos-models currency-autos-care currency-autos-parts currency-autos-detail currency-ml-contacts currency-property-contacts currency-wa-check currency-rentals-detail currency-rentals-ml-detail currency-rentals-casasweb-detail currency-photo-facts currency-rental-reactions currency-property-services currency-property-zones currency-property-zones-hourly currency-power-outages currency-water-interruptions currency-site-analytics currency-gsc currency-search-demand currency-tiktok-demand currency-reddit-opportunities currency-revenue-plan currency-store-profiles currency-store-reddit currency-temas-analysis currency-rag-index currency-reddit-bot currency-reddit-bot-watch currency-reddit-stats currency-content-gaps currency-trends currency-videos currency-social-images currency-regional currency-regional-history currency-precios currency-combustibles currency-charruadevs currency-price-events currency-price-events-hourly currency-market-series currency-market-trends currency-price-changes currency-transporte currency-motos currency-motos-hourly currency-motos-detail currency-computadoras currency-computadoras-hourly currency-computadoras-photos currency-cortacesped currency-fb-photos currency-fb-groups currency-fb-groups-reply currency-api-usage currency-competitor-monitor currency-mail-health currency-creator-report currency-useful-apps currency-apps-uy currency-armadores currency-productos-vida currency-emprendimientos currency-autotranslate currency-usage-insights currency-salario-real currency-bankos-brands currency-bank-benefits)
+OTHER_APPS=(currency-sync currency-aduana currency-aduana-daily currency-sheet currency-banks-news currency-figures currency-costs currency-financing currency-debt-relief currency-bcu-rates currency-bcu-registry currency-lrm currency-loans currency-loan-tiers currency-predictions currency-explain currency-scenarios currency-bankos currency-kingui currency-chair-tiers currency-chairs currency-chairs-hourly currency-equipar currency-equipar-hourly currency-movilidad currency-movilidad-hourly currency-movilidad-specs currency-equipar-specs currency-phones currency-phones-hourly currency-rentals currency-rentals-hourly currency-property-opportunities currency-property-opportunities-hourly currency-seasonal-rentals currency-autos currency-autos-hourly currency-autos-guide currency-autos-ncap currency-autos-models currency-autos-care currency-autos-parts currency-autos-detail currency-ml-contacts currency-property-contacts currency-wa-check currency-rentals-detail currency-rentals-ml-detail currency-rentals-casasweb-detail currency-photo-facts currency-rental-reactions currency-property-services currency-property-zones currency-property-zones-hourly currency-power-outages currency-water-interruptions currency-site-analytics currency-gsc currency-search-demand currency-tiktok-demand currency-reddit-opportunities currency-revenue-plan currency-store-profiles currency-store-reddit currency-temas-analysis currency-rag-index currency-reddit-bot currency-reddit-bot-watch currency-reddit-stats currency-content-gaps currency-trends currency-videos currency-social-images currency-regional currency-regional-history currency-precios currency-combustibles currency-charruadevs currency-price-events currency-price-events-hourly currency-market-series currency-market-trends currency-price-changes currency-transporte currency-motos currency-motos-hourly currency-motos-detail currency-computadoras currency-computadoras-hourly currency-computadoras-photos currency-cortacesped currency-fb-photos currency-fb-groups currency-fb-groups-reply currency-api-usage currency-competitor-monitor currency-mail-health currency-creator-report currency-useful-apps currency-apps-uy currency-armadores currency-productos-vida currency-emprendimientos currency-autotranslate currency-usage-insights currency-salario-real currency-bankos-brands currency-bankos-logos currency-bank-benefits)
 STAGING="$REPO_DIR/dist_staging"
 PREV="$REPO_DIR/dist_prev"
 LOCK="/tmp/cambio-uruguay-backend-deploy.lock"
@@ -100,6 +100,9 @@ fi
 # - DATAFORSEO_AUTH (the Basic header value: base64 of `login:password`) → `dataforseo_auth`, the
 #   paid results-page provider of the weekly demand queue (classes/demand/dataforseo.ts). Without
 #   the file that job keeps using the local search server.
+# - IGAPI_KEY (the Bearer key of cambio's own client of the owner's Instagram API) → `igapi_key`,
+#   read by currency-bankos-logos (classes/bankoslogos/instagram.ts). Without the file that job
+#   takes logos from the brands' websites and from Tengui only.
 # Run by hand from a terminal, the `read` gives up after 10 s and nothing changes. A change to this
 # block takes effect on the deploy AFTER the one that ships it (bash already read the old copy).
 
@@ -135,6 +138,14 @@ if [ ! -t 0 ]; then
           write_ci_secret dataforseo_auth "$secret_value"
         else
           log "DATAFORSEO_AUTH from CI does not look like a Basic credential; left unchanged"
+        fi
+        ;;
+      IGAPI_KEY=*)
+        secret_value="${secret_line#IGAPI_KEY=}"
+        if [[ "$secret_value" =~ ^[A-Za-z0-9_.-]{16,200}$ ]]; then
+          write_ci_secret igapi_key "$secret_value"
+        else
+          log "IGAPI_KEY from CI does not look like an API key; left unchanged"
         fi
         ;;
       CREATOR_REPORT_CONFIG=*)

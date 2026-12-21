@@ -59,6 +59,7 @@ const KEEP = new Set([
   "brevo_api_key",
   "feedback_reply_copy",
   "dataforseo_auth",
+  "igapi_key",
   "creator_report.json",
   "ml-cookies.json",
   "infocasas-cookies.json",

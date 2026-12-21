@@ -913,6 +913,18 @@ describe('cada nivel de producto es una oferta aparte', () => {
     expect(facts).not.toHaveProperty('no-existe')
   })
 
+  it('el logo sale del job de logos, y sólo si es del bucket propio', async () => {
+    const { brandFactsFor } = await load()
+    const own = 'https://fotos.cambio-uruguay.com/logos/ki/0123456789abcdef.png'
+    const logos = new Map([
+      ['kingui-niveles', own],
+      ['solo', 'https://cdninstagram.com/ajeno.jpg'],
+    ])
+    const facts = brandFactsFor(mergedLevels(), ['kingui-niveles', 'solo'], ['itau'], logos)
+    expect(facts['kingui-niveles']?.logoUrl).toBe(own)
+    expect(facts.solo?.logoUrl).toBeUndefined()
+  })
+
   it('sólo viajan las ofertas de los emisores pedidos', async () => {
     const { brandFactsFor } = await load()
     const facts = brandFactsFor(mergedLevels(), ['kingui-niveles'], ['brou'])

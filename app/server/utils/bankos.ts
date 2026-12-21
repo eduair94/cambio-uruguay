@@ -437,13 +437,15 @@ export function compactOffer(offer: DiscountOffer): CompactOffer {
 export function brandFactsFor(
   data: RawData,
   brandIds: Iterable<string>,
-  bankIds: string[]
+  bankIds: string[],
+  logos: ReadonlyMap<string, string> = new Map()
 ): Record<string, BrandFacts> {
   const out: Record<string, BrandFacts> = {}
   for (const brandId of new Set(brandIds)) {
     const brand = data.brands?.[brandId]
     const facts: BrandFacts = {}
-    const logo = ownLogoUrl(brand?.logoUrl)
+    // El de `currency-bankos-logos` (Instagram, sitio oficial o Tengui, copiado al bucket propio).
+    const logo = ownLogoUrl(logos.get(brandId) ?? brand?.logoUrl)
     if (logo) facts.logoUrl = logo
     const rating = brand?.reviews?.rating
     const count = brand?.reviews?.count ?? 0

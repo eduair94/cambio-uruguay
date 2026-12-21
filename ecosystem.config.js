@@ -953,6 +953,19 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // El LOGO de cada comercio de /descuentos-con-tarjeta-uruguay: Instagram (la API propia del
+      // dueño, igapi_key), después el sitio oficial, después el logo que publica Tengui; el elegido
+      // se COPIA a fotos.cambio-uruguay.com (nunca se enlaza el de Tengui: gastaría su cuota).
+      // 300 marcas por corrida, 25 min de tope. 02:57 UTC: después de currency-bankos-brands
+      // (01:49), que deja verificados el sitio y el Instagram que este job lee primero.
+      name: "currency-bankos-logos",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_bankos_logos.js",
+      cron_restart: "57 2 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // Public site-analytics snapshot for /estadisticas-del-sitio: GA4 Data API → the NUXT APP's
       // database (`siteanalyticssnapshots`). Aggregate only — totals, day buckets, top-N
       // breakdowns, page paths without their query string. Daily 10:51 UTC ≈ 07:51

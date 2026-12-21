@@ -43,6 +43,22 @@ describe("readSiteMeta", () => {
     expect(meta.instagram).toEqual(["lapasivauy"]);
   });
 
+  it("logo candidates: JSON-LD logo first, then the biggest declared icon; no SVG, no small favicon", () => {
+    const html = `<head>
+<link rel="icon" href="/favicon-32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/logo.svg" sizes="any">
+<script type="application/ld+json">{"@type":"Store","name":"X","logo":{"url":"https://cdn.x.com.uy/logo.png"}}</script>
+</head>`;
+    expect(readSiteMeta(html, "https://x.com.uy/").logos).toEqual([
+      "https://cdn.x.com.uy/logo.png",
+      "https://x.com.uy/icon-192.png",
+      "https://x.com.uy/apple-touch-icon.png",
+    ]);
+    expect(readSiteMeta(HOME, "https://lapasiva.com.uy/").logos).toEqual([]);
+  });
+
   it("drops an address from another country", () => {
     const html = `<script type="application/ld+json">{"@type":"Store","name":"X","address":{"streetAddress":"Calle 1","addressCountry":"AR"}}</script>`;
     expect(readSiteMeta(html, "https://x.com/").address).toBeNull();

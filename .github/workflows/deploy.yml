@@ -733,6 +733,8 @@ jobs:
           # Basic credential (base64 of login:password) of the paid results-page provider of the
           # weekly demand queue (classes/demand/dataforseo.ts). Empty = that job uses the local server.
           DATAFORSEO_AUTH: ${{ secrets.DATAFORSEO_AUTH }}
+          # Bearer key of cambio's client of the owner's Instagram API (classes/bankoslogos/instagram.ts).
+          IGAPI_KEY: ${{ secrets.IGAPI_KEY }}
           # base64 of the cookie JSON of each extra Mercado Libre account for the phone reveals
           # (classes/autos/contacts/mlAccounts.ts). Empty = that file is left as it is.
           ML_COOKIES_2: ${{ secrets.ML_COOKIES_2 }}
@@ -783,6 +785,9 @@ jobs:
             fi
             if [ -n "${DATAFORSEO_AUTH:-}" ]; then
               printf 'DATAFORSEO_AUTH=%s\n' "$(printf '%s' "$DATAFORSEO_AUTH" | tr -d '\r\n ')"
+            fi
+            if [ -n "${IGAPI_KEY:-}" ]; then
+              printf 'IGAPI_KEY=%s\n' "$(printf '%s' "$IGAPI_KEY" | tr -d '\r\n ')"
             fi
             for ml_n in 2 3 4; do
               ml_var="ML_COOKIES_$ml_n"
