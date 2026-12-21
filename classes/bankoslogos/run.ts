@@ -106,6 +106,9 @@ async function pooled<T>(items: T[], workers: number, work: (item: T) => Promise
   );
 }
 
+/** Fallas inesperadas seguidas (B2 o la base caídos) que cortan la corrida en vez de quemar la cola. */
+export const MAX_BROKEN_IN_A_ROW = 5;
+
 /** Lo que dejó la primera pasada de una corrida anterior, para una marca que quedó por buscar. */
 const NOTHING_KNOWN: ResolveResult = { status: "none", url: null, source: null, sourceUrl: null, instagramSkipped: false, notes: [] };
 
@@ -133,6 +136,19 @@ export async function runLogos(opts: {
     if (summary.checked % 100 === 0) opts.log?.(`[logos] ${summary.checked}/${summary.due} ok=${summary.ok} none=${summary.none} error=${summary.error}`);
   };
 
+  // Una marca que revienta queda en error y se reintenta otro día; no se lleva puestas a las demás
+  // (el 21/12/2026 una subida rechazada terminó la corrida en cinco segundos).
+  let brokenInARow = 0;
+  const guarded = (work: (input: LogoInput) => Promise<void>) => async (input: LogoInput): Promise<void> => {
+    try {
+      await work(input);
+      brokenInARow = 0;
+    } catch (error) {
+      if (++brokenInARow >= MAX_BROKEN_IN_A_ROW) throw error;
+      await finish(input, { ...NOTHING_KNOWN, status: "error", notes: [`falla inesperada: ${(error as Error)?.message || error}`] });
+    }
+  };
+
   const toSearch: Array<{ input: LogoInput; known: ResolveResult; order: number }> = [];
   const order = new Map(due.map((input, i) => [input.brandId, i]));
   const isPending = (input: LogoInput): boolean => {
@@ -156,13 +172,13 @@ export async function runLogos(opts: {
   // trabajadores y los sitios, que contestan en un segundo, esperarían detrás.
   const fresh = due.filter((input) => !isPending(input));
   await Promise.all([
-    pooled(fresh.filter((input) => !input.instagram.length), KNOWN_WORKERS, firstPass),
-    pooled(fresh.filter((input) => input.instagram.length > 0), SEARCH_WORKERS, firstPass),
+    pooled(fresh.filter((input) => !input.instagram.length), KNOWN_WORKERS, guarded(firstPass)),
+    pooled(fresh.filter((input) => input.instagram.length > 0), SEARCH_WORKERS, guarded(firstPass)),
   ]);
 
   summary.searched = toSearch.length;
   opts.log?.(`[logos] primera pasada: ${summary.checked} resueltas (${summary.ok} con logo); ${toSearch.length} por buscar en Instagram`);
   toSearch.sort((a, b) => a.order - b.order);
-  await pooled(toSearch, SEARCH_WORKERS, async ({ input, known }) => finish(input, await resolveBySearch(input, opts.deps, known)));
+  await pooled(toSearch, SEARCH_WORKERS, ({ input, known }) => guarded(async () => finish(input, await resolveBySearch(input, opts.deps, known)))(input));
   return summary;
 }
