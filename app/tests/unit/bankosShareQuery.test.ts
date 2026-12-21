@@ -6,6 +6,7 @@ import {
   bankosExtrasToQuery,
   bankosFiltersFromQuery,
   bankosFiltersToQuery,
+  resolveCategoryParam,
 } from '../../utils/bankosShareQuery'
 import { normalizeSharePath } from '../../utils/sharedLinks'
 
@@ -115,5 +116,18 @@ describe('the `banco` entry link', () => {
     expect(bankosBankIdsFromParam('')).toEqual([])
     expect(bankosBankIdsFromParam(undefined)).toEqual([])
     expect(bankosBankIdsFromParam('itau,<script>')).toEqual(['itau'])
+  })
+})
+
+describe('resolveCategoryParam: el rubro de un enlace contra los rubros cargados', () => {
+  const rubros = ['Cafeterías', 'Farmacias', 'Restaurantes']
+
+  it('el mismo rubro sin mayúsculas ni tildes', () => {
+    expect(resolveCategoryParam('farmacias', rubros)).toEqual({ category: 'Farmacias' })
+    expect(resolveCategoryParam('cafeterias', rubros)).toEqual({ category: 'Cafeterías' })
+  })
+
+  it('un rubro que no existe pasa a ser la búsqueda, no un filtro mudo', () => {
+    expect(resolveCategoryParam('zapateria', rubros)).toEqual({ search: 'zapateria' })
   })
 })

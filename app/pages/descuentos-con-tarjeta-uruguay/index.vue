@@ -1250,6 +1250,7 @@ import {
   bankosExtrasToQuery,
   bankosFiltersFromQuery,
   bankosFiltersToQuery,
+  resolveCategoryParam,
 } from '~/utils/bankosShareQuery'
 import { sameRequest } from '~/utils/sameRequest'
 import { replaceQueryInPlace } from '~/utils/historyQuery'
@@ -2605,14 +2606,20 @@ const shareDescription = computed(() =>
   [selectedSummary.value, ...emptySuggestions.value.map(s => s.label)].filter(Boolean).join(' · ')
 )
 
-// Apply a deep-linked ?categoria= as soon as the data offers that category.
+// Apply a deep-linked ?categoria= as soon as the data offers that category. Once the list has
+// loaded without it, the word becomes the search (resolveCategoryParam): a rubro that does not
+// exist no longer waits forever while the list shows everything.
 watch(
-  [pendingCategory, categoryItems],
-  ([pending, options]) => {
-    if (!pending) return
-    const match = options.find(o => String(o.value).toLowerCase() === pending.toLowerCase())
-    if (match) {
-      category.value = String(match.value)
+  [pendingCategory, categoryItems, pending],
+  ([wanted, options, loading]) => {
+    if (!wanted) return
+    const names = options.filter(o => o.value !== '__all__').map(o => String(o.value))
+    const resolved = resolveCategoryParam(wanted, names)
+    if ('category' in resolved) {
+      category.value = resolved.category
+      pendingCategory.value = ''
+    } else if (!loading && names.length) {
+      if (!search.value.trim()) search.value = resolved.search
       pendingCategory.value = ''
     }
   },

@@ -97,6 +97,28 @@ export function bankosFiltersToQuery(filters: BankosShareFilters): Record<string
   }
 }
 
+const foldCategory = (value: string): string =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036F]/g, '')
+    .toLowerCase()
+    .trim()
+
+/**
+ * El rubro de un enlace (`?categoria=`) contra los rubros del catálogo ya cargado: el mismo sin
+ * mayúsculas ni tildes, o, si no existe (un enlace viejo, un rubro que la fuente renombró, uno
+ * escrito a mano), su texto como búsqueda. Hasta el 2026-12-21 un rubro desconocido quedaba
+ * esperando para siempre: la lista mostraba todo sin decir nada y «Compartir» lo seguía mandando.
+ */
+export function resolveCategoryParam(
+  param: string,
+  categories: readonly string[]
+): { category: string } | { search: string } {
+  const key = foldCategory(param)
+  const match = categories.find(c => foldCategory(c) === key)
+  return match ? { category: match } : { search: param }
+}
+
 const ALL_CARDS = 'todas'
 
 /** Tarjetas y zona de un enlace compartido; lo que no se entiende se ignora. */
