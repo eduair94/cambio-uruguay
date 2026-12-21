@@ -90,6 +90,24 @@
                 hide-details="auto"
                 data-testid="bankos-guest-email"
               />
+              <p
+                v-if="guestSuggestion"
+                class="text-body-2 mb-0"
+                aria-live="polite"
+                data-testid="bankos-guest-email-suggestion"
+              >
+                ¿Quisiste decir <strong>{{ guestSuggestion }}</strong
+                >?
+                <VBtn
+                  variant="text"
+                  size="small"
+                  color="primary"
+                  class="ms-1"
+                  @click="useSuggestion"
+                >
+                  Usar esa
+                </VBtn>
+              </p>
               <VSelect
                 v-model="guestDepartments"
                 :items="departmentOptions"
@@ -241,6 +259,7 @@
 <script setup lang="ts">
 import { UY_DEPARTMENT_NAMES, sanitizeAlertDepartments } from '~/utils/alertDepartments'
 import { listInSpanish } from '~/utils/casaCoverage'
+import { emailDomainSuggestion } from '~/utils/emailTypo'
 import {
   createProofSession,
   isBotCheckError,
@@ -529,6 +548,11 @@ const guestDepartments = ref<string[]>([])
 const guestState = ref<'idle' | 'sending' | 'sent'>('idle')
 const guestSentTo = ref('')
 const guestError = ref('')
+// «juan@gmail.con» pasa la validación de forma y la confirmación no llega nunca: se sugiere.
+const guestSuggestion = computed(() => emailDomainSuggestion(guestEmail.value))
+function useSuggestion() {
+  if (guestSuggestion.value) guestEmail.value = guestSuggestion.value
+}
 const proofAbort = new AbortController()
 onBeforeUnmount(() => proofAbort.abort())
 const proof = createProofSession(
