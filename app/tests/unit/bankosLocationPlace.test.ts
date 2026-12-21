@@ -3,7 +3,11 @@
 // publica del lugar (opiniones, horario, sitio, ficha oficial del emisor) pasa por una revisión
 // campo por campo porque viene de la base.
 import { describe, expect, it } from 'vitest'
-import { buildLocationPlace, googleMapsSearchUrl } from '../../utils/bankosLocationPlace'
+import {
+  brandLocationsLine,
+  buildLocationPlace,
+  googleMapsSearchUrl,
+} from '../../utils/bankosLocationPlace'
 
 const ALMA = { name: 'Alma Boutique', lat: -34.9239773, lng: -56.1587194 }
 
@@ -84,5 +88,22 @@ describe('buildLocationPlace', () => {
         phone: '2711 7029',
       },
     ])
+  })
+})
+
+describe('brandLocationsLine: cuántos locales tiene la marca', () => {
+  it('con un solo local no dice «Uno de el único local»', () => {
+    const line = brandLocationsLine(1, 'Farmacia Mafelugus')
+    expect(line).toBe(
+      'Es el único local de Farmacia Mafelugus en el mapa de descuentos con tarjeta.'
+    )
+    expect(line).not.toMatch(/Uno de el/)
+  })
+
+  it('con varios, los cuenta', () => {
+    expect(brandLocationsLine(3, 'Damen')).toBe(
+      'Uno de los 3 locales de Damen en el mapa de descuentos con tarjeta.'
+    )
+    expect(brandLocationsLine(1200, 'BROU')).toContain('Uno de los 1.200 locales')
   })
 })
