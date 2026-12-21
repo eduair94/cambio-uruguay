@@ -39,9 +39,19 @@
           </VCard>
         </VCol>
         <VCol cols="6" md="3">
-          <VCard variant="tonal" class="pa-3 h-100" :to="`${mapLink}&tipo=debito`">
-            <div class="stat-num">{{ fmt(slice?.debit ?? 0) }}</div>
-            <div class="stat-label">también con débito <span aria-hidden="true">→</span></div>
+          <!-- Con 0 (ANDA) la ficha no enlaza: llevaba a un mapa filtrado y vacío. Y «también» sólo
+               cuando hay marcas que NO aplican con débito: en Mercado Pago, Prex o Club El País
+               son todas, y «también» sugería una tarjeta de crédito que no existe. -->
+          <VCard
+            variant="tonal"
+            class="pa-3 h-100"
+            :to="debitCount ? `${mapLink}&tipo=debito` : undefined"
+          >
+            <div class="stat-num">{{ fmt(debitCount) }}</div>
+            <div class="stat-label">
+              {{ debitLabel }}
+              <span v-if="debitCount" aria-hidden="true">→</span>
+            </div>
           </VCard>
         </VCol>
         <VCol cols="6" md="3">
@@ -389,6 +399,13 @@ const { data: analysis } = await useFetch<BankosAnalysis>('/api/bankos/analysis'
 })
 
 const slice = computed(() => data.value?.banks.find(b => b.bankId === bankId) ?? null)
+const debitCount = computed(() => slice.value?.debit ?? 0)
+const debitLabel = computed(() => {
+  if (!debitCount.value) return 'con débito'
+  return debitCount.value >= (data.value?.totals.brands ?? Infinity)
+    ? 'todas con débito'
+    : 'también con débito'
+})
 
 /**
  * Los tramos, separados por medio de pago y CON su índice original.
