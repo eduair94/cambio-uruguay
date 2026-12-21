@@ -12,6 +12,7 @@ import {
   BANKOS_CARD_PAGE_ANCHORS,
   bankosBankName,
   bankosMapPath,
+  bankosTierCovered,
   bankosTierFromParam,
   bankosTierKey,
   bankosTypeFromQuery,
@@ -104,6 +105,18 @@ describe('cross-links entre las páginas de tarjetas y el mapa de descuentos', (
     expect(bankosTierKey('x')).toMatch(/^[0-9a-z]{1,8}$/)
     expect(bankosTierFromParam('nope')).toBeNull()
     expect(bankosTierFromParam('zzz.credito.abc')).toBeNull()
+  })
+
+  it('un tramo sólo se mira con una tarjeta de ese emisor y ese tipo', () => {
+    const oca = { bankId: 'oca', kind: 'debit' as const, key: 'abc' }
+    expect(bankosTierCovered(oca, ['oca_debit', 'itau_credit'])).toBe(true)
+    expect(bankosTierCovered(oca, ['oca_credit'])).toBe(false)
+    expect(bankosTierCovered(oca, ['itau_credit', 'brou_credit'])).toBe(false)
+    expect(bankosTierCovered(oca, [])).toBe(false)
+    // Un solo medio de pago en el catálogo: vale cualquier tipo.
+    expect(bankosTierCovered({ bankId: 'prex', kind: 'credit', key: 'x' }, ['prex_debit'])).toBe(
+      true
+    )
   })
 
   it('cae al banco entero cuando ese banco no tiene ese tipo (mapa vacío evitado)', () => {

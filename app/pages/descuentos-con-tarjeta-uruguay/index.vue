@@ -1277,6 +1277,7 @@ import {
   appliesOnDay,
   bankIdsForCards,
   bankosBankName,
+  bankosTierCovered,
   bankosTierFromParam,
   bankosTierKey,
   bankosTypeFromQuery,
@@ -1733,10 +1734,7 @@ onMounted(() => {
   // lista mostraría sus marcas como «no son de tus tarjetas».
   else if (tierFilter.value) {
     const tier = tierFilter.value
-    const hasIt = BANKOS_CARDS.some(
-      c => c.bankId === tier.bankId && selectedCards.value.includes(c.id)
-    )
-    if (!hasIt) selectBank(tier.bankId, tier.kind)
+    if (!bankosTierCovered(tier, selectedCards.value)) selectBank(tier.bankId, tier.kind)
   }
   // Quien vuelve con tarjetas guardadas (o entra por un enlace con banco) viene a ver comercios.
   if (selectedCards.value.length) {
@@ -1974,7 +1972,7 @@ function tierTextOf(item: BankosItem, tier: BankosTierRef): string | null {
 /** El texto del tramo leído de los datos; '' = los datos llegaron y ninguna fila lo tiene. */
 const tierText = computed<string | null>(() => {
   const tier = tierFilter.value
-  if (!tier || !items.value.length) return null
+  if (!tier || !items.value.length || !bankosTierCovered(tier, selectedCards.value)) return null
   for (const it of items.value) {
     const text = tierTextOf(it, tier)
     if (text) return text
@@ -1986,6 +1984,11 @@ const tierText = computed<string | null>(() => {
   return ''
 })
 const tierActive = computed(() => !!tierText.value)
+// Sin tarjetas de ese emisor y ese tipo (volvió a las suyas, quitó la tarjeta) el tramo no se puede
+// mirar: se va, también de la barra, en vez de quedar como «ya no figura».
+watch(selectedCards, cards => {
+  if (tierFilter.value && !bankosTierCovered(tierFilter.value, cards)) tierFilter.value = null
+})
 /** Un enlace viejo: el emisor cambió el texto. Se avisa y no se filtra (la lista no queda vacía). */
 const tierMissing = computed(() => tierText.value === '')
 const tierChipLabel = computed(() => {
