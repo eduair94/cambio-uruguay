@@ -31,6 +31,7 @@ const context: Record<string, any> = {
   hashedChunkFileNames,
   letBuildAssetsFallThrough,
   ROBOTS_INDEXABLE,
+  preloadLatinTextFont: () => 1,
   defineNuxtConfig: (config: unknown) => config,
 }
 runInNewContext(
