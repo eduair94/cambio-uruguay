@@ -547,13 +547,16 @@
       <!-- En el celular, mapa O lista (la lista con scroll propio dentro de la página era otra
            trampa de scroll, debajo del mapa de 70vh). Desde md, los dos lado a lado. Se oculta
            con clases y no con v-if: el mapa no se vuelve a crear al cambiar de vista. -->
+      <!-- `cu-btn-wrap`: con letra grande (150 %) en 320 px, «Lista (1.221)» se cortaba y el ícono
+           le pisaba la L (21/12/2026). Así la etiqueta pasa a dos líneas; con letra normal entra
+           en una y el grupo mide lo mismo (40 px). -->
       <div class="d-md-none mb-3" data-tour="view">
         <v-btn-toggle
           v-model="mobileView"
           mandatory
           divided
           color="primary"
-          class="view-toggle"
+          class="view-toggle cu-btn-wrap"
           aria-label="Ver como"
         >
           <v-btn value="map" prepend-icon="mdi-map-outline" class="text-none">Mapa</v-btn>
