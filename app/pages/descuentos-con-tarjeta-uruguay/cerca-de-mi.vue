@@ -133,8 +133,7 @@
               >Este navegador no permite seguir la ubicación.</template
             >
             <template v-else-if="watching">
-              Prendido: cuando pases a {{ radius }} m de un comercio con descuento hoy, te aviso. La
-              pantalla queda encendida y se apaga solo en 45 minutos.
+              {{ watchStatusText({ radius, screenKept, systemNotify }) }}
             </template>
             <template v-else-if="watchNote">{{ watchNote }}</template>
             <template v-else>
@@ -257,6 +256,7 @@ import {
   markAlerted,
   shouldRequery,
   verdictFor,
+  watchStatusText,
   type NearbyBrand,
   type WatchFix,
 } from '~/utils/bankosNearby'
@@ -402,6 +402,9 @@ function locate() {
 const ALERTED_KEY = 'bankos_nearby_alerted_v1'
 const watchSupported = ref(true)
 const watching = ref(false)
+/** Si el navegador dio el bloqueo de pantalla y el permiso de notificaciones: lo dice el aviso. */
+const screenKept = ref(false)
+const systemNotify = ref(false)
 const watchNote = ref('')
 const alertShown = ref(false)
 const alertTitle = ref('')
@@ -442,6 +445,7 @@ async function keepScreenOn() {
   }
   if (!watching.value || wakeLock || !nav.wakeLock || document.visibilityState !== 'visible') return
   wakeLock = await nav.wakeLock.request('screen').catch(() => null)
+  screenKept.value = wakeLock !== null
 }
 
 function onVisibility() {
@@ -462,6 +466,7 @@ async function startWatch() {
     // sigue funcionando en la página (cartel y vibración).
     await Notification.requestPermission().catch(() => 'default')
   }
+  systemNotify.value = typeof Notification !== 'undefined' && Notification.permission === 'granted'
   // Lo que ya está en pantalla no es novedad: se da por avisado.
   rememberAlerted(
     brandsToAlert(brands.value, {}, montevideoDay(), isoWeekdayToday()).map(b => b.brandId)
@@ -493,6 +498,7 @@ function stopWatch(note = '') {
   if (import.meta.client) document.removeEventListener('visibilitychange', onVisibility)
   void wakeLock?.release().catch(() => {})
   wakeLock = null
+  screenKept.value = false
 }
 
 function onFix(pos: GeolocationPosition) {

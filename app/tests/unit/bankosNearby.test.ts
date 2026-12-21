@@ -18,6 +18,7 @@ import {
   NEARBY_WATCH_MIN_INTERVAL_MS,
   type NearbyBrand,
   type NearbyPoint,
+  watchStatusText,
 } from '../../utils/bankosNearby'
 
 const HERE = { lat: -34.9059, lng: -56.1913 } // Punta Carretas
@@ -266,5 +267,25 @@ describe('aviso mientras caminás', () => {
     expect(alertMessage([brand('Tienda', 15), brand('B', 40), brand('C', 90)])?.body).toBe(
       'Sí, con tu Itaú débito. Y 2 comercios más cerca.'
     )
+  })
+})
+
+describe('watchStatusText: lo que promete el aviso prendido', () => {
+  it('con pantalla y notificaciones, promete las dos', () => {
+    expect(watchStatusText({ radius: 40, screenKept: true, systemNotify: true })).toBe(
+      'Prendido: cuando pases a 40 m de un comercio con descuento hoy, te aviso. La pantalla queda encendida y se apaga solo en 45 minutos.'
+    )
+  })
+
+  it('sin permiso de notificaciones, dice que el aviso sale sólo con la página a la vista', () => {
+    const text = watchStatusText({ radius: 150, screenKept: true, systemNotify: false })
+    expect(text).toContain('a 150 m')
+    expect(text).toContain('sólo con esta página a la vista')
+  })
+
+  it('sin bloqueo de pantalla, no promete que la pantalla quede encendida', () => {
+    const text = watchStatusText({ radius: 40, screenKept: false, systemNotify: true })
+    expect(text).not.toMatch(/pantalla queda encendida/)
+    expect(text).toContain('Se apaga solo en 45 minutos.')
   })
 })
