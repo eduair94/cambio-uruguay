@@ -209,6 +209,7 @@ export const rentalMessages = {
     furnitureAny: 'Con o sin muebles',
     furnitureHint:
       'Según lo que dice cada aviso. Los que no lo aclaran no aparecen en esta búsqueda.',
+    furnitureWiden: 'Ver también los que no lo dicen',
     term: 'Plazo',
     termAny: 'Todos los plazos',
     termAnnual: 'Anual (todo el año)',
@@ -608,6 +609,7 @@ export const rentalMessages = {
     furnitureAny: 'Furnished or not',
     furnitureHint:
       'As each listing states it. Listings that do not say are left out of this search.',
+    furnitureWiden: 'Also show the ones that do not say',
     term: 'Lease',
     termAny: 'Any lease',
     termAnnual: 'Year-round',
@@ -1004,6 +1006,7 @@ export const rentalMessages = {
     furniture: 'Mobília',
     furnitureAny: 'Com ou sem mobília',
     furnitureHint: 'Conforme diz cada anúncio. Os que não informam ficam fora desta busca.',
+    furnitureWiden: 'Ver também os que não informam',
     term: 'Prazo',
     termAny: 'Todos os prazos',
     termAnnual: 'Anual (o ano todo)',
