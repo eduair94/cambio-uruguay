@@ -6,15 +6,17 @@
 //
 // REGLA DEL ARCHIVO: nunca se inventa una regla. Si la norma no dice algo, el campo va `null`; si
 // no encontramos norma departamental, `estado` es `sin-norma-encontrada` y `reglas` va toda en
-// `null`. No se publica ninguna fecha de entrada en vigencia que la fuente no confirme (San José:
-// el decreto está aprobado y promulgado, pero ninguna nota de prensa ni el sitio de la Intendencia
-// publican desde cuándo rige). Tampoco se publican veredictos genéricos («es legal»/«es ilegal»,
+// `null`. No se publica ninguna fecha de entrada en vigencia que la fuente no confirme (Florida y
+// Maldonado: los decretos están vigentes y dejan el trámite del registro a una reglamentación que
+// no encontramos publicada; eso va en `estadoDetalle`, pegado al badge). Tampoco se publican veredictos genéricos («es legal»/«es ilegal»,
 // «está prohibido usar…»): se describe lo que dice cada norma y, donde no hay norma, que no la hay.
 //
-// Fuentes leídas y verificadas en vivo el 17/9/2026 (ver `MOVILIDAD_NORMATIVA_REVISADA`). La
-// normativa cambia rápido en este tema (Maldonado y Canelones están a estudio; el Congreso de
-// Intendentes evalúa una norma común): revisar esta tabla junto con `docs/app/MOVILIDAD.md` cuando
-// alguna de las cinco fuentes publique una actualización.
+// Fuentes leídas y verificadas en vivo el 17/9/2026 (ver `MOVILIDAD_NORMATIVA_REVISADA`). El
+// 21/12/2026 se releyeron la nota nacional, Florida, Maldonado y San José contra sus fuentes
+// oficiales (`MOVILIDAD_NORMATIVA_ACTUALIZADA` / `MOVILIDAD_NORMATIVA_ACTUALIZADOS`): el Congreso de
+// Intendentes aprobó el 24/9/2026 una ordenanza común, que cada Junta adopta por decreto propio, y
+// las filas que no figuran en esa lista siguen con lo leído en setiembre. Revisar esta tabla junto
+// con `docs/app/MOVILIDAD.md` cuando otra Junta adopte la ordenanza.
 
 import { sameDepartment } from './departments'
 
@@ -22,11 +24,27 @@ import { sameDepartment } from './departments'
 export const MOVILIDAD_NORMATIVA_REVISADA = '2026-09-17'
 
 /**
+ * Última fecha en que se releyeron, contra su fuente oficial, sólo las filas de
+ * `MOVILIDAD_NORMATIVA_ACTUALIZADOS` y la nota nacional. No reemplaza a `MOVILIDAD_NORMATIVA_REVISADA`:
+ * el resto de la tabla sigue siendo lo leído ese día, y la página dice las dos fechas.
+ */
+export const MOVILIDAD_NORMATIVA_ACTUALIZADA = '2026-12-21'
+
+/** Departamentos releídos el día de `MOVILIDAD_NORMATIVA_ACTUALIZADA`. */
+export const MOVILIDAD_NORMATIVA_ACTUALIZADOS: readonly string[] = Object.freeze([
+  'Florida',
+  'Maldonado',
+  'San José',
+])
+
+/**
  * No hay ley nacional específica sobre monopatines ni bicicletas eléctricas: es una nota de
- * contexto, no una regla, y ningún departamento puede citarse como si tuviera respaldo nacional.
+ * contexto, no una regla. La ordenanza del Congreso de Intendentes no rige sola en ningún
+ * departamento: rige donde la Junta la adopta por decreto (Florida, Decreto 52/26, art. 1), así que
+ * ninguna fila puede citarla como si valiera en todo el país.
  */
 export const MOVILIDAD_NORMATIVA_NOTA_NACIONAL =
-  'No existe una ley nacional específica sobre monopatines ni bicicletas eléctricas. El Congreso de Intendentes evalúa una norma común entre departamentos, y UNASEV señaló que la normativa vigente desde 2020 quedó desactualizada frente al crecimiento de estos vehículos.'
+  'No existe una ley nacional específica sobre monopatines ni bicicletas eléctricas. El 24 de setiembre de 2026 el Congreso de Intendentes aprobó una Ordenanza Nacional Unificada sobre vehículos de movilidad personal, pero en cada departamento rige recién cuando su Junta Departamental la adopta por decreto, como hizo Florida en octubre. Esa ordenanza da un período de transición de hasta 12 meses para adaptarse.'
 
 /** Estado de la normativa departamental sobre monopatines/VMP y bicicletas eléctricas. */
 export type MovilidadNormativaEstado = 'vigente' | 'en-estudio' | 'sin-norma-encontrada'
@@ -178,11 +196,29 @@ export const MOVILIDAD_NORMATIVA: ReadonlyArray<MovilidadNormativaDepartamento> 
   }),
   Object.freeze({
     departamento: 'Florida',
-    estado: 'sin-norma-encontrada',
-    norma: null,
-    reglas: SIN_REGLAS,
-    fuentes: Object.freeze([]),
-    nota: NOTA_SIN_NORMA,
+    estado: 'vigente',
+    estadoDetalle: 'trámite de registro no encontrado',
+    norma:
+      'Decreto de la Junta Departamental de Florida Nº 52/26 (sancionado el 19/10/2026, promulgado el 21/10/2026), que adopta la Ordenanza Nacional Unificada del Congreso de Intendentes',
+    reglas: Object.freeze({
+      edadMinima: 15,
+      velocidadMaxKmh: 25,
+      casco: null,
+      altaVisibilidad: null,
+      seguro: null,
+      registro:
+        'Registro Departamental de VMP obligatorio y sólo administrativo: no prueba la propiedad ni cobra tributo; condiciones y plazos los fija la reglamentación — art. 3.',
+      donde: null,
+      dondeNo: null,
+    }),
+    fuentes: Object.freeze([
+      Object.freeze({
+        titulo: 'Intendencia de Florida — Decreto JDF Nº 52/26',
+        url: 'https://www.gub.uy/intendencia-florida/comunicacion/noticias/decreto-jdf-5226',
+        fecha: '2026-12-21',
+      }),
+    ]),
+    nota: 'En ciclovías y bicisendas el máximo baja a 20 km/h (art. 2). Entre 15 y 18 años hace falta la autorización de los padres o tutores (art. 6), y no se puede llevar acompañante (art. 5). Cada vehículo lleva una identificación (código QR o adhesivo, art. 4). La Intendencia tiene 180 días desde la promulgación para reglamentar el decreto, sin cambiar el período de adaptación de hasta 12 meses de la ordenanza (art. 7). Casco, visibilidad y seguro están en el texto de la ordenanza que el decreto adopta y no en sus artículos propios: por eso no los afirmamos acá.',
   }),
   Object.freeze({
     departamento: 'Lavalleja',
@@ -194,18 +230,32 @@ export const MOVILIDAD_NORMATIVA: ReadonlyArray<MovilidadNormativaDepartamento> 
   }),
   Object.freeze({
     departamento: 'Maldonado',
-    estado: 'en-estudio',
-    norma: null,
-    reglas: SIN_REGLAS,
+    estado: 'vigente',
+    estadoDetalle: 'trámite de registro no encontrado',
+    norma:
+      'Decreto Departamental de Maldonado Nº 4129/026, Reglamentación de los Vehículos de Movilidad Personal',
+    reglas: Object.freeze({
+      edadMinima: 16,
+      velocidadMaxKmh: 25,
+      casco: 'Casco homologado obligatorio — art. 10.',
+      altaVisibilidad: 'Chaleco o bandas reflectivas en todo momento — art. 10.',
+      seguro: 'Prohibido circular sin seguro de responsabilidad civil frente a terceros — art. 8.',
+      registro:
+        'Registro Departamental de VMP gratuito, con un identificador único (QR, adhesivo o TAG); no es un empadronamiento ni prueba la propiedad — arts. 18 y 19.',
+      donde:
+        'Ciclovías, bicisendas, pistas especiales y la calzada, a no más de un metro del cordón derecho — art. 4.',
+      dondeNo:
+        'Prohibido por veredas y zonas peatonales; los pasos peatonales se cruzan a pie — arts. 7 y 8.',
+    }),
     fuentes: Object.freeze([
       Object.freeze({
         titulo:
-          'la diaria Maldonado — Junta de Maldonado analiza un proyecto para regular uso y alquiler de monopatines eléctricos',
-        url: 'https://ladiaria.com.uy/maldonado/articulo/2026/4/junta-de-maldonado-analiza-un-proyecto-para-regular-uso-y-alquiler-de-monopatines-electricos/',
-        fecha: '2026-04-01',
+          'IMPO — Decreto Departamental de Maldonado Nº 4129/026, Reglamentación de los Vehículos de Movilidad Personal',
+        url: 'https://www.impo.com.uy/bases/decretos-junta-depart-maldonado-nd/4129-2026',
+        fecha: '2026-12-21',
       }),
     ]),
-    nota: 'El proyecto, a estudio de la Comisión de Tránsito, propone un máximo de 15 km/h en ciclovías y sendas, medidas de seguridad y sanciones; al 17/9/2026 sigue en comisión, sin pasar a la Junta en pleno.',
+    nota: 'En ciclovías y bicisendas el máximo baja a 15 km/h (art. 7). Exige luz blanca adelante y roja atrás siempre encendidas, frenos y timbre (art. 11), y prohíbe llevar acompañante, auriculares o el celular en la mano (art. 8). Para el registro se declaran la cédula o el RUT, el domicilio, el tipo, la marca, el modelo, el número de serie y la constancia del seguro (art. 19). No alcanza a las bicicletas de pedaleo asistido ni a los vehículos con asiento, que siguen su propia norma (art. 2), y tiene reglas aparte para las empresas de alquiler (arts. 14 a 16).',
   }),
   Object.freeze({
     departamento: 'Montevideo',
@@ -282,9 +332,8 @@ export const MOVILIDAD_NORMATIVA: ReadonlyArray<MovilidadNormativaDepartamento> 
   Object.freeze({
     departamento: 'San José',
     estado: 'vigente',
-    estadoDetalle: 'fecha de inicio sin confirmar',
     norma:
-      'Decreto de la Junta Departamental de San José Nº 3279 (vehículos de movilidad personal), aprobado por unanimidad en junio de 2026 y promulgado por la Intendencia',
+      'Decreto de la Junta Departamental de San José Nº 3279 (vehículos de movilidad personal), promulgado por la Resolución Nº 611/2026 (9/9/2026); registro reglamentado por la Resolución Nº 730/2026 (13/11/2026)',
     reglas: Object.freeze({
       edadMinima: 14,
       velocidadMaxKmh: 25,
@@ -292,12 +341,18 @@ export const MOVILIDAD_NORMATIVA: ReadonlyArray<MovilidadNormativaDepartamento> 
       altaVisibilidad: 'Elementos reflectivos obligatorios.',
       seguro: 'Seguro de responsabilidad civil contra terceros obligatorio.',
       registro:
-        'Registro Departamental de Vehículos de Movilidad Personal, obligatorio y gratuito (exento de patente).',
+        'Registro obligatorio en la oficina de Tránsito, con cédula, constancia de domicilio, póliza del seguro de responsabilidad civil y el vehículo, que se inspecciona y recibe su identificación — Resolución 730/2026.',
       donde: null,
       dondeNo:
         'Prohibida la circulación por veredas, espacios peatonales y rutas nacionales del departamento.',
     }),
     fuentes: Object.freeze([
+      Object.freeze({
+        titulo:
+          'Intendencia de San José — Campaña informativa sobre vehículos de movilidad personal (Resolución Nº 730/2026)',
+        url: 'https://sanjose.gub.uy/campana-informativa-sobre-vehiculos-de-movilidad-personal/',
+        fecha: '2026-12-14',
+      }),
       Object.freeze({
         titulo:
           'El Observador — Un departamento de Uruguay reguló monopatines y otros vehículos eléctricos: casco obligatorio, límite de 25 km/h y seguro contra terceros',
@@ -311,7 +366,7 @@ export const MOVILIDAD_NORMATIVA: ReadonlyArray<MovilidadNormativaDepartamento> 
         fecha: '2026-06-04',
       }),
     ]),
-    nota: 'El decreto también exige luces delanteras y traseras, frenos en ambas ruedas o un sistema equivalente, base de apoyo para los pies y dispositivo sonoro, y admite una sola persona por vehículo. La fecha de entrada en vigencia no está confirmada por ninguna fuente oficial: ninguna de las dos notas de prensa la publica, y el decreto no figura en el listado de decretos de sanjose.gub.uy (que llega hasta 2021).',
+    nota: 'El decreto también exige luces delanteras y traseras, frenos en ambas ruedas o un sistema equivalente, base de apoyo para los pies y dispositivo sonoro, y admite una sola persona por vehículo. La factura de compra no figura entre los papeles del registro, que es sólo administrativo y no prueba la propiedad. Se pueden anotar hasta tres conductores más, cada uno con su cédula; los menores van con sus padres o tutores, y quien no tiene ninguna libreta de conducir vigente hace un curso corto y una prueba teórica básica. Los inspectores pueden retener un vehículo sin registrar hasta que se regularice.',
   }),
   Object.freeze({
     departamento: 'Soriano',
