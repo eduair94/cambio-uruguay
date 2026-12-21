@@ -29,6 +29,26 @@ describe('searchSiteNav', () => {
   })
 })
 
+describe('searchSiteNav casas', () => {
+  // "dolar brou" put /casa/brou ("BROU — cotización del dólar hoy") seventh, behind the fixed-term
+  // calculator and the Odoo guide, because the casa's search text was only its name and category.
+  it.each([
+    ['dolar brou', '/casa/brou'],
+    ['cotización dólar brou', '/casa/brou'],
+    ['cotizacion itau', '/casa/itau'],
+    ['dolar hoy santander', '/casa/santander'],
+    ['brou', '/casa/brou'],
+  ])('sends %s to the casa page first', (query, path) => {
+    expect(searchSiteNav(query)[0]?.path).toBe(path)
+  })
+
+  it('does not let a casa name take over a question about something else', () => {
+    expect(searchSiteNav('calculadora plazo fijo brou')[0]?.path).toBe(
+      '/herramientas/calculadora-plazo-fijo'
+    )
+  })
+})
+
 describe('siteNavSections', () => {
   it('lists every section with resolved titles and absolute URLs', () => {
     const sections = siteNavSections()
