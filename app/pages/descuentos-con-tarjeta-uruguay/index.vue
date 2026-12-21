@@ -3610,12 +3610,14 @@ html[data-cu-bankos-cards] .results-empty {
   border-radius: var(--cu-radius-sm);
   background: rgba(var(--v-theme-on-surface), 0.04);
 }
+/* El chip del banco abre la frase en la misma línea: en flex, una frase larga lo dejaba solo
+   en una línea propia. */
 .comercio-benefit__line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 6px;
-  line-height: 1.4;
+  line-height: 1.6;
+}
+.comercio-benefit__line > .v-chip {
+  margin-inline-end: 6px;
+  vertical-align: 1px;
 }
 .comercio-meta {
   display: flex;
