@@ -198,6 +198,23 @@ describe('título y descripción de la marca', () => {
     expect(title).toBe('Descuentos en Farmashop: 2 bancos')
   })
 
+  it('no llama «bancos» a emisores que no lo son', () => {
+    const anda = { ...offer('ANDA', 'Cuotas sin recargo'), bankId: 'anda' }
+    const mp = {
+      ...offer('Mercado Pago', 'Reintegro con QR en toda la tienda'),
+      bankId: 'mercadopago',
+    }
+    const title = brandPageTitle({
+      ...FARMASHOP,
+      offers: [
+        { ...offer('BROU', 'Cuotas sin recargo en toda la tienda'), bankId: 'brou' },
+        anda,
+        mp,
+      ],
+    })
+    expect(title).toBe('Descuentos en Farmashop: 3 tarjetas')
+  })
+
   it('la descripción nombra emisores y rubro y entra en 155', () => {
     const d = brandPageDescription(FARMASHOP)
     expect(

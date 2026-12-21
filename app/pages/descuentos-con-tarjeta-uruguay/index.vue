@@ -352,9 +352,9 @@
                 prepend-icon="mdi-star"
                 @click="onlyFavorites = !onlyFavorites"
               >
-                Mis favoritos ({{
-                  pending ? favoritesStore.favorites.length : favoriteCounts.shown
-                }})
+                <!-- Sin número mientras carga el mapa: antes mostraba los favoritos guardados y,
+                     al llegar los datos, los que se ven con estas tarjetas («(2)» → «(1)»). -->
+                Mis favoritos<template v-if="!pending"> ({{ favoriteCounts.shown }})</template>
               </v-chip>
               <v-chip
                 size="small"

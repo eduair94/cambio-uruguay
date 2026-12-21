@@ -248,6 +248,18 @@ export const MERCADO_PAGO_PROMOS: readonly MercadoPagoPromo[] = [
  */
 export const MERCADO_PAGO_UNAVAILABLE: readonly string[] = ['12445280']
 
+/**
+ * La advertencia de la página de Mercado Pago sobre esas campañas, o null si no hay ninguna. Decía
+ * «enlaza 1 campaña más (12445280)»: un número de campaña no le dice nada a quien lee, y la frase
+ * quedaba en singular con dos o más (21/12/2026).
+ */
+export function mercadoPagoUnavailableNote(count: number): string | null {
+  if (count <= 0) return null
+  return count === 1
+    ? 'La página de promociones de Mercado Pago enlaza una campaña más cuyos términos ya no están publicados, así que no se muestra ni su tope ni su vigencia.'
+    : `La página de promociones de Mercado Pago enlaza ${count} campañas más cuyos términos ya no están publicados, así que no se muestra ni su tope ni su vigencia.`
+}
+
 const BY_BRAND = new Map<string, MercadoPagoPromo>()
 for (const promo of MERCADO_PAGO_PROMOS) {
   for (const brandId of promo.bankosBrandIds) BY_BRAND.set(brandId, promo)

@@ -30,6 +30,18 @@ export const BANKOS_BANKS: BankosBank[] = [
   { id: 'anda', name: 'ANDA', color: '#4464dd', unique: 'Crédito' },
 ]
 
+/**
+ * Los emisores que son bancos. OCA, Club El País, Mercado Pago, Prex y ANDA emiten tarjeta pero no
+ * son bancos: un título que dice «4 bancos» contándolos promete algo que la página no tiene.
+ */
+export const BANKOS_ACTUAL_BANK_IDS: ReadonlySet<string> = new Set([
+  'itau',
+  'bbva',
+  'santander',
+  'scotiabank',
+  'brou',
+])
+
 /** The 16 selectable cards (bank × credit/debit), as the app lists them. */
 export const BANKOS_CARDS: BankosCard[] = [
   { id: 'itau_debit', name: 'Itaú Débito', bankId: 'itau', type: 'debit' },

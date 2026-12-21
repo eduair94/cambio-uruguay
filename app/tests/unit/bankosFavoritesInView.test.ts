@@ -31,6 +31,9 @@ describe('favoritesInView', () => {
     )
     expect(page).not.toContain('Mis favoritos ({{ favoritesStore.favorites.length }})')
     expect(page).toContain('favoriteCounts.shown')
+    // Mientras carga no muestra un número que después cambia («(2)» → «(1)»).
+    expect(page).not.toContain('pending ? favoritesStore.favorites.length')
+    expect(page).toContain('<template v-if="!pending"> ({{ favoriteCounts.shown }})</template>')
     expect(page).toContain('data-testid="bankos-favorites-missing"')
   })
 })

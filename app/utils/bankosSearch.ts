@@ -46,6 +46,8 @@ export interface SearchHaystack {
   compact: string
   /** El nombre de la marca sin espacios, donde una palabra corta vale también por dentro. */
   name?: string
+  /** Las palabras del nombre de la marca, plegadas: «Chivipizza Centro» → «chivipizza», «centro». */
+  nameWords?: string[]
 }
 
 /**
@@ -63,7 +65,11 @@ export function searchHaystack(
     .filter(Boolean)
     .join(' ')
   const hay: SearchHaystack = { text, compact: text.replace(/ /g, '') }
-  if (name != null) hay.name = foldSearchText(name).replace(/ /g, '')
+  if (name != null) {
+    const folded = foldSearchText(name)
+    hay.name = folded.replace(/ /g, '')
+    hay.nameWords = folded.split(' ').filter(Boolean)
+  }
   return hay
 }
 
@@ -369,9 +375,11 @@ function singularOf(token: string): string | null {
 /**
  * Una palabra de hasta 5 letras vale al comienzo de una palabra del texto o dentro del nombre de la
  * marca, no dentro de cualquier palabra: «dona» encontraba 96 marcas por «Maldonado», «ramen» 7
- * por «Colonia del Sacramento», «tres» las que venden «postres», «uber» a «L'Auberge» y «mate» a
- * «Cinemateca» (21/12/2026). Dentro del nombre sigue valiendo: «pizza» encuentra «Chivipizza» y
- * «shop» a «Farmashop». Desde 6 letras una coincidencia por dentro ya casi nunca es casual.
+ * por «Colonia del Sacramento», «tres» las que venden «postres» (21/12/2026). Dentro del nombre
+ * vale como comienzo o final de una de sus palabras, porque los nombres pegan palabras: «pizza»
+ * encuentra «Chivipizza» y «shop» a «Farmashop». En el MEDIO de una palabra del nombre no: «uber»
+ * encontraba a «L'Auberge» y «mate» a «Cinemateca» (segunda vuelta, 21/12/2026). Desde 6 letras
+ * una coincidencia por dentro ya casi nunca es casual.
  */
 const MID_WORD_MIN = 6
 
@@ -381,8 +389,10 @@ function matchesToken(hay: SearchHaystack, token: string): boolean {
   const atWordStart = hay.text.startsWith(token) || hay.text.includes(` ${token}`)
   if (token.length <= SHORT_TOKEN) return atWordStart
   if (token.length < MID_WORD_MIN) {
+    if (atWordStart) return true
     // Sin nombre aparte (un llamador viejo), el texto entero pegado como antes.
-    return atWordStart || (hay.name ?? hay.compact).includes(token)
+    if (hay.name == null) return hay.compact.includes(token)
+    return [hay.name, ...(hay.nameWords ?? [])].some(w => w.startsWith(token) || w.endsWith(token))
   }
   return hay.text.includes(token) || hay.compact.includes(token)
 }

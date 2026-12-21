@@ -26,6 +26,30 @@ describe('staleLocalRedirect', () => {
     ).toBeNull()
   })
 
+  it('reads brands whose id carries the signs of their name', () => {
+    const signed = {
+      hasLocation: () => false,
+      brandSlug: (brandId: string) =>
+        ({ 'pet+': 'pet-plus', 'guapa!': 'guapa', farmaciaasociacionespañola: 'fae' })[brandId] ??
+        null,
+    }
+    expect(staleLocalRedirect('/descuentos-con-tarjeta-uruguay/local/pet%2B-009', signed)).toBe(
+      '/descuentos-con-tarjeta-uruguay/marca/pet-plus'
+    )
+    expect(staleLocalRedirect('/descuentos-con-tarjeta-uruguay/local/guapa!-004', signed)).toBe(
+      '/descuentos-con-tarjeta-uruguay/marca/guapa'
+    )
+    expect(
+      staleLocalRedirect(
+        '/descuentos-con-tarjeta-uruguay/local/farmaciaasociacionespa%C3%B1ola-002',
+        signed
+      )
+    ).toBe('/descuentos-con-tarjeta-uruguay/marca/fae')
+    // Lo que no puede ser un id sigue fuera: una barra codificada o un espacio.
+    expect(staleLocalCandidate('/descuentos-con-tarjeta-uruguay/local/a%2Fb-001')).toBeNull()
+    expect(staleLocalCandidate('/descuentos-con-tarjeta-uruguay/local/a%20b-001')).toBeNull()
+  })
+
   it('only matches local page paths', () => {
     expect(
       staleLocalCandidate('/descuentos-con-tarjeta-uruguay/marca/farmaciasanroque-1')
