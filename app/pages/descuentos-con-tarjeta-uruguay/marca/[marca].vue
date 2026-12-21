@@ -59,16 +59,12 @@
             Sí lo dan {{ detail.offers.map(o => o.bankName).join(', ') }}. Si tenés alguna de esas,
             agregala en el mapa.
           </div>
-          <NuxtLink :to="localePath('/descuentos-con-tarjeta-uruguay')" class="cu-link text-body-2">
-            Cambiar mis tarjetas
-          </NuxtLink>
+          <NuxtLink :to="cardsHref" class="cu-link text-body-2"> Cambiar mis tarjetas </NuxtLink>
         </VAlert>
         <VAlert v-else type="info" class="mb-6" density="comfortable">
           <span class="text-body-2">
             Elegí tus tarjetas en
-            <NuxtLink :to="localePath('/descuentos-con-tarjeta-uruguay')" class="cu-link">
-              el mapa de descuentos</NuxtLink
-            >
+            <NuxtLink :to="cardsHref" class="cu-link"> el mapa de descuentos</NuxtLink>
             y esta página te marca cuáles te sirven acá.
           </span>
         </VAlert>
@@ -150,6 +146,7 @@
 <script setup lang="ts">
 import { computed, onMounted, type Ref } from 'vue'
 import { categoryPageForCategory } from '~/utils/bankosPages'
+import { BANKOS_CARDS_ANCHOR } from '~/utils/bankosShareQuery'
 import {
   brandPageDescription,
   brandPageJsonLd,
@@ -228,6 +225,11 @@ definePageMeta({
 
 const route = useRoute()
 const localePath = useLocalePath()
+/** Al mapa con el panel de tarjetas abierto: los dos enlaces de «¿tengo descuento acá?» son para eso. */
+const cardsHref = computed(() => ({
+  path: localePath('/descuentos-con-tarjeta-uruguay'),
+  hash: `#${BANKOS_CARDS_ANCHOR}`,
+}))
 const slug = computed(() => String(route.params.marca ?? ''))
 
 // `useFetch` y no `useLazyAsyncData`: el contenido de esta página TIENE que estar en el HTML que
