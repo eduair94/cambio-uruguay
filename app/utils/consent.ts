@@ -149,3 +149,41 @@ export function insertStoredConsent(dataLayer: unknown, signals: ConsentSignals)
   else dataLayer.splice(js, 0, command)
   return true
 }
+
+/**
+ * Cookies de medición y publicidad que un «Rechazar» tiene que borrar.
+ *
+ * Fuera de la región estricta el consentimiento arranca concedido, así que antes de que el visitante
+ * toque el banner Google Analytics ya escribió `_ga` (dura dos años) y AdSense `__gads`/`__gpi`.
+ * Rechazar frena las escrituras nuevas, pero esas quedaban (medido el 21/12/2026 en producción):
+ * el identificador seguía en el navegador del que acababa de decir que no.
+ */
+const TRACKING_COOKIE = /^(?:_ga(?:_.+)?|_gid|_gat(?:_.+)?|_gcl_.+|__gads|__gpi|__eoi|_clck|_clsk)$/
+
+export function trackingCookieNames(cookieString: string): string[] {
+  const names = new Set<string>()
+  for (const part of cookieString.split(';')) {
+    const name = part.split('=')[0]?.trim()
+    if (name && TRACKING_COOKIE.test(name)) names.add(name)
+  }
+  return [...names]
+}
+
+/**
+ * Las asignaciones a `document.cookie` que vencen esas cookies. Una cookie sólo se borra con el
+ * mismo dominio con que se escribió, y no se puede leer cuál fue: Google Analytics usa el dominio
+ * más alto posible (`.cambio-uruguay.com`) y otras las deja sin dominio, así que se vence cada una
+ * sin dominio y con cada sufijo del host de dos o más etiquetas.
+ */
+export function trackingCookieExpiries(cookieString: string, hostname: string): string[] {
+  const labels = hostname.split('.').filter(Boolean)
+  const domains: string[] = []
+  for (let i = 0; i <= labels.length - 2; i++) domains.push(labels.slice(i).join('.'))
+  const out: string[] = []
+  for (const name of trackingCookieNames(cookieString)) {
+    const base = `${name}=; Max-Age=0; path=/`
+    out.push(base)
+    for (const domain of domains) out.push(`${base}; domain=.${domain}`)
+  }
+  return out
+}
