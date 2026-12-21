@@ -534,6 +534,7 @@
             :height="mapHeight"
             @marker-click="onMarkerClick"
             @view-change="onViewChange"
+            @popup-link="onPopupLink"
             @fullscreen-change="onFullscreenChange"
           >
             <!-- Acercar el mapa a donde no hay nada dejaba un mapa vacío y «Lista (0)», y en el
@@ -2422,7 +2423,15 @@ function showAllPlaces() {
 }
 /** El encuadre que la persona eligió; `null` mientras el mapa está donde lo dejó el encuadre automático. */
 const zoneView = ref<MapView | null>(null)
+/**
+ * Hasta cuándo el movimiento del mapa es nuestro y no de la persona. Tocar una fila acerca el mapa
+ * al local (`focus`), y ese acercamiento contaba como «la persona movió el mapa»: la lista que
+ * estaba mirando pasaba de 3.900 comercios a «18 lugares en esta zona» y perdía su lugar.
+ */
+let ownMoveUntil = 0
+const OWN_MOVE_MS = 2000
 function onViewChange(view: MapView) {
+  if (Date.now() < ownMoveUntil) return
   zoneView.value = view.user ? view : null
 }
 const listSource = computed<EnrichedItem[]>(() => {
@@ -2549,6 +2558,7 @@ function rememberReturn(locationId: string) {
         path: currentListPath(),
         view: mobileView.value,
         limit: listLimit.value,
+        zone: zoneView.value?.bounds ?? null,
         at: Date.now(),
       })
     )
@@ -2557,8 +2567,19 @@ function rememberReturn(locationId: string) {
   }
   returnAnchor.remember(locationId)
 }
+/** «Ver el local» desde el popup de un pin: la misma vuelta que desde la fila. */
+function onPopupLink(href: string) {
+  const id = href.split('/local/')[1]?.split(/[?#]/)[0]
+  if (id) rememberReturn(decodeURIComponent(id))
+}
 function restoreReturnView() {
-  let saved: { path?: unknown; view?: unknown; limit?: unknown; at?: unknown } | null = null
+  let saved: {
+    path?: unknown
+    view?: unknown
+    limit?: unknown
+    zone?: unknown
+    at?: unknown
+  } | null = null
   try {
     saved = JSON.parse(window.sessionStorage.getItem(RETURN_VIEW_KEY) || 'null')
     window.sessionStorage.removeItem(RETURN_VIEW_KEY)
@@ -2570,6 +2591,15 @@ function restoreReturnView() {
   if (saved.view === 'list') mobileView.value = 'list'
   if (typeof saved.limit === 'number' && saved.limit > LIST_PAGE)
     returnLimit = listLimit.value = Math.min(saved.limit, 2000)
+  // El mapa vuelve a donde estaba (lo encuadra `initial-box`, como la zona de un enlace).
+  const zone = saved.zone
+  if (
+    !sharedZone.value &&
+    Array.isArray(zone) &&
+    zone.length === 4 &&
+    zone.every(n => typeof n === 'number' && Number.isFinite(n))
+  )
+    sharedZone.value = zone as GeoBox
 }
 watch(
   [search, category, sortBy, cardsParam, onlyToday, onlyFavorites, onlyTopRated, zoneView],
@@ -2688,9 +2718,25 @@ const highlightId = ref<string | null>(null)
 const mapRef = ref<any>(null)
 function onMarkerClick(b: any) {
   highlightId.value = b.id
+  void revealRow(b.id)
+}
+/**
+ * Lleva la lista hasta la fila del pin tocado. Sólo se resaltaba: la fila podía quedar fuera de
+ * la vista de la lista, o ni existir (más allá de las primeras 60 filas no se dibuja).
+ * `nearest`: si la fila ya se ve no se mueve nada, y la página no salta.
+ */
+async function revealRow(id: string) {
+  const at = listSource.value.findIndex(it => it.locationId === id)
+  if (at < 0) return
+  if (at >= listLimit.value) listLimit.value = Math.ceil((at + 1) / LIST_PAGE) * LIST_PAGE
+  await nextTick()
+  const row = document.querySelector<HTMLElement>(`[data-location-id="${CSS.escape(id)}"]`)
+  // En el teléfono la lista está oculta mientras se ve el mapa: no hay nada que mover.
+  if (row?.offsetParent) row.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() })
 }
 async function focus(id: string) {
   highlightId.value = id
+  ownMoveUntil = Date.now() + OWN_MOVE_MS
   // In full screen the list is a sheet over the map: close it so the store shows.
   if (fsSheet.value === 'list') fsSheet.value = null
   // On a phone the list and the map take turns: tapping a store shows it on the map.
