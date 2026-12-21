@@ -189,40 +189,89 @@ El caso que lo destapó (reporte de un lector, 21/12/2026): «Alma Boutique», a
 en Punta Carretas Shopping, aparecía además en Santa Rosa (Canelones), donde hay otra tienda que se
 llama parecido y no está adherida. Bankos tenía un solo local; la ficha oficial dice uno solo.
 
-Antes de publicar, `currency-kingui` lee la ficha oficial de cada beneficio cuyo emisor la tiene
-por comercio y la contrasta con los puntos. Hoy sólo Club El País (`/comercio/<slug>/`: el bloque
-`lugar-comercio` con la dirección o un «Ver Sucursales» que remite al localizador del comercio, y
-`telefono-comercio`); robots.txt sólo cierra `/wp-admin/`, una pausa de 0,9 s entre fichas, hasta
-400 por corrida. Por cada punto (`verify.ts`):
+Antes de publicar, `currency-kingui` lee la página oficial de cada beneficio y la contrasta con
+los locales. **La página del emisor es la última palabra sobre dónde vale SU beneficio** (pedido del
+dueño, 21/12/2026): ni que Tengui ni que Bankos tengan el local lo salva si el emisor lo pone en otro
+lado. Los lectores (`classes/kingui/official/`), todos con la misma forma (`OfficialListing`: locales
+con texto, departamento, punto o enlace de Maps; o departamentos; o «toda la cadena»):
 
-- **Se queda** si Bankos tiene un local de la misma marca a ≤ 300 m, si la dirección escrita
-  coincide (misma puerta y una palabra de la calle, o dos palabras si una no tiene número; un código
-  postal no es una puerta), si cae dentro de un lugar conocido que la ficha nombra (shoppings y el
-  aeropuerto, coordenadas = mediana de los puntos de Tengui que los nombran) o a ≤ 2 km de la
-  dirección oficial geocodificada (`geocodeBranch`, el mismo proxy y la misma regla de aceptación
-  que el registro del BCU; hasta 150 por corrida).
-- **Se saca** sólo si TODAS las direcciones de la ficha lo ponen en otro lado (lejos del lugar o de
-  la dirección geocodificada, u otro departamento nombrado en la ficha) **y** todas las ofertas de
-  la marca son de emisores cuya ficha se leyó: un local que contradice a Club El País puede ser real
-  para otro banco. Esos quedan contados en `verification.wouldDropShared` con su motivo, sin tocar.
-- **Sin evidencia, se queda.** Una ficha que no se pudo leer, sin dirección o que vale en toda la
-  cadena no saca nada. Las localidades que se usan para comparar departamentos son sólo las que no
-  son también calles de Montevideo («Florida 1460» no es el departamento de Florida).
+| Emisor | Página | Qué trae | Cómo se lee |
+|---|---|---|---|
+| Club El País | `/comercio/<slug>/`, una por comercio | `lugar-comercio` (dirección o «Ver Sucursales») y `telefono-comercio` | UA del bot; robots.txt sólo cierra `/wp-admin/`; hasta 400 |
+| BBVA | `/personas/productos/tarjetas/descuentos/<rubro>/<comercio>.html` | bloque `promodetail__text`: «Local:», «Locales en Maldonado:», «Montevideo:», «Dirección:», cada local con su «(ir)» a Google Maps (a veces el enlace sólo está en `aria-label`); «Consulta las sucursales adheridas» = toda la cadena | **UA de navegador + cabecera `x-cambio-uruguay-bot`**: BBVA contesta 403 a todo agente que diga «bot», robots.txt incluido; su robots.txt permite todo salvo `*.content.html`, que no se pide. La misma excepción que `classes/stores/net.ts` y el lector de TikTok; hasta 600 |
+| Santander | `/beneficios/<slug>` | un `article` por local con nombre, dirección, teléfono y `google.com/maps/dir//lat,lng` = **el punto exacto** | UA del bot; robots.txt sólo cierra rutas de Drupal; hasta 500 |
+| Scotiabank | una sola página (`pushBenefit({...})`, la misma que lee `classes/bankbenefits/scotiabank.ts`) | por beneficio, los **departamentos** donde vale | cruce por nombre IGUAL normalizado; dos vigentes del mismo nombre suman departamentos; uno nacional o con un lugar que no se reconoce = toda la cadena |
 
-Lo sacado se guarda en la marca (`droppedPoints`, con el motivo) y el resumen en
-`kinguisnapshots.verification`; el log de la corrida los lista. La ficha leída viaja a la página
-como `officialListings`. Una falla de toda la etapa deja el snapshot como antes, sin contraste.
-`--no-official` la saltea.
+Una pausa de 0,9 s entre páginas del mismo sitio; los sitios, a la vez. Los enlaces cortos de Maps
+de BBVA se resuelven leyendo SÓLO las cabeceras `Location` (sin pedir la página de Google; el punto
+sale de `!3d…!4d…`, si no de `q=`, si no del `@` del encuadre, y tiene que caer en Uruguay), hasta
+300 por corrida. Las direcciones sin punto se geocodifican (`geocodeBranch`, el mismo proxy y la
+misma regla de aceptación que el registro del BCU; hasta 150 por corrida). Enlaces y geocodificaciones
+se guardan entre corridas en el snapshot (`officialCache`: 120 días un acierto, 14 un fallo).
 
-Medido el 21/12/2026 sobre el catálogo vivo: 173 fichas leídas (3 ilegibles), 99 marcas
-contrastadas, 104 puntos confirmados, 4 sin evidencia, **3 sacados** (Alma Boutique en Santa Rosa,
-a 49 km del shopping; dos locales de Garnié en Av. Italia y Arenal Grande, cuando la ficha dice
-Juan Carlos Gómez 1386) y 3 que contradicen la ficha pero quedan por otro emisor (Moby Dick en La
-Barra, dos de Baby City).
+**Un local contra un emisor** (`judgeIssuer`/`judgeSite` en `verify.ts`), por cada local publicado:
 
-Pendiente: los pines que publica Bankos no pasan por este contraste (el job no los escribe), y los
-demás emisores todavía no se leen. BBVA, BROU y Santander tienen página por comercio; OCA,
-Scotiabank y Mercado Pago remiten a páginas generales.
+- **Coincide** si la dirección escrita coincide (misma puerta y una palabra de la calle, o dos
+  palabras si una no tiene número; un código postal no es una puerta), si está a ≤ 300 m del punto
+  del emisor, dentro de un lugar conocido que la página nombra (shoppings, aeropuerto) o a ≤ 2 km de
+  la dirección oficial geocodificada.
+- **Está en otro lado** si el punto del emisor queda a más de 1,5 km (entre 300 m y 1,5 km no dice
+  nada), si el lugar conocido o la geocodificación quedan lejos, o si cae fuera del departamento que
+  la página le asigna. **El enlace de Maps de BBVA contradice sólo si la dirección escrita lo
+  corrobora** (`pinIsFirm`: su geocodificación o el lugar que nombra a ≤ 2 km del enlace): lo pega
+  una persona y a veces apunta a otro lado (Dollar Car Rental escribe «Gorlero 993», Punta del Este,
+  y enlaza el aeropuerto, a 18 km). Sin corroborar, decide lo escrito. El punto de Santander sale de
+  su sistema y vale solo. La misma dirección escrita igual (≥ 12 letras) coincide aunque no tenga
+  puerta: Santander copia la de Google («Av. Giannattasio, 15000 Ciudad de la Costa…»). Los departamentos se comparan con cajas (las de `app/utils/uruguayBounds.ts`,
+  copiadas y vigiladas por `officialDepartmentsParity.test.ts`) con margen: en los bordes no descarta
+  (Las Piedras cae en la caja de Montevideo).
+- El emisor contradice al local sólo si TODOS sus locales publicados lo ponen en otro lado. Un
+  emisor que publica sólo departamentos (Scotiabank) lo contradice si el local cae fuera de todos;
+  dentro no lo confirma. Una página ilegible, vacía o de «toda la cadena» no dice nada.
+
+**Qué se hace con el veredicto**, por marca:
+
+1. **Locales que el emisor publica y nadie tiene** se agregan, sólo con punto firme del emisor
+   (Santander, o el enlace de Maps de BBVA corroborado por su dirección) y si no hay otro local de la
+   marca a ≤ 300 m ni con la misma dirección escrita: sin duplicados. Llevan `official: {bankId, url}` y la página
+   del local dice «Este local lo publica <emisor> en su lista de locales adheridos».
+2. **Un local de Tengui que todos los emisores de la marca contradicen** sale del mapa
+   (`droppedPoints`, con el motivo). «Todos» cuenta también los pares de Bankos: si un emisor que no
+   se pudo contrastar (OCA, BROU, Itaú…) descuenta la marca, el local se queda.
+3. **Un emisor que contradice a un local, aunque otro lo cubra**, deja de valer AHÍ: el job escribe
+   `officialExclusions: [{bankId, points}]` y el app (`applyOfficialExclusions` en
+   `app/utils/discountCatalog.ts`) convierte esos puntos en `onlyLocationIds` del par de ese
+   emisor, **también si el par es de Bankos**, sin tocar un objeto de Bankos. Es el mismo mecanismo
+   del alcance por sucursal, así que el mapa, las listas por tarjeta, «también descuenta con…», los
+   avisos y la página del local (`offersAtLocation` en `bankosCatalogIndex.ts`) lo respetan solos.
+4. **Un local (de Tengui o de Bankos) que después de eso ningún emisor cubre** sale de la marca y su
+   URL da 404.
+
+El resumen va en `kinguisnapshots.verification` (`pointsDropped`, `pointsScoped`, `bankosHidden`,
+`sitesAdded` y muestras con el motivo) y el log de la corrida lo lista. La página leída viaja a la
+ficha del local como `officialListings` («Según BBVA, el beneficio vale en …»; con más de 4
+direcciones, «en N locales»; con departamentos, «en Maldonado y Rocha»). Una falla de toda la etapa
+deja el snapshot como antes, sin contraste. `--no-official` la saltea.
+
+Primera medición (21/12/2026, sólo Club El País): 173 fichas leídas, 3 locales sacados (Alma
+Boutique en Santa Rosa; dos de Garnié).
+
+Con los cuatro emisores (corrida en seco del 21/12/2026 contra los datos de producción, sin
+escribir): 959 fichas (BBVA 280, Santander 266, Club El País 173, Scotiabank 240), 802 marcas
+contrastadas, 1.135 locales confirmados y 551 sin veredicto. Primera corrida, con la caché vacía:
+53 puntos de Tengui sacados, 93 locales de Bankos ocultos, 67 con alcance por emisor y 29
+agregados. La segunda, con la caché de la primera (lo que pasa en producción al día siguiente):
+40, 87, 67 y 15. Entre las dos entraron además las reglas de la dirección idéntica y del pin de
+BBVA corroborado (Burger Time y Dollar), así que la baja no es sólo la caché; el resto la explica
+el tope de 150 geocodificaciones por corrida, que no alcanza para todas las direcciones el primer
+día: converge en unos días. Revisadas a mano las muestras: los casos de Scotiabank
+por departamento coinciden con su página (Bar Arocena y Luccianos sólo en Punta del Este, Meat
+Boss en Montevideo, Pastrami en Canelones, Pura Vida en Rocha).
+
+Pendiente: BROU (sus páginas remiten a una lista de locales aparte), Itaú (páginas por
+departamento, no por comercio), OCA (todo a HandyOCA) y Mercado Pago no tienen una página por
+comercio que diga dónde: sus locales no se contrastan. Las marcas que sólo publica Bankos (sin
+Tengui) tampoco: el contraste parte de los enlaces de las ofertas de Tengui.
 
 Abrir esas páginas a los buscadores es un cambio de tráfico: lleva su fila en
 `docs/seo/experiments.json` y respeta las ventanas abiertas.

@@ -8,7 +8,12 @@
 // locales de Tengui) y, si no, una búsqueda del nombre en ese punto del mapa.
 import { BANKOS_BANK_BY_ID } from './bankos'
 import { instagramUrl, safeExternalUrl } from './bankosBrandDetail'
-import { googleMapsLink, officialListingsOf, type DiscountReviews } from './discountCatalog'
+import {
+  googleMapsLink,
+  officialListingsOf,
+  officialOriginOf,
+  type DiscountReviews,
+} from './discountCatalog'
 
 export interface LocationOfficialListing {
   bankId: string
@@ -16,6 +21,8 @@ export interface LocationOfficialListing {
   url: string
   /** Direcciones donde el emisor dice que vale el beneficio; vacío si no da ninguna. */
   places: string[]
+  /** Departamentos donde dice que vale, cuando publica territorio y no direcciones. */
+  departments: string[]
   /** El emisor remite a todos los locales del comercio. */
   chainWide: boolean
   phone: string | null
@@ -33,6 +40,8 @@ export interface LocationPlace {
   /** La descripción de la fuente del catálogo (corta: «Restaurante», «Tienda de repuestos…»). */
   description: string | null
   official: LocationOfficialListing[]
+  /** El local lo publica la ficha oficial de este emisor (ninguna otra fuente lo tenía). */
+  publishedBy: { bankName: string; url: string } | null
 }
 
 /** Buscar el comercio por su nombre con el mapa centrado en su punto: abre su ficha si Google la tiene. */
@@ -57,7 +66,7 @@ export interface LocationPlaceInput {
   name: string
   lat: number
   lng: number
-  point: { mapsUrl?: unknown; reviews?: unknown; hours?: unknown }
+  point: { mapsUrl?: unknown; reviews?: unknown; hours?: unknown; official?: unknown }
   brand?: {
     website?: unknown
     instagram?: unknown
@@ -66,8 +75,11 @@ export interface LocationPlaceInput {
   } | null
 }
 
+const bankName = (bankId: string) => BANKOS_BANK_BY_ID[bankId]?.name ?? bankId
+
 export function buildLocationPlace(input: LocationPlaceInput): LocationPlace {
   const listing = googleMapsLink(input.point.mapsUrl)
+  const origin = officialOriginOf(input.point.official)
   return {
     mapsUrl: listing ?? googleMapsSearchUrl(input.name, input.lat, input.lng),
     mapsKind: listing ? 'listing' : 'search',
@@ -78,8 +90,9 @@ export function buildLocationPlace(input: LocationPlaceInput): LocationPlace {
     description: str(input.brand?.description),
     official: officialListingsOf(input.brand?.officialListings).map(l => ({
       ...l,
-      bankName: BANKOS_BANK_BY_ID[l.bankId]?.name ?? l.bankId,
+      bankName: bankName(l.bankId),
     })),
+    publishedBy: origin ? { bankName: bankName(origin.bankId), url: origin.url } : null,
   }
 }
 

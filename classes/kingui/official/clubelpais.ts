@@ -13,37 +13,11 @@
 //
 // robots.txt de clubelpais.com.uy sólo excluye /wp-admin/.
 
-export interface OfficialListing {
-  /** Emisor del beneficio (id del catálogo). */
-  bankId: string;
-  /** La página oficial que se leyó. */
-  url: string;
-  /** Direcciones concretas donde vale, como las escribe el emisor. Vacío si no da ninguna. */
-  places: string[];
-  /** El emisor remite al localizador del comercio: vale en todos sus locales. */
-  chainWide: boolean;
-  /** Teléfono comercial que publica el emisor en la ficha, si lo hay. */
-  phone: string | null;
-}
+import { departmentOfPlace } from "./departments";
+import { decode } from "./html";
+import { officialListing, type OfficialListing, type OfficialSite } from "./types";
 
-const ENTITIES: Record<string, string> = {
-  amp: "&",
-  nbsp: " ",
-  quot: '"',
-  apos: "'",
-  lt: "<",
-  gt: ">",
-};
-
-function decode(html: string): string {
-  return html
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-    .replace(/&([a-z]+);/gi, (whole, name) => ENTITIES[name.toLowerCase()] ?? whole)
-    .replace(/\s+/g, " ")
-    .trim();
-}
+export type { OfficialListing } from "./types";
 
 /** El job guarda Club El País como `elpais`; Bankos y el app, como `clubelpais`. */
 export function isClubElPaisBank(bankId: string | null | undefined): boolean {
@@ -87,12 +61,14 @@ export function parseClubElPaisListing(html: string, url: string): OfficialListi
     }
   }
   const phoneMatch = html.match(/<span[^>]*class="[^"]*\btelefono-comercio\b[^"]*"[^>]*>([\s\S]*?)<\/span>/i);
-  const phone = phoneMatch ? decode(phoneMatch[1] ?? "") : "";
-  return {
-    bankId: "clubelpais",
-    url,
-    places,
-    chainWide,
-    phone: /\d{4}/.test(phone) ? phone.slice(0, 60) : null,
-  };
+  const phoneText = phoneMatch ? decode(phoneMatch[1] ?? "") : "";
+  const phone = /\d{4}/.test(phoneText) ? phoneText.slice(0, 60) : null;
+  const sites: OfficialSite[] = places.map((text) => ({
+    text,
+    department: departmentOfPlace(text),
+    point: null,
+    mapsLink: null,
+    phone: null,
+  }));
+  return officialListing({ bankId: "clubelpais", url, sites, chainWide, phone });
 }

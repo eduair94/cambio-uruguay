@@ -384,6 +384,8 @@ describe('marcas, pares y locales nuevos', () => {
         bankId: 'clubelpais',
         url: 'https://www.clubelpais.com.uy/comercio/cafe-nuevo/',
         places: ['Punta Carretas Shopping Nivel II, Montevideo'],
+        placeCount: 1,
+        departments: [],
         chainWide: false,
         phone: '2711 7029',
       },
@@ -985,5 +987,147 @@ describe('rubros: tabla explícita, lo desconocido a «Otros»', () => {
     expect(discountCategoryFor({ category: 'Deporte y bienestar', subcategory: 'Parques' })).toBe(
       'Deporte'
     )
+  })
+})
+
+describe('la ficha oficial del emisor manda sobre dónde vale su beneficio', () => {
+  // Farma con dos locales de Bankos, descontada por Itaú (Bankos) y por BBVA (Tengui).
+  const withBbva = (over: Partial<KinguiBrandInput> = {}) =>
+    brand({
+      id: 'kingui-farma',
+      bankosBrandId: 'farma',
+      points: [],
+      offers: [offer({ sourceId: 'bbva:1', bankId: 'bbva', cardLabel: 'BBVA' })],
+      ...over,
+    })
+
+  it('un emisor que no incluye un local deja de valer ahí, aunque el par sea de Bankos', () => {
+    const result = merge(
+      bankos(),
+      kingui(
+        withBbva({
+          officialExclusions: [{ bankId: 'itau', points: [[-56.2, -34.88]] }],
+        })
+      )
+    )
+    expect(result.data.bankBrands.itau!.farma!.onlyLocationIds).toEqual(['farma-1'])
+    // El otro emisor sigue en los dos locales: el local no se oculta.
+    expect(result.data.bankBrands.bbva!.farma!.onlyLocationIds).toBeUndefined()
+    expect(result.data.brandLocations.farma).toEqual(['farma-1', 'farma-2'])
+    expect(result.stats.officialScopedPairs).toBe(1)
+    expect(result.stats.officialHiddenLocations).toBe(0)
+  })
+
+  it('un local que ningún emisor cubre sale de la marca', () => {
+    const result = merge(
+      bankos(),
+      kingui(
+        withBbva({
+          officialExclusions: [
+            { bankId: 'itau', points: [[-56.2, -34.88]] },
+            { bankId: 'bbva', points: [[-56.20005, -34.88003]] },
+          ],
+        })
+      )
+    )
+    expect(result.data.brandLocations.farma).toEqual(['farma-1'])
+    expect(result.stats.officialHiddenLocations).toBe(1)
+  })
+
+  it('no modifica ningún objeto de Bankos', () => {
+    const base = bankos()
+    const before = JSON.stringify(base)
+    merge(
+      base,
+      kingui(withBbva({ officialExclusions: [{ bankId: 'itau', points: [[-56.2, -34.88]] }] }))
+    )
+    expect(JSON.stringify(base)).toBe(before)
+  })
+
+  it('un punto lejos de todo local, un emisor desconocido o un punto inválido no cambian nada', () => {
+    const result = merge(
+      bankos(),
+      kingui(
+        withBbva({
+          officialExclusions: [
+            { bankId: 'itau', points: [[-56.21, -34.88]] },
+            { bankId: 'nadie', points: [[-56.2, -34.88]] },
+            {
+              bankId: 'itau',
+              points: [
+                ['x', -34.88],
+                [500, 0],
+              ],
+            },
+            'basura',
+          ],
+        })
+      )
+    )
+    expect(result.data.bankBrands.itau!.farma!.onlyLocationIds).toBeUndefined()
+    expect(result.stats.officialScopedPairs).toBe(0)
+  })
+
+  it('un alcance que ya existía se achica, no se reemplaza por todos los locales', () => {
+    const base = bankos()
+    base.bankBrands.itau!.farma = { ...base.bankBrands.itau!.farma!, onlyLocationIds: ['farma-2'] }
+    const result = merge(
+      base,
+      kingui(withBbva({ officialExclusions: [{ bankId: 'itau', points: [[-56.2, -34.88]] }] }))
+    )
+    expect(result.data.bankBrands.itau!.farma!.onlyLocationIds).toEqual([])
+  })
+
+  it('un local que agregó la ficha oficial lleva su origen, revisado', () => {
+    const result = merge(
+      bankos(),
+      kingui(
+        brand({
+          points: [
+            {
+              address: 'Gorlero 800, Punta del Este',
+              longitude: -54.95,
+              latitude: -34.96,
+              official: { bankId: 'elpais', url: 'https://www.clubelpais.com.uy/comercio/x/' },
+            },
+            {
+              address: 'Otro',
+              longitude: -54.9,
+              latitude: -34.9,
+              official: { bankId: 'bbva', url: 'http://inseguro' },
+            },
+          ],
+        })
+      )
+    )
+    const ids = result.data.brandLocations['kingui-aaaaaaaaaaaaaaaaaaaa']!
+    const official = ids.map(id => result.data.locations[id]!.official ?? null)
+    expect(official).toEqual([
+      { bankId: 'clubelpais', url: 'https://www.clubelpais.com.uy/comercio/x/' },
+      null,
+    ])
+  })
+
+  it('los departamentos de la ficha llegan a la marca', () => {
+    const result = merge(
+      bankos(),
+      kingui(
+        brand({
+          officialListings: [
+            {
+              bankId: 'scotiabank',
+              url: 'https://www.scotiabank.com.uy/beneficios#cafe nuevo',
+              places: [],
+              departments: ['Maldonado', 'Rocha', 3],
+              chainWide: false,
+              phone: null,
+            },
+          ],
+        })
+      )
+    )
+    expect(
+      result.data.brands['kingui-aaaaaaaaaaaaaaaaaaaa']!.officialListings![0]!.departments
+    ).toEqual(['Maldonado', 'Rocha'])
   })
 })

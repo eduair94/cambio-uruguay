@@ -67,6 +67,7 @@ async function read(): Promise<KinguiSource> {
       'data.brands.offers': 1,
       'data.brands.bankosBrandId': 1,
       'data.brands.officialListings': 1,
+      'data.brands.officialExclusions': 1,
     }
   )
     .lean()
