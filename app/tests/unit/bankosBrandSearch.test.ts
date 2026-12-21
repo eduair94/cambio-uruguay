@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { searchBrandsElsewhere, type BrandSearchRow } from '../../utils/bankosBrandSearch'
+import {
+  searchBrandsElsewhere,
+  searchSuggestion,
+  type BrandSearchRow,
+} from '../../utils/bankosBrandSearch'
 
 const row = (
   brandId: string,
@@ -73,5 +77,48 @@ describe('searchBrandsElsewhere', () => {
 
   it('skips a brand with no offer at all', () => {
     expect(searchBrandsElsewhere(catalog, 'sin oferta', []).total).toBe(0)
+  })
+})
+
+describe('searchSuggestion', () => {
+  it('fixes a typo that matches no brand in the whole catalog', () => {
+    // «farmasia» daba 0 en la lista, en el mapa y en el catálogo entero (21/12/2026).
+    expect(searchSuggestion(catalog, 'farmasia')).toBe('farmacia')
+    expect(searchSuggestion(catalog, 'heladria')).toBe('heladerias')
+    expect(searchSuggestion(catalog, 'farmashpo')).toBe('farmashop')
+    expect(searchBrandsElsewhere(catalog, 'farmasia', ['itau'])).toMatchObject({
+      total: 0,
+      suggestion: 'farmacia',
+    })
+  })
+
+  it('keeps filler words and the words that already match', () => {
+    expect(searchSuggestion(catalog, 'farmasia san roque')).toBe('farmacia san roque')
+    expect(searchSuggestion(catalog, 'farmasias con descuento')).toBe('farmacias con descuento')
+  })
+
+  it('suggests nothing when the query already matches some brand', () => {
+    // Con Itaú «farmashop» está vacío por la tarjeta, no por cómo se escribió.
+    expect(searchSuggestion(catalog, 'farmashop')).toBeNull()
+    expect(searchBrandsElsewhere(catalog, 'farmashop', ['brou', 'santander']).suggestion).toBe(
+      undefined
+    )
+  })
+
+  it('leaves short words and absent brands alone', () => {
+    // A 4 letras cualquier marca ausente está a una de otra palabra.
+    expect(searchSuggestion(catalog, 'zara')).toBeNull()
+    expect(searchSuggestion(catalog, 'netflix')).toBeNull()
+    expect(searchSuggestion(catalog, 'hoy')).toBeNull()
+    expect(searchSuggestion(catalog, '')).toBeNull()
+  })
+
+  it('never suggests a brand without discounts', () => {
+    expect(searchSuggestion(catalog, 'sin ofreta')).toBeNull()
+  })
+
+  it('suggests only a fix that finds something', () => {
+    // «farmasia grido»: «grido» es una heladería, la corrección no junta las dos.
+    expect(searchSuggestion(catalog, 'farmasia grido')).toBeNull()
   })
 })

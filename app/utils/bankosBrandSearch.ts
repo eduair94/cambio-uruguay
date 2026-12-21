@@ -6,7 +6,15 @@
 // «Sacar «farmashop»»: nada decía que Farmashop sí descuenta con BROU y Santander (medido en
 // producción el 21/12/2026). Esta reducción, pura para testearla, es lo que contesta esa pregunta
 // desde /api/bankos/brand-search con unas pocas marcas en vez del catálogo.
-import { isNonTextToken, matchesSearch, searchHaystack, searchTokens } from './bankosSearch'
+import { editDistance } from './editDistance'
+import {
+  isNonTextToken,
+  matchesSearch,
+  SEARCH_SYNONYMS,
+  searchHaystack,
+  searchTokens,
+  type SearchHaystack,
+} from './bankosSearch'
 
 export interface BrandSearchRow {
   brandId: string
@@ -33,12 +41,85 @@ export interface BrandSearchResult {
   /** Cuántas marcas coinciden en total (las `hits` son las primeras). */
   total: number
   hits: BrandSearchHit[]
+  /** La búsqueda corregida («farmasia» → «farmacia») cuando la escrita no coincide con NINGUNA
+   * marca del catálogo, con ninguna tarjeta; ausente si no hay una corrección segura. */
+  suggestion?: string
 }
 
 /** Lo que se busca: el nombre, los rubros y qué es el comercio. Los emisores no: «brou» con Itaú
  * listaría las 1.118 marcas de BROU, y eso ya lo dice el selector de tarjetas. */
-function haystackOf(row: BrandSearchRow) {
-  return searchHaystack([row.name, ...row.categories, row.summary, ...(row.tags ?? [])])
+const haystackMemo = new WeakMap<BrandSearchRow, SearchHaystack>()
+function haystackOf(row: BrandSearchRow): SearchHaystack {
+  let hay = haystackMemo.get(row)
+  if (!hay) {
+    hay = searchHaystack([row.name, ...row.categories, row.summary, ...(row.tags ?? [])])
+    haystackMemo.set(row, hay)
+  }
+  return hay
+}
+
+/**
+ * Las palabras del catálogo y en cuántas marcas aparece cada una, más las de los sinónimos
+ * («lavarropas» no lo dice ninguna marca y sí encuentra). Sólo palabras de letras de 4 o más: los
+ * números y las siglas no se corrigen.
+ */
+const vocabularyMemo = new WeakMap<readonly BrandSearchRow[], Map<string, number>>()
+function vocabularyOf(rows: readonly BrandSearchRow[]): Map<string, number> {
+  let vocabulary = vocabularyMemo.get(rows)
+  if (vocabulary) return vocabulary
+  vocabulary = new Map()
+  for (const row of rows) {
+    if (!row.offers.length) continue
+    for (const word of new Set(haystackOf(row).text.split(' '))) {
+      if (word.length >= 4 && /^\p{L}+$/u.test(word))
+        vocabulary.set(word, (vocabulary.get(word) ?? 0) + 1)
+    }
+  }
+  for (const word of SEARCH_SYNONYMS.keys()) if (!vocabulary.has(word)) vocabulary.set(word, 1)
+  vocabularyMemo.set(rows, vocabulary)
+  return vocabulary
+}
+
+/** Una palabra corta sólo admite una letra de diferencia; desde 8 letras, dos. Menos de 5 nada:
+ * a 4 letras «zara» está a una de «para», «cara» y «sara», y ninguna es lo que se buscó. */
+function typoLimit(word: string): number {
+  return word.length >= 8 ? 2 : word.length >= 5 ? 1 : 0
+}
+
+/**
+ * «farmasia» daba 0 en la lista, en el mapa y en el catálogo entero, y la página sólo ofrecía
+ * borrar la búsqueda (21/12/2026). Cada palabra que no coincide con nada se cambia por la palabra
+ * más cercana del catálogo (a igual distancia, la de más marcas) y la corrección se ofrece sólo
+ * si encuentra algo. Una palabra que sí coincide sola no se toca: el error está en otra.
+ */
+export function searchSuggestion(rows: readonly BrandSearchRow[], query: string): string | null {
+  const tokens = searchTokens(query)
+  if (tokens.every(isNonTextToken)) return null
+  const live = rows.filter(row => row.offers.length > 0)
+  if (live.some(row => matchesSearch(haystackOf(row), tokens))) return null
+  const vocabulary = vocabularyOf(rows)
+  let changed = false
+  const fixed = tokens.map(token => {
+    const limit = typoLimit(token)
+    if (!limit || isNonTextToken(token) || !/^\p{L}+$/u.test(token)) return token
+    if (live.some(row => matchesSearch(haystackOf(row), [token]))) return token
+    let best: string | null = null
+    let bestDistance = limit + 1
+    let bestCount = 0
+    for (const [word, count] of vocabulary) {
+      const distance = editDistance(token, word, limit)
+      if (distance < bestDistance || (distance === bestDistance && count > bestCount)) {
+        best = word
+        bestDistance = distance
+        bestCount = count
+      }
+    }
+    if (best === null || bestDistance > limit) return token
+    changed = true
+    return best
+  })
+  if (!changed) return null
+  return live.some(row => matchesSearch(haystackOf(row), fixed)) ? fixed.join(' ') : null
 }
 
 /**
@@ -64,7 +145,9 @@ export function searchBrandsElsewhere(
       matchesSearch(haystackOf(row), tokens)
   )
   matches.sort((a, b) => b.locations - a.locations || a.name.localeCompare(b.name, 'es'))
+  const suggestion = matches.length ? null : searchSuggestion(rows, query)
   return {
+    ...(suggestion ? { suggestion } : {}),
     total: matches.length,
     hits: matches.slice(0, limit).map(row => ({
       brandId: row.brandId,
