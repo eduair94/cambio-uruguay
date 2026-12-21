@@ -960,7 +960,7 @@ module.exports = {
       autorestart: false,
       exec_mode: "fork",
       script: "dist/sync_discounts_refresh.js",
-      cron_restart: "46 0-6/2,10-22/2 * * *",
+      cron_restart: "46 0,2,4,6,10,12,14,16,18,20,22 * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
