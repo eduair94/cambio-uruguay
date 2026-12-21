@@ -123,6 +123,15 @@ describe('bankosSearch: lo que se compra encuentra el rubro que lo vende', () =>
     expect(find(['Mundo Mágico', 'Jugueterías', 'Centro'], 'juguetes pocitos')).toBe(false)
   })
 
+  it('un dentista, una barbería o un «restoran» encuentran cómo se llaman los locales', () => {
+    expect(find(['Odontología Central', 'Otros'], 'dentista')).toBe(true)
+    expect(find(['Consultorio dental', 'Otros'], 'odontologo')).toBe(true)
+    expect(find(['Consultorio Odontológico', 'Otros'], 'dentistas')).toBe(true)
+    expect(find(['Gold Barber', 'Otros'], 'barberia')).toBe(true)
+    expect(find(['Late Resto', 'Restaurantes'], 'restoran')).toBe(true)
+    expect(find(['Farmacia Central', 'Farmacias'], 'dentista')).toBe(false)
+  })
+
   it('cada sinónimo apunta a un rubro que existe (o a una palabra que el catálogo usa)', () => {
     const rubros = BANKOS_CATEGORY_PAGES.map(p => foldSearchText(p.category))
     const keywordsOnly = new Set([
@@ -131,6 +140,9 @@ describe('bankosSearch: lo que se compra encuentra el rubro que lo vende', () =>
       'nafta',
       'combustible',
       'electrodomesticos',
+      'odontolog',
+      'dental',
+      'barber',
     ])
     for (const [word, also] of SEARCH_SYNONYMS) {
       expect(word, word).toBe(foldSearchText(word))

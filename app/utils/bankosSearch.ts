@@ -315,6 +315,15 @@ const SYNONYM_GROUPS: ReadonlyArray<readonly [readonly string[], readonly string
   [['libro', 'libros'], ['libreria']],
   [['supermercado', 'supermercados', 'super', 'supers', 'almacen'], ['mercado']],
   [['hotel', 'hoteles', 'pasaje', 'pasajes', 'turismo'], ['viaje']],
+  // Medido el 21/12/2026: «dentista» y «odontologo» daban 0 con cuatro consultorios en el mapa
+  // («Odontología Central», «Consultorio dental»), «barberia» 1 de 3 («Gold Barber», «NF
+  // BarberStudio») y «restoran» 0. Son nombres de locales, no rubros.
+  [
+    ['dentista', 'dentistas', 'odontologo', 'odontologos', 'odontologa'],
+    ['odontolog', 'dental'],
+  ],
+  [['barberia', 'barberias', 'barbero', 'barbershop'], ['barber']],
+  [['restoran', 'restoranes', 'restorant'], ['restaurant']],
 ]
 
 export const SEARCH_SYNONYMS: ReadonlyMap<string, readonly string[]> = new Map(
