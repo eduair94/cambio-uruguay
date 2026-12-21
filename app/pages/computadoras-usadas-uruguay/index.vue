@@ -382,6 +382,7 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
 </template>
 
 <script setup lang="ts">
+import { directoryPageCount } from '~/utils/pageWithinResults'
 import { VPagination } from 'vuetify/components'
 import { useDisplay } from 'vuetify'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
@@ -446,9 +447,14 @@ const payload = computed<ComputerListResponse>(
   () => data.value ?? computerEmptyList(query.value, 'unavailable')
 )
 
-const pageCount = computed(() =>
-  Math.min(200, Math.ceil(payload.value.total / Math.max(1, payload.value.perPage)))
-)
+const pageCount = computed(() => directoryPageCount(payload.value.total, payload.value.perPage))
+// Pasado el final (un enlace viejo, ?pagina=99999) va a la última página que existe.
+usePageWithinResults({
+  page: () => query.value.pagina,
+  total: () => (data.value && !pending.value ? data.value.total : null),
+  perPage: () => payload.value.perPage,
+  param: 'pagina',
+})
 // "Cargar más al bajar" (composables/useInfiniteFeed.ts): las filas recorren `feed.items`.
 const resultsList = ref<HTMLElement | null>(null)
 const feed = useInfiniteFeed<ComputerListResponse['items'][number]>({

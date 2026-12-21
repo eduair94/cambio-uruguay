@@ -1,4 +1,5 @@
 import type { PriceHistorySeries } from './priceHistory'
+import { directoryPage } from './pageWithinResults'
 // Shapes, query handling and the reader's list for /equipar-casa-uruguay/productos.
 //
 // `app/utils` is a FLAT auto-import namespace: every export here is prefixed `equipar*` /
@@ -318,7 +319,6 @@ export function equiparProductosNormalize(
   const condicion = text(raw.condicion)
   const fuente = text(raw.fuente)
   const orden = text(raw.orden)
-  const page = Number.parseInt(text(raw.page), 10)
   const precioMin = money(raw.precioMin)
   const precioMax = money(raw.precioMax)
   const sorts: readonly string[] =
@@ -337,7 +337,7 @@ export function equiparProductosNormalize(
     precioMax: precioMin !== null && precioMax !== null && precioMax < precioMin ? null : precioMax,
     q: text(raw.q).slice(0, EQUIPAR_Q_MAX),
     orden: sorts.includes(orden) ? (orden as EquiparProductosSort) : 'precio_asc',
-    page: Number.isFinite(page) && page >= 1 ? Math.min(page, 500) : 1,
+    page: directoryPage(raw.page),
   }
   if (vertical === 'movilidad') query.ficha = monopatinFichaNormalize(raw, query.categoria)
   if (vertical === 'equipar') {

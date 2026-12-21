@@ -314,6 +314,7 @@ FAMILY: Sólo español, como el directorio: el canonical es literal.
 </template>
 
 <script setup lang="ts">
+import { directoryPageCount } from '~/utils/pageWithinResults'
 import { VPagination } from 'vuetify/components'
 import { useDisplay } from 'vuetify'
 import type { FaqItem } from '~/utils/faqAnswers'
@@ -374,9 +375,14 @@ const payload = computed<ComputerDealsResponse>(
   () => data.value ?? computerDealsEmpty(query.value, 'unavailable')
 )
 const readAt = computed(() => computerLongDate(payload.value.generatedAt || null))
-const pageCount = computed(() =>
-  Math.min(200, Math.ceil(payload.value.total / Math.max(1, payload.value.perPage)))
-)
+const pageCount = computed(() => directoryPageCount(payload.value.total, payload.value.perPage))
+// Pasado el final (un enlace viejo, ?pagina=99999) va a la última página que existe.
+usePageWithinResults({
+  page: () => query.value.pagina,
+  total: () => (data.value && !pending.value ? data.value.total : null),
+  perPage: () => payload.value.perPage,
+  param: 'pagina',
+})
 const resultsList = ref<HTMLElement | null>(null)
 const feed = useInfiniteFeed<ComputerDealsResponse['items'][number]>({
   id: 'oportunidades-computadoras',

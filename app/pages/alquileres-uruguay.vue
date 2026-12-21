@@ -715,6 +715,7 @@ import RentalAlertButton from '~/components/rentals/RentalAlertButton.vue'
 import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vue'
 import RentalReactionChannels from '~/components/rentals/RentalReactionChannels.vue'
 import { rentalMessages } from '~/utils/rentalMessages'
+import { directoryPageCount } from '~/utils/pageWithinResults'
 import {
   rentalCardPhotoRefs,
   rentalMoney,
@@ -876,7 +877,14 @@ const medianUyu = computed(() => data.value?.medianUyu ?? 0)
 const usdUyu = computed(() => meta.value?.usdUyu ?? 0)
 /** La cotización con la coma del idioma («40,12»), no el punto de `toFixed`. */
 const rateLabel = computed(() => rentalRate(usdUyu.value, locale.value))
-const pageCount = computed(() => Math.max(1, Math.ceil(total.value / (data.value?.perPage || 24))))
+const pageCount = computed(() => directoryPageCount(total.value, data.value?.perPage || 24))
+// Pasado el final (un enlace viejo, ?page=99999) la lista quedaba vacía con «No encontramos
+// alquileres con estos filtros» sin ningún filtro puesto: va a la última página que existe.
+usePageWithinResults({
+  page: () => query.value.page,
+  total: () => (data.value && !pending.value && !error.value ? data.value.total : null),
+  perPage: () => data.value?.perPage || 24,
+})
 // "Cargar más al bajar": la grilla recorre `feed.items`, que en modo páginas son los mismos avisos
 // de la página y en modo scroll la ventana cargada (ver composables/useInfiniteFeed.ts).
 const resultsList = ref<HTMLElement | null>(null)

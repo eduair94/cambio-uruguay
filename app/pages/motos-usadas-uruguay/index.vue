@@ -453,6 +453,7 @@ import { VPagination } from 'vuetify/components'
 import { useDisplay } from 'vuetify'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import { coverageRowsFromReads } from '~/utils/directoryCoverageRows'
+import { directoryPageCount } from '~/utils/pageWithinResults'
 import RentalAlertButton from '~/components/rentals/RentalAlertButton.vue'
 import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vue'
 import { trackFilterChanges, trackSortChange } from '~/utils/directoryFilterTracking'
@@ -539,9 +540,13 @@ const payload = computed<MotoListResponse>(
 /** Lo que está en pantalla es de otra búsqueda: la de ahora todavía no llegó. */
 const searching = computed(() => !!data.value && data.value.requested !== motoQueryKey(query.value))
 
-const pageCount = computed(() =>
-  Math.min(200, Math.ceil(payload.value.total / Math.max(1, payload.value.perPage)))
-)
+const pageCount = computed(() => directoryPageCount(payload.value.total, payload.value.perPage))
+usePageWithinResults({
+  page: () => query.value.page,
+  // Sólo el total de la búsqueda de AHORA (ni el de la anterior mientras llega, ni el de un error).
+  total: () => (data.value?.requested === motoQueryKey(query.value) ? data.value.total : null),
+  perPage: () => payload.value.perPage,
+})
 // "Cargar más al bajar" (composables/useInfiniteFeed.ts): las filas recorren `feed.items`.
 const resultsList = ref<HTMLElement | null>(null)
 const feed = useInfiniteFeed<MotoListResponse['items'][number]>({

@@ -45,6 +45,7 @@ import type {
   ComputerPublicValuation,
   ComputerPublicVerdict,
 } from './computadorasPublic'
+import { directoryPage } from './pageWithinResults'
 
 export const COMPUTADORAS_PATH = '/computadoras-usadas-uruguay'
 export const COMPUTER_COMPONENTS_PATH = '/precios-componentes-pc-uruguay'
@@ -638,7 +639,7 @@ export function computerNormalizeQuery(raw: Record<string, unknown>): ComputerQu
     oportunidad: computerFlag(raw.oportunidad),
     evidencia: computerOneOf(raw.evidencia, Object.keys(COMPUTER_TIER_LABEL) as ComputerTier[]),
     orden: (COMPUTER_SORTS as readonly string[]).includes(orden) ? orden : 'recientes',
-    pagina: computerInt(raw.pagina, 1, 500) ?? 1,
+    pagina: directoryPage(raw.pagina),
   }
 }
 
@@ -2303,7 +2304,7 @@ export function computerDealNormalizeQuery(raw: Record<string, unknown>): Comput
     precioMaxUsd: computerAmount(raw.precioMaxUsd, 1, 100_000),
     fuente: fuente in COMPUTER_SOURCE_LABEL ? fuente : '',
     orden: (COMPUTER_DEAL_SORTS as readonly string[]).includes(orden) ? orden : 'ahorro',
-    pagina: computerInt(raw.pagina, 1, 200) ?? 1,
+    pagina: directoryPage(raw.pagina),
   }
 }
 

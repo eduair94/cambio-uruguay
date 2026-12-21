@@ -15,6 +15,7 @@ import {
   computerSortRows,
   type ComputerFacetRow,
 } from './computadoras'
+import { directoryPage } from './pageWithinResults'
 
 export const CORTACESPED_PATH = '/cortadoras-de-cesped-uruguay'
 export const CORTACESPED_META_ID = 'cortadoras-de-cesped-uruguay'
@@ -342,7 +343,7 @@ const oneOf = <T extends string>(value: unknown, allowed: readonly T[]): T | '' 
 
 export function cortacespedNormalizeQuery(raw: Record<string, unknown>): CortacespedQuery {
   const orden = text(raw.orden, 16)
-  const pagina = positive(raw.pagina, 200) ?? 1
+  const pagina = directoryPage(raw.pagina)
   const hp = positive(raw.hpMin, 60)
   const dias = positive(raw.dias, 60)
   return {

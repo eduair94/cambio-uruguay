@@ -158,4 +158,31 @@ describe('parseAmount', () => {
     const value = 12345.67
     expect(parseAmount(formatAmount(value))).toBeCloseTo(value, 2)
   })
+
+  // 21/12/2026: «1.000» (how the preset chips print one thousand) converted ONE
+  // dollar, «1.000.000» and «1 000» converted nothing, «-50» printed negative money.
+  it('reads dot and space thousands the Uruguayan way', () => {
+    expect(parseAmount('1.000')).toBe(1000)
+    expect(parseAmount('10.000')).toBe(10000)
+    expect(parseAmount('1.000.000')).toBe(1000000)
+    expect(parseAmount('1 000')).toBe(1000)
+    expect(parseAmount('1\u00A0000,5')).toBe(1000.5)
+  })
+
+  it('keeps dots that cannot be thousands as decimals', () => {
+    expect(parseAmount('1.5')).toBe(1.5)
+    expect(parseAmount('41.40')).toBe(41.4)
+    expect(parseAmount('1234.567')).toBe(1234.567)
+  })
+
+  it('never returns a negative amount', () => {
+    expect(parseAmount('-50')).toBe(0)
+    expect(parseAmount(-50)).toBe(0)
+  })
+
+  it('round-trips whole thousands, which Intl prints without a comma', () => {
+    for (const value of [1000, 5000, 25000, 1000000]) {
+      expect(parseAmount(formatAmount(value))).toBe(value)
+    }
+  })
 })
