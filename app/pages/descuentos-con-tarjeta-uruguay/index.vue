@@ -278,7 +278,7 @@
               >
                 <!-- En el campo, la palabra corta: a 320-390 px «Mejor puntuados» se veía «Mejor …».
                      El menú sigue con el nombre entero. -->
-                <template #selection="{ item }">{{ item.raw.short }}</template>
+                <template #selection="{ item }">{{ item.short }}</template>
               </v-select>
             </v-col>
             <v-col cols="6" md="3" class="d-flex align-center">
