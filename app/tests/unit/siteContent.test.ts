@@ -6,7 +6,9 @@ import {
   readSitePage,
   searchSiteContent,
   siteContentTokens,
+  siteCanonicalFallback,
   siteLocaleFallback,
+  siteReadCandidates,
   sitePassage,
   type SiteChunk,
 } from '../../server/utils/siteContent'
@@ -131,5 +133,40 @@ describe('normalizeSitePath', () => {
     expect(siteLocaleFallback('/en/alquilar-en-uruguay')).toBe('/alquilar-en-uruguay')
     expect(siteLocaleFallback('/pt')).toBe('/')
     expect(siteLocaleFallback('/alquilar-en-uruguay')).toBeNull()
+  })
+
+  it('falls back from every locale mirror, not only English and Portuguese', () => {
+    expect(siteLocaleFallback('/id/pizarra')).toBe('/pizarra')
+    expect(siteLocaleFallback('/fr')).toBe('/')
+    // A Spanish route whose first segment merely has two letters is not a mirror.
+    expect(siteLocaleFallback('/xx/pizarra')).toBeNull()
+  })
+
+  it('reads a casa card from its brand page, which is what the sitemap and the index carry', () => {
+    expect(siteCanonicalFallback('/casa/brou')).toBe('/historico/brou')
+    expect(siteCanonicalFallback('/casa/brou/euro')).toBeNull()
+    expect(siteCanonicalFallback('/historico/brou/usd/ebrou')).toBe('/historico/brou/usd')
+    expect(siteCanonicalFallback('/historico/brou/usd')).toBeNull()
+    expect(siteCanonicalFallback('/cotizacion/dolar')).toBeNull()
+  })
+
+  it('tries the page, its Spanish page and their canonicals, in that order', () => {
+    expect(siteReadCandidates('/casa/brou')).toEqual(['/casa/brou', '/historico/brou'])
+    expect(siteReadCandidates('/en/casa/itau')).toEqual([
+      '/en/casa/itau',
+      '/casa/itau',
+      '/historico/itau',
+    ])
+    expect(siteReadCandidates('/cotizacion/dolar')).toEqual(['/cotizacion/dolar'])
+  })
+
+  it('a casa card is answered with the brand page text', () => {
+    const index = buildSiteContentIndex([
+      chunk({ path: '/historico/brou', title: 'BROU: cotizaciones de hoy', text: 'BROU hoy' }),
+    ])
+    const page = siteReadCandidates('/casa/brou')
+      .map(candidate => readSitePage(index, candidate))
+      .find(Boolean)
+    expect(page?.path).toBe('/historico/brou')
   })
 })

@@ -14,6 +14,9 @@
  */
 import mongoose from 'mongoose'
 import { connectDb } from './db'
+import { casaBrandPath } from '../../utils/casaBrandPage'
+import { historyDetailCanonicalPath } from '../../utils/historyCanonical'
+import { PREFIXED_LOCALE_CODES } from '../../utils/locales'
 
 export type SiteChunkTier = 'full' | 'stub'
 
@@ -288,9 +291,46 @@ export function normalizeSitePath(input: string): string | null {
   return value
 }
 
+/**
+ * The Spanish page behind a locale mirror: `/en/x` → `/x`. Every locale, not only English and
+ * Portuguese: the index keeps only Spanish pages (classes/rag/sources.ts), so `/id/pizarra` is read
+ * from `/pizarra`.
+ */
 export function siteLocaleFallback(path: string): string | null {
-  const match = /^\/(?:en|pt)(\/.*)?$/.exec(path)
-  return match ? match[1] || '/' : null
+  const match = /^\/([a-z]{2})(\/.*)?$/.exec(path)
+  return match && PREFIXED_LOCALE_CODES.includes(match[1]!) ? match[2] || '/' : null
+}
+
+/**
+ * The canonical of a page that yields its signal to another, so the index (built from the sitemap,
+ * which lists only canonicals) never had it.
+ *
+ * Measured 2026-12-21: the site search sends «dolar brou» to `/casa/brou` first, and `read_page` on
+ * it answered «No existe o ya no está publicado» — the assistant then told the reader BROU's page
+ * did not exist. The casa card canonicalises to the brand page `/historico/<casa>` (`casaHubPath`)
+ * and a folded quote type to its base (`historyDetailCanonicalPath`).
+ */
+export function siteCanonicalFallback(path: string): string | null {
+  const casa = /^\/casa\/([a-z0-9_]+)$/.exec(path)
+  if (casa) return casaBrandPath(casa[1]!)
+  const history = /^\/historico\/(\w+)\/([a-z0-9-]+)\/([^/]+)$/i.exec(path)
+  if (history) {
+    const base = historyDetailCanonicalPath(history[1]!, history[2]!, history[3])
+    return base === path ? null : base
+  }
+  return null
+}
+
+/** Where to look for a page's text, in order: itself, its Spanish page, and their canonicals. */
+export function siteReadCandidates(path: string): string[] {
+  const out: string[] = []
+  const add = (candidate: string | null) => {
+    if (candidate && !out.includes(candidate)) out.push(candidate)
+  }
+  add(path)
+  add(siteLocaleFallback(path))
+  for (const candidate of [...out]) add(siteCanonicalFallback(candidate))
+  return out
 }
 
 export function readSitePage(
