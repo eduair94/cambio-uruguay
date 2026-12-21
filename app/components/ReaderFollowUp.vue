@@ -1,8 +1,10 @@
 <template>
-  <div v-if="kind && !privatePage" class="reader-followup">
-    <div class="reader-followup-share">
+  <div v-if="(kind || shareHere) && !privatePage" class="reader-followup">
+    <!-- Compartir va en toda página pública (shareInviteAllowed), no sólo donde hay newsletter o
+         cuenta, y la pregunta nombra a quién le serviría según el tema (shareAudienceFor). -->
+    <div v-if="shareHere" class="reader-followup-share">
       <div>
-        <h2>{{ t('readerFollowUp.shareTitle') }}</h2>
+        <h2>{{ shareTitle }}</h2>
         <p>{{ t('readerFollowUp.shareLead') }}</p>
       </div>
       <ShareButtons label variant="outlined" color="primary" placement="content_end" />
@@ -17,7 +19,7 @@
         <NewsletterCapture v-else />
       </template>
     </ClientOnly>
-    <ClientOnly v-else>
+    <ClientOnly v-else-if="kind === 'account'">
       <section
         v-if="allowed && (auth.ready || !configured) && !completed && !checkingAlerts"
         ref="element"
@@ -60,7 +62,7 @@
 </template>
 
 <script setup lang="ts">
-import { followUpForPath } from '~/utils/engagement'
+import { followUpForPath, shareAudienceFor, shareInviteAllowed } from '~/utils/engagement'
 import { followUpTopicForPath } from '~/utils/followUpTopic'
 import { abAssignments } from '~/utils/abTests'
 
@@ -70,6 +72,11 @@ const localePath = useLocalePath()
 const auth = useAuthStore()
 const configured = Boolean(useRuntimeConfig().public.firebase?.apiKey)
 const kind = computed(() => followUpForPath(route.path))
+const shareHere = computed(() => shareInviteAllowed(route.path))
+const shareTitle = computed(() => {
+  const audience = shareAudienceFor(route.path)
+  return t(audience ? `readerFollowUp.shareTitle_${audience}` : 'readerFollowUp.shareTitle')
+})
 const mounted = ref(false)
 const segArm = ref<'a' | 'b' | null>(null)
 onMounted(() => {

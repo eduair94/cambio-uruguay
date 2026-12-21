@@ -78,17 +78,9 @@
                 data-external-exit="skip"
                 variant="tonal"
                 color="link"
-                :aria-label="t(network.labelKey)"
+                :aria-label="t('panel.on', { name: network.name })"
                 @click="trackShare(network.id)"
-                >{{
-                  network.id === 'twitter'
-                    ? 'X'
-                    : network.id === 'whatsapp'
-                      ? 'WhatsApp'
-                      : network.id === 'telegram'
-                        ? 'Telegram'
-                        : 'Facebook'
-                }}</VBtn
+                >{{ network.name }}</VBtn
               >
             </div>
             <VBtn
@@ -98,6 +90,17 @@
               @click="copyLink"
             >
               {{ copied ? t('share.copied') : t('share.copy') }}
+            </VBtn>
+            <VBtn
+              block
+              variant="text"
+              class="mt-2"
+              prepend-icon="mdi-email-outline"
+              :href="mailLink"
+              data-external-exit="skip"
+              @click="trackShare('email')"
+            >
+              {{ t('panel.mail') }}
             </VBtn>
             <div v-if="cardUrl" class="share-panel__card-actions">
               <VBtn
@@ -129,7 +132,7 @@
 </template>
 
 <script setup lang="ts">
-import { SHARE_NETWORKS, buildShareLinks } from '~/utils/share'
+import { SHARE_NETWORKS, buildShareLinks, buildShareMail, shareMessage } from '~/utils/share'
 import { currentSharePath } from '~/utils/shareTarget'
 import {
   normalizeShareText,
@@ -175,6 +178,8 @@ const { t, locale } = useI18n({
         shareError: 'No se pudo abrir la app. Probá con WhatsApp o copiá el enlace.',
         cardError: 'La tarjeta no está disponible. Podés compartir el enlace.',
         footer: 'Abrí el enlace para ver la información actualizada.',
+        on: 'Compartir en {name}',
+        mail: 'Enviar por correo',
       },
     },
     en: {
@@ -194,6 +199,8 @@ const { t, locale } = useI18n({
         shareError: 'The app could not be opened. Try WhatsApp or copy the link.',
         cardError: 'The card is unavailable. You can still share the link.',
         footer: 'Open the link for up-to-date information.',
+        on: 'Share on {name}',
+        mail: 'Send by email',
       },
     },
     pt: {
@@ -214,6 +221,8 @@ const { t, locale } = useI18n({
         shareError: 'Não foi possível abrir o app. Tente o WhatsApp ou copie o link.',
         cardError: 'O cartão não está disponível. Você pode compartilhar o link.',
         footer: 'Abra o link para ver as informações atualizadas.',
+        on: 'Compartilhar no {name}',
+        mail: 'Enviar por e-mail',
       },
     },
   },
@@ -242,7 +251,14 @@ const canShareCard = ref(false)
 const cardUrl = ref('')
 let cardFile: File | null = null
 let generation = 0
-const links = computed(() => buildShareLinks({ url: shareUrl.value, text: shareTitle.value }))
+// The page's key fact travels in the chat message: whoever gets it learns something before opening it.
+const shareTarget = computed(() => ({
+  url: shareUrl.value,
+  text: shareTitle.value,
+  summary: shareDescription.value,
+}))
+const links = computed(() => buildShareLinks(shareTarget.value))
+const mailLink = computed(() => buildShareMail(shareTarget.value))
 
 function clearCard() {
   if (cardUrl.value) URL.revokeObjectURL(cardUrl.value)
@@ -333,7 +349,8 @@ async function nativeShare(withCard: boolean) {
     // No async preparation before share(): preserve transient user activation.
     await navigator.share({
       title: shareTitle.value,
-      text: shareTitle.value,
+      // Same message as WhatsApp minus the link, which the app adds from `url`.
+      text: shareMessage({ ...shareTarget.value, url: '' }),
       url: shareUrl.value,
       ...(withCard && cardFile ? { files: [cardFile] } : {}),
     })

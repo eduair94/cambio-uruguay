@@ -13,6 +13,7 @@ const es = {
     noHint: 'Una línea alcanza: qué buscabas o qué no funcionó. Lo lee una persona.',
     sentNo: 'Recibido. Con esto decidimos qué arreglar primero.',
     dismiss: 'Cerrar',
+    shareAsk: 'Si te sirvió, capaz que le sirve a alguien que conozcas. Mandásela:',
   },
   review: {
     leadTitle: '¿Nos dejás una reseña?',
@@ -88,6 +89,7 @@ const en: Messages = {
       'One line is enough: what you were looking for or what did not work. A person reads it.',
     sentNo: 'Received. This is how we decide what to fix first.',
     dismiss: 'Close',
+    shareAsk: 'If it helped you, it may help someone you know. Send it to them:',
   },
   review: {
     leadTitle: 'Would you leave us a review?',
@@ -160,6 +162,7 @@ const pt: Messages = {
     noHint: 'Uma linha basta: o que você procurava ou o que não funcionou. Uma pessoa lê.',
     sentNo: 'Recebido. É assim que decidimos o que consertar primeiro.',
     dismiss: 'Fechar',
+    shareAsk: 'Se te ajudou, pode ajudar alguém que você conhece. Envie para essa pessoa:',
   },
   review: {
     leadTitle: 'Você deixaria uma avaliação?',

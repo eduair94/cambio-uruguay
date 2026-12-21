@@ -74,6 +74,12 @@
       :mode="reviewMode"
       trigger="helpful_yes"
     />
+    <!-- Quien ya dejó (o rechazó) la reseña no se queda sin próximo paso: el "sí" recién dicho es el
+         mejor momento para pasarle la página a alguien, y es lo que ReviewAsk ofrece al lado. -->
+    <div v-else-if="answer === 'yes'" class="page-helpful__share">
+      <p class="page-helpful__hint">{{ t('helpful.shareAsk') }}</p>
+      <ShareButtons label variant="outlined" color="link" placement="helpful_yes" />
+    </div>
 
     <template v-if="answer === 'no'">
       <p v-if="!noSent" class="page-helpful__hint">{{ t('helpful.noHint') }}</p>
@@ -258,6 +264,12 @@ async function choose(value: HelpfulAnswer) {
 .page-helpful__row:has(.page-helpful__close) {
   flex-wrap: nowrap;
   align-items: flex-start;
+}
+.page-helpful__share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
 }
 .page-helpful__hint {
   max-width: 65ch;
