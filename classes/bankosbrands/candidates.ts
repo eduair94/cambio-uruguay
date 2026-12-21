@@ -3,6 +3,8 @@
 // Desde el 19/12/2026 se suman, detrás, las marcas que sólo publica Tengui (`kinguisnapshots`,
 // job `currency-kingui`): el buscador ya las muestra y tampoco se sabía qué eran.
 import type { MarkersAndBrandsData } from "../bankos/client";
+import { BRAND_TEXT_VERSION } from "./accept";
+import { isLocationDetail, splitSentences } from "./text";
 import type { BrandCandidate, BrandInfoStatus } from "./types";
 
 const DAY = 86_400_000;
@@ -166,13 +168,28 @@ export function candidatesFromKingui(
 
 export interface StoredState {
   brandId: string;
+  name?: string;
   status: BrandInfoStatus;
   checkedAt: Date | string;
+  description?: string | null;
+  textVersion?: number;
+}
+
+/**
+ * Un resumen bueno escrito con reglas viejas cuya descripción da calle, número u horario: se vuelve
+ * a pedir sin esperar los 180 días. Sólo ésos (268 de 652 el 2026-12-20), no todos los viejos, y
+ * una vez: la relectura guarda la versión nueva aunque el modelo vuelva a escribir una dirección
+ * (que el filtro de `judgeReply` saca), así que nunca se pregunta dos veces por lo mismo.
+ */
+export function needsTextRewrite(state: StoredState): boolean {
+  if (state.status !== "ok" || (state.textVersion ?? 1) >= BRAND_TEXT_VERSION) return false;
+  return splitSentences(state.description ?? "").some((sentence) => isLocationDetail(sentence, state.name ?? ""));
 }
 
 /** ¿Toca preguntar por esta marca hoy? */
 export function isDue(state: StoredState | undefined, now: Date): boolean {
   if (!state) return true;
+  if (needsTextRewrite(state)) return true;
   const checked = new Date(state.checkedAt).getTime();
   if (!Number.isFinite(checked)) return true;
   const ttl = state.status === "ok" ? OK_TTL_DAYS : state.status === "not_found" ? NOT_FOUND_TTL_DAYS : ERROR_TTL_DAYS;

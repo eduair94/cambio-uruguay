@@ -10,6 +10,7 @@
 import type { GroundedReply } from "../gemini";
 import {
   capText,
+  dropLocationDetails,
   cleanProse,
   hostLabels,
   hostOf,
@@ -23,6 +24,12 @@ export const SUMMARY_MAX = 140;
 export const DESCRIPTION_MAX = 600;
 export const MAX_TAGS = 4;
 export const MAX_SOURCES = 3;
+/**
+ * Versión de las reglas del texto. 2 (2026-12-20): la descripción ya no lleva calle, número ni
+ * horario. Un resumen guardado con una versión anterior que los trae se vuelve a pedir (ver
+ * `isDue` en candidates.ts): en una marca con varios locales esa dirección es la de uno solo.
+ */
+export const BRAND_TEXT_VERSION = 2;
 
 export function brandPrompt(brand: BrandCandidate): string {
   const lines = [
@@ -42,7 +49,8 @@ export function brandPrompt(brand: BrandCandidate): string {
     "- Si no encontrás este comercio en Uruguay, found=false y el resto en null o vacío. No inventes nada.",
     "- Si el nombre corresponde a varios comercios distintos y no podés saber cuál es, found=false.",
     `- summary: UNA línea en español neutro (rioplatense sin modismos), de hasta ${SUMMARY_MAX} caracteres, que diga qué es el comercio y qué vende o hace. Ejemplo: "Hamburguesería con locales en Montevideo; hamburguesas, papas y milkshakes."`,
-    `- description: 2 a 4 oraciones fácticas, hasta ${DESCRIPTION_MAX} caracteres: qué vende o qué servicio da, su estilo y dónde está. Sin opiniones ni publicidad.`,
+    `- description: 2 a 4 oraciones fácticas, hasta ${DESCRIPTION_MAX} caracteres: qué vende o qué servicio da, su estilo y en qué ciudad o barrio está. Sin opiniones ni publicidad.`,
+    "- Nunca escribas calles, números de puerta ni horarios: cada local ya muestra su dirección en el mapa y un horario cambia.",
     "- Nunca incluyas teléfonos, correos, precios ni descuentos en summary o description.",
     "- tags: hasta 4 palabras en minúscula que describan el rubro o los productos.",
     "- website: la URL del sitio oficial del comercio SÓLO si aparece en lo que encontraste; si no, null. No la deduzcas del nombre.",
@@ -175,7 +183,7 @@ export function judgeReply(brand: BrandCandidate, reply: Pick<GroundedReply, "te
 
   const summary = capText(cleanProse(answer.summary), SUMMARY_MAX);
   if (summary.length < 12) return empty("not_found", "empty summary", answer.confidence);
-  const description = capText(cleanProse(answer.description), DESCRIPTION_MAX) || null;
+  const description = capText(dropLocationDetails(cleanProse(answer.description), brand.name), DESCRIPTION_MAX) || null;
 
   // La marca tiene que aparecer en alguna fuente (título o URL) o en lo que el modelo escribió.
   const named =

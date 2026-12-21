@@ -20,6 +20,7 @@ export interface BankosBrandInfoDoc {
   sources: Array<{ title: string; url: string }>
   confidence: 'high' | 'medium' | 'low' | null
   model: string
+  textVersion?: number
   checkedAt: Date
 }
 
@@ -39,6 +40,7 @@ const BankosBrandInfoSchema = new Schema<BankosBrandInfoDoc>(
     sources: { type: Schema.Types.Mixed, default: [] },
     confidence: { type: String, default: null },
     model: { type: String, default: '' },
+    textVersion: { type: Number, default: 1 },
     checkedAt: { type: Date, required: true },
   },
   { timestamps: true }

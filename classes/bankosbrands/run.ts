@@ -1,6 +1,6 @@
 // Una marca de punta a punta (pregunta → veredicto → sitio propio) y la corrida con presupuesto.
 import { askGrounded, GEMINI_MODEL, type GroundedReply } from "../gemini";
-import { brandPrompt, instagramHandle, judgeReply } from "./accept";
+import { BRAND_TEXT_VERSION, brandPrompt, instagramHandle, judgeReply } from "./accept";
 import { readOfficialSite, type Fetcher } from "./site";
 import { labelMatchesBrand } from "./text";
 import type { BankosBrandInfo, BrandCandidate } from "./types";
@@ -37,6 +37,7 @@ export async function describeBrand(
     sources: verdict.sources,
     confidence: verdict.confidence,
     model: GEMINI_MODEL,
+    textVersion: BRAND_TEXT_VERSION,
     checkedAt: opts.now ?? new Date(),
   };
   if (verdict.status !== "ok") return { info: base, reason: verdict.reason };

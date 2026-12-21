@@ -37,6 +37,8 @@ export interface BankosBrandInfo {
   sources: BrandSource[];
   confidence: "high" | "medium" | "low" | null;
   model: string;
+  /** Versión de las reglas del texto con que se escribió (BRAND_TEXT_VERSION). Sin campo = 1. */
+  textVersion?: number;
   checkedAt: Date;
 }
 
