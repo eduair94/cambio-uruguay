@@ -3371,6 +3371,21 @@ html[data-cu-bankos-cards] .results-empty {
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: start;
   gap: 4px 8px;
+  container-type: inline-size;
+}
+/* Con la letra del teléfono al 130 % o más en 320 px, el porcentaje se llevaba 120 px de la fila y
+   al nombre le quedaban 62: «Teodoro Parrilla» salía partido letra a letra y «★4,7 (854)» cortado
+   (21/12/2026). Cuando la fila es angosta para su propia letra, el porcentaje baja a la línea de
+   abajo. El umbral va en `em` para que dependa de la letra y no del ancho: con letra normal o al
+   115 % no se dispara (medido: 16,4 y 14,3 em en 320 px) y la fila queda igual que antes. */
+@container (max-width: 14em) {
+  .comercio-head > .comercio-pct {
+    grid-column: 1 / 3;
+    grid-row: 2;
+    justify-self: start;
+    justify-items: start;
+    text-align: start;
+  }
 }
 .comercio-head > .v-btn {
   margin-block-start: -6px;
