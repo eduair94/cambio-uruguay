@@ -200,3 +200,26 @@ describe('emoji en la búsqueda', () => {
     expect(searchTokens('🦄')).toEqual([])
   })
 })
+
+describe('letras sueltas', () => {
+  const hay = (...fields: string[]) => searchHaystack(fields)
+  it('«h&m» no encuentra cualquier local con una palabra que empieza con h y otra con m', () => {
+    expect(matchesSearch(hay('Fish Market', 'Restaurantes'), searchTokens('h&m'))).toBe(false)
+    expect(matchesSearch(hay('Casa Proa', 'Bares'), searchTokens('c&a'))).toBe(false)
+  })
+  it('pero sí al local que se llama así', () => {
+    expect(matchesSearch(hay('H&M', 'Indumentaria'), searchTokens('h&m'))).toBe(true)
+    expect(matchesSearch(hay('B&B Variedades'), searchTokens('b&b'))).toBe(true)
+  })
+  it('la primera tecla sigue siendo un comienzo', () => {
+    expect(matchesSearch(hay('Pizzería Trouville'), searchTokens('p'))).toBe(true)
+  })
+  it('la última letra de una búsqueda con otras palabras es la que se está escribiendo', () => {
+    expect(matchesSearch(hay('Farmacia San Roque'), searchTokens('farmacia s'))).toBe(true)
+    expect(matchesSearch(hay('Farmacia Albisu'), searchTokens('s farmacia'))).toBe(false)
+  })
+  it('la búsqueda pegada sin espacios no vale para dos letras', () => {
+    expect(matchesSearch(hay('Bahmann'), searchTokens('h m'))).toBe(false)
+    expect(matchesSearch(hay('tiendainglesa'), searchTokens('tienda inglesa'))).toBe(true)
+  })
+})
