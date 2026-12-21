@@ -1299,7 +1299,7 @@
 <script setup lang="ts">
 import { VSlider } from 'vuetify/components'
 import { useDisplay } from 'vuetify'
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import LocationsMap from '~/components/map/LocationsMap.vue'
 import BankosDiscountAlertsDialog from '~/components/bankos/DiscountAlertsDialog.vue'
 import {
@@ -2008,6 +2008,27 @@ const nowDate = ref(new Date())
 const todayLabel = computed(() =>
   (BANKOS_DAY_LABELS[today.value] ?? '').replace(/(sábado|domingo)s$/, '$1')
 )
+/**
+ * Con la página abierta de un día para el otro (se mira el domingo a la noche y se paga el lunes
+ * pasada la medianoche), «Hoy» seguía diciendo domingo y filtraba por los beneficios del domingo.
+ * Al volver a la pestaña, y cada minuto con ella a la vista, se relee el día de Montevideo.
+ */
+function refreshToday() {
+  const now = isoWeekdayToday()
+  if (now === today.value) return
+  today.value = now
+  nowDate.value = new Date()
+}
+let todayTimer: ReturnType<typeof setInterval> | undefined
+onMounted(() => {
+  refreshToday()
+  document.addEventListener('visibilitychange', refreshToday)
+  todayTimer = setInterval(refreshToday, 60_000)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('visibilitychange', refreshToday)
+  clearInterval(todayTimer)
+})
 
 // --- Lo que suma la segunda fuente (Tengui): ofertas por producto, opiniones, marcas sin local ---
 /** Marcas con beneficio y sin ningún local ubicable: van en la lista, nunca en el mapa. */
