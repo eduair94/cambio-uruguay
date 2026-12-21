@@ -61,14 +61,36 @@
         {{ state === 'locating' ? 'Buscando dónde estás…' : 'Ver si tengo descuento acá' }}
       </VBtn>
 
-      <!-- Permiso denegado o GPS que no responde: la salida es buscar por nombre, no un callejón. -->
+      <!-- Permiso denegado o GPS que no responde: la salida es buscar por nombre, no un callejón.
+           Sin ubicación no hay lista cercana que filtrar (hasta el 21/12/2026 el campo filtraba esa
+           lista vacía y nunca mostraba nada): la búsqueda va al mapa, que la corre sobre todo el
+           catálogo con las mismas tarjetas. -->
       <VAlert v-if="state === 'denied'" type="warning" variant="tonal" class="mb-4">
         <div class="text-body-2 mb-2">{{ errorMessage }}</div>
-        <div class="text-body-2">Podés buscar el comercio por nombre y te digo lo mismo.</div>
+        <div class="text-body-2">
+          Buscá el comercio por nombre: te mostramos el descuento que tiene con tus tarjetas.
+        </div>
       </VAlert>
 
+      <form v-if="state === 'denied'" class="name-search mb-4" @submit.prevent="searchByName">
+        <VTextField
+          v-model="query"
+          density="comfortable"
+          variant="outlined"
+          clearable
+          hide-details
+          enterkeyhint="search"
+          label="Nombre del comercio"
+          prepend-inner-icon="mdi-magnify"
+          data-testid="cerca-name-search"
+        />
+        <VBtn type="submit" color="primary" :disabled="!query?.trim()" class="text-none">
+          Buscar
+        </VBtn>
+      </form>
+
       <VTextField
-        v-if="state === 'denied' || state === 'ready'"
+        v-if="state === 'ready'"
         v-model="query"
         density="comfortable"
         variant="outlined"
@@ -560,6 +582,13 @@ watch([radius, () => cards.value.join(',')], () => {
   if (coords.value) void fetchNearby()
 })
 
+/** Sin ubicación: la búsqueda por nombre corre en el mapa, con las tarjetas guardadas. */
+function searchByName() {
+  const q = query.value?.trim()
+  if (!q) return
+  void navigateTo({ path: localePath('/descuentos-con-tarjeta-uruguay'), query: { q } })
+}
+
 const visible = computed(() => {
   const q = query.value?.trim().toLowerCase()
   if (!q) return brands.value
@@ -572,6 +601,12 @@ const dayLabel = (days: number[] | null) => dayRestrictionLabel(days)
 </script>
 
 <style scoped>
+.name-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
 .cards-picker__row {
   display: flex;
   align-items: center;
