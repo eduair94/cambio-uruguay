@@ -578,6 +578,20 @@
                   Nada en esta parte del mapa · Ver todos ({{ fmt(filtered.length) }})
                 </v-chip>
               </div>
+              <!-- Ningún comercio pasa los filtros: en el teléfono el mapa vacío no decía nada y lo que
+                   explica qué filtro los dejó afuera está en la otra pestaña. En la computadora la
+                   lista está al lado y lo dice. -->
+              <div v-else-if="noMatches" class="zone-empty d-md-none" role="status">
+                <v-chip
+                  color="surface"
+                  variant="elevated"
+                  prepend-icon="mdi-filter-remove-outline"
+                  class="text-none"
+                  @click="mobileView = 'list'"
+                >
+                  Ningún comercio con estos filtros · Ver por qué
+                </v-chip>
+              </div>
             </template>
             <template #fullscreen>
               <v-card class="fs-bar" elevation="8" rounded="lg">
@@ -2530,6 +2544,14 @@ const filtered = computed<EnrichedItem[]>(() => {
 /** Siguió al mapa hasta donde no queda ninguno de los comercios que pasan los filtros. */
 const zoneEmpty = computed(
   () => !pending.value && !!zoneView.value && filtered.value.length > 0 && !listSource.value.length
+)
+/** Hay datos de las tarjetas elegidas, pero ningún comercio pasa los filtros. */
+const noMatches = computed(
+  () =>
+    !pending.value &&
+    selectedCards.value.length > 0 &&
+    items.value.length > 0 &&
+    !filtered.value.length
 )
 /** «Ver todos»: la lista Y el mapa (antes la cámara se quedaba en la zona vacía). */
 function showAllPlaces() {

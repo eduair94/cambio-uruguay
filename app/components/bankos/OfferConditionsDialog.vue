@@ -197,7 +197,11 @@
               v-model="note"
               label="¿Qué está mal?"
               name="descuento-error"
-              hint="Por ejemplo: el descuento ya no existe, es otro porcentaje o el local cerró."
+              :hint="
+                noteTooShort
+                  ? 'Contanos un poco más: al menos 3 letras.'
+                  : 'Por ejemplo: el descuento ya no existe, es otro porcentaje o el local cerró.'
+              "
               persistent-hint
               rows="3"
               auto-grow
@@ -206,7 +210,6 @@
               counter="600"
               :maxlength="600"
               :error-messages="reportError"
-              :messages="noteTooShort ? 'Contanos un poco más: al menos 3 letras.' : undefined"
             />
             <div class="cu-actions mt-3">
               <VBtn
@@ -367,7 +370,10 @@ function readOn(iso: string | null | undefined): string {
 
 /** Lo mínimo que se manda: con menos, el aviso no le dice nada a quien lo revisa. */
 const NOTE_MIN = 3
-/** Escribió algo pero no alcanza: se dice por qué «Enviar» sigue gris. */
+/**
+ * Escribió algo pero no alcanza: se dice por qué «Enviar» sigue gris. Va en el `hint` y no en
+ * `messages`: con `persistent-hint`, Vuetify muestra el hint y esconde los mensajes.
+ */
 const noteTooShort = computed(() => {
   const length = note.value.trim().length
   return length > 0 && length < NOTE_MIN
