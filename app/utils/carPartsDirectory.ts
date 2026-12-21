@@ -444,6 +444,8 @@ export function carPartsMatch(query: CarPartsQuery, now: string): Record<string,
   const and: Record<string, unknown>[] = [
     { freshUntil: { $gte: now } },
     { kind: query.tipo === 'vehiculos' ? 'vehiculo' : 'pieza' },
+    // Vendido, reservado o pausado en Facebook (docs/app/FB_FOTOS.md); null coincide con el campo ausente.
+    { unavailable: null },
   ]
   if (query.marca) and.push({ brandSlug: query.marca })
   if (query.modelo) and.push({ modelSlugs: query.modelo })

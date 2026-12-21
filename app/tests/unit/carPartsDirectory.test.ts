@@ -184,6 +184,12 @@ describe('qué avisos cumplen', () => {
     expect(list([part()], { q: 'xx.*' }).total).toBe(0)
   })
 
+  it('un auto por partes que Facebook da por vendido no se muestra', () => {
+    const sold = { ...part({ kind: 'vehiculo' }), unavailable: { state: 'sold', since: NOW } }
+    expect(list([sold], { tipo: 'vehiculos' }).total).toBe(0)
+    expect(list([part({ kind: 'vehiculo' })], { tipo: 'vehiculos' }).total).toBe(1)
+  })
+
   it('un aviso vencido no se muestra', () => {
     expect(list([part({ freshUntil: '2026-12-20T00:00:00.000Z' })]).total).toBe(0)
   })

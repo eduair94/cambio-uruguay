@@ -37,6 +37,9 @@ const CarPartListingSchema = new Schema(
     firstSeen: { type: String, required: true },
     lastSeen: { type: String, required: true },
     freshUntil: { type: String, required: true },
+    // Un aviso de Facebook que ya no se ofrece: { state, since }. Lo escribe y lo saca `currency-fb-photos`
+    // (classes/fbphotos/store.ts) y toda lectura del directorio lo deja afuera con `unavailable: null`.
+    unavailable: { type: Schema.Types.Mixed, default: undefined },
   },
   { autoCreate: false, autoIndex: false }
 );
@@ -49,6 +52,8 @@ CarPartListingSchema.index({ kind: 1, priceUyu: 1, listingId: 1 });
 CarPartListingSchema.index({ piece: 1, freshUntil: 1 });
 CarPartListingSchema.index({ system: 1, freshUntil: 1 });
 CarPartListingSchema.index({ words: 1 });
+// La cola de fotos de Facebook pregunta por fuente cada 15 minutos.
+CarPartListingSchema.index({ source: 1, lastSeen: -1 });
 CarPartListingSchema.index({ freshUntil: 1 });
 
 export const CarPartListingModel = appModel<CarPartListing & { firstSeen: string; lastSeen: string; freshUntil: string }>(

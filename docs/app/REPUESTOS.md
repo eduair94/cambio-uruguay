@@ -33,7 +33,11 @@ modelo para decir si los repuestos de un auto son fáciles y económicos. Ese jo
   o una tapa no son la pieza que sostienen y quedan sólo con su sistema.
 - **El precio**: uno de relleno (1, 111, 12.345, menos de $ 120 en un particular) es «A consultar». Un
   vehículo por partes nunca muestra precio.
-- **La frescura**: `freshUntil` (Gil 8 días, Mercado Libre 5, el resto 4). Una fuente caída no borra nada.
+- **La frescura**: `freshUntil` (Gil 8 días, Mercado Libre 5, las tiendas 4, Facebook 10). Una fuente caída no
+  borra nada. Los vehículos cuentan desde que `currency-autos` los vio (`seenAt`), no desde esta corrida.
+- **Los autos por partes de Facebook** entran a `currency-fb-photos` (tramo 1): sus fotos se copian, así la
+  tarjeta no pierde la suya a los cuatro días, y al venderse, reservarse o pausarse la fila recibe
+  `unavailable` y sale de la lista en minutos. Ver `docs/app/FB_FOTOS.md`.
 - Nunca un teléfono (`cleanPartTitle`) ni el nombre de un particular.
 
 Medido el 21/12/2026 sobre 981 avisos reales: con modelo, Gil 238 de 239, Diego 303 de 342, Aler 297 de

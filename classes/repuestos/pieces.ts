@@ -179,7 +179,7 @@ export const PART_PIECES: readonly PartPiece[] = RULES.map(({ slug, label, syste
  * Lo que acompaña a una pieza sin serlo. Si es lo primero que nombra el título, el aviso no es la pieza
  * que viene después: vale sólo su sistema.
  */
-const ACCESSORY = /(?<![a-z0-9])(?:soportes?|molduras?|espumas?|refuerzos?|guias?|base|tapa(?! (?:de(?:l)? )?(?:baul|valija|trasera|cilindros?))|tapon|tapas|burletes?|juntas?|reten(?:es)?|porta(?: ?\w+)?|mangueras?|canos?|cables?|bujes?|tornillos?|tuercas?|clips?|ganchos?|protector(?:es)?|cubre\w*|marco|deflector(?:es)?|aro|limitador|platina|polea|brazo limpia\w*|repuestos?|kit|leva|pipa|regulador|motor regula\w*|esparragos?|engranajes?|ductos?|caballete|resistencia(?! (?:de )?calefac)|cinta(?! (?:de )?freno)|logo|insignia|emblema|baguetas?|spoiler|aleron|lampara|juego de (?:molduras|juntas))(?![a-z0-9])/;
+const ACCESSORY = /(?<![a-z0-9])(?:soportes?|molduras?|espumas?|refuerzos?|guias?|base|tapa(?! (?:de(?:l)? )?(?:baul|valija|trasera|cilindros?))|tapon|tapas|burletes?|juntas?|reten(?:es)?|porta(?: ?\w+)?|mangueras?|canos?|cables?|bujes?|tornillos?|tuercas?|clips?|ganchos?|protector(?:es)?|cubre\w*|marco|deflector(?:es)?|aro|limitador|platina|polea|brazo limpia\w*|repuestos?|kit|leva|pipa|regulador|motor regula\w*|interruptor(?:es)?|esparragos?|engranajes?|ductos?|caballete|resistencia(?! (?:de )?calefac)|cinta(?! (?:de )?freno)|logo|insignia|emblema|baguetas?|spoiler|aleron|lampara|juego de (?:molduras|juntas))(?![a-z0-9])/;
 
 const compiled = RULES.map(rule => ({ rule, pattern: new RegExp(`(?<![a-z0-9])(?:${rule.match})(?![a-z0-9])`) }));
 

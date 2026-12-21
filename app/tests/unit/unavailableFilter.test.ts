@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { cortacespedMatch, cortacespedNormalizeQuery } from '../../utils/cortacesped'
+import { carPartsMatch, carPartsNormalizeQuery } from '../../utils/carPartsDirectory'
 import { equiparProductosMatch } from '../../server/utils/equiparProductos'
 import { equiparProductosNormalize } from '../../utils/equiparProductos'
 
@@ -69,6 +70,15 @@ describe('el filtro base de los directorios', () => {
       ['categoria']
     )
     expect(facet).toMatchObject({ unavailable: null })
+  })
+
+  it('repuestos: piezas y autos por partes excluyen siempre lo no disponible', () => {
+    for (const tipo of ['', 'vehiculos']) {
+      const match = carPartsMatch(carPartsNormalizeQuery({ tipo }), '2026-12-21T00:00:00.000Z') as {
+        $and: Record<string, unknown>[]
+      }
+      expect(match.$and).toContainEqual({ unavailable: null })
+    }
   })
 
   it('cortadoras: el $match siempre excluye lo no disponible', () => {
