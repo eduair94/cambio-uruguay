@@ -59,12 +59,75 @@
           </VAlert>
 
           <template v-if="!auth.user">
-            <p class="mb-3">
-              Para avisarte necesitamos saber a dónde: entrá con tu cuenta (gratis, con Google o con
-              tu correo). Tus tarjetas marcadas se guardan en la cuenta.
+            <!-- Sin cuenta: correo con doble confirmación (server/api/bankos-alerts/subscribe.post.ts).
+                 Antes la única salida era crear una cuenta, y casi nadie lo hacía. -->
+            <VAlert
+              v-if="guestState === 'sent'"
+              type="success"
+              variant="tonal"
+              title="Revisá tu correo"
+              class="mb-4"
+              data-testid="bankos-guest-sent"
+            >
+              Te mandamos un enlace a {{ guestSentTo }}. Los avisos se activan cuando lo abrís; si
+              no llega en unos minutos, mirá en correo no deseado.
+            </VAlert>
+            <form
+              v-else
+              class="discount-alerts__guest"
+              novalidate
+              @focusin="prepareProof"
+              @submit.prevent="submitGuest"
+            >
+              <VTextField
+                v-model="guestEmail"
+                type="email"
+                autocomplete="email"
+                label="Tu correo"
+                prepend-inner-icon="mdi-email-outline"
+                :disabled="!cardCount"
+                :error-messages="guestError ? [guestError] : undefined"
+                hide-details="auto"
+                data-testid="bankos-guest-email"
+              />
+              <VSelect
+                v-model="guestDepartments"
+                :items="departmentOptions"
+                label="Departamentos"
+                hint="Sin elegir: todo Uruguay"
+                persistent-hint
+                multiple
+                chips
+                closable-chips
+                :disabled="!cardCount"
+              />
+              <VBtn
+                type="submit"
+                color="primary"
+                prepend-icon="mdi-bell-outline"
+                :loading="guestState === 'sending'"
+                :disabled="!cardCount"
+                data-cta="bankos-alerts-guest"
+              >
+                Avisarme por correo
+              </VBtn>
+              <!-- Campo trampa: fuera de pantalla y del orden de tabulación. -->
+              <label class="discount-alerts__trap" aria-hidden="true">
+                No completar
+                <input
+                  v-model="guestWebsite"
+                  type="text"
+                  name="website"
+                  tabindex="-1"
+                  autocomplete="off"
+                />
+              </label>
+            </form>
+            <p class="text-body-2 mt-4 mb-2">
+              ¿Preferís una notificación en el teléfono, o guardar tus tarjetas en la cuenta?
             </p>
-            <VBtn color="primary" data-cta="bankos-alerts-login" @click="auth.openDialog()">
-              Entrar para activar los avisos
+            <VBtn variant="text" data-cta="bankos-alerts-login" @click="auth.openDialog()">
+              Entrar con tu cuenta
             </VBtn>
           </template>
 
@@ -178,10 +241,18 @@
 <script setup lang="ts">
 import { UY_DEPARTMENT_NAMES, sanitizeAlertDepartments } from '~/utils/alertDepartments'
 import { listInSpanish } from '~/utils/casaCoverage'
+import {
+  createProofSession,
+  isBotCheckError,
+  type PowChallenge,
+  type PowSolution,
+} from '~/utils/proofOfWork'
 
-defineProps<{
+const props = defineProps<{
   /** How many cards the visitor has marked: alerts follow their issuers. */
   cardCount: number
+  /** The marked card ids: a guest alert (no account) is for exactly these. */
+  cards?: readonly string[]
 }>()
 
 interface Prefs {
@@ -448,12 +519,96 @@ watch(
 onMounted(() => {
   if (auth.user) void load()
 })
+
+// --- Sin cuenta: correo con doble confirmación -----------------------------------------------
+// The proof of work starts when the visitor enters the form (focusin), as in GuestRateAlert, so it
+// is solved by the time the address is typed.
+const guestEmail = ref('')
+const guestWebsite = ref('')
+const guestDepartments = ref<string[]>([])
+const guestState = ref<'idle' | 'sending' | 'sent'>('idle')
+const guestSentTo = ref('')
+const guestError = ref('')
+const proofAbort = new AbortController()
+onBeforeUnmount(() => proofAbort.abort())
+const proof = createProofSession(
+  () => $fetch<PowChallenge>('/api/pow/challenge'),
+  proofAbort.signal
+)
+
+function prepareProof() {
+  if (guestState.value === 'idle') proof.prepare()
+}
+
+function postGuest(pow: PowSolution) {
+  return $fetch('/api/bankos-alerts/subscribe', {
+    method: 'POST',
+    body: {
+      email: guestEmail.value,
+      cards: [...(props.cards ?? [])],
+      alertDepartments: sanitizeAlertDepartments(guestDepartments.value),
+      website: guestWebsite.value,
+      pow,
+    },
+  })
+}
+
+async function submitGuest() {
+  if (guestState.value !== 'idle') return
+  guestError.value = ''
+  if (!props.cards?.length) {
+    guestError.value = 'Primero marcá tus tarjetas en la lista de arriba.'
+    return
+  }
+  // The real check is the server's; this only catches an empty field or one without an @.
+  const address = guestEmail.value.trim()
+  const at = address.indexOf('@')
+  if (!(at > 0 && address.indexOf('.', at) > at + 1 && !/\s/.test(address))) {
+    guestError.value = 'Revisá el correo: falta algo.'
+    return
+  }
+  guestState.value = 'sending'
+  try {
+    await proof.send(postGuest)
+    guestSentTo.value = address
+    guestState.value = 'sent'
+  } catch (cause) {
+    const status = (cause as { statusCode?: number })?.statusCode
+    guestError.value = isBotCheckError(cause)
+      ? 'No pudimos comprobar el envío. Probá de nuevo.'
+      : status === 400
+        ? 'Revisá el correo: falta algo.'
+        : status === 429
+          ? 'Demasiados intentos seguidos. Esperá un minuto y probá de nuevo.'
+          : 'No pudimos mandar el correo ahora. Probá de nuevo en un rato.'
+    proof.reset()
+    guestState.value = 'idle'
+  }
+}
+// New cards after a sent request: let the visitor ask again for the new set.
+watch(
+  () => (props.cards ?? []).join('|'),
+  () => {
+    if (guestState.value === 'sent') guestState.value = 'idle'
+  }
+)
 </script>
 
 <style scoped>
 .discount-alerts__status {
   min-height: 1.5em;
   margin: 8px 0 0;
+}
+.discount-alerts__guest {
+  display: grid;
+  gap: 12px;
+}
+.discount-alerts__trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 .discount-alerts__channels {
   border: 0;

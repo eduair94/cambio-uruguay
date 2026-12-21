@@ -117,6 +117,16 @@ descuento que se va queda inactivo en el libro, sin aviso.
   que no se pudo ubicar, no cuenta para un filtro.
 - Se conservan los canales, los enlaces de baja, la agrupación por emisor, los topes por mensaje y
   la corrida única por día del clúster. El libro se escribe ANTES de enviar.
+- **Sin cuenta, por correo (21/12/2026).** El diálogo ya no exige entrar: pide el correo y manda las
+  tarjetas marcadas y los departamentos a `POST /api/bankos-alerts/subscribe`, con las mismas
+  guardas que la alerta de cotización sin cuenta (campo trampa, límite por IP, prueba de trabajo,
+  un correo cada 2 min por dirección, 300 confirmaciones por día en total). El pedido queda
+  pendiente (`pending*`, 48 h) en un documento de `BankosUserCards` con `uid = email:<hash>` y la
+  dirección en `guestEmail` (`select: false`); se activa sólo desde el enlace del correo
+  (`/api/bankos-alerts/confirm`, GET pregunta y POST activa, para que un escáner de enlaces no lo
+  active solo). La tarea le escribe a esa dirección en vez de preguntarle a Firebase; push no,
+  porque un dispositivo sin cuenta no tiene quién lo maneje. La baja de un invitado borra el
+  documento entero, dirección incluida. Las reglas puras en `app/server/utils/bankosGuestAlerts.ts`.
 
 ## Estado de cada fuente
 
