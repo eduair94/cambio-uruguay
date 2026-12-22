@@ -19,20 +19,17 @@
 //
 // LO QUE ESTA PÁGINA NO AFIRMA:
 //
-//   1. Qué dice NINGÚN convenio en particular. Hay convenios que dan media jornada, otros que fijan
-//      hora de cierre y otros que declaran esos días feriado pago para su rama; publicarlos pide
-//      leer y fechar cada uno, y son decenas de grupos y subgrupos. La guía dice dónde está el
-//      convenio de cada uno y cómo preguntar gratis, que es lo que sí se puede sostener.
-//   2. Si abre tu banco, tu oficina pública o tu supermercado. El horario de esos dos días lo
-//      publica cada organismo o empresa cada año y es una decisión de atención al público, no una
-//      clasificación laboral.
+//   1. Qué dice un convenio que no se leyó. `FIN_DE_ANIO_CONVENIOS` trae sólo los que se abrieron en
+//      el acta publicada (IMPO o MTSS), con su vigencia; para el resto, la guía dice dónde mirar.
+//   2. Qué abre sin un aviso con año. `FIN_DE_ANIO_HORARIOS` es de 2026 y así lo dice cada fila:
+//      el aviso del BCU sale a mediados de diciembre y hay que releerlo cada año.
 //   3. Ningún monto. Acá no hay cifras de sueldo, de jornal ni de recargo: sólo la regla de pago que
 //      la norma escribe y las palabras con que el MTSS la explica.
 
 import { FERIADOS_FIJOS, type FeriadoFijo } from './feriados'
 
 /** Fecha en la que se contrastó todo lo de este archivo contra las fuentes oficiales. */
-export const FIN_DE_ANIO_VERIFIED_AT = '2026-11-23'
+export const FIN_DE_ANIO_VERIFIED_AT = '2026-12-22'
 
 /** La entrada del artículo 2 de la Ley 16.805 para esta fecha, o `null` si la ley no la nombra. */
 export function feriadoDeFecha(mes: number, dia: number): FeriadoFijo | null {
@@ -144,6 +141,111 @@ export const FIN_DE_ANIO_PASOS: readonly PasoConvenio[] = [
   },
 ]
 
+/** De qué fin de año son los horarios de abajo. Se cambia junto con las filas, nunca solo. */
+export const FIN_DE_ANIO_HORARIOS_ANIO = 2026
+
+const BCU_AVISO = 'Aviso del Banco Central (15/12/2026)'
+const SUPER_ACTA = 'Convenio de supermercados'
+
+/** Las páginas que sostienen las dos tablas, por el texto exacto de la celda que las nombra. */
+export const FIN_DE_ANIO_ENLACES: Readonly<Record<string, string>> = {
+  [BCU_AVISO]: 'https://www.bcu.gub.uy/Comunicaciones/Paginas/Detalle-Noticia.aspx?noticia=578',
+  [SUPER_ACTA]: 'https://www.impo.com.uy/bases/otras-normas-originales/SN20190104003-2018',
+  Supermercados: 'https://www.impo.com.uy/bases/otras-normas-originales/SN20260127001-2025',
+  'Autoservicios en cadena':
+    'https://www.gub.uy/ministerio-trabajo-seguridad-social/politicas-y-gestion/septima-ronda-2018-72',
+  'Laboratorios de medicamentos de uso humano':
+    'https://www.gub.uy/ministerio-trabajo-seguridad-social/sites/ministerio-trabajo-seguridad-social/files/2023-08/D%C3%A9cima%20Ronda%20-%20Medicamentos.pdf',
+  'Laboratorios de medicamentos de uso animal':
+    'https://www.impo.com.uy/bases/otras-normas-originales/SN20251126002-2025',
+  'Cooperativas de ahorro y crédito de capitalización':
+    'https://www.gub.uy/ministerio-trabajo-seguridad-social/sites/ministerio-trabajo-seguridad-social/files/2024-09/14.5.pdf',
+}
+
+export interface HorarioFinDeAnio {
+  readonly que: string
+  readonly dia24: string
+  readonly dia31: string
+  /** Quién lo dice; es una clave de `FIN_DE_ANIO_ENLACES`. */
+  readonly fuente: string
+}
+
+/** Qué abre y hasta cuándo, sólo con un aviso oficial o un convenio leído. */
+export const FIN_DE_ANIO_HORARIOS: readonly HorarioFinDeAnio[] = [
+  {
+    que: 'Bancos',
+    dia24: 'Pueden atender sólo dos horas; cada banco elige cuáles',
+    dia31: 'El aviso no fija horario: preguntá en tu banco',
+    fuente: BCU_AVISO,
+  },
+  {
+    que: 'Banco Central',
+    dia24: 'De 9:00 a 11:00',
+    dia31: 'No atiende ni opera',
+    fuente: BCU_AVISO,
+  },
+  {
+    que: 'Canje de cheques',
+    dia24: 'No hay: los presentados el 23 se devuelven el 28 de diciembre',
+    dia31: 'No hay: los presentados el 30 se devuelven el 4 de enero',
+    fuente: BCU_AVISO,
+  },
+  {
+    que: 'Supermercados de Montevideo y Ciudad de la Costa (hasta el arroyo Pando)',
+    dia24: 'Cierran a las 19:00',
+    dia31: 'Cierran a las 19:00',
+    fuente: SUPER_ACTA,
+  },
+  {
+    que: 'Supermercados del resto del país',
+    dia24: 'Cierran a las 20:00',
+    dia31: 'Cierran a las 20:00',
+    fuente: SUPER_ACTA,
+  },
+]
+
+export interface ConvenioFinDeAnio {
+  /** El rubro; es una clave de `FIN_DE_ANIO_ENLACES`. */
+  readonly rubro: string
+  readonly grupo: string
+  readonly dice: string
+  readonly vigencia: string
+}
+
+/** Convenios leídos en el acta publicada. No es la lista completa, y la guía lo dice. */
+export const FIN_DE_ANIO_CONVENIOS: readonly ConvenioFinDeAnio[] = [
+  {
+    rubro: 'Supermercados',
+    grupo: 'Grupo 10, subgrupo 18',
+    dice: 'Hora de cierre del local: 19:00 en Montevideo y Ciudad de la Costa, 20:00 en el resto del país.',
+    vigencia: 'Ratificado hasta el 30/6/2027',
+  },
+  {
+    rubro: 'Autoservicios en cadena',
+    grupo: 'Grupo 11, subgrupo 3',
+    dice: 'La misma hora de cierre, y también el 30 de abril.',
+    vigencia: 'Acuerdo de 2018; el de 2026 mantiene los beneficios anteriores hasta el 30/6/2027',
+  },
+  {
+    rubro: 'Laboratorios de medicamentos de uso humano',
+    grupo: 'Grupo 7, subgrupo 1',
+    dice: 'El 24, el 31 y el 6 de enero son feriados pagos: si se trabajan, se cobra doble. No se pagan si caen sábado o domingo.',
+    vigencia: 'Beneficio permanente desde el acuerdo de 2023',
+  },
+  {
+    rubro: 'Laboratorios de medicamentos de uso animal',
+    grupo: 'Grupo 7, subgrupo 7',
+    dice: 'Los dos días son libres desde 2026. Se pagan los dos, uno o ninguno según las faltas y llegadas tarde de los doce meses anteriores.',
+    vigencia: 'Hasta el 30/6/2027',
+  },
+  {
+    rubro: 'Cooperativas de ahorro y crédito de capitalización',
+    grupo: 'Grupo 14, subgrupo 5',
+    dice: 'La mitad del personal tiene libre el 24 y la otra mitad el 31. Si te piden trabajar el tuyo, se paga doble.',
+    vigencia: 'Acta de 2024, hasta el 30/6/2026: confirmá la siguiente',
+  },
+]
+
 export interface FinDeAnioFaq {
   readonly question: string
   readonly answer: string
@@ -153,7 +255,7 @@ export const FIN_DE_ANIO_FAQ: readonly FinDeAnioFaq[] = [
   {
     question: '¿El 24 de diciembre es feriado en Uruguay?',
     answer:
-      'No. El artículo 2 de la Ley 16.805 enumera los feriados uruguayos y el 24 de diciembre no está entre ellos; el feriado es el 25, el Día de la Familia. El 24 es un día laborable común: se trabaja el horario de siempre y se cobra como un día cualquiera, salvo que el convenio de tu grupo de Consejo de Salarios diga otra cosa.',
+      'No. El 24 de diciembre no está entre los feriados que nombra el artículo 2 de la Ley 16.805 ni es uno de los tres que se corren al lunes; el feriado es el 25, el Día de la Familia. El 24 es un día laborable común: se trabaja el horario de siempre y se cobra como un día cualquiera, salvo que el convenio de tu grupo de Consejo de Salarios diga otra cosa.',
   },
   {
     question: '¿Y el 31 de diciembre?',
@@ -178,12 +280,22 @@ export const FIN_DE_ANIO_FAQ: readonly FinDeAnioFaq[] = [
   {
     question: '¿El feriado del 25 se corre si cae sábado o domingo?',
     answer:
-      'No. El 25 de diciembre es una de las diez entradas del artículo 2 de la Ley 16.805, que «se continuarán observando en el día de la semana que ocurriere, cualquiera que este fuera». Sólo se corren al lunes el 19 de abril, el 18 de mayo y el 12 de octubre.',
+      'No. El 25 de diciembre es una de las diez entradas del artículo 2 de la Ley 16.805, que «se continuarán observando en el día de la semana en que ocurrieren, cualquiera fuere el mismo». Sólo se corren al lunes el 19 de abril, el 18 de mayo y el 12 de octubre.',
   },
   {
-    question: '¿Abren los bancos y las oficinas públicas el 24 y el 31?',
+    question: '¿Qué horario tienen los bancos el 24 y el 31 de diciembre de 2026?',
     answer:
-      'Eso no lo define la ley de feriados: cada organismo y cada empresa publica su horario de atención de esos dos días, y suele anunciarlo en diciembre. Que el día sea laborable no obliga a nadie a abrir al público el horario completo.',
+      'El jueves 24 pueden atender sólo dos horas: el Banco Central autorizó a reducir a eso el horario mínimo de atención al público. Cada banco elige cuáles. Para el jueves 31 el aviso no fija un horario de los bancos, pero ese día el Banco Central no atiende ni opera y no hay canje de cheques: preguntale al tuyo antes de ir.',
+  },
+  {
+    question: '¿A qué hora cierran los supermercados el 24 y el 31 de diciembre?',
+    answer:
+      'Los dos días a las 19:00 en Montevideo y Ciudad de la Costa, hasta el arroyo Pando, y a las 20:00 en el resto del país. Es la hora de cierre que fija el convenio del sector, ratificado hasta el 30 de junio de 2027. Un local puede cerrar antes.',
+  },
+  {
+    question: '¿Abren las oficinas públicas el 24 y el 31?',
+    answer:
+      'Cada organismo publica su horario de esos dos días, casi siempre en la misma semana. Que el día sea laborable no obliga a nadie a abrir al público el horario completo. En 2025, por ejemplo, la Intendencia de Montevideo atendió de 9:15 a 11:45.',
   },
 ]
 
@@ -197,13 +309,43 @@ export interface FinDeAnioSource {
 export const FIN_DE_ANIO_SOURCES: readonly FinDeAnioSource[] = [
   {
     label:
+      'Banco Central — «Atención al público durante las últimas semanas de diciembre» (15/12/2026): horario propio, mínimo de los bancos el 24 y canje de cheques',
+    url: 'https://www.bcu.gub.uy/Comunicaciones/Paginas/Detalle-Noticia.aspx?noticia=578',
+    publisher: 'BCU',
+  },
+  {
+    label:
+      'Supermercados, acuerdo del 30/12/2025 — ratifica el horario de cierre del 24 y el 31 de diciembre hasta el 30/6/2027',
+    url: 'https://www.impo.com.uy/bases/otras-normas-originales/SN20260127001-2025',
+    publisher: 'IMPO',
+  },
+  {
+    label:
+      'Supermercados, acuerdo de 2018 — el texto de la cláusula: 19:00 hasta el arroyo Pando y 20:00 en el resto del país',
+    url: 'https://www.impo.com.uy/bases/otras-normas-originales/SN20190104003-2018',
+    publisher: 'IMPO',
+  },
+  {
+    label:
+      'Autoservicios en cadena, acuerdo de 2026 — mantiene los beneficios de los convenios anteriores hasta el 30/6/2027',
+    url: 'https://www.impo.com.uy/bases/otras-normas-originales/SN20260210001-2026',
+    publisher: 'IMPO',
+  },
+  {
+    label:
+      'Intendencia de Montevideo — horarios del 24 y el 31 de diciembre de 2025: atención al público y últimos ómnibus',
+    url: 'https://montevideo.gub.uy/noticias/horarios-especiales-de-funcionamiento-de-la-im-el-24-y-31-de-diciembre',
+    publisher: 'Intendencia de Montevideo',
+  },
+  {
+    label:
       'Ley 16.805 (24/12/1996) — art. 2: la lista de feriados uruguayos, que no incluye el 24 ni el 31 de diciembre',
     url: 'https://www.impo.com.uy/bases/leyes/16805-1996',
     publisher: 'IMPO',
   },
   {
     label:
-      'Ley 12.590 (11/12/1958) — art. 18: los cinco feriados pagos y la doble paga de quien trabaja en ellos',
+      'Ley 12.590 (23/12/1958) — art. 18: los cinco feriados pagos y la doble paga de quien trabaja en ellos',
     url: 'https://www.impo.com.uy/bases/leyes/12590-1958',
     publisher: 'IMPO',
   },

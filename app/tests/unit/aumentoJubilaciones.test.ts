@@ -14,7 +14,6 @@ import {
   AUMJUB_FAQ,
   AUMJUB_HISTORIA,
   AUMJUB_IMSN_REFERENCIA,
-  AUMJUB_SNIPPET_REFERENCIA,
   AUMJUB_INE_PROXIMOS,
   AUMJUB_MINIMA_BPC,
   AUMJUB_MINIMA_DIFERENCIAL_2026,
@@ -30,6 +29,7 @@ import {
   aumJubFechaCorta,
   aumJubMes,
   aumJubMesesQueFaltan,
+  aumJubMesSolo,
   aumJubSources,
   aumJubVentanaDoceMeses,
   formatAumJubPct,
@@ -133,10 +133,8 @@ describe('las constantes salen de la fuente y no de una cuenta', () => {
     expect(AUMJUB_IMSN_REFERENCIA.imsnAcumuladoPct).not.toBe(AUMJUB_IMSN_REFERENCIA.imsAcumuladoPct)
   })
 
-  // La ruta está en ventana de medición desde el 2026-11-22 (cierra el 2026-12-20): un informe
-  // nuevo del INE actualiza el cuerpo y las fuentes, pero no el snippet. Pasada la ventana, este
-  // test y `AUMJUB_SNIPPET_REFERENCIA` se borran juntos.
-  it('un informe nuevo del IMSN no mueve el título ni la descripción mientras 2027 está pendiente', () => {
+  // Hasta el 2026-12-22 el snippet seguía en setiembre mientras el cuerpo ya citaba octubre.
+  it('mientras 2027 está pendiente, la descripción cita el mismo informe que el cuerpo', () => {
     const pendiente = {
       pct: null,
       provisorioPct: null,
@@ -146,9 +144,11 @@ describe('las constantes salen de la fuente y no de una cuenta', () => {
     }
     expect(aumentoJubilacionesTitle(pendiente)).toBe('Jubilaciones 2027: cuánto y cuándo aumentan')
     expect(aumentoJubilacionesDescription(pendiente)).toBe(
-      'Todavía no hay cifra: el aumento de 2027 sale del IMSN de 2026, que el INE publica a fin de enero. A setiembre iba 5,36 %; en 2026 fue 5,97 %.'
+      'Todavía no hay cifra: el aumento de 2027 sale del IMSN de 2026, que el INE publica a fin de enero. A octubre iba 5,47 %; en 2026 fue 5,97 %.'
     )
-    expect(AUMJUB_SNIPPET_REFERENCIA.mes <= AUMJUB_IMSN_REFERENCIA.mes).toBe(true)
+    expect(aumentoJubilacionesDescription(pendiente)).toContain(
+      `${aumJubMesSolo(AUMJUB_IMSN_REFERENCIA.mes)} iba ${formatAumJubPct(AUMJUB_IMSN_REFERENCIA.imsnAcumuladoPct)}`
+    )
   })
 
   it('los próximos informes del INE están en orden y después de la referencia', () => {
@@ -177,7 +177,7 @@ describe('2027 todavía no existe, y eso está escrito así', () => {
   })
 
   it('al día de la verificación, 2027 está pendiente', () => {
-    expect(AUMJUB_VERIFIED_AT).toBe('2026-11-22')
+    expect(AUMJUB_VERIFIED_AT).toBe('2026-12-22')
     expect(aumJubEstado()).toBe(
       AJUSTE_2027_PCT !== null
         ? 'definitivo'
@@ -309,7 +309,7 @@ describe('la guía que se publica', () => {
   it('tiene el slug, la fecha y la etiqueta de la casa', () => {
     expect(guide.slug).toBe(AUMENTO_JUBILACIONES_SLUG)
     expect(guide.slug).toBe('aumento-de-jubilaciones-uruguay')
-    expect(guide.updatedAt).toBe('2026-12-01')
+    expect(guide.updatedAt).toBe('2026-12-22')
     expect(guide.tag).toMatch(/^[A-ZÁÉÍÓÚÑ ]{2,16}$/)
   })
 

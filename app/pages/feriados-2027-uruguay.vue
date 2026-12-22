@@ -239,6 +239,9 @@
           Casas abiertas fin de semana
         </RowItem>
         <RowItem :to="localePath('/sucursal')"> Horarios por sucursal </RowItem>
+        <RowItem :to="localePath('/guias/trabajar-el-24-y-31-de-diciembre-uruguay')">
+          El 24 y el 31 de diciembre
+        </RowItem>
         <RowItem :to="localePath('/licencias-especiales-uruguay')"> Licencias especiales </RowItem>
         <RowItem :to="localePath('/salario-vacacional-uruguay')"> Salario vacacional </RowItem>
       </RowList>
@@ -421,7 +424,7 @@ const FAQ = [
   {
     question: '¿Qué pasa con los feriados que caen sábado o domingo?',
     answer:
-      'Se pierden. En 2027 son cuatro: el 1.º de mayo y el 19 de junio caen sábado, el 18 de julio domingo y el 25 de diciembre sábado. El artículo 2 de la Ley 16.805 dice que esas fechas se observan «en el día de la semana que ocurriere, cualquiera que este fuera», así que no se corren a ningún lado.',
+      'Se pierden. En 2027 son cuatro: el 1.º de mayo y el 19 de junio caen sábado, el 18 de julio domingo y el 25 de diciembre sábado. El artículo 2 de la Ley 16.805 dice que esas fechas se observan «en el día de la semana en que ocurrieren, cualquiera fuere el mismo», así que no se corren a ningún lado.',
   },
 ] as const
 

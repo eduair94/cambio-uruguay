@@ -5398,6 +5398,18 @@
         "boleto suburbano precio"
       ],
       "hypothesis": "La pagina contestaba el boleto urbano y mandaba el suburbano a otra fuente, cuando la primera pagina de precio del boleto en montevideo mezcla los dos: tres de los diez resultados son notas del aumento suburbano del 1/12/2026. Se agrega una seccion con los quince tramos de la resolucion del MTOP del 26/11/2026, el viaje proteccion, el minimo de jubilados y el recargo de 5 % en efectivo desde el 1/3/2027. Titulo y descripcion no cambian. Exito a 28 dias: impresiones en consultas con suburbano y mejor posicion en precio del boleto en montevideo."
+    },
+    {
+      "id": "veinticuatro-y-treintaiuno-que-abre-y-que-convenio",
+      "shippedOn": "2026-12-22",
+      "routes": ["/guias/trabajar-el-24-y-31-de-diciembre-uruguay"],
+      "queries": [
+        "24 y 31 de diciembre es feriado",
+        "24 de diciembre es feriado en uruguay",
+        "horario bancos 24 de diciembre",
+        "horario supermercados 24 de diciembre"
+      ],
+      "hypothesis": "La guia contestaba que el 24 y el 31 no son feriados y decia expresamente que no podia decir que abre ni que dice ningun convenio, que es lo que se busca despues. Se agregan dos tablas con fuente leida el 2026-12-22: bancos, Banco Central, canje de cheques y supermercados (aviso del BCU del 15/12/2026 y convenio del Grupo 10 subgrupo 18 ratificado hasta el 30/6/2027), y cinco convenios que tratan esos dias. Recibe tres enlaces de contexto: los horarios de cada casa de cambio y las dos paginas de feriados. Titulo y descripcion no cambian. La demanda es estacional y cae sola despues del 31: exito es la porcion de clics en la ventana y la posicion en las consultas con 24 y 31, y vuelve a leerse en diciembre de 2027."
     }
   ]
 }

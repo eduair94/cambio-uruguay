@@ -189,7 +189,7 @@ export interface FeriadoFijo {
 
 /**
  * Las diez entradas del artículo 2 de la Ley 16.805: los feriados que «se continuarán observando en
- * el día de la semana que ocurriere, cualquiera que este fuera».
+ * el día de la semana en que ocurrieren, cualquiera fuere el mismo».
  *
  * El orden es el del calendario, no el del texto legal, porque quien entra a la página está mirando
  * el año, no la norma.
@@ -306,7 +306,7 @@ export const FERIADOS_FAQ: readonly FeriadoFaq[] = [
   {
     question: '¿Qué feriados no se corren nunca?',
     answer:
-      'Los que enumera el artículo 2 de la Ley 16.805: Carnaval y Semana de Turismo, y las fechas del 1.º y 6 de enero, 1.º de mayo, 19 de junio, 18 de julio, 25 de agosto, 2 de noviembre y 25 de diciembre. Todos ellos «se continuarán observando en el día de la semana que ocurriere, cualquiera que este fuera».',
+      'Los que enumera el artículo 2 de la Ley 16.805: Carnaval y Semana de Turismo, y las fechas del 1.º y 6 de enero, 1.º de mayo, 19 de junio, 18 de julio, 25 de agosto, 2 de noviembre y 25 de diciembre. Todos ellos «se continuarán observando en el día de la semana en que ocurrieren, cualquiera fuere el mismo».',
   },
   {
     question: '¿Cuáles son los feriados pagos?',
