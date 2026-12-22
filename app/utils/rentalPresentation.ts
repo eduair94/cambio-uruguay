@@ -34,7 +34,7 @@ export function rentalMoney(
   currency: RentalCurrency = 'UYU',
   locale = 'es'
 ): string {
-  return `${currency === 'USD' ? 'U$S' : '$'} ${rentalNumber(value, locale)}`
+  return `${currency === 'USD' ? 'US$' : '$'} ${rentalNumber(value, locale)}`
 }
 
 /**

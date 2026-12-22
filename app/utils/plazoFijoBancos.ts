@@ -223,8 +223,8 @@ const ITAU_LIMITS: Readonly<
     agencias: [200_000, 'desde $ 200.000'],
   },
   USD: {
-    link: [1_000, 100_000, 'U$S 1.000 a U$S 100.000'],
-    agencias: [10_000, 'desde U$S 10.000'],
+    link: [1_000, 100_000, 'US$ 1.000 a US$ 100.000'],
+    agencias: [10_000, 'desde US$ 10.000'],
   },
   UI: { link: [10_000, 800_000, 'UI 10.000 a UI 800.000'], agencias: [50_000, 'desde UI 50.000'] },
 }
@@ -531,7 +531,7 @@ export const PLAZO_FIJO_BANCOS: readonly PlazoFijoBank[] = [
     sourceTitle: 'Manual de tarifas, tasas y precios, sección 2.1 (PDF)',
     readOn: PLAZO_FIJO_BANCOS_REVIEWED,
     notes: [
-      'Una sola tasa para los dos canales: Itaú Link acepta de $ 10.000 a $ 3.000.000 (U$S 1.000 a U$S 100.000; UI 10.000 a UI 800.000) y las agencias, desde $ 200.000 (U$S 10.000; UI 50.000).',
+      'Una sola tasa para los dos canales: Itaú Link acepta de $ 10.000 a $ 3.000.000 (US$ 1.000 a US$ 100.000; UI 10.000 a UI 800.000) y las agencias, desde $ 200.000 (US$ 10.000; UI 50.000).',
     ],
     boards: itauBoards(),
   },

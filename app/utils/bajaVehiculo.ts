@@ -18,7 +18,7 @@ const MONEY = new Intl.NumberFormat('es-UY', {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 })
-export const bajaPesos = (amount: number): string => `$${MONEY.format(amount)}`
+export const bajaPesos = (amount: number): string => `$ ${MONEY.format(amount)}`
 
 export interface BajaIntendencia {
   id: 'montevideo' | 'canelones' | 'maldonado' | 'lavalleja' | 'san-jose'
@@ -61,7 +61,7 @@ export const BAJA_INTENDENCIAS: readonly BajaIntendencia[] = Object.freeze([
     departamento: 'Lavalleja',
     tramite: 'Baja por restos o desuso',
     requisitos: 'Presencial y sin deudas',
-    costo: '$145',
+    costo: '$ 145',
     url: 'https://www.gub.uy/tramites/baja-restos-desuso-lavalleja',
   },
   {

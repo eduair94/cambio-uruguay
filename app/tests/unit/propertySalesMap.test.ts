@@ -20,24 +20,24 @@ const CITY: GeoBox = [-34.95, -56.25, -34.85, -56.1]
 
 describe('the price written on a pin', () => {
   it('rounds thousands and keeps the currency', () => {
-    expect(propertySalePinLabel({ amount: 173_400, currency: 'USD' })).toBe('U$S 173k')
+    expect(propertySalePinLabel({ amount: 173_400, currency: 'USD' })).toBe('US$ 173k')
     expect(propertySalePinLabel({ amount: 2_650_000, currency: 'UYU' })).toBe('$ 2,65M')
-    expect(propertySalePinLabel({ amount: 89_600, currency: 'USD' })).toBe('U$S 90k')
+    expect(propertySalePinLabel({ amount: 89_600, currency: 'USD' })).toBe('US$ 90k')
   })
 
   it('writes millions with up to two decimals, in the language of the page', () => {
-    expect(propertySalePinLabel({ amount: 1_250_000, currency: 'USD' })).toBe('U$S 1,25M')
-    expect(propertySalePinLabel({ amount: 1_250_000, currency: 'USD' }, 'en')).toBe('U$S 1.25M')
-    expect(propertySalePinLabel({ amount: 3_000_000, currency: 'USD' })).toBe('U$S 3M')
+    expect(propertySalePinLabel({ amount: 1_250_000, currency: 'USD' })).toBe('US$ 1,25M')
+    expect(propertySalePinLabel({ amount: 1_250_000, currency: 'USD' }, 'en')).toBe('US$ 1.25M')
+    expect(propertySalePinLabel({ amount: 3_000_000, currency: 'USD' })).toBe('US$ 3M')
   })
 
   it('never writes «1000k»: from 999.500 it is a million', () => {
-    expect(propertySalePinLabel({ amount: 999_499, currency: 'USD' })).toBe('U$S 999k')
-    expect(propertySalePinLabel({ amount: 999_500, currency: 'USD' })).toBe('U$S 1M')
+    expect(propertySalePinLabel({ amount: 999_499, currency: 'USD' })).toBe('US$ 999k')
+    expect(propertySalePinLabel({ amount: 999_500, currency: 'USD' })).toBe('US$ 1M')
   })
 
   it('keeps a small amount whole instead of «0k»', () => {
-    expect(propertySalePinLabel({ amount: 950, currency: 'USD' })).toBe('U$S 950')
+    expect(propertySalePinLabel({ amount: 950, currency: 'USD' })).toBe('US$ 950')
   })
 
   it('stays short enough for a pill, whatever the price', () => {
@@ -156,7 +156,7 @@ describe('counts on the sales directory and its map', () => {
     expect(propertySaleNumber(999)).toBe('999')
     expect(propertySaleNumber(3000, 'en')).toBe('3,000')
     expect(propertySaleNumber(3000, 'pt')).toBe('3.000')
-    expect(propertySaleMoney(1500)).toBe('U$S 1.500')
+    expect(propertySaleMoney(1500)).toBe('US$ 1.500')
   })
 
   it('no sales component formats a count with the bare locale', () => {

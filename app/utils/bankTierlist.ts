@@ -383,14 +383,14 @@ export const BANKS: readonly BankEntity[] = Object.freeze([
     bestFor:
       'Uso diario sin abrir cuenta en banco, y hacer rendir pesos con liquidez inmediata. Guardá solo lo que puedas permitirte perder.',
     pros: [
-      'Fue la PRIMERA en pagar rendimientos diarios en Uruguay: "Inversión Violeta" (fondo aprobado por el BCU vía Gletir/VALO, liquidez inmediata, sin comisiones, desde $100) salió a fines de marzo de 2026, dos meses antes que Mercado Pago.',
+      'Fue la PRIMERA en pagar rendimientos diarios en Uruguay: "Inversión Violeta" (fondo aprobado por el BCU vía Gletir/VALO, liquidez inmediata, sin comisiones, desde $ 100) salió a fines de marzo de 2026, dos meses antes que Mercado Pago.',
       'Las apps mejor puntuadas del tablero: 4,77/5 en Play (129 mil reseñas) y 4,81/5 en la App Store (81 mil). Prepaga sin necesidad de cuenta bancaria.',
       'Recargas y transferencias fáciles para uso cotidiano.',
     ],
     cons: [
       'Reputación de soporte pésima en Trustpilot (1,9/5) — aunque son solo 70 reseñas, contra 210 mil en las tiendas: ante fraude, tiende a responsabilizar al usuario.',
       'Blanco de phishing con casos en prensa local: te llaman haciéndose pasar por Prex, te cambian la contraseña y te vacían la cuenta.',
-      'Comisiones altas: retiro en cajero USD 3 o $45 + IVA; en Abitab USD 1,90 o $35 + IVA; compras en el exterior 2,5% + USD 0,50 + IVA.',
+      'Comisiones altas: retiro en cajero USD 3 o $ 45 + IVA; en Abitab USD 1,90 o $ 35 + IVA; compras en el exterior 2,5% + USD 0,50 + IVA.',
     ],
     verdict:
       'Le debíamos una corrección. Sus apps son las mejor puntuadas del tablero (4,8/5 con más de 210 mil reseñas entre Play y la App Store) y fue la PRIMERA en pagar rendimientos diarios en Uruguay —a fines de marzo de 2026, dos meses antes que Mercado Pago—, así que "producto pobre" ya no corre. Lo que la hunde no es el producto: es qué pasa cuando algo sale mal. Su 1,9/5 en Trustpilot (sobre solo 70 reseñas, ojo) y su manejo de los fraudes le siguen costando caro. Marcá el filtro "atención" y se va sola a F. Útil y cómoda; no le confíes plata que no puedas perder.',

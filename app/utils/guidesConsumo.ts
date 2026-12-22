@@ -147,7 +147,7 @@ export const consumoGuides: readonly Guide[] = [
     sections: [
       {
         heading: '¿Cuánto te cobra Mercado Libre por cada venta?',
-        body: 'Publicar es gratis; lo que se paga es un cargo cuando concretás la venta. Según la página de costos de Mercado Libre Uruguay consultada en setiembre de 2026, ese cargo va de 11,5% a 17% del precio, según la categoría del producto, y se le suma un costo fijo por unidad en los productos baratos: $15 en los de menos de $500, $25 entre $500 y $750, y $40 entre $750 y $1.000, con los libros exceptuados. El precio mínimo para publicar es $50, o $20 en algunas categorías de consumo masivo. Hacé la cuenta antes de fijar el precio: en un producto de $800, el cargo por venta queda entre $92 y $136 según la categoría, más los $40 de costo fijo. Por eso un artículo de $300 que parece un buen negocio puede dejarte bastante menos de lo que imaginabas, y la propia plataforma sugiere armar packs o combos con lo barato. El porcentaje exacto de tu categoría aparece al publicar y en el simulador de costos de Mercado Libre.',
+        body: 'Publicar es gratis; lo que se paga es un cargo cuando concretás la venta. Según la página de costos de Mercado Libre Uruguay consultada en setiembre de 2026, ese cargo va de 11,5% a 17% del precio, según la categoría del producto, y se le suma un costo fijo por unidad en los productos baratos: $ 15 en los de menos de $ 500, $ 25 entre $ 500 y $ 750, y $ 40 entre $ 750 y $ 1.000, con los libros exceptuados. El precio mínimo para publicar es $ 50, o $ 20 en algunas categorías de consumo masivo. Hacé la cuenta antes de fijar el precio: en un producto de $ 800, el cargo por venta queda entre $ 92 y $ 136 según la categoría, más los $ 40 de costo fijo. Por eso un artículo de $ 300 que parece un buen negocio puede dejarte bastante menos de lo que imaginabas, y la propia plataforma sugiere armar packs o combos con lo barato. El porcentaje exacto de tu categoría aparece al publicar y en el simulador de costos de Mercado Libre.',
       },
       {
         heading: '¿Hay publicaciones gratis de verdad?',
@@ -155,7 +155,7 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         heading: 'Envíos: qué te pagan si entregás vos con Flex',
-        body: 'Con Envíos Flex la logística es tuya: entregás con tu propio vehículo o contratás un servicio aparte, y la idea es ofrecer envíos rápidos. A cambio, Mercado Libre te da dinero para cubrir el envío. Según su nota de tarifas de Flex consultada en setiembre de 2026, en productos nuevos y usados de hasta $1.000 y en publicaciones gratuitas le cobra el envío al comprador y te acredita $169 si la entrega es en una zona cercana a tu domicilio, $200 si es de media distancia y $290 si es lejana. En productos nuevos desde $1.000 el envío es gratis para el comprador y lo que recibís es un descuento en la comisión, según tu reputación, de hasta $33,8, $40 o $58 según la zona. El monto es por venta y no por producto, y se acredita a los dos días de marcar la entrega como realizada. Antes de activarlo, compará esos montos con lo que te cuesta de verdad cada viaje.',
+        body: 'Con Envíos Flex la logística es tuya: entregás con tu propio vehículo o contratás un servicio aparte, y la idea es ofrecer envíos rápidos. A cambio, Mercado Libre te da dinero para cubrir el envío. Según su nota de tarifas de Flex consultada en setiembre de 2026, en productos nuevos y usados de hasta $ 1.000 y en publicaciones gratuitas le cobra el envío al comprador y te acredita $ 169 si la entrega es en una zona cercana a tu domicilio, $ 200 si es de media distancia y $ 290 si es lejana. En productos nuevos desde $ 1.000 el envío es gratis para el comprador y lo que recibís es un descuento en la comisión, según tu reputación, de hasta $ 33,8, $ 40 o $ 58 según la zona. El monto es por venta y no por producto, y se acredita a los dos días de marcar la entrega como realizada. Antes de activarlo, compará esos montos con lo que te cuesta de verdad cada viaje.',
       },
       {
         heading: '¿Cuándo cobrás y cómo retirás la plata?',
@@ -163,14 +163,14 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         heading: '¿Cuándo tenés que registrarte ante DGI y BPS?',
-        body: 'Vender de vez en cuando cosas propias que ya no usás no es lo mismo que comprar para revender todos los meses. Lo segundo es una actividad comercial, y para eso hay dos puertas. La inscripción como empresa unipersonal es, según gub.uy, el trámite con el que una persona física se registra como contribuyente antes de empezar una actividad comercial, industrial o de servicios personales no profesionales: se hace en línea en BPS, dentro del mes en que empezás o hasta 10 días antes, y en 2026 genera un timbre profesional de $270. La otra es el Monotributo, un único pago mensual que concentra los aportes al BPS y los impuestos de la DGI, con condiciones estrictas: vender bienes y servicios exclusivamente a consumidores finales, salvo excepciones que prevé la DGI, no tener más de un dependiente y, si tenés local, que no pase de 15 metros cuadrados. No encontramos en la normativa un número de ventas a partir del cual te volvés empresa, así que desconfiá de quien te dé uno: lo que define la inscripción es que lo que hacés sea una actividad comercial.',
+        body: 'Vender de vez en cuando cosas propias que ya no usás no es lo mismo que comprar para revender todos los meses. Lo segundo es una actividad comercial, y para eso hay dos puertas. La inscripción como empresa unipersonal es, según gub.uy, el trámite con el que una persona física se registra como contribuyente antes de empezar una actividad comercial, industrial o de servicios personales no profesionales: se hace en línea en BPS, dentro del mes en que empezás o hasta 10 días antes, y en 2026 genera un timbre profesional de $ 270. La otra es el Monotributo, un único pago mensual que concentra los aportes al BPS y los impuestos de la DGI, con condiciones estrictas: vender bienes y servicios exclusivamente a consumidores finales, salvo excepciones que prevé la DGI, no tener más de un dependiente y, si tenés local, que no pase de 15 metros cuadrados. No encontramos en la normativa un número de ventas a partir del cual te volvés empresa, así que desconfiá de quien te dé uno: lo que define la inscripción es que lo que hacés sea una actividad comercial.',
         links: [
           { label: 'Cómo abrir una unipersonal', to: '/guias/abrir-empresa-unipersonal-uruguay' },
         ],
       },
       {
         heading: 'Monotributo o unipersonal para vender online',
-        body: 'El Monotributo es la opción más barata para empezar, pero tiene techo. Para 2026 la DGI publicó un tope de ingresos anuales de $1.175.537 para el monotributista unipersonal y de $1.959.229 para la sociedad de hecho, con un tope de activos de $979.614. Es un tope de ingresos, no de ganancia, así que el número que se mira es lo que vendés. Y hay una segunda condición que muchos vendedores pasan por alto: el Monotributo exige vender exclusivamente a consumidores finales, con excepciones puntuales que enumera la DGI, de modo que si tu negocio es venderle a empresas que te piden factura, en principio no te sirve. Si tus ventas van a superar el tope o apuntás a clientes empresa, el camino es una unipersonal fuera del Monotributo: la pequeña empresa del literal E, que paga IVA mínimo y admite más ingresos, o el régimen general, cada una con otras obligaciones y otro costo. La elección tiene más matices de los que entran acá y los desarrollamos en las guías enlazadas abajo. Antes de escalar, sentate con los números de un mes real: ventas, cargo por venta, costo fijo, envíos y el aporte que te tocaría pagar.',
+        body: 'El Monotributo es la opción más barata para empezar, pero tiene techo. Para 2026 la DGI publicó un tope de ingresos anuales de $ 1.175.537 para el monotributista unipersonal y de $ 1.959.229 para la sociedad de hecho, con un tope de activos de $ 979.614. Es un tope de ingresos, no de ganancia, así que el número que se mira es lo que vendés. Y hay una segunda condición que muchos vendedores pasan por alto: el Monotributo exige vender exclusivamente a consumidores finales, con excepciones puntuales que enumera la DGI, de modo que si tu negocio es venderle a empresas que te piden factura, en principio no te sirve. Si tus ventas van a superar el tope o apuntás a clientes empresa, el camino es una unipersonal fuera del Monotributo: la pequeña empresa del literal E, que paga IVA mínimo y admite más ingresos, o el régimen general, cada una con otras obligaciones y otro costo. La elección tiene más matices de los que entran acá y los desarrollamos en las guías enlazadas abajo. Antes de escalar, sentate con los números de un mes real: ventas, cargo por venta, costo fijo, envíos y el aporte que te tocaría pagar.',
         links: [
           {
             label: 'Monotributo: qué es y cuándo conviene',
@@ -183,7 +183,7 @@ export const consumoGuides: readonly Guide[] = [
     faqs: [
       {
         q: '¿Vale la pena vender por Mercado Libre en Uruguay?',
-        a: 'Depende del precio y del margen. Publicar es gratis, pero cada venta paga entre 11,5% y 17% según la categoría y, en productos de menos de $1.000, un costo fijo de $15 a $40 por unidad. En artículos baratos esa suma pesa mucho; en artículos de más valor el alcance de la plataforma suele compensarla.',
+        a: 'Depende del precio y del margen. Publicar es gratis, pero cada venta paga entre 11,5% y 17% según la categoría y, en productos de menos de $ 1.000, un costo fijo de $ 15 a $ 40 por unidad. En artículos baratos esa suma pesa mucho; en artículos de más valor el alcance de la plataforma suele compensarla.',
       },
       {
         q: '¿Se gana dinero o terminás trabajando para ellos?',
@@ -199,11 +199,11 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         q: '¿Puedo vender por Mercado Libre con Monotributo?',
-        a: 'Sí, siempre que vendas exclusivamente a consumidores finales, salvo las excepciones que prevé la DGI, y no superes los topes: para 2026, $1.175.537 de ingresos anuales si sos unipersonal y $979.614 de activos. Si superás el tope o querés venderle a empresas, tenés que pasar a una unipersonal fuera del Monotributo: pequeña empresa de IVA mínimo (literal E) o régimen general, según tus ingresos.',
+        a: 'Sí, siempre que vendas exclusivamente a consumidores finales, salvo las excepciones que prevé la DGI, y no superes los topes: para 2026, $ 1.175.537 de ingresos anuales si sos unipersonal y $ 979.614 de activos. Si superás el tope o querés venderle a empresas, tenés que pasar a una unipersonal fuera del Monotributo: pequeña empresa de IVA mínimo (literal E) o régimen general, según tus ingresos.',
       },
       {
         q: '¿Cuánto me pagan por hacer yo el envío con Flex?',
-        a: 'En productos de hasta $1.000 y publicaciones gratuitas, Mercado Libre cobra el envío al comprador y te acredita $169, $200 o $290 según la distancia. En productos nuevos desde $1.000 el envío es gratis para el comprador y recibís un descuento en la comisión de hasta $33,8, $40 o $58 según tu reputación y la zona.',
+        a: 'En productos de hasta $ 1.000 y publicaciones gratuitas, Mercado Libre cobra el envío al comprador y te acredita $ 169, $ 200 o $ 290 según la distancia. En productos nuevos desde $ 1.000 el envío es gratis para el comprador y recibís un descuento en la comisión de hasta $ 33,8, $ 40 o $ 58 según tu reputación y la zona.',
       },
     ],
     related: [
@@ -433,23 +433,23 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         heading: 'Cuánto sale: lo que cobra el Registro y lo que no está publicado',
-        body: 'El costo tiene tres partes, y sólo dos tienen precio publicado. La primera es la tasa del Registro por inscribir la compraventa: según la ficha del trámite en gub.uy consultada en setiembre de 2026, son $2.530 en trámite normal y $3.812 en urgentísimo. La segunda es la intendencia, si además cambiás la libreta: en 2026 la libreta de circulación cuesta $1.779,52 en Montevideo y la transferencia sale $1.780 en Maldonado. La tercera, y normalmente la más grande, son los honorarios del escribano, que redacta la compraventa, controla los antecedentes, pide los certificados y presenta la inscripción. Eso no tiene una tarifa oficial publicada, así que pedí presupuesto por escrito antes de empezar y desconfiá de los números sueltos que circulan, porque dependen del profesional, del vehículo y del departamento. Si querés revisar antes de comprar, el certificado de información del Registro sobre el vehículo y las personas cuesta $1.265 en trámite común, según su ficha en gub.uy consultada en setiembre de 2026, e incluye hasta tres automotores o diez personas por formulario.',
+        body: 'El costo tiene tres partes, y sólo dos tienen precio publicado. La primera es la tasa del Registro por inscribir la compraventa: según la ficha del trámite en gub.uy consultada en setiembre de 2026, son $ 2.530 en trámite normal y $ 3.812 en urgentísimo. La segunda es la intendencia, si además cambiás la libreta: en 2026 la libreta de circulación cuesta $ 1.779,52 en Montevideo y la transferencia sale $ 1.780 en Maldonado. La tercera, y normalmente la más grande, son los honorarios del escribano, que redacta la compraventa, controla los antecedentes, pide los certificados y presenta la inscripción. Eso no tiene una tarifa oficial publicada, así que pedí presupuesto por escrito antes de empezar y desconfiá de los números sueltos que circulan, porque dependen del profesional, del vehículo y del departamento. Si querés revisar antes de comprar, el certificado de información del Registro sobre el vehículo y las personas cuesta $ 1.265 en trámite común, según su ficha en gub.uy consultada en setiembre de 2026, e incluye hasta tres automotores o diez personas por formulario.',
         table: {
           headers: ['Concepto', 'Quién lo cobra', 'Monto publicado (setiembre 2026)'],
           rows: [
             [
               'Inscripción de la compraventa, trámite normal',
               'Dirección General de Registros',
-              '$2.530',
+              '$ 2.530',
             ],
-            ['Inscripción urgentísima', 'Dirección General de Registros', '$3.812'],
+            ['Inscripción urgentísima', 'Dirección General de Registros', '$ 3.812'],
             [
               'Certificado de información, trámite común',
               'Dirección General de Registros',
-              '$1.265',
+              '$ 1.265',
             ],
-            ['Libreta a nombre del comprador', 'Intendencia de Montevideo', '$1.779,52'],
-            ['Transferencia de titularidad', 'Intendencia de Maldonado', '$1.780'],
+            ['Libreta a nombre del comprador', 'Intendencia de Montevideo', '$ 1.779,52'],
+            ['Transferencia de titularidad', 'Intendencia de Maldonado', '$ 1.780'],
             ['Honorarios del escribano', 'El profesional', 'Sin tarifa oficial publicada'],
           ],
         },
@@ -467,7 +467,7 @@ export const consumoGuides: readonly Guide[] = [
     steps: [
       {
         name: 'Pedí el certificado del Registro',
-        text: 'Sobre el vehículo y sobre quien vende: muestra inscripciones, prendas y embargos, y cuesta $1.265 en trámite común según su ficha en gub.uy.',
+        text: 'Sobre el vehículo y sobre quien vende: muestra inscripciones, prendas y embargos, y cuesta $ 1.265 en trámite común según su ficha en gub.uy.',
       },
       {
         name: 'Consultá la deuda en el SUCIVE',
@@ -497,7 +497,7 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         q: '¿Cuánto sale hacer el título de un auto?',
-        a: 'La tasa del Registro por inscribir la compraventa es de $2.530 en trámite normal, según la ficha de gub.uy consultada en setiembre de 2026. A eso se suman los honorarios del escribano, que no tienen tarifa oficial publicada, y el cambio de libreta en la intendencia: $1.779,52 en Montevideo en 2026.',
+        a: 'La tasa del Registro por inscribir la compraventa es de $ 2.530 en trámite normal, según la ficha de gub.uy consultada en setiembre de 2026. A eso se suman los honorarios del escribano, que no tienen tarifa oficial publicada, y el cambio de libreta en la intendencia: $ 1.779,52 en Montevideo en 2026.',
       },
       {
         q: 'Si embargan al dueño anterior, ¿pierdo el auto?',
@@ -573,7 +573,7 @@ export const consumoGuides: readonly Guide[] = [
     sections: [
       {
         heading: '¿Cuánto sale hoy la garrafa de 13 kg?',
-        body: 'El precio se fija por kilo. Desde el 1 de julio de 2026 el precio máximo de venta al público del supergás es $93,56 el kilo, tras una baja del 7,6% que el Ministerio de Industria, Energía y Minería tradujo en $100 menos para la garrafa de 13 kg. El MIEM confirmó el 30 de octubre que ese máximo se mantiene desde el 1 de noviembre de 2026. Precio consultado el 7 de noviembre de 2026. Multiplicado por 13, la garrafa queda en $1.216,28; la cuenta es nuestra, porque los comunicados oficiales publican el precio del kilo y no siempre el de la garrafa. Si el precio que te pasan por una recarga de 13 kg es distinto, preguntá qué incluye antes de pagar. Y como el precio se revisa periódicamente, antes de hacer cuentas a largo plazo, por ejemplo para decidir qué cocina comprar, mirá el último comunicado oficial: el importe usado en esta cuenta puede cambiar en el próximo ajuste, para arriba o para abajo.',
+        body: 'El precio se fija por kilo. Desde el 1 de julio de 2026 el precio máximo de venta al público del supergás es $ 93,56 el kilo, tras una baja del 7,6% que el Ministerio de Industria, Energía y Minería tradujo en $ 100 menos para la garrafa de 13 kg. El MIEM confirmó el 30 de octubre que ese máximo se mantiene desde el 1 de noviembre de 2026. Precio consultado el 7 de noviembre de 2026. Multiplicado por 13, la garrafa queda en $ 1.216,28; la cuenta es nuestra, porque los comunicados oficiales publican el precio del kilo y no siempre el de la garrafa. Si el precio que te pasan por una recarga de 13 kg es distinto, preguntá qué incluye antes de pagar. Y como el precio se revisa periódicamente, antes de hacer cuentas a largo plazo, por ejemplo para decidir qué cocina comprar, mirá el último comunicado oficial: el importe usado en esta cuenta puede cambiar en el próximo ajuste, para arriba o para abajo.',
         links: [
           {
             label: 'Precio por kilo, vigencia e histórico de combustibles',
@@ -583,45 +583,45 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         heading: '¿Quién fija el precio y dónde se publica?',
-        body: 'Lo fija el Poder Ejecutivo, que anuncia cada ajuste, o la decisión de no ajustar, en un comunicado oficial. La metodología está en el Decreto 130/025 y toma como referencia el precio de paridad de importación que informa todos los meses la Unidad Reguladora de Servicios de Energía y Agua, la URSEA; el precio de referencia suma además otros componentes de la cadena, como la distribución y los impuestos. Pero la referencia no es el precio final. En setiembre de 2026, según el comunicado oficial, la URSEA calculaba que el GLP habría justificado $98,96 el kilo, y el Poder Ejecutivo lo dejó en $93,56. O sea que el precio del supergás es una decisión de política y no el resultado automático del mercado internacional: puede quedarse quieto aunque la referencia suba, o bajar, como pasó en julio de 2026. Por eso el dato confiable es siempre el del último comunicado, no el precio que alguien recuerda de hace unos meses.',
+        body: 'Lo fija el Poder Ejecutivo, que anuncia cada ajuste, o la decisión de no ajustar, en un comunicado oficial. La metodología está en el Decreto 130/025 y toma como referencia el precio de paridad de importación que informa todos los meses la Unidad Reguladora de Servicios de Energía y Agua, la URSEA; el precio de referencia suma además otros componentes de la cadena, como la distribución y los impuestos. Pero la referencia no es el precio final. En setiembre de 2026, según el comunicado oficial, la URSEA calculaba que el GLP habría justificado $ 98,96 el kilo, y el Poder Ejecutivo lo dejó en $ 93,56. O sea que el precio del supergás es una decisión de política y no el resultado automático del mercado internacional: puede quedarse quieto aunque la referencia suba, o bajar, como pasó en julio de 2026. Por eso el dato confiable es siempre el del último comunicado, no el precio que alguien recuerda de hace unos meses.',
       },
       {
         heading: 'El descuento del 50% para hogares con prestaciones',
-        body: 'Existe un subsidio del MIDES para la recarga de garrafas de 13 kg, y desde el 1 de febrero de 2025 la única forma de usarlo es a través de tuapp. El beneficio aplica un 50% de descuento en cada recarga, con un tope de una garrafa por mes de enero a marzo y de octubre a diciembre, dos por mes de abril a setiembre, y doce en el año. Según el comunicado del MIDES, pueden acceder los titulares de cobro de Asignaciones Familiares del Plan de Equidad, de Asignaciones Familiares contributivas del BPS en el primer escalón de ingresos, de Asistencia a la Vejez, de Canasta de Servicios y de la Tarjeta Uruguay Social en las categorías que el Ministerio enumera. Se canjea en los puntos de venta de DUCSA, RIOGAS, MEGAL y ACODIKE adheridos a tuapp, y se solicita en la web del MIDES o en sus oficinas. Al precio máximo de setiembre de 2026, la mitad de una garrafa son $608,14.',
+        body: 'Existe un subsidio del MIDES para la recarga de garrafas de 13 kg, y desde el 1 de febrero de 2025 la única forma de usarlo es a través de tuapp. El beneficio aplica un 50% de descuento en cada recarga, con un tope de una garrafa por mes de enero a marzo y de octubre a diciembre, dos por mes de abril a setiembre, y doce en el año. Según el comunicado del MIDES, pueden acceder los titulares de cobro de Asignaciones Familiares del Plan de Equidad, de Asignaciones Familiares contributivas del BPS en el primer escalón de ingresos, de Asistencia a la Vejez, de Canasta de Servicios y de la Tarjeta Uruguay Social en las categorías que el Ministerio enumera. Se canjea en los puntos de venta de DUCSA, RIOGAS, MEGAL y ACODIKE adheridos a tuapp, y se solicita en la web del MIDES o en sus oficinas. Al precio máximo de setiembre de 2026, la mitad de una garrafa son $ 608,14.',
         links: [{ label: 'Asignación familiar', to: '/asignacion-familiar-uruguay' }],
       },
       {
         heading: '¿Cuánto dura una garrafa? Por qué no te damos un número',
-        body: 'Es la pregunta del millón, y la respuesta honesta es que depende demasiado de tu casa como para publicar una cifra: cuántas personas cocinan, cuántas veces por día, si el horno también es a gas, si hervís el agua en la hornalla o en una jarra eléctrica, y hasta la época del año. Por eso las respuestas que circulan van de semanas a meses, y todas pueden ser ciertas para quien las da. Lo que sí podés tener es tu propio número, y sale sin esfuerzo: anotá la fecha en que conectás una garrafa nueva y la fecha en que se termina. Dividí el precio de la recarga, $1.216,28 al precio máximo vigente en setiembre de 2026, por la cantidad de días que duró, y vas a saber cuánto te cuesta el gas por día. Ese es el dato que después sirve para comparar con la electricidad, mucho más que cualquier promedio ajeno.',
+        body: 'Es la pregunta del millón, y la respuesta honesta es que depende demasiado de tu casa como para publicar una cifra: cuántas personas cocinan, cuántas veces por día, si el horno también es a gas, si hervís el agua en la hornalla o en una jarra eléctrica, y hasta la época del año. Por eso las respuestas que circulan van de semanas a meses, y todas pueden ser ciertas para quien las da. Lo que sí podés tener es tu propio número, y sale sin esfuerzo: anotá la fecha en que conectás una garrafa nueva y la fecha en que se termina. Dividí el precio de la recarga, $ 1.216,28 al precio máximo vigente en setiembre de 2026, por la cantidad de días que duró, y vas a saber cuánto te cuesta el gas por día. Ese es el dato que después sirve para comparar con la electricidad, mucho más que cualquier promedio ajeno.',
       },
       {
         heading: 'Cuánto sale el kWh de UTE para cocinar',
-        body: 'Del lado eléctrico, el precio lo publica UTE en su pliego tarifario vigente desde el 1 de enero de 2026, y viene sin IVA. En la Tarifa Residencial Simple, el kilovatio hora cuesta $6,744 entre 1 y 100 kWh por mes, $8,452 entre 101 y 600 kWh, y $10,539 de ahí en adelante. La energía lleva IVA, y la DGI explica que en principio todos los bienes y servicios están gravados a la tasa básica del 22%, así que esos precios pasan a ser unos $8,23, $10,31 y $12,86; el cargo fijo mensual, en cambio, está exonerado de IVA. Lo que importa para la cocina es el último kWh de tu factura: si tu hogar ya consume más de 100 kWh al mes, cada kWh que sume una cocina eléctrica lo vas a pagar al precio del segundo o del tercer escalón, no al del primero. En la Tarifa Residencial Doble Horario, que exige al menos 3,5 kW de potencia contratada, la energía fuera de punta cuesta $4,771 más IVA y la de punta $12,034 más IVA.',
+        body: 'Del lado eléctrico, el precio lo publica UTE en su pliego tarifario vigente desde el 1 de enero de 2026, y viene sin IVA. En la Tarifa Residencial Simple, el kilovatio hora cuesta $ 6,744 entre 1 y 100 kWh por mes, $ 8,452 entre 101 y 600 kWh, y $ 10,539 de ahí en adelante. La energía lleva IVA, y la DGI explica que en principio todos los bienes y servicios están gravados a la tasa básica del 22%, así que esos precios pasan a ser unos $ 8,23, $ 10,31 y $ 12,86; el cargo fijo mensual, en cambio, está exonerado de IVA. Lo que importa para la cocina es el último kWh de tu factura: si tu hogar ya consume más de 100 kWh al mes, cada kWh que sume una cocina eléctrica lo vas a pagar al precio del segundo o del tercer escalón, no al del primero. En la Tarifa Residencial Doble Horario, que exige al menos 3,5 kW de potencia contratada, la energía fuera de punta cuesta $ 4,771 más IVA y la de punta $ 12,034 más IVA.',
         table: {
           headers: ['Tarifa y tramo', 'kWh sin IVA', 'kWh con IVA del 22%'],
           rows: [
-            ['Residencial Simple, 1 a 100 kWh', '$6,744', '$8,23'],
-            ['Residencial Simple, 101 a 600 kWh', '$8,452', '$10,31'],
-            ['Residencial Simple, 601 kWh en adelante', '$10,539', '$12,86'],
-            ['Doble Horario, fuera de punta', '$4,771', '$5,82'],
-            ['Doble Horario, punta', '$12,034', '$14,68'],
+            ['Residencial Simple, 1 a 100 kWh', '$ 6,744', '$ 8,23'],
+            ['Residencial Simple, 101 a 600 kWh', '$ 8,452', '$ 10,31'],
+            ['Residencial Simple, 601 kWh en adelante', '$ 10,539', '$ 12,86'],
+            ['Doble Horario, fuera de punta', '$ 4,771', '$ 5,82'],
+            ['Doble Horario, punta', '$ 12,034', '$ 14,68'],
           ],
         },
         links: [{ label: 'Cómo leer la factura de UTE', to: '/factura-de-ute-uruguay' }],
       },
       {
         heading: 'Cocina a gas o eléctrica: cómo hacer la comparación con tus números',
-        body: 'Con esos dos precios ya se puede comparar sin inventar nada. Del lado del gas, el costo diario sale de dividir la recarga por los días que te dura, como vimos antes. Del lado eléctrico, el consumo es la potencia del artefacto en kilovatios, que figura en su etiqueta, por las horas de uso: un horno de 2 kW prendido una hora gasta como máximo 2 kWh, porque el termostato lo corta cuando llega a temperatura, y en el segundo escalón de la Residencial Simple eso son unos $20,62 con IVA. Multiplicá por las veces por semana que lo usarías y tenés el costo mensual. Dos advertencias para que la cuenta sea justa. Compará lo mismo contra lo mismo: si pensás en una cocina combinada, con hornallas a gas y horno eléctrico, sólo se mueve el horno. Y si cocinás en un horario fijo, la Doble Horario puede cambiar mucho el resultado, pero la hora punta la elegís vos, cuatro horas seguidas entre las 17 y las 23, y esa elección se mantiene al menos doce meses.',
+        body: 'Con esos dos precios ya se puede comparar sin inventar nada. Del lado del gas, el costo diario sale de dividir la recarga por los días que te dura, como vimos antes. Del lado eléctrico, el consumo es la potencia del artefacto en kilovatios, que figura en su etiqueta, por las horas de uso: un horno de 2 kW prendido una hora gasta como máximo 2 kWh, porque el termostato lo corta cuando llega a temperatura, y en el segundo escalón de la Residencial Simple eso son unos $ 20,62 con IVA. Multiplicá por las veces por semana que lo usarías y tenés el costo mensual. Dos advertencias para que la cuenta sea justa. Compará lo mismo contra lo mismo: si pensás en una cocina combinada, con hornallas a gas y horno eléctrico, sólo se mueve el horno. Y si cocinás en un horario fijo, la Doble Horario puede cambiar mucho el resultado, pero la hora punta la elegís vos, cuatro horas seguidas entre las 17 y las 23, y esa elección se mantiene al menos doce meses.',
       },
     ],
     faqs: [
       {
         q: '¿Cuánto sale la garrafa de supergás?',
-        a: 'En noviembre de 2026 el precio máximo del supergás es $93,56 por kilo, según el comunicado del MIEM del 30 de octubre. Para 13 kg, la multiplicación da $1.216,28.',
+        a: 'En noviembre de 2026 el precio máximo del supergás es $ 93,56 por kilo, según el comunicado del MIEM del 30 de octubre. Para 13 kg, la multiplicación da $ 1.216,28.',
       },
       {
         q: '¿Quién fija el precio del supergás?',
-        a: 'El Poder Ejecutivo, con la metodología del Decreto 130/025, que toma como referencia el precio de paridad de importación informado por la URSEA. La referencia no obliga: en setiembre de 2026 la URSEA calculaba $98,96 el kilo y el precio quedó en $93,56.',
+        a: 'El Poder Ejecutivo, con la metodología del Decreto 130/025, que toma como referencia el precio de paridad de importación informado por la URSEA. La referencia no obliga: en setiembre de 2026 la URSEA calculaba $ 98,96 el kilo y el precio quedó en $ 93,56.',
       },
       {
         q: '¿Cuánto les dura el gas?',
@@ -629,7 +629,7 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         q: '¿Cocina con garrafa o full eléctrica?',
-        a: 'Compará tu costo diario de gas con el de la electricidad: potencia del artefacto en kW, por horas de uso, por el precio de tu escalón de UTE. En la Residencial Simple 2026, el kWh entre 101 y 600 kWh cuesta $8,452 sin IVA, unos $10,31 con IVA. Si sólo cambiarías el horno, compará sólo el horno.',
+        a: 'Compará tu costo diario de gas con el de la electricidad: potencia del artefacto en kW, por horas de uso, por el precio de tu escalón de UTE. En la Residencial Simple 2026, el kWh entre 101 y 600 kWh cuesta $ 8,452 sin IVA, unos $ 10,31 con IVA. Si sólo cambiarías el horno, compará sólo el horno.',
       },
       {
         q: '¿Cómo accedo al descuento de la garrafa del MIDES?',
@@ -637,7 +637,7 @@ export const consumoGuides: readonly Guide[] = [
       },
       {
         q: '¿Me conviene la tarifa doble horario para cocinar eléctrico?',
-        a: 'Puede convenir si cocinás fuera de punta: en el pliego 2026 la energía fuera de punta cuesta $4,771 sin IVA contra $12,034 en punta. La punta son cuatro horas seguidas que elegís entre las 17 y las 23, la elección dura al menos doce meses y la tarifa exige 3,5 kW de potencia contratada o más.',
+        a: 'Puede convenir si cocinás fuera de punta: en el pliego 2026 la energía fuera de punta cuesta $ 4,771 sin IVA contra $ 12,034 en punta. La punta son cuatro horas seguidas que elegís entre las 17 y las 23, la elección dura al menos doce meses y la tarifa exige 3,5 kW de potencia contratada o más.',
       },
     ],
     related: [

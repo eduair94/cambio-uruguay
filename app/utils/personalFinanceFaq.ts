@@ -1584,7 +1584,7 @@ export const PERSONAL_FAQS: readonly PersonalFaq[] = Object.freeze([
     shortAnswer:
       'Es una unidad oficial usada en mínimos, franjas, topes y deducciones; su valor cambia por ejercicio.',
     answer:
-      'En 2026 la BPC es $6.864 desde el 1.º de enero. Cuando una regla dice 7 BPC o 40 BPC, multiplicá por el valor vigente del período correspondiente y no reutilices el monto del año anterior.',
+      'En 2026 la BPC es $ 6.864 desde el 1.º de enero. Cuando una regla dice 7 BPC o 40 BPC, multiplicá por el valor vigente del período correspondiente y no reutilices el monto del año anterior.',
     category: 'impuestos',
     sourceIds: ['dgi-bpc'],
     basis: 'dato-oficial',
@@ -1627,9 +1627,9 @@ export const PERSONAL_FAQS: readonly PersonalFaq[] = Object.freeze([
     id: 'salario-minimo-2026',
     question: '¿Cuál es el Salario Mínimo Nacional vigente?',
     shortAnswer:
-      'Desde el 1.º de julio de 2026 es $25.383 mensuales, con equivalentes diario y horario oficiales.',
+      'Desde el 1.º de julio de 2026 es $ 25.383 mensuales, con equivalentes diario y horario oficiales.',
     answer:
-      'El MTSS fijó $24.572 desde enero y un segundo ajuste a $25.383 desde julio de 2026. Es un piso nacional: los laudos del grupo y subgrupo de actividad pueden establecer mínimos superiores.',
+      'El MTSS fijó $ 24.572 desde enero y un segundo ajuste a $ 25.383 desde julio de 2026. Es un piso nacional: los laudos del grupo y subgrupo de actividad pueden establecer mínimos superiores.',
     category: 'sueldo-trabajo',
     sourceIds: ['mtss-smn'],
     basis: 'dato-oficial',
@@ -1799,7 +1799,7 @@ export const PERSONAL_FAQS: readonly PersonalFaq[] = Object.freeze([
     id: 'tope-monotributo-2026',
     question: '¿Cuál es el tope del Monotributo en 2026?',
     shortAnswer:
-      'Para unipersonal, DGI publica ingresos anuales menores a $1.175.537 y activos hasta $979.614.',
+      'Para unipersonal, DGI publica ingresos anuales menores a $ 1.175.537 y activos hasta $ 979.614.',
     answer:
       'La sociedad de hecho tiene otro tope de ingresos y además importan actividad, local, personal y demás requisitos del régimen. Los valores en pesos se actualizan; verificá la tabla del año antes de proyectar ventas o elegir forma jurídica.',
     category: 'emprender-empresa',

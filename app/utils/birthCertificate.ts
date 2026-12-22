@@ -317,7 +317,7 @@ export const PARTIDA_UNPUBLISHED: readonly PartidaUnpublished[] = [
     key: 'medio-de-pago',
     pregunta: '¿Cuánto me cobra Abitab o Redpagos por pagarla?',
     porQue:
-      'La ficha avisa que «a la solicitud de partidas manuscritas en línea se le suma el costo del sistema de pago que usted elija (Abitab, ANTEL, Banred, BROU, Redpagos, Red Nacional de Cobros y Pagos o Santander)» y no lo cifra. Así que $153 es un piso, no el total.',
+      'La ficha avisa que «a la solicitud de partidas manuscritas en línea se le suma el costo del sistema de pago que usted elija (Abitab, ANTEL, Banred, BROU, Redpagos, Red Nacional de Cobros y Pagos o Santander)» y no lo cifra. Así que $ 153 es un piso, no el total.',
   },
   {
     key: 'agenda',
@@ -347,7 +347,7 @@ export const PARTIDA_FAQ: readonly PartidaFaq[] = [
   {
     question: '¿Cuánto sale la partida de nacimiento en Uruguay?',
     answer:
-      'Depende de cuándo se inscribió el nacimiento, no de cuándo la pedís. Si fue desde el 1º de enero de 2022 la partida es digital y no tiene costo: se descarga en línea. Si es anterior, es manuscrita y sale $153 el trámite común o $612 el urgente, más el costo del medio de pago que elijas.',
+      'Depende de cuándo se inscribió el nacimiento, no de cuándo la pedís. Si fue desde el 1º de enero de 2022 la partida es digital y no tiene costo: se descarga en línea. Si es anterior, es manuscrita y sale $ 153 el trámite común o $ 612 el urgente, más el costo del medio de pago que elijas.',
   },
   {
     question: '¿Cómo saco la partida digital gratis?',
@@ -367,12 +367,12 @@ export const PARTIDA_FAQ: readonly PartidaFaq[] = [
   {
     question: '¿La partida de matrimonio o de defunción sale distinto?',
     answer:
-      'No. Las fichas de nacimiento, reconocimiento, matrimonio y defunción publican los mismos $153 y $612, y la misma regla de que lo inscripto desde 2022 es digital y gratis. Para acreditar un divorcio hecho en Uruguay no hay partida propia: se pide la de matrimonio, que lleva el divorcio anotado al margen.',
+      'No. Las fichas de nacimiento, reconocimiento, matrimonio y defunción publican los mismos $ 153 y $ 612, y la misma regla de que lo inscripto desde 2022 es digital y gratis. Para acreditar un divorcio hecho en Uruguay no hay partida propia: se pide la de matrimonio, que lleva el divorcio anotado al margen.',
   },
   {
     question: '¿Cuánto sale apostillar la partida para usarla en el exterior?',
     answer:
-      'La apostilla sale $777 y la legalización $379, valores de 2026 publicados por Cancillería. Es otro trámite, en otro organismo y con otra agenda: se hace en el MRREE, Cuareim 1384, de lunes a viernes de 09:30 a 12:30 y de 14:00 a 15:30, y se paga antes de reservar el cupo.',
+      'La apostilla sale $ 777 y la legalización $ 379, valores de 2026 publicados por Cancillería. Es otro trámite, en otro organismo y con otra agenda: se hace en el MRREE, Cuareim 1384, de lunes a viernes de 09:30 a 12:30 y de 14:00 a 15:30, y se paga antes de reservar el cupo.',
   },
   {
     question: '¿Me pueden exigir la partida en papel?',

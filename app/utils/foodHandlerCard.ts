@@ -247,7 +247,7 @@ export const FOOD_HANDLER_DEPARTMENTS: readonly FoodHandlerDepartment[] = Object
     sourceKind: 'noticia',
     updatedAt: '2026-10-26',
     quotes: [
-      'El costo es de $623, los que deberán abonarse en el momento de la inscripción.',
+      'El costo es de $ 623, los que deberán abonarse en el momento de la inscripción.',
       'La validez del carné es de tres años.',
       'Se deberá presentar fotocopia de cédula de identidad, fotocopia de carné de salud y foto tipo carné (actualizada y a color).',
     ],
@@ -264,7 +264,7 @@ export const FOOD_HANDLER_DEPARTMENTS: readonly FoodHandlerDepartment[] = Object
     sourceIndex: 4,
     sourceKind: 'ficha',
     updatedAt: '2026-11-04',
-    quotes: ['El carné tiene una vigencia de 3 años.', 'Primera vez: $850', 'Renovación: $300'],
+    quotes: ['El carné tiene una vigencia de 3 años.', 'Primera vez: $ 850', 'Renovación: $ 300'],
   },
   {
     department: 'Salto',
@@ -279,7 +279,7 @@ export const FOOD_HANDLER_DEPARTMENTS: readonly FoodHandlerDepartment[] = Object
     sourceKind: 'noticia',
     updatedAt: '2026-04-27',
     quotes: [
-      'un timbre con un valor de $962 (pesos uruguayos)',
+      'un timbre con un valor de $ 962 (pesos uruguayos)',
       'otorga un carné con validez de cinco años a quienes completen la formación',
     ],
   },

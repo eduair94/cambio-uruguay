@@ -105,7 +105,7 @@ export const RENT_FAQ: readonly RentFaqEntry[] = Object.freeze([
   {
     cat: 'costos',
     q: '¿La comisión de la inmobiliaria se calcula sobre el alquiler o también sobre los gastos comunes?',
-    a: 'Solo sobre el alquiler. La comisión de intermediación equivale a un mes de alquiler más IVA, en un único pago al firmar, y se calcula sobre el precio del alquiler, no sobre los gastos comunes. Por ejemplo, con un alquiler de $1.000 y gastos comunes de $500, la comisión se calcula sobre $1.000. Pedí siempre factura con el IVA discriminado.',
+    a: 'Solo sobre el alquiler. La comisión de intermediación equivale a un mes de alquiler más IVA, en un único pago al firmar, y se calcula sobre el precio del alquiler, no sobre los gastos comunes. Por ejemplo, con un alquiler de $ 1.000 y gastos comunes de $ 500, la comisión se calcula sobre $ 1.000. Pedí siempre factura con el IVA discriminado.',
     sourceUrl: 'https://adiu.uy/articulo.aspx?id=271',
   },
   // La entrada de arriba responde la BASE DE CÁLCULO y se apoya en ADIU, que es
@@ -322,7 +322,7 @@ export const RENT_FAQ: readonly RentFaqEntry[] = Object.freeze([
   {
     cat: 'precio',
     q: '¿Cómo sé si el precio que me piden es razonable para la zona?',
-    a: 'Compará contra los datos del INE, que publica el promedio real de los contratos vigentes (Indicadores de Actividad Inmobiliaria). El alquiler promedio del país rondaba los $21.000 a comienzos de 2026. Por barrio de Montevideo hay diferencias grandes: los más caros son Carrasco, Punta Carretas, Malvín y Pocitos, y los más baratos zonas como Casavalle o Manga. Usá esos datos como referencia relativa (qué zona es cara vs. barata). Si te piden bastante por encima del promedio de la zona, tenés un buen argumento para negociar.',
+    a: 'Compará contra los datos del INE, que publica el promedio real de los contratos vigentes (Indicadores de Actividad Inmobiliaria). El alquiler promedio del país rondaba los $ 21.000 a comienzos de 2026. Por barrio de Montevideo hay diferencias grandes: los más caros son Carrasco, Punta Carretas, Malvín y Pocitos, y los más baratos zonas como Casavalle o Manga. Usá esos datos como referencia relativa (qué zona es cara vs. barata). Si te piden bastante por encima del promedio de la zona, tenés un buen argumento para negociar.',
     sourceUrl: 'https://www.gub.uy/instituto-nacional-estadistica/tematica/iai-alquileres',
   },
 

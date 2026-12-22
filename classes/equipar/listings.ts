@@ -14,6 +14,7 @@ import { screen } from "./bands";
 import { conditionOf, NOT_A_BRAND, toOffer } from "./catalog";
 import { categoryFor, itemKey, norm, variantFor } from "./classify";
 import { EQUIPAR_CATEGORIES } from "./registry";
+import { publicTitle } from "../publicText";
 import { currencyInferred } from "../retail/fbCurrency";
 import type { RetailListing } from "../retail/types";
 import type { MonopatinSpecs } from "../movilidad/specs/types";
@@ -184,7 +185,8 @@ export function buildEquiparListings(input: BuildListingsInput): BuildListingsRe
         officialStore: Boolean(listing.officialStore),
         brand,
         brandKey,
-        title: listing.title,
+        // Only Marketplace leaves the seller's own words in the title; a store's number is a model code.
+        title: listing.source === "facebook" ? publicTitle(listing.title) : listing.title,
         url: listing.url,
         image: listing.image ?? null,
         price: listing.price,

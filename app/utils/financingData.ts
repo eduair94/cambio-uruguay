@@ -137,7 +137,7 @@ export const INSTRUMENTOS: readonly Instrumento[] = Object.freeze([
   },
   {
     id: 'scotia-pf',
-    nombre: 'Plazo fijo Scotiabank en pesos ($25k–$250k, 367–999 días)',
+    nombre: 'Plazo fijo Scotiabank en pesos ($ 25k–$ 250k, 367–999 días)',
     bruto: 1.95,
     irpf: 2.5,
     neto: 1.9,
@@ -224,7 +224,7 @@ export const PROGRAMAS: readonly Programa[] = Object.freeze([
     creditoPct: 1,
     debitoPct: 0.33,
     vencimiento: '24 meses',
-    nota: '1 punto = $1. Crédito: 1 punto cada $100. Débito y prepaga: 1 punto cada $300. Sin tope de acumulación; canje mínimo 400 puntos.',
+    nota: '1 punto = $ 1. Crédito: 1 punto cada $ 100. Débito y prepaga: 1 punto cada $ 300. Sin tope de acumulación; canje mínimo 400 puntos.',
   },
   {
     id: 'santander',
@@ -259,7 +259,7 @@ export const PROGRAMAS_OPACOS = Object.freeze([
   },
   {
     nombre: 'Creditel Credipuntos',
-    gana: '1 punto cada $25',
+    gana: '1 punto cada $ 25',
     falta: 'No publica el valor del Credipunto.',
   },
 ])
@@ -291,7 +291,7 @@ export const CASOS: readonly CasoMercado[] = Object.freeze([
     cuota: 2389,
     cuotas: 24,
     financiacion: 'factura',
-    nota: 'Antel publica el precio contado (PCE $46.190) y el total financiado (PTF $57.339), pero nunca la tasa. Sale de ahí: 23,97% anual. El factor es idéntico en los 11 planes y a 6, 12, 18 y 24 cuotas — no hay plazo barato.',
+    nota: 'Antel publica el precio contado (PCE $ 46.190) y el total financiado (PTF $ 57.339), pero nunca la tasa. Sale de ahí: 23,97% anual. El factor es idéntico en los 11 planes y a 6, 12, 18 y 24 cuotas — no hay plazo barato.',
     destacado: true,
   },
   {
@@ -302,7 +302,7 @@ export const CASOS: readonly CasoMercado[] = Object.freeze([
     cuota: 1925,
     cuotas: 24,
     financiacion: 'tarjeta',
-    nota: 'ESCENARIO A VERIFICAR. Si el 0% va sobre el precio contado, la cuota es de $1.925 y es el mejor negocio del mercado. Si va sobre el PTF ya recargado, la cuota es de $2.389 y el 24% sigue adentro. Antel no lo aclara. Preguntá el monto de la cuota.',
+    nota: 'ESCENARIO A VERIFICAR. Si el 0% va sobre el precio contado, la cuota es de $ 1.925 y es el mejor negocio del mercado. Si va sobre el PTF ya recargado, la cuota es de $ 2.389 y el 24% sigue adentro. Antel no lo aclara. Preguntá el monto de la cuota.',
     destacado: true,
   },
   {
@@ -313,17 +313,17 @@ export const CASOS: readonly CasoMercado[] = Object.freeze([
     cuota: 4169,
     cuotas: 12,
     financiacion: 'tarjeta',
-    nota: '12 × $4.169 = $50.028, contra un contado de $50.031. Es un 0% de verdad: la cuota × 12 da el precio contado.',
+    nota: '12 × $ 4.169 = $ 50.028, contra un contado de $ 50.031. Es un 0% de verdad: la cuota × 12 da el precio contado.',
   },
   {
     id: 'claro-oca',
     vendedor: 'Claro + 20% OCA',
-    producto: 'iPhone 17 256GB (lista $66.000)',
+    producto: 'iPhone 17 256GB (lista $ 66.000)',
     precioContado: 52800,
     cuota: 4400,
     cuotas: 12,
     financiacion: 'tarjeta',
-    nota: 'El descuento de 20% con OCA vale $13.200 — seis veces más que todo lo que se gana o se pierde discutiendo cuotas. Y solo lo conseguís con esa tarjeta: pagando en efectivo lo perdés.',
+    nota: 'El descuento de 20% con OCA vale $ 13.200 — seis veces más que todo lo que se gana o se pierde discutiendo cuotas. Y solo lo conseguís con esa tarjeta: pagando en efectivo lo perdés.',
   },
 ])
 

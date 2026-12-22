@@ -176,9 +176,10 @@
         <p class="mb-2">
           <strong>Ojo, esto cambió:</strong> a fines de 2025 se modificó por decreto la forma de
           calcular el CPE, que pasó de {{ formatUYU(CPE_MENSUAL_ANTERIOR) }} a
-          {{ formatUYU(CPE_MENSUAL) }}. Como el tope se calcula sobre el CPE, el tope sube y hay que
-          haber aportado bastante más para que sobre algo. La estimación oficial es que se pasaría
-          de unas {{ formatInt(REFUND_REACH_BEFORE) }} personas alcanzadas a unas
+          {{ formatUYU(CPE_MENSUAL_ENERO_2026) }} en enero de 2026; el ajuste de cuotas de julio lo
+          llevó a {{ formatUYU(CPE_MENSUAL) }}. Como el tope se calcula sobre el CPE, el tope sube y
+          hay que haber aportado bastante más para que sobre algo. La estimación oficial es que se
+          pasaría de unas {{ formatInt(REFUND_REACH_BEFORE) }} personas alcanzadas a unas
           {{ formatInt(REFUND_REACH_AFTER) }}.
         </p>
         <ul class="mb-0 pl-4">
@@ -336,6 +337,7 @@ import {
   POST_CHANGE_LOCK_RULE,
   CPE_MENSUAL,
   CPE_MENSUAL_ANTERIOR,
+  CPE_MENSUAL_ENERO_2026,
   DIGIT_MONTH,
   EXTENSION_TRES_MESES_2020,
   FONASA_MANDATORY_RULE,

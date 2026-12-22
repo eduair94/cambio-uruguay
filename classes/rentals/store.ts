@@ -18,6 +18,7 @@ import {
   type RentPriceRow,
 } from "./currency";
 import { RentalMetaModel } from "../models/RentalMeta";
+import { publicRentalTitle } from "./details";
 import { inferPropertyType, looksLikeRentalAdvert, opensWithResidence } from "./normalize";
 import { detachedRentalKey, partitionRentalOffers, propertyFromRentalOffers } from "./reconcile";
 import { RENTAL_FULL_META_KEY, RENTAL_META_KEY, type RentalMeta, type RentalOffer, type RentalProperty, type RentalPropertyType, type RentalSource, type RentalTerm } from "./types";
@@ -142,7 +143,8 @@ export function mergeOffers(
     const sourceRan = context.okSources.has(offer.source);
     const age = daysBetween(offer.lastSeen || context.today, context.today);
     if (sourceRan && age > context.staleOfferDays) continue;
-    byId.set(offer.listingId, offer);
+    // An advert stored before titles were cleaned of phones is cleaned here, seen again or not.
+    byId.set(offer.listingId, { ...offer, title: publicRentalTitle(offer.title) });
   }
   for (const offer of fresh) {
     // `null` NO es una negativa: es "esta corrida no preguntó".

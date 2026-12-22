@@ -1788,7 +1788,7 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/plan-de-vida-uruguay',
       },
       {
-        label: 'Vivir con $25.000',
+        label: 'Vivir con $ 25.000',
         description: 'Cómo se reparte un sueldo chico, con precios de hoy.',
         to: '/vivir-con-25000-pesos-uruguay',
       },

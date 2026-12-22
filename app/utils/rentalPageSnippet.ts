@@ -189,8 +189,8 @@ const clean = (value: unknown): string =>
   typeof value === 'string' ? value.normalize('NFC').trim().replace(/\s+/g, ' ') : ''
 
 /**
- * "$ 14.500", "US$ 1.700". En el snippet el dólar va como "US$", la forma del resto del sitio
- * (autos, ventas); la ficha por dentro sigue con su "U$S" (`rentalMoney`).
+ * "$ 14.500", "US$ 1.700", la misma forma que `rentalMoney` pero con espacio simple: un snippet no
+ * se corta en renglones propios.
  */
 export function rentalSnippetMoney(value: number, currency: RentalCurrency, locale = 'es'): string {
   const amount = new Intl.NumberFormat(rentalNumberLocale(locale), {

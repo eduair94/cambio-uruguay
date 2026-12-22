@@ -295,8 +295,8 @@ describe('CASOS (Qué pasa si…)', () => {
   it('pins the 2026 figures the answers hinge on', () => {
     const all = CASOS.map(c => [c.short, ...c.detail].join(' ')).join(' ')
     // Topes en pesos Y en UI, sin una conversión propia.
-    expect(all).toContain('$1.175.537')
-    expect(all).toContain('$1.959.229')
+    expect(all).toContain('$ 1.175.537')
+    expect(all).toContain('$ 1.959.229')
     expect(all).toContain('183.000 UI')
     expect(all).toContain('305.000 UI')
     expect(MONO_TOPES_UI).toEqual({
@@ -314,7 +314,7 @@ describe('CASOS (Qué pasa si…)', () => {
     expect(MONO_MORA_2026.recargoMensualPct).toBe(0.8)
     expect(all).toContain('0,80 % mensual')
     // FONASA opcional: $549 sin la opción, código 9.
-    expect(all).toContain('$549')
+    expect(all).toContain('$ 549')
     expect(all).toMatch(/opcional/)
     // IVA mínimo 2026 como escalón siguiente.
     expect(IVA_MINIMO_2026).toEqual({
@@ -324,7 +324,7 @@ describe('CASOS (Qué pasa si…)', () => {
       topeIngresos: 1_959_229,
       topeIngresosUi: 305_000,
     })
-    expect(all).toContain('$5.910')
+    expect(all).toContain('$ 5.910')
     // Regla del tercer año civil.
     expect(all).toMatch(/tercer año civil/)
     // Cambio de mutualista: 23 meses, y la fecha de la fuente a la vista.
@@ -549,8 +549,8 @@ describe('CASOS, segunda tanda', () => {
 
   it('el promedio mensual del tope del Mides es la división por doce, y no se presenta como tope', () => {
     const d = detail('monotributo-social-mides')
-    expect(d).toContain('$97.961')
-    expect(d).toContain('$163.269')
+    expect(d).toContain('$ 97.961')
+    expect(d).toContain('$ 163.269')
     expect(Math.floor(1_175_537 / 12)).toBe(97_961)
     expect(Math.floor(1_959_229 / 12)).toBe(163_269)
     expect(d).toMatch(/el límite es del año/)

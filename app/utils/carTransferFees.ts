@@ -384,7 +384,7 @@ export const CAR_TRANSFER_DEPARTMENTS: readonly CarTransferDepartment[] = Object
       domicilio: 'no-figura',
     },
     particularidad:
-      'La ficha más vieja del lote, sin actualizar desde 2022: publica $1.419, que es exactamente el importe del Texto Ordenado del SUCIVE de 2022 ($1.419,24).',
+      'La ficha más vieja del lote, sin actualizar desde 2022: publica $ 1.419, que es exactamente el importe del Texto Ordenado del SUCIVE de 2022 ($ 1.419,24).',
   },
   {
     slug: 'treinta-y-tres',
@@ -478,7 +478,7 @@ export const carTransferOffModal = () =>
  * el de 2026.
  */
 export const CAR_TRANSFER_FEE_SPREAD_NOTE =
-  'Los números distintos no son departamentos más baratos: son fichas sin actualizar. San José publica $1.419 en una ficha de 2022, y $1.419,24 es exactamente lo que fijaba el Texto Ordenado del SUCIVE de 2022. Canelones publica $1.620 en una ficha de febrero de 2025. En las dos se paga el importe vigente, que en 2026 es $1.779,52.'
+  'Los números distintos no son departamentos más baratos: son fichas sin actualizar. San José publica $ 1.419 en una ficha de 2022, y $ 1.419,24 es exactamente lo que fijaba el Texto Ordenado del SUCIVE de 2022. Canelones publica $ 1.620 en una ficha de febrero de 2025. En las dos se paga el importe vigente, que en 2026 es $ 1.779,52.'
 
 /** Cuántas fichas piden un requisito con «sí» (sin contar las condicionales). */
 export const carTransferRequisitoCount = (field: keyof CarTransferRequisitos) =>
@@ -609,12 +609,12 @@ export const CAR_TRANSFER_FAQ: readonly CarTransferFaq[] = Object.freeze([
   {
     question: '¿Cuánto sale transferir un auto en Uruguay?',
     answer:
-      'Lo que cobra la intendencia es la libreta nueva (el Documento de Identificación Vehicular), y en 2026 sale $1.779,52 en cualquier departamento: el importe lo fija el Texto Ordenado del SUCIVE que el Congreso de Intendentes remite a todas las intendencias. Las cinco fichas oficiales actualizadas en 2026 (Lavalleja, Paysandú, Maldonado, Cerro Largo y Rivera) lo publican redondeado, $1.780. El escribano, el libre de prenda y la inspección van aparte y ninguna ficha los tarifa.',
+      'Lo que cobra la intendencia es la libreta nueva (el Documento de Identificación Vehicular), y en 2026 sale $ 1.779,52 en cualquier departamento: el importe lo fija el Texto Ordenado del SUCIVE que el Congreso de Intendentes remite a todas las intendencias. Las cinco fichas oficiales actualizadas en 2026 (Lavalleja, Paysandú, Maldonado, Cerro Largo y Rivera) lo publican redondeado, $ 1.780. El escribano, el libre de prenda y la inspección van aparte y ninguna ficha los tarifa.',
   },
   {
     question: '¿El precio cambia según el departamento?',
     answer:
-      'No, para un auto particular. El Texto Ordenado del SUCIVE dice que por los trámites de un vehículo «solo pagarán» las matrículas, el documento de identificación del vehículo (DIV) y los documentos que se pidan, por los importes que fija ese mismo texto, el que el Congreso de Intendentes remite a todas las intendencias. La única salvedad que prevé el mismo artículo son las tasas propias de cada intendencia por la inscripción, habilitación o control que exija «el servicio a que está afectado el vehículo», como un taxi, un remise o un transporte de carga. Si una ficha dice otro número es porque está desactualizada: San José publica $1.419 en una ficha de 2022, que es el importe del Texto Ordenado de 2022 ($1.419,24), y Canelones $1.620 en una ficha de febrero de 2025.',
+      'No, para un auto particular. El Texto Ordenado del SUCIVE dice que por los trámites de un vehículo «solo pagarán» las matrículas, el documento de identificación del vehículo (DIV) y los documentos que se pidan, por los importes que fija ese mismo texto, el que el Congreso de Intendentes remite a todas las intendencias. La única salvedad que prevé el mismo artículo son las tasas propias de cada intendencia por la inscripción, habilitación o control que exija «el servicio a que está afectado el vehículo», como un taxi, un remise o un transporte de carga. Si una ficha dice otro número es porque está desactualizada: San José publica $ 1.419 en una ficha de 2022, que es el importe del Texto Ordenado de 2022 ($ 1.419,24), y Canelones $ 1.620 en una ficha de febrero de 2025.',
   },
   {
     question: '¿Qué piden todas las intendencias?',

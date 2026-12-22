@@ -22,7 +22,7 @@
             <div class="text-overline mb-2">La respuesta corta</div>
             <p class="callout-text mb-0">
               Inscripta desde 2022 (o desde 2015 si el hecho fue en el extranjero):
-              <strong>$0</strong>, digital. Antes de eso:
+              <strong>$ 0</strong>, digital. Antes de eso:
               <strong>{{ pesos(comun.arancel) }}</strong> común o
               <strong>{{ pesos(urgente.arancel) }}</strong> urgente, más el costo del medio de pago
               que elijas. Y antes de pagar nada, fijate si quien te la pide puede exigirla: el

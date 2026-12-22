@@ -28,7 +28,7 @@ describe('rentalBarrioCardCost', () => {
         commonExpensesCurrency: 'USD',
         totalUyu: null,
       })
-    ).toBe('+ U$S 150 de gastos comunes')
+    ).toBe('+ US$ 150 de gastos comunes')
   })
 
   it('says zero only when the advert publishes it, and never assumes what it does not say', () => {

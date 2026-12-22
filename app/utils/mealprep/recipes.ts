@@ -600,7 +600,7 @@ export const RECIPES: ReadonlyArray<Recipe> = Object.freeze([
     prepMinutes: 2,
     cookMinutes: 3,
     storage: { fridgeDays: 0, freezable: false, reheat: 'Se hace en 3 min cada mañana' },
-    why: 'Avena y leche: fibra y proteína por menos de $50 el plato.',
+    why: 'Avena y leche: fibra y proteína por menos de $ 50 el plato.',
   },
   {
     id: 'yogur_avena_manzana',

@@ -684,8 +684,8 @@
 
       <p class="text-body-2 mb-3">
         <strong>Mínimo no imponible del ejercicio 2025</strong> (el que se declara en 2026, Dec.
-        334/025): <strong>$6.653.000</strong> para personas físicas y
-        <strong>$13.306.000</strong> para el núcleo familiar.
+        334/025): <strong>$ 6.653.000</strong> para personas físicas y
+        <strong>$ 13.306.000</strong> para el núcleo familiar.
         <strong>El MNI de 2026 todavía no existe</strong>: lo fija un decreto a fines de 2026. Por
         eso mostramos el dato con su año explícito y no lo proyectamos.
       </p>
@@ -809,7 +809,7 @@
         <li><strong>10%</strong> hasta 90 días corridos.</li>
         <li><strong>20%</strong> después, más un recargo mensual.</li>
         <li>
-          Declaración jurada fuera de plazo: <strong>$910</strong>, monto uniforme sin importar
+          Declaración jurada fuera de plazo: <strong>$ 910</strong>, monto uniforme sin importar
           cuánto te atrasaste (Res. DGI 097/026).
         </li>
       </ul>

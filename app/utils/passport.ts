@@ -243,12 +243,12 @@ export const PASSPORT_FAQ: readonly PassportFaq[] = [
   {
     question: '¿Cuánto sale renovar el pasaporte uruguayo en 2026?',
     answer:
-      'El arancel de la renovación común es de $3.703 y el Certificado de Antecedentes Judiciales que se paga junto con él, $175: $3.878 en total. La renovación urgente son $7.207 más $1.402 de certificado urgente, o sea $8.609. Valores vigentes desde el 1 de julio de 2026 según la ficha del trámite en gub.uy.',
+      'El arancel de la renovación común es de $ 3.703 y el Certificado de Antecedentes Judiciales que se paga junto con él, $ 175: $ 3.878 en total. La renovación urgente son $ 7.207 más $ 1.402 de certificado urgente, o sea $ 8.609. Valores vigentes desde el 1 de julio de 2026 según la ficha del trámite en gub.uy.',
   },
   {
     question: '¿Sale más caro si es la primera vez?',
     answer:
-      'Sí. El pasaporte por primera vez cuesta $5.455 de arancel más $175 de certificado ($5.630 en total), contra $3.878 de la renovación. En la modalidad urgente son $10.712 más $1.402, o sea $12.114.',
+      'Sí. El pasaporte por primera vez cuesta $ 5.455 de arancel más $ 175 de certificado ($ 5.630 en total), contra $ 3.878 de la renovación. En la modalidad urgente son $ 10.712 más $ 1.402, o sea $ 12.114.',
   },
   {
     question: '¿Cambia el precio según cómo tenga la ciudadanía?',

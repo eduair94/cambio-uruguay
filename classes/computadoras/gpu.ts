@@ -12,6 +12,21 @@ const DUAL_VRAM = new Set([
   "gt-730", "gt-1030", "gtx-960", "gtx-750-ti", "rx-7600-xt",
 ]);
 
+/**
+ * The most memory each model was ever sold with, desktop or notebook. «GF63 i5 RTX 3050 16GB 512GB
+ * SSD» names the machine's RAM right after the card, and no RTX 3050 has 16 GB: a figure above this
+ * is not the card's. «4070 Ti Super» (16 GB) is read as a 4070 Ti, hence its 16. A model that is not here keeps the general rule of `build`.
+ */
+const MAX_VRAM_GB: Readonly<Record<string, number>> = {
+  "rtx-2050": 4, "rtx-2060": 12, "rtx-2060-super": 8, "rtx-2070": 8, "rtx-2070-super": 8, "rtx-2080": 8, "rtx-2080-super": 8, "rtx-2080-ti": 11,
+  "rtx-3050": 8, "rtx-3050-ti": 4, "rtx-3060": 12, "rtx-3060-ti": 8, "rtx-3070": 8, "rtx-3070-ti": 8, "rtx-3080": 16, "rtx-3080-ti": 16,
+  "rtx-4050": 6, "rtx-4060": 8, "rtx-4060-ti": 16, "rtx-4070": 12, "rtx-4070-super": 12, "rtx-4070-ti": 16,
+  "rtx-5050": 8, "rtx-5060": 8, "rtx-5060-ti": 16, "rtx-5070": 12,
+  "gtx-1050": 4, "gtx-1050-ti": 4, "gtx-1060": 6, "gtx-1070": 8, "gtx-1070-ti": 8, "gtx-1080": 8, "gtx-1080-ti": 11,
+  "gtx-1630": 4, "gtx-1650": 4, "gtx-1650-super": 4, "gtx-1650-ti": 4, "gtx-1660": 6, "gtx-1660-super": 6, "gtx-1660-ti": 6,
+  "rx-5500": 8, "rx-5500-xt": 8, "rx-5600-xt": 6, "rx-5700": 8, "rx-5700-xt": 8, "rx-6400": 4, "rx-6500-xt": 8, "rx-6600": 8, "rx-6600-xt": 8, "rx-6650-xt": 8,
+};
+
 function nvidiaYear(series: string, number: number): number | null {
   if (series === "rtx") return number >= 5000 ? 2025 : number >= 4000 ? 2022 : number >= 3000 ? 2020 : 2018;
   if (series === "gtx") return number >= 1600 ? 2019 : number >= 1000 ? 2016 : number >= 900 ? 2014 : number >= 700 ? 2013 : null;
@@ -56,6 +71,7 @@ function build(
   mobile: boolean
 ): GpuIdentity {
   if (vramGb && vramGb > 16 && !/90|7900|titan|quadro/i.test(model)) vramGb = null;
+  if (vramGb && vramGb > (MAX_VRAM_GB[base] ?? Infinity)) vramGb = null;
   const dual = DUAL_VRAM.has(base);
   const slug = dual && vramGb ? `gpu:${base}-${vramGb}gb` : `gpu:${base}`;
   return {

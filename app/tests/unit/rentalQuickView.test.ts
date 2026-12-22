@@ -114,8 +114,8 @@ describe('el precio de la vista rápida', () => {
     const dollars = advert({ price: 600, currency: 'USD', priceUyu: 24060 })
     const model = view(listing([dollars]), 40.1)
     expect(model.price).toBe(`$${NBSP}29.060`)
-    expect(model.priceNote).toContain(`U$S${NBSP}600${NBSP}alquiler`)
-    expect(model.priceNote).toContain(`Conversión:${NBSP}U$S${NBSP}1${NBSP}=${NBSP}$${NBSP}40,10`)
+    expect(model.priceNote).toContain(`US$${NBSP}600${NBSP}alquiler`)
+    expect(model.priceNote).toContain(`Conversión:${NBSP}US$${NBSP}1${NBSP}=${NBSP}$${NBSP}40,10`)
     expect(view(listing([advert()])).priceNote).not.toContain('Conversión')
   })
 

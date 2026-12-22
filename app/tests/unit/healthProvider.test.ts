@@ -10,6 +10,7 @@ import {
   POST_CHANGE_LOCK_RULE,
   CPE_MENSUAL,
   CPE_MENSUAL_ANTERIOR,
+  CPE_MENSUAL_ENERO_2026,
   DIGIT_MONTH,
   EXTENSION_TRES_MESES_2020,
   FONASA_MANDATORY_RULE,
@@ -34,6 +35,7 @@ import {
   REFUND_FACTS,
   checkMobility,
 } from '../../utils/healthProvider'
+import { CPE_CURRENT } from '../../utils/fonasaRefund'
 
 describe('calendario de movilidad regulada', () => {
   // El calendario de BPS, dígito por dígito. Si esto se rompe, la página le dice a alguien
@@ -146,9 +148,15 @@ describe('integridad de los datos publicados', () => {
 
 describe('tope de aporte y el cambio de 2026', () => {
   // La aritmética que hace publicable la fórmula: con el CPE del Decreto 317/025 da exacto.
-  it('el tope anual de una persona sola son $ 100.395', () => {
-    expect(CPE_MENSUAL).toBe(6693)
-    expect(topeAnualAporte(1)).toBe(100_395)
+  it('el tope anual de una persona sola eran $ 100.395 con el CPE de enero', () => {
+    expect(topeAnualAporte(1, CPE_MENSUAL_ENERO_2026)).toBe(100_395)
+  })
+
+  // Dos páginas del sitio no pueden dar dos topes: el vigente sale de `CPE_HISTORY`.
+  it('usa el CPE vigente, el mismo que /devolucion-fonasa-uruguay', () => {
+    expect(CPE_MENSUAL).toBe(CPE_CURRENT.monthly)
+    const answer = HEALTH_FAQ.find(f => f.question.startsWith('¿Cómo se calcula el tope'))!.answer
+    expect(answer).toContain(topeAnualAporte(1).toLocaleString('es-UY'))
     expect(topeAnualAporte(1)).toBe(Math.round(CPE_MENSUAL * 12 * 1.25))
   })
 

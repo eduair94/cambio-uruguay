@@ -205,7 +205,7 @@ const LABELS: Record<FaqLang, Labels> = {
         id: 'propinas',
         question: '¿Cuánto se deja de propina en Uruguay?',
         answer:
-          'En Uruguay la propina no es obligatoria, pero es habitual dejar alrededor del 10% en restaurantes y bares cuando el servicio fue bueno; muchos posnet permiten agregarla al pagar con tarjeta. Ojo: el "cubierto" que aparece en la cuenta es un cargo por pan y servicio de mesa, no una propina. En los taxis no se acostumbra dejar propina (como mucho se redondea). A maleteros y cuidacoches se les suele dar unos $20 a $50. En cafés y mostradores, la propina es opcional.',
+          'En Uruguay la propina no es obligatoria, pero es habitual dejar alrededor del 10% en restaurantes y bares cuando el servicio fue bueno; muchos posnet permiten agregarla al pagar con tarjeta. Ojo: el "cubierto" que aparece en la cuenta es un cargo por pan y servicio de mesa, no una propina. En los taxis no se acostumbra dejar propina (como mucho se redondea). A maleteros y cuidacoches se les suele dar unos $ 20 a $ 50. En cafés y mostradores, la propina es opcional.',
       },
       {
         id: 'iva-turistas',

@@ -208,7 +208,7 @@ export const tramitesGuides: readonly Guide[] = [
       },
       {
         heading: 'Cuánto cuesta en 2026',
-        body: 'El arancel de la residencia está en Unidades Indexadas, así que el importe en pesos cambia con la UI, y la ficha aclara además que el valor se reajusta cada semestre. Según la ficha de Migración actualizada el 12 de marzo de 2026, la residencia permanente Mercosur cuesta 557,30 UI; los nacionales de Paraguay y Brasil están exentos por reciprocidad, los argentinos no. Aparte se pagan 55,70 UI por el certificado migratorio que te pide la Dirección Nacional de Identificación Civil, y 225,60 UI por cada permiso de reingreso si salís del país mientras el trámite sigue abierto. La cédula por primera vez cuesta $456 desde el 1 de julio de 2026. Un último costo que no figura en ninguna tabla: si no comparecés a la audiencia en el horario agendado, perdés lo que pagaste.',
+        body: 'El arancel de la residencia está en Unidades Indexadas, así que el importe en pesos cambia con la UI, y la ficha aclara además que el valor se reajusta cada semestre. Según la ficha de Migración actualizada el 12 de marzo de 2026, la residencia permanente Mercosur cuesta 557,30 UI; los nacionales de Paraguay y Brasil están exentos por reciprocidad, los argentinos no. Aparte se pagan 55,70 UI por el certificado migratorio que te pide la Dirección Nacional de Identificación Civil, y 225,60 UI por cada permiso de reingreso si salís del país mientras el trámite sigue abierto. La cédula por primera vez cuesta $ 456 desde el 1 de julio de 2026. Un último costo que no figura en ninguna tabla: si no comparecés a la audiencia en el horario agendado, perdés lo que pagaste.',
         table: {
           headers: ['Concepto', 'Importe', 'Vigencia'],
           rows: [
@@ -227,7 +227,7 @@ export const tramitesGuides: readonly Guide[] = [
               '225,60 UI por cada salida',
               'Ficha de Migración del 12/03/2026',
             ],
-            ['Cédula de identidad por primera vez', '$456', 'Desde el 01/07/2026'],
+            ['Cédula de identidad por primera vez', '$ 456', 'Desde el 01/07/2026'],
           ],
         },
         links: [
@@ -291,7 +291,7 @@ export const tramitesGuides: readonly Guide[] = [
       },
       {
         q: '¿Cuánto sale la residencia Mercosur para un argentino en 2026?',
-        a: '557,30 UI según la ficha de Migración actualizada el 12 de marzo de 2026, más 55,70 UI del certificado migratorio para la cédula. Brasil y Paraguay están exentos; Argentina no. La cédula por primera vez cuesta $456 desde el 1 de julio de 2026.',
+        a: '557,30 UI según la ficha de Migración actualizada el 12 de marzo de 2026, más 55,70 UI del certificado migratorio para la cédula. Brasil y Paraguay están exentos; Argentina no. La cédula por primera vez cuesta $ 456 desde el 1 de julio de 2026.',
       },
       {
         q: 'Hace cinco años que vivo en Uruguay sin papeles, ¿me pueden deportar?',
@@ -368,7 +368,7 @@ export const tramitesGuides: readonly Guide[] = [
       },
       {
         heading: 'Los testigos: cuántos, quiénes y qué les preguntan',
-        body: 'Son cuatro, mayores de 18 años, y la ficha dice que pueden ser "parientes o amigos"; cada uno lleva su documento de identidad. Tienen que estar en la primera etapa y el día de la ceremonia. Lo que les toca es declarar, y la ficha dice qué: "El domicilio de los contrayentes, sean éstos uruguayos o extranjeros, se probará mediante la declaración de los testigos propuestos". Es todo lo que la ficha les atribuye, así que no hay nada que estudiar antes de ir, más allá de conocer los datos que van a declarar. La ficha resuelve también el problema clásico del testigo que falla el día del casamiento: "puede ser otro el testigo compareciente que se registrará en el mismo acto", sin reiniciar el trámite. Si querés más de cuatro, cada testigo adicional cuesta $1.436 según la ficha de mayo de 2026, sin importar el lugar donde se celebre el matrimonio.',
+        body: 'Son cuatro, mayores de 18 años, y la ficha dice que pueden ser "parientes o amigos"; cada uno lleva su documento de identidad. Tienen que estar en la primera etapa y el día de la ceremonia. Lo que les toca es declarar, y la ficha dice qué: "El domicilio de los contrayentes, sean éstos uruguayos o extranjeros, se probará mediante la declaración de los testigos propuestos". Es todo lo que la ficha les atribuye, así que no hay nada que estudiar antes de ir, más allá de conocer los datos que van a declarar. La ficha resuelve también el problema clásico del testigo que falla el día del casamiento: "puede ser otro el testigo compareciente que se registrará en el mismo acto", sin reiniciar el trámite. Si querés más de cuatro, cada testigo adicional cuesta $ 1.436 según la ficha de mayo de 2026, sin importar el lugar donde se celebre el matrimonio.',
       },
       {
         heading: '¿Y si no tenés a quién llevar de testigo?',
@@ -376,29 +376,29 @@ export const tramitesGuides: readonly Guide[] = [
       },
       {
         heading: 'Cuánto cuesta: oficina, domicilio y edictos',
-        body: 'La ficha del Registro Civil, actualizada el 29 de mayo de 2026, publica el costo del trámite además de la publicación en el Diario Oficial: $1.149 si el matrimonio se celebra en la oficina, desglosado en $670 de expediente y certificado y $479 de libreta matrimonial, y $35.130 si se celebra a domicilio, con expediente, certificado y libreta incluidos. Cada testigo por encima de los cuatro cuesta $1.436, y una copia del expediente matrimonial, $153. Los edictos se pagan aparte en la primera etapa y la ficha no cifra ese importe; la tarifa que publica IMPO, que edita el Diario Oficial, es de $712 con IVA incluido para los edictos matrimoniales desde el 4 de febrero de 2026, y los de matrimonio in extremis se publican sin costo. Casarse a domicilio sale más de treinta veces lo que sale en la oficina.',
+        body: 'La ficha del Registro Civil, actualizada el 29 de mayo de 2026, publica el costo del trámite además de la publicación en el Diario Oficial: $ 1.149 si el matrimonio se celebra en la oficina, desglosado en $ 670 de expediente y certificado y $ 479 de libreta matrimonial, y $ 35.130 si se celebra a domicilio, con expediente, certificado y libreta incluidos. Cada testigo por encima de los cuatro cuesta $ 1.436, y una copia del expediente matrimonial, $ 153. Los edictos se pagan aparte en la primera etapa y la ficha no cifra ese importe; la tarifa que publica IMPO, que edita el Diario Oficial, es de $ 712 con IVA incluido para los edictos matrimoniales desde el 4 de febrero de 2026, y los de matrimonio in extremis se publican sin costo. Casarse a domicilio sale más de treinta veces lo que sale en la oficina.',
         table: {
           headers: ['Concepto', 'Importe', 'Fuente y vigencia'],
           rows: [
             [
               'Matrimonio en la oficina',
-              '$1.149 ($670 expediente y certificado + $479 libreta)',
+              '$ 1.149 ($ 670 expediente y certificado + $ 479 libreta)',
               'Registro Civil, ficha del 29/05/2026',
             ],
             [
               'Matrimonio a domicilio',
-              '$35.130 (incluye expediente, certificado y libreta)',
+              '$ 35.130 (incluye expediente, certificado y libreta)',
               'Registro Civil, ficha del 29/05/2026',
             ],
             [
               'Testigo adicional, por encima de cuatro',
-              '$1.436 cada uno',
+              '$ 1.436 cada uno',
               'Registro Civil, ficha del 29/05/2026',
             ],
-            ['Copia del expediente matrimonial', '$153', 'Registro Civil, ficha del 29/05/2026'],
+            ['Copia del expediente matrimonial', '$ 153', 'Registro Civil, ficha del 29/05/2026'],
             [
               'Edictos matrimoniales en el Diario Oficial',
-              '$712 con IVA (in extremis, sin costo)',
+              '$ 712 con IVA (in extremis, sin costo)',
               'Tarifa de IMPO desde el 04/02/2026',
             ],
           ],
@@ -443,7 +443,7 @@ export const tramitesGuides: readonly Guide[] = [
       },
       {
         name: 'Segunda etapa: pagá y fijá la fecha',
-        text: 'Se abona el resto ($1.149 en la oficina o $35.130 a domicilio, según la ficha de mayo de 2026) y se fija la fecha ante el Oficial.',
+        text: 'Se abona el resto ($ 1.149 en la oficina o $ 35.130 a domicilio, según la ficha de mayo de 2026) y se fija la fecha ante el Oficial.',
       },
       {
         name: 'El día del casamiento',
@@ -461,7 +461,7 @@ export const tramitesGuides: readonly Guide[] = [
       },
       {
         q: '¿Cuánto sale casarse por civil en 2026?',
-        a: '$1.149 en la oficina y $35.130 a domicilio, según la ficha del Registro Civil actualizada el 29 de mayo de 2026, más la publicación de los edictos en el Diario Oficial, cuya tarifa en IMPO es de $712 con IVA desde el 4 de febrero de 2026.',
+        a: '$ 1.149 en la oficina y $ 35.130 a domicilio, según la ficha del Registro Civil actualizada el 29 de mayo de 2026, más la publicación de los edictos en el Diario Oficial, cuya tarifa en IMPO es de $ 712 con IVA desde el 4 de febrero de 2026.',
       },
       {
         q: '¿Con cuánta anticipación hay que reservar?',

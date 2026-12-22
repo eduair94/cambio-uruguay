@@ -108,7 +108,7 @@ export interface ItauPrexFigures {
 }
 
 const SMALL_USD_WARNING =
-  'Una carga a Prex desde el banco menor a U$S 50 cuesta USD 1,97 + IVA: con montos así la comisión se come la diferencia de pizarra.'
+  'Una carga a Prex desde el banco menor a US$ 50 cuesta USD 1,97 + IVA: con montos así la comisión se come la diferencia de pizarra.'
 const SMALL_UYU_WARNING =
   'Una carga a Prex desde el banco menor a $ 1.500 cuesta USD 1,97 + IVA: con montos así la comisión se come la diferencia de pizarra.'
 const BUY_CAP_NOTICE =

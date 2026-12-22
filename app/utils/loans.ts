@@ -80,7 +80,7 @@ export const LENDERS: Lender[] = [
     maxTermMonths: 48,
     requirements: [
       'Entre 18 y 70 años',
-      'Ingresos líquidos mínimos $23.000',
+      'Ingresos líquidos mínimos $ 23.000',
       'Antigüedad laboral 12 meses',
       'Sin antecedentes en Clearing/BCU',
       'Cédula y último recibo',
@@ -88,7 +88,7 @@ export const LENDERS: Lender[] = [
     online: true,
     website: 'https://www.itau.com.uy',
     source: 'https://www.itau.com.uy/inst/preAprobados.html',
-    note: 'TEA 39% publicada para préstamos preaprobados a cuenta-habientes con haberes en Itaú; sin haberes/plazos largos la tasa sube; amortizable online hasta $300.000 sin documentación',
+    note: 'TEA 39% publicada para préstamos preaprobados a cuenta-habientes con haberes en Itaú; sin haberes/plazos largos la tasa sube; amortizable online hasta $ 300.000 sin documentación',
     rating: null,
     reviewsNote:
       'Reconocido por mejor experiencia digital bancaria en Uruguay (2024–2025); críticas a la atención telefónica',
@@ -110,7 +110,7 @@ export const LENDERS: Lender[] = [
     maxTermMonths: 60,
     requirements: [
       'Entre 18 y 85 años',
-      'Ingreso líquido mínimo $7.500 (con haberes) / $10.000 (otros)',
+      'Ingreso líquido mínimo $ 7.500 (con haberes) / $ 10.000 (otros)',
       'Antigüedad 6 meses dependientes / 2 años independientes',
       'Cuota ≤25% del ingreso en pesos',
       'Tener o abrir cuenta Santander',
@@ -140,7 +140,7 @@ export const LENDERS: Lender[] = [
     maxTermMonths: 48,
     requirements: [
       'Entre 18 y 80 años',
-      'Ingresos líquidos mínimos $15.000',
+      'Ingresos líquidos mínimos $ 15.000',
       'Antigüedad laboral 6 meses',
       'Cédula vigente',
       'Último recibo de sueldo o constancia de contador',
@@ -167,7 +167,7 @@ export const LENDERS: Lender[] = [
     maxTermMonths: 24,
     requirements: [
       'Entre 21 y 77 años',
-      'Ingresos líquidos mínimos $20.000–$30.000',
+      'Ingresos líquidos mínimos $ 20.000–$ 30.000',
       'Antigüedad 1 año dependientes / 3 años independientes',
       'Cédula vigente',
       'Último recibo o constancia de ingresos',
@@ -175,7 +175,7 @@ export const LENDERS: Lender[] = [
     online: true,
     website: 'https://www.bbva.com.uy',
     source: 'https://www.bbva.com.uy/personas/productos/prestamos/prestamo-personal/personal.html',
-    note: 'TEA ~36% en pesos (referencia concordante; la web de producto bloquea acceso directo); ~9% USD; ~12% UI; hasta $1.500.000 para perfiles calificados',
+    note: 'TEA ~36% en pesos (referencia concordante; la web de producto bloquea acceso directo); ~9% USD; ~12% UI; hasta $ 1.500.000 para perfiles calificados',
     rating: null,
     reviewsNote:
       'Destacado por la app móvil con biometría; quejas por comisiones de mantenimiento sin nómina activa',
@@ -194,7 +194,7 @@ export const LENDERS: Lender[] = [
     maxTermMonths: 60,
     requirements: [
       'Entre 18 y 65 años (no superar 75 al vencimiento)',
-      'Ingresos líquidos mínimos $20.000',
+      'Ingresos líquidos mínimos $ 20.000',
       'Antigüedad 6 meses (con haberes) / 2 años independientes',
       'Cédula, comprobante de domicilio y 3 últimas liquidaciones',
     ],
@@ -266,7 +266,7 @@ export const LENDERS: Lender[] = [
     online: true,
     website: 'https://www.pronto.com.uy',
     source: 'https://www.pronto.com.uy/tasa-29/',
-    note: "Ejemplo oficial: $500.000 en 42 cuotas al 49% TEA + IVA. 'Desde 29% + IVA' con acreditación de sueldo; máximo regulatorio ~113%. Subsidiaria de Scotiabank, líder en crédito al consumo (>200.000 clientes, 37 sucursales). Híbrido app + sucursales",
+    note: "Ejemplo oficial: $ 500.000 en 42 cuotas al 49% TEA + IVA. 'Desde 29% + IVA' con acreditación de sueldo; máximo regulatorio ~113%. Subsidiaria de Scotiabank, líder en crédito al consumo (>200.000 clientes, 37 sucursales). Híbrido app + sucursales",
     rating: null,
     reviewsNote:
       'Confiable y de respuesta rápida; críticas al costo real para perfiles sin acreditación de sueldo y a la estabilidad de la app iOS (App Store 3,7/5)',
@@ -289,13 +289,13 @@ export const LENDERS: Lender[] = [
     requirements: [
       'Cédula (verificación digital)',
       'Comprobante de ingresos',
-      'Para montos >$50.000 puede pedir cesión de haberes o garante',
+      'Para montos >$ 50.000 puede pedir cesión de haberes o garante',
       'Edad mínima 18 años',
     ],
     online: true,
     website: 'https://oca.uy',
     source: 'https://oca.uy/prestamos/',
-    note: "Publica ejemplos en su web: 'Préstamo Light' 39% TEA para $100.000–$400.000; rango 39%–87% + IVA. Comisiones de concesión/administración y seguro 0,25% mensual incluidos en la cuota. 100% digital, no afecta el disponible de tarjeta",
+    note: "Publica ejemplos en su web: 'Préstamo Light' 39% TEA para $ 100.000–$ 400.000; rango 39%–87% + IVA. Comisiones de concesión/administración y seguro 0,25% mensual incluidos en la cuota. 100% digital, no afecta el disponible de tarjeta",
     rating: 4.0,
     reviewsNote:
       'Una de las mejores TEA del sector, buena experiencia digital, entrega ~48 h; alguna crítica por mora y atención',
@@ -321,7 +321,7 @@ export const LENDERS: Lender[] = [
     online: true,
     website: 'https://www.crediton.com.uy',
     source: 'https://www.crediton.com.uy/solicitar-prestamo/',
-    note: 'TEA publicada en la solicitud: 75,4%–130,1% según monto ($4.000–$150.000 con Crediton Plus). Seguro obligatorio 0,25%/mes; sin penalidad por cancelación anticipada; 100% digital',
+    note: 'TEA publicada en la solicitud: 75,4%–130,1% según monto ($ 4.000–$ 150.000 con Crediton Plus). Seguro obligatorio 0,25%/mes; sin penalidad por cancelación anticipada; 100% digital',
     rating: null,
     reviewsNote: 'Proceso 100% digital y retiro inmediato en RedPagos; tasas altas reconocidas',
     reviewSources: [
@@ -379,7 +379,7 @@ export const LENDERS: Lender[] = [
     online: true,
     website: 'https://www.republicamicrofinanzas.com.uy',
     source: 'https://crediuruguay.uy/al-consumo/jovenes-republica/',
-    note: "Subsidiaria 100% del BROU; especializada en microempresas y familias de bajos ingresos. Línea para jóvenes 'MiCrédito' $3.500–$18.000 en 6–18 cuotas. TEA no publicada en el sitio; supervisada por BCU. Tel. 0800 6040",
+    note: "Subsidiaria 100% del BROU; especializada en microempresas y familias de bajos ingresos. Línea para jóvenes 'MiCrédito' $ 3.500–$ 18.000 en 6–18 cuotas. TEA no publicada en el sitio; supervisada por BCU. Tel. 0800 6040",
     rating: null,
     reviewsNote:
       'Sin reseñas de clientes en plataformas públicas; reputación institucional sólida por respaldo del BROU',
@@ -436,7 +436,7 @@ export const LENDERS: Lender[] = [
     online: true,
     website: 'https://verde.com.uy',
     source: 'https://verde.com.uy/conocenos_mas_transparentes.php',
-    note: "TEA compensatoria 28%–32,5% (vigente jun-2026); mora 39%–45,5%. Ex-FUCAC (rebranding 2022), la mayor cooperativa de ahorro y crédito del país (~290.000 socios). Incluye seguros de vida, desempleo y hospitalización. Línea 'solo con cédula' $5.000–$30.000",
+    note: "TEA compensatoria 28%–32,5% (vigente jun-2026); mora 39%–45,5%. Ex-FUCAC (rebranding 2022), la mayor cooperativa de ahorro y crédito del país (~290.000 socios). Incluye seguros de vida, desempleo y hospitalización. Línea 'solo con cédula' $ 5.000–$ 30.000",
     rating: null,
     reviewsNote:
       'Citada como la cooperativa más grande y confiable de Uruguay; reputación informal positiva; sin rating agregado público',
@@ -487,7 +487,7 @@ export const LENDERS: Lender[] = [
     maxAmount: 400000,
     maxTermMonths: 48,
     requirements: [
-      'Ser socio (cuota social inicial ~$500)',
+      'Ser socio (cuota social inicial ~$ 500)',
       'Cédula vigente',
       'Comprobante de domicilio',
       'Dos últimos recibos de ingresos',
@@ -496,7 +496,7 @@ export const LENDERS: Lender[] = [
     online: true,
     website: 'https://acac.com.uy',
     source: 'https://creditoonline.uy/prestamos-cooperativa-acac-uruguay',
-    note: "Con retención en nómina desde ~29% TEA; sin retención desde ~69% TEA. Fundada 1986, 250.000+ socios. Seguro de vida incluido; 'Préstamos Relámpago' desde $20.000; 6–48 cuotas. Sitio oficial devolvió 403; tasas de fuentes secundarias concordantes",
+    note: "Con retención en nómina desde ~29% TEA; sin retención desde ~69% TEA. Fundada 1986, 250.000+ socios. Seguro de vida incluido; 'Préstamos Relámpago' desde $ 20.000; 6–48 cuotas. Sitio oficial devolvió 403; tasas de fuentes secundarias concordantes",
     rating: null,
     reviewsNote:
       'Recomendada para empleados públicos y jubilados; presta en clearing; reportes anecdóticos de inconsistencias de coordinación',
@@ -521,7 +521,7 @@ export const LENDERS: Lender[] = [
     maxTermMonths: 84,
     requirements: [
       'Antigüedad laboral mínima 6 meses',
-      'Ingreso neto mínimo ~$18.000',
+      'Ingreso neto mínimo ~$ 18.000',
       'Categoría 1c en el sistema financiero',
       'Cédula vigente y recibos',
       'Afiliación como socio',
@@ -529,7 +529,7 @@ export const LENDERS: Lender[] = [
     online: true,
     website: 'https://www.fucerep.com.uy',
     source: 'https://credifama.com.uy/prestamos-fucerep-ventajas-y-como-solicitar/',
-    note: "TEA préstamo a plazo fijo 37,77%–40,32%; línea nómina (retención) ~25%. Fundada ~1972 por funcionarios del BROU. Máximo $1.000.000 / 84 cuotas; producto promocional '0% interés' (máx. $150.000, 36 cuotas). Sitio sin tasas públicas (cifras de Credifama)",
+    note: "TEA préstamo a plazo fijo 37,77%–40,32%; línea nómina (retención) ~25%. Fundada ~1972 por funcionarios del BROU. Máximo $ 1.000.000 / 84 cuotas; producto promocional '0% interés' (máx. $ 150.000, 36 cuotas). Sitio sin tasas públicas (cifras de Credifama)",
     rating: null,
     reviewsNote:
       'Nicho ligado a funcionarios del BROU; reputación sólida y confiable en prensa secundaria; sin rating agregado público',
@@ -562,7 +562,7 @@ export const LENDERS: Lender[] = [
     online: false,
     website: 'https://www.cofac.net',
     source: 'https://finanzas.com.uy/prestamos-cofac/',
-    note: 'TEA ~46% para crédito estándar hasta 12 meses; rango $5.000–$60.000, 6–15 cuotas. Cooperativa pequeña-media con fuerte misión social (interior, Durazno). Cancelación anticipada tras pagar 30% de las cuotas',
+    note: 'TEA ~46% para crédito estándar hasta 12 meses; rango $ 5.000–$ 60.000, 6–15 cuotas. Cooperativa pequeña-media con fuerte misión social (interior, Durazno). Cancelación anticipada tras pagar 30% de las cuotas',
     rating: null,
     reviewsNote:
       'Muy pocas reseñas públicas (5,0/5 con solo 2 votos en Opina — muestra no significativa); enfoque comunitario',
@@ -595,7 +595,7 @@ export const LENDERS: Lender[] = [
     online: true,
     website: 'https://www.prexcard.com/uy',
     source: 'https://www.prexcard.com/terminos_de_uso/prextamoPaigo.html',
-    note: "Crédito 'Prextamo' acreditado en la tarjeta prepaga Prex; 1–6 cuotas, $1.000–$50.000. TEA no publicada en T&C oficiales (solo comisión de concesión hasta 120 UI); fuentes terciarias citan 35–45% sin URL primaria → null",
+    note: "Crédito 'Prextamo' acreditado en la tarjeta prepaga Prex; 1–6 cuotas, $ 1.000–$ 50.000. TEA no publicada en T&C oficiales (solo comisión de concesión hasta 120 UI); fuentes terciarias citan 35–45% sin URL primaria → null",
     rating: 2.0,
     reviewsNote:
       "Trustpilot 2/5 ('Poor', 69 reseñas): quejas por bloqueo de cuentas y atención; App Store en cambio 4,8/5 (79K)",
@@ -622,12 +622,12 @@ export const LENDERS: Lender[] = [
       '21–85 años',
       'Cédula vigente',
       'Cobrar sueldo o BPS por Midinero ≥6 meses',
-      'Ingreso mensual mínimo $5.000',
+      'Ingreso mensual mínimo $ 5.000',
     ],
     online: true,
     website: 'https://www.midinero.com.uy',
     source: 'https://www.midinero.com.uy/prestamos/',
-    note: "Préstamo 'MidineroYa' exclusivo para quienes cobran su sueldo/BPS por Midinero. TEA no divulgada; seguro de vida 0,25% mensual. Findarin S.A. / red RedPagos. Hasta $250.000 / 36 cuotas",
+    note: "Préstamo 'MidineroYa' exclusivo para quienes cobran su sueldo/BPS por Midinero. TEA no divulgada; seguro de vida 0,25% mensual. Findarin S.A. / red RedPagos. Hasta $ 250.000 / 36 cuotas",
     rating: 4.8,
     reviewsNote:
       'App Store 4,8/5 (18K) pero reseñas recientes reportan comisiones ocultas y restricciones en retiros',
@@ -653,7 +653,7 @@ export const LENDERS: Lender[] = [
     requirements: [
       'Relación de dependencia o jubilado',
       'Mayor de 21 años',
-      'Ingreso líquido mínimo $10.000',
+      'Ingreso líquido mínimo $ 10.000',
       'Antigüedad laboral mínima 4 meses',
       'Aprobación crediticia',
     ],
@@ -688,7 +688,7 @@ export const LENDERS: Lender[] = [
     online: true,
     website: 'https://www.pagodespues.com.uy',
     source: 'https://www.pagodespues.com.uy/legales',
-    note: 'Ex-UinUin; compras en cuotas sin tarjeta + préstamos en efectivo. TEA 0%–127% según perfil (0% en órdenes promocionales). 3–32 cuotas; ejemplo App Store $16.000 en 12 cuotas. uinuin.com.uy redirige a pagodespues.com.uy',
+    note: 'Ex-UinUin; compras en cuotas sin tarjeta + préstamos en efectivo. TEA 0%–127% según perfil (0% en órdenes promocionales). 3–32 cuotas; ejemplo App Store $ 16.000 en 12 cuotas. uinuin.com.uy redirige a pagodespues.com.uy',
     rating: 4.8,
     reviewsNote:
       'App Store 4,8/5 (~4.000): útil y completa; minoría critica el recargo para los plazos largos',

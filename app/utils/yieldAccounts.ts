@@ -369,7 +369,7 @@ export const BENCHMARKS: readonly Benchmark[] = Object.freeze([
     ratePct: null,
     liquid: true,
     minUyu: 5000,
-    note: 'Es exactamente el mismo tipo de vehículo que hay detrás de Prex y Mercado Pago, pero contratado por tu cuenta. Pide mínimo y no vive dentro de la billetera; a cambio, la comisión suele estar publicada. BLZ Liquidez Pesos de Balanz: mínimo $5.000, comisión 1,4% IVA incluido, rescate diario T+0 si pedís antes de las 11:30.',
+    note: 'Es exactamente el mismo tipo de vehículo que hay detrás de Prex y Mercado Pago, pero contratado por tu cuenta. Pide mínimo y no vive dentro de la billetera; a cambio, la comisión suele estar publicada. BLZ Liquidez Pesos de Balanz: mínimo $ 5.000, comisión 1,4% IVA incluido, rescate diario T+0 si pedís antes de las 11:30.',
     source: {
       label: 'BLZ Liquidez Pesos — mínimo $5.000, comisión 1,4% (IVA incluido), rescate T+0',
       url: 'https://www.balanz.com.uy/fondo-liquidez-pesos',

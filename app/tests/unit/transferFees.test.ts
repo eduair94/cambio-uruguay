@@ -36,7 +36,7 @@ describe('transferFee', () => {
     expect(fee.namedFree).toBe(true)
   })
 
-  it('NO exonera Itaú hacia otra IEDE: cobra 0,85 % topeado en U$S 1', () => {
+  it('NO exonera Itaú hacia otra IEDE: cobra 0,85 % topeado en US$ 1', () => {
     const fee = transferFee({
       from: 'itau',
       to: 'mercadopago',
@@ -45,10 +45,10 @@ describe('transferFee', () => {
       usdRate: RATE,
     })
     expect(fee.namedFree).toBe(false)
-    expect(fee.amount).toBe(1) // 0,85 % de 5.000 = 42,5 -> tope U$S 1
+    expect(fee.amount).toBe(1) // 0,85 % de 5.000 = 42,5 -> tope US$ 1
   })
 
-  it('Itaú no cobra por debajo de U$S 100 ni de $ 4.000', () => {
+  it('Itaú no cobra por debajo de US$ 100 ni de $ 4.000', () => {
     expect(
       transferFee({ from: 'itau', to: 'brou', currency: 'USD', amount: 100, usdRate: RATE }).amount
     ).toBe(0)
@@ -123,7 +123,7 @@ describe('transferFee', () => {
   })
 
   it('BBVA mide un envío en dólares por su equivalente en pesos', () => {
-    // U$S 8.000 a $ 40 son $ 320.000: cae del lado caro aunque el número en
+    // US$ 8.000 a $ 40 son $ 320.000: cae del lado caro aunque el número en
     // dólares sea chico.
     const fee = transferFee({
       from: 'bbva',
@@ -163,7 +163,7 @@ describe('transferFee', () => {
     expect(grande.amount).toBe(Math.round(70 * TRANSFER_UI_VALUE))
   })
 
-  it('Santander cobra U$S 1,90 también cuando la transferencia va en pesos', () => {
+  it('Santander cobra US$ 1,90 también cuando la transferencia va en pesos', () => {
     const fee = transferFee({
       from: 'santander',
       to: 'itau',
@@ -176,7 +176,7 @@ describe('transferFee', () => {
     expect(fee.uyu).toBeCloseTo(76, 5)
   })
 
-  it('Santander salta a U$S 10 arriba de U$S 10.000', () => {
+  it('Santander salta a US$ 10 arriba de US$ 10.000', () => {
     expect(
       transferFee({ from: 'santander', to: 'itau', currency: 'USD', amount: 10_000, usdRate: RATE })
         .amount
@@ -270,7 +270,7 @@ describe('evaluateRoute', () => {
     expect(r.warnings.join(' ')).toMatch(/10\.000/)
   })
 
-  it('avisa que Scotiabank no habilita la instantánea arriba de U$S 500', () => {
+  it('avisa que Scotiabank no habilita la instantánea arriba de US$ 500', () => {
     const r = evaluateRoute({
       amountUsd: 1_000,
       home: 'scotiabank',
@@ -356,7 +356,7 @@ describe('el dataset', () => {
 })
 
 describe('topes', () => {
-  it('avisa que arriba de U$S 500 la ida Itaú → Prex no es instantánea', () => {
+  it('avisa que arriba de US$ 500 la ida Itaú → Prex no es instantánea', () => {
     const r = evaluateRoute({
       amountUsd: 1_000,
       home: 'itau',
@@ -365,11 +365,11 @@ describe('topes', () => {
       viaBuy: 40.99,
       returnLeg: true,
     })
-    expect(r.warnings.join(' ')).toMatch(/U\$S 500/)
+    expect(r.warnings.join(' ')).toMatch(/US\$ 500/)
     expect(r.warnings.join(' ')).toMatch(/siguiente día hábil/)
   })
 
-  it('no avisa de la instantánea con U$S 500 justos', () => {
+  it('no avisa de la instantánea con US$ 500 justos', () => {
     const r = evaluateRoute({
       amountUsd: 500,
       home: 'itau',
@@ -452,7 +452,7 @@ describe('topes con fuente', () => {
     expect(r.warnings.join(' ')).not.toMatch(/instantánea/)
   })
 
-  it('una carga a Prex menor a U$S 50 avisa que se cobra', () => {
+  it('una carga a Prex menor a US$ 50 avisa que se cobra', () => {
     const r = evaluateRoute({
       amountUsd: 45,
       home: 'itau',
@@ -461,10 +461,10 @@ describe('topes con fuente', () => {
       viaBuy: 40.99,
       returnLeg: false,
     })
-    expect(r.warnings.join(' ')).toMatch(/U\$S 50/)
+    expect(r.warnings.join(' ')).toMatch(/US\$ 50/)
   })
 
-  it('con U$S 50 justos no avisa de la carga chica', () => {
+  it('con US$ 50 justos no avisa de la carga chica', () => {
     const r = evaluateRoute({
       amountUsd: 50,
       home: 'itau',
@@ -473,6 +473,6 @@ describe('topes con fuente', () => {
       viaBuy: 40.99,
       returnLeg: false,
     })
-    expect(r.warnings.join(' ')).not.toMatch(/U\$S 50/)
+    expect(r.warnings.join(' ')).not.toMatch(/US\$ 50/)
   })
 })

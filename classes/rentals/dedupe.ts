@@ -14,7 +14,7 @@ import { isRetiredRentalKey, RETIRED_RENTAL_KEYS } from "./retiredKeys";
 import { flatten, slugify } from "./normalize";
 import { mergeGuarantees } from "./guarantees";
 import { aggregateFurnished, aggregateTerms } from "./textFacts";
-import { checkedRentalArea, rentalDescription, rentalOfferDetails } from "./details";
+import { checkedRentalArea, publicRentalTitle, rentalDescription, rentalOfferDetails } from "./details";
 import {
   conflictingUnitEvidence,
   exactRentalAddress,
@@ -331,6 +331,7 @@ export function buildRentalProperties(raw: RawRental[], context: DedupeContext):
   const candidates: Candidate[] = raw
     .map((listing) => ({
       ...listing,
+      title: publicRentalTitle(listing.title),
       // Captures can outlive parser fixes. Sanitize fresh detail again at this write boundary,
       // before it can become private matching evidence or public per-offer information.
       ...(listing.description ? { description: rentalDescription(listing.description) } : {}),

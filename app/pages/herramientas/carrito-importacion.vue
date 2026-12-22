@@ -264,6 +264,8 @@ const estimatedShipping = computed<number | null>(() => {
 })
 
 const shippingUsd = computed(() => {
+  // An empty cart ships nothing: the courier's base fee alone gave it a cost before any product.
+  if (!store.items.length) return 0
   if (typeof manualShipping.value === 'number' && manualShipping.value >= 0) {
     return manualShipping.value
   }

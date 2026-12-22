@@ -59,7 +59,7 @@ function readUrsecCertUyu(): number {
   if (!faq) {
     throw new Error(`phoneImport: no se encontró la ficha '${URSEC_FAQ_ID}' en aduanaFaq.ts`)
   }
-  const match = faq.answer.match(/costo de \$(\d+)/)
+  const match = faq.answer.match(/costo de \$ ?(\d+)/)
   if (!match) {
     throw new Error(
       `phoneImport: no se pudo leer el costo del certificado URSEC de la ficha '${URSEC_FAQ_ID}' (¿cambió el texto?)`

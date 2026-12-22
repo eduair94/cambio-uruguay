@@ -268,11 +268,11 @@ export interface AiPromptExample {
 export const AI_PROMPT_EXAMPLES: readonly AiPromptExample[] = Object.freeze([
   {
     vertical: 'alquileres',
-    text: 'Somos una pareja con un perro. Yo trabajo en el Centro tres días por semana y ella estudia en la Facultad de Ingeniería. Ganamos $110.000 entre los dos y queremos gastar como mucho $35.000 en vivienda con gastos comunes. Buscanos apartamentos de 1 o 2 dormitorios y explicame los mejores.',
+    text: 'Somos una pareja con un perro. Yo trabajo en el Centro tres días por semana y ella estudia en la Facultad de Ingeniería. Ganamos $ 110.000 entre los dos y queremos gastar como mucho $ 35.000 en vivienda con gastos comunes. Buscanos apartamentos de 1 o 2 dormitorios y explicame los mejores.',
   },
   {
     vertical: 'alquileres',
-    text: '¿Está caro este alquiler? 2 dormitorios, 60 m², Pocitos, piden $38.000 más $6.000 de gastos comunes.',
+    text: '¿Está caro este alquiler? 2 dormitorios, 60 m², Pocitos, piden $ 38.000 más $ 6.000 de gastos comunes.',
   },
   {
     vertical: 'alquileres',
@@ -300,7 +300,7 @@ export const AI_PROMPT_EXAMPLES: readonly AiPromptExample[] = Object.freeze([
   },
   {
     vertical: 'productos',
-    text: 'Busco un monopatín eléctrico nuevo de hasta $30.000. Compará los avisos por precio y marca, y dejame el enlace al buscador con esos filtros.',
+    text: 'Busco un monopatín eléctrico nuevo de hasta $ 30.000. Compará los avisos por precio y marca, y dejame el enlace al buscador con esos filtros.',
   },
   {
     vertical: 'productos',
@@ -312,7 +312,7 @@ export const AI_PROMPT_EXAMPLES: readonly AiPromptExample[] = Object.freeze([
   },
   {
     vertical: 'computadoras',
-    text: 'Tengo una notebook con 8 GB de RAM que anda lenta. ¿Me conviene ampliarla o comprar una usada por $15.000?',
+    text: 'Tengo una notebook con 8 GB de RAM que anda lenta. ¿Me conviene ampliarla o comprar una usada por $ 15.000?',
   },
   {
     vertical: 'sitio',

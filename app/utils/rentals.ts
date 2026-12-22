@@ -1070,9 +1070,9 @@ export function rentalPriceLabel(price: number, currency: RentalCurrency, usdUyu
   const pesos = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 0 })
   if (currency === 'USD') {
     const converted = usdUyu > 0 ? ` ($ ${pesos.format(Math.round(price * usdUyu))})` : ''
-    return `U$S ${pesos.format(Math.round(price))}${converted}`
+    return `US$ ${pesos.format(Math.round(price))}${converted}`
   }
-  const converted = usdUyu > 0 ? ` (U$S ${pesos.format(Math.round(price / usdUyu))})` : ''
+  const converted = usdUyu > 0 ? ` (US$ ${pesos.format(Math.round(price / usdUyu))})` : ''
   return `$ ${pesos.format(Math.round(price))}${converted}`
 }
 

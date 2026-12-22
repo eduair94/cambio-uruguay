@@ -1,6 +1,7 @@
 // Pure parsing for Mercado Libre used-car cards. Every rule was measured on the 2,279-card sample
 // of 2026-09-16 (see the spec): version-by-title agreed with ML's own facet 494 of 498 times, and
 // 47 cards carried placeholder km such as 111.111.
+import { plainDigits } from "../plainDigits";
 import type { CarCurrency, CarFuel, CarKmQuality, CarSellerType, CarTextFlag, CarTransmission } from "./types";
 
 export function fold(text: string): string {
@@ -260,25 +261,35 @@ export function titleFlags(title: string, price: number, currency: CarCurrency):
   return [...flags].sort();
 }
 
-/** Titles are seller prose: drop phone numbers, emails and links before anything is published. */
-export function cleanPublicText(text: string): string {
-  return String(text || "")
-    // Emails first: a bare-domain strip below would otherwise eat "b.com" out of "a@b.com" and
-    // leave the dangling "a@" behind.
-    .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, " ")
-    .replace(/https?:\/\/\S+/gi, " ")
-    .replace(/www\.\S+/gi, " ")
-    // Messaging and short links carry a phone or a redirect: "wa.me/59899123456", "bit.ly/x".
-    .replace(/\b(?:wa\.me|api\.whatsapp\.com|bit\.ly|t\.me|linktr\.ee|tinyurl\.com)\/?\S*/gi, " ")
-    // Bare domain tokens with an optional path ("autosdelsur.com.uy/oferta-123"). A letter is required
-    // before the dot so "1.6" or "111.111" never match, and "Full.Com" (a title idiom) is kept.
-    .replace(/\b(?!full\.)[a-z0-9-]*[a-z][a-z0-9-]*\.(?:com\.uy|com|uy|net|org)\b(?:\/\S*)?/gi, " ")
-    // Phones: "099 123 456", "099.123.456", "(099) 123-456", "+598 99 123 456".
+/** Phones as Uruguayan sellers write them, whatever the characters their digits are drawn with. */
+export function stripPhones(text: string): string {
+  return plainDigits(text)
+    // Mobiles: "099 123 456", "099.123.456", "(099) 123-456", "+598 99 123 456".
     .replace(/(?<!\d)(?:\(?\+?598\)?[\s.-]*)?\(?0?9\d\)?(?:[\s.-]?\d){6}(?!\d)/g, " ")
     // También en citas sin la etiqueta original, cubrir los fijos separados en grupos de dos.
     .replace(/(?<!\d)(?:\(?\+?598\)?[\s.-]*)?[24] ?\d{3}[ .-]\d{2}[ .-]\d{2}(?!\d)/g, " ")
     // Landlines ("2901 2345", "4732 1234"), but never a pair of years ("2019 2020").
-    .replace(/(?:\+?598[\s.-]?)?\b(?!(?:19|20)\d{2}[\s.-]?(?:19|20)\d{2}\b)[24]\d{3}[\s.-]?\d{4}\b/g, " ")
+    .replace(/(?:\+?598[\s.-]?)?\b(?!(?:19|20)\d{2}[\s.-]?(?:19|20)\d{2}\b)[24]\d{3}[\s.-]?\d{4}\b/g, " ");
+}
+
+/** E-mails and the messaging links that carry a phone or a redirect: "wa.me/59899123456", "bit.ly/x". */
+export function stripContactLinks(text: string): string {
+  return text
+    .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, " ")
+    .replace(/(?:https?:\/\/)?\b(?:wa\.me|api\.whatsapp\.com|bit\.ly|t\.me|linktr\.ee|tinyurl\.com)\/?\S*/gi, " ");
+}
+
+/** Titles are seller prose: drop phone numbers, emails and links before anything is published. */
+export function cleanPublicText(text: string): string {
+  // Emails first: a bare-domain strip below would otherwise eat "b.com" out of "a@b.com" and
+  // leave the dangling "a@" behind.
+  const linkless = stripContactLinks(String(text || ""))
+    .replace(/https?:\/\/\S+/gi, " ")
+    .replace(/www\.\S+/gi, " ")
+    // Bare domain tokens with an optional path ("autosdelsur.com.uy/oferta-123"). A letter is required
+    // before the dot so "1.6" or "111.111" never match, and "Full.Com" (a title idiom) is kept.
+    .replace(/\b(?!full\.)[a-z0-9-]*[a-z][a-z0-9-]*\.(?:com\.uy|com|uy|net|org)\b(?:\/\S*)?/gi, " ");
+  return stripPhones(linkless)
     .replace(/\s+/g, " ")
     // Close the gap a removed token leaves before punctuation, but never glue ".0" or ".1.8" to a word.
     .replace(/\s+([,.;:])(?=\s|$)/g, "$1")

@@ -1,4 +1,6 @@
 import * as cheerio from "cheerio";
+import { plainDigits } from "../plainDigits";
+import { publicTitle } from "../publicText";
 import { flatten, parseMoney } from "./normalize";
 import type { RentalOfferDetails } from "./types";
 
@@ -11,7 +13,7 @@ export function rentalDescription(value: unknown, limit = 8_000): string {
   $("a[href^='mailto:'],a[href^='tel:']").remove();
   $("br").replaceWith("\n");
   $("p,div,li,h1,h2,h3,h4,section").append("\n");
-  return $.root().text()
+  return plainDigits($.root().text())
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, "")
     .replace(/\b[A-Z0-9._%+-]+\s*@\s*[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "")
     .replace(/(?:https?:\/\/|www\.)[^\s<>]+/gi, "")
@@ -26,6 +28,11 @@ export function rentalDescription(value: unknown, limit = 8_000): string {
     .trim()
     .slice(0, Math.max(0, limit))
     .trim();
+}
+
+/** The advert's own title without the seller's phone; a title that was only a phone is unnamed. */
+export function publicRentalTitle(title: string): string {
+  return publicTitle(title) || (title ? "Aviso de alquiler" : "");
 }
 
 /**

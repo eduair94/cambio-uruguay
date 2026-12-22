@@ -15,7 +15,7 @@
     </h1>
     <p class="text-body-1 mb-4" style="max-width: 68ch">
       Conectá Claude, ChatGPT o tu editor a los datos de este sitio y pedile lo que necesitás con
-      tus palabras: «somos dos, trabajamos en el Centro, tenemos un perro y hasta $35.000». La IA
+      tus palabras: «somos dos, trabajamos en el Centro, tenemos un perro y hasta $ 35.000». La IA
       cruza tu presupuesto, tus ingresos, dónde trabaja o estudia cada uno y tus requisitos con las
       viviendas, los autos y los precios que relevamos cada día, y te devuelve una lista corta con
       los links a cada aviso.

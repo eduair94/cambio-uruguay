@@ -6,6 +6,7 @@
 // que valen sus piezas o sus iguales), así que también va después de la tabla.
 import { canonicalDepartment } from "../rentals/normalize";
 import { INFER_MAX_AMOUNT, readCurrency } from "../facebook/currency";
+import { publicTitle } from "../publicText";
 import { gpuModelSlug } from "./gpu";
 import { capBySeller, opportunityOf } from "./opportunity";
 import { cpuLacksGraphics, partIdentityOf, partsOf } from "./parts";
@@ -464,7 +465,7 @@ export function buildComputerCatalog(input: CatalogInput): ComputerCatalogRow[] 
       slug: raw.slug,
       source: raw.source,
       url: raw.url,
-      title: raw.title.slice(0, 200),
+      title: (raw.source === "facebook" ? publicTitle(raw.title) : raw.title).slice(0, 200),
       image: raw.image,
       kind,
       kindGroup: machine ? "computer" : "part",

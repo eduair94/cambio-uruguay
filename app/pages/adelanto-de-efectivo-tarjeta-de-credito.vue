@@ -24,7 +24,7 @@
           </span>
         </h1>
         <p class="hero-lead">
-          Buscaste la comisión en el tarifario y no estaba, o decía <strong>$0</strong>, y quedaste
+          Buscaste la comisión en el tarifario y no estaba, o decía <strong>$ 0</strong>, y quedaste
           tranquilo. El costo no está ahí. Está en que el adelanto tiene
           <strong>su propia tasa</strong> —más alta que la de una compra financiada—, en que
           <strong>no hay período sin intereses</strong>, y en que la tasa publicada
@@ -310,7 +310,7 @@
                 <div class="text-caption text-medium-emphasis">{{ row.kindLabel }}</div>
               </td>
               <td data-label="Comisión en Uruguay">
-                <span v-if="row.comisionLabel === '$0'" class="chip-good">$0</span>
+                <span v-if="row.comisionLabel === '$ 0'" class="chip-good">$ 0</span>
                 <span v-else-if="row.comisionLabel === 'no publicado'" class="text-medium-emphasis">
                   no publicado
                 </span>
@@ -1010,7 +1010,7 @@ const LAYERS = [
     icon: 'mdi-cash-remove',
     color: 'success',
     title: 'La comisión (la que mirás)',
-    body: 'En Uruguay suele ser <strong>cero</strong>: Itaú publica $0 por adelanto en el país y OCA cobra 0 en sucursales y cajeros. Por eso el tarifario “no dice nada”. Aparece cuando sacás fuera de tu red o en el exterior: BROU cobra U$S 1,75 + IVA + 0,33 %, OCA U$S 2,459 + IVA.',
+    body: 'En Uruguay suele ser <strong>cero</strong>: Itaú publica $ 0 por adelanto en el país y OCA cobra 0 en sucursales y cajeros. Por eso el tarifario “no dice nada”. Aparece cuando sacás fuera de tu red o en el exterior: BROU cobra US$ 1,75 + IVA + 0,33 %, OCA US$ 2,459 + IVA.',
   },
   {
     id: 'tasa',
@@ -1055,7 +1055,7 @@ const issuerRows = computed(() =>
       i.comisionUyuFija === null
         ? 'no publicado'
         : i.comisionUyuFija === 0 && i.comisionUyuPct === 0
-          ? '$0'
+          ? '$ 0'
           : `$\u00A0${fmtPesos(i.comisionUyuFija)}`,
     teaKind: i.teaKind,
     teaNota: i.teaNota,
@@ -1096,7 +1096,7 @@ const description =
 
 defineOgImageComponent('Cambio', {
   title: 'Adelanto de efectivo con tarjeta',
-  subtitle: 'La comisión es $0. La tasa corre desde el día 1.',
+  subtitle: 'La comisión es $ 0. La tasa corre desde el día 1.',
   tag: 'TASAS + CALCULADORA',
 })
 
