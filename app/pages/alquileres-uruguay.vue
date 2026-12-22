@@ -263,8 +263,9 @@ MOBILE: Results first; persistent filters open a right-side drawer with fixed ac
                  (ReferenceAddress): kept out of session recordings. -->
             <p>
               {{ t('straightLineFrom') }}
+              <!-- En el teléfono alcanza con «en línea recta»: la aclaración era un tercer renglón. -->
               <strong data-clarity-mask="true">{{ query.refLabel || t('chosenPoint') }}</strong
-              >{{ t('notStreetRoutes') }}
+              ><span class="d-none d-md-inline">{{ t('notStreetRoutes') }}</span>
             </p>
             <VBtn
               variant="text"
@@ -2167,6 +2168,11 @@ watch(
   align-items: center;
   gap: 8px;
   margin: 0 0 16px;
+}
+@media (max-width: 959px) {
+  .rentals-reference {
+    margin-bottom: 8px;
+  }
 }
 .rentals-reference p {
   flex: 0 1 auto;
