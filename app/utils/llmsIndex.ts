@@ -58,6 +58,8 @@ export const LLMS_DIRECTORIO_FRESHNESS: Readonly<Record<string, string>> = Objec
     'novedades cada hora y lectura completa de Facebook Marketplace y Mercado Libre una vez por día',
   // currency-repuestos: una corrida diaria de todas las fuentes.
   repuestos: 'una lectura por día de desarmadoras, casas de repuestos, Mercado Libre y Facebook',
+  // currency-desarmaderos: el 1 y el 15 de cada mes.
+  desarmaderos: 'fichas de Google Maps releídas cada quince días',
   // currency-cortacesped: una corrida diaria de todas las fuentes.
   cortacesped: 'una lectura completa de Mercado Libre, Facebook Marketplace y las tiendas por día',
   // Lista curada a mano (utils/solarDirectoryData.json); la página imprime la fecha de lectura.

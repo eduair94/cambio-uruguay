@@ -9,11 +9,13 @@ import {
   formatChangeDate,
   formatChangeMonth,
 } from '../../utils/siteChangelog'
+import { guides } from '../../utils/guides'
 
 const APP = join(__dirname, '..', '..')
 
-/** A route is real when its page file exists (static or `index.vue`). */
+/** A route is real when its page file exists (static or `index.vue`), or its guide is in the catalog. */
 const pageExists = (to: string) => {
+  if (to.startsWith('/guias/')) return guides.some(guide => to === `/guias/${guide.slug}`)
   const path = to.replace(/^\//, '')
   return (
     existsSync(join(APP, 'pages', `${path}.vue`)) ||

@@ -46,6 +46,20 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-22',
+    kind: 'nuevo',
+    title: 'Directorio de desarmaderos',
+    body: 'Desarmaderos y casas de autopartes de todo el país, por departamento, con dirección, reseñas de Google y teléfono. Para cuando la pieza que buscás no está publicada en ningún aviso.',
+    to: '/desarmaderos-de-autos-uruguay',
+  },
+  {
+    date: '2026-12-22',
+    kind: 'nuevo',
+    title: 'Guía para dar de baja un vehículo',
+    body: 'Qué pide y cuánto cobra cada intendencia, qué deudas hay que pagar antes y cómo evitar que te sigan llegando la patente y las multas de un auto que vendiste para repuestos.',
+    to: '/guias/dar-de-baja-un-vehiculo-uruguay',
+  },
+  {
+    date: '2026-12-22',
     kind: 'arreglo',
     title: 'Textos más legibles en todo el sitio',
     body: 'Corregimos letras con poco contraste, íconos que no aparecían y montos que se cortaban entre el signo $ y la cifra, en el tema claro y en el oscuro.',
