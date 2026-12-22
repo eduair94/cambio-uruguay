@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import CambioPando from "../classes/cambios/cambio_pando";
 import * as flaresolverr from "../classes/flaresolverr";
 import { ProxyFileService } from "../classes/ProxyFileService";
+import * as pushedPages from "../classes/pushedpages/store";
 
 // Trimmed from a real solved response (2026-08-13). The currency cell carries the
 // flag emoji plus the ISO code, and prices carry a "$ " prefix.
@@ -59,6 +60,7 @@ function stubAxiosInstance(html: string) {
 beforeEach(() => {
   vi.spyOn(console, "log").mockImplementation(() => undefined);
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  vi.spyOn(pushedPages, "loadPushedPage").mockResolvedValue(null);
 });
 
 afterEach(() => {
@@ -66,6 +68,18 @@ afterEach(() => {
 });
 
 describe("Cambio Pando", () => {
+  it("reads the page pushed from the home machine before trying the solver", async () => {
+    // Since 2026-12-21 Cloudflare refuses every datacentre node, solver included.
+    vi.spyOn(pushedPages, "loadPushedPage").mockResolvedValue(BOARD_HTML);
+    const solver = vi.spyOn(flaresolverr, "flaresolverrGet");
+
+    const rows = await new CambioPando("cambio_pando").get_data();
+
+    expect(pushedPages.loadPushedPage).toHaveBeenCalledWith("cambio_pando");
+    expect(rows.map((r) => r.code)).toEqual(["USD", "ARS", "BRL"]);
+    expect(solver).not.toHaveBeenCalled();
+  });
+
   it("parses the exchange board FlareSolverr returns", async () => {
     vi.spyOn(flaresolverr, "flaresolverrGet").mockResolvedValue(BOARD_HTML);
 
