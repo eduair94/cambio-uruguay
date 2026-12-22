@@ -1,6 +1,6 @@
 <template>
   <VContainer class="bps-cert-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">BPS</VChip>
       <h1 class="cu-page-title mb-4">Certificados del BPS: el común, el especial y cuánto duran</h1>
       <p class="lead mb-6">
@@ -22,7 +22,7 @@
     </header>
 
     <!-- Los dos certificados -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cuál es cuál</h2>
       <p class="section-intro mb-5">
         La diferencia no es de trámite, es de qué acredita cada uno: uno dice que estás al día, el
@@ -50,7 +50,7 @@
     </section>
 
     <!-- Los actos que exigen el especial -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         Los {{ BPS_SPECIAL_OPERATIONS.length }} actos que exigen el certificado especial
       </h2>
@@ -70,7 +70,7 @@
     </section>
 
     <!-- Los plazos -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Los plazos, en números</h2>
       <p class="section-intro mb-5">
         Cada uno sale de una página distinta del BPS o del portal de trámites; abajo están todas.
@@ -87,7 +87,7 @@
     </section>
 
     <!-- El costo -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Qué cuesta</h2>
       <VCard variant="flat" class="cost-card pa-5 pa-md-6">
         <p class="mb-3">
@@ -107,7 +107,7 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-5">Preguntas frecuentes</h2>
       <FaqPanels :items="BPS_CERTIFICATE_FAQ" />
     </section>

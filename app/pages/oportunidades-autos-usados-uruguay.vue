@@ -222,7 +222,7 @@
     </CarsSidebarLayout>
 
     <template v-if="summary?.total">
-      <section v-if="summary.budgets.length" id="por-presupuesto" class="mt-10">
+      <section v-if="summary.budgets.length" id="por-presupuesto" class="cu-gap-above">
         <h2 class="text-h5 mb-3">Oportunidades por presupuesto</h2>
         <p class="text-body-2 text-medium-emphasis mb-3">
           Sobre la lista entera del {{ formatCarDate(generatedAt) }}, sin filtros. Cada tope cuenta
@@ -257,7 +257,7 @@
         </VTable>
       </section>
 
-      <section v-if="summary.models.length" id="por-modelo" class="mt-10">
+      <section v-if="summary.models.length" id="por-modelo" class="cu-gap-above">
         <h2 class="text-h5 mb-3">Modelos con más oportunidades</h2>
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
@@ -293,7 +293,7 @@
       </section>
     </template>
 
-    <section v-if="data" id="metodo" class="mt-10">
+    <section v-if="data" id="metodo" class="cu-gap-above">
       <h2 class="text-h5 mb-3">Cómo se calcula</h2>
       <ul class="text-body-1 pl-5">
         <li>

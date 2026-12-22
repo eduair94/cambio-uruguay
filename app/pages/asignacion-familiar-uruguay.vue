@@ -1,6 +1,6 @@
 <template>
   <VContainer class="afam-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">BPS Y PRESTACIONES</VChip>
       <h1 class="cu-page-title mb-4">Asignación familiar en Uruguay: cuánto es y quién la cobra</h1>
       <p class="cu-lead mt-0 mb-6">
@@ -23,7 +23,7 @@
     </header>
 
     <!-- Comparación -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Las dos asignaciones, lado a lado</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La contributiva se genera por trabajar (o por haber trabajado); la del Plan de Equidad, por
@@ -50,7 +50,7 @@
     </section>
 
     <!-- Contributiva -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         Cuánto paga la contributiva, y hasta qué ingreso
       </h2>
@@ -102,7 +102,7 @@
     </section>
 
     <!-- La fórmula -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         Por qué en el Plan de Equidad cada hijo cobra menos que el anterior
       </h2>
@@ -169,7 +169,7 @@
     </section>
 
     <!-- Lo que no publicamos -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que esta página no te va a decir</h2>
       <VCard variant="flat" class="warn-card cu-surface pa-5 pa-md-6">
         <p class="callout-text mb-0">
@@ -188,13 +188,13 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="ASIGNACION_FAMILIAR_FAQ" />
     </section>
 
     <!-- Related -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/licencia-por-maternidad-y-paternidad-uruguay')">

@@ -721,7 +721,7 @@ useHead({
   opacity: 0.55;
 }
 .compare-section {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 .compare-section__title {
   letter-spacing: -0.01em;

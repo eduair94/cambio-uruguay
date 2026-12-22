@@ -1,6 +1,6 @@
 <template>
   <VContainer class="multa-no-votar py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">VOTO OBLIGATORIO</VChip>
       <h1 class="cu-page-title mb-4">
         Multa por no votar en Uruguay: cuánto es y qué trámites te traba
@@ -28,10 +28,10 @@
       </KeyNote>
     </header>
 
-    <RelatedInline class="mb-10" />
+    <RelatedInline class="cu-gap-below" />
 
     <!-- Cuánto es -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cuánto es, en UR</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La ley escribe la multa en <strong>unidades reajustables</strong>, no en pesos. Esta tabla
@@ -65,7 +65,7 @@
     </section>
 
     <!-- Los montos publicados -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que la Corte Electoral publicó en pesos</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Un monto por elección, el de la <strong>primera</strong> omisión y su duplicado. El de las
@@ -115,7 +115,7 @@
     </section>
 
     <!-- Los actos trabados -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         Los {{ VOTING_BLOCKED_ACTS.length }} actos que quedan trabados
       </h2>
@@ -159,7 +159,7 @@
     </section>
 
     <!-- Justificar -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Justificar, en vez de pagar</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El artículo 6 admite <strong>tres</strong> causas, y sólo tres, «siempre que se comprueben
@@ -194,7 +194,7 @@
     </section>
 
     <!-- Cómo se paga -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cómo se paga, y cómo se pide la devolución</h2>
       <p class="section-intro text-medium-emphasis mb-4">
         El artículo 8 manda pagar en las <strong>Juntas Electorales</strong> del departamento donde
@@ -233,7 +233,7 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="FAQ" />
     </section>

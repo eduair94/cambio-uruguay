@@ -780,7 +780,7 @@ useHead(() => ({
   max-width: 260px;
 }
 .hub-section {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 .hub-section h2 {
   margin: 0 0 12px;

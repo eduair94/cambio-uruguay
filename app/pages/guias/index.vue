@@ -413,7 +413,7 @@ useHead({
 
 /* Themes. */
 .gi-themes {
-  margin: 0 0 40px;
+  margin: 0 0 var(--cu-section-gap);
 }
 
 .gi-themes :deep(.v-slide-group__content) {
@@ -432,7 +432,7 @@ useHead({
 
 /* New and updated. */
 .gi-new {
-  margin: 0 0 40px;
+  margin: 0 0 var(--cu-section-gap);
 }
 
 .gi-h2 {

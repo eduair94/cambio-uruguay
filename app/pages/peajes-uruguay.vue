@@ -1,6 +1,6 @@
 <template>
   <VContainer class="tolls-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">PEAJES</VChip>
       <h1 class="cu-page-title mb-4">
         Peajes en Uruguay: cuánto sale cada uno y por qué el mismo paso tiene tres precios
@@ -25,7 +25,7 @@
     </header>
 
     <!-- El cuadro de tarifas -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Las tarifas por categoría</h2>
       <p class="section-intro mb-5">
         El cuadro del MTOP, fila por fila y en el orden de la fuente. Rigen desde la hora cero del
@@ -66,7 +66,7 @@
     </section>
 
     <!-- Calculadora -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cuánto te sale el viaje</h2>
       <p class="section-intro mb-5">
         Elegí la categoría, cuántos peajes cruza tu ruta y si es ida y vuelta. La cuenta es la
@@ -114,7 +114,7 @@
     </section>
 
     <!-- Los puestos -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         Los {{ TOLL_PLAZAS.length }} puestos que lista el MTOP
       </h2>
@@ -139,7 +139,7 @@
     </section>
 
     <!-- Quién no paga -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Quién no paga</h2>
       <p class="section-intro mb-5">
         Las exoneraciones generales valen en cualquier peaje del país y salen de los arts. 19 y 20
@@ -179,7 +179,7 @@
     </section>
 
     <!-- Bonificaciones -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Las bonificaciones</h2>
       <p class="section-intro mb-5">
         Todas exigen lo mismo: acogerse al pago anticipado, o sea tener cuenta de Telepeaje. Y no
@@ -222,7 +222,7 @@
     </section>
 
     <!-- Multas -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         Evadir sale {{ TOLL_FINE_MULTIPLIER }} veces caro
       </h2>
@@ -242,7 +242,7 @@
     </section>
 
     <!-- Cuándo cambia -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <KeyNote
         icon="mdi-calendar-clock"
         tone="warning"
@@ -261,7 +261,7 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="TOLL_FAQ" />
     </section>

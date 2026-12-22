@@ -283,11 +283,21 @@
   line-height: 1.3;
 }
 
+/* The gap between two sections of a page, on the section itself: below it, or above it when the page
+   spaces that way. One of the two per page, never both, and never `mb-10`/`mb-12`: those are 40 and
+   48px on a phone too (tests/unit/verticalRhythm.test.ts). */
+.cu-gap-above {
+  margin-top: var(--cu-section-gap);
+}
+.cu-gap-below {
+  margin-bottom: var(--cu-section-gap);
+}
+
 /* One block of the page's foot (the layout tail): where the data comes from, the topic, what to read
-   next. The hairline and the air above it are the same in all of them, whichever comes first. */
+   next. The hairline and the air under it are the same in all of them; the air above it is the gap
+   of the column (`.layout-tail`), whichever comes first. */
 .cu-tail-block {
   border-top: 1px solid var(--cu-panel-stroke);
-  margin-top: var(--cu-space-6);
   padding-top: var(--cu-space-5);
 }
 /* The line under its title. */

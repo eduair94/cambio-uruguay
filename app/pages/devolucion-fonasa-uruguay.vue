@@ -1,6 +1,6 @@
 <template>
   <VContainer class="fonasa-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">SALUD Y APORTES</VChip>
       <h1 class="cu-page-title mb-4">Devolución de FONASA: quién cobra, cuánto y cuándo</h1>
       <p class="cu-lead mt-0 mb-6">
@@ -60,7 +60,7 @@
     </header>
 
     <!-- La cuenta -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">La cuenta, en una línea</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         El artículo 3 de la Ley 18.731 manda comparar, al 31 de diciembre de cada año, tus aportes
@@ -96,7 +96,7 @@
     </section>
 
     <!-- Dónde y cómo se cobra en 2026 -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Dónde y cómo se cobra en 2026</h2>
       <p v-if="!chooseByPassed" class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Esto es lo único que depende de vos y lo único que puede demorarte el cobro: elegir dónde
@@ -140,7 +140,7 @@
     </section>
 
     <!-- Calculadora -->
-    <section id="calcular" class="mb-12">
+    <section id="calcular" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Calculá tu tope y tu excedente</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Con el CPE vigente del ejercicio {{ CPE_EXERCISE }} ({{ money(CPE_CURRENT.monthly) }} desde
@@ -249,7 +249,7 @@
     </section>
 
     <!-- Cómo se cobra -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Cómo se cobra, paso a paso</h2>
       <StepList>
         <StepListItem v-for="s in FONASA_STEPS" :key="s.n" :n="s.n" :title="s.title">
@@ -259,7 +259,7 @@
     </section>
 
     <!-- Cifras oficiales -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">El último ejercicio con cifras oficiales</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Los umbrales del ejercicio {{ latest.year + 1 }} todavía no están publicados. Cuando el BPS
@@ -296,7 +296,7 @@
     </section>
 
     <!-- El cambio de metodología -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         El cambio del CPE que se nota recién en {{ METHODOLOGY_FIRST_IMPACT_YEAR }}
       </h2>
@@ -319,7 +319,7 @@
     </section>
 
     <!-- Los dos ajustes de precios de salud de 2026: el CPE sale del mismo decreto que sube cuotas y tickets -->
-    <section class="mb-12" aria-labelledby="ajustes-2026">
+    <section class="cu-gap-below" aria-labelledby="ajustes-2026">
       <h2 id="ajustes-2026" class="text-h5 font-weight-bold mb-2">
         Cuotas, tickets y CPE: los dos ajustes de 2026
       </h2>
@@ -400,10 +400,10 @@
     </section>
 
     <!-- FAQ -->
-    <FaqSection :items="faqItems" heading="Preguntas frecuentes" expanded class="mb-12" />
+    <FaqSection :items="faqItems" heading="Preguntas frecuentes" expanded class="cu-gap-below" />
 
     <!-- Anticipo FONASA de servicios personales -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Anticipo FONASA para servicios personales</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         No confundir con la devolución: es un trámite mensual, no anual. Lo pagan los titulares de
@@ -427,7 +427,7 @@
     </section>
 
     <!-- Related -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/cambiar-de-mutualista-uruguay')">

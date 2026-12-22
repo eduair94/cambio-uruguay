@@ -619,7 +619,7 @@ useHead(() => ({
 
 /* ---- sections ---- */
 .page-section {
-  margin-top: 48px;
+  margin-top: var(--cu-section-gap);
 }
 .section-heading {
   letter-spacing: -0.01em;

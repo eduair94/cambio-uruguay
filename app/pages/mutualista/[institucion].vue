@@ -43,7 +43,7 @@ FORM: Ficha de tarifario, hereda el sistema visual de /tickets-mutualistas-urugu
       </div>
     </header>
 
-    <section class="mb-10" aria-labelledby="tarifario">
+    <section class="cu-gap-below" aria-labelledby="tarifario">
       <h2 id="tarifario" class="section-title mb-2">
         Los cinco conceptos, y dónde cae en cada uno
       </h2>
@@ -99,7 +99,7 @@ FORM: Ficha de tarifario, hereda el sistema visual de /tickets-mutualistas-urugu
       </VTable>
     </section>
 
-    <section class="mb-10" aria-labelledby="regimenes">
+    <section class="cu-gap-below" aria-labelledby="regimenes">
       <h2 id="regimenes" class="section-title mb-2">Qué publica cada régimen</h2>
       <p class="reading-width mb-5">
         El MSP imprime varias columnas por régimen y el encabezado de cada una es el único lugar
@@ -147,7 +147,7 @@ FORM: Ficha de tarifario, hereda el sistema visual de /tickets-mutualistas-urugu
       </div>
     </section>
 
-    <section class="mb-10" aria-labelledby="fuente">
+    <section class="cu-gap-below" aria-labelledby="fuente">
       <h2 id="fuente" class="section-title mb-2">De dónde sale cada cifra</h2>
       <p class="reading-width mb-4">
         De una sola fuente: la planilla de precios de tasas moderadoras de las IAMC que publica el
@@ -429,15 +429,12 @@ useHead({
   font-weight: 600;
 }
 .next-step {
-  margin-top: 48px;
+  margin-top: var(--cu-section-gap);
 }
 @media (max-width: 599px) {
   .value-note {
     max-width: none;
     margin-left: 0;
-  }
-  .next-step {
-    margin-top: 36px;
   }
 }
 </style>

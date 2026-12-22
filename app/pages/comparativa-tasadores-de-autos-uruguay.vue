@@ -103,7 +103,7 @@
       </p>
     </section>
 
-    <section id="metodo" class="mt-10">
+    <section id="metodo" class="cu-gap-above">
       <h2 class="text-h5 mb-2">Por qué no dan exactamente lo mismo</h2>
       <p class="text-body-1 mb-3">
         Lo que sigue del método de {{ VALUATION_REFERENCE.name }} es lo que publica en su
@@ -128,7 +128,7 @@
       </div>
     </section>
 
-    <section id="prueba" class="mt-10">
+    <section id="prueba" class="cu-gap-above">
       <h2 class="text-h5 mb-2">La prueba: los dos métodos sobre los mismos avisos</h2>
       <p class="text-body-1 mb-3">
         Doce ejemplos muestran, no prueban. Para saber qué método se acerca más tomamos los
@@ -209,7 +209,7 @@
       </ul>
     </section>
 
-    <section id="veredicto" class="mt-10">
+    <section id="veredicto" class="cu-gap-above">
       <h2 class="text-h5 mb-2">«Caro» no significa lo mismo en las dos</h2>
       <p class="text-body-1 mb-3">
         {{ VALUATION_REFERENCE.name }} llama justo a todo lo que cae en la mitad central de los
@@ -245,7 +245,7 @@
       </p>
     </section>
 
-    <section id="patente" class="mt-10">
+    <section id="patente" class="cu-gap-above">
       <h2 class="text-h5 mb-2">La patente: acá sí hay una diferencia de fondo</h2>
       <p class="text-body-1 mb-3">
         Las dos estiman la patente con el valor del auto en los avisos, porque el aforo oficial de
@@ -404,7 +404,7 @@
       </p>
     </section>
 
-    <section id="costos" class="mt-10">
+    <section id="costos" class="cu-gap-above">
       <h2 class="text-h5 mb-2">Cuánto cuesta tenerlo, renglón por renglón</h2>
       <p class="text-body-1 mb-3">
         El total mensual de las dos páginas no es comparable sin abrirlo: el suyo incluye un seguro
@@ -449,7 +449,7 @@
       </p>
     </section>
 
-    <section id="motos" class="mt-10">
+    <section id="motos" class="cu-gap-above">
       <h2 class="text-h5 mb-2">Motos: las dos trabajan con muy pocos avisos</h2>
       <p class="text-body-1 mb-3">
         De motos hay unas 1.200 publicadas, repartidas en cientos de modelos. En la página de cada
@@ -495,7 +495,7 @@
       </p>
     </section>
 
-    <section id="mejor" class="mt-10">
+    <section id="mejor" class="cu-gap-above">
       <h2 class="text-h5 mb-3">Qué hace mejor cada una</h2>
       <VRow>
         <VCol cols="12" md="6">
@@ -513,7 +513,7 @@
       </VRow>
     </section>
 
-    <section id="cambios" class="mt-10">
+    <section id="cambios" class="cu-gap-above">
       <h2 class="text-h5 mb-2">Qué cambiamos en la nuestra después de comparar</h2>
       <p class="text-body-1 mb-3">
         Comparar sirvió sobre todo para encontrar lo que hacíamos peor. Tres cosas ya están
@@ -538,7 +538,7 @@
       </ul>
     </section>
 
-    <section id="como" class="mt-10">
+    <section id="como" class="cu-gap-above">
       <h2 class="text-h5 mb-2">Cómo se hizo esta comparación</h2>
       <ul class="text-body-1 pl-5 mb-0">
         <li>
@@ -572,10 +572,9 @@
       :items="[...VALUATION_COMPARISON_FAQ]"
       heading="Preguntas frecuentes"
       :expanded="true"
-      class="mt-10"
     />
 
-    <section class="mt-10">
+    <section class="cu-gap-above">
       <h2 class="text-h6 mb-2">Probalas vos</h2>
       <ul class="text-body-1 pl-5 mb-0">
         <li v-for="tool in VALUATION_COMPARISON_TOOLS" :key="tool.to">

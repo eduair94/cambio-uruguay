@@ -65,7 +65,7 @@
     <RelatedInline class="mb-8" />
 
     <!-- Calculadora -->
-    <section id="calculadora" class="mb-10">
+    <section id="calculadora" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-3">Tu ruta, con las comisiones adentro</h2>
 
       <VCard variant="elevated" class="pa-4 pa-sm-6 mb-5">
@@ -246,7 +246,7 @@
     </section>
 
     <!-- Ranking de destinos -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         Desde {{ homeLabel }}, ¿a dónde conviene moverlo?
       </h2>
@@ -314,7 +314,7 @@
     </section>
 
     <!-- Tarifarios -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que cobra cada institución por transferir</h2>
       <p class="text-body-2 text-medium-emphasis mb-4" style="max-width: 72ch">
         Salida a otra institución, por canal digital, persona física. Cada fila es la del documento
@@ -370,7 +370,7 @@
     </section>
 
     <!-- Escalones -->
-    <section v-if="cliffs.length" class="mb-10">
+    <section v-if="cliffs.length" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Los escalones: un peso más y la comisión salta</h2>
       <p class="text-body-2 text-medium-emphasis mb-4" style="max-width: 72ch">
         Ninguna de estas tarifas es continua. En estos cortes, transferir un peso de más cambia de
@@ -392,7 +392,7 @@
     </section>
 
     <!-- Otros pro-tips -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Las otras exoneraciones que ya están escritas</h2>
       <p class="text-body-2 text-medium-emphasis mb-4" style="max-width: 72ch">
         Buscando el costo de la ruta aparecieron varias más, en los mismos documentos. Ninguna es un
@@ -414,7 +414,7 @@
     </section>
 
     <!-- Lo que no se puede decir -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-3">Lo que esta página no puede decirte</h2>
       <VCard variant="tonal" color="warning" class="pa-4 pa-md-5">
         <ul class="honest-list mb-0">

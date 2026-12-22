@@ -1,6 +1,6 @@
 <template>
   <VContainer class="bills-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">SERVICIOS DEL HOGAR</VChip>
       <h1 class="cu-page-title mb-4">¿Por qué te vino tan cara la factura de UTE?</h1>
       <p class="cu-lead cu-ink-soft mb-6">
@@ -41,7 +41,7 @@
     </header>
 
     <!-- Comparator -->
-    <section id="comparador" class="mb-12">
+    <section id="comparador" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">¿Qué tarifa te conviene?</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Todos arrancan en Tarifa Residencial Simple: nadie está en doble o triple horario sin
@@ -188,7 +188,7 @@
     </section>
 
     <!-- Bill anatomy -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Tu factura, renglón por renglón</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Con los datos que pusiste arriba, en
@@ -237,7 +237,7 @@
     </section>
 
     <!-- Bands -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Las franjas horarias, sin vueltas</h2>
       <VRow>
         <VCol cols="12" md="4">
@@ -268,7 +268,7 @@
     </section>
 
     <!-- Levers -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que de verdad la baja</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Ordenado por plata ahorrada sobre esfuerzo. Cada una dice también cuándo
@@ -296,7 +296,7 @@
     </section>
 
     <!-- Discount -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">¿Te toca la bonificación del 40 %?</h2>
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
         Es para jubilados del BPS que cobran prima por edad y para becarios del Fondo de
@@ -315,7 +315,7 @@
     </section>
 
     <!-- Water -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         Y el agua: el mismo metro cúbico se paga dos veces, pero no en todos lados igual
       </h2>
@@ -408,7 +408,7 @@
 
     <!-- Plan Redondo: ventana de compras 1/9/2026–31/3/2027 — revisar y retirar o actualizar
          después del 31/3/2027. -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         Plan Redondo: $&nbsp;2.500 o $&nbsp;5.000 de descuento por un electrodoméstico eficiente
       </h2>
@@ -440,7 +440,7 @@
     </section>
 
     <!-- Power outage claims and compensation -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         Corte de luz: cómo reclamar y qué compensación hay
       </h2>
@@ -508,7 +508,7 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="BILLS_FAQ" />
     </section>

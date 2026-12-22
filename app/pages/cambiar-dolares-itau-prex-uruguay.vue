@@ -779,7 +779,7 @@ useHead(() => ({
 }
 
 .ip-section {
-  margin-top: 56px;
+  margin-top: var(--cu-section-gap);
 }
 .ip-h2 {
   font-size: 1.5rem;

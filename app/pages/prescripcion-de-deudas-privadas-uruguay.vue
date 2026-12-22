@@ -8,7 +8,7 @@
       ]"
     />
 
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">DEUDAS</VChip>
       <h1 class="cu-page-title mb-4">
         ¿Cuándo prescribe una deuda con un banco, una tarjeta o una financiera?
@@ -36,7 +36,7 @@
     </header>
 
     <!-- The six clocks -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Los plazos, de más corto a más largo</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         El plazo lo fija el TÍTULO, no el acreedor: la misma financiera puede tener tres años contra
@@ -73,7 +73,7 @@
     </section>
 
     <!-- Why two clocks: the one thing readers get wrong -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Por qué son dos plazos y no uno</h2>
       <VRow>
         <VCol cols="12" md="6">
@@ -102,7 +102,7 @@
     </section>
 
     <!-- What resets the clock -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Qué vuelve el contador a cero</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Interrumpir la prescripción significa que el plazo empieza de nuevo. Las dos causales son de
@@ -123,7 +123,7 @@
     </section>
 
     <!-- Dated law: why an undated summary is worthless here -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Estos artículos se reescribieron en 2020</h2>
       <VCard variant="flat" class="cu-panel trap-card pa-5 pa-md-6">
         <p class="mb-3">{{ REWRITTEN_IN_2020 }}</p>
@@ -134,7 +134,7 @@
     </section>
 
     <!-- Prescription is not the Clearing -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Prescribir no es salir del Clearing</h2>
       <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
         <p class="mb-3">
@@ -162,13 +162,13 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="PRIVATE_DEBT_FAQ" />
     </section>
 
     <!-- Related -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/saldar-deudas-uruguay')"> Negociar y saldar deudas </RowItem>

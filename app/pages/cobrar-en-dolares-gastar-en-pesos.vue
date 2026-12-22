@@ -1,6 +1,6 @@
 <template>
   <VContainer class="usd-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">DÓLAR</VChip>
       <h1 class="cu-page-title mb-4">
         Cobrás en dólares y gastás en pesos: ¿dejás que convierta el banco?
@@ -24,7 +24,7 @@
     </header>
 
     <!-- Measure -->
-    <section id="medir" class="mb-12">
+    <section id="medir" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Paso 1: medí tu tipo de cambio real</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Buscá en tu estado de cuenta en dólares una compra que hiciste en pesos. Con esos dos
@@ -98,7 +98,7 @@
     </section>
 
     <!-- Compare -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Paso 2: compará las tres rutas</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Sobre el mismo gasto mensual en pesos, cuántos dólares te consume cada camino.
@@ -202,7 +202,7 @@
     </section>
 
     <!-- IVA -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">El detalle que casi todos calculan mal</h2>
       <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6">
         <p class="mb-2">
@@ -221,7 +221,7 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="SPENDING_FAQ" />
     </section>

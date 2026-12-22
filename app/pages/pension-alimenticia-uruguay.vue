@@ -1,6 +1,6 @@
 <template>
   <VContainer class="support-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">FAMILIA Y DINERO</VChip>
       <h1 class="cu-page-title mb-4">Pensión alimenticia en Uruguay: cuánto es y cómo se fija</h1>
       <p class="cu-lead mt-0 mb-6">
@@ -24,10 +24,10 @@
       </KeyNote>
     </header>
 
-    <RelatedInline class="mb-10" />
+    <RelatedInline class="cu-gap-below" />
 
     <!-- El piso del art. 46 -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">El único número que la ley escribe</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Es reciente y casi nadie lo cita: lo agregó la Ley 20.212 de noviembre de 2023 al final del
@@ -55,7 +55,7 @@
     </section>
 
     <!-- Qué cubre -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Qué es «alimentos» para la ley</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La palabra engaña: suena a comida y el artículo 46 enumera siete conceptos. Sirve para
@@ -74,7 +74,7 @@
     </section>
 
     <!-- Quién la debe -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Quién la debe, y en qué orden</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El artículo 51 arma una escalera. Sólo se baja un escalón cuando el anterior es imposible o
@@ -107,7 +107,7 @@
     </section>
 
     <!-- Caracteres -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cinco reglas que sorprenden</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Las cuatro primeras salen de los artículos 52 y 53, y la última del 47. La cuarta es la que
@@ -138,7 +138,7 @@
     </section>
 
     <!-- Si no pagan -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Si no la pagan: las tres palancas de dinero</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Las tres son independientes y pueden correr a la vez. Ninguna se activa sola: las tres salen
@@ -166,7 +166,7 @@
     </section>
 
     <!-- Registro -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">El registro de deudores alimentarios morosos</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Es la palanca menos conocida y la más concreta en plata: la morosidad alimentaria se
@@ -207,7 +207,7 @@
     </section>
 
     <!-- Lo que no publicamos -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que esta página no publica, y por qué</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Tres datos que se buscan mucho y que acá no vas a encontrar. En una negociación real un
@@ -226,13 +226,13 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="CHILD_SUPPORT_FAQ" />
     </section>
 
     <!-- Related -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/embargo-de-sueldo-uruguay')"> Embargo de sueldo </RowItem>

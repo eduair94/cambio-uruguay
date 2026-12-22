@@ -2,7 +2,7 @@
 <template>
   <VContainer class="py-6 py-md-10">
     <VBreadcrumbs :items="breadcrumbs" class="px-0 mb-2" />
-    <PageHead :title="CAR_QUESTIONS_HUB.h1" align="start" class="mb-8">
+    <PageHead :title="CAR_QUESTIONS_HUB.h1" align="start" class="mb-6 mb-md-8">
       <template #share><ShareButtons corner :url="canonicalUrl" /></template>
       Lo que más se pregunta antes de comprar un usado en Uruguay, contestado con los avisos de hoy:
       cuántos cumplen, qué modelos son, cuánto piden y qué cambia si aflojás un requisito.
@@ -13,7 +13,7 @@
       </template>
     </PageHead>
 
-    <VAlert v-if="empty" type="info" variant="outlined" class="mb-10">
+    <VAlert v-if="empty" type="info" variant="outlined" class="cu-gap-below">
       Las respuestas se están actualizando. Mientras tanto podés buscar en el
       <NuxtLink :to="localePath(CARS_PATH)">directorio de autos usados</NuxtLink>.
     </VAlert>
@@ -32,7 +32,7 @@
       <CarsQuestionsLinks :links="data.compares" />
     </PageSection>
 
-    <PageNextSteps :links="CAR_QUESTIONS_HUB_NEXT" class="mb-10" />
+    <PageNextSteps :links="CAR_QUESTIONS_HUB_NEXT" class="cu-gap-below" />
     <AssistantCta topic="autos" />
   </VContainer>
 </template>

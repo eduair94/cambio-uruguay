@@ -1044,9 +1044,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.lead-desk {
-  padding-bottom: 48px;
-}
 .lead-desk__head {
   margin-bottom: 16px;
 }

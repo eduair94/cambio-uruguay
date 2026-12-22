@@ -1,6 +1,6 @@
 <template>
   <VContainer class="transfer-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">VEHÍCULOS</VChip>
       <h1 class="cu-page-title mb-4">¿Cuánto sale transferir un auto en Uruguay?</h1>
       <p class="cu-lead mt-0 mb-6">
@@ -24,7 +24,7 @@
     </header>
 
     <!-- El cuadro de aranceles -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que dice cada ficha</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El importe vigente es el mismo en todas; lo que cambia es lo que cada ficha alcanzó a
@@ -84,7 +84,7 @@
     </section>
 
     <!-- Los requisitos comparados -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Qué pide cada intendencia</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         «Sí» es lo que la ficha lista; «en algún caso» es lo que pide bajo condición; y un guion
@@ -117,7 +117,7 @@
     </section>
 
     <!-- Lo propio de cada ficha -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que pide una y no piden las otras</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Las sorpresas que cuestan un viaje de vuelta no están en la lista común: están acá.
@@ -143,7 +143,7 @@
     </section>
 
     <!-- Los que no tienen ficha -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         Los {{ CAR_TRANSFER_NO_FICHA.length }} departamentos sin ficha en el catálogo nacional
       </h2>
@@ -181,7 +181,7 @@
     </section>
 
     <!-- Lo que no publicamos -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que esta página no publica</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Preguntas que la gente hace y que contestaríamos de memoria. Las fuentes oficiales no las
@@ -198,13 +198,13 @@
     </section>
 
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="CAR_TRANSFER_FAQ" />
     </section>
 
     <!-- Seguí leyendo -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Antes de firmar</h2>
       <VRow density="compact">
         <VCol v-for="link in RELATED" :key="link.to" cols="12" sm="6" md="4">

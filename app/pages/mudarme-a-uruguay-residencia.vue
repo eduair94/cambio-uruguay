@@ -1,6 +1,6 @@
 <template>
   <VContainer class="residency-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">MUDARSE</VChip>
       <h1 class="cu-page-title mb-4">
         Mudarme a Uruguay: la residencia, sin los números inventados
@@ -19,7 +19,7 @@
     </header>
 
     <!-- Two kinds -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Legal y fiscal: dos organismos, dos efectos</h2>
       <VRow>
         <VCol v-for="k in RESIDENCY_KINDS" :key="k.id" cols="12" md="6">
@@ -48,7 +48,7 @@
     </section>
 
     <!-- Means of living -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">«¿Cuánto ingreso me piden?»</h2>
       <VCard variant="flat" class="highlight-card cu-panel pa-5 pa-md-6">
         <p class="text-h6 font-weight-bold mb-2">No hay una cifra.</p>
@@ -57,7 +57,7 @@
     </section>
 
     <!-- Paths -->
-    <section id="vias" class="mb-12">
+    <section id="vias" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Las tres vías</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Cuál te toca depende de tu nacionalidad. La vía MERCOSUR es sensiblemente más liviana: no
@@ -113,7 +113,7 @@
     </section>
 
     <!-- Cost + where -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Cuánto sale y dónde se hace</h2>
       <VRow>
         <VCol cols="12" md="5">
@@ -139,13 +139,13 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="RESIDENCY_FAQ" />
     </section>
 
     <!-- Related -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">¿Y me alcanza para vivir acá?</h2>
       <p class="text-medium-emphasis mb-3" style="max-width: 72ch">
         La otra mitad de la pregunta, con números en vez de impresiones.

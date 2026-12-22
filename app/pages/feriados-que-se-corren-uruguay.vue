@@ -1,6 +1,6 @@
 <template>
   <VContainer class="feriados-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">FERIADOS</VChip>
       <h1 class="cu-page-title mb-4">¿Qué feriados se corren al lunes en Uruguay?</h1>
       <p class="cu-lead mt-0 mb-6">
@@ -20,7 +20,7 @@
     </header>
 
     <!-- Los tres, año por año -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Los tres feriados móviles, año por año</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Estas fechas no las publica nadie: son la regla de arriba aplicada al calendario. Por eso
@@ -76,7 +76,7 @@
     </section>
 
     <!-- Los que nunca se corren -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Los feriados que nunca se corren</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El artículo 2 de la Ley 16.805 los deja fuera de la regla: «se continuarán observando en el
@@ -126,7 +126,7 @@
     </section>
 
     <!-- Qué significa para cambiar plata -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Y para cambiar plata, ¿qué cambia?</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Esto es lo que esta página <strong>no</strong> te puede decir: si abre tu casa de cambio.
@@ -154,7 +154,7 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="FERIADOS_FAQ" />
     </section>

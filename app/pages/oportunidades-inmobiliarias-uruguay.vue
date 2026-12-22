@@ -734,7 +734,6 @@ useHead(() => ({
 <style scoped>
 .opportunities {
   /* Sin tope propio: el ancho lo decide el marco del layout (`wide`, layouts/default.vue). */
-  padding-bottom: 56px;
 }
 .opportunities__header {
   margin: 16px 0 26px;
@@ -943,9 +942,9 @@ useHead(() => ({
 }
 .opportunities__method,
 .opportunities__coverage {
-  margin-top: 42px;
+  margin-top: var(--cu-block-gap);
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  padding-top: 24px;
+  padding-top: var(--cu-block-gap);
 }
 .opportunities__method p,
 .opportunities__coverage p,
@@ -1062,7 +1061,7 @@ useHead(() => ({
     /* The layout already contributes 12px; 16px more puts the content at x=28 like every other
        page under the section bar (FamiliaNav). With 4px the cards stood 12px wider than the bar on
        each side, the inconsistency a reader reported from a phone on 2026-11-11. */
-    padding: 4px 16px 56px;
+    padding: 4px 16px 0;
   }
   .opportunities__breadcrumbs {
     display: none;

@@ -33,8 +33,8 @@ describe('home spacing on a phone', () => {
   // 2026-11-30: one rhythm for every top-level block. 32 px a side with an 8vw ramp to 104 put
   // 208 px between two bands on a desktop, and the sections that brought Vuetify's own `py-*` or
   // sat in a `py-4` slot measured 46–112 px apart on a phone and 55–196 px on a desktop.
-  it('keeps one section rhythm: 48 px between sections on a phone, 80 on a desktop', () => {
-    expect(home).toMatch(/--section-pad: clamp\(24px, 3\.5vw, 40px\)/)
+  it('keeps one section rhythm: 40 px between sections on a phone, 48 on a desktop', () => {
+    expect(home).toMatch(/--section-pad: clamp\(20px, 2\.5vw, 24px\)/)
     expect(home).toMatch(
       /\.home-container > section:not\(\.hero-section\) \{\s*padding-block: var\(--section-pad\) !important;/
     )

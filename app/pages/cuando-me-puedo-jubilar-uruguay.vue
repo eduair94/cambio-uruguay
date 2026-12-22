@@ -1,6 +1,6 @@
 <template>
   <VContainer class="jubilacion-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">JUBILACIÓN</VChip>
       <h1 class="cu-page-title mb-4">¿Cuándo me puedo jubilar en Uruguay?</h1>
       <p class="lead mb-6">
@@ -29,7 +29,7 @@
     </header>
 
     <!-- La calculadora -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Tu año de nacimiento</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La respuesta que sigue supone <strong>30 años de trabajo computados</strong>, que es la
@@ -73,7 +73,7 @@
     </section>
 
     <!-- Nuevo sistema -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         Nacidos desde el 1/1/1973: el nuevo sistema previsional común
       </h2>
@@ -100,7 +100,7 @@
     </section>
 
     <!-- Menos de 30 años -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Si no llegás a 30 años de trabajo</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Cada año que esperás te descuenta dos años de trabajo exigidos. El BPS publica la misma
@@ -146,7 +146,7 @@
     </section>
 
     <!-- Régimen anterior -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Nacidos antes del 1/1/1973: el régimen anterior</h2>
       <p class="body-text mb-0">
         La causal común se configura a los
@@ -159,7 +159,7 @@
     </section>
 
     <!-- Anticipadas -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Las dos formas de jubilarte antes</h2>
 
       <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-2">Por extensa carrera laboral</h3>
@@ -203,7 +203,7 @@
     </section>
 
     <!-- Mínima y máxima -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cuánto es la mínima y cuál es el tope</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         La jubilación mínima general en 2026 es de {{ formatUYU(RETIREMENT_MIN_GENERAL_2026, 0) }}.
@@ -244,7 +244,7 @@
     </section>
 
     <!-- Incapacidad -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Si no podés seguir trabajando por salud</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Hay tres figuras del BPS: dos contributivas —según si la incapacidad es total o parcial—,
@@ -286,7 +286,7 @@
     </section>
 
     <!-- Mi jubilación estimada -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Mirá tu jubilación estimada</h2>
       <p class="body-text mb-3">
         El BPS tiene un servicio propio, "Mi jubilación estimada", que calcula el monto aproximado
@@ -317,7 +317,7 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="RETIREMENT_FAQ" />
     </section>

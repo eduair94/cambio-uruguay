@@ -180,7 +180,7 @@ Los avisos los escribe sync_solar.ts una vez por día (docs/app/PANELES_SOLARES.
       </template>
     </CarsSidebarLayout>
 
-    <section id="como-leer" class="mt-10" aria-labelledby="sol-eq-leer">
+    <section id="como-leer" class="cu-gap-above" aria-labelledby="sol-eq-leer">
       <h2 id="sol-eq-leer" class="cu-section-title mt-0 mb-3">Cómo leer un aviso</h2>
       <ul class="cu-list cu-measure sol-eq-list">
         <li>

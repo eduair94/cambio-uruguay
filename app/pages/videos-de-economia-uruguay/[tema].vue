@@ -38,7 +38,7 @@
     </header>
 
     <!-- Videos -->
-    <section v-if="topicVideos.length" class="mb-10">
+    <section v-if="topicVideos.length" class="cu-gap-below">
       <h2 class="section-heading mb-1">Los que más importan ahora</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Nuevos primero, y a igual fecha gana la fuente uruguaya. La fecha está en cada tarjeta. Se
@@ -56,7 +56,7 @@
       </div>
     </section>
 
-    <VAlert v-else type="info" variant="tonal" class="mb-10" icon="mdi-video-off-outline">
+    <VAlert v-else type="info" variant="tonal" class="cu-gap-below" icon="mdi-video-off-outline">
       <p class="mb-1 font-weight-bold">
         Ahora mismo no hay videos recientes sobre {{ topicInSentence(topic.label) }}
       </p>
@@ -76,7 +76,7 @@
 
     <!-- Which channels are behind this topic. Unique per topic and per lectura, and it is the
          attribution the list owes: quién publicó lo que estás viendo acá. -->
-    <section v-if="contributingChannels.length" class="mb-10">
+    <section v-if="contributingChannels.length" class="cu-gap-below">
       <h2 class="section-heading mb-3">Quién está publicando sobre esto</h2>
       <div class="channel-grid">
         <div v-for="channel in contributingChannels" :key="channel.id" class="channel">
@@ -105,7 +105,7 @@
 
     <!-- The site's own answer to the same question. This is what keeps a topic page from being a
          list of somebody else's videos and nothing more. -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="section-heading mb-1">Lo mismo, por escrito y con los números de hoy</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Un video queda fijo en el día que se grabó. Estas páginas del sitio se actualizan con los

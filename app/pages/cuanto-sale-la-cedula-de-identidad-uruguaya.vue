@@ -1,6 +1,6 @@
 <template>
   <VContainer class="idcard-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">CÉDULA</VChip>
       <h1 class="cu-page-title mb-4">¿Cuánto sale la cédula de identidad uruguaya?</h1>
       <p class="cu-lead mt-0 mb-6">
@@ -24,7 +24,7 @@
     </header>
 
     <!-- El cuadro -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Los tres precios</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Son tres y no cuatro: la primera vez no tiene modalidad urgente. Las seis fichas de primera
@@ -48,7 +48,7 @@
     </section>
 
     <!-- Perdida, rota, vencida -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">
         Perdida, rota o vencida: no es un trámite aparte
       </h2>
@@ -90,7 +90,7 @@
     </section>
 
     <!-- Exoneraciones -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Los dos casos en que sale $&nbsp;0</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Las dos exoneraciones están publicadas, y ninguna de las dos se pide en el mismo mostrador
@@ -120,7 +120,7 @@
     </section>
 
     <!-- Plazos -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cuánto se demora y quién puede ir</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Los plazos, tal como los publica la ficha de primera vez. Miden desde que hacés el trámite
@@ -146,7 +146,7 @@
     </section>
 
     <!-- Discrepancias -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Por qué en gub.uy podés ver otro número</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El importe está repetido en dieciséis fichas —diez de renovación y seis de primera vez, una
@@ -178,7 +178,7 @@
     </section>
 
     <!-- Lo que no publicamos -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Tres preguntas que acá no se contestan</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Y no por olvido: la fuente oficial no las contesta, y completarlas de memoria es cómo se
@@ -199,13 +199,13 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="ID_CARD_FAQ" />
     </section>
 
     <!-- Seguir -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Otros trámites y costos</h2>
       <div class="d-flex flex-wrap ga-2">
         <VChip

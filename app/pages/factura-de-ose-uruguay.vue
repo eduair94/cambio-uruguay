@@ -8,7 +8,7 @@ depende de vos.
 -->
 <template>
   <VContainer class="ose-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">HOGAR</VChip>
       <h1 class="cu-page-title mb-4">
         Factura de OSE: por qué el saneamiento te cobra el agua dos veces
@@ -48,7 +48,7 @@ depende de vos.
     </header>
 
     <!-- De qué está hecha -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">De qué está hecha la factura</h2>
       <p class="section-intro mb-5">
         Son cuatro conceptos, no dos: cada uno de los dos servicios tiene su cargo fijo y su cargo
@@ -78,7 +78,7 @@ depende de vos.
     </section>
 
     <!-- La regla que duplica -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">La regla que duplica</h2>
       <p class="section-intro mb-5">
         Es la línea que explica casi toda la sorpresa de una factura alta. El saneamiento no mide
@@ -99,7 +99,7 @@ depende de vos.
     </section>
 
     <!-- Por qué sube -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Por qué sube más que el agua que usaste</h2>
       <p class="section-intro mb-5">
         Porque hay dos efectos que se multiplican, y ninguno de los dos es proporcional al consumo.
@@ -123,7 +123,7 @@ depende de vos.
     </section>
 
     <!-- Aumento 2026 -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cuánto aumentó en 2026</h2>
       <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
         <div class="floor-grid">
@@ -150,7 +150,7 @@ depende de vos.
     </section>
 
     <!-- Lo que no publicamos -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que esta página no publica, y por qué</h2>
       <VCard variant="flat" class="warn-card cu-panel pa-5">
         <p class="card-title mb-2">La tabla de tramos del cargo variable de agua</p>
@@ -174,13 +174,13 @@ depende de vos.
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="faq" />
     </section>
 
     <!-- Las otras dos del hogar -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Las otras dos facturas del hogar</h2>
       <div class="rule-list">
         <VCard variant="flat" class="cu-panel pa-5">

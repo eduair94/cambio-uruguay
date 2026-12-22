@@ -1,6 +1,6 @@
 <template>
   <VContainer class="work-years-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">BPS · Jubilación</VChip>
       <h1 class="cu-page-title mb-4">
         Reconocer años trabajados antes de 1996: el plazo según tu fecha de nacimiento
@@ -27,7 +27,7 @@
     </header>
 
     <!-- El buscador por fecha de nacimiento -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Qué plazo te toca</h2>
       <p class="section-intro mb-5">
         Poné tu fecha de nacimiento y te decimos en qué franja del cuadro caés y qué día cierra. No
@@ -79,7 +79,7 @@
     </section>
 
     <!-- El cuadro completo -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">El cuadro del BPS, entero</h2>
       <p class="section-intro mb-5">
         Las cuatro franjas con su día de apertura y su día de cierre, como las publica el BPS. La
@@ -129,7 +129,7 @@
     </section>
 
     <!-- Lo que hay que llevar -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Qué se necesita y dónde se hace</h2>
       <p class="section-intro mb-5">
         El trámite es <strong>presencial</strong> y lo tiene que iniciar el titular o un apoderado
@@ -147,7 +147,7 @@
     </section>
 
     <!-- La trampa de la cita -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <KeyNote
         icon="mdi-calendar-check-outline"
         tone="success"
@@ -161,7 +161,7 @@
     </section>
 
     <!-- Lo que NO es este trámite -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Si lo que te falta es posterior a abril de 1996</h2>
       <VCard variant="flat" class="note-card pa-5 pa-md-6">
         <p class="mb-3">
@@ -182,13 +182,13 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-5">Preguntas frecuentes</h2>
       <FaqPanels :items="WORK_YEARS_FAQ" />
     </section>
 
     <!-- Seguir leyendo -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Seguir leyendo</h2>
       <VRow>
         <VCol v-for="link in RELATED" :key="link.to" cols="12" sm="6">

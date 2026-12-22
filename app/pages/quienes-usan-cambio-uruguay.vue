@@ -32,7 +32,7 @@
     </header>
 
     <!-- 1. Públicos, con su pie textual -->
-    <section class="mb-10" aria-labelledby="publicos-title">
+    <section class="cu-gap-below" aria-labelledby="publicos-title">
       <h2 id="publicos-title" class="text-h5 font-weight-bold mb-1">
         En sitios que se pueden visitar
       </h2>
@@ -66,7 +66,7 @@
     </section>
 
     <!-- 2. Integraciones sin nombre -->
-    <section class="mb-10" aria-labelledby="integraciones-title">
+    <section class="cu-gap-below" aria-labelledby="integraciones-title">
       <h2 id="integraciones-title" class="text-h5 font-weight-bold mb-1">
         Integraciones que no muestran su nombre
       </h2>
@@ -87,7 +87,7 @@
     </section>
 
     <!-- 3. El widget, en vivo -->
-    <section class="mb-10" aria-labelledby="widget-title">
+    <section class="cu-gap-below" aria-labelledby="widget-title">
       <h2 id="widget-title" class="text-h5 font-weight-bold mb-1">
         Las cotizaciones del día en tu sitio
       </h2>
@@ -127,7 +127,7 @@
     </section>
 
     <!-- 4. Catálogos -->
-    <section class="mb-10" aria-labelledby="catalogos-title">
+    <section class="cu-gap-below" aria-labelledby="catalogos-title">
       <h2 id="catalogos-title" class="text-h5 font-weight-bold mb-1">
         Catálogos que listan la API
       </h2>

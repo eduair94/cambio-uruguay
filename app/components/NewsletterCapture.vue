@@ -184,7 +184,6 @@ onBeforeUnmount(() => stopObserving?.())
 <style scoped>
 .nl-capture {
   container-type: inline-size;
-  margin: 2rem 0 0.5rem;
 }
 .nl-capture-card {
   position: relative;

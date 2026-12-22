@@ -411,7 +411,7 @@ useHead(() => ({
   margin-bottom: 24px;
 }
 .ah-block {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
   /* Las anclas de los atajos: que el encabezado fijo no tape el título. */
   scroll-margin-top: 84px;
 }

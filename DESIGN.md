@@ -446,6 +446,19 @@ The rule lives in `app/layouts/default.vue` next to `.container_custom` and is t
 `FamiliaNav.vue` applies after the family bar: when the bar renders it is the first child and owns
 the gap; when it does not, the layout does. `app/tests/unit/layoutTop.test.ts` reads the source.
 
+**The One Gap Rule.** The air between the blocks of a page is two values and one owner each.
+`--cu-section-gap` (32px on a phone, 40 from 960px) separates two sections: `.cu-gap-below` or
+`.cu-gap-above` in a template, the token in scoped CSS. `--cu-block-gap` (24 and 32) is the head to
+the page, each side of a hairline, and the distance between the blocks of the page's foot. Never
+both kinds in one gap, and never `mb-10` or `mb-12`, which are 40 and 48px on a phone too. The layout
+also owns the page's bottom: the root container's bottom padding and its last block's margin are
+zeroed, and `.layout-tail` is a grid whose gap is the only space between what it adds, so its blocks
+carry no vertical margin. Reserved ad height is not blank space and is never cut. Measured on
+2026-12-22 over 46 pages at 390px: 136 blank bands of 48px or more, nearly all of them two or three
+owners adding up (share row's padding + its margin + the ad's; page padding + last margin + the
+tail's 40). A fixed bottom bar carries `cu-bottom-bar`, and the footer, not the middle of the page,
+makes room for it. `app/tests/unit/verticalRhythm.test.ts` reads the source.
+
 **The Eyebrow Belongs To Its Title Rule.** The centred head that opens an index page — a chip, the
 `h1`, a lead — is one group, and on a phone it spends its height on content. Measured at 390px on
 `/contacto` (2026-11-30) the head took 250px for 147 of chip, title and lead: 39px separated the
@@ -832,6 +845,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A whole editorial page (frame, SEO, FAQ, sources) | `<ContentPage :page>`; recipe and its slots for your own components: `docs/app/PAGINAS_DE_CONTENIDO.md` | `contentPages.test.ts`        |
 | The SEO of a page with its own layout            | `usePageSeo()` (meta, canonical, card, JSON-LD)                             | `pageSeo.test.ts`             |
 | A titled section of a page                       | `<PageSection>` (title, intro, `#note`; it owns the space between blocks; `free` for a component with its own layout) | `contentPages.test.ts`        |
+| The gap between two sections of a page           | `.cu-gap-below` or `.cu-gap-above`; the token `--cu-section-gap` in CSS     | `verticalRhythm.test.ts`      |
 | What the reader must not miss                    | `<KeyNote>` (`label` or `title`; `tone`)                                    | `pageKit.test.ts`             |
 | Two to four figures in a row                     | `<StatRow>` of `<StatTile>`                                                 | —                             |
 | What a norm says, quoted                         | `<NormCard>`                                                                | —                             |

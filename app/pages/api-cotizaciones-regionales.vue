@@ -66,7 +66,7 @@
     </header>
 
     <!-- 1. El pedido -->
-    <section class="mb-10" aria-labelledby="pedido">
+    <section class="cu-gap-below" aria-labelledby="pedido">
       <h2 id="pedido" class="section-heading mb-3">El pedido, y qué no vas a leer acá</h2>
       <p class="text-body-1 mb-4">
         El mensaje llegó por correo desde casillas institucionales de UTEC. Publicamos
@@ -100,7 +100,7 @@
     </section>
 
     <!-- 2. Endpoints -->
-    <section class="mb-10" aria-labelledby="endpoints">
+    <section class="cu-gap-below" aria-labelledby="endpoints">
       <h2 id="endpoints" class="section-heading mb-1">Los ocho endpoints</h2>
       <p class="section-lead text-body-2 mb-4">
         Todos son <strong>GET</strong>, públicos, sin autenticación, sobre HTTPS y con CORS abierto.
@@ -154,7 +154,7 @@
     </section>
 
     <!-- 3. Ejemplo vivo -->
-    <section class="mb-10" aria-labelledby="ejemplo">
+    <section class="cu-gap-below" aria-labelledby="ejemplo">
       <h2 id="ejemplo" class="section-heading mb-1">Una respuesta de verdad, de hace un rato</h2>
       <p class="section-lead text-body-2 mb-4">
         Esto no es un ejemplo escrito a mano: es una cotización del tablero de este momento ({{
@@ -199,7 +199,7 @@
     </section>
 
     <!-- 4. Series -->
-    <section class="mb-10" aria-labelledby="series">
+    <section class="cu-gap-below" aria-labelledby="series">
       <h2 id="series" class="section-heading mb-1">Qué historia hay, y desde cuándo</h2>
       <p class="section-lead text-body-2 mb-4">
         Inventario en vivo de <code>GET /regional/series</code>. Las series largas son las que
@@ -236,7 +236,7 @@
     </section>
 
     <!-- 5. Fuentes -->
-    <section class="mb-10" aria-labelledby="fuentes">
+    <section class="cu-gap-below" aria-labelledby="fuentes">
       <h2 id="fuentes" class="section-heading mb-1">Las fuentes, y a quién citar</h2>
       <p class="section-lead text-body-2 mb-4">
         Salvo la fila de Uruguay, ningún dato es nuestro: somos un intermediario que normaliza. Si
@@ -263,7 +263,7 @@
     </section>
 
     <!-- 6. Límites -->
-    <section class="mb-10" aria-labelledby="limites">
+    <section class="cu-gap-below" aria-labelledby="limites">
       <h2 id="limites" class="section-heading mb-3">Límites, y qué NO garantiza</h2>
       <VRow>
         <VCol v-for="limit in LIMITS" :key="limit.title" cols="12" md="6">
@@ -279,7 +279,7 @@
     </section>
 
     <!-- 7. Ejemplos de uso -->
-    <section class="mb-10" aria-labelledby="usos">
+    <section class="cu-gap-below" aria-labelledby="usos">
       <h2 id="usos" class="section-heading mb-3">Tres llamadas para empezar</h2>
       <pre class="code-block"><code>{{ CURL_EXAMPLES }}</code></pre>
       <p class="text-body-2 mt-3 mb-0">
@@ -290,7 +290,7 @@
     </section>
 
     <!-- 8. FAQ -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <FaqSection :items="FAQ" heading="Preguntas frecuentes" :expanded="true" />
     </section>
 

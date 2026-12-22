@@ -43,7 +43,7 @@
     </nav>
 
     <!-- The three questions from the real-world case -->
-    <section class="mb-10" aria-label="Las tres dudas típicas">
+    <section class="cu-gap-below" aria-label="Las tres dudas típicas">
       <h2 class="section-heading cu-section-title mb-4">Las tres dudas, respondidas</h2>
       <VRow>
         <VCol v-for="card in answerCards" :key="card.q" cols="12" md="4">
@@ -61,7 +61,7 @@
     </section>
 
     <!-- What counts as an obsequio familiar -->
-    <section id="obsequio" class="mb-10">
+    <section id="obsequio" class="cu-gap-below">
       <h2 class="section-heading cu-section-title mb-3">Qué cuenta como “obsequio familiar”</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         No alcanza con decir “es un regalo”. Para que la exención del art. 3 se aplique, el envío
@@ -117,7 +117,7 @@
     </section>
 
     <!-- Accessories: are they a problem? -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="section-heading cu-section-title mb-3">
         Accesorios, llaveros, caravanas: ¿algún problema?
       </h2>
@@ -165,7 +165,7 @@
     </section>
 
     <!-- What blocks a parcel -->
-    <section id="que-no-mandar" class="mb-10">
+    <section id="que-no-mandar" class="cu-gap-below">
       <h2 class="section-heading cu-section-title mb-3">Lo que traba un paquete</h2>
       <p class="text-body-2 text-medium-emphasis mb-5">
         Esta es la parte que conviene leer <strong>antes</strong> de que lo despachen: casi todo lo
@@ -209,7 +209,7 @@
     </section>
 
     <!-- How the customs form must be filled -->
-    <section id="declaracion" class="mb-10">
+    <section id="declaracion" class="cu-gap-below">
       <h2 class="section-heading cu-section-title mb-3">
         Cómo tiene que venir declarado el paquete
       </h2>
@@ -237,7 +237,7 @@
     </section>
 
     <!-- Sender instructions, ready to send -->
-    <section id="remitente" class="mb-10">
+    <section id="remitente" class="cu-gap-below">
       <h2 class="section-heading cu-section-title mb-3">Pasale esto a quien te lo manda</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Todo lo anterior, en diez líneas y en el idioma de quien va al correo del otro país. Copialo
@@ -290,7 +290,7 @@
     </section>
 
     <!-- The letter -->
-    <section id="carta" class="mb-10">
+    <section id="carta" class="cu-gap-below">
       <h2 class="section-heading cu-section-title mb-3">
         La carta adentro del paquete: ¿es permitido?
       </h2>
@@ -311,7 +311,7 @@
     </section>
 
     <!-- How to declare a gift -->
-    <section id="tramite" class="mb-10">
+    <section id="tramite" class="cu-gap-below">
       <h2 class="section-heading cu-section-title mb-3">
         Cómo se declara un obsequio (paso a paso)
       </h2>
@@ -349,7 +349,7 @@
     </section>
 
     <!-- If it gets held -->
-    <section id="retenido" class="mb-10">
+    <section id="retenido" class="cu-gap-below">
       <h2 class="section-heading cu-section-title mb-3">Si igual te lo retienen</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         Retención no es decomiso: la mayoría se destraba presentando lo que falta. Lo que sí corre
@@ -411,7 +411,7 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section id="faq" class="mb-10">
+    <section id="faq" class="cu-gap-below">
       <h2 class="section-heading cu-section-title mb-3">Preguntas frecuentes</h2>
       <VCard variant="flat" class="panel faq pa-1 pa-sm-2">
         <VExpansionPanels variant="accordion" class="faq-panels">
@@ -437,7 +437,7 @@
     </section>
 
     <!-- Related -->
-    <section class="mb-10" aria-label="Guías relacionadas">
+    <section class="cu-gap-below" aria-label="Guías relacionadas">
       <h2 class="section-heading cu-section-title mb-4">Seguí según tu caso</h2>
       <VRow>
         <VCol v-for="link in relatedLinks" :key="link.to" cols="12" sm="6" lg="3">

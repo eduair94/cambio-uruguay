@@ -32,7 +32,7 @@
     </KeyNote>
 
     <!-- Quiénes -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-2">Quiénes son contribuyentes</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         El Texto Ordenado de la DGI, Título 13, artículo 2, nombra cuatro figuras. Con que se dé una
@@ -50,7 +50,7 @@
     </section>
 
     <!-- Cuánto -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-2">Cuánto es: la escala publicada</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         La base de cálculo es el <strong>valor imponible</strong> que fija la Dirección Nacional de
@@ -110,7 +110,7 @@
     </section>
 
     <!-- El piso, año por año -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-2">El piso, ejercicio por ejercicio</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         La pregunta que llega cuando la factura aparece sin haber comprado nada: el monto exonerado
@@ -141,7 +141,7 @@
     </section>
 
     <!-- Exoneraciones -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-2">Quiénes están exonerados</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         Además del piso por valor, el artículo 5 del Título 13 exonera por la condición del padrón o
@@ -160,7 +160,7 @@
     </section>
 
     <!-- Cómo se paga -->
-    <section class="mb-10">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-2">Cómo y dónde se paga</h2>
       <p class="section-intro text-medium-emphasis mb-3">
         Son {{ CUOTAS_ANUALES }} cuotas al año. La DGI expone la factura en su web durante los 20
@@ -198,7 +198,7 @@
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" expanded />
 
-    <PageSources :sources="IEP_SOURCES" class="mt-10">
+    <PageSources :sources="IEP_SOURCES" class="cu-gap-above">
       Todo lo de arriba sale de estas páginas, contrastadas el {{ verifiedAt }}. Ninguna cifra de
       esta página es una estimación propia.
     </PageSources>

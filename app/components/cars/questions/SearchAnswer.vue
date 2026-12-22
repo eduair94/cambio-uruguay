@@ -5,7 +5,7 @@
 -->
 <template>
   <div>
-    <StatRow v-if="summary.total" :stats="stats" class="mb-10" />
+    <StatRow v-if="summary.total" :stats="stats" class="cu-gap-below" />
 
     <PageSection
       v-if="summary.models.length"

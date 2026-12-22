@@ -33,7 +33,7 @@
     </VAlert>
 
     <template v-else>
-      <section class="mb-10">
+      <section class="cu-gap-below">
         <h2 class="text-h5 mb-3">El mercado en cuatro números</h2>
         <VRow>
           <VCol v-for="card in headline" :key="card.label" cols="6" md="3">
@@ -46,7 +46,7 @@
         </VRow>
       </section>
 
-      <section v-if="report.displacements.length" class="mb-10">
+      <section v-if="report.displacements.length" class="cu-gap-below">
         <h2 class="text-h5 mb-3">Cuántas motos hay en cada cilindrada</h2>
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
@@ -77,7 +77,7 @@
         </p>
       </section>
 
-      <section v-if="report.brands.length" class="mb-10">
+      <section v-if="report.brands.length" class="cu-gap-below">
         <h2 class="text-h5 mb-3">Qué marcas tienen más avisos</h2>
         <DataTableTools :headers="brandHeaders" noun="marcas" :items="topBrands">
           <template #item.share="{ item: brand }">
@@ -95,7 +95,7 @@
         </p>
       </section>
 
-      <section v-if="composition.length" class="mb-10">
+      <section v-if="composition.length" class="cu-gap-below">
         <h2 class="text-h5 mb-3">Qué se ofrece: tipo, motor y quién vende</h2>
         <VRow>
           <VCol v-for="block in composition" :key="block.title" cols="12" md="4">
@@ -110,7 +110,7 @@
         </VRow>
       </section>
 
-      <section v-if="depreciation.keeps.length" class="mb-10">
+      <section v-if="depreciation.keeps.length" class="cu-gap-below">
         <h2 class="text-h5 mb-3">Cuánto pierde por año cada modelo</h2>
         <p class="text-body-2 mb-3">
           Es la pendiente de la mediana de lo que se pide por el mismo modelo en cada año, no una
@@ -144,7 +144,7 @@
         </p>
       </section>
 
-      <section v-if="report.budgets.length" class="mb-10">
+      <section v-if="report.budgets.length" class="cu-gap-below">
         <h2 class="text-h5 mb-3">Qué compra cada presupuesto</h2>
         <VRow>
           <VCol v-for="budget in report.budgets" :key="budget.maxUsd" cols="12" sm="6" md="4">

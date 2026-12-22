@@ -76,7 +76,7 @@
       </VAlert>
 
       <!-- Latest -->
-      <section class="mb-10">
+      <section class="cu-gap-below">
         <h2 class="section-heading mb-1">Lo último</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
           Lo más nuevo, con los canales uruguayos primero: a igual fecha, gana la fuente de acá. La
@@ -88,7 +88,7 @@
       </section>
 
       <!-- Los videos del canal propio (utils/ownVideos.ts), cada uno con la página que resume. -->
-      <section v-if="ownVideos.length" class="mb-10" aria-labelledby="own-videos-heading">
+      <section v-if="ownVideos.length" class="cu-gap-below" aria-labelledby="own-videos-heading">
         <h2 id="own-videos-heading" class="section-heading mb-1">Los videos de Cambio Uruguay</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
           Videos cortos del sitio: una cifra verificada en su fuente oficial, en menos de un minuto.
@@ -116,7 +116,7 @@
       <VideosTiktokSection :videos="tiktokLatest" />
 
       <!-- Per topic -->
-      <section v-for="block in topicBlocks" :key="block.topic.slug" class="mb-10">
+      <section v-for="block in topicBlocks" :key="block.topic.slug" class="cu-gap-below">
         <div class="topic-head">
           <h2 class="section-heading">
             <VIcon size="small" class="mr-1">{{ block.topic.icon }}</VIcon>
@@ -142,7 +142,7 @@
       </section>
 
       <!-- Sources -->
-      <section class="mb-10">
+      <section class="cu-gap-below">
         <h2 class="section-heading mb-1">De dónde salen estos videos</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
           Estos son los canales que leemos, con el enlace a cada uno. La lista es nuestra y es
@@ -182,7 +182,7 @@
         </div>
       </section>
 
-      <section v-if="tiktokChannels.length" class="mb-10">
+      <section v-if="tiktokChannels.length" class="cu-gap-below">
         <h2 class="section-heading mb-1">Las cuentas de TikTok que leemos</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
           Leemos la página pública de cada cuenta uruguaya. De las generalistas (un diario, un
@@ -217,7 +217,7 @@
       </section>
 
       <!-- Method -->
-      <section class="mb-10">
+      <section class="cu-gap-below">
         <h2 class="section-heading mb-3">Cómo se arma esta página</h2>
         <div class="method">
           <StepList class="text-body-2">

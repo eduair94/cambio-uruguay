@@ -476,7 +476,7 @@ useHead(() => ({
   font-weight: 700;
 }
 .guide-section {
-  margin-top: 48px;
+  margin-top: var(--cu-section-gap);
   scroll-margin-top: 88px;
 }
 .section-intro {
@@ -686,9 +686,6 @@ useHead(() => ({
   }
   .budget-result {
     padding: 20px 16px;
-  }
-  .guide-section {
-    margin-top: 40px;
   }
   .source-links a {
     min-height: 44px;

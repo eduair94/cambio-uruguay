@@ -96,7 +96,7 @@
       </p>
 
       <!-- Tabla local por local -->
-      <section id="locales" class="mb-10">
+      <section id="locales" class="cu-gap-below">
         <h2 class="text-h5 font-weight-bold mb-2">Local por local</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
           Con la fecha que declaró cada local. Filtrá por departamento o buscá tu supermercado; las
@@ -346,7 +346,7 @@
       </section>
 
       <!-- Serie propia -->
-      <section v-if="series.length > 1" class="mb-10">
+      <section v-if="series.length > 1" class="cu-gap-below">
         <h2 class="text-h5 font-weight-bold mb-2">Cómo se movió</h2>
         <p class="text-body-2 text-medium-emphasis mb-4">
           La mediana del país, día por día. Esta serie no existe en la fuente oficial: su API
@@ -380,7 +380,7 @@
       </section>
 
       <!-- Del mismo grupo -->
-      <section v-if="sameGroup.length" class="mb-10">
+      <section v-if="sameGroup.length" class="cu-gap-below">
         <h2 class="text-h5 font-weight-bold mb-2">Otras marcas de {{ article.group }}</h2>
         <p v-if="perUnit" class="text-body-2 text-medium-emphasis mb-4">
           Ordenadas por precio por {{ perUnit.label }} a precio mediano, para comparar envases

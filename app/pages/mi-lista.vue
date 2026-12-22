@@ -569,7 +569,7 @@ useHead({
 }
 
 .wl-section + .wl-section {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 
 .wl-section-title {

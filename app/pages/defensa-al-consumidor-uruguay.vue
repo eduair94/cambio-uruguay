@@ -1,6 +1,6 @@
 <template>
   <VContainer class="def-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">CONSUMO</VChip>
       <h1 class="cu-page-title mb-4">Defensa del Consumidor: qué puede hacer por vos y qué no</h1>
       <p class="cu-lead cu-ink-soft mb-6">
@@ -24,7 +24,7 @@
     </header>
 
     <!-- Powers -->
-    <section id="puede" class="mb-12">
+    <section id="puede" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Lo que puede y lo que no</h2>
       <VRow>
         <VCol cols="12" md="6">
@@ -81,7 +81,7 @@
     </section>
 
     <!-- Levers -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Las dos palancas que casi nadie usa</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Están en la misma ley que todos citan y aparecen poco. Las dos actúan en el momento en que
@@ -100,7 +100,7 @@
     </section>
 
     <!-- In store -->
-    <section id="local" class="mb-12">
+    <section id="local" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Compraste en el local</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Acá está el malentendido más repetido: el arrepentimiento de cinco días es de la compra a
@@ -141,7 +141,7 @@
     </section>
 
     <!-- Abusive clauses -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">La letra chica que no vale</h2>
       <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6 mb-4">
         <p class="mb-0">{{ ABUSIVE_CLAUSE_RULE }}</p>
@@ -155,7 +155,7 @@
     </section>
 
     <!-- Steps -->
-    <section id="reclamo" class="mb-12">
+    <section id="reclamo" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Cómo se hace el reclamo</h2>
       <StepList class="mb-4">
         <StepListItem v-for="s in DEFENSE_STEPS" :key="s.n" :n="s.n" :title="s.title">
@@ -213,13 +213,13 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="DEFENSE_FAQ" />
     </section>
 
     <!-- Related -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/derechos-consumidor-compras-online')">

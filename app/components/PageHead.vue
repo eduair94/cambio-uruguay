@@ -64,7 +64,7 @@ withDefaults(
   display: flex;
   flex-direction: column;
   padding-block: 0;
-  margin-bottom: var(--cu-space-5);
+  margin-bottom: var(--cu-block-gap);
 }
 .page-head--center {
   align-items: center;
@@ -115,7 +115,6 @@ withDefaults(
 @media (min-width: 960px) {
   .page-head {
     padding-top: var(--cu-space-4);
-    margin-bottom: 32px;
   }
   .page-head__share {
     top: calc(var(--cu-space-4) - 8px);

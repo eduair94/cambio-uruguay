@@ -1,6 +1,6 @@
 <template>
   <VContainer class="presc-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">DEUDAS</VChip>
       <h1 class="cu-page-title mb-4">¿Prescriben las deudas con el Estado?</h1>
       <p class="cu-lead cu-ink-soft mb-6">
@@ -16,7 +16,7 @@
     </header>
 
     <!-- Three regimes -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Tres regímenes, no uno</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Antes de contar años, mirá de qué deuda estamos hablando. El plazo cambia por completo.
@@ -42,7 +42,7 @@
     </section>
 
     <!-- DGI -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Impuestos nacionales: el plazo del artículo 38</h2>
       <VRow class="mb-4">
         <VCol cols="12" md="6">
@@ -92,7 +92,7 @@
     </section>
 
     <!-- The trap -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">La confusión más cara: la patente</h2>
       <VCard variant="flat" class="cu-panel trap-card pa-5 pa-md-6">
         <p class="mb-3">{{ DEPARTMENTAL_EXCLUSION }}</p>
@@ -107,13 +107,13 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="faq" />
     </section>
 
     <!-- Related -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h6 font-weight-bold mb-3">Seguir por acá</h2>
       <RowList>
         <RowItem :to="localePath('/saldar-deudas-uruguay')"> Negociar y saldar deudas </RowItem>

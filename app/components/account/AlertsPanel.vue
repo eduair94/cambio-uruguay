@@ -446,7 +446,7 @@ watch(() => auth.user?.uid, checkPush)
 
 <style scoped>
 .account-alerts > section {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 .account-alerts h2 {
   margin: 0;

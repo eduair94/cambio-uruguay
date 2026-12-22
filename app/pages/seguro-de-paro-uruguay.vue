@@ -1,6 +1,6 @@
 <template>
   <VContainer class="paro-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">TRABAJO</VChip>
       <h1 class="cu-page-title mb-4">
         Seguro de paro: cuánto cobrás, cuántos meses y por qué baja
@@ -27,7 +27,7 @@
     </header>
 
     <!-- Calculator -->
-    <section id="calculadora" class="mb-12">
+    <section id="calculadora" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Calculá lo tuyo</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Se calcula sobre el promedio mensual de tus remuneraciones
@@ -168,7 +168,7 @@
     </section>
 
     <!-- Requirements -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Qué tenés que tener aportado</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         En industria y comercio se miran los <strong>12 meses anteriores</strong> a que se configure
@@ -190,7 +190,7 @@
     </section>
 
     <!-- Exit rules -->
-    <section id="como-terminaste" class="mb-12">
+    <section id="como-terminaste" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cómo terminó el vínculo</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Es lo primero que mira BPS y lo último que pregunta el trabajador. Lo que decide no es si te
@@ -236,7 +236,7 @@
     </section>
 
     <!-- Partial unemployment: suspension and reduced schedule -->
-    <section id="paro-parcial" class="mb-12">
+    <section id="paro-parcial" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Paro parcial: reducción de jornada o suspensión</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         BPS junta estas dos causales en una sola página y un solo trámite: te suspendieron —no
@@ -307,7 +307,7 @@
     </section>
 
     <!-- Coverage -->
-    <section id="a-quien-ampara" class="mb-12">
+    <section id="a-quien-ampara" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">A quién ampara</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         El caso base son los empleados de la actividad privada. Todo lo demás entra porque una norma
@@ -337,7 +337,7 @@
     </section>
 
     <!-- Termination -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Qué te corta el subsidio</h2>
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
         Es la parte que más sorpresas da, y la causa más común de que después BPS reclame que
@@ -352,7 +352,7 @@
     </section>
 
     <!-- Unipersonal -->
-    <section id="unipersonal" class="mb-12">
+    <section id="unipersonal" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">¿Y si abro una unipersonal mientras cobro?</h2>
       <p class="text-medium-emphasis mb-4" style="max-width: 72ch">
         Acá no vas a encontrar la respuesta que querés escuchar, porque
@@ -367,7 +367,7 @@
     </section>
 
     <!-- Procedure -->
-    <section id="tramite" class="mb-12">
+    <section id="tramite" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">El trámite</h2>
       <p class="text-medium-emphasis mb-5" style="max-width: 72ch">
         Lo arranca la empresa, así que el trabajador se entera de que no se ingresó cuando ya pasó
@@ -398,7 +398,7 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="UNEMPLOYMENT_FAQ" />
     </section>

@@ -1,6 +1,6 @@
 <template>
   <VContainer class="iass-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">JUBILACIONES</VChip>
       <h1 class="cu-page-title mb-4">IASS: cuánto te descuentan de la jubilación</h1>
       <p class="lead mb-6">
@@ -26,7 +26,7 @@
     </header>
 
     <!-- Calculadora -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Cuánto te retienen por mes</h2>
       <p class="section-intro mb-5">
         Poné la pasividad nominal del mes —lo que figura antes de los descuentos— y la cuenta se
@@ -115,7 +115,7 @@
     </section>
 
     <!-- La escala -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">La escala, al año y al mes</h2>
       <p class="section-intro mb-5">
         La misma escala en las dos unidades. La columna anual es la que publica el BPS; la mensual
@@ -163,7 +163,7 @@
     </section>
 
     <!-- Varios organismos -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Si cobrás de más de un organismo</h2>
       <p class="section-intro mb-5">
         Es el caso que casi no está explicado en ningún lado, y el que más sorpresas da en el ajuste
@@ -206,7 +206,7 @@
     </section>
 
     <!-- Lo que no publicamos -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Lo que esta página no te va a decir</h2>
       <p class="section-intro mb-5">
         Tres cosas que dependen de datos que la fuente oficial no publica. Preferimos mandarte al

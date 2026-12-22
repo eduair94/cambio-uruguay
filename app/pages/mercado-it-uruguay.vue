@@ -2,7 +2,7 @@
   <VContainer class="mercado-it py-6">
     <VBreadcrumbs :items="crumbs" class="px-0 pt-0" />
 
-    <header class="hero mb-10">
+    <header class="hero mb-6 mb-md-8">
       <div class="eyebrow">r/CharruaDevs · {{ corpusLine }}</div>
       <h1 class="cu-page-title mt-2 mb-3">¿Qué tan mal está el mercado IT en Uruguay?</h1>
       <p class="dek">
@@ -1492,7 +1492,7 @@ useHead(() => ({
   scroll-margin-top: 84px;
 }
 .block {
-  margin-top: 48px;
+  margin-top: var(--cu-section-gap);
 }
 .verdict {
   display: grid;

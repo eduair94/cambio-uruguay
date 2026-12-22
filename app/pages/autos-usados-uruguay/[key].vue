@@ -138,7 +138,13 @@
       <ListingSectionNav :items="sections" label="En esta ficha" class="car-page__nav" />
 
       <div class="car-page__sections">
-        <section id="precio" class="car-page__section" data-testid="car-price-section">
+        <!-- Sólo si hay algo que decir del precio: vacía, dejaba 80 px en blanco bajo el índice. -->
+        <section
+          v-if="hasPriceSection"
+          id="precio"
+          class="car-page__section"
+          data-testid="car-price-section"
+        >
           <CarsPriceInsight
             v-if="data.insight"
             :insight="data.insight"
@@ -644,13 +650,18 @@ const notices = computed(() => {
     })
   return out
 })
+const hasPriceSection = computed(() => {
+  const d = data.value
+  const value = car.value
+  return Boolean(d?.insight || d?.cohort || d?.priceHistory || value?.reference || value?.saleSpeed)
+})
 /** El índice fijo: sólo las secciones que esta ficha tiene. */
 const sections = computed(() => {
   const value = car.value
   const d = data.value
   if (!value || !d) return []
   return [
-    d.insight || d.cohort ? { href: '#precio', label: 'Precio' } : null,
+    hasPriceSection.value ? { href: '#precio', label: 'Precio' } : null,
     { href: '#antes-de-senar', label: 'Antes de señar' },
     d.insight?.costs ? { href: '#costos', label: 'Costos' } : null,
     value.safety || hasConsumption.value || value.dimensions
@@ -840,11 +851,11 @@ useHead(() => ({
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .car-page__nav {
-  margin-top: 32px;
+  margin-top: var(--cu-block-gap);
 }
 .car-page__section {
-  margin-top: 32px;
-  padding-top: 32px;
+  margin-top: var(--cu-block-gap);
+  padding-top: var(--cu-block-gap);
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   /* Debajo de la barra del sitio y del índice fijo. */
   scroll-margin-top: calc(var(--cu-anchor-offset) + 56px);
@@ -868,7 +879,7 @@ useHead(() => ({
   margin-block: 0;
 }
 .car-page__provenance {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 .car-page__reference {
   margin-top: 16px;
@@ -963,10 +974,6 @@ useHead(() => ({
   .car-page__media {
     position: sticky;
     top: 80px;
-  }
-  .car-page__section {
-    margin-top: 40px;
-    padding-top: 40px;
   }
   .car-specs {
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));

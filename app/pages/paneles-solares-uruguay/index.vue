@@ -491,7 +491,7 @@ useHead({
   font-size: 0.875rem;
 }
 .sol-block {
-  margin-block: 40px;
+  margin-block: var(--cu-section-gap);
   scroll-margin-top: 84px;
 }
 .sol-section-title {

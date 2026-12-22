@@ -526,7 +526,7 @@ useHead(() => ({
   margin: 0 0 12px;
 }
 .pc-section {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 .pc-section h2 {
   margin: 0 0 12px;

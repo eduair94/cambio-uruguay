@@ -25,6 +25,12 @@
   --cu-space-5: 24px;
   --cu-space-6: 40px;
 
+  /* Vertical rhythm of a page (DESIGN.md, "The One Gap Rule"). Between two sections nothing
+     separates but air: 32 on a phone, 40 on a desktop. On each side of a hairline, between the
+     head and the page, and between the blocks of the page's foot: 24 and 32. */
+  --cu-section-gap: 32px;
+  --cu-block-gap: 24px;
+
   /* Type ramp (DESIGN.md, Typography). */
   --cu-font-label: 0.75rem;
   --cu-font-meta: 0.8rem;
@@ -48,6 +54,13 @@
      blue that measured 3.2-4.1:1 (site-audit 2026-12-08, once the blue-to-green gradient that hid
      it from axe was gone). Here white is 8.6:1 and the 72 % grey 5.3:1. */
   --cu-band-fill: #0d47a1;
+}
+
+@media (min-width: 960px) {
+  :root {
+    --cu-section-gap: 40px;
+    --cu-block-gap: 32px;
+  }
 }
 
 /* Light is the first-visit and SSR default (utils/theme.ts, DEFAULT_THEME_MODE), so `:root`

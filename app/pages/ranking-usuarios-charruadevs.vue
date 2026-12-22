@@ -358,7 +358,7 @@ useSeoMeta({
   line-height: 1.3;
 }
 .block {
-  margin-bottom: 44px;
+  margin-bottom: var(--cu-section-gap);
 }
 .kicker {
   font-size: 0.75rem;

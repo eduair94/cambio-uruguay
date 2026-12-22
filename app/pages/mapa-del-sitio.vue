@@ -15,7 +15,7 @@
         v-for="section in sections"
         :id="sitemapSectionAnchor(section.id)"
         :key="section.id"
-        class="mb-10 sitemap-page__section"
+        class="cu-gap-below sitemap-page__section"
       >
         <h2 class="text-h6 font-weight-bold mb-4 d-flex align-center">
           <VIcon start color="primary">mdi-folder-outline</VIcon>

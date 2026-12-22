@@ -21,7 +21,7 @@
 -->
 <template>
   <VContainer class="im-claims-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">SERVICIOS DEL HOGAR</VChip>
       <h1 class="cu-page-title mb-4">
         Reclamos a la Intendencia de Montevideo por barrio: alumbrado, saneamiento y limpieza
@@ -49,7 +49,7 @@
       </VAlert>
     </header>
 
-    <section v-if="ranking" id="familias" class="mb-12">
+    <section v-if="ranking" id="familias" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Las tres familias, una por una</h2>
       <p class="text-medium-emphasis mb-6" style="max-width: 72ch">
         La tasa es <strong>reclamos cada 1.000 clientes de UTE</strong> del mismo barrio en la
@@ -59,7 +59,7 @@
         no son la misma cosa y no comparten público.
       </p>
 
-      <article v-for="family in ranking.families" :key="family.id" class="family mb-10">
+      <article v-for="family in ranking.families" :key="family.id" class="family cu-gap-below">
         <h3 class="text-h6 font-weight-bold mb-1">
           <VIcon :icon="family.icon" size="small" class="mr-1" />
           {{ family.label }}
@@ -115,7 +115,7 @@
       </article>
     </section>
 
-    <section id="como-se-mide" class="mb-12">
+    <section id="como-se-mide" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Cómo se cuenta, y qué no dice este número</h2>
       <VCard variant="flat" class="method-card pa-5 pa-md-6">
         <ul class="method-list mb-0">
@@ -164,7 +164,7 @@
       </VCard>
     </section>
 
-    <section id="como-reclamar" class="mb-12">
+    <section id="como-reclamar" class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Si tenés algo para reclamar</h2>
       <p class="mb-4" style="max-width: 72ch">
         Los reclamos de esta página entran por la Intendencia, que es la que atiende el alumbrado,

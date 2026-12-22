@@ -386,9 +386,9 @@
     <!-- La unidad intermedia, después del asesor y su resultado (lo que la persona vino a usar) y
          no arriba de las preguntas: la página daba 0,47 impresiones por vista (28 días al
          30/10/2026). FaqSection va con :ad="false": el tope sigue en dos. -->
-    <AdSlot placement="in-article" class="mt-10" />
+    <AdSlot placement="in-article" class="cu-gap-above" />
 
-    <section class="mt-10">
+    <section class="cu-gap-above">
       <h2 class="text-h5 mb-3">Antes de señar</h2>
       <StepList>
         <StepListItem
@@ -415,7 +415,7 @@
       </StepList>
     </section>
 
-    <section class="mt-10">
+    <section class="cu-gap-above">
       <h2 class="text-h5 mb-3">Cómo se calcula</h2>
       <ul class="text-body-1 pl-5">
         <li>

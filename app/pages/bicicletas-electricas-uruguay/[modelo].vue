@@ -573,7 +573,7 @@ useHead(() => {
   margin-top: 20px;
 }
 .modelo-section {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 .modelo-section h2 {
   margin: 0;

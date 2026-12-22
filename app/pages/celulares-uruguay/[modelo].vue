@@ -757,7 +757,7 @@ useHead(() => {
   opacity: 0.66;
 }
 .detail-section {
-  margin-top: 40px;
+  margin-top: var(--cu-section-gap);
 }
 .detail-section h2 {
   margin: 0;

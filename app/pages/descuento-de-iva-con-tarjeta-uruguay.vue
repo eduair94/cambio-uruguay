@@ -1,6 +1,6 @@
 <template>
   <VContainer class="iva-page py-8 py-md-12">
-    <header class="mb-10">
+    <header class="mb-6 mb-md-8">
       <VChip color="primary" variant="flat" size="small" class="mb-4">IVA Y MEDIOS DE PAGO</VChip>
       <h1 class="cu-page-title mb-4">
         ¿Cuánto IVA te descuentan por pagar con tarjeta en Uruguay?
@@ -28,7 +28,7 @@
     </header>
 
     <!-- Los dos regímenes -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Las dos rebajas, una al lado de la otra</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Normas distintas, alcances distintos y —lo que más confunde— medios de pago distintos. En
@@ -71,7 +71,7 @@
     </section>
 
     <!-- La cuenta -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Nueve puntos no son un 9 % de descuento</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Los puntos se descuentan de la <strong>tasa</strong>, no del precio que ves en la carta. Con
@@ -119,7 +119,7 @@
     </section>
 
     <!-- Qué mirar en el ticket -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Qué mirar en tu propio comprobante</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         El Ministerio de Economía y Finanzas señala un incumplimiento concreto y frecuente: que en
@@ -147,7 +147,7 @@
     </section>
 
     <!-- No residentes -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-2">Si sos turista y no residís en Uruguay</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Los nueve puntos generales también alcanzan a no residentes. No hay que confundirlos con el
@@ -180,7 +180,7 @@
          docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
     <AdSlot placement="in-article" class="mb-6" />
     <!-- FAQ -->
-    <section class="mb-12">
+    <section class="cu-gap-below">
       <h2 class="text-h5 font-weight-bold mb-4">Preguntas frecuentes</h2>
       <FaqPanels :items="IVA_TARJETA_FAQ" />
     </section>

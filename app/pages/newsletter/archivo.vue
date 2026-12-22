@@ -37,7 +37,7 @@
       </VBtn>
     </div>
 
-    <VCard variant="flat" class="cu-panel archive-page__cta pa-6 mt-10 text-center mx-auto">
+    <VCard variant="flat" class="cu-panel archive-page__cta pa-6 cu-gap-above text-center mx-auto">
       <h2 class="text-h6 font-weight-bold mb-2">{{ $t('newsletterArchive.ctaTitle') }}</h2>
       <p class="text-body-2 text-medium-emphasis mb-4">
         {{ $t('newsletterArchive.ctaSubtitle') }}

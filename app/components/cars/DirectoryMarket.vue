@@ -1,6 +1,6 @@
 <template>
   <div>
-    <section v-if="summary" class="mt-10">
+    <section v-if="summary" class="cu-gap-above">
       <h2 class="text-h5 mb-3">Cuánto sale un auto usado en Uruguay</h2>
       <p class="text-body-1 mb-4">
         {{ formatCarUsd(summary.price.median) }} es la mediana de lo que se pide por un auto usado.
@@ -102,7 +102,7 @@
       </template>
     </section>
 
-    <section v-if="browse" class="mt-10">
+    <section v-if="browse" class="cu-gap-above">
       <h2 class="text-h5 mb-3">Autos usados por departamento y por tipo</h2>
       <p class="text-body-2 mb-3">
         Cuántos<template v-if="total !== null"> de los {{ carsDirectoryCount(total) }}</template>
