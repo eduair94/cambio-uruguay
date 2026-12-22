@@ -409,9 +409,6 @@ async function confirm() {
 .ute-bill {
   padding: var(--cu-space-5);
 }
-.ute-bill__title {
-  scroll-margin-top: var(--cu-anchor-offset);
-}
 .ute-bill__title:focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: 4px;
