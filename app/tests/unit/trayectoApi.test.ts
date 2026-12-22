@@ -41,11 +41,14 @@ describe('servicio del trayecto', () => {
   })
 
   it('si BRouter falla usa OSRM, sin inventar las subidas y sin guardarlo', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const get = vi.fn().mockRejectedValue(new Error('down'))
     const osrm = vi.fn().mockResolvedValue(leg)
     const service = createTrayectoService(get, osrm)
     expect(await service.ruta(A, B)).toMatchObject({ ok: true, km: 6.5, subidas: null })
     expect(osrm.mock.calls[0]![0]).toBe('routed-bike')
+    expect(warn).toHaveBeenCalledOnce()
+    expect(String(warn.mock.calls[0])).not.toMatch(/-34|-56/)
     await service.ruta(A, B)
     expect(get).toHaveBeenCalledTimes(2)
   })

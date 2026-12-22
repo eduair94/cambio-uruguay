@@ -143,6 +143,8 @@ export function createTrayectoService(
       .then(brouterTrack)
       .catch(() => null)
     if (main) return main
+    // Que el respaldo tape a BRouter no puede ser mudo: sin él no hay subidas. Nunca los puntos.
+    console.warn('[movilidad.trayecto] BRouter sin ruta; se usa OSRM, sin altura')
     const leg = await osrm(
       'routed-bike',
       { lat: from.lat, lon: from.lng },
