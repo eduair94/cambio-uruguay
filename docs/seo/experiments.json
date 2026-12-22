@@ -5373,6 +5373,19 @@
         "entregar chapas del auto uruguay"
       ],
       "hypothesis": "La demanda medida es chica (10 a 20 busquedas por mes de baja de vehiculo) y la guia no se escribe por volumen: es el paso que falta entre vender un auto para repuestos y dejar de pagar su patente, y ninguna pagina junta lo que piden las intendencias con el Registro de Automotores. Exito a 28 dias: indexada y con impresiones en consultas de baja, y entradas desde el directorio de desarmaderos."
+    },
+    {
+      "id": "constancia-de-domicilio-guia-nueva",
+      "shippedOn": "2026-12-22",
+      "routes": ["/guias/constancia-de-domicilio-uruguay"],
+      "queries": [
+        "constancia de domicilio",
+        "constancia de domicilio uruguay",
+        "constancia de domicilio online",
+        "certificado de vecindad",
+        "constancia de domicilio policial"
+      ],
+      "hypothesis": "Guia nueva. El sitio nombraba la constancia de domicilio como requisito (cuentas, prestamos, transferencia de autos, monopatines) y en ninguna pagina decia como se saca. Los resultados de busqueda son fichas sueltas: la del Ministerio del Interior cuenta solo la via policial y la noticia de Agesic solo la digital. La guia junta, leido el 22/12/2026 en IMPO y gub.uy, las tres vias con costo, demora y vigencia (30 dias la digital, Decreto 172/024 art. 6), que hacer si las facturas no estan a tu nombre, y cuando un organismo no la puede exigir (Decretos 286/990 y 353/023). Recibe un enlace de contexto desde /guias/abrir-una-cuenta-bancaria-uruguay. Exito a 28 dias: indexada y con impresiones en primera pagina para las variantes con online, vecindad y policial."
     }
   ]
 }

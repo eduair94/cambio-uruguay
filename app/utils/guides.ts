@@ -41,6 +41,7 @@ import { cajaProfesionalesGuide } from './guideCajaProfesionales'
 import { bonosGlobalesGuide } from './guideBonosGlobales'
 import { periodoDePruebaGuide } from './guidePeriodoDePrueba'
 import { bajaVehiculoGuide } from './guideBajaVehiculo'
+import { constanciaDomicilioGuide } from './guideConstanciaDomicilio'
 import { lactanciaEnElTrabajoGuide } from './guideLactanciaEnElTrabajo'
 
 /** An optional comparison table rendered below a section's prose. */
@@ -1897,6 +1898,8 @@ export const guides: readonly Guide[] = [
   lactanciaEnElTrabajoGuide,
   // Dar de baja un vehículo (cinco intendencias, SUCIVE 2027, Ley 16.871 art. 24), 2026-12-22: datos en `utils/bajaVehiculo.ts`.
   bajaVehiculoGuide,
+  // Constancia de domicilio (Decretos 172/024 y 286/990, Agesic, MI), 2026-12-22: datos en `utils/constanciaDomicilio.ts`.
+  constanciaDomicilioGuide,
 ]
 
 /**
