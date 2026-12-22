@@ -36,6 +36,7 @@ import { viviendasJubiladosBpsGuide } from './guideViviendasJubiladosBps'
 import { despidoEmbarazoGuide } from './guideDespidoEmbarazo'
 import { fertilidadFnrGuide } from './guideFertilidadFnr'
 import { invertirEnUteGuide } from './guideInvertirEnUte'
+import { panelesSolaresGuide } from './guidePanelesSolares'
 import { cajaProfesionalesGuide } from './guideCajaProfesionales'
 import { bonosGlobalesGuide } from './guideBonosGlobales'
 import { periodoDePruebaGuide } from './guidePeriodoDePrueba'
@@ -1884,6 +1885,8 @@ export const guides: readonly Guide[] = [
   despidoEmbarazoGuide,
   // Obligaciones negociables de UTE para el parque solar de Fray Bentos, 2026-12-18: datos en `utils/uteObligaciones.ts`.
   invertirEnUteGuide,
+  // Cuándo convienen los paneles solares, 2026-12-22: los números salen de `utils/solarCalculator.ts`.
+  panelesSolaresGuide,
   // Fertilización in vitro financiada por el FNR (Ley 19.167, copagos 2026), 2026-12-19: datos en `utils/fertilidadFnr.ts`.
   fertilidadFnrGuide,
   // Aportes a la Caja de Profesionales (tasa 2027, escala, opciones), 2026-12-19: datos en `utils/cajaProfesionales.ts`.

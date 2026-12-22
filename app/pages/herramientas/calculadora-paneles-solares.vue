@@ -164,6 +164,14 @@
         </tbody>
       </VTable>
 
+      <p class="cu-measure cu-links">
+        Qué otros sistemas se venden, qué pasa si pagás en cuotas y qué pedir antes de firmar está
+        en la guía
+        <NuxtLink :to="localePath('/guias/conviene-poner-paneles-solares-uruguay')"
+          >cuándo convienen los paneles solares</NuxtLink
+        >.
+      </p>
+
       <h2>Lo que pide UTE</h2>
       <ul class="cu-measure">
         <li>
