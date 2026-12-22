@@ -579,7 +579,8 @@ un popup con un mapa: se marca la salida y la llegada (tocando, buscando o arras
   (buscador) y `MovilidadTrayectoMap.client.vue` (Leaflet). La cuenta, en `utils/trayecto.ts`.
 - **Servicios abiertos y gratuitos sobre OpenStreetMap**, pedido del dueño, salvo las esquinas. Ruta y altura, [BRouter](https://brouter.de) (perfil
   `trekking`); si no contesta, OSRM de FOSSGIS (`server/utils/osrmRoute.ts`, compartido con
-  `/api/transporte/ruta`), que no conoce la altura: las subidas quedan como estaban, no se estiman.
+  `/api/transporte/ruta`), que no conoce la altura: las subidas quedan como estaban, no se estiman. Un corte de
+  conexión con BRouter se reintenta una vez, y el registro (`BRouter sin ruta (<motivo>)`) dice por qué.
   Buscador, [Photon](https://photon.komoot.io) con `countrycode=UY`. Open-Meteo quedó afuera: su API
   gratuita es sólo para uso no comercial.
 - **Photon no resuelve esquinas** («Rivera y Soca» devuelve la ciudad de Soca). Desde el 22/12/2026 las
