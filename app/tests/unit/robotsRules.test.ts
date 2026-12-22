@@ -231,6 +231,21 @@ describe('robots.txt rules', () => {
     expect(open.filter(path => blocked(ai, path))).toEqual([])
   })
 
+  // Los repuestos con filtros (2026-12-21): cada marca enlaza una URL noindex por pieza.
+  it('close the car parts filters to AI crawlers, not the directory nor the brand pages', () => {
+    const [wildcard, ai, renderers] = groups()
+    const filtered = [
+      '/repuestos-de-autos-uruguay?pagina=2',
+      '/repuestos-de-autos-uruguay/fiat?pieza=capot',
+      '/pt/repuestos-de-autos-uruguay/fiat?modelo=fiat-uno%2Cfiat-palio&anio=2015',
+    ]
+    expect(filtered.filter(path => !blocked(ai, path))).toEqual([])
+    for (const group of [wildcard, renderers]) {
+      expect(filtered.filter(path => blocked(group, path))).toEqual([])
+    }
+    expect(filtered.map(path => path.split('?')[0]!).filter(path => blocked(ai, path))).toEqual([])
+  })
+
   // ClaudeBot (2026-12-21): ~6 pedidos por segundo sostenidos. La demora va en su propio grupo, con
   // las mismas reglas que el resto de los rastreadores de IA, y no alcanza a ningún otro.
   it('ask ClaudeBot alone for a crawl delay, under the same rules as the other AI crawlers', () => {

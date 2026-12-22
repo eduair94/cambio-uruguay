@@ -9,7 +9,8 @@
     data-testid="cr-piece-prices"
   >
     <template #item.label="{ item }">
-      <NuxtLink :to="localePath(item.to)" class="cu-link">{{ item.label }}</NuxtLink>
+      <!-- `nofollow`: son cientos de listas filtradas, todas `noindex` (nuxt.config.ts, robots). -->
+      <NuxtLink :to="localePath(item.to)" rel="nofollow" class="cu-link">{{ item.label }}</NuxtLink>
     </template>
     <template #item.usedMedian="{ item }">{{ money(item.usedMedian) }}</template>
     <template #item.newMedian="{ item }">{{ money(item.newMedian) }}</template>

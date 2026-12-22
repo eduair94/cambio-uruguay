@@ -103,6 +103,11 @@ const TRANSLATED_FILTERS_DISALLOW = [
   '/*/descuentos-con-tarjeta-uruguay?',
   '/*/cuanto-vale-mi-auto-uruguay?',
 ]
+// Los repuestos con filtros, también en español. La tabla de precios de cada marca enlaza cada pieza
+// (`/repuestos-de-autos-uruguay/fiat?pieza=capot`): 81 marcas × hasta 40 piezas de páginas `noindex`.
+// Access log del 2026-12-21, el día que se publicaron, 19 minutos: 1.240 pedidos, casi todos de
+// ClaudeBot y PerplexityBot. El directorio y las páginas de marca siguen abiertos.
+const PARTS_FILTERS_DISALLOW = ['/*repuestos-de-autos-uruguay*?']
 // The rules every crawler gets (the `*` group and the search-engine group below). /_nuxt/ serves
 // the public JS, CSS and fonts needed to render the site, so it is never here.
 const SITE_DISALLOW = [
@@ -158,6 +163,7 @@ const AI_CRAWLER_RULES = {
     '/api/property-contact/',
     ...TRANSLATED_ADVERTS_DISALLOW,
     ...TRANSLATED_FILTERS_DISALLOW,
+    ...PARTS_FILTERS_DISALLOW,
     ...API_DISALLOW,
   ],
 }
