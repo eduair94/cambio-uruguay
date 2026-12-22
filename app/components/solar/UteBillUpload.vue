@@ -385,8 +385,11 @@ function bandLabel(band: UteBillBand): string {
   return draft.tariff === 'doble' ? 'Fuera de punta' : 'En horas llano'
 }
 
-const historyLabel = (month: string) =>
-  new Date(`${month}-15T12:00:00Z`).toLocaleDateString('es-UY', { month: 'short', year: 'numeric' })
+function historyLabel(month: string): string {
+  const day = `${month}-01`
+  const timeZone = siteTimeZone(day)
+  return new Date(day).toLocaleDateString('es-UY', { month: 'short', year: 'numeric', timeZone })
+}
 
 async function confirm() {
   tried.value = true
