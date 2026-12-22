@@ -73,15 +73,13 @@ const localePath = useLocalePath()
   white-space: nowrap;
   transition:
     background 0.2s ease,
-    border-color 0.2s ease,
-    transform 0.2s ease;
+    border-color 0.2s ease;
 }
 
 .ecosystem-link:hover,
 .ecosystem-link:focus-visible {
   background: rgba(255, 255, 255, 0.12);
   border-color: rgba(255, 255, 255, 0.28);
-  transform: translateY(-2px);
 }
 
 .ecosystem-link:focus-visible {

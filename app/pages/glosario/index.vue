@@ -120,12 +120,7 @@ useHead({
 <style scoped>
 .term-card {
   text-decoration: none;
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-.term-card:hover {
-  transform: translateY(-3px);
+  transition: box-shadow 0.2s ease;
 }
 .term-desc {
   line-height: 1.55;

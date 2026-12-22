@@ -3172,11 +3172,6 @@ useSeoMeta({
   transition: all 0.2s ease;
 }
 
-.preset-chip:hover,
-.shortcut-chip:hover {
-  transform: translateY(-1px);
-}
-
 /* The most tapped targets of the page were 26 px (chips) and 28 px ("Copiar resultado") tall.
    Each gets a 44 px tall hit area from an out-of-flow, transparent `::before`, so the chip, the
    button and the rows keep their size.
@@ -3467,12 +3462,10 @@ useSeoMeta({
     background: var(--tint) !important;
     border: 1px solid var(--hairline);
     transition:
-      transform 0.2s cubic-bezier(0.2, 0, 0, 1),
       box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1),
       border-color 0.2s cubic-bezier(0.2, 0, 0, 1);
 
     &:hover {
-      transform: translateY(-3px);
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
     }
 
@@ -3691,14 +3684,12 @@ useSeoMeta({
   border-radius: var(--radius-md) !important;
   box-shadow: none !important;
   transition:
-    transform 0.2s cubic-bezier(0.2, 0, 0, 1),
     box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1),
     border-color 0.2s cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* Quiet Lift: interactive cards rise 3 px (DESIGN.md → Elevation). */
+/* Quiet Lift: the shadow answers the pointer, the card stays put (DESIGN.md → Elevation). */
 .house-card:hover {
-  transform: translateY(-3px);
   border-color: rgba(var(--v-theme-primary), 0.45);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35) !important;
 }
@@ -3870,21 +3861,19 @@ useSeoMeta({
 /* ---- Internal-link + feature cards ---- */
 /* Left-aligned records with the icon at text size in the link ink. They were centred tiles with
    a 48 px icon in five unrelated colors: the icon-tile grid DESIGN.md names as a substitute for
-   information. Tonal at rest; only the ones that are links lift. */
+   information. Tonal at rest; only the ones that are links answer the pointer. */
 .internal-link-card,
 .feature-card {
   background: var(--surface) !important;
   border: 1px solid var(--hairline);
   border-radius: var(--radius-md) !important;
   transition:
-    transform 0.2s cubic-bezier(0.2, 0, 0, 1),
     box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1),
     border-color 0.2s cubic-bezier(0.2, 0, 0, 1);
 }
 
 .internal-link-card:hover,
 .feature-card.cursor-pointer:hover {
-  transform: translateY(-3px);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
   border-color: rgba(var(--v-theme-primary), 0.45);
 }

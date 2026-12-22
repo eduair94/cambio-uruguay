@@ -15,8 +15,10 @@ import {
   htmlSegments,
   isCoreLocalesOnly,
   isEmbargoed,
+  isNoindexTranslation,
   isTranslatable,
   keepLeadingPunctuation,
+  noindexTags,
   normalizeText,
   scanHtml,
   segmentKey,
@@ -25,6 +27,7 @@ import {
   translateSegment,
 } from '../../utils/autoTranslate'
 import { LOCALE_CODES } from '../../utils/locales'
+import { ROBOTS_INDEXABLE } from '../../utils/robotsMeta'
 
 const APP = resolve(__dirname, '../..')
 // Keys are hashes of TEMPLATES (numbers already replaced by {n}), which is what the job stores.
@@ -251,6 +254,63 @@ describe('auto-translate: what a translated page may claim', () => {
     // Extra locales follow the same rule as before.
     expect(hreflangLocales('/mapa', none)).toContain('fr')
     expect(hreflangLocales('/guias/una', { translated: ['fr'], embargoed: false })).toEqual([])
+  })
+
+  // 2026-12-21: a canonical is a hint, and Google ignored it: it kept showing /ca/dolar/montevideo
+  // or /vi/fecha-de-cobro-bps-uruguay to people searching in Spanish from Uruguay.
+  it('keeps out of the index every translation whose canonical is the Spanish page', () => {
+    const translated = { translated: ['en', 'fr', 'pt'], embargoed: false }
+    const reserved = { translated: ['en', 'fr', 'pt'], embargoed: true }
+    const none = { translated: [], embargoed: false }
+    expect(isNoindexTranslation('fr', '/guias/una', translated)).toBe(true)
+    expect(isNoindexTranslation('en', '/guias/una', translated)).toBe(true)
+    expect(isNoindexTranslation('fr', '/dolar/montevideo', translated)).toBe(true)
+    // A row of the change log measures the Spanish URL, so its extra translations leave too;
+    // English keeps the head it had, as everywhere else on a reserved page.
+    expect(isNoindexTranslation('fr', '/guias/una', reserved)).toBe(true)
+    expect(isNoindexTranslation('en', '/guias/una', reserved)).toBe(false)
+    // Spanish, and the pages written in vue-i18n.
+    expect(isNoindexTranslation('es', '/guias/una', translated)).toBe(false)
+    expect(isNoindexTranslation('en', '/dolar/montevideo', translated)).toBe(false)
+    expect(isNoindexTranslation('en', '/', none)).toBe(false)
+    expect(isNoindexTranslation('fr', '/mapa', none)).toBe(false)
+    // Portuguese never: with the translation memory down its pages read as untranslated, and that
+    // must not take them out of the index.
+    expect(isNoindexTranslation('pt', '/guias/una', translated)).toBe(false)
+    expect(isNoindexTranslation('pt', '/guias/una', none)).toBe(false)
+  })
+
+  it('never offers in hreflang a URL that it keeps out of the index', () => {
+    const paths = ['/', '/guias/una', '/dolar/montevideo', '/mapa', '/avanzado', '/pizarra']
+    for (const path of paths) {
+      for (const embargoed of [false, true]) {
+        const state = { translated: [...AUTO_TRANSLATE_LOCALES], embargoed }
+        for (const locale of hreflangLocales(path, state)) {
+          expect(isNoindexTranslation(locale, path, state), `${locale} ${path}`).toBe(false)
+        }
+      }
+    }
+  })
+
+  it('says noindex without a canonical that contradicts it', () => {
+    const tags = [
+      { tag: 'title', textContent: 'Una', props: {} },
+      { tag: 'meta', props: { name: 'robots', content: ROBOTS_INDEXABLE } },
+      { tag: 'meta', props: { property: 'og:url', content: 'https://cambio-uruguay.com/una' } },
+      { tag: 'link', props: { rel: 'canonical', href: 'https://cambio-uruguay.com/una' } },
+      { tag: 'link', props: { rel: 'icon', href: '/favicon.ico' } },
+    ]
+    const out = noindexTags(tags)
+    expect(out.map(tag => tag.props.name ?? tag.props.property ?? tag.props.rel)).toEqual([
+      undefined,
+      'robots',
+      'og:url',
+      'icon',
+    ])
+    expect(out[1]!.props.content).toBe('noindex, follow')
+    // A page that already asked for something stricter keeps its word.
+    const strict = [{ tag: 'meta', props: { name: 'robots', content: 'noindex, nofollow' } }]
+    expect(noindexTags(strict)[0]!.props.content).toBe('noindex, nofollow')
   })
 
   it('sends an extra locale that does not have the page to the Spanish one, unrendered', () => {

@@ -348,12 +348,7 @@ useHead(() => ({
 
 .cross-link {
   text-decoration: none;
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-.cross-link:hover {
-  transform: translateY(-2px);
+  transition: box-shadow 0.2s ease;
 }
 
 .ai-briefing {
@@ -412,12 +407,7 @@ useHead(() => ({
 
 .news-card {
   text-decoration: none;
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-.news-card:hover {
-  transform: translateY(-3px);
+  transition: box-shadow 0.2s ease;
 }
 
 .news-title {

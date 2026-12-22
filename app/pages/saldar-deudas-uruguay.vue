@@ -653,12 +653,9 @@ useHead(() => ({
   display: block;
   border: 1px solid rgba(var(--v-border-color), 0.18);
   border-radius: 12px;
-  transition:
-    transform 0.15s ease,
-    border-color 0.15s ease;
+  transition: border-color 0.15s ease;
 }
 .cross-link:hover {
-  transform: translateY(-2px);
   border-color: rgb(var(--v-theme-primary));
 }
 @media (max-width: 599px) {

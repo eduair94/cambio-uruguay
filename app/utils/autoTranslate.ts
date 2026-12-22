@@ -614,6 +614,48 @@ export function canonicalTarget(
 }
 
 /**
+ * Whether `/<locale><path>` stays out of the index (`noindex, follow`): every translation whose
+ * canonical is the Spanish page. Readers keep it, in the language menu and translated as before.
+ *
+ * WHY (2026-12-21). `CANONICAL_TRANSLATION_LOCALES` left the canonical of these URLs on the Spanish
+ * page and their `robots` on `index, follow`. A canonical is a hint, and Google did not take it:
+ * three weeks later the translations were ~9 % of the site's Uruguayan impressions (4–5 % before),
+ * and for searches in Spanish it showed `/ca/dolar/montevideo` or `/vi/fecha-de-cobro-bps-uruguay`
+ * where it used to show the Spanish page. Thousands of machine-translated copies of one page are
+ * also what Google's spam policies call scaled content, and half the pages Googlebot rendered were
+ * these. `noindex` is a directive, not a hint.
+ *
+ * Portuguese is never in it, translated or not: it is the one locale people click from abroad, and
+ * a translation memory that does not answer reads as "not translated", which must not take its
+ * pages out of the index. Data: docs/seo/data/analisis-2026-12-21/ (gitignored).
+ */
+export function isNoindexTranslation(
+  locale: string,
+  path: string,
+  state: PageTranslationState
+): boolean {
+  if (CANONICAL_TRANSLATION_LOCALES.includes(locale)) return false
+  return canonicalTarget(locale, path, state) === 'spanish'
+}
+
+/**
+ * The head tags of a page that `isNoindexTranslation` keeps out of the index. The canonical goes
+ * away with it: `noindex` next to a canonical to another URL says both "this is the same page as
+ * that one" and "do not index it", and Google advises against sending the two together.
+ * The `robots` tag always exists: nuxt.config sets one for the whole site.
+ */
+export function noindexTags<T extends { tag: string; props: Record<string, unknown> }>(
+  tags: T[]
+): T[] {
+  for (const { tag, props } of tags) {
+    if (tag === 'meta' && props.name === 'robots' && !/noindex/i.test(String(props.content))) {
+      props.content = 'noindex, follow'
+    }
+  }
+  return tags.filter(({ tag, props }) => !(tag === 'link' && props.rel === 'canonical'))
+}
+
+/**
  * Where a page request in an extra locale goes INSTEAD of being rendered: the Spanish URL, when
  * the page is not announced in that locale (`canonicalTarget` would point there anyway). Null
  * means "render it".

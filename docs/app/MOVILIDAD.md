@@ -568,6 +568,39 @@ o la más potente. Si declara más de 25 km/h lo dice contra la norma de Montevi
 "ilegal". Si nadie cumple, nombra el requisito que más deja afuera. El botón lleva los mismos
 requisitos al directorio (`asesorQueryFicha`).
 
+### El trayecto en el mapa (21/12/2026)
+
+**Por qué.** El asesor pregunta kilómetros por día y subidas, y casi nadie los sabe de memoria. El
+botón «Calcular mi trayecto en el mapa» (arriba de los controles, en bicicletas y en monopatines) abre
+un popup con un mapa: se marca la salida y la llegada (tocando, buscando o arrastrando el marcador) y
+«Usar estos datos» completa los dos controles, que se siguen corrigiendo a mano.
+
+- `components/movilidad/MovilidadTrayecto.vue` (botón, popup y resumen), `MovilidadTrayectoLugar.vue`
+  (buscador) y `MovilidadTrayectoMap.client.vue` (Leaflet). La cuenta, en `utils/trayecto.ts`.
+- **Sólo servicios abiertos y gratuitos sobre OpenStreetMap**, pedido del dueño: por eso el buscador
+  no es el de alquileres, que usa Google. Ruta y altura, [BRouter](https://brouter.de) (perfil
+  `trekking`); si no contesta, OSRM de FOSSGIS (`server/utils/osrmRoute.ts`, compartido con
+  `/api/transporte/ruta`), que no conoce la altura: las subidas quedan como estaban, no se estiman.
+  Buscador, [Photon](https://photon.komoot.io) con `countrycode=UY`. Open-Meteo quedó afuera: su API
+  gratuita es sólo para uso no comercial.
+- **Photon no resuelve esquinas** («Rivera y Soca» devuelve la ciudad de Soca): el campo pide calle y
+  número o un lugar, y manda a tocar la esquina en el mapa.
+- Se llaman desde el servidor (`/api/movilidad/trayecto`, `/api/movilidad/lugares`) porque son
+  servicios donados: caché en memoria, tope por minuto entre todos y tope por IP. Los puntos no se
+  guardan en la base ni van a la caché compartida (`no-store`), y el popup va enmascarado en Clarity.
+- **La regla de las subidas** se calibró con 13 trayectos conocidos, contando ida y vuelta (lo que se
+  baja a la ida se sube a la vuelta) y midiendo la pendiente en ventanas de 300 m, porque la altura
+  viene cada ~90 m y es ruidosa en tramos cortos. Cinco de esas respuestas son la fixture del test
+  (`tests/fixtures/trayectos-brouter.json`):
+
+  | Trayecto | m por km | Metros a 4 % o más | A 6 % o más | Veredicto |
+  | --- | --- | --- | --- | --- |
+  | Carrasco–Malvín | 0,4 | 0 | 0 | ninguna |
+  | Colón–La Paz | 1,8 | 0 | 0 | ninguna |
+  | Pocitos–Ciudad Vieja | 4,1 | 400 | 0 | algunas |
+  | Parque Rodó–Tres Cruces | 10,5 | 250 | 0 | algunas |
+  | Cerro: playa–Fortaleza | 22,1 | 1.050 | 850 | muchas |
+
 ### En la página
 
 Asesor después de "Cuánto sale hoy, por tipo"; columna "Ficha técnica" en la tabla de modelos (la
