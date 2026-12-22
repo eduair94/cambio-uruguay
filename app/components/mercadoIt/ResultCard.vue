@@ -22,9 +22,9 @@
         <template v-else>{{ s.text }}</template>
       </template>
     </p>
-    <a :href="item.url" target="_blank" rel="noopener nofollow" class="link cu-target"
-      >Abrir en Reddit</a
-    >
+    <a :href="item.url" target="_blank" rel="noopener nofollow" class="link cu-target">
+      Abrir en Reddit
+    </a>
   </article>
 </template>
 
