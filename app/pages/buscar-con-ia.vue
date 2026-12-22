@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="ai-page py-6" style="max-width: 920px">
+  <VContainer class="ai-page py-6 cu-prose">
     <VBreadcrumbs
       class="px-0 pb-2"
       :items="[

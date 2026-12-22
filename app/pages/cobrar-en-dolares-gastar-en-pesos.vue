@@ -357,9 +357,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.usd-page {
-  max-width: 1180px;
-}
 .verdict-card.is-win {
   border-color: rgba(var(--v-theme-success), 0.55);
 }

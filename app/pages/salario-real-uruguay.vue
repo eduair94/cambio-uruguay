@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="salario-real py-8" style="max-width: 1100px">
+  <VContainer class="salario-real py-8">
     <VBreadcrumbs :items="crumbs" class="px-0 pb-2" />
 
     <header class="mb-6">

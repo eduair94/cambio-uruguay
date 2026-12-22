@@ -311,9 +311,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.pdp-page {
-  max-width: 1180px;
-}
 .warn-card {
   border-color: rgba(var(--v-theme-warning), 0.5);
 }

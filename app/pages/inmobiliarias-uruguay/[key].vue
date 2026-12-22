@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="agency-detail">
+  <VContainer class="agency-detail cu-prose">
     <NuxtLink class="agency-back" :to="localePath('/inmobiliarias-uruguay')">
       <VIcon icon="mdi-arrow-left" size="20" />
       <span>{{ t('back') }}</span>
@@ -181,7 +181,6 @@ defineOgImageComponent('Cambio', {
 </script>
 <style scoped>
 .agency-detail {
-  max-width: 900px;
   padding: 16px;
 }
 .agency-back,

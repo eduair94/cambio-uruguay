@@ -441,9 +441,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.bcu-page {
-  max-width: 1180px;
-}
 .latest-card {
   max-width: 72ch;
 }

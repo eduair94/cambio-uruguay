@@ -545,9 +545,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.tienda-ficha {
-  max-width: 1120px;
-}
 .tienda-ficha p {
   margin: 12px 0 0;
 }

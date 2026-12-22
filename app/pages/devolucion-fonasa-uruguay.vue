@@ -649,9 +649,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.fonasa-page {
-  max-width: 1180px;
-}
 .warn-card {
   background: rgba(var(--v-theme-primary), 0.06);
 }

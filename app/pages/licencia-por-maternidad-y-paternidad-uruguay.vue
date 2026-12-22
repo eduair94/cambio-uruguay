@@ -474,10 +474,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.parental-page {
-  max-width: 1180px;
-}
-
 /* Vuetify 4 no cero los márgenes de los bloques de texto, y un <p> que sigue a un hermano se come
    cualquier separación menor a 1em: por eso cada uno declara el suyo. Ver app/AGENTS.md. */
 .section-intro,

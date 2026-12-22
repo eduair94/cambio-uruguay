@@ -857,10 +857,6 @@ useHead(() => ({
   }
 }
 
-.mono-invoicing-page {
-  max-width: 1180px;
-}
-
 /* Dos intervalos y nada más: 8px adentro de un grupo, 24px entre grupos. */
 .section-title {
   letter-spacing: -0.01em;

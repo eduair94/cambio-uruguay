@@ -267,10 +267,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.zafral-page {
-  max-width: 1180px;
-}
-
 .section-intro {
   max-width: 72ch;
 }

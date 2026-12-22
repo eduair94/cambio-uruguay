@@ -1412,7 +1412,6 @@ useHead(() => ({
    Se rompe sólo lo que no entra solo en una línea, y `anywhere` queda para lo que de verdad lo
    necesita — la descripción del origen, los valores y las referencias del aviso. */
 .rental-page {
-  max-width: 1220px;
   padding-bottom: 64px;
   overflow-wrap: break-word;
 }

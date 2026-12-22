@@ -1063,8 +1063,6 @@ useHead(() => ({
   --positive: #35d07f;
   --neutral: #7d8aa3;
   --negative: #ff655d;
-  max-width: 1240px;
-  margin: 0 auto;
 }
 
 .chair-hero {

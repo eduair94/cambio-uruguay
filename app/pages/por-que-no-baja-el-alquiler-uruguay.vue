@@ -277,9 +277,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.housing-page {
-  max-width: 1180px;
-}
 .quote-card blockquote {
   border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding-left: 1rem;

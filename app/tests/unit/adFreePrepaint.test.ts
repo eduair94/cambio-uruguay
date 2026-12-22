@@ -118,12 +118,15 @@ describe('lo que la marca deja sin pintar', () => {
     expect(read(path)).toMatch(/class="[^"]*\bcu-ads-only\b/)
   })
 
-  it('la columna del riel no se parte, ni la columna centrada se ensancha', () => {
+  it('la columna del riel no se parte, y el ancho de la página no depende del riel', () => {
     expect(layout).toMatch(
       /html\[data-cu-adfree\] \.container_custom--rail \{\s*display: block;\s*\}/
     )
-    expect(layout).toMatch(
-      /html\[data-cu-adfree\]\s+\.container_custom--rail\s+> \.v-container[\s\S]{0,400}?flex: revert-layer;\s*max-width: revert-layer;/
+    // Hasta el 21/12/2026 la columna centrada se ensanchaba sólo al lado del riel, y acá se
+    // deshacía para quien no lo tiene. Ahora toma todo el ancho siempre: si una regla volviera a
+    // atarla al riel, la página saltaría de ancho al hidratar.
+    expect(layout).not.toMatch(
+      /\.container_custom--rail\s*>\s*(?::not\([^)]*\)\s*>\s*)?\.v-container/
     )
   })
 

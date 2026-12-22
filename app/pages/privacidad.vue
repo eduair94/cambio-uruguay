@@ -43,7 +43,7 @@
 
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">2. Datos que recopilamos</h2>
-            <ul class="legal-list text-body-1 text-grey-lighten-1">
+            <ul class="legal-list cu-prose text-body-1 text-grey-lighten-1">
               <li>
                 <strong>Datos de uso y dispositivo:</strong> qué páginas visitás (con su dirección
                 completa), desde qué página llegaste, cuánto tiempo te quedás y qué hacés en ellas
@@ -224,7 +224,7 @@
               idioma no va en una cookie: lo decide la dirección de la página. Los terceros que
               reciben datos son:
             </p>
-            <ul class="legal-list text-body-1 text-grey-lighten-1">
+            <ul class="legal-list cu-prose text-body-1 text-grey-lighten-1">
               <li>
                 <strong>Google Analytics (GA4):</strong> mide qué páginas se visitan y qué se hace
                 en ellas (ver la sección 2).
@@ -351,7 +351,7 @@
               y reproducciones de la navegación; también marca clics repetidos o sin respuesta y
               errores de la página.
             </p>
-            <ul class="legal-list text-body-1 text-grey-lighten-1">
+            <ul class="legal-list cu-prose text-body-1 text-grey-lighten-1">
               <li>
                 <strong>Qué se oculta:</strong> los campos de formularios, los números y los correos
                 se ocultan en tu navegador, antes de enviar nada. Además ocultamos los mapas y las
@@ -451,7 +451,7 @@
 
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">6. Tus derechos y opciones</h2>
-            <ul class="legal-list text-body-1 text-grey-lighten-1">
+            <ul class="legal-list cu-prose text-body-1 text-grey-lighten-1">
               <li>Aceptar o rechazar cookies desde el banner o el enlace «Configurar cookies».</li>
               <li>Bloquear o borrar cookies desde la configuración de tu navegador.</li>
               <li>

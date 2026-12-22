@@ -797,10 +797,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.case-page {
-  max-width: 1180px;
-}
-
 .case-hero {
   /* on-dark */
   display: grid;

@@ -46,6 +46,12 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-21',
+    kind: 'arreglo',
+    title: 'Todas las páginas con el mismo ancho',
+    body: 'Más de cien páginas tenían un ancho propio y el contenido cambiaba de lugar al pasar de una a otra. Ahora todas empiezan y terminan en los mismos bordes.',
+  },
+  {
+    date: '2026-12-21',
     kind: 'nuevo',
     title: 'Directorio de repuestos de autos',
     body: 'Piezas usadas de desarmadoras, repuestos nuevos y autos que se venden por partes, en una sola lista por marca, modelo y año. Cada marca muestra cuánto se pide por cada pieza, usada y nueva por separado. En cada filtro podés elegir varias opciones a la vez.',

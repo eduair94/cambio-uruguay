@@ -141,9 +141,6 @@ useHead({
 </script>
 
 <style scoped>
-.comparar-page {
-  max-width: 1120px;
-}
 .comparar-page p {
   margin: 12px 0 0;
 }
