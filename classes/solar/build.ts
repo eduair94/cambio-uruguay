@@ -74,7 +74,8 @@ function sizeDeclared(kind: SolarKind, ficha: SolarFicha): boolean {
   if (kind === "panel") return ficha.watts != null;
   if (kind === "inversor") return ficha.kw != null && ficha.kw >= MIN_INVERTER_KW;
   if (kind === "bateria") return ficha.kwh != null && ficha.kwh >= MIN_BATTERY_KWH;
-  return true;
+  // A kit may leave its power out, but one that declares 200 W lights a shed.
+  return ficha.kw == null || ficha.kw >= MIN_INVERTER_KW;
 }
 
 function unitPrice(kind: SolarKind, ficha: SolarFicha, usd: number): number | null {

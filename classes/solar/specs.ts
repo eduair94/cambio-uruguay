@@ -71,13 +71,13 @@ export function powerKwOf(text: string): number | null {
   const kw = /(?<![\d.,])(\d{1,3}(?:[.,]\d{1,2})?) ?(?:kw|kva)\b(?! ?(?:h\b|hora|mens|al mes|mes\b|por mes))/.exec(t);
   // "BCT-HGL.6.6KW": the model glues a dot to the number, so the strict lookbehind misses it.
   const glued = kw ?? /[a-z][.-](\d{1,2}(?:[.,]\d{1,2})?) ?kw\b/.exec(t);
-  if (glued) return inRange(num(glued[1]!), 0.3, 250);
+  if (glued) return inRange(num(glued[1]!), 0.1, 250);
   const w = /(?<![\d.,])(\d{3,5}) ?(?:w|va|watt|watts)\b(?! ?(?:\/ ?)?(?:d|dia|h)\b)/.exec(t);
-  if (w) return inRange(num(w[1]!) / 1000, 0.3, 250);
+  if (w) return inRange(num(w[1]!) / 1000, 0.1, 250);
   const series = /\b\d{4,6}(?= ?tl)/.exec(t);
-  if (series) return inRange(num(series[0]) / 1000, 0.3, 250);
+  if (series) return inRange(num(series[0]) / 1000, 0.1, 250);
   const kseries = /\b(\d{1,3}(?:[.,]\d)?) ?k ?tl/.exec(t);
-  return kseries ? inRange(num(kseries[1]!), 0.3, 250) : null;
+  return kseries ? inRange(num(kseries[1]!), 0.1, 250) : null;
 }
 
 export function batteryVoltsOf(text: string): number | null {

@@ -50,6 +50,8 @@ describe("pisos de precio: un juguete se titula como un sistema", () => {
     const kit = { category: "solar-kit", title: "Kit Solar Inversor 10000w 2 Paneles", variant: "bateria" };
     expect(enrichSolarRow(row({ ...kit, usd: 180 }), USD)).toBeNull();
     expect(enrichSolarRow(row({ ...kit, usd: 1_900 }), USD)).toMatchObject({ kind: "kit" });
+    // De verdad y caro, pero de 200 W: tampoco es para una casa.
+    expect(enrichSolarRow(row({ ...kit, title: "Kit Solar 200 Watt 12 Volt Eficiencia", usd: 938 }), USD)).toBeNull();
   });
 
   it("un inversor cuya potencia es un deseo tampoco", () => {
