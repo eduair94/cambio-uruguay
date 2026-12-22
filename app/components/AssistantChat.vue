@@ -35,12 +35,11 @@
               <span class="chat-status-text">{{ connectionLabel }}</span>
             </span>
           </div>
-          <VSpacer />
           <VBtn
             v-for="item in barActions"
             :key="item.label"
-            :icon="xs ? item.icon : undefined"
-            :prepend-icon="xs ? undefined : item.icon"
+            :icon="smAndDown ? item.icon : undefined"
+            :prepend-icon="smAndDown ? undefined : item.icon"
             size="small"
             variant="text"
             :disabled="busy"
@@ -48,7 +47,7 @@
             :title="item.label"
             @click="item.run"
           >
-            <template v-if="!xs" #default>{{ item.label }}</template>
+            <template v-if="!smAndDown" #default>{{ item.label }}</template>
           </VBtn>
           <VBtn
             v-if="provider || turns.length"
@@ -312,7 +311,7 @@ const { locale } = useI18n()
 // card is in.
 defineOptions({ inheritAttrs: false })
 
-const { xs } = useDisplay()
+const { xs, smAndDown } = useDisplay()
 
 // ── Full screen ──
 const baseId = useId()
@@ -1045,13 +1044,17 @@ onMounted(async () => {
 }
 .chat-bar {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-bottom: 16px;
 }
+.chat-bar > .v-btn {
+  flex-shrink: 0;
+}
+/* Takes what the buttons leave: a long title is cut, it does not push one of them to a second row. */
 .chat-heading {
   display: flex;
+  flex: 1;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 16px;
@@ -1327,18 +1330,11 @@ onMounted(async () => {
 }
 
 @media (max-width: 599.98px) {
-  /* One row on a phone. Wrapping, the bar took three (the title, the status broken over two lines,
-     then the buttons): ~130px of a 700px screen, before the keyboard takes half of the rest. The
-     status keeps one line under the title, cut with an ellipsis; the whole of it is its tooltip. */
+  /* The status keeps one line under the title, cut with an ellipsis; the whole of it is its tooltip. */
   .chat-bar {
-    flex-wrap: nowrap;
     gap: 4px;
   }
-  .chat-bar > .v-btn {
-    flex-shrink: 0;
-  }
   .chat-heading {
-    flex: 1 1 auto;
     flex-direction: column;
     align-items: flex-start;
     flex-wrap: nowrap;

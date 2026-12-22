@@ -83,7 +83,8 @@ function evaluate(source: string): Record<string, unknown> {
     exports,
     (id: string) => {
       if (id === 'vue') return vue
-      if (id === 'vuetify') return { useDisplay: () => ({ xs: vue.ref(false) }) }
+      if (id === 'vuetify')
+        return { useDisplay: () => ({ xs: vue.ref(false), smAndDown: vue.ref(false) }) }
       if (id in MODULES) return MODULES[id]
       throw new Error(`Unexpected import: ${id}`)
     },
