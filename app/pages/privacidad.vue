@@ -183,6 +183,19 @@
                 por correo electrónico y por Telegram, en privado. Lo que ya respondiste se recuerda
                 en tu propio navegador para no volver a preguntarte.
               </li>
+              <li id="factura-ute">
+                <strong>Factura de UTE en la calculadora de paneles solares (opcional):</strong> si
+                subís tu factura, el archivo entero, que trae tu nombre, tu dirección y tu número de
+                cuenta, llega a nuestro servidor, que toma sólo los datos de consumo: tarifa,
+                potencia, período, kWh, importe y consumos anteriores. Si es el PDF que manda UTE,
+                en general alcanza con nuestro servidor. Si es una foto o un escaneo, la imagen
+                completa va a Anthropic, que la lee con su IA (Claude); si es un PDF que no
+                entendemos, le mandamos sólo los renglones de energía e importes. Nosotros no
+                guardamos el archivo ni lo que se leyó: se descarta al terminar, y los datos quedan
+                en la página abierta en tu navegador. Anthropic puede conservar lo que recibe hasta
+                30 días, o más si detecta un uso indebido o se lo exige la ley. Podés no subir nada
+                y escribir los números a mano, o tapar tus datos en la foto.
+              </li>
               <li>
                 <strong>Punto de referencia del directorio de alquileres:</strong> el punto desde el
                 que ordenás por distancia, sea una dirección que escribiste o un lugar que marcaste
@@ -282,6 +295,10 @@
                 tu foto y tu correo, que usamos para crear tu cuenta.
               </li>
               <li>
+                <strong>Anthropic:</strong> lee con IA la foto de la factura de UTE que subís a la
+                calculadora de paneles solares (ver la sección 2).
+              </li>
+              <li>
                 <strong>Contenido de otros sitios:</strong> las fotos de los avisos se cargan desde
                 los servidores de cada portal (Mercado Libre, Meta, TikTok, InfoCasas y las
                 tiendas); las miniaturas de los videos, desde YouTube, y su reproductor
@@ -363,12 +380,12 @@
               <li>
                 <strong>Dónde no graba:</strong> tu cuenta, el inicio de sesión, el asistente con
                 IA, la página de la encuesta de alquileres y su panel, los paneles internos y de
-                estadísticas, la guía sobre grabaciones sin consentimiento y el buscador de
-                descuentos cerca tuyo. Tampoco una página cuya dirección lleva un enlace de inicio
-                de sesión o el punto de referencia de una búsqueda, ni una pestaña que abriste desde
-                una de ellas; y si una dirección así le llega igual (por ejemplo, al volver atrás),
-                esos datos van borrados. Y no graba todas las visitas: en los alquileres, sí; en el
-                resto del sitio, una de cada dos.
+                estadísticas, la guía sobre grabaciones sin consentimiento, el buscador de
+                descuentos cerca tuyo y la calculadora de paneles solares. Tampoco una página cuya
+                dirección lleva un enlace de inicio de sesión o el punto de referencia de una
+                búsqueda, ni una pestaña que abriste desde una de ellas; y si una dirección así le
+                llega igual (por ejemplo, al volver atrás), esos datos van borrados. Y no graba
+                todas las visitas: en los alquileres, sí; en el resto del sitio, una de cada dos.
               </li>
               <li>
                 <strong>Las preguntas de los alquileres:</strong> la tarjeta «¿Te sirvió esta
@@ -487,12 +504,12 @@
               Nuestro servidor y la base de datos de las cuentas están en Canadá; la de cotizaciones
               y la de las claves de la API, en Estados Unidos. Varios de los servicios de la sección
               4 procesan datos fuera de Uruguay: la mayoría en Estados Unidos (Google, Cloudflare,
-              Sentry, Discord, Puter, OpenAI, Meta y, cuando lo activemos, Microsoft) y otros en sus
-              propios países (Telegram, OpenStreetMap, MapTiler y Positionstack). Cuando usás una
-              función opcional que depende de uno de ellos (entrar con Discord, vincular Telegram,
-              el asistente con IA), el envío es el necesario para darte esa función, que pediste
-              vos. Si hacés un aporte, el pago lo procesan Mercado Pago (en la región) o PayPal (en
-              Estados Unidos).
+              Sentry, Discord, Puter, OpenAI, Anthropic, Meta y, cuando lo activemos, Microsoft) y
+              otros en sus propios países (Telegram, OpenStreetMap, MapTiler y Positionstack).
+              Cuando usás una función opcional que depende de uno de ellos (entrar con Discord,
+              vincular Telegram, el asistente con IA), el envío es el necesario para darte esa
+              función, que pediste vos. Si hacés un aporte, el pago lo procesan Mercado Pago (en la
+              región) o PayPal (en Estados Unidos).
             </p>
           </section>
 
@@ -531,7 +548,7 @@
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
 
-const LAST_UPDATED = '2026-12-11'
+const LAST_UPDATED = '2026-12-21'
 const rentalAlertPrivacy = computed(() => {
   if (locale.value.startsWith('en'))
     return 'Search alerts (rentals, homes for sale, used cars and motorcycles) are optional. We store your chosen filters, frequency, channels, whether you want price drops, your verified email address and delivery records to avoid repeating notifications. To detect price drops we keep the last and lowest price of each public listing, with no data about you. Push uses a device registration identifier. You can pause or delete an alert in your account; deleting it also removes its delivery history. Each email includes a link to unsubscribe from that alert’s emails independently of push notifications.'

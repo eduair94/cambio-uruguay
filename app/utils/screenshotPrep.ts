@@ -63,7 +63,9 @@ async function decode(file: Blob): Promise<{ source: CanvasImageSource; w: numbe
 }
 
 /** Each step: a smaller long side or a lower quality, until it fits the server's cap. */
-const STEPS: ReadonlyArray<[longSide: number, quality: number]> = [
+export type ShotSteps = ReadonlyArray<[longSide: number, quality: number]>
+
+const STEPS: ShotSteps = [
   [SITE_REVIEW_SHOT_LONG_SIDE, 0.82],
   [SITE_REVIEW_SHOT_LONG_SIDE, 0.7],
   [1280, 0.7],
@@ -71,7 +73,10 @@ const STEPS: ReadonlyArray<[longSide: number, quality: number]> = [
 ]
 
 /** The picked file as a data URL ready to send, or why it cannot be. */
-export async function prepareScreenshot(file: File): Promise<PreparedShot | ShotPrepError> {
+export async function prepareScreenshot(
+  file: File,
+  steps: ShotSteps = STEPS
+): Promise<PreparedShot | ShotPrepError> {
   const refused = checkPickedFile(file)
   if (refused) return refused
   let decoded: Awaited<ReturnType<typeof decode>>
@@ -83,7 +88,7 @@ export async function prepareScreenshot(file: File): Promise<PreparedShot | Shot
   // Leave room under the server's cap: a data URL a few bytes over would be refused there.
   const target = SITE_REVIEW_SHOT_MAX_BYTES * 0.9
   try {
-    for (const [longSide, quality] of STEPS) {
+    for (const [longSide, quality] of steps) {
       const { width, height } = fitWithin(decoded.w, decoded.h, longSide)
       const canvas = document.createElement('canvas')
       canvas.width = width
