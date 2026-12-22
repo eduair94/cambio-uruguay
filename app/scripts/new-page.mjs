@@ -11,6 +11,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import prettier from 'prettier'
 import { planPage } from './lib/new-page.mjs'
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -45,26 +46,31 @@ if (args.includes('--example') || !file) {
 }
 
 const read = path => (existsSync(join(REPO, path)) ? readFileSync(join(REPO, path), 'utf8') : null)
+/** As the app's lint wants it. The root's files and the ledger keep the format they have. */
+const formatted = async (target, content) =>
+  /[\\/]app[\\/]/.test(target.slice(REPO.length)) && !target.endsWith('.json')
+    ? prettier.format(content, { ...(await prettier.resolveConfig(target)), filepath: target })
+    : content
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Montevideo' }).format()
 
 try {
   const brief = JSON.parse(readFileSync(resolve(file), 'utf8'))
   const plan = planPage(brief, read, today)
   for (const { path, content, created } of plan) {
+    const target = join(REPO, path)
     if (!args.includes('--dry')) {
-      mkdirSync(dirname(join(REPO, path)), { recursive: true })
-      writeFileSync(join(REPO, path), content)
+      mkdirSync(dirname(target), { recursive: true })
+      writeFileSync(target, await formatted(target, content))
     }
     console.log(`${created ? 'crea  ' : 'agrega'} ${path}`)
   }
   console.log(`
 Falta:
 1. Escribir el contenido: buscá COMPLETAR en los archivos nuevos.
-2. npx prettier --write app/pages${brief.path}.vue app/utils/${brief.topic}.ts app/tests/unit/${brief.topic}.test.ts
-3. Enlazarla desde el texto de una o dos páginas del tema.
-4. npm run i18n:translate                          (el nombre del menú en los demás idiomas)
-5. npx vitest run tests/unit/temaIndex.test.ts -u  (el índice de temas)
-6. npx vitest run tests/unit/contentPages.test.ts`)
+2. Enlazarla desde el texto de una o dos páginas del tema.
+3. npm run i18n:translate                          (el nombre del menú en los demás idiomas)
+4. npx vitest run tests/unit/temaIndex.test.ts -u  (el índice de temas)
+5. npx vitest run tests/unit/contentPages.test.ts tests/unit/enlacesDeContexto.test.ts`)
 } catch (error) {
   console.error(error instanceof Error ? error.message : error)
   process.exit(1)
