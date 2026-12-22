@@ -540,7 +540,7 @@ const gremialLenders = [
     name: 'COMAG · COMAJA · COMAC',
     sector: 'Docentes',
     detail:
-      'Cooperativas magisteriales con “crédito social”: préstamos a socios por convenio de retención de haberes, con tasas topadas por la ley de usura (18.212). COMAJA (Artigas) presta desde $5.000 hasta $150.000–$300.000 y se plantea como alternativa cooperativa al préstamo caro.',
+      'Cooperativas magisteriales con “crédito social”: préstamos a socios por convenio de retención de haberes, con tasas topadas por la ley de usura (18.212). COMAJA (Artigas) presta desde $ 5.000 hasta $ 150.000–$ 300.000 y se plantea como alternativa cooperativa al préstamo caro.',
     source:
       'https://grupormultimedio.com/comaja-prestamos-de-bajo-interes-para-los-socios-id91020/',
   },

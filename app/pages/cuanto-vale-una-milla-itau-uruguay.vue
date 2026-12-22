@@ -555,7 +555,7 @@ const faqs = [
     id: 'cuanto-deja',
     question: 'Entonces, ¿esta maniobra sí genera dinero?',
     answer:
-      'Con débito, sí, siempre que la milla valga más que el umbral, y el umbral es bajo: con un gasto de $42.000 por mes, el dólar a $40 y una transferencia mensual, unos 18 centésimos por milla. Moviendo la plata una vez por semana baja a menos de 5 centésimos. Con crédito el umbral sube a cerca de un peso por milla, porque hay que cubrir los dos puntos de IVA y la anualidad antes de empezar a ganar.',
+      'Con débito, sí, siempre que la milla valga más que el umbral, y el umbral es bajo: con un gasto de $ 42.000 por mes, el dólar a $ 40 y una transferencia mensual, unos 18 centésimos por milla. Moviendo la plata una vez por semana baja a menos de 5 centésimos. Con crédito el umbral sube a cerca de un peso por milla, porque hay que cubrir los dos puntos de IVA y la anualidad antes de empezar a ganar.',
   },
   {
     id: 'cada-cuanto-transferir',

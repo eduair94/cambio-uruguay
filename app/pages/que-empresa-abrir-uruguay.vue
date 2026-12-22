@@ -1524,7 +1524,7 @@ const zeroPricedRecommendation = computed(
 const noVerdictText = computed(
   () =>
     verdict.value.noRecommendation ??
-    'Con los datos que nos diste, el régimen más barato de los que podrías usar da un costo mensual de CERO — y cero no es un precio: es la señal de que falta un componente. Puede ser un dato del formulario que se contradice con otro (por ejemplo, que nadie trabaje en la empresa y tampoco haya empleados), unos honorarios de contador puestos en cero, o una facturación en cero. Preferimos decírtelo antes que mostrarte un $0 que no vas a pagar: revisá la facturación, los honorarios y cuántos socios trabajan en la empresa.'
+    'Con los datos que nos diste, el régimen más barato de los que podrías usar da un costo mensual de CERO — y cero no es un precio: es la señal de que falta un componente. Puede ser un dato del formulario que se contradice con otro (por ejemplo, que nadie trabaje en la empresa y tampoco haya empleados), unos honorarios de contador puestos en cero, o una facturación en cero. Preferimos decírtelo antes que mostrarte un $ 0 que no vas a pagar: revisá la facturación, los honorarios y cuántos socios trabajan en la empresa.'
 )
 
 /** Everything we did NOT present as the verdict — so nothing ever disappears from the page. */
