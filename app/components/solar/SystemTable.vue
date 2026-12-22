@@ -20,7 +20,7 @@
       <tr v-for="system in systems" :key="system.id">
         <td data-label="">
           <strong>{{ solarSellerName(system.companyId) }}</strong>
-          <div>{{ system.product }}</div>
+          <div>{{ solarUnits(system.product) }}</div>
         </td>
         <td data-label="Precio">
           <span class="sol-nowrap">{{ solarSystemPrice(system) }}</span>
@@ -56,7 +56,7 @@ import {
   solarSellerName,
   solarSystemPrice,
 } from '~/utils/solarDirectory'
-import { solarUsdRange } from '~/utils/solarFormat'
+import { solarUnits, solarUsdRange } from '~/utils/solarFormat'
 
 defineProps<{ systems: readonly SolarSystem[]; caption: string; perKwp?: boolean }>()
 

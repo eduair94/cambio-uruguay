@@ -22,6 +22,8 @@ describe("a qué categoría pertenece un título", () => {
   it("descarta lo que comparte la palabra pero no es el producto", () => {
     // Una conservadora de playa no es una heladera aunque el título diga heladera portátil.
     expect(keyOf("Heladera portátil conservadora 24 litros para auto 12v")).not.toBe("heladera");
+    expect(keyOf("Heladera Térmica Mor Caixa Térmica 18l De 18l Rojo")).not.toBe("heladera");
+    expect(keyOf("Heladera James 280 L", "Excelente aislación térmica")).toBe("heladera");
     expect(keyOf("Colchón inflable 2 plazas para camping")).not.toBe("colchon");
     expect(keyOf("Mueble bajo mesada para cocina 3 puertas")).not.toBe("cocina");
     expect(keyOf("Monitor gamer 27 pulgadas")).not.toBe("tv");

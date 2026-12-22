@@ -41,6 +41,7 @@ import {
 } from 'chart.js'
 import { format, parseISO } from 'date-fns'
 import { Line } from 'vue-chartjs'
+import { useTheme } from 'vuetify'
 import { nearestMarkedIndex } from '~/utils/chartMoveMarkers'
 import { chartZoomMessages } from '~/utils/chartZoomMessages'
 import { dateLocale } from '~/utils/format'
@@ -91,7 +92,6 @@ const LINE_COLOR = '#2f81f7'
 const LINE_FILL = 'rgba(47, 129, 247, 0.08)'
 const UP_COLOR = '#16c784'
 const DOWN_COLOR = '#ea3943'
-const AXIS_COLOR = 'rgba(148, 163, 184, 0.85)'
 const TOOLTIP_BG = 'rgba(15, 23, 42, 0.94)'
 const AXIS_FONT = { family: 'Roboto, sans-serif' }
 
@@ -100,6 +100,13 @@ const twoDecimals = (value: number) =>
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })
+
+// `--cu-ink-soft` in each theme: a canvas cannot read the token, and one grey for both was pale on
+// the light one.
+const theme = useTheme()
+const axisColor = computed(() =>
+  theme.current.value.dark ? 'rgba(255, 255, 255, 0.82)' : 'rgba(0, 0, 0, 0.76)'
+)
 
 const hasData = computed(() => props.base.length > 0)
 
@@ -194,7 +201,7 @@ const options = computed(() => ({
       // The series spans years: each label carries its year, and the padding drops ticks on a phone
       // before they touch.
       ticks: {
-        color: AXIS_COLOR,
+        color: axisColor.value,
         maxTicksLimit: 8,
         maxRotation: 0,
         autoSkipPadding: 14,
@@ -203,7 +210,7 @@ const options = computed(() => ({
     },
     y: {
       grid: { display: false },
-      ticks: { color: AXIS_COLOR, maxTicksLimit: 6, font: AXIS_FONT },
+      ticks: { color: axisColor.value, maxTicksLimit: 6, font: AXIS_FONT },
     },
   },
   onHover: (evt: any, _elements: any[], chart: any) => {

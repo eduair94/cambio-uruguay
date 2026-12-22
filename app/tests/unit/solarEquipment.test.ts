@@ -16,6 +16,7 @@ import {
   solarEquipmentUnit,
   solarEquipmentWithout,
 } from '../../utils/solarEquipment'
+import { solarUnits } from '../../utils/solarFormat'
 
 const row = (over: Partial<SolarEquipment> = {}): SolarEquipment => ({
   listingId: 'ml:1',
@@ -227,5 +228,14 @@ describe('la corrida', () => {
     expect(solarEquipmentPriceAnswer(META)).toContain('US$\u00A0180')
     expect(solarEquipmentPriceAnswer(META)).toContain('si es de más de 500 W')
     expect(solarEquipmentPriceAnswer(null)).not.toMatch(/\d/)
+  })
+})
+
+describe('solarUnits', () => {
+  it('no separa la cifra de su unidad, y no toca las palabras', () => {
+    expect(solarUnits('3 kW, 10 paneles de 315 W')).toBe('3\u00A0kW, 10 paneles de 315\u00A0W')
+    expect(solarUnits('370 kWh por mes, 2 Westinghouse')).toBe(
+      '370\u00A0kWh por mes, 2 Westinghouse'
+    )
   })
 })
