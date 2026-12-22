@@ -174,7 +174,7 @@
           </section>
 
           <!-- Procedural steps (also emitted as HowTo schema) -->
-          <section v-if="guide.steps?.length" class="guide-steps mb-2">
+          <section v-if="guide.steps?.length" class="guide-steps mb-8">
             <h2 id="paso-a-paso" class="guide-anchor text-h5 font-weight-bold mb-3" tabindex="-1">
               {{ readingT('guideReading.steps') }}
             </h2>

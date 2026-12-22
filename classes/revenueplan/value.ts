@@ -220,6 +220,8 @@ export const DIRECTORIO_PATHS = new Set([
   "/cortadoras-de-cesped-uruguay",
   // Repuestos de autos (2026-12-21): directorio de avisos relevado por un job.
   "/repuestos-de-autos-uruguay",
+  // Desarmaderos (2026-12-22): directorio de negocios relevado por un job, como armadores.
+  "/desarmaderos-de-autos-uruguay",
   // Paneles solares (2026-12-21): directorio de empresas relevado a mano, como armadores.
   "/paneles-solares-uruguay",
   "/tiendas-online-uruguay",

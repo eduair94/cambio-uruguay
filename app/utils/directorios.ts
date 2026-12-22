@@ -272,6 +272,18 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     fuente: 'relevado',
   },
   {
+    id: 'desarmaderos',
+    to: '/desarmaderos-de-autos-uruguay',
+    familia: 'vehiculos',
+    titulo: 'Desarmaderos de autos',
+    queCompara:
+      'Desarmaderos y casas de autopartes con ficha en Google Maps, por departamento, con dirección, reseñas y teléfono.',
+    icon: 'mdi-car-off',
+    // La página abre con "{{ entries.length }} desarmaderos y casas de autopartes".
+    unidad: 'negocios',
+    fuente: 'relevado',
+  },
+  {
     id: 'cortacesped',
     to: '/cortadoras-de-cesped-uruguay',
     familia: 'compras',
