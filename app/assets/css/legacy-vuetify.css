@@ -488,14 +488,17 @@
  *   - Links were 24px tall; 32px is the floor for a row of small targets.
  *
  * The air above and below the crumbs is NOT touched here: it belongs to the layout
- * (`tests/unit/layoutTop.test.ts`). The inline padding of the FIRST crumb is: those 4px
- * put it to the right of the title under it on every page. Unlayered so it beats
+ * (`tests/unit/layoutTop.test.ts`). The inline padding of each crumb is: those 4px put
+ * the first one, and any crumb that starts a wrapped line, to the right of the title under it
+ * (the divider keeps its own 8px on each side). The row reads at the scale's `list` step:
+ * at Vuetify's 16px it was as big as the body text (2026-12-22). Unlayered so it beats
  * `@layer vuetify-components`; a page rule with a class of its own (the
  * rental ficha's scoped `.rental-page .v-breadcrumbs-item`) still wins.
  *
  * Regression check: `tests/unit/breadcrumbsCss.test.ts`. */
 .v-breadcrumbs {
   flex-wrap: wrap;
+  font-size: var(--cu-font-list);
   row-gap: 2px;
 }
 
@@ -503,10 +506,7 @@
   max-width: 100%;
   min-width: 0;
   overflow-wrap: anywhere;
-}
-
-.v-breadcrumbs-item:first-child {
-  padding-inline-start: 0;
+  padding-inline: 0;
 }
 
 .v-breadcrumbs-item--disabled {

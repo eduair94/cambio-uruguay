@@ -244,13 +244,13 @@
         <VSelect
           v-model="draft.l100Max"
           :items="consumptionItems"
-          label="Consumo máximo"
+          label="Consumo"
           hide-details
           density="comfortable"
           variant="outlined"
         >
           <template #append-inner>
-            <DirectoryFieldHelp label="Consumo máximo" text="Del aviso o estimado por modelo" />
+            <DirectoryFieldHelp label="Consumo" text="Del aviso o estimado por modelo" />
           </template>
         </VSelect>
         <VSelect
@@ -374,6 +374,7 @@ import {
   type CarFacet,
   type CarsQuery,
 } from '~/utils/cars'
+import { economyCapLabel } from '~/utils/carEconomyUnits'
 import { isAutoTranslateLocale } from '~/utils/autoTranslate'
 import {
   CAR_COST_COVERS,
@@ -546,13 +547,15 @@ const partsCostItems = computed(() =>
     : CAR_PARTS_COSTS.map(value => ({ title: CAR_PARTS_COST_LABELS[value], value }))
 )
 const fuelItems = CAR_FUELS.map(value => ({ title: CAR_FUEL_LABELS[value], value }))
-const consumptionItems = [
+// En la unidad que eligió la persona; el valor del filtro sigue siendo litros cada 100 km.
+const { unit: economyUnit } = useCarEconomyUnit()
+const consumptionItems = computed(() => [
   { title: 'Cualquier consumo', value: '' },
   ...CAR_CONSUMPTION_STEPS.map(value => ({
-    title: `Hasta ${value} L/100 km`,
+    title: economyCapLabel(value, economyUnit.value),
     value: String(value),
   })),
-]
+])
 /** Los escalones, más el valor de la URL si alguien lo escribió a mano: un filtro vigente se ve. */
 const steps = (values: readonly number[], current: string, label: (value: number) => string) => [
   { title: 'Sin tope', value: '' },

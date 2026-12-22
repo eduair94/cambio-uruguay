@@ -524,7 +524,10 @@ const feed = useInfiniteFeed<PublicCarListing>({
 })
 
 /** Los filtros puestos, uno por chip, para poder sacarlos de a uno sin abrir el cajón. */
-const filterChips = computed(() => carsFilterChips(query.value, data.value?.facets))
+const { unit: economyUnit } = useCarEconomyUnit()
+const filterChips = computed(() =>
+  carsFilterChips(query.value, data.value?.facets, economyUnit.value)
+)
 /** La búsqueda de ahora no trajo nada (ni es la anterior que se está reemplazando). */
 const noResults = computed(
   () => !!data.value && !data.value.items.length && !searching.value && !error.value

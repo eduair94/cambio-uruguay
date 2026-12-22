@@ -50,12 +50,20 @@
 
         <div class="car-page__summary">
           <header class="car-page__heading cu-keep-together">
-            <h1 class="cu-section-title">{{ car.title }}</h1>
+            <div>
+              <ShareButtons
+                corner
+                :url="canonical"
+                :text="carTitleWithYear(car)"
+                :description="`${formatCarKm(car.km)} · ${formatCarPrice(car)}`"
+              />
+              <h1 class="cu-section-title cu-listing-title">{{ car.title }}</h1>
+            </div>
             <ListingKeyFacts :facts="keyFacts" label="Datos clave del auto" />
           </header>
 
           <div ref="priceEl" class="car-page__price" data-testid="car-price-block">
-            <p class="car-page__amount">{{ formatCarPrice(car) }}</p>
+            <p class="cu-listing-price ma-0">{{ formatCarPrice(car) }}</p>
             <p
               v-if="carListedPriceNote(car)"
               class="car-page__price-note"
@@ -111,7 +119,11 @@
 
           <section class="car-page__facts" aria-labelledby="car-facts-title">
             <h2 id="car-facts-title" class="d-sr-only">Datos del auto</h2>
-            <FactsGrid :facts="specFacts" />
+            <FactsGrid :facts="specFacts">
+              <template #action="{ fact }">
+                <CarsEconomyUnitSwitch v-if="fact.label === CAR_CONSUMPTION_FACT" />
+              </template>
+            </FactsGrid>
             <p v-if="specEstimated" class="car-page__fine">
               ≈ estimado: lo declaran otros avisos del mismo modelo, no este.
             </p>
@@ -425,6 +437,7 @@ import { carElectricText, carRecallsFor } from '~/utils/carCare'
 import { CAR_RISKS_PATH, CAR_RISK_GUIDE } from '~/utils/carsRisk'
 import { carConsumptionFigure } from '~/utils/carConsumption'
 import {
+  CAR_CONSUMPTION_FACT,
   carKeyFacts,
   carSpecFacts,
   carSpecFactsEstimated,
@@ -437,6 +450,7 @@ import {
   CAR_FUEL_LABELS,
   CAR_TRANSMISSION_LABELS,
   CARS_PATH,
+  carTitleWithYear,
   carMarketPath,
   carPath,
   formatCarDate,
@@ -662,12 +676,10 @@ const breadcrumbs = computed(() => [
   { title: data.value?.car.title ?? 'Aviso' },
 ])
 const canonical = computed(() => `https://cambio-uruguay.com${carPath(key.value)}`)
-const title = computed(() =>
-  car.value ? `${car.value.title} ${car.value.year}` : 'Aviso de auto usado'
-)
+const title = computed(() => (car.value ? carTitleWithYear(car.value) : 'Aviso de auto usado'))
 const description = computed(() =>
   car.value
-    ? `${car.value.title}, ${car.value.year}, ${formatCarKm(car.value.km)}: ${formatCarPrice(car.value)}. Comparado contra avisos iguales en Uruguay.`
+    ? `${carTitleWithYear(car.value)}, ${formatCarKm(car.value.km)}: ${formatCarPrice(car.value)}. Comparado contra avisos iguales en Uruguay.`
     : 'Aviso de auto usado en Uruguay.'
 )
 
@@ -787,25 +799,13 @@ useHead(() => ({
   display: grid;
   gap: 12px;
 }
-.car-page__heading h1 {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
 .car-page__price {
   display: grid;
   gap: 4px;
 }
-.car-page__amount {
-  margin: 0;
-  font-size: clamp(1.75rem, 4vw, 2.25rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-  font-variant-numeric: tabular-nums;
-}
 .car-page__price-note {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--cu-font-list);
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .car-page__verdict {
@@ -823,6 +823,11 @@ useHead(() => ({
 .car-page__notices {
   display: grid;
   gap: 8px;
+}
+/* El de comparar trae el margen de las tarjetas; acá va a la altura del botón del aviso. */
+.car-page__actions .car-compare-link {
+  align-self: stretch;
+  margin-top: 0;
 }
 .car-page__facts {
   display: grid;

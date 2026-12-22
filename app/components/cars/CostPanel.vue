@@ -210,6 +210,7 @@ const zone = computed<VehicleZone>({
   },
 })
 const ownUyu = computed(() => carOwnInsurance(ownText.value).annualUyu)
+const { unit: economyUnit } = useCarEconomyUnit()
 const items = computed(() =>
   costs.value
     ? carCostItems(costs.value, {
@@ -217,6 +218,7 @@ const items = computed(() =>
         cover: cover.value,
         ownInsuranceUyu: ownUyu.value,
         zone: zone.value,
+        economyUnit: economyUnit.value,
       }).filter(item => item.cash)
     : []
 )

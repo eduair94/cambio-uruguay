@@ -412,10 +412,14 @@ describe('la comparación', () => {
   })
 
   it('el veredicto nombra al que queda parejo en vez de declarar una victoria que no fue', () => {
-    const result = compareCars(trio, query())
+    const result = compareCars(trio, query(), 'per100')
     const consumo = result.verdicts[0]!.wins.find(reason => reason.key === 'consumo')!
     expect(plain(consumo.detail)).toContain('7,4 L/100 km (Gol)')
     expect(plain(consumo.detail)).toContain('Parejo con 208 (6,4 L/100 km)')
+    // La unidad es la que eligió la persona, y por defecto km por litro; el ganador es el mismo.
+    const inKm = compareCars(trio, query()).verdicts[0]!.wins.find(r => r.key === 'consumo')!
+    expect(plain(inKm.detail)).toContain('13,5 km/L (Gol)')
+    expect(plain(inKm.detail)).not.toContain('L/100 km')
     expect(result.verdicts[1]!.losses.some(reason => reason.key === 'consumo')).toBe(true)
   })
 

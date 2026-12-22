@@ -26,7 +26,7 @@ defineProps<{
   display: flex;
   flex-wrap: wrap;
   gap: 8px 24px;
-  font-size: 0.95rem;
+  font-size: var(--cu-font-secondary);
   font-weight: 600;
   line-height: 1.5;
 }

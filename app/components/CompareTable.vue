@@ -78,6 +78,7 @@
         <tr v-for="row in group.rows" :key="row.key" class="cmp-row" role="row">
           <th scope="row" class="cmp-label" role="rowheader">
             {{ row.label }}
+            <slot name="label-action" :row="row" />
             <small v-if="row.note" class="cmp-note">{{ row.note }}</small>
           </th>
           <td

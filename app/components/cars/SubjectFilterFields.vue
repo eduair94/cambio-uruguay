@@ -66,14 +66,14 @@
     <VSelect
       :model-value="model.l100Max"
       :items="consumptionItems"
-      label="Consumo máximo"
+      label="Consumo"
       density="comfortable"
       variant="outlined"
       hide-details
       @update:model-value="value => set('l100Max', value)"
     >
       <template #append-inner>
-        <DirectoryFieldHelp label="Consumo máximo" text="Del aviso o estimado por modelo" />
+        <DirectoryFieldHelp label="Consumo" text="Del aviso o estimado por modelo" />
       </template>
     </VSelect>
     <VSelect
@@ -114,6 +114,7 @@ import {
   CAR_TRANSMISSION_LABELS,
   type CarSubjectDraft,
 } from '~/utils/cars'
+import { economyCapLabel } from '~/utils/carEconomyUnits'
 
 const model = defineModel<CarSubjectDraft>({ required: true })
 
@@ -131,13 +132,15 @@ const transmissionItems = [
   { title: 'Cualquier caja', value: '' },
   ...CAR_TRANSMISSIONS.map(value => ({ title: CAR_TRANSMISSION_LABELS[value], value })),
 ]
-const consumptionItems = [
+// En la unidad que eligió la persona; el valor del filtro sigue siendo litros cada 100 km.
+const { unit: economyUnit } = useCarEconomyUnit()
+const consumptionItems = computed(() => [
   { title: 'Cualquier consumo', value: '' },
   ...CAR_CONSUMPTION_STEPS.map(value => ({
-    title: `Hasta ${value} L/100 km`,
+    title: economyCapLabel(value, economyUnit.value),
     value: String(value),
   })),
-]
+])
 const departmentItems = [
   { title: 'Todo el país', value: '' },
   ...CAR_DEPARTMENTS.map(value => ({ title: value, value })),

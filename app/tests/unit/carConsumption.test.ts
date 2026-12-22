@@ -8,7 +8,14 @@ import {
   engravingFor,
   garageNote,
 } from '../../utils/carDimensions'
-import { economyValue, normalizeCarEconomyUnit } from '../../utils/carEconomyUnits'
+import { carAdvisorReasonsIn } from '../../utils/carAdvisor'
+import {
+  economyCapLabel,
+  economyValue,
+  formatEconomy,
+  normalizeCarEconomyUnit,
+  otherEconomyUnit,
+} from '../../utils/carEconomyUnits'
 import type { CarInsightCosts } from '../../utils/carInsight'
 import { imageExtension } from '../../utils/download'
 
@@ -115,6 +122,32 @@ describe('car economy units', () => {
     expect(normalizeCarEconomyUnit('per100')).toBe('per100')
     expect(normalizeCarEconomyUnit('l100')).toBe('distance')
     expect(normalizeCarEconomyUnit(null)).toBe('distance')
+  })
+
+  it('the switch always goes to the other unit', () => {
+    expect(otherEconomyUnit('distance')).toBe('per100')
+    expect(otherEconomyUnit('per100')).toBe('distance')
+  })
+
+  it('writes one figure in either unit, for a fuel car and an electric one', () => {
+    expect(formatEconomy(7, 'distance')).toBe('14,3 km/L')
+    expect(formatEconomy(7, 'per100')).toBe('7,0 L/100 km')
+    expect(formatEconomy(7, 'distance', { long: true })).toBe('14,3 km por litro')
+    expect(formatEconomy(16, 'distance', { electric: true })).toBe('6,3 km/kWh')
+    expect(formatEconomy(16, 'per100', { electric: true, long: true })).toBe('16,0 kWh cada 100 km')
+  })
+
+  it('a cap in litres is a floor in km per litre', () => {
+    expect(economyCapLabel(7, 'per100')).toBe('Hasta 7 L/100 km')
+    expect(economyCapLabel(7, 'distance')).toBe('Al menos 14,3 km/L')
+  })
+
+  it('the advisor rewrites only its fuel reason', () => {
+    const costs = { consumption: 7 } as Parameters<typeof carAdvisorReasonsIn>[0]['costs']
+    const reasons = ['Hace unos 14,3 km/L.', 'Pierde poco valor.']
+    expect(carAdvisorReasonsIn({ reasons, costs }, 'distance')).toEqual(reasons)
+    expect(carAdvisorReasonsIn({ reasons, costs }, 'per100')[0]).toMatch(/7,0 L\/100 km/)
+    expect(carAdvisorReasonsIn({ reasons, costs }, 'per100')[1]).toBe('Pierde poco valor.')
   })
 })
 

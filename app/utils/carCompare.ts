@@ -28,6 +28,7 @@ import {
   type CarAdvisorFuelPrices,
 } from './carAdvisor'
 import { CAR_ADVISOR_FIGURES, CAR_PART_LABELS, type LatinNcapEntry } from './carAdvisorFigures'
+import { DEFAULT_CAR_ECONOMY_UNIT, formatEconomy, type CarEconomyUnit } from './carEconomyUnits'
 import { CAR_PARTS_EASE_LABELS, type CarComparePartsYear } from './carParts'
 import type { FaqItem } from './faqAnswers'
 import {
@@ -882,7 +883,11 @@ const VERDICT_ORDER: Record<CarCompareMode, readonly string[]> = {
   ],
 }
 
-export function compareCars(input: CarCompareInput, query: CarCompareQuery): CarCompareResult {
+export function compareCars(
+  input: CarCompareInput,
+  query: CarCompareQuery,
+  economyUnit: CarEconomyUnit = DEFAULT_CAR_ECONOMY_UNIT
+): CarCompareResult {
   const { columns } = input
   const mode = carCompareMode(query)
   const years = carCompareYears(columns)
@@ -895,6 +900,8 @@ export function compareCars(input: CarCompareInput, query: CarCompareQuery): Car
   const budget = mode === 'plata' ? query.budget : null
   const points = columns.map(column => pointOf(column, mode, year, budget, query.kmYear, input))
   const names = compareNames(columns)
+  const economy = (per100: number, electric = false): string =>
+    formatEconomy(per100, economyUnit, { electric }).replaceAll(' ', NB)
   const each = <T>(fn: (column: CarCompareColumn, point: CarComparePoint) => T): T[] =>
     columns.map((column, index) => fn(column, points[index]!))
   const none = (): Array<number | null> => columns.map(() => null)
@@ -1034,8 +1041,8 @@ export function compareCars(input: CarCompareInput, query: CarCompareQuery): Car
   })
   const consumptionText = (costs: CarAdvisorCosts, column: CarCompareColumn): string => {
     if (costs.consumption === null) return 'sin dato'
-    const unit = column.variant.fuel === 'electrico' ? `kWh/100${NB}km` : `L/100${NB}km`
-    return `${costs.consumptionEstimated ? '≈ ' : ''}${decimal(costs.consumption)}${NB}${unit}`
+    const figure = economy(costs.consumption, column.variant.fuel === 'electrico')
+    return `${costs.consumptionEstimated ? '≈ ' : ''}${figure}`
   }
   const anyMarketDrop = points.some(point => point.dropFromMarket)
   const tenerlo = [
@@ -1183,7 +1190,7 @@ export function compareCars(input: CarCompareInput, query: CarCompareQuery): Car
       {
         key: 'consumo',
         label: 'Consumo',
-        hint: 'L cada 100 km: menos es mejor. Lo declarado en los avisos o, si no lo dicen, lo del modelo.',
+        hint: `${economyUnit === 'per100' ? 'Litros cada 100 km: menos' : 'Kilómetros por litro: más'} es mejor. Lo declarado en los avisos o, si no lo dicen, lo del modelo.`,
         better: 'low',
         tolerance: { abs: 0.4 },
         values: columns.map(column =>
@@ -1192,13 +1199,13 @@ export function compareCars(input: CarCompareInput, query: CarCompareQuery): Car
         cells: columns.map(column => {
           if (column.variant.fuel === 'electrico')
             return {
-              text: `≈ ${decimal(CAR_ADVISOR_FIGURES.evKwhPer100Km.value)}${NB}kWh/100${NB}km`,
+              text: `≈ ${economy(CAR_ADVISOR_FIGURES.evKwhPer100Km.value, true)}`,
               sub: 'eléctrico: supuesto del sitio',
             }
           const own = column.variant.litersPer100Km
           if (own !== null)
             return {
-              text: `${decimal(own)}${NB}L/100${NB}km`,
+              text: economy(own),
               sub:
                 column.variant.consumptionDeclaredShare !== null
                   ? `lo declara el ${pct(column.variant.consumptionDeclaredShare)} de los avisos`
@@ -1206,7 +1213,7 @@ export function compareCars(input: CarCompareInput, query: CarCompareQuery): Car
             }
           const fallback = input.fuelFallback[column.variant.fuel]
           return fallback !== undefined
-            ? { text: `≈ ${decimal(fallback)}${NB}L/100${NB}km`, sub: 'mediana de su combustible' }
+            ? { text: `≈ ${economy(fallback)}`, sub: 'mediana de su combustible' }
             : { text: 'sin dato' }
         }),
         verdict: {
