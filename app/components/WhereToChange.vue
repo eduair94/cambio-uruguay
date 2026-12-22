@@ -15,54 +15,54 @@
         :subtitle="t('whereToChange.subtitle')"
       />
 
-      <VRow justify="center">
-        <VCol cols="12" md="10" lg="8">
-          <VCard variant="elevated" class="wtc-card pa-4 pa-md-6" elevation="4">
-            <!-- Controls -->
-            <VRow class="mb-2" align="center">
-              <VCol cols="12" sm="4">
-                <VSelect
-                  v-model="operation"
-                  :items="operationItems"
-                  :label="t('whereToChange.operation')"
-                  variant="outlined"
-                  density="comfortable"
-                  hide-details
-                  item-title="title"
-                  item-value="value"
-                  data-testid="wtc-operation"
-                  prepend-inner-icon="mdi-swap-vertical"
-                />
-              </VCol>
-              <VCol cols="12" sm="4">
-                <VAutocomplete
-                  v-model="currency"
-                  :items="currencyItems"
-                  :label="t('whereToChange.currency')"
-                  variant="outlined"
-                  density="comfortable"
-                  hide-details
-                  item-title="title"
-                  item-value="value"
-                  data-testid="wtc-currency"
-                  prepend-inner-icon="mdi-cash-multiple"
-                />
-              </VCol>
-              <VCol cols="12" sm="4">
-                <VTextField
-                  v-model="amountDisplay"
-                  :label="t('whereToChange.amount')"
-                  variant="outlined"
-                  density="comfortable"
-                  hide-details
-                  type="text"
-                  inputmode="decimal"
-                  data-testid="wtc-amount"
-                  prepend-inner-icon="mdi-cash"
-                />
-              </VCol>
-            </VRow>
+      <VCard variant="elevated" class="wtc-card pa-4 pa-md-6" elevation="0">
+        <div class="wtc-layout">
+          <!-- Controls -->
+          <VRow class="wtc-controls">
+            <VCol cols="12" sm="4" md="12">
+              <VSelect
+                v-model="operation"
+                :items="operationItems"
+                :label="t('whereToChange.operation')"
+                variant="outlined"
+                density="comfortable"
+                hide-details
+                item-title="title"
+                item-value="value"
+                data-testid="wtc-operation"
+                prepend-inner-icon="mdi-swap-vertical"
+              />
+            </VCol>
+            <VCol cols="12" sm="4" md="12">
+              <VAutocomplete
+                v-model="currency"
+                :items="currencyItems"
+                :label="t('whereToChange.currency')"
+                variant="outlined"
+                density="comfortable"
+                hide-details
+                item-title="title"
+                item-value="value"
+                data-testid="wtc-currency"
+                prepend-inner-icon="mdi-cash-multiple"
+              />
+            </VCol>
+            <VCol cols="12" sm="4" md="12">
+              <VTextField
+                v-model="amountDisplay"
+                :label="t('whereToChange.amount')"
+                variant="outlined"
+                density="comfortable"
+                hide-details
+                type="text"
+                inputmode="decimal"
+                data-testid="wtc-amount"
+                prepend-inner-icon="mdi-cash"
+              />
+            </VCol>
+          </VRow>
 
+          <div class="wtc-results">
             <!-- Loading the live rates -->
             <LoadingState v-if="loadingRates" variant="block" :label="`${t('loading')}…`" />
 
@@ -71,14 +71,13 @@
               v-else-if="!ranking.ranked.length"
               type="info"
               variant="tonal"
-              class="mt-4"
               data-testid="wtc-empty"
             >
               {{ t('whereToChange.noData') }}
             </VAlert>
 
             <!-- Deterministic ranking -->
-            <div v-else class="wtc-ranking mt-4" data-testid="wtc-ranking">
+            <div v-else class="wtc-ranking" data-testid="wtc-ranking">
               <p class="text-subtitle-1 font-weight-bold mb-3">
                 {{ rankingHeading }}
               </p>
@@ -135,26 +134,28 @@
               <p class="text-caption text-grey-lighten-1 mt-2">
                 {{ t('whereToChange.marketAverage') }}: {{ formatUyu(ranking.marketAverage) }}
               </p>
-
-              <!-- AI prose recommendation (client-only, never blocks SSR) -->
-              <ClientOnly>
-                <VDivider class="my-4" />
-                <LoadingState v-if="aiPending" :label="t('whereToChange.aiLoading')" />
-                <div v-else-if="renderedRecommendation" class="wtc-ai" data-testid="wtc-ai">
-                  <div class="d-flex align-center mb-2">
-                    <VIcon size="small" color="primary" class="mr-1">mdi-creation</VIcon>
-                    <span class="text-caption text-grey-lighten-1">
-                      {{ t('whereToChange.aiLabel') }}
-                    </span>
-                  </div>
-                  <!-- eslint-disable-next-line vue/no-v-html -->
-                  <div class="wtc-ai-content text-body-1" v-html="renderedRecommendation" />
-                </div>
-              </ClientOnly>
             </div>
-          </VCard>
-        </VCol>
-      </VRow>
+          </div>
+
+          <!-- AI prose recommendation (client-only, never blocks SSR). Under the controls on a
+               desktop, after the ranking on a phone: it explains the ranking. -->
+          <div v-if="!loadingRates && ranking.ranked.length" class="wtc-aside">
+            <ClientOnly>
+              <LoadingState v-if="aiPending" :label="t('whereToChange.aiLoading')" />
+              <div v-else-if="renderedRecommendation" class="wtc-ai" data-testid="wtc-ai">
+                <div class="d-flex align-center mb-2">
+                  <VIcon size="small" color="primary" class="mr-1">mdi-creation</VIcon>
+                  <span class="text-caption text-grey-lighten-1">
+                    {{ t('whereToChange.aiLabel') }}
+                  </span>
+                </div>
+                <!-- eslint-disable-next-line vue/no-v-html -->
+                <div class="wtc-ai-content text-body-1" v-html="renderedRecommendation" />
+              </div>
+            </ClientOnly>
+          </div>
+        </div>
+      </VCard>
     </VContainer>
   </section>
 </template>
@@ -320,6 +321,33 @@ watch([operation, currency], ([op, cur]) => {
   background: rgb(var(--v-theme-surface));
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px;
+}
+
+/* A desktop puts the question at the left and the answer at the right: the page's column is wide
+   enough for both, and a single 1200 px row would leave the house and its total too far apart. */
+.wtc-layout {
+  display: grid;
+  gap: 24px;
+}
+
+@media (min-width: 960px) {
+  .wtc-layout {
+    grid-template: 'controls results' auto 'aside results' 1fr / minmax(0, 5fr) minmax(0, 7fr);
+    gap: 24px 40px;
+  }
+
+  .wtc-controls {
+    grid-area: controls;
+    --v-col-gap-y: 16px;
+  }
+
+  .wtc-results {
+    grid-area: results;
+  }
+
+  .wtc-aside {
+    grid-area: aside;
+  }
 }
 
 .wtc-item {

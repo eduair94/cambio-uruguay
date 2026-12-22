@@ -14,7 +14,6 @@ export const STYLE_DEBT: Record<string, Record<string, number>> = {
   'pages/autos-usados-uruguay/[key].vue': { copiedListReset: 1 },
   'pages/comprar-auto-con-deuda-uruguay.vue': { copiedPageTitle: 1 },
   'pages/equipar-casa-uruguay/index.vue': { copiedSectionTitle: 1 },
-  'pages/index.vue': { copiedSectionTitle: 1 },
   'pages/mcp-ine-uruguay.vue': { copiedSectionTitle: 1 },
   'pages/mercado-it-uruguay.vue': { copiedPageTitle: 1, copiedSectionTitle: 1 },
   'pages/pizarra.vue': { copiedPageTitle: 1 },

@@ -27,9 +27,6 @@ const FORM_PAGES = ['pages/contacto.vue', 'pages/newsletter/index.vue', 'pages/o
 const CENTRED_BLOCKS = [
   'pages/descuentos-con-tarjeta-uruguay/index.vue .fs-note', // aclaración de una línea bajo la lista
   'pages/guias/index.vue .gi-search', // buscador
-  'pages/index.vue .exchange-card', // conversor de la portada
-  'pages/index.vue .hero-content', // portada
-  'pages/index.vue .hero-secondary', // portada
   'pages/pizarra.vue .pz-wrap', // layout widget, pantalla completa
   'pages/sillas-escritorio-uruguay/index.vue .empty-state', // mensaje de lista vacía
 ]

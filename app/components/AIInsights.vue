@@ -4,138 +4,130 @@
     <v-container>
       <HomeSectionHeading :title="t('ai.title')" :subtitle="t('ai.subtitle')" />
 
-      <v-row justify="center">
-        <v-col cols="12" md="10" lg="8">
-          <v-card variant="elevated" class="ai-card pa-4 pa-md-6" elevation="4">
-            <!-- Quick Action Chips -->
-            <div class="action-chips-grid mb-5">
-              <v-chip
-                v-for="action in quickActions"
-                :key="action.type"
-                :color="selectedType === action.type ? 'primary' : 'default'"
-                :variant="selectedType === action.type ? 'flat' : 'outlined'"
-                :prepend-icon="action.icon"
-                size="large"
-                class="action-chip"
-                @click="selectType(action.type)"
-              >
-                {{ action.label }}
-              </v-chip>
-            </div>
+      <v-card variant="elevated" class="ai-card pa-4 pa-md-6" elevation="0">
+        <!-- Quick Action Chips -->
+        <div class="action-chips-grid mb-5">
+          <v-chip
+            v-for="action in quickActions"
+            :key="action.type"
+            :color="selectedType === action.type ? 'primary' : 'default'"
+            :variant="selectedType === action.type ? 'flat' : 'outlined'"
+            :prepend-icon="action.icon"
+            size="large"
+            class="action-chip"
+            role="button"
+            :aria-pressed="selectedType === action.type ? 'true' : 'false'"
+            @click="selectType(action.type)"
+          >
+            {{ action.label }}
+          </v-chip>
+        </div>
 
-            <!-- Currency selector (for currency-specific analyses) -->
-            <v-row v-if="showCurrencySelector" class="mb-4" justify="center">
-              <v-col cols="12" sm="8" md="6">
-                <VAutocomplete
-                  v-model="selectedCurrency"
-                  :items="currencyItems"
-                  :label="t('ai.selectCurrency')"
-                  variant="outlined"
-                  density="comfortable"
-                  hide-details
-                  prepend-inner-icon="mdi-currency-usd"
-                />
-              </v-col>
-            </v-row>
+        <!-- Currency selector (for currency-specific analyses) -->
+        <v-row v-if="showCurrencySelector" class="mb-4">
+          <v-col cols="12" sm="8" md="6">
+            <VAutocomplete
+              v-model="selectedCurrency"
+              :items="currencyItems"
+              :label="t('ai.selectCurrency')"
+              variant="outlined"
+              density="comfortable"
+              hide-details
+              prepend-inner-icon="mdi-currency-usd"
+            />
+          </v-col>
+        </v-row>
 
-            <!-- Custom prompt input -->
-            <v-row v-if="selectedType === 'custom'" class="mb-4" justify="center">
-              <v-col cols="12" sm="10" md="8">
-                <v-text-field
-                  v-model="customPrompt"
-                  maxlength="500"
-                  :label="t('ai.customQuestion')"
-                  :placeholder="t('ai.askPlaceholder')"
-                  variant="outlined"
-                  density="comfortable"
-                  hide-details
-                  prepend-inner-icon="mdi-chat-question"
-                  @keydown.enter="runAnalysis"
-                />
-              </v-col>
-            </v-row>
+        <!-- Custom prompt input -->
+        <v-row v-if="selectedType === 'custom'" class="mb-4">
+          <v-col cols="12" sm="10" md="8">
+            <v-text-field
+              v-model="customPrompt"
+              maxlength="500"
+              :label="t('ai.customQuestion')"
+              :placeholder="t('ai.askPlaceholder')"
+              variant="outlined"
+              density="comfortable"
+              hide-details
+              prepend-inner-icon="mdi-chat-question"
+              @keydown.enter="runAnalysis"
+            />
+          </v-col>
+        </v-row>
 
-            <!-- Analyze button -->
-            <div class="text-center mb-2">
-              <v-btn
-                :loading="loading"
-                :disabled="!canAnalyze"
-                color="primary"
-                size="large"
-                rounded="lg"
-                class="analyze-btn px-8"
-                :prepend-icon="loading ? '' : 'mdi-creation'"
-                @click="runAnalysis"
-              >
-                {{ loading ? t('ai.analyzing') : t('ai.analyze') }}
-              </v-btn>
-            </div>
+        <!-- Analyze button -->
+        <div class="mb-2">
+          <v-btn
+            :loading="loading"
+            :disabled="!canAnalyze"
+            color="primary"
+            size="large"
+            rounded="lg"
+            class="analyze-btn px-8"
+            :prepend-icon="loading ? '' : 'mdi-creation'"
+            @click="runAnalysis"
+          >
+            {{ loading ? t('ai.analyzing') : t('ai.analyze') }}
+          </v-btn>
+        </div>
 
-            <!-- Loading state -->
-            <LoadingState v-if="loading" variant="block" :label="t('ai.generating')" />
+        <!-- Loading state -->
+        <LoadingState v-if="loading" variant="block" :label="t('ai.generating')" />
 
-            <!-- Error state -->
-            <v-alert
-              v-if="error && !loading"
-              type="error"
-              variant="tonal"
-              class="mb-4 mt-4"
-              closable
+        <!-- Error state -->
+        <v-alert v-if="error && !loading" type="error" variant="tonal" class="mb-4 mt-4" closable>
+          {{ error }}
+          <template #append>
+            <v-btn variant="text" size="small" @click="runAnalysis">
+              {{ t('ai.tryAgain') }}
+            </v-btn>
+          </template>
+        </v-alert>
+
+        <!-- Results -->
+        <div v-if="insight && !loading" class="insight-result mt-4">
+          <v-divider class="mb-4" />
+
+          <!-- Cached indicator -->
+          <div v-if="insight.cached" class="d-flex align-center mb-2">
+            <v-icon size="small" color="grey" class="mr-1">mdi-cached</v-icon>
+            <span class="text-caption text-grey">{{ t('ai.cached') }}</span>
+          </div>
+
+          <!-- Truncation warning -->
+          <v-alert
+            v-if="insight.truncated"
+            type="warning"
+            variant="tonal"
+            density="compact"
+            class="mb-3"
+          >
+            {{ t('ai.truncatedWarning') }}
+          </v-alert>
+
+          <!-- Markdown rendered content -->
+          <div
+            class="insight-content cu-mobile-cards cu-stack-md text-body-1"
+            v-html="renderedInsight"
+          />
+
+          <!-- Actions -->
+          <div class="insight-actions d-flex justify-space-between align-center mt-4 pt-3">
+            <span class="text-caption text-grey-darken-1">
+              {{ t('ai.disclaimer') }}
+            </span>
+            <v-btn
+              variant="text"
+              color="primary"
+              size="small"
+              prepend-icon="mdi-refresh"
+              @click="runAnalysis"
             >
-              {{ error }}
-              <template #append>
-                <v-btn variant="text" size="small" @click="runAnalysis">
-                  {{ t('ai.tryAgain') }}
-                </v-btn>
-              </template>
-            </v-alert>
-
-            <!-- Results -->
-            <div v-if="insight && !loading" class="insight-result mt-4">
-              <v-divider class="mb-4" />
-
-              <!-- Cached indicator -->
-              <div v-if="insight.cached" class="d-flex align-center mb-2">
-                <v-icon size="small" color="grey" class="mr-1">mdi-cached</v-icon>
-                <span class="text-caption text-grey">{{ t('ai.cached') }}</span>
-              </div>
-
-              <!-- Truncation warning -->
-              <v-alert
-                v-if="insight.truncated"
-                type="warning"
-                variant="tonal"
-                density="compact"
-                class="mb-3"
-              >
-                {{ t('ai.truncatedWarning') }}
-              </v-alert>
-
-              <!-- Markdown rendered content -->
-              <div
-                class="insight-content cu-mobile-cards cu-stack-md text-body-1"
-                v-html="renderedInsight"
-              />
-
-              <!-- Actions -->
-              <div class="insight-actions d-flex justify-space-between align-center mt-4 pt-3">
-                <span class="text-caption text-grey-darken-1">
-                  {{ t('ai.disclaimer') }}
-                </span>
-                <v-btn
-                  variant="text"
-                  color="primary"
-                  size="small"
-                  prepend-icon="mdi-refresh"
-                  @click="runAnalysis"
-                >
-                  {{ t('ai.newAnalysis') }}
-                </v-btn>
-              </div>
-            </div>
-          </v-card>
-        </v-col>
-      </v-row>
+              {{ t('ai.newAnalysis') }}
+            </v-btn>
+          </div>
+        </div>
+      </v-card>
     </v-container>
   </section>
 </template>
@@ -389,7 +381,7 @@ defineExpose({ isAvailable })
   font-size: 1.25rem;
 }
 .insight-content :deep(h3) {
-  font-size: 1.1rem;
+  font-size: var(--cu-font-lead);
 }
 .insight-content :deep(h4) {
   font-size: 1rem;
@@ -427,7 +419,7 @@ defineExpose({ isAvailable })
 .insight-content :deep(table) {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: var(--cu-font-list);
   margin: 0.5rem 0;
 }
 
@@ -465,7 +457,7 @@ defineExpose({ isAvailable })
   background: rgba(255, 255, 255, 0.08);
   padding: 0.15rem 0.35rem;
   border-radius: 4px;
-  font-size: 0.85em;
+  font-size: var(--cu-font-list);
 }
 
 .insight-content :deep(pre) {

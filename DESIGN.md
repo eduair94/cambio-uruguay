@@ -346,6 +346,13 @@ as `label` / `meta` / `list-text` / `secondary-body`, so the detector can tell a
 from a page-local invention — before, the rule lived in this prose only, and every one of the four
 read as drift.
 
+**The One Scale Rule.** A new page or component picks its sizes, it does not write them. The H1 is
+`<PageHead>` or `cu-page-title`, a section's H2 is `cu-section-title`, a block's H2 is
+`cu-block-title`, and any other `font-size` is a `--cu-font-*` token. Never `text-h4 text-md-h3` on a
+title: that is how titles of the same rank came to four sizes, and the site to 180 `font-size` values
+(measured 2026-12-22). `app/tests/unit/typeScale.test.ts` fails a new file that breaks it; the older
+ones are listed with what they owe, which only goes down: whoever touches one lowers it.
+
 **The Stat Step.** A headline figure in a stat or metric card is `stat` (700, 1.5rem, tabular
 nums) — the one size above Title that is not a heading. It exists because The Number Breathes Rule
 needs a size to breathe at, and because 14 files had already converged on it.
@@ -376,6 +383,14 @@ that leaves half the page empty, give the space a job (the date column of /noved
 beside the form in `NewsletterCapture.vue`) instead of shrinking the page. A page that is one short
 form and nothing else puts `cu-form-column` on its row and its name in the test's list.
 `app/tests/unit/pageWidth.test.ts` fails on a new one; `npm run audit:column` measures every template.
+
+**The Home Is One Column Rule.** The home is full-bleed only for its tinted bands: every section's
+content sits on the site's own 1224px column and starts at its left edge, with one H2 size
+(`cu-section-title`, through `<HomeSectionHeading>`). Only the hero is centred. Until 2026-12-22 it
+had six H2 sizes (18 to 35px; on a phone, 34px under a 32px H1) and five left edges at 1920px,
+because sections capped themselves at a 10/8 column or centred their head. A section that looks
+empty at 1224px gets a second column (`WhereToChange.vue`: the question at the left, the ranking at
+the right), never a narrower box. `app/tests/unit/homeSections.test.ts` keeps it.
 
 Breakpoints are pinned to the Vuetify 3 thresholds in **both** `useDisplay()` and
 `$grid-breakpoints` — xs 0, sm 600px, md 960px, lg 1280px, xl 1920px, xxl 2560px — so JS reflow and
@@ -808,7 +823,7 @@ and one had already lost the rule that kept its source line at the foot.
 | ------------------------------------------------ | --------------------------------------------------------------------------- | ----------------------------- |
 | The head that opens a page (chip, H1, lead)      | `<PageHead>` (`align="start"` for tools and results)                        | `seoContract.test.ts`         |
 | An editorial H1 / H2                             | `.cu-page-title` / `.cu-section-title`                                      | `stylePrimitives.test.ts`     |
-| The title + subtitle that open a home section    | `<HomeSectionHeading>` (`centered`, `wide`)                                 | —                             |
+| The title + subtitle that open a home section    | `<HomeSectionHeading>` (left edge, one size; no `centered`)                 | `homeSections.test.ts`        |
 | A block's H2 in a listing sheet or a tool        | `.cu-block-title`                                                           | `stylePrimitives.test.ts`     |
 | A kicker over a title                            | `.cu-eyebrow`                                                               | `stylePrimitives.test.ts`     |
 | An opening paragraph                             | `.cu-lead` (with `.cu-ink-soft` in guides)                                  | `stylePrimitives.test.ts`     |

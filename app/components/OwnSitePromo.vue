@@ -18,7 +18,7 @@
     </div>
 
     <div class="own-site-promo__copy">
-      <h2>{{ title }}</h2>
+      <h2 class="cu-block-title">{{ title }}</h2>
       <p>{{ description }}</p>
     </div>
 
@@ -118,7 +118,7 @@ onBeforeUnmount(() => observer?.disconnect())
 .own-site-promo__brand {
   display: block;
   max-width: 6ch;
-  font-size: 1.75rem;
+  font-size: var(--cu-font-stat);
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -132,10 +132,6 @@ onBeforeUnmount(() => observer?.disconnect())
 .own-site-promo__copy h2 {
   margin: 0;
   color: inherit;
-  font-size: clamp(1.25rem, 2vw, 1.5rem);
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
