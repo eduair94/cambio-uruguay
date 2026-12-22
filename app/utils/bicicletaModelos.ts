@@ -17,6 +17,7 @@ import type {
   MonopatinModelSummary,
   MonopatinNumericField,
   MonopatinSpecTableRow,
+  MovilidadBrandSheet,
 } from './monopatinModelos'
 
 export const BICICLETA_MODEL_HUB = '/bicicletas-electricas-uruguay'
@@ -40,6 +41,22 @@ export const BICICLETA_VARIANT_LABEL: Readonly<Record<string, string>> = {
 export function bicicletaRealRangeKm(km: number | null | undefined): number | null {
   return typeof km === 'number' && km > 0 ? Math.round(km * BICICLETA_AUTONOMIA_REAL) : null
 }
+
+/**
+ * La autonomía en la calle de un modelo, o null si no hay que estimarla: el 60 % vale para una cifra
+ * medida con la asistencia más baja, y una marca que separa «sólo con acelerador» de «con asistencia»
+ * ya dice las dos (la Snake F500: 50 y 60 km; el 60 % publicaba «unos 30»).
+ */
+export const bicicletaModelRealRangeKm = (
+  rangeKm: number | null | undefined,
+  rangeAssistKm: number | null | undefined
+): number | null => (rangeAssistKm ? null : bicicletaRealRangeKm(rangeKm))
+
+/** "6 horas", o "4 a 6 horas" si la ficha de la marca da el rango. */
+export const bicicletaChargeHoursLabel = (
+  hours: number,
+  sheet: MovilidadBrandSheet | null | undefined
+): string => `${sheet?.chargeHoursMin ? `${num(sheet.chargeHoursMin)} a ` : ''}${num(hours)} horas`
 
 /** "Gyroor C3": la marca y el modelo, que es como se busca. */
 export const bicicletaModelShortName = (
@@ -124,12 +141,34 @@ const SPEC_TABLE: ReadonlyArray<{ key: MonopatinConsensusField; label: string; u
 const measure = (value: number, unit?: string) =>
   unit === '"' ? `${num(value)}"` : unit ? `${num(value)}${NB}${unit}` : num(value)
 
-/** La ficha técnica del modelo, fila por fila, con cuánto coinciden las fichas de sus avisos. */
-export function bicicletaSpecTableRows(specs: MonopatinConsensus): MonopatinSpecTableRow[] {
+const BRAND_SHEET_NOTE = 'Ficha de la marca'
+
+/**
+ * La ficha técnica del modelo, fila por fila, con cuánto coinciden las fichas de sus avisos o, si el
+ * dato lo publica la marca, con esa fuente.
+ */
+export function bicicletaSpecTableRows(
+  specs: MonopatinConsensus,
+  sheet?: MovilidadBrandSheet | null
+): MonopatinSpecTableRow[] {
   const rows: MonopatinSpecTableRow[] = []
+  const ownRow = (key: MonopatinSpecTableRow['key'], label: string, value: string) =>
+    rows.push({ key, label, value, note: BRAND_SHEET_NOTE })
   for (const { key, label, unit } of SPEC_TABLE) {
     const value = specs.values[key]
     if (value === null || value === undefined) continue
+    if (sheet?.fields.includes(key)) {
+      if (key === 'rangeKm' && typeof value === 'number' && sheet.rangeAssistKm) {
+        ownRow(key, 'Autonomía sólo con acelerador', measure(value, unit))
+        ownRow('rangeAssistKm', 'Autonomía con asistencia', measure(sheet.rangeAssistKm, unit))
+      } else if (typeof value === 'number') {
+        const min = key === 'chargeHours' ? sheet.chargeHoursMin : null
+        ownRow(key, label, `${min ? `${num(min)} a ` : ''}${measure(value, unit)}`)
+      } else {
+        ownRow(key, label, typeof value === 'boolean' ? yesNo(value) : value)
+      }
+      continue
+    }
     const agree = specs.agree[key]
     const several = agree && agree.of >= 2 ? agree : null
     if (typeof value === 'number') {
@@ -159,6 +198,7 @@ export function bicicletaSpecTableRows(specs: MonopatinConsensus): MonopatinSpec
       })
     }
   }
+  if (sheet?.frame) ownRow('frame', 'Cuadro', sheet.frame)
   return rows
 }
 
@@ -189,14 +229,15 @@ const COMPARE_SPECS: readonly CompareSpec[] = [
     key: 'rangeKm',
     label: 'Autonomía declarada',
     rule: 'max',
-    read: m => m.specs?.rangeKm ?? null,
+    // Las demás declaran la autonomía con asistencia: se compara lo mismo con lo mismo.
+    read: m => m.rangeAssistKm ?? m.specs?.rangeKm ?? null,
     format: withUnit('km'),
   },
   {
     key: 'realRangeKm',
     label: 'Autonomía estimada en la calle',
     rule: 'max',
-    read: m => bicicletaRealRangeKm(m.specs?.rangeKm),
+    read: m => bicicletaModelRealRangeKm(m.specs?.rangeKm, m.rangeAssistKm),
     format: withUnit('km'),
   },
   {
@@ -303,6 +344,7 @@ export function bicicletaCompareRows(
 export function bicicletaModelFaq(model: MonopatinModelDoc): FaqItem[] {
   const short = bicicletaModelShortName(model)
   const v = model.specs?.values
+  const sheet = model.brandSheet
   const faq: FaqItem[] = []
 
   const price: string[] = []
@@ -328,17 +370,21 @@ export function bicicletaModelFaq(model: MonopatinModelDoc): FaqItem[] {
     faq.push({
       id: 'bicicleta-modelo-autonomia',
       question: `¿Qué autonomía tiene la ${short}?`,
-      answer:
-        `La ficha declara ${num(v.rangeKm)} km por carga, medidos por el fabricante con la asistencia más baja. ` +
-        `Con asistencia media y alguna cuesta, contá con unos ${bicicletaRealRangeKm(v.rangeKm)} km ` +
-        `(el 60 % de lo declarado, la misma regla del asesor de la página de bicicletas).`,
+      answer: sheet?.rangeAssistKm
+        ? `La ficha de ${sheet.brand} declara ${num(v.rangeKm)} km por carga usando sólo el acelerador y ${num(sheet.rangeAssistKm)} km pedaleando con asistencia. ` +
+          'Son cifras de la marca, no una medición nuestra: el peso, las cuestas y el viento las bajan.'
+        : `La ficha declara ${num(v.rangeKm)} km por carga, una cifra que se suele medir con la asistencia más baja. ` +
+          `Con asistencia media y alguna cuesta, contá con unos ${bicicletaRealRangeKm(v.rangeKm)} km ` +
+          `(el 60 % de lo declarado, la misma regla del asesor de la página de bicicletas).`,
     })
   }
 
   if (v?.chargeHours || v?.batteryWh || v?.removableBattery) {
     const parts: string[] = []
     if (v.chargeHours)
-      parts.push(`Según la ficha, la carga completa tarda ${num(v.chargeHours)} horas.`)
+      parts.push(
+        `Según la ficha, la carga completa tarda ${bicicletaChargeHoursLabel(v.chargeHours, sheet)}.`
+      )
     const cost = monopatinChargeCostUyu(v.batteryWh)
     if (v.batteryWh && cost !== null) {
       parts.push(

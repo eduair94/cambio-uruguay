@@ -47,6 +47,7 @@ export default defineEventHandler(async (event): Promise<MonopatinModelListRespo
         indexable: 1,
         generatedAt: 1,
         'specs.values': 1,
+        'brandSheet.rangeAssistKm': 1,
       })
       .maxTimeMS(5000)
       .lean()) as unknown as MonopatinModelDoc[]
