@@ -42,6 +42,8 @@ const CATALOG = [
   'cu-page-title',
   'cu-section-title',
   'cu-block-title',
+  'cu-tail-block',
+  'cu-tail-lead',
 ]
 
 describe('primitives.css', () => {

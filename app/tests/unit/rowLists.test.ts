@@ -74,6 +74,27 @@ describe('listas de filas', () => {
   })
 })
 
+describe('los bloques del pie que dibuja el layout', () => {
+  // Hasta el 2026-12-21 eran cinco aspectos en una pantalla: tarjeta, pastillas de distinto ancho,
+  // barra plegable, términos con comas y tarjetas con rótulo en mayúsculas.
+  it.each(['DirectorioAnalisis', 'TemaVecinos', 'RelatedPages'])(
+    '%s es una lista de filas dentro del mismo bloque',
+    name => {
+      const source = files.find(({ file }) => file === `components/${name}.vue`)!.source
+      expect(source).toContain('<LinkRows')
+      expect(source).toMatch(/<nav[^>]*class="[^"]*\bcu-tail-block\b/)
+      expect(source).toContain('cu-block-title')
+      expect(source).not.toMatch(/<(?:VCard|VCol|CollapsibleSection)\b/)
+    }
+  )
+
+  it('la fila es un enlace común: ni NuxtLink ni VListItem por cada una', () => {
+    const row = files.find(({ file }) => file === 'components/LinkRowList.vue')!.source
+    expect(row).toMatch(/<a :href="item\.href"/)
+    expect(row).not.toMatch(/<(?:NuxtLink|VListItem|RowItem|VIcon)\b/)
+  })
+})
+
 describe('el rojo de borrar', () => {
   it('ningún botón de borrar usa el naranja de los errores', () => {
     const bad = files.flatMap(({ file, source }) =>

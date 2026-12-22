@@ -6,10 +6,12 @@ import es from '../../i18n/locales/json/es.json'
 import pt from '../../i18n/locales/json/pt.json'
 import { DIRECTORIOS } from '../../utils/directorios'
 import {
+  directorioAnalisisVisible,
   familiaDe,
   familiaNavParaRuta,
   familiaNavRutas,
   familiaNavTotal,
+  rutasDeLaFamilia,
   type FamiliaNav,
 } from '../../utils/familiaNav'
 
@@ -226,6 +228,29 @@ describe('los grupos de la barra', () => {
         for (const part of key.split('.'))
           node = (node as Record<string, unknown> | undefined)?.[part]
         expect(typeof node, `${locale} ${key}`).toBe('string')
+      }
+  })
+})
+
+describe('el bloque directorio ↔ análisis del pie, como se dibuja', () => {
+  // El 2026-12-21 /historico cerraba con «De dónde salen estos datos» y una sola tarjeta: «Estado».
+  it('no promociona una ruta interna: con barra de familia, no queda nada que repetir', () => {
+    for (const page of ['/historico', '/casas-de-cambio', '/mapa', '/analiticas'])
+      expect(directorioAnalisisVisible(page), page).toBeNull()
+  })
+
+  it('sigue en un análisis de varias familias, que no tiene barra', () => {
+    const bloque = directorioAnalisisVisible('/ciberlunes-y-black-friday-uruguay')
+    expect(bloque?.links.some(link => link.kind === 'directorio')).toBe(true)
+  })
+
+  it('nunca repite la barra, y lo que excluyen los bloques siguientes es lo que se ve', () => {
+    for (const entry of DIRECTORIOS)
+      for (const page of [entry.to, ...(entry.analisis ?? [])]) {
+        const bar = familiaNavRutas(page)
+        const shown = directorioAnalisisVisible(page)?.links.map(link => link.to) ?? []
+        for (const to of shown) expect(bar, page).not.toContain(to)
+        expect(rutasDeLaFamilia(page), page).toEqual([...bar, ...shown])
       }
   })
 })
