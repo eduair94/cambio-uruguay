@@ -32,11 +32,13 @@ El hub `/directorios-uruguay` muestra el largo de la misma lista (`CURADOS`), co
 
 ## Precios
 
-- **USD por kWp sólo de 3 a 6 kWp** (`band3to6`): instalado y con alguna potencia publicada. Son 7
-  precios de 5 vendedores, y la página dice en cuántos el IVA no está claro. Es mínimo y máximo, nunca
+- **USD por kWp sólo de 3 a 6 kWp** (`band3to6`): instalado y con alguna potencia publicada. Son 6
+  precios de 4 vendedores, y la página dice en cuántos el IVA no está claro. Es mínimo y máximo, nunca
   un promedio. Con otros tamaños no hay datos para un rango.
 - La cuenta usa los kWp de los paneles; si el vendedor no los publica, la potencia del inversor o la
   nominal del aviso, y la tabla lo dice en cada fila (`kwpBasis`).
+- **«Instalado» sólo si lo dice la publicación o la página del vendedor.** El resumen de un buscador no
+  alcanza: el sistema de 5,1 kWp de Alternativas Sustentables quedó en «Otros sistemas» por eso.
 - **Los kits sin instalación van en su propia tabla** y nunca entran en el rango ni en la cifra que
   muestra la fila de una empresa.
 
