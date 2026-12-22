@@ -427,7 +427,6 @@ defineOgImageComponent('Cambio', {
 </script>
 <style scoped>
 .sale-detail {
-  max-width: 1280px;
   padding: 12px;
 }
 @layer vuetify-overrides.cu-reset {

@@ -622,10 +622,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.constr-page {
-  max-width: 1180px;
-}
-
 .constr-lead {
   margin-top: 0;
   line-height: 1.65;

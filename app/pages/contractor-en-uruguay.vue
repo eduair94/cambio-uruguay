@@ -328,9 +328,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.contractor-page {
-  max-width: 1180px;
-}
 .myth-card {
   border-color: rgba(var(--v-theme-warning), 0.5);
 }

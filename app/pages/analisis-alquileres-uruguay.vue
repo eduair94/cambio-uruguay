@@ -733,7 +733,6 @@ useHead(() => ({
 
 <style scoped>
 .rental-analysis {
-  max-width: 1200px;
   padding-bottom: 56px;
 }
 .rental-analysis h2,

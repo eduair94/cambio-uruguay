@@ -689,10 +689,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.foreign-import-page {
-  max-width: 1180px;
-}
-
 .hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(380px, 0.92fr);

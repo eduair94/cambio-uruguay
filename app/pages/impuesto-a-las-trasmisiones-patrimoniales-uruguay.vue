@@ -530,10 +530,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.itp-page {
-  max-width: 1180px;
-}
-
 .itp-lead {
   margin-top: 0;
   line-height: 1.65;

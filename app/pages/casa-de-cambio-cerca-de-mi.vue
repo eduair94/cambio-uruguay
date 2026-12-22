@@ -312,11 +312,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.nearby-casas-page {
-  max-width: 1200px;
-  margin-inline: auto;
-}
-
 @media (max-width: 599.98px) {
   .nearby-sort {
     display: flex;

@@ -691,9 +691,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.ro-page {
-  max-width: 1440px;
-}
 .ro-head {
   display: flex;
   flex-wrap: wrap;

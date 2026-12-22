@@ -377,10 +377,6 @@ useHead(() => ({
 .def-link:hover {
   text-decoration: var(--cu-link-hover, underline);
 }
-
-.def-page {
-  max-width: 1180px;
-}
 .thesis-card,
 .highlight-card {
   border-color: rgba(var(--v-theme-primary), 0.45);

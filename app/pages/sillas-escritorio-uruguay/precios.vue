@@ -154,10 +154,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.chair-prices {
-  max-width: 1240px;
-}
-
 .prices-close {
   display: flex;
   flex-wrap: wrap;

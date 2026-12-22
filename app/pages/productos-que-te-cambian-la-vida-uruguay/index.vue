@@ -433,9 +433,6 @@ useSchemaOrg([
     margin-top: 0;
   }
 }
-.vida-page {
-  max-width: 1120px;
-}
 .vida-title {
   max-width: 24ch;
   margin-bottom: 12px;

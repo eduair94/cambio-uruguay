@@ -10,7 +10,7 @@
         {{ t('legal.contact.intro') }}
       </PageHead>
 
-      <VRow justify="center">
+      <VRow justify="center" class="cu-form-column">
         <VCol cols="12" md="8" lg="6">
           <!-- The suggestion box / bug report (components/feedback/FeedbackForm.vue). First on the
                page: it is what most people come here for, and the footer links land on it. -->

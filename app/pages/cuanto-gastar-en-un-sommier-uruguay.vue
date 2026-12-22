@@ -660,9 +660,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.sommier {
-  max-width: 1120px;
-}
 /* Vuetify 4 no anula el margen de los bloques de texto: cada uno declara el suyo (DESIGN.md → "The
    Text Block Owns Its Top Margin Rule"). */
 .sommier p {

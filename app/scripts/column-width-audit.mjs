@@ -10,8 +10,9 @@
 //
 // For every template (one URL per sitemap family) and viewport it measures the reading column
 // (`.container_custom` content box minus the rail) and the block that holds the page's <h1>, and
-// reports pages whose title block uses less than RATIO of the column while being narrower than
-// READ px (a deliberately narrow reading measure inside a wide column is fine above that).
+// reports every page whose title block uses less than RATIO of the column. Until 2026-12-21 a block
+// wider than 860px passed even when the column was 1224, which is how 125 pages with a `max-width`
+// of their own went unreported; READ=860 brings that exemption back.
 //
 // Runs on a Chrome reached over CDP (the OMEN 15 tunnel by default), in a window of its own that it
 // closes; never drives another tab. FIX=1 injects the layout rules from layouts/default.vue
@@ -19,12 +20,12 @@
 //
 //   MSYS_NO_PATHCONV=1 PAGES=/tarjetas-de-debito-uruguay/oca-blue node scripts/column-width-audit.mjs
 //   FIX=1 node scripts/column-width-audit.mjs          # one URL per family, with the fix
-//   VIEWPORTS=1366,1600,1920 RATIO=0.85 READ=860 ...
+//   VIEWPORTS=1366,1600,1920 RATIO=0.95 ...
 const CDP = process.env.CDP || 'http://127.0.0.1:19222'
 const BASE = process.env.BASE || 'https://cambio-uruguay.com'
 const VIEWPORTS = (process.env.VIEWPORTS || '1366,1920').split(',').map(Number)
-const RATIO = Number(process.env.RATIO || 0.85)
-const READ = Number(process.env.READ || 860)
+const RATIO = Number(process.env.RATIO || 0.95)
+const READ = Number(process.env.READ || Infinity)
 
 // Mirrors the «Reading column» block of layouts/default.vue — keep both in step.
 const FIX_CSS = `
@@ -33,12 +34,43 @@ const FIX_CSS = `
   .container_custom > :not(.v-container) > .v-container {
     max-width: none;
   }
-  @media (min-width: 1280px) {
-    .container_custom--rail > .v-container > .v-row:is(.justify--center, .justify-center) > .v-col:only-child,
-    .container_custom--rail > :not(.v-container) > .v-container > .v-row:is(.justify--center, .justify-center) > .v-col:only-child {
-      flex: 0 0 100%;
-      max-width: 100%;
-    }
+  .container_custom
+    > .v-container
+    > .v-row:is(.justify--center, .justify-center):not(.cu-form-column)
+    > .v-col:only-child,
+  .container_custom
+    > :not(.v-container)
+    > .v-container
+    > .v-row:is(.justify--center, .justify-center):not(.cu-form-column)
+    > .v-col:only-child {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+  .container_custom
+    > .v-container
+    > .v-row:is(.justify--center, .justify-center):not(.cu-form-column)
+    > .v-col:only-child
+    :where(p, blockquote, ul:not([class]), ol:not([class])),
+  .container_custom
+    > :not(.v-container)
+    > .v-container
+    > .v-row:is(.justify--center, .justify-center):not(.cu-form-column)
+    > .v-col:only-child
+    :where(p, blockquote, ul:not([class]), ol:not([class])) {
+    max-width: 72ch;
+  }
+  .container_custom
+    > .v-container
+    > .v-row:is(.justify--center, .justify-center):not(.cu-form-column)
+    > .v-col:only-child
+    :where(p.text-center, .text-center p),
+  .container_custom
+    > :not(.v-container)
+    > .v-container
+    > .v-row:is(.justify--center, .justify-center):not(.cu-form-column)
+    > .v-col:only-child
+    :where(p.text-center, .text-center p) {
+    margin-inline: auto;
   }
 }`
 
@@ -155,7 +187,7 @@ const navigate = async url => {
 }
 
 console.log(
-  `${BASE} · ${routes.length} routes · ${VIEWPORTS.join('/')} px · fix=${process.env.FIX ? 'on' : 'off'} · flag < ${RATIO} of the column and < ${READ}px\n`
+  `${BASE} · ${routes.length} routes · ${VIEWPORTS.join('/')} px · fix=${process.env.FIX ? 'on' : 'off'} · flag < ${RATIO} of the column\n`
 )
 const narrow = []
 try {

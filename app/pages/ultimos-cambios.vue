@@ -401,10 +401,6 @@ defineOgImageComponent('Cambio', {
 </script>
 
 <style scoped>
-.changes-page {
-  max-width: 1120px;
-}
-
 .changes-hero-card {
   border: 1px solid rgba(184, 243, 230, 0.16);
 }

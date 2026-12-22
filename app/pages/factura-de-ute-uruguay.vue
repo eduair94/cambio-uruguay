@@ -687,9 +687,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.bills-page {
-  max-width: 1180px;
-}
 .bracket-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));

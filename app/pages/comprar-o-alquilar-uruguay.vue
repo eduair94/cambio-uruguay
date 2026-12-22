@@ -457,9 +457,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.bvr-page {
-  max-width: 1180px;
-}
 .verdict-card {
   border-color: rgba(var(--v-theme-primary), 0.45);
 }

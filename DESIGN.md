@@ -364,13 +364,18 @@ Content sits in a single centred column: `.container_custom` caps the page at **
 its own gutter (each page's `<VContainer>` adds the other 16px), and full-bleed routes (home, `/mapa`, `/sucursales`, `/avanzado`) opt out by route class
 rather than by page-local CSS. The app bar is fixed; `VMain` reserves 64px (56px under 768px).
 
-**The Page Fills Its Column Rule.** The page's `<VContainer>` fills the frame (Vuetify's
-per-viewport 1000/1400px cap is lifted in `app/layouts/default.vue`, «Reading column»), and next to the
-desktop ad rail a page's single centred column (`<VRow justify="center"><VCol md="10" lg="9">`)
-takes the whole ~900px reading column. A page that wants a narrower measure says so on purpose
-(`max-width: 72ch` on its prose), never through a grid span sized for a wider container — that left
-/tarjetas-de-debito-uruguay/oca-blue at 669 of 900px (2026-12-01). `npm run audit:column` measures
-every template.
+**The Page Fills Its Column Rule.** One width for every page, and the layout is the only one that sets
+it (`app/layouts/default.vue`, «Reading column»): 1224px of content, or ~900 beside the desktop ad
+rail. The page's `<VContainer>` fills the frame, and so does a page's single centred column (`<VRow
+justify="center"><VCol md="10" lg="9">`), with or without the rail, so its edges always meet the
+blocks the layout appends after it. **A page root never declares a width**, neither in a scoped rule
+nor in a `style`: until 2026-12-21, 125 did, with twenty values between 720 and 1440, and /novedades
+was 860px of page over a 1224px tail. What stays narrow is the text, never the page: `cu-prose` on
+the container caps paragraphs and plain lists at 72ch, while cards, tables and grids use the width. If
+that leaves half the page empty, give the space a job (the date column of /novedades, the invitation
+beside the form in `NewsletterCapture.vue`) instead of shrinking the page. A page that is one short
+form and nothing else puts `cu-form-column` on its row and its name in the test's list.
+`app/tests/unit/pageWidth.test.ts` fails on a new one; `npm run audit:column` measures every template.
 
 Breakpoints are pinned to the Vuetify 3 thresholds in **both** `useDisplay()` and
 `$grid-breakpoints` — xs 0, sm 600px, md 960px, lg 1280px, xl 1920px, xxl 2560px — so JS reflow and

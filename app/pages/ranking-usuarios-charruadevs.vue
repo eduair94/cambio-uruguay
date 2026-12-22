@@ -321,9 +321,6 @@ useSeoMeta({
 </script>
 
 <style scoped>
-.cd-rank {
-  max-width: 1080px;
-}
 .eyebrow {
   font-size: 0.75rem;
   letter-spacing: 0.06em;

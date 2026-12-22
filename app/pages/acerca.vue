@@ -1,6 +1,6 @@
 <template>
   <div class="about-page">
-    <VContainer class="about-container">
+    <VContainer class="about-container cu-prose">
       <!-- Header -->
       <header class="about-header">
         <p class="about-eyebrow">{{ t('acerca.tag') }}</p>
@@ -516,10 +516,6 @@ useHead({
   min-width: 0;
   container-type: inline-size;
   color: rgb(var(--v-theme-on-surface));
-}
-
-.about-container {
-  max-width: 78ch;
 }
 
 @layer vuetify-overrides.cu-reset {
