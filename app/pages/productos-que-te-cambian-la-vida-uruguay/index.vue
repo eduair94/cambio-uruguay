@@ -19,6 +19,7 @@ cliente y sólo cambia el atributo `hidden` de cada producto.
     />
 
     <header class="vida-header">
+      <ShareButtons corner :text="shareText" />
       <h1 class="vida-title cu-page-title">Productos que te cambian la vida, según r/uruguay</h1>
       <p class="vida-lead">{{ lead }}</p>
       <p class="vida-asof">
@@ -149,10 +150,6 @@ cliente y sólo cambia el atributo `hidden` de cada producto.
     </section>
 
     <FaqSection :items="faq" heading="Preguntas frecuentes" :expanded="true" />
-
-    <div class="vida-share">
-      <ShareButtons :text="shareText" variant="tonal" color="primary" />
-    </div>
   </VContainer>
 </template>
 
@@ -585,9 +582,6 @@ useSchemaOrg([
 .vida-link .v-icon {
   margin-inline-start: 4px;
   vertical-align: -3px;
-}
-.vida-share {
-  margin-top: 32px;
 }
 @media (min-width: 600px) {
   .vida-other {

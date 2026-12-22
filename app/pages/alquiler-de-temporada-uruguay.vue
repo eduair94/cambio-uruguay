@@ -4,6 +4,13 @@
       <VRow justify="center">
         <VCol cols="12" md="10" lg="8">
           <RentalsFamilyHeader :trail="crumbTrail">
+            <template #share>
+              <ShareButtons
+                corner
+                :url="canonicalUrl"
+                text="Alquiler de temporada en Uruguay: 120 días, y desalojo en 15"
+              />
+            </template>
             <template #title>
               Alquiler de temporada en Uruguay: los {{ maxDays }} días que lo definen
             </template>
@@ -13,11 +20,6 @@
               <strong>no pase de {{ maxDays }} días</strong>. Si entra ahí, queda fuera de la Ley de
               Arrendamientos y el desalojo pasa a ser de <strong>{{ evictionDays }} días</strong>.
             </p>
-            <ShareButtons
-              class="mt-2"
-              :url="canonicalUrl"
-              text="Alquiler de temporada en Uruguay: 120 días, y desalojo en 15"
-            />
             <p class="text-caption text-medium-emphasis">
               Textos legales cotejados contra impo.com.uy y gub.uy el {{ verifiedDisplay }}. La
               redacción vigente del literal que define el contrato es la que le dio el art. 5 de la

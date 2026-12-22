@@ -4,6 +4,11 @@
       <VRow justify="center">
         <VCol cols="12" md="10" lg="8">
           <header class="mb-6">
+            <ShareButtons
+              corner
+              :url="canonicalUrl"
+              text="Licencia de la construcción: la paga el BPS, no la empresa"
+            />
             <VChip class="mb-3" color="primary" size="small" variant="tonal">
               <VIcon start size="small">mdi-hard-hat</VIcon>
               TRABAJO
@@ -43,11 +48,6 @@
                 Anuncio del BPS
               </a>
             </VAlert>
-            <ShareButtons
-              class="mt-4"
-              :url="canonicalUrl"
-              text="Licencia de la construcción: la paga el BPS, no la empresa"
-            />
             <p class="text-caption text-medium-emphasis mt-3">
               Cifras cotejadas contra las fichas oficiales del BPS y las normas publicadas en IMPO
               el {{ verifiedDisplay }}.

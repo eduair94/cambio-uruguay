@@ -4,13 +4,11 @@
       <VCol cols="12" md="9" lg="8">
         <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
           <div class="hero pa-6">
+            <ShareButtons corner :text="$t('dolarHoy.title')" />
             <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
               {{ $t('dolarHoy.title') }}
             </h1>
             <p class="text-body-1 text-grey-lighten-2 mb-3">{{ $t('dolarHoy.subtitle') }}</p>
-            <div class="d-flex justify-start justify-md-end">
-              <ShareButtons :text="$t('dolarHoy.title')" />
-            </div>
           </div>
         </VCard>
 

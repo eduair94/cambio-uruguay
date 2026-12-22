@@ -10,7 +10,7 @@
         Calculadoras gratuitas para el día a día en Uruguay: impuestos de importación, IVA, IRPF,
         conversor de monedas en vivo, plazo fijo, préstamos, inflación y más. Todas pensadas para el
         mercado uruguayo y actualizadas con datos reales.
-        <template #after><ShareButtons :url="canonicalUrl" /></template>
+        <template #share><ShareButtons corner :url="canonicalUrl" /></template>
       </PageHead>
 
       <!-- Grouped by category -->

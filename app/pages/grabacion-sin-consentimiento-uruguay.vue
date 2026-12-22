@@ -4,6 +4,7 @@
       <VRow justify="center">
         <VCol cols="12" md="10" lg="8">
           <header class="mb-6">
+            <ShareButtons corner :url="canonicalUrl" :text="t('heading')" />
             <VChip class="mb-3" color="primary" size="small" variant="tonal">
               <VIcon start size="small">mdi-video-off-outline</VIcon>
               PRIVACIDAD
@@ -34,7 +35,6 @@
                 {{ t('deadlines') }}
               </VBtn>
             </nav>
-            <ShareButtons class="mt-4" :url="canonicalUrl" :text="t('heading')" />
             <p class="text-caption text-medium-emphasis mt-3">
               Normas, trámites y formularios verificados contra su fuente el {{ verifiedDisplay }}.
               Esto es información general, no asesoramiento legal para tu caso.

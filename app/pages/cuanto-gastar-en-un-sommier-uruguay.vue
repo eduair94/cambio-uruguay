@@ -11,6 +11,11 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
     <VBreadcrumbs :items="crumbs" class="px-0 pb-2" />
 
     <header class="sommier-header">
+      <ShareButtons
+        corner
+        :url="canonical"
+        text="¿Cuánto gastar en un sommier de 2 plazas? Precios de hoy en Uruguay"
+      />
       <p class="eyebrow">Equipar la casa</p>
       <h1>{{ SOMMIER_H1 }}</h1>
       <p class="lead">{{ answer }}</p>
@@ -21,11 +26,6 @@ FAMILY: Spanish only, like the category pages: the canonical carries no locale p
         serlo cuando lo único que sube es lo que no se puede comprobar: un nombre, un precio tachado
         que nadie cobró o la marca de la base.
       </p>
-      <ShareButtons
-        class="mt-4"
-        :url="canonical"
-        text="¿Cuánto gastar en un sommier de 2 plazas? Precios de hoy en Uruguay"
-      />
     </header>
 
     <!-- ── La medida ──────────────────────────────────────────────────────── -->

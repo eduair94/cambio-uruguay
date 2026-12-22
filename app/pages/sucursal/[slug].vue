@@ -11,13 +11,13 @@
           </div>
 
           <header class="mb-6">
+            <ShareButtons corner :url="canonicalUrl" :text="heading" />
             <VChip class="mb-3" color="primary" size="small" variant="tonal">
               <VIcon start size="small">mdi-map-marker</VIcon>
               {{ branch.deptLabel }}
             </VChip>
             <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">{{ heading }}</h1>
             <p class="text-body-1 branch-lead">{{ lead }}</p>
-            <ShareButtons class="mt-4" :url="canonicalUrl" :text="heading" />
           </header>
 
           <!-- NAP card: the data that makes this page worth its own URL -->

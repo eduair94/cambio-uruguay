@@ -11,21 +11,21 @@
     <!-- Header -->
     <VCard variant="elevated" class="overflow-hidden mb-4" elevation="8">
       <div class="bg-gradient-coins pa-6 on-dark">
-        <div class="d-flex align-center ga-4 flex-wrap">
-          <VAvatar size="56" class="d-none d-md-flex bg-white">
+        <div class="d-flex align-center ga-4">
+          <VAvatar size="56" class="d-none d-md-flex flex-shrink-0 bg-white">
             <VIcon size="32" color="primary">mdi-hand-coin-outline</VIcon>
           </VAvatar>
-          <div>
+          <div class="flex-grow-1">
+            <ShareButtons corner :url="canonicalUrl" :text="c.title" />
             <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">{{ c.title }}</h1>
             <p class="text-body-1 text-grey-lighten-2 mb-0 coins-lead">{{ c.description }}</p>
           </div>
         </div>
-        <div class="d-flex align-center justify-space-between flex-wrap ga-2 mt-3">
+        <div class="mt-3">
           <span class="text-caption text-grey-lighten-2">
             <VIcon start size="x-small">mdi-calendar-check</VIcon>{{ c.ui.lastChecked }}:
             {{ lastCheckedDate }}
           </span>
-          <ShareButtons :url="canonicalUrl" :text="c.title" />
         </div>
       </div>
     </VCard>

@@ -2,6 +2,10 @@
   <VContainer class="page py-6 py-md-10">
     <!-- Hero -->
     <header class="hero mb-6">
+      <ShareButtons
+        corner
+        text="Recibir regalos del exterior en Uruguay sin que los trabe la aduana"
+      />
       <p class="cu-eyebrow eyebrow">
         Compras y envíos del exterior · Verificado el 15 de agosto de 2026
       </p>
@@ -481,10 +485,6 @@
       caso a caso y evalúa cantidad, naturaleza y finalidad de cada envío. Ante la duda, verificá
       con la Dirección Nacional de Aduanas antes de que te lo manden.
     </VAlert>
-
-    <div class="d-flex justify-center">
-      <ShareButtons text="Recibir regalos del exterior en Uruguay sin que los trabe la aduana" />
-    </div>
   </VContainer>
 </template>
 

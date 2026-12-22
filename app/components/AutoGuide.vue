@@ -1,13 +1,13 @@
 <template>
   <VContainer class="autoguide-page py-8 py-md-12 cu-prose">
     <header class="mb-10">
+      <ShareButtons corner :url="canonicalUrl" :text="guide.title" />
       <VChip class="mb-3" color="primary" size="small" variant="tonal">
         <VIcon start size="small">{{ guide.icon }}</VIcon>
         {{ guide.topicLabel }}
       </VChip>
       <h1 class="text-h4 text-md-h3 font-weight-bold mb-4">{{ guide.title }}</h1>
       <p class="lead mb-4">{{ guide.intro }}</p>
-      <ShareButtons class="mt-4" :url="canonicalUrl" :text="guide.title" />
       <p class="text-caption text-medium-emphasis mt-3">
         Escrita el {{ fmtDate(guide.createdAt) }} a partir de {{ guide.sources.length }} fuentes
         verificadas, listadas al final.

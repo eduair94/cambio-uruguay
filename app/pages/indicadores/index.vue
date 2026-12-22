@@ -10,7 +10,7 @@
         Consultá el valor actualizado de la Unidad Indexada (UI), la Unidad Reajustable (UR) y la
         Base de Prestaciones y Contribuciones (BPC). Entendé para qué sirve cada una y convertilas a
         pesos en segundos.
-        <template #after><ShareButtons :url="canonicalUrl" /></template>
+        <template #share><ShareButtons corner :url="canonicalUrl" /></template>
       </PageHead>
 
       <VRow>

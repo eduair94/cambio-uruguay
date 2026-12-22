@@ -16,11 +16,15 @@
     <!-- 1. Header / intro -->
     <VCard variant="elevated" class="overflow-hidden mb-4" elevation="8">
       <div class="bg-gradient-imp pa-6 on-dark">
-        <div class="d-flex align-center ga-4 flex-wrap">
-          <VAvatar size="56" class="d-none d-md-flex bg-white">
+        <div class="d-flex align-center ga-4">
+          <VAvatar size="56" class="d-none d-md-flex flex-shrink-0 bg-white">
             <VIcon size="32" color="primary">mdi-file-percent-outline</VIcon>
           </VAvatar>
-          <div>
+          <div class="flex-grow-1">
+            <ShareButtons
+              corner
+              text="Impuestos sobre inversiones en Uruguay: guía del IRPF Categoría I"
+            />
             <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
               Impuestos sobre inversiones en Uruguay: cómo funciona el IRPF Categoría I
             </h1>
@@ -30,20 +34,18 @@
               <strong>IRNR</strong> si no lo sos, y el <strong>IRAE</strong> si invertís a través de
               una empresa.
             </p>
+            <VBtn
+              class="mt-3"
+              :to="localePath('/herramientas/calculadora-impuestos-inversiones')"
+              color="white"
+              variant="flat"
+              size="small"
+              min-height="44"
+            >
+              <VIcon start size="small">mdi-calculator-variant-outline</VIcon>
+              Calcular mi IRPF de inversiones
+            </VBtn>
           </div>
-        </div>
-        <div class="d-flex justify-start justify-md-end align-center ga-2 mt-3 flex-wrap">
-          <VBtn
-            :to="localePath('/herramientas/calculadora-impuestos-inversiones')"
-            color="white"
-            variant="flat"
-            size="small"
-            min-height="44"
-          >
-            <VIcon start size="small">mdi-calculator-variant-outline</VIcon>
-            Calcular mi IRPF de inversiones
-          </VBtn>
-          <ShareButtons text="Impuestos sobre inversiones en Uruguay: guía del IRPF Categoría I" />
         </div>
       </div>
     </VCard>

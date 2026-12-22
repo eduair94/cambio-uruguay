@@ -11,6 +11,7 @@
     <!-- Hero -->
     <VCard variant="elevated" class="overflow-hidden mb-5 hero-card" elevation="8">
       <div class="hero pa-6 pa-md-8 on-dark">
+        <ShareButtons corner text="Tier list: dónde conviene pedir un préstamo en Uruguay" />
         <p class="hero-eyebrow">Tier list · se revisa sola todas las semanas</p>
         <h1 class="hero-title">
           Los mejores lugares para pedir un préstamo en Uruguay
@@ -32,9 +33,6 @@
             <VIcon size="15" class="mr-1">mdi-refresh</VIcon>
             Datos reverificados el {{ asOfLabel }}
           </span>
-        </div>
-        <div class="d-flex justify-start justify-md-end mt-4">
-          <ShareButtons text="Tier list: dónde conviene pedir un préstamo en Uruguay" />
         </div>
       </div>
     </VCard>

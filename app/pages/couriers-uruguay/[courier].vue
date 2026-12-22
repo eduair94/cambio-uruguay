@@ -11,6 +11,7 @@
           </div>
 
           <header class="mb-6">
+            <ShareButtons corner :url="canonicalUrl" :text="page.heading" />
             <div class="d-flex flex-wrap ga-2 mb-3">
               <VChip color="primary" size="small" variant="tonal">
                 <VIcon start size="small">mdi-truck-fast-outline</VIcon>
@@ -27,7 +28,6 @@
             </div>
             <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">{{ page.heading }}</h1>
             <p class="text-body-1 entity-lead mb-0">{{ page.lead }}</p>
-            <ShareButtons class="mt-4" :url="canonicalUrl" :text="page.heading" />
           </header>
 
           <!-- What the courier's own site announces, before any price -->

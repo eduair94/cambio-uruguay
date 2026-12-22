@@ -12,13 +12,13 @@
           </div>
 
           <header class="mb-5">
+            <ShareButtons corner :text="post.title" />
             <div class="d-flex align-center ga-2 mb-3 flex-wrap">
               <VChip color="primary" size="small" variant="tonal">{{ meta.tag }}</VChip>
               <span class="text-caption text-grey-lighten-1">{{ formatDate(post.date) }}</span>
             </div>
             <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">{{ post.title }}</h1>
             <p class="text-body-1 text-grey-lighten-1 post-lead">{{ post.summary }}</p>
-            <ShareButtons class="mt-4" :text="post.title" />
           </header>
 
           <VDivider class="mb-5" />

@@ -4,6 +4,11 @@
       <VRow justify="center">
         <VCol cols="12" md="10" lg="8">
           <header class="mb-6">
+            <ShareButtons
+              corner
+              :url="canonicalUrl"
+              text="Jubilación por incapacidad y subsidio transitorio del BPS"
+            />
             <VChip class="mb-3" color="primary" size="small" variant="tonal">
               <VIcon start size="small">mdi-wheelchair-accessibility</VIcon>
               BPS
@@ -21,11 +26,6 @@
               >. Si no podés hacer <strong>ninguno</strong>, la jubilación por incapacidad total es
               vitalicia y no tiene mínimo escrito.
             </p>
-            <ShareButtons
-              class="mt-4"
-              :url="canonicalUrl"
-              text="Jubilación por incapacidad y subsidio transitorio del BPS"
-            />
             <p class="text-caption text-medium-emphasis mt-3">
               Datos cotejados contra las fichas del BPS y el texto vigente en impo.com.uy el
               {{ verifiedDisplay }}.

@@ -1,10 +1,11 @@
 <!--
   The head that opens a page: an optional eyebrow chip, the h1, the lead and whatever follows them
-  (a share row, a feed link, a search form). One component so the gaps are decided once.
+  (a feed link, a search form), with the share button in its corner. One component so the gaps are decided once.
 
     <PageHead eyebrow="GLOSARIO" icon="mdi-book-alphabet" title="Glosario financiero">
       Definiciones claras de los términos del dólar…
-      <template #after><ShareButtons :url="canonicalUrl" /></template>
+      <template #share><ShareButtons corner :url="canonicalUrl" /></template>
+      <template #after>…</template>
     </PageHead>
 
   Why it exists (owner, /buscar, 2026-12-17): eighteen pages wrote this head by hand, each with its
@@ -19,6 +20,8 @@
 -->
 <template>
   <header class="page-head" :class="[`page-head--${align}`]">
+    <!-- On the eyebrow's line: a head that uses it has an eyebrow. -->
+    <div v-if="$slots.share" class="page-head__share"><slot name="share" /></div>
     <VChip v-if="eyebrow" class="page-head__eyebrow" color="primary" size="small" variant="tonal">
       <VIcon v-if="icon" start size="small">{{ icon }}</VIcon>
       {{ eyebrow }}
@@ -57,6 +60,7 @@ withDefaults(
 
 <style scoped>
 .page-head {
+  position: relative;
   display: flex;
   flex-direction: column;
   padding-block: 0;
@@ -90,6 +94,12 @@ withDefaults(
   max-width: 68ch;
   text-wrap: pretty;
 }
+/* 44px of touch over the 24px chip and its 12px gap: 8px up, it ends where the title starts. */
+.page-head__share {
+  position: absolute;
+  top: -8px;
+  inset-inline-end: 0;
+}
 .page-head__after {
   margin-top: var(--cu-space-4);
 }
@@ -106,6 +116,9 @@ withDefaults(
   .page-head {
     padding-top: var(--cu-space-4);
     margin-bottom: 32px;
+  }
+  .page-head__share {
+    top: calc(var(--cu-space-4) - 8px);
   }
 }
 </style>

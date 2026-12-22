@@ -4,6 +4,11 @@
       <VRow justify="center">
         <VCol cols="12" md="10" lg="8">
           <header class="mb-6">
+            <ShareButtons
+              corner
+              :url="canonicalUrl"
+              text="ITP en Uruguay: 2 % cada parte, y el IRPF del que vende"
+            />
             <VChip class="mb-3" color="primary" size="small" variant="tonal">
               <VIcon start size="small">mdi-home-city-outline</VIcon>
               IMPUESTOS
@@ -20,11 +25,6 @@
               como techo. Si la casa se vende por encima de su valor catastral —el caso habitual—,
               el {{ ITP_SELLER_RATE }} % se calcula sobre el valor catastral.
             </p>
-            <ShareButtons
-              class="mt-4"
-              :url="canonicalUrl"
-              text="ITP en Uruguay: 2 % cada parte, y el IRPF del que vende"
-            />
             <p class="text-caption text-medium-emphasis mt-3">
               Cifras cotejadas contra el Texto Ordenado de la DGI y sus fichas oficiales el
               {{ verifiedDisplay }}. La DGI escribe el nombre de las dos formas, «Trasmisiones» en

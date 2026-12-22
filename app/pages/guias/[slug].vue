@@ -15,6 +15,7 @@
 
           <!-- Header -->
           <header class="mb-6">
+            <ShareButtons corner :url="canonicalUrl" :text="guide.title" />
             <VChip class="mb-3" color="primary" size="small" variant="tonal">
               {{ guide.tag }}
             </VChip>
@@ -23,7 +24,6 @@
             <!-- El video corto del canal propio que resume esta guía, si lo hay
                  (utils/ownVideos.ts): va antes de la lectura, como gancho. -->
             <OwnVideoHook :page="`/guias/${slug}`" class="mt-4" />
-            <ShareButtons class="mt-4 mb-2" :url="canonicalUrl" :text="guide.title" />
             <p class="text-caption text-grey-darken-1 mt-3">
               {{ t('guias.updated', { date: updatedDisplay }) }}
               · {{ t('guias.byAuthor') }}

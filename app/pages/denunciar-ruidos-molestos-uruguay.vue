@@ -4,6 +4,7 @@
       <VRow justify="center">
         <VCol cols="12" md="10" lg="8">
           <header class="mb-6">
+            <ShareButtons corner :url="canonicalUrl" :text="t('heading')" />
             <VChip class="mb-3" color="primary" size="small" variant="tonal">
               <VIcon start size="small">mdi-volume-off</VIcon>
               CONVIVENCIA
@@ -48,7 +49,6 @@
                 {{ t('anonymous') }}
               </VBtn>
             </nav>
-            <ShareButtons class="mt-4" :url="canonicalUrl" :text="t('heading')" />
             <p class="text-caption text-medium-emphasis mt-3">
               Normas y trámites verificados contra su fuente el {{ verifiedDisplay }}.
             </p>

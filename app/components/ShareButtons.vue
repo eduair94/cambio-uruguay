@@ -1,6 +1,6 @@
 <template>
   <!-- Public page preview and deliberate destination. No background link creation. -->
-  <div v-if="targetPath" class="share-buttons">
+  <div v-if="targetPath" class="share-buttons" :class="{ 'share-buttons--corner': corner }">
     <VBtn
       ref="trigger"
       :icon="!label"
@@ -152,8 +152,14 @@ const props = withDefaults(
     variant?: 'flat' | 'text' | 'tonal' | 'outlined' | 'elevated' | 'plain'
     color?: string
     placement?: string
+    /**
+     * The button of a page's head: goes first inside the head's text block and floats to its right
+     * edge, so the title wraps beside it and it takes no line of its own. Only the icon on a phone.
+     * The block must not be flex or grid (a float is ignored there).
+     */
+    corner?: boolean
   }>(),
-  { label: true, variant: 'flat', color: 'white', placement: 'page' }
+  { label: true, variant: 'flat', color: 'white', placement: 'page', corner: false }
 )
 
 const { t, locale } = useI18n({
@@ -412,6 +418,21 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.share-buttons--corner {
+  float: inline-end;
+  margin: 0 0 4px 16px;
+}
+@media (max-width: 599.98px) {
+  .share-buttons--corner .share-trigger {
+    padding-inline: 0;
+  }
+  .share-buttons--corner :deep(.share-trigger .v-btn__content) {
+    display: none;
+  }
+  .share-buttons--corner :deep(.share-trigger .v-btn__prepend) {
+    margin-inline: 0;
+  }
+}
 .share-trigger {
   min-height: 44px;
   min-width: 44px;

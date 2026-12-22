@@ -4,6 +4,11 @@
       <VRow justify="center">
         <VCol cols="12" md="10" lg="8">
           <header class="mb-6">
+            <ShareButtons
+              corner
+              :url="canonicalUrl"
+              text="Cuánto sale registrar una marca en Uruguay, con la tabla de tasas de la DNPI y los plazos de la ley"
+            />
             <VChip class="mb-3" color="primary" size="small" variant="tonal">
               <VIcon start size="small">mdi-trademark</VIcon>
               Emprender
@@ -21,11 +26,6 @@
               logo <strong>{{ money(feeUyu('solicitud-mixta')) }}</strong
               >, que son exactamente un 40 % más.
             </p>
-            <ShareButtons
-              class="mt-4"
-              :url="canonicalUrl"
-              text="Cuánto sale registrar una marca en Uruguay, con la tabla de tasas de la DNPI y los plazos de la ley"
-            />
             <p class="text-caption text-medium-emphasis mt-3">
               Las cifras en UI son las del artículo 99 de la Ley 17.011, en la redacción del
               artículo 392 de la Ley 18.719. Los pesos son la conversión que la propia DNPI publica

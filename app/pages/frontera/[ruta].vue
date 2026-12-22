@@ -8,11 +8,12 @@
       <v-col cols="12">
         <v-card variant="elevated" class="overflow-hidden" elevation="8">
           <div class="bg-gradient-frontera pa-6 on-dark">
-            <div class="d-flex align-center ga-4 flex-wrap">
-              <v-avatar size="56" class="d-none d-md-flex bg-white">
+            <div class="d-flex align-center ga-4">
+              <v-avatar size="56" class="d-none d-md-flex flex-shrink-0 bg-white">
                 <v-icon size="32" color="primary">mdi-bridge</v-icon>
               </v-avatar>
-              <div>
+              <div class="flex-grow-1">
+                <ShareButtons corner :url="canonicalUrl" :text="metaTitle" />
                 <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
                   {{ $t('frontera.h1', { currency: currencyName, department: departmentTitle }) }}
                 </h1>
@@ -42,8 +43,6 @@
               <v-icon start size="small">mdi-autorenew</v-icon>
               {{ $t('frontera.updatedAuto') }}
             </v-chip>
-            <v-spacer class="d-none d-sm-flex" />
-            <ShareButtons :url="canonicalUrl" :text="metaTitle" />
           </v-card-text>
         </v-card>
       </v-col>

@@ -16,13 +16,13 @@
           </div>
 
           <header class="mb-6">
+            <ShareButtons corner :url="canonicalUrl" :text="heading" />
             <VChip class="mb-3" color="primary" size="small" variant="tonal">
               <VIcon start size="small">{{ family.icon }}</VIcon>
               {{ family.label }}
             </VChip>
             <h1 class="text-h4 text-md-h3 font-weight-bold mb-3">{{ heading }}</h1>
             <p class="text-body-1 comparativa-lead">{{ summary }}</p>
-            <ShareButtons class="mt-4" :url="canonicalUrl" :text="heading" />
           </header>
 
           <!-- Each side's own page, linked by its name: whoever searched for ONE of the two and

@@ -18,6 +18,7 @@ Las reglas de los datos están en docs/app/DESARMADEROS.md.
     />
 
     <header>
+      <ShareButtons corner text="Desarmaderos y casas de autopartes de Uruguay, por departamento" />
       <h1 class="dz-title cu-page-title">Desarmaderos de autos en Uruguay</h1>
       <p class="dz-lead">
         {{ intro }} Si ya sabés qué pieza necesitás, buscala primero en
@@ -202,14 +203,6 @@ Las reglas de los datos están en docs/app/DESARMADEROS.md.
     </section>
 
     <FaqSection :items="faqItems" heading="Preguntas frecuentes" :expanded="true" />
-
-    <div class="dz-share">
-      <ShareButtons
-        text="Desarmaderos y casas de autopartes de Uruguay, por departamento"
-        variant="tonal"
-        color="primary"
-      />
-    </div>
   </VContainer>
 </template>
 
@@ -449,8 +442,5 @@ useHead({
   max-width: 72ch;
   margin-bottom: 0;
   padding-left: 24px;
-}
-.dz-share {
-  margin-top: 40px;
 }
 </style>

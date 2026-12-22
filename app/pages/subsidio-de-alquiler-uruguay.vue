@@ -15,6 +15,11 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
       <VRow justify="center">
         <VCol cols="12" md="10" lg="8">
           <header class="mb-6">
+            <ShareButtons
+              corner
+              :url="canonicalUrl"
+              text="Subsidio de alquiler en Uruguay: los topes del MVOT, en pesos"
+            />
             <VChip class="mb-3" color="primary" size="small" variant="tonal">
               <VIcon start size="small">mdi-home-heart</VIcon>
               Vivienda
@@ -38,11 +43,6 @@ FORM: Página de programa estatal, hermana de /cooperativas-de-vivienda-uruguay.
               >, y el ingreso del hogar tiene que estar entre
               <strong>{{ incomeMinUr }} y {{ incomeMaxUr }} UR</strong>.
             </p>
-            <ShareButtons
-              class="mt-4"
-              :url="canonicalUrl"
-              text="Subsidio de alquiler en Uruguay: los topes del MVOT, en pesos"
-            />
             <p class="text-caption text-medium-emphasis mt-3">
               Requisitos, topes y fechas cotejados contra las fichas del MVOT en gub.uy el
               {{ verifiedDisplay }}.

@@ -11,11 +11,12 @@
     <!-- Header -->
     <VCard variant="elevated" class="overflow-hidden mb-4" elevation="8">
       <div class="bg-gradient-salud pa-6 on-dark">
-        <div class="d-flex align-center ga-4 flex-wrap">
-          <VAvatar size="56" class="d-none d-md-flex bg-white">
+        <div class="d-flex align-center ga-4">
+          <VAvatar size="56" class="d-none d-md-flex flex-shrink-0 bg-white">
             <VIcon size="32" color="primary">mdi-heart-pulse</VIcon>
           </VAvatar>
-          <div>
+          <div class="flex-grow-1">
+            <ShareButtons corner text="Salud financiera personal e ingresos extra en Uruguay" />
             <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
               Salud financiera personal e ingresos extra en Uruguay
             </h1>
@@ -25,9 +26,6 @@
               datos locales verificados sobre monotributo, impuestos e inflación.
             </p>
           </div>
-        </div>
-        <div class="d-flex justify-start justify-md-end mt-3">
-          <ShareButtons text="Salud financiera personal e ingresos extra en Uruguay" />
         </div>
       </div>
     </VCard>

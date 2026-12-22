@@ -20,6 +20,10 @@ de sugerencias que el sitio ya tiene.
     />
 
     <header class="ah-header">
+      <ShareButtons
+        corner
+        text="Apps y webs hechas en Uruguay por desarrolladores independientes"
+      />
       <p class="ah-eyebrow">Lista revisada a mano</p>
       <h1 class="ah-title cu-page-title">
         Apps hechas en Uruguay por desarrolladores independientes
@@ -235,14 +239,6 @@ de sugerencias que el sitio ya tiene.
     </section>
 
     <FaqSection :items="faqItems" heading="Preguntas frecuentes" :expanded="true" />
-
-    <div class="ah-share">
-      <ShareButtons
-        text="Apps y webs hechas en Uruguay por desarrolladores independientes"
-        variant="tonal"
-        color="primary"
-      />
-    </div>
   </VContainer>
 </template>
 
@@ -537,9 +533,6 @@ useHead(() => ({
 }
 .ah-steps li + li {
   margin-top: 8px;
-}
-.ah-share {
-  margin-top: 32px;
 }
 .ah-card__thumb {
   display: block;

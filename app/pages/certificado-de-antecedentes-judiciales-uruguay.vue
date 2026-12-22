@@ -4,6 +4,11 @@
       <VRow justify="center">
         <VCol cols="12" md="10" lg="8">
           <header class="mb-6">
+            <ShareButtons
+              corner
+              :url="canonicalUrl"
+              text="Certificado de antecedentes judiciales en Uruguay"
+            />
             <VChip class="mb-3" color="primary" size="small" variant="tonal">
               <VIcon start size="small">mdi-file-document-check-outline</VIcon>
               TRÁMITE
@@ -19,11 +24,6 @@
               Y hay dos certificados con nombres casi iguales: pedir el que no es cuesta otros
               {{ formatUi(ley.ui) }} UI y otros quince días.
             </p>
-            <ShareButtons
-              class="mt-4"
-              :url="canonicalUrl"
-              text="Certificado de antecedentes judiciales en Uruguay"
-            />
             <p class="text-caption text-medium-emphasis mt-3">
               Aranceles y plazos verificados contra su fuente el {{ verifiedDisplay }}. Los emite el
               {{ organismo }}.

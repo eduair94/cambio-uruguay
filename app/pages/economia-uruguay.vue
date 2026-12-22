@@ -5,11 +5,13 @@
       <PageHead :title="t('economia.title')">
         {{ t('economia.intro') }}
         <template #after>
-          <VChip color="success" size="small" variant="tonal">
-            <VIcon start size="small">mdi-autorenew</VIcon>
-            {{ t('economia.updatedAuto') }}
-          </VChip>
-          <ShareButtons class="mt-4" :text="t('economia.metaTitle')" />
+          <div class="d-flex align-center justify-center flex-wrap ga-3">
+            <VChip color="success" size="small" variant="tonal">
+              <VIcon start size="small">mdi-autorenew</VIcon>
+              {{ t('economia.updatedAuto') }}
+            </VChip>
+            <ShareButtons :text="t('economia.metaTitle')" />
+          </div>
         </template>
       </PageHead>
 

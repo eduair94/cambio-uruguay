@@ -10,6 +10,7 @@
     <!-- Hero -->
     <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
       <div class="hero pa-6 pa-md-8">
+        <ShareButtons corner text="Cómo salir del clearing en Uruguay" />
         <p class="hero-eyebrow">Deudas y clearing</p>
         <h1 class="hero-title cu-page-title">Estás en el clearing. ¿Y ahora qué?</h1>
         <p class="hero-lead">
@@ -18,9 +19,6 @@
           <em>no</em> es), cómo ver tu situación <strong>gratis</strong>, qué derechos tenés por
           ley, y dos calculadoras para armar tu salida.
         </p>
-        <div class="d-flex justify-start justify-md-end mt-4">
-          <ShareButtons text="Cómo salir del clearing en Uruguay" />
-        </div>
       </div>
     </VCard>
 

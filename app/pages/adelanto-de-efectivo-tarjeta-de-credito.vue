@@ -16,6 +16,10 @@
     <!-- Hero -->
     <VCard variant="elevated" class="overflow-hidden mb-5 hero-card on-dark" elevation="8">
       <div class="hero pa-6 pa-md-8">
+        <ShareButtons
+          corner
+          text="Cuánto cuesta de verdad sacar efectivo con la tarjeta de crédito en Uruguay"
+        />
         <p class="hero-eyebrow">Sacar plata con la tarjeta · Agosto 2026</p>
         <h1 class="hero-title">
           Adelanto de efectivo con tarjeta de crédito en Uruguay
@@ -39,11 +43,6 @@
               Lo que no se pudo confirmar está publicado como tal.
             </span>
           </span>
-        </div>
-        <div class="d-flex justify-start justify-md-end mt-4">
-          <ShareButtons
-            text="Cuánto cuesta de verdad sacar efectivo con la tarjeta de crédito en Uruguay"
-          />
         </div>
       </div>
     </VCard>

@@ -15,13 +15,11 @@
           <VAvatar size="56" class="d-none d-md-flex flex-shrink-0 bg-white">
             <VIcon size="32" color="primary">{{ tool.icon }}</VIcon>
           </VAvatar>
-          <div>
+          <div class="flex-grow-1">
+            <ShareButtons corner :text="tool.title" />
             <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">{{ headingText }}</h1>
             <p class="text-body-1 text-grey-lighten-2 mb-0 tool-intro">{{ tool.description }}</p>
           </div>
-        </div>
-        <div class="d-flex justify-start justify-md-end mt-3">
-          <ShareButtons :text="tool.title" />
         </div>
       </div>
     </VCard>

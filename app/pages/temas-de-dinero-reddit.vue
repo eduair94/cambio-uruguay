@@ -10,6 +10,7 @@
     <!-- Hero -->
     <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
       <div class="hero pa-6 pa-md-8">
+        <ShareButtons corner text="De qué habla Uruguay sobre plata en Reddit" />
         <p class="hero-eyebrow">Radar en vivo · Reddit Uruguay</p>
         <h1 class="hero-title cu-page-title">De qué habla Uruguay sobre plata</h1>
         <p class="hero-lead">
@@ -17,10 +18,7 @@
           impuestos, inversión, sueldo— ordenado por lo que más se repite. Cada tema enlaza a los
           hilos reales y a nuestra guía o herramienta para resolverlo.
         </p>
-        <div class="d-flex align-center flex-wrap ga-3 mt-4">
-          <ShareButtons text="De qué habla Uruguay sobre plata en Reddit" />
-          <span v-if="asOfLabel" class="hero-asof">Actualizado {{ asOfLabel }}</span>
-        </div>
+        <p v-if="asOfLabel" class="hero-asof mt-4 mb-0">Actualizado {{ asOfLabel }}</p>
       </div>
     </VCard>
 
