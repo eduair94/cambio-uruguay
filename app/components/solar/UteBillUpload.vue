@@ -128,7 +128,7 @@
         <DecimalField
           v-model="draft.totalUyu"
           thousands
-          label="Total de los cargos del mes"
+          label="Cargos del mes"
           prefix="$"
           v-bind="fieldState('totalUyu')"
         />
@@ -409,6 +409,9 @@ async function confirm() {
 .ute-bill {
   padding: var(--cu-space-5);
 }
+.ute-bill__title {
+  scroll-margin-top: var(--cu-anchor-offset);
+}
 .ute-bill__title:focus-visible {
   outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: 4px;
@@ -446,10 +449,11 @@ async function confirm() {
 .ute-bill__fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: var(--cu-space-1) var(--cu-space-4);
+  align-items: start;
+  gap: var(--cu-space-3) var(--cu-space-4);
 }
 .ute-bill__fields--months {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 130px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr));
   gap: var(--cu-space-3);
 }
 @media (max-width: 599px) {
