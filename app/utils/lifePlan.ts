@@ -17,6 +17,7 @@
 // lleva prefijo `lifePlan`/`LIFE_PLAN` salvo los tipos del dominio.
 import type { BudgetResult } from '~/utils/costOfLiving'
 import { payoffPlan, type Debt, type PayoffPlan } from '~/utils/debt'
+import { formatNumber } from '~/utils/format'
 import { netOfIrpf, type DepositCurrency } from '~/utils/investments'
 
 export interface LifePlanRates {
@@ -266,7 +267,7 @@ export const LIFE_PLAN_EMERGENCY_MONTHS_DEFAULT = 3
 export const LIFE_PLAN_EMERGENCY_MONTHS_MIN = 1
 export const LIFE_PLAN_EMERGENCY_MONTHS_MAX = 12
 
-const asPct = (n: number): string => `${n.toFixed(2)} %`
+const asPct = (n: number): string => `${formatNumber(n)}\u00A0%`
 
 /**
  * La cascada.

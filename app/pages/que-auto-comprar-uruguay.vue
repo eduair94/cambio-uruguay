@@ -25,7 +25,7 @@
         <form class="advisor-form" @submit.prevent="apply">
           <VTextField
             v-model="draft.presupuesto"
-            label="¿Cuánto tenés para el auto? (US$)"
+            label="¿Cuánto tenés? (US$)"
             inputmode="numeric"
             placeholder="Ej. 15000"
             density="comfortable"
@@ -108,7 +108,7 @@
           </div>
           <VTextField
             v-model="draft.gastoMes"
-            label="Gasto máximo por mes ($, opcional)"
+            label="Tope por mes ($, opcional)"
             inputmode="numeric"
             placeholder="Ej. 12000"
             density="comfortable"
@@ -433,7 +433,7 @@
         </li>
         <li>
           <strong>El seguro obligatorio.</strong>
-          {{ formatUyu(CAR_ADVISOR_FIGURES.soaUyu.value) }} al año:
+          {{ formatUyu(CAR_ADVISOR_FIGURES.soaUyu.value) }} al año.
           {{ CAR_ADVISOR_FIGURES.soaUyu.note }}
         </li>
         <li>

@@ -377,7 +377,7 @@ export const SURVIVOR_FAQ: readonly SurvivorFaq[] = Object.freeze([
     id: 'minimo',
     question: '¿Hay un mínimo?',
     answer:
-      'El BPS publica un mínimo de pensiones por sobrevivencia de $ 20.935 para 2026, y excluye de ese mínimo a los pensionistas menores de 65 años y a quienes integren hogares cuyos ingresos promedio superen 3,05 BPC.',
+      'El BPS publica un mínimo de pensiones por sobrevivencia de $\u00A020.935 para 2026, y excluye de ese mínimo a los pensionistas menores de 65 años y a quienes integren hogares cuyos ingresos promedio superen 3,05 BPC.',
   },
   {
     id: 'antes-de-agosto-2023',

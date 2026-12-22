@@ -1020,7 +1020,8 @@ useHead(() => ({
 }
 .rental-analysis__income-fields {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* A column holds «Otros gastos mensuales previstos (UYU)» whole, or there is one column. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 16px;
   margin-top: 20px;
 }
@@ -1152,9 +1153,6 @@ useHead(() => ({
   .rental-analysis__income {
     padding: 20px 16px;
     gap: 24px;
-  }
-  .rental-analysis__income-fields {
-    grid-template-columns: 1fr;
   }
   .rental-analysis__method-columns {
     grid-template-columns: 1fr;

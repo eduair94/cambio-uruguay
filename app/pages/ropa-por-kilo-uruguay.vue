@@ -128,7 +128,7 @@
             hide-details
           />
           <p class="text-body-2 mb-1">
-            Se vende el <strong>{{ sellable }} %</strong> del lote
+            Se vende el <strong>{{ sellable }}&nbsp;%</strong> del lote
           </p>
           <VSlider
             v-model="sellable"
@@ -140,14 +140,14 @@
             aria-label="Porcentaje del lote que se vende"
           />
           <p class="text-caption text-medium-emphasis mt-2 mb-0">
-            Arranca en {{ DEFAULT_SELLABLE_PCT }} % porque es lo único medido sobre fardos: en
-            Kantamanto (Ghana) el 40 % de la ropa sale del mercado como residuo. Un lote de prendas
-            elegidas una por una se vende mejor; un lote «sin elegir» suele venderse peor.
+            Arranca en {{ DEFAULT_SELLABLE_PCT }}&nbsp;% porque es lo único medido sobre fardos: en
+            Kantamanto (Ghana) el 40&nbsp;% de la ropa sale del mercado como residuo. Un lote de
+            prendas elegidas una por una se vende mejor; un lote «sin elegir» suele venderse peor.
           </p>
         </VCol>
 
         <VCol cols="12" md="7">
-          <VCard class="verdict-card pa-5 h-100" variant="flat">
+          <VCard class="verdict-card pa-5" variant="flat">
             <p class="verdict-label mb-1">
               {{ lot.profitUyu >= 0 ? 'Te queda' : 'Perdés' }}
             </p>
@@ -213,11 +213,11 @@
         </VCol>
       </VRow>
       <p class="text-caption text-medium-emphasis mt-4 mb-0">
-        En Mercado Libre se toma el tope de su comisión ({{ ML_COMMISSION_MAX_PCT }} %) más el cargo
-        fijo por unidad, porque la tasa exacta de la categoría Ropa sólo se ve con sesión iniciada.
-        En consignación se usa la de Era Mío: 48 % más IVA, o sea que a quien trae la prenda le
-        queda el {{ pct(CONSIGNMENT_KEEP_PCT) }}. No se descuentan impuestos sobre la ganancia:
-        dependen de cómo estés inscripto.
+        En Mercado Libre se toma el tope de su comisión ({{ ML_COMMISSION_MAX_PCT }}&nbsp;%) más el
+        cargo fijo por unidad, porque la tasa exacta de la categoría Ropa sólo se ve con sesión
+        iniciada. En consignación se usa la de Era Mío: 48&nbsp;% más IVA, o sea que a quien trae la
+        prenda le queda el {{ pct(CONSIGNMENT_KEEP_PCT) }}. No se descuentan impuestos sobre la
+        ganancia: dependen de cómo estés inscripto.
       </p>
     </section>
 
@@ -226,11 +226,12 @@
       <h2 class="text-h5 font-weight-bold mb-2">¿Y si traigo un fardo yo?</h2>
       <p class="section-intro mb-5">
         La vía legal más corta para una persona es un envío por courier bajo la
-        <strong>prestación única</strong>: {{ SIMPLIFIED_RATE_PCT }} % del valor de factura, con un
-        mínimo de US$ {{ SIMPLIFIED_MIN_USD }} por envío, hasta {{ POSTAL_MAX_WEIGHT_KG }} kg y US$
-        {{ POSTAL_MAX_INVOICE_USD }}. La DNA dice que vale «con o sin fines comerciales». El
-        problema no es el impuesto: es el flete. La cuenta arranca con el courier más barato que el
-        sitio tiene relevado, que es el caso más favorable al fardo.
+        <strong>prestación única</strong>: {{ SIMPLIFIED_RATE_PCT }}&nbsp;% del valor de factura,
+        con un mínimo de US$&nbsp;{{ SIMPLIFIED_MIN_USD }} por envío, hasta
+        {{ POSTAL_MAX_WEIGHT_KG }} kg y US$&nbsp;{{ POSTAL_MAX_INVOICE_USD }}. La DNA dice que vale
+        «con o sin fines comerciales». El problema no es el impuesto: es el flete. La cuenta arranca
+        con el courier más barato que el sitio tiene relevado, que es el caso más favorable al
+        fardo.
       </p>
       <VRow>
         <VCol cols="12" md="5">
@@ -269,10 +270,10 @@
             hide-details
           />
           <p class="text-caption text-medium-emphasis mb-0">
-            US$ {{ usd2(US_EXPORT_USD_PER_KG_2024) }} el kilo es el precio medio al que exportó ropa
-            usada Estados Unidos en 2024. Un fardo «de primera» en Chile se vende entre US$ 2 y US$
-            9 el kilo según la categoría. Las tarifas de courier se verificaron el
-            {{ courierRatesDate }}; el dólar es {{ usdSourceLabel }}.
+            US$&nbsp;{{ usd2(US_EXPORT_USD_PER_KG_2024) }} el kilo es el precio medio al que exportó
+            ropa usada Estados Unidos en 2024. Un fardo «de primera» en Chile se vende entre
+            US$&nbsp;2 y US$&nbsp;9 el kilo según la categoría. Las tarifas de courier se
+            verificaron el {{ courierRatesDate }}; el dólar es {{ usdSourceLabel }}.
           </p>
         </VCol>
         <VCol cols="12" md="7">
@@ -280,8 +281,8 @@
             <p class="verdict-label mb-1">El kilo puesto en tu casa</p>
             <p class="verdict-amount mb-1">{{ pesos(bale.perKgUyu) }}</p>
             <p class="text-body-2 text-medium-emphasis mb-4">
-              US$ {{ usd2(bale.perKgUsd) }} por kilo · envío de {{ bale.kg }} kg por US$
-              {{ usd2(bale.totalUsd) }} en total
+              US$&nbsp;{{ usd2(bale.perKgUsd) }} por kilo · envío de {{ bale.kg }} kg por
+              US$&nbsp;{{ usd2(bale.totalUsd) }} en total
             </p>
             <div class="bale-bar mb-2" role="img" :aria-label="baleBarLabel">
               <span
@@ -293,19 +294,19 @@
             </div>
             <ul class="bale-legend mb-4">
               <li v-for="part in baleParts" :key="part.label">
-                <span class="dot" :style="{ background: part.color }" />{{ part.label }}: US$
-                {{ usd2(part.usd) }} ({{ pct(part.pct) }})
+                <span class="dot" :style="{ background: part.color }" />{{ part.label }}:
+                US$&nbsp;{{ usd2(part.usd) }} ({{ pct(part.pct) }})
               </li>
             </ul>
             <p class="text-body-2 mb-0">
               Con {{ GARMENTS_PER_KG }} prendas por kilo, cada prenda llega a
               <strong>{{ pesos(bale.perKgUyu / GARMENTS_PER_KG) }}</strong> antes de clasificar; si
-              se vende el {{ DEFAULT_SELLABLE_PCT }} %, cada prenda vendida carga
+              se vende el {{ DEFAULT_SELLABLE_PCT }}&nbsp;%, cada prenda vendida carga
               <strong>{{
                 pesos(bale.perKgUyu / GARMENTS_PER_KG / (DEFAULT_SELLABLE_PCT / 100))
               }}</strong
-              >. Era Mío vende al público el kilo a $ 590–790, y en las tiendas de segunda mano los
-              básicos se venden a $ 200–250 (Retroka, 2023).
+              >. Era Mío vende al público el kilo a $&nbsp;590–790, y en las tiendas de segunda mano
+              los básicos se venden a $&nbsp;200–250 (Retroka, 2023).
             </p>
             <VAlert
               v-if="bale.overWeight || bale.overValue"
@@ -334,11 +335,11 @@
       </VRow>
       <VAlert type="info" variant="tonal" density="comfortable" class="mt-5" icon="mdi-ferry">
         <strong>Los importadores de verdad traen contenedores por barco</strong>, por régimen
-        general: arancel (el perfil de la OMC da 20 % de máximo para textiles y prendas), tasa
-        consular del 5 %, IVA del 22 % y sus anticipos, más despachante. Una persona física puede
-        hacer sólo {{ PERSONA_FISICA_MAX_DUA_PER_YEAR }} DUA por año; para más hace falta empresa.
-        No hacemos esa cuenta porque el flete marítimo y el despacho cambian con cada operación y no
-        hay una tarifa pública que sirva de ejemplo.
+        general: arancel (el perfil de la OMC da 20&nbsp;% de máximo para textiles y prendas), tasa
+        consular del 5&nbsp;%, IVA del 22&nbsp;% y sus anticipos, más despachante. Una persona
+        física puede hacer sólo {{ PERSONA_FISICA_MAX_DUA_PER_YEAR }} DUA por año; para más hace
+        falta empresa. No hacemos esa cuenta porque el flete marítimo y el despacho cambian con cada
+        operación y no hay una tarifa pública que sirva de ejemplo.
       </VAlert>
     </section>
 
@@ -383,11 +384,11 @@
               <div class="text-caption text-medium-emphasis">{{ row.detail }}</div>
             </td>
             <td data-label="Tipo">{{ row.condition === 'usada' ? 'Usada' : 'Nueva' }}</td>
-            <td class="text-right" data-label="Precio">{{ pesos(row.priceUyu) }}</td>
+            <td class="text-right text-no-wrap" data-label="Precio">{{ pesos(row.priceUyu) }}</td>
             <td class="text-right font-weight-bold" data-label="Por prenda">
               {{ pesos(perGarmentUyu(row)) }}
             </td>
-            <td data-label="Visto">{{ shortDate(row.seenOn) }}</td>
+            <td class="text-no-wrap" data-label="Visto">{{ shortDate(row.seenOn) }}</td>
           </tr>
         </tbody>
       </VTable>
@@ -403,30 +404,35 @@
       <h2 class="text-h5 font-weight-bold mb-2">Por dónde se vende y cuánto se queda cada canal</h2>
       <p class="section-intro mb-5">
         La ropa de lote se vende barata —en la feria, «todo a partir de 100 pesos»; en una tienda de
-        segunda mano, los básicos a $ 200–250 (Retroka, 2023)—, y a ese precio el canal pesa mucho.
+        segunda mano, los básicos a $&nbsp;200–250 (Retroka, 2023)—, y a ese precio el canal pesa
+        mucho.
       </p>
       <VTable density="comfortable" class="ropa-table cu-mobile-cards">
         <thead>
           <tr>
             <th>Canal</th>
             <th>Lo que se queda</th>
-            <th class="text-right">De una prenda de $ 250, te quedan</th>
+            <th class="text-right">De una prenda de $&nbsp;250, te quedan</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="row in channelRows" :key="row.label">
             <td data-label="">{{ row.label }}</td>
             <td data-label="Lo que se queda">{{ row.fee }}</td>
-            <td class="text-right font-weight-bold" data-label="De una prenda de $ 250, te quedan">
+            <td
+              class="text-right font-weight-bold"
+              data-label="De una prenda de $&nbsp;250, te quedan"
+            >
               {{ row.keep }}
             </td>
           </tr>
         </tbody>
       </VTable>
       <p class="text-caption text-medium-emphasis mt-3 mb-0">
-        Vopero publica ejemplos en vez de una tasa: de una prenda vendida a $ 250 paga $ 50, y de
-        una de $ 2.500, $ 1.275. Paga a los 30 días y rebaja lo que no se vende hasta 70 % desde el
-        día 61. La consignación sirve para ropa buena; para ropa de lote es el canal que peor paga.
+        Vopero publica ejemplos en vez de una tasa: de una prenda vendida a $&nbsp;250 paga
+        $&nbsp;50, y de una de $&nbsp;2.500, $&nbsp;1.275. Paga a los 30 días y rebaja lo que no se
+        vende hasta 70&nbsp;% desde el día 61. La consignación sirve para ropa buena; para ropa de
+        lote es el canal que peor paga.
       </p>
     </section>
 
@@ -672,17 +678,17 @@ const localePath = useLocalePath()
 // --- formato ---
 const nf0 = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 0 })
 const nf2 = new Intl.NumberFormat('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-const pesos = (n: number) => `$ ${nf0.format(Math.round(n))}`
+const pesos = (n: number) => `$\u00A0${nf0.format(Math.round(n))}`
 const usd2 = (n: number) => nf2.format(n)
 const int = (n: number) => nf0.format(n)
-const pct = (n: number) => `${n.toLocaleString('es-UY', { maximumFractionDigits: 1 })} %`
+const pct = (n: number) => `${n.toLocaleString('es-UY', { maximumFractionDigits: 1 })}\u00A0%`
 const tonnes = (t: number) => `${nf0.format(t)} toneladas`
 const usdShort = (n: number) =>
   n >= 1e9
-    ? `US$ ${(n / 1e9).toLocaleString('es-UY', { maximumFractionDigits: 2 })} mil M`
+    ? `US$\u00A0${(n / 1e9).toLocaleString('es-UY', { maximumFractionDigits: 2 })} mil M`
     : n >= 1e6
-      ? `US$ ${(n / 1e6).toLocaleString('es-UY', { maximumFractionDigits: 1 })} M`
-      : `US$ ${nf0.format(n)}`
+      ? `US$\u00A0${(n / 1e6).toLocaleString('es-UY', { maximumFractionDigits: 1 })} M`
+      : `US$\u00A0${nf0.format(n)}`
 const perKg = (row: TradeRow) => {
   const v = usdPerKg(row)
   return v === null ? '—' : usd2(v)
@@ -759,15 +765,15 @@ const liveUsd = computed(() => {
 const usdUyu = computed(() => liveUsd.value ?? FALLBACK_USD_UYU)
 const usdSourceLabel = computed(() =>
   liveUsd.value
-    ? `la mejor venta de hoy en las casas de cambio ($ ${usd2(liveUsd.value)})`
-    : `el de mercado del ${verifiedAt} ($ ${usd2(FALLBACK_USD_UYU)}), porque la cotización en vivo no respondió`
+    ? `la mejor venta de hoy en las casas de cambio ($\u00A0${usd2(liveUsd.value)})`
+    : `el de mercado del ${verifiedAt} ($\u00A0${usd2(FALLBACK_USD_UYU)}), porque la cotización en vivo no respondió`
 )
 
 const baleKg = ref(POSTAL_MAX_WEIGHT_KG)
 const baleUsdPerKg = ref(Math.round(US_EXPORT_USD_PER_KG_2024 * 100) / 100)
 const courierId = ref(cheapestCourierFor(POSTAL_MAX_WEIGHT_KG)?.id ?? ESTIMATOR_COURIERS[0]!.id)
 const courierItems = ESTIMATOR_COURIERS.map(c => ({
-  title: `${c.name} — US$ ${usd2(c.perKgUsd!)}/kg`,
+  title: `${c.name} — US$\u00A0${usd2(c.perKgUsd!)}/kg`,
   value: c.id,
 }))
 
@@ -816,7 +822,7 @@ const shortFacts = [
     icon: 'mdi-percent-outline',
     color: 'warning',
     title: 'El margen lo decide lo que no se vende',
-    body: 'En el mayor mercado de fardos del mundo el 40 % de la ropa termina como residuo. Un lote de 100 prendas a $ 12.000 vendido al 60 % a $ 200 la prenda no deja nada; a $ 250, deja $ 3.000.',
+    body: 'En el mayor mercado de fardos del mundo el 40\u00A0% de la ropa termina como residuo. Un lote de 100 prendas a $\u00A012.000 vendido al 60\u00A0% a $\u00A0200 la prenda no deja nada; a $\u00A0250, deja $\u00A03.000.',
   },
 ]
 
@@ -824,7 +830,7 @@ const supply = [
   {
     icon: 'mdi-warehouse',
     title: 'Mayoristas del Barrio de los Judíos (Villa Muñoz)',
-    body: 'Sobre Arenal Grande y alrededores: es donde viajan a abastecerse comerciantes del interior (Universidad ORT) y lo primero que se contesta en r/uruguay a «¿dónde compro fardos?». Venden ropa nueva, de fabricación propia o importada de China; también hay fábricas que venden por mayor fuera del barrio, como Natasha Mayorista en Reus (pedido mínimo de 6 prendas, remeras a $ 190) o Ropa por Mayor en Domingo Aramburú.',
+    body: 'Sobre Arenal Grande y alrededores: es donde viajan a abastecerse comerciantes del interior (Universidad ORT) y lo primero que se contesta en r/uruguay a «¿dónde compro fardos?». Venden ropa nueva, de fabricación propia o importada de China; también hay fábricas que venden por mayor fuera del barrio, como Natasha Mayorista en Reus (pedido mínimo de 6 prendas, remeras a $\u00A0190) o Ropa por Mayor en Domingo Aramburú.',
   },
   {
     icon: 'mdi-tent',
@@ -839,7 +845,7 @@ const supply = [
   {
     icon: 'mdi-scale',
     title: 'Ventas por kilo de tiendas de segunda mano',
-    body: 'Era Mío vende por kilo en promociones de fin de semana ($ 790 el kilo, $ 590 desde 5 kg). Es venta al público, pero sirve de techo: un lote mayorista que sale más caro que eso no tiene sentido.',
+    body: 'Era Mío vende por kilo en promociones de fin de semana ($\u00A0790 el kilo, $\u00A0590 desde 5 kg). Es venta al público, pero sirve de techo: un lote mayorista que sale más caro que eso no tiene sentido.',
   },
   {
     icon: 'mdi-airplane-takeoff',
@@ -849,7 +855,7 @@ const supply = [
   {
     icon: 'mdi-alert-octagon-outline',
     title: 'Contrabando por la frontera',
-    body: 'El que existe y se persigue: en septiembre de 2026 se incautaron en Río Branco más de 1.500 prendas y 2.500 pares de championes por $ 10,9 millones, con tres condenados; en diciembre de 2025, más de 700 prendas en el puente de Fray Bentos. Comprar esa mercadería para revender es contrabando aunque no la hayas cruzado vos.',
+    body: 'El que existe y se persigue: en septiembre de 2026 se incautaron en Río Branco más de 1.500 prendas y 2.500 pares de championes por $\u00A010,9 millones, con tres condenados; en diciembre de 2025, más de 700 prendas en el puente de Fray Bentos. Comprar esa mercadería para revender es contrabando aunque no la hayas cruzado vos.',
   },
 ]
 
@@ -857,8 +863,8 @@ const channelFeeLabel = (id: ChannelId) =>
   id === 'feria'
     ? 'Nada de comisión; pagás el puesto y el traslado'
     : id === 'mercadolibre'
-      ? `Entre ${ML_COMMISSION_MIN_PCT} % y ${ML_COMMISSION_MAX_PCT} % según la categoría, más $ 15 por unidad debajo de $ 500 ($ 25 hasta $ 750, $ 40 hasta $ 1.000)`
-      : '48 % más IVA (Era Mío); paga del 10 al 17 de cada mes'
+      ? `Entre ${pct(ML_COMMISSION_MIN_PCT)} y ${pct(ML_COMMISSION_MAX_PCT)} según la categoría, más $\u00A015 por unidad debajo de $\u00A0500 ($\u00A025 hasta $\u00A0750, $\u00A040 hasta $\u00A01.000)`
+      : '48\u00A0% más IVA (Era Mío); paga del 10 al 17 de cada mes'
 const channelRows = channelItems.map(item => ({
   label: item.title,
   fee: channelFeeLabel(item.value),
@@ -884,21 +890,21 @@ const legal: LegalRule[] = [
     title: 'Importar ropa nueva para vender',
     verdict: 'Con licencia',
     color: 'warning',
-    body: 'Las prendas de los capítulos 61 y 62 necesitan una solicitud de importación ante la Dirección Nacional de Industrias (licencia automática, cuesta 0,2 UR y exige registro de etiquetado). El arancel máximo de Uruguay para prendas es 20 % según la OMC —el 35 % que circula es el de Argentina y Brasil—, más tasa consular del 5 % (3 % con origen Mercosur) e IVA del 22 % con sus anticipos.',
+    body: 'Las prendas de los capítulos 61 y 62 necesitan una solicitud de importación ante la Dirección Nacional de Industrias (licencia automática, cuesta 0,2 UR y exige registro de etiquetado). El arancel máximo de Uruguay para prendas es 20\u00A0% según la OMC —el 35\u00A0% que circula es el de Argentina y Brasil—, más tasa consular del 5\u00A0% (3\u00A0% con origen Mercosur) e IVA del 22\u00A0% con sus anticipos.',
     sources: ['decreto8', 'licenciaTextil', 'omcAranceles', 'tasaConsular'],
   },
   {
     title: 'Traerla por courier para revender',
     verdict: 'Prestación única',
     color: 'info',
-    body: `Personas físicas o jurídicas pueden optar por pagar el ${SIMPLIFIED_RATE_PCT} % del valor de factura (mínimo US$ ${SIMPLIFIED_MIN_USD} por envío) en envíos de hasta ${POSTAL_MAX_WEIGHT_KG} kg y US$ ${POSTAL_MAX_INVOICE_USD}, «con o sin fines comerciales» y sin límite de veces. Una salvedad para la ropa NUEVA: el art. 7 excluye la mercadería que requiere autorización y no la tiene, y la licencia textil no prevé excepción postal. La ropa usada no tiene ese problema.`,
+    body: `Personas físicas o jurídicas pueden optar por pagar el ${SIMPLIFIED_RATE_PCT}\u00A0% del valor de factura (mínimo US$\u00A0${SIMPLIFIED_MIN_USD} por envío) en envíos de hasta ${POSTAL_MAX_WEIGHT_KG} kg y US$\u00A0${POSTAL_MAX_INVOICE_USD}, «con o sin fines comerciales» y sin límite de veces. Una salvedad para la ropa NUEVA: el art. 7 excluye la mercadería que requiere autorización y no la tiene, y la licencia textil no prevé excepción postal. La ropa usada no tiene ese problema.`,
     sources: ['decreto50art2', 'dnaPrestacionUnica', 'decreto50art7'],
   },
   {
     title: 'La franquicia para revender',
     verdict: 'No',
     color: 'error',
-    body: 'Los US$ 800 y tres envíos al año de la franquicia son «para uso personal y sin fines comerciales». Usarla para traer mercadería de reventa es declarar algo falso.',
+    body: 'Los US$\u00A0800 y tres envíos al año de la franquicia son «para uso personal y sin fines comerciales». Usarla para traer mercadería de reventa es declarar algo falso.',
     sources: ['decreto50art3'],
   },
   {
@@ -912,21 +918,21 @@ const legal: LegalRule[] = [
     title: 'Comprar ropa de contrabando para revender',
     verdict: 'Infracción',
     color: 'error',
-    body: 'El art. 212 del Código Aduanero aplica las sanciones del contrabando a quien adquiera o posea mercadería para comercializarla «sabiendo o debiendo saber» que entró de contrabando, y presume que lo sabía si no tiene comprobante de pago de tributos, de fabricación nacional o de compra en plaza. Las sanciones incluyen el comiso, el doble de los tributos y una multa del 20 % del valor; con montos grandes hay además delito penal. Pedí factura o boleta al mayorista.',
+    body: 'El art. 212 del Código Aduanero aplica las sanciones del contrabando a quien adquiera o posea mercadería para comercializarla «sabiendo o debiendo saber» que entró de contrabando, y presume que lo sabía si no tiene comprobante de pago de tributos, de fabricación nacional o de compra en plaza. Las sanciones incluyen el comiso, el doble de los tributos y una multa del 20\u00A0% del valor; con montos grandes hay además delito penal. Pedí factura o boleta al mayorista.',
     sources: ['codigoAduanero'],
   },
   {
     title: 'Vender ropa usada en la calle o en una feria',
     verdict: 'En zonas fijadas',
     color: 'warning',
-    body: 'El Digesto de Montevideo permite a los periferiantes vender ropa y calzado nuevos, nacionales o importados (art. D.1887), y artículos usados sólo «en zonas preestablecidas» (art. D.1888). Los derechos de piso se cobran por metro. Las ferias especiales piden además estar inscripto: la de fin de año del Municipio G cobraba un sticker de $ 768 por un puesto precario y revocable.',
+    body: 'El Digesto de Montevideo permite a los periferiantes vender ropa y calzado nuevos, nacionales o importados (art. D.1887), y artículos usados sólo «en zonas preestablecidas» (art. D.1888). Los derechos de piso se cobran por metro. Las ferias especiales piden además estar inscripto: la de fin de año del Municipio G cobraba un sticker de $\u00A0768 por un puesto precario y revocable.',
     sources: ['digestoIm', 'feriaMunicipioG'],
   },
   {
     title: 'Formalizarse como feriante',
     verdict: 'Monotributo',
     color: 'success',
-    body: `El monotributo admite a quien explota un solo puesto o un pequeño local y vende sólo a consumidores finales (Ley 18.083, art. 71). La cuota de 2026 arranca en $ ${nf0.format(monoFirstYear)} por mes el primer año sin FONASA. No reemplaza los tributos de importación: si importás, esos se pagan aparte.`,
+    body: `El monotributo admite a quien explota un solo puesto o un pequeño local y vende sólo a consumidores finales (Ley 18.083, art. 71). La cuota de 2026 arranca en $\u00A0${nf0.format(monoFirstYear)} por mes el primer año sin FONASA. No reemplaza los tributos de importación: si importás, esos se pagan aparte.`,
     sources: ['ley18083', 'bpsMonotributo'],
   },
 ]
@@ -946,11 +952,11 @@ const statFacts: { text: string; source: RopaSourceId }[] = [
     source: 'witsUy2024',
   },
   {
-    text: 'Argentina pasó de 78 toneladas en 2024 a 4,6 millones de kilos en 2025, cuando venció su prohibición: el 84 % entró por la Aduana de Jujuy, casi todo desde Chile.',
+    text: 'Argentina pasó de 78 toneladas en 2024 a 4,6 millones de kilos en 2025, cuando venció su prohibición: el 84\u00A0% entró por la Aduana de Jujuy, casi todo desde Chile.',
     source: 'todoJujuy',
   },
   {
-    text: 'En la zona franca de Iquique, un fardo «premium» de 45 a 50 kg con 50 a 60 jeans de primera se vende entre US$ 300 y US$ 400.',
+    text: 'En la zona franca de Iquique, un fardo «premium» de 45 a 50 kg con 50 a 60 jeans de primera se vende entre US$\u00A0300 y US$\u00A0400.',
     source: 'laTercera',
   },
   {
@@ -958,11 +964,11 @@ const statFacts: { text: string; source: RopaSourceId }[] = [
     source: 'bbcAtacama',
   },
   {
-    text: 'El mercado mundial de ropa de segunda mano podría llegar a US$ 367 mil millones en 2029, según el informe anual de ThredUp.',
+    text: 'El mercado mundial de ropa de segunda mano podría llegar a US$\u00A0367 mil millones en 2029, según el informe anual de ThredUp.',
     source: 'thredup',
   },
   {
-    text: 'Cada segundo, el equivalente a un camión de basura lleno de ropa se quema o va a un vertedero, y la moda produce hasta el 8 % de los gases de efecto invernadero del mundo.',
+    text: 'Cada segundo, el equivalente a un camión de basura lleno de ropa se quema o va a un vertedero, y la moda produce hasta el 8\u00A0% de los gases de efecto invernadero del mundo.',
     source: 'onu',
   },
 ]

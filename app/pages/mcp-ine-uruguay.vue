@@ -482,7 +482,7 @@ useHead(() => ({
 
 .ine-h3 {
   font-size: 1.25rem;
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1.4;
   margin: 40px 0 16px;
 }
@@ -573,7 +573,7 @@ useHead(() => ({
 
 .ine-connectors {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   gap: 16px;
 }
 
@@ -600,7 +600,8 @@ useHead(() => ({
   padding: 12px 16px;
   font-size: 0.8rem;
   line-height: 1.5;
-  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   background: rgba(var(--v-theme-on-surface), 0.03);
 }
 

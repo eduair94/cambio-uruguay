@@ -404,6 +404,19 @@ button:focus-visible,
 .v-theme--light .v-card--variant-outlined {
   border-color: rgba(0, 0, 0, 0.12);
 }
+/* An outlined card draws its border in the text colour: almost white on the dark canvas, louder
+   than anything inside it. A card with a colour of its own keeps it. */
+.v-theme--dark
+  .v-card--variant-outlined:not(
+    .text-primary,
+    .text-secondary,
+    .text-info,
+    .text-success,
+    .text-warning,
+    .text-error
+  ) {
+  border-color: rgba(var(--v-border-color), var(--v-border-opacity));
+}
 
 /* `text-grey` (#9e9e9e) overlines/labels fail AA on light surfaces. */
 .v-theme--light .text-grey {
@@ -580,6 +593,32 @@ button:focus-visible,
      products of /descuentos-con-tarjeta-uruguay (2026-12-18): it lives here now. */
   .v-chip--variant-flat .v-chip__overlay {
     opacity: 0;
+  }
+}
+
+/* Text a reader needs in order to choose goes to a second line; it never ends in an ellipsis.
+   Vuetify keeps a list title, a card title and the chosen option of a select on one line: at 390px
+   «¿Qué es la Base de Prestaciones y Contribuciones?» lost 254px, and a select with the vehicle
+   category lost everything after «2 ejes y 4 ru…» (measured on production, 2026-12-22). In the
+   overrides layer, so `text-truncate` and a page's own rule still win. The options of the open menu
+   already wrap (menus.css). */
+@layer vuetify-overrides.cu-wrap {
+  .v-list-item-title,
+  .v-card-title {
+    white-space: normal;
+    overflow-wrap: break-word;
+    hyphens: manual;
+  }
+  /* `lines="two"` clamps the subtitle even when the page asks for the whole text. */
+  .v-list-item-subtitle.text-wrap {
+    display: block;
+    -webkit-line-clamp: none;
+    line-clamp: none;
+  }
+  .v-select--single .v-select__selection-text {
+    padding-block: 2px;
+    line-height: 1.3;
+    white-space: normal;
   }
 }
 

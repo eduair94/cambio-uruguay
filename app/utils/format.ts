@@ -77,6 +77,18 @@ export function siteTimeZone(value: unknown): string {
   return SITE_TIME_ZONE
 }
 
+/** `'2026-12-22'` → `'22 de diciembre de 2026'`, in the reader's language. Not a date: as it came. */
+export function formatIsoDay(iso: string, locale = 'es'): string {
+  const at = new Date(`${iso.slice(0, 10)}T12:00:00Z`)
+  if (Number.isNaN(at.getTime())) return iso
+  return at.toLocaleDateString(dateLocale(locale), {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+}
+
 /**
  * A date and a time in one label that reads the same on the server and in the browser:
  * "19 de setiembre, 15:26", in Uruguay's time unless `date.timeZone` says otherwise.

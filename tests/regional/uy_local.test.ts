@@ -22,6 +22,21 @@ describe("buildUyQuotes", () => {
     expect(usd.sample).toBe(3);
   });
 
+  it("does not let a frozen board or one past its band set the best price", () => {
+    // The board of 2026-12-22: the cheapest ask had not moved since July and undercut the best live
+    // bid, so the pair crossed by 4,5 % and the validator threw the whole row away.
+    const live = Array.from({ length: 10 }, (_, i) => row(`casa_${i}`, "USD", 40.5 + i / 100, 42.6 + i / 100));
+    const quotes = buildUyQuotes([
+      ...live,
+      { ...row("cambio_quieta", "USD", 37.15, 39.55), frozen: true },
+      row("cambio_generosa", "USD", 47, 53),
+    ]);
+    const usd = quotes.find((quote) => quote.id === "UY:casas:USDUYU")!;
+    expect(usd.buy).toBe(40.59);
+    expect(usd.sell).toBe(42.6);
+    expect(usd.sample).toBe(12);
+  });
+
   it("drops a board quoting a multiple of the market and keeps the honest ones", () => {
     // Roughly half the casas that print a peso-argentino price do not trade it
     // and leave the sign up for months; one was live at eleven times the market.

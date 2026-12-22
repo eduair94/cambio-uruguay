@@ -16,9 +16,9 @@
               <strong>no te las paga la empresa: te las paga el BPS</strong>. El dinero sale igual
               del bolsillo del empleador, pero viaja dentro del Aporte Unificado de la Construcción
               —su cuota parte de cargas salariales es del
-              <strong>{{ AUC_WAGE_CHARGES_RATE }} %</strong> de las remuneraciones gravadas— y el
-              Banco de Previsión Social las liquida y las deposita. Por eso tienen un calendario
-              propio, con <strong>tres pagos al año</strong> y un tope de
+              <strong>{{ formatRate(AUC_WAGE_CHARGES_RATE) }}&nbsp;%</strong> de las remuneraciones
+              gravadas— y el Banco de Previsión Social las liquida y las deposita. Por eso tienen un
+              calendario propio, con <strong>tres pagos al año</strong> y un tope de
               {{ DECEMBER_LICENCIA_CAP_DAYS }} días de licencia en diciembre.
             </p>
             <VAlert
@@ -98,7 +98,7 @@
           <!-- 2. El mes trabajado y su pago -->
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">
-              ¿Trabajé en <span class="text-primary">este mes</span>: cuándo cobro ese aguinaldo?
+              ¿Trabajé en este mes: cuándo cobro ese aguinaldo?
             </h2>
             <p class="text-body-1 constr-prose mb-4">
               Acá la construcción se separa del resto del sector privado, y por un mes de diferencia
@@ -178,7 +178,7 @@
                 {{ split.december === 1 ? 'día' : 'días' }} de licencia, con su salario vacacional.
               </p>
               <p class="text-body-2 constr-result">
-                <strong>En Semana de Turismo:</strong>
+                <strong>En Semana de Turismo:</strong>{{ ' ' }}
                 <template v-if="split.turismo > 0">
                   {{ split.turismo }} {{ split.turismo === 1 ? 'día' : 'días' }}, más la licencia
                   por antigüedad y su salario vacacional.
@@ -234,7 +234,7 @@
           <!-- 5. Por qué paga el BPS: el aporte unificado -->
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">
-              Por qué paga el BPS: el {{ AUC_TOTAL_RATE }} % que aporta la obra
+              Por qué paga el BPS: el {{ formatRate(AUC_TOTAL_RATE) }}&nbsp;% que aporta la obra
             </h2>
             <p class="text-body-1 constr-prose mb-4">
               El régimen lo creó el Decreto-Ley 14.411, de 1975, y su decreto reglamentario dice que
@@ -256,23 +256,23 @@
                   <td data-label="">
                     <strong>{{ component.label }}</strong>
                   </td>
-                  <td data-label="Tasa">{{ formatRate(component.rate) }} %</td>
+                  <td data-label="Tasa">{{ formatRate(component.rate) }}&nbsp;%</td>
                   <td data-label="Qué financia">{{ component.detail }}</td>
                 </tr>
                 <tr class="constr-total">
                   <td data-label=""><strong>Total</strong></td>
                   <td data-label="Tasa">
-                    <strong>{{ formatRate(AUC_TOTAL_RATE) }} %</strong>
+                    <strong>{{ formatRate(AUC_TOTAL_RATE) }}&nbsp;%</strong>
                   </td>
                   <td data-label="Qué financia">De las remuneraciones gravadas de la obra.</td>
                 </tr>
               </tbody>
             </VTable>
             <p class="text-caption text-medium-emphasis constr-note">
-              Aparte del {{ formatRate(AUC_TOTAL_RATE) }} %, y sin integrarlo, se paga el tributo a
-              la Caja de Profesionales Universitarios: {{ CAJA_PROFESIONALES_RATES.arquitectura }} %
-              en obras de arquitectura y {{ CAJA_PROFESIONALES_RATES.ingenieria }} % en obras de
-              ingeniería.
+              Aparte del {{ formatRate(AUC_TOTAL_RATE) }}&nbsp;%, y sin integrarlo, se paga el
+              tributo a la Caja de Profesionales Universitarios:
+              {{ CAJA_PROFESIONALES_RATES.arquitectura }}&nbsp;% en obras de arquitectura y
+              {{ CAJA_PROFESIONALES_RATES.ingenieria }}&nbsp;% en obras de ingeniería.
             </p>
             <VAlert type="info" variant="tonal" density="comfortable" class="mt-4">
               <p class="text-body-2 constr-alert">
@@ -323,8 +323,8 @@
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Lo que esta página no te va a decir</h2>
             <p class="text-body-1 constr-prose mb-4">
-              Cuatro cifras que se buscaron y no se publican, con el motivo, porque un número sin
-              una fuente vigente que lo sostenga no entra:
+              Las cifras que se buscaron y no se publican, con el motivo, porque un número sin una
+              fuente vigente que lo sostenga no entra:
             </p>
             <div v-for="item in unpublished" :key="item.id" class="constr-unpublished">
               <p class="text-subtitle-2 font-weight-bold constr-unpublished-q">

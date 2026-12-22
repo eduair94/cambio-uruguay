@@ -44,7 +44,7 @@
     </VCard>
 
     <!-- KPIs -->
-    <VRow class="mb-2">
+    <VRow class="mb-8">
       <VCol cols="12" sm="4">
         <VCard class="cu-panel pa-4" variant="flat">
           <div class="kpi-value">{{ TOPIC_DEFS.length }}</div>
@@ -612,7 +612,9 @@ function fmtDate(iso: string): string {
   })
 }
 function trendColor(v: TopicView): string {
-  return v.trend === 'up' ? '#ff7a45' : v.trend === 'down' ? '#4fd1c5' : '#93a4c2'
+  if (v.trend === 'up') return 'var(--cu-warning-ink)'
+  if (v.trend === 'down') return 'var(--cu-info-ink)'
+  return 'rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity))'
 }
 function statusChipStyle(status: import('~/utils/topicColors').CoverageStatus) {
   const c = STATUS_COLOR[status]

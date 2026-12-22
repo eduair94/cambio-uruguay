@@ -12,7 +12,7 @@
                     <v-icon size="32" color="primary">mdi-bank-outline</v-icon>
                   </v-avatar>
                   <div>
-                    <h1 class="text-h5 text-md-h3 font-weight-bold text-white mb-1">
+                    <h1 class="text-h5 text-md-h3 font-weight-bold text-white mb-2">
                       🏦 {{ $t('sucursales.titulo') }}
                     </h1>
                     <p class="text-body-1 text-grey-lighten-2 mb-0">
@@ -21,7 +21,7 @@
                   </div>
                 </div>
               </v-col>
-              <v-col cols="12" md="4" class="text-center text-md-right">
+              <v-col cols="12" md="4" class="text-md-right">
                 <v-chip color="white" variant="outlined" size="large" class="me-2 mb-2">
                   <v-icon start>mdi-bank</v-icon>
                   {{ totalOrigins }} {{ $t('sucursales.casasDeCambio') }}
@@ -46,7 +46,7 @@
                 </div>
               </v-col>
               <v-col cols="12" md="6" class="text-md-right">
-                <div class="d-flex align-center justify-center justify-md-end">
+                <div class="d-flex align-center justify-md-end">
                   <v-icon color="info" class="me-2">mdi-information</v-icon>
                   <span class="text-body-2">
                     {{ $t('sucursales.clickParaVer') }}
@@ -62,10 +62,10 @@
     <!-- Map CTA -->
     <v-row class="mt-4">
       <v-col cols="12">
-        <v-btn color="primary" variant="tonal" to="/mapa" class="mb-4 me-2">
+        <v-btn color="primary" variant="tonal" to="/mapa" class="mb-2 me-2">
           <v-icon start>mdi-map-marker-radius</v-icon>{{ t('map.viewOnMap') }}
         </v-btn>
-        <v-btn color="secondary" variant="tonal" :to="localePath('/casas-de-cambio')" class="mb-4">
+        <v-btn color="secondary" variant="tonal" :to="localePath('/casas-de-cambio')" class="mb-2">
           <v-icon start>mdi-bank</v-icon>{{ t('casaPage.ctaDirectorio') }}
         </v-btn>
       </v-col>
@@ -78,7 +78,7 @@
           type="info"
           variant="tonal"
           density="comfortable"
-          class="mt-3 mb-4"
+          class="mb-4"
           icon="mdi-cash-multiple"
         >
           {{ $t('sucursales.retirarTip') }}
@@ -181,13 +181,13 @@
             >
               <v-card
                 variant="elevated"
-                class="exchange-house-card"
+                class="exchange-house-card h-100"
                 elevation="4"
                 hover
                 style="cursor: pointer"
                 @click="navigateToOrigin(origin.name)"
               >
-                <v-card-text class="pa-4">
+                <v-card-text class="pa-4 h-100 d-flex flex-column">
                   <div class="d-flex align-center mb-3">
                     <v-avatar size="40" class="me-3" :color="getAvatarColor(origin.name)">
                       <v-icon color="white">mdi-bank</v-icon>
@@ -197,7 +197,8 @@
                         {{ origin.localData?.name || formatOriginName(origin.name) }}
                       </h3>
                       <p class="text-caption text-grey mt-1 mb-0">
-                        {{ origin.departments?.length || 0 }} departamentos
+                        {{ origin.departments?.length || 0 }}
+                        {{ origin.departments?.length === 1 ? 'departamento' : 'departamentos' }}
                       </p>
                     </div>
                   </div>
@@ -226,7 +227,7 @@
                   </div>
 
                   <!-- Action buttons -->
-                  <div class="d-flex ga-2">
+                  <div class="d-flex ga-2 mt-auto">
                     <v-btn size="small" color="primary" variant="tonal" block>
                       <v-icon start size="small">mdi-eye</v-icon>
                       {{ $t('sucursales.verSucursales') }}
@@ -253,7 +254,8 @@ const localePath = useLocalePath()
 const route = useRoute()
 // Reactive data
 const searchQuery = ref('')
-const selectedDepartment = ref('')
+// `null` y no `''`: con la cadena vacía el campo se da por lleno y la etiqueta queda arriba.
+const selectedDepartment = ref<string | null>(null)
 
 // Initialize selectedDepartment from query parameter
 if (route.query.location && typeof route.query.location === 'string') {
@@ -346,9 +348,8 @@ const totalOrigins = computed(() => {
   return exchangeInfo.value.exchangeData.length
 })
 
-const totalLocations = computed(() => {
-  return exchangeInfo.value?.locations?.length || 0
-})
+// Not `locations`: that list carries the «TODOS» option and counted 20 departments out of 19.
+const totalLocations = computed(() => departmentOptions.value.length)
 
 const departmentOptions = computed(() => {
   try {
@@ -477,7 +478,7 @@ const applySearchFilter = () => {
 const clearAllFilters = () => {
   try {
     searchQuery.value = ''
-    selectedDepartment.value = ''
+    selectedDepartment.value = null
     updateUrlParams()
   } catch (error) {
     console.error('Error clearing filters:', error)

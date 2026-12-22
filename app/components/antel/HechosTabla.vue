@@ -13,7 +13,7 @@
             {{ r.pregunta }}
           </td>
           <td data-label="Qué dice" class="text-body-2">{{ r.respuesta }}</td>
-          <td data-label="Fuente" class="text-caption text-medium-emphasis text-right">
+          <td data-label="Fuente" class="text-caption text-medium-emphasis">
             <VChip v-if="r.sinPublicar" size="x-small" color="warning" variant="tonal" class="mr-1">
               sin publicar
             </VChip>
@@ -23,7 +23,7 @@
               :href="fuentePrincipal(r)!.url"
               target="_blank"
               rel="noopener noreferrer"
-              class="cu-link ml-1"
+              class="cu-link"
               >Fuente</a
             >
           </td>

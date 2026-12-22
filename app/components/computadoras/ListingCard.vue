@@ -213,9 +213,6 @@ const performance = computed(() => computerPerformanceText(props.computer))
   border-radius: 8px;
   background: rgba(var(--v-theme-on-surface), 0.06);
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .pc-card__performance {
   margin: 2px 0 0;

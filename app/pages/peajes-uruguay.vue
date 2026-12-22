@@ -6,11 +6,11 @@
         Peajes en Uruguay: cuánto sale cada uno y por qué el mismo paso tiene tres precios
       </h1>
       <p class="lead mb-6">
-        Un auto que cruza un peaje paga <strong>$ {{ money(car.telepeajeUyu) }}</strong> si tiene
-        TAG, <strong>$ {{ money(car.basicaUyu) }}</strong> si paga en la barrera y
-        <strong>$ {{ money(car.suciveUyu) }}</strong> si el cobro termina yendo al SUCIVE. Es el
-        mismo paso, el mismo auto y el mismo día: lo único que cambia es cómo se paga, y entre la
-        punta barata y la cara hay un <strong>{{ surcharge }} %</strong>.
+        Un auto que cruza un peaje paga <strong>$&nbsp;{{ money(car.telepeajeUyu) }}</strong> si
+        tiene TAG, <strong>$&nbsp;{{ money(car.basicaUyu) }}</strong> si paga en la barrera y
+        <strong>$&nbsp;{{ money(car.suciveUyu) }}</strong> si el cobro termina yendo al SUCIVE. Es
+        el mismo paso, el mismo auto y el mismo día: lo único que cambia es cómo se paga, y entre la
+        punta barata y la cara hay un <strong>{{ surcharge }}&nbsp;%</strong>.
       </p>
 
       <VCard class="note-card pa-5 pa-md-6" variant="flat">
@@ -52,15 +52,15 @@
         </thead>
         <tbody>
           <tr v-for="category in TOLL_CATEGORIES" :key="category.id">
-            <td data-label="">
+            <td data-label="Categoría">
               <code>{{ category.id }}</code>
             </td>
             <td data-label="Vehículo">{{ category.vehicles }}</td>
             <td data-label="Telepeaje" class="text-right font-weight-bold">
-              $ {{ money(category.telepeajeUyu) }}
+              $&nbsp;{{ money(category.telepeajeUyu) }}
             </td>
-            <td data-label="Básica" class="text-right">$ {{ money(category.basicaUyu) }}</td>
-            <td data-label="SUCIVE" class="text-right">$ {{ money(category.suciveUyu) }}</td>
+            <td data-label="Básica" class="text-right">$&nbsp;{{ money(category.basicaUyu) }}</td>
+            <td data-label="SUCIVE" class="text-right">$&nbsp;{{ money(category.suciveUyu) }}</td>
           </tr>
         </tbody>
       </VTable>
@@ -82,7 +82,7 @@
         cada camino y no lo adivina.
       </p>
       <VRow>
-        <VCol cols="12" md="4">
+        <VCol cols="12" md="6">
           <VSelect
             v-model="pickedCategoryId"
             :items="categoryOptions"
@@ -94,7 +94,7 @@
             hide-details
           />
         </VCol>
-        <VCol cols="12" sm="6" md="4">
+        <VCol cols="12" sm="6" md="3">
           <VTextField
             v-model.number="plazas"
             type="number"
@@ -106,7 +106,7 @@
             hide-details
           />
         </VCol>
-        <VCol cols="12" sm="6" md="4" class="d-flex align-center">
+        <VCol cols="12" sm="6" md="3" class="d-flex align-center">
           <VSwitch v-model="roundTrip" color="primary" label="Ida y vuelta" hide-details />
         </VCol>
       </VRow>
@@ -114,7 +114,7 @@
         <VCol v-for="row in tripRows" :key="row.payment" cols="12" md="4">
           <VCard variant="flat" class="cost-card pa-5 h-100">
             <div class="text-caption text-uppercase text-medium-emphasis mb-1">{{ row.label }}</div>
-            <div class="text-h5 font-weight-bold">$ {{ money(row.total) }}</div>
+            <div class="text-h5 font-weight-bold">$&nbsp;{{ money(row.total) }}</div>
             <p class="mb-0 mt-2 text-medium-emphasis">{{ row.note }}</p>
           </VCard>
         </VCol>
@@ -178,7 +178,7 @@
           <tr v-for="exemption in TOLL_LOCAL_EXEMPTIONS" :key="exemption.plaza">
             <td data-label="" class="font-weight-bold">{{ exemption.plaza }}</td>
             <td data-label="Quién queda exonerado">{{ exemption.who }}</td>
-            <td data-label="Artículo">
+            <td data-label="Artículo" class="text-no-wrap">
               <code>{{ exemption.article }}</code>
             </td>
           </tr>
@@ -211,9 +211,9 @@
               </span>
             </td>
             <td data-label="Bonificación" class="text-right font-weight-bold">
-              {{ discount.pct }} %
+              {{ discount.pct }}&nbsp;%
             </td>
-            <td data-label="Artículo">
+            <td data-label="Artículo" class="text-no-wrap">
               <code>{{ discount.article }}</code>
             </td>
           </tr>
@@ -240,7 +240,7 @@
         {{ TOLL_FINE_MULTIPLIER }} veces «el valor de la tarifa correspondiente», y a
         {{ TOLL_FINE_MULTIPLIER_REPEAT }} veces si se reitera, sin perjuicio del cobro de los daños
         y perjuicios. Sobre la tarifa básica de un auto eso da
-        <strong>$ {{ money(car.basicaUyu * TOLL_FINE_MULTIPLIER) }}</strong
+        <strong>$&nbsp;{{ money(car.basicaUyu * TOLL_FINE_MULTIPLIER) }}</strong
         >; qué tarifa toma el ministerio en cada caso no lo precisa la norma, así que la cuenta va
         con su base a la vista y no como importe cerrado. Los casos que la habilitan son cuatro:
       </p>

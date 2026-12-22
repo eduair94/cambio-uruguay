@@ -66,7 +66,8 @@
                   >{{ e.net > 0 ? '+' : '' }}{{ e.net }}</strong
                 >
                 · {{ e.opinions }} opiniones ({{ e.positive }} 👍 / {{ e.negative }} 👎) sobre
-                {{ e.mentions }} menciones
+                {{ e.mentions.toLocaleString('es-UY') }}
+                {{ e.mentions === 1 ? 'mención' : 'menciones' }}
               </p>
 
               <p v-if="e.summary" class="reddit-summary mb-3">{{ e.summary }}</p>

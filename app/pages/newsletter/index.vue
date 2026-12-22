@@ -49,7 +49,7 @@
             variant="text"
             color="primary"
             size="small"
-            class="flex-shrink-0"
+            class="flex-shrink-0 cu-btn-flush"
           >
             {{ $t('newsletterArchive.seeAll') }}
             <VIcon end size="small">mdi-arrow-right</VIcon>

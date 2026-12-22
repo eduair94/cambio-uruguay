@@ -16,7 +16,7 @@
             <VIcon size="32" color="primary">mdi-cellphone-cog</VIcon>
           </VAvatar>
           <div>
-            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
+            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
               Apps de economía y dinero en Uruguay: directorio
             </h1>
             <p class="text-body-1 text-grey-lighten-2 mb-0 apps-intro">

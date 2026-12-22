@@ -16,7 +16,7 @@
             <VIcon size="32" color="primary">mdi-bank-outline</VIcon>
           </VAvatar>
           <div>
-            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
+            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
               Dónde pedir un préstamo en Uruguay: bancos, financieras y cooperativas
             </h1>
             <p class="text-body-1 text-grey-lighten-2 mb-0 prestamos-intro">
@@ -62,7 +62,6 @@
       >
         Ver la guía sobre préstamos, retención y embargo del sueldo
       </NuxtLink>
-      .
     </VAlert>
 
     <!-- Updated label -->
@@ -78,113 +77,111 @@
         {{ group.label }}
       </h2>
 
-      <VCard variant="elevated" class="prestamos-card cu-panel pa-4 pa-sm-6">
-        <!-- Desktop: table. Sólo se ve desde 960 px (abajo van las tarjetas a mano); lleva igual el
+      <!-- Desktop: table. Sólo se ve desde 960 px (abajo van las tarjetas a mano); lleva igual el
              contrato cu-mobile-cards, así que si alguna vez se muestra angosta se apila sola. -->
-        <div class="d-none d-md-block">
-          <VTable density="comfortable" class="cu-mobile-cards prestamos-table">
-            <thead>
-              <tr>
-                <th>Entidad</th>
-                <th>TEA (ref.)</th>
-                <th class="text-right">Monto máx.</th>
-                <th>Plazo máx.</th>
-                <th>Requisitos</th>
-                <th>Reputación</th>
-                <th>Sitio</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="l in group.items" :key="l.id">
-                <td data-label="" class="font-weight-medium">{{ l.name }}</td>
-                <td data-label="TEA (ref.)">{{ teaLabel(l.teaPct) }}</td>
-                <td data-label="Monto máx." class="text-right">{{ amountLabel(l) }}</td>
-                <td data-label="Plazo máx.">{{ termLabel(l.maxTermMonths) }}</td>
-                <td data-label="Requisitos" class="cu-cell-prose">
+      <div class="d-none d-md-block">
+        <VTable density="comfortable" class="cu-mobile-cards prestamos-table">
+          <thead>
+            <tr>
+              <th>Entidad</th>
+              <th>TEA (ref.)</th>
+              <th class="text-right">Monto máx.</th>
+              <th>Plazo máx.</th>
+              <th>Requisitos</th>
+              <th>Reputación</th>
+              <th>Sitio</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="l in group.items" :key="l.id">
+              <td data-label="" class="font-weight-medium">{{ l.name }}</td>
+              <td data-label="TEA (ref.)" class="text-no-wrap">{{ teaLabel(l.teaPct) }}</td>
+              <td data-label="Monto máx." class="text-right text-no-wrap">{{ amountLabel(l) }}</td>
+              <td data-label="Plazo máx." class="text-no-wrap">{{ termLabel(l.maxTermMonths) }}</td>
+              <td data-label="Requisitos" class="cu-cell-prose">
+                <span
+                  v-for="(req, i) in l.requirements.slice(0, 3)"
+                  :key="i"
+                  class="prestamos-req-chip"
+                  >{{ req }}</span
+                >
+                <span v-if="l.requirements.length > 3" class="text-caption text-grey-lighten-1">
+                  +{{ l.requirements.length - 3 }}&nbsp;más
+                </span>
+              </td>
+              <td data-label="Reputación">
+                <template v-if="l.rating != null">
                   <span
-                    v-for="(req, i) in l.requirements.slice(0, 3)"
-                    :key="i"
-                    class="prestamos-req-chip"
-                    >{{ req }}</span
+                    class="lender-stars"
+                    role="img"
+                    :aria-label="`${l.rating} de 5 según reseñas`"
                   >
-                  <span v-if="l.requirements.length > 3" class="text-caption text-grey-lighten-1">
-                    +{{ l.requirements.length - 3 }} más
+                    <StarGlyphs :value="l.rating" size="14" active-color="amber" color="grey" />
                   </span>
-                </td>
-                <td data-label="Reputación">
-                  <template v-if="l.rating != null">
-                    <span
-                      class="lender-stars"
-                      role="img"
-                      :aria-label="`${l.rating} de 5 según reseñas`"
-                    >
-                      <StarGlyphs :value="l.rating" size="14" active-color="amber" color="grey" />
-                    </span>
-                    <small class="d-block text-grey-lighten-1">según reseñas</small>
-                  </template>
-                  <template v-else>—</template>
-                </td>
-                <td data-label="Sitio">
-                  <a
-                    :href="l.source"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="prestamos-link cu-link"
-                  >
-                    {{ hostOf(l.website) }}
-                  </a>
-                </td>
-              </tr>
-            </tbody>
-          </VTable>
-        </div>
+                  <small class="d-block text-grey-lighten-1">según reseñas</small>
+                </template>
+                <template v-else>—</template>
+              </td>
+              <td data-label="Sitio">
+                <a
+                  :href="l.source"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="prestamos-link cu-link"
+                >
+                  {{ hostOf(l.website) }}
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </VTable>
+      </div>
 
-        <!-- Mobile: stacked cards -->
-        <div class="d-md-none">
-          <div v-for="l in group.items" :key="l.id" class="lender-card">
-            <div class="d-flex align-center justify-space-between ga-2 mb-1">
-              <span class="text-subtitle-1 font-weight-bold">{{ l.name }}</span>
-              <span class="lender-rate">{{ teaLabel(l.teaPct) }}</span>
-            </div>
-            <dl class="lender-specs">
-              <div>
-                <dt>Monto máx.</dt>
-                <dd>{{ amountLabel(l) }}</dd>
-              </div>
-              <div>
-                <dt>Plazo máx.</dt>
-                <dd>{{ termLabel(l.maxTermMonths) }}</dd>
-              </div>
-            </dl>
-            <div v-if="l.requirements.length" class="mb-2">
-              <p class="text-caption text-grey-lighten-1 mb-1">Requisitos:</p>
-              <span
-                v-for="(req, i) in l.requirements.slice(0, 2)"
-                :key="i"
-                class="prestamos-req-chip"
-                >{{ req }}</span
-              >
-              <span v-if="l.requirements.length > 2" class="text-caption text-grey-lighten-1">
-                +{{ l.requirements.length - 2 }} más
-              </span>
-            </div>
-            <div v-if="l.rating != null" class="mb-2">
-              <span class="lender-stars" role="img" :aria-label="`${l.rating} de 5 según reseñas`">
-                <StarGlyphs :value="l.rating" size="14" active-color="amber" color="grey" />
-              </span>
-              <small class="text-grey-lighten-1 ml-1">según reseñas</small>
-            </div>
-            <a
-              :href="l.source"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="prestamos-link cu-link text-caption"
-            >
-              {{ hostOf(l.website) }}
-            </a>
+      <!-- Mobile: stacked cards -->
+      <div class="d-md-none">
+        <div v-for="l in group.items" :key="l.id" class="lender-card">
+          <div class="d-flex align-center justify-space-between ga-2 mb-1">
+            <span class="text-subtitle-1 font-weight-bold">{{ l.name }}</span>
+            <span class="lender-rate">{{ teaLabel(l.teaPct) }}</span>
           </div>
+          <dl class="lender-specs">
+            <div>
+              <dt>Monto máx.</dt>
+              <dd>{{ amountLabel(l) }}</dd>
+            </div>
+            <div>
+              <dt>Plazo máx.</dt>
+              <dd>{{ termLabel(l.maxTermMonths) }}</dd>
+            </div>
+          </dl>
+          <div v-if="l.requirements.length" class="mb-2">
+            <p class="text-caption text-grey-lighten-1 mb-1">Requisitos:</p>
+            <span
+              v-for="(req, i) in l.requirements.slice(0, 2)"
+              :key="i"
+              class="prestamos-req-chip"
+              >{{ req }}</span
+            >
+            <span v-if="l.requirements.length > 2" class="text-caption text-grey-lighten-1">
+              +{{ l.requirements.length - 2 }}&nbsp;más
+            </span>
+          </div>
+          <div v-if="l.rating != null" class="mb-2">
+            <span class="lender-stars" role="img" :aria-label="`${l.rating} de 5 según reseñas`">
+              <StarGlyphs :value="l.rating" size="14" active-color="amber" color="grey" />
+            </span>
+            <small class="text-grey-lighten-1 ml-1">según reseñas</small>
+          </div>
+          <a
+            :href="l.source"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="prestamos-link cu-link text-caption"
+          >
+            {{ hostOf(l.website) }}
+          </a>
         </div>
-      </VCard>
+      </div>
     </div>
 
     <!-- Gremial / union credit -->
@@ -211,8 +208,8 @@
           <strong>ADEOM</strong> (municipales de Montevideo) contó que el sindicato tiene
           <em>“un fondo solidario con reembolso y con garantía”</em>, para necesidades como no poder
           pagar UTE, OSE o alguna cuenta, una operación, o casos excepcionales. Se supo porque el
-          consejo ejecutivo aprobó —contra el voto de la propia conducción— un préstamo de US$ 1.000
-          + IVA a un funcionario sumariado para financiar una apelación.
+          consejo ejecutivo aprobó —contra el voto de la propia conducción— un préstamo de
+          US$&nbsp;1.000 + IVA a un funcionario sumariado para financiar una apelación.
           <a
             href="https://www.elobservador.com.uy/nacional/jefe-que-se-masturbaba-el-trabajo-fue-sumariado-la-im-y-recibio-un-prestamo-adeom-apelar-pese-oposicion-los-lideres-n6051034"
             target="_blank"
@@ -294,7 +291,7 @@
               <strong>Ojo con la transparencia.</strong> El caso más resonante fue el desvío de
               plata del <strong>FOSVOC</strong> (fondo de vivienda de la construcción, cogestionado
               por el sindicato SUNCA): la Justicia condenó en junio de 2025 a tres ex dirigentes por
-              una maniobra estimada en torno a US$ 1 millón.
+              una maniobra estimada en torno a US$&nbsp;1&nbsp;millón.
             </li>
           </ul>
         </VAlert>
@@ -800,12 +797,16 @@ useHead(() => ({
 
 .lender-rate {
   font-weight: 700;
-  color: #7c3aed;
+  color: #a78bfa;
   white-space: nowrap;
   background: rgba(124, 58, 237, 0.12);
   padding: 2px 8px;
   border-radius: 8px;
   font-size: 0.9rem;
+}
+
+.v-theme--light .lender-rate {
+  color: #6d28d9;
 }
 
 .lender-specs {
@@ -819,10 +820,7 @@ useHead(() => ({
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: rgba(255, 255, 255, 0.5);
-}
-.v-theme--light .lender-specs dt {
-  color: rgba(0, 0, 0, 0.5);
+  color: var(--cu-ink-soft);
 }
 
 .lender-specs dd {

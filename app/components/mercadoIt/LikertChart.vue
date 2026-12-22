@@ -97,7 +97,7 @@ const limit = computed(() => {
       )
     )
   )
-  return Math.ceil(ext / 10) * 10
+  return Math.ceil(ext / 20) * 20
 })
 
 const options = computed(() => ({
@@ -122,7 +122,11 @@ const options = computed(() => ({
       stacked: true,
       min: -limit.value,
       max: limit.value,
-      ticks: { color: axis.value, callback: (v: number | string) => `${Math.abs(Number(v))} %` },
+      ticks: {
+        color: axis.value,
+        stepSize: 20,
+        callback: (v: number | string) => `${Math.abs(Number(v))}\u00A0%`,
+      },
       grid: { color: grid.value },
     },
     y: {

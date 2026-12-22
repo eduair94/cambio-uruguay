@@ -44,6 +44,7 @@
 // de ese día. Lo comparten la línea de tiempo de /por-que-sube-el-dolar y el detalle del punto
 // elegido en el gráfico de /historico, para que el mismo día se cuente igual en las dos páginas.
 import { attributeMove, type DriverDayMove } from '~/utils/attribution'
+import { dateLocale } from '~/utils/format'
 import { safeHref } from '~/utils/safeHref'
 
 const props = defineProps<{
@@ -56,13 +57,19 @@ const props = defineProps<{
   driverLabels: Record<string, string>
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const drivers = computed(() => attributeMove(props.move.date, props.driverSeries).slice(0, 3))
 
+const pct1 = (value: number) =>
+  value.toLocaleString(dateLocale(locale.value), {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })
+
 const chipLabel = (a: DriverDayMove) => {
   const label = props.driverLabels[a.key] ?? a.key
-  return `${label} ${a.dayMovePct >= 0 ? '+' : ''}${a.dayMovePct.toFixed(1)}%`
+  return `${label} ${a.dayMovePct >= 0 ? '+' : ''}${pct1(a.dayMovePct)}\u00A0%`
 }
 </script>
 

@@ -118,7 +118,7 @@
 
     <!-- Calendario -->
     <h2 class="text-h6 font-weight-bold mb-2">Calendario electoral</h2>
-    <VTimeline side="end" density="compact" class="mb-6">
+    <VTimeline side="end" align="start" density="compact" truncate-line="both" class="mb-6">
       <VTimelineItem v-for="c in CALENDAR" :key="c.from" size="x-small" dot-color="primary">
         <div class="text-subtitle-2 font-weight-bold">
           {{ longDate(c.from) }}<template v-if="c.to"> al {{ longDate(c.to) }}</template>

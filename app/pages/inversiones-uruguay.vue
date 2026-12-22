@@ -16,7 +16,7 @@
             <VIcon size="32" color="primary">mdi-chart-line</VIcon>
           </VAvatar>
           <div>
-            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
+            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
               Dónde invertir en Uruguay: bancos, brokers, renta fija y cripto
             </h1>
             <p class="text-body-1 text-grey-lighten-2 mb-0 inversiones-intro">

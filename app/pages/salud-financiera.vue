@@ -16,7 +16,7 @@
             <VIcon size="32" color="primary">mdi-heart-pulse</VIcon>
           </VAvatar>
           <div>
-            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
+            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
               Salud financiera personal e ingresos extra en Uruguay
             </h1>
             <p class="text-body-1 text-grey-lighten-2 mb-0 salud-intro">
@@ -112,8 +112,9 @@
                   </p>
                 </div>
                 <p v-if="pillar.id === 'ahorro'" class="text-caption text-grey-lighten-1 mt-1 mb-0">
-                  Lo que rinde tu ahorro también paga IRPF: hasta 0,5% en un plazo fijo largo en
-                  pesos, 12% en la mayoría de las rentas de capital. Mirá cuánto te toca en la
+                  Lo que rinde tu ahorro también paga IRPF: hasta 0,5&nbsp;% en un plazo fijo largo
+                  en pesos, 12&nbsp;% en la mayoría de las rentas de capital. Mirá cuánto te toca en
+                  la
                   <NuxtLink :to="localePath('/impuestos-inversiones-uruguay')" class="cu-link">
                     guía de impuestos sobre inversiones
                   </NuxtLink>
@@ -226,7 +227,9 @@
           </div>
           <div class="fig-tile">
             <span class="fig-label">Inflación anual</span>
-            <span class="fig-value">{{ figures.inflacionAnual }}%</span>
+            <span class="fig-value"
+              >{{ figures.inflacionAnual.toLocaleString('es-UY') }}&nbsp;%</span
+            >
           </div>
           <div class="fig-tile">
             <span class="fig-label">Boleto STM</span>
@@ -630,10 +633,7 @@ useHead(() => ({
   font-size: 0.66rem;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  color: rgba(255, 255, 255, 0.5);
-}
-.v-theme--light .idea-specs dt {
-  color: rgba(0, 0, 0, 0.5);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .idea-specs dd {
   margin: 0;
@@ -661,7 +661,7 @@ useHead(() => ({
   color: rgba(0, 0, 0, 0.7);
 }
 .idea-risk {
-  color: rgba(255, 193, 7, 0.85);
+  color: var(--cu-warning-ink);
   line-height: 1.4;
 }
 

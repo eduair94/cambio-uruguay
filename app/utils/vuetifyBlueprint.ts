@@ -127,7 +127,8 @@ export const VUETIFY_BLUEPRINT: Blueprint = {
           primary: colors.blue.darken2,
           accent: colors.blue.accent2,
           secondary: colors.amber.darken4,
-          info: colors.teal.darken1,
+          // darken1 (#00897b) deja 4,31:1 con el blanco de un chip o un aviso relleno.
+          info: colors.teal.darken2,
           'on-info': '#ffffff',
           warning: colors.amber.darken3,
           // Darkened vs the dark-theme tokens so they clear AA (4.5:1) when used

@@ -8,7 +8,14 @@
     aria-hidden="true"
     role="presentation"
   >
-    <polyline :points="points" fill="none" stroke="currentColor" stroke-width="2" />
+    <!-- El dibujo se estira al ancho de la tarjeta: sin esto el trazo se estira con él. -->
+    <polyline
+      :points="points"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      vector-effect="non-scaling-stroke"
+    />
   </svg>
 </template>
 

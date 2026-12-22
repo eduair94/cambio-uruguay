@@ -540,6 +540,7 @@ useHead(() => ({
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.0333em;
+  margin-inline-end: 8px;
   padding: 0 8px;
   border-radius: 999px;
   border: 1px solid var(--pz-line);
@@ -559,7 +560,6 @@ useHead(() => ({
 .pz-type {
   font-size: 0.75rem;
   color: var(--pz-soft);
-  margin-left: 8px;
 }
 
 .pz-empty {

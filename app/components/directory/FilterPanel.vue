@@ -250,6 +250,13 @@ watch(
 }
 .car-panel--sidebar .car-panel__footer {
   flex-direction: column-reverse;
+  /* Los campos de arriba dejan lugar a la barra de scroll; sin reservar lo mismo, los botones
+     salían unos 8 px más anchos. El margen negativo deja entrar el anillo de foco. */
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  margin: -4px;
+  padding: 4px;
 }
 .car-panel--sidebar .car-panel__footer > .v-btn {
   width: 100%;

@@ -21,7 +21,7 @@
             <VIcon size="32" color="primary">mdi-file-percent-outline</VIcon>
           </VAvatar>
           <div>
-            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
+            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
               Impuestos sobre inversiones en Uruguay: cómo funciona el IRPF Categoría I
             </h1>
             <p class="text-body-1 text-grey-lighten-2 mb-0 imp-intro">

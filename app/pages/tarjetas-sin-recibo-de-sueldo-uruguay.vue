@@ -16,7 +16,8 @@
         </h1>
         <p class="text-body-1 text-grey-lighten-2 mb-3">
           Sin sueldo <strong class="text-white">sí tenés beneficios</strong>. Sólo con la cédula
-          sacás una prepaga que suma puntos (OCA Blue, 1 Metro cada $ 120) o devuelve IVA (Prex).
+          sacás una prepaga que suma puntos (OCA Blue, 1 Metro cada $&nbsp;120) o devuelve IVA
+          (Prex).
           <template v-if="bestDebit">
             Y los descuentos no son sólo del crédito: pagando con débito, {{ bestDebit.name }} da
             descuento en {{ intEs(bestDebit.debit) }} de sus
@@ -57,7 +58,7 @@
           variant="outlined"
           color="primary"
         >
-          <VIcon start size="small">{{ p.icon }}</VIcon
+          <VIcon v-if="p.id !== profileId" start size="small">{{ p.icon }}</VIcon
           >{{ p.label }}
         </VChip>
       </VChipGroup>
@@ -69,10 +70,10 @@
         class="pa-4 np-card"
       >
         <h3 class="text-subtitle-1 font-weight-bold mb-2">{{ p.label }}</h3>
-        <p class="text-body-2 mb-3">{{ p.summary }}</p>
+        <p class="text-body-2 mb-3">{{ glue(p.summary) }}</p>
         <StepList class="text-body-2">
           <StepListItem v-for="(s, i) in p.steps" :key="i" :n="i + 1">
-            {{ s.text }}
+            {{ glue(s.text) }}
             <template v-if="s.to && s.linkLabel">
               <a v-if="s.to.startsWith('#')" :href="s.to">{{ s.linkLabel }}</a>
               <NuxtLink v-else :to="localePath(s.to)">{{ s.linkLabel }}</NuxtLink
@@ -108,13 +109,13 @@
           </h3>
           <dl class="np-dl text-body-2">
             <dt>Qué piden</dt>
-            <dd>{{ p.requisitos }}</dd>
+            <dd>{{ glue(p.requisitos) }}</dd>
             <dt>Costo</dt>
-            <dd>{{ p.costo }}</dd>
+            <dd>{{ glue(p.costo) }}</dd>
             <dt>Puntos</dt>
-            <dd>{{ p.puntos }}</dd>
+            <dd>{{ glue(p.puntos) }}</dd>
             <dt>Beneficio fijo</dt>
-            <dd>{{ p.beneficioFijo }}</dd>
+            <dd>{{ glue(p.beneficioFijo) }}</dd>
           </dl>
           <VAlert
             type="warning"
@@ -122,7 +123,7 @@
             density="compact"
             class="np-warn text-body-2"
           >
-            <strong>Ojo:</strong> {{ p.ojo }}
+            <strong>Ojo:</strong> {{ glue(p.ojo) }}
           </VAlert>
           <p class="np-source text-caption">
             Fuente:
@@ -171,7 +172,7 @@
                 <strong>{{ intEs(r.debit) }}</strong>
                 <span class="text-medium-emphasis"> ({{ pct(r.share) }})</span>
               </td>
-              <td data-label="Qué necesitás sin sueldo">{{ r.access }}</td>
+              <td data-label="Qué necesitás sin sueldo">{{ glue(r.access) }}</td>
             </tr>
           </tbody>
         </VTable>
@@ -216,13 +217,13 @@
         </div>
         <dl class="np-dl text-body-2">
           <dt>Cuenta sin sueldo</dt>
-          <dd>{{ b.cuenta }}</dd>
+          <dd>{{ glue(b.cuenta) }}</dd>
           <dt>Costo</dt>
-          <dd>{{ b.costo }}</dd>
+          <dd>{{ glue(b.costo) }}</dd>
           <dt>Puntos con débito</dt>
-          <dd>{{ b.puntosDebito }}</dd>
+          <dd>{{ glue(b.puntosDebito) }}</dd>
           <dt>Ojo</dt>
-          <dd>{{ b.ojo }}</dd>
+          <dd>{{ glue(b.ojo) }}</dd>
         </dl>
         <p class="text-caption mb-0 mt-2">
           <a :href="b.sourceUrl" target="_blank" rel="noopener noreferrer nofollow">{{
@@ -244,7 +245,7 @@
         </h2>
         <ul class="np-list text-body-2">
           <li v-for="l in LAW_19210_POINTS" :key="l.id">
-            {{ l.text }}
+            {{ glue(l.text) }}
             <a :href="l.sourceUrl" target="_blank" rel="noopener noreferrer">{{ l.sourceLabel }}</a>
           </li>
         </ul>
@@ -282,13 +283,13 @@
           </div>
           <dl class="np-dl text-body-2">
             <dt>Qué acepta</dt>
-            <dd>{{ c.acepta }}</dd>
+            <dd>{{ glue(c.acepta) }}</dd>
             <dt>Mínimos</dt>
-            <dd>{{ c.minimos }}</dd>
+            <dd>{{ glue(c.minimos) }}</dd>
             <dt>Costo</dt>
-            <dd>{{ c.costo }}</dd>
+            <dd>{{ glue(c.costo) }}</dd>
             <dt>Puntos</dt>
-            <dd>{{ c.puntos }}</dd>
+            <dd>{{ glue(c.puntos) }}</dd>
           </dl>
           <p class="np-source text-caption">
             Fuente:
@@ -323,8 +324,8 @@
           <strong>Con garantía.</strong> BBVA publica el "depósito en garantía" como alternativa al
           comprobante de ingresos, sin decir la proporción. La Líder Plata de Italmundo cobra un
           pago de activación que funciona como garantía y sube el límite cada 6 meses si pagás en
-          fecha. Banque Heritage pide un depósito del 120 % del límite, pero hay que ser cliente del
-          banco.
+          fecha. Banque Heritage pide un depósito del 120&nbsp;% del límite, pero hay que ser
+          cliente del banco.
         </p>
         <p id="adicional" class="text-body-2 mb-2">
           <strong>Con una adicional.</strong> A la adicional no se le piden ingresos. Los puntos y
@@ -332,7 +333,7 @@
         </p>
         <ul class="np-list text-body-2">
           <li v-for="a in ADDITIONAL_CARD_POINTS" :key="a.id">
-            {{ a.text }}
+            {{ glue(a.text) }}
             <a :href="a.sourceUrl" target="_blank" rel="noopener noreferrer">{{ a.sourceLabel }}</a>
           </li>
         </ul>
@@ -364,7 +365,7 @@
               :to="localePath(debitPath(c.id) || '/tarjetas-de-debito-uruguay')"
               >{{ c.name }}</NuxtLink
             >
-            <span class="np-top__access text-body-2">{{ c.access }}</span>
+            <span class="np-top__access text-body-2">{{ glue(c.access) }}</span>
           </div>
           <span class="np-top__score text-body-2"
             ><strong>{{ c.overall }}</strong
@@ -384,7 +385,7 @@
       <h2 class="text-h6 font-weight-bold mb-3">Lo que se repite y no es así</h2>
       <ul class="np-list text-body-2">
         <li v-for="m in NO_PAYSLIP_MYTHS" :key="m.myth">
-          <strong>{{ m.myth }}</strong> {{ m.fact }}
+          <strong>{{ m.myth }}</strong> {{ glue(m.fact) }}
         </li>
       </ul>
     </VCard>
@@ -452,6 +453,7 @@ import {
 import { DEBIT_REDDIT_ENTITY } from '~/utils/debitCards'
 import { cardProgramPagePath, debitCardPagePath } from '~/utils/entityPageSlugs'
 import type { FaqItem } from '~/utils/faqAnswers'
+import { glueAmounts } from '~/utils/ogCardText'
 
 const localePath = useLocalePath()
 
@@ -475,8 +477,11 @@ const bankAccounts = computed(() => {
 
 const topDebit = debitTop(5)
 
+/** Display only: neither «$ 600» nor «0 %» may split at the end of a line. The data keeps spaces. */
+const glue = (text: string): string => glueAmounts(text).replace(/(\d) %/g, '$1\u00A0%')
+
 const intEs = (n: number): string => Math.round(n).toLocaleString('es-UY')
-const pct = (share: number): string => `${Math.round(share * 100)} %`
+const pct = (share: number): string => `${Math.round(share * 100)}\u00A0%`
 
 const fmtDate = (iso: string): string => {
   const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`)

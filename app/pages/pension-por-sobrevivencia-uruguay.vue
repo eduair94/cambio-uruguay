@@ -98,10 +98,14 @@
       jubilación que percibía el causante o la que le hubiera correspondido (Decreto 229/023, art.
       24). El porcentaje depende de quiénes cobran:
     </p>
-    <VCard v-for="share in SURVIVOR_SHARES" :key="share.id" variant="outlined" class="pa-4 mb-3">
-      <p class="text-h6 font-weight-bold mb-1">{{ share.percent }} %</p>
-      <p class="text-body-2 survivor-detail mb-0">{{ share.when }}</p>
-    </VCard>
+    <VRow class="mb-1">
+      <VCol v-for="share in SURVIVOR_SHARES" :key="share.id" cols="12" sm="4">
+        <VCard variant="outlined" class="pa-4 h-100">
+          <p class="text-h6 font-weight-bold mb-1">{{ share.percent }}&nbsp;%</p>
+          <p class="text-body-2 survivor-detail mb-0">{{ share.when }}</p>
+        </VCard>
+      </VCol>
+    </VRow>
     <VAlert type="info" variant="tonal" density="comfortable" class="mb-3">
       Esta página no calcula cuánto te queda: el sueldo básico de pensión sale de la historia
       laboral del causante, que es un dato que el sitio no tiene. El porcentaje sí es público, y es
@@ -110,7 +114,7 @@
     <p class="text-body-2 survivor-prose mb-6">
       El BPS publica además un mínimo de pensiones por sobrevivencia de
       <strong>{{ minimumAmount }}</strong> para {{ SURVIVOR_MINIMUM_YEAR }}, con una exclusión que
-      cambia lo que el número significa: {{ SURVIVOR_MINIMUM_EXCLUSIONS }} Y hay una regla de
+      cambia lo que el número significa. {{ SURVIVOR_MINIMUM_EXCLUSIONS }} Y hay una regla de
       abatimiento cuando el beneficiario tiene otros ingresos (Decreto 229/023, art. 26): existe,
       pero su umbral actualizado no está en la tabla de montos del BPS, así que acá no va ninguna
       cifra para eso.
@@ -183,17 +187,13 @@
       <p class="text-body-2 survivor-detail mb-0">{{ item.detail }}</p>
     </VCard>
 
-    <p class="text-body-2 survivor-prose mt-6 mb-6">
-      El trámite se inicia en el BPS:
-      <a :href="bpsNewUrl" target="_blank" rel="noopener" class="cu-link">
-        ficha oficial de la pensión por sobrevivencia
-      </a>
-      . Si el fallecimiento fue hasta el {{ previousRegimeEnd }}, la que corresponde es
-      <a :href="bpsOldUrl" target="_blank" rel="noopener" class="cu-link">
-        la del régimen anterior
-      </a>
-      , donde el período de amparo sigue el art. 26 de la Ley 16.713 — derogado para las causales
-      nuevas y vigente para las generadas hasta esa fecha.
+    <p class="text-body-2 survivor-prose cu-links mt-6 mb-6">
+      El trámite se inicia en la
+      <a :href="bpsNewUrl" target="_blank" rel="noopener">ficha oficial</a>
+      del BPS. Si el fallecimiento fue hasta el {{ previousRegimeEnd }}, corresponde
+      <a :href="bpsOldUrl" target="_blank" rel="noopener">la del régimen anterior</a>
+      y el período de amparo sigue el art. 26 de la Ley 16.713 — derogado para las causales nuevas y
+      vigente para las generadas hasta esa fecha.
     </p>
 
     <!-- El FAQPage de JSON-LD lo emite este componente (`useFaqSchema`): por eso el `@graph`

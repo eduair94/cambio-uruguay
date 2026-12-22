@@ -184,6 +184,12 @@
 .text-overline {
   text-transform: uppercase;
 }
+/* On a phone an overline often takes two lines, and MD's one-line box (2.67) splits them apart. */
+@media (max-width: 599.98px) {
+  .text-overline {
+    line-height: 1.6;
+  }
+}
 .text-button {
   text-transform: uppercase;
 }
@@ -240,16 +246,22 @@
  * Regression check: `node scripts/btn-overflow-audit.mjs` (mirror any change there). */
 :where(.v-btn:not(.v-btn--icon):not(.v-btn--stacked):not(.v-tab)) {
   --cu-btn-density-delta: 0px;
+  /* Air above and below a label that takes two lines. One line plus this still fits the
+   * minimum height of every size, so a one-line button measures what it measured. */
+  --cu-btn-pad-block: 4px;
   height: auto;
   min-height: calc(var(--v-btn-height) + var(--cu-btn-density-delta));
+  padding-block: var(--cu-btn-pad-block);
 }
 
 :where(.v-btn--density-comfortable) {
   --cu-btn-density-delta: -8px;
+  --cu-btn-pad-block: 1px;
 }
 
 :where(.v-btn--density-compact) {
   --cu-btn-density-delta: -12px;
+  --cu-btn-pad-block: 0px;
 }
 
 :where(.v-btn:not(.v-btn--icon):not(.v-btn--stacked):not(.v-tab)) > .v-btn__content {
@@ -470,8 +482,9 @@
  *     rental ficha already used.
  *   - Links were 24px tall; 32px is the floor for a row of small targets.
  *
- * Padding and margins are NOT touched here: the air around the opening crumb
- * belongs to the layout (`tests/unit/layoutTop.test.ts`). Unlayered so it beats
+ * The air above and below the crumbs is NOT touched here: it belongs to the layout
+ * (`tests/unit/layoutTop.test.ts`). The inline padding of the FIRST crumb is: those 4px
+ * put it to the right of the title under it on every page. Unlayered so it beats
  * `@layer vuetify-components`; a page rule with a class of its own (the
  * rental ficha's scoped `.rental-page .v-breadcrumbs-item`) still wins.
  *
@@ -487,9 +500,21 @@
   overflow-wrap: anywhere;
 }
 
+.v-breadcrumbs-item:first-child {
+  padding-inline-start: 0;
+}
+
 .v-breadcrumbs-item--disabled {
   opacity: 1;
   color: rgba(var(--v-theme-on-background), var(--v-medium-emphasis-opacity));
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+ * 6) A vertical timeline is as tall as its steps. Vuetify gives it `height: 100%`:
+ * placed directly in a `VContainer` it took the height of the PAGE and left ~700px
+ * between one step and the next (/reclamar-sin-abogado, 2026-12-22). */
+.v-timeline--vertical {
+  height: auto;
 }
 
 .v-breadcrumbs-item--link {
