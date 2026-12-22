@@ -507,17 +507,6 @@ defineOgImageComponent('Cambio', {
   color: rgb(var(--v-theme-error)) !important;
 }
 
-.change-card {
-  transition:
-    border-color 160ms ease,
-    transform 160ms ease;
-}
-
-.change-card:hover {
-  border-color: rgba(var(--v-theme-primary), 0.42);
-  transform: translateY(-1px);
-}
-
 .change-card__identity {
   min-width: 0;
 }
@@ -678,12 +667,6 @@ defineOgImageComponent('Cambio', {
 
   .rate-transition {
     min-height: auto;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .change-card {
-    transition: none;
   }
 }
 </style>
