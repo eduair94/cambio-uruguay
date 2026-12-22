@@ -5,12 +5,18 @@
 
   Uso: <FactsGrid :facts="[{ label: 'Año', value: '2019' }]" />
   Con un número impar de datos el último ocupa el renglón entero.
+  `#action="{ fact }"`: un control chico en el borde superior derecho de esa celda (cambiar la unidad).
 -->
 <template>
   <dl v-if="facts.length" class="facts-grid">
     <div v-for="fact in facts" :key="fact.label" class="facts-grid__fact">
       <dt>{{ fact.label }}</dt>
-      <dd>{{ fact.value }}</dd>
+      <dd>
+        {{ fact.value }}
+        <span v-if="$slots.action" class="facts-grid__action">
+          <slot name="action" :fact="fact" />
+        </span>
+      </dd>
     </div>
   </dl>
 </template>
@@ -34,6 +40,7 @@ defineProps<{ facts: ReadonlyArray<{ label: string; value: string }> }>()
   overflow: hidden;
 }
 .facts-grid__fact {
+  position: relative;
   padding: 8px 12px;
   border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   min-width: 0;
@@ -49,6 +56,11 @@ defineProps<{ facts: ReadonlyArray<{ label: string; value: string }> }>()
 .facts-grid__fact:last-child:nth-child(odd) {
   grid-column: 1 / -1;
   border-right: 0;
+}
+.facts-grid__action {
+  position: absolute;
+  top: 4px;
+  right: 4px;
 }
 .facts-grid__fact dt {
   font-size: 0.75rem;

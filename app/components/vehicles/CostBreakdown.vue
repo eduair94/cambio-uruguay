@@ -28,7 +28,7 @@
       />
       <VTextField
         v-model="consumptionText"
-        :label="`Consumo (${energyUnit ?? 'L'} cada 100 km)`"
+        :label="`Consumo (${economyLabel})`"
         inputmode="decimal"
         placeholder="Opcional: el de tu vehículo"
         density="comfortable"
@@ -123,6 +123,11 @@
 
 <script setup lang="ts">
 import { CAR_COST_DEFAULT, carOwnInsurance, carParseUyu } from '~/utils/carOwnership'
+import {
+  CAR_ECONOMY_UNIT_LABELS,
+  formatEconomyNumber,
+  type CarEconomyUnit,
+} from '~/utils/carEconomyUnits'
 import { patenteAmounts, PATENTE_CALCULATOR_PATH } from '~/utils/patenteCalculator'
 import {
   VEHICLE_COST_PERIODS,
@@ -184,7 +189,30 @@ const extraText = ref('')
 const ownText = ref(
   props.preference?.own?.annualUyu ? props.preference.own.annualUyu.toLocaleString('es-UY') : ''
 )
-const consumptionText = ref('')
+// El consumo propio se guarda como lo escribió y en qué unidad: al cambiarla se muestra convertido, y
+// al volver, el número original sin el redondeo de ida y vuelta.
+const { unit: economyUnit } = useCarEconomyUnit()
+const economyLabel = computed(
+  () =>
+    CAR_ECONOMY_UNIT_LABELS[props.energyUnit === 'kWh' ? 'electric' : 'fuel'][economyUnit.value]
+      .long
+)
+const typedConsumption = ref<{ text: string; unit: CarEconomyUnit }>({
+  text: '',
+  unit: economyUnit.value,
+})
+const ownConsumption = computed(() =>
+  vehicleCostConsumption(typedConsumption.value.text, typedConsumption.value.unit)
+)
+const consumptionText = computed({
+  get: () =>
+    typedConsumption.value.unit === economyUnit.value || ownConsumption.value === null
+      ? typedConsumption.value.text
+      : formatEconomyNumber(ownConsumption.value, economyUnit.value),
+  set: text => {
+    typedConsumption.value = { text: text ?? '', unit: economyUnit.value }
+  },
+})
 const period = ref<VehicleCostPeriod>('mes')
 
 /** Sin tocar el campo manda el total del año: 8.000 km son 667 por mes, y 667 × 12 ya no da 8.000. */
@@ -201,7 +229,8 @@ const summary = computed(() =>
     props.build({
       kmYear: kmYear.value,
       extraMonthlyUyu: extraMonthlyUyu.value,
-      consumption: vehicleCostConsumption(consumptionText.value),
+      consumption: ownConsumption.value,
+      economyUnit: economyUnit.value,
       cover: cover.value,
       ownInsuranceUyu: ownInsuranceUyu.value,
       zone: zone.value,

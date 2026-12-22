@@ -11,7 +11,8 @@ import {
 // El botón y el diálogo viajan con la ficha; el reproductor (canvas, voz, grabación) recién se
 // descarga cuando alguien lo abre: `Lazy…` + `v-if`.
 const props = defineProps<{ source: PresentationSource }>()
-const presentation = computed(() => buildPresentation(props.source))
+const { unit: economyUnit } = useCarEconomyUnit()
+const presentation = computed(() => buildPresentation(props.source, economyUnit.value))
 const enrichment = computed(() => presentationEnrichment(props.source))
 const cover = computed(() => presentationPhotos(presentation.value)[0] ?? null)
 const open = ref(false)
@@ -124,10 +125,10 @@ const { smAndDown } = useDisplay()
 }
 .presentation-launch__text strong {
   color: var(--cu-primary-ink);
-  font-size: 0.975rem;
+  font-size: var(--cu-font-secondary);
 }
 .presentation-launch__text span {
-  font-size: 0.8125rem;
+  font-size: var(--cu-font-meta);
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 @media (prefers-reduced-motion: reduce) {

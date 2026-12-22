@@ -27,6 +27,7 @@
         <p v-if="fuelEconomy" class="text-body-2 mb-1" data-testid="car-fuel-economy">
           <VIcon size="16" aria-hidden="true">mdi-gas-station-outline</VIcon>
           Consumo <strong>{{ fuelEconomy }}</strong>
+          <CarsEconomyUnitSwitch icon-only />
           <span class="text-medium-emphasis"> · {{ fuelEconomySource }}</span>
         </p>
         <p class="text-h6 font-weight-bold mb-1">{{ formatCarUsd(item.subject.priceUsd) }}</p>
@@ -83,7 +84,7 @@ import {
 
 const props = defineProps<{ item: PublicCarRiskItem }>()
 const localePath = useLocalePath()
-// km/L o L/100 km, lo que la persona eligió en la vista rápida o en la ficha.
+// km/L o L/100 km, lo que la persona eligió acá, en la vista rápida o en la ficha.
 const { unit: economyUnit } = useCarEconomyUnit()
 const fuelEconomy = computed(() =>
   formatCarFuelEconomy(props.item.subject.fuelEconomy, economyUnit.value)
@@ -127,7 +128,7 @@ const facts = computed(() => {
   color: rgb(var(--v-theme-on-warning));
   border-radius: 999px;
   padding: 2px 10px;
-  font-size: 0.78rem;
+  font-size: var(--cu-font-meta);
   font-weight: 600;
 }
 .risk-card__main {

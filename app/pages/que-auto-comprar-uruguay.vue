@@ -199,7 +199,9 @@
               <section>
                 <h3 class="advisor-card__label">Por qué</h3>
                 <ul class="text-body-2 pl-4 mb-0">
-                  <li v-for="line in result.reasons" :key="line">{{ line }}</li>
+                  <li v-for="line in carAdvisorReasonsIn(result, economyUnit)" :key="line">
+                    {{ line }}
+                  </li>
                 </ul>
               </section>
               <section v-if="result.tradeoffs.length">
@@ -221,6 +223,10 @@
                       <th scope="row">
                         {{ result.fuel === 'electrico' ? 'Carga' : 'Combustible' }}
                         <span class="text-medium-emphasis"> ({{ consumptionText(result) }}) </span>
+                        <CarsEconomyUnitSwitch
+                          v-if="result.costs.consumption !== null"
+                          :electric="result.fuel === 'electrico'"
+                        />
                       </th>
                       <td class="cu-num">{{ formatUyu(result.costs.fuelUyu / 12) }}</td>
                     </tr>
@@ -497,12 +503,14 @@ import {
   CAR_ADVISOR_USES,
   carAdvisorDraft,
   carAdvisorQueryParams,
+  carAdvisorReasonsIn,
   normalizeCarAdvisorQuery,
   type CarAdvisorApiResponse,
   type CarAdvisorDraft,
   type CarAdvisorExclusion,
   type CarAdvisorResult,
 } from '~/utils/carAdvisor'
+import { formatEconomy } from '~/utils/carEconomyUnits'
 import {
   CAR_ADVISOR_CHECKLIST,
   CAR_ADVISOR_FAQ,
@@ -653,11 +661,11 @@ const excludedText = computed(() => {
   return parts.length ? `Combinaciones que quedaron afuera: ${parts.join(', ')}.` : ''
 })
 
+const { unit: economyUnit } = useCarEconomyUnit()
 function consumptionText(result: CarAdvisorResult): string {
   const value = result.costs.consumption
   if (value === null) return 'sin dato'
-  const unit = result.fuel === 'electrico' ? 'kWh/100 km' : 'L/100 km'
-  const figure = `${value.toFixed(1).replace('.', ',')} ${unit}`
+  const figure = formatEconomy(value, economyUnit.value, { electric: result.fuel === 'electrico' })
   return result.costs.consumptionEstimated ? `${figure}, estimado` : figure
 }
 

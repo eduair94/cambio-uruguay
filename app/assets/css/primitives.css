@@ -233,6 +233,23 @@
   text-wrap: balance;
 }
 
+/* The head of a listing sheet (car, motorcycle, computer): `<ShareButtons corner>` and the title, which
+   wraps beside it. A block on purpose: a float is ignored inside a flex or a grid. */
+.cu-listing-title > h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* What the listing asks: the one figure of the sheet, a step above its title. The four sheets drew it
+   at four sizes and three weights (2026-12-22). */
+.cu-listing-price {
+  font-size: clamp(1.5rem, 3vw, 2.125rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
 /* The H2 of a block inside a listing sheet or a tool (¿Vale lo que piden?, Cuánto cuesta tenerlo,
    Medidas): DESIGN.md's Title size with Headline's weight, the Quick View title. Vuetify's
    `text-h6` gave these 500 next to bold card titles and read as a step down, not up (2026-12-12).

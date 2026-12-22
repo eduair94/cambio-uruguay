@@ -18,7 +18,7 @@ import { describe, expect, it } from 'vitest'
 // guía o de modelo a 320 px) no podría partirse y empujaría la página de costado. En cambio cada
 // miga se topa en el ancho de la fila y, recién ahí, parte el texto (el patrón que ya usaba la
 // ficha de alquiler). Tampoco toca el aire de arriba y abajo: es del layout (layoutTop.test.ts). Lo
-// que sí toca es el relleno inicial de la primera miga, que la corría 4 px del título.
+// que sí toca es el relleno de cada miga, que la corría 4 px del título.
 
 const CSS = readFileSync(join(__dirname, '..', '..', 'assets', 'css', 'legacy-vuetify.css'), 'utf8')
 const SOURCE = CSS.replace(/\/\*[\s\S]*?\*\//g, '')
@@ -89,8 +89,12 @@ describe('migas (VBreadcrumbs) en legacy-vuetify.css', () => {
     expect(d['align-items']).toBe('center')
   })
 
-  it('la primera miga empieza en el borde del contenido, como el título de abajo', () => {
-    expect(declarations('.v-breadcrumbs-item:first-child')).toEqual({ 'padding-inline-start': '0' })
+  it('toda miga empieza en el borde del contenido, también la que abre un renglón nuevo', () => {
+    expect(declarations('.v-breadcrumbs-item')['padding-inline']).toBe('0')
+  })
+
+  it('se lee en el escalón de lista de la escala, no al tamaño del texto', () => {
+    expect(declarations('.v-breadcrumbs')['font-size']).toBe('var(--cu-font-list)')
   })
 
   it('no toca el aire de arriba y abajo de la miga, que es del layout', () => {

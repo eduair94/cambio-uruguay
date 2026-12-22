@@ -14,6 +14,7 @@
 //    repuestos no es un modelo con repuestos caros.
 import { CAR_BODY_TYPES, CAR_FUELS, formatCarUsd } from './cars'
 import { CAR_ADVISOR_FIGURES, estimatePatenteUyu, type LatinNcapEntry } from './carAdvisorFigures'
+import { DEFAULT_CAR_ECONOMY_UNIT, formatEconomy, type CarEconomyUnit } from './carEconomyUnits'
 import { CAR_PATENTE_DEFAULT_FACTOR } from './carOwnership'
 import { latinNcapResults } from './latinNcap'
 import type {
@@ -328,7 +329,6 @@ const grouped = (value: number): string =>
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 const uyu = (value: number): string => `$ ${grouped(value)}`
-const decimal = (value: number): string => value.toFixed(1).replace('.', ',')
 
 function bodyAllowed(
   model: PublicCarAdvisorModel,
@@ -478,6 +478,26 @@ function safetyRaw(candidate: Candidate): number | null {
   return equipment.length ? mean(equipment) : null
 }
 
+/** «Hace unos 16,7 km/L.» o «Consume unos 6,0 L/100 km.» */
+const carAdvisorConsumptionReason = (per100: number, unit: CarEconomyUnit): string =>
+  `${unit === 'per100' ? 'Consume' : 'Hace'} unos ${formatEconomy(per100, unit)}.`
+
+/**
+ * Las razones llegan escritas del servidor, que no sabe qué unidad eligió la persona: la del consumo
+ * se reescribe en la suya y las demás quedan igual.
+ */
+export function carAdvisorReasonsIn(
+  result: Pick<CarAdvisorResult, 'reasons' | 'costs'>,
+  unit: CarEconomyUnit
+): string[] {
+  const per100 = result.costs.consumption
+  if (per100 === null) return result.reasons
+  const written = carAdvisorConsumptionReason(per100, DEFAULT_CAR_ECONOMY_UNIT)
+  return result.reasons.map(line =>
+    line === written ? carAdvisorConsumptionReason(per100, unit) : line
+  )
+}
+
 function explain(
   candidate: Candidate,
   query: CarAdvisorQuery,
@@ -533,7 +553,7 @@ function explain(
     tradeoffs.push(`Sólo ${pct(esc)} de las fichas declara control de estabilidad.`)
 
   if (costs.consumption !== null && !costs.consumptionEstimated && costs.consumption <= 6.5)
-    reasons.push(`Consume unos ${decimal(costs.consumption)} L/100 km.`)
+    reasons.push(carAdvisorConsumptionReason(costs.consumption, DEFAULT_CAR_ECONOMY_UNIT))
 
   if (model.adverts >= 150)
     reasons.push(`Hay ${model.adverts} avisos: fácil de encontrar y de revender.`)

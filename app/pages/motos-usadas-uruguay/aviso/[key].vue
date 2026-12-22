@@ -41,14 +41,22 @@ ficha técnica, historia de precio, comparación, parecidas).
           />
         </VCol>
         <VCol cols="12" md="6">
-          <h1 class="cu-section-title mb-1">{{ motoName(moto) }} {{ moto.year }}</h1>
+          <div class="cu-listing-title cu-keep-together mb-1">
+            <ShareButtons
+              corner
+              :url="canonical"
+              :text="`${motoName(moto)} ${moto.year}`"
+              :description="`${motoKmLabel(moto.km)} · ${motoMoney(moto.price, moto.currency)}`"
+            />
+            <h1 class="cu-section-title">{{ motoName(moto) }} {{ moto.year }}</h1>
+          </div>
           <p v-if="sellerTitle" class="text-body-2 text-medium-emphasis mb-2">
             Título del aviso: «{{ sellerTitle }}»
           </p>
           <MotosCompareLink :moto-key="moto.key" />
           <!-- Mismo aire arriba y abajo del precio que la ficha de autos (2026-12-03). -->
           <div class="d-flex flex-column ga-1 my-3" data-testid="moto-price-block">
-            <p class="text-h4 font-weight-bold ma-0">{{ motoMoney(moto.price, moto.currency) }}</p>
+            <p class="cu-listing-price ma-0">{{ motoMoney(moto.price, moto.currency) }}</p>
             <p v-if="moto.priceConverted" class="text-body-2 text-medium-emphasis ma-0">
               ≈ {{ motoUsd(moto.priceUsd) }} a la cotización del día
             </p>

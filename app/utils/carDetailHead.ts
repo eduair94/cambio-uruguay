@@ -41,6 +41,9 @@ export function carKeyFacts(car: PublicCarListing): CarKeyFact[] {
   return facts.filter((fact): fact is CarKeyFact => !!fact)
 }
 
+/** El rótulo de la celda que lleva el botón de unidad. */
+export const CAR_CONSUMPTION_FACT = 'Consumo'
+
 /**
  * El resto de los datos del auto, en la grilla de la vista rápida (`<FactsGrid>`). Una estimación
  * conserva su «≈» y la ficha explica el signo una sola vez debajo, en vez de un párrafo por celda.
@@ -53,7 +56,7 @@ export function carSpecFacts(
     ['Versión', [car.trim, car.engine].filter(Boolean).join(' · ')],
     ['Carrocería', formatCarBody(car.body)],
     ['Tamaño', formatCarSize(car.size)],
-    ['Consumo', formatCarFuelEconomy(car.fuelEconomy, options.economyUnit)],
+    [CAR_CONSUMPTION_FACT, formatCarFuelEconomy(car.fuelEconomy, options.economyUnit)],
     ['Autonomía oficial', options.electricRange],
     ['Puertas', car.doors ? `${car.doors} puertas` : null],
     ['Color', car.color ? (CAR_COLOR_LABELS[car.color] ?? car.color) : null],

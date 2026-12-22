@@ -380,14 +380,19 @@ const state = reactive<{
   km: query.value.kmYear,
 })
 
+const { unit: economyUnit } = useCarEconomyUnit()
 const result = computed(() =>
   data.value?.columns.length
-    ? compareCars(data.value, {
-        picks: [],
-        year: state.mode === 'anio' ? state.year : null,
-        budget: state.mode === 'plata' ? state.budget : null,
-        kmYear: state.km,
-      })
+    ? compareCars(
+        data.value,
+        {
+          picks: [],
+          year: state.mode === 'anio' ? state.year : null,
+          budget: state.mode === 'plata' ? state.budget : null,
+          kmYear: state.km,
+        },
+        economyUnit.value
+      )
     : null
 )
 const budgetRange = computed(() => carCompareBudgetRange(data.value?.columns ?? []))

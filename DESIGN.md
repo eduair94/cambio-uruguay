@@ -841,6 +841,8 @@ and one had already lost the rule that kept its source line at the foot.
 | A title that is content (a product, a business)  | `.cu-content-title`                                                         | `stylePrimitives.test.ts`     |
 | The title + subtitle that open a home section    | `<HomeSectionHeading>` (left edge, one size; no `centered`)                 | `homeSections.test.ts`        |
 | A block's H2 in a listing sheet or a tool        | `.cu-block-title`                                                           | `stylePrimitives.test.ts`     |
+| A listing sheet's title with its share button     | `.cu-listing-title` around `<ShareButtons corner>` and the H1                | `carEconomyUnitSwitch.test.ts` |
+| What a listing asks, the sheet's one big figure    | `.cu-listing-price`                                                          | `carEconomyUnitSwitch.test.ts` |
 | A kicker over a title                            | `.cu-eyebrow`                                                               | `stylePrimitives.test.ts`     |
 | An opening paragraph                             | `.cu-lead` (with `.cu-ink-soft` in guides)                                  | `stylePrimitives.test.ts`     |
 | A quiet bordered box                             | `.cu-panel`; on a card, `variant="flat"`, never `tonal` without a colour    | `noGreySlab.test.ts`          |
@@ -878,6 +880,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A listing's photos (thumbnails, full screen)     | `directory/Gallery` (`framed` on a page); zoom: `directory/PhotoViewer`     | `polishTargets.test.ts`       |
 | A row that scrolls sideways                      | `.cu-edge-fade` + `useScrollEdges(track)` (arrows only when it overflows)   | `stylePrimitives.test.ts`     |
 | A card link that opens the Quick View            | `directory/QuickLink` (title); `directory/CardPhoto` (photo)                | `directoryCardPhoto.test.ts`  |
+| Changing a fuel figure between km/L and L/100 km | `<CarsEconomyUnitSwitch>` beside the figure; text through `formatEconomy()` | `carConsumption.test.ts`      |
 | Label / value facts in two columns, one box      | `<FactsGrid>` (the Quick View facts; the WhatsApp popup of the lead desks)  | —                             |
 | A listing sheet's key facts under its title      | `listing/KeyFacts` (icon + word, wraps)                                     | `carDetailHead.test.ts`       |
 | «On this page» chips that stick under the bar    | `listing/SectionNav` (targets set `scroll-margin-top`)                      | —                             |

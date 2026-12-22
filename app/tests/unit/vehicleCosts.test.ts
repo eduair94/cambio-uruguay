@@ -83,7 +83,19 @@ describe('los costos de un auto con los kilómetros de la persona', () => {
     const costs = insightCosts(12_000)
     const items = carCostItems(costs, { kmYear: 12_000, consumption: 13 })
     expect(amount(items, 'energia')).toBeCloseTo(costs.fuelUyu * 2, 6)
-    expect(items[0]!.note).toMatch(/13 L cada 100 km \(el que escribiste\)/)
+    expect(items[0]!.note).toMatch(/7,7 km por litro \(el que escribiste\)/)
+    const per100 = carCostItems(costs, { kmYear: 12_000, consumption: 13, economyUnit: 'per100' })
+    expect(per100[0]!.note).toMatch(/13,0 litros cada 100 km \(el que escribiste\)/)
+    expect(amount(per100, 'energia')).toBe(amount(items, 'energia'))
+  })
+
+  it('el consumo escrito se lee en la unidad elegida', () => {
+    expect(vehicleCostConsumption('7,5')).toBe(7.5)
+    expect(vehicleCostConsumption('20', 'distance')).toBe(5)
+    expect(vehicleCostConsumption('12,5', 'distance')).toBe(8)
+    // 200 km por litro no es un auto: fuera del rango no se usa.
+    expect(vehicleCostConsumption('200', 'distance')).toBeNull()
+    expect(vehicleCostConsumption('', 'distance')).toBeNull()
   })
 
   it('ofrece sólo los seguros con rango medido y siempre la cotización propia', () => {
@@ -203,7 +215,12 @@ describe('los costos de un auto con los kilómetros de la persona', () => {
   it('un eléctrico se mide en kWh', () => {
     const items = carCostItems(insightCosts(12_000, { fuel: 'electrico' }), { kmYear: 12_000 })
     expect(items[0]).toMatchObject({ label: 'Electricidad' })
-    expect(items[0]!.note).toMatch(/kWh cada 100 km/)
+    expect(items[0]!.note).toMatch(/km por kWh/)
+    const per100 = carCostItems(insightCosts(12_000, { fuel: 'electrico' }), {
+      kmYear: 12_000,
+      economyUnit: 'per100',
+    })
+    expect(per100[0]!.note).toMatch(/kWh cada 100 km/)
   })
 })
 

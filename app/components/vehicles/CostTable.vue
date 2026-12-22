@@ -24,6 +24,7 @@
               :class="`cost-table__tone--${item.id}`"
               aria-hidden="true"
             />{{ item.label }}
+            <CarsEconomyUnitSwitch v-if="item.economy" :electric="item.economy === 'electric'" />
             <span class="d-block text-caption text-medium-emphasis">{{ item.note }}</span>
           </th>
           <td class="text-end">

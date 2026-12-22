@@ -1221,7 +1221,7 @@ useHead(() => ({
       </article>
       <aside class="rental-page__decision" aria-labelledby="rental-cost-title">
         <h2 id="rental-cost-title">{{ t('costTitle') }}</h2>
-        <p class="rental-page__rent">
+        <p class="cu-listing-price rental-page__rent">
           {{ money(selectedOffer.price, selectedOffer.currency)
           }}<span
             >{{ t('monthlyRent') }} ·
@@ -1424,7 +1424,6 @@ useHead(() => ({
 }
 .rental-page :deep(.v-breadcrumbs) {
   flex-wrap: wrap;
-  font-size: 0.875rem;
 }
 .rental-page :deep(.v-breadcrumbs-item) {
   white-space: normal;
@@ -1891,10 +1890,6 @@ useHead(() => ({
 }
 .rental-page__rent {
   margin-top: 8px;
-  font-size: 2rem;
-  font-weight: 750;
-  line-height: 1.2;
-  font-variant-numeric: tabular-nums;
 }
 .rental-page__rent > span {
   display: block;

@@ -43,8 +43,16 @@ después el desglose, la comparación y las parecidas).
         </VCol>
         <VCol cols="12" md="7">
           <p class="pc-kind">{{ kindLine }}</p>
-          <h1 class="cu-section-title mb-2 pc-heading">{{ computer.title }}</h1>
-          <p class="text-h4 font-weight-bold mb-1">{{ price.main }}</p>
+          <div class="cu-listing-title cu-keep-together mb-2">
+            <ShareButtons
+              corner
+              :url="canonical"
+              :text="computer.title"
+              :description="price.main"
+            />
+            <h1 class="cu-section-title">{{ computer.title }}</h1>
+          </div>
+          <p class="cu-listing-price mb-1">{{ price.main }}</p>
           <p v-if="price.usd" class="text-body-2 text-medium-emphasis mb-1">
             {{ price.usd }} a la cotización de la corrida
           </p>
@@ -559,9 +567,6 @@ useHead(() => ({
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.pc-heading {
-  overflow-wrap: anywhere;
 }
 .pc-deal {
   max-width: 76ch;
