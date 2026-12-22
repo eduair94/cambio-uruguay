@@ -27,13 +27,13 @@
            las tocaba esperando ir a los locales o a las marcas, y eran clics muertos. -->
       <VRow v-if="data" dense class="mb-2">
         <VCol cols="6" md="3">
-          <VCard variant="tonal" class="pa-3 h-100" href="#marcas-por-rubro">
+          <VCard variant="flat" class="cu-panel pa-3 h-100" href="#marcas-por-rubro">
             <div class="stat-num">{{ fmt(data.totals.brands) }}</div>
             <div class="stat-label">marcas con descuento <span aria-hidden="true">↓</span></div>
           </VCard>
         </VCol>
         <VCol cols="6" md="3">
-          <VCard variant="tonal" class="pa-3 h-100" :to="mapLink">
+          <VCard variant="flat" class="cu-panel pa-3 h-100" :to="mapLink">
             <div class="stat-num">{{ fmt(data.totals.mapped) }}</div>
             <div class="stat-label">locales en el mapa <span aria-hidden="true">→</span></div>
           </VCard>
@@ -43,8 +43,8 @@
                cuando hay marcas que NO aplican con débito: en Mercado Pago, Prex o Club El País
                son todas, y «también» sugería una tarjeta de crédito que no existe. -->
           <VCard
-            variant="tonal"
-            class="pa-3 h-100"
+            variant="flat"
+            class="cu-panel pa-3 h-100"
             :to="debitCount ? `${mapLink}&tipo=debito` : undefined"
           >
             <div class="stat-num">{{ fmt(debitCount) }}</div>
@@ -55,7 +55,7 @@
           </VCard>
         </VCol>
         <VCol cols="6" md="3">
-          <VCard variant="tonal" class="pa-3 h-100">
+          <VCard variant="flat" class="cu-panel pa-3 h-100">
             <div class="stat-num">{{ fmt(slice?.exclusive ?? 0) }}</div>
             <div class="stat-label">que sólo tiene {{ bank?.name }}</div>
           </VCard>

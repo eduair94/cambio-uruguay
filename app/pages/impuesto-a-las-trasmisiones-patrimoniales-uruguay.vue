@@ -130,7 +130,7 @@
               padrón.
             </p>
 
-            <VCard v-if="breakdown.total > 0" variant="tonal" class="pa-4 mb-0">
+            <VCard v-if="breakdown.total > 0" variant="flat" class="cu-panel pa-4 mb-0">
               <p class="text-body-2 itp-result">
                 Monto imponible: <strong>{{ formatPesos(breakdown.base) }}</strong
                 >, que es

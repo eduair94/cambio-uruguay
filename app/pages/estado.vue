@@ -151,7 +151,7 @@
       </v-card>
 
       <!-- Methodology -->
-      <v-card variant="tonal" class="pa-4 mt-4">
+      <v-card variant="flat" class="cu-panel pa-4 mt-4">
         <h2 class="text-subtitle-1 font-weight-bold mb-2">
           <v-icon icon="mdi-information-outline" size="small" class="mr-1" />
           {{ t('estado.methodologyHeading') }}

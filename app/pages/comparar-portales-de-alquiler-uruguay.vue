@@ -120,7 +120,7 @@ de vigencia que la búsqueda. Si la lectura falla, el bloque no se muestra — n
 
     <VRow dense class="mb-6">
       <VCol v-for="reason in REASONS" :key="reason.title" cols="12" md="6">
-        <VCard variant="tonal" class="h-100">
+        <VCard variant="flat" class="cu-panel h-100">
           <VCardItem class="pb-1">
             <h3 class="text-subtitle-1 font-weight-medium d-flex align-center ga-2">
               <VIcon size="small" color="primary">{{ reason.icon }}</VIcon>

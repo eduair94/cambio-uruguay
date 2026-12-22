@@ -44,7 +44,7 @@
       </p>
 
       <!-- "100 usd": the exact typed amount, linked to a page that really exists. -->
-      <VCard v-if="amountHit" class="search-page__amount mb-6" variant="tonal">
+      <VCard v-if="amountHit" class="cu-panel search-page__amount mb-6" variant="flat">
         <NuxtLink :to="localePath(amountHit.navTo)" class="search-page__amount-link">
           <VIcon size="28">mdi-swap-horizontal</VIcon>
           <span>

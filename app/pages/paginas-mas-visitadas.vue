@@ -32,14 +32,14 @@
     <template v-else>
       <VRow class="mb-6">
         <VCol cols="12" sm="6" md="3">
-          <VCard variant="tonal" class="pa-4 h-100">
+          <VCard variant="flat" class="cu-panel pa-4 h-100">
             <div class="text-caption text-medium-emphasis">Visitas a páginas</div>
             <div class="text-h5 font-weight-bold">{{ prNumber(snapshot.totals.viewsUy) }}</div>
             <div class="text-caption text-medium-emphasis">en 28 días, desde Uruguay</div>
           </VCard>
         </VCol>
         <VCol cols="12" sm="6" md="3">
-          <VCard variant="tonal" class="pa-4 h-100">
+          <VCard variant="flat" class="cu-panel pa-4 h-100">
             <div class="text-caption text-medium-emphasis">Personas</div>
             <div class="text-h5 font-weight-bold">{{ prNumber(snapshot.totals.usersUy) }}</div>
             <div class="text-caption text-medium-emphasis">
@@ -48,7 +48,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" sm="6" md="3">
-          <VCard variant="tonal" class="pa-4 h-100">
+          <VCard variant="flat" class="cu-panel pa-4 h-100">
             <div class="text-caption text-medium-emphasis">Páginas consultadas</div>
             <div class="text-h5 font-weight-bold">{{ prNumber(snapshot.totals.pageCount) }}</div>
             <div class="text-caption text-medium-emphasis">
@@ -57,7 +57,7 @@
           </VCard>
         </VCol>
         <VCol cols="12" sm="6" md="3">
-          <VCard variant="tonal" class="pa-4 h-100">
+          <VCard variant="flat" class="cu-panel pa-4 h-100">
             <div class="text-caption text-medium-emphasis">Desde buscadores</div>
             <div class="text-h5 font-weight-bold">
               {{ searchChange === null ? '—' : prTrend(searchChange) }}

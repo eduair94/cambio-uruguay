@@ -170,7 +170,7 @@
     </v-card>
 
     <!-- Método -->
-    <v-card variant="tonal" class="mb-6">
+    <v-card variant="flat" class="cu-panel mb-6">
       <v-card-text style="max-width: 78ch">
         <h2 class="text-h6 mb-2">Cómo se armó esta lista</h2>
         <p class="text-body-2 mb-2">

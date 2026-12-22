@@ -122,7 +122,7 @@
         <!-- Aviso por cercanía: opcional y explícito, porque sigue la ubicación y deja la pantalla
              prendida. Sólo funciona con la página abierta; un aviso en segundo plano necesitaría
              una app instalada, y la página lo dice en vez de prometerlo. -->
-        <VCard variant="tonal" class="watch-card mb-4 pa-3">
+        <VCard variant="flat" class="cu-panel watch-card mb-4 pa-3">
           <VSwitch
             :model-value="watching"
             color="primary"

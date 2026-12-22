@@ -344,7 +344,7 @@
     </section>
 
     <section class="ip-section">
-      <VCard variant="tonal" class="pa-5 pa-md-6">
+      <VCard variant="flat" class="cu-panel pa-5 pa-md-6">
         <h2 class="ip-h2">Antes de hacerlo</h2>
         <ul class="ip-legal">
           <li>Es información general, no asesoramiento financiero, legal ni tributario.</li>

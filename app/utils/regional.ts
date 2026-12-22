@@ -11,6 +11,8 @@
 // auto-import namespace in this app and short names like `money` or `COUNTRIES`
 // have collided before.
 
+import { CONVERT_CURRENCIES, type ConvertCode } from './convert'
+
 /** Countries the board covers. */
 export type RegionalCountry = 'AR' | 'BR' | 'CL' | 'PY' | 'BO' | 'UY'
 
@@ -373,9 +375,12 @@ export function regionalRouteVerdict(
   if (comparison.differencePct < 1) {
     return `Las dos rutas dan casi lo mismo (${difference} de diferencia): a esa distancia decide la comodidad, no el precio.`
   }
+  // «reales», no «BRL»: la frase es la respuesta de la página.
+  const foreign =
+    CONVERT_CURRENCIES[comparison.currency as ConvertCode]?.plural ?? comparison.currency
   return comparison.best === 'dollars'
-    ? `Comprar dólares acá y cambiarlos en ${comparison.countryName} sale ${difference} menos que comprar ${comparison.currency} en Uruguay.`
-    : `Comprar ${comparison.currency} en una casa uruguaya sale ${difference} menos que llevar dólares y cambiarlos allá.`
+    ? `Comprar dólares acá y cambiarlos en ${comparison.countryName} sale ${difference} menos que comprar ${foreign} en Uruguay.`
+    : `Comprar ${foreign} en una casa uruguaya sale ${difference} menos que llevar dólares y cambiarlos allá.`
 }
 
 /** How many units of the foreign currency `amount` pesos uruguayos buy on a route. */

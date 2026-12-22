@@ -50,8 +50,8 @@
               <VCol v-if="issue.prev" cols="12" sm="6">
                 <VCard
                   :to="localePath(`/newsletter/${issue.prev}`)"
-                  variant="tonal"
-                  class="issue-page__nav-card pa-4 h-100"
+                  variant="flat"
+                  class="cu-panel issue-page__nav-card pa-4 h-100"
                   hover
                 >
                   <div class="text-caption text-medium-emphasis mb-1">
@@ -64,8 +64,8 @@
               <VCol v-if="issue.next" cols="12" sm="6">
                 <VCard
                   :to="localePath(`/newsletter/${issue.next}`)"
-                  variant="tonal"
-                  class="issue-page__nav-card pa-4 h-100 text-sm-right"
+                  variant="flat"
+                  class="cu-panel issue-page__nav-card pa-4 h-100 text-sm-right"
                   hover
                 >
                   <div class="text-caption text-medium-emphasis mb-1">
@@ -91,7 +91,7 @@
             <NewsletterSignup />
           </VCard>
 
-          <VCard variant="tonal" class="issue-page__live pa-5 text-center mb-4">
+          <VCard variant="flat" class="cu-panel issue-page__live pa-5 text-center mb-4">
             <p class="text-body-2 mb-3">
               Esto es la foto del {{ formatIssueDate(issue.date) }}. Para el precio de ahora:
             </p>

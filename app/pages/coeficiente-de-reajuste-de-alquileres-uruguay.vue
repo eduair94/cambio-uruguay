@@ -31,7 +31,7 @@
           <!-- 1. La cuenta, con el alquiler de quien lee -->
           <section class="mb-8">
             <h2 class="text-h5 font-weight-bold mb-3">Cuánto te quedaría</h2>
-            <VCard variant="tonal" class="pa-4">
+            <VCard variant="flat" class="cu-panel pa-4">
               <VRow dense>
                 <VCol cols="12" sm="6">
                   <VTextField

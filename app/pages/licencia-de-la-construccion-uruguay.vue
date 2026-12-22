@@ -172,7 +172,7 @@
                 />
               </VCol>
             </VRow>
-            <VCard v-if="split" variant="tonal" class="pa-4 mb-2">
+            <VCard v-if="split" variant="flat" class="cu-panel pa-4 mb-2">
               <p class="text-body-2 constr-result mb-2">
                 <strong>En diciembre:</strong> {{ split.december }}
                 {{ split.december === 1 ? 'día' : 'días' }} de licencia, con su salario vacacional.

@@ -28,8 +28,8 @@
           >
             <VCard
               :to="localePath(`/cotizacion/${cur.slug}`)"
-              class="h-100 cur-card"
-              variant="tonal"
+              class="cu-panel h-100 cur-card"
+              variant="flat"
               link
             >
               <VCardItem>

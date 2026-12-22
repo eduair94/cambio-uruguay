@@ -272,7 +272,7 @@
       </p>
       <VRow dense>
         <VCol v-for="layer in LAYERS" :key="layer.id" cols="12" md="4">
-          <VCard variant="tonal" class="layer-card pa-4 h-100">
+          <VCard variant="flat" class="cu-panel layer-card pa-4 h-100">
             <div class="d-flex align-center ga-2 mb-2">
               <VIcon :color="layer.color" size="22">{{ layer.icon }}</VIcon>
               <span class="layer-num">{{ layer.num }}</span>
