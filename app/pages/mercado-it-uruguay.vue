@@ -371,7 +371,7 @@
             <div class="fact-value">{{ f.value }}</div>
             <div class="fact-label">{{ f.label }}</div>
             <div class="text-body-2 fact-detail">{{ f.detail }}</div>
-            <a :href="f.url" target="_blank" rel="noopener" class="fact-src">
+            <a :href="f.url" target="_blank" rel="noopener" class="fact-src cu-target">
               {{ f.source }} · {{ f.date }}
             </a>
           </VCard>

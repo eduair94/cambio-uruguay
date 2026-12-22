@@ -2,7 +2,7 @@
   <div class="pz" data-testid="pizarra">
     <div class="pz-wrap">
       <header class="pz-head">
-        <NuxtLink :to="localePath('/')" class="pz-brand">cambio-uruguay.com</NuxtLink>
+        <NuxtLink :to="localePath('/')" class="pz-brand cu-target">cambio-uruguay.com</NuxtLink>
         <span class="pz-date" data-testid="pizarra-date">{{ boardDate }}</span>
       </header>
 
@@ -445,6 +445,7 @@ useHead(() => ({
 
 .pz-who {
   font-size: 0.75rem;
+  line-height: 24px;
   color: var(--pz-soft);
   text-decoration: none;
   max-width: 100%;
@@ -631,7 +632,8 @@ useHead(() => ({
 @media (max-width: 480px) {
   .pz-board-head,
   .pz-row {
-    grid-template-columns: minmax(62px, 0.8fr) 1.3fr 1.3fr;
+    /* 96px holds the longest word of a currency name ("estadounidenses"). */
+    grid-template-columns: 96px minmax(0, 1fr) minmax(0, 1fr);
     padding: 8px 8px;
   }
 }

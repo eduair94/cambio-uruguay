@@ -649,7 +649,7 @@
           <div class="tl-date">{{ step.date }}</div>
           <div class="tl-body">
             <p class="mb-1">{{ step.text }}</p>
-            <a :href="step.url" target="_blank" rel="noopener noreferrer" class="tl-src">
+            <a :href="step.url" target="_blank" rel="noopener noreferrer" class="tl-src cu-target">
               <VIcon size="13" class="mr-1">mdi-file-document-outline</VIcon>{{ step.norm }}
             </a>
           </div>
@@ -1212,8 +1212,6 @@ useHead(() => ({
 }
 .tl-src {
   font-size: 0.75rem;
-  display: inline-flex;
-  align-items: center;
 }
 @media (min-width: 601px) {
   .tl-row {

@@ -643,7 +643,9 @@
             <ul class="math-list mb-0">
               <li v-for="(l, i) in planLineas" :key="i">
                 <span class="math-label">{{ l.label }}</span>
-                <span class="math-value" :class="l.tone">{{ l.value }}</span>
+                <span class="math-value" :class="[l.tone, { 'is-note': !/\d/.test(l.value) }]">{{
+                  l.value
+                }}</span>
               </li>
             </ul>
           </VCard>
@@ -1558,6 +1560,11 @@ useHead(() => ({
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   white-space: nowrap;
+}
+/* Words instead of an amount («hay que pedir la cuota») may wrap; a figure never does. */
+.math-value.is-note {
+  text-align: right;
+  white-space: normal;
 }
 .math-value.strong {
   font-size: 1.1rem;

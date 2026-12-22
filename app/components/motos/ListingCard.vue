@@ -128,13 +128,12 @@ const risk = computed(() => {
 <style scoped>
 .moto-card__cc {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: 0 4px;
   margin: 0;
   font-size: 0.8rem;
   font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
 }
 .moto-card__cc-note {
   font-size: 0.75rem;

@@ -607,6 +607,7 @@ useHead(() => ({
 
 .ine-faq dd {
   margin: 8px 0 0;
+  overflow-wrap: anywhere;
   line-height: 1.6;
   color: rgba(var(--v-theme-on-surface), 0.82);
 }

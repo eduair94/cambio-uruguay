@@ -78,7 +78,7 @@
             <td data-label="" class="font-weight-medium">
               {{ lic.nombre }}
               <div v-if="lic.verTambien" class="text-caption">
-                <NuxtLink :to="localePath(lic.verTambien.to)" class="cu-link">
+                <NuxtLink :to="localePath(lic.verTambien.to)" class="cu-link cu-target">
                   {{ lic.verTambien.label }}
                 </NuxtLink>
               </div>

@@ -93,7 +93,12 @@
           <p class="text-caption text-medium-emphasis mb-2">{{ fact.norm }}</p>
           <p v-if="fact.quote" class="norm-quote mb-2">“{{ fact.quote }}”</p>
           <p class="text-body-2 mb-2">{{ fact.meaning }}</p>
-          <a :href="fact.source.url" target="_blank" rel="noopener noreferrer" class="src-link">
+          <a
+            :href="fact.source.url"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="src-link cu-target"
+          >
             <VIcon size="12">mdi-open-in-new</VIcon>{{ fact.source.label }} —
             {{ fact.source.publisher }}
           </a>
@@ -216,7 +221,7 @@
             :href="s.url"
             target="_blank"
             rel="noopener noreferrer"
-            class="src-link"
+            class="src-link cu-target"
           >
             <VIcon size="12">mdi-open-in-new</VIcon>{{ s.label }}
           </a>
@@ -694,7 +699,7 @@
         Esa cifra es de <strong>{{ m.belongsTo }}</strong
         >. {{ m.why }}
       </p>
-      <a :href="m.source.url" target="_blank" rel="noopener noreferrer" class="src-link">
+      <a :href="m.source.url" target="_blank" rel="noopener noreferrer" class="src-link cu-target">
         <VIcon size="12">mdi-open-in-new</VIcon>{{ m.source.label }} — {{ m.source.publisher }}
       </a>
     </VCard>
@@ -1412,8 +1417,6 @@ function fmtDate(iso: string): string {
   line-height: 1.6;
 }
 .src-link {
-  display: inline-flex;
-  align-items: center;
   gap: 0.25rem;
   font-size: 0.75rem;
   margin-right: 0.9rem;

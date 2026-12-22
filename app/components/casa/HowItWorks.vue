@@ -884,6 +884,12 @@ const otherCurrencies = computed(() =>
   font-size: 0.875rem;
 }
 
+/* Pantalla de 320px: dos columnas dejaban 76px para cada respuesta. */
+@container chw (max-width: 260px) {
+  .chw__glance {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 /* Por el ancho del bloque y no de la pantalla: en la página de una moneda vive en una columna. */
 @container chw (min-width: 500px) {
   .chw__quote {

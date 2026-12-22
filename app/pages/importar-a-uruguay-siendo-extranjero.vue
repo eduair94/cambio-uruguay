@@ -828,7 +828,9 @@ useHead(() => ({
 .choice-toggle :deep(.v-btn) {
   min-width: 0;
   min-height: 48px;
-  padding-inline: 10px;
+  padding-inline: 8px;
+}
+.choice-toggle :deep(.v-btn__content) {
   white-space: normal;
 }
 
