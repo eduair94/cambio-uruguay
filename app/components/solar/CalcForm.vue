@@ -205,7 +205,7 @@
               v-model="form.priceUsd"
               thousands
               label="Precio total"
-              prefix="USD"
+              prefix="US$"
               clearable
               hide-details
               data-testid="solar-precio"

@@ -170,6 +170,13 @@ docs/app/PANELES_SOLARES.md.
           <SolarKitTable :checked-label="reviewedLabel" />
         </CollapsibleSection>
       </div>
+      <p class="mt-4 mb-0">
+        Para comprar sólo el equipo, mirá los
+        <NuxtLink :to="localePath(SOLAR_EQ_PATH)"
+          >precios de paneles, inversores y baterías</NuxtLink
+        >
+        publicados hoy en Mercado Libre y tiendas.
+      </p>
     </section>
 
     <section id="como-elegir" class="sol-block sol-prose" aria-labelledby="sol-elegir-title">
@@ -249,7 +256,6 @@ import {
   SOLAR_COMPANIES,
   SOLAR_DEFAULT_STATE,
   SOLAR_KITS,
-  SOLAR_PATH,
   SOLAR_RELATED_TOOLS,
   SOLAR_REVIEWED,
   SOLAR_SYSTEMS,
@@ -261,9 +267,9 @@ import {
   solarQueryFromState,
   solarResults,
   solarStateFromQuery,
-  solarUsd,
-  solarUsdRange,
 } from '~/utils/solarDirectory'
+import { SOLAR_EQ_PATH } from '~/utils/solarEquipment'
+import { SOLAR_PATH, solarUsd, solarUsdRange } from '~/utils/solarFormat'
 
 const localePath = useLocalePath()
 const route = useRoute()
@@ -320,6 +326,7 @@ const taskLinks = computed(() => {
   return [
     { label: 'Precios', to: `${here}#precios` },
     { label: 'Qué preguntar', to: `${here}#como-elegir` },
+    { label: 'Equipos en venta', to: localePath(SOLAR_EQ_PATH) },
     ...SOLAR_RELATED_TOOLS.map(tool => ({ label: tool.label, to: localePath(tool.to) })),
   ]
 })

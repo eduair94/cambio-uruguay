@@ -131,6 +131,9 @@ const queryKeys: Record<string, Set<string>> = {
   '/apps-utiles-uruguay': keys('categoria tipo plataforma depto orden q'),
   '/precios-de-supermercado-uruguay': keys('q rubro orden dir muestra depto'),
   '/paneles-solares-uruguay': keys('q departamento para hace tipo precios financiacion orden'),
+  '/paneles-solares-uruguay/equipos': keys(
+    'q tipo sistema marca vende precioMinUsd precioMaxUsd orden pagina'
+  ),
   '/fletes-mudanzas-uruguay': keys('servicio departamento q precios camion local orden'),
   '/inmobiliarias-uruguay': keys('q department operation page perPage'),
   '/mercado-it-uruguay': keys('q s k t ia ev desde hasta orden p'),

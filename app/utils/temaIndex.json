@@ -1576,6 +1576,10 @@
           "label": "Paneles solares"
         },
         {
+          "to": "/paneles-solares-uruguay/equipos",
+          "label": "Precios de equipos solares"
+        },
+        {
           "to": "/herramientas/calculadora-paneles-solares",
           "label": "Calculadora de paneles solares"
         },

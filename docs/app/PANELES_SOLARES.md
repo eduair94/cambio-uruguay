@@ -1,7 +1,8 @@
 # Paneles solares (`/paneles-solares-uruguay`)
 
 Directorio de empresas que instalan o venden energía solar fotovoltaica, con los precios que
-publican. Datos relevados a mano el 2026-12-21; no hay job. Sólo en español.
+publican, y los equipos en venta (`/paneles-solares-uruguay/equipos`). Las empresas se relevaron a mano
+el 2026-12-21; los equipos los lee un job por día. Sólo en español.
 
 ## Piezas
 
@@ -10,7 +11,7 @@ publican. Datos relevados a mano el 2026-12-21; no hay job. Sólo en español.
 | `app/utils/solarDirectoryData.json` | los datos: `companies` (34), `systems` (16 sistemas completos), `kits` (16 kits sin instalación) |
 | `app/utils/solarDirectory.ts` | tipos, filtros, orden, rango de USD por kWp y textos; puro |
 | `app/components/solar/*.vue` | filtros, fila de empresa, tablas de sistemas y de kits |
-| `app/pages/paneles-solares-uruguay.vue` | la página |
+| `app/pages/paneles-solares-uruguay/index.vue` | la página |
 | `app/tests/unit/solarDirectory.test.ts` | integridad de los datos y comportamiento de los filtros |
 | `app/tests/e2e/paneles-solares.spec.ts` | anchos, filtros y capturas (`shots=true`) |
 
@@ -47,7 +48,37 @@ El hub `/directorios-uruguay` muestra el largo de la misma lista (`CURADOS`), co
 `SOLAR_RELATED_TOOLS` lleva las otras herramientas solares del sitio, como
 `/herramientas/calculadora-paneles-solares`, y aparece en «En esta página».
 
-## Para actualizar
+## Equipos en venta (`/paneles-solares-uruguay/equipos`)
+
+Paneles, inversores, baterías, kits sin instalación y sistemas con instalación, un aviso por fila.
+Quinto consumidor del registro inyectable de equipar, copiado de cortadoras.
+
+| archivo | qué hace |
+|---|---|
+| `classes/solar/registry.ts` | qué título entra en cada tipo, los vetos y las siete tiendas |
+| `classes/solar/specs.ts` | W, kW, kWh, voltaje, química y tipo de sistema leídos del título |
+| `classes/solar/build.ts` | pisos de precio, precio por unidad y resumen por tipo |
+| `sync_solar.ts` (`currency-solar`, 20:36) | la corrida diaria → APP DB `solarlistings` y `solarmetas` |
+| `app/utils/solarEquipment.ts` | consulta, filtros, conteos, orden y paginado, en memoria |
+| `app/server/api/solar/equipos.get.ts` | lee las filas vigentes y contesta |
+| `app/pages/paneles-solares-uruguay/equipos.vue` | la página |
+
+- **Sin Facebook**: cada categoría lleva `fbQueries: []`.
+- **Un juguete se titula como un sistema** («Kit solar 10000W 12V», US$ 180). Lo sacan tres cosas: los
+  vetos por título, el tamaño mínimo leído del título (100 W, 1 kW, 1 kWh) y los pisos en dólares por
+  tipo y por unidad. Los pisos corren ANTES de la banda, porque una docena de juguetes juntos bajan el
+  percentil 10 y se aceptan solos.
+- **Un inversor de 12 o 24 V a 220 V va en su propio tipo**: no recibe paneles ni se conecta a la red.
+  Los importados con el título cortado («Ca 1...») quedan afuera: lo que falta es el voltaje de salida.
+- Medido el 22/12/2026 con Mercado Libre: 79 páginas y siete tiendas en 5 min 29 s, 567 avisos leídos,
+  265 publicables.
+- **Sin tamaño declarado no hay fila**: un panel sin watts no se puede comparar.
+- **«Con instalación» sólo si el aviso lo dice.** La tarjeta de un kit aclara que no lo dice.
+- El resumen usa sólo equipos nuevos publicados, con cinco avisos o más, y la página imprime cuántos.
+- Hasta la primera corrida la API contesta `preparing` y la página va con `noindex`.
+- Probar sin tocar ninguna base: `npx ts-node sync_solar.ts --dry-run --json=<archivo>`.
+
+## Para actualizar las empresas
 
 Releer cada `sources`/`url`, corregir el JSON, poner la fecha nueva en `checkedAt` de cada registro y
 en `SOLAR_REVIEWED` (el test exige que coincidan) y ajustar en el test el rango esperado.

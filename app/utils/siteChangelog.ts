@@ -47,6 +47,13 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-22',
     kind: 'nuevo',
+    title: 'Precios de paneles, inversores y baterías',
+    body: 'Los equipos solares publicados en Mercado Libre y siete tiendas uruguayas, leídos una vez por día, con el precio por watt, por kW y por kWh para comparar tamaños distintos.',
+    to: '/paneles-solares-uruguay/equipos',
+  },
+  {
+    date: '2026-12-22',
+    kind: 'nuevo',
     title: 'Guía: cuándo convienen los paneles solares',
     body: 'Cuánto rinde la plata según tu consumo y tu tarifa de UTE, qué sistemas se venden y para qué sirve cada uno, qué pasa si los pagás en cuotas y qué pedir antes de firmar.',
     to: '/guias/conviene-poner-paneles-solares-uruguay',

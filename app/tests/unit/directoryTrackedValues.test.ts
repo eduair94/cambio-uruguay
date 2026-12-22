@@ -18,6 +18,12 @@ import {
   CORTACESPED_TRACKED_VALUES,
 } from '../../utils/cortacesped'
 import {
+  SOLAR_EQ_TRACKED_SORTS,
+  SOLAR_EQ_TRACKED_VALUES,
+  solarEquipmentNormalize,
+  solarEquipmentParams,
+} from '../../utils/solarEquipment'
+import {
   carPartsNormalizeQuery,
   carPartsQueryParams,
   CAR_PARTS_TRACKED_SORTS,
@@ -108,6 +114,14 @@ const DIRECTORIES: Directory[] = [
     sorts: CORTACESPED_TRACKED_SORTS,
     sortParam: 'orden',
     roundTrip: input => cortacespedQueryParams(cortacespedNormalizeQuery(input)),
+  },
+  {
+    name: 'solar',
+    free: ['q', 'marca', 'precioMinUsd', 'precioMaxUsd'],
+    values: SOLAR_EQ_TRACKED_VALUES,
+    sorts: SOLAR_EQ_TRACKED_SORTS,
+    sortParam: 'orden',
+    roundTrip: input => solarEquipmentParams(solarEquipmentNormalize(input)),
   },
   {
     name: 'repuestos',

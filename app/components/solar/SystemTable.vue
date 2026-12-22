@@ -55,8 +55,8 @@ import {
   type SolarSystem,
   solarSellerName,
   solarSystemPrice,
-  solarUsdRange,
 } from '~/utils/solarDirectory'
+import { solarUsdRange } from '~/utils/solarFormat'
 
 defineProps<{ systems: readonly SolarSystem[]; caption: string; perKwp?: boolean }>()
 

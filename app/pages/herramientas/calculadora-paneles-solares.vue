@@ -158,7 +158,7 @@
               <a :href="point.url" target="_blank" rel="noopener nofollow">{{ point.seller }}</a>
             </td>
             <td data-label="Tamaño" class="cu-num">{{ solarNumber(point.kwp, 2) }} kWp</td>
-            <td data-label="Precio" class="cu-num">USD {{ formatNumber(point.usd, 0) }}</td>
+            <td data-label="Precio" class="cu-num">US$ {{ formatNumber(point.usd, 0) }}</td>
             <td data-label="IVA">{{ point.ivaClear ? 'Incluido' : 'No lo aclara' }}</td>
           </tr>
         </tbody>

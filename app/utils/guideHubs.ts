@@ -1832,6 +1832,12 @@ export const guideHubs: readonly GuideHub[] = [
         to: '/paneles-solares-uruguay',
       },
       {
+        label: 'Precios de equipos solares',
+        description:
+          'Paneles, inversores, baterías y kits publicados, con el precio por watt y por kWh.',
+        to: '/paneles-solares-uruguay/equipos',
+      },
+      {
         label: 'Calculadora de paneles solares',
         description: 'Si conviene poner paneles en tu casa, según lo que consumís y tu tarifa.',
         to: '/herramientas/calculadora-paneles-solares',

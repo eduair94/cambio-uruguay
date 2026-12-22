@@ -103,13 +103,13 @@ const reform = computed(() => props.whatIfs.find(w => w.id === 'reforma-2027'))
 const usd = (amount: number) => formatNumber(amount, 0)
 const priceText = computed(() =>
   props.plan.priceIsQuoted
-    ? `USD ${usd(props.plan.priceUsd)}`
-    : `USD ${usd(props.plan.priceRange.low)} a ${usd(props.plan.priceRange.high)}`
+    ? `US$ ${usd(props.plan.priceUsd)}`
+    : `US$ ${usd(props.plan.priceRange.low)} a ${usd(props.plan.priceRange.high)}`
 )
 const priceNote = computed(() =>
   props.plan.priceIsQuoted
     ? 'Tu presupuesto, con IVA'
-    : `Instalado y con IVA. La cuenta usa USD ${usd(props.plan.priceUsd)}`
+    : `Instalado y con IVA. La cuenta usa US$ ${usd(props.plan.priceUsd)}`
 )
 
 const installmentNote = computed(() => {
