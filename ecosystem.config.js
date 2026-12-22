@@ -655,6 +655,17 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Los telefonos que los vendedores escriben en sus avisos (Marketplace, motos y computadoras)
+      // -> APP DB advertcontacts, la fuente de /contactos-productos-uruguay. Solo Mongo, segundos.
+      // A los :36, antes de que currency-wa-check (:42) pregunte por los numeros nuevos.
+      name: "currency-advert-contacts",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_advert_contacts.js",
+      cron_restart: "36 * * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // La ficha de los avisos de Facebook de /alquileres-uruguay: descripcion, barrio y esquina
       // geocodificada. :15 no pisa a autos (:29 horaria, 07:43 diaria) en el mismo Chrome.
       name: "currency-rentals-detail",

@@ -45,6 +45,7 @@ import { applyUnitGuard } from "./classes/retail/unitGuard";
 import { applyFacebookCurrency, currencyInferred, facebookCurrencyReference } from "./classes/retail/fbCurrency";
 import { EQUIPAR_STORE_KEYS, EQUIPAR_STORE_QUERIES } from "./classes/equipar/budget";
 import { mergeStoreSnapshot } from "./classes/equipar/storeSnapshot";
+import { recordTitleContacts } from "./classes/advertcontacts/harvest";
 import { recordPricewatch } from "./classes/pricewatch/record";
 import { dropUnavailableFacebook, loadFacebookUnavailable, markDroppedFacebookRows } from "./classes/fbphotos/unavailable";
 
@@ -206,6 +207,8 @@ async function main(): Promise<void> {
   };
 
   await saveEquiparCatalog(stored, meta);
+
+  await recordTitleContacts(guarded.listings, "equipar");
 
   // The directory behind /equipar-casa-uruguay/productos: one row per listing the band kept, over
   // the SAME merged `listings` the catalogue was built from — a snapshot row keeps the day it was

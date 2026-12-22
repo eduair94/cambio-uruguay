@@ -29,9 +29,11 @@ import { appConnection, appDbConfigured } from "./classes/appdb";
 import { FB_ITEM_URL, FacebookSessionError, connectFacebookBrowser, readFacebookPageTexts, sleep } from "./classes/facebook/browser";
 import { type FacebookItem, facebookItemFromTexts, facebookItemGone } from "./classes/facebook/item";
 import { FACEBOOK_SESSION_PAUSE_HOURS, pauseFacebookInstance, usableFacebookInstances } from "./classes/facebook/instances";
+import { contactOf, facebookAdvertUrl } from "./classes/advertcontacts/extract";
+import { dropPendingFacebookItem, loadPendingFacebookItems, saveAdvertContacts } from "./classes/advertcontacts/store";
 import { B2Bucket, fbPhotosB2Config } from "./classes/media/b2";
 import { mirrorPhotos } from "./classes/fbphotos/photos";
-import { FB_PHOTOS_PAUSE_HOURS, ReadBreaker, listedLooksWhole, pausedUntil, pruneTargets, selectTargets } from "./classes/fbphotos/queue";
+import { FB_PHOTOS_PAUSE_HOURS, ReadBreaker, listedLooksWhole, pausedUntil, pruneTargets, selectTargets, spreadPending } from "./classes/fbphotos/queue";
 import {
   deleteDocs, dropPhotos, loadListedItems, loadQueueDocs, loadWatchedItemIds, markListingRows, readRunState, readUpdate, saveRead, saveRunState,
 } from "./classes/fbphotos/store";
@@ -60,7 +62,7 @@ async function main(): Promise<void> {
     listed: 0, failedSources: [] as string[], targets: 0, read: 0, found: 0, gone: 0, failed: 0,
     photos: 0, photoFailures: 0, uploadedBytes: 0, replacedRemoved: 0, pruned: 0, photosDropped: 0, sessionLost: false,
     watched: 0, becameUnavailable: { sold: 0, reserved: 0, paused: 0 } as Record<Exclude<FacebookItemState, "live">, number>,
-    cameBack: 0, rowsMarked: 0, markFailures: 0,
+    cameBack: 0, rowsMarked: 0, markFailures: 0, contacts: 0, contactFailures: 0, pendingContacts: 0,
     tripped: false, pausedUntil: null as string | null, note: "",
   };
 
@@ -72,7 +74,13 @@ async function main(): Promise<void> {
   summary.watched = watched.size;
   const state = await readRunState();
   const max = dryRun ? Math.min(5, number("FB_PHOTOS_MAX", 40)) : number("FB_PHOTOS_MAX", 40);
-  const targets = selectTargets(listed, docs, now, max, watched);
+  // A failure to read the pending list only postpones it: the photos do not depend on it.
+  const pending = await loadPendingFacebookItems().catch((error): string[] => {
+    console.log(`[fb-photos] sin contactos pendientes: ${String((error as Error)?.name || "Error")}`);
+    return [];
+  });
+  summary.pendingContacts = pending.length;
+  const targets = spreadPending(selectTargets(listed, docs, now, max, watched), pending, docs, now, max);
   summary.targets = targets.length;
   const paused = dryRun ? null : pausedUntil(state, now);
 
@@ -82,6 +90,17 @@ async function main(): Promise<void> {
   const instance = usable.find(candidate => !candidate.primary) ?? usable[0] ?? null;
   const bucket = config ? new B2Bucket(config) : null;
   const sample: unknown[] = [];
+
+  /** The phone the seller wrote, saved before `readUpdate` takes it out of the text (advertcontacts). */
+  const storeContact = async (id: string, item: FacebookItem): Promise<void> => {
+    if (!item.found) return;
+    const advertId = `fb:${id}`;
+    const contact = contactOf({
+      advertId, source: "facebook", url: facebookAdvertUrl(advertId), texts: [item.title, item.description], observedAt: item.readAt,
+    });
+    if (contact) summary.contacts += await saveAdvertContacts([contact]);
+    if (pending.includes(id)) await dropPendingFacebookItem(id);
+  };
 
   /** Copies one read's photos and saves it. Runs while the next page loads. */
   const store = async (id: string, item: FacebookItem, gone: boolean): Promise<void> => {
@@ -104,6 +123,11 @@ async function main(): Promise<void> {
       }
     }
     if (dryRun) return;
+    try {
+      await storeContact(id, item);
+    } catch {
+      summary.contactFailures++;
+    }
     const update = readUpdate(
       item,
       stored ?? (item.found && !gone && !item.photos.length ? [] : null),
