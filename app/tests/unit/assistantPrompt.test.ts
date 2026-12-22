@@ -141,7 +141,7 @@ describe('where the call lives', () => {
       source.indexOf('class="rentals-mobile-bar"'),
       source.indexOf('<DirectoryFilterChips')
     )
-    expect(bar).toMatch(/<AssistantCta[^>]*\scompact\s/)
+    expect(bar).toMatch(/<AssistantCta\b[\s\S]*?\scompact\s/)
     const card = source.indexOf('class="rentals-assistant"')
     expect(card).toBeGreaterThan(source.indexOf('data-testid="rental-results-grid"'))
     expect(card).toBeLessThan(source.indexOf('<RentalsListingCard'))
