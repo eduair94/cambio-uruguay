@@ -47,7 +47,7 @@ const sourcePath = computed(() => route.path)
 // label and another page's link.
 const inlineShown = computed(() => relatedInlineItems(route.path, route.query).map(item => item.to))
 const relatedExclusions = computed(() => {
-  const above = [...rutasDeLaFamilia(route.path), ...inlineShown.value]
+  const above = [...inlineShown.value, ...rutasDeLaFamilia(route.path)]
   return [...above, ...temaVecinosRutas(route.path, above)]
 })
 const items = computed(() =>
