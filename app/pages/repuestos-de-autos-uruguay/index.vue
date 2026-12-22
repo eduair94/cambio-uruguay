@@ -3,7 +3,7 @@ THESIS: Quien necesita un faro o una puerta recorre desarmadoras por teléfono, 
 de Facebook sin saber si la pieza existe ni cuánto se pide. Esta página los pone en una lista,
 identificados con el mismo diccionario que /autos-usados-uruguay: primero el auto, después la pieza.
 OWN-WORLD: La forma de los demás directorios de vehículos (migas, H1, cuántos avisos, columna de
-filtros, grilla de tarjetas), con las marcas a un toque porque es lo primero que pregunta el mostrador.
+filtros, grilla de tarjetas a todo el ancho) y, debajo de la lista, una página por marca.
 FAMILY: Sólo español, como autos, motos y computadoras: el canonical es literal, sin prefijo de idioma.
 -->
 <template>
@@ -16,25 +16,26 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
       ]"
       class="px-0 pb-2"
     />
-    <header class="mb-2">
-      <h1 class="cr-title cu-page-title">Repuestos de autos en Uruguay, usados y nuevos</h1>
-      <p class="cr-lead">
-        Piezas de desarmadoras, casas de repuestos y Mercado Libre, y autos que se venden por
-        partes, ordenados por marca, modelo y año. Son precios <strong>pedidos en avisos</strong>.
-        <template v-if="total">Hoy hay {{ carPartsNumber(total) }} avisos vigentes.</template>
-      </p>
-    </header>
-
+    <!-- Los bloques de acá adentro quedan como hijos directos del contenedor (Directory.vue). -->
     <RepuestosDirectory :query="query" :payload="payload" :pending="pending" @update="update">
-      <template #top>
-        <section v-if="brands.length" class="mb-6" aria-labelledby="cr-marcas">
-          <h2 id="cr-marcas" class="cr-subtitle">¿Para qué marca?</h2>
-          <RepuestosBrandLinks :brands="brands" />
-        </section>
+      <template #header>
+        <h1 class="cr-title cu-page-title">Repuestos de autos en Uruguay, usados y nuevos</h1>
+        <p class="cr-lead">
+          Piezas de desarmadoras, casas de repuestos y Mercado Libre, y autos que se venden por
+          partes, ordenados por marca, modelo y año. Son precios <strong>pedidos en avisos</strong>.
+          <template v-if="total">Hoy hay {{ carPartsNumber(total) }} avisos vigentes.</template>
+        </p>
       </template>
 
-      <section class="cr-section">
-        <h2 class="cu-section-title">Antes de comprar un repuesto usado</h2>
+      <!-- Debajo de la lista, como «Precios por modelo» en autos: la marca se elige en los filtros, y
+           estos enlaces llevan a la página de cada una. -->
+      <section v-if="brands.length" class="mt-10" aria-labelledby="cr-marcas">
+        <h2 id="cr-marcas" class="cu-section-title mb-3">Repuestos por marca</h2>
+        <RepuestosBrandLinks :brands="brands" />
+      </section>
+
+      <section class="mt-10">
+        <h2 class="cu-section-title mb-3">Antes de comprar un repuesto usado</h2>
         <ul class="cr-list">
           <li>
             <strong>Pasale al vendedor el número de chasis</strong> (o el número OEM que trae
@@ -60,8 +61,8 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
         </ul>
       </section>
 
-      <section class="cr-section">
-        <h2 class="cu-section-title">Si todavía no compraste el auto</h2>
+      <section class="mt-10">
+        <h2 class="cu-section-title mb-3">Si todavía no compraste el auto</h2>
         <VRow dense>
           <VCol v-for="card in cards" :key="card.to" cols="12" md="4">
             <VCard variant="outlined" :to="localePath(card.to)" class="pa-4 h-100">
@@ -212,18 +213,6 @@ useHead({
 .cr-lead {
   max-width: 68ch;
   margin: 0;
-}
-.cr-subtitle {
-  margin: 0 0 12px;
-  font-size: 1.125rem;
-  font-weight: 700;
-  line-height: 1.3;
-}
-.cr-section {
-  margin-top: 40px;
-}
-.cr-section h2 {
-  margin: 0 0 12px;
 }
 .cr-list {
   margin: 0;

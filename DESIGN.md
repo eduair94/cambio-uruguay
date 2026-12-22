@@ -468,7 +468,9 @@ the site's usual, 55 at 1100, 72 at 1440, 80 from 1600. A fixed 28 left the grid
 edges of a 2048 screen. With the rail, the right side adds the page container's 16 too, so the rail
 sits exactly as far from the edge as the content does on the left. Inside the frame there is one
 left edge for everything. What uses the width is what the page marks `cu-listing` (the filter grid,
-the results, a sticky list bar). Every other block is reading: it stays at 1224px (the tail's inner
+the results, a sticky list bar), and the mark only counts on a direct child of the page's container:
+a component that renders the whole directory has several roots, or carries the mark on its own.
+Every other block is reading: it stays at 1224px (the tail's inner
 width) and is **left-aligned**, not centred in a wide column. A loose paragraph in it keeps the
 56rem it had in the 900px column. The tail aligns left with them. A child route that is reading (a
 listing's own page) sets `wide: false`, which wins over its parent's meta. Text pages never take

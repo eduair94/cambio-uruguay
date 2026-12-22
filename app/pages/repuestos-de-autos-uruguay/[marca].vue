@@ -10,33 +10,34 @@
       ]"
       class="px-0 pb-2"
     />
-    <header class="mb-2">
-      <h1 class="cr-title cu-page-title">Repuestos {{ name }} en Uruguay</h1>
-      <p class="cr-lead">
-        <template v-if="summary">{{ lead }}</template>
-        Son precios <strong>pedidos en avisos</strong>, y cada uno lleva a la publicación original.
-      </p>
-      <p v-if="summary?.carsForSale" class="cr-lead">
-        <NuxtLink :to="carsLink" class="cu-link" data-testid="cr-cars-link">{{
-          carsLabel
-        }}</NuxtLink>
-      </p>
-    </header>
-
     <RepuestosDirectory :query="query" :payload="payload" :pending="pending" @update="update">
-      <template v-if="priced" #top>
-        <CollapsibleSection icon="mdi-cash-multiple" class="mb-6">
-          <template #title>Cuánto se pide por cada pieza de {{ car }}</template>
-          <RepuestosPiecePrices :summary="summary!" />
-          <p class="cr-note">
-            Mediana de los precios pedidos, en pesos. La raya quiere decir que hay menos de
-            {{ CAR_PARTS_MEDIAN_MIN }} precios: con tan pocos no publicamos una cifra.
-          </p>
-        </CollapsibleSection>
+      <template #header>
+        <h1 class="cr-title cu-page-title">Repuestos {{ name }} en Uruguay</h1>
+        <p class="cr-lead">
+          <template v-if="summary">{{ lead }}</template>
+          Son precios <strong>pedidos en avisos</strong>, y cada uno lleva a la publicación
+          original.
+        </p>
+        <p v-if="summary?.carsForSale" class="cr-lead">
+          <NuxtLink :to="carsLink" class="cu-link" data-testid="cr-cars-link">{{
+            carsLabel
+          }}</NuxtLink>
+        </p>
       </template>
 
-      <section v-if="siblings.length" class="cr-section" aria-labelledby="cr-otras">
-        <h2 id="cr-otras" class="cu-section-title">Repuestos de otras marcas</h2>
+      <section v-if="priced" class="mt-10" aria-labelledby="cr-precios">
+        <h2 id="cr-precios" class="cu-section-title mb-3">
+          Cuánto se pide por cada pieza de {{ car }}
+        </h2>
+        <RepuestosPiecePrices :summary="summary!" />
+        <p class="cr-note">
+          Mediana de los precios pedidos, en pesos. La raya quiere decir que hay menos de
+          {{ CAR_PARTS_MEDIAN_MIN }} precios: con tan pocos no publicamos una cifra.
+        </p>
+      </section>
+
+      <section v-if="siblings.length" class="mt-10" aria-labelledby="cr-otras">
+        <h2 id="cr-otras" class="cu-section-title mb-3">Repuestos de otras marcas</h2>
         <RepuestosBrandLinks :brands="siblings" />
       </section>
     </RepuestosDirectory>
@@ -197,11 +198,5 @@ useHead(() => ({
   margin: 12px 0 0;
   font-size: 0.8rem;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-}
-.cr-section {
-  margin-top: 40px;
-}
-.cr-section h2 {
-  margin: 0 0 12px;
 }
 </style>

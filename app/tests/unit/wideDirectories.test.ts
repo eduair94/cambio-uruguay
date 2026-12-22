@@ -5,6 +5,7 @@
 // y el contenido a 28). Nada de esto se ve en CI, así que se lee el código fuente.
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { parse } from '@vue/compiler-sfc'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = join(__dirname, '..', '..')
@@ -25,8 +26,14 @@ const WIDE: Record<string, readonly string[]> = {
   // Cortadoras de césped y tractores (4/12/2026), con la forma de computadoras.
   'pages/cortadoras-de-cesped-uruguay.vue': ['components/cars/SidebarLayout.vue'],
   // Repuestos (21/12/2026): una grilla para el directorio y para la página de cada marca.
-  'pages/repuestos-de-autos-uruguay/index.vue': ['components/cars/SidebarLayout.vue'],
-  'pages/repuestos-de-autos-uruguay/[marca].vue': ['components/cars/SidebarLayout.vue'],
+  'pages/repuestos-de-autos-uruguay/index.vue': [
+    'components/repuestos/Directory.vue',
+    'components/cars/SidebarLayout.vue',
+  ],
+  'pages/repuestos-de-autos-uruguay/[marca].vue': [
+    'components/repuestos/Directory.vue',
+    'components/cars/SidebarLayout.vue',
+  ],
   'pages/equipar-casa-uruguay/productos/index.vue': [
     'components/equipar/Directorio.vue',
     'components/equipar/ListaBar.vue',
@@ -59,6 +66,51 @@ function rule(css: string, selector: string): string {
   )
 }
 
+interface TemplateNode {
+  type: number
+  tag?: string
+  props?: Array<{ type: number; name: string; value?: { content: string } }>
+  children?: TemplateNode[]
+}
+const ELEMENT = 1
+const ATTRIBUTE = 6
+
+const templateRoots = (path: string): TemplateNode[] =>
+  (parse(read(path)).descriptor.template?.ast?.children ?? []) as unknown as TemplateNode[]
+
+/** El nombre con que Nuxt registra un componente: components/cars/SidebarLayout.vue → CarsSidebarLayout. */
+const componentName = (path: string): string =>
+  path
+    .replace(/^components\/|\.vue$/g, '')
+    .split(/[/-]/)
+    .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+    .join('')
+
+/**
+ * ¿Alguno de estos nodos, tal como queda de hijo directo del <VContainer>, lleva `cu-listing`? Un
+ * componente se mira por sus raíces; un <div> sin la clase corta todo lo que tiene adentro.
+ */
+function reachesFrame(nodes: readonly TemplateNode[], files: readonly string[]): boolean {
+  return nodes.some(node => {
+    if (node.type !== ELEMENT) return false
+    const classes = node.props?.find(prop => prop.type === ATTRIBUTE && prop.name === 'class')
+    if (classes?.value?.content.split(/\s+/).includes('cu-listing')) return true
+    if (node.tag === 'template' || node.tag === 'ClientOnly' || node.tag === 'Suspense')
+      return reachesFrame(node.children ?? [], files)
+    const file = files.find(path => componentName(path) === node.tag)
+    return file ? reachesFrame(templateRoots(file), files) : false
+  })
+}
+
+function containerOf(nodes: readonly TemplateNode[]): TemplateNode | null {
+  for (const node of nodes) {
+    if (node.tag === 'VContainer') return node
+    const inner = containerOf(node.children ?? [])
+    if (inner) return inner
+  }
+  return null
+}
+
 function px(declarations: string, property: string): number | undefined {
   const value = declarations.match(new RegExp(`(?:^|;|\\s)${property}\\s*:\\s*([^;]+)`))?.[1]
   const number = value?.match(/(\d+)px/)?.[1]
@@ -79,6 +131,18 @@ describe('directorios con marco ancho', () => {
 
   it.each(Object.entries(WIDE))('%s marca qué usa el ancho', (_page, files) => {
     expect(files.some(file => LISTING_CLASS.test(read(file)))).toBe(true)
+  })
+
+  // El layout corta a 1224 px todo HIJO DIRECTO del contenedor sin `cu-listing`. Repuestos la tenía
+  // puesta, pero dentro de un <div> sin clase: tres tarjetas por fila y 800 px vacíos a la derecha en
+  // una pantalla de 2560 (21/12/2026). Que la clase exista no alcanza: tiene que quedar a esa altura.
+  it.each(Object.entries(WIDE))('%s la lleva un hijo directo del contenedor', (page, files) => {
+    const components = files.filter(file => file.startsWith('components/'))
+    // El contenedor es de la página o, en Ventas, del componente que ella monta.
+    const container = [page, ...components]
+      .map(file => containerOf(templateRoots(file)))
+      .find(Boolean)
+    expect(reachesFrame(container?.children ?? [], components)).toBe(true)
   })
 
   it('la ficha de una venta es lectura: apaga el marco que hereda del directorio padre', () => {
