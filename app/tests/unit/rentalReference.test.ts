@@ -153,7 +153,7 @@ describe('the directory page keeps the point out of URLs and recordings', () => 
   // behind consent) keep visible text, and recordings used to be skipped by the ?refLabel= query.
   it('masks the committed and the draft label like the address input they come from', () => {
     expect(template).toMatch(
-      /<p v-if="query\.refLabel"[^>]*\bdata-clarity-mask="true"[^>]*>\s*<strong>\{\{ query\.refLabel \}\}/
+      /<strong data-clarity-mask="true">\{\{ query\.refLabel \|\| t\('chosenPoint'\) \}\}/
     )
     expect(template).toMatch(
       /<p v-if="draftPoint"[^>]*\bdata-clarity-mask="true"[^>]*>\s*\{\{ draftPointLabel/

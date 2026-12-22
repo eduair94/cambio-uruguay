@@ -135,6 +135,18 @@ describe('where the call lives', () => {
     expect(call).not.toMatch(/ref(Label|Lat|Lng)|referencePoint/)
   })
 
+  it('the rental directory offers it in the phone bar and next to the first listing', () => {
+    const source = read('pages/alquileres-uruguay.vue')
+    const bar = source.slice(
+      source.indexOf('class="rentals-mobile-bar"'),
+      source.indexOf('<DirectoryFilterChips')
+    )
+    expect(bar).toMatch(/<AssistantCta[^>]*\scompact\s/)
+    const card = source.indexOf('class="rentals-assistant"')
+    expect(card).toBeGreaterThan(source.indexOf('data-testid="rental-results-grid"'))
+    expect(card).toBeLessThan(source.indexOf('<RentalsListingCard'))
+  })
+
   it('the assistant page reads the question and hands it to the chat', () => {
     const source = read('pages/asistente-ia.vue')
     expect(source).toContain('readAssistantPrompt(')

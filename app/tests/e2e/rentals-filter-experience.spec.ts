@@ -1183,3 +1183,71 @@ test('390px mobile: bedrooms are on the first screen of the filter drawer', asyn
   await expect(dialog.getByTestId('rental-filter-bedrooms')).toBeInViewport({ ratio: 1 })
   expect(state.errors).toEqual([])
 })
+
+// Owner, 2026-12-22, on a phone: «filtros ocupan toda la pantalla». With five filters and a
+// reference point the first home started at 800 of 860 px; the AI call was below the whole list.
+const BUSY_SEARCH =
+  'department=Montevideo&type=apartamento&bedrooms=1&pets=1&parking=1' +
+  '&refLat=-34.906&refLng=-56.192&refLabel=Plaza+Independencia&sort=distancia'
+for (const width of [360, 400])
+  for (const [state, query, limit] of [
+    ['busy', BUSY_SEARCH, 500],
+    ['plain', '', 400],
+  ] as const)
+    for (const theme of ['light', 'dark'] as const)
+      test(`${width}px ${state} (${theme}): a home and the AI call are on the first screen`, async ({
+        page,
+      }, info) => {
+        await page.setViewportSize({ width, height: 760 })
+        await page.addInitScript(value => localStorage.setItem('cu_theme', value), theme)
+        await setup(page, query)
+        await page.evaluate(() => scrollTo(0, 0))
+        const card = page.locator('.rental-card').first()
+        await page.screenshot({ path: info.outputPath(`first-${state}-${width}-${theme}.png`) })
+        expect((await card.boundingBox())!.y).toBeLessThanOrEqual(limit)
+        const ask = page.getByTestId('assistant-cta-compact')
+        await reachable(ask)
+        await expect(ask).toHaveAttribute('href', /asistente-ia\?/)
+        await reachable(page.getByTestId('rental-mobile-filters-trigger'))
+        if (query) {
+          const reference = page.getByTestId('rental-reference')
+          await expect(reference).toContainText('Plaza Independencia')
+          expect((await reference.boundingBox())!.height).toBeLessThanOrEqual(64)
+          await reachable(reference.getByRole('button', { name: 'Quitar punto', exact: true }))
+        }
+        // The full card follows the first home instead of the whole list.
+        const cta = page.getByTestId('assistant-cta')
+        await expect(cta).toHaveCount(1)
+        const boxes = await page.evaluate(() => {
+          const cards = [...document.querySelectorAll('.rental-card')]
+          const top = (element: Element) => element.getBoundingClientRect().top
+          return {
+            first: top(cards[0]!),
+            second: top(cards[1]!),
+            cta: top(document.querySelector('[data-testid="assistant-cta"]')!),
+          }
+        })
+        expect(boxes.cta).toBeGreaterThan(boxes.first)
+        expect(boxes.cta).toBeLessThan(boxes.second)
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+          width
+        )
+        await cta.scrollIntoViewIfNeeded()
+        await page.screenshot({ path: info.outputPath(`cta-${state}-${width}-${theme}.png`) })
+      })
+
+test('1366px: the AI card sits above the first home, as in the car directory', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1366, height: 900 })
+  await setup(page, 'department=Montevideo&type=apartamento')
+  const cta = page.getByTestId('assistant-cta')
+  await expect(cta).toBeInViewport({ ratio: 1 })
+  const [ctaBox, cardBox] = await Promise.all([
+    cta.boundingBox(),
+    page.locator('.rental-card').first().boundingBox(),
+  ])
+  expect(ctaBox!.y + ctaBox!.height).toBeLessThanOrEqual(cardBox!.y)
+  await expect(page.getByTestId('assistant-cta-compact')).toHaveCount(0)
+  await page.screenshot({ path: info.outputPath('desktop-1366.png') })
+})
