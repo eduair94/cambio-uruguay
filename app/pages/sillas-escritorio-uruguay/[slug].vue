@@ -890,7 +890,7 @@ useHead(() => ({
 
 .block-lead {
   margin: 0 0 16px;
-  opacity: 0.8;
+  color: rgba(var(--v-theme-on-surface), 0.8);
   max-width: 70ch;
 }
 
