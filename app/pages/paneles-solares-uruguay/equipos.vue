@@ -199,6 +199,11 @@ Los avisos los escribe sync_solar.ts una vez por día (docs/app/PANELES_SOLARES.
           los cargadores, las bombas de agua y los equipos de 110 V.
         </li>
         <li>
+          <strong>Un inversor simple no baja la factura.</strong> El de 12 o 24 V a 220 V saca
+          corriente de una batería: sirve para una casilla o un corte de luz. No recibe paneles ni
+          se conecta a la red.
+        </li>
+        <li>
           <strong>En una batería mirá la química.</strong> Una de gel o AGM se arruina si se
           descarga entera seguido, así que rinde menos que una de litio con los mismos kWh.
         </li>
