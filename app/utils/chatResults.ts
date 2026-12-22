@@ -787,6 +787,7 @@ export function plainAnswer(markdown: string): string {
 
 /** One line of the chat's progress list: a tool call of the turn being answered. */
 export interface ChatStep {
+  id: number
   name: string
   label: string
   state: 'running' | 'done' | 'error'

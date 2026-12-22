@@ -3,6 +3,8 @@
 // only to generativelanguage.googleapis.com, tool calls go to mcp.cambio-uruguay.com.
 // Pure functions over an injected fetch, so the loop is testable without a network.
 
+import { TurnStopped, TurnTimeout, unguarded, type CallGuard } from './turnGuard'
+
 export const GEMINI_API = 'https://generativelanguage.googleapis.com/v1beta'
 /**
  * Every toolset: the whole site (sitio), today's rates (cambio), the three directories and the
@@ -65,7 +67,11 @@ export function chatSessionId(): string {
 
 export function createMcpClient(fetchImpl: Fetch, url = CHAT_MCP_URL, session = chatSessionId()) {
   let id = 0
-  async function rpc<T>(method: string, params: Record<string, unknown> = {}): Promise<T> {
+  async function rpc<T>(
+    method: string,
+    params: Record<string, unknown> = {},
+    signal?: AbortSignal
+  ): Promise<T> {
     const res = await fetchImpl(url, {
       method: 'POST',
       headers: {
@@ -74,6 +80,7 @@ export function createMcpClient(fetchImpl: Fetch, url = CHAT_MCP_URL, session = 
         'x-mcp-client-session': session,
       },
       body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method, params }),
+      signal,
     })
     if (!res.ok) throw new Error(`El buscador de cambio-uruguay.com respondió ${res.status}`)
     const message = parseRpcBody(await res.text())
@@ -81,16 +88,20 @@ export function createMcpClient(fetchImpl: Fetch, url = CHAT_MCP_URL, session = 
     return message.result as T
   }
   return {
-    async initialize(): Promise<{ instructions: string }> {
-      const result = await rpc<{ instructions?: string }>('initialize', {
-        protocolVersion: '2025-06-18',
-        capabilities: {},
-        clientInfo: { name: 'cambio-uruguay-asistente', version: '1.0.0' },
-      })
+    async initialize(signal?: AbortSignal): Promise<{ instructions: string }> {
+      const result = await rpc<{ instructions?: string }>(
+        'initialize',
+        {
+          protocolVersion: '2025-06-18',
+          capabilities: {},
+          clientInfo: { name: 'cambio-uruguay-asistente', version: '1.0.0' },
+        },
+        signal
+      )
       return { instructions: result?.instructions ?? '' }
     },
-    async listTools(): Promise<McpTool[]> {
-      return (await rpc<{ tools?: McpTool[] }>('tools/list')).tools ?? []
+    async listTools(signal?: AbortSignal): Promise<McpTool[]> {
+      return (await rpc<{ tools?: McpTool[] }>('tools/list', {}, signal)).tools ?? []
     },
     /**
      * `text` is what the model reads. `data` is the same result as structured data
@@ -99,16 +110,14 @@ export function createMcpClient(fetchImpl: Fetch, url = CHAT_MCP_URL, session = 
      */
     async callTool(
       name: string,
-      args: Record<string, unknown>
+      args: Record<string, unknown>,
+      signal?: AbortSignal
     ): Promise<{ text: string; isError: boolean; data: Record<string, unknown> | null }> {
       const result = await rpc<{
         content?: Array<{ type: string; text?: string }>
         structuredContent?: unknown
         isError?: boolean
-      }>('tools/call', {
-        name,
-        arguments: args,
-      })
+      }>('tools/call', { name, arguments: args }, signal)
       const text = (result?.content ?? [])
         .map(part => part.text ?? '')
         .join('\n')
@@ -282,6 +291,8 @@ export interface ChatTurnOptions {
   ) => Promise<{ text: string; isError: boolean }>
   onStatus?: (status: string) => void
   maxRounds?: number
+  /** The limit of each call to the model (utils/turnGuard.ts). */
+  guard?: CallGuard
 }
 
 export interface ChatTurnResult {
@@ -296,6 +307,12 @@ interface GenerateResponse {
   promptFeedback?: { blockReason?: string }
 }
 
+/** A model that ran out of time goes last, so «Reintentar» asks the next one. */
+export function demoteSlowModel(models: string[], error: unknown): void {
+  if (error instanceof TurnTimeout && !error.connection && models.length > 1)
+    models.push(models.shift()!)
+}
+
 async function generate(
   opts: ChatTurnOptions,
   contents: GeminiContent[],
@@ -305,17 +322,27 @@ async function generate(
     const model = opts.models[0]!
     // Called without a receiver: window.fetch invoked as opts.fetch() throws "Illegal invocation".
     const doFetch = opts.fetch
-    const res = await doFetch(`${GEMINI_API}/models/${model}:generateContent`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': opts.apiKey },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: opts.systemInstruction }] },
-        contents,
-        tools: [{ functionDeclarations: opts.declarations }],
-        toolConfig: { functionCallingConfig: { mode: allowTools ? 'AUTO' : 'NONE' } },
-      }),
-    })
-    const body = await res.text()
+    let res: Response
+    let body: string
+    try {
+      ;({ res, body } = await (opts.guard ?? unguarded)(async signal => {
+        const res = await doFetch(`${GEMINI_API}/models/${model}:generateContent`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-goog-api-key': opts.apiKey },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: opts.systemInstruction }] },
+            contents,
+            tools: [{ functionDeclarations: opts.declarations }],
+            toolConfig: { functionCallingConfig: { mode: allowTools ? 'AUTO' : 'NONE' } },
+          }),
+          signal,
+        })
+        return { res, body: await res.text() }
+      }))
+    } catch (error) {
+      demoteSlowModel(opts.models, error)
+      throw error
+    }
     if (res.ok) return { response: JSON.parse(body) as GenerateResponse, model }
     const error = geminiError(res.status, body)
     if (!error.modelUnavailable || opts.models.length === 1) throw error
@@ -376,6 +403,8 @@ export async function runChatTurn(opts: ChatTurnOptions): Promise<ChatTurnResult
       try {
         result = await opts.callTool(call.name, call.args ?? {})
       } catch (error) {
+        // A tool that failed is told to the model; a stopped turn is over.
+        if (error instanceof TurnStopped) throw error
         result = { text: error instanceof Error ? error.message : String(error), isError: true }
       }
       responses.push({

@@ -9,6 +9,7 @@ import {
   toFunctionDeclarations,
   type ChatTurnOptions,
 } from '../../utils/geminiChat'
+import { TurnTimeout, guardCall } from '../../utils/turnGuard'
 
 const json = (status: number, body: unknown) =>
   new Response(typeof body === 'string' ? body : JSON.stringify(body), { status })
@@ -244,5 +245,36 @@ describe('round limit', () => {
     const out = await runChatTurn(turnOptions(fetch, { maxRounds: 1 }))
     expect(out.text).toContain('varias búsquedas')
     expect(out.history.at(-1)!.parts[0]!.functionResponse).toBeDefined()
+  })
+})
+
+describe('límites de una llamada', () => {
+  it('cancela el pedido a Gemini que no contesta, y a la búsqueda que no contesta', async () => {
+    const signals: Array<AbortSignal | null | undefined> = []
+    const hang = ((_url: string, init?: RequestInit) => {
+      signals.push(init?.signal)
+      return new Promise(() => {})
+    }) as unknown as typeof fetch
+    const limits = { timeoutMs: 20, timeoutMessage: 'No contestó.' }
+    const models = ['gemini-flash-latest', 'gemini-flash-lite-latest']
+    await expect(
+      runChatTurn({
+        fetch: hang,
+        apiKey: 'k',
+        models,
+        history: [],
+        userText: 'hola',
+        systemInstruction: 's',
+        declarations: [],
+        callTool: async () => ({ text: '', isError: false }),
+        guard: run => guardCall(run, limits),
+      })
+    ).rejects.toBeInstanceOf(TurnTimeout)
+    expect(models[0]).toBe('gemini-flash-lite-latest')
+    const mcp = createMcpClient(hang)
+    await expect(
+      guardCall(signal => mcp.callTool('search_used_cars', {}, signal), limits)
+    ).rejects.toThrow('No contestó.')
+    expect(signals.map(signal => signal?.aborted)).toEqual([true, true])
   })
 })

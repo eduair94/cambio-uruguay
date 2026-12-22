@@ -189,6 +189,26 @@
             <template v-for="(m, i) in messages" :key="i">
               <div v-if="m.role === 'user'" class="turn user">
                 <div class="bubble">{{ m.text }}</div>
+                <!-- The question stays where it was asked, with what happened and a way to ask again. -->
+                <VAlert
+                  v-if="m.unanswered"
+                  type="warning"
+                  variant="tonal"
+                  density="compact"
+                  class="unanswered"
+                  data-testid="assistant-unanswered"
+                >
+                  <p class="text-body-2 mb-2">{{ m.unanswered }}</p>
+                  <VBtn
+                    size="small"
+                    variant="outlined"
+                    prepend-icon="mdi-refresh"
+                    :disabled="busy"
+                    @click="retry(i)"
+                  >
+                    Reintentar
+                  </VBtn>
+                </VAlert>
               </div>
               <div v-else :ref="el => setTurnRef(el, i)" class="turn assistant">
                 <div class="avatar" aria-hidden="true">
@@ -273,14 +293,25 @@
             density="comfortable"
             variant="outlined"
             hide-details
-            :disabled="busy"
             @keydown.enter.exact.prevent="send()"
           />
           <VBtn
+            v-if="busy"
+            variant="tonal"
+            color="primary"
+            size="large"
+            prepend-icon="mdi-stop"
+            data-testid="assistant-stop"
+            @click="stop"
+          >
+            Detener
+          </VBtn>
+          <VBtn
+            v-else
             type="submit"
             color="primary"
             icon="mdi-send"
-            :disabled="busy || !draft.trim()"
+            :disabled="!draft.trim()"
             aria-label="Enviar"
           />
         </form>
@@ -318,6 +349,7 @@ import { AI_PROMPT_EXAMPLES, type AiPromptExample } from '~/utils/aiSearch'
 import { assistantDirectoryContext } from '~/utils/assistantDirectories'
 import { assistantCtaMessages } from '~/utils/assistantCtaMessages'
 import { readAssistantPrompt, type AssistantTopic } from '~/utils/assistantPrompt'
+import { trackStep } from '~/utils/assistantSteps'
 import { renderChatMarkdown } from '~/utils/chatMarkdown'
 import {
   FAMILY_ICON,
@@ -355,6 +387,16 @@ import {
   type OpenAiTool,
   type PuterLike,
 } from '~/utils/puterChat'
+import {
+  CONNECT_TIMEOUT_MS,
+  MODEL_TIMEOUT_MS,
+  SIGN_IN_TIMEOUT_MS,
+  TurnStopped,
+  browserPageLife,
+  guardCall,
+  toolTimeout,
+  type CallGuard,
+} from '~/utils/turnGuard'
 
 const props = withDefaults(
   defineProps<{ initialPrompt?: string; sourceTopic?: AssistantTopic }>(),
@@ -447,6 +489,8 @@ interface ChatMessage {
   role: 'user' | 'assistant'
   text: string
   html?: string
+  /** A question without an answer: why, as the visitor reads it. */
+  unanswered?: string
   /** What the turn's tools returned, drawn as cards (utils/chatResults.ts). */
   blocks?: ChatBlock[]
   followUps?: string[]
@@ -483,6 +527,9 @@ const writeStored = (value: string | null) => {
 // window.fetch must not be called with another object as `this`; wrap it once.
 const browserFetch: typeof fetch = (input, init) => fetch(input, init)
 const mcp = createMcpClient(browserFetch)
+const page = browserPageLife()
+/** The turn being answered; aborted by «Detener» or by leaving the page. */
+let turn: AbortController | null = null
 
 const provider = ref<'puter' | 'gemini' | null>(null)
 const starting = ref(false)
@@ -576,7 +623,14 @@ const connectionLabel = computed(() =>
 /** Tools and instructions come from the MCP, whichever model answers. */
 async function loadTools() {
   if (declarations.length) return
-  const [init, tools] = await Promise.all([mcp.initialize(), mcp.listTools()])
+  const [init, tools] = await guardCall(
+    signal => Promise.all([mcp.initialize(signal), mcp.listTools(signal)]),
+    {
+      timeoutMs: CONNECT_TIMEOUT_MS,
+      timeoutMessage: 'El buscador del sitio no respondió. Probá de nuevo en un momento.',
+      page,
+    }
+  )
   instructions = `${CHAT_INSTRUCTIONS}\n\n${init.instructions}`
   declarations = toFunctionDeclarations(tools as McpTool[])
   openAiTools = toOpenAiTools(tools as McpTool[])
@@ -592,11 +646,20 @@ async function startPuter() {
   // Which step failed decides the message: a closed popup is not "the AI did not answer".
   let phase: 'load' | 'signin' | 'tools' = 'load'
   try {
-    puter ??= await loadPuter()
+    const client = (puter ??= await guardCall(loadPuter, {
+      timeoutMs: CONNECT_TIMEOUT_MS,
+      timeoutMessage: 'Puter tardó demasiado en cargar. Revisá tu conexión y probá de nuevo.',
+    }))
     phase = 'signin'
-    const user = puter.auth.isSignedIn()
-      ? await puter.auth.getUser()
-      : await puter.auth.signIn({ attempt_temp_user_creation: true })
+    const signedIn = client.auth.isSignedIn()
+    const user = await guardCall(
+      () =>
+        signedIn ? client.auth.getUser() : client.auth.signIn({ attempt_temp_user_creation: true }),
+      {
+        timeoutMs: signedIn ? CONNECT_TIMEOUT_MS : SIGN_IN_TIMEOUT_MS,
+        timeoutMessage: 'No se completó el ingreso.',
+      }
+    )
     puterName.value = user?.is_temp ? '' : user?.username || ''
     phase = 'tools'
     await loadTools()
@@ -609,7 +672,9 @@ async function startPuter() {
         ? 'No se completó el ingreso. Tocá «Empezar» para intentar de nuevo.'
         : e instanceof PuterChatError || phase === 'tools'
           ? (e as Error).message || 'El buscador no respondió; probá de nuevo.'
-          : puterError(e).message
+          : e instanceof Error
+            ? e.message
+            : puterError(e).message
   } finally {
     starting.value = false
   }
@@ -644,7 +709,7 @@ async function send(text = draft.value) {
   const userText = text.trim()
   if (!userText || busy.value || !provider.value) return
   if (xs.value && autoExpand && !fullscreen.value && !messages.value.length) enterFullscreen()
-  draft.value = ''
+  if (userText === draft.value.trim()) draft.value = ''
   error.value = ''
   messages.value.push({ role: 'user', text: userText })
   busy.value = true
@@ -653,17 +718,23 @@ async function send(text = draft.value) {
   // Every call of the turn is kept twice: as a progress line while it runs, and with its
   // structured result for the cards drawn under the answer.
   const calls: ToolCallRecord[] = []
+  const { signal } = (turn = new AbortController())
+  const guard: CallGuard = run =>
+    guardCall(run, {
+      timeoutMs: MODEL_TIMEOUT_MS,
+      timeoutMessage: 'La IA no contestó después de un minuto y medio.',
+      signal,
+      page,
+    })
   const callTool = async (name: string, args: Record<string, unknown>) => {
-    const step: ChatStep = {
-      name,
-      label: TOOL_STATUS[name] ?? `Consultando ${name}`,
-      state: 'running',
-    }
-    steps.value = [...steps.value, step]
-    const settle = (state: ChatStep['state']) =>
-      (steps.value = steps.value.map(s => (s === step ? { ...s, state } : s)))
+    const settle = trackStep(steps, name, TOOL_STATUS[name] ?? `Consultando ${name}`)
     try {
-      const result = await mcp.callTool(name, args)
+      const result = await guardCall(callSignal => mcp.callTool(name, args, callSignal), {
+        timeoutMs: toolTimeout(name),
+        timeoutMessage: 'El buscador del sitio no respondió a tiempo.',
+        signal,
+        page,
+      })
       calls.push({ name, args, data: result.data, isError: result.isError })
       settle(result.isError ? 'error' : 'done')
       return result
@@ -686,6 +757,7 @@ async function send(text = draft.value) {
         system: contextualInstructions,
         tools: openAiTools,
         callTool,
+        guard,
       })
       puterHistory = result.messages
       model.value = result.model
@@ -700,6 +772,7 @@ async function send(text = draft.value) {
         systemInstruction: contextualInstructions,
         declarations,
         callTool,
+        guard,
       })
       geminiHistory = result.history
       model.value = result.model
@@ -723,14 +796,40 @@ async function send(text = draft.value) {
     // A long answer with cards is read from its top, not from its last line.
     scrollTo(() => turnRefs.get(index) ?? null, 'start')
   } catch (e) {
-    error.value = e instanceof Error ? e.message : String(e)
-    // The question stays in the box so a retry after a limit is one click.
-    messages.value.pop()
-    draft.value = userText
+    const reason = e instanceof Error ? e.message : String(e)
+    if (e instanceof PuterChatError && e.needsSignIn) {
+      // Back to the button: the question waits there and is sent as soon as the visitor is in.
+      messages.value.pop()
+      pendingPrompt.value = userText
+      error.value = reason
+      puter?.auth.signOut()
+      provider.value = null
+    } else {
+      messages.value[messages.value.length - 1]!.unanswered = reason
+      announcement.value = `${reason} Tu pregunta quedó sin respuesta; podés reintentar.`
+    }
   } finally {
+    turn = null
     busy.value = false
     steps.value = []
   }
+}
+
+/** Ends the turn now. The question stays, marked, with «Reintentar». */
+function stop() {
+  turn?.abort(new TurnStopped())
+  // The button that had the focus is gone: back to the box, except on a phone (its keyboard).
+  if (!xs.value) nextTick(() => draftRef.value?.focus())
+}
+
+onBeforeUnmount(() => turn?.abort(new TurnStopped()))
+
+/** Asks an unanswered question again, as the last one of the conversation. */
+function retry(index: number) {
+  const message = messages.value[index]
+  if (busy.value || !message?.unanswered) return
+  messages.value.splice(index, 1)
+  void send(message.text)
 }
 
 async function copy(message: ChatMessage, index: number) {
@@ -980,9 +1079,6 @@ onMounted(async () => {
   min-width: 0;
   scroll-margin-top: 80px;
 }
-.turn.user {
-  justify-content: flex-end;
-}
 .bubble {
   max-width: 85%;
   padding: 12px 16px;
@@ -992,6 +1088,13 @@ onMounted(async () => {
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+.turn.user {
+  flex-direction: column;
+  align-items: flex-end;
+}
+.unanswered {
+  max-width: 85%;
 }
 .avatar {
   width: 32px;
@@ -1184,7 +1287,8 @@ onMounted(async () => {
     padding-top: calc(4px + env(safe-area-inset-top, 0px));
     padding-bottom: 4px;
   }
-  .bubble {
+  .bubble,
+  .unanswered {
     max-width: 92%;
   }
   /* On a phone the answer and its carousels take the whole width; the mark rides above them. */
