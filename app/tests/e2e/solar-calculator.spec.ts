@@ -21,6 +21,10 @@ async function open(page: Page, theme: 'light' | 'dark' = 'light', query = '') {
   await page.goto(`${PATH}${query}`)
   // Los gráficos son sólo de cliente: cuando está el dibujo, la página ya hidrató.
   await expect(page.locator('.solar-chart canvas').first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+  await expect(page.getByTestId('boot-veil')).toBeHidden()
+  const reject = page.getByRole('button', { name: 'Rechazar', exact: true })
+  if (await reject.isVisible()) await reject.click()
 }
 
 async function setKwh(page: Page, value: string) {
@@ -28,12 +32,15 @@ async function setKwh(page: Page, value: string) {
   await kwh(page).blur()
 }
 
-/** Lo que se sale del ancho de la página, sin contar lo que un contenedor propio recorta. */
+/** Lo que se sale del ancho de la página. La barra de carga que Vuetify deja escondida en cada campo
+ *  se dibuja más ancha a propósito y la recorta su propio marco: no se ve ni ensancha nada. */
 const overflowing = (page: Page) =>
   page.evaluate(() => {
     const width = document.documentElement.clientWidth
+    if (document.documentElement.scrollWidth > width + 1) return ['la página se desliza de costado']
     return [...document.querySelectorAll('main .v-card *')]
       .filter(el => {
+        if (el.closest('.v-progress-linear')) return false
         const box = el.getBoundingClientRect()
         return box.width > 0 && (box.right > width + 1 || box.left < -1)
       })
@@ -50,10 +57,11 @@ test('con poco consumo dice que no te conviene, y con mucho que sí', async ({ p
   await expect(numbers(page)).toContainText('Ahorro por mes')
 })
 
-test('en cuotas muestra la cuota al lado del ahorro', async ({ page }) => {
+test('con el teclado: en cuotas muestra la cuota al lado del ahorro', async ({ page }) => {
   await open(page)
   await expect(numbers(page)).not.toContainText('Cuota por mes')
-  await page.getByRole('button', { name: 'En cuotas' }).click()
+  await page.getByRole('button', { name: 'En cuotas' }).focus()
+  await page.keyboard.press('Enter')
   await expect(numbers(page)).toContainText('Cuota por mes')
 })
 
@@ -61,12 +69,13 @@ test('el enlace copiado vuelve a la misma cuenta y no lleva el importe', async (
   await open(page)
   await setKwh(page, '640')
   await page.getByRole('button', { name: 'En cuotas' }).click()
-  const before = await numbers(page).innerText()
+  const before = (await numbers(page).textContent()) ?? ''
+  expect(before).toContain('Cuota por mes')
   await page.getByRole('button', { name: 'Copiar enlace con estos datos' }).click()
   await expect(page).toHaveURL(/[?&]kwh=640/)
   await page.reload()
   await expect(kwh(page)).toHaveValue('640')
-  await expect.poll(() => numbers(page).innerText()).toBe(before)
+  await expect(numbers(page)).toHaveText(before)
 
   await page.getByRole('button', { name: 'Sé cuánto pago' }).click()
   await page.getByTestId('solar-importe').locator('input').fill('7431')
@@ -109,6 +118,9 @@ for (const [device, viewport] of [
       expect(await overflowing(page)).toEqual([])
       await shot('abierto')
 
+      await setKwh(page, '1200')
+      await expect(verdict(page)).toContainText('Te conviene')
+      await shot('conviene')
       await setKwh(page, '200')
       await expect(verdict(page)).toContainText('No te conviene')
       await shot('no-conviene')
