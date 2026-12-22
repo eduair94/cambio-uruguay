@@ -109,7 +109,7 @@
               <em>si hubieras podido seguir trabajando</em> hasta configurar causal, proyectando los
               años que te faltan. Y manda considerar una edad mínima de 65 años incluso si la edad
               normal que te toca fuera menor (Ley 20.130, art. 48), que es la tasa de
-              <strong>{{ rateAt65 }} % por año computado</strong> de la tabla del art. 46.
+              <strong>{{ rateAt65 }}&nbsp;% por año computado</strong> de la tabla del art. 46.
             </p>
             <VAlert type="info" variant="tonal" density="comfortable" class="mb-4">
               <p class="text-body-2 inc-alert">
@@ -124,18 +124,18 @@
             <p class="text-body-1 inc-prose mb-4">
               Si los años a computar —incluidos los fictos— no llegan a los mínimos del art. 35, el
               propio art. 48 fija la salida: la tasa de los 70 años, que es
-              {{ rateAt70 }} %, con {{ fallbackYears }} años de servicios. Multiplicados, los dos
-              números que el artículo nombra dan el <strong>{{ fallbackShare }} %</strong> del
-              sueldo básico jubilatorio.
+              {{ rateAt70 }}&nbsp;%, con {{ fallbackYears }} años de servicios. Multiplicados, los
+              dos números que el artículo nombra dan el
+              <strong>{{ fallbackShare }}&nbsp;%</strong> del sueldo básico jubilatorio.
             </p>
             <p class="text-subtitle-2 font-weight-bold inc-sub">Los complementos que se suman</p>
             <ul class="inc-list mb-3">
               <li v-for="complement in complements" :key="complement.id">
-                <strong>+{{ complement.percent }} %</strong> — {{ complement.label }}
+                <strong>+{{ complement.percent }}&nbsp;%</strong> — {{ complement.label }}
               </li>
             </ul>
             <p class="text-body-2 inc-note mb-2">
-              Un hijo cuenta para el 20 % si cumple alguna de estas cuatro condiciones:
+              Un hijo cuenta para el 20&nbsp;% si cumple alguna de estas cuatro condiciones:
             </p>
             <ul class="inc-list mb-0">
               <li v-for="condition in childConditions" :key="condition">{{ condition }}</li>
@@ -148,9 +148,9 @@
             <p class="text-body-1 inc-prose mb-4">
               El art. 50 le da al subsidio transitorio un «monto mínimo igual a la prestación no
               contributiva por invalidez y vejez». La ley le puso a esa prestación un valor inicial
-              de $ {{ floorLawAmount }} en {{ floorLawYear }} y la ajusta por el artículo 67 de la
-              Constitución; el valor corriente lo publica el BPS en su tabla de montos, en la fila
-              «Pensión vejez e invalidez»: <strong>{{ floorLabel }}</strong
+              de $&nbsp;{{ floorLawAmount }} en {{ floorLawYear }} y la ajusta por el artículo 67 de
+              la Constitución; el valor corriente lo publica el BPS en su tabla de montos, en la
+              fila «Pensión vejez e invalidez»: <strong>{{ floorLabel }}</strong
               >.
             </p>
             <p class="text-body-1 inc-prose">
@@ -209,11 +209,11 @@
             <p class="text-body-1 inc-prose">
               Ese adelanto no es un regalo: se descuenta de la primera liquidación jubilatoria y, si
               queda saldo, se cobra en cuotas mensuales que no pueden pasar del
-              <strong>{{ prejubilatorioCapPct }} %</strong> del valor nominal del beneficio. Dentro
-              de esos {{ prejubilatorioDays }} días tienen que examinarte los servicios médicos del
-              BPS, y si los dos dictámenes no coinciden decide, en forma definitiva e irrecurrible,
-              un tribunal médico con un médico de ASSE, uno del BPS y uno del Ministerio de Salud
-              Pública como presidente.
+              <strong>{{ prejubilatorioCapPct }}&nbsp;%</strong> del valor nominal del beneficio.
+              Dentro de esos {{ prejubilatorioDays }} días tienen que examinarte los servicios
+              médicos del BPS, y si los dos dictámenes no coinciden decide, en forma definitiva e
+              irrecurrible, un tribunal médico con un médico de ASSE, uno del BPS y uno del
+              Ministerio de Salud Pública como presidente.
             </p>
           </section>
 
@@ -392,7 +392,7 @@ const floorLawYear = INCAPACITY_FLOOR_LAW_YEAR
  * pasividades, que se reajusta una vez al año. Por eso va con su fecha en la lista de fuentes y la
  * misma cifra queda fijada en `incapacityPension.test.ts` contra la constante compartida.
  */
-const floorLabel = `$ ${numberEsUy(INCAPACITY_SUBSIDY_FLOOR)}`
+const floorLabel = `$\u00A0${numberEsUy(INCAPACITY_SUBSIDY_FLOOR)}`
 
 const displayDate = (iso: string): string =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString('es-UY', {

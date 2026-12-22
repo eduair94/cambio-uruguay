@@ -15,7 +15,7 @@ colors:
   amber-signal: "#ff8f00"
   amber-deep: "#ff6f00"
   teal-context: "#26a69a"
-  teal-deep: "#00897b"
+  teal-deep: "#00796b"
   success-green: "#00e676"
   light-success: "#2e7d32"
   warning-amber: "#ffc107"
@@ -218,7 +218,7 @@ that copy, since it only searches the CSS files named here.
 
 - **Amber Signal** (`#ff8f00`) / **Amber Deep** (`#ff6f00`): Rankings, attention markers, ruler
   ticks, and secondary emphasis. Amber Deep is the light-theme `secondary`.
-- **Teal Context** (`#26a69a`) / **Teal Deep** (`#00897b`): Supporting information and contextual
+- **Teal Context** (`#26a69a`) / **Teal Deep** (`#00796b`): Supporting information and contextual
   data that is neither success nor warning. Teal Deep is the light-theme `info`.
 
 ### Tertiary

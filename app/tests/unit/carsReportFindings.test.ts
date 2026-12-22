@@ -76,8 +76,8 @@ describe('carReportFindings', () => {
       'Una deuda declarada se descuenta',
       'Los kilómetros pesan menos que el año',
     ])
-    expect(findings[0]!.body).toContain('11,0 %')
-    expect(findings[0]!.body).toContain('4,0 %')
+    expect(findings[0]!.body).toContain('11,0\u00A0%')
+    expect(findings[0]!.body).toContain('4,0\u00A0%')
     expect(findings[2]!.body).toContain('9 bajan')
     expect(findings[3]!.body).toContain('Volkswagen Amarok')
   })

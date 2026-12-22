@@ -482,11 +482,6 @@ const readDate = computed(() =>
   color: var(--cu-success-ink);
 }
 
-.spd-topic::before {
-  content: '·';
-  margin-inline-end: 10px;
-}
-
 /* The podium: three larger cards, each with its place. */
 .spd-podium {
   display: grid;

@@ -268,7 +268,12 @@
                           <VCol sm="4" class="conversion-side text-center align-self-start">
                             <div class="conversion-display">
                               <span class="amount-text">
-                                {{ formatCurrency(isForward ? amount : leftForReverse) }}
+                                {{
+                                  formatConverterAmount(
+                                    isForward ? amount : leftForReverse,
+                                    selectedCurrency
+                                  )
+                                }}
                               </span>
                               <span
                                 v-if="selectedCurrency"
@@ -293,7 +298,9 @@
                           <VCol sm="4" class="conversion-side text-center align-self-start">
                             <div class="conversion-display">
                               <span class="amount-text converted" data-testid="result-amount">
-                                {{ formatCurrency(desiredRightAmount) }}
+                                {{
+                                  formatConverterAmount(desiredRightAmount, selectedTargetCurrency)
+                                }}
                               </span>
                               <span
                                 v-if="selectedTargetCurrency"
@@ -311,22 +318,22 @@
                         <div class="rate-info text-center">
                           <span v-if="isForward" class="rate-text">
                             1 {{ selectedCurrency }} =
-                            {{ formatCurrency(conversionResult.rate) }}
+                            {{ formatConverterRate(conversionResult.rate) }}
                             {{ selectedTargetCurrency }}
                           </span>
                           <span v-else class="rate-text">
                             1 {{ selectedTargetCurrency }} =
-                            {{ formatCurrency(conversionResult.reverseRate) }}
+                            {{ formatConverterRate(conversionResult.reverseRate) }}
                             {{ selectedCurrency }}
                           </span>
                         </div>
                         <div class="rate-info text-center">
                           <span v-if="isForward" class="rate-text">
-                            {{ formatCurrency(conversionResult.invertedRate) }}
+                            {{ formatConverterRate(conversionResult.invertedRate) }}
                             {{ selectedCurrency }} = 1 {{ selectedTargetCurrency }}
                           </span>
                           <span v-else class="rate-text">
-                            {{ formatCurrency(reverseInvertedRate) }}
+                            {{ formatConverterRate(reverseInvertedRate) }}
                             {{ selectedTargetCurrency }} = 1 {{ selectedCurrency }}
                           </span>
                         </div>
@@ -338,7 +345,7 @@
                               {{ t('quickExchangeForward') }}
                             </div>
                             <div class="text-h6 font-weight-bold text-white">
-                              {{ formatCurrency(dualConversion.forwardToAmount) }}
+                              {{ formatNumber(dualConversion.forwardToAmount) }}
                               <span class="text-caption">{{ selectedTargetCurrency }}</span>
                             </div>
                           </VCol>
@@ -347,7 +354,7 @@
                               {{ t('quickExchangeReverse') }}
                             </div>
                             <div class="text-h6 font-weight-bold text-white">
-                              {{ formatCurrency(dualConversion.reverseNeededAmount) }}
+                              {{ formatNumber(dualConversion.reverseNeededAmount) }}
                               <span class="text-caption">{{ selectedTargetCurrency }}</span>
                             </div>
                             <div class="text-caption text-grey-lighten-1 mt-1">
@@ -1261,7 +1268,13 @@ import {
 } from '@/utils/exchangeChannel'
 import { dedupeDepartmentNames, sameDepartment } from '@/utils/departments'
 import { replaceQueryInPlace } from '@/utils/historyQuery'
-import { formatUyuCurrency, keepCurrency } from '@/utils/homeConverter'
+import { formatNumber } from '@/utils/format'
+import {
+  formatConverterAmount,
+  formatConverterRate,
+  formatUyuCurrency,
+  keepCurrency,
+} from '@/utils/homeConverter'
 
 /** Cuántas guías muestra la portada. */
 // An ad-free account (/cuenta/sin-publicidad) does not get the promotion labelled as advertising.
@@ -2057,7 +2070,7 @@ const setConversionRate = (preserveRightAmount = false) => {
 const reverseHintText = computed(() =>
   t('quickExchangeReverseHint', {
     // Use left-hand amount for the message; in reverse it's leftForReverse
-    amount: formatCurrency(isForward.value ? amount.value : leftForReverse.value),
+    amount: formatNumber(isForward.value ? amount.value : leftForReverse.value),
     from: selectedCurrency.value,
     to: selectedTargetCurrency.value,
   })
@@ -2174,7 +2187,7 @@ const savingsText = computed(() =>
 const copySnackbar = ref(false)
 // The headline converted figure currently shown on the right side.
 const copyResult = async (): Promise<void> => {
-  const text = formatCurrency(desiredRightAmount.value)
+  const text = formatConverterAmount(desiredRightAmount.value, selectedTargetCurrency.value)
   try {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       await navigator.clipboard.writeText(text)

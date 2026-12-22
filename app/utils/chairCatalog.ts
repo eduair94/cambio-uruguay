@@ -235,8 +235,8 @@ export function starIcons(stars: number | null): string[] {
 
 export const formatChairPrice = (value: number, currency: 'UYU' | 'USD' = 'UYU'): string =>
   currency === 'USD'
-    ? `US$ ${Math.round(value).toLocaleString('es-UY')}`
-    : `$ ${Math.round(value).toLocaleString('es-UY')}`
+    ? `US$\u00A0${Math.round(value).toLocaleString('es-UY')}`
+    : `$\u00A0${Math.round(value).toLocaleString('es-UY')}`
 
 /** Cheapest available offer, preferring new over used at equal price. */
 export function bestChairOffer(product: ChairCatalogCard): ChairCatalogOffer | null {

@@ -147,5 +147,5 @@ export function consumoShortTermCap(grid: LiveBcuGrid | null | undefined): Consu
 
 /** `133,49 %` a partir de 133.4915. Dos decimales, coma decimal, como lo imprime el BCU. */
 export function usuryPct(value: number): string {
-  return `${value.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`
+  return `${value.toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00A0%`
 }

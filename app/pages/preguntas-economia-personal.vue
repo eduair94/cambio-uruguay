@@ -583,6 +583,12 @@ useHead(() => ({
   scrollbar-width: thin;
 }
 
+@media (min-width: 960px) {
+  .category-filter {
+    flex-wrap: wrap;
+  }
+}
+
 .category-filter :deep(.v-btn) {
   flex: 0 0 auto;
 }

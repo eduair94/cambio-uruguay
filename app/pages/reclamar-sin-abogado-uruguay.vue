@@ -82,18 +82,21 @@
       Es el procedimiento sumario del artículo 2 de la Ley 18.507, y casi todos sus plazos están en
       la propia ley.
     </p>
-    <VTimeline side="end" density="compact" class="mb-6">
-      <VTimelineItem
-        v-for="s in CONSUMER_CLAIM_STEPS"
-        :key="s.id"
-        size="x-small"
-        dot-color="primary"
-      >
-        <div class="text-subtitle-2 font-weight-bold">{{ s.label }}</div>
-        <p class="text-body-2 mt-3 mb-1">{{ s.detail }}</p>
-        <div class="text-caption text-medium-emphasis">{{ s.articulo }}</div>
-      </VTimelineItem>
-    </VTimeline>
+    <!-- Dentro de una <section>: un VTimeline mide `height: 100%`, y como hijo directo del contenedor
+         tomaba el alto de la página entera y empujaba lo que sigue debajo del cierre. -->
+    <section class="mb-6">
+      <StepList>
+        <StepListItem
+          v-for="(s, i) in CONSUMER_CLAIM_STEPS"
+          :key="s.id"
+          :n="i + 1"
+          :title="s.label"
+        >
+          <p class="text-body-2 mb-1">{{ s.detail }}</p>
+          <p class="text-caption text-medium-emphasis mb-0">{{ s.articulo }}</p>
+        </StepListItem>
+      </StepList>
+    </section>
 
     <!-- El timbre -->
     <h2 class="text-h6 font-weight-bold mb-2">Cuánto sale: el timbre del 1 %</h2>
@@ -210,7 +213,6 @@
 </template>
 
 <script setup lang="ts">
-import { VTimeline, VTimelineItem } from 'vuetify/components'
 import { computed, ref } from 'vue'
 import type { ExchangeRate } from '~/types/api'
 import { currentIndicatorValue, indicatorFromSlug } from '~/utils/indicators'

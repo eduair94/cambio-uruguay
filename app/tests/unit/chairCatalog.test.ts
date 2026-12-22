@@ -72,7 +72,7 @@ const product = (overrides: Partial<ChairCatalogProduct>): ChairCatalogProduct =
 describe('formatChairPrice', () => {
   it('marks the currency it is showing', () => {
     expect(formatChairPrice(4500)).toContain('4.500')
-    expect(formatChairPrice(120, 'USD')).toBe('US$ 120')
+    expect(formatChairPrice(120, 'USD')).toBe('US$\u00A0120')
   })
 })
 

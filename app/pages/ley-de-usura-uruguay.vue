@@ -38,13 +38,17 @@
         <tbody>
           <tr v-for="t in TOPES" :key="t.caso">
             <td data-label="" class="font-weight-medium">{{ t.caso }}</td>
-            <td data-label="Tope" class="text-right">
+            <td data-label="Tope" class="text-right text-no-wrap">
               <VChip size="small" :color="t.recargo <= 30 ? 'success' : 'primary'" variant="flat">
-                +{{ t.recargo }} %
+                +{{ t.recargo }}&nbsp;%
               </VChip>
             </td>
             <td data-label="Qué significa" class="text-body-2">{{ t.detalle }}</td>
-            <td data-label="Norma" class="text-right text-caption text-medium-emphasis">
+            <td
+              data-label="Norma"
+              class="text-right text-caption text-medium-emphasis"
+              style="min-width: 150px"
+            >
               {{ t.articulo }}
             </td>
           </tr>
@@ -67,8 +71,8 @@
             <tr>
               <th>Crédito al consumo, en pesos</th>
               <th class="text-right">Tasa media</th>
-              <th class="text-right">Tope (+55 %)</th>
-              <th class="text-right">Tope en mora (+80 %)</th>
+              <th class="text-right">Tope (+55&nbsp;%)</th>
+              <th class="text-right">Tope en mora (+80&nbsp;%)</th>
             </tr>
           </thead>
           <tbody>
@@ -85,9 +89,8 @@
         Son las filas de consumo a familias sin autorización de descuento. Para el detalle por
         emisor y una calculadora de cuánto sale un adelanto,
         <NuxtLink :to="localePath('/adelanto-de-efectivo-tarjeta-de-credito')" class="cu-link">
-          mirá el adelanto de efectivo
-        </NuxtLink>
-        .
+          mirá el adelanto de efectivo</NuxtLink
+        >.
       </p>
     </VCard>
 
@@ -102,7 +105,7 @@
           <VIcon icon="mdi-calculator-variant-outline" color="primary" size="small" />
         </template>
         <VListItemTitle class="font-weight-medium text-wrap">{{ r.titulo }}</VListItemTitle>
-        <VListItemSubtitle class="text-wrap text-body-2">
+        <VListItemSubtitle class="d-block text-wrap text-body-2">
           {{ r.texto }}
           <span class="text-caption text-medium-emphasis d-block">{{ r.articulo }}</span>
         </VListItemSubtitle>
@@ -118,7 +121,11 @@
               {{ c.titulo }}
             </td>
             <td data-label="Qué dice" class="text-body-2">{{ c.texto }}</td>
-            <td data-label="Norma" class="text-caption text-medium-emphasis text-right">
+            <td
+              data-label="Norma"
+              class="text-caption text-medium-emphasis text-right"
+              style="min-width: 150px"
+            >
               {{ c.articulo }}
             </td>
           </tr>
@@ -207,7 +214,7 @@ const { data: caps } = await useFetch('/api/bcu-rates', {
   transform: (res: any) => {
     if (!res?.rows?.length) return null
     const pct = (n: number) =>
-      `${(n * 100).toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`
+      `${(n * 100).toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00A0%`
     const pick = (bracket: string) =>
       res.rows.find((r: any) => r.bracket === bracket && r.cortoPlazo && r.currency === 'UYU')
     const rows = [

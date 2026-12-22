@@ -451,7 +451,7 @@ export const RECONEXION: readonly HechoAntel[] = Object.freeze([
   {
     pregunta: 'No hay cargo de reconexión',
     respuesta:
-      'Los tres tarifarios 2026 (fija, móvil y datos) no listan ningún concepto de rehabilitación, reconexión ni desbloqueo. Lo que sí listan, para que se vea que se leyeron: chip $65, envío de factura en papel $80, reubicación de la ONT $900 o $3.464. Lo único que paga la mora es la multa y el recargo.',
+      'Los tres tarifarios 2026 (fija, móvil y datos) no listan ningún concepto de rehabilitación, reconexión ni desbloqueo. Lo que sí listan, para que se vea que se leyeron: chip $\u00A065, envío de factura en papel $\u00A080, reubicación de la ONT $\u00A0900 o $\u00A03.464. Lo único que paga la mora es la multa y el recargo.',
     fuente: 'Tarifarios 2026 de fija, móvil y datos, enlazados desde el comunicado del 23/12/2025',
     fuenteIds: ['tarifarios-2026', 'tarifario-datos', 'boletin-fija'],
   },
@@ -493,14 +493,14 @@ export const PLAZOS_CONTRATO: readonly PlazoContratoAntel[] = Object.freeze([
     id: 'fibra-basico',
     plan: 'Fibra Básico (400/30 Mbps, 500 GB)',
     plazo: '2 años',
-    precio: '$1.650 por mes',
+    precio: '$\u00A01.650 por mes',
     fuenteIds: ['tienda-fibra-basico', 'tarifario-datos'],
   },
   {
     id: 'fibra-plus',
     plan: 'Fibra Plus (550/40 Mbps, 650 GB)',
     plazo: '2 años',
-    precio: '$2.138 por mes',
+    precio: '$\u00A02.138 por mes',
     fuenteIds: ['tarifario-datos'],
   },
   {
@@ -560,7 +560,7 @@ export const CONTRATO: readonly HechoAntel[] = Object.freeze([
   {
     pregunta: 'Los dos cargos por cambiar de plan que sí están publicados',
     respuesta:
-      'El tarifario Datos 2026 lista "Cambio de producto" a $778, que aplica "para cambios hacia planes de menor valor desde contratos vigentes habiendo sido alcanzados por las promociones de renovación", y "Cambio de producto Renovación" a $5.500. La regla exacta de ese segundo cargo no se puede leer: remite a una nota (***) que el PDF no imprime. El monto está publicado; la condición, no.',
+      'El tarifario Datos 2026 lista "Cambio de producto" a $\u00A0778, que aplica "para cambios hacia planes de menor valor desde contratos vigentes habiendo sido alcanzados por las promociones de renovación", y "Cambio de producto Renovación" a $\u00A05.500. La regla exacta de ese segundo cargo no se puede leer: remite a una nota (***) que el PDF no imprime. El monto está publicado; la condición, no.',
     fuente: 'Precios generales Datos 2026, "Otras tarifas"',
     fuenteIds: ['tarifario-datos'],
   },
@@ -586,7 +586,7 @@ export const RESCISION: readonly HechoAntel[] = Object.freeze([
   {
     pregunta: 'Internet: más la conexión que no pagaste al contratar',
     respuesta:
-      'Si elegiste no abonar los gastos de conexión al contratar, se pagan en la rescisión, sin importar cuánto tiempo pasó. El tarifario Datos 2026 los pone en $1.556 (conexión de servicio de datos), $0 si contrataste por canales digitales y $778 si ya tenías teléfono fijo y pediste datos en la misma tecnología.',
+      'Si elegiste no abonar los gastos de conexión al contratar, se pagan en la rescisión, sin importar cuánto tiempo pasó. El tarifario Datos 2026 los pone en $\u00A01.556 (conexión de servicio de datos), $\u00A00 si contrataste por canales digitales y $\u00A0778 si ya tenías teléfono fijo y pediste datos en la misma tecnología.',
     fuente: 'Condiciones de internet, cláusula 11.2; Precios generales Datos 2026',
     fuenteIds: ['cond-internet', 'tarifario-datos'],
   },
@@ -786,6 +786,6 @@ export const ANTEL_DEUDA_FAQ: readonly FaqEntryAntel[] = Object.freeze([
     id: 'baja-anticipada',
     question: '¿Cuánto cuesta dar de baja Antel antes de que termine el plazo?',
     answer:
-      'En internet, la totalidad de las mensualidades que resten hasta el fin del plazo (cláusula 11.1), más los gastos de conexión si no los pagaste al contratar ($1.556 en el tarifario Datos 2026, $0 si contrataste en línea). En móvil, los meses restantes multiplicados por la tarifa mensual con todos los conceptos fijos (apartado X), más la parte no amortizada del descuento del equipo si fue bonificado (apartado XI). La baja de internet es presencial en un Centro Comercial devolviendo el módem, con 30 días corridos para entregarlo o se cobra el 100 % del precio de reposición.',
+      'En internet, la totalidad de las mensualidades que resten hasta el fin del plazo (cláusula 11.1), más los gastos de conexión si no los pagaste al contratar ($\u00A01.556 en el tarifario Datos 2026, $\u00A00 si contrataste en línea). En móvil, los meses restantes multiplicados por la tarifa mensual con todos los conceptos fijos (apartado X), más la parte no amortizada del descuento del equipo si fue bonificado (apartado XI). La baja de internet es presencial en un Centro Comercial devolviendo el módem, con 30 días corridos para entregarlo o se cobra el 100 % del precio de reposición.',
   },
 ])

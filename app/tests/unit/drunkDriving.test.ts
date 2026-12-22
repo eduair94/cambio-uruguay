@@ -71,7 +71,7 @@ describe('el catálogo de la multa por alcohol al volante', () => {
     const rule = DRUNK_DRIVING_RULES.find(r => r.id === 'sin-descuento')!
     expect(DRUNK_DRIVING_SOURCES[rule.sourceIndex]!.url).toMatch(/decretos\/295-2026$/)
     for (const text of [rule.detail, DRUNK_DRIVING_FAQS[0]!.a]) {
-      expect(text).toMatch(/50 %/)
+      expect(text).toMatch(/50\u00A0%/)
       expect(text).not.toMatch(/30 días/)
     }
   })

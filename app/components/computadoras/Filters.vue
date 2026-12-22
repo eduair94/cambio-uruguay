@@ -26,7 +26,7 @@
       v-model="draft.tipo"
       :items="tipoItems"
       label="Qué buscás"
-      placeholder="Computadoras (todas)"
+      placeholder="Todas"
       data-testid="filtro-tipo"
     />
     <DirectoryManySelect
@@ -90,7 +90,7 @@
       v-model="draft.gpu"
       :items="gpuItems"
       label="Placa de video"
-      placeholder="Cualquiera (ej.: RTX 5050)"
+      placeholder="Ej.: RTX 5050"
       search
       data-testid="filtro-placa"
     />

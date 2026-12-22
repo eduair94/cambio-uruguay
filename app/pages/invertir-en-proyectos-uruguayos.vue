@@ -21,7 +21,7 @@
             <VIcon size="32" color="primary">mdi-sprout-outline</VIcon>
           </VAvatar>
           <div>
-            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
+            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
               Invertir en proyectos uruguayos: crowdfunding, deuda de empresas, fideicomisos, agro y
               más
             </h1>

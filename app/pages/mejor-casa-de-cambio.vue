@@ -4,7 +4,7 @@
       <VCol cols="12" md="10" lg="9">
         <VCard variant="elevated" class="overflow-hidden mb-5" elevation="8">
           <div class="hero pa-6 on-dark">
-            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
+            <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
               {{ $t('mejorCasa.h1') }}
             </h1>
             <p class="text-body-1 text-grey-lighten-2 mb-3">{{ $t('mejorCasa.subtitle') }}</p>
@@ -42,7 +42,7 @@
           <VTable density="comfortable" class="cu-mobile-cards">
             <thead>
               <tr>
-                <th>#</th>
+                <th class="d-none d-sm-table-cell">#</th>
                 <th>{{ $t('mejorCasa.colCasa') }}</th>
                 <th class="text-end">{{ $t('mejorCasa.colRate') }}</th>
                 <th class="text-end d-none d-sm-table-cell">{{ $t('mejorCasa.colSavings') }}</th>
@@ -50,21 +50,23 @@
             </thead>
             <tbody>
               <tr v-for="(house, i) in ranking.ranked" :key="house.origin">
-                <td data-label="#">{{ i + 1 }}</td>
-                <td data-label="">
+                <td class="d-none d-sm-table-cell">{{ i + 1 }}</td>
+                <td data-label="" class="font-weight-medium">
+                  <!-- On a phone the row is a card: the position goes with the name that heads it. -->
+                  <span class="d-sm-none">{{ i + 1 }}. </span>
                   <NuxtLink :to="localePath(`/casa/${house.origin}`)" class="casa-link">
                     {{ house.name }}
                   </NuxtLink>
                 </td>
                 <td class="text-end font-weight-medium" :data-label="$t('mejorCasa.colRate')">
-                  ${{ formatRate(house.rate) }}
+                  $&nbsp;{{ formatRate(house.rate) }}
                 </td>
                 <td
                   class="text-end d-none d-sm-table-cell text-medium-emphasis"
                   :data-label="$t('mejorCasa.colSavings')"
                 >
                   <span v-if="house.savingsVsAvg > 0">
-                    ${{ formatMoney(house.savingsVsAvg) }}
+                    $&nbsp;{{ formatMoney(house.savingsVsAvg) }}
                   </span>
                   <span v-else>—</span>
                 </td>
@@ -72,7 +74,7 @@
             </tbody>
           </VTable>
           <VCardText class="text-caption text-medium-emphasis">
-            {{ $t('mejorCasa.methodology', { amount: REFERENCE_AMOUNT }) }}
+            {{ $t('mejorCasa.methodology', { amount: formatMoney(REFERENCE_AMOUNT) }) }}
           </VCardText>
         </VCard>
 
@@ -80,7 +82,12 @@
           {{ $t('mejorCasa.noData') }}
         </VAlert>
 
-        <FaqBlock v-if="faqItems.length" :items="faqItems" :heading="$t('faq.title')" />
+        <FaqSection
+          v-if="faqItems.length"
+          :items="faqItems"
+          :heading="$t('faq.title')"
+          :ad="false"
+        />
       </VCol>
     </VRow>
   </VContainer>
@@ -88,6 +95,7 @@
 
 <script setup lang="ts">
 import type { ExchangeRate } from '~/types/api'
+import { canonicalCasaName } from '~/utils/branches'
 import { buildFaqItems, HOME_FAQ_IDS, type FaqItem, type FaqLang } from '~/utils/faqAnswers'
 import { rankExchanges } from '~/utils/recommendation'
 import { pickOriginRate, publicRates } from '~/utils/rateSource'
@@ -132,7 +140,7 @@ const rankableRows = computed(() => {
         code: row.code,
         buy: row.buy,
         sell: row.sell,
-        name: (row as { localData?: { name?: string } }).localData?.name ?? origin,
+        name: canonicalCasaName(origin, (row as { localData?: { name?: string } }).localData?.name),
         // The backend's mark (utils/marketOutlier.ts): without it a frozen board heads the ranking.
         ...(row.frozen === true ? { frozen: true } : {}),
       },
@@ -219,7 +227,7 @@ useSeoMeta({
   twitterCard: 'summary_large_image',
 })
 
-// BreadcrumbList + ItemList only. FaqBlock already emits the FAQPage JSON-LD;
+// BreadcrumbList + ItemList only. FaqSection already emits the FAQPage JSON-LD;
 // a second one on the same page would compete with it.
 useHead(() => ({
   link: [{ key: 'i18n-can', hid: 'i18n-can', rel: 'canonical', href: canonical }],

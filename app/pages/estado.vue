@@ -165,6 +165,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { ScraperHealth, ScraperStatus } from '~/server/api/scraper-health.get'
+import { formatNumber } from '~/utils/format'
 
 const { t, locale } = useI18n()
 
@@ -255,7 +256,7 @@ function fmt(n: number | null | undefined): string {
   }).format(n)
 }
 function ms(n: number): string {
-  return n >= 1000 ? `${(n / 1000).toFixed(1)} s` : `${n} ms`
+  return n >= 1000 ? `${formatNumber(n / 1000, 1)}\u00A0s` : `${n} ms`
 }
 
 useSeoMeta({

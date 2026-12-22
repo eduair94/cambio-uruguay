@@ -6,11 +6,11 @@
         Multa por no votar en Uruguay: cuánto es y qué trámites te traba
       </h1>
       <p class="lead mb-6">
-        El artículo 8 de la <strong>Ley 16.017</strong> la fija en <strong>1 UR</strong> la primera
-        elección en la que no votás y <strong>3 UR</strong> por cada una de las siguientes, y el
-        artículo 12 la <strong>duplica</strong> si sos funcionario público o profesional con título
-        de la Universidad de la República. La Corte Electoral publica el monto en pesos elección por
-        elección: en las <strong>Nacionales de 2024</strong> fue de
+        El artículo 8 de la <strong>Ley 16.017</strong> la fija en <strong>1&nbsp;UR</strong> la
+        primera elección en la que no votás y <strong>3&nbsp;UR</strong> por cada una de las
+        siguientes, y el artículo 12 la <strong>duplica</strong> si sos funcionario público o
+        profesional con título de la Universidad de la República. La Corte Electoral publica el
+        monto en pesos elección por elección: en las <strong>Nacionales de 2024</strong> fue de
         <strong>{{ pesos(nacionales2024!.pesos) }}</strong> y en las
         <strong>Departamentales de 2025</strong>, de
         <strong>{{ pesos(departamentales2025!.pesos) }}</strong
@@ -59,9 +59,9 @@
         <tbody>
           <tr v-for="tier in VOTING_FINE_TIERS" :key="tier.key">
             <td data-label="">{{ tier.label }}</td>
-            <td data-label="Multa" class="text-right font-weight-medium">{{ tier.ur }} UR</td>
+            <td data-label="Multa" class="text-right font-weight-medium">{{ tier.ur }}&nbsp;UR</td>
             <td data-label="Duplicada" class="text-right font-weight-medium">
-              {{ tier.urDuplicada }} UR
+              {{ tier.urDuplicada }}&nbsp;UR
             </td>
           </tr>
         </tbody>
@@ -77,8 +77,8 @@
       <h2 class="text-h5 font-weight-bold mb-2">Lo que la Corte Electoral publicó en pesos</h2>
       <p class="section-intro text-medium-emphasis mb-5">
         Un monto por elección, el de la <strong>primera</strong> omisión y su duplicado. El de las
-        omisiones siguientes —3 UR, o 6 UR duplicado— la Corte Electoral no lo publica en pesos, así
-        que acá tampoco: lo tiene que decir la Junta Electoral al liquidarlo.
+        omisiones siguientes —3&nbsp;UR, o 6&nbsp;UR duplicado— la Corte Electoral no lo publica en
+        pesos, así que acá tampoco: lo tiene que decir la Junta Electoral al liquidarlo.
       </p>
 
       <VRow dense>
@@ -94,7 +94,9 @@
             </div>
             <ul v-if="fila.extras" class="extras-list">
               <li v-for="extra in fila.extras" :key="extra.label">
-                {{ extra.label }}: <strong>{{ pesos(extra.pesos) }}</strong> ({{ extra.ur }} UR)
+                {{ extra.label }}: <strong>{{ pesos(extra.pesos) }}</strong> ({{
+                  extra.ur
+                }}&nbsp;UR)
               </li>
             </ul>
             <a
@@ -155,11 +157,11 @@
           <VIcon icon="mdi-file-clock-outline" color="primary" class="mr-3 mt-1" />
           <div>
             <div class="text-overline mb-2">
-              El escrito que entró sin credencial: {{ VOTING_FILING_GRACE_DAYS }} días
+              El escrito que entró sin credencial: {{ VOTING_FILING_GRACE_DAYS }}&nbsp;días
             </div>
             <p class="callout-text mb-0">
               El artículo 9 admite el escrito presentado sin la credencial si la constancia llega
-              dentro de los <strong>{{ VOTING_FILING_GRACE_DAYS }} días</strong>. Pasados, el
+              dentro de los <strong>{{ VOTING_FILING_GRACE_DAYS }}&nbsp;días</strong>. Pasados, el
               escrito «se tendrá por no presentado» y lo actuado después se anula. Si cayó ante el
               Poder Judicial o el Tribunal de lo Contencioso Administrativo, contra esa resolución
               sólo cabe el recurso de reposición. O sea que el plazo no es un trámite: es la

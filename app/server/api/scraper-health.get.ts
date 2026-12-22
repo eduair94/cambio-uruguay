@@ -26,6 +26,8 @@
 //
 // Everything is read-only against the public API and cached briefly.
 
+import { offMarketSide } from '../../utils/marketOutlier'
+
 interface RateRow {
   origin: string
   code: string
@@ -293,11 +295,23 @@ async function buildHealth(nowMs: number): Promise<ScraperHealth> {
   const liveUsd = scrapers.filter(
     s => (s.status === 'live' || s.status === 'frozen') && s.origin !== 'bcu'
   )
-  const bestUsdBuy = liveUsd
-    .filter(s => s.usdSell)
+  // The range above keeps every published price; «best» follows the rule every page crowns with, so a
+  // board frozen for months does not head this list while the home page refuses to put it first.
+  const board = liveUsd.map(s => ({
+    s,
+    buy: s.usdBuy,
+    sell: s.usdSell,
+    frozen: s.status === 'frozen',
+  }))
+  const offSell = offMarketSide(board, 'USD', 'sell')
+  const offBuy = offMarketSide(board, 'USD', 'buy')
+  const bestUsdBuy = board
+    .filter(q => q.sell && !offSell(q))
+    .map(q => q.s)
     .sort((a, b) => (a.usdSell as number) - (b.usdSell as number))[0]
-  const bestUsdSell = liveUsd
-    .filter(s => s.usdBuy)
+  const bestUsdSell = board
+    .filter(q => q.buy && !offBuy(q))
+    .map(q => q.s)
     .sort((a, b) => (b.usdBuy as number) - (a.usdBuy as number))[0]
 
   const durations = scrapers.filter(s => s.durationMs != null).map(s => s.durationMs as number)

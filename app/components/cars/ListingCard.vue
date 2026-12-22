@@ -222,7 +222,7 @@ const facts = computed(() =>
     props.car.fuel && CAR_FUEL_LABELS[props.car.fuel],
   ]
     .filter(Boolean)
-    .join(' · ')
+    .join('\u00A0· ')
 )
 const place = computed(() =>
   [
@@ -231,7 +231,7 @@ const place = computed(() =>
     props.car.sellerType && CAR_SELLER_LABELS[props.car.sellerType],
   ]
     .filter(Boolean)
-    .join(' · ')
+    .join('\u00A0· ')
 )
 </script>
 
@@ -320,9 +320,9 @@ const place = computed(() =>
 }
 .car-card__safety-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
-  white-space: nowrap;
+  gap: 0 4px;
 }
 .car-card__safety-source {
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));

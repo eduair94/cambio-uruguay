@@ -109,14 +109,13 @@
   margin: 4px 0 0;
 }
 
-/* One line of facts (place, source, km…): one line in the row, wrapping in the card. */
+/* A line of facts (place, source, km…). It wraps: cut to one line on a phone it lost its end, which
+   is the fuel or whether an owner or a dealer sells it. */
 .cu-listing-card__meta {
   font-size: 0.8rem;
   margin: 0;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
 }
 
 /*
@@ -207,7 +206,6 @@
   }
   .cu-listing-card__meta {
     font-size: 0.875rem;
-    white-space: normal;
   }
   .cu-listing-card__photo--product {
     aspect-ratio: 4 / 3;

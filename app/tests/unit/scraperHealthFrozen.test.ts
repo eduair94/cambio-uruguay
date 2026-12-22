@@ -178,10 +178,10 @@ describe('/api/scraper-health — estado frozen', () => {
     expect(res.scrapers.every((s: any) => s.frozenDays === null)).toBe(true)
   })
 
-  it('el precio publicado sigue siendo el publicado: una congelada no se saca del rango ni del mejor precio', async () => {
-    // Este es el caso real y el que da sentido a toda la guarda. Si la sacáramos del cálculo, esta
-    // página mostraría "el más barato es BROU 41,45" mientras la portada muestra Baluma 39,55, y el
-    // tablero de salud diría que no pasa nada.
+  it('el precio publicado sigue siendo el publicado: una congelada sigue en el rango pero no corona', async () => {
+    // El rango dice lo publicado, con la congelada adentro. «Mejor para comprar» sigue la regla con la
+    // que corona la portada desde el 2026-11-11 (utils/marketOutlier.ts): hasta el 2026-12-22 esta
+    // página recomendaba comprar a 39,55 en una pizarra quieta que la portada ya no ponía primera.
     setup({
       rates: [
         usd('brou', 39.05, 41.45),
@@ -194,6 +194,6 @@ describe('/api/scraper-health — estado frozen', () => {
     })
     const res: any = await handler({} as any)
     expect(res.insights.usdSellRange.minOrigin).toBe('baluma_cambio')
-    expect(res.insights.bestUsdBuy.origin).toBe('baluma_cambio')
+    expect(res.insights.bestUsdBuy.origin).toBe('brou')
   })
 })

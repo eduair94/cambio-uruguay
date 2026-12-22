@@ -594,8 +594,8 @@ export const OTHER_LENDERS: readonly OtherLender[] = Object.freeze([
     name: 'Verde',
     product: 'Crédito «a sola firma, para asalariados, jubilados y pensionistas»',
     conditions: [
-      'Su ejemplo publicado: $ 80.000 en 18 cuotas de $ 6.150, a una TEA del 27 %.',
-      'Precio total financiado: $ 110.707 con IVA, con una cuota social de $ 330 y cobertura de seguro incluidas.',
+      'Su ejemplo publicado: $\u00A080.000 en 18 cuotas de $\u00A06.150, a una TEA del 27 %.',
+      'Precio total financiado: $\u00A0110.707 con IVA, con una cuota social de $\u00A0330 y cobertura de seguro incluidas.',
       'No dice si cobra por retención sobre la pasividad.',
     ],
     rate: 'TEA 27 % en su ejemplo (mora 41 %)',
@@ -680,7 +680,7 @@ export const RETIREE_EVENTS: readonly RetireeEvent[] = Object.freeze([
     when: 'Por eBROU desde el 9 de noviembre de 2026; en sucursales, por dígito, en dos rondas',
     from: '2026-11-09',
     detail:
-      'Por eBROU desde el 9/11. Por WhatsApp (2 1996 000), del 16/11 al 22/12, si cobrás menos de $ 30.000 nominales. En sucursales, dos dígitos verificadores de la cédula por día y en dos rondas: si cobrás la pasividad en el BROU, del 16 al 20 de noviembre y del 9 al 15 de diciembre; si no, del 24 al 30 de noviembre y del 16 al 22 de diciembre. Desde el 23/12, todos los pasivos. Para renovar no exige un porcentaje mínimo de cuotas pagas. La página de la campaña no publica la tasa ni el monto máximo (leída el 20 de noviembre de 2026).',
+      'Por eBROU desde el 9/11. Por WhatsApp (2 1996 000), del 16/11 al 22/12, si cobrás menos de $\u00A030.000 nominales. En sucursales, dos dígitos verificadores de la cédula por día y en dos rondas: si cobrás la pasividad en el BROU, del 16 al 20 de noviembre y del 9 al 15 de diciembre; si no, del 24 al 30 de noviembre y del 16 al 22 de diciembre. Desde el 23/12, todos los pasivos. Para renovar no exige un porcentaje mínimo de cuotas pagas. La página de la campaña no publica la tasa ni el monto máximo (leída el 20 de noviembre de 2026).',
     sourceId: 'brou-pasivos-2026',
   },
 ])
@@ -779,7 +779,7 @@ export const RETIREE_MISTAKES: readonly RetireeNote[] = Object.freeze([
   {
     id: 'total',
     title: 'Mirar la tasa y no lo que devolvés',
-    text: 'Pedí siempre el precio total financiado. En el ejemplo que publica Verde, la TEA es del 27 % y por $ 80.000 se devuelven $ 110.707, porque la cuota incluye IVA, una cuota social y un seguro.',
+    text: 'Pedí siempre el precio total financiado. En el ejemplo que publica Verde, la TEA es del 27 % y por $\u00A080.000 se devuelven $\u00A0110.707, porque la cuota incluye IVA, una cuota social y un seguro.',
     sourceId: 'verde',
   },
   {
@@ -874,19 +874,19 @@ export interface RetireeFaq {
   readonly answer: string
 }
 
-/** `$ 474.500`: pesos redondos, con el punto de miles uruguayo. */
+/** `$ 474.500`: pesos redondos, con el punto de miles uruguayo y sin cortar el signo de la cifra. */
 export const retireePesos = (value: number): string =>
-  `$ ${Math.round(value).toLocaleString('es-UY')}`
+  `$\u00A0${Math.round(value).toLocaleString('es-UY')}`
 
 /** `21,25 %`: coma decimal y el espacio antes del signo, como lo escribe el resto del sitio. */
 export const retireePct = (value: number): string =>
-  `${value.toLocaleString('es-UY', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} %`
+  `${value.toLocaleString('es-UY', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}\u00A0%`
 
 export const RETIREE_FAQ: readonly RetireeFaq[] = Object.freeze([
   {
     id: 'brou-cuando',
     question: '¿Cuándo empiezan los préstamos para jubilados en el BROU?',
-    answer: `La línea con retención para pasivos está abierta todo el año, desde el primer mes de cobro, con tasas vigentes desde el 1 de octubre de 2026. Lo que tiene fecha es la campaña «Préstamos a Pasivos» de fin de año. La de 2026 se pide por eBROU desde el 9 de noviembre; por WhatsApp (2 1996 000), del 16 de noviembre al 22 de diciembre, si cobrás menos de $ 30.000 nominales; y en sucursales por el dígito verificador de la cédula, en dos rondas: si cobrás la pasividad en el BROU, del 16 al 20 de noviembre y del 9 al 15 de diciembre; si no, del 24 al 30 de noviembre y del 16 al 22 de diciembre. Desde el 23 de diciembre, todos los pasivos (página de la campaña, leída el 20 de noviembre de 2026).`,
+    answer: `La línea con retención para pasivos está abierta todo el año, desde el primer mes de cobro, con tasas vigentes desde el 1 de octubre de 2026. Lo que tiene fecha es la campaña «Préstamos a Pasivos» de fin de año. La de 2026 se pide por eBROU desde el 9 de noviembre; por WhatsApp (2 1996 000), del 16 de noviembre al 22 de diciembre, si cobrás menos de $\u00A030.000 nominales; y en sucursales por el dígito verificador de la cédula, en dos rondas: si cobrás la pasividad en el BROU, del 16 al 20 de noviembre y del 9 al 15 de diciembre; si no, del 24 al 30 de noviembre y del 16 al 22 de diciembre. Desde el 23 de diciembre, todos los pasivos (página de la campaña, leída el 20 de noviembre de 2026).`,
   },
   {
     id: 'bps-cuanto',
@@ -933,4 +933,8 @@ export const RETIREE_TITLE = 'Préstamos para jubilados: ¿BPS o BROU?'
  * La descripción, con las tres cifras que contestan la consulta: cuánto presta el BPS, a qué tasa,
  * y cuándo es la campaña del BROU. Se mide contra los 155 caracteres en el test.
  */
-export const RETIREE_DESCRIPTION = `El BPS presta hasta ${BPS_MAX_HABERES} pasividades (${retireePesos(BPS_MAX_AMOUNT)}) al ${retireePct(BPS_TEA_MIN)}–${retireePct(BPS_TEA_MAX)}; el BROU, todo el año y con campaña a fin de año. Y cuánto te pueden descontar.`
+export const RETIREE_DESCRIPTION =
+  `El BPS presta hasta ${BPS_MAX_HABERES} pasividades (${retireePesos(BPS_MAX_AMOUNT)}) al ${retireePct(BPS_TEA_MIN)}–${retireePct(BPS_TEA_MAX)}; el BROU, todo el año y con campaña a fin de año. Y cuánto te pueden descontar.`.replace(
+    /\u00A0/g,
+    ' '
+  )

@@ -115,6 +115,11 @@ function entries(xml: string): string[] {
   return out;
 }
 
+/** «**así**» as the word it is: the feeds carry the marks and nothing renders them. */
+export function withoutEmphasis(text: string): string {
+  return text.replace(/\*\*(\S(?:.*?\S)?)\*\*/g, "$1");
+}
+
 /**
  * The description as the page shows it: the first paragraph only.
  *
@@ -123,7 +128,7 @@ function entries(xml: string): string[] {
  * VideoObject `description` need. Truncated on a word boundary, never mid-word.
  */
 export function firstParagraph(description: string, max = 320): string {
-  const first = (description.split(/\n\s*\n/)[0] ?? "")
+  const first = (withoutEmphasis(description).split(/\n\s*\n/)[0] ?? "")
     .split("\n")
     // Drop the chapter index and the bare link lines: they are navigation, not a description.
     .filter(line => !/^\s*(?:\d{1,2}:\d{2}|#|https?:\/\/)/.test(line))

@@ -209,8 +209,8 @@
 
     <!-- BCU categories -->
     <VCard variant="flat" class="section-card pa-5 pa-sm-6 mb-6">
-      <h2 class="text-h6 font-weight-bold mb-1">
-        <VIcon start color="primary">mdi-bank</VIcon>
+      <h2 class="text-h6 font-weight-bold d-flex align-start ga-2 mb-1">
+        <VIcon color="primary" class="mt-1">mdi-bank</VIcon>
         Las 7 categorías del BCU, de mejor a peor
       </h2>
       <p class="text-body-2 text-medium-emphasis mb-3">
@@ -245,8 +245,8 @@
 
     <!-- Rights -->
     <VCard variant="flat" class="section-card pa-5 pa-sm-6 mb-6">
-      <h2 class="text-h6 font-weight-bold mb-3">
-        <VIcon start color="primary">mdi-scale-balance</VIcon>
+      <h2 class="text-h6 font-weight-bold d-flex align-start ga-2 mb-3">
+        <VIcon color="primary" class="mt-1">mdi-scale-balance</VIcon>
         Tus derechos (Ley 18.331)
       </h2>
       <ul class="rights">
@@ -483,11 +483,15 @@
       <div v-if="rate" class="rate-grid">
         <div class="plan-box">
           <div class="text-overline text-medium-emphasis">Tasa efectiva mensual</div>
-          <div class="text-h6 font-weight-bold">{{ rate.monthlyPct }}%</div>
+          <div class="text-h6 font-weight-bold">
+            {{ rate.monthlyPct.toLocaleString('es-UY') }}&nbsp;%
+          </div>
         </div>
         <div class="plan-box plan-box--main">
           <div class="text-overline">Tasa efectiva anual (TEA)</div>
-          <div class="text-h4 font-weight-bold">{{ rate.annualPct }}%</div>
+          <div class="text-h4 font-weight-bold">
+            {{ rate.annualPct.toLocaleString('es-UY') }}&nbsp;%
+          </div>
           <div class="text-caption">esta es la que importa</div>
         </div>
         <div class="plan-box">
@@ -532,15 +536,20 @@
 
     <!-- Steps -->
     <VCard variant="flat" class="section-card pa-5 pa-sm-6 mb-6">
-      <h2 class="text-h6 font-weight-bold mb-3">
-        <VIcon start color="primary">mdi-format-list-numbered</VIcon>
+      <h2 class="text-h6 font-weight-bold d-flex align-start ga-2 mb-3">
+        <VIcon color="primary" class="mt-1">mdi-format-list-numbered</VIcon>
         Cómo salir, en concreto
       </h2>
       <p class="mb-3">
         El paso a paso para negociar una quita, la comparativa honesta de servicios como ChauDeudas
         y MiDeuda, y cómo reconstruir tu historial están en una guía aparte.
       </p>
-      <VBtn :to="localePath('/saldar-deudas-uruguay')" color="primary" variant="flat">
+      <VBtn
+        :to="localePath('/saldar-deudas-uruguay')"
+        color="primary"
+        variant="flat"
+        class="cu-cta-btn"
+      >
         Ver la guía para saldar deudas
         <VIcon end icon="mdi-arrow-right" />
       </VBtn>
@@ -875,6 +884,16 @@ useHead(() => ({
   padding: 8px 0;
   border-bottom: 1px dashed rgba(var(--v-border-color), 0.16);
   font-size: 0.86rem;
+}
+/* In a phone the month and the interest go under the name: side by side they ran past the card. */
+@media (max-width: 599.98px) {
+  .order-row {
+    grid-template-columns: 28px 1fr auto;
+    row-gap: 2px;
+  }
+  .order-int {
+    grid-column: 2 / -1;
+  }
 }
 .order-row:last-child {
   border-bottom: none;

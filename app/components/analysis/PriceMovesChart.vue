@@ -43,6 +43,7 @@ import { format, parseISO } from 'date-fns'
 import { Line } from 'vue-chartjs'
 import { nearestMarkedIndex } from '~/utils/chartMoveMarkers'
 import { chartZoomMessages } from '~/utils/chartZoomMessages'
+import { dateLocale } from '~/utils/format'
 
 // Register only the pieces this single-line chart needs (mirrors the
 // historico page's local `ChartJS.register(...)` rather than a global plugin,
@@ -77,7 +78,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ select: [date: string] }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { t: tz } = useI18n({ useScope: 'local', messages: chartZoomMessages })
 
 const { chartRef, zoomed, zoomOptions, reset } = useChartZoom({ minRange: 14 })
@@ -93,6 +94,12 @@ const DOWN_COLOR = '#ea3943'
 const AXIS_COLOR = 'rgba(148, 163, 184, 0.85)'
 const TOOLTIP_BG = 'rgba(15, 23, 42, 0.94)'
 const AXIS_FONT = { family: 'Roboto, sans-serif' }
+
+const twoDecimals = (value: number) =>
+  value.toLocaleString(dateLocale(locale.value), {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })
 
 const hasData = computed(() => props.base.length > 0)
 
@@ -118,7 +125,7 @@ const markerColor = (direction: MovePoint['direction']) =>
   direction === 'up' ? UP_COLOR : direction === 'down' ? DOWN_COLOR : LINE_COLOR
 
 const chartData = computed(() => ({
-  labels: props.base.map(p => format(parseISO(p.date), 'dd/MM')),
+  labels: props.base.map(p => format(parseISO(p.date), 'dd/MM/yy')),
   datasets: [
     {
       data: props.base.map(p => p.value),
@@ -171,11 +178,11 @@ const options = computed(() => ({
         },
         label: (item: any) => {
           const point = props.base[item.dataIndex]
-          const value = typeof item.parsed?.y === 'number' ? item.parsed.y.toFixed(2) : '-'
+          const value = typeof item.parsed?.y === 'number' ? twoDecimals(item.parsed.y) : '-'
           const move = point ? moveByDate.value.get(point.date) : undefined
           if (!move) return value
           const arrow = move.direction === 'up' ? '▲' : move.direction === 'down' ? '▼' : '·'
-          const pct = `${move.pctChange >= 0 ? '+' : ''}${move.pctChange.toFixed(2)}%`
+          const pct = `${move.pctChange >= 0 ? '+' : ''}${twoDecimals(move.pctChange)}\u00A0%`
           return `${value}  ${arrow} ${pct}`
         },
       },
@@ -184,7 +191,15 @@ const options = computed(() => ({
   scales: {
     x: {
       grid: { display: false },
-      ticks: { color: AXIS_COLOR, maxTicksLimit: 8, font: AXIS_FONT },
+      // The series spans years: each label carries its year, and the padding drops ticks on a phone
+      // before they touch.
+      ticks: {
+        color: AXIS_COLOR,
+        maxTicksLimit: 8,
+        maxRotation: 0,
+        autoSkipPadding: 14,
+        font: AXIS_FONT,
+      },
     },
     y: {
       grid: { display: false },

@@ -90,12 +90,13 @@ export async function readChannel(handle: string, fetchImpl: typeof fetch = fetc
 /** Primera frase de la leyenda, sin emojis: el título que se muestra. Nunca más de 110 caracteres. */
 export function titleFromCaption(caption: string): string {
   const clean = (value: string): string =>
-    value.replace(/[\u{1F1E6}-\u{1F1FF}\u{FE0F}\u{200D}]/gu, " ").replace(/#\S+/g, " ").replace(/\s+/g, " ").trim();
+    value.replace(/[\u{1F1E6}-\u{1F1FF}\u{FE0F}\u{200D}]/gu, " ").replace(/#\S+/g, " ").replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
   // Un emoji corta: el canal lo usa como punto ("… | PARTE 8 💀 Hoy sufrimos…").
   const chunks = String(caption || "").split(/\p{Extended_Pictographic}+/u).map(clean).filter(chunk => chunk.length >= 8);
   const flat = chunks[0] ?? clean(String(caption || "").replace(/\p{Extended_Pictographic}+/gu, " "));
   // El segmento se titula hasta "PARTE N"; si no, hasta el primer punto.
   const part = /^(.{8,}?\bparte\s+\d+)/i.exec(flat);
   const cut = part ? part[1]! : (/^(.{8,}?[.!?])(\s|$)/.exec(flat)?.[1] ?? flat);
-  return cut.length > 110 ? `${cut.slice(0, 107).trimEnd()}…` : cut;
+  // En el último espacio, no a mitad de palabra; una "palabra" sin espacios se corta donde llega.
+  return cut.length > 110 ? `${cut.slice(0, 108).replace(/\s+\S*$/, "").slice(0, 107).trimEnd()}…` : cut;
 }

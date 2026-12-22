@@ -126,9 +126,9 @@
             <div v-for="route in routes" :key="route.title" class="teen-route cu-panel mb-3">
               <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ route.title }}</h3>
               <p class="text-body-2 teen-prose mb-2">{{ route.body }}</p>
-              <p class="text-caption teen-requires mb-0">
-                <VIcon size="x-small" class="me-1">mdi-check-circle-outline</VIcon>
-                Requiere: {{ route.requires }}
+              <p class="text-caption teen-requires d-flex align-start ga-1 mb-0">
+                <VIcon size="x-small" class="mt-1">mdi-check-circle-outline</VIcon>
+                <span>Requiere: {{ route.requires }}</span>
               </p>
             </div>
           </section>

@@ -596,7 +596,7 @@ export function quarterLabel(q: string): string {
 }
 
 export function fmtPct(v: number | null | undefined): string {
-  return v == null || !Number.isFinite(v) ? '—' : `${Math.round(v * 100)} %`
+  return v == null || !Number.isFinite(v) ? '—' : `${Math.round(v * 100)}\u00A0%`
 }
 
 export function fmtInt(v: number | null | undefined): string {

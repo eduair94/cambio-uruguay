@@ -733,7 +733,7 @@ export const MOTO_ROW_PROJECTION = Object.freeze({ _id: 0, __v: 0, createdAt: 0,
  * en dos líneas — misma convención que `movilidadMoney`. */
 export function motoMoney(value: number, currency: MotoPublicCurrency = 'UYU'): string {
   const amount = Math.round(value).toLocaleString('es-UY')
-  return currency === 'USD' ? `USD\u00A0${amount}` : `$\u00A0${amount}`
+  return currency === 'USD' ? `US$\u00A0${amount}` : `$\u00A0${amount}`
 }
 
 export function motoUsd(value: number): string {

@@ -17,16 +17,16 @@ describe('salario real: textos', () => {
     expect(periodLabel('2026-09')).toBe('setiembre de 2026')
     expect(periodShort('2026-01')).toBe('ene. 2026')
     expect(periodLabel('basura')).toBe('')
-    expect(pct(1.25)).toBe('1,25 %')
-    expect(pct(-0.43, true)).toBe('−0,43 %')
-    expect(pct(6.16, true)).toBe('+6,16 %')
+    expect(pct(1.25)).toBe('1,25\u00A0%')
+    expect(pct(-0.43, true)).toBe('−0,43\u00A0%')
+    expect(pct(6.16, true)).toBe('+6,16\u00A0%')
     expect(pct(null)).toBe('—')
   })
 
   it('el titular y el FAQ usan las cifras oficiales del mismo período', () => {
     const up = verdict(S)
     expect(up).toBe(
-      'Sí: en los doce meses a octubre de 2026, los sueldos subieron 5,94 % y los precios 4,87 %, así que el salario real creció 1,02 %.'
+      'Sí: en los doce meses a octubre de 2026, los sueldos subieron 5,94\u00A0% y los precios 4,87\u00A0%, así que el salario real creció 1,02\u00A0%.'
     )
     expect(buildSalarioRealFaq(S).find(f => f.id === 'salario-real-ultimo-anio')?.answer).toBe(up)
     expect(S.sources.some(source => source.url.includes('IPC%20gral'))).toBe(true)
@@ -48,7 +48,7 @@ describe('salario real: textos', () => {
       ipcYoy: 4.57,
     })
     expect(down.startsWith('No:')).toBe(true)
-    expect(down).toContain('cayó 1,5 %')
+    expect(down).toContain('cayó 1,5\u00A0%')
     expect(verdict({ ...S, general: { index: 140, yoy: null } })).toBe('')
   })
 
@@ -56,7 +56,7 @@ describe('salario real: textos', () => {
     expect(
       sectorLine({ ...S, privado: { index: 1, yoy: 1.56 }, publico: { index: 1, yoy: -0.2 } })
     ).toBe(
-      'En términos reales, el salario privado subió 1,56 % y el público bajó 0,2 % en el mismo año.'
+      'En términos reales, el salario privado subió 1,56\u00A0% y el público bajó 0,2\u00A0% en el mismo año.'
     )
   })
 

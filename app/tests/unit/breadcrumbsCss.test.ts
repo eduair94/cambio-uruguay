@@ -17,8 +17,8 @@ import { describe, expect, it } from 'vitest'
 // max-content), y nowrap sólo agregaría el caso malo: una miga más ancha que la fila (un título de
 // guía o de modelo a 320 px) no podría partirse y empujaría la página de costado. En cambio cada
 // miga se topa en el ancho de la fila y, recién ahí, parte el texto (el patrón que ya usaba la
-// ficha de alquiler). Tampoco toca padding ni margin: el aire de la miga es del layout
-// (layoutTop.test.ts).
+// ficha de alquiler). Tampoco toca el aire de arriba y abajo: es del layout (layoutTop.test.ts). Lo
+// que sí toca es el relleno inicial de la primera miga, que la corría 4 px del título.
 
 const CSS = readFileSync(join(__dirname, '..', '..', 'assets', 'css', 'legacy-vuetify.css'), 'utf8')
 const SOURCE = CSS.replace(/\/\*[\s\S]*?\*\//g, '')
@@ -89,11 +89,15 @@ describe('migas (VBreadcrumbs) en legacy-vuetify.css', () => {
     expect(d['align-items']).toBe('center')
   })
 
-  it('no toca el aire de la miga, que es del layout', () => {
+  it('la primera miga empieza en el borde del contenido, como el título de abajo', () => {
+    expect(declarations('.v-breadcrumbs-item:first-child')).toEqual({ 'padding-inline-start': '0' })
+  })
+
+  it('no toca el aire de arriba y abajo de la miga, que es del layout', () => {
     expect(breadcrumbRules.length).toBeGreaterThanOrEqual(4)
     for (const rule of breadcrumbRules) {
       expect(rule.body, rule.selectors.join(', ')).not.toMatch(
-        /(^|[;\s])(padding|margin)[\w-]*\s*:/
+        /(^|[;\s])(padding|margin)(?!-inline)[\w-]*\s*:/
       )
     }
   })

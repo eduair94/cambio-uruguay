@@ -10,7 +10,7 @@
                 <v-icon size="32" color="primary">mdi-finance</v-icon>
               </v-avatar>
               <div>
-                <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
+                <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
                   Valor de la {{ indicator.name }} ({{ indicator.abbr }})
                   {{ staticYear ? `${staticYear} en Uruguay` : 'hoy en Uruguay' }}
                 </h1>
@@ -128,7 +128,7 @@
                 <tr v-for="item in equivalences" :key="item.units">
                   <td>{{ formatUnits(item.units) }} {{ indicator.abbr }}</td>
                   <td class="text-right">
-                    {{ item.units === 1 ? formattedValue : formatPesos(item.pesos, 2) }}
+                    {{ item.units === 1 ? formattedValue : formatAmount(item.pesos) }}
                   </td>
                 </tr>
               </tbody>
@@ -444,6 +444,10 @@ const formatPesos = (n: number, decimals: number): string =>
     maximumFractionDigits: decimals,
   })
 
+/** A product of the value, written like the value itself: «$ 13.728» for a BPC of «$ 6.864». */
+const formatAmount = (n: number): string =>
+  formatPesos(n, Number.isInteger(n) ? indicator.value!.decimals : 2)
+
 /**
  * The yearly legal value (BPC) is "the current one" only during the year its decree applies to.
  * Read once per render: SSR and hydration see the same year.
@@ -541,7 +545,7 @@ const pesosInput = computed<number | null>({
   },
 })
 
-const pesosFormatted = computed(() => formatPesos(pesosInput.value ?? 0, 2))
+const pesosFormatted = computed(() => formatAmount(pesosInput.value ?? 0))
 
 const canonicalUrl = computed(
   () => `https://cambio-uruguay.com/indicadores/${indicator.value!.slug}`

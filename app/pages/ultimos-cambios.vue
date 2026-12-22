@@ -14,7 +14,7 @@
                     <span class="changes-hero__pulse" aria-hidden="true" />
                     {{ t('rateChanges.liveNow') }}
                   </div>
-                  <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-1">
+                  <h1 class="text-h5 text-md-h4 font-weight-bold text-white mb-2">
                     {{ t('rateChanges.title') }}
                   </h1>
                   <p class="text-body-1 text-grey-lighten-2 mb-0">
