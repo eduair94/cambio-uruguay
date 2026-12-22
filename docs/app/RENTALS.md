@@ -1,5 +1,47 @@
 # Directorio de alquileres (`/alquileres-uruguay`)
 
+## El registro de los avisos que se van — 22 de diciembre de 2026
+
+Pedido del dueño: cuando una publicación desaparece, asumir que se alquiló y guardarlo para poder
+hacer estadísticas. Hasta ese día no quedaba nada: la poda borra la propiedad a los 21 días de no
+verse (~1.500 por día) y `marketpricelogs` olvida su precio a los 120.
+
+`classes/rentals/departures.ts` guarda **un documento por aviso, sin vencimiento**, en la colección
+privada `rentaldepartures` (APP DB; ninguna API la lee). Lo escribe la corrida completa antes de
+guardar y de podar, a los **10 días** sin ver el aviso, los mismos con que el directorio lo oculta.
+Si el registro falla, esa corrida no poda: nada se borra sin haber quedado anotado.
+
+**«Se alquiló» es un supuesto, y el dato lo dice.** `outcome`:
+
+| valor | qué significa |
+|---|---|
+| `assumed_rented` | se fue de un portal que se está leyendo bien y nadie lo volvió a publicar. Supuesto |
+| `marked_rented` | su propio título ya decía «alquilado» o «reservado». La evidencia más fuerte |
+| `republished` | el mismo anunciante volvió a publicar la misma vivienda (título, dormitorios y barrio iguales; sin nombre de anunciante, también el precio). No se alquiló |
+| `unverified` | su portal falló o trajo menos de la mitad de lo suyo: la ausencia no prueba nada. Se revisa en la corrida siguiente |
+| `returned` | el mismo aviso volvió a verse (`returnedAt`, `returns`). La horaria también lo detecta |
+
+Medido el 22/12/2026 sobre los avisos con 3 o más días sin verse: tienen un gemelo posterior el 31 %
+de los de Mercado Libre, el 40 % de los de El País, el 19 % de los de InfoCasas y el 8 % de los de
+Facebook. Abiertas 25 fichas de cada portal, InfoCasas ya no tenía 21 y Casasweb 24; Mercado Libre
+contestó con su muro de seguridad, así que ahí no se pudo comprobar. Simulado con los datos de
+producción (93.649 propiedades, sin escribir): 7 s, 21.820 bajas, 16.661 supuestas alquiladas,
+5.114 republicadas y 45 marcadas por su título.
+
+Cada documento lleva zona, tipo, dormitorios, superficie, precio, gastos comunes, la serie de
+precios que pidió, garantías, tipo de anunciante y fechas. El nombre sólo si es inmobiliaria; nunca
+el de un particular, ni teléfonos.
+
+Reglas para quien haga estadísticas con esto:
+
+- **`daysListed` no es «días hasta alquilarse»**: es un piso de lo que estuvo publicado, y los avisos
+  anteriores al inicio del seguimiento lo tienen cortado. En autos esa cuenta terminó midiendo el
+  vencimiento de Mercado Libre a los 30 días (`classes/autos/saleSpeed.ts`).
+- Contar sólo `assumed_rented` y `marked_rented`; publicar siempre «supuestos», nunca «alquilados».
+- El precio es el **pedido**, no el del contrato.
+- La historia empieza con lo que se vio por última vez desde el 1/12/2026. Lo anterior ya estaba borrado.
+- La unidad es el aviso: la misma vivienda en dos portales son dos bajas.
+
 ## El mapa a pantalla completa con filtros — 5 de diciembre de 2026
 
 Pedido del dueño: «en el mapa pantalla completa permitir selección de filtros». Medido antes en
@@ -2089,7 +2131,7 @@ BCU ni interbancario): dos harvesters con dos dólares distintos discreparían s
 
 | pm2 | cron (UTC) | qué hace |
 |---|---|---|
-| `currency-rentals` | `52 4 * * *` | barrido diario de las cinco fuentes habilitadas, con cobertura completa o parcial declarada; El País abre una búsqueda por departamento y las pagina enteras; poda histórica de propiedades no vistas en 21 días |
+| `currency-rentals` | `52 4 * * *` | barrido diario de las cinco fuentes habilitadas, con cobertura completa o parcial declarada; El País abre una búsqueda por departamento y las pagina enteras; poda histórica de propiedades no vistas en 21 días, después de anotar las bajas en `rentaldepartures` |
 | `currency-rentals-hourly` | `47 * * * *` | novedades de InfoCasas/ML, muestra de Marketplace, seis búsquedas de Casasweb y la primera página de El País ordenada por `sort=newest` en Montevideo, Canelones y Maldonado. **Nunca poda propiedades ni expira ofertas por ausencia**; sí limpia copias tras confirmar un nuevo dueño |
 
 Tres propiedades que el job mantiene:

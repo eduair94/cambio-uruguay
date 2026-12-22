@@ -26,6 +26,7 @@ dotenv.config({ path: "app/.env", quiet: true });
 import { appDbConfigured } from "./classes/appdb";
 import { recordRentalPriceLogs } from "./classes/pricehistory/marketLog";
 import { refreshRentalPriceDrops } from "./classes/rentals/priceDrops";
+import { harvestedAdverts, markReturnedRentals, recordRentalDepartures } from "./classes/rentals/departures";
 import { applyDetailPins } from "./classes/rentals/detailPins";
 import { buildRentalProperties } from "./classes/rentals/dedupe";
 import { fetchUsdUyuRate } from "./classes/rentals/rate";
@@ -215,6 +216,25 @@ async function main(): Promise<void> {
     );
   }
 
+  // Adverts that left the market, kept before the save and the prune below delete them
+  // (classes/rentals/departures.ts). A failure never costs the directory, but it does hold the prune
+  // back: a row is not deleted until its departure is on record.
+  let departuresRecorded = false;
+  try {
+    const read = harvestedAdverts(harvest.listings, today, usdUyu);
+    const returned = await markReturnedRentals(read, today);
+    if (mode === "full") {
+      const short = new Set<string>(drops.map((drop) => drop.key));
+      const healthySources = new Set<string>(harvest.runs.filter((run) => run.ok && run.listings.length && !short.has(run.key)).map((run) => run.key));
+      const departures = await recordRentalDepartures({ harvested: read, healthySources, today });
+      console.log(`[rentals] bajas: ${departures.gone} avisos sin verse, ${departures.written} registrados o actualizados ${JSON.stringify(departures.outcomes)}`);
+    }
+    if (returned) console.log(`[rentals] bajas: ${returned} avisos registrados como idos volvieron a verse`);
+    departuresRecorded = true;
+  } catch (error) {
+    console.error("[rentals] no se pudieron registrar las bajas; esta corrida no poda", error);
+  }
+
   const { written, emptied, separated, assigned } = await saveRentalProperties(properties, {
     today,
     usdUyu,
@@ -252,7 +272,7 @@ async function main(): Promise<void> {
         `[rentals] ${reassigned.removed} avisos sacados de ${reassigned.cleaned} filas que ya no eran su propiedad (${reassigned.deleted} filas quedaron vacías)`
     );
   }
-  if (mode === "full") pruned = await pruneStaleRentals(today, PRUNE_DAYS);
+  if (mode === "full" && departuresRecorded) pruned = await pruneStaleRentals(today, PRUNE_DAYS);
   {
     // Stored adverts the filter now rejects (seasons, per-night stays, things for hire) would
     // otherwise stay public until their 10 days ran out on the partial portals. A reading of each
