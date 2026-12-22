@@ -2129,6 +2129,7 @@ export const guideHubs: readonly GuideHub[] = [
       'cedula-uruguaya-para-argentinos',
       'casarse-por-civil-uruguay',
       'cuanto-tiempo-guardar-recibos-y-facturas-uruguay',
+      'constancia-de-domicilio-uruguay',
       'servicios-en-linea-dgi-uruguay',
       'credencial-civica-uruguay',
     ],

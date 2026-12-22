@@ -3703,6 +3703,12 @@ export const redditGuides: readonly Guide[] = [
       {
         heading: 'Qué necesitás para abrir la cuenta',
         body: 'Para abrir una cuenta en un banco uruguayo suelen pedirte tu documento de identidad, un comprobante de domicilio reciente (una factura de UTE, OSE o similar) y datos sobre tu actividad y origen de fondos: si sos empleado, jubilado, monotributista o profesional. Este último punto es por las normas de prevención de lavado de activos, no es un capricho: el banco tiene que saber a qué te dedicás. Los extranjeros pueden necesitar documentación adicional. Con esos papeles el trámite es relativamente ágil, y varios bancos y fintech permiten iniciarlo o completarlo en forma digital desde el celular.',
+        links: [
+          {
+            label: 'Cómo sacar gratis la constancia de domicilio',
+            to: '/guias/constancia-de-domicilio-uruguay',
+          },
+        ],
       },
       {
         heading: 'Cuenta en pesos y cuenta en dólares',
