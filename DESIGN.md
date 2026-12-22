@@ -364,13 +364,18 @@ Content sits in a single centred column: `.container_custom` caps the page at **
 its own gutter (each page's `<VContainer>` adds the other 16px), and full-bleed routes (home, `/mapa`, `/sucursales`, `/avanzado`) opt out by route class
 rather than by page-local CSS. The app bar is fixed; `VMain` reserves 64px (56px under 768px).
 
-**The Page Fills Its Column Rule.** The page's `<VContainer>` fills the frame (Vuetify's
-per-viewport 1000/1400px cap is lifted in `app/layouts/default.vue`, «Reading column»), and next to the
-desktop ad rail a page's single centred column (`<VRow justify="center"><VCol md="10" lg="9">`)
-takes the whole ~900px reading column. A page that wants a narrower measure says so on purpose
-(`max-width: 72ch` on its prose), never through a grid span sized for a wider container — that left
-/tarjetas-de-debito-uruguay/oca-blue at 669 of 900px (2026-12-01). `npm run audit:column` measures
-every template.
+**The Page Fills Its Column Rule.** One width for every page, and the layout is the only one that sets
+it (`app/layouts/default.vue`, «Reading column»): 1224px of content, or ~900 beside the desktop ad
+rail. The page's `<VContainer>` fills the frame, and so does a page's single centred column (`<VRow
+justify="center"><VCol md="10" lg="9">`), with or without the rail, so its edges always meet the
+blocks the layout appends after it. **A page root never declares a width**, neither in a scoped rule
+nor in a `style`: until 2026-12-21, 125 did, with twenty values between 720 and 1440, and /novedades
+was 860px of page over a 1224px tail. What stays narrow is the text, never the page: `cu-prose` on
+the container caps paragraphs and plain lists at 72ch, while cards, tables and grids use the width. If
+that leaves half the page empty, give the space a job (the date column of /novedades, the invitation
+beside the form in `NewsletterCapture.vue`) instead of shrinking the page. A page that is one short
+form and nothing else puts `cu-form-column` on its row and its name in the test's list.
+`app/tests/unit/pageWidth.test.ts` fails on a new one; `npm run audit:column` measures every template.
 
 Breakpoints are pinned to the Vuetify 3 thresholds in **both** `useDisplay()` and
 `$grid-breakpoints` — xs 0, sm 600px, md 960px, lg 1280px, xl 1920px, xxl 2560px — so JS reflow and
@@ -609,7 +614,7 @@ scale is restored in `legacy-vuetify.css`, so stock Vuetify components keep thei
 ### Shadow Vocabulary
 
 - **Quiet Lift** (`0 6px 16px rgba(0, 0, 0, 0.35)` dark / `0 6px 16px rgba(0, 0, 0, 0.15)` light):
-  interactive cards and compact menus, paired with a −3px `translateY` on hover.
+  interactive cards and compact menus. The shadow answers the pointer; the card does not move.
 - **Overlay Depth** (`0 16px 40px rgba(0, 0, 0, 0.32)`): dark menus and dialogs; light mode uses a
   softer `rgba(20, 25, 40, 0.14)`.
 - **Feature Cast** (`16px 24px 48px rgba(0, 0, 0, 0.28)`): the offset cast under an authored feature
@@ -619,6 +624,12 @@ scale is restored in `legacy-vuetify.css`, so stock Vuetify components keep thei
 
 **The Flat Until Needed Rule.** Content cards are tonal at rest. Depth arrives when a surface can be
 opened, moved, selected, or hovered.
+
+**The Still Card Rule.** Nothing moves under the pointer: a hovered card, row, chip or button never
+changes position or size (owner, 2026-12-21: the jump "looks horrible"). A surface that opens
+something answers with its border, tint or shadow; one that is not a link answers with nothing. A
+detail inside it may move (an arrow, the zoom of a photo in its frame).
+`app/tests/unit/noHoverLift.test.ts` enforces it.
 
 **The Offset And Blur Rule.** Every shadow carries both an offset and a blur. A zero-offset colored
 halo is decoration, not depth.
@@ -871,7 +882,7 @@ Paths: components under `app/components/`, primitives in `app/assets/css/primiti
 - **Shape:** Compact Vuetify controls (4px radius) with at least a 40px visual height.
 - **Primary:** Action Blue, white text, a clear verb, uppercase (`.v-btn` casing is restored) at
   weight 600.
-- **Hover / Focus:** 150–200ms tonal or lift response; `:focus-visible` always shows the 2px Action
+- **Hover / Focus:** 150–200ms tonal response; `:focus-visible` always shows the 2px Action
   Blue outline with a 2px offset from `critical.css`.
 - **Ghost:** Transparent, using the theme's accessible link blue.
 - **Padding:** a button keeps Vuetify's own inline padding for its size (8/12/16/20/24px). The

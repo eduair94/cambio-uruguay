@@ -692,10 +692,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.page {
-  max-width: 1080px;
-}
-
 .hero {
   max-width: 900px;
 }
@@ -790,14 +786,11 @@ useHead(() => ({
   border-radius: 12px;
   color: inherit;
   text-decoration: none;
-  transition:
-    border-color 0.15s ease,
-    transform 0.15s ease;
+  transition: border-color 0.15s ease;
 }
 
 .related-card:hover {
   border-color: rgba(var(--v-theme-primary), 0.55);
-  transform: translateY(-2px);
 }
 
 @media (max-width: 599px) {

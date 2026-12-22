@@ -326,9 +326,6 @@ useHead({
 </script>
 
 <style scoped>
-.mutualista-page {
-  max-width: 1040px;
-}
 .kicker {
   font-size: 0.875rem;
   font-weight: 600;

@@ -472,10 +472,6 @@ useHead(() => ({
     rgb(var(--v-theme-background));
 }
 
-.comparison-shell {
-  max-width: 1240px;
-}
-
 .comparison-hero {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(340px, 0.8fr);
@@ -954,11 +950,6 @@ useHead(() => ({
 .source-register__groups a:hover {
   color: var(--cu-primary-ink);
   text-decoration: var(--cu-link-hover, underline);
-}
-
-.faq-section {
-  max-width: 900px;
-  margin-inline: auto;
 }
 
 .comparison-close {

@@ -1309,10 +1309,6 @@ watch(
 </script>
 
 <style scoped>
-.sin-publicidad {
-  max-width: 1040px;
-}
-
 .sin-publicidad__head {
   margin-bottom: 24px;
 }

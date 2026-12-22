@@ -9,14 +9,16 @@
 //   1. **Caché por par de coordenadas REDONDEADAS a 3 decimales (~110 m).** Dos personas de la misma
 //      cuadra comparten la respuesta, y una que aprieta "calcular" cuatro veces gasta una sola ruta.
 //   2. **Límite por IP**, además del que ya tiene el geocodificador por su cuenta.
-//   3. **Una llamada por perfil y en serie**, con un hueco entre ellas: OSRM de FOSSGIS es un
-//      servicio DONADO. La moto va en la misma llamada que el auto porque se rutea igual.
+//   3. **Una llamada por perfil y en serie**, con un hueco entre ellas (server/utils/osrmRoute.ts):
+//      OSRM de FOSSGIS es un servicio DONADO. La moto va en la misma llamada que el auto porque se
+//      rutea igual.
 //
 // ATRIBUCIÓN OBLIGATORIA, y por eso viaja en la respuesta y no sólo en el pie de la página: los datos
 // son de OpenStreetMap bajo ODbL y el ruteo lo dona FOSSGIS e.V.
 //
 // LO QUE NO SE HACE: no se guarda la dirección, no se loguea y no entra en la caché de borde
 // (`no-store`). Es dato del visitante.
+import { osrmLeg } from '../../utils/osrmRoute'
 import { lookupRentalGeocode, RentalGeocodeError } from '../../utils/rentalGeocode'
 import { TRANSPORT_ROUTER_ATTRIBUTION } from '../../utils/transportSnapshot'
 import type { TransportMode, TransportTiming } from '../../../utils/transportModel'
@@ -39,9 +41,6 @@ export interface TransportRutaResponse {
   attribution: { label: string; url: string }[]
 }
 
-const OSRM_URL = process.env.TRANSPORT_OSRM_URL || 'https://routing.openstreetmap.de'
-const OSRM_GAP_MS = 400
-const TIMEOUT_MS = 8000
 const UA =
   'CambioUruguayBot/1.0 (+https://cambio-uruguay.com/conviene-auto-moto-o-omnibus-uruguay; transport cost comparator)'
 
@@ -76,9 +75,6 @@ const routeCache = new Map<
   { until: number; value: Partial<Record<TransportMode, TransportTiming>> }
 >()
 const clients = new Map<string, { until: number; count: number }>()
-let lastCallAt = 0
-
-const sleep = (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms))
 
 /** ~110 m de lado: dos direcciones de la misma cuadra comparten la ruta y el servicio donado. */
 function roundCoordinate(value: number): number {
@@ -92,44 +88,6 @@ function overLimit(key: string, now: number): boolean {
   if (!window && clients.size >= 2048) return true
   clients.set(key, { count: (window?.count ?? 0) + 1, until: window?.until ?? now + 300_000 })
   return false
-}
-
-async function osrmLeg(
-  profile: string,
-  from: TransportRutaPoint,
-  to: TransportRutaPoint
-): Promise<{ meters: number; seconds: number } | null> {
-  const elapsed = Date.now() - lastCallAt
-  if (elapsed < OSRM_GAP_MS) await sleep(OSRM_GAP_MS - elapsed)
-  lastCallAt = Date.now()
-
-  const coordinates = `${from.lon.toFixed(6)},${from.lat.toFixed(6)};${to.lon.toFixed(6)},${to.lat.toFixed(6)}`
-  const url = `${OSRM_URL}/${profile}/route/v1/driving/${coordinates}?overview=false&alternatives=false&steps=false`
-  const signal = AbortSignal.timeout(TIMEOUT_MS)
-  try {
-    const response = await fetch(url, {
-      signal,
-      redirect: 'error',
-      headers: { accept: 'application/json', 'user-agent': UA },
-    })
-    if (!response.ok) {
-      await response.body?.cancel().catch(() => undefined)
-      return null
-    }
-    const json = (await response.json()) as {
-      code?: string
-      routes?: { distance?: number; duration?: number }[]
-    }
-    if (json?.code !== 'Ok') return null
-    const leg = json.routes?.[0]
-    const meters = Number(leg?.distance)
-    const seconds = Number(leg?.duration)
-    if (!Number.isFinite(meters) || !Number.isFinite(seconds) || meters <= 0 || seconds <= 0)
-      return null
-    return { meters, seconds }
-  } catch {
-    return null
-  }
 }
 
 function emptyResponse(reason: string): TransportRutaResponse {
@@ -204,7 +162,7 @@ export default defineEventHandler(async (event): Promise<TransportRutaResponse> 
   } else {
     timing = {}
     for (const { profile, modes } of PROFILES) {
-      const leg = await osrmLeg(profile, from, to)
+      const leg = await osrmLeg(profile, from, to, { userAgent: UA })
       if (!leg) continue
       const value: TransportTiming = {
         routeMinutes: Math.round((leg.seconds / 60) * 10) / 10,

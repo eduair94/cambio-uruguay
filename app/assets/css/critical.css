@@ -495,19 +495,6 @@ button:focus-visible,
   transition-duration: 0.12s;
 }
 
-/* Quiet Lift (DESIGN.md → Elevation): an interactive card rises 3 px. */
-.hover-lift {
-  transition:
-    transform 0.2s cubic-bezier(0.2, 0, 0, 1),
-    box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1);
-}
-
-@media (hover: hover) {
-  .hover-lift:hover {
-    transform: translateY(-3px);
-  }
-}
-
 /* ------------------------------------------------------------------ */
 /* Links: no underline, at rest or under the pointer                    */
 /* ------------------------------------------------------------------ */

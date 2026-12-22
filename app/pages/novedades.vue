@@ -1,5 +1,5 @@
 <template>
-  <VContainer class="nov-page py-6 py-md-10">
+  <VContainer class="nov-page py-6 py-md-10 cu-prose">
     <header class="nov-hero mb-8">
       <p class="nov-eyebrow mb-2">Cambio Uruguay · actualizado el {{ lastUpdated }}</p>
       <h1 class="cu-page-title mb-3">Novedades del sitio</h1>
@@ -45,7 +45,7 @@
       <h2 class="nov-month mb-3">{{ formatChangeMonth(group.month) }}</h2>
       <ol class="nov-list cu-list-reset">
         <li v-for="change in group.items" :key="change.date + change.title" class="nov-item">
-          <article>
+          <article class="nov-entry">
             <div class="nov-meta">
               <time :datetime="change.date">{{ formatChangeDate(change.date) }}</time>
               <span class="nov-kind" :class="`nov-kind--${change.kind}`">
@@ -56,13 +56,15 @@
                 {{ CHANGE_ORIGIN_LABELS[change.origin] }}
               </span>
             </div>
-            <h3 class="nov-item-title">{{ change.title }}</h3>
-            <p class="text-body-2 mb-0">
-              {{ change.body }}
-              <NuxtLink v-if="change.to" :to="localePath(change.to)" class="nov-link">
-                Ir a la página
-              </NuxtLink>
-            </p>
+            <div>
+              <h3 class="nov-item-title">{{ change.title }}</h3>
+              <p class="text-body-2 mb-0">
+                {{ change.body }}
+                <NuxtLink v-if="change.to" :to="localePath(change.to)" class="nov-link">
+                  Ir a la página
+                </NuxtLink>
+              </p>
+            </div>
           </article>
         </li>
       </ol>
@@ -172,9 +174,6 @@ defineOgImageComponent('Cambio', {
 </script>
 
 <style scoped>
-.nov-page {
-  max-width: 860px;
-}
 .nov-eyebrow {
   /* Rol Label de DESIGN.md. */
   font-size: 0.75rem;
@@ -210,6 +209,19 @@ defineOgImageComponent('Cambio', {
   font-weight: 700;
   letter-spacing: 0.0333em;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+/* From the desktop breakpoint the date and the kind get their own column, so the entry uses the
+   page's width and its text still reads at 72ch. */
+@media (min-width: 960px) {
+  .nov-entry {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    column-gap: 24px;
+  }
+  .nov-meta {
+    align-content: start;
+    margin-bottom: 0;
+  }
 }
 .nov-kind {
   padding: 1px 8px;

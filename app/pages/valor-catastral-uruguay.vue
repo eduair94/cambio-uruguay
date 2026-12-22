@@ -484,10 +484,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.cat-page {
-  max-width: 1180px;
-}
-
 .cat-lead {
   margin-top: 0;
   line-height: 1.65;

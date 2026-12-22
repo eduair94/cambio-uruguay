@@ -46,6 +46,12 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-21',
+    kind: 'arreglo',
+    title: 'Todas las páginas con el mismo ancho',
+    body: 'Más de cien páginas tenían un ancho propio y el contenido cambiaba de lugar al pasar de una a otra. Ahora todas empiezan y terminan en los mismos bordes.',
+  },
+  {
+    date: '2026-12-21',
     kind: 'nuevo',
     title: 'Calculadora de paneles solares',
     body: 'Con los kWh o lo que pagás de luz por mes te dice si te conviene poner paneles, cuántos, cuánto ahorrarías por mes y en cuántos años los recuperás. Si no te conviene, también lo dice.',

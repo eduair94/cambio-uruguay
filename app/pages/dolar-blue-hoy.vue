@@ -484,9 +484,6 @@ useHead({
 </script>
 
 <style scoped>
-.blue-page {
-  max-width: 1180px;
-}
 .blue-page__lead {
   max-width: 68ch;
   line-height: 1.7;

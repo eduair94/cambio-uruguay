@@ -741,9 +741,6 @@ useHead(() => {
 </script>
 
 <style scoped>
-.phone-detail {
-  max-width: 1120px;
-}
 .phone-detail p {
   margin: 12px 0 0;
 }

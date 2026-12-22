@@ -425,10 +425,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.money-faq-page {
-  max-width: 1140px;
-}
-
 .faq-hero {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(310px, 0.65fr);

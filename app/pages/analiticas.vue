@@ -1108,10 +1108,6 @@ defineOgImageComponent('Cambio', {
 </script>
 
 <style scoped>
-.analytics-page {
-  max-width: 1320px;
-}
-
 .analytics-hero-card {
   border: 1px solid rgba(184, 243, 230, 0.16);
 }

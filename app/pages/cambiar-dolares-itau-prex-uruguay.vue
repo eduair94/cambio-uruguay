@@ -667,7 +667,6 @@ useHead(() => ({
   --ip-gain-color: rgb(var(--v-theme-secondary));
   --ip-muted: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   --ip-hair: rgba(var(--v-border-color), var(--v-border-opacity));
-  max-width: 1040px;
   font-variant-numeric: tabular-nums;
 }
 /* Ámbar oscuro en claro: el ámbar del tema no llega a 4,5:1 sobre blanco. */

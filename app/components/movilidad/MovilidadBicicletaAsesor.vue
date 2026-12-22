@@ -10,6 +10,13 @@
   <div class="asesor">
     <div class="asesor__grid">
       <form class="asesor__controls" aria-label="Cómo la vas a usar" @submit.prevent>
+        <MovilidadTrayecto
+          :km="input.kmDia"
+          :terreno="input.terreno"
+          :km-min="KM_DIA.min"
+          :km-max="KM_DIA.max"
+          @usar="usarTrayecto"
+        />
         <div class="asesor__field">
           <label :for="`${uid}-km`" class="asesor__label">
             Kilómetros por día <span class="asesor__hint">ida y vuelta</span>
@@ -18,8 +25,8 @@
             :id="`${uid}-km`"
             v-model="input.kmDia"
             name="Kilómetros por día"
-            :min="2"
-            :max="60"
+            :min="KM_DIA.min"
+            :max="KM_DIA.max"
             :step="1"
             color="primary"
             hide-details
@@ -201,6 +208,7 @@
 
     <CollapsibleSection class="asesor__rules" title="Cómo elegimos">
       <ul>
+        <li><strong>El trayecto en el mapa:</strong> {{ TRAYECTO_REGLA }}</li>
         <li>
           <strong>Autonomía real:</strong> contamos el
           {{ Math.round(BICICLETA_AUTONOMIA_REAL * 100) }} % de la que declara el vendedor ({{
@@ -259,6 +267,10 @@ import {
 import { equiparMoneyNbsp, equiparProductoPrecio } from '~/utils/equiparProductos'
 import { movilidadSellerLabel } from '~/utils/movilidad'
 import type { MovilidadFichaQuery } from '~/utils/monopatinFicha'
+import { TRAYECTO_REGLA, type TrayectoTerreno } from '~/utils/trayecto'
+
+/** El recorrido del control de kilómetros; el mapa del trayecto respeta el mismo tope. */
+const KM_DIA = { min: 2, max: 60 } as const
 
 const emit = defineEmits<{
   ver: [patch: { ficha: MovilidadFichaQuery; precioMax: number | null; condicion: '' | 'nuevo' }]
@@ -329,6 +341,11 @@ const cumplenTexto = computed(() => {
 
 const sellerOf = (candidato: BicicletaCandidato) =>
   movilidadSellerLabel(candidato.sellerName, candidato.source)
+
+function usarTrayecto(trayecto: { kmDia: number; terreno: TrayectoTerreno | null }) {
+  input.kmDia = trayecto.kmDia
+  if (trayecto.terreno) input.terreno = trayecto.terreno
+}
 
 function verEnDirectorio() {
   emit('ver', bicicletaAsesorQueryFicha(requisitos.value, input))

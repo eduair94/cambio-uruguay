@@ -576,9 +576,6 @@ useHead(() => ({
 </script>
 
 <style scoped>
-.equipar {
-  max-width: 1120px;
-}
 .equipar p {
   margin: 12px 0 0;
 }

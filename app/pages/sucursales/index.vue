@@ -22,21 +22,11 @@
                 </div>
               </v-col>
               <v-col cols="12" md="4" class="text-center text-md-right">
-                <v-chip
-                  color="rgba(255,255,255,0.2)"
-                  text-color="white"
-                  size="large"
-                  class="hero-chip me-2 mb-2"
-                >
+                <v-chip color="white" variant="outlined" size="large" class="me-2 mb-2">
                   <v-icon start>mdi-bank</v-icon>
                   {{ totalOrigins }} {{ $t('sucursales.casasDeCambio') }}
                 </v-chip>
-                <v-chip
-                  color="rgba(255,255,255,0.2)"
-                  text-color="white"
-                  size="large"
-                  class="hero-chip mb-2"
-                >
+                <v-chip color="white" variant="outlined" size="large" class="mb-2">
                   <v-icon start>mdi-map-marker</v-icon>
                   {{ totalLocations }} {{ $t('sucursales.ubicaciones') }}
                 </v-chip>
@@ -630,33 +620,18 @@ useHead(() => ({
 
 /* Card hover effects - optimized */
 .exchange-house-card {
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-  will-change: transform, box-shadow;
+  transition: box-shadow 0.2s ease;
 }
 
 .exchange-house-card:hover {
-  transform: translateY(-2px);
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15) !important;
 }
 
 .location-card {
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-  will-change: transform, box-shadow;
+  transition: box-shadow 0.2s ease;
 }
 
 .location-card:hover {
-  transform: translateY(-1px);
   box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1) !important;
-}
-
-/* The two counters over the hero gradient: glass chips (only those: the cards keep their tonal chips). */
-.hero-chip {
-  /* on-dark */
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 </style>

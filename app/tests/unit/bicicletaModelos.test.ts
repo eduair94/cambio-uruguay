@@ -11,7 +11,11 @@ import {
   bicicletaRealRangeKm,
   bicicletaSpecTableRows,
 } from '../../utils/bicicletaModelos'
-import type { MonopatinModelDoc, MonopatinModelSummary } from '../../utils/monopatinModelos'
+import {
+  monopatinModelSummary,
+  type MonopatinModelDoc,
+  type MonopatinModelSummary,
+} from '../../utils/monopatinModelos'
 
 const values = (over: Record<string, unknown> = {}) =>
   ({
@@ -174,6 +178,63 @@ describe('ficha y comparador de una bici', () => {
     ])
     expect(rows.find(row => row.key === 'wheelInches')?.best).toEqual([])
     expect(rows.find(row => row.key === 'rangeKm')?.best).toEqual([1])
+  })
+})
+
+describe('la ficha de la marca separa acelerador y asistencia', () => {
+  const plain = (text: string) => text.replace(/\u00A0/g, ' ')
+  const f500 = doc({
+    slug: 'snake-f500',
+    brandLabel: 'Snake',
+    modelLabel: 'F500',
+    specs: {
+      values: values({ rangeKm: 50, chargeHours: 6, brakes: 'Disco hidráulico', weightKg: 32 }),
+      agree: { weightKg: { n: 2, of: 2 } },
+      spread: {},
+    },
+    brandSheet: {
+      brand: 'Snake',
+      url: 'https://example.com/f500',
+      readAt: '2026-12-21',
+      fields: ['rangeKm', 'chargeHours', 'brakes'],
+      rangeAssistKm: 60,
+      chargeHoursMin: 4,
+      frame: 'Aleación de aluminio',
+    },
+  })
+
+  it('la tabla dice las dos autonomías, el rango de carga y de dónde sale cada dato', () => {
+    const rows = bicicletaSpecTableRows(f500.specs!, f500.brandSheet).map(row => [
+      row.label,
+      plain(row.value),
+      row.note,
+    ])
+    expect(rows).toEqual([
+      ['Autonomía sólo con acelerador', '50 km', 'Ficha de la marca'],
+      ['Autonomía con asistencia', '60 km', 'Ficha de la marca'],
+      ['Tiempo de carga', '4 a 6 h', 'Ficha de la marca'],
+      ['Peso de la bici', '32 kg', '2 de 2 fichas'],
+      ['Frenos', 'Disco hidráulico', 'Ficha de la marca'],
+      ['Cuadro', 'Aleación de aluminio', 'Ficha de la marca'],
+    ])
+  })
+
+  it('las preguntas no le aplican el 60 % ni dicen que se midió con la asistencia más baja', () => {
+    const answers = bicicletaModelFaq(f500).map(item => plain(item.answer))
+    const range = answers.find(answer => answer.includes('acelerador'))!
+    expect(range).toContain('50 km por carga usando sólo el acelerador')
+    expect(range).toContain('60 km pedaleando con asistencia')
+    expect(answers.join(' ')).not.toMatch(/asistencia más baja|unos 30 km/)
+    expect(answers.join(' ')).toContain('tarda 4 a 6 horas')
+  })
+
+  it('el comparador usa la de asistencia, como las demás, y no estima la de la calle', () => {
+    const rows = bicicletaCompareRows([monopatinModelSummary(f500), monopatinModelSummary(doc())])
+    expect(rows.find(row => row.key === 'rangeKm')?.cells.map(cell => plain(cell!))).toEqual([
+      '60 km',
+      '35 km',
+    ])
+    expect(rows.find(row => row.key === 'realRangeKm')?.cells[0]).toBeNull()
   })
 })
 

@@ -925,12 +925,9 @@ useHead(() => ({
 .cross-link {
   border: 1px solid rgba(var(--v-border-color), 0.16);
   border-radius: 12px;
-  transition:
-    transform 0.16s ease,
-    border-color 0.16s ease;
+  transition: border-color 0.16s ease;
 }
 .cross-link:hover {
-  transform: translateY(-3px);
   border-color: rgba(var(--v-theme-primary), 0.6);
 }
 </style>

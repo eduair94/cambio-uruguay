@@ -142,6 +142,13 @@ FIRST VIEWPORT: migas, foto, H1, "nueva desde" con vendedores, la franja de fich
         Lo que declaran las fichas de {{ model.fichas }} de sus {{ model.listings }} avisos: la
         tabla de características y la descripción de cada vendedor, nunca el título. Cuando los
         vendedores no dicen lo mismo, mostramos el rango en vez de elegir uno.
+        <template v-if="brandSheet">
+          Los datos marcados «Ficha de la marca» no salen de los avisos sino de
+          <a :href="brandSheet.url" target="_blank" rel="nofollow noopener" class="cat-link">
+            la ficha que publica {{ brandSheet.brand }}
+          </a>
+          (leída el {{ brandSheetReadAt }}).
+        </template>
       </p>
       <VTable class="spec-table" density="compact">
         <tbody>
@@ -218,7 +225,8 @@ FIRST VIEWPORT: migas, foto, H1, "nueva desde" con vendedores, la franja de fich
         modelo; los que Mercado Libre agrupa en un mismo producto de su catálogo cuentan como el
         mismo modelo. Nunca se une por precio ni por foto, y los avisos de Facebook Marketplace no
         entran: sus títulos no alcanzan para saber qué modelo es. La ficha es lo que declara cada
-        vendedor, no una medición nuestra. Se actualiza cada hora.
+        vendedor{{ brandSheet ? ' o la marca' : '' }}, no una medición nuestra. Se actualiza cada
+        hora.
       </p>
     </section>
   </VContainer>
@@ -247,10 +255,11 @@ import { BICICLETA_AUTONOMIA_REAL, BICICLETA_CORTE_ASISTENCIA_KMH } from '~/util
 import {
   BICICLETA_MODEL_COMPARE_PATH,
   BICICLETA_VARIANT_LABEL,
+  bicicletaChargeHoursLabel,
   bicicletaModelDescription,
   bicicletaModelFaq,
   bicicletaModelTitle,
-  bicicletaRealRangeKm,
+  bicicletaModelRealRangeKm,
   bicicletaSpecTableRows,
 } from '~/utils/bicicletaModelos'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
@@ -314,8 +323,10 @@ const updated = computed(() => movilidadShortDate(model.value.generatedAt))
 const specsPublic = computed<MonopatinSpecsPublic | null>(() =>
   model.value.specs ? { ...model.value.specs.values, fromFicha: true } : null
 )
+const brandSheet = computed(() => model.value.brandSheet ?? null)
+const brandSheetReadAt = computed(() => movilidadShortDate(brandSheet.value?.readAt))
 const specRows = computed(() =>
-  model.value.specs ? bicicletaSpecTableRows(model.value.specs) : []
+  model.value.specs ? bicicletaSpecTableRows(model.value.specs, brandSheet.value) : []
 )
 
 // Una fila por vendedor; las demás publicaciones del mismo vendedor quedan en el HTML (v-show) y se
@@ -341,7 +352,15 @@ const speedLabel = computed(() => (speed.value ? `${fmt(speed.value)}${NB}km/h` 
 const rinde = computed(() => {
   const v = model.value.specs?.values
   const out: Array<{ key: string; head: string; body: string }> = []
-  const real = bicicletaRealRangeKm(v?.rangeKm)
+  const assist = brandSheet.value?.rangeAssistKm
+  const real = bicicletaModelRealRangeKm(v?.rangeKm, assist)
+  if (v?.rangeKm && assist) {
+    out.push({
+      key: 'marca',
+      head: `${fmt(v.rangeKm)}${NB}km sólo con acelerador, ${fmt(assist)}${NB}km con asistencia`,
+      body: 'por carga, según la ficha de la marca. El peso, las cuestas y el viento bajan las dos.',
+    })
+  }
   if (v?.rangeKm && real) {
     out.push({
       key: 'real',
@@ -356,13 +375,17 @@ const rinde = computed(() => {
       head: `${movilidadMoney(cost)} por carga completa`,
       body:
         `para su batería de ${fmt(v.batteryWh)}${NB}Wh a ${kwhLabel} el kWh de UTE (tarifa residencial, con la pérdida del cargador)` +
-        (real ? `: unos ${movilidadMoney((cost / real) * 100)} cada 100${NB}km reales.` : '.'),
+        (real
+          ? `: unos ${movilidadMoney((cost / real) * 100)} cada 100${NB}km reales.`
+          : assist && v.rangeKm
+            ? `: unos ${movilidadMoney((cost / v.rangeKm) * 100)} cada 100${NB}km sólo con acelerador.`
+            : '.'),
     })
   }
   if (v?.chargeHours) {
     out.push({
       key: 'horas',
-      head: `${fmt(v.chargeHours)} horas de carga`,
+      head: `${bicicletaChargeHoursLabel(v.chargeHours, brandSheet.value)} de carga`,
       body: 'de cero a lleno, según la ficha.',
     })
   }
@@ -494,9 +517,6 @@ useHead(() => {
 </script>
 
 <style scoped>
-.modelo-page {
-  max-width: 1120px;
-}
 .modelo-page p {
   margin: 12px 0 0;
 }
