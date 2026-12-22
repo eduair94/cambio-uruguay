@@ -96,7 +96,7 @@ describe('cada conversación es de su cuenta', () => {
     const event = as('ana')
     requireUser.mockResolvedValue({ uid: 'ana', anonymous: true })
     await expect(list(event)).rejects.toMatchObject({ statusCode: 403 })
-    requireUser.mockRejectedValue(Object.assign(new Error(), { statusCode: 401 }))
+    requireUser.mockRejectedValue(Object.assign(new Error('No session'), { statusCode: 401 }))
     await expect(list(event)).rejects.toMatchObject({ statusCode: 401 })
   })
 })

@@ -75,7 +75,7 @@ export const INTERRUPTED =
 /** Two devices rarely agree to the second. */
 const CLOCK_SLACK_MS = 10 * 60_000
 
-const ID = /^[A-Za-z0-9-]{8,64}$/
+const ID = /^[a-z0-9-]{8,64}$/i
 export const isChatId = (value: unknown): value is string =>
   typeof value === 'string' && ID.test(value)
 
