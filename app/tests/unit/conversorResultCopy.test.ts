@@ -37,7 +37,16 @@ describe('conversor de UI: copiar el resultado', () => {
   })
 })
 
-describe('los campos del conversor de UI', () => {
+describe('los campos de los conversores', () => {
+  it('el de monedas lee «1.500,50» como mil quinientos con cincuenta', () => {
+    const currencies = readFileSync(
+      join(APP, 'pages/herramientas/conversor-de-monedas.vue'),
+      'utf8'
+    )
+    expect(currencies).toMatch(/<DecimalField\s+v-model="amount"\s+thousands/)
+    expect(currencies).not.toContain('type="number"')
+  })
+
   it('admiten la coma: «1,5» no puede quedar en 15 ni «10.000,50» en 10', () => {
     expect(page).toMatch(/<DecimalField\s+v-model="amount"\s+thousands/)
     expect(page).toMatch(/<DecimalField\s+v-model="uiValue"/)
