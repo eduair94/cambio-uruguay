@@ -140,6 +140,7 @@ describe('the navigation model has no dead links', () => {
       '/contactos-autos-uruguay',
       '/contactos-comerciales',
       '/contactos-inmobiliarios-uruguay',
+      '/contactos-productos-uruguay',
       '/cuenta',
       '/cuenta/sin-publicidad',
       '/descuentos-con-tarjeta-uruguay/cerca-de-mi',

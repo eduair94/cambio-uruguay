@@ -1,6 +1,6 @@
 // ¿El teléfono de un contacto tiene WhatsApp? Lo dice `phonewachecks` (APP DB, un documento por
-// número), que llena el job `currency-wa-check` con la API del WhatsApp Checker. Las dos mesas de
-// contactos (viviendas y autos) lo cruzan con las mismas etapas. Ver docs/app/CONTACTOS_WHATSAPP.md.
+// número), que llena el job `currency-wa-check` con la API del WhatsApp Checker. Las mesas de
+// contactos (viviendas, autos y productos) lo cruzan con las mismas etapas. Ver docs/app/CONTACTOS_WHATSAPP.md.
 import { getQuery, type H3Event } from 'h3'
 import { WA_FILTERS, maskPhone, type WaFilter } from '../../utils/propertyLeads'
 import {

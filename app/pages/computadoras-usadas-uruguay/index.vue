@@ -252,6 +252,17 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
             />
           </template>
         </FeedControls>
+        <!-- Para quien compra, repara o revende equipos: la mesa de contactos. -->
+        <LeadsCta
+          vertical="productos"
+          :filters="{
+            category: 'computadora,componente-pc',
+            department: query.departamento,
+          }"
+          context="de computación"
+          placement="computadoras-usadas"
+          class="mt-6"
+        />
       </template>
     </CarsSidebarLayout>
     <DirectoryReviewDialogs

@@ -63,21 +63,7 @@
         @channel="channel => emit('channel', channel)"
       />
       <slot name="shown" :contact="contact" />
-      <div class="contact-reveal__optout text-body-2">
-        <template v-if="!confirming">
-          ¿Es tu número?
-          <VBtn variant="text" size="small" color="link" @click="confirming = true">
-            Sacalo de este sitio
-          </VBtn>
-        </template>
-        <template v-else>
-          Lo dejamos de mostrar en este y en cualquier otro aviso del sitio.
-          <span class="contact-reveal__confirm">
-            <VBtn color="danger" :loading="removing" @click="optOut"> Sí, sacarlo </VBtn>
-            <VBtn variant="text" @click="confirming = false">Cancelar</VBtn>
-          </span>
-        </template>
-      </div>
+      <ContactOptOut :endpoint="optoutEndpoint" @removed="onRemoved" @failed="state = 'error'" />
     </template>
 
     <p v-else-if="state === 'removed'" class="text-body-2 mb-0" role="status">
@@ -151,8 +137,6 @@ const titleId = useId()
 type State = 'idle' | 'loading' | 'shown' | 'gone' | 'limited' | 'error' | 'removed'
 const state = ref<State>('idle')
 const contact = shallowRef<T | null>(null)
-const confirming = ref(false)
-const removing = ref(false)
 
 const statusOf = (error: unknown): number | undefined => {
   const failure = error as { statusCode?: number; response?: { status?: number } }
@@ -171,19 +155,10 @@ async function reveal() {
   }
 }
 
-async function optOut() {
-  removing.value = true
-  try {
-    await $fetch(props.optoutEndpoint, { method: 'POST' })
-    contact.value = null
-    state.value = 'removed'
-    emit('removed')
-  } catch (error) {
-    state.value = statusOf(error) === 404 ? 'removed' : 'error'
-  } finally {
-    removing.value = false
-    confirming.value = false
-  }
+function onRemoved() {
+  contact.value = null
+  state.value = 'removed'
+  emit('removed')
 }
 
 const profileOpen = ref(false)
@@ -243,15 +218,6 @@ const whatsappHref = (value: string): string =>
 .contact-reveal a,
 .contact-reveal :slotted(a) {
   color: rgb(var(--v-theme-link));
-}
-.contact-reveal__optout {
-  color: rgba(var(--v-theme-on-surface), 0.76);
-}
-.contact-reveal__confirm {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
 }
 .contact-reveal a:focus-visible,
 .contact-reveal :slotted(a:focus-visible) {

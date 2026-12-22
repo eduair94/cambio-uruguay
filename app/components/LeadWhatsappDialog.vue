@@ -143,6 +143,14 @@
             Este número todavía no se consultó; el barrido corre cada hora.
           </p>
 
+          <ContactOptOut
+            v-if="optoutEndpoint"
+            :key="optoutEndpoint"
+            :endpoint="optoutEndpoint"
+            @removed="emit('removed')"
+            @failed="error = true"
+          />
+
           <p class="lead-wa__source text-medium-emphasis">
             Lo que muestra la cuenta a cualquiera que la agende, leído con el WhatsApp Checker.
           </p>
@@ -190,14 +198,14 @@ import {
   lineTypeLabel,
   verifiedLevelLabel,
   type LeadWaBusiness,
-  type LeadWaVertical,
   type LeadWhatsappDetail,
 } from '~/utils/leadWhatsapp'
+import type { LeadVertical } from '~/utils/propertyLeads'
 
 const props = withDefaults(
   defineProps<{
-    vertical?: LeadWaVertical
-    /** `listingId` de viviendas, `key` de autos: la fila, no el teléfono. */
+    vertical?: LeadVertical
+    /** `listingId` de viviendas, `key` de autos, `id` de productos: la fila, no el teléfono. */
     rowId?: string | null
     /** El título del aviso, para el primer mensaje que propone el botón. */
     listingTitle?: string | null
@@ -207,6 +215,8 @@ const props = withDefaults(
      */
     detailUrl?: string | null
     heading?: string
+    /** POST de «¿Es tu número?»: sólo en la mesa de productos, cuyos avisos no tienen ficha. */
+    optoutEndpoint?: string | null
   }>(),
   {
     vertical: undefined,
@@ -214,9 +224,10 @@ const props = withDefaults(
     listingTitle: null,
     detailUrl: null,
     heading: 'WhatsApp del contacto',
+    optoutEndpoint: null,
   }
 )
-const emit = defineEmits<{ channel: [channel: 'call' | 'whatsapp'] }>()
+const emit = defineEmits<{ channel: [channel: 'call' | 'whatsapp']; removed: [] }>()
 const open = defineModel<boolean>('open', { default: false })
 const titleId = useId()
 const { smAndDown: compact } = useDisplay()

@@ -4,13 +4,8 @@
 // mesa de contactos. Los jobs de contactos leen la lista y no lo vuelven a guardar. No pide pruebas
 // de titularidad a propósito: sacar un número de la vista es el lado seguro de equivocarse.
 import { propertyContactOperation } from '../../../../../utils/propertyContact'
-import { CarContactOptOutModel } from '../../../../models/CarContactOptOut'
-import { PropertyContactModel } from '../../../../models/PropertyContact'
-import {
-  carContactHash,
-  carContactRateOk,
-  uyContactPhoneValid,
-} from '../../../../utils/carContacts'
+import { carContactRateOk, uyContactPhoneValid } from '../../../../utils/carContacts'
+import { optOutPhones } from '../../../../utils/contactOptOut'
 import { connectDb } from '../../../../utils/db'
 import {
   loadPropertyContactDocs,
@@ -40,18 +35,7 @@ export default defineEventHandler(async event => {
       ...new Set(docs.map(doc => String(doc.phone ?? '')).filter(uyContactPhoneValid)),
     ]
     if (!values.length) throw createError({ statusCode: 404, statusMessage: 'Contact not found' })
-    const createdAt = new Date().toISOString()
-    await CarContactOptOutModel.bulkWrite(
-      values.map(value => ({
-        updateOne: {
-          filter: { _id: carContactHash(value) },
-          update: { $setOnInsert: { createdAt, key: `property:${operation}:${key}` } },
-          upsert: true,
-        },
-      })),
-      { ordered: false }
-    )
-    await PropertyContactModel.deleteMany({ phone: { $in: values } })
+    await optOutPhones(values, `property:${operation}:${key}`)
     return { removed: values.length }
   } catch (error) {
     if ((error as { statusCode?: number })?.statusCode === 404) throw error

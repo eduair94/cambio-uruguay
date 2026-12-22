@@ -8,7 +8,7 @@ const whatsapp = source('components/LeadWhatsappDialog.vue')
 
 describe('Oferta de las mesas de contactos', () => {
   it('ofrece Completo en el HTML inicial, incluso antes de cargar los contactos', () => {
-    for (const vertical of ['inmobiliarios', 'autos']) {
+    for (const vertical of ['inmobiliarios', 'autos', 'productos']) {
       expect(source(`pages/contactos-${vertical}-uruguay.vue`)).toContain(
         '/cuenta/sin-publicidad?plan=completo'
       )

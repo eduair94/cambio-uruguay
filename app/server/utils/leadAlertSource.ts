@@ -1,13 +1,14 @@
 /**
  * Inventory and matching for `lead-search`, the lead desks' saved search (utils/leadAlerts.ts). The
- * inventory is every contact the desks can show today: property contacts seen in the last 30 days
- * and car contacts within their freshness window, one id per advert (`v:<listingId>`, `a:<key>`).
+ * inventory is every contact the desks can show today: property contacts seen in the last 30 days,
+ * car contacts within their freshness window and the product contacts stored (their job drops the
+ * expired ones), one id per advert (`v:<listingId>`, `a:<key>`, `p:<advertId>`).
  * The engine's ledger and baseline do the rest: what was there when the search was saved is the
  * silent boundary, and a contact seen for the first time afterwards is news. Matching runs the
  * desk's own pipeline restricted to those ids, so the email and the desk can never disagree.
  */
 import { CAR_CONTACT_FRESH_DAYS } from '../../utils/propertyLeads'
-import type { CarLeadRow, LeadRow } from '../../utils/propertyLeads'
+import type { CarLeadRow, LeadRow, LeadVertical, ProductLeadRow } from '../../utils/propertyLeads'
 import {
   isLeadVertical,
   leadAlertEventId,
@@ -15,10 +16,12 @@ import {
   parseLeadAlertEventId,
 } from '../../utils/leadAlerts'
 import type { RentalAlertCandidate, RentalAlertFilters } from '../../utils/rentalAlerts'
+import { AdvertContactModel } from '../models/AdvertContact'
 import { CarContactModel } from '../models/CarContact'
 import { PropertyContactModel } from '../models/PropertyContact'
 import { carLeadOriginFilter, carLeadPipeline, carLeadQueryFrom } from './carLeadQuery'
 import { connectDb } from './db'
+import { productLeadPipeline, productLeadQueryFrom, productLeadScope } from './productLeadQuery'
 import { leadPipeline, leadQueryFrom } from './propertyLeadQuery'
 import type { RentalAlertInventory } from './rentalAlertMatching'
 
@@ -36,7 +39,7 @@ export async function readLeadAlertInventory(
   const propertyFrom = new Date(now - PROPERTY_WINDOW_DAYS * 86_400_000).toISOString()
   const carFrom = new Date(now - CAR_CONTACT_FRESH_DAYS * 86_400_000).toISOString()
   // `observedAt` is an ISO string, so the string comparison is the chronological one.
-  const [properties, cars] = await Promise.all([
+  const [properties, cars, products] = await Promise.all([
     PropertyContactModel.find(
       { observedAt: { $gte: propertyFrom } },
       { _id: 0, listingId: 1, observedAt: 1 }
@@ -49,19 +52,20 @@ export async function readLeadAlertInventory(
     )
       .maxTimeMS(MAX_TIME_MS)
       .lean(),
+    AdvertContactModel.find(productLeadScope(), { _id: 0, advertId: 1, observedAt: 1 })
+      .maxTimeMS(MAX_TIME_MS)
+      .lean(),
   ])
   const ids = new Set<string>()
   let latest = ''
-  for (const doc of properties as { listingId?: unknown; observedAt?: unknown }[]) {
-    if (typeof doc.listingId !== 'string' || !doc.listingId) continue
-    ids.add(leadAlertEventId('viviendas', doc.listingId))
-    if (typeof doc.observedAt === 'string' && doc.observedAt > latest) latest = doc.observedAt
+  const add = (vertical: LeadVertical, id: unknown, observedAt: unknown) => {
+    if (typeof id !== 'string' || !id) return
+    ids.add(leadAlertEventId(vertical, id))
+    if (typeof observedAt === 'string' && observedAt > latest) latest = observedAt
   }
-  for (const doc of cars as { key?: unknown; observedAt?: unknown }[]) {
-    if (typeof doc.key !== 'string' || !doc.key) continue
-    ids.add(leadAlertEventId('autos', doc.key))
-    if (typeof doc.observedAt === 'string' && doc.observedAt > latest) latest = doc.observedAt
-  }
+  for (const doc of properties) add('viviendas', doc.listingId, doc.observedAt)
+  for (const doc of cars) add('autos', doc.key, doc.observedAt)
+  for (const doc of products) add('productos', doc.advertId, doc.observedAt)
   // An empty list is an answer (nothing in the desks), not an outage: the reads themselves throw.
   return {
     ids: [...ids].sort(),
@@ -139,7 +143,30 @@ export function carLeadCandidate(
   }
 }
 
-/** The desk's own pipeline over these ids; ids of the other desk are someone else's search. */
+export function productLeadCandidate(row: ProductLeadRow, url: string): RentalAlertCandidate {
+  const id = leadAlertEventId('productos', row.id)
+  return {
+    id,
+    propertyKey: id,
+    title: clean(row.title) || clean(row.categoryLabel) || 'Aviso',
+    url,
+    price: money(row.price, row.currency),
+    expenses: null,
+    department: clean(row.department),
+    neighborhood: '',
+    bedrooms: null,
+    image: null,
+    facts: [
+      clean(row.categoryLabel),
+      row.condition === 'new' ? 'Nuevo' : row.condition === 'used' ? 'Usado' : '',
+      clean(row.department),
+    ].filter(Boolean),
+    link: clean(row.url) || undefined,
+    lead: { phone: row.phone, advertiser: null, whatsapp: row.whatsapp ?? null },
+  }
+}
+
+/** The desk's own pipeline over these ids; ids of another desk are someone else's search. */
 export async function matchLeadAlertCandidates(
   filters: RentalAlertFilters,
   ids: string[]
@@ -158,6 +185,12 @@ export async function matchLeadAlertCandidates(
       carLeadPipeline(carLeadQueryFrom(filters), null, MATCH_MAX, own)
     ).exec()
     return (result?.rows ?? []).map(row => carLeadCandidate(row, url))
+  }
+  if (vertical === 'productos') {
+    const [result] = await AdvertContactModel.aggregate<{ rows: ProductLeadRow[] }>(
+      productLeadPipeline(productLeadQueryFrom(filters), null, MATCH_MAX, own) as any[]
+    ).exec()
+    return (result?.rows ?? []).map(row => productLeadCandidate(row, url))
   }
   const [result] = await PropertyContactModel.aggregate<{ rows: LeadRow[] }>(
     leadPipeline(leadQueryFrom(filters), null, MATCH_MAX, own)
