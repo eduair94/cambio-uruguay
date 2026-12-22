@@ -18,7 +18,7 @@
             @error="failed = [...failed, img.url]"
           />
         </div>
-        <figcaption class="text-caption text-medium-emphasis mt-1">
+        <figcaption class="text-caption text-medium-emphasis mt-2">
           Foto:
           <a :href="img.sourceUrl" target="_blank" rel="nofollow noopener">{{ img.sourceName }}</a>
         </figcaption>

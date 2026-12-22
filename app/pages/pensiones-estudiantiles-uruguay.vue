@@ -351,7 +351,7 @@
     </VRow>
 
     <!-- Complaints -->
-    <h2 class="section-heading mb-1 mt-8">Si algo sale mal, quién te atiende</h2>
+    <h2 class="section-heading mb-3 mt-8">Si algo sale mal, quién te atiende</h2>
     <VRow class="mb-4">
       <VCol v-for="ch in STUDENT_HOUSING_COMPLAINTS" :key="ch.label" cols="12" md="4">
         <VCard variant="flat" class="section-card pa-5 h-100">

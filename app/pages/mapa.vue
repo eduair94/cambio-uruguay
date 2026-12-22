@@ -93,7 +93,7 @@
           @marker-click="onMarkerClick"
           @map-point="setLocation"
         />
-        <p class="text-caption mt-1 mb-0">{{ t('map.tapMapHint') }}</p>
+        <p class="text-caption mt-2 mb-0">{{ t('map.tapMapHint') }}</p>
         <p class="text-caption mt-1 mb-0">
           <NuxtLink to="/casas-de-cambio-habilitadas-bcu" class="cu-link">
             {{ t('map.registryHint') }}

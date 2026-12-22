@@ -267,7 +267,7 @@
               <section>
                 <h3 class="advisor-card__label">Repuestos</h3>
                 <template v-if="result.parts && result.partsMeasured">
-                  <p class="text-body-2 mb-1">
+                  <p class="text-body-2 mb-2">
                     <template v-if="result.parts.index !== null">
                       {{ partsIndexText(result.parts.index) }} ·
                     </template>

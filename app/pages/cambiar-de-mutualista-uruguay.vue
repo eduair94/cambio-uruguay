@@ -72,7 +72,7 @@
       </VAlert>
 
       <VCard variant="flat" class="cu-panel results-card pa-0 mt-5">
-        <div class="pa-4 pb-0 text-overline">Calendario completo</div>
+        <div class="px-4 pt-4 pb-3 text-overline">Calendario completo</div>
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
             <tr>

@@ -352,8 +352,8 @@
                 </VAlert>
 
                 <template v-if="isBcu">
-                  <p v-if="bcuScope" class="cu-hist__soft">{{ bcuScope }}</p>
-                  <p class="mb-0">{{ bcuExplanation }}</p>
+                  <p v-if="bcuScope" class="cu-hist__soft mt-0">{{ bcuScope }}</p>
+                  <p class="mt-0 mb-0">{{ bcuExplanation }}</p>
                   <NuxtLink :to="localePath('/cotizacion-del-bcu')" class="cu-hist__link cu-link">
                     {{ bcuText.methodologyLink }}
                   </NuxtLink>

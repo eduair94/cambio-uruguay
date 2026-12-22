@@ -500,7 +500,7 @@
 
           <!-- Lo que cuenta la gente -->
           <div class="testimony-block" data-testid="testimonios">
-            <p class="block-label block-label--muted mb-1">
+            <p class="block-label block-label--muted mb-2">
               Lo que cuenta la gente (no es la norma)
             </p>
             <ul v-if="p.quotes.length" class="quotes-list">

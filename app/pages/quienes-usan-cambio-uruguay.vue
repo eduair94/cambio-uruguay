@@ -294,7 +294,7 @@ useHead(() => ({
 }
 
 .showcase__quote figcaption {
-  margin-top: 4px;
+  margin-top: 8px;
 }
 
 .showcase__list li {

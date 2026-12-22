@@ -336,7 +336,7 @@
         se te aplican.
       </VAlert>
       <VCard variant="flat" class="results-card cu-panel pa-0 mb-5">
-        <div class="pa-4 pb-0 text-overline">Quién te cobra el saneamiento</div>
+        <div class="px-4 pt-4 pb-3 text-overline">Quién te cobra el saneamiento</div>
         <VTable class="cu-mobile-cards" density="comfortable">
           <thead>
             <tr>
@@ -368,7 +368,7 @@
       <VRow>
         <VCol cols="12" md="6">
           <VCard variant="flat" class="results-card cu-panel pa-0">
-            <div class="pa-4 pb-0 text-overline">Cargo fijo de agua, por conexión</div>
+            <div class="px-4 pt-4 pb-3 text-overline">Cargo fijo de agua, por conexión</div>
             <VTable class="cu-mobile-cards" density="comfortable">
               <tbody>
                 <tr v-for="c in OSE_FIXED_CHARGES" :key="c.connection">
@@ -381,7 +381,7 @@
         </VCol>
         <VCol cols="12" md="6">
           <VCard variant="flat" class="results-card cu-panel pa-0">
-            <div class="pa-4 pb-0 text-overline">Tramos de consumo</div>
+            <div class="px-4 pt-4 pb-3 text-overline">Tramos de consumo</div>
             <VTable class="cu-mobile-cards" density="comfortable">
               <tbody>
                 <tr v-for="b in OSE_BLOCKS" :key="b.label">

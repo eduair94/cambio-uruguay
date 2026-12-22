@@ -592,8 +592,14 @@ their neighbour, all in four patterns fixed where they live.
 How to space: put the gap on the block that owns it — `mb-*` under a title, `mt-*` on a block that
 opens a new group, `ga-*` in a flex or grid box. A block that needs air from something that is not
 a text block above it (a card after an image, a caption under a `div`) declares it; nothing
-inherits it. `npm run audit:margins` still sweeps for any element spaced by the browser and should
-report nothing.
+inherits it.
+One pair is covered by the base: text that follows a **framed block** (`VTable`, `DataTableTools`,
+`VCard`, `VAlert`, expansion panels, a `VRow` of cards) starts 1rem below its border (owner,
+2026-12-22: «debe haber espaciado siempre»). It is a sibling rule, so it does not reach text whose
+own class zeroes `margin-top` (`margin: 0 0 16px`) nor a frame wrapped in a `<div>` of its own:
+there, write the gap. In a flex or grid box, whose `gap` already spaces them, the text takes `mt-0`
+(margins do not collapse there and the two would add up). `npm run audit:margins` still sweeps for
+any element spaced by the browser and should report nothing.
 
 **The Four-Pixel Grid Rule.** Vuetify's own spacing scale is multiples of four — `pa-1` is 4px,
 `pa-2` is 8px, `ga-3` is 12px — so every gap, padding and margin we author by hand must land on that
