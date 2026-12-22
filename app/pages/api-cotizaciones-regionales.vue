@@ -164,7 +164,7 @@
 
       <VRow class="mb-6">
         <VCol v-for="tile in tiles" :key="tile.label" cols="6" md="3">
-          <VCard variant="tonal" class="pa-3 h-100">
+          <VCard variant="flat" class="cu-panel pa-3 h-100">
             <p class="text-caption text-medium-emphasis mb-1">{{ tile.label }}</p>
             <p class="tile-value text-h6 font-weight-bold mb-0">{{ tile.value }}</p>
           </VCard>

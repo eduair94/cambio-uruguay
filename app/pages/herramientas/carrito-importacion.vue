@@ -35,8 +35,8 @@
           <!-- Empty state -->
           <VCard
             v-if="!store.items.length"
-            variant="tonal"
-            class="empty-state text-center pa-8"
+            variant="flat"
+            class="cu-panel empty-state text-center pa-8"
             data-testid="cart-empty"
           >
             <VIcon size="56" color="primary" class="mb-3">mdi-cart-plus</VIcon>

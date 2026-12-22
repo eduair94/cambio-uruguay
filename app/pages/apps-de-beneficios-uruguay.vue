@@ -27,7 +27,7 @@
     <!-- The three findings that change a decision -->
     <VRow dense class="mb-6">
       <VCol v-for="finding in FINDINGS" :key="finding.title" cols="12" md="4">
-        <VCard variant="tonal" class="h-100">
+        <VCard variant="flat" class="cu-panel h-100">
           <VCardItem class="pb-1">
             <h2 class="text-subtitle-1 font-weight-medium d-flex align-center ga-2">
               <VIcon size="small" color="primary">{{ finding.icon }}</VIcon>
@@ -275,7 +275,7 @@
     <!-- Cross-links -->
     <VRow class="mb-6">
       <VCol v-for="link in CROSS_LINKS" :key="link.to" cols="12" md="4">
-        <VCard :to="localePath(link.to)" class="pa-4 h-100" hover variant="tonal">
+        <VCard :to="localePath(link.to)" class="cu-panel pa-4 h-100" hover variant="flat">
           <VIcon color="primary" class="mb-2">{{ link.icon }}</VIcon>
           <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ link.title }}</h3>
           <p class="text-body-2 text-medium-emphasis mb-0">{{ link.body }}</p>

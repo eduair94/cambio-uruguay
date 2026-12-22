@@ -17,8 +17,8 @@
         <VCol v-for="item in items" :key="item.slug" cols="12" sm="6">
           <VCard
             :to="localePath(`/indicadores/${item.slug}`)"
-            class="h-100 indicador-card"
-            variant="tonal"
+            class="cu-panel h-100 indicador-card"
+            variant="flat"
             link
           >
             <VCardItem>

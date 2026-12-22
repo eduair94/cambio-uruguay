@@ -62,7 +62,7 @@
         <VIcon start size="small" color="primary">mdi-robot-outline</VIcon>
         Lectura del día
       </h2>
-      <VCard variant="tonal" class="issue-digest__panel pa-5">
+      <VCard variant="flat" class="cu-panel issue-digest__panel pa-5">
         <!-- eslint-disable-next-line vue/no-v-html -->
         <div class="issue-digest__prose cu-mobile-cards cu-stack-md" v-html="aiHtml" />
       </VCard>
@@ -78,7 +78,7 @@
         <VIcon start size="small" color="primary">mdi-newspaper-variant-outline</VIcon>
         Las noticias de ese día
       </h2>
-      <VCard variant="tonal" class="issue-digest__panel pa-5">
+      <VCard variant="flat" class="cu-panel issue-digest__panel pa-5">
         <ul class="issue-digest__news">
           <li v-for="(item, i) in news" :key="i">
             <a :href="item.link" target="_blank" rel="noopener noreferrer nofollow">{{

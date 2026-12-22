@@ -62,7 +62,7 @@
     <!-- Why us -->
     <v-row dense class="mb-5">
       <v-col v-for="reason in REASONS" :key="reason.title" cols="12" md="6">
-        <v-card variant="tonal" class="h-100">
+        <v-card variant="flat" class="cu-panel h-100">
           <v-card-item class="pb-1">
             <h3 class="text-subtitle-1 font-weight-medium d-flex align-center ga-2">
               <v-icon size="small" color="primary">{{ reason.icon }}</v-icon>

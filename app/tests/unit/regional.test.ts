@@ -208,6 +208,7 @@ describe('regionalRouteVerdict', () => {
   it('states the size of the difference, never a bare "conviene"', () => {
     expect(regionalRouteVerdict(comparison)).toContain('15,1 %')
     expect(regionalRouteVerdict(comparison)).toContain('Argentina')
+    expect(regionalRouteVerdict(comparison)).toContain('comprar pesos argentinos')
   })
 
   it('says the routes tie when the difference is inside the noise', () => {

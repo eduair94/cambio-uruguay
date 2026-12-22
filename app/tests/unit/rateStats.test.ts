@@ -68,7 +68,7 @@ describe('momentumChip — la ficha «vs ayer» de la portada y de /dolar-hoy', 
   it('escribe el porcentaje con coma en español, como el resto de la página', () => {
     // Producción el 2026-12-11 decía «subió 0.53% vs ayer» junto a «$ 41,24».
     const chip = momentumChip(computeMomentum(series(41.02, 41.24)), t, 'es')
-    expect(chip.label).toBe('subió 0,54% vs ayer')
+    expect(chip.label).toBe('subió 0,54\u00A0% vs ayer')
     expect(chip.color).toBe('success')
     expect(chip.icon).toBe('mdi-trending-up')
   })

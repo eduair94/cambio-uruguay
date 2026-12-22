@@ -24,19 +24,19 @@
         <VCol cols="6" md="4">
           <!-- Las cifras llevan a lo que cuentan: en Clarity (noviembre 2026) se tocaban y eran
                clics muertos. -->
-          <VCard variant="tonal" class="pa-3 h-100" href="#marcas-del-rubro">
+          <VCard variant="flat" class="cu-panel pa-3 h-100" href="#marcas-del-rubro">
             <div class="stat-num">{{ fmt(data.totals.brands) }}</div>
             <div class="stat-label">marcas con descuento <span aria-hidden="true">↓</span></div>
           </VCard>
         </VCol>
         <VCol cols="6" md="4">
-          <VCard variant="tonal" class="pa-3 h-100" :to="mapLink">
+          <VCard variant="flat" class="cu-panel pa-3 h-100" :to="mapLink">
             <div class="stat-num">{{ fmt(data.totals.mapped) }}</div>
             <div class="stat-label">locales en el mapa <span aria-hidden="true">→</span></div>
           </VCard>
         </VCol>
         <VCol cols="12" md="4">
-          <VCard variant="tonal" class="pa-3 h-100" href="#emisores-del-rubro">
+          <VCard variant="flat" class="cu-panel pa-3 h-100" href="#emisores-del-rubro">
             <div class="stat-num">{{ fmt(data.banks.length) }}</div>
             <div class="stat-label">
               emisores con beneficio en el rubro <span aria-hidden="true">↓</span>

@@ -10,7 +10,7 @@
           </h1>
 
           <p class="text-body-1 mb-6">
-            Parece que no tienes conexión a internet. Por favor, verifica tu conexión e intenta
+            Parece que no tenés conexión a internet. Por favor, verificá tu conexión e intentá
             nuevamente.
           </p>
 

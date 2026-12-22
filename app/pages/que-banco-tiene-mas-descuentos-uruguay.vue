@@ -27,25 +27,25 @@
       <!-- Headline numbers -->
       <v-row dense class="mb-2">
         <v-col cols="6" md="3">
-          <v-card variant="tonal" class="pa-3 h-100">
+          <v-card variant="flat" class="cu-panel pa-3 h-100">
             <div class="text-h6">{{ int(analysis.totals.discountedBrands) }}</div>
             <div class="text-caption">marcas con algún descuento</div>
           </v-card>
         </v-col>
         <v-col cols="6" md="3">
-          <v-card variant="tonal" class="pa-3 h-100">
+          <v-card variant="flat" class="cu-panel pa-3 h-100">
             <div class="text-h6">{{ int(analysis.totals.locations) }}</div>
             <div class="text-caption">locales en el mapa</div>
           </v-card>
         </v-col>
         <v-col cols="6" md="3">
-          <v-card variant="tonal" class="pa-3 h-100">
+          <v-card variant="flat" class="cu-panel pa-3 h-100">
             <div class="text-h6">{{ leader?.name || '—' }}</div>
             <div class="text-caption">cubre más marcas ({{ int(leader?.brands ?? 0) }})</div>
           </v-card>
         </v-col>
         <v-col cols="6" md="3">
-          <v-card variant="tonal" class="pa-3 h-100">
+          <v-card variant="flat" class="cu-panel pa-3 h-100">
             <div class="text-h6">{{ exclusiveLeader?.name || '—' }}</div>
             <div class="text-caption">
               más marcas exclusivas ({{ int(exclusiveLeader?.exclusive ?? 0) }})
@@ -230,7 +230,7 @@
       </v-card>
 
       <!-- How to read it -->
-      <v-card variant="tonal" class="mb-4">
+      <v-card variant="flat" class="cu-panel mb-4">
         <v-card-text style="max-width: 75ch">
           <h2 class="text-h6 mb-2">Cómo elegir con estos datos</h2>
           <ul class="text-body-2 pl-4 mb-3">

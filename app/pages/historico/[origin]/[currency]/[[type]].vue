@@ -309,8 +309,8 @@
                   <VCard
                     v-if="pickedMove"
                     ref="jumpDetail"
-                    variant="tonal"
-                    class="cu-hist__jump-detail"
+                    variant="flat"
+                    class="cu-panel cu-hist__jump-detail"
                     data-testid="history-jump-detail"
                   >
                     <p class="font-weight-medium mb-2">{{ pickedSentence }}</p>

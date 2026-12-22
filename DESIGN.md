@@ -812,7 +812,7 @@ and one had already lost the rule that kept its source line at the foot.
 | A block's H2 in a listing sheet or a tool        | `.cu-block-title`                                                           | `stylePrimitives.test.ts`     |
 | A kicker over a title                            | `.cu-eyebrow`                                                               | `stylePrimitives.test.ts`     |
 | An opening paragraph                             | `.cu-lead` (with `.cu-ink-soft` in guides)                                  | `stylePrimitives.test.ts`     |
-| A quiet bordered box                             | `.cu-panel`                                                                 | `styleDebt.test.ts`           |
+| A quiet bordered box                             | `.cu-panel`; on a card, `variant="flat"`, never `tonal` without a colour    | `noGreySlab.test.ts`          |
 | A tonal authored card                            | `<SurfaceCard>`; a plain card on the surface, `.cu-surface`                 | `styleDebt.test.ts`           |
 | A pointer to a related tool or page              | `.cu-callout`                                                               | `stylePrimitives.test.ts`     |
 | A way into a lead desk (live counts, filtered)   | `<LeadsCta>`; a plain link to a desk, `leadDeskLink()`                      | `leadExport.test.ts`          |

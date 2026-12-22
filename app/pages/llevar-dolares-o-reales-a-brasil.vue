@@ -54,7 +54,7 @@
         verlo con lo tuyo.
       </p>
 
-      <VCard variant="tonal" class="pa-4 mb-4">
+      <VCard variant="flat" class="cu-panel pa-4 mb-4">
         <div class="d-flex flex-wrap align-center ga-3">
           <VTextField
             v-model.number="amountUyu"

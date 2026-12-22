@@ -396,9 +396,9 @@ STORY: See what it costs where, why it scores what it scores, then read the peop
             v-for="review in product.reviews"
             :key="review.sourceUrl"
             tag="li"
-            variant="tonal"
+            variant="flat"
             rounded="lg"
-            class="pa-4"
+            class="cu-panel pa-4"
           >
             <p>{{ review.text }}</p>
             <footer>
