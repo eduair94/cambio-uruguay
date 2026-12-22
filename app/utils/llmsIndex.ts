@@ -60,6 +60,8 @@ export const LLMS_DIRECTORIO_FRESHNESS: Readonly<Record<string, string>> = Objec
   repuestos: 'una lectura por día de desarmadoras, casas de repuestos, Mercado Libre y Facebook',
   // currency-cortacesped: una corrida diaria de todas las fuentes.
   cortacesped: 'una lectura completa de Mercado Libre, Facebook Marketplace y las tiendas por día',
+  // Lista curada a mano (utils/solarDirectoryData.json); la página imprime la fecha de lectura.
+  solar: 'lista mantenida a mano; cada empresa con sus fuentes y la fecha en que se leyeron',
   // currency-emprendimientos: once corridas por día; cada cuenta publicada se relee cada pocos días.
   emprendimientos: 'cuentas nuevas todos los días; cada cuenta se vuelve a leer cada pocos días',
   // currency-store-profiles (semanal) + currency-store-reddit (sólo Reddit, cada noche).
